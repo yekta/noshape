@@ -1789,230 +1789,73 @@
     "featurestudio": null
    },
    "t": 193982,
-   "te": 193982
+   "te": 193982,
+   "liveRead": [
+    {
+     "read": "vsac",
+     "result": {
+      "input": "4 m",
+      "lists": [
+       {
+        "n": 11,
+        "rows": [
+         "m",
+         "m/s^2",
+         "max(",
+         "min(",
+         "mm",
+         "mm/s^2",
+         "mm^2",
+         "mm^3",
+         "MPa",
+         "m^2",
+         "m^3"
+        ],
+        "detail": [
+         "m",
+         "m/s^2",
+         "max( x , y )",
+         "min( x , y )",
+         "mm",
+         "mm/s^2",
+         "mm^2",
+         "mm^3",
+         "MPa",
+         "m^2",
+         "m^3"
+        ],
+        "hidden": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "highlighted": 0,
+        "scroll": [
+         341,
+         278
+        ],
+        "box": [
+         983,
+         283,
+         154,
+         280
+        ]
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "step": 13,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b477/js/vsac.js"
-   },
-   "ok": true,
-   "ti": 193982,
-   "js": {
-    "input": "4 m",
-    "lists": [
-     {
-      "n": 11,
-      "rows": [
-       "m",
-       "m/s^2",
-       "max(",
-       "min(",
-       "mm",
-       "mm/s^2",
-       "mm^2",
-       "mm^3",
-       "MPa",
-       "m^2",
-       "m^3"
-      ],
-      "detail": [
-       "m",
-       "m/s^2",
-       "max( x , y )",
-       "min( x , y )",
-       "mm",
-       "mm/s^2",
-       "mm^2",
-       "mm^3",
-       "MPa",
-       "m^2",
-       "m^3"
-      ],
-      "hidden": [
-       0,
-       0,
-       0,
-       0,
-       0,
-       0,
-       0,
-       0,
-       0,
-       0,
-       0
-      ],
-      "highlighted": 0,
-      "scroll": [
-       341,
-       278
-      ],
-      "box": [
-       983,
-       283,
-       154,
-       280
-      ]
-     }
-    ]
-   },
-   "state": {
-    "focus": {
-     "kind": "other",
-     "tag": "input",
-     "text": "4 m",
-     "selection": [
-      3,
-      3
-     ],
-     "all": false
-    },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": {
-     "kind": "autocomplete",
-     "rows": [
-      "m",
-      "m/s^2",
-      "max(",
-      "min(",
-      "mm",
-      "mm/s^2",
-      "mm^2",
-      "mm^3",
-      "MPa",
-      "m^2",
-      "m^3"
-     ],
-     "detail": [
-      "m",
-      "m/s^2",
-      "max( x , y )",
-      "min( x , y )",
-      "mm",
-      "mm/s^2",
-      "mm^2",
-      "mm^3",
-      "MPa",
-      "m^2",
-      "m^3"
-     ],
-     "highlighted": 0
-    },
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": null,
-    "parts": [],
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      900,
-      -1558.846,
-      1039.23
-     ],
-     "width_mm": 517.411,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null,
-    "document": {
-     "workspace": "Main",
-     "history": null,
-     "compare": null,
-     "tabs": [
-      {
-       "name": "Part Studio 1",
-       "kind": "partstudio",
-       "active": false
-      },
-      {
-       "name": "Assembly 1",
-       "kind": "assembly",
-       "active": false
-      },
-      {
-       "name": "Variable Studio 1",
-       "kind": "variablestudio",
-       "active": true
-      }
-     ],
-     "folder": null,
-     "renaming": null,
-     "panel": null,
-     "switcher": null
-    },
-    "variables": {
-     "tables": [
-      {
-       "title": "Variable Studio 1",
-       "collapsed": false,
-       "rows": [
-        {
-         "name": "width",
-         "type": "Length",
-         "value": "40 mm",
-         "description": ""
-        },
-        {
-         "name": "height",
-         "type": "Length",
-         "value": "30 mm",
-         "description": ""
-        },
-        {
-         "name": "count",
-         "type": "Number",
-         "value": "4 m",
-         "description": ""
-        },
-        {
-         "name": "ang",
-         "type": "Angle",
-         "value": "0 deg",
-         "description": ""
-        }
-       ]
-      }
-     ],
-     "configuration": null,
-     "insert_into_all": true,
-     "configuration_panel": false,
-     "help": false
-    },
-    "featurestudio": null
-   },
-   "t": 206344,
-   "te": 206344
-  },
-  {
-   "step": 14,
    "do": {
     "do": "key",
     "key": "Escape"
@@ -2154,7 +1997,7 @@
    "te": 220477
   },
   {
-   "step": 15,
+   "step": 14,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -2288,7 +2131,7 @@
    "te": 233831
   },
   {
-   "step": 16,
+   "step": 15,
    "do": {
     "do": "click",
     "on": {
@@ -2434,7 +2277,7 @@
    "te": 246796
   },
   {
-   "step": 17,
+   "step": 16,
    "do": {
     "do": "key",
     "key": "mod+a"
@@ -2575,7 +2418,7 @@
    "te": 259613
   },
   {
-   "step": 18,
+   "step": 17,
    "do": {
     "do": "type",
     "text": "4 mm"
@@ -2736,7 +2579,7 @@
    "te": 273449
   },
   {
-   "step": 19,
+   "step": 18,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -2894,225 +2737,70 @@
     "featurestudio": null
    },
    "t": 287442,
-   "te": 287442
-  },
-  {
-   "step": 20,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b477/js/vsac.js"
-   },
-   "ok": true,
-   "ti": 287442,
-   "js": {
-    "input": "4 mm",
-    "lists": [
-     {
-      "n": 10,
-      "rows": [
-       "mm",
-       "mm/s^2",
-       "mm^2",
-       "mm^3",
-       "m/s^2",
-       "max(",
-       "min(",
-       "MPa",
-       "m^2",
-       "m^3"
-      ],
-      "detail": [
-       "mm",
-       "mm/s^2",
-       "mm^2",
-       "mm^3",
-       "m/s^2",
-       "max( x , y )",
-       "min( x , y )",
-       "MPa",
-       "m^2",
-       "m^3"
-      ],
-      "hidden": [
-       0,
-       0,
-       0,
-       0,
-       0,
-       0,
-       0,
-       0,
-       0,
-       0
-      ],
-      "highlighted": 0,
-      "scroll": [
-       310,
-       278
-      ],
-      "box": [
-       983,
-       283,
-       154,
-       280
+   "te": 287442,
+   "liveRead": [
+    {
+     "read": "vsac",
+     "result": {
+      "input": "4 mm",
+      "lists": [
+       {
+        "n": 10,
+        "rows": [
+         "mm",
+         "mm/s^2",
+         "mm^2",
+         "mm^3",
+         "m/s^2",
+         "max(",
+         "min(",
+         "MPa",
+         "m^2",
+         "m^3"
+        ],
+        "detail": [
+         "mm",
+         "mm/s^2",
+         "mm^2",
+         "mm^3",
+         "m/s^2",
+         "max( x , y )",
+         "min( x , y )",
+         "MPa",
+         "m^2",
+         "m^3"
+        ],
+        "hidden": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "highlighted": 0,
+        "scroll": [
+         310,
+         278
+        ],
+        "box": [
+         983,
+         283,
+         154,
+         280
+        ]
+       }
       ]
      }
-    ]
-   },
-   "state": {
-    "focus": {
-     "kind": "other",
-     "tag": "input",
-     "text": "4 mm",
-     "selection": [
-      4,
-      4
-     ],
-     "all": false
-    },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": {
-     "kind": "autocomplete",
-     "rows": [
-      "mm",
-      "mm/s^2",
-      "mm^2",
-      "mm^3",
-      "m/s^2",
-      "max(",
-      "min(",
-      "MPa",
-      "m^2",
-      "m^3"
-     ],
-     "detail": [
-      "mm",
-      "mm/s^2",
-      "mm^2",
-      "mm^3",
-      "m/s^2",
-      "max( x , y )",
-      "min( x , y )",
-      "MPa",
-      "m^2",
-      "m^3"
-     ],
-     "highlighted": 0
-    },
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": null,
-    "parts": [],
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      900,
-      -1558.846,
-      1039.23
-     ],
-     "width_mm": 517.411,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null,
-    "document": {
-     "workspace": "Main",
-     "history": null,
-     "compare": null,
-     "tabs": [
-      {
-       "name": "Part Studio 1",
-       "kind": "partstudio",
-       "active": false
-      },
-      {
-       "name": "Assembly 1",
-       "kind": "assembly",
-       "active": false
-      },
-      {
-       "name": "Variable Studio 1",
-       "kind": "variablestudio",
-       "active": true
-      }
-     ],
-     "folder": null,
-     "renaming": null,
-     "panel": null,
-     "switcher": null
-    },
-    "variables": {
-     "tables": [
-      {
-       "title": "Variable Studio 1",
-       "collapsed": false,
-       "rows": [
-        {
-         "name": "width",
-         "type": "Length",
-         "value": "40 mm",
-         "description": ""
-        },
-        {
-         "name": "height",
-         "type": "Length",
-         "value": "30 mm",
-         "description": ""
-        },
-        {
-         "name": "count",
-         "type": "Number",
-         "value": "4 mm",
-         "description": ""
-        },
-        {
-         "name": "ang",
-         "type": "Angle",
-         "value": "0 deg",
-         "description": ""
-        }
-       ]
-      }
-     ],
-     "configuration": null,
-     "insert_into_all": true,
-     "configuration_panel": false,
-     "help": false
-    },
-    "featurestudio": null
-   },
-   "t": 300423,
-   "te": 300423
+    }
+   ]
   },
   {
-   "step": 21,
+   "step": 19,
    "do": {
     "do": "key",
     "key": "Escape"
@@ -3254,7 +2942,7 @@
    "te": 314588
   },
   {
-   "step": 22,
+   "step": 20,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -3388,7 +3076,7 @@
    "te": 328239
   },
   {
-   "step": 23,
+   "step": 21,
    "do": {
     "do": "click",
     "on": {
@@ -3534,7 +3222,7 @@
    "te": 341463
   },
   {
-   "step": 24,
+   "step": 22,
    "do": {
     "do": "key",
     "key": "mod+a"
@@ -3675,7 +3363,7 @@
    "te": 354537
   },
   {
-   "step": 25,
+   "step": 23,
    "do": {
     "do": "type",
     "text": "4 k"
@@ -3826,7 +3514,7 @@
    "te": 367672
   },
   {
-   "step": 26,
+   "step": 24,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -3974,200 +3662,55 @@
     "featurestudio": null
    },
    "t": 381377,
-   "te": 381377
-  },
-  {
-   "step": 27,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b477/js/vsac.js"
-   },
-   "ok": true,
-   "ti": 381377,
-   "js": {
-    "input": "4 k",
-    "lists": [
-     {
-      "n": 5,
-      "rows": [
-       "kg",
-       "kg/m^3",
-       "kN",
-       "kPa",
-       "ksi"
-      ],
-      "detail": [
-       "kg",
-       "kg/m^3",
-       "kN",
-       "kPa",
-       "ksi"
-      ],
-      "hidden": [
-       0,
-       0,
-       0,
-       0,
-       0
-      ],
-      "highlighted": 0,
-      "scroll": [
-       155,
-       155
-      ],
-      "box": [
-       983,
-       283,
-       154,
-       157
+   "te": 381377,
+   "liveRead": [
+    {
+     "read": "vsac",
+     "result": {
+      "input": "4 k",
+      "lists": [
+       {
+        "n": 5,
+        "rows": [
+         "kg",
+         "kg/m^3",
+         "kN",
+         "kPa",
+         "ksi"
+        ],
+        "detail": [
+         "kg",
+         "kg/m^3",
+         "kN",
+         "kPa",
+         "ksi"
+        ],
+        "hidden": [
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "highlighted": 0,
+        "scroll": [
+         155,
+         155
+        ],
+        "box": [
+         983,
+         283,
+         154,
+         157
+        ]
+       }
       ]
      }
-    ]
-   },
-   "state": {
-    "focus": {
-     "kind": "other",
-     "tag": "input",
-     "text": "4 k",
-     "selection": [
-      3,
-      3
-     ],
-     "all": false
-    },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": {
-     "kind": "autocomplete",
-     "rows": [
-      "kg",
-      "kg/m^3",
-      "kN",
-      "kPa",
-      "ksi"
-     ],
-     "detail": [
-      "kg",
-      "kg/m^3",
-      "kN",
-      "kPa",
-      "ksi"
-     ],
-     "highlighted": 0
-    },
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": null,
-    "parts": [],
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      900,
-      -1558.846,
-      1039.23
-     ],
-     "width_mm": 517.411,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null,
-    "document": {
-     "workspace": "Main",
-     "history": null,
-     "compare": null,
-     "tabs": [
-      {
-       "name": "Part Studio 1",
-       "kind": "partstudio",
-       "active": false
-      },
-      {
-       "name": "Assembly 1",
-       "kind": "assembly",
-       "active": false
-      },
-      {
-       "name": "Variable Studio 1",
-       "kind": "variablestudio",
-       "active": true
-      }
-     ],
-     "folder": null,
-     "renaming": null,
-     "panel": null,
-     "switcher": null
-    },
-    "variables": {
-     "tables": [
-      {
-       "title": "Variable Studio 1",
-       "collapsed": false,
-       "rows": [
-        {
-         "name": "width",
-         "type": "Length",
-         "value": "40 mm",
-         "description": ""
-        },
-        {
-         "name": "height",
-         "type": "Length",
-         "value": "30 mm",
-         "description": ""
-        },
-        {
-         "name": "count",
-         "type": "Number",
-         "value": "4 k",
-         "description": ""
-        },
-        {
-         "name": "ang",
-         "type": "Angle",
-         "value": "0 deg",
-         "description": ""
-        }
-       ]
-      }
-     ],
-     "configuration": null,
-     "insert_into_all": true,
-     "configuration_panel": false,
-     "help": false
-    },
-    "featurestudio": null
-   },
-   "t": 393938,
-   "te": 393938
+    }
+   ]
   },
   {
-   "step": 28,
+   "step": 25,
    "do": {
     "do": "key",
     "key": "Escape"
@@ -4309,7 +3852,7 @@
    "te": 407853
   },
   {
-   "step": 29,
+   "step": 26,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -4443,7 +3986,7 @@
    "te": 421370
   },
   {
-   "step": 30,
+   "step": 27,
    "do": {
     "do": "click",
     "on": {
@@ -4589,7 +4132,7 @@
    "te": 434289
   },
   {
-   "step": 31,
+   "step": 28,
    "do": {
     "do": "key",
     "key": "mod+a"
@@ -4730,7 +4273,7 @@
    "te": 446859
   },
   {
-   "step": 32,
+   "step": 29,
    "do": {
     "do": "type",
     "text": "4 i"
@@ -4881,7 +4424,7 @@
    "te": 459724
   },
   {
-   "step": 33,
+   "step": 30,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -5029,200 +4572,55 @@
     "featurestudio": null
    },
    "t": 473114,
-   "te": 473114
-  },
-  {
-   "step": 34,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b477/js/vsac.js"
-   },
-   "ok": true,
-   "ti": 473114,
-   "js": {
-    "input": "4 i",
-    "lists": [
-     {
-      "n": 5,
-      "rows": [
-       "in",
-       "in/s^2",
-       "in^2",
-       "in^3",
-       "isInteger("
-      ],
-      "detail": [
-       "in",
-       "in/s^2",
-       "in^2",
-       "in^3",
-       "isInteger( x )"
-      ],
-      "hidden": [
-       0,
-       0,
-       0,
-       0,
-       0
-      ],
-      "highlighted": 0,
-      "scroll": [
-       155,
-       155
-      ],
-      "box": [
-       983,
-       283,
-       154,
-       157
+   "te": 473114,
+   "liveRead": [
+    {
+     "read": "vsac",
+     "result": {
+      "input": "4 i",
+      "lists": [
+       {
+        "n": 5,
+        "rows": [
+         "in",
+         "in/s^2",
+         "in^2",
+         "in^3",
+         "isInteger("
+        ],
+        "detail": [
+         "in",
+         "in/s^2",
+         "in^2",
+         "in^3",
+         "isInteger( x )"
+        ],
+        "hidden": [
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "highlighted": 0,
+        "scroll": [
+         155,
+         155
+        ],
+        "box": [
+         983,
+         283,
+         154,
+         157
+        ]
+       }
       ]
      }
-    ]
-   },
-   "state": {
-    "focus": {
-     "kind": "other",
-     "tag": "input",
-     "text": "4 i",
-     "selection": [
-      3,
-      3
-     ],
-     "all": false
-    },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": {
-     "kind": "autocomplete",
-     "rows": [
-      "in",
-      "in/s^2",
-      "in^2",
-      "in^3",
-      "isInteger("
-     ],
-     "detail": [
-      "in",
-      "in/s^2",
-      "in^2",
-      "in^3",
-      "isInteger( x )"
-     ],
-     "highlighted": 0
-    },
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": null,
-    "parts": [],
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      900,
-      -1558.846,
-      1039.23
-     ],
-     "width_mm": 517.411,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null,
-    "document": {
-     "workspace": "Main",
-     "history": null,
-     "compare": null,
-     "tabs": [
-      {
-       "name": "Part Studio 1",
-       "kind": "partstudio",
-       "active": false
-      },
-      {
-       "name": "Assembly 1",
-       "kind": "assembly",
-       "active": false
-      },
-      {
-       "name": "Variable Studio 1",
-       "kind": "variablestudio",
-       "active": true
-      }
-     ],
-     "folder": null,
-     "renaming": null,
-     "panel": null,
-     "switcher": null
-    },
-    "variables": {
-     "tables": [
-      {
-       "title": "Variable Studio 1",
-       "collapsed": false,
-       "rows": [
-        {
-         "name": "width",
-         "type": "Length",
-         "value": "40 mm",
-         "description": ""
-        },
-        {
-         "name": "height",
-         "type": "Length",
-         "value": "30 mm",
-         "description": ""
-        },
-        {
-         "name": "count",
-         "type": "Number",
-         "value": "4 i",
-         "description": ""
-        },
-        {
-         "name": "ang",
-         "type": "Angle",
-         "value": "0 deg",
-         "description": ""
-        }
-       ]
-      }
-     ],
-     "configuration": null,
-     "insert_into_all": true,
-     "configuration_panel": false,
-     "help": false
-    },
-    "featurestudio": null
-   },
-   "t": 485500,
-   "te": 485500
+    }
+   ]
   },
   {
-   "step": 35,
+   "step": 31,
    "do": {
     "do": "key",
     "key": "Escape"
@@ -5364,7 +4762,7 @@
    "te": 499484
   },
   {
-   "step": 36,
+   "step": 32,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -5498,7 +4896,7 @@
    "te": 512820
   },
   {
-   "step": 37,
+   "step": 33,
    "do": {
     "do": "click",
     "on": {
@@ -5644,7 +5042,7 @@
    "te": 525580
   },
   {
-   "step": 38,
+   "step": 34,
    "do": {
     "do": "key",
     "key": "mod+a"
@@ -5785,7 +5183,7 @@
    "te": 538049
   },
   {
-   "step": 39,
+   "step": 35,
    "do": {
     "do": "type",
     "text": "4 N"
@@ -5934,7 +5332,7 @@
    "te": 551121
   },
   {
-   "step": 40,
+   "step": 36,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -6080,195 +5478,52 @@
     "featurestudio": null
    },
    "t": 564736,
-   "te": 564736
-  },
-  {
-   "step": 41,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b477/js/vsac.js"
-   },
-   "ok": true,
-   "ti": 564736,
-   "js": {
-    "input": "4 N",
-    "lists": [
-     {
-      "n": 4,
-      "rows": [
-       "N",
-       "N*m",
-       "N*mm",
-       "kN"
-      ],
-      "detail": [
-       "N",
-       "N*m",
-       "N*mm",
-       "kN"
-      ],
-      "hidden": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "highlighted": 0,
-      "scroll": [
-       124,
-       124
-      ],
-      "box": [
-       983,
-       283,
-       154,
-       126
+   "te": 564736,
+   "liveRead": [
+    {
+     "read": "vsac",
+     "result": {
+      "input": "4 N",
+      "lists": [
+       {
+        "n": 4,
+        "rows": [
+         "N",
+         "N*m",
+         "N*mm",
+         "kN"
+        ],
+        "detail": [
+         "N",
+         "N*m",
+         "N*mm",
+         "kN"
+        ],
+        "hidden": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "highlighted": 0,
+        "scroll": [
+         124,
+         124
+        ],
+        "box": [
+         983,
+         283,
+         154,
+         126
+        ]
+       }
       ]
      }
-    ]
-   },
-   "state": {
-    "focus": {
-     "kind": "other",
-     "tag": "input",
-     "text": "4 N",
-     "selection": [
-      3,
-      3
-     ],
-     "all": false
-    },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": {
-     "kind": "autocomplete",
-     "rows": [
-      "N",
-      "N*m",
-      "N*mm",
-      "kN"
-     ],
-     "detail": [
-      "N",
-      "N*m",
-      "N*mm",
-      "kN"
-     ],
-     "highlighted": 0
-    },
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": null,
-    "parts": [],
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      900,
-      -1558.846,
-      1039.23
-     ],
-     "width_mm": 517.411,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null,
-    "document": {
-     "workspace": "Main",
-     "history": null,
-     "compare": null,
-     "tabs": [
-      {
-       "name": "Part Studio 1",
-       "kind": "partstudio",
-       "active": false
-      },
-      {
-       "name": "Assembly 1",
-       "kind": "assembly",
-       "active": false
-      },
-      {
-       "name": "Variable Studio 1",
-       "kind": "variablestudio",
-       "active": true
-      }
-     ],
-     "folder": null,
-     "renaming": null,
-     "panel": null,
-     "switcher": null
-    },
-    "variables": {
-     "tables": [
-      {
-       "title": "Variable Studio 1",
-       "collapsed": false,
-       "rows": [
-        {
-         "name": "width",
-         "type": "Length",
-         "value": "40 mm",
-         "description": ""
-        },
-        {
-         "name": "height",
-         "type": "Length",
-         "value": "30 mm",
-         "description": ""
-        },
-        {
-         "name": "count",
-         "type": "Number",
-         "value": "4 N",
-         "description": ""
-        },
-        {
-         "name": "ang",
-         "type": "Angle",
-         "value": "0 deg",
-         "description": ""
-        }
-       ]
-      }
-     ],
-     "configuration": null,
-     "insert_into_all": true,
-     "configuration_panel": false,
-     "help": false
-    },
-    "featurestudio": null
-   },
-   "t": 577449,
-   "te": 577449
+    }
+   ]
   },
   {
-   "step": 42,
+   "step": 37,
    "do": {
     "do": "key",
     "key": "Escape"
@@ -6410,7 +5665,7 @@
    "te": 591560
   },
   {
-   "step": 43,
+   "step": 38,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -6544,7 +5799,7 @@
    "te": 605390
   },
   {
-   "step": 44,
+   "step": 39,
    "do": {
     "do": "click",
     "on": {
@@ -6690,7 +5945,7 @@
    "te": 618550
   },
   {
-   "step": 45,
+   "step": 40,
    "do": {
     "do": "key",
     "key": "mod+a"
@@ -6831,7 +6086,7 @@
    "te": 631183
   },
   {
-   "step": 46,
+   "step": 41,
    "do": {
     "do": "type",
     "text": "4 p"
@@ -6986,7 +6241,7 @@
    "te": 644035
   },
   {
-   "step": 47,
+   "step": 42,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -7138,210 +6393,61 @@
     "featurestudio": null
    },
    "t": 657393,
-   "te": 657393
-  },
-  {
-   "step": 48,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b477/js/vsac.js"
-   },
-   "ok": true,
-   "ti": 657393,
-   "js": {
-    "input": "4 p",
-    "lists": [
-     {
-      "n": 7,
-      "rows": [
-       "Pa",
-       "PI",
-       "psi",
-       "GPa",
-       "kPa",
-       "MPa",
-       "roundToPrecision("
-      ],
-      "detail": [
-       "Pa",
-       "PI",
-       "psi",
-       "GPa",
-       "kPa",
-       "MPa",
-       "roundToPrecision( x , precision )"
-      ],
-      "hidden": [
-       0,
-       0,
-       0,
-       0,
-       0,
-       0,
-       0
-      ],
-      "highlighted": 0,
-      "scroll": [
-       217,
-       217
-      ],
-      "box": [
-       983,
-       283,
-       222,
-       219
+   "te": 657393,
+   "liveRead": [
+    {
+     "read": "vsac",
+     "result": {
+      "input": "4 p",
+      "lists": [
+       {
+        "n": 7,
+        "rows": [
+         "Pa",
+         "PI",
+         "psi",
+         "GPa",
+         "kPa",
+         "MPa",
+         "roundToPrecision("
+        ],
+        "detail": [
+         "Pa",
+         "PI",
+         "psi",
+         "GPa",
+         "kPa",
+         "MPa",
+         "roundToPrecision( x , precision )"
+        ],
+        "hidden": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "highlighted": 0,
+        "scroll": [
+         217,
+         217
+        ],
+        "box": [
+         983,
+         283,
+         222,
+         219
+        ]
+       }
       ]
      }
-    ]
-   },
-   "state": {
-    "focus": {
-     "kind": "other",
-     "tag": "input",
-     "text": "4 p",
-     "selection": [
-      3,
-      3
-     ],
-     "all": false
-    },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": {
-     "kind": "autocomplete",
-     "rows": [
-      "Pa",
-      "PI",
-      "psi",
-      "GPa",
-      "kPa",
-      "MPa",
-      "roundToPrecision("
-     ],
-     "detail": [
-      "Pa",
-      "PI",
-      "psi",
-      "GPa",
-      "kPa",
-      "MPa",
-      "roundToPrecision( x , precision )"
-     ],
-     "highlighted": 0
-    },
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": null,
-    "parts": [],
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      900,
-      -1558.846,
-      1039.23
-     ],
-     "width_mm": 517.411,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null,
-    "document": {
-     "workspace": "Main",
-     "history": null,
-     "compare": null,
-     "tabs": [
-      {
-       "name": "Part Studio 1",
-       "kind": "partstudio",
-       "active": false
-      },
-      {
-       "name": "Assembly 1",
-       "kind": "assembly",
-       "active": false
-      },
-      {
-       "name": "Variable Studio 1",
-       "kind": "variablestudio",
-       "active": true
-      }
-     ],
-     "folder": null,
-     "renaming": null,
-     "panel": null,
-     "switcher": null
-    },
-    "variables": {
-     "tables": [
-      {
-       "title": "Variable Studio 1",
-       "collapsed": false,
-       "rows": [
-        {
-         "name": "width",
-         "type": "Length",
-         "value": "40 mm",
-         "description": ""
-        },
-        {
-         "name": "height",
-         "type": "Length",
-         "value": "30 mm",
-         "description": ""
-        },
-        {
-         "name": "count",
-         "type": "Number",
-         "value": "4 p",
-         "description": ""
-        },
-        {
-         "name": "ang",
-         "type": "Angle",
-         "value": "0 deg",
-         "description": ""
-        }
-       ]
-      }
-     ],
-     "configuration": null,
-     "insert_into_all": true,
-     "configuration_panel": false,
-     "help": false
-    },
-    "featurestudio": null
-   },
-   "t": 669922,
-   "te": 669922
+    }
+   ]
   },
   {
-   "step": 49,
+   "step": 43,
    "do": {
     "do": "key",
     "key": "Escape"
@@ -7483,7 +6589,7 @@
    "te": 684085
   },
   {
-   "step": 50,
+   "step": 44,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -7617,7 +6723,7 @@
    "te": 697418
   },
   {
-   "step": 51,
+   "step": 45,
    "do": {
     "do": "click",
     "on": {
@@ -7763,7 +6869,7 @@
    "te": 710333
   },
   {
-   "step": 52,
+   "step": 46,
    "do": {
     "do": "key",
     "key": "mod+a"
@@ -7904,7 +7010,7 @@
    "te": 722729
   },
   {
-   "step": 53,
+   "step": 47,
    "do": {
     "do": "type",
     "text": "m"
@@ -8067,7 +7173,7 @@
    "te": 735364
   },
   {
-   "step": 54,
+   "step": 48,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -8227,230 +7333,73 @@
     "featurestudio": null
    },
    "t": 748926,
-   "te": 748926
-  },
-  {
-   "step": 55,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b477/js/vsac.js"
-   },
-   "ok": true,
-   "ti": 748926,
-   "js": {
-    "input": "m",
-    "lists": [
-     {
-      "n": 11,
-      "rows": [
-       "m",
-       "m/s^2",
-       "max(",
-       "min(",
-       "mm",
-       "mm/s^2",
-       "mm^2",
-       "mm^3",
-       "MPa",
-       "m^2",
-       "m^3"
-      ],
-      "detail": [
-       "m",
-       "m/s^2",
-       "max( x , y )",
-       "min( x , y )",
-       "mm",
-       "mm/s^2",
-       "mm^2",
-       "mm^3",
-       "MPa",
-       "m^2",
-       "m^3"
-      ],
-      "hidden": [
-       0,
-       0,
-       0,
-       0,
-       0,
-       0,
-       0,
-       0,
-       0,
-       0,
-       0
-      ],
-      "highlighted": 0,
-      "scroll": [
-       341,
-       278
-      ],
-      "box": [
-       983,
-       283,
-       154,
-       280
+   "te": 748926,
+   "liveRead": [
+    {
+     "read": "vsac",
+     "result": {
+      "input": "m",
+      "lists": [
+       {
+        "n": 11,
+        "rows": [
+         "m",
+         "m/s^2",
+         "max(",
+         "min(",
+         "mm",
+         "mm/s^2",
+         "mm^2",
+         "mm^3",
+         "MPa",
+         "m^2",
+         "m^3"
+        ],
+        "detail": [
+         "m",
+         "m/s^2",
+         "max( x , y )",
+         "min( x , y )",
+         "mm",
+         "mm/s^2",
+         "mm^2",
+         "mm^3",
+         "MPa",
+         "m^2",
+         "m^3"
+        ],
+        "hidden": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "highlighted": 0,
+        "scroll": [
+         341,
+         278
+        ],
+        "box": [
+         983,
+         283,
+         154,
+         280
+        ]
+       }
       ]
      }
-    ]
-   },
-   "state": {
-    "focus": {
-     "kind": "other",
-     "tag": "input",
-     "text": "m",
-     "selection": [
-      1,
-      1
-     ],
-     "all": false
-    },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": {
-     "kind": "autocomplete",
-     "rows": [
-      "m",
-      "m/s^2",
-      "max(",
-      "min(",
-      "mm",
-      "mm/s^2",
-      "mm^2",
-      "mm^3",
-      "MPa",
-      "m^2",
-      "m^3"
-     ],
-     "detail": [
-      "m",
-      "m/s^2",
-      "max( x , y )",
-      "min( x , y )",
-      "mm",
-      "mm/s^2",
-      "mm^2",
-      "mm^3",
-      "MPa",
-      "m^2",
-      "m^3"
-     ],
-     "highlighted": 0
-    },
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": null,
-    "parts": [],
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      900,
-      -1558.846,
-      1039.23
-     ],
-     "width_mm": 517.411,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null,
-    "document": {
-     "workspace": "Main",
-     "history": null,
-     "compare": null,
-     "tabs": [
-      {
-       "name": "Part Studio 1",
-       "kind": "partstudio",
-       "active": false
-      },
-      {
-       "name": "Assembly 1",
-       "kind": "assembly",
-       "active": false
-      },
-      {
-       "name": "Variable Studio 1",
-       "kind": "variablestudio",
-       "active": true
-      }
-     ],
-     "folder": null,
-     "renaming": null,
-     "panel": null,
-     "switcher": null
-    },
-    "variables": {
-     "tables": [
-      {
-       "title": "Variable Studio 1",
-       "collapsed": false,
-       "rows": [
-        {
-         "name": "width",
-         "type": "Length",
-         "value": "40 mm",
-         "description": ""
-        },
-        {
-         "name": "height",
-         "type": "Length",
-         "value": "30 mm",
-         "description": ""
-        },
-        {
-         "name": "count",
-         "type": "Number",
-         "value": "m",
-         "description": ""
-        },
-        {
-         "name": "ang",
-         "type": "Angle",
-         "value": "0 deg",
-         "description": ""
-        }
-       ]
-      }
-     ],
-     "configuration": null,
-     "insert_into_all": true,
-     "configuration_panel": false,
-     "help": false
-    },
-    "featurestudio": null
-   },
-   "t": 761268,
-   "te": 761268
+    }
+   ]
   },
   {
-   "step": 56,
+   "step": 49,
    "do": {
     "do": "key",
     "key": "Escape"
@@ -8592,7 +7541,7 @@
    "te": 775283
   },
   {
-   "step": 57,
+   "step": 50,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -8726,7 +7675,7 @@
    "te": 788724
   },
   {
-   "step": 58,
+   "step": 51,
    "do": {
     "do": "shot",
     "name": "number-done"
@@ -8860,7 +7809,7 @@
    "te": 801706
   },
   {
-   "step": 59,
+   "step": 52,
    "do": {
     "do": "click",
     "on": {
@@ -9000,7 +7949,7 @@
    "te": 815228
   },
   {
-   "step": 60,
+   "step": 53,
    "do": {
     "do": "key",
     "key": "mod+a"
@@ -9135,7 +8084,7 @@
    "te": 827786
   },
   {
-   "step": 61,
+   "step": 54,
    "do": {
     "do": "type",
     "text": "4 m"
@@ -9284,7 +8233,7 @@
    "te": 840742
   },
   {
-   "step": 62,
+   "step": 55,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -9430,195 +8379,52 @@
     "featurestudio": null
    },
    "t": 854208,
-   "te": 854208
-  },
-  {
-   "step": 63,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b477/js/vsac.js"
-   },
-   "ok": true,
-   "ti": 854208,
-   "js": {
-    "input": "4 m",
-    "lists": [
-     {
-      "n": 4,
-      "rows": [
-       "m",
-       "max(",
-       "min(",
-       "mm"
-      ],
-      "detail": [
-       "m",
-       "max( x , y )",
-       "min( x , y )",
-       "mm"
-      ],
-      "hidden": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "highlighted": 0,
-      "scroll": [
-       124,
-       124
-      ],
-      "box": [
-       983,
-       213,
-       154,
-       126
+   "te": 854208,
+   "liveRead": [
+    {
+     "read": "vsac",
+     "result": {
+      "input": "4 m",
+      "lists": [
+       {
+        "n": 4,
+        "rows": [
+         "m",
+         "max(",
+         "min(",
+         "mm"
+        ],
+        "detail": [
+         "m",
+         "max( x , y )",
+         "min( x , y )",
+         "mm"
+        ],
+        "hidden": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "highlighted": 0,
+        "scroll": [
+         124,
+         124
+        ],
+        "box": [
+         983,
+         213,
+         154,
+         126
+        ]
+       }
       ]
      }
-    ]
-   },
-   "state": {
-    "focus": {
-     "kind": "other",
-     "tag": "input",
-     "text": "4 m",
-     "selection": [
-      3,
-      3
-     ],
-     "all": false
-    },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": {
-     "kind": "autocomplete",
-     "rows": [
-      "m",
-      "max(",
-      "min(",
-      "mm"
-     ],
-     "detail": [
-      "m",
-      "max( x , y )",
-      "min( x , y )",
-      "mm"
-     ],
-     "highlighted": 0
-    },
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": null,
-    "parts": [],
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      900,
-      -1558.846,
-      1039.23
-     ],
-     "width_mm": 517.411,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null,
-    "document": {
-     "workspace": "Main",
-     "history": null,
-     "compare": null,
-     "tabs": [
-      {
-       "name": "Part Studio 1",
-       "kind": "partstudio",
-       "active": false
-      },
-      {
-       "name": "Assembly 1",
-       "kind": "assembly",
-       "active": false
-      },
-      {
-       "name": "Variable Studio 1",
-       "kind": "variablestudio",
-       "active": true
-      }
-     ],
-     "folder": null,
-     "renaming": null,
-     "panel": null,
-     "switcher": null
-    },
-    "variables": {
-     "tables": [
-      {
-       "title": "Variable Studio 1",
-       "collapsed": false,
-       "rows": [
-        {
-         "name": "width",
-         "type": "Length",
-         "value": "4 m",
-         "description": ""
-        },
-        {
-         "name": "height",
-         "type": "Length",
-         "value": "30 mm",
-         "description": ""
-        },
-        {
-         "name": "count",
-         "type": "Number",
-         "value": "m",
-         "description": ""
-        },
-        {
-         "name": "ang",
-         "type": "Angle",
-         "value": "0 deg",
-         "description": ""
-        }
-       ]
-      }
-     ],
-     "configuration": null,
-     "insert_into_all": true,
-     "configuration_panel": false,
-     "help": false
-    },
-    "featurestudio": null
-   },
-   "t": 867030,
-   "te": 867030
+    }
+   ]
   },
   {
-   "step": 64,
+   "step": 56,
    "do": {
     "do": "key",
     "key": "Escape"
@@ -9760,7 +8566,7 @@
    "te": 881568
   },
   {
-   "step": 65,
+   "step": 57,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -9894,7 +8700,7 @@
    "te": 895258
   },
   {
-   "step": 66,
+   "step": 58,
    "do": {
     "do": "click",
     "on": {
@@ -10040,7 +8846,7 @@
    "te": 908472
   },
   {
-   "step": 67,
+   "step": 59,
    "do": {
     "do": "key",
     "key": "mod+a"
@@ -10181,7 +8987,7 @@
    "te": 921188
   },
   {
-   "step": 68,
+   "step": 60,
    "do": {
     "do": "type",
     "text": "4 k"
@@ -10315,7 +9121,7 @@
    "te": 934363
   },
   {
-   "step": 69,
+   "step": 61,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -10446,147 +9252,19 @@
     "featurestudio": null
    },
    "t": 948054,
-   "te": 948054
+   "te": 948054,
+   "liveRead": [
+    {
+     "read": "vsac",
+     "result": {
+      "input": "4 k",
+      "lists": []
+     }
+    }
+   ]
   },
   {
-   "step": 70,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b477/js/vsac.js"
-   },
-   "ok": true,
-   "ti": 948054,
-   "js": {
-    "input": "4 k",
-    "lists": []
-   },
-   "state": {
-    "focus": {
-     "kind": "other",
-     "tag": "input",
-     "text": "4 k",
-     "selection": [
-      3,
-      3
-     ],
-     "all": false
-    },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": null,
-    "parts": [],
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      900,
-      -1558.846,
-      1039.23
-     ],
-     "width_mm": 517.411,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null,
-    "document": {
-     "workspace": "Main",
-     "history": null,
-     "compare": null,
-     "tabs": [
-      {
-       "name": "Part Studio 1",
-       "kind": "partstudio",
-       "active": false
-      },
-      {
-       "name": "Assembly 1",
-       "kind": "assembly",
-       "active": false
-      },
-      {
-       "name": "Variable Studio 1",
-       "kind": "variablestudio",
-       "active": true
-      }
-     ],
-     "folder": null,
-     "renaming": null,
-     "panel": null,
-     "switcher": null
-    },
-    "variables": {
-     "tables": [
-      {
-       "title": "Variable Studio 1",
-       "collapsed": false,
-       "rows": [
-        {
-         "name": "width",
-         "type": "Length",
-         "value": "4 k",
-         "description": ""
-        },
-        {
-         "name": "height",
-         "type": "Length",
-         "value": "30 mm",
-         "description": ""
-        },
-        {
-         "name": "count",
-         "type": "Number",
-         "value": "m",
-         "description": ""
-        },
-        {
-         "name": "ang",
-         "type": "Angle",
-         "value": "0 deg",
-         "description": ""
-        }
-       ]
-      }
-     ],
-     "configuration": null,
-     "insert_into_all": true,
-     "configuration_panel": false,
-     "help": false
-    },
-    "featurestudio": null
-   },
-   "t": 960613,
-   "te": 960613
-  },
-  {
-   "step": 71,
+   "step": 62,
    "do": {
     "do": "key",
     "key": "Escape"
@@ -10722,7 +9400,7 @@
    "te": 974845
   },
   {
-   "step": 72,
+   "step": 63,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -10850,7 +9528,7 @@
    "te": 988545
   },
   {
-   "step": 73,
+   "step": 64,
    "do": {
     "do": "click",
     "on": {
@@ -10990,7 +9668,7 @@
    "te": 1001905
   },
   {
-   "step": 74,
+   "step": 65,
    "do": {
     "do": "key",
     "key": "mod+a"
@@ -11125,7 +9803,7 @@
    "te": 1014529
   },
   {
-   "step": 75,
+   "step": 66,
    "do": {
     "do": "type",
     "text": "4 m"
@@ -11270,7 +9948,7 @@
    "te": 1027447
   },
   {
-   "step": 76,
+   "step": 67,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -11412,185 +10090,46 @@
     "featurestudio": null
    },
    "t": 1040890,
-   "te": 1040890
-  },
-  {
-   "step": 77,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b477/js/vsac.js"
-   },
-   "ok": true,
-   "ti": 1040890,
-   "js": {
-    "input": "4 m",
-    "lists": [
-     {
-      "n": 2,
-      "rows": [
-       "max(",
-       "min("
-      ],
-      "detail": [
-       "max( x , y )",
-       "min( x , y )"
-      ],
-      "hidden": [
-       0,
-       0
-      ],
-      "highlighted": 0,
-      "scroll": [
-       62,
-       62
-      ],
-      "box": [
-       983,
-       318,
-       154,
-       64
+   "te": 1040890,
+   "liveRead": [
+    {
+     "read": "vsac",
+     "result": {
+      "input": "4 m",
+      "lists": [
+       {
+        "n": 2,
+        "rows": [
+         "max(",
+         "min("
+        ],
+        "detail": [
+         "max( x , y )",
+         "min( x , y )"
+        ],
+        "hidden": [
+         0,
+         0
+        ],
+        "highlighted": 0,
+        "scroll": [
+         62,
+         62
+        ],
+        "box": [
+         983,
+         318,
+         154,
+         64
+        ]
+       }
       ]
      }
-    ]
-   },
-   "state": {
-    "focus": {
-     "kind": "other",
-     "tag": "input",
-     "text": "4 m",
-     "selection": [
-      3,
-      3
-     ],
-     "all": false
-    },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": {
-     "kind": "autocomplete",
-     "rows": [
-      "max(",
-      "min("
-     ],
-     "detail": [
-      "max( x , y )",
-      "min( x , y )"
-     ],
-     "highlighted": 0
-    },
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": null,
-    "parts": [],
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      900,
-      -1558.846,
-      1039.23
-     ],
-     "width_mm": 517.411,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null,
-    "document": {
-     "workspace": "Main",
-     "history": null,
-     "compare": null,
-     "tabs": [
-      {
-       "name": "Part Studio 1",
-       "kind": "partstudio",
-       "active": false
-      },
-      {
-       "name": "Assembly 1",
-       "kind": "assembly",
-       "active": false
-      },
-      {
-       "name": "Variable Studio 1",
-       "kind": "variablestudio",
-       "active": true
-      }
-     ],
-     "folder": null,
-     "renaming": null,
-     "panel": null,
-     "switcher": null
-    },
-    "variables": {
-     "tables": [
-      {
-       "title": "Variable Studio 1",
-       "collapsed": false,
-       "rows": [
-        {
-         "name": "width",
-         "type": "Length",
-         "value": "40 mm",
-         "description": ""
-        },
-        {
-         "name": "height",
-         "type": "Length",
-         "value": "30 mm",
-         "description": ""
-        },
-        {
-         "name": "count",
-         "type": "Number",
-         "value": "m",
-         "description": ""
-        },
-        {
-         "name": "ang",
-         "type": "Angle",
-         "value": "4 m",
-         "description": ""
-        }
-       ]
-      }
-     ],
-     "configuration": null,
-     "insert_into_all": true,
-     "configuration_panel": false,
-     "help": false
-    },
-    "featurestudio": null
-   },
-   "t": 1053478,
-   "te": 1053478
+    }
+   ]
   },
   {
-   "step": 78,
+   "step": 68,
    "do": {
     "do": "key",
     "key": "Escape"
@@ -11732,7 +10271,7 @@
    "te": 1067447
   },
   {
-   "step": 79,
+   "step": 69,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -11866,7 +10405,7 @@
    "te": 1081180
   },
   {
-   "step": 80,
+   "step": 70,
    "do": {
     "do": "click",
     "on": {
@@ -12012,7 +10551,7 @@
    "te": 1094326
   },
   {
-   "step": 81,
+   "step": 71,
    "do": {
     "do": "key",
     "key": "mod+a"
@@ -12153,7 +10692,7 @@
    "te": 1107329
   },
   {
-   "step": 82,
+   "step": 72,
    "do": {
     "do": "type",
     "text": "4 k"
@@ -12287,7 +10826,7 @@
    "te": 1120559
   },
   {
-   "step": 83,
+   "step": 73,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -12418,147 +10957,19 @@
     "featurestudio": null
    },
    "t": 1134346,
-   "te": 1134346
+   "te": 1134346,
+   "liveRead": [
+    {
+     "read": "vsac",
+     "result": {
+      "input": "4 k",
+      "lists": []
+     }
+    }
+   ]
   },
   {
-   "step": 84,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b477/js/vsac.js"
-   },
-   "ok": true,
-   "ti": 1134346,
-   "js": {
-    "input": "4 k",
-    "lists": []
-   },
-   "state": {
-    "focus": {
-     "kind": "other",
-     "tag": "input",
-     "text": "4 k",
-     "selection": [
-      3,
-      3
-     ],
-     "all": false
-    },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": null,
-    "parts": [],
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      900,
-      -1558.846,
-      1039.23
-     ],
-     "width_mm": 517.411,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null,
-    "document": {
-     "workspace": "Main",
-     "history": null,
-     "compare": null,
-     "tabs": [
-      {
-       "name": "Part Studio 1",
-       "kind": "partstudio",
-       "active": false
-      },
-      {
-       "name": "Assembly 1",
-       "kind": "assembly",
-       "active": false
-      },
-      {
-       "name": "Variable Studio 1",
-       "kind": "variablestudio",
-       "active": true
-      }
-     ],
-     "folder": null,
-     "renaming": null,
-     "panel": null,
-     "switcher": null
-    },
-    "variables": {
-     "tables": [
-      {
-       "title": "Variable Studio 1",
-       "collapsed": false,
-       "rows": [
-        {
-         "name": "width",
-         "type": "Length",
-         "value": "40 mm",
-         "description": ""
-        },
-        {
-         "name": "height",
-         "type": "Length",
-         "value": "30 mm",
-         "description": ""
-        },
-        {
-         "name": "count",
-         "type": "Number",
-         "value": "m",
-         "description": ""
-        },
-        {
-         "name": "ang",
-         "type": "Angle",
-         "value": "4 k",
-         "description": ""
-        }
-       ]
-      }
-     ],
-     "configuration": null,
-     "insert_into_all": true,
-     "configuration_panel": false,
-     "help": false
-    },
-    "featurestudio": null
-   },
-   "t": 1147244,
-   "te": 1147244
-  },
-  {
-   "step": 85,
+   "step": 74,
    "do": {
     "do": "key",
     "key": "Escape"
@@ -12694,7 +11105,7 @@
    "te": 1161549
   },
   {
-   "step": 86,
+   "step": 75,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -12819,153 +11230,31 @@
     "featurestudio": null
    },
    "t": 1175550,
-   "te": 1175550
-  },
-  {
-   "step": 87,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b31/js/deep.js"
-   },
-   "ok": true,
-   "ti": 1175550,
-   "js": [
+   "te": 1175550,
+   "liveRead": [
     {
-     "cls": "osx-flyout-toggle-button",
-     "text": "9+",
-     "inputs": [],
-     "buttons": [
-      "9+ unread notifications"
-     ]
-    },
-    {
-     "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-     "text": "",
-     "inputs": [],
-     "buttons": []
-    }
-   ],
-   "state": {
-    "focus": {
-     "kind": "other",
-     "tag": "div"
-    },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": null,
-    "parts": [],
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      900,
-      -1558.846,
-      1039.23
-     ],
-     "width_mm": 517.411,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null,
-    "document": {
-     "workspace": "Main",
-     "history": null,
-     "compare": null,
-     "tabs": [
+     "read": "deep",
+     "result": [
       {
-       "name": "Part Studio 1",
-       "kind": "partstudio",
-       "active": false
-      },
-      {
-       "name": "Assembly 1",
-       "kind": "assembly",
-       "active": false
-      },
-      {
-       "name": "Variable Studio 1",
-       "kind": "variablestudio",
-       "active": true
-      }
-     ],
-     "folder": null,
-     "renaming": null,
-     "panel": null,
-     "switcher": null
-    },
-    "variables": {
-     "tables": [
-      {
-       "title": "Variable Studio 1",
-       "collapsed": false,
-       "rows": [
-        {
-         "name": "width",
-         "type": "Length",
-         "value": "40 mm",
-         "description": ""
-        },
-        {
-         "name": "height",
-         "type": "Length",
-         "value": "30 mm",
-         "description": ""
-        },
-        {
-         "name": "count",
-         "type": "Number",
-         "value": "m",
-         "description": ""
-        },
-        {
-         "name": "ang",
-         "type": "Angle",
-         "value": "0 deg",
-         "description": ""
-        }
+       "cls": "osx-flyout-toggle-button",
+       "text": "9+",
+       "inputs": [],
+       "buttons": [
+        "9+ unread notifications"
        ]
+      },
+      {
+       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
+       "text": "",
+       "inputs": [],
+       "buttons": []
       }
-     ],
-     "configuration": null,
-     "insert_into_all": true,
-     "configuration_panel": false,
-     "help": false
-    },
-    "featurestudio": null
-   },
-   "t": 1188442,
-   "te": 1188442
+     ]
+    }
+   ]
   },
   {
-   "step": 88,
+   "step": 76,
    "do": {
     "do": "shot",
     "name": "end"

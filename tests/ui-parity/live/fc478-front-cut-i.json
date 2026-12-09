@@ -4042,647 +4042,77 @@
     "measure": null
    },
    "t": 165362,
-   "te": 165362
+   "te": 165362,
+   "liveRead": [
+    {
+     "read": "dlgv",
+     "result": {
+      "open": true,
+      "text": "Extrude 1 Solid Surface Thin New Add Remove Intersect Faces and sketch regions to extrude Faces of Sketch 1 \u00d7 Blind Depth Direction Starting offset Symmetric Draft Second end position",
+      "fields": [
+       {
+        "label": "Blind",
+        "type": "text",
+        "value": "",
+        "focused": false
+       },
+       {
+        "label": "Depth",
+        "type": "text",
+        "value": "25 mm",
+        "focused": false
+       },
+       {
+        "label": "Direction",
+        "type": "checkbox",
+        "value": false,
+        "focused": false
+       },
+       {
+        "label": "Starting offset",
+        "type": "checkbox",
+        "value": false,
+        "focused": false
+       },
+       {
+        "label": "Symmetric",
+        "type": "checkbox",
+        "value": false,
+        "focused": false
+       },
+       {
+        "label": "Draft",
+        "type": "checkbox",
+        "value": false,
+        "focused": false
+       },
+       {
+        "label": "Second end position",
+        "type": "checkbox",
+        "value": false,
+        "focused": false
+       }
+      ],
+      "active": [
+       "Solid",
+       "New",
+       "Faces and sketch regions to extrude Faces of Sketch 1 \u00d7"
+      ]
+     }
+    },
+    {
+     "read": "oppdir",
+     "result": {
+      "dialog": true,
+      "title": "Extrude 1 Solid Surface Thin New Add Remove Intersect Faces ",
+      "opp": [],
+      "bubbles": []
+     }
+    }
+   ]
   },
   {
    "step": 26,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b29/js/dlgv.js"
-   },
-   "ok": true,
-   "ti": 165362,
-   "js": {
-    "open": true,
-    "text": "Extrude 1 Solid Surface Thin New Add Remove Intersect Faces and sketch regions to extrude Faces of Sketch 1 \u00d7 Blind Depth Direction Starting offset Symmetric Draft Second end position",
-    "fields": [
-     {
-      "label": "Blind",
-      "type": "text",
-      "value": "",
-      "focused": false
-     },
-     {
-      "label": "Depth",
-      "type": "text",
-      "value": "25 mm",
-      "focused": false
-     },
-     {
-      "label": "Direction",
-      "type": "checkbox",
-      "value": false,
-      "focused": false
-     },
-     {
-      "label": "Starting offset",
-      "type": "checkbox",
-      "value": false,
-      "focused": false
-     },
-     {
-      "label": "Symmetric",
-      "type": "checkbox",
-      "value": false,
-      "focused": false
-     },
-     {
-      "label": "Draft",
-      "type": "checkbox",
-      "value": false,
-      "focused": false
-     },
-     {
-      "label": "Second end position",
-      "type": "checkbox",
-      "value": false,
-      "focused": false
-     }
-    ],
-    "active": [
-     "Solid",
-     "New",
-     "Faces and sketch regions to extrude Faces of Sketch 1 \u00d7"
-    ]
-   },
-   "state": {
-    "focus": {
-     "kind": "field",
-     "tag": "div",
-     "label": "Faces and sketch regions to extrude",
-     "dialog": "Extrude 1"
-    },
-    "dialog": {
-     "title": "Extrude 1",
-     "titleState": "ok",
-     "kind": "feature",
-     "tabs": [
-      {
-       "label": "Solid",
-       "selected": true
-      },
-      {
-       "label": "Surface",
-       "selected": false
-      },
-      {
-       "label": "Thin",
-       "selected": false
-      },
-      {
-       "label": "New",
-       "selected": true
-      },
-      {
-       "label": "Add",
-       "selected": false
-      },
-      {
-       "label": "Remove",
-       "selected": false
-      },
-      {
-       "label": "Intersect",
-       "selected": false
-      }
-     ],
-     "fields": [
-      {
-       "label": "Faces and sketch regions to extrude",
-       "kind": "query",
-       "items": [
-        "Faces of Sketch 1"
-       ],
-       "active": true,
-       "state": "ok"
-      },
-      {
-       "label": null,
-       "kind": "enum",
-       "text": "Blind",
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Depth",
-       "kind": "number",
-       "text": "25 mm",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Direction",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Starting offset",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Symmetric",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Draft",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Second end position",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Extrude 1",
-      "titleState": "ok",
-      "kind": "feature",
-      "tabs": [
-       {
-        "label": "Solid",
-        "selected": true
-       },
-       {
-        "label": "Surface",
-        "selected": false
-       },
-       {
-        "label": "Thin",
-        "selected": false
-       },
-       {
-        "label": "New",
-        "selected": true
-       },
-       {
-        "label": "Add",
-        "selected": false
-       },
-       {
-        "label": "Remove",
-        "selected": false
-       },
-       {
-        "label": "Intersect",
-        "selected": false
-       }
-      ],
-      "fields": [
-       {
-        "label": "Faces and sketch regions to extrude",
-        "kind": "query",
-        "items": [
-         "Faces of Sketch 1"
-        ],
-        "active": true,
-        "state": "ok"
-       },
-       {
-        "label": null,
-        "kind": "enum",
-        "text": "Blind",
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Depth",
-        "kind": "number",
-        "text": "25 mm",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "Direction",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Starting offset",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Symmetric",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Draft",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Second end position",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "enabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 1,
-     "items": [
-      {
-       "kind": "FACE",
-       "owner": "Sketch 1",
-       "id": "JGC"
-      }
-     ]
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": true,
-       "hidden": false,
-       "cls": "related-highlight"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Extrude 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": false,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      0,
-      1,
-      0
-     ],
-     "up": [
-      0,
-      0,
-      1
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      0,
-      -155.885,
-      0
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 167294,
-   "te": 167294
-  },
-  {
-   "step": 27,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b478/js/oppdir.js"
-   },
-   "ok": true,
-   "ti": 167294,
-   "js": {
-    "dialog": true,
-    "title": "Extrude 1 Solid Surface Thin New Add Remove Intersect Faces ",
-    "opp": [],
-    "bubbles": []
-   },
-   "state": {
-    "focus": {
-     "kind": "field",
-     "tag": "div",
-     "label": "Faces and sketch regions to extrude",
-     "dialog": "Extrude 1"
-    },
-    "dialog": {
-     "title": "Extrude 1",
-     "titleState": "ok",
-     "kind": "feature",
-     "tabs": [
-      {
-       "label": "Solid",
-       "selected": true
-      },
-      {
-       "label": "Surface",
-       "selected": false
-      },
-      {
-       "label": "Thin",
-       "selected": false
-      },
-      {
-       "label": "New",
-       "selected": true
-      },
-      {
-       "label": "Add",
-       "selected": false
-      },
-      {
-       "label": "Remove",
-       "selected": false
-      },
-      {
-       "label": "Intersect",
-       "selected": false
-      }
-     ],
-     "fields": [
-      {
-       "label": "Faces and sketch regions to extrude",
-       "kind": "query",
-       "items": [
-        "Faces of Sketch 1"
-       ],
-       "active": true,
-       "state": "ok"
-      },
-      {
-       "label": null,
-       "kind": "enum",
-       "text": "Blind",
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Depth",
-       "kind": "number",
-       "text": "25 mm",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Direction",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Starting offset",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Symmetric",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Draft",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Second end position",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Extrude 1",
-      "titleState": "ok",
-      "kind": "feature",
-      "tabs": [
-       {
-        "label": "Solid",
-        "selected": true
-       },
-       {
-        "label": "Surface",
-        "selected": false
-       },
-       {
-        "label": "Thin",
-        "selected": false
-       },
-       {
-        "label": "New",
-        "selected": true
-       },
-       {
-        "label": "Add",
-        "selected": false
-       },
-       {
-        "label": "Remove",
-        "selected": false
-       },
-       {
-        "label": "Intersect",
-        "selected": false
-       }
-      ],
-      "fields": [
-       {
-        "label": "Faces and sketch regions to extrude",
-        "kind": "query",
-        "items": [
-         "Faces of Sketch 1"
-        ],
-        "active": true,
-        "state": "ok"
-       },
-       {
-        "label": null,
-        "kind": "enum",
-        "text": "Blind",
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Depth",
-        "kind": "number",
-        "text": "25 mm",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "Direction",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Starting offset",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Symmetric",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Draft",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Second end position",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "enabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 1,
-     "items": [
-      {
-       "kind": "FACE",
-       "owner": "Sketch 1",
-       "id": "JGC"
-      }
-     ]
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": true,
-       "hidden": false,
-       "cls": "related-highlight"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Extrude 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": false,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      0,
-      1,
-      0
-     ],
-     "up": [
-      0,
-      0,
-      1
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      0,
-      -155.885,
-      0
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 169221,
-   "te": 169221
-  },
-  {
-   "step": 28,
    "do": {
     "do": "click",
     "on": {
@@ -4984,7 +4414,7 @@
    "te": 174049
   },
   {
-   "step": 29,
+   "step": 27,
    "do": {
     "do": "wait",
     "until": "regenerated"
@@ -5273,7 +4703,7 @@
    "te": 178465
   },
   {
-   "step": 30,
+   "step": 28,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -5560,305 +4990,21 @@
     "measure": null
    },
    "t": 181361,
-   "te": 181361
-  },
-  {
-   "step": 31,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b478/js/oppdir.js"
-   },
-   "ok": true,
-   "ti": 181361,
-   "js": {
-    "dialog": true,
-    "title": "Extrude 1 Solid Surface Thin New Add Remove Intersect Faces ",
-    "opp": [],
-    "bubbles": []
-   },
-   "state": {
-    "focus": {
-     "kind": "field",
-     "tag": "osc-svg-icon",
-     "label": null,
-     "dialog": "Extrude 1"
-    },
-    "dialog": {
-     "title": "Extrude 1",
-     "titleState": "ok",
-     "kind": "feature",
-     "tabs": [
-      {
-       "label": "Solid",
-       "selected": true
-      },
-      {
-       "label": "Surface",
-       "selected": false
-      },
-      {
-       "label": "Thin",
-       "selected": false
-      },
-      {
-       "label": "New",
-       "selected": true
-      },
-      {
-       "label": "Add",
-       "selected": false
-      },
-      {
-       "label": "Remove",
-       "selected": false
-      },
-      {
-       "label": "Intersect",
-       "selected": false
-      }
-     ],
-     "fields": [
-      {
-       "label": "Faces and sketch regions to extrude",
-       "kind": "query",
-       "items": [
-        "Faces of Sketch 1"
-       ],
-       "active": true,
-       "state": "ok"
-      },
-      {
-       "label": null,
-       "kind": "enum",
-       "text": "Blind",
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Depth",
-       "kind": "number",
-       "text": "25 mm",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Direction",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Starting offset",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Symmetric",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Draft",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Second end position",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Extrude 1",
-      "titleState": "ok",
-      "kind": "feature",
-      "tabs": [
-       {
-        "label": "Solid",
-        "selected": true
-       },
-       {
-        "label": "Surface",
-        "selected": false
-       },
-       {
-        "label": "Thin",
-        "selected": false
-       },
-       {
-        "label": "New",
-        "selected": true
-       },
-       {
-        "label": "Add",
-        "selected": false
-       },
-       {
-        "label": "Remove",
-        "selected": false
-       },
-       {
-        "label": "Intersect",
-        "selected": false
-       }
-      ],
-      "fields": [
-       {
-        "label": "Faces and sketch regions to extrude",
-        "kind": "query",
-        "items": [
-         "Faces of Sketch 1"
-        ],
-        "active": true,
-        "state": "ok"
-       },
-       {
-        "label": null,
-        "kind": "enum",
-        "text": "Blind",
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Depth",
-        "kind": "number",
-        "text": "25 mm",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "Direction",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Starting offset",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Symmetric",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Draft",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Second end position",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "enabled"
+   "te": 181361,
+   "liveRead": [
+    {
+     "read": "oppdir",
+     "result": {
+      "dialog": true,
+      "title": "Extrude 1 Solid Surface Thin New Add Remove Intersect Faces ",
+      "opp": [],
+      "bubbles": []
      }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 1,
-     "items": [
-      {
-       "kind": "FACE",
-       "owner": "Sketch 1",
-       "id": "JGC"
-      }
-     ]
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": true,
-       "hidden": false,
-       "cls": "related-highlight"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Extrude 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      0,
-      1,
-      0
-     ],
-     "up": [
-      0,
-      0,
-      1
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      0,
-      -155.885,
-      0
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 183202,
-   "te": 183202
+    }
+   ]
   },
   {
-   "step": 32,
+   "step": 29,
    "do": {
     "do": "click",
     "on": {
@@ -5957,7 +5103,7 @@
    "te": 186195
   },
   {
-   "step": 33,
+   "step": 30,
    "do": {
     "do": "wait",
     "until": "regenerated"
@@ -6043,7 +5189,7 @@
    "te": 190650
   },
   {
-   "step": 34,
+   "step": 31,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -6127,178 +5273,97 @@
     "measure": null
    },
    "t": 194131,
-   "te": 194131
-  },
-  {
-   "step": 35,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b46/js/geom.js"
-   },
-   "ok": true,
-   "ti": 194131,
-   "js": {
-    "parts": [
-     {
-      "id": "JHD",
-      "type": "SOLID",
-      "faces": 6,
-      "surfaces": {
-       "PLANE": 6
+   "te": 194131,
+   "liveRead": [
+    {
+     "read": "geom",
+     "result": {
+      "parts": [
+       {
+        "id": "JHD",
+        "type": "SOLID",
+        "faces": 6,
+        "surfaces": {
+         "PLANE": 6
+        },
+        "edges": 12,
+        "vertices": 8,
+        "name": "Part 1",
+        "volume_mm3": 10171.11
+       }
+      ],
+      "partNames": [
+       "Part 1"
+      ],
+      "lastParams": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "NEW",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "q1",
+       "surfaceEntities": "q0",
+       "wallShape": "q0",
+       "midplane": false,
+       "thickness1": "5 mm",
+       "flipWall": false,
+       "thickness2": "0 mm",
+       "thickness": "5 mm",
+       "endBound": "BLIND",
+       "oppositeDirection": true,
+       "depth": "25 mm",
+       "endBoundEntityFace": "q0",
+       "endBoundEntityBody": "q0",
+       "endBoundEntityVertex": "q0",
+       "hasOffset": false,
+       "offsetDistance": "25 mm",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "q0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "25 mm",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "q0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3 deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "25 mm",
+       "secondDirectionBoundEntityFace": "q0",
+       "secondDirectionBoundEntityBody": "q0",
+       "secondDirectionBoundEntityVertex": "q0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "25 mm",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3 deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "q0",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "q0"
       },
-      "edges": 12,
-      "vertices": 8,
-      "name": "Part 1",
-      "volume_mm3": 10171.11
+      "features": [
+       [
+        "Sketch 1",
+        "OK"
+       ],
+       [
+        "Extrude 1",
+        "OK"
+       ]
+      ],
+      "msgs": []
      }
-    ],
-    "partNames": [
-     "Part 1"
-    ],
-    "lastParams": {
-     "domain": "MODEL",
-     "bodyType": "SOLID",
-     "operationType": "NEW",
-     "surfaceOperationType": "NEW",
-     "flatOperationType": "REMOVE",
-     "entities": "q1",
-     "surfaceEntities": "q0",
-     "wallShape": "q0",
-     "midplane": false,
-     "thickness1": "5 mm",
-     "flipWall": false,
-     "thickness2": "0 mm",
-     "thickness": "5 mm",
-     "endBound": "BLIND",
-     "oppositeDirection": true,
-     "depth": "25 mm",
-     "endBoundEntityFace": "q0",
-     "endBoundEntityBody": "q0",
-     "endBoundEntityVertex": "q0",
-     "hasOffset": false,
-     "offsetDistance": "25 mm",
-     "offsetOppositeDirection": false,
-     "hasExtrudeDirection": false,
-     "extrudeDirection": "q0",
-     "startOffset": false,
-     "startOffsetBound": "BLIND",
-     "startOffsetDistance": "25 mm",
-     "startOffsetOppositeDirection": false,
-     "startOffsetEntity": "q0",
-     "symmetric": false,
-     "hasDraft": false,
-     "draftAngle": "3 deg",
-     "draftPullDirection": false,
-     "hasSecondDirection": false,
-     "secondDirectionBound": "BLIND",
-     "secondDirectionOppositeDirection": true,
-     "secondDirectionDepth": "25 mm",
-     "secondDirectionBoundEntityFace": "q0",
-     "secondDirectionBoundEntityBody": "q0",
-     "secondDirectionBoundEntityVertex": "q0",
-     "hasSecondDirectionOffset": false,
-     "secondDirectionOffsetDistance": "25 mm",
-     "secondDirectionOffsetOppositeDirection": false,
-     "hasSecondDirectionDraft": false,
-     "secondDirectionDraftAngle": "3 deg",
-     "secondDirectionDraftPullDirection": false,
-     "defaultScope": false,
-     "booleanScope": "q0",
-     "defaultSurfaceScope": true,
-     "booleanSurfaceScope": "q0"
-    },
-    "features": [
-     [
-      "Sketch 1",
-      "OK"
-     ],
-     [
-      "Extrude 1",
-      "OK"
-     ]
-    ],
-    "msgs": []
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      }
-     ],
-     "rollbackAfter": "Extrude 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      0,
-      1,
-      0
-     ],
-     "up": [
-      0,
-      0,
-      1
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      0,
-      -155.885,
-      0
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 197168,
-   "te": 197168
+    }
+   ]
   },
   {
-   "step": 36,
+   "step": 32,
    "do": {
     "do": "shot",
     "name": "extrude1"
@@ -6385,7 +5450,7 @@
    "te": 199442
   },
   {
-   "step": 37,
+   "step": 33,
    "do": {
     "do": "click",
     "on": {
@@ -6545,7 +5610,7 @@
    "te": 207363
   },
   {
-   "step": 38,
+   "step": 34,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -6695,7 +5760,7 @@
    "te": 210617
   },
   {
-   "step": 39,
+   "step": 35,
    "do": {
     "do": "click",
     "on": {
@@ -6859,7 +5924,7 @@
    "te": 220466
   },
   {
-   "step": 40,
+   "step": 36,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -7011,7 +6076,7 @@
    "te": 223860
   },
   {
-   "step": 41,
+   "step": 37,
    "do": {
     "do": "key",
     "key": "n"
@@ -7171,7 +6236,7 @@
    "te": 225960
   },
   {
-   "step": 42,
+   "step": 38,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -7323,7 +6388,7 @@
    "te": 228576
   },
   {
-   "step": 43,
+   "step": 39,
    "do": {
     "do": "key",
     "key": "g"
@@ -7483,7 +6548,7 @@
    "te": 230557
   },
   {
-   "step": 44,
+   "step": 40,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -7635,7 +6700,7 @@
    "te": 233034
   },
   {
-   "step": 45,
+   "step": 41,
    "do": {
     "do": "click",
     "on": {
@@ -7804,7 +6869,7 @@
    "te": 240622
   },
   {
-   "step": 46,
+   "step": 42,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -7956,7 +7021,7 @@
    "te": 243029
   },
   {
-   "step": 47,
+   "step": 43,
    "do": {
     "do": "click",
     "on": {
@@ -8195,7 +7260,7 @@
    "te": 249418
   },
   {
-   "step": 48,
+   "step": 44,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -8415,7 +7480,7 @@
    "te": 252043
   },
   {
-   "step": 49,
+   "step": 45,
    "do": {
     "do": "key",
     "key": "Escape"
@@ -8643,7 +7708,7 @@
    "te": 255629
   },
   {
-   "step": 50,
+   "step": 46,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -8863,7 +7928,7 @@
    "te": 258033
   },
   {
-   "step": 51,
+   "step": 47,
    "do": {
     "do": "key",
     "key": "Escape"
@@ -9091,7 +8156,7 @@
    "te": 261509
   },
   {
-   "step": 52,
+   "step": 48,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -9311,7 +8376,7 @@
    "te": 263851
   },
   {
-   "step": 53,
+   "step": 49,
    "do": {
     "do": "click",
     "on": {
@@ -9419,7 +8484,7 @@
    "te": 268790
   },
   {
-   "step": 54,
+   "step": 50,
    "do": {
     "do": "wait",
     "until": "regenerated"
@@ -9514,7 +8579,7 @@
    "te": 273242
   },
   {
-   "step": 55,
+   "step": 51,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -9610,7 +8675,7 @@
    "te": 276345
   },
   {
-   "step": 56,
+   "step": 52,
    "do": {
     "do": "click",
     "on": {
@@ -9724,7 +8789,7 @@
    "te": 280624
   },
   {
-   "step": 57,
+   "step": 53,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -9826,7 +8891,7 @@
    "te": 282973
   },
   {
-   "step": 58,
+   "step": 54,
    "do": {
     "do": "click",
     "on": {
@@ -10176,7 +9241,7 @@
    "te": 288838
   },
   {
-   "step": 59,
+   "step": 55,
    "do": {
     "do": "wait",
     "until": "dialog"
@@ -10513,7 +9578,7 @@
    "te": 293353
   },
   {
-   "step": 60,
+   "step": 56,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -10848,749 +9913,83 @@
     "measure": null
    },
    "t": 296751,
-   "te": 296752
-  },
-  {
-   "step": 61,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b29/js/dlgv.js"
-   },
-   "ok": true,
-   "ti": 296752,
-   "js": {
-    "open": true,
-    "text": "Extrude 2 Solid Surface Thin New Add Remove Intersect Faces and sketch regions to extrude Faces of Sketch 2 \u00d7 Blind Depth Direction Starting offset Symmetric Draft Second end position Merge with all Merge scope Part 1 \u00d7",
-    "fields": [
-     {
-      "label": "Blind",
-      "type": "text",
-      "value": "",
-      "focused": false
-     },
-     {
-      "label": "Depth",
-      "type": "text",
-      "value": "25 mm",
-      "focused": false
-     },
-     {
-      "label": "Direction",
-      "type": "checkbox",
-      "value": false,
-      "focused": false
-     },
-     {
-      "label": "Starting offset",
-      "type": "checkbox",
-      "value": false,
-      "focused": false
-     },
-     {
-      "label": "Symmetric",
-      "type": "checkbox",
-      "value": false,
-      "focused": false
-     },
-     {
-      "label": "Draft",
-      "type": "checkbox",
-      "value": false,
-      "focused": false
-     },
-     {
-      "label": "Second end position",
-      "type": "checkbox",
-      "value": false,
-      "focused": false
-     },
-     {
-      "label": "Merge with all",
-      "type": "checkbox",
-      "value": false,
-      "focused": false
-     }
-    ],
-    "active": [
-     "Solid",
-     "Add",
-     "Faces and sketch regions to extrude Faces of Sketch 2 \u00d7"
-    ]
-   },
-   "state": {
-    "focus": {
-     "kind": "field",
-     "tag": "div",
-     "label": "Faces and sketch regions to extrude",
-     "dialog": "Extrude 2"
-    },
-    "dialog": {
-     "title": "Extrude 2",
-     "titleState": "ok",
-     "kind": "feature",
-     "tabs": [
-      {
-       "label": "Solid",
-       "selected": true
-      },
-      {
-       "label": "Surface",
-       "selected": false
-      },
-      {
-       "label": "Thin",
-       "selected": false
-      },
-      {
-       "label": "New",
-       "selected": false
-      },
-      {
-       "label": "Add",
-       "selected": true
-      },
-      {
-       "label": "Remove",
-       "selected": false
-      },
-      {
-       "label": "Intersect",
-       "selected": false
-      }
-     ],
-     "fields": [
-      {
-       "label": "Faces and sketch regions to extrude",
-       "kind": "query",
-       "items": [
-        "Faces of Sketch 2"
-       ],
-       "active": true,
-       "state": "ok"
-      },
-      {
-       "label": null,
-       "kind": "enum",
-       "text": "Blind",
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Depth",
-       "kind": "number",
-       "text": "25 mm",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Direction",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Starting offset",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Symmetric",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Draft",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Second end position",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Merge with all",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Merge scope",
-       "kind": "query",
-       "items": [
-        "Part 1"
-       ],
-       "active": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Extrude 2",
-      "titleState": "ok",
-      "kind": "feature",
-      "tabs": [
-       {
-        "label": "Solid",
-        "selected": true
-       },
-       {
-        "label": "Surface",
-        "selected": false
-       },
-       {
-        "label": "Thin",
-        "selected": false
-       },
-       {
-        "label": "New",
-        "selected": false
-       },
-       {
-        "label": "Add",
-        "selected": true
-       },
-       {
-        "label": "Remove",
-        "selected": false
-       },
-       {
-        "label": "Intersect",
-        "selected": false
-       }
-      ],
+   "te": 296752,
+   "liveRead": [
+    {
+     "read": "dlgv",
+     "result": {
+      "open": true,
+      "text": "Extrude 2 Solid Surface Thin New Add Remove Intersect Faces and sketch regions to extrude Faces of Sketch 2 \u00d7 Blind Depth Direction Starting offset Symmetric Draft Second end position Merge with all Merge scope Part 1 \u00d7",
       "fields": [
        {
-        "label": "Faces and sketch regions to extrude",
-        "kind": "query",
-        "items": [
-         "Faces of Sketch 2"
-        ],
-        "active": true,
-        "state": "ok"
-       },
-       {
-        "label": null,
-        "kind": "enum",
-        "text": "Blind",
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
+        "label": "Blind",
+        "type": "text",
+        "value": "",
+        "focused": false
        },
        {
         "label": "Depth",
-        "kind": "number",
-        "text": "25 mm",
-        "focused": false,
-        "state": "ok"
+        "type": "text",
+        "value": "25 mm",
+        "focused": false
        },
        {
         "label": "Direction",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
+        "type": "checkbox",
+        "value": false,
+        "focused": false
        },
        {
         "label": "Starting offset",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
+        "type": "checkbox",
+        "value": false,
+        "focused": false
        },
        {
         "label": "Symmetric",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
+        "type": "checkbox",
+        "value": false,
+        "focused": false
        },
        {
         "label": "Draft",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
+        "type": "checkbox",
+        "value": false,
+        "focused": false
        },
        {
         "label": "Second end position",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
+        "type": "checkbox",
+        "value": false,
+        "focused": false
        },
        {
         "label": "Merge with all",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Merge scope",
-        "kind": "query",
-        "items": [
-         "Part 1"
-        ],
-        "active": false,
-        "state": "ok"
+        "type": "checkbox",
+        "value": false,
+        "focused": false
        }
       ],
-      "error": null,
-      "ok": "enabled"
+      "active": [
+       "Solid",
+       "Add",
+       "Faces and sketch regions to extrude Faces of Sketch 2 \u00d7"
+      ]
      }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 1,
-     "items": [
-      {
-       "kind": "FACE",
-       "owner": "Sketch 2",
-       "id": "JJC"
-      }
-     ]
     },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": true,
-       "hidden": false,
-       "cls": "related-highlight"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Extrude 2"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": false,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      0,
-      -1,
-      0
-     ],
-     "up": [
-      0,
-      0,
-      1
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      0,
-      155.885,
-      0
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 298690,
-   "te": 298690
+    {
+     "read": "oppdir",
+     "result": {
+      "dialog": true,
+      "title": "Extrude 2 Solid Surface Thin New Add Remove Intersect Faces ",
+      "opp": [],
+      "bubbles": []
+     }
+    }
+   ]
   },
   {
-   "step": 62,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b478/js/oppdir.js"
-   },
-   "ok": true,
-   "ti": 298690,
-   "js": {
-    "dialog": true,
-    "title": "Extrude 2 Solid Surface Thin New Add Remove Intersect Faces ",
-    "opp": [],
-    "bubbles": []
-   },
-   "state": {
-    "focus": {
-     "kind": "field",
-     "tag": "div",
-     "label": "Faces and sketch regions to extrude",
-     "dialog": "Extrude 2"
-    },
-    "dialog": {
-     "title": "Extrude 2",
-     "titleState": "ok",
-     "kind": "feature",
-     "tabs": [
-      {
-       "label": "Solid",
-       "selected": true
-      },
-      {
-       "label": "Surface",
-       "selected": false
-      },
-      {
-       "label": "Thin",
-       "selected": false
-      },
-      {
-       "label": "New",
-       "selected": false
-      },
-      {
-       "label": "Add",
-       "selected": true
-      },
-      {
-       "label": "Remove",
-       "selected": false
-      },
-      {
-       "label": "Intersect",
-       "selected": false
-      }
-     ],
-     "fields": [
-      {
-       "label": "Faces and sketch regions to extrude",
-       "kind": "query",
-       "items": [
-        "Faces of Sketch 2"
-       ],
-       "active": true,
-       "state": "ok"
-      },
-      {
-       "label": null,
-       "kind": "enum",
-       "text": "Blind",
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Depth",
-       "kind": "number",
-       "text": "25 mm",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Direction",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Starting offset",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Symmetric",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Draft",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Second end position",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Merge with all",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Merge scope",
-       "kind": "query",
-       "items": [
-        "Part 1"
-       ],
-       "active": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Extrude 2",
-      "titleState": "ok",
-      "kind": "feature",
-      "tabs": [
-       {
-        "label": "Solid",
-        "selected": true
-       },
-       {
-        "label": "Surface",
-        "selected": false
-       },
-       {
-        "label": "Thin",
-        "selected": false
-       },
-       {
-        "label": "New",
-        "selected": false
-       },
-       {
-        "label": "Add",
-        "selected": true
-       },
-       {
-        "label": "Remove",
-        "selected": false
-       },
-       {
-        "label": "Intersect",
-        "selected": false
-       }
-      ],
-      "fields": [
-       {
-        "label": "Faces and sketch regions to extrude",
-        "kind": "query",
-        "items": [
-         "Faces of Sketch 2"
-        ],
-        "active": true,
-        "state": "ok"
-       },
-       {
-        "label": null,
-        "kind": "enum",
-        "text": "Blind",
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Depth",
-        "kind": "number",
-        "text": "25 mm",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "Direction",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Starting offset",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Symmetric",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Draft",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Second end position",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Merge with all",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Merge scope",
-        "kind": "query",
-        "items": [
-         "Part 1"
-        ],
-        "active": false,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "enabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 1,
-     "items": [
-      {
-       "kind": "FACE",
-       "owner": "Sketch 2",
-       "id": "JJC"
-      }
-     ]
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": true,
-       "hidden": false,
-       "cls": "related-highlight"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Extrude 2"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": false,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      0,
-      -1,
-      0
-     ],
-     "up": [
-      0,
-      0,
-      1
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      0,
-      155.885,
-      0
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 300673,
-   "te": 300673
-  },
-  {
-   "step": 63,
+   "step": 57,
    "do": {
     "do": "shot",
     "name": "e2-open"
@@ -11928,7 +10327,7 @@
    "te": 302895
   },
   {
-   "step": 64,
+   "step": 58,
    "do": {
     "do": "click",
     "on": {
@@ -12275,7 +10674,7 @@
    "te": 306686
   },
   {
-   "step": 65,
+   "step": 59,
    "do": {
     "do": "wait",
     "until": "regenerated"
@@ -12609,7 +11008,7 @@
    "te": 311242
   },
   {
-   "step": 66,
+   "step": 60,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -12941,743 +11340,83 @@
     "measure": null
    },
    "t": 314710,
-   "te": 314710
-  },
-  {
-   "step": 67,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b29/js/dlgv.js"
-   },
-   "ok": true,
-   "ti": 314710,
-   "js": {
-    "open": true,
-    "text": "Extrude 2 Solid Surface Thin New Add Remove Intersect Faces and sketch regions to extrude Faces of Sketch 2 \u00d7 Blind Depth Direction Starting offset Symmetric Draft Second end position Merge with all Merge scope Part 1 \u00d7",
-    "fields": [
-     {
-      "label": "Blind",
-      "type": "text",
-      "value": "",
-      "focused": false
-     },
-     {
-      "label": "Depth",
-      "type": "text",
-      "value": "25 mm",
-      "focused": false
-     },
-     {
-      "label": "Direction",
-      "type": "checkbox",
-      "value": false,
-      "focused": false
-     },
-     {
-      "label": "Starting offset",
-      "type": "checkbox",
-      "value": false,
-      "focused": false
-     },
-     {
-      "label": "Symmetric",
-      "type": "checkbox",
-      "value": false,
-      "focused": false
-     },
-     {
-      "label": "Draft",
-      "type": "checkbox",
-      "value": false,
-      "focused": false
-     },
-     {
-      "label": "Second end position",
-      "type": "checkbox",
-      "value": false,
-      "focused": false
-     },
-     {
-      "label": "Merge with all",
-      "type": "checkbox",
-      "value": false,
-      "focused": false
-     }
-    ],
-    "active": [
-     "Solid",
-     "Remove",
-     "Faces and sketch regions to extrude Faces of Sketch 2 \u00d7"
-    ]
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": {
-     "title": "Extrude 2",
-     "titleState": "ok",
-     "kind": "feature",
-     "tabs": [
-      {
-       "label": "Solid",
-       "selected": true
-      },
-      {
-       "label": "Surface",
-       "selected": false
-      },
-      {
-       "label": "Thin",
-       "selected": false
-      },
-      {
-       "label": "New",
-       "selected": false
-      },
-      {
-       "label": "Add",
-       "selected": false
-      },
-      {
-       "label": "Remove",
-       "selected": true
-      },
-      {
-       "label": "Intersect",
-       "selected": false
-      }
-     ],
-     "fields": [
-      {
-       "label": "Faces and sketch regions to extrude",
-       "kind": "query",
-       "items": [
-        "Faces of Sketch 2"
-       ],
-       "active": true,
-       "state": "ok"
-      },
-      {
-       "label": null,
-       "kind": "enum",
-       "text": "Blind",
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Depth",
-       "kind": "number",
-       "text": "25 mm",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Direction",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Starting offset",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Symmetric",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Draft",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Second end position",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Merge with all",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Merge scope",
-       "kind": "query",
-       "items": [
-        "Part 1"
-       ],
-       "active": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Extrude 2",
-      "titleState": "ok",
-      "kind": "feature",
-      "tabs": [
-       {
-        "label": "Solid",
-        "selected": true
-       },
-       {
-        "label": "Surface",
-        "selected": false
-       },
-       {
-        "label": "Thin",
-        "selected": false
-       },
-       {
-        "label": "New",
-        "selected": false
-       },
-       {
-        "label": "Add",
-        "selected": false
-       },
-       {
-        "label": "Remove",
-        "selected": true
-       },
-       {
-        "label": "Intersect",
-        "selected": false
-       }
-      ],
+   "te": 314710,
+   "liveRead": [
+    {
+     "read": "dlgv",
+     "result": {
+      "open": true,
+      "text": "Extrude 2 Solid Surface Thin New Add Remove Intersect Faces and sketch regions to extrude Faces of Sketch 2 \u00d7 Blind Depth Direction Starting offset Symmetric Draft Second end position Merge with all Merge scope Part 1 \u00d7",
       "fields": [
        {
-        "label": "Faces and sketch regions to extrude",
-        "kind": "query",
-        "items": [
-         "Faces of Sketch 2"
-        ],
-        "active": true,
-        "state": "ok"
-       },
-       {
-        "label": null,
-        "kind": "enum",
-        "text": "Blind",
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
+        "label": "Blind",
+        "type": "text",
+        "value": "",
+        "focused": false
        },
        {
         "label": "Depth",
-        "kind": "number",
-        "text": "25 mm",
-        "focused": false,
-        "state": "ok"
+        "type": "text",
+        "value": "25 mm",
+        "focused": false
        },
        {
         "label": "Direction",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
+        "type": "checkbox",
+        "value": false,
+        "focused": false
        },
        {
         "label": "Starting offset",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
+        "type": "checkbox",
+        "value": false,
+        "focused": false
        },
        {
         "label": "Symmetric",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
+        "type": "checkbox",
+        "value": false,
+        "focused": false
        },
        {
         "label": "Draft",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
+        "type": "checkbox",
+        "value": false,
+        "focused": false
        },
        {
         "label": "Second end position",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
+        "type": "checkbox",
+        "value": false,
+        "focused": false
        },
        {
         "label": "Merge with all",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Merge scope",
-        "kind": "query",
-        "items": [
-         "Part 1"
-        ],
-        "active": false,
-        "state": "ok"
+        "type": "checkbox",
+        "value": false,
+        "focused": false
        }
       ],
-      "error": null,
-      "ok": "enabled"
+      "active": [
+       "Solid",
+       "Remove",
+       "Faces and sketch regions to extrude Faces of Sketch 2 \u00d7"
+      ]
      }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 1,
-     "items": [
-      {
-       "kind": "FACE",
-       "owner": "Sketch 2",
-       "id": "JJC"
-      }
-     ]
     },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": true,
-       "hidden": false,
-       "cls": "related-highlight"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Extrude 2"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      0,
-      -1,
-      0
-     ],
-     "up": [
-      0,
-      0,
-      1
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      0,
-      155.885,
-      0
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 316672,
-   "te": 316672
+    {
+     "read": "oppdir",
+     "result": {
+      "dialog": true,
+      "title": "Extrude 2 Solid Surface Thin New Add Remove Intersect Faces ",
+      "opp": [],
+      "bubbles": []
+     }
+    }
+   ]
   },
   {
-   "step": 68,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b478/js/oppdir.js"
-   },
-   "ok": true,
-   "ti": 316672,
-   "js": {
-    "dialog": true,
-    "title": "Extrude 2 Solid Surface Thin New Add Remove Intersect Faces ",
-    "opp": [],
-    "bubbles": []
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": {
-     "title": "Extrude 2",
-     "titleState": "ok",
-     "kind": "feature",
-     "tabs": [
-      {
-       "label": "Solid",
-       "selected": true
-      },
-      {
-       "label": "Surface",
-       "selected": false
-      },
-      {
-       "label": "Thin",
-       "selected": false
-      },
-      {
-       "label": "New",
-       "selected": false
-      },
-      {
-       "label": "Add",
-       "selected": false
-      },
-      {
-       "label": "Remove",
-       "selected": true
-      },
-      {
-       "label": "Intersect",
-       "selected": false
-      }
-     ],
-     "fields": [
-      {
-       "label": "Faces and sketch regions to extrude",
-       "kind": "query",
-       "items": [
-        "Faces of Sketch 2"
-       ],
-       "active": true,
-       "state": "ok"
-      },
-      {
-       "label": null,
-       "kind": "enum",
-       "text": "Blind",
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Depth",
-       "kind": "number",
-       "text": "25 mm",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Direction",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Starting offset",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Symmetric",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Draft",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Second end position",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Merge with all",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Merge scope",
-       "kind": "query",
-       "items": [
-        "Part 1"
-       ],
-       "active": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Extrude 2",
-      "titleState": "ok",
-      "kind": "feature",
-      "tabs": [
-       {
-        "label": "Solid",
-        "selected": true
-       },
-       {
-        "label": "Surface",
-        "selected": false
-       },
-       {
-        "label": "Thin",
-        "selected": false
-       },
-       {
-        "label": "New",
-        "selected": false
-       },
-       {
-        "label": "Add",
-        "selected": false
-       },
-       {
-        "label": "Remove",
-        "selected": true
-       },
-       {
-        "label": "Intersect",
-        "selected": false
-       }
-      ],
-      "fields": [
-       {
-        "label": "Faces and sketch regions to extrude",
-        "kind": "query",
-        "items": [
-         "Faces of Sketch 2"
-        ],
-        "active": true,
-        "state": "ok"
-       },
-       {
-        "label": null,
-        "kind": "enum",
-        "text": "Blind",
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Depth",
-        "kind": "number",
-        "text": "25 mm",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "Direction",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Starting offset",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Symmetric",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Draft",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Second end position",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Merge with all",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Merge scope",
-        "kind": "query",
-        "items": [
-         "Part 1"
-        ],
-        "active": false,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "enabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 1,
-     "items": [
-      {
-       "kind": "FACE",
-       "owner": "Sketch 2",
-       "id": "JJC"
-      }
-     ]
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": true,
-       "hidden": false,
-       "cls": "related-highlight"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Extrude 2"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      0,
-      -1,
-      0
-     ],
-     "up": [
-      0,
-      0,
-      1
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      0,
-      155.885,
-      0
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 318569,
-   "te": 318569
-  },
-  {
-   "step": 69,
+   "step": 61,
    "do": {
     "do": "shot",
     "name": "e2-remove"
@@ -14012,7 +11751,7 @@
    "te": 320621
   },
   {
-   "step": 70,
+   "step": 62,
    "do": {
     "do": "click",
     "on": {
@@ -14355,7 +12094,7 @@
    "te": 325519
   },
   {
-   "step": 71,
+   "step": 63,
    "do": {
     "do": "wait",
     "until": "regenerated"
@@ -14684,7 +12423,7 @@
    "te": 329956
   },
   {
-   "step": 72,
+   "step": 64,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -15011,727 +12750,77 @@
     "measure": null
    },
    "t": 333363,
-   "te": 333363
-  },
-  {
-   "step": 73,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b29/js/dlgv.js"
-   },
-   "ok": true,
-   "ti": 333363,
-   "js": {
-    "open": true,
-    "text": "Extrude 2 Solid Surface Thin New Add Remove Intersect Faces and sketch regions to extrude Faces of Sketch 2 \u00d7 Through all Direction Starting offset Symmetric Draft Second end position Merge with all Merge scope Part 1 \u00d7",
-    "fields": [
-     {
-      "label": "Through all",
-      "type": "text",
-      "value": "",
-      "focused": true
-     },
-     {
-      "label": "Direction",
-      "type": "checkbox",
-      "value": false,
-      "focused": false
-     },
-     {
-      "label": "Starting offset",
-      "type": "checkbox",
-      "value": false,
-      "focused": false
-     },
-     {
-      "label": "Symmetric",
-      "type": "checkbox",
-      "value": false,
-      "focused": false
-     },
-     {
-      "label": "Draft",
-      "type": "checkbox",
-      "value": false,
-      "focused": false
-     },
-     {
-      "label": "Second end position",
-      "type": "checkbox",
-      "value": false,
-      "focused": false
-     },
-     {
-      "label": "Merge with all",
-      "type": "checkbox",
-      "value": false,
-      "focused": false
-     }
-    ],
-    "active": [
-     "Solid",
-     "Remove",
-     "Faces and sketch regions to extrude Faces of Sketch 2 \u00d7"
-    ]
-   },
-   "state": {
-    "focus": {
-     "kind": "field",
-     "tag": "input",
-     "label": null,
-     "text": "",
-     "selection": [
-      0,
-      0
-     ],
-     "all": false,
-     "dialog": "Extrude 2"
-    },
-    "dialog": {
-     "title": "Extrude 2",
-     "titleState": "ok",
-     "kind": "feature",
-     "tabs": [
-      {
-       "label": "Solid",
-       "selected": true
-      },
-      {
-       "label": "Surface",
-       "selected": false
-      },
-      {
-       "label": "Thin",
-       "selected": false
-      },
-      {
-       "label": "New",
-       "selected": false
-      },
-      {
-       "label": "Add",
-       "selected": false
-      },
-      {
-       "label": "Remove",
-       "selected": true
-      },
-      {
-       "label": "Intersect",
-       "selected": false
-      }
-     ],
-     "fields": [
-      {
-       "label": "Faces and sketch regions to extrude",
-       "kind": "query",
-       "items": [
-        "Faces of Sketch 2"
-       ],
-       "active": true,
-       "state": "ok"
-      },
-      {
-       "label": null,
-       "kind": "enum",
-       "text": "Through all",
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Direction",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Starting offset",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Symmetric",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Draft",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Second end position",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Merge with all",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Merge scope",
-       "kind": "query",
-       "items": [
-        "Part 1"
-       ],
-       "active": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Extrude 2",
-      "titleState": "ok",
-      "kind": "feature",
-      "tabs": [
-       {
-        "label": "Solid",
-        "selected": true
-       },
-       {
-        "label": "Surface",
-        "selected": false
-       },
-       {
-        "label": "Thin",
-        "selected": false
-       },
-       {
-        "label": "New",
-        "selected": false
-       },
-       {
-        "label": "Add",
-        "selected": false
-       },
-       {
-        "label": "Remove",
-        "selected": true
-       },
-       {
-        "label": "Intersect",
-        "selected": false
-       }
-      ],
+   "te": 333363,
+   "liveRead": [
+    {
+     "read": "dlgv",
+     "result": {
+      "open": true,
+      "text": "Extrude 2 Solid Surface Thin New Add Remove Intersect Faces and sketch regions to extrude Faces of Sketch 2 \u00d7 Through all Direction Starting offset Symmetric Draft Second end position Merge with all Merge scope Part 1 \u00d7",
       "fields": [
        {
-        "label": "Faces and sketch regions to extrude",
-        "kind": "query",
-        "items": [
-         "Faces of Sketch 2"
-        ],
-        "active": true,
-        "state": "ok"
-       },
-       {
-        "label": null,
-        "kind": "enum",
-        "text": "Through all",
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
+        "label": "Through all",
+        "type": "text",
+        "value": "",
+        "focused": true
        },
        {
         "label": "Direction",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
+        "type": "checkbox",
+        "value": false,
+        "focused": false
        },
        {
         "label": "Starting offset",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
+        "type": "checkbox",
+        "value": false,
+        "focused": false
        },
        {
         "label": "Symmetric",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
+        "type": "checkbox",
+        "value": false,
+        "focused": false
        },
        {
         "label": "Draft",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
+        "type": "checkbox",
+        "value": false,
+        "focused": false
        },
        {
         "label": "Second end position",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
+        "type": "checkbox",
+        "value": false,
+        "focused": false
        },
        {
         "label": "Merge with all",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Merge scope",
-        "kind": "query",
-        "items": [
-         "Part 1"
-        ],
-        "active": false,
-        "state": "ok"
+        "type": "checkbox",
+        "value": false,
+        "focused": false
        }
       ],
-      "error": null,
-      "ok": "enabled"
+      "active": [
+       "Solid",
+       "Remove",
+       "Faces and sketch regions to extrude Faces of Sketch 2 \u00d7"
+      ]
      }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 1,
-     "items": [
-      {
-       "kind": "FACE",
-       "owner": "Sketch 2",
-       "id": "JJC"
-      }
-     ]
     },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": true,
-       "hidden": false,
-       "cls": "related-highlight"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Extrude 2"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      0,
-      -1,
-      0
-     ],
-     "up": [
-      0,
-      0,
-      1
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      0,
-      155.885,
-      0
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 335296,
-   "te": 335296
+    {
+     "read": "oppdir",
+     "result": {
+      "dialog": true,
+      "title": "Extrude 2 Solid Surface Thin New Add Remove Intersect Faces ",
+      "opp": [],
+      "bubbles": []
+     }
+    }
+   ]
   },
   {
-   "step": 74,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b478/js/oppdir.js"
-   },
-   "ok": true,
-   "ti": 335296,
-   "js": {
-    "dialog": true,
-    "title": "Extrude 2 Solid Surface Thin New Add Remove Intersect Faces ",
-    "opp": [],
-    "bubbles": []
-   },
-   "state": {
-    "focus": {
-     "kind": "field",
-     "tag": "input",
-     "label": null,
-     "text": "",
-     "selection": [
-      0,
-      0
-     ],
-     "all": false,
-     "dialog": "Extrude 2"
-    },
-    "dialog": {
-     "title": "Extrude 2",
-     "titleState": "ok",
-     "kind": "feature",
-     "tabs": [
-      {
-       "label": "Solid",
-       "selected": true
-      },
-      {
-       "label": "Surface",
-       "selected": false
-      },
-      {
-       "label": "Thin",
-       "selected": false
-      },
-      {
-       "label": "New",
-       "selected": false
-      },
-      {
-       "label": "Add",
-       "selected": false
-      },
-      {
-       "label": "Remove",
-       "selected": true
-      },
-      {
-       "label": "Intersect",
-       "selected": false
-      }
-     ],
-     "fields": [
-      {
-       "label": "Faces and sketch regions to extrude",
-       "kind": "query",
-       "items": [
-        "Faces of Sketch 2"
-       ],
-       "active": true,
-       "state": "ok"
-      },
-      {
-       "label": null,
-       "kind": "enum",
-       "text": "Through all",
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Direction",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Starting offset",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Symmetric",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Draft",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Second end position",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Merge with all",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Merge scope",
-       "kind": "query",
-       "items": [
-        "Part 1"
-       ],
-       "active": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Extrude 2",
-      "titleState": "ok",
-      "kind": "feature",
-      "tabs": [
-       {
-        "label": "Solid",
-        "selected": true
-       },
-       {
-        "label": "Surface",
-        "selected": false
-       },
-       {
-        "label": "Thin",
-        "selected": false
-       },
-       {
-        "label": "New",
-        "selected": false
-       },
-       {
-        "label": "Add",
-        "selected": false
-       },
-       {
-        "label": "Remove",
-        "selected": true
-       },
-       {
-        "label": "Intersect",
-        "selected": false
-       }
-      ],
-      "fields": [
-       {
-        "label": "Faces and sketch regions to extrude",
-        "kind": "query",
-        "items": [
-         "Faces of Sketch 2"
-        ],
-        "active": true,
-        "state": "ok"
-       },
-       {
-        "label": null,
-        "kind": "enum",
-        "text": "Through all",
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Direction",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Starting offset",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Symmetric",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Draft",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Second end position",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Merge with all",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Merge scope",
-        "kind": "query",
-        "items": [
-         "Part 1"
-        ],
-        "active": false,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "enabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 1,
-     "items": [
-      {
-       "kind": "FACE",
-       "owner": "Sketch 2",
-       "id": "JJC"
-      }
-     ]
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": true,
-       "hidden": false,
-       "cls": "related-highlight"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Extrude 2"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      0,
-      -1,
-      0
-     ],
-     "up": [
-      0,
-      0,
-      1
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      0,
-      155.885,
-      0
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 337141,
-   "te": 337141
-  },
-  {
-   "step": 75,
+   "step": 65,
    "do": {
     "do": "shot",
     "name": "e2-through-all"
@@ -16061,7 +13150,7 @@
    "te": 339191
   },
   {
-   "step": 76,
+   "step": 66,
    "do": {
     "do": "click",
     "on": {
@@ -16178,7 +13267,7 @@
    "te": 343128
   },
   {
-   "step": 77,
+   "step": 67,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -16280,314 +13369,114 @@
     "measure": null
    },
    "t": 347499,
-   "te": 347499
-  },
-  {
-   "step": 78,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b478/js/oppdir.js"
-   },
-   "ok": true,
-   "ti": 347500,
-   "js": {
-    "dialog": false,
-    "title": null,
-    "opp": null,
-    "bubbles": []
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      }
-     ],
-     "rollbackAfter": "Extrude 2"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      0,
-      -1,
-      0
-     ],
-     "up": [
-      0,
-      0,
-      1
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      0,
-      155.885,
-      0
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 350483,
-   "te": 350483
-  },
-  {
-   "step": 79,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b46/js/geom.js"
-   },
-   "ok": true,
-   "ti": 350483,
-   "js": {
-    "parts": [
-     {
-      "id": "JHD",
-      "type": "SOLID",
-      "faces": 10,
-      "surfaces": {
-       "PLANE": 10
-      },
-      "edges": 24,
-      "vertices": 16,
-      "name": "Part 1",
-      "volume_mm3": 9625.16
+   "te": 347499,
+   "liveRead": [
+    {
+     "read": "oppdir",
+     "result": {
+      "dialog": false,
+      "title": null,
+      "opp": null,
+      "bubbles": []
      }
-    ],
-    "partNames": [
-     "Part 1"
-    ],
-    "lastParams": {
-     "domain": "MODEL",
-     "bodyType": "SOLID",
-     "operationType": "REMOVE",
-     "surfaceOperationType": "NEW",
-     "flatOperationType": "REMOVE",
-     "entities": "q1",
-     "surfaceEntities": "q0",
-     "wallShape": "q0",
-     "midplane": false,
-     "thickness1": "5 mm",
-     "flipWall": false,
-     "thickness2": "0 mm",
-     "thickness": "5 mm",
-     "endBound": "THROUGH_ALL",
-     "oppositeDirection": true,
-     "depth": "25 mm",
-     "endBoundEntityFace": "q0",
-     "endBoundEntityBody": "q0",
-     "endBoundEntityVertex": "q0",
-     "hasOffset": false,
-     "offsetDistance": "25 mm",
-     "offsetOppositeDirection": false,
-     "hasExtrudeDirection": false,
-     "extrudeDirection": "q0",
-     "startOffset": false,
-     "startOffsetBound": "BLIND",
-     "startOffsetDistance": "25 mm",
-     "startOffsetOppositeDirection": false,
-     "startOffsetEntity": "q0",
-     "symmetric": false,
-     "hasDraft": false,
-     "draftAngle": "3 deg",
-     "draftPullDirection": false,
-     "hasSecondDirection": false,
-     "secondDirectionBound": "BLIND",
-     "secondDirectionOppositeDirection": true,
-     "secondDirectionDepth": "25 mm",
-     "secondDirectionBoundEntityFace": "q0",
-     "secondDirectionBoundEntityBody": "q0",
-     "secondDirectionBoundEntityVertex": "q0",
-     "hasSecondDirectionOffset": false,
-     "secondDirectionOffsetDistance": "25 mm",
-     "secondDirectionOffsetOppositeDirection": false,
-     "hasSecondDirectionDraft": false,
-     "secondDirectionDraftAngle": "3 deg",
-     "secondDirectionDraftPullDirection": false,
-     "defaultScope": false,
-     "booleanScope": "q1",
-     "defaultSurfaceScope": true,
-     "booleanSurfaceScope": "q0"
     },
-    "features": [
-     [
-      "Sketch 1",
-      "OK"
-     ],
-     [
-      "Extrude 1",
-      "OK"
-     ],
-     [
-      "Sketch 2",
-      "OK"
-     ],
-     [
-      "Extrude 2",
-      "OK"
-     ]
-    ],
-    "msgs": []
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
+    {
+     "read": "geom",
+     "result": {
+      "parts": [
+       {
+        "id": "JHD",
+        "type": "SOLID",
+        "faces": 10,
+        "surfaces": {
+         "PLANE": 10
+        },
+        "edges": 24,
+        "vertices": 16,
+        "name": "Part 1",
+        "volume_mm3": 9625.16
+       }
+      ],
+      "partNames": [
+       "Part 1"
+      ],
+      "lastParams": {
+       "domain": "MODEL",
+       "bodyType": "SOLID",
+       "operationType": "REMOVE",
+       "surfaceOperationType": "NEW",
+       "flatOperationType": "REMOVE",
+       "entities": "q1",
+       "surfaceEntities": "q0",
+       "wallShape": "q0",
+       "midplane": false,
+       "thickness1": "5 mm",
+       "flipWall": false,
+       "thickness2": "0 mm",
+       "thickness": "5 mm",
+       "endBound": "THROUGH_ALL",
+       "oppositeDirection": true,
+       "depth": "25 mm",
+       "endBoundEntityFace": "q0",
+       "endBoundEntityBody": "q0",
+       "endBoundEntityVertex": "q0",
+       "hasOffset": false,
+       "offsetDistance": "25 mm",
+       "offsetOppositeDirection": false,
+       "hasExtrudeDirection": false,
+       "extrudeDirection": "q0",
+       "startOffset": false,
+       "startOffsetBound": "BLIND",
+       "startOffsetDistance": "25 mm",
+       "startOffsetOppositeDirection": false,
+       "startOffsetEntity": "q0",
+       "symmetric": false,
+       "hasDraft": false,
+       "draftAngle": "3 deg",
+       "draftPullDirection": false,
+       "hasSecondDirection": false,
+       "secondDirectionBound": "BLIND",
+       "secondDirectionOppositeDirection": true,
+       "secondDirectionDepth": "25 mm",
+       "secondDirectionBoundEntityFace": "q0",
+       "secondDirectionBoundEntityBody": "q0",
+       "secondDirectionBoundEntityVertex": "q0",
+       "hasSecondDirectionOffset": false,
+       "secondDirectionOffsetDistance": "25 mm",
+       "secondDirectionOffsetOppositeDirection": false,
+       "hasSecondDirectionDraft": false,
+       "secondDirectionDraftAngle": "3 deg",
+       "secondDirectionDraftPullDirection": false,
+       "defaultScope": false,
+       "booleanScope": "q1",
+       "defaultSurfaceScope": true,
+       "booleanSurfaceScope": "q0"
       },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      }
-     ],
-     "rollbackAfter": "Extrude 2"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      0,
-      -1,
-      0
-     ],
-     "up": [
-      0,
-      0,
-      1
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      0,
-      155.885,
-      0
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 353693,
-   "te": 353694
+      "features": [
+       [
+        "Sketch 1",
+        "OK"
+       ],
+       [
+        "Extrude 1",
+        "OK"
+       ],
+       [
+        "Sketch 2",
+        "OK"
+       ],
+       [
+        "Extrude 2",
+        "OK"
+       ]
+      ],
+      "msgs": []
+     }
+    }
+   ]
   },
   {
-   "step": 80,
+   "step": 68,
    "do": {
     "do": "shot",
     "name": "after-ok"
@@ -16692,7 +13581,7 @@
    "te": 355771
   },
   {
-   "step": 81,
+   "step": 69,
    "do": {
     "do": "hover",
     "on": {
@@ -16806,236 +13695,137 @@
     "measure": null
    },
    "t": 361551,
-   "te": 361551
+   "te": 361551,
+   "liveRead": [
+    {
+     "read": "tip",
+     "result": {
+      "tips": [
+       "Assembly 1",
+       "start empty",
+       "start empty Copy 10",
+       "start empty Copy 9",
+       "start empty Copy 8",
+       "start empty Copy 7",
+       "start empty Copy 6",
+       "start empty Copy 5",
+       "start empty Copy 4",
+       "start empty Copy 3",
+       "start empty Copy 2",
+       "start empty Copy 1",
+       "start block",
+       "start block Copy 7",
+       "start block Copy 6",
+       "start block Copy 5",
+       "start block Copy 4",
+       "start block Copy 3",
+       "start block Copy 2",
+       "start block Copy 1",
+       "start vars",
+       "start block-broken",
+       "start live1866",
+       "start pin-block",
+       "start pin-block asm",
+       "start pin-block asm Copy 1 Drawing 1",
+       "start pin-block-apart asm",
+       "audit 1943 FS",
+       "audit 1943 parts",
+       "audit 1943 sub",
+       "audit 1943",
+       "start config-blocks",
+       "start two-blocks asm",
+       "start two-blocks asm Copy 2",
+       "start two-blocks asm Copy 1",
+       "Sketch audit 1969",
+       "hole 1987 A",
+       "cyl probe 1989",
+       "audit 1990",
+       "frames 1989 c1",
+       "frames 1989 c2",
+       "frames 1989 c3",
+       "frames 1989 c4",
+       "frames 1989 c5",
+       "deleted creator 1993",
+       "block 1995",
+       "start sm-sketch",
+       "start plate (ui)",
+       "start plate",
+       "start hole-plate",
+       "start overlap",
+       "start config-blocks asm",
+       "live2 2233 case 1",
+       "live2 2233 case 2",
+       "live2 2233 case 3",
+       "live2 2233 case r6",
+       "live2 2233 case r10",
+       "live2 2233 case r50",
+       "Feature Studio 1",
+       "start frame-L",
+       "start frame-drawing",
+       "start pin",
+       "start hole-sketch",
+       "start surfaces",
+       "start surfaces Copy 1",
+       "start curves",
+       "start curves Copy 1",
+       "start frame-l",
+       "start sm-box",
+       "start bracket",
+       "start plate-bend",
+       "start boss-block",
+       "Part Studio 1",
+       "Part Studio 1 Copy 2",
+       "Part 1 Drawing 1 (1)",
+       "Part Studio 1 Copy 1",
+       "Part 1 Drawing 1",
+       "start hole-types-plate",
+       "q flat ops",
+       "start chamfer-fillet-block-drawing",
+       "start cylinder-drawing",
+       "start wrap-cylinder",
+       "start loft-guides",
+       "start measure-ties",
+       "start ridge",
+       "start up-to-next",
+       "start pin-block-holes",
+       "start pin-block-holes asm",
+       "start pin-block-holes asm Copy 1",
+       "start maker-plate",
+       "start maker-plate Copy 1",
+       "start spline-fillet-asm",
+       "start spline-fillet-asm asm",
+       "start spline-fillet-asm asm Copy 1",
+       "CAD Imports",
+       "start block-fillet",
+       "start curves-fillet",
+       "start measure-matrix Copy 1",
+       "start measure-matrix",
+       "start hole-gap-plates",
+       "start two-blocks",
+       "Extrude 2 <- Sketch 2",
+       "Extrude 2 <- Sketch 2"
+      ],
+      "msgs": [],
+      "head": [],
+      "rows": [
+       [
+        "Sketch 1",
+        "",
+        "os-list-item ns-user-feature ns-list-item-hidden"
+       ],
+       [
+        "Sketch 2",
+        "",
+        "os-list-item ns-user-feature ns-list-item-hidden"
+       ]
+      ],
+      "bubbles": []
+     }
+    }
+   ]
   },
   {
-   "step": 82,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b61/js/tip.js"
-   },
-   "ok": true,
-   "ti": 361551,
-   "js": {
-    "tips": [
-     "Assembly 1",
-     "start empty",
-     "start empty Copy 10",
-     "start empty Copy 9",
-     "start empty Copy 8",
-     "start empty Copy 7",
-     "start empty Copy 6",
-     "start empty Copy 5",
-     "start empty Copy 4",
-     "start empty Copy 3",
-     "start empty Copy 2",
-     "start empty Copy 1",
-     "start block",
-     "start block Copy 7",
-     "start block Copy 6",
-     "start block Copy 5",
-     "start block Copy 4",
-     "start block Copy 3",
-     "start block Copy 2",
-     "start block Copy 1",
-     "start vars",
-     "start block-broken",
-     "start live1866",
-     "start pin-block",
-     "start pin-block asm",
-     "start pin-block asm Copy 1 Drawing 1",
-     "start pin-block-apart asm",
-     "audit 1943 FS",
-     "audit 1943 parts",
-     "audit 1943 sub",
-     "audit 1943",
-     "start config-blocks",
-     "start two-blocks asm",
-     "start two-blocks asm Copy 2",
-     "start two-blocks asm Copy 1",
-     "Sketch audit 1969",
-     "hole 1987 A",
-     "cyl probe 1989",
-     "audit 1990",
-     "frames 1989 c1",
-     "frames 1989 c2",
-     "frames 1989 c3",
-     "frames 1989 c4",
-     "frames 1989 c5",
-     "deleted creator 1993",
-     "block 1995",
-     "start sm-sketch",
-     "start plate (ui)",
-     "start plate",
-     "start hole-plate",
-     "start overlap",
-     "start config-blocks asm",
-     "live2 2233 case 1",
-     "live2 2233 case 2",
-     "live2 2233 case 3",
-     "live2 2233 case r6",
-     "live2 2233 case r10",
-     "live2 2233 case r50",
-     "Feature Studio 1",
-     "start frame-L",
-     "start frame-drawing",
-     "start pin",
-     "start hole-sketch",
-     "start surfaces",
-     "start surfaces Copy 1",
-     "start curves",
-     "start curves Copy 1",
-     "start frame-l",
-     "start sm-box",
-     "start bracket",
-     "start plate-bend",
-     "start boss-block",
-     "Part Studio 1",
-     "Part Studio 1 Copy 2",
-     "Part 1 Drawing 1 (1)",
-     "Part Studio 1 Copy 1",
-     "Part 1 Drawing 1",
-     "start hole-types-plate",
-     "q flat ops",
-     "start chamfer-fillet-block-drawing",
-     "start cylinder-drawing",
-     "start wrap-cylinder",
-     "start loft-guides",
-     "start measure-ties",
-     "start ridge",
-     "start up-to-next",
-     "start pin-block-holes",
-     "start pin-block-holes asm",
-     "start pin-block-holes asm Copy 1",
-     "start maker-plate",
-     "start maker-plate Copy 1",
-     "start spline-fillet-asm",
-     "start spline-fillet-asm asm",
-     "start spline-fillet-asm asm Copy 1",
-     "CAD Imports",
-     "start block-fillet",
-     "start curves-fillet",
-     "start measure-matrix Copy 1",
-     "start measure-matrix",
-     "start hole-gap-plates",
-     "start two-blocks",
-     "Extrude 2 <- Sketch 2",
-     "Extrude 2 <- Sketch 2"
-    ],
-    "msgs": [],
-    "head": [],
-    "rows": [
-     [
-      "Sketch 1",
-      "",
-      "os-list-item ns-user-feature ns-list-item-hidden"
-     ],
-     [
-      "Sketch 2",
-      "",
-      "os-list-item ns-user-feature ns-list-item-hidden"
-     ]
-    ],
-    "bubbles": []
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      }
-     ],
-     "rollbackAfter": "Extrude 2"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      0,
-      -1,
-      0
-     ],
-     "up": [
-      0,
-      0,
-      1
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      0,
-      155.885,
-      0
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 363470,
-   "te": 363470
-  },
-  {
-   "step": 83,
+   "step": 70,
    "do": {
     "do": "shot",
     "name": "row-tip"

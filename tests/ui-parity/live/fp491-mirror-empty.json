@@ -1078,874 +1078,255 @@
     "measure": null
    },
    "t": 46782,
-   "te": 46782
+   "te": 46782,
+   "liveRead": [
+    {
+     "read": "dlgv",
+     "result": {
+      "open": true,
+      "text": "Mirror 1 Part mirror New Add Remove Intersect Entities to mirror Mirror plane",
+      "fields": [
+       {
+        "label": "Part mirror",
+        "type": "text",
+        "value": "",
+        "focused": false
+       }
+      ],
+      "active": [
+       "New",
+       "Entities to mirror"
+      ]
+     }
+    },
+    {
+     "read": "tip",
+     "result": {
+      "tips": [
+       "Assembly 1",
+       "start empty",
+       "start empty Copy 15",
+       "start empty Copy 14",
+       "start empty Copy 13",
+       "start empty Copy 12",
+       "start empty Copy 11",
+       "start empty Copy 10",
+       "start empty Copy 9",
+       "start empty Copy 8",
+       "start empty Copy 7",
+       "start empty Copy 6",
+       "start empty Copy 5",
+       "start empty Copy 4",
+       "start empty Copy 3",
+       "start empty Copy 2",
+       "start empty Copy 1",
+       "start block",
+       "start block Copy 10",
+       "start block Copy 9",
+       "start block Copy 8",
+       "start block Copy 7",
+       "start block Copy 6",
+       "start block Copy 5",
+       "start block Copy 4",
+       "start block Copy 3",
+       "start block Copy 2",
+       "start block Copy 1",
+       "start vars",
+       "start block-broken",
+       "start live1866",
+       "start pin-block",
+       "start pin-block asm",
+       "start pin-block-apart asm",
+       "audit 1943 FS",
+       "audit 1943 parts",
+       "audit 1943 sub",
+       "audit 1943",
+       "start config-blocks",
+       "start two-blocks asm",
+       "start two-blocks asm Copy 6",
+       "start two-blocks asm Copy 5",
+       "start two-blocks asm Copy 4",
+       "start two-blocks asm Copy 3",
+       "start two-blocks asm Copy 2",
+       "start two-blocks asm Copy 1",
+       "Sketch audit 1969",
+       "hole 1987 A",
+       "cyl probe 1989",
+       "audit 1990",
+       "frames 1989 c1",
+       "frames 1989 c2",
+       "frames 1989 c3",
+       "frames 1989 c4",
+       "frames 1989 c5",
+       "deleted creator 1993",
+       "block 1995",
+       "start sm-sketch",
+       "start plate (ui)",
+       "start plate",
+       "start hole-plate",
+       "start overlap",
+       "start overlap Copy 1",
+       "start config-blocks asm",
+       "live2 2233 case 1",
+       "live2 2233 case 2",
+       "live2 2233 case 3",
+       "live2 2233 case r6",
+       "live2 2233 case r10",
+       "live2 2233 case r50",
+       "Feature Studio 1",
+       "start frame-L",
+       "start frame-drawing",
+       "start pin",
+       "start hole-sketch",
+       "start surfaces",
+       "start surfaces Copy 1",
+       "start curves",
+       "start frame-l",
+       "start sm-box",
+       "start bracket",
+       "start plate-bend",
+       "start boss-block",
+       "Part Studio 1",
+       "start hole-types-plate",
+       "q flat ops",
+       "start chamfer-fillet-block-drawing",
+       "start cylinder-drawing",
+       "start wrap-cylinder",
+       "start loft-guides",
+       "start measure-ties",
+       "start ridge",
+       "start up-to-next",
+       "start pin-block-holes",
+       "start pin-block-holes asm",
+       "start maker-plate",
+       "start maker-plate Copy 1",
+       "start spline-fillet-asm",
+       "start spline-fillet-asm asm",
+       "CAD Imports",
+       "start block-fillet",
+       "start curves-fillet",
+       "start measure-matrix Copy 1",
+       "start measure-matrix",
+       "start measure-matrix Copy 3",
+       "start measure-matrix Copy 2",
+       "start hole-gap-plates",
+       "start two-blocks",
+       "start two-blocks-disc",
+       "start block-boss",
+       "start block-boss Copy 1"
+      ],
+      "msgs": [
+       [
+        "ns-dialog-title-container has-regen-error",
+        "Mirror 1"
+       ],
+       [
+        "ns-dialog-title has-regen-error",
+        "Mirror 1"
+       ]
+      ],
+      "head": [
+       [
+        "ns-dialog-header",
+        "",
+        "Mirror 1"
+       ],
+       [
+        "os-param-query-list-header",
+        "",
+        "Entities to mirror"
+       ],
+       [
+        "os-param-query-list-header",
+        "",
+        "Mirror plane"
+       ]
+      ],
+      "rows": [
+       [
+        "Sketch 1",
+        "",
+        "os-list-item ns-user-feature ns-list-item-hidden"
+       ],
+       [
+        "Sketch 2",
+        "",
+        "os-list-item ns-user-feature ns-list-item-hidden"
+       ],
+       [
+        "Mirror 1",
+        "",
+        "os-list-item edited selected ns-list-item-error ns-user-feature"
+       ]
+      ],
+      "bubbles": []
+     }
+    },
+    {
+     "read": "errdump",
+     "result": [
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       45,
+       121
+      ],
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       53,
+       286
+      ],
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       53,
+       338
+      ],
+      [
+       "div",
+       "os-list-item edited selected ns-list-item-error ns-user-feature",
+       "Mirror 1",
+       "",
+       40,
+       378
+      ],
+      [
+       "div",
+       "ns-dialog-title-container has-regen-error",
+       "Mirror 1",
+       "",
+       246,
+       79
+      ],
+      [
+       "span",
+       "ns-dialog-title has-regen-error",
+       "Mirror 1",
+       "",
+       246,
+       79
+      ],
+      [
+       "div",
+       "os-param-query-list os-param-selection-list os-grow os-param-query-list-resize os-param-qu",
+       "Entities to mirror",
+       "",
+       249,
+       169
+      ]
+     ]
+    }
+   ]
   },
   {
    "step": 7,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b29/js/dlgv.js"
-   },
-   "ok": true,
-   "ti": 46782,
-   "js": {
-    "open": true,
-    "text": "Mirror 1 Part mirror New Add Remove Intersect Entities to mirror Mirror plane",
-    "fields": [
-     {
-      "label": "Part mirror",
-      "type": "text",
-      "value": "",
-      "focused": false
-     }
-    ],
-    "active": [
-     "New",
-     "Entities to mirror"
-    ]
-   },
-   "state": {
-    "focus": {
-     "kind": "field",
-     "tag": "div",
-     "label": "Entities to mirror",
-     "dialog": "Mirror 1"
-    },
-    "dialog": {
-     "title": "Mirror 1",
-     "titleState": "error",
-     "kind": "feature",
-     "tabs": [
-      {
-       "label": "New",
-       "selected": true
-      },
-      {
-       "label": "Add",
-       "selected": false
-      },
-      {
-       "label": "Remove",
-       "selected": false
-      },
-      {
-       "label": "Intersect",
-       "selected": false
-      }
-     ],
-     "fields": [
-      {
-       "label": null,
-       "kind": "enum",
-       "text": "Part mirror",
-       "state": "ok"
-      },
-      {
-       "label": "Entities to mirror",
-       "kind": "query",
-       "items": [],
-       "active": true,
-       "state": "error"
-      },
-      {
-       "label": "Mirror plane",
-       "kind": "query",
-       "items": [],
-       "active": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "disabled"
-    },
-    "dialogs": [
-     {
-      "title": "Mirror 1",
-      "titleState": "error",
-      "kind": "feature",
-      "tabs": [
-       {
-        "label": "New",
-        "selected": true
-       },
-       {
-        "label": "Add",
-        "selected": false
-       },
-       {
-        "label": "Remove",
-        "selected": false
-       },
-       {
-        "label": "Intersect",
-        "selected": false
-       }
-      ],
-      "fields": [
-       {
-        "label": null,
-        "kind": "enum",
-        "text": "Part mirror",
-        "state": "ok"
-       },
-       {
-        "label": "Entities to mirror",
-        "kind": "query",
-        "items": [],
-        "active": true,
-        "state": "error"
-       },
-       {
-        "label": "Mirror plane",
-        "kind": "query",
-        "items": [],
-        "active": false,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "disabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Mirror 1",
-       "state": "error",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected ns-list-item-error"
-      }
-     ],
-     "rollbackAfter": "Mirror 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": false,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 48584,
-   "te": 48584
-  },
-  {
-   "step": 8,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b37/js/tip.js"
-   },
-   "ok": true,
-   "ti": 48584,
-   "js": {
-    "tips": [
-     "Assembly 1",
-     "start empty",
-     "start empty Copy 15",
-     "start empty Copy 14",
-     "start empty Copy 13",
-     "start empty Copy 12",
-     "start empty Copy 11",
-     "start empty Copy 10",
-     "start empty Copy 9",
-     "start empty Copy 8",
-     "start empty Copy 7",
-     "start empty Copy 6",
-     "start empty Copy 5",
-     "start empty Copy 4",
-     "start empty Copy 3",
-     "start empty Copy 2",
-     "start empty Copy 1",
-     "start block",
-     "start block Copy 10",
-     "start block Copy 9",
-     "start block Copy 8",
-     "start block Copy 7",
-     "start block Copy 6",
-     "start block Copy 5",
-     "start block Copy 4",
-     "start block Copy 3",
-     "start block Copy 2",
-     "start block Copy 1",
-     "start vars",
-     "start block-broken",
-     "start live1866",
-     "start pin-block",
-     "start pin-block asm",
-     "start pin-block-apart asm",
-     "audit 1943 FS",
-     "audit 1943 parts",
-     "audit 1943 sub",
-     "audit 1943",
-     "start config-blocks",
-     "start two-blocks asm",
-     "start two-blocks asm Copy 6",
-     "start two-blocks asm Copy 5",
-     "start two-blocks asm Copy 4",
-     "start two-blocks asm Copy 3",
-     "start two-blocks asm Copy 2",
-     "start two-blocks asm Copy 1",
-     "Sketch audit 1969",
-     "hole 1987 A",
-     "cyl probe 1989",
-     "audit 1990",
-     "frames 1989 c1",
-     "frames 1989 c2",
-     "frames 1989 c3",
-     "frames 1989 c4",
-     "frames 1989 c5",
-     "deleted creator 1993",
-     "block 1995",
-     "start sm-sketch",
-     "start plate (ui)",
-     "start plate",
-     "start hole-plate",
-     "start overlap",
-     "start overlap Copy 1",
-     "start config-blocks asm",
-     "live2 2233 case 1",
-     "live2 2233 case 2",
-     "live2 2233 case 3",
-     "live2 2233 case r6",
-     "live2 2233 case r10",
-     "live2 2233 case r50",
-     "Feature Studio 1",
-     "start frame-L",
-     "start frame-drawing",
-     "start pin",
-     "start hole-sketch",
-     "start surfaces",
-     "start surfaces Copy 1",
-     "start curves",
-     "start frame-l",
-     "start sm-box",
-     "start bracket",
-     "start plate-bend",
-     "start boss-block",
-     "Part Studio 1",
-     "start hole-types-plate",
-     "q flat ops",
-     "start chamfer-fillet-block-drawing",
-     "start cylinder-drawing",
-     "start wrap-cylinder",
-     "start loft-guides",
-     "start measure-ties",
-     "start ridge",
-     "start up-to-next",
-     "start pin-block-holes",
-     "start pin-block-holes asm",
-     "start maker-plate",
-     "start maker-plate Copy 1",
-     "start spline-fillet-asm",
-     "start spline-fillet-asm asm",
-     "CAD Imports",
-     "start block-fillet",
-     "start curves-fillet",
-     "start measure-matrix Copy 1",
-     "start measure-matrix",
-     "start measure-matrix Copy 3",
-     "start measure-matrix Copy 2",
-     "start hole-gap-plates",
-     "start two-blocks",
-     "start two-blocks-disc",
-     "start block-boss",
-     "start block-boss Copy 1"
-    ],
-    "msgs": [
-     [
-      "ns-dialog-title-container has-regen-error",
-      "Mirror 1"
-     ],
-     [
-      "ns-dialog-title has-regen-error",
-      "Mirror 1"
-     ]
-    ],
-    "head": [
-     [
-      "ns-dialog-header",
-      "",
-      "Mirror 1"
-     ],
-     [
-      "os-param-query-list-header",
-      "",
-      "Entities to mirror"
-     ],
-     [
-      "os-param-query-list-header",
-      "",
-      "Mirror plane"
-     ]
-    ],
-    "rows": [
-     [
-      "Sketch 1",
-      "",
-      "os-list-item ns-user-feature ns-list-item-hidden"
-     ],
-     [
-      "Sketch 2",
-      "",
-      "os-list-item ns-user-feature ns-list-item-hidden"
-     ],
-     [
-      "Mirror 1",
-      "",
-      "os-list-item edited selected ns-list-item-error ns-user-feature"
-     ]
-    ],
-    "bubbles": []
-   },
-   "state": {
-    "focus": {
-     "kind": "field",
-     "tag": "div",
-     "label": "Entities to mirror",
-     "dialog": "Mirror 1"
-    },
-    "dialog": {
-     "title": "Mirror 1",
-     "titleState": "error",
-     "kind": "feature",
-     "tabs": [
-      {
-       "label": "New",
-       "selected": true
-      },
-      {
-       "label": "Add",
-       "selected": false
-      },
-      {
-       "label": "Remove",
-       "selected": false
-      },
-      {
-       "label": "Intersect",
-       "selected": false
-      }
-     ],
-     "fields": [
-      {
-       "label": null,
-       "kind": "enum",
-       "text": "Part mirror",
-       "state": "ok"
-      },
-      {
-       "label": "Entities to mirror",
-       "kind": "query",
-       "items": [],
-       "active": true,
-       "state": "error"
-      },
-      {
-       "label": "Mirror plane",
-       "kind": "query",
-       "items": [],
-       "active": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "disabled"
-    },
-    "dialogs": [
-     {
-      "title": "Mirror 1",
-      "titleState": "error",
-      "kind": "feature",
-      "tabs": [
-       {
-        "label": "New",
-        "selected": true
-       },
-       {
-        "label": "Add",
-        "selected": false
-       },
-       {
-        "label": "Remove",
-        "selected": false
-       },
-       {
-        "label": "Intersect",
-        "selected": false
-       }
-      ],
-      "fields": [
-       {
-        "label": null,
-        "kind": "enum",
-        "text": "Part mirror",
-        "state": "ok"
-       },
-       {
-        "label": "Entities to mirror",
-        "kind": "query",
-        "items": [],
-        "active": true,
-        "state": "error"
-       },
-       {
-        "label": "Mirror plane",
-        "kind": "query",
-        "items": [],
-        "active": false,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "disabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Mirror 1",
-       "state": "error",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected ns-list-item-error"
-      }
-     ],
-     "rollbackAfter": "Mirror 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": false,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 50445,
-   "te": 50445
-  },
-  {
-   "step": 9,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b61/js/errdump.js"
-   },
-   "ok": true,
-   "ti": 50445,
-   "js": [
-    [
-     "svg",
-     "[object SVGAnimatedString]",
-     "",
-     "",
-     45,
-     121
-    ],
-    [
-     "svg",
-     "[object SVGAnimatedString]",
-     "",
-     "",
-     53,
-     286
-    ],
-    [
-     "svg",
-     "[object SVGAnimatedString]",
-     "",
-     "",
-     53,
-     338
-    ],
-    [
-     "div",
-     "os-list-item edited selected ns-list-item-error ns-user-feature",
-     "Mirror 1",
-     "",
-     40,
-     378
-    ],
-    [
-     "div",
-     "ns-dialog-title-container has-regen-error",
-     "Mirror 1",
-     "",
-     246,
-     79
-    ],
-    [
-     "span",
-     "ns-dialog-title has-regen-error",
-     "Mirror 1",
-     "",
-     246,
-     79
-    ],
-    [
-     "div",
-     "os-param-query-list os-param-selection-list os-grow os-param-query-list-resize os-param-qu",
-     "Entities to mirror",
-     "",
-     249,
-     169
-    ]
-   ],
-   "state": {
-    "focus": {
-     "kind": "field",
-     "tag": "div",
-     "label": "Entities to mirror",
-     "dialog": "Mirror 1"
-    },
-    "dialog": {
-     "title": "Mirror 1",
-     "titleState": "error",
-     "kind": "feature",
-     "tabs": [
-      {
-       "label": "New",
-       "selected": true
-      },
-      {
-       "label": "Add",
-       "selected": false
-      },
-      {
-       "label": "Remove",
-       "selected": false
-      },
-      {
-       "label": "Intersect",
-       "selected": false
-      }
-     ],
-     "fields": [
-      {
-       "label": null,
-       "kind": "enum",
-       "text": "Part mirror",
-       "state": "ok"
-      },
-      {
-       "label": "Entities to mirror",
-       "kind": "query",
-       "items": [],
-       "active": true,
-       "state": "error"
-      },
-      {
-       "label": "Mirror plane",
-       "kind": "query",
-       "items": [],
-       "active": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "disabled"
-    },
-    "dialogs": [
-     {
-      "title": "Mirror 1",
-      "titleState": "error",
-      "kind": "feature",
-      "tabs": [
-       {
-        "label": "New",
-        "selected": true
-       },
-       {
-        "label": "Add",
-        "selected": false
-       },
-       {
-        "label": "Remove",
-        "selected": false
-       },
-       {
-        "label": "Intersect",
-        "selected": false
-       }
-      ],
-      "fields": [
-       {
-        "label": null,
-        "kind": "enum",
-        "text": "Part mirror",
-        "state": "ok"
-       },
-       {
-        "label": "Entities to mirror",
-        "kind": "query",
-        "items": [],
-        "active": true,
-        "state": "error"
-       },
-       {
-        "label": "Mirror plane",
-        "kind": "query",
-        "items": [],
-        "active": false,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "disabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Mirror 1",
-       "state": "error",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected ns-list-item-error"
-      }
-     ],
-     "rollbackAfter": "Mirror 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": false,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 52249,
-   "te": 52249
-  },
-  {
-   "step": 10,
    "do": {
     "do": "shot",
     "name": "part-type"
@@ -2156,7 +1537,7 @@
    "te": 54205
   },
   {
-   "step": 11,
+   "step": 8,
    "do": {
     "do": "click",
     "on": {
@@ -2358,7 +1739,7 @@
    "te": 58985
   },
   {
-   "step": 12,
+   "step": 9,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -2544,815 +1925,262 @@
     "measure": null
    },
    "t": 62291,
-   "te": 62291
-  },
-  {
-   "step": 13,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b29/js/dlgv.js"
-   },
-   "ok": true,
-   "ti": 62291,
-   "js": {
-    "open": true,
-    "text": "Mirror 1 Feature mirror Features to mirror Mirror plane Reapply features",
-    "fields": [
-     {
-      "label": "Feature mirror",
-      "type": "text",
-      "value": "",
-      "focused": false
-     },
-     {
-      "label": "Reapply features",
-      "type": "checkbox",
-      "value": false,
-      "focused": false
-     }
-    ],
-    "active": [
-     "Features to mirror"
-    ]
-   },
-   "state": {
-    "focus": {
-     "kind": "field",
-     "tag": "div",
-     "label": "Features to mirror",
-     "dialog": "Mirror 1"
-    },
-    "dialog": {
-     "title": "Mirror 1",
-     "titleState": "error",
-     "kind": "feature",
-     "tabs": [],
-     "fields": [
-      {
-       "label": null,
-       "kind": "enum",
-       "text": "Feature mirror",
-       "state": "ok"
-      },
-      {
-       "label": "Features to mirror",
-       "kind": "query",
-       "items": [],
-       "active": true,
-       "state": "error"
-      },
-      {
-       "label": "Mirror plane",
-       "kind": "query",
-       "items": [],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Reapply features",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Mirror 1",
-      "titleState": "error",
-      "kind": "feature",
-      "tabs": [],
+   "te": 62291,
+   "liveRead": [
+    {
+     "read": "dlgv",
+     "result": {
+      "open": true,
+      "text": "Mirror 1 Feature mirror Features to mirror Mirror plane Reapply features",
       "fields": [
        {
-        "label": null,
-        "kind": "enum",
-        "text": "Feature mirror",
-        "state": "ok"
-       },
-       {
-        "label": "Features to mirror",
-        "kind": "query",
-        "items": [],
-        "active": true,
-        "state": "error"
-       },
-       {
-        "label": "Mirror plane",
-        "kind": "query",
-        "items": [],
-        "active": false,
-        "state": "ok"
+        "label": "Feature mirror",
+        "type": "text",
+        "value": "",
+        "focused": false
        },
        {
         "label": "Reapply features",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
+        "type": "checkbox",
+        "value": false,
+        "focused": false
        }
       ],
-      "error": null,
-      "ok": "enabled"
+      "active": [
+       "Features to mirror"
+      ]
      }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
     },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Mirror 1",
-       "state": "error",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected ns-list-item-error"
-      }
-     ],
-     "rollbackAfter": "Mirror 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 64139,
-   "te": 64139
-  },
-  {
-   "step": 14,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b37/js/tip.js"
-   },
-   "ok": true,
-   "ti": 64140,
-   "js": {
-    "tips": [
-     "Assembly 1",
-     "start empty",
-     "start empty Copy 15",
-     "start empty Copy 14",
-     "start empty Copy 13",
-     "start empty Copy 12",
-     "start empty Copy 11",
-     "start empty Copy 10",
-     "start empty Copy 9",
-     "start empty Copy 8",
-     "start empty Copy 7",
-     "start empty Copy 6",
-     "start empty Copy 5",
-     "start empty Copy 4",
-     "start empty Copy 3",
-     "start empty Copy 2",
-     "start empty Copy 1",
-     "start block",
-     "start block Copy 10",
-     "start block Copy 9",
-     "start block Copy 8",
-     "start block Copy 7",
-     "start block Copy 6",
-     "start block Copy 5",
-     "start block Copy 4",
-     "start block Copy 3",
-     "start block Copy 2",
-     "start block Copy 1",
-     "start vars",
-     "start block-broken",
-     "start live1866",
-     "start pin-block",
-     "start pin-block asm",
-     "start pin-block-apart asm",
-     "audit 1943 FS",
-     "audit 1943 parts",
-     "audit 1943 sub",
-     "audit 1943",
-     "start config-blocks",
-     "start two-blocks asm",
-     "start two-blocks asm Copy 6",
-     "start two-blocks asm Copy 5",
-     "start two-blocks asm Copy 4",
-     "start two-blocks asm Copy 3",
-     "start two-blocks asm Copy 2",
-     "start two-blocks asm Copy 1",
-     "Sketch audit 1969",
-     "hole 1987 A",
-     "cyl probe 1989",
-     "audit 1990",
-     "frames 1989 c1",
-     "frames 1989 c2",
-     "frames 1989 c3",
-     "frames 1989 c4",
-     "frames 1989 c5",
-     "deleted creator 1993",
-     "block 1995",
-     "start sm-sketch",
-     "start plate (ui)",
-     "start plate",
-     "start hole-plate",
-     "start overlap",
-     "start overlap Copy 1",
-     "start config-blocks asm",
-     "live2 2233 case 1",
-     "live2 2233 case 2",
-     "live2 2233 case 3",
-     "live2 2233 case r6",
-     "live2 2233 case r10",
-     "live2 2233 case r50",
-     "Feature Studio 1",
-     "start frame-L",
-     "start frame-drawing",
-     "start pin",
-     "start hole-sketch",
-     "start surfaces",
-     "start surfaces Copy 1",
-     "start curves",
-     "start frame-l",
-     "start sm-box",
-     "start bracket",
-     "start plate-bend",
-     "start boss-block",
-     "Part Studio 1",
-     "start hole-types-plate",
-     "q flat ops",
-     "start chamfer-fillet-block-drawing",
-     "start cylinder-drawing",
-     "start wrap-cylinder",
-     "start loft-guides",
-     "start measure-ties",
-     "start ridge",
-     "start up-to-next",
-     "start pin-block-holes",
-     "start pin-block-holes asm",
-     "start maker-plate",
-     "start maker-plate Copy 1",
-     "start spline-fillet-asm",
-     "start spline-fillet-asm asm",
-     "CAD Imports",
-     "start block-fillet",
-     "start curves-fillet",
-     "start measure-matrix Copy 1",
-     "start measure-matrix",
-     "start measure-matrix Copy 3",
-     "start measure-matrix Copy 2",
-     "start hole-gap-plates",
-     "start two-blocks",
-     "start two-blocks-disc",
-     "start block-boss",
-     "start block-boss Copy 1",
-     "Mirror plane",
-     "Mirror plane"
-    ],
-    "msgs": [
-     [
-      "ns-dialog-title-container has-regen-error",
-      "Mirror 1"
-     ],
-     [
-      "ns-dialog-title has-regen-error",
-      "Mirror 1"
-     ]
-    ],
-    "head": [
-     [
-      "ns-dialog-header",
-      "",
-      "Mirror 1"
-     ],
-     [
-      "os-param-query-list-header",
-      "",
-      "Features to mirror"
-     ],
-     [
-      "os-param-query-list-header",
-      "",
-      "Mirror plane"
-     ]
-    ],
-    "rows": [
-     [
-      "Sketch 1",
-      "",
-      "os-list-item ns-user-feature ns-list-item-hidden"
-     ],
-     [
-      "Sketch 2",
-      "",
-      "os-list-item ns-user-feature ns-list-item-hidden"
-     ],
-     [
-      "Mirror 1",
-      "",
-      "os-list-item edited selected ns-list-item-error ns-user-feature"
-     ]
-    ],
-    "bubbles": []
-   },
-   "state": {
-    "focus": {
-     "kind": "field",
-     "tag": "div",
-     "label": "Features to mirror",
-     "dialog": "Mirror 1"
-    },
-    "dialog": {
-     "title": "Mirror 1",
-     "titleState": "error",
-     "kind": "feature",
-     "tabs": [],
-     "fields": [
-      {
-       "label": null,
-       "kind": "enum",
-       "text": "Feature mirror",
-       "state": "ok"
-      },
-      {
-       "label": "Features to mirror",
-       "kind": "query",
-       "items": [],
-       "active": true,
-       "state": "error"
-      },
-      {
-       "label": "Mirror plane",
-       "kind": "query",
-       "items": [],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Reapply features",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Mirror 1",
-      "titleState": "error",
-      "kind": "feature",
-      "tabs": [],
-      "fields": [
-       {
-        "label": null,
-        "kind": "enum",
-        "text": "Feature mirror",
-        "state": "ok"
-       },
-       {
-        "label": "Features to mirror",
-        "kind": "query",
-        "items": [],
-        "active": true,
-        "state": "error"
-       },
-       {
-        "label": "Mirror plane",
-        "kind": "query",
-        "items": [],
-        "active": false,
-        "state": "ok"
-       },
-       {
-        "label": "Reapply features",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       }
+    {
+     "read": "tip",
+     "result": {
+      "tips": [
+       "Assembly 1",
+       "start empty",
+       "start empty Copy 15",
+       "start empty Copy 14",
+       "start empty Copy 13",
+       "start empty Copy 12",
+       "start empty Copy 11",
+       "start empty Copy 10",
+       "start empty Copy 9",
+       "start empty Copy 8",
+       "start empty Copy 7",
+       "start empty Copy 6",
+       "start empty Copy 5",
+       "start empty Copy 4",
+       "start empty Copy 3",
+       "start empty Copy 2",
+       "start empty Copy 1",
+       "start block",
+       "start block Copy 10",
+       "start block Copy 9",
+       "start block Copy 8",
+       "start block Copy 7",
+       "start block Copy 6",
+       "start block Copy 5",
+       "start block Copy 4",
+       "start block Copy 3",
+       "start block Copy 2",
+       "start block Copy 1",
+       "start vars",
+       "start block-broken",
+       "start live1866",
+       "start pin-block",
+       "start pin-block asm",
+       "start pin-block-apart asm",
+       "audit 1943 FS",
+       "audit 1943 parts",
+       "audit 1943 sub",
+       "audit 1943",
+       "start config-blocks",
+       "start two-blocks asm",
+       "start two-blocks asm Copy 6",
+       "start two-blocks asm Copy 5",
+       "start two-blocks asm Copy 4",
+       "start two-blocks asm Copy 3",
+       "start two-blocks asm Copy 2",
+       "start two-blocks asm Copy 1",
+       "Sketch audit 1969",
+       "hole 1987 A",
+       "cyl probe 1989",
+       "audit 1990",
+       "frames 1989 c1",
+       "frames 1989 c2",
+       "frames 1989 c3",
+       "frames 1989 c4",
+       "frames 1989 c5",
+       "deleted creator 1993",
+       "block 1995",
+       "start sm-sketch",
+       "start plate (ui)",
+       "start plate",
+       "start hole-plate",
+       "start overlap",
+       "start overlap Copy 1",
+       "start config-blocks asm",
+       "live2 2233 case 1",
+       "live2 2233 case 2",
+       "live2 2233 case 3",
+       "live2 2233 case r6",
+       "live2 2233 case r10",
+       "live2 2233 case r50",
+       "Feature Studio 1",
+       "start frame-L",
+       "start frame-drawing",
+       "start pin",
+       "start hole-sketch",
+       "start surfaces",
+       "start surfaces Copy 1",
+       "start curves",
+       "start frame-l",
+       "start sm-box",
+       "start bracket",
+       "start plate-bend",
+       "start boss-block",
+       "Part Studio 1",
+       "start hole-types-plate",
+       "q flat ops",
+       "start chamfer-fillet-block-drawing",
+       "start cylinder-drawing",
+       "start wrap-cylinder",
+       "start loft-guides",
+       "start measure-ties",
+       "start ridge",
+       "start up-to-next",
+       "start pin-block-holes",
+       "start pin-block-holes asm",
+       "start maker-plate",
+       "start maker-plate Copy 1",
+       "start spline-fillet-asm",
+       "start spline-fillet-asm asm",
+       "CAD Imports",
+       "start block-fillet",
+       "start curves-fillet",
+       "start measure-matrix Copy 1",
+       "start measure-matrix",
+       "start measure-matrix Copy 3",
+       "start measure-matrix Copy 2",
+       "start hole-gap-plates",
+       "start two-blocks",
+       "start two-blocks-disc",
+       "start block-boss",
+       "start block-boss Copy 1",
+       "Mirror plane",
+       "Mirror plane"
       ],
-      "error": null,
-      "ok": "enabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Mirror 1",
-       "state": "error",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected ns-list-item-error"
-      }
-     ],
-     "rollbackAfter": "Mirror 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 65998,
-   "te": 65998
-  },
-  {
-   "step": 15,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b61/js/errdump.js"
-   },
-   "ok": true,
-   "ti": 65998,
-   "js": [
-    [
-     "svg",
-     "[object SVGAnimatedString]",
-     "",
-     "",
-     45,
-     121
-    ],
-    [
-     "svg",
-     "[object SVGAnimatedString]",
-     "",
-     "",
-     53,
-     286
-    ],
-    [
-     "svg",
-     "[object SVGAnimatedString]",
-     "",
-     "",
-     53,
-     338
-    ],
-    [
-     "div",
-     "os-list-item edited selected ns-list-item-error ns-user-feature",
-     "Mirror 1",
-     "",
-     40,
-     378
-    ],
-    [
-     "div",
-     "ns-dialog-title-container has-regen-error",
-     "Mirror 1",
-     "",
-     246,
-     79
-    ],
-    [
-     "span",
-     "ns-dialog-title has-regen-error",
-     "Mirror 1",
-     "",
-     246,
-     79
-    ],
-    [
-     "div",
-     "os-param-query-list os-param-selection-list os-grow os-param-query-list-resize os-param-qu",
-     "Features to mirror",
-     "",
-     249,
-     141
-    ]
-   ],
-   "state": {
-    "focus": {
-     "kind": "field",
-     "tag": "div",
-     "label": "Features to mirror",
-     "dialog": "Mirror 1"
-    },
-    "dialog": {
-     "title": "Mirror 1",
-     "titleState": "error",
-     "kind": "feature",
-     "tabs": [],
-     "fields": [
-      {
-       "label": null,
-       "kind": "enum",
-       "text": "Feature mirror",
-       "state": "ok"
-      },
-      {
-       "label": "Features to mirror",
-       "kind": "query",
-       "items": [],
-       "active": true,
-       "state": "error"
-      },
-      {
-       "label": "Mirror plane",
-       "kind": "query",
-       "items": [],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Reapply features",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Mirror 1",
-      "titleState": "error",
-      "kind": "feature",
-      "tabs": [],
-      "fields": [
-       {
-        "label": null,
-        "kind": "enum",
-        "text": "Feature mirror",
-        "state": "ok"
-       },
-       {
-        "label": "Features to mirror",
-        "kind": "query",
-        "items": [],
-        "active": true,
-        "state": "error"
-       },
-       {
-        "label": "Mirror plane",
-        "kind": "query",
-        "items": [],
-        "active": false,
-        "state": "ok"
-       },
-       {
-        "label": "Reapply features",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       }
+      "msgs": [
+       [
+        "ns-dialog-title-container has-regen-error",
+        "Mirror 1"
+       ],
+       [
+        "ns-dialog-title has-regen-error",
+        "Mirror 1"
+       ]
       ],
-      "error": null,
-      "ok": "enabled"
+      "head": [
+       [
+        "ns-dialog-header",
+        "",
+        "Mirror 1"
+       ],
+       [
+        "os-param-query-list-header",
+        "",
+        "Features to mirror"
+       ],
+       [
+        "os-param-query-list-header",
+        "",
+        "Mirror plane"
+       ]
+      ],
+      "rows": [
+       [
+        "Sketch 1",
+        "",
+        "os-list-item ns-user-feature ns-list-item-hidden"
+       ],
+       [
+        "Sketch 2",
+        "",
+        "os-list-item ns-user-feature ns-list-item-hidden"
+       ],
+       [
+        "Mirror 1",
+        "",
+        "os-list-item edited selected ns-list-item-error ns-user-feature"
+       ]
+      ],
+      "bubbles": []
      }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
     },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Mirror 1",
-       "state": "error",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected ns-list-item-error"
-      }
-     ],
-     "rollbackAfter": "Mirror 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 67821,
-   "te": 67821
+    {
+     "read": "errdump",
+     "result": [
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       45,
+       121
+      ],
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       53,
+       286
+      ],
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       53,
+       338
+      ],
+      [
+       "div",
+       "os-list-item edited selected ns-list-item-error ns-user-feature",
+       "Mirror 1",
+       "",
+       40,
+       378
+      ],
+      [
+       "div",
+       "ns-dialog-title-container has-regen-error",
+       "Mirror 1",
+       "",
+       246,
+       79
+      ],
+      [
+       "span",
+       "ns-dialog-title has-regen-error",
+       "Mirror 1",
+       "",
+       246,
+       79
+      ],
+      [
+       "div",
+       "os-param-query-list os-param-selection-list os-grow os-param-query-list-resize os-param-qu",
+       "Features to mirror",
+       "",
+       249,
+       141
+      ]
+     ]
+    }
+   ]
   },
   {
-   "step": 16,
+   "step": 10,
    "do": {
     "do": "shot",
     "name": "feature-type"
@@ -3541,7 +2369,7 @@
    "te": 69830
   },
   {
-   "step": 17,
+   "step": 11,
    "do": {
     "do": "hover",
     "on": {
@@ -3739,360 +2567,177 @@
     "measure": null
    },
    "t": 73355,
-   "te": 73355
-  },
-  {
-   "step": 18,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b37/js/tip.js"
-   },
-   "ok": true,
-   "ti": 73355,
-   "js": {
-    "tips": [
-     "Assembly 1",
-     "start empty",
-     "start empty Copy 15",
-     "start empty Copy 14",
-     "start empty Copy 13",
-     "start empty Copy 12",
-     "start empty Copy 11",
-     "start empty Copy 10",
-     "start empty Copy 9",
-     "start empty Copy 8",
-     "start empty Copy 7",
-     "start empty Copy 6",
-     "start empty Copy 5",
-     "start empty Copy 4",
-     "start empty Copy 3",
-     "start empty Copy 2",
-     "start empty Copy 1",
-     "start block",
-     "start block Copy 10",
-     "start block Copy 9",
-     "start block Copy 8",
-     "start block Copy 7",
-     "start block Copy 6",
-     "start block Copy 5",
-     "start block Copy 4",
-     "start block Copy 3",
-     "start block Copy 2",
-     "start block Copy 1",
-     "start vars",
-     "start block-broken",
-     "start live1866",
-     "start pin-block",
-     "start pin-block asm",
-     "start pin-block-apart asm",
-     "audit 1943 FS",
-     "audit 1943 parts",
-     "audit 1943 sub",
-     "audit 1943",
-     "start config-blocks",
-     "start two-blocks asm",
-     "start two-blocks asm Copy 6",
-     "start two-blocks asm Copy 5",
-     "start two-blocks asm Copy 4",
-     "start two-blocks asm Copy 3",
-     "start two-blocks asm Copy 2",
-     "start two-blocks asm Copy 1",
-     "Sketch audit 1969",
-     "hole 1987 A",
-     "cyl probe 1989",
-     "audit 1990",
-     "frames 1989 c1",
-     "frames 1989 c2",
-     "frames 1989 c3",
-     "frames 1989 c4",
-     "frames 1989 c5",
-     "deleted creator 1993",
-     "block 1995",
-     "start sm-sketch",
-     "start plate (ui)",
-     "start plate",
-     "start hole-plate",
-     "start overlap",
-     "start overlap Copy 1",
-     "start config-blocks asm",
-     "live2 2233 case 1",
-     "live2 2233 case 2",
-     "live2 2233 case 3",
-     "live2 2233 case r6",
-     "live2 2233 case r10",
-     "live2 2233 case r50",
-     "Feature Studio 1",
-     "start frame-L",
-     "start frame-drawing",
-     "start pin",
-     "start hole-sketch",
-     "start surfaces",
-     "start surfaces Copy 1",
-     "start curves",
-     "start frame-l",
-     "start sm-box",
-     "start bracket",
-     "start plate-bend",
-     "start boss-block",
-     "Part Studio 1",
-     "start hole-types-plate",
-     "q flat ops",
-     "start chamfer-fillet-block-drawing",
-     "start cylinder-drawing",
-     "start wrap-cylinder",
-     "start loft-guides",
-     "start measure-ties",
-     "start ridge",
-     "start up-to-next",
-     "start pin-block-holes",
-     "start pin-block-holes asm",
-     "start maker-plate",
-     "start maker-plate Copy 1",
-     "start spline-fillet-asm",
-     "start spline-fillet-asm asm",
-     "CAD Imports",
-     "start block-fillet",
-     "start curves-fillet",
-     "start measure-matrix Copy 1",
-     "start measure-matrix",
-     "start measure-matrix Copy 3",
-     "start measure-matrix Copy 2",
-     "start hole-gap-plates",
-     "start two-blocks",
-     "start two-blocks-disc",
-     "start block-boss",
-     "start block-boss Copy 1",
-     "Select features to mirror.",
-     "Select features to mirror."
-    ],
-    "msgs": [
-     [
-      "ns-dialog-title-container has-regen-error",
-      "Mirror 1"
-     ],
-     [
-      "ns-dialog-title has-regen-error",
-      "Mirror 1"
-     ]
-    ],
-    "head": [
-     [
-      "ns-dialog-header",
-      "",
-      "Mirror 1"
-     ],
-     [
-      "os-param-query-list-header",
-      "",
-      "Features to mirror"
-     ],
-     [
-      "os-param-query-list-header",
-      "",
-      "Mirror plane"
-     ]
-    ],
-    "rows": [
-     [
-      "Sketch 1",
-      "",
-      "os-list-item ns-user-feature ns-list-item-hidden"
-     ],
-     [
-      "Sketch 2",
-      "",
-      "os-list-item ns-user-feature ns-list-item-hidden"
-     ],
-     [
-      "Mirror 1",
-      "",
-      "os-list-item edited selected ns-list-item-error ns-user-feature"
-     ]
-    ],
-    "bubbles": []
-   },
-   "state": {
-    "focus": {
-     "kind": "field",
-     "tag": "div",
-     "label": "Features to mirror",
-     "dialog": "Mirror 1"
-    },
-    "dialog": {
-     "title": "Mirror 1",
-     "titleState": "error",
-     "kind": "feature",
-     "tabs": [],
-     "fields": [
-      {
-       "label": null,
-       "kind": "enum",
-       "text": "Feature mirror",
-       "state": "ok"
-      },
-      {
-       "label": "Features to mirror",
-       "kind": "query",
-       "items": [],
-       "active": true,
-       "state": "error"
-      },
-      {
-       "label": "Mirror plane",
-       "kind": "query",
-       "items": [],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Reapply features",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Mirror 1",
-      "titleState": "error",
-      "kind": "feature",
-      "tabs": [],
-      "fields": [
-       {
-        "label": null,
-        "kind": "enum",
-        "text": "Feature mirror",
-        "state": "ok"
-       },
-       {
-        "label": "Features to mirror",
-        "kind": "query",
-        "items": [],
-        "active": true,
-        "state": "error"
-       },
-       {
-        "label": "Mirror plane",
-        "kind": "query",
-        "items": [],
-        "active": false,
-        "state": "ok"
-       },
-       {
-        "label": "Reapply features",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       }
+   "te": 73355,
+   "liveRead": [
+    {
+     "read": "tip",
+     "result": {
+      "tips": [
+       "Assembly 1",
+       "start empty",
+       "start empty Copy 15",
+       "start empty Copy 14",
+       "start empty Copy 13",
+       "start empty Copy 12",
+       "start empty Copy 11",
+       "start empty Copy 10",
+       "start empty Copy 9",
+       "start empty Copy 8",
+       "start empty Copy 7",
+       "start empty Copy 6",
+       "start empty Copy 5",
+       "start empty Copy 4",
+       "start empty Copy 3",
+       "start empty Copy 2",
+       "start empty Copy 1",
+       "start block",
+       "start block Copy 10",
+       "start block Copy 9",
+       "start block Copy 8",
+       "start block Copy 7",
+       "start block Copy 6",
+       "start block Copy 5",
+       "start block Copy 4",
+       "start block Copy 3",
+       "start block Copy 2",
+       "start block Copy 1",
+       "start vars",
+       "start block-broken",
+       "start live1866",
+       "start pin-block",
+       "start pin-block asm",
+       "start pin-block-apart asm",
+       "audit 1943 FS",
+       "audit 1943 parts",
+       "audit 1943 sub",
+       "audit 1943",
+       "start config-blocks",
+       "start two-blocks asm",
+       "start two-blocks asm Copy 6",
+       "start two-blocks asm Copy 5",
+       "start two-blocks asm Copy 4",
+       "start two-blocks asm Copy 3",
+       "start two-blocks asm Copy 2",
+       "start two-blocks asm Copy 1",
+       "Sketch audit 1969",
+       "hole 1987 A",
+       "cyl probe 1989",
+       "audit 1990",
+       "frames 1989 c1",
+       "frames 1989 c2",
+       "frames 1989 c3",
+       "frames 1989 c4",
+       "frames 1989 c5",
+       "deleted creator 1993",
+       "block 1995",
+       "start sm-sketch",
+       "start plate (ui)",
+       "start plate",
+       "start hole-plate",
+       "start overlap",
+       "start overlap Copy 1",
+       "start config-blocks asm",
+       "live2 2233 case 1",
+       "live2 2233 case 2",
+       "live2 2233 case 3",
+       "live2 2233 case r6",
+       "live2 2233 case r10",
+       "live2 2233 case r50",
+       "Feature Studio 1",
+       "start frame-L",
+       "start frame-drawing",
+       "start pin",
+       "start hole-sketch",
+       "start surfaces",
+       "start surfaces Copy 1",
+       "start curves",
+       "start frame-l",
+       "start sm-box",
+       "start bracket",
+       "start plate-bend",
+       "start boss-block",
+       "Part Studio 1",
+       "start hole-types-plate",
+       "q flat ops",
+       "start chamfer-fillet-block-drawing",
+       "start cylinder-drawing",
+       "start wrap-cylinder",
+       "start loft-guides",
+       "start measure-ties",
+       "start ridge",
+       "start up-to-next",
+       "start pin-block-holes",
+       "start pin-block-holes asm",
+       "start maker-plate",
+       "start maker-plate Copy 1",
+       "start spline-fillet-asm",
+       "start spline-fillet-asm asm",
+       "CAD Imports",
+       "start block-fillet",
+       "start curves-fillet",
+       "start measure-matrix Copy 1",
+       "start measure-matrix",
+       "start measure-matrix Copy 3",
+       "start measure-matrix Copy 2",
+       "start hole-gap-plates",
+       "start two-blocks",
+       "start two-blocks-disc",
+       "start block-boss",
+       "start block-boss Copy 1",
+       "Select features to mirror.",
+       "Select features to mirror."
       ],
-      "error": null,
-      "ok": "enabled"
+      "msgs": [
+       [
+        "ns-dialog-title-container has-regen-error",
+        "Mirror 1"
+       ],
+       [
+        "ns-dialog-title has-regen-error",
+        "Mirror 1"
+       ]
+      ],
+      "head": [
+       [
+        "ns-dialog-header",
+        "",
+        "Mirror 1"
+       ],
+       [
+        "os-param-query-list-header",
+        "",
+        "Features to mirror"
+       ],
+       [
+        "os-param-query-list-header",
+        "",
+        "Mirror plane"
+       ]
+      ],
+      "rows": [
+       [
+        "Sketch 1",
+        "",
+        "os-list-item ns-user-feature ns-list-item-hidden"
+       ],
+       [
+        "Sketch 2",
+        "",
+        "os-list-item ns-user-feature ns-list-item-hidden"
+       ],
+       [
+        "Mirror 1",
+        "",
+        "os-list-item edited selected ns-list-item-error ns-user-feature"
+       ]
+      ],
+      "bubbles": []
      }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Mirror 1",
-       "state": "error",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected ns-list-item-error"
-      }
-     ],
-     "rollbackAfter": "Mirror 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 75188,
-   "te": 75188
+    }
+   ]
   },
   {
-   "step": 19,
+   "step": 12,
    "do": {
     "do": "shot",
     "name": "field-hover"
@@ -4281,7 +2926,7 @@
    "te": 77200
   },
   {
-   "step": 20,
+   "step": 13,
    "do": {
     "do": "click",
     "on": {
@@ -4407,7 +3052,7 @@
    "te": 79758
   },
   {
-   "step": 21,
+   "step": 14,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -4518,1202 +3163,434 @@
     "measure": null
    },
    "t": 85585,
-   "te": 85585
-  },
-  {
-   "step": 22,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b84/ferr.js"
-   },
-   "ok": true,
-   "ti": 85585,
-   "js": {
-    "notOk": [
-     {
-      "name": "Mirror 1",
-      "status": "ERROR",
-      "keys": [
-       "MIRROR_SELECT_FEATURES"
+   "te": 85585,
+   "liveRead": [
+    {
+     "read": "ferr",
+     "result": {
+      "notOk": [
+       {
+        "name": "Mirror 1",
+        "status": "ERROR",
+        "keys": [
+         "MIRROR_SELECT_FEATURES"
+        ]
+       }
       ]
      }
-    ]
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
     },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Mirror 1",
-       "state": "error",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": "ns-list-item-error"
-      }
-     ],
-     "rollbackAfter": "Mirror 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 87871,
-   "te": 87871
-  },
-  {
-   "step": 23,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b37/js/tip.js"
-   },
-   "ok": true,
-   "ti": 87871,
-   "js": {
-    "tips": [
-     "Assembly 1",
-     "start empty",
-     "start empty Copy 15",
-     "start empty Copy 14",
-     "start empty Copy 13",
-     "start empty Copy 12",
-     "start empty Copy 11",
-     "start empty Copy 10",
-     "start empty Copy 9",
-     "start empty Copy 8",
-     "start empty Copy 7",
-     "start empty Copy 6",
-     "start empty Copy 5",
-     "start empty Copy 4",
-     "start empty Copy 3",
-     "start empty Copy 2",
-     "start empty Copy 1",
-     "start block",
-     "start block Copy 10",
-     "start block Copy 9",
-     "start block Copy 8",
-     "start block Copy 7",
-     "start block Copy 6",
-     "start block Copy 5",
-     "start block Copy 4",
-     "start block Copy 3",
-     "start block Copy 2",
-     "start block Copy 1",
-     "start vars",
-     "start block-broken",
-     "start live1866",
-     "start pin-block",
-     "start pin-block asm",
-     "start pin-block-apart asm",
-     "audit 1943 FS",
-     "audit 1943 parts",
-     "audit 1943 sub",
-     "audit 1943",
-     "start config-blocks",
-     "start two-blocks asm",
-     "start two-blocks asm Copy 6",
-     "start two-blocks asm Copy 5",
-     "start two-blocks asm Copy 4",
-     "start two-blocks asm Copy 3",
-     "start two-blocks asm Copy 2",
-     "start two-blocks asm Copy 1",
-     "Sketch audit 1969",
-     "hole 1987 A",
-     "cyl probe 1989",
-     "audit 1990",
-     "frames 1989 c1",
-     "frames 1989 c2",
-     "frames 1989 c3",
-     "frames 1989 c4",
-     "frames 1989 c5",
-     "deleted creator 1993",
-     "block 1995",
-     "start sm-sketch",
-     "start plate (ui)",
-     "start plate",
-     "start hole-plate",
-     "start overlap",
-     "start overlap Copy 1",
-     "start config-blocks asm",
-     "live2 2233 case 1",
-     "live2 2233 case 2",
-     "live2 2233 case 3",
-     "live2 2233 case r6",
-     "live2 2233 case r10",
-     "live2 2233 case r50",
-     "Feature Studio 1",
-     "start frame-L",
-     "start frame-drawing",
-     "start pin",
-     "start hole-sketch",
-     "start surfaces",
-     "start surfaces Copy 1",
-     "start curves",
-     "start frame-l",
-     "start sm-box",
-     "start bracket",
-     "start plate-bend",
-     "start boss-block",
-     "Part Studio 1",
-     "start hole-types-plate",
-     "q flat ops",
-     "start chamfer-fillet-block-drawing",
-     "start cylinder-drawing",
-     "start wrap-cylinder",
-     "start loft-guides",
-     "start measure-ties",
-     "start ridge",
-     "start up-to-next",
-     "start pin-block-holes",
-     "start pin-block-holes asm",
-     "start maker-plate",
-     "start maker-plate Copy 1",
-     "start spline-fillet-asm",
-     "start spline-fillet-asm asm",
-     "CAD Imports",
-     "start block-fillet",
-     "start curves-fillet",
-     "start measure-matrix Copy 1",
-     "start measure-matrix",
-     "start measure-matrix Copy 3",
-     "start measure-matrix Copy 2",
-     "start hole-gap-plates",
-     "start two-blocks",
-     "start two-blocks-disc",
-     "start block-boss",
-     "start block-boss Copy 1"
-    ],
-    "msgs": [],
-    "head": [],
-    "rows": [
-     [
-      "Sketch 1",
-      "",
-      "os-list-item ns-user-feature ns-list-item-hidden"
-     ],
-     [
-      "Sketch 2",
-      "",
-      "os-list-item ns-user-feature ns-list-item-hidden"
-     ],
-     [
-      "Mirror 1",
-      "",
-      "os-list-item ns-list-item-error ns-user-feature"
-     ]
-    ],
-    "bubbles": []
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Mirror 1",
-       "state": "error",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": "ns-list-item-error"
-      }
-     ],
-     "rollbackAfter": "Mirror 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 89739,
-   "te": 89739
-  },
-  {
-   "step": 24,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b61/js/errdump.js"
-   },
-   "ok": true,
-   "ti": 89739,
-   "js": [
-    [
-     "svg",
-     "[object SVGAnimatedString]",
-     "",
-     "",
-     45,
-     121
-    ],
-    [
-     "svg",
-     "[object SVGAnimatedString]",
-     "",
-     "",
-     53,
-     286
-    ],
-    [
-     "svg",
-     "[object SVGAnimatedString]",
-     "",
-     "",
-     53,
-     338
-    ],
-    [
-     "div",
-     "os-list-item ns-list-item-error ns-user-feature",
-     "Mirror 1",
-     "",
-     40,
-     378
-    ]
-   ],
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Mirror 1",
-       "state": "error",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": "ns-list-item-error"
-      }
-     ],
-     "rollbackAfter": "Mirror 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 91571,
-   "te": 91571
-  },
-  {
-   "step": 25,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b46/js/geom.js"
-   },
-   "ok": true,
-   "ti": 91571,
-   "js": {
-    "parts": [
-     {
-      "id": "JHD",
-      "type": "SOLID",
-      "faces": 8,
-      "surfaces": {
-       "PLANE": 7,
-       "CYLINDER": 1
-      },
-      "edges": 14,
-      "vertices": 8,
-      "name": "Part 1",
-      "volume_mm3": 24785.4
+    {
+     "read": "tip",
+     "result": {
+      "tips": [
+       "Assembly 1",
+       "start empty",
+       "start empty Copy 15",
+       "start empty Copy 14",
+       "start empty Copy 13",
+       "start empty Copy 12",
+       "start empty Copy 11",
+       "start empty Copy 10",
+       "start empty Copy 9",
+       "start empty Copy 8",
+       "start empty Copy 7",
+       "start empty Copy 6",
+       "start empty Copy 5",
+       "start empty Copy 4",
+       "start empty Copy 3",
+       "start empty Copy 2",
+       "start empty Copy 1",
+       "start block",
+       "start block Copy 10",
+       "start block Copy 9",
+       "start block Copy 8",
+       "start block Copy 7",
+       "start block Copy 6",
+       "start block Copy 5",
+       "start block Copy 4",
+       "start block Copy 3",
+       "start block Copy 2",
+       "start block Copy 1",
+       "start vars",
+       "start block-broken",
+       "start live1866",
+       "start pin-block",
+       "start pin-block asm",
+       "start pin-block-apart asm",
+       "audit 1943 FS",
+       "audit 1943 parts",
+       "audit 1943 sub",
+       "audit 1943",
+       "start config-blocks",
+       "start two-blocks asm",
+       "start two-blocks asm Copy 6",
+       "start two-blocks asm Copy 5",
+       "start two-blocks asm Copy 4",
+       "start two-blocks asm Copy 3",
+       "start two-blocks asm Copy 2",
+       "start two-blocks asm Copy 1",
+       "Sketch audit 1969",
+       "hole 1987 A",
+       "cyl probe 1989",
+       "audit 1990",
+       "frames 1989 c1",
+       "frames 1989 c2",
+       "frames 1989 c3",
+       "frames 1989 c4",
+       "frames 1989 c5",
+       "deleted creator 1993",
+       "block 1995",
+       "start sm-sketch",
+       "start plate (ui)",
+       "start plate",
+       "start hole-plate",
+       "start overlap",
+       "start overlap Copy 1",
+       "start config-blocks asm",
+       "live2 2233 case 1",
+       "live2 2233 case 2",
+       "live2 2233 case 3",
+       "live2 2233 case r6",
+       "live2 2233 case r10",
+       "live2 2233 case r50",
+       "Feature Studio 1",
+       "start frame-L",
+       "start frame-drawing",
+       "start pin",
+       "start hole-sketch",
+       "start surfaces",
+       "start surfaces Copy 1",
+       "start curves",
+       "start frame-l",
+       "start sm-box",
+       "start bracket",
+       "start plate-bend",
+       "start boss-block",
+       "Part Studio 1",
+       "start hole-types-plate",
+       "q flat ops",
+       "start chamfer-fillet-block-drawing",
+       "start cylinder-drawing",
+       "start wrap-cylinder",
+       "start loft-guides",
+       "start measure-ties",
+       "start ridge",
+       "start up-to-next",
+       "start pin-block-holes",
+       "start pin-block-holes asm",
+       "start maker-plate",
+       "start maker-plate Copy 1",
+       "start spline-fillet-asm",
+       "start spline-fillet-asm asm",
+       "CAD Imports",
+       "start block-fillet",
+       "start curves-fillet",
+       "start measure-matrix Copy 1",
+       "start measure-matrix",
+       "start measure-matrix Copy 3",
+       "start measure-matrix Copy 2",
+       "start hole-gap-plates",
+       "start two-blocks",
+       "start two-blocks-disc",
+       "start block-boss",
+       "start block-boss Copy 1"
+      ],
+      "msgs": [],
+      "head": [],
+      "rows": [
+       [
+        "Sketch 1",
+        "",
+        "os-list-item ns-user-feature ns-list-item-hidden"
+       ],
+       [
+        "Sketch 2",
+        "",
+        "os-list-item ns-user-feature ns-list-item-hidden"
+       ],
+       [
+        "Mirror 1",
+        "",
+        "os-list-item ns-list-item-error ns-user-feature"
+       ]
+      ],
+      "bubbles": []
      }
-    ],
-    "partNames": [
-     "Part 1"
-    ],
-    "lastParams": {
-     "patternType": "FEATURE",
-     "operationType": "NEW",
-     "entities": "q0",
-     "faces": "q0",
-     "mirrorPlane": "q0",
-     "defaultScope": false,
-     "booleanScope": "q0",
-     "fullFeaturePattern": false
     },
-    "features": [
-     [
-      "Extrude 1",
-      "OK"
-     ],
-     [
-      "Sketch 2",
-      "OK"
-     ],
-     [
-      "Extrude 2",
-      "OK"
-     ],
-     [
-      "Mirror 1",
-      "ERROR"
+    {
+     "read": "errdump",
+     "result": [
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       45,
+       121
+      ],
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       53,
+       286
+      ],
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       53,
+       338
+      ],
+      [
+       "div",
+       "os-list-item ns-list-item-error ns-user-feature",
+       "Mirror 1",
+       "",
+       40,
+       378
+      ]
      ]
-    ],
-    "msgs": []
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
     },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
+    {
+     "read": "geom",
+     "result": {
+      "parts": [
+       {
+        "id": "JHD",
+        "type": "SOLID",
+        "faces": 8,
+        "surfaces": {
+         "PLANE": 7,
+         "CYLINDER": 1
+        },
+        "edges": 14,
+        "vertices": 8,
+        "name": "Part 1",
+        "volume_mm3": 24785.4
+       }
+      ],
+      "partNames": [
+       "Part 1"
+      ],
+      "lastParams": {
+       "patternType": "FEATURE",
+       "operationType": "NEW",
+       "entities": "q0",
+       "faces": "q0",
+       "mirrorPlane": "q0",
+       "defaultScope": false,
+       "booleanScope": "q0",
+       "fullFeaturePattern": false
       },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Mirror 1",
-       "state": "error",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": "ns-list-item-error"
-      }
-     ],
-     "rollbackAfter": "Mirror 1"
+      "features": [
+       [
+        "Extrude 1",
+        "OK"
+       ],
+       [
+        "Sketch 2",
+        "OK"
+       ],
+       [
+        "Extrude 2",
+        "OK"
+       ],
+       [
+        "Mirror 1",
+        "ERROR"
+       ]
+      ],
+      "msgs": []
+     }
     },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
+    {
+     "read": "dlgv",
+     "result": {
+      "open": false
+     }
     },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
+    {
+     "read": "tip",
+     "result": {
+      "tips": [
+       "Assembly 1",
+       "start empty",
+       "start empty Copy 15",
+       "start empty Copy 14",
+       "start empty Copy 13",
+       "start empty Copy 12",
+       "start empty Copy 11",
+       "start empty Copy 10",
+       "start empty Copy 9",
+       "start empty Copy 8",
+       "start empty Copy 7",
+       "start empty Copy 6",
+       "start empty Copy 5",
+       "start empty Copy 4",
+       "start empty Copy 3",
+       "start empty Copy 2",
+       "start empty Copy 1",
+       "start block",
+       "start block Copy 10",
+       "start block Copy 9",
+       "start block Copy 8",
+       "start block Copy 7",
+       "start block Copy 6",
+       "start block Copy 5",
+       "start block Copy 4",
+       "start block Copy 3",
+       "start block Copy 2",
+       "start block Copy 1",
+       "start vars",
+       "start block-broken",
+       "start live1866",
+       "start pin-block",
+       "start pin-block asm",
+       "start pin-block-apart asm",
+       "audit 1943 FS",
+       "audit 1943 parts",
+       "audit 1943 sub",
+       "audit 1943",
+       "start config-blocks",
+       "start two-blocks asm",
+       "start two-blocks asm Copy 6",
+       "start two-blocks asm Copy 5",
+       "start two-blocks asm Copy 4",
+       "start two-blocks asm Copy 3",
+       "start two-blocks asm Copy 2",
+       "start two-blocks asm Copy 1",
+       "Sketch audit 1969",
+       "hole 1987 A",
+       "cyl probe 1989",
+       "audit 1990",
+       "frames 1989 c1",
+       "frames 1989 c2",
+       "frames 1989 c3",
+       "frames 1989 c4",
+       "frames 1989 c5",
+       "deleted creator 1993",
+       "block 1995",
+       "start sm-sketch",
+       "start plate (ui)",
+       "start plate",
+       "start hole-plate",
+       "start overlap",
+       "start overlap Copy 1",
+       "start config-blocks asm",
+       "live2 2233 case 1",
+       "live2 2233 case 2",
+       "live2 2233 case 3",
+       "live2 2233 case r6",
+       "live2 2233 case r10",
+       "live2 2233 case r50",
+       "Feature Studio 1",
+       "start frame-L",
+       "start frame-drawing",
+       "start pin",
+       "start hole-sketch",
+       "start surfaces",
+       "start surfaces Copy 1",
+       "start curves",
+       "start frame-l",
+       "start sm-box",
+       "start bracket",
+       "start plate-bend",
+       "start boss-block",
+       "Part Studio 1",
+       "start hole-types-plate",
+       "q flat ops",
+       "start chamfer-fillet-block-drawing",
+       "start cylinder-drawing",
+       "start wrap-cylinder",
+       "start loft-guides",
+       "start measure-ties",
+       "start ridge",
+       "start up-to-next",
+       "start pin-block-holes",
+       "start pin-block-holes asm",
+       "start maker-plate",
+       "start maker-plate Copy 1",
+       "start spline-fillet-asm",
+       "start spline-fillet-asm asm",
+       "CAD Imports",
+       "start block-fillet",
+       "start curves-fillet",
+       "start measure-matrix Copy 1",
+       "start measure-matrix",
+       "start measure-matrix Copy 3",
+       "start measure-matrix Copy 2",
+       "start hole-gap-plates",
+       "start two-blocks",
+       "start two-blocks-disc",
+       "start block-boss",
+       "start block-boss Copy 1"
+      ],
+      "msgs": [],
+      "head": [],
+      "rows": [
+       [
+        "Sketch 1",
+        "",
+        "os-list-item ns-user-feature ns-list-item-hidden"
+       ],
+       [
+        "Sketch 2",
+        "",
+        "os-list-item ns-user-feature ns-list-item-hidden"
+       ],
+       [
+        "Mirror 1",
+        "",
+        "os-list-item ns-list-item-error ns-user-feature"
+       ]
+      ],
+      "bubbles": []
+     }
     },
-    "measure": null
-   },
-   "t": 94634,
-   "te": 94634
-  },
-  {
-   "step": 26,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b29/js/dlgv.js"
-   },
-   "ok": true,
-   "ti": 94634,
-   "js": {
-    "open": false
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Mirror 1",
-       "state": "error",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": "ns-list-item-error"
-      }
-     ],
-     "rollbackAfter": "Mirror 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 96454,
-   "te": 96454
-  },
-  {
-   "step": 27,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b37/js/tip.js"
-   },
-   "ok": true,
-   "ti": 96454,
-   "js": {
-    "tips": [
-     "Assembly 1",
-     "start empty",
-     "start empty Copy 15",
-     "start empty Copy 14",
-     "start empty Copy 13",
-     "start empty Copy 12",
-     "start empty Copy 11",
-     "start empty Copy 10",
-     "start empty Copy 9",
-     "start empty Copy 8",
-     "start empty Copy 7",
-     "start empty Copy 6",
-     "start empty Copy 5",
-     "start empty Copy 4",
-     "start empty Copy 3",
-     "start empty Copy 2",
-     "start empty Copy 1",
-     "start block",
-     "start block Copy 10",
-     "start block Copy 9",
-     "start block Copy 8",
-     "start block Copy 7",
-     "start block Copy 6",
-     "start block Copy 5",
-     "start block Copy 4",
-     "start block Copy 3",
-     "start block Copy 2",
-     "start block Copy 1",
-     "start vars",
-     "start block-broken",
-     "start live1866",
-     "start pin-block",
-     "start pin-block asm",
-     "start pin-block-apart asm",
-     "audit 1943 FS",
-     "audit 1943 parts",
-     "audit 1943 sub",
-     "audit 1943",
-     "start config-blocks",
-     "start two-blocks asm",
-     "start two-blocks asm Copy 6",
-     "start two-blocks asm Copy 5",
-     "start two-blocks asm Copy 4",
-     "start two-blocks asm Copy 3",
-     "start two-blocks asm Copy 2",
-     "start two-blocks asm Copy 1",
-     "Sketch audit 1969",
-     "hole 1987 A",
-     "cyl probe 1989",
-     "audit 1990",
-     "frames 1989 c1",
-     "frames 1989 c2",
-     "frames 1989 c3",
-     "frames 1989 c4",
-     "frames 1989 c5",
-     "deleted creator 1993",
-     "block 1995",
-     "start sm-sketch",
-     "start plate (ui)",
-     "start plate",
-     "start hole-plate",
-     "start overlap",
-     "start overlap Copy 1",
-     "start config-blocks asm",
-     "live2 2233 case 1",
-     "live2 2233 case 2",
-     "live2 2233 case 3",
-     "live2 2233 case r6",
-     "live2 2233 case r10",
-     "live2 2233 case r50",
-     "Feature Studio 1",
-     "start frame-L",
-     "start frame-drawing",
-     "start pin",
-     "start hole-sketch",
-     "start surfaces",
-     "start surfaces Copy 1",
-     "start curves",
-     "start frame-l",
-     "start sm-box",
-     "start bracket",
-     "start plate-bend",
-     "start boss-block",
-     "Part Studio 1",
-     "start hole-types-plate",
-     "q flat ops",
-     "start chamfer-fillet-block-drawing",
-     "start cylinder-drawing",
-     "start wrap-cylinder",
-     "start loft-guides",
-     "start measure-ties",
-     "start ridge",
-     "start up-to-next",
-     "start pin-block-holes",
-     "start pin-block-holes asm",
-     "start maker-plate",
-     "start maker-plate Copy 1",
-     "start spline-fillet-asm",
-     "start spline-fillet-asm asm",
-     "CAD Imports",
-     "start block-fillet",
-     "start curves-fillet",
-     "start measure-matrix Copy 1",
-     "start measure-matrix",
-     "start measure-matrix Copy 3",
-     "start measure-matrix Copy 2",
-     "start hole-gap-plates",
-     "start two-blocks",
-     "start two-blocks-disc",
-     "start block-boss",
-     "start block-boss Copy 1"
-    ],
-    "msgs": [],
-    "head": [],
-    "rows": [
-     [
-      "Sketch 1",
-      "",
-      "os-list-item ns-user-feature ns-list-item-hidden"
-     ],
-     [
-      "Sketch 2",
-      "",
-      "os-list-item ns-user-feature ns-list-item-hidden"
-     ],
-     [
-      "Mirror 1",
-      "",
-      "os-list-item ns-list-item-error ns-user-feature"
+    {
+     "read": "errdump",
+     "result": [
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       45,
+       121
+      ],
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       53,
+       286
+      ],
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       53,
+       338
+      ],
+      [
+       "div",
+       "os-list-item ns-list-item-error ns-user-feature",
+       "Mirror 1",
+       "",
+       40,
+       378
+      ]
      ]
-    ],
-    "bubbles": []
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Mirror 1",
-       "state": "error",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": "ns-list-item-error"
-      }
-     ],
-     "rollbackAfter": "Mirror 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 98272,
-   "te": 98272
+    }
+   ]
   },
   {
-   "step": 28,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b61/js/errdump.js"
-   },
-   "ok": true,
-   "ti": 98272,
-   "js": [
-    [
-     "svg",
-     "[object SVGAnimatedString]",
-     "",
-     "",
-     45,
-     121
-    ],
-    [
-     "svg",
-     "[object SVGAnimatedString]",
-     "",
-     "",
-     53,
-     286
-    ],
-    [
-     "svg",
-     "[object SVGAnimatedString]",
-     "",
-     "",
-     53,
-     338
-    ],
-    [
-     "div",
-     "os-list-item ns-list-item-error ns-user-feature",
-     "Mirror 1",
-     "",
-     40,
-     378
-    ]
-   ],
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Mirror 1",
-       "state": "error",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": "ns-list-item-error"
-      }
-     ],
-     "rollbackAfter": "Mirror 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 100066,
-   "te": 100066
-  },
-  {
-   "step": 29,
+   "step": 15,
    "do": {
     "do": "shot",
     "name": "after-ok"
@@ -5827,7 +3704,7 @@
    "te": 102034
   },
   {
-   "step": 30,
+   "step": 16,
    "do": {
     "do": "hover",
     "on": {
@@ -5950,260 +3827,152 @@
     "measure": null
    },
    "t": 107129,
-   "te": 107129
+   "te": 107129,
+   "liveRead": [
+    {
+     "read": "tip",
+     "result": {
+      "tips": [
+       "Assembly 1",
+       "start empty",
+       "start empty Copy 15",
+       "start empty Copy 14",
+       "start empty Copy 13",
+       "start empty Copy 12",
+       "start empty Copy 11",
+       "start empty Copy 10",
+       "start empty Copy 9",
+       "start empty Copy 8",
+       "start empty Copy 7",
+       "start empty Copy 6",
+       "start empty Copy 5",
+       "start empty Copy 4",
+       "start empty Copy 3",
+       "start empty Copy 2",
+       "start empty Copy 1",
+       "start block",
+       "start block Copy 10",
+       "start block Copy 9",
+       "start block Copy 8",
+       "start block Copy 7",
+       "start block Copy 6",
+       "start block Copy 5",
+       "start block Copy 4",
+       "start block Copy 3",
+       "start block Copy 2",
+       "start block Copy 1",
+       "start vars",
+       "start block-broken",
+       "start live1866",
+       "start pin-block",
+       "start pin-block asm",
+       "start pin-block-apart asm",
+       "audit 1943 FS",
+       "audit 1943 parts",
+       "audit 1943 sub",
+       "audit 1943",
+       "start config-blocks",
+       "start two-blocks asm",
+       "start two-blocks asm Copy 6",
+       "start two-blocks asm Copy 5",
+       "start two-blocks asm Copy 4",
+       "start two-blocks asm Copy 3",
+       "start two-blocks asm Copy 2",
+       "start two-blocks asm Copy 1",
+       "Sketch audit 1969",
+       "hole 1987 A",
+       "cyl probe 1989",
+       "audit 1990",
+       "frames 1989 c1",
+       "frames 1989 c2",
+       "frames 1989 c3",
+       "frames 1989 c4",
+       "frames 1989 c5",
+       "deleted creator 1993",
+       "block 1995",
+       "start sm-sketch",
+       "start plate (ui)",
+       "start plate",
+       "start hole-plate",
+       "start overlap",
+       "start overlap Copy 1",
+       "start config-blocks asm",
+       "live2 2233 case 1",
+       "live2 2233 case 2",
+       "live2 2233 case 3",
+       "live2 2233 case r6",
+       "live2 2233 case r10",
+       "live2 2233 case r50",
+       "Feature Studio 1",
+       "start frame-L",
+       "start frame-drawing",
+       "start pin",
+       "start hole-sketch",
+       "start surfaces",
+       "start surfaces Copy 1",
+       "start curves",
+       "start frame-l",
+       "start sm-box",
+       "start bracket",
+       "start plate-bend",
+       "start boss-block",
+       "Part Studio 1",
+       "start hole-types-plate",
+       "q flat ops",
+       "start chamfer-fillet-block-drawing",
+       "start cylinder-drawing",
+       "start wrap-cylinder",
+       "start loft-guides",
+       "start measure-ties",
+       "start ridge",
+       "start up-to-next",
+       "start pin-block-holes",
+       "start pin-block-holes asm",
+       "start maker-plate",
+       "start maker-plate Copy 1",
+       "start spline-fillet-asm",
+       "start spline-fillet-asm asm",
+       "CAD Imports",
+       "start block-fillet",
+       "start curves-fillet",
+       "start measure-matrix Copy 1",
+       "start measure-matrix",
+       "start measure-matrix Copy 3",
+       "start measure-matrix Copy 2",
+       "start hole-gap-plates",
+       "start two-blocks",
+       "start two-blocks-disc",
+       "start block-boss",
+       "start block-boss Copy 1",
+       "Mirror 1 did not regenerate properly: Select features to mirror.",
+       "Mirror 1 did not regenerate properly: Select features to mirror."
+      ],
+      "msgs": [],
+      "head": [],
+      "rows": [
+       [
+        "Sketch 1",
+        "",
+        "os-list-item ns-user-feature ns-list-item-hidden"
+       ],
+       [
+        "Sketch 2",
+        "",
+        "os-list-item ns-user-feature ns-list-item-hidden"
+       ],
+       [
+        "Mirror 1",
+        "",
+        "os-list-item ns-list-item-error ns-user-feature"
+       ]
+      ],
+      "bubbles": []
+     }
+    }
+   ]
   },
   {
-   "step": 31,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b37/js/tip.js"
-   },
-   "ok": true,
-   "ti": 107129,
-   "js": {
-    "tips": [
-     "Assembly 1",
-     "start empty",
-     "start empty Copy 15",
-     "start empty Copy 14",
-     "start empty Copy 13",
-     "start empty Copy 12",
-     "start empty Copy 11",
-     "start empty Copy 10",
-     "start empty Copy 9",
-     "start empty Copy 8",
-     "start empty Copy 7",
-     "start empty Copy 6",
-     "start empty Copy 5",
-     "start empty Copy 4",
-     "start empty Copy 3",
-     "start empty Copy 2",
-     "start empty Copy 1",
-     "start block",
-     "start block Copy 10",
-     "start block Copy 9",
-     "start block Copy 8",
-     "start block Copy 7",
-     "start block Copy 6",
-     "start block Copy 5",
-     "start block Copy 4",
-     "start block Copy 3",
-     "start block Copy 2",
-     "start block Copy 1",
-     "start vars",
-     "start block-broken",
-     "start live1866",
-     "start pin-block",
-     "start pin-block asm",
-     "start pin-block-apart asm",
-     "audit 1943 FS",
-     "audit 1943 parts",
-     "audit 1943 sub",
-     "audit 1943",
-     "start config-blocks",
-     "start two-blocks asm",
-     "start two-blocks asm Copy 6",
-     "start two-blocks asm Copy 5",
-     "start two-blocks asm Copy 4",
-     "start two-blocks asm Copy 3",
-     "start two-blocks asm Copy 2",
-     "start two-blocks asm Copy 1",
-     "Sketch audit 1969",
-     "hole 1987 A",
-     "cyl probe 1989",
-     "audit 1990",
-     "frames 1989 c1",
-     "frames 1989 c2",
-     "frames 1989 c3",
-     "frames 1989 c4",
-     "frames 1989 c5",
-     "deleted creator 1993",
-     "block 1995",
-     "start sm-sketch",
-     "start plate (ui)",
-     "start plate",
-     "start hole-plate",
-     "start overlap",
-     "start overlap Copy 1",
-     "start config-blocks asm",
-     "live2 2233 case 1",
-     "live2 2233 case 2",
-     "live2 2233 case 3",
-     "live2 2233 case r6",
-     "live2 2233 case r10",
-     "live2 2233 case r50",
-     "Feature Studio 1",
-     "start frame-L",
-     "start frame-drawing",
-     "start pin",
-     "start hole-sketch",
-     "start surfaces",
-     "start surfaces Copy 1",
-     "start curves",
-     "start frame-l",
-     "start sm-box",
-     "start bracket",
-     "start plate-bend",
-     "start boss-block",
-     "Part Studio 1",
-     "start hole-types-plate",
-     "q flat ops",
-     "start chamfer-fillet-block-drawing",
-     "start cylinder-drawing",
-     "start wrap-cylinder",
-     "start loft-guides",
-     "start measure-ties",
-     "start ridge",
-     "start up-to-next",
-     "start pin-block-holes",
-     "start pin-block-holes asm",
-     "start maker-plate",
-     "start maker-plate Copy 1",
-     "start spline-fillet-asm",
-     "start spline-fillet-asm asm",
-     "CAD Imports",
-     "start block-fillet",
-     "start curves-fillet",
-     "start measure-matrix Copy 1",
-     "start measure-matrix",
-     "start measure-matrix Copy 3",
-     "start measure-matrix Copy 2",
-     "start hole-gap-plates",
-     "start two-blocks",
-     "start two-blocks-disc",
-     "start block-boss",
-     "start block-boss Copy 1",
-     "Mirror 1 did not regenerate properly: Select features to mirror.",
-     "Mirror 1 did not regenerate properly: Select features to mirror."
-    ],
-    "msgs": [],
-    "head": [],
-    "rows": [
-     [
-      "Sketch 1",
-      "",
-      "os-list-item ns-user-feature ns-list-item-hidden"
-     ],
-     [
-      "Sketch 2",
-      "",
-      "os-list-item ns-user-feature ns-list-item-hidden"
-     ],
-     [
-      "Mirror 1",
-      "",
-      "os-list-item ns-list-item-error ns-user-feature"
-     ]
-    ],
-    "bubbles": []
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Mirror 1",
-       "state": "error",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": "ns-list-item-error"
-      }
-     ],
-     "rollbackAfter": "Mirror 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 108962,
-   "te": 108962
-  },
-  {
-   "step": 32,
+   "step": 17,
    "do": {
     "do": "shot",
     "name": "row-hover"

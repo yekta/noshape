@@ -7243,543 +7243,309 @@
     "measure": null
    },
    "t": 141511,
-   "te": 141511
+   "te": 141511,
+   "liveRead": [
+    {
+     "read": "skall",
+     "result": {
+      "sid": "FWAaD89SimV1qtC_0",
+      "ents": [
+       {
+        "id": "PJbmAwraobNK.bottom",
+        "start": "PJbmAwraobNK.bottom.start",
+        "end": "PJbmAwraobNK.bottom.end",
+        "line": [
+         [
+          0,
+          0
+         ],
+         [
+          27.0148,
+          0
+         ]
+        ],
+        "c_isConstruction": false
+       },
+       {
+        "id": "PJbmAwraobNK.top",
+        "start": "PJbmAwraobNK.top.start",
+        "end": "PJbmAwraobNK.top.end",
+        "line": [
+         [
+          0,
+          20.2393
+         ],
+         [
+          25.0148,
+          20.2393
+         ]
+        ],
+        "c_isConstruction": false
+       },
+       {
+        "id": "PJbmAwraobNK.left",
+        "start": "PJbmAwraobNK.left.start",
+        "end": "PJbmAwraobNK.left.end",
+        "line": [
+         [
+          0,
+          0
+         ],
+         [
+          0,
+          20.2393
+         ]
+        ],
+        "c_isConstruction": false
+       },
+       {
+        "id": "PJbmAwraobNK.right",
+        "start": "PJbmAwraobNK.right.start",
+        "end": "PJbmAwraobNK.right.end",
+        "line": [
+         [
+          27.0148,
+          0
+         ],
+         [
+          27.0148,
+          18.2393
+         ]
+        ],
+        "c_isConstruction": false
+       },
+       {
+        "id": "F5FcNsffAtlr.0.visualSharp",
+        "start": null,
+        "end": null,
+        "xy": [
+         27.0148,
+         20.2393
+        ],
+        "c_isConstruction": false
+       },
+       {
+        "id": "F5FcNsffAtlr.0.filletArc",
+        "start": "F5FcNsffAtlr.0.filletArc.start",
+        "end": "F5FcNsffAtlr.0.filletArc.end",
+        "g": {
+         "_serializedByteLength": 0,
+         "radius": 0.002,
+         "xCenter": 0.0250148,
+         "yCenter": 0.0182393,
+         "xDir": 1,
+         "yDir": 0
+        },
+        "kind": "qE",
+        "params": [
+         0,
+         1.5707963267948897
+        ],
+        "c_isConstruction": false
+       }
+      ],
+      "cons": [
+       {
+        "name": "COINCIDENT",
+        "id": "PJbmAwraobNK.firstSnap0",
+        "props": {
+         "constraintType": 1,
+         "direction": 0,
+         "id": "PJbmAwraobNK.firstSnap0",
+         "entityId": "PJbmAwraobNK.firstSnap0",
+         "name": "COINCIDENT",
+         "value": null
+        }
+       },
+       {
+        "name": "PERPENDICULAR",
+        "id": "PJbmAwraobNK.perpendicular",
+        "props": {
+         "constraintType": 5,
+         "direction": 0,
+         "id": "PJbmAwraobNK.perpendicular",
+         "entityId": "PJbmAwraobNK.perpendicular",
+         "name": "PERPENDICULAR",
+         "value": null
+        }
+       },
+       {
+        "name": "PARALLEL",
+        "id": "PJbmAwraobNK.parallel.1",
+        "props": {
+         "constraintType": 2,
+         "direction": 0,
+         "id": "PJbmAwraobNK.parallel.1",
+         "entityId": "PJbmAwraobNK.parallel.1",
+         "name": "PARALLEL",
+         "value": null
+        }
+       },
+       {
+        "name": "PARALLEL",
+        "id": "PJbmAwraobNK.parallel.2",
+        "props": {
+         "constraintType": 2,
+         "direction": 0,
+         "id": "PJbmAwraobNK.parallel.2",
+         "entityId": "PJbmAwraobNK.parallel.2",
+         "name": "PARALLEL",
+         "value": null
+        }
+       },
+       {
+        "name": "HORIZONTAL",
+        "id": "PJbmAwraobNK.horizontal",
+        "props": {
+         "constraintType": 4,
+         "direction": 0,
+         "id": "PJbmAwraobNK.horizontal",
+         "entityId": "PJbmAwraobNK.horizontal",
+         "name": "HORIZONTAL",
+         "value": null
+        }
+       },
+       {
+        "name": "COINCIDENT",
+        "id": "PJbmAwraobNK.corner0",
+        "props": {
+         "constraintType": 1,
+         "direction": 0,
+         "id": "PJbmAwraobNK.corner0",
+         "entityId": "PJbmAwraobNK.corner0",
+         "name": "COINCIDENT",
+         "value": null
+        }
+       },
+       {
+        "name": "COINCIDENT",
+        "id": "PJbmAwraobNK.corner1",
+        "props": {
+         "constraintType": 1,
+         "direction": 0,
+         "id": "PJbmAwraobNK.corner1",
+         "entityId": "PJbmAwraobNK.corner1",
+         "name": "COINCIDENT",
+         "value": null
+        }
+       },
+       {
+        "name": "COINCIDENT",
+        "id": "PJbmAwraobNK.corner2",
+        "props": {
+         "constraintType": 1,
+         "direction": 0,
+         "id": "PJbmAwraobNK.corner2",
+         "entityId": "PJbmAwraobNK.corner2",
+         "name": "COINCIDENT",
+         "value": null
+        }
+       },
+       {
+        "name": "COINCIDENT",
+        "id": "F5FcNsffAtlr.0.visualSharp.coincidentB",
+        "props": {
+         "constraintType": 1,
+         "direction": 0,
+         "id": "F5FcNsffAtlr.0.visualSharp.coincidentB",
+         "entityId": "F5FcNsffAtlr.0.visualSharp.coincidentB",
+         "name": "COINCIDENT",
+         "value": null
+        }
+       },
+       {
+        "name": "COINCIDENT",
+        "id": "F5FcNsffAtlr.0.visualSharp.coincident",
+        "props": {
+         "constraintType": 1,
+         "direction": 0,
+         "id": "F5FcNsffAtlr.0.visualSharp.coincident",
+         "entityId": "F5FcNsffAtlr.0.visualSharp.coincident",
+         "name": "COINCIDENT",
+         "value": null
+        }
+       },
+       {
+        "name": "COINCIDENT",
+        "id": "F5FcNsffAtlr.0.filletArc.startSnap",
+        "props": {
+         "constraintType": 1,
+         "direction": 0,
+         "id": "F5FcNsffAtlr.0.filletArc.startSnap",
+         "entityId": "F5FcNsffAtlr.0.filletArc.startSnap",
+         "name": "COINCIDENT",
+         "value": null
+        }
+       },
+       {
+        "name": "COINCIDENT",
+        "id": "F5FcNsffAtlr.0.filletArc.endSnap",
+        "props": {
+         "constraintType": 1,
+         "direction": 0,
+         "id": "F5FcNsffAtlr.0.filletArc.endSnap",
+         "entityId": "F5FcNsffAtlr.0.filletArc.endSnap",
+         "name": "COINCIDENT",
+         "value": null
+        }
+       },
+       {
+        "name": "TANGENT",
+        "id": "F5FcNsffAtlr.0.tangentA",
+        "props": {
+         "constraintType": 9,
+         "direction": 0,
+         "id": "F5FcNsffAtlr.0.tangentA",
+         "entityId": "F5FcNsffAtlr.0.tangentA",
+         "name": "TANGENT",
+         "value": null
+        }
+       },
+       {
+        "name": "TANGENT",
+        "id": "F5FcNsffAtlr.0.tangentB",
+        "props": {
+         "constraintType": 9,
+         "direction": 0,
+         "id": "F5FcNsffAtlr.0.tangentB",
+         "entityId": "F5FcNsffAtlr.0.tangentB",
+         "name": "TANGENT",
+         "value": null
+        }
+       },
+       {
+        "name": "RADIUS",
+        "id": "F5FcNsffAtlr.0.radius",
+        "props": {
+         "constraintType": 14,
+         "direction": 0,
+         "id": "F5FcNsffAtlr.0.radius",
+         "entityId": "F5FcNsffAtlr.0.radius",
+         "name": "RADIUS",
+         "value": {
+          "_serializedByteLength": 0,
+          "nodeId": "MFkwtt2JNF8y0YeSa",
+          "sourceParseTreeNodes": {},
+          "hasUserCode": false,
+          "parameterId": "length",
+          "libraryRelationType": 0,
+          "parameterName": "",
+          "units": "millimeter",
+          "value": 2,
+          "expression": "2 mm",
+          "isInteger": false
+         },
+         "parameterId": "length",
+         "radiusDisplay": 1
+        }
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "step": 37,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b219/js/skall.js"
-   },
-   "ok": true,
-   "ti": 141511,
-   "js": {
-    "sid": "FWAaD89SimV1qtC_0",
-    "ents": [
-     {
-      "id": "PJbmAwraobNK.bottom",
-      "start": "PJbmAwraobNK.bottom.start",
-      "end": "PJbmAwraobNK.bottom.end",
-      "line": [
-       [
-        0,
-        0
-       ],
-       [
-        27.0148,
-        0
-       ]
-      ],
-      "c_isConstruction": false
-     },
-     {
-      "id": "PJbmAwraobNK.top",
-      "start": "PJbmAwraobNK.top.start",
-      "end": "PJbmAwraobNK.top.end",
-      "line": [
-       [
-        0,
-        20.2393
-       ],
-       [
-        25.0148,
-        20.2393
-       ]
-      ],
-      "c_isConstruction": false
-     },
-     {
-      "id": "PJbmAwraobNK.left",
-      "start": "PJbmAwraobNK.left.start",
-      "end": "PJbmAwraobNK.left.end",
-      "line": [
-       [
-        0,
-        0
-       ],
-       [
-        0,
-        20.2393
-       ]
-      ],
-      "c_isConstruction": false
-     },
-     {
-      "id": "PJbmAwraobNK.right",
-      "start": "PJbmAwraobNK.right.start",
-      "end": "PJbmAwraobNK.right.end",
-      "line": [
-       [
-        27.0148,
-        0
-       ],
-       [
-        27.0148,
-        18.2393
-       ]
-      ],
-      "c_isConstruction": false
-     },
-     {
-      "id": "F5FcNsffAtlr.0.visualSharp",
-      "start": null,
-      "end": null,
-      "xy": [
-       27.0148,
-       20.2393
-      ],
-      "c_isConstruction": false
-     },
-     {
-      "id": "F5FcNsffAtlr.0.filletArc",
-      "start": "F5FcNsffAtlr.0.filletArc.start",
-      "end": "F5FcNsffAtlr.0.filletArc.end",
-      "g": {
-       "_serializedByteLength": 0,
-       "radius": 0.002,
-       "xCenter": 0.0250148,
-       "yCenter": 0.0182393,
-       "xDir": 1,
-       "yDir": 0
-      },
-      "kind": "qE",
-      "params": [
-       0,
-       1.5707963267948897
-      ],
-      "c_isConstruction": false
-     }
-    ],
-    "cons": [
-     {
-      "name": "COINCIDENT",
-      "id": "PJbmAwraobNK.firstSnap0",
-      "props": {
-       "constraintType": 1,
-       "direction": 0,
-       "id": "PJbmAwraobNK.firstSnap0",
-       "entityId": "PJbmAwraobNK.firstSnap0",
-       "name": "COINCIDENT",
-       "value": null
-      }
-     },
-     {
-      "name": "PERPENDICULAR",
-      "id": "PJbmAwraobNK.perpendicular",
-      "props": {
-       "constraintType": 5,
-       "direction": 0,
-       "id": "PJbmAwraobNK.perpendicular",
-       "entityId": "PJbmAwraobNK.perpendicular",
-       "name": "PERPENDICULAR",
-       "value": null
-      }
-     },
-     {
-      "name": "PARALLEL",
-      "id": "PJbmAwraobNK.parallel.1",
-      "props": {
-       "constraintType": 2,
-       "direction": 0,
-       "id": "PJbmAwraobNK.parallel.1",
-       "entityId": "PJbmAwraobNK.parallel.1",
-       "name": "PARALLEL",
-       "value": null
-      }
-     },
-     {
-      "name": "PARALLEL",
-      "id": "PJbmAwraobNK.parallel.2",
-      "props": {
-       "constraintType": 2,
-       "direction": 0,
-       "id": "PJbmAwraobNK.parallel.2",
-       "entityId": "PJbmAwraobNK.parallel.2",
-       "name": "PARALLEL",
-       "value": null
-      }
-     },
-     {
-      "name": "HORIZONTAL",
-      "id": "PJbmAwraobNK.horizontal",
-      "props": {
-       "constraintType": 4,
-       "direction": 0,
-       "id": "PJbmAwraobNK.horizontal",
-       "entityId": "PJbmAwraobNK.horizontal",
-       "name": "HORIZONTAL",
-       "value": null
-      }
-     },
-     {
-      "name": "COINCIDENT",
-      "id": "PJbmAwraobNK.corner0",
-      "props": {
-       "constraintType": 1,
-       "direction": 0,
-       "id": "PJbmAwraobNK.corner0",
-       "entityId": "PJbmAwraobNK.corner0",
-       "name": "COINCIDENT",
-       "value": null
-      }
-     },
-     {
-      "name": "COINCIDENT",
-      "id": "PJbmAwraobNK.corner1",
-      "props": {
-       "constraintType": 1,
-       "direction": 0,
-       "id": "PJbmAwraobNK.corner1",
-       "entityId": "PJbmAwraobNK.corner1",
-       "name": "COINCIDENT",
-       "value": null
-      }
-     },
-     {
-      "name": "COINCIDENT",
-      "id": "PJbmAwraobNK.corner2",
-      "props": {
-       "constraintType": 1,
-       "direction": 0,
-       "id": "PJbmAwraobNK.corner2",
-       "entityId": "PJbmAwraobNK.corner2",
-       "name": "COINCIDENT",
-       "value": null
-      }
-     },
-     {
-      "name": "COINCIDENT",
-      "id": "F5FcNsffAtlr.0.visualSharp.coincidentB",
-      "props": {
-       "constraintType": 1,
-       "direction": 0,
-       "id": "F5FcNsffAtlr.0.visualSharp.coincidentB",
-       "entityId": "F5FcNsffAtlr.0.visualSharp.coincidentB",
-       "name": "COINCIDENT",
-       "value": null
-      }
-     },
-     {
-      "name": "COINCIDENT",
-      "id": "F5FcNsffAtlr.0.visualSharp.coincident",
-      "props": {
-       "constraintType": 1,
-       "direction": 0,
-       "id": "F5FcNsffAtlr.0.visualSharp.coincident",
-       "entityId": "F5FcNsffAtlr.0.visualSharp.coincident",
-       "name": "COINCIDENT",
-       "value": null
-      }
-     },
-     {
-      "name": "COINCIDENT",
-      "id": "F5FcNsffAtlr.0.filletArc.startSnap",
-      "props": {
-       "constraintType": 1,
-       "direction": 0,
-       "id": "F5FcNsffAtlr.0.filletArc.startSnap",
-       "entityId": "F5FcNsffAtlr.0.filletArc.startSnap",
-       "name": "COINCIDENT",
-       "value": null
-      }
-     },
-     {
-      "name": "COINCIDENT",
-      "id": "F5FcNsffAtlr.0.filletArc.endSnap",
-      "props": {
-       "constraintType": 1,
-       "direction": 0,
-       "id": "F5FcNsffAtlr.0.filletArc.endSnap",
-       "entityId": "F5FcNsffAtlr.0.filletArc.endSnap",
-       "name": "COINCIDENT",
-       "value": null
-      }
-     },
-     {
-      "name": "TANGENT",
-      "id": "F5FcNsffAtlr.0.tangentA",
-      "props": {
-       "constraintType": 9,
-       "direction": 0,
-       "id": "F5FcNsffAtlr.0.tangentA",
-       "entityId": "F5FcNsffAtlr.0.tangentA",
-       "name": "TANGENT",
-       "value": null
-      }
-     },
-     {
-      "name": "TANGENT",
-      "id": "F5FcNsffAtlr.0.tangentB",
-      "props": {
-       "constraintType": 9,
-       "direction": 0,
-       "id": "F5FcNsffAtlr.0.tangentB",
-       "entityId": "F5FcNsffAtlr.0.tangentB",
-       "name": "TANGENT",
-       "value": null
-      }
-     },
-     {
-      "name": "RADIUS",
-      "id": "F5FcNsffAtlr.0.radius",
-      "props": {
-       "constraintType": 14,
-       "direction": 0,
-       "id": "F5FcNsffAtlr.0.radius",
-       "entityId": "F5FcNsffAtlr.0.radius",
-       "name": "RADIUS",
-       "value": {
-        "_serializedByteLength": 0,
-        "nodeId": "MFkwtt2JNF8y0YeSa",
-        "sourceParseTreeNodes": {},
-        "hasUserCode": false,
-        "parameterId": "length",
-        "libraryRelationType": 0,
-        "parameterName": "",
-        "units": "millimeter",
-        "value": 2,
-        "expression": "2 mm",
-        "isInteger": false
-       },
-       "parameterId": "length",
-       "radiusDisplay": 1
-      }
-     }
-    ]
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": {
-     "title": "Sketch 1",
-     "titleState": "ok",
-     "kind": "sketch",
-     "tabs": [],
-     "fields": [
-      {
-       "label": "Sketch plane",
-       "kind": "query",
-       "items": [
-        "Top plane"
-       ],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Disable imprinting",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Sketch 1",
-      "titleState": "ok",
-      "kind": "sketch",
-      "tabs": [],
-      "fields": [
-       {
-        "label": "Sketch plane",
-        "kind": "query",
-        "items": [
-         "Top plane"
-        ],
-        "active": false,
-        "state": "ok"
-       },
-       {
-        "label": "Disable imprinting",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "enabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Sketch 1"
-    },
-    "parts": [],
-    "partsHeading": "Parts (0)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": {
-     "tool": null,
-     "entities": [
-      "arc",
-      "line",
-      "line",
-      "line",
-      "line",
-      "point"
-     ],
-     "constraints": [
-      "COINCIDENT",
-      "COINCIDENT",
-      "COINCIDENT",
-      "COINCIDENT",
-      "COINCIDENT",
-      "COINCIDENT",
-      "COINCIDENT",
-      "COINCIDENT",
-      "HORIZONTAL",
-      "PARALLEL",
-      "PARALLEL",
-      "PERPENDICULAR",
-      "TANGENT",
-      "TANGENT"
-     ],
-     "dimensions": [
-      {
-       "kind": "RADIUS",
-       "value": 2,
-       "expression": "2 mm"
-      }
-     ],
-     "geometry": [
-      {
-       "kind": "line",
-       "points": [
-        [
-         0,
-         0
-        ],
-        [
-         27.0148,
-         0
-        ]
-       ]
-      },
-      {
-       "kind": "line",
-       "points": [
-        [
-         0,
-         20.2393
-        ],
-        [
-         25.0148,
-         20.2393
-        ]
-       ]
-      },
-      {
-       "kind": "line",
-       "points": [
-        [
-         0,
-         0
-        ],
-        [
-         0,
-         20.2393
-        ]
-       ]
-      },
-      {
-       "kind": "line",
-       "points": [
-        [
-         27.0148,
-         0
-        ],
-        [
-         27.0148,
-         18.2393
-        ]
-       ]
-      },
-      {
-       "kind": "point",
-       "points": [
-        [
-         27.0148,
-         20.2393
-        ]
-       ]
-      },
-      {
-       "kind": "arc",
-       "points": [
-        [
-         25.0148,
-         18.2393
-        ],
-        [
-         27.0148,
-         18.2393
-        ],
-        [
-         25.0148,
-         20.2393
-        ]
-       ],
-       "radius": 2
-      }
-     ]
-    },
-    "drawing": null,
-    "camera": {
-     "direction": [
-      0,
-      0,
-      -1
-     ],
-     "up": [
-      0,
-      1,
-      0
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      0,
-      0,
-      227.562
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 143329,
-   "te": 143329
-  },
-  {
-   "step": 38,
    "do": {
     "do": "shot",
     "name": "fillet"
@@ -8016,2322 +7782,1616 @@
     "measure": null
    },
    "t": 145331,
-   "te": 145331
-  },
-  {
-   "step": 39,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b479/js/gdump.js"
-   },
-   "ok": true,
-   "ti": 145331,
-   "js": {
-    "n": 10,
-    "out": [
-     {
-      "ctor": "k",
-      "icons": [
+   "te": 145331,
+   "liveRead": [
+    {
+     "read": "gdump",
+     "result": {
+      "n": 10,
+      "out": [
        {
-        "id": "PJbmAwraobNK.corner0",
-        "sel": "1",
-        "type": 1,
-        "solve": 1,
-        "selected": 0,
-        "ext": false
+        "ctor": "k",
+        "icons": [
+         {
+          "id": "PJbmAwraobNK.corner0",
+          "sel": "1",
+          "type": 1,
+          "solve": 1,
+          "selected": 0,
+          "ext": false
+         },
+         {
+          "id": "PJbmAwraobNK.firstSnap0",
+          "sel": "0",
+          "type": 1,
+          "solve": 1,
+          "selected": 0,
+          "ext": true
+         }
+        ],
+        "_viewer": "Ue",
+        "_SHARED_DELETION_DETAILS": "Object",
+        "sceneGraphId": "hudSceneGraph",
+        "_nameToMeshIncrement": "Object",
+        "isHidden": false,
+        "isTransparent": false,
+        "transform": [
+         20,
+         0,
+         0,
+         0,
+         0,
+         20,
+         0,
+         0
+        ],
+        "normalTransform": null,
+        "isBeingDragged": false,
+        "id": "",
+        "collectionId": "uielement.67",
+        "graphicsOccurrenceId": 32,
+        "meshOwnerId": "78",
+        "_occurrenceData": "Po",
+        "_idManager": "o",
+        "_incrementRanges": "Object",
+        "_highlights": "Array",
+        "allocatedHighlights": [],
+        "hasBeenRemoved": false,
+        "__listeningTo": "Object",
+        "_listenId": "l1160",
+        "permanent": true,
+        "_material": "qi",
+        "_nodeProperties": "I",
+        "_leaderProperties": "I",
+        "_borderProperties": "I",
+        "_model": "y",
+        "_reference": "E",
+        "activated": true,
+        "isExpanded": false,
+        "_lastCameraXform": "Array",
+        "_lastProjectionXform": "Array",
+        "worldLocation": [
+         0,
+         0,
+         0
+        ],
+        "hasLeader": true,
+        "leaderOffset": [
+         1.103553,
+         -1.103553,
+         0
+        ],
+        "iconSizeConstantName": "CONSTRAINT_PERMANENT_INDICATOR_PIXEL_SIZE",
+        "iconSize": 20,
+        "_leaderColor": "Array",
+        "_borderColor": "Array",
+        "borderSize": 2,
+        "borderSizeScaledToIconSize": 0.1,
+        "userOffset": [
+         0,
+         0
+        ],
+        "lastMouseDelta": null,
+        "worldGeometryDirection": [
+         0,
+         0,
+         0
+        ],
+        "isForInference": false,
+        "_showOnlyOverDefinedSubscription": "t",
+        "_showAllConstraintsSubscription": "t",
+        "_changeSolveStatusSubscription": "t",
+        "_changeTypeSubscription": "t",
+        "_changeBorderSubscription": "t",
+        "_referenceIdsChangedSubscription": "t",
+        "anchorChangedSubscription": {
+         "_c": "t",
+         "closed": false,
+         "_parentage": null,
+         "_teardowns": [
+          {
+           "_c": "t",
+           "closed": false,
+           "_parentage": "\u2026",
+           "_teardowns": "\u2026",
+           "isStopped": false,
+           "destination": "\u2026"
+          }
+         ],
+         "isStopped": false,
+         "destination": {
+          "_c": "Object"
+         }
+        },
+        "__events": "Object",
+        "__listeners": "Object"
        },
        {
+        "ctor": "k",
+        "icons": [
+         {
+          "id": "PJbmAwraobNK.corner1",
+          "sel": "0",
+          "type": 1,
+          "solve": 1,
+          "selected": 0,
+          "ext": false
+         }
+        ],
+        "_viewer": "Ue",
+        "_SHARED_DELETION_DETAILS": "Object",
+        "sceneGraphId": "hudSceneGraph",
+        "_nameToMeshIncrement": "Object",
+        "isHidden": false,
+        "isTransparent": false,
+        "transform": [
+         20,
+         0,
+         0,
+         0,
+         0,
+         20,
+         0,
+         0
+        ],
+        "normalTransform": null,
+        "isBeingDragged": false,
+        "id": "",
+        "collectionId": "uielement.68",
+        "graphicsOccurrenceId": 22,
+        "meshOwnerId": "79",
+        "_occurrenceData": "Po",
+        "_idManager": "o",
+        "_incrementRanges": "Object",
+        "_highlights": "Array",
+        "allocatedHighlights": [],
+        "hasBeenRemoved": false,
+        "__listeningTo": "Object",
+        "_listenId": "l1162",
+        "permanent": true,
+        "_material": "qi",
+        "_nodeProperties": "I",
+        "_leaderProperties": "I",
+        "_borderProperties": "I",
+        "_model": "y",
+        "_reference": "E",
+        "activated": true,
+        "isExpanded": false,
+        "_lastCameraXform": "Array",
+        "_lastProjectionXform": "Array",
+        "worldLocation": [
+         0.027015,
+         0,
+         0
+        ],
+        "hasLeader": true,
+        "leaderOffset": [
+         0.853553,
+         -0.853553,
+         0
+        ],
+        "iconSizeConstantName": "CONSTRAINT_PERMANENT_INDICATOR_PIXEL_SIZE",
+        "iconSize": 20,
+        "_leaderColor": "Array",
+        "_borderColor": "Array",
+        "borderSize": 2,
+        "borderSizeScaledToIconSize": 0.1,
+        "userOffset": [
+         0,
+         0
+        ],
+        "lastMouseDelta": null,
+        "worldGeometryDirection": [
+         0,
+         0,
+         0
+        ],
+        "isForInference": false,
+        "_showOnlyOverDefinedSubscription": "t",
+        "_showAllConstraintsSubscription": "t",
+        "_changeSolveStatusSubscription": "t",
+        "_changeTypeSubscription": "t",
+        "_changeBorderSubscription": "t",
+        "_referenceIdsChangedSubscription": "t",
+        "anchorChangedSubscription": {
+         "_c": "t",
+         "closed": false,
+         "_parentage": null,
+         "_teardowns": [
+          {
+           "_c": "t",
+           "closed": false,
+           "_parentage": "\u2026",
+           "_teardowns": "\u2026",
+           "isStopped": false,
+           "destination": "\u2026"
+          }
+         ],
+         "isStopped": false,
+         "destination": {
+          "_c": "Object"
+         }
+        },
+        "__events": "Object",
+        "__listeners": "Object"
+       },
+       {
+        "ctor": "k",
+        "icons": [
+         {
+          "id": "PJbmAwraobNK.parallel.2",
+          "sel": "",
+          "type": 2,
+          "solve": 1,
+          "selected": 0,
+          "ext": false
+         },
+         {
+          "id": "F5FcNsffAtlr.0.tangentB",
+          "sel": "0",
+          "type": 9,
+          "solve": 1,
+          "selected": 0,
+          "ext": false
+         },
+         {
+          "id": "F5FcNsffAtlr.0.visualSharp.coincidentB",
+          "sel": "",
+          "type": 1,
+          "solve": 1,
+          "selected": 0,
+          "ext": false
+         }
+        ],
+        "_viewer": "Ue",
+        "_SHARED_DELETION_DETAILS": "Object",
+        "sceneGraphId": "hudSceneGraph",
+        "_nameToMeshIncrement": "Object",
+        "isHidden": false,
+        "isTransparent": false,
+        "transform": [
+         20,
+         0,
+         0,
+         0,
+         0,
+         20,
+         0,
+         0
+        ],
+        "normalTransform": null,
+        "isBeingDragged": false,
+        "id": "",
+        "collectionId": "uielement.69",
+        "graphicsOccurrenceId": 20,
+        "meshOwnerId": "80",
+        "_occurrenceData": "Po",
+        "_idManager": "o",
+        "_incrementRanges": "Object",
+        "_highlights": "Array",
+        "allocatedHighlights": [],
+        "hasBeenRemoved": false,
+        "__listeningTo": "Object",
+        "_listenId": "l1164",
+        "permanent": true,
+        "_material": "qi",
+        "_nodeProperties": "I",
+        "_leaderProperties": "I",
+        "_borderProperties": "I",
+        "_model": "y",
+        "_reference": "E",
+        "activated": true,
+        "isExpanded": false,
+        "_lastCameraXform": "Array",
+        "_lastProjectionXform": "Array",
+        "worldLocation": [
+         0.027015,
+         0.00912,
+         0
+        ],
+        "hasLeader": true,
+        "leaderOffset": [
+         -1,
+         0,
+         0
+        ],
+        "iconSizeConstantName": "CONSTRAINT_PERMANENT_INDICATOR_PIXEL_SIZE",
+        "iconSize": 20,
+        "_leaderColor": "Array",
+        "_borderColor": "Array",
+        "borderSize": 2,
+        "borderSizeScaledToIconSize": 0.1,
+        "userOffset": [
+         0,
+         0
+        ],
+        "lastMouseDelta": null,
+        "worldGeometryDirection": [
+         0,
+         1,
+         0
+        ],
+        "isForInference": false,
+        "_showOnlyOverDefinedSubscription": "t",
+        "_showAllConstraintsSubscription": "t",
+        "_changeSolveStatusSubscription": "t",
+        "_changeTypeSubscription": "t",
+        "_changeBorderSubscription": "t",
+        "_referenceIdsChangedSubscription": "t",
+        "anchorChangedSubscription": {
+         "_c": "t",
+         "closed": false,
+         "_parentage": null,
+         "_teardowns": [
+          {
+           "_c": "t",
+           "closed": false,
+           "_parentage": "\u2026",
+           "_teardowns": "\u2026",
+           "isStopped": false,
+           "destination": "\u2026"
+          }
+         ],
+         "isStopped": false,
+         "destination": {
+          "_c": "Object"
+         }
+        },
+        "__events": "Object",
+        "__listeners": "Object"
+       },
+       {
+        "ctor": "k",
+        "icons": [
+         {
+          "id": "PJbmAwraobNK.parallel.1",
+          "sel": "0",
+          "type": 2,
+          "solve": 1,
+          "selected": 0,
+          "ext": false
+         }
+        ],
+        "_viewer": "Ue",
+        "_SHARED_DELETION_DETAILS": "Object",
+        "sceneGraphId": "hudSceneGraph",
+        "_nameToMeshIncrement": "Object",
+        "isHidden": false,
+        "isTransparent": false,
+        "transform": [
+         20,
+         0,
+         0,
+         0,
+         0,
+         20,
+         0,
+         0
+        ],
+        "normalTransform": null,
+        "isBeingDragged": false,
+        "id": "",
+        "collectionId": "uielement.70",
+        "graphicsOccurrenceId": 21,
+        "meshOwnerId": "81",
+        "_occurrenceData": "Po",
+        "_idManager": "o",
+        "_incrementRanges": "Object",
+        "_highlights": "Array",
+        "allocatedHighlights": [],
+        "hasBeenRemoved": false,
+        "__listeningTo": "Object",
+        "_listenId": "l1166",
+        "permanent": true,
+        "_material": "qi",
+        "_nodeProperties": "I",
+        "_leaderProperties": "I",
+        "_borderProperties": "I",
+        "_model": "y",
+        "_reference": "E",
+        "activated": true,
+        "isExpanded": false,
+        "_lastCameraXform": "Array",
+        "_lastProjectionXform": "Array",
+        "worldLocation": [
+         0.013507,
+         0,
+         0
+        ],
+        "hasLeader": true,
+        "leaderOffset": [
+         0,
+         1,
+         0
+        ],
+        "iconSizeConstantName": "CONSTRAINT_PERMANENT_INDICATOR_PIXEL_SIZE",
+        "iconSize": 20,
+        "_leaderColor": "Array",
+        "_borderColor": "Array",
+        "borderSize": 2,
+        "borderSizeScaledToIconSize": 0.1,
+        "userOffset": [
+         0,
+         0
+        ],
+        "lastMouseDelta": null,
+        "worldGeometryDirection": [
+         1,
+         0,
+         0
+        ],
+        "isForInference": false,
+        "_showOnlyOverDefinedSubscription": "t",
+        "_showAllConstraintsSubscription": "t",
+        "_changeSolveStatusSubscription": "t",
+        "_changeTypeSubscription": "t",
+        "_changeBorderSubscription": "t",
+        "_referenceIdsChangedSubscription": "t",
+        "anchorChangedSubscription": {
+         "_c": "t",
+         "closed": false,
+         "_parentage": null,
+         "_teardowns": [
+          {
+           "_c": "t",
+           "closed": false,
+           "_parentage": "\u2026",
+           "_teardowns": "\u2026",
+           "isStopped": false,
+           "destination": "\u2026"
+          }
+         ],
+         "isStopped": false,
+         "destination": {
+          "_c": "Object"
+         }
+        },
+        "__events": "Object",
+        "__listeners": "Object"
+       },
+       {
+        "ctor": "k",
+        "icons": [
+         {
+          "id": "PJbmAwraobNK.parallel.2",
+          "sel": "0",
+          "type": 2,
+          "solve": 1,
+          "selected": 0,
+          "ext": false
+         },
+         {
+          "id": "PJbmAwraobNK.perpendicular",
+          "sel": "",
+          "type": 5,
+          "solve": 1,
+          "selected": 0,
+          "ext": false
+         }
+        ],
+        "_viewer": "Ue",
+        "_SHARED_DELETION_DETAILS": "Object",
+        "sceneGraphId": "hudSceneGraph",
+        "_nameToMeshIncrement": "Object",
+        "isHidden": false,
+        "isTransparent": false,
+        "transform": [
+         20,
+         0,
+         0,
+         0,
+         0,
+         20,
+         0,
+         0
+        ],
+        "normalTransform": null,
+        "isBeingDragged": false,
+        "id": "",
+        "collectionId": "uielement.71",
+        "graphicsOccurrenceId": 26,
+        "meshOwnerId": "82",
+        "_occurrenceData": "Po",
+        "_idManager": "o",
+        "_incrementRanges": "Object",
+        "_highlights": "Array",
+        "allocatedHighlights": [],
+        "hasBeenRemoved": false,
+        "__listeningTo": "Object",
+        "_listenId": "l1168",
+        "permanent": true,
+        "_material": "qi",
+        "_nodeProperties": "I",
+        "_leaderProperties": "I",
+        "_borderProperties": "I",
+        "_model": "y",
+        "_reference": "E",
+        "activated": true,
+        "isExpanded": false,
+        "_lastCameraXform": "Array",
+        "_lastProjectionXform": "Array",
+        "worldLocation": [
+         0,
+         0.01012,
+         0
+        ],
+        "hasLeader": true,
+        "leaderOffset": [
+         -1,
+         0,
+         0
+        ],
+        "iconSizeConstantName": "CONSTRAINT_PERMANENT_INDICATOR_PIXEL_SIZE",
+        "iconSize": 20,
+        "_leaderColor": "Array",
+        "_borderColor": "Array",
+        "borderSize": 2,
+        "borderSizeScaledToIconSize": 0.1,
+        "userOffset": [
+         0,
+         0
+        ],
+        "lastMouseDelta": null,
+        "worldGeometryDirection": [
+         0,
+         1,
+         0
+        ],
+        "isForInference": false,
+        "_showOnlyOverDefinedSubscription": "t",
+        "_showAllConstraintsSubscription": "t",
+        "_changeSolveStatusSubscription": "t",
+        "_changeTypeSubscription": "t",
+        "_changeBorderSubscription": "t",
+        "_referenceIdsChangedSubscription": "t",
+        "anchorChangedSubscription": {
+         "_c": "t",
+         "closed": false,
+         "_parentage": null,
+         "_teardowns": [
+          {
+           "_c": "t",
+           "closed": false,
+           "_parentage": "\u2026",
+           "_teardowns": "\u2026",
+           "isStopped": false,
+           "destination": "\u2026"
+          }
+         ],
+         "isStopped": false,
+         "destination": {
+          "_c": "Object"
+         }
+        },
+        "__events": "Object",
+        "__listeners": "Object"
+       },
+       {
+        "ctor": "k",
+        "icons": [
+         {
+          "id": "PJbmAwraobNK.horizontal",
+          "sel": "1",
+          "type": 4,
+          "solve": 1,
+          "selected": 0,
+          "ext": false
+         },
+         {
+          "id": "PJbmAwraobNK.parallel.1",
+          "sel": "",
+          "type": 2,
+          "solve": 1,
+          "selected": 0,
+          "ext": false
+         },
+         {
+          "id": "PJbmAwraobNK.perpendicular",
+          "sel": "0",
+          "type": 5,
+          "solve": 1,
+          "selected": 0,
+          "ext": false
+         },
+         {
+          "id": "F5FcNsffAtlr.0.tangentA",
+          "sel": "2",
+          "type": 9,
+          "solve": 1,
+          "selected": 0,
+          "ext": false
+         },
+         {
+          "id": "F5FcNsffAtlr.0.visualSharp.coincident",
+          "sel": "",
+          "type": 1,
+          "solve": 1,
+          "selected": 0,
+          "ext": false
+         }
+        ],
+        "_viewer": "Ue",
+        "_SHARED_DELETION_DETAILS": "Object",
+        "sceneGraphId": "hudSceneGraph",
+        "_nameToMeshIncrement": "Object",
+        "isHidden": false,
+        "isTransparent": false,
+        "transform": [
+         20,
+         0,
+         0,
+         0,
+         0,
+         20,
+         0,
+         0
+        ],
+        "normalTransform": null,
+        "isBeingDragged": false,
+        "id": "",
+        "collectionId": "uielement.72",
+        "graphicsOccurrenceId": 27,
+        "meshOwnerId": "83",
+        "_occurrenceData": "Po",
+        "_idManager": "o",
+        "_incrementRanges": "Object",
+        "_highlights": "Array",
+        "allocatedHighlights": [],
+        "hasBeenRemoved": false,
+        "__listeningTo": "Object",
+        "_listenId": "l1170",
+        "permanent": true,
+        "_material": "qi",
+        "_nodeProperties": "I",
+        "_leaderProperties": "I",
+        "_borderProperties": "I",
+        "_model": "y",
+        "_reference": "E",
+        "activated": true,
+        "isExpanded": false,
+        "_lastCameraXform": "Array",
+        "_lastProjectionXform": "Array",
+        "worldLocation": [
+         0.012507,
+         0.020239,
+         0
+        ],
+        "hasLeader": true,
+        "leaderOffset": [
+         0,
+         1,
+         0
+        ],
+        "iconSizeConstantName": "CONSTRAINT_PERMANENT_INDICATOR_PIXEL_SIZE",
+        "iconSize": 20,
+        "_leaderColor": "Array",
+        "_borderColor": "Array",
+        "borderSize": 2,
+        "borderSizeScaledToIconSize": 0.1,
+        "userOffset": [
+         0,
+         0
+        ],
+        "lastMouseDelta": null,
+        "worldGeometryDirection": [
+         1,
+         0,
+         0
+        ],
+        "isForInference": false,
+        "_showOnlyOverDefinedSubscription": "t",
+        "_showAllConstraintsSubscription": "t",
+        "_changeSolveStatusSubscription": "t",
+        "_changeTypeSubscription": "t",
+        "_changeBorderSubscription": "t",
+        "_referenceIdsChangedSubscription": "t",
+        "anchorChangedSubscription": {
+         "_c": "t",
+         "closed": false,
+         "_parentage": null,
+         "_teardowns": [
+          {
+           "_c": "t",
+           "closed": false,
+           "_parentage": "\u2026",
+           "_teardowns": "\u2026",
+           "isStopped": false,
+           "destination": "\u2026"
+          }
+         ],
+         "isStopped": false,
+         "destination": {
+          "_c": "Object"
+         }
+        },
+        "__events": "Object",
+        "__listeners": "Object"
+       },
+       {
+        "ctor": "k",
+        "icons": [
+         {
+          "id": "PJbmAwraobNK.corner2",
+          "sel": "0",
+          "type": 1,
+          "solve": 1,
+          "selected": 0,
+          "ext": false
+         }
+        ],
+        "_viewer": "Ue",
+        "_SHARED_DELETION_DETAILS": "Object",
+        "sceneGraphId": "hudSceneGraph",
+        "_nameToMeshIncrement": "Object",
+        "isHidden": false,
+        "isTransparent": false,
+        "transform": [
+         20,
+         0,
+         0,
+         0,
+         0,
+         20,
+         0,
+         0
+        ],
+        "normalTransform": null,
+        "isBeingDragged": false,
+        "id": "",
+        "collectionId": "uielement.73",
+        "graphicsOccurrenceId": 28,
+        "meshOwnerId": "84",
+        "_occurrenceData": "Po",
+        "_idManager": "o",
+        "_incrementRanges": "Object",
+        "_highlights": "Array",
+        "allocatedHighlights": [],
+        "hasBeenRemoved": false,
+        "__listeningTo": "Object",
+        "_listenId": "l1172",
+        "permanent": true,
+        "_material": "qi",
+        "_nodeProperties": "I",
+        "_leaderProperties": "I",
+        "_borderProperties": "I",
+        "_model": "y",
+        "_reference": "E",
+        "activated": true,
+        "isExpanded": false,
+        "_lastCameraXform": "Array",
+        "_lastProjectionXform": "Array",
+        "worldLocation": [
+         0,
+         0.020239,
+         0
+        ],
+        "hasLeader": true,
+        "leaderOffset": [
+         0.853553,
+         -0.853553,
+         0
+        ],
+        "iconSizeConstantName": "CONSTRAINT_PERMANENT_INDICATOR_PIXEL_SIZE",
+        "iconSize": 20,
+        "_leaderColor": "Array",
+        "_borderColor": "Array",
+        "borderSize": 2,
+        "borderSizeScaledToIconSize": 0.1,
+        "userOffset": [
+         0,
+         0
+        ],
+        "lastMouseDelta": null,
+        "worldGeometryDirection": [
+         0,
+         0,
+         0
+        ],
+        "isForInference": false,
+        "_showOnlyOverDefinedSubscription": "t",
+        "_showAllConstraintsSubscription": "t",
+        "_changeSolveStatusSubscription": "t",
+        "_changeTypeSubscription": "t",
+        "_changeBorderSubscription": "t",
+        "_referenceIdsChangedSubscription": "t",
+        "anchorChangedSubscription": {
+         "_c": "t",
+         "closed": false,
+         "_parentage": null,
+         "_teardowns": [
+          {
+           "_c": "t",
+           "closed": false,
+           "_parentage": "\u2026",
+           "_teardowns": "\u2026",
+           "isStopped": false,
+           "destination": "\u2026"
+          }
+         ],
+         "isStopped": false,
+         "destination": {
+          "_c": "Object"
+         }
+        },
+        "__events": "Object",
+        "__listeners": "Object"
+       },
+       {
+        "ctor": "k",
+        "icons": [
+         {
+          "id": "F5FcNsffAtlr.0.filletArc.endSnap",
+          "sel": "0",
+          "type": 1,
+          "solve": 1,
+          "selected": 0,
+          "ext": false
+         }
+        ],
+        "_viewer": "Ue",
+        "_SHARED_DELETION_DETAILS": "Object",
+        "sceneGraphId": "hudSceneGraph",
+        "_nameToMeshIncrement": "Object",
+        "isHidden": false,
+        "isTransparent": false,
+        "transform": [
+         20,
+         0,
+         0,
+         0,
+         0,
+         20,
+         0,
+         0
+        ],
+        "normalTransform": null,
+        "isBeingDragged": false,
+        "id": "",
+        "collectionId": "uielement.74",
+        "graphicsOccurrenceId": 29,
+        "meshOwnerId": "85",
+        "_occurrenceData": "Po",
+        "_idManager": "o",
+        "_incrementRanges": "Object",
+        "_highlights": "Array",
+        "allocatedHighlights": [],
+        "hasBeenRemoved": false,
+        "__listeningTo": "Object",
+        "_listenId": "l1174",
+        "permanent": true,
+        "_material": "qi",
+        "_nodeProperties": "I",
+        "_leaderProperties": "I",
+        "_borderProperties": "I",
+        "_model": "y",
+        "_reference": "E",
+        "activated": true,
+        "isExpanded": false,
+        "_lastCameraXform": "Array",
+        "_lastProjectionXform": "Array",
+        "worldLocation": [
+         0.025015,
+         0.020239,
+         0
+        ],
+        "hasLeader": true,
+        "leaderOffset": [
+         0.853553,
+         -0.853553,
+         0
+        ],
+        "iconSizeConstantName": "CONSTRAINT_PERMANENT_INDICATOR_PIXEL_SIZE",
+        "iconSize": 20,
+        "_leaderColor": "Array",
+        "_borderColor": "Array",
+        "borderSize": 2,
+        "borderSizeScaledToIconSize": 0.1,
+        "userOffset": [
+         0,
+         0
+        ],
+        "lastMouseDelta": null,
+        "worldGeometryDirection": [
+         0,
+         0,
+         0
+        ],
+        "isForInference": false,
+        "_showOnlyOverDefinedSubscription": "t",
+        "_showAllConstraintsSubscription": "t",
+        "_changeSolveStatusSubscription": "t",
+        "_changeTypeSubscription": "t",
+        "_changeBorderSubscription": "t",
+        "_referenceIdsChangedSubscription": "t",
+        "anchorChangedSubscription": {
+         "_c": "t",
+         "closed": false,
+         "_parentage": null,
+         "_teardowns": [
+          {
+           "_c": "t",
+           "closed": false,
+           "_parentage": "\u2026",
+           "_teardowns": "\u2026",
+           "isStopped": false,
+           "destination": "\u2026"
+          }
+         ],
+         "isStopped": false,
+         "destination": {
+          "_c": "Object"
+         }
+        },
+        "__events": "Object",
+        "__listeners": "Object"
+       },
+       {
+        "ctor": "k",
+        "icons": [
+         {
+          "id": "F5FcNsffAtlr.0.visualSharp.coincidentB",
+          "sel": "0",
+          "type": 1,
+          "solve": 1,
+          "selected": 0,
+          "ext": false
+         },
+         {
+          "id": "F5FcNsffAtlr.0.visualSharp.coincident",
+          "sel": "1",
+          "type": 1,
+          "solve": 1,
+          "selected": 0,
+          "ext": false
+         }
+        ],
+        "_viewer": "Ue",
+        "_SHARED_DELETION_DETAILS": "Object",
+        "sceneGraphId": "hudSceneGraph",
+        "_nameToMeshIncrement": "Object",
+        "isHidden": false,
+        "isTransparent": false,
+        "transform": [
+         20,
+         0,
+         0,
+         0,
+         0,
+         20,
+         0,
+         0
+        ],
+        "normalTransform": null,
+        "isBeingDragged": false,
+        "id": "",
+        "collectionId": "uielement.75",
+        "graphicsOccurrenceId": 30,
+        "meshOwnerId": "86",
+        "_occurrenceData": "Po",
+        "_idManager": "o",
+        "_incrementRanges": "Object",
+        "_highlights": "Array",
+        "allocatedHighlights": [],
+        "hasBeenRemoved": false,
+        "__listeningTo": "Object",
+        "_listenId": "l1176",
+        "permanent": true,
+        "_material": "qi",
+        "_nodeProperties": "I",
+        "_leaderProperties": "I",
+        "_borderProperties": "I",
+        "_model": "y",
+        "_reference": "E",
+        "activated": true,
+        "isExpanded": false,
+        "_lastCameraXform": "Array",
+        "_lastProjectionXform": "Array",
+        "worldLocation": [
+         0.027015,
+         0.020239,
+         0
+        ],
+        "hasLeader": true,
+        "leaderOffset": [
+         1.103553,
+         -1.103553,
+         0
+        ],
+        "iconSizeConstantName": "CONSTRAINT_PERMANENT_INDICATOR_PIXEL_SIZE",
+        "iconSize": 20,
+        "_leaderColor": "Array",
+        "_borderColor": "Array",
+        "borderSize": 2,
+        "borderSizeScaledToIconSize": 0.1,
+        "userOffset": [
+         0,
+         0
+        ],
+        "lastMouseDelta": null,
+        "worldGeometryDirection": [
+         0,
+         0,
+         0
+        ],
+        "isForInference": false,
+        "_showOnlyOverDefinedSubscription": "t",
+        "_showAllConstraintsSubscription": "t",
+        "_changeSolveStatusSubscription": "t",
+        "_changeTypeSubscription": "t",
+        "_changeBorderSubscription": "t",
+        "_referenceIdsChangedSubscription": "t",
+        "anchorChangedSubscription": {
+         "_c": "t",
+         "closed": false,
+         "_parentage": null,
+         "_teardowns": [
+          {
+           "_c": "t",
+           "closed": false,
+           "_parentage": "\u2026",
+           "_teardowns": "\u2026",
+           "isStopped": false,
+           "destination": "\u2026"
+          }
+         ],
+         "isStopped": false,
+         "destination": {
+          "_c": "Object"
+         }
+        },
+        "__events": "Object",
+        "__listeners": "Object"
+       },
+       {
+        "ctor": "k",
+        "icons": [
+         {
+          "id": "F5FcNsffAtlr.0.filletArc.startSnap",
+          "sel": "0",
+          "type": 1,
+          "solve": 1,
+          "selected": 0,
+          "ext": false
+         }
+        ],
+        "_viewer": "Ue",
+        "_SHARED_DELETION_DETAILS": "Object",
+        "sceneGraphId": "hudSceneGraph",
+        "_nameToMeshIncrement": "Object",
+        "isHidden": false,
+        "isTransparent": false,
+        "transform": [
+         20,
+         0,
+         0,
+         0,
+         0,
+         20,
+         0,
+         0
+        ],
+        "normalTransform": null,
+        "isBeingDragged": false,
+        "id": "",
+        "collectionId": "uielement.76",
+        "graphicsOccurrenceId": 25,
+        "meshOwnerId": "87",
+        "_occurrenceData": "Po",
+        "_idManager": "o",
+        "_incrementRanges": "Object",
+        "_highlights": "Array",
+        "allocatedHighlights": [],
+        "hasBeenRemoved": false,
+        "__listeningTo": "Object",
+        "_listenId": "l1178",
+        "permanent": true,
+        "_material": "qi",
+        "_nodeProperties": "I",
+        "_leaderProperties": "I",
+        "_borderProperties": "I",
+        "_model": "y",
+        "_reference": "E",
+        "activated": true,
+        "isExpanded": false,
+        "_lastCameraXform": "Array",
+        "_lastProjectionXform": "Array",
+        "worldLocation": [
+         0.027015,
+         0.018239,
+         0
+        ],
+        "hasLeader": true,
+        "leaderOffset": [
+         0.853553,
+         -0.853553,
+         0
+        ],
+        "iconSizeConstantName": "CONSTRAINT_PERMANENT_INDICATOR_PIXEL_SIZE",
+        "iconSize": 20,
+        "_leaderColor": "Array",
+        "_borderColor": "Array",
+        "borderSize": 2,
+        "borderSizeScaledToIconSize": 0.1,
+        "userOffset": [
+         0,
+         0
+        ],
+        "lastMouseDelta": null,
+        "worldGeometryDirection": [
+         0,
+         0,
+         0
+        ],
+        "isForInference": false,
+        "_showOnlyOverDefinedSubscription": "t",
+        "_showAllConstraintsSubscription": "t",
+        "_changeSolveStatusSubscription": "t",
+        "_changeTypeSubscription": "t",
+        "_changeBorderSubscription": "t",
+        "_referenceIdsChangedSubscription": "t",
+        "anchorChangedSubscription": {
+         "_c": "t",
+         "closed": false,
+         "_parentage": null,
+         "_teardowns": [
+          {
+           "_c": "t",
+           "closed": false,
+           "_parentage": "\u2026",
+           "_teardowns": "\u2026",
+           "isStopped": false,
+           "destination": "\u2026"
+          }
+         ],
+         "isStopped": false,
+         "destination": {
+          "_c": "Object"
+         }
+        },
+        "__events": "Object",
+        "__listeners": "Object"
+       }
+      ]
+     }
+    },
+    {
+     "read": "gpx",
+     "result": {
+      "bottom": [
+       [
+        [
+         0,
+         0
+        ],
+        [
+         1083,
+         519
+        ]
+       ],
+       [
+        [
+         27.015,
+         0
+        ],
+        [
+         1181,
+         519
+        ]
+       ]
+      ],
+      "top": [
+       [
+        [
+         0,
+         20.239
+        ],
+        [
+         1083,
+         446
+        ]
+       ],
+       [
+        [
+         25.015,
+         20.239
+        ],
+        [
+         1173,
+         446
+        ]
+       ]
+      ],
+      "left": [
+       [
+        [
+         0,
+         0
+        ],
+        [
+         1083,
+         519
+        ]
+       ],
+       [
+        [
+         0,
+         20.239
+        ],
+        [
+         1083,
+         446
+        ]
+       ]
+      ],
+      "right": [
+       [
+        [
+         27.015,
+         0
+        ],
+        [
+         1181,
+         519
+        ]
+       ],
+       [
+        [
+         27.015,
+         18.239
+        ],
+        [
+         1181,
+         453
+        ]
+       ]
+      ],
+      "visualSharp": [
+       [
+        [
+         27.015,
+         20.239
+        ],
+        [
+         1181,
+         446
+        ]
+       ]
+      ],
+      "filletArc": [
+       [
+        [
+         25.015,
+         18.239
+        ],
+        [
+         1173,
+         453
+        ]
+       ],
+       [
+        [
+         27.015,
+         18.239
+        ],
+        [
+         1181,
+         453
+        ]
+       ],
+       [
+        [
+         25.015,
+         20.239
+        ],
+        [
+         1173,
+         446
+        ]
+       ]
+      ]
+     }
+    },
+    {
+     "read": "skall",
+     "result": {
+      "sid": "FWAaD89SimV1qtC_0",
+      "ents": [
+       {
+        "id": "PJbmAwraobNK.bottom",
+        "start": "PJbmAwraobNK.bottom.start",
+        "end": "PJbmAwraobNK.bottom.end",
+        "line": [
+         [
+          0,
+          0
+         ],
+         [
+          27.0148,
+          0
+         ]
+        ],
+        "c_isConstruction": false
+       },
+       {
+        "id": "PJbmAwraobNK.top",
+        "start": "PJbmAwraobNK.top.start",
+        "end": "PJbmAwraobNK.top.end",
+        "line": [
+         [
+          0,
+          20.2393
+         ],
+         [
+          25.0148,
+          20.2393
+         ]
+        ],
+        "c_isConstruction": false
+       },
+       {
+        "id": "PJbmAwraobNK.left",
+        "start": "PJbmAwraobNK.left.start",
+        "end": "PJbmAwraobNK.left.end",
+        "line": [
+         [
+          0,
+          0
+         ],
+         [
+          0,
+          20.2393
+         ]
+        ],
+        "c_isConstruction": false
+       },
+       {
+        "id": "PJbmAwraobNK.right",
+        "start": "PJbmAwraobNK.right.start",
+        "end": "PJbmAwraobNK.right.end",
+        "line": [
+         [
+          27.0148,
+          0
+         ],
+         [
+          27.0148,
+          18.2393
+         ]
+        ],
+        "c_isConstruction": false
+       },
+       {
+        "id": "F5FcNsffAtlr.0.visualSharp",
+        "start": null,
+        "end": null,
+        "xy": [
+         27.0148,
+         20.2393
+        ],
+        "c_isConstruction": false
+       },
+       {
+        "id": "F5FcNsffAtlr.0.filletArc",
+        "start": "F5FcNsffAtlr.0.filletArc.start",
+        "end": "F5FcNsffAtlr.0.filletArc.end",
+        "g": {
+         "_serializedByteLength": 0,
+         "radius": 0.002,
+         "xCenter": 0.0250148,
+         "yCenter": 0.0182393,
+         "xDir": 1,
+         "yDir": 0
+        },
+        "kind": "qE",
+        "params": [
+         0,
+         1.5707963267948897
+        ],
+        "c_isConstruction": false
+       }
+      ],
+      "cons": [
+       {
+        "name": "COINCIDENT",
         "id": "PJbmAwraobNK.firstSnap0",
-        "sel": "0",
-        "type": 1,
-        "solve": 1,
-        "selected": 0,
-        "ext": true
-       }
-      ],
-      "_viewer": "Ue",
-      "_SHARED_DELETION_DETAILS": "Object",
-      "sceneGraphId": "hudSceneGraph",
-      "_nameToMeshIncrement": "Object",
-      "isHidden": false,
-      "isTransparent": false,
-      "transform": [
-       20,
-       0,
-       0,
-       0,
-       0,
-       20,
-       0,
-       0
-      ],
-      "normalTransform": null,
-      "isBeingDragged": false,
-      "id": "",
-      "collectionId": "uielement.67",
-      "graphicsOccurrenceId": 32,
-      "meshOwnerId": "78",
-      "_occurrenceData": "Po",
-      "_idManager": "o",
-      "_incrementRanges": "Object",
-      "_highlights": "Array",
-      "allocatedHighlights": [],
-      "hasBeenRemoved": false,
-      "__listeningTo": "Object",
-      "_listenId": "l1160",
-      "permanent": true,
-      "_material": "qi",
-      "_nodeProperties": "I",
-      "_leaderProperties": "I",
-      "_borderProperties": "I",
-      "_model": "y",
-      "_reference": "E",
-      "activated": true,
-      "isExpanded": false,
-      "_lastCameraXform": "Array",
-      "_lastProjectionXform": "Array",
-      "worldLocation": [
-       0,
-       0,
-       0
-      ],
-      "hasLeader": true,
-      "leaderOffset": [
-       1.103553,
-       -1.103553,
-       0
-      ],
-      "iconSizeConstantName": "CONSTRAINT_PERMANENT_INDICATOR_PIXEL_SIZE",
-      "iconSize": 20,
-      "_leaderColor": "Array",
-      "_borderColor": "Array",
-      "borderSize": 2,
-      "borderSizeScaledToIconSize": 0.1,
-      "userOffset": [
-       0,
-       0
-      ],
-      "lastMouseDelta": null,
-      "worldGeometryDirection": [
-       0,
-       0,
-       0
-      ],
-      "isForInference": false,
-      "_showOnlyOverDefinedSubscription": "t",
-      "_showAllConstraintsSubscription": "t",
-      "_changeSolveStatusSubscription": "t",
-      "_changeTypeSubscription": "t",
-      "_changeBorderSubscription": "t",
-      "_referenceIdsChangedSubscription": "t",
-      "anchorChangedSubscription": {
-       "_c": "t",
-       "closed": false,
-       "_parentage": null,
-       "_teardowns": [
-        {
-         "_c": "t",
-         "closed": false,
-         "_parentage": "\u2026",
-         "_teardowns": "\u2026",
-         "isStopped": false,
-         "destination": "\u2026"
+        "props": {
+         "constraintType": 1,
+         "direction": 0,
+         "id": "PJbmAwraobNK.firstSnap0",
+         "entityId": "PJbmAwraobNK.firstSnap0",
+         "name": "COINCIDENT",
+         "value": null
         }
-       ],
-       "isStopped": false,
-       "destination": {
-        "_c": "Object"
-       }
-      },
-      "__events": "Object",
-      "__listeners": "Object"
-     },
-     {
-      "ctor": "k",
-      "icons": [
-       {
-        "id": "PJbmAwraobNK.corner1",
-        "sel": "0",
-        "type": 1,
-        "solve": 1,
-        "selected": 0,
-        "ext": false
-       }
-      ],
-      "_viewer": "Ue",
-      "_SHARED_DELETION_DETAILS": "Object",
-      "sceneGraphId": "hudSceneGraph",
-      "_nameToMeshIncrement": "Object",
-      "isHidden": false,
-      "isTransparent": false,
-      "transform": [
-       20,
-       0,
-       0,
-       0,
-       0,
-       20,
-       0,
-       0
-      ],
-      "normalTransform": null,
-      "isBeingDragged": false,
-      "id": "",
-      "collectionId": "uielement.68",
-      "graphicsOccurrenceId": 22,
-      "meshOwnerId": "79",
-      "_occurrenceData": "Po",
-      "_idManager": "o",
-      "_incrementRanges": "Object",
-      "_highlights": "Array",
-      "allocatedHighlights": [],
-      "hasBeenRemoved": false,
-      "__listeningTo": "Object",
-      "_listenId": "l1162",
-      "permanent": true,
-      "_material": "qi",
-      "_nodeProperties": "I",
-      "_leaderProperties": "I",
-      "_borderProperties": "I",
-      "_model": "y",
-      "_reference": "E",
-      "activated": true,
-      "isExpanded": false,
-      "_lastCameraXform": "Array",
-      "_lastProjectionXform": "Array",
-      "worldLocation": [
-       0.027015,
-       0,
-       0
-      ],
-      "hasLeader": true,
-      "leaderOffset": [
-       0.853553,
-       -0.853553,
-       0
-      ],
-      "iconSizeConstantName": "CONSTRAINT_PERMANENT_INDICATOR_PIXEL_SIZE",
-      "iconSize": 20,
-      "_leaderColor": "Array",
-      "_borderColor": "Array",
-      "borderSize": 2,
-      "borderSizeScaledToIconSize": 0.1,
-      "userOffset": [
-       0,
-       0
-      ],
-      "lastMouseDelta": null,
-      "worldGeometryDirection": [
-       0,
-       0,
-       0
-      ],
-      "isForInference": false,
-      "_showOnlyOverDefinedSubscription": "t",
-      "_showAllConstraintsSubscription": "t",
-      "_changeSolveStatusSubscription": "t",
-      "_changeTypeSubscription": "t",
-      "_changeBorderSubscription": "t",
-      "_referenceIdsChangedSubscription": "t",
-      "anchorChangedSubscription": {
-       "_c": "t",
-       "closed": false,
-       "_parentage": null,
-       "_teardowns": [
-        {
-         "_c": "t",
-         "closed": false,
-         "_parentage": "\u2026",
-         "_teardowns": "\u2026",
-         "isStopped": false,
-         "destination": "\u2026"
-        }
-       ],
-       "isStopped": false,
-       "destination": {
-        "_c": "Object"
-       }
-      },
-      "__events": "Object",
-      "__listeners": "Object"
-     },
-     {
-      "ctor": "k",
-      "icons": [
-       {
-        "id": "PJbmAwraobNK.parallel.2",
-        "sel": "",
-        "type": 2,
-        "solve": 1,
-        "selected": 0,
-        "ext": false
        },
        {
-        "id": "F5FcNsffAtlr.0.tangentB",
-        "sel": "0",
-        "type": 9,
-        "solve": 1,
-        "selected": 0,
-        "ext": false
-       },
-       {
-        "id": "F5FcNsffAtlr.0.visualSharp.coincidentB",
-        "sel": "",
-        "type": 1,
-        "solve": 1,
-        "selected": 0,
-        "ext": false
-       }
-      ],
-      "_viewer": "Ue",
-      "_SHARED_DELETION_DETAILS": "Object",
-      "sceneGraphId": "hudSceneGraph",
-      "_nameToMeshIncrement": "Object",
-      "isHidden": false,
-      "isTransparent": false,
-      "transform": [
-       20,
-       0,
-       0,
-       0,
-       0,
-       20,
-       0,
-       0
-      ],
-      "normalTransform": null,
-      "isBeingDragged": false,
-      "id": "",
-      "collectionId": "uielement.69",
-      "graphicsOccurrenceId": 20,
-      "meshOwnerId": "80",
-      "_occurrenceData": "Po",
-      "_idManager": "o",
-      "_incrementRanges": "Object",
-      "_highlights": "Array",
-      "allocatedHighlights": [],
-      "hasBeenRemoved": false,
-      "__listeningTo": "Object",
-      "_listenId": "l1164",
-      "permanent": true,
-      "_material": "qi",
-      "_nodeProperties": "I",
-      "_leaderProperties": "I",
-      "_borderProperties": "I",
-      "_model": "y",
-      "_reference": "E",
-      "activated": true,
-      "isExpanded": false,
-      "_lastCameraXform": "Array",
-      "_lastProjectionXform": "Array",
-      "worldLocation": [
-       0.027015,
-       0.00912,
-       0
-      ],
-      "hasLeader": true,
-      "leaderOffset": [
-       -1,
-       0,
-       0
-      ],
-      "iconSizeConstantName": "CONSTRAINT_PERMANENT_INDICATOR_PIXEL_SIZE",
-      "iconSize": 20,
-      "_leaderColor": "Array",
-      "_borderColor": "Array",
-      "borderSize": 2,
-      "borderSizeScaledToIconSize": 0.1,
-      "userOffset": [
-       0,
-       0
-      ],
-      "lastMouseDelta": null,
-      "worldGeometryDirection": [
-       0,
-       1,
-       0
-      ],
-      "isForInference": false,
-      "_showOnlyOverDefinedSubscription": "t",
-      "_showAllConstraintsSubscription": "t",
-      "_changeSolveStatusSubscription": "t",
-      "_changeTypeSubscription": "t",
-      "_changeBorderSubscription": "t",
-      "_referenceIdsChangedSubscription": "t",
-      "anchorChangedSubscription": {
-       "_c": "t",
-       "closed": false,
-       "_parentage": null,
-       "_teardowns": [
-        {
-         "_c": "t",
-         "closed": false,
-         "_parentage": "\u2026",
-         "_teardowns": "\u2026",
-         "isStopped": false,
-         "destination": "\u2026"
-        }
-       ],
-       "isStopped": false,
-       "destination": {
-        "_c": "Object"
-       }
-      },
-      "__events": "Object",
-      "__listeners": "Object"
-     },
-     {
-      "ctor": "k",
-      "icons": [
-       {
-        "id": "PJbmAwraobNK.parallel.1",
-        "sel": "0",
-        "type": 2,
-        "solve": 1,
-        "selected": 0,
-        "ext": false
-       }
-      ],
-      "_viewer": "Ue",
-      "_SHARED_DELETION_DETAILS": "Object",
-      "sceneGraphId": "hudSceneGraph",
-      "_nameToMeshIncrement": "Object",
-      "isHidden": false,
-      "isTransparent": false,
-      "transform": [
-       20,
-       0,
-       0,
-       0,
-       0,
-       20,
-       0,
-       0
-      ],
-      "normalTransform": null,
-      "isBeingDragged": false,
-      "id": "",
-      "collectionId": "uielement.70",
-      "graphicsOccurrenceId": 21,
-      "meshOwnerId": "81",
-      "_occurrenceData": "Po",
-      "_idManager": "o",
-      "_incrementRanges": "Object",
-      "_highlights": "Array",
-      "allocatedHighlights": [],
-      "hasBeenRemoved": false,
-      "__listeningTo": "Object",
-      "_listenId": "l1166",
-      "permanent": true,
-      "_material": "qi",
-      "_nodeProperties": "I",
-      "_leaderProperties": "I",
-      "_borderProperties": "I",
-      "_model": "y",
-      "_reference": "E",
-      "activated": true,
-      "isExpanded": false,
-      "_lastCameraXform": "Array",
-      "_lastProjectionXform": "Array",
-      "worldLocation": [
-       0.013507,
-       0,
-       0
-      ],
-      "hasLeader": true,
-      "leaderOffset": [
-       0,
-       1,
-       0
-      ],
-      "iconSizeConstantName": "CONSTRAINT_PERMANENT_INDICATOR_PIXEL_SIZE",
-      "iconSize": 20,
-      "_leaderColor": "Array",
-      "_borderColor": "Array",
-      "borderSize": 2,
-      "borderSizeScaledToIconSize": 0.1,
-      "userOffset": [
-       0,
-       0
-      ],
-      "lastMouseDelta": null,
-      "worldGeometryDirection": [
-       1,
-       0,
-       0
-      ],
-      "isForInference": false,
-      "_showOnlyOverDefinedSubscription": "t",
-      "_showAllConstraintsSubscription": "t",
-      "_changeSolveStatusSubscription": "t",
-      "_changeTypeSubscription": "t",
-      "_changeBorderSubscription": "t",
-      "_referenceIdsChangedSubscription": "t",
-      "anchorChangedSubscription": {
-       "_c": "t",
-       "closed": false,
-       "_parentage": null,
-       "_teardowns": [
-        {
-         "_c": "t",
-         "closed": false,
-         "_parentage": "\u2026",
-         "_teardowns": "\u2026",
-         "isStopped": false,
-         "destination": "\u2026"
-        }
-       ],
-       "isStopped": false,
-       "destination": {
-        "_c": "Object"
-       }
-      },
-      "__events": "Object",
-      "__listeners": "Object"
-     },
-     {
-      "ctor": "k",
-      "icons": [
-       {
-        "id": "PJbmAwraobNK.parallel.2",
-        "sel": "0",
-        "type": 2,
-        "solve": 1,
-        "selected": 0,
-        "ext": false
-       },
-       {
+        "name": "PERPENDICULAR",
         "id": "PJbmAwraobNK.perpendicular",
-        "sel": "",
-        "type": 5,
-        "solve": 1,
-        "selected": 0,
-        "ext": false
-       }
-      ],
-      "_viewer": "Ue",
-      "_SHARED_DELETION_DETAILS": "Object",
-      "sceneGraphId": "hudSceneGraph",
-      "_nameToMeshIncrement": "Object",
-      "isHidden": false,
-      "isTransparent": false,
-      "transform": [
-       20,
-       0,
-       0,
-       0,
-       0,
-       20,
-       0,
-       0
-      ],
-      "normalTransform": null,
-      "isBeingDragged": false,
-      "id": "",
-      "collectionId": "uielement.71",
-      "graphicsOccurrenceId": 26,
-      "meshOwnerId": "82",
-      "_occurrenceData": "Po",
-      "_idManager": "o",
-      "_incrementRanges": "Object",
-      "_highlights": "Array",
-      "allocatedHighlights": [],
-      "hasBeenRemoved": false,
-      "__listeningTo": "Object",
-      "_listenId": "l1168",
-      "permanent": true,
-      "_material": "qi",
-      "_nodeProperties": "I",
-      "_leaderProperties": "I",
-      "_borderProperties": "I",
-      "_model": "y",
-      "_reference": "E",
-      "activated": true,
-      "isExpanded": false,
-      "_lastCameraXform": "Array",
-      "_lastProjectionXform": "Array",
-      "worldLocation": [
-       0,
-       0.01012,
-       0
-      ],
-      "hasLeader": true,
-      "leaderOffset": [
-       -1,
-       0,
-       0
-      ],
-      "iconSizeConstantName": "CONSTRAINT_PERMANENT_INDICATOR_PIXEL_SIZE",
-      "iconSize": 20,
-      "_leaderColor": "Array",
-      "_borderColor": "Array",
-      "borderSize": 2,
-      "borderSizeScaledToIconSize": 0.1,
-      "userOffset": [
-       0,
-       0
-      ],
-      "lastMouseDelta": null,
-      "worldGeometryDirection": [
-       0,
-       1,
-       0
-      ],
-      "isForInference": false,
-      "_showOnlyOverDefinedSubscription": "t",
-      "_showAllConstraintsSubscription": "t",
-      "_changeSolveStatusSubscription": "t",
-      "_changeTypeSubscription": "t",
-      "_changeBorderSubscription": "t",
-      "_referenceIdsChangedSubscription": "t",
-      "anchorChangedSubscription": {
-       "_c": "t",
-       "closed": false,
-       "_parentage": null,
-       "_teardowns": [
-        {
-         "_c": "t",
-         "closed": false,
-         "_parentage": "\u2026",
-         "_teardowns": "\u2026",
-         "isStopped": false,
-         "destination": "\u2026"
+        "props": {
+         "constraintType": 5,
+         "direction": 0,
+         "id": "PJbmAwraobNK.perpendicular",
+         "entityId": "PJbmAwraobNK.perpendicular",
+         "name": "PERPENDICULAR",
+         "value": null
         }
-       ],
-       "isStopped": false,
-       "destination": {
-        "_c": "Object"
-       }
-      },
-      "__events": "Object",
-      "__listeners": "Object"
-     },
-     {
-      "ctor": "k",
-      "icons": [
+       },
        {
+        "name": "PARALLEL",
+        "id": "PJbmAwraobNK.parallel.1",
+        "props": {
+         "constraintType": 2,
+         "direction": 0,
+         "id": "PJbmAwraobNK.parallel.1",
+         "entityId": "PJbmAwraobNK.parallel.1",
+         "name": "PARALLEL",
+         "value": null
+        }
+       },
+       {
+        "name": "PARALLEL",
+        "id": "PJbmAwraobNK.parallel.2",
+        "props": {
+         "constraintType": 2,
+         "direction": 0,
+         "id": "PJbmAwraobNK.parallel.2",
+         "entityId": "PJbmAwraobNK.parallel.2",
+         "name": "PARALLEL",
+         "value": null
+        }
+       },
+       {
+        "name": "HORIZONTAL",
         "id": "PJbmAwraobNK.horizontal",
-        "sel": "1",
-        "type": 4,
-        "solve": 1,
-        "selected": 0,
-        "ext": false
-       },
-       {
-        "id": "PJbmAwraobNK.parallel.1",
-        "sel": "",
-        "type": 2,
-        "solve": 1,
-        "selected": 0,
-        "ext": false
-       },
-       {
-        "id": "PJbmAwraobNK.perpendicular",
-        "sel": "0",
-        "type": 5,
-        "solve": 1,
-        "selected": 0,
-        "ext": false
-       },
-       {
-        "id": "F5FcNsffAtlr.0.tangentA",
-        "sel": "2",
-        "type": 9,
-        "solve": 1,
-        "selected": 0,
-        "ext": false
-       },
-       {
-        "id": "F5FcNsffAtlr.0.visualSharp.coincident",
-        "sel": "",
-        "type": 1,
-        "solve": 1,
-        "selected": 0,
-        "ext": false
-       }
-      ],
-      "_viewer": "Ue",
-      "_SHARED_DELETION_DETAILS": "Object",
-      "sceneGraphId": "hudSceneGraph",
-      "_nameToMeshIncrement": "Object",
-      "isHidden": false,
-      "isTransparent": false,
-      "transform": [
-       20,
-       0,
-       0,
-       0,
-       0,
-       20,
-       0,
-       0
-      ],
-      "normalTransform": null,
-      "isBeingDragged": false,
-      "id": "",
-      "collectionId": "uielement.72",
-      "graphicsOccurrenceId": 27,
-      "meshOwnerId": "83",
-      "_occurrenceData": "Po",
-      "_idManager": "o",
-      "_incrementRanges": "Object",
-      "_highlights": "Array",
-      "allocatedHighlights": [],
-      "hasBeenRemoved": false,
-      "__listeningTo": "Object",
-      "_listenId": "l1170",
-      "permanent": true,
-      "_material": "qi",
-      "_nodeProperties": "I",
-      "_leaderProperties": "I",
-      "_borderProperties": "I",
-      "_model": "y",
-      "_reference": "E",
-      "activated": true,
-      "isExpanded": false,
-      "_lastCameraXform": "Array",
-      "_lastProjectionXform": "Array",
-      "worldLocation": [
-       0.012507,
-       0.020239,
-       0
-      ],
-      "hasLeader": true,
-      "leaderOffset": [
-       0,
-       1,
-       0
-      ],
-      "iconSizeConstantName": "CONSTRAINT_PERMANENT_INDICATOR_PIXEL_SIZE",
-      "iconSize": 20,
-      "_leaderColor": "Array",
-      "_borderColor": "Array",
-      "borderSize": 2,
-      "borderSizeScaledToIconSize": 0.1,
-      "userOffset": [
-       0,
-       0
-      ],
-      "lastMouseDelta": null,
-      "worldGeometryDirection": [
-       1,
-       0,
-       0
-      ],
-      "isForInference": false,
-      "_showOnlyOverDefinedSubscription": "t",
-      "_showAllConstraintsSubscription": "t",
-      "_changeSolveStatusSubscription": "t",
-      "_changeTypeSubscription": "t",
-      "_changeBorderSubscription": "t",
-      "_referenceIdsChangedSubscription": "t",
-      "anchorChangedSubscription": {
-       "_c": "t",
-       "closed": false,
-       "_parentage": null,
-       "_teardowns": [
-        {
-         "_c": "t",
-         "closed": false,
-         "_parentage": "\u2026",
-         "_teardowns": "\u2026",
-         "isStopped": false,
-         "destination": "\u2026"
+        "props": {
+         "constraintType": 4,
+         "direction": 0,
+         "id": "PJbmAwraobNK.horizontal",
+         "entityId": "PJbmAwraobNK.horizontal",
+         "name": "HORIZONTAL",
+         "value": null
         }
-       ],
-       "isStopped": false,
-       "destination": {
-        "_c": "Object"
-       }
-      },
-      "__events": "Object",
-      "__listeners": "Object"
-     },
-     {
-      "ctor": "k",
-      "icons": [
+       },
        {
+        "name": "COINCIDENT",
+        "id": "PJbmAwraobNK.corner0",
+        "props": {
+         "constraintType": 1,
+         "direction": 0,
+         "id": "PJbmAwraobNK.corner0",
+         "entityId": "PJbmAwraobNK.corner0",
+         "name": "COINCIDENT",
+         "value": null
+        }
+       },
+       {
+        "name": "COINCIDENT",
+        "id": "PJbmAwraobNK.corner1",
+        "props": {
+         "constraintType": 1,
+         "direction": 0,
+         "id": "PJbmAwraobNK.corner1",
+         "entityId": "PJbmAwraobNK.corner1",
+         "name": "COINCIDENT",
+         "value": null
+        }
+       },
+       {
+        "name": "COINCIDENT",
         "id": "PJbmAwraobNK.corner2",
-        "sel": "0",
-        "type": 1,
-        "solve": 1,
-        "selected": 0,
-        "ext": false
-       }
-      ],
-      "_viewer": "Ue",
-      "_SHARED_DELETION_DETAILS": "Object",
-      "sceneGraphId": "hudSceneGraph",
-      "_nameToMeshIncrement": "Object",
-      "isHidden": false,
-      "isTransparent": false,
-      "transform": [
-       20,
-       0,
-       0,
-       0,
-       0,
-       20,
-       0,
-       0
-      ],
-      "normalTransform": null,
-      "isBeingDragged": false,
-      "id": "",
-      "collectionId": "uielement.73",
-      "graphicsOccurrenceId": 28,
-      "meshOwnerId": "84",
-      "_occurrenceData": "Po",
-      "_idManager": "o",
-      "_incrementRanges": "Object",
-      "_highlights": "Array",
-      "allocatedHighlights": [],
-      "hasBeenRemoved": false,
-      "__listeningTo": "Object",
-      "_listenId": "l1172",
-      "permanent": true,
-      "_material": "qi",
-      "_nodeProperties": "I",
-      "_leaderProperties": "I",
-      "_borderProperties": "I",
-      "_model": "y",
-      "_reference": "E",
-      "activated": true,
-      "isExpanded": false,
-      "_lastCameraXform": "Array",
-      "_lastProjectionXform": "Array",
-      "worldLocation": [
-       0,
-       0.020239,
-       0
-      ],
-      "hasLeader": true,
-      "leaderOffset": [
-       0.853553,
-       -0.853553,
-       0
-      ],
-      "iconSizeConstantName": "CONSTRAINT_PERMANENT_INDICATOR_PIXEL_SIZE",
-      "iconSize": 20,
-      "_leaderColor": "Array",
-      "_borderColor": "Array",
-      "borderSize": 2,
-      "borderSizeScaledToIconSize": 0.1,
-      "userOffset": [
-       0,
-       0
-      ],
-      "lastMouseDelta": null,
-      "worldGeometryDirection": [
-       0,
-       0,
-       0
-      ],
-      "isForInference": false,
-      "_showOnlyOverDefinedSubscription": "t",
-      "_showAllConstraintsSubscription": "t",
-      "_changeSolveStatusSubscription": "t",
-      "_changeTypeSubscription": "t",
-      "_changeBorderSubscription": "t",
-      "_referenceIdsChangedSubscription": "t",
-      "anchorChangedSubscription": {
-       "_c": "t",
-       "closed": false,
-       "_parentage": null,
-       "_teardowns": [
-        {
-         "_c": "t",
-         "closed": false,
-         "_parentage": "\u2026",
-         "_teardowns": "\u2026",
-         "isStopped": false,
-         "destination": "\u2026"
+        "props": {
+         "constraintType": 1,
+         "direction": 0,
+         "id": "PJbmAwraobNK.corner2",
+         "entityId": "PJbmAwraobNK.corner2",
+         "name": "COINCIDENT",
+         "value": null
         }
-       ],
-       "isStopped": false,
-       "destination": {
-        "_c": "Object"
-       }
-      },
-      "__events": "Object",
-      "__listeners": "Object"
-     },
-     {
-      "ctor": "k",
-      "icons": [
+       },
        {
-        "id": "F5FcNsffAtlr.0.filletArc.endSnap",
-        "sel": "0",
-        "type": 1,
-        "solve": 1,
-        "selected": 0,
-        "ext": false
-       }
-      ],
-      "_viewer": "Ue",
-      "_SHARED_DELETION_DETAILS": "Object",
-      "sceneGraphId": "hudSceneGraph",
-      "_nameToMeshIncrement": "Object",
-      "isHidden": false,
-      "isTransparent": false,
-      "transform": [
-       20,
-       0,
-       0,
-       0,
-       0,
-       20,
-       0,
-       0
-      ],
-      "normalTransform": null,
-      "isBeingDragged": false,
-      "id": "",
-      "collectionId": "uielement.74",
-      "graphicsOccurrenceId": 29,
-      "meshOwnerId": "85",
-      "_occurrenceData": "Po",
-      "_idManager": "o",
-      "_incrementRanges": "Object",
-      "_highlights": "Array",
-      "allocatedHighlights": [],
-      "hasBeenRemoved": false,
-      "__listeningTo": "Object",
-      "_listenId": "l1174",
-      "permanent": true,
-      "_material": "qi",
-      "_nodeProperties": "I",
-      "_leaderProperties": "I",
-      "_borderProperties": "I",
-      "_model": "y",
-      "_reference": "E",
-      "activated": true,
-      "isExpanded": false,
-      "_lastCameraXform": "Array",
-      "_lastProjectionXform": "Array",
-      "worldLocation": [
-       0.025015,
-       0.020239,
-       0
-      ],
-      "hasLeader": true,
-      "leaderOffset": [
-       0.853553,
-       -0.853553,
-       0
-      ],
-      "iconSizeConstantName": "CONSTRAINT_PERMANENT_INDICATOR_PIXEL_SIZE",
-      "iconSize": 20,
-      "_leaderColor": "Array",
-      "_borderColor": "Array",
-      "borderSize": 2,
-      "borderSizeScaledToIconSize": 0.1,
-      "userOffset": [
-       0,
-       0
-      ],
-      "lastMouseDelta": null,
-      "worldGeometryDirection": [
-       0,
-       0,
-       0
-      ],
-      "isForInference": false,
-      "_showOnlyOverDefinedSubscription": "t",
-      "_showAllConstraintsSubscription": "t",
-      "_changeSolveStatusSubscription": "t",
-      "_changeTypeSubscription": "t",
-      "_changeBorderSubscription": "t",
-      "_referenceIdsChangedSubscription": "t",
-      "anchorChangedSubscription": {
-       "_c": "t",
-       "closed": false,
-       "_parentage": null,
-       "_teardowns": [
-        {
-         "_c": "t",
-         "closed": false,
-         "_parentage": "\u2026",
-         "_teardowns": "\u2026",
-         "isStopped": false,
-         "destination": "\u2026"
-        }
-       ],
-       "isStopped": false,
-       "destination": {
-        "_c": "Object"
-       }
-      },
-      "__events": "Object",
-      "__listeners": "Object"
-     },
-     {
-      "ctor": "k",
-      "icons": [
-       {
+        "name": "COINCIDENT",
         "id": "F5FcNsffAtlr.0.visualSharp.coincidentB",
-        "sel": "0",
-        "type": 1,
-        "solve": 1,
-        "selected": 0,
-        "ext": false
+        "props": {
+         "constraintType": 1,
+         "direction": 0,
+         "id": "F5FcNsffAtlr.0.visualSharp.coincidentB",
+         "entityId": "F5FcNsffAtlr.0.visualSharp.coincidentB",
+         "name": "COINCIDENT",
+         "value": null
+        }
        },
        {
+        "name": "COINCIDENT",
         "id": "F5FcNsffAtlr.0.visualSharp.coincident",
-        "sel": "1",
-        "type": 1,
-        "solve": 1,
-        "selected": 0,
-        "ext": false
-       }
-      ],
-      "_viewer": "Ue",
-      "_SHARED_DELETION_DETAILS": "Object",
-      "sceneGraphId": "hudSceneGraph",
-      "_nameToMeshIncrement": "Object",
-      "isHidden": false,
-      "isTransparent": false,
-      "transform": [
-       20,
-       0,
-       0,
-       0,
-       0,
-       20,
-       0,
-       0
-      ],
-      "normalTransform": null,
-      "isBeingDragged": false,
-      "id": "",
-      "collectionId": "uielement.75",
-      "graphicsOccurrenceId": 30,
-      "meshOwnerId": "86",
-      "_occurrenceData": "Po",
-      "_idManager": "o",
-      "_incrementRanges": "Object",
-      "_highlights": "Array",
-      "allocatedHighlights": [],
-      "hasBeenRemoved": false,
-      "__listeningTo": "Object",
-      "_listenId": "l1176",
-      "permanent": true,
-      "_material": "qi",
-      "_nodeProperties": "I",
-      "_leaderProperties": "I",
-      "_borderProperties": "I",
-      "_model": "y",
-      "_reference": "E",
-      "activated": true,
-      "isExpanded": false,
-      "_lastCameraXform": "Array",
-      "_lastProjectionXform": "Array",
-      "worldLocation": [
-       0.027015,
-       0.020239,
-       0
-      ],
-      "hasLeader": true,
-      "leaderOffset": [
-       1.103553,
-       -1.103553,
-       0
-      ],
-      "iconSizeConstantName": "CONSTRAINT_PERMANENT_INDICATOR_PIXEL_SIZE",
-      "iconSize": 20,
-      "_leaderColor": "Array",
-      "_borderColor": "Array",
-      "borderSize": 2,
-      "borderSizeScaledToIconSize": 0.1,
-      "userOffset": [
-       0,
-       0
-      ],
-      "lastMouseDelta": null,
-      "worldGeometryDirection": [
-       0,
-       0,
-       0
-      ],
-      "isForInference": false,
-      "_showOnlyOverDefinedSubscription": "t",
-      "_showAllConstraintsSubscription": "t",
-      "_changeSolveStatusSubscription": "t",
-      "_changeTypeSubscription": "t",
-      "_changeBorderSubscription": "t",
-      "_referenceIdsChangedSubscription": "t",
-      "anchorChangedSubscription": {
-       "_c": "t",
-       "closed": false,
-       "_parentage": null,
-       "_teardowns": [
-        {
-         "_c": "t",
-         "closed": false,
-         "_parentage": "\u2026",
-         "_teardowns": "\u2026",
-         "isStopped": false,
-         "destination": "\u2026"
+        "props": {
+         "constraintType": 1,
+         "direction": 0,
+         "id": "F5FcNsffAtlr.0.visualSharp.coincident",
+         "entityId": "F5FcNsffAtlr.0.visualSharp.coincident",
+         "name": "COINCIDENT",
+         "value": null
         }
-       ],
-       "isStopped": false,
-       "destination": {
-        "_c": "Object"
-       }
-      },
-      "__events": "Object",
-      "__listeners": "Object"
-     },
-     {
-      "ctor": "k",
-      "icons": [
+       },
        {
+        "name": "COINCIDENT",
         "id": "F5FcNsffAtlr.0.filletArc.startSnap",
-        "sel": "0",
-        "type": 1,
-        "solve": 1,
-        "selected": 0,
-        "ext": false
-       }
-      ],
-      "_viewer": "Ue",
-      "_SHARED_DELETION_DETAILS": "Object",
-      "sceneGraphId": "hudSceneGraph",
-      "_nameToMeshIncrement": "Object",
-      "isHidden": false,
-      "isTransparent": false,
-      "transform": [
-       20,
-       0,
-       0,
-       0,
-       0,
-       20,
-       0,
-       0
-      ],
-      "normalTransform": null,
-      "isBeingDragged": false,
-      "id": "",
-      "collectionId": "uielement.76",
-      "graphicsOccurrenceId": 25,
-      "meshOwnerId": "87",
-      "_occurrenceData": "Po",
-      "_idManager": "o",
-      "_incrementRanges": "Object",
-      "_highlights": "Array",
-      "allocatedHighlights": [],
-      "hasBeenRemoved": false,
-      "__listeningTo": "Object",
-      "_listenId": "l1178",
-      "permanent": true,
-      "_material": "qi",
-      "_nodeProperties": "I",
-      "_leaderProperties": "I",
-      "_borderProperties": "I",
-      "_model": "y",
-      "_reference": "E",
-      "activated": true,
-      "isExpanded": false,
-      "_lastCameraXform": "Array",
-      "_lastProjectionXform": "Array",
-      "worldLocation": [
-       0.027015,
-       0.018239,
-       0
-      ],
-      "hasLeader": true,
-      "leaderOffset": [
-       0.853553,
-       -0.853553,
-       0
-      ],
-      "iconSizeConstantName": "CONSTRAINT_PERMANENT_INDICATOR_PIXEL_SIZE",
-      "iconSize": 20,
-      "_leaderColor": "Array",
-      "_borderColor": "Array",
-      "borderSize": 2,
-      "borderSizeScaledToIconSize": 0.1,
-      "userOffset": [
-       0,
-       0
-      ],
-      "lastMouseDelta": null,
-      "worldGeometryDirection": [
-       0,
-       0,
-       0
-      ],
-      "isForInference": false,
-      "_showOnlyOverDefinedSubscription": "t",
-      "_showAllConstraintsSubscription": "t",
-      "_changeSolveStatusSubscription": "t",
-      "_changeTypeSubscription": "t",
-      "_changeBorderSubscription": "t",
-      "_referenceIdsChangedSubscription": "t",
-      "anchorChangedSubscription": {
-       "_c": "t",
-       "closed": false,
-       "_parentage": null,
-       "_teardowns": [
-        {
-         "_c": "t",
-         "closed": false,
-         "_parentage": "\u2026",
-         "_teardowns": "\u2026",
-         "isStopped": false,
-         "destination": "\u2026"
+        "props": {
+         "constraintType": 1,
+         "direction": 0,
+         "id": "F5FcNsffAtlr.0.filletArc.startSnap",
+         "entityId": "F5FcNsffAtlr.0.filletArc.startSnap",
+         "name": "COINCIDENT",
+         "value": null
         }
-       ],
-       "isStopped": false,
-       "destination": {
-        "_c": "Object"
-       }
-      },
-      "__events": "Object",
-      "__listeners": "Object"
-     }
-    ]
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": {
-     "title": "Sketch 1",
-     "titleState": "ok",
-     "kind": "sketch",
-     "tabs": [],
-     "fields": [
-      {
-       "label": "Sketch plane",
-       "kind": "query",
-       "items": [
-        "Top plane"
-       ],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Disable imprinting",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Sketch 1",
-      "titleState": "ok",
-      "kind": "sketch",
-      "tabs": [],
-      "fields": [
-       {
-        "label": "Sketch plane",
-        "kind": "query",
-        "items": [
-         "Top plane"
-        ],
-        "active": false,
-        "state": "ok"
        },
        {
-        "label": "Disable imprinting",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
+        "name": "COINCIDENT",
+        "id": "F5FcNsffAtlr.0.filletArc.endSnap",
+        "props": {
+         "constraintType": 1,
+         "direction": 0,
+         "id": "F5FcNsffAtlr.0.filletArc.endSnap",
+         "entityId": "F5FcNsffAtlr.0.filletArc.endSnap",
+         "name": "COINCIDENT",
+         "value": null
+        }
+       },
+       {
+        "name": "TANGENT",
+        "id": "F5FcNsffAtlr.0.tangentA",
+        "props": {
+         "constraintType": 9,
+         "direction": 0,
+         "id": "F5FcNsffAtlr.0.tangentA",
+         "entityId": "F5FcNsffAtlr.0.tangentA",
+         "name": "TANGENT",
+         "value": null
+        }
+       },
+       {
+        "name": "TANGENT",
+        "id": "F5FcNsffAtlr.0.tangentB",
+        "props": {
+         "constraintType": 9,
+         "direction": 0,
+         "id": "F5FcNsffAtlr.0.tangentB",
+         "entityId": "F5FcNsffAtlr.0.tangentB",
+         "name": "TANGENT",
+         "value": null
+        }
+       },
+       {
+        "name": "RADIUS",
+        "id": "F5FcNsffAtlr.0.radius",
+        "props": {
+         "constraintType": 14,
+         "direction": 0,
+         "id": "F5FcNsffAtlr.0.radius",
+         "entityId": "F5FcNsffAtlr.0.radius",
+         "name": "RADIUS",
+         "value": {
+          "_serializedByteLength": 0,
+          "nodeId": "MFkwtt2JNF8y0YeSa",
+          "sourceParseTreeNodes": {},
+          "hasUserCode": false,
+          "parameterId": "length",
+          "libraryRelationType": 0,
+          "parameterName": "",
+          "units": "millimeter",
+          "value": 2,
+          "expression": "2 mm",
+          "isInteger": false
+         },
+         "parameterId": "length",
+         "radiusDisplay": 1
+        }
        }
-      ],
-      "error": null,
-      "ok": "enabled"
+      ]
      }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Sketch 1"
-    },
-    "parts": [],
-    "partsHeading": "Parts (0)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": {
-     "tool": null,
-     "entities": [
-      "arc",
-      "line",
-      "line",
-      "line",
-      "line",
-      "point"
-     ],
-     "constraints": [
-      "COINCIDENT",
-      "COINCIDENT",
-      "COINCIDENT",
-      "COINCIDENT",
-      "COINCIDENT",
-      "COINCIDENT",
-      "COINCIDENT",
-      "COINCIDENT",
-      "HORIZONTAL",
-      "PARALLEL",
-      "PARALLEL",
-      "PERPENDICULAR",
-      "TANGENT",
-      "TANGENT"
-     ],
-     "dimensions": [
-      {
-       "kind": "RADIUS",
-       "value": 2,
-       "expression": "2 mm"
-      }
-     ],
-     "geometry": [
-      {
-       "kind": "line",
-       "points": [
-        [
-         0,
-         0
-        ],
-        [
-         27.0148,
-         0
-        ]
-       ]
-      },
-      {
-       "kind": "line",
-       "points": [
-        [
-         0,
-         20.2393
-        ],
-        [
-         25.0148,
-         20.2393
-        ]
-       ]
-      },
-      {
-       "kind": "line",
-       "points": [
-        [
-         0,
-         0
-        ],
-        [
-         0,
-         20.2393
-        ]
-       ]
-      },
-      {
-       "kind": "line",
-       "points": [
-        [
-         27.0148,
-         0
-        ],
-        [
-         27.0148,
-         18.2393
-        ]
-       ]
-      },
-      {
-       "kind": "point",
-       "points": [
-        [
-         27.0148,
-         20.2393
-        ]
-       ]
-      },
-      {
-       "kind": "arc",
-       "points": [
-        [
-         25.0148,
-         18.2393
-        ],
-        [
-         27.0148,
-         18.2393
-        ],
-        [
-         25.0148,
-         20.2393
-        ]
-       ],
-       "radius": 2
-      }
-     ]
-    },
-    "drawing": null,
-    "camera": {
-     "direction": [
-      0,
-      0,
-      -1
-     ],
-     "up": [
-      0,
-      1,
-      0
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      0,
-      0,
-      227.562
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 147183,
-   "te": 147183
+    }
+   ]
   },
   {
-   "step": 40,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b479/js/gpx.js"
-   },
-   "ok": true,
-   "ti": 147183,
-   "js": {
-    "bottom": [
-     [
-      [
-       0,
-       0
-      ],
-      [
-       1083,
-       519
-      ]
-     ],
-     [
-      [
-       27.015,
-       0
-      ],
-      [
-       1181,
-       519
-      ]
-     ]
-    ],
-    "top": [
-     [
-      [
-       0,
-       20.239
-      ],
-      [
-       1083,
-       446
-      ]
-     ],
-     [
-      [
-       25.015,
-       20.239
-      ],
-      [
-       1173,
-       446
-      ]
-     ]
-    ],
-    "left": [
-     [
-      [
-       0,
-       0
-      ],
-      [
-       1083,
-       519
-      ]
-     ],
-     [
-      [
-       0,
-       20.239
-      ],
-      [
-       1083,
-       446
-      ]
-     ]
-    ],
-    "right": [
-     [
-      [
-       27.015,
-       0
-      ],
-      [
-       1181,
-       519
-      ]
-     ],
-     [
-      [
-       27.015,
-       18.239
-      ],
-      [
-       1181,
-       453
-      ]
-     ]
-    ],
-    "visualSharp": [
-     [
-      [
-       27.015,
-       20.239
-      ],
-      [
-       1181,
-       446
-      ]
-     ]
-    ],
-    "filletArc": [
-     [
-      [
-       25.015,
-       18.239
-      ],
-      [
-       1173,
-       453
-      ]
-     ],
-     [
-      [
-       27.015,
-       18.239
-      ],
-      [
-       1181,
-       453
-      ]
-     ],
-     [
-      [
-       25.015,
-       20.239
-      ],
-      [
-       1173,
-       446
-      ]
-     ]
-    ]
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": {
-     "title": "Sketch 1",
-     "titleState": "ok",
-     "kind": "sketch",
-     "tabs": [],
-     "fields": [
-      {
-       "label": "Sketch plane",
-       "kind": "query",
-       "items": [
-        "Top plane"
-       ],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Disable imprinting",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Sketch 1",
-      "titleState": "ok",
-      "kind": "sketch",
-      "tabs": [],
-      "fields": [
-       {
-        "label": "Sketch plane",
-        "kind": "query",
-        "items": [
-         "Top plane"
-        ],
-        "active": false,
-        "state": "ok"
-       },
-       {
-        "label": "Disable imprinting",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "enabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Sketch 1"
-    },
-    "parts": [],
-    "partsHeading": "Parts (0)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": {
-     "tool": null,
-     "entities": [
-      "arc",
-      "line",
-      "line",
-      "line",
-      "line",
-      "point"
-     ],
-     "constraints": [
-      "COINCIDENT",
-      "COINCIDENT",
-      "COINCIDENT",
-      "COINCIDENT",
-      "COINCIDENT",
-      "COINCIDENT",
-      "COINCIDENT",
-      "COINCIDENT",
-      "HORIZONTAL",
-      "PARALLEL",
-      "PARALLEL",
-      "PERPENDICULAR",
-      "TANGENT",
-      "TANGENT"
-     ],
-     "dimensions": [
-      {
-       "kind": "RADIUS",
-       "value": 2,
-       "expression": "2 mm"
-      }
-     ],
-     "geometry": [
-      {
-       "kind": "line",
-       "points": [
-        [
-         0,
-         0
-        ],
-        [
-         27.0148,
-         0
-        ]
-       ]
-      },
-      {
-       "kind": "line",
-       "points": [
-        [
-         0,
-         20.2393
-        ],
-        [
-         25.0148,
-         20.2393
-        ]
-       ]
-      },
-      {
-       "kind": "line",
-       "points": [
-        [
-         0,
-         0
-        ],
-        [
-         0,
-         20.2393
-        ]
-       ]
-      },
-      {
-       "kind": "line",
-       "points": [
-        [
-         27.0148,
-         0
-        ],
-        [
-         27.0148,
-         18.2393
-        ]
-       ]
-      },
-      {
-       "kind": "point",
-       "points": [
-        [
-         27.0148,
-         20.2393
-        ]
-       ]
-      },
-      {
-       "kind": "arc",
-       "points": [
-        [
-         25.0148,
-         18.2393
-        ],
-        [
-         27.0148,
-         18.2393
-        ],
-        [
-         25.0148,
-         20.2393
-        ]
-       ],
-       "radius": 2
-      }
-     ]
-    },
-    "drawing": null,
-    "camera": {
-     "direction": [
-      0,
-      0,
-      -1
-     ],
-     "up": [
-      0,
-      1,
-      0
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      0,
-      0,
-      227.562
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 149409,
-   "te": 149409
-  },
-  {
-   "step": 41,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b219/js/skall.js"
-   },
-   "ok": true,
-   "ti": 149409,
-   "js": {
-    "sid": "FWAaD89SimV1qtC_0",
-    "ents": [
-     {
-      "id": "PJbmAwraobNK.bottom",
-      "start": "PJbmAwraobNK.bottom.start",
-      "end": "PJbmAwraobNK.bottom.end",
-      "line": [
-       [
-        0,
-        0
-       ],
-       [
-        27.0148,
-        0
-       ]
-      ],
-      "c_isConstruction": false
-     },
-     {
-      "id": "PJbmAwraobNK.top",
-      "start": "PJbmAwraobNK.top.start",
-      "end": "PJbmAwraobNK.top.end",
-      "line": [
-       [
-        0,
-        20.2393
-       ],
-       [
-        25.0148,
-        20.2393
-       ]
-      ],
-      "c_isConstruction": false
-     },
-     {
-      "id": "PJbmAwraobNK.left",
-      "start": "PJbmAwraobNK.left.start",
-      "end": "PJbmAwraobNK.left.end",
-      "line": [
-       [
-        0,
-        0
-       ],
-       [
-        0,
-        20.2393
-       ]
-      ],
-      "c_isConstruction": false
-     },
-     {
-      "id": "PJbmAwraobNK.right",
-      "start": "PJbmAwraobNK.right.start",
-      "end": "PJbmAwraobNK.right.end",
-      "line": [
-       [
-        27.0148,
-        0
-       ],
-       [
-        27.0148,
-        18.2393
-       ]
-      ],
-      "c_isConstruction": false
-     },
-     {
-      "id": "F5FcNsffAtlr.0.visualSharp",
-      "start": null,
-      "end": null,
-      "xy": [
-       27.0148,
-       20.2393
-      ],
-      "c_isConstruction": false
-     },
-     {
-      "id": "F5FcNsffAtlr.0.filletArc",
-      "start": "F5FcNsffAtlr.0.filletArc.start",
-      "end": "F5FcNsffAtlr.0.filletArc.end",
-      "g": {
-       "_serializedByteLength": 0,
-       "radius": 0.002,
-       "xCenter": 0.0250148,
-       "yCenter": 0.0182393,
-       "xDir": 1,
-       "yDir": 0
-      },
-      "kind": "qE",
-      "params": [
-       0,
-       1.5707963267948897
-      ],
-      "c_isConstruction": false
-     }
-    ],
-    "cons": [
-     {
-      "name": "COINCIDENT",
-      "id": "PJbmAwraobNK.firstSnap0",
-      "props": {
-       "constraintType": 1,
-       "direction": 0,
-       "id": "PJbmAwraobNK.firstSnap0",
-       "entityId": "PJbmAwraobNK.firstSnap0",
-       "name": "COINCIDENT",
-       "value": null
-      }
-     },
-     {
-      "name": "PERPENDICULAR",
-      "id": "PJbmAwraobNK.perpendicular",
-      "props": {
-       "constraintType": 5,
-       "direction": 0,
-       "id": "PJbmAwraobNK.perpendicular",
-       "entityId": "PJbmAwraobNK.perpendicular",
-       "name": "PERPENDICULAR",
-       "value": null
-      }
-     },
-     {
-      "name": "PARALLEL",
-      "id": "PJbmAwraobNK.parallel.1",
-      "props": {
-       "constraintType": 2,
-       "direction": 0,
-       "id": "PJbmAwraobNK.parallel.1",
-       "entityId": "PJbmAwraobNK.parallel.1",
-       "name": "PARALLEL",
-       "value": null
-      }
-     },
-     {
-      "name": "PARALLEL",
-      "id": "PJbmAwraobNK.parallel.2",
-      "props": {
-       "constraintType": 2,
-       "direction": 0,
-       "id": "PJbmAwraobNK.parallel.2",
-       "entityId": "PJbmAwraobNK.parallel.2",
-       "name": "PARALLEL",
-       "value": null
-      }
-     },
-     {
-      "name": "HORIZONTAL",
-      "id": "PJbmAwraobNK.horizontal",
-      "props": {
-       "constraintType": 4,
-       "direction": 0,
-       "id": "PJbmAwraobNK.horizontal",
-       "entityId": "PJbmAwraobNK.horizontal",
-       "name": "HORIZONTAL",
-       "value": null
-      }
-     },
-     {
-      "name": "COINCIDENT",
-      "id": "PJbmAwraobNK.corner0",
-      "props": {
-       "constraintType": 1,
-       "direction": 0,
-       "id": "PJbmAwraobNK.corner0",
-       "entityId": "PJbmAwraobNK.corner0",
-       "name": "COINCIDENT",
-       "value": null
-      }
-     },
-     {
-      "name": "COINCIDENT",
-      "id": "PJbmAwraobNK.corner1",
-      "props": {
-       "constraintType": 1,
-       "direction": 0,
-       "id": "PJbmAwraobNK.corner1",
-       "entityId": "PJbmAwraobNK.corner1",
-       "name": "COINCIDENT",
-       "value": null
-      }
-     },
-     {
-      "name": "COINCIDENT",
-      "id": "PJbmAwraobNK.corner2",
-      "props": {
-       "constraintType": 1,
-       "direction": 0,
-       "id": "PJbmAwraobNK.corner2",
-       "entityId": "PJbmAwraobNK.corner2",
-       "name": "COINCIDENT",
-       "value": null
-      }
-     },
-     {
-      "name": "COINCIDENT",
-      "id": "F5FcNsffAtlr.0.visualSharp.coincidentB",
-      "props": {
-       "constraintType": 1,
-       "direction": 0,
-       "id": "F5FcNsffAtlr.0.visualSharp.coincidentB",
-       "entityId": "F5FcNsffAtlr.0.visualSharp.coincidentB",
-       "name": "COINCIDENT",
-       "value": null
-      }
-     },
-     {
-      "name": "COINCIDENT",
-      "id": "F5FcNsffAtlr.0.visualSharp.coincident",
-      "props": {
-       "constraintType": 1,
-       "direction": 0,
-       "id": "F5FcNsffAtlr.0.visualSharp.coincident",
-       "entityId": "F5FcNsffAtlr.0.visualSharp.coincident",
-       "name": "COINCIDENT",
-       "value": null
-      }
-     },
-     {
-      "name": "COINCIDENT",
-      "id": "F5FcNsffAtlr.0.filletArc.startSnap",
-      "props": {
-       "constraintType": 1,
-       "direction": 0,
-       "id": "F5FcNsffAtlr.0.filletArc.startSnap",
-       "entityId": "F5FcNsffAtlr.0.filletArc.startSnap",
-       "name": "COINCIDENT",
-       "value": null
-      }
-     },
-     {
-      "name": "COINCIDENT",
-      "id": "F5FcNsffAtlr.0.filletArc.endSnap",
-      "props": {
-       "constraintType": 1,
-       "direction": 0,
-       "id": "F5FcNsffAtlr.0.filletArc.endSnap",
-       "entityId": "F5FcNsffAtlr.0.filletArc.endSnap",
-       "name": "COINCIDENT",
-       "value": null
-      }
-     },
-     {
-      "name": "TANGENT",
-      "id": "F5FcNsffAtlr.0.tangentA",
-      "props": {
-       "constraintType": 9,
-       "direction": 0,
-       "id": "F5FcNsffAtlr.0.tangentA",
-       "entityId": "F5FcNsffAtlr.0.tangentA",
-       "name": "TANGENT",
-       "value": null
-      }
-     },
-     {
-      "name": "TANGENT",
-      "id": "F5FcNsffAtlr.0.tangentB",
-      "props": {
-       "constraintType": 9,
-       "direction": 0,
-       "id": "F5FcNsffAtlr.0.tangentB",
-       "entityId": "F5FcNsffAtlr.0.tangentB",
-       "name": "TANGENT",
-       "value": null
-      }
-     },
-     {
-      "name": "RADIUS",
-      "id": "F5FcNsffAtlr.0.radius",
-      "props": {
-       "constraintType": 14,
-       "direction": 0,
-       "id": "F5FcNsffAtlr.0.radius",
-       "entityId": "F5FcNsffAtlr.0.radius",
-       "name": "RADIUS",
-       "value": {
-        "_serializedByteLength": 0,
-        "nodeId": "MFkwtt2JNF8y0YeSa",
-        "sourceParseTreeNodes": {},
-        "hasUserCode": false,
-        "parameterId": "length",
-        "libraryRelationType": 0,
-        "parameterName": "",
-        "units": "millimeter",
-        "value": 2,
-        "expression": "2 mm",
-        "isInteger": false
-       },
-       "parameterId": "length",
-       "radiusDisplay": 1
-      }
-     }
-    ]
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": {
-     "title": "Sketch 1",
-     "titleState": "ok",
-     "kind": "sketch",
-     "tabs": [],
-     "fields": [
-      {
-       "label": "Sketch plane",
-       "kind": "query",
-       "items": [
-        "Top plane"
-       ],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Disable imprinting",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Sketch 1",
-      "titleState": "ok",
-      "kind": "sketch",
-      "tabs": [],
-      "fields": [
-       {
-        "label": "Sketch plane",
-        "kind": "query",
-        "items": [
-         "Top plane"
-        ],
-        "active": false,
-        "state": "ok"
-       },
-       {
-        "label": "Disable imprinting",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "enabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Sketch 1"
-    },
-    "parts": [],
-    "partsHeading": "Parts (0)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": {
-     "tool": null,
-     "entities": [
-      "arc",
-      "line",
-      "line",
-      "line",
-      "line",
-      "point"
-     ],
-     "constraints": [
-      "COINCIDENT",
-      "COINCIDENT",
-      "COINCIDENT",
-      "COINCIDENT",
-      "COINCIDENT",
-      "COINCIDENT",
-      "COINCIDENT",
-      "COINCIDENT",
-      "HORIZONTAL",
-      "PARALLEL",
-      "PARALLEL",
-      "PERPENDICULAR",
-      "TANGENT",
-      "TANGENT"
-     ],
-     "dimensions": [
-      {
-       "kind": "RADIUS",
-       "value": 2,
-       "expression": "2 mm"
-      }
-     ],
-     "geometry": [
-      {
-       "kind": "line",
-       "points": [
-        [
-         0,
-         0
-        ],
-        [
-         27.0148,
-         0
-        ]
-       ]
-      },
-      {
-       "kind": "line",
-       "points": [
-        [
-         0,
-         20.2393
-        ],
-        [
-         25.0148,
-         20.2393
-        ]
-       ]
-      },
-      {
-       "kind": "line",
-       "points": [
-        [
-         0,
-         0
-        ],
-        [
-         0,
-         20.2393
-        ]
-       ]
-      },
-      {
-       "kind": "line",
-       "points": [
-        [
-         27.0148,
-         0
-        ],
-        [
-         27.0148,
-         18.2393
-        ]
-       ]
-      },
-      {
-       "kind": "point",
-       "points": [
-        [
-         27.0148,
-         20.2393
-        ]
-       ]
-      },
-      {
-       "kind": "arc",
-       "points": [
-        [
-         25.0148,
-         18.2393
-        ],
-        [
-         27.0148,
-         18.2393
-        ],
-        [
-         25.0148,
-         20.2393
-        ]
-       ],
-       "radius": 2
-      }
-     ]
-    },
-    "drawing": null,
-    "camera": {
-     "direction": [
-      0,
-      0,
-      -1
-     ],
-     "up": [
-      0,
-      1,
-      0
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      0,
-      0,
-      227.562
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 151228,
-   "te": 151228
-  },
-  {
-   "step": 42,
+   "step": 38,
    "do": {
     "do": "shot",
     "name": "end"

@@ -1965,240 +1965,27 @@
     "measure": null
    },
    "t": 60171,
-   "te": 60171
+   "te": 60171,
+   "liveRead": [
+    {
+     "read": "ddlist",
+     "result": {
+      "rows": [
+       [
+        "Blind",
+        "osx-select-choices-row os-select-choices-row active ng-star-inserted"
+       ],
+       [
+        "Up to entity",
+        "osx-select-choices-row os-select-choices-row ng-star-inserted"
+       ]
+      ]
+     }
+    }
+   ]
   },
   {
    "step": 10,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b91/ddlist.js"
-   },
-   "ok": true,
-   "ti": 60171,
-   "js": {
-    "rows": [
-     [
-      "Blind",
-      "osx-select-choices-row os-select-choices-row active ng-star-inserted"
-     ],
-     [
-      "Up to entity",
-      "osx-select-choices-row os-select-choices-row ng-star-inserted"
-     ]
-    ]
-   },
-   "state": {
-    "focus": {
-     "kind": "field",
-     "tag": "input",
-     "label": "End type",
-     "text": "",
-     "selection": [
-      0,
-      0
-     ],
-     "all": false,
-     "dialog": "Move face 1"
-    },
-    "dialog": {
-     "title": "Move face 1",
-     "titleState": "ok",
-     "kind": "feature",
-     "tabs": [],
-     "fields": [
-      {
-       "label": "Faces to move",
-       "kind": "query",
-       "items": [
-        "Face of Extrude 1"
-       ],
-       "active": true,
-       "state": "ok"
-      },
-      {
-       "label": null,
-       "kind": "enum",
-       "text": "Offset",
-       "state": "ok"
-      },
-      {
-       "label": "End type",
-       "kind": "enum",
-       "text": "Blind",
-       "state": "ok"
-      },
-      {
-       "label": "Distance",
-       "kind": "number",
-       "text": "5 mm",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Reapply fillet",
-       "kind": "boolean",
-       "checked": true,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Move face 1",
-      "titleState": "ok",
-      "kind": "feature",
-      "tabs": [],
-      "fields": [
-       {
-        "label": "Faces to move",
-        "kind": "query",
-        "items": [
-         "Face of Extrude 1"
-        ],
-        "active": true,
-        "state": "ok"
-       },
-       {
-        "label": null,
-        "kind": "enum",
-        "text": "Offset",
-        "state": "ok"
-       },
-       {
-        "label": "End type",
-        "kind": "enum",
-        "text": "Blind",
-        "state": "ok"
-       },
-       {
-        "label": "Distance",
-        "kind": "number",
-        "text": "5 mm",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Reapply fillet",
-        "kind": "boolean",
-        "checked": true,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "enabled"
-     }
-    ],
-    "panels": null,
-    "list": {
-     "kind": "dropdown",
-     "rows": [
-      "Blind",
-      "Up to entity"
-     ],
-     "highlighted": 0,
-     "disabled": []
-    },
-    "selection": {
-     "count": 1,
-     "items": [
-      {
-       "kind": "FACE",
-       "owner": "Part 1",
-       "id": "JHK"
-      }
-     ]
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": true,
-       "hidden": false,
-       "cls": "related-highlight"
-      },
-      {
-       "name": "Move face 1",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Move face 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 62124,
-   "te": 62124
-  },
-  {
-   "step": 11,
    "do": {
     "do": "shot",
     "name": "endtypes"
@@ -2417,7 +2204,7 @@
    "te": 64240
   },
   {
-   "step": 12,
+   "step": 11,
    "do": {
     "do": "key",
     "key": "Escape"
@@ -2636,7 +2423,7 @@
    "te": 67694
   },
   {
-   "step": 13,
+   "step": 12,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -2844,1013 +2631,394 @@
     "measure": null
    },
    "t": 70230,
-   "te": 70230
-  },
-  {
-   "step": 14,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b61/js/errdump.js"
-   },
-   "ok": true,
-   "ti": 70230,
-   "js": [
-    [
-     "svg",
-     "[object SVGAnimatedString]",
-     "",
-     "",
-     53,
-     286
-    ]
-   ],
-   "state": {
-    "focus": {
-     "kind": "field",
-     "tag": "input",
-     "label": "End type",
-     "text": "",
-     "selection": [
-      0,
-      0
-     ],
-     "all": false,
-     "dialog": "Move face 1"
+   "te": 70230,
+   "liveRead": [
+    {
+     "read": "errdump",
+     "result": [
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       53,
+       286
+      ]
+     ]
     },
-    "dialog": {
-     "title": "Move face 1",
-     "titleState": "ok",
-     "kind": "feature",
-     "tabs": [],
-     "fields": [
-      {
-       "label": "Faces to move",
-       "kind": "query",
-       "items": [
+    {
+     "read": "dlgdom",
+     "result": {
+      "text": "Move face 1 Faces to move Face of Extrude 1 \u00d7 Offset End type Blind Distance Reapply fillet",
+      "arr": [],
+      "items": [
+       [
+        "div",
+        "ns-dialog-title-container",
+        "Move face 1"
+       ],
+       [
+        "span",
+        "ns-dialog-title",
+        "Move face 1"
+       ],
+       [
+        "div",
+        "os-parameter-list-item os-param-fill-both-columns os-param-requires-margin ng-st",
+        "Faces to move Face of Extrude 1 \u00d7"
+       ],
+       [
+        "osx-query-list-parameter",
+        "ng-star-inserted",
+        "Faces to move Face of Extrude 1 \u00d7"
+       ],
+       [
+        "div",
+        "os-param-wrapper os-param-query-list-container os-param-container ng-star-insert",
+        "Faces to move Face of Extrude 1 \u00d7"
+       ],
+       [
+        "div",
+        "os-row os-grow ng-star-inserted",
+        "Faces to move Face of Extrude 1 \u00d7"
+       ],
+       [
+        "div",
+        "os-param-query-list os-param-selection-list os-grow os-param-query-list-resize o",
+        "Faces to move Face of Extrude 1 \u00d7"
+       ],
+       [
+        "div",
+        "os-param-query-list-header",
+        "Faces to move"
+       ],
+       [
+        "label",
+        "os-param-query-list-label os-grow os-param-query-list-small-label",
+        "Faces to move"
+       ],
+       [
+        "ul",
+        "os-param-list-container",
+        "Face of Extrude 1 \u00d7"
+       ],
+       [
+        "li",
+        "os-param-selection-list-entry ng-star-inserted",
+        "Face of Extrude 1 \u00d7"
+       ],
+       [
+        "span",
+        "os-selection-item-line",
         "Face of Extrude 1"
        ],
-       "active": true,
-       "state": "ok"
-      },
-      {
-       "label": null,
-       "kind": "enum",
-       "text": "Offset",
-       "state": "ok"
-      },
-      {
-       "label": "End type",
-       "kind": "enum",
-       "text": "Blind",
-       "state": "ok"
-      },
-      {
-       "label": "Distance",
-       "kind": "number",
-       "text": "5 mm",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Reapply fillet",
-       "kind": "boolean",
-       "checked": true,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Move face 1",
-      "titleState": "ok",
-      "kind": "feature",
-      "tabs": [],
-      "fields": [
-       {
-        "label": "Faces to move",
-        "kind": "query",
-        "items": [
-         "Face of Extrude 1"
-        ],
-        "active": true,
-        "state": "ok"
-       },
-       {
-        "label": null,
-        "kind": "enum",
-        "text": "Offset",
-        "state": "ok"
-       },
-       {
-        "label": "End type",
-        "kind": "enum",
-        "text": "Blind",
-        "state": "ok"
-       },
-       {
-        "label": "Distance",
-        "kind": "number",
-        "text": "5 mm",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Reapply fillet",
-        "kind": "boolean",
-        "checked": true,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "enabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 1,
-     "items": [
-      {
-       "kind": "FACE",
-       "owner": "Part 1",
-       "id": "JHK"
-      }
-     ]
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": true,
-       "hidden": false,
-       "cls": "related-highlight"
-      },
-      {
-       "name": "Move face 1",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Move face 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 72079,
-   "te": 72079
-  },
-  {
-   "step": 15,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b87/dlgdom.js"
-   },
-   "ok": true,
-   "ti": 72080,
-   "js": {
-    "text": "Move face 1 Faces to move Face of Extrude 1 \u00d7 Offset End type Blind Distance Reapply fillet",
-    "arr": [],
-    "items": [
-     [
-      "div",
-      "ns-dialog-title-container",
-      "Move face 1"
-     ],
-     [
-      "span",
-      "ns-dialog-title",
-      "Move face 1"
-     ],
-     [
-      "div",
-      "os-parameter-list-item os-param-fill-both-columns os-param-requires-margin ng-st",
-      "Faces to move Face of Extrude 1 \u00d7"
-     ],
-     [
-      "osx-query-list-parameter",
-      "ng-star-inserted",
-      "Faces to move Face of Extrude 1 \u00d7"
-     ],
-     [
-      "div",
-      "os-param-wrapper os-param-query-list-container os-param-container ng-star-insert",
-      "Faces to move Face of Extrude 1 \u00d7"
-     ],
-     [
-      "div",
-      "os-row os-grow ng-star-inserted",
-      "Faces to move Face of Extrude 1 \u00d7"
-     ],
-     [
-      "div",
-      "os-param-query-list os-param-selection-list os-grow os-param-query-list-resize o",
-      "Faces to move Face of Extrude 1 \u00d7"
-     ],
-     [
-      "div",
-      "os-param-query-list-header",
-      "Faces to move"
-     ],
-     [
-      "label",
-      "os-param-query-list-label os-grow os-param-query-list-small-label",
-      "Faces to move"
-     ],
-     [
-      "ul",
-      "os-param-list-container",
-      "Face of Extrude 1 \u00d7"
-     ],
-     [
-      "li",
-      "os-param-selection-list-entry ng-star-inserted",
-      "Face of Extrude 1 \u00d7"
-     ],
-     [
-      "span",
-      "os-selection-item-line",
-      "Face of Extrude 1"
-     ],
-     [
-      "span",
-      "os-param-query-list-entry-text",
-      "Face of Extrude 1"
-     ],
-     [
-      "span",
-      "os-param-selection-list-entry-delete ng-star-inserted",
-      "\u00d7"
-     ],
-     [
-      "div",
-      "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
-      "Offset"
-     ],
-     [
-      "osx-enum-parameter",
-      "ng-star-inserted",
-      "Offset"
-     ],
-     [
-      "span",
-      "os-param-wrapper os-param-select ng-star-inserted",
-      "Offset"
-     ],
-     [
-      "div",
-      "select-container-wrapper",
-      "Offset"
-     ],
-     [
-      "osx-select",
-      "select-input",
-      "Offset"
-     ],
-     [
-      "div",
-      "osx-select-container os-select-container osx-select-bootstrap os-select-bootstra",
-      "Offset"
-     ],
-     [
-      "div",
-      "osx-select-match os-select-match",
-      "Offset"
-     ],
-     [
-      "span",
-      "btn btn-secondary form-control osx-select-toggle os-select-toggle",
-      "Offset"
-     ],
-     [
-      "span",
-      "os-select-match-text float-start ng-star-inserted",
-      "Offset"
-     ],
-     [
-      "span",
-      "",
-      "Offset"
-     ],
-     [
-      "div",
-      "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
-      "End type Blind"
-     ],
-     [
-      "osx-enum-parameter",
-      "ng-star-inserted",
-      "End type Blind"
-     ],
-     [
-      "span",
-      "os-param-wrapper os-param-select ng-star-inserted",
-      "End type Blind"
-     ],
-     [
-      "label",
-      "os-param-label ng-star-inserted",
-      "End type"
-     ],
-     [
-      "span",
-      "",
-      "End type"
-     ],
-     [
-      "div",
-      "select-container-wrapper",
-      "Blind"
-     ],
-     [
-      "osx-select",
-      "select-input",
-      "Blind"
-     ],
-     [
-      "div",
-      "osx-select-container os-select-container osx-select-bootstrap os-select-bootstra",
-      "Blind"
-     ],
-     [
-      "div",
-      "osx-select-match os-select-match btn-default-focus",
-      "Blind"
-     ],
-     [
-      "span",
-      "btn btn-secondary form-control osx-select-toggle os-select-toggle",
-      "Blind"
-     ],
-     [
-      "span",
-      "os-select-match-text float-start ng-star-inserted",
-      "Blind"
-     ],
-     [
-      "span",
-      "",
-      "Blind"
-     ],
-     [
-      "div",
-      "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
-      "Distance"
-     ],
-     [
-      "osx-quantity-parameter",
-      "ng-star-inserted",
-      "Distance"
-     ],
-     [
-      "div",
-      "os-param-wrapper os-param-container ng-star-inserted",
-      "Distance"
-     ],
-     [
-      "label",
-      "os-param-label ng-star-inserted",
-      "Distance"
-     ],
-     [
-      "span",
-      "",
-      "Distance"
-     ],
-     [
-      "osx-parameter-group",
-      "ng-star-inserted",
-      "Reapply fillet"
-     ],
-     [
-      "div",
-      "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
-      "Reapply fillet"
-     ],
-     [
-      "osx-boolean-parameter",
-      "ng-star-inserted",
-      "Reapply fillet"
-     ],
-     [
-      "div",
-      "os-param-wrapper os-param-container ng-star-inserted",
-      "Reapply fillet"
-     ],
-     [
-      "span",
-      "os-param-checkbox-label ng-star-inserted",
-      "Reapply fillet"
-     ]
-    ]
-   },
-   "state": {
-    "focus": {
-     "kind": "field",
-     "tag": "input",
-     "label": "End type",
-     "text": "",
-     "selection": [
-      0,
-      0
-     ],
-     "all": false,
-     "dialog": "Move face 1"
-    },
-    "dialog": {
-     "title": "Move face 1",
-     "titleState": "ok",
-     "kind": "feature",
-     "tabs": [],
-     "fields": [
-      {
-       "label": "Faces to move",
-       "kind": "query",
-       "items": [
+       [
+        "span",
+        "os-param-query-list-entry-text",
         "Face of Extrude 1"
        ],
-       "active": true,
-       "state": "ok"
-      },
-      {
-       "label": null,
-       "kind": "enum",
-       "text": "Offset",
-       "state": "ok"
-      },
-      {
-       "label": "End type",
-       "kind": "enum",
-       "text": "Blind",
-       "state": "ok"
-      },
-      {
-       "label": "Distance",
-       "kind": "number",
-       "text": "5 mm",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Reapply fillet",
-       "kind": "boolean",
-       "checked": true,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Move face 1",
-      "titleState": "ok",
-      "kind": "feature",
-      "tabs": [],
-      "fields": [
-       {
-        "label": "Faces to move",
-        "kind": "query",
-        "items": [
-         "Face of Extrude 1"
-        ],
-        "active": true,
-        "state": "ok"
-       },
-       {
-        "label": null,
-        "kind": "enum",
-        "text": "Offset",
-        "state": "ok"
-       },
-       {
-        "label": "End type",
-        "kind": "enum",
-        "text": "Blind",
-        "state": "ok"
-       },
-       {
-        "label": "Distance",
-        "kind": "number",
-        "text": "5 mm",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Reapply fillet",
-        "kind": "boolean",
-        "checked": true,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "enabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 1,
-     "items": [
-      {
-       "kind": "FACE",
-       "owner": "Part 1",
-       "id": "JHK"
-      }
-     ]
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": true,
-       "hidden": false,
-       "cls": "related-highlight"
-      },
-      {
-       "name": "Move face 1",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Move face 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 74001,
-   "te": 74001
-  },
-  {
-   "step": 16,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b37/js/tip.js"
-   },
-   "ok": true,
-   "ti": 74001,
-   "js": {
-    "tips": [
-     "Assembly 1",
-     "start empty",
-     "start empty Copy 10",
-     "start empty Copy 9",
-     "start empty Copy 8",
-     "start empty Copy 7",
-     "start empty Copy 6",
-     "start empty Copy 5",
-     "start empty Copy 4",
-     "start empty Copy 3",
-     "start empty Copy 2",
-     "start empty Copy 1",
-     "start block",
-     "start block Copy 8",
-     "start block Copy 7",
-     "start block Copy 6",
-     "start block Copy 5",
-     "start block Copy 4",
-     "start block Copy 3",
-     "start block Copy 2",
-     "start block Copy 1",
-     "start vars",
-     "start block-broken",
-     "start live1866",
-     "start pin-block",
-     "start pin-block asm",
-     "start pin-block asm Copy 1 Drawing 1",
-     "start pin-block-apart asm",
-     "audit 1943 FS",
-     "audit 1943 parts",
-     "audit 1943 sub",
-     "audit 1943",
-     "start config-blocks",
-     "start two-blocks asm",
-     "start two-blocks asm Copy 2",
-     "start two-blocks asm Copy 1",
-     "Sketch audit 1969",
-     "hole 1987 A",
-     "cyl probe 1989",
-     "audit 1990",
-     "frames 1989 c1",
-     "frames 1989 c2",
-     "frames 1989 c3",
-     "frames 1989 c4",
-     "frames 1989 c5",
-     "deleted creator 1993",
-     "block 1995",
-     "start sm-sketch",
-     "start plate (ui)",
-     "start plate",
-     "start hole-plate",
-     "start overlap",
-     "start config-blocks asm",
-     "live2 2233 case 1",
-     "live2 2233 case 2",
-     "live2 2233 case 3",
-     "live2 2233 case r6",
-     "live2 2233 case r10",
-     "live2 2233 case r50",
-     "Feature Studio 1",
-     "start frame-L",
-     "start frame-drawing",
-     "start pin",
-     "start hole-sketch",
-     "start surfaces",
-     "start surfaces Copy 1",
-     "start curves",
-     "start curves Copy 1",
-     "start frame-l",
-     "start sm-box",
-     "start bracket",
-     "start plate-bend",
-     "start boss-block",
-     "Part Studio 1",
-     "Part Studio 1 Copy 2",
-     "Part 1 Drawing 1 (1)",
-     "Part Studio 1 Copy 1",
-     "Part 1 Drawing 1",
-     "start hole-types-plate",
-     "q flat ops",
-     "start chamfer-fillet-block-drawing",
-     "start cylinder-drawing",
-     "start wrap-cylinder",
-     "start loft-guides",
-     "start measure-ties",
-     "start ridge",
-     "start up-to-next",
-     "start pin-block-holes",
-     "start pin-block-holes asm",
-     "start pin-block-holes asm Copy 1",
-     "start maker-plate",
-     "start maker-plate Copy 1",
-     "start spline-fillet-asm",
-     "start spline-fillet-asm asm",
-     "start spline-fillet-asm asm Copy 1",
-     "CAD Imports",
-     "start block-fillet",
-     "start curves-fillet",
-     "start measure-matrix Copy 1",
-     "start measure-matrix",
-     "start hole-gap-plates",
-     "start two-blocks"
-    ],
-    "msgs": [],
-    "head": [
-     [
-      "ns-dialog-header",
-      "",
-      "Move face 1"
-     ],
-     [
-      "os-param-query-list-header",
-      "",
-      "Faces to move"
-     ]
-    ],
-    "rows": [
-     [
-      "Sketch 1",
-      "",
-      "os-list-item ns-user-feature ns-list-item-hidden"
-     ]
-    ],
-    "bubbles": []
-   },
-   "state": {
-    "focus": {
-     "kind": "field",
-     "tag": "input",
-     "label": "End type",
-     "text": "",
-     "selection": [
-      0,
-      0
-     ],
-     "all": false,
-     "dialog": "Move face 1"
-    },
-    "dialog": {
-     "title": "Move face 1",
-     "titleState": "ok",
-     "kind": "feature",
-     "tabs": [],
-     "fields": [
-      {
-       "label": "Faces to move",
-       "kind": "query",
-       "items": [
-        "Face of Extrude 1"
+       [
+        "span",
+        "os-param-selection-list-entry-delete ng-star-inserted",
+        "\u00d7"
        ],
-       "active": true,
-       "state": "ok"
-      },
-      {
-       "label": null,
-       "kind": "enum",
-       "text": "Offset",
-       "state": "ok"
-      },
-      {
-       "label": "End type",
-       "kind": "enum",
-       "text": "Blind",
-       "state": "ok"
-      },
-      {
-       "label": "Distance",
-       "kind": "number",
-       "text": "5 mm",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Reapply fillet",
-       "kind": "boolean",
-       "checked": true,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Move face 1",
-      "titleState": "ok",
-      "kind": "feature",
-      "tabs": [],
-      "fields": [
-       {
-        "label": "Faces to move",
-        "kind": "query",
-        "items": [
-         "Face of Extrude 1"
-        ],
-        "active": true,
-        "state": "ok"
-       },
-       {
-        "label": null,
-        "kind": "enum",
-        "text": "Offset",
-        "state": "ok"
-       },
-       {
-        "label": "End type",
-        "kind": "enum",
-        "text": "Blind",
-        "state": "ok"
-       },
-       {
-        "label": "Distance",
-        "kind": "number",
-        "text": "5 mm",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Reapply fillet",
-        "kind": "boolean",
-        "checked": true,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "enabled"
+       [
+        "div",
+        "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
+        "Offset"
+       ],
+       [
+        "osx-enum-parameter",
+        "ng-star-inserted",
+        "Offset"
+       ],
+       [
+        "span",
+        "os-param-wrapper os-param-select ng-star-inserted",
+        "Offset"
+       ],
+       [
+        "div",
+        "select-container-wrapper",
+        "Offset"
+       ],
+       [
+        "osx-select",
+        "select-input",
+        "Offset"
+       ],
+       [
+        "div",
+        "osx-select-container os-select-container osx-select-bootstrap os-select-bootstra",
+        "Offset"
+       ],
+       [
+        "div",
+        "osx-select-match os-select-match",
+        "Offset"
+       ],
+       [
+        "span",
+        "btn btn-secondary form-control osx-select-toggle os-select-toggle",
+        "Offset"
+       ],
+       [
+        "span",
+        "os-select-match-text float-start ng-star-inserted",
+        "Offset"
+       ],
+       [
+        "span",
+        "",
+        "Offset"
+       ],
+       [
+        "div",
+        "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
+        "End type Blind"
+       ],
+       [
+        "osx-enum-parameter",
+        "ng-star-inserted",
+        "End type Blind"
+       ],
+       [
+        "span",
+        "os-param-wrapper os-param-select ng-star-inserted",
+        "End type Blind"
+       ],
+       [
+        "label",
+        "os-param-label ng-star-inserted",
+        "End type"
+       ],
+       [
+        "span",
+        "",
+        "End type"
+       ],
+       [
+        "div",
+        "select-container-wrapper",
+        "Blind"
+       ],
+       [
+        "osx-select",
+        "select-input",
+        "Blind"
+       ],
+       [
+        "div",
+        "osx-select-container os-select-container osx-select-bootstrap os-select-bootstra",
+        "Blind"
+       ],
+       [
+        "div",
+        "osx-select-match os-select-match btn-default-focus",
+        "Blind"
+       ],
+       [
+        "span",
+        "btn btn-secondary form-control osx-select-toggle os-select-toggle",
+        "Blind"
+       ],
+       [
+        "span",
+        "os-select-match-text float-start ng-star-inserted",
+        "Blind"
+       ],
+       [
+        "span",
+        "",
+        "Blind"
+       ],
+       [
+        "div",
+        "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
+        "Distance"
+       ],
+       [
+        "osx-quantity-parameter",
+        "ng-star-inserted",
+        "Distance"
+       ],
+       [
+        "div",
+        "os-param-wrapper os-param-container ng-star-inserted",
+        "Distance"
+       ],
+       [
+        "label",
+        "os-param-label ng-star-inserted",
+        "Distance"
+       ],
+       [
+        "span",
+        "",
+        "Distance"
+       ],
+       [
+        "osx-parameter-group",
+        "ng-star-inserted",
+        "Reapply fillet"
+       ],
+       [
+        "div",
+        "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
+        "Reapply fillet"
+       ],
+       [
+        "osx-boolean-parameter",
+        "ng-star-inserted",
+        "Reapply fillet"
+       ],
+       [
+        "div",
+        "os-param-wrapper os-param-container ng-star-inserted",
+        "Reapply fillet"
+       ],
+       [
+        "span",
+        "os-param-checkbox-label ng-star-inserted",
+        "Reapply fillet"
+       ]
+      ]
      }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 1,
-     "items": [
-      {
-       "kind": "FACE",
-       "owner": "Part 1",
-       "id": "JHK"
-      }
-     ]
     },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": true,
-       "hidden": false,
-       "cls": "related-highlight"
-      },
-      {
-       "name": "Move face 1",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Move face 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 75979,
-   "te": 75979
+    {
+     "read": "tip",
+     "result": {
+      "tips": [
+       "Assembly 1",
+       "start empty",
+       "start empty Copy 10",
+       "start empty Copy 9",
+       "start empty Copy 8",
+       "start empty Copy 7",
+       "start empty Copy 6",
+       "start empty Copy 5",
+       "start empty Copy 4",
+       "start empty Copy 3",
+       "start empty Copy 2",
+       "start empty Copy 1",
+       "start block",
+       "start block Copy 8",
+       "start block Copy 7",
+       "start block Copy 6",
+       "start block Copy 5",
+       "start block Copy 4",
+       "start block Copy 3",
+       "start block Copy 2",
+       "start block Copy 1",
+       "start vars",
+       "start block-broken",
+       "start live1866",
+       "start pin-block",
+       "start pin-block asm",
+       "start pin-block asm Copy 1 Drawing 1",
+       "start pin-block-apart asm",
+       "audit 1943 FS",
+       "audit 1943 parts",
+       "audit 1943 sub",
+       "audit 1943",
+       "start config-blocks",
+       "start two-blocks asm",
+       "start two-blocks asm Copy 2",
+       "start two-blocks asm Copy 1",
+       "Sketch audit 1969",
+       "hole 1987 A",
+       "cyl probe 1989",
+       "audit 1990",
+       "frames 1989 c1",
+       "frames 1989 c2",
+       "frames 1989 c3",
+       "frames 1989 c4",
+       "frames 1989 c5",
+       "deleted creator 1993",
+       "block 1995",
+       "start sm-sketch",
+       "start plate (ui)",
+       "start plate",
+       "start hole-plate",
+       "start overlap",
+       "start config-blocks asm",
+       "live2 2233 case 1",
+       "live2 2233 case 2",
+       "live2 2233 case 3",
+       "live2 2233 case r6",
+       "live2 2233 case r10",
+       "live2 2233 case r50",
+       "Feature Studio 1",
+       "start frame-L",
+       "start frame-drawing",
+       "start pin",
+       "start hole-sketch",
+       "start surfaces",
+       "start surfaces Copy 1",
+       "start curves",
+       "start curves Copy 1",
+       "start frame-l",
+       "start sm-box",
+       "start bracket",
+       "start plate-bend",
+       "start boss-block",
+       "Part Studio 1",
+       "Part Studio 1 Copy 2",
+       "Part 1 Drawing 1 (1)",
+       "Part Studio 1 Copy 1",
+       "Part 1 Drawing 1",
+       "start hole-types-plate",
+       "q flat ops",
+       "start chamfer-fillet-block-drawing",
+       "start cylinder-drawing",
+       "start wrap-cylinder",
+       "start loft-guides",
+       "start measure-ties",
+       "start ridge",
+       "start up-to-next",
+       "start pin-block-holes",
+       "start pin-block-holes asm",
+       "start pin-block-holes asm Copy 1",
+       "start maker-plate",
+       "start maker-plate Copy 1",
+       "start spline-fillet-asm",
+       "start spline-fillet-asm asm",
+       "start spline-fillet-asm asm Copy 1",
+       "CAD Imports",
+       "start block-fillet",
+       "start curves-fillet",
+       "start measure-matrix Copy 1",
+       "start measure-matrix",
+       "start hole-gap-plates",
+       "start two-blocks"
+      ],
+      "msgs": [],
+      "head": [
+       [
+        "ns-dialog-header",
+        "",
+        "Move face 1"
+       ],
+       [
+        "os-param-query-list-header",
+        "",
+        "Faces to move"
+       ]
+      ],
+      "rows": [
+       [
+        "Sketch 1",
+        "",
+        "os-list-item ns-user-feature ns-list-item-hidden"
+       ]
+      ],
+      "bubbles": []
+     }
+    }
+   ]
   },
   {
-   "step": 17,
+   "step": 13,
    "do": {
     "do": "shot",
     "name": "closed"
@@ -4061,7 +3229,7 @@
    "te": 78176
   },
   {
-   "step": 18,
+   "step": 14,
    "do": {
     "do": "key",
     "key": "Escape"
@@ -4156,7 +3324,7 @@
    "te": 81740
   },
   {
-   "step": 19,
+   "step": 15,
    "do": {
     "do": "wait",
     "until": "ms",

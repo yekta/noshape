@@ -1306,1142 +1306,295 @@
     "measure": null
    },
    "t": 46667,
-   "te": 46667
+   "te": 46667,
+   "liveRead": [
+    {
+     "read": "dlgv",
+     "result": {
+      "open": true,
+      "text": "Linear pattern 1 Part pattern New Add Remove Intersect Entities to pattern Direction Distance Instance count Centered Second direction Skip instances",
+      "fields": [
+       {
+        "label": "Part pattern",
+        "type": "text",
+        "value": "",
+        "focused": false
+       },
+       {
+        "label": "Distance",
+        "type": "text",
+        "value": "25 mm",
+        "focused": false
+       },
+       {
+        "label": "Instance count",
+        "type": "text",
+        "value": "2",
+        "focused": false
+       },
+       {
+        "label": "Centered",
+        "type": "checkbox",
+        "value": false,
+        "focused": false
+       },
+       {
+        "label": "Second direction",
+        "type": "checkbox",
+        "value": false,
+        "focused": false
+       },
+       {
+        "label": "Skip instances",
+        "type": "checkbox",
+        "value": false,
+        "focused": false
+       }
+      ],
+      "active": [
+       "New",
+       "Entities to pattern"
+      ]
+     }
+    },
+    {
+     "read": "tip",
+     "result": {
+      "tips": [
+       "Assembly 1",
+       "start empty",
+       "start empty Copy 15",
+       "start empty Copy 14",
+       "start empty Copy 13",
+       "start empty Copy 12",
+       "start empty Copy 11",
+       "start empty Copy 10",
+       "start empty Copy 9",
+       "start empty Copy 8",
+       "start empty Copy 7",
+       "start empty Copy 6",
+       "start empty Copy 5",
+       "start empty Copy 4",
+       "start empty Copy 3",
+       "start empty Copy 2",
+       "start empty Copy 1",
+       "start block",
+       "start block Copy 10",
+       "start block Copy 9",
+       "start block Copy 8",
+       "start block Copy 7",
+       "start block Copy 6",
+       "start block Copy 5",
+       "start block Copy 4",
+       "start block Copy 3",
+       "start block Copy 2",
+       "start block Copy 1",
+       "start vars",
+       "start block-broken",
+       "start live1866",
+       "start pin-block",
+       "start pin-block asm",
+       "start pin-block-apart asm",
+       "audit 1943 FS",
+       "audit 1943 parts",
+       "audit 1943 sub",
+       "audit 1943",
+       "start config-blocks",
+       "start two-blocks asm",
+       "start two-blocks asm Copy 6",
+       "start two-blocks asm Copy 5",
+       "start two-blocks asm Copy 4",
+       "start two-blocks asm Copy 3",
+       "start two-blocks asm Copy 2",
+       "start two-blocks asm Copy 1",
+       "Sketch audit 1969",
+       "hole 1987 A",
+       "cyl probe 1989",
+       "audit 1990",
+       "frames 1989 c1",
+       "frames 1989 c2",
+       "frames 1989 c3",
+       "frames 1989 c4",
+       "frames 1989 c5",
+       "deleted creator 1993",
+       "block 1995",
+       "start sm-sketch",
+       "start plate (ui)",
+       "start plate",
+       "start hole-plate",
+       "start overlap",
+       "start overlap Copy 1",
+       "start config-blocks asm",
+       "live2 2233 case 1",
+       "live2 2233 case 2",
+       "live2 2233 case 3",
+       "live2 2233 case r6",
+       "live2 2233 case r10",
+       "live2 2233 case r50",
+       "Feature Studio 1",
+       "start frame-L",
+       "start frame-drawing",
+       "start pin",
+       "start hole-sketch",
+       "start surfaces",
+       "start surfaces Copy 1",
+       "start curves",
+       "start frame-l",
+       "start sm-box",
+       "start bracket",
+       "start plate-bend",
+       "start boss-block",
+       "Part Studio 1",
+       "start hole-types-plate",
+       "q flat ops",
+       "start chamfer-fillet-block-drawing",
+       "start cylinder-drawing",
+       "start wrap-cylinder",
+       "start loft-guides",
+       "start measure-ties",
+       "start ridge",
+       "start up-to-next",
+       "start pin-block-holes",
+       "start pin-block-holes asm",
+       "start maker-plate",
+       "start maker-plate Copy 1",
+       "start spline-fillet-asm",
+       "start spline-fillet-asm asm",
+       "CAD Imports",
+       "start block-fillet",
+       "start curves-fillet",
+       "start measure-matrix Copy 1",
+       "start measure-matrix",
+       "start measure-matrix Copy 3",
+       "start measure-matrix Copy 2",
+       "start hole-gap-plates",
+       "start two-blocks",
+       "start two-blocks-disc",
+       "start block-boss",
+       "start block-boss Copy 1"
+      ],
+      "msgs": [
+       [
+        "ns-dialog-title-container has-regen-error",
+        "Linear pattern 1"
+       ],
+       [
+        "ns-dialog-title has-regen-error",
+        "Linear pattern 1"
+       ]
+      ],
+      "head": [
+       [
+        "ns-dialog-header",
+        "",
+        "Linear pattern 1"
+       ],
+       [
+        "os-param-query-list-header",
+        "",
+        "Entities to pattern"
+       ],
+       [
+        "os-param-query-list-header",
+        "",
+        "Direction"
+       ],
+       [
+        "os-param-group-header",
+        "",
+        "Second direction"
+       ],
+       [
+        "os-param-group-header",
+        "",
+        "Skip instances"
+       ]
+      ],
+      "rows": [
+       [
+        "Sketch 1",
+        "",
+        "os-list-item ns-user-feature ns-list-item-hidden"
+       ],
+       [
+        "Sketch 2",
+        "",
+        "os-list-item ns-user-feature ns-list-item-hidden"
+       ],
+       [
+        "Linear pattern 1",
+        "",
+        "os-list-item edited selected ns-list-item-error ns-user-feature"
+       ]
+      ],
+      "bubbles": []
+     }
+    },
+    {
+     "read": "errdump",
+     "result": [
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       45,
+       121
+      ],
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       53,
+       286
+      ],
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       53,
+       338
+      ],
+      [
+       "div",
+       "os-list-item edited selected ns-list-item-error ns-user-feature",
+       "Linear pattern 1",
+       "",
+       40,
+       378
+      ],
+      [
+       "div",
+       "ns-dialog-title-container has-regen-error",
+       "Linear pattern 1",
+       "",
+       246,
+       79
+      ],
+      [
+       "span",
+       "ns-dialog-title has-regen-error",
+       "Linear pattern 1",
+       "",
+       246,
+       79
+      ],
+      [
+       "div",
+       "os-param-query-list os-param-selection-list os-grow os-param-query-list-resize os-param-qu",
+       "Entities to pattern",
+       "",
+       249,
+       169
+      ]
+     ]
+    }
+   ]
   },
   {
    "step": 7,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b29/js/dlgv.js"
-   },
-   "ok": true,
-   "ti": 46667,
-   "js": {
-    "open": true,
-    "text": "Linear pattern 1 Part pattern New Add Remove Intersect Entities to pattern Direction Distance Instance count Centered Second direction Skip instances",
-    "fields": [
-     {
-      "label": "Part pattern",
-      "type": "text",
-      "value": "",
-      "focused": false
-     },
-     {
-      "label": "Distance",
-      "type": "text",
-      "value": "25 mm",
-      "focused": false
-     },
-     {
-      "label": "Instance count",
-      "type": "text",
-      "value": "2",
-      "focused": false
-     },
-     {
-      "label": "Centered",
-      "type": "checkbox",
-      "value": false,
-      "focused": false
-     },
-     {
-      "label": "Second direction",
-      "type": "checkbox",
-      "value": false,
-      "focused": false
-     },
-     {
-      "label": "Skip instances",
-      "type": "checkbox",
-      "value": false,
-      "focused": false
-     }
-    ],
-    "active": [
-     "New",
-     "Entities to pattern"
-    ]
-   },
-   "state": {
-    "focus": {
-     "kind": "field",
-     "tag": "div",
-     "label": "Entities to pattern",
-     "dialog": "Linear pattern 1"
-    },
-    "dialog": {
-     "title": "Linear pattern 1",
-     "titleState": "error",
-     "kind": "feature",
-     "tabs": [
-      {
-       "label": "New",
-       "selected": true
-      },
-      {
-       "label": "Add",
-       "selected": false
-      },
-      {
-       "label": "Remove",
-       "selected": false
-      },
-      {
-       "label": "Intersect",
-       "selected": false
-      }
-     ],
-     "fields": [
-      {
-       "label": null,
-       "kind": "enum",
-       "text": "Part pattern",
-       "state": "ok"
-      },
-      {
-       "label": "Entities to pattern",
-       "kind": "query",
-       "items": [],
-       "active": true,
-       "state": "error"
-      },
-      {
-       "label": "Direction",
-       "kind": "query",
-       "items": [],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Distance",
-       "kind": "number",
-       "text": "25 mm",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Instance count",
-       "kind": "number",
-       "text": "2",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Centered",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Second direction",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Skip instances",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "disabled"
-    },
-    "dialogs": [
-     {
-      "title": "Linear pattern 1",
-      "titleState": "error",
-      "kind": "feature",
-      "tabs": [
-       {
-        "label": "New",
-        "selected": true
-       },
-       {
-        "label": "Add",
-        "selected": false
-       },
-       {
-        "label": "Remove",
-        "selected": false
-       },
-       {
-        "label": "Intersect",
-        "selected": false
-       }
-      ],
-      "fields": [
-       {
-        "label": null,
-        "kind": "enum",
-        "text": "Part pattern",
-        "state": "ok"
-       },
-       {
-        "label": "Entities to pattern",
-        "kind": "query",
-        "items": [],
-        "active": true,
-        "state": "error"
-       },
-       {
-        "label": "Direction",
-        "kind": "query",
-        "items": [],
-        "active": false,
-        "state": "ok"
-       },
-       {
-        "label": "Distance",
-        "kind": "number",
-        "text": "25 mm",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "Instance count",
-        "kind": "number",
-        "text": "2",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Centered",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Second direction",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Skip instances",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "disabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Linear pattern 1",
-       "state": "error",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected ns-list-item-error"
-      }
-     ],
-     "rollbackAfter": "Linear pattern 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": false,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 48562,
-   "te": 48562
-  },
-  {
-   "step": 8,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b37/js/tip.js"
-   },
-   "ok": true,
-   "ti": 48562,
-   "js": {
-    "tips": [
-     "Assembly 1",
-     "start empty",
-     "start empty Copy 15",
-     "start empty Copy 14",
-     "start empty Copy 13",
-     "start empty Copy 12",
-     "start empty Copy 11",
-     "start empty Copy 10",
-     "start empty Copy 9",
-     "start empty Copy 8",
-     "start empty Copy 7",
-     "start empty Copy 6",
-     "start empty Copy 5",
-     "start empty Copy 4",
-     "start empty Copy 3",
-     "start empty Copy 2",
-     "start empty Copy 1",
-     "start block",
-     "start block Copy 10",
-     "start block Copy 9",
-     "start block Copy 8",
-     "start block Copy 7",
-     "start block Copy 6",
-     "start block Copy 5",
-     "start block Copy 4",
-     "start block Copy 3",
-     "start block Copy 2",
-     "start block Copy 1",
-     "start vars",
-     "start block-broken",
-     "start live1866",
-     "start pin-block",
-     "start pin-block asm",
-     "start pin-block-apart asm",
-     "audit 1943 FS",
-     "audit 1943 parts",
-     "audit 1943 sub",
-     "audit 1943",
-     "start config-blocks",
-     "start two-blocks asm",
-     "start two-blocks asm Copy 6",
-     "start two-blocks asm Copy 5",
-     "start two-blocks asm Copy 4",
-     "start two-blocks asm Copy 3",
-     "start two-blocks asm Copy 2",
-     "start two-blocks asm Copy 1",
-     "Sketch audit 1969",
-     "hole 1987 A",
-     "cyl probe 1989",
-     "audit 1990",
-     "frames 1989 c1",
-     "frames 1989 c2",
-     "frames 1989 c3",
-     "frames 1989 c4",
-     "frames 1989 c5",
-     "deleted creator 1993",
-     "block 1995",
-     "start sm-sketch",
-     "start plate (ui)",
-     "start plate",
-     "start hole-plate",
-     "start overlap",
-     "start overlap Copy 1",
-     "start config-blocks asm",
-     "live2 2233 case 1",
-     "live2 2233 case 2",
-     "live2 2233 case 3",
-     "live2 2233 case r6",
-     "live2 2233 case r10",
-     "live2 2233 case r50",
-     "Feature Studio 1",
-     "start frame-L",
-     "start frame-drawing",
-     "start pin",
-     "start hole-sketch",
-     "start surfaces",
-     "start surfaces Copy 1",
-     "start curves",
-     "start frame-l",
-     "start sm-box",
-     "start bracket",
-     "start plate-bend",
-     "start boss-block",
-     "Part Studio 1",
-     "start hole-types-plate",
-     "q flat ops",
-     "start chamfer-fillet-block-drawing",
-     "start cylinder-drawing",
-     "start wrap-cylinder",
-     "start loft-guides",
-     "start measure-ties",
-     "start ridge",
-     "start up-to-next",
-     "start pin-block-holes",
-     "start pin-block-holes asm",
-     "start maker-plate",
-     "start maker-plate Copy 1",
-     "start spline-fillet-asm",
-     "start spline-fillet-asm asm",
-     "CAD Imports",
-     "start block-fillet",
-     "start curves-fillet",
-     "start measure-matrix Copy 1",
-     "start measure-matrix",
-     "start measure-matrix Copy 3",
-     "start measure-matrix Copy 2",
-     "start hole-gap-plates",
-     "start two-blocks",
-     "start two-blocks-disc",
-     "start block-boss",
-     "start block-boss Copy 1"
-    ],
-    "msgs": [
-     [
-      "ns-dialog-title-container has-regen-error",
-      "Linear pattern 1"
-     ],
-     [
-      "ns-dialog-title has-regen-error",
-      "Linear pattern 1"
-     ]
-    ],
-    "head": [
-     [
-      "ns-dialog-header",
-      "",
-      "Linear pattern 1"
-     ],
-     [
-      "os-param-query-list-header",
-      "",
-      "Entities to pattern"
-     ],
-     [
-      "os-param-query-list-header",
-      "",
-      "Direction"
-     ],
-     [
-      "os-param-group-header",
-      "",
-      "Second direction"
-     ],
-     [
-      "os-param-group-header",
-      "",
-      "Skip instances"
-     ]
-    ],
-    "rows": [
-     [
-      "Sketch 1",
-      "",
-      "os-list-item ns-user-feature ns-list-item-hidden"
-     ],
-     [
-      "Sketch 2",
-      "",
-      "os-list-item ns-user-feature ns-list-item-hidden"
-     ],
-     [
-      "Linear pattern 1",
-      "",
-      "os-list-item edited selected ns-list-item-error ns-user-feature"
-     ]
-    ],
-    "bubbles": []
-   },
-   "state": {
-    "focus": {
-     "kind": "field",
-     "tag": "div",
-     "label": "Entities to pattern",
-     "dialog": "Linear pattern 1"
-    },
-    "dialog": {
-     "title": "Linear pattern 1",
-     "titleState": "error",
-     "kind": "feature",
-     "tabs": [
-      {
-       "label": "New",
-       "selected": true
-      },
-      {
-       "label": "Add",
-       "selected": false
-      },
-      {
-       "label": "Remove",
-       "selected": false
-      },
-      {
-       "label": "Intersect",
-       "selected": false
-      }
-     ],
-     "fields": [
-      {
-       "label": null,
-       "kind": "enum",
-       "text": "Part pattern",
-       "state": "ok"
-      },
-      {
-       "label": "Entities to pattern",
-       "kind": "query",
-       "items": [],
-       "active": true,
-       "state": "error"
-      },
-      {
-       "label": "Direction",
-       "kind": "query",
-       "items": [],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Distance",
-       "kind": "number",
-       "text": "25 mm",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Instance count",
-       "kind": "number",
-       "text": "2",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Centered",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Second direction",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Skip instances",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "disabled"
-    },
-    "dialogs": [
-     {
-      "title": "Linear pattern 1",
-      "titleState": "error",
-      "kind": "feature",
-      "tabs": [
-       {
-        "label": "New",
-        "selected": true
-       },
-       {
-        "label": "Add",
-        "selected": false
-       },
-       {
-        "label": "Remove",
-        "selected": false
-       },
-       {
-        "label": "Intersect",
-        "selected": false
-       }
-      ],
-      "fields": [
-       {
-        "label": null,
-        "kind": "enum",
-        "text": "Part pattern",
-        "state": "ok"
-       },
-       {
-        "label": "Entities to pattern",
-        "kind": "query",
-        "items": [],
-        "active": true,
-        "state": "error"
-       },
-       {
-        "label": "Direction",
-        "kind": "query",
-        "items": [],
-        "active": false,
-        "state": "ok"
-       },
-       {
-        "label": "Distance",
-        "kind": "number",
-        "text": "25 mm",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "Instance count",
-        "kind": "number",
-        "text": "2",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Centered",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Second direction",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Skip instances",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "disabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Linear pattern 1",
-       "state": "error",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected ns-list-item-error"
-      }
-     ],
-     "rollbackAfter": "Linear pattern 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": false,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 50431,
-   "te": 50431
-  },
-  {
-   "step": 9,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b61/js/errdump.js"
-   },
-   "ok": true,
-   "ti": 50431,
-   "js": [
-    [
-     "svg",
-     "[object SVGAnimatedString]",
-     "",
-     "",
-     45,
-     121
-    ],
-    [
-     "svg",
-     "[object SVGAnimatedString]",
-     "",
-     "",
-     53,
-     286
-    ],
-    [
-     "svg",
-     "[object SVGAnimatedString]",
-     "",
-     "",
-     53,
-     338
-    ],
-    [
-     "div",
-     "os-list-item edited selected ns-list-item-error ns-user-feature",
-     "Linear pattern 1",
-     "",
-     40,
-     378
-    ],
-    [
-     "div",
-     "ns-dialog-title-container has-regen-error",
-     "Linear pattern 1",
-     "",
-     246,
-     79
-    ],
-    [
-     "span",
-     "ns-dialog-title has-regen-error",
-     "Linear pattern 1",
-     "",
-     246,
-     79
-    ],
-    [
-     "div",
-     "os-param-query-list os-param-selection-list os-grow os-param-query-list-resize os-param-qu",
-     "Entities to pattern",
-     "",
-     249,
-     169
-    ]
-   ],
-   "state": {
-    "focus": {
-     "kind": "field",
-     "tag": "div",
-     "label": "Entities to pattern",
-     "dialog": "Linear pattern 1"
-    },
-    "dialog": {
-     "title": "Linear pattern 1",
-     "titleState": "error",
-     "kind": "feature",
-     "tabs": [
-      {
-       "label": "New",
-       "selected": true
-      },
-      {
-       "label": "Add",
-       "selected": false
-      },
-      {
-       "label": "Remove",
-       "selected": false
-      },
-      {
-       "label": "Intersect",
-       "selected": false
-      }
-     ],
-     "fields": [
-      {
-       "label": null,
-       "kind": "enum",
-       "text": "Part pattern",
-       "state": "ok"
-      },
-      {
-       "label": "Entities to pattern",
-       "kind": "query",
-       "items": [],
-       "active": true,
-       "state": "error"
-      },
-      {
-       "label": "Direction",
-       "kind": "query",
-       "items": [],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Distance",
-       "kind": "number",
-       "text": "25 mm",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Instance count",
-       "kind": "number",
-       "text": "2",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Centered",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Second direction",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Skip instances",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "disabled"
-    },
-    "dialogs": [
-     {
-      "title": "Linear pattern 1",
-      "titleState": "error",
-      "kind": "feature",
-      "tabs": [
-       {
-        "label": "New",
-        "selected": true
-       },
-       {
-        "label": "Add",
-        "selected": false
-       },
-       {
-        "label": "Remove",
-        "selected": false
-       },
-       {
-        "label": "Intersect",
-        "selected": false
-       }
-      ],
-      "fields": [
-       {
-        "label": null,
-        "kind": "enum",
-        "text": "Part pattern",
-        "state": "ok"
-       },
-       {
-        "label": "Entities to pattern",
-        "kind": "query",
-        "items": [],
-        "active": true,
-        "state": "error"
-       },
-       {
-        "label": "Direction",
-        "kind": "query",
-        "items": [],
-        "active": false,
-        "state": "ok"
-       },
-       {
-        "label": "Distance",
-        "kind": "number",
-        "text": "25 mm",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "Instance count",
-        "kind": "number",
-        "text": "2",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Centered",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Second direction",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Skip instances",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "disabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Linear pattern 1",
-       "state": "error",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected ns-list-item-error"
-      }
-     ],
-     "rollbackAfter": "Linear pattern 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": false,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 52275,
-   "te": 52275
-  },
-  {
-   "step": 10,
    "do": {
     "do": "shot",
     "name": "part-type"
@@ -2728,7 +1881,7 @@
    "te": 54328
   },
   {
-   "step": 11,
+   "step": 8,
    "do": {
     "do": "click",
     "on": {
@@ -3006,7 +2159,7 @@
    "te": 59014
   },
   {
-   "step": 12,
+   "step": 9,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -3268,1083 +2421,302 @@
     "measure": null
    },
    "t": 62348,
-   "te": 62348
-  },
-  {
-   "step": 13,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b29/js/dlgv.js"
-   },
-   "ok": true,
-   "ti": 62348,
-   "js": {
-    "open": true,
-    "text": "Linear pattern 1 Feature pattern Features to pattern Direction Distance Instance count Centered Second direction Reapply features Skip instances",
-    "fields": [
-     {
-      "label": "Feature pattern",
-      "type": "text",
-      "value": "",
-      "focused": false
-     },
-     {
-      "label": "Distance",
-      "type": "text",
-      "value": "25 mm",
-      "focused": false
-     },
-     {
-      "label": "Instance count",
-      "type": "text",
-      "value": "2",
-      "focused": false
-     },
-     {
-      "label": "Centered",
-      "type": "checkbox",
-      "value": false,
-      "focused": false
-     },
-     {
-      "label": "Second direction",
-      "type": "checkbox",
-      "value": false,
-      "focused": false
-     },
-     {
-      "label": "Reapply features",
-      "type": "checkbox",
-      "value": false,
-      "focused": false
-     },
-     {
-      "label": "Skip instances",
-      "type": "checkbox",
-      "value": false,
-      "focused": false
-     }
-    ],
-    "active": [
-     "Features to pattern"
-    ]
-   },
-   "state": {
-    "focus": {
-     "kind": "field",
-     "tag": "div",
-     "label": "Features to pattern",
-     "dialog": "Linear pattern 1"
-    },
-    "dialog": {
-     "title": "Linear pattern 1",
-     "titleState": "error",
-     "kind": "feature",
-     "tabs": [],
-     "fields": [
-      {
-       "label": null,
-       "kind": "enum",
-       "text": "Feature pattern",
-       "state": "ok"
-      },
-      {
-       "label": "Features to pattern",
-       "kind": "query",
-       "items": [],
-       "active": true,
-       "state": "error"
-      },
-      {
-       "label": "Direction",
-       "kind": "query",
-       "items": [],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Distance",
-       "kind": "number",
-       "text": "25 mm",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Instance count",
-       "kind": "number",
-       "text": "2",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Centered",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Second direction",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Reapply features",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Skip instances",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Linear pattern 1",
-      "titleState": "error",
-      "kind": "feature",
-      "tabs": [],
+   "te": 62348,
+   "liveRead": [
+    {
+     "read": "dlgv",
+     "result": {
+      "open": true,
+      "text": "Linear pattern 1 Feature pattern Features to pattern Direction Distance Instance count Centered Second direction Reapply features Skip instances",
       "fields": [
        {
-        "label": null,
-        "kind": "enum",
-        "text": "Feature pattern",
-        "state": "ok"
-       },
-       {
-        "label": "Features to pattern",
-        "kind": "query",
-        "items": [],
-        "active": true,
-        "state": "error"
-       },
-       {
-        "label": "Direction",
-        "kind": "query",
-        "items": [],
-        "active": false,
-        "state": "ok"
+        "label": "Feature pattern",
+        "type": "text",
+        "value": "",
+        "focused": false
        },
        {
         "label": "Distance",
-        "kind": "number",
-        "text": "25 mm",
-        "focused": false,
-        "state": "ok"
+        "type": "text",
+        "value": "25 mm",
+        "focused": false
        },
        {
         "label": "Instance count",
-        "kind": "number",
-        "text": "2",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
+        "type": "text",
+        "value": "2",
+        "focused": false
        },
        {
         "label": "Centered",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
+        "type": "checkbox",
+        "value": false,
+        "focused": false
        },
        {
         "label": "Second direction",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
+        "type": "checkbox",
+        "value": false,
+        "focused": false
        },
        {
         "label": "Reapply features",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
+        "type": "checkbox",
+        "value": false,
+        "focused": false
        },
        {
         "label": "Skip instances",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
+        "type": "checkbox",
+        "value": false,
+        "focused": false
        }
       ],
-      "error": null,
-      "ok": "enabled"
+      "active": [
+       "Features to pattern"
+      ]
      }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
     },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Linear pattern 1",
-       "state": "error",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected ns-list-item-error"
-      }
-     ],
-     "rollbackAfter": "Linear pattern 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 64193,
-   "te": 64193
-  },
-  {
-   "step": 14,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b37/js/tip.js"
-   },
-   "ok": true,
-   "ti": 64194,
-   "js": {
-    "tips": [
-     "Assembly 1",
-     "start empty",
-     "start empty Copy 15",
-     "start empty Copy 14",
-     "start empty Copy 13",
-     "start empty Copy 12",
-     "start empty Copy 11",
-     "start empty Copy 10",
-     "start empty Copy 9",
-     "start empty Copy 8",
-     "start empty Copy 7",
-     "start empty Copy 6",
-     "start empty Copy 5",
-     "start empty Copy 4",
-     "start empty Copy 3",
-     "start empty Copy 2",
-     "start empty Copy 1",
-     "start block",
-     "start block Copy 10",
-     "start block Copy 9",
-     "start block Copy 8",
-     "start block Copy 7",
-     "start block Copy 6",
-     "start block Copy 5",
-     "start block Copy 4",
-     "start block Copy 3",
-     "start block Copy 2",
-     "start block Copy 1",
-     "start vars",
-     "start block-broken",
-     "start live1866",
-     "start pin-block",
-     "start pin-block asm",
-     "start pin-block-apart asm",
-     "audit 1943 FS",
-     "audit 1943 parts",
-     "audit 1943 sub",
-     "audit 1943",
-     "start config-blocks",
-     "start two-blocks asm",
-     "start two-blocks asm Copy 6",
-     "start two-blocks asm Copy 5",
-     "start two-blocks asm Copy 4",
-     "start two-blocks asm Copy 3",
-     "start two-blocks asm Copy 2",
-     "start two-blocks asm Copy 1",
-     "Sketch audit 1969",
-     "hole 1987 A",
-     "cyl probe 1989",
-     "audit 1990",
-     "frames 1989 c1",
-     "frames 1989 c2",
-     "frames 1989 c3",
-     "frames 1989 c4",
-     "frames 1989 c5",
-     "deleted creator 1993",
-     "block 1995",
-     "start sm-sketch",
-     "start plate (ui)",
-     "start plate",
-     "start hole-plate",
-     "start overlap",
-     "start overlap Copy 1",
-     "start config-blocks asm",
-     "live2 2233 case 1",
-     "live2 2233 case 2",
-     "live2 2233 case 3",
-     "live2 2233 case r6",
-     "live2 2233 case r10",
-     "live2 2233 case r50",
-     "Feature Studio 1",
-     "start frame-L",
-     "start frame-drawing",
-     "start pin",
-     "start hole-sketch",
-     "start surfaces",
-     "start surfaces Copy 1",
-     "start curves",
-     "start frame-l",
-     "start sm-box",
-     "start bracket",
-     "start plate-bend",
-     "start boss-block",
-     "Part Studio 1",
-     "start hole-types-plate",
-     "q flat ops",
-     "start chamfer-fillet-block-drawing",
-     "start cylinder-drawing",
-     "start wrap-cylinder",
-     "start loft-guides",
-     "start measure-ties",
-     "start ridge",
-     "start up-to-next",
-     "start pin-block-holes",
-     "start pin-block-holes asm",
-     "start maker-plate",
-     "start maker-plate Copy 1",
-     "start spline-fillet-asm",
-     "start spline-fillet-asm asm",
-     "CAD Imports",
-     "start block-fillet",
-     "start curves-fillet",
-     "start measure-matrix Copy 1",
-     "start measure-matrix",
-     "start measure-matrix Copy 3",
-     "start measure-matrix Copy 2",
-     "start hole-gap-plates",
-     "start two-blocks",
-     "start two-blocks-disc",
-     "start block-boss",
-     "start block-boss Copy 1",
-     "Direction",
-     "Direction"
-    ],
-    "msgs": [
-     [
-      "ns-dialog-title-container has-regen-error",
-      "Linear pattern 1"
-     ],
-     [
-      "ns-dialog-title has-regen-error",
-      "Linear pattern 1"
-     ]
-    ],
-    "head": [
-     [
-      "ns-dialog-header",
-      "",
-      "Linear pattern 1"
-     ],
-     [
-      "os-param-query-list-header",
-      "",
-      "Features to pattern"
-     ],
-     [
-      "os-param-query-list-header",
-      "",
-      "Direction"
-     ],
-     [
-      "os-param-group-header",
-      "",
-      "Second direction"
-     ],
-     [
-      "os-param-group-header",
-      "",
-      "Skip instances"
-     ]
-    ],
-    "rows": [
-     [
-      "Sketch 1",
-      "",
-      "os-list-item ns-user-feature ns-list-item-hidden"
-     ],
-     [
-      "Sketch 2",
-      "",
-      "os-list-item ns-user-feature ns-list-item-hidden"
-     ],
-     [
-      "Linear pattern 1",
-      "",
-      "os-list-item edited selected ns-list-item-error ns-user-feature"
-     ]
-    ],
-    "bubbles": []
-   },
-   "state": {
-    "focus": {
-     "kind": "field",
-     "tag": "div",
-     "label": "Features to pattern",
-     "dialog": "Linear pattern 1"
-    },
-    "dialog": {
-     "title": "Linear pattern 1",
-     "titleState": "error",
-     "kind": "feature",
-     "tabs": [],
-     "fields": [
-      {
-       "label": null,
-       "kind": "enum",
-       "text": "Feature pattern",
-       "state": "ok"
-      },
-      {
-       "label": "Features to pattern",
-       "kind": "query",
-       "items": [],
-       "active": true,
-       "state": "error"
-      },
-      {
-       "label": "Direction",
-       "kind": "query",
-       "items": [],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Distance",
-       "kind": "number",
-       "text": "25 mm",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Instance count",
-       "kind": "number",
-       "text": "2",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Centered",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Second direction",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Reapply features",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Skip instances",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Linear pattern 1",
-      "titleState": "error",
-      "kind": "feature",
-      "tabs": [],
-      "fields": [
-       {
-        "label": null,
-        "kind": "enum",
-        "text": "Feature pattern",
-        "state": "ok"
-       },
-       {
-        "label": "Features to pattern",
-        "kind": "query",
-        "items": [],
-        "active": true,
-        "state": "error"
-       },
-       {
-        "label": "Direction",
-        "kind": "query",
-        "items": [],
-        "active": false,
-        "state": "ok"
-       },
-       {
-        "label": "Distance",
-        "kind": "number",
-        "text": "25 mm",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "Instance count",
-        "kind": "number",
-        "text": "2",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Centered",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Second direction",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Reapply features",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Skip instances",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       }
+    {
+     "read": "tip",
+     "result": {
+      "tips": [
+       "Assembly 1",
+       "start empty",
+       "start empty Copy 15",
+       "start empty Copy 14",
+       "start empty Copy 13",
+       "start empty Copy 12",
+       "start empty Copy 11",
+       "start empty Copy 10",
+       "start empty Copy 9",
+       "start empty Copy 8",
+       "start empty Copy 7",
+       "start empty Copy 6",
+       "start empty Copy 5",
+       "start empty Copy 4",
+       "start empty Copy 3",
+       "start empty Copy 2",
+       "start empty Copy 1",
+       "start block",
+       "start block Copy 10",
+       "start block Copy 9",
+       "start block Copy 8",
+       "start block Copy 7",
+       "start block Copy 6",
+       "start block Copy 5",
+       "start block Copy 4",
+       "start block Copy 3",
+       "start block Copy 2",
+       "start block Copy 1",
+       "start vars",
+       "start block-broken",
+       "start live1866",
+       "start pin-block",
+       "start pin-block asm",
+       "start pin-block-apart asm",
+       "audit 1943 FS",
+       "audit 1943 parts",
+       "audit 1943 sub",
+       "audit 1943",
+       "start config-blocks",
+       "start two-blocks asm",
+       "start two-blocks asm Copy 6",
+       "start two-blocks asm Copy 5",
+       "start two-blocks asm Copy 4",
+       "start two-blocks asm Copy 3",
+       "start two-blocks asm Copy 2",
+       "start two-blocks asm Copy 1",
+       "Sketch audit 1969",
+       "hole 1987 A",
+       "cyl probe 1989",
+       "audit 1990",
+       "frames 1989 c1",
+       "frames 1989 c2",
+       "frames 1989 c3",
+       "frames 1989 c4",
+       "frames 1989 c5",
+       "deleted creator 1993",
+       "block 1995",
+       "start sm-sketch",
+       "start plate (ui)",
+       "start plate",
+       "start hole-plate",
+       "start overlap",
+       "start overlap Copy 1",
+       "start config-blocks asm",
+       "live2 2233 case 1",
+       "live2 2233 case 2",
+       "live2 2233 case 3",
+       "live2 2233 case r6",
+       "live2 2233 case r10",
+       "live2 2233 case r50",
+       "Feature Studio 1",
+       "start frame-L",
+       "start frame-drawing",
+       "start pin",
+       "start hole-sketch",
+       "start surfaces",
+       "start surfaces Copy 1",
+       "start curves",
+       "start frame-l",
+       "start sm-box",
+       "start bracket",
+       "start plate-bend",
+       "start boss-block",
+       "Part Studio 1",
+       "start hole-types-plate",
+       "q flat ops",
+       "start chamfer-fillet-block-drawing",
+       "start cylinder-drawing",
+       "start wrap-cylinder",
+       "start loft-guides",
+       "start measure-ties",
+       "start ridge",
+       "start up-to-next",
+       "start pin-block-holes",
+       "start pin-block-holes asm",
+       "start maker-plate",
+       "start maker-plate Copy 1",
+       "start spline-fillet-asm",
+       "start spline-fillet-asm asm",
+       "CAD Imports",
+       "start block-fillet",
+       "start curves-fillet",
+       "start measure-matrix Copy 1",
+       "start measure-matrix",
+       "start measure-matrix Copy 3",
+       "start measure-matrix Copy 2",
+       "start hole-gap-plates",
+       "start two-blocks",
+       "start two-blocks-disc",
+       "start block-boss",
+       "start block-boss Copy 1",
+       "Direction",
+       "Direction"
       ],
-      "error": null,
-      "ok": "enabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Linear pattern 1",
-       "state": "error",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected ns-list-item-error"
-      }
-     ],
-     "rollbackAfter": "Linear pattern 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 66099,
-   "te": 66099
-  },
-  {
-   "step": 15,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b61/js/errdump.js"
-   },
-   "ok": true,
-   "ti": 66099,
-   "js": [
-    [
-     "svg",
-     "[object SVGAnimatedString]",
-     "",
-     "",
-     45,
-     121
-    ],
-    [
-     "svg",
-     "[object SVGAnimatedString]",
-     "",
-     "",
-     53,
-     286
-    ],
-    [
-     "svg",
-     "[object SVGAnimatedString]",
-     "",
-     "",
-     53,
-     338
-    ],
-    [
-     "div",
-     "os-list-item edited selected ns-list-item-error ns-user-feature",
-     "Linear pattern 1",
-     "",
-     40,
-     378
-    ],
-    [
-     "div",
-     "ns-dialog-title-container has-regen-error",
-     "Linear pattern 1",
-     "",
-     246,
-     79
-    ],
-    [
-     "span",
-     "ns-dialog-title has-regen-error",
-     "Linear pattern 1",
-     "",
-     246,
-     79
-    ],
-    [
-     "div",
-     "os-param-query-list os-param-selection-list os-grow os-param-query-list-resize os-param-qu",
-     "Features to pattern",
-     "",
-     249,
-     141
-    ]
-   ],
-   "state": {
-    "focus": {
-     "kind": "field",
-     "tag": "div",
-     "label": "Features to pattern",
-     "dialog": "Linear pattern 1"
-    },
-    "dialog": {
-     "title": "Linear pattern 1",
-     "titleState": "error",
-     "kind": "feature",
-     "tabs": [],
-     "fields": [
-      {
-       "label": null,
-       "kind": "enum",
-       "text": "Feature pattern",
-       "state": "ok"
-      },
-      {
-       "label": "Features to pattern",
-       "kind": "query",
-       "items": [],
-       "active": true,
-       "state": "error"
-      },
-      {
-       "label": "Direction",
-       "kind": "query",
-       "items": [],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Distance",
-       "kind": "number",
-       "text": "25 mm",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Instance count",
-       "kind": "number",
-       "text": "2",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Centered",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Second direction",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Reapply features",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Skip instances",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Linear pattern 1",
-      "titleState": "error",
-      "kind": "feature",
-      "tabs": [],
-      "fields": [
-       {
-        "label": null,
-        "kind": "enum",
-        "text": "Feature pattern",
-        "state": "ok"
-       },
-       {
-        "label": "Features to pattern",
-        "kind": "query",
-        "items": [],
-        "active": true,
-        "state": "error"
-       },
-       {
-        "label": "Direction",
-        "kind": "query",
-        "items": [],
-        "active": false,
-        "state": "ok"
-       },
-       {
-        "label": "Distance",
-        "kind": "number",
-        "text": "25 mm",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "Instance count",
-        "kind": "number",
-        "text": "2",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Centered",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Second direction",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Reapply features",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Skip instances",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       }
+      "msgs": [
+       [
+        "ns-dialog-title-container has-regen-error",
+        "Linear pattern 1"
+       ],
+       [
+        "ns-dialog-title has-regen-error",
+        "Linear pattern 1"
+       ]
       ],
-      "error": null,
-      "ok": "enabled"
+      "head": [
+       [
+        "ns-dialog-header",
+        "",
+        "Linear pattern 1"
+       ],
+       [
+        "os-param-query-list-header",
+        "",
+        "Features to pattern"
+       ],
+       [
+        "os-param-query-list-header",
+        "",
+        "Direction"
+       ],
+       [
+        "os-param-group-header",
+        "",
+        "Second direction"
+       ],
+       [
+        "os-param-group-header",
+        "",
+        "Skip instances"
+       ]
+      ],
+      "rows": [
+       [
+        "Sketch 1",
+        "",
+        "os-list-item ns-user-feature ns-list-item-hidden"
+       ],
+       [
+        "Sketch 2",
+        "",
+        "os-list-item ns-user-feature ns-list-item-hidden"
+       ],
+       [
+        "Linear pattern 1",
+        "",
+        "os-list-item edited selected ns-list-item-error ns-user-feature"
+       ]
+      ],
+      "bubbles": []
      }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
     },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Linear pattern 1",
-       "state": "error",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected ns-list-item-error"
-      }
-     ],
-     "rollbackAfter": "Linear pattern 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 67955,
-   "te": 67955
+    {
+     "read": "errdump",
+     "result": [
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       45,
+       121
+      ],
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       53,
+       286
+      ],
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       53,
+       338
+      ],
+      [
+       "div",
+       "os-list-item edited selected ns-list-item-error ns-user-feature",
+       "Linear pattern 1",
+       "",
+       40,
+       378
+      ],
+      [
+       "div",
+       "ns-dialog-title-container has-regen-error",
+       "Linear pattern 1",
+       "",
+       246,
+       79
+      ],
+      [
+       "span",
+       "ns-dialog-title has-regen-error",
+       "Linear pattern 1",
+       "",
+       246,
+       79
+      ],
+      [
+       "div",
+       "os-param-query-list os-param-selection-list os-grow os-param-query-list-resize os-param-qu",
+       "Features to pattern",
+       "",
+       249,
+       141
+      ]
+     ]
+    }
+   ]
   },
   {
-   "step": 16,
+   "step": 10,
    "do": {
     "do": "shot",
     "name": "feature-type"
@@ -4609,7 +2981,7 @@
    "te": 69975
   },
   {
-   "step": 17,
+   "step": 11,
    "do": {
     "do": "hover",
     "on": {
@@ -4883,446 +3255,187 @@
     "measure": null
    },
    "t": 73545,
-   "te": 73545
-  },
-  {
-   "step": 18,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b37/js/tip.js"
-   },
-   "ok": true,
-   "ti": 73545,
-   "js": {
-    "tips": [
-     "Assembly 1",
-     "start empty",
-     "start empty Copy 15",
-     "start empty Copy 14",
-     "start empty Copy 13",
-     "start empty Copy 12",
-     "start empty Copy 11",
-     "start empty Copy 10",
-     "start empty Copy 9",
-     "start empty Copy 8",
-     "start empty Copy 7",
-     "start empty Copy 6",
-     "start empty Copy 5",
-     "start empty Copy 4",
-     "start empty Copy 3",
-     "start empty Copy 2",
-     "start empty Copy 1",
-     "start block",
-     "start block Copy 10",
-     "start block Copy 9",
-     "start block Copy 8",
-     "start block Copy 7",
-     "start block Copy 6",
-     "start block Copy 5",
-     "start block Copy 4",
-     "start block Copy 3",
-     "start block Copy 2",
-     "start block Copy 1",
-     "start vars",
-     "start block-broken",
-     "start live1866",
-     "start pin-block",
-     "start pin-block asm",
-     "start pin-block-apart asm",
-     "audit 1943 FS",
-     "audit 1943 parts",
-     "audit 1943 sub",
-     "audit 1943",
-     "start config-blocks",
-     "start two-blocks asm",
-     "start two-blocks asm Copy 6",
-     "start two-blocks asm Copy 5",
-     "start two-blocks asm Copy 4",
-     "start two-blocks asm Copy 3",
-     "start two-blocks asm Copy 2",
-     "start two-blocks asm Copy 1",
-     "Sketch audit 1969",
-     "hole 1987 A",
-     "cyl probe 1989",
-     "audit 1990",
-     "frames 1989 c1",
-     "frames 1989 c2",
-     "frames 1989 c3",
-     "frames 1989 c4",
-     "frames 1989 c5",
-     "deleted creator 1993",
-     "block 1995",
-     "start sm-sketch",
-     "start plate (ui)",
-     "start plate",
-     "start hole-plate",
-     "start overlap",
-     "start overlap Copy 1",
-     "start config-blocks asm",
-     "live2 2233 case 1",
-     "live2 2233 case 2",
-     "live2 2233 case 3",
-     "live2 2233 case r6",
-     "live2 2233 case r10",
-     "live2 2233 case r50",
-     "Feature Studio 1",
-     "start frame-L",
-     "start frame-drawing",
-     "start pin",
-     "start hole-sketch",
-     "start surfaces",
-     "start surfaces Copy 1",
-     "start curves",
-     "start frame-l",
-     "start sm-box",
-     "start bracket",
-     "start plate-bend",
-     "start boss-block",
-     "Part Studio 1",
-     "start hole-types-plate",
-     "q flat ops",
-     "start chamfer-fillet-block-drawing",
-     "start cylinder-drawing",
-     "start wrap-cylinder",
-     "start loft-guides",
-     "start measure-ties",
-     "start ridge",
-     "start up-to-next",
-     "start pin-block-holes",
-     "start pin-block-holes asm",
-     "start maker-plate",
-     "start maker-plate Copy 1",
-     "start spline-fillet-asm",
-     "start spline-fillet-asm asm",
-     "CAD Imports",
-     "start block-fillet",
-     "start curves-fillet",
-     "start measure-matrix Copy 1",
-     "start measure-matrix",
-     "start measure-matrix Copy 3",
-     "start measure-matrix Copy 2",
-     "start hole-gap-plates",
-     "start two-blocks",
-     "start two-blocks-disc",
-     "start block-boss",
-     "start block-boss Copy 1",
-     "Select features to pattern.",
-     "Select features to pattern."
-    ],
-    "msgs": [
-     [
-      "ns-dialog-title-container has-regen-error",
-      "Linear pattern 1"
-     ],
-     [
-      "ns-dialog-title has-regen-error",
-      "Linear pattern 1"
-     ]
-    ],
-    "head": [
-     [
-      "ns-dialog-header",
-      "",
-      "Linear pattern 1"
-     ],
-     [
-      "os-param-query-list-header",
-      "",
-      "Features to pattern"
-     ],
-     [
-      "os-param-query-list-header",
-      "",
-      "Direction"
-     ],
-     [
-      "os-param-group-header",
-      "",
-      "Second direction"
-     ],
-     [
-      "os-param-group-header",
-      "",
-      "Skip instances"
-     ]
-    ],
-    "rows": [
-     [
-      "Sketch 1",
-      "",
-      "os-list-item ns-user-feature ns-list-item-hidden"
-     ],
-     [
-      "Sketch 2",
-      "",
-      "os-list-item ns-user-feature ns-list-item-hidden"
-     ],
-     [
-      "Linear pattern 1",
-      "",
-      "os-list-item edited selected ns-list-item-error ns-user-feature"
-     ]
-    ],
-    "bubbles": []
-   },
-   "state": {
-    "focus": {
-     "kind": "field",
-     "tag": "div",
-     "label": "Features to pattern",
-     "dialog": "Linear pattern 1"
-    },
-    "dialog": {
-     "title": "Linear pattern 1",
-     "titleState": "error",
-     "kind": "feature",
-     "tabs": [],
-     "fields": [
-      {
-       "label": null,
-       "kind": "enum",
-       "text": "Feature pattern",
-       "state": "ok"
-      },
-      {
-       "label": "Features to pattern",
-       "kind": "query",
-       "items": [],
-       "active": true,
-       "state": "error"
-      },
-      {
-       "label": "Direction",
-       "kind": "query",
-       "items": [],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Distance",
-       "kind": "number",
-       "text": "25 mm",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Instance count",
-       "kind": "number",
-       "text": "2",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Centered",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Second direction",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Reapply features",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Skip instances",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Linear pattern 1",
-      "titleState": "error",
-      "kind": "feature",
-      "tabs": [],
-      "fields": [
-       {
-        "label": null,
-        "kind": "enum",
-        "text": "Feature pattern",
-        "state": "ok"
-       },
-       {
-        "label": "Features to pattern",
-        "kind": "query",
-        "items": [],
-        "active": true,
-        "state": "error"
-       },
-       {
-        "label": "Direction",
-        "kind": "query",
-        "items": [],
-        "active": false,
-        "state": "ok"
-       },
-       {
-        "label": "Distance",
-        "kind": "number",
-        "text": "25 mm",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "Instance count",
-        "kind": "number",
-        "text": "2",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Centered",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Second direction",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Reapply features",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Skip instances",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       }
+   "te": 73545,
+   "liveRead": [
+    {
+     "read": "tip",
+     "result": {
+      "tips": [
+       "Assembly 1",
+       "start empty",
+       "start empty Copy 15",
+       "start empty Copy 14",
+       "start empty Copy 13",
+       "start empty Copy 12",
+       "start empty Copy 11",
+       "start empty Copy 10",
+       "start empty Copy 9",
+       "start empty Copy 8",
+       "start empty Copy 7",
+       "start empty Copy 6",
+       "start empty Copy 5",
+       "start empty Copy 4",
+       "start empty Copy 3",
+       "start empty Copy 2",
+       "start empty Copy 1",
+       "start block",
+       "start block Copy 10",
+       "start block Copy 9",
+       "start block Copy 8",
+       "start block Copy 7",
+       "start block Copy 6",
+       "start block Copy 5",
+       "start block Copy 4",
+       "start block Copy 3",
+       "start block Copy 2",
+       "start block Copy 1",
+       "start vars",
+       "start block-broken",
+       "start live1866",
+       "start pin-block",
+       "start pin-block asm",
+       "start pin-block-apart asm",
+       "audit 1943 FS",
+       "audit 1943 parts",
+       "audit 1943 sub",
+       "audit 1943",
+       "start config-blocks",
+       "start two-blocks asm",
+       "start two-blocks asm Copy 6",
+       "start two-blocks asm Copy 5",
+       "start two-blocks asm Copy 4",
+       "start two-blocks asm Copy 3",
+       "start two-blocks asm Copy 2",
+       "start two-blocks asm Copy 1",
+       "Sketch audit 1969",
+       "hole 1987 A",
+       "cyl probe 1989",
+       "audit 1990",
+       "frames 1989 c1",
+       "frames 1989 c2",
+       "frames 1989 c3",
+       "frames 1989 c4",
+       "frames 1989 c5",
+       "deleted creator 1993",
+       "block 1995",
+       "start sm-sketch",
+       "start plate (ui)",
+       "start plate",
+       "start hole-plate",
+       "start overlap",
+       "start overlap Copy 1",
+       "start config-blocks asm",
+       "live2 2233 case 1",
+       "live2 2233 case 2",
+       "live2 2233 case 3",
+       "live2 2233 case r6",
+       "live2 2233 case r10",
+       "live2 2233 case r50",
+       "Feature Studio 1",
+       "start frame-L",
+       "start frame-drawing",
+       "start pin",
+       "start hole-sketch",
+       "start surfaces",
+       "start surfaces Copy 1",
+       "start curves",
+       "start frame-l",
+       "start sm-box",
+       "start bracket",
+       "start plate-bend",
+       "start boss-block",
+       "Part Studio 1",
+       "start hole-types-plate",
+       "q flat ops",
+       "start chamfer-fillet-block-drawing",
+       "start cylinder-drawing",
+       "start wrap-cylinder",
+       "start loft-guides",
+       "start measure-ties",
+       "start ridge",
+       "start up-to-next",
+       "start pin-block-holes",
+       "start pin-block-holes asm",
+       "start maker-plate",
+       "start maker-plate Copy 1",
+       "start spline-fillet-asm",
+       "start spline-fillet-asm asm",
+       "CAD Imports",
+       "start block-fillet",
+       "start curves-fillet",
+       "start measure-matrix Copy 1",
+       "start measure-matrix",
+       "start measure-matrix Copy 3",
+       "start measure-matrix Copy 2",
+       "start hole-gap-plates",
+       "start two-blocks",
+       "start two-blocks-disc",
+       "start block-boss",
+       "start block-boss Copy 1",
+       "Select features to pattern.",
+       "Select features to pattern."
       ],
-      "error": null,
-      "ok": "enabled"
+      "msgs": [
+       [
+        "ns-dialog-title-container has-regen-error",
+        "Linear pattern 1"
+       ],
+       [
+        "ns-dialog-title has-regen-error",
+        "Linear pattern 1"
+       ]
+      ],
+      "head": [
+       [
+        "ns-dialog-header",
+        "",
+        "Linear pattern 1"
+       ],
+       [
+        "os-param-query-list-header",
+        "",
+        "Features to pattern"
+       ],
+       [
+        "os-param-query-list-header",
+        "",
+        "Direction"
+       ],
+       [
+        "os-param-group-header",
+        "",
+        "Second direction"
+       ],
+       [
+        "os-param-group-header",
+        "",
+        "Skip instances"
+       ]
+      ],
+      "rows": [
+       [
+        "Sketch 1",
+        "",
+        "os-list-item ns-user-feature ns-list-item-hidden"
+       ],
+       [
+        "Sketch 2",
+        "",
+        "os-list-item ns-user-feature ns-list-item-hidden"
+       ],
+       [
+        "Linear pattern 1",
+        "",
+        "os-list-item edited selected ns-list-item-error ns-user-feature"
+       ]
+      ],
+      "bubbles": []
      }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Linear pattern 1",
-       "state": "error",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected ns-list-item-error"
-      }
-     ],
-     "rollbackAfter": "Linear pattern 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 75407,
-   "te": 75408
+    }
+   ]
   },
   {
-   "step": 19,
+   "step": 12,
    "do": {
     "do": "shot",
     "name": "field-hover"
@@ -5587,7 +3700,7 @@
    "te": 77486
   },
   {
-   "step": 20,
+   "step": 13,
    "do": {
     "do": "click",
     "on": {
@@ -5864,7 +3977,7 @@
    "te": 79696
   },
   {
-   "step": 21,
+   "step": 14,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -6129,7 +4242,7 @@
    "te": 82233
   },
   {
-   "step": 22,
+   "step": 15,
    "do": {
     "do": "click",
     "on": {
@@ -6416,7 +4529,7 @@
    "te": 86135
   },
   {
-   "step": 23,
+   "step": 16,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -6688,1113 +4801,302 @@
     "measure": null
    },
    "t": 90006,
-   "te": 90006
-  },
-  {
-   "step": 24,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b29/js/dlgv.js"
-   },
-   "ok": true,
-   "ti": 90006,
-   "js": {
-    "open": true,
-    "text": "Linear pattern 1 Feature pattern Features to pattern Extrude 2 \u00d7 Direction Distance Instance count Centered Second direction Reapply features Skip instances",
-    "fields": [
-     {
-      "label": "Feature pattern",
-      "type": "text",
-      "value": "",
-      "focused": false
-     },
-     {
-      "label": "Distance",
-      "type": "text",
-      "value": "25 mm",
-      "focused": false
-     },
-     {
-      "label": "Instance count",
-      "type": "text",
-      "value": "2",
-      "focused": false
-     },
-     {
-      "label": "Centered",
-      "type": "checkbox",
-      "value": false,
-      "focused": false
-     },
-     {
-      "label": "Second direction",
-      "type": "checkbox",
-      "value": false,
-      "focused": false
-     },
-     {
-      "label": "Reapply features",
-      "type": "checkbox",
-      "value": false,
-      "focused": false
-     },
-     {
-      "label": "Skip instances",
-      "type": "checkbox",
-      "value": false,
-      "focused": false
-     }
-    ],
-    "active": [
-     "Features to pattern Extrude 2 \u00d7"
-    ]
-   },
-   "state": {
-    "focus": {
-     "kind": "field",
-     "tag": "div",
-     "label": "Features to pattern",
-     "dialog": "Linear pattern 1"
-    },
-    "dialog": {
-     "title": "Linear pattern 1",
-     "titleState": "error",
-     "kind": "feature",
-     "tabs": [],
-     "fields": [
-      {
-       "label": null,
-       "kind": "enum",
-       "text": "Feature pattern",
-       "state": "ok"
-      },
-      {
-       "label": "Features to pattern",
-       "kind": "query",
-       "items": [
-        "Extrude 2"
-       ],
-       "active": true,
-       "state": "ok"
-      },
-      {
-       "label": "Direction",
-       "kind": "query",
-       "items": [],
-       "active": false,
-       "state": "error"
-      },
-      {
-       "label": "Distance",
-       "kind": "number",
-       "text": "25 mm",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Instance count",
-       "kind": "number",
-       "text": "2",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Centered",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Second direction",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Reapply features",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Skip instances",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Linear pattern 1",
-      "titleState": "error",
-      "kind": "feature",
-      "tabs": [],
+   "te": 90006,
+   "liveRead": [
+    {
+     "read": "dlgv",
+     "result": {
+      "open": true,
+      "text": "Linear pattern 1 Feature pattern Features to pattern Extrude 2 \u00d7 Direction Distance Instance count Centered Second direction Reapply features Skip instances",
       "fields": [
        {
-        "label": null,
-        "kind": "enum",
-        "text": "Feature pattern",
-        "state": "ok"
-       },
-       {
-        "label": "Features to pattern",
-        "kind": "query",
-        "items": [
-         "Extrude 2"
-        ],
-        "active": true,
-        "state": "ok"
-       },
-       {
-        "label": "Direction",
-        "kind": "query",
-        "items": [],
-        "active": false,
-        "state": "error"
+        "label": "Feature pattern",
+        "type": "text",
+        "value": "",
+        "focused": false
        },
        {
         "label": "Distance",
-        "kind": "number",
-        "text": "25 mm",
-        "focused": false,
-        "state": "ok"
+        "type": "text",
+        "value": "25 mm",
+        "focused": false
        },
        {
         "label": "Instance count",
-        "kind": "number",
-        "text": "2",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
+        "type": "text",
+        "value": "2",
+        "focused": false
        },
        {
         "label": "Centered",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
+        "type": "checkbox",
+        "value": false,
+        "focused": false
        },
        {
         "label": "Second direction",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
+        "type": "checkbox",
+        "value": false,
+        "focused": false
        },
        {
         "label": "Reapply features",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
+        "type": "checkbox",
+        "value": false,
+        "focused": false
        },
        {
         "label": "Skip instances",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
+        "type": "checkbox",
+        "value": false,
+        "focused": false
        }
       ],
-      "error": null,
-      "ok": "enabled"
+      "active": [
+       "Features to pattern Extrude 2 \u00d7"
+      ]
      }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 1,
-     "items": [
-      {
-       "kind": "FEATURE",
-       "owner": "Extrude 2",
-       "id": "F7uz9Fu2lo8sHfz_1"
-      }
-     ]
     },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": true,
-       "hidden": false,
-       "cls": "related-highlight"
-      },
-      {
-       "name": "Linear pattern 1",
-       "state": "error",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected ns-list-item-error"
-      }
-     ],
-     "rollbackAfter": "Linear pattern 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 91820,
-   "te": 91820
-  },
-  {
-   "step": 25,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b37/js/tip.js"
-   },
-   "ok": true,
-   "ti": 91820,
-   "js": {
-    "tips": [
-     "Assembly 1",
-     "start empty",
-     "start empty Copy 15",
-     "start empty Copy 14",
-     "start empty Copy 13",
-     "start empty Copy 12",
-     "start empty Copy 11",
-     "start empty Copy 10",
-     "start empty Copy 9",
-     "start empty Copy 8",
-     "start empty Copy 7",
-     "start empty Copy 6",
-     "start empty Copy 5",
-     "start empty Copy 4",
-     "start empty Copy 3",
-     "start empty Copy 2",
-     "start empty Copy 1",
-     "start block",
-     "start block Copy 10",
-     "start block Copy 9",
-     "start block Copy 8",
-     "start block Copy 7",
-     "start block Copy 6",
-     "start block Copy 5",
-     "start block Copy 4",
-     "start block Copy 3",
-     "start block Copy 2",
-     "start block Copy 1",
-     "start vars",
-     "start block-broken",
-     "start live1866",
-     "start pin-block",
-     "start pin-block asm",
-     "start pin-block-apart asm",
-     "audit 1943 FS",
-     "audit 1943 parts",
-     "audit 1943 sub",
-     "audit 1943",
-     "start config-blocks",
-     "start two-blocks asm",
-     "start two-blocks asm Copy 6",
-     "start two-blocks asm Copy 5",
-     "start two-blocks asm Copy 4",
-     "start two-blocks asm Copy 3",
-     "start two-blocks asm Copy 2",
-     "start two-blocks asm Copy 1",
-     "Sketch audit 1969",
-     "hole 1987 A",
-     "cyl probe 1989",
-     "audit 1990",
-     "frames 1989 c1",
-     "frames 1989 c2",
-     "frames 1989 c3",
-     "frames 1989 c4",
-     "frames 1989 c5",
-     "deleted creator 1993",
-     "block 1995",
-     "start sm-sketch",
-     "start plate (ui)",
-     "start plate",
-     "start hole-plate",
-     "start overlap",
-     "start overlap Copy 1",
-     "start config-blocks asm",
-     "live2 2233 case 1",
-     "live2 2233 case 2",
-     "live2 2233 case 3",
-     "live2 2233 case r6",
-     "live2 2233 case r10",
-     "live2 2233 case r50",
-     "Feature Studio 1",
-     "start frame-L",
-     "start frame-drawing",
-     "start pin",
-     "start hole-sketch",
-     "start surfaces",
-     "start surfaces Copy 1",
-     "start curves",
-     "start frame-l",
-     "start sm-box",
-     "start bracket",
-     "start plate-bend",
-     "start boss-block",
-     "Part Studio 1",
-     "start hole-types-plate",
-     "q flat ops",
-     "start chamfer-fillet-block-drawing",
-     "start cylinder-drawing",
-     "start wrap-cylinder",
-     "start loft-guides",
-     "start measure-ties",
-     "start ridge",
-     "start up-to-next",
-     "start pin-block-holes",
-     "start pin-block-holes asm",
-     "start maker-plate",
-     "start maker-plate Copy 1",
-     "start spline-fillet-asm",
-     "start spline-fillet-asm asm",
-     "CAD Imports",
-     "start block-fillet",
-     "start curves-fillet",
-     "start measure-matrix Copy 1",
-     "start measure-matrix",
-     "start measure-matrix Copy 3",
-     "start measure-matrix Copy 2",
-     "start hole-gap-plates",
-     "start two-blocks",
-     "start two-blocks-disc",
-     "start block-boss",
-     "start block-boss Copy 1",
-     "Extrude 2 <- Sketch 2",
-     "Extrude 2 <- Sketch 2"
-    ],
-    "msgs": [
-     [
-      "ns-dialog-title-container has-regen-error",
-      "Linear pattern 1"
-     ],
-     [
-      "ns-dialog-title has-regen-error",
-      "Linear pattern 1"
-     ]
-    ],
-    "head": [
-     [
-      "ns-dialog-header",
-      "",
-      "Linear pattern 1"
-     ],
-     [
-      "os-param-query-list-header",
-      "",
-      "Features to pattern"
-     ],
-     [
-      "os-param-query-list-header",
-      "",
-      "Direction"
-     ],
-     [
-      "os-param-group-header",
-      "",
-      "Second direction"
-     ],
-     [
-      "os-param-group-header",
-      "",
-      "Skip instances"
-     ]
-    ],
-    "rows": [
-     [
-      "Sketch 1",
-      "",
-      "os-list-item ns-user-feature ns-list-item-hidden"
-     ],
-     [
-      "Sketch 2",
-      "",
-      "os-list-item ns-user-feature ns-list-item-hidden"
-     ],
-     [
-      "Linear pattern 1",
-      "",
-      "os-list-item edited selected ns-list-item-error ns-user-feature"
-     ]
-    ],
-    "bubbles": []
-   },
-   "state": {
-    "focus": {
-     "kind": "field",
-     "tag": "div",
-     "label": "Features to pattern",
-     "dialog": "Linear pattern 1"
-    },
-    "dialog": {
-     "title": "Linear pattern 1",
-     "titleState": "error",
-     "kind": "feature",
-     "tabs": [],
-     "fields": [
-      {
-       "label": null,
-       "kind": "enum",
-       "text": "Feature pattern",
-       "state": "ok"
-      },
-      {
-       "label": "Features to pattern",
-       "kind": "query",
-       "items": [
-        "Extrude 2"
+    {
+     "read": "tip",
+     "result": {
+      "tips": [
+       "Assembly 1",
+       "start empty",
+       "start empty Copy 15",
+       "start empty Copy 14",
+       "start empty Copy 13",
+       "start empty Copy 12",
+       "start empty Copy 11",
+       "start empty Copy 10",
+       "start empty Copy 9",
+       "start empty Copy 8",
+       "start empty Copy 7",
+       "start empty Copy 6",
+       "start empty Copy 5",
+       "start empty Copy 4",
+       "start empty Copy 3",
+       "start empty Copy 2",
+       "start empty Copy 1",
+       "start block",
+       "start block Copy 10",
+       "start block Copy 9",
+       "start block Copy 8",
+       "start block Copy 7",
+       "start block Copy 6",
+       "start block Copy 5",
+       "start block Copy 4",
+       "start block Copy 3",
+       "start block Copy 2",
+       "start block Copy 1",
+       "start vars",
+       "start block-broken",
+       "start live1866",
+       "start pin-block",
+       "start pin-block asm",
+       "start pin-block-apart asm",
+       "audit 1943 FS",
+       "audit 1943 parts",
+       "audit 1943 sub",
+       "audit 1943",
+       "start config-blocks",
+       "start two-blocks asm",
+       "start two-blocks asm Copy 6",
+       "start two-blocks asm Copy 5",
+       "start two-blocks asm Copy 4",
+       "start two-blocks asm Copy 3",
+       "start two-blocks asm Copy 2",
+       "start two-blocks asm Copy 1",
+       "Sketch audit 1969",
+       "hole 1987 A",
+       "cyl probe 1989",
+       "audit 1990",
+       "frames 1989 c1",
+       "frames 1989 c2",
+       "frames 1989 c3",
+       "frames 1989 c4",
+       "frames 1989 c5",
+       "deleted creator 1993",
+       "block 1995",
+       "start sm-sketch",
+       "start plate (ui)",
+       "start plate",
+       "start hole-plate",
+       "start overlap",
+       "start overlap Copy 1",
+       "start config-blocks asm",
+       "live2 2233 case 1",
+       "live2 2233 case 2",
+       "live2 2233 case 3",
+       "live2 2233 case r6",
+       "live2 2233 case r10",
+       "live2 2233 case r50",
+       "Feature Studio 1",
+       "start frame-L",
+       "start frame-drawing",
+       "start pin",
+       "start hole-sketch",
+       "start surfaces",
+       "start surfaces Copy 1",
+       "start curves",
+       "start frame-l",
+       "start sm-box",
+       "start bracket",
+       "start plate-bend",
+       "start boss-block",
+       "Part Studio 1",
+       "start hole-types-plate",
+       "q flat ops",
+       "start chamfer-fillet-block-drawing",
+       "start cylinder-drawing",
+       "start wrap-cylinder",
+       "start loft-guides",
+       "start measure-ties",
+       "start ridge",
+       "start up-to-next",
+       "start pin-block-holes",
+       "start pin-block-holes asm",
+       "start maker-plate",
+       "start maker-plate Copy 1",
+       "start spline-fillet-asm",
+       "start spline-fillet-asm asm",
+       "CAD Imports",
+       "start block-fillet",
+       "start curves-fillet",
+       "start measure-matrix Copy 1",
+       "start measure-matrix",
+       "start measure-matrix Copy 3",
+       "start measure-matrix Copy 2",
+       "start hole-gap-plates",
+       "start two-blocks",
+       "start two-blocks-disc",
+       "start block-boss",
+       "start block-boss Copy 1",
+       "Extrude 2 <- Sketch 2",
+       "Extrude 2 <- Sketch 2"
+      ],
+      "msgs": [
+       [
+        "ns-dialog-title-container has-regen-error",
+        "Linear pattern 1"
        ],
-       "active": true,
-       "state": "ok"
-      },
-      {
-       "label": "Direction",
-       "kind": "query",
-       "items": [],
-       "active": false,
-       "state": "error"
-      },
-      {
-       "label": "Distance",
-       "kind": "number",
-       "text": "25 mm",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Instance count",
-       "kind": "number",
-       "text": "2",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Centered",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Second direction",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Reapply features",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Skip instances",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Linear pattern 1",
-      "titleState": "error",
-      "kind": "feature",
-      "tabs": [],
-      "fields": [
-       {
-        "label": null,
-        "kind": "enum",
-        "text": "Feature pattern",
-        "state": "ok"
-       },
-       {
-        "label": "Features to pattern",
-        "kind": "query",
-        "items": [
-         "Extrude 2"
-        ],
-        "active": true,
-        "state": "ok"
-       },
-       {
-        "label": "Direction",
-        "kind": "query",
-        "items": [],
-        "active": false,
-        "state": "error"
-       },
-       {
-        "label": "Distance",
-        "kind": "number",
-        "text": "25 mm",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "Instance count",
-        "kind": "number",
-        "text": "2",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Centered",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Second direction",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Reapply features",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Skip instances",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       }
+       [
+        "ns-dialog-title has-regen-error",
+        "Linear pattern 1"
+       ]
       ],
-      "error": null,
-      "ok": "enabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 1,
-     "items": [
-      {
-       "kind": "FEATURE",
-       "owner": "Extrude 2",
-       "id": "F7uz9Fu2lo8sHfz_1"
-      }
-     ]
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": true,
-       "hidden": false,
-       "cls": "related-highlight"
-      },
-      {
-       "name": "Linear pattern 1",
-       "state": "error",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected ns-list-item-error"
-      }
-     ],
-     "rollbackAfter": "Linear pattern 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 93678,
-   "te": 93678
-  },
-  {
-   "step": 26,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b61/js/errdump.js"
-   },
-   "ok": true,
-   "ti": 93678,
-   "js": [
-    [
-     "svg",
-     "[object SVGAnimatedString]",
-     "",
-     "",
-     45,
-     121
-    ],
-    [
-     "svg",
-     "[object SVGAnimatedString]",
-     "",
-     "",
-     53,
-     286
-    ],
-    [
-     "svg",
-     "[object SVGAnimatedString]",
-     "",
-     "",
-     53,
-     338
-    ],
-    [
-     "div",
-     "os-list-item edited selected ns-list-item-error ns-user-feature",
-     "Linear pattern 1",
-     "",
-     40,
-     378
-    ],
-    [
-     "div",
-     "ns-dialog-title-container has-regen-error",
-     "Linear pattern 1",
-     "",
-     246,
-     79
-    ],
-    [
-     "span",
-     "ns-dialog-title has-regen-error",
-     "Linear pattern 1",
-     "",
-     246,
-     79
-    ],
-    [
-     "div",
-     "os-param-query-list os-param-selection-list os-grow os-param-query-list-resize os-param-qu",
-     "Direction",
-     "",
-     249,
-     188
-    ]
-   ],
-   "state": {
-    "focus": {
-     "kind": "field",
-     "tag": "div",
-     "label": "Features to pattern",
-     "dialog": "Linear pattern 1"
-    },
-    "dialog": {
-     "title": "Linear pattern 1",
-     "titleState": "error",
-     "kind": "feature",
-     "tabs": [],
-     "fields": [
-      {
-       "label": null,
-       "kind": "enum",
-       "text": "Feature pattern",
-       "state": "ok"
-      },
-      {
-       "label": "Features to pattern",
-       "kind": "query",
-       "items": [
-        "Extrude 2"
+      "head": [
+       [
+        "ns-dialog-header",
+        "",
+        "Linear pattern 1"
        ],
-       "active": true,
-       "state": "ok"
-      },
-      {
-       "label": "Direction",
-       "kind": "query",
-       "items": [],
-       "active": false,
-       "state": "error"
-      },
-      {
-       "label": "Distance",
-       "kind": "number",
-       "text": "25 mm",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Instance count",
-       "kind": "number",
-       "text": "2",
-       "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "icon:svg-icon-flip-direction-opposite",
-       "kind": "toggle",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Centered",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Second direction",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Reapply features",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      },
-      {
-       "label": "Skip instances",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Linear pattern 1",
-      "titleState": "error",
-      "kind": "feature",
-      "tabs": [],
-      "fields": [
-       {
-        "label": null,
-        "kind": "enum",
-        "text": "Feature pattern",
-        "state": "ok"
-       },
-       {
-        "label": "Features to pattern",
-        "kind": "query",
-        "items": [
-         "Extrude 2"
-        ],
-        "active": true,
-        "state": "ok"
-       },
-       {
-        "label": "Direction",
-        "kind": "query",
-        "items": [],
-        "active": false,
-        "state": "error"
-       },
-       {
-        "label": "Distance",
-        "kind": "number",
-        "text": "25 mm",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "Instance count",
-        "kind": "number",
-        "text": "2",
-        "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "icon:svg-icon-flip-direction-opposite",
-        "kind": "toggle",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Centered",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Second direction",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Reapply features",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       },
-       {
-        "label": "Skip instances",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       }
+       [
+        "os-param-query-list-header",
+        "",
+        "Features to pattern"
+       ],
+       [
+        "os-param-query-list-header",
+        "",
+        "Direction"
+       ],
+       [
+        "os-param-group-header",
+        "",
+        "Second direction"
+       ],
+       [
+        "os-param-group-header",
+        "",
+        "Skip instances"
+       ]
       ],
-      "error": null,
-      "ok": "enabled"
+      "rows": [
+       [
+        "Sketch 1",
+        "",
+        "os-list-item ns-user-feature ns-list-item-hidden"
+       ],
+       [
+        "Sketch 2",
+        "",
+        "os-list-item ns-user-feature ns-list-item-hidden"
+       ],
+       [
+        "Linear pattern 1",
+        "",
+        "os-list-item edited selected ns-list-item-error ns-user-feature"
+       ]
+      ],
+      "bubbles": []
      }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 1,
-     "items": [
-      {
-       "kind": "FEATURE",
-       "owner": "Extrude 2",
-       "id": "F7uz9Fu2lo8sHfz_1"
-      }
+    },
+    {
+     "read": "errdump",
+     "result": [
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       45,
+       121
+      ],
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       53,
+       286
+      ],
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       53,
+       338
+      ],
+      [
+       "div",
+       "os-list-item edited selected ns-list-item-error ns-user-feature",
+       "Linear pattern 1",
+       "",
+       40,
+       378
+      ],
+      [
+       "div",
+       "ns-dialog-title-container has-regen-error",
+       "Linear pattern 1",
+       "",
+       246,
+       79
+      ],
+      [
+       "span",
+       "ns-dialog-title has-regen-error",
+       "Linear pattern 1",
+       "",
+       246,
+       79
+      ],
+      [
+       "div",
+       "os-param-query-list os-param-selection-list os-grow os-param-query-list-resize os-param-qu",
+       "Direction",
+       "",
+       249,
+       188
+      ]
      ]
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": true,
-       "hidden": false,
-       "cls": "related-highlight"
-      },
-      {
-       "name": "Linear pattern 1",
-       "state": "error",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected ns-list-item-error"
-      }
-     ],
-     "rollbackAfter": "Linear pattern 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 95529,
-   "te": 95529
+    }
+   ]
   },
   {
-   "step": 27,
+   "step": 17,
    "do": {
     "do": "shot",
     "name": "picked"
@@ -8069,7 +5371,7 @@
    "te": 97540
   },
   {
-   "step": 28,
+   "step": 18,
    "do": {
     "do": "click",
     "on": {
@@ -8195,7 +5497,7 @@
    "te": 101978
   },
   {
-   "step": 29,
+   "step": 19,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -8306,1211 +5608,443 @@
     "measure": null
    },
    "t": 107790,
-   "te": 107790
-  },
-  {
-   "step": 30,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b84/ferr.js"
-   },
-   "ok": true,
-   "ti": 107790,
-   "js": {
-    "notOk": [
-     {
-      "name": "Linear pattern 1",
-      "status": "ERROR",
-      "keys": null
+   "te": 107790,
+   "liveRead": [
+    {
+     "read": "ferr",
+     "result": {
+      "notOk": [
+       {
+        "name": "Linear pattern 1",
+        "status": "ERROR",
+        "keys": null
+       }
+      ]
      }
-    ]
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
     },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Linear pattern 1",
-       "state": "error",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": "ns-list-item-error"
-      }
-     ],
-     "rollbackAfter": "Linear pattern 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 109991,
-   "te": 109991
-  },
-  {
-   "step": 31,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b37/js/tip.js"
-   },
-   "ok": true,
-   "ti": 109991,
-   "js": {
-    "tips": [
-     "Assembly 1",
-     "start empty",
-     "start empty Copy 15",
-     "start empty Copy 14",
-     "start empty Copy 13",
-     "start empty Copy 12",
-     "start empty Copy 11",
-     "start empty Copy 10",
-     "start empty Copy 9",
-     "start empty Copy 8",
-     "start empty Copy 7",
-     "start empty Copy 6",
-     "start empty Copy 5",
-     "start empty Copy 4",
-     "start empty Copy 3",
-     "start empty Copy 2",
-     "start empty Copy 1",
-     "start block",
-     "start block Copy 10",
-     "start block Copy 9",
-     "start block Copy 8",
-     "start block Copy 7",
-     "start block Copy 6",
-     "start block Copy 5",
-     "start block Copy 4",
-     "start block Copy 3",
-     "start block Copy 2",
-     "start block Copy 1",
-     "start vars",
-     "start block-broken",
-     "start live1866",
-     "start pin-block",
-     "start pin-block asm",
-     "start pin-block-apart asm",
-     "audit 1943 FS",
-     "audit 1943 parts",
-     "audit 1943 sub",
-     "audit 1943",
-     "start config-blocks",
-     "start two-blocks asm",
-     "start two-blocks asm Copy 6",
-     "start two-blocks asm Copy 5",
-     "start two-blocks asm Copy 4",
-     "start two-blocks asm Copy 3",
-     "start two-blocks asm Copy 2",
-     "start two-blocks asm Copy 1",
-     "Sketch audit 1969",
-     "hole 1987 A",
-     "cyl probe 1989",
-     "audit 1990",
-     "frames 1989 c1",
-     "frames 1989 c2",
-     "frames 1989 c3",
-     "frames 1989 c4",
-     "frames 1989 c5",
-     "deleted creator 1993",
-     "block 1995",
-     "start sm-sketch",
-     "start plate (ui)",
-     "start plate",
-     "start hole-plate",
-     "start overlap",
-     "start overlap Copy 1",
-     "start config-blocks asm",
-     "live2 2233 case 1",
-     "live2 2233 case 2",
-     "live2 2233 case 3",
-     "live2 2233 case r6",
-     "live2 2233 case r10",
-     "live2 2233 case r50",
-     "Feature Studio 1",
-     "start frame-L",
-     "start frame-drawing",
-     "start pin",
-     "start hole-sketch",
-     "start surfaces",
-     "start surfaces Copy 1",
-     "start curves",
-     "start frame-l",
-     "start sm-box",
-     "start bracket",
-     "start plate-bend",
-     "start boss-block",
-     "Part Studio 1",
-     "start hole-types-plate",
-     "q flat ops",
-     "start chamfer-fillet-block-drawing",
-     "start cylinder-drawing",
-     "start wrap-cylinder",
-     "start loft-guides",
-     "start measure-ties",
-     "start ridge",
-     "start up-to-next",
-     "start pin-block-holes",
-     "start pin-block-holes asm",
-     "start maker-plate",
-     "start maker-plate Copy 1",
-     "start spline-fillet-asm",
-     "start spline-fillet-asm asm",
-     "CAD Imports",
-     "start block-fillet",
-     "start curves-fillet",
-     "start measure-matrix Copy 1",
-     "start measure-matrix",
-     "start measure-matrix Copy 3",
-     "start measure-matrix Copy 2",
-     "start hole-gap-plates",
-     "start two-blocks",
-     "start two-blocks-disc",
-     "start block-boss",
-     "start block-boss Copy 1"
-    ],
-    "msgs": [],
-    "head": [],
-    "rows": [
-     [
-      "Sketch 1",
-      "",
-      "os-list-item ns-user-feature ns-list-item-hidden"
-     ],
-     [
-      "Sketch 2",
-      "",
-      "os-list-item ns-user-feature ns-list-item-hidden"
-     ],
-     [
-      "Linear pattern 1",
-      "",
-      "os-list-item ns-list-item-error ns-user-feature"
-     ]
-    ],
-    "bubbles": []
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Linear pattern 1",
-       "state": "error",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": "ns-list-item-error"
-      }
-     ],
-     "rollbackAfter": "Linear pattern 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 112056,
-   "te": 112056
-  },
-  {
-   "step": 32,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b61/js/errdump.js"
-   },
-   "ok": true,
-   "ti": 112056,
-   "js": [
-    [
-     "svg",
-     "[object SVGAnimatedString]",
-     "",
-     "",
-     45,
-     121
-    ],
-    [
-     "svg",
-     "[object SVGAnimatedString]",
-     "",
-     "",
-     53,
-     286
-    ],
-    [
-     "svg",
-     "[object SVGAnimatedString]",
-     "",
-     "",
-     53,
-     338
-    ],
-    [
-     "div",
-     "os-list-item ns-list-item-error ns-user-feature",
-     "Linear pattern 1",
-     "",
-     40,
-     378
-    ]
-   ],
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Linear pattern 1",
-       "state": "error",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": "ns-list-item-error"
-      }
-     ],
-     "rollbackAfter": "Linear pattern 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 113939,
-   "te": 113939
-  },
-  {
-   "step": 33,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b46/js/geom.js"
-   },
-   "ok": true,
-   "ti": 113939,
-   "js": {
-    "parts": [
-     {
-      "id": "JHD",
-      "type": "SOLID",
-      "faces": 8,
-      "surfaces": {
-       "PLANE": 7,
-       "CYLINDER": 1
-      },
-      "edges": 14,
-      "vertices": 8,
-      "name": "Part 1",
-      "volume_mm3": 24785.4
+    {
+     "read": "tip",
+     "result": {
+      "tips": [
+       "Assembly 1",
+       "start empty",
+       "start empty Copy 15",
+       "start empty Copy 14",
+       "start empty Copy 13",
+       "start empty Copy 12",
+       "start empty Copy 11",
+       "start empty Copy 10",
+       "start empty Copy 9",
+       "start empty Copy 8",
+       "start empty Copy 7",
+       "start empty Copy 6",
+       "start empty Copy 5",
+       "start empty Copy 4",
+       "start empty Copy 3",
+       "start empty Copy 2",
+       "start empty Copy 1",
+       "start block",
+       "start block Copy 10",
+       "start block Copy 9",
+       "start block Copy 8",
+       "start block Copy 7",
+       "start block Copy 6",
+       "start block Copy 5",
+       "start block Copy 4",
+       "start block Copy 3",
+       "start block Copy 2",
+       "start block Copy 1",
+       "start vars",
+       "start block-broken",
+       "start live1866",
+       "start pin-block",
+       "start pin-block asm",
+       "start pin-block-apart asm",
+       "audit 1943 FS",
+       "audit 1943 parts",
+       "audit 1943 sub",
+       "audit 1943",
+       "start config-blocks",
+       "start two-blocks asm",
+       "start two-blocks asm Copy 6",
+       "start two-blocks asm Copy 5",
+       "start two-blocks asm Copy 4",
+       "start two-blocks asm Copy 3",
+       "start two-blocks asm Copy 2",
+       "start two-blocks asm Copy 1",
+       "Sketch audit 1969",
+       "hole 1987 A",
+       "cyl probe 1989",
+       "audit 1990",
+       "frames 1989 c1",
+       "frames 1989 c2",
+       "frames 1989 c3",
+       "frames 1989 c4",
+       "frames 1989 c5",
+       "deleted creator 1993",
+       "block 1995",
+       "start sm-sketch",
+       "start plate (ui)",
+       "start plate",
+       "start hole-plate",
+       "start overlap",
+       "start overlap Copy 1",
+       "start config-blocks asm",
+       "live2 2233 case 1",
+       "live2 2233 case 2",
+       "live2 2233 case 3",
+       "live2 2233 case r6",
+       "live2 2233 case r10",
+       "live2 2233 case r50",
+       "Feature Studio 1",
+       "start frame-L",
+       "start frame-drawing",
+       "start pin",
+       "start hole-sketch",
+       "start surfaces",
+       "start surfaces Copy 1",
+       "start curves",
+       "start frame-l",
+       "start sm-box",
+       "start bracket",
+       "start plate-bend",
+       "start boss-block",
+       "Part Studio 1",
+       "start hole-types-plate",
+       "q flat ops",
+       "start chamfer-fillet-block-drawing",
+       "start cylinder-drawing",
+       "start wrap-cylinder",
+       "start loft-guides",
+       "start measure-ties",
+       "start ridge",
+       "start up-to-next",
+       "start pin-block-holes",
+       "start pin-block-holes asm",
+       "start maker-plate",
+       "start maker-plate Copy 1",
+       "start spline-fillet-asm",
+       "start spline-fillet-asm asm",
+       "CAD Imports",
+       "start block-fillet",
+       "start curves-fillet",
+       "start measure-matrix Copy 1",
+       "start measure-matrix",
+       "start measure-matrix Copy 3",
+       "start measure-matrix Copy 2",
+       "start hole-gap-plates",
+       "start two-blocks",
+       "start two-blocks-disc",
+       "start block-boss",
+       "start block-boss Copy 1"
+      ],
+      "msgs": [],
+      "head": [],
+      "rows": [
+       [
+        "Sketch 1",
+        "",
+        "os-list-item ns-user-feature ns-list-item-hidden"
+       ],
+       [
+        "Sketch 2",
+        "",
+        "os-list-item ns-user-feature ns-list-item-hidden"
+       ],
+       [
+        "Linear pattern 1",
+        "",
+        "os-list-item ns-list-item-error ns-user-feature"
+       ]
+      ],
+      "bubbles": []
      }
-    ],
-    "partNames": [
-     "Part 1"
-    ],
-    "lastParams": {
-     "patternType": "FEATURE",
-     "operationType": "NEW",
-     "entities": "q0",
-     "faces": "q0",
-     "directionOne": "q0",
-     "distance": "25 mm",
-     "instanceCount": "2",
-     "oppositeDirection": false,
-     "isCentered": false,
-     "hasSecondDir": false,
-     "directionTwo": "q0",
-     "distanceTwo": "25 mm",
-     "instanceCountTwo": "1",
-     "oppositeDirectionTwo": false,
-     "isCenteredTwo": false,
-     "defaultScope": false,
-     "booleanScope": "q0",
-     "fullFeaturePattern": false,
-     "skipInstances": false
     },
-    "features": [
-     [
-      "Extrude 1",
-      "OK"
-     ],
-     [
-      "Sketch 2",
-      "OK"
-     ],
-     [
-      "Extrude 2",
-      "OK"
-     ],
-     [
-      "Linear pattern 1",
-      "ERROR"
+    {
+     "read": "errdump",
+     "result": [
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       45,
+       121
+      ],
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       53,
+       286
+      ],
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       53,
+       338
+      ],
+      [
+       "div",
+       "os-list-item ns-list-item-error ns-user-feature",
+       "Linear pattern 1",
+       "",
+       40,
+       378
+      ]
      ]
-    ],
-    "msgs": []
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
     },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
+    {
+     "read": "geom",
+     "result": {
+      "parts": [
+       {
+        "id": "JHD",
+        "type": "SOLID",
+        "faces": 8,
+        "surfaces": {
+         "PLANE": 7,
+         "CYLINDER": 1
+        },
+        "edges": 14,
+        "vertices": 8,
+        "name": "Part 1",
+        "volume_mm3": 24785.4
+       }
+      ],
+      "partNames": [
+       "Part 1"
+      ],
+      "lastParams": {
+       "patternType": "FEATURE",
+       "operationType": "NEW",
+       "entities": "q0",
+       "faces": "q0",
+       "directionOne": "q0",
+       "distance": "25 mm",
+       "instanceCount": "2",
+       "oppositeDirection": false,
+       "isCentered": false,
+       "hasSecondDir": false,
+       "directionTwo": "q0",
+       "distanceTwo": "25 mm",
+       "instanceCountTwo": "1",
+       "oppositeDirectionTwo": false,
+       "isCenteredTwo": false,
+       "defaultScope": false,
+       "booleanScope": "q0",
+       "fullFeaturePattern": false,
+       "skipInstances": false
       },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Linear pattern 1",
-       "state": "error",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": "ns-list-item-error"
-      }
-     ],
-     "rollbackAfter": "Linear pattern 1"
+      "features": [
+       [
+        "Extrude 1",
+        "OK"
+       ],
+       [
+        "Sketch 2",
+        "OK"
+       ],
+       [
+        "Extrude 2",
+        "OK"
+       ],
+       [
+        "Linear pattern 1",
+        "ERROR"
+       ]
+      ],
+      "msgs": []
+     }
     },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
+    {
+     "read": "dlgv",
+     "result": {
+      "open": false
+     }
     },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
+    {
+     "read": "tip",
+     "result": {
+      "tips": [
+       "Assembly 1",
+       "start empty",
+       "start empty Copy 15",
+       "start empty Copy 14",
+       "start empty Copy 13",
+       "start empty Copy 12",
+       "start empty Copy 11",
+       "start empty Copy 10",
+       "start empty Copy 9",
+       "start empty Copy 8",
+       "start empty Copy 7",
+       "start empty Copy 6",
+       "start empty Copy 5",
+       "start empty Copy 4",
+       "start empty Copy 3",
+       "start empty Copy 2",
+       "start empty Copy 1",
+       "start block",
+       "start block Copy 10",
+       "start block Copy 9",
+       "start block Copy 8",
+       "start block Copy 7",
+       "start block Copy 6",
+       "start block Copy 5",
+       "start block Copy 4",
+       "start block Copy 3",
+       "start block Copy 2",
+       "start block Copy 1",
+       "start vars",
+       "start block-broken",
+       "start live1866",
+       "start pin-block",
+       "start pin-block asm",
+       "start pin-block-apart asm",
+       "audit 1943 FS",
+       "audit 1943 parts",
+       "audit 1943 sub",
+       "audit 1943",
+       "start config-blocks",
+       "start two-blocks asm",
+       "start two-blocks asm Copy 6",
+       "start two-blocks asm Copy 5",
+       "start two-blocks asm Copy 4",
+       "start two-blocks asm Copy 3",
+       "start two-blocks asm Copy 2",
+       "start two-blocks asm Copy 1",
+       "Sketch audit 1969",
+       "hole 1987 A",
+       "cyl probe 1989",
+       "audit 1990",
+       "frames 1989 c1",
+       "frames 1989 c2",
+       "frames 1989 c3",
+       "frames 1989 c4",
+       "frames 1989 c5",
+       "deleted creator 1993",
+       "block 1995",
+       "start sm-sketch",
+       "start plate (ui)",
+       "start plate",
+       "start hole-plate",
+       "start overlap",
+       "start overlap Copy 1",
+       "start config-blocks asm",
+       "live2 2233 case 1",
+       "live2 2233 case 2",
+       "live2 2233 case 3",
+       "live2 2233 case r6",
+       "live2 2233 case r10",
+       "live2 2233 case r50",
+       "Feature Studio 1",
+       "start frame-L",
+       "start frame-drawing",
+       "start pin",
+       "start hole-sketch",
+       "start surfaces",
+       "start surfaces Copy 1",
+       "start curves",
+       "start frame-l",
+       "start sm-box",
+       "start bracket",
+       "start plate-bend",
+       "start boss-block",
+       "Part Studio 1",
+       "start hole-types-plate",
+       "q flat ops",
+       "start chamfer-fillet-block-drawing",
+       "start cylinder-drawing",
+       "start wrap-cylinder",
+       "start loft-guides",
+       "start measure-ties",
+       "start ridge",
+       "start up-to-next",
+       "start pin-block-holes",
+       "start pin-block-holes asm",
+       "start maker-plate",
+       "start maker-plate Copy 1",
+       "start spline-fillet-asm",
+       "start spline-fillet-asm asm",
+       "CAD Imports",
+       "start block-fillet",
+       "start curves-fillet",
+       "start measure-matrix Copy 1",
+       "start measure-matrix",
+       "start measure-matrix Copy 3",
+       "start measure-matrix Copy 2",
+       "start hole-gap-plates",
+       "start two-blocks",
+       "start two-blocks-disc",
+       "start block-boss",
+       "start block-boss Copy 1"
+      ],
+      "msgs": [],
+      "head": [],
+      "rows": [
+       [
+        "Sketch 1",
+        "",
+        "os-list-item ns-user-feature ns-list-item-hidden"
+       ],
+       [
+        "Sketch 2",
+        "",
+        "os-list-item ns-user-feature ns-list-item-hidden"
+       ],
+       [
+        "Linear pattern 1",
+        "",
+        "os-list-item ns-list-item-error ns-user-feature"
+       ]
+      ],
+      "bubbles": []
+     }
     },
-    "measure": null
-   },
-   "t": 117045,
-   "te": 117045
-  },
-  {
-   "step": 34,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b29/js/dlgv.js"
-   },
-   "ok": true,
-   "ti": 117045,
-   "js": {
-    "open": false
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Linear pattern 1",
-       "state": "error",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": "ns-list-item-error"
-      }
-     ],
-     "rollbackAfter": "Linear pattern 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 118896,
-   "te": 118896
-  },
-  {
-   "step": 35,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b37/js/tip.js"
-   },
-   "ok": true,
-   "ti": 118896,
-   "js": {
-    "tips": [
-     "Assembly 1",
-     "start empty",
-     "start empty Copy 15",
-     "start empty Copy 14",
-     "start empty Copy 13",
-     "start empty Copy 12",
-     "start empty Copy 11",
-     "start empty Copy 10",
-     "start empty Copy 9",
-     "start empty Copy 8",
-     "start empty Copy 7",
-     "start empty Copy 6",
-     "start empty Copy 5",
-     "start empty Copy 4",
-     "start empty Copy 3",
-     "start empty Copy 2",
-     "start empty Copy 1",
-     "start block",
-     "start block Copy 10",
-     "start block Copy 9",
-     "start block Copy 8",
-     "start block Copy 7",
-     "start block Copy 6",
-     "start block Copy 5",
-     "start block Copy 4",
-     "start block Copy 3",
-     "start block Copy 2",
-     "start block Copy 1",
-     "start vars",
-     "start block-broken",
-     "start live1866",
-     "start pin-block",
-     "start pin-block asm",
-     "start pin-block-apart asm",
-     "audit 1943 FS",
-     "audit 1943 parts",
-     "audit 1943 sub",
-     "audit 1943",
-     "start config-blocks",
-     "start two-blocks asm",
-     "start two-blocks asm Copy 6",
-     "start two-blocks asm Copy 5",
-     "start two-blocks asm Copy 4",
-     "start two-blocks asm Copy 3",
-     "start two-blocks asm Copy 2",
-     "start two-blocks asm Copy 1",
-     "Sketch audit 1969",
-     "hole 1987 A",
-     "cyl probe 1989",
-     "audit 1990",
-     "frames 1989 c1",
-     "frames 1989 c2",
-     "frames 1989 c3",
-     "frames 1989 c4",
-     "frames 1989 c5",
-     "deleted creator 1993",
-     "block 1995",
-     "start sm-sketch",
-     "start plate (ui)",
-     "start plate",
-     "start hole-plate",
-     "start overlap",
-     "start overlap Copy 1",
-     "start config-blocks asm",
-     "live2 2233 case 1",
-     "live2 2233 case 2",
-     "live2 2233 case 3",
-     "live2 2233 case r6",
-     "live2 2233 case r10",
-     "live2 2233 case r50",
-     "Feature Studio 1",
-     "start frame-L",
-     "start frame-drawing",
-     "start pin",
-     "start hole-sketch",
-     "start surfaces",
-     "start surfaces Copy 1",
-     "start curves",
-     "start frame-l",
-     "start sm-box",
-     "start bracket",
-     "start plate-bend",
-     "start boss-block",
-     "Part Studio 1",
-     "start hole-types-plate",
-     "q flat ops",
-     "start chamfer-fillet-block-drawing",
-     "start cylinder-drawing",
-     "start wrap-cylinder",
-     "start loft-guides",
-     "start measure-ties",
-     "start ridge",
-     "start up-to-next",
-     "start pin-block-holes",
-     "start pin-block-holes asm",
-     "start maker-plate",
-     "start maker-plate Copy 1",
-     "start spline-fillet-asm",
-     "start spline-fillet-asm asm",
-     "CAD Imports",
-     "start block-fillet",
-     "start curves-fillet",
-     "start measure-matrix Copy 1",
-     "start measure-matrix",
-     "start measure-matrix Copy 3",
-     "start measure-matrix Copy 2",
-     "start hole-gap-plates",
-     "start two-blocks",
-     "start two-blocks-disc",
-     "start block-boss",
-     "start block-boss Copy 1"
-    ],
-    "msgs": [],
-    "head": [],
-    "rows": [
-     [
-      "Sketch 1",
-      "",
-      "os-list-item ns-user-feature ns-list-item-hidden"
-     ],
-     [
-      "Sketch 2",
-      "",
-      "os-list-item ns-user-feature ns-list-item-hidden"
-     ],
-     [
-      "Linear pattern 1",
-      "",
-      "os-list-item ns-list-item-error ns-user-feature"
+    {
+     "read": "errdump",
+     "result": [
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       45,
+       121
+      ],
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       53,
+       286
+      ],
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       53,
+       338
+      ],
+      [
+       "div",
+       "os-list-item ns-list-item-error ns-user-feature",
+       "Linear pattern 1",
+       "",
+       40,
+       378
+      ]
      ]
-    ],
-    "bubbles": []
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Linear pattern 1",
-       "state": "error",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": "ns-list-item-error"
-      }
-     ],
-     "rollbackAfter": "Linear pattern 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 120815,
-   "te": 120815
+    }
+   ]
   },
   {
-   "step": 36,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b61/js/errdump.js"
-   },
-   "ok": true,
-   "ti": 120815,
-   "js": [
-    [
-     "svg",
-     "[object SVGAnimatedString]",
-     "",
-     "",
-     45,
-     121
-    ],
-    [
-     "svg",
-     "[object SVGAnimatedString]",
-     "",
-     "",
-     53,
-     286
-    ],
-    [
-     "svg",
-     "[object SVGAnimatedString]",
-     "",
-     "",
-     53,
-     338
-    ],
-    [
-     "div",
-     "os-list-item ns-list-item-error ns-user-feature",
-     "Linear pattern 1",
-     "",
-     40,
-     378
-    ]
-   ],
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Linear pattern 1",
-       "state": "error",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": "ns-list-item-error"
-      }
-     ],
-     "rollbackAfter": "Linear pattern 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 122632,
-   "te": 122632
-  },
-  {
-   "step": 37,
+   "step": 20,
    "do": {
     "do": "shot",
     "name": "after-ok"
@@ -9624,7 +6158,7 @@
    "te": 124746
   },
   {
-   "step": 38,
+   "step": 21,
    "do": {
     "do": "hover",
     "on": {
@@ -9747,260 +6281,152 @@
     "measure": null
    },
    "t": 130773,
-   "te": 130773
+   "te": 130773,
+   "liveRead": [
+    {
+     "read": "tip",
+     "result": {
+      "tips": [
+       "Assembly 1",
+       "start empty",
+       "start empty Copy 15",
+       "start empty Copy 14",
+       "start empty Copy 13",
+       "start empty Copy 12",
+       "start empty Copy 11",
+       "start empty Copy 10",
+       "start empty Copy 9",
+       "start empty Copy 8",
+       "start empty Copy 7",
+       "start empty Copy 6",
+       "start empty Copy 5",
+       "start empty Copy 4",
+       "start empty Copy 3",
+       "start empty Copy 2",
+       "start empty Copy 1",
+       "start block",
+       "start block Copy 10",
+       "start block Copy 9",
+       "start block Copy 8",
+       "start block Copy 7",
+       "start block Copy 6",
+       "start block Copy 5",
+       "start block Copy 4",
+       "start block Copy 3",
+       "start block Copy 2",
+       "start block Copy 1",
+       "start vars",
+       "start block-broken",
+       "start live1866",
+       "start pin-block",
+       "start pin-block asm",
+       "start pin-block-apart asm",
+       "audit 1943 FS",
+       "audit 1943 parts",
+       "audit 1943 sub",
+       "audit 1943",
+       "start config-blocks",
+       "start two-blocks asm",
+       "start two-blocks asm Copy 6",
+       "start two-blocks asm Copy 5",
+       "start two-blocks asm Copy 4",
+       "start two-blocks asm Copy 3",
+       "start two-blocks asm Copy 2",
+       "start two-blocks asm Copy 1",
+       "Sketch audit 1969",
+       "hole 1987 A",
+       "cyl probe 1989",
+       "audit 1990",
+       "frames 1989 c1",
+       "frames 1989 c2",
+       "frames 1989 c3",
+       "frames 1989 c4",
+       "frames 1989 c5",
+       "deleted creator 1993",
+       "block 1995",
+       "start sm-sketch",
+       "start plate (ui)",
+       "start plate",
+       "start hole-plate",
+       "start overlap",
+       "start overlap Copy 1",
+       "start config-blocks asm",
+       "live2 2233 case 1",
+       "live2 2233 case 2",
+       "live2 2233 case 3",
+       "live2 2233 case r6",
+       "live2 2233 case r10",
+       "live2 2233 case r50",
+       "Feature Studio 1",
+       "start frame-L",
+       "start frame-drawing",
+       "start pin",
+       "start hole-sketch",
+       "start surfaces",
+       "start surfaces Copy 1",
+       "start curves",
+       "start frame-l",
+       "start sm-box",
+       "start bracket",
+       "start plate-bend",
+       "start boss-block",
+       "Part Studio 1",
+       "start hole-types-plate",
+       "q flat ops",
+       "start chamfer-fillet-block-drawing",
+       "start cylinder-drawing",
+       "start wrap-cylinder",
+       "start loft-guides",
+       "start measure-ties",
+       "start ridge",
+       "start up-to-next",
+       "start pin-block-holes",
+       "start pin-block-holes asm",
+       "start maker-plate",
+       "start maker-plate Copy 1",
+       "start spline-fillet-asm",
+       "start spline-fillet-asm asm",
+       "CAD Imports",
+       "start block-fillet",
+       "start curves-fillet",
+       "start measure-matrix Copy 1",
+       "start measure-matrix",
+       "start measure-matrix Copy 3",
+       "start measure-matrix Copy 2",
+       "start hole-gap-plates",
+       "start two-blocks",
+       "start two-blocks-disc",
+       "start block-boss",
+       "start block-boss Copy 1",
+       "Linear pattern 1 did not regenerate properly: Select a pattern direction.",
+       "Linear pattern 1 did not regenerate properly: Select a pattern direction."
+      ],
+      "msgs": [],
+      "head": [],
+      "rows": [
+       [
+        "Sketch 1",
+        "",
+        "os-list-item ns-user-feature ns-list-item-hidden"
+       ],
+       [
+        "Sketch 2",
+        "",
+        "os-list-item ns-user-feature ns-list-item-hidden"
+       ],
+       [
+        "Linear pattern 1",
+        "",
+        "os-list-item ns-list-item-error ns-user-feature"
+       ]
+      ],
+      "bubbles": []
+     }
+    }
+   ]
   },
   {
-   "step": 39,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b37/js/tip.js"
-   },
-   "ok": true,
-   "ti": 130773,
-   "js": {
-    "tips": [
-     "Assembly 1",
-     "start empty",
-     "start empty Copy 15",
-     "start empty Copy 14",
-     "start empty Copy 13",
-     "start empty Copy 12",
-     "start empty Copy 11",
-     "start empty Copy 10",
-     "start empty Copy 9",
-     "start empty Copy 8",
-     "start empty Copy 7",
-     "start empty Copy 6",
-     "start empty Copy 5",
-     "start empty Copy 4",
-     "start empty Copy 3",
-     "start empty Copy 2",
-     "start empty Copy 1",
-     "start block",
-     "start block Copy 10",
-     "start block Copy 9",
-     "start block Copy 8",
-     "start block Copy 7",
-     "start block Copy 6",
-     "start block Copy 5",
-     "start block Copy 4",
-     "start block Copy 3",
-     "start block Copy 2",
-     "start block Copy 1",
-     "start vars",
-     "start block-broken",
-     "start live1866",
-     "start pin-block",
-     "start pin-block asm",
-     "start pin-block-apart asm",
-     "audit 1943 FS",
-     "audit 1943 parts",
-     "audit 1943 sub",
-     "audit 1943",
-     "start config-blocks",
-     "start two-blocks asm",
-     "start two-blocks asm Copy 6",
-     "start two-blocks asm Copy 5",
-     "start two-blocks asm Copy 4",
-     "start two-blocks asm Copy 3",
-     "start two-blocks asm Copy 2",
-     "start two-blocks asm Copy 1",
-     "Sketch audit 1969",
-     "hole 1987 A",
-     "cyl probe 1989",
-     "audit 1990",
-     "frames 1989 c1",
-     "frames 1989 c2",
-     "frames 1989 c3",
-     "frames 1989 c4",
-     "frames 1989 c5",
-     "deleted creator 1993",
-     "block 1995",
-     "start sm-sketch",
-     "start plate (ui)",
-     "start plate",
-     "start hole-plate",
-     "start overlap",
-     "start overlap Copy 1",
-     "start config-blocks asm",
-     "live2 2233 case 1",
-     "live2 2233 case 2",
-     "live2 2233 case 3",
-     "live2 2233 case r6",
-     "live2 2233 case r10",
-     "live2 2233 case r50",
-     "Feature Studio 1",
-     "start frame-L",
-     "start frame-drawing",
-     "start pin",
-     "start hole-sketch",
-     "start surfaces",
-     "start surfaces Copy 1",
-     "start curves",
-     "start frame-l",
-     "start sm-box",
-     "start bracket",
-     "start plate-bend",
-     "start boss-block",
-     "Part Studio 1",
-     "start hole-types-plate",
-     "q flat ops",
-     "start chamfer-fillet-block-drawing",
-     "start cylinder-drawing",
-     "start wrap-cylinder",
-     "start loft-guides",
-     "start measure-ties",
-     "start ridge",
-     "start up-to-next",
-     "start pin-block-holes",
-     "start pin-block-holes asm",
-     "start maker-plate",
-     "start maker-plate Copy 1",
-     "start spline-fillet-asm",
-     "start spline-fillet-asm asm",
-     "CAD Imports",
-     "start block-fillet",
-     "start curves-fillet",
-     "start measure-matrix Copy 1",
-     "start measure-matrix",
-     "start measure-matrix Copy 3",
-     "start measure-matrix Copy 2",
-     "start hole-gap-plates",
-     "start two-blocks",
-     "start two-blocks-disc",
-     "start block-boss",
-     "start block-boss Copy 1",
-     "Linear pattern 1 did not regenerate properly: Select a pattern direction.",
-     "Linear pattern 1 did not regenerate properly: Select a pattern direction."
-    ],
-    "msgs": [],
-    "head": [],
-    "rows": [
-     [
-      "Sketch 1",
-      "",
-      "os-list-item ns-user-feature ns-list-item-hidden"
-     ],
-     [
-      "Sketch 2",
-      "",
-      "os-list-item ns-user-feature ns-list-item-hidden"
-     ],
-     [
-      "Linear pattern 1",
-      "",
-      "os-list-item ns-list-item-error ns-user-feature"
-     ]
-    ],
-    "bubbles": []
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 1",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Sketch 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": true,
-       "cls": "ns-list-item-hidden"
-      },
-      {
-       "name": "Extrude 2",
-       "state": "ok",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": ""
-      },
-      {
-       "name": "Linear pattern 1",
-       "state": "error",
-       "selected": false,
-       "editing": false,
-       "related": false,
-       "hidden": false,
-       "cls": "ns-list-item-error"
-      }
-     ],
-     "rollbackAfter": "Linear pattern 1"
-    },
-    "parts": [
-     "Part 1"
-    ],
-    "partsHeading": "Parts (1)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 132713,
-   "te": 132713
-  },
-  {
-   "step": 40,
+   "step": 22,
    "do": {
     "do": "shot",
     "name": "row-hover"

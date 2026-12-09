@@ -9463,259 +9463,36 @@
     }
    },
    "t": 234103,
-   "te": 234103
+   "te": 234103,
+   "liveRead": [
+    {
+     "read": "listedge",
+     "result": {
+      "rows": 8,
+      "row0": [
+       40,
+       240,
+       144
+      ],
+      "panel": [
+       "os-split-content",
+       40,
+       245,
+       76,
+       962
+      ],
+      "canvas": [
+       246,
+       76,
+       1919,
+       962
+      ]
+     }
+    }
+   ]
   },
   {
    "step": 56,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b475/js/listedge.js"
-   },
-   "ok": true,
-   "ti": 234103,
-   "js": {
-    "rows": 8,
-    "row0": [
-     40,
-     240,
-     144
-    ],
-    "panel": [
-     "os-split-content",
-     40,
-     245,
-     76,
-     962
-    ],
-    "canvas": [
-     246,
-     76,
-     1919,
-     962
-    ]
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": {
-     "title": "Sketch 1",
-     "titleState": "ok",
-     "kind": "sketch",
-     "tabs": [],
-     "fields": [
-      {
-       "label": "Sketch plane",
-       "kind": "query",
-       "items": [
-        "Top plane"
-       ],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Disable imprinting",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Sketch 1",
-      "titleState": "ok",
-      "kind": "sketch",
-      "tabs": [],
-      "fields": [
-       {
-        "label": "Sketch plane",
-        "kind": "query",
-        "items": [
-         "Top plane"
-        ],
-        "active": false,
-        "state": "ok"
-       },
-       {
-        "label": "Disable imprinting",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "enabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 2,
-     "items": [
-      {
-       "kind": "SKETCH_ENTITY",
-       "owner": null,
-       "id": "JFJ"
-      },
-      {
-       "kind": "SKETCH_ENTITY",
-       "owner": null,
-       "id": "JFN"
-      }
-     ]
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": true,
-       "hidden": false,
-       "cls": "related-highlight edited selected"
-      }
-     ],
-     "rollbackAfter": "Sketch 1"
-    },
-    "parts": [],
-    "partsHeading": "Parts (0)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": {
-     "tool": "Transform",
-     "entities": [
-      "circle",
-      "circle",
-      "line",
-      "line"
-     ],
-     "constraints": [
-      "COINCIDENT",
-      "HORIZONTAL",
-      "HORIZONTAL"
-     ],
-     "dimensions": [
-      {
-       "kind": "LINEAR",
-       "value": 20.101655,
-       "expression": null
-      },
-      {
-       "kind": "LINEAR",
-       "value": 20.101655,
-       "expression": null
-      }
-     ],
-     "geometry": [
-      {
-       "kind": "line",
-       "points": [
-        [
-         0,
-         0
-        ],
-        [
-         20.1017,
-         0
-        ]
-       ]
-      },
-      {
-       "kind": "circle",
-       "points": [
-        [
-         30.0148,
-         15.0074
-        ]
-       ],
-       "radius": 5.2319
-      },
-      {
-       "kind": "line",
-       "points": [
-        [
-         -9.8443,
-         32.5619
-        ],
-        [
-         10.2574,
-         32.5619
-        ]
-       ]
-      },
-      {
-       "kind": "circle",
-       "points": [
-        [
-         20.1705,
-         47.5693
-        ]
-       ],
-       "radius": 5.2319
-      }
-     ]
-    },
-    "drawing": null,
-    "camera": {
-     "direction": [
-      0,
-      0,
-      -1
-     ],
-     "up": [
-      0,
-      1,
-      0
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      0,
-      0,
-      227.562
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": {
-     "readout": [
-      {
-       "name": "Min dist",
-       "value": "12.754",
-       "units": "mm"
-      },
-      {
-       "name": "Max dist",
-       "value": "38.790",
-       "units": "mm"
-      },
-      {
-       "name": "Center dist",
-       "value": "15.007",
-       "units": "mm"
-      }
-     ],
-     "panel": null
-    }
-   },
-   "t": 236253,
-   "te": 236253
-  },
-  {
-   "step": 57,
    "do": {
     "do": "hover",
     "on": {
@@ -9960,7 +9737,7 @@
    "te": 243769
   },
   {
-   "step": 58,
+   "step": 57,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -10189,7 +9966,7 @@
    "te": 246990
   },
   {
-   "step": 59,
+   "step": 58,
    "do": {
     "do": "shot",
     "name": "moved"
@@ -10415,259 +10192,36 @@
     }
    },
    "t": 249226,
-   "te": 249226
-  },
-  {
-   "step": 60,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b475/js/listedge.js"
-   },
-   "ok": true,
-   "ti": 249226,
-   "js": {
-    "rows": 8,
-    "row0": [
-     40,
-     240,
-     144
-    ],
-    "panel": [
-     "os-split-content",
-     40,
-     245,
-     76,
-     962
-    ],
-    "canvas": [
-     246,
-     76,
-     1919,
-     962
-    ]
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": {
-     "title": "Sketch 1",
-     "titleState": "ok",
-     "kind": "sketch",
-     "tabs": [],
-     "fields": [
-      {
-       "label": "Sketch plane",
-       "kind": "query",
-       "items": [
-        "Top plane"
-       ],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Disable imprinting",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Sketch 1",
-      "titleState": "ok",
-      "kind": "sketch",
-      "tabs": [],
-      "fields": [
-       {
-        "label": "Sketch plane",
-        "kind": "query",
-        "items": [
-         "Top plane"
-        ],
-        "active": false,
-        "state": "ok"
-       },
-       {
-        "label": "Disable imprinting",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       }
+   "te": 249226,
+   "liveRead": [
+    {
+     "read": "listedge",
+     "result": {
+      "rows": 8,
+      "row0": [
+       40,
+       240,
+       144
       ],
-      "error": null,
-      "ok": "enabled"
+      "panel": [
+       "os-split-content",
+       40,
+       245,
+       76,
+       962
+      ],
+      "canvas": [
+       246,
+       76,
+       1919,
+       962
+      ]
      }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 2,
-     "items": [
-      {
-       "kind": "SKETCH_ENTITY",
-       "owner": null,
-       "id": "JFJ"
-      },
-      {
-       "kind": "SKETCH_ENTITY",
-       "owner": null,
-       "id": "JFN"
-      }
-     ]
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": true,
-       "hidden": false,
-       "cls": "related-highlight edited selected"
-      }
-     ],
-     "rollbackAfter": "Sketch 1"
-    },
-    "parts": [],
-    "partsHeading": "Parts (0)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": {
-     "tool": "Transform",
-     "entities": [
-      "circle",
-      "circle",
-      "line",
-      "line"
-     ],
-     "constraints": [
-      "COINCIDENT",
-      "HORIZONTAL",
-      "HORIZONTAL"
-     ],
-     "dimensions": [
-      {
-       "kind": "LINEAR",
-       "value": 20.101655,
-       "expression": null
-      },
-      {
-       "kind": "LINEAR",
-       "value": 20.101655,
-       "expression": null
-      }
-     ],
-     "geometry": [
-      {
-       "kind": "line",
-       "points": [
-        [
-         0,
-         0
-        ],
-        [
-         20.1017,
-         0
-        ]
-       ]
-      },
-      {
-       "kind": "circle",
-       "points": [
-        [
-         30.0148,
-         15.0074
-        ]
-       ],
-       "radius": 5.2319
-      },
-      {
-       "kind": "line",
-       "points": [
-        [
-         -9.8443,
-         32.5619
-        ],
-        [
-         10.2574,
-         32.5619
-        ]
-       ]
-      },
-      {
-       "kind": "circle",
-       "points": [
-        [
-         20.1705,
-         47.5693
-        ]
-       ],
-       "radius": 5.2319
-      }
-     ]
-    },
-    "drawing": null,
-    "camera": {
-     "direction": [
-      0,
-      0,
-      -1
-     ],
-     "up": [
-      0,
-      1,
-      0
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      0,
-      0,
-      227.562
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": {
-     "readout": [
-      {
-       "name": "Min dist",
-       "value": "12.754",
-       "units": "mm"
-      },
-      {
-       "name": "Max dist",
-       "value": "38.790",
-       "units": "mm"
-      },
-      {
-       "name": "Center dist",
-       "value": "15.007",
-       "units": "mm"
-      }
-     ],
-     "panel": null
     }
-   },
-   "t": 251336,
-   "te": 251336
+   ]
   },
   {
-   "step": 61,
+   "step": 59,
    "do": {
     "do": "hover",
     "on": {
@@ -10908,7 +10462,7 @@
    "te": 256393
   },
   {
-   "step": 62,
+   "step": 60,
    "do": {
     "do": "key",
     "key": "mod+v"
@@ -11175,7 +10729,7 @@
    "te": 258531
   },
   {
-   "step": 63,
+   "step": 61,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -11435,7 +10989,7 @@
    "te": 261263
   },
   {
-   "step": 64,
+   "step": 62,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -11695,7 +11249,7 @@
    "te": 264842
   },
   {
-   "step": 65,
+   "step": 63,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -11955,7 +11509,7 @@
    "te": 268263
   },
   {
-   "step": 66,
+   "step": 64,
    "do": {
     "do": "shot",
     "name": "pasted-list"
@@ -12215,7 +11769,7 @@
    "te": 270640
   },
   {
-   "step": 67,
+   "step": 65,
    "do": {
     "do": "key",
     "key": "Escape"
@@ -12453,7 +12007,7 @@
    "te": 274228
   },
   {
-   "step": 68,
+   "step": 66,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -12683,7 +12237,7 @@
    "te": 276883
   },
   {
-   "step": 69,
+   "step": 67,
    "do": {
     "do": "key",
     "key": "Escape"
@@ -12921,7 +12475,7 @@
    "te": 280311
   },
   {
-   "step": 70,
+   "step": 68,
    "do": {
     "do": "wait",
     "until": "ms",

@@ -7243,543 +7243,309 @@
     "measure": null
    },
    "t": 149042,
-   "te": 149042
+   "te": 149042,
+   "liveRead": [
+    {
+     "read": "skall",
+     "result": {
+      "sid": "F0MRalwR9M3dko3_0",
+      "ents": [
+       {
+        "id": "JDORgXPIDyS0.bottom",
+        "start": "JDORgXPIDyS0.bottom.start",
+        "end": "JDORgXPIDyS0.bottom.end",
+        "line": [
+         [
+          0,
+          0
+         ],
+         [
+          35.0148,
+          0
+         ]
+        ],
+        "c_isConstruction": false
+       },
+       {
+        "id": "JDORgXPIDyS0.top",
+        "start": "JDORgXPIDyS0.top.start",
+        "end": "JDORgXPIDyS0.top.end",
+        "line": [
+         [
+          0,
+          20.2393
+         ],
+         [
+          25.0148,
+          20.2393
+         ]
+        ],
+        "c_isConstruction": false
+       },
+       {
+        "id": "JDORgXPIDyS0.left",
+        "start": "JDORgXPIDyS0.left.start",
+        "end": "JDORgXPIDyS0.left.end",
+        "line": [
+         [
+          0,
+          0
+         ],
+         [
+          0,
+          20.2393
+         ]
+        ],
+        "c_isConstruction": false
+       },
+       {
+        "id": "JDORgXPIDyS0.right",
+        "start": "JDORgXPIDyS0.right.start",
+        "end": "JDORgXPIDyS0.right.end",
+        "line": [
+         [
+          35.0148,
+          0
+         ],
+         [
+          35.0148,
+          10.2393
+         ]
+        ],
+        "c_isConstruction": false
+       },
+       {
+        "id": "DuMbX5OJe3tA.0.visualSharp",
+        "start": null,
+        "end": null,
+        "xy": [
+         35.0148,
+         20.2393
+        ],
+        "c_isConstruction": false
+       },
+       {
+        "id": "DuMbX5OJe3tA.0.filletArc",
+        "start": "DuMbX5OJe3tA.0.filletArc.start",
+        "end": "DuMbX5OJe3tA.0.filletArc.end",
+        "g": {
+         "_serializedByteLength": 0,
+         "radius": 0.01,
+         "xCenter": 0.0250148,
+         "yCenter": 0.0102393,
+         "xDir": 1,
+         "yDir": 0
+        },
+        "kind": "qE",
+        "params": [
+         1.7347234759768073e-16,
+         1.5707963267948952
+        ],
+        "c_isConstruction": false
+       }
+      ],
+      "cons": [
+       {
+        "name": "COINCIDENT",
+        "id": "JDORgXPIDyS0.firstSnap0",
+        "props": {
+         "constraintType": 1,
+         "direction": 0,
+         "id": "JDORgXPIDyS0.firstSnap0",
+         "entityId": "JDORgXPIDyS0.firstSnap0",
+         "name": "COINCIDENT",
+         "value": null
+        }
+       },
+       {
+        "name": "PERPENDICULAR",
+        "id": "JDORgXPIDyS0.perpendicular",
+        "props": {
+         "constraintType": 5,
+         "direction": 0,
+         "id": "JDORgXPIDyS0.perpendicular",
+         "entityId": "JDORgXPIDyS0.perpendicular",
+         "name": "PERPENDICULAR",
+         "value": null
+        }
+       },
+       {
+        "name": "PARALLEL",
+        "id": "JDORgXPIDyS0.parallel.1",
+        "props": {
+         "constraintType": 2,
+         "direction": 0,
+         "id": "JDORgXPIDyS0.parallel.1",
+         "entityId": "JDORgXPIDyS0.parallel.1",
+         "name": "PARALLEL",
+         "value": null
+        }
+       },
+       {
+        "name": "PARALLEL",
+        "id": "JDORgXPIDyS0.parallel.2",
+        "props": {
+         "constraintType": 2,
+         "direction": 0,
+         "id": "JDORgXPIDyS0.parallel.2",
+         "entityId": "JDORgXPIDyS0.parallel.2",
+         "name": "PARALLEL",
+         "value": null
+        }
+       },
+       {
+        "name": "HORIZONTAL",
+        "id": "JDORgXPIDyS0.horizontal",
+        "props": {
+         "constraintType": 4,
+         "direction": 0,
+         "id": "JDORgXPIDyS0.horizontal",
+         "entityId": "JDORgXPIDyS0.horizontal",
+         "name": "HORIZONTAL",
+         "value": null
+        }
+       },
+       {
+        "name": "COINCIDENT",
+        "id": "JDORgXPIDyS0.corner0",
+        "props": {
+         "constraintType": 1,
+         "direction": 0,
+         "id": "JDORgXPIDyS0.corner0",
+         "entityId": "JDORgXPIDyS0.corner0",
+         "name": "COINCIDENT",
+         "value": null
+        }
+       },
+       {
+        "name": "COINCIDENT",
+        "id": "JDORgXPIDyS0.corner1",
+        "props": {
+         "constraintType": 1,
+         "direction": 0,
+         "id": "JDORgXPIDyS0.corner1",
+         "entityId": "JDORgXPIDyS0.corner1",
+         "name": "COINCIDENT",
+         "value": null
+        }
+       },
+       {
+        "name": "COINCIDENT",
+        "id": "JDORgXPIDyS0.corner2",
+        "props": {
+         "constraintType": 1,
+         "direction": 0,
+         "id": "JDORgXPIDyS0.corner2",
+         "entityId": "JDORgXPIDyS0.corner2",
+         "name": "COINCIDENT",
+         "value": null
+        }
+       },
+       {
+        "name": "COINCIDENT",
+        "id": "DuMbX5OJe3tA.0.visualSharp.coincidentB",
+        "props": {
+         "constraintType": 1,
+         "direction": 0,
+         "id": "DuMbX5OJe3tA.0.visualSharp.coincidentB",
+         "entityId": "DuMbX5OJe3tA.0.visualSharp.coincidentB",
+         "name": "COINCIDENT",
+         "value": null
+        }
+       },
+       {
+        "name": "COINCIDENT",
+        "id": "DuMbX5OJe3tA.0.visualSharp.coincident",
+        "props": {
+         "constraintType": 1,
+         "direction": 0,
+         "id": "DuMbX5OJe3tA.0.visualSharp.coincident",
+         "entityId": "DuMbX5OJe3tA.0.visualSharp.coincident",
+         "name": "COINCIDENT",
+         "value": null
+        }
+       },
+       {
+        "name": "COINCIDENT",
+        "id": "DuMbX5OJe3tA.0.filletArc.startSnap",
+        "props": {
+         "constraintType": 1,
+         "direction": 0,
+         "id": "DuMbX5OJe3tA.0.filletArc.startSnap",
+         "entityId": "DuMbX5OJe3tA.0.filletArc.startSnap",
+         "name": "COINCIDENT",
+         "value": null
+        }
+       },
+       {
+        "name": "COINCIDENT",
+        "id": "DuMbX5OJe3tA.0.filletArc.endSnap",
+        "props": {
+         "constraintType": 1,
+         "direction": 0,
+         "id": "DuMbX5OJe3tA.0.filletArc.endSnap",
+         "entityId": "DuMbX5OJe3tA.0.filletArc.endSnap",
+         "name": "COINCIDENT",
+         "value": null
+        }
+       },
+       {
+        "name": "TANGENT",
+        "id": "DuMbX5OJe3tA.0.tangentA",
+        "props": {
+         "constraintType": 9,
+         "direction": 0,
+         "id": "DuMbX5OJe3tA.0.tangentA",
+         "entityId": "DuMbX5OJe3tA.0.tangentA",
+         "name": "TANGENT",
+         "value": null
+        }
+       },
+       {
+        "name": "TANGENT",
+        "id": "DuMbX5OJe3tA.0.tangentB",
+        "props": {
+         "constraintType": 9,
+         "direction": 0,
+         "id": "DuMbX5OJe3tA.0.tangentB",
+         "entityId": "DuMbX5OJe3tA.0.tangentB",
+         "name": "TANGENT",
+         "value": null
+        }
+       },
+       {
+        "name": "RADIUS",
+        "id": "DuMbX5OJe3tA.0.radius",
+        "props": {
+         "constraintType": 14,
+         "direction": 0,
+         "id": "DuMbX5OJe3tA.0.radius",
+         "entityId": "DuMbX5OJe3tA.0.radius",
+         "name": "RADIUS",
+         "value": {
+          "_serializedByteLength": 0,
+          "nodeId": "M36Z4siitZjHCqnC4",
+          "sourceParseTreeNodes": {},
+          "hasUserCode": false,
+          "parameterId": "length",
+          "libraryRelationType": 0,
+          "parameterName": "",
+          "units": "millimeter",
+          "value": 10,
+          "expression": "10 mm",
+          "isInteger": false
+         },
+         "parameterId": "length",
+         "radiusDisplay": 1
+        }
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "step": 37,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b219/js/skall.js"
-   },
-   "ok": true,
-   "ti": 149042,
-   "js": {
-    "sid": "F0MRalwR9M3dko3_0",
-    "ents": [
-     {
-      "id": "JDORgXPIDyS0.bottom",
-      "start": "JDORgXPIDyS0.bottom.start",
-      "end": "JDORgXPIDyS0.bottom.end",
-      "line": [
-       [
-        0,
-        0
-       ],
-       [
-        35.0148,
-        0
-       ]
-      ],
-      "c_isConstruction": false
-     },
-     {
-      "id": "JDORgXPIDyS0.top",
-      "start": "JDORgXPIDyS0.top.start",
-      "end": "JDORgXPIDyS0.top.end",
-      "line": [
-       [
-        0,
-        20.2393
-       ],
-       [
-        25.0148,
-        20.2393
-       ]
-      ],
-      "c_isConstruction": false
-     },
-     {
-      "id": "JDORgXPIDyS0.left",
-      "start": "JDORgXPIDyS0.left.start",
-      "end": "JDORgXPIDyS0.left.end",
-      "line": [
-       [
-        0,
-        0
-       ],
-       [
-        0,
-        20.2393
-       ]
-      ],
-      "c_isConstruction": false
-     },
-     {
-      "id": "JDORgXPIDyS0.right",
-      "start": "JDORgXPIDyS0.right.start",
-      "end": "JDORgXPIDyS0.right.end",
-      "line": [
-       [
-        35.0148,
-        0
-       ],
-       [
-        35.0148,
-        10.2393
-       ]
-      ],
-      "c_isConstruction": false
-     },
-     {
-      "id": "DuMbX5OJe3tA.0.visualSharp",
-      "start": null,
-      "end": null,
-      "xy": [
-       35.0148,
-       20.2393
-      ],
-      "c_isConstruction": false
-     },
-     {
-      "id": "DuMbX5OJe3tA.0.filletArc",
-      "start": "DuMbX5OJe3tA.0.filletArc.start",
-      "end": "DuMbX5OJe3tA.0.filletArc.end",
-      "g": {
-       "_serializedByteLength": 0,
-       "radius": 0.01,
-       "xCenter": 0.0250148,
-       "yCenter": 0.0102393,
-       "xDir": 1,
-       "yDir": 0
-      },
-      "kind": "qE",
-      "params": [
-       1.7347234759768073e-16,
-       1.5707963267948952
-      ],
-      "c_isConstruction": false
-     }
-    ],
-    "cons": [
-     {
-      "name": "COINCIDENT",
-      "id": "JDORgXPIDyS0.firstSnap0",
-      "props": {
-       "constraintType": 1,
-       "direction": 0,
-       "id": "JDORgXPIDyS0.firstSnap0",
-       "entityId": "JDORgXPIDyS0.firstSnap0",
-       "name": "COINCIDENT",
-       "value": null
-      }
-     },
-     {
-      "name": "PERPENDICULAR",
-      "id": "JDORgXPIDyS0.perpendicular",
-      "props": {
-       "constraintType": 5,
-       "direction": 0,
-       "id": "JDORgXPIDyS0.perpendicular",
-       "entityId": "JDORgXPIDyS0.perpendicular",
-       "name": "PERPENDICULAR",
-       "value": null
-      }
-     },
-     {
-      "name": "PARALLEL",
-      "id": "JDORgXPIDyS0.parallel.1",
-      "props": {
-       "constraintType": 2,
-       "direction": 0,
-       "id": "JDORgXPIDyS0.parallel.1",
-       "entityId": "JDORgXPIDyS0.parallel.1",
-       "name": "PARALLEL",
-       "value": null
-      }
-     },
-     {
-      "name": "PARALLEL",
-      "id": "JDORgXPIDyS0.parallel.2",
-      "props": {
-       "constraintType": 2,
-       "direction": 0,
-       "id": "JDORgXPIDyS0.parallel.2",
-       "entityId": "JDORgXPIDyS0.parallel.2",
-       "name": "PARALLEL",
-       "value": null
-      }
-     },
-     {
-      "name": "HORIZONTAL",
-      "id": "JDORgXPIDyS0.horizontal",
-      "props": {
-       "constraintType": 4,
-       "direction": 0,
-       "id": "JDORgXPIDyS0.horizontal",
-       "entityId": "JDORgXPIDyS0.horizontal",
-       "name": "HORIZONTAL",
-       "value": null
-      }
-     },
-     {
-      "name": "COINCIDENT",
-      "id": "JDORgXPIDyS0.corner0",
-      "props": {
-       "constraintType": 1,
-       "direction": 0,
-       "id": "JDORgXPIDyS0.corner0",
-       "entityId": "JDORgXPIDyS0.corner0",
-       "name": "COINCIDENT",
-       "value": null
-      }
-     },
-     {
-      "name": "COINCIDENT",
-      "id": "JDORgXPIDyS0.corner1",
-      "props": {
-       "constraintType": 1,
-       "direction": 0,
-       "id": "JDORgXPIDyS0.corner1",
-       "entityId": "JDORgXPIDyS0.corner1",
-       "name": "COINCIDENT",
-       "value": null
-      }
-     },
-     {
-      "name": "COINCIDENT",
-      "id": "JDORgXPIDyS0.corner2",
-      "props": {
-       "constraintType": 1,
-       "direction": 0,
-       "id": "JDORgXPIDyS0.corner2",
-       "entityId": "JDORgXPIDyS0.corner2",
-       "name": "COINCIDENT",
-       "value": null
-      }
-     },
-     {
-      "name": "COINCIDENT",
-      "id": "DuMbX5OJe3tA.0.visualSharp.coincidentB",
-      "props": {
-       "constraintType": 1,
-       "direction": 0,
-       "id": "DuMbX5OJe3tA.0.visualSharp.coincidentB",
-       "entityId": "DuMbX5OJe3tA.0.visualSharp.coincidentB",
-       "name": "COINCIDENT",
-       "value": null
-      }
-     },
-     {
-      "name": "COINCIDENT",
-      "id": "DuMbX5OJe3tA.0.visualSharp.coincident",
-      "props": {
-       "constraintType": 1,
-       "direction": 0,
-       "id": "DuMbX5OJe3tA.0.visualSharp.coincident",
-       "entityId": "DuMbX5OJe3tA.0.visualSharp.coincident",
-       "name": "COINCIDENT",
-       "value": null
-      }
-     },
-     {
-      "name": "COINCIDENT",
-      "id": "DuMbX5OJe3tA.0.filletArc.startSnap",
-      "props": {
-       "constraintType": 1,
-       "direction": 0,
-       "id": "DuMbX5OJe3tA.0.filletArc.startSnap",
-       "entityId": "DuMbX5OJe3tA.0.filletArc.startSnap",
-       "name": "COINCIDENT",
-       "value": null
-      }
-     },
-     {
-      "name": "COINCIDENT",
-      "id": "DuMbX5OJe3tA.0.filletArc.endSnap",
-      "props": {
-       "constraintType": 1,
-       "direction": 0,
-       "id": "DuMbX5OJe3tA.0.filletArc.endSnap",
-       "entityId": "DuMbX5OJe3tA.0.filletArc.endSnap",
-       "name": "COINCIDENT",
-       "value": null
-      }
-     },
-     {
-      "name": "TANGENT",
-      "id": "DuMbX5OJe3tA.0.tangentA",
-      "props": {
-       "constraintType": 9,
-       "direction": 0,
-       "id": "DuMbX5OJe3tA.0.tangentA",
-       "entityId": "DuMbX5OJe3tA.0.tangentA",
-       "name": "TANGENT",
-       "value": null
-      }
-     },
-     {
-      "name": "TANGENT",
-      "id": "DuMbX5OJe3tA.0.tangentB",
-      "props": {
-       "constraintType": 9,
-       "direction": 0,
-       "id": "DuMbX5OJe3tA.0.tangentB",
-       "entityId": "DuMbX5OJe3tA.0.tangentB",
-       "name": "TANGENT",
-       "value": null
-      }
-     },
-     {
-      "name": "RADIUS",
-      "id": "DuMbX5OJe3tA.0.radius",
-      "props": {
-       "constraintType": 14,
-       "direction": 0,
-       "id": "DuMbX5OJe3tA.0.radius",
-       "entityId": "DuMbX5OJe3tA.0.radius",
-       "name": "RADIUS",
-       "value": {
-        "_serializedByteLength": 0,
-        "nodeId": "M36Z4siitZjHCqnC4",
-        "sourceParseTreeNodes": {},
-        "hasUserCode": false,
-        "parameterId": "length",
-        "libraryRelationType": 0,
-        "parameterName": "",
-        "units": "millimeter",
-        "value": 10,
-        "expression": "10 mm",
-        "isInteger": false
-       },
-       "parameterId": "length",
-       "radiusDisplay": 1
-      }
-     }
-    ]
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": {
-     "title": "Sketch 1",
-     "titleState": "ok",
-     "kind": "sketch",
-     "tabs": [],
-     "fields": [
-      {
-       "label": "Sketch plane",
-       "kind": "query",
-       "items": [
-        "Top plane"
-       ],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Disable imprinting",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Sketch 1",
-      "titleState": "ok",
-      "kind": "sketch",
-      "tabs": [],
-      "fields": [
-       {
-        "label": "Sketch plane",
-        "kind": "query",
-        "items": [
-         "Top plane"
-        ],
-        "active": false,
-        "state": "ok"
-       },
-       {
-        "label": "Disable imprinting",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "enabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Sketch 1"
-    },
-    "parts": [],
-    "partsHeading": "Parts (0)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": {
-     "tool": null,
-     "entities": [
-      "arc",
-      "line",
-      "line",
-      "line",
-      "line",
-      "point"
-     ],
-     "constraints": [
-      "COINCIDENT",
-      "COINCIDENT",
-      "COINCIDENT",
-      "COINCIDENT",
-      "COINCIDENT",
-      "COINCIDENT",
-      "COINCIDENT",
-      "COINCIDENT",
-      "HORIZONTAL",
-      "PARALLEL",
-      "PARALLEL",
-      "PERPENDICULAR",
-      "TANGENT",
-      "TANGENT"
-     ],
-     "dimensions": [
-      {
-       "kind": "RADIUS",
-       "value": 10,
-       "expression": "10 mm"
-      }
-     ],
-     "geometry": [
-      {
-       "kind": "line",
-       "points": [
-        [
-         0,
-         0
-        ],
-        [
-         35.0148,
-         0
-        ]
-       ]
-      },
-      {
-       "kind": "line",
-       "points": [
-        [
-         0,
-         20.2393
-        ],
-        [
-         25.0148,
-         20.2393
-        ]
-       ]
-      },
-      {
-       "kind": "line",
-       "points": [
-        [
-         0,
-         0
-        ],
-        [
-         0,
-         20.2393
-        ]
-       ]
-      },
-      {
-       "kind": "line",
-       "points": [
-        [
-         35.0148,
-         0
-        ],
-        [
-         35.0148,
-         10.2393
-        ]
-       ]
-      },
-      {
-       "kind": "point",
-       "points": [
-        [
-         35.0148,
-         20.2393
-        ]
-       ]
-      },
-      {
-       "kind": "arc",
-       "points": [
-        [
-         25.0148,
-         10.2393
-        ],
-        [
-         35.0148,
-         10.2393
-        ],
-        [
-         25.0148,
-         20.2393
-        ]
-       ],
-       "radius": 10
-      }
-     ]
-    },
-    "drawing": null,
-    "camera": {
-     "direction": [
-      0,
-      0,
-      -1
-     ],
-     "up": [
-      0,
-      1,
-      0
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      0,
-      0,
-      227.562
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 150952,
-   "te": 150952
-  },
-  {
-   "step": 38,
    "do": {
     "do": "shot",
     "name": "fillet"
@@ -8016,869 +7782,399 @@
     "measure": null
    },
    "t": 153099,
-   "te": 153099
-  },
-  {
-   "step": 39,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b479/js/gexp.js"
-   },
-   "ok": true,
-   "ti": 153099,
-   "js": {
-    "ui": {
-     "Ms": 1,
-     "IM": 1,
-     "lM": 1,
-     "fM": 3,
-     "el": 1,
-     "NS": 1,
-     "Fm": 2,
-     "p": 1,
-     "HS": 1,
-     "bO": 3,
-     "RM": 1,
-     "EO": 1,
-     "QR": 1,
-     "DM": 1,
-     "k": 10
+   "te": 153099,
+   "liveRead": [
+    {
+     "read": "gexp",
+     "result": {
+      "ui": {
+       "Ms": 1,
+       "IM": 1,
+       "lM": 1,
+       "fM": 3,
+       "el": 1,
+       "NS": 1,
+       "Fm": 2,
+       "p": 1,
+       "HS": 1,
+       "bO": 3,
+       "RM": 1,
+       "EO": 1,
+       "QR": 1,
+       "DM": 1,
+       "k": 10
+      },
+      "hits": [
+       "v.eventDispatcher._events.ANNOTATION_DRAG_COMPLETE = arr1",
+       "v.eventDispatcher._events.ANNOTATION_DRAG_LEADER_COMPLETE = arr1",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.17.context.previousConnectedAnnotationCornerInformation = undefined",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.17.context.connectedAnnotationCornerInformation = undefined",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.17.context.connectedAnnotationCornerSubscription = undefined",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.19.context.iconData = arr1",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.19.context.ellipsisIcon = L:id,selectionId,selected,constraintType,solveStatus,isExternal,_borderState",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.19.context.iconSizeConstantName = CONSTRAINT_PERMANENT_INDICATOR_PIXEL_SIZE",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.19.context.iconSize = 20",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.19.context.borderSizeScaledToIconSize = 0.1",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.20.context.iconData = arr1",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.20.context.ellipsisIcon = L:id,selectionId,selected,constraintType,solveStatus,isExternal,_borderState",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.20.context.iconSizeConstantName = CONSTRAINT_PERMANENT_INDICATOR_PIXEL_SIZE",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.20.context.iconSize = 20",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.20.context.borderSizeScaledToIconSize = 0.1",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.21.context.iconData = arr5",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.21.context.ellipsisIcon = L:id,selectionId,selected,constraintType,solveStatus,isExternal,_borderState",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.21.context.iconSizeConstantName = CONSTRAINT_PERMANENT_INDICATOR_PIXEL_SIZE",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.21.context.iconSize = 20",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.21.context.borderSizeScaledToIconSize = 0.1",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.22.context.iconData = arr1",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.22.context.ellipsisIcon = L:id,selectionId,selected,constraintType,solveStatus,isExternal,_borderState",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.22.context.iconSizeConstantName = CONSTRAINT_PERMANENT_INDICATOR_PIXEL_SIZE",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.22.context.iconSize = 20",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.22.context.borderSizeScaledToIconSize = 0.1",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.23.context.iconData = arr2",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.23.context.ellipsisIcon = L:id,selectionId,selected,constraintType,solveStatus,isExternal,_borderState",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.23.context.iconSizeConstantName = CONSTRAINT_PERMANENT_INDICATOR_PIXEL_SIZE",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.23.context.iconSize = 20",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.23.context.borderSizeScaledToIconSize = 0.1",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.24.context.iconData = arr2",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.24.context.ellipsisIcon = L:id,selectionId,selected,constraintType,solveStatus,isExternal,_borderState",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.24.context.iconSizeConstantName = CONSTRAINT_PERMANENT_INDICATOR_PIXEL_SIZE",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.24.context.iconSize = 20",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.24.context.borderSizeScaledToIconSize = 0.1",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.25.context.iconData = arr3",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.25.context.ellipsisIcon = L:id,selectionId,selected,constraintType,solveStatus,isExternal,_borderState",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.25.context.iconSizeConstantName = CONSTRAINT_PERMANENT_INDICATOR_PIXEL_SIZE",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.25.context.iconSize = 20",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.25.context.borderSizeScaledToIconSize = 0.1",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.26.context.iconData = arr2",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.26.context.ellipsisIcon = L:id,selectionId,selected,constraintType,solveStatus,isExternal,_borderState",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.26.context.iconSizeConstantName = CONSTRAINT_PERMANENT_INDICATOR_PIXEL_SIZE",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.26.context.iconSize = 20",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.26.context.borderSizeScaledToIconSize = 0.1",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.27.context.iconData = arr1",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.27.context.ellipsisIcon = L:id,selectionId,selected,constraintType,solveStatus,isExternal,_borderState",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.27.context.iconSizeConstantName = CONSTRAINT_PERMANENT_INDICATOR_PIXEL_SIZE",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.27.context.iconSize = 20",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.27.context.borderSizeScaledToIconSize = 0.1",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.28.context.iconData = arr1",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.28.context.ellipsisIcon = L:id,selectionId,selected,constraintType,solveStatus,isExternal,_borderState",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.28.context.iconSizeConstantName = CONSTRAINT_PERMANENT_INDICATOR_PIXEL_SIZE",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.28.context.iconSize = 20",
+       "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.28.context.borderSizeScaledToIconSize = 0.1",
+       "v.eventDispatcher._events.NON_TRIVIAL_PART_STUDIO_DATA_PROCESSED.0.context.annotationIndicators = Map:",
+       "v.eventDispatcher._events.NON_TRIVIAL_PART_STUDIO_DATA_PROCESSED.0.context.annotationToComments = Object:",
+       "v.eventDispatcher._events.NON_TRIVIAL_PART_STUDIO_DATA_PROCESSED.0.context.annotationPositionSubscriptions = Map:",
+       "v.eventDispatcher._events.NON_TRIVIAL_PART_STUDIO_DATA_PROCESSED.0.context.annotationToCommentsSubject = t:closed,observers,isStopped,hasError,thrownError,_bufferSize,_windowTime,_timestampProvider,_buffer,_infiniteTimeWindow",
+       "v.eventDispatcher._events.ANNOTATION_VISIBILITY_UPDATED = arr1"
+      ],
+      "cons": {
+       "ctor": "E",
+       "keys": [
+        "_propertiesSubject"
+       ]
+      }
+     }
     },
-    "hits": [
-     "v.eventDispatcher._events.ANNOTATION_DRAG_COMPLETE = arr1",
-     "v.eventDispatcher._events.ANNOTATION_DRAG_LEADER_COMPLETE = arr1",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.17.context.previousConnectedAnnotationCornerInformation = undefined",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.17.context.connectedAnnotationCornerInformation = undefined",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.17.context.connectedAnnotationCornerSubscription = undefined",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.19.context.iconData = arr1",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.19.context.ellipsisIcon = L:id,selectionId,selected,constraintType,solveStatus,isExternal,_borderState",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.19.context.iconSizeConstantName = CONSTRAINT_PERMANENT_INDICATOR_PIXEL_SIZE",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.19.context.iconSize = 20",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.19.context.borderSizeScaledToIconSize = 0.1",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.20.context.iconData = arr1",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.20.context.ellipsisIcon = L:id,selectionId,selected,constraintType,solveStatus,isExternal,_borderState",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.20.context.iconSizeConstantName = CONSTRAINT_PERMANENT_INDICATOR_PIXEL_SIZE",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.20.context.iconSize = 20",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.20.context.borderSizeScaledToIconSize = 0.1",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.21.context.iconData = arr5",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.21.context.ellipsisIcon = L:id,selectionId,selected,constraintType,solveStatus,isExternal,_borderState",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.21.context.iconSizeConstantName = CONSTRAINT_PERMANENT_INDICATOR_PIXEL_SIZE",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.21.context.iconSize = 20",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.21.context.borderSizeScaledToIconSize = 0.1",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.22.context.iconData = arr1",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.22.context.ellipsisIcon = L:id,selectionId,selected,constraintType,solveStatus,isExternal,_borderState",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.22.context.iconSizeConstantName = CONSTRAINT_PERMANENT_INDICATOR_PIXEL_SIZE",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.22.context.iconSize = 20",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.22.context.borderSizeScaledToIconSize = 0.1",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.23.context.iconData = arr2",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.23.context.ellipsisIcon = L:id,selectionId,selected,constraintType,solveStatus,isExternal,_borderState",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.23.context.iconSizeConstantName = CONSTRAINT_PERMANENT_INDICATOR_PIXEL_SIZE",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.23.context.iconSize = 20",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.23.context.borderSizeScaledToIconSize = 0.1",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.24.context.iconData = arr2",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.24.context.ellipsisIcon = L:id,selectionId,selected,constraintType,solveStatus,isExternal,_borderState",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.24.context.iconSizeConstantName = CONSTRAINT_PERMANENT_INDICATOR_PIXEL_SIZE",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.24.context.iconSize = 20",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.24.context.borderSizeScaledToIconSize = 0.1",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.25.context.iconData = arr3",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.25.context.ellipsisIcon = L:id,selectionId,selected,constraintType,solveStatus,isExternal,_borderState",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.25.context.iconSizeConstantName = CONSTRAINT_PERMANENT_INDICATOR_PIXEL_SIZE",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.25.context.iconSize = 20",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.25.context.borderSizeScaledToIconSize = 0.1",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.26.context.iconData = arr2",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.26.context.ellipsisIcon = L:id,selectionId,selected,constraintType,solveStatus,isExternal,_borderState",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.26.context.iconSizeConstantName = CONSTRAINT_PERMANENT_INDICATOR_PIXEL_SIZE",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.26.context.iconSize = 20",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.26.context.borderSizeScaledToIconSize = 0.1",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.27.context.iconData = arr1",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.27.context.ellipsisIcon = L:id,selectionId,selected,constraintType,solveStatus,isExternal,_borderState",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.27.context.iconSizeConstantName = CONSTRAINT_PERMANENT_INDICATOR_PIXEL_SIZE",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.27.context.iconSize = 20",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.27.context.borderSizeScaledToIconSize = 0.1",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.28.context.iconData = arr1",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.28.context.ellipsisIcon = L:id,selectionId,selected,constraintType,solveStatus,isExternal,_borderState",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.28.context.iconSizeConstantName = CONSTRAINT_PERMANENT_INDICATOR_PIXEL_SIZE",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.28.context.iconSize = 20",
-     "v.eventDispatcher._events.DEVICE_PIXEL_RATIO_CHANGED.28.context.borderSizeScaledToIconSize = 0.1",
-     "v.eventDispatcher._events.NON_TRIVIAL_PART_STUDIO_DATA_PROCESSED.0.context.annotationIndicators = Map:",
-     "v.eventDispatcher._events.NON_TRIVIAL_PART_STUDIO_DATA_PROCESSED.0.context.annotationToComments = Object:",
-     "v.eventDispatcher._events.NON_TRIVIAL_PART_STUDIO_DATA_PROCESSED.0.context.annotationPositionSubscriptions = Map:",
-     "v.eventDispatcher._events.NON_TRIVIAL_PART_STUDIO_DATA_PROCESSED.0.context.annotationToCommentsSubject = t:closed,observers,isStopped,hasError,thrownError,_bufferSize,_windowTime,_timestampProvider,_buffer,_infiniteTimeWindow",
-     "v.eventDispatcher._events.ANNOTATION_VISIBILITY_UPDATED = arr1"
-    ],
-    "cons": {
-     "ctor": "E",
-     "keys": [
-      "_propertiesSubject"
-     ]
+    {
+     "read": "skall",
+     "result": {
+      "sid": "F0MRalwR9M3dko3_0",
+      "ents": [
+       {
+        "id": "JDORgXPIDyS0.bottom",
+        "start": "JDORgXPIDyS0.bottom.start",
+        "end": "JDORgXPIDyS0.bottom.end",
+        "line": [
+         [
+          0,
+          0
+         ],
+         [
+          35.0148,
+          0
+         ]
+        ],
+        "c_isConstruction": false
+       },
+       {
+        "id": "JDORgXPIDyS0.top",
+        "start": "JDORgXPIDyS0.top.start",
+        "end": "JDORgXPIDyS0.top.end",
+        "line": [
+         [
+          0,
+          20.2393
+         ],
+         [
+          25.0148,
+          20.2393
+         ]
+        ],
+        "c_isConstruction": false
+       },
+       {
+        "id": "JDORgXPIDyS0.left",
+        "start": "JDORgXPIDyS0.left.start",
+        "end": "JDORgXPIDyS0.left.end",
+        "line": [
+         [
+          0,
+          0
+         ],
+         [
+          0,
+          20.2393
+         ]
+        ],
+        "c_isConstruction": false
+       },
+       {
+        "id": "JDORgXPIDyS0.right",
+        "start": "JDORgXPIDyS0.right.start",
+        "end": "JDORgXPIDyS0.right.end",
+        "line": [
+         [
+          35.0148,
+          0
+         ],
+         [
+          35.0148,
+          10.2393
+         ]
+        ],
+        "c_isConstruction": false
+       },
+       {
+        "id": "DuMbX5OJe3tA.0.visualSharp",
+        "start": null,
+        "end": null,
+        "xy": [
+         35.0148,
+         20.2393
+        ],
+        "c_isConstruction": false
+       },
+       {
+        "id": "DuMbX5OJe3tA.0.filletArc",
+        "start": "DuMbX5OJe3tA.0.filletArc.start",
+        "end": "DuMbX5OJe3tA.0.filletArc.end",
+        "g": {
+         "_serializedByteLength": 0,
+         "radius": 0.01,
+         "xCenter": 0.0250148,
+         "yCenter": 0.0102393,
+         "xDir": 1,
+         "yDir": 0
+        },
+        "kind": "qE",
+        "params": [
+         1.7347234759768073e-16,
+         1.5707963267948952
+        ],
+        "c_isConstruction": false
+       }
+      ],
+      "cons": [
+       {
+        "name": "COINCIDENT",
+        "id": "JDORgXPIDyS0.firstSnap0",
+        "props": {
+         "constraintType": 1,
+         "direction": 0,
+         "id": "JDORgXPIDyS0.firstSnap0",
+         "entityId": "JDORgXPIDyS0.firstSnap0",
+         "name": "COINCIDENT",
+         "value": null
+        }
+       },
+       {
+        "name": "PERPENDICULAR",
+        "id": "JDORgXPIDyS0.perpendicular",
+        "props": {
+         "constraintType": 5,
+         "direction": 0,
+         "id": "JDORgXPIDyS0.perpendicular",
+         "entityId": "JDORgXPIDyS0.perpendicular",
+         "name": "PERPENDICULAR",
+         "value": null
+        }
+       },
+       {
+        "name": "PARALLEL",
+        "id": "JDORgXPIDyS0.parallel.1",
+        "props": {
+         "constraintType": 2,
+         "direction": 0,
+         "id": "JDORgXPIDyS0.parallel.1",
+         "entityId": "JDORgXPIDyS0.parallel.1",
+         "name": "PARALLEL",
+         "value": null
+        }
+       },
+       {
+        "name": "PARALLEL",
+        "id": "JDORgXPIDyS0.parallel.2",
+        "props": {
+         "constraintType": 2,
+         "direction": 0,
+         "id": "JDORgXPIDyS0.parallel.2",
+         "entityId": "JDORgXPIDyS0.parallel.2",
+         "name": "PARALLEL",
+         "value": null
+        }
+       },
+       {
+        "name": "HORIZONTAL",
+        "id": "JDORgXPIDyS0.horizontal",
+        "props": {
+         "constraintType": 4,
+         "direction": 0,
+         "id": "JDORgXPIDyS0.horizontal",
+         "entityId": "JDORgXPIDyS0.horizontal",
+         "name": "HORIZONTAL",
+         "value": null
+        }
+       },
+       {
+        "name": "COINCIDENT",
+        "id": "JDORgXPIDyS0.corner0",
+        "props": {
+         "constraintType": 1,
+         "direction": 0,
+         "id": "JDORgXPIDyS0.corner0",
+         "entityId": "JDORgXPIDyS0.corner0",
+         "name": "COINCIDENT",
+         "value": null
+        }
+       },
+       {
+        "name": "COINCIDENT",
+        "id": "JDORgXPIDyS0.corner1",
+        "props": {
+         "constraintType": 1,
+         "direction": 0,
+         "id": "JDORgXPIDyS0.corner1",
+         "entityId": "JDORgXPIDyS0.corner1",
+         "name": "COINCIDENT",
+         "value": null
+        }
+       },
+       {
+        "name": "COINCIDENT",
+        "id": "JDORgXPIDyS0.corner2",
+        "props": {
+         "constraintType": 1,
+         "direction": 0,
+         "id": "JDORgXPIDyS0.corner2",
+         "entityId": "JDORgXPIDyS0.corner2",
+         "name": "COINCIDENT",
+         "value": null
+        }
+       },
+       {
+        "name": "COINCIDENT",
+        "id": "DuMbX5OJe3tA.0.visualSharp.coincidentB",
+        "props": {
+         "constraintType": 1,
+         "direction": 0,
+         "id": "DuMbX5OJe3tA.0.visualSharp.coincidentB",
+         "entityId": "DuMbX5OJe3tA.0.visualSharp.coincidentB",
+         "name": "COINCIDENT",
+         "value": null
+        }
+       },
+       {
+        "name": "COINCIDENT",
+        "id": "DuMbX5OJe3tA.0.visualSharp.coincident",
+        "props": {
+         "constraintType": 1,
+         "direction": 0,
+         "id": "DuMbX5OJe3tA.0.visualSharp.coincident",
+         "entityId": "DuMbX5OJe3tA.0.visualSharp.coincident",
+         "name": "COINCIDENT",
+         "value": null
+        }
+       },
+       {
+        "name": "COINCIDENT",
+        "id": "DuMbX5OJe3tA.0.filletArc.startSnap",
+        "props": {
+         "constraintType": 1,
+         "direction": 0,
+         "id": "DuMbX5OJe3tA.0.filletArc.startSnap",
+         "entityId": "DuMbX5OJe3tA.0.filletArc.startSnap",
+         "name": "COINCIDENT",
+         "value": null
+        }
+       },
+       {
+        "name": "COINCIDENT",
+        "id": "DuMbX5OJe3tA.0.filletArc.endSnap",
+        "props": {
+         "constraintType": 1,
+         "direction": 0,
+         "id": "DuMbX5OJe3tA.0.filletArc.endSnap",
+         "entityId": "DuMbX5OJe3tA.0.filletArc.endSnap",
+         "name": "COINCIDENT",
+         "value": null
+        }
+       },
+       {
+        "name": "TANGENT",
+        "id": "DuMbX5OJe3tA.0.tangentA",
+        "props": {
+         "constraintType": 9,
+         "direction": 0,
+         "id": "DuMbX5OJe3tA.0.tangentA",
+         "entityId": "DuMbX5OJe3tA.0.tangentA",
+         "name": "TANGENT",
+         "value": null
+        }
+       },
+       {
+        "name": "TANGENT",
+        "id": "DuMbX5OJe3tA.0.tangentB",
+        "props": {
+         "constraintType": 9,
+         "direction": 0,
+         "id": "DuMbX5OJe3tA.0.tangentB",
+         "entityId": "DuMbX5OJe3tA.0.tangentB",
+         "name": "TANGENT",
+         "value": null
+        }
+       },
+       {
+        "name": "RADIUS",
+        "id": "DuMbX5OJe3tA.0.radius",
+        "props": {
+         "constraintType": 14,
+         "direction": 0,
+         "id": "DuMbX5OJe3tA.0.radius",
+         "entityId": "DuMbX5OJe3tA.0.radius",
+         "name": "RADIUS",
+         "value": {
+          "_serializedByteLength": 0,
+          "nodeId": "M36Z4siitZjHCqnC4",
+          "sourceParseTreeNodes": {},
+          "hasUserCode": false,
+          "parameterId": "length",
+          "libraryRelationType": 0,
+          "parameterName": "",
+          "units": "millimeter",
+          "value": 10,
+          "expression": "10 mm",
+          "isInteger": false
+         },
+         "parameterId": "length",
+         "radiusDisplay": 1
+        }
+       }
+      ]
+     }
     }
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": {
-     "title": "Sketch 1",
-     "titleState": "ok",
-     "kind": "sketch",
-     "tabs": [],
-     "fields": [
-      {
-       "label": "Sketch plane",
-       "kind": "query",
-       "items": [
-        "Top plane"
-       ],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Disable imprinting",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Sketch 1",
-      "titleState": "ok",
-      "kind": "sketch",
-      "tabs": [],
-      "fields": [
-       {
-        "label": "Sketch plane",
-        "kind": "query",
-        "items": [
-         "Top plane"
-        ],
-        "active": false,
-        "state": "ok"
-       },
-       {
-        "label": "Disable imprinting",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "enabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Sketch 1"
-    },
-    "parts": [],
-    "partsHeading": "Parts (0)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": {
-     "tool": null,
-     "entities": [
-      "arc",
-      "line",
-      "line",
-      "line",
-      "line",
-      "point"
-     ],
-     "constraints": [
-      "COINCIDENT",
-      "COINCIDENT",
-      "COINCIDENT",
-      "COINCIDENT",
-      "COINCIDENT",
-      "COINCIDENT",
-      "COINCIDENT",
-      "COINCIDENT",
-      "HORIZONTAL",
-      "PARALLEL",
-      "PARALLEL",
-      "PERPENDICULAR",
-      "TANGENT",
-      "TANGENT"
-     ],
-     "dimensions": [
-      {
-       "kind": "RADIUS",
-       "value": 10,
-       "expression": "10 mm"
-      }
-     ],
-     "geometry": [
-      {
-       "kind": "line",
-       "points": [
-        [
-         0,
-         0
-        ],
-        [
-         35.0148,
-         0
-        ]
-       ]
-      },
-      {
-       "kind": "line",
-       "points": [
-        [
-         0,
-         20.2393
-        ],
-        [
-         25.0148,
-         20.2393
-        ]
-       ]
-      },
-      {
-       "kind": "line",
-       "points": [
-        [
-         0,
-         0
-        ],
-        [
-         0,
-         20.2393
-        ]
-       ]
-      },
-      {
-       "kind": "line",
-       "points": [
-        [
-         35.0148,
-         0
-        ],
-        [
-         35.0148,
-         10.2393
-        ]
-       ]
-      },
-      {
-       "kind": "point",
-       "points": [
-        [
-         35.0148,
-         20.2393
-        ]
-       ]
-      },
-      {
-       "kind": "arc",
-       "points": [
-        [
-         25.0148,
-         10.2393
-        ],
-        [
-         35.0148,
-         10.2393
-        ],
-        [
-         25.0148,
-         20.2393
-        ]
-       ],
-       "radius": 10
-      }
-     ]
-    },
-    "drawing": null,
-    "camera": {
-     "direction": [
-      0,
-      0,
-      -1
-     ],
-     "up": [
-      0,
-      1,
-      0
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      0,
-      0,
-      227.562
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 155110,
-   "te": 155110
+   ]
   },
   {
-   "step": 40,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b219/js/skall.js"
-   },
-   "ok": true,
-   "ti": 155110,
-   "js": {
-    "sid": "F0MRalwR9M3dko3_0",
-    "ents": [
-     {
-      "id": "JDORgXPIDyS0.bottom",
-      "start": "JDORgXPIDyS0.bottom.start",
-      "end": "JDORgXPIDyS0.bottom.end",
-      "line": [
-       [
-        0,
-        0
-       ],
-       [
-        35.0148,
-        0
-       ]
-      ],
-      "c_isConstruction": false
-     },
-     {
-      "id": "JDORgXPIDyS0.top",
-      "start": "JDORgXPIDyS0.top.start",
-      "end": "JDORgXPIDyS0.top.end",
-      "line": [
-       [
-        0,
-        20.2393
-       ],
-       [
-        25.0148,
-        20.2393
-       ]
-      ],
-      "c_isConstruction": false
-     },
-     {
-      "id": "JDORgXPIDyS0.left",
-      "start": "JDORgXPIDyS0.left.start",
-      "end": "JDORgXPIDyS0.left.end",
-      "line": [
-       [
-        0,
-        0
-       ],
-       [
-        0,
-        20.2393
-       ]
-      ],
-      "c_isConstruction": false
-     },
-     {
-      "id": "JDORgXPIDyS0.right",
-      "start": "JDORgXPIDyS0.right.start",
-      "end": "JDORgXPIDyS0.right.end",
-      "line": [
-       [
-        35.0148,
-        0
-       ],
-       [
-        35.0148,
-        10.2393
-       ]
-      ],
-      "c_isConstruction": false
-     },
-     {
-      "id": "DuMbX5OJe3tA.0.visualSharp",
-      "start": null,
-      "end": null,
-      "xy": [
-       35.0148,
-       20.2393
-      ],
-      "c_isConstruction": false
-     },
-     {
-      "id": "DuMbX5OJe3tA.0.filletArc",
-      "start": "DuMbX5OJe3tA.0.filletArc.start",
-      "end": "DuMbX5OJe3tA.0.filletArc.end",
-      "g": {
-       "_serializedByteLength": 0,
-       "radius": 0.01,
-       "xCenter": 0.0250148,
-       "yCenter": 0.0102393,
-       "xDir": 1,
-       "yDir": 0
-      },
-      "kind": "qE",
-      "params": [
-       1.7347234759768073e-16,
-       1.5707963267948952
-      ],
-      "c_isConstruction": false
-     }
-    ],
-    "cons": [
-     {
-      "name": "COINCIDENT",
-      "id": "JDORgXPIDyS0.firstSnap0",
-      "props": {
-       "constraintType": 1,
-       "direction": 0,
-       "id": "JDORgXPIDyS0.firstSnap0",
-       "entityId": "JDORgXPIDyS0.firstSnap0",
-       "name": "COINCIDENT",
-       "value": null
-      }
-     },
-     {
-      "name": "PERPENDICULAR",
-      "id": "JDORgXPIDyS0.perpendicular",
-      "props": {
-       "constraintType": 5,
-       "direction": 0,
-       "id": "JDORgXPIDyS0.perpendicular",
-       "entityId": "JDORgXPIDyS0.perpendicular",
-       "name": "PERPENDICULAR",
-       "value": null
-      }
-     },
-     {
-      "name": "PARALLEL",
-      "id": "JDORgXPIDyS0.parallel.1",
-      "props": {
-       "constraintType": 2,
-       "direction": 0,
-       "id": "JDORgXPIDyS0.parallel.1",
-       "entityId": "JDORgXPIDyS0.parallel.1",
-       "name": "PARALLEL",
-       "value": null
-      }
-     },
-     {
-      "name": "PARALLEL",
-      "id": "JDORgXPIDyS0.parallel.2",
-      "props": {
-       "constraintType": 2,
-       "direction": 0,
-       "id": "JDORgXPIDyS0.parallel.2",
-       "entityId": "JDORgXPIDyS0.parallel.2",
-       "name": "PARALLEL",
-       "value": null
-      }
-     },
-     {
-      "name": "HORIZONTAL",
-      "id": "JDORgXPIDyS0.horizontal",
-      "props": {
-       "constraintType": 4,
-       "direction": 0,
-       "id": "JDORgXPIDyS0.horizontal",
-       "entityId": "JDORgXPIDyS0.horizontal",
-       "name": "HORIZONTAL",
-       "value": null
-      }
-     },
-     {
-      "name": "COINCIDENT",
-      "id": "JDORgXPIDyS0.corner0",
-      "props": {
-       "constraintType": 1,
-       "direction": 0,
-       "id": "JDORgXPIDyS0.corner0",
-       "entityId": "JDORgXPIDyS0.corner0",
-       "name": "COINCIDENT",
-       "value": null
-      }
-     },
-     {
-      "name": "COINCIDENT",
-      "id": "JDORgXPIDyS0.corner1",
-      "props": {
-       "constraintType": 1,
-       "direction": 0,
-       "id": "JDORgXPIDyS0.corner1",
-       "entityId": "JDORgXPIDyS0.corner1",
-       "name": "COINCIDENT",
-       "value": null
-      }
-     },
-     {
-      "name": "COINCIDENT",
-      "id": "JDORgXPIDyS0.corner2",
-      "props": {
-       "constraintType": 1,
-       "direction": 0,
-       "id": "JDORgXPIDyS0.corner2",
-       "entityId": "JDORgXPIDyS0.corner2",
-       "name": "COINCIDENT",
-       "value": null
-      }
-     },
-     {
-      "name": "COINCIDENT",
-      "id": "DuMbX5OJe3tA.0.visualSharp.coincidentB",
-      "props": {
-       "constraintType": 1,
-       "direction": 0,
-       "id": "DuMbX5OJe3tA.0.visualSharp.coincidentB",
-       "entityId": "DuMbX5OJe3tA.0.visualSharp.coincidentB",
-       "name": "COINCIDENT",
-       "value": null
-      }
-     },
-     {
-      "name": "COINCIDENT",
-      "id": "DuMbX5OJe3tA.0.visualSharp.coincident",
-      "props": {
-       "constraintType": 1,
-       "direction": 0,
-       "id": "DuMbX5OJe3tA.0.visualSharp.coincident",
-       "entityId": "DuMbX5OJe3tA.0.visualSharp.coincident",
-       "name": "COINCIDENT",
-       "value": null
-      }
-     },
-     {
-      "name": "COINCIDENT",
-      "id": "DuMbX5OJe3tA.0.filletArc.startSnap",
-      "props": {
-       "constraintType": 1,
-       "direction": 0,
-       "id": "DuMbX5OJe3tA.0.filletArc.startSnap",
-       "entityId": "DuMbX5OJe3tA.0.filletArc.startSnap",
-       "name": "COINCIDENT",
-       "value": null
-      }
-     },
-     {
-      "name": "COINCIDENT",
-      "id": "DuMbX5OJe3tA.0.filletArc.endSnap",
-      "props": {
-       "constraintType": 1,
-       "direction": 0,
-       "id": "DuMbX5OJe3tA.0.filletArc.endSnap",
-       "entityId": "DuMbX5OJe3tA.0.filletArc.endSnap",
-       "name": "COINCIDENT",
-       "value": null
-      }
-     },
-     {
-      "name": "TANGENT",
-      "id": "DuMbX5OJe3tA.0.tangentA",
-      "props": {
-       "constraintType": 9,
-       "direction": 0,
-       "id": "DuMbX5OJe3tA.0.tangentA",
-       "entityId": "DuMbX5OJe3tA.0.tangentA",
-       "name": "TANGENT",
-       "value": null
-      }
-     },
-     {
-      "name": "TANGENT",
-      "id": "DuMbX5OJe3tA.0.tangentB",
-      "props": {
-       "constraintType": 9,
-       "direction": 0,
-       "id": "DuMbX5OJe3tA.0.tangentB",
-       "entityId": "DuMbX5OJe3tA.0.tangentB",
-       "name": "TANGENT",
-       "value": null
-      }
-     },
-     {
-      "name": "RADIUS",
-      "id": "DuMbX5OJe3tA.0.radius",
-      "props": {
-       "constraintType": 14,
-       "direction": 0,
-       "id": "DuMbX5OJe3tA.0.radius",
-       "entityId": "DuMbX5OJe3tA.0.radius",
-       "name": "RADIUS",
-       "value": {
-        "_serializedByteLength": 0,
-        "nodeId": "M36Z4siitZjHCqnC4",
-        "sourceParseTreeNodes": {},
-        "hasUserCode": false,
-        "parameterId": "length",
-        "libraryRelationType": 0,
-        "parameterName": "",
-        "units": "millimeter",
-        "value": 10,
-        "expression": "10 mm",
-        "isInteger": false
-       },
-       "parameterId": "length",
-       "radiusDisplay": 1
-      }
-     }
-    ]
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": {
-     "title": "Sketch 1",
-     "titleState": "ok",
-     "kind": "sketch",
-     "tabs": [],
-     "fields": [
-      {
-       "label": "Sketch plane",
-       "kind": "query",
-       "items": [
-        "Top plane"
-       ],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Disable imprinting",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Sketch 1",
-      "titleState": "ok",
-      "kind": "sketch",
-      "tabs": [],
-      "fields": [
-       {
-        "label": "Sketch plane",
-        "kind": "query",
-        "items": [
-         "Top plane"
-        ],
-        "active": false,
-        "state": "ok"
-       },
-       {
-        "label": "Disable imprinting",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "enabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Sketch 1"
-    },
-    "parts": [],
-    "partsHeading": "Parts (0)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": {
-     "tool": null,
-     "entities": [
-      "arc",
-      "line",
-      "line",
-      "line",
-      "line",
-      "point"
-     ],
-     "constraints": [
-      "COINCIDENT",
-      "COINCIDENT",
-      "COINCIDENT",
-      "COINCIDENT",
-      "COINCIDENT",
-      "COINCIDENT",
-      "COINCIDENT",
-      "COINCIDENT",
-      "HORIZONTAL",
-      "PARALLEL",
-      "PARALLEL",
-      "PERPENDICULAR",
-      "TANGENT",
-      "TANGENT"
-     ],
-     "dimensions": [
-      {
-       "kind": "RADIUS",
-       "value": 10,
-       "expression": "10 mm"
-      }
-     ],
-     "geometry": [
-      {
-       "kind": "line",
-       "points": [
-        [
-         0,
-         0
-        ],
-        [
-         35.0148,
-         0
-        ]
-       ]
-      },
-      {
-       "kind": "line",
-       "points": [
-        [
-         0,
-         20.2393
-        ],
-        [
-         25.0148,
-         20.2393
-        ]
-       ]
-      },
-      {
-       "kind": "line",
-       "points": [
-        [
-         0,
-         0
-        ],
-        [
-         0,
-         20.2393
-        ]
-       ]
-      },
-      {
-       "kind": "line",
-       "points": [
-        [
-         35.0148,
-         0
-        ],
-        [
-         35.0148,
-         10.2393
-        ]
-       ]
-      },
-      {
-       "kind": "point",
-       "points": [
-        [
-         35.0148,
-         20.2393
-        ]
-       ]
-      },
-      {
-       "kind": "arc",
-       "points": [
-        [
-         25.0148,
-         10.2393
-        ],
-        [
-         35.0148,
-         10.2393
-        ],
-        [
-         25.0148,
-         20.2393
-        ]
-       ],
-       "radius": 10
-      }
-     ]
-    },
-    "drawing": null,
-    "camera": {
-     "direction": [
-      0,
-      0,
-      -1
-     ],
-     "up": [
-      0,
-      1,
-      0
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      0,
-      0,
-      227.562
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 156953,
-   "te": 156953
-  },
-  {
-   "step": 41,
+   "step": 38,
    "do": {
     "do": "shot",
     "name": "end"

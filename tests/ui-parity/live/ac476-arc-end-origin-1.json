@@ -3262,567 +3262,110 @@
     "measure": null
    },
    "t": 106003,
-   "te": 106003
+   "te": 106003,
+   "liveRead": [
+    {
+     "read": "skall",
+     "result": {
+      "sid": "FW4hNEzhkPPohpL_0",
+      "ents": [
+       {
+        "id": "Gv8m8XeQY7En",
+        "start": "Gv8m8XeQY7En.start",
+        "end": "Gv8m8XeQY7En.end",
+        "g": {
+         "_serializedByteLength": 0,
+         "radius": 0.0099131,
+         "xCenter": 0.0101885,
+         "yCenter": 0,
+         "xDir": 1,
+         "yDir": 0
+        },
+        "kind": "qE",
+        "params": [
+         -6.283185307179586,
+         -3.141592653589793
+        ],
+        "c_isConstruction": false
+       }
+      ],
+      "cons": [
+       {
+        "name": "HORIZONTAL",
+        "id": "Gv8m8XeQY7En.startSnap0",
+        "props": {
+         "constraintType": 4,
+         "direction": 0,
+         "id": "Gv8m8XeQY7En.startSnap0",
+         "entityId": "Gv8m8XeQY7En.startSnap0",
+         "name": "HORIZONTAL",
+         "value": null
+        }
+       },
+       {
+        "name": "HORIZONTAL",
+        "id": "Gv8m8XeQY7En.endSnap0",
+        "props": {
+         "constraintType": 4,
+         "direction": 0,
+         "id": "Gv8m8XeQY7En.endSnap0",
+         "entityId": "Gv8m8XeQY7En.endSnap0",
+         "name": "HORIZONTAL",
+         "value": null
+        }
+       },
+       {
+        "name": "HORIZONTAL",
+        "id": "Gv8m8XeQY7En.centerSnap0",
+        "props": {
+         "constraintType": 4,
+         "direction": 0,
+         "id": "Gv8m8XeQY7En.centerSnap0",
+         "entityId": "Gv8m8XeQY7En.centerSnap0",
+         "name": "HORIZONTAL",
+         "value": null
+        }
+       }
+      ]
+     }
+    },
+    {
+     "read": "stat",
+     "result": {
+      "sid": "FW4hNEzhkPPohpL_0",
+      "counts": {
+       "1": 4
+      },
+      "es": {
+       "Gv8m8XeQY7En.center": 1,
+       "Gv8m8XeQY7En": 1,
+       "Gv8m8XeQY7En.end": 1,
+       "Gv8m8XeQY7En.start": 1
+      },
+      "keys": [
+       "entityStatus:{\"Gv8m8XeQY7En.center\":1,\"Gv8m8XeQY7En\":1,\"Gv8m8XeQY7En.end\":1,\"Gv8m8XeQY7En.start\":1}",
+       "constraintStatusFilters:{}"
+      ],
+      "msgs": []
+     }
+    },
+    {
+     "read": "errdump",
+     "result": [
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       53,
+       286
+      ]
+     ]
+    }
+   ]
   },
   {
    "step": 23,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b219/js/skall.js"
-   },
-   "ok": true,
-   "ti": 106003,
-   "js": {
-    "sid": "FW4hNEzhkPPohpL_0",
-    "ents": [
-     {
-      "id": "Gv8m8XeQY7En",
-      "start": "Gv8m8XeQY7En.start",
-      "end": "Gv8m8XeQY7En.end",
-      "g": {
-       "_serializedByteLength": 0,
-       "radius": 0.0099131,
-       "xCenter": 0.0101885,
-       "yCenter": 0,
-       "xDir": 1,
-       "yDir": 0
-      },
-      "kind": "qE",
-      "params": [
-       -6.283185307179586,
-       -3.141592653589793
-      ],
-      "c_isConstruction": false
-     }
-    ],
-    "cons": [
-     {
-      "name": "HORIZONTAL",
-      "id": "Gv8m8XeQY7En.startSnap0",
-      "props": {
-       "constraintType": 4,
-       "direction": 0,
-       "id": "Gv8m8XeQY7En.startSnap0",
-       "entityId": "Gv8m8XeQY7En.startSnap0",
-       "name": "HORIZONTAL",
-       "value": null
-      }
-     },
-     {
-      "name": "HORIZONTAL",
-      "id": "Gv8m8XeQY7En.endSnap0",
-      "props": {
-       "constraintType": 4,
-       "direction": 0,
-       "id": "Gv8m8XeQY7En.endSnap0",
-       "entityId": "Gv8m8XeQY7En.endSnap0",
-       "name": "HORIZONTAL",
-       "value": null
-      }
-     },
-     {
-      "name": "HORIZONTAL",
-      "id": "Gv8m8XeQY7En.centerSnap0",
-      "props": {
-       "constraintType": 4,
-       "direction": 0,
-       "id": "Gv8m8XeQY7En.centerSnap0",
-       "entityId": "Gv8m8XeQY7En.centerSnap0",
-       "name": "HORIZONTAL",
-       "value": null
-      }
-     }
-    ]
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": {
-     "title": "Sketch 1",
-     "titleState": "ok",
-     "kind": "sketch",
-     "tabs": [],
-     "fields": [
-      {
-       "label": "Sketch plane",
-       "kind": "query",
-       "items": [
-        "Top plane"
-       ],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Disable imprinting",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Sketch 1",
-      "titleState": "ok",
-      "kind": "sketch",
-      "tabs": [],
-      "fields": [
-       {
-        "label": "Sketch plane",
-        "kind": "query",
-        "items": [
-         "Top plane"
-        ],
-        "active": false,
-        "state": "ok"
-       },
-       {
-        "label": "Disable imprinting",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "enabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Sketch 1"
-    },
-    "parts": [],
-    "partsHeading": "Parts (0)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": {
-     "tool": null,
-     "entities": [
-      "arc"
-     ],
-     "constraints": [
-      "HORIZONTAL",
-      "HORIZONTAL",
-      "HORIZONTAL"
-     ],
-     "dimensions": [],
-     "geometry": [
-      {
-       "kind": "arc",
-       "points": [
-        [
-         10.1885,
-         0
-        ],
-        [
-         20.1017,
-         0
-        ],
-        [
-         0.2754,
-         0
-        ]
-       ],
-       "radius": 9.9131
-      }
-     ]
-    },
-    "drawing": null,
-    "camera": {
-     "direction": [
-      0,
-      0,
-      -1
-     ],
-     "up": [
-      0,
-      1,
-      0
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      0,
-      0,
-      227.562
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 107807,
-   "te": 107807
-  },
-  {
-   "step": 24,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b468/js/stat.js"
-   },
-   "ok": true,
-   "ti": 107807,
-   "js": {
-    "sid": "FW4hNEzhkPPohpL_0",
-    "counts": {
-     "1": 4
-    },
-    "es": {
-     "Gv8m8XeQY7En.center": 1,
-     "Gv8m8XeQY7En": 1,
-     "Gv8m8XeQY7En.end": 1,
-     "Gv8m8XeQY7En.start": 1
-    },
-    "keys": [
-     "entityStatus:{\"Gv8m8XeQY7En.center\":1,\"Gv8m8XeQY7En\":1,\"Gv8m8XeQY7En.end\":1,\"Gv8m8XeQY7En.start\":1}",
-     "constraintStatusFilters:{}"
-    ],
-    "msgs": []
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": {
-     "title": "Sketch 1",
-     "titleState": "ok",
-     "kind": "sketch",
-     "tabs": [],
-     "fields": [
-      {
-       "label": "Sketch plane",
-       "kind": "query",
-       "items": [
-        "Top plane"
-       ],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Disable imprinting",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Sketch 1",
-      "titleState": "ok",
-      "kind": "sketch",
-      "tabs": [],
-      "fields": [
-       {
-        "label": "Sketch plane",
-        "kind": "query",
-        "items": [
-         "Top plane"
-        ],
-        "active": false,
-        "state": "ok"
-       },
-       {
-        "label": "Disable imprinting",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "enabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Sketch 1"
-    },
-    "parts": [],
-    "partsHeading": "Parts (0)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": {
-     "tool": null,
-     "entities": [
-      "arc"
-     ],
-     "constraints": [
-      "HORIZONTAL",
-      "HORIZONTAL",
-      "HORIZONTAL"
-     ],
-     "dimensions": [],
-     "geometry": [
-      {
-       "kind": "arc",
-       "points": [
-        [
-         10.1885,
-         0
-        ],
-        [
-         20.1017,
-         0
-        ],
-        [
-         0.2754,
-         0
-        ]
-       ],
-       "radius": 9.9131
-      }
-     ]
-    },
-    "drawing": null,
-    "camera": {
-     "direction": [
-      0,
-      0,
-      -1
-     ],
-     "up": [
-      0,
-      1,
-      0
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      0,
-      0,
-      227.562
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 109647,
-   "te": 109647
-  },
-  {
-   "step": 25,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b61/js/errdump.js"
-   },
-   "ok": true,
-   "ti": 109647,
-   "js": [
-    [
-     "svg",
-     "[object SVGAnimatedString]",
-     "",
-     "",
-     53,
-     286
-    ]
-   ],
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": {
-     "title": "Sketch 1",
-     "titleState": "ok",
-     "kind": "sketch",
-     "tabs": [],
-     "fields": [
-      {
-       "label": "Sketch plane",
-       "kind": "query",
-       "items": [
-        "Top plane"
-       ],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Disable imprinting",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Sketch 1",
-      "titleState": "ok",
-      "kind": "sketch",
-      "tabs": [],
-      "fields": [
-       {
-        "label": "Sketch plane",
-        "kind": "query",
-        "items": [
-         "Top plane"
-        ],
-        "active": false,
-        "state": "ok"
-       },
-       {
-        "label": "Disable imprinting",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "enabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Sketch 1"
-    },
-    "parts": [],
-    "partsHeading": "Parts (0)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": {
-     "tool": null,
-     "entities": [
-      "arc"
-     ],
-     "constraints": [
-      "HORIZONTAL",
-      "HORIZONTAL",
-      "HORIZONTAL"
-     ],
-     "dimensions": [],
-     "geometry": [
-      {
-       "kind": "arc",
-       "points": [
-        [
-         10.1885,
-         0
-        ],
-        [
-         20.1017,
-         0
-        ],
-        [
-         0.2754,
-         0
-        ]
-       ],
-       "radius": 9.9131
-      }
-     ]
-    },
-    "drawing": null,
-    "camera": {
-     "direction": [
-      0,
-      0,
-      -1
-     ],
-     "up": [
-      0,
-      1,
-      0
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      0,
-      0,
-      227.562
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 111458,
-   "te": 111458
-  },
-  {
-   "step": 26,
    "do": {
     "do": "shot",
     "name": "arc"
@@ -3979,7 +3522,7 @@
    "te": 113423
   },
   {
-   "step": 27,
+   "step": 24,
    "do": {
     "do": "key",
     "key": "Escape"
@@ -4144,7 +3687,7 @@
    "te": 116783
   },
   {
-   "step": 28,
+   "step": 25,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -4301,7 +3844,7 @@
    "te": 119321
   },
   {
-   "step": 29,
+   "step": 26,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -4455,567 +3998,110 @@
     "measure": null
    },
    "t": 122360,
-   "te": 122360
-  },
-  {
-   "step": 30,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b219/js/skall.js"
-   },
-   "ok": true,
-   "ti": 122360,
-   "js": {
-    "sid": "FW4hNEzhkPPohpL_0",
-    "ents": [
-     {
-      "id": "Gv8m8XeQY7En",
-      "start": "Gv8m8XeQY7En.start",
-      "end": "Gv8m8XeQY7En.end",
-      "g": {
-       "_serializedByteLength": 0,
-       "radius": 0.0099131,
-       "xCenter": 0.0101885,
-       "yCenter": 0,
-       "xDir": 1,
-       "yDir": 0
-      },
-      "kind": "qE",
-      "params": [
-       -6.283185307179586,
-       -3.141592653589793
-      ],
-      "c_isConstruction": false
-     }
-    ],
-    "cons": [
-     {
-      "name": "HORIZONTAL",
-      "id": "Gv8m8XeQY7En.startSnap0",
-      "props": {
-       "constraintType": 4,
-       "direction": 0,
-       "id": "Gv8m8XeQY7En.startSnap0",
-       "entityId": "Gv8m8XeQY7En.startSnap0",
-       "name": "HORIZONTAL",
-       "value": null
-      }
-     },
-     {
-      "name": "HORIZONTAL",
-      "id": "Gv8m8XeQY7En.endSnap0",
-      "props": {
-       "constraintType": 4,
-       "direction": 0,
-       "id": "Gv8m8XeQY7En.endSnap0",
-       "entityId": "Gv8m8XeQY7En.endSnap0",
-       "name": "HORIZONTAL",
-       "value": null
-      }
-     },
-     {
-      "name": "HORIZONTAL",
-      "id": "Gv8m8XeQY7En.centerSnap0",
-      "props": {
-       "constraintType": 4,
-       "direction": 0,
-       "id": "Gv8m8XeQY7En.centerSnap0",
-       "entityId": "Gv8m8XeQY7En.centerSnap0",
-       "name": "HORIZONTAL",
-       "value": null
-      }
-     }
-    ]
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": {
-     "title": "Sketch 1",
-     "titleState": "ok",
-     "kind": "sketch",
-     "tabs": [],
-     "fields": [
-      {
-       "label": "Sketch plane",
-       "kind": "query",
-       "items": [
-        "Top plane"
-       ],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Disable imprinting",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Sketch 1",
-      "titleState": "ok",
-      "kind": "sketch",
-      "tabs": [],
-      "fields": [
+   "te": 122360,
+   "liveRead": [
+    {
+     "read": "skall",
+     "result": {
+      "sid": "FW4hNEzhkPPohpL_0",
+      "ents": [
        {
-        "label": "Sketch plane",
-        "kind": "query",
-        "items": [
-         "Top plane"
+        "id": "Gv8m8XeQY7En",
+        "start": "Gv8m8XeQY7En.start",
+        "end": "Gv8m8XeQY7En.end",
+        "g": {
+         "_serializedByteLength": 0,
+         "radius": 0.0099131,
+         "xCenter": 0.0101885,
+         "yCenter": 0,
+         "xDir": 1,
+         "yDir": 0
+        },
+        "kind": "qE",
+        "params": [
+         -6.283185307179586,
+         -3.141592653589793
         ],
-        "active": false,
-        "state": "ok"
-       },
-       {
-        "label": "Disable imprinting",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
+        "c_isConstruction": false
        }
       ],
-      "error": null,
-      "ok": "enabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Sketch 1"
-    },
-    "parts": [],
-    "partsHeading": "Parts (0)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": {
-     "tool": null,
-     "entities": [
-      "arc"
-     ],
-     "constraints": [
-      "HORIZONTAL",
-      "HORIZONTAL",
-      "HORIZONTAL"
-     ],
-     "dimensions": [],
-     "geometry": [
-      {
-       "kind": "arc",
-       "points": [
-        [
-         10.1885,
-         0
-        ],
-        [
-         20.1017,
-         0
-        ],
-        [
-         0.2754,
-         0
-        ]
-       ],
-       "radius": 9.9131
-      }
-     ]
-    },
-    "drawing": null,
-    "camera": {
-     "direction": [
-      0,
-      0,
-      -1
-     ],
-     "up": [
-      0,
-      1,
-      0
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      0,
-      0,
-      227.562
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 124240,
-   "te": 124240
-  },
-  {
-   "step": 31,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b468/js/stat.js"
-   },
-   "ok": true,
-   "ti": 124240,
-   "js": {
-    "sid": "FW4hNEzhkPPohpL_0",
-    "counts": {
-     "1": 4
-    },
-    "es": {
-     "Gv8m8XeQY7En.center": 1,
-     "Gv8m8XeQY7En": 1,
-     "Gv8m8XeQY7En.end": 1,
-     "Gv8m8XeQY7En.start": 1
-    },
-    "keys": [
-     "entityStatus:{\"Gv8m8XeQY7En.center\":1,\"Gv8m8XeQY7En\":1,\"Gv8m8XeQY7En.end\":1,\"Gv8m8XeQY7En.start\":1}",
-     "constraintStatusFilters:{}"
-    ],
-    "msgs": []
-   },
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": {
-     "title": "Sketch 1",
-     "titleState": "ok",
-     "kind": "sketch",
-     "tabs": [],
-     "fields": [
-      {
-       "label": "Sketch plane",
-       "kind": "query",
-       "items": [
-        "Top plane"
-       ],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Disable imprinting",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Sketch 1",
-      "titleState": "ok",
-      "kind": "sketch",
-      "tabs": [],
-      "fields": [
+      "cons": [
        {
-        "label": "Sketch plane",
-        "kind": "query",
-        "items": [
-         "Top plane"
-        ],
-        "active": false,
-        "state": "ok"
+        "name": "HORIZONTAL",
+        "id": "Gv8m8XeQY7En.startSnap0",
+        "props": {
+         "constraintType": 4,
+         "direction": 0,
+         "id": "Gv8m8XeQY7En.startSnap0",
+         "entityId": "Gv8m8XeQY7En.startSnap0",
+         "name": "HORIZONTAL",
+         "value": null
+        }
        },
        {
-        "label": "Disable imprinting",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "enabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Sketch 1"
-    },
-    "parts": [],
-    "partsHeading": "Parts (0)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": {
-     "tool": null,
-     "entities": [
-      "arc"
-     ],
-     "constraints": [
-      "HORIZONTAL",
-      "HORIZONTAL",
-      "HORIZONTAL"
-     ],
-     "dimensions": [],
-     "geometry": [
-      {
-       "kind": "arc",
-       "points": [
-        [
-         10.1885,
-         0
-        ],
-        [
-         20.1017,
-         0
-        ],
-        [
-         0.2754,
-         0
-        ]
-       ],
-       "radius": 9.9131
-      }
-     ]
-    },
-    "drawing": null,
-    "camera": {
-     "direction": [
-      0,
-      0,
-      -1
-     ],
-     "up": [
-      0,
-      1,
-      0
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      0,
-      0,
-      227.562
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 126058,
-   "te": 126058
-  },
-  {
-   "step": 32,
-   "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/b61/js/errdump.js"
-   },
-   "ok": true,
-   "ti": 126058,
-   "js": [
-    [
-     "svg",
-     "[object SVGAnimatedString]",
-     "",
-     "",
-     53,
-     286
-    ]
-   ],
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": {
-     "title": "Sketch 1",
-     "titleState": "ok",
-     "kind": "sketch",
-     "tabs": [],
-     "fields": [
-      {
-       "label": "Sketch plane",
-       "kind": "query",
-       "items": [
-        "Top plane"
-       ],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Disable imprinting",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Sketch 1",
-      "titleState": "ok",
-      "kind": "sketch",
-      "tabs": [],
-      "fields": [
-       {
-        "label": "Sketch plane",
-        "kind": "query",
-        "items": [
-         "Top plane"
-        ],
-        "active": false,
-        "state": "ok"
+        "name": "HORIZONTAL",
+        "id": "Gv8m8XeQY7En.endSnap0",
+        "props": {
+         "constraintType": 4,
+         "direction": 0,
+         "id": "Gv8m8XeQY7En.endSnap0",
+         "entityId": "Gv8m8XeQY7En.endSnap0",
+         "name": "HORIZONTAL",
+         "value": null
+        }
        },
        {
-        "label": "Disable imprinting",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
+        "name": "HORIZONTAL",
+        "id": "Gv8m8XeQY7En.centerSnap0",
+        "props": {
+         "constraintType": 4,
+         "direction": 0,
+         "id": "Gv8m8XeQY7En.centerSnap0",
+         "entityId": "Gv8m8XeQY7En.centerSnap0",
+         "name": "HORIZONTAL",
+         "value": null
+        }
        }
-      ],
-      "error": null,
-      "ok": "enabled"
+      ]
      }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
     },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Sketch 1"
+    {
+     "read": "stat",
+     "result": {
+      "sid": "FW4hNEzhkPPohpL_0",
+      "counts": {
+       "1": 4
+      },
+      "es": {
+       "Gv8m8XeQY7En.center": 1,
+       "Gv8m8XeQY7En": 1,
+       "Gv8m8XeQY7En.end": 1,
+       "Gv8m8XeQY7En.start": 1
+      },
+      "keys": [
+       "entityStatus:{\"Gv8m8XeQY7En.center\":1,\"Gv8m8XeQY7En\":1,\"Gv8m8XeQY7En.end\":1,\"Gv8m8XeQY7En.start\":1}",
+       "constraintStatusFilters:{}"
+      ],
+      "msgs": []
+     }
     },
-    "parts": [],
-    "partsHeading": "Parts (0)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": {
-     "tool": null,
-     "entities": [
-      "arc"
-     ],
-     "constraints": [
-      "HORIZONTAL",
-      "HORIZONTAL",
-      "HORIZONTAL"
-     ],
-     "dimensions": [],
-     "geometry": [
-      {
-       "kind": "arc",
-       "points": [
-        [
-         10.1885,
-         0
-        ],
-        [
-         20.1017,
-         0
-        ],
-        [
-         0.2754,
-         0
-        ]
-       ],
-       "radius": 9.9131
-      }
+    {
+     "read": "errdump",
+     "result": [
+      [
+       "svg",
+       "[object SVGAnimatedString]",
+       "",
+       "",
+       53,
+       286
+      ]
      ]
-    },
-    "drawing": null,
-    "camera": {
-     "direction": [
-      0,
-      0,
-      -1
-     ],
-     "up": [
-      0,
-      1,
-      0
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      0,
-      0,
-      227.562
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 127862,
-   "te": 127862
+    }
+   ]
   },
   {
-   "step": 33,
+   "step": 27,
    "do": {
     "do": "shot",
     "name": "after"
