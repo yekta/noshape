@@ -1,0 +1,109 @@
+{
+ "name": "dc570-sketch",
+ "about": "block: sketch on the top face, corner rectangle (5, 5)-(25, 20), Escape (sketch open, no tool): double-click its bottom line (15, 5), single click, two clicks 200 / 500 ms apart, 6 px off; double-click a model edge (35, 0, 10) inside the sketch; after a model edge selected; Shift after another line; inside the rectangle region; on the face outside it. Live: With the sketch open, a double-click on the rectangle's line, on a model edge, inside the region or on the face outside leaves nothing selected; two clicks 200 or 500 ms apart do the same. With the second press 6 px off the line, it hits another entity and both stay selected. A selected model edge stays selected when the line is double-clicked.",
+ "area": "part-studio",
+ "source": "live batch 570: double-click on edges (lead 12-09 for psui hs543), 2026-12-09",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "key",
+   "key": "g"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     5,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     25,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  }
+ ]
+}
