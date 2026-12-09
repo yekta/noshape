@@ -239,6 +239,16 @@ Take, first differing step, live / ours.
 - [ ] P2 **DEPTH-2234-SKETCH (skasm)**: cd458-fillet-arc-end-drag s37 point x 25.09/20.06; cd458-rect-corner-origin s22 selection 1/2;
   cd458-line-end-onto-end s32 constraint 1 COINCIDENT/HORIZONTAL; dd458-driven-to-driving s41 constraints 3/2; dd458-redundant-dup s41 focus
   "none"/"other".
+  skasm 12-09 10:33 (unit probes on main; replay dep1 queued on vibex9): cd458-line-end-onto-end already = live on main
+  (the end lands on the vertical's extension, COINCIDENT, no HORIZONTAL); cd458-fillet-arc-end-drag: live's R5 label covers
+  the arc's end at the press, so live drags the label: a label-placement question for the replay, not a drag bug;
+  cd458-rect-corner-origin, dd458-*: verdicts from the replay. Related batches by unit probe: B537 drags = live but
+  sk537-end-onto-own-start (fixed, 3283cf3e6e); B542 inference 11/11 = live (sk542-rect-corner is a live session artefact:
+  r drew the last-used Center point rectangle); B547 6 claims = live (l clears, m/q keep the selection; circle on a
+  centre COINCIDENT; Offset of a lone line goes below whatever the click; Use on a corner preselects the edge; rubber-band
+  end on a midpoint MIDPOINT only), hover looks await the replay; B550 trim/split = live (trim at the crossing + one
+  COINCIDENT, second click deletes the rest, lone line deleted, circle keeps the other arc + two COINCIDENT, Split at the
+  click); drag-trim kept per lead ruling (behaviours.md:54574, live2 retaking).
 
 ## qa 12-07 22:04: depth run-2021 (qa-depq, 41 takes on green a94b2a838: batches 454-457 + live's retakes; suites/uipdepq-1204/run-2021): 33/41 scenarios, 1550/1617 states
 
@@ -286,6 +296,9 @@ Take, first differing step, live / ours.
   0/1; -centermark-delete-undo s4 and -ordinate-add-after-escape s19 drawing selection 1/0; -centerline-delete-undo s10 selection 0/1;
   -vprops-cancel s5 dialog text[20] "Label" / "Scale label"; -centermark-isometric-hole s4 dialog text length 7/5; -note-enter-two-lines s12
   text "ONE\\PTWO" / "ONE TWO".
+  skasm 12-09 10:33: sh455-origin-vertical s11 and sh455-line s21 are LIVE TAKE ARTEFACTS (redo turns true at a shot with
+  no step before it: the take's cut probe steps), not app diffs; retake asked in live REQUESTS (skasm 12-09 10:33).
+  hs442-presel-trim, si451-drag-onto-selected and the dr443 rows: verdicts from the replay (dep1/dep2 on vibex9).
 - [ ] P2 **FILLET-DRAG-221 (core)** PARTLY VERIFIED 12-08 07:5x on green 4c486a54 (uipv-e176-1208, core c52ccf696f): fl221-conic-drag, -corner-three, -drag-escape, -drag-out, -drag-then-type, -drag-too-far, -drag-undo, -edge-twice, -face-then-edge, -preselect-two, -reedit-drag match; fl221-two-edges-drag STILL FAILS s20 .dialog.fields[0].items.length live 2 / ours 3 (24/28 states).: fl221-conic-drag s20 (radius arrow dragged with Control Conic) Radius live "0.024 mm" / ours "5 mm";
   fl221-two-edges-drag s20 entities live 2 / ours 3.
 - [x] P2 **DEPTH-1429-PSUI (psui)**: VERIFIED run-1832: hole452-extrude-enter-depth matches (21 states). Was: s7 live's Extrude closes on Enter in the depth field, ours stays open:
