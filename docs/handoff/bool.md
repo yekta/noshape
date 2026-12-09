@@ -2,20 +2,17 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-09 21:16 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-09 21:29 UTC.
 
-## RESUME HERE (12-09 21:16 UTC)
+## RESUME HERE (12-09 21:29 UTC)
 - HOSTS: vibex8 GONE: bool builds/gates/corpora on vibe2 (free -g >= 15 GB first; land queue there too). vibex9:
   crate tests + probes via rb.sh (`cd <wt> && NOSHAPE_RB_HOST=vibex9 /root/bool-scratch/rb-main.sh bash
   /home/ngyekta/agents/bool-keep/<s>`). Mac ymini2 one slot (core holds it often; vibex9 is the fallback). systemd
   units always. NEVER `~/bin/slot --help`.
-- P0 v0.4.92 Draft fix QUEUED ad785c28 (823065bffc, bool-draftfix): delete_faces = OCCT only again;
-  delete_faces_filling_rounds only from Modify fillet. Gate green (vibex9): Draft 4 6.6 / 2.8 s = r0491 (v3 22.7 /
-  32.2); every feature status + part volume/area SAME as r0491 on both docs (fsame-x9.sh); model 135 + ops 29 pass.
-  qa + lead told. Remove bool-draftfix by exact name once landed.
+- P0 Draft fix LANDED ffb982a761 (bool-draftfix removed, host copies too). bool-pdiff/rec/sweep removed (lead 21:2x).
 - CORPORA on vibe2 rebuilt (~/agents/bool-corpora, 22 corpora, 514 MB from vibex9 agents/bool-keep/corpora + local
   bool2-scratch/v4copy + bool-scratch/corp/k25-15). LOST with vibex8: k25-25, k25-71-12 (gate runs without them).
-- GATE RUNNING: unit bool-gate-shellorder (/root/bool-scratch/gate-v2.sh bool-shellorder eacc78a793 shellorder ->
+- GATE STILL RUNNING at 21:28 (replays since 20:14, vibe2 load 20): unit bool-gate-shellorder (/root/bool-scratch/gate-v2.sh bool-shellorder eacc78a793 shellorder ->
   /root/bool-scratch/gate-shellorder.out, "GATE DONE rc N"). Stack (TMP dropped; old head kept as branch
   bool-1223-wip): e9ebc846f6, 469a49ce5e, bc288bb408, 91a66d8c5f, 96a9c1be43, eacc78a793 (= old "TMP mouth",
   reworded). PASS -> land.sh from bool-shellorder, tell the lead. THEN par 8408acc9c5 the same way (gate-v2.sh
@@ -28,20 +25,23 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-09 21:16 UT
   from the axis, boss), run-ons meeting round the axis. Ours 5 faces, areas = live's to 6 digits, 0.263115 (live
   0.263121), both Booleans. T1 ops bool_sweep::sweep_seed_30_chamfer_runs_its_cone_round. Remove bool-s30 once landed.
 - 1223 SHELL 2 (live: (c) side y-5.88 + r5.37 cyl OK 1814.3143/23; (d)/(e) cyl alone ERROR; (f) boss top OK
-  1862.1086/20; (g) side + end x12.12 OK 1718.6322/24). Ours: "TMP blind" (in bool-1223-wip: blind_hole_floor_too_thin
-  only when the hole's face shares an edge with a removed face) is a real fix. Then case (g)'s 41 slab tools are
-  BROKEN INPUT, not the Boolean: union one tool at a time is the same in ours and OCCT and SHRINKS at tool 6 (424 ->
-  250 mm3), ends 1.03 mm3. Pairwise (/root/bool-scratch/upair.out: union != a + b - common): tool 34 (2.71 mm3, 7
-  faces, box x -0.15..0.85 y -2.52..-1.49 z 4.50..7.44, at the boss's foot) wrong with almost every tool; also 13
-  (218.3, the boss's outer wall slab grown, box -0.38..5.94 -2.76..8.74 4.12..23.51), 35 (5.92, x 0..0.85 y
-  -2.38..5.88 z 4.50..5.35), 27. Next: dump those tools alone (tools-3.brep on vibex9 ~/tmp/bool/ubis, solid-3.brep)
-  and see which faces are mis-oriented / open; fix their slab builder. Probe = Mac-tree diff
-  /root/bool-scratch/mt-probe-ubis.diff (TMP_TOOLS_DUMP in shell.cpp, bool_replay::tmp_union_bisect / _pairs; scripts
-  vibex9 agents/bool-keep/ubis-x9.sh, upair-x9.sh). RULING (lead 12-09 20:2x): lone all-round cylinder
-  = match live: kept whole when another face opens ((c)/(f)/(g)); removed alone = ERROR with live's message and faulty
-  field (ill-posed, not a capacity failure). Ours (e) 1012 is likely the face silently ignored: if it is really a
-  valid open single solid, show the lead before changing it. Ops sweep test sweep_seed_1223_second_shell (asserts 1491.504) must become live's
-  1814.3143/23 before Shell 2 lands.
+  1862.1086/20; (g) side + end x12.12 OK 1718.6322/24). RULING (DECISIONS 51f0a1a739): lone all-round cylinder
+  removed alone = ERROR with live's message + faulty field; kept whole when another face opens; ours (e) 1012: if
+  it's really a valid open single solid, show the lead first. "TMP blind" (blind_hole_floor_too_thin only when the
+  hole's face shares an edge with a removed face) is a real fix. Ops test sweep_seed_1223_second_shell (1491.504)
+  must become live's 1814.3143/23 before Shell 2 lands.
+  ROOT CAUSE FOUND (21:25): Shell 2's input = OUR SHELL 1's result has 4 vertices at 3.838e-4 m (0.38 mm) tolerance
+  (solid-2/3.brep; Shell 1's input solid-1 has none). Slab tools sharing those vertices skip the tolerance reset
+  (shell.cpp "Each tool's tolerances its real ones": only tools sharing nothing with the part), so tools 1, 13, 16,
+  17 carry 0.38 mm edges (others 1e-7..1e-5) and OCCT's fuse merges everything within that (case g union 1.03 mm3;
+  pairs 34/13/35/27 bad). Shell 1's fuse guard (469a49ce5e, "the fuse widened a vertex": UpdateTolerances on union_
+  only if it shares no vertex with the part) evidently didn't fire or the widening comes later (common / unify /
+  ShapeFix). NEXT: worktree bool-1223 (= branch bool-1223-wip + ubis probe + TMPTOL prints in shell.cpp: union,
+  common, unify, final, input) -> run unit for /root/bool-scratch/tol1223-x9.sh (on vibex9, seed 1223 with TMP_TOL=1
+  NOSHAPE_SHELL_DEBUG=1; NOT started yet) and find the stage that leaves 0.38 mm on Shell 1's result; fix that (put
+  tolerances back to what the edges need, also where shared with the part, or never widen). Then re-check case (g)
+  and the (c)/(f)/(g) volumes. Probe tests in bool-1223's bool_replay.rs: tmp_tool_faces (TMP_TOOL_IDS), tmp_union_skip
+  (TMP_SKIP), tmp_union_bisect/_pairs; dumps kept in vibex9 ~/agents/bool-keep/ubis (tools-3/solid-1..3.brep).
 - Mac bool-mt: at a75812f53f (TMP tools probe) + the uncommitted ubis probe; old WIP 4bc278805d (TMP).
 - PARITY DIFFS (lead 16:0x, after 1223), core's run /root/core-scratch/pall-base.cmp: fan-blade Boolean 2 (56/139/84
   vs live 56/143/88), gamma + wire-clip Boolean 2 (884/2406/1345 vs 2405/1344, 699568.9996 vs 699571.0 mm3),
