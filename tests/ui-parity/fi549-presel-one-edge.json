@@ -1,0 +1,71 @@
+{
+ "name": "fi549-presel-one-edge",
+ "about": "block (40 x 30 x 10): front top edge selected, 2 s, then Fillet: is the edge in Entities to fillet? selection after. Live: One edge preselected (front top edge selected before any tool). Clicking Fillet opens the dialog with 'Entities to fillet' empty and required (error status), and the edge is no longer selected: Fillet drops a preselected edge.",
+ "area": "part-studio",
+ "source": "live: preselection into Fillet/Chamfer/Draft/Shell, batch 549, 2026-12-09",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "presel"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fillet"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

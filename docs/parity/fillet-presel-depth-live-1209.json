@@ -1,0 +1,13 @@
+{
+ "source": "live Onshape 12-09 09:07-09:14 UTC, depth batch 549 (Fillet / Chamfer / Shell / Draft with preselection: one and two edges, a face, the shift+f key, the same edge clicked twice; retake of batch 548's two-edge preselection; Linux Chrome), start block, lanes 2 and 4; live2 batch 549 (block)",
+ "takes": {
+  "fi549-presel-one-edge": "One edge preselected (front top edge selected before any tool). Clicking Fillet opens the dialog with 'Entities to fillet' empty and required (error status), and the edge is no longer selected: Fillet drops a preselected edge.",
+  "fi549-presel-two-edges-wait": "Two edges preselected (front top and right top, both selected), then a pause before clicking Fillet. The dialog opens with 'Entities to fillet' empty and the selection cleared, as in batch 548: Fillet drops preselected edges.",
+  "fi549-presel-face": "The top face preselected, then Fillet: the dialog opens with 'Face of Extrude 1' in 'Entities to fillet' (status ok) and the face stays selected. Fillet takes a preselected face but drops preselected edges.",
+  "fi549-presel-edge-key": "One edge preselected, then Fillet opened with shift+f: 'Entities to fillet' is empty and required and the edge selection is cleared, the same as opening it from the toolbar.",
+  "ch549-presel-edge": "One edge preselected, then Chamfer: 'Entities to chamfer' opens empty and required and the edge selection is cleared. Chamfer drops a preselected edge like Fillet.",
+  "dr549-presel-face": "The front face preselected, then Draft: the face goes into 'Neutral plane' (the active field), 'Entities to draft' stays empty and required, and the selection shown is cleared.",
+  "sh549-presel-two-faces": "The top and front faces preselected, then Shell: both go into 'Faces to remove' (two 'Face of Extrude 1' chips, status ok) and both stay selected.",
+  "fi549-same-spot-twice": "Fillet open and empty. A click on the front top edge adds 'Edge of Extrude 1' (status ok). A second click at the same spot removes it: the field is empty and required again, nothing is selected and nothing is hovered under the cursor."
+ }
+}
