@@ -4061,3 +4061,77 @@ sketch-slot-on-arc + /root/skasm-scratch/used.txt), add sketch-offset-open-chain
   us201-tangent-circle/-copy-paste/-extend-to-used, pg164 polygon rows).
   Worktrees: skasm-qa, skasm-thin, skasm-handoff, skasm-mac. Mac scripts macqa14 (scene+psui ~25 min),
   macqa18 (model all + model-core lib), macqa20 (pre-land set), macqa21 (model thin + thin UI test), macqa22 (sketch+scene+psui).
+
+## moved 12-09 11:03 from the handoff
+- 12-08 19:26 RESUME HERE (older).
+  QUEUED 9ce518cf from skasm-b454 (folds e59a692a/1a514020 if still pending): d890fb12 cp465 paste at the last pointer
+  over the graphics + runner row hover at live's pixel (live2 19:2x: live's spot on that path varies per take; the last
+  canvas move is the nearest fixed rule, i.e. ours); 2bedb58d sp466: collapsed_lines skips handle arms (a tip dropped on
+  the spline's start solves; Mac sketch crate + sketch_assoc green); 41e94caf dr463 edge-on circle keeps the click (Mac
+  drawing-ui + scene green). Fails: fix forward from skasm-b454. After landing tell qa: of468 x2 + cp465 + sp466 +
+  dr463 match; dr463 s23 is a 70 s live stall (artefact).
+  cd458-fillet-arc-end-drag s37: live2 18:53: Show constraints on, a Coincident tile sits over the arc end (live shot
+  tile x 1175-1195 y 476-496, point (1182,483)); ours puts it up-left (over the old corner's tiles) so our point hovers
+  and drags. Asked live for the tile layout round a fillet (REQUESTS 12-08 19:24); fix the point-glyph placement then.
+  ta466 run.py (UNCOMMITTED in skasm-b454, copy /root/tmp/skasm/run-py-ta466.patch): p0 42/52 (known), p1 53/55
+  (fl-rollback-then-extrude-new-feature s4, fl221-two-edges-drag s20: compare with /root/tmp/skasm/run_old.py); p2
+  queued on vibex8 (bk4nm8l02, log /root/tmp/skasm/ta466-3.log). Then land run.py alone.
+  ue470: n pressed while already normal flips sides (psui owns); re-replay ue470 from main still open.
+- 12-08 16:57 RESUME HERE (older).
+  QUEUED ab49ba12 (skasm-b454: 75fee672 runner dblclick, 51eae221 offset readout/region, a006f8b0 asm drag with a mate
+  dialog open: viewport `click_at` pub, capture when mate open + hover on part, a non-drag press = viewport click, no
+  Move edit inside the dialog so Esc rolls back). Replay hud453 confirms: pin turns, Esc restores (s19).
+  UNCOMMITTED in skasm-b454: (1) assembly_view ToolDown keeps `mate_field_focus` through a drag (live s13 focus "field"),
+  test asserts it; Mac full assembly-ui run in flight (log /root/tmp/skasm/mac-asm3.log; 280 passed before this edit).
+  Commit + land when green. (2) tools/ui-parity/run.py live_pointer_from takes a drag step's `at` end (ta466 cause: the
+  click after a drag approached from the chain end, toggling tangent arc). It changes 159 takes' approach: validate by
+  replaying them (3 slot tickets, vibex8) before landing; compare failures against the old runner. (3) TEMP debug field
+  `"dbg"` in part-studio-ui ui_script.rs selection items: REVERT before any commit (kept until the ue470dbg build ran).
+  IN FLIGHT vibex8: ue470dbg (trimmed take to s81, log /root/tmp/skasm/ue470dbg.log, out ~/tmp/skasm/uip-ue470dbg):
+  read selection item `dbg` at s81 (ours SKETCH_ENTITY owner "Sketch 1", live VERTEX Origin IB; Sketch 1 hidden in both;
+  hidden sketches are skipped by scene picks and snaps, so the source is unknown).
+  dr463: second callout on Front (0,-5,25) = pin top edge midpoint, where its axis would cross; ours "----". Suspect the
+  anchor (dimension_anchor / centermark_point / any_point in drawing_tools.rs ~1468); needs an app-side look.
+  asm453-revolute + hud: pin 0.4399 vs live 0.4486 (0.55 deg), open.
+- 12-08 15:21 RESUME HERE (older; then the 14:00 block).
+  QUEUED 51eae221 from skasm-b454 (folds bbbc4849): + 75fee672de runner dblclick (crates/app ui_script.rs press(): each
+  press of a double click in its own update; lead+psui told; sf468b 117/117) + 51eae2216c of468: a face picked by Offset
+  reads its Area (menus.rs offset_face_pick, model_picks/sketch_model_readout/sketch_readout) and Offset drops a
+  preselected region (apply_preselection, before the empty guard). Mac: scene offset 13, psui offset 7 ok.
+  IN FLIGHT: asm453-hud-commit-then-drag: GPUI test a_drag_with_a_new_mates_dialog_open_turns_the_pinned_part
+  (uncommitted in skasm-b454 assembly_ui_tests.rs; drag_the_pin with/without dialog). With the dialog the drag starts
+  (drag.started) but the pin doesn't turn: check the solve (an empty preview mate in result.prepared?) and the release.
+  Mac run bpebfu5x0 -> /root/tmp/skasm/mac-asm.log.
+  ue470 (lead 14:5x: 17 takes share the build-up): s26 (11 takes) = live placed NO dimension after a click jump with
+  no hovers (later suppress-* takes hover and get 60.0296): asked the lead (decision: retake, not copy). s81 (8 takes):
+  live's click at face (0,0,15) after `n` picks the Origin (VERTEX IB), ours a SKETCH_ENTITY: next after asm453. Core's
+  diffs: /root/core-scratch/uip/b470.log. My ue470 replay (b8ev3pyoj, capped copies + starts.json) waits on vibex8.
+  cd458-fillet-arc-end-drag: live hovers nothing at the fillet's tangent end and the drag moves nothing: REQUESTS 14:37.
+  Still open: ta466/dr463 (rerun them with the runner fix), cp465 s60, asm453-revolute 0.55 deg, el466.
+- 12-08 14:00 RESUME HERE (newest; replaces the 13:10 block).
+  LANDED (main): a5b6bb8855 ARC-CENTRE-ORIGIN + LINE-RCLICK-PLANES (qa VERIFIED); 00761a3ac5.
+  QUEUED bbbc4849 from skasm-b454 (folds 135c5c5f/0c665272), 4 commits: own-face pick, Offset reads face, plane
+  edge-on no measure, spline handle degenerate (sp466-handle-shorten s34), fillet arrow grab, paste edge rule; Mirror of
+  a circle centred on its line (mirror-about-point-refused s14); slot on a clockwise arc (ARC-CENTRE-ORIGIN s38);
+  NEW fb38f99fae: a spline keeps its end derivatives when a through point is added/deleted (DEPTH-0252 sp466-point-add
+  s26, -point-delete s26, -delete-4 s28; sketch onshape_ux + scene test) + psui tests: a double click on a fillet arc
+  leaves nothing selected (plain and real events; SKETCH-FILLET-DIMS s43 does NOT reproduce in them);
+  NEW b0fdc9ec20: a text right-clicked on a straight letter stroke has Align view with vertical axis (tx466 row 11).
+  Mac: sketch 233+52, scene 396, psui text 33 / menu 45 / fillet-dbl 2 ok. Fails: fix forward from skasm-b454.
+  NOT OURS / ASKED: tx466-font-width s22 = scenario defect (live's runner switched the font with no step: only waits
+  between s21 and s22); SKETCH-FILLET-DIMS s44 retake asked (REQUESTS 13:50: first Dimension after a fillet placed
+  nothing in a slow live session); el466 ellipse drags: live is path-dependent (major-turn x1.90 vs our rim-through-
+  pointer x1.74, rim-drag matches within 0.7%): needs live per-move states; ar466-3pt-inference already fixed (b466 old).
+  B470: the takes are ~300 steps with 150 s of live waits: the app's 180 s UI-script watchdog kills them (core's fix in
+  core-uip, not landed). My copies in vibex8 ~/tmp/skasm/ue470 have waits capped at 400 ms (~64 s). Our Sketch 2
+  chip already reads "Face of Extrude 1" (only a deleted creator reads Missing Entity), field ok, title error; the Hole
+  rename "M5x0.80 ↧ 12 mm" is core's.
+  RUNNING vibex8 (slot queue, in order): b1200 (bu0ekpdwi, then ue470 in the same task), sf468 (bb8o2a825:
+  label-dblclick, fillet-then-dims, fillet-status), b1040b (buu4y6bcg: cd458 x3, dd458 x2, asm453 x2: the 7 takes the
+  hung b1040 never ran; its Xvfb died with its wrapper, run.py stopped 13:55). Logs /root/tmp/skasm/<name>.log end in
+  UIPRDONE; states vibex8 ~/tmp/skasm/uip-<name>/. b1040 scored: 5/10 (rest above / fixed in bbbc4849).
+  OPEN: cp465 s60 (capture asked), sf468 s44 (retake asked), dr454 hole-table + hover-over-a s54 (captures asked),
+  el466 (needs live data), ASM-453 revolute 0.55 deg (b1040b), ta466/dr463 (b1200 on a fresh build; if they fail,
+  probe the app), B470 rows (ue470).
+  Mac tests: skasm-mac worktree, copy changed files, NOSHAPE_RB_HOST=ymini2 rb.sh; grep -v noshape-kernel@ first (kernel
+  warnings flood). Scripts /root/skasm-scratch/bin (uipr3.sh), /root/tmp/skasm/mac-*.sh. Read narrow.
