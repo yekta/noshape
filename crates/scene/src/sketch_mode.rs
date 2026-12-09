@@ -2587,6 +2587,7 @@ impl SketchEditor {
         } else {
             self.center_arc_sweep = 0.0;
         }
+        let last = self.cursor;
         self.pointer_rests &= self.cursor == Some(p);
         self.dim_pick_rests &= self.cursor == Some(p);
         self.cursor = Some(p);
@@ -2639,6 +2640,18 @@ impl SketchEditor {
                 } else if d < r && self.left_chain_end {
                     self.left_chain_end = false;
                     self.tangent_mode = !self.tangent_mode;
+                }
+            }
+            // A circle's centre the pointer passed over since the last move wakes as a snap on it would (live sk575:
+            // a move from the rim through the centre gives the next line's start on its row or column the alignment).
+            if let Some(a) = last.filter(|a| *a != p) {
+                let m = metric.unwrap_or(noshape_sketch::ScreenMetric(glam::DMat2::IDENTITY));
+                let r = self.world_per_px * INFERENCE_PX * noshape_sketch::inference::POINT_REACH;
+                let passed: Vec<EntityId> = data.sketch.entities().filter_map(|e| e.center())
+                    .filter(|c| data.sketch.point(*c).is_some_and(|q| m.len(q - m.closest_on_segment(a, p, q)) <= r && m.len(q - p) > r))
+                    .collect();
+                for c in passed {
+                    self.wake(c);
                 }
             }
             self.inference = self.infer(&data.sketch, p, shift);
@@ -19921,6 +19934,33 @@ mod tests {
         let mids = kinds.iter().filter(|k| matches!(k, ConstraintKind::Midpoint { .. })).count();
         assert!(points == 2 && mids == 1, "the line's ends only, no point at the midpoint, one MIDPOINT: {points} points, {kinds:?}");
         assert!(kinds.iter().any(|k| matches!(k, ConstraintKind::Vertical { b: None, .. })), "the line VERTICAL: {kinds:?}");
+    }
+
+    /// Live sk575 (2 moves a click): a circle's centre the pointer passes over between two moves wakes. The next line
+    /// started on its column beyond it is VERTICAL to the centre; a rim on the row moved away from the centre gives none.
+    #[test]
+    fn a_centre_passed_over_on_the_way_to_a_lines_start_aligns_it() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let start_to_centre = |rim: (f64, f64), start: (f64, f64), end: (f64, f64)| {
+            let (mut ed, mut d) = editor(Tool::Circle);
+            ed.world_per_px = 0.1e-3;
+            click(&mut ed, &mut d, mm(25.0, 15.0));
+            click(&mut ed, &mut d, mm(rim.0, rim.1));
+            let centre = d.sketch.entities().find_map(|e| e.center()).unwrap();
+            ed.set_tool(Tool::Line);
+            ed.pointer_move(&mut d, mm((rim.0 + start.0) / 2.0, (rim.1 + start.1) / 2.0), false, false);
+            ed.pointer_move(&mut d, mm(start.0, start.1), false, false);
+            click(&mut ed, &mut d, mm(start.0, start.1));
+            click(&mut ed, &mut d, mm(end.0, end.1));
+            let to_centre: Vec<_> = d.sketch.constraints().map(|c| c.kind.clone())
+                .filter(|k| matches!(k, ConstraintKind::Horizontal { b: Some(_), .. } | ConstraintKind::Vertical { b: Some(_), .. }) && k.entities().contains(&centre))
+                .collect();
+            to_centre
+        };
+        let up = start_to_centre((25.0, 19.0), (25.0, 5.0), (25.0, 10.0));
+        assert!(matches!(up[..], [ConstraintKind::Vertical { .. }]), "rim above, start below on the column: {up:?}");
+        let left = start_to_centre((21.0, 15.0), (5.0, 15.0), (15.0, 15.0));
+        assert!(left.is_empty(), "rim left on the row, start further left: {left:?}");
     }
 
     /// Live inference-1866 (d), 3.63 px a mm: a Line started on a held line (drawn with the Line tool, or a rectangle's
