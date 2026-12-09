@@ -2041,6 +2041,39 @@ fn a_double_click_on_an_edge_selects_then_deselects_it(cx: &mut TestAppContext) 
     assert_eq!((first, second), (vec![edge], Vec::new()), "the first click selects the edge alone, the second (a double-click) deselects it");
 }
 
+/// Live2 B577 dc577-dbl-vertex-and-multi: a vertex double-clicked ends with nothing selected, selected before or not;
+/// a face double-clicked with an edge selected too: its first press leaves the edge, the second clears it.
+#[gpui::test]
+fn a_double_clicked_vertex_or_face_ends_with_nothing_selected(cx: &mut TestAppContext) {
+    let (window, view) = block(cx, "dbl-vertex-multi");
+    draw(cx, window);
+    let (vertex, edge, face) = cx.update(|cx| {
+        let b = view.read(cx).display.bodies.first().expect("the block").clone();
+        (b.vertex_refs[0].clone(), b.edge_refs[0].clone(), b.face_refs[0].clone())
+    });
+    let clock = std::rc::Rc::new(std::cell::Cell::new(std::time::Instant::now()));
+    let c = clock.clone();
+    cx.update(|cx| view.read(cx).viewport.clone().update(cx, |vp, _| vp.set_clock(move || c.get())));
+    let click = |cx: &mut TestAppContext, r: Option<&Reference>, shift: bool, after_ms: u64| {
+        clock.set(clock.get() + std::time::Duration::from_millis(after_ms));
+        let pick = r.map(|r| cx.update(|cx| view.read(cx).built.as_ref().and_then(|b| b.picks.ids_for(r).first().copied()).expect("its pick")));
+        let position = glam::DVec2::new(if r.is_some() { 500. } else { 5. }, if r.is_some() { 300. } else { 5. });
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+            let vp = v.viewport.clone();
+            v.on_viewport_event(&vp, &ViewportEvent::Click { pick, position, modifiers: Modifiers { shift, ..Default::default() } }, w, cx);
+        }))
+        .unwrap();
+        draw(cx, window);
+        cx.update(|cx| view.read(cx).selection.clone())
+    };
+    assert_eq!((click(cx, Some(&vertex), false, 30_000), click(cx, Some(&vertex), false, 200)), (vec![vertex.clone()], vec![]), "an unselected vertex");
+    assert_eq!(click(cx, Some(&vertex), false, 30_000), vec![vertex.clone()]);
+    assert_eq!((click(cx, Some(&vertex), false, 30_000), click(cx, Some(&vertex), false, 200)), (vec![], vec![]), "a selected vertex");
+    assert_eq!((click(cx, Some(&face), false, 30_000), click(cx, Some(&edge), true, 30_000)), (vec![face.clone()], vec![face.clone(), edge.clone()]));
+    assert_eq!((click(cx, Some(&face), false, 30_000), click(cx, Some(&face), false, 200)), (vec![edge.clone()], vec![]), "a face double-clicked with an edge selected");
+    assert_eq!(click(cx, None, false, 30_000), Vec::<Reference>::new());
+}
+
 /// Live2 routing-multi (11-19): in Multiple the triad is the full one (rings at the tips, a centre ball); a ring
 /// turns only the triad, 5° near a multiple, the points staying where they are; the X arrow then moves the selected
 /// points along the turned X (10.2 mm after 45° about Y: +7.2125 X, −7.2125 Z); an Edit reference puts the triad on its

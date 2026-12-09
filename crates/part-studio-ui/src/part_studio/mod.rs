@@ -3281,8 +3281,8 @@ impl PartStudioView {
                             self.pick_body(b, cx);
                         }
                     }
-                    // A part face double-clicked: its second click deselects it as a click does but never selects it
-                    // (live2 B574 (b): selected before, none after), and the face's feature and that feature's
+                    // A part face double-clicked ends with nothing selected, an edge selected with it too (live2 B574
+                    // (a) / (b); B577: the first press leaves the edge, the second clears it); the face's feature and its
                     // sketch stay lit in the list (live 1957 (4), behaviours 4644); a face of a feature made from no
                     // sketch lights nothing (live sel27-dbl-face-fillet-sides: a fillet face). An edge alike (live
                     // hs543-dblclick-edge: Part 1's edge, Sketch 1 and Extrude 1 lit, nothing selected).
@@ -3291,12 +3291,20 @@ impl PartStudioView {
                         let sketch = made.and_then(|f| self.studio(cx).and_then(|s| s.feature(f).and_then(|g| noshape_model::interaction::source_sketch(&s.features, g))));
                         // An edge's second press toggles it as a click (live2 B574 (c) / (d): on then off, a selected one off
                         // then on).
-                        if t.kind == PickKind::Edge || self.selection.contains(&t.reference) {
+                        if t.kind == PickKind::Edge {
                             self.pick(t, cx);
+                        } else {
+                            self.selection.clear();
                         }
                         self.ui.dblclick_related = sketch.map(|sk| (made.into_iter().chain([sk]).collect(), self.selection.clone()));
                         self.refresh_scene(false, cx);
                         cx.notify();
+                    }
+                    // A vertex double-clicked ends deselected, selected before or not (live2 B577).
+                    Some(t) if dbl && t.kind == PickKind::Vertex && !self.show_mass && self.sketch.is_none() => {
+                        if self.selection.contains(&t.reference) {
+                            self.pick(t, cx);
+                        }
                     }
                     Some(t) => {
                         // Only planes picked here drag their rings, and only an Origin picked here measures (live).
