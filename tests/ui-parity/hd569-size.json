@@ -1,0 +1,109 @@
+{
+ "name": "hd569-size",
+ "about": "hole-sketch, after hd569-depth (Drilled, Blind 17 mm, size 5 remembered): a new Hole, read; size 5 -> 6, read the depth; on the point (20, 15, 0), OK; a new Hole: read; Escape. Live: A new Hole opens Drilled, size 5, Blind 17 mm; size 5 -> 6 changes the diameter to 6 mm and keeps the depth 17 mm; committed, the next Hole opens size 6, Blind 17 mm.",
+ "area": "part-studio",
+ "source": "live batch 569: Hole depth remembered? (psui 12-09 16:56), 2026-12-09",
+ "start": "hole-sketch",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Hole"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "a-open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "5",
+    "pick": "6"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "a-size"
+  },
+  {
+   "do": "click",
+   "on": {
+    "vertex": [
+     20,
+     15,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "a-set"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Hole"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "b-reopen"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  }
+ ]
+}

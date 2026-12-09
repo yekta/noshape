@@ -1,0 +1,141 @@
+{
+ "name": "hd569-restore",
+ "about": "hole-sketch: put the Hole back as found before batch 569: Tapped, size M5, Blind depth 25 mm, then Termination Up to next, on (20, 15, 0), OK; a new Hole: read; Termination Blind: read the depth; Escape. Live: Hole type back to Tapped (size M5, Fastener fit None, Blind 17 mm), depth 25 mm, Termination Up to next, committed. The next Hole opens Tapped M5, Up to next; switching it to Blind shows 25 mm.",
+ "area": "part-studio",
+ "source": "live batch 569: Hole depth remembered? (psui 12-09 16:56), 2026-12-09",
+ "start": "hole-sketch",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Hole"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "a-open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Drilled",
+    "pick": "Tapped"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "a-tapped"
+  },
+  {
+   "do": "shot",
+   "name": "a-depth"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Blind",
+    "pick": "Up to next"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "vertex": [
+     20,
+     15,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "a-set"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Hole"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "b-reopen"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Up to next",
+    "pick": "Blind"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "b-blind"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  }
+ ]
+}
