@@ -32,14 +32,19 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-08 21:43 UT
   10x the slabs' and it shares nothing with the part, BRepLib::UpdateTolerances(union_) -> 1e-5, result valid, same
   volume. Needs a test (fixture = sdump/1223-1/shell-1.brep, face 3, 1.5 mm; no vertex-tolerance API: maybe check via
   the 2nd shell once CAUSE 2 is fixed).
-  CAUSE 2: the 2nd shell still fails: its 64 slab tools' fuse gives ~0 volume in Shell (quick_boolean's OCCT branch),
-  yet the same tools dumped (TMP_TOOLS_DIR) fuse to 1516.7 via kernel boolean() any way (tree/reversed/rust on/off).
-  Not tool sharing (copies), not ScaledInputs (NOSHAPE_BOOL_NO_SCALE), not in-memory state (BRep round trip). Next:
-  diff quick_boolean's OCCT call vs op_boolean_built (boolean.cpp 11434: glue/turns/options); a sound guard: a union
-  smaller than its largest tool is wrong -> redo via op_boolean's path. Probe tree: bool-mt (detached e9ebc846f6 +
-  /root/bool-scratch/mt-probe-1223.diff: TMP_SH/TMP_FUSE tests, TMP_TOOLS_DIR/TMP_ROUNDTRIP/TMP_COPY_TOOLS, TMPNEAR);
-  Mac scripts bool-keep/tmpsh-*.sh, tmpfuse2-mac.sh; specs /root/bool-scratch/sh1223?.spec. bool-mt's #4 probes:
-  /root/bool-scratch/mt-probe-p4.diff (on bool-par's base).
+  CAUSE 2 (open): the 2nd shell fails with Rust on or off: quick_boolean's OCCT fuse of the 64 slab tools returns an
+  EMPTY shape, warning BOPAlgo_AlertBadPositioning (TMP_QB_DIR dump). The same tools dumped AT the fuse call
+  (TMP_FUSE_DIR, Mac bool-keep/tools1223c) fuse to 1516.7 via kernel boolean() (op_boolean_built), plain or scaled.
+  Ruled out in Shell: tool copies, BRep round trip (at tools and at the fuse call), NOSHAPE_BOOL_NO_SCALE,
+  SetNonDestructive, skipping the tools' UpdateTolerances, our Boolean (off); TMP_GROUP (group_disjoint) gives
+  SelfInterferingShape instead. So op_boolean_built must succeed through a RETRY: unit bool-fuse5 (in flight) prints
+  last_boolean_path() for that fuse -> /root/bool-scratch/fuse5.out. Then give Shell's slab fuse the same fallback
+  (or call op_boolean's path) when OCCT returns empty / a union below its largest tool.
+  Probe tree bool-mt: detached e9ebc846f6 + /root/bool-scratch/mt-probe-1223.diff (TMP_SH/TMP_FUSE tests in
+  kernel tests/shell.rs; TMP_* hooks in shell.cpp, rust_boolean.cpp TMP_ND/TMP_QB_DIR, boolean.cpp group_disjoint
+  made non-static, brep TMPNEAR). Mac scripts bool-keep/tmp*.sh; specs /root/bool-scratch/sh1223?.spec (f = 2nd shell
+  on the fixed 1st shell's result, Mac bool-keep/shchain). Run Mac probes as systemd units (a foreground one was
+  killed, 137). bool-mt's #4 probes: /root/bool-scratch/mt-probe-p4.diff (on bool-par's base).
   Then re-arm bool-gate-shellorder with the new top sha (bool-gate-par chains after it).
 - #3 CLOSED (lead 07:xx, option b): the 3 docs' late declines are one class, the round touching the body
   tangentially; our decline is right and stays (no partial-on-face path). Numbers + causes in TICKETS
