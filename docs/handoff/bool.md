@@ -2,61 +2,52 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-09 15:15 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-09 17:55 UTC.
 
-## RESUME HERE (12-09 16:10 UTC)
-- HOSTS: vibex8 DOWN (bool gates wait for it). Kernel tests/probes on the Mac slot (bool-mt via `cd bool-mt &&
-  NOSHAPE_RB_HOST=ymini2 /root/bool-scratch/rb-main.sh bash /Users/yekta/noshape-host/bool-keep/<script>`, systemd
-  units; other shas via the WIP dance, runner = `sed -e 's/4f0648b5e5/<sha>/' -e 's/probe-mac.sh/<script>/'
-  probe-run.sh`). vibex9: release CLIs ~/tmp/bool/x9/cli-{base,fix,v2,v3} (x9-build.sh <name> via rb.sh), docs
-  fillet-hang/delete-crash/draft-segv there. NEVER `~/bin/slot --help`.
-- QUEUED: P0 front stack bcfbca3b (bool-p0front, rebased past core's a6174d40 at 15:2x: its fix_hint replaced my
-  direction_hint, union_apart_hint chained after it; ops e2e 371/371 on vibex9). qa: cli-v3 GO (draft-segv 0.94x,
-  delete-crash 0.99x, fillet-hang 1.05x); lead re-cuts v0.4.92 once 60d465a3 lands.
-- NEXT after 1223 (lead 16:0x): core's parity run, Boolean/merge count diffs in 6 docs (16 features lost downstream),
-  worst first: fan-blade Boolean 2; gamma + wire-clip Boolean 2 (+1 edge); rocker Extrude 11; cf-surface-pattern;
-  curve-pattern (0.016 mm3). First difference against live per doc, fix ours.
-- QUEUED (lead reports results; never poll): split names 002d696b (bool-splitg c0c60a1276: tests moved mid-e2e.rs
-  after views_and_split_take_planes_and_sketches_by_name, away from the queue's end-of-file appends); SHELL-SPEED-0492
-  fix 60d465a3 (bool-retry: 4ce7a180a8 v2 + 019af709ca v3). Remove bool-retry/bool-splitg trees once landed.
-- SHELL-SPEED-0492 (P0, v0.4.92 tag): 1eeff709d0's OCCT retry. Unify turns the slab common's own edges into seams IN
-  PLACE, so `split` (read after unify) is not the common any more: v1 (`valid_solid(split)`) lost seed 195, v2 (its
-  cylinder test after unify) retried fillet-hang's invalid common (~2.5 s wasted). v3: `opposite` = opposite-axis
-  cylinder pair AND valid_solid(r), both read BEFORE unify. vibex9 cli-v3: fillet-hang 4.53/4.59 s, no retry
-  (v0.4.91 4.35-4.86); qa's cli-v2 runs: draft-segv 0.97x, delete-crash 0.96x. qa times cli-v3 vs v0.4.91.
-  Mac: e2e 361/361 (195 at 20 faces), kernel shell 49/49. For the vibex8 gate list: 60d465a3.
-- SEED 1223 (live/bool/shell-1223-1209, REQUESTS "bool 12-09 11:16" + "14:32"): the sweep's first pick is the part
-  pick. Live: up-to-face Extrude and the 2-face Opposite Shell (r 5.37 cyl + top) ERROR in live too (ours the same).
-  Shell 1 (top z 7.44, 1.5 in): live 1904.1012 / 18 faces, r 5.37 wall 594.15. Shell 2 (side y -5.88 + r 5.37 cyl,
-  0.8467 in): live 1814.3143 / 23. Ours was 1891.88/28 then 1491.50/50.
-  FIX in bool-shellorder 91a66d8c5f (clip_behind_openings: grow past the outline only where the kept face doesn't run
-  on past it; mouth = the removed face itself when nothing grows): Shell 1 1903.88 / 21 faces, r 5.37 594.147. Left:
-  0.22 mm3, the void r 3.87 in two frames (UNIFY-OPPOSITE-CYLINDER-FRAMES) + 2 flat faces z 6..7.44 at (3.67, 4.73)
-  and (0.78, -0.90) near where the void meets the cavity walls. Shell 2 now 1482.52 / 51 (live 1814.31 / 23): live
-  KEEPS the removed r 5.37 wall whole (594.15, faces-1432-C.txt) and only pockets the side y -5.88 (floor y -5.23, rim
-  0.85, ~89.3 mm3 = all it removes); ours also cuts a band r 4.72-5.37 from the boss's 1.5 wall. Rule unknown: REQUESTS
-  "bool 12-09 15:13" asks (d) cylinder alone, (e) at 0.5 mm, (f) boss top alone, (g) two plane walls. NEXT when answered.
-  1223 SHELL 1 ROOT CAUSE (16:00): the 0.22 mm3 + the 2 flat faces = the concave fillers at the boss/side edges
-  (cylinder x y 5.88 and x 0, z 4.5..7.44) left on their tangent mitre: "concave filler on the offsets: failed",
-  because extended_slab of the CLOSED r 5.37 face (du >= pi) is one seamed face, slab() gives null. WIP fix
-  (/root/bool-scratch/fill-round-wip.diff, whole bool-mt diff; the new parts: extended_slab all round = two halves'
-  slabs fused; cylinders_on_one_frame + round_halves_apart before unify, both turned out NOT needed, drop them): the
-  common is then 1904.0998 valid = live. BUT unify then breaks the OUTER r 5.37 wall: its z 6..21.63 band merged into
-  one face with u -1.54..7.89 (1.5 turns), 1 wire, 5 edges, a BSpline split edge at (0.38, 8.36); UnorientableShape;
-  fallback `split` is corrupted in place (same mechanism as SHELL-SPEED) -> result invalid 2562. Next: why the
-  r 5.37 pieces' pcurves span > 2pi (pieces cut by the new filler faces?) or normalise them before unify; else
-  unify on a copy (BRepBuilderAPI_Copy) when it breaks. Probe sh1223c-mac.sh (TMP_COPY/TMP_FACES/TMPBAD).
-  91a66d8c5f's kernel test asserts live exactly (1904.1012 +-0.01, 18 faces) and FAILS; the sweep 1223 test (1491.504
-  in 469a49ce5e) fails too: settle both before re-arming the gate. Probe: sh1223-mac.sh (TMP_FACES on the kernel
-  test) in bool-mt, which has clip2.diff applied on its WIP.
-- SHELL-SLAB-SHORT-OF-OPENING DONE as bc288bb408 (run_on_round; 2732 = 13 faces at live's volume, Mac tests pass).
-  Gate unit bool-gate-shellorder re-armed on bc288bb408 (stack 469a49ce5e + bc288bb408); re-arm on the top of the
-  stack once 1223's tests pass. bool-gate-par (8408acc9c5) chains after it.
-- bool-land-p0c (land-p0.sh) still waits for core's oppositeDirection commit (its fetch errors are transient).
-- TMP commits (never land): 4f0648b5e5, c34815a1eb, fb99700807, 81b119dfd7, 9ede5db9d9 (TMPCHK BRepCheck probe).
-- SURFACE-PATTERN-FS-TIME: DROPPED by lead (attribution in TICKETS 2dc4cf2f8f; (a) restarts only if sp-cut 990256f0's
-  doc is >=2x and >=100 ms behind live). bool-mt TMP probes (stage marks, TMP_TOOLS, TMP_ROUNDS, TMP_FACES): never land.
-- SEED 18 DONE: TICKETS FILLET-CORNER-EDGE-ORDER (blend), not a Boolean bug.
+## RESUME HERE (12-09 17:55 UTC)
+- HOSTS: vibex8 GONE for good (lead 17:3x): bool builds/gates/corpora on vibe2 (rb-hosts bool* -> vibe2, gate.sh +
+  bool-share.sh default vibe2, lead's 96564338). vibe2 also runs the land queue: free -g >= 15 GB first, ~/bin/slot,
+  one at a time. vibex9: crate tests via rb.sh unslotted, heavy via ~/bin/slot. Mac ymini2: one slot, tree bool-mt
+  (`cd bool-mt && NOSHAPE_RB_HOST=ymini2 /root/bool-scratch/rb-main.sh bash /Users/yekta/noshape-host/bool-keep/<s>`),
+  systemd units always. NEVER `~/bin/slot --help`.
+- P0 v0.4.92 (qa withdrew GO 17:2x): NOT Shell/v3. Profile (vibex9 ~/tmp/bool/x9/prof-{r0491,v3}.txt,
+  NOSHAPE_KERNEL_PROFILE=1): Draft 4 r0491 6.8 s vs v3 23.3 s (draft-hang2), 2.8 vs 30.7 s (bop-pairs-152): core's
+  79fd0736a1 made delete_faces call rounds::fill_rounds (a box split, 16.7 s for nothing). Lead: inverse fix, I do it.
+  Branch bool-draftfix 823065bffc: delete_faces = OCCT again; delete_faces_filling_rounds only from Modify fillet
+  (detail_a.rs:1118, mf109). Gate RUNNING (unit bool-dfx, /root/bool-scratch/dfx.out, vibex9 agents/bool-keep/
+  dfx-gate.sh): release cli-draftfix, x9-time3.sh r0491/v3/draftfix x2 (features SAME + Draft 4 ~r0491), model tests
+  draft/delete/direct/move_face/sheet/bend/face_blend/modify_fillet, ops e2e modify_fillet (mf109)/draft/delete/
+  move_face/face_blend. Green -> land.sh from bool-draftfix -> send qa (roster id) the sha for the re-check.
+- THEN: rebuild ~/agents/bool-corpora on vibe2 with tools/bool-share.sh; re-run held gates there by sha via slot,
+  one at a time: shellorder stack, then par 8408acc9c5. Tell the lead on re-arm.
+- 1223 SHELL 1 DONE in bool-shellorder (stack on e9ebc846f6: 469a49ce5e, bc288bb408, 91a66d8c5f, 96a9c1be43 =
+  extended_slab all round = two half slabs fused + cylinders_on_one_frame before unify (each piece of one cylinder on
+  the largest's frame AND turn; a left-handed frame = mirror pcurves + reversed wires + reversed face), then TMP
+  commits af7b4c1c03 "TMP mouth" (REAL fix, reword before landing: clip_behind_openings' ungrown mouth = rf's OUTER
+  wire face, not rf: 91a66d8c5f broke a_boss_on_a_sloped_opening..., fixed), 3fc63a66d0/TMP case test + filter, TMP
+  blind (real candidate, see below), TMP tools probe. Mac kernel all 676/676 at af7b4c1c03 (1223 test = live 1904.0998
+  vs 1904.1012, 18 faces, r 3.87 one face 371.1 as live).
+- 1223 SHELL 2 (live2 16:50, faces-1520-{d,e,f,g}.txt): after Shell 1, (c) side y-5.88 + r5.37 cyl OK 1814.3143/23
+  (cyl kept whole); (d) cyl alone 0.8467 ERROR; (e) cyl alone 0.5 ERROR; (f) boss top alone OK 1862.1086/20 (new r4.52
+  z 22.47-23.13); (g) side + end x12.12 OK 1718.6322/24. Ours (kernel TMP test tmp_seed_1223_shell2_cases, Mac
+  case-mac.sh / caseg-mac.sh): all fail "blind hole's bottom" (blind_hole_floor_too_thin): false positive on the
+  boss's hollow (a cavity wall, not drilled from a removed face). "TMP blind" requires the hole's face to share an
+  edge with a removed face (qa5 P1-5 holes drilled from the removed top). Then the slabs fail: 41 tools, our union
+  969 mm3 (should be >= ~1718), common 0 invalid; OCCT two-at-a-time union 552: a broken slab among the tools: TMP_TOOLS
+  probe output in /root/bool-scratch/case.out (per tool vol/valid/box): find the bad one. (e) ours 1012 OK, live ERROR;
+  rule guess: a removed all-round cylinder is kept as a face when another opens, fails alone (like shallow_openings):
+  DECISION for the lead (live fails (d)/(e): parity says do the work there, but (c) keeps it whole). The ops sweep test
+  sweep_seed_1223_second_shell (bool_sweep.rs, asserts 1491.504) must become live's 1814.3143/23 before landing.
+- Mac bool-mt: detached at the TMP tools commit; its own WIP = commit 4bc278805d (TMP, never land; diff also
+  /root/bool-scratch/fill-round-wip.diff).
+- PARITY DIFFS (lead 16:0x, after 1223), core's run /root/core-scratch/pall-base.cmp: fan-blade Boolean 2 (56/139/84
+  vs live 56/143/88), gamma + wire-clip Boolean 2 (884/2406/1345 vs 2405/1344, 699568.9996 vs 699571.0 mm3),
+  cf-surface-pattern Surface Pattern 3 (129/386/259 vs 131/387/258), curve-pattern Curve pattern 1 (0.016 mm3), rocker
+  matched there. Worktree bool-pdiff (origin/main a4a2518d4b); probe unit bool-pdiff (vibex9 agents/bool-keep/
+  pdiff.sh <docs>, NOSHAPE_PARITY_ONLY) -> /root/bool-scratch/pdiff.out.
+- QUEUED (lead reports; never poll): P0 front bcfbca3b (bool-p0front), split names 002d696b (bool-splitg), retry v3
+  60d465a3 (bool-retry). Remove those worktrees by exact name once landed.
+- TMP commits (never land): 4f0648b5e5, c34815a1eb, fb99700807, 81b119dfd7, 9ede5db9d9, 4bc278805d.
 - J (feature_add runs the dialog's steps in order, P2 REMOVE-GIVEN-DIRECTION-SCOPE): after the P0 stack lands.
 - 1703 CLASS FIX QUEUED 32cf9f42 (glued cut: tool vertices + 4 points per edge IN/ON an arg).
 - SPLIT NAMES (QUEUED e0a10a62): live's id-order rule (lead yes): pieces of a part cut apart listed after the
