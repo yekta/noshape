@@ -1721,3 +1721,18 @@ fn dragging_a_dimensioned_fillet_moves_its_centre_through_the_pointer() {
         assert!((radius - 20.0).abs() < 1e-6, "radius {radius}");
     }
 }
+
+/// Live sk553-trim-drag-slow-fit: a trim drag through a cross's upper arm, then its right arm leaves the corner one
+/// Coincident (the arms' ends together), not one per trim.
+#[test]
+fn trimming_both_arms_of_a_cross_leaves_one_coincident_at_the_corner() {
+    let mut sk = Sketch::new();
+    let h = sk.add_line(v(0.003, 0.010), v(0.037, 0.010));
+    sk.add_constraint(ConstraintKind::Horizontal { a: h, b: None }).unwrap();
+    let w = sk.add_line(v(0.028, 0.003), v(0.028, 0.027));
+    sk.add_constraint(ConstraintKind::Vertical { a: w, b: None }).unwrap();
+    sk.trim(w, v(0.028, 0.0144)).unwrap();
+    sk.trim(h, v(0.0311, 0.010)).unwrap();
+    let kinds: Vec<String> = sk.constraints().map(|c| format!("{:?}", c.kind)).collect();
+    assert_eq!(kinds.iter().filter(|k| k.starts_with("Coincident")).count(), 1, "{kinds:?}");
+}

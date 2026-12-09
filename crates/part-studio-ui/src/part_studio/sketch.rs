@@ -1792,7 +1792,11 @@ impl PartStudioView {
                 let shift = modifiers.shift;
                 let was_shift = self.sketch.as_ref().is_some_and(|s| s.shift_held);
                 let alt = modifiers.alt;
-                if let Some(out) = self.with_sketch(cx, |ed, data| ed.pointer_move(data, p, shift, alt)) {
+                let on_glyph = self.glyph_under(*position).0.is_some();
+                if let Some(out) = self.with_sketch(cx, |ed, data| {
+                    ed.on_glyph = on_glyph;
+                    ed.pointer_move(data, p, shift, alt)
+                }) {
                     self.track_acquired(cx);
                     let snap = if shift { None } else { self.model_snap(p, vp.read(cx)) };
                     if *SNAP_TRACE {

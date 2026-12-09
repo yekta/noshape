@@ -280,6 +280,9 @@ Live's behaviour as recorded; ours not yet replayed on these takes, so a row may
 ## qa 12-08 06:5x: depth run-0625 (qa-depq, live's batches 468 + 469 first run, on green 4c486a54b; suites/uipdepq-1204/run-0625): 41/65 scenarios, 2222/2609 states
 
 - [ ] P1 **UE470-SKETCH-CLICK-PICKS-RIGHT-PLANE (skasm)** (TO RESCORE (qa 12-08 21:45: this scored the takes from before live's d8815952/9681249266 retakes with hovers on the Dimension's way; uipv-ue470c rescores all 9 once 9681249266, the Metric seed and skasm 1a514020 are in a green) qa 12-08 21:20, first score of the ue470 takes on green 9f9f8efd, uipv-ue470a-1208: 0/9, 713/2715 states): s25, in Sketch 2 on Top with a point selected (s23), a click at sketch point (0, 28) adds the edge-on Right plane (selection 2: SKETCH_ENTITY + PLANE Right); live clears the selection (0). 8 of 9 takes part here, and everything after differs (constraints live PERPENDICULAR / ours HORIZONTAL; rows in error).
+  skasm 12-09 15:09 rescore of 5 retakes (uip-ue470 on vibex9, skasm-drag): s25/s95 pass in all 5; all stop at s102, the
+  chain's last line closing on the used edge (30, 4): live HORIZONTAL + COINCIDENT, ours no HORIZONTAL (the edge's snap
+  replaced the level already met on it). Fixed (scene test a_chain_closing_level_onto_a_model_edge_is_horizontal).
 - [x] P1 **UE470-LINE-PERPENDICULAR (skasm)** (fixed, queued: a level line started on an upright held or used line off its midpoint infers Perpendicular, crates/sketch inference.rs; qa 12-09 00:10, ue470 part b, 8 takes not retaken (recorded 12-08 09:1x), on green ff830064 with skasm 1a514020, uipv-ue470b-1208: 0/8, 798/2459 states; s81 now passes in all 8): s95, the Line tool (l) in Sketch 2 with the projected edge, clicks (30, -4) then (20, -4): live adds COINCIDENT, PERPENDICULAR; ours COINCIDENT, HORIZONTAL. Every later state differs (rows in error). The Hole seed lacked Metric on this green (qa's seed queued).
 - [ ] P3 **FILLET-RUN-ON-CLOSE-DIRECT (core)** (PARKED, lead 12-09 04:40): a round's run-on past its edge's end is closed by OCCT splits of the tool by every face it meets (closed_run_on). Release parity_models on vibex8: 4 fillets in 3 of 234 docs take this path, all above 100 ms: c2-impeller-loft Fillet 3 1044-1671 ms (Mac ~350 of ~915; live's whole feature ~100), c2-surf-workshop-knifehandle 600-640 + ~185 ms, c2-genesis-trunk-hanger 104 ms. Design (close each end directly: surface intersection + face trims, behind a switch, corpus-clean) in docs/handoff/core.md.
 - [ ] P2 **UE470-HOLE-DEPTH-FROM-VERTEX (core)** SEED FIXED 12-09 03:26 (core): not the app. Live's Hole opened with its account's remembered Up to next and M5's 5.5 / 4.2 / 7 mm; the 17 ue470 seeds now carry endStyleV2 UP_TO_NEXT and those lengths. With them ours shows "M5x0.80 ↧ 15 mm" at the vertex click (ue470-depth-25 on green 02:44; first difference is now skasm's PERPENDICULAR at s96). TO RESCORE (qa). (qa 12-08 21:20, ue470-depth-25 s121 on green 9f9f8efd; may follow from UE470-SKETCH-CLICK-PICKS-RIGHT-PLANE): with the Hole dialog open, a click on the vertex (0, 5, 15) makes live's title "M5x0.80 ↧ 15 mm"; ours stays "↧ 12 mm". The seed missed the remembered Metric units (ours opened "Ø 6.35 mm" until the Metric tab click at s119); qa added "unitsSystem": "METRIC" to the 17 ue470 seeds (queued). ue470-point-on-front s81 (live VERTEX / ours SKETCH_ENTITY) is what skasm 1a514020 fixes; it reruns with the seeds.
@@ -365,6 +368,24 @@ Take, first differing step, live / ours.
   20.09/21.13 and cd458-fillet-arc-end-drag s37 (fixed in this commit: the drag holds the joint and grows the arc;
   the fillet's R label sits on the arc's upper end); drw431-dim-frame-edge s10 and dr454-hole-table(-types) as in
   DEPTH-0750 / DEPTH-2021 (dr454 a take artefact, retake asked).
+  skasm 12-09 12:45 replay dep5 (B550): 15/20, 825/881. sk550-extend-(wide-)to-circle s25 live stores a second
+  HORIZONTAL (the circle centre, never neared in the Line tool: REQUESTS 12-09 12:45 asks which points). Take artefacts:
+  sk550-trim-b-top s37 (live's click on B's Vertical glyph, as its note says; the wide retake matches),
+  sk550-trim-wide-drag s35 and sk550-trim-hover-selected s38 (live's recorder sends a drag's or hover's moves in one
+  burst, so Onshape sees no piece on the way: sk553's slow drags trim while held and match; the wide hover retake
+  matches). Resting on a glyph over a line in Trim keeps the selection in live (fixed: the host's glyph hit test
+  goes to the scene before the move).
+  skasm 12-09 13:25 replay dep6 (B553): 11/16, 716/764. Fixed: a circle's radius clicked by a model edge is TANGENT to
+  it (extend-toward-circle-gap s36); an extend reaching a line selects that line (extend-two-click s40, as
+  te150-ext-twice s45). trim-drag-slow-fit s35 / -zoom s38 (two COINCIDENT where live keeps one after both arms of a
+  cross are trimmed: sketch and scene tests keep one) and dim-and-line-selected s39: dep6 built from the 11:15 tree,
+  before 8ac1711533's held trim and dimension click; in the next replay.
+  skasm 12-09 14:30 live2 answers: glyph-click-line-tool-1209 (a Line tool click on a lit glyph selects it, starts no
+  line; ours made B in sk547-trim-hover-selected: UI test a_line_tools_click_on_a_lit_glyph_selects_it_and_starts_no_line).
+  FIXED 15:09: a drawing tool's press on a glyph it has lit selects it (unlit, as revolve-dialog-axis, it still draws).
+  extend-to-circle-refs-1209: the second HORIZONTAL is line.start to circle.center, only when the pointer rested on
+  the rim at (29,15), on the centre's row, before Escape; rested at (40,40) or on the rim at (25,19) there is none (and
+  after (40,40) the line is PARALLEL, not HORIZONTAL). Open: what keeps the centre woken; no change until a rule fits.
 
 ## qa 12-07 22:04: depth run-2021 (qa-depq, 41 takes on green a94b2a838: batches 454-457 + live's retakes; suites/uipdepq-1204/run-2021): 33/41 scenarios, 1550/1617 states
 

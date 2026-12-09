@@ -13144,6 +13144,8 @@ fn filleted_square(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Ent
     }
     keys(cx, window, &["escape", "escape"]);
     let (window, view) = sketch_in_tool(cx, window, view, Tool::Fillet);
+    // R12, about 40 px here, as live's R5 at its zoom: the arc's middle clear of the R label on its upper end.
+    cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().fillet_radius = 0.012));
     click(cx, window, &view, (500., 300.));
     keys(cx, window, &["enter", "enter", "escape", "escape"]);
     let (window, view) = sketch_in_tool(cx, window, view, Tool::Select);

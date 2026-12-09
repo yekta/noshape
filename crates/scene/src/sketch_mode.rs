@@ -708,6 +708,8 @@ pub struct SketchEditor {
     pub model_vertices: std::sync::OnceLock<Vec<(noshape_model::reference::Reference, DVec2)>>,
     pub selection: Vec<EntityId>,
     pub selected_constraints: Vec<ConstraintId>,
+    /// The pointer is over a constraint glyph (the host's hit test, set before each pointer move).
+    pub on_glyph: bool,
     /// Hovered sketch entity (from the viewport pick).
     pub hover: Option<EntityId>,
     /// Use tool: projection preview of the hovered model edges.
@@ -1711,6 +1713,7 @@ impl SketchEditor {
             model_vertices: std::sync::OnceLock::new(),
             selection: Vec::new(),
             selected_constraints: Vec::new(),
+            on_glyph: false,
             hover: None,
             use_preview: Vec::new(),
             hover_region: None,
@@ -2585,8 +2588,9 @@ impl SketchEditor {
         self.dim_pick_rests &= self.cursor == Some(p);
         self.cursor = Some(p);
         // Trim keeps the selection it started with until the pointer first comes over sketch geometry (live
-        // hs442-presel-trim s38: an empty hover keeps it, the line's piece drops it).
-        if self.tool == Tool::Trim && !self.selection.is_empty() && data.sketch.pick_on_screen(p, self.world_per_px * 9.0, self.screen_metric().as_ref()).is_some() {
+        // hs442-presel-trim s38: an empty hover keeps it, the line's piece drops it; a glyph over the line keeps it,
+        // live sk550-trim-hover-selected).
+        if self.tool == Tool::Trim && !self.selection.is_empty() && !self.on_glyph && data.sketch.pick_on_screen(p, self.world_per_px * 9.0, self.screen_metric().as_ref()).is_some() {
             self.selection.clear();
         }
         if self.tool == Tool::Extend && self.extend_end.is_some() {
@@ -2787,9 +2791,26 @@ impl SketchEditor {
     /// a perpendicular to the line's start segment placed the end short of the lit model edge; live2 "feel (sketch)":
     /// horizontal and on a line both, the end on the line).
     pub fn apply_external_snap(&mut self, snap: ExternalSnap) {
-        if !self.tool.draws() || (self.radius_point() && matches!(snap, ExternalSnap::Edge { .. })) {
+        if !self.tool.draws() {
             return;
         }
+        // A circle's radius point takes a model edge only at its tangent point: the foot of the centre's perpendicular
+        // within 6 px, as on a sketch line (live sk553-extend-toward-circle-gap s36: TANGENT to the face's edge).
+        let snap = match snap {
+            ExternalSnap::Edge { position, tangent, reference, midpoint: false } if self.radius_point() => {
+                let centre = self.clicks[0].pos;
+                let foot = position + tangent * (centre - position).dot(tangent);
+                let near = self.cursor.is_some_and(|c| (c - foot).length() <= self.world_per_px * 6.0);
+                if !near || (foot - centre).length() < 1e-9 || self.inference.as_ref().is_some_and(|i| matches!(i.kind, InferenceKind::Endpoint | InferenceKind::Center)) {
+                    return;
+                }
+                self.inference = Some(Inference { kind: InferenceKind::Tangent, position: foot, entity: None, reference: None, constraints: Vec::new(), distance: 0.0, priority: 0 });
+                self.external_snap = Some(ExternalSnap::Edge { position: foot, tangent, reference, midpoint: false });
+                return;
+            }
+            ExternalSnap::Edge { .. } if self.radius_point() => return,
+            other => other,
+        };
         if let ExternalSnap::Edge { reference, .. } = &snap {
             self.edge_seen = Some(reference.clone());
             if self.edge_acquiring.as_ref().is_none_or(|(r, _)| r != reference) {
@@ -2799,7 +2820,12 @@ impl SketchEditor {
         if let ExternalSnap::Vertex { reference, position } = &snap {
             self.woken_point = Some((reference.clone(), *position));
         }
-        let strong = self.inference.as_ref().is_some_and(|i| matches!(i.kind, InferenceKind::Endpoint | InferenceKind::Midpoint | InferenceKind::Center));
+        // A level already met on a curve (the used edge itself: live ue470 s102, HORIZONTAL and COINCIDENT) stays.
+        let level_on_curve = |i: &Inference| {
+            i.constraints.iter().any(|c| matches!(c, AutoConstraint::OnCurve(_)))
+                && i.constraints.iter().any(|c| matches!(c, AutoConstraint::HorizontalLine | AutoConstraint::VerticalLine))
+        };
+        let strong = self.inference.as_ref().is_some_and(|i| matches!(i.kind, InferenceKind::Endpoint | InferenceKind::Midpoint | InferenceKind::Center) || level_on_curve(i));
         if strong {
             return;
         }
@@ -2984,8 +3010,11 @@ impl SketchEditor {
     /// straight edge's midpoint, its MIDPOINT.
     pub fn link_edge_snap(&mut self, id: EntityId) {
         let midpoint = matches!(self.external_snap, Some(ExternalSnap::Edge { midpoint: true, .. }));
+        let radius = self.radius_point();
         if let Some(inf) = &mut self.inference {
-            if midpoint {
+            if radius {
+                inf.constraints = vec![AutoConstraint::TangentTo(id)];
+            } else if midpoint {
                 inf.kind = InferenceKind::Midpoint;
                 inf.constraints = vec![AutoConstraint::MidpointOf(id)];
             } else {
@@ -3108,10 +3137,14 @@ impl SketchEditor {
         self.pointer_rests = false;
         // A dimension being placed takes the press (live: ui-parity
         // sketch-dimension-edit, its value over the line's Horizontal glyph),
-        // and so does a drawing tool (live ui-parity revolve-dialog-axis: a
-        // Line started over a rectangle's glyph draws).
+        // and so does a drawing tool over a glyph it hasn't lit (live ui-parity revolve-dialog-axis: a Line started
+        // over a rectangle's glyph draws; a lit one is selected, no line: live glyph-click-line-tool-1209).
         // Mirror picks its entities through them too (its selected line's glyphs show).
-        if (self.tool == Tool::Dimension && !self.picks.is_empty()) || self.tool.draws() || (self.tool == Tool::Mirror && self.mirror_axis.is_some()) {
+        let lit = !self.mid_draw() && self.pressed_glyph.is_some_and(|(cid, ..)| self.hover_constraint == Some(cid));
+        if self.tool.draws() {
+            self.pressed_label = None;
+        }
+        if (self.tool == Tool::Dimension && !self.picks.is_empty()) || (self.tool.draws() && !lit) || (self.tool == Tool::Mirror && self.mirror_axis.is_some()) {
             self.pressed_label = None;
             self.pressed_glyph = None;
             self.pressed_glyph_at = None;
@@ -3267,13 +3300,17 @@ impl SketchEditor {
             Tool::Extend if self.extend_end.is_some() => {
                 let Some((q, on)) = self.extend_target(&data.sketch, p) else { return EditOutcome::none() };
                 let end = self.extend_end.take().unwrap_or(EntityId(0));
-                // The line stays selected (live te151-ext-reopen s32, te150-ext-twice s42: until Escape).
+                // The line stays selected (live te151-ext-reopen s35: until Escape); an end reaching a curve selects that
+                // curve instead (live te150-ext-twice s45, sk553-extend-two-click s40: its length in the status bar).
                 self.extend_from = None;
                 if data.sketch.set_point(end, q).is_err() {
                     return EditOutcome::redraw();
                 }
                 if let Some(c) = on {
                     let _ = data.sketch.add_constraint(ConstraintKind::Coincident { a: end, b: c });
+                    if !is_point(&data.sketch, c) {
+                        self.selection = vec![c];
+                    }
                 }
                 data.sketch.solve();
                 prune_exprs(data);
@@ -14093,7 +14130,7 @@ mod tests {
         assert!((data.sketch.curve(l).unwrap().end_point() - v(0.05, 0.06)).length() < 1e-9, "stopped on the crossing line");
         assert!(data.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Coincident { a, b } if (a, b) == (end, x))));
         assert_eq!((ed.extend_from, ed.extend_end, ed.message.clone(), ed.tool), (None, None, None, Tool::Extend));
-        assert_eq!(ed.selection, vec![l], "the extended line stays selected (live te151-ext-reopen)");
+        assert_eq!(ed.selection, vec![x], "the line reached is selected (live te150-ext-twice s45)");
         // With nothing in the way the end goes to the pointer, back over the line too: shorter.
         let l2 = data.sketch.add_line(v(0.01, 0.02), v(0.03, 0.02));
         click(&mut ed, &mut data, v(0.03 - 2.0 * PX, 0.02));
@@ -18704,8 +18741,13 @@ mod tests {
         ed.apply_preselection(&mut d);
         ed.pointer_move(&mut d, v(0.03, -0.02), false, false);
         let over_empty = ed.selection.len();
+        // (Live sk550-trim-hover-selected: on a glyph over the line it stays.)
+        ed.on_glyph = true;
         ed.pointer_move(&mut d, v(0.03, -0.06), false, false);
-        assert_eq!((over_empty, ed.selection.len()), (1, 0), "(selected over empty space, over the line)");
+        let over_glyph = ed.selection.len();
+        ed.on_glyph = false;
+        ed.pointer_move(&mut d, v(0.03 + PX, -0.06), false, false);
+        assert_eq!((over_empty, over_glyph, ed.selection.len()), (1, 1, 0), "(selected over empty space, a glyph, the line)");
     }
 
     /// Live hs442-sel-glyph-hover / hs442-sel-dim-hover: a selected glyph leaves its line unlit until the pointer is on
@@ -18837,6 +18879,30 @@ mod tests {
         drag(&mut ed, &mut d, v(0.015, 0.005), v(0.015, 0.03));
         let alive: Vec<bool> = r.curves.iter().map(|c| d.sketch.entity(*c).is_some()).collect();
         assert_eq!(alive, vec![false, true, false, true]);
+    }
+
+    /// Live sk553-trim-drag-slow-fit s35: a slow trim drag through a cross's upper arm, then its right arm leaves one
+    /// Coincident at the corner.
+    #[test]
+    fn a_slow_trim_drag_through_two_arms_of_a_cross_leaves_one_coincident() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::Trim);
+        let h = d.sketch.add_line(mm(3.0, 10.0), mm(37.0, 10.0));
+        d.sketch.add_constraint(ConstraintKind::Horizontal { a: h, b: None }).unwrap();
+        let w = d.sketch.add_line(mm(28.0, 3.0), mm(28.0, 27.0));
+        d.sketch.add_constraint(ConstraintKind::Vertical { a: w, b: None }).unwrap();
+        let (a, b) = (mm(24.0, 20.0), mm(34.0, 6.0));
+        ed.pointer_move(&mut d, a, false, false);
+        ed.tool_down(&mut d, a, None, false, false);
+        for k in 1..=60 {
+            let q = a.lerp(b, k as f64 / 60.0);
+            ed.pointer_move(&mut d, q, false, false);
+            ed.hover = d.sketch.pick(q, PX * 4.0);
+            ed.tool_drag(&mut d, q);
+        }
+        ed.tool_up(&mut d, b);
+        let kinds: Vec<String> = d.sketch.constraints().map(|c| format!("{:?}", c.kind)).collect();
+        assert_eq!(kinds.iter().filter(|k| k.starts_with("Coincident")).count(), 1, "{kinds:?}");
     }
 
     /// Live sketch-hover-dimension-states (batch 12): a click, Shift too, on a second dimension leaves it alone selected.
@@ -20429,6 +20495,57 @@ mod tests {
         assert!(!kinds.iter().any(|k| matches!(k, ConstraintKind::Coincident { .. })), "{kinds:?}");
         let Some(Curve2::Circle { center, radius }) = d.sketch.curve(circle) else { panic!("a circle") };
         assert!((center.y - radius).abs() < 1e-9, "touching the line: {center} r {radius}");
+    }
+
+    /// Live sk553-extend-toward-circle-gap s34-s36: a circle's radius clicked 1 mm inside the face's right edge (x 40)
+    /// level with its centre is tangent to the edge, the rim on it (r 3.91 from (36.09, 10.04)), not at the pointer.
+    #[test]
+    fn a_circles_rim_clicked_near_a_model_edge_is_tangent_to_it() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let edge = noshape_model::reference::Reference::SketchEntity { sketch: FeatureId(9), entity: 3 };
+        let (mut ed, mut d) = editor(Tool::Circle);
+        click(&mut ed, &mut d, mm(36.0, 10.0));
+        let at = mm(40.0, 10.0) - v(3.0 * PX, 2.0 * PX);
+        ed.pointer_move(&mut d, at, false, false);
+        ed.apply_external_snap(ExternalSnap::Edge { position: v(0.04, at.y), tangent: v(0.0, 1.0), reference: edge.clone(), midpoint: false });
+        let used = d.sketch.add_line(mm(40.0, 0.0), mm(40.0, 30.0));
+        d.sketch.entity_mut(used).unwrap().external = true;
+        ed.link_edge_snap(used);
+        ed.tool_down(&mut d, at, None, false, false);
+        ed.tool_up(&mut d, at);
+        let circle = d.sketch.entities().find(|e| e.kind() == EntityKind::Circle).expect("the circle").id;
+        let kinds: Vec<ConstraintKind> = d.sketch.constraints().map(|c| c.kind.clone()).collect();
+        assert!(kinds.iter().any(|k| matches!(k, ConstraintKind::Tangent { a, b } if (*a, *b) == (circle, used))), "{kinds:?}");
+        let Some(Curve2::Circle { radius, .. }) = d.sketch.curve(circle) else { panic!("a circle") };
+        assert!((radius - 0.004).abs() < 1e-9, "the rim on the edge: r {radius}");
+    }
+
+    /// Live ue470 (all five retakes) s93-s102: a chain from the face's right edge (x 30) left, up, and back right to the
+    /// edge 3 px under the level: the last line is HORIZONTAL and its end COINCIDENT with the edge.
+    #[test]
+    fn a_chain_closing_level_onto_a_model_edge_is_horizontal() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let edge = noshape_model::reference::Reference::SketchEntity { sketch: FeatureId(9), entity: 3 };
+        let (mut ed, mut d) = editor(Tool::Line);
+        let used = d.sketch.add_line(mm(30.0, -20.0), mm(30.0, 20.0));
+        d.sketch.entity_mut(used).unwrap().external = true;
+        let on_edge = |ed: &mut SketchEditor, d: &mut SketchData, at: DVec2| {
+            ed.pointer_move(d, at, false, false);
+            ed.apply_external_snap(ExternalSnap::Edge { position: v(0.03, at.y), tangent: v(0.0, 1.0), reference: edge.clone(), midpoint: false });
+            if ed.external_snap.is_some() {
+                ed.link_edge_snap(used);
+            }
+            ed.tool_down(d, at, None, false, false);
+            ed.tool_up(d, at);
+        };
+        on_edge(&mut ed, &mut d, mm(30.0, -4.0));
+        click(&mut ed, &mut d, mm(20.0, -4.0));
+        click(&mut ed, &mut d, mm(20.0, 4.0));
+        on_edge(&mut ed, &mut d, mm(30.0, 4.0) - v(0.0, 3.0 * PX));
+        let kinds: Vec<ConstraintKind> = d.sketch.constraints().map(|c| c.kind.clone()).collect();
+        let level = kinds.iter().filter(|k| matches!(k, ConstraintKind::Horizontal { .. })).count();
+        let on_edge = kinds.iter().filter(|k| matches!(k, ConstraintKind::Coincident { b, .. } if *b == used)).count();
+        assert_eq!((level, on_edge), (1, 2), "{kinds:?}");
     }
 
     /// Live sketch-rect-zero-size-click s3-s6: Corner rectangle clicked twice at (0, 0), then at (30, 20): the zero-size

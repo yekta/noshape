@@ -606,6 +606,48 @@ fn a_glyph_tile_lights_2_px_past_its_edge_over_another_line_and_takes_trims_clic
     assert!((level_end(cx) - crossing).abs() < 1e-3, "the click trims the level line back to the crossing at {crossing} mm (ends at {} mm)", level_end(cx));
 }
 
+/// Live glyph-click-line-tool-1209 (sk547-trim-hover-selected): with the Line tool, a click on a lone line's lit
+/// Horizontal glyph selects the glyph and starts no line; the next click clears it, and only the line exists.
+#[gpui::test]
+fn a_line_tools_click_on_a_lit_glyph_selects_it_and_starts_no_line(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view) = sketch_with(cx, "glyph-click-line-tool", Tool::Line);
+    let screen = |cx: &mut TestAppContext, x: f64, y: f64| {
+        cx.update(|cx| {
+            let v = view.read(cx);
+            let ed = v.sketch.as_ref().unwrap();
+            v.viewport.read(cx).project(ed.frame.to_world(DVec2::new(x, y) * 1e-3)).unwrap()
+        })
+    };
+    let pointer = Pointer::new(cx, window, &view);
+    for (x, y) in [(5., 5.), (25., 5.)] {
+        let at = screen(cx, x, y);
+        pointer.move_to(cx, &view, at);
+        pointer.click(cx, &view, at);
+    }
+    keys(cx, window, &["escape"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Line, w, cx))).unwrap();
+    cx.update(|cx| view.update(cx, |v, cx| {
+        v.sketch.as_mut().unwrap().set_show_constraints(true);
+        cx.notify();
+    }));
+    draw(cx, window);
+    pointer.settle(cx, &view);
+    let lines = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Line).count());
+    let (glyph, tile) = cx.update(|cx| view.read(cx).ui.glyph_boxes.first().map(|b| (b.0, DVec2::new(f64::from(b.2) + 10.0, f64::from(b.3) + 10.0)))).expect("the line's glyph shown");
+    pointer.move_to(cx, &view, tile);
+    assert_eq!(cx.update(|cx| view.read(cx).sketch.as_ref().and_then(|ed| ed.hover_constraint)), Some(glyph), "the glyph lights");
+    pointer.click(cx, &view, tile);
+    let state = cx.update(|cx| view.read(cx).sketch.as_ref().map(|ed| (ed.selected_constraints.clone(), ed.mid_draw())));
+    assert_eq!(state, Some((vec![glyph], false)), "the glyph selected, no line started");
+    let at = screen(cx, 15.0, 15.0);
+    pointer.move_to(cx, &view, at);
+    pointer.click(cx, &view, at);
+    assert_eq!(lines(cx), 1, "only the line");
+}
+
 /// Live te150-trim-arc (Show constraints on): an arc from the Origin with a line across it started on the arc's centre;
 /// on the arc 2 px right of that Coincident's tile (on its leader, up left of the centre) the tile lights and Trim's
 /// click there trims nothing.
