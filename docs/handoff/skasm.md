@@ -1,13 +1,43 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-09 08:58 UTC. Read docs/DECISIONS.md
+Updated 2026-12-09 11:43 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
-- 12-09 11:03 RESUME HERE (newest; the older blocks below are history).
+- 12-09 11:43 RESUME HERE (newest; the 11:03 block below is history).
+  - QUEUED: 4b2c057e75 = land job 152612d2 (Perpendicular on two free lines turns the later drawn, any pick order).
+  - IN FLIGHT, worktree skasm-drag, UNCOMMITTED on top of 4b2c057e75 (5 files):
+    - crates/sketch: `Sketch::hold_order` (drag_hold.rs, MAX_HOLD_UNITS 4) + `hold_latest_first` (solver.rs, called
+      first in drag_leaving when opts.light is empty): one point dragged in a small undimensioned line/circle
+      component, every other point held (DragTarget::Coord), released one at a time latest id first (Equal-only
+      linked points last). New `SolveOptions::least_change` + polish loop at the end of solve_comp
+      (LEAST_CHANGE_STEPS 12, `assemble_min_norm` factored out): steps back to the closest solution to the start.
+      Why: our solve pre-places the dragged point and drifts released points along their line (3 mm in sk546 perp).
+    - scene tests: drags_with_relations_move_the_latest_drawn_point_first (B546 a-d with live numbers; HAS A
+      TEMPORARY `ZZ` eprintln block in the perpendicular part: remove), a_slow_trim_drag_trims_each_piece_while_held
+      (B553, passes), delete_with_a_glyph_or_dimension_selected_removes_only_that (B553).
+    - scene fix: toggle_constraint_selection clears curve selection when a dimension is clicked (sk553-dim-and-line-selected).
+    - part-studio-ui fix: `labels_inert()` (tool.draws()): no label hover/press with a drawing tool
+      (sk553-dim-hover-line-tool) + UI test a_drawing_tools_click_on_a_dimension_label_draws.
+    - Last run (/root/tmp/skasm/x9-drag.log, unit skasm-dragt2, BEFORE least_change and the selection fix): sketch
+      crate all green; scene: perp B start 3 mm off (fixed by least_change, untested), dim-click (fixed, untested),
+      and OLD a_trimmed_crossings_upright_dragged_by_its_end_keeps_its_other_end_level broke (bottom y drift 0.62
+      mm; least_change should fix it). UI-test + clippy part of that run was still going at 11:43.
+    - NEXT: rerun `systemd-run --unit=skasm-dragtN ... /root/tmp/skasm/dragrun.sh` (x9-drag.sh: new tests, sketch,
+      scene, part-studio-ui label/delete/glyph, clippy); touch edited files first (rb.sh mtimes). Green: remove ZZ
+      block, commit "skasm: a drag holds the other points, giving way latest drawn first, least change (live sk546)"
+      + the B553 fixes, land.sh.
+  - B544: all match (Horizontal on a circle ignored by code, sketch_mode.rs accept list). B553 unit probes: drag-trim
+    trims while held, one undo per piece (host checkpoint_trimmed_pieces); Extend two clicks + Coincident and drag
+    does nothing are covered by existing tests; glyph click already drops the line (Delete removes only Horizontal).
+  - REPLAYS on vibex9 (slot held by a qa uishards run since 07:17, none has started): units skasm-deprun (dep1+2),
+    skasm-deprun3, -deprun4 (B547), -deprun5 (B550), -deprun6 (B553, 16 sk553-*, display :394). Logs
+    /root/tmp/skasm/depN.log. TODO: dep7 for sh455-line + sh455-origin-vertical (live retake a10c3a1fc1 on main:
+    undo true from the Top-plane click, redo never) once skasm-drag is rebased.
+- 12-09 11:03 RESUME HERE (older).
   - IN FLIGHT, worktree skasm-drag (rebased on main 11:0x, untracked take copies removed: B547/B550 are on main):
     UNCOMMITTED fix in crates/scene/src/sketch_mode.rs place_second_line: Parallel/Perpendicular on two lines both
     free to turn turns the LATER DRAWN one whatever the pick order (`later_first`; live sk546-drag-perpendicular-end
