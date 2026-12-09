@@ -144,6 +144,10 @@ const LIVE_SCATTER: &[LiveScatter] = &[
     // to the path live's 0.0054881 lies 1.48 % above A * L, which no exact sweep can; scaled x10 +0.17 %, x25.4
     // +0.09 %. Here Part 1's area, live 6.350944 mm2 against ours (exact) 6.175627, its top 1.2 um above live's box.
     LiveScatter { doc: "c2-loft-guide-curves-driven-pattern", from_feature: "Sweep 1", readings: &[(6.350943650786693, 6.175627)], widen_box: true },
+    // core 12-09: Face blend 1's asymmetric 8 / 12 mm conic (rho 0.6) is a SPLINE face in live; its arc edges measure
+    // 16.993367 / 16.993365 mm, the exact conic's 16.993364 (ours), but its z 0 and z 20 faces read 911.196319 mm² against
+    // its volume over the 20 mm extrusion, 18,223.750159 / 20 = 911.187508 (exact 911.183110, ours).
+    LiveScatter { doc: "c2-cov2-face-blend-partial-fillet", from_feature: "Face blend 1", readings: &[(911.1963191036832, 18223.750159363276 / 20.0)], widen_box: false },
 ];
 
 /// Imported parts live's STEP importer refits, written next to their evidence (PARITY-SUITES.md): in `docs`, a part whose
@@ -188,6 +192,16 @@ const LIVE_LINES_AS_OTHER: &[LiveLineAsOther] = &[
     // core 11-27: the curvature fillet's B-spline face leaves its four straight tangent edges OTHER (Part 2: 15 line / 6
     // other, ours 19 / 2; faces and volume as live).
     LiveLineAsOther { doc: "c2-body-draft-naming", from_feature: "Fillet 1", part: "Part 2" },
+    // core 12-09: Face blend 1's conic SPLINE face (above, LIVE_SCATTER) leaves its two straight contact edges OTHER (live
+    // JOJ, JON: 17 line / 4 other, ours 19 / 2).
+    LiveLineAsOther { doc: "c2-cov2-face-blend-partial-fillet", from_feature: "Face blend 1", part: "Part 1" },
+    // core 12-09: Face blend 3's curvature blend (R 6, magnitude 0.8) is a SPLINE face in live too: Part 3 17 line / 4
+    // other, ours 19 / 2; its faces as live.
+    LiveLineAsOther { doc: "c2-cov2-face-blend-partial-fillet", from_feature: "Face blend 3", part: "Part 3" },
+    // core 12-09: Fillet 2's asymmetric 4 / 8 mm round is a SPLINE fit of the quarter ellipse in live: its end arcs measure
+    // 9.688851 / 9.688868 mm against the face's own 581.306974 mm² over 60 mm, 9.688449 (exact 9.688448, ours); its two
+    // straight tangent edges read OTHER (Part 4: 2 circle / 18 line / 4 other, ours 2 / 20 / 2).
+    LiveLineAsOther { doc: "c2-cov2-face-blend-partial-fillet", from_feature: "Fillet 2", part: "Part 4" },
 ];
 
 /// Edges live adds inside a near-tangent sliver, within Parasolid's tolerance, or by a vertex splitting one edge into two
