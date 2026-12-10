@@ -42,13 +42,14 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-10 06:46 UT
 - GATE bool-gate-stack3 RUNNING (06:36) on ba7f472a40 vs main 3ed23e0b9, vibe2, out /root/bool-scratch/gate-stack3.out.
   Lead 12-10 06:3x: land only on 0 new differences. Then land.sh from bool-1223fix; after it and bc0021c2 land,
   drop 7606a33e d4d9563e b6d529b5 a237eca5 from SHELLS_KNOWN (now as OCCT's) as their own commit.
-- GPF FIX FORWARD (P0 SHELL-GPF-MIRROR-0492, after the stack): recorder CLI (bool-gpf worktree, TMP recorder before
-  `Built b;`, NOSHAPE_SHELL_TMPREC) dumped the doc's 3 Shell inputs; Shell 3 = vibex9
-  ~/agents/bool-keep/gpf/cases/gpf-shell3.{brep,txt} (t 2 mm, faces 40 47). Probe on the rebased stack (script
-  /root/bool-scratch/gpf3-x9.sh, SHELL_CORPUS that dir): smooth/quadrics/planes fail, slabs: tools 2.4 s, the fuse
-  fails, "pocket one slab at a time: failed", then ours SIGSEGV at 30 s, OCCT's alone "too long". Next: why the slab
-  fuse fails on the merged cylinder (live merges, request 1781), then the pocket path's crash. Re-land 20f13cf5e1 +
-  seed 345 e2e + a cli-shell-gpf pin once Shell 3 is Ok. (Shell 1 is Error on that CLI too: check vs r0491.)
+- GPF FIX FORWARD (P0 SHELL-GPF-MIRROR-0492): Shell 1 is Error in v0.4.91 too (r0491-cli, probe10.py): NOT a
+  regression (lead told, qa not). Shell 3 FIXED on branch bool-gpf (worktree of that name, over ba7f472a40, uncommitted
+  at 07:1x): by_slabs' pocket (a) a slab whose OCCT cut of a cavity piece fails (BOPAlgo_AlertBuilderFailed, slab k183)
+  waits for a later round like ours' non-manifold decline; (b) if the final solid-less-cavity cut is no valid solid,
+  the pieces whose cut alone isn't valid are dropped (a 1.4 mm3 piece: alone -0.88 mm3 invalid; both: empty). Shell 3 =
+  53629.125 mm3 = v0.4.91's, 15 s debug. Pin: kernel T2 shell::cli_shell_gpf_shell3_on_the_merged_cylinder +
+  tests/data/shell/gpf-shell3-input.brep. Next: gate it after the stack lands, then re-land 20f13cf5e1 + seed 345 e2e +
+  the pin. Probes: /root/bool-scratch/gpf3{b,f,g,t}-x9.sh.
 - 3 SHELLS (lead 12-10 02:5x, decided): 17488d26 now = OCCT's alone on the stack (23 faces). a237eca5 KNOWN (seam
   edge + its 2 ends' history only: ours Modified, OCCT's unify Deleted; shape equal). abf39e20 KNOWN as timing (main =
   stack; ours' 41-slab fuse 25.4 s CPU vs OCCT 22.5, crosses the 30 s budget on a loaded host; no live time: fuzz
