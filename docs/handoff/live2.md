@@ -4,17 +4,12 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Both lanes are idle.
 
-## NEXT (lead 2026-12-10 01:2x UTC; state at 01:44)
-1. DONE: groups 3 and 4 (core) and core's loft-direction request; interaction-feel has no live gaps.
-2. DONE 01:28: core group 6 in live/core/group6-1210/. Isocline composite = a closed composite of 2 solids, no wire.
-3. DONE 01:42: bool group 5 in live/bool/group5-1210/. gamma and wire-clip Boolean 2 are now no-ops in live (88 parts even at the
-   baseline microversion fa0a70eb).
-4. IN FLIGHT: psui/skasm top-3 takes.
-   - b587 (psui: pick587-line-tool-a/-b, pick587-slanted-line, pick587-centre-arcend-select/-tarc) runs on lane 2, unit live2-b587.
-     Output goes to live/psui/pick-square-1210/*.json.
-   - b586: tc586-rim-tangent-circle-arc is recorded (valid). Its takes 2 and 3 were contaminated by an earlier sketch's snaps.
-     The retake tc586b-* has y offsets and runs after b587 (unit live2-b586b).
-   - Then notes.json, apply.py, conv49/scmeta, commit and land (as b585).
+## NEXT (state 02:15 UTC; lead's queue empty, asked for the next task)
+1. DONE: core groups 3/4/6, bool group 5, core loft-direction (00:32) and Mirror dialog (01:11) requests; interaction-feel has no live gaps.
+2. DONE: psui top-3 batch 587 (5 takes) and skasm top-3 586/586b plus Mirror batch 588 (6 takes), queued to land 02:0x/02:1x.
+   Don't land the stale takes tc586-endpoint-vs-tangent and tc586-rim-offset-from-line (an earlier sketch's snaps spoiled them).
+3. Ruling 8e80335d71: build seeds and parity captures through the dialog, or set what its editing logic would (Remove flip, the
+   Mirror/Pattern boolean step). Older REST seeds are bannered: bool seed1703, seed1473, shell-2732, sweep-117-897.
 OCCT-on-STEP volumes are only a cross-check (30 mm³ off on Replace face 1, 0.17 on curve-pattern Part 8).
 Kit (FS-free, FS still 429 at 01:22):
 - /root/live2-scratch/aud/g3/cap.js CAPDOC([d,w,e,tag,[targets]]): copy, roll back, and capture the bars before/after
