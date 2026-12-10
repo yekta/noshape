@@ -14,7 +14,15 @@ RESUME HERE (12-10 00:00 UTC). MENUS-399-416 core part QUEUED 695951d9 (core-con
    (live/core/approx-poles-1210/); then match Parasolid's parameterization/knots.
  Probe: core-mac .bc.sh ["<feature>"] prints wire bodies (ends, mid, L, tangents, poles) after a feature (regen_profile
   tmpdbg_faces_after_feature, wire block uncommitted). Mac slots often held by psui/skasm: a run can queue 30+ min.
- NEXT while live2 works: groups 3, 4 (incl. cf-setback's fill patch) and 6 (definitions: ask the lead; not in this file).
+ NEXT while live2 works (lead 12-10 00:0x; from the 12-09 survey: 151/189 docs, 2487/2681 features, 38 first differences).
+ Order 3, 4, 6; within a group rank by docs x downstream features; land each fix when green; reports <=5 lines.
+ Group 5 (Booleans) is bool's; sheet metal and blend stay parked.
+ - GROUP 3 loft/sweep (7 docs, 39 features): transform...loft "Loft thin midplane"; opt-loft-continuity; surf-intro-simple;
+   singularities "Loft 3" WARNING; cpcurves "Sweep 5" (8/8/0 vs live 8/9/2); sweep-twist-scale; loft-guide "Sweep 1".
+ - GROUP 4 fill/boundary/constrained (6 docs, 22 features): 4 Fill features (area off by up to 5%); Boundary surface;
+   Constrained surface; cf-setback-fillet's fill patch (from group 1).
+ - GROUP 6 one-offs (6 docs, 16 features): composite part as a wire body (isocline); wrap; replace face; offset surface;
+   enclose; flex PCB.
  HK-FILLET8-TIP-RING: live2's knot answer noted in TICKETS (1ff7494159); stays parked.
  Baseline: Mac parity run 12-09 11:52 (core-scratch/st2-old.log). Report per group, <=5 lines; land each fix with its doc.
  GROUP 1 DONE (lead decisions 12-09 23:1x): QUEUED 9a6609d6 (core-fb worktree; suite rows only): face-blend-partial-fillet
