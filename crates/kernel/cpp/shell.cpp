@@ -10438,6 +10438,24 @@ TopoDS_Shape extended_slab(const TopoDS_Face& f, double d, double m, SourceMap& 
   const BRepAdaptor_Surface s(f, false);
   double                    u0, u1, v0, v1;
   BRepTools::UVBounds(f, u0, u1, v0, v1);
+  // A cylinder's offset toward its axis and past it: the solid sector, axis to face (seed 117's r 1.54 mm hole by a
+  // 2.5 mm Shell: no slab, so its fillers and corners kept their polygons).
+  const auto slab_of = [&](const TopoDS_Face& g) {
+    gp_Pnt p;
+    gp_Dir n;
+    if (s.GetType() != GeomAbs_Cylinder || std::abs(d) < s.Cylinder().Radius() * (1 - 1e-9) || !inner_point(g, p, n))
+      return slab(g, d, f, sources);
+    const gp_Ax1 ax = s.Cylinder().Axis();
+    const gp_Vec op(ax.Location(), p), a(ax.Direction());
+    if (gp_Vec(n).Dot(op - a * op.Dot(a)) * d >= 0)
+      return slab(g, d, f, sources);
+    TopoDS_Shape r = blend_sector(g);
+    if (r.IsNull())
+      return r;
+    for (TopExp_Explorer e(r, TopAbs_FACE); e.More(); e.Next())
+      sources.Bind(e.Current(), Source{f, (uint8_t)REL_GENERATED});
+    return r;
+  };
   TopoDS_Face big;
   if (s.GetType() == GeomAbs_Plane)
     big = BRepBuilderAPI_MakeFace(s.Plane(), u0 - m, u1 + m, v0 - m, v1 + m).Face();
@@ -10453,7 +10471,7 @@ TopoDS_Shape extended_slab(const TopoDS_Face& f, double d, double m, SourceMap& 
       {
         TopoDS_Face h = BRepBuilderAPI_MakeFace(s.Cylinder(), u0 + k * M_PI, u0 + (k + 1) * M_PI, v0 - m, v1 + m).Face();
         h.Orientation(f.Orientation());
-        halves[k] = slab(h, d, f, sources);
+        halves[k] = slab_of(h);
         if (halves[k].IsNull())
           return TopoDS_Shape();
       }
@@ -10469,7 +10487,7 @@ TopoDS_Shape extended_slab(const TopoDS_Face& f, double d, double m, SourceMap& 
   else
     return TopoDS_Shape();
   big.Orientation(f.Orientation());
-  return slab(big, d, f, sources);
+  return slab_of(big);
 }
 
 // `op`'s images of `from`'s faces take their sources.
