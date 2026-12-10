@@ -13645,6 +13645,41 @@ fn a_line_from_a_used_end_along_a_model_edge_ends_on_it(cx: &mut TestAppContext)
     assert_eq!(constraints, vec!["COINCIDENT", "COINCIDENT", "PROJECTED", "PROJECTED", "PROJECTED"], "{}", st["sketch"]);
 }
 
+/// Live ue470 s93-s102: a chain from a used edge inward, along it, and back onto it 3 px off the level: the first line
+/// PERPENDICULAR to the edge, the next two level, both ends COINCIDENT with the used line.
+#[gpui::test]
+fn a_chain_closing_onto_a_used_edge_off_the_level_is_level_in_the_app(cx: &mut TestAppContext) {
+    let (window, view, edge, _, a, b) = sketch_on_top_face(cx, "chain-onto-used-edge", Tool::Select);
+    cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().model_selection = vec![edge]));
+    keys(cx, window, &["u"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let along = (b - a).normalize();
+    let len = (b - a).length();
+    let inward = {
+        let n = along.perp();
+        if (block_centre(cx, &view) - b).dot(n) > 0.0 { n } else { -n }
+    };
+    let side = (block_centre(cx, &view) - b).dot(inward);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Line, w, cx))).unwrap();
+    draw(cx, window);
+    let p0 = a + along * len * 0.3;
+    let p1 = p0 + inward * side * 0.5;
+    let p2 = p1 + along * len * 0.3;
+    for p in [p0, p1, p2] {
+        let at = on_screen(cx, &view, p);
+        click(cx, window, &view, (at.x, at.y));
+    }
+    let level = on_screen(cx, &view, p0 + along * len * 0.3);
+    let off = (on_screen(cx, &view, p0) - level).normalize() * 3.0;
+    click(cx, window, &view, (level.x + off.x, level.y + off.y));
+    keys(cx, window, &["escape", "escape"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let st = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+    let constraints: Vec<&str> = st["sketch"]["constraints"].as_array().map(|c| c.iter().filter_map(|c| c.as_str()).collect()).unwrap_or_default();
+    let drawn: Vec<&str> = constraints.into_iter().filter(|c| *c != "PROJECTED").collect();
+    assert_eq!(drawn, vec!["COINCIDENT", "COINCIDENT", "COINCIDENT", "COINCIDENT", "HORIZONTAL", "PERPENDICULAR", "VERTICAL"], "{}", st["sketch"]);
+}
+
 /// Live used22-box-window / -crossing / hover-select-held: sketch entities selected when the sketch closes with ✓ stay
 /// selected, as the sketch's entities.
 #[gpui::test]
