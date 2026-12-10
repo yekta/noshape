@@ -32,34 +32,31 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE 12-10 17:22 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
-- QUEUED (worktree psui, branch psui-dg; one result): 8e7de984 + the TICKETS commit after it (folds f98fff3a): hd579-extrude
-  fix (a click just past a held face's edge on the open feature's preview takes it out within the 5 px square; mod.rs
-  before_held_face_near; test a_click_past_a_held_faces_edge_on_the_preview_takes_the_face_out; lib 1116/1116 ymini2);
-  hd569 seeds complete; rv565 seeds for all 18 takes (S0 before the survey: Hole Metric Tapped M5 Normal, Boolean Keep tools,
-  Face blend 2 mm, Sweep Thin/None; +Fillet 3.7 / Chamfer 1.3 / Draft 4 / Offset 1.7 after set-block; +Hole Inch C_BORE 1/4
-  after set-hole; +Face blend 2.6, Sweep Solid/Keep orientation after more-set-block; +Keep tools off after more-set-boolean);
-  TICKETS MERGED-FACE-HISTORY (core, lead's ruling 17:1x: rv565-set-block s21 stays failing until core names merged faces).
-- RUNNING: repin part of unit psui-rerun-1237 (vibex9; log /root/psui-scratch/replay-rerun2.log; grep
-  "differs|^score|R120|REPLAY-DONE" after "R120-PART-DONE rv565"). Handle its diffs.
-- TO VERIFY by replay (next app build on vibex9): hd579-extrude x4, hd569 x4, rv565 x18, dxf485-insert-fix, pref434, dc574,
-  dc577; sketch-hover-construction-states s11 / sketch-hover-spline-states s18 (H/V counts, matched 12-08: if they repeat,
-  route to the lead as a skasm inference regression).
-- NEXT: live2's takes once on main (check `git cat-file -e origin/main:tests/ui-parity/<name>.json`): 83e0a9e6 (gap batch 3:
-  face-menu-rows-fit-appearance-whereused-copy, zoom-to-selection-feature-part-high-quality, part-properties-title-fields,
-  drw-chooser-sort, feature menu Clear selection / Create Drawing; import-two-steps-toast-queue retake with modal-ok) and
-  40de6670 (vertex-menu-dialog-rows, vertex-menu-state-rows, graphics-menu-dialog-rows, graphics-menu-state-rows,
-  graphics-menu-plane-normal-sketch, plane-feature-menu-offset-sketch, edge-menu-clear-selection,
-  edit-curve-details-degree-points-spans, material-library-property-fields (live: Aluminum 6061's fields read-only),
-  massprops-boxes-measure-fields (live: Center of mass and moments of inertia stay disabled when ticked)). Replay; fix or mark.
-- Coverage gaps (live/coverage/universe-gaps-1210.md, 557): by label every row/field exists in our code (script
-  /root/psui-scratch/gapcheck.py, gaps-1210.json; freq 1-2 checked against native code): all need recordings, none to build.
-- Re-replays (unit psui-rerun-1237, vibex9; log /root/psui-scratch/replay-rerun2.log, grep only): fails1 12/23, seed558 16/21
-  (outputs vibex9 ~/tmp/psui/d120-<list>/); rv565 (from 16:1x) and repin still running.
-- WAITING ON LIVE2: ec499 integer range (11:16); sel27 order (11:20); Max dist tie; Properties "Description" re-records.
-- OPEN: import24-stl (std booleanHeuristics), rc215-clear / ahc68-bnd-v, ahc68-loft-below (app runs).
+## RESUME HERE 12-10 19:26 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
+- QUEUED 889252a8 (worktree psui, branch psui-dg, 3 commits): Insert DXF or DWG picker notes itself as live's feature dialog
+  (select_item.rs: Drawing2d like titled Image; qa's sketch-insert-dxf-select-row s7, TICKETS row by qa a7ebc7f6: tick it once
+  the take matches); Zoom to selection from a feature / part menu keeps the selection (mod.rs); Properties' greyed Category box
+  marked field:Category (app-core properties_dialog.rs); Edit appearance for a part selects it while open (appearance.rs; test
+  a_parts_appearance_editor_selects_the_part_while_open); test an_edge_click_on_a_held_face_under_the_preview_takes_the_face_out
+  (two-blocks; passes without a fix). Landed: hd579 fix e01d4a73, hd569 seeds, rv565 seeds beae7e00, TICKETS 01937b3d.
+- RUNNING: unit psui-replay-fx-1924 (/root/psui-scratch/after-land.sh: waits for "Edit appearance for a part selects the part"
+  on main and for replay-g3 to end, then replay-unit.sh fx fix1@main b58@main rv565@main; log /root/psui-scratch/replay-fx.log,
+  grep "differs|^score|R120|REPLAY-DONE"). fix1 = the 5 gap-batch-3 diffs + sketch-insert-dxf-select-row; b58 = live2 gap
+  batches 5-8 Part Studio takes (18; the 5 sketch-* ones are skasm's); rv565 x18 (set-block s21 stays red: core
+  MERGED-FACE-HISTORY). Unit psui-replay-g3-1751 part ver2 (dxf485, pref434 x11, dc574, dc577, DXF baseline) also running.
+- g3 results (main e01d4a73): 4/13 (feature-menu clear/create drawing, toast-queue retake, hd569-size, -restore-fit match).
+  hd579-extrude-field/-nofield s21: parts 3 vs 4 right after the 2nd face click, next state matches: debug-build regen timing.
+- OPEN hd579-extrude-*-measure s25: Extrude 1 mm New holding Part 1 (15,30,20) + Part 2 (72,12,10) faces; click edge (66,20,10)
+  (Part 2's back top edge, under the preview): live hovers JKK and takes it out (op back to Add); ours does nothing. Not the
+  end cap (over_preview_end_cap false even at a face centre in tests). The take opens Extrude with face+edge+vertex preselected
+  and Measure open: reproduce that preselection in the two-blocks test (hover_matrix_tests.rs) to find the pick path.
+- hd569-depth / -restore: live2 retakes requested (REQUESTS.md psui 12-10 19:13; depth changed with no recorded step).
+- sketch-hover-construction/-dimension s11, -spline s18, -face s6: sketch inference, routed to skasm via lead (walk f5ec7353).
+- WAITING ON LIVE2: ec499 integer range; sel27 order; Max dist tie; Properties "Description". OPEN: import24-stl,
+  rc215-clear / ahc68-bnd-v, ahc68-loft-below.
 - CRATE TESTS ON THE MACS ONLY: `NOSHAPE_RB_HOST=ymini2 tools/tiers/rb.sh bash -c "$(cat s.sh)"` (scripts in /root/psui-scratch;
-  grep -v "noshape-kernel@"). vibex9 = app builds + replays only. `git diff --name-only | xargs -r touch -c` before each run.
+  grep -v "noshape-kernel@"; results via grep "^test |test result|panicked", the cocoa warnings swamp tails). vibex9 = app
+  builds + replays only. `git diff --name-only | xargs -r touch -c` before each run.
 
 ## RESUME HERE 12-09 12:30 (Yekta thread; land.sh --status once; fix forward from worktree psui, branch psui-dg)
 - QUEUED (one result, worktree psui): 626d2248 (B549/B552 tests) + 02a0e8e0 (vs418: a Length cell's unitless expression
