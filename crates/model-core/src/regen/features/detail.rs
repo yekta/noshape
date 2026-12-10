@@ -2327,7 +2327,21 @@ pub fn shell_part(part: &k::Shape, removed: &[k::Shape], t: f64, side: k::ShellS
     if side == k::ShellSide::Inside && !removed.is_empty() && !opened() && volume(&res.shape) >= volume(part) * (1.0 - 1e-9) {
         return Err(failed());
     }
+    if side == k::ShellSide::Inside && !removed.is_empty() && volume(&res.shape) > volume(part) * 0.99 && !removes_a_cavity(part, removed, &res.shape, t) {
+        return Err(failed());
+    }
     Ok(res)
+}
+
+/// Whether what an inward shell took away holds a cavity: a piece as far as the wall from every face the shell keeps,
+/// as a cavity bounded by the walls' offsets is (live cli-fillet2-segv's Shell 2: a 19.9 mm wall in a 20 mm plate
+/// fails; ours shaved 0.1 mm slivers touching the kept faces off it). Only checked where little went (under 1% of the
+/// part): one Boolean.
+fn removes_a_cavity(part: &k::Shape, removed: &[k::Shape], result: &k::Shape, t: f64) -> bool {
+    let Ok(gone) = k::cut(part, result) else { return true };
+    let kept: Vec<k::Shape> = part.faces().into_iter().filter(|f| !removed.iter().any(|r| r.is_same(f))).collect();
+    let kept = k::Shape::compound(&kept);
+    gone.shape.solids().iter().any(|s| k::distance(s, &kept).map_or(true, |d| d.distance > t * 0.99))
 }
 
 /// Whether a shell result is the whole shelled part, not what is left of a

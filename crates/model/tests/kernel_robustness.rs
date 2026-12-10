@@ -4266,6 +4266,29 @@ fn union_of_boxes_touching_along_an_edge_leaves_two_parts() {
     }
 }
 
+/// qa's fuzz document cli-fillet2-segv, its Shell inputs imported in live (live2 12-10): Shell 2's 19.9 mm wall leaves
+/// no cavity in either part (a 20 mm plate), so live fails it, each part alone too; Shell 3 on the part Shell 2 left
+/// as it was (2 mm, the plane at Z 7.9 mm removed) is 17146.7383 mm³.
+#[test]
+fn fillet2_segv_shell2_fails_and_shell3_shells_as_live() {
+    use noshape_kernel::{volume_properties, Shape, ShellSide};
+    use noshape_model::regen::features::detail::shell_part;
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data");
+    let b = Shape::from_bin_bytes(&std::fs::read(dir.join("fillet2-segv-shell2-part-b.bin")).unwrap()).unwrap();
+    let a = Shape::from_bin_bytes(&std::fs::read(dir.join("fillet2-segv-shell2-part-a.bin")).unwrap()).unwrap();
+    // The face whose centroid is at `c` (mm).
+    let face_at = |part: &noshape_kernel::Shape, c: [f64; 3]| {
+        part.faces().into_iter().find(|f| f.centroid().is_ok_and(|p| (p * 1e3 - glam::DVec3::from(c)).length() < 1e-3)).unwrap()
+    };
+    for (label, part, c) in [("part B, the R6 hole's wall", &b, [20.0, 20.0, 9.9]), ("part A, the R0.1 mm cylinder", &a, [1.0212597, 38.996805, 1.0212597])] {
+        let got = shell_part(part, &[face_at(part, c)], 0.0199, ShellSide::Inside).map(|r| volume_properties(&r.shape).unwrap().mass * 1e9);
+        assert!(got.as_ref().is_err_and(|e| e.message == "Could not shell part with selections."), "{label}: {:?}", got.map_err(|e| e.message));
+    }
+    let r = shell_part(&b, &[face_at(&b, [42.679746, 20.0, 7.9])], 0.002, ShellSide::Inside).unwrap();
+    let v = volume_properties(&r.shape).unwrap().mass * 1e9;
+    assert!((v - 17146.7383).abs() < 0.01, "{v} mm³");
+}
+
 /// A 40 mm cube shelled with walls near and past half its size (live 1765): inward with the top removed, 20 mm and
 /// more fail ("Could not shell part with selections.", the cube unchanged), 19.9 mm leaves a 0.2 mm pocket; outward
 /// has no limit; Hollow doesn't fail (inward past half: the inverted offset, a 10 mm void at 25 mm).
