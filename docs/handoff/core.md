@@ -10,6 +10,12 @@ IN core-dr (on 19b952c7a2), NOT QUEUED, T1s pass: (4) 57789e8dfd DR99 test only:
  only beside that same cylinder; wire either way round, less than half the band) runs first in op_fill; T1 kernel
  surfacing::a_fill_of_a_hole_in_a_cylinder_is_the_cylinder_as_live (60x40 rect + L hole). Parity of the same 25 docs
  running (rb.sh task -> core-scratch/pfl2.out, vibex9 slot); compare with core-scratch/pfl.out, land (4)+(5) if no drops.
+QUEUE (lead 12-10 12:1x, qa TICKETS 4a7ea3f872): mf109 Modify fillet on a spline: live's title OK after the face click,
+ ours a real error. oc125 Offset curve on a loop: live one closed wire of 5 edges, 135.708 mm.
+ISOCLINE (c2-cov2-isocline-query-tag 13/16, Composite part 1): ours lists 2 parts (the 2 curve wires), live 4 (the
+ closed composite's 2 member solids, names "", + 2 curves; live2 isocline-list-1210: UI shows Composite parts (1), no
+ caret). Our query_parts (crates/ops/src/ops/query.rs ~176) / parity our_parts (parity.rs 9068) drop the composite and
+ its members: list the members as live's fetch does.
 LOFT-T2P decoded so far (py: core-scratch/py/t2psurf.py, t2pfield.py; live/core/loft-knot-rule-1210, loft-t2p-field-1210):
  - Live's column = C1 cubic Hermite FIT of an exact construction over [0,1] (z = h(3v^2-2v^3) exactly; S(u,1) = circle,
   uniform angle; square linear) extended past a smooth (circle) end to E = 1.006 (both ends for circle->circle), knots
