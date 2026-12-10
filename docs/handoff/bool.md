@@ -42,13 +42,15 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-10 02:57 UT
   part()/sides(): one ticket per group per side, the suite per side, shells+timing; verdict outside the slot; --main
   too. Measured on vibe2 4x1 (12-09): bool 17, parity 20, heavy 3, suite 26 min a side. Offline join test = old
   verdict. First real run = the next gate. Nightly kall still one ticket.
-- THEN: the stack lands together (land.sh from bool-1223fix with par on top) if the gate is green but for the shells.
-- LIVE2 RETAKES (12-10, live/bool/dialog-retakes-1210/index.md; dialog Remove saves oppositeDirection=true as ours):
-  shell-2732, 117 (Shell 4278.1381/28), 1473 unchanged. 1703 CHANGED (Extrude 3 cuts the other way: Part 1
-  3268.7284/8; outward 3185.1870/13, inward+Reapply 3223.0077/14, mirror Front 3132.7988/13, offset mirrors
-  3156.0403 / 3119.4519). 897 from the Mirror: ADD, scope [part], 1 part 78861.7740/32 (21 planes, 11 cyl); then
-  Shell 2, Fillet 1, Extrude 5 ERROR in live (ours ERROR/OK/OK). TODO: check ours vs these; e2e 897's final pin
-  (79431.45/42) is after the later steps; the Mirror step should be 78861.7740/32.
+- THEN: the stack lands together (land.sh from bool-1223fix) if the gate is green but for the shells. bool-1223fix is
+  now 5cedf8f01a (the gated stack, par included) + f7c9ce468b = the 1703 class fix 32cf9f42 (its land FAILED 12-09
+  06:14, e2e.rs rebase conflict; lead 12-10: fold into the stack) with its e2e repinned to live2's dialog numbers
+  (amended in once the test passes on vibex9: unit bool-t1703p -> /root/bool-scratch/t1703p.out).
+- LIVE2 RETAKES CHECKED (12-10 03:1x, stack, both paths unless said): 897 Mirror (Add, scope part) 78861.7740/32 =
+  live; Shell 2 ERROR = live; Fillet 1 ours Ok, live ERROR = TICKETS FILLET-897-LIVE-ERROR (blend, parked: ours
+  succeeding is fine); Extrude 5 not like-for-like. 1703 (Remove opposite = dialog): cut 3268.7283/8, pattern
+  3185.1870/13 (other sense ERROR), mirror 3132.7988/13 = live on ours; OCCT path's pattern 3132.80/14 without the
+  1703 fix. shell-2732, 117, 1473 unchanged in live. Probe diff /root/bool-scratch/tmp-897-1703-probe.diff.
 - P0 WATCH (lead 02:5x): v0.4.92 NO-GO, cli-shell-gpf Shell 3 "Could not shell part with selections" (Ok v0.4.91;
   regressed cc4074a17f..45539ae423); suspect 20f13cf5e1 (mine, boolean.cpp seed 345). qa bisects (unit qa-shellgpf ->
   /root/qa-scratch/speed/bis0492/shellgpf.txt) and files the P0. No range commit touches the Shell's error paths: its
@@ -74,7 +76,7 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-10 02:57 UT
   60d465a3 (bool-retry). Remove those worktrees by exact name once landed.
 - TMP commits (never land): 4f0648b5e5, c34815a1eb, fb99700807, 81b119dfd7, 9ede5db9d9, 4bc278805d.
 - J (feature_add runs the dialog's steps in order, P2 REMOVE-GIVEN-DIRECTION-SCOPE): after the P0 stack lands.
-- 1703 CLASS FIX QUEUED 32cf9f42 (glued cut: tool vertices + 4 points per edge IN/ON an arg).
+- 1703 CLASS FIX: folded into bool-1223fix (see THEN).
 - SPLIT NAMES (QUEUED e0a10a62): live's id-order rule (lead yes): pieces of a part cut apart listed after the
   untouched parts; a user name passes to every piece (ctx name + part_source); a hole keeps the part's place. e2e
   a_part_cut_apart_follows_the_parts_left_alone_as_live (live D/E/F) + a_block_cut_apart_lists_its_pieces_as_live PASS.

@@ -4,6 +4,15 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## bool 12-10 03:1x: sweep seed 897's Fillet 1 succeeds where live fails (live/bool/dialog-retakes-1210); owner blend, parked (lead 12-10)
+- [ ] P3 **FILLET-897-LIVE-ERROR (blend)**: seed 897 through live's dialogs (Mirror 1 = Add, scope the part): Mirror 1
+  78861.7740 mm3 / 32 faces and Shell 2 ERROR match ours on both Booleans (bool-1223fix stack); Fillet 1 ((0.1 + 0.2) *
+  0.88 in on the hole's rim edge) is ERROR in live, Ok on ours on both paths (valid part; final 79431.45 / 42 after
+  Extrude 5). Per the parity rule our succeeding where live fails is fine, so nothing to fix: parked, kept only to
+  check that ours' rounded rim is right if a capture of a working fillet there appears. Steps: e2e
+  block_added_to_a_mirrored_shelled_disc_unifies_on_both_booleans; probe /root/bool-scratch/tmp-897-1703-probe.diff.
+  Extrude 5 isn't like-for-like (live2's Sketch 5 rect is 8 mm2 at z 3.22, the sweep's region 35.76 mm2).
+
 ## qa 12-09 14:31: v0.4.92 speed regression on user docs (release CLI, vibex9; release tag held); owner bool
 
 - [x] P0 **SHELL-SPEED-0492 (bool)** (fixed, queued 60d465a3): v0.4.92 (4a6bdea173) regenerates 3 user docs 1.5-1.8x slower than v0.4.91 / 0.4.89
