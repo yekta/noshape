@@ -33,7 +33,8 @@ docs/DECISIONS.md (read first; it wins over anything here).
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
 ## RESUME HERE 12-10 23:07 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
-QUEUED 6502e0bc (02298766 s25 end-cap click + 2744353d hover light past a held face's edge; hover_matrix 259 ok on Mac).
+QUEUED 4b7e7447 (23:3x, Mac-tested): hover job 6502e0bc (s25 click + hover light) + the two commits below. NEXT: the other
+fx diffs below while live2 records the DXF re-click; qa re-verifies MISSING-SEL's 8 docs on the first green.
 Worktree psui, on top of it, NOT landed yet (Mac run b3807 started 23:0x: clippy model-core/ops/part-studio-ui/noshape,
 ops missing + saved_references, model missing, psui feedback_feel/missing/warning_badge, app ui_script::tests):
 - 3a807fa0 fx fixes: app ui_script control_name maps {"checkbox":"Mass"/"Center of mass"/"Mass moments of inertia…"} to
@@ -50,7 +51,7 @@ fx replay DONE 23:02 (/root/psui-scratch/replay-fx.log, main 4fc84b73). Open dif
   sketch-insert-dxf-select-row s13 entities[0] circle/arc; dc574 s6 .measure (re-check in replay-dc574 after 6502e0bc);
   graphics-menu-dialog-rows s40 fields[0] label; vertex-menu-dialog-rows s15 Extrude row related; face-selected-empty-
   menu-rows s14 (live: clicking the selected face right after Export DXF closes keeps it selected; ours toggles it off;
-  no behaviours note: ask live2 or check focus-after-dialog); rv565-more-set-block s21 chip "Face of Extrude 1"/ours
+  lead 23:3x: live2 records it, REQUESTS "psui 12-10 23:14" -> live/psui/dxf-reclick-1210/; don't dig live yourself); rv565-more-set-block s21 chip "Face of Extrude 1"/ours
   "Face of Move face 1"; rv565-restore-block s77 field state error/ok; rv565-set-block s25 rows[2].related (core owns
   set-block); rv565-set-sketch s59 selection 1/0. DXF s7 passes: tick qa's TICKETS DXF row.
 Units (local systemd): psui-dc574-replay2 (after "a click on the preview's end cap just past a held face" on main ->
