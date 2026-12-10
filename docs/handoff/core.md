@@ -1,6 +1,6 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (after compaction, 12-10 03:19 UTC). ORDER: group 2 bridging (waits on live2's revolve capture, asked
- the lead 03:0x) / approximateSpline knots (below); then rest of group 3, groups 4 and 6.
+RESUME HERE (lead 12-10 03:3x). ORDER: 1. opt-loft-continuity Loft 2: our poles vs live's (which end carries 1.37 mm3);
+ 2. approximateSpline knot rule; 3. bridging when live2's revolve capture lands (live2 told: not the tessellated order).
  DONE 12-10: (a) Mirror dialog parity + T1 e2e (QUEUED 5945c7c0, core-g3, with the THICKEN-CUT both-sides seam rule:
  Mac A/B 2502 = 2502, cpcurves Thicken 1 Parts 4/5 = live; Part 3 6/11/6 vs 5/8/4 open: our two side faces at the seam
  vertex, 35.80 + 51.04 mm2, are one face in live). (c) LOFT-THIRDS QUEUED a473ed0c (core-ld 324bac0f8b): live's
