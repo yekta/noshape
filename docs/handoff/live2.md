@@ -1,28 +1,25 @@
-# live2 handoff (2026-12-10 21:12 UTC): RESUME HERE (full state also in docs/handoff/live.md)
+# live2 handoff (2026-12-10 21:54 UTC): RESUME HERE (full state also in docs/handoff/live.md)
 
 Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /root/live2-scratch/l24 (lanes L2 CDP 9342, L4 CDP 9344).
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NEXT (state 21:12 UTC; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
-000000. QUEUE (lead 19:25 + 21:0x): REQUESTS rows oldest first, then gap batch 10, then Release…, keep lk4-2.
-   LANE 4: unit live2-gapf3 (l24/cov1b/runf3.sh) runs list l24/cov1b/gapf-left (127): hd569-restore-fit, hd569-depth-r,
-   hd569-size, hd569-restore-r, hd569-restore-fit (puts live's remembered Hole back to the seeds), then skasm sk1210-spline-h-pairs/
-   -control, gl1210-iso-selected-tiles, gl1210-plain-slanted-rows, ew1210-reach/pass/rest20/40/60/300/jump, then gap10-* (42,
-   l24/cov1b/gen10.py: uncovered right-click rows from their source takes; state-changing rows one per scenario), then the field
-   batch left (69). RuntimeMaxSec 3 h: rerun what's left after.
-   (1) psui hd569: fix = depth box is {"field":"","index":1} (unlabelled number #2); the dropdown-click failures (28 39 41 45 59)
-       match the original take (dialog already Blind/Drilled). Take 1 of depth-r OK saved ~/tmp/live/hd569-depth-r.take1.json.
-       NEXT: check the 2nd depth-r + restore-r outs (grep ok:false only), promote keeping the no-op failures (promote.py asserts
-       all ok: copy by hand, set "remembered" from tests/ui-parity/hd569-*.json), REQUESTS Done "psui 12-10 19:13", tell psui.
-   (2) skasm (output dirs in REQUESTS): SPLINE-H gen l24/b1210s/gen.py (+js/skrest.js REST constraints after OK);
-       GLYPH-ISO l24/b1210g (js/gly.js tile rects = anchor px + 20*(-lo.x,+lo.y)); EDGE-WAKE l24/b1210e (js/ew.tpl.js, summ.py).
-       Fact for skasm: live's sketch-hover-face s5 did NOT walk across the edge: 2 moves from the Sketch button (155,58) to (4,4).
-   (3) Release…: unit live2-rel1210 (l24/rel1210/run.sh) waits for lk4-2's next try, reads workflows (must be false), ON, records
-       cov1-asm-release on the company home (.nstate-uip-2co.json, lane 2), OFF, logs to /root/live2-scratch/rel/settings-log.txt.
-       CHECK the log says OFF/after false. Old take ~/tmp/live/cov1-asm-release.off.json.
-   DONE 20:45-20:52: core LOFT-T2P-NODES, FILL-SLOPE, PIPE-BSURF (1)+(3) (Done lines written, core told). (2) needs /featurescript.
-   Lane 2: live2-lk4-2 (fscap.mjs, 30-min tries, 429 all day).
+## NEXT (state 21:54 UTC; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
+000000. QUEUE (lead 19:25 + 21:0x): REQUESTS rows oldest first, then gap batch 10, then Release…, keep lk4-2. State 21:54.
+   DONE 21:xx: psui hd569 retakes promoted, commit 1e64d2f09c on live2-cov (depth keeps no-op dropdown fails 27 38 40 44 58),
+       REQUESTS Done, psui told. skasm EDGE-WAKE + GLYPH-ISO Done, SPLINE-H partly done (live/skasm/*/index.md), skasm told.
+   LANE 4: unit live2-gapf3 runs l24/cov1b/gapf-left: hd/sk/gl/ew done; now gap10-* (42), then the field batch left (69).
+       RuntimeMaxSec 3 h (started ~21:00): rerun what's left after (lane.sh skips nothing: make a list of the missing names).
+       Then unit live2-gapf4 (runf4.sh, waits for gapf3) reruns sk1210-spline-h-pairs with skrest.js fixed (/api/v9 features +
+       queries): add points + which external each HORIZONTAL binds to live/skasm/spline-h-1210/index.md, REQUESTS "Partly done" -> Done.
+   NEXT after lane 4: promote gap10 (promote.py per ok take) + promf.py for fields; commit; land stack (ac2435eea3 queued earlier;
+       ccc2be98f6 3aed49dd45 0ef4cc2ab6 1e64d2f09c + new) with NOSHAPE_LAND_QUEUE_HOST=vibe2; coverage numbers to lead, fields to psui.
+   Release…: OPEN. Try 1 (21:18): copyelement 403 into the 2co home. Since then copyelement 403s for ANY element there, even with
+       workflows OFF (reads fine, OWNER). Try 3 (21:47, unit live2-rel1210b, PREEID patch in uip/run.mjs = take on the start asm
+       2e47c391 itself): the asm feature list read empty, rclick target "start two-blocks asm" not found. Workflows restored OFF each
+       time (settings-log.txt, read back false). Old OFF take ~/tmp/live/cov1-asm-release.off.json. Next: find why the 2co home
+       403s copies (try copying in the UI, or a fresh company doc), then retake; don't toggle again until the take can work.
+   Lane 2: live2-lk4-2 (fscap.mjs, 30-min tries, 429 all day); PIPE-BSURF (2) waits on it.
 00000. IN FLIGHT: COVERAGE (lead 12-10). Worktree 776dfea9 branch live2-cov. LANDED 2f11b832.
    QUEUED ac2435eea3 (batches 2-8 + toast retake + text toggles). Committed NOT landed: ccc2be98f6 batch 9 (two-part menu rows,
    Import feature rows, Frame Update linked), 3aed49dd45 fields part 1. Land: NOSHAPE_LAND_QUEUE_HOST=vibe2 timeout 600 bash tools/tiers/land.sh.
