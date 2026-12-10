@@ -32,39 +32,25 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE 12-10 12:40 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
-- NEW (lead 13:5x, live2 2f11b832): Part Studio coverage against live's own universe = 1080/1638 (65.9 %); psui's gap list
-  live/coverage/universe-gaps-1210.md (557 items). For each gap check whether ours has the row/field at all: missing rows and
-  fields = product gaps to build; the rest only need recordings from live2. AFTER the re-replays, start on the most-used
-  missing items first.
-- Re-replays (13:48): built 12:49, fails1 replaying; then seed558, rv565, repin. A watcher waited on "R120-PART-DONE fails1".
-- HELD on top of the queued stack (worktree psui, land after 9cf7db68 lands): 5535cd40 mistake-extrude-remove-flipped-out
-  s12-13 = live's missed ✓ click (49 other takes close under the same INFO), not compared.
-- QUEUED 9cf7db68 (14 commits, worktree psui, rebased clean on a9642b7c): asm silhouette reach 5 px; Section view plane row +
-  runner plane clicks; remembered seeds (41 takes); rt402 mark; hole17 tap clearance; rp517 copy name; cs62 held vertex;
-  en60 mark; Split keeps an import's name; import24 Keep tools seeds; pi193 mark (ours shows "Front" at 80 ms = live's row
-  delay; the take's live is late); dr99-pl-two live-failure mark (core checked: ours is right, 6 faces, std's 3 deg
-  secondAngle default; core pinned a T1); note ruler width handle = live's 14 x 8 outlined triangles, grabbed anywhere
-  (GPUI test, live2 note-ruler-1210; open lead: live's tail 26 px with the handle centred, ours 44 px).
-- RUNNING: unit psui-rerun-1237 (vibex9, main + the stack): fails1, seed558, rv565, repin (7 re-pins + dr443). Log
-  /root/psui-scratch/replay-rerun2.log; outputs vibex9 ~/tmp/psui/d120-<list>/ (score.log). Read with grep only.
-- After it: mark hd579-*-measure diffs on an edge's or vertex's own pixel as live raster ties (live2 face-under-edge-1210:
-  a faces-only field takes the face drawn at the cursor pixel, which ours does by masking edges; a vertex in Fillet's field
-  takes the edge drawn at the pixel and toggles it). pref434 s32: live's rate is 2*pi*3 / canvas diagonal (ours too); both
-  live takes fit (1673x973 -> 78.91 deg, 1673x886 -> 80.64); if ours differs, check our canvas size in the replay.
-- WAITING ON LIVE2 (REQUESTS): ec499 integer range (11:16: Target degree 30 leaves live's row OK and tooltip plain, while
-  degree 1 / counts turn it red; ours red: where is the bound?); sel27 order (11:20: 3 more right-clicks; one take can't
-  settle it: live 11 rows Front plane, Edge JKV, Face JKK, JKS (back), JKC (front), Part 2, Edge JKl, JHK, Part 1, JHS,
-  Top plane; ours Front, Face, Part 2, Edge, Face, Edge, Face, Face, Part 1, Face, Top); Max dist tie (10:30); Properties
-  "Description" re-records (10:31).
-- text23-box-select sent to skasm 11:1x with live's answer.
-- OPEN: import24-stl (std Extrude editing logic doesn't pick Add through a mesh part; next: booleanHeuristics' filters),
-  rc215-clear / ahc68-bnd-v (red title one state early: app run), ahc68-loft-below (px click in the Profiles box: app run),
-  mistake-extrude-remove-flipped-out s12.
+## RESUME HERE 12-10 15:40 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
+- QUEUED 3644e628 (6 commits, worktree psui, branch psui-dg): free rotate = per pointer move about up then the turned right
+  (pref434 + vw388 to 0.0 deg; test a_diagonal_drag_turns_each_move_about_up_then_right); Insert DXF picker read as the dialog
+  (dxf485 s9, qa UIS-SELECT-ITEM-ROWS); vertex double-click lights feature + sketch, a shown sketch's curve then picked keeps
+  only its sketch lit (dc577, dc574); hd579 Fillet vertex raster-tie marks; mistake-extrude-remove-flipped-out mark; TICKETS.
+- NEXT (lead 15:4x): hd579-extrude app probe as soon as vibex9's replay slot frees: s22 click on edge (66, 20, 10) in Extrude's
+  faces-only field: live takes the top face JKK (firm at the pixel and +-3 px, live2 face-under-edge-1210 summary.txt); ours
+  takes nothing (field keeps 2 faces, New not -> Add). Our pick masks edges NO_PICK (mod.rs ~1888) and picks within a 5 px
+  square (render pick_reaching): find why no face. Dump hover/pick at s22.
+- THEN: live2's gap3 recordings (17 Part Studio items) as they land: replay, fix or mark.
+- Coverage gaps (live/coverage/universe-gaps-1210.md, 557): by label every row/field exists in our code (script
+  /root/psui-scratch/gapcheck.py, gaps-1210.json; freq 1-2 checked against native code): all need recordings, none to build.
+- Re-replays (unit psui-rerun-1237, vibex9; log /root/psui-scratch/replay-rerun2.log, grep only): fails1 12/23 (14:47; diffs
+  above fixed/marked, outputs /root/psui-scratch/r1447); seed558, rv565, repin still running.
+- WAITING ON LIVE2: import-two-steps-toast-queue retake with a modal-ok step (unit live2-toastq, ~17:00; take clicked OK
+  off-script); ec499 integer range (11:16); sel27 order (11:20); Max dist tie; Properties "Description" re-records.
+- OPEN: import24-stl (std booleanHeuristics), rc215-clear / ahc68-bnd-v, ahc68-loft-below (app runs).
 - CRATE TESTS ON THE MACS ONLY: `NOSHAPE_RB_HOST=ymini2 tools/tiers/rb.sh bash -c "$(cat s.sh)"` (scripts in /root/psui-scratch;
-  grep -v "noshape-kernel@" to drop OCCT warnings). vibex9 = app builds + replays only. `git diff --name-only | xargs -r
-  touch -c` before each run.
-- Failing list: qa's 12-09 run copied to /root/psui-scratch/q1209 (compare-only rescoring works there for takes it holds).
+  grep -v "noshape-kernel@"). vibex9 = app builds + replays only. `git diff --name-only | xargs -r touch -c` before each run.
 
 ## RESUME HERE 12-09 12:30 (Yekta thread; land.sh --status once; fix forward from worktree psui, branch psui-dg)
 - QUEUED (one result, worktree psui): 626d2248 (B549/B552 tests) + 02a0e8e0 (vs418: a Length cell's unitless expression
