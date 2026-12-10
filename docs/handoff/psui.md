@@ -32,7 +32,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE 12-10 03:1x (Yekta thread; read narrowly; hand off at 180k)
+## RESUME HERE 12-10 02:17 (Yekta thread; read narrowly; hand off at 180k)
 - CRATE TESTS ON THE MACS ONLY (lead): `NOSHAPE_RB_HOST=ymini2` (or ymini) tools/tiers/rb.sh bash -c "$(cat s.sh)";
   vibex9 = app builds + replays only. Before each run `git diff --name-only | xargs touch -c` (rb.sh keeps mtimes).
 - QUEUED a1abc044 (worktree psui, branch psui-dg; folds f174340d + 3bc37a56): B574/B577 double-click, rows 76/77/111/763,
