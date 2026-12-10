@@ -13,6 +13,7 @@
 # lands they are main's). FAIL: a case that differs from OCCT or fails where main's doesn't, a crash, a document
 # matching fewer features. CHECK: a case main takes declined, a document's outcome changed, a timing case >5 % slower.
 # The full output: /root/<caller>-scratch/gate-<sha>.log. One gate at a time per host (a lock); builds through rb.sh.
+# On the host each replay group, each side's suite, and the shells with the timing take their own slot ticket.
 # gate.sh --main: main's results (replay, suite) worked out and cached ahead of the next gate, nothing done when they
 # are (an hourly cron: main's kernel moves several times a day, and the first gate after each paid main's side).
 # gate.sh --nightly-kall: kall's knurls (45-50 GB a process, not in the per-change gate) replayed on main alone, one
@@ -105,6 +106,26 @@ bkey_r=$(key "$base_rk" "$rfp"); nkey_r=$(key "$new_rk" "$rfp")
 bkey_s=$(key "$base_sk" "$sfp"); nkey_s=$(key "$new_sk" "$sfp")
 bkey_o=$(key "$base_ok" "$rfp"); nkey_o=$(key "$new_ok" "$rfp")
 cached() { ssh -o BatchMode=yes "$host" "test -s ~/agents/bool-gate/cache/$1-$2.tsv"; }
+# The run in parts, each its own slot ticket (lead 12-10: none over 90 min, so others' runs go between): each replay
+# group and the suite a side, the shells and the timing; the verdict from their results, outside the slot.
+# part <worktree> <part> <gate-host.py run's options>
+part() {
+  local wt=$1 p=$2; shift 2
+  local slot="\$([ -x bin/slot ] && echo bin/slot)"; [ "$p" = verdict ] && slot=
+  (cd "$wt" && NOSHAPE_RB_HOST=$host tools/tiers/rb.sh bash -c "cd ~ && $models $slot python3 agents/bool-gate/bin/gate-host.py run --part $p $(printf '%q ' "$@")") 2>&1 | tee -a "$log" | grep -E '^(gate-host|VERDICT|replay|model suite|speed|shells)' >&2
+}
+# sides <worktree> <out> <role>...: each role's replay groups and suite not cached yet (role NAME:RKEY:SKEY:...:OBIN)
+sides() {
+  local wt=$1 o=$2 r g; shift 2
+  local groups; groups=$(ssh -o BatchMode=yes "$host" "$models python3 agents/bool-gate/bin/gate-host.py groups")
+  for r in "$@"; do
+    IFS=: read -r _ rk sk _ _ ob <<< "$r"
+    for g in $groups; do
+      cached "$rk" replay || cached "$rk" "replay-$g" || part "$wt" "$g" --out "$o" --jobs "$jobs" --threads "$threads" --role "$r"
+    done
+    [ "$ob" = - ] || cached "$sk" suite || part "$wt" suite --out "$o" --jobs "$jobs" --threads "$threads" --role "$r"
+  done
+}
 
 # One gate per host at a time: its worktrees, target dirs and cores. (By the host's own name: two ssh names for one
 # host (vibe6, vibex6) are one lock.)
@@ -131,7 +152,8 @@ if [ $mainonly = 1 ]; then
   bins=$(grep -E 'Executable tests/all.rs' "$scratch/gate-build-base.log" | sed -n 's|.*(\(.*\)).*|\1|p')
   bk=$(echo "$bins" | sed -n 1p); bo=-; [ $ops = 1 ] && bo=$(echo "$bins" | sed -n 2p)
   ssh -o BatchMode=yes "$host" "mkdir -p ~/agents/bool-gate/bin ~/agents/bool-gate/runs" && scp -q "$here/gate-host.py" "$host:agents/bool-gate/bin/gate-host.py"
-  (cd "$wt_base" && NOSHAPE_RB_HOST=$host tools/tiers/rb.sh bash -c "cd ~ && $models \$([ -x bin/slot ] && echo bin/slot) python3 agents/bool-gate/bin/gate-host.py run --out agents/bool-gate/runs/main-${base:0:9} --jobs $jobs --threads $threads --role base:$bkey_r:$bkey_s:$bkey_o:$bk:$bo") >> "$log" 2>&1
+  sides "$wt_base" "agents/bool-gate/runs/main-${base:0:9}" "base:$bkey_r:$bkey_s:$bkey_o:$bk:$bo" 2> /dev/null
+  part "$wt_base" verdict --out "agents/bool-gate/runs/main-${base:0:9}" --cmp base base --role "base:$bkey_r:$bkey_s:$bkey_o:$bk:$bo" > /dev/null 2>&1
   say "main ${base:0:9}: replay $(cached "$bkey_r" replay && echo cached || echo 'not cached (a shard without results)'), suite $(cached "$bkey_s" suite && echo cached || echo 'not cached'), $(( ($(date +%s) - t0) / 60 )) min"
   exit 0
 fi
@@ -200,12 +222,13 @@ tests="export CARGO_BUILD_JOBS=$cj; cargo test --release -p noshape-kernel --tes
 # The run: the gate's host script (this checkout's) from the branch's worktree.
 ssh -o BatchMode=yes "$host" "mkdir -p ~/agents/bool-gate/bin ~/agents/bool-gate/runs" && scp -q "$here/gate-host.py" "$host:agents/bool-gate/bin/gate-host.py"
 out="agents/bool-gate/runs/$caller-${new:0:9}-$(date -u +%m%d-%H%M%S)"
-args=(--out "$out" --jobs "$jobs" --threads "$threads" --cmp base new
-  --role "base:$bkey_r:$bkey_s:$bkey_o:$bk:$bo" --role "new:$nkey_r:$nkey_s:$nkey_o:$nk:$no")
+roles=(--role "base:$bkey_r:$bkey_s:$bkey_o:$bk:$bo" --role "new:$nkey_r:$nkey_s:$nkey_o:$nk:$no")
+sides "$wt_new" "$out" "base:$bkey_r:$bkey_s:$bkey_o:$bk:$bo" "new:$nkey_r:$nkey_s:$nkey_o:$nk:$no"
+args=(--out "$out" --jobs "$jobs" --threads "$threads" "${roles[@]}" --shells "$bk" "$nk")
 # (A branch that leaves the kernel's crates alone times the same as main.)
 [ $spd = 1 ] && [ "$base_rk" != "$new_rk" ] && args+=(--speed "$bk" "$nk")
-args+=(--shells "$bk" "$nk")
-(cd "$wt_new" && NOSHAPE_RB_HOST=$host tools/tiers/rb.sh bash -c "cd ~ && $models \$([ -x bin/slot ] && echo bin/slot) python3 agents/bool-gate/bin/gate-host.py run $(printf '%q ' "${args[@]}")") 2>&1 | tee -a "$log" | grep -E '^(gate-host|VERDICT|replay|model suite|speed|shells)' >&2
+part "$wt_new" shells "${args[@]}"
+part "$wt_new" verdict "${args[@]}" --cmp base new
 wait $ptests; rt=$?
 grep -E '^test result|FAILED$' "$scratch/gate-tests.log" >> "$log"
 failed=$(grep -E '^test .* FAILED$' "$scratch/gate-tests.log" | sed 's/^test //; s/ \.\.\. FAILED$//' | head -3 | paste -sd, -)

@@ -4,7 +4,9 @@ knurl / gear timing, each case once, in parallel within the host's cores; result
 
   gate-host.py fp                                    the host's part of the cache keys (corpora, OCCT, models)
   gate-host.py cmpfiles BEFORE AFTER                 two replays' results compared (kall-nightly.sh)
+  gate-host.py groups                                the replay groups with cases on this host
   gate-host.py run --out DIR --role NAME:RKEY:SKEY:OKEY:KBIN:OBIN ... [--speed BASE_KBIN NEW_KBIN] --cmp BASE_ROLE NEW_ROLE
+      [--part GROUP|suite|shells|verdict]            one slot ticket's share (gate.sh), the same DIR throughout
 
 A role's replay (kernel binary KBIN) and suite (ops binary OBIN, '-' for none) run only when the cache has no result
 for its key: ~/agents/bool-gate/cache/<RKEY>-replay.tsv, <SKEY>-suite.tsv. OCCT's results, which only change with
@@ -35,6 +37,16 @@ VS_OCCT = {"parity56", "doc1204"}
 HEAVY = {"shfall", "cf-spur-gear", "gears", "gpf"}
 SOLO = {"kall", "k10-25", "k10-25-12", "k25-15", "k25-25", "k25-71-12"}
 HEAVY_AT_ONCE = 2
+# The replay's groups, each its own slot ticket (lead 12-10: none over 90 min, so others' runs go between; 4 jobs on
+# vibe2 12-09: bool 17 min, parity 20, heavy 3 a side). A case's group by its corpora: the knurls, the heavy ones,
+# those against OCCT run here, the rest.
+GROUPS = ["bool", "parity", "heavy", "knurls"]
+
+
+def group(x):
+    return "knurls" if any(c in SOLO for c in x["corpora"]) else "heavy" if any(c in HEAVY for c in x["corpora"]) else "parity" if x["vs_occt"] else "bool"
+
+
 # The cases timed, ours alone, main's binary and the branch's alternating.
 SPEED = ["k25-15", "k25-25", "cf-spur-gear"]
 # The Shell corpus end to end (lead 11-19): core's 211 fuzz shells, each with ours and with OCCT's Boolean alone
@@ -145,10 +157,11 @@ def corpus_cases():
     return cases
 
 
-def replay_tasks(role, out, kbin, jobs, okey):
+def replay_tasks(role, out, kbin, jobs, okey, only=None):
     """Shards (directories of links to the cases' files) balanced by the recorded times, longest first. A shard
-    holds one case of a name and one kind (parity56's against OCCT run here, or not; its memory class)."""
-    cases = corpus_cases()
+    holds one case of a name and one kind (parity56's against OCCT run here, or not; its memory class). `only`: one
+    group's cases."""
+    cases = {k: x for k, x in corpus_cases().items() if only is None or group(x) == only}
     pools = {}
     for x in sorted(cases.values(), key=lambda x: (x["name"], x["key"])):
         heavy = "solo" if any(c in SOLO for c in x["corpora"]) else "heavy" if any(c in HEAVY for c in x["corpora"]) else ""
@@ -172,7 +185,7 @@ def replay_tasks(role, out, kbin, jobs, okey):
         for i, (w, members) in enumerate(bins):
             if not members:
                 continue
-            sd = os.path.join(out, role, "shards", f"{'v' if vs else heavy[:1] if heavy else 'r'}{variant}-{i}")
+            sd = os.path.join(out, role, "shards", f"{only + '-' if only else ''}{'v' if vs else heavy[:1] if heavy else 'r'}{variant}-{i}")
             os.makedirs(sd, exist_ok=True)
             for x in members:
                 for f in x["files"]:
@@ -579,6 +592,7 @@ def main():
     ap.add_argument("--threads", type=int, default=2)
     ap.add_argument("--speed-threads", type=int, default=8)
     ap.add_argument("--corpora", help="these corpora only (comma-separated), not the gate's")
+    ap.add_argument("--part", choices=GROUPS + ["suite", "shells", "verdict"], help="this share of the run alone (one slot ticket)")
     ap.add_argument("files", nargs="*")
     a = ap.parse_args()
     a.out = os.path.abspath(a.out) if a.out else a.out
@@ -592,6 +606,10 @@ def main():
     if a.cmd == "fp":
         print(json.dumps(fingerprints()))
         return
+    if a.cmd == "groups":
+        have = {group(x) for x in corpus_cases().values()}
+        print(" ".join(g for g in GROUPS if g in have))
+        return
     # (cmpfiles BEFORE AFTER: two replays' results compared, as main's and a branch's: the nightly run's.)
     if a.cmd == "cmpfiles":
         verdict, why, info = compare(read_tsv(a.files[0]), read_tsv(a.files[1]), None, None, None)
@@ -600,22 +618,28 @@ def main():
         print(f"VERDICT {verdict}" + (f": {'; '.join(why)}" if why else ""))
         return
     os.makedirs(CACHE, exist_ok=True)
+    os.makedirs(a.out, exist_ok=True)
     t0 = time.time()
     # Each role (base, new): its replay key and binary, its suite key and binary ('-': none). The same key in both
     # roles (a branch that leaves those crates alone) is run once.
     roles = {}
     for spec in a.role:
         role, rkey, skey, okey, kbin, obin = spec.split(":")
-        roles[role] = {"replay": rkey, "suite": skey}
+        roles[role] = {"replay": rkey, "suite": skey, "obin": obin}
+    # (A part: one replay group (its results <RKEY>-replay-<group>.tsv, the verdict joining them), the suite, the shells
+    # and the timing, or the verdict.)
+    rgroup = a.part if a.part in GROUPS else None
+    rname = f"replay-{rgroup}" if rgroup else "replay"
     tasks, replays, scheduled = [], {}, set()
     for spec in a.role:
         role, rkey, skey, okey, kbin, obin = spec.split(":")
-        if kbin != "-" and rkey not in scheduled and not os.path.exists(f"{CACHE}/{rkey}-replay.tsv"):
+        have = lambda name: os.path.exists(f"{CACHE}/{rkey}-{name}.tsv")
+        if (a.part is None or rgroup) and kbin != "-" and rkey not in scheduled and not have("replay") and not have(rname):
             scheduled.add(rkey)
-            ts, cases = replay_tasks(role, a.out, kbin, a.jobs, okey)
+            ts, cases = replay_tasks(role, a.out, kbin, a.jobs, okey, rgroup)
             tasks += ts
             replays[rkey] = (ts, cases)
-        if obin != "-" and skey not in scheduled and not os.path.exists(f"{CACHE}/{skey}-suite.tsv"):
+        if a.part in (None, "suite") and obin != "-" and skey not in scheduled and not os.path.exists(f"{CACHE}/{skey}-suite.tsv"):
             scheduled.add(skey)
             ts = suite_tasks(role, a.out, obin, a.jobs)
             for t in ts:
@@ -633,7 +657,7 @@ def main():
         if isinstance(t["rc"], int) and t["rc"] not in (0, 101):
             print(f"gate-host: {t['role']} {t['kind']}-{t['id']} ended {t['rc']} without its results: again alone", flush=True)
             run_task(t, a.out, a.threads)
-    results = [(key, "replay", collect_replay(ts, cases, "")) for key, (ts, cases) in replays.items()]
+    results = [(key, rname, collect_replay(ts, cases, "")) for key, (ts, cases) in replays.items()]
     for skey in {t["key"] for t in done if t["kind"] == "suite"}:
         rows = collect_suite([t for t in done if t["kind"] == "suite" and t["key"] == skey])
         results.append((skey, "suite", rows))
@@ -646,24 +670,58 @@ def main():
     # (Kept for the next gate only when every case and document has a result: a crash or timeout is run again.)
     for key, kind, rows in results:
         write_tsv(f"{a.out}/{key}-{kind}.tsv", rows)
-        if not any(str(r[3] if kind == "replay" else r[1]).startswith("noresult") for r in rows):
+        if not any(str(r[3] if kind.startswith("replay") else r[1]).startswith("noresult") for r in rows):
             shutil.copy(f"{a.out}/{key}-{kind}.tsv", f"{CACHE}/{key}-{kind}.tsv")
     if done:
         slow = sorted(done, key=lambda t: -t["secs"])[:3]
         print(f"gate-host: shards done in {time.time() - t0:.0f} s (longest: {', '.join(f'{t['kind']}-{t['id']} {t['secs']:.0f} s' for t in slow)}; "
               f"most memory: {', '.join(f'{t['kind']}-{t['id']} {t.get('peak_gb', 0):.1f} GB' for t in sorted(done, key=lambda t: -t.get('peak_gb', 0))[:3])})", flush=True)
-    spd = speed(a.speed[0], a.speed[1], a.out, a.speed_threads) if a.speed else None
-    if a.cmp:
-        def get(role, kind):
-            key = roles.get(role, {}).get(kind, "-")
-            for p in (f"{a.out}/{key}-{kind}.tsv", f"{CACHE}/{key}-{kind}.tsv"):
-                if key != "-" and os.path.exists(p):
-                    return read_tsv(p)
-            return None
-        b, n = a.cmp
-        verdict, why, info = compare(get(b, "replay"), get(n, "replay"), get(b, "suite"), get(n, "suite"), spd)
+    spd, sh = None, None
+    if a.part in (None, "shells"):
+        spd = speed(a.speed[0], a.speed[1], a.out, a.speed_threads) if a.speed else None
         if a.shells:
             (base_d, _), (new_d, count) = shells(a.shells[0], a.out, "base"), shells(a.shells[1], a.out, "new")
+            sh = (base_d, new_d, count)
+        if a.part:
+            json.dump({"speed": spd, "shells": sh and [sorted(sh[0]), sorted(sh[1]), sh[2]]}, open(f"{a.out}/shells.json", "w"))
+            print(f"gate-host: shells and timing done in {time.time() - t0:.0f} s", flush=True)
+    if a.part == "verdict":
+        try:
+            j = json.load(open(f"{a.out}/shells.json"))
+        except (OSError, ValueError):
+            j = {}
+        spd = {c: tuple(v) for c, v in (j.get("speed") or {}).items()} or None
+        sh = (set(j["shells"][0]), set(j["shells"][1]), j["shells"][2]) if j.get("shells") else (set(), set(), 0)
+    if a.cmp and a.part in (None, "verdict"):
+        missing, have = [], {group(x) for x in corpus_cases().values()} if a.part else set()
+        def find(key, name):
+            for p in (f"{a.out}/{key}-{name}.tsv", f"{CACHE}/{key}-{name}.tsv"):
+                if os.path.exists(p):
+                    return read_tsv(p)
+            return None
+        def get(role, kind):
+            key = roles.get(role, {}).get(kind, "-")
+            rows = None if key == "-" else find(key, kind)
+            if rows is not None or kind != "replay" or a.part is None or key == "-":
+                return rows
+            # (The groups' results joined, kept whole for the next gate when every case has one.)
+            parts = {g: find(key, f"replay-{g}") for g in GROUPS}
+            lack = [f"{role} {g}" for g in GROUPS if g in have and parts[g] is None]
+            missing.extend(lack)
+            rows = sorted(r for v in parts.values() if v for r in v)
+            if not lack:
+                write_tsv(f"{a.out}/{key}-replay.tsv", rows)
+                if not any(r[3].startswith("noresult") for r in rows):
+                    shutil.copy(f"{a.out}/{key}-replay.tsv", f"{CACHE}/{key}-replay.tsv")
+            return rows
+        b, n = a.cmp
+        verdict, why, info = compare(get(b, "replay"), get(n, "replay"), get(b, "suite"), get(n, "suite"), spd)
+        missing += [f"{r} suite" for r in (b, n) if a.part and roles[r]["obin"] != "-" and get(r, "suite") is None]
+        if missing:
+            why.append(f"no replay results for {', '.join(missing)}")
+            verdict = "FAIL"
+        if a.shells:
+            base_d, new_d, count = sh
             worse, fixed = sorted(new_d - base_d - SHELLS_KNOWN), sorted(SHELLS_KNOWN - new_d)
             info.append(f"shells: {count} shells, ours differs from OCCT's alone in {len(new_d)} (main {len(base_d)})"
                         + (f"; now as OCCT's (take them off SHELLS_KNOWN): {' '.join(fixed)}" if fixed else ""))
