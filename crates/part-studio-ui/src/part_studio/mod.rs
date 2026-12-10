@@ -5154,8 +5154,10 @@ impl PartStudioView {
                         if ev.click_count() >= 2 {
                             return;
                         }
-                        // The section view dialog takes planes from the list too.
-                        if this.ui.section_dialog.is_some() {
+                        // The section view dialog takes planes from the list too, the row taking the keyboard from its
+                        // field (live section-view-front s2, -two-planes: no field focused after).
+                        if let Some(sd) = &mut this.ui.section_dialog {
+                            sd.keyboard_left = true;
                             this.section_pick(&r3, window, cx);
                             return;
                         }

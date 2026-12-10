@@ -394,10 +394,17 @@ fn menu_row_matches(name: &str, row: &str) -> bool {
 }
 
 fn locate(t: &Value, studio: &Studio, assembly: &Option<Entity<crate::assembly_view::AssemblyView>>, drawing: &Option<Entity<crate::drawing_view::DrawingEditor>>, cx: &App) -> Result<Point<Pixels>, String> {
-    // Live's runner clicks a default plane in the graphics only under a feature dialog; otherwise its row in the list
-    // (live mi54-preselect s3: Shift on Right's row selects from the list's top).
+    // Live's older runner clicked a default plane in the graphics only under a feature dialog, otherwise its row in the
+    // list (live mi54-preselect s3: Shift on Right's row selects from the list's top); where live's click lies in the
+    // graphics, there (live2's re-takes: plane-menu-new-sketch-top's right-click, section-view-front's pick).
+    let live_in_graphics = |s: &Entity<PartStudioView>| {
+        let vp = s.read(cx).viewport.read(cx);
+        let (o, size) = (vp.origin(), vp.size());
+        live_at().is_some_and(|at| at.x >= o.x && at.y >= o.y && f64::from(f32::from(at.x - o.x)) < size.x && f64::from(f32::from(at.y - o.y)) < size.y)
+    };
     if let (Some(p), Some(s)) = (t.get("plane").and_then(Value::as_str), studio)
         && !s.read(cx).dialog_open()
+        && !live_in_graphics(s)
         && let Some(b) = noshape_app_core::ui_script::bounds_of(&format!("feature:{p}"))
     {
         return Ok(visible_center(b, noshape_app_core::ui_script::clip_of(&format!("feature:{p}"))));

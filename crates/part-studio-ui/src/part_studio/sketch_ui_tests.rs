@@ -12974,6 +12974,39 @@ fn a_ui_script_world_target_is_a_model_point(cx: &mut TestAppContext) {
     assert!(world.is_ok() && world == vertex, "world {world:?}, vertex {vertex:?}");
 }
 
+/// Live plane-menu-new-sketch-top (live2's re-take on the plane in the graphics): in the block start's view the runner
+/// right-clicks the Top plane where it shows, clear of the part and the other planes, not its feature-list row.
+#[gpui::test]
+fn a_ui_script_plane_target_is_in_the_graphics_where_it_shows(cx: &mut TestAppContext) {
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "uis-plane", Some(starts["block"].clone()));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+    // The replay's window (1920 × 1080) and the take's scale (0.275365 mm a pixel, the origin in the middle).
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_resize(gpui_kit::size(px(1920.), px(1080.)));
+    draw(cx, window);
+    cx.update(|cx| {
+        let vp = view.read(cx).viewport.clone();
+        vp.update(cx, |vp, cx| {
+            let size = vp.size();
+            let mpp = vp.ui_camera_state()["mmPerPixel"].as_f64().unwrap();
+            let mid = vp.project(glam::DVec3::ZERO).unwrap();
+            vp.camera.zoom_at(0.275365 / mpp, mid, size);
+            vp.request_frame(cx);
+        })
+    });
+    draw(cx, window);
+    for plane in ["Top", "Front", "Right"] {
+        let (at, vp) = cx.update(|cx| {
+            let v = view.read(cx);
+            let vp = v.viewport.read(cx);
+            (v.ui_target_point(&serde_json::json!({ "plane": plane }), cx), (vp.origin(), vp.size()))
+        });
+        let at = at.unwrap();
+        let local = DVec2::new(f64::from(f32::from(at.x - vp.0.x)), f64::from(f32::from(at.y - vp.0.y)));
+        assert!(local.x > 0.0 && local.y > 0.0 && local.x < vp.1.x && local.y < vp.1.y, "{plane}: the target {local:?} in the graphics {:?}", vp.1);
+    }
+}
+
 /// UIS-STATE-GEOMETRY: the parity state lists each sketch entity's points in sketch mm and a fit spline's end
 /// derivatives, so a step that moves a point or a handle compares as a difference, not as the same kinds.
 #[gpui::test]

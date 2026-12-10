@@ -1377,3 +1377,18 @@ fn a_depth_naming_a_deleted_variable_says_so_on_hover(cx: &mut TestAppContext) {
     let state = cx.update(|cx| view.read(cx).edit.as_ref().map(|e| e.dialog.read(cx).shown_text("depth", cx)));
     assert_eq!(crate::ui_script::shown_tooltip().as_deref(), Some("Variable not found, is suppressed, or has not been set."), "Depth shows {state:?}");
 }
+
+/// Live section-view-front s2, section-view-two-planes: a plane's row clicked with Section view open goes into Section
+/// planes and leaves no field with the keyboard; the Items field clicked takes it back.
+#[gpui::test]
+fn a_plane_row_in_section_view_takes_the_keyboard_off_its_field(cx: &mut TestAppContext) {
+    let (window, view, _, _) = block_part(cx, "audit-section-plane-row");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_section_dialog(w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let f = focus_kind(cx, window, &view);
+    assert_eq!((f["kind"].as_str(), f["label"].as_str()), (Some("field"), Some("Section planes")), "{f}");
+    click_row(cx, window, "feature:Front");
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let (f, planes) = (focus_kind(cx, window, &view), cx.update(|cx| view.read(cx).ui.section.len()));
+    assert_eq!((f["kind"].as_str(), planes), (Some("none"), 1), "{f}");
+}
