@@ -1,22 +1,16 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-10 15:09). e87052e0 LANDED. QUEUED e29ea19e (core-dr, 3 commits): DR99 test only (psui's P1 was a
- misreading: 6 faces, one bottom face, front at std's secondAngle 3 deg; T1 features_c::two_sided_parting_draft_beside_
- a_face_square_to_the_pull); FILL-CYLINDER (features.cpp cylinder_fill first in op_fill; T1 kernel surfacing::a_fill_of_
- a_hole_in_a_cylinder_is_the_cylinder_as_live); oc125 test pins one closed wire of 5 edges. Parity of 25 fill/loft docs
- no drops (511/599, core-scratch/pfl2-new.txt vs pfl-base.txt).
-qa 4a7ea3f872 mf109-sp-spline-r1 / oc125-p1-loop-round-out / -flip: ALL MATCH on green 37fccf8e (my vibex9 replay,
- ~/tmp/core/mf): already fixed, only qa's verify left (lead told 14:4x).
-ISOCLINE IN PROGRESS (12-10 15:58, core-dr, UNCOMMITTED on e29ea19e's stack): live's row lists a closed
- composite's member solids (names "") and no composite row; ours dropped the composite -> 2 parts vs live 4. Change:
- query.rs parts: a closed composite row gets "members" (member_json: name, kind, shown counts, volume/centroid/area/box;
- description updated -> regen AGENT_API: UPDATE_DOCS=1 cargo test -p noshape-ops --test all coverage::); parity.rs
- our_parts(t, composites): live row without a composite -> a closed composite becomes its members, an open one dropped
- (the filter moved from tests/parity.rs ~724); e2e import_composite_part_is_named_after_the_file asserts 2 Solid
- members, the disc 785.398 mm3 3/2/0. TODO: run that e2e + coverage regen; parity A/B on the 9 composite docs
- (c2-config-parts-screws, -standoffs, c2-cov2-isocline-query-tag, c2-cov2-transform-...(110/116 base),
- c2-fan-blade-sweep, c2-gamma-imported, c2-hgr-riser-weldment, c2-surf-workshop-loft (18/18 base),
- c2-wire-clip-imported): "after" run -> core-scratch/comp-after.out (may have died at compaction: rerun); "before" =
- same with the ops changes reverted. Land if isocline gains and nothing drops.
+RESUME HERE (12-10 17:59). e87052e0, e29ea19e landed (DR99 test, FILL-CYLINDER, oc125 test). QUEUED 9ba2871a (core-dr,
+ 2 commits): (1) 5062ecfc ISOCLINE: query_parts lists a closed composite's "members"; parity our_parts(t, composites)
+ compares them where live's row has no composite. A/B 9 composite docs (binaries back to back, ~/tmp/core/run-*.log
+ on vibex9): isocline 13/16 -> 15/16 (next: Tag 1 "Custom alignment points"), others unchanged, 344 -> 346/362.
+ (2) MERGED-FACE HISTORY (psui, rv565-set-block s21): Bodies.merges (merge aliases, kept apart from other aliases:
+ add_merges from flush_aliases + name_unified) -> StudioDisplay.merged_faces -> related_features lights the merging
+ feature for a face that descends from a merged one. UI T1 a_merged_face_lights_the_feature_that_merged_into_it.
+qa mf109 / oc125: ALL MATCH on green 37fccf8e (already fixed; qa's verify only).
+LOFT-T2P: square side T field = NATURAL cubic spline (T''=0 at ends) through nodes u 0,1/3,2/3,1 with |T| = |chord| at
+ nodes; node 1/3 direction 64.29 deg (chord 71.57; = chord(1/3) + 2/7 chord(0) in direction, maybe chance). Smoothing /
+ periodic-spline-normal / angle-spline guesses all miss. Asked live2 REQUESTS 12-10 16:17 LOFT-T2P-NODES (rectangle,
+ square 20->12, offset top, triangle, magnitude 2, split side). Square->circle asis: T0 at .25 56.03 vs chord 53.39.
 LOFT-T2P decoded so far (py: core-scratch/py/t2psurf.py, t2pfield.py; live/core/loft-knot-rule-1210, loft-t2p-field-1210):
  - Live's column = C1 cubic Hermite FIT of an exact construction over [0,1] (z = h(3v^2-2v^3) exactly; S(u,1) = circle,
   uniform angle; square linear) extended past a smooth (circle) end to E = 1.006 (both ends for circle->circle), knots
@@ -53,7 +47,7 @@ LOFT-T2P decoded so far (py: core-scratch/py/t2psurf.py, t2pfield.py; live/core/
  Offset surface 2: 1.1 in offset of a freeform face, ours 21421.88 vs 21432.05 (3.7 mm2 under the band), not looked at.
  NEXT: land (4)+(5) after pfl2; LOFT-T2P tangent field (Part 43/45 volume); Fill: cylinder recognition, then live's plate
  (live2 fill-algo-1210/grid21.json: C2/D/E 21x21 in live's uv, inside/outside flags; real docs: group4-1210/
- surf-intro-examples-fill1 d3x3 14x18, surf-workshop-fill-fill1 d3x3 21x22); isocline closed composite listing;
+ surf-intro-examples-fill1 d3x3 14x18, surf-workshop-fill-fill1 d3x3 21x22);
  loft-guide Sweep 1 6.175367 vs pinned 6.175627 (same on every Mac run): check Linux before re-pinning.
  Kept worktrees: core-g3 (probe, at 9d693c7ab9 + regen_profile probe), core-mac (probe at c417306a + new files, .sv3.sh,
  .ab-{base,new}/), core-hd, core-cone, core-ld (the stack above).
