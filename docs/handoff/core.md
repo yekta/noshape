@@ -1,17 +1,11 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-10 11:57). QUEUED e87052e0 (core-ld, 3 commits): 7b6e07d2c1 THIN-LOFT-FLIP, 1dae520f1d FILL-RULED
- (ruled_g0_fill, live's 16-span Hermite rail), 19b952c7a2 LOFT-SIDES-APART (merge_tangent_sides needs section D1U
- parallel too). Parity of 25 fill/loft docs vs Mac base: no drops; transform 104 -> 110/116, loft-guide-driven-pattern
- 11 -> 12/12 (core-scratch/pfl.out).
-IN core-dr (on 19b952c7a2), NOT QUEUED, T1s pass: (4) 57789e8dfd DR99 test only: psui's P1 was a misreading (their own
- t-dr99.log: 6 faces, ONE bottom face; front at std's secondAngle 3 deg = along-pull faces; 12000 + 1/2*40*10*10*tan3,
- exact); T1 features_c::two_sided_parting_draft_beside_a_face_square_to_the_pull. (5) e483a0f293 FILL-CYLINDER:
- features.cpp cylinder_fill (boundary off any plane, every edge on one cylinder from an arc or support; G1/G2 edges
- only beside that same cylinder; wire either way round, less than half the band) runs first in op_fill; T1 kernel
- surfacing::a_fill_of_a_hole_in_a_cylinder_is_the_cylinder_as_live (60x40 rect + L hole). Parity of the same 25 docs
- running (rb.sh task -> core-scratch/pfl2.out, vibex9 slot); compare with core-scratch/pfl.out, land (4)+(5) if no drops.
-QUEUE (lead 12-10 12:1x, qa TICKETS 4a7ea3f872): mf109 Modify fillet on a spline: live's title OK after the face click,
- ours a real error. oc125 Offset curve on a loop: live one closed wire of 5 edges, 135.708 mm.
+RESUME HERE (12-10 15:09). e87052e0 LANDED. QUEUED e29ea19e (core-dr, 3 commits): DR99 test only (psui's P1 was a
+ misreading: 6 faces, one bottom face, front at std's secondAngle 3 deg; T1 features_c::two_sided_parting_draft_beside_
+ a_face_square_to_the_pull); FILL-CYLINDER (features.cpp cylinder_fill first in op_fill; T1 kernel surfacing::a_fill_of_
+ a_hole_in_a_cylinder_is_the_cylinder_as_live); oc125 test pins one closed wire of 5 edges. Parity of 25 fill/loft docs
+ no drops (511/599, core-scratch/pfl2-new.txt vs pfl-base.txt).
+qa 4a7ea3f872 mf109-sp-spline-r1 / oc125-p1-loop-round-out / -flip: ALL MATCH on green 37fccf8e (my vibex9 replay,
+ ~/tmp/core/mf): already fixed, only qa's verify left (lead told 14:4x).
 ISOCLINE (c2-cov2-isocline-query-tag 13/16, Composite part 1): ours lists 2 parts (the 2 curve wires), live 4 (the
  closed composite's 2 member solids, names "", + 2 curves; live2 isocline-list-1210: UI shows Composite parts (1), no
  caret). Our query_parts (crates/ops/src/ops/query.rs ~176) / parity our_parts (parity.rs 9068) drop the composite and
