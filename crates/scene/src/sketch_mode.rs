@@ -2336,7 +2336,8 @@ impl SketchEditor {
     /// A circle's radius point tangent to a sketch line (its infinite line) or a circle or arc: the radius it would
     /// take, where the pointer is within [`CIRCLE_TANGENT_PX`] of it on screen (live sketch-mirror-preselected-batch:
     /// a circle at (20, 20) through (23, 20) tangent to the line from (5, 0) to (15, 10), 1.85 px off at 0.275 mm a
-    /// px; the catalogue's "toolNotes": a radius point takes coincident points and tangent points).
+    /// px; the catalogue's "toolNotes": a radius point takes coincident points and tangent points). A line only with
+    /// the pointer within inference reach of it, any distance past its ends (live tc583, cg573-place-curves s29).
     fn circle_tangents(&self, sk: &Sketch, p: DVec2) -> Vec<Inference> {
         let Some(c) = self.clicks.first().map(|k| k.pos) else { return Vec::new() };
         let Some(u) = (p - c).try_normalize() else { return Vec::new() };
@@ -2344,7 +2345,10 @@ impl SketchEditor {
         let mut out = Vec::new();
         for e in sk.entities().filter(|e| !e.external || e.kind() == EntityKind::Line) {
             let radii: Vec<f64> = match sk.curve(e.id) {
-                Some(Curve2::Line { a, b }) => (b - a).try_normalize().map(|d| (c - a).perp_dot(d).abs()).into_iter().collect(),
+                Some(Curve2::Line { a, b }) => match (b - a).try_normalize() {
+                    Some(d) if seen(p - (a + d * (p - a).dot(d))) <= self.world_per_px * INFERENCE_PX => vec![(c - a).perp_dot(d).abs()],
+                    _ => Vec::new(),
+                },
                 Some(Curve2::Circle { center, radius } | Curve2::Arc { center, radius, .. }) => {
                     let d = (center - c).length();
                     [(d - radius).abs(), d + radius].into_iter().filter(|_| d > 1e-12).collect()
@@ -20561,6 +20565,23 @@ mod tests {
         assert!(!kinds.iter().any(|k| matches!(k, ConstraintKind::Coincident { .. })), "{kinds:?}");
         let Some(Curve2::Circle { center, radius }) = d.sketch.curve(circle) else { panic!("a circle") };
         assert!((center.y - radius).abs() < 1e-9, "touching the line: {center} r {radius}");
+    }
+
+    /// Live tc583-circle-rim-past-line-end (3.63 px/mm): a rim clicked 0.3 mm off a line's extension 40 mm past its end
+    /// is tangent to it; cg573-place-curves s29: a rim at the tangent radius but ~50 px off the extension is not.
+    #[test]
+    fn a_circles_rim_is_tangent_to_a_lines_extension_only_with_the_pointer_near_it() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let tangent = |rim: DVec2| {
+            let (mut ed, mut d) = editor(Tool::Circle);
+            ed.world_per_px = 1e-3 / 3.63;
+            let line = d.sketch.add_line(mm(0.0, 0.0), mm(20.0, 0.0));
+            click(&mut ed, &mut d, mm(60.0, 10.0));
+            click(&mut ed, &mut d, rim);
+            d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Tangent { a, b } if a == line || b == line))
+        };
+        assert!(tangent(mm(60.0, 0.3)), "on the extension: tangent");
+        assert!(!tangent(mm(70.0, 10.0)), "at the tangent radius, 36 px off the extension: not");
     }
 
     /// Live sk553-extend-toward-circle-gap s34-s36: a circle's radius clicked 1 mm inside the face's right edge (x 40)
