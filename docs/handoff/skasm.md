@@ -8,30 +8,34 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
-- 12-10 15:58 RESUME HERE (newest; the 14:20 block below holds where this doesn't say).
-  - Walk A/B: chunks 0-3, 5, 7, 9 done (vibe2/vibex9), PASS flips (sketch) still only sk550-trim-wide-drag, cp465p-as-is,
-    cp465p-hover-963-300; FAIL flips none. Chunk 4 runs on vibex9 (unit skasm-walk9; a local wait stops that unit after
-    "PARTDONE 4 after" and appends "EXIT stopped-after-4" to walk-vibex9.log). Chunks 8 and 6 run on vibe2 (unit
-    skasm-walk2b, appends to walk-vibe2.log). Done = 20 distinct PARTDONE lines (`grep -h PARTDONE ~/tmp/skasm/walk-*.log
-    | sort -u | wc -l`). Then flips.py (above), report, land 20e0810e20 from skasm-repin: live2 re-recorded sk28 + sk36 on
-    main (3c19ce805d, 4010a51943) -> `git checkout` my local sk28/sk36 take edits, rm tools/ui-parity/run_main.py, add a
-    SCORE.md paragraph (free text "skasm 12-10 HH:MM: walk A/B ..." before "## Parity index") with the PASS flips.
-  - sk547 / es564 (still failing, changed by the walk): sk547 after-run s24 the Line tool's 2nd click makes a POINT at the
-    line's midpoint + MIDPOINT (live and ours-before make nothing); es564 s42 live's click at (30,25) selects a sketch
-    region (FACE), ours-after nothing. Not flips; trace later (NOSHAPE_SNAP_TRACE=1 NOSHAPE_UIP_LOGS=1, ~/tmp/skasm/trace.sh).
-  - Coverage gaps (live/coverage/universe-gaps-1210.md, 40 sketch items): none missing in ours (lead told 15:1x); all need
-    only live2 recordings. live2 landing them (bf0d5615: sketch-used-line-menu-rows; universe 125/156). live2 note: after
-    Extrude... + Escape from the sketch context menu, live LEAVES the sketch: check ours when that take replays.
-  - ue470 FIXED, QUEUED 401217d3 (from skasm-mac): trace showed the closing click's inference was infer's
-    AlignVertical crossing [HorizontalLine, VerticalWith(chain start)] and the start lies on the same model edge; the model
-    edge snap (apply_external_snap) dropped the level. Now an alignment running along the snapped edge is dropped, the
-    level + edge kept. Scene test a_chain_closing_level_onto_a_model_edge_is_horizontal (woken-start case fails without).
-    If it lands: ask qa to re-verify ue470 (their qa-v-ue470f* units ran on the old build).
-  - tr171 NOT fixed: replay (vibe2, ~/tmp/skasm/trace/) still ends y 10.4612 (live 20.0612). Unit tests (both in 401217d3)
-    PASS: arrow head and shaft (18 px, the take's (15,16) mm) drags pending through an empty click, check applies. So the
-    gap is in the app's real event path (GPUI dispatch / ui_script drag hold+release / the dialog's ok button), not the
-    Transform logic. The snap trace logs nothing during the drag. Next: an env-gated eprintln on Transform ToolDown/Drag/Up
-    (hit handle, xf_offset) and at accept_edit, build on vibe2 (own target), replay tr171 alone in one slot ticket.
+- 12-10 17:57 RESUME HERE (newest; the 14:20 block below holds where this doesn't say).
+  - QUEUED 6437a5cf (skasm-mac): ue470 fix (closing level onto the start's model edge stays HORIZONTAL) + tr171 fix
+    (the Transform square takes a press anywhere on it + 3 px: ours missed live's press by 1.3 px; the triad sits on the
+    line's start, so (15,16) is by the square, not the Y arrow). Mac: noshape-sketch + part-studio-ui full green.
+    tr171 replays (vibe2): default-yarrow-empty, n-yarrow-empty, arrow-click, ring x3 match; jsdrag x5 differ s28
+    (no drag step in their scripts: untouched). qa re-arms 28 ue470 takes (qa-v-ue470g1-g4) when this tip is green.
+  - QUEUED f5ec7353 (skasm-repin): the walk (replays walk the pointer in 10 px steps for takes of live's 12-08.10 recorder)
+    + SCORE paragraph. A/B 20/20: PASS sketch x4 (sk550-trim-wide-drag, cp465p-as-is/-hover-1500-900/-hover-963-300);
+    ec499-line failed once, 4/4 reruns match (flaky). Lead, psui, qa told.
+  - IN skasm-mac, uncommitted (Mac tests started 17:50, ~/tmp/skasm/mac-cq.log): construction_shown's q-from-selection rule
+    also needs no model pick (live sketch-hover-construction-states s20: a click adding the Front plane turns Construction
+    off; ours stayed lit). Test in construction_mode_as_live. Commit + land.sh from skasm-mac if green.
+  - psui's 4 inference takes (with the walk, repin build, ~/tmp/skasm/inf4 on vibe2): hover-dimension MATCH;
+    hover-construction s20 (the fix above); hover-spline s18: live's 2nd spline's last point y 3.425 for a click at y 0,
+    ours 0 (odd live; look later); hover-face s6: live PERPENDICULAR / ours HORIZONTAL: line (3.65,4.69)->(13.5,4.69) on
+    the block's top face; ours' click 1 snaps OnCurve to a model edge (trace step 5 "model snap edge over AlignVertical"),
+    step 6 Horizontal. Live picks perpendicular to that edge. Next after sk547.
+  - sk547 (traces vibe2 ~/tmp/skasm/sk547t walk, ~/tmp/skasm/sk547n no walk): live makes NO line from the Line clicks
+    (15,3),(15,15) and its 1st Escape leaves the tool (no chain): ours-before alike (no inference during the moves). With the
+    walk the 2nd click's path wakes the line's Midpoint, the click lands AlignVertical with it, and ours makes a POINT at
+    the midpoint + MIDPOINT. Why neither makes a line is open: reproduce in a scene test (line (5.16,5.07)-(25.06,5.07),
+    Line tool, hover path then clicks).
+  - es564: with the walk it differs at s47 (A/B run: s43): timing-like; trace after sk547.
+  - live2's sketch gap takes (83e0a9e6 text bold/italic/flip + used-line menu; ac2435eea3 face-edge menu rows,
+    hide-part, background normal-confirm, line-menu planes-section, used-edge hide-revolve): replay once on main; check
+    ours leaves the sketch after Extrude... + Escape.
+  - Scratch: vibe2 ~/agents/skasm-glyph/target removed (landed). skasm-mac target on vibe2 holds a traced build (trace
+    lines were scratch only, not committed).
 - 12-10 14:20 RESUME HERE (newest; the 13:xx block below still holds).
   - Walk A/B (units skasm-walk9 / skasm-walk2 running; local wait was on "^EXIT" in both walk logs): 13:48 chunks 0 1 3 5
     done. PASS flips (sketch): sk550-trim-wide-drag, cp465p-as-is, cp465p-hover-963-300; FAIL flips: none. Still failing
