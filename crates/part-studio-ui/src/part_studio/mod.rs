@@ -3258,9 +3258,12 @@ impl PartStudioView {
                 // (A face the preview changed, not held, where it wasn't: the model before it's, as lit; live
                 // df144-pick-twice s11, a Delete face's healed corner clicked takes the fillet face out.)
                 let hidden = target.as_ref().is_some_and(|t| t.kind == PickKind::Face && !self.edit.as_ref().is_some_and(|e| e.dialog.read(cx).selected_refs().contains(&t.reference)) && self.preview_hides(&t.reference, *position, cx));
+                // (The preview's own edge clicked over a held face: that face comes out, live feat19-fillet-pick-flow s17, the
+                // top face between its 12 mm rounds.)
+                let own_edge = target.as_ref().is_some_and(|t| t.kind == PickKind::Edge && own.is_some_and(|f| behaviors::made_by(&t.reference, f)));
                 let target = match target {
                     Some(t) if !own.is_some_and(|f| behaviors::made_by(&t.reference, f)) && !hidden => Some(t),
-                    t => hidden.then(|| self.before_held_face_under(*position, cx)).flatten().or_else(|| self.held_face_under(*position, cx)).or_else(|| self.before_vertex_under(*position, cx)).or_else(|| self.before_edge_under(*position, cx)).or_else(|| self.before_sketch_curve_under(*position, cx)).or_else(|| self.before_plane_under(*position, cx)).or_else(|| self.before_face_under(*position, false, cx)).or(t),
+                    t => hidden.then(|| self.before_held_face_under(*position, cx)).flatten().or_else(|| self.held_face_under(*position, cx)).or_else(|| self.before_vertex_under(*position, cx)).or_else(|| self.before_edge_under(*position, cx)).or_else(|| self.before_sketch_curve_under(*position, cx)).or_else(|| self.before_plane_under(*position, cx)).or_else(|| own_edge.then(|| self.before_held_face_under(*position, cx)).flatten()).or_else(|| self.before_face_under(*position, false, cx)).or(t),
                 };
                 let (now, os_double) = (self.viewport.read(cx).now(), std::mem::take(&mut self.ui.click_count) >= 2);
                 let dbl = target.as_ref().is_some_and(|t| self.edit.is_none() && self.is_double_click(&t.reference, now, os_double));

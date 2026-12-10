@@ -1444,6 +1444,50 @@ fn a_fillet_edge_clicked_again_under_its_preview_leaves_the_field(cx: &mut TestA
     assert_eq!(picked, vec![1, 0], "Entities to fillet after the first and second click");
 }
 
+/// Live feat19-fillet-pick-flow s5-s17: Fillet's edge, then the top face, the edge again (out), then the face again
+/// (out, though the preview's rounds left it where it was): Entities to fillet empties.
+#[gpui::test]
+fn a_fillet_face_clicked_again_under_its_preview_leaves_the_field(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_with(cx, "fillet-face-twice", |path| {
+        noshape_ops::ui_parity::build_start(&mut noshape_ops::Ctx::new(), path, &starts["block"]).unwrap();
+        crate::session::Session::open(path).unwrap()
+    });
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let on = |cx: &mut TestAppContext, p: glam::DVec3| cx.update(|cx| view.read(cx).viewport.read(cx).project(p).expect("on screen"));
+    // At the take's scale (0.275 mm/px): the face's middle ~7.2 px from the 12 mm rounds' edges, inside an edge's reach.
+    let mid = on(cx, glam::DVec3::new(0.020, 0.015, 0.010));
+    let near = mid.distance(on(cx, glam::DVec3::new(0.020, 0.012, 0.010)));
+    cx.update(|cx| view.read(cx).viewport.clone().update(cx, |vp, cx| {
+        let size = vp.size();
+        vp.camera.zoom_at(near / 7.2, mid, size);
+        cx.notify();
+    }));
+    cx.update(|cx| view.update(cx, |_, cx| cx.notify()));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let (edge, face) = (on(cx, glam::DVec3::new(0.010, 0.0, 0.010)), on(cx, glam::DVec3::new(0.020, 0.015, 0.010)));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("fillet", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().map(|e| e.dialog.clone()).expect("the dialog"));
+    // The take's remembered radius, more than the block is tall.
+    cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| d.focus_field_selected("radius", w, cx))).unwrap();
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_input("12 mm");
+    keys(cx, window, &["enter"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let pointer = Pointer::new(cx, window, &view);
+    let mut picked = Vec::new();
+    for at in [edge, face, edge, face] {
+        pointer.move_to(cx, &view, at);
+        pointer.click(cx, &view, at);
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        pointer.frames(cx, &view);
+        picked.push(cx.update(|cx| dialog.read(cx).feature.params.query("entities").len()));
+    }
+    assert_eq!(picked, vec![1, 2, 1, 0], "Entities to fillet after the edge, the face, the edge, the face");
+}
+
 /// Live shortcuts-ps-1118: after a view key (Shift+1 Front) whatever comes under the resting pointer lights once the
 /// view has moved; the pointer doesn't need to move.
 #[gpui::test]
