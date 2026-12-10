@@ -1,28 +1,23 @@
-# live2 handoff (2026-12-10 05:42 UTC): RESUME HERE (full state also in docs/handoff/live.md)
+# live2 handoff (2026-12-10 07:40 UTC): RESUME HERE (full state also in docs/handoff/live.md)
 
 Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /root/live2-scratch/l24 (lanes L2 CDP 9342, L4 CDP 9344).
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NEXT (state 05:42 UTC; reports <=5 lines)
-1. IN FLIGHT: stale sweep 3 (b598, units live2-b598-2/-4, started 05:41): 24 more pinned pre-12-01 takes (l24/b598/gen.py). When both are inactive:
-   `cd /root/live2-scratch/l24/b593 && SHOW=4 python3 cmp.py $(sed 's/^st-//' ../b598/l2 ../b598/l4)`, cp cmp.json to live/stale-sweep-1210/cmp3.json,
-   add "Sweep 3" to live/stale-sweep-1210/index.md, REQUESTS per changed take (owner), ≤5-line reports to owners + lead.
-   KEY FINDING: same-pixel changes in old takes are mostly OUR RECORDER: since 12-08.10 (ruling 7eda2b2e77) moves walk in <=10 px steps, so approach
-   paths wake midpoints/ends that the old 8-step jumps skipped (proven on sk28-trim-drag-through-undo, 3 identical runs). Say so per changed take.
-   Done: sweep 1 (b593) 22 -> 3 stale; sweep 2 (b594) 22 -> 5 stale. psui re-pinned its 4 + skasm's sk28 + qa's bk471 retake: queued 2a7ca76c7e
-   (worktree 776dfea9, folds 320a6616; LAND_BIG_DELETE=1 since replaced live/ files count as deletes). NEVER git reset in 776dfea9 while queued.
-   psui used-mid-1210 done (live/psui/used-mid-1210/): in the dimension tool, JHV vs the Use'd line depends on the sub-pixel spot. The used-states
-   re-record at (12,0,10) also errors, so it's NOT landed; I asked psui about a re-record at midpoint +1 px along (rt/out/sketch-hover-used-states.json is the 12-10 run).
-2. QUEUED 04:09 320a6616 (worktree 776dfea9, branch live-takes3-1126): batches 590-592 (15 takes) + the tc586b re-conversion. B585/B587/B586-588
-   are on main. NEVER `git reset --hard origin/main` in 776dfea9 while a land is queued (done twice today and restored from the reflog).
-   l24/rimfix.py runs before conv49: rim js clicks → {"px"} clicks.
-3. DONE 04:15: core approx-knots → live/core/approx-knots-1210/ (knots uniform in a weighted arc length, arcs ×~2.15; core told).
-   DONE 03:54: revolve copy-dirs → live/core/revolve-copy-dirs-1210/. Delete the 4 rev591 studios (lane-2 doc 644517511b64134f38edd2ae:
-   2cf8ba67, d5ad19d6, 6636d84a, 625bb64e) once core has nothing more.
-4. DONE: skasm rim reach (b590 + b592): ~7.5-8 px from the touch point at any radius.
-5. Cleanup when bool needs nothing more: in scratch doc 1d70931a, the "bool seed1703 dialog fn/od", "bool sweep 897 dialog/asgiven" and 117 A/B
-   studios; the lane-2 "start s*" studios.
+## NEXT (state 07:40 UTC; reports <=5 lines)
+1. IN FLIGHT (lead 07:38): core FILL-ALGO from STEP exports (no FS): G0 (and G1) Fill on square, 4-sided curved, 3-sided, 5-sided boundaries:
+   degree, poles, knots, weights + grid of points vs the boundary -> live/core/fill-algo-1210/, then tell core. Scratch l24/fill1210.
+2. WAITING: core LOFT-MID-KNOT (REQUESTS 06:00): /featurescript 429 since 06:28. Unit live2-lk4-2 retries every 30 min (lane 2, doc 060c0461,
+   cfg l24/core1210lk/lk.cfg.json -> lofts.json). On success: index.md with v knots/areas per case to live/core/loft-mid-knot-1210/ + gen.py, cfg;
+   REQUESTS Done; tell core. Don't REST lane 2 while a batch drives it.
+3. QUEUED a66d83b8 (worktree 776dfea9, carries 2a7ca76c7e): re-pins of construction/spline/over-a/over-c/dimension-states/hover-face/used-states
+   (psui), sk28-trim-drag-through-undo + sk36-trim-dimensioned-line (skasm), bk471-sketch-extrude (qa). NEVER git reset in 776dfea9 while queued.
+4. DONE: stale sweeps 1-4 (live/stale-sweep-1210/, cmp*.json): 85 re-run, 10 end-state changes + 2 hover-only (sk35-tangent-arc-drag-arc,
+   sk36-trim-circle-diameter, offered to skasm as re-pins; runs in rt/out/st-<name>.json). Cause: the 12-08.10 recorder's walked path
+   (ruling 7eda2b2e77); psui/skasm replays walk too. Sweeping stopped (lead 12-10).
+   Lanes signed out at 06:27: re-login with `bash /root/live2-scratch/bin/relogin2.sh <2|4>`; check tabs on /signin before trusting a run.
+5. Cleanup: the 4 rev591 studios (lane-2 doc 644517511b64134f38edd2ae: 2cf8ba67, d5ad19d6, 6636d84a, 625bb64e) once core is done; bool scratch
+   (doc 1d70931a seed/sweep/A-B studios) when bool needs nothing more.
 
 ## DONE (state 02:15 UTC; lead's queue empty, asked for the next task)
 1. DONE: core groups 3/4/6, bool group 5, core loft-direction (00:32) and Mirror dialog (01:11) requests; interaction-feel has no live gaps.
