@@ -1,5 +1,22 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-10 01:15 UTC). MENUS-399-416 core part QUEUED 695951d9 (core-cone worktree): solid_a loft_along_guide_rulings:
+RESUME HERE (12-10 01:22 UTC). Lead 12-10 01:0x: (1) P1 Mirror seed 897: NO FIX (as 117): live2 built Mirror by REST,
+ which skips std mirrorEditLogic -> booleanStepEditLogic (a copy hitting exactly one solid -> ADD, scope that body; ours'
+ copy overlaps: 78928 < 2 x 45673). REQUESTS 12-10 01:11 asks live2 for a dialog take (live/core/mirror-dialog-op-1210/).
+ (2) live2's 3D-path sweep surface (REQUESTS 12-06 07:29, MANUALBLEND-SWEEP1-FIT follow-up): cpcurves Sweep 6, circle along
+ a cubic Bezier: rational bicubic 7 x 30, u = exact circle, v = C1 Hermite with knots doubled every 1/16 up to .75 then
+ .875 (14 spans), v runs AGAINST the path; data live/core/sweep-3dpath-surface-1206/ (sweep6.json). (3) live2 captures
+ ahead: live/core/group3-1210/ (7 docs: summary.json per feature = faces, STEP poles, edge dirs, OCCT volumes) and
+ live/core/group4-1210/ (Fills, Boundary surface 1 17559.1434, Constrained surface 1 11808.9737, Setback Fillet 1 RABC
+ 34.463966 d3 15x14) and live/core/group6-1210/ (isocline composite = closed composite of 2 solids, curves
+ separate wires; Wrap 1 119/320/212; Replace face 1 85 faces 688438.64; live2's OCCT-on-STEP volumes only a cross-check). Check there before waiting on a REQUESTS row.
+ SHOWN_TOPOLOGY: QUEUED 203cb0eb (core-g3, with f09036b2): the one-face seam rule skips edges that are both iso lines of
+ the face (a loft's profile edges at its vertex). Full Mac A/B: 2501 -> 2502/2681, only cpcurves moved (22 -> 23/24);
+ knifehandle stays 31/32. Next in cpcurves: Thicken 1.
+ LOFT DIRECTION (live/core/loft-direction-1210/, probes): Normal to direction = EXACTLY mag x the chord's part normal to
+ the direction (per pole row, = our kind 2); Tangent to direction = along the direction, 0.9 (c.t) + 0.1 |c| (= our
+ kind 1). Corpus Loft 2/3: one cubic span in v (4 poles); one-end probes 2 spans (knot doubled). So the rules match
+ ours; Loft 3's +1.6 % is elsewhere: next dump our poles (core-mac .fpp.sh <doc> <feature> -> tmp/core/poles-<doc>.txt,
+ analyse with core-scratch/py/loftdir2.py) and compare row by row. MENUS-399-416 core part QUEUED 695951d9 (core-cone worktree): solid_a loft_along_guide_rulings:
  a guided loft of two coaxial circles whose straight guides lie on their cone = the unguided cone loft (es233-loft3: r30,
  9.46 deg, 9554.78 mm2, 3 faces; T1 features_a::a_loft_of_coaxial_circles_guided_along_its_cone_is_a_cone); psui replays s38.
  GROUP 2 (curves), live2's answers in (lead 12-10 01:0x):
@@ -20,12 +37,8 @@ RESUME HERE (12-10 01:15 UTC). MENUS-399-416 core part QUEUED 695951d9 (core-con
    [docs] = DIFFERING run, .fp.sh <doc> <feature> (PART=<name>|all EDGES=all) = faces/edges after a feature):
    QUEUED f09036b2 (parity rows): cpcurves Sweep 5 LiveSliverEdges (live's 2 vertices on the joint's r16 circle; +1 edge
    from Split 3) -> 22/24; sweep-twist-scale Sweep 2 LiveReading (live's SPLINE sides 1.4 um inside exact 2100) -> 7/7.
-   NOT LANDED, uncommitted in core-g3 (kernel common.cpp shown_topology: a seam-made vertex between two free edges of
-   ONE face hides; T1 boolean_groups::a_sheets_hole_across_its_seam_shows_one_edge): A/B full Mac parity (base 2501/2681,
-   with it 2495): cpcurves 22 -> 23/24 (Delete face 2 = live 1/3/2) BUT knifehandle 31 -> 24/32 (Loft 1 "Handle" sheet
-   1/1/1, live 1/2/3: live keeps that sheet's seam-end vertices). Narrow the rule (what tells knifehandle's loft sheet
-   from cpcurves' split tube: a loft's profile vertices / kept_ends?) and A/B again (core-mac .sv.sh; logs
-   ~/noshape-host/tmp/core/sv-{new,base}.log). Then cpcurves Thicken 1 (Part 3 6/12/8 vs live 5/8/4: the side wall along
+   Kernel seam rule: see SHOWN_TOPOLOGY above (A/B: core-mac .sv.sh, logs ~/noshape-host/tmp/core/sv-{new,base}.log).
+   Then cpcurves Thicken 1 (Part 3 6/12/8 vs live 5/8/4: the side wall along
    our 2 split pieces = 2 faces; Parts 4/5 4/5/2 vs 4/4/0).
    REST of group 3:
    - transform doc (12 features): Loft thin midplane Part 41 (THIN midplane 2 mm, trimEnds false, square 20 -> d16) -0.019 %
@@ -48,14 +61,6 @@ RESUME HERE (12-10 01:15 UTC). MENUS-399-416 core part QUEUED 695951d9 (core-con
    enclose; flex PCB.
  HK-FILLET8-TIP-RING: live2's knot answer noted in TICKETS (1ff7494159); stays parked.
  Baseline: Mac parity run 12-09 11:52 (core-scratch/st2-old.log). Report per group, <=5 lines; land each fix with its doc.
- GROUP 1 DONE (lead decisions 12-09 23:1x): QUEUED 9a6609d6 (core-fb worktree; suite rows only): face-blend-partial-fillet
-  6/16 -> 15/16 (LIVE_SCATTER + LIVE_LINES_AS_OTHER for Face blend 1/3 and Fillet 2: live SPLINE fits, straight edges read
-  OTHER; its top face 911.1963 vs its volume/20 911.1875, ours the exact conic 911.1831). PARKED: its Fillet 3 with body-
-  draft Fillet 2 (TICKETS FILLET-OVER-TIGHT-ELLIPSE, 99c5fe9ade: section_blend folds piece 1, "pinched corner filled:
-  false", line pieces BSpline not cylinders); hunting-knife Fillet 8 (HK-FILLET8-TIP-RING; live REQUESTS 12-09 23:14 asks
-  live2 which loft knots break the edge); knifehandle trimmed round; 3.7-JOINT-SLIVERS. TO GROUP 4: cf-setback-fillet
-  Setback Fillet 1: our OCCT-plate G1 fill at the corner (-21, 14.6, -17.9) is 35.64 mm2 vs live RABC 34.44 (others match
-  to 0.03); ours 4117.541 vs live area_band [4115.566, 4117.238], volume ok; no fill warning; next: G1-deviation probe.
  Probes (core-mac, uncommitted, never land): regen_profile::tmpdbg_faces_after_feature now passes the doc's Feature
   Studios (custom features run) and prints edges when NOSHAPE_BODY_EDGES=all|<x min mm>. Scripts: .fb.sh <tag> [docs]
   (release parity of given docs, ~/noshape-host/tmp/core/fb-<tag>.log), .fb3.sh (face-blend Fillet 3), .hk.sh (knife

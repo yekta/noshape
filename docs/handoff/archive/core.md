@@ -6024,3 +6024,13 @@ EARLIER (12-08 19:45 UTC). LANDED today: 5228bc8d55 (Fillet 3 corner cells, Mac 
    loft guides, boolean targets/intersect, hole texts already in).
 00. (KNIFEHANDLE-LOFT1: skasm took it, lead 11-27.) KNIFEHANDLE-LOFT1 station rule when loft-stations3 (J, K: profile off its guides) is in; then Face blend 1 (on top); then projected-curve-enclose Mutual trim 1 (ours
    174 ms): speed ticket if >=100 ms and >=2x live's (lead 23:5x); then the thin wrapped-disc fuse (P2, In flight).
+
+## Group 1 (moved 12-10 01:2x)
+ GROUP 1 DONE (lead decisions 12-09 23:1x): QUEUED 9a6609d6 (core-fb worktree; suite rows only): face-blend-partial-fillet
+  6/16 -> 15/16 (LIVE_SCATTER + LIVE_LINES_AS_OTHER for Face blend 1/3 and Fillet 2: live SPLINE fits, straight edges read
+  OTHER; its top face 911.1963 vs its volume/20 911.1875, ours the exact conic 911.1831). PARKED: its Fillet 3 with body-
+  draft Fillet 2 (TICKETS FILLET-OVER-TIGHT-ELLIPSE, 99c5fe9ade: section_blend folds piece 1, "pinched corner filled:
+  false", line pieces BSpline not cylinders); hunting-knife Fillet 8 (HK-FILLET8-TIP-RING; live REQUESTS 12-09 23:14 asks
+  live2 which loft knots break the edge); knifehandle trimmed round; 3.7-JOINT-SLIVERS. TO GROUP 4: cf-setback-fillet
+  Setback Fillet 1: our OCCT-plate G1 fill at the corner (-21, 14.6, -17.9) is 35.64 mm2 vs live RABC 34.44 (others match
+  to 0.03); ours 4117.541 vs live area_band [4115.566, 4117.238], volume ok; no fill warning; next: G1-deviation probe.
