@@ -45,7 +45,10 @@ docs/DECISIONS.md (read first; it wins over anything here).
   hidden=false, so before_held_face_under is skipped; held_face_under needs no current face in front (the cap is) -> None.
   Likely fix: own-preview target -> try before_held_face_under too (the held face under the cap toggles off, as live s22);
   check the pixel isn't off the face's own edge (exact ray vs live's 5 px pick square). Probe first, then a GPUI test.
-- THEN: live2's gap3 recordings (17 Part Studio items) as they land: replay, fix or mark.
+- THEN (lead, before compaction): live2's bf0d5615 (queued) takes for psui: face-menu-rows-fit-appearance-whereused-copy,
+  zoom-to-selection-feature-part-high-quality, part-properties-title-fields, drw-chooser-sort. Replay once landed; fix or
+  mark. The toast-queue retake is next on lane 4. Then the rest of live2's gap3 recordings (17 Part Studio items) as they
+  land. Grep and tail logs only.
 - Coverage gaps (live/coverage/universe-gaps-1210.md, 557): by label every row/field exists in our code (script
   /root/psui-scratch/gapcheck.py, gaps-1210.json; freq 1-2 checked against native code): all need recordings, none to build.
 - Re-replays (unit psui-rerun-1237, vibex9; log /root/psui-scratch/replay-rerun2.log, grep only): fails1 12/23 (14:47; diffs
