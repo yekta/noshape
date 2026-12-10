@@ -3285,6 +3285,14 @@ impl<'a> Translator<'a> {
                 let found: Vec<String> = g["regions"].as_array().into_iter().flatten().filter(|r| r["imprinted"] != true).filter_map(|r| r["id"].as_str().map(str::to_string)).collect();
                 return if found.is_empty() { Err(format!("no region of sketch {sk} holds live's point")) } else { Ok(found) };
             }
+            // Of qAllModifiableSolidBodies(): the part holding the point (c2-cov2-isocline-query-tag's Composite part 1: its
+            // two solids, not the isocline curves beside them).
+            if rest.starts_with("qAllModifiableSolidBodies()") && c.len() == 3 {
+                let r = LiveRef { kind: "BODY".into(), point: Some([c[0] * scale, c[1] * scale, c[2] * scale]), geometry: Some("Solid".into()), ..Default::default() };
+                let key = (k, format!("point:{text}"));
+                self.refs.insert(key.clone(), r);
+                return self.by_geometry(k, &key.1).map(|e| vec![e]);
+            }
             let kind = ["EDGE", "FACE", "VERTEX"].into_iter().find(|k| rest.contains(&format!("EntityType.{k}"))).unwrap_or("EDGE");
             if c.len() == 3 {
                 // Of a sketch's edges (qCreatedBy(makeId("F…"), EntityType.EDGE)): that sketch's curve there (c2-opt-sweep-twist-scale's

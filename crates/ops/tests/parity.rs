@@ -148,6 +148,9 @@ const LIVE_SCATTER: &[LiveScatter] = &[
     // to the path live's 0.0054881 lies 1.48 % above A * L, which no exact sweep can; scaled x10 +0.17 %, x25.4
     // +0.09 %. Here Part 1's area, live 6.350944 mm2 against ours (exact) 6.175627, its top 1.2 um above live's box.
     LiveScatter { doc: "c2-loft-guide-curves-driven-pattern", from_feature: "Sweep 1", readings: &[(6.350943650786693, 6.175627)], widen_box: true },
+    // core 12-10: Enclose 1's Part 1 reads 73908.187264 mm³ in the corpus fetch and 73907.856101 (its band 73869.33 to
+    // 73946.39) in live2's group6-1210 capture of the same feature; ours 73908.083, its area 2.5e-6 under live's.
+    LiveScatter { doc: "c2-projected-curve-enclose", from_feature: "Enclose 1", readings: &[(73908.187264, 73907.856101)], widen_box: false },
     // core 12-09: Face blend 1's asymmetric 8 / 12 mm conic (rho 0.6) is a SPLINE face in live; its arc edges measure
     // 16.993367 / 16.993365 mm, the exact conic's 16.993364 (ours), but its z 0 and z 20 faces read 911.196319 mm² against
     // its volume over the 20 mm extrusion, 18,223.750159 / 20 = 911.187508 (exact 911.183110, ours).
