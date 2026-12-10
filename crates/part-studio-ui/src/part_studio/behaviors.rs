@@ -1613,10 +1613,13 @@ impl PartStudioView {
 
     pub(super) fn related_features(&self, cx: &App) -> HashSet<FeatureId> {
         let mut out = self.variable_users(cx);
+        // Once a curve of the shown sketch is picked, only that sketch stays lit (live dc574 (b): Extrude 1 goes out).
         if let Some(lit) = self.dblclick_lit()
             && self.selected_features.is_empty()
         {
-            out.extend(lit.iter().copied());
+            let picked = |f: &FeatureId| self.selection.iter().any(|r| matches!(r, Reference::SketchEntity { sketch, .. } if sketch == f));
+            let curves = self.ui.dblclick_related.as_ref().is_some_and(|(_, sel)| *sel != self.selection);
+            out.extend(lit.iter().copied().filter(|f| !curves || picked(f)));
         }
         // A hovered Characteristics row lights up its feature (live tl-99a).
         out.extend(self.ui.insp.hover_feature);

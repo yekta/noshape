@@ -3289,8 +3289,9 @@ impl PartStudioView {
                     // (a) / (b); B577: the first press leaves the edge, the second clears it); the face's feature and its
                     // sketch stay lit in the list (live 1957 (4), behaviours 4644); a face of a feature made from no
                     // sketch lights nothing (live sel27-dbl-face-fillet-sides: a fillet face). An edge alike (live
-                    // hs543-dblclick-edge: Part 1's edge, Sketch 1 and Extrude 1 lit, nothing selected).
-                    Some(t) if dbl && matches!(t.kind, PickKind::Face | PickKind::Edge) && !self.show_mass && self.sketch.is_none() => {
+                    // hs543-dblclick-edge: Part 1's edge, Sketch 1 and Extrude 1 lit, nothing selected); a vertex as a face
+                    // (live dc577 (a) / (b): selected or not, nothing selected after, both rows lit).
+                    Some(t) if dbl && matches!(t.kind, PickKind::Face | PickKind::Edge | PickKind::Vertex) && !self.show_mass && self.sketch.is_none() => {
                         let made = self.creating_feature(&t.reference, cx);
                         let sketch = made.and_then(|f| self.studio(cx).and_then(|s| s.feature(f).and_then(|g| noshape_model::interaction::source_sketch(&s.features, g))));
                         // An edge's second press toggles it as a click (live2 B574 (c) / (d): on then off, a selected one off

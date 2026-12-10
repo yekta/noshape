@@ -7115,6 +7115,24 @@ fn a_face_double_clicked_shows_its_features_sketch(cx: &mut TestAppContext) {
     .unwrap();
     let sketch_picked = cx.update(|cx| view.read(cx).selection.iter().any(|r| matches!(r, Reference::SketchEntity { .. })));
     assert!(!sketch_picked, "the hidden sketch's line taken from a stale frame");
+    // Live dc574 (b): the shown sketch's line then picked keeps Sketch 1 lit, not Extrude 1.
+    let again = |cx: &mut TestAppContext, target: Option<u32>| {
+        at.set(at.get() + std::time::Duration::from_millis(800));
+        click_at(cx, None);
+        at.set(at.get() + std::time::Duration::from_millis(800));
+        click_at(cx, target);
+        at.set(at.get() + std::time::Duration::from_millis(200));
+        click_at(cx, target);
+    };
+    again(cx, pick);
+    at.set(at.get() + std::time::Duration::from_millis(800));
+    click_at(cx, line);
+    let picked = cx.update(|cx| view.read(cx).selection.iter().all(|r| matches!(r, Reference::SketchEntity { .. })));
+    assert_eq!((picked, related(cx)), (true, 1), "the line picked: only its sketch lit");
+    // Live dc577 (a): a vertex double-clicked ends unselected with both rows lit.
+    let vertex = cx.update(|cx| view.read(cx).built.as_ref().and_then(|b| (1..20_000).find(|i| b.picks.get(*i).is_some_and(|t| matches!(t.reference, Reference::Vertex(_))))));
+    again(cx, vertex);
+    assert_eq!((related(cx), cx.update(|cx| view.read(cx).selection.len())), (2, 0), "after a vertex's double-click: related rows, selection");
 }
 
 
