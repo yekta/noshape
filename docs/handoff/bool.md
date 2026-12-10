@@ -27,34 +27,45 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-10 02:57 UT
   897 SHELL 1 = 45640.2075 / 18 = LIVE. e2e 897 asserts Shell 1 (18, 45640.2075 +-0.05) and final 79431.45 (42
   faces, both paths): pass; 117 e2e passes. live2 (12-10): live's Mirror dialog unites an overlapping copy, as ours
   (live/core/mirror-dialog-op-1210/); 897's REST-built later steps not filed against.
-- GATE RUNNING (lead 12-10 02:1x; built 02:45, parts running at 02:57; AFTER COMPACTION: its verdict, then land bool-gatesplit): unit bool-gate-stack
-  (gate-v2.sh from worktree bool-shellorder; it checks 5cedf8f01a out in bool-shellorder-gate) started 02:14 on
-  vibe2 -> /root/bool-scratch/gate-stack.out ("GATE DONE rc N"; log /root/bool-shellorder-scratch/gate-5cedf8f01.log).
-  Stack 5cedf8f01a = 2aa1d3975f + par cherry-picked (934883fc1c, 8408acc9c5), base ea51305657 (main cache hit).
+- GATE on 5cedf8f01a DONE (12-10 05:10, rerun bool-gate-stack2 on the cache; try 1 lost main's binary to the lead's
+  disk guard at 03:16): VERDICT FAIL on shells only. Replay +1 -0 (85 differing as main), suite 153 -> 153, speed
+  0.96x / 0.97x, crate tests pass, knurls not run (32 GB). Shells: a237eca5 (known) + NEW 2756e521, dcede135: volume
+  and faces equal, +1 / +2 edges and vertices on OCCT's alone (2756: ours too). CAUSE (vibex9 probe, diff
+  /root/bool-scratch/tmp-frame-probe.diff): the stack's cylinders_on_one_frame moves a NON-mirrored half cylinder
+  (r 8, frame only rotated, turns 0) onto the target's frame; the joined face keeps an extra seam vertex. Step off ->
+  both = main. Tried "a rotated non-mirrored piece stays unless it needs a turn": both shells = main, but kernel
+  shell::a_shell_by_slabs_has_the_same_faces_with_our_booleans_as_with_occts (ell_part hole wall 1 face) and
+  shell::shell_on_sweep_seed_1223_keeps_its_edges_tight FAIL -> those rotated pieces must move. NEXT: find why the
+  moved pair keeps a seam vertex (print the result's edges on dcede: cases on vibex9 ~/tmp/bool/sh2n, script
+  /root/bool-scratch/sh2n-x9.sh), or ask the lead to rule them known. Then regate (only shells re-run, rest cached).
 - 3 SHELLS (lead 12-10 02:5x, decided): 17488d26 now = OCCT's alone on the stack (23 faces). a237eca5 KNOWN (seam
   edge + its 2 ends' history only: ours Modified, OCCT's unify Deleted; shape equal). abf39e20 KNOWN as timing (main =
   stack; ours' 41-slab fuse 25.4 s CPU vs OCCT 22.5, crosses the 30 s budget on a loaded host; no live time: fuzz
   shell, so no profiling item). Both in SHELLS_KNOWN: 9e76993679 on bool-gatesplit. The probe's `face 0` line in
   abf's .txt panics a DEBUG build (n - 1); release skips it.
-- GATE SPLIT DONE, LAND AFTER THIS GATE (lead): worktree bool-gatesplit, 54e8346741 + 9e76993679. gate-host.py `groups`
+- GATE SPLIT QUEUED bc0021c2 (12-10 05:2x; worktree bool-gatesplit, rm once landed): 54e8346741 + 9e76993679. gate-host.py `groups`
   (bool parity heavy [knurls on >= 48 GB]), `run --part GROUP|suite|shells|verdict`; group results
   <RKEY>-replay-<g>.tsv, the verdict joins them (and caches the whole file); a missing group/suite = FAIL. gate.sh:
   part()/sides(): one ticket per group per side, the suite per side, shells+timing; verdict outside the slot; --main
   too. Measured on vibe2 4x1 (12-09): bool 17, parity 20, heavy 3, suite 26 min a side. Offline join test = old
   verdict. First real run = the next gate. Nightly kall still one ticket.
 - THEN: the stack lands together (land.sh from bool-1223fix) if the gate is green but for the shells. bool-1223fix is
-  now 5cedf8f01a (the gated stack, par included) + f7c9ce468b = the 1703 class fix 32cf9f42 (its land FAILED 12-09
+  now 5cedf8f01a (the gated stack, par included) + 338f6618c0 = the 1703 class fix 32cf9f42 (its land FAILED 12-09
   06:14, e2e.rs rebase conflict; lead 12-10: fold into the stack) with its e2e repinned to live2's dialog numbers
-  (amended in once the test passes on vibex9: unit bool-t1703p -> /root/bool-scratch/t1703p.out).
+  (amended in; passes on vibex9, both paths).
 - LIVE2 RETAKES CHECKED (12-10 03:1x, stack, both paths unless said): 897 Mirror (Add, scope part) 78861.7740/32 =
   live; Shell 2 ERROR = live; Fillet 1 ours Ok, live ERROR = TICKETS FILLET-897-LIVE-ERROR (blend, parked: ours
   succeeding is fine); Extrude 5 not like-for-like. 1703 (Remove opposite = dialog): cut 3268.7283/8, pattern
   3185.1870/13 (other sense ERROR), mirror 3132.7988/13 = live on ours; OCCT path's pattern 3132.80/14 without the
   1703 fix. shell-2732, 117, 1473 unchanged in live. Probe diff /root/bool-scratch/tmp-897-1703-probe.diff.
-- P0 WATCH (lead 02:5x): v0.4.92 NO-GO, cli-shell-gpf Shell 3 "Could not shell part with selections" (Ok v0.4.91;
-  regressed cc4074a17f..45539ae423); suspect 20f13cf5e1 (mine, boolean.cpp seed 345). qa bisects (unit qa-shellgpf ->
-  /root/qa-scratch/speed/bis0492/shellgpf.txt) and files the P0. No range commit touches the Shell's error paths: its
-  input part changed.
+- P0 SHELL-GPF-MIRROR-0492 (TICKETS, qa): 20f13cf5e1 (seed 345 cylinder merge) joins cli-shell-gpf Mirror 2's mirrored
+  cylinders (79 faces 56213.7429 vs 85 / 56213.7322); Shell 3's slab pocketing then eats the part (pocket common
+  5e-8, invalid). REVERT QUEUED 0b2f2d66 (worktree bool-revert345; lead 12-10 04:5x); qa's unit qa-cut1700 re-checks on
+  the green holding it. FIX FORWARD after the stack (lead): live merges such walls (behaviours.md request 1781), so
+  Shell must handle the merged cylinder; re-land 20f13cf5e1 + seed 345 e2e + a cli-shell-gpf pin. Recorder CLI: worktree
+  bool-gpf (main + TMP NOSHAPE_SHELL_TMPREC dump of Shell's input in shell-corpus form, shell.cpp before `Built b`),
+  release build unit bool-gpf-build -> vibex9 ~/tmp/bool/gpf/cli-rec; run qa's doc copy (probe7.py in
+  /root/bool-scratch/gpf, vibex9 ~/agents/bool-keep/gpf) with NOSHAPE_SHELL_TMPREC=<dir>, then shell_corpus_probe.
 - Pending docs: SCORE row from /root/lead-scratch/bool-share/<date>*.txt when it appears (lead 12-10: bool-share now
   every 2 days 03:10 UTC on vibe2; note "all" no longer has the k25 corpora).
 - RULE (DECISIONS 121129a82c): a removed wall is kept whole only when it is a boss wall: 2 loops, convex full turn,
