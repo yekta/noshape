@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-09 23:58 UTC. Read docs/DECISIONS.md
+Updated 2026-12-10 01:33 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -8,7 +8,20 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
-- 12-09 23:58 RESUME HERE (newest; older blocks in archive/skasm.md).
+- 12-10 01:33 RESUME HERE (newest; the 23:58 block below still holds where this one doesn't say otherwise).
+  - QUEUED a6033ac1 from skasm-glyph (7 commits; folds e94f7e16 and 0d62ef25): Symmetric (right of the axis mirrors),
+    ebe812c871 s29 fix (a circle's rim is TANGENT to a line only with the pointer within INFERENCE_PX of the line, any
+    distance past its ends; circles/arcs keep the old rule, live tc583), and a psui test of ue470 s102 (the app path
+    already gives live's constraints: ue470 closed unless the r9b replay says otherwise). Mac: scene lib 411/411, clippy clean.
+  - Seed: chunk 1 (vibe2) no flips (us172-drag-body "not run" in after: lane end, rerun it alone). Chunks 2-3 run in
+    skasm-s2b. Chunk 0: lead P0 00:4x, qa's v0.4.92 compat (vibex9 ticket 781568) first; skasm-r9c requeues once 781568
+    runs (~/.suite-slot.owner) or is gone. Then land ae95c59f7d (skasm-seed) + flips to the lead.
+  - skasm-r9b (after chunk 0's EXIT): build skasm-glyph, replay cg573 x4 + 8 Symmetric + 3 ue470 takes (r9b.log).
+  - SWEEP-210 thin side: live2 sweep-thin-side-1206 matches ours (inside on +Y, outside on -Y, Flip Wall swaps; region in
+    wallShape, as ours). No change.
+  - Asked live2 (12-10 top3): tangent to circles/arcs pointer near/far, end point vs TANGENT cut-off in px, pointer reach
+    off a line (ours 7.5 px).
+- 12-09 23:58 block.
   - QUEUED 0d62ef25 from skasm-glyph (5 commits, folds c148361d): glyph layout, sk575 centre wake, TICKETS, and the
     Symmetric fix (what_moves: the pick right of the axis start->end is mirrored, any pick order; fits all 9 live
     Symmetric takes; test in constraints_on_curves_move_the_curve_live_moves). Mac: scene 410/410, psui 1097/1097,
