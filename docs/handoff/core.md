@@ -1,24 +1,13 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (after compaction, lead 12-10 02:4x). ORDER: (c) LOFT-THIRDS test + A/B + land; then group 2 bridging (below).
- DONE 12-10: (a) Mirror dialog check: our feature_add (same std editing logic as the dialog) turns Add, scope = the part,
- for overlap AND abut, stays New when clear, as live2's live/core/mirror-dialog-op-1210/. T1 e2e::a_part_mirror_adds_
- when_its_copy_overlaps_or_touches_and_stays_new_when_clear. (b) THICKEN-CUT (both-sides edge = seam): Mac A/B 2502 =
- 2502/2681, only cpcurves Thicken 1 moved (Parts 4/5 4/4/0 = live; Part 3 6/11/6 vs 5/8/4 stays open: our two side faces
- at the seam vertex, 35.80 + 51.04 mm2, are one face in live). Both QUEUED 5945c7c0 (core-g3, carries 203cb0eb).
- Disk 12-10: 33 old core-* worktrees removed; unlanded detached work on branches keep-core-{btr,fb,tw,vlv}; WIP diffs of
- core-ch / core-uip in core-scratch/parked/. Kept: core-g3, core-mac, core-hd, core-cone, core-ld.
- (c) LOFT-THIRDS, uncommitted in core-ld (patch core-scratch/core-ld-loft-thirds-1210.patch): live's Normal-to-direction
- end field (opt-loft-continuity Loft 3) is NOT the projected chord: at u = ends and thirds of the face, dir =
- normalize((1-h) n0 + h n1), h = smoothstep(u), n0/n1 = unit projected chords at the corners; length = |chord perp t|;
- the field = the NATURAL cubic spline through those 4 vectors (knots at the thirds, which live's faces carry: u knots
- 1/3, 2/3 single). Every face to 2e-6 mm (chord rule 4.9 mm off); probes A1/A2 agree to their 1/4-Hermite fit (0.02).
- Scripts core-scratch/py/loftrule.py <json> <key> "[2,0,1]", loftdir5..12.py. Kernel: features.cpp natural_loft side
- loop: rows take knots at the thirds (thirds0/1: kind 2, straight condition section, cubic, non-rational, not periodic),
- `thirds` lambda builds the field, clamp kind 2 uses it. Curved condition sections keep the chord (no live data: a
- single circle edge would give n0 = n1). T1 kernel_robustness::loft_tangent_and_normal_to_a_leaning_direction_as_live
- (Loft 3 1859.013357, tol 31 mm3) was running on vibex9 (fresh core-ld target): tighten the tol to the new value, run
- the full Mac A/B (copy features.cpp into core-mac, .common-base -> use a features base copy), land if no doc drops.
- Earlier this session (12-10 01:22 UTC): Lead 12-10 01:0x: (1) P1 Mirror seed 897: NO FIX (as 117): live2 built Mirror by REST,
+RESUME HERE (after compaction, 12-10 03:19 UTC). ORDER: group 2 bridging (waits on live2's revolve capture, asked
+ the lead 03:0x) / approximateSpline knots (below); then rest of group 3, groups 4 and 6.
+ DONE 12-10: (a) Mirror dialog parity + T1 e2e (QUEUED 5945c7c0, core-g3, with the THICKEN-CUT both-sides seam rule:
+ Mac A/B 2502 = 2502, cpcurves Thicken 1 Parts 4/5 = live; Part 3 6/11/6 vs 5/8/4 open: our two side faces at the seam
+ vertex, 35.80 + 51.04 mm2, are one face in live). (c) LOFT-THIRDS QUEUED a473ed0c (core-ld 324bac0f8b): live's
+ Normal-to-direction end field = natural cubic spline through 4 samples (ends, thirds: dir = normalize((1-h) n0 + h n1),
+ h smoothstep, length |chord perp t|), only for a straight condition section; Loft 3 1859.366 vs live 1859.013 (T1 tol
+ 1.5); Mac A/B 2502 -> 2503/2681 (opt-loft-continuity 11 -> 12/13), no drops. Disk: 33 old worktrees removed (branches
+ keep-core-{btr,fb,tw,vlv}, WIP diffs core-scratch/parked/). Kept: core-g3, core-mac, core-hd, core-cone, core-ld.
  which skips std mirrorEditLogic -> booleanStepEditLogic (a copy hitting exactly one solid -> ADD, scope that body; ours'
  copy overlaps: 78928 < 2 x 45673). REQUESTS 12-10 01:11 asks live2 for a dialog take (live/core/mirror-dialog-op-1210/).
  (2) live2's 3D-path sweep surface (REQUESTS 12-06 07:29, MANUALBLEND-SWEEP1-FIT follow-up): cpcurves Sweep 6, circle along
@@ -36,16 +25,18 @@ RESUME HERE (after compaction, lead 12-10 02:4x). ORDER: (c) LOFT-THIRDS test + 
  a guided loft of two coaxial circles whose straight guides lie on their cone = the unguided cone loft (es233-loft3: r30,
  9.46 deg, 9554.78 mm2, 3 faces; T1 features_a::a_loft_of_coaxial_circles_guided_along_its_cone_is_a_cone); psui replays s38.
  GROUP 2 (curves), live2's answers in (lead 12-10 01:0x):
- - pipe "Bridging curve - Top": live2 12-10 (live/core/bridging-1210/): saved G3/G3, flip1 false, flip2 TRUE,
-   side2Magnitude 0.238702, endEdgeParameter 0.9038, CONTROL_POINTS, bias 0.5; result deg 7, 8 poles, one Bezier span,
-   |C'(0)| 38.6689, |C'(1)| 9.2105 (0.2387 x 38.59), z max 20.470, arc length 29.878. KEY: endEdgeParameter 0.9038 is
-   measured from JGd's BOTTOM, against the edge's own direction (JGd runs top->bottom, as ours); with flip2 true C'(1) =
-   +z, opposite JGd's tangent. Ours (z max 21.83, L 29.311) likely takes the edge parameter or the flip along the edge's
-   direction: check std bridgingCurve's side-2 frame in our host (evaluate.rs curve_frame, getDataForSideNoFace).
- - approximateSpline (live/core/approx-poles-1210/, from live's STEP): Edit curve 2 deg 3, 6 poles, knots .403286/.675706,
-   deviation 0.404 mm; cov2 Curve 5 deg 3, 15 poles, symmetric knots, deviation 0.0124 mm. Both hit the pole cap: live
-   stops at the cap instead of reaching the tolerance. Next: make evaluate.rs approximate_spline at the cap fit like live
-   (compare our knots/poles to live's at 6 / 15 poles).
+ - pipe "Bridging curve - Top" (live/core/bridging-1210/): CAUSE FOUND. Body is a 180 deg SURFACE revolve (half
+   circles); JGd = its END copy of the profile at -x. Live's JGd runs bottom->top (refs.jsonl start/end, the saved edge
+   parameter; live2's tessellation order misleads), ours top->bottom (k::revolve copies the profile's way; the sketch
+   spline HJZM runs top->bottom in both). Probe reversing the -x copies (patch core-scratch/core-ld-seamrev-probe-1210.patch,
+   env NOSHAPE_TMP_REV, NOT for landing): our poles = live's to 0.015 mm. Asked the lead (03:0x) for a live2 capture:
+   180 deg revolve surface + solid, line + spline drawn both ways, start/end copy evEdgeTangentLine at 0, arcs' ways.
+   Then: reverse the end copies in revolve.rs (as extrude's drawn_edge_directions), A/B, land.
+ - approximateSpline at the pole cap (live/core/approx-poles-1210/; notes core-scratch/approx-findings-1210.md, scripts
+   core-scratch/py/approx*.py): live's poles = our least squares at LIVE'S KNOTS (0.0008 / 0.0016 mm); only the knots
+   differ. Live's knots are equally spaced in the integral of a curvature density (Curve 5: 1 per 0.110306 on the lines,
+   per 0.05137 on the r10 arc, ratio 2.147); 2-param families of k fit Curve 2 but predict 1.7-1.8 for Curve 5. Not
+   knot optimisation, not insertion at the max error. Next: more families, or a live2 chain line+arc r5/10/20, caps 8/15.
  Probe: core-mac .bc.sh ["<feature>"] prints wire bodies (ends, mid, L, tangents, poles) after a feature (regen_profile
   tmpdbg_faces_after_feature, wire block uncommitted). Mac slots often held by psui/skasm: a run can queue 30+ min.
  NEXT while live2 works (lead 12-10 00:0x; from the 12-09 survey: 151/189 docs, 2487/2681 features, 38 first differences).
