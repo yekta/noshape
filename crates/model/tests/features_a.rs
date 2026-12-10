@@ -739,6 +739,47 @@ fn loft_end_conditions_as_live() {
     assert!(bad.borrow().is_empty(), "{:?}", bad.borrow());
 }
 
+/// Live core loft-t2p-1210 (c2-cov2-transform...draft-loft's "Loft tangent to profile normal direction"): □20 on Top to
+/// a circle R8 30 mm up, Tangent to profile at the square, Normal direction (Top) at the circle, and each end Free in
+/// turn: a side face per square edge (6/12/8) whatever the ends, though the sides meet tangent at the square's corners
+/// at both ends. (Live's sides have one double interior v knot ours don't yet: volumes within 1 %.)
+#[test]
+fn loft_square_tangent_to_profile_to_circle_keeps_a_side_per_edge_as_live() {
+    let run = |start: &str, end: &str| -> (usize, usize, f64) {
+        let mut t = T::new();
+        let s1 = t.sketch(Reference::Plane(DatumPlane::Top), rect(-0.01, -0.01, 0.01, 0.01));
+        let pl = t.add("cPlane", &[("entities", q(vec![Reference::Plane(DatumPlane::Top)])), ("cplaneType", en("OFFSET")), ("offset", e("30 mm"))]);
+        let mut sk = noshape_sketch::Sketch::new();
+        sk.add_circle(DVec2::ZERO, 0.008);
+        let s2 = t.sketch(Reference::FeaturePlane(pl), sk);
+        let item = |r: Reference| {
+            let mut v = ParamValues::default();
+            v.set("sheetProfileEntities", q(vec![r]));
+            v
+        };
+        let (r1, r2) = (t.regions(s1)[0].clone(), t.regions(s2)[0].clone());
+        t.add(
+            "loft",
+            &[
+                ("sheetProfilesArray", ParamValue::Array(vec![item(r1), item(r2)])),
+                ("startCondition", en(start)),
+                ("startMagnitude", e("1")),
+                ("endCondition", en(end)),
+                ("endMagnitude", e("1")),
+                ("endDirection", q(vec![Reference::Plane(DatumPlane::Top)])),
+            ],
+        );
+        let res = t.ok();
+        let shape = &res.context.bodies[0].shape;
+        (shape.count(noshape_kernel::ShapeType::Face), shape.edges().len(), total_volume(&res.context) * 1e9)
+    };
+    for (start, end, live) in [("TANGENT_TO_PROFILE", "NORMAL_DIRECTION", 8878.2043), ("TANGENT_TO_PROFILE", "DEFAULT", 8123.8296), ("DEFAULT", "NORMAL_DIRECTION", 9671.0894)] {
+        let (faces, edges, volume) = run(start, end);
+        assert_eq!((faces, edges), (6, 12), "{start} -> {end}");
+        assert!((volume - live).abs() < 0.01 * live, "{start} -> {end}: {volume} mm³, live {live}");
+    }
+}
+
 /// Live "psb (10-24 f) loft path": □20 on Top to □20 on a plane x 40
 /// (centred at z 40), along a quarter arc R40 from the origin: the loft runs
 /// through Section count sections (5: 25100.80, 10: 25128.64; the exact

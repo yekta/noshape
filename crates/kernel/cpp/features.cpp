@@ -5453,11 +5453,16 @@ static bool merge_tangent_sides(const TopoDS_Shape& loft, TopoDS_Shape& result, 
     for (int k = 1; inner_sections && k <= A.s->NbVKnots(); ++k)
       if (const double v = A.s->VKnot(k); v > A.v0 + 1e-9 * (A.v1 - A.v0) && v < A.v1 - 1e-9 * (A.v1 - A.v0))
         at.push_back(v);
+    // The sections smooth there too (their tangents along u the same): live's c2-cov2-transform...draft-loft Part 43, a
+    // square Tangent to profile to a circle, has the same normals either side of each corner at the square but keeps a
+    // side per edge (6/12/8).
     bool smooth = true;
-    for (const double v : at)
+    for (size_t i = 0; i < at.size(); ++i)
     {
-      GeomLProp_SLProps pa(A.s, A.u1, v, 1, 1e-12), pb(B.s, B.u0, v, 1, 1e-12);
+      GeomLProp_SLProps pa(A.s, A.u1, at[i], 1, 1e-12), pb(B.s, B.u0, at[i], 1, 1e-12);
       smooth = smooth && pa.IsNormalDefined() && pb.IsNormalDefined() && pa.Normal().Angle(pb.Normal()) < 1e-6;
+      const gp_Vec ta = pa.D1U(), tb = pb.D1U();
+      smooth = smooth && (i >= 2 || (ta.Magnitude() > 1e-12 && tb.Magnitude() > 1e-12 && ta.Angle(tb) < 1e-6));
     }
     if (!smooth || next[(size_t)a] != 0 || prev[(size_t)b] != 0)
       continue;
