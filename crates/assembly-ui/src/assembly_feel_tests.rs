@@ -1035,6 +1035,28 @@ fn select_other_reaches_an_edge_to_8_px_and_its_face_to_11(cx: &mut TestAppConte
     }
 }
 
+/// Live reach-px-1119 ("start two-blocks asm", full-page shots): a part's silhouette edge over the background lights
+/// from 5 px, not 6, and lets go at 6 on the way back out (no hold), as in a Part Studio.
+#[gpui::test]
+fn a_silhouette_edge_lights_from_5_px_with_no_hold(cx: &mut TestAppContext) {
+    use crate::scene_builder::PickKind;
+    let Some(_gpu) = gpu_pointer() else { return };
+    let (window, view) = mated_blocks(cx, "edge-reach");
+    let (lo, hi) = screen_box(cx, &view, "Part 1 <1>");
+    let (lo2, hi2) = screen_box(cx, &view, "Part 2 <1>");
+    let mid = (lo.y + hi.y) / 2.;
+    // The side whose 20 px outside is clear of Part 2.
+    let clear = |x: f64| !(lo2.x - 1. ..=hi2.x + 1.).contains(&x) || !(lo2.y..=hi2.y).contains(&mid);
+    let (edge, out) = if clear(lo.x - 20.) && clear(lo.x - 1.) { (lo.x, -1.) } else { (hi.x, 1.) };
+    let mut seen = Vec::new();
+    for off in [20., 6., 4.5, 6., 20.] {
+        move_to(cx, window, &view, DVec2::new(edge + out * off, mid));
+        seen.push((off, cx.update(|cx| view.read(cx).hover.as_ref().map(|t| t.kind))));
+    }
+    let want: Vec<(f64, Option<PickKind>)> = [(20., None), (6., None), (4.5, Some(PickKind::Edge)), (6., None), (20., None)].into();
+    assert_eq!(seen, want, "(px off the edge, lit) going in and back out");
+}
+
 /// Live sel-gestures-1122 asm-16 (qa FEEL-ASM-SELECT-OTHER-FACE): Select other on a selected face, its triad up, lists
 /// "Face of Part 1 <1>" then the part.
 #[gpui::test]
