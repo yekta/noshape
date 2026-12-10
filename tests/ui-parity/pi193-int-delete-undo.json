@@ -4,6 +4,20 @@
  "area": "sketch",
  "source": "live: depth batch 193 (sketch Pierce/Intersection, 4), 2026-12-05",
  "start": "empty",
+ "live_defects": [
+  {
+   "steps": [
+    [
+     37,
+     39
+    ]
+   ],
+   "keys": [
+    "tooltip"
+   ],
+   "why": "The Front row's tooltip: ours shows it 80 ms after the pointer rests on the row (live's row tooltip delay, interaction-feel 'Hover: the row tooltip', 65-100 ms) and drops it when the pointer leaves for Show constraints; this take's live shows nothing for 3.3 s after the row click (the sketch plane pick's latency) and then 'Front' a state late. The same tooltip, text and delay; only the take's timing differs (lead 12-10)."
+  }
+ ],
  "steps": [
   {
    "do": "click",
