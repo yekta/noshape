@@ -8,6 +8,11 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
+- 12-10 22:3x rp3 (build BEFORE the new-sketch-row fix): 7/12, 411/504 (was 340/383 on 8). used-line now s38
+  (selection 1 vs 0), face-edge s34 (Make transparent dialog vs Sketch 2), used-edge s12 = expected until a rebuild
+  (the fix is in 4c25b307), hover-construction s27 = GLYPH-ISO. NEW: sketch-hover-face s11 entities live 1 / ours 2:
+  the EDGE-WAKE perpendicular makes ours USE the edge (needs_woken_edge adds an external line); live's PERPENDICULAR
+  refers to the edge without a sketch entity. Check what live's state lists, then don't count / don't add it. FIRST.
 - 12-10 22:2x: everything below QUEUED as 4c25b307 (stack with 527f1fbd); Mac model-core 24 / scene 380 / psui 78
   green. Next: GLYPH-ISO fix; read the 12-take replay (~/tmp/skasm/rp3.log, vibe2 rp3).
 - 12-10 21:57 RESUME HERE (newest; the 21:42 block below holds where this doesn't say).
