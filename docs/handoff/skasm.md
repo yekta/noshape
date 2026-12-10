@@ -8,21 +8,24 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
-- 12-10 19:32 RESUME HERE (newest; the 17:57 block below holds where this doesn't say).
+- 12-10 20:36 RESUME HERE (newest; the 17:57 block below holds where this doesn't say).
   - QUEUED c963ae27 (skasm-mac, folds 907b3c10): fixes 1-3 (sk547 s25 Line start midpoint POINT with the line; sk547
-    s37 Trim drops a selection only when the pointer comes onto a curve; es564 s43 region pick drops a dimension). Tests
-    a_line_start_aligned_with_a_woken_midpoint…, trim_drops_the_selection_at_the_first_hover_over_a_curve,
-    delete_with_a_glyph_or_dimension_selected_removes_only_that. Mac sketch_mode 379 pass. The walk (f5ec7353) is on main.
-  - IN skasm-mac, UNCOMMITTED: fix 4 hover-face s6 (square_to_woken_level_edge: a woken plumb/level model edge turns the
-    Line's H/V into PERPENDICULAR to WOKEN_EDGE; test a_line_square_to_a_woken_plumb_model_edge_is_perpendicular; Mac
-    sketch_mode pass; hunks also in ~/tmp/skasm/sm-face.diff). Plus SCRATCH XTRACE eprintlns (scene tool_up; part-studio-ui
-    sketch.rs before "if tool_now == Some(Tool::Select) && hovered.is_none()") for s27: REMOVE before commit.
-  - Replay: vibe2 build of skasm-mac (queued behind bool's release build), then `ssh vibe2 'bash ~/tmp/skasm/rp2t.sh'`
-    (8 takes: hover-face, sk547, es564, hs442-presel-trim, hover-construction, hover-dimension, cg573-stack,
-    cn163-sym-lines). hover-face s6 MATCH → commit fix 4 alone + land.sh.
-  - hover-construction s27: live's click on selected line JFB (JFB, JFF + plane Front selected) keeps JFF + plane; ours
-    keeps only the plane. A scene-level repro keeps the other line: the drop is app-side (trace above, rebuild needed).
-  - hover-spline s18: REQUESTS row SPLINE-HORIZONTAL-PAIRS filed to live2 (19:31). n-yarrow-empty already matched.
+    s37 Trim drops a selection only when the pointer comes onto a curve; es564 s43 region pick drops a dimension). The
+    walk (f5ec7353) is on main. Mac sketch_mode 379 pass.
+  - Walked replay of the c963 tree + hover-face (vibe2 ~/tmp/skasm/rp2t, 20:0x): sk547, es564, hs442-presel-trim,
+    hover-dimension, cn163-sym-lines MATCH; cg573-stack s79 (x 3.5797 live / 6.4071 ours); hover-face s6; construction s27.
+  - hover-face s6 UNCOMMITTED in skasm-mac (also ~/tmp/skasm/sm-face.diff): square_to_woken_level_edge never fires in the
+    app: the walk crosses the model edge in ONE move (snap-trace step 5: OnCurve 1 px off, next move none), so the 60 ms
+    EDGE_WAKE_REST never passes and woken_edge stays None. Live gives PERPENDICULAR: either live wakes on a pass or its
+    edge reach is wider (2 moves). Needs live's edge reach/rest on a walked pass; parked (don't land the rewrite as is).
+  - construction s27 CAUSE: ours' press at (10,10) (both lines + Front plane selected) lands in a constraint glyph tile of
+    line JFB (traced: DragState::Glyph constraint 3) and the glyph release drops the entity selection; live's click hits
+    the line. Line glyph rows sit off a slanted iso line along screen x (sketch.rs `line_side` branch, -10 - 11(n-1) +
+    22k): a 2-glyph row reaches the line. REQUESTS GLYPH-ROW-ISO-SELECTED (20:34) asks live2 for the tile rects.
+  - hover-spline s18: REQUESTS SPLINE-HORIZONTAL-PAIRS (19:31). n-yarrow-empty already matched.
+  - Next: cg573-stack s79; the two REQUESTS answers; replays: `ssh vibe2 'bash ~/tmp/skasm/rp2t.sh'` (T= inside), build
+    `NOSHAPE_RB_HOST=vibe2 tools/tiers/rb.sh cargo build -p noshape` from skasm-mac (TOUCH edited files first: rb.sh
+    kept old mtimes once and the build was a no-op).
 - 12-10 17:57 (older; the 19:25 block above wins where they differ).
   - QUEUED 6437a5cf (skasm-mac): ue470 fix (closing level onto the start's model edge stays HORIZONTAL) + tr171 fix
     (the Transform square takes a press anywhere on it + 3 px: ours missed live's press by 1.3 px; the triad sits on the
