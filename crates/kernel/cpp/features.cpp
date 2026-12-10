@@ -3726,6 +3726,26 @@ static bool natural_loft(const TopoDS_Shape& loft, std::vector<TopoDS_Wire> wire
     const TopoDS_Face& f = sd.face;
     const double       u0 = sd.u0, u1 = sd.u1, v0 = sd.v0, v1 = sd.v1;
     auto&              rows = sd.rows;
+    auto straight = [&](const occ::handle<Geom_BSplineCurve>& c) {
+      const gp_Pnt a = c->Pole(1), b = c->Pole(c->NbPoles());
+      const gp_Lin line(a, gp_Vec(a, b).Magnitude() > 0 ? gp_Dir(gp_Vec(a, b)) : gp_Dir(0, 0, 1));
+      for (int i = 2; i < c->NbPoles(); ++i)
+        if (line.Distance(c->Pole(i)) > 1e-9 * (1 + a.Distance(b)))
+          return false;
+      return true;
+    };
+    // Normal to direction from a straight section: its field (`thirds` below) is a spline with knots at the thirds,
+    // which the rows take, as live's faces do.
+    const bool thirds0 = ends.start == 2 && !periodic && !rows[0]->IsRational() && rows[0]->Degree() == 3 && straight(rows[0]);
+    const bool thirds1 = ends.end == 2 && !periodic && !rows[0]->IsRational() && rows[0]->Degree() == 3 && straight(rows[n - 1]);
+    if (thirds0 || thirds1)
+    {
+      NCollection_Array1<double> k(1, 2);
+      NCollection_Array1<int>    m(1, 2);
+      k(1) = u0 + (u1 - u0) / 3, k(2) = u0 + 2 * (u1 - u0) / 3, m(1) = m(2) = 1;
+      for (auto& r : rows)
+        r->InsertKnots(k, m, Precision::PConfusion(), false);
+    }
     auto corner = [&](int a, int b, const gp_Vec& nrm, double u) {
       const gp_Vec d(rows[a]->Value(u), rows[b]->Value(u));
       return 0.9 * std::abs(d.Dot(nrm)) + 0.1 * d.Magnitude();
@@ -3794,14 +3814,6 @@ static bool natural_loft(const TopoDS_Shape& loft, std::vector<TopoDS_Wire> wire
     // The condition's own section straight (a square's side): the corner rule above, as live's faces of degree 1 along
     // it (10-24, 2276 (A)); curved: per pole column (2276 (G), and 2318's impeller face from a curved section to a
     // straight one, each row to 1e-3 mm).
-    auto straight = [&](const occ::handle<Geom_BSplineCurve>& c) {
-      const gp_Pnt a = c->Pole(1), b = c->Pole(c->NbPoles());
-      const gp_Lin line(a, gp_Vec(a, b).Magnitude() > 0 ? gp_Dir(gp_Vec(a, b)) : gp_Dir(0, 0, 1));
-      for (int i = 2; i < c->NbPoles(); ++i)
-        if (line.Distance(c->Pole(i)) > 1e-9 * (1 + a.Distance(b)))
-          return false;
-      return true;
-    };
     // Column by column: (x, y, z) or homogeneous (w x, w y, w z, w) with equal weights.
     const int  nu = rows[0]->NbPoles();
     const bool homogeneous = rows[0]->IsRational();
@@ -3828,6 +3840,61 @@ static bool natural_loft(const TopoDS_Shape& loft, std::vector<TopoDS_Wire> wire
       BSplCLib::Interpolate(deg, flat, g, contact, 1, poles[0], bad);
       return bad ? f : poles;
     };
+    // Normal to direction from a straight section: live's field along it is a natural cubic spline in u through its
+    // values at the ends and the thirds, each the projected chord's length along the corners' unit directions blended
+    // by the smoothstep (c2-opt-loft-continuity Loft 3: every face to 2e-6 mm; the projected chord was up to 4.9 mm
+    // off mid-face). Its poles on the rows' knots, through it at their Greville parameters.
+    auto thirds = [&](int a, int b, const gp_Vec& nrm) {
+      std::vector<gp_Vec> out;
+      auto                pc = [&](double u) {
+        const gp_Vec c(rows[a]->Value(u), rows[b]->Value(u));
+        return c - nrm * c.Dot(nrm);
+      };
+      const gp_Vec c0 = pc(u0), c1 = pc(u1);
+      if (c0.Magnitude() < 1e-12 || c1.Magnitude() < 1e-12)
+        return out;
+      const gp_Vec e0 = c0.Normalized(), e1 = c1.Normalized();
+      gp_Vec       V[4];
+      for (int k = 0; k < 4; ++k)
+      {
+        const double x = k / 3.0, h = x * x * (3 - 2 * x);
+        const gp_Vec d = e0 * (1 - h) + e1 * h;
+        if (d.Magnitude() < 1e-9)
+          return out;
+        V[k] = d.Normalized() * pc(u0 + (u1 - u0) * x).Magnitude();
+      }
+      // Natural ends: the second derivatives (times the span squared) at the thirds, the end slopes (times the span).
+      const gp_Vec A = (V[0] - V[1] * 2 + V[2]) * 6, B = (V[1] - V[2] * 2 + V[3]) * 6;
+      const gp_Vec m1 = (A * 4 - B) / 15, m2 = (B * 4 - A) / 15;
+      const gp_Vec s0 = V[1] - V[0] - m1 / 6, s3 = V[3] - V[2] + m2 / 6;
+      const gp_Vec P[6] = {V[0], V[0] + s0 / 3, V[0] + s0, V[3] - s3, V[3] - s3 / 3, V[3]};
+      NCollection_Array1<gp_Pnt> cp(1, 6);
+      for (int i = 0; i < 6; ++i)
+        cp(i + 1) = gp_Pnt(P[i].XYZ());
+      NCollection_Array1<double> ck(1, 4);
+      NCollection_Array1<int>    cm(1, 4);
+      ck(1) = u0, ck(2) = u0 + (u1 - u0) / 3, ck(3) = u0 + 2 * (u1 - u0) / 3, ck(4) = u1;
+      cm(1) = cm(4) = 4, cm(2) = cm(3) = 1;
+      const Geom_BSplineCurve field(cp, ck, cm, 3);
+      std::vector<double>        poles((size_t)(3 * nu));
+      NCollection_Array1<double> g(1, nu);
+      NCollection_Array1<int>    contact(1, nu);
+      for (int j = 1; j <= nu; ++j)
+      {
+        g(j) = greville(j), contact(j) = 0;
+        const gp_Pnt p = field.Value(g(j));
+        poles[(size_t)(3 * j - 3)] = p.X(), poles[(size_t)(3 * j - 2)] = p.Y(), poles[(size_t)(3 * j - 1)] = p.Z();
+      }
+      int bad = 0;
+      BSplCLib::Interpolate(deg, flat, g, contact, 3, poles[0], bad);
+      if (bad)
+        return out;
+      for (int j = 0; j < nu; ++j)
+        out.emplace_back(poles[(size_t)(3 * j)], poles[(size_t)(3 * j + 1)], poles[(size_t)(3 * j + 2)]);
+      return out;
+    };
+    const std::vector<gp_Vec> across0 = thirds0 ? thirds(0, 1, nrm0) : std::vector<gp_Vec>();
+    const std::vector<gp_Vec> across1 = thirds1 ? thirds(n - 1, n - 2, nrm1) : std::vector<gp_Vec>();
     const std::vector<double> step0 = ks == 1 || ks == 3 ? steps(0, 1, nrm0, dir0) : std::vector<double>();
     const std::vector<double> step1 = ke == 1 || ke == 3 ? steps(n - 1, n - 2, nrm1, dir1) : std::vector<double>();
     std::vector<double> t(n);
@@ -3866,6 +3933,8 @@ static bool natural_loft(const TopoDS_Shape& loft, std::vector<TopoDS_Wire> wire
         }
         else if (kind == 1)
           v = nrm * (mag * (r0 + (r1 - r0) * step(j)));
+        else if (const auto& across = a == 0 ? across0 : across1; !across.empty())
+          v = across[(size_t)j - 1] * (mag * (a < b ? 1 : -1));
         else
         {
           const double wa = R[a][3], wb = R[b][3];

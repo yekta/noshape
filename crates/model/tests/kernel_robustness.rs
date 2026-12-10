@@ -2954,7 +2954,7 @@ fn loft_tangent_and_normal_to_a_leaning_direction_as_live() {
     let a = region(&mut t, Reference::Plane(DatumPlane::Top), top_sketch(None, Some((100.0, 10.0))));
     let b = region(&mut t, p, top_sketch(Some((110.0, 10.0)), None));
     let v3 = loft(&mut t, a, b, ("TANGENT_DIRECTION", Reference::Plane(DatumPlane::Top)), ("NORMAL_DIRECTION", "2", lean));
-    assert!((v3 - 1859.013357).abs() < 31.0, "Loft 3: {v3} mm³, live 1859.013357");
+    assert!((v3 - 1859.013357).abs() < 1.5, "Loft 3: {v3} mm³, live 1859.013357");
 }
 
 /// qa4 r5 CHAMFER-OVERFLOW (live "v3 Session 8"): a chamfer on a top edge
