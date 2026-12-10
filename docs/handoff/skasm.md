@@ -8,6 +8,17 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
+- 12-10 14:20 RESUME HERE (newest; the 13:xx block below still holds).
+  - Walk A/B (units skasm-walk9 / skasm-walk2 running; local wait was on "^EXIT" in both walk logs): 13:48 chunks 0 1 3 5
+    done. PASS flips (sketch): sk550-trim-wide-drag, cp465p-as-is, cp465p-hover-963-300; FAIL flips: none. Still failing
+    but changed: sk547-trim-hover-selected (s37 -> s25), es564-dim-click-empty (s47 -> s43, 47 -> 53/57). When both logs
+    have EXIT: `python3 ~/tmp/skasm/flips.py ~/tmp/skasm/walk-vibe2.log ~/tmp/skasm/walk-vibex9.log`, report flips per area
+    to the lead, one line each to psui and qa (ids from roster), look at sk547/es564, then land 20e0810e20 from skasm-repin
+    (git checkout the sk28/sk36 take files unless a66d83b8 landed them; rm tools/ui-parity/run_main.py) with the PASS
+    flips in SCORE. Then ue470 + tr171-default-yarrow-empty traces alone (one slot ticket).
+  - NEXT after the A/B (lead 12-10 14:0x): sketch coverage vs live's universe is 116/156 (74.4 %, live2 2f11b832).
+    Gap list: live/coverage/universe-gaps-1210.md (40 items). For each: does ours have the item at all? Missing = product
+    gaps to build; the rest only need live2 recordings. Take the missing ones, most-used first.
 - 12-10 13:16 RESUME HERE (newest; the blocks below still hold where this doesn't say).
   - QUEUED 463dda62 = ae95c59f7d seed (no flips chunks 0-3; not run at lane ends: us172-drag-body, un414-inch-sketch-dim-new,
     us162-q-mode, ue470-width-80, us189-q-twice: rerun alone).
