@@ -92,6 +92,10 @@ const LIVE_VOLUME_ALLOWANCES: &[LiveReading] = &[
     // corners, exactly 64.4·34.4 − (4 − π)·10.8² = 2115.23537 mm² (ours); live's r 10.8 arcs over-run a quarter turn by
     // 0.06-0.11 µm (16.96466-16.96471 mm long), so its evArea reads 2115.24024, and Part 14 0.005 mm² above ours.
     LiveReading { doc: "c2-genesis-trunk-hanger", from_feature: "Fill 2", part: "Part 14", volume_above: 0.0, volume_below: 0.0, area_above: 0.0, area_below: 0.006, centroid: 0.0 },
+    // core 12-10: Sweep 2 sweeps the 10 x 6 mm rectangle 60 mm up a line, 2 turns, scaled 1 to 0.5: exactly 60 * 60 * 7 / 12
+    // = 2100 mm³ (ours 2100.000036), whatever the twist. Live's side faces are SPLINE fits ~1.4 µm inside: 496.5503 and
+    // 280.7413 mm² each against the exact twisted 496.827 / 280.890, so Part 2 reads 2097.840476 mm³.
+    LiveReading { doc: "c2-opt-sweep-twist-scale", from_feature: "Sweep 2", part: "Part 2", volume_above: 2.17, volume_below: 0.0, area_above: 0.0, area_below: 0.0, centroid: 0.0 },
 ];
 
 /// Live's own scatter in a document, derived from two of its readings of one quantity that disagree (PARITY-SUITES.md):
@@ -231,6 +235,13 @@ const LIVE_SLIVER_EDGES: &[LiveSliverEdges] = &[
     // second edge; ours, the exact intersection, runs into the cylinder end's vertex. Faces and volume as live; referenced
     // by no later feature; live keeps both to the end (Loft 5).
     LiveSliverEdges { doc: "c2-loft-paths-guides", from_feature: "Mirror 1", part: "Part 1", edges: 2, vertices: 2 },
+    // core 12-10: Sweep 5's thin r 16-17 mm tube starts on the pipe's end ring and fuses with it; live leaves two vertices
+    // on the joint's r 16 circle (x -18.72, at 0° and 201° about the pipe's axis: JgJ 44.307 + JgF 56.187 mm = the one
+    // closed circle, ours), the r 17 circle whole. Faces and volume as live; referenced by no later feature. Split 3's
+    // window cuts that circle open, so from there the two vertices make two edges more, not one; live keeps them to the
+    // end.
+    LiveSliverEdges { doc: "c2-surf-workshop-cpcurves", from_feature: "Sweep 5", part: "Part 2", edges: 1, vertices: 2 },
+    LiveSliverEdges { doc: "c2-surf-workshop-cpcurves", from_feature: "Split 3", part: "Part 2", edges: 1, vertices: 0 },
 ];
 
 /// Imports live fails on a good file (PARITY-SUITES.md "Live's failed imports"; lead 11-17, parity, not shortcomings): in a
