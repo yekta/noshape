@@ -282,6 +282,8 @@ fn rows() -> Vec<Row> {
             let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
             vcx.simulate_event(gpui_kit::MouseMoveEvent { position: at, pressed_button: None, modifiers: Modifiers::default() });
             vcx.simulate_event(gpui_kit::MouseDownEvent { button: gpui_kit::MouseButton::Left, position: at, modifiers: Modifiers::default(), click_count: 1, first_mouse: false });
+            // The first move 2.5 px out only arms the drag (live ad401-3px-one).
+            vcx.simulate_event(gpui_kit::MouseMoveEvent { position: gpui_kit::point(at.x + px((along.x * 3.0) as f32), at.y + px((along.y * 3.0) as f32)), pressed_button: Some(gpui_kit::MouseButton::Left), modifiers: Modifiers::default() });
             let mut seen = Vec::new();
             for k in 1..=4 {
                 let p = gpui_kit::point(at.x + px((along.x * 7.0 * k as f64) as f32), at.y + px((along.y * 7.0 * k as f64) as f32));
@@ -379,6 +381,8 @@ fn rows() -> Vec<Row> {
             let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
             vcx.simulate_event(gpui_kit::MouseMoveEvent { position: at, pressed_button: None, modifiers: Modifiers::default() });
             vcx.simulate_event(gpui_kit::MouseDownEvent { button: gpui_kit::MouseButton::Left, position: at, modifiers: Modifiers::default(), click_count: 1, first_mouse: false });
+            // The first move 2.5 px out only arms the drag (live ad401-3px-one).
+            vcx.simulate_event(gpui_kit::MouseMoveEvent { position: gpui_kit::point(at.x + px((along.x * 3.0) as f32), at.y + px((along.y * 3.0) as f32)), pressed_button: Some(gpui_kit::MouseButton::Left), modifiers: Modifiers::default() });
             let mut during = Vec::new();
             let mut last = at;
             for k in 1..=6 {
@@ -3254,6 +3258,8 @@ fn an_arrow_drag_writes_its_field_and_undoes_in_one_step(cx: &mut TestAppContext
     let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
     vcx.simulate_event(gpui_kit::MouseMoveEvent { position: at, pressed_button: None, modifiers: Modifiers::default() });
     vcx.simulate_event(gpui_kit::MouseDownEvent { button: gpui_kit::MouseButton::Left, position: at, modifiers: Modifiers::default(), click_count: 1, first_mouse: false });
+    // The first move 2.5 px out only arms the drag (live ad401-3px-one).
+    vcx.simulate_event(gpui_kit::MouseMoveEvent { position: to(3.), pressed_button: Some(gpui_kit::MouseButton::Left), modifiers: Modifiers::default() });
     let mut shown = Vec::new();
     for d in [10., 20., 40.] {
         gpui_kit::VisualTestContext::from_window(window, cx).simulate_event(gpui_kit::MouseMoveEvent { position: to(d), pressed_button: Some(gpui_kit::MouseButton::Left), modifiers: Modifiers::default() });
