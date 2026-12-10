@@ -3131,6 +3131,39 @@ fn parting_line_draft_sides_as_live() {
     }
 }
 
+/// A Two sided parting line Draft on the 40 × 30 × 10 block's bottom front edge, pull up (psui DR99): the bottom
+/// face is square to the pull (live fails, DRAFT_FAILED), so only the front face drafts, by the second angle (std:
+/// faces along the pull take `secondAngle`, 3° by default), widening upward: 12000 + ½·40·10·10·tan 3° mm³, six
+/// faces, one bottom.
+#[test]
+fn two_sided_parting_draft_beside_a_face_square_to_the_pull() {
+    let mut s = Studio::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    polyline(&mut sk, &[(0.0, 0.0), (40.0, 0.0), (40.0, 30.0), (0.0, 30.0)], true);
+    let sid = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+    let region = s.region(sid);
+    s.add("extrude", move |p| {
+        p.set("entities", q(region));
+        p.set("depth", expr("10 mm"));
+    });
+    let r = s.ok();
+    let top = face_at(&r, 0, DVec3::new(mm(20.0), mm(15.0), mm(10.0)));
+    let edge = edge_near(&r, 0, DVec3::new(mm(20.0), 0.0, 0.0));
+    s.add("draft", move |p| {
+        p.set("draftFeatureType", en("PARTING_LINE"));
+        p.set("partingEdges", ParamValue::Query(vec![edge]));
+        p.set("pullDirectionEntity", ParamValue::Query(vec![top]));
+        p.set("partingLineSides", en("TWO_SIDED"));
+        p.set("angle", expr("6 deg"));
+    });
+    let r = s.ok();
+    let want = 12000.0 + 0.5 * 40.0 * 10.0 * 10.0 * 3f64.to_radians().tan();
+    assert!((volume(&r, 0) * 1e9 - want).abs() < 1e-3, "{} vs {want}", volume(&r, 0) * 1e9);
+    let faces = r.context.bodies[0].shape.faces();
+    assert_eq!(faces.len(), 6);
+    assert_eq!(faces.iter().filter(|f| f.centroid().is_ok_and(|c| c.z.abs() < 1e-9)).count(), 1, "one bottom face");
+}
+
 /// A One sided parting line Draft's manipulators as std's (audit-part-studio M8): on the 40 × 20 × 10 block's
 /// top front edge with the pull up, the front face (away from the pull) is drafted: its angle arc turns about the
 /// edge's middle (axis −X) from an inch below it, its flip arrow sits a quarter along the front face's coedge (x 10)
