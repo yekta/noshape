@@ -11,6 +11,21 @@
    }
   }
  },
+ "live_defects": [
+  {
+   "steps": [
+    [
+     25,
+     33
+    ]
+   ],
+   "keys": [
+    "dialog.titleState",
+    "features.rows.2.state"
+   ],
+   "why": "Live's Two sided parting line Draft on the block's bottom front edge fails (DRAFT_FAILED) once the edge is picked; a live failure, not a target (lead 12-10). Ours regenerates; its solid has two coincident bottom faces and the front face at 3 deg, sent to core 12-10."
+  }
+ ],
  "steps": [
   {
    "do": "key",
