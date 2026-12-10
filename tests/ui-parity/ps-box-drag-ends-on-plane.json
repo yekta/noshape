@@ -1,0 +1,69 @@
+{
+ "name": "ps-box-drag-ends-on-plane",
+ "about": "empty Part Studio, default (iso) view: a reference shot with the pointer resting on the Front plane's face at world (25, 0, 25) (no button), then the pointer away at px (400, 880) and a shot; then left button down on empty space at the lower left px (400, 880), dragged (15 moves) to the Front plane's face at world (25, 0, 25) and held 1 s: shot 'held' + the preselection/hover read; release, shot 'released' + preselection; the selection per step from the runner state. (The 12-08 feel-box-drag-over-front-plane ended on the feature list's Front row at px (89, 235), not the plane face.). Live: 1919x992 viewport; the Front plane's face point (25, 0, 25) at page (1161, 463). Reference, pointer resting there with no button: Front is preselected (JCC) and its outline turns orange (255, 198, 133; ~5400 px over the plane's outline, nothing orange inside). Box drag from (400, 880) held over that point for 1 s: no preselection (none in the page model) and no orange pixel anywhere in the graphics; the box is a translucent blue fill (208, 220, 239 over white; the plane shows through as 189, 206, 229) with a 2 px blue border (115, 150, 208 outer, 138, 168, 215 inner), covering exactly (399..1162, 462..881). After release: nothing selected (count 0, no preselection) and the screen is pixel-identical to the shot before the drag.",
+ "area": "part-studio",
+ "source": "live batch 590 (skasm 12-10 next3: circle rim TANGENT reach at the touch point along the rim and across it, Center point arc start on a line; qa 12-10 02:41 FEEL-PS-BOX-DRAG-HOVER; psui 12-10 top3: Line walk-in from E, Circle/Corner rectangle first click near E, Line diagonal jump), 2026-12-10",
+ "start": "empty",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "hover-ref"
+  },
+  {
+   "do": "shot",
+   "name": "before"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "px": [
+     400,
+     880
+    ]
+   },
+   "to": {
+    "world": [
+     25,
+     0,
+     25
+    ]
+   },
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "released"
+  }
+ ],
+ "config_files": {
+  "sketch-options.json": {
+   "show_constraints": false,
+   "show_expressions": false,
+   "show_errors": true,
+   "auto_normal_view": false
+  }
+ }
+}

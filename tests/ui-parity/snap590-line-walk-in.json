@@ -1,0 +1,113 @@
+{
+ "name": "snap590-line-walk-in",
+ "about": "empty, Sketch on Top, n, line (0, 0)-(40, 0), Escape twice, zoom about E = (40, 0) to ~4 px/mm, Line tool (l): the preselection + hover data with the pointer on the line k = 0..30 px in from E (-x), each k from a fresh jump (from 70/70 px away) and then as one 1 px walk in from E after resting on E (E woken); then clicks at k 8, 12, 20, fresh and woke, each ended at +60/-100 px, Escape: the new line's start vs E / the line from the in-page sketch model (with its constraints if the page model gives them), undo.. Live: 4.076 px/mm, E = (40.203, 0) at page (1228.62, 519.06); Line tool on, nothing started. With the pointer on the line k px in from E (-x), E (JFE) is lit for k 0..7 and the line (JFB) from k 8 to 30, the same from a fresh jump (from 70/70 px away) and in a 1 px walk after resting on E: no hold inward. Clicks at k 8, 12, 20 (fresh and woke alike, the line lit before the press) start the new line on the line itself, at (38.211, 0), (37.229, 0), (35.267, 0): 1.99/2.97/4.94 mm from E, y exactly 0 (on the line, not on E). In-sketch constraints were not readable from the page model.",
+ "area": "sketch",
+ "source": "live batch 590 (skasm 12-10 next3: circle rim TANGENT reach at the touch point along the rim and across it, Center point arc start on a line; psui 12-10 top3: Line walk-in from E, Circle/Corner rectangle first click near E, Line diagonal jump), 2026-12-10",
+ "start": "empty",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     40,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  }
+ ],
+ "config_files": {
+  "sketch-options.json": {
+   "show_constraints": false,
+   "show_expressions": false,
+   "show_errors": true,
+   "auto_normal_view": false
+  }
+ }
+}

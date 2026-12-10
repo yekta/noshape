@@ -2147,7 +2147,177 @@
     "measure": null
    },
    "t": 84119,
-   "te": 84119,
+   "te": 84119
+  },
+  {
+   "step": 15,
+   "do": {
+    "do": "click",
+    "on": {
+     "px": [
+      1170,
+      843
+     ]
+    }
+   },
+   "ok": true,
+   "ti": 84119,
+   "tmove": 84216,
+   "moves": 2,
+   "tdown": 85931,
+   "tup": 86032,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Center point circle",
+     "entities": [
+      "circle",
+      "line"
+     ],
+     "constraints": [
+      "HORIZONTAL",
+      "VERTICAL"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -89.9067
+        ],
+        [
+         40.2033,
+         -89.9067
+        ]
+       ]
+      },
+      {
+       "kind": "circle",
+       "points": [
+        [
+         20.1017,
+         -79.9936
+        ]
+       ],
+       "radius": 9.6181
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      228.795
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 88750,
+   "te": 88750,
    "liveRead": [
     {
      "read": "rimoff3",
@@ -2170,7 +2340,7 @@
    ]
   },
   {
-   "step": 15,
+   "step": 16,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -2332,7 +2502,7 @@
    "te": 91449
   },
   {
-   "step": 16,
+   "step": 17,
    "do": {
     "do": "key",
     "key": "Escape"
@@ -2502,7 +2672,7 @@
    "te": 94893
   },
   {
-   "step": 17,
+   "step": 18,
    "do": {
     "do": "key",
     "key": "Escape"
@@ -2672,7 +2842,7 @@
    "te": 98235
   },
   {
-   "step": 18,
+   "step": 19,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -2834,7 +3004,7 @@
    "te": 100554
   },
   {
-   "step": 19,
+   "step": 20,
    "do": {
     "do": "shot",
     "name": "h3"
@@ -2996,7 +3166,7 @@
    "te": 102551
   },
   {
-   "step": 20,
+   "step": 21,
    "do": {
     "do": "click",
     "on": {
@@ -3084,7 +3254,7 @@
    "te": 108034
   },
   {
-   "step": 21,
+   "step": 22,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -3186,7 +3356,7 @@
    ]
   },
   {
-   "step": 22,
+   "step": 23,
    "do": {
     "do": "click",
     "on": {
@@ -3335,7 +3505,7 @@
    "te": 120630
   },
   {
-   "step": 23,
+   "step": 24,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -3474,7 +3644,7 @@
    "te": 124100
   },
   {
-   "step": 24,
+   "step": 25,
    "do": {
     "do": "click",
     "on": {
@@ -3627,7 +3797,7 @@
    "te": 130834
   },
   {
-   "step": 25,
+   "step": 26,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -3768,7 +3938,7 @@
    "te": 133458
   },
   {
-   "step": 26,
+   "step": 27,
    "do": {
     "do": "key",
     "key": "n"
@@ -3917,7 +4087,7 @@
    "te": 135336
   },
   {
-   "step": 27,
+   "step": 28,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -4058,7 +4228,7 @@
    "te": 137858
   },
   {
-   "step": 28,
+   "step": 29,
    "do": {
     "do": "key",
     "key": "l"
@@ -4207,7 +4377,7 @@
    "te": 139787
   },
   {
-   "step": 29,
+   "step": 30,
    "do": {
     "do": "click",
     "on": {
@@ -4367,7 +4537,7 @@
    "te": 144276
   },
   {
-   "step": 30,
+   "step": 31,
    "do": {
     "do": "click",
     "on": {
@@ -4544,7 +4714,7 @@
    "te": 151770
   },
   {
-   "step": 31,
+   "step": 32,
    "do": {
     "do": "key",
     "key": "Escape"
@@ -4712,7 +4882,7 @@
    "te": 155154
   },
   {
-   "step": 32,
+   "step": 33,
    "do": {
     "do": "key",
     "key": "Escape"
@@ -4880,7 +5050,7 @@
    "te": 158471
   },
   {
-   "step": 33,
+   "step": 34,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -5040,7 +5210,7 @@
    "te": 160783
   },
   {
-   "step": 34,
+   "step": 35,
    "do": {
     "do": "key",
     "key": "c"
@@ -5208,7 +5378,7 @@
    "te": 162675
   },
   {
-   "step": 35,
+   "step": 36,
    "do": {
     "do": "click",
     "on": {
@@ -5382,7 +5552,186 @@
     "measure": null
    },
    "t": 168986,
-   "te": 168986,
+   "te": 168986
+  },
+  {
+   "step": 37,
+   "do": {
+    "do": "click",
+    "on": {
+     "px": [
+      990,
+      622
+     ]
+    }
+   },
+   "ok": true,
+   "ti": 168986,
+   "tmove": 169120,
+   "moves": 2,
+   "tdown": 171082,
+   "tup": 171170,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 2",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 2",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 2"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Center point circle",
+     "entities": [
+      "circle",
+      "line"
+     ],
+     "constraints": [
+      "HORIZONTAL",
+      "VERTICAL"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -29.8771
+        ],
+        [
+         39.9279,
+         -29.8771
+        ]
+       ]
+      },
+      {
+       "kind": "circle",
+       "points": [
+        [
+         19.8263,
+         -19.964
+        ]
+       ],
+       "radius": 9.8595
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      -228.795
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 173671,
+   "te": 173671,
    "liveRead": [
     {
      "read": "rimoff6",
@@ -5405,7 +5754,7 @@
    ]
   },
   {
-   "step": 36,
+   "step": 38,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -5576,7 +5925,7 @@
    "te": 176289
   },
   {
-   "step": 37,
+   "step": 39,
    "do": {
     "do": "key",
     "key": "Escape"
@@ -5755,7 +6104,7 @@
    "te": 179769
   },
   {
-   "step": 38,
+   "step": 40,
    "do": {
     "do": "key",
     "key": "Escape"
@@ -5934,7 +6283,7 @@
    "te": 183139
   },
   {
-   "step": 39,
+   "step": 41,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -6105,7 +6454,7 @@
    "te": 185441
   },
   {
-   "step": 40,
+   "step": 42,
    "do": {
     "do": "shot",
     "name": "h6"
@@ -6276,7 +6625,7 @@
    "te": 187430
   },
   {
-   "step": 41,
+   "step": 43,
    "do": {
     "do": "click",
     "on": {
@@ -6373,7 +6722,7 @@
    "te": 191324
   },
   {
-   "step": 42,
+   "step": 44,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -6495,7 +6844,7 @@
    ]
   },
   {
-   "step": 43,
+   "step": 45,
    "do": {
     "do": "click",
     "on": {
@@ -6653,7 +7002,7 @@
    "te": 203691
   },
   {
-   "step": 44,
+   "step": 46,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -6801,7 +7150,7 @@
    "te": 207164
   },
   {
-   "step": 45,
+   "step": 47,
    "do": {
     "do": "click",
     "on": {
@@ -6963,7 +7312,7 @@
    "te": 214043
   },
   {
-   "step": 46,
+   "step": 48,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -7113,7 +7462,7 @@
    "te": 216681
   },
   {
-   "step": 47,
+   "step": 49,
    "do": {
     "do": "key",
     "key": "n"
@@ -7271,7 +7620,7 @@
    "te": 218528
   },
   {
-   "step": 48,
+   "step": 50,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -7421,7 +7770,7 @@
    "te": 221022
   },
   {
-   "step": 49,
+   "step": 51,
    "do": {
     "do": "key",
     "key": "l"
@@ -7579,7 +7928,7 @@
    "te": 222915
   },
   {
-   "step": 50,
+   "step": 52,
    "do": {
     "do": "click",
     "on": {
@@ -7748,7 +8097,7 @@
    "te": 227688
   },
   {
-   "step": 51,
+   "step": 53,
    "do": {
     "do": "click",
     "on": {
@@ -7934,7 +8283,7 @@
    "te": 235784
   },
   {
-   "step": 52,
+   "step": 54,
    "do": {
     "do": "key",
     "key": "Escape"
@@ -8111,7 +8460,7 @@
    "te": 239227
   },
   {
-   "step": 53,
+   "step": 55,
    "do": {
     "do": "key",
     "key": "Escape"
@@ -8288,7 +8637,7 @@
    "te": 242571
   },
   {
-   "step": 54,
+   "step": 56,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -8457,7 +8806,7 @@
    "te": 244901
   },
   {
-   "step": 55,
+   "step": 57,
    "do": {
     "do": "key",
     "key": "c"
@@ -8634,7 +8983,7 @@
    "te": 246820
   },
   {
-   "step": 56,
+   "step": 58,
    "do": {
     "do": "click",
     "on": {
@@ -8817,7 +9166,195 @@
     "measure": null
    },
    "t": 253074,
-   "te": 253074,
+   "te": 253074
+  },
+  {
+   "step": 59,
+   "do": {
+    "do": "click",
+    "on": {
+     "px": [
+      1179,
+      401
+     ]
+    }
+   },
+   "ok": true,
+   "ti": 253074,
+   "tmove": 253158,
+   "moves": 2,
+   "tdown": 254592,
+   "tup": 254680,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 3",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 3",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 3"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Center point circle",
+     "entities": [
+      "circle",
+      "line"
+     ],
+     "constraints": [
+      "HORIZONTAL",
+      "VERTICAL"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         30.1525
+        ],
+        [
+         40.2033,
+         30.1525
+        ]
+       ]
+      },
+      {
+       "kind": "circle",
+       "points": [
+        [
+         20.1017,
+         40.0656
+        ]
+       ],
+       "radius": 9.9475
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      228.795
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 257140,
+   "te": 257140,
    "liveRead": [
     {
      "read": "rimoff9",
@@ -8840,7 +9377,7 @@
    ]
   },
   {
-   "step": 57,
+   "step": 60,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -9020,7 +9557,7 @@
    "te": 259756
   },
   {
-   "step": 58,
+   "step": 61,
    "do": {
     "do": "key",
     "key": "Escape"
@@ -9208,7 +9745,7 @@
    "te": 263168
   },
   {
-   "step": 59,
+   "step": 62,
    "do": {
     "do": "key",
     "key": "Escape"
@@ -9396,7 +9933,7 @@
    "te": 266551
   },
   {
-   "step": 60,
+   "step": 63,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -9576,7 +10113,7 @@
    "te": 268874
   },
   {
-   "step": 61,
+   "step": 64,
    "do": {
     "do": "shot",
     "name": "h9"
@@ -9756,7 +10293,7 @@
    "te": 270876
   },
   {
-   "step": 62,
+   "step": 65,
    "do": {
     "do": "click",
     "on": {
@@ -9862,7 +10399,7 @@
    "te": 274801
   },
   {
-   "step": 63,
+   "step": 66,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -10004,7 +10541,7 @@
    ]
   },
   {
-   "step": 64,
+   "step": 67,
    "do": {
     "do": "click",
     "on": {
@@ -10171,7 +10708,7 @@
    "te": 287153
   },
   {
-   "step": 65,
+   "step": 68,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -10328,7 +10865,7 @@
    "te": 290681
   },
   {
-   "step": 66,
+   "step": 69,
    "do": {
     "do": "click",
     "on": {
@@ -10499,7 +11036,7 @@
    "te": 298588
   },
   {
-   "step": 67,
+   "step": 70,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -10658,7 +11195,7 @@
    "te": 301212
   },
   {
-   "step": 68,
+   "step": 71,
    "do": {
     "do": "key",
     "key": "n"
@@ -10825,7 +11362,7 @@
    "te": 303063
   },
   {
-   "step": 69,
+   "step": 72,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -10984,7 +11521,7 @@
    "te": 305586
   },
   {
-   "step": 70,
+   "step": 73,
    "do": {
     "do": "key",
     "key": "l"
@@ -11151,7 +11688,7 @@
    "te": 307503
   },
   {
-   "step": 71,
+   "step": 74,
    "do": {
     "do": "click",
     "on": {
@@ -11329,7 +11866,7 @@
    "te": 312878
   },
   {
-   "step": 72,
+   "step": 75,
    "do": {
     "do": "click",
     "on": {
@@ -11524,7 +12061,7 @@
    "te": 320300
   },
   {
-   "step": 73,
+   "step": 76,
    "do": {
     "do": "key",
     "key": "Escape"
@@ -11710,7 +12247,7 @@
    "te": 323681
   },
   {
-   "step": 74,
+   "step": 77,
    "do": {
     "do": "key",
     "key": "Escape"
@@ -11896,7 +12433,7 @@
    "te": 326996
   },
   {
-   "step": 75,
+   "step": 78,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -12074,7 +12611,7 @@
    "te": 329332
   },
   {
-   "step": 76,
+   "step": 79,
    "do": {
     "do": "key",
     "key": "c"
@@ -12260,7 +12797,7 @@
    "te": 331261
   },
   {
-   "step": 77,
+   "step": 80,
    "do": {
     "do": "click",
     "on": {
@@ -12452,7 +12989,204 @@
     "measure": null
    },
    "t": 337561,
-   "te": 337561,
+   "te": 337561
+  },
+  {
+   "step": 81,
+   "do": {
+    "do": "click",
+    "on": {
+     "px": [
+      983,
+      180
+     ]
+    }
+   },
+   "ok": true,
+   "ti": 337561,
+   "tmove": 337656,
+   "moves": 2,
+   "tdown": 339270,
+   "tup": 339359,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 4",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 4",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 4",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 4"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Center point circle",
+     "entities": [
+      "circle",
+      "line"
+     ],
+     "constraints": [
+      "HORIZONTAL",
+      "VERTICAL"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         90.1821
+        ],
+        [
+         39.9279,
+         90.1821
+        ]
+       ]
+      },
+      {
+       "kind": "circle",
+       "points": [
+        [
+         19.8263,
+         100.0952
+        ]
+       ],
+       "radius": 10.155
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      -236.023
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 341858,
+   "te": 341859,
    "liveRead": [
     {
      "read": "rimoff12",
@@ -12475,7 +13209,7 @@
    ]
   },
   {
-   "step": 78,
+   "step": 82,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -12664,7 +13398,7 @@
    "te": 344484
   },
   {
-   "step": 79,
+   "step": 83,
    "do": {
     "do": "key",
     "key": "Escape"
@@ -12861,7 +13595,7 @@
    "te": 347837
   },
   {
-   "step": 80,
+   "step": 84,
    "do": {
     "do": "key",
     "key": "Escape"
@@ -13058,7 +13792,7 @@
    "te": 351232
   },
   {
-   "step": 81,
+   "step": 85,
    "do": {
     "do": "wait",
     "until": "ms",
@@ -13247,7 +13981,7 @@
    "te": 353556
   },
   {
-   "step": 82,
+   "step": 86,
    "do": {
     "do": "shot",
     "name": "h12"
@@ -13436,7 +14170,7 @@
    "te": 355571
   },
   {
-   "step": 83,
+   "step": 87,
    "do": {
     "do": "click",
     "on": {
@@ -13551,7 +14285,7 @@
    "te": 359168
   },
   {
-   "step": 84,
+   "step": 88,
    "do": {
     "do": "wait",
     "until": "ms",

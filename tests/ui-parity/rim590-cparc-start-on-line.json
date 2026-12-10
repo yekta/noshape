@@ -1,0 +1,156 @@
+{
+ "name": "rim590-cparc-start-on-line",
+ "about": "empty; one sketch on Top: line (0, -30)-(40, -30), Escape twice, Center point arc (flyout): centre (20, -20), start clicked at (20, -29.7) (0.3 mm short of the line, at the touch point), end at (30, -20); Escape twice, shot, OK, constraints/centre/radius read in-page. Live: 3.632 px/mm. Line (0, -30)-(40, -30) lands at (0.0, -29.877)-(40.2, -29.877); Center point arc centre (20.10, -19.96), start clicked 0.3 mm short of the line at x 20.1, end at (30, -20). The arc's start takes MIDPOINT of the line (the line's midpoint is at x 20.10, the touch point here), r 9.913, plus a VERTICAL single-reference on the line's start; no TANGENT and no COINCIDENT. The midpoint snap wins; a touch point away from the midpoint is still to be taken.",
+ "area": "sketch",
+ "source": "live batch 590 (skasm 12-10 next3: circle rim TANGENT reach at the touch point along the rim and across it, Center point arc start on a line; psui 12-10 top3: Line walk-in from E, Circle/Corner rectangle first click near E, Line diagonal jump), 2026-12-10",
+ "start": "empty",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     0,
+     -30
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     40,
+     -30
+    ]
+   }
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "3 point arc",
+    "menu": "Center point arc"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     20,
+     -20
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     20,
+     -29.7
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     30,
+     -20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "cparc"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  }
+ ],
+ "config_files": {
+  "sketch-options.json": {
+   "show_constraints": false,
+   "show_expressions": false,
+   "show_errors": true,
+   "auto_normal_view": false
+  }
+ }
+}
