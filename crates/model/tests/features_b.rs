@@ -3984,3 +3984,101 @@ fn a_sketch_not_edited_carries_its_constraint_states() {
     assert!(!sk.curves.is_empty() && sk.curves.iter().all(|c| c.state == SketchEntityState::Under), "{:?}", sk.curves.iter().map(|c| c.state).collect::<Vec<_>>());
     assert!(sk.points.iter().all(|p| p.state == SketchEntityState::Under));
 }
+
+/// Which way a 180° Revolve's edges run (live core revolve-copy-dirs-1210, read from Bridging edge parameters): the
+/// profile's copies run as it was drawn, sheet and solid; the arcs from the start copy to the end copy in a sheet,
+/// back from the end copy in a solid. A surface Revolve of a chain of curves orients it as its first curve runs (live
+/// c2-surf-workshop-pipe: its third curve, drawn top to bottom, revolved into JGd running bottom to top).
+#[test]
+fn a_revolves_edges_run_as_its_profile_was_drawn() {
+    let p = |x: f64, y: f64| DVec2::new(x * 1e-3, y * 1e-3);
+    let curve_start = |e: &noshape_kernel::Shape| {
+        let i = e.edge_info().unwrap();
+        e.point_at(i.first_param).unwrap() * 1e3
+    };
+    let mut wrong = Vec::new();
+    for (spline, down, solid) in (0..8).map(|i| (i & 1 == 1, i & 2 == 2, i & 4 == 4)) {
+        let mut s = Studio::new();
+        let mut sk = noshape_sketch::Sketch::new();
+        let (top, bottom) = (p(20.0, 35.0), p(20.0, 5.0));
+        let (a, b) = if down { (top, bottom) } else { (bottom, top) };
+        let profile = if spline { sk.add_fit_spline(&[a, p(26.0, 20.0), b]).unwrap().0 } else { sk.add_line(a, b).0 };
+        if solid {
+            sk.add_line(p(0.0, 35.0), top);
+            sk.add_line(p(0.0, 5.0), bottom);
+        }
+        let axis = sk.add_line(p(0.0, 0.0), p(0.0, 40.0)).0;
+        let sketch = s.sketch(Reference::Plane(DatumPlane::Front), sk);
+        let region = solid.then(|| {
+            let r = s.regen();
+            r.display.sketches.iter().find(|x| x.feature == sketch).unwrap().regions[0].key.clone()
+        });
+        s.add("revolve", move |q| {
+            match region {
+                Some(key) => q.set("entities", ParamValue::Query(vec![Reference::SketchRegion { sketch, key }])),
+                None => {
+                    q.set("bodyType", ParamValue::Enum("SURFACE".into()));
+                    q.set("surfaceEntities", ParamValue::Query(vec![Reference::SketchEntity { sketch, entity: profile }]));
+                }
+            }
+            q.set("axis", ParamValue::Query(vec![Reference::SketchEntity { sketch, entity: axis }]));
+            q.set("fullRevolve", ParamValue::Bool(false));
+            q.set("angle", expr("180 deg"));
+        });
+        let r = s.ok();
+        let body = r.context.bodies.iter().find(|b| b.kind == if solid { BodyKind::Solid } else { BodyKind::Surface }).unwrap();
+        let case = format!("spline {spline}, down {down}, solid {solid}");
+        let (mut copies, mut arcs) = (0, 0);
+        for e in body.shape.edges() {
+            let (Ok(i), Ok((e0, e1))) = (e.edge_info(), e.endpoints()) else { continue };
+            let (e0, e1) = (e0 * 1e3, e1 * 1e3);
+            let c = curve_start(&e);
+            if matches!(i.curve, noshape_kernel::Curve::Circle { .. }) {
+                if (e0.x.abs() - 20.0).abs() < 0.01 && (e1.x.abs() - 20.0).abs() < 0.01 {
+                    arcs += 1;
+                    if !near(c.x, if solid { -20.0 } else { 20.0 }, 0.01) {
+                        wrong.push(format!("{case}: arc from {c}"));
+                    }
+                }
+            } else if (e0.z - e1.z).abs() > 29.0 && e0.x.abs() > 1.0 {
+                copies += 1;
+                if !near(c.z, if down { 35.0 } else { 5.0 }, 0.01) {
+                    wrong.push(format!("{case}: copy from {c}"));
+                }
+            }
+        }
+        assert_eq!((copies, arcs), (2, 2), "{case}");
+    }
+    // The pipe's chain: (12, 24) -> (4, 0) picked first, (12, 24) -> (18, 24), (18, 24) -> (14, -8).
+    let mut s = Studio::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    let picks = [sk.add_line(p(12.0, 24.0), p(4.0, 0.0)).0, sk.add_line(p(12.0, 24.0), p(18.0, 24.0)).0, sk.add_line(p(18.0, 24.0), p(14.0, -8.0)).0];
+    let axis = sk.add_line(p(0.0, -10.0), p(0.0, 30.0)).0;
+    let sketch = s.sketch(Reference::Plane(DatumPlane::Front), sk);
+    s.add("revolve", move |q| {
+        q.set("bodyType", ParamValue::Enum("SURFACE".into()));
+        q.set("surfaceEntities", ParamValue::Query(picks.iter().map(|&entity| Reference::SketchEntity { sketch, entity }).collect()));
+        q.set("axis", ParamValue::Query(vec![Reference::SketchEntity { sketch, entity: axis }]));
+        q.set("fullRevolve", ParamValue::Bool(false));
+        q.set("angle", expr("180 deg"));
+    });
+    let r = s.ok();
+    let body = r.context.bodies.iter().find(|b| b.kind == BodyKind::Surface).unwrap();
+    // The first line keeps its way, the others follow it: (18, 24) -> (12, 24), (14, -8) -> (18, 24).
+    let ways = [((12.0, 24.0), (4.0, 0.0)), ((18.0, 24.0), (12.0, 24.0)), ((14.0, -8.0), (18.0, 24.0))];
+    let mut seen = 0;
+    for e in body.shape.edges() {
+        let (Ok(i), Ok((e0, e1))) = (e.edge_info(), e.endpoints()) else { continue };
+        if matches!(i.curve, noshape_kernel::Curve::Circle { .. }) {
+            continue;
+        }
+        let at = |q: DVec3, w: (f64, f64)| near(q.x.abs() * 1e3, w.0, 0.01) && near(q.z * 1e3, w.1, 0.01);
+        let Some((from, _)) = ways.iter().find(|(a, b)| (at(e0, *a) && at(e1, *b)) || (at(e0, *b) && at(e1, *a))) else { continue };
+        seen += 1;
+        if !at(curve_start(&e) * 1e-3, *from) {
+            wrong.push(format!("chain edge {e0} - {e1}: from {}", curve_start(&e)));
+        }
+    }
+    assert_eq!(seen, 6);
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}

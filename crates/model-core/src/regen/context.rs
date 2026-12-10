@@ -752,6 +752,9 @@ pub struct Context {
     /// The studio's Subtracts leave their tools' faces in the targets under the tools' names
     /// ([`crate::partstudio::PartStudio::legacy_cut_face_names`]).
     pub legacy_cut_face_names: bool,
+    /// The studio's revolves' edges run the kernel's ways
+    /// ([`crate::partstudio::PartStudio::legacy_revolve_edge_directions`]).
+    pub legacy_revolve_edge_directions: bool,
     pub bodies: Bodies,
     pub sketches: Vec<Arc<SketchResult>>,
     /// Sketches a Derived feature brought in from its source: (the Derived
@@ -971,6 +974,7 @@ impl Context {
             legacy_moved_face_frames,
             legacy_revolve_axes,
             legacy_cut_face_names,
+            legacy_revolve_edge_directions,
             bodies: _,
             sketches,
             derived_sketches,
@@ -1021,6 +1025,7 @@ impl Context {
             && *legacy_moved_face_frames == o.legacy_moved_face_frames
             && *legacy_revolve_axes == o.legacy_revolve_axes
             && *legacy_cut_face_names == o.legacy_cut_face_names
+            && *legacy_revolve_edge_directions == o.legacy_revolve_edge_directions
             && same_arcs(sketches, &o.sketches)
             && *derived_sketches == o.derived_sketches
             && *sketch_copies == o.sketch_copies

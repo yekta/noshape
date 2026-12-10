@@ -64,13 +64,19 @@ pub fn eval(ev: &mut EvalCtx) -> FResult<()> {
     let full = full_revolve(ev);
     let mut tools = Vec::new();
     for p in &profiles {
-        if full {
+        let tool = if full {
             let res = k::revolve_turned(&p.shape, origin, axis).map_err(revolve_failed)?;
             let names = sweep_names(ev, p, &res, false, false);
-            tools.push(NamedShape::new(res.shape, names));
+            NamedShape::new(res.shape, names)
+        } else {
+            partial(ev, p, origin, axis)?
+        };
+        if thin {
+            tools.push(tool);
             continue;
         }
-        tools.push(partial(ev, p, origin, axis)?);
+        let ways: Vec<_> = p.shape.edges().iter().enumerate().filter_map(|(i, e)| drawn_way(ev, e, p.edge_sources.get(i))).collect();
+        tools.push(live_edge_directions(ev, tool, &ways, origin, axis, true)?);
     }
     let op = ev.enum_("operationType").to_string();
     let scope = super::extrude::scope(ev);
@@ -95,6 +101,7 @@ fn surface(ev: &mut EvalCtx) -> FResult<()> {
     }
     let x = axis.any_orthonormal_vector();
     let frame = crate::display::PlaneFrame { origin, x, y: axis.cross(x), normal: axis };
+    let picks: Vec<_> = edges.iter().map(|e| e.source.clone()).collect();
     let mut tools = Vec::new();
     for (i, w) in wires_from(&edges)?.into_iter().enumerate() {
         let edge_sources: Vec<crate::reference::Source> = w
@@ -107,13 +114,15 @@ fn surface(ev: &mut EvalCtx) -> FResult<()> {
             .collect();
         let key = edge_sources.first().cloned().unwrap_or(crate::reference::Source::Index(i as u32));
         let p = Profile { shape: w, frame, edge_sources, key, from_face: false };
-        if full_revolve(ev) {
+        let tool = if full_revolve(ev) {
             let res = k::revolve(&p.shape, origin, axis, TAU).map_err(revolve_failed)?;
             let names = sweep_names(ev, &p, &res, false, false);
-            tools.push(NamedShape::new(res.shape, names));
+            NamedShape::new(res.shape, names)
         } else {
-            tools.push(partial(ev, &p, origin, axis)?);
-        }
+            partial(ev, &p, origin, axis)?
+        };
+        let ways = chain_ways(ev, &p, &picks);
+        tools.push(live_edge_directions(ev, tool, &ways, origin, axis, false)?);
     }
     // Add sews each to the sheets it meets (live c2-opt-revolve-surface-add-mirror-reapply's Revolve 2: one sheet).
     // Nothing to join: live's INFO BOOLEAN_UNION_NO_OP (its Revolve 3), a sheet of its own.
@@ -390,4 +399,92 @@ fn partial(ev: &EvalCtx, p: &Profile, origin: DVec3, axis: DVec3) -> FResult<Nam
             Ok(NamedShape::new(unified.shape, names))
         }
     }
+}
+
+/// Profile edge `e`'s ends the way it was drawn: a sketch curve's piece along the curve's own parameter (an arc drawn
+/// clockwise against it), any other edge along its curve.
+fn drawn_way(ev: &EvalCtx, e: &Shape, src: Option<&crate::reference::Source>) -> Option<(DVec3, DVec3)> {
+    let i = e.edge_info().ok()?;
+    let (a, b) = (e.point_at(i.first_param).ok()?, e.point_at(i.last_param).ok()?);
+    if a.distance(b) < 1e-9 {
+        return None;
+    }
+    let Some(crate::reference::Source::Sketch { sketch, entity, .. }) = src else { return Some((a, b)) };
+    let Some(s) = ev.ctx.sketch(*sketch) else { return Some((a, b)) };
+    let id = noshape_sketch::EntityId(*entity);
+    let Some(curve) = s.sketch.curve(id) else { return Some((a, b)) };
+    let (ta, tb) = (curve.closest(s.frame.to_local(a)).0, curve.closest(s.frame.to_local(b)).0);
+    let clockwise = s.sketch.entity(id).is_some_and(|x| x.clockwise);
+    Some(if (tb > ta) != clockwise { (a, b) } else { (b, a) })
+}
+
+/// A surface Revolve's chain of curves the way its first picked curve was drawn, the others following it (live
+/// c2-surf-workshop-pipe: a curve drawn top to bottom, third in a chain whose first runs the other way, revolved into
+/// edges running bottom to top).
+fn chain_ways(ev: &EvalCtx, p: &Profile, picks: &[crate::reference::Source]) -> Vec<(DVec3, DVec3)> {
+    let edges = p.shape.edges();
+    let ends: Vec<Option<(DVec3, DVec3)>> = edges.iter().map(|e| e.endpoints().ok()).collect();
+    let rank = |i: usize| p.edge_sources.get(i).and_then(|s| picks.iter().position(|x| x == s)).unwrap_or(usize::MAX);
+    let Some(first) = (0..edges.len()).filter(|&i| ends[i].is_some()).min_by_key(|&i| rank(i)) else { return Vec::new() };
+    let mut ways: Vec<Option<(DVec3, DVec3)>> = vec![None; edges.len()];
+    ways[first] = drawn_way(ev, &edges[first], p.edge_sources.get(first));
+    let mut todo = vec![first];
+    while let Some(i) = todo.pop() {
+        let Some((from, to)) = ways[i] else { continue };
+        for j in 0..edges.len() {
+            let Some((a, b)) = ends[j].filter(|_| ways[j].is_none()) else { continue };
+            // Starting where it ends or ending where it starts.
+            let w = if a.distance(to) < 1e-7 || b.distance(from) < 1e-7 {
+                (a, b)
+            } else if b.distance(to) < 1e-7 || a.distance(from) < 1e-7 {
+                (b, a)
+            } else {
+                continue;
+            };
+            ways[j] = Some(w);
+            todo.push(j);
+        }
+    }
+    ways.into_iter().flatten().collect()
+}
+
+/// The revolve's edges running as live's (core revolve-copy-dirs-1210, read from Bridging edge parameters): each copy
+/// of a profile edge along `ways` (its ends as drawn), a solid's arcs about the axis back from the end copy to the start
+/// (a sheet's run with the revolve, as built). Studios saved before keep the kernel's.
+fn live_edge_directions(ev: &EvalCtx, t: NamedShape, ways: &[(DVec3, DVec3)], origin: DVec3, axis: DVec3, solid: bool) -> FResult<NamedShape> {
+    if ev.ctx.legacy_revolve_edge_directions {
+        return Ok(t);
+    }
+    // A point's height along the axis and distance from it, the same on every copy.
+    let hr = |q: DVec3| {
+        let d = q - origin;
+        let h = d.dot(axis);
+        (h, (d - axis * h).length())
+    };
+    let same = |a: (f64, f64), b: (f64, f64)| (a.0 - b.0).abs() < 1e-7 && (a.1 - b.1).abs() < 1e-7;
+    let ways: Vec<_> = ways.iter().map(|(a, b)| (hr(*a), hr(*b))).filter(|(a, b)| !same(*a, *b)).collect();
+    let mut flip = Vec::new();
+    for e in t.shape.edges() {
+        let (Ok(i), Ok((e0, e1))) = (e.edge_info(), e.endpoints()) else { continue };
+        let Ok(c0) = e.point_at(i.first_param) else { continue };
+        if let k::Curve::Circle { center, axis: n, .. } = i.curve
+            && hr(center).1 < 1e-7
+            && n.cross(axis).length() < 1e-7
+        {
+            let Ok(c1) = e.point_at(i.first_param + (i.last_param - i.first_param) * 1e-3) else { continue };
+            if solid && e0.distance(e1) > 1e-7 && axis.dot((c0 - center).cross(c1 - c0)) > 0.0 {
+                flip.push(e.clone());
+            }
+            continue;
+        }
+        let (h0, h1) = (hr(e0), hr(e1));
+        let Some((from, _)) = ways.iter().find(|(a, b)| (same(*a, h0) && same(*b, h1)) || (same(*a, h1) && same(*b, h0))) else { continue };
+        if !same(hr(c0), *from) {
+            flip.push(e.clone());
+        }
+    }
+    if flip.is_empty() {
+        return Ok(t);
+    }
+    Ok(NamedShape { shape: k::reverse_edge_curves(&t.shape, &flip)?, names: t.names })
 }
