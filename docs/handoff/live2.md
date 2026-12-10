@@ -1,25 +1,28 @@
-# live2 handoff (2026-12-10 21:54 UTC): RESUME HERE (full state also in docs/handoff/live.md)
+# live2 handoff (2026-12-10 22:41 UTC): RESUME HERE (full state also in docs/handoff/live.md)
 
 Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /root/live2-scratch/l24 (lanes L2 CDP 9342, L4 CDP 9344).
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
 ## NEXT (state 21:54 UTC; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
-000000. QUEUE (lead 19:25 + 21:0x): REQUESTS rows oldest first, then gap batch 10, then Release…, keep lk4-2. State 21:54.
-   DONE 21:xx: psui hd569 retakes promoted, commit 1e64d2f09c on live2-cov (depth keeps no-op dropdown fails 27 38 40 44 58),
-       REQUESTS Done, psui told. skasm EDGE-WAKE + GLYPH-ISO Done, SPLINE-H partly done (live/skasm/*/index.md), skasm told.
-   LANE 4: unit live2-gapf3 runs l24/cov1b/gapf-left: hd/sk/gl/ew done; now gap10-* (42), then the field batch left (69).
-       RuntimeMaxSec 3 h (started ~21:00): rerun what's left after (lane.sh skips nothing: make a list of the missing names).
-       Then unit live2-gapf4 (runf4.sh, waits for gapf3) reruns sk1210-spline-h-pairs with skrest.js fixed (/api/v9 features +
-       queries): add points + which external each HORIZONTAL binds to live/skasm/spline-h-1210/index.md, REQUESTS "Partly done" -> Done.
-   NEXT after lane 4: promote gap10 (promote.py per ok take) + promf.py for fields; commit; land stack (ac2435eea3 queued earlier;
-       ccc2be98f6 3aed49dd45 0ef4cc2ab6 1e64d2f09c + new) with NOSHAPE_LAND_QUEUE_HOST=vibe2; coverage numbers to lead, fields to psui.
-   Release…: OPEN. Try 1 (21:18): copyelement 403 into the 2co home. Since then copyelement 403s for ANY element there, even with
-       workflows OFF (reads fine, OWNER). Try 3 (21:47, unit live2-rel1210b, PREEID patch in uip/run.mjs = take on the start asm
-       2e47c391 itself): the asm feature list read empty, rclick target "start two-blocks asm" not found. Workflows restored OFF each
-       time (settings-log.txt, read back false). Old OFF take ~/tmp/live/cov1-asm-release.off.json. Next: find why the 2co home
-       403s copies (try copying in the UI, or a fresh company doc), then retake; don't toggle again until the take can work.
-   Lane 2: live2-lk4-2 (fscap.mjs, 30-min tries, 429 all day); PIPE-BSURF (2) waits on it.
+000000. QUEUE (lead 22:42): finish gap batch 10 -> promote + land; field batch; Release… on the SECOND account. State 22:41.
+   Motile restarted 22:39: systemd units survived. live2-gapf3 at gap10 30/42 (22:40), then the field batch left (69); RuntimeMaxSec
+       3 h from ~21:00 -> rerun the missing field names after (list = gapf-left names absent from rt/run.log since 21:00).
+       live2-gapf4 then reruns sk1210-spline-h-pairs (skrest.js fixed: /api/v9 + queries) -> live/skasm/spline-h-1210/ + REQUESTS Done.
+   NEXT: promote gap10 (l24/cov1/promote.py <out> <name> part-studio per all-ok take; names as earlier batches), promf.py for fields;
+       commit on live2-cov (worktree /root/.motile/worktrees/noshape/776dfea9); land stack ccc2be98f6 3aed49dd45 0ef4cc2ab6 1e64d2f09c
+       + new (NOSHAPE_LAND_QUEUE_HOST=vibe2); coverage numbers to lead, fields to psui.
+   RELEASE… on pro2 (user 12-10 22:3x): second Pro-trial account, creds /root/.config/noshape/onshape-pro2.env (source ONLY in the
+       login process; never print/copy). Lane 6: units live2-xvfb6 (:126) + live2-chrome6 (CDP 9346, profile prof6, tab .tab6),
+       logged in; company "Intally, Co." 6b1b24942d0bb8f7163201be. Originals: rel/pro2-release-orig.json (only setting: Enable
+       managed workflows = false). Company doc b6c223a8 (copy of lane-2 doc, .nstate-uip-6co.json); copy+delete test OK while OFF.
+       Unit live2-rel6 (l24/rel6/after10.sh) waits for gap10 42/42, then l24/rel6/run.sh: read, copy asm, ON, take (PREEID, out in
+       l24/rel6/cov1-asm-release.json), OFF + read back, delete copy, copy test after. CHECK l24/rel6/run.log + rel/settings-log.txt
+       (must end "after false"); if the take is ok promote it (from l24/rel6/, not rt/out). Main account: NEVER toggle again
+       (company-doc copyelement 403 since its 21:18 toggle; note in behaviours.md + REQUESTS). Stop lane 6 units when done.
+   /featurescript: live2-lk4-2 ENDED 22:17 with an answer (no 429): core1210lk/run.log = LOFT_PROFILE_FAILED from the probe.
+       FS works again -> do PIPE-BSURF (2) (evFaceTangentPlane/Curvature per side, live/core/pipe-bsurf-1210/) and recheck lk probe.
+   DONE today: psui hd569 (1e64d2f09c), skasm EDGE-WAKE + GLYPH-ISO Done, SPLINE-H partly; all told.
 00000. IN FLIGHT: COVERAGE (lead 12-10). Worktree 776dfea9 branch live2-cov. LANDED 2f11b832.
    QUEUED ac2435eea3 (batches 2-8 + toast retake + text toggles). Committed NOT landed: ccc2be98f6 batch 9 (two-part menu rows,
    Import feature rows, Frame Update linked), 3aed49dd45 fields part 1. Land: NOSHAPE_LAND_QUEUE_HOST=vibe2 timeout 600 bash tools/tiers/land.sh.
