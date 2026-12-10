@@ -702,6 +702,14 @@ feature tool counts for a scenario that clicks it, presses its shortcut or doubl
 shortcut that starts a tool counts for the tool too. Menu items labelled at run time ("Suppress Extrude 1") aren't in
 the universe. Reported with the score (docs/parity/SCORE.md).
 
+Those lists are ours, so they can't show what we lack. coverage.py also reports the Part Studio and the sketch against
+live's universe (tools/ui-parity/universe/part-studio.json, sketch.json): every context-menu row, toolbar / view menu
+row, dialog field, dialog tab and dropdown option live's recordings showed, harvested from tests/ui-parity/live by
+`tools/ui-parity/universe_harvest.py --write` (re-run it after new live batches), counted by coverage_universe.py's
+`via` chains, plus the toolbar, sketch tools and shortcuts above. A row counts when a scenario clicks it right after
+its right-click; a field when a scenario sets it after opening its dialog, with no other tool started in between.
+12-10: Part Studio 1080/1638 (65.9 %), sketch 116/156 (74.4 %).
+
 11-27, 1126 Part Studio scenarios. Uncovered: Disable imported appearances (no start has an imported part) and Release
 all configurations… (a configured part; live coverage-gaps-1126), Feedback/Report a bug (a cloud feature), Ctrl+click /
 Shift+click Open in new tab / window (the browser's). A menu row live shows without the sheet's "…" counts for it.

@@ -9,7 +9,10 @@ counted.
 An item counts as covered by a scenario whose steps contain one of its `via` chains in order (other steps may come
 between). A chain is a list of step patterns: `{"do": "rclick", "on": {"doc_tab": "*"}}`, `{"on": {"menu":
 "Duplicate"}}`, `{"do": "key", "key": "alt+t"}`; a value "*" matches anything, "re:<regex>" a regular expression
-(whole value), and an `on` pattern matches a target holding those keys with those values. A scenario's view
+(whole value), and an `on` pattern matches a target holding those keys with those values. `"_next": true` asks for the
+very next action (waits, hovers, moves and shots may come between; a context menu's row right after its right-click);
+`"_no": <pattern>` for no step matching it between the previous one and this one; `"_any": [<pattern>…]` matches a step
+matching one of them. A scenario's view
 (`"window"` / `"theme"`) is a first step `{"do": "view", "width": 1480, "theme": "dark"}`. An item without `via` is
 not covered by anything yet.
 """
@@ -36,7 +39,11 @@ def value_matches(pat, val):
 
 
 def step_matches(pat, step):
+    if "_any" in pat and not any(step_matches(p, step) for p in pat["_any"]):
+        return False
     for k, v in pat.items():
+        if k.startswith("_"):
+            continue
         if k == "key":
             if norm_key(step.get("key", "")) != norm_key(v):
                 return False
@@ -49,12 +56,80 @@ def norm_key(k):
     return "+".join(sorted(p for p in k.lower().replace("ctrl", "mod").replace("cmd", "mod").split("+") if p))
 
 
-def chain_in(chain, steps):
-    i = 0
-    for step in steps:
-        if i < len(chain) and step_matches(chain[i], step):
-            i += 1
-    return i == len(chain)
+PASSIVE = ("wait", "hover", "move", "shot")
+
+
+def chain_in(chain, steps, k=0, start=0):
+    if k == len(chain):
+        return True
+    pat = chain[k]
+    for j in range(start, len(steps)):
+        if step_matches(pat, steps[j]):
+            if chain_in(chain, steps, k + 1, j + 1):
+                return True
+            if k == 0:
+                continue
+        if k and pat.get("_next") and steps[j].get("do") not in PASSIVE:
+            return False
+        if k and "_no" in pat and step_matches(pat["_no"], steps[j]):
+            return False
+    return False
+
+
+class Index:
+    """Which scenarios hold which plain values, so a chain is only tried where all its literal values occur."""
+
+    def __init__(self, scenarios):
+        self.by_value = defaultdict(set)
+        for i, (_, steps) in enumerate(scenarios):
+            for v in values_of(steps):
+                self.by_value[v].add(i)
+        self.regex = {}
+
+    def of_value(self, v):
+        if not isinstance(v, str) or v == "*":
+            return None
+        if not v.startswith("re:"):
+            return self.by_value.get(v, set())
+        if v not in self.regex:
+            rx = re.compile(v[3:])
+            self.regex[v] = set().union(*(s for val, s in self.by_value.items() if rx.fullmatch(val)))
+        return self.regex[v]
+
+    def of_pattern(self, pat):
+        out = None
+        if "_any" in pat:
+            subs = [self.of_pattern(p) for p in pat["_any"]]
+            out = None if any(x is None for x in subs) else set().union(*subs)
+        for k, v in pat.items():
+            if k.startswith("_") or k == "key":
+                continue
+            for c in (self.of_pattern(v),) if isinstance(v, dict) else (self.of_value(v),):
+                if c is not None:
+                    out = c if out is None else out & c
+        return out
+
+    def of_chain(self, chain, every):
+        out = every
+        for pat in chain:
+            c = self.of_pattern(pat)
+            if c is not None:
+                out = out & c
+        return out
+
+
+def values_of(steps):
+    out = set()
+    for s in steps:
+        for v in s.values():
+            if isinstance(v, dict):
+                out |= values_of([v])
+            elif isinstance(v, str):
+                out.add(v)
+            elif isinstance(v, (int, float)) and not isinstance(v, bool):
+                # (A view's width, for a "re:" pattern.)
+                out.add(str(v))
+    return out
 
 
 def steps_of(sc):
@@ -84,9 +159,14 @@ def coverage(area, scenarios_dir):
             print(f"{path.name}: not a scenario ({e}), skipped", file=sys.stderr)
             continue
         scenarios.append((sc.get("name", path.stem), steps_of(sc)))
+    index = Index(scenarios)
+    every = set(range(len(scenarios)))
     hits = {}
     for item in items:
-        hits[item["id"]] = [n for n, steps in scenarios if any(chain_in(c, steps) for c in item.get("via") or [])]
+        found = set()
+        for c in item.get("via") or []:
+            found |= {i for i in index.of_chain(c, every) - found if chain_in(c, scenarios[i][1])}
+        hits[item["id"]] = [scenarios[i][0] for i in sorted(found)]
         # A "manual capture" item (lead 11-16: what live's recorder can't read, a cursor, a held key, a browser toast):
         # covered by our GPUI test matching live2's written capture, not by a scenario.
         if (item.get("manual") or {}).get("test"):

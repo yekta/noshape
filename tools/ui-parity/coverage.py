@@ -14,6 +14,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -162,11 +163,13 @@ def main():
             if on.get("button") == "Create version and update in assembly" and on["button"].lower() in menu_of:
                 items[menu_of[on["button"].lower()]].add(name)
             # A click with a modifier held: Alt+click (Select through transparent), Shift in a sketch (Suppress
-            # inferencing); not Shift / Ctrl clicks elsewhere (they add to the selection, not open windows).
+            # inferencing), Ctrl / Shift on a tab (Open in new tab / window, behaviours 42772); not Shift / Ctrl clicks
+            # elsewhere (they add to the selection, not open windows).
             mods = step.get("mods")
             if step.get("do") in ("click", "dblclick") and mods:
                 # (Shift in a Mate connector dialog: Lock mate inference.)
-                keys = [norm_key(mods + " click")] if mods == "alt" else [norm_key(mods)] if sketching or (connector and mods == "shift") else []
+                opens = "doc_tab" in on and mods in ("mod", "ctrl", "shift")
+                keys = [norm_key(mods + " click")] if mods == "alt" or opens else [norm_key(mods)] if sketching or (connector and mods == "shift") else []
                 for key in keys:
                     for item, sketch_key in key_of.get(key, []):
                         if item in items and sketch_key == sketching:
@@ -203,6 +206,24 @@ def main():
             print(f"| {cat} | {covered}/{len(rows)} | {med} |")
         else:
             print(f"{cat}: {covered}/{len(rows)} covered, median {med} scenarios per item")
+    # Against live's universe (tools/ui-parity/universe/part-studio.json and sketch.json, universe_harvest.py: every
+    # menu row, dialog field, tab and option live's recordings show), with the toolbar, sketch tools and shortcuts above.
+    sys.path.insert(0, str(Path(__file__).parent))
+    import coverage_universe
+    for area, mine in (("part-studio", lambda c, n: c == "toolbar" or c == "shortcut" and not n.startswith("Sketch: ")),
+                       ("sketch", lambda c, n: c == "sketch tool" or c == "shortcut" and n.startswith("Sketch: "))):
+        _, uitems, hits = coverage_universe.coverage(area, args.scenarios)
+        ucov = sum(1 for i in uitems if hits[i["id"]])
+        own = [s for (c, n), s in items.items() if mine(c, n)]
+        cov, tot = ucov + sum(1 for s in own if s), len(uitems) + len(own)
+        if args.markdown:
+            print(f"| live universe: {area} | {cov}/{tot} ({100 * cov / tot:.1f} %) | |")
+        else:
+            print(f"live universe {area}: {cov}/{tot} ({100 * cov / tot:.1f} %): menus, dialog fields, tabs, options {ucov}/{len(uitems)}")
+            if args.uncovered:
+                for i in sorted(uitems, key=lambda i: (i["freq"], i["category"], i["where"], i["name"])):
+                    if not hits[i["id"]]:
+                        print(f"    freq {i['freq']}  {i['category']:19} {i['name']}  ({i['where']})")
     if args.markdown:
         print()
         print("| most-used tool (lead 11-06) | scenarios |")
