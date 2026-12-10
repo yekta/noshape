@@ -4,7 +4,15 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Both lanes are idle.
 
-## NEXT (state 02:15 UTC; lead's queue empty, asked for the next task)
+## NEXT (lead 02:1x UTC, after the compaction; reports <=5 lines)
+1. Redo the bannered REST captures through the dialog (ruling 8e80335d71), in this order:
+   - bool seed1703, seed1473 and shell-2732;
+   - then seeds 117/897 past the Mirror (Mirror dialog = Add + merge scope when the copy overlaps or abuts: live/core/mirror-dialog-op-1210/).
+   Tell bool which of its targets change. Use runner takes (rt/sc, lane 2 or 4), not REST features. The recipes are in each capture's
+   index.md and s.js/build.js; batch 588 shows the Sketch → Corner rectangle → Extrude (pick the region) → Mirror pattern.
+2. Then ask qa (id from roster.md) for its top 3 live takes and batch them.
+
+## DONE (state 02:15 UTC; lead's queue empty, asked for the next task)
 1. DONE: core groups 3/4/6, bool group 5, core loft-direction (00:32) and Mirror dialog (01:11) requests; interaction-feel has no live gaps.
 2. DONE: psui top-3 batch 587 (5 takes) and skasm top-3 586/586b plus Mirror batch 588 (6 takes), queued to land 02:0x/02:1x.
    Don't land the stale takes tc586-endpoint-vs-tangent and tc586-rim-offset-from-line (an earlier sketch's snaps spoiled them).
