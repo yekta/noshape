@@ -3269,8 +3269,10 @@ impl PartStudioView {
                 // (The preview's own edge clicked over a held face: that face comes out, live feat19-fillet-pick-flow s17, the
                 // top face between its 12 mm rounds.)
                 // (Or its own side face just past a held face's edge: that face, within the pick's reach, live hd579-extrude s23
-                // by a New Extrude's 1 mm side; not on the end cap, its depth arrow's.)
-                let own_pick = target.as_ref().is_some_and(|t| matches!(t.kind, PickKind::Edge | PickKind::Face) && own.is_some_and(|f| behaviors::made_by(&t.reference, f))) && !self.over_preview_end_cap(*position, cx);
+                // by a New Extrude's 1 mm side; the end cap is its depth arrow's only over the face, not past its edge: live
+                // hd579-extrude-field-measure s25, Part 2's back top edge under the cap.)
+                let on_cap = || self.over_preview_end_cap(*position, cx) && self.before_held_face_under(*position, cx).is_some();
+                let own_pick = target.as_ref().is_some_and(|t| matches!(t.kind, PickKind::Edge | PickKind::Face) && own.is_some_and(|f| behaviors::made_by(&t.reference, f))) && !on_cap();
                 let target = match target {
                     Some(t) if !own.is_some_and(|f| behaviors::made_by(&t.reference, f)) && !hidden => Some(t),
                     t => hidden.then(|| self.before_held_face_under(*position, cx)).flatten().or_else(|| self.held_face_under(*position, cx)).or_else(|| self.before_vertex_under(*position, cx)).or_else(|| self.before_edge_under(*position, cx)).or_else(|| self.before_sketch_curve_under(*position, cx)).or_else(|| own_pick.then(|| self.before_held_face_near(*position, cx)).flatten()).or_else(|| self.before_plane_under(*position, cx)).or_else(|| self.before_face_under(*position, false, cx)).or(t),

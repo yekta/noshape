@@ -1334,41 +1334,49 @@ fn a_click_past_a_held_faces_edge_on_the_preview_takes_the_face_out(cx: &mut Tes
     assert_eq!(held(cx), 0, "the top face taken out");
 }
 
-// Live hd579-extrude-field s25 (two-blocks, live's camera): Extrude at 1 mm New holding both blocks' top faces; a click on
-// the small block's back top edge, under the preview, takes that block's face out of Faces and sketch regions to extrude.
+// Live hd579-extrude-field-measure s25 (two-blocks, fit): Extrude opened on Part 1's top, at 1 mm, New once Part 2's top is
+// added; a click on Part 2's back top edge, under the preview's end cap, takes that face out and the op back to Add.
 #[gpui::test]
 fn an_edge_click_on_a_held_face_under_the_preview_takes_the_face_out(cx: &mut TestAppContext) {
     let Some(_gpu) = gpu_pointer() else { return };
     let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
     let m = matrix_studio_from(cx, "preview-edge-held", starts["two-blocks"].clone());
-    cx.update(|cx| {
-        let vp = m.view.read(cx).viewport.clone();
-        vp.update(cx, |vp, cx| {
-            vp.camera.target = DVec3::new(0.04, 0.01, 0.01);
-            vp.request_frame(cx);
-        });
-    });
+    gpui_kit::VisualTestContext::from_window(m.window, cx).simulate_keystrokes("f");
+    wait_until(cx, m.window, |cx| !m.view.read(cx).ui_busy());
     draw(cx, m.window);
-    cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.start_feature("extrude", w, cx))).unwrap();
-    let d = cx.update(|cx| m.view.read(cx).edit.as_ref().map(|e| e.dialog.clone())).expect("the Extrude dialog");
-    cx.update(|cx| d.update(cx, |d, cx| {
-        d.set_value("operationType", noshape_model::ParamValue::Enum("NEW".into()), cx);
-        d.set_value("depth", noshape_model::ParamValue::Expr(noshape_units::ExprValue::new("1 mm")), cx);
-    }));
-    let held = |cx: &mut TestAppContext| cx.update(|cx| d.read(cx).selected_refs().iter().filter(|r| matches!(r, Reference::Face(_))).count());
-    for (at, n) in [([15., 30., 20.], 1), ([72., 12., 10.], 2)] {
+    // (The take's set-up: Part 1's top, an edge and a vertex selected, Extrude opened on them: Add, 1 mm, then Part 2's
+    // top added turns it New.)
+    for at in [[15., 30., 20.], [40., 0., 6.], [0., 0., 20.]] {
         let p = m.screen(cx, at);
         approach(cx, &m, p);
         m.pointer.click(cx, &m.view, p);
-        wait_until(cx, m.window, |cx| m.view.read(cx).ui.preview_before.is_some() && !m.view.read(cx).ui_busy());
-        assert_eq!(held(cx), n, "the faces held after {at:?}");
+        wait_until(cx, m.window, |cx| !m.view.read(cx).ui_busy());
     }
+    assert_eq!(cx.update(|cx| m.view.read(cx).selection.len()), 3, "face, edge and vertex selected");
+    gpui_kit::VisualTestContext::from_window(m.window, cx).simulate_keystrokes("[");
+    wait_until(cx, m.window, |cx| !m.view.read(cx).ui_busy());
+    cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.start_feature("extrude", w, cx))).unwrap();
+    let d = cx.update(|cx| m.view.read(cx).edit.as_ref().map(|e| e.dialog.clone())).expect("the Extrude dialog");
+    cx.update(|cx| d.update(cx, |d, cx| d.set_value("depth", noshape_model::ParamValue::Expr(noshape_units::ExprValue::new("1 mm")), cx)));
+    wait_until(cx, m.window, |cx| m.view.read(cx).ui.preview_before.is_some() && !m.view.read(cx).ui_busy());
+    let held = |cx: &mut TestAppContext| cx.update(|cx| d.read(cx).selected_refs().iter().filter(|r| matches!(r, Reference::Face(_))).count());
+    let op = |cx: &mut TestAppContext| cx.update(|cx| format!("{:?}", d.read(cx).feature.params.0.get("operationType")));
+    assert_eq!(held(cx), 1, "Part 1's top taken from the selection");
+    let p = m.screen(cx, [72., 12., 10.]);
+    approach(cx, &m, p);
+    m.pointer.click(cx, &m.view, p);
+    wait_until(cx, m.window, |cx| m.view.read(cx).ui.preview_before.is_some() && !m.view.read(cx).ui_busy());
+    assert_eq!((held(cx), op(cx).as_str()), (2, r#"Some(Enum("NEW"))"#), "Part 2's top added: New");
     m.park(cx);
-    let p = m.screen(cx, [66., 20., 10.]);
+    // (Just past the edge, on the preview's end cap: the face isn't under the pointer, but within the pick's reach.)
+    let p = m.screen(cx, [66., 20., 10.]) - DVec2::new(0.0, 2.0);
+    let (cap, under) = cx.update(|cx| (m.view.read(cx).over_preview_end_cap(p, cx), m.view.read(cx).before_held_face_under(p, cx).is_some()));
+    assert!(cap && !under, "the pointer on the end cap past the face's edge (cap {cap}, face under {under})");
     approach(cx, &m, p);
     m.pointer.click(cx, &m.view, p);
     wait_until(cx, m.window, |cx| !m.view.read(cx).ui_busy());
-    assert_eq!(held(cx), 1, "the small block's face taken out");
+    assert_eq!(held(cx), 1, "the small block's face taken out ({})", op(cx));
+    assert_eq!(op(cx), r#"Some(Enum("ADD"))"#, "back to Add");
 }
 
 // Delete part's preview (live 10-27 delete-preview, behaviours "psui (10-27) Delete part preview"): at the slider's
