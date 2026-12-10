@@ -5215,8 +5215,9 @@ impl SketchEditor {
         let sel: Vec<EntityId> = self.readout_entities().into_iter().filter(|e| sk.entity(*e).is_some()).collect();
         // Live sk39-paste-free-rect s34: a pasted rectangle reads "Length 100.233", its four sides' total; two pasted lines
         // read as any two (cp415-two-lines-coincident s41: "Perp lines angle").
-        // So do more than two construction curves (live cq159-box-rect-q s27: a rectangle made construction with q).
-        let construction = sel.len() > 2 && sel.iter().all(|e| sk.curve(*e).is_some() && sk.entity(*e).is_some_and(|x| x.construction));
+        // So do more than two construction curves (live cq159-box-rect-q s27: a rectangle made construction with q), but
+        // not a text's box lines: no measure (live text23-box-select s28, 4 of them; batch-1210b: one or two do).
+        let construction = sel.len() > 2 && sel.iter().all(|e| sk.curve(*e).is_some() && sk.entity(*e).is_some_and(|x| x.construction) && data.text_of_entity(*e).is_none());
         if sel.len() > 2 && (sel == self.pasted || construction) {
             return one("Length", len(sel.iter().filter_map(|e| sk.curve(*e)).map(|c| c.length()).sum()));
         }

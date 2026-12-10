@@ -15208,6 +15208,20 @@ fn a_text_picked_inside_its_o_measures_the_counter(cx: &mut TestAppContext) {
     cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().selection = vec![lines[3], lines[4]]));
     let r = readout(cx);
     assert!(r["name"] == "Parallel dist" && (mm(&r) - 32.475).abs() < 0.05, "{r}");
+    // Live batch-1210b / text23-box-select s28: the bottom line alone "Length 64.949" (ours 64.884: the font's advance
+    // widths), with the left line "Perp lines angle 90.000"; the crossing box's bottom, top, left and middle lines
+    // nothing (not their total length).
+    let readout_of = |cx: &mut TestAppContext, pick: &[usize]| {
+        let sel: Vec<_> = pick.iter().map(|i| lines[*i]).collect();
+        cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().selection = sel));
+        readout(cx)
+    };
+    let r = readout_of(cx, &[0]);
+    assert!(r["name"] == "Length" && (mm(&r) - 64.949).abs() < 0.1, "{r}");
+    let r = readout_of(cx, &[0, 3]);
+    assert!(r["name"] == "Perp lines angle" && (mm(&r) - 90.0).abs() < 1e-6, "{r}");
+    let r = readout_of(cx, &[0, 2, 3, 4]);
+    assert!(r.is_null(), "{r}");
     // Pressed inside the O with the hover settled on its strokes (live text23-hover-select s24): still the counter.
     let pressed = cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
         let sk = v.display.sketches.iter().find(|s| s.feature == v.sketch.as_ref().unwrap().feature).unwrap();
