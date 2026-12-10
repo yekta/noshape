@@ -295,10 +295,14 @@ impl PartStudioView {
                     cx.stop_propagation();
                 }
             }))
-            // Tab reaches the input as its IndentInline action (no key listener sees it).
+            // Tab reaches the input as its IndentInline action (no key listener sees it). An open completion takes its
+            // highlighted row first (live vt469-value-commit-keys s28: "36 mm" with "mm" listed, still selected).
             .capture_action(cx.listener(move |this, _: &gpui_kit::component::input::IndentInline, window, cx| {
-                if this.ui.pvar_cell.as_ref().is_some_and(|(k, editing)| *k == k3 && *editing) && !this.ui.cell_completion.as_ref().is_some_and(|c| c.key == k3) {
+                if this.ui.pvar_cell.as_ref().is_some_and(|(k, editing)| *k == k3 && *editing) {
                     cx.stop_propagation();
+                    if this.ui.cell_completion.as_ref().is_some_and(|c| c.key == k3) {
+                        this.accept_cell_completion(None, false, window, cx);
+                    }
                     window.focus(&this.panel_row_focus, cx);
                 }
             }))

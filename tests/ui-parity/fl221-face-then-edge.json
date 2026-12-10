@@ -1,6 +1,6 @@
 {
  "name": "fl221-face-then-edge",
- "about": "block (40 x 30 x 10, Part 1): Fillet, the top face, then its front edge (10, 0, 10) clicked (removed or kept?), Radius 2, \u2713. Retaken 12-09 (batch 557) with the edge clicked at (10, 0, 10), off its midpoint (a midpoint click picks a point). Live: The top face gives 'Face of Extrude 1'; the edge at (10, 0, 10) adds 'Edge of Extrude 1' (two chips). Radius 2, Tab, \u2713: Fillet 1 OK with both entities.",
+ "about": "block (40 x 30 x 10, Part 1): Fillet, the top face, then its front edge (10, 0, 10) clicked (removed or kept?), Radius 2, ✓. Retaken 12-09 (batch 557) with the edge clicked at (10, 0, 10), off its midpoint (a midpoint click picks a point). Live: The top face gives 'Face of Extrude 1'; the edge at (10, 0, 10) adds 'Edge of Extrude 1' (two chips). Radius 2, Tab, ✓: Fillet 1 OK with both entities.",
  "area": "part-studio",
  "source": "live batch 557: edge clicks moved off the midpoint (was [20, 0, 10]); live: depth batch 221 (Fillet interaction), 2026-12-05",
  "start": "block",
@@ -140,5 +140,12 @@
    "do": "shot",
    "name": "ok"
   }
- ]
+ ],
+ "remembered": {
+  "fillet": {
+   "length:Millimeter": {
+    "radius": "4 mm"
+   }
+  }
+ }
 }

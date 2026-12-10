@@ -1,6 +1,6 @@
 {
  "name": "feat19-fillet-pick-flow",
- "about": "block: Fillet from the toolbar (edges box active), the front top edge clicked (preview), the top face clicked (its four edges join), the front top edge clicked again (one edge less? or the face's edges stay?), the top face clicked again (removed), \u2713 Retaken 12-09 (batch 557) with the edge clicked at (10, 0, 10), off its midpoint (a midpoint click picks a point). Live: Edge (10, 0, 10) gives 'Edge of Extrude 1'; the top face adds 'Face of Extrude 1' (two chips); a second click on the same edge removes it (only the face left); the face again empties the field, which turns red. \u2713 with the empty field closes the dialog and leaves Fillet 1 in the list in error.",
+ "about": "block: Fillet from the toolbar (edges box active), the front top edge clicked (preview), the top face clicked (its four edges join), the front top edge clicked again (one edge less? or the face's edges stay?), the top face clicked again (removed), ✓ Retaken 12-09 (batch 557) with the edge clicked at (10, 0, 10), off its midpoint (a midpoint click picks a point). Live: Edge (10, 0, 10) gives 'Edge of Extrude 1'; the top face adds 'Face of Extrude 1' (two chips); a second click on the same edge removes it (only the face left); the face again empties the field, which turns red. ✓ with the empty field closes the dialog and leaves Fillet 1 in the list in error.",
  "area": "part-studio",
  "source": "live batch 557: edge clicks moved off the midpoint (was [20, 0, 10]); live batch 19 (lead 11-29: the feature dialogs makers use most)",
  "start": "block",
@@ -135,5 +135,12 @@
    "do": "shot",
    "name": "ok"
   }
- ]
+ ],
+ "remembered": {
+  "fillet": {
+   "length:Millimeter": {
+    "radius": "12 mm"
+   }
+  }
+ }
 }

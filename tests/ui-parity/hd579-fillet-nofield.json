@@ -1,6 +1,6 @@
 {
  "name": "hd579-fillet-nofield",
- "about": "block, iso after f: face (40, 18, 4), edge (40, 0, 3) and vertex (0, 0, 10) selected first; Fillet opened (Radius 0.5 mm, Enter), then with Entities to fillet focused face (25, 0, 6), edge (14, 30, 10) and vertex (0, 30, 10) clicked, then the Radius field clicked (the query field not focused). Then a hover (800 ms) on each: the unselected face (28, 20, 10), edge (12, 0, 0), vertex (40, 30, 0); the three clicked in the dialog; the three selected before it. Live-only reads: an 80 px crop at each target (rest and hovered), the preselection ids and the focused control.. Live: Fillet 1 opens with Entities to fillet = Face of Extrude 1 only: of the three preselected, the vertex (Fillet takes no vertices) and the edge drop out; the Measure panel had listed the edge pick at (40, 0, 3) as \"Edge point\" (its midpoint point, not the edge), and B580 (fillet580-preselect-recheck) shows a real preselected edge IS kept. After the picks the field reads Face, Face, Edge, Edge (the vertex click (0, 30, 10) takes an edge, JHt). Hover (80 px crops, changed px vs rest): unselected face (28, 20, 10): its boundary lines light (id JHK), the fill unchanged; its line beside the picked face's edge turns uniform #ffaf25; unselected edge (12, 0, 0): #ffc685 band, 4 px across at the centre (centre px #ffc06a), id JHR; unselected vertex (40, 30, 0): lights an edge (JHZ), the same band; everything in the field (the picked face, edge, vertex\u2192edge and the preselected face) changes nothing when hovered; the dropped edge point (40, 0, 3): band 5 px (id JHF, the edge); the dropped vertex (0, 0, 10): lights an edge (JHV). Query field focused vs Radius focused: identical crops and ids.",
+ "about": "block, iso after f: face (40, 18, 4), edge (40, 0, 3) and vertex (0, 0, 10) selected first; Fillet opened (Radius 0.5 mm, Enter), then with Entities to fillet focused face (25, 0, 6), edge (14, 30, 10) and vertex (0, 30, 10) clicked, then the Radius field clicked (the query field not focused). Then a hover (800 ms) on each: the unselected face (28, 20, 10), edge (12, 0, 0), vertex (40, 30, 0); the three clicked in the dialog; the three selected before it. Live-only reads: an 80 px crop at each target (rest and hovered), the preselection ids and the focused control.. Live: Fillet 1 opens with Entities to fillet = Face of Extrude 1 only: of the three preselected, the vertex (Fillet takes no vertices) and the edge drop out; the Measure panel had listed the edge pick at (40, 0, 3) as \"Edge point\" (its midpoint point, not the edge), and B580 (fillet580-preselect-recheck) shows a real preselected edge IS kept. After the picks the field reads Face, Face, Edge, Edge (the vertex click (0, 30, 10) takes an edge, JHt). Hover (80 px crops, changed px vs rest): unselected face (28, 20, 10): its boundary lines light (id JHK), the fill unchanged; its line beside the picked face's edge turns uniform #ffaf25; unselected edge (12, 0, 0): #ffc685 band, 4 px across at the centre (centre px #ffc06a), id JHR; unselected vertex (40, 30, 0): lights an edge (JHZ), the same band; everything in the field (the picked face, edge, vertex→edge and the preselected face) changes nothing when hovered; the dropped edge point (40, 0, 3): band 5 px (id JHF, the edge); the dropped vertex (0, 0, 10): lights an edge (JHV). Query field focused vs Radius focused: identical crops and ids.",
  "area": "part-studio",
  "source": "live batch 579 (lead 12-09 21:45: hover look inside a feature dialog, field focused or not, Measure panel open or not)",
  "start": "block",
@@ -279,6 +279,13 @@
    "show_expressions": false,
    "show_errors": true,
    "auto_normal_view": false
+  }
+ },
+ "remembered": {
+  "fillet": {
+   "length:Millimeter": {
+    "radius": "2 mm"
+   }
   }
  }
 }

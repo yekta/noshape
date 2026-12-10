@@ -5886,6 +5886,9 @@ fn a_cell_reselected_after_esc_commits_on_tab_and_stays_lit(cx: &mut TestAppCont
     draw(cx, window);
     assert!(lit(cx), "lit after Select all");
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_input("3 mm");
+    draw(cx, window);
+    // s27: "mm" is listed under the cell when Tab is pressed.
+    assert!(cx.update(|cx| view.read(cx).ui.cell_completion.is_some()), "the unit completion open");
     keys(cx, window, &["tab"]);
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
     draw(cx, window);
