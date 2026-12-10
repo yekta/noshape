@@ -1,33 +1,25 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-10, after compaction at 227k). IN FLIGHT core-ld (uncommitted, stacked on queued a473ed0c):
- THIN-LOFT-TANGENT: shell.cpp RuledFace.tangent_past = !trim_ends; ruled_d1 continues past the profile ends along
- their end tangents (D2 at the end) instead of the end spans' polynomials, only without Trim ends. Evidence (Mac probe
- core-mac NOSHAPE_TMP_EXT, .ext.sh/.ext2.sh, never land): engine thin_loft_square_to_circle (b) volume 1368.57 vs live
- 1368.5714 (poly 1368.49), outer faces 359.7105 vs live 359.707 (poly 359.650); (c) 2000.01 vs 2000.25 (poly 1999.93);
- trim case (a) stays poly (lin +0.046, poly -0.021). c2-cov2-transform Loft thin midplane Part 41: outer walls
- 535.1847 vs live 535.1844 (poly 535.0896), within 0.0007 mm of live's poles (core-scratch/py/p41cmp.py); area total
- 4127.4128 vs 4127.4269 (square caps 39.9937 vs 39.9978: live's caps are trimmed ruled surfaces over the extended
- profile range, rulings by profile parameter; ours BRepFill by each row's param). Live's own volumes disagree
- (row 3867.266, capture 3865.458, OCCT-on-STEP 3865.374), so the feature won't flip on volume. NEXT: vibex9 run of
- engine::thin_ (task output from rb.sh), tighten the (b)/(c) bands and their comments in engine.rs ~755-790, run
- kernel + model thin tests, Mac A/B (.svl.sh pattern), commit "core: Thin loft without Trim ends continues its walls
- past the creases along the profiles' end tangents", land.
- THEN 3. BRIDGING: live2's capture in live/core/revolve-copy-dirs-1210/ (index.md, dirs.json; read via a Bridging edge
- parameter at 0.25): both copies run the way the profile was drawn (p0 = sketch curve start), line and spline, sheet and
- solid; sheet arcs run with the revolve, solid arcs backwards; ids follow the profile's vertices. This CONTRADICTS the
- pipe finding below: first check how the pipe's spline HJZM was actually drawn in live (its start point) - our copy may
- be right and the profile direction misread. Then 2. approximateSpline knots when live2's approx-knots-1210 lands.
- Loft 2 compared (DONE, see GROUP 2). Then REST of group 3 (Mac g3 12-10: 178/202), groups 4, 6.
- DONE 12-10: (a) Mirror dialog parity + T1 e2e (QUEUED 5945c7c0, core-g3, with the THICKEN-CUT both-sides seam rule:
- Mac A/B 2502 = 2502, cpcurves Thicken 1 Parts 4/5 = live; Part 3 6/11/6 vs 5/8/4 open: our two side faces at the seam
- vertex, 35.80 + 51.04 mm2, are one face in live). (c) LOFT-THIRDS QUEUED a473ed0c (core-ld 324bac0f8b): live's
- Normal-to-direction end field = natural cubic spline through 4 samples (ends, thirds: dir = normalize((1-h) n0 + h n1),
- h smoothstep, length |chord perp t|), only for a straight condition section; Loft 3 1859.366 vs live 1859.013 (T1 tol
- 1.5); Mac A/B 2502 -> 2503/2681 (opt-loft-continuity 11 -> 12/13), no drops. Disk: 33 old worktrees removed (branches
- keep-core-{btr,fb,tw,vlv}, WIP diffs core-scratch/parked/). Kept: core-g3, core-mac, core-hd, core-cone, core-ld.
- which skips std mirrorEditLogic -> booleanStepEditLogic (a copy hitting exactly one solid -> ADD, scope that body; ours'
- copy overlaps: 78928 < 2 x 45673). REQUESTS 12-10 01:11 asks live2 for a dialog take (live/core/mirror-dialog-op-1210/).
- (2) live2's 3D-path sweep surface (REQUESTS 12-06 07:29, MANUALBLEND-SWEEP1-FIT follow-up): cpcurves Sweep 6, circle along
+RESUME HERE (12-10 05:30). LANDS: THIN-LOFT-TANGENT QUEUED 68c16d65 (carries LOFT-THIRDS a473ed0c): without Trim
+ ends a thin loft's walls continue past the creases along the profiles' end tangents (shell.cpp RuledFace.tangent_past);
+ engine (b) 1368.568 vs live 1368.571, (c) 2000.006 vs 2000.250; Mac A/B 2503 = 2503, Part 41 area 4127.412 vs 4127.427.
+ REVOLVE-EDGE-DIRECTIONS (core-ld a9e84105da, landing next): live2's live/core/revolve-copy-dirs-1210 + the pipe. The
+ pipe "contradiction" was the chain: its Revolve 1 profile is 3 curves (QN0 picked first, SSkv, HJZM); live orients a
+ surface chain the way its FIRST pick runs, so HJZM runs bottom->top. revolve.rs live_edge_directions: copies along
+ drawn ways (solids: each sketch curve as drawn, drawn_way by the curve's parameter; surfaces: chain_ways from the
+ first pick), solid arcs about the axis reversed (run back from the end copy); ScopeRule 22 /
+ legacy_revolve_edge_directions for studios saved before. T1 features_b::a_revolves_edges_run_as_its_profile_was_drawn.
+ Mac A/B 2503 -> 2509/2681 (pipe 11 -> 17, Bridging curve - Top fixed; next diff there: Boundary surface - Top INFO).
+ APPROX-KNOTS (core-ld uncommitted, patch core-scratch/akn-wip-1210.patch): live2's live/core/approx-knots-1210.
+ evaluate.rs least_squares_bspline: knots equal steps of weight 1 + 1.148 (turn/turn_max)^0.75 over chord-length
+ params (discrete turning per sample); chain knots within 0.02 mm of live, cov2 Curve 2 0.3987/0.6761 vs live
+ 0.4033/0.6757 (was 0.330/0.665); deviation = distance from the curve (Newton foot); pole count scanned UP from the
+ fewest (deviation isn't monotonic: 8 poles 0.087, 9 0.116 = live's 8 at tol 0.1). T1 custom
+ approximate_spline_knots_crowd_onto_curves_as_live; engine cc87 band 1.5e-5 (corner weighting in live unknown).
+ Mac A/B .akn.sh (core-mac, logs ~/noshape-host/tmp/core/akn-{new,base}.log) running; then commit + land.
+ NEXT: REST of group 3 (Mac g3 12-10: 178/202), groups 4, 6; pipe Boundary surface - Top.
+ Kept worktrees: core-g3, core-mac, core-hd, core-cone, core-ld. core-mac probes (never land): shell NOSHAPE_TMP_EXT
+ saved as .shell-probe.cpp; revolve NOSHAPE_TMP_REVLEGACY toggle; .svt.sh/.rvd.sh/.akn.sh A/B scripts.
+ OPEN: (2) live2's 3D-path sweep surface (REQUESTS 12-06 07:29, MANUALBLEND-SWEEP1-FIT follow-up): cpcurves Sweep 6, circle along
  a cubic Bezier: rational bicubic 7 x 30, u = exact circle, v = C1 Hermite with knots doubled every 1/16 up to .75 then
  .875 (14 spans), v runs AGAINST the path; data live/core/sweep-3dpath-surface-1206/ (sweep6.json). (3) live2 captures
  ahead: live/core/group3-1210/ (7 docs: summary.json per feature = faces, STEP poles, edge dirs, OCCT volumes) and
