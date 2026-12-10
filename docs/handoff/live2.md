@@ -5,6 +5,8 @@ Markers go to rt/run.log; wait on them with until-loops. Background chains die a
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
 ## NEXT (state 08:08 UTC; reports <=5 lines)
+0. NEXT (lead, after compaction): ask core, bool and skasm (ids from roster.md; agent_status first, skip >200k) for their next 3 live
+   captures each, then batch them, core first. Keep unit live2-lk4-2 (loft-knot FS retry, every 30 min) going; restart it if it ends on 429.
 1. DONE 08:08 (lead's 07:5x list; asked the lead for the next item):
    - core FILL-ALGO parts 1+2 → live/core/fill-algo-1210/ (STEP-only kit in l24/fill1210: build*.js + fa.py/fa2.py, scratch docs deleted).
      4-sided G0 = exact Coons, else trimmed d3x3 plate. G1/guides → plate (live warns at incompatible corners). Holes on a cylinder → exact cylinder.
