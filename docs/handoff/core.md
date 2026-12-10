@@ -1,5 +1,16 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-10 01:22 UTC). Lead 12-10 01:0x: (1) P1 Mirror seed 897: NO FIX (as 117): live2 built Mirror by REST,
+RESUME HERE (after compaction, lead 12-10). ORDER: (a) Mirror dialog check; (b) THICKEN-CUT below; (c) Loft 3 direction.
+ (a) live2 answered REQUESTS 12-10 01:11 (live/core/mirror-dialog-op-1210/): through the dialog Mirror switches New -> Add,
+ Merge scope = the part, at the plane pick when the copy OVERLAPS OR ABUTS (1 part); a clear copy stays New (2 parts).
+ Check our dialog + feature_add do exactly that (abutting case too; std booleanStepEditLogic / classifyCollisions in
+ crates/featurescript/std/booleanHeuristics.fs), add a test if missing.
+ (b) THICKEN-CUT, uncommitted in core-g3 (patch also core-scratch/core-g3-cut-seam-1210.patch; core-mac has it):
+ common.cpp shown_topology: an edge one face runs along on both sides (FORWARD + REVERSED: a thickened tube's flat end
+ ring cut where the sheet's seam was; OCCT IsClosed misses it on a plane) counts as a seam. T1 boolean_groups::
+ a_thickened_tubes_end_rings_show_no_cut passes (28/28 on vibex9). cpcurves Thicken 1 Parts 4/5 now 4/4/0 = live;
+ Part 3 still 6/11/6 vs 5/8/4 (our two side faces at the seam vertex, 35.80 + 51.04 mm2, are one face in live).
+ NEXT: full Mac A/B (core-mac .sv.sh), land if no doc drops; Part 3 stays open.
+ Earlier this session (12-10 01:22 UTC): Lead 12-10 01:0x: (1) P1 Mirror seed 897: NO FIX (as 117): live2 built Mirror by REST,
  which skips std mirrorEditLogic -> booleanStepEditLogic (a copy hitting exactly one solid -> ADD, scope that body; ours'
  copy overlaps: 78928 < 2 x 45673). REQUESTS 12-10 01:11 asks live2 for a dialog take (live/core/mirror-dialog-op-1210/).
  (2) live2's 3D-path sweep surface (REQUESTS 12-06 07:29, MANUALBLEND-SWEEP1-FIT follow-up): cpcurves Sweep 6, circle along
@@ -14,9 +25,13 @@ RESUME HERE (12-10 01:22 UTC). Lead 12-10 01:0x: (1) P1 Mirror seed 897: NO FIX 
  knifehandle stays 31/32. Next in cpcurves: Thicken 1.
  LOFT DIRECTION (live/core/loft-direction-1210/, probes): Normal to direction = EXACTLY mag x the chord's part normal to
  the direction (per pole row, = our kind 2); Tangent to direction = along the direction, 0.9 (c.t) + 0.1 |c| (= our
- kind 1). Corpus Loft 2/3: one cubic span in v (4 poles); one-end probes 2 spans (knot doubled). So the rules match
- ours; Loft 3's +1.6 % is elsewhere: next dump our poles (core-mac .fpp.sh <doc> <feature> -> tmp/core/poles-<doc>.txt,
- analyse with core-scratch/py/loftdir2.py) and compare row by row. MENUS-399-416 core part QUEUED 695951d9 (core-cone worktree): solid_a loft_along_guide_rulings:
+ kind 1). Corpus Loft 2/3: one cubic span in v (4 poles); one-end probes 2 spans (knot doubled).
+ OURS vs LIVE Loft 3 (core-mac .fpp.sh <doc> <feature> -> tmp/core/poles-<doc>.txt; core-scratch/py/loftcmp.py,
+ loftdir3.py, loftimp.py): same circle->square map, same corner derivatives, same start field; the END (Normal to dir)
+ field has our MAGNITUDE (mag x |chord perp t| per pole) but its DIRECTION in the plane perp t turns away from the chord's
+ by up to 6.6 deg mid-face on the two twisted faces JXO/JXC (2 deg on JXG/JXK); mid-face iso curves 0.58 mm apart,
+ JXO 213.47 vs ours 217.31 mm2. Next: find live's direction rule (smoothstep-like angle blend between the corners fits
+ to ~0.5 deg; test on probes A1/A2 too). MENUS-399-416 core part QUEUED 695951d9 (core-cone worktree): solid_a loft_along_guide_rulings:
  a guided loft of two coaxial circles whose straight guides lie on their cone = the unguided cone loft (es233-loft3: r30,
  9.46 deg, 9554.78 mm2, 3 faces; T1 features_a::a_loft_of_coaxial_circles_guided_along_its_cone_is_a_cone); psui replays s38.
  GROUP 2 (curves), live2's answers in (lead 12-10 01:0x):
@@ -65,32 +80,6 @@ RESUME HERE (12-10 01:22 UTC). Lead 12-10 01:0x: (1) P1 Mirror seed 897: NO FIX 
   Studios (custom features run) and prints edges when NOSHAPE_BODY_EDGES=all|<x min mm>. Scripts: .fb.sh <tag> [docs]
   (release parity of given docs, ~/noshape-host/tmp/core/fb-<tag>.log), .fb3.sh (face-blend Fillet 3), .hk.sh (knife
   Fillet 8), .cfs.sh (setback); saved docs in ~/noshape-host/tmp/core/fb/ on ymini. ymini2's slot often held: use ymini.
- TRUNK-HANGER 3.7: QUEUED 37bf141b (core-th37 worktree): 83 -> 75 faces, area 5296.85 -> 5287.40, vol 12572.59 ->
-  12572.53 (live 69 / 5280.52 / 12571.40). Mac full parity: no other doc moved (151/190, 2487/2681 same; per-doc first
-  differences identical). T1 features_c::a_concave_round_ending_in_a_slanted_face_runs_into_it. What it does:
-  (1) split_at_support_seams: split_on Err ("an edge on none of the faces") -> Ok(None) (it failed concave_first's 2nd
-  pass, so 3.7 went down the whole-chain pass = the 112 faces); (2) Line path ext_at: a concave line round ending free
-  (incl. a "gap" end no other picked edge meets) on only slanted planes runs on r_ext through trimmed_run_on (end face
-  grows over it, live SZCKD); (3) general loft path: a convex line piece ending free on a non-square face runs on 2r.
-  LIVE: live/core/trunk-hanger-37-ends-1209/index.md (34 B-spline faces, ends trimmed by slanted planes SZCSD/SZCKD/
-  SZCGD/SZCCD). Our blend faces = 34 now; the 6 extra faces are small planes 0.5746/1.0157/1.6342 x2 at x -18.65..
-  -20.8, y +-1.6..2.3, z ~27 (75 - 6 = live's 69). FOUND 12-09: they are the gaps where the groove's rounds meet at
-  the convex chain's sharp joints on the slanted end face 5 (edges 34/33/32 share face 5; their other faces wall 18,
-  floor 19, wall 17 meet at CONCAVE unpicked edges K along x at y +-1.875 z 27.709). Pass 2 general loft path: per-
-  edge pieces; the sharp-joint run-on arm (blend_section ~1838) only runs on when the probe past the joint is outside
-  the part; here it is inside, so the pieces end square at the joint and leave wedge gaps (slivers of faces 5/18/19).
-  TRIED (core-scratch/th37-joint-wip-on-37bf141b.patch, last variant; Mac probe .thm3.sh):
-  (a) run on 2r + cut by the plane through the two contacts' crossing on face 5 bisecting the lines: 79 faces, vol
-   12571.51 (live 12571.40), rounds 16.396x2 / 21.196 (live 16.296 / 21.385) but 5 new slivers per side along K
-   (B's run-on cuts under the wall below the floor plane, wall triangle on B's side, A's mitre face).
-  (b) (a) + A may cut on B's side above the floor (wedge cut): boolean invalid (cut face on the floor) -> whole-chain
-   fallback, 106 faces.
-  (c) square-ended own pieces + common(A run-on, B run-on) (ball path's rule): 73 faces but vol 12571.22 (over-cut)
-   and 4 planes left; trimming each run-on's air margin beyond its own face changed nothing. The 0.5746 sliver (also
-   on main) is on plane 18 extended below the floor: piece 34's own tool reaching under the floor near K.
-  NEXT: a real corner rule: per zone near the joint, mat(18) only -> A's round, mat(19) only -> B's, both -> both cut
-  (A ext n B ext), with run-ons only valid up to the axes' crossing P; or a tangency check in tangency_ball so the
-  rolling-ball path runs (risky). PARKED by the lead 12-09 (TICKETS 3.7-JOINT-SLIVERS).
  Probe (core-mac, branch core-kh-probe, uncommitted, never land): regen_profile::tmpdbg_faces_after_feature;
   .thm3.sh = NOSHAPE_BLEND_DEBUG run of 3.7 on the saved doc (ymini2 ~/noshape-host/tmp/core/thd.log; grep "TMPDBG
   after face"); .p1.sh <tag> = T1 + full release parity on the Mac (pall-<tag>.log; diff vs st2-old.log normalized to

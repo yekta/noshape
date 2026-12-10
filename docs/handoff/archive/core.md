@@ -6034,3 +6034,31 @@ EARLIER (12-08 19:45 UTC). LANDED today: 5228bc8d55 (Fillet 3 corner cells, Mac 
   live2 which loft knots break the edge); knifehandle trimmed round; 3.7-JOINT-SLIVERS. TO GROUP 4: cf-setback-fillet
   Setback Fillet 1: our OCCT-plate G1 fill at the corner (-21, 14.6, -17.9) is 35.64 mm2 vs live RABC 34.44 (others match
   to 0.03); ours 4117.541 vs live area_band [4115.566, 4117.238], volume ok; no fill warning; next: G1-deviation probe.
+
+## Trunk-hanger 3.7 (moved 12-10 02:1x)
+ TRUNK-HANGER 3.7: QUEUED 37bf141b (core-th37 worktree): 83 -> 75 faces, area 5296.85 -> 5287.40, vol 12572.59 ->
+  12572.53 (live 69 / 5280.52 / 12571.40). Mac full parity: no other doc moved (151/190, 2487/2681 same; per-doc first
+  differences identical). T1 features_c::a_concave_round_ending_in_a_slanted_face_runs_into_it. What it does:
+  (1) split_at_support_seams: split_on Err ("an edge on none of the faces") -> Ok(None) (it failed concave_first's 2nd
+  pass, so 3.7 went down the whole-chain pass = the 112 faces); (2) Line path ext_at: a concave line round ending free
+  (incl. a "gap" end no other picked edge meets) on only slanted planes runs on r_ext through trimmed_run_on (end face
+  grows over it, live SZCKD); (3) general loft path: a convex line piece ending free on a non-square face runs on 2r.
+  LIVE: live/core/trunk-hanger-37-ends-1209/index.md (34 B-spline faces, ends trimmed by slanted planes SZCSD/SZCKD/
+  SZCGD/SZCCD). Our blend faces = 34 now; the 6 extra faces are small planes 0.5746/1.0157/1.6342 x2 at x -18.65..
+  -20.8, y +-1.6..2.3, z ~27 (75 - 6 = live's 69). FOUND 12-09: they are the gaps where the groove's rounds meet at
+  the convex chain's sharp joints on the slanted end face 5 (edges 34/33/32 share face 5; their other faces wall 18,
+  floor 19, wall 17 meet at CONCAVE unpicked edges K along x at y +-1.875 z 27.709). Pass 2 general loft path: per-
+  edge pieces; the sharp-joint run-on arm (blend_section ~1838) only runs on when the probe past the joint is outside
+  the part; here it is inside, so the pieces end square at the joint and leave wedge gaps (slivers of faces 5/18/19).
+  TRIED (core-scratch/th37-joint-wip-on-37bf141b.patch, last variant; Mac probe .thm3.sh):
+  (a) run on 2r + cut by the plane through the two contacts' crossing on face 5 bisecting the lines: 79 faces, vol
+   12571.51 (live 12571.40), rounds 16.396x2 / 21.196 (live 16.296 / 21.385) but 5 new slivers per side along K
+   (B's run-on cuts under the wall below the floor plane, wall triangle on B's side, A's mitre face).
+  (b) (a) + A may cut on B's side above the floor (wedge cut): boolean invalid (cut face on the floor) -> whole-chain
+   fallback, 106 faces.
+  (c) square-ended own pieces + common(A run-on, B run-on) (ball path's rule): 73 faces but vol 12571.22 (over-cut)
+   and 4 planes left; trimming each run-on's air margin beyond its own face changed nothing. The 0.5746 sliver (also
+   on main) is on plane 18 extended below the floor: piece 34's own tool reaching under the floor near K.
+  NEXT: a real corner rule: per zone near the joint, mat(18) only -> A's round, mat(19) only -> B's, both -> both cut
+  (A ext n B ext), with run-ons only valid up to the axes' crossing P; or a tangency check in tangency_ball so the
+  rolling-ball path runs (risky). PARKED by the lead 12-09 (TICKETS 3.7-JOINT-SLIVERS).
