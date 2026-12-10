@@ -1,41 +1,27 @@
-# live2 handoff (2026-12-10 13:35 UTC): RESUME HERE (full state also in docs/handoff/live.md)
+# live2 handoff (2026-12-10 14:25 UTC): RESUME HERE (full state also in docs/handoff/live.md)
 
 Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /root/live2-scratch/l24 (lanes L2 CDP 9342, L4 CDP 9344).
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NEXT (state 13:35 UTC; reports <=5 lines)
-00000. IN FLIGHT: COVERAGE (lead 12-10 12:5x, approved 13:0x). Worktree 776dfea9 branch live2-cov (free: a66d83b8 landed as 4010a519).
-   Baseline (main 9aebc952, green f805605c; all 7217 scenarios have live/ takes): PS toolbar 76/76, sketch tools 55/55, menu 131/132,
-   shortcut 86/89; assembly 132/135; drawing 178/185; documents/FS/VS/versions 100 %. (coverage.py, coverage_assembly.py,
-   coverage_drawing.py --app /root/green/noshape [--uncovered]; coverage_universe.py <area> for universe/*.json areas.)
-   Steps: (1) batch 1 = the 13 non-cloud gaps: PS menu "Disable imported appearances" (appearance panel, an import's face-colour row
-   menu; appearance.rs:1403), shortcuts General "Open in new tab" (ctrl/cmd click) + "Open in new window" (shift click)
-   (ops/src/shortcuts.rs:383); assembly Hide instances, Release… (template rel-rc-add-items), View normal to section plane (template
-   face-section-view-normal-to-section); drawing Name A→Z / Z→A, Open Feature Studio in linked document, Reset ordinate, Reset to
-   default + Set to last viewed (custom table insert; templates asm-insert-config-*), Show (MBD).
-   (2) tools/ui-parity/universe/part-studio.json + sketch.json FROM LIVE captures (every context-menu row per selection kind, every
-   dialog field/option per feature, toolbar, shortcuts), same format as feature-studio.json (items with category/name/source/via).
-   (3) coverage.py reports PS + sketch against those files (so SCORE shows real coverage). (4) batches of ~10 real gaps, PS + sketch
-   first (sheet metal parked); land each; report before/after numbers to the lead; tell psui / skasm the gap list as each file lands.
-   STATE 13:3x: lead approved 13:0x ("do batch 1, then the two universe files, then batches; coverage.py reports PS + sketch against
-   the universe files so SCORE shows real coverage; tell psui/skasm their gap lists as each file lands").
-   - UNCOMMITTED in 776dfea9 (branch live2-cov): tools/ui-parity/coverage.py counts Ctrl/Shift-click on a doc_tab as Open in new
-     tab / window (behaviours 42772; existing scenarios already do it) -> shortcut 88/89 (only Feedback = cloud left).
-     tests/ui-parity/files/fa-green-face.step (live's dx face-appearance-1125 export; also in /root/live2-scratch/files).
-   - Batch 1a recording: unit live2-cov1 (lane 4), list l24/cov1/list (gen.py): cov1-ps-disable-imported-appearances,
-     cov1-asm-group-hide-instances (Hide instances is the Group row menu), cov1-asm-section-view-normal, cov1-asm-release (empty-space
-     menu), cov1-dr-chooser-probe (deep.js of Insert view › Insert chooser, to find live's sort button / config caret names).
-     Then: check the takes, copy scenario + live take into tests/ui-parity (+ live/), merge-tests not needed (json only), rerun coverage.
-   - Batch 1b (drawing, 7): chooser Name A→Z / Z→A + Set to last viewed / Reset to default (drawing_chooser.rs:357/448; needs a
-     configured studio for the caret), Open Feature Studio in linked document (drawing_custom_table.rs:331), Reset ordinate
-     (drawing_jog.rs:130), MBD status row "Show" (drawing_mbd.rs).
-   - Universe prototype: /root/live2-scratch/l24/univ/harvest.py -> harvest.json from tests/ui-parity/live/*.json states (state.list
-     kind context-menu rows after an rclick, keyed by (area ps|sketch, target kind); state.dialog title -> fields; dropdown rows):
-     5540 PS/sketch takes, 23 menu target kinds / 464 rows, 178 dialogs / 1702 fields / 1084 options. Next: clean the names (‹n›),
-     split sketch properly (dialog kind 'sketch'), write tools/ui-parity/universe/part-studio.json + sketch.json in the
-     feature-studio.json format (items: id, category, name, where, source "live/<take>.json", via chains), add a live crawl batch for
-     dialog dropdowns never opened, then make coverage.py print the universe numbers (coverage_universe.py part-studio / sketch).
+## NEXT (state 14:25 UTC; reports <=5 lines)
+00000. IN FLIGHT: COVERAGE (lead 12-10 12:5x). Worktree 776dfea9 branch live2-cov. QUEUED 2f11b832 (14:19): universe/part-studio.json +
+   sketch.json (tools/ui-parity/universe_harvest.py --write: every context-menu row, toolbar/view menu row, dialog field, tab, option
+   live's PS/sketch takes show), coverage_universe.py gains `_next` / `_no` / `_any` + a value index (PS area 29 s), coverage.py prints
+   "live universe part-studio / sketch" (+ --uncovered lists them), README Coverage para, coverage.py Ctrl/Shift doc_tab click,
+   fa-green-face.step, scenarios face-appearance-disable-imported + asm-group-hide-instances.
+   Numbers: before PS menu 131/132, shortcut 86/89, asm menu 93/96, drawing menu 96/103 (185-scale 178/185). After: PS menu 132/132,
+   shortcut 88/89 (Feedback cloud), asm menu 94/96; LIVE UNIVERSE PS 1080/1638 (65.9 %), sketch 116/156 (74.4 %); gaps 557 PS / 40
+   sketch in live/coverage/universe-gaps-1210.md. Lead told 14:2x (psui/skasm >200k: lead relays).
+   - Batch 1 leftovers (gen: l24/cov1b/gen.py, sc in l24/rt/sc, promote: l24/cov1/promote.py <out> <repo-name> <area>):
+     cov1-dr-chooser-sort (runner now has {"button":"Sort"} = .sort-button and a menu text fallback; js menudom.js probe in it),
+     cov1-dr-chooser-config (caret: runner now also takes .set-config-dropdown; configured rows e.g. "audit 1990"); units
+     live2-cov1c / live2-cov1d. Promote as drw-chooser-sort / drw-chooser-config-caret (area drawing), then commit-batch + land.
+   - Batch 2 needs set-ups: Reset ordinate (px [813,490] hit empty sheet; find the value text), asm View normal to section plane (a
+     click on the section CAP; Top-plane section, cap at z=0 not visible from iso: try view Bottom), asm Release… (not in live's top
+     row menu: managed workflows off; our app gates it too), drawing Open FS in linked document (custom table from another doc's FS),
+     MBD Show (a Part Studio MBD datum, View properties › Show annotations from model off).
+   - Then batches of ~10 universe gaps (freq 1-2 first, PS + sketch), land, report numbers. Re-harvest after each batch.
 0000. DONE 12:10: capture round 12-10 11:1x (all told, REQUESTS Done lines; pi193 already answered, skipped per lead).
    - core: live/core/loft-knot-rule-1210/ (kr.body.js; poles.txt from ~/tmp/live/kr/poles.py), fill-plate-scale-1210/ (fa.py/grid21.py
      copies), isocline-list-1210/ (ui.body.js; its restore click failed: rollback restored by REST rollbackIndex 16 = end). Then
