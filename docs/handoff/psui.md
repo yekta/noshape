@@ -33,6 +33,13 @@ docs/DECISIONS.md (read first; it wins over anything here).
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
 ## RESUME HERE 12-10 12:40 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
+- NEW (lead 13:5x, live2 2f11b832): Part Studio coverage against live's own universe = 1080/1638 (65.9 %); psui's gap list
+  live/coverage/universe-gaps-1210.md (557 items). For each gap check whether ours has the row/field at all: missing rows and
+  fields = product gaps to build; the rest only need recordings from live2. AFTER the re-replays, start on the most-used
+  missing items first.
+- Re-replays (13:48): built 12:49, fails1 replaying; then seed558, rv565, repin. A watcher waited on "R120-PART-DONE fails1".
+- HELD on top of the queued stack (worktree psui, land after 9cf7db68 lands): 5535cd40 mistake-extrude-remove-flipped-out
+  s12-13 = live's missed ✓ click (49 other takes close under the same INFO), not compared.
 - QUEUED 9cf7db68 (14 commits, worktree psui, rebased clean on a9642b7c): asm silhouette reach 5 px; Section view plane row +
   runner plane clicks; remembered seeds (41 takes); rt402 mark; hole17 tap clearance; rp517 copy name; cs62 held vertex;
   en60 mark; Split keeps an import's name; import24 Keep tools seeds; pi193 mark (ours shows "Front" at 80 ms = live's row
