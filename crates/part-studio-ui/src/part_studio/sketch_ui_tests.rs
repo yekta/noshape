@@ -15922,3 +15922,34 @@ fn a_selected_variable_cell_takes_a_typed_expression_whole(cx: &mut TestAppConte
     let f = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap()["focus"].clone();
     assert_eq!(f["text"].as_str(), Some("#rib_count * 10"), "focus {f}");
 }
+
+/// Live rv565-set-sketch s44-58: over Sketch 1 (the replay's own, its corner filleted 3.3 mm, the sharp corner's point
+/// kept), Sketch 2's corner rectangle drawn from the Origin to that point, then Sketch fillet on that corner: the corner
+/// is picked (its preview pending), no "Cannot add sketch fillet.".
+#[gpui::test]
+fn a_fillet_on_a_corner_drawn_onto_another_sketchs_point_is_picked(cx: &mut TestAppContext) {
+    let (window, view) = part_studio(cx, "fillet-over-sketch1");
+    let sketch1: noshape_model::Feature = serde_json::from_str(include_str!("fixtures/rv565-sketch1.json")).unwrap();
+    cx.update(|cx| {
+        let (doc, tab) = { let v = view.read(cx); (v.doc.clone(), v.tab) };
+        doc.update(cx, |d, cx| d.edit_studio(tab, "Sketch 1", cx, |ps| ps.features.push(sketch1)));
+    });
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    draw(cx, window);
+    let (window, view) = sketch_in(cx, window, view, Tool::CornerRect);
+    let corner = DVec2::new(0.028300845443427577, 0.02018267444472599);
+    let (a, b) = (on_screen(cx, &view, DVec2::ZERO), on_screen(cx, &view, corner));
+    click(cx, window, &view, (a.x, a.y));
+    click(cx, window, &view, (b.x, b.y));
+    keys(cx, window, &["escape", "escape"]);
+    let entities = cx.update(|cx| {
+        let v = view.read(cx);
+        v.sketch_data(cx).map(|d| d.sketch.entities().map(|e| format!("{}{:?}{}{:?}", e.id.0, e.kind(), if e.reference_only { "(ref)" } else { "" }, d.sketch.point(e.id).map(|p| (p * 1e4).round()))).collect::<Vec<_>>()).unwrap_or_default()
+    });
+    let (window, view) = sketch_in_tool(cx, window, view, Tool::Fillet);
+    // (The session's last fillet, 3.3 mm.)
+    cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().fillet_radius = 0.0033));
+    click(cx, window, &view, (b.x, b.y));
+    let (picked, message, radius) = cx.update(|cx| view.read(cx).sketch.as_ref().map(|s| (s.selection.clone(), s.message.clone(), s.fillet_radius)).unwrap());
+    assert_eq!((picked.len(), message), (1, None), "the corner picked (radius {radius}, picked {picked:?}); Sketch 2: {entities:?}");
+}

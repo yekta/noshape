@@ -3811,6 +3811,7 @@ impl SketchEditor {
     fn corner_click(&mut self, data: &mut SketchData, p: DVec2, hovered: Option<EntityId>) -> EditOutcome {
         let chamfer = self.tool == Tool::Chamfer;
         let corner = hovered.filter(|e| is_point(&data.sketch, *e)).or_else(|| if hovered.is_none() { nearest_point(&data.sketch, p, self.world_per_px * 10.0) } else { None });
+        let corner = corner.map(|pid| corner_at(&data.sketch, pid, self.world_per_px));
         // A click with the last fillet's value box open closes the box; the session's first fillet's box takes the click
         // (live sk28-fillet-four-corners s21: nothing picked), the box reopened by an Equal fillet doesn't (s30).
         if self.tool == Tool::Fillet
@@ -10210,6 +10211,17 @@ fn tangent_bend(sk: &Sketch, clicks: &[Click], p: DVec2, tol: f64) -> Option<(En
     best.map(|(l, q, _)| (l, q))
 }
 
+/// A point no two curves meet at (a projected point a corner was drawn onto, live rv565-set-sketch s59) gives way to the
+/// corner at the same spot.
+fn corner_at(sk: &Sketch, pid: EntityId, tol: f64) -> EntityId {
+    let is_corner = |id: EntityId| sk.users_of_point(id).len() >= 2;
+    let Some(at) = sk.point(pid).filter(|_| !is_corner(pid)) else { return pid };
+    sk.entities()
+        .filter(|e| e.kind() == EntityKind::Point && e.id != pid)
+        .find(|e| sk.point(e.id).is_some_and(|q| (q - at).length() <= tol) && is_corner(e.id))
+        .map_or(pid, |e| e.id)
+}
+
 fn nearest_point(sk: &Sketch, p: DVec2, radius: f64) -> Option<EntityId> {
     sk.entities()
         .filter(|e| e.kind() == EntityKind::Point)
@@ -16110,6 +16122,22 @@ mod tests {
         // The middle 4·√2 px nearer the corner: d = 5 (√2 − 1) − 1.418 mm, R = d / (√2 − 1).
         let want = 0.005 - step.length() / (2f64.sqrt() - 1.0);
         assert!((ed.fillet_radius - want).abs() < 1e-6 && (ed.fillet_radius - 0.00168995).abs() < 0.00025, "R {}", ed.fillet_radius);
+    }
+
+    /// Live rv565-set-sketch s58: Sketch 2's rectangle drawn onto Sketch 1's corner point (a reference point coincident
+    /// with its corner); Sketch fillet on that corner picks the rectangle's own corner, not the reference point.
+    #[test]
+    fn a_fillet_on_a_corner_over_a_reference_point_takes_the_own_corner() {
+        let (mut ed, mut d) = editor(Tool::Fillet);
+        ed.fillet_radius = 0.0033;
+        // The projected point comes first, as when the rectangle is drawn onto it.
+        let other = d.sketch.add_point(v(0.0283008, 0.0201827));
+        d.sketch.set_reference_only(other, true).unwrap();
+        let r = d.sketch.corner_rectangle(v(0.0, 0.0), v(0.0283008, 0.0201827));
+        let at = d.sketch.point(r.points[2]).unwrap();
+        d.sketch.add_constraint(ConstraintKind::Coincident { a: other, b: r.points[2] }).unwrap();
+        click(&mut ed, &mut d, at);
+        assert_eq!((ed.selection.clone(), ed.message.clone()), (vec![r.points[2]], None), "the rectangle's corner picked");
     }
 
     /// Live (c): a fillet using a whole leg types smaller; the leg grows back.
