@@ -4,6 +4,13 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## psui 12-10 17:20: a face merged by a later feature names it in its history (live rv565-set-block s21); owner core (lead 12-10)
+- [ ] P2 **MERGED-FACE-HISTORY (core)**: block, then an Add Extrude 17 mm off its top: the front face (Extrude 1's side and
+  Extrude 2's, merged; ours merges too, 6 faces, Extrude 1's name) picked into Revolve's field lights Extrude 1 AND Extrude 2
+  in live; ours lights Extrude 1 only. Lead's ruling: a face merged by a later feature keeps its creator and adds the merging
+  feature to its history (model-core, where the face is named); psui's feature-list highlight then shows both. Test:
+  tests/ui-parity/rv565-set-block.json s21 (.features.rows[2].related).
+
 ## qa 12-10 15:47: v0.4.93 blocker, cli-fillet2-segv Shell 3 and Fillet 5 fail on main (Ok → Error vs v0.4.92); owner bool
 
 - [ ] P0 **SHELL-STACK-FILLET2-0493 (bool)**: in ticket doc cli-fillet2-segv (vibex9 ~/qa/tickets/cli-fillet2-segv.noshape),
