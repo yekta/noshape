@@ -1588,15 +1588,6 @@ pub fn constraint_icon(k: &ConstraintKind) -> Option<&'static str> {
     })
 }
 
-/// How near (screen px) a circle's radius point must come to a tangent radius to snap to it: live snapped 1.85 px off
-/// (sketch-mirror-preselected-batch) and not 3 px off (the snaps matrix's tool/circle-radius/no-midpoint).
-const CIRCLE_TANGENT_PX: f64 = 2.5;
-
-/// How near (screen px) the pointer must also be to the touch point itself: live snapped 9.3 px from it
-/// (sketch-mirror-preselected-batch) and not 14.2 px (tc586b-rim-offset-from-line); a line's extension and an arc's full
-/// circle count (tc583, tc586-rim-tangent-circle-arc).
-const TANGENT_POINT_REACH_PX: f64 = 12.0;
-
 /// What the Use tool reports when a face's edges were used but not all of them (live used22); it stays when the
 /// tool changes, Escape too (used22-use-face-side s9).
 pub const USE_FACE_PARTLY: &str = "Some of the face edges could not be used in the sketch.";
@@ -2338,11 +2329,10 @@ impl SketchEditor {
         best
     }
 
-    /// A circle's radius point tangent to a sketch line (its infinite line) or a circle or arc: the radius it would
-    /// take, where the pointer is within [`CIRCLE_TANGENT_PX`] of it on screen (live sketch-mirror-preselected-batch:
-    /// a circle at (20, 20) through (23, 20) tangent to the line from (5, 0) to (15, 10), 1.85 px off at 0.275 mm a
-    /// px; the catalogue's "toolNotes": a radius point takes coincident points and tangent points), and near the touch
-    /// point within [`TANGENT_POINT_REACH_PX`] (cg573-place-curves s29, tc586b).
+    /// A circle's radius point tangent to a sketch line (its infinite line) or a circle or arc (its full circle): the
+    /// radius it would take, where the pointer is within inference reach of the touch point, along the rim and across
+    /// it alike (live b590 tc590: 6 px yes, 8 px no both ways; tc583, tc586: a line's extension and an arc's missing
+    /// span count; cg573-place-curves s29: the tangent radius far from the touch point doesn't).
     fn circle_tangents(&self, sk: &Sketch, p: DVec2) -> Vec<Inference> {
         let Some(c) = self.clicks.first().map(|k| k.pos) else { return Vec::new() };
         let Some(u) = (p - c).try_normalize() else { return Vec::new() };
@@ -2363,8 +2353,8 @@ impl SketchEditor {
             };
             for (t, touch) in touches.into_iter().filter(|(t, _)| *t > 1e-12) {
                 let q = c + u * t;
-                let off = seen(q - p);
-                if off <= self.world_per_px * CIRCLE_TANGENT_PX && seen(touch - p) <= self.world_per_px * TANGENT_POINT_REACH_PX {
+                let off = seen(touch - p);
+                if off <= self.world_per_px * INFERENCE_PX {
                     out.push(Inference { kind: InferenceKind::Tangent, position: q, entity: Some(e.id), reference: Some(c), constraints: vec![AutoConstraint::TangentTo(e.id)], distance: off, priority: 1 });
                 }
             }
@@ -19852,23 +19842,33 @@ mod tests {
         assert_eq!(ed.tool, Tool::Mirror);
     }
 
-    /// Live (sketch-mirror-preselected-batch, 0.275 mm a px): a circle centred at (20, 20) with its radius point at
-    /// (23, 20) is tangent to the line from (5, 0) to (15, 10) (its tangent radius 3.54 mm, 1.85 px further); 3 px
-    /// off a tangent radius it isn't (the snaps matrix).
+    /// Live b590 tc590, rim592-mirror-vs-b590 (3.63 px/mm): a circle's radius point is tangent to a line within ~7.5 px
+    /// of the touch point at any radius: 7.4 px round the rim yes, 9.2 px not; 6 px across the tangent radius either
+    /// way yes, 8 px not (the 11-14 mirror-batch TANGENT 9.3 px off doesn't reproduce).
     #[test]
-    fn a_circle_snaps_tangent_to_a_line_near_its_radius() {
+    fn a_circle_snaps_tangent_to_a_line_within_reach_of_the_touch_point() {
         let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
-        let tangent = |radius_mm: f64| {
+        let px = 1.0_f64 / 3.632;
+        let tangent = |rim: DVec2| {
             let (mut ed, mut d) = editor(Tool::Circle);
-            ed.world_per_px = 0.275365e-3;
-            let l = d.sketch.add_line(mm(5.0, 0.0), mm(15.0, 10.0));
-            click(&mut ed, &mut d, mm(20.0, 20.0));
-            click(&mut ed, &mut d, mm(20.0 + radius_mm, 20.0));
+            ed.world_per_px = px * 1e-3;
+            let l = d.sketch.add_line(mm(0.0, 0.0), mm(40.0, 0.0));
+            click(&mut ed, &mut d, mm(20.0, 10.0));
+            click(&mut ed, &mut d, rim);
             d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Tangent { b, .. } if b == l))
         };
-        assert!(tangent(3.0), "1.85 px off: tangent");
-        let tangent_r = 5.0 / 2f64.sqrt();
-        assert!(!tangent(tangent_r - 3.0 * 0.275365), "3 px off: not");
+        let round = |chord_px: f64| {
+            let a = 2.0 * (chord_px * px / 20.0).asin();
+            mm(20.0 + 10.0 * a.sin(), 10.0 - 10.0 * a.cos())
+        };
+        assert!(tangent(round(7.4)), "7.4 px round the rim");
+        assert!(!tangent(round(9.2)), "9.2 px round the rim");
+        for k in [-6.0, 6.0] {
+            assert!(tangent(mm(20.0, k * px)), "{k} px across");
+        }
+        for k in [-8.0, 8.0] {
+            assert!(!tangent(mm(20.0, k * px)), "{k} px across");
+        }
     }
 
     /// Live inference-1866 (normal to Top): a Line from a line's midpoint straight up stores MIDPOINT + PERPENDICULAR when
