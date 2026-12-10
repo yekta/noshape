@@ -1,8 +1,22 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-09 23:16 UTC). NEXT (lead 12-09 23:1x): MENUS-399-416 (es233-loft3: a ruled loft between two coaxial
- circles must give a CONE face, r30 9.46 deg as live2 B568, so Section view is offered; TICKETS row line ~568, psui found
- it), then group 2 curves (pipe Bridging curve first), then groups 3, 4 (incl. cf-setback's fill patch) and 6. Baseline:
- Mac parity run 12-09 11:52 (core-scratch/st2-old.log). Report per group, <=5 lines; land each fix with its doc moving.
+RESUME HERE (12-10 00:00 UTC). MENUS-399-416 core part QUEUED 695951d9 (core-cone worktree): solid_a loft_along_guide_rulings:
+ a guided loft of two coaxial circles whose straight guides lie on their cone = the unguided cone loft (es233-loft3: r30,
+ 9.46 deg, 9554.78 mm2, 3 faces; T1 features_a::a_loft_of_coaxial_circles_guided_along_its_cone_is_a_cone); psui replays s38.
+ GROUP 2 (curves) IN FLIGHT, all waiting on live2:
+ - pipe "Bridging curve - Top": end points = live ((-43.451,0,19.414) -> (-18.282,0,20.470)); our side-2 tangent is reversed
+   (deg-7 poles go up from the end vertex: box z max 21.83, L 29.311 vs live 29.870). Cause: our edge JGd (surface revolve of
+   Body profile spline HJZ, drawn top->bottom) runs top->bottom; live's runs bottom->top (Slicing guide's help params). The
+   chain JFV/JFl/JF9 (QN0 drawn against the chain) suggests live orients a surface-revolve chain by its first selected curve,
+   unproven. REQUESTS 12-09 23:59 (live/core/revolve-edge-dirs-1209/). Our host's evEdgeCurvature uses the body edge's
+   orientation (evaluate.rs curve_frame). Fix the revolve wire's direction once live's rule is in; parity of every doc.
+ - cov-edit-curve Edit curve 2 / cov2 "Fit spline edges approximate": both std approximateSpline (evaluate.rs approximate_spline:
+   fewest_points_fit, chord params, averaged knots, deviation only at the samples). REQUESTS 12-10 00:0x asks live's poles/knots
+   (live/core/approx-poles-1210/); then match Parasolid's parameterization/knots.
+ Probe: core-mac .bc.sh ["<feature>"] prints wire bodies (ends, mid, L, tangents, poles) after a feature (regen_profile
+  tmpdbg_faces_after_feature, wire block uncommitted). Mac slots often held by psui/skasm: a run can queue 30+ min.
+ NEXT while live2 works: groups 3, 4 (incl. cf-setback's fill patch) and 6 (definitions: ask the lead; not in this file).
+ HK-FILLET8-TIP-RING: live2's knot answer noted in TICKETS (1ff7494159); stays parked.
+ Baseline: Mac parity run 12-09 11:52 (core-scratch/st2-old.log). Report per group, <=5 lines; land each fix with its doc.
  GROUP 1 DONE (lead decisions 12-09 23:1x): QUEUED 9a6609d6 (core-fb worktree; suite rows only): face-blend-partial-fillet
   6/16 -> 15/16 (LIVE_SCATTER + LIVE_LINES_AS_OTHER for Face blend 1/3 and Fillet 2: live SPLINE fits, straight edges read
   OTHER; its top face 911.1963 vs its volume/20 911.1875, ours the exact conic 911.1831). PARKED: its Fillet 3 with body-
