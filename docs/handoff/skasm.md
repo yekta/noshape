@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-10 08:25 UTC. Read docs/DECISIONS.md
+Updated 2026-12-10 08:12 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -8,7 +8,7 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
-- 12-10 08:25 RESUME HERE (newest; supersedes the 01:33 block; the 23:58 block below still holds where this doesn't say).
+- 12-10 08:12 RESUME HERE (newest; supersedes the 01:33 block; the 23:58 block below still holds where this doesn't say).
   - LANDED a6033ac1 stack as 00982bf8 (Symmetric, s29, ue470 psui test, sk575, glyphs). 67c9dc25 (rim TANGENT within
     INFERENCE_PX 7.5 px of the touch point; live b590, rim592) FAILED on a rebase conflict; rebased clean, QUEUED 9343dc89.
     QUEUED a2a818c4 (skasm-repin): sketch-mirror-preselected-batch re-pinned to live2's 12-10 re-run (no TANGENT at s16).
