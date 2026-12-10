@@ -5252,8 +5252,7 @@ pub(crate) fn par_map<T: Send>(n: usize, f: &(dyn Fn(usize) -> T + Sync)) -> R<V
 }
 
 /// The same for few items that may each be long (a section of 512 spans placed on its faces: 4.5 ms of 32 items'
-/// 18 ms, all on one thread in runs of 16; cf-surface-pattern's 85-tool cut: 92 faces' pieces at ~2 ms each on two
-/// threads): a thread an item, each taking the next one.
+/// 18 ms, all on one thread in runs of 16): a thread an item, each taking the next one.
 pub(crate) fn par_map_each<T: Send>(n: usize, f: &(dyn Fn(usize) -> T + Sync)) -> R<Vec<T>> {
     par_map_by(n, 1, 1, f)
 }
@@ -6565,7 +6564,7 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
             None => From::Own,
         }
     };
-    let found_first = par_map_each(items.len(), &|k| {
+    let found_first = par_map(items.len(), &|k| {
         let (f, i) = items[k];
         match from_of(f, i) {
             From::All => Some(crossings_with(f, i, &mut (0..cx.face_segs[f].len()).filter(|&j| j != i), &curves)),
@@ -6608,7 +6607,7 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
         out.sort_by(|a, b| a.1.cmp(&b.1).then(a.2.total_cmp(&b.2)).then(a.3.total_cmp(&b.3)));
         Some(out)
     };
-    let found_rest = par_map_each(items.len(), &|k| found_first[k].is_none().then(|| turned_crossings(k).unwrap_or_else(|| crossings_in(items[k].0, items[k].1, &curves))))?;
+    let found_rest = par_map(items.len(), &|k| found_first[k].is_none().then(|| turned_crossings(k).unwrap_or_else(|| crossings_in(items[k].0, items[k].1, &curves))))?;
     let found: Vec<Crossings> = found_first
         .iter()
         .zip(found_rest)
@@ -7497,7 +7496,7 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
     // (With the arrangement the same under a rotation: a copied tool's face whose split curves are its first
     // member's face's turned, one for one in the same order, has that face's pieces, their curves the ones here,
     // their points turned; its vertices inside likewise. Any other found itself.)
-    let first_pieces = par_map_each(cx.faces.len(), &|f| copy_step(f).is_none().then(|| of_face(f)))?;
+    let first_pieces = par_map(cx.faces.len(), &|f| copy_step(f).is_none().then(|| of_face(f)))?;
     let turned_pieces = |f: usize| -> Option<FacePieces> {
         let sym = sym.as_ref()?;
         if !cx.faces[f].inner.is_empty() {
@@ -7560,7 +7559,7 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
         pieces.sort_by_key(|p| half(&p.loops[0][0]));
         Some((split, inner, pieces))
     };
-    let rest_pieces = par_map_each(cx.faces.len(), &|f| first_pieces[f].is_none().then(|| turned_pieces(f).map_or_else(|| of_face(f), Ok)))?;
+    let rest_pieces = par_map(cx.faces.len(), &|f| first_pieces[f].is_none().then(|| turned_pieces(f).map_or_else(|| of_face(f), Ok)))?;
     let all_pieces: Vec<R<FacePieces>> = first_pieces.into_iter().zip(rest_pieces).map(|(a, b)| a.or(b).expect("a face's pieces")).collect();
     for (f, x) in all_pieces.into_iter().enumerate() {
         let (split, inner, out) = x?;
@@ -7930,7 +7929,7 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
         doomed.store(true, std::sync::atomic::Ordering::Relaxed);
         r
     };
-    let first = par_map_each(pieces.len(), &|pi| if later(pi).is_some() { None } else { Some(state_of(pi)) })?;
+    let first = par_map(pieces.len(), &|pi| if later(pi).is_some() { None } else { Some(state_of(pi)) })?;
     let cell = 1e-6 * size;
     let key = |f: usize, p: DVec3| (f, (p.x / cell).round() as i64, (p.y / cell).round() as i64, (p.z / cell).round() as i64);
     let mut by_place: HashMap<(usize, i64, i64, i64), Vec<usize>> = HashMap::default();
@@ -7984,7 +7983,7 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
         }
         Some(out)
     };
-    let rest = par_map_each(pieces.len(), &|pi| {
+    let rest = par_map(pieces.len(), &|pi| {
         if first[pi].is_some() {
             None
         } else {

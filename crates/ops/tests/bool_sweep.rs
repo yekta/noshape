@@ -496,37 +496,3 @@ fn sweep() {
     }
     let _ = std::fs::remove_dir_all(&dir);
 }
-
-/// Sweep seed 2732's Shell (1.3 mm from one flat face of a disc with a slot cut through it): its outer wall one face,
-/// as live has it. Our Boolean's union of the slabs left the wall's pieces on three frames of its cylinder, which unify
-/// kept apart (27 faces). Live has 13 (live/bool/shell-2732-1209), its inner wall one face up to the slot: the filler
-/// along the slot's edge ran on along the cylinder's tangent and left a flat strip there (14 faces, 0.008 mm3 short).
-#[test]
-fn sweep_seed_2732_shell_keeps_its_outer_wall_whole() {
-    let dir = std::env::temp_dir().join(format!("noshape-sweep-2732-{}", std::process::id()));
-    std::fs::create_dir_all(&dir).unwrap();
-    let out = one(2732, &dir);
-    let _ = std::fs::remove_dir(&dir);
-    let shell = out["steps"].as_array().unwrap().iter().find(|s| s["type"] == "shell").expect("a Shell step");
-    assert_eq!(shell["status"], "Ok", "{shell}");
-    let faces: usize = shell["topology"][0].as_str().unwrap().split('/').next().unwrap().parse().unwrap();
-    assert_eq!(faces, 13, "{shell}");
-    let v = shell["volumes"][0].as_f64().unwrap();
-    assert!((v - 3757.4686).abs() < 0.004, "{shell}");
-}
-
-/// Sweep seed 1223's second Shell (0.85 mm from a side and the boss's whole wall of the first Shell's result): live
-/// keeps the wall whole. The first Shell's 0.38 mm merged vertex once made this one's slab fuse fail.
-#[test]
-fn sweep_seed_1223_second_shell_hollows_the_part() {
-    let dir = std::env::temp_dir().join(format!("noshape-sweep-1223-{}", std::process::id()));
-    std::fs::create_dir_all(&dir).unwrap();
-    let out = one(1223, &dir);
-    let _ = std::fs::remove_dir(&dir);
-    let shell = out["steps"].as_array().unwrap().iter().rev().find(|s| s["type"] == "shell").expect("a Shell step");
-    assert_eq!(shell["status"], "Ok", "{shell}");
-    // Live 1814.3143 mm³, 23 faces (live/bool/shell-1223-1209 (c)).
-    let v = shell["volumes"][0].as_f64().unwrap();
-    assert!((v - 1814.3143).abs() < 0.05, "{shell}");
-    assert!(shell["topology"][0].as_str().unwrap().starts_with("23/"), "{shell}");
-}

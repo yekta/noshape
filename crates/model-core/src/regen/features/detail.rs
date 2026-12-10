@@ -2198,20 +2198,6 @@ fn walls_overlap(part: &k::Shape, removed: &[k::Shape], t: f64) -> bool {
     })
 }
 
-/// A convex cylinder face all round its axis: a boss's or a rod's whole side.
-fn closed_boss_wall(f: &k::Shape) -> bool {
-    let Ok(k::Surface::Cylinder { origin, axis, .. }) = f.face_surface() else { return false };
-    let Ok([u0, u1, v0, v1]) = f.uv_bounds() else { return false };
-    if u1 - u0 < std::f64::consts::TAU - 1e-9 {
-        return false;
-    }
-    let (u, v) = (0.5 * (u0 + u1), 0.5 * (v0 + v1));
-    let (Ok(p), Ok(n)) = (f.point_at_uv(u, v), f.normal_at_uv(u, v)) else { return false };
-    let a = axis.normalize();
-    let d = p - origin;
-    n.dot(d - a * d.dot(a)) > 0.0
-}
-
 pub fn shell(ev: &mut EvalCtx) -> FResult<()> {
     let t = ev.length("thickness")?;
     if t <= 0.0 {
@@ -2234,21 +2220,7 @@ pub fn shell(ev: &mut EvalCtx) -> FResult<()> {
     }
     for (bi, faces) in groups.into_iter().rev() {
         let body = ev.ctx.bodies[bi].clone();
-        let mut shapes: Vec<k::Shape> = faces.iter().filter_map(|f| body.shape.sub_shape(ShapeType::Face, *f).ok()).collect();
-        // A boss's whole wall (two loops) can't open the part without cutting off its cap: removed alone it is an
-        // error, with another face removed it stays, unless that face is next to it (live sh124-cyl-side; sweep seed
-        // 1223's Shell 2; seed 117's rim, three loops, opens with the top; DECISIONS 12-09).
-        // (Live's two loops: ours joins them by the seam into one wire.)
-        let boss = |f: &k::Shape| closed_boss_wall(f) && f.wires().len() == 1;
-        if side == k::ShellSide::Inside && shapes.iter().any(boss) {
-            if shapes.iter().all(boss) {
-                ev.error_bodies.push(body.id.clone());
-                return Err(crate::regen::eval::FeatureError::new("Could not shell part with selections."));
-            }
-            let next_to = |f: &k::Shape, g: &k::Shape| !f.is_same(g) && f.edges().iter().any(|e| g.edges().iter().any(|d| d.is_same(e)));
-            let kept: Vec<bool> = shapes.iter().map(|f| boss(f) && !shapes.iter().any(|g| next_to(f, g))).collect();
-            shapes = shapes.into_iter().zip(kept).filter(|(_, k)| !k).map(|(f, _)| f).collect();
-        }
+        let shapes: Vec<k::Shape> = faces.iter().filter_map(|f| body.shape.sub_shape(ShapeType::Face, *f).ok()).collect();
         // A failed shell marks the whole part, highlighted in place (std: the shelled body is the error entity; live
         // feedback-gaps item 5).
         let res = match shell_part(&body.shape, &shapes, t, side) {
