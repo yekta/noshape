@@ -1293,6 +1293,16 @@ pub(super) fn apart(f: &GFace, g: &GFace, gap: f64, flat: [Option<(DVec2, DVec2)
             }
         }
     }
+    // (A free-form face and a sphere face: each of its patches clear of the sphere's ball or inside it
+    // (cf-surface-pattern's 85 ball cutters against the thickened sheet's offset side: 85 empty sections).)
+    for (x, y) in [(f, g), (g, f)] {
+        if let Some(&FreeSurface::Sphere { o, r, .. }) = y.ns.as_deref()
+            && let (Some(a), Some(uv)) = (patches(x), pole_box(x))
+            && off_ball(a, uv, o, r, gap)
+        {
+            return true;
+        }
+    }
     // (A free-form face and a plane or cylinder face: the patches the face's curves on it reach, each clear of the
     // other face's box or of its surface, halved while neither (c2-rings-loft's 51 cutters against the ring's faces:
     // 900 empty sections, 15 s of OCCT's).)
@@ -1350,6 +1360,19 @@ fn off_face(a: &[(Bez, Hull)], f: &GFace, g: &GFace, flat: Option<(DVec2, DVec2)
     let reaches = |b: &Bez| b.uv[1] >= uv[0] && b.uv[0] <= uv[1] && b.uv[3] >= uv[2] && b.uv[2] <= uv[3];
     let (glo, ghi) = (g.lo - DVec3::splat(gap), g.hi + DVec3::splat(gap));
     let off = |b: &Bez, h: &Hull| !reaches(b) || (h.lo - ghi).max_element() > 0.0 || (glo - h.hi).max_element() > 0.0 || off_surface(&h.pts, g, flat, gap);
+    patches_off(a, &reaches, &off)
+}
+
+/// Whether a free-form face's patches `a` within its curves' box `uv` on it are each clear of a sphere (centre `o`,
+/// radius `r`) by `gap`: their hulls' boxes outside the ball or their hulls inside it, halved while neither.
+fn off_ball(a: &[(Bez, Hull)], uv: [f64; 4], o: DVec3, r: f64, gap: f64) -> bool {
+    let reaches = |b: &Bez| b.uv[1] >= uv[0] && b.uv[0] <= uv[1] && b.uv[3] >= uv[2] && b.uv[2] <= uv[3];
+    let off = |b: &Bez, h: &Hull| !reaches(b) || (h.lo - o).max(o - h.hi).max(DVec3::ZERO).length() > r + gap || h.pts.iter().all(|&p| (p - o).length() < r - gap);
+    patches_off(a, &reaches, &off)
+}
+
+/// Whether each of the patches `reaches` takes is `off`, or its halves are, halved while neither (64 halvings at most).
+fn patches_off(a: &[(Bez, Hull)], reaches: &dyn Fn(&Bez) -> bool, off: &dyn Fn(&Bez, &Hull) -> bool) -> bool {
     // (Each patch, the last first, then its halves while neither is off, depth first.)
     let mut budget = 64usize;
     let mut halve = |b: &Bez, todo: &mut Vec<Bez>| {
@@ -1514,6 +1537,20 @@ mod tests {
         };
         assert!(apart(0.3));
         assert!(!apart(0.0));
+    }
+
+    /// A wavy strip (z within ±0.1 of 0, x 0 to 4, y 0 to 1) is clear of a ball below or above it, or holding it all;
+    /// not of one touching it.
+    #[test]
+    fn b_spline_strip_off_a_ball() {
+        let poles = (0..5).flat_map(|i| (0..2).map(move |j| DVec3::new(i as f64, j as f64, if i % 2 == 0 { 0.1 } else { -0.1 }))).collect();
+        let strip = FreeSurface::Nurbs(crate::nurbs::NurbsSurface { udegree: 2, vdegree: 1, uknots: vec![0.0, 0.0, 0.0, 1.0, 2.0, 3.0, 3.0, 3.0], vknots: vec![0.0, 0.0, 1.0, 1.0], nu: 5, nv: 2, poles, weights: Vec::new() });
+        let a: Vec<(Bez, Hull)> = bezier_patches(&strip, [0.0; 4]).expect("its patches").into_iter().map(|b| { let h = b.hull(); (b, h) }).collect();
+        let off = |o: DVec3, r: f64| off_ball(&a, [0.0, 3.0, 0.0, 1.0], o, r, 1e-3);
+        assert!(off(DVec3::new(2.0, 0.5, -2.0), 1.0));
+        assert!(off(DVec3::new(2.0, 0.5, 1.3), 1.0));
+        assert!(off(DVec3::new(2.0, 0.5, 0.0), 10.0));
+        assert!(!off(DVec3::new(2.0, 0.5, 1.0), 1.0));
     }
 
     /// A patch closing on itself along v (a ring's loft: its ends' chord along v is zero) is halved along v, its

@@ -154,6 +154,7 @@
 #include <TColStd_PackedMapOfInteger.hxx>
 #include <NCollection_DataMap.hxx>
 #include <TopTools_ShapeMapHasher.hxx>
+#include <TopTools_IndexedMapOfShape.hxx>
 #include <deque>
 #include <array>
 #include <mutex>
@@ -7102,6 +7103,57 @@ bool cut_volumes_add_up(const std::vector<TopoDS_Shape>& args, const std::vector
   return !tools.empty() && smallest > 0 && std::abs(volume_of(result) - (va - vt)) <= 1e-3 * smallest;
 }
 
+// Whether each tool's vertices, and points along its edges, are in or on one of `args`: OCCT's glued cut takes a
+// tool's whole volume all the same when it pokes out of the part (a pattern's copy of a cut face past the part's
+// side, seed 1703) or into a hole already there (a hole's copy overlapping it, seed 2100).
+bool tools_within_args(const std::vector<TopoDS_Shape>& args, const std::vector<TopoDS_Shape>& tools)
+{
+  std::vector<Bnd_Box>                                     boxes(args.size());
+  std::vector<std::unique_ptr<BRepClass3d_SolidClassifier>> in_a(args.size());
+  for (size_t i = 0; i < args.size(); ++i)
+  {
+    BRepBndLib::Add(args[i], boxes[i]);
+    boxes[i].Enlarge(Precision::Confusion());
+  }
+  const auto inside = [&](const gp_Pnt& p, double tol) {
+    for (size_t i = 0; i < args.size(); ++i)
+    {
+      if (boxes[i].IsOut(p))
+        continue;
+      if (!in_a[i])
+        in_a[i] = std::make_unique<BRepClass3d_SolidClassifier>(args[i]);
+      in_a[i]->Perform(p, tol);
+      if (in_a[i]->State() == TopAbs_IN || in_a[i]->State() == TopAbs_ON)
+        return true;
+    }
+    return false;
+  };
+  for (const TopoDS_Shape& x : tools)
+  {
+    TopTools_IndexedMapOfShape vs, es;
+    TopExp::MapShapes(x, TopAbs_VERTEX, vs);
+    TopExp::MapShapes(x, TopAbs_EDGE, es);
+    for (int k = 1; k <= vs.Extent(); ++k)
+    {
+      const TopoDS_Vertex& v = TopoDS::Vertex(vs(k));
+      if (!inside(BRep_Tool::Pnt(v), std::max(BRep_Tool::Tolerance(v), Precision::Confusion())))
+        return false;
+    }
+    for (int k = 1; k <= es.Extent(); ++k)
+    {
+      const TopoDS_Edge& e = TopoDS::Edge(es(k));
+      if (BRep_Tool::Degenerated(e))
+        continue;
+      const BRepAdaptor_Curve c(e);
+      const double            tol = std::max(BRep_Tool::Tolerance(e), Precision::Confusion());
+      for (const double f : {0.125, 0.375, 0.625, 0.875})
+        if (!inside(c.Value(c.FirstParameter() + f * (c.LastParameter() - c.FirstParameter())), tol))
+          return false;
+    }
+  }
+  return true;
+}
+
 // Whether the solids a glued fuse left apart don't touch: glue that merged nothing (tools overlapping each other,
 // c2-rings-loft's chamfered tips) leaves them all apart, whose volumes add up all the same.
 static bool apart_solids_dont_touch(const TopoDS_Shape& result)
@@ -11914,9 +11966,9 @@ static OpOut op_boolean_built(uint8_t op, const OcShapeList& args, const OcShape
       build_cancellable(*b);
     }
   }
-  // A checked glue cut: kept when the part lost each tool's whole volume (the tools inside it and apart; a glued cut
-  // gone wrong leaves some of a tool), else again without glue. (Tools reaching out of the part fail it: slower, right.)
-  if (!by_tree && opts.glue == 4 && op == 1 && (b->HasErrors() || !b->IsDone() || !cut_volumes_add_up(a, each, b->Shape())))
+  // A checked glue cut: kept when each tool's vertices are in or on the part and the part lost each tool's whole volume
+  // (a glued cut gone wrong leaves some of a tool), else again without glue.
+  if (!by_tree && opts.glue == 4 && op == 1 && (b->HasErrors() || !b->IsDone() || !tools_within_args(a, each) || !cut_volumes_add_up(a, each, b->Shape())))
   {
     fail_if_cancelled();
     BoolOpts plain = opts;
@@ -13665,6 +13717,30 @@ TopoDS_Shape rim_chain_seams_joined(const TopoDS_Shape& s, HHist& hist)
   }
   const KernelTimer timer("seams.join");
   return moved.IsSame(s) ? s : join_loop_pieces(moved, hist);
+}
+
+bool fuse_tree_scaled(const std::vector<TopoDS_Shape>& all, bool parallel, TopoDS_Shape& out, HHist& hist)
+{
+  BoolOpts opts{};
+  opts.parallel = parallel;
+  std::vector<TopoDS_Shape>     in = all;
+  std::unique_ptr<ScaledInputs> sc;
+  if (working_scale() != 1.0 && std::getenv("NOSHAPE_BOOL_NO_SCALE") == nullptr)
+  {
+    sc = std::make_unique<ScaledInputs>(working_scale());
+    for (TopoDS_Shape& x : in)
+      x = sc->scale(x);
+  }
+  if (!fuse_tree(in, opts, out, hist))
+    return false;
+  if (sc)
+  {
+    out        = sc->unscale(out, hist);
+    HHist whole = sc->hist;
+    whole->Merge(hist);
+    hist = whole;
+  }
+  return true;
 }
 
 TopoDS_Shape unify_shape(const TopoDS_Shape& s, HHist& hist)

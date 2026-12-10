@@ -1878,9 +1878,9 @@ fn ell_part() -> Shape {
     unify_same_domain(&fuse(&p, &boss).unwrap().shape).unwrap().shape
 }
 
-/// Shell 8eebe1e2's part, each face removed in turn: ours and OCCT's slab Booleans give the same faces and volume (the
-/// slabs' pieces of a cylinder on copies of it are merged first only when that leaves fewer faces: put on one before
-/// the unify, the hole wall's pieces from OCCT's Booleans stayed six faces).
+/// Shell 8eebe1e2's part, each face removed in turn: ours and OCCT's slab Booleans give the same faces and volume, on
+/// x86 as on aarch64; with face 3 removed the hole's wall stays one face (OCCT's six pieces of it, four of one area,
+/// were left six faces on x86 when the last bits of their areas chose the frame they were put on).
 #[test]
 fn a_shell_by_slabs_has_the_same_faces_with_our_booleans_as_with_occts() {
     let part = ell_part();
@@ -1889,7 +1889,12 @@ fn a_shell_by_slabs_has_the_same_faces_with_our_booleans_as_with_occts() {
         let mut got = Vec::new();
         for rust in [true, false] {
             set_rust_boolean(Some(rust));
-            got.push(shell_solid(&part, std::slice::from_ref(f), 0.008, ShellSide::Inside, ShellMethod::Slabs).ok().map(|r| (r.shape.faces().len(), vol(&r.shape))));
+            let r = shell_solid(&part, std::slice::from_ref(f), 0.008, ShellSide::Inside, ShellMethod::Slabs).ok();
+            if i == 3 {
+                let walls = r.as_ref().map(|r| r.shape.faces().iter().filter(|g| matches!(g.face_surface(), Ok(Surface::Cylinder { radius, .. }) if (radius - 0.006).abs() < 1e-9)).count());
+                assert_eq!(walls, Some(1), "the hole's wall after the bottom's shell, rust {rust}");
+            }
+            got.push(r.map(|r| (r.shape.faces().len(), vol(&r.shape))));
         }
         set_rust_boolean(None);
         let same = match (got[0], got[1]) {
@@ -1916,4 +1921,40 @@ fn coplanar_faces_keep_the_direct_shell() {
     assert_eq!(last_shell_path(), "regions");
     assert!(r.is_valid());
     assert!(close(v * 1e9, 4000.0 - 19.0 * 18.0 * 8.0), "{}", v * 1e9);
+}
+
+/// Sweep seeds 599 and 1930: the same part from our Boolean and from OCCT's (only the order of its faces and its
+/// cylinder's seam differ), shelled. One order split the cylinder into an invalid half that the piece fix never saw
+/// (the slab's simple offset had widened its edges' tolerances first): no slab, a wall missing (599 ours 7099.0 mm³,
+/// 1930 OCCT's 14091.8). Now both orders give the same shell.
+#[test]
+fn a_closed_faces_invalid_half_keeps_its_wall_in_either_face_order() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell");
+    for (seed, picks, t, want) in [("599", [1, 1], 2.5e-3, 10633.0), ("1930", [3, 4], 3.7846e-3, 18249.7)] {
+        for (input, pick) in ["ours", "occt"].into_iter().zip(picks) {
+            let s = read_brep(&dir.join(format!("seed{seed}-{input}-input.brep"))).unwrap();
+            let f = s.faces()[pick].clone();
+            let r = shell_solid(&s, &[f], t, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
+            assert!(r.is_valid(), "{seed} {input}");
+            let v = vol(&r) * 1e9;
+            assert!((v - want).abs() < 0.5, "{seed} {input}: {v} mm³, want {want}");
+        }
+    }
+}
+
+/// Sweep seed 1223's part (tests/data/shell/seed1223-ours-input.brep, NOSHAPE_DUMP_OPS: metres), shelled 1.5 mm in
+/// from face 3. OCCT's fuse of the slabs widened a vertex to 0.38 mm, which the part kept and its next Shell failed on.
+/// Live (live/bool/shell-1223-1209): 1904.1012 mm3 in 18 faces; the boss over the block's edge keeps its wall below the
+/// opening (ours cut it 1.5 mm past the block's outline: 1891.88 mm3, 28 faces), and the boss's concave corners follow
+/// its round inner wall (they stayed on flat tangent planes: 0.22 mm3 short, two faces too many).
+#[test]
+fn shell_on_sweep_seed_1223_keeps_its_edges_tight() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell");
+    let s = read_brep(&dir.join("seed1223-ours-input.brep")).unwrap();
+    let r = shell_solid(&s, &[s.faces()[3].clone()], 0.0015, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
+    let v = vol(&r) * 1e9;
+    assert!(r.is_valid(), "invalid, {v} mm3");
+    assert!((v - 1904.1012).abs() < 0.01, "{v} mm3");
+    assert_eq!(r.faces().len(), 18, "{v} mm3");
+    assert!(r.max_edge_tolerance() < 1e-4, "edge tolerance {}", r.max_edge_tolerance());
 }
