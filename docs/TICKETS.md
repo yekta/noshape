@@ -4,6 +4,15 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## qa 12-10 15:47: v0.4.93 blocker, cli-fillet2-segv Shell 3 and Fillet 5 fail on main (Ok → Error vs v0.4.92); owner bool
+
+- [ ] P0 **SHELL-STACK-FILLET2-0493 (bool)**: in ticket doc cli-fillet2-segv (vibex9 ~/qa/tickets/cli-fillet2-segv.noshape),
+  Part Studio 1 › Shell 3 is Ok in v0.4.92 (= f805605c0) and errors "Could not shell part with selections." on green 48202961
+  (release CLI, vibex9 compat check 15:45), then Fillet 5 "Unfilleted edge overlapped by fillet.". The only kernel/brep
+  commits in f805605c0..48202961 are bool's Shell stack 733ae713a2..37fccf8e46; bool reverts it whole (1619ac3186, queued
+  15:5x) and fixes forward with this doc pinned. Statuses: /root/qa-scratch/compat/48202961-status.jsonl. qa gives the 17:00
+  verdict on the first green holding the revert (qa-rev1619: compat check + Ok → Error vs v0.4.92), with cli-shell-gpf.
+
 ## bool 12-10 03:1x: sweep seed 897's Fillet 1 succeeds where live fails (live/bool/dialog-retakes-1210); owner blend, parked (lead 12-10)
 - [ ] P3 **FILLET-897-LIVE-ERROR (blend)**: seed 897 through live's dialogs (Mirror 1 = Add, scope the part): Mirror 1
   78861.7740 mm3 / 32 faces and Shell 2 ERROR match ours on both Booleans (bool-1223fix stack); Fillet 1 ((0.1 + 0.2) *
