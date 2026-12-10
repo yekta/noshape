@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-10 17:59). e87052e0, e29ea19e landed (DR99 test, FILL-CYLINDER, oc125 test). QUEUED 9ba2871a (core-dr,
+RESUME HERE (12-10 22:59): see TOP 5 (fit spline queued, pipe A/B in flight). Older: e87052e0, e29ea19e landed (DR99 test, FILL-CYLINDER, oc125 test). QUEUED 9ba2871a (core-dr,
  2 commits): (1) 5062ecfc ISOCLINE: query_parts lists a closed composite's "members"; parity our_parts(t, composites)
  compares them where live's row has no composite. A/B 9 composite docs (binaries back to back, ~/tmp/core/run-*.log
  on vibex9): isocline 13/16 -> 15/16 (next: Tag 1 "Custom alignment points"), others unchanged, 344 -> 346/362.
@@ -35,17 +35,18 @@ LOFT-T2P decoded so far (py: core-scratch/py/t2psurf.py, t2pfield.py; live/core/
   live2's NODES capture confirms it exactly (3e-12, notes core-scratch/loft-t2p-rule-1210.md) and adds: a side split in
   collinear edges = ONE natural spline over the face through each edge's ends + 1/3, 2/3 nodes (ours uses the face's
   thirds: only matters for split sides, no parity doc). Left in that doc: Part 45 (#115 Match tangent) -0.26 %.
- TOP 5 (qa SCORE 10522bbef0): 1 impeller PARKED (lead 12-10 20:0x). 2 workshop-pipe: live2's PIPE-BSURF landed
-  (live/core/pipe-bsurf-1210/: Top JbK 536.1605 d3 34x38, Bottom JeO 616.7450 40x56, both INFO; pipe after #18 4303.4570;
-  ours 4320.75, so Bottom ~+17 mm2; isolating variants give no INFO, flat side strips with G2 on 3-4 sides WARNING).
-  Next: dump our Top/Bottom faces (add c2-surf-workshop-pipe to .fit.sh's saved docs, tmpdbg at "Boundary surface -
-  Bottom", PART=all, poles) and compare with faces.json. Ours = held Coons (op_coons_held, G2 treated as G1).
-  3 FIT SPLINE (in flight): Curve 5 box y -0.012029 vs live -0.007811. python mirror (core-scratch/fit/c5.py) of our
-  knot rule + LSQ on std's 200 arc-length samples gives -0.00763, live's knots -0.00790, so cov2's real input differs
-  (fitSpline EDGES output parametrisation / sampling?). Unit core-fit-ab (core-scratch/fill/fitjob.sh) ends with
-  "== curve 5" = our Curve 5 poles/knots in core-scratch/fill/fit.out (+ "== top5 (main)" parity of fit/transform/
-  impeller docs). Read it, compare with live/core/approx-knots-1210 case c (= Curve 5 exactly).
-  4 loft thin: scatter row 700b048d1a (after qa's run). 5 trunk-hanger 3.7: parked 12-09 (wedge gaps, archive).
+ TOP 5 (12-10 22:59): 1 impeller PARKED. 3 FIT SPLINE: QUEUED 6e0af11e (core-fit): spline through edges = exact join
+  (concat_edges -> B-spline), not a 24-sample interpolation that rippled on lines; T1 fit_spline_through_edges_follows_them_exactly.
+  A/B 16 fitSpline docs: none drops, cov2 14->20/29 (#20 = TICKETS OFFSET-CURVE-ROUND-EXTEND-TRIM, pre-existing, 7e07be3109).
+  2 WORKSHOP-PIPE (in flight, worktree core-pipe, unit core-pipe-ab, out /root/core-scratch/pipe/run.out + dump-ab.txt):
+  our Top 539.86 / Bottom 629.56 mm2 vs live 536.16 / 616.74 (+ Loft face 597.43 vs 596.66 = the whole 17.3 gap); edges match
+  live to 2 um, interiors bulge (Top max 0.24 mm, Bottom 1.0 mm; core-scratch/pipe/cmp.py <Top|Bottom>, deriv.py).
+  Cause 1: op_coons_held (features.cpp HeldSide::locate/d1) runs sides by ARC LENGTH; live keeps the curve's own parameter
+  (v-speed at the 29.88 side's ends live 38.7/9.2, ours 29.9/30.0). A/B = env TMPDBG_NATIVE (locate skips the abscissa, d1
+  span = (last-first)/dt) on 13 boundary docs + pipe dumps; read run.out, then compare dump-ab.txt with cmp.py (point it at
+  the native poles). Cause 2: live holds G2 on MATCH_CURVATURE sides (PIPE-BSURF (2): dkx <= 1e-5/mm mid-side, 2-3 % at one
+  end; G1 <= 0.05 deg); ours is G1 Hermite only -> quintic Hermite with the supports' normal curvature across, after cause 1.
+  4 loft thin: 700b048d1a. 5 trunk-hanger: parked.
  FILL-PLATE probe (12-10 19:0x; scripts core-scratch/fill/{plate,fdtest,fdplate,baseplate,cross}.py, live's dense
   boundary uv in core-scratch/fill/<case>_buv.npy): INSIDE the trim live is BIHARMONIC in its own uv for every case
   (rebuild an inner rectangle from 2 boundary rings, 1 mm FD: C2 0.01 / D 0.002 mm; harmonic 1.65 / 0.04 mm). The
