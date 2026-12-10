@@ -7,6 +7,23 @@
  "remembered": {
   "enclose": {}
  },
+ "live_defects": [
+  {
+   "steps": [
+    [
+     29,
+     29
+    ]
+   ],
+   "keys": [
+    "selection.count",
+    "selection.items",
+    "features.rows.3.related",
+    "features.rows.5.related"
+   ],
+   "why": "Live shows the re-edited Enclose's selection and its related rows one state after the double-click (count 0, then 6 at s30); ours has them at once. Live's latency, not copied"
+  }
+ ],
  "steps": [
   {
    "do": "click",
