@@ -1115,10 +1115,25 @@ rust::Vec<uint8_t> shown_topology(const OcShape& s)
     for (int i = 1; i <= em.Extent(); ++i)
     {
       const TopoDS_Edge& e = TopoDS::Edge(em(i));
-      // A seam closes every face it bounds on itself.
+      // A seam closes every face it bounds on itself: two curves on its surface, or (a plane's, with one) the face
+      // running along both its sides (a thickened tube's cap cut where the sheet's seam was: cpcurves' Thicken 1, live
+      // 4/4/0).
+      auto both_sides = [&](const TopoDS_Face& f) {
+        bool fwd = false, rev = false;
+        for (TopExp_Explorer x(f, TopAbs_EDGE); x.More(); x.Next())
+          if (x.Current().IsSame(e))
+          {
+            fwd = fwd || x.Current().Orientation() == TopAbs_FORWARD;
+            rev = rev || x.Current().Orientation() == TopAbs_REVERSED;
+          }
+        return fwd && rev;
+      };
       bool seam = ef.first[(size_t)i] > ef.first[(size_t)i - 1];
       for (uint32_t k = ef.first[(size_t)i - 1]; k < ef.first[(size_t)i] && seam; ++k)
-        seam = BRep_Tool::IsClosed(e, TopoDS::Face(fm((int)ef.second[k] + 1)));
+      {
+        const TopoDS_Face& f = TopoDS::Face(fm((int)ef.second[k] + 1));
+        seam = BRep_Tool::IsClosed(e, f) || both_sides(f);
+      }
       const bool    inside = bounds[(size_t)i] == 1;
       const bool    shown = !BRep_Tool::Degenerated(e) && !seam && !inside && !joining[(size_t)i];
       TopoDS_Vertex a, b;

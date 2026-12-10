@@ -520,6 +520,17 @@ fn a_sheets_hole_across_its_seam_shows_one_edge() {
     assert_eq!((s.faces().len(), t.edge_count(), t.vertex_count()), (1, 3, 0));
 }
 
+/// c2-surf-workshop-cpcurves' Thicken 1: a thickened tube's flat ends are rings, the cut each keeps where the sheet's seam
+/// was (one face along both its sides) no edge, as live (4/4/0).
+#[test]
+fn a_thickened_tubes_end_rings_show_no_cut() {
+    let tube = make_cylinder(&Plane::xy(), 10.0, 20.0, 2.0 * PI).unwrap();
+    let wall = tube.faces().into_iter().find(|f| matches!(f.face_surface(), Ok(Surface::Cylinder { .. }))).unwrap();
+    let s = thicken(&wall, 1.0, 0.0).unwrap().shape;
+    let t = s.shown_topology().unwrap();
+    assert_eq!((s.faces().len(), t.edge_count(), t.vertex_count()), (4, 4, 0));
+}
+
 /// c2-parting-line-draft-parting-line's Split 3, its TOP part: the sections between the parting extrusion and each draft
 /// face, three B-spline pieces with no seam between two faces neither periodic nor analytic, keep their vertices as live
 /// (13/34/24; joined as if a seam had been there, 13/30/20).
