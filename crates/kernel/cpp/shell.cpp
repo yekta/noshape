@@ -10861,6 +10861,8 @@ TopoDS_Shape cylinders_on_one_frame(const TopoDS_Shape& s, HHist& h)
     TopoDS_Face face;
     gp_Cylinder cy;
     double      area;
+    gp_Pnt      mid;
+    double      u0, v0;
   };
   std::vector<Cyl> cyls;
   for (TopExp_Explorer x(s, TopAbs_FACE); x.More(); x.Next())
@@ -10871,7 +10873,9 @@ TopoDS_Shape cylinders_on_one_frame(const TopoDS_Shape& s, HHist& h)
       continue;
     GProp_GProps g;
     BRepGProp::SurfaceProperties(f, g);
-    cyls.push_back({f, a.Cylinder(), g.Mass()});
+    double u0, u1, v0, v1;
+    BRepTools::UVBounds(f, u0, u1, v0, v1);
+    cyls.push_back({f, a.Cylinder(), g.Mass(), g.CentreOfMass(), u0, v0});
   }
   const auto same_line = [](const gp_Cylinder& a, const gp_Cylinder& b) {
     const double tol = 1e-7 * (1 + a.Radius());
@@ -10883,6 +10887,23 @@ TopoDS_Shape cylinders_on_one_frame(const TopoDS_Shape& s, HHist& h)
     return p.Location().Distance(q.Location()) < 1e-12 && p.Direction().IsEqual(q.Direction(), 1e-12) &&
            p.XDirection().IsEqual(q.XDirection(), 1e-12) && p.Direct() == q.Direct();
   };
+  // The largest; between pieces of one area (a hole's wall cut in equal pieces, their areas apart only in the last
+  // bits, which x86 and aarch64 round apart) the one starting lowest in u, then v, then the lowest centre. (OCCT's
+  // pieces of 8eebe1e2's hole wall on one surface: put on the frame of its u pi..2pi piece, as x86 chose, unify left
+  // them six faces.)
+  const auto larger = [](const Cyl& a, const Cyl& b) {
+    if (std::abs(a.area - b.area) > 1e-9 * std::max(a.area, b.area))
+      return a.area > b.area;
+    if (std::abs(a.u0 - b.u0) > 1e-9)
+      return a.u0 < b.u0;
+    if (std::abs(a.v0 - b.v0) > 1e-12)
+      return a.v0 < b.v0;
+    const double tol = 1e-9 * (1 + a.mid.Distance(gp::Origin()));
+    for (int i = 1; i <= 3; ++i)
+      if (std::abs(a.mid.Coord(i) - b.mid.Coord(i)) > tol)
+        return a.mid.Coord(i) < b.mid.Coord(i);
+    return false;
+  };
   occ::handle<BRepTools_ReShape> rs = new BRepTools_ReShape;
   bool                           moved = false;
   BRep_Builder                   bb;
@@ -10890,7 +10911,7 @@ TopoDS_Shape cylinders_on_one_frame(const TopoDS_Shape& s, HHist& h)
   {
     const Cyl* to = &c;
     for (const Cyl& o : cyls)
-      if (same_line(c.cy, o.cy) && o.area > to->area)
+      if (same_line(c.cy, o.cy) && larger(o, *to))
         to = &o;
     if (to == &c)
       continue;

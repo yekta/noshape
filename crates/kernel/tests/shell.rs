@@ -1878,9 +1878,9 @@ fn ell_part() -> Shape {
     unify_same_domain(&fuse(&p, &boss).unwrap().shape).unwrap().shape
 }
 
-/// Shell 8eebe1e2's part, each face removed in turn: ours and OCCT's slab Booleans give the same faces and volume (the
-/// slabs' pieces of a cylinder on copies of it are merged first only when that leaves fewer faces: put on one before
-/// the unify, the hole wall's pieces from OCCT's Booleans stayed six faces).
+/// Shell 8eebe1e2's part, each face removed in turn: ours and OCCT's slab Booleans give the same faces and volume, on
+/// x86 as on aarch64; with face 3 removed the hole's wall stays one face (OCCT's six pieces of it, four of one area,
+/// were left six faces on x86 when the last bits of their areas chose the frame they were put on).
 #[test]
 fn a_shell_by_slabs_has_the_same_faces_with_our_booleans_as_with_occts() {
     let part = ell_part();
@@ -1889,7 +1889,12 @@ fn a_shell_by_slabs_has_the_same_faces_with_our_booleans_as_with_occts() {
         let mut got = Vec::new();
         for rust in [true, false] {
             set_rust_boolean(Some(rust));
-            got.push(shell_solid(&part, std::slice::from_ref(f), 0.008, ShellSide::Inside, ShellMethod::Slabs).ok().map(|r| (r.shape.faces().len(), vol(&r.shape))));
+            let r = shell_solid(&part, std::slice::from_ref(f), 0.008, ShellSide::Inside, ShellMethod::Slabs).ok();
+            if i == 3 {
+                let walls = r.as_ref().map(|r| r.shape.faces().iter().filter(|g| matches!(g.face_surface(), Ok(Surface::Cylinder { radius, .. }) if (radius - 0.006).abs() < 1e-9)).count());
+                assert_eq!(walls, Some(1), "the hole's wall after the bottom's shell, rust {rust}");
+            }
+            got.push(r.map(|r| (r.shape.faces().len(), vol(&r.shape))));
         }
         set_rust_boolean(None);
         let same = match (got[0], got[1]) {
