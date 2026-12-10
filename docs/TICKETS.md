@@ -4,7 +4,7 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
-## bool 12-10 19:4x: one Shell input gives 28 or 177 faces from run to run on macOS / Windows; owner bool (lead 12-10)
+## bool 12-10 19:35: one Shell input gives 28 or 177 faces from run to run on macOS / Windows; owner bool (lead 12-10)
 - [ ] P1 **SHELL-DISC-BOSS-NONDETERMINISTIC (bool)**: e2e shell_of_a_disc_with_a_boss_and_a_block_fills_its_corners_on_both_booleans
   (sweep seed 117, 11d7378200), the Shell stack's version (live: 4278.1381 mm3, 28 faces). OCCT path
   (set_rust_boolean(false)): 28 faces on Linux and ymini, and on CI's macOS and Windows at 48202961ac (run 48547127931);
