@@ -30,7 +30,11 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-10 00:16 UT
 - 897 SHELL 1 NOW 45639.925/25 (live 45640.2075/18). Remaining 7 extra faces: (i) inner r24.33 (live JTK 9223.322, 1
   face 2 loops) in 5 pieces of IDENTICAL geometry (same frame, dr 0, tol 1e-7): circles at y -53.561 / -0.414, lines
   at (17.228,-17.18) and a B-spline line at (-17.228,17.18), y -53.561..-0.414; UnifySameDomain (slabs unify, shell.cpp
-  ~12284) won't merge them (suspect IsLikeSeam / pcurve u offset; untested). (ii) end cap y -56.475..-53.975 at the
+  ~12284) won't merge them. CAUSE (probe 01:4x): the pieces sit on different u periods (one u 5.4964..8.638, its
+  neighbour 8.638..14.0044, the shared line edge at pc u 5.4964 on one and 11.7796 on the other; a full ring band is
+  2.3548..8.638; distinct Geom surfaces of one geometry); their union spans > 2pi in u, which OCCT's unify can't build.
+  FIX IDEA: in/after cylinders_on_one_frame, split each piece of one cylinder at one seam angle (the full ring's
+  u0) and shift its pcurves into [u_s, u_s + 2pi], then unify (one face + seam, as live's 2-loop JTK). (ii) end cap y -56.475..-53.975 at the
   hole bottom: ours lacks a 0.113 mm2 segment (chord z -5.764, x -4.92..-2.68; faces cyl 5.617, plane 5.6, plane
   0.113) that live fills (live JSO 2140.094 vs ours 2139.981; live JTi z min -5.725) = the 0.28 mm3 gap. Probe: TMP
   test /root/bool-scratch/tmp897-test.rs (append to e2e.rs; never commit) + vibex9 bool-keep/t897-x9.sh (greps TMP*).
