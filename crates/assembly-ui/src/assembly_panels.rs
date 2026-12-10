@@ -1400,6 +1400,16 @@ impl AssemblyView {
         }
     }
 
+    /// A Replicate scope pick's part name: a pick on the preview's copy names the copy as it will be (live
+    /// rp517-repick-removes s12: "Face of Part 2 <2>").
+    pub(super) fn scope_entity_name(&self, r: &noshape_model::assembly::ScopeEntity, names: &HashMap<InstanceId, String>) -> String {
+        if let Some(n) = names.get(&r.instance) {
+            return n.clone();
+        }
+        let path: Vec<InstanceId> = std::iter::once(r.instance).chain(r.path.iter().copied()).collect();
+        self.result.node(&path).map(|n| n.name.clone()).unwrap_or_default()
+    }
+
     /// Replicate's match scope: the chosen one, else the first of the face
     /// or edge options by the seed mate's entity (help: Replicate 6).
     pub(super) fn replicate_scope(&self, s: &PatternSession, cx: &App) -> noshape_model::assembly::ReplicateScope {
@@ -2211,7 +2221,7 @@ impl AssemblyView {
                         .iter()
                         .enumerate()
                         .map(|(k, r)| {
-                            let part = names.get(&r.instance).cloned().unwrap_or_default();
+                            let part = self.scope_entity_name(r, &names);
                             let label = match &r.entity {
                                 None => part,
                                 Some(Reference::Face(_)) => format!("Face of {part}"),

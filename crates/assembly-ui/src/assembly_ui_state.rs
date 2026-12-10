@@ -850,7 +850,7 @@ impl AssemblyView {
                             .scope_refs
                             .iter()
                             .map(|r| {
-                                let part = names.get(&r.instance).cloned().unwrap_or_default();
+                                let part = self.scope_entity_name(r, &names);
                                 match &r.entity {
                                     Some(Reference::Face(_)) => format!("Face of {part}"),
                                     Some(Reference::Edge(_)) => format!("Edge of {part}"),

@@ -1463,6 +1463,26 @@ fn a_reedited_replicate_without_its_scope_previews_no_copies(cx: &mut TestAppCon
     assert_eq!(count(cx), 2);
 }
 
+/// Live rp517-repick-removes s12: a face picked on the preview's copy, not yet an instance, names the copy ("Face of
+/// Part 2 <2>").
+#[gpui::test]
+fn a_scope_pick_on_the_preview_copy_names_the_copy(cx: &mut TestAppContext) {
+    let path = replicated_document(cx, "replicate-copy-name");
+    let (window, view) = open_assembly_with_front(cx, &path);
+    for _ in 0..20 {
+        draw(cx, window);
+        cx.executor().advance_clock(std::time::Duration::from_millis(50));
+        cx.run_until_parked();
+    }
+    let name = cx.update(|cx| {
+        let v = view.read(cx);
+        let copy = v.assembly(cx).unwrap().patterns[0].generated[0].instance;
+        let pick = noshape_model::assembly::ScopeEntity { instance: copy, path: Vec::new(), entity: None };
+        v.scope_entity_name(&pick, &std::collections::HashMap::new())
+    });
+    assert_eq!(name, "Part 2 <2>");
+}
+
 /// Live mistake-asm-mate-connector-realign-edge s11 (ASM-MISTAKE-ERRORS): a connector realigned onto another instance
 /// is red, and its row's tooltip is live's flyout: the error, then "On entity", "Realign", "Move".
 #[gpui::test]
