@@ -10565,10 +10565,20 @@ gp_Dir outward_of_plane(const TopoDS_Face& g, const gp_Pln& pl)
   return n;
 }
 
-// `e`, run on by `l` past each end lying on a removed planar face whose plane `mid` (the edge's middle) lies in
-// front of; those planes go into `trim_by`. `e` itself when no end runs on (or a closed curve would overlap).
+// A removed face a filler is trimmed by: its plane, or its cylinder seen along `n` at `p` on it.
+struct Opening
+{
+  bool        round;
+  gp_Pln      pl;
+  gp_Cylinder cy;
+  gp_Pnt      p;
+  gp_Dir      n;
+};
+
+// `e`, run on by `l` past each end lying on a removed planar or cylindrical face that `mid` (the edge's middle) lies in
+// front of; those faces go into `trim_by`. `e` itself when no end runs on (or a closed curve would overlap).
 TopoDS_Edge run_on_past_openings(const TopoDS_Edge& e, const gp_Pnt& mid, double l, const ShapeAncMap& vfaces, const ShapeIMap& rm,
-                                 std::vector<std::pair<gp_Pln, gp_Dir>>& trim_by)
+                                 std::vector<Opening>& trim_by)
 {
   std::vector<TopoDS_Shape> seen;
   const auto at_opening = [&](const TopoDS_Vertex& vx) {
@@ -10582,16 +10592,19 @@ TopoDS_Edge run_on_past_openings(const TopoDS_Edge& e, const gp_Pnt& mid, double
         continue;
       const TopoDS_Face   g = TopoDS::Face(it.Value());
       BRepAdaptor_Surface ga(g, false);
-      if (ga.GetType() != GeomAbs_Plane)
+      const bool          round = ga.GetType() == GeomAbs_Cylinder;
+      if (ga.GetType() != GeomAbs_Plane && !round)
         continue;
-      const gp_Dir n = outward_of_plane(g, ga.Plane());
-      if (gp_Vec(ga.Plane().Location(), mid).Dot(gp_Vec(n)) <= 1e-9)
+      // (A cylinder too: sweep seed 897's filler under the block's side, live's runs on to the hole's wall.)
+      const gp_Pnt p = round ? BRep_Tool::Pnt(vx) : ga.Plane().Location();
+      const gp_Dir n = round ? normal_at(g, p) : outward_of_plane(g, ga.Plane());
+      if (gp_Vec(p, mid).Dot(gp_Vec(n)) <= 1e-9)
         continue;
       any = true;
       if (std::none_of(seen.begin(), seen.end(), [&](const TopoDS_Shape& q) { return q.IsSame(g); }))
       {
         seen.push_back(g);
-        trim_by.push_back({ga.Plane(), n});
+        trim_by.push_back({round, round ? gp_Pln() : ga.Plane(), round ? ga.Cylinder() : gp_Cylinder(), p, n});
       }
     }
     return any;
@@ -11030,30 +11043,33 @@ TopoDS_Shape cylinders_on_one_frame(const TopoDS_Shape& s, HHist& h)
         return a.mid.Coord(i) < b.mid.Coord(i);
     return false;
   };
-  occ::handle<BRepTools_ReShape> rs = new BRepTools_ReShape;
-  bool                           moved = false;
-  BRep_Builder                   bb;
+  // Each face's target, and its (u, v) on the target's frame: (su * u + cu, sv * v + cv), a mirror when one frame is
+  // left-handed (the target's normal is on the other side, the face and its wires turn over).
+  struct Onto
+  {
+    size_t    to;
+    bool      same, mirror;
+    gp_Trsf2d tr;
+    double    lo, hi;
+  };
+  std::vector<Onto> onto;
   for (const Cyl& c : cyls)
   {
-    const Cyl* to = &c;
-    for (const Cyl& o : cyls)
-      if (same_line(c.cy, o.cy) && larger(o, *to))
-        to = &o;
-    if (to == &c)
-      continue;
-    const bool same = same_frame(c.cy, to->cy);
-    // (u, v) on c's frame -> (su * u + cu, sv * v + cv) on the target's.
-    double u0 = 0, v0 = 0, uu = 0.5, vu = 0, uv = 0, vv = 1;
+    size_t to = &c - cyls.data();
+    for (size_t o = 0; o < cyls.size(); ++o)
+      if (same_line(c.cy, cyls[o].cy) && larger(cyls[o], cyls[to]))
+        to = o;
+    const bool same = same_frame(c.cy, cyls[to].cy);
+    double     u0 = 0, v0 = 0, uu = 0.5, vu = 0, uv = 0, vv = 1;
     if (!same)
     {
-      ElSLib::Parameters(to->cy, ElSLib::Value(0, 0, c.cy), u0, v0);
-      ElSLib::Parameters(to->cy, ElSLib::Value(0.5, 0, c.cy), uu, vu);
-      ElSLib::Parameters(to->cy, ElSLib::Value(0, 1, c.cy), uv, vv);
+      ElSLib::Parameters(cyls[to].cy, ElSLib::Value(0, 0, c.cy), u0, v0);
+      ElSLib::Parameters(cyls[to].cy, ElSLib::Value(0.5, 0, c.cy), uu, vu);
+      ElSLib::Parameters(cyls[to].cy, ElSLib::Value(0, 1, c.cy), uv, vv);
     }
     const double su = std::remainder(uu - u0, 2 * M_PI) > 0 ? 1.0 : -1.0, sv = vv - v0 > 0 ? 1.0 : -1.0;
-    // A mirror (one frame left-handed): the target's normal is on the other side, the face and its wires turn over.
-    const bool mirror = su != sv;
-    gp_Trsf2d  tr;
+    const bool   mirror = su != sv;
+    gp_Trsf2d    tr;
     if (mirror)
       tr.SetMirror(gp_Ax2d(gp::Origin2d(), su < 0 ? gp_Dir2d(0, 1) : gp_Dir2d(1, 0)));
     else if (su < 0)
@@ -11061,17 +11077,57 @@ TopoDS_Shape cylinders_on_one_frame(const TopoDS_Shape& s, HHist& h)
     gp_Trsf2d sh;
     sh.SetTranslation(gp_Vec2d(u0, v0));
     tr.PreMultiply(sh);
-    // And onto the target's period (a piece a turn off the rest gave unify a face wound 1.5 turns).
-    double a0, a1, b0, b1, r0, r1, q0, q1;
+    double a0, a1, b0, b1;
     BRepTools::UVBounds(c.face, a0, a1, b0, b1);
-    BRepTools::UVBounds(to->face, r0, r1, q0, q1);
-    const double turns = std::floor((gp_Pnt2d((a0 + a1) / 2, (b0 + b1) / 2).Transformed(tr).X() - r0) / (2 * M_PI));
+    const double x0 = gp_Pnt2d(a0, b0).Transformed(tr).X(), x1 = gp_Pnt2d(a1, b0).Transformed(tr).X();
+    onto.push_back({to, same, mirror, tr, std::min(x0, x1), std::max(x0, x1)});
+  }
+  // And onto one period: the first of the target's and its pieces' starts from which every piece fits within a turn (a
+  // piece a turn off the rest gave unify a face wound 1.5 turns; sweep seed 897's hole wall, a full ring at its foot from
+  // u 2.35 and pieces from 5.50, 8.64 and 7.72, stayed five faces on the target's period from 5.50). None fits: each
+  // piece's middle within a turn of the target's start.
+  const double eps = 1e-7;
+  const auto   turns_to = [&](const Onto& o, double w) { return std::ceil((w - o.lo - eps) / (2 * M_PI)); };
+  std::vector<double> window(cyls.size(), 0);
+  std::vector<bool>   fits(cyls.size(), false);
+  for (size_t t = 0; t < cyls.size(); ++t)
+  {
+    if (onto[t].to != t)
+      continue;
+    window[t] = onto[t].lo;
+    std::vector<size_t> starts{t};
+    for (size_t i = 0; i < cyls.size(); ++i)
+      if (i != t && onto[i].to == t)
+        starts.push_back(i);
+    for (const size_t i : starts)
+    {
+      const double w = onto[i].lo;
+      if (!std::all_of(onto.begin(), onto.end(), [&](const Onto& o) { return o.to != t || o.hi + 2 * M_PI * turns_to(o, w) <= w + 2 * M_PI + eps; }))
+        continue;
+      window[t] = w;
+      fits[t]   = true;
+      break;
+    }
+  }
+  occ::handle<BRepTools_ReShape> rs = new BRepTools_ReShape;
+  bool                           moved = false;
+  BRep_Builder                   bb;
+  for (const Cyl& c : cyls)
+  {
+    const Onto& o = onto[&c - cyls.data()];
+    const Cyl*  to = &cyls[o.to];
+    const bool  same = o.same, mirror = o.mirror;
+    gp_Trsf2d   tr = o.tr;
+    double      a0, a1, b0, b1;
+    BRepTools::UVBounds(c.face, a0, a1, b0, b1);
+    const double turns = fits[o.to] ? turns_to(o, window[o.to])
+                                    : (to == &c ? 0.0 : -std::floor((gp_Pnt2d((a0 + a1) / 2, (b0 + b1) / 2).Transformed(tr).X() - to->u0) / (2 * M_PI)));
     if (same && turns == 0)
       continue;
     if (turns != 0)
     {
       gp_Trsf2d per;
-      per.SetTranslation(gp_Vec2d(-2 * M_PI * turns, 0));
+      per.SetTranslation(gp_Vec2d(2 * M_PI * turns, 0));
       tr.PreMultiply(per);
     }
     TopLoc_Location                   loc;
@@ -11420,7 +11476,7 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
     // A filler whose edge ends on a removed plane it lies in front of runs on past that end and is trimmed by the
     // plane: its wall reaches the opening's plane, as live's do (shell-hang Shell 5's bosses).
     const gp_Pnt mid = c.Value(0.5 * (c.FirstParameter() + c.LastParameter()));
-    std::vector<std::pair<gp_Pln, gp_Dir>> trim_by;
+    std::vector<Opening> trim_by;
     const TopoDS_Edge se = run_on_past_openings(e, mid, 2 * std::abs(d), vfaces, rm, trim_by);
     try
     {
@@ -11490,8 +11546,8 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
         fill = exact;
     }
     if (!fill.IsNull() && !se.IsSame(e))
-      for (const auto& [pl, n] : trim_by)
-        fill = in_front_of(fill, pl, n, src);
+      for (const Opening& o : trim_by)
+        fill = o.round ? in_front_of(fill, o.cy, o.p, o.n, src) : in_front_of(fill, o.pl, o.n, src);
     // Inward, nothing behind an opening's plane the filler's edge lies in front of.
     if (!fill.IsNull() && sign < 0)
       for (const TopoDS_Face& kf : {f1, f2})

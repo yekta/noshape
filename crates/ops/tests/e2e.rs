@@ -14357,7 +14357,8 @@ fn hollow_shell_of_a_copied_rounded_disc_merges_its_faces_on_both_booleans() {
 /// Sweep seed 897: a disc with a block added on its face and a hole through, shelled, mirrored onto itself, a rim
 /// filleted, then a small block added on the mirrored side: added on both Boolean paths (ours failed: the unify's
 /// copies with wires started elsewhere dropped the mirrored faces' wire locations, and OCCT's unify crashed on them).
-/// Live's Shell 1: 45640.2075 mm³ (ours 45639.92); its Mirror makes a new body and its Fillet fails, so later steps differ.
+/// Shell 1 as live's: 45640.2075 mm³, 18 faces (its hole's wall one face; the end cap filled up to the hole). The later
+/// steps aren't checked against live through its dialogs yet (its Mirror dialog unites an overlapping copy, as ours).
 #[test]
 fn block_added_to_a_mirrored_shelled_disc_unifies_on_both_booleans() {
     let face = |ctx: &mut Ctx, near: [f64; 3]| call(ctx, "query_entities", json!({ "kind": "faces", "surface": "plane", "near": near, "limit": 1 }))["faces"][0]["id"].as_str().unwrap().to_string();
@@ -14399,6 +14400,9 @@ fn block_added_to_a_mirrored_shelled_disc_unifies_on_both_booleans() {
         let pick = |ctx: &mut Ctx, kind: &str, near: [f64; 3]| call(ctx, "query_entities", json!({ "kind": kind, "part": part, "created_by": hole, "near": near, "limit": 1 }))[kind][0]["id"].clone();
         let open = pick(&mut ctx, "faces", [19.469, 8.481, -40.940]);
         call(&mut ctx, "feature_add", json!({ "type": "shell", "params": { "thickness": "2.5 mm", "entities": [open], "oppositeDirection": true } }));
+        let shelled = call(&mut ctx, "query_parts", json!({}))["parts"][0].clone();
+        assert_eq!(num(&shelled["faces"]), 18.0, "rust {rust}: {shelled}");
+        assert!((num(&shelled["volume"]) - 45640.2075).abs() < 0.05, "rust {rust}: {shelled}");
         let plane = face(&mut ctx, [14.659, -11.446, 15.574]);
         call(&mut ctx, "feature_add", json!({ "type": "mirror", "params": { "patternType": "PART", "entities": [part], "mirrorPlane": [plane] } }));
         let walls: Vec<Value> = [[-40.285, 14.697, -9.334], [-4.163, 33.534, -22.343]].iter().map(|near| call(&mut ctx, "query_entities", json!({ "kind": "faces", "part": part, "near": near, "limit": 1 }))["faces"][0]["id"].clone()).collect();
@@ -14416,7 +14420,7 @@ fn block_added_to_a_mirrored_shelled_disc_unifies_on_both_booleans() {
         assert_eq!(added["valid"], true, "rust {rust}: {added}");
         got.push((num(&added["faces"]), num(&added["volume"])));
     }
-    assert!((got[1].1 - 79430.88).abs() < 0.1, "volumes, ours then OCCT: {got:?}");
+    assert!((got[1].1 - 79431.45).abs() < 0.1, "volumes, ours then OCCT: {got:?}");
     assert_eq!(got[0].0, got[1].0, "faces, ours then OCCT: {got:?}");
     assert!((got[0].1 - got[1].1).abs() < 1e-3, "volumes, ours then OCCT: {got:?}");
 }
