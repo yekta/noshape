@@ -4,28 +4,20 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Both lanes are idle.
 
-## NEXT (lead 2026-12-10 01:02 UTC, after the compaction; reports ≤5 lines)
-1. Capture ahead for core's group 3 (loft/sweep) so core never waits. Docs (corpus, read-only):
-   - transform…loft "Loft thin midplane"
-   - opt-loft-continuity
-   - surf-intro-simple
-   - singularities "Loft 3"
-   - cpcurves "Sweep 5"
-   - sweep-twist-scale
-   - loft-guide "Sweep 1"
-   Per feature: face count and surface types, edge counts, volume or area, and knots and directions where readable. Use
-   REST, STEP export or the UI. FS-free kit:
-   - core1210/copykit.js COPYAT/TE: roll back by copying the doc and deleting the later features, then tessellatededges per part.
-   - stepkit.js STEP plus py/stepbs.py and py/surf.py for poles and knots.
-   - bodydetails and massproperties.
-   Doc ids: tests/parity-models/index.json; feature lists: vibe2 ~/parity/models/<name>/features.json.
-   Save to live/core/group3-1210/. Add one REQUESTS line per doc, ticked.
-2. Then the same for group 4 into live/core/group4-1210/:
-   - the 4 Fill features (their areas)
-   - Boundary surface
-   - Constrained surface
-   - cf-setback-fillet's fill
-3. Then the gaps in docs/parity/interaction-feel.md where a row has no live measurement (P0).
+## NEXT (lead 2026-12-10 01:02 UTC; state at 01:23)
+1. DONE 01:12: group 3 pre-captures in live/core/group3-1210/ (7 docs, REQUESTS ticked). Core's 12-10 00:32 loft-direction
+   request is DONE 01:1x (live/core/loft-direction-1210/).
+2. DONE 01:22: group 4 in live/core/group4-1210/ (Fill 1 in surf-intro-examples, surf-intro-fill and surf-workshop-fill; Fill 5/4
+   in surfaces-lofts-projected; bridging Boundary surface 1; Constrained surface 1; Setback Fillet 1 with fill RABC 34.463966).
+   Features taken from core's baseline core-scratch/st2-old.log.
+3. interaction-feel.md: no row lacks a live measurement (scan 01:2x: every Live cell filled; "—" = nothing drawn;
+   status "–" = ours unmeasured, "= to retake" = ours). Nothing to capture.
+Kit (FS-free, FS still 429 at 01:22):
+- /root/live2-scratch/aud/g3/cap.js CAPDOC([d,w,e,tag,[targets]]): copy, roll back, and capture the bars before/after
+  (globalThis.CAPBASE = output dir). Body = core1210/copykit.js + stepkit.js + cap.js + job; run with nrunpg on CDP 9344.
+- g3/py/summ.py <dir> <targets…>: summary.json/md (faces matched to STEP surfaces by box, new/gone faces).
+- g3/py/occvol.py: exact volumes = OCCT on live's STEP via `/root/green/noshape batch` (document_create, import_files,
+  tab_activate, query_mass_properties). g3/py/probe_summ.py and ldir.js: the loft-direction probe (edit a feature by REST POST).
 
 ## /featurescript answers 429 for the account since 12-09 23:59 (still at 00:42). Ping: ~/tmp/live/fsping2.js via nrunpg (CDP 9344)
 Lead order 00:3x: don't wait. Use the UI or REST GET/POST (no FS) and ping every ~5 min. FS-free recipes:
