@@ -7553,8 +7553,11 @@ impl PartStudioView {
                         this.set_part_hidden(&b1, true, cx);
                         this.hover = None;
                     })).icon_name("eye-off"));
-                    if model_face.is_none() && model_ref.is_some() {
-                        m = m.item(item("Curve/surface analysis…", Box::new(|this, w, cx| this.toggle_analysis(super::analysis::Analysis::Curvature, w, cx))));
+                    if model_face.is_none() && let Some(r) = model_ref.clone() {
+                        m = m.item(item("Curve/surface analysis…", Box::new(move |this, w, cx| {
+                            this.selection = vec![r.clone()];
+                            this.curve_analysis_from_menu(w, cx);
+                        })));
                     }
                     m = m.item(item("Isolate…", Box::new(move |this, w, cx| {
                         let previous = std::mem::replace(&mut this.selection, vec![Reference::Body(b2.clone())]);
@@ -7572,7 +7575,7 @@ impl PartStudioView {
                         m = m.item(item("Section view…", Box::new(move |this, w, cx| this.section_through(f.clone(), w, cx))).icon_name("menu-section-view"));
                     }
                 } else {
-                    m = m.item(item("Curve/surface analysis…", Box::new(|this, w, cx| this.toggle_analysis(super::analysis::Analysis::Curvature, w, cx))));
+                    m = m.item(item("Curve/surface analysis…", Box::new(|this, w, cx| this.curve_analysis_from_menu(w, cx))));
                 }
                 m = m.separator();
                 m = m.item(item("Clear selection", Box::new(|this, _, cx| {
@@ -7751,7 +7754,7 @@ impl PartStudioView {
                 m = m.item(item("Section view…", Box::new(move |this, w, cx| this.section_through(r.clone(), w, cx))).icon_name("menu-section-view"));
             }
             if !tool_active && !text_face && (n == 0 || curves_selected) {
-                m = m.item(item("Curve/surface analysis…", Box::new(|this, w, cx| this.toggle_analysis(super::analysis::Analysis::Curvature, w, cx))));
+                m = m.item(item("Curve/surface analysis…", Box::new(|this, w, cx| this.curve_analysis_from_menu(w, cx))));
             }
             if n > 0 {
                 m = m.separator();
@@ -7997,6 +8000,12 @@ impl PartStudioView {
                 // A Section view dialog over the sketch closes first (as ✕), the sketch staying open.
                 if this.sketch.is_some() && this.ui.section_dialog.is_some() {
                     this.close_section_dialog(false, window, cx);
+                    window.focus(&this.focus, cx);
+                    cx.stop_propagation();
+                    return;
+                }
+                // So does Isolate… / Make transparent… (live2 sketch-face-edge-menu-rows s37).
+                if this.sketch.is_some() && this.exit_isolate(window, cx) {
                     window.focus(&this.focus, cx);
                     cx.stop_propagation();
                     return;

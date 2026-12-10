@@ -9134,6 +9134,13 @@ fn a_right_clicked_line_joins_the_selection_only_for_rows_acting_on_it(cx: &mut 
         let after = run(cx, row);
         assert!(after.is_empty(), "after {row}: {after:?}");
     }
+    // Live sketch-used-line-menu-rows s35-s38: Curve/surface analysis… opens its panel on the line; Esc closes it and
+    // clears the selection.
+    assert_eq!(run(cx, "menu:Curve/surface analysis…"), vec![line]);
+    let panel = cx.update(|cx| view.read(cx).ui.analysis_tool.as_ref().map(|t| (t.kind, t.selection.len())));
+    assert_eq!(panel, Some((crate::part_studio::analysis_tools::ToolKind::CurveSurface, 1)));
+    view.update(cx, |v, cx| { v.close_analysis_tool(cx); });
+    assert!(cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().selection.is_empty()), "after Esc");
     assert_eq!(run(cx, "menu:Transform sketch entities"), vec![line]);
     cx.update(|cx| view.update(cx, |v, cx| v.set_tool(Tool::Select, cx)));
     let after = run(cx, "menu:Select other…");
@@ -9200,6 +9207,45 @@ fn hide_all_sketches_hides_the_edited_sketch(cx: &mut TestAppContext) {
     assert_eq!(edited_row(cx), false);
     cx.update(|cx| view.update(cx, |v, cx| v.hide_sketches(None, cx)));
     assert_eq!(edited_row(cx), true);
+}
+
+/// Live2 sketch-face-edge-menu-rows s34-s37: Make transparent… from a sketch's menu reads as the dialog over the
+/// sketch's; the first Esc closes it and leaves the sketch open.
+#[gpui::test]
+fn make_transparent_in_a_sketch_reads_over_it_and_esc_closes_it_first(cx: &mut TestAppContext) {
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "transparent-in-sketch", Some(starts["block"].clone()));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+    let part = cx.update(|cx| Reference::Body(view.read(cx).display.bodies[0].id.clone()));
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.selection = vec![Reference::Plane(DatumPlane::Top)];
+            v.start_feature("sketch", w, cx);
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    wait_until(cx, window, |cx| view.read(cx).sketch.is_some() && !view.read(cx).ui_busy());
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.selection = vec![part];
+            v.isolate(crate::part_studio::behaviors::IsolateMode::Transparent, w, cx);
+            assert!(v.ui.isolate.is_some(), "made transparent");
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    let st = cx.update(|cx| (view.read(cx).ui.isolate.is_some(), view.read(cx).sketch.is_some()));
+    assert_eq!(st, (true, true), "isolate, sketch after a frame");
+    let titles = |cx: &mut TestAppContext| {
+        let s = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+        (s["dialog"]["title"].clone(), s["dialogs"].as_array().map_or(0, |d| d.len()))
+    };
+    assert_eq!(titles(cx), (serde_json::json!("Make transparent"), 2));
+    keys(cx, window, &["escape"]);
+    let st = cx.update(|cx| (view.read(cx).ui.isolate.is_none(), view.read(cx).sketch.is_some()));
+    assert_eq!(st, (true, true), "Esc closes Make transparent only");
+    assert_eq!(titles(cx).1, 1);
 }
 
 /// Live sketch-used-select-submenu-arc s83 (live/skasm/used-arc-select-1203: its "used arc" is the arc's midpoint used

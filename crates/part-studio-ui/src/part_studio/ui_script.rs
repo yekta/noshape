@@ -333,8 +333,9 @@ impl PartStudioView {
         // Derived's Select Part Studio panel reads as the dialog while open (live der46-derived-edit-source s10: untitled, its tabs).
         let ref_panel = || dialog.filter(|d| d.ref_picker.is_some()).and_then(|_| crate::ui_script::open_dialog()).filter(|o| o["tabs"].as_array().is_some_and(|t| !t.is_empty()));
         let under = self.sketch_text_ui_state(cx).or_else(|| self.insert_picker_open().then(crate::ui_script::open_dialog).flatten()).or_else(ref_panel).or_else(|| dialog.map(|d| d.ui_state(window, cx))).or_else(|| self.section_dialog_state()).or_else(|| self.appearance_dialog_state(cx)).or_else(|| self.isolate_panel_state()).or_else(|| self.datum_panel_state(cx)).or_else(|| self.insert_go_state(cx)).or_else(|| self.show_mass.then(|| self.ui.mass_state.clone()).flatten()).or_else(|| self.ui.measure_panel_state.as_ref().map(|s| s.0.clone())).or_else(|| self.panel_ui_state(cx)).or_else(crate::ui_script::open_dialog);
-        // A Section view opened in a sketch reads as the dialog, over the sketch's (live2 sketch-line-menu-planes-section s41).
-        let over = self.sketch.as_ref().and_then(|_| self.section_dialog_state());
+        // A Section view (or Isolate / Make transparent) opened in a sketch reads as the dialog, over the sketch's (live2
+        // sketch-line-menu-planes-section s41, sketch-face-edge-menu-rows s34).
+        let over = self.sketch.as_ref().and_then(|_| self.section_dialog_state().or_else(|| self.isolate_panel_state()));
         let dialogs: Vec<_> = under.iter().chain(&over).cloned().collect();
         let dialog_state = over.or(under);
         // The dialog the focused field is in (live `focus.dialog`; the Create variable popup stands for its dialog).

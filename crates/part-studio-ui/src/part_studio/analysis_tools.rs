@@ -271,6 +271,7 @@ impl PartStudioView {
         // In a sketch, Shift+C takes the selected curves, else every curve of the sketch (live tools-1119 sc-2 / sc-3:
         // one line selected, one "Edge of Sketch 1", the Length readout kept).
         if kind == ToolKind::CurveSurface
+            && !(from_menu && had_pre)
             && let Some((sk, picked)) = self.sketch.as_ref().map(|s| (s.feature, s.selection.clone()))
             && let Some(sd) = self.display.sketches.iter().find(|s| s.feature == sk)
         {
@@ -591,6 +592,14 @@ impl PartStudioView {
         Some(json!({ "kind": "panel", "title": t.kind.title(), "text": text, "fields": fields }))
     }
 
+    /// A sketch context menu's Curve/surface analysis…: the panel on the right-clicked curve (live
+    /// sketch-used-line-menu-rows s35: "Edge of Sketch 2", the Length readout kept).
+    pub(super) fn curve_analysis_from_menu(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.ui.analysis_tool = None;
+        self.ui.analysis_menu_target = true;
+        self.toggle_analysis_tool(ToolKind::CurveSurface, window, cx);
+    }
+
     /// Close the open tool (✗, Esc, another tool); closing Zebra stripes
     /// this way turns the stripes off.
     pub(super) fn close_analysis_tool(&mut self, cx: &mut Context<Self>) -> bool {
@@ -613,6 +622,10 @@ impl PartStudioView {
         // Zebra stripes and Reflection leave it selected (live analysis-zebra, analysis-reflection: still 1 after Esc).
         if t.kind.keeps_selection() && !matches!(t.kind, ToolKind::Zebra | ToolKind::Reflection) {
             self.selection.clear();
+            // (Live sketch-used-line-menu-rows s38: the sketch's too.)
+            if let Some(ed) = &mut self.sketch {
+                ed.selection.clear();
+            }
         }
         let key = t.kind.title();
         self.ui.tool_memory.selection.insert(key, t.selection);
