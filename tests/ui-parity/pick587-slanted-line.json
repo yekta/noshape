@@ -1,0 +1,113 @@
+{
+ "name": "pick587-slanted-line",
+ "about": "empty, Sketch on Top, n, line (0, 0)-(30, 20) (33.7 deg), Escape twice, zoom about the start to ~4 px/mm, Select: walks from the start along the line k 0..13 px and back, +x k 0..10 and back, +y (page up) k 0..10 and back (preselection + hover per k); then one click at start + 9.4 px along the line (approached across it), the selection after moving 60 px away.. Live: Line (0, 0)-(30, 20) drawn from the origin: its start lights with id IF (the start on the origin). Select, 4.076 px/mm. Along the line from the start: the start is lit to k 9, the line from k 10, the same out and back in (no hold). Straight +x: start to k 7, the line from k 8 (4.4 px from the line). Straight +y (page up): start to k 8, the line from k 9. A click at start + 9.4 px along the line (approached across the line, the line lit before the press) selects the line (JFB), not the start.",
+ "area": "sketch",
+ "source": "live batch 587 (psui 12-10 top3: pick-square follow-ups to tarc581: line tool hold, slanted line end vs line, circle centre and arc end), 2026-12-10",
+ "start": "empty",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     30,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  }
+ ],
+ "config_files": {
+  "sketch-options.json": {
+   "show_constraints": false,
+   "show_expressions": false,
+   "show_errors": true,
+   "auto_normal_view": false
+  }
+ }
+}

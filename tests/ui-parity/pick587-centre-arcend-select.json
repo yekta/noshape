@@ -1,0 +1,182 @@
+{
+ "name": "pick587-centre-arcend-select",
+ "about": "empty, Sketch on Top, n, circle centre (20, 20) r 10, 3 point arc (0, 40)-(40, 40) through (20, 50) (centre (20, 25) r 25), zoom about (30, 30) to ~4 px/mm, Select: walks k 0..12 out and back from the circle centre on +x, +y, +x+y and from the arc end (40, 40) along its tangent inward (into the arc), outward, and +y (page up); preselection + hover per k.. Live: Circle centre (20, 20) r 10 and 3 point arc (0, 40)-(40, 40) through (20, 50), 4.076 px/mm, Select. The circle centre lights to k 8 on +x, +y and +x+y (8/8 on the diagonal is still the centre, so it's a square), with the same values out and back; from k 9 another id lights (JGC, the circle's region). The arc end (40, 40) along its tangent into the arc: the end lights to k 10, the arc from k 11. Along the tangent outward: the end to k 9, nothing from k 10. +y (page up): the end to k 8, the arc from k 9. No hold.",
+ "area": "sketch",
+ "source": "live batch 587 (psui 12-10 top3: pick-square follow-ups to tarc581: line tool hold, slanted line end vs line, circle centre and arc end), 2026-12-10",
+ "start": "empty",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "key",
+   "key": "c"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     20,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     30,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "a"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     0,
+     40
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     40,
+     40
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     20,
+     50
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  }
+ ],
+ "config_files": {
+  "sketch-options.json": {
+   "show_constraints": false,
+   "show_expressions": false,
+   "show_errors": true,
+   "auto_normal_view": false
+  }
+ }
+}

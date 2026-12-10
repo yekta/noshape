@@ -1,0 +1,113 @@
+{
+ "name": "pick587-line-tool-a",
+ "about": "empty, Sketch on Top, n, line (0, 0)-(40, 0), Escape twice, zoom about E = (40, 0) to ~4 px/mm (E sub-pixel; page position in the result), Line tool (l) on, nothing started: 1 px walks from E out k 0..12 then back in 12..0 on +x, +y (page up) and +x+y (1 px on each axis), recording the preselection and the hover data per k; then clicks at k 7, 8, 9, 10 on +x and +y (pointer brought in 1 px at a time from 40), a second click at E + (80, -100) px, Escape, the new line's end points from the in-page sketch model (start on E = snapped/coincident), undo back to the one line, Escape twice, l.. Live: View 4.076 px/mm, E = (40.203, 0) at page (1228.62, 519.06). Line tool on, nothing started. Walking out from E (pointer starting on E), E stays lit to k 12 on +x and +y (the 1 px walk never let go), but on +x+y it lets go at 8/8 (E lit to 7/7); coming back in on +x+y, E lights again at 7/7. Clicks with the pointer brought in 1 px at a time from 40 px: at k 7 on +x and +y, E is lit and the new line starts exactly on E (snapped, coincident). At k 8, 9, 10, E is not lit and the start lands 8/9/10 px away (+x: (42.136, 0), (42.381, 0), (42.626, 0), held on y = 0; +y: x 40.173, y 2.10/2.35/2.59). So the snap's reach is the same 7 px square as the Tangent arc's start; the long hold (to 12+) holds only once the pointer has been on E.",
+ "area": "sketch",
+ "source": "live batch 587 (psui 12-10 top3: pick-square follow-ups to tarc581: line tool hold, slanted line end vs line, circle centre and arc end), 2026-12-10",
+ "start": "empty",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     40,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  }
+ ],
+ "config_files": {
+  "sketch-options.json": {
+   "show_constraints": false,
+   "show_expressions": false,
+   "show_errors": true,
+   "auto_normal_view": false
+  }
+ }
+}
