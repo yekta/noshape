@@ -4,15 +4,14 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
-## bool 12-10 19:35: one Shell input gives 28 or 177 faces from run to run on macOS / Windows; owner bool (lead 12-10)
-- [ ] P1 **SHELL-DISC-BOSS-NONDETERMINISTIC (bool)**: e2e shell_of_a_disc_with_a_boss_and_a_block_fills_its_corners_on_both_booleans
-  (sweep seed 117, 11d7378200), the Shell stack's version (live: 4278.1381 mm3, 28 faces). OCCT path
-  (set_rust_boolean(false)): 28 faces on Linux and ymini, and on CI's macOS and Windows at 48202961ac (run 48547127931);
-  177 faces at the same volume (4278.1375; the walls left unmerged, unify skipped) on CI's macOS and Windows at
-  d741c4638c (run 48579870158), with no Shell, OCCT or CI change between the two. Windows got 177 on our path too, mac 28.
-  Same input, different faces: a nondeterminism bug (a time budget, thread order or uninitialised state on the unify
-  step), not a flaky test. The re-land stack (bool-reland) marks the test T2 with this reason; fix after the re-land,
-  then move it back to T1.
+## bool 12-10 20:44: the Shell stack's disc-with-a-boss Shell is 177 faces on CI's macOS / Windows, 28 on Linux and ymini; owner bool (lead 12-10)
+- [ ] P1 **SHELL-DISC-BOSS-CI-MAC-WIN (bool)**: e2e shell_of_a_disc_with_a_boss_and_a_block_fills_its_corners_on_both_booleans
+  (sweep seed 117), the Shell stack's version (live: 4278.1381 mm3, 28 faces). ci.yml's Test jobs check out the tag
+  last-green, not the run's head: runs 48579870158 and 48616920993 tested 483c8db8 and 53758f97 (both hold the stack, not
+  its revert) and got 177 faces at 4278.1375 mm3 (walls unmerged) on the OCCT path on macOS and Windows (our path: mac 28,
+  Windows 177); run 48547127931 (green) tested 319a8303, before the stack. Linux CI and ymini (the stack at 996feeb8a4)
+  give 28. A platform difference between CI's runners and ymini (OCCT build, compiler, env): find it on a CI runner. The
+  re-land stack (bool-reland) marks the test T2 with this ticket; fix it, then move it back to T1.
 
 ## psui 12-10 17:20: a face merged by a later feature names it in its history (live rv565-set-block s21); owner core (lead 12-10)
 - [ ] P2 **MERGED-FACE-HISTORY (core)**: block, then an Add Extrude 17 mm off its top: the front face (Extrude 1's side and
