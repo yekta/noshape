@@ -5,6 +5,64 @@
  "source": "live batch 565: remembered feature dialog values (lead 12-09 14:45), 2026-12-09",
  "start": "empty",
  "studioOnly": true,
+ "remembered": {
+  "hole": {
+   "": {
+    "unitsSystem": "METRIC",
+    "styleV2": "SIMPLE",
+    "isoHoleTableEx": [
+     "Tapped",
+     "Straight tap",
+     "M5",
+     "0.80 mm (Coarse)",
+     "Normal"
+    ],
+    "endStyleV2": "UP_TO_NEXT"
+   },
+   "length:Millimeter": {
+    "holeDiameterV3": "5.5 mm",
+    "tapDrillDiameterV3": "4.2 mm",
+    "tappedDepthV3": "7 mm",
+    "holeDepthV3": "25 mm"
+   }
+  },
+  "booleanBodies": {
+   "": {
+    "keepTools": true
+   }
+  },
+  "faceBlend": {
+   "length:Millimeter": {
+    "radius": "2 mm"
+   }
+  },
+  "sweep": {
+   "": {
+    "bodyType": "THIN",
+    "profileControl": "NONE"
+   }
+  },
+  "fillet": {
+   "length:Millimeter": {
+    "radius": "3.7 mm"
+   }
+  },
+  "chamfer": {
+   "length:Millimeter": {
+    "width": "1.3 mm"
+   }
+  },
+  "draft": {
+   "angle:Degree": {
+    "angle": "4 deg"
+   }
+  },
+  "offsetSurface": {
+   "length:Millimeter": {
+    "offset": "1.7 mm"
+   }
+  }
+ },
  "steps": [
   {
    "do": "click",
