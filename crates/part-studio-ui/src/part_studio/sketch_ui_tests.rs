@@ -14072,6 +14072,20 @@ fn sketch_dimension_text_lies_in_the_plane_in_iso(cx: &mut TestAppContext) {
     assert_eq!((labels, fills), (vec![], None), "after ✓ no dimension is drawn");
 }
 
+/// Live dxf485-insert-fix s9: Insert DXF or DWG's picker (untitled, unlike Insert an image's) is the dialog replays read.
+#[gpui::test]
+fn insert_dxf_picker_reads_as_the_open_dialog(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "dxf-picker", Tool::InsertDxf);
+    draw(cx, window);
+    assert!(cx.update(|cx| view.read(cx).insert_picker_open()), "the picker is the open dialog");
+    cx.update(|cx| view.update(cx, |v, cx| {
+        v.sketch.as_mut().unwrap().tool = Tool::Select;
+        cx.notify();
+    }));
+    draw(cx, window);
+    assert!(!cx.update(|cx| view.read(cx).insert_picker_open()), "gone with the tool");
+}
+
 /// Live (dxf-insert-1125): ✓ on a drawing inserts its curves at once, unconstrained, with nothing selected and no
 /// message; its POINT and TEXT are dropped with a warning bubble; one Ctrl+Z removes the whole insert.
 #[gpui::test]

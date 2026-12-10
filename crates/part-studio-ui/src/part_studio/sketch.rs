@@ -623,9 +623,9 @@ impl PartStudioView {
         }
     }
 
-    /// The sketch's Insert an image picker is open (the one with a title of its own).
-    pub(super) fn image_picker_open(&self, cx: &App) -> bool {
-        self.ui_ref().and_then(|u| u.insert_panel.as_ref()).is_some_and(|(p, _)| p.read(cx).title.is_some())
+    /// The sketch's Insert an image or Insert DXF or DWG picker is open (read as the dialog: live dxf485-insert-fix s9).
+    pub(super) fn insert_picker_open(&self) -> bool {
+        self.ui_ref().is_some_and(|u| u.insert_panel.is_some())
     }
 
     /// A pattern tool's count or spacing box is open: live reads no selection until Enter (sk38-*-count-typed s29-s33).
