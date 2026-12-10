@@ -591,6 +591,31 @@ fn a_coons_patch_with_arc_sides_runs_them_by_angle_as_live() {
 /// A four-sided G0 fill with two opposite straight sides is its Coons patch, the ruled surface between the other two, as
 /// live's (live/core/fill-algo-1210): A, a twisted quad of lines, the bilinear z = 40 uv (10514.989 mm²); B, its y 0 side
 /// an arc through (50, 0, 30), ruled from the arc to the opposite line (11112.281 mm², live's arc a 16-span cubic). T1.
+/// Live fill-algo 12-10: a boundary whose edges all lie on one cylinder is filled by that exact cylinder: a 60° × 40 mm
+/// hole in a cylinder R 50 (R·θ·h = 2094.395 mm²) and an L-shaped one, the 60° × 40 hole less its 30° × 20 corner. T1.
+#[test]
+fn a_fill_of_a_hole_in_a_cylinder_is_the_cylinder_as_live() {
+    let at = |deg: f64, z: f64| DVec3::new(50.0 * deg.to_radians().cos(), 50.0 * deg.to_radians().sin(), z) * 1e-3;
+    let arc = |a: f64, b: f64, z: f64| make_arc_3pts(at(a, z), at((a + b) / 2.0, z), at(b, z)).unwrap();
+    let rect = vec![arc(-30.0, 30.0, 0.0), make_line(at(30.0, 0.0), at(30.0, 40.0)).unwrap(), arc(30.0, -30.0, 40.0), make_line(at(-30.0, 40.0), at(-30.0, 0.0)).unwrap()];
+    let ell = vec![
+        arc(-30.0, 30.0, 0.0),
+        make_line(at(30.0, 0.0), at(30.0, 20.0)).unwrap(),
+        arc(30.0, 0.0, 20.0),
+        make_line(at(0.0, 20.0), at(0.0, 40.0)).unwrap(),
+        arc(0.0, -30.0, 40.0),
+        make_line(at(-30.0, 40.0), at(-30.0, 0.0)).unwrap(),
+    ];
+    let full = 50.0 * 60f64.to_radians() * 40.0;
+    for (name, edges, want) in [("rect", rect, full), ("L", ell, full - 50.0 * 30f64.to_radians() * 20.0)] {
+        let boundary: Vec<FillEdge> = edges.into_iter().map(|edge| FillEdge { edge, support: None, continuity: Continuity::Position }).collect();
+        let f = fill_surface(&boundary, &[]).unwrap().shape.faces()[0].clone();
+        let a = f.area().unwrap() * 1e6;
+        assert!((a - want).abs() < 1e-3, "{name}: {a} mm² vs {want}");
+        assert!(matches!(f.face_surface(), Ok(Surface::Cylinder { radius, .. }) if (radius - 0.05).abs() < 1e-12), "{name}: {:?}", f.face_surface());
+    }
+}
+
 #[test]
 fn a_g0_fill_between_two_straight_sides_is_ruled_as_live() {
     let mm = |x: f64, y: f64, z: f64| DVec3::new(x, y, z) * 1e-3;

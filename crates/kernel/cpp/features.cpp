@@ -16179,6 +16179,106 @@ static occ::handle<Geom_BSplineSurface> ruled_g0_fill(const OcShapeList& edges)
   }
 }
 
+// A boundary off any plane whose edges all lie on one cylinder (an arc's, or a tangent support's): that cylinder inside
+// it, as live (fill-algo 12-10: a 60° × 40 mm hole in a cylinder R 50, and a 6-sided L-shaped one, are filled by the
+// exact cylinder at G0 and G1 alike). Null where none fits.
+static std::optional<TopoDS_Face> cylinder_fill(const OcShapeList& edges, const OcShapeList& supports,
+                                                rust::Slice<const int32_t> orders)
+{
+  std::vector<TopoDS_Edge> es;
+  Bnd_Box                  box;
+  for (const auto& e : edges.items)
+  {
+    es.push_back(as_edge(e, "fill boundary edge"));
+    BRepBndLib::Add(e, box);
+  }
+  const double size = box.IsVoid() ? 1.0 : std::sqrt(box.SquareExtent());
+  const double tol  = 1e-7 * size;
+  // In any order (the list form joins them as they connect).
+  BRepBuilderAPI_MakeWire        mw;
+  NCollection_List<TopoDS_Shape> all;
+  for (const TopoDS_Edge& e : es)
+    all.Append(e);
+  mw.Add(all);
+  if (!mw.IsDone() || !mw.Wire().Closed() || BRepLib_FindSurface(mw.Wire(), tol, true).Found())
+    return std::nullopt;
+  std::vector<gp_Cylinder> cands;
+  for (const TopoDS_Edge& e : es)
+    if (const BRepAdaptor_Curve c(e); c.GetType() == GeomAbs_Circle)
+      cands.emplace_back(gp_Ax3(c.Circle().Position()), c.Circle().Radius());
+  for (const auto& f : supports.items)
+    if (!f.IsNull())
+      if (const BRepAdaptor_Surface s(TopoDS::Face(f), false); s.GetType() == GeomAbs_Cylinder)
+        cands.push_back(s.Cylinder());
+  auto on = [&](const gp_Cylinder& cy, const gp_Pnt& p) { return std::abs(gp_Lin(cy.Axis()).Distance(p) - cy.Radius()) < tol; };
+  for (const gp_Cylinder& cy : cands)
+  {
+    bool fits = true;
+    for (const TopoDS_Edge& e : es)
+    {
+      const BRepAdaptor_Curve c(e);
+      for (int k = 0; k <= 8 && fits; ++k)
+        fits = on(cy, c.Value(c.FirstParameter() + (c.LastParameter() - c.FirstParameter()) * k / 8));
+    }
+    // A tangent or curvature edge only beside the same cylinder.
+    for (size_t i = 0; i < es.size() && fits; ++i)
+      if (i < orders.size() && orders[i] != 0)
+      {
+        if (i >= supports.items.size() || supports.items[i].IsNull())
+          fits = false;
+        else if (const BRepAdaptor_Surface s(TopoDS::Face(supports.items[i]), false); s.GetType() != GeomAbs_Cylinder)
+          fits = false;
+        else
+          fits = s.Cylinder().Axis().IsParallel(cy.Axis(), 1e-9) && std::abs(s.Cylinder().Radius() - cy.Radius()) < tol
+                 && gp_Lin(cy.Axis()).Distance(s.Cylinder().Location()) < tol;
+      }
+    if (!fits)
+      continue;
+    // The seam opposite the boundary's middle.
+    gp_XYZ mid(0, 0, 0);
+    int    n = 0;
+    for (const TopoDS_Edge& e : es)
+    {
+      const BRepAdaptor_Curve c(e);
+      mid += c.Value(0.5 * (c.FirstParameter() + c.LastParameter())).XYZ();
+      ++n;
+    }
+    const gp_Ax1 ax  = cy.Axis();
+    gp_Vec       off = gp_Vec(ax.Location(), gp_Pnt(mid / n));
+    off -= gp_Vec(ax.Direction()) * off.Dot(gp_Vec(ax.Direction()));
+    if (off.Magnitude() < tol)
+      continue;
+    const occ::handle<Geom_CylindricalSurface> surf =
+        new Geom_CylindricalSurface(gp_Ax3(ax.Location(), ax.Direction(), gp_Dir(off.Reversed())), cy.Radius());
+    // Inside the boundary, not the rest of the cylinder: less than half its band (the wire either way round).
+    double z0 = 1e300, z1 = -1e300;
+    for (const TopoDS_Edge& e : es)
+    {
+      const BRepAdaptor_Curve c(e);
+      for (int k = 0; k <= 8; ++k)
+      {
+        const double z = gp_Vec(ax.Location(), c.Value(c.FirstParameter() + (c.LastParameter() - c.FirstParameter()) * k / 8)).Dot(gp_Vec(ax.Direction()));
+        z0 = std::min(z0, z), z1 = std::max(z1, z);
+      }
+    }
+    for (const TopoDS_Wire& w : {mw.Wire(), TopoDS::Wire(mw.Wire().Reversed())})
+    {
+      BRepBuilderAPI_MakeFace mf(surf, w, true);
+      if (!mf.IsDone())
+        continue;
+      ShapeFix_Face fix(mf.Face());
+      fix.FixOrientationMode() = 0;
+      fix.Perform();
+      const TopoDS_Face face = fix.Face();
+      GProp_GProps      g;
+      BRepGProp::SurfaceProperties(face, g);
+      if (g.Mass() > 0 && g.Mass() < M_PI * cy.Radius() * (z1 - z0) && BRepCheck_Analyzer(face).IsValid())
+        return face;
+    }
+  }
+  return std::nullopt;
+}
+
 OpOut op_fill(const OcShapeList& edges, const OcShapeList& supports,
               rust::Slice<const int32_t> orders, rust::Slice<const double> points,
               const OcShapeList& guides)
@@ -16203,6 +16303,12 @@ OpOut op_fill(const OcShapeList& edges, const OcShapeList& supports,
       p << " " << o;
     dump_op("fill", c, edges.items, p.str());
   }
+  if (guides.items.empty() && points.empty())
+    if (const std::optional<TopoDS_Face> f = cylinder_fill(edges, supports, orders))
+    {
+      std::vector<TopoDS_Shape> args(edges.items.begin(), edges.items.end());
+      return make_result(args, *f, nullptr);
+    }
   // Tangent as far as the corners allow (order 3 on every edge, 3 or 4 of them): a Coons patch tangent to each support
   // (GeomFill_ConstrainedFilling), for the fills OCCT's plate can't build: the plate is a displacement over a plane
   // fitted to the boundary, so it can't leave a boundary square to it (G1 to a box's four walls, live 1739 FI2).
