@@ -4,25 +4,25 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NEXT (state 21:54 UTC; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
-000000. QUEUE (lead 22:42): finish gap batch 10 -> promote + land; field batch; Release… on the SECOND account. State 22:41.
-   Motile restarted 22:39: systemd units survived. live2-gapf3 at gap10 30/42 (22:40), then the field batch left (69); RuntimeMaxSec
-       3 h from ~21:00 -> rerun the missing field names after (list = gapf-left names absent from rt/run.log since 21:00).
-       live2-gapf4 then reruns sk1210-spline-h-pairs (skrest.js fixed: /api/v9 + queries) -> live/skasm/spline-h-1210/ + REQUESTS Done.
-   NEXT: promote gap10 (l24/cov1/promote.py <out> <name> part-studio per all-ok take; names as earlier batches), promf.py for fields;
-       commit on live2-cov (worktree /root/.motile/worktrees/noshape/776dfea9); land stack ccc2be98f6 3aed49dd45 0ef4cc2ab6 1e64d2f09c
-       + new (NOSHAPE_LAND_QUEUE_HOST=vibe2); coverage numbers to lead, fields to psui.
-   RELEASE… on pro2 (user 12-10 22:3x): second Pro-trial account, creds /root/.config/noshape/onshape-pro2.env (source ONLY in the
-       login process; never print/copy). Lane 6: units live2-xvfb6 (:126) + live2-chrome6 (CDP 9346, profile prof6, tab .tab6),
-       logged in; company "Intally, Co." 6b1b24942d0bb8f7163201be. Originals: rel/pro2-release-orig.json (only setting: Enable
-       managed workflows = false). Company doc b6c223a8 (copy of lane-2 doc, .nstate-uip-6co.json); copy+delete test OK while OFF.
-       Unit live2-rel6 (l24/rel6/after10.sh) waits for gap10 42/42, then l24/rel6/run.sh: read, copy asm, ON, take (PREEID, out in
-       l24/rel6/cov1-asm-release.json), OFF + read back, delete copy, copy test after. CHECK l24/rel6/run.log + rel/settings-log.txt
-       (must end "after false"); if the take is ok promote it (from l24/rel6/, not rt/out). Main account: NEVER toggle again
-       (company-doc copyelement 403 since its 21:18 toggle; note in behaviours.md + REQUESTS). Stop lane 6 units when done.
-   /featurescript: live2-lk4-2 ENDED 22:17 with an answer (no 429): core1210lk/run.log = LOFT_PROFILE_FAILED from the probe.
-       FS works again -> do PIPE-BSURF (2) (evFaceTangentPlane/Curvature per side, live/core/pipe-bsurf-1210/) and recheck lk probe.
-   DONE today: psui hd569 (1e64d2f09c), skasm EDGE-WAKE + GLYPH-ISO Done, SPLINE-H partly; all told.
+## NEXT (state 23:07 UTC; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
+000000. QUEUE (lead 22:5x): gap10 done; Release… done; PIPE-BSURF (2) done; qa MISSING-SEL done. Left: skasm dim/arc retakes,
+   field batch, then promote + land.
+   LANE 4 now: live2-gapf4 (sk1210-spline-h-pairs rerun, committed read fixed) -> live2-dimfield (l24/dimarc/next.sh: waits gapf3+gapf4,
+       then lane.sh 4 dimarc/list = sk1210-arc-mid, sk1210-bk471-dim-a/b/c; then lane.sh 4 dimarc/field-list = the 69 field names;
+       RuntimeMaxSec 4.5 h from 22:52). Outputs rt/out/<name>.json; shots /root/live-scratch/uipshots/<name>-{pre,post,base,arc}.png.
+   SKASM 22:41 (REQUESTS 10218, output live/skasm/dim-arc-1210/): bk471 placements a (4,16) / b (4,50) / c (-10,24): read selection,
+       hover at the place click, dims in skall js; pre vs base pixel diff near the pointer (script, never Read PNGs) = dimension on the
+       pointer?  Old take: picks JFV (x=0) + JFN (x=8.2569) both selected, place click cleared selection, no dim (hover [] there).
+       ARC: sk1210-arc-mid skrest js = each constraint's entities (live s12: HORIZONTAL x2 + MIDPOINT x1; lead thinks no MIDPOINT: check).
+       Then index.md, REQUESTS Done, tell skasm.
+   FIELDS: after dimfield, rerun names absent from run.log; promf.py; commit; land; numbers to lead, fields to psui.
+   GAP10: 33/42 promoted (957444d1c5, QUEUED 7e463358). 9 left out: the row is not in that menu in live (Show dependencies of
+       Extrude 1…, Pocket faces, Create selection…, Select other…, Select, Copy sketch): need another context, not a retake.
+   RELEASE (pro2): done 23:04, setting restored (after false), copy after toggle OK on pro2. Take promoted asm-menu-release-workflows-on
+       (a3b93f4006, queued with 7e463358). Lane 6 units stopped. behaviours.md note added. Main account: NEVER toggle.
+   PIPE-BSURF (2) done 22:46 (core/pipe-bsurf-1210 index "(2)", fs-*.json, script fs-sides.fs via bin/fscap.mjs lane 2); lead relays.
+   QA MISSING-SEL done 22:58 (live/qa/missing-sel-1210): live row stays OK, tooltip "1 missing selection", chip "Missing Edge".
+   lk probe: still to recheck (core1210lk, LOFT_PROFILE_FAILED from the probe itself).
 00000. IN FLIGHT: COVERAGE (lead 12-10). Worktree 776dfea9 branch live2-cov. LANDED 2f11b832.
    QUEUED ac2435eea3 (batches 2-8 + toast retake + text toggles). Committed NOT landed: ccc2be98f6 batch 9 (two-part menu rows,
    Import feature rows, Frame Update linked), 3aed49dd45 fields part 1. Land: NOSHAPE_LAND_QUEUE_HOST=vibe2 timeout 600 bash tools/tiers/land.sh.
