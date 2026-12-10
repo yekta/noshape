@@ -11632,7 +11632,9 @@ fn place_second_line(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
     let holds = |of: &[EntityId]| {
         sk.constraints().any(|k| {
             let on = k.kind.entities();
-            on.iter().any(|x| of.contains(x)) && !on.contains(first) && !(equal && on.as_slice() == [*second])
+            // (Equal stretches it along itself: what only sets its direction keeps, live cg573-stack s79.)
+            let direction = matches!(k.kind, ConstraintKind::Parallel { a, b } | ConstraintKind::Perpendicular { a, b } if a == *second || b == *second);
+            on.iter().any(|x| of.contains(x)) && !on.contains(first) && !(equal && (on.as_slice() == [*second] || direction))
         })
     };
     let shared = sk.entities().any(|x| x.id != *second && x.point_refs().iter().any(|p| *p == s || *p == e));
@@ -17870,6 +17872,27 @@ mod tests {
             assert!(((b - a).length() - mm(45.05, 20.89).length()).abs() < 1e-9 || c == ConstraintTool::Equal, "{c:?}: length kept");
             assert!(off < tol, "{c:?}: L2 {:?} → {:?}, live ({}, {}) → ({}, {}): {:.4} mm off", a * 1e3, b * 1e3, want[0], want[1], want[2], want[3], off * 1e3);
         }
+    }
+
+    /// Live cg573-stack s79: Equal on a level line also PARALLEL and PERPENDICULAR to others, then a shorter slanted
+    /// one: the level line keeps its start and shrinks from its end, (3.5797, 4.5435)-(25.3039, 4.5435).
+    #[test]
+    fn equal_shortens_a_line_held_only_in_direction_from_its_start() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let mut sk = Sketch::new();
+        let l1 = sk.add_line(mm(3.5797, 4.5435), mm(33.5945, 4.5435));
+        let l2 = sk.add_line(mm(6.4071, 19.4132), mm(26.9121, 19.4132));
+        let l3 = sk.add_line(mm(39.3772, 9.7682), mm(39.3772, 28.9254));
+        let l4 = sk.add_line(mm(-17.348, 12.5291), mm(-6.3334, 31.2539));
+        for k in [ConstraintKind::Horizontal { a: l1, b: None }, ConstraintKind::Parallel { a: l1, b: l2 }, ConstraintKind::Perpendicular { a: l1, b: l3 }] {
+            assert!(sk.add_constraint(k).is_ok());
+        }
+        assert!(apply_constraint(&mut sk, ConstraintTool::Equal, &[l1, l4]).is_ok_and(|n| n > 0));
+        assert!(solve_after_constraint(&mut sk, ConstraintTool::Equal, &[l1, l4]));
+        let Some(Curve2::Line { a, b }) = sk.curve(l1) else { panic!() };
+        assert!((a - mm(3.5797, 4.5435)).length() < 0.02e-3 && (b - mm(25.3039, 4.5435)).length() < 0.02e-3, "L1 {:?} → {:?}", a * 1e3, b * 1e3);
+        let Some(Curve2::Line { a, b }) = sk.curve(l4) else { panic!() };
+        assert!((a - mm(-17.348, 12.5291)).length() < 1e-9 && (b - mm(-6.3334, 31.2539)).length() < 1e-9, "L4 stays");
     }
 
     /// Live sketch-parallel (12-04): a line on the Origin, a second whose start is Vertical with the Origin, Parallel:
