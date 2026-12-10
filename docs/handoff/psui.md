@@ -32,21 +32,26 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE 12-10 16:37 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
-- QUEUED f98fff3a (8 commits, worktree psui, branch psui-dg; folds 3644e628): free rotate per move about up then turned right
-  (pref434 + vw388); Insert DXF picker read as the dialog (dxf485 s9); vertex double-click (dc577, dc574); hd579 Fillet
-  raster-tie marks; mistake-extrude mark; TICKETS; hd569 seeds complete (Depth 25 mm before the batch, Tapped depth 7 mm,
-  M5 diameters); hd579-extrude: a click just past a held face's edge on the open feature's preview side takes that face out
-  within the 5 px square (mod.rs before_held_face_near; test a_click_past_a_held_faces_edge_on_the_preview_takes_the_face_out;
-  part-studio-ui lib 1116/1116 ymini2). Lead told 16:3x.
-- TO VERIFY by replay: hd579-extrude x4, hd569 x3, dxf485-insert-fix, pref434, dc574, dc577 (next app build on vibex9).
-- seed558 re-replay 16/21 (15:50): hd569 x3 = seeds (fixed); sketch-hover-construction-states s11 (live 5 constraints / ours 4,
-  an extra VERTICAL) and sketch-hover-spline-states s18 (live 10 / ours 8, HORIZONTALs) matched 12-08: re-replay first;
-  if they repeat, a skasm inference regression (route through the lead).
-- NEXT: live2's 83e0a9e6 (queued; includes bf0d5615 gap batch 3 + import-two-steps-toast-queue retake with modal-ok step):
+## RESUME HERE 12-10 17:22 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
+- QUEUED (worktree psui, branch psui-dg; one result): 8e7de984 + the TICKETS commit after it (folds f98fff3a): hd579-extrude
+  fix (a click just past a held face's edge on the open feature's preview takes it out within the 5 px square; mod.rs
+  before_held_face_near; test a_click_past_a_held_faces_edge_on_the_preview_takes_the_face_out; lib 1116/1116 ymini2);
+  hd569 seeds complete; rv565 seeds for all 18 takes (S0 before the survey: Hole Metric Tapped M5 Normal, Boolean Keep tools,
+  Face blend 2 mm, Sweep Thin/None; +Fillet 3.7 / Chamfer 1.3 / Draft 4 / Offset 1.7 after set-block; +Hole Inch C_BORE 1/4
+  after set-hole; +Face blend 2.6, Sweep Solid/Keep orientation after more-set-block; +Keep tools off after more-set-boolean);
+  TICKETS MERGED-FACE-HISTORY (core, lead's ruling 17:1x: rv565-set-block s21 stays failing until core names merged faces).
+- RUNNING: repin part of unit psui-rerun-1237 (vibex9; log /root/psui-scratch/replay-rerun2.log; grep
+  "differs|^score|R120|REPLAY-DONE" after "R120-PART-DONE rv565"). Handle its diffs.
+- TO VERIFY by replay (next app build on vibex9): hd579-extrude x4, hd569 x4, rv565 x18, dxf485-insert-fix, pref434, dc574,
+  dc577; sketch-hover-construction-states s11 / sketch-hover-spline-states s18 (H/V counts, matched 12-08: if they repeat,
+  route to the lead as a skasm inference regression).
+- NEXT: live2's takes once on main (check `git cat-file -e origin/main:tests/ui-parity/<name>.json`): 83e0a9e6 (gap batch 3:
   face-menu-rows-fit-appearance-whereused-copy, zoom-to-selection-feature-part-high-quality, part-properties-title-fields,
-  drw-chooser-sort, feature menu Clear selection / Create Drawing, sketch text toggles (b08779a8). Replay once landed; fix or
-  mark. Then the rest of live2's gap3 recordings (17 Part Studio items). Grep and tail logs only.
+  drw-chooser-sort, feature menu Clear selection / Create Drawing; import-two-steps-toast-queue retake with modal-ok) and
+  40de6670 (vertex-menu-dialog-rows, vertex-menu-state-rows, graphics-menu-dialog-rows, graphics-menu-state-rows,
+  graphics-menu-plane-normal-sketch, plane-feature-menu-offset-sketch, edge-menu-clear-selection,
+  edit-curve-details-degree-points-spans, material-library-property-fields (live: Aluminum 6061's fields read-only),
+  massprops-boxes-measure-fields (live: Center of mass and moments of inertia stay disabled when ticked)). Replay; fix or mark.
 - Coverage gaps (live/coverage/universe-gaps-1210.md, 557): by label every row/field exists in our code (script
   /root/psui-scratch/gapcheck.py, gaps-1210.json; freq 1-2 checked against native code): all need recordings, none to build.
 - Re-replays (unit psui-rerun-1237, vibex9; log /root/psui-scratch/replay-rerun2.log, grep only): fails1 12/23, seed558 16/21
