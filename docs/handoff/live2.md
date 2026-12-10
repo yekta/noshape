@@ -4,7 +4,25 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NEXT (state 11:12 UTC; reports <=5 lines)
+## NEXT (state 11:15 UTC; reports <=5 lines)
+0000. IN FLIGHT: capture round 12-10 11:1x (lead: core first; batch; also psui pi193 tooltip; re-time cf-spur-gear on 12-13).
+   core (11:1x msg; files live/core/<name>-1210/):
+   1 LOFT-KNOT-RULE: unit live2-kr1210 (lane 2 REST) runs live/core/loft-knot-rule-1210/kr.body.js (copy of the t2p doc, #110:
+     endMagnitude 0.5, then 2, then back to 1 + plane #46 "Plane z30" offset 60 mm; also used by #66/103/106/109). Dirs end-mag-0.5,
+     end-mag-2, height-60 (bar111.json + step). Then: python3 /root/live2-scratch/aud/g3/py/summ.py <dir> 110 -> v knots/mults, corner
+     pole column, volume; index.md vs asis (loft-t2p-1210: v knot 0.9431).
+   2 FILL-PLATE-SCALE: unit live2-fs1210 (lane 4 REST) runs live/core/fill-plate-scale-1210/fs.body.js (case D x1, x2, x0.5; scratch doc
+     deleted at end) -> case-D1/D2/D05.step + build.json. Then fa.py/grid21.py as in fill-algo-1210 (u/v knots, pole counts, grid21).
+   3 ISOCLINE-LIST: live/core/isocline-list-1210/ui.body.js written, NOT run (needs lane 4 free: CDP=9344 KS=... node kern/nrunpg.mjs).
+     It rolls doc b23cc589 to after "Composite part 1" (right-click, Roll…here), reads the Parts list, expands, shots, rolls back via Tag 1.
+   bool (2): shell-gate-1210 f815832c face at (20,20.3,30.7) and 8b2df1c3 countersink rim z 2.83: in progress from the STEPs,
+     notes + topo.py in /root/live2-scratch/l24/bool1210/notes.md (live has no 25.28 mm2 face there: cylinder 287 R6 spans both walls).
+   skasm (3): last lines of REQUESTS "skasm 12-10 ... capture round 11:1x" -> live/skasm/batch-1210b/ (cn163 MIRROR free end x3 variants,
+     arc MIRROR below centre, text box JIB/JIB+JIJ/JIN measure).
+   qa (3): REQUESTS "qa 12-10 11:12": mf109, oc125, tr171.
+   psui pi193: tooltip text + hover delay (live "Front" ~5 s after the row click, pi193-int-delete-undo s36-39): poll the tooltip DOM
+     every 100 ms after clicking the Front row in Sketch, and after a plain hover (no click). psui hasn't filed it; I do it.
+   Order: core 1-3, then bool, skasm, qa, pi193. Then REQUESTS Done lines, tell each agent, report to the lead (<=5 lines).
 000. DONE 11:10: psui x4 (REQUESTS 11:10; psui + lead told):
    - live/psui/face-under-edge-1210/ (l24/hd1210/gen.py + summ.py; takes hd1210-*). Rule: the face drawn at the cursor pixel;
      Fillet: a vertex click toggles the visible edge at the pixel. Two-blocks/block starts: no doc_tab click for block (it opens a different
