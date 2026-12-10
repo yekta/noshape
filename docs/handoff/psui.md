@@ -32,33 +32,30 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE 12-10 22:41 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
-NEXT (lead 22:42, P0 hover parity): live hd579-extrude-field-measure s25 lights Part 2's top (JKK) when the pointer is on
-the preview's end cap just past that held face's back edge; ours lights nothing. The click side landed (02298766,
-mod.rs click chain: `on_cap` now blocks `before_held_face_near` only where `before_held_face_under` hits). Hover:
-`apply_hover_pick` (mod.rs ~2232) filters the id to None when `over_preview_end_cap` and never uses
-`before_held_face_near` (nor for the s23 side-face case). Give hover the same rule: own-geometry / cap pick, face not
-under, held face within 5 px -> light that face (its pick id via `built.picks.ids_for`). Test: extend
-hover_matrix_tests `an_edge_click_on_a_held_face_under_the_preview_takes_the_face_out` (band pixel = edge - (0,2)
-asserts cap && !under) with `m.view.hover == held face` before the click. Mac: hover_matrix:: (259 tests, ~14 min).
-Landed today: 5e6bbf07 DXF picker, 32a017ab Zoom-to-selection + Category, 4fc84b73 appearance selects part,
-fb0ad9e2 dc574 (double-clicked face's sketch drawn through only until a pick). QUEUED 02298766 (hd579 s25 end cap).
-Replays (vibex9, log files; waits in a turn die at server restarts, re-attach by log):
-- fx: /root/psui-scratch/replay-fx.log, main 4fc84b73 (no dc574/hd579 fixes). fix1 + b58 done, rv565 waiting a
-  slot at 22:32. Diffs so far (fix each or mark):
-  hd579 measure x2 s25 (fixed by 02298766); sketch-insert-dxf-select-row s13 .sketch.entities[0] live circle / ours
-  arc (DXF s7 now passes: tick qa's TICKETS row); dc574 s6 .measure live null / ours Area readout (NEW: a face
-  double-click opens a Measure readout? check main since g3); chamfer-face-menu-chamfer-fillet s1 and
-  fillet-edge-menu-confirm s3 field text live "2 mm" / ours "5 mm" (default distance remembered?);
-  edit-curve-details-degree-points-spans s14 field:Degree not shown (ui_script::mark); face-selected-empty-menu-rows
-  s14 selection 1/0; graphics-menu-dialog-rows s40 fields[0] label (Export dialog vs Angular deviation);
-  massprops-boxes-measure-fields s6 checkbox:Mass not shown; material-library-property-fields s12 field:Poisson's
-  ratio not shown; vertex-menu-dialog-rows s15 Extrude row related live true.
-- systemd unit psui-dc574-replay2: after fx REPLAY-DONE and "end cap just past a held face" on main, replays
-  list-dc574 (dc574 + hd579 x4) -> /root/psui-scratch/replay-dc574.log.
-- systemd unit psui-hd569-replay: after replay-dc574 done and live2's "Hole depth and restore retaken" (1e64d2f0) on
-  main, replays hd569-depth/-restore -> replay-hd569.log.
-Open: skasm owns the sketch-hover takes (walk f5ec7353); core owns rv565-set-block s21 (MERGED-FACE-HISTORY row).
+## RESUME HERE 12-10 23:07 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
+QUEUED 6502e0bc (02298766 s25 end-cap click + 2744353d hover light past a held face's edge; hover_matrix 259 ok on Mac).
+Worktree psui, on top of it, NOT landed yet (Mac run b3807 started 23:0x: clippy model-core/ops/part-studio-ui/noshape,
+ops missing + saved_references, model missing, psui feedback_feel/missing/warning_badge, app ui_script::tests):
+- 3a807fa0 fx fixes: app ui_script control_name maps {"checkbox":"Mass"/"Center of mass"/"Mass moments of inertia…"} to
+  checkbox:Override/#1/#2 (live2 recorder 12-10); material Library property values marked field:<label>; read-only
+  dialog values marked by script_field_name (edit-curve Degree); takes seeded "remembered": chamfer width 2 mm + fillet
+  radius 2 mm (chamfer-face-menu-chamfer-fillet, fillet-edge-menu-confirm), offsetSurface 3 mm (rv565-orig-block s51).
+- fa8811a3 MISSING-SEL-5FE94220 (P1, qa reopened 9b5b3be0; live2 live/qa/missing-sel-1210): regen no longer turns an
+  Ok feature with lost picks into Warning (status Ok, missing count kept); row tooltip for Ok+missing "<name>\n1 missing
+  selection" (part_studio mod.rs regen_msg); ops studio::missing_reference: an edge/vertex beside a deleted plain-id
+  feature's face is gone -> chip "Missing Edge". T1s: saved_references (fixture cli-chamfer-hang-pre: Fillets 1, 4 Ok,
+  1 missing each, refs gone), e2e a_feature_that_keeps_one_of_its_picks_stays_ok (11980 mm3), feedback_feel row -> Ok.
+  Land both with land.sh when the Mac run is green; tell the lead + qa (ticket row is qa's now).
+fx replay DONE 23:02 (/root/psui-scratch/replay-fx.log, main 4fc84b73). Open diffs not fixed above:
+  sketch-insert-dxf-select-row s13 entities[0] circle/arc; dc574 s6 .measure (re-check in replay-dc574 after 6502e0bc);
+  graphics-menu-dialog-rows s40 fields[0] label; vertex-menu-dialog-rows s15 Extrude row related; face-selected-empty-
+  menu-rows s14 (live: clicking the selected face right after Export DXF closes keeps it selected; ours toggles it off;
+  no behaviours note: ask live2 or check focus-after-dialog); rv565-more-set-block s21 chip "Face of Extrude 1"/ours
+  "Face of Move face 1"; rv565-restore-block s77 field state error/ok; rv565-set-block s25 rows[2].related (core owns
+  set-block); rv565-set-sketch s59 selection 1/0. DXF s7 passes: tick qa's TICKETS DXF row.
+Units (local systemd): psui-dc574-replay2 (after "a click on the preview's end cap just past a held face" on main ->
+  replay-dc574.log: dc574 + hd579 x4), then psui-hd569-replay (live2 1e64d2f0 -> replay-hd569.log).
+Open: skasm owns the sketch-hover takes (walk f5ec7353); core owns rv565-set-block (MERGED-FACE-HISTORY row).
 
 ## RESUME HERE 12-09 12:30 (Yekta thread; land.sh --status once; fix forward from worktree psui, branch psui-dg)
 - QUEUED (one result, worktree psui): 626d2248 (B549/B552 tests) + 02a0e8e0 (vs418: a Length cell's unitless expression
