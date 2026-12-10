@@ -4,14 +4,18 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Both lanes are idle.
 
-## NEXT (lead 2026-12-10 01:02 UTC; state at 01:23)
-1. DONE 01:12: group 3 pre-captures in live/core/group3-1210/ (7 docs, REQUESTS ticked). Core's 12-10 00:32 loft-direction
-   request is DONE 01:1x (live/core/loft-direction-1210/).
-2. DONE 01:22: group 4 in live/core/group4-1210/ (Fill 1 in surf-intro-examples, surf-intro-fill and surf-workshop-fill; Fill 5/4
-   in surfaces-lofts-projected; bridging Boundary surface 1; Constrained surface 1; Setback Fillet 1 with fill RABC 34.463966).
-   Features taken from core's baseline core-scratch/st2-old.log.
-3. interaction-feel.md: no row lacks a live measurement (scan 01:2x: every Live cell filled; "—" = nothing drawn;
-   status "–" = ours unmeasured, "= to retake" = ours). Nothing to capture.
+## NEXT (lead 2026-12-10 01:2x UTC; state at 01:44)
+1. DONE: groups 3 and 4 (core) and core's loft-direction request; interaction-feel has no live gaps.
+2. DONE 01:28: core group 6 in live/core/group6-1210/. Isocline composite = a closed composite of 2 solids, no wire.
+3. DONE 01:42: bool group 5 in live/bool/group5-1210/. gamma and wire-clip Boolean 2 are now no-ops in live (88 parts even at the
+   baseline microversion fa0a70eb).
+4. IN FLIGHT: psui/skasm top-3 takes.
+   - b587 (psui: pick587-line-tool-a/-b, pick587-slanted-line, pick587-centre-arcend-select/-tarc) runs on lane 2, unit live2-b587.
+     Output goes to live/psui/pick-square-1210/*.json.
+   - b586: tc586-rim-tangent-circle-arc is recorded (valid). Its takes 2 and 3 were contaminated by an earlier sketch's snaps.
+     The retake tc586b-* has y offsets and runs after b587 (unit live2-b586b).
+   - Then notes.json, apply.py, conv49/scmeta, commit and land (as b585).
+OCCT-on-STEP volumes are only a cross-check (30 mm³ off on Replace face 1, 0.17 on curve-pattern Part 8).
 Kit (FS-free, FS still 429 at 01:22):
 - /root/live2-scratch/aud/g3/cap.js CAPDOC([d,w,e,tag,[targets]]): copy, roll back, and capture the bars before/after
   (globalThis.CAPBASE = output dir). Body = core1210/copykit.js + stepkit.js + cap.js + job; run with nrunpg on CDP 9344.
