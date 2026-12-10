@@ -1,23 +1,29 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-10 08:10). LANDS: QUEUED 9cd8b602 (THIN-LOFT-TANGENT 68c16d65, REVOLVE-EDGE-DIRECTIONS 8cfc2d3c,
- APPROX-KNOTS c417306a, SEAM-WALL ce86e9a1cf, PARITY 9d693c7ab9; Mac A/B 2520 -> 2524/2681, no drops; details in
- archive/core.md "12-10 morning" and git log). A failed land of it is the next task.
- IN core-ld, NOT QUEUED (stacked on 9cd8b602):
- (1) 7b6e07d2c1 THIN-LOFT-FLIP: shell.cpp onto_profile_curves (thicken_loft_out, no Trim ends, outer empty = flipped):
-  the result's edges on the sheet's free (profile) edges back on their lines/arcs (sewing put the caps' iso B-splines
-  there); T1 model engine::thin_loft_flipped_inside_is_the_inner_offset_as_live asserts 8 lines + 4 circles (passes,
-  all 7 engine::thin_loft pass). Plus LiveScatter transform-doc "Loft thin midplane" (3867.265510 vs live2's capture
-  3865.4577; ours 3866.647, each face within 0.004 mm2 of live's): transform doc 104 -> 107/116 before the flip fix;
-  parity rerun with the flip fix was running (expect Part 42 edges 4 circle 8 line 20 other) -> check, then next diff.
- (2) 06afc1b2b2 WIP FILL-RULED (UNTESTED, not built): features.cpp ruled_g0_fill in op_fill: 4 edges, all G0, no
-  guides/points, two opposite straight sides -> GeomFill_Generator ruled surface between the other two (rails: lines
-  degree 1, rational/conic rails GeomConvert_ApproxCurve C1 cubic <= 16 spans in their own parameter). T1 kernel
-  surfacing::a_g0_fill_between_two_straight_sides_is_ruled_as_live (A bilinear 10514.989, B 11112.281, mids). TODO:
-  build + run it (touch -c the files: edited during an rb.sh run), then parity of the 11 Fill docs: backback-fix-
-  iceteavanill c2-body-draft-naming c2-projected-curve-enclose c2-genesis-trunk-hanger c2-surf-intro-examples
-  c2-surf-workshop-loft c2-surf-workshop-fill c2-surfaces-lofts-projected c2-surf-intro-fill c2-surf-workshop-pipe
-  c2-surf-workshop-britatap (NOSHAPE_PARITY_ONLY=a,b,...; baseline in ymini ~/noshape-host/tmp/core/sv3-new.log), then
-  Mac A/B, land (1)+(2).
+RESUME HERE (12-10 11:14). LANDED 9cd8b602 as 9b26fbd52c. IN core-ld (on 9cd8b6028f), NOT QUEUED, T1s pass:
+ (1) 7b6e07d2c1 THIN-LOFT-FLIP: shell.cpp onto_profile_curves (flipped thin loft, no Trim ends: free profile edges
+  back on their lines/arcs) + LiveScatter "Loft thin midplane". Transform doc 104 -> 110/116 (vibex9).
+ (2) 1dae520f1d FILL-RULED: features.cpp ruled_g0_fill (4 G0 edges, two opposite straight sides -> GeomFill_Generator
+  ruled between the others; a curved rail = live's 16-span C1 Hermite cubic in its own parameter: OCCT's
+  ApproxCurve ran 0.09 mm off on half the arc). T1 kernel surfacing::a_g0_fill_between_two_straight_sides_is_ruled_as_live.
+ (3) 19b952c7a2 LOFT-SIDES-APART: merge_tangent_sides also needs the sections tangent at each joint (faces' D1U
+  parallel at the end sections): transform Part 43 (square Tangent to profile -> circle) was merged into 1 side (3/7/7,
+  live 6/12/8: normals agree at the square because the surface lies flat there). T1 model
+  features_a::loft_square_tangent_to_profile_to_circle_keeps_a_side_per_edge_as_live (3 variants, volumes within 1 %).
+ Parity of the 11 Fill docs + 15 loft docs vs Mac baseline (ymini ~/noshape-host/tmp/core/sv3-new.log; extract in
+  core-scratch/pfl-base.txt) queued in vibex9 slot (release binary built; rb.sh task writes core-scratch/pfl.out;
+  rerun the same NOSHAPE_PARITY_ONLY list if it died); if no drops: land (1)-(3).
+ P1 (psui, lead 12-10 11:1x) DR99-PL-TWO: two-sided parting-line Draft valid by the checker but WRONG: block 40x30x10,
+  PARTING_LINE TWO_SIDED, edge (20,0,0), pull = top face, 6 deg: ours 12104.8 mm3, two coincident 1200 mm2 bottom faces
+  at z 0, front face tilted 3 deg (6 set). Live fails DRAFT_FAILED there: a correct result is fine, a wrong one isn't.
+  Test diff /root/psui-scratch/dr99-probe.diff. Do after landing (1)-(3).
+ Live2 round 11:1x asked (live/core/<name>-1210/): LOFT-KNOT-RULE (Part 43 asis with end magnitude 0.5 / 2 / height 60:
+  v knots + corner columns), FILL-PLATE-SCALE (case D x2 / x0.5: knots, poles, grid21), ISOCLINE-LIST (Parts list UI
+  after Composite part 1 + screenshot).
+ LOFT-T2P (live2 live/core/loft-t2p-1210/{asis,end-free,start-free}): Part 43 volume still -0.29 % (ours 8852.70,
+  live 8878.20). Live's sides d3x3 10x6, v range [0, E~1.006] (v = 1 at the circle, run on past it, trimmed), ONE C1
+  double knot at exactly 15/16 E (both conditions) / 7/8 E (start Free) / 1/2 E (end Free); corner column
+  P1 - P0 = chord's part across the normal x k / 3 (1.3653 = live). Same family as Part 45 below and cpcurves Sweep 6's
+  dyadic knots (OPEN (2)). Fit natural_loft's kind-2 columns to these.
  FILL-ALGO (live2, live/core/fill-algo-1210/ index.md Part 1 + Part 2, fill.json, fill-g1.json, case-*.step): live's
   Fill = recognised special cases first (4-sided G0 with straight opposite sides: Coons = bilinear/ruled; holes whose
   edges lie on one cylinder: the exact cylinder, at G0 and G1), else a trimmed d3x3 non-rational PLATE (knots in mm,
@@ -40,12 +46,12 @@ RESUME HERE (12-10 08:10). LANDS: QUEUED 9cd8b602 (THIN-LOFT-TANGENT 68c16d65, R
  on the tangent one (core-scratch/sing3-findings-1210.md). Replace face 1: OCCT leaves sphere/torus x R508-cylinder
  intersections as B-splines, Parasolid circles/ellipses (needs curve recognition). flex PCB: sheet metal (pcbEnd.fs).
  Offset surface 2: 1.1 in offset of a freeform face, ours 21421.88 vs 21432.05 (3.7 mm2 under the band), not looked at.
- NEXT: transform Part 42 (Loft thin flip wall, probe core-g3 .fp9.sh on vibex9, ~/tmp/core/fp.log) and Part 45; isocline
- closed composite: live's fetch lists the 2 member solids (consumed, no names) + 2 curves and no composite, ours lists
- only the curves (parity part listing of closed composites). loft-guide Sweep 1 6.175367 vs pinned 6.175627: same on
- every Mac run since; check Linux before re-pinning.
+ NEXT: land (1)-(3); transform Part 43 volume (LOFT-T2P) and Part 45; Fill: cylinder recognition, then live's plate
+ (live2 fill-algo-1210/grid21.json: C2/D/E 21x21 in live's uv, inside/outside flags; real docs: group4-1210/
+ surf-intro-examples-fill1 d3x3 14x18, surf-workshop-fill-fill1 d3x3 21x22); isocline closed composite listing;
+ loft-guide Sweep 1 6.175367 vs pinned 6.175627 (same on every Mac run): check Linux before re-pinning.
  Kept worktrees: core-g3 (probe, at 9d693c7ab9 + regen_profile probe), core-mac (probe at c417306a + new files, .sv3.sh,
- .ab-{base,new}/), core-hd, core-cone, core-ld (the queued stack).
+ .ab-{base,new}/), core-hd, core-cone, core-ld (the stack above).
  OPEN: (2) live2's 3D-path sweep surface (REQUESTS 12-06 07:29, MANUALBLEND-SWEEP1-FIT follow-up): cpcurves Sweep 6, circle along
  a cubic Bezier: rational bicubic 7 x 30, u = exact circle, v = C1 Hermite with knots doubled every 1/16 up to .75 then
  .875 (14 spans), v runs AGAINST the path; data live/core/sweep-3dpath-surface-1206/ (sweep6.json). (3) live2 captures
