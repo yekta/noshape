@@ -32,26 +32,17 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE 12-10 23:39 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
-QUEUED 2bd4cc3a (worktree psui, 4 commits, folds 4b7e7447): hover light s25 + fx fixes + MISSING-SEL (Ok with lost
-picks, "Missing Edge"; qa re-verifies its 8 docs on the first green) + cb351ce7: a face Move face moved reads its
-creator (labeler, test a_moved_face_reads_its_creator; rv565-more-set-block s21), Face blend "Cannot attach blended
-face" marks side1+side2 (detail_a.rs, features_c face_blend_variants_as_live; rv565-restore-block s77),
-graphics-menu-dialog-rows seeded remembered STL export Resolution Custom (s40). All Mac-tested.
-NEXT:
-- rv565-set-sketch s59 (lead 23:5x: FIRST; sketch fillet refused where live fillets; if the cause is in crates/sketch
-  or the solver, tell the lead (skasm's code)). State 23:46: worktree psui, UNCOMMITTED on top of cb351ce7:
-  fixture crates/part-studio-ui/src/part_studio/fixtures/rv565-sketch1.json (the replay's own Sketch 1, from vibex9
-  ~/tmp/psui/noshape-uip-3745298/empty.noshape, copy in /root/psui-scratch/rv565doc/: rect 28.3008 x 20.1827 mm, two
-  3.3 mm fillets, sharp-corner points kept, e.g. id 3 at the filleted corner) + GPUI test
-  a_fillet_on_a_corner_drawn_onto_another_sketchs_point_is_picked (end of sketch_ui_tests.rs: inserts Sketch 1,
-  draws Sketch 2's corner rect from the Origin to Sketch 1's point 3 via on_screen, Fillet at 3.3 mm, clicks that
-  corner; asserts 1 picked + no message; the failure message prints Sketch 2's entities incl. (ref) points).
-  First Mac run started 23:4x (script /root/psui-scratch/skf-test.sh; result in the Claude task output b9gujg5sq, or
-  rerun). Also uncommitted: scene test a_fillet_on_a_corner_over_a_reference_point_takes_the_own_corner (sketch_mode.rs,
-  PASSES: a plain ref point coincident on the corner is not the cause). Suspects: corner_click (scene sketch_mode.rs
-  ~3811) gets hovered/nearest_point = a (ref) projected point of Sketch 1's corner, or Sketch 2's corner is
-  constrained to Sketch 1's point so fillet_corner fails. Old WIP (unfaithful) /root/psui-scratch/skf-second-sketch-wip.patch.
+## RESUME HERE 12-10 23:51 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
+QUEUED 2bd4cc3a (worktree psui, 4 commits, folds 4b7e7447): hover light s25 + fx fixes + MISSING-SEL + cb351ce7
+(moved face reads its creator s21; Face blend attach error marks side1+side2 s77; graphics-menu STL seed s40).
+QUEUED 5edd82af on it: rv565-set-sketch s59 sketch fillet: corner_click (scene sketch_mode.rs) took Sketch 1's
+projected point under Sketch 2's corner (created first) -> "Cannot add sketch fillet."; corner_at now gives a point
+no two curves meet at to the corner at the same spot. Tests: scene a_fillet_on_a_corner_over_a_reference_point_*,
+GPUI a_fillet_on_a_corner_drawn_onto_another_sketchs_point_is_picked (fixture rv565-sketch1.json = the take's Sketch 1).
+NEXT (lead 23:5x, while replays wait for vibex9; check each row still differs on main first, close fixed ones):
+- P1 DRAG-FOCUS-224-232: after a manipulator drag live focuses the dragged field, ours none.
+- P1 ASM-MEASURE-436: Max/Min dist rows, edge chips.
+- The two DEPTH-0625 Variable rows.
 - dc574-dbl-selected-unselected s6: ours keeps Area 1200 readout after a dblclick deselects (live null). Read ours
   from vibex9 ~/tmp/psui/d120-dc574 (replay-dc574.log) when it ends; readout built in menus.rs selection_readout.
 - After 2bd4cc3a lands: rerun hd579 x4 (the running dc574 unit built main 23:17 without the s25 hover light).
