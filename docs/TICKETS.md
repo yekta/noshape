@@ -20,6 +20,20 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   feature to its history (model-core, where the face is named); psui's feature-list highlight then shows both. Test:
   tests/ui-parity/rv565-set-block.json s21 (.features.rows[2].related).
 
+## qa 12-10 22:4x: Ok → "missing selection" Warnings since 12-07 on 8 ticket docs; owner psui (lead: a regression though shipped)
+
+- [ ] P1 **MISSING-SEL-5FE94220 (psui)**: bisected on vibex9 release CLIs over the 23 crate commits 159057f34c..5eb37e6949
+  (qa-bisdp, /root/qa-scratch/speed/bisdp/bisdp.txt): on all 8 docs the first bad commit is 5fe9422010 (psui 12-07,
+  "cascading errors as live's B438"), and 0b9212f7ff just before it is clean. Its eval.rs `own_topo` now counts a Face named
+  by any feature that isn't own as missing (`own(*feature) || !is_context_feature(*feature)`), so picks the regen used to
+  drop quietly now warn: draft-pool-hang-2133 and -b184 Chamfer 1, bop-pairs-gpf-5267 Chamfer 1, cli-chamfer-hang-pre
+  Fillet 1 and 4, cli-delete-crash Chamfer 4 ("1") and Fillet 4 ("2"), cli-draft-die Chamfer 1 ("3"), cli-shell-hang-pre
+  Chamfer 4, Fillet 1 and 2 (Chamfer 2 "1" → "2"), and cli-suppress-segv Shell 2. They go from Ok in 0.4.89 to Warning
+  "N missing selection(s)" in v0.4.92 and on d58c3c35. Parts and volumes are unchanged, so only the status differs. Check
+  whether those picks name a deleted feature (then live warns too and the docs' Ok was wrong) or a feature that exists
+  and resolves elsewhere (then the new rule is too wide). Docs: vibex9 ~/qa/tickets/<doc>.noshape; list:
+  /root/qa-scratch/compat/cut-1210-2042.txt.
+
 ## qa 12-10 21:3x: bk471 takes after the Hole seed: the Dimension tool places a dimension live doesn't make; owner skasm
 
 - [ ] P2 **BK471-DIM-TWO-PICKS (skasm)**: bk471-hole-fillet, -shell-pattern, -drawing-probe and -drawing-view (uipv-bk471s-1210,
