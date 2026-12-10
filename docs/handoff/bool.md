@@ -4,7 +4,7 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-10 06:46 UTC.
 
-## RESUME HERE (12-10 09:1x UTC)
+## RESUME HERE (12-10 11:0x UTC)
 - HOSTS: vibex8 GONE: bool gates/corpora on vibe2 (free -g >= 15 GB first; land queue there too). vibex9: crate tests
   + probes (`cd <wt> && NOSHAPE_RB_HOST=vibex9 /root/bool-scratch/rb-main.sh bash /home/ngyekta/agents/bool-keep/<s>`).
   Mac ymini: kernel/model crate tests, macOS pre-land: `NOSHAPE_RB_HOST=ymini /root/bool-scratch/rb-ymini.sh bash
@@ -39,19 +39,22 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-10 06:46 UT
   retry when valid but unmerged_neighbours, or invalid with a valid split / opposite axes (`opposite` computed before
   the frame step and unify); main's opposite_axis_cylinders kept; e2e keeps seed 345's test (revert 0b2f2d66 still
   queued) beside 1703's. Pre-rebase branch: bool-1223fix-pre-rebase (delete after landing).
-- GATE bool-gate-stack3 (ba7f472a40 vs main 3ed23e0b9, vibe2, out /root/bool-scratch/gate-stack3.out, unit of that
-  name): built 07:17, slot from 08:11, replays running at 09:1x (run dir vibe2 ~/agents/bool-gate/runs/
-  bool-1223fix-ba7f472a4-1210-071759). On "GATE DONE": land ONLY on 0 new differences (systemd unit,
-  `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` from worktree bool-1223fix), verdict to the lead in <= 5 lines.
-- GPF RE-LAND READY: branch bool-gpf (worktree of that name) = ba7f472a40 + 5ca34c55c9 (Shell 3 fix: in by_slabs'
-  pocket, a slab whose OCCT cut fails waits for a later round, and a cavity piece whose cut alone isn't valid is
-  dropped; kernel T2 pin shell::cli_shell_gpf_shell3_on_the_merged_cylinder = 53629.125 mm3 with
-  tests/data/shell/gpf-shell3-input.brep). 20f13cf5e1 and seed 345's e2e (rod_mirrored_onto_itself...) are still on
-  main, so they are in the branch. Revert 0b2f2d66 (bool-revert345) still queued: if it lands first, at land time
-  rebase bool-gpf and add `git revert <landed revert sha>` (cherry-pick of 0b2f2d66 onto the stack conflicts in
-  e2e.rs). Pin + kernel shell:: 41 pass; release shells corpus on vibex9 = the stack's exactly (3 differ, all known).
-  Next after the stack lands: gate bool-gpf (gate.sh <sha>, vibe2, nothing else heavy there), land on 0 new.
-  Shell 1 is Error in v0.4.91 too: not a regression (lead told; qa not).
+- STACK LANDING: bool-gate-stack3 (ba7f472a40 vs main 3ed23e0b9) done 10:18: FAIL only on abf39e20, which main's
+  gate lists as known (6e4244bfe1) = 0 new differences; replays taken 4897 -> 4900, differing 85 -> 83; shells 8 -> 4
+  (7606a33e b6d529b5 d4d9563e now as OCCT's). Rebased on main (the 345 revert 100ee81db1: e2e.rs conflict, seed 345's
+  test kept out), clippy fix 14b2fe8c34 (bool_sweep's filter().last()), queued 06e52aa8 (worktree bool-1223fix).
+- KNURLS: the gate's knurl group alone (k10-25, k10-25-12, k25-15; k25-25 and k25-71-12 empty on vibe2) PASS, same
+  binaries, 1 thread, 2.0 GB peak, 445 s (script vibe2 ~/agents/bool-keep/knurls-stack3.sh with gate-host-knurls.py,
+  the < 48 GB skip patched out). kall NOT RUN (lead 12-10: 45-50 GB a process on 32 GB vibe2 makes earlyoom kill
+  others' processes, the land queue's builds or qa's run; kall is nightly-only and no host here fits it since vibex8
+  left).
+- GPF RE-LAND READY: branch bool-gpf (worktree of that name) = 14b2fe8c34 + 5febe3c580 (the seed 345 merge back:
+  reverts 100ee81db1, seed 345's e2e after seed 1703's) + 45d50ddd42 (Shell 3 fix: in by_slabs' pocket a slab whose
+  OCCT cut fails waits for a later round, a cavity piece whose cut alone isn't valid is dropped; kernel T2 pin
+  shell::cli_shell_gpf_shell3_on_the_merged_cylinder = 53629.125 mm3, tests/data/shell/gpf-shell3-input.brep).
+  Next once 06e52aa8 lands: rebase, gate bool-gpf (gate.sh <sha>, vibe2, the split gate), land on 0 new.
+  Known-list cleanup (its own commit): drop 7606a33e b6d529b5 d4d9563e (as OCCT's on the stack); a237eca5 only if
+  the gpf gate shows it as OCCT's (it came with the merge). Shell 1 is Error in v0.4.91 too (lead told; qa not).
 - LIVE CAPTURES (live2, /root/onshape-research/live/bool/shell-gate-1210/; inputs /root/bool-scratch/live1210/):
   99b55ec9: ours and OCCT's both = live (volume within 0.004 mm3). 8b2df1c3: OCCT's = live (103/61); ours splits
   the countersink's rim: extra vertex (28,-20,2.8284) mm where the offset cone's seam lands opposite the hole
