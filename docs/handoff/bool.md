@@ -4,7 +4,7 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-10 00:16 UTC.
 
-## RESUME HERE (12-10 00:50 UTC)
+## RESUME HERE (12-10 01:35 UTC)
 - HOSTS: vibex8 GONE: bool gates/corpora on vibe2 (free -g >= 15 GB first; land queue there too). vibex9: crate tests
   + probes (`cd <wt> && NOSHAPE_RB_HOST=vibex9 /root/bool-scratch/rb-main.sh bash /home/ngyekta/agents/bool-keep/<s>`).
   Mac ymini: kernel/model crate tests, macOS pre-land: `NOSHAPE_RB_HOST=ymini /root/bool-scratch/rb-ymini.sh bash
@@ -17,39 +17,25 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-10 00:16 UT
   passes vibex9 + ymini; full kernel x86 682/682, ymini 676/676. bool-1223fix = 352001e8e0 + 68797905bb (1223fix) + 1568500574 (sector).
   Cherry-pick of 352001e8e0 alone onto origin/main CONFLICTS (cylinders_on_one_frame is 96a9c1be43's, not on main):
   it lands with the stack (lead told 00:2x).
-- LEAD ORDER (00:2x): (1) done; (2) DONE 00:3x: case (b) errors (new model test
-  shell_outward_without_a_boss_wall_and_the_top_next_to_it_errors_as_live); boss rule fixed: a 2-loop live wall is ONE
-  wire in OCCT (seam), check is wires()==1; model tests + 1223 sweep pass (1814.31/23). (3) CAUSE: the r1.54 hole wall
-  (thinner than the 2.515 wall): extended_slab toward its axis was null -> under_offset null. FIX 1568500574: that slab is
-  blend_sector (solid sector). All rebuilds ok; 117 now 4273.95/39 (live 4278.14/28). NEXT on 117: live's r14.35 rim
-  face reaches z 7.715 over the r4.055 tube's end; ours ends it with a 14.19 mm2 B-spline filler at (-13.44,-4.03,5.04)
-  (fillers are trimmed only by REMOVED PLANES: in_front_of / run_on_past_openings, shell.cpp ~11240); tube in 12 pieces
-  (live 261.756 + 18.328). Then pin the 117 e2e (still asserts old 4168.47/41) at live B; (4) the shell gates.
-- 117 WIP (UNCOMMITTED in bool-1223fix shell.cpp, `git diff HEAD`): (a) in_front_of(fill, gp_Cylinder, ...) trims a
-  filler at a removed CYLINDER too (no effect on 117); (b) run_on_past_curved_opening (before run_on_round in the slab
-  loop): a kept cylinder piece whose removed-face edges are on curved faces at one axis end and whose kept edges are
-  circles at the other gets its slab over the v box run on 4|d| past the open end. It classifies f's edges (pieces of
-  split closed faces have NEW edges, not in ef); the first try on p's edges never fired. Latest run: still no
-  "slabs: run on past a round opening" line, 117 still 4273.95/39 -> check why it bails for the r1.54 hole (kept
-  bottom edge at x 6.35 is it a circle at v0/v1? the mouth edge's faces in ef?). Probe: t117e-x9.sh (vibex9 bool-keep),
-  out /root/bool-scratch/t117f.out.
-- SEED 897 (live2 00:5x, live/bool/sweep-117-897-1209/index.md): Extrude 1-4 equal; Shell 1 live 45640.2075/18 (6 cyl,
-  12 pl), ours 45673.4533/33. Live Mirror PART defaults to NEW (two bodies); ours merges (78928.27): reported to lead
-  (not bool's). Shell 2 live 66771.2905 total, mirror body 21131.0830/25. Fillet + Extrude 5 ERROR in live.
-- SHELLORDER GATE FAILED (eacc78a793, gate-shellorder.out): shells 17488d26 (ours 23 vs OCCT 27 faces), a237eca5 (32 vs
-  34), abf39e20 (ours > 30 s). Bisect: e9ebc846f6 + 96a9c1be43 move 117 and 897 (both Booleans). Re-gate (<= 90 min
-  tickets) after 117.
-- 117 TARGET = live variant B (lead 00:1x; Extrude 3 direction is NOT a bug: variant A was REST-built): Shell OK
-  4278.1381 mm3, 28 faces (8 cyl, 20 plane); removed = rim cyl r14.35 (3 loops) + top z 9.7 (both open). Live face list
-  live/bool/sweep-117-897-1209/faces-117B.txt ("A" rows = after Shell). OURS (shellorder, both paths) 4280.04/34:
-  extra = two 22.5-degree sloped planes (normal 0,.383,+-.924; 12.7 + 29.6 mm2 near x 0, y -3.7), a B-spline 14.2 mm2
-  at (-13.4,-4.0,5.0), a 0.23 mm2 plane at x -8.79, the r4.055 tube in 4 pieces (227 mm2) vs live's 2 (261.756 +
-  18.328); y -2.985 plane 182.1 vs live 168.98. CAUSE (NOSHAPE_SHELL_DEBUG): slabs path; "concave filler on the
-  offsets: failed" (3 of 7) and "a corner on the offsets: failed" (2 of 6): their polygon approximations stay as tools
-  (shell.cpp ~11290 within_offsets(sweep_section(...)) and ~11520). NEXT: why within_offsets fails for those
-  (the r1.54 hole's offset tube meets the block's inner walls). Probe tree bool-shellorder-gate (detached 352001e8e0,
-  TMPF face print in e2e.rs 117 test; scripts t117-x9.sh, t117d-x9.sh -> /root/bool-scratch/t117*.out).
-- 897: live2 still running it (429s). Pin when it comes (live over OCCT).
+- LEAD ORDER (12-10 00:5x, after compaction): (1) 117's slab past a curved opening; (2) 897's Shell 1 (live 18
+  faces); (3) the shell gates. Reports <= 5 lines.
+- bool-1223fix now = 352001e8e0 + 68797905bb (1223 boss rule: wires()==1) + 1568500574 (r1.54 hole's slab toward its
+  axis = blend_sector) + af77960dd9: (a) run_on_past_curved_opening (slab loop, before run_on_round): a kept cylinder
+  piece whose removed-face edges are all on removed CYLINDERS and lie along the axis wholly past its kept edges gets a
+  band slab (opening side, 4|d| past, up to midway to the kept edges: the hole wall has the block's window) trimmed at
+  each opening's cylinder (in_front_of cylinder overload) and fused on. 117 = 4278.129/28 (live 4278.1381/28): e2e
+  repinned at live. (b) the concave filler along a REMOVED CYLINDER is trimmed by it (was planes only): 897's lip (an
+  edge 16 filler box x -6.43..-2.055 inside the hole along the block side x -2.68) gone. 897 e2e repinned at 79430.88
+  (48 faces, both paths; later steps aren't live-like). model shell tests 9/9, ops shell 6/6, bool_sweep 2/2.
+- 897 SHELL 1 NOW 45639.925/25 (live 45640.2075/18). Remaining 7 extra faces: (i) inner r24.33 (live JTK 9223.322, 1
+  face 2 loops) in 5 pieces of IDENTICAL geometry (same frame, dr 0, tol 1e-7): circles at y -53.561 / -0.414, lines
+  at (17.228,-17.18) and a B-spline line at (-17.228,17.18), y -53.561..-0.414; UnifySameDomain (slabs unify, shell.cpp
+  ~12284) won't merge them (suspect IsLikeSeam / pcurve u offset; untested). (ii) end cap y -56.475..-53.975 at the
+  hole bottom: ours lacks a 0.113 mm2 segment (chord z -5.764, x -4.92..-2.68; faces cyl 5.617, plane 5.6, plane
+  0.113) that live fills (live JSO 2140.094 vs ours 2139.981; live JTi z min -5.725) = the 0.28 mm3 gap. Probe: TMP
+  test /root/bool-scratch/tmp897-test.rs (append to e2e.rs; never commit) + vibex9 bool-keep/t897-x9.sh (greps TMP*).
+- Pending docs: SCORE row from /root/lead-scratch/bool-share/<date>*.txt when it appears (lead 12-10: bool-share now
+  every 2 days 03:10 UTC on vibe2; note "all" no longer has the k25 corpora).
 - RULE (DECISIONS 121129a82c): a removed wall is kept whole only when it is a boss wall: 2 loops, convex full turn,
   not adjacent to another removed face; all removed faces boss walls -> "Could not shell part with selections." In
   fbdb3c86f9 (detail.rs `boss` + `next_to`); features_c shell_keeps_a_boss_wall_whole_as_live now uses the block
