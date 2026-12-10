@@ -7591,7 +7591,8 @@ fn offset_curve_of_a_rounded_loop_runs_past_the_rim() {
 }
 
 /// measure-matrix's Part 1's whole top loop offset 3 mm down its sides with Gap fill Linear or Round: the offsets meet
-/// at the corners, no gaps, the same curve either way (live oc125-p1-loop-round-out s43: Round OK).
+/// at the corners, no gaps, the same curve either way, one closed wire of 5 edges, 135.708 mm (live
+/// oc125-p1-loop-round-out s43: Round OK).
 #[test]
 fn offset_curve_of_a_rounded_loop_fills_its_corner_gaps_round() {
     let wire_len = |gap: &'static str| {
@@ -7617,7 +7618,11 @@ fn offset_curve_of_a_rounded_loop_fills_its_corner_gaps_round() {
             p.set("gapFill", en(gap));
         });
         let r = s.ok();
-        r.context.bodies.iter().filter(|b| b.kind == noshape_model::display::BodyKind::Wire).flat_map(|b| b.shape.edges()).map(|e| e.length().unwrap() * 1e3).sum::<f64>()
+        let wires: Vec<_> = r.context.bodies.iter().filter(|b| b.kind == noshape_model::display::BodyKind::Wire).collect();
+        let lens: Vec<Vec<f64>> = wires.iter().map(|b| b.shape.edges().iter().map(|e| e.length().unwrap() * 1e3).collect()).collect();
+        // Live 12-10 (caps-1210): one closed wire of 5 edges.
+        assert!(lens.len() == 1 && lens[0].len() == 5, "{gap}: {lens:?}");
+        lens.iter().flatten().sum::<f64>()
     };
     let (linear, round) = (wire_len("LINEAR"), wire_len("ROUND"));
     // 30 + 30 + 40 + 20 mm of lines and the R 10 quarter.
