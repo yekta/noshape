@@ -2,7 +2,7 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-10 06:40 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-10 06:46 UTC.
 
 ## RESUME HERE (12-10 02:57 UTC)
 - HOSTS: vibex8 GONE: bool gates/corpora on vibe2 (free -g >= 15 GB first; land queue there too). vibex9: crate tests
@@ -42,6 +42,13 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-10 06:40 UT
 - GATE bool-gate-stack3 RUNNING (06:36) on ba7f472a40 vs main 3ed23e0b9, vibe2, out /root/bool-scratch/gate-stack3.out.
   Lead 12-10 06:3x: land only on 0 new differences. Then land.sh from bool-1223fix; after it and bc0021c2 land,
   drop 7606a33e d4d9563e b6d529b5 a237eca5 from SHELLS_KNOWN (now as OCCT's) as their own commit.
+- GPF FIX FORWARD (P0 SHELL-GPF-MIRROR-0492, after the stack): recorder CLI (bool-gpf worktree, TMP recorder before
+  `Built b;`, NOSHAPE_SHELL_TMPREC) dumped the doc's 3 Shell inputs; Shell 3 = vibex9
+  ~/agents/bool-keep/gpf/cases/gpf-shell3.{brep,txt} (t 2 mm, faces 40 47). Probe on the rebased stack (script
+  /root/bool-scratch/gpf3-x9.sh, SHELL_CORPUS that dir): smooth/quadrics/planes fail, slabs: tools 2.4 s, the fuse
+  fails, "pocket one slab at a time: failed", then ours SIGSEGV at 30 s, OCCT's alone "too long". Next: why the slab
+  fuse fails on the merged cylinder (live merges, request 1781), then the pocket path's crash. Re-land 20f13cf5e1 +
+  seed 345 e2e + a cli-shell-gpf pin once Shell 3 is Ok. (Shell 1 is Error on that CLI too: check vs r0491.)
 - 3 SHELLS (lead 12-10 02:5x, decided): 17488d26 now = OCCT's alone on the stack (23 faces). a237eca5 KNOWN (seam
   edge + its 2 ends' history only: ours Modified, OCCT's unify Deleted; shape equal). abf39e20 KNOWN as timing (main =
   stack; ours' 41-slab fuse 25.4 s CPU vs OCCT 22.5, crosses the 30 s budget on a loaded host; no live time: fuzz
