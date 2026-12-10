@@ -4,7 +4,7 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NEXT (state 17:36 UTC; reports <=5 lines)
+## NEXT (state 17:35 UTC; reports <=5 lines)
 00000. IN FLIGHT: COVERAGE (lead 12-10). Worktree 776dfea9 branch live2-cov. LANDED 2f11b832 (universe files + coverage.py).
    QUEUED head ac2435eea3 (17:3x, 9 commits over main; folds 83e0a9e6 / 40de6670): harvester fix, gap batches 2-8, toast-queue
    retake (OK as a {"button":"modal-ok"} step), Text toggles. Land: NOSHAPE_LAND_QUEUE_HOST=vibe2 timeout 600 bash tools/tiers/land.sh.
