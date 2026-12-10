@@ -4,7 +4,7 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-10 00:16 UTC.
 
-## RESUME HERE (12-10 00:16 UTC)
+## RESUME HERE (12-10 00:37 UTC)
 - HOSTS: vibex8 GONE: bool gates/corpora on vibe2 (free -g >= 15 GB first; land queue there too). vibex9: crate tests
   + probes (`cd <wt> && NOSHAPE_RB_HOST=vibex9 /root/bool-scratch/rb-main.sh bash /home/ngyekta/agents/bool-keep/<s>`).
   Mac ymini: kernel/model crate tests, macOS pre-land: `NOSHAPE_RB_HOST=ymini /root/bool-scratch/rb-ymini.sh bash
@@ -14,12 +14,17 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-10 00:16 UT
   cylinders_on_one_frame the target among equal-area pieces (1e-9 rel) is the lowest u0, then v0, then centre; cause:
   OCCT's four 150.796447 mm2 pieces of ell_part's r6 hole wall share one surface, last bits of their areas differ by
   arch; target u pi..2pi (x86) -> unify left 6 faces). Kernel test pins the wall at 1 face (face 3, both paths):
-  passes vibex9 + ymini; full kernel x86 682/682, ymini 676/676. bool-1223fix = fbdb3c86f9 rebased on 352001e8e0.
+  passes vibex9 + ymini; full kernel x86 682/682, ymini 676/676. bool-1223fix = 352001e8e0 + 68797905bb (1223fix) + 1568500574 (sector).
   Cherry-pick of 352001e8e0 alone onto origin/main CONFLICTS (cylinders_on_one_frame is 96a9c1be43's, not on main):
   it lands with the stack (lead told 00:2x).
-- LEAD ORDER (00:2x): (1) done above; (2) in 1223fix: check case (b) still errors, rerun model features_c
-  shell_keeps_a_boss_wall_whole_as_live, ops sweep_seed_1223_second_shell_hollows_the_part, the 117 e2e; (3) 117: why
-  the exact rebuilds of 3 concave fillers + 2 corners fail; (4) the shell gates. Reports <= 5 lines.
+- LEAD ORDER (00:2x): (1) done; (2) DONE 00:3x: case (b) errors (new model test
+  shell_outward_without_a_boss_wall_and_the_top_next_to_it_errors_as_live); boss rule fixed: a 2-loop live wall is ONE
+  wire in OCCT (seam), check is wires()==1; model tests + 1223 sweep pass (1814.31/23). (3) CAUSE: the r1.54 hole wall
+  (thinner than the 2.515 wall): extended_slab toward its axis was null -> under_offset null. FIX 1568500574: that slab is
+  blend_sector (solid sector). All rebuilds ok; 117 now 4273.95/39 (live 4278.14/28). NEXT on 117: live's r14.35 rim
+  face reaches z 7.715 over the r4.055 tube's end; ours ends it with a 14.19 mm2 B-spline filler at (-13.44,-4.03,5.04)
+  (fillers are trimmed only by REMOVED PLANES: in_front_of / run_on_past_openings, shell.cpp ~11240); tube in 12 pieces
+  (live 261.756 + 18.328). Then pin the 117 e2e (still asserts old 4168.47/41) at live B; (4) the shell gates.
 - SHELLORDER GATE FAILED (eacc78a793, gate-shellorder.out): shells 17488d26 (ours 23 vs OCCT 27 faces), a237eca5 (32 vs
   34), abf39e20 (ours > 30 s). Bisect: e9ebc846f6 + 96a9c1be43 move 117 and 897 (both Booleans). Re-gate (<= 90 min
   tickets) after 117.
