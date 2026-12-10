@@ -4,7 +4,7 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-10 06:46 UTC.
 
-## RESUME HERE (12-10 02:57 UTC)
+## RESUME HERE (12-10 09:1x UTC)
 - HOSTS: vibex8 GONE: bool gates/corpora on vibe2 (free -g >= 15 GB first; land queue there too). vibex9: crate tests
   + probes (`cd <wt> && NOSHAPE_RB_HOST=vibex9 /root/bool-scratch/rb-main.sh bash /home/ngyekta/agents/bool-keep/<s>`).
   Mac ymini: kernel/model crate tests, macOS pre-land: `NOSHAPE_RB_HOST=ymini /root/bool-scratch/rb-ymini.sh bash
@@ -39,17 +39,26 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-10 06:46 UT
   retry when valid but unmerged_neighbours, or invalid with a valid split / opposite axes (`opposite` computed before
   the frame step and unify); main's opposite_axis_cylinders kept; e2e keeps seed 345's test (revert 0b2f2d66 still
   queued) beside 1703's. Pre-rebase branch: bool-1223fix-pre-rebase (delete after landing).
-- GATE bool-gate-stack3 RUNNING (06:36) on ba7f472a40 vs main 3ed23e0b9, vibe2, out /root/bool-scratch/gate-stack3.out.
-  Lead 12-10 06:3x: land only on 0 new differences. Then land.sh from bool-1223fix; after it and bc0021c2 land,
-  drop 7606a33e d4d9563e b6d529b5 a237eca5 from SHELLS_KNOWN (now as OCCT's) as their own commit.
-- GPF FIX FORWARD (P0 SHELL-GPF-MIRROR-0492): Shell 1 is Error in v0.4.91 too (r0491-cli, probe10.py): NOT a
-  regression (lead told, qa not). Shell 3 FIXED on branch bool-gpf (worktree of that name, over ba7f472a40, uncommitted
-  at 07:1x): by_slabs' pocket (a) a slab whose OCCT cut of a cavity piece fails (BOPAlgo_AlertBuilderFailed, slab k183)
-  waits for a later round like ours' non-manifold decline; (b) if the final solid-less-cavity cut is no valid solid,
-  the pieces whose cut alone isn't valid are dropped (a 1.4 mm3 piece: alone -0.88 mm3 invalid; both: empty). Shell 3 =
-  53629.125 mm3 = v0.4.91's, 15 s debug. Pin: kernel T2 shell::cli_shell_gpf_shell3_on_the_merged_cylinder +
-  tests/data/shell/gpf-shell3-input.brep. Next: gate it after the stack lands, then re-land 20f13cf5e1 + seed 345 e2e +
-  the pin. Probes: /root/bool-scratch/gpf3{b,f,g,t}-x9.sh.
+- GATE bool-gate-stack3 (ba7f472a40 vs main 3ed23e0b9, vibe2, out /root/bool-scratch/gate-stack3.out, unit of that
+  name): built 07:17, slot from 08:11, replays running at 09:1x (run dir vibe2 ~/agents/bool-gate/runs/
+  bool-1223fix-ba7f472a4-1210-071759). On "GATE DONE": land ONLY on 0 new differences (systemd unit,
+  `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` from worktree bool-1223fix), verdict to the lead in <= 5 lines.
+- GPF RE-LAND READY: branch bool-gpf (worktree of that name) = ba7f472a40 + 5ca34c55c9 (Shell 3 fix: in by_slabs'
+  pocket, a slab whose OCCT cut fails waits for a later round, and a cavity piece whose cut alone isn't valid is
+  dropped; kernel T2 pin shell::cli_shell_gpf_shell3_on_the_merged_cylinder = 53629.125 mm3 with
+  tests/data/shell/gpf-shell3-input.brep). 20f13cf5e1 and seed 345's e2e (rod_mirrored_onto_itself...) are still on
+  main, so they are in the branch. Revert 0b2f2d66 (bool-revert345) still queued: if it lands first, at land time
+  rebase bool-gpf and add `git revert <landed revert sha>` (cherry-pick of 0b2f2d66 onto the stack conflicts in
+  e2e.rs). Pin + kernel shell:: 41 pass; release shells corpus on vibex9 = the stack's exactly (3 differ, all known).
+  Next after the stack lands: gate bool-gpf (gate.sh <sha>, vibe2, nothing else heavy there), land on 0 new.
+  Shell 1 is Error in v0.4.91 too: not a regression (lead told; qa not).
+- LIVE CAPTURES (live2, /root/onshape-research/live/bool/shell-gate-1210/; inputs /root/bool-scratch/live1210/):
+  99b55ec9: ours and OCCT's both = live (volume within 0.004 mm3). 8b2df1c3: OCCT's = live (103/61); ours splits
+  the countersink's rim: extra vertex (28,-20,2.8284) mm where the offset cone's seam lands opposite the hole
+  wall's seam (x 12). Extending cylinders_on_one_frame to cones (/root/bool-scratch/cone-frame-try1.diff) made it
+  WORSE (OCCT's split too, 2 shell:: tests fail): not the fix. f815832c: both wrong: live 16 faces, 2720.05 mm3;
+  ours misses 0.65 mm3 near (20, 20.3, 30.7) as 7 small faces where live has one 25.28 mm2 face; OCCT's
+  +1.5 mm3. Both are items after the gpf land.
 - 3 SHELLS (lead 12-10 02:5x, decided): 17488d26 now = OCCT's alone on the stack (23 faces). a237eca5 KNOWN (seam
   edge + its 2 ends' history only: ours Modified, OCCT's unify Deleted; shape equal). abf39e20 KNOWN as timing (main =
   stack; ours' 41-slab fuse 25.4 s CPU vs OCCT 22.5, crosses the 30 s budget on a loaded host; no live time: fuzz
