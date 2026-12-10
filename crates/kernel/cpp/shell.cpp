@@ -14116,6 +14116,56 @@ static occ::handle<Geom_BSplineSurface> flat_as_ruled(const TopoDS_Face& face, c
   return new Geom_BSplineSurface(poles, knots, knots, mults, mults, 1, 1);
 }
 
+// `r`'s edges lying on `profile_edges` (within `tol`) put back on those edges' lines and circles, their faces'
+// p-curves refitted: a sewn cap's iso row stood in for them. `r` unchanged when nothing moves or the result isn't valid.
+static TopoDS_Shape onto_profile_curves(const TopoDS_Shape& r, const ShapeList& profile_edges, double tol)
+{
+  NCollection_IndexedDataMap<TopoDS_Shape, NCollection_List<TopoDS_Shape>, TopTools_ShapeMapHasher> ef;
+  TopExp::MapShapesAndUniqueAncestors(r, TopAbs_EDGE, TopAbs_FACE, ef);
+  occ::handle<BRepTools_ReShape> rs(new BRepTools_ReShape);
+  bool                           any = false;
+  for (int i = 1; i <= ef.Extent(); ++i)
+  {
+    const TopoDS_Edge e = TopoDS::Edge(ef.FindKey(i).Oriented(TopAbs_FORWARD));
+    BRepAdaptor_Curve c(e);
+    if (BRep_Tool::Degenerated(e) || c.GetType() == GeomAbs_Line || c.GetType() == GeomAbs_Circle)
+      continue;
+    TopoDS_Vertex v0, v1;
+    TopExp::Vertices(e, v0, v1);
+    if (v0.IsNull() || v1.IsNull() || v0.IsSame(v1))
+      continue;
+    const gp_Pnt p0 = BRep_Tool::Pnt(v0), p1 = BRep_Tool::Pnt(v1), pm = c.Value((c.FirstParameter() + c.LastParameter()) / 2);
+    for (const TopoDS_Shape& g : profile_edges)
+    {
+      BRepAdaptor_Curve gc(TopoDS::Edge(g));
+      if (gc.GetType() != GeomAbs_Line && gc.GetType() != GeomAbs_Circle)
+        continue;
+      const gp_Pnt g0 = gc.Value(gc.FirstParameter()), g1 = gc.Value(gc.LastParameter());
+      const gp_Pnt gm = gc.Value((gc.FirstParameter() + gc.LastParameter()) / 2);
+      if (!((g0.Distance(p0) < tol && g1.Distance(p1) < tol) || (g0.Distance(p1) < tol && g1.Distance(p0) < tol)) || gm.Distance(pm) > tol)
+        continue;
+      BRepBuilderAPI_MakeEdge mk = gc.GetType() == GeomAbs_Line
+                                     ? BRepBuilderAPI_MakeEdge(TopoDS::Vertex(v0.Oriented(TopAbs_FORWARD)), TopoDS::Vertex(v1.Oriented(TopAbs_FORWARD)))
+                                     : BRepBuilderAPI_MakeEdge(GC_MakeArcOfCircle(p0, gm, p1).Value(), TopoDS::Vertex(v0.Oriented(TopAbs_FORWARD)),
+                                                               TopoDS::Vertex(v1.Oriented(TopAbs_FORWARD)));
+      if (!mk.IsDone())
+        break;
+      TopoDS_Edge  ne  = mk.Edge();
+      const double dev = std::max(tol, BRep_Tool::Tolerance(e));
+      for (NCollection_List<TopoDS_Shape>::Iterator f(ef(i)); f.More(); f.Next())
+        ShapeFix_Edge().FixAddPCurve(ne, TopoDS::Face(f.Value()), false, dev);
+      BRep_Builder().UpdateEdge(ne, dev);
+      rs->Replace(e, ne);
+      any = true;
+      break;
+    }
+  }
+  if (!any)
+    return r;
+  const TopoDS_Shape out = rs->Apply(r);
+  return BRepCheck_Analyzer(out).IsValid() ? out : r;
+}
+
 OpOut op_thicken_loft_out(const OcShape& sheet_in, double t_in, double t_inner_in, const PlaneF& p0, const PlaneF& p1, bool trim_ends)
 {
   require_non_null(sheet_in.shape, "sheet");
@@ -14499,7 +14549,10 @@ OpOut op_thicken_loft_out(const OcShape& sheet_in, double t_in, double t_inner_i
     if (!BRepCheck_Analyzer(r).IsValid())
       fail_op("thicken loft: the wall came out invalid");
     lap("solid");
-    TopoDS_Shape out = r;
+    // (All inside, flipped: the loft's faces are the outside, its profile edges lines and arcs, as live's 4 circle and
+    // 8 line edges of c2-cov2-transform-curvepattern-split-moveface-draft-loft's Loft thin flip wall.)
+    TopoDS_Shape out = outer.empty() ? onto_profile_curves(r, free_edges, 1e-5) : TopoDS_Shape(r);
+    r = TopoDS::Solid(out);
     HHist        planes;
     if (flat && !planar_sides(r, out, planes))
       out = r;

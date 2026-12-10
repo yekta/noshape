@@ -830,6 +830,14 @@ fn thin_loft_flipped_inside_is_the_inner_offset_as_live() {
         assert_eq!(body.shape.faces().len(), 16, "three {three}");
         assert!((bb.min.z - lo).abs() < 2e-6 && (bb.max.z - hi).abs() < 2e-6, "three {three}: {bb:?}");
         assert!((bb.max.x - 0.01).abs() < 2e-6 && (bb.max.y - 0.01).abs() < 2e-6, "three {three}: {bb:?}");
+        // The outside is the loft's: its square's and circle's edges lines and arcs, its corners lines (live's Loft
+        // thin flip wall of c2-cov2-transform-curvepattern-split-moveface-draft-loft: 4 circle, 8 line, 20 other).
+        if !three {
+            let curves: Vec<_> = body.shape.edges().iter().filter_map(|e| e.edge_curve().ok()).collect();
+            let lines = curves.iter().filter(|c| matches!(c, noshape_kernel::Curve::Line { .. })).count();
+            let circles = curves.iter().filter(|c| matches!(c, noshape_kernel::Curve::Circle { .. })).count();
+            assert_eq!((lines, circles), (8, 4));
+        }
     }
 }
 

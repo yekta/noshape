@@ -151,6 +151,10 @@ const LIVE_SCATTER: &[LiveScatter] = &[
     // core 12-10: Enclose 1's Part 1 reads 73908.187264 mm³ in the corpus fetch and 73907.856101 (its band 73869.33 to
     // 73946.39) in live2's group6-1210 capture of the same feature; ours 73908.083, its area 2.5e-6 under live's.
     LiveScatter { doc: "c2-projected-curve-enclose", from_feature: "Enclose 1", readings: &[(73908.187264, 73907.856101)], widen_box: false },
+    // core 12-10: Loft thin midplane's Part 41 reads 3,867.265510 mm³ in the corpus fetch and 3,865.4577 (its band 3,815.65
+    // to 3,915.27; OCCT on its STEP 3,865.373889) in live2's group3-1210 capture; ours 3,866.647006, each of its 16
+    // faces' areas within 0.004 mm² of live's (walls 535.1847 / 431.5396, live 535.1844 / 431.5394).
+    LiveScatter { doc: "c2-cov2-transform-curvepattern-split-moveface-draft-loft", from_feature: "Loft thin midplane", readings: &[(3867.265510, 3865.4577)], widen_box: false },
     // core 12-09: Face blend 1's asymmetric 8 / 12 mm conic (rho 0.6) is a SPLINE face in live; its arc edges measure
     // 16.993367 / 16.993365 mm, the exact conic's 16.993364 (ours), but its z 0 and z 20 faces read 911.196319 mm² against
     // its volume over the 20 mm extrusion, 18,223.750159 / 20 = 911.187508 (exact 911.183110, ours).
