@@ -20,6 +20,19 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   feature to its history (model-core, where the face is named); psui's feature-list highlight then shows both. Test:
   tests/ui-parity/rv565-set-block.json s21 (.features.rows[2].related).
 
+## qa 12-10 21:3x: bk471 takes after the Hole seed: the Dimension tool places a dimension live doesn't make; owner skasm
+
+- [ ] P2 **BK471-DIM-TWO-PICKS (skasm)**: bk471-hole-fillet, -shell-pattern, -drawing-probe and -drawing-view (uipv-bk471s-1210,
+  fix d6ac66da37 on green ce8862cb: 0/4, 955/1088 states) now pass the Hole seed and first differ at s139, all alike: in Sketch 1
+  with the Dimension tool (d), a click on entity JFV at sketch (0, 24), a click on JFN at (8, 24), then a click at (4, 16)
+  to place. Live makes no dimension: the selection clears, nothing gets focus, and the later "8" + Enter go nowhere
+  (3 dimensions stay: 8, 40, 60 mm). Ours places a 4th dimension of 8.25688 mm with its value box focused, then "8" +
+  Enter set it (points 8.0 against live's 8.2569). The later diffs follow from it (.features.rows[].state live
+  "error" / ours "ok", .dialog.titleState). Check which pair live refuses to dimension (both picks lie at y 24); if
+  it's a recording slip, ask live2 for a retake. The drawing takes also differ at .drawing.tab (live "Part 1 Drawing 3" /
+  ours "Part 1 Drawing 1"), likely the live document's counter. Why: python3 /root/qa-scratch/bin/uipwhy.py
+  /root/qa-scratch/suites/uipv-bk471s-1210 bk471-hole-fillet.
+
 ## qa 12-10 15:47: v0.4.93 blocker, cli-fillet2-segv Shell 3 and Fillet 5 fail on main (Ok → Error vs v0.4.92); owner bool
 
 - [ ] P0 **SHELL-STACK-FILLET2-0493 (bool)**: in ticket doc cli-fillet2-segv (vibex9 ~/qa/tickets/cli-fillet2-segv.noshape),
@@ -28,6 +41,8 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   commits in f805605c0..48202961 are bool's Shell stack 733ae713a2..37fccf8e46; bool reverts it whole (1619ac3186, queued
   15:5x) and fixes forward with this doc pinned. Statuses: /root/qa-scratch/compat/48202961-status.jsonl. qa gives the 17:00
   verdict on the first green holding the revert (qa-rev1619: compat check + Ok → Error vs v0.4.92), with cli-shell-gpf.
+  qa 12-10 20:42: VERIFIED on green d58c3c35 (holds revert 539d44beca; release CLI, vibex9): Shell 3 Ok, Fillet 5 Ok,
+  cli-shell-gpf Shell 3 Ok; Ok → Error vs v0.4.92 = 0 (67 docs). Cut held for CI 48643519768 on last-green = d58c3c35.
 
 ## bool 12-10 03:1x: sweep seed 897's Fillet 1 succeeds where live fails (live/bool/dialog-retakes-1210); owner blend, parked (lead 12-10)
 - [ ] P3 **FILLET-897-LIVE-ERROR (blend)**: seed 897 through live's dialogs (Mirror 1 = Add, scope the part): Mirror 1
