@@ -4,7 +4,7 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-10 00:16 UTC.
 
-## RESUME HERE (12-10 00:37 UTC)
+## RESUME HERE (12-10 00:50 UTC)
 - HOSTS: vibex8 GONE: bool gates/corpora on vibe2 (free -g >= 15 GB first; land queue there too). vibex9: crate tests
   + probes (`cd <wt> && NOSHAPE_RB_HOST=vibex9 /root/bool-scratch/rb-main.sh bash /home/ngyekta/agents/bool-keep/<s>`).
   Mac ymini: kernel/model crate tests, macOS pre-land: `NOSHAPE_RB_HOST=ymini /root/bool-scratch/rb-ymini.sh bash
@@ -25,6 +25,17 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-10 00:16 UT
   face reaches z 7.715 over the r4.055 tube's end; ours ends it with a 14.19 mm2 B-spline filler at (-13.44,-4.03,5.04)
   (fillers are trimmed only by REMOVED PLANES: in_front_of / run_on_past_openings, shell.cpp ~11240); tube in 12 pieces
   (live 261.756 + 18.328). Then pin the 117 e2e (still asserts old 4168.47/41) at live B; (4) the shell gates.
+- 117 WIP (UNCOMMITTED in bool-1223fix shell.cpp, `git diff HEAD`): (a) in_front_of(fill, gp_Cylinder, ...) trims a
+  filler at a removed CYLINDER too (no effect on 117); (b) run_on_past_curved_opening (before run_on_round in the slab
+  loop): a kept cylinder piece whose removed-face edges are on curved faces at one axis end and whose kept edges are
+  circles at the other gets its slab over the v box run on 4|d| past the open end. It classifies f's edges (pieces of
+  split closed faces have NEW edges, not in ef); the first try on p's edges never fired. Latest run: still no
+  "slabs: run on past a round opening" line, 117 still 4273.95/39 -> check why it bails for the r1.54 hole (kept
+  bottom edge at x 6.35 is it a circle at v0/v1? the mouth edge's faces in ef?). Probe: t117e-x9.sh (vibex9 bool-keep),
+  out /root/bool-scratch/t117f.out.
+- SEED 897 (live2 00:5x, live/bool/sweep-117-897-1209/index.md): Extrude 1-4 equal; Shell 1 live 45640.2075/18 (6 cyl,
+  12 pl), ours 45673.4533/33. Live Mirror PART defaults to NEW (two bodies); ours merges (78928.27): reported to lead
+  (not bool's). Shell 2 live 66771.2905 total, mirror body 21131.0830/25. Fillet + Extrude 5 ERROR in live.
 - SHELLORDER GATE FAILED (eacc78a793, gate-shellorder.out): shells 17488d26 (ours 23 vs OCCT 27 faces), a237eca5 (32 vs
   34), abf39e20 (ours > 30 s). Bisect: e9ebc846f6 + 96a9c1be43 move 117 and 897 (both Booleans). Re-gate (<= 90 min
   tickets) after 117.
