@@ -1305,6 +1305,35 @@ fn a_fillets_preview_band_picks_the_faces_it_was_built_on(cx: &mut TestAppContex
     assert_eq!((field["state"].as_str(), s["dialog"]["titleState"].as_str(), s["dialog"]["ok"].as_str()), (Some("ok"), Some("ok"), Some("enabled")));
 }
 
+// Live hd579-extrude s23: a New Extrude 1 mm off the block's top face; a click just past the face's back edge lands on
+// the preview's side there, and takes the held face out of Faces and sketch regions to extrude, as a click on the face
+// does.
+#[gpui::test]
+fn a_click_past_a_held_faces_edge_on_the_preview_takes_the_face_out(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let m = matrix_studio(cx, "preview-cap-click");
+    cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.start_feature("extrude", w, cx))).unwrap();
+    let p = m.screen(cx, FACE);
+    approach(cx, &m, p);
+    m.pointer.click(cx, &m.view, p);
+    let d = cx.update(|cx| m.view.read(cx).edit.as_ref().map(|e| e.dialog.clone())).expect("the Extrude dialog");
+    cx.update(|cx| d.update(cx, |d, cx| {
+        d.set_value("operationType", noshape_model::ParamValue::Enum("NEW".into()), cx);
+        d.set_value("depth", noshape_model::ParamValue::Expr(noshape_units::ExprValue::new("1 mm")), cx);
+    }));
+    wait_until(cx, m.window, |cx| m.view.read(cx).ui.preview_before.is_some() && !m.view.read(cx).ui_busy());
+    let held = |cx: &mut TestAppContext| cx.update(|cx| d.read(cx).selected_refs().len());
+    assert_eq!(held(cx), 1, "the top face held");
+    m.park(cx);
+    // (Two pixels past the edge: off the face, on the preview, where the ui-parity runner's rounded click landed.)
+    let (edge, past) = (m.exact(cx, [20., 30., 20.]), m.exact(cx, [20., 31., 20.]));
+    let q = edge + (past - edge).normalize() * 2.0;
+    approach(cx, &m, q);
+    m.pointer.click(cx, &m.view, q);
+    wait_until(cx, m.window, |cx| !m.view.read(cx).ui_busy());
+    assert_eq!(held(cx), 0, "the top face taken out");
+}
+
 // Delete part's preview (live 10-27 delete-preview, behaviours "psui (10-27) Delete part preview"): at the slider's
 // rest, 0 and 1 the only orange (255,192,76) is the part's silhouette; its inner edges never are. The fill is a pale
 // ghost at rest (top (198,208,230)), the normal part at 0 and gone at 1.
