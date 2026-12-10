@@ -3221,8 +3221,12 @@ fn an_arrow_moved_inside_its_dead_zone_is_no_click(cx: &mut TestAppContext) {
     let before = state(cx);
     assert_eq!(press_move_release(&[3.0], cx), before, "3 px in one move");
     assert_eq!(press_move_release(&[0.0, 1.0, 1.0], cx), before, "1 px");
+    // Live ad401-3px-steps, -4px-steps: the move past ~2.5 px arms the drag, the next one takes the full distance.
+    assert_eq!(press_move_release(&[1.0, 2.0, 3.0], cx), before, "3 px in 1 px steps");
+    let dragged = press_move_release(&[1.0, 2.0, 3.0, 4.0], cx);
+    assert!(dragged.1 != before.1 && dragged.2, "4 px in 1 px steps: Depth changed and focused, got {dragged:?}");
     let clicked = press_move_release(&[], cx);
-    assert_eq!((clicked.0, clicked.1), (!before.0, before.1), "a press released in place flips, Depth kept");
+    assert_eq!((clicked.0, clicked.1), (!dragged.0, dragged.1), "a press released in place flips, Depth kept");
 }
 
 /// Live manip-drag-1125 (Extrude's depth arrow): while dragging, the value shows only in the Depth field, focused with

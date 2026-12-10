@@ -154,7 +154,11 @@ fn unit_word_entries(text: &str, cursor: usize, variables: &[&str], units: &'sta
     all.extend(units.iter().map(|u| Entry::Unit(u)));
     all.extend(CONSTANTS.iter().map(|c| Entry::Constant(c)));
     let unmatched = vars.is_empty() && all.iter().all(|e| match_rank(e.name(), &needle).is_none());
-    let first_letter = |e: &Entry| (after_number && (default_unit || unmatched) && matches!(e, Entry::Function(..)) && e.name().to_ascii_lowercase().starts_with(&needle[..1])).then_some(2);
+    // After the default unit, the units of other kinds too (live vs418-number-given-length: "4 mm" in a Number cell
+    // lists m/s^2, MPa, m^2, m^3, not m).
+    let kin = units_for(Some(if needle == "deg" { Dim::ANGLE } else { Dim::LENGTH }));
+    let other_kind = |e: &Entry| matches!(e, Entry::Unit(u) if default_unit && !kin.contains(u));
+    let first_letter = |e: &Entry| (after_number && (default_unit || unmatched) && (matches!(e, Entry::Function(..)) || other_kind(e)) && e.name().to_ascii_lowercase().starts_with(&needle[..1])).then_some(2);
     // Upper-cased: "/" before the letters, "^" after them (live vs477-value-units: m, m/s^2, max(, …, MPa, m^2).
     let mut ranked: Vec<(u8, String, usize, Entry)> = all.into_iter().enumerate().filter_map(|(i, e)| Some((match_rank(e.name(), &needle).or_else(|| first_letter(&e))?, e.name().to_ascii_uppercase(), i, e))).collect();
     ranked.sort_by(|a, b| (a.0, &a.1, a.2).cmp(&(b.0, &b.1, b.2)));
@@ -468,6 +472,8 @@ mod tests {
         assert_eq!(names("4 i", ALL_UNITS), ["in", "in/s^2", "in^2", "in^3", "isInteger"]);
         assert_eq!(names("4 N", ALL_UNITS), ["N", "N*m", "N*mm", "kN"]);
         assert_eq!(names("4 p", ALL_UNITS), ["Pa", "PI", "psi", "GPa", "kPa", "MPa", "roundToPrecision"]);
+        assert_eq!(names("4 mm", ALL_UNITS), ["mm", "mm/s^2", "mm^2", "mm^3", "m/s^2", "max", "min", "MPa", "m^2", "m^3"]);
+        assert_eq!(names("4 mm", units_for(Some(Dim::LENGTH))), ["mm", "max", "min"]);
         assert_eq!(names("4 m", units_for(Some(Dim::LENGTH))), ["m", "max", "min", "mm"]);
         assert_eq!(names("4 m", units_for(Some(Dim::ANGLE))), ["max", "min"]);
         assert!(names("4 k", units_for(Some(Dim::LENGTH))).is_empty());

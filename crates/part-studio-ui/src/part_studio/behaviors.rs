@@ -422,6 +422,8 @@ pub struct UiState {
     pub section_drag0: Option<f64>,
     /// Where an arrow was pressed: the section's and Fillet's drags wait 5 px (live section-1118, manip-1118b).
     pub arrow_press: Option<glam::DVec2>,
+    /// A move at least `ARROW_ARM_PX` from `arrow_press` came: the next move drags (live ad401, ad404).
+    pub arrow_armed: bool,
     pub section_hover: Option<super::section_manip::SectionHandle>,
     /// Another section plane's handle under the cursor (its index).
     pub section_hover_other: Option<(usize, super::section_manip::SectionHandle)>,
@@ -1039,6 +1041,7 @@ impl UiState {
             section_box: false,
             section_drag0: None,
             arrow_press: None,
+            arrow_armed: false,
             section_hover: None,
             section_hover_other: None,
             section_parts: None,

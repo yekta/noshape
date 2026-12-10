@@ -852,6 +852,7 @@ impl PartStudioView {
                 self.manip_drag = Some(ManipDrag { grab_offset: t - a.length, which, delta: 0.0, typed: false });
                 self.ui.manip_last_text = None;
                 self.ui.arrow_press = Some(*position);
+                self.ui.arrow_armed = false;
                 true
             }
             ViewportEvent::ToolDrag { position, .. } => {
@@ -859,7 +860,10 @@ impl PartStudioView {
                 // Nothing for the first 5 px, then the full distance from the press (live manip-drag-1125), as the section
                 // arrow (below).
                 if a.param != super::section::SECTION_PARAM {
-                    if let Some(q) = self.ui.arrow_press.filter(|q| q.distance(*position) < ARROW_DEAD_PX) {
+                    // The first move `ARROW_ARM_PX` out arms the drag and the next takes the full distance (live ad401,
+                    // ad404: 3 px in one move or in 1 px steps changes nothing, 3 px in 16 moves or 4 px in steps does).
+                    if let Some(q) = self.ui.arrow_press.filter(|_| !self.ui.arrow_armed) {
+                        self.ui.arrow_armed = q.distance(*position) >= ARROW_ARM_PX;
                         // Moved at all, the release is no click (live ad401-3px-one, ad404-1px-fast16: no flip).
                         if q != *position {
                             self.manip_drag = Some(ManipDrag { delta: 1.0, ..m });
@@ -1465,10 +1469,13 @@ impl noshape_render::camera_geometry::CameraGeometry for ManipGeometry {
 /// A handle's stroke colours and widths (outline, core): idle a white core
 /// in a grey halo, hovered the halo blue, dragged one solid blue stroke
 /// (live psb 10-24: arrows and arcs alike).
-/// An arrow's or arc's drag does nothing until the pointer is this far from the press, then takes the full distance
+/// A std arrow's or an arc's drag does nothing until the pointer is this far from the press, then takes the full distance
 /// (live manip-drag-1125: Extrude's depth and Move face's arrows unchanged at 4 px, the full 5 px at 5; Fillet's arrow
 /// moves at 4.47 px, Move face's Rotate ring at 4.24 px, not at 2.83).
 const ARROW_DEAD_PX: f64 = 4.1;
+
+/// How far from the press a linear arrow's move arms its drag (live ad404-3px-fast4: between 2.3 and 2.8 px).
+const ARROW_ARM_PX: f64 = 2.5;
 
 fn handle_style(hover: bool, dragging: bool) -> ([u8; 4], [u8; 4], f32, f32) {
     // Idle: live "psui (2026-10-27, P2) interaction 6.2" measured the halo
