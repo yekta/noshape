@@ -1,19 +1,41 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-10 07:03). LANDS: QUEUED 9cd8b602 = THIN-LOFT-TANGENT 68c16d65 + REVOLVE-EDGE-DIRECTIONS 8cfc2d3c +
- APPROX-KNOTS c417306a (details: archive/core.md "12-10 morning") + SEAM-WALL ce86e9a1cf (common.cpp shown_topology: an
- open edge between two freeform faces of one surface type meeting smoothly, both ends where other faces' seams end, joins
- them like a seam; T1 kernel boolean_groups::a_thickened_walls_side_shows_no_cut_where_the_seam_was; first version hid
- pipeflange-steven Fillet 2's torus/plane edge, hence the type rule) + PARITY 9d693c7ab9 (qContainsPoint of
- qAllModifiableSolidBodies = the solid whose box holds the point; LiveScatter Enclose 1 73908.187264/73907.856101).
- Clean Mac A/B (core-mac .sv3.sh, logs ~/noshape-host/tmp/core/sv3-{new,base}.log): 2520 -> 2524/2681, 153 -> 155
- docs (cpcurves 24/24, projected-curve-enclose 11/11), no drops.
- WAITING ON live2: LOFT-MID-KNOT (REQUESTS 06:00, live/core/loft-mid-knot-1210/): surf-intro Loft 1 differs ONLY in the
- 3-profile middle v knot: live 0.666252824, ours 0.6549 (features.cpp natural_loft chord = mean row distance); with
- live's knot our 4 faces = live's to 0.02 mm2 (core-scratch/py/sisk.py). Tried and ruled out: centres, centroids, box
- centres, vertex averages, arc-matched, nearest-point, column arc lengths, every vertex triple (first vertex 0.666362
- is closest). FILL-ALGO (REQUESTS 07:00, after the knot): live's G0 Fill (surf-intro-examples Fill 1) is a plate-like
- untrimmed surface (28581 untrimmed, face 23827) ~16 mm off both a Coons patch and a TPS of its boundary at the middle
- (core-scratch/py/tps.py, stepcurves.py); ours (OCCT plate) 22911. All 4 group-4 Fills wait on it.
+RESUME HERE (12-10 08:10). LANDS: QUEUED 9cd8b602 (THIN-LOFT-TANGENT 68c16d65, REVOLVE-EDGE-DIRECTIONS 8cfc2d3c,
+ APPROX-KNOTS c417306a, SEAM-WALL ce86e9a1cf, PARITY 9d693c7ab9; Mac A/B 2520 -> 2524/2681, no drops; details in
+ archive/core.md "12-10 morning" and git log). A failed land of it is the next task.
+ IN core-ld, NOT QUEUED (stacked on 9cd8b602):
+ (1) 7b6e07d2c1 THIN-LOFT-FLIP: shell.cpp onto_profile_curves (thicken_loft_out, no Trim ends, outer empty = flipped):
+  the result's edges on the sheet's free (profile) edges back on their lines/arcs (sewing put the caps' iso B-splines
+  there); T1 model engine::thin_loft_flipped_inside_is_the_inner_offset_as_live asserts 8 lines + 4 circles (passes,
+  all 7 engine::thin_loft pass). Plus LiveScatter transform-doc "Loft thin midplane" (3867.265510 vs live2's capture
+  3865.4577; ours 3866.647, each face within 0.004 mm2 of live's): transform doc 104 -> 107/116 before the flip fix;
+  parity rerun with the flip fix was running (expect Part 42 edges 4 circle 8 line 20 other) -> check, then next diff.
+ (2) 06afc1b2b2 WIP FILL-RULED (UNTESTED, not built): features.cpp ruled_g0_fill in op_fill: 4 edges, all G0, no
+  guides/points, two opposite straight sides -> GeomFill_Generator ruled surface between the other two (rails: lines
+  degree 1, rational/conic rails GeomConvert_ApproxCurve C1 cubic <= 16 spans in their own parameter). T1 kernel
+  surfacing::a_g0_fill_between_two_straight_sides_is_ruled_as_live (A bilinear 10514.989, B 11112.281, mids). TODO:
+  build + run it (touch -c the files: edited during an rb.sh run), then parity of the 11 Fill docs: backback-fix-
+  iceteavanill c2-body-draft-naming c2-projected-curve-enclose c2-genesis-trunk-hanger c2-surf-intro-examples
+  c2-surf-workshop-loft c2-surf-workshop-fill c2-surfaces-lofts-projected c2-surf-intro-fill c2-surf-workshop-pipe
+  c2-surf-workshop-britatap (NOSHAPE_PARITY_ONLY=a,b,...; baseline in ymini ~/noshape-host/tmp/core/sv3-new.log), then
+  Mac A/B, land (1)+(2).
+ FILL-ALGO (live2, live/core/fill-algo-1210/ index.md Part 1 + Part 2, fill.json, fill-g1.json, case-*.step): live's
+  Fill = recognised special cases first (4-sided G0 with straight opposite sides: Coons = bilinear/ruled; holes whose
+  edges lie on one cylinder: the exact cylinder, at G0 and G1), else a trimmed d3x3 non-rational PLATE (knots in mm,
+  uniform grid refined by halving; thin-plate: case D dips to z -3.03 inside a boundary of z 0..30). Any G1 edge or
+  guide -> plate; guide points/curves interpolated exactly; live warns "Could not meet tangency constraints at
+  highlighted points" at incompatible G1 corners, yet edges tangent to ~0.01 deg. surf-intro-examples Fill 1 (4 wild
+  G0 edges) is a plate, NOT Coons. Probe (core-g3 boolean_groups::tmpdbg_fill_against_live, STEPs in core-g3/.fill,
+  output core-scratch/fillprobe.out): ours vs live surface A 0.25 / B 3.4 / C2 3.1 / D 1.2 / E 8.4 mm max off (our G0
+  goes through fair_g1_fill or OCCT plate). NEXT after FILL-RULED: cylinder recognition, then live's plate (fit a
+  thin-plate to C2/D/E's grid11 data).
+ Part 45 (transform "Loft normal direction match tangent", -0.26 %): live's corner column is exactly a cubic Hermite,
+  T0 = the chord's part across the direction (horizontal), T1 = its 30 mm part along the matched walls (check: v 0.4
+  r 11.046 z 32.32 = live); our solid_a loft_end/natural_loft clamp kind 2/3 should give that: probe our surface next.
+ WAITING ON live2: LOFT-MID-KNOT (live/core/loft-mid-knot-1210/, delayed by /featurescript 429, unit live2-lk4-2
+  retries every 30 min): surf-intro Loft 1's middle v knot live 0.666252824, ours 0.6549 (natural_loft chord = mean
+  row distance); with live's knot our faces = live's to 0.02 mm2 (core-scratch/py/sisk.py).
+ ISOCLINE composite (c2-cov2-isocline-query-tag Composite part 1): live's fetch lists member solids Part 1/2 (names
+  "") + Curve 1/2, no composite row; check our listing's diff (parity of that doc) next.
  PARKED: singularities Loft 3 Match curvature: live's surface is a different exact quintic construction, not a G2 term
  on the tangent one (core-scratch/sing3-findings-1210.md). Replace face 1: OCCT leaves sphere/torus x R508-cylinder
  intersections as B-splines, Parasolid circles/ellipses (needs curve recognition). flex PCB: sheet metal (pcbEnd.fs).
