@@ -45,6 +45,9 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   cli-chamfer-hang-pre Shell 1, cli-delete-crash Chamfer 3, cli-draft-die Linear pattern 2, cli-shell-hang-pre an older
   Fillet 1, Fillet 2 and Linear pattern 3, cli-suppress-segv Chamfer 1. Live warns there (ce438-delete-extrude-key), so
   the 0.4.89 Ok was wrong: update those docs' expected statuses.
+  qa 12-10 22:4x: done. The 13 Ok → Warning lines are in compat/accepted.txt with their new status, so an Error on those
+  features still alerts (compat loop and cut verdict, via bin/accfilter.py). ce438 has only the case where every pick is lost
+  (the row goes Error), not one pick lost while another resolves (Warning), so live2 is asked for that capture (REQUESTS 22:4x).
 
 ## qa 12-10 21:3x: bk471 takes after the Hole seed: the Dimension tool places a dimension live doesn't make; owner skasm
 
