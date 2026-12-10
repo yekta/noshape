@@ -803,7 +803,7 @@ impl SelectItemPanel {
                     }))
                     .into_any_element()
             });
-            if self.mode == PanelMode::Reference(ReferenceKind::Image) || self.studio_rows_noted() {
+            if matches!(self.mode, PanelMode::Reference(ReferenceKind::Image | ReferenceKind::Drawing2d)) || self.studio_rows_noted() {
                 crate::ui_script::note_field(|| serde_json::json!({ "label": s.name, "kind": "boolean", "checked": current == s.tab, "child": false }));
             }
             // Live's recorder reads a studio's parts from the page, folded or not (der46-derived-edit-source s10).
@@ -2511,9 +2511,12 @@ impl Render for SelectItemPanel {
                 serde_json::json!({ "title": null, "kind": "feature", "tabs": tabs, "fields": fields, "error": null, "ok": null, "titleState": "ok" })
             });
         }
-        // The sketch's Insert an image as live's recorder reads it (sketch-image-place s3-6): a feature dialog, titled on
-        // Libraries; on a document, its search box and the image rows noted as they were built.
-        if let Some(title) = self.title.filter(|_| mode == PanelMode::Reference(ReferenceKind::Image)) {
+        // The sketch's Insert an image and Insert DXF or DWG as live's recorder reads them (sketch-image-place s3-6,
+        // sketch-insert-dxf-select-row s7): a feature dialog, titled on Libraries; on a document, its search box and the
+        // file rows noted as they were built.
+        let insert_file = mode == PanelMode::Reference(ReferenceKind::Drawing2d) || (mode == PanelMode::Reference(ReferenceKind::Image) && self.title.is_some());
+        if insert_file {
+            let title = self.title;
             let rows = crate::ui_script::take_fields();
             let fields: Vec<serde_json::Value> = if in_libraries {
                 // Its own search box only (live sketch-image-place s3).
@@ -2528,7 +2531,7 @@ impl Render for SelectItemPanel {
                 if libraries {
                     tabs.push(serde_json::json!({ "label": "Libraries", "selected": in_libraries }));
                 }
-                serde_json::json!({ "title": in_libraries.then_some(title), "kind": "feature", "tabs": tabs, "fields": fields, "error": null, "ok": null, "titleState": "ok" })
+                serde_json::json!({ "title": title.filter(|_| in_libraries), "kind": "feature", "tabs": tabs, "fields": fields, "error": null, "ok": null, "titleState": "ok" })
             });
         }
         v_flex()
