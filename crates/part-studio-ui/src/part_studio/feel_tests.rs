@@ -780,6 +780,32 @@ fn an_axis_edge_clicked_again_on_screen_leaves_its_field(cx: &mut TestAppContext
     assert_eq!(axis, vec![1, 0], "Axis of pattern after the first and second click");
 }
 
+/// Live cs62-reclick s15, clicked through the GPU pick: a top corner clicked again under Constrained surface's preview
+/// leaves the Vertices (three entries).
+#[gpui::test]
+fn a_vertex_clicked_again_under_the_preview_leaves_the_vertices(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "cs-reclick-gpu", Some(starts["block"].clone()));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("constrainedSurface", w, cx))).unwrap();
+    wait_until(cx, window, |cx| view.read(cx).edit.is_some() && !view.read(cx).ui_busy());
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+    let at = |cx: &mut TestAppContext, p: [f64; 3]| cx.update(|cx| view.read(cx).viewport.read(cx).project(glam::DVec3::from(p) * 1e-3)).expect("on screen");
+    let pointer = Pointer::new(cx, window, &view);
+    let mut counts = Vec::new();
+    for p in [[0., 0., 10.], [40., 0., 10.], [40., 30., 10.], [0., 30., 10.], [0., 0., 10.]] {
+        let q = at(cx, p);
+        pointer.move_to(cx, &view, q);
+        pointer.click(cx, &view, q);
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        draw(cx, window);
+        counts.push(cx.update(|cx| dialog.read(cx).feature.params.array("vertices").len()));
+    }
+    assert_eq!(counts, vec![1, 2, 3, 4, 3], "Vertices after each click");
+}
+
 /// Live2 sel-feel (11-17 22:12): while a box is dragged across a part nothing lights under the pointer, its faces and
 /// edges included; on release what the box takes is selected at once (live's window box round a block: 18).
 #[gpui::test]

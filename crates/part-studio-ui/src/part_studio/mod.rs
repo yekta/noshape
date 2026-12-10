@@ -2348,7 +2348,8 @@ impl PartStudioView {
         if face_depths(before, None, o, d).iter().any(|f| *f < t - 1e-5) {
             return None;
         }
-        if behaviors::made_by(r, dialog.feature.id) || dialog.selected_refs().contains(r) {
+        // (A held one too: the click takes it out, live cs62-reclick s15.)
+        if behaviors::made_by(r, dialog.feature.id) {
             return None;
         }
         Some(scene_builder::PickTarget { reference: r.clone(), kind: PickKind::Vertex, anchor: Some(p) })
