@@ -1,24 +1,47 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-10 00:00 UTC). MENUS-399-416 core part QUEUED 695951d9 (core-cone worktree): solid_a loft_along_guide_rulings:
+RESUME HERE (12-10 01:15 UTC). MENUS-399-416 core part QUEUED 695951d9 (core-cone worktree): solid_a loft_along_guide_rulings:
  a guided loft of two coaxial circles whose straight guides lie on their cone = the unguided cone loft (es233-loft3: r30,
  9.46 deg, 9554.78 mm2, 3 faces; T1 features_a::a_loft_of_coaxial_circles_guided_along_its_cone_is_a_cone); psui replays s38.
- GROUP 2 (curves) IN FLIGHT, all waiting on live2:
- - pipe "Bridging curve - Top": end points = live ((-43.451,0,19.414) -> (-18.282,0,20.470)); our side-2 tangent is reversed
-   (deg-7 poles go up from the end vertex: box z max 21.83, L 29.311 vs live 29.870). Cause: our edge JGd (surface revolve of
-   Body profile spline HJZ, drawn top->bottom) runs top->bottom; live's runs bottom->top (Slicing guide's help params). The
-   chain JFV/JFl/JF9 (QN0 drawn against the chain) suggests live orients a surface-revolve chain by its first selected curve,
-   unproven. REQUESTS 12-09 23:59 (live/core/revolve-edge-dirs-1209/). Our host's evEdgeCurvature uses the body edge's
-   orientation (evaluate.rs curve_frame). Fix the revolve wire's direction once live's rule is in; parity of every doc.
- - cov-edit-curve Edit curve 2 / cov2 "Fit spline edges approximate": both std approximateSpline (evaluate.rs approximate_spline:
-   fewest_points_fit, chord params, averaged knots, deviation only at the samples). REQUESTS 12-10 00:0x asks live's poles/knots
-   (live/core/approx-poles-1210/); then match Parasolid's parameterization/knots.
+ GROUP 2 (curves), live2's answers in (lead 12-10 01:0x):
+ - pipe "Bridging curve - Top": live's JGd runs top->bottom AS OURS (live/core/revolve-edge-dirs-1209/; image edges keep
+   the profile's direction, pick order changes nothing). So our reversed side-2 tangent (deg-7 poles up from the end
+   vertex, box z max 21.83, L 29.311 vs live 29.870) has another cause: next look at std bridgingCurve's side-2 frame /
+   flip2 in our host (evaluate.rs curve_frame, getDataForSideNoFace), not the revolve.
+ - approximateSpline (live/core/approx-poles-1210/, from live's STEP): Edit curve 2 deg 3, 6 poles, knots .403286/.675706,
+   deviation 0.404 mm; cov2 Curve 5 deg 3, 15 poles, symmetric knots, deviation 0.0124 mm. Both hit the pole cap: live
+   stops at the cap instead of reaching the tolerance. Next: make evaluate.rs approximate_spline at the cap fit like live
+   (compare our knots/poles to live's at 6 / 15 poles).
  Probe: core-mac .bc.sh ["<feature>"] prints wire bodies (ends, mid, L, tangents, poles) after a feature (regen_profile
   tmpdbg_faces_after_feature, wire block uncommitted). Mac slots often held by psui/skasm: a run can queue 30+ min.
  NEXT while live2 works (lead 12-10 00:0x; from the 12-09 survey: 151/189 docs, 2487/2681 features, 38 first differences).
  Order 3, 4, 6; within a group rank by docs x downstream features; land each fix when green; reports <=5 lines.
  Group 5 (Booleans) is bool's; sheet metal and blend stay parked.
- - GROUP 3 loft/sweep (7 docs, 39 features): transform...loft "Loft thin midplane"; opt-loft-continuity; surf-intro-simple;
-   singularities "Loft 3" WARNING; cpcurves "Sweep 5" (8/8/0 vs live 8/9/2); sweep-twist-scale; loft-guide "Sweep 1".
+ - GROUP 3 IN FLIGHT (fresh Mac run 12-10: 163/202 features over the 7 docs; worktree core-g3, probes core-mac .g3.sh
+   [docs] = DIFFERING run, .fp.sh <doc> <feature> (PART=<name>|all EDGES=all) = faces/edges after a feature):
+   QUEUED f09036b2 (parity rows): cpcurves Sweep 5 LiveSliverEdges (live's 2 vertices on the joint's r16 circle; +1 edge
+   from Split 3) -> 22/24; sweep-twist-scale Sweep 2 LiveReading (live's SPLINE sides 1.4 um inside exact 2100) -> 7/7.
+   NOT LANDED, uncommitted in core-g3 (kernel common.cpp shown_topology: a seam-made vertex between two free edges of
+   ONE face hides; T1 boolean_groups::a_sheets_hole_across_its_seam_shows_one_edge): A/B full Mac parity (base 2501/2681,
+   with it 2495): cpcurves 22 -> 23/24 (Delete face 2 = live 1/3/2) BUT knifehandle 31 -> 24/32 (Loft 1 "Handle" sheet
+   1/1/1, live 1/2/3: live keeps that sheet's seam-end vertices). Narrow the rule (what tells knifehandle's loft sheet
+   from cpcurves' split tube: a loft's profile vertices / kept_ends?) and A/B again (core-mac .sv.sh; logs
+   ~/noshape-host/tmp/core/sv-{new,base}.log). Then cpcurves Thicken 1 (Part 3 6/12/8 vs live 5/8/4: the side wall along
+   our 2 split pieces = 2 faces; Parts 4/5 4/5/2 vs 4/4/0).
+   REST of group 3:
+   - transform doc (12 features): Loft thin midplane Part 41 (THIN midplane 2 mm, trimEnds false, square 20 -> d16) -0.019 %
+     vol; live caps SPLINE (z -0.13..0.157), walls OTHER (thicken_loft_out path). Also Loft thin flip wall Part 42 edge
+     types (ours 7 line/25 other, live 4 circle/8 line/20 other) and Loft normal direction match tangent Part 45 -0.26 %.
+   - singularities Loft 3 (7 features): Match curvature to the profile approximated as tangent (loft_to_point). Live's
+     surface IS captured: live/core/singularities-loft3-1129.json (curvature variant deg 5x5, 12x16 poles, 3480.95 mm2;
+     tangent 3459.51, ours 3455.36). Add a G2 term to loft_guided.cpp loft_to_point. Thicken at the end 11/25/16 vs 10/24/16.
+   - opt-loft-continuity Loft 2 (Tangent to direction tilted (2,0,1)) -0.054 %, Loft 3 (Normal to direction, magnitude 2)
+     +1.6 %: our kernel's kind 2/3 derivative rule (features.cpp ~3858) has no live calibration. REQUESTS 12-10 00:32
+     asks live2 for poles (live/core/loft-direction-1210/).
+   - surf-intro-simple Loft 1 (3 closed profiles, V2180) area -0.21 %: live capture exists, live/core/surfintro-loft1/.
+   - loft-guide Sweep 1: our tube area moved 6.175627 -> 6.175367 since 11-29 (row pinned to the old value): find
+     what moved the path (0.004 %), don't re-pin blindly.
+   bool's P1 doc 117 Extrude 3: NO FIX (lead told 12-10 00:2x): a new extrude switched to Remove flips (std
+   canSetBooleanFlip, behaviours 24433/33947/50980); live2's variant A was a REST call. Live's dialog = variant B.
  - GROUP 4 fill/boundary/constrained (6 docs, 22 features): 4 Fill features (area off by up to 5%); Boundary surface;
    Constrained surface; cf-setback-fillet's fill patch (from group 1).
  - GROUP 6 one-offs (6 docs, 16 features): composite part as a wire body (isocline); wrap; replace face; offset surface;
@@ -168,37 +191,6 @@ S. **FILLET SPEED** (lead 12-07 16:55, after Enclose 1; biggest gap first; ours/
    430, checked.retry 321); Fillet 4 350/91 (classify 132); Delete face 2 171/11 (op_defeature 146); Chamfer
    Stevenrohr Halterung 142/15. knifehandle Fillet 3 365/11 (op_split 127, face_project_point_near 112).
    genesis 3.7 274/85. Not mine: knifehandle Fillet 1 (parked trimmed round), the two grazing cuts (bool).
-0. **BLEND-FAILS-1125** (lead 11-25 14:1x; blend parked): Fillets/Chamfers that fail in ours and build in live. Sources: model
-   suite vibex7 ~/qa-parity/models.log (11:37, qa 1125-0803), asm-scissor-lift studios (my slabs run, vibex7
-   ~/tmp/core/sc/pa-slabs.out). Skipped (parked): scissor 9cbb0e F18/F19/F23, impeller "Fillet Stevenrohr zum Halter".
-   Own (the blend is its studio's first divergence), most ordinary first:
-   a-d. 2d82a0 C2 landed 45db5d099; 184ad0 F3/F5, C6 build now. Ranking now from the 11-26 run (Now: SCISSOR RUN). Probes:
-      core-scratch/sc st.py (failing features per studio), fe.py (params + edges); NOSHAPE_DUMP_OPS=<dir>
-      NOSHAPE_DUMP_ONLY=chamfer dumps blend inputs. Saved doc: vibex7 ~/tmp/core/sc/fresh/.
-   e. c2-body-draft-naming #8 Fillet 2: builds (281ced578), 2.9 mm3 off = the pinch corner (native blend faces)
-   After an upstream difference (fix upstream first; re-check after):
-   f. DONE: c2-lora-enclosure-ribs matches to the end (gate cache 11-28)
-   g. c2-genesis-trunk-hanger #62 "3.7", #63 "1.5", #67 "3", #72 Fillet 1 (#20 snap-holes Boolean: ellipse edges)
-   h. scissor cascades: 0139f2 F1; 665cf3 C1, F5; 264eb3 C1; 37a1a7 F3, F5; 404ddb F1, C1, F5, F14; fed22d F4, F5,
-      F24, F25, F30, C2; 4ce5c7 F1; 57725f F3-5, C1; 5aae43 C1-2, F1-7; 97ad5f F1-2; b58244 (17, lost refs after Extrude 4)
-   i. surfaces: c2-surf-workshop-knifehandle #31 Fillet 1 (#29 Mutual trim), britatap #21 (#8 Delete face), pipe #22/#31/#32
-      (#9 Loft: sheet, live solid)
-   j. c2-impeller-loft #38, #42, #47 (after #27 Fillet 3 differs)
-0. SPEED-ASM-OPEN-SCISSOR: QUEUED 7d11bf0e 11-25 12:58 (core-rmx branch core-slabs, squashed; NOSHAPE_NO_SLABS switch
-   dropped). offset_by_slabs (features.cpp): a moved face between square neighbours = part cut/fused with its slab,
-   unify on a copy, every face's images GENERATED from it (as OCCT's offset: "Offset of" names; 665cf3 Extrude 1 ends
-   on one). Fresh-import parity_assemblies asm-scissor-lift (vibex7 ~/tmp/core/sc/pa-{slabs,occt}.out): 13 feature
-   differences fixed (56d3a6 Delete faces/Fillets/Chamfer 2/Extrudes, 9cbb0e Fillet 6), mates 16 -> 21/38, none new.
-   Corpus A/B 127 docs ALL-SAME (~/tmp/core/ud/ab-slab.out). Left: 9cbb0e Boolean 4 / 404ddb Boolean 2 "union lost
-   one of its parts" (both modes); unify can't merge a fuse slab's walls with rounded-corner cylinders / hole walls
-   (slab path refuses, OCCT fallback runs); Delete face 2 (op_defeature 1.15 s). Probes: core-scratch/sc fn.py/fn2.py,
-   dec.py (face ids: urlsafe-b64 raw deflate JSON).
-0. ERRORS-1123 CLOSED 14:4x: every audit case now matches live or ours does the work (probes, not kept: steep draft
-   60/80/89 deg both pulls all Ok and valid (live's crossing faces trimmed: 5 faces); sweep profile in the path's
-   plane = live's "Could not create valid swept body, check input."; revolve axis-through, angle0, move-face collapse,
-   loft guides, boolean targets/intersect, hole texts already in).
-00. (KNIFEHANDLE-LOFT1: skasm took it, lead 11-27.) KNIFEHANDLE-LOFT1 station rule when loft-stations3 (J, K: profile off its guides) is in; then Face blend 1 (on top); then projected-curve-enclose Mutual trim 1 (ours
-   174 ms): speed ticket if >=100 ms and >=2x live's (lead 23:5x); then the thin wrapped-disc fuse (P2, In flight).
 0. Impeller P0 (In flight): land Extrude impellerraum's split walls after the pair, then Delete face 2 on our input and
    the local rebuild, re-timed on the Mac vs 12 ms; then the In-flight queue 1-7.
 1. Wave-washer ring (In flight; live2's sections capture), then singularities Loft with bad singularity / Loft 3. Then: Fill G0 = intro-examples' Fill 1 (live's fitted 14x18 surface),
