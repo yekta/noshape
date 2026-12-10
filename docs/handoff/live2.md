@@ -6,7 +6,9 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Both l
 
 ## NEXT (state 02:41 UTC; reports <=5 lines)
 1. IN FLIGHT: asked qa (02:40) for its top 3 live takes. Batch them when it replies (runner takes, lane 2 or 4).
-2. DONE 02:40: bool's bannered REST seeds were redone through the dialogs (batch 589; bool told). Results: live/bool/dialog-retakes-1210/index.md,
+2. DONE 02:58: core's pipe "Bridging curve - Top" → live/core/bridging-1210/ (STEP: degree 7, 8 poles; C'(1) = −JGd tangent with flip2
+   true; endEdgeParameter 0.9038 from JGd's bottom). Relayed via the lead (core at 200k). Kit: aud/core1210/bridge.js, py/bridge.py.
+3. DONE 02:40: bool's bannered REST seeds were redone through the dialogs (batch 589; bool told). Results: live/bool/dialog-retakes-1210/index.md,
    and each old index.md has a retake line. A dialog Remove saves oppositeDirection=true. A Part pattern of overlapping parts stays NEW.
    Unchanged: 2732, 117 (B), 1473. Changed: 1703 (Extrude 3 3268.7284/8, rows moved) and 897 from the Mirror on (ADD → 78861.7740/32, then
    Shell 2, Fillet 1 and Extrude 5 ERROR).
