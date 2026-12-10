@@ -55,22 +55,15 @@ SPEED = ["k25-15", "k25-25", "cf-spur-gear"]
 # with OCCT's inputs; here ours' results feed the next step (a slab union unified otherwise changes the Shell's faces).
 SHELLS = f"{CORPORA}/shellcorpus/cases"
 # The shells where ours already differs from OCCT's alone on main (11-19): fixed ones come off.
-# (b6d529b594ff0c2e, lead 12-01: its slab union keeps an argument's 0.1 mm-tolerance vertex at (82.950, 41.750, 5) mm
-# as a lone INTERNAL vertex in a face with OCCT (187 vertices against ours 186, all else equal; the Shell 97/64 edges and
-# vertices against 95/62 from it alone, its Common as OCCT's on the same input, volume 75012.91 mm3 both): the same
-# junk as SLAB_VERTEX_OFF_PLANE.)
-# (7606a33eda4bd853 and d4d9563e5d068eb0, one geometry, lead 12-01: OCCT's union of their 50 slabs is broken, -1.2 mm3
-# in 10 faces, ours 427.48 mm3 in 188; the Common with the solid is the whole solid either way (62/42 edges and
-# vertices, 23469.04 mm3 both), only the history differs, from OCCT's broken union.)
 # (8b2df1c30cfd75db, lead 12-02: same topology and history (43/105/63), volume 6e-9 relative apart, inside the band.)
-# (a237eca5d7832a0e, lead 12-10: the same shape (32/80/52, volume equal); only the history of its hole wall's seam edge
-# and the seam's two ends differs: ours keeps the seam (Modified), OCCT's unify makes it anew (Deleted). Seams aren't
-# selectable in live.)
+# (Live, live2 12-10, faces/edges/vertices without seams (Parasolid has none): 99b55ec9 24/63/40, 39397.65 mm3, ours and
+# OCCT's both as live; 8b2df1c3 43/94/51, 26985.69 mm3, OCCT's as live, ours one vertex more where the offset cone's
+# seam meets the hole wall's, (28, -20, 2.83) mm; f815832c 16/39/25, 2720.10 mm3, neither as live: ours 0.65 mm3 short
+# in 7 small faces where live has one, OCCT's 1.5 mm3 over.)
 # (abf39e203b00b604, lead 12-10: timing only. Main and the branch give the same result; ours' slab fuse of 41 slabs takes
 # 1.1x OCCT's CPU, under the 2x speed rule, so on a loaded host it can cross the Shell's 30 s budget. A fuzz shell, no
 # live time.)
-SHELLS_KNOWN = set("""99b55ec93fe844a6 f815832ccf431fc5 b6d529b594ff0c2e 7606a33eda4bd853 d4d9563e5d068eb0
-8b2df1c30cfd75db a237eca5d7832a0e abf39e203b00b604""".split())
+SHELLS_KNOWN = set("""99b55ec93fe844a6 f815832ccf431fc5 8b2df1c30cfd75db abf39e203b00b604""".split())
 # Replay cases allowed to differ at the Boolean alone (the lead's ruling each; the feature's final result is pinned by a
 # T1): said, not failed.
 SLAB_VERTEX_OFF_PLANE = (
