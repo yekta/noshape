@@ -12425,11 +12425,33 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
     if (dbg)
       std::fprintf(stderr, "slabs: unify broke or left apart our Boolean's pieces: OCCT's Boolean\n");
   }
-  // Unify can break a valid result (qa5 P1-16 at 1 mm): keep the split one.
+  // Unify can break a valid result (qa5 P1-16 at 1 mm): healed and unified again where that keeps the volume (the
+  // macOS and Windows builds' unify left a seam edge in three faces, SHELL-DISC-BOSS-CI-MAC-WIN), else the split one.
   if (!valid_solid(r) && valid_solid(split))
   {
-    r = split;
-    hs = HHist();
+    ShapeFix_Shape fix(r);
+    fix.Perform();
+    ShapeUpgrade_UnifySameDomain again(fix.Shape(), true, true, false);
+    again.SetLinearTolerance(1e-7);
+    again.SetAngularTolerance(1e-10);
+    again.Build();
+    const TopoDS_Shape healed = single_solid(again.Shape());
+    const double       v0     = volume_of(split);
+    const HHist        fh     = fix.Context().IsNull() ? HHist() : fix.Context()->History();
+    if (!hs.IsNull() && valid_solid(healed) && std::abs(volume_of(healed) - v0) <= 1e-5 * std::abs(v0))
+    {
+      if (!fh.IsNull())
+        hs->Merge(fh);
+      hs->Merge(again.History());
+      r = healed;
+    }
+    else
+    {
+      r  = split;
+      hs = HHist();
+    }
+    if (dbg)
+      std::fprintf(stderr, "slabs: unify broke the result: %s\n", r == split ? "the split one" : "healed and unified again");
   }
   // Still invalid (P1-16's chamfer corners: the volume is live's, the
   // check fails): healed, when that keeps the volume.
