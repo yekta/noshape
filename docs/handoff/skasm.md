@@ -8,6 +8,28 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
+- 12-10 21:42 RESUME HERE (newest; the 20:40 block below holds where this doesn't say).
+  - cg573-stack MATCH on the 394ab6c3 tree (vibe2 replay 20:59). c963ae27 + 394ab6c3 queued (lead reports).
+  - UNCOMMITTED in skasm-mac (besides the parked hover-face hunks, ~/tmp/skasm/sm-face.diff: `git apply -R` it
+    before committing, re-apply after), live2 gap-take fixes, Mac part-studio-ui filtered 70/70 green 21:3x:
+    - app ui_script.rs: `field:X` falls back to `button:X` (text dialog Bold toggle).
+    - sketch.rs menu `item`: Zoom to fit/selection, Select other…, Align view, View normal to(+ sketch plane), Hide
+      other/all sketches leave the right-clicked entity unselected (live2 sketch-used-line-menu-rows; Extrude…,
+      analysis keep it). Test a_right_clicked_line_joins_the_selection_only_for_rows_acting_on_it.
+    - sketch.rs view_sketch_normal_from_menu (+ viewport animate_to_direction_keeping): the menu's View normal to
+      sketch plane centres on the sketch outline box (text: its box, not letter outlines; edit at 21:3x NOT yet
+      compiled), empty sketch turns about the right-clicked point. Live matched exactly (22.511, 7.71) in
+      background take. Test view_normal_from_the_menu_keeps_the_right_clicked_point_or_centres_the_outline.
+    - ps ui_script.rs: a Section view in a sketch reads as the dialog, dialogs [sketch, section] (planes-section MATCH).
+    - behaviors.rs hide_sketches: Hide all sketches hides the edited sketch too (used-edge-hide-revolve s12).
+    - tests/ui-parity/sketch-background-menu-normal-confirm.json ours_on: (3.5,4) then (15,12) (background, not a glyph).
+    - Next: compile (Mac mac-ps.sh filter "right_click menu section normal"), replay ~/tmp/skasm/rp3.sh on vibe2
+      (a run was in flight 21:4x, log ~/tmp/skasm/rp3.log), commit (yekta), land.sh from skasm-mac.
+  - Open after that (rp3 21:26): Select other… lists in a sketch (used-line s28, face-edge s27): live has "Face of
+    Sketch 2", Front plane, no "Part 1"/Top plane; behaviors.rs start_select_other (many takes, careful). text take
+    s35: after View normal flips to the back, ours' rclick (15,12) hits the part face, live the text (edited sketch
+    picked through the part from behind?).
+  - REQUESTS (no answers yet 21:42): GLYPH-ROW-ISO-SELECTED, SPLINE-HORIZONTAL-PAIRS, MODEL-EDGE-WAKE-PASS.
 - 12-10 20:40 RESUME HERE (newest; the block below holds where this doesn't say).
   - QUEUED 394ab6c3 (skasm-mac, with c963ae27): cg573-stack s79 Equal fix: a line held only in direction (Parallel,
     Perpendicular) is still stretched from its start (place_second_line `holds`); test
