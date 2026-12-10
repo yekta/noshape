@@ -1,21 +1,24 @@
-# live2 handoff (2026-12-10 00:48 UTC): RESUME HERE (full state also in docs/handoff/live.md)
+# live2 handoff (2026-12-10 04:10 UTC): RESUME HERE (full state also in docs/handoff/live.md)
 
 Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /root/live2-scratch/l24 (lanes L2 CDP 9342, L4 CDP 9344).
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Both lanes are idle.
 
-## NEXT (state 02:41 UTC; reports <=5 lines)
-1. IN FLIGHT: asked qa (02:40) for its top 3 live takes. Batch them when it replies (runner takes, lane 2 or 4).
-2. DONE 02:58: core's pipe "Bridging curve - Top" → live/core/bridging-1210/ (STEP: degree 7, 8 poles; C'(1) = −JGd tangent with flip2
-   true; endEdgeParameter 0.9038 from JGd's bottom). Relayed via the lead (core at 200k). Kit: aud/core1210/bridge.js, py/bridge.py.
-3. DONE 02:40: bool's bannered REST seeds were redone through the dialogs (batch 589; bool told). Results: live/bool/dialog-retakes-1210/index.md,
-   and each old index.md has a retake line. A dialog Remove saves oppositeDirection=true. A Part pattern of overlapping parts stays NEW.
-   Unchanged: 2732, 117 (B), 1473. Changed: 1703 (Extrude 3 3268.7284/8, rows moved) and 897 from the Mirror on (ADD → 78861.7740/32, then
-   Shell 2, Fillet 1 and Extrude 5 ERROR).
-   Kit: l24/b589/starts.js builds REST prefixes as lane-2 starts (s1703fn/od, s1473, s2732, s117 are now in .nstate-uip-2.json);
-   js/rd.js reads params, parts and volumes; s1703d.js and s897d.js are REST chains with the dialog's params.
-   Cleanup when bool needs nothing more: in scratch doc 1d70931a, the studios "bool seed1703 dialog fn/od" and "bool sweep 897 dialog";
-   the lane-2 "start s*" studios.
+## NEXT (state 04:10 UTC; reports <=5 lines)
+1. NEXT: core's REQUESTS row "approximateSpline knot rule" (12-10): Fit spline approximate on line+arc+line chains, R 5/10/20,
+   plus cap/tolerance variants, to live/core/approx-knots-1210/. Kit: aud/core1210/stepkit.js + py/stepbs.py (STEP poles/knots).
+2. QUEUED 04:09 320a6616 (stacked on 6b73f964 = B585, b3edbb07 = B587, fe45bd43 = B586/588, all from worktree 776dfea9):
+   batches 590-592, 15 takes (rim590 x6, snap590 x3, ps-box-drag-ends-on-plane, rev591 x4, rim592-mirror-vs-b590) plus a
+   re-conversion of tc586b-rim-offset-from-line. New: l24/rimfix.py runs before conv49 and turns rim js clicks (centrePx/rimPx
+   or page) into {"px"} clicks so replays make them (earlier rim takes had lost the rim click).
+3. DONE 03:54: core's revolve copy-edge directions -> live/core/revolve-copy-dirs-1210/ (relayed via the lead, core >200k).
+   Directions come from Bridging curves at edge parameter 0.25 (aud/core1210/revdir.tpl.js, revread.py). Copies run the way the profile was
+   drawn; sheet arcs run with the revolve, solid arcs against it. The 4 rev591 studios are kept in lane-2 doc 644517511b64134f38edd2ae
+   (elements 2cf8ba67, d5ad19d6, 6636d84a, 625bb64e) for core's follow-ups: delete them when core is done.
+4. DONE: skasm rim reach (b590 + b592, told): ~7.5-8 px from the touch point at any radius; mirror-batch s14-15's 11-14 TANGENT
+   doesn't reproduce (the line isn't lit now). psui snap takes and qa's ps-box-drag told 03:0x.
+5. Cleanup when bool needs nothing more: in scratch doc 1d70931a, "bool seed1703 dialog fn/od", "bool sweep 897 dialog/asgiven" and
+   the 117 A/B studios; the lane-2 "start s*" studios (+ their .nstate-uip-2.json entries). Lane-2 doc also has old "start empty Copy 1-13".
 
 ## DONE (state 02:15 UTC; lead's queue empty, asked for the next task)
 1. DONE: core groups 3/4/6, bool group 5, core loft-direction (00:32) and Mirror dialog (01:11) requests; interaction-feel has no live gaps.
@@ -33,7 +36,7 @@ Kit (FS-free, FS still 429 at 01:22):
 
 ## /featurescript answers 429 for the account since 12-09 23:59 (still at 00:42). Ping: ~/tmp/live/fsping2.js via nrunpg (CDP 9344)
 Lead order 00:3x: don't wait. Use the UI or REST GET/POST (no FS) and ping every ~5 min. FS-free recipes:
-- Edge direction: tessellatededges?partId=<id> (per part from GET /api/parts/...). The point order IS evEdgeTangentLine's
+- Edge direction: tessellatededges?partId=<id> (per part from GET /api/parts/...). WRONG (12-10, core): point order is NOT the edge direction; use a Bridging curve's edge parameter (revdir.tpl.js). Old note: The point order IS evEdgeTangentLine's
   direction (checked on hunting-knife's 6 edges). Rollback: copy the doc (POST /documents/<d>/workspaces/<w>/copy) and
   delete the features after the bar. rollbackBarIndex is ignored by GET endpoints. Kit: /root/live2-scratch/aud/core1210/copykit.js
   (COPYAT, TE).
