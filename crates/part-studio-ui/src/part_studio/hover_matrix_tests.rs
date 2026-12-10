@@ -1373,6 +1373,9 @@ fn an_edge_click_on_a_held_face_under_the_preview_takes_the_face_out(cx: &mut Te
     let (cap, under) = cx.update(|cx| (m.view.read(cx).over_preview_end_cap(p, cx), m.view.read(cx).before_held_face_under(p, cx).is_some()));
     assert!(cap && !under, "the pointer on the end cap past the face's edge (cap {cap}, face under {under})");
     approach(cx, &m, p);
+    // (Lit there, as the click takes it: live s25 lights Part 2's top.)
+    let (lit, near) = cx.update(|cx| (m.view.read(cx).hover.clone(), m.view.read(cx).before_held_face_near(p, cx).map(|t| t.reference)));
+    assert!(near.is_some() && lit == near, "the held face past its edge lit: {lit:?}, near {near:?}");
     m.pointer.click(cx, &m.view, p);
     wait_until(cx, m.window, |cx| !m.view.read(cx).ui_busy());
     assert_eq!(held(cx), 1, "the small block's face taken out ({})", op(cx));

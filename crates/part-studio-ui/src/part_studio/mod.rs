@@ -2239,8 +2239,11 @@ impl PartStudioView {
         // Versions and history › Compare lights nothing under the pointer (live fc-1120 (10)).
         let id = id.filter(|_| crate::part_studio_hooks::compare_blend(&self.doc, cx).is_none());
         let id = self.section_field_pick(id, cx);
-        // The open feature's end cap is its depth arrow's: nothing under it lights (live hover-combined-1125 6-new-PF).
-        let on_cap = self.over_preview_end_cap(vp.read(cx).pointer_position(), cx);
+        // The open feature's end cap is its depth arrow's: nothing under it lights (live hover-combined-1125 6-new-PF), but
+        // a held face just past its edge does, as a click there takes it (live hd579-extrude-field-measure s25).
+        let pos = vp.read(cx).pointer_position();
+        let on_cap = self.over_preview_end_cap(pos, cx);
+        let cap_near = on_cap.then(|| self.before_held_face_under(pos, cx).is_none().then(|| self.before_held_face_near(pos, cx)).flatten()).flatten().and_then(|t| self.built.as_ref()?.picks.ids_for(&t.reference).first().copied());
         let id = id.filter(|_| !on_cap);
         let id = match id {
             Some(i) if self.built.as_ref().and_then(|b| b.picks.get(i)).is_some_and(|t| self.preview_hides(&t.reference, vp.read(cx).pointer_position(), cx)) => self.before_face_under(vp.read(cx).pointer_position(), true, cx).and_then(|t| self.built.as_ref()?.picks.ids_for(&t.reference).first().copied()),
@@ -2248,7 +2251,7 @@ impl PartStudioView {
         };
         let id = match id {
             // (A region the dialog holds lights nothing new: live hover-combined-1125 6-remove-CF, the pocket floor.)
-            _ if on_cap => None,
+            _ if on_cap => cap_near,
             i if vp.read(cx).pointer_inside() && i.is_none_or(|i| self.built.as_ref().and_then(|b| b.picks.get(i)).is_some_and(|t| t.kind == PickKind::Face)) => match self.preview_region_under(vp.read(cx).pointer_position(), cx) {
                 Some(t) if self.edit.as_ref().is_some_and(|e| e.dialog.read(cx).selected_refs().contains(&t.reference)) => None,
                 Some(t) => self.built.as_ref().and_then(|b| b.picks.ids_for(&t.reference).first().copied()).or(i).or_else(|| self.before_face_under(vp.read(cx).pointer_position(), true, cx).and_then(|t| self.built.as_ref()?.picks.ids_for(&t.reference).first().copied())),
