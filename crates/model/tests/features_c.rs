@@ -5180,6 +5180,37 @@ fn fit_spline_starts_along_a_curved_edge() {
     assert!(t.dot(DVec3::NEG_X) > 1.0 - 1e-9, "{t:?}");
 }
 
+/// Fit spline through edges follows them exactly: a 20 mm line, a tangent R10 quarter arc and a 20 mm line (live core
+/// approx-knots-1210's chain; an interpolation through their samples rippled off the lines, and its approximation
+/// dipped to -0.012 mm, live -0.0078).
+#[test]
+fn fit_spline_through_edges_follows_them_exactly() {
+    let mut s = Studio::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    let a = sk.add_line(DVec2::new(0.0, 0.0), DVec2::new(0.02, 0.0)).0;
+    let b = sk.add_arc(DVec2::new(0.02, 0.01), DVec2::new(0.02, 0.0), DVec2::new(0.03, 0.01)).0;
+    let c = sk.add_line(DVec2::new(0.03, 0.01), DVec2::new(0.03, 0.03)).0;
+    let sid = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+    s.add("fitSpline", move |p| {
+        p.set("fitType", ParamValue::Enum("EDGES".into()));
+        p.set("edges", ParamValue::Query([a, b, c].map(|e| Reference::SketchEntity { sketch: sid, entity: e }).to_vec()));
+    });
+    let r = s.ok();
+    let edges: Vec<_> = r.context.bodies.iter().filter(|b| b.kind == noshape_model::display::BodyKind::Wire).flat_map(|b| b.shape.edges()).collect();
+    let [e] = edges.as_slice() else { panic!("one edge: {}", edges.len()) };
+    let i = e.edge_info().unwrap();
+    let off = |p: DVec3| {
+        let first = DVec3::new(p.x.clamp(0.0, 0.02), 0.0, 0.0).distance(p);
+        let arc = (DVec2::new(p.x, p.y) - DVec2::new(0.02, 0.01)).length() - 0.01;
+        let arc = if p.x >= 0.02 && p.y <= 0.01 { arc.hypot(p.z) } else { f64::INFINITY };
+        let last = DVec3::new(0.03, p.y.clamp(0.01, 0.03), 0.0).distance(p);
+        first.min(arc).min(last)
+    };
+    let worst = (0..=400).map(|k| off(e.point_at(i.first_param + (i.last_param - i.first_param) * k as f64 / 400.0).unwrap())).fold(0.0, f64::max);
+    assert!(worst < 1e-9, "{worst} m off the edges");
+    assert!((e.length().unwrap() - (0.04 + 0.005 * std::f64::consts::PI)).abs() < 1e-9);
+}
+
 /// A fit spline with only an end direction leaves its start free (natural), as std's opFitSpline: through (0, 0) and
 /// (40, 20) mm on Top, ending along Front's normal (live c2-surf-intro-examples' 3D fit spline 2: 171.648 mm, as
 /// the natural start gives; OCCT's interpolation gave the start a zero derivative, 170.589 mm, and Fill 1 failed

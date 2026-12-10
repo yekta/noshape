@@ -307,8 +307,14 @@ pub fn fit_spline(ev: &mut EvalCtx) -> FResult<()> {
         let mut pts = sample_chain(&chain, 24)?;
         if closed {
             pts.pop();
+            k::make_interpolated_spline(&pts, &[], true)?
+        } else {
+            // The edges' own curves joined exactly (an interpolation through their samples ripples along the lines,
+            // which moves an approximation's knots: live core approx-knots-1210).
+            let joined = k::concat_edges(&chain.iter().map(|(e, _)| e.clone()).collect::<Vec<_>>())?;
+            let joined = if joined.endpoints()?.0.distance(pts[0]) > 1e-7 { joined.reversed()? } else { joined };
+            k::make_bspline_edge(&joined.edge_bspline()?)?
         }
-        k::make_interpolated_spline(&pts, &[], closed)?
     } else {
         let refs = ev.query("vertices");
         let mut pts = Vec::new();
