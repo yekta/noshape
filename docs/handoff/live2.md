@@ -1,42 +1,33 @@
-# live2 handoff (2026-12-09 23:58 UTC): RESUME HERE (full state also in docs/handoff/live.md)
+# live2 handoff (2026-12-10 00:48 UTC): RESUME HERE (full state also in docs/handoff/live.md)
 
 Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /root/live2-scratch/l24 (lanes L2 CDP 9342, L4 CDP 9344).
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Both lanes are idle.
 
-## FRONT OF QUEUE: bool seeds 117 / 897 (REQUESTS "bool 12-09 23:40"; bool's held Shell stack + par gate wait on them)
-- Builders: /root/live2-scratch/aud/seedkit.js (NEAR = nearest entity by evDistance like ours' query_entities near, picks by
-  transient id; sketches convert world points into Onshape's own face frame; region by an inside point; retries 429),
-  s117.js, s897.js. Run: `(cat KIT.js; echo "globalThis.VAR897='asgiven';"; cat s897.js) > s897a.body.js` then
-  `cd /root/live-pw/kern && CDP=9342 PAGEURL=cad.onshape.com KS=/root/live2-scratch/aud/s897a.body.js node nrunpg.mjs`.
-  Our replays (green CLI over MCP, /root/tmp/live/s117/r117.py, r897.py + r897.out: frames, regions, picks, volumes per step).
-  Outputs to live/bool/sweep-117-897-1209/ (run-*.txt, faces-*.txt).
-- Seed 117 DONE in live, not yet reported to bool / REQUESTS:
-  - Ours' Extrude 3 (Remove 24 mm from Plane 1 = Right +6.35) cuts toward -x (8438.99); live with the feature as given
-    (oppositeDirection false) cuts +x: 8533.6276. Variant B = Remove opposite (ours' geometry): 8439.0000, Extrude 4 9753.1975
-    (ours 9753.1876).
-  - Shell pick 2 (-18.28,20.546,11.728) is a distance TIE (13.306) between the rim cylinder and the top plane; ours took the top.
-  - Shell 1 (rim JQK r14.35 866.335 mm², 3 loops = closed full turn with the hole's loop; top JUC 646.925, 1 loop):
-    variant B **OK 4278.1381 mm³, 28 faces (8 cyl, 20 plane)**; variant A OK 3905.1722, 28 faces. Both removed faces are open:
-    no wall at r14.35 or z 9.7; only the floor plate's edge strip stays on r14.35 (JVu 258.038, z 0..7.715 with the hole's tube).
-  - Ours candidates: main 4168.47/41, e9ebc846f6 4278.63/44, 96a9c1be43 4280.04/34, 1223 rule 5658.31/37.
-- Seed 897 RUNNING at handoff (background node; 429 throttled twice). Result in run-897asgiven.txt. Ours (green): Extrude 2 (Up to
-  next Add) ERROR, Shell 1 45673.4533/33, Mirror 78928.2657/82, Shell 2 ERROR, Fillet 79034.3960/85, Extrude 5 79537.4625/94.
-  First attempt reached Sketch 5 and found no region at ours' inside point (live's face 5 regions differ): look at run-897asgiven.txt.
-  If live's Extrude 2 changes the part, also run VAR897='noE2'.
-- Then write REQUESTS "Done" + live/bool/sweep-117-897-1209/index.md and tell bool (b94ca62b in roster).
+## /featurescript answers 429 for the account since 12-09 23:59 (still at 00:42). Ping: ~/tmp/live/fsping2.js via nrunpg (CDP 9344)
+Lead order 00:3x: don't wait. Use the UI or REST GET/POST (no FS) and ping every ~5 min. FS-free recipes:
+- Edge direction: tessellatededges?partId=<id> (per part from GET /api/parts/...). The point order IS evEdgeTangentLine's
+  direction (checked on hunting-knife's 6 edges). Rollback: copy the doc (POST /documents/<d>/workspaces/<w>/copy) and
+  delete the features after the bar. rollbackBarIndex is ignored by GET endpoints. Kit: /root/live2-scratch/aud/core1210/copykit.js
+  (COPYAT, TE).
+- B-spline poles and knots: STEP export via translations (core1210/stepkit.js, parser core1210/py/stepbs.py + dev.py for
+  deviations); sketch geometry via GET /sketches?includeGeometry=true.
+- Seed builds: /root/live2-scratch/aud/seednofs.js (QC = qClosestTo picks, regions = qContainsPoint, frames from /sketches
+  transformMatrix; SKETCH2), e.g. s897r.js.
 
-## Done this session (queued; told)
-- B582 dr582-balloon-three-picks (46353739, skasm told): Callout panel stays open ~650 s through 3 picks/placements and idle
-  gaps, closes only on Escape; leaders snap to edge midpoints (ModeMid); numbers follow the part (1, 2, 1).
-- B581 tarc581-* 5 takes (psui told; live/psui/tarc-start-1209/index.md): E lights in an 8 px SQUARE (pixel centres within 8 px
-  on both axes); click / press-drag start the arc at E wherever E or the line is lit (inward line from 8 px), nowhere else.
-- B583 tc583-circle-rim-past-line-end (d44ee0a1, REQUESTS skasm 23:21 ticked; skasm NOT yet told): TANGENT at 5-40 mm past
-  the end with the rim click on the extension; at 1.9 mm the end point wins (COINCIDENT); cg573 s29's rim click is ~50 px off
-  the extension, hence no TANGENT. Tell skasm.
-- core loft knots (REQUESTS core 23:14 ticked, core told; live/core/hk-loft-knots-1209.json): vertex knots are profile joints;
-  joints 0.4674/0.5326 (jump 0.166 /mm) get none; a guides-off copy offered.
+## Done 12-10 (REQUESTS ticked; told)
+- bool seeds 117 + 897 (bool told; live/bool/sweep-117-897-1209/index.md). 117: Shell 4278.1381/28 (ours' Remove direction).
+  897: Extrude 1-4 equal ours; Shell 1 45640.2075/18 (6 cylinders, 12 planes) vs ours 45673.45/33; live's Mirror PART defaults
+  to NEW (two bodies; ours merges); Shell 2 OK 66771.29; Fillet + Extrude 5 ERROR.
+- core 12-09 23:59 revolve edge dirs (live/core/revolve-edge-dirs-1209/): live's JGd runs top -> bottom like ours. Relayed via the
+  lead (core was over 200k).
+- core 12-10 00:0x approx poles (live/core/approx-poles-1210/): Edit curve 2 d3 6 poles (deviation 0.404 mm); cov2 Curve 5 d3 15 poles
+  (0.0124 mm); both at the pole cap.
+- skasm told s29 (tc583, d44ee0a1). B581/B582 done earlier (psui/skasm told).
 
+## Next
+- Take the next REQUESTS rows that need only the UI or REST (lead 00:3x). Delete the scratch studio "bool sweep 897 asgiven"
+  and the 117 A/B studios in scratch doc 1d70931a6c3412ae5a4ec58a when bool needs nothing more from them.
 ## Landed / queued since 752a6bf377
 - 4d4626f264 B578-B580 (11 takes, qa + psui told): Fillet keeps preselected faces/edges, drops vertices and edge points (the earlier
   "edge dropped" was an Edge point); hover in dialogs = boundary lines #ffc685, field items change nothing, focus and Measure change
