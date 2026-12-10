@@ -10639,6 +10639,32 @@ TopoDS_Shape in_front_of(const TopoDS_Shape& s, const gp_Pln& pl, const gp_Dir& 
   return single_solid(cm.Shape());
 }
 
+// `s` less what lies behind cylinder `cy` seen along `n` at `p` on it, as in_front_of.
+TopoDS_Shape in_front_of(const TopoDS_Shape& s, const gp_Cylinder& cy, const gp_Pnt& p, const gp_Dir& n, SourceMap& sources)
+{
+  Bnd_Box b;
+  BRepBndLib::Add(s, b);
+  if (b.IsVoid())
+    return s;
+  const gp_Ax1 ax = cy.Axis();
+  const double l = 2 * (b.CornerMin().Distance(b.CornerMax()) + ax.Location().Distance(b.CornerMin()));
+  const TopoDS_Shape core = BRepPrimAPI_MakeCylinder(gp_Ax2(ax.Location().Translated(gp_Vec(ax.Direction()) * -l), ax.Direction()), cy.Radius(), 2 * l).Shape();
+  const gp_Vec op(ax.Location(), p), a(ax.Direction());
+  const auto done = [&](BRepAlgoAPI_BooleanOperation& bo) {
+    if (!bo.IsDone() || solid_count(bo.Shape()) != 1)
+      return s;
+    pass_sources(s, bo, sources);
+    return single_solid(bo.Shape());
+  };
+  if (gp_Vec(n).Dot(op - a * op.Dot(a)) > 0)
+  {
+    BRepAlgoAPI_Cut cu(s, core);
+    return done(cu);
+  }
+  BRepAlgoAPI_Common cm(s, core);
+  return done(cm);
+}
+
 // A kept cylinder `f` meeting removed plane `g` along convex edge `e`, a line of its axis, inward: the wall runs on
 // round the cylinder up to that plane (live 2732: the inner wall one face up to the opening), not along the tangent
 // (a filler's flat strip, 4.27 mm2 there). The angle past `e` to run on by, toward `side` (+1: increasing u); none
@@ -10673,6 +10699,76 @@ std::optional<std::pair<double, double>> round_run_on(const TopoDS_Edge& e, cons
   ElSLib::Parameters(cy, E, ue, ve);
   ElSLib::Parameters(cy, E.Translated(u * (1e-3 * r)), u2, v2);
   return std::make_pair(std::remainder(u2 - ue, 2 * M_PI) > 0 ? 1.0 : -1.0, std::min(M_PI / 2, 3 * (a + std::abs(d)) / std::min(r, rb)));
+}
+
+// Piece `p` of kept cylinder `f` (slab `s`) whose edges on removed faces are all on curved ones and lie, along its
+// axis, wholly past its kept edges (a hole or boss through a round opening): its slab run on along the axis past that
+// end, so the wall reaches the opening's own surface, as live's (seed 117's r 1.54 hole through the rim: its slab's
+// ruled end left a B-spline and the wall short of the rim). `s` itself otherwise.
+TopoDS_Shape run_on_past_curved_opening(const TopoDS_Face& p, const TopoDS_Face& f, const TopoDS_Shape& s, double d, const ShapeAncMap& ef,
+                                        const ShapeIMap& rm, SourceMap& sources)
+{
+  const BRepAdaptor_Surface ps(p, false);
+  if (ps.GetType() != GeomAbs_Cylinder)
+    return s;
+  const gp_Cylinder cy = ps.Cylinder();
+  const gp_Vec      z(cy.Axis().Direction());
+  const auto        v_of = [&](const gp_Pnt& q) { return gp_Vec(cy.Location(), q).Dot(z); };
+  // (The edges of `f`, less its seam: a split closed face's pieces have new ones.)
+  double u0, u1, v0, v1;
+  BRepTools::UVBounds(p, u0, u1, v0, v1);
+  double rlo = 1e300, rhi = -1e300, klo = 1e300, khi = -1e300;
+  std::vector<std::pair<TopoDS_Face, gp_Pnt>> openings;
+  for (TopExp_Explorer x(f, TopAbs_EDGE); x.More(); x.Next())
+  {
+    const TopoDS_Edge& e  = TopoDS::Edge(x.Current());
+    const int          ei = ef.FindIndex(e);
+    if (ei == 0 || BRep_Tool::Degenerated(e) || BRep_Tool::IsClosed(e, f))
+      continue;
+    bool removed = false;
+    for (ShapeList::Iterator it(ef(ei)); it.More(); it.Next())
+      if (!it.Value().IsSame(f) && rm.Contains(it.Value()))
+      {
+        if (BRepAdaptor_Surface(TopoDS::Face(it.Value()), false).GetType() != GeomAbs_Cylinder)
+          return s;
+        removed = true;
+        BRepAdaptor_Curve m(e);
+        openings.emplace_back(TopoDS::Face(it.Value()), m.Value((m.FirstParameter() + m.LastParameter()) / 2));
+      }
+    BRepAdaptor_Curve c(e);
+    for (int k = 0; k <= 8; ++k)
+    {
+      const double v  = v_of(c.Value(c.FirstParameter() + (c.LastParameter() - c.FirstParameter()) * k / 8));
+      double&      lo = removed ? rlo : klo;
+      double&      hi = removed ? rhi : khi;
+      lo = std::min(lo, v);
+      hi = std::max(hi, v);
+    }
+  }
+  const bool open0 = rlo <= rhi && rhi < klo, open1 = rlo <= rhi && rlo > khi;
+  if (open0 == open1)
+    return s;
+  // (A band of the surface past the opening only, up to midway to the kept edges: `p` can have windows nearer them.)
+  const double m = 4 * std::abs(d);
+  TopoDS_Face  band = BRepBuilderAPI_MakeFace(cy, u0, u1, open0 ? std::min(v0, rlo) - m : (khi + rlo) / 2, open1 ? std::max(v1, rhi) + m : (rhi + klo) / 2).Face();
+  band.Orientation(p.Orientation());
+  TopoDS_Shape r = slab(band, d, f, sources);
+  // (Less what lies past each opening's surface: the run on stops at it.)
+  for (const auto& [g, q] : openings)
+    if (!r.IsNull())
+      r = in_front_of(r, BRepAdaptor_Surface(g, false).Cylinder(), q, normal_at(g, q).Reversed(), sources);
+  if (!r.IsNull())
+  {
+    BRepAlgoAPI_Fuse fu(s, r);
+    if (!fu.IsDone() || solid_count(fu.Shape()) != 1)
+      return s;
+    pass_sources(s, fu, sources);
+    pass_sources(r, fu, sources);
+    r = single_solid(fu.Shape());
+  }
+  if (std::getenv("NOSHAPE_SHELL_DEBUG"))
+    std::fprintf(stderr, "slabs: run on past a round opening: %s\n", r.IsNull() ? "failed" : "ok");
+  return r.IsNull() ? s : r;
 }
 
 // Piece `p` of kept cylinder `f` (slab `s`) run on round past its edges along removed planes (`round_run_on`): the
@@ -11165,6 +11261,7 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       if (!s.IsNull() && sign < 0)
         try
         {
+          s = run_on_past_curved_opening(p, f, s, d, ef, rm, sources);
           s = run_on_round(p, f, s, d, ef, rm, size, sources, ran_round);
         }
         catch (const Standard_Failure&)
@@ -11335,13 +11432,15 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
         gp_Pnt E;
         gp_Vec T;
         c.D1(0.5 * (c.FirstParameter() + c.LastParameter()), E, T);
-        if (ga.GetType() == GeomAbs_Plane && T.Magnitude() > 1e-12 &&
+        if ((ga.GetType() == GeomAbs_Plane || ga.GetType() == GeomAbs_Cylinder) && T.Magnitude() > 1e-12 &&
             gp_Vec(normal_at(kf, E)).Crossed(T.Normalized() * edge_sense(e, kf)).Dot(gp_Vec(normal_at(g, E))) > 0)
         {
           // (Within the kept face's offset where that works: not on Shell 5's.)
           if (const TopoDS_Shape w = within_offsets(fill, {kf}, d, 8 * std::abs(d), src); !w.IsNull())
             fill = w;
-          fill = in_front_of(fill, ga.Plane(), outward_of_plane(g, ga.Plane()), src);
+          // (A removed cylinder trims it too: sweep seed 897's hole along the block's side, live's wall up to it.)
+          fill = ga.GetType() == GeomAbs_Plane ? in_front_of(fill, ga.Plane(), outward_of_plane(g, ga.Plane()), src)
+                                               : in_front_of(fill, ga.Cylinder(), E, normal_at(g, E), src);
         }
       }
     }
