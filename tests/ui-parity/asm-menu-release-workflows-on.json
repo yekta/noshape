@@ -1,0 +1,54 @@
+{
+ "name": "asm-menu-release-workflows-on",
+ "about": "two-blocks assembly, managed workflows on (recorded on a second account's Professional trial; the main account's Pro shows no Release… here): the top row menu › Release… opens \"Create Release candidate\" (Release name *, Release notes *, Approvers, Observers); Cancel",
+ "area": "assembly",
+ "source": "live2 12-10 coverage batch 1",
+ "start": "two-blocks",
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "start two-blocks asm"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "menu"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Release…"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b35/js/deep.js"
+  },
+  {
+   "do": "shot",
+   "name": "dialog"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  }
+ ]
+}
