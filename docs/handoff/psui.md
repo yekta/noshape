@@ -48,9 +48,16 @@ docs/DECISIONS.md (read first; it wins over anything here).
   test ps_audit s_opens_the_shortcut_toolbar_in_fillet_and_one_escape_closes_both. Green on ymini2 (scene 409, sketch
   53, part-studio 1047). Fail -> fix forward.
 - live2 batch 587 (live/psui/pick-square-1210/, psui 12-10 top3): slanted line / circle centre / arc end agree with the
-  square; Tangent arc from an arc's lit curve starts at its end (ours: nearer end). TO CHECK: Line tool snap lands on E to
-  7 px (k 8+ lands off); once on E, E stays lit to 12+ px on x/y (8/8 diagonal) but a click there only ALIGNS (x = E.x or
-  y = 0), never Coincident. Compare ours (inference INFERENCE_PX 7.5 box; the woken-point alignment) and test.
+  square; Tangent arc from an arc's lit curve starts at its end (ours: nearer end).
+- NEXT (P0 feel): Line tool per 587 p1a/p1b.json (summarise with python: walks[dir][out|in][k] = lit ids, clicks[dir k]
+  = pre-lit + line p0/d0E mm, 4.076 px/mm, E page (1228.62, 519.06)). Live's "E lit" in the Line tool = E in the current
+  INFERENCE: a fresh jump to +x 8 lights IB (not E), +y 8 nothing; k 7 lit and the click lands ON E; k 8-10 land off E
+  at the pixel centre, aligned (y = 0 / x = E.x). Walking out from E (woken) E stays lit to 12 on +x / +y (its H / V
+  alignment), the +x+y diagonal lets go at 8 (7.88, 7.56 px). Mid-shape (p1b) the same. Ours: Line-tool hover goes
+  through sketch_hover_id (GPU pick held to in_sketch_reach = the 16 px square, so a fresh +x 8 lights E: 1 px too far,
+  as the old 10 px circle did). Likely fix: with a drawing tool other than Tangent arc's start, a sketch POINT lights
+  only while the inference uses it (snap or alignment with the woken point), not by the pick square. Test as
+  sketch_hover a_lines_end_lights_and_starts_a_tangent_arc_in_its_8_px_square (GPU pointer walk + fresh jumps).
 - THEN: once core's 695951d9 (loft cone) lands, replay es233-loft3-face s38 on vibex9 to close MENUS-399-416 (Section
   view offered there; lead 12-09 23:3x).
 - After lands: replay vt469-value-commit-keys, B557, pref434, vs418/dg393, ad401/ad404, dc574 + dc577, hd579-* (live2's
