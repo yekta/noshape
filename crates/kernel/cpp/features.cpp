@@ -103,6 +103,7 @@
 #include <Geom_ToroidalSurface.hxx>
 #include <GeomLProp_SLProps.hxx>
 #include <GeomConvert_ApproxCurve.hxx>
+#include <GeomFill_Generator.hxx>
 #include <Geom_BSplineCurve.hxx>
 #include <Geom_BezierCurve.hxx>
 #include <Geom_BSplineSurface.hxx>
@@ -16056,6 +16057,123 @@ std::optional<TopoDS_Face> fair_g1_fill(const std::vector<TopoDS_Edge>& edges, c
   }
 }
 
+// A four-sided G0 fill with two opposite straight sides: the ruled surface between the other two, each in its own
+// parameter, which is its Coons patch (live's FILL-ALGO A, four lines: bilinear; B, an arc opposite a line: d3 x 1, the
+// arc a C1 cubic of 16 spans). Null for any other boundary (live's plate: a curved quad, c2-surf-intro-examples' Fill 1).
+static occ::handle<Geom_BSplineSurface> ruled_g0_fill(const OcShapeList& edges)
+{
+  if (edges.items.size() != 4)
+    return nullptr;
+  Bnd_Box box;
+  for (const auto& e : edges.items)
+    BRepBndLib::Add(e, box);
+  const double size = box.IsVoid() ? 1.0 : std::sqrt(box.SquareExtent());
+  const double tol  = 1e-7 * size;
+  // The loop: edge order[k], reversed or not, running from corner k to corner k + 1.
+  std::vector<TopoDS_Edge> es;
+  for (const auto& e : edges.items)
+    es.push_back(as_edge(e, "fill boundary edge"));
+  auto ends = [&](size_t i, bool r) {
+    BRepAdaptor_Curve c(es[i]);
+    const gp_Pnt a = c.Value(c.FirstParameter()), b = c.Value(c.LastParameter());
+    return r ? std::make_pair(b, a) : std::make_pair(a, b);
+  };
+  std::vector<size_t> order{0};
+  std::vector<bool>   rev{false};
+  std::vector<bool>   used{true, false, false, false};
+  for (int k = 1; k < 4; ++k)
+  {
+    const gp_Pnt tail = ends(order.back(), rev.back()).second;
+    bool         found = false;
+    for (size_t i = 0; i < 4 && !found; ++i)
+      for (const bool r : {false, true})
+        if (!found && !used[i] && ends(i, r).first.Distance(tail) < 1e3 * tol)
+          order.push_back(i), rev.push_back(r), used[i] = true, found = true;
+    if (!found)
+      return nullptr;
+  }
+  if (ends(order.back(), rev.back()).second.Distance(ends(0, false).first) > 1e3 * tol)
+    return nullptr;
+  auto straight = [&](size_t k) {
+    BRepAdaptor_Curve c(es[order[k]]);
+    const gp_Pnt      a = c.Value(c.FirstParameter()), b = c.Value(c.LastParameter());
+    if (a.Distance(b) < 1e3 * tol)
+      return false;
+    const gp_Lin l(a, gp_Dir(gp_Vec(a, b)));
+    for (int i = 1; i < 32; ++i)
+      if (l.Distance(c.Value(c.FirstParameter() + (c.LastParameter() - c.FirstParameter()) * i / 32.0)) > tol)
+        return false;
+    return true;
+  };
+  // The rails: sides 0 and 2 (between straight sides 1 and 3), or 1 and 3; both run from the same straight side.
+  const size_t r0 = straight(1) && straight(3) ? 0 : (straight(0) && straight(2) ? 1 : 4);
+  if (r0 == 4)
+    return nullptr;
+  auto rail = [&](size_t k, bool backward) -> occ::handle<Geom_BSplineCurve> {
+    const TopoDS_Edge& e = es[order[k]];
+    occ::handle<Geom_BSplineCurve> bs;
+    if (straight(k))
+    {
+      const auto [a, b] = ends(order[k], false);
+      NCollection_Array1<gp_Pnt> poles(1, 2);
+      NCollection_Array1<double> knots(1, 2);
+      NCollection_Array1<int>    mults(1, 2);
+      poles(1) = a, poles(2) = b, knots(1) = 0, knots(2) = 1, mults(1) = mults(2) = 2;
+      bs = new Geom_BSplineCurve(poles, knots, mults, 1);
+    }
+    else
+    {
+      double                        a, b;
+      TopLoc_Location               loc;
+      const occ::handle<Geom_Curve> c = BRep_Tool::Curve(e, loc, a, b);
+      if (c.IsNull())
+        return nullptr;
+      occ::handle<Geom_Curve> t = new Geom_TrimmedCurve(occ::down_cast<Geom_Curve>(c->Transformed(loc.Transformation())), a, b);
+      bs = GeomConvert::CurveToBSplineCurve(t);
+      if (bs.IsNull() || bs->IsRational())
+      {
+        // In the curve's own parameter (an arc's angle), as live's 16-span C1 cubic: Hermite through 17 even steps.
+        const BRepAdaptor_Curve    ad(e);
+        const int                  spans = 16;
+        const double               t0 = ad.FirstParameter(), dt = (ad.LastParameter() - t0) / spans;
+        NCollection_Array1<gp_Pnt> poles(1, 2 * spans + 2);
+        NCollection_Array1<double> knots(1, spans + 1);
+        NCollection_Array1<int>    mults(1, spans + 1);
+        for (int i = 0; i <= spans; ++i)
+        {
+          gp_Pnt p;
+          gp_Vec d;
+          ad.D1(t0 + i * dt, p, d);
+          d *= dt / 3;
+          poles(2 * i + 1) = i == 0 ? p : p.Translated(-d);
+          poles(2 * i + 2) = i == spans ? p : p.Translated(d);
+          knots(i + 1) = double(i) / spans;
+          mults(i + 1) = i == 0 || i == spans ? 4 : 2;
+        }
+        bs = new Geom_BSplineCurve(poles, knots, mults, 3);
+      }
+    }
+    if (rev[k] != backward)
+      bs->Reverse();
+    return bs;
+  };
+  const occ::handle<Geom_BSplineCurve> c0 = rail(r0, false), c1 = rail(r0 + 2, true);
+  if (c0.IsNull() || c1.IsNull())
+    return nullptr;
+  try
+  {
+    GeomFill_Generator gen;
+    gen.AddCurve(c0);
+    gen.AddCurve(c1);
+    gen.Perform(Precision::PConfusion());
+    return occ::down_cast<Geom_BSplineSurface>(gen.Surface());
+  }
+  catch (const Standard_Failure&)
+  {
+    return nullptr;
+  }
+}
+
 OpOut op_fill(const OcShapeList& edges, const OcShapeList& supports,
               rust::Slice<const int32_t> orders, rust::Slice<const double> points,
               const OcShapeList& guides)
@@ -16121,6 +16239,16 @@ OpOut op_fill(const OcShapeList& edges, const OcShapeList& supports,
     std::vector<TopoDS_Shape> args(edges.items.begin(), edges.items.end());
     return make_result(args, mf.Face(), nullptr);
   }
+  if (guides.items.empty() && points.empty() && std::all_of(orders.begin(), orders.end(), [](int32_t o) { return o == 0; }))
+    if (const occ::handle<Geom_BSplineSurface> surf = ruled_g0_fill(edges); !surf.IsNull())
+    {
+      BRepBuilderAPI_MakeFace mf(surf, Precision::Confusion());
+      if (mf.IsDone())
+      {
+        std::vector<TopoDS_Shape> args(edges.items.begin(), edges.items.end());
+        return make_result(args, mf.Face(), nullptr);
+      }
+    }
   // Through, tangent or curvature continuous on every edge, nothing else (Onshape's G1 fill of a setback corner, its G2
   // fill of c2-body-draft-naming's corner): Parasolid's fill.
   if (guides.items.empty() && points.empty() && supports.items.size() == edges.items.size() && !legacy_rim_seams()

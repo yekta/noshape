@@ -587,3 +587,23 @@ fn a_coons_patch_with_arc_sides_runs_them_by_angle_as_live() {
     assert_eq!(r.shape.faces().len(), 1);
     assert!((area(&r.shape) * 1e6 - 3089.624).abs() < 0.01, "{}", area(&r.shape) * 1e6);
 }
+
+/// A four-sided G0 fill with two opposite straight sides is its Coons patch, the ruled surface between the other two, as
+/// live's (live/core/fill-algo-1210): A, a twisted quad of lines, the bilinear z = 40 uv (10514.989 mm²); B, its y 0 side
+/// an arc through (50, 0, 30), ruled from the arc to the opposite line (11112.281 mm², live's arc a 16-span cubic). T1.
+#[test]
+fn a_g0_fill_between_two_straight_sides_is_ruled_as_live() {
+    let mm = |x: f64, y: f64, z: f64| DVec3::new(x, y, z) * 1e-3;
+    for (arc, want, mid) in [(false, 10514.989, mm(50.0, 50.0, 10.0)), (true, 11112.281, mm(50.0, 50.0, 25.0))] {
+        let first = if arc { make_arc_3pts(mm(0.0, 0.0, 0.0), mm(50.0, 0.0, 30.0), mm(100.0, 0.0, 0.0)) } else { make_line(mm(0.0, 0.0, 0.0), mm(100.0, 0.0, 0.0)) };
+        let edges = [first.unwrap(), make_line(mm(100.0, 0.0, 0.0), mm(100.0, 100.0, 40.0)).unwrap(), make_line(mm(100.0, 100.0, 40.0), mm(0.0, 100.0, 0.0)).unwrap(), make_line(mm(0.0, 100.0, 0.0), mm(0.0, 0.0, 0.0)).unwrap()];
+        let boundary: Vec<FillEdge> = edges.into_iter().map(|edge| FillEdge { edge, support: None, continuity: Continuity::Position }).collect();
+        let f = fill_surface(&boundary, &[]).unwrap().shape.faces()[0].clone();
+        let a = f.area().unwrap() * 1e6;
+        assert!((a - want).abs() < 0.01, "arc {arc}: {a} mm², live {want}");
+        assert!(f.project_point(mid).unwrap().distance < 1e-9, "arc {arc}");
+        if !arc {
+            assert!(matches!(f.face_surface(), Ok(Surface::BSpline { u_degree: 1, v_degree: 1, .. })), "{:?}", f.face_surface());
+        }
+    }
+}
