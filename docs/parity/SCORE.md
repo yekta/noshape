@@ -126,6 +126,10 @@ feature-menu-edit / remove-expression step 7 and appearance-face-row-remove step
 disagree), sketch-row-copy-paste-onto-front (live's recorder's owner), dialog-number-rclick-menu (live runner),
 mirror-face-type (a live DOM detail).
 
+skasm 12-10 17:26: the replay walks the pointer in 10 px steps between button-up moves, as live's 12-08.10 recorder
+did (A/B over every take, before/after on one binary). Flips to match, all sketch: sk550-trim-wide-drag, cp465p-as-is,
+cp465p-hover-1500-900, cp465p-hover-963-300. No flips to fail (ec499-line s15 once, then 4 of 4 reruns match both ways).
+
 ## Parity index (qa, daily; docs/parity/INDEX.md, `tools/parity/index.py` over one suite run)
 
 | date | green | index | part studio geometry | part studio + sketch interaction | assembly results | assembly interaction | drawing interaction | drawing export | data exchange | speed against Onshape | feature studio | variable studio | versions / history / release | documents / tabs / start / preferences |
