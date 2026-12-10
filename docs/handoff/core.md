@@ -1,25 +1,29 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-10 05:30). LANDS: THIN-LOFT-TANGENT QUEUED 68c16d65 (carries LOFT-THIRDS a473ed0c): without Trim
- ends a thin loft's walls continue past the creases along the profiles' end tangents (shell.cpp RuledFace.tangent_past);
- engine (b) 1368.568 vs live 1368.571, (c) 2000.006 vs 2000.250; Mac A/B 2503 = 2503, Part 41 area 4127.412 vs 4127.427.
- REVOLVE-EDGE-DIRECTIONS QUEUED 8cfc2d3c: live2's live/core/revolve-copy-dirs-1210 + the pipe. The
- pipe "contradiction" was the chain: its Revolve 1 profile is 3 curves (QN0 picked first, SSkv, HJZM); live orients a
- surface chain the way its FIRST pick runs, so HJZM runs bottom->top. revolve.rs live_edge_directions: copies along
- drawn ways (solids: each sketch curve as drawn, drawn_way by the curve's parameter; surfaces: chain_ways from the
- first pick), solid arcs about the axis reversed (run back from the end copy); ScopeRule 22 /
- legacy_revolve_edge_directions for studios saved before. T1 features_b::a_revolves_edges_run_as_its_profile_was_drawn.
- Mac A/B 2503 -> 2509/2681 (pipe 11 -> 17, Bridging curve - Top fixed; next diff there: Boundary surface - Top INFO).
- APPROX-KNOTS QUEUED c417306a: live2's live/core/approx-knots-1210.
- evaluate.rs least_squares_bspline: knots equal steps of weight 1 + 1.148 (turn/turn_max)^0.75 over chord-length
- params (discrete turning per sample); chain knots within 0.02 mm of live, cov2 Curve 2 0.3987/0.6761 vs live
- 0.4033/0.6757 (was 0.330/0.665); deviation = distance from the curve (Newton foot); pole count scanned UP from the
- fewest (deviation isn't monotonic: 8 poles 0.087, 9 0.116 = live's 8 at tol 0.1). T1 custom
- approximate_spline_knots_crowd_onto_curves_as_live; engine cc87 band 1.5e-5 (corner weighting in live unknown).
- Mac A/B 2509 -> 2511/2681: cov-edit-curve 6 -> 8/8; cov2 Fit spline Curve 5 box y -0.012 vs live -0.0078 (was
- -0.0137): our joint knots 0.019 mm off (discrete turning at the joint samples); try the exact per-edge weights there.
- NEXT: REST of group 3 (Mac g3 12-10: 178/202), groups 4, 6; pipe Boundary surface - Top.
- Kept worktrees: core-g3, core-mac, core-hd, core-cone, core-ld. core-mac probes (never land): shell NOSHAPE_TMP_EXT
- saved as .shell-probe.cpp; revolve NOSHAPE_TMP_REVLEGACY toggle; .svt.sh/.rvd.sh/.akn.sh A/B scripts.
+RESUME HERE (12-10 07:03). LANDS: QUEUED 9cd8b602 = THIN-LOFT-TANGENT 68c16d65 + REVOLVE-EDGE-DIRECTIONS 8cfc2d3c +
+ APPROX-KNOTS c417306a (details: archive/core.md "12-10 morning") + SEAM-WALL ce86e9a1cf (common.cpp shown_topology: an
+ open edge between two freeform faces of one surface type meeting smoothly, both ends where other faces' seams end, joins
+ them like a seam; T1 kernel boolean_groups::a_thickened_walls_side_shows_no_cut_where_the_seam_was; first version hid
+ pipeflange-steven Fillet 2's torus/plane edge, hence the type rule) + PARITY 9d693c7ab9 (qContainsPoint of
+ qAllModifiableSolidBodies = the solid whose box holds the point; LiveScatter Enclose 1 73908.187264/73907.856101).
+ Clean Mac A/B (core-mac .sv3.sh, logs ~/noshape-host/tmp/core/sv3-{new,base}.log): 2520 -> 2524/2681, 153 -> 155
+ docs (cpcurves 24/24, projected-curve-enclose 11/11), no drops.
+ WAITING ON live2: LOFT-MID-KNOT (REQUESTS 06:00, live/core/loft-mid-knot-1210/): surf-intro Loft 1 differs ONLY in the
+ 3-profile middle v knot: live 0.666252824, ours 0.6549 (features.cpp natural_loft chord = mean row distance); with
+ live's knot our 4 faces = live's to 0.02 mm2 (core-scratch/py/sisk.py). Tried and ruled out: centres, centroids, box
+ centres, vertex averages, arc-matched, nearest-point, column arc lengths, every vertex triple (first vertex 0.666362
+ is closest). FILL-ALGO (REQUESTS 07:00, after the knot): live's G0 Fill (surf-intro-examples Fill 1) is a plate-like
+ untrimmed surface (28581 untrimmed, face 23827) ~16 mm off both a Coons patch and a TPS of its boundary at the middle
+ (core-scratch/py/tps.py, stepcurves.py); ours (OCCT plate) 22911. All 4 group-4 Fills wait on it.
+ PARKED: singularities Loft 3 Match curvature: live's surface is a different exact quintic construction, not a G2 term
+ on the tangent one (core-scratch/sing3-findings-1210.md). Replace face 1: OCCT leaves sphere/torus x R508-cylinder
+ intersections as B-splines, Parasolid circles/ellipses (needs curve recognition). flex PCB: sheet metal (pcbEnd.fs).
+ Offset surface 2: 1.1 in offset of a freeform face, ours 21421.88 vs 21432.05 (3.7 mm2 under the band), not looked at.
+ NEXT: transform Part 42 (Loft thin flip wall, probe core-g3 .fp9.sh on vibex9, ~/tmp/core/fp.log) and Part 45; isocline
+ closed composite: live's fetch lists the 2 member solids (consumed, no names) + 2 curves and no composite, ours lists
+ only the curves (parity part listing of closed composites). loft-guide Sweep 1 6.175367 vs pinned 6.175627: same on
+ every Mac run since; check Linux before re-pinning.
+ Kept worktrees: core-g3 (probe, at 9d693c7ab9 + regen_profile probe), core-mac (probe at c417306a + new files, .sv3.sh,
+ .ab-{base,new}/), core-hd, core-cone, core-ld (the queued stack).
  OPEN: (2) live2's 3D-path sweep surface (REQUESTS 12-06 07:29, MANUALBLEND-SWEEP1-FIT follow-up): cpcurves Sweep 6, circle along
  a cubic Bezier: rational bicubic 7 x 30, u = exact circle, v = C1 Hermite with knots doubled every 1/16 up to .75 then
  .875 (14 spans), v runs AGAINST the path; data live/core/sweep-3dpath-surface-1206/ (sweep6.json). (3) live2 captures

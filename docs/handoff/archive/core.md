@@ -6062,3 +6062,26 @@ EARLIER (12-08 19:45 UTC). LANDED today: 5228bc8d55 (Fillet 3 corner cells, Mac 
   NEXT: a real corner rule: per zone near the joint, mat(18) only -> A's round, mat(19) only -> B's, both -> both cut
   (A ext n B ext), with run-ons only valid up to the axes' crossing P; or a tangency check in tangency_ball so the
   rolling-ball path runs (risky). PARKED by the lead 12-09 (TICKETS 3.7-JOINT-SLIVERS).
+
+## 12-10 morning (moved from the handoff 07:03)
+RESUME HERE (12-10 05:30). LANDS: THIN-LOFT-TANGENT QUEUED 68c16d65 (carries LOFT-THIRDS a473ed0c): without Trim
+ ends a thin loft's walls continue past the creases along the profiles' end tangents (shell.cpp RuledFace.tangent_past);
+ engine (b) 1368.568 vs live 1368.571, (c) 2000.006 vs 2000.250; Mac A/B 2503 = 2503, Part 41 area 4127.412 vs 4127.427.
+ REVOLVE-EDGE-DIRECTIONS QUEUED 8cfc2d3c: live2's live/core/revolve-copy-dirs-1210 + the pipe. The
+ pipe "contradiction" was the chain: its Revolve 1 profile is 3 curves (QN0 picked first, SSkv, HJZM); live orients a
+ surface chain the way its FIRST pick runs, so HJZM runs bottom->top. revolve.rs live_edge_directions: copies along
+ drawn ways (solids: each sketch curve as drawn, drawn_way by the curve's parameter; surfaces: chain_ways from the
+ first pick), solid arcs about the axis reversed (run back from the end copy); ScopeRule 22 /
+ legacy_revolve_edge_directions for studios saved before. T1 features_b::a_revolves_edges_run_as_its_profile_was_drawn.
+ Mac A/B 2503 -> 2509/2681 (pipe 11 -> 17, Bridging curve - Top fixed; next diff there: Boundary surface - Top INFO).
+ APPROX-KNOTS QUEUED c417306a: live2's live/core/approx-knots-1210.
+ evaluate.rs least_squares_bspline: knots equal steps of weight 1 + 1.148 (turn/turn_max)^0.75 over chord-length
+ params (discrete turning per sample); chain knots within 0.02 mm of live, cov2 Curve 2 0.3987/0.6761 vs live
+ 0.4033/0.6757 (was 0.330/0.665); deviation = distance from the curve (Newton foot); pole count scanned UP from the
+ fewest (deviation isn't monotonic: 8 poles 0.087, 9 0.116 = live's 8 at tol 0.1). T1 custom
+ approximate_spline_knots_crowd_onto_curves_as_live; engine cc87 band 1.5e-5 (corner weighting in live unknown).
+ Mac A/B 2509 -> 2511/2681: cov-edit-curve 6 -> 8/8; cov2 Fit spline Curve 5 box y -0.012 vs live -0.0078 (was
+ -0.0137): our joint knots 0.019 mm off (discrete turning at the joint samples); try the exact per-edge weights there.
+ NEXT: REST of group 3 (Mac g3 12-10: 178/202), groups 4, 6; pipe Boundary surface - Top.
+ Kept worktrees: core-g3, core-mac, core-hd, core-cone, core-ld. core-mac probes (never land): shell NOSHAPE_TMP_EXT
+ saved as .shell-probe.cpp; revolve NOSHAPE_TMP_REVLEGACY toggle; .svt.sh/.rvd.sh/.akn.sh A/B scripts.
