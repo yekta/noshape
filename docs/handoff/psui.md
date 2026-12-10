@@ -40,7 +40,11 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - NEXT (lead 15:1x): hd579-extrude app probe as soon as vibex9's replay slot frees: s22 click on edge (66, 20, 10) in Extrude's
   faces-only field: live takes the top face JKK (firm at the pixel and +-3 px, live2 face-under-edge-1210 summary.txt); ours
   takes nothing (field keeps 2 faces, New not -> Add). Our pick masks edges NO_PICK (mod.rs ~1888) and picks within a 5 px
-  square (render pick_reaching): find why no face. Dump hover/pick at s22.
+  square (render pick_reaching): find why no face. Dump hover/pick at s22. LEAD (15:2x read): the scenario sets Depth 1 mm,
+  so the New preview's end cap covers block 2's top; our click picks the own cap -> click chain in mod.rs ~3267:
+  hidden=false, so before_held_face_under is skipped; held_face_under needs no current face in front (the cap is) -> None.
+  Likely fix: own-preview target -> try before_held_face_under too (the held face under the cap toggles off, as live s22);
+  check the pixel isn't off the face's own edge (exact ray vs live's 5 px pick square). Probe first, then a GPUI test.
 - THEN: live2's gap3 recordings (17 Part Studio items) as they land: replay, fix or mark.
 - Coverage gaps (live/coverage/universe-gaps-1210.md, 557): by label every row/field exists in our code (script
   /root/psui-scratch/gapcheck.py, gaps-1210.json; freq 1-2 checked against native code): all need recordings, none to build.
