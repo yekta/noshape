@@ -6,10 +6,17 @@ RESUME HERE (12-10 15:09). e87052e0 LANDED. QUEUED e29ea19e (core-dr, 3 commits)
  no drops (511/599, core-scratch/pfl2-new.txt vs pfl-base.txt).
 qa 4a7ea3f872 mf109-sp-spline-r1 / oc125-p1-loop-round-out / -flip: ALL MATCH on green 37fccf8e (my vibex9 replay,
  ~/tmp/core/mf): already fixed, only qa's verify left (lead told 14:4x).
-ISOCLINE (c2-cov2-isocline-query-tag 13/16, Composite part 1): ours lists 2 parts (the 2 curve wires), live 4 (the
- closed composite's 2 member solids, names "", + 2 curves; live2 isocline-list-1210: UI shows Composite parts (1), no
- caret). Our query_parts (crates/ops/src/ops/query.rs ~176) / parity our_parts (parity.rs 9068) drop the composite and
- its members: list the members as live's fetch does.
+ISOCLINE IN PROGRESS (12-10 15:58, core-dr, UNCOMMITTED on e29ea19e's stack): live's row lists a closed
+ composite's member solids (names "") and no composite row; ours dropped the composite -> 2 parts vs live 4. Change:
+ query.rs parts: a closed composite row gets "members" (member_json: name, kind, shown counts, volume/centroid/area/box;
+ description updated -> regen AGENT_API: UPDATE_DOCS=1 cargo test -p noshape-ops --test all coverage::); parity.rs
+ our_parts(t, composites): live row without a composite -> a closed composite becomes its members, an open one dropped
+ (the filter moved from tests/parity.rs ~724); e2e import_composite_part_is_named_after_the_file asserts 2 Solid
+ members, the disc 785.398 mm3 3/2/0. TODO: run that e2e + coverage regen; parity A/B on the 9 composite docs
+ (c2-config-parts-screws, -standoffs, c2-cov2-isocline-query-tag, c2-cov2-transform-...(110/116 base),
+ c2-fan-blade-sweep, c2-gamma-imported, c2-hgr-riser-weldment, c2-surf-workshop-loft (18/18 base),
+ c2-wire-clip-imported): "after" run -> core-scratch/comp-after.out (may have died at compaction: rerun); "before" =
+ same with the ops changes reverted. Land if isocline gains and nothing drops.
 LOFT-T2P decoded so far (py: core-scratch/py/t2psurf.py, t2pfield.py; live/core/loft-knot-rule-1210, loft-t2p-field-1210):
  - Live's column = C1 cubic Hermite FIT of an exact construction over [0,1] (z = h(3v^2-2v^3) exactly; S(u,1) = circle,
   uniform angle; square linear) extended past a smooth (circle) end to E = 1.006 (both ends for circle->circle), knots
