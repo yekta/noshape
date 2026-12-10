@@ -11312,9 +11312,10 @@ fn coincident_lines_by_drawing(sk: &Sketch, c: ConstraintTool, ids: &[EntityId])
     Some(if pinned(new) && !pinned(old) { [new, old] } else { [old, new] })
 }
 
-/// Symmetric on two lines (a lines-only mirror): the second line moves onto the first's mirror image, keeping its
-/// length and direction, its start at the foot of its perpendicular there (live2 mirror-sym-1118; live re-measured
-/// 11-18: B (70, -5)-(85, 15) to (81.538, 2.692)-(67.671, 23.494) for A (30, -10)-(50, 20) about x = 60).
+/// Symmetric on two lines (a lines-only mirror): the second line moves onto the first's mirror image, its midpoint to
+/// the foot of its perpendicular there, its length kept, the way along it nearest its own; an end held elsewhere (a
+/// HORIZONTAL to the Origin) is then moved to by the solve, the other end staying (live batch-1210b cn163 a/b/c: live
+/// holds a drawn line by its midpoint; mirror-sym-1118's API-made line, held by its start, went by its start).
 fn mirror_second_line(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
     if c != ConstraintTool::Symmetric {
         return;
@@ -11331,10 +11332,11 @@ fn mirror_second_line(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
     let (m0, m1) = (mirror(a0), mirror(a1));
     let Some(dir) = (m1 - m0).try_normalize() else { return };
     let dir = if dir.dot(b1 - b0) >= 0.0 { dir } else { -dir };
-    let on = m0 + dir * (b0 - m0).dot(dir);
+    let mid = m0 + dir * ((b0 + b1) * 0.5 - m0).dot(dir);
+    let half = dir * (b1 - b0).length() * 0.5;
     let Some((s, e)) = sk.endpoints(b) else { return };
-    let _ = sk.set_point(s, on);
-    let _ = sk.set_point(e, on + dir * (b1 - b0).length());
+    let _ = sk.set_point(s, mid - half);
+    let _ = sk.set_point(e, mid + half);
 }
 
 /// A text box's corner made coincident with what can't move (a model edge or vertex, a fixed point): the whole box is
@@ -17461,19 +17463,37 @@ mod tests {
         assert!((c0 - b0).length() < 1e-9 && (c1 - b1).length() < 1e-9, "shortening the first leaves the second: {c0} {c1}");
     }
 
-    /// Live re-measured 11-18 (live2's case): B's start goes to the foot of its perpendicular on A's mirrored line.
+    /// Live batch-1210b cn163 (left line (-19.8263, 0)-(-9.9131, 10.0508), axis x = 0): a free right line slides onto
+    /// the mirrored line by its midpoint, its length kept, the way nearest its own (c); one whose start is HORIZONTAL to
+    /// the Origin has its start at (19.8263, 0) and its end where the slide put it (a: 17.9859 -> 17.6226 long; b: 15.6311
+    /// -> 11.4646, through the start).
     #[test]
-    fn symmetric_lines_put_the_seconds_start_at_its_foot_as_live() {
-        let mut sk = Sketch::new();
-        let axis = sk.add_line(v(0.06, -0.05), v(0.06, 0.05));
-        sk.add_constraint(ConstraintKind::Fix { entity: axis }).unwrap();
-        let a = sk.add_line(v(0.03, -0.01), v(0.05, 0.02));
-        let b = sk.add_line(v(0.07, -0.005), v(0.085, 0.015));
-        let ids = [a, b, axis];
-        assert!(apply_constraint(&mut sk, ConstraintTool::Symmetric, &ids).is_ok_and(|n| n == 1));
-        assert!(solve_after_constraint(&mut sk, ConstraintTool::Symmetric, &ids));
-        let Some(Curve2::Line { a: b0, b: b1 }) = sk.curve(b) else { panic!("a line") };
-        assert!((b0 - v(0.081538, 0.002692)).length() < 1e-6 && (b1 - v(0.067671, 0.023494)).length() < 1e-6, "{b0} {b1}");
+    fn symmetric_lines_slide_the_second_by_its_midpoint_as_live() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let cases = [
+            (mm(10.1885, 0.0), mm(20.1017, 15.0074), true, mm(19.8263, 0.0), mm(7.4515, 12.5467)),
+            (mm(15.1451, 0.0), mm(30.0148, -4.8189), true, mm(19.8263, 0.0), mm(27.8769, -8.1624)),
+            (mm(12.1161, 4.2682), mm(28.0872, 8.1233), false, mm(11.0959, 8.8517), mm(22.6331, -2.8458)),
+        ];
+        for (b0, b1, level, want0, want1) in cases {
+            let mut sk = Sketch::new();
+            let axis = sk.add_line(mm(0.0, -9.7755), mm(0.0, 30.1525));
+            sk.add_constraint(ConstraintKind::Fix { entity: axis }).unwrap();
+            let a = sk.add_line(mm(-19.8263, 0.0), mm(-9.9131, 10.0508));
+            sk.add_constraint(ConstraintKind::Fix { entity: a }).unwrap();
+            let b = sk.add_line(b0, b1);
+            if level {
+                let origin = sk.add_point(v(0.0, 0.0));
+                sk.add_constraint(ConstraintKind::Fix { entity: origin }).unwrap();
+                let start = sk.entity(b).and_then(|e| e.point_refs().first().copied()).unwrap();
+                sk.add_constraint(ConstraintKind::Horizontal { a: start, b: Some(origin) }).unwrap();
+            }
+            let ids = [a, b, axis];
+            assert!(apply_constraint(&mut sk, ConstraintTool::Symmetric, &ids).is_ok_and(|n| n == 1));
+            assert!(solve_after_constraint(&mut sk, ConstraintTool::Symmetric, &ids));
+            let Some(Curve2::Line { a: s, b: e }) = sk.curve(b) else { panic!("a line") };
+            assert!((s - want0).length() < 2e-7 && (e - want1).length() < 2e-7, "{b0} {b1}: {s} {e}");
+        }
     }
 
     /// Live cn185-coincident-lines and -rev: Coincident on two lines lays the later-drawn one on the earlier's line
