@@ -32,44 +32,24 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE 12-10 02:17 (Yekta thread; read narrowly; hand off at 180k)
+## RESUME HERE 12-10 03:20 (Yekta thread; read narrowly; hand off at 180k)
 - CRATE TESTS ON THE MACS ONLY (lead): `NOSHAPE_RB_HOST=ymini2` (or ymini) tools/tiers/rb.sh bash -c "$(cat s.sh)";
   vibex9 = app builds + replays only. Before each run `git diff --name-only | xargs touch -c` (rb.sh keeps mtimes).
-- QUEUED a1abc044 (worktree psui, branch psui-dg; folds f174340d + 3bc37a56): B574/B577 double-click, rows 76/77/111/763,
-  row 38 (shown sketch point in the vertex square), Measure closes on a feature dialog, plus:
-  f3c05e0eee tarc581: sketch_mode `in_pixel_square` / `pick_pixel_centre` / `in_point_square` (pixel centre within 8 px
-  per axis; the viewport pointer when it maps onto p, else the click's pixel point unshifted (+0.5, -0.5)); sketch.rs
-  in_sketch_reach + `sketch_reach_pick` (also drawing tools' hover) via `Sketch::pick_on_screen_in`; Tangent arc start
-  `tangent_arc_start` from the UNSNAPPED press (`press_at`): a curve end in the square, else the nearest curve within
-  CURVE_REACH_PX 7.8 -> its nearer end; held snaps on sketch points ignored. Rows 116 + 2021 "=". Test
-  sketch_hover a_lines_end_lights_and_starts_a_tangent_arc_in_its_8_px_square; old test
-  a_click_on_a_line_past_its_ends_reach_takes_the_line now on a level line. a835450f04 ks585: S toolbar also with a
-  feature dialog open, one Escape closes toolbar + dialog (mod.rs Cancel), clamped inside the view (behaviors.rs);
-  test ps_audit s_opens_the_shortcut_toolbar_in_fillet_and_one_escape_closes_both. Green on ymini2 (scene 409, sketch
-  53, part-studio 1047). Fail -> fix forward.
-- live2 batch 587 (live/psui/pick-square-1210/, psui 12-10 top3): slanted line / circle centre / arc end agree with the
-  square; Tangent arc from an arc's lit curve starts at its end (ours: nearer end).
-- NEXT (P0 feel): Line tool per 587 p1a/p1b.json (summarise with python: walks[dir][out|in][k] = lit ids, clicks[dir k]
-  = pre-lit + line p0/d0E mm, 4.076 px/mm, E page (1228.62, 519.06)). Live's "E lit" in the Line tool = E in the current
-  INFERENCE: a fresh jump to +x 8 lights IB (not E), +y 8 nothing; k 7 lit and the click lands ON E; k 8-10 land off E
-  at the pixel centre, aligned (y = 0 / x = E.x). Walking out from E (woken) E stays lit to 12 on +x / +y (its H / V
-  alignment), the +x+y diagonal lets go at 8 (7.88, 7.56 px). Mid-shape (p1b) the same. Ours: Line-tool hover goes
-  through sketch_hover_id (GPU pick held to in_sketch_reach = the 16 px square, so a fresh +x 8 lights E: 1 px too far,
-  as the old 10 px circle did). Likely fix: with a drawing tool other than Tangent arc's start, a sketch POINT lights
-  only while the inference uses it (snap or alignment with the woken point), not by the pick square.
-  IN PROGRESS (UNCOMMITTED in worktree psui, on a835450f04): sketch.rs `points_light_in_square()` (no drawing tool, or
-  Tangent arc before its start) gates the square in `sketch_reach_pick`; in `sketch_hover_id` (before "Nothing of the
-  sketch under the GPU's pick") a drawing tool's point = the one `ed.inference` takes (CoincidentPoint / HorizontalWith /
-  VerticalWith), else a GPU-picked own point gives way (`pick_at_pointer_without`). New GPU test sketch_hover
-  a_line_tools_point_lights_only_while_its_snap_or_alignment_takes_it (log /root/psui-scratch/t-l587b.log) FAILS: (a)
-  walking out on +x / +y E lit to 8 only, not 9-12 (our H / V with E doesn't hold or light past 8: check the inference
-  at k 9-12, HorizontalWith(E) present? woken?); (b) diagonal 8 still lit; (c) fresh jumps to +x 8 / +y 8 light E (live:
-  not; likely our inference aligns with E there: live aligns only with WOKEN points, and leaving to E+(60,60) may unwake;
-  check `self.woken`); (d) the clicks made no line ("started the line None"): the test's click flow (first click, move,
-  second click) didn't create a line: debug that first. The other 34 sketch_hover + sketchtools tests pass with it.
-  If it can't be finished, `git diff > ~/agents/psui-keep/l587.diff` and drop it; a1abc044 doesn't depend on it.
-- THEN: once core's 695951d9 (loft cone) lands, replay es233-loft3-face s38 on vibex9 to close MENUS-399-416 (Section
-  view offered there; lead 12-09 23:3x).
+- QUEUED f6fbbbe3 (worktree psui, branch psui-dg; folds a1abc044 = f174340d + 3bc37a56 + tarc581 + ks585): adds the
+  Line tool point light (live 587 / 590): scene `point_square_px` (8 px with no drawing tool / Tangent arc's start,
+  DRAW_POINT_SQUARE_PX 7.2 with another drawing tool), `square_point_snap` in `infer` (a point lit in the square but
+  outside the 7.5 px snap circle is snapped: infer at the point itself), sketch.rs `acquired_end_past_its_curve` (an
+  acquired end beats its curve lit past that end; walking IN along the line the line lights from 8, as live 590).
+  GPU test sketch_hover a_line_tools_point_lights_only_while_its_snap_or_alignment_takes_it (Top view; walks
+  +x/+y/diag/-x; jumps 7/8 on x, y and diagonal; clicks). Feel row added under row 116. Green on ymini2: scene 409,
+  part-studio lib 1106 (all), sketch_hover/snap/tangent 50. Fail -> fix forward.
+- Test notes: activating the current tool again toggles it to Select; Escape and undo leave the tool (Select).
+  sketch_with's view is iso: view Top for screen = sketch axes. `view.hover` doesn't include ed.acquired (drawn lit
+  when nothing else is hovered, mod.rs ~1663).
+- live2 b590 (live/psui/snap-reach-1210/): Circle and Corner rectangle snap like Line (7 px square, 7/7 diag on E);
+  inward along the line the line from 8 and clicks land on the line. Covered by the above.
+- RUNNING: es233-loft3-face replay on vibex9 (core's cone loft landed as 12399e1ab4): /root/psui-scratch/replay-es233.log
+  (REPLAY-DONE at the end; list ~/agents/psui-keep/list-es233.txt). s38 offering Section view -> close MENUS-399-416.
 - After lands: replay vt469-value-commit-keys, B557, pref434, vs418/dg393, ad401/ad404, dc574 + dc577, hd579-* (live2's
   takes); remembered seeds for B558 and hole452 takes; tick FIELD-ESCAPE-REVERTS-INVALID, CONSTRAINED-SURFACE-PRESELECT;
   REQUESTS "Hole depth not remembered" -> resolved by B569.
