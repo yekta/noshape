@@ -1,10 +1,23 @@
-# live2 handoff (2026-12-10 12:46 UTC): RESUME HERE (full state also in docs/handoff/live.md)
+# live2 handoff (2026-12-10 13:05 UTC): RESUME HERE (full state also in docs/handoff/live.md)
 
 Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /root/live2-scratch/l24 (lanes L2 CDP 9342, L4 CDP 9344).
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NEXT (state 12:46 UTC; reports <=5 lines)
+## NEXT (state 13:05 UTC; reports <=5 lines)
+00000. IN FLIGHT: COVERAGE (lead 12-10 12:5x, approved 13:0x). Worktree 776dfea9 branch live2-cov (free: a66d83b8 landed as 4010a519).
+   Baseline (main 9aebc952, green f805605c; all 7217 scenarios have live/ takes): PS toolbar 76/76, sketch tools 55/55, menu 131/132,
+   shortcut 86/89; assembly 132/135; drawing 178/185; documents/FS/VS/versions 100 %. (coverage.py, coverage_assembly.py,
+   coverage_drawing.py --app /root/green/noshape [--uncovered]; coverage_universe.py <area> for universe/*.json areas.)
+   Steps: (1) batch 1 = the 13 non-cloud gaps: PS menu "Disable imported appearances" (appearance panel, an import's face-colour row
+   menu; appearance.rs:1403), shortcuts General "Open in new tab" (ctrl/cmd click) + "Open in new window" (shift click)
+   (ops/src/shortcuts.rs:383); assembly Hide instances, Release… (template rel-rc-add-items), View normal to section plane (template
+   face-section-view-normal-to-section); drawing Name A→Z / Z→A, Open Feature Studio in linked document, Reset ordinate, Reset to
+   default + Set to last viewed (custom table insert; templates asm-insert-config-*), Show (MBD).
+   (2) tools/ui-parity/universe/part-studio.json + sketch.json FROM LIVE captures (every context-menu row per selection kind, every
+   dialog field/option per feature, toolbar, shortcuts), same format as feature-studio.json (items with category/name/source/via).
+   (3) coverage.py reports PS + sketch against those files (so SCORE shows real coverage). (4) batches of ~10 real gaps, PS + sketch
+   first (sheet metal parked); land each; report before/after numbers to the lead; tell psui / skasm the gap list as each file lands.
 0000. DONE 12:10: capture round 12-10 11:1x (all told, REQUESTS Done lines; pi193 already answered, skipped per lead).
    - core: live/core/loft-knot-rule-1210/ (kr.body.js; poles.txt from ~/tmp/live/kr/poles.py), fill-plate-scale-1210/ (fa.py/grid21.py
      copies), isocline-list-1210/ (ui.body.js; its restore click failed: rollback restored by REST rollbackIndex 16 = end). Then
