@@ -1498,6 +1498,96 @@ fn a_tangent_arc_from_a_line_end_on_the_origin_with_the_pointer(cx: &mut TestApp
     assert!(tangent, "Tangent to the line");
 }
 
+/// Live tarc581 (live2 12-09, Top, a line's end E): with Tangent arc on and in Select, E lights while the centre of the
+/// pixel under the pointer is within 8 px of E on both axes (a 16 px square: k 8 on the diagonal, 11.3 px off, still
+/// lit), the line from its own reach inward; a click starts the arc where E or the line is lit (at E, tangent), and
+/// nowhere else. Walked as live: the pointer at E + k per axis on 8 directions.
+#[gpui::test]
+fn a_lines_end_lights_and_starts_a_tangent_arc_in_its_8_px_square(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view) = sketch_with(cx, "tarc581-square", Tool::Line);
+    let px = |cx: &mut TestAppContext, p: DVec2| -> DVec2 {
+        cx.update(|cx| {
+            let v = view.read(cx);
+            let ed = v.sketch.as_ref().expect("sketch mode");
+            v.viewport.read(cx).project(ed.frame.to_world(p)).expect("on screen")
+        })
+    };
+    let (s, e) = (px(cx, DVec2::new(-0.02, 0.0)), px(cx, DVec2::new(0.0103, 0.0)));
+    click(cx, window, &view, (s.x, s.y));
+    click(cx, window, &view, (e.x, e.y));
+    keys(cx, window, &["escape"]);
+    let (feature, line, end) = cx.update(|cx| {
+        let v = view.read(cx);
+        let d = v.sketch_data(cx).expect("sketch data");
+        let line = d.sketch.entities().find(|x| x.kind() == noshape_sketch::EntityKind::Line).expect("the line").id;
+        let (a, b) = d.sketch.endpoints(line).expect("its ends");
+        let far = |q: noshape_sketch::EntityId| d.sketch.point(q).map_or(0.0, |q| q.x);
+        (v.sketch.as_ref().expect("sketch mode").feature, line.0, if far(a) > far(b) { a } else { b })
+    });
+    let at = px(cx, cx.update(|cx| view.read(cx).sketch_data(cx).and_then(|d| d.sketch.point(end)).expect("E")));
+    let lit = |cx: &mut TestAppContext| match hovered(cx, &view) {
+        Some(Reference::SketchEntity { sketch, entity }) if sketch == feature => Some(entity),
+        _ => None,
+    };
+    // Live's rule, from the pixel the pointer lands on; the line by the pointer's own distance (7 lit, 8.6 not).
+    let in_square = |p: DVec2| ((p.floor() + DVec2::splat(0.5)) - at).abs().max_element() <= 8.0;
+    let to_line = |p: DVec2| {
+        let (d, t) = (at - s, ((p - s).dot(at - s) / (at - s).length_squared()).clamp(0.0, 1.0));
+        (s + d * t - p).length()
+    };
+    let walk: Vec<DVec2> = [(1.0, 0.0), (-1.0, 0.0), (0.0, 1.0), (0.0, -1.0), (1.0, 1.0), (-1.0, 1.0), (1.0, -1.0), (-1.0, -1.0)]
+        .into_iter()
+        .flat_map(|(x, y)| [0.0, 6.0, 7.0, 8.0, 9.0, 12.0].map(|k| at + DVec2::new(x, y) * k))
+        .collect();
+    let pointer = Pointer::new(cx, window, &view);
+    let mut wrong = Vec::new();
+    for tool in [Tool::TangentArc, Tool::Select] {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(tool, w, cx))).unwrap();
+        pointer.move_to(cx, &view, at + DVec2::new(40.0, 40.0));
+        for p in &walk {
+            pointer.move_to(cx, &view, *p);
+            let got = lit(cx);
+            let want = if in_square(*p) { Some(end.0) } else if to_line(*p) <= 7.0 { Some(line) } else if to_line(*p) >= 8.6 { None } else { continue };
+            if got != want {
+                wrong.push(format!("{tool:?}: the pointer {:?} px from E lit {got:?}, live {want:?} (E {}, the line {line})", *p - at, end.0));
+            }
+        }
+    }
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::TangentArc, w, cx))).unwrap();
+    for p in &walk {
+        let want = in_square(*p) || to_line(*p) <= 7.0;
+        if !want && to_line(*p) < 8.6 {
+            continue;
+        }
+        pointer.click(cx, &view, *p);
+        let started = cx.update(|cx| view.read(cx).sketch.as_ref().is_some_and(|ed| !ed.clicks_empty()));
+        if started != want {
+            wrong.push(format!("a click {:?} px from E started an arc: {started}, live {want}", *p - at));
+        }
+        keys(cx, window, &["escape"]);
+        if cx.update(|cx| view.read(cx).sketch.as_ref().is_some_and(|ed| ed.tool != Tool::TangentArc)) {
+            cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::TangentArc, w, cx))).unwrap();
+        }
+    }
+    // On the line 12 px in, the arc starts at E, tangent to it.
+    pointer.click(cx, &view, at - (at - s).normalize() * 12.0);
+    pointer.move_to(cx, &view, at + DVec2::new(20.0, -10.0));
+    pointer.click(cx, &view, at + DVec2::new(28.0, -28.0));
+    let (from_e, tangent) = cx.update(|cx| {
+        let d = view.read(cx).sketch_data(cx).expect("sketch data");
+        let e = d.sketch.point(end).expect("E");
+        let arc = d.sketch.entities().find(|x| x.kind() == noshape_sketch::EntityKind::Arc).map(|x| x.id);
+        let ends = arc.and_then(|a| d.sketch.endpoints(a)).map(|(a, b)| [a, b].map(|q| d.sketch.point(q).map_or(f64::MAX, |q| (q - e).length())));
+        (ends.is_some_and(|x| x.iter().any(|l| *l < 1e-9)), d.sketch.constraints().any(|c| matches!(c.kind, noshape_sketch::ConstraintKind::Tangent { .. })))
+    });
+    if !(from_e && tangent) {
+        wrong.push(format!("a click on the line 12 px in, then at E + (28, -28): an arc from E {from_e}, Tangent {tangent}"));
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
 /// Live tg110-align-point s9 through the real pointer and the GPU's pick: with Sketch 1 in Tag's Sketch profile, a click
 /// on its corner (60, 40, 0) reaches the corner (the field takes any part of a sketch for it) and toggles Sketch 1 off.
 #[gpui::test]

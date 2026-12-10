@@ -1071,7 +1071,7 @@ impl PartStudioView {
     }
 
     /// Whether sketch entity `e` is within live's pick reach of plane point `p`, on screen
-    /// (SKETCH-SCREEN-SPACE-REACH): a point 10 px; a curve outside the sketch's regions within the 5 px square round
+    /// (SKETCH-SCREEN-SPACE-REACH): a point in its 16 px pick square (live tarc581); a curve outside the sketch's regions within the 5 px square round
     /// the pointer (woolsthorpe MOUSE_PICK_RADIUS_PX), inside one 7 px straight out. The Dimension tool's preselection
     /// reaches a line from 8 px, not 9 (live/feel/sketch-snaps.json "toolNotes").
     pub(super) fn in_sketch_reach(&self, e: noshape_sketch::EntityId, p: DVec2, cx: &App) -> bool {
@@ -1085,7 +1085,7 @@ impl PartStudioView {
         let curve_r = ed.world_per_px * match ed.tool {
             Tool::Dimension => 8.5,
             Tool::Trim => 6.5,
-            _ => 7.8,
+            _ => crate::sketch_mode::CURVE_REACH_PX,
         };
         // Live's pick square: 5 px round the pointer's pixel (behaviours "MOUSE_PICK_RADIUS_PX"). fc11d (11-21, iso, no
         // tool, outside the region) lit a 16° line at 6 px across, not 7 (a half side of 4.85 to 5.66); qa mmq-14 took
@@ -1093,7 +1093,7 @@ impl PartStudioView {
         const OUTSIDE_SQUARE: f64 = 5.5;
         let screen = ed.screen_metric();
         match (d.sketch.point(e), screen) {
-            (Some(q), Some(m)) => m.len(q - p) <= r,
+            (Some(q), Some(_)) => ed.in_pixel_square(q, ed.pick_pixel_centre(p, Some(self.viewport.read(cx).pointer_position()))),
             (Some(q), None) => (q - p).length() <= r,
             // Text box lines stand for their glyphs; keep them.
             // Inside a region straight out from the curve, not a square round the pointer: live2 11-17's slanted iso
@@ -1111,19 +1111,30 @@ impl PartStudioView {
     /// nearest within [`Self::in_sketch_reach`], the reach the hover is held to (sketch-offset under load: the GPU's
     /// hover of a line 3 mm off went to nothing before the click, and a 5 px pick here missed what live hits).
     fn sketch_pick_at(&self, p: DVec2, cx: &App) -> Option<noshape_sketch::EntityId> {
-        let ed = self.sketch.as_ref()?;
-        if ed.tool.draws() {
+        if self.sketch.as_ref()?.tool.draws() {
             return None;
         }
+        self.sketch_reach_pick(p, cx)
+    }
+
+    /// [`Self::sketch_pick_at`] also with a drawing tool, what the pointer lights: a point whose pick square holds `p`
+    /// before a curve (live tarc581: the line's end lights out to 8 px on both axes, the line from 8 px in, the same
+    /// with the Tangent arc tool on and in Select).
+    fn sketch_reach_pick(&self, p: DVec2, cx: &App) -> Option<noshape_sketch::EntityId> {
+        let ed = self.sketch.as_ref()?;
         if ed.tool == Tool::Trim {
             return self.trim_pick_at(p, cx);
         }
         let r = ed.world_per_px * 10.0;
         let data = self.sketch_data(cx)?;
         let screen = ed.screen_metric();
-        let e = match self.context.as_ref().and_then(|c| c.sketches.iter().find(|s| s.feature == ed.feature)) {
-            Some(s) => data.sketch.pick_with_report_on_screen(p, r, &s.report, screen.as_ref()),
-            None => data.sketch.pick_on_screen(p, r, screen.as_ref()),
+        let report = self.context.as_ref().and_then(|c| c.sketches.iter().find(|s| s.feature == ed.feature)).map(|s| &s.report);
+        let e = match screen {
+            Some(_) => {
+                let centre = ed.pick_pixel_centre(p, Some(self.viewport.read(cx).pointer_position()));
+                data.sketch.pick_on_screen_in(p, r, report, screen.as_ref(), &|q| ed.in_pixel_square(q, centre))
+            }
+            None => data.sketch.pick_on_screen_in(p, r, report, None, &|q| (q - p).length() <= r),
         }?;
         // A sketch point on the Origin is taken before the Origin (live sk-1 dim-hv-two-points: the line's start there).
         let at_origin = |x: &&noshape_sketch::Entity| !x.external && matches!(x.geometry, noshape_sketch::Geometry::Point { pos } if pos.length() < 1e-12);
@@ -1132,8 +1143,8 @@ impl PartStudioView {
             false => e,
         };
         // On its own curve, a curve's end takes over 8 px before it and the curve is back at 9 (live hover-pick-1120;
-        // cn163-sym-lines s44: 9.4 px from a line's start, on the line, the line).
-        if data.sketch.point(e).is_some_and(|q| screen.as_ref().map_or((q - p).length(), |m| m.len(q - p)) > ed.world_per_px * 8.5) {
+        // cn163-sym-lines s44: 9.4 px from a line's start, on the line, the line); on screen that is the point's square.
+        if screen.is_none() && data.sketch.point(e).is_some_and(|q| (q - p).length() > ed.world_per_px * 8.5) {
             let owner = data.sketch.entities().filter(|x| x.kind() != noshape_sketch::EntityKind::Point && x.point_refs().contains(&e)).map(|x| x.id).find(|c| self.in_sketch_reach(*c, p, cx));
             if owner.is_some() {
                 return owner;
@@ -1181,11 +1192,11 @@ impl PartStudioView {
         // USER-HOVER-STAYS-LIT: the loop stayed lit with the pointer at rest outside it).
         let Some(e) = id.and_then(own) else {
             let region = id.and_then(|i| built.picks.get(i)).is_some_and(|t| matches!(&t.reference, Reference::SketchRegion { sketch, .. } if *sketch == ed.feature));
-            let near = self.sketch_pick_at(p, cx).and_then(pick_of);
+            let near = self.sketch_reach_pick(p, cx).and_then(pick_of);
             return if region { near.or_else(|| self.sketch_region_pick_at(p)) } else { near.or(id) };
         };
         // A point in its reach beats the line the GPU picked (live2 11-17 hover-p0: 8 px off a corner, the corner).
-        let near = self.sketch_pick_at(p, cx);
+        let near = self.sketch_reach_pick(p, cx);
         if self.in_sketch_reach(e, p, cx) {
             let point = near.filter(|q| *q != e && self.sketch_data(cx).is_some_and(|d| d.sketch.point(*q).is_some() && d.sketch.point(e).is_none()));
             return point.and_then(pick_of).or(id);

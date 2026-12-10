@@ -454,6 +454,11 @@ pub struct GlyphInfo {
 /// vertical. Live draws its inferences 15 px wide (woolsthorpe INFERENCE_POINT_SIZE_PX / INFERENCE_LINE_WIDTH_PX) and
 /// picks the pointer's pixel (INFERENCE_PICK_RADIUS_PX 0).
 const INFERENCE_PX: f64 = 7.5;
+/// How far from a curve, on screen, a sketch tool's pointer reaches it (live2 11-17 hover-p0: a line lights to 7 px, 8
+/// gives the region or plane).
+pub const CURVE_REACH_PX: f64 = 7.8;
+/// Half the side of a sketch point's pick square on screen (live tarc581: a 16 px square about the point).
+const POINT_SQUARE_PX: f64 = 8.0;
 /// How long the pointer rests on a model edge before it wakes (live sketch-gaps 1c: 60 ms did, 30 didn't).
 const EDGE_WAKE_REST: std::time::Duration = std::time::Duration::from_millis(60);
 /// Stands for the woken model edge in an inference's constraints until the click uses the edge
@@ -963,6 +968,8 @@ pub struct SketchEditor {
     woken_edge_mid: Option<(noshape_model::reference::Reference, DVec2, Option<EntityId>)>,
     /// Press position of a drawing tool (press-drag-release placement).
     press: Option<DVec2>,
+    /// Where a drawing tool's last press was before any snap (a Tangent arc's start is picked from it).
+    press_at: Option<DVec2>,
     /// The host inferred a press-drag's release with its model snaps (`press_released_at`): the release keeps it.
     pub release_inferred: bool,
     /// A press on the Line chain's last point: released there it ends the chain, dragged it keeps the rubber band.
@@ -1836,6 +1843,7 @@ impl SketchEditor {
             acquired: None,
             woken_edge_mid: None,
             press: None,
+            press_at: None,
             chain_end_press: None,
             tangent_mode: false,
             left_chain_end: false,
@@ -3279,7 +3287,9 @@ impl SketchEditor {
                 self.otf = None;
                 self.otf_typing = false;
                 let inference = self.link_woken_mids(&mut data.sketch, inference);
+                self.press_at = Some(p);
                 let out = self.place(data, Click { pos, inference }, double_click);
+                self.press_at = None;
                 // Press-drag-release: the release places the next click.
                 let pending = !self.clicks.is_empty() || (self.tool == Tool::Line && self.chain_end.is_some());
                 self.press = (pending && !on_chain_end && !matches!(self.tool, Tool::Spline | Tool::Bezier | Tool::Point)).then_some(p);
@@ -4049,6 +4059,49 @@ impl SketchEditor {
         (m.determinant().abs() > 1e-30).then(|| noshape_sketch::ScreenMetric(m.inverse() * self.world_per_px))
     }
 
+    /// Whether a click at plane point `p` (the pointer's pixel point, half a pixel right and up of the pointer) is in
+    /// live's pick square of the sketch point at `q`; 8 px per axis headless.
+    pub fn in_point_square(&self, q: DVec2, p: DVec2) -> bool {
+        if self.screen_metric().is_none() {
+            return ((p - q) / self.world_per_px.max(1e-30)).abs().max_element() <= POINT_SQUARE_PX;
+        }
+        self.in_pixel_square(q, self.pick_pixel_centre(p, None))
+    }
+
+    /// The centre of the pixel the pointer is on, for a pick at plane point `p`: the viewport's `pointer` (screen px)
+    /// when `p` is its place or its pixel point, else the pointer `p` is the pixel point of (a click sent without a move).
+    pub fn pick_pixel_centre(&self, p: DVec2, pointer: Option<DVec2>) -> DVec2 {
+        let s = self.plane_to_screen(p);
+        let at = pointer.filter(|c| (s - *c).abs().max_element() <= 1.0).unwrap_or(s - DVec2::new(0.5, -0.5));
+        (at + 1e-6).floor() + 0.5
+    }
+
+    /// Whether the pointer on the pixel centred at `centre` (screen px) is in live's pick square of the sketch point at
+    /// `q` (tarc581): within 8 px of it on both screen axes.
+    pub fn in_pixel_square(&self, q: DVec2, centre: DVec2) -> bool {
+        (centre - self.plane_to_screen(q)).abs().max_element() <= POINT_SQUARE_PX
+    }
+
+    /// Where a Tangent arc starts for a click at `p`: a curve's end whose pick square holds it, else the nearer end of the
+    /// nearest curve within its reach (live tarc581: the line lit 12 px in from its end starts the arc there).
+    fn tangent_arc_start(&self, sk: &Sketch, p: DVec2) -> Option<EntityId> {
+        let m = self.screen_metric();
+        let len = |v: DVec2| m.as_ref().map_or(v.length(), |m| m.len(v));
+        let ends: Vec<EntityId> = sk.entities().filter_map(|e| sk.endpoints(e.id)).flat_map(|(a, b)| [a, b]).collect();
+        let point = ends.iter().filter_map(|e| Some((*e, sk.point(*e)?))).filter(|(_, q)| self.in_point_square(*q, p));
+        if let Some((e, _)) = point.min_by(|a, b| len(a.1 - p).total_cmp(&len(b.1 - p))) {
+            return Some(e);
+        }
+        let dist = |e: EntityId| match &m {
+            Some(m) => sk.screen_distance_to(e, p, m),
+            None => sk.distance_to(e, p),
+        };
+        let curve = sk.entities().filter_map(|e| Some((sk.endpoints(e.id)?, dist(e.id)?))).filter(|(_, d)| *d <= self.world_per_px * CURVE_REACH_PX);
+        let ((a, b), _) = curve.min_by(|x, y| x.1.total_cmp(&y.1))?;
+        let far = |e: EntityId| sk.point(e).map_or(f64::MAX, |q| len(q - p));
+        Some(if far(a) <= far(b) { a } else { b })
+    }
+
     /// A sketch point in screen pixels (itself without a screen map).
     fn plane_to_screen(&self, p: DVec2) -> DVec2 {
         let Some((o, ex, ey)) = self.screen_map else { return p };
@@ -4802,18 +4855,13 @@ impl SketchEditor {
                 EditOutcome::changed()
             }
             Tool::TangentArc => {
-                let from = self.chain_end.or_else(|| {
-                    click.inference.as_ref().and_then(|i| match i.constraints.first() {
-                        Some(AutoConstraint::CoincidentPoint(p)) => Some(*p),
-                        _ => None,
-                    })
+                // A snap held past the end's square starts nothing (live tarc581 walking out); one on a model edge's end does.
+                let snapped = click.inference.as_ref().and_then(|i| match i.constraints.first() {
+                    Some(AutoConstraint::CoincidentPoint(p)) if sk.point(*p).is_none() => Some(*p),
+                    _ => None,
                 });
-                let Some(from) = from else {
-                    if let Some(p) = nearest_point(sk, click.pos, self.world_per_px * 10.0) {
-                        self.chain_end = Some(p);
-                    } else {
-                        self.message = Some("Start a tangent arc at the end of a curve".into());
-                    }
+                let Some(from) = self.chain_end.or_else(|| self.tangent_arc_start(sk, self.press_at.unwrap_or(click.pos))).or(snapped) else {
+                    self.message = Some("Start a tangent arc at the end of a curve".into());
                     return EditOutcome::redraw();
                 };
                 if self.chain_end.is_none() {

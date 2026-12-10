@@ -169,6 +169,7 @@ fn click(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStu
     cx.update_window(window, |_, w, cx| {
         view.update(cx, |v, cx| {
             let vp = v.viewport.clone();
+            vp.update(cx, |vp, _| vp.place_pointer(at));
             for ev in [
                 ViewportEvent::PointerMove { position: at, modifiers: Modifiers::default() },
                 ViewportEvent::ToolDown { position: at, modifiers: Modifiers::default(), click_count: 1 },
@@ -3517,11 +3518,12 @@ fn an_open_under_defined_sketch_has_the_rows_badge(cx: &mut TestAppContext) {
 }
 
 /// Live cn163-sym-lines s44 (hover-pick-1120: a line's end takes over 8 px before it, the line back at 9): a click on a
-/// line 9.4 px from its start takes the line; 7 px from its end, the end.
+/// line 9.4 px from its start takes the line; 7 px from its end, the end. A level line: the end's pick square is 8 px
+/// per axis (tarc581), so on a slanted line 9.4 px is still inside it.
 #[gpui::test]
 fn a_click_on_a_line_past_its_ends_reach_takes_the_line(cx: &mut TestAppContext) {
     let (window, view) = sketch_with(cx, "line-past-end-reach", Tool::Line);
-    let (a, b) = (glam::DVec2::new(500., 300.), glam::DVec2::new(650., 400.));
+    let (a, b) = (glam::DVec2::new(500., 300.), glam::DVec2::new(650., 300.));
     click(cx, window, &view, (a.x, a.y));
     click(cx, window, &view, (b.x, b.y));
     keys(cx, window, &["escape", "escape"]);
