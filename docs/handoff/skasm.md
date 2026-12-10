@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-10 01:33 UTC. Read docs/DECISIONS.md
+Updated 2026-12-10 08:25 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -8,19 +8,32 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
-- 12-10 01:33 RESUME HERE (newest; the 23:58 block below still holds where this one doesn't say otherwise).
-  - QUEUED a6033ac1 from skasm-glyph (7 commits; folds e94f7e16 and 0d62ef25): Symmetric (right of the axis mirrors),
-    ebe812c871 s29 fix (a circle's rim is TANGENT to a line only with the pointer within INFERENCE_PX of the line, any
-    distance past its ends; circles/arcs keep the old rule, live tc583), and a psui test of ue470 s102 (the app path
-    already gives live's constraints: ue470 closed unless the r9b replay says otherwise). Mac: scene lib 411/411, clippy clean.
-  - Seed: chunk 1 (vibe2) no flips (us172-drag-body "not run" in after: lane end, rerun it alone). Chunks 2-3 run in
-    skasm-s2b. Chunk 0: lead P0 00:4x, qa's v0.4.92 compat (vibex9 ticket 781568) first; skasm-r9c requeues once 781568
-    runs (~/.suite-slot.owner) or is gone. Then land ae95c59f7d (skasm-seed) + flips to the lead.
-  - skasm-r9b (after chunk 0's EXIT): build skasm-glyph, replay cg573 x4 + 8 Symmetric + 3 ue470 takes (r9b.log).
-  - SWEEP-210 thin side: live2 sweep-thin-side-1206 matches ours (inside on +Y, outside on -Y, Flip Wall swaps; region in
-    wallShape, as ours). No change.
-  - Asked live2 (12-10 top3): tangent to circles/arcs pointer near/far, end point vs TANGENT cut-off in px, pointer reach
-    off a line (ours 7.5 px).
+- 12-10 08:25 RESUME HERE (newest; supersedes the 01:33 block; the 23:58 block below still holds where this doesn't say).
+  - LANDED a6033ac1 stack as 00982bf8 (Symmetric, s29, ue470 psui test, sk575, glyphs). 67c9dc25 (rim TANGENT within
+    INFERENCE_PX 7.5 px of the touch point; live b590, rim592) FAILED on a rebase conflict; rebased clean, QUEUED 9343dc89.
+    QUEUED a2a818c4 (skasm-repin): sketch-mirror-preselected-batch re-pinned to live2's 12-10 re-run (no TANGENT at s16).
+    sketch-trim-drag keeps its 11-19 pin (only live's view scale moved).
+  - 10 px path walk (lead 12-10: I own it; psui's NOSHAPE_UI_WALK copy dropped): 20e0810e20 in skasm-repin (run.py sets
+    NOSHAPE_UI_PATH_STEP_PX=10 for takes whose app.recorder has live2 >= 2026-12-08.10; ui_script walks the approach
+    in max(3, ceil(d/10)) moves, as live2's recorder). NOT landed. Lead's conditions: (1) A/B all walk takes (536 + new
+    sk28/sk36 = 538, ~/tmp/skasm/walkc0-9.txt) before/after, flips per area (scenario "area"); (2) one line each to psui
+    and qa with their flips; (3) flips to fail looked at before land, flips to pass into SCORE with the land. Then the
+    sk28/sk36 re-pins (live2 queued a66d83b8 + 2a7ca76c7e).
+    A/B units: skasm-walk9 (vibex9, chunks 0 2 4 6 8, log ~/tmp/skasm/walk-vibex9.log) and skasm-walk2 (vibe2, 1 3 5 7 9,
+    walk-vibe2.log). One binary per host; before = tools/ui-parity/run_main.py (UNTRACKED copy of main's run.py in
+    skasm-repin), after = run.py. Remote outputs ~/tmp/skasm/walk/out-K-MODE. Lines "before K name: ..." / "after K ...".
+    skasm-repin's working tree ALSO holds live2's new sk28 + sk36 takes uncommitted: before land.sh, `git checkout` those
+    two files and delete run_main.py; don't edit skasm-repin while the A/B runs (rb.sh syncs it each ticket).
+  - Seed check (ae95c59f7d, skasm-seed): chunks 1-3 no flips ("not run" lane ends: us172-drag-body, un414-inch-sketch-dim-
+    new, us162-q-mode: rerun alone). Chunk 0 failed twice (disk guard ate the binary; then qa's orphaned Xvfb :471-473 on
+    vibex9, lead told). Seed displays now :481-483. Rerun unit skasm-r9h -> ~/tmp/skasm/s0c.log ("EXIT"). Then land
+    ae95c59f7d from skasm-seed with the flip list to the lead.
+  - r9b replay (vibex9, glyph build): 9/15. Match: cg573 place-points/-curves/lines-z4, cc206, cn163 points/line-first/
+    circles, cc153, us201. Differ: cg573-stack s79 (geometry), cn163-sym-lines s54 (x 22.99 live / 26.11 ours),
+    cc192-symmetric-arcs s58 (arc end y 0.184 / 0), ue470 x3 s101-102 (ours lacks HORIZONTAL on the closing line; same
+    geometry; the psui test passes with and without 400 ms hovers: uncommitted variant in skasm-glyph + skasm-mac).
+  - Asked live2 (batch 12-10): midpoint wake reach on a walked path; cc192 s55-58 + cn163-sym-lines s52-54 with constraint
+    refs; ue470 s97-101 constraint refs.
 - 12-09 23:58 block.
   - QUEUED 0d62ef25 from skasm-glyph (5 commits, folds c148361d): glyph layout, sk575 centre wake, TICKETS, and the
     Symmetric fix (what_moves: the pick right of the axis start->end is mirrored, any pick order; fits all 9 live
