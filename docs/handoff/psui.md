@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-10 09:47 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-10 09:52 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -44,13 +44,16 @@ docs/DECISIONS.md (read first; it wins over anything here).
   revert blur is no retype (feature_dialog `escape_reverted`); feat19 s17: a click on the own preview's edge over a held face
   takes it out (mod.rs click chain `own_edge` -> before_held_face_under; test zooms to the take's 0.275 mm/px). Full
   part-studio-ui lib green on ymini2 before the feat19 commit (1109).
-- WAITING ON LIVE2 (REQUESTS psui 12-10 09:03 + part 2): face/edge an edge or vertex click takes in a faces-only field
+- WAITING ON LIVE2 (REQUESTS psui 12-10 09:03 + part 2; rotate-rate request below): face/edge an edge or vertex click takes in a faces-only field
   (hd579-extrude: live picked hidden JHO for edge (40,0,6)) and in Fillet's field (hd579-fillet s23 vertex -> another edge JHt).
   Don't guess the rule.
-- pendA left: pref434-onshape-constrained-alt s32 camera 0.8 deg off after a right-drag orbit; hd579-extrude-nofield s21 focus
-  (live none / ours field); hd579-extrude-field-measure s25 tabs[3] selected; dc574/dc577 rows wait on skasm's walk flips.
-  RERUN unit psui-rerun-0800 (log /root/psui-scratch/replay-rerun.log, REPLAY-DONE) fails1 done at 34ecb1ca51; seed558 part
-  still waiting for the slot. Re-replay fails1 once 4172cbc9 lands.
+- pendA status (12-10 09:52): hd579-extrude-nofield s21 focus = replay read before the click's pick answered (items added only at
+  s22; loaded vibex9), recheck in the re-replay, no code. hd579-extrude-field-measure s25 = the face-under-edge rule (live2
+  request). pref434-onshape-constrained-alt s32: free right-drag (100,100) ends 1.06 deg off; ours = one trackball axis at
+  0.558 deg/px, live fits rx 0.548 / ry 0.568 better but one diagonal can't separate them -> live2 request (rotate-rate-1210,
+  low priority), don't tune before it. dc574/dc577 wait on skasm's walk flips.
+  RERUN unit psui-rerun-0800 (log /root/psui-scratch/replay-rerun.log, REPLAY-DONE): fails1 done (34ecb1ca51 build); seed558
+  part still waiting for vibex9's slot. Once 4172cbc9 lands: build main, re-replay fails1 + seed558 + rv565-*.
 - After a66d83b8 is on main: replay the 7 re-pinned takes (construction-states, spline-states, hover-over-a, hover-over-c,
   dimension-states, hover-face, used-states).
 - Later: rv565 multi-dialog seeds; B561 waits on live (which dialogs remember); B558 vertex reach waits on live2's sweep.
