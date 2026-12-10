@@ -8,7 +8,34 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
-- 12-10 17:57 RESUME HERE (newest; the 14:20 block below holds where this doesn't say).
+- 12-10 19:25 RESUME HERE (newest; the 17:57 block below holds where this doesn't say).
+  - IN skasm-mac, UNCOMMITTED (crates/scene/src/sketch_mode.rs; also scratch XTRACE eprintlns in tool_up there and in
+    crates/part-studio-ui/src/part_studio/sketch.rs near "snap-trace model snap", plus the walk diff 7a9b17745d applied to
+    crates/app/src/ui_script.rs + tools/ui-parity/run.py for builds): REMOVE the XTRACE lines and
+    `git checkout crates/app/src/ui_script.rs tools/ui-parity/run.py crates/part-studio-ui` before committing. Four fixes:
+    1. sk547 s25: a Line's start click no longer makes the woken-midpoint POINT (start_mid_links; linked when the line is
+       made; link_mids). Test a_line_start_aligned_with_a_woken_midpoint_makes_its_point_with_the_line.
+    2. sk547 s37: Trim drops a selection only when the pointer comes ONTO geometry (was_on_glyph field; already on the
+       selected line and moving along it keeps it). Test trim_drops_the_selection_at_the_first_hover_over_a_curve extended.
+    3. es564 s43/s47: a sketch region picked (hover_region branch of the Box release) drops a selected dimension; the
+       dimension toggle's comment names regions. Test in delete_with_a_glyph_or_dimension_selected_removes_only_that.
+    4. hover-face s6 (just rewritten, NOT yet tested): with a plumb/level model edge woken (woken_edge, reset per tool),
+       the Line's Horizontal/Vertical inference becomes PERPENDICULAR to WOKEN_EDGE (square_to_woken_level_edge, in
+       infer after woken_edge_perpendicular). Live start is 3.65 mm beside the x=0 edge (not on it). Test
+       a_line_square_to_a_woken_plumb_model_edge_is_perpendicular. The exclusion it lifts came from psui eddc37d60c
+       (assumption, no live take).
+  - Walked replay (vibe2 ~/tmp/skasm/rp2t, traced build with walk): sk547 MATCH, es564 MATCH, hs442-presel-trim MATCH,
+    hover-dimension MATCH (rp3w), hover-construction s27 (live sel 2 / ours 1: next), hover-face s6 (fix 4 untested).
+    Mac `cargo test -p noshape-scene --lib sketch_mode::` passed 379 with fixes 1-3 (script ~/tmp/skasm/mac-mid.sh, run
+    via `rb.sh bash -c "$(cat …)"`; a local script path doesn't reach the host).
+  - Next: remove scratch, Mac scene tests, rebuild vibe2 with the walk applied (uncommitted) and replay
+    ~/tmp/skasm/rp2t.sh (T= list inside) for hover-face + the 5 above; then commit (one commit per fix or one "skasm:
+    sketch fixes from walked replays") and land.sh from skasm-mac; then psui's part-studio-ui tests filtered
+    "mid glyph align perpendicular dimension edge trim" on the Mac.
+  - hover-spline s18: live end (69.6744, 3.425) for a click at y 0 with 5 HORIZONTALs; no liveRead of constraint pairs:
+    needs a live capture (ask the lead), parked.
+  - live2's gap batches 83e0a9e6 / ac2435eea3 not on main yet at 18:20.
+- 12-10 17:57 (older; the 19:25 block above wins where they differ).
   - QUEUED 6437a5cf (skasm-mac): ue470 fix (closing level onto the start's model edge stays HORIZONTAL) + tr171 fix
     (the Transform square takes a press anywhere on it + 3 px: ours missed live's press by 1.3 px; the triad sits on the
     line's start, so (15,16) is by the square, not the Y arrow). Mac: noshape-sketch + part-studio-ui full green.
