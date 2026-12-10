@@ -643,6 +643,8 @@ Take, first differing step, live / ours. Full list: run-2148/fails.txt.
   the last value committed with ✓ is kept per user on the server, in any document and after a reload (an errored Draft too);
   ours keeps it per user in feature_settings.json from std's REMEMBER_PREVIOUS_VALUE (tests per Fillet, Chamfer, Draft).
   Restored 5 mm / 5 mm / 3 deg at 13:55; takes seeded from their first-open field. Asked live which other dialogs carry.
+  qa 12-10 19:54: bk471-sketch-extrude (live 3c19ce805d retake; Hole seeds with live's remembered Tapped M5, Up to next, qa d6ac66da37)
+  MATCHES on green ce8862cb (uipv-bk471se-1210, 154/154 states).
 - [ ] P2 **RUNNER-TARGETS-356-413 (psui)** (mp410-material, -override, -two-parts-both-alu, -two-parts-material, -variance,
   mp413-override-com, -override-mass s5 "button:Select box activate is not shown"; ad401-still-then-3, -3px-steps, -4px-steps,
   -5px-steps s9 "not a geometry target" (a path_px drag); if356-cube-right s5 "the view cube's Front isn't visible";
