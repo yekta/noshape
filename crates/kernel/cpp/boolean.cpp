@@ -4527,13 +4527,12 @@ static TopoDS_Shape merge_cylinder_groups_with(const TopoDS_Shape& s0, HHist& hi
     // Boolean 2: the maps of its 946 faces again for each of 37 groups); a group with a face a merge of this round
     // changed (merged, or rebuilt round a moved circle) waits for the next round's maps.)
     std::set<const void*> changed;
-    auto                  note = [&](const std::vector<int>& g, const std::vector<std::pair<TopoDS_Edge, TopoDS_Edge>>& swaps) {
+    auto                  note = [&](const std::vector<int>& g, const TopoDS_Edge& moved_from) {
       for (int j : g)
         changed.insert(fm(j).TShape().get());
-      for (const auto& [from, to] : swaps)
-        if (const ShapeList* us = ef.Seek(from))
-          for (const TopoDS_Shape& u : *us)
-            changed.insert(u.TShape().get());
+      if (const ShapeList* us = moved_from.IsNull() ? nullptr : ef.Seek(moved_from))
+        for (const TopoDS_Shape& u : *us)
+          changed.insert(u.TShape().get());
     };
     // The round's merges, applied at once at its end (where nothing needs the part after each); the part's box.
     occ::handle<BRepTools_ReShape>                                 batch;
@@ -4646,55 +4645,6 @@ static TopoDS_Shape merge_cylinder_groups_with(const TopoDS_Shape& s0, HHist& hi
         closed = closed && end.IsSame(v0);
         chains.push_back(ch);
       }
-      // A chain's edges in its order, each with whether it runs forward.
-      auto walk = [&](const std::vector<int>& ch) {
-        std::vector<std::pair<TopoDS_Edge, bool>> out;
-        TopoDS_Vertex                             v0, end;
-        ends(bnd[(size_t)ch[0]], v0, end);
-        out.emplace_back(bnd[(size_t)ch[0]], true);
-        for (size_t i = 1; i < ch.size(); ++i)
-        {
-          TopoDS_Vertex p, q;
-          ends(bnd[(size_t)ch[i]], p, q);
-          const bool fwd = p.IsSame(end);
-          end            = fwd ? q : p;
-          out.emplace_back(bnd[(size_t)ch[i]], fwd);
-        }
-        return out;
-      };
-      // More loops than two: those that don't go round the axis are the merged face's holes, the two that do its outer
-      // wire (a rod run alongside a block and through it, fused with its mirror image: its ends and where it enters the
-      // block, sweep seed 345).
-      std::vector<std::vector<int>> holes;
-      if (closed && chains.size() > 2)
-      {
-        auto goes_round = [&](const std::vector<int>& ch) {
-          const gp_Ax3& ax    = C.Position();
-          double        total = 0, last = 0;
-          bool          first = true;
-          for (const auto& [e, fwd] : walk(ch))
-          {
-            double                        f, l;
-            const occ::handle<Geom_Curve> c3 = BRep_Tool::Curve(e, f, l);
-            if (c3.IsNull())
-              continue;
-            for (int i = 0; i <= 16; ++i)
-            {
-              const gp_XYZ d = c3->Value(fwd ? f + (l - f) * i / 16 : l - (l - f) * i / 16).XYZ() - ax.Location().XYZ();
-              const double a = std::atan2(d.Dot(ax.YDirection().XYZ()), d.Dot(ax.XDirection().XYZ()));
-              total += first ? 0 : std::remainder(a - last, 2 * M_PI);
-              last  = a;
-              first = false;
-            }
-          }
-          return std::abs(total) > M_PI;
-        };
-        std::vector<std::vector<int>> rounds;
-        for (const std::vector<int>& ch : chains)
-          (goes_round(ch) ? rounds : holes).push_back(ch);
-        if (rounds.size() == 2)
-          chains = rounds;
-      }
       if (!closed || chains.empty() || chains.size() > 2)
         continue;
       // (A copy of it: the boundary's edges are the shape's, and their curves on a's own surface would replace a's, left
@@ -4735,8 +4685,8 @@ static TopoDS_Shape merge_cylinder_groups_with(const TopoDS_Shape& s0, HHist& hi
         c2->Translate(gp_Vec2d(du, dv));
         return c2;
       };
-      // Boundary circles made again with their vertices elsewhere (below), and the ones they replace, everywhere at once.
-      std::vector<std::pair<TopoDS_Edge, TopoDS_Edge>> swaps;
+      // A boundary circle made again with its vertex elsewhere (below), and the one it replaces, everywhere at once.
+      TopoDS_Edge swap_from, swap_to;
       // The merged face in place of the group's, kept where valid with the same volume.
       auto replace_by = [&](const TopoDS_Face& F) {
         if (!BRepCheck_Analyzer(F).IsValid())
@@ -4754,8 +4704,8 @@ static TopoDS_Shape merge_cylinder_groups_with(const TopoDS_Shape& s0, HHist& hi
         {
           flush();
           rs = new BRepTools_ReShape;
-          for (const auto& [from, to] : swaps)
-            rs->Replace(from, to);
+          if (!swap_from.IsNull())
+            rs->Replace(swap_from, swap_to);
           rs->Replace(a.Oriented(TopAbs_FORWARD), F);
           for (size_t k = 1; k < g.size(); ++k)
             rs->Remove(fm(g[k]));
@@ -4844,8 +4794,8 @@ static TopoDS_Shape merge_cylinder_groups_with(const TopoDS_Shape& s0, HHist& hi
         {
           if (batch.IsNull())
             batch = new BRepTools_ReShape;
-          for (const auto& [from, to] : swaps)
-            batch->Replace(from, to);
+          if (!swap_from.IsNull())
+            batch->Replace(swap_from, swap_to);
           batch->Replace(a.Oriented(TopAbs_FORWARD), F);
           for (size_t k = 1; k < g.size(); ++k)
             batch->Remove(fm(g[k]));
@@ -4968,7 +4918,7 @@ static TopoDS_Shape merge_cylinder_groups_with(const TopoDS_Shape& s0, HHist& hi
         if (!build(false) && !build(true))
           continue;
         merged = any = done = true;
-        note(g, swaps);
+        note(g, swap_from);
         if (one_by_one)
           break;
         continue;
@@ -5013,46 +4963,11 @@ static TopoDS_Shape merge_cylinder_groups_with(const TopoDS_Shape& s0, HHist& hi
         const occ::handle<Geom_Curve> cv = BRep_Tool::Curve(e, f, l);
         return BRep_Tool::IsClosed(e) && !occ::down_cast<Geom_Circle>(cv).IsNull() && std::abs(l - f - 2 * M_PI) < 1e-9;
       };
-      // A whole circle of the boundary made again from its point at `at`'s angle, its curves on its other faces projected;
-      // null where that fails, or where one of those faces was merged or rebuilt earlier this round (`later`: next round).
-      const auto remake = [&](int c, const gp_Pnt& at) -> TopoDS_Edge {
-        const TopoDS_Edge              e1 = bnd[(size_t)chains[(size_t)c][0]];
-        double                         f1 = 0, l1 = 0;
-        const occ::handle<Geom_Circle> circ  = occ::down_cast<Geom_Circle>(BRep_Tool::Curve(e1, f1, l1));
-        const double                   t0    = f1 + std::remainder(ElCLib::Parameter(circ->Circ(), at) - f1, 2 * M_PI);
-        const ShapeList*               users = ef.Seek(e1);
-        BRepBuilderAPI_MakeEdge        mk(circ, t0, t0 + 2 * M_PI);
-        if (!mk.IsDone() || users == nullptr)
-          return TopoDS_Edge();
-        for (const TopoDS_Shape& u : *users)
-          later = later || changed.count(u.TShape().get()) != 0;
-        if (later)
-          return TopoDS_Edge();
-        TopoDS_Edge  moved = mk.Edge();
-        BRep_Builder bb;
-        bb.UpdateEdge(moved, BRep_Tool::Tolerance(e1));
-        for (const TopoDS_Shape& u : *users)
-        {
-          if (std::find_if(g.begin(), g.end(), [&](int j) { return fm(j).IsSame(u); }) != g.end())
-            continue;
-          const TopoDS_Face               uf = TopoDS::Face(u);
-          TopLoc_Location                 lu;
-          const occ::handle<Geom_Surface> su  = BRep_Tool::Surface(uf, lu);
-          const occ::handle<Geom_Curve>   c3  = occ::down_cast<Geom_Curve>(circ->Transformed(lu.Transformation().Inverted()));
-          const occ::handle<Geom2d_Curve> pc2 = c3.IsNull() ? nullptr : GeomProjLib::Curve2d(c3, t0, t0 + 2 * M_PI, su);
-          if (pc2.IsNull())
-            return TopoDS_Edge();
-          bb.UpdateEdge(moved, pc2, uf, BRep_Tool::Tolerance(e1));
-        }
-        BRepLib::SameParameter(moved, BRep_Tool::Tolerance(e1));
-        swaps.emplace_back(e1, moved);
-        bnd[(size_t)chains[(size_t)c][0]] = moved;
-        return moved;
-      };
       const int moving = vb.IsNull() ? (whole(1) ? 1 : whole(0) ? 0 : -1) : -1;
       if (moving >= 0)
       {
         const int                                   fixed = 1 - moving;
+        const TopoDS_Edge                           e1    = bnd[(size_t)chains[(size_t)moving][0]];
         TopoDS_Vertex                               p0;
         std::tuple<long long, long long, long long> first;
         for (int k : chains[(size_t)fixed])
@@ -5065,15 +4980,50 @@ static TopoDS_Shape merge_cylinder_groups_with(const TopoDS_Shape& s0, HHist& hi
               p0    = TopoDS::Vertex(x.Current());
             }
           }
-        const TopoDS_Edge moved = p0.IsNull() ? TopoDS_Edge() : remake(moving, BRep_Tool::Pnt(p0));
+        double                         f1 = 0, l1 = 0;
+        const occ::handle<Geom_Circle> circ = occ::down_cast<Geom_Circle>(BRep_Tool::Curve(e1, f1, l1));
+        const double                   t0   = f1 + std::remainder(ElCLib::Parameter(circ->Circ(), BRep_Tool::Pnt(p0)) - f1, 2 * M_PI);
+        BRepBuilderAPI_MakeEdge        mk(circ, t0, t0 + 2 * M_PI);
+        const ShapeList*               users = ef.Seek(e1);
+        bool                           ok    = !p0.IsNull() && mk.IsDone() && users != nullptr;
+        // (Its circle's other faces merged or rebuilt earlier this round: next round, on new maps.)
+        if (ok)
+          for (const TopoDS_Shape& u : *users)
+            later = later || changed.count(u.TShape().get()) != 0;
         if (later)
           continue;
-        if (!moved.IsNull())
+        TopoDS_Edge moved = ok ? mk.Edge() : TopoDS_Edge();
+        if (ok)
         {
+          BRep_Builder bb;
+          bb.UpdateEdge(moved, BRep_Tool::Tolerance(e1));
+          for (const TopoDS_Shape& u : *users)
+          {
+            if (std::find_if(g.begin(), g.end(), [&](int j) { return fm(j).IsSame(u); }) != g.end())
+              continue;
+            const TopoDS_Face               uf = TopoDS::Face(u);
+            TopLoc_Location                 lu;
+            const occ::handle<Geom_Surface> su  = BRep_Tool::Surface(uf, lu);
+            const occ::handle<Geom_Curve>   c3  = occ::down_cast<Geom_Curve>(circ->Transformed(lu.Transformation().Inverted()));
+            const occ::handle<Geom2d_Curve> pc2 = c3.IsNull() ? nullptr : GeomProjLib::Curve2d(c3, t0, t0 + 2 * M_PI, su);
+            if (pc2.IsNull())
+            {
+              ok = false;
+              break;
+            }
+            bb.UpdateEdge(moved, pc2, uf, BRep_Tool::Tolerance(e1));
+          }
+        }
+        if (ok)
+        {
+          BRepLib::SameParameter(moved, BRep_Tool::Tolerance(e1));
           TopoDS_Vertex p1, q1;
           TopExp::Vertices(moved, p1, q1);
-          vb = fixed == 0 ? p0 : p1;
-          vt = fixed == 0 ? p1 : p0;
+          swap_from                              = e1;
+          swap_to                                = moved;
+          bnd[(size_t)chains[(size_t)moving][0]] = moved;
+          vb                                     = fixed == 0 ? p0 : p1;
+          vt                                     = fixed == 0 ? p1 : p0;
         }
       }
       if (vb.IsNull())
@@ -5144,41 +5094,6 @@ static TopoDS_Shape merge_cylinder_groups_with(const TopoDS_Shape& s0, HHist& hi
         {
           place(std::get<1>(pairs[n]), std::get<2>(pairs[n]));
           clear = !crosses_seam();
-        }
-        // (Else, both ends whole circles: both made again from the middle of the widest angle no hole reaches, the seam
-        // there (a rod alongside a block and through it fused with its mirror, its hole on the circles' angle, seed 345).)
-        if (!clear && !holes.empty() && whole(0) && whole(1))
-        {
-          std::vector<double> at;
-          for (const std::vector<int>& h : holes)
-            for (int k : h)
-            {
-              double                        f, l;
-              const occ::handle<Geom_Curve> c3 = BRep_Tool::Curve(bnd[(size_t)k], f, l);
-              for (int i = 0; !c3.IsNull() && i <= 32; ++i)
-                at.push_back(std::fmod(uv(c3->Value(f + (l - f) * i / 32)).X() + 4 * M_PI, 2 * M_PI));
-            }
-          std::sort(at.begin(), at.end());
-          double us = 0, gap = 0;
-          for (size_t i = 0; i < at.size(); ++i)
-          {
-            const double next = i + 1 < at.size() ? at[i + 1] : at[0] + 2 * M_PI;
-            if (next - at[i] > gap)
-            {
-              gap = next - at[i];
-              us  = at[i] + gap / 2;
-            }
-          }
-          const gp_Pnt      p  = ElSLib::Value(us, 0, C);
-          const TopoDS_Edge m0 = gap > 1e-3 ? remake(0, p) : TopoDS_Edge();
-          const TopoDS_Edge m1 = m0.IsNull() ? TopoDS_Edge() : remake(1, p);
-          if (later)
-            continue;
-          if (!m1.IsNull())
-          {
-            place(TopExp::FirstVertex(m0), TopExp::FirstVertex(m1));
-            clear = !crosses_seam();
-          }
         }
         if (!clear)
           continue;
@@ -5340,35 +5255,10 @@ static TopoDS_Shape merge_cylinder_groups_with(const TopoDS_Shape& s0, HHist& hi
         B.Add(W, e);
       B.Add(W, seam.Oriented(TopAbs_REVERSED));
       B.Add(F, W);
-      // The holes, clockwise in (u, v) inside the outer wire's counter-clockwise.
-      for (const std::vector<int>& h : holes)
-      {
-        const auto            es = walk(h);
-        std::vector<gp_Pnt2d> at;
-        for (const auto& [e, fwd] : es)
-        {
-          double f, l;
-          BRep_Tool::Range(e, f, l);
-          for (int i = 0; i < 8; ++i)
-            at.push_back(pc[e.TShape().get()]->Value(fwd ? f + (l - f) * i / 8 : l - (l - f) * i / 8));
-        }
-        double area = 0;
-        for (size_t i = 0; i < at.size(); ++i)
-          area += at[i].X() * at[(i + 1) % at.size()].Y() - at[(i + 1) % at.size()].X() * at[i].Y();
-        TopoDS_Wire H;
-        B.MakeWire(H);
-        if (area < 0)
-          for (const auto& [e, fwd] : es)
-            B.Add(H, e.Oriented(fwd ? TopAbs_FORWARD : TopAbs_REVERSED));
-        else
-          for (auto it = es.rbegin(); it != es.rend(); ++it)
-            B.Add(H, it->first.Oriented(it->second ? TopAbs_REVERSED : TopAbs_FORWARD));
-        B.Add(F, H);
-      }
       if (!replace_by(F))
         continue;
       merged = any = done = true;
-      note(g, swaps);
+      note(g, swap_from);
       if (one_by_one)
         break;
     }
