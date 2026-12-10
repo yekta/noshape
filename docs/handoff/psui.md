@@ -52,6 +52,9 @@ docs/DECISIONS.md (read first; it wins over anything here).
   ~/agents/psui-keep/seed558: the 16 seeds, cs62-preselect, the 4 re-pins) -> /root/psui-scratch/replay-pend.log; then
   d121.sh before / after over list-walk0..5 (6 tickets each) -> /root/psui-scratch/walk/{before,after}.log (WALK-DONE),
   outputs vibex9 ~/tmp/psui/d121-<mode>-walk<k>/score.log; areas /root/psui-scratch/walk/areas.json.
+- AFTER THE GATE: once live2's a66d83b8 is on main (re-pins of construction-states, spline-states, hover-over-a,
+  hover-over-c, dimension-states, hover-face; used-states re-recorded at midpoint +1 px, IK + JHC, no dimension), rebase
+  worktree psui and replay those 7 with the walk; fix diffs. (Don't touch worktree psui while the gate runs.)
 - f6fbbbe3 (Line tool point light) is in the queue; the walk stack sits on top: land.sh again after the gate (folds).
 - MENUS-399-416: es233 s38 matched (47/47); msr400 s45 rechecked in pend (fix 508d32c8cd) -> close if it matches.
   FIELD-ESCAPE-REVERTS-INVALID: rh439 x2 matched in the menus replay: tick. CONSTRAINED-SURFACE-PRESELECT: cs62 in seed558.
