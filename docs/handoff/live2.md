@@ -1,21 +1,19 @@
-# live2 handoff (2026-12-10 05:35 UTC): RESUME HERE (full state also in docs/handoff/live.md)
+# live2 handoff (2026-12-10 05:42 UTC): RESUME HERE (full state also in docs/handoff/live.md)
 
 Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /root/live2-scratch/l24 (lanes L2 CDP 9342, L4 CDP 9344).
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NEXT (state 05:35 UTC; reports <=5 lines)
-1. IN FLIGHT (lane 2, unit live2-b595-2): psui used-mid-1210: used595-mid-priority (js probe l24/b595/js/mid.js: dimension/Line/Select x 13 offsets x 3,
-   preselection ids IK vs JHV, then a click at offset 0) + sketch-hover-used-states re-record (dimension click (12,0,10)); gen l24/b595/gen.py.
-   Then: write live/psui/used-mid-1210/index.md + probe json, and LAND (psui 05:3x) in worktree 776dfea9 one commit on top of 320a6616:
-   live/ of sketch-hover-construction-states, -spline-states, -over-a, -over-c replaced by the 12-10 re-runs (ALREADY WRITTEN, uncommitted, scenarios
-   unchanged) + sketch-hover-used-states scenario step 32 -> world (12,0,10) and its live/ from rt/out/sketch-hover-used-states.json (scenario = name).
-   land.sh from 776dfea9 folds the queued 320a6616 job. NEVER git reset there.
-   IN FLIGHT (lane 4, unit live2-b596-4): qa bk471-sketch-extrude retake (b500/js/skplane-front.js was missing; copied from b471). Convert with
-   conv49 + scmeta and land with the above; tell qa.
-   Stale sweep: 1 (b593) 22 -> 3 stale; 2 (b594, 04:45-05:25) 22 -> 5 stale (psui 4 hover-*, skasm sk28-trim-drag-through-undo). REQUESTS 05:26,
-   owners + lead told. index: live/stale-sweep-1210/index.md (cmp2.json). Sweep 3 next: rest of the 73 candidates in l24/stale-sel.json
-   (copy gen pattern from l24/b594/gen.py; compare with b593/cmp.py, copy cmp.json per sweep).
+## NEXT (state 05:42 UTC; reports <=5 lines)
+1. IN FLIGHT: stale sweep 3 (b598, units live2-b598-2/-4, started 05:41): 24 more pinned pre-12-01 takes (l24/b598/gen.py). When both are inactive:
+   `cd /root/live2-scratch/l24/b593 && SHOW=4 python3 cmp.py $(sed 's/^st-//' ../b598/l2 ../b598/l4)`, cp cmp.json to live/stale-sweep-1210/cmp3.json,
+   add "Sweep 3" to live/stale-sweep-1210/index.md, REQUESTS per changed take (owner), ≤5-line reports to owners + lead.
+   KEY FINDING: same-pixel changes in old takes are mostly OUR RECORDER: since 12-08.10 (ruling 7eda2b2e77) moves walk in <=10 px steps, so approach
+   paths wake midpoints/ends that the old 8-step jumps skipped (proven on sk28-trim-drag-through-undo, 3 identical runs). Say so per changed take.
+   Done: sweep 1 (b593) 22 -> 3 stale; sweep 2 (b594) 22 -> 5 stale. psui re-pinned its 4 + skasm's sk28 + qa's bk471 retake: queued 2a7ca76c7e
+   (worktree 776dfea9, folds 320a6616; LAND_BIG_DELETE=1 since replaced live/ files count as deletes). NEVER git reset in 776dfea9 while queued.
+   psui used-mid-1210 done (live/psui/used-mid-1210/): in the dimension tool, JHV vs the Use'd line depends on the sub-pixel spot. The used-states
+   re-record at (12,0,10) also errors, so it's NOT landed; I asked psui about a re-record at midpoint +1 px along (rt/out/sketch-hover-used-states.json is the 12-10 run).
 2. QUEUED 04:09 320a6616 (worktree 776dfea9, branch live-takes3-1126): batches 590-592 (15 takes) + the tc586b re-conversion. B585/B587/B586-588
    are on main. NEVER `git reset --hard origin/main` in 776dfea9 while a land is queued (done twice today and restored from the reflog).
    l24/rimfix.py runs before conv49: rim js clicks → {"px"} clicks.
