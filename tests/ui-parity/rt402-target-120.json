@@ -5,6 +5,23 @@
  "source": "live: core split-names-1206 / routing-target-1206, batch 402, 2026-12-06",
  "start": "curves",
  "studioOnly": true,
+ "live_defects": [
+  {
+   "steps": [
+    [
+     19,
+     27
+    ]
+   ],
+   "keys": [
+    "focus.dialog",
+    "dialog.title",
+    "features.rows.4.name",
+    "features.rollbackAfter"
+   ],
+   "why": "Live's routing curve stops its Target length solve 0.003 mm short (evLength 120.0029240), so its title reads 120.003 mm; ours meets the 120 mm target exactly. Live's approximation error, not copied (lead 12-10, as msr400)"
+  }
+ ],
  "steps": [
   {
    "do": "key",
