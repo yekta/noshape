@@ -8,6 +8,8 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
+- 12-10 22:2x: everything below QUEUED as 4c25b307 (stack with 527f1fbd); Mac model-core 24 / scene 380 / psui 78
+  green. Next: GLYPH-ISO fix; read the 12-take replay (~/tmp/skasm/rp3.log, vibe2 rp3).
 - 12-10 21:57 RESUME HERE (newest; the 21:42 block below holds where this doesn't say).
   - ALL UNCOMMITTED in skasm-mac (nothing landed yet this round). Order: Mac tests green -> one commit -> land.sh.
     The hover-face hunks are NO LONGER parked: live2 answered, they go in this commit (sm-face.diff obsolete).
