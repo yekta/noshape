@@ -612,11 +612,20 @@ pub fn measure_shapes(shapes: &[Vec<Shape>]) -> Vec<(String, Measurement)> {
                     }
                 },
                 ShapeType::Face => {
-                    // Live measure-matrix sphere#0: Radius | Area | Diameter | Center.
+                    // Live measure-matrix sphere#0: Radius | Area | Diameter | Center; a part of one (a 180° revolve's
+                    // hemisphere) its Diameter first (live2 sphere-readout-1210 B).
                     if let Ok(k::Surface::Sphere { center, radius, .. }) = s.face_surface() {
-                        out.push(("Radius".into(), Measurement::Radius(radius)));
-                        out.extend(s.area().ok().map(|a| ("Area".to_string(), Measurement::Area(a))));
-                        out.push(("Diameter".into(), Measurement::Diameter(radius * 2.0)));
+                        let whole = s.uv_bounds().is_ok_and(|[u0, u1, v0, v1]| u1 - u0 >= std::f64::consts::TAU - 1e-6 && v1 - v0 >= std::f64::consts::PI - 1e-6);
+                        let area = s.area().ok().map(|a| ("Area".to_string(), Measurement::Area(a)));
+                        if whole {
+                            out.push(("Radius".into(), Measurement::Radius(radius)));
+                            out.extend(area);
+                            out.push(("Diameter".into(), Measurement::Diameter(radius * 2.0)));
+                        } else {
+                            out.push(("Diameter".into(), Measurement::Diameter(radius * 2.0)));
+                            out.extend(area);
+                            out.push(("Radius".into(), Measurement::Radius(radius)));
+                        }
                         out.push(("Center".into(), Measurement::Point(center)));
                         continue;
                     }
@@ -1688,6 +1697,10 @@ mod tests {
         let sphere = k::make_sphere(&k::Plane::xy(), 0.01, std::f64::consts::TAU).unwrap();
         let ball = sphere.faces().into_iter().find(|f| matches!(f.face_surface(), Ok(k::Surface::Sphere { .. }))).unwrap();
         assert_eq!(labels(&measure_shapes(&[vec![ball.clone()]])), ["Radius", "Area", "Diameter", "Center"]);
+        // Live2 sphere-readout-1210 B: a 180° revolve's hemisphere reads its Diameter first.
+        let half = k::make_sphere(&k::Plane::xy(), 0.008, std::f64::consts::PI).unwrap();
+        let dome = half.faces().into_iter().find(|f| matches!(f.face_surface(), Ok(k::Surface::Sphere { .. }))).unwrap();
+        assert_eq!(labels(&measure_shapes(&[vec![dome]]))[0], "Diameter");
         let point = k::make_vertex(DVec3::new(0.05, 0.0, 0.0)).unwrap();
         assert_eq!(labels(&measure_shapes(&[vec![point.clone()], vec![ball.clone()]])), ["Min dist", "Area", "Center dist", "Max dist"]);
         // Live ellipse#2: the farthest point just past the ellipse's seam (its +X end) is found across it.
