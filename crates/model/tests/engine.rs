@@ -759,15 +759,15 @@ fn thin_loft_square_to_circle_is_the_offset_surface_as_live() {
         v
     };
     // (Trim ends, live volume and our band, faces, top, x / y extent): (a) cut by the profile planes; (b) ruled
-    // end caps, the top past its plane (1368.493: its outer faces 359.650 against live's 359.707 each, Parasolid
-    // continuing the faces past the creases differently, its caps 20.9736 / 13.3413 against 20.9704 / 13.3412).
+    // end caps, the top past its plane, the faces continued past the creases along the profiles' end tangents as live
+    // (1368.568: outer faces 359.7105 against live's 359.707 each, caps 20.9738 / 13.3413 against 20.9704 / 13.3412).
     // (c) Thickness 2 = 0.5 (no Trim ends): the inside moved in along the normals as well, below z 0. Its faces are
-    // live's (inner 307.0511 / 307.0509, caps 30.7263 / 30.7258, outer as (b)); the volume 1999.930 is 0.32 under
+    // live's (inner 307.0511 / 307.0509, caps 30.7265 / 30.7258, outer as (b)); the volume 2000.006 is 0.24 under
     // live's evVolume HIGH, which itself moves 0.73 between its accuracies there (default 2000.978).
     for (trim, t2, want, band, faces, bottom, top, xy) in [
         (true, "0 mm", 1370.1046656, 0.03, 10, 0.0, 0.02, 0.011028116),
-        (false, "0 mm", 1368.5713598, 0.1, 16, 0.0, 0.020293574, 0.010994825),
-        (false, "0.5 mm", 2000.2502190, 0.4, 16, -0.000101113, 0.020293574, 0.010994825),
+        (false, "0 mm", 1368.5713598, 0.01, 16, 0.0, 0.020293574, 0.010994825),
+        (false, "0.5 mm", 2000.2502190, 0.3, 16, -0.000101113, 0.020293574, 0.010994825),
     ] {
         let mut t = T::new();
         let a = t.sketch(Reference::Plane(DatumPlane::Top), rect(-0.01, -0.01, 0.01, 0.01));

@@ -13313,6 +13313,7 @@ struct RuledFace
   double                           r0 = 0, r1 = 1; // ruling-direction parameters (r0 on the first profile)
   bool                             flip_s = false;
   double                           out = 1; // makes the normal outward
+  bool                             tangent_past = false; // past its profile ends along their end tangents
 };
 
 void ruled_d1(const RuledFace& f, double s, double w, gp_Pnt& P, gp_Vec& Ds, gp_Vec& Dw)
@@ -13320,10 +13321,26 @@ void ruled_d1(const RuledFace& f, double s, double w, gp_Pnt& P, gp_Vec& Ds, gp_
   const double ss  = f.flip_s ? 1 - s : s;
   const double prm = f.p0 + (f.p1 - f.p0) * ss;
   const double r   = f.r0 + (f.r1 - f.r0) * w;
-  // (Past the face's ends: the end spans' polynomials continued. Along the end tangents instead, live (a) came
-  // out 0.046 mm³ over, against 0.021 under: Parasolid continues them between the two.)
-  gp_Vec Dp, Dr;
-  if (f.ruling_in_v)
+  // Past the face's ends: with Trim ends the end spans' polynomials continued (along the end tangents live (a) came
+  // out 0.046 mm³ over, against 0.021 under); without, along the end tangents, as live's walls (b) and
+  // c2-cov2-transform's Loft thin midplane, its outer faces within 0.0007 mm (the polynomials: 0.095 mm² short each).
+  gp_Vec       Dp, Dr;
+  const double plo = std::min(f.p0, f.p1), phi = std::max(f.p0, f.p1);
+  if (f.tangent_past && (prm < plo || prm > phi))
+  {
+    const double pe = prm < plo ? plo : phi, dl = prm - pe;
+    gp_Pnt       Pe;
+    gp_Vec       Pu, Pv, Puu, Pvv, Puv;
+    if (f.ruling_in_v)
+      f.s->D2(pe, r, Pe, Pu, Pv, Puu, Pvv, Puv);
+    else
+      f.s->D2(r, pe, Pe, Pu, Pv, Puu, Pvv, Puv);
+    const gp_Vec Pp = f.ruling_in_v ? Pu : Pv, Pr = f.ruling_in_v ? Pv : Pu;
+    P  = Pe.Translated(Pp * dl);
+    Dp = Pp;
+    Dr = Pr + Puv * dl;
+  }
+  else if (f.ruling_in_v)
     f.s->D1(prm, r, P, Dp, Dr);
   else
     f.s->D1(r, prm, P, Dr, Dp);
@@ -13460,7 +13477,8 @@ OpOut op_thicken_loft_out(const OcShape& sheet_in, double t_in, double t_inner_i
   for (TopExp_Explorer x(sheet, TopAbs_FACE); x.More(); x.Next())
   {
     RuledFace f;
-    f.face = TopoDS::Face(x.Current());
+    f.face         = TopoDS::Face(x.Current());
+    f.tangent_past = !trim_ends;
     f.s    = occ::down_cast<Geom_BSplineSurface>(BRep_Tool::Surface(f.face));
     if (f.s.IsNull() && !trim_ends && BRep_Tool::Surface(f.face)->IsKind(STANDARD_TYPE(Geom_Plane)))
     {
