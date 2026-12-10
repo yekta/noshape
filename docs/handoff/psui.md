@@ -32,54 +32,32 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE 12-10 11:05 (Yekta thread; read narrowly; hand off at 180k)
-- NEXT (12-10 11:05): (1) once 94aeb84c is on main (a watcher waits for "view cube hover map retaken"), land.sh from
-  worktree psui: held 65a817e5, 055adb9e, a55027e3, 12cdd6b2 (rt402 mark), 9056e440 (hole17 tap clearance re-derived + 2.92
-  seed), a176c42d (rp517 copy chip name), b68fd52b (cs62 held vertex under preview toggles out), 59e29e58 (en60 s29 live
-  latency mark), 55c26d5b (Split pieces keep an import's name), ce292421 (import24 Keep tools seeds). All tested on ymini2.
-  (2) lead decisions 11:0x: dr99-pl-two = mark as live failure (live_defects), but first check our two-sided parting-line draft
-  gives a valid solid (checker clean, sane volume), else send to core. pi193 = a hover-dwell tooltip is real: if ours shows no
-  feature-row tooltip after live's delay (live: "Front" ~5 s after the row click, pi193-int-delete-undo s37-39), match text and
-  delay (ask live2 if not in behaviours.md); if ours does and only replay timing differs, mark it. text23-box-select = send to
-  skasm with live's answer (live/skasm/text-box-select-1130: the 4 selected are the text box lines, live's measure null; ours
-  "Length 150.029"). (3) still open: import24-stl (std Extrude editing logic doesn't pick Add through a mesh part; facetting
-  evCollision's mesh shapes found the clash but op stayed NEW: next look at std booleanHeuristics' filters), sel27 row order
-  (live2 REQUESTS 10:50), rc215-clear / ahc68-bnd-v (red title one state early: app run), ahc68-loft-below (px click),
-  ec499-circle-elevate-30 (not looked at). (4) the re-replays. Reports <= 5 lines. Lead 11:0x: read replay outputs with
-  grep/tail/short scripts only (context grew 17k to 328k in 40 min).
-- CRATE TESTS ON THE MACS ONLY: `NOSHAPE_RB_HOST=ymini2 tools/tiers/rb.sh bash -c "$(cat s.sh)"` (scripts in /root/psui-scratch:
-  t-stack.sh whole lib, t-few/t-gpu/t-reach/t-asm/t-sec.sh named tests). vibex9 = app builds + replays only. `git diff --name-only
-  | xargs -r touch -c` before each run.
-- QUEUED 94aeb84c (worktree psui, folds 4172cbc9: seeds, vt469 Tab, arrow arming, var_complete, run.py toast, msr400 noise,
-  sphere Diameter, vs418 Esc, feat19 s17; + interaction-feel retakes: plane-edge reach test pinned to live 6 / 7.2, '#' list frame
-  test, view cube map row). Lead said 4172cbc9 was being checked at 10:0x.
-- HELD LOCALLY on top (land.sh from worktree psui once 94aeb84c lands, never earlier: a requeue restarts its check):
-  65a817e5 asm silhouette edge reach test (5 px, no hold); 055adb9e Section view: a plane's list row takes the keyboard off
-  its field (section-view-front s2) + app ui_script: a {"plane"} target clicks the graphics when live's recorded click lies in
-  the viewport (plane-menu-new-sketch-top, -hide-other-planes, -size-to-part-studio, plane-graphics-rclick-menu,
-  select-top-plane); a55027e3 remembered seeds for 41 takes (bo539/545/552 keepTools, os509 offsets, ks374 5 mm,
-  fillet-overflow 5 mm, feat19-fillet-zero-ok 10.1397 mm; script /root/psui-scratch/seed-remembered.py).
-- Failing list used: qa's 12-09 run (vibex9 ~/qa-uip/1209-2026-cd00d441, 745 takes) copied to /root/psui-scratch/q1209 and
-  scored against today's takes: 660/745, list in /root/psui-scratch/q1209-score.log (cmp helper: cmp.py <take> <steps> <keys> <dir>).
-  Already fixed by the stack: rh439 (seed), feat19-timings (seed), appearance undo (passes since 12-09). Not psui: sk*/cd*/cc*/
-  pg*/tr171/ea167 (skasm), asm*/drag16/np135 (asm rows), drw*/dr454/cell217 (drawing).
-- WAITING ON LIVE2: (a) face/edge under an edge or vertex click in faces-only fields (hd579, REQUESTS 09:03); (b) rotate rate
-  (pref434 s32, 09:52); (c) note ruler handle montage (10:12, interaction-feel drw-tools-1119 row); (d) Max dist tie-break
-  probe (10:30: msp372-* and chk21-measure-angle: top+front gives -40,-30,-10, top+right +40,+30,-10; the current faces rule in
-  measure.rs max_row picks +40 for the first); (e) Properties "Description" missing in the 11-26/27 takes
-  (material-properties-shows, mistake-properties-name-blank-save, asm-menu-properties; 10:31 re-record request).
-- OPEN, not yet diagnosed: rc215-clear s8 (titleState error one step late after the 2nd vertex: maybe the runner reads before
-  the preview regen; ui_busy has no flag for it?), ahc68-bnd-v s6 / ahc68-loft-below s16, dr99-pl-two s25, mistake-extrude-
-  remove-flipped-out s12, rt402-target-120 (120.003), rp517-repick-removes, text23-box-select, en60-edit-keep-tools,
-  sel27-other-rclick-overlap, import24-*, pi193 tooltip "Front", cs62-reclick, ec499-circle-elevate-30, hole17-metric-tapped.
-- Re-replay lists ready on vibex9 (~/agents/psui-keep/list-*.txt): fails1, seed558 (dir ~/agents/psui-keep/seed558), rv565 (18),
-  repin (the 7 re-pinned takes + dr443-note-enter-two-lines). Run once the stack lands:
-  `systemd-run --unit psui-rerun-<hhmm> -E HOME=/root -E PATH=$PATH /bin/bash /root/psui-scratch/replay-unit-psui.sh rerun2
-  fails1@main seed558@/home/ngyekta/agents/psui-keep/seed558 rv565@main repin@main` (log /root/psui-scratch/replay-rerun2.log).
-  The 07:51 rerun unit was stopped (old build).
-- pendA (12-10 09:52): hd579-extrude-nofield s21 = replay timing; hd579-*-measure = the face-under-edge rule (live2 (a));
-  pref434 s32 = live2 (b); dc574/dc577 wait on skasm's walk flips.
-- Later: rv565 multi-dialog seeds; B561 waits on live; B558 vertex reach waits on live2's sweep.
+## RESUME HERE 12-10 12:40 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
+- QUEUED 9cf7db68 (14 commits, worktree psui, rebased clean on a9642b7c): asm silhouette reach 5 px; Section view plane row +
+  runner plane clicks; remembered seeds (41 takes); rt402 mark; hole17 tap clearance; rp517 copy name; cs62 held vertex;
+  en60 mark; Split keeps an import's name; import24 Keep tools seeds; pi193 mark (ours shows "Front" at 80 ms = live's row
+  delay; the take's live is late); dr99-pl-two live-failure mark (core checked: ours is right, 6 faces, std's 3 deg
+  secondAngle default; core pinned a T1); note ruler width handle = live's 14 x 8 outlined triangles, grabbed anywhere
+  (GPUI test, live2 note-ruler-1210; open lead: live's tail 26 px with the handle centred, ours 44 px).
+- RUNNING: unit psui-rerun-1237 (vibex9, main + the stack): fails1, seed558, rv565, repin (7 re-pins + dr443). Log
+  /root/psui-scratch/replay-rerun2.log; outputs vibex9 ~/tmp/psui/d120-<list>/ (score.log). Read with grep only.
+- After it: mark hd579-*-measure diffs on an edge's or vertex's own pixel as live raster ties (live2 face-under-edge-1210:
+  a faces-only field takes the face drawn at the cursor pixel, which ours does by masking edges; a vertex in Fillet's field
+  takes the edge drawn at the pixel and toggles it). pref434 s32: live's rate is 2*pi*3 / canvas diagonal (ours too); both
+  live takes fit (1673x973 -> 78.91 deg, 1673x886 -> 80.64); if ours differs, check our canvas size in the replay.
+- WAITING ON LIVE2 (REQUESTS): ec499 integer range (11:16: Target degree 30 leaves live's row OK and tooltip plain, while
+  degree 1 / counts turn it red; ours red: where is the bound?); sel27 order (11:20: 3 more right-clicks; one take can't
+  settle it: live 11 rows Front plane, Edge JKV, Face JKK, JKS (back), JKC (front), Part 2, Edge JKl, JHK, Part 1, JHS,
+  Top plane; ours Front, Face, Part 2, Edge, Face, Edge, Face, Face, Part 1, Face, Top); Max dist tie (10:30); Properties
+  "Description" re-records (10:31).
+- text23-box-select sent to skasm 11:1x with live's answer.
+- OPEN: import24-stl (std Extrude editing logic doesn't pick Add through a mesh part; next: booleanHeuristics' filters),
+  rc215-clear / ahc68-bnd-v (red title one state early: app run), ahc68-loft-below (px click in the Profiles box: app run),
+  mistake-extrude-remove-flipped-out s12.
+- CRATE TESTS ON THE MACS ONLY: `NOSHAPE_RB_HOST=ymini2 tools/tiers/rb.sh bash -c "$(cat s.sh)"` (scripts in /root/psui-scratch;
+  grep -v "noshape-kernel@" to drop OCCT warnings). vibex9 = app builds + replays only. `git diff --name-only | xargs -r
+  touch -c` before each run.
+- Failing list: qa's 12-09 run copied to /root/psui-scratch/q1209 (compare-only rescoring works there for takes it holds).
 
 ## RESUME HERE 12-09 12:30 (Yekta thread; land.sh --status once; fix forward from worktree psui, branch psui-dg)
 - QUEUED (one result, worktree psui): 626d2248 (B549/B552 tests) + 02a0e8e0 (vs418: a Length cell's unitless expression
