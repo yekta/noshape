@@ -7,7 +7,21 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-10 02:52 UTC)
+## RESUME HERE (12-10 23:5x UTC)
+- v0.4.93 cut by lead from d58c3c35 (CI 48643519768 green on 3 OSes; qa GO 22:57). Unit qa-rel0493 (qa-scratch/bin/rel0493.sh)
+  waits for the publish (release.yml 48667742699), then: app opens on :493, CLI to ~/qa-rel/0.4.93 (vibex9 + vibe2), relstatus 0.4.93,
+  okerr vs 0.4.92 (must be OKERR 0) and self-check vs d58c3c35, timed userdocs 0.4.92 vs 0.4.93 on vibex9's slot. It ends with
+  "RELSMOKE-DONE GO|NO-GO…" in qa-scratch/compat/rel-0.4.93-install.log: send that GO/NO-GO for keeping v0.4.93 to the lead.
+- Next (lead 23:0x): verify the open fixes as they land: psui f5179fe6 / 02298766, skasm 4c25b307, core 6e0af11e (rows in
+  TICKETS; uip-verify-d.sh units). MISSING-SEL-5FE94220 reopened (psui P1, live keeps one-pick-lost rows OK, live/qa/missing-sel-1210):
+  re-check its 8 ticket docs on the first green with psui's fix. BK471-DIM-TWO-PICKS (skasm) open.
+- Still running: qa-v-ue470g1..g4 (skasm: re-verify ue470 once 6437a5cf lands), qa-v-core1210 (close MODIFY-FILLET-SPLINE-RADIUS and
+  OFFSET-CURVE-LOOP-ONE-CURVE if they match), qa-depq, qa-redo-bo463, qa-uip-rest (46 parts), qa-compat-loop (vs 0.4.89).
+- Waiter: qa-scratch/bin/wait4.sh (background, re-arm on every fire; line N = unit N-3 of its list).
+- compat/accepted.txt is filtered through bin/accfilter.py (a candidate sha reads "G", so an entry can name the expected new status).
+- qa-scratch/resume.md was overwritten 23:0x (history lost); state lives here.
+
+## Earlier (12-10 02:52 UTC)
 - v0.4.92 re-cut on green a0a4a6f71 (v3 5d273877fc + Draft opt-out ffb982a761): NO-GO (lead agreed; 05:00 cut skipped). Speed GO (5 docs
   0.93-1.04x of CI v0.4.91, features same; recut.txt), vibex9 compat a0a4a6f71-x9.txt: authored ALL-SAME, NETSTORE 7/7. BLOCKER:
   cli-shell-gpf Shell 3 Error 'Could not shell part with selections.' (Ok in v0.4.91, 0.4.89, cand cc4074a1; Error in bool-v3 and its
