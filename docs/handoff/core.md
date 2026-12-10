@@ -1,29 +1,27 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-10 11:14). LANDED 9cd8b602 as 9b26fbd52c. IN core-ld (on 9cd8b6028f), NOT QUEUED, T1s pass:
- (1) 7b6e07d2c1 THIN-LOFT-FLIP: shell.cpp onto_profile_curves (flipped thin loft, no Trim ends: free profile edges
-  back on their lines/arcs) + LiveScatter "Loft thin midplane". Transform doc 104 -> 110/116 (vibex9).
- (2) 1dae520f1d FILL-RULED: features.cpp ruled_g0_fill (4 G0 edges, two opposite straight sides -> GeomFill_Generator
-  ruled between the others; a curved rail = live's 16-span C1 Hermite cubic in its own parameter: OCCT's
-  ApproxCurve ran 0.09 mm off on half the arc). T1 kernel surfacing::a_g0_fill_between_two_straight_sides_is_ruled_as_live.
- (3) 19b952c7a2 LOFT-SIDES-APART: merge_tangent_sides also needs the sections tangent at each joint (faces' D1U
-  parallel at the end sections): transform Part 43 (square Tangent to profile -> circle) was merged into 1 side (3/7/7,
-  live 6/12/8: normals agree at the square because the surface lies flat there). T1 model
-  features_a::loft_square_tangent_to_profile_to_circle_keeps_a_side_per_edge_as_live (3 variants, volumes within 1 %).
- Parity of the 11 Fill docs + 15 loft docs vs Mac baseline (ymini ~/noshape-host/tmp/core/sv3-new.log; extract in
-  core-scratch/pfl-base.txt) queued in vibex9 slot (release binary built; rb.sh task writes core-scratch/pfl.out;
-  rerun the same NOSHAPE_PARITY_ONLY list if it died); if no drops: land (1)-(3).
- P1 (psui, lead 12-10 11:1x) DR99-PL-TWO: two-sided parting-line Draft valid by the checker but WRONG: block 40x30x10,
-  PARTING_LINE TWO_SIDED, edge (20,0,0), pull = top face, 6 deg: ours 12104.8 mm3, two coincident 1200 mm2 bottom faces
-  at z 0, front face tilted 3 deg (6 set). Live fails DRAFT_FAILED there: a correct result is fine, a wrong one isn't.
-  Test diff /root/psui-scratch/dr99-probe.diff. Do after landing (1)-(3).
- Live2 round 11:1x asked (live/core/<name>-1210/): LOFT-KNOT-RULE (Part 43 asis with end magnitude 0.5 / 2 / height 60:
-  v knots + corner columns), FILL-PLATE-SCALE (case D x2 / x0.5: knots, poles, grid21), ISOCLINE-LIST (Parts list UI
-  after Composite part 1 + screenshot).
- LOFT-T2P (live2 live/core/loft-t2p-1210/{asis,end-free,start-free}): Part 43 volume still -0.29 % (ours 8852.70,
-  live 8878.20). Live's sides d3x3 10x6, v range [0, E~1.006] (v = 1 at the circle, run on past it, trimmed), ONE C1
-  double knot at exactly 15/16 E (both conditions) / 7/8 E (start Free) / 1/2 E (end Free); corner column
-  P1 - P0 = chord's part across the normal x k / 3 (1.3653 = live). Same family as Part 45 below and cpcurves Sweep 6's
-  dyadic knots (OPEN (2)). Fit natural_loft's kind-2 columns to these.
+RESUME HERE (12-10 11:57). QUEUED e87052e0 (core-ld, 3 commits): 7b6e07d2c1 THIN-LOFT-FLIP, 1dae520f1d FILL-RULED
+ (ruled_g0_fill, live's 16-span Hermite rail), 19b952c7a2 LOFT-SIDES-APART (merge_tangent_sides needs section D1U
+ parallel too). Parity of 25 fill/loft docs vs Mac base: no drops; transform 104 -> 110/116, loft-guide-driven-pattern
+ 11 -> 12/12 (core-scratch/pfl.out).
+IN core-dr (on 19b952c7a2), NOT QUEUED, T1s pass: (4) 57789e8dfd DR99 test only: psui's P1 was a misreading (their own
+ t-dr99.log: 6 faces, ONE bottom face; front at std's secondAngle 3 deg = along-pull faces; 12000 + 1/2*40*10*10*tan3,
+ exact); T1 features_c::two_sided_parting_draft_beside_a_face_square_to_the_pull. (5) e483a0f293 FILL-CYLINDER:
+ features.cpp cylinder_fill (boundary off any plane, every edge on one cylinder from an arc or support; G1/G2 edges
+ only beside that same cylinder; wire either way round, less than half the band) runs first in op_fill; T1 kernel
+ surfacing::a_fill_of_a_hole_in_a_cylinder_is_the_cylinder_as_live (60x40 rect + L hole). Parity of the same 25 docs
+ running (rb.sh task -> core-scratch/pfl2.out, vibex9 slot); compare with core-scratch/pfl.out, land (4)+(5) if no drops.
+LOFT-T2P decoded so far (py: core-scratch/py/t2psurf.py, t2pfield.py; live/core/loft-knot-rule-1210, loft-t2p-field-1210):
+ - Live's column = C1 cubic Hermite FIT of an exact construction over [0,1] (z = h(3v^2-2v^3) exactly; S(u,1) = circle,
+  uniform angle; square linear) extended past a smooth (circle) end to E = 1.006 (both ends for circle->circle), knots
+  dyadic in [0,E]: interior C1 knot at E(1-2^-k) per extended end, k growing with the kink (h30 15/16, h60 31/32).
+  Spans away from the extended end are exact, so the knots barely move volume.
+ - The VOLUME gap (ours 8852.70, live 8878.20; chord model with angle correspondence 8866.77) is the TANGENT FIELD:
+  T0 (Tangent to profile) and T1 (Normal to direction) are horizontal but not the chord's horizontal part except at
+  corners; they depend only on the xy sections (not on h, not on the other end; T1 scales with magnitude). Circle R10->R8:
+  T0 = T1 = chord exactly. Square 20->16: T field is a C2 6-pole cubic in u (knots 1/3, 2/3, so an approximation of a
+  non-polynomial field): |T| = |chord| at u 0, 1/3, 2/3, 1 but angles differ (u 1/3: 64.29 vs 71.57 deg), |T(.5)| 1.8845
+  vs chord 2; volume 9744.9987 vs chord model 9744.0. Part 43: T0(.5) = 1.0212 chord, T1(.5) = 1.11825 chord. Rule NOT
+  found yet.
  FILL-ALGO (live2, live/core/fill-algo-1210/ index.md Part 1 + Part 2, fill.json, fill-g1.json, case-*.step): live's
   Fill = recognised special cases first (4-sided G0 with straight opposite sides: Coons = bilinear/ruled; holes whose
   edges lie on one cylinder: the exact cylinder, at G0 and G1), else a trimmed d3x3 non-rational PLATE (knots in mm,
@@ -46,7 +44,7 @@ RESUME HERE (12-10 11:14). LANDED 9cd8b602 as 9b26fbd52c. IN core-ld (on 9cd8b60
  on the tangent one (core-scratch/sing3-findings-1210.md). Replace face 1: OCCT leaves sphere/torus x R508-cylinder
  intersections as B-splines, Parasolid circles/ellipses (needs curve recognition). flex PCB: sheet metal (pcbEnd.fs).
  Offset surface 2: 1.1 in offset of a freeform face, ours 21421.88 vs 21432.05 (3.7 mm2 under the band), not looked at.
- NEXT: land (1)-(3); transform Part 43 volume (LOFT-T2P) and Part 45; Fill: cylinder recognition, then live's plate
+ NEXT: land (4)+(5) after pfl2; LOFT-T2P tangent field (Part 43/45 volume); Fill: cylinder recognition, then live's plate
  (live2 fill-algo-1210/grid21.json: C2/D/E 21x21 in live's uv, inside/outside flags; real docs: group4-1210/
  surf-intro-examples-fill1 d3x3 14x18, surf-workshop-fill-fill1 d3x3 21x22); isocline closed composite listing;
  loft-guide Sweep 1 6.175367 vs pinned 6.175627 (same on every Mac run): check Linux before re-pinning.
