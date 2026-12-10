@@ -2485,6 +2485,13 @@ fn a_selected_face_double_clicked_ends_deselected(cx: &mut TestAppContext) {
     clock.set(clock.get() + std::time::Duration::from_secs(30));
     pointer.move_to(cx, &view, on_top);
     let at = pointer.window_point(cx, on_top);
+    double_click(cx, window, at);
+    pointer.settle(cx, &view);
+    assert_eq!(cx.update(|cx| view.read(cx).selection.clone()), Vec::<Reference>::new(), "double-clicked: nothing selected");
+}
+
+/// Both presses of a double click sent at once, as the OS does.
+fn double_click(cx: &mut TestAppContext, window: AnyWindowHandle, at: Point<gpui_kit::Pixels>) {
     let (button, modifiers) = (gpui_kit::MouseButton::Left, Modifiers::default());
     cx.update_window(window, |_, w, cx| {
         for n in 1..=2 {
@@ -2493,6 +2500,83 @@ fn a_selected_face_double_clicked_ends_deselected(cx: &mut TestAppContext) {
         }
     })
     .unwrap();
+}
+
+/// Live dc574-dbl-selected-unselected s4-s15: the top face double-clicked shows Sketch 1 through the part; after Escape a
+/// click where one of its lines shows through the face takes the line; then the face is what lights there again (s13:
+/// JHK), and double-clicked it ends with nothing selected, the line too.
+#[gpui::test]
+fn a_face_double_clicked_over_its_selected_sketch_line_clears_both(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view, top, _) = block_part(cx, "dbl-face-over-line");
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    // Isometric, the block filling half the view (the take's fit).
+    cx.update_window(window, |_, _, cx| {
+        view.update(cx, |v, cx| {
+            let ps: Vec<glam::DVec3> = v.display.bodies.iter().flat_map(|b| b.mesh.positions.iter().map(|q| glam::DVec3::new(q[0] as f64, q[1] as f64, q[2] as f64))).collect();
+            let (lo, hi) = (ps.iter().copied().reduce(glam::DVec3::min).unwrap(), ps.iter().copied().reduce(glam::DVec3::max).unwrap());
+            v.viewport.update(cx, |vp, cx| {
+                let size = vp.size();
+                vp.camera.set_view(noshape_render::StandardView::Isometric);
+                vp.camera.fit_sphere((lo + hi) * 0.5, (hi - lo).length() * 0.6, size.x / size.y);
+                vp.request_frame(cx);
+            });
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    // The sketch's lines are the block's bottom edges: their midpoints, on screen.
+    let mids = cx.update(|cx| {
+        let v = view.read(cx);
+        let b = v.display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).unwrap();
+        let p: Vec<glam::DVec3> = b.mesh.positions.iter().map(|q| glam::DVec3::new(q[0] as f64, q[1] as f64, q[2] as f64)).collect();
+        let (lo, hi) = (p.iter().copied().reduce(glam::DVec3::min).unwrap(), p.iter().copied().reduce(glam::DVec3::max).unwrap());
+        let m = (lo + hi) / 2.0;
+        [glam::DVec3::new(m.x, lo.y, lo.z), glam::DVec3::new(m.x, hi.y, lo.z), glam::DVec3::new(lo.x, m.y, lo.z), glam::DVec3::new(hi.x, m.y, lo.z)].map(|q| v.viewport.read(cx).project(q).unwrap())
+    });
+    let pointer = Pointer::new(cx, window, &view);
+    let clock = std::rc::Rc::new(std::cell::Cell::new(cx.update(|cx| pointer.vp.read(cx).now())));
+    let c = clock.clone();
+    cx.update(|cx| pointer.vp.update(cx, |vp, _| vp.set_clock(move || c.get())));
+    let sel = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).selection.clone());
+    let hovered = |cx: &mut TestAppContext, view: &Entity<PartStudioView>| cx.update(|cx| view.read(cx).hover.clone());
+    let mut on_top = None;
+    for m in mids {
+        pointer.move_to(cx, &view, m);
+        pointer.settle(cx, &view);
+        if hovered(cx, &view) == Some(top.clone()) {
+            on_top = Some(m);
+            break;
+        }
+    }
+    let on_top = on_top.expect("a sketch line behind the top face");
+    let at = pointer.window_point(cx, on_top);
+    double_click(cx, window, at);
     pointer.settle(cx, &view);
-    assert_eq!(cx.update(|cx| view.read(cx).selection.clone()), Vec::<Reference>::new(), "double-clicked: nothing selected");
+    assert_eq!(sel(cx), Vec::<Reference>::new(), "s5: double-clicked, nothing selected");
+    keys(cx, window, &["escape"]);
+    clock.set(clock.get() + std::time::Duration::from_secs(30));
+    pointer.move_to(cx, &view, on_top + DVec2::new(0.0, 30.0));
+    pointer.settle(cx, &view);
+    pointer.move_to(cx, &view, on_top);
+    let t = std::time::Instant::now();
+    while !matches!(hovered(cx, &view), Some(Reference::SketchEntity { .. })) && t.elapsed() < std::time::Duration::from_secs(20) {
+        pointer.frames(cx, &view);
+    }
+    assert!(matches!(hovered(cx, &view), Some(Reference::SketchEntity { .. })), "s10: the line lit through the face, got {:?}", hovered(cx, &view));
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(pointer.window_point(cx, on_top), Modifiers::default());
+    pointer.settle(cx, &view);
+    let s = sel(cx);
+    assert!(matches!(s.as_slice(), [Reference::SketchEntity { .. }]), "s11: Sketch 1's line taken, got {s:?}");
+    clock.set(clock.get() + std::time::Duration::from_secs(30));
+    pointer.move_to(cx, &view, on_top + DVec2::new(0.0, 30.0));
+    pointer.settle(cx, &view);
+    pointer.move_to(cx, &view, on_top);
+    pointer.settle(cx, &view);
+    assert_eq!(hovered(cx, &view), Some(top.clone()), "s13: the top face lit over the selected line");
+    let at = pointer.window_point(cx, on_top);
+    double_click(cx, window, at);
+    pointer.settle(cx, &view);
+    assert_eq!(sel(cx), Vec::<Reference>::new(), "s15: the face double-clicked, nothing selected");
 }

@@ -288,6 +288,8 @@ pub struct UiState {
     pub edit_sketches: Vec<FeatureId>,
     /// Whether the scene was last built with that double-click's sketch shown.
     pub dblclick_drawn: Vec<FeatureId>,
+    /// And those of them drawn through the parts.
+    pub dblclick_through_drawn: Vec<FeatureId>,
     /// Last viewport click (double-click detection).
     pub last_click: Option<(Reference, Instant)>,
     /// Focus of the feature list (rollback bar arrow keys).
@@ -957,6 +959,7 @@ impl UiState {
             dblclick_related: None,
             edit_sketches: Vec::new(),
             dblclick_drawn: Vec::new(),
+            dblclick_through_drawn: Vec::new(),
             glyph_linger_task: None,
             glyph_linger: Vec::new(),
             glyph_row_places: std::collections::HashMap::new(),
@@ -1597,6 +1600,18 @@ impl PartStudioView {
         let (lit, sel) = self.ui.dblclick_related.as_ref()?;
         let own = |r: &Reference| matches!(r, Reference::SketchEntity { sketch, .. } if lit.contains(sketch));
         (*sel == self.selection || (!self.selection.is_empty() && self.selection.iter().all(own))).then_some(lit)
+    }
+
+    /// The double-clicked face's sketch drawn through the part, while the selection is still the one the double click
+    /// left: a curve of it picked, it is drawn in place (live dc574 s13: the top face lights over the picked line).
+    pub(super) fn dblclick_through_sketches(&self) -> Vec<FeatureId> {
+        let Some((lit, sel)) = self.ui.dblclick_related.as_ref() else { return Vec::new() };
+        if *sel != self.selection {
+            return Vec::new();
+        }
+        let mut out: Vec<FeatureId> = lit.iter().copied().collect();
+        out.sort();
+        out
     }
 
     pub(super) fn with_dblclick_sketch(&self, d: Arc<StudioDisplay>) -> Arc<StudioDisplay> {

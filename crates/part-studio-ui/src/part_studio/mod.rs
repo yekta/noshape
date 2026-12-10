@@ -1526,7 +1526,7 @@ impl PartStudioView {
             o.body_layer = noshape_render::scene::compare::TARGET;
         }
         o.display_only = self.ui.transform_ghost.clone();
-        o.through_sketches = self.dblclick_sketches();
+        o.through_sketches = self.dblclick_through_sketches();
         o.lit_through = self.ui.list_hover.filter(|f| self.sketch.is_none() && self.display.sketches.iter().any(|s| s.hidden && s.feature == *f));
         // Isolate (live ui/iso-901): the planes fade to faint outlines; Make transparent below 10 %: solid
         // washed-out ghosts.
@@ -1613,9 +1613,9 @@ impl PartStudioView {
         }
         // A face double-clicked shows its feature's sketch until the next click, a hidden sketch's row hovered shows
         // it: the scene's display then changes, so it is built again (which refreshes it).
-        let shown = self.sketches_shown_for_now();
-        if shown != self.ui.dblclick_drawn {
-            self.ui.dblclick_drawn = shown;
+        let (shown, through) = (self.sketches_shown_for_now(), self.dblclick_through_sketches());
+        if shown != self.ui.dblclick_drawn || through != self.ui.dblclick_through_drawn {
+            (self.ui.dblclick_drawn, self.ui.dblclick_through_drawn) = (shown, through);
             return self.rebuild_scene(cx);
         }
         let (mut selection, mut accent) = match &self.edit {
