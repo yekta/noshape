@@ -7,26 +7,28 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-09 17:58 UTC)
-- v0.4.92 tag HELD. Bisect DONE (vibex9, qa release CLI builds = CI on Linux; /root/qa-scratch/speed/bis0492/bisx9.txt): fillet-hang +
-  delete-crash slow from bool 1eeff709d0, draft-segv from bool 11d7378200 (TICKETS SHELL-SPEED-0492, [x]). bool's v3 019af709ca (queued
-  60d465a3) vs CI v0.4.91: draft-segv 0.94x, delete-crash 0.99x, fillet-hang 1.05x (6 runs). BUT cli-draft-hang2 2.5x and
-  bop-pairs-cli-segv-152 2.0x (v3 and v0.4.92 alike; v3-extra2.txt, 4a6b-extra2.txt): core 79fd0736a1 (delete_faces -> fill_rounds in
-  Draft 4; bool profiled). bool's opt-out 823065bffc "only Modify fillet fills rounds back in where OCCT's delete hands them back" gating.
-- Unit qa-recut0492 (bin/recut0492.sh "<opt-out subject>"): waits for a watcher GREEN containing v3 + the opt-out (by subject), then
-  compat-x9.sh 0.4.89 <green> (vibex9 sections) and the 5-doc speed check (3 above + draft-hang2 + bop-pairs-152) vs CI v0.4.91, 2
-  alternating runs -> /root/qa-scratch/speed/bis0492/recut.txt (+ recut-runs.txt), RECUT-DONE. Then send the lead the verdict for the
-  re-cut (<= 5 lines); if bool lands under another subject, restart the unit with it.
-- vibex8 GONE for good (user 12-09). Hosts: vibex9; vibe2 via ~/bin/slot (free -g >= 15; land queue there, no quiet hold). Private user docs
-  ONLY on vibe2 ~/lead-private (lead 17:5x; never a third copy; mode-700 copies in ~/tmp/qa, deleted after). Changed scripts (backups
-  /root/qa-scratch/*.bak-vibex8): compat-check.sh user-docs section on vibe2 via ~/bin/slot (COMPAT_H8); nightly.sh on vibe2 (slot held all
-  night via ~/agents/qa-keep/nightly-slot marker, priv copies hat8/hat15/hat15b/dock, saved models from vibex9 ~/qa-parity/saved);
-  qa-suites.sh + uipparts.sh default vibex9. vibe2 ~/qa-rel has 0.4.43/0.4.89/0.4.91 CLIs. qa-cut0492r stopped (obsolete).
-- Running: qa-depq (run-1750: 144 takes rerun = run-0306/0747/0958 that vibex8 never ran; done.txt.bak-1209), qa-compat-loop (0.4.89),
-  qa-suites, qa-nightly (vibe2, restarted 17:5x), qa-v-b472c, qa-v-ue470d/e, qa-v-bk471, qa-v-bk471dv, qa-redo-bo463: score each on finish.
-- cd458-arc-end-hover: same arc-end drag as DEPTH-2234 (skasm); skasm rescores after its c30d917d lands (no qa rerun).
-- Timing helpers on vibex9: ~/agents/qa-keep/bis/tools (userdocs.py etc.; ~/tmp is pruned); kept binaries bis/r0491-cli, bool-v3, qa-4a6b.
-  Waiter: bash /root/qa-scratch/bin/wait4.sh (run_in_background, re-arm on every fire). Notes: /root/qa-scratch/resume.md.
+## RESUME HERE (12-10 02:52 UTC)
+- v0.4.92 re-cut on green a0a4a6f71 (v3 5d273877fc + Draft opt-out ffb982a761): NO-GO (lead agreed; 05:00 cut skipped). Speed GO (5 docs
+  0.93-1.04x of CI v0.4.91, features same; recut.txt), vibex9 compat a0a4a6f71-x9.txt: authored ALL-SAME, NETSTORE 7/7. BLOCKER:
+  cli-shell-gpf Shell 3 Error 'Could not shell part with selections.' (Ok in v0.4.91, 0.4.89, cand cc4074a1; Error in bool-v3 and its
+  base 45539ae423). cli-suppress-stall / cli-delete-crash diffs = part order only (bool 4c4e18c4bd, intended).
+- Unit qa-shellgpf (bin/shellgpf.sh): checks current green, then bisects cc4074a17f..45539ae423 (first-parent, unslotted rb.sh release
+  CLI builds on vibex9 via worktree qa-bisect) -> /root/qa-scratch/speed/bis0492/shellgpf.txt, "FIRST BAD ...", SHELLGPF-DONE.
+  NEXT: file a P0 TICKETS row to the culprit's owner, message owner + lead (cc), <= 5 lines. Geometry suspects: core a12d52ca9e,
+  521abfd0e3, cf15b7d841, f7234b658e; bool 20f13cf5e1; skasm cb9129712b. A fix green by ~16:00 makes the 17:00 cut: then re-check only
+  the blocker (userdocs r0491 vs green CLI on cli-shell-gpf) + compat-x9.
+- Rule (lead 12-10): a blocked release check (slot order etc.) -> message the lead at once. Slot tickets <= 90 min; uip-verify batches
+  <= 7 takes per unit.
+- ue470: ue470d 0/14 stopped at s102 (live HORIZONTAL / ours PERPENDICULAR = skasm's c0c58b5bbe). All 28 takes requeued as qa-v-ue470f1..f4
+  (7 each), waiting for "a level met on a used edge stays horizontal" in a green.
+- Armed rescores: qa-v-l2fix (live2 retakes 4d4626f264: asm-replicate-match-order, import-two-steps-toast-queue, dr454-hole-table,
+  dxf485-insert-fix), qa-v-dxfrow (sketch-insert-dxf-select-row, 6b73f9643a), qa-v-b472c, qa-v-bk471, qa-v-bk471dv. Score each on finish.
+- 12-10 00:40: killed my overrunning uishards part on vibex9 (exact pids) for the compat; qa-suites continues with later parts.
+- Hosts: vibex9; vibe2 via ~/bin/slot (free -g >= 15). Private user docs only on vibe2 ~/lead-private (mode-700 copies in ~/tmp/qa,
+  deleted after). compat-check.sh user docs + nightly.sh on vibe2 (backups *.bak-vibex8). Running: qa-depq run-1750, qa-compat-loop,
+  qa-suites, qa-nightly, qa-redo-bo463. live REQUESTS: qa 12-10 asks only ps-box-drag-ends-on-plane (FEEL-PS-BOX-DRAG-HOVER).
+- Helpers on vibex9 ~/agents/qa-keep/bis (tools/userdocs.py; r0491-cli, recut-cli, bool-v3, qa-4a6b: delete bool-v3/qa-4a6b once the
+  blocker is filed). Waiter: bash /root/qa-scratch/bin/wait4.sh (re-arm on every fire). Notes: /root/qa-scratch/resume.md.
 
 ## Earlier (12-09 00:4x)
 
