@@ -33,8 +33,10 @@ docs/DECISIONS.md (read first; it wins over anything here).
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
 ## RESUME HERE 12-10 10:36 (Yekta thread; read narrowly; hand off at 180k)
-- NEXT (lead 12-10 10:2x): while the stack waits in the queue, take the failing Part Studio ui-parity takes not blocked on
-  live2/skasm, diagnose from existing outputs (no new run), fix in code; then the re-replays once the stack lands. Reports <= 5 lines.
+- NEXT (lead 12-10 10:4x, after the compaction): (1) land the local commits (65a817e5, 055adb9e, a55027e3, + rt402 mark) with
+  land.sh from worktree psui once 94aeb84c lands; (2) diagnose the OPEN list below from existing outputs (no new run);
+  (3) the re-replays. rt402-target-120: done (live_defects, lead: live's routing curve approximation error, as msr400).
+  Reports <= 5 lines.
 - CRATE TESTS ON THE MACS ONLY: `NOSHAPE_RB_HOST=ymini2 tools/tiers/rb.sh bash -c "$(cat s.sh)"` (scripts in /root/psui-scratch:
   t-stack.sh whole lib, t-few/t-gpu/t-reach/t-asm/t-sec.sh named tests). vibex9 = app builds + replays only. `git diff --name-only
   | xargs -r touch -c` before each run.
