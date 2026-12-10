@@ -23,7 +23,7 @@ DOC_NAMES = ["Bracket <A", "Bracket", "Hole block", "Plate/v2: x", "uip-blend-bl
              '"Copy of Default"', "Boss sketch", "Front plane", "Top plane", "Right plane"]
 GEOM = ["face", "edge", "vertex", "part", "plane", "origin", "feature", "sketch_point", "world"]
 # A right-click target's group: which menu it opens.
-GROUPS = {"empty": "graphics", "world": "graphics", "px": "graphics", "chip/field": "field"}
+GROUPS = {"empty": "graphics", "world": "graphics", "px": "graphics"}
 NOT_PS = {"doc_tab", "history_row", "cp_header", "", "annotation"}
 NO_TOOL = {"on": {"tool": "*"}}
 LONG_LIST = 25
