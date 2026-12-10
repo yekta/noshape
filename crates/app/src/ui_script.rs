@@ -371,6 +371,15 @@ fn control_name(t: &Value) -> Option<String> {
     if let (Some(c), Some(i)) = (t.get("checkbox").and_then(Value::as_str), t.get("index").and_then(Value::as_u64)) {
         return Some(if i == 0 { format!("checkbox:{c}") } else { format!("checkbox:{c}#{i}") });
     }
+    // Live2's recorder from 12-10 names Mass properties' three Overrides by their group (massprops-boxes-measure-fields).
+    if let Some(c) = t.get("checkbox").and_then(Value::as_str) {
+        match c {
+            "Mass" => return Some("checkbox:Override".into()),
+            "Center of mass" => return Some("checkbox:Override#1".into()),
+            c if c.starts_with("Mass moments of inertia") => return Some("checkbox:Override#2".into()),
+            _ => {}
+        }
+    }
     // Live's REST-built starts name a change "Add feature" where ours (built in the UI) reads "Insert feature", as run.py
     // compares them (live ver381-entry-open s5).
     if let Some(r) = t.get("history_row").and_then(Value::as_str) {
@@ -2018,6 +2027,18 @@ mod tests {
         assert_eq!(k("shift+e", true), p("shift-e"));
         assert_eq!(k("Control+z", false), p("ctrl-z"));
         assert_eq!(k("Meta+z", true), p("cmd-z"));
+    }
+
+    /// Mass properties' Overrides by their group, as live2's recorder names them since 12-10, and by "Override" with an
+    /// index, as before (massprops-boxes-measure-fields, mp413-override-com).
+    #[test]
+    fn mass_overrides_go_by_their_group() {
+        let n = |t: serde_json::Value| super::control_name(&t);
+        assert_eq!(n(json!({"checkbox": "Mass"})).as_deref(), Some("checkbox:Override"));
+        assert_eq!(n(json!({"checkbox": "Center of mass"})).as_deref(), Some("checkbox:Override#1"));
+        assert_eq!(n(json!({"checkbox": "Mass moments of inertia (lb mm²)"})).as_deref(), Some("checkbox:Override#2"));
+        assert_eq!(n(json!({"checkbox": "Override", "index": 1})).as_deref(), Some("checkbox:Override#1"));
+        assert_eq!(n(json!({"checkbox": "Show calculation variance"})).as_deref(), Some("checkbox:Show calculation variance"));
     }
 
     /// A menu row named by part of its text, never by the start of a longer row, unless what follows is its shortcut

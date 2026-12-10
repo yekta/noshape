@@ -560,7 +560,9 @@ impl PartStudioView {
                 Some(e) => {
                     let vals: Vec<String> = std::iter::once(e.name.clone()).chain(std::iter::once(noshape_units::to_fixed(e.density / LB_IN3, 3).trim_end_matches('0').trim_end_matches('.').to_string())).chain(e.extra.iter().cloned()).collect();
                     for (i, f) in FIELDS.iter().enumerate() {
-                        body = body.child(h_flex().pr(px(5.)).child(label(f)).child(ro_value(vals.get(i).cloned().unwrap_or_default(), i > 0)));
+                        // (Clicked as fields by live material-library-property-fields.)
+                        let value = crate::ui_script::mark(ro_value(vals.get(i).cloned().unwrap_or_default(), i > 0), move || format!("field:{f}"));
+                        body = body.child(h_flex().pr(px(5.)).child(label(f)).child(value));
                     }
                 }
             }

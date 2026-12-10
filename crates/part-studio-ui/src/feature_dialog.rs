@@ -4870,7 +4870,8 @@ impl FeatureDialog {
         if self.disabled(s) {
             let pal = p();
             let text = self.read_only_text(s, path, values);
-            return Some(div().w_full().h(px(26.)).flex().items_center().justify_end().pr(px(4.)).border_b_1().border_color(gpui_kit::rgb(0xeeeeee)).text_size(px(13.33)).text_color(pal.text_faint).child(text).into_any_element());
+            // (Clicked by its label all the same: live edit-curve-details-degree-points-spans, Degree.)
+            return Some(crate::ui_script::mark(div(), || self.script_field_name(s)).w_full().h(px(26.)).flex().items_center().justify_end().pr(px(4.)).border_b_1().border_color(gpui_kit::rgb(0xeeeeee)).text_size(px(13.33)).text_color(pal.text_faint).child(text).into_any_element());
         }
         let text = match (&s.kind, values.get(s.id)) {
             (ParamKind::Num(n), Some(ParamValue::Expr(e))) if n.kind == noshape_model::params::NumKind::Angle => dialog_angle_text(&e.text),
