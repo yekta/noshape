@@ -4,32 +4,28 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NEXT (state 15:58 UTC; reports <=5 lines)
+## NEXT (state 17:36 UTC; reports <=5 lines)
 00000. IN FLIGHT: COVERAGE (lead 12-10). Worktree 776dfea9 branch live2-cov. LANDED 2f11b832 (universe files + coverage.py).
-   QUEUED bf0d5615 (15:3x): 01199ad08a harvester fix (right-click-field rows had an empty pattern: Configure was uncoverable),
-   db48b1b997 batch 2, 3b9ae89363 batch 3. Committed, NOT yet landed (land with the next batch): 32a558bc8e toast-queue retake
-   (psui asked: the 578 take's OK was clicked off-script by toast.js; now a {"button":"modal-ok"} step), b08779a871 sketch Text
-   toggles + feature Clear selection/Create Drawing. Land: NOSHAPE_LAND_QUEUE_HOST=vibe2 timeout 600 bash tools/tiers/land.sh.
-   Numbers (coverage.py --app /root/green/noshape, ~30 s): PS universe 1080 -> 1103/1638 (67.3 %), sketch 116 -> 131/156 (84.0 %),
-   drawing menu 96 -> 101/103, asm menu 94 -> 95/96. Lead told up to batch 3; skasm told (sketch line menu); psui >200k: via lead.
-   Tools: sc in l24/rt/sc, takes l24/rt/out, lists l24/cov1b/listN, run: systemd-run --unit <u> -E HOME=/root -E PATH=$PATH
-   -p RuntimeMaxSec=.. bash l24/rt/lane.sh 4 <list> (ONE unit on lane 4 at a time: check systemctl is-active first);
-   promote: python3 l24/cov1/promote.py <out> <repo-name> <area> (asserts all ok). Takes failing only at the tail: truncate sc+take
-   to the ok prefix (done for 3 batch-3 takes). run.mjs gained (12-10, top of resolve()): chooser menu rows by text,
-   .set-config-button caret, Text dialog toggles {"field":"Bold"...}, osx-boolean-parameter heading checkboxes, Measure's
-   query label as {"field":..}, Material picker {"dropdown":"Material"} (ui-select). Backup ~/tmp/live/run.mjs.bak1210b.
-   - IN FLIGHT lane 4: unit live2-probe4c (after live2-gap4c, whose Edit curve take is VOID: my probe overlapped it for ~30 s):
-     probe4b (js cbdom.js: Mass properties checkbox rects; Material: dropdown Material, type 6061, Enter, matdom.js) then a clean
-     gap4-edit-curve-details ({"tool":"Edit curve"}, then Degree/Control points/Spans fields).
-   - Batch 4 state: gap4-massprops-measure all ok BUT only Mass toggled (Center of mass / MoI clicks hit the heading centre, no
-     toggle): fix the checkbox resolver from cbdom.js, retake, then promote. gap4-material-property-fields: retake once the
-     Material picker works (6 freq-1 fields). gap4-mate-connector-owner: "Select owner entity" never shows after ticking Owner
-     entity: set aside.
-   - Then next gaps (coverage.py --uncovered): sketch rows Copy sketch / Hide+Show planes / Create selection / Switch to /
-     Confirm; PS Hole/Mirror/Sweep/Thicken Merge scope, Import checkboxes, Isoparametric, Ruled, Routing curve, Variable From import.
-   - Set-ups left: asm Release… (lead 12-10 + ruling 11-14: may toggle release settings; record originals first, restore right
-     after; after the most-used gaps), drawing Open FS in linked document, MBD Show.
-   - Unit live2-lk4-2 restarted 14:2x: 10 tries every 30 min of fscap.mjs (lane 2); /featurescript still 429 at 14:2x.
+   QUEUED head ac2435eea3 (17:3x, 9 commits over main; folds 83e0a9e6 / 40de6670): harvester fix, gap batches 2-8, toast-queue
+   retake (OK as a {"button":"modal-ok"} step), Text toggles. Land: NOSHAPE_LAND_QUEUE_HOST=vibe2 timeout 600 bash tools/tiers/land.sh.
+   Numbers (coverage.py --app /root/green/noshape, ~30 s): PS universe 1080 -> 1177/1638 (71.9 %), sketch 116 -> 147/156 (94.2 %),
+   drawing menu 96 -> 101/103, asm menu 94 -> 95/96. Lead told to batch 6 (17:0x); psui told batch 5-6; skasm told batch 8.
+   Tools: sc in l24/rt/sc, takes l24/rt/out, lists l24/cov1b/listN, generators l24/cov1b/gen5..gen8.py (gen7/gen8 rebuild a row
+   from the live take the universe item came from: its prefix up to the right-click, then rclick > row > shot > Escape per row).
+   Run: systemd-run --unit <u> -E HOME=/root -E PATH=$PATH -p RuntimeMaxSec=.. bash l24/rt/lane.sh 4 <list> (ONE unit on lane 4:
+   systemctl is-active first). Promote: python3 l24/cov1/promote.py <out> <repo-name> <area> (asserts all ok). Rows missing from
+   live's menu: drop that row's steps from sc + take (rclick..Escape), as done for batches 5-8.
+   run.mjs (12-10, top of resolve()): chooser menu rows by text, .set-config-button caret, Text toggles, osx-boolean-parameter
+   checkboxes (clicks .os-checkbox-indicator), Measure query label, Material picker + Material dialog fields by span label.
+   Backups ~/tmp/live/run.mjs.bak1210b, run.mjs.bak5.
+   - Live facts found: Mass properties' Center of mass / MoI checkboxes stay DISABLED (input.disabled) with Mass ticked; Material
+     library fields are read-only; New sketch… then Escape leaves the sketch open.
+   - Next gaps (coverage.py --uncovered): overlap "<n> parts/items/features" rows (hs543 take), import24 feature rows (Change to
+     version…, Update…), frame-l linked-doc rows, freq-2 rows; PS dialog fields (Merge scope x4, Import checkboxes, Routing curve).
+     Skipped on purpose: toolbar Hide "Search tools" (an account toolbar setting).
+   - Set-ups left: asm Release… (ruling 11-14: may toggle release settings; record originals first, restore right after),
+     drawing Open FS in linked document, MBD Show.
+   - Unit live2-lk4-2: 10 tries every 30 min of fscap.mjs (lane 2); /featurescript still 429.
 0000. DONE 12:10: capture round 12-10 11:1x (all told, REQUESTS Done lines; pi193 already answered, skipped per lead).
    - core: live/core/loft-knot-rule-1210/ (kr.body.js; poles.txt from ~/tmp/live/kr/poles.py), fill-plate-scale-1210/ (fa.py/grid21.py
      copies), isocline-list-1210/ (ui.body.js; its restore click failed: rollback restored by REST rollbackIndex 16 = end). Then
