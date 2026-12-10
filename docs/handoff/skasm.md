@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-10 09:18 UTC. Read docs/DECISIONS.md
+Updated 2026-12-10 22:45 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -8,15 +8,23 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
-- ORDERS (user, 12-10 22:4x): 1) EDGE-WAKE in 4c25b307 must NOT add a used line to the sketch. If that fix isn't
-  ready when 4c25b307 reaches the queue front, requeue skasm-mac WITHOUT it (same worktree name; daemon folds the old
-  job; split the commit: revert the sketch_mode.rs pointer-move wake hunk + its test cases). 2) Select other
-  follow-ups (used-line s38 selection, face-edge s34 Make transparent dialog). 3) GLYPH-ISO.
-- 12-10 22:3x rp3 (build BEFORE the new-sketch-row fix): 7/12, 411/504 (was 340/383 on 8). used-line now s38
-  (selection 1 vs 0), face-edge s34 (Make transparent dialog vs Sketch 2), used-edge s12 = expected until a rebuild
-  (the fix is in 4c25b307), hover-construction s27 = GLYPH-ISO. NEW: sketch-hover-face s11 entities live 1 / ours 2:
-  the EDGE-WAKE perpendicular makes ours USE the edge (needs_woken_edge adds an external line); live's PERPENDICULAR
-  refers to the edge without a sketch entity. Check what live's state lists, then don't count / don't add it. FIRST.
+- 12-10 22:45 RESUME HERE. EDGE-WAKE was a misread: the used edge is reference_only (hidden, like live's external
+  ref); rp3 hover-face s6-s10 = live. 4c25b307 stays queued (lead told 22:24). The real hover-face s11 diff: the 3-point
+  arc's 2nd click aligns with the line's woken MIDPOINT and adds a visible point + MIDPOINT (link_mids in
+  sketch_mode.rs); live none. Asked live2 (REQUESTS 22:41 ARC-MID-ALIGN, output live/skasm/dim-arc-1210/).
+  - UNCOMMITTED in skasm-mac (next commit, run Mac psui `-- right_click menu analysis curve transparent isolate`, all
+    green except the transparent test, rerun in flight (~/tmp/skasm/mac-probe.sh, out ~/tmp/skasm/mac-pr.out)):
+    s38: the sketch menu's Curve/surface analysis… (3 sites in sketch.rs) opens the CurveSurface panel via
+    analysis_tools.rs curve_analysis_from_menu (was the curvature color map); close_analysis_tool clears the sketch
+    selection too; the sketch branch skipped for a menu model edge (`!(from_menu && had_pre)`); test in
+    a_right_clicked_line_joins_the_selection_only_for_rows_acting_on_it (PASSED). s34: ui_script `over` includes
+    isolate_panel_state in a sketch; mod.rs Escape exits isolate first in a sketch; test
+    make_transparent_in_a_sketch_reads_over_it_and_esc_closes_it_first (fixed to select the Body; rerun pending).
+  - PROBE test probe_glyph_iso_tiles (END of sketch_ui_tests.rs) prints our iso glyph boxes for GLYPH-ISO: read
+    PROBE lines in ~/tmp/skasm/mac-pr.out, then turn it into a real test (live tiles: live/skasm/glyph-iso-1210/index.md)
+    or DELETE it before committing.
+  - bk471 BK471-DIM-TWO-PICKS (qa ticket, TICKETS.md line ~25): asked live2 (REQUESTS 22:41) whether live refuses a
+    dimension placed at (4,16) between the two vertical lines or the take slipped; act on the answer.
 - 12-10 22:2x: everything below QUEUED as 4c25b307 (stack with 527f1fbd); Mac model-core 24 / scene 380 / psui 78
   green. Next: GLYPH-ISO fix; read the 12-take replay (~/tmp/skasm/rp3.log, vibe2 rp3).
 - 12-10 21:57 RESUME HERE (newest; the 21:42 block below holds where this doesn't say).
