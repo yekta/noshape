@@ -1278,6 +1278,40 @@ fn an_empty_geometric_tolerance_places_one_frame_after_an_edge_click(cx: &mut Te
     }
 }
 
+/// Live2 note-ruler-1210: the note ruler's width handle is two 6 × 8 triangles 2 px apart (14 × 8), and a press
+/// anywhere on it drags the box width.
+#[gpui::test]
+fn the_note_rulers_width_handle_is_lives_size_and_drags_from_its_middle(cx: &mut TestAppContext) {
+    use noshape_scene::drawing_tools::Tool;
+    let (window, editor) = drawing(cx, "note-width-handle");
+    cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(Tool::Note, cx)));
+    draw(cx, window);
+    cx.update_window(window, |_, w, cx| {
+        editor.update(cx, |e, cx| {
+            e.cursor = [60.0, 40.0];
+            e.tool_click(w, cx);
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    let width = |cx: &mut TestAppContext| {
+        cx.update(|cx| match &editor.read(cx).panel {
+            Some(crate::drawing_view::Panel::Note { style, .. }) => style.width,
+            _ => panic!("the note editor is open"),
+        })
+    };
+    let b = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("note-width-handle").expect("the width handle");
+    assert_eq!((f32::from(b.size.width).round(), f32::from(b.size.height).round()), (14., 8.), "live's handle is 14 × 8");
+    let before = width(cx);
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    vcx.simulate_mouse_down(b.center(), gpui_kit::MouseButton::Left, Modifiers::default());
+    vcx.simulate_mouse_move(b.center() + gpui_kit::point(px(30.), px(0.)), Some(gpui_kit::MouseButton::Left), Modifiers::default());
+    vcx.simulate_mouse_up(b.center() + gpui_kit::point(px(30.), px(0.)), gpui_kit::MouseButton::Left, Modifiers::default());
+    draw(cx, window);
+    let after = width(cx).expect("the drag sets a width");
+    assert!(before.is_none_or(|w| after > w + 1.0), "the box widens: {before:?} -> {after}");
+}
+
 /// Live2 drw-note-editor: Esc in the note editor closes it and ends the Note tool.
 #[gpui::test]
 fn esc_in_the_note_editor_ends_the_note_tool(cx: &mut TestAppContext) {

@@ -118,7 +118,8 @@ impl DrawingEditor {
         let (lx, ly) = (f32::from(x - b.origin.x), f32::from(y - b.origin.y));
         let top = ly < f32::from(b.size.height) / 2.0;
         let near = |mm: f64| (px_of(mm) - lx).abs() < 5.0;
-        let handle = if near(w) {
+        // The width handle: its edge or the ◁▷ drawn 4..18 px right of it.
+        let handle = if near(w) || (lx > px_of(w) && lx < px_of(w) + 19.0) {
             Some(Handle::Width)
         } else if let Some(i) = style.tabs.iter().position(|t| near(t.pos)) {
             Some(Handle::Tab(i))
@@ -177,27 +178,29 @@ impl DrawingEditor {
             .child(marker(px_of(st.first_indent), true, "▼"))
             .child(marker(px_of(st.left_indent), false, "▲"))
             .child(marker(px_of(w - st.right_indent), false, "▲"));
-        // Live 414: the box-width handle in the grey tail, two small filled triangles ◁ ▷ (no blue bar: live2 rad-note
-        // 30; drawn, not a font's outlined ◁▷: live2 recheck-1119).
+        // Live 414: the box-width handle in the grey tail, two triangles ◁ ▷ base to base, each 6 × 8 with a dark
+        // outline and a grey fill, 2 px apart (no blue bar: live2 rad-note 30; drawn, not a font's: live2 note-ruler-1210).
         let handle = canvas(
             |_, _, _| {},
             |b, _, window, _| {
                 let at = |x: f32, y: f32| point(b.origin.x + px(x), b.origin.y + px(y));
-                for [tip, base] in [[0., 4.], [10., 6.]] {
-                    let mut pb = PathBuilder::fill();
-                    pb.move_to(at(base, 0.));
-                    pb.line_to(at(tip, 3.5));
-                    pb.line_to(at(base, 7.));
-                    pb.close();
-                    if let Ok(path) = pb.build() {
-                        window.paint_path(path, gpui_kit::rgb(0x2e2e2e));
+                for [tip, base] in [[0.5, 5.5], [13.5, 8.5]] {
+                    for stroke in [false, true] {
+                        let mut pb = if stroke { PathBuilder::stroke(px(1.)) } else { PathBuilder::fill() };
+                        pb.move_to(at(base, 0.5));
+                        pb.line_to(at(tip, 4.));
+                        pb.line_to(at(base, 7.5));
+                        pb.close();
+                        if let Ok(path) = pb.build() {
+                            window.paint_path(path, gpui_kit::rgb(if stroke { 0x2b2b2b } else { 0x808080 }));
+                        }
                     }
                 }
             },
         )
-        .w(px(10.))
-        .h(px(7.));
-        ruler = ruler.child(div().absolute().left(px_of(w) + px(4.)).top_0().bottom_0().flex().items_center().child(handle));
+        .w(px(14.))
+        .h(px(8.));
+        ruler = ruler.child(div().absolute().left(px_of(w) + px(4.)).top_0().bottom_0().flex().items_center().child(div().debug_selector(|| "note-width-handle".into()).child(handle)));
         for (i, t) in st.tabs.iter().enumerate() {
             if dragging_off && dragged == Some(i) {
                 continue;
