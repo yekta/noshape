@@ -48,6 +48,10 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   qa 12-10 22:4x: done. The 13 Ok → Warning lines are in compat/accepted.txt with their new status, so an Error on those
   features still alerts (compat loop and cut verdict, via bin/accfilter.py). ce438 has only the case where every pick is lost
   (the row goes Error), not one pick lost while another resolves (Warning), so live2 is asked for that capture (REQUESTS 22:4x).
+  qa 12-10 23:0x: live2's capture (live/qa/missing-sel-1210/index.md) shows live gives NO Warning there: Chamfer 2 and Fillet 1
+  with one pick lost stay OK, their tooltips add "1 missing selection", the chip reads "Missing Edge", and the feature is kept on
+  the other edge (11980.000 / 11991.416 mm³). So the 13 lines are taken back out of compat/accepted.txt and count as real
+  Ok → Warning differences until psui's fix (P1, lead 23:0x).
 
 ## qa 12-10 21:3x: bk471 takes after the Hole seed: the Dimension tool places a dimension live doesn't make; owner skasm
 
