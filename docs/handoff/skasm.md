@@ -22,6 +22,9 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
     wakes a plumb/level model_lines edge within 9 screen px of a Line's anchor (no rest), so the parked
     square_to_woken_level_edge gives PERPENDICULAR; scene test a_line_square_to_a_woken_plumb_model_edge_is_perpendicular
     extended (0.8 mm -> perp, 3.65 mm with no rest -> horizontal).
+  - 22:05: the first Mac run failed only hide_all_sketches_hides_the_edited_sketch (a NEW sketch isn't in the studio; its
+    row is ui_script's hard-coded new-feature row): that row now reads sketch_hidden_here(), the studio assert dropped.
+    Rerun: mac-all.sh in flight (~/tmp/skasm/mac-all.out).
   - Runs in flight 21:57: Mac ~/tmp/skasm/mac-ps.sh (old filter) then run ~/tmp/skasm/mac-all.sh
     (`NOSHAPE_RB_HOST=ymini2 tools/tiers/rb.sh bash -c "$(cat ~/tmp/skasm/mac-all.sh)"`: model-core interaction::,
     scene sketch_mode::, psui filters incl select_other/hide_all). vibe2 build + rp3 (now 12 takes incl
