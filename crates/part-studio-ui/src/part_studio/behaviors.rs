@@ -4608,15 +4608,35 @@ impl PartStudioView {
     /// arc pass: a jump (6.9, 6.0) px off it the midpoint, (7.9, 7.0) the end vertex; along the lit arc the midpoint
     /// there, the vertex at (8.9, 7.0); 3.4 px off the arc the vertex).
     fn midpoint_over_vertex(&self, cx: &App) -> Option<Reference> {
-        self.ui.hover_pick.as_ref().filter(|t| t.kind == PickKind::Vertex)?;
+        let vertex = &self.ui.hover_pick.as_ref().filter(|t| t.kind == PickKind::Vertex)?.reference;
         let p = self.ui.pointer?;
         let picks = &self.built.as_ref()?.picks;
         let vp = self.viewport.read(cx);
-        let id = vp.pick_at_pointer_within(1.0, &|i| picks.get(i).is_none_or(|t| t.kind != PickKind::Edge)).flatten()?;
-        let edge = picks.get(id)?.reference.clone();
+        // The pick buffer's edge pixels, else the vertex's own edges by their projected lines (a raster may leave the
+        // pointer's pixel to the vertex's disc).
+        let picked = vp.pick_at_pointer_within(1.0, &|i| picks.get(i).is_none_or(|t| t.kind != PickKind::Edge)).flatten().and_then(|id| picks.get(id)).map(|t| t.reference.clone());
+        let edge = picked.or_else(|| self.vertex_edge_within(vertex, p, 1.0, cx))?;
         let mid = self.edge_midpoint(&edge).and_then(|m| vp.project(m))?;
         let lit = matches!(&self.hover, Some(Reference::Implicit { on, inference: noshape_model::reference::Inference::Midpoint }) if **on == edge);
         in_midpoint_window(mid, p.floor(), if lit { 8.5 } else { 7.5 }).then_some(edge)
+    }
+
+    /// An edge ending at `vertex` whose projected line passes within `px` of the pointer `p`.
+    fn vertex_edge_within(&self, vertex: &Reference, p: DVec2, px: f64, cx: &App) -> Option<Reference> {
+        let body = self.display.bodies.iter().filter(|b| !b.hidden).find(|b| b.vertex_refs.contains(vertex))?;
+        let at = glam::Vec3::from(*body.vertex_refs.iter().position(|v| v == vertex).and_then(|i| body.mesh.vertices.get(i))?);
+        let vp = self.viewport.read(cx);
+        let near = |a: DVec2, b: DVec2| {
+            let ab = b - a;
+            let t = if ab.length_squared() > 0.0 { ((p - a).dot(ab) / ab.length_squared()).clamp(0.0, 1.0) } else { 0.0 };
+            (a + ab * t).distance(p) <= px
+        };
+        body.edge_refs.iter().zip(&body.mesh.edges).find_map(|(e, line)| {
+            let ends = [line.first()?, line.last()?];
+            ends.iter().any(|q| glam::Vec3::from(**q).distance(at) < 1e-6).then_some(())?;
+            let pts: Option<Vec<DVec2>> = line.iter().map(|q| vp.project(glam::Vec3::from(*q).as_dvec3())).collect();
+            pts?.windows(2).any(|w| near(w[0], w[1])).then(|| e.clone())
+        })
     }
 
     pub(super) fn update_hover(&mut self, cx: &App) -> bool {
