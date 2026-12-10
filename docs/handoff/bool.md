@@ -2,9 +2,9 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-10 00:16 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-10 02:57 UTC.
 
-## RESUME HERE (12-10 02:14 UTC)
+## RESUME HERE (12-10 02:57 UTC)
 - HOSTS: vibex8 GONE: bool gates/corpora on vibe2 (free -g >= 15 GB first; land queue there too). vibex9: crate tests
   + probes (`cd <wt> && NOSHAPE_RB_HOST=vibex9 /root/bool-scratch/rb-main.sh bash /home/ngyekta/agents/bool-keep/<s>`).
   Mac ymini: kernel/model crate tests, macOS pre-land: `NOSHAPE_RB_HOST=ymini /root/bool-scratch/rb-ymini.sh bash
@@ -27,15 +27,32 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-10 00:16 UT
   897 SHELL 1 = 45640.2075 / 18 = LIVE. e2e 897 asserts Shell 1 (18, 45640.2075 +-0.05) and final 79431.45 (42
   faces, both paths): pass; 117 e2e passes. live2 (12-10): live's Mirror dialog unites an overlapping copy, as ours
   (live/core/mirror-dialog-op-1210/); 897's REST-built later steps not filed against.
-- GATE RUNNING (lead 12-10 02:1x: run this one once as is, by sha, in the quiet night): unit bool-gate-stack
+- GATE RUNNING (lead 12-10 02:1x; built 02:45, parts running at 02:57; AFTER COMPACTION: its verdict, then land bool-gatesplit): unit bool-gate-stack
   (gate-v2.sh from worktree bool-shellorder; it checks 5cedf8f01a out in bool-shellorder-gate) started 02:14 on
   vibe2 -> /root/bool-scratch/gate-stack.out ("GATE DONE rc N"; log /root/bool-shellorder-scratch/gate-5cedf8f01.log).
   Stack 5cedf8f01a = 2aa1d3975f + par cherry-picked (934883fc1c, 8408acc9c5), base ea51305657 (main cache hit).
-- WHILE IT RUNS (lead): fix the 3 shells the shellorder gate failed on, if still red on this stack (they differ from
-  OCCT's alone): 17488d26389dbcfc a237eca5d7832a0e abf39e203b00b604 (shell corpus cases on vibe2
-  ~/agents/bool-corpora/shellcorpus/cases). Then the stack lands together (land.sh from bool-1223fix with par on top).
-- NEXT (lead): split gate.sh so each corpus group and the shells get their own slot ticket <= 90 min (gate-host.py
-  has --corpora, but role keys/caches assume the full REPLAY list); verdict = all parts green.
+- 3 SHELLS (lead 12-10 02:5x, decided): 17488d26 now = OCCT's alone on the stack (23 faces). a237eca5 KNOWN (seam
+  edge + its 2 ends' history only: ours Modified, OCCT's unify Deleted; shape equal). abf39e20 KNOWN as timing (main =
+  stack; ours' 41-slab fuse 25.4 s CPU vs OCCT 22.5, crosses the 30 s budget on a loaded host; no live time: fuzz
+  shell, so no profiling item). Both in SHELLS_KNOWN: 9e76993679 on bool-gatesplit. The probe's `face 0` line in
+  abf's .txt panics a DEBUG build (n - 1); release skips it.
+- GATE SPLIT DONE, LAND AFTER THIS GATE (lead): worktree bool-gatesplit, 54e8346741 + 9e76993679. gate-host.py `groups`
+  (bool parity heavy [knurls on >= 48 GB]), `run --part GROUP|suite|shells|verdict`; group results
+  <RKEY>-replay-<g>.tsv, the verdict joins them (and caches the whole file); a missing group/suite = FAIL. gate.sh:
+  part()/sides(): one ticket per group per side, the suite per side, shells+timing; verdict outside the slot; --main
+  too. Measured on vibe2 4x1 (12-09): bool 17, parity 20, heavy 3, suite 26 min a side. Offline join test = old
+  verdict. First real run = the next gate. Nightly kall still one ticket.
+- THEN: the stack lands together (land.sh from bool-1223fix with par on top) if the gate is green but for the shells.
+- LIVE2 RETAKES (12-10, live/bool/dialog-retakes-1210/index.md; dialog Remove saves oppositeDirection=true as ours):
+  shell-2732, 117 (Shell 4278.1381/28), 1473 unchanged. 1703 CHANGED (Extrude 3 cuts the other way: Part 1
+  3268.7284/8; outward 3185.1870/13, inward+Reapply 3223.0077/14, mirror Front 3132.7988/13, offset mirrors
+  3156.0403 / 3119.4519). 897 from the Mirror: ADD, scope [part], 1 part 78861.7740/32 (21 planes, 11 cyl); then
+  Shell 2, Fillet 1, Extrude 5 ERROR in live (ours ERROR/OK/OK). TODO: check ours vs these; e2e 897's final pin
+  (79431.45/42) is after the later steps; the Mirror step should be 78861.7740/32.
+- P0 WATCH (lead 02:5x): v0.4.92 NO-GO, cli-shell-gpf Shell 3 "Could not shell part with selections" (Ok v0.4.91;
+  regressed cc4074a17f..45539ae423); suspect 20f13cf5e1 (mine, boolean.cpp seed 345). qa bisects (unit qa-shellgpf ->
+  /root/qa-scratch/speed/bis0492/shellgpf.txt) and files the P0. No range commit touches the Shell's error paths: its
+  input part changed.
 - Pending docs: SCORE row from /root/lead-scratch/bool-share/<date>*.txt when it appears (lead 12-10: bool-share now
   every 2 days 03:10 UTC on vibe2; note "all" no longer has the k25 corpora).
 - RULE (DECISIONS 121129a82c): a removed wall is kept whole only when it is a boss wall: 2 loops, convex full turn,
