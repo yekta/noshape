@@ -27,6 +27,10 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-10 02:57 UT
   897 SHELL 1 = 45640.2075 / 18 = LIVE. e2e 897 asserts Shell 1 (18, 45640.2075 +-0.05) and final 79431.45 (42
   faces, both paths): pass; 117 e2e passes. live2 (12-10): live's Mirror dialog unites an overlapping copy, as ours
   (live/core/mirror-dialog-op-1210/); 897's REST-built later steps not filed against.
+- LEAD 12-10 05:3x: HOLD THE STACK. 0 new shell differences (exceptions only on a live capture; a split seam edge is
+  user-visible: a fillet pick takes half an edge). Find why the moved pair keeps the seam vertex (try: merge the seam
+  edge's split, or skip the move where both pieces already share axis and period), re-gate the shells only. Not found
+  by ~10:00 UTC: report the options with their costs. Gate split bc0021c2 lands on its own.
 - GATE on 5cedf8f01a DONE (12-10 05:10, rerun bool-gate-stack2 on the cache; try 1 lost main's binary to the lead's
   disk guard at 03:16): VERDICT FAIL on shells only. Replay +1 -0 (85 differing as main), suite 153 -> 153, speed
   0.96x / 0.97x, crate tests pass, knurls not run (32 GB). Shells: a237eca5 (known) + NEW 2756e521, dcede135: volume
