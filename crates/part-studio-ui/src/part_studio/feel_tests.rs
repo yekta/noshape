@@ -887,9 +887,9 @@ fn a_box_drag_ending_over_a_plane_selects_nothing(cx: &mut TestAppContext) {
     assert_eq!(cx.update(|cx| view.read(cx).selection.len()), 0, "selected after the release");
 }
 
-/// Live2 hover-p0 (11-17 12:35): a plane lights over its whole inside and up to 6 px out past its edge (8 px out,
-/// nothing: ours reaches further across a slanted edge, printed). Checked on an outer edge of each default plane in
-/// the iso view, where no other plane is near, coming in from outside.
+/// Live2 hover-p0 (11-17 12:35) and reach-px-1119: a plane lights over its whole inside and up to 6 px out past a
+/// vertical edge, 7.2 past iso's slanted one. Checked on each outer edge of each default plane in the iso view where no
+/// other plane is near, coming in from outside.
 #[gpui::test]
 fn a_plane_lights_6_px_past_its_edge(cx: &mut TestAppContext) {
     let Some(_gpu) = gpu_pointer() else { return };
@@ -916,7 +916,7 @@ fn a_plane_lights_6_px_past_its_edge(cx: &mut TestAppContext) {
         let centre = q.iter().sum::<DVec2>() / 4.0;
         // A spot on an outer edge whose 20 px outside touches no other plane and is in the viewport.
         let size = cx.update(|cx| pointer.vp.read(cx).size());
-        let spot = (0..4).flat_map(|k| [0.3, 0.5, 0.7].map(|t| (k, t))).find_map(|(k, t)| {
+        let spots: Vec<(DVec2, DVec2)> = (0..4).filter_map(|k| [0.3, 0.5, 0.7].into_iter().find_map(|t| {
             let (a, b) = (q[k], q[(k + 1) % 4]);
             let on = a + (b - a) * t;
             let mut n = (b - a).perp().normalize();
@@ -929,25 +929,26 @@ fn a_plane_lights_6_px_past_its_edge(cx: &mut TestAppContext) {
                 (r == plane || (!inside(o, on + n * 4.0) && !inside(o, on - n * 20.0))) && !inside(o, far) && edges > 15.0
             });
             (clear && far.x > 20.0 && far.y > 20.0 && far.x < size.x - 20.0 && far.y < size.y - 20.0).then_some((on, n))
-        });
-        let Some((on, n)) = spot else {
+        })).collect();
+        if spots.is_empty() {
             wrong.push(format!("{plane:?}: no outer edge clear of the other planes"));
-            continue;
-        };
-        // Live reach-px-1119: lit at 6 px off a level edge (7: not), at 7.2 off iso's slanted one (8.05: not).
-        for (d, want) in [(20.0, false), (9.0, false), (6.0, true), (-20.0, true)] {
-            pointer.move_to(cx, &view, on + n * d);
-            let lit = cx.update(|cx| view.read(cx).hover.clone());
-            if (lit.as_ref() == Some(plane)) != want {
-                wrong.push(format!("{plane:?}: {d} px out lit {lit:?}, want {}", if want { "the plane" } else { "nothing" }));
+        }
+        for (on, n) in spots {
+            // Live reach-px-1119: lit at 6 px off a vertical edge (7: not), at 7.2 off iso's slanted one (8.05: not);
+            // the steeper edges not measured there, 6 in and 9 out.
+            let level = n.x.abs() > 0.99;
+            let slanted = (n.x.abs() - n.y.abs()).abs() < 0.2;
+            let (lit_at, out_at) = if level { (6.0, 7.0) } else if slanted { (7.0, 8.05) } else { (6.0, 9.0) };
+            for (d, want) in [(20.0, false), (out_at, false), (lit_at, true), (-20.0, true)] {
+                pointer.move_to(cx, &view, on + n * 30.0);
+                pointer.move_to(cx, &view, on + n * d);
+                let lit = cx.update(|cx| view.read(cx).hover.clone());
+                if (lit.as_ref() == Some(plane)) != want {
+                    let at = n.y.atan2(n.x).to_degrees();
+                    wrong.push(format!("{plane:?}: {d} px out across an edge at {at:.0}° lit {lit:?}, want {}", if want { "the plane" } else { "nothing" }));
+                }
             }
         }
-        let reach = (6..=14).rev().find(|d| {
-            pointer.move_to(cx, &view, on + n * 30.0);
-            pointer.move_to(cx, &view, on + n * f64::from(*d));
-            cx.update(|cx| view.read(cx).hover.as_ref() == Some(plane))
-        });
-        eprintln!("plane reach {plane:?}: lit to {reach:?} px out across an edge at {:.0}°", n.y.atan2(n.x).to_degrees());
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }

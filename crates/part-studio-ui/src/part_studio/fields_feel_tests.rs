@@ -592,3 +592,19 @@ fn an_empty_box_leaves_a_number_field_focused(cx: &mut TestAppContext) {
     draw(cx, window);
     assert_eq!(label(cx).as_deref(), Some("Instance count"), "the empty box keeps the field's focus");
 }
+
+/// Live2 chips-expr-1118: "#" opens the variable list on the next frame. A bare "#" changes no value, so the dialog
+/// itself asks for the frame (ours waited ~0.7 s for the caret's blink, qa FEEL-HASH-LIST-DELAY).
+#[gpui::test]
+fn a_bare_hash_asks_for_the_frame_that_shows_the_list(cx: &mut TestAppContext) {
+    let (window, _view, dialog) = edit_extrude(cx, "fl-hash-frame");
+    cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| d.focus_field_selected("depth", w, cx))).unwrap();
+    draw(cx, window);
+    let notified = std::rc::Rc::new(std::cell::Cell::new(0));
+    let n = notified.clone();
+    let _watch = cx.update(|cx| cx.observe(&dialog, move |_, _| n.set(n.get() + 1)));
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("#");
+    cx.run_until_parked();
+    let listed = cx.update(|cx| dialog.read(cx).ui_list().is_some());
+    assert_eq!((listed, notified.get() > 0), (true, true), "(list open, the dialog asked for a frame) after '#'");
+}
