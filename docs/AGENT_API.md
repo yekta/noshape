@@ -1592,7 +1592,7 @@ Selects the entities and applies the constraint tool, as in the UI (select-first
 - perpendicular: lines perpendicular
 - equal: equal lengths / radii
 - symmetric: two entities symmetric about a line (the last entity)
-- mirror: a Mirror's constraint: two lines mirrored about a line (the last entity), their ends free; other entities symmetric
+- mirror: a Mirror's constraint: two lines or arcs mirrored about a line (the last entity), their ends free; other entities symmetric
 - fix: fix in place
 - normal: line normal to a curve
 - pierce: a point, or a curve through it, where external geometry pierces the sketch plane

@@ -12343,6 +12343,25 @@ fn mirror_holds_two_lines_with_their_ends_free() {
     assert!((s - 2.65).abs() < 1e-6 && (e - 5.0).abs() < 1e-6, "the trimmed line as it was: {s} .. {e}");
 }
 
+/// Onshape's MIRROR of two arcs (live2 b601 cc192-symmetric-arcs s58): the circle mirrored, the second arc's ends kept
+/// at their angles: (25.0582, 3.1667)–(5.2319, 3.1667) goes to (24.7162, 0.184)–(5.0232, 0.184).
+#[test]
+fn mirror_holds_two_arcs_as_circles_with_their_ends_free() {
+    let mut ctx = Ctx::new();
+    let sk = new_sketch(&mut ctx, "mirror-arcs.noshape", "plane:top");
+    let r = call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "shapes": [
+        { "tool": "line", "points": [[0, -9.7755], [0, 30.1525]] },
+        { "tool": "center_point_arc", "points": [[-14.8697, -3.4866], [-4.9566, 0], [-24.7829, 0]] },
+        { "tool": "center_point_arc", "points": [[15.1451, -0.5287], [25.0582, 3.1667], [5.2319, 3.1667]] }] }));
+    let id = |t: &str, i: usize| r["created"].as_array().unwrap().iter().filter(|e| e["type"] == t).nth(i).map(|e| e["id"].clone()).unwrap();
+    let (axis, a, b) = (id("line", 0), id("arc", 0), id("arc", 1));
+    call(&mut ctx, "sketch_constrain", json!({ "sketch": sk, "constraint": "mirror", "entities": [a, b, axis] }));
+    let g = call(&mut ctx, "sketch_get", json!({ "sketch": sk }));
+    let e = g["entities"].as_array().unwrap().iter().find(|e| e["id"] == b).cloned().unwrap();
+    let near = |p: &Value, x: f64, y: f64| (p[0].as_f64().unwrap() - x).hypot(p[1].as_f64().unwrap() - y) < 2e-4;
+    assert!(near(&e["start"], 24.7162, 0.184) && near(&e["end"], 5.0232, 0.184), "{e}");
+}
+
 /// qa's agent session v0.4.36: Symmetric about "origin" (a point) is refused, saying what it takes and how to centre a
 /// shape on the origin instead.
 #[test]

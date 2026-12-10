@@ -2184,7 +2184,8 @@ impl<'a, L: Lookup> Builder<'a, L> {
                         }
                         Ok(())
                     }
-                    (EntityKind::Arc, EntityKind::Arc) => {
+                    // Under live's MIRROR (hints.lines_only) arcs are mirrored as circles, their ends free (below).
+                    (EntityKind::Arc, EntityKind::Arc) if !c.hints.lines_only => {
                         let (Geometry::Arc { center: ca, start: sa, end: ea }, Geometry::Arc { center: cb, start: sb, end: eb }) =
                             (self.geom(*a)?, self.geom(*b)?)
                         else {

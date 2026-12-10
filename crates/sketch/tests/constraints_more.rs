@@ -714,6 +714,29 @@ fn mirrored_lines_hold_as_lines_with_their_ends_free() {
     assert!((mirror(b0) - a0).perp_dot(da).abs() < 1e-9, "b's line the mirror of a's: {a0} {a1} {b0} {b1}");
 }
 
+/// Live's MIRROR of two arcs (live2 b601 cc192-symmetric-arcs s58): the circle mirrored, its centre and radius, the
+/// mirrored arc's ends kept at their angles: (25.0582, 3.1667)–(5.2319, 3.1667) about (15.1451, −0.5287) r 10.5795
+/// goes to (24.7162, 0.184)–(5.0232, 0.184), off the axis the fixed arc's ends are on.
+#[test]
+fn mirrored_arcs_hold_as_circles_with_their_ends_free() {
+    let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+    let mut sk = Sketch::new();
+    let axis = sk.add_line(mm(0.0, -9.7755), mm(0.0, 30.1525));
+    sk.add_constraint(ConstraintKind::Fix { entity: axis }).unwrap();
+    let a = sk.add_arc(mm(-14.8697, -3.4866), mm(-4.9566, 0.0), mm(-24.7829, 0.0));
+    sk.add_constraint(ConstraintKind::Fix { entity: a }).unwrap();
+    let b = sk.add_arc(mm(15.1451, -0.5287), mm(25.0582, 3.1667), mm(5.2319, 3.1667));
+    let c = sk.add_constraint(ConstraintKind::Symmetric { a, b, axis }).unwrap();
+    sk.mirror_lines_only(c).unwrap();
+    solved(&mut sk);
+    let Some(Curve2::Arc { center, radius, start_angle, end_angle }) = sk.curve(b) else { panic!("an arc") };
+    let at = |t: f64| center + radius * DVec2::from_angle(t);
+    let (start, end) = (at(start_angle), at(end_angle));
+    let near = |p: DVec2, x: f64, y: f64| (p - mm(x, y)).length() < 2e-7;
+    assert!(near(center, 14.8697, -3.4866), "{center}");
+    assert!(near(start, 24.7162, 0.184) && near(end, 5.0232, 0.184), "{start} {end}");
+}
+
 /// An ellipse held only at its major axis ends (two points on it there, its centre and axis vertical) keeps its minor
 /// radius: nothing constrains it (live c2-surf-workshop-knifehandle P4, two Pierces at helpParameters π and 2π:
 /// centre −7.1249, major 20.6713 mm, minor 16.6299 kept).

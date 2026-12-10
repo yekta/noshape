@@ -11737,8 +11737,10 @@ pub fn apply_constraint(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) ->
             n += 1;
             continue;
         }
-        // Live (live2 mirror-sym-1118): Symmetric on two lines is one MIRROR of the lines, their ends free.
-        let lines = matches!(k, ConstraintKind::Symmetric { a, b, .. } if [a, b].iter().all(|e| sk.kind(*e) == Some(EntityKind::Line)));
+        // Live (live2 mirror-sym-1118, b601 cc192): Symmetric on two lines or two arcs is one MIRROR of the lines or
+        // circles, their ends free.
+        let lines = matches!(k, ConstraintKind::Symmetric { a, b, .. }
+            if [EntityKind::Line, EntityKind::Arc].iter().any(|x| [a, b].iter().all(|e| sk.kind(*e) == Some(*x))));
         match sk.add_constraint(k) {
             Ok(id) => {
                 n += 1;

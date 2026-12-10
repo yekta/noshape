@@ -930,12 +930,25 @@ impl Sketch {
         self.add_constraint_ext(kind, true)
     }
 
-    /// A Symmetric of two lines held as Onshape's MIRROR: the lines mirrored, their ends free.
+    /// A Symmetric of two lines or arcs held as Onshape's MIRROR: the lines or circles mirrored, their ends free. The
+    /// second arc is moved onto the mirrored circle with its ends at the angles they had (live2 b601 cc192).
     pub fn mirror_lines_only(&mut self, id: ConstraintId) -> Result<()> {
         let c = self.constraints.get_mut(&id).ok_or(SketchError::UnknownConstraint(id))?;
         c.hints.lines_only = true;
+        let kind = c.kind.clone();
         self.touch();
-        Ok(())
+        let ConstraintKind::Symmetric { a, b, axis } = kind else { return Ok(()) };
+        let (Some(Curve2::Arc { center: ca, radius, .. }), Some(Curve2::Line { a: x0, b: x1 })) = (self.curve(a), self.curve(axis)) else {
+            return Ok(());
+        };
+        let Some(Geometry::Arc { center, start, end }) = self.entity(b).map(|e| e.geometry.clone()) else { return Ok(()) };
+        let (Some(cb), Some(u)) = (self.point(center), (x1 - x0).try_normalize()) else { return Ok(()) };
+        let m = x0 + u * (2.0 * (ca - x0).dot(u)) - (ca - x0);
+        for p in [start, end] {
+            let Some(q) = self.point(p) else { continue };
+            self.set_point(p, m + (q - cb).normalize_or(DVec2::X) * radius)?;
+        }
+        self.set_point(center, m)
     }
 
     /// Adds a driven (reference) dimension: measured, not enforced.

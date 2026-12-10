@@ -58,7 +58,7 @@ const CONSTRAINTS: [(&str, ConstraintTool, &str); 16] = [
     ("perpendicular", ConstraintTool::Perpendicular, "lines perpendicular"),
     ("equal", ConstraintTool::Equal, "equal lengths / radii"),
     ("symmetric", ConstraintTool::Symmetric, "two entities symmetric about a line (the last entity)"),
-    ("mirror", ConstraintTool::Symmetric, "a Mirror's constraint: two lines mirrored about a line (the last entity), their ends free; other entities symmetric"),
+    ("mirror", ConstraintTool::Symmetric, "a Mirror's constraint: two lines or arcs mirrored about a line (the last entity), their ends free; other entities symmetric"),
     ("fix", ConstraintTool::Fix, "fix in place"),
     ("normal", ConstraintTool::Normal, "line normal to a curve"),
     ("pierce", ConstraintTool::Pierce, "a point, or a curve through it, where external geometry pierces the sketch plane"),
@@ -1083,24 +1083,24 @@ fn constrain(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         return Ok(v.into());
     }
     let before: Vec<ConstraintId> = t.data.sketch.constraints().map(|c| c.id).collect();
-    // Onshape's MIRROR of two lines holds the lines, not their ends (asm-pinslot's washer: one trimmed shorter after):
-    // added with that hint before its solve, which would otherwise pair the ends.
-    let line = |e: &EntityId| t.data.sketch.kind(*e) == Some(EntityKind::Line);
-    let mirrored_lines = name == "mirror" && ids.len() == 3 && ids.iter().all(line);
-    if mirrored_lines {
+    // Onshape's MIRROR of two lines or arcs holds the lines or circles, not their ends (asm-pinslot's washer: one
+    // trimmed shorter after; b601 cc192): added with that hint before its solve, which would otherwise pair the ends.
+    let all = |es: &[EntityId], k: EntityKind| es.iter().all(|e| t.data.sketch.kind(*e) == Some(k));
+    let mirrored = name == "mirror" && ids.len() == 3 && all(&ids[2..], EntityKind::Line) && (all(&ids[..2], EntityKind::Line) || all(&ids[..2], EntityKind::Arc));
+    if mirrored {
         let sketch = &mut t.data.sketch;
         let was = sketch.clone();
         let made = sketch.add_constraint(ConstraintKind::Symmetric { a: ids[0], b: ids[1], axis: ids[2] }).map_err(|e| OpError::invalid(e.to_string()).with_param("entities"))?;
         sketch.mirror_lines_only(made).map_err(|e| OpError::invalid(e.to_string()))?;
         if !sketch.solve().is_solved() {
             *sketch = was;
-            return Err(OpError::invalid("These lines can't be mirrored about that line here (the sketch can't be solved with it)").with_param("entities"));
+            return Err(OpError::invalid("These lines or arcs can't be mirrored about that line here (the sketch can't be solved with it)").with_param("entities"));
         }
     }
     let mut ed = editor(&t);
     let picked = ids.len();
     ed.selection = ids;
-    if !mirrored_lines && !ed.constraint_command(&mut t.data, c) {
+    if !mirrored && !ed.constraint_command(&mut t.data, c) {
         // (The tool shows no hint, as live; the reply says what's missing.)
         let why = ed.refusal.clone().or_else(|| ed.message.clone()).unwrap_or_else(|| {
             if picked < c.arity() {

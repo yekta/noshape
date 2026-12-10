@@ -414,7 +414,7 @@ pub struct Hints {
     /// Fix constraint anchor values.
     #[serde(default)]
     pub anchor: Vec<f64>,
-    /// Symmetric lines: the lines mirrored, their ends free (live's MIRROR), not their ends paired.
+    /// Symmetric lines or arcs: the lines or circles mirrored, their ends free (live's MIRROR), not their ends paired.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub lines_only: bool,
     /// Angle: flip_a / flip_b give the sector it was placed in ([`Sketch::orient_angle_sector`]), drawn there.
