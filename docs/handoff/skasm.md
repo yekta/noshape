@@ -8,6 +8,30 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
+- 12-10 15:58 RESUME HERE (newest; the 14:20 block below holds where this doesn't say).
+  - Walk A/B: chunks 0-3, 5, 7, 9 done (vibe2/vibex9), PASS flips (sketch) still only sk550-trim-wide-drag, cp465p-as-is,
+    cp465p-hover-963-300; FAIL flips none. Chunk 4 runs on vibex9 (unit skasm-walk9; a local wait stops that unit after
+    "PARTDONE 4 after" and appends "EXIT stopped-after-4" to walk-vibex9.log). Chunks 8 and 6 run on vibe2 (unit
+    skasm-walk2b, appends to walk-vibe2.log). Done = 20 distinct PARTDONE lines (`grep -h PARTDONE ~/tmp/skasm/walk-*.log
+    | sort -u | wc -l`). Then flips.py (above), report, land 20e0810e20 from skasm-repin: live2 re-recorded sk28 + sk36 on
+    main (3c19ce805d, 4010a51943) -> `git checkout` my local sk28/sk36 take edits, rm tools/ui-parity/run_main.py, add a
+    SCORE.md paragraph (free text "skasm 12-10 HH:MM: walk A/B ..." before "## Parity index") with the PASS flips.
+  - sk547 / es564 (still failing, changed by the walk): sk547 after-run s24 the Line tool's 2nd click makes a POINT at the
+    line's midpoint + MIDPOINT (live and ours-before make nothing); es564 s42 live's click at (30,25) selects a sketch
+    region (FACE), ours-after nothing. Not flips; trace later (NOSHAPE_SNAP_TRACE=1 NOSHAPE_UIP_LOGS=1, ~/tmp/skasm/trace.sh).
+  - Coverage gaps (live/coverage/universe-gaps-1210.md, 40 sketch items): none missing in ours (lead told 15:1x); all need
+    only live2 recordings. live2 landing them (bf0d5615: sketch-used-line-menu-rows; universe 125/156). live2 note: after
+    Extrude... + Escape from the sketch context menu, live LEAVES the sketch: check ours when that take replays.
+  - ue470 FIXED, QUEUED 401217d3 (from skasm-mac): trace showed the closing click's inference was infer's
+    AlignVertical crossing [HorizontalLine, VerticalWith(chain start)] and the start lies on the same model edge; the model
+    edge snap (apply_external_snap) dropped the level. Now an alignment running along the snapped edge is dropped, the
+    level + edge kept. Scene test a_chain_closing_level_onto_a_model_edge_is_horizontal (woken-start case fails without).
+    If it lands: ask qa to re-verify ue470 (their qa-v-ue470f* units ran on the old build).
+  - tr171 NOT fixed: replay (vibe2, ~/tmp/skasm/trace/) still ends y 10.4612 (live 20.0612). Unit tests (both in 401217d3)
+    PASS: arrow head and shaft (18 px, the take's (15,16) mm) drags pending through an empty click, check applies. So the
+    gap is in the app's real event path (GPUI dispatch / ui_script drag hold+release / the dialog's ok button), not the
+    Transform logic. The snap trace logs nothing during the drag. Next: an env-gated eprintln on Transform ToolDown/Drag/Up
+    (hit handle, xf_offset) and at accept_edit, build on vibe2 (own target), replay tr171 alone in one slot ticket.
 - 12-10 14:20 RESUME HERE (newest; the 13:xx block below still holds).
   - Walk A/B (units skasm-walk9 / skasm-walk2 running; local wait was on "^EXIT" in both walk logs): 13:48 chunks 0 1 3 5
     done. PASS flips (sketch): sk550-trim-wide-drag, cp465p-as-is, cp465p-hover-963-300; FAIL flips: none. Still failing
