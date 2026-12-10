@@ -170,12 +170,12 @@ fn rows() -> Vec<Row> {
             let tip = row_tooltip(cx, window, "Fillet 1").ok_or("no tooltip")?;
             expect(tip.as_str(), "Fillet 1\n1 missing selection", "tooltip")
         } },
-        Row { id: "warning / the row and the Features header", live: "the name stays rgb(51,51,51), the icon gets the warning overlay; no failures icon after 'Features (n)'", gap: false, check: |cx| {
+        Row { id: "warning / the row and the Features header", live: "the name stays rgb(51,51,51), the icon gets the warning overlay; no failures icon after 'Features (n)'; REST featureStatus OK (missing-sel-1210)", gap: false, check: |cx| {
             let (window, view) = start(cx, "fb-warning-row", warning_start());
             let id = feature_id(cx, &view, "Fillet 1");
             let (status, message) = cx.update(|cx| view.read(cx).display.feature_state(id).map(|s| (s.status, s.message.clone()))).ok_or("no state")?;
             let header_icon = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("feature-errors").is_some();
-            expect((status, crate::part_studio::row_reads_red(status, message.as_deref()), header_icon), (noshape_model::display::FeatureStatus::Warning, false, false), "(status, name red, header's failures icon)")
+            expect((status, crate::part_studio::row_reads_red(status, message.as_deref()), header_icon), (noshape_model::display::FeatureStatus::Ok, false, false), "(status, name red, header's failures icon)")
         } },
         Row { id: "error / a pick its field refuses", live: "the boss's cylinder as Part mirror's plane: the row's tooltip 'Mirror 1 did not regenerate properly: Select a mirror plane.' then '1 missing selection'; in the dialog the plane's entry a red 'Missing Face of Extrude 2' (live errors-1123 mi-cylplane)", gap: false, check: |cx| {
             let mut json = starts()["boss-block"].clone();

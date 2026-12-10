@@ -7195,7 +7195,11 @@ impl PartStudioView {
             let dialog_msg = self.edit.as_ref().filter(|_| editing).and_then(|e| e.dialog.read(cx).title_status()).filter(|s| s.0 == FeatureStatus::Error);
             // A rolled-back row reads its name alone (live er391-rollback-above s20, fs-ps-custom-feature-error s11).
             let regen_msg = state.filter(|_| !rolled_back).and_then(|s| {
-                let m = s.message.clone()?;
+                // OK with lost picks beside ones that resolve: the name, then "1 missing selection" (live
+                // missing-sel-1210, feel/feedback.json "warnings").
+                let Some(m) = s.message.clone() else {
+                    return (s.status == FeatureStatus::Ok && s.missing > 0).then(|| format!("{head}\n{}", noshape_model::regen::missing_text(s.missing)));
+                };
                 match s.status {
                     // Live: unresolved selections add a second line ("1 missing selection").
                     FeatureStatus::Error => {

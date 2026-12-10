@@ -4,7 +4,7 @@
 
 use noshape_model::configuration::ConfigValues;
 use noshape_model::partstudio::{Feature, PartStudio};
-use noshape_model::reference::{BodyId, FeatureId, Reference};
+use noshape_model::reference::{BodyId, FeatureId, Reference, TopoName};
 
 /// "Insert feature : Extrude 1".
 pub fn insert_description(name: &str) -> String {
@@ -678,7 +678,6 @@ pub fn edge_creator(n: &noshape_model::reference::TopoName, ps: &PartStudio) -> 
 /// [`edge_creator`] with the features' order given by `order` (creators it doesn't know, a derived or context
 /// feature's, come before those it does).
 pub fn edge_creator_by(n: &noshape_model::reference::TopoName, order: impl Fn(FeatureId) -> Option<usize>) -> Option<FeatureId> {
-    use noshape_model::reference::TopoName;
     let latest = |faces: &[std::sync::Arc<TopoName>]| faces.iter().filter_map(|f| f.creator()).max_by_key(|f| order(*f));
     match n {
         TopoName::Edge { faces, .. } => latest(faces),
@@ -703,9 +702,19 @@ pub fn missing_reference(doc: &noshape_model::Document, ps: &PartStudio) -> impl
         }
     }
     let order: std::collections::HashMap<FeatureId, usize> = ps.features.iter().enumerate().map(|(i, f)| (f.id, i)).collect();
+    let gone = move |f: FeatureId| !live.contains(&f) && !noshape_model::in_context::is_context_feature(f);
     move |r: &Reference| match r {
-        Reference::Edge(n) | Reference::Vertex(n) => edge_creator_by(n, |f| order.get(&f).copied()).is_some_and(|f| !live.contains(&f) && !noshape_model::in_context::is_context_feature(f)),
-        r => r.depends_on().is_some_and(|f| !live.contains(&f) && !noshape_model::in_context::is_context_feature(f)),
+        // Also one beside a face of a deleted feature (a plain id; live missing-sel-1210: an edge of Chamfer 1 and
+        // Extrude 1, Chamfer 1 deleted, reads "Missing Edge").
+        Reference::Edge(n) | Reference::Vertex(n) => {
+            let faces: &[std::sync::Arc<TopoName>] = match n {
+                TopoName::Edge { faces, .. } => faces,
+                TopoName::Vertex { faces, .. } => faces,
+                _ => &[],
+            };
+            edge_creator_by(n, |f| order.get(&f).copied()).is_some_and(&gone) || faces.iter().filter_map(|f| f.creator()).any(|f| f.0 != 0 && f.0 >> 48 == 0 && gone(f))
+        }
+        r => r.depends_on().is_some_and(&gone),
     }
 }
 

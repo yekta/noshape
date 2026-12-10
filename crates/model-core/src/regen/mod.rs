@@ -707,9 +707,8 @@ impl Regenerator {
                         state.missing_refs.append(&mut ev.refused);
                         match result {
                             Ok(Ok(())) => {
-                                if state.missing > 0 && ev.warnings.is_empty() {
-                                    ev.warnings.push(missing_text(state.missing));
-                                }
+                                // (Lost picks beside ones that resolve leave it OK, their count kept for the row's
+                                // tooltip and triangle: live missing-sel-1210, REST featureStatus OK.)
                                 if !ev.warnings.is_empty() {
                                     // (Live 11-18 sm-rip-1118: a model that can't be unfolded is a WARNING on the
                                     // server, its geometry kept, but the list shows the feature as failed: red, "did

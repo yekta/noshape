@@ -11000,6 +11000,30 @@ fn a_fillet_moved_above_its_extrude_reports_its_missing_selection() {
     assert_eq!(list["failed"][0]["missing_selections"], 1, "{list}");
 }
 
+/// Live missing-sel-1210: a Chamfer on an edge Chamfer 1 made and a plain edge stays OK when Chamfer 1 is deleted, its
+/// lost pick counted ("1 missing selection" in the row's tooltip), the other edge chamfered: 12000 − 40 × 0.5 mm³.
+#[test]
+fn a_feature_that_keeps_one_of_its_picks_stays_ok() {
+    let mut ctx = Ctx::new();
+    let path = scratch("missing-one-pick.noshape");
+    call(&mut ctx, "document_create", json!({ "path": path.to_str().unwrap() }));
+    let sketch = call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].as_str().unwrap().to_string();
+    call(&mut ctx, "sketch_draw", json!({ "sketch": sketch, "tool": "corner_rectangle", "points": [[0, 0], [40, 30]] }));
+    let region = call(&mut ctx, "sketch_get", json!({ "sketch": sketch }))["regions"][0]["id"].clone();
+    call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [region], "depth": "10 mm" } }));
+    let edge = |ctx: &mut Ctx, at: [f64; 3]| call(ctx, "query_entities", json!({ "kind": "edges", "at": [at] }))["edges"][0]["id"].clone();
+    let front = edge(&mut ctx, [20.0, 0.0, 10.0]);
+    let c1 = call(&mut ctx, "feature_add", json!({ "type": "chamfer", "params": { "entities": [front], "width": "2 mm" } }))["feature"].clone();
+    let (made, back) = (edge(&mut ctx, [20.0, 2.0, 10.0]), edge(&mut ctx, [20.0, 30.0, 10.0]));
+    call(&mut ctx, "feature_add", json!({ "type": "chamfer", "params": { "entities": [made, back], "width": "1 mm" } }));
+    call(&mut ctx, "feature_delete", json!({ "features": [c1] }));
+    let list = call(&mut ctx, "feature_list", json!({}));
+    let c2 = list["features"].as_array().unwrap().iter().find(|f| f["name"] == "Chamfer 2").unwrap().clone();
+    assert_eq!((c2["status"].as_str(), c2["missing_selections"].as_u64()), (Some("Ok"), Some(1)), "{list}");
+    let parts = call(&mut ctx, "query_parts", json!({}));
+    assert!((num(&parts["parts"][0]["volume"]) - 11980.0).abs() < 0.01, "{parts}");
+}
+
 /// Live ce438-delete-extrude-key (4 takes): Extrude 1 deleted under the Fillet on its edge and a sketch on its top face;
 /// both fail with their own message and "1 missing selection".
 #[test]
