@@ -1,7 +1,23 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (lead 12-10 03:3x order; 1 done 12-10). Both captures pending at live2: 3. bridging (revolve-copy-dirs-1210,
- still empty) and 2. approximateSpline knots (REQUESTS "approximateSpline knot rule", live/core/approx-knots-1210/).
- Meanwhile: REST of group 3 (below), then groups 4 and 6.
+RESUME HERE (12-10, after compaction at 227k). IN FLIGHT core-ld (uncommitted, stacked on queued a473ed0c):
+ THIN-LOFT-TANGENT: shell.cpp RuledFace.tangent_past = !trim_ends; ruled_d1 continues past the profile ends along
+ their end tangents (D2 at the end) instead of the end spans' polynomials, only without Trim ends. Evidence (Mac probe
+ core-mac NOSHAPE_TMP_EXT, .ext.sh/.ext2.sh, never land): engine thin_loft_square_to_circle (b) volume 1368.57 vs live
+ 1368.5714 (poly 1368.49), outer faces 359.7105 vs live 359.707 (poly 359.650); (c) 2000.01 vs 2000.25 (poly 1999.93);
+ trim case (a) stays poly (lin +0.046, poly -0.021). c2-cov2-transform Loft thin midplane Part 41: outer walls
+ 535.1847 vs live 535.1844 (poly 535.0896), within 0.0007 mm of live's poles (core-scratch/py/p41cmp.py); area total
+ 4127.4128 vs 4127.4269 (square caps 39.9937 vs 39.9978: live's caps are trimmed ruled surfaces over the extended
+ profile range, rulings by profile parameter; ours BRepFill by each row's param). Live's own volumes disagree
+ (row 3867.266, capture 3865.458, OCCT-on-STEP 3865.374), so the feature won't flip on volume. NEXT: vibex9 run of
+ engine::thin_ (task output from rb.sh), tighten the (b)/(c) bands and their comments in engine.rs ~755-790, run
+ kernel + model thin tests, Mac A/B (.svl.sh pattern), commit "core: Thin loft without Trim ends continues its walls
+ past the creases along the profiles' end tangents", land.
+ THEN 3. BRIDGING: live2's capture in live/core/revolve-copy-dirs-1210/ (index.md, dirs.json; read via a Bridging edge
+ parameter at 0.25): both copies run the way the profile was drawn (p0 = sketch curve start), line and spline, sheet and
+ solid; sheet arcs run with the revolve, solid arcs backwards; ids follow the profile's vertices. This CONTRADICTS the
+ pipe finding below: first check how the pipe's spline HJZM was actually drawn in live (its start point) - our copy may
+ be right and the profile direction misread. Then 2. approximateSpline knots when live2's approx-knots-1210 lands.
+ Loft 2 compared (DONE, see GROUP 2). Then REST of group 3 (Mac g3 12-10: 178/202), groups 4, 6.
  DONE 12-10: (a) Mirror dialog parity + T1 e2e (QUEUED 5945c7c0, core-g3, with the THICKEN-CUT both-sides seam rule:
  Mac A/B 2502 = 2502, cpcurves Thicken 1 Parts 4/5 = live; Part 3 6/11/6 vs 5/8/4 open: our two side faces at the seam
  vertex, 35.80 + 51.04 mm2, are one face in live). (c) LOFT-THIRDS QUEUED a473ed0c (core-ld 324bac0f8b): live's
