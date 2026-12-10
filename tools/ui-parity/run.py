@@ -2303,6 +2303,9 @@ def compare(live, ours, whole_document=True):
     native_open = native_esc = False
     boxed = False
     left_open = None
+    # Live's start document came from an import whose toast can still show in the first steps (hd579-extrude-field s12):
+    # in a take that imports nothing it isn't compared.
+    imports = any((s.get("do") or {}).get("do") == "pick_files" for s in steps)
     for name, a, b, failed, t, step in pairs:
         do_kind = (step or {}).get("do")
         boxed = do_kind == "drag" or (boxed and do_kind not in ("click", "dblclick", "rclick"))
@@ -2350,6 +2353,8 @@ def compare(live, ours, whole_document=True):
         # pick, live's slowness isn't copied.
         if (step or {}).get("do") == "pick_files" and (a or {}).get("message") is None and "has been imported" in str((b or {}).get("message") or ""):
             b = dict(b, message=None)
+        if not imports and (b or {}).get("message") is None and "has been imported" in str((a or {}).get("message") or ""):
+            a = dict(a, message=None)
         # The same upload: live's new tab still reads as a plain file at the pick (doc-plus-import-png's image tab).
         if (step or {}).get("do") == "pick_files":
             ta, tb = (((a or {}).get("document") or {}).get("tabs") or []), (((b or {}).get("document") or {}).get("tabs") or [])

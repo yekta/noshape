@@ -229,3 +229,9 @@ _o = lambda blend, dup: {"steps": [{"step": 1, "state": {"assembly": {"instances
 assert run.compare(_l, _o(50.0, (10.0, 20.0)))[2] is None, run.compare(_l, _o(50.0, (10.0, 20.0)))[2]
 assert run.compare(_l, _o(60.0, (10.0, 20.0)))[2] is not None
 assert run.compare(_l, _o(50.0, (20.0, 10.0)))[2] is not None
+
+# Live's start import toast in a take that imports nothing isn't compared (hd579-extrude-field s12); after a pick it is.
+_l = {"recorded": "2026-12-09T22:07:00Z", "steps": [{"step": 1, "do": {"do": "wait", "until": "dialog"}, "state": {"message": "uip-hole-block.step has been imported. Open document × Close"}}]}
+assert run.compare(_l, {"steps": [{"step": 1, "state": {"message": None}}]})[2] is None
+_l["steps"].insert(0, {"step": 0, "do": {"do": "pick_files", "files": ["a.step"]}, "state": {"message": None}})
+assert run.compare(_l, {"steps": [{"step": 0, "state": {"message": None}}, {"step": 1, "state": {"message": None}}]})[2] is not None
