@@ -5,6 +5,20 @@
  "source": "live: skasm xf-mirror-1206 + psui menu rules, batch 400, 2026-12-06",
  "start": "empty",
  "studioOnly": true,
+ "live_defects": [
+  {
+   "steps": [
+    [
+     50,
+     54
+    ]
+   ],
+   "keys": [
+    "measure.readout"
+   ],
+   "why": "Live's UI-drawn line misses the circle's centre by 4.5 nm (x 30.20660606 vs 30.20660154; live2 sphere-readout-1210 D), so live's revolve isn't a sphere and reads only Area. Ours snaps the line exactly through the centre and reads the exact sphere's Radius, as live does for one (sphere-readout-1210 A, C). Solver noise, not copied (lead 12-10)"
+  }
+ ],
  "steps": [
   {
    "do": "click",
