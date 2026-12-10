@@ -29,7 +29,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 
 ## qa 12-10 22:4x: Ok → "missing selection" Warnings since 12-07 on 8 ticket docs; owner psui (lead: a regression though shipped)
 
-- [ ] P1 **MISSING-SEL-5FE94220 (psui)**: bisected on vibex9 release CLIs over the 23 crate commits 159057f34c..5eb37e6949
+- [x] P1 **MISSING-SEL-5FE94220 (psui)**: bisected on vibex9 release CLIs over the 23 crate commits 159057f34c..5eb37e6949
   (qa-bisdp, /root/qa-scratch/speed/bisdp/bisdp.txt): on all 8 docs the first bad commit is 5fe9422010 (psui 12-07,
   "cascading errors as live's B438"), and 0b9212f7ff just before it is clean. Its eval.rs `own_topo` now counts a Face named
   by any feature that isn't own as missing (`own(*feature) || !is_context_feature(*feature)`), so picks the regen used to
@@ -40,6 +40,11 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   whether those picks name a deleted feature (then live warns too and the docs' Ok was wrong) or a feature that exists
   and resolves elsewhere (then the new rule is too wide). Docs: vibex9 ~/qa/tickets/<doc>.noshape; list:
   /root/qa-scratch/compat/cut-1210-2042.txt.
+  psui 12-10 22:45: not a bug. In all 8 docs every missing pick names a feature the doc had and deleted (feature ids in
+  the picks' face names, found only in older microversions): draft-pool-hang-2133/-b184 and bop-pairs-gpf-5267 Extrude 2,
+  cli-chamfer-hang-pre Shell 1, cli-delete-crash Chamfer 3, cli-draft-die Linear pattern 2, cli-shell-hang-pre an older
+  Fillet 1, Fillet 2 and Linear pattern 3, cli-suppress-segv Chamfer 1. Live warns there (ce438-delete-extrude-key), so
+  the 0.4.89 Ok was wrong: update those docs' expected statuses.
 
 ## qa 12-10 21:3x: bk471 takes after the Hole seed: the Dimension tool places a dimension live doesn't make; owner skasm
 
