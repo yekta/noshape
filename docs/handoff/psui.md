@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-10 08:08 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-10 09:47 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -32,42 +32,27 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE 12-10 08:08 (Yekta thread; read narrowly; hand off at 180k)
-- CRATE TESTS ON THE MACS ONLY: `NOSHAPE_RB_HOST=ymini2 tools/tiers/rb.sh bash -c "$(cat s.sh)"`; vibex9 = app builds +
-  replays only (~/bin/slot, <=3 apps, <=90 min/ticket). `git diff --name-only | xargs -r touch -c` before each run.
-- LAND FAILED 07:18 (f6fbbbe3 + a1abc044 + f174340d + 3bc37a56, vibe2): feel a_small_arc_picks_its_midpoint_or_end_until_
-  zoomed_in (252 deg: Linux's GPU pick missed the arc within 1 px, the vertex stayed lit). FIX FORWARD in worktree
-  /root/projects/noshape-wt/psui-land (branch psui-land2 = 16c22cd0ca + 42876cbc33 + an UNCOMMITTED follow-up):
-  behaviors.rs `midpoint_over_vertex` also takes the vertex's own edges by their projected lines (`vertex_edge_within`);
-  the follow-up skips edges under 1 px projected (end-on: a_vertex_under_the_origin_yields_to_its_edge broke without it).
-  RUNNING: whole part-studio-ui lib on ymini2 (/root/psui-scratch/t-b558.sh -> t-b558.log, ends T-DONE). Green -> commit
-  the follow-up in psui-land (and the same in worktree psui on e732f37bd0), then `tools/tiers/land.sh` FROM psui-land.
-- WALK DROPPED (lead 07:4x): skasm owns the replay walk (20e0810e20) and its 536-take A/B; it sends us our flips. Ours is
-  parked in /root/psui-scratch/walk/walk-e1f776b0aa.patch: don't land it. d121.sh on vibex9 parked as d121.sh.parked.
-- WORKTREE psui (branch psui-dg; walk removed) on top of 16c22cd0ca, unlanded, lands after the arc fix (same stack):
-  336a6a2b57 seeds (B558 x11, hd569 x4, rv565-set-hole); e732f37bd0 arc fix (needs the end-on follow-up);
-  34ecb1ca51 vt469 Tab with the unit completion open takes it and keeps the cell selected (config_panel IndentInline
-  capture; sketch_ui_tests a_cell_reselected_after_esc... asserts the completion) + seeds: B557 re-takes (feat19 x2 12 mm,
-  fi548 2 mm, fl221-edge-twice 12, -face-then-edge 4), hd579-fillet x4 2 mm, rh439-proj-model-edge projectCurves
-  CURVE_TO_FACE (script /root/psui-scratch/seed557.py); 5c77685115 depth arrow arms on the first move >= 2.5 px
-  (ARROW_ARM_PX, ui.arrow_armed) and applies the full travel on the next (ad401/ad404; dialogs_feel_tests
-  an_arrow_moved_inside_its_dead_zone_is_no_click extended) + var_complete: after the default unit, other kinds' units by
-  the first letter (vs418-number-given-length; unit test in var_complete); f728d1b111 run.py: live's start import toast not
-  compared in takes without pick_files (test_compare.py). NOT YET TESTED: run part-studio-ui + app-core libs on ymini2.
-- RERUN RUNNING: unit psui-rerun-0800 -> /root/psui-scratch/replay-rerun.log (REPLAY-DONE): fails1 (the 23 pend diffs,
-  list ~/agents/psui-keep/list-fails1.txt) + seed558 (starts.json now staged). Synced at 34ecb1ca51 (before 5c77/f728).
-- pend results (12-10 07:51): pendA 19/28, pendB 25/39. MENUS-399-416: msr400 s45 now matches -> close.
-  FIELD-ESCAPE-REVERTS-INVALID: tick (rh439 x2). OPEN diffs: msr400 s50 measure readout: live2 answered
-  (live/psui/sphere-readout-1210/): an exact sphere reads Radius, a hemisphere Diameter; msr400's UI-drawn axis misses the
-  centre by 4.5 nm so live reads only Area (STEP still SPHERICAL_SURFACE) -> match live's "is a sphere" tolerance in
-  model-core regen/measure.rs (ShapeType::Face sphere branch; our OCCT revolve gives an exact sphere) and the hemisphere's
-  Diameter. pref434-onshape-constrained-alt s32 camera 0.8 deg off after a right-drag orbit. vs418-angle-in-length-field
-  s26: Esc reverting an invalid "#ang" makes a dialog undo step in ours (live Undo stays off; DraftHistory checkpoint via
-  feature_dialog on_text_changed). hd579-extrude x2: in a faces-only field an edge/vertex click is the face under it (live
-  JKK toggled); ours ignores the edge, the vertex adds another face. dc574/dc577 related rows: walk-recorded, wait for
-  skasm's flips. ad401-3px-fast16 should pass with 5c77.
-- After a66d83b8 is on main: rebase psui and replay the 7 re-pinned takes (construction-states, spline-states,
-  hover-over-a, hover-over-c, dimension-states, hover-face, used-states).
+## RESUME HERE 12-10 09:47 (Yekta thread; read narrowly; hand off at 180k)
+- CRATE TESTS ON THE MACS ONLY: `NOSHAPE_RB_HOST=ymini2 tools/tiers/rb.sh bash -c "$(cat s.sh)"` (scripts t-stack.sh = whole
+  part-studio-ui lib ~30 min, t-few.sh / t-gpu.sh = named tests; Mac output files only inside the synced dir). vibex9 = app
+  builds + replays only (~/bin/slot, <=3 apps, <=90 min/ticket). `git diff --name-only | xargs -r touch -c` before each run.
+- LANDED: arc fix + end-on follow-up (46f77b05b4 on main).
+- QUEUED 4172cbc9 from worktree psui (branch psui-dg, rebased on main): seeds B558/hd569; vt469 Tab takes the open completion;
+  depth arrow arms on the first move >= 2.5 px (ad401/ad404) + 3 drag tests arm first; var_complete other-kind units by first
+  letter (vs418-number); run.py import toast rule; msr400 s50-54 readout = live solver noise (live_defects, lead 12-10: live's
+  axis 4.5 nm off; ours exact); Measure: a partial sphere reads Diameter first (live2 sphere-readout-1210 B); vs418 s26: Esc's
+  revert blur is no retype (feature_dialog `escape_reverted`); feat19 s17: a click on the own preview's edge over a held face
+  takes it out (mod.rs click chain `own_edge` -> before_held_face_under; test zooms to the take's 0.275 mm/px). Full
+  part-studio-ui lib green on ymini2 before the feat19 commit (1109).
+- WAITING ON LIVE2 (REQUESTS psui 12-10 09:03 + part 2): face/edge an edge or vertex click takes in a faces-only field
+  (hd579-extrude: live picked hidden JHO for edge (40,0,6)) and in Fillet's field (hd579-fillet s23 vertex -> another edge JHt).
+  Don't guess the rule.
+- pendA left: pref434-onshape-constrained-alt s32 camera 0.8 deg off after a right-drag orbit; hd579-extrude-nofield s21 focus
+  (live none / ours field); hd579-extrude-field-measure s25 tabs[3] selected; dc574/dc577 rows wait on skasm's walk flips.
+  RERUN unit psui-rerun-0800 (log /root/psui-scratch/replay-rerun.log, REPLAY-DONE) fails1 done at 34ecb1ca51; seed558 part
+  still waiting for the slot. Re-replay fails1 once 4172cbc9 lands.
+- After a66d83b8 is on main: replay the 7 re-pinned takes (construction-states, spline-states, hover-over-a, hover-over-c,
+  dimension-states, hover-face, used-states).
 - Later: rv565 multi-dialog seeds; B561 waits on live (which dialogs remember); B558 vertex reach waits on live2's sweep.
 
 ## RESUME HERE 12-09 12:30 (Yekta thread; land.sh --status once; fix forward from worktree psui, branch psui-dg)
