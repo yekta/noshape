@@ -8,6 +8,10 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
+- ORDERS (user, 12-10 22:4x): 1) EDGE-WAKE in 4c25b307 must NOT add a used line to the sketch. If that fix isn't
+  ready when 4c25b307 reaches the queue front, requeue skasm-mac WITHOUT it (same worktree name; daemon folds the old
+  job; split the commit: revert the sketch_mode.rs pointer-move wake hunk + its test cases). 2) Select other
+  follow-ups (used-line s38 selection, face-edge s34 Make transparent dialog). 3) GLYPH-ISO.
 - 12-10 22:3x rp3 (build BEFORE the new-sketch-row fix): 7/12, 411/504 (was 340/383 on 8). used-line now s38
   (selection 1 vs 0), face-edge s34 (Make transparent dialog vs Sketch 2), used-edge s12 = expected until a rebuild
   (the fix is in 4c25b307), hover-construction s27 = GLYPH-ISO. NEW: sketch-hover-face s11 entities live 1 / ours 2:
