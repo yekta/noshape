@@ -1716,6 +1716,11 @@ impl PartStudioView {
                     if let Some(f) = r.depends_on() {
                         out.insert(f);
                     }
+                    // A merged face lights the features whose faces merged into it too (live rv565-set-block s21:
+                    // Extrude 2's face merged into Extrude 1's front face lights both).
+                    if let Reference::Face(n) = r {
+                        out.extend(display.merged_faces.iter().filter(|(m, _)| n.descends_from(m)).map(|(_, f)| *f));
+                    }
                 }
             }
         }

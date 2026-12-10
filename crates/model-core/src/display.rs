@@ -703,6 +703,10 @@ pub struct StudioDisplay {
     /// sharing a TShape, `Shape::partner_hash`): the renderer uploads the
     /// shared mesh once and draws each copy placed by its transform.
     pub shared_meshes: std::collections::HashMap<BodyId, SharedMesh>,
+    /// (a face's name, a feature that merged another face into it): its history besides its creator (live
+    /// rv565-set-block s21: Extrude 2's face merged into Extrude 1's front face lights both).
+    #[serde(default)]
+    pub merged_faces: Vec<(crate::reference::TopoName, FeatureId)>,
 }
 
 /// A body's mesh as a placed copy of one its pattern partners share.

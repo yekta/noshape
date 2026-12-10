@@ -1962,6 +1962,31 @@ fn a_create_selection_pick_lights_up_its_feature(cx: &mut TestAppContext) {
     assert!(cx.update(|cx| view.read(cx).ui.create_selection.is_none()), "the panel closed");
 }
 
+/// Live rv565-set-block s21: an Add Extrude off a block's top merges its sides into the block's; a merged side face
+/// lights the block's Extrude and the one that merged into it.
+#[gpui::test]
+fn a_merged_face_lights_the_feature_that_merged_into_it(cx: &mut TestAppContext) {
+    let (window, view, top, _) = block_part(cx, "merged-face-history");
+    let block = top.depends_on().expect("the face's feature");
+    view.update(cx, |v, _| v.selection = vec![top.clone()]);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("extrude", w, cx))).unwrap();
+    wait_until(cx, window, |cx| view.read(cx).edit.as_ref().is_some_and(|e| e.dialog.read(cx).can_submit() && e.dialog.read(cx).feature.params.enum_("operationType") == "ADD"));
+    let boss = view.update(cx, |v, cx| v.edit.as_ref().expect("the Extrude dialog").dialog.read(cx).feature.id);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.accept_edit(false, w, cx))).unwrap();
+    wait_until(cx, window, |cx| view.read(cx).edit.is_none() && view.read(cx).display.feature_state(boss).is_some() && !view.read(cx).ui_busy());
+    let merged = cx.update(|cx| view.read(cx).display.merged_faces.clone());
+    let side = merged.iter().find(|(n, f)| *f == boss && n.creator() == Some(block)).map(|(n, _)| Reference::Face(n.clone()));
+    let side = side.unwrap_or_else(|| panic!("a side of the block merged with the boss's: {merged:?}"));
+    view.update(cx, |v, _| v.selection = vec![side]);
+    let lit = cx.update(|cx| view.read(cx).related_features(cx));
+    assert!(lit.contains(&block) && lit.contains(&boss), "{lit:?}");
+    // The top face, made by the boss alone, lights only it.
+    let boss_top = cx.update(|cx| view.read(cx).display.bodies.iter().flat_map(|b| b.face_refs.clone()).find(|r| r.depends_on() == Some(boss) && !merged.iter().any(|(n, _)| matches!(r, Reference::Face(m) if m == n))));
+    view.update(cx, |v, _| v.selection = boss_top.into_iter().collect());
+    let lit = cx.update(|cx| view.read(cx).related_features(cx));
+    assert!(lit.contains(&boss) && !lit.contains(&block), "{lit:?}");
+}
+
 /// Live (ui-parity extrude-remove-tab): Extrude opened on a part's face takes Add by itself, and that isn't an undo
 /// step (Undo off); a change after it is, and undoing it keeps Add.
 #[gpui::test]

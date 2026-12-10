@@ -503,7 +503,7 @@ impl<'a> EvalCtx<'a> {
     pub fn flush_aliases(&mut self) {
         let a = std::mem::take(&mut *self.aliases.lock());
         if !a.is_empty() {
-            self.ctx.bodies.add_aliases(a);
+            self.ctx.bodies.add_merges(a);
         }
     }
 
@@ -1147,7 +1147,7 @@ impl<'a> EvalCtx<'a> {
         // by the result's order) still find it (hat15's SSD pad sketches).
         let aliases = std::cell::RefCell::new(Vec::new());
         let names = name_faces(&FaceNamingInput { feature: self.feature, args: &[&before], records: &records, out_count: out.count(ShapeType::Face), out_face_key: &|i| face_key(out, i), roles: &BTreeMap::new(), generated_role: None, parent_rank: Some(&rank), aliases: Some(&aliases) });
-        self.ctx.bodies.add_aliases(aliases.into_inner().into_iter().filter_map(|(a, j)| names.get(j).map(|n| (a, n.clone()))));
+        self.ctx.bodies.add_merges(aliases.into_inner().into_iter().filter_map(|(a, j)| names.get(j).map(|n| (a, n.clone()))).collect());
         names
     }
 

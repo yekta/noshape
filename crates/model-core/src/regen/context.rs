@@ -456,6 +456,9 @@ pub struct Bodies {
     /// finds nothing.
     #[serde(default)]
     aliases: Arc<Vec<(Name, Name)>>,
+    /// The aliases a merge made (another parent's name, the merged face's name): a merged face's history.
+    #[serde(default)]
+    merges: Arc<Vec<(Name, Name)>>,
 }
 
 impl Bodies {
@@ -539,6 +542,25 @@ impl Bodies {
         }
         chain
     }
+    /// (a face's name, the feature whose face was merged into it) for every merged face, through chained merges.
+    pub fn merged_faces(&self) -> Vec<(TopoName, FeatureId)> {
+        let next: HashMap<&TopoName, &TopoName> = self.merges.iter().map(|(a, b)| (&**a, &**b)).collect();
+        let mut seen: HashSet<(&TopoName, FeatureId)> = HashSet::new();
+        for (from, to) in self.merges.iter() {
+            let Some(f) = from.creator() else { continue };
+            let mut cur: &TopoName = to;
+            for _ in 0..8 {
+                match next.get(cur) {
+                    Some(n) => cur = n,
+                    None => break,
+                }
+            }
+            if cur.creator() != Some(f) {
+                seen.insert((cur, f));
+            }
+        }
+        seen.into_iter().map(|(n, f)| (n.clone(), f)).collect()
+    }
     /// Records `pairs` (another name, the face's name) for [`Bodies::find_untracked`].
     pub fn add_aliases(&mut self, pairs: impl IntoIterator<Item = (Name, Name)>) {
         // (The first wins at lookup: no check for repeats, which would scan the list each time.)
@@ -547,17 +569,26 @@ impl Bodies {
     /// Renames the other names faces go by and the names they lead to (`f`: a new name, or none to keep it; a
     /// FeatureScript operation's names, made under its marker feature).
     pub fn rename_aliases(&mut self, f: impl Fn(&Name) -> Option<Name>) {
-        if !self.aliases.iter().any(|(a, b)| f(a).is_some() || f(b).is_some()) {
-            return;
-        }
-        for (a, b) in Arc::make_mut(&mut self.aliases).iter_mut() {
-            if let Some(x) = f(a) {
-                *a = x;
+        for list in [&mut self.aliases, &mut self.merges] {
+            if !list.iter().any(|(a, b)| f(a).is_some() || f(b).is_some()) {
+                continue;
             }
-            if let Some(y) = f(b) {
-                *b = y;
+            for (a, b) in Arc::make_mut(list).iter_mut() {
+                if let Some(x) = f(a) {
+                    *a = x;
+                }
+                if let Some(y) = f(b) {
+                    *b = y;
+                }
             }
         }
+    }
+    /// Records a merge's `pairs` (another parent's name, the merged face's name): aliases, and the merged faces'
+    /// history ([`Bodies::merged_faces`]).
+    pub fn add_merges(&mut self, pairs: Vec<(Name, Name)>) {
+        let pairs: Vec<(Name, Name)> = pairs.into_iter().filter(|(from, to)| from != to).collect();
+        Arc::make_mut(&mut self.merges).extend(pairs.iter().cloned());
+        self.add_aliases(pairs);
     }
     /// Puts `v` in place of the bodies, as a new list would (no reads noted from here on), keeping the other names
     /// faces go by.
@@ -716,13 +747,13 @@ impl IntoIterator for Bodies {
 
 impl FromIterator<Arc<Body>> for Bodies {
     fn from_iter<I: IntoIterator<Item = Arc<Body>>>(it: I) -> Self {
-        Bodies { v: it.into_iter().collect(), reads: None, aliases: Arc::default() }
+        Bodies { v: it.into_iter().collect(), reads: None, aliases: Arc::default(), merges: Arc::default() }
     }
 }
 
 impl From<Vec<Arc<Body>>> for Bodies {
     fn from(v: Vec<Arc<Body>>) -> Self {
-        Bodies { v, reads: None, aliases: Arc::default() }
+        Bodies { v, reads: None, aliases: Arc::default(), merges: Arc::default() }
     }
 }
 
