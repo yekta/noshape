@@ -4,6 +4,29 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Both lanes are idle.
 
+## NEXT (lead 2026-12-10 01:02 UTC, after the compaction; reports ≤5 lines)
+1. Capture ahead for core's group 3 (loft/sweep) so core never waits. Docs (corpus, read-only):
+   - transform…loft "Loft thin midplane"
+   - opt-loft-continuity
+   - surf-intro-simple
+   - singularities "Loft 3"
+   - cpcurves "Sweep 5"
+   - sweep-twist-scale
+   - loft-guide "Sweep 1"
+   Per feature: face count and surface types, edge counts, volume or area, and knots and directions where readable. Use
+   REST, STEP export or the UI. FS-free kit:
+   - core1210/copykit.js COPYAT/TE: roll back by copying the doc and deleting the later features, then tessellatededges per part.
+   - stepkit.js STEP plus py/stepbs.py and py/surf.py for poles and knots.
+   - bodydetails and massproperties.
+   Doc ids: tests/parity-models/index.json; feature lists: vibe2 ~/parity/models/<name>/features.json.
+   Save to live/core/group3-1210/. Add one REQUESTS line per doc, ticked.
+2. Then the same for group 4 into live/core/group4-1210/:
+   - the 4 Fill features (their areas)
+   - Boundary surface
+   - Constrained surface
+   - cf-setback-fillet's fill
+3. Then the gaps in docs/parity/interaction-feel.md where a row has no live measurement (P0).
+
 ## /featurescript answers 429 for the account since 12-09 23:59 (still at 00:42). Ping: ~/tmp/live/fsping2.js via nrunpg (CDP 9344)
 Lead order 00:3x: don't wait. Use the UI or REST GET/POST (no FS) and ping every ~5 min. FS-free recipes:
 - Edge direction: tessellatededges?partId=<id> (per part from GET /api/parts/...). The point order IS evEdgeTangentLine's
