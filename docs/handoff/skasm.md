@@ -8,6 +8,18 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
+- 12-10 13:16 RESUME HERE (newest; the blocks below still hold where this doesn't say).
+  - QUEUED 463dda62 = ae95c59f7d seed (no flips chunks 0-3; not run at lane ends: us172-drag-body, un414-inch-sketch-dim-new,
+    us162-q-mode, ue470-width-80, us189-q-twice: rerun alone).
+  - QUEUED stack f83ede92 (skasm-mirror): 904939b4 arc MIRROR; 57e1f2ed text box lines 3+ picked: no measure (psui's
+    text23-box-select; ours box 64.884 wide vs live 64.949: font advance widths, open); f83ede92 cn163 mirror_second_line
+    slides by the MIDPOINT, length kept (live batch-1210b a/b/c exact; 11-18's API line went by its start).
+  - Walk A/B: ~/tmp/skasm/flips.py walk-vibe2.log walk-vibex9.log (flips per area). Chunks 0-1: PASS sk550-trim-wide-drag;
+    sk547-trim-hover-selected fails earlier (s25: ours-after adds a "point" on the (15,3)->(15,15) clicks; live and
+    ours-before make nothing there; tool null in both states): look before landing 20e0810e20.
+  - qa TRANSFORM-FOCUS-AFTER-DRAG: GPUI test a_transform_arrow_drag_stays_pending_through_an_empty_click_and_applies_on_the_check
+    (uncommitted, skasm-mac) PASSES: drag pending through the empty click, ✓ applies. The replay differs: trace tr171-default-
+    yarrow-empty after the A/B (with ue470).
 - 12-10 10:29 RESUME HERE (newest; the 08:12 block below still holds where this doesn't say).
   - QUEUED 904939b4 (skasm-mirror): cc192 arc MIRROR = circle mirrored (equations Arc/Arc under hints.lines_only falls to
     the circular arm), mirror_lines_only moves the second arc onto the mirrored circle with its ends kept at their angles
