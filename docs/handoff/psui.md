@@ -32,7 +32,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE 12-10 02:05 (Yekta thread; read narrowly; hand off at 180k)
+## RESUME HERE 12-10 03:1x (Yekta thread; read narrowly; hand off at 180k)
 - CRATE TESTS ON THE MACS ONLY (lead): `NOSHAPE_RB_HOST=ymini2` (or ymini) tools/tiers/rb.sh bash -c "$(cat s.sh)";
   vibex9 = app builds + replays only. Before each run `git diff --name-only | xargs touch -c` (rb.sh keeps mtimes).
 - QUEUED a1abc044 (worktree psui, branch psui-dg; folds f174340d + 3bc37a56): B574/B577 double-click, rows 76/77/111/763,
@@ -56,8 +56,18 @@ docs/DECISIONS.md (read first; it wins over anything here).
   alignment), the +x+y diagonal lets go at 8 (7.88, 7.56 px). Mid-shape (p1b) the same. Ours: Line-tool hover goes
   through sketch_hover_id (GPU pick held to in_sketch_reach = the 16 px square, so a fresh +x 8 lights E: 1 px too far,
   as the old 10 px circle did). Likely fix: with a drawing tool other than Tangent arc's start, a sketch POINT lights
-  only while the inference uses it (snap or alignment with the woken point), not by the pick square. Test as
-  sketch_hover a_lines_end_lights_and_starts_a_tangent_arc_in_its_8_px_square (GPU pointer walk + fresh jumps).
+  only while the inference uses it (snap or alignment with the woken point), not by the pick square.
+  IN PROGRESS (UNCOMMITTED in worktree psui, on a835450f04): sketch.rs `points_light_in_square()` (no drawing tool, or
+  Tangent arc before its start) gates the square in `sketch_reach_pick`; in `sketch_hover_id` (before "Nothing of the
+  sketch under the GPU's pick") a drawing tool's point = the one `ed.inference` takes (CoincidentPoint / HorizontalWith /
+  VerticalWith), else a GPU-picked own point gives way (`pick_at_pointer_without`). New GPU test sketch_hover
+  a_line_tools_point_lights_only_while_its_snap_or_alignment_takes_it (log /root/psui-scratch/t-l587b.log) FAILS: (a)
+  walking out on +x / +y E lit to 8 only, not 9-12 (our H / V with E doesn't hold or light past 8: check the inference
+  at k 9-12, HorizontalWith(E) present? woken?); (b) diagonal 8 still lit; (c) fresh jumps to +x 8 / +y 8 light E (live:
+  not; likely our inference aligns with E there: live aligns only with WOKEN points, and leaving to E+(60,60) may unwake;
+  check `self.woken`); (d) the clicks made no line ("started the line None"): the test's click flow (first click, move,
+  second click) didn't create a line: debug that first. The other 34 sketch_hover + sketchtools tests pass with it.
+  If it can't be finished, `git diff > ~/agents/psui-keep/l587.diff` and drop it; a1abc044 doesn't depend on it.
 - THEN: once core's 695951d9 (loft cone) lands, replay es233-loft3-face s38 on vibex9 to close MENUS-399-416 (Section
   view offered there; lead 12-09 23:3x).
 - After lands: replay vt469-value-commit-keys, B557, pref434, vs418/dg393, ad401/ad404, dc574 + dc577, hd579-* (live2's
