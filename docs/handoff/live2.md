@@ -1,12 +1,12 @@
-# live2 handoff (2026-12-10 07:40 UTC): RESUME HERE (full state also in docs/handoff/live.md)
+# live2 handoff (2026-12-10 07:44 UTC): RESUME HERE (full state also in docs/handoff/live.md)
 
 Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /root/live2-scratch/l24 (lanes L2 CDP 9342, L4 CDP 9344).
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NEXT (state 07:40 UTC; reports <=5 lines)
-1. IN FLIGHT (lead 07:38): core FILL-ALGO from STEP exports (no FS): G0 (and G1) Fill on square, 4-sided curved, 3-sided, 5-sided boundaries:
-   degree, poles, knots, weights + grid of points vs the boundary -> live/core/fill-algo-1210/, then tell core. Scratch l24/fill1210.
+## NEXT (state 07:44 UTC; reports <=5 lines)
+1. DONE 07:43: core FILL-ALGO → live/core/fill-algo-1210/ (STEP-only kit: l24/fill1210/build.js + fa.py; scratch doc deleted). 4-sided = exact
+   Coons (bilinear/ruled); 3/5/1-sided = trimmed d3x3 plate that overshoots (D z -3.03). Core + lead told; asked the lead for the next item.
 2. WAITING: core LOFT-MID-KNOT (REQUESTS 06:00): /featurescript 429 since 06:28. Unit live2-lk4-2 retries every 30 min (lane 2, doc 060c0461,
    cfg l24/core1210lk/lk.cfg.json -> lofts.json). On success: index.md with v knots/areas per case to live/core/loft-mid-knot-1210/ + gen.py, cfg;
    REQUESTS Done; tell core. Don't REST lane 2 while a batch drives it.
