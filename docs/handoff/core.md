@@ -23,21 +23,29 @@ LOFT-T2P decoded so far (py: core-scratch/py/t2psurf.py, t2pfield.py; live/core/
   non-polynomial field): |T| = |chord| at u 0, 1/3, 2/3, 1 but angles differ (u 1/3: 64.29 vs 71.57 deg), |T(.5)| 1.8845
   vs chord 2; volume 9744.9987 vs chord model 9744.0. Part 43: T0(.5) = 1.0212 chord, T1(.5) = 1.11825 chord. Rule NOT
   found yet.
- IN FLIGHT 12-10 20:01, FILL (b) LAST TRY (lead 20:0x: if it still worsens any of the 3 real fills, shelve (b), wait
-  for FILL-SLOPE (a)). Worktree core-fill (uncommitted): fair_g1_fill `corner_slopes` (op_fill passes it when every
-  edge is G0; normal slerped corner to corner, weight 0.1 of G1's). Kernel probe vs live STEPs: C2 3.11->0.59 mm, E
-  8.40->4.09, A/B/D/G1one same; T1 surfacing::a_g0_fill_leans_across_its_edges_from_corner_to_corner_as_live passes.
-  Parity A/B (12 Fill docs) FAILED: examples Fill 1 22911->40613 (live 23827), workshop-fill 5607->6349 (5911),
-  lofts-projected Fill 5 1525.70->1530.45 (1525.86); others same. Try: corner rule only where sin(angle) >= 0.5
-  (TMPDBG_SIN; strip it and TMPDBG_NO_SLOPES before any commit). Unit core-fit-ab (core-scratch/fill/fitjob.sh,
-  core-fill/.fit.sh) -> core-scratch/fill/fit.out: Fill before / sin0.5 / sin0.8, top-5 docs on main, Curve 5 dump
-  (regen_profile tmpdbg probe applied in core-fill, NOT to commit; kernel probe diff in core-scratch/fill/tmpdbg-probe.diff).
- TOP 5 (qa SCORE 10522bbef0): 1 impeller PARKED (lead confirmed 12-10 20:0x). 2 workshop-pipe: live INFO "Boundary
-  condition tolerances had to be relaxed" on Boundary surface Top+Bottom, Bottom +0.4 % area (ours held Coons, G2 as G1);
-  REQUESTS PIPE-BSURF (live/core/pipe-bsurf-1210/). 3 FIT SPLINE (now): Curve 5 box y -0.012029 vs live -0.007811;
-  python mirror (core-scratch/fit/c5.py) of our knot rule + LSQ gives -0.00763, exact rule -0.00789: cov2's real input
-  differs (fitSpline EDGES output parametrisation? samples?) -> read the Curve 5 dump. 4 loft thin: scatter row
-  700b048d1a landed after qa's run (check top-5 run). 5 trunk-hanger 3.7: parked 12-09 (wedge gaps, archive).
+ FILL (b) SHELVED 12-10 20:5x (lead): sharp-corner try (sin >= 0.5) still worsens examples Fill 1 (40613 vs live 23827,
+  today 22911) and workshop-fill (6349 vs 5911, today 5607); lofts-projected 1525.70 -> 1525.70. core-fill holds the
+  uncommitted try (TMPDBG_SIN / TMPDBG_NO_SLOPES getenvs, regen_profile tmpdbg probe, .fit.sh/.ab*.sh): never land it as is.
+ FILL (a) NEXT AFTER fit spline / pipe: live/core/fill-slope-1210/ landed. Measured (core-scratch/fill/slope/e1.py): live's
+  slope across the straight G0 edge e1 = the corner plane (two edges' plane) AT the corners (forced for any C1 face), and
+  between them follows the far boundary: 1b 11.31 -> 7.15 mid, 1d 0 -> 1.33, 4 (ruled) 0 -> 16.7, 3a 27.6 -> 0 ~linear,
+  3c 82 -> 0 not linear. So NO prescribed slope field: the edge slope is the plate's own natural BC; the open question is
+  still live's uv (non-affine) + energy. Prescribing slopes (b) is the wrong model.
+ LOFT-T2P: DONE in effect: f0800c9810 already has live's rule (`thirds` in natural_loft) and Part 43 matches in qa's run.
+  live2's NODES capture confirms it exactly (3e-12, notes core-scratch/loft-t2p-rule-1210.md) and adds: a side split in
+  collinear edges = ONE natural spline over the face through each edge's ends + 1/3, 2/3 nodes (ours uses the face's
+  thirds: only matters for split sides, no parity doc). Left in that doc: Part 45 (#115 Match tangent) -0.26 %.
+ TOP 5 (qa SCORE 10522bbef0): 1 impeller PARKED (lead 12-10 20:0x). 2 workshop-pipe: live2's PIPE-BSURF landed
+  (live/core/pipe-bsurf-1210/: Top JbK 536.1605 d3 34x38, Bottom JeO 616.7450 40x56, both INFO; pipe after #18 4303.4570;
+  ours 4320.75, so Bottom ~+17 mm2; isolating variants give no INFO, flat side strips with G2 on 3-4 sides WARNING).
+  Next: dump our Top/Bottom faces (add c2-surf-workshop-pipe to .fit.sh's saved docs, tmpdbg at "Boundary surface -
+  Bottom", PART=all, poles) and compare with faces.json. Ours = held Coons (op_coons_held, G2 treated as G1).
+  3 FIT SPLINE (in flight): Curve 5 box y -0.012029 vs live -0.007811. python mirror (core-scratch/fit/c5.py) of our
+  knot rule + LSQ on std's 200 arc-length samples gives -0.00763, live's knots -0.00790, so cov2's real input differs
+  (fitSpline EDGES output parametrisation / sampling?). Unit core-fit-ab (core-scratch/fill/fitjob.sh) ends with
+  "== curve 5" = our Curve 5 poles/knots in core-scratch/fill/fit.out (+ "== top5 (main)" parity of fit/transform/
+  impeller docs). Read it, compare with live/core/approx-knots-1210 case c (= Curve 5 exactly).
+  4 loft thin: scatter row 700b048d1a (after qa's run). 5 trunk-hanger 3.7: parked 12-09 (wedge gaps, archive).
  FILL-PLATE probe (12-10 19:0x; scripts core-scratch/fill/{plate,fdtest,fdplate,baseplate,cross}.py, live's dense
   boundary uv in core-scratch/fill/<case>_buv.npy): INSIDE the trim live is BIHARMONIC in its own uv for every case
   (rebuild an inner rectangle from 2 boundary rings, 1 mm FD: C2 0.01 / D 0.002 mm; harmonic 1.65 / 0.04 mm). The
