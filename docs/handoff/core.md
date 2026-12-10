@@ -1,6 +1,7 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (lead 12-10 03:3x). ORDER: 1. opt-loft-continuity Loft 2: our poles vs live's (which end carries 1.37 mm3);
- 2. approximateSpline knot rule; 3. bridging when live2's revolve capture lands (live2 told: not the tessellated order).
+RESUME HERE (lead 12-10 03:3x order; 1 done 12-10). Both captures pending at live2: 3. bridging (revolve-copy-dirs-1210,
+ still empty) and 2. approximateSpline knots (REQUESTS "approximateSpline knot rule", live/core/approx-knots-1210/).
+ Meanwhile: REST of group 3 (below), then groups 4 and 6.
  DONE 12-10: (a) Mirror dialog parity + T1 e2e (QUEUED 5945c7c0, core-g3, with the THICKEN-CUT both-sides seam rule:
  Mac A/B 2502 = 2502, cpcurves Thicken 1 Parts 4/5 = live; Part 3 6/11/6 vs 5/8/4 open: our two side faces at the seam
  vertex, 35.80 + 51.04 mm2, are one face in live). (c) LOFT-THIRDS QUEUED a473ed0c (core-ld 324bac0f8b): live's
@@ -32,16 +33,16 @@ RESUME HERE (lead 12-10 03:3x). ORDER: 1. opt-loft-continuity Loft 2: our poles 
    env NOSHAPE_TMP_REV, NOT for landing): our poles = live's to 0.015 mm. Asked the lead (03:0x) for a live2 capture:
    180 deg revolve surface + solid, line + spline drawn both ways, start/end copy evEdgeTangentLine at 0, arcs' ways.
    Then: reverse the end copies in revolve.rs (as extrude's drawn_edge_directions), A/B, land.
- - opt-loft-continuity now 12/13: first difference Loft 2 (start Tangent to the line (2,0,1), end Tangent to Top),
-   2544.300 vs live 2545.673. Live's start field (core-scratch/py/loft2rule.py on corpus-bodies.json): direction = t
-   exactly; |D| = (0.9|C.t| + 0.1|C|)/3 exact at the corners, interior off by up to 0.031 mm, smooth, zero at the ends;
-   NOT a spline through 2-5 samples of the rule, NOT a function of the chord angle. Next: our poles vs live's (probe
-   core-mac .fp.sh with poles) to see whether the end (Tangent to Top) carries the 1.37 mm3, before more start rules.
+ - opt-loft-continuity Loft 2 DONE (12-10, notes core-scratch/loft2-findings-1210.md, scripts core-scratch/py/l2*.py):
+   sections and field directions = live; only magnitudes differ. Hybrids (l2vol.py, reproduce live 2545.673 / ours
+   2544.300): live start field +1.72 mm3, end -0.35. Start: live = our 0.9|c.t|+0.1|c| rule at corners, +-0.4 % mid-face,
+   no rule found (splines, blends, chord features, coupled chords all fail). End: smoothstep of corner values + a residual
+   common to all 4 faces (0.0015 mm). Test passes (tol 1.5); no fix.
  - approximateSpline at the pole cap (live/core/approx-poles-1210/; notes core-scratch/approx-findings-1210.md, scripts
    core-scratch/py/approx*.py): live's poles = our least squares at LIVE'S KNOTS (0.0008 / 0.0016 mm); only the knots
-   differ. Live's knots are equally spaced in the integral of a curvature density (Curve 5: 1 per 0.110306 on the lines,
-   per 0.05137 on the r10 arc, ratio 2.147); 2-param families of k fit Curve 2 but predict 1.7-1.8 for Curve 5. Not
-   knot optimisation, not insertion at the max error. Next: more families, or a live2 chain line+arc r5/10/20, caps 8/15.
+   differ. Curve 5's line knots are EXACT multiples of 0.110306 (density exactly constant on lines); arc spacing .051337
+   then .051396 (density falls 0.1 % toward the arc's middle, so not local curvature). Floored max(c, (kL)^1/3) fits
+   Curve 2 to 2e-5 but predicts 1.71 vs 2.147 for Curve 5. Waiting on live2's chains (R 5/10/20, caps, tolerances).
  Probe: core-mac .bc.sh ["<feature>"] prints wire bodies (ends, mid, L, tangents, poles) after a feature (regen_profile
   tmpdbg_faces_after_feature, wire block uncommitted). Mac slots often held by psui/skasm: a run can queue 30+ min.
  NEXT while live2 works (lead 12-10 00:0x; from the 12-09 survey: 151/189 docs, 2487/2681 features, 38 first differences).
