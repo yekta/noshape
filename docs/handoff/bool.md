@@ -15,8 +15,11 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-10 00:16 UT
   OCCT's four 150.796447 mm2 pieces of ell_part's r6 hole wall share one surface, last bits of their areas differ by
   arch; target u pi..2pi (x86) -> unify left 6 faces). Kernel test pins the wall at 1 face (face 3, both paths):
   passes vibex9 + ymini; full kernel x86 682/682, ymini 676/676. bool-1223fix = fbdb3c86f9 rebased on 352001e8e0.
-  LEAD: land 352001e8e0 once Mac green (it IS green) -> but it sits on the unlanded shellorder stack whose ops e2e
-  pins fail (117, 897): can't land until 117/897 are fixed/pinned. Tell lead if not yet told.
+  Cherry-pick of 352001e8e0 alone onto origin/main CONFLICTS (cylinders_on_one_frame is 96a9c1be43's, not on main):
+  it lands with the stack (lead told 00:2x).
+- LEAD ORDER (00:2x): (1) done above; (2) in 1223fix: check case (b) still errors, rerun model features_c
+  shell_keeps_a_boss_wall_whole_as_live, ops sweep_seed_1223_second_shell_hollows_the_part, the 117 e2e; (3) 117: why
+  the exact rebuilds of 3 concave fillers + 2 corners fail; (4) the shell gates. Reports <= 5 lines.
 - SHELLORDER GATE FAILED (eacc78a793, gate-shellorder.out): shells 17488d26 (ours 23 vs OCCT 27 faces), a237eca5 (32 vs
   34), abf39e20 (ours > 30 s). Bisect: e9ebc846f6 + 96a9c1be43 move 117 and 897 (both Booleans). Re-gate (<= 90 min
   tickets) after 117.
