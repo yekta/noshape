@@ -32,11 +32,21 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE 12-10 10:36 (Yekta thread; read narrowly; hand off at 180k)
-- NEXT (lead 12-10 10:4x, after the compaction): (1) land the local commits (65a817e5, 055adb9e, a55027e3, + rt402 mark) with
-  land.sh from worktree psui once 94aeb84c lands; (2) diagnose the OPEN list below from existing outputs (no new run);
-  (3) the re-replays. rt402-target-120: done (live_defects, lead: live's routing curve approximation error, as msr400).
-  Reports <= 5 lines.
+## RESUME HERE 12-10 11:05 (Yekta thread; read narrowly; hand off at 180k)
+- NEXT (12-10 11:05): (1) once 94aeb84c is on main (a watcher waits for "view cube hover map retaken"), land.sh from
+  worktree psui: held 65a817e5, 055adb9e, a55027e3, 12cdd6b2 (rt402 mark), 9056e440 (hole17 tap clearance re-derived + 2.92
+  seed), a176c42d (rp517 copy chip name), b68fd52b (cs62 held vertex under preview toggles out), 59e29e58 (en60 s29 live
+  latency mark), 55c26d5b (Split pieces keep an import's name), ce292421 (import24 Keep tools seeds). All tested on ymini2.
+  (2) lead decisions 11:0x: dr99-pl-two = mark as live failure (live_defects), but first check our two-sided parting-line draft
+  gives a valid solid (checker clean, sane volume), else send to core. pi193 = a hover-dwell tooltip is real: if ours shows no
+  feature-row tooltip after live's delay (live: "Front" ~5 s after the row click, pi193-int-delete-undo s37-39), match text and
+  delay (ask live2 if not in behaviours.md); if ours does and only replay timing differs, mark it. text23-box-select = send to
+  skasm with live's answer (live/skasm/text-box-select-1130: the 4 selected are the text box lines, live's measure null; ours
+  "Length 150.029"). (3) still open: import24-stl (std Extrude editing logic doesn't pick Add through a mesh part; facetting
+  evCollision's mesh shapes found the clash but op stayed NEW: next look at std booleanHeuristics' filters), sel27 row order
+  (live2 REQUESTS 10:50), rc215-clear / ahc68-bnd-v (red title one state early: app run), ahc68-loft-below (px click),
+  ec499-circle-elevate-30 (not looked at). (4) the re-replays. Reports <= 5 lines. Lead 11:0x: read replay outputs with
+  grep/tail/short scripts only (context grew 17k to 328k in 40 min).
 - CRATE TESTS ON THE MACS ONLY: `NOSHAPE_RB_HOST=ymini2 tools/tiers/rb.sh bash -c "$(cat s.sh)"` (scripts in /root/psui-scratch:
   t-stack.sh whole lib, t-few/t-gpu/t-reach/t-asm/t-sec.sh named tests). vibex9 = app builds + replays only. `git diff --name-only
   | xargs -r touch -c` before each run.
