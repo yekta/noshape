@@ -721,6 +721,8 @@ pub struct SketchEditor {
     pub selected_constraints: Vec<ConstraintId>,
     /// The pointer is over a constraint glyph (the host's hit test, set before each pointer move).
     pub on_glyph: bool,
+    /// [`Self::on_glyph`] at the move before.
+    was_on_glyph: bool,
     /// Hovered sketch entity (from the viewport pick).
     pub hover: Option<EntityId>,
     /// Use tool: projection preview of the hovered model edges.
@@ -946,6 +948,8 @@ pub struct SketchEditor {
     /// Lines whose midpoint a snap landed on while drawing, the newest first ([`WOKEN_MIDS`]; live align-mid-1118: it
     /// gives alignment, the click making a point there, MIDPOINT on the line).
     pub woken_mids: Vec<EntityId>,
+    /// A Line start's woken midpoints (stand-in id, where, line), linked when the line is made.
+    start_mid_links: Vec<(EntityId, DVec2, EntityId)>,
     /// The first entity id made since the sketch was opened ([`InferenceContext::opened_below`]); None in a headless
     /// editor.
     pub opened_below: Option<u32>,
@@ -1725,6 +1729,7 @@ impl SketchEditor {
             selection: Vec::new(),
             selected_constraints: Vec::new(),
             on_glyph: false,
+            was_on_glyph: false,
             hover: None,
             use_preview: Vec::new(),
             hover_region: None,
@@ -1838,6 +1843,7 @@ impl SketchEditor {
             otf_typing: false,
             woken: Vec::new(),
             woken_mids: Vec::new(),
+            start_mid_links: Vec::new(),
             opened_below: None,
             snapped_point: None,
             no_point_snap: false,
@@ -2404,21 +2410,38 @@ impl SketchEditor {
     /// A click aligned with a woken midpoint: a point there, MIDPOINT on its line, the alignment to that point (live
     /// align-mid-1118: `<new line>.endSnap0`, MIDPOINT, HORIZONTAL from the new end to it; it follows the line).
     fn link_woken_mids(&mut self, sk: &mut Sketch, inference: Option<Inference>) -> Option<Inference> {
-        let mut inf = inference?;
+        let inf = inference?;
         let mut mids: Vec<(EntityId, DVec2)> = self.woken_mid_points(sk).collect();
         // (A model edge's midpoint: its used curve's, live lenbox-1122 E.)
         mids.extend(self.woken_edge_mid.as_ref().filter(|w| w.2.is_some()).map(|w| (WOKEN_EDGE_MID, w.1)));
-        for (k, at) in mids {
+        let links: Vec<(EntityId, DVec2, EntityId)> = mids
+            .into_iter()
+            .filter_map(|(k, at)| {
+                let line = match k {
+                    WOKEN_EDGE_MID => self.woken_edge_mid.as_ref().and_then(|w| w.2),
+                    _ => WOKEN_MIDS.iter().position(|x| *x == k).and_then(|i| self.woken_mids.get(i).copied()),
+                };
+                Some((k, at, line?))
+            })
+            .collect();
+        // A Line's first click makes nothing yet: the point comes with the line (live sk547-trim-hover-selected: a start
+        // aligned with a woken midpoint, then Escape, leaves no point).
+        if self.tool == Tool::Line && !self.tangent_mode && self.clicks.is_empty() && self.chain_end.is_none() {
+            self.start_mid_links = links;
+            return Some(inf);
+        }
+        let from = (self.tool == Tool::Line).then(|| self.clicks.last().map(|c| c.pos)).flatten();
+        Some(Self::link_mids(sk, inf, &links, from))
+    }
+
+    /// [`Self::link_woken_mids`] with the links found; `from`: the start of the Line being ended.
+    fn link_mids(sk: &mut Sketch, mut inf: Inference, links: &[(EntityId, DVec2, EntityId)], from: Option<DVec2>) -> Inference {
+        for &(k, at, line) in links {
             if !inf.constraints.iter().any(|c| matches!(c, AutoConstraint::HorizontalWith(p) | AutoConstraint::VerticalWith(p) if *p == k)) {
                 continue;
             }
-            let line = match k {
-                WOKEN_EDGE_MID => self.woken_edge_mid.as_ref().and_then(|w| w.2),
-                _ => WOKEN_MIDS.iter().position(|x| *x == k).and_then(|i| self.woken_mids.get(i).copied()),
-            };
-            let Some(line) = line else { continue };
             // (A Line drawn from that midpoint is aligned with it by itself: VERTICAL, no point, live sketch-line-on-line-mid-i.)
-            if self.tool == Tool::Line && self.clicks.last().is_some_and(|c| c.pos.distance(at) < 1e-9) {
+            if from.is_some_and(|f| f.distance(at) < 1e-9) {
                 let own = |c: AutoConstraint| match c {
                     AutoConstraint::HorizontalWith(p) if p == k => AutoConstraint::HorizontalLine,
                     AutoConstraint::VerticalWith(p) if p == k => AutoConstraint::VerticalLine,
@@ -2439,7 +2462,7 @@ impl SketchEditor {
                 *c = retarget_auto(*c, k, q);
             }
         }
-        Some(inf)
+        inf
     }
 
     /// Live line-linger-1124: a line end or a circle's centre hovered with a drawing tool stays lit after the
@@ -2624,9 +2647,15 @@ impl SketchEditor {
         self.cursor = Some(p);
         // Trim keeps the selection it started with until the pointer first comes over sketch geometry (live
         // hs442-presel-trim s38: an empty hover keeps it, the line's piece drops it; a glyph over the line keeps it,
-        // live sk550-trim-hover-selected).
-        if self.tool == Tool::Trim && !self.selection.is_empty() && !self.on_glyph && data.sketch.pick_on_screen(p, self.world_per_px * 9.0, self.screen_metric().as_ref()).is_some() {
-            self.selection.clear();
+        // live sk550-trim-hover-selected); already on it, moving along it keeps it too (live sk547-trim-hover-selected
+        // s37: Trim keyed over the selected line).
+        let was_on_glyph = std::mem::replace(&mut self.was_on_glyph, self.on_glyph);
+        if self.tool == Tool::Trim && !self.selection.is_empty() && !self.on_glyph {
+            let metric = self.screen_metric();
+            let over = |q: DVec2| data.sketch.pick_on_screen(q, self.world_per_px * 9.0, metric.as_ref()).is_some();
+            if over(p) && (was_on_glyph || !last.is_some_and(over)) {
+                self.selection.clear();
+            }
         }
         if self.tool == Tool::Extend && self.extend_end.is_some() {
             self.extend_crossed |= self.extend_preview(&data.sketch, p).is_some_and(|(_, on)| on.is_some());
@@ -4580,7 +4609,11 @@ impl SketchEditor {
                 }
                 let (a, autos_a) = match self.chain_end {
                     Some(e) => (e, Vec::new()),
-                    None => Self::point_for(sk, &prev),
+                    None => {
+                        let links = std::mem::take(&mut self.start_mid_links);
+                        let inference = prev.inference.map(|i| Self::link_mids(sk, i, &links, None));
+                        Self::point_for(sk, &Click { pos: prev.pos, inference })
+                    }
                 };
                 let (b, autos_b) = Self::point_for(sk, &click);
                 let Ok(line) = sk.add_line_between(a, b) else { return EditOutcome::none() };
@@ -6429,6 +6462,8 @@ impl SketchEditor {
                     if let Some(i) = self.selected_regions.iter().position(|x| *x == r) {
                         self.selected_regions.remove(i);
                     } else {
+                        // (A selected dimension goes back to normal: live es564-dim-click-empty s43.)
+                        self.selected_constraints.clear();
                         self.note_pick(PickList::Regions);
                         self.selected_regions.push(r);
                     }
@@ -6508,7 +6543,7 @@ impl SketchEditor {
     fn toggle_constraint_selection(&mut self, cid: ConstraintId) {
         // A selected dimension clicked is deselected; another (Shift too) replaces the selected ones (live
         // sketch-hover-dimension-states: Shift+click on a second dimension leaves it alone selected) and drops the
-        // selected curves (live sk553-dim-and-line-selected).
+        // selected curves (live sk553-dim-and-line-selected) and regions (live es564-dim-click-empty s47).
         if let Some(pos) = self.selected_constraints.iter().position(|c| *c == cid) {
             self.selected_constraints.remove(pos);
         } else {
@@ -16687,6 +16722,33 @@ mod tests {
         }
     }
 
+    /// Live sk547-trim-hover-selected: a Line start aligned with a woken midpoint makes nothing until the line is made;
+    /// Escape then leaves no point. Ended, the line's start gets the point at the midpoint and the alignment with it.
+    #[test]
+    fn a_line_start_aligned_with_a_woken_midpoint_makes_its_point_with_the_line() {
+        for end in [false, true] {
+            let (mut ed, mut d) = editor(Tool::Line);
+            let l = d.sketch.add_line(v(-100.0 * PX, 50.0 * PX), v(100.0 * PX, 50.0 * PX));
+            let n = d.sketch.entities().count();
+            ed.pointer_move(&mut d, v(0.0, 52.0 * PX), false, false);
+            assert_eq!(ed.inference.as_ref().map(|i| i.kind), Some(InferenceKind::Midpoint));
+            let at = v(0.0, 170.0 * PX);
+            ed.pointer_move(&mut d, at, false, false);
+            assert_eq!(ed.inference.as_ref().map(|i| i.kind), Some(InferenceKind::AlignVertical));
+            click(&mut ed, &mut d, at);
+            let mids = |d: &SketchData| d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Midpoint { curve, .. } if curve == l)).count();
+            assert_eq!((d.sketch.entities().count(), mids(&d)), (n, 0), "the start makes nothing");
+            if !end {
+                ed.cancel();
+                assert_eq!((d.sketch.entities().count(), mids(&d)), (n, 0), "Escape leaves no point");
+                continue;
+            }
+            click(&mut ed, &mut d, v(150.0 * PX, 200.0 * PX));
+            assert_eq!(mids(&d), 1, "the line made: a point at the midpoint, MIDPOINT on the line");
+            assert!(d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Vertical { b: Some(_), .. })), "the start VERTICAL with it");
+        }
+    }
+
     /// Live sk36-trim-dimensioned-line s16: a line drawn up through a level line's midpoint, passing over it, ends
     /// aligned with it rather than vertical on its own: a point at the midpoint, MIDPOINT on the line, the new end
     /// VERTICAL with it (2 VERTICAL in all with the first line's start on the origin's vertical).
@@ -18915,6 +18977,17 @@ mod tests {
         ed.on_glyph = false;
         ed.pointer_move(&mut d, v(0.03 + PX, -0.06), false, false);
         assert_eq!((over_empty, over_glyph, ed.selection.len()), (1, 1, 0), "(selected over empty space, a glyph, the line)");
+        // (Live sk547-trim-hover-selected s37: Trim keyed with the pointer on the selected line; along it, it stays.)
+        ed.set_tool(Tool::Select);
+        click(&mut ed, &mut d, v(0.025, -0.06));
+        assert_eq!(ed.selection.len(), 1);
+        ed.set_tool(Tool::Trim);
+        ed.apply_preselection(&mut d);
+        ed.pointer_move(&mut d, v(0.035, -0.06), false, false);
+        assert_eq!(ed.selection.len(), 1, "moved along the line it was on");
+        ed.pointer_move(&mut d, v(0.035, -0.02), false, false);
+        ed.pointer_move(&mut d, v(0.035, -0.06), false, false);
+        assert_eq!(ed.selection.len(), 0, "off it and back on");
     }
 
     /// Live hs442-sel-glyph-hover / hs442-sel-dim-hover: a selected glyph leaves its line unlit until the pointer is on
@@ -19112,6 +19185,19 @@ mod tests {
         ed.tool_down(&mut d, text, None, false, false);
         ed.tool_up(&mut d, text);
         assert_eq!((ed.selection.clone(), ed.selected_constraints.clone()), (vec![], vec![dim]), "only the dimension");
+        ed.selected_constraints.clear();
+        // (Live es564-dim-click-empty s43, s47: a click in a region picks it and drops the dimension; the dimension
+        // clicked then is alone selected.)
+        ed.selected_constraints = vec![dim];
+        ed.hover_region = Some(vec![7]);
+        ed.tool_down(&mut d, mm(30.0, 25.0), None, false, false);
+        ed.tool_up(&mut d, mm(30.0, 25.0));
+        assert_eq!((ed.selected_regions.len(), ed.selected_constraints.len()), (1, 0), "the region picked, the dimension dropped");
+        ed.hover_region = None;
+        ed.pressed_label = Some((dim, false, true));
+        ed.tool_down(&mut d, text, None, false, false);
+        ed.tool_up(&mut d, text);
+        assert_eq!((ed.selected_regions.len(), ed.selected_constraints.clone()), (0, vec![dim]), "the region dropped");
         ed.selected_constraints.clear();
         click(&mut ed, &mut d, mm(10.0, 10.0));
         let glyph = mm(17.5, 6.6);
