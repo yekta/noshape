@@ -9162,7 +9162,12 @@ impl Render for PartStudioView {
                     cx.notify();
                     return;
                 }
-                if this.ui.mini_toolbar.take().is_some() || this.ui.select_other.take().is_some() || this.ui.dependencies.take().is_some() || this.ui.plane_dependencies.take().is_some() || this.ui.configure_pick.take().is_some() {
+                // With a feature's dialog open, the Escape that closes the S toolbar closes the dialog too (live
+                // ks585-s-toolbar-pointer, Fillet).
+                let toolbar = this.ui.mini_toolbar.take().is_some();
+                if toolbar && this.edit.is_some() && this.sketch.is_none() {
+                    cx.notify();
+                } else if toolbar || this.ui.select_other.take().is_some() || this.ui.dependencies.take().is_some() || this.ui.plane_dependencies.take().is_some() || this.ui.configure_pick.take().is_some() {
                     this.hover = None;
                     this.refresh_scene(false, cx);
                     cx.notify();

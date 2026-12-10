@@ -1217,6 +1217,46 @@ fn s_opens_the_shortcut_toolbar_over_the_lists_and_in_the_material_dialog(cx: &m
     assert_eq!((panel, bar.is_some()), (false, false), "Escape: (Material dialog, toolbar)");
 }
 
+/// Live ks585-s-toolbar-pointer (live2 12-10): S with Fillet open shows the toolbar at the pointer (left x + 10, top
+/// y - 30, kept inside the view) and selects nothing; one Escape closes the toolbar and Fillet together.
+#[gpui::test]
+fn s_opens_the_shortcut_toolbar_in_fillet_and_one_escape_closes_both(cx: &mut TestAppContext) {
+    let doc = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "10 mm", "operationType": "NEW" } }
+    ] });
+    let (window, view) = part_studio_from(cx, "audit-s-toolbar-fillet", Some(doc));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.bodies.len() == 1);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("fillet", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    draw(cx, window);
+    let (origin, size) = cx.update(|cx| (view.read(cx).viewport.read(cx).origin(), view.read(cx).viewport.read(cx).size()));
+    let key = |cx: &mut TestAppContext, at: gpui_kit::Point<gpui_kit::Pixels>, action: Box<dyn gpui_kit::Action>| {
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(at, None, Modifiers::default());
+        cx.update_window(window, |_, w, cx| {
+            let focus = view.read(cx).focus.clone();
+            w.focus(&focus, cx);
+            w.dispatch_action(action, cx);
+        })
+        .unwrap();
+        draw(cx, window);
+    };
+    key(cx, gpui_kit::point(origin.x + px(40.), origin.y + px(60.)), Box::new(crate::actions::ShortcutToolbar));
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let bounds = vcx.debug_bounds("mini-toolbar").expect("the S toolbar with Fillet open");
+    assert_eq!((bounds.origin.x - origin.x, bounds.origin.y - origin.y), (px(50.), px(30.)), "at the pointer + (10, -30)");
+    assert!(cx.update(|cx| view.read(cx).selection.is_empty()), "S selects nothing");
+    key(cx, gpui_kit::point(origin.x + px(size.x as f32 - 20.), origin.y + px(size.y as f32 - 10.)), Box::new(crate::actions::ShortcutToolbar));
+    key(cx, gpui_kit::point(origin.x + px(size.x as f32 - 20.), origin.y + px(size.y as f32 - 10.)), Box::new(crate::actions::ShortcutToolbar));
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let b = vcx.debug_bounds("mini-toolbar").expect("the S toolbar at the corner");
+    let (right, bottom) = (origin.x + px(size.x as f32), origin.y + px(size.y as f32));
+    assert!(b.origin.x + b.size.width <= right + px(0.5) && b.origin.y + b.size.height <= bottom + px(0.5), "kept inside the view: {b:?}, view to {right:?}, {bottom:?}");
+    key(cx, gpui_kit::point(origin.x + px(40.), origin.y + px(60.)), Box::new(crate::actions::Cancel));
+    let (bar, fillet) = cx.update(|cx| (view.read(cx).ui.mini_toolbar.is_some(), view.read(cx).edit.is_some()));
+    assert_eq!((bar, fillet), (false, false), "one Escape: (toolbar, Fillet)");
+}
+
 /// Live tg216-form-remove-same s12, tg219-switch-purpose s11, tg219-two-tags s25: the edited Tag's row isn't lit when
 /// its part is also in Part to remove (an error), when it went back to Frame, or when an earlier Tag forms that part.
 #[gpui::test]

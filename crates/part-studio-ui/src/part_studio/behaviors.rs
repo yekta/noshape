@@ -4670,10 +4670,8 @@ impl PartStudioView {
     /// sketch/38–39); elsewhere S again closes it. Esc closes it too.
     /// The S key: live opens the toolbar at the pointer over the graphics and over the lists beside them
     /// (pl383-rename-dblclick), not over the tab bar or the toolbar above.
+    /// With a feature's dialog open too (live ks585-s-toolbar-pointer: over Fillet).
     pub(super) fn shortcut_toolbar_key(&mut self, window: &Window, cx: &mut Context<Self>) {
-        if self.edit.is_some() && self.sketch.is_none() {
-            return;
-        }
         let vp = self.viewport.read(cx);
         if !vp.pointer_inside() {
             let (origin, size, mouse) = (vp.origin(), vp.size(), window.mouse_position());
@@ -4799,6 +4797,12 @@ impl PartStudioView {
                 );
             }
         }
+        // Kept inside the view (live ks585-s-toolbar-pointer): 30 px tools at a 34 px pitch, five per row.
+        let (cols, n_rows) = (buttons.len().min(5) as f32, buttons.len().div_ceil(5) as f32);
+        let size = (9. + cols * 34. - 4., 2. + n_rows * 30.);
+        let view = self.viewport.read(cx).size();
+        let left = (at.x as f32 + 10.).min(view.x as f32 - size.0).max(0.);
+        let top = (at.y as f32 - 30.).min(view.y as f32 - size.1).max(0.);
         let mut rows = v_flex();
         let mut buttons = buttons.into_iter().peekable();
         while buttons.peek().is_some() {
@@ -4810,8 +4814,8 @@ impl PartStudioView {
                 .debug_selector(|| "mini-toolbar".into())
                 .occlude()
                 .absolute()
-                .left(px(at.x as f32 + 10.))
-                .top(px((at.y as f32 - 30.).max(0.)))
+                .left(px(left))
+                .top(px(top))
                 // Live (behaviours "S key", sketch/38): 175 × 62 with its 1 px #ccc border, two rows of 30 px buttons.
                 .px(px(3.5))
                 .border_1()
