@@ -1599,31 +1599,27 @@ fn fewest_poles(ends: Ends) -> usize {
 }
 
 /// The least-squares fit of `pts` with the fewest control points (`degree` + 1 to `max`) whose distance from every
-/// point at its parameter is within `tol`; the `max` one when none is.
+/// point is within `tol`; the `max` one when none is.
 fn fewest_points_fit(pts: &[DVec3], degree: usize, max: usize, tol: f64, ends: Ends) -> Option<k::BSplineCurveData> {
     let hi = max.min(pts.len());
     let lo = (degree + 1).max(fewest_poles(ends));
     if hi < lo {
         return None;
     }
-    let (mut lo, mut hi, mut best) = (lo, hi, None);
-    // (The deviation falls as points are added: the fewest found by halving.)
-    while lo <= hi {
-        let n = (lo + hi) / 2;
+    // (Counted up: the deviation doesn't always fall as points are added, live core approx-knots-1210's chain 0.087 mm
+    // with 8, 0.116 with 9.)
+    for n in lo..hi {
         let (curve, dev) = least_squares_bspline(pts, degree, n, ends)?;
         if dev <= tol {
-            best = Some(curve);
-            hi = n - 1;
-        } else {
-            lo = n + 1;
+            return Some(curve);
         }
     }
-    best.or_else(|| least_squares_bspline(pts, degree, max.min(pts.len()), ends).map(|r| r.0))
+    least_squares_bspline(pts, degree, hi, ends).map(|r| r.0)
 }
 
 /// The clamped B-spline of `degree` with `n` control points nearest `pts` in least squares, its ends on the first
-/// and last point (Piegl & Tiller A9.7: chord-length parameters, knots by averaging), with its largest distance from
-/// the points at their parameters.
+/// and last point (Piegl & Tiller A9.7: chord-length parameters, knots as live's), with its largest distance from
+/// the points.
 fn least_squares_bspline(pts: &[DVec3], degree: usize, n: usize, ends: Ends) -> Option<(k::BSplineCurveData, f64)> {
     let (m, p) = (pts.len().checked_sub(1)?, degree);
     if n < (p + 1).max(fewest_poles(ends)) || n > m + 1 {
@@ -1642,12 +1638,33 @@ fn least_squares_bspline(pts: &[DVec3], degree: usize, n: usize, ends: Ends) -> 
     t[m] = 1.0;
     let mut u = vec![0.0; n + p + 1];
     u[n..].fill(1.0);
-    let d = (m + 1) as f64 / (n - p) as f64;
+    // Knots equally spaced in a length weighted by the points' curvature against the target's largest (live
+    // core approx-knots-1210: lines 1, arcs 2.148 whatever their radius, within 0.02 mm; cov2's Curve 2 within 0.005).
+    let turn: Vec<f64> = (0..=m)
+        .map(|k| {
+            if k == 0 || k == m {
+                return 0.0;
+            }
+            let (a, b) = (pts[k] - pts[k - 1], pts[k + 1] - pts[k]);
+            let len = 0.5 * (a.length() + b.length());
+            if len > 0.0 { a.cross(b).length().atan2(a.dot(b)) / len } else { 0.0 }
+        })
+        .collect();
+    let most = turn.iter().cloned().fold(0.0, f64::max);
+    let weight = |k: usize| if most > 0.0 { 1.0 + 1.148 * (turn[k] / most).powf(0.75) } else { 1.0 };
+    let mut w = vec![0.0; m + 1];
+    for k in 1..=m {
+        w[k] = w[k - 1] + 0.5 * (weight(k - 1) + weight(k)) * (t[k] - t[k - 1]);
+    }
+    let wt = w[m];
+    let mut k = 1;
     for j in 1..n - p {
-        let jd = j as f64 * d;
-        let i = (jd.floor() as usize).clamp(1, m);
-        let a = jd - i as f64;
-        u[p + j] = (1.0 - a) * t[i - 1] + a * t[i];
+        let at = wt * j as f64 / (n - p) as f64;
+        while k < m && w[k] < at {
+            k += 1;
+        }
+        let span = w[k] - w[k - 1];
+        u[p + j] = if span > 0.0 { t[k - 1] + (t[k] - t[k - 1]) * (at - w[k - 1]) / span } else { t[k] };
     }
     // The nonzero basis functions at `x`: (first index, values) (Piegl & Tiller A2.2).
     let basis = |x: f64| -> (usize, Vec<f64>) {
@@ -1713,7 +1730,30 @@ fn least_squares_bspline(pts: &[DVec3], degree: usize, n: usize, ends: Ends) -> 
     }
     let z = solve_dense(ata, atr)?;
     let poles: Vec<DVec3> = fixed.iter().zip(&dirs).map(|(f, d)| *f + d.iter().map(|&(l, v)| v * z[l]).sum::<DVec3>()).collect();
-    let dev = rows.iter().zip(pts).map(|((first, nb), q)| (nb.iter().enumerate().map(|(o, v)| poles[first + o] * *v).sum::<DVec3>() - *q).length()).fold(0.0, f64::max);
+    // Each point's distance from the curve (live measures it so: 8 poles within 0.1 mm where the distances at the
+    // points' parameters need 11), its foot found from its parameter by Newton's method.
+    let at = |x: f64| {
+        let (first, nb) = basis(x.clamp(0.0, 1.0));
+        nb.iter().enumerate().map(|(o, v)| poles[first + o] * *v).sum::<DVec3>()
+    };
+    let h = 1e-6;
+    let dev = t
+        .iter()
+        .zip(pts)
+        .map(|(&x0, q)| {
+            let mut x = x0;
+            for _ in 0..6 {
+                let (c, c1) = (at(x), (at(x + h) - at(x - h)) / (2.0 * h));
+                let c2 = (at(x + h) - 2.0 * c + at(x - h)) / (h * h);
+                let den = c1.dot(c1) + (c - *q).dot(c2);
+                if den.abs() < 1e-300 {
+                    break;
+                }
+                x = (x - (c - *q).dot(c1) / den).clamp(0.0, 1.0);
+            }
+            (at(x) - *q).length().min((at(x0) - *q).length())
+        })
+        .fold(0.0, f64::max);
     let mut knots: Vec<f64> = Vec::new();
     let mut mults: Vec<u32> = Vec::new();
     for x in u {
@@ -1899,6 +1939,38 @@ mod tests {
         assert!(n == 6 && start.distance(DVec3::Y) < 1e-12 && end.distance(-DVec3::Y) < 1e-12, "{n} {start} {end}");
         let (_, dev) = least_squares_bspline(&arc, 3, 6, (Some(DVec3::Y), Some(-DVec3::Y))).unwrap();
         assert!(dev < 2e-4, "{dev}");
+    }
+
+    /// Live core approx-knots-1210 (Fit spline, approximate, degree 3, of 200 samples along a 20 mm line, a tangent
+    /// R10 quarter arc and a 20 mm line): within 0.01 mm the 15 control points allowed, within 0.1 mm 8, their knots
+    /// live's within 0.02 mm (equal steps on the lines, 2.148 times as many on the arc); the lone arc 5, one knot at 0.5.
+    #[test]
+    fn approximate_spline_knots_crowd_onto_curves_as_live() {
+        let quarter = std::f64::consts::FRAC_PI_2;
+        let length = 0.04 + 0.01 * quarter;
+        let along = |s: f64| match s {
+            s if s <= 0.02 => DVec3::new(s, 0.0, 0.0),
+            s if s <= 0.02 + 0.01 * quarter => {
+                let a = (s - 0.02) / 0.01;
+                DVec3::new(0.02 + 0.01 * a.sin(), 0.01 - 0.01 * a.cos(), 0.0)
+            }
+            s => DVec3::new(0.03, 0.01 + s - 0.02 - 0.01 * quarter, 0.0),
+        };
+        let chain: Vec<DVec3> = (0..200).map(|i| along(length * i as f64 / 199.0)).collect();
+        let lone: Vec<DVec3> = (0..200).map(|i| along(0.02 + 0.01 * quarter * i as f64 / 199.0)).collect();
+        let live: [(&[DVec3], f64, usize, &[f64]); 3] = [
+            (&chain, 1e-5, 15, &[0.110306, 0.220612, 0.330918, 0.397267, 0.448604, 0.5, 0.551396, 0.602733, 0.669082, 0.779388, 0.889694]),
+            (&chain, 1e-4, 8, &[0.264734, 0.438334, 0.561666, 0.735266]),
+            (&lone, 1e-5, 5, &[0.5]),
+        ];
+        for (pts, tol, poles, knots) in live {
+            let c = fewest_points_fit(pts, 3, 15, tol, (None, None)).expect("a fit");
+            assert_eq!(c.poles.len(), poles, "tol {tol}");
+            let inner = &c.knots[1..c.knots.len() - 1];
+            let scale = if poles == 5 { 0.01 * quarter } else { length };
+            let off = inner.iter().zip(knots).map(|(a, b)| (a - b).abs() * scale).fold(0.0, f64::max);
+            assert!(inner.len() == knots.len() && off < 2e-5, "tol {tol}: {inner:?}, {off} m off");
+        }
     }
 
     /// faces_cross gives up by work, not time: two faces meeting along a line inside both cross, and with too little
