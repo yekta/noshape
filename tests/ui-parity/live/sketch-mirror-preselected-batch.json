@@ -1,19 +1,23 @@
 {
  "scenario": "sketch-mirror-preselected-batch",
- "recorded": "2026-11-14T23:25:22.726Z",
+ "recorded": "2026-12-10T04:20:20.270Z",
  "app": {
   "name": "live",
-  "version": "web runtime 303901ce5388bd1d8370",
+  "version": "web runtime 0adacf98979b8345c542",
   "platform": "linux (Chrome over CDP, software GL)",
-  "recorder": "2026-11-14.2 dd39e3cf + live2 2026-11-14.11"
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-08.10"
  },
  "live": {
-  "document": "5337f675c06cff98a9e89387",
-  "workspace": "43a8565f5c2f4c8c1459dc4f",
-  "element": "6938f90982f28ce11d9135e4",
+  "document": "644517511b64134f38edd2ae",
+  "workspace": "b3f761018dee07404eee9fb0",
+  "element": "93869f727edd72e4c58e7842",
   "start": "empty",
-  "startElement": "3cf6c82ee0b538276398f1f1",
-  "runner": "live2 .nstate-uip-3.json"
+  "startElement": "2490137255f656eeab93562a",
+  "runner": "live2 .nstate-uip-2.json"
  },
  "start": {
   "focus": {
@@ -79,8 +83,16 @@
     }
    },
    "ok": true,
+   "ti": 26087,
+   "tmove": 26161,
+   "moves": 3,
+   "tdown": 28296,
    "at": [
     155,
+    58
+   ],
+   "atExact": [
+    155.2578125,
     58
    ],
    "state": {
@@ -199,7 +211,8 @@
     },
     "measure": null
    },
-   "t": 27940
+   "t": 34853,
+   "te": 34854
   },
   {
    "step": 2,
@@ -210,9 +223,17 @@
     }
    },
    "ok": true,
+   "ti": 34854,
+   "tmove": 34889,
+   "moves": 3,
+   "tdown": 37012,
    "at": [
     1083,
     568
+   ],
+   "atExact": [
+    1082.5,
+    568.2222222222222
    ],
    "state": {
     "focus": {
@@ -300,10 +321,10 @@
     "tooltip": null,
     "sketch": {
      "tool": null,
-     "entities": null,
-     "constraints": null,
-     "dimensions": null,
-     "error": "sketch model not reached"
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
     },
     "drawing": null,
     "camera": {
@@ -334,7 +355,8 @@
     },
     "measure": null
    },
-   "t": 32007
+   "t": 39107,
+   "te": 39107
   },
   {
    "step": 3,
@@ -343,14 +365,16 @@
     "key": "n"
    },
    "ok": true,
+   "ti": 39107,
    "pointer": {
     "at": [
-     1889,
-     932
+     1082,
+     568
     ],
     "hover": [],
-    "element": "button.btn.btn-secondary"
+    "element": "canvas#canvas"
    },
+   "tdown": 39114,
    "state": {
     "focus": {
      "kind": "none"
@@ -437,10 +461,10 @@
     "tooltip": null,
     "sketch": {
      "tool": null,
-     "entities": null,
-     "constraints": null,
-     "dimensions": null,
-     "error": "sketch model not reached"
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
     },
     "drawing": null,
     "camera": {
@@ -471,7 +495,8 @@
     },
     "measure": null
    },
-   "t": 34637
+   "t": 41008,
+   "te": 41008
   },
   {
    "step": 4,
@@ -480,14 +505,18 @@
     "key": "l"
    },
    "ok": true,
+   "ti": 41008,
    "pointer": {
     "at": [
-     1889,
-     932
+     1082,
+     568
     ],
-    "hover": [],
-    "element": "button.btn.btn-secondary"
+    "hover": [
+     "JEC"
+    ],
+    "element": "canvas#canvas"
    },
+   "tdown": 41013,
    "state": {
     "focus": {
      "kind": "none"
@@ -574,10 +603,10 @@
     "tooltip": null,
     "sketch": {
      "tool": "Line",
-     "entities": null,
-     "constraints": null,
-     "dimensions": null,
-     "error": "sketch model not reached"
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
     },
     "drawing": null,
     "camera": {
@@ -608,7 +637,8 @@
     },
     "measure": null
    },
-   "t": 36918
+   "t": 42921,
+   "te": 42921
   },
   {
    "step": 5,
@@ -622,10 +652,19 @@
     }
    },
    "ok": true,
+   "ti": 42921,
+   "tmove": 42960,
+   "moves": 2,
    "hover": [
     "IB"
    ],
+   "tdown": 45331,
+   "tup": 45442,
    "at": [
+    1083,
+    555
+   ],
+   "atExact": [
     1083,
     555
    ],
@@ -717,7 +756,8 @@
      "tool": "Line",
      "entities": [],
      "constraints": [],
-     "dimensions": []
+     "dimensions": [],
+     "geometry": []
     },
     "drawing": null,
     "camera": {
@@ -748,7 +788,8 @@
     },
     "measure": null
    },
-   "t": 44246
+   "t": 47378,
+   "te": 47378
   },
   {
    "step": 6,
@@ -762,8 +803,17 @@
     }
    },
    "ok": true,
+   "ti": 47378,
+   "tmove": 47414,
+   "moves": 2,
    "hover": [],
+   "tdown": 53150,
+   "tup": 53249,
    "at": [
+    1083,
+    410
+   ],
+   "atExact": [
     1083,
     410
    ],
@@ -860,7 +910,22 @@
       "VERTICAL",
       "VERTICAL"
      ],
-     "dimensions": []
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -9.7755
+        ],
+        [
+         0,
+         30.1525
+        ]
+       ]
+      }
+     ]
     },
     "drawing": null,
     "camera": {
@@ -891,7 +956,8 @@
     },
     "measure": null
    },
-   "t": 52994
+   "t": 55147,
+   "te": 55147
   },
   {
    "step": 7,
@@ -900,14 +966,16 @@
     "key": "Escape"
    },
    "ok": true,
+   "ti": 55147,
    "pointer": {
     "at": [
-     1082,
+     1083,
      410
     ],
     "hover": [],
     "element": "canvas#canvas"
    },
+   "tdown": 55152,
    "state": {
     "focus": {
      "kind": "none"
@@ -1001,7 +1069,22 @@
       "VERTICAL",
       "VERTICAL"
      ],
-     "dimensions": []
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -9.7755
+        ],
+        [
+         0,
+         30.1525
+        ]
+       ]
+      }
+     ]
     },
     "drawing": null,
     "camera": {
@@ -1032,7 +1115,8 @@
     },
     "measure": null
    },
-   "t": 56290
+   "t": 58509,
+   "te": 58509
   },
   {
    "step": 8,
@@ -1041,14 +1125,16 @@
     "key": "Escape"
    },
    "ok": true,
+   "ti": 58509,
    "pointer": {
     "at": [
-     1082,
+     1083,
      410
     ],
     "hover": [],
     "element": "canvas#canvas"
    },
+   "tdown": 58514,
    "state": {
     "focus": {
      "kind": "none"
@@ -1142,7 +1228,22 @@
       "VERTICAL",
       "VERTICAL"
      ],
-     "dimensions": []
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -9.7755
+        ],
+        [
+         0,
+         30.1525
+        ]
+       ]
+      }
+     ]
     },
     "drawing": null,
     "camera": {
@@ -1173,7 +1274,8 @@
     },
     "measure": null
    },
-   "t": 59587
+   "t": 61848,
+   "te": 61848
   },
   {
    "step": 9,
@@ -1182,14 +1284,16 @@
     "key": "l"
    },
    "ok": true,
+   "ti": 61848,
    "pointer": {
     "at": [
-     1082,
+     1083,
      410
     ],
     "hover": [],
     "element": "canvas#canvas"
    },
+   "tdown": 61852,
    "state": {
     "focus": {
      "kind": "none"
@@ -1283,7 +1387,22 @@
       "VERTICAL",
       "VERTICAL"
      ],
-     "dimensions": []
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -9.7755
+        ],
+        [
+         0,
+         30.1525
+        ]
+       ]
+      }
+     ]
     },
     "drawing": null,
     "camera": {
@@ -1314,7 +1433,8 @@
     },
     "measure": null
    },
-   "t": 61462
+   "t": 63752,
+   "te": 63752
   },
   {
    "step": 10,
@@ -1328,10 +1448,19 @@
     }
    },
    "ok": true,
+   "ti": 63752,
+   "tmove": 63785,
+   "moves": 2,
    "hover": [
     "IB"
    ],
+   "tdown": 66318,
+   "tup": 66429,
    "at": [
+    1101,
+    519
+   ],
+   "atExact": [
     1101,
     519
    ],
@@ -1428,7 +1557,22 @@
       "VERTICAL",
       "VERTICAL"
      ],
-     "dimensions": []
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -9.7755
+        ],
+        [
+         0,
+         30.1525
+        ]
+       ]
+      }
+     ]
     },
     "drawing": null,
     "camera": {
@@ -1459,7 +1603,8 @@
     },
     "measure": null
    },
-   "t": 68096
+   "t": 68430,
+   "te": 68430
   },
   {
    "step": 11,
@@ -1473,8 +1618,17 @@
     }
    },
    "ok": true,
+   "ti": 68430,
+   "tmove": 68471,
+   "moves": 2,
    "hover": [],
+   "tdown": 73527,
+   "tup": 73626,
    "at": [
+    1137,
+    483
+   ],
+   "atExact": [
     1137,
     483
    ],
@@ -1573,7 +1727,35 @@
       "VERTICAL",
       "VERTICAL"
      ],
-     "dimensions": []
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -9.7755
+        ],
+        [
+         0,
+         30.1525
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         5.2319,
+         0
+        ],
+        [
+         15.1451,
+         10.0508
+        ]
+       ]
+      }
+     ]
     },
     "drawing": null,
     "camera": {
@@ -1604,7 +1786,8 @@
     },
     "measure": null
    },
-   "t": 76462
+   "t": 75626,
+   "te": 75626
   },
   {
    "step": 12,
@@ -1613,14 +1796,16 @@
     "key": "Escape"
    },
    "ok": true,
+   "ti": 75626,
    "pointer": {
     "at": [
-     1136,
-     482
+     1137,
+     483
     ],
     "hover": [],
     "element": "canvas#canvas"
    },
+   "tdown": 75630,
    "state": {
     "focus": {
      "kind": "none"
@@ -1716,7 +1901,35 @@
       "VERTICAL",
       "VERTICAL"
      ],
-     "dimensions": []
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -9.7755
+        ],
+        [
+         0,
+         30.1525
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         5.2319,
+         0
+        ],
+        [
+         15.1451,
+         10.0508
+        ]
+       ]
+      }
+     ]
     },
     "drawing": null,
     "camera": {
@@ -1747,7 +1960,8 @@
     },
     "measure": null
    },
-   "t": 79749
+   "t": 79016,
+   "te": 79016
   },
   {
    "step": 13,
@@ -1756,14 +1970,16 @@
     "key": "Escape"
    },
    "ok": true,
+   "ti": 79016,
    "pointer": {
     "at": [
-     1136,
-     482
+     1137,
+     483
     ],
     "hover": [],
     "element": "canvas#canvas"
    },
+   "tdown": 79021,
    "state": {
     "focus": {
      "kind": "none"
@@ -1859,7 +2075,35 @@
       "VERTICAL",
       "VERTICAL"
      ],
-     "dimensions": []
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -9.7755
+        ],
+        [
+         0,
+         30.1525
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         5.2319,
+         0
+        ],
+        [
+         15.1451,
+         10.0508
+        ]
+       ]
+      }
+     ]
     },
     "drawing": null,
     "camera": {
@@ -1890,7 +2134,8 @@
     },
     "measure": null
    },
-   "t": 83020
+   "t": 82383,
+   "te": 82383
   },
   {
    "step": 14,
@@ -1899,14 +2144,16 @@
     "key": "c"
    },
    "ok": true,
+   "ti": 82383,
    "pointer": {
     "at": [
-     1136,
-     482
+     1137,
+     483
     ],
     "hover": [],
     "element": "canvas#canvas"
    },
+   "tdown": 82387,
    "state": {
     "focus": {
      "kind": "none"
@@ -2002,7 +2249,35 @@
       "VERTICAL",
       "VERTICAL"
      ],
-     "dimensions": []
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -9.7755
+        ],
+        [
+         0,
+         30.1525
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         5.2319,
+         0
+        ],
+        [
+         15.1451,
+         10.0508
+        ]
+       ]
+      }
+     ]
     },
     "drawing": null,
     "camera": {
@@ -2033,7 +2308,8 @@
     },
     "measure": null
    },
-   "t": 84831
+   "t": 84264,
+   "te": 84264
   },
   {
    "step": 15,
@@ -2047,8 +2323,17 @@
     }
    },
    "ok": true,
+   "ti": 84264,
+   "tmove": 84295,
+   "moves": 2,
    "hover": [],
+   "tdown": 88298,
+   "tup": 88406,
    "at": [
+    1155,
+    446
+   ],
+   "atExact": [
     1155,
     446
    ],
@@ -2147,7 +2432,35 @@
       "VERTICAL",
       "VERTICAL"
      ],
-     "dimensions": []
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -9.7755
+        ],
+        [
+         0,
+         30.1525
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         5.2319,
+         0
+        ],
+        [
+         15.1451,
+         10.0508
+        ]
+       ]
+      }
+     ]
     },
     "drawing": null,
     "camera": {
@@ -2178,7 +2491,8 @@
     },
     "measure": null
    },
-   "t": 90616
+   "t": 90326,
+   "te": 90326
   },
   {
    "step": 16,
@@ -2192,10 +2506,17 @@
     }
    },
    "ok": true,
-   "hover": [
-    "JFF"
-   ],
+   "ti": 90326,
+   "tmove": 90366,
+   "moves": 2,
+   "hover": [],
+   "tdown": 94839,
+   "tup": 94941,
    "at": [
+    1166,
+    446
+   ],
+   "atExact": [
     1166,
     446
    ],
@@ -2292,11 +2613,48 @@
      ],
      "constraints": [
       "HORIZONTAL",
-      "TANGENT",
       "VERTICAL",
       "VERTICAL"
      ],
-     "dimensions": []
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -9.7755
+        ],
+        [
+         0,
+         30.1525
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         5.2319,
+         0
+        ],
+        [
+         15.1451,
+         10.0508
+        ]
+       ]
+      },
+      {
+       "kind": "circle",
+       "points": [
+        [
+         20.1017,
+         20.2393
+        ]
+       ],
+       "radius": 3.029
+      }
+     ]
     },
     "drawing": null,
     "camera": {
@@ -2327,7 +2685,8 @@
     },
     "measure": null
    },
-   "t": 97632
+   "t": 96909,
+   "te": 96910
   },
   {
    "step": 17,
@@ -2336,6 +2695,7 @@
     "key": "Escape"
    },
    "ok": true,
+   "ti": 96910,
    "pointer": {
     "at": [
      1166,
@@ -2344,6 +2704,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
+   "tdown": 96916,
    "state": {
     "focus": {
      "kind": "none"
@@ -2437,11 +2798,48 @@
      ],
      "constraints": [
       "HORIZONTAL",
-      "TANGENT",
       "VERTICAL",
       "VERTICAL"
      ],
-     "dimensions": []
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -9.7755
+        ],
+        [
+         0,
+         30.1525
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         5.2319,
+         0
+        ],
+        [
+         15.1451,
+         10.0508
+        ]
+       ]
+      },
+      {
+       "kind": "circle",
+       "points": [
+        [
+         20.1017,
+         20.2393
+        ]
+       ],
+       "radius": 3.029
+      }
+     ]
     },
     "drawing": null,
     "camera": {
@@ -2472,7 +2870,8 @@
     },
     "measure": null
    },
-   "t": 100947
+   "t": 100297,
+   "te": 100297
   },
   {
    "step": 18,
@@ -2481,6 +2880,7 @@
     "key": "Escape"
    },
    "ok": true,
+   "ti": 100297,
    "pointer": {
     "at": [
      1166,
@@ -2489,6 +2889,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
+   "tdown": 100303,
    "state": {
     "focus": {
      "kind": "none"
@@ -2582,11 +2983,48 @@
      ],
      "constraints": [
       "HORIZONTAL",
-      "TANGENT",
       "VERTICAL",
       "VERTICAL"
      ],
-     "dimensions": []
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -9.7755
+        ],
+        [
+         0,
+         30.1525
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         5.2319,
+         0
+        ],
+        [
+         15.1451,
+         10.0508
+        ]
+       ]
+      },
+      {
+       "kind": "circle",
+       "points": [
+        [
+         20.1017,
+         20.2393
+        ]
+       ],
+       "radius": 3.029
+      }
+     ]
     },
     "drawing": null,
     "camera": {
@@ -2617,7 +3055,8 @@
     },
     "measure": null
    },
-   "t": 104203
+   "t": 103639,
+   "te": 103639
   },
   {
    "step": 19,
@@ -2637,7 +3076,34 @@
     }
    },
    "ok": true,
+   "ti": 103639,
+   "dragPx": [
+    [
+     1093,
+     530,
+     "canvas"
+    ],
+    [
+     1181,
+     425,
+     "canvas"
+    ]
+   ],
+   "tmove": 103691,
+   "moves": 16,
+   "tdown": 104354,
+   "tup": 106407,
    "at": [
+    [
+     1093,
+     530
+    ],
+    [
+     1181,
+     425
+    ]
+   ],
+   "atExact": [
     [
      1093,
      530
@@ -2751,11 +3217,48 @@
      ],
      "constraints": [
       "HORIZONTAL",
-      "TANGENT",
       "VERTICAL",
       "VERTICAL"
      ],
-     "dimensions": []
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -9.7755
+        ],
+        [
+         0,
+         30.1525
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         5.2319,
+         0
+        ],
+        [
+         15.1451,
+         10.0508
+        ]
+       ]
+      },
+      {
+       "kind": "circle",
+       "points": [
+        [
+         20.1017,
+         20.2393
+        ]
+       ],
+       "radius": 3.029
+      }
+     ]
     },
     "drawing": null,
     "camera": {
@@ -2788,24 +3291,25 @@
      "readout": [
       {
        "name": "Min dist",
-       "value": "8.118",
+       "value": "8.301",
        "units": "mm"
       },
       {
        "name": "Max dist",
-       "value": "28.369",
+       "value": "28.144",
        "units": "mm"
       },
       {
        "name": "Center dist",
-       "value": "3.091",
+       "value": "3.626",
        "units": "mm"
       }
      ],
      "panel": null
     }
    },
-   "t": 150362
+   "t": 108905,
+   "te": 108906
   },
   {
    "step": 20,
@@ -2820,10 +3324,19 @@
     "mods": "shift"
    },
    "ok": true,
+   "ti": 108906,
+   "tmove": 108935,
+   "moves": 2,
    "hover": [
     "JFB"
    ],
+   "tdown": 110366,
+   "tup": 110983,
    "at": [
+    1083,
+    428
+   ],
+   "atExact": [
     1083,
     428
    ],
@@ -2886,7 +3399,7 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 2,
+     "count": 3,
      "items": [
       {
        "kind": "SKETCH_ENTITY",
@@ -2897,6 +3410,11 @@
        "kind": "SKETCH_ENTITY",
        "owner": null,
        "id": "JFF"
+      },
+      {
+       "kind": "SKETCH_ENTITY",
+       "owner": null,
+       "id": "JFB"
       }
      ]
     },
@@ -2931,11 +3449,48 @@
      ],
      "constraints": [
       "HORIZONTAL",
-      "TANGENT",
       "VERTICAL",
       "VERTICAL"
      ],
-     "dimensions": []
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -9.7755
+        ],
+        [
+         0,
+         30.1525
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         5.2319,
+         0
+        ],
+        [
+         15.1451,
+         10.0508
+        ]
+       ]
+      },
+      {
+       "kind": "circle",
+       "points": [
+        [
+         20.1017,
+         20.2393
+        ]
+       ],
+       "radius": 3.029
+      }
+     ]
     },
     "drawing": null,
     "camera": {
@@ -2964,28 +3519,10 @@
      "mmPerPixel": 0.275365,
      "orthographic": true
     },
-    "measure": {
-     "readout": [
-      {
-       "name": "Min dist",
-       "value": "8.118",
-       "units": "mm"
-      },
-      {
-       "name": "Max dist",
-       "value": "28.369",
-       "units": "mm"
-      },
-      {
-       "name": "Center dist",
-       "value": "3.091",
-       "units": "mm"
-      }
-     ],
-     "panel": null
-    }
+    "measure": null
    },
-   "t": 155206
+   "t": 113143,
+   "te": 113143
   },
   {
    "step": 21,
@@ -2996,7 +3533,15 @@
     }
    },
    "ok": true,
+   "ti": 113143,
+   "tmove": 113172,
+   "moves": 2,
+   "tdown": 114247,
    "at": [
+    828,
+    58
+   ],
+   "atExact": [
     828,
     58
    ],
@@ -3059,8 +3604,24 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 3,
+     "items": [
+      {
+       "kind": "SKETCH_ENTITY",
+       "owner": null,
+       "id": "JFJ"
+      },
+      {
+       "kind": "SKETCH_ENTITY",
+       "owner": null,
+       "id": "JFF"
+      },
+      {
+       "kind": "SKETCH_ENTITY",
+       "owner": null,
+       "id": "JFB"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -3069,9 +3630,9 @@
        "state": "ok",
        "selected": true,
        "editing": true,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": "edited selected"
+       "cls": "related-highlight edited selected"
       }
      ],
      "rollbackAfter": "Sketch 1"
@@ -3082,24 +3643,59 @@
      "undo": true,
      "redo": false
     },
-    "message": "Select entities to be mirrored.",
+    "message": "Select a mirror line.",
     "tooltip": null,
     "sketch": {
      "tool": "Mirror",
      "entities": [
-      "circle",
       "circle",
       "line",
       "line"
      ],
      "constraints": [
       "HORIZONTAL",
-      "SYMMETRIC",
-      "TANGENT",
       "VERTICAL",
       "VERTICAL"
      ],
-     "dimensions": []
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -9.7755
+        ],
+        [
+         0,
+         30.1525
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         5.2319,
+         0
+        ],
+        [
+         15.1451,
+         10.0508
+        ]
+       ]
+      },
+      {
+       "kind": "circle",
+       "points": [
+        [
+         20.1017,
+         20.2393
+        ]
+       ],
+       "radius": 3.029
+      }
+     ]
     },
     "drawing": null,
     "camera": {
@@ -3130,7 +3726,8 @@
     },
     "measure": null
    },
-   "t": 158382
+   "t": 116427,
+   "te": 116427
   },
   {
    "step": 22,
@@ -3140,6 +3737,7 @@
     "ms": 800
    },
    "ok": true,
+   "ti": 116427,
    "state": {
     "focus": {
      "kind": "none"
@@ -3199,8 +3797,24 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 3,
+     "items": [
+      {
+       "kind": "SKETCH_ENTITY",
+       "owner": null,
+       "id": "JFJ"
+      },
+      {
+       "kind": "SKETCH_ENTITY",
+       "owner": null,
+       "id": "JFF"
+      },
+      {
+       "kind": "SKETCH_ENTITY",
+       "owner": null,
+       "id": "JFB"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -3209,9 +3823,9 @@
        "state": "ok",
        "selected": true,
        "editing": true,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": "edited selected"
+       "cls": "related-highlight edited selected"
       }
      ],
      "rollbackAfter": "Sketch 1"
@@ -3222,24 +3836,59 @@
      "undo": true,
      "redo": false
     },
-    "message": "Select entities to be mirrored.",
+    "message": "Select a mirror line.",
     "tooltip": null,
     "sketch": {
      "tool": "Mirror",
      "entities": [
-      "circle",
       "circle",
       "line",
       "line"
      ],
      "constraints": [
       "HORIZONTAL",
-      "SYMMETRIC",
-      "TANGENT",
       "VERTICAL",
       "VERTICAL"
      ],
-     "dimensions": []
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -9.7755
+        ],
+        [
+         0,
+         30.1525
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         5.2319,
+         0
+        ],
+        [
+         15.1451,
+         10.0508
+        ]
+       ]
+      },
+      {
+       "kind": "circle",
+       "points": [
+        [
+         20.1017,
+         20.2393
+        ]
+       ],
+       "radius": 3.029
+      }
+     ]
     },
     "drawing": null,
     "camera": {
@@ -3270,7 +3919,8 @@
     },
     "measure": null
    },
-   "t": 160948
+   "t": 119257,
+   "te": 119257
   },
   {
    "step": 23,
@@ -3279,6 +3929,7 @@
     "key": "Escape"
    },
    "ok": true,
+   "ti": 119257,
    "pointer": {
     "at": [
      828,
@@ -3287,6 +3938,7 @@
     "hover": [],
     "element": "use"
    },
+   "tdown": 119260,
    "state": {
     "focus": {
      "kind": "none"
@@ -3375,18 +4027,53 @@
      "tool": null,
      "entities": [
       "circle",
-      "circle",
       "line",
       "line"
      ],
      "constraints": [
       "HORIZONTAL",
-      "SYMMETRIC",
-      "TANGENT",
       "VERTICAL",
       "VERTICAL"
      ],
-     "dimensions": []
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         -9.7755
+        ],
+        [
+         0,
+         30.1525
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         5.2319,
+         0
+        ],
+        [
+         15.1451,
+         10.0508
+        ]
+       ]
+      },
+      {
+       "kind": "circle",
+       "points": [
+        [
+         20.1017,
+         20.2393
+        ]
+       ],
+       "radius": 3.029
+      }
+     ]
     },
     "drawing": null,
     "camera": {
@@ -3417,7 +4104,9 @@
     },
     "measure": null
    },
-   "t": 164241
+   "t": 122596,
+   "te": 122596
   }
- ]
+ ],
+ "t0_epoch_ms": 1796876394299
 }
