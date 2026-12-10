@@ -4621,7 +4621,7 @@ impl PartStudioView {
         in_midpoint_window(mid, p.floor(), if lit { 8.5 } else { 7.5 }).then_some(edge)
     }
 
-    /// An edge ending at `vertex` whose projected line passes within `px` of the pointer `p`.
+    /// An edge ending at `vertex` whose projected line (at least a pixel long) passes within `px` of the pointer `p`.
     fn vertex_edge_within(&self, vertex: &Reference, p: DVec2, px: f64, cx: &App) -> Option<Reference> {
         let body = self.display.bodies.iter().filter(|b| !b.hidden).find(|b| b.vertex_refs.contains(vertex))?;
         let at = glam::Vec3::from(*body.vertex_refs.iter().position(|v| v == vertex).and_then(|i| body.mesh.vertices.get(i))?);
@@ -4634,8 +4634,10 @@ impl PartStudioView {
         body.edge_refs.iter().zip(&body.mesh.edges).find_map(|(e, line)| {
             let ends = [line.first()?, line.last()?];
             ends.iter().any(|q| glam::Vec3::from(**q).distance(at) < 1e-6).then_some(())?;
-            let pts: Option<Vec<DVec2>> = line.iter().map(|q| vp.project(glam::Vec3::from(*q).as_dvec3())).collect();
-            pts?.windows(2).any(|w| near(w[0], w[1])).then(|| e.clone())
+            let pts: Vec<DVec2> = line.iter().map(|q| vp.project(glam::Vec3::from(*q).as_dvec3())).collect::<Option<_>>()?;
+            // Seen end-on (live dov357: a block's vertical edge from Top) it has no pixels to point at.
+            let long = pts.windows(2).map(|w| w[0].distance(w[1])).sum::<f64>() >= 1.0;
+            (long && pts.windows(2).any(|w| near(w[0], w[1]))).then(|| e.clone())
         })
     }
 
