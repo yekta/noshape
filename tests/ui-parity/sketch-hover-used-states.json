@@ -1,8 +1,8 @@
 {
  "name": "sketch-hover-used-states",
- "about": "block top face sketch: the front and right top edges Use'd: used lines plain, hover, selected, selected+hover, both selected (+ hover); then a length dimension 30 on the front one (it's fixed: over-defined)",
+ "about": "block top face sketch: the front and right top edges Use'd: used lines plain, hover, selected, selected+hover, both selected (+ hover); then a length dimension 30 on the front one, clicked at px (1146.36,505.98), 1 px along +x from the midpoint (20,0,10), where the dimension tool lights the Use'd line (it's fixed: over-defined)",
  "area": "part-studio",
- "source": "live depth batch 12 (sketch hover x state matrix, skasm's L cells; lead 11-28 P0)",
+ "source": "live batch 599 (psui 12-10: re-record with the dimension click 1 px along +x from the Use'd edge's midpoint pixel, where the Use'd line lights: used-mid-1210), 2026-12-10",
  "start": "block",
  "steps": [
   {
@@ -225,10 +225,9 @@
   {
    "do": "click",
    "on": {
-    "world": [
-     20,
-     0,
-     10
+    "px": [
+     1146.36,
+     505.98
     ]
    }
   },
