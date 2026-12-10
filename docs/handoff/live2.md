@@ -4,13 +4,16 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Both lanes are idle.
 
-## NEXT (lead 02:1x UTC, after the compaction; reports <=5 lines)
-1. Redo the bannered REST captures through the dialog (ruling 8e80335d71), in this order:
-   - bool seed1703, seed1473 and shell-2732;
-   - then seeds 117/897 past the Mirror (Mirror dialog = Add + merge scope when the copy overlaps or abuts: live/core/mirror-dialog-op-1210/).
-   Tell bool which of its targets change. Use runner takes (rt/sc, lane 2 or 4), not REST features. The recipes are in each capture's
-   index.md and s.js/build.js; batch 588 shows the Sketch → Corner rectangle → Extrude (pick the region) → Mirror pattern.
-2. Then ask qa (id from roster.md) for its top 3 live takes and batch them.
+## NEXT (state 02:41 UTC; reports <=5 lines)
+1. IN FLIGHT: asked qa (02:40) for its top 3 live takes. Batch them when it replies (runner takes, lane 2 or 4).
+2. DONE 02:40: bool's bannered REST seeds were redone through the dialogs (batch 589; bool told). Results: live/bool/dialog-retakes-1210/index.md,
+   and each old index.md has a retake line. A dialog Remove saves oppositeDirection=true. A Part pattern of overlapping parts stays NEW.
+   Unchanged: 2732, 117 (B), 1473. Changed: 1703 (Extrude 3 3268.7284/8, rows moved) and 897 from the Mirror on (ADD → 78861.7740/32, then
+   Shell 2, Fillet 1 and Extrude 5 ERROR).
+   Kit: l24/b589/starts.js builds REST prefixes as lane-2 starts (s1703fn/od, s1473, s2732, s117 are now in .nstate-uip-2.json);
+   js/rd.js reads params, parts and volumes; s1703d.js and s897d.js are REST chains with the dialog's params.
+   Cleanup when bool needs nothing more: in scratch doc 1d70931a, the studios "bool seed1703 dialog fn/od" and "bool sweep 897 dialog";
+   the lane-2 "start s*" studios.
 
 ## DONE (state 02:15 UTC; lead's queue empty, asked for the next task)
 1. DONE: core groups 3/4/6, bool group 5, core loft-direction (00:32) and Mirror dialog (01:11) requests; interaction-feel has no live gaps.
