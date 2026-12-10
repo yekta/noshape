@@ -1237,7 +1237,30 @@ rust::Vec<uint8_t> shown_topology(const OcShape& s)
       TopExp::Vertices(TopoDS::Edge(em(two[1])), b0, b1);
       const bool loop = (a0.IsSame(b0) && a1.IsSame(b1)) || (a0.IsSame(b1) && a1.IsSame(b0));
       const std::vector<uint32_t> fa = faces_of(two[0]), fb = faces_of(two[1]);
-      if (fa.size() != 2 || fa != fb)
+      // (Or both a sheet's free edges of one face cut across its seam: c2-surf-workshop-cpcurves' Delete face 2, a split
+      // tube's half, its split loop one edge in live, 1/3/2. Not its own boundary's iso lines, a loft's profile edges
+      // meeting at the profile's vertex: c2-surf-workshop-knifehandle's Loft 1, live 1/2/3.)
+      auto iso_on = [&](int j) {
+        const TopoDS_Face&        f = TopoDS::Face(fm((int)ef.second[ef.first[(size_t)j - 1]] + 1));
+        double                    a, b;
+        occ::handle<Geom2d_Curve> pc = BRep_Tool::CurveOnSurface(TopoDS::Edge(em(j)), f, a, b);
+        while (const auto t = occ::down_cast<Geom2d_TrimmedCurve>(pc))
+          pc = t->BasisCurve();
+        if (const auto l = occ::down_cast<Geom2d_Line>(pc))
+          return std::abs(l->Direction().X()) < 1e-9 || std::abs(l->Direction().Y()) < 1e-9;
+        const auto bs = occ::down_cast<Geom2d_BSplineCurve>(pc);
+        if (bs.IsNull())
+          return false;
+        bool same_u = true, same_v = true;
+        for (int k = 2; k <= bs->NbPoles(); ++k)
+        {
+          same_u = same_u && std::abs(bs->Pole(k).X() - bs->Pole(1).X()) <= 1e-9;
+          same_v = same_v && std::abs(bs->Pole(k).Y() - bs->Pole(1).Y()) <= 1e-9;
+        }
+        return same_u || same_v;
+      };
+      const bool cut_across = fa.size() == 1 && seams > 0 && !(iso_on(two[0]) && iso_on(two[1]));
+      if (fa != fb || !(fa.size() == 2 || cut_across))
         continue;
       // A ring round a B-surface closed but not periodic (a loft through a chain of curves, closed where it starts at a
       // profile's vertex) keeps a vertex where it crosses the closure: Parasolid's edge doesn't run across it

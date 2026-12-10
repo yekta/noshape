@@ -508,6 +508,18 @@ fn an_engravings_edges_split_where_a_seam_was_show_whole() {
     assert_eq!((t.edge_count(), t.vertices.iter().filter(|v| **v).count()), (83, 54));
 }
 
+/// A tube sheet with a hole across its seam (c2-surf-workshop-cpcurves' Delete face 2: a split tube's half, the face
+/// alone): the hole's two pieces OCCT ends at the seam are one edge, no vertex there, as live (1/3/2 there, here 1/3/0).
+#[test]
+fn a_sheets_hole_across_its_seam_shows_one_edge() {
+    let tube = make_cylinder(&Plane::xy(), 10.0, 20.0, 2.0 * PI).unwrap();
+    let wall = tube.faces().into_iter().find(|f| matches!(f.face_surface(), Ok(Surface::Cylinder { .. }))).unwrap();
+    let pin = make_cylinder(&Plane::new(DVec3::new(0.0, 0.0, 10.0), DVec3::X, DVec3::Y), 3.0, 15.0, 2.0 * PI).unwrap();
+    let s = boolean(BooleanOp::Cut, &[wall], &[pin], &BooleanOptions::default()).unwrap().shape;
+    let t = s.shown_topology().unwrap();
+    assert_eq!((s.faces().len(), t.edge_count(), t.vertex_count()), (1, 3, 0));
+}
+
 /// c2-parting-line-draft-parting-line's Split 3, its TOP part: the sections between the parting extrusion and each draft
 /// face, three B-spline pieces with no seam between two faces neither periodic nor analytic, keep their vertices as live
 /// (13/34/24; joined as if a seam had been there, 13/30/20).
