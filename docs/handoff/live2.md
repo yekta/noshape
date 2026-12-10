@@ -1,24 +1,27 @@
-# live2 handoff (2026-12-10 04:10 UTC): RESUME HERE (full state also in docs/handoff/live.md)
+# live2 handoff (2026-12-10 04:46 UTC): RESUME HERE (full state also in docs/handoff/live.md)
 
 Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /root/live2-scratch/l24 (lanes L2 CDP 9342, L4 CDP 9344).
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Both lanes are idle.
 
-## NEXT (state 04:10 UTC; reports <=5 lines)
-1. NEXT: core's REQUESTS row "approximateSpline knot rule" (12-10): Fit spline approximate on line+arc+line chains, R 5/10/20,
-   plus cap/tolerance variants, to live/core/approx-knots-1210/. Kit: aud/core1210/stepkit.js + py/stepbs.py (STEP poles/knots).
-2. QUEUED 04:09 320a6616 (stacked on 6b73f964 = B585, b3edbb07 = B587, fe45bd43 = B586/588, all from worktree 776dfea9):
-   batches 590-592, 15 takes (rim590 x6, snap590 x3, ps-box-drag-ends-on-plane, rev591 x4, rim592-mirror-vs-b590) plus a
-   re-conversion of tc586b-rim-offset-from-line. New: l24/rimfix.py runs before conv49 and turns rim js clicks (centrePx/rimPx
-   or page) into {"px"} clicks so replays make them (earlier rim takes had lost the rim click).
-3. DONE 03:54: core's revolve copy-edge directions -> live/core/revolve-copy-dirs-1210/ (relayed via the lead, core >200k).
-   Directions come from Bridging curves at edge parameter 0.25 (aud/core1210/revdir.tpl.js, revread.py). Copies run the way the profile was
-   drawn; sheet arcs run with the revolve, solid arcs against it. The 4 rev591 studios are kept in lane-2 doc 644517511b64134f38edd2ae
-   (elements 2cf8ba67, d5ad19d6, 6636d84a, 625bb64e) for core's follow-ups: delete them when core is done.
-4. DONE: skasm rim reach (b590 + b592, told): ~7.5-8 px from the touch point at any radius; mirror-batch s14-15's 11-14 TANGENT
-   doesn't reproduce (the line isn't lit now). psui snap takes and qa's ps-box-drag told 03:0x.
-5. Cleanup when bool needs nothing more: in scratch doc 1d70931a, "bool seed1703 dialog fn/od", "bool sweep 897 dialog/asgiven" and
-   the 117 A/B studios; the lane-2 "start s*" studios (+ their .nstate-uip-2.json entries). Lane-2 doc also has old "start empty Copy 1-13".
+## NEXT (state 04:46 UTC; reports <=5 lines)
+1. IN FLIGHT: stale-take sweep 2 (lead order 12-10), started 04:45. Units live2-b594-2 and live2-b594-4 run 22 pre-12-01 pinned takes as
+   rt/sc/st-<name>.json; the list is in l24/b594/gen.py (lists l2/l4). When both units are inactive: `cd /root/live2-scratch/l24/b593 && SHOW=4 python3 cmp.py
+   $(sed 's/^st-//' ../b594/l2 ../b594/l4)`. cmp.json gets overwritten, so copy it per sweep. Write live/stale-sweep-1210/index.md section "sweep 2". For each changed take, add a
+   REQUESTS line to its owner (skasm = sketch tools/solver, psui = hover/feel), then send the lead a ≤5-line report. Treat reader-lag diffs (projected
+   ents missing mid-take, final same) as reproducing.
+   Sweep 1 (b593, 04:17-04:40): 22 re-run, 19 reproduce, 3 stale (mirror-batch rim TANGENT, sketch-trim-drag PERP vs VERTICAL from
+   a view-scale change: skasm told; sketch-hover-used-states: a dimension on a Use'd edge errors: psui REQUESTS only, psui >200k). REQUESTS 04:44.
+   Selection script: stale-sel.json (old takes named in crates/ or docs/parity, keyword filtered). 73 candidates; sweep 3 takes the rest.
+2. QUEUED 04:09 320a6616 (worktree 776dfea9, branch live-takes3-1126): batches 590-592 (15 takes) + the tc586b re-conversion. B585/B587/B586-588
+   are on main. NEVER `git reset --hard origin/main` in 776dfea9 while a land is queued (done twice today and restored from the reflog).
+   l24/rimfix.py runs before conv49: rim js clicks → {"px"} clicks.
+3. DONE 04:15: core approx-knots → live/core/approx-knots-1210/ (knots uniform in a weighted arc length, arcs ×~2.15; core told).
+   DONE 03:54: revolve copy-dirs → live/core/revolve-copy-dirs-1210/. Delete the 4 rev591 studios (lane-2 doc 644517511b64134f38edd2ae:
+   2cf8ba67, d5ad19d6, 6636d84a, 625bb64e) once core has nothing more.
+4. DONE: skasm rim reach (b590 + b592): ~7.5-8 px from the touch point at any radius.
+5. Cleanup when bool needs nothing more: in scratch doc 1d70931a, the "bool seed1703 dialog fn/od", "bool sweep 897 dialog/asgiven" and 117 A/B
+   studios; the lane-2 "start s*" studios.
 
 ## DONE (state 02:15 UTC; lead's queue empty, asked for the next task)
 1. DONE: core groups 3/4/6, bool group 5, core loft-direction (00:32) and Mirror dialog (01:11) requests; interaction-feel has no live gaps.
