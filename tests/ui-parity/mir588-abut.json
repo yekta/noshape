@@ -1,0 +1,104 @@
+{
+ "name": "mir588-abut",
+ "about": "block (x 0..40, y 0..30, z 0..10): Mirror (Part mirror): the +x side face, the Mirror plane field, the Right plane: the copy (x -40..0) abuts the block on x = 0. The same reads as mir588-overlap. Live: Block (12000 mm\u00b3) mirrored about the Right plane, so the copy x -40..0 touches it on x = 0. New after opening and after the part pick. At the plane pick the dialog switches to Add, with Merge scope Part 1. After OK: 1 part, 6 faces, 24000.0000 mm\u00b3. Saved: ADD, defaultScope false, booleanScope Part 1.",
+ "area": "part",
+ "source": "live batch 588 (core REQUESTS 12-10 01:11: Mirror's default operation through the dialog, per ruling 8e80335d71), 2026-12-10",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Mirror"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     40,
+     15,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "part"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Mirror plane"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Right"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "plane"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "ok"
+  }
+ ],
+ "config_files": {
+  "sketch-options.json": {
+   "show_constraints": false,
+   "show_expressions": false,
+   "show_errors": true,
+   "auto_normal_view": false
+  }
+ }
+}
