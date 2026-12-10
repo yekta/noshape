@@ -1,6 +1,6 @@
 {
  "scenario": "sketch-hover-construction-states",
- "recorded": "2026-11-28T11:01:58.044Z",
+ "recorded": "2026-12-10T05:16:16.243Z",
  "app": {
   "name": "live",
   "version": "web runtime 0adacf98979b8345c542",
@@ -9,15 +9,15 @@
    1919,
    992
   ],
-  "recorder": "2026-11-14.2 4002f36a + live2 2026-11-28.7"
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-08.10"
  },
  "live": {
-  "document": "644517511b64134f38edd2ae",
-  "workspace": "b3f761018dee07404eee9fb0",
-  "element": "ed2120f981f36314b8ba446f",
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "96663039d748842f7c25efc6",
+  "element": "3e8806a66a99efe7fcdc785f",
   "start": "empty",
-  "startElement": "2490137255f656eeab93562a",
-  "runner": "live2 .nstate-uip-2.json"
+  "startElement": "4eec9edd3fdbccf544498d1e",
+  "runner": "live2 .nstate-uip-4.json"
  },
  "start": {
   "focus": {
@@ -83,12 +83,16 @@
     }
    },
    "ok": true,
-   "ti": 23965,
-   "tmove": 24025,
-   "moves": 2,
-   "tdown": 24318,
+   "ti": 26736,
+   "tmove": 26779,
+   "moves": 3,
+   "tdown": 28734,
    "at": [
     155,
+    58
+   ],
+   "atExact": [
+    155.2578125,
     58
    ],
    "state": {
@@ -207,8 +211,8 @@
     },
     "measure": null
    },
-   "t": 27254,
-   "te": 27254
+   "t": 35126,
+   "te": 35126
   },
   {
    "step": 2,
@@ -219,13 +223,17 @@
     }
    },
    "ok": true,
-   "ti": 27254,
-   "tmove": 27294,
-   "moves": 2,
-   "tdown": 28126,
+   "ti": 35126,
+   "tmove": 35168,
+   "moves": 3,
+   "tdown": 37281,
    "at": [
     1083,
     568
+   ],
+   "atExact": [
+    1082.5,
+    568.2222222222222
    ],
    "state": {
     "focus": {
@@ -347,8 +355,8 @@
     },
     "measure": null
    },
-   "t": 30125,
-   "te": 30125
+   "t": 39349,
+   "te": 39349
   },
   {
    "step": 3,
@@ -358,7 +366,7 @@
     "ms": 800
    },
    "ok": true,
-   "ti": 30125,
+   "ti": 39349,
    "state": {
     "focus": {
      "kind": "none"
@@ -479,8 +487,8 @@
     },
     "measure": null
    },
-   "t": 32789,
-   "te": 32789
+   "t": 41969,
+   "te": 41969
   },
   {
    "step": 4,
@@ -489,7 +497,7 @@
     "key": "l"
    },
    "ok": true,
-   "ti": 32789,
+   "ti": 41970,
    "pointer": {
     "at": [
      1082,
@@ -498,7 +506,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 32795,
+   "tdown": 41976,
    "state": {
     "focus": {
      "kind": "none"
@@ -619,8 +627,8 @@
     },
     "measure": null
    },
-   "t": 34702,
-   "te": 34702
+   "t": 43882,
+   "te": 43882
   },
   {
    "step": 5,
@@ -635,17 +643,21 @@
     }
    },
    "ok": true,
-   "ti": 34702,
-   "tmove": 34742,
+   "ti": 43882,
+   "tmove": 43911,
    "moves": 2,
    "hover": [
     "IB"
    ],
-   "tdown": 37337,
-   "tup": 37458,
+   "tdown": 46365,
+   "tup": 46476,
    "at": [
     1101,
     503
+   ],
+   "atExact": [
+    1100.6577090584713,
+    503.2749628571788
    ],
    "state": {
     "focus": {
@@ -767,8 +779,8 @@
     },
     "measure": null
    },
-   "t": 39510,
-   "te": 39510
+   "t": 48376,
+   "te": 48376
   },
   {
    "step": 6,
@@ -783,15 +795,19 @@
     }
    },
    "ok": true,
-   "ti": 39510,
-   "tmove": 39564,
+   "ti": 48376,
+   "tmove": 48417,
    "moves": 2,
    "hover": [],
-   "tdown": 44278,
-   "tup": 44377,
+   "tdown": 53227,
+   "tup": 53325,
    "at": [
     1164,
     521
+   ],
+   "atExact": [
+    1163.5578588995959,
+    521.432672037862
    ],
    "state": {
     "focus": {
@@ -932,8 +948,8 @@
     },
     "measure": null
    },
-   "t": 46276,
-   "te": 46276
+   "t": 55251,
+   "te": 55251
   },
   {
    "step": 7,
@@ -942,7 +958,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 46276,
+   "ti": 55251,
    "pointer": {
     "at": [
      1163,
@@ -951,7 +967,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 46281,
+   "tdown": 55258,
    "state": {
     "focus": {
      "kind": "none"
@@ -1091,8 +1107,8 @@
     },
     "measure": null
    },
-   "t": 49634,
-   "te": 49634
+   "t": 58613,
+   "te": 58613
   },
   {
    "step": 8,
@@ -1101,7 +1117,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 49634,
+   "ti": 58613,
    "pointer": {
     "at": [
      1163,
@@ -1110,7 +1126,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 49639,
+   "tdown": 58617,
    "state": {
     "focus": {
      "kind": "none"
@@ -1250,8 +1266,8 @@
     },
     "measure": null
    },
-   "t": 52985,
-   "te": 52985
+   "t": 61986,
+   "te": 61986
   },
   {
    "step": 9,
@@ -1260,7 +1276,7 @@
     "key": "l"
    },
    "ok": true,
-   "ti": 52985,
+   "ti": 61986,
    "pointer": {
     "at": [
      1163,
@@ -1269,7 +1285,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 52989,
+   "tdown": 61991,
    "state": {
     "focus": {
      "kind": "none"
@@ -1409,8 +1425,8 @@
     },
     "measure": null
    },
-   "t": 54929,
-   "te": 54929
+   "t": 63862,
+   "te": 63862
   },
   {
    "step": 10,
@@ -1425,17 +1441,21 @@
     }
    },
    "ok": true,
-   "ti": 54929,
-   "tmove": 54972,
+   "ti": 63862,
+   "tmove": 63891,
    "moves": 2,
    "hover": [
     "IB"
    ],
-   "tdown": 57518,
-   "tup": 57631,
+   "tdown": 66426,
+   "tup": 66541,
    "at": [
     1119,
     488
+   ],
+   "atExact": [
+    1118.8154181169423,
+    487.5499257144139
    ],
    "state": {
     "focus": {
@@ -1576,8 +1596,8 @@
     },
     "measure": null
    },
-   "t": 59574,
-   "te": 59574
+   "t": 68454,
+   "te": 68454
   },
   {
    "step": 11,
@@ -1592,15 +1612,21 @@
     }
    },
    "ok": true,
-   "ti": 59574,
-   "tmove": 59610,
+   "ti": 68454,
+   "tmove": 68486,
    "moves": 2,
-   "hover": [],
-   "tdown": 64279,
-   "tup": 64397,
+   "hover": [
+    "JFE"
+   ],
+   "tdown": 71116,
+   "tup": 71214,
    "at": [
     1182,
     506
+   ],
+   "atExact": [
+    1181.715567958067,
+    505.7076348950971
    ],
    "state": {
     "focus": {
@@ -1696,6 +1722,7 @@
       "HORIZONTAL",
       "HORIZONTAL",
       "VERTICAL",
+      "VERTICAL",
       "VERTICAL"
      ],
      "dimensions": [],
@@ -1721,7 +1748,7 @@
          20.4573
         ],
         [
-         19.6161,
+         19.7294,
          20.4573
         ]
        ]
@@ -1757,8 +1784,8 @@
     },
     "measure": null
    },
-   "t": 66331,
-   "te": 66331
+   "t": 73170,
+   "te": 73170
   },
   {
    "step": 12,
@@ -1767,7 +1794,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 66331,
+   "ti": 73170,
    "pointer": {
     "at": [
      1181,
@@ -1776,7 +1803,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 66337,
+   "tdown": 73175,
    "state": {
     "focus": {
      "kind": "none"
@@ -1871,6 +1898,7 @@
       "HORIZONTAL",
       "HORIZONTAL",
       "VERTICAL",
+      "VERTICAL",
       "VERTICAL"
      ],
      "dimensions": [],
@@ -1896,7 +1924,7 @@
          20.4573
         ],
         [
-         19.6161,
+         19.7294,
          20.4573
         ]
        ]
@@ -1932,8 +1960,8 @@
     },
     "measure": null
    },
-   "t": 69679,
-   "te": 69679
+   "t": 76536,
+   "te": 76536
   },
   {
    "step": 13,
@@ -1942,7 +1970,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 69679,
+   "ti": 76536,
    "pointer": {
     "at": [
      1181,
@@ -1951,7 +1979,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 69683,
+   "tdown": 76541,
    "state": {
     "focus": {
      "kind": "none"
@@ -2046,6 +2074,7 @@
       "HORIZONTAL",
       "HORIZONTAL",
       "VERTICAL",
+      "VERTICAL",
       "VERTICAL"
      ],
      "dimensions": [],
@@ -2071,7 +2100,7 @@
          20.4573
         ],
         [
-         19.6161,
+         19.7294,
          20.4573
         ]
        ]
@@ -2107,8 +2136,8 @@
     },
     "measure": null
    },
-   "t": 73035,
-   "te": 73035
+   "t": 79909,
+   "te": 79909
   },
   {
    "step": 14,
@@ -2123,17 +2152,21 @@
     }
    },
    "ok": true,
-   "ti": 73035,
-   "tmove": 73073,
+   "ti": 79909,
+   "tmove": 79952,
    "moves": 2,
    "hover": [
     "JFB"
    ],
-   "tdown": 74841,
-   "tup": 74939,
+   "tdown": 82056,
+   "tup": 82156,
    "at": [
     1132,
     512
+   ],
+   "atExact": [
+    1132.1077839790332,
+    512.3538174475204
    ],
    "state": {
     "focus": {
@@ -2235,6 +2268,7 @@
       "HORIZONTAL",
       "HORIZONTAL",
       "VERTICAL",
+      "VERTICAL",
       "VERTICAL"
      ],
      "dimensions": [],
@@ -2260,7 +2294,7 @@
          20.4573
         ],
         [
-         19.6161,
+         19.7294,
          20.4573
         ]
        ]
@@ -2305,8 +2339,8 @@
      "panel": null
     }
    },
-   "t": 76879,
-   "te": 76879
+   "t": 84630,
+   "te": 84630
   },
   {
    "step": 15,
@@ -2322,17 +2356,21 @@
     "mods": "shift"
    },
    "ok": true,
-   "ti": 76879,
-   "tmove": 76926,
+   "ti": 84630,
+   "tmove": 84687,
    "moves": 2,
    "hover": [
     "JFF"
    ],
-   "tdown": 78261,
-   "tup": 78895,
+   "tdown": 86031,
+   "tup": 86539,
    "at": [
     1150,
     497
+   ],
+   "atExact": [
+    1150.2654930375047,
+    496.6287803047555
    ],
    "state": {
     "focus": {
@@ -2439,6 +2477,7 @@
       "HORIZONTAL",
       "HORIZONTAL",
       "VERTICAL",
+      "VERTICAL",
       "VERTICAL"
      ],
      "dimensions": [],
@@ -2464,7 +2503,7 @@
          20.4573
         ],
         [
-         19.6161,
+         19.7294,
          20.4573
         ]
        ]
@@ -2509,8 +2548,8 @@
      "panel": null
     }
    },
-   "t": 80886,
-   "te": 80886
+   "t": 88727,
+   "te": 88727
   },
   {
    "step": 16,
@@ -2519,7 +2558,7 @@
     "key": "q"
    },
    "ok": true,
-   "ti": 80886,
+   "ti": 88727,
    "pointer": {
     "at": [
      1150,
@@ -2528,7 +2567,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 80893,
+   "tdown": 88735,
    "state": {
     "focus": {
      "kind": "none"
@@ -2634,6 +2673,7 @@
       "HORIZONTAL",
       "HORIZONTAL",
       "VERTICAL",
+      "VERTICAL",
       "VERTICAL"
      ],
      "dimensions": [],
@@ -2659,7 +2699,7 @@
          20.4573
         ],
         [
-         19.6161,
+         19.7294,
          20.4573
         ]
        ]
@@ -2704,8 +2744,8 @@
      "panel": null
     }
    },
-   "t": 82913,
-   "te": 82914
+   "t": 90893,
+   "te": 90893
   },
   {
    "step": 17,
@@ -2715,7 +2755,7 @@
     "ms": 600
    },
    "ok": true,
-   "ti": 82914,
+   "ti": 90893,
    "state": {
     "focus": {
      "kind": "none"
@@ -2821,6 +2861,7 @@
       "HORIZONTAL",
       "HORIZONTAL",
       "VERTICAL",
+      "VERTICAL",
       "VERTICAL"
      ],
      "dimensions": [],
@@ -2846,7 +2887,7 @@
          20.4573
         ],
         [
-         19.6161,
+         19.7294,
          20.4573
         ]
        ]
@@ -2891,8 +2932,8 @@
      "panel": null
     }
    },
-   "t": 85392,
-   "te": 85392
+   "t": 93523,
+   "te": 93523
   },
   {
    "step": 18,
@@ -2901,7 +2942,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 85392,
+   "ti": 93523,
    "pointer": {
     "at": [
      1150,
@@ -2910,7 +2951,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 85397,
+   "tdown": 93528,
    "state": {
     "focus": {
      "kind": "none"
@@ -3016,6 +3057,7 @@
       "HORIZONTAL",
       "HORIZONTAL",
       "VERTICAL",
+      "VERTICAL",
       "VERTICAL"
      ],
      "dimensions": [],
@@ -3041,7 +3083,7 @@
          20.4573
         ],
         [
-         19.6161,
+         19.7294,
          20.4573
         ]
        ]
@@ -3086,8 +3128,8 @@
      "panel": null
     }
    },
-   "t": 88760,
-   "te": 88760
+   "t": 97093,
+   "te": 97093
   },
   {
    "step": 19,
@@ -3096,7 +3138,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 88760,
+   "ti": 97093,
    "pointer": {
     "at": [
      1150,
@@ -3105,7 +3147,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 88765,
+   "tdown": 97098,
    "state": {
     "focus": {
      "kind": "none"
@@ -3211,6 +3253,7 @@
       "HORIZONTAL",
       "HORIZONTAL",
       "VERTICAL",
+      "VERTICAL",
       "VERTICAL"
      ],
      "dimensions": [],
@@ -3236,7 +3279,7 @@
          20.4573
         ],
         [
-         19.6161,
+         19.7294,
          20.4573
         ]
        ]
@@ -3281,8 +3324,8 @@
      "panel": null
     }
    },
-   "t": 92135,
-   "te": 92135
+   "t": 100969,
+   "te": 100969
   },
   {
    "step": 20,
@@ -3297,17 +3340,21 @@
     }
    },
    "ok": true,
-   "ti": 92135,
-   "tmove": 92183,
+   "ti": 100969,
+   "tmove": 101000,
    "moves": 2,
    "hover": [
     "JCC"
    ],
-   "tdown": 94005,
-   "tup": 94103,
+   "tdown": 103011,
+   "tup": 103110,
    "at": [
     902,
     530
+   ],
+   "atExact": [
+    902.2265731423373,
+    529.8596930668723
    ],
    "state": {
     "focus": {
@@ -3419,6 +3466,7 @@
       "HORIZONTAL",
       "HORIZONTAL",
       "VERTICAL",
+      "VERTICAL",
       "VERTICAL"
      ],
      "dimensions": [],
@@ -3444,7 +3492,7 @@
          20.4573
         ],
         [
-         19.6161,
+         19.7294,
          20.4573
         ]
        ]
@@ -3480,8 +3528,8 @@
     },
     "measure": null
    },
-   "t": 96015,
-   "te": 96015
+   "t": 105261,
+   "te": 105261
   },
   {
    "step": 21,
@@ -3497,8 +3545,8 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 96015,
-   "tmove": 96047,
+   "ti": 105261,
+   "tmove": 105289,
    "moves": 1,
    "hover": [
     "JCC"
@@ -3506,6 +3554,10 @@
    "at": [
     902,
     530
+   ],
+   "atExact": [
+    902.2265731423373,
+    529.8596930668723
    ],
    "state": {
     "focus": {
@@ -3617,6 +3669,7 @@
       "HORIZONTAL",
       "HORIZONTAL",
       "VERTICAL",
+      "VERTICAL",
       "VERTICAL"
      ],
      "dimensions": [],
@@ -3642,7 +3695,7 @@
          20.4573
         ],
         [
-         19.6161,
+         19.7294,
          20.4573
         ]
        ]
@@ -3678,8 +3731,8 @@
     },
     "measure": null
    },
-   "t": 99386,
-   "te": 99386
+   "t": 108907,
+   "te": 108907
   },
   {
    "step": 22,
@@ -3689,7 +3742,7 @@
     "ms": 300
    },
    "ok": true,
-   "ti": 99386,
+   "ti": 108907,
    "state": {
     "focus": {
      "kind": "none"
@@ -3800,6 +3853,7 @@
       "HORIZONTAL",
       "HORIZONTAL",
       "VERTICAL",
+      "VERTICAL",
       "VERTICAL"
      ],
      "dimensions": [],
@@ -3825,7 +3879,7 @@
          20.4573
         ],
         [
-         19.6161,
+         19.7294,
          20.4573
         ]
        ]
@@ -3861,8 +3915,8 @@
     },
     "measure": null
    },
-   "t": 101489,
-   "te": 101489
+   "t": 111251,
+   "te": 111251
   },
   {
    "step": 23,
@@ -3871,8 +3925,8 @@
     "name": "construction-plain"
    },
    "ok": true,
-   "ti": 101489,
-   "shot": "/root/live-scratch/uipshots/hm-construction-states-construction-plain.png",
+   "ti": 111251,
+   "shot": "/root/live-scratch/uipshots/st-sketch-hover-construction-states-construction-plain.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -3983,6 +4037,7 @@
       "HORIZONTAL",
       "HORIZONTAL",
       "VERTICAL",
+      "VERTICAL",
       "VERTICAL"
      ],
      "dimensions": [],
@@ -4008,7 +4063,7 @@
          20.4573
         ],
         [
-         19.6161,
+         19.7294,
          20.4573
         ]
        ]
@@ -4044,8 +4099,8 @@
     },
     "measure": null
    },
-   "t": 103571,
-   "te": 103571
+   "t": 113468,
+   "te": 113468
   },
   {
    "step": 24,
@@ -4061,8 +4116,8 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 103571,
-   "tmove": 103606,
+   "ti": 113468,
+   "tmove": 113504,
    "moves": 1,
    "hover": [
     "JFB"
@@ -4070,6 +4125,10 @@
    "at": [
     1132,
     512
+   ],
+   "atExact": [
+    1132.1077839790332,
+    512.3538174475204
    ],
    "state": {
     "focus": {
@@ -4181,6 +4240,7 @@
       "HORIZONTAL",
       "HORIZONTAL",
       "VERTICAL",
+      "VERTICAL",
       "VERTICAL"
      ],
      "dimensions": [],
@@ -4206,7 +4266,7 @@
          20.4573
         ],
         [
-         19.6161,
+         19.7294,
          20.4573
         ]
        ]
@@ -4242,8 +4302,8 @@
     },
     "measure": null
    },
-   "t": 107082,
-   "te": 107082
+   "t": 117713,
+   "te": 117713
   },
   {
    "step": 25,
@@ -4253,7 +4313,7 @@
     "ms": 300
    },
    "ok": true,
-   "ti": 107082,
+   "ti": 117713,
    "state": {
     "focus": {
      "kind": "none"
@@ -4364,6 +4424,7 @@
       "HORIZONTAL",
       "HORIZONTAL",
       "VERTICAL",
+      "VERTICAL",
       "VERTICAL"
      ],
      "dimensions": [],
@@ -4389,7 +4450,7 @@
          20.4573
         ],
         [
-         19.6161,
+         19.7294,
          20.4573
         ]
        ]
@@ -4425,8 +4486,8 @@
     },
     "measure": null
    },
-   "t": 109185,
-   "te": 109185
+   "t": 120037,
+   "te": 120037
   },
   {
    "step": 26,
@@ -4435,8 +4496,8 @@
     "name": "construction-hover"
    },
    "ok": true,
-   "ti": 109185,
-   "shot": "/root/live-scratch/uipshots/hm-construction-states-construction-hover.png",
+   "ti": 120037,
+   "shot": "/root/live-scratch/uipshots/st-sketch-hover-construction-states-construction-hover.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -4547,6 +4608,7 @@
       "HORIZONTAL",
       "HORIZONTAL",
       "VERTICAL",
+      "VERTICAL",
       "VERTICAL"
      ],
      "dimensions": [],
@@ -4572,7 +4634,7 @@
          20.4573
         ],
         [
-         19.6161,
+         19.7294,
          20.4573
         ]
        ]
@@ -4608,8 +4670,8 @@
     },
     "measure": null
    },
-   "t": 111188,
-   "te": 111188
+   "t": 122301,
+   "te": 122301
   },
   {
    "step": 27,
@@ -4624,17 +4686,21 @@
     }
    },
    "ok": true,
-   "ti": 111188,
-   "tmove": 111220,
+   "ti": 122301,
+   "tmove": 122330,
    "moves": 2,
    "hover": [
     "JFB"
    ],
-   "tdown": 112913,
-   "tup": 113012,
+   "tdown": 124027,
+   "tup": 124127,
    "at": [
     1132,
     512
+   ],
+   "atExact": [
+    1132.1077839790332,
+    512.3538174475204
    ],
    "state": {
     "focus": {
@@ -4741,6 +4807,7 @@
       "HORIZONTAL",
       "HORIZONTAL",
       "VERTICAL",
+      "VERTICAL",
       "VERTICAL"
      ],
      "dimensions": [],
@@ -4766,7 +4833,7 @@
          20.4573
         ],
         [
-         19.6161,
+         19.7294,
          20.4573
         ]
        ]
@@ -4811,8 +4878,8 @@
      "panel": null
     }
    },
-   "t": 114866,
-   "te": 114866
+   "t": 126271,
+   "te": 126271
   },
   {
    "step": 28,
@@ -4828,8 +4895,8 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 114867,
-   "tmove": 114899,
+   "ti": 126271,
+   "tmove": 126306,
    "moves": 1,
    "hover": [
     "JCC"
@@ -4837,6 +4904,10 @@
    "at": [
     902,
     530
+   ],
+   "atExact": [
+    902.2265731423373,
+    529.8596930668723
    ],
    "state": {
     "focus": {
@@ -4943,6 +5014,7 @@
       "HORIZONTAL",
       "HORIZONTAL",
       "VERTICAL",
+      "VERTICAL",
       "VERTICAL"
      ],
      "dimensions": [],
@@ -4968,7 +5040,7 @@
          20.4573
         ],
         [
-         19.6161,
+         19.7294,
          20.4573
         ]
        ]
@@ -5013,8 +5085,8 @@
      "panel": null
     }
    },
-   "t": 118327,
-   "te": 118327
+   "t": 130187,
+   "te": 130188
   },
   {
    "step": 29,
@@ -5024,7 +5096,7 @@
     "ms": 300
    },
    "ok": true,
-   "ti": 118327,
+   "ti": 130188,
    "state": {
     "focus": {
      "kind": "none"
@@ -5130,6 +5202,7 @@
       "HORIZONTAL",
       "HORIZONTAL",
       "VERTICAL",
+      "VERTICAL",
       "VERTICAL"
      ],
      "dimensions": [],
@@ -5155,7 +5228,7 @@
          20.4573
         ],
         [
-         19.6161,
+         19.7294,
          20.4573
         ]
        ]
@@ -5200,8 +5273,8 @@
      "panel": null
     }
    },
-   "t": 120423,
-   "te": 120423
+   "t": 132521,
+   "te": 132521
   },
   {
    "step": 30,
@@ -5210,8 +5283,8 @@
     "name": "construction-selected"
    },
    "ok": true,
-   "ti": 120423,
-   "shot": "/root/live-scratch/uipshots/hm-construction-states-construction-selected.png",
+   "ti": 132521,
+   "shot": "/root/live-scratch/uipshots/st-sketch-hover-construction-states-construction-selected.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -5317,6 +5390,7 @@
       "HORIZONTAL",
       "HORIZONTAL",
       "VERTICAL",
+      "VERTICAL",
       "VERTICAL"
      ],
      "dimensions": [],
@@ -5342,7 +5416,7 @@
          20.4573
         ],
         [
-         19.6161,
+         19.7294,
          20.4573
         ]
        ]
@@ -5387,8 +5461,8 @@
      "panel": null
     }
    },
-   "t": 122439,
-   "te": 122439
+   "t": 134787,
+   "te": 134787
   },
   {
    "step": 31,
@@ -5404,8 +5478,8 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 122440,
-   "tmove": 122485,
+   "ti": 134787,
+   "tmove": 134824,
    "moves": 1,
    "hover": [
     "JFB"
@@ -5413,6 +5487,10 @@
    "at": [
     1132,
     512
+   ],
+   "atExact": [
+    1132.1077839790332,
+    512.3538174475204
    ],
    "state": {
     "focus": {
@@ -5519,6 +5597,7 @@
       "HORIZONTAL",
       "HORIZONTAL",
       "VERTICAL",
+      "VERTICAL",
       "VERTICAL"
      ],
      "dimensions": [],
@@ -5544,7 +5623,7 @@
          20.4573
         ],
         [
-         19.6161,
+         19.7294,
          20.4573
         ]
        ]
@@ -5589,8 +5668,8 @@
      "panel": null
     }
    },
-   "t": 125994,
-   "te": 125994
+   "t": 138779,
+   "te": 138779
   },
   {
    "step": 32,
@@ -5600,7 +5679,7 @@
     "ms": 300
    },
    "ok": true,
-   "ti": 125994,
+   "ti": 138779,
    "state": {
     "focus": {
      "kind": "none"
@@ -5706,6 +5785,7 @@
       "HORIZONTAL",
       "HORIZONTAL",
       "VERTICAL",
+      "VERTICAL",
       "VERTICAL"
      ],
      "dimensions": [],
@@ -5731,7 +5811,7 @@
          20.4573
         ],
         [
-         19.6161,
+         19.7294,
          20.4573
         ]
        ]
@@ -5776,8 +5856,8 @@
      "panel": null
     }
    },
-   "t": 128098,
-   "te": 128098
+   "t": 141193,
+   "te": 141193
   },
   {
    "step": 33,
@@ -5786,8 +5866,8 @@
     "name": "construction-sel-hover"
    },
    "ok": true,
-   "ti": 128098,
-   "shot": "/root/live-scratch/uipshots/hm-construction-states-construction-sel-hover.png",
+   "ti": 141193,
+   "shot": "/root/live-scratch/uipshots/st-sketch-hover-construction-states-construction-sel-hover.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -5893,6 +5973,7 @@
       "HORIZONTAL",
       "HORIZONTAL",
       "VERTICAL",
+      "VERTICAL",
       "VERTICAL"
      ],
      "dimensions": [],
@@ -5918,7 +5999,7 @@
          20.4573
         ],
         [
-         19.6161,
+         19.7294,
          20.4573
         ]
        ]
@@ -5963,8 +6044,8 @@
      "panel": null
     }
    },
-   "t": 130170,
-   "te": 130170
+   "t": 143474,
+   "te": 143474
   },
   {
    "step": 34,
@@ -5980,17 +6061,21 @@
     "mods": "shift"
    },
    "ok": true,
-   "ti": 130170,
-   "tmove": 130202,
+   "ti": 143474,
+   "tmove": 143517,
    "moves": 2,
    "hover": [
     "JFF"
    ],
-   "tdown": 131542,
-   "tup": 132117,
+   "tdown": 144855,
+   "tup": 145398,
    "at": [
     1150,
     497
+   ],
+   "atExact": [
+    1150.2654930375047,
+    496.6287803047555
    ],
    "state": {
     "focus": {
@@ -6092,6 +6177,7 @@
       "HORIZONTAL",
       "HORIZONTAL",
       "VERTICAL",
+      "VERTICAL",
       "VERTICAL"
      ],
      "dimensions": [],
@@ -6117,7 +6203,7 @@
          20.4573
         ],
         [
-         19.6161,
+         19.7294,
          20.4573
         ]
        ]
@@ -6153,8 +6239,8 @@
     },
     "measure": null
    },
-   "t": 134029,
-   "te": 134029
+   "t": 147305,
+   "te": 147305
   },
   {
    "step": 35,
@@ -6170,8 +6256,8 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 134029,
-   "tmove": 134064,
+   "ti": 147305,
+   "tmove": 147341,
    "moves": 1,
    "hover": [
     "JCC"
@@ -6179,6 +6265,10 @@
    "at": [
     902,
     530
+   ],
+   "atExact": [
+    902.2265731423373,
+    529.8596930668723
    ],
    "state": {
     "focus": {
@@ -6280,6 +6370,7 @@
       "HORIZONTAL",
       "HORIZONTAL",
       "VERTICAL",
+      "VERTICAL",
       "VERTICAL"
      ],
      "dimensions": [],
@@ -6305,7 +6396,7 @@
          20.4573
         ],
         [
-         19.6161,
+         19.7294,
          20.4573
         ]
        ]
@@ -6341,8 +6432,8 @@
     },
     "measure": null
    },
-   "t": 137540,
-   "te": 137540
+   "t": 151049,
+   "te": 151049
   },
   {
    "step": 36,
@@ -6352,7 +6443,7 @@
     "ms": 300
    },
    "ok": true,
-   "ti": 137540,
+   "ti": 151049,
    "state": {
     "focus": {
      "kind": "none"
@@ -6453,6 +6544,7 @@
       "HORIZONTAL",
       "HORIZONTAL",
       "VERTICAL",
+      "VERTICAL",
       "VERTICAL"
      ],
      "dimensions": [],
@@ -6478,7 +6570,7 @@
          20.4573
         ],
         [
-         19.6161,
+         19.7294,
          20.4573
         ]
        ]
@@ -6514,8 +6606,8 @@
     },
     "measure": null
    },
-   "t": 139699,
-   "te": 139699
+   "t": 153166,
+   "te": 153166
   },
   {
    "step": 37,
@@ -6524,8 +6616,8 @@
     "name": "construction-multi"
    },
    "ok": true,
-   "ti": 139699,
-   "shot": "/root/live-scratch/uipshots/hm-construction-states-construction-multi.png",
+   "ti": 153166,
+   "shot": "/root/live-scratch/uipshots/st-sketch-hover-construction-states-construction-multi.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -6626,6 +6718,7 @@
       "HORIZONTAL",
       "HORIZONTAL",
       "VERTICAL",
+      "VERTICAL",
       "VERTICAL"
      ],
      "dimensions": [],
@@ -6651,7 +6744,7 @@
          20.4573
         ],
         [
-         19.6161,
+         19.7294,
          20.4573
         ]
        ]
@@ -6687,8 +6780,8 @@
     },
     "measure": null
    },
-   "t": 141755,
-   "te": 141755
+   "t": 155158,
+   "te": 155158
   },
   {
    "step": 38,
@@ -6704,8 +6797,8 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 141755,
-   "tmove": 141822,
+   "ti": 155158,
+   "tmove": 155190,
    "moves": 1,
    "hover": [
     "JFB"
@@ -6713,6 +6806,10 @@
    "at": [
     1132,
     512
+   ],
+   "atExact": [
+    1132.1077839790332,
+    512.3538174475204
    ],
    "state": {
     "focus": {
@@ -6814,6 +6911,7 @@
       "HORIZONTAL",
       "HORIZONTAL",
       "VERTICAL",
+      "VERTICAL",
       "VERTICAL"
      ],
      "dimensions": [],
@@ -6839,7 +6937,7 @@
          20.4573
         ],
         [
-         19.6161,
+         19.7294,
          20.4573
         ]
        ]
@@ -6875,8 +6973,8 @@
     },
     "measure": null
    },
-   "t": 145305,
-   "te": 145305
+   "t": 158905,
+   "te": 158905
   },
   {
    "step": 39,
@@ -6886,7 +6984,7 @@
     "ms": 300
    },
    "ok": true,
-   "ti": 145305,
+   "ti": 158905,
    "state": {
     "focus": {
      "kind": "none"
@@ -6987,6 +7085,7 @@
       "HORIZONTAL",
       "HORIZONTAL",
       "VERTICAL",
+      "VERTICAL",
       "VERTICAL"
      ],
      "dimensions": [],
@@ -7012,7 +7111,7 @@
          20.4573
         ],
         [
-         19.6161,
+         19.7294,
          20.4573
         ]
        ]
@@ -7048,8 +7147,8 @@
     },
     "measure": null
    },
-   "t": 147595,
-   "te": 147595
+   "t": 161018,
+   "te": 161018
   },
   {
    "step": 40,
@@ -7058,8 +7157,8 @@
     "name": "construction-multi-hover"
    },
    "ok": true,
-   "ti": 147595,
-   "shot": "/root/live-scratch/uipshots/hm-construction-states-construction-multi-hover.png",
+   "ti": 161018,
+   "shot": "/root/live-scratch/uipshots/st-sketch-hover-construction-states-construction-multi-hover.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -7160,6 +7259,7 @@
       "HORIZONTAL",
       "HORIZONTAL",
       "VERTICAL",
+      "VERTICAL",
       "VERTICAL"
      ],
      "dimensions": [],
@@ -7185,7 +7285,7 @@
          20.4573
         ],
         [
-         19.6161,
+         19.7294,
          20.4573
         ]
        ]
@@ -7221,8 +7321,8 @@
     },
     "measure": null
    },
-   "t": 149687,
-   "te": 149687
+   "t": 163048,
+   "te": 163048
   },
   {
    "step": 41,
@@ -7231,7 +7331,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 149687,
+   "ti": 163048,
    "pointer": {
     "at": [
      1132,
@@ -7242,7 +7342,7 @@
     ],
     "element": "canvas#canvas"
    },
-   "tdown": 149693,
+   "tdown": 163053,
    "state": {
     "focus": {
      "kind": "none"
@@ -7343,6 +7443,7 @@
       "HORIZONTAL",
       "HORIZONTAL",
       "VERTICAL",
+      "VERTICAL",
       "VERTICAL"
      ],
      "dimensions": [],
@@ -7368,7 +7469,7 @@
          20.4573
         ],
         [
-         19.6161,
+         19.7294,
          20.4573
         ]
        ]
@@ -7404,8 +7505,8 @@
     },
     "measure": null
    },
-   "t": 153081,
-   "te": 153081
+   "t": 166378,
+   "te": 166378
   },
   {
    "step": 42,
@@ -7414,7 +7515,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 153081,
+   "ti": 166378,
    "pointer": {
     "at": [
      1132,
@@ -7425,7 +7526,7 @@
     ],
     "element": "canvas#canvas"
    },
-   "tdown": 153084,
+   "tdown": 166382,
    "state": {
     "focus": {
      "kind": "none"
@@ -7526,6 +7627,7 @@
       "HORIZONTAL",
       "HORIZONTAL",
       "VERTICAL",
+      "VERTICAL",
       "VERTICAL"
      ],
      "dimensions": [],
@@ -7551,7 +7653,7 @@
          20.4573
         ],
         [
-         19.6161,
+         19.7294,
          20.4573
         ]
        ]
@@ -7587,8 +7689,8 @@
     },
     "measure": null
    },
-   "t": 156448,
-   "te": 156448
+   "t": 169700,
+   "te": 169700
   },
   {
    "step": 43,
@@ -7604,8 +7706,8 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 156448,
-   "tmove": 156493,
+   "ti": 169700,
+   "tmove": 169732,
    "moves": 1,
    "hover": [
     "JCC"
@@ -7613,6 +7715,10 @@
    "at": [
     902,
     530
+   ],
+   "atExact": [
+    902.2265731423373,
+    529.8596930668723
    ],
    "state": {
     "focus": {
@@ -7714,6 +7820,7 @@
       "HORIZONTAL",
       "HORIZONTAL",
       "VERTICAL",
+      "VERTICAL",
       "VERTICAL"
      ],
      "dimensions": [],
@@ -7739,7 +7846,7 @@
          20.4573
         ],
         [
-         19.6161,
+         19.7294,
          20.4573
         ]
        ]
@@ -7775,9 +7882,9 @@
     },
     "measure": null
    },
-   "t": 159972,
-   "te": 159972
+   "t": 173467,
+   "te": 173467
   }
  ],
- "t0_epoch_ms": 1795863699423
+ "t0_epoch_ms": 1796879749601
 }

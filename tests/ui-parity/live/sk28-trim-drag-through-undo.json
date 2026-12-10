@@ -1,6 +1,6 @@
 {
  "scenario": "sk28-trim-drag-through-undo",
- "recorded": "2026-11-29T21:27:09.766Z",
+ "recorded": "2026-12-10T05:00:34.285Z",
  "app": {
   "name": "live",
   "version": "web runtime 0adacf98979b8345c542",
@@ -9,12 +9,12 @@
    1919,
    992
   ],
-  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-11-29.1"
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-08.10"
  },
  "live": {
   "document": "644517511b64134f38edd2ae",
   "workspace": "b3f761018dee07404eee9fb0",
-  "element": "9cf3dd75dba26662f6824116",
+  "element": "5431c3f705790024114ddaf7",
   "start": "empty",
   "startElement": "2490137255f656eeab93562a",
   "runner": "live2 .nstate-uip-2.json"
@@ -83,12 +83,16 @@
     }
    },
    "ok": true,
-   "ti": 24077,
-   "tmove": 24128,
-   "moves": 2,
-   "tdown": 24420,
+   "ti": 26374,
+   "tmove": 26418,
+   "moves": 3,
+   "tdown": 28570,
    "at": [
     155,
+    58
+   ],
+   "atExact": [
+    155.2578125,
     58
    ],
    "state": {
@@ -207,8 +211,8 @@
     },
     "measure": null
    },
-   "t": 27300,
-   "te": 27300
+   "t": 34999,
+   "te": 35000
   },
   {
    "step": 2,
@@ -219,13 +223,17 @@
     }
    },
    "ok": true,
-   "ti": 27300,
-   "tmove": 27338,
-   "moves": 2,
-   "tdown": 28114,
+   "ti": 35000,
+   "tmove": 35048,
+   "moves": 3,
+   "tdown": 37295,
    "at": [
     1083,
     568
+   ],
+   "atExact": [
+    1082.5,
+    568.2222222222222
    ],
    "state": {
     "focus": {
@@ -347,8 +355,8 @@
     },
     "measure": null
    },
-   "t": 30074,
-   "te": 30074
+   "t": 39441,
+   "te": 39441
   },
   {
    "step": 3,
@@ -358,7 +366,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 30074,
+   "ti": 39441,
    "state": {
     "focus": {
      "kind": "none"
@@ -479,8 +487,8 @@
     },
     "measure": null
    },
-   "t": 33342,
-   "te": 33342
+   "t": 42953,
+   "te": 42953
   },
   {
    "step": 4,
@@ -489,7 +497,7 @@
     "key": "l"
    },
    "ok": true,
-   "ti": 33342,
+   "ti": 42953,
    "pointer": {
     "at": [
      1082,
@@ -498,7 +506,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 33347,
+   "tdown": 42964,
    "state": {
     "focus": {
      "kind": "none"
@@ -619,8 +627,8 @@
     },
     "measure": null
    },
-   "t": 35314,
-   "te": 35314
+   "t": 45160,
+   "te": 45160
   },
   {
    "step": 5,
@@ -634,15 +642,19 @@
     }
    },
    "ok": true,
-   "ti": 35314,
-   "tmove": 35355,
+   "ti": 45160,
+   "tmove": 45234,
    "moves": 2,
    "hover": [
     "IB"
    ],
-   "tdown": 37950,
-   "tup": 38071,
+   "tdown": 49541,
+   "tup": 49699,
    "at": [
+    1083,
+    519
+   ],
+   "atExact": [
     1083,
     519
    ],
@@ -766,8 +778,8 @@
     },
     "measure": null
    },
-   "t": 40058,
-   "te": 40058
+   "t": 51899,
+   "te": 51900
   },
   {
    "step": 6,
@@ -781,13 +793,17 @@
     }
    },
    "ok": true,
-   "ti": 40058,
-   "tmove": 40104,
+   "ti": 51900,
+   "tmove": 51949,
    "moves": 2,
    "hover": [],
-   "tdown": 45119,
-   "tup": 45217,
+   "tdown": 59668,
+   "tup": 59778,
    "at": [
+    1208,
+    555
+   ],
+   "atExact": [
     1208,
     555
    ],
@@ -930,8 +946,8 @@
     },
     "measure": null
    },
-   "t": 47188,
-   "te": 47188
+   "t": 62508,
+   "te": 62508
   },
   {
    "step": 7,
@@ -940,7 +956,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 47188,
+   "ti": 62508,
    "pointer": {
     "at": [
      1208,
@@ -949,7 +965,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 47195,
+   "tdown": 62513,
    "state": {
     "focus": {
      "kind": "none"
@@ -1089,8 +1105,8 @@
     },
     "measure": null
    },
-   "t": 50551,
-   "te": 50551
+   "t": 65955,
+   "te": 65955
   },
   {
    "step": 8,
@@ -1099,7 +1115,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 50551,
+   "ti": 65955,
    "pointer": {
     "at": [
      1208,
@@ -1108,7 +1124,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 50555,
+   "tdown": 65959,
    "state": {
     "focus": {
      "kind": "none"
@@ -1248,8 +1264,8 @@
     },
     "measure": null
    },
-   "t": 53897,
-   "te": 53897
+   "t": 69304,
+   "te": 69304
   },
   {
    "step": 9,
@@ -1259,7 +1275,7 @@
     "ms": 400
    },
    "ok": true,
-   "ti": 53897,
+   "ti": 69304,
    "state": {
     "focus": {
      "kind": "none"
@@ -1399,8 +1415,8 @@
     },
     "measure": null
    },
-   "t": 56119,
-   "te": 56119
+   "t": 71502,
+   "te": 71502
   },
   {
    "step": 10,
@@ -1409,7 +1425,7 @@
     "key": "l"
    },
    "ok": true,
-   "ti": 56119,
+   "ti": 71502,
    "pointer": {
     "at": [
      1208,
@@ -1418,7 +1434,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 56125,
+   "tdown": 71507,
    "state": {
     "focus": {
      "kind": "none"
@@ -1558,8 +1574,8 @@
     },
     "measure": null
    },
-   "t": 58045,
-   "te": 58045
+   "t": 73405,
+   "te": 73405
   },
   {
    "step": 11,
@@ -1573,15 +1589,19 @@
     }
    },
    "ok": true,
-   "ti": 58045,
-   "tmove": 58079,
+   "ti": 73405,
+   "tmove": 73439,
    "moves": 2,
    "hover": [
     "IB"
    ],
-   "tdown": 60375,
-   "tup": 60491,
+   "tdown": 76284,
+   "tup": 76392,
    "at": [
+    1101,
+    503
+   ],
+   "atExact": [
     1101,
     503
    ],
@@ -1724,8 +1744,8 @@
     },
     "measure": null
    },
-   "t": 62515,
-   "te": 62515
+   "t": 78319,
+   "te": 78319
   },
   {
    "step": 12,
@@ -1739,13 +1759,17 @@
     }
    },
    "ok": true,
-   "ti": 62515,
-   "tmove": 62569,
+   "ti": 78319,
+   "tmove": 78357,
    "moves": 2,
    "hover": [],
-   "tdown": 67741,
-   "tup": 67840,
+   "tdown": 83915,
+   "tup": 84017,
    "at": [
+    1226,
+    540
+   ],
+   "atExact": [
     1226,
     540
    ],
@@ -1904,8 +1928,8 @@
     },
     "measure": null
    },
-   "t": 69910,
-   "te": 69910
+   "t": 85913,
+   "te": 85913
   },
   {
    "step": 13,
@@ -1914,7 +1938,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 69910,
+   "ti": 85913,
    "pointer": {
     "at": [
      1226,
@@ -1923,7 +1947,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 69915,
+   "tdown": 85916,
    "state": {
     "focus": {
      "kind": "none"
@@ -2079,8 +2103,8 @@
     },
     "measure": null
    },
-   "t": 73505,
-   "te": 73505
+   "t": 89316,
+   "te": 89316
   },
   {
    "step": 14,
@@ -2089,7 +2113,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 73505,
+   "ti": 89316,
    "pointer": {
     "at": [
      1226,
@@ -2098,7 +2122,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 73511,
+   "tdown": 89322,
    "state": {
     "focus": {
      "kind": "none"
@@ -2254,8 +2278,8 @@
     },
     "measure": null
    },
-   "t": 76952,
-   "te": 76952
+   "t": 92670,
+   "te": 92670
   },
   {
    "step": 15,
@@ -2265,7 +2289,7 @@
     "ms": 400
    },
    "ok": true,
-   "ti": 76952,
+   "ti": 92670,
    "state": {
     "focus": {
      "kind": "none"
@@ -2421,8 +2445,8 @@
     },
     "measure": null
    },
-   "t": 79279,
-   "te": 79279
+   "t": 94890,
+   "te": 94890
   },
   {
    "step": 16,
@@ -2431,7 +2455,7 @@
     "key": "l"
    },
    "ok": true,
-   "ti": 79279,
+   "ti": 94890,
    "pointer": {
     "at": [
      1226,
@@ -2440,7 +2464,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 79289,
+   "tdown": 94894,
    "state": {
     "focus": {
      "kind": "none"
@@ -2596,8 +2620,8 @@
     },
     "measure": null
    },
-   "t": 81299,
-   "te": 81299
+   "t": 96822,
+   "te": 96822
   },
   {
    "step": 17,
@@ -2611,15 +2635,19 @@
     }
    },
    "ok": true,
-   "ti": 81299,
-   "tmove": 81360,
+   "ti": 96822,
+   "tmove": 96861,
    "moves": 2,
    "hover": [
     "IB"
    ],
-   "tdown": 84030,
-   "tup": 84150,
+   "tdown": 99659,
+   "tup": 99769,
    "at": [
+    1119,
+    488
+   ],
+   "atExact": [
     1119,
     488
    ],
@@ -2778,8 +2806,8 @@
     },
     "measure": null
    },
-   "t": 86220,
-   "te": 86220
+   "t": 101701,
+   "te": 101701
   },
   {
    "step": 18,
@@ -2793,13 +2821,17 @@
     }
    },
    "ok": true,
-   "ti": 86220,
-   "tmove": 86273,
+   "ti": 101701,
+   "tmove": 101749,
    "moves": 2,
    "hover": [],
-   "tdown": 91034,
-   "tup": 91161,
+   "tdown": 107479,
+   "tup": 107576,
    "at": [
+    1245,
+    524
+   ],
+   "atExact": [
     1245,
     524
    ],
@@ -2974,8 +3006,8 @@
     },
     "measure": null
    },
-   "t": 93232,
-   "te": 93232
+   "t": 109477,
+   "te": 109477
   },
   {
    "step": 19,
@@ -2984,7 +3016,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 93232,
+   "ti": 109477,
    "pointer": {
     "at": [
      1245,
@@ -2993,7 +3025,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 93239,
+   "tdown": 109481,
    "state": {
     "focus": {
      "kind": "none"
@@ -3165,8 +3197,8 @@
     },
     "measure": null
    },
-   "t": 96801,
-   "te": 96801
+   "t": 112863,
+   "te": 112863
   },
   {
    "step": 20,
@@ -3175,7 +3207,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 96801,
+   "ti": 112863,
    "pointer": {
     "at": [
      1245,
@@ -3184,7 +3216,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 96806,
+   "tdown": 112872,
    "state": {
     "focus": {
      "kind": "none"
@@ -3356,8 +3388,8 @@
     },
     "measure": null
    },
-   "t": 100227,
-   "te": 100227
+   "t": 116268,
+   "te": 116268
   },
   {
    "step": 21,
@@ -3367,7 +3399,7 @@
     "ms": 400
    },
    "ok": true,
-   "ti": 100228,
+   "ti": 116268,
    "state": {
     "focus": {
      "kind": "none"
@@ -3539,8 +3571,8 @@
     },
     "measure": null
    },
-   "t": 102505,
-   "te": 102505
+   "t": 118476,
+   "te": 118476
   },
   {
    "step": 22,
@@ -3549,7 +3581,7 @@
     "key": "l"
    },
    "ok": true,
-   "ti": 102505,
+   "ti": 118476,
    "pointer": {
     "at": [
      1245,
@@ -3558,7 +3590,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 102510,
+   "tdown": 118480,
    "state": {
     "focus": {
      "kind": "none"
@@ -3730,8 +3762,8 @@
     },
     "measure": null
    },
-   "t": 104508,
-   "te": 104508
+   "t": 120409,
+   "te": 120409
   },
   {
    "step": 23,
@@ -3745,13 +3777,17 @@
     }
    },
    "ok": true,
-   "ti": 104508,
-   "tmove": 104558,
+   "ti": 120409,
+   "tmove": 120444,
    "moves": 2,
    "hover": [],
-   "tdown": 109106,
-   "tup": 109217,
+   "tdown": 125840,
+   "tup": 125987,
    "at": [
+    1136,
+    545
+   ],
+   "atExact": [
     1136,
     545
    ],
@@ -3926,8 +3962,8 @@
     },
     "measure": null
    },
-   "t": 111393,
-   "te": 111393
+   "t": 127943,
+   "te": 127943
   },
   {
    "step": 24,
@@ -3941,15 +3977,19 @@
     }
    },
    "ok": true,
-   "ti": 111393,
-   "tmove": 111494,
+   "ti": 127943,
+   "tmove": 127972,
    "moves": 2,
    "hover": [
     "JFB"
    ],
-   "tdown": 114477,
-   "tup": 114576,
+   "tdown": 131030,
+   "tup": 131126,
    "at": [
+    1191,
+    498
+   ],
+   "atExact": [
     1191,
     498
    ],
@@ -4043,14 +4083,17 @@
       "line",
       "line",
       "line",
-      "line"
+      "line",
+      "point"
      ],
      "constraints": [
       "COINCIDENT",
       "HORIZONTAL",
       "HORIZONTAL",
       "HORIZONTAL",
+      "MIDPOINT",
       "PERPENDICULAR",
+      "VERTICAL",
       "VERTICAL",
       "VERTICAL"
      ],
@@ -4099,12 +4142,21 @@
        "kind": "line",
        "points": [
         [
-         19.8994,
+         19.9115,
          -4.7273
         ],
         [
-         19.8994,
+         19.9115,
          25.2618
+        ]
+       ]
+      },
+      {
+       "kind": "point",
+       "points": [
+        [
+         19.9115,
+         0
         ]
        ]
       }
@@ -4139,8 +4191,8 @@
     },
     "measure": null
    },
-   "t": 116515,
-   "te": 116515
+   "t": 133044,
+   "te": 133044
   },
   {
    "step": 25,
@@ -4149,7 +4201,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 116515,
+   "ti": 133044,
    "pointer": {
     "at": [
      1191,
@@ -4158,7 +4210,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 116521,
+   "tdown": 133048,
    "state": {
     "focus": {
      "kind": "none"
@@ -4249,14 +4301,17 @@
       "line",
       "line",
       "line",
-      "line"
+      "line",
+      "point"
      ],
      "constraints": [
       "COINCIDENT",
       "HORIZONTAL",
       "HORIZONTAL",
       "HORIZONTAL",
+      "MIDPOINT",
       "PERPENDICULAR",
+      "VERTICAL",
       "VERTICAL",
       "VERTICAL"
      ],
@@ -4305,12 +4360,21 @@
        "kind": "line",
        "points": [
         [
-         19.8994,
+         19.9115,
          -4.7273
         ],
         [
-         19.8994,
+         19.9115,
          25.2618
+        ]
+       ]
+      },
+      {
+       "kind": "point",
+       "points": [
+        [
+         19.9115,
+         0
         ]
        ]
       }
@@ -4345,8 +4409,8 @@
     },
     "measure": null
    },
-   "t": 120027,
-   "te": 120027
+   "t": 136401,
+   "te": 136401
   },
   {
    "step": 26,
@@ -4355,7 +4419,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 120027,
+   "ti": 136401,
    "pointer": {
     "at": [
      1191,
@@ -4364,7 +4428,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 120033,
+   "tdown": 136405,
    "state": {
     "focus": {
      "kind": "none"
@@ -4455,14 +4519,17 @@
       "line",
       "line",
       "line",
-      "line"
+      "line",
+      "point"
      ],
      "constraints": [
       "COINCIDENT",
       "HORIZONTAL",
       "HORIZONTAL",
       "HORIZONTAL",
+      "MIDPOINT",
       "PERPENDICULAR",
+      "VERTICAL",
       "VERTICAL",
       "VERTICAL"
      ],
@@ -4511,12 +4578,21 @@
        "kind": "line",
        "points": [
         [
-         19.8994,
+         19.9115,
          -4.7273
         ],
         [
-         19.8994,
+         19.9115,
          25.2618
+        ]
+       ]
+      },
+      {
+       "kind": "point",
+       "points": [
+        [
+         19.9115,
+         0
         ]
        ]
       }
@@ -4551,8 +4627,8 @@
     },
     "measure": null
    },
-   "t": 123420,
-   "te": 123420
+   "t": 139762,
+   "te": 139762
   },
   {
    "step": 27,
@@ -4562,7 +4638,7 @@
     "ms": 400
    },
    "ok": true,
-   "ti": 123420,
+   "ti": 139762,
    "state": {
     "focus": {
      "kind": "none"
@@ -4653,14 +4729,17 @@
       "line",
       "line",
       "line",
-      "line"
+      "line",
+      "point"
      ],
      "constraints": [
       "COINCIDENT",
       "HORIZONTAL",
       "HORIZONTAL",
       "HORIZONTAL",
+      "MIDPOINT",
       "PERPENDICULAR",
+      "VERTICAL",
       "VERTICAL",
       "VERTICAL"
      ],
@@ -4709,12 +4788,21 @@
        "kind": "line",
        "points": [
         [
-         19.8994,
+         19.9115,
          -4.7273
         ],
         [
-         19.8994,
+         19.9115,
          25.2618
+        ]
+       ]
+      },
+      {
+       "kind": "point",
+       "points": [
+        [
+         19.9115,
+         0
         ]
        ]
       }
@@ -4749,8 +4837,8 @@
     },
     "measure": null
    },
-   "t": 125656,
-   "te": 125656
+   "t": 141986,
+   "te": 141986
   },
   {
    "step": 28,
@@ -4759,7 +4847,7 @@
     "key": "m"
    },
    "ok": true,
-   "ti": 125656,
+   "ti": 141986,
    "pointer": {
     "at": [
      1191,
@@ -4768,7 +4856,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 125662,
+   "tdown": 141989,
    "state": {
     "focus": {
      "kind": "none"
@@ -4859,14 +4947,17 @@
       "line",
       "line",
       "line",
-      "line"
+      "line",
+      "point"
      ],
      "constraints": [
       "COINCIDENT",
       "HORIZONTAL",
       "HORIZONTAL",
       "HORIZONTAL",
+      "MIDPOINT",
       "PERPENDICULAR",
+      "VERTICAL",
       "VERTICAL",
       "VERTICAL"
      ],
@@ -4915,12 +5006,21 @@
        "kind": "line",
        "points": [
         [
-         19.8994,
+         19.9115,
          -4.7273
         ],
         [
-         19.8994,
+         19.9115,
          25.2618
+        ]
+       ]
+      },
+      {
+       "kind": "point",
+       "points": [
+        [
+         19.9115,
+         0
         ]
        ]
       }
@@ -4955,8 +5055,8 @@
     },
     "measure": null
    },
-   "t": 127588,
-   "te": 127588
+   "t": 143881,
+   "te": 143881
   },
   {
    "step": 29,
@@ -4966,7 +5066,7 @@
     "ms": 500
    },
    "ok": true,
-   "ti": 127588,
+   "ti": 143881,
    "state": {
     "focus": {
      "kind": "none"
@@ -5057,14 +5157,17 @@
       "line",
       "line",
       "line",
-      "line"
+      "line",
+      "point"
      ],
      "constraints": [
       "COINCIDENT",
       "HORIZONTAL",
       "HORIZONTAL",
       "HORIZONTAL",
+      "MIDPOINT",
       "PERPENDICULAR",
+      "VERTICAL",
       "VERTICAL",
       "VERTICAL"
      ],
@@ -5113,12 +5216,21 @@
        "kind": "line",
        "points": [
         [
-         19.8994,
+         19.9115,
          -4.7273
         ],
         [
-         19.8994,
+         19.9115,
          25.2618
+        ]
+       ]
+      },
+      {
+       "kind": "point",
+       "points": [
+        [
+         19.9115,
+         0
         ]
        ]
       }
@@ -5153,8 +5265,8 @@
     },
     "measure": null
    },
-   "t": 129969,
-   "te": 129969
+   "t": 146235,
+   "te": 146235
   },
   {
    "step": 30,
@@ -5164,7 +5276,7 @@
     "ms": 400
    },
    "ok": true,
-   "ti": 129969,
+   "ti": 146235,
    "state": {
     "focus": {
      "kind": "none"
@@ -5255,14 +5367,17 @@
       "line",
       "line",
       "line",
-      "line"
+      "line",
+      "point"
      ],
      "constraints": [
       "COINCIDENT",
       "HORIZONTAL",
       "HORIZONTAL",
       "HORIZONTAL",
+      "MIDPOINT",
       "PERPENDICULAR",
+      "VERTICAL",
       "VERTICAL",
       "VERTICAL"
      ],
@@ -5311,12 +5426,21 @@
        "kind": "line",
        "points": [
         [
-         19.8994,
+         19.9115,
          -4.7273
         ],
         [
-         19.8994,
+         19.9115,
          25.2618
+        ]
+       ]
+      },
+      {
+       "kind": "point",
+       "points": [
+        [
+         19.9115,
+         0
         ]
        ]
       }
@@ -5351,8 +5475,8 @@
     },
     "measure": null
    },
-   "t": 132302,
-   "te": 132302
+   "t": 148449,
+   "te": 148449
   },
   {
    "step": 31,
@@ -5373,7 +5497,7 @@
     "hold": true
    },
    "ok": true,
-   "ti": 132302,
+   "ti": 148449,
    "dragPx": [
     [
      1222,
@@ -5386,10 +5510,30 @@
      "canvas"
     ]
    ],
-   "tmove": 132388,
+   "tmove": 148512,
    "moves": 16,
-   "tdown": 132810,
+   "tdown": 148922,
    "hold": true,
+   "at": [
+    [
+     1222,
+     507
+    ],
+    [
+     1171,
+     551
+    ]
+   ],
+   "atExact": [
+    [
+     1222,
+     507
+    ],
+    [
+     1171,
+     551
+    ]
+   ],
    "state": {
     "focus": {
      "kind": "none"
@@ -5480,17 +5624,22 @@
       "line",
       "line",
       "line",
-      "line"
+      "line",
+      "point",
+      "point"
      ],
      "constraints": [
       "COINCIDENT",
       "COINCIDENT",
       "COINCIDENT",
       "COINCIDENT",
+      "COINCIDENT",
       "HORIZONTAL",
       "HORIZONTAL",
       "HORIZONTAL",
+      "MIDPOINT",
       "PERPENDICULAR",
+      "VERTICAL",
       "VERTICAL",
       "VERTICAL"
      ],
@@ -5504,7 +5653,7 @@
          0
         ],
         [
-         19.8994,
+         19.9115,
          0
         ]
        ]
@@ -5517,7 +5666,7 @@
          10.4856
         ],
         [
-         19.8994,
+         19.9115,
          10.4856
         ]
        ]
@@ -5530,7 +5679,7 @@
          20.1181
         ],
         [
-         19.8994,
+         19.9115,
          20.1181
         ]
        ]
@@ -5539,12 +5688,30 @@
        "kind": "line",
        "points": [
         [
-         19.8994,
+         19.9115,
          -4.7273
         ],
         [
-         19.8994,
+         19.9115,
          25.2618
+        ]
+       ]
+      },
+      {
+       "kind": "point",
+       "points": [
+        [
+         19.9115,
+         0
+        ]
+       ]
+      },
+      {
+       "kind": "point",
+       "points": [
+        [
+         39.8231,
+         0
         ]
        ]
       }
@@ -5579,8 +5746,8 @@
     },
     "measure": null
    },
-   "t": 138783,
-   "te": 138783
+   "t": 153914,
+   "te": 153914
   },
   {
    "step": 32,
@@ -5590,7 +5757,7 @@
     "ms": 800
    },
    "ok": true,
-   "ti": 138783,
+   "ti": 153914,
    "state": {
     "focus": {
      "kind": "none"
@@ -5681,17 +5848,22 @@
       "line",
       "line",
       "line",
-      "line"
+      "line",
+      "point",
+      "point"
      ],
      "constraints": [
       "COINCIDENT",
       "COINCIDENT",
       "COINCIDENT",
       "COINCIDENT",
+      "COINCIDENT",
       "HORIZONTAL",
       "HORIZONTAL",
       "HORIZONTAL",
+      "MIDPOINT",
       "PERPENDICULAR",
+      "VERTICAL",
       "VERTICAL",
       "VERTICAL"
      ],
@@ -5705,7 +5877,7 @@
          0
         ],
         [
-         19.8994,
+         19.9115,
          0
         ]
        ]
@@ -5718,7 +5890,7 @@
          10.4856
         ],
         [
-         19.8994,
+         19.9115,
          10.4856
         ]
        ]
@@ -5731,7 +5903,7 @@
          20.1181
         ],
         [
-         19.8994,
+         19.9115,
          20.1181
         ]
        ]
@@ -5740,12 +5912,30 @@
        "kind": "line",
        "points": [
         [
-         19.8994,
+         19.9115,
          -4.7273
         ],
         [
-         19.8994,
+         19.9115,
          25.2618
+        ]
+       ]
+      },
+      {
+       "kind": "point",
+       "points": [
+        [
+         19.9115,
+         0
+        ]
+       ]
+      },
+      {
+       "kind": "point",
+       "points": [
+        [
+         39.8231,
+         0
         ]
        ]
       }
@@ -5780,8 +5970,8 @@
     },
     "measure": null
    },
-   "t": 141444,
-   "te": 141444
+   "t": 156566,
+   "te": 156566
   },
   {
    "step": 33,
@@ -5790,8 +5980,8 @@
     "name": "through-held"
    },
    "ok": true,
-   "ti": 141444,
-   "shot": "/root/live-scratch/uipshots/sk28-trim-drag-through-undo-through-held.png",
+   "ti": 156566,
+   "shot": "/root/live-scratch/uipshots/st-sk28-trim-drag-through-undo-through-held.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -5882,17 +6072,22 @@
       "line",
       "line",
       "line",
-      "line"
+      "line",
+      "point",
+      "point"
      ],
      "constraints": [
       "COINCIDENT",
       "COINCIDENT",
       "COINCIDENT",
       "COINCIDENT",
+      "COINCIDENT",
       "HORIZONTAL",
       "HORIZONTAL",
       "HORIZONTAL",
+      "MIDPOINT",
       "PERPENDICULAR",
+      "VERTICAL",
       "VERTICAL",
       "VERTICAL"
      ],
@@ -5906,7 +6101,7 @@
          0
         ],
         [
-         19.8994,
+         19.9115,
          0
         ]
        ]
@@ -5919,7 +6114,7 @@
          10.4856
         ],
         [
-         19.8994,
+         19.9115,
          10.4856
         ]
        ]
@@ -5932,7 +6127,7 @@
          20.1181
         ],
         [
-         19.8994,
+         19.9115,
          20.1181
         ]
        ]
@@ -5941,12 +6136,30 @@
        "kind": "line",
        "points": [
         [
-         19.8994,
+         19.9115,
          -4.7273
         ],
         [
-         19.8994,
+         19.9115,
          25.2618
+        ]
+       ]
+      },
+      {
+       "kind": "point",
+       "points": [
+        [
+         19.9115,
+         0
+        ]
+       ]
+      },
+      {
+       "kind": "point",
+       "points": [
+        [
+         39.8231,
+         0
         ]
        ]
       }
@@ -5981,68 +6194,8 @@
     },
     "measure": null
    },
-   "t": 143464,
-   "te": 143464,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "feature-dialog-main ns-dialog-frame",
-       "text": "Sketch 1 | Sketch plane | Top plane | \u00d7 | Disable imprinting | Show constraints | Show expressions | Show errors",
-       "inputs": [
-        {
-         "l": "Disable imprinting",
-         "t": "checkbox",
-         "v": false
-        },
-        {
-         "l": "Show constraints",
-         "t": "checkbox",
-         "v": false
-        },
-        {
-         "l": "Show expressions",
-         "t": "checkbox",
-         "v": false
-        },
-        {
-         "l": "Show errors",
-         "t": "checkbox",
-         "v": true
-        }
-       ],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    }
-   ]
+   "t": 158607,
+   "te": 158607
   },
   {
    "step": 34,
@@ -6050,8 +6203,8 @@
     "do": "release"
    },
    "ok": true,
-   "ti": 145267,
-   "tup": 145267,
+   "ti": 158607,
+   "tup": 158607,
    "state": {
     "focus": {
      "kind": "none"
@@ -6142,17 +6295,22 @@
       "line",
       "line",
       "line",
-      "line"
+      "line",
+      "point",
+      "point"
      ],
      "constraints": [
       "COINCIDENT",
       "COINCIDENT",
       "COINCIDENT",
       "COINCIDENT",
+      "COINCIDENT",
       "HORIZONTAL",
       "HORIZONTAL",
       "HORIZONTAL",
+      "MIDPOINT",
       "PERPENDICULAR",
+      "VERTICAL",
       "VERTICAL",
       "VERTICAL"
      ],
@@ -6166,7 +6324,7 @@
          0
         ],
         [
-         19.8994,
+         19.9115,
          0
         ]
        ]
@@ -6179,7 +6337,7 @@
          10.4856
         ],
         [
-         19.8994,
+         19.9115,
          10.4856
         ]
        ]
@@ -6192,7 +6350,7 @@
          20.1181
         ],
         [
-         19.8994,
+         19.9115,
          20.1181
         ]
        ]
@@ -6201,12 +6359,30 @@
        "kind": "line",
        "points": [
         [
-         19.8994,
+         19.9115,
          -4.7273
         ],
         [
-         19.8994,
+         19.9115,
          25.2618
+        ]
+       ]
+      },
+      {
+       "kind": "point",
+       "points": [
+        [
+         19.9115,
+         0
+        ]
+       ]
+      },
+      {
+       "kind": "point",
+       "points": [
+        [
+         39.8231,
+         0
         ]
        ]
       }
@@ -6241,8 +6417,8 @@
     },
     "measure": null
    },
-   "t": 147482,
-   "te": 147482
+   "t": 160830,
+   "te": 160830
   },
   {
    "step": 35,
@@ -6252,7 +6428,7 @@
     "ms": 1000
    },
    "ok": true,
-   "ti": 147482,
+   "ti": 160830,
    "state": {
     "focus": {
      "kind": "none"
@@ -6343,17 +6519,22 @@
       "line",
       "line",
       "line",
-      "line"
+      "line",
+      "point",
+      "point"
      ],
      "constraints": [
       "COINCIDENT",
       "COINCIDENT",
       "COINCIDENT",
       "COINCIDENT",
+      "COINCIDENT",
       "HORIZONTAL",
       "HORIZONTAL",
       "HORIZONTAL",
+      "MIDPOINT",
       "PERPENDICULAR",
+      "VERTICAL",
       "VERTICAL",
       "VERTICAL"
      ],
@@ -6367,7 +6548,7 @@
          0
         ],
         [
-         19.8994,
+         19.9115,
          0
         ]
        ]
@@ -6380,7 +6561,7 @@
          10.4856
         ],
         [
-         19.8994,
+         19.9115,
          10.4856
         ]
        ]
@@ -6393,7 +6574,7 @@
          20.1181
         ],
         [
-         19.8994,
+         19.9115,
          20.1181
         ]
        ]
@@ -6402,12 +6583,30 @@
        "kind": "line",
        "points": [
         [
-         19.8994,
+         19.9115,
          -4.7273
         ],
         [
-         19.8994,
+         19.9115,
          25.2618
+        ]
+       ]
+      },
+      {
+       "kind": "point",
+       "points": [
+        [
+         19.9115,
+         0
+        ]
+       ]
+      },
+      {
+       "kind": "point",
+       "points": [
+        [
+         39.8231,
+         0
         ]
        ]
       }
@@ -6442,8 +6641,8 @@
     },
     "measure": null
    },
-   "t": 150278,
-   "te": 150278
+   "t": 163653,
+   "te": 163653
   },
   {
    "step": 36,
@@ -6452,8 +6651,8 @@
     "name": "through-released"
    },
    "ok": true,
-   "ti": 150278,
-   "shot": "/root/live-scratch/uipshots/sk28-trim-drag-through-undo-through-released.png",
+   "ti": 163653,
+   "shot": "/root/live-scratch/uipshots/st-sk28-trim-drag-through-undo-through-released.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -6544,17 +6743,22 @@
       "line",
       "line",
       "line",
-      "line"
+      "line",
+      "point",
+      "point"
      ],
      "constraints": [
       "COINCIDENT",
       "COINCIDENT",
       "COINCIDENT",
       "COINCIDENT",
+      "COINCIDENT",
       "HORIZONTAL",
       "HORIZONTAL",
       "HORIZONTAL",
+      "MIDPOINT",
       "PERPENDICULAR",
+      "VERTICAL",
       "VERTICAL",
       "VERTICAL"
      ],
@@ -6568,7 +6772,7 @@
          0
         ],
         [
-         19.8994,
+         19.9115,
          0
         ]
        ]
@@ -6581,7 +6785,7 @@
          10.4856
         ],
         [
-         19.8994,
+         19.9115,
          10.4856
         ]
        ]
@@ -6594,7 +6798,7 @@
          20.1181
         ],
         [
-         19.8994,
+         19.9115,
          20.1181
         ]
        ]
@@ -6603,12 +6807,30 @@
        "kind": "line",
        "points": [
         [
-         19.8994,
+         19.9115,
          -4.7273
         ],
         [
-         19.8994,
+         19.9115,
          25.2618
+        ]
+       ]
+      },
+      {
+       "kind": "point",
+       "points": [
+        [
+         19.9115,
+         0
+        ]
+       ]
+      },
+      {
+       "kind": "point",
+       "points": [
+        [
+         39.8231,
+         0
         ]
        ]
       }
@@ -6643,68 +6865,8 @@
     },
     "measure": null
    },
-   "t": 152260,
-   "te": 152260,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "feature-dialog-main ns-dialog-frame",
-       "text": "Sketch 1 | Sketch plane | Top plane | \u00d7 | Disable imprinting | Show constraints | Show expressions | Show errors",
-       "inputs": [
-        {
-         "l": "Disable imprinting",
-         "t": "checkbox",
-         "v": false
-        },
-        {
-         "l": "Show constraints",
-         "t": "checkbox",
-         "v": false
-        },
-        {
-         "l": "Show expressions",
-         "t": "checkbox",
-         "v": false
-        },
-        {
-         "l": "Show errors",
-         "t": "checkbox",
-         "v": true
-        }
-       ],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    }
-   ]
+   "t": 165647,
+   "te": 165647
   },
   {
    "step": 37,
@@ -6713,7 +6875,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 154038,
+   "ti": 165647,
    "pointer": {
     "at": [
      1171,
@@ -6722,7 +6884,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 154042,
+   "tdown": 165657,
    "state": {
     "focus": {
      "kind": "none"
@@ -6813,17 +6975,22 @@
       "line",
       "line",
       "line",
-      "line"
+      "line",
+      "point",
+      "point"
      ],
      "constraints": [
       "COINCIDENT",
       "COINCIDENT",
       "COINCIDENT",
       "COINCIDENT",
+      "COINCIDENT",
       "HORIZONTAL",
       "HORIZONTAL",
       "HORIZONTAL",
+      "MIDPOINT",
       "PERPENDICULAR",
+      "VERTICAL",
       "VERTICAL",
       "VERTICAL"
      ],
@@ -6837,7 +7004,7 @@
          0
         ],
         [
-         19.8994,
+         19.9115,
          0
         ]
        ]
@@ -6850,7 +7017,7 @@
          10.4856
         ],
         [
-         19.8994,
+         19.9115,
          10.4856
         ]
        ]
@@ -6863,7 +7030,7 @@
          20.1181
         ],
         [
-         19.8994,
+         19.9115,
          20.1181
         ]
        ]
@@ -6872,12 +7039,30 @@
        "kind": "line",
        "points": [
         [
-         19.8994,
+         19.9115,
          -4.7273
         ],
         [
-         19.8994,
+         19.9115,
          25.2618
+        ]
+       ]
+      },
+      {
+       "kind": "point",
+       "points": [
+        [
+         19.9115,
+         0
+        ]
+       ]
+      },
+      {
+       "kind": "point",
+       "points": [
+        [
+         39.8231,
+         0
         ]
        ]
       }
@@ -6912,8 +7097,8 @@
     },
     "measure": null
    },
-   "t": 157417,
-   "te": 157417
+   "t": 169026,
+   "te": 169026
   },
   {
    "step": 38,
@@ -6922,7 +7107,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 157417,
+   "ti": 169026,
    "pointer": {
     "at": [
      1171,
@@ -6931,7 +7116,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 157422,
+   "tdown": 169031,
    "state": {
     "focus": {
      "kind": "none"
@@ -7022,17 +7207,22 @@
       "line",
       "line",
       "line",
-      "line"
+      "line",
+      "point",
+      "point"
      ],
      "constraints": [
       "COINCIDENT",
       "COINCIDENT",
       "COINCIDENT",
       "COINCIDENT",
+      "COINCIDENT",
       "HORIZONTAL",
       "HORIZONTAL",
       "HORIZONTAL",
+      "MIDPOINT",
       "PERPENDICULAR",
+      "VERTICAL",
       "VERTICAL",
       "VERTICAL"
      ],
@@ -7046,7 +7236,7 @@
          0
         ],
         [
-         19.8994,
+         19.9115,
          0
         ]
        ]
@@ -7059,7 +7249,7 @@
          10.4856
         ],
         [
-         19.8994,
+         19.9115,
          10.4856
         ]
        ]
@@ -7072,7 +7262,7 @@
          20.1181
         ],
         [
-         19.8994,
+         19.9115,
          20.1181
         ]
        ]
@@ -7081,12 +7271,30 @@
        "kind": "line",
        "points": [
         [
-         19.8994,
+         19.9115,
          -4.7273
         ],
         [
-         19.8994,
+         19.9115,
          25.2618
+        ]
+       ]
+      },
+      {
+       "kind": "point",
+       "points": [
+        [
+         19.9115,
+         0
+        ]
+       ]
+      },
+      {
+       "kind": "point",
+       "points": [
+        [
+         39.8231,
+         0
         ]
        ]
       }
@@ -7121,8 +7329,8 @@
     },
     "measure": null
    },
-   "t": 160729,
-   "te": 160729
+   "t": 172402,
+   "te": 172402
   },
   {
    "step": 39,
@@ -7132,7 +7340,7 @@
     "ms": 500
    },
    "ok": true,
-   "ti": 160729,
+   "ti": 172402,
    "state": {
     "focus": {
      "kind": "none"
@@ -7223,17 +7431,22 @@
       "line",
       "line",
       "line",
-      "line"
+      "line",
+      "point",
+      "point"
      ],
      "constraints": [
       "COINCIDENT",
       "COINCIDENT",
       "COINCIDENT",
       "COINCIDENT",
+      "COINCIDENT",
       "HORIZONTAL",
       "HORIZONTAL",
       "HORIZONTAL",
+      "MIDPOINT",
       "PERPENDICULAR",
+      "VERTICAL",
       "VERTICAL",
       "VERTICAL"
      ],
@@ -7247,7 +7460,7 @@
          0
         ],
         [
-         19.8994,
+         19.9115,
          0
         ]
        ]
@@ -7260,7 +7473,7 @@
          10.4856
         ],
         [
-         19.8994,
+         19.9115,
          10.4856
         ]
        ]
@@ -7273,7 +7486,7 @@
          20.1181
         ],
         [
-         19.8994,
+         19.9115,
          20.1181
         ]
        ]
@@ -7282,12 +7495,30 @@
        "kind": "line",
        "points": [
         [
-         19.8994,
+         19.9115,
          -4.7273
         ],
         [
-         19.8994,
+         19.9115,
          25.2618
+        ]
+       ]
+      },
+      {
+       "kind": "point",
+       "points": [
+        [
+         19.9115,
+         0
+        ]
+       ]
+      },
+      {
+       "kind": "point",
+       "points": [
+        [
+         39.8231,
+         0
         ]
        ]
       }
@@ -7322,8 +7553,8 @@
     },
     "measure": null
    },
-   "t": 163039,
-   "te": 163039
+   "t": 174746,
+   "te": 174746
   },
   {
    "step": 40,
@@ -7332,7 +7563,16 @@
     "key": "ctrl+z"
    },
    "ok": true,
-   "ti": 163039,
+   "ti": 174746,
+   "pointer": {
+    "at": [
+     1171,
+     551
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 174749,
    "state": {
     "focus": {
      "kind": "none"
@@ -7423,7 +7663,8 @@
       "line",
       "line",
       "line",
-      "line"
+      "line",
+      "point"
      ],
      "constraints": [
       "COINCIDENT",
@@ -7432,7 +7673,9 @@
       "HORIZONTAL",
       "HORIZONTAL",
       "HORIZONTAL",
+      "MIDPOINT",
       "PERPENDICULAR",
+      "VERTICAL",
       "VERTICAL",
       "VERTICAL"
      ],
@@ -7459,7 +7702,7 @@
          10.4856
         ],
         [
-         19.8994,
+         19.9115,
          10.4856
         ]
        ]
@@ -7472,7 +7715,7 @@
          20.1181
         ],
         [
-         19.8994,
+         19.9115,
          20.1181
         ]
        ]
@@ -7481,12 +7724,21 @@
        "kind": "line",
        "points": [
         [
-         19.8994,
+         19.9115,
          -4.7273
         ],
         [
-         19.8994,
+         19.9115,
          25.2618
+        ]
+       ]
+      },
+      {
+       "kind": "point",
+       "points": [
+        [
+         19.9115,
+         0
         ]
        ]
       }
@@ -7521,18 +7773,8 @@
     },
     "measure": null
    },
-   "t": 167906,
-   "te": 167906,
-   "liveTiming": {
-    "tag": "trim-through-undo",
-    "t0": 1795987774602,
-    "t1": 1795987774638,
-    "n": 6,
-    "at": [
-     0,
-     0
-    ]
-   }
+   "t": 176634,
+   "te": 176634
   },
   {
    "step": 41,
@@ -7542,7 +7784,7 @@
     "ms": 1000
    },
    "ok": true,
-   "ti": 167906,
+   "ti": 176634,
    "state": {
     "focus": {
      "kind": "none"
@@ -7633,7 +7875,8 @@
       "line",
       "line",
       "line",
-      "line"
+      "line",
+      "point"
      ],
      "constraints": [
       "COINCIDENT",
@@ -7642,7 +7885,9 @@
       "HORIZONTAL",
       "HORIZONTAL",
       "HORIZONTAL",
+      "MIDPOINT",
       "PERPENDICULAR",
+      "VERTICAL",
       "VERTICAL",
       "VERTICAL"
      ],
@@ -7669,7 +7914,7 @@
          10.4856
         ],
         [
-         19.8994,
+         19.9115,
          10.4856
         ]
        ]
@@ -7682,7 +7927,7 @@
          20.1181
         ],
         [
-         19.8994,
+         19.9115,
          20.1181
         ]
        ]
@@ -7691,12 +7936,21 @@
        "kind": "line",
        "points": [
         [
-         19.8994,
+         19.9115,
          -4.7273
         ],
         [
-         19.8994,
+         19.9115,
          25.2618
+        ]
+       ]
+      },
+      {
+       "kind": "point",
+       "points": [
+        [
+         19.9115,
+         0
         ]
        ]
       }
@@ -7731,8 +7985,8 @@
     },
     "measure": null
    },
-   "t": 170707,
-   "te": 170707
+   "t": 179472,
+   "te": 179472
   },
   {
    "step": 42,
@@ -7741,8 +7995,8 @@
     "name": "undo"
    },
    "ok": true,
-   "ti": 170707,
-   "shot": "/root/live-scratch/uipshots/sk28-trim-drag-through-undo-undo.png",
+   "ti": 179472,
+   "shot": "/root/live-scratch/uipshots/st-sk28-trim-drag-through-undo-undo.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -7833,7 +8087,8 @@
       "line",
       "line",
       "line",
-      "line"
+      "line",
+      "point"
      ],
      "constraints": [
       "COINCIDENT",
@@ -7842,7 +8097,9 @@
       "HORIZONTAL",
       "HORIZONTAL",
       "HORIZONTAL",
+      "MIDPOINT",
       "PERPENDICULAR",
+      "VERTICAL",
       "VERTICAL",
       "VERTICAL"
      ],
@@ -7869,7 +8126,7 @@
          10.4856
         ],
         [
-         19.8994,
+         19.9115,
          10.4856
         ]
        ]
@@ -7882,7 +8139,7 @@
          20.1181
         ],
         [
-         19.8994,
+         19.9115,
          20.1181
         ]
        ]
@@ -7891,12 +8148,21 @@
        "kind": "line",
        "points": [
         [
-         19.8994,
+         19.9115,
          -4.7273
         ],
         [
-         19.8994,
+         19.9115,
          25.2618
+        ]
+       ]
+      },
+      {
+       "kind": "point",
+       "points": [
+        [
+         19.9115,
+         0
         ]
        ]
       }
@@ -7931,69 +8197,9 @@
     },
     "measure": null
    },
-   "t": 172735,
-   "te": 172735,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "feature-dialog-main ns-dialog-frame",
-       "text": "Sketch 1 | Sketch plane | Top plane | \u00d7 | Disable imprinting | Show constraints | Show expressions | Show errors",
-       "inputs": [
-        {
-         "l": "Disable imprinting",
-         "t": "checkbox",
-         "v": false
-        },
-        {
-         "l": "Show constraints",
-         "t": "checkbox",
-         "v": false
-        },
-        {
-         "l": "Show expressions",
-         "t": "checkbox",
-         "v": false
-        },
-        {
-         "l": "Show errors",
-         "t": "checkbox",
-         "v": true
-        }
-       ],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    }
-   ]
+   "t": 181453,
+   "te": 181453
   }
  ],
- "t0_epoch_ms": 1795987611057
+ "t0_epoch_ms": 1796878808034
 }
