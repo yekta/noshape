@@ -398,6 +398,8 @@ pub fn split_part(ev: &mut EvalCtx) -> FResult<()> {
     let mut changed = false;
     // Every target's kept pieces, named apart across the targets before they become parts (below).
     let mut kept: Vec<(BodyId, BodyKind, usize, NamedShape)> = Vec::new();
+    // A part named from outside (an import's "Blend block") names each of its pieces so (live import24-step-split-plane).
+    let mut own: Vec<(BodyId, String)> = Vec::new();
     for (tord, id) in target_ids.iter().enumerate() {
         if tool.body.as_ref() == Some(id) {
             continue;
@@ -509,6 +511,9 @@ pub fn split_part(ev: &mut EvalCtx) -> FResult<()> {
         for (j, (_, _, p)) in pieces.into_iter() {
             let bid = BodyId { feature: ev.feature, index: (tord * 64 + j) as u32 };
             ev.ctx.part_source.insert(bid.clone(), (id.clone(), true));
+            if ev.ctx.own_names.contains(id) {
+                own.push((bid.clone(), target.name.clone()));
+            }
             kept.push((bid, target.kind, target.color, p));
         }
     }
@@ -523,7 +528,13 @@ pub fn split_part(ev: &mut EvalCtx) -> FResult<()> {
         }
     }
     for (bid, kind, color, p) in kept {
-        let name = ev.ctx.alloc_part_name(kind);
+        let name = match own.iter().find(|o| o.0 == bid) {
+            Some((_, n)) => {
+                ev.ctx.own_names.insert(bid.clone());
+                n.clone()
+            }
+            None => ev.ctx.alloc_part_name(kind),
+        };
         ev.ctx.bodies.push(Arc::new(Body::new(bid, name, kind, p.shape, p.names.faces, color, ev.feature)));
     }
     if !changed {

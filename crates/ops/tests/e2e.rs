@@ -4542,6 +4542,22 @@ fn a_mesh_parts_nodes_can_be_used_in_a_sketch() {
     assert!((x2 - x).abs() < 1e-9 && (y2 - y).abs() < 1e-9);
 }
 
+/// Live import24-step-split-plane s37: an imported STEP part's pieces after a Split keep its name ("Blend block" twice).
+#[test]
+fn an_imported_parts_split_pieces_keep_its_name() {
+    let mut ctx = Ctx::new();
+    call(&mut ctx, "document_create", json!({ "path": format!("{}.noshape", scratch("split_import").display()) }));
+    let step = scratch("split_import.step");
+    std::fs::copy(concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/ui-parity/files/uip-blend-block.step"), &step).unwrap();
+    let r = call(&mut ctx, "import_files", json!({ "files": [step.to_str().unwrap()], "keep_files": false }));
+    let studio = r["tabs"].as_array().unwrap().iter().find(|t| t["kind"] == "Part Studio").unwrap()["name"].as_str().unwrap().to_string();
+    let names = |ctx: &mut Ctx| -> Vec<String> { call(ctx, "query_parts", json!({ "tab": studio }))["parts"].as_array().unwrap().iter().map(|p| p["name"].as_str().unwrap().to_string()).collect() };
+    assert_eq!(names(&mut ctx), ["Blend block"]);
+    call(&mut ctx, "feature_add", json!({ "tab": studio, "type": "cPlane", "params": { "entities": ["plane:right"], "cplaneType": "OFFSET", "offset": "20 mm" } }));
+    let f = call(&mut ctx, "feature_add", json!({ "tab": studio, "type": "splitPart", "params": { "targets": ["Blend block"], "tool": ["Plane 1"], "keepTools": true } }));
+    assert_eq!(names(&mut ctx), ["Blend block", "Blend block"], "{f}");
+}
+
 /// A mesh part (an imported STL) exports to every B-rep format as its triangles' planar faces; the writers crashed on
 /// its faces' missing surface (exchange suite, c2-hex-bookcase-derived). Parasolid, IGES and ACIS read back as one
 /// solid of the mesh's volume; STEP keeps it a tessellated solid, read back as that one part (not also a composite).
