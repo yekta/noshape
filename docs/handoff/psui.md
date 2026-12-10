@@ -33,6 +33,9 @@ docs/DECISIONS.md (read first; it wins over anything here).
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
 ## RESUME HERE 12-10 09:47 (Yekta thread; read narrowly; hand off at 180k)
+- NEXT (lead 12-10 09:53): (1) while pendA waits: docs/parity/interaction-feel.md rows marked "–" or "= to retake" on our side
+  (P0, the hover x state x context matrix): measure ours against live's cell, fix the gaps, most-used interactions first.
+  (2) once 4172cbc9 lands: re-replay fails1 + seed558 + rv565. Reports <= 5 lines.
 - CRATE TESTS ON THE MACS ONLY: `NOSHAPE_RB_HOST=ymini2 tools/tiers/rb.sh bash -c "$(cat s.sh)"` (scripts t-stack.sh = whole
   part-studio-ui lib ~30 min, t-few.sh / t-gpu.sh = named tests; Mac output files only inside the synced dir). vibex9 = app
   builds + replays only (~/bin/slot, <=3 apps, <=90 min/ticket). `git diff --name-only | xargs -r touch -c` before each run.
