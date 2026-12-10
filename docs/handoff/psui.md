@@ -32,12 +32,12 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE 12-10 15:40 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
+## RESUME HERE 12-10 15:18 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
 - QUEUED 3644e628 (6 commits, worktree psui, branch psui-dg): free rotate = per pointer move about up then the turned right
   (pref434 + vw388 to 0.0 deg; test a_diagonal_drag_turns_each_move_about_up_then_right); Insert DXF picker read as the dialog
   (dxf485 s9, qa UIS-SELECT-ITEM-ROWS); vertex double-click lights feature + sketch, a shown sketch's curve then picked keeps
   only its sketch lit (dc577, dc574); hd579 Fillet vertex raster-tie marks; mistake-extrude-remove-flipped-out mark; TICKETS.
-- NEXT (lead 15:4x): hd579-extrude app probe as soon as vibex9's replay slot frees: s22 click on edge (66, 20, 10) in Extrude's
+- NEXT (lead 15:1x): hd579-extrude app probe as soon as vibex9's replay slot frees: s22 click on edge (66, 20, 10) in Extrude's
   faces-only field: live takes the top face JKK (firm at the pixel and +-3 px, live2 face-under-edge-1210 summary.txt); ours
   takes nothing (field keeps 2 faces, New not -> Add). Our pick masks edges NO_PICK (mod.rs ~1888) and picks within a 5 px
   square (render pick_reaching): find why no face. Dump hover/pick at s22.
