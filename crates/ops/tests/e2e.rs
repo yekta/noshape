@@ -13502,6 +13502,33 @@ fn a_chamfer_inserted_before_a_feature_pattern_rebuilds_it() {
     assert!((num(&mass["volume"]) - 29505.03).abs() < 0.01 && (num(&mass["surface_area"]) - 30273.90).abs() < 0.01, "{mass}");
 }
 
+/// Mirror of a part through the dialog's editing logic (live core/mirror-dialog-op-1210, batch 588): a copy that
+/// overlaps or touches the part turns New into Add with the part as the merge scope (one part); a clear copy stays
+/// New (two parts).
+#[test]
+fn a_part_mirror_adds_when_its_copy_overlaps_or_touches_and_stays_new_when_clear() {
+    for (name, a, b, op, parts, volume) in [
+        ("overlap", [-5.0, 0.0], [15.0, 20.0], "ADD", 1, 6000.0),
+        ("abut", [0.0, 0.0], [40.0, 30.0], "ADD", 1, 24000.0),
+        ("clear", [10.0, 0.0], [30.0, 20.0], "NEW", 2, 8000.0),
+    ] {
+        let mut ctx = Ctx::new();
+        let path = scratch(&format!("mirror-op-{name}"));
+        let _ = std::fs::remove_file(format!("{}.noshape", path.display()));
+        call(&mut ctx, "document_create", json!({ "path": path.to_str().unwrap() }));
+        let part = top_block(&mut ctx, a, b, "10 mm");
+        let m = call(&mut ctx, "feature_add", json!({ "type": "mirror", "params": { "patternType": "PART", "entities": [part.clone()], "mirrorPlane": ["plane:right"] } }));
+        assert_eq!(m["feature_status"]["status"], "Ok", "{name}: {m}");
+        let p = &call(&mut ctx, "feature_get", json!({ "feature": "Mirror 1" }))["params"];
+        assert_eq!(p["operationType"], op, "{name}: {p}");
+        let scope = p["booleanScope"].as_array().map_or(0, Vec::len);
+        assert_eq!(scope, usize::from(op == "ADD"), "{name}: the part is the merge scope: {p}");
+        assert_eq!(call(&mut ctx, "query_parts", json!({}))["parts"].as_array().unwrap().len(), parts, "{name}");
+        let mass = call(&mut ctx, "query_mass_properties", json!({}));
+        assert!((num(&mass["volume"]) - volume).abs() < 1e-3, "{name}: {mass}");
+    }
+}
+
 /// A New block on Top from `a` to `b`, `depth` high; returns its part id.
 fn top_block(ctx: &mut Ctx, a: [f64; 2], b: [f64; 2], depth: &str) -> Value {
     let sk = call(ctx, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].clone();
