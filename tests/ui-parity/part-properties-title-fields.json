@@ -1,0 +1,155 @@
+{
+ "name": "part-properties-title-fields",
+ "about": "block: right-click Part 1 › Properties…; type into Category, Revision, Vendor, Project, Product line, Title 1–3; open State ▾; Close without saving (ends after the typing: State * is not a field the runner finds)",
+ "area": "part-studio",
+ "source": "live2 12-10 coverage gaps batch 3",
+ "start": "block",
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Properties…"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Category"
+   }
+  },
+  {
+   "do": "type",
+   "text": "C1"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Revision"
+   }
+  },
+  {
+   "do": "type",
+   "text": "A"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Vendor"
+   }
+  },
+  {
+   "do": "type",
+   "text": "V1"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Project"
+   }
+  },
+  {
+   "do": "type",
+   "text": "P1"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Product line"
+   }
+  },
+  {
+   "do": "type",
+   "text": "L1"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Title 1"
+   }
+  },
+  {
+   "do": "type",
+   "text": "T1"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Title 2"
+   }
+  },
+  {
+   "do": "type",
+   "text": "T2"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Title 3"
+   }
+  },
+  {
+   "do": "type",
+   "text": "T3"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "typed"
+  }
+ ]
+}
