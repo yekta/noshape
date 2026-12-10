@@ -32,31 +32,33 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE 12-10 19:26 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
-- QUEUED 889252a8 (worktree psui, branch psui-dg, 3 commits): Insert DXF or DWG picker notes itself as live's feature dialog
-  (select_item.rs: Drawing2d like titled Image; qa's sketch-insert-dxf-select-row s7, TICKETS row by qa a7ebc7f6: tick it once
-  the take matches); Zoom to selection from a feature / part menu keeps the selection (mod.rs); Properties' greyed Category box
-  marked field:Category (app-core properties_dialog.rs); Edit appearance for a part selects it while open (appearance.rs; test
-  a_parts_appearance_editor_selects_the_part_while_open); test an_edge_click_on_a_held_face_under_the_preview_takes_the_face_out
-  (two-blocks; passes without a fix). Landed: hd579 fix e01d4a73, hd569 seeds, rv565 seeds beae7e00, TICKETS 01937b3d.
-- RUNNING: unit psui-replay-fx-1924 (/root/psui-scratch/after-land.sh: waits for "Edit appearance for a part selects the part"
-  on main and for replay-g3 to end, then replay-unit.sh fx fix1@main b58@main rv565@main; log /root/psui-scratch/replay-fx.log,
-  grep "differs|^score|R120|REPLAY-DONE"). fix1 = the 5 gap-batch-3 diffs + sketch-insert-dxf-select-row; b58 = live2 gap
-  batches 5-8 Part Studio takes (18; the 5 sketch-* ones are skasm's); rv565 x18 (set-block s21 stays red: core
-  MERGED-FACE-HISTORY). Unit psui-replay-g3-1751 part ver2 (dxf485, pref434 x11, dc574, dc577, DXF baseline) also running.
-- g3 results (main e01d4a73): 4/13 (feature-menu clear/create drawing, toast-queue retake, hd569-size, -restore-fit match).
-  hd579-extrude-field/-nofield s21: parts 3 vs 4 right after the 2nd face click, next state matches: debug-build regen timing.
-- OPEN hd579-extrude-*-measure s25: Extrude 1 mm New holding Part 1 (15,30,20) + Part 2 (72,12,10) faces; click edge (66,20,10)
-  (Part 2's back top edge, under the preview): live hovers JKK and takes it out (op back to Add); ours does nothing. Not the
-  end cap (over_preview_end_cap false even at a face centre in tests). The take opens Extrude with face+edge+vertex preselected
-  and Measure open: reproduce that preselection in the two-blocks test (hover_matrix_tests.rs) to find the pick path.
-- hd569-depth / -restore: live2 retakes requested (REQUESTS.md psui 12-10 19:13; depth changed with no recorded step).
-- sketch-hover-construction/-dimension s11, -spline s18, -face s6: sketch inference, routed to skasm via lead (walk f5ec7353).
-- WAITING ON LIVE2: ec499 integer range; sel27 order; Max dist tie; Properties "Description". OPEN: import24-stl,
-  rc215-clear / ahc68-bnd-v, ahc68-loft-below.
-- CRATE TESTS ON THE MACS ONLY: `NOSHAPE_RB_HOST=ymini2 tools/tiers/rb.sh bash -c "$(cat s.sh)"` (scripts in /root/psui-scratch;
-  grep -v "noshape-kernel@"; results via grep "^test |test result|panicked", the cocoa warnings swamp tails). vibex9 = app
-  builds + replays only. `git diff --name-only | xargs -r touch -c` before each run.
+## RESUME HERE 12-10 22:41 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
+NEXT (lead 22:42, P0 hover parity): live hd579-extrude-field-measure s25 lights Part 2's top (JKK) when the pointer is on
+the preview's end cap just past that held face's back edge; ours lights nothing. The click side landed (02298766,
+mod.rs click chain: `on_cap` now blocks `before_held_face_near` only where `before_held_face_under` hits). Hover:
+`apply_hover_pick` (mod.rs ~2232) filters the id to None when `over_preview_end_cap` and never uses
+`before_held_face_near` (nor for the s23 side-face case). Give hover the same rule: own-geometry / cap pick, face not
+under, held face within 5 px -> light that face (its pick id via `built.picks.ids_for`). Test: extend
+hover_matrix_tests `an_edge_click_on_a_held_face_under_the_preview_takes_the_face_out` (band pixel = edge - (0,2)
+asserts cap && !under) with `m.view.hover == held face` before the click. Mac: hover_matrix:: (259 tests, ~14 min).
+Landed today: 5e6bbf07 DXF picker, 32a017ab Zoom-to-selection + Category, 4fc84b73 appearance selects part,
+fb0ad9e2 dc574 (double-clicked face's sketch drawn through only until a pick). QUEUED 02298766 (hd579 s25 end cap).
+Replays (vibex9, log files; waits in a turn die at server restarts, re-attach by log):
+- fx: /root/psui-scratch/replay-fx.log, main 4fc84b73 (no dc574/hd579 fixes). fix1 + b58 done, rv565 waiting a
+  slot at 22:32. Diffs so far (fix each or mark):
+  hd579 measure x2 s25 (fixed by 02298766); sketch-insert-dxf-select-row s13 .sketch.entities[0] live circle / ours
+  arc (DXF s7 now passes: tick qa's TICKETS row); dc574 s6 .measure live null / ours Area readout (NEW: a face
+  double-click opens a Measure readout? check main since g3); chamfer-face-menu-chamfer-fillet s1 and
+  fillet-edge-menu-confirm s3 field text live "2 mm" / ours "5 mm" (default distance remembered?);
+  edit-curve-details-degree-points-spans s14 field:Degree not shown (ui_script::mark); face-selected-empty-menu-rows
+  s14 selection 1/0; graphics-menu-dialog-rows s40 fields[0] label (Export dialog vs Angular deviation);
+  massprops-boxes-measure-fields s6 checkbox:Mass not shown; material-library-property-fields s12 field:Poisson's
+  ratio not shown; vertex-menu-dialog-rows s15 Extrude row related live true.
+- systemd unit psui-dc574-replay2: after fx REPLAY-DONE and "end cap just past a held face" on main, replays
+  list-dc574 (dc574 + hd579 x4) -> /root/psui-scratch/replay-dc574.log.
+- systemd unit psui-hd569-replay: after replay-dc574 done and live2's "Hole depth and restore retaken" (1e64d2f0) on
+  main, replays hd569-depth/-restore -> replay-hd569.log.
+Open: skasm owns the sketch-hover takes (walk f5ec7353); core owns rv565-set-block s21 (MERGED-FACE-HISTORY row).
 
 ## RESUME HERE 12-09 12:30 (Yekta thread; land.sh --status once; fix forward from worktree psui, branch psui-dg)
 - QUEUED (one result, worktree psui): 626d2248 (B549/B552 tests) + 02a0e8e0 (vs418: a Length cell's unitless expression
