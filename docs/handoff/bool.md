@@ -4,7 +4,31 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-10 06:46 UTC.
 
-## RESUME HERE (12-10 16:4x UTC)
+## RESUME HERE (12-10 19:1x UTC): cli-fillet2-segv P0 FIXED, next: gate + land
+- ROOT CAUSE: a3be157c1a (commit 5 of the Shell stack) does not break Shell 3's builder. It makes cli-fillet2-segv's
+  Shell 2 (19.9 mm, faces on 2 parts) go Error -> Ok by shaving slivers: part B 44489.7743 -> 44488.7888 mm3, 16 -> 43
+  faces; part A -0.0002 mm3. Shell 3 then gets that part and fails. LIVE (live2, live/bool/fillet2-segv-1210/
+  RESULTS.md, STEP imports): Shell 2 ERROR (both parts, and each alone); Shell 3 on v0.4.92's input Ok, 17146.7383 mm3.
+  So the NO-GO was real.
+- FIX: 46a248d0a9 on branch bool-fs-fix (pushed; worktree bool-gpf, on top of 4ec9bec10e = stack + gpf). shell_part
+  (model-core detail.rs) gets removes_a_cavity: inward, faces removed, under 1% of the part gone -> cut(part, result)
+  and some piece must lie > 0.99 t from the kept faces (a cavity bounded by the offsets), else "Could not shell part
+  with selections.". Pin: kernel_robustness::fillet2_segv_shell2_fails_and_shell3_shells_as_live (exact .bin inputs
+  in crates/model/tests/data/fillet2-segv-shell2-part-{a,b}.bin; Shell 2 Err on each part, Shell 3 17146.7383 +-0.01)
+  passes with shell_walls_past_half_the_part_as_live (1765 cube, 19.9 mm keeps its 0.804 mm3 pocket: 19.9 mm away).
+  In-doc on vibex9 (release CLI, guard + full stack): Shell 2 Error, Shell 3 Ok, Fillet 5 Ok (= v0.4.92 = live).
+- NEXT: (1) noshape-kernel + noshape-brep + model crate tests on ymini2 (user: Mac slot free); (2) the split gate
+  on vibe2 with gate.sh <sha> of the re-land stack; (3) land as revert of the revert 539d44beca (main) + the stack
+  fixes + bool-gpf (225d6d346c, 94528a4e55, 4ec9bec10e) + 46a248d0a9, rebased on main; tell qa the sha to recheck
+  cli-fillet2-segv and cli-shell-gpf.
+- STEP UNITS (live2): the km-scale STEP files were MY probe's fault (write_step_shapes(.., LengthUnit::Millimeter) on
+  metre shapes; the unit argument is the shape's own unit). The app's export passes Meter (ops/src/export.rs:1023):
+  no product bug.
+- PROBE NOTE: a text BRep dump of a Shell input is NOT faithful (Shell 3's slabs common gave 0 from the .brep, 17146.7
+  in-doc); dump with Shape::to_bin_bytes. Scripts: /root/bool-scratch/fs/ (rec.sh, probe4.sh, pin.sh, bindump.sh).
+  Cleanup: vibex9 ~/tmp/bool/fs (cli, cli-tip, docs) and ~/agents/bool-keep/fs/{rec-*,dump-tip,bin-tip,s3}.
+
+## Earlier state (12-10 16:4x UTC)
 - HOSTS: vibex8 GONE: bool gates/corpora on vibe2 (free -g >= 15 GB first; land queue there too). vibex9: crate tests
   + probes (`cd <wt> && NOSHAPE_RB_HOST=vibex9 /root/bool-scratch/rb-main.sh bash /home/ngyekta/agents/bool-keep/<s>`).
   Mac ymini: kernel/model crate tests, macOS pre-land: `NOSHAPE_RB_HOST=ymini /root/bool-scratch/rb-ymini.sh bash
