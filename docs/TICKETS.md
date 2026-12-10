@@ -597,6 +597,7 @@ Take, first differing step, live / ours. Full list: run-2148/fails.txt.
   axial in ours); msr400 s45: ours has New sketch… at row 4 (a planar face under the click?); replay queued (list menus).
   core 12-09 23:26: es233's loft is the cone now (straight guides on the cone of two coaxial circles leave it one cone face,
   r 30, 9.46°, 9554.78 mm², as live2 B568; features_a::a_loft_of_coaxial_circles_guided_along_its_cone_is_a_cone): replay s38.
+  psui 12-10 04:47: es233-loft3-face 47/47 (s38 matches). Left: msr400 s45 (fix 508d32c8cd landed after the menus replay; rechecking).
 - [ ] P2 **UNITS-414-DOC-MENU (psui)** (un414-cm-fillet-default, -decimals-measure, -inch-edit-depth, -inch-measure,
   -inch-new-extrude, -inch-sketch-dim-new, -inch-type-units, -radian-measure s1; -inch-sketch-dim-after s41; -mass-decimals,
   -mass-inch, -mass-kg s14: ours leaves the document menu ("Rename document", "Move to…", …) open where live has none, after

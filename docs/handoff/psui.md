@@ -32,58 +32,32 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE 12-10 03:20 (Yekta thread; read narrowly; hand off at 180k)
+## RESUME HERE 12-10 04:51 (Yekta thread; read narrowly; hand off at 180k)
 - CRATE TESTS ON THE MACS ONLY (lead): `NOSHAPE_RB_HOST=ymini2` (or ymini) tools/tiers/rb.sh bash -c "$(cat s.sh)";
   vibex9 = app builds + replays only. Before each run `git diff --name-only | xargs touch -c` (rb.sh keeps mtimes).
-- QUEUED f6fbbbe3 (worktree psui, branch psui-dg; folds a1abc044 = f174340d + 3bc37a56 + tarc581 + ks585): adds the
-  Line tool point light (live 587 / 590): scene `point_square_px` (8 px with no drawing tool / Tangent arc's start,
-  DRAW_POINT_SQUARE_PX 7.2 with another drawing tool), `square_point_snap` in `infer` (a point lit in the square but
-  outside the 7.5 px snap circle is snapped: infer at the point itself), sketch.rs `acquired_end_past_its_curve` (an
-  acquired end beats its curve lit past that end; walking IN along the line the line lights from 8, as live 590).
-  GPU test sketch_hover a_line_tools_point_lights_only_while_its_snap_or_alignment_takes_it (Top view; walks
-  +x/+y/diag/-x; jumps 7/8 on x, y and diagonal; clicks). Feel row added under row 116. Green on ymini2: scene 409,
-  part-studio lib 1106 (all), sketch_hover/snap/tangent 50. Fail -> fix forward.
+- QUEUED f6fbbbe3 (worktree psui, branch psui-dg; folds a1abc044 = f174340d + 3bc37a56 + tarc581 + ks585 + the Line
+  tool point light, live 587/590: scene `point_square_px` 8 / DRAW_POINT_SQUARE_PX 7.2, `square_point_snap` in `infer`,
+  sketch.rs `acquired_end_past_its_curve`; GPU test sketch_hover a_line_tools_point_lights_only_while_its_snap_or_
+  alignment_takes_it). Green on ymini2 (scene 409, part-studio 1106). Fail -> fix forward. Nothing uncommitted.
 - Test notes: activating the current tool again toggles it to Select; Escape and undo leave the tool (Select).
-  sketch_with's view is iso: view Top for screen = sketch axes. `view.hover` doesn't include ed.acquired (drawn lit
-  when nothing else is hovered, mod.rs ~1663).
-- live2 b590 (live/psui/snap-reach-1210/): Circle and Corner rectangle snap like Line (7 px square, 7/7 diag on E);
-  inward along the line the line from 8 and clicks land on the line. Covered by the above.
-- Line tool point light DONE and queued (f6fbbbe3 above); nothing uncommitted in worktree psui.
-- NEXT (lead 12-10): stale take sketch-hover-used-states: live2's sweep (REQUESTS.md:10019, live/stale-sweep-1210/
-  index.md): a dimension on a Use'd edge now errors in live; update tests/ui-parity/sketch-hover-used-states(.json,
-  live/) to live's new behaviour and match ours.
-- RUNNING: es233-loft3-face replay on vibex9 (core's cone loft landed as 12399e1ab4): /root/psui-scratch/replay-es233.log
-  (REPLAY-DONE at the end; list ~/agents/psui-keep/list-es233.txt). s38 offering Section view -> close MENUS-399-416.
-- After lands: replay vt469-value-commit-keys, B557, pref434, vs418/dg393, ad401/ad404, dc574 + dc577, hd579-* (live2's
-  takes); remembered seeds for B558 and hole452 takes; tick FIELD-ESCAPE-REVERTS-INVALID, CONSTRAINED-SURFACE-PRESELECT;
-  REQUESTS "Hole depth not remembered" -> resolved by B569.
-
-- QUEUED 244fc957 (9 commits, folds 783abd71): pref434, ARROW-DRAG-401-404, asm371, vt469 (eval_num_in names a wrong-kind
-  value "Cannot use 0 deg (angle) as length." via format_quantity_exact + ° -> " deg"; Variable cell blur), 61 take seeds
-  "remembered" (per take from live's first-open field, ~/tmp/psui/seed.py), TICKETS. Tests green (t-vt469b, t-rem logs).
-  Fail -> fix forward from worktree psui (branch psui-dg).
-- B561 (lead, after vt469): live2 field-defaults-1209: last ✓ value kept per user on the server, any doc, reload, errored
-  Draft too; restored 5/5/3 at 13:55. Ours: app-core feature_settings.json from std's REMEMBER_PREVIOUS_VALUE hints;
-  tests only_radius_and_measurement_carry… (Fillet), a_chamfer_opens_with_the_last_committed_distance,
-  a_draft_opens_with_the_last_committed_angle_even_an_errored_one (in 244fc957). REQUESTS "psui 12-09 13:57" asks live
-  which other dialogs carry (Extrude, Revolve, Shell, Thicken, patterns, Hole, Move face, Rib, Helix…): match its answer.
-- REPLAYS (units from psui-handoff = origin/main; logs /root/psui-scratch/replay-<tag>.log, REPLAY-DONE at the end):
-  - done: fp548, hos, dep1: only diffs the 12 mm/1 mm/6 deg defaults (now seeded) + the 2 vt469 (fixed above).
-  - running: p0 (sel, ex538, b545), dep (dep2, dragf, msa), b558 (15 takes of live fab38179 staged in vibex9
-    ~/tmp/psui/b558x, list-b558: 7 ms558 arc picks + 8 retaken presel takes). fab38179 not on main yet.
-  - menus: unit psui-replay-menus-1444 (replay-unit-psui.sh, worktree psui): list-menus (es233-loft3-face, msr400-sphere-revolve,
-    rh439 x2, vt469 x2), log replay-menus.log.
-- B558: GPU test feel_tests a_small_arc_picks_its_midpoint_or_end_until_zoomed_in (UNCOMMITTED in worktree psui; live's
-  camera + mm/px, our pointer at live's clicks): all match but 252 deg (ours vertex, live midpoint). Live's vertex at
-  1107.66 px: pointer px 1101 misses, 1102 takes it = ~6 px across (a 1 px point in the ±5 square); ours ~8 (builder.rs
-  vertex PointSprite size 6 + PICK_RADIUS 5) = interaction-feel "7 across / 9 diag". Lead 15:4x: wait for live2's sweep
-  (REQUESTS "model vertex pick reach, sub-pixel"), change once on it; then commit the test.
-- MENUS-399-416: es233 s38: live's Section view… on fillet cylinders, both lofts (loft3 is a guided, bulging loft: not a
-  cone), none on spline extrude / Chamfer cone / sweep / torus / spline revolve / sphere; REQUESTS asks live the surface
-  types. msr400 s45: our sphere isn't planar (frame_of_ref = face_plane), so ours' New sketch… comes from another target
-  under the click: read the menus replay.
-- FIELD-ESCAPE-REVERTS-INVALID (rh439): fixed 12-07 (93a8325b); tick after the menus replay.
-- AFTER LANDS, replay: B557 (628cdf74 not on main yet, list-b557.txt), pref434 x11, vs418/dg393, ad401/ad404 x4.
+  sketch_with's view is iso: view Top for screen = sketch axes. `view.hover` doesn't include ed.acquired.
+- es233-loft3-face replayed 47/47 (s38 Section view… matches). MENUS-399-416: only msr400 s45 left; its fix 508d32c8cd
+  landed 18:17, after the 16:16 menus replay: the pend replay below rechecks it -> close the ticket if it matches.
+- RUNNING: replay `pend` on vibex9 (worktree psui = f6fbbbe3): lists pendA (msr400, vt469 x6, pref434 x11, B557 x10)
+  and pendB (vs418 x12, dg393 x7, ad401/ad404 x10, hd579 x8, dc574, dc577) in ~/agents/psui-keep/list-pend?.txt; log
+  /root/psui-scratch/replay-pend.log (REPLAY-DONE at the end). Then fix diffs (P0 feel first); tick VARIABLES-418,
+  FOCUS-393-419, VIEW-PREFS-434, ARROW-DRAG-401-404, FIELD-ESCAPE-REVERTS-INVALID where they match.
+- WAITING live2 (REQUESTS "psui 12-10 04:50", files live/psui/used-mid-1210/): stale take sketch-hover-used-states.
+  Same runtime, but at the Use'd edge's middle (20,0,10) the dimension tool took IK (line) on 11-28 and JHV (the model
+  edge's midpoint) on 12-10; Select takes IK both times. Asked: (1) a sub-pixel offset probe (dimension / Line / Select,
+  3 repeats); (2) a re-record with the dimension click at (12,0,10). Then: replace tests/ui-parity/live/
+  sketch-hover-used-states.json (and the scenario's step 32) with the re-record; match ours to the probe's priority.
+- B561 (lead): REQUESTS "psui 12-09 13:57" asks live which other dialogs keep the last ✓ value (Extrude, Revolve, Shell,
+  Thicken, patterns, Hole, Move face, Rib, Helix…): match its answer (ours: app-core feature_settings.json).
+- B558 (small arc midpoint vs end, ours ~8 px across a model vertex, live ~6): wait for live2's sweep (REQUESTS "model
+  vertex pick reach, sub-pixel"), change once on it (builder.rs vertex PointSprite 6 + PICK_RADIUS 5).
+- Later: remembered seeds for B558 and hole452 takes; tick CONSTRAINED-SURFACE-PRESELECT; REQUESTS "Hole depth not
+  remembered" -> resolved by B569.
 
 ## RESUME HERE 12-09 12:30 (Yekta thread; land.sh --status once; fix forward from worktree psui, branch psui-dg)
 - QUEUED (one result, worktree psui): 626d2248 (B549/B552 tests) + 02a0e8e0 (vs418: a Length cell's unitless expression
