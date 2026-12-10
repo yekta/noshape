@@ -4,6 +4,22 @@
  "area": "part-studio",
  "source": "live batch 579 (lead 12-09 21:45: hover look inside a feature dialog, field focused or not, Measure panel open or not)",
  "start": "block",
+ "live_defects": [
+  {
+   "steps": [
+    [
+     23,
+     35
+    ]
+   ],
+   "keys": [
+    "dialog.fields.0.items",
+    "selection.count",
+    "selection.items"
+   ],
+   "why": "raster tie: the vertex's pixel lies where Fillet 1's x and y edges meet; live took JHt (the y edge), ours the x edge picked before (live2 face-under-edge-1210: JHt at the pixel, JHl 3 px right). Later states hold that pick."
+  }
+ ],
  "steps": [
   {
    "do": "key",
