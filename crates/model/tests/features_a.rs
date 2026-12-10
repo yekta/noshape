@@ -3111,7 +3111,7 @@ fn hole_table_groups_holes_per_part() {
     assert_eq!(rows, [("A".into(), "⌀5 mm ↧ 5 mm".into(), "118 deg".into(), "2".into()), ("B".into(), "⌀3 mm THRU".into(), "".into(), "1".into())]);
 }
 
-/// Live L49/L50: Tapped M6 × 1.00, Blind. A new size gives Tap clearance 0;
+/// Live L49/L50: Tapped M6 × 1.00, Blind. A new size gives Tap clearance 0 (Depth = Tapped depth);
 /// Depth 20 → clearance 15; clearance 2 → Tapped depth 18; Depth 25 →
 /// clearance 7; Depth 8 → Tapped depth 1.
 #[test]
@@ -3145,6 +3145,30 @@ fn tapped_hole_depths_stay_linked_as_live() {
     assert_eq!(step(&mut v, "tapClearance", "2"), [("tappedDepthV3".to_string(), "18 mm".to_string())]);
     assert_eq!(step(&mut v, "holeDepthV3", "25 mm"), [("tapClearance".to_string(), "7".to_string())]);
     assert_eq!(step(&mut v, "holeDepthV3", "8 mm"), [("tappedDepthV3".to_string(), "1 mm".to_string())]);
+}
+
+/// Live hole17-metric-tapped-m6-ok: Drilled → the remembered Tapped M5 × 0.80 with Depth 12 and Tapped depth 2.92
+/// keeps both and makes the clearance 11.35; M6 × 1.00 makes it 9.08.
+#[test]
+fn a_new_tap_size_rederives_the_clearance_as_live() {
+    use noshape_model::features::hole_tables::link_tapped_depths;
+    let units = UnitPrefs::default();
+    let mut v = ParamValues::default();
+    v.set("unitsSystem", ParamValue::Enum("METRIC".into()));
+    v.set("styleV2", ParamValue::Enum("SIMPLE".into()));
+    v.set("endStyleV2", ParamValue::Enum("BLIND".into()));
+    v.set("isoHoleTableEx", ParamValue::Lookup(vec!["Tapped".into(), "Straight tap".into(), "M5".into(), "0.80 mm (Coarse)".into()]));
+    v.set("holeDepthV3", ParamValue::Expr(ExprValue::new("12 mm")));
+    v.set("tappedDepthV3", ParamValue::Expr(ExprValue::new("2.92 mm")));
+    v.set("tapClearance", ParamValue::Expr(ExprValue::new("0")));
+    let texts = |out: Vec<(&'static str, ParamValue)>| -> Vec<(String, String)> { out.into_iter().map(|(k, p)| (k.to_string(), match &p { ParamValue::Expr(e) => e.text.clone(), _ => String::new() })).collect() };
+    let prev = v.clone();
+    v.set("showTappedDepth", ParamValue::Bool(true));
+    assert_eq!(texts(link_tapped_depths(&prev, &v, &units)), [("tapClearance".to_string(), "11.35".to_string())]);
+    v.set("tapClearance", ParamValue::Expr(ExprValue::new("11.35")));
+    let prev = v.clone();
+    v.set("isoHoleTableEx", ParamValue::Lookup(vec!["Tapped".into(), "Straight tap".into(), "M6".into(), "1.00 mm (Coarse)".into()]));
+    assert_eq!(texts(link_tapped_depths(&prev, &v, &units)), [("tapClearance".to_string(), "9.08".to_string())]);
 }
 
 /// Live L52: Drilled 1/4 with Diameter 0.3 in reads "Parameters have been

@@ -632,8 +632,7 @@ pub fn apply_table_to_params(params: &mut ParamValues) -> bool {
 /// thread auto-sizing). Returns the default path for that size.
 /// Onshape's hole edit logic for a blind tapped hole (live L49/L50): Depth,
 /// Tapped depth and Tap clearance stay linked, Depth = Tapped depth + Tap
-/// clearance × pitch. A new size sets the clearance to 0 (Depth = Tapped
-/// depth); a new Depth moves the clearance (or the tapped depth when the
+/// clearance × pitch. A new size re-derives the clearance; a new Depth moves the clearance (or the tapped depth when the
 /// Depth is less than it); a new clearance moves the tapped depth; a new
 /// tapped depth moves the Depth. Returns the parameters to change.
 pub fn link_tapped_depths(prev: &ParamValues, now: &ParamValues, units: &noshape_units::UnitPrefs) -> Vec<(&'static str, ParamValue)> {
@@ -656,15 +655,19 @@ pub fn link_tapped_depths(prev: &ParamValues, now: &ParamValues, units: &noshape
     let len = |m: f64| ParamValue::Expr(ExprValue::new(noshape_units::format_quantity(Quantity::new(m.max(0.0), Dim::LENGTH), units)));
     let count = |c: f64| ParamValue::Expr(ExprValue::new(noshape_units::format_number(c.max(0.0), 6)));
     let close = |a: f64, b: f64| (a - b).abs() < 1e-9;
-    if prev.lookup(pid) != now.lookup(pid) {
-        let mut out = Vec::new();
-        if !close(clear, 0.0) {
-            out.push(("tapClearance", count(0.0)));
+    // A new size, standard or hole type keeps Depth and Tapped depth and re-derives the clearance with the new pitch
+    // (live hole17-metric-tapped-m6-ok: 12 mm, 2.92 mm → 11.35 at M5, 9.08 at M6); a Depth above the tapped one
+    // follows it with clearance 0.
+    if prev.lookup(pid) != now.lookup(pid) || hole_table_param(prev).0 != pid || !prev.bool("showTappedDepth") {
+        if depth < tapped {
+            let mut out = vec![("holeDepthV3", len(tapped))];
+            if !close(clear, 0.0) {
+                out.push(("tapClearance", count(0.0)));
+            }
+            return out;
         }
-        if !close(depth, tapped) {
-            out.push(("holeDepthV3", len(tapped)));
-        }
-        return out;
+        let c = (depth - tapped) / pitch;
+        return if close(clear, c) { Vec::new() } else { vec![("tapClearance", count(c))] };
     }
     // std hole.fs adjustDepthAndThreadParameters: of the two fields the
     // user isn't editing, the later one in (Depth, Tapped depth, Tap
