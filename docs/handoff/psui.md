@@ -32,31 +32,30 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE 12-10 23:07 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
-QUEUED 4b7e7447 (23:3x, Mac-tested): hover job 6502e0bc (s25 click + hover light) + the two commits below. NEXT: the other
-fx diffs below while live2 records the DXF re-click; qa re-verifies MISSING-SEL's 8 docs on the first green.
-Worktree psui, on top of it, NOT landed yet (Mac run b3807 started 23:0x: clippy model-core/ops/part-studio-ui/noshape,
-ops missing + saved_references, model missing, psui feedback_feel/missing/warning_badge, app ui_script::tests):
-- 3a807fa0 fx fixes: app ui_script control_name maps {"checkbox":"Mass"/"Center of mass"/"Mass moments of inertia…"} to
-  checkbox:Override/#1/#2 (live2 recorder 12-10); material Library property values marked field:<label>; read-only
-  dialog values marked by script_field_name (edit-curve Degree); takes seeded "remembered": chamfer width 2 mm + fillet
-  radius 2 mm (chamfer-face-menu-chamfer-fillet, fillet-edge-menu-confirm), offsetSurface 3 mm (rv565-orig-block s51).
-- fa8811a3 MISSING-SEL-5FE94220 (P1, qa reopened 9b5b3be0; live2 live/qa/missing-sel-1210): regen no longer turns an
-  Ok feature with lost picks into Warning (status Ok, missing count kept); row tooltip for Ok+missing "<name>\n1 missing
-  selection" (part_studio mod.rs regen_msg); ops studio::missing_reference: an edge/vertex beside a deleted plain-id
-  feature's face is gone -> chip "Missing Edge". T1s: saved_references (fixture cli-chamfer-hang-pre: Fillets 1, 4 Ok,
-  1 missing each, refs gone), e2e a_feature_that_keeps_one_of_its_picks_stays_ok (11980 mm3), feedback_feel row -> Ok.
-  Land both with land.sh when the Mac run is green; tell the lead + qa (ticket row is qa's now).
-fx replay DONE 23:02 (/root/psui-scratch/replay-fx.log, main 4fc84b73). Open diffs not fixed above:
-  sketch-insert-dxf-select-row s13 entities[0] circle/arc; dc574 s6 .measure (re-check in replay-dc574 after 6502e0bc);
-  graphics-menu-dialog-rows s40 fields[0] label; vertex-menu-dialog-rows s15 Extrude row related; face-selected-empty-
-  menu-rows s14 (live: clicking the selected face right after Export DXF closes keeps it selected; ours toggles it off;
-  lead 23:3x: live2 records it, REQUESTS "psui 12-10 23:14" -> live/psui/dxf-reclick-1210/; don't dig live yourself); rv565-more-set-block s21 chip "Face of Extrude 1"/ours
-  "Face of Move face 1"; rv565-restore-block s77 field state error/ok; rv565-set-block s25 rows[2].related (core owns
-  set-block); rv565-set-sketch s59 selection 1/0. DXF s7 passes: tick qa's TICKETS DXF row.
-Units (local systemd): psui-dc574-replay2 (after "a click on the preview's end cap just past a held face" on main ->
-  replay-dc574.log: dc574 + hd579 x4), then psui-hd569-replay (live2 1e64d2f0 -> replay-hd569.log).
-Open: skasm owns the sketch-hover takes (walk f5ec7353); core owns rv565-set-block (MERGED-FACE-HISTORY row).
+## RESUME HERE 12-10 23:39 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
+QUEUED 2bd4cc3a (worktree psui, 4 commits, folds 4b7e7447): hover light s25 + fx fixes + MISSING-SEL (Ok with lost
+picks, "Missing Edge"; qa re-verifies its 8 docs on the first green) + cb351ce7: a face Move face moved reads its
+creator (labeler, test a_moved_face_reads_its_creator; rv565-more-set-block s21), Face blend "Cannot attach blended
+face" marks side1+side2 (detail_a.rs, features_c face_blend_variants_as_live; rv565-restore-block s77),
+graphics-menu-dialog-rows seeded remembered STL export Resolution Custom (s40). All Mac-tested.
+NEXT:
+- rv565-set-sketch s59 (open): in Sketch 2 on Top over Sketch 1 (its corner filleted 3.3 mm), Sketch fillet's corner
+  click gives "Cannot add sketch fillet." (ours, replay d120-rv565 on vibex9) where live picks the corner; Sketch 2's
+  geometry = live's. Cause not found: scene sketch_mode.rs corner_click -> fillet_corner(pid, r) fails. WIP GPUI test
+  /root/psui-scratch/skf-second-sketch-wip.patch reproduces the message, but its Line-drawn Sketch 2 lands in another
+  frame with ref points to Sketch 1 (harness unfaithful; corner-rect clicks didn't pick in Sketch 1). Try a JSON start
+  doc (Sketch 1 rect, fillet via ops) or the app on vibex9.
+- dc574-dbl-selected-unselected s6: ours keeps Area 1200 readout after a dblclick deselects (live null). Read ours
+  from vibex9 ~/tmp/psui/d120-dc574 (replay-dc574.log) when it ends; readout built in menus.rs selection_readout.
+- After 2bd4cc3a lands: rerun hd579 x4 (the running dc574 unit built main 23:17 without the s25 hover light).
+Asked live2 (REQUESTS, don't dig live yourself): face-selected-empty s14 re-click after Export DXF (23:14,
+  live/psui/dxf-reclick-1210/); DXF ARC 0-180 inserted as circle? (23:23, sketch-insert-dxf-select-row s13,
+  dxf-arc-1210/); Escape and Show dimensions (23:25, vertex-menu-dialog-rows s15, showdims-esc-1210/: ours hides on
+  Esc -> rows unlit, mod.rs hide_dimensions in the Escape chain).
+TICKETS DXF row (insert picker, qa's to verify): the fx replay passed s7; s13 waits on live2's DXF arc answer.
+Units (local systemd): psui-dc574-replay2 (running: dc574 + hd579 x4 -> replay-dc574.log), then psui-hd569-replay
+  (live2 1e64d2f0 -> replay-hd569.log).
+Open: skasm owns the sketch-hover takes (walk f5ec7353); core owns rv565-set-block s25 (MERGED-FACE-HISTORY row).
 
 ## RESUME HERE 12-09 12:30 (Yekta thread; land.sh --status once; fix forward from worktree psui, branch psui-dg)
 - QUEUED (one result, worktree psui): 626d2248 (B549/B552 tests) + 02a0e8e0 (vs418: a Length cell's unitless expression
