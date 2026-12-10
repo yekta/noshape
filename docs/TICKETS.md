@@ -4,6 +4,13 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## core 12-10 22:43: cov2's Offset curve euclidean round extend trim fails where live is OK; owner core
+
+- [ ] P2 **OFFSET-CURVE-ROUND-EXTEND-TRIM (core)**: c2-cov2-curves-project-bridge-fit-offset-helix feature 20 "Offset curve
+  euclidean round extend trim" (offsetCurveOnFace) is ERROR "Geometry operation failed: invalid input: arc through 3 points
+  failed (collinear points?)", live OK (8 parts, live 9). Already so before core's Fit spline fix (same error with the old
+  spline through edges); the doc's next difference once Fit spline edges approximate matches (20/29).
+
 ## bool 12-10 20:44: the Shell stack's disc-with-a-boss Shell is 177 faces on CI's macOS / Windows, 28 on Linux and ymini; owner bool (lead 12-10)
 - [ ] P1 **SHELL-DISC-BOSS-CI-MAC-WIN (bool)**: e2e shell_of_a_disc_with_a_boss_and_a_block_fills_its_corners_on_both_booleans
   (sweep seed 117), the Shell stack's version (live: 4278.1381 mm3, 28 faces). ci.yml's Test jobs check out the tag
