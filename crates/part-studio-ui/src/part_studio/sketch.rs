@@ -1158,6 +1158,30 @@ impl PartStudioView {
     /// taken over the circle under the pointer), and so does a pick of something else with an entity in reach (the
     /// GPU's pick of a line is narrower than live's 3 mm hit in sketch-offset), so what lights is what a click acts on.
     fn sketch_hover_id(&self, id: Option<u32>, cx: &App) -> Option<u32> {
+        let got = self.sketch_hover_pick(id, cx);
+        self.acquired_end_past_its_curve(got, cx).or(got)
+    }
+
+    /// A drawing tool's acquired end in place of its curve lit past that end (live 587: walking out 8 px from a line's
+    /// end along it, the end stays lit, not the line).
+    fn acquired_end_past_its_curve(&self, got: Option<u32>, cx: &App) -> Option<u32> {
+        let ed = self.sketch.as_ref().filter(|ed| ed.tool.draws())?;
+        let a = ed.acquired?;
+        let built = self.built.as_ref()?;
+        let Some(Reference::SketchEntity { sketch, entity }) = got.and_then(|i| built.picks.get(i)).map(|t| &t.reference) else { return None };
+        let d = self.sketch_data(cx).filter(|_| *sketch == ed.feature)?;
+        let e = noshape_sketch::EntityId(*entity);
+        let (s, t) = d.sketch.endpoints(e)?;
+        let q = d.sketch.point(a).filter(|_| a == s || a == t)?;
+        let vp = self.viewport.read(cx);
+        let (o, dir) = vp.ray(vp.pointer_position());
+        let p = ed.plane_point(o, dir)?;
+        let (at, _) = d.sketch.closest_point(e, p)?;
+        (at.distance(q) <= ed.world_per_px * 1e-3).then(|| built.picks.ids_for(&Reference::SketchEntity { sketch: ed.feature, entity: a.0 }).first().copied()).flatten()
+    }
+
+    /// [`Self::sketch_hover_id`] before an acquired end takes over its curve.
+    fn sketch_hover_pick(&self, id: Option<u32>, cx: &App) -> Option<u32> {
         let ed = self.sketch.as_ref()?;
         let built = self.built.as_ref()?;
         let own = |id: u32| match built.picks.get(id).map(|t| &t.reference) {

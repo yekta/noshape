@@ -1588,6 +1588,99 @@ fn a_lines_end_lights_and_starts_a_tangent_arc_in_its_8_px_square(cx: &mut TestA
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
+/// Live 587 p1a (live2 12-10, Line tool before its first click): a line's end E lights only while the snap or the H / V
+/// through it takes it. A fresh jump 7 px off lights it and the click lands on E; 8 px off lights nothing of it and the
+/// click lands at its pixel; the same on the diagonal (live 590). Walking out from E it stays lit 12 px along its
+/// horizontal and vertical; the diagonal lets go at 8, and so does a walk in along the line (the line lit from 8).
+/// Pointers on whole pixels, as a browser's.
+#[gpui::test]
+fn a_line_tools_point_lights_only_while_its_snap_or_alignment_takes_it(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view) = sketch_with(cx, "line587-point-light", Tool::Line);
+    // Looking straight down at the sketch, as live's take: the screen's axes are the sketch's.
+    let pointer = Pointer::new(cx, window, &view);
+    cx.update(|cx| view.update(cx, |v, cx| v.view(noshape_render::StandardView::Top, cx)));
+    let t = std::time::Instant::now();
+    while cx.update(|cx| pointer.vp.read(cx).animating()) && t.elapsed() < HUNG {
+        pointer.frames(cx, &view);
+    }
+    let px = |cx: &mut TestAppContext, p: DVec2| -> DVec2 {
+        cx.update(|cx| {
+            let v = view.read(cx);
+            let ed = v.sketch.as_ref().expect("sketch mode");
+            v.viewport.read(cx).project(ed.frame.to_world(p)).expect("on screen")
+        })
+    };
+    let (s, e) = (px(cx, DVec2::new(-0.02, 0.006)), px(cx, DVec2::new(0.0103, 0.006)));
+    click(cx, window, &view, (s.x, s.y));
+    click(cx, window, &view, (e.x, e.y));
+    keys(cx, window, &["escape"]);
+    sketch_in_tool(cx, window, view.clone(), Tool::Line);
+    let (feature, end) = cx.update(|cx| {
+        let v = view.read(cx);
+        let d = v.sketch_data(cx).expect("sketch data");
+        let line = d.sketch.entities().find(|x| x.kind() == noshape_sketch::EntityKind::Line).expect("the line").id;
+        let (a, b) = d.sketch.endpoints(line).expect("its ends");
+        let far = |q: noshape_sketch::EntityId| d.sketch.point(q).map_or(0.0, |q| q.x);
+        (v.sketch.as_ref().expect("sketch mode").feature, if far(a) > far(b) { a } else { b })
+    });
+    let at = px(cx, cx.update(|cx| view.read(cx).sketch_data(cx).and_then(|d| d.sketch.point(end)).expect("E")));
+    // (A point the tool acquired stays drawn lit with nothing else hovered: live line-linger-1124.)
+    let lit = |cx: &mut TestAppContext| match hovered(cx, &view) {
+        Some(Reference::SketchEntity { sketch, entity }) => sketch == feature && entity == end.0,
+        Some(_) => false,
+        None => cx.update(|cx| view.read(cx).sketch.as_ref().and_then(|ed| ed.acquired)) == Some(end),
+    };
+    let away = at + DVec2::new(60.0, 60.0);
+    let mut wrong = Vec::new();
+    for (dir, lets_go) in [(DVec2::new(1.0, 0.0), None), (DVec2::new(0.0, -1.0), None), (DVec2::new(1.0, -1.0), Some(8)), (DVec2::new(-1.0, 0.0), Some(8))] {
+        pointer.move_to(cx, &view, away);
+        for k in 0..=12 {
+            pointer.move_to(cx, &view, (at + dir * f64::from(k)).floor());
+            let want = lets_go.is_none_or(|g| k < g);
+            if lit(cx) != want {
+                wrong.push(format!("walking out {dir:?} at {k} px: E lit {}, live {want}", !want));
+            }
+        }
+    }
+    for (off, want) in [(DVec2::new(7.0, 0.0), true), (DVec2::new(8.0, 0.0), false), (DVec2::new(0.0, -7.0), true), (DVec2::new(0.0, -8.0), false), (DVec2::new(7.0, -7.0), true), (DVec2::new(8.0, -8.0), false)] {
+        // (Escape and undo leave the tool: back to Line for each jump.)
+        if cx.update(|cx| view.read(cx).sketch.as_ref().is_some_and(|ed| ed.tool != Tool::Line)) {
+            sketch_in_tool(cx, window, view.clone(), Tool::Line);
+        }
+        pointer.move_to(cx, &view, away);
+        let q = (at + off).floor();
+        pointer.move_to(cx, &view, q);
+        if lit(cx) != want {
+            wrong.push(format!("a jump {off:?} px off: E lit {}, live {want}", !want));
+        }
+        let lines = |cx: &mut TestAppContext| -> Vec<noshape_sketch::EntityId> {
+            cx.update(|cx| view.read(cx).sketch_data(cx).map_or(Vec::new(), |d| d.sketch.entities().filter(|x| x.kind() == noshape_sketch::EntityKind::Line).map(|x| x.id).collect()))
+        };
+        let before = lines(cx);
+        pointer.click(cx, &view, q);
+        pointer.move_to(cx, &view, at + DVec2::new(28.0, -28.0));
+        pointer.click(cx, &view, at + DVec2::new(28.0, -28.0));
+        keys(cx, window, &["escape"]);
+        let new: Vec<_> = lines(cx).into_iter().filter(|l| !before.contains(l)).collect();
+        let made = !new.is_empty();
+        let start = cx.update(|cx| {
+            let d = view.read(cx).sketch_data(cx).expect("sketch data");
+            let e = d.sketch.point(end)?;
+            new.first().and_then(|l| d.sketch.endpoints(*l)).and_then(|(a, _)| d.sketch.point(a)).map(|a| a - e)
+        });
+        let ok = start.is_some_and(|d| if want { d.length() < 1e-9 } else { d.length() > 1e-6 });
+        if !ok {
+            wrong.push(format!("a click {off:?} px off started the line {start:?} from E (live: {})", if want { "on E" } else { "off E, at its pixel" }));
+        }
+        if made {
+            keys(cx, window, &["secondary-z"]);
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
 /// Live tg110-align-point s9 through the real pointer and the GPU's pick: with Sketch 1 in Tag's Sketch profile, a click
 /// on its corner (60, 40, 0) reaches the corner (the field takes any part of a sketch for it) and toggles Sketch 1 off.
 #[gpui::test]

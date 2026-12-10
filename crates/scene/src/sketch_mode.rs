@@ -459,6 +459,9 @@ const INFERENCE_PX: f64 = 7.5;
 pub const CURVE_REACH_PX: f64 = 7.8;
 /// Half the side of a sketch point's pick square on screen (live tarc581: a 16 px square about the point).
 const POINT_SQUARE_PX: f64 = 8.0;
+/// The same with another drawing tool: between live 587 / 590's 6.9 px that lit and 7.6 that didn't (a pixel's centre
+/// off a line's end, Line, Circle and Corner rectangle alike).
+const DRAW_POINT_SQUARE_PX: f64 = 7.2;
 /// How long the pointer rests on a model edge before it wakes (live sketch-gaps 1c: 60 ms did, 30 didn't).
 const EDGE_WAKE_REST: std::time::Duration = std::time::Duration::from_millis(60);
 /// Stands for the woken model edge in an inference's constraints until the click uses the edge
@@ -2210,6 +2213,13 @@ impl SketchEditor {
             all.sort_by(|x, y| x.priority.cmp(&y.priority).then(x.distance.total_cmp(&y.distance)));
         }
         let mut best = all.first().cloned();
+        // A point lit in its pick square is taken where the snap's circle misses it (live 587: a click 7 px above a
+        // line's end, its pixel point 7.6 px off, lands on the end).
+        if best.as_ref().is_none_or(|b| !matches!(b.kind, InferenceKind::Endpoint | InferenceKind::Center))
+            && let Some(i) = self.square_point_snap(sk, p, &ctx)
+        {
+            best = Some(i);
+        }
         let point_like = |i: &Inference| matches!(i.kind, InferenceKind::Endpoint | InferenceKind::Midpoint | InferenceKind::Center | InferenceKind::Quadrant);
         // A crossing exactly on a midpoint or another point is that point (live sk36-trim-dimensioned-line s16: a
         // vertical line drawn through a level line's midpoint snaps onto it, waking it).
@@ -2455,6 +2465,17 @@ impl SketchEditor {
         if !keep {
             self.acquired = None;
         }
+    }
+
+    /// The snap onto the nearest sketch point whose pick square holds the pointer's pixel, out of the snap's circle
+    /// from `p` (on screen only, not with exact inference).
+    fn square_point_snap(&self, sk: &Sketch, p: DVec2, ctx: &InferenceContext) -> Option<Inference> {
+        if self.exact_inference || self.screen_metric().is_none() {
+            return None;
+        }
+        let near = sk.entities().filter_map(|e| sk.point(e.id)).filter(|q| self.in_point_square(*q, p) && self.screen_len(*q - p) > INFERENCE_PX);
+        let q = near.min_by(|a, b| a.distance(p).total_cmp(&b.distance(p)))?;
+        noshape_sketch::infer(sk, q, ctx).into_iter().find(|i| matches!(i.kind, InferenceKind::Endpoint | InferenceKind::Center) && i.position.distance(q) <= self.world_per_px * 1e-3)
     }
 
     /// `e` wakes its inferences (the most recent first, ten kept).
@@ -4063,7 +4084,7 @@ impl SketchEditor {
     /// live's pick square of the sketch point at `q`; 8 px per axis headless.
     pub fn in_point_square(&self, q: DVec2, p: DVec2) -> bool {
         if self.screen_metric().is_none() {
-            return ((p - q) / self.world_per_px.max(1e-30)).abs().max_element() <= POINT_SQUARE_PX;
+            return ((p - q) / self.world_per_px.max(1e-30)).abs().max_element() <= self.point_square_px();
         }
         self.in_pixel_square(q, self.pick_pixel_centre(p, None))
     }
@@ -4079,7 +4100,13 @@ impl SketchEditor {
     /// Whether the pointer on the pixel centred at `centre` (screen px) is in live's pick square of the sketch point at
     /// `q` (tarc581): within 8 px of it on both screen axes.
     pub fn in_pixel_square(&self, q: DVec2, centre: DVec2) -> bool {
-        (centre - self.plane_to_screen(q)).abs().max_element() <= POINT_SQUARE_PX
+        (centre - self.plane_to_screen(q)).abs().max_element() <= self.point_square_px()
+    }
+
+    /// Half the side of a point's pick square: 8 px with no drawing tool and at Tangent arc's start (tarc581), a
+    /// smaller one with another drawing tool (live 587 Line tool: a jump 7 px off a line's end lights it, 8 px off nothing).
+    fn point_square_px(&self) -> f64 {
+        if !self.tool.draws() || (self.tool == Tool::TangentArc && self.clicks_empty()) { POINT_SQUARE_PX } else { DRAW_POINT_SQUARE_PX }
     }
 
     /// Where a Tangent arc starts for a click at `p`: a curve's end whose pick square holds it, else the nearer end of the
