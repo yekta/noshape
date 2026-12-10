@@ -32,26 +32,25 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE 12-09 23:43 (Yekta thread; read narrowly; hand off at 180k)
+## RESUME HERE 12-10 02:05 (Yekta thread; read narrowly; hand off at 180k)
 - CRATE TESTS ON THE MACS ONLY (lead): `NOSHAPE_RB_HOST=ymini2` (or ymini) tools/tiers/rb.sh bash -c "$(cat s.sh)";
   vibex9 = app builds + replays only. Before each run `git diff --name-only | xargs touch -c` (rb.sh keeps mtimes).
-- QUEUED f174340d (worktree psui, branch psui-dg; folds 3bc37a56): B574/B577 double-click, rows 76/77/111/763, row 38
-  (c085fa2434: a shown sketch point lights in the vertex square; one rule app-core viewport `in_vertex_square`, device px,
-  used by PickRules and `Viewport::pointer_in_vertex_square` in shown_sketch_hover_id; the old fails were a test point on
-  a half pixel at 2x), live2 hover-dialog matrix (1): a feature dialog (not sketch) closes Measure and `[` in it does
-  nothing (start_feature + MeasureTool action, test measure_feel a_feature_dialog_closes_measure); (2)-(4) already as
-  live (tests exist; added ps_audit fillet_keeps_preselected_faces_and_edges_extrude_faces). Fail -> fix forward.
-- NEXT (P0 feel, row ~2021 "Tangent arc: where it can start"): live2 batch 581, live/psui/tarc-start-1209/index.md,
-  notes /root/live2-scratch/l24/b581/notes.json. Live: in sketch mode (Tangent arc tool AND Select) a line's end E lights
-  while the pointer's pixel centre is within 8 px of E on BOTH axes (= pointer pixel -8..+7 of round(E); 16 px square,
-  diagonal 11.3 lit); inward the line lights from 8; a click or press-drag starts the arc at E wherever E or the line is
-  lit (-x k 0..12 all start at E, tangent), nothing elsewhere; Select only: past the end the Front plane's outline lights.
-  Ours: point reach in sketch mode = 10 px circle (part-studio sketch.rs in_sketch_reach ~1068, sketch_pick_at r 10 px,
-  the 8.5 px own-curve takeover ~1131); Tangent arc start (scene sketch_mode.rs ~4788) = inference CoincidentPoint (15 px
-  inference square, keep for snaps) else nearest_point within 10 px. Plan: editor helper "point in the 16 px pick
-  square" via plane_to_screen (sketch_mode.rs ~4037: floor(pointer)+0.5 vs the point, |d| <= 8 both axes); use it for
-  sketch-mode point hover/pick and the Tangent arc start; a click on a lit curve with ends starts at its nearest end.
-  Tests: sketch_hover walk per axis (+8 lit, +9 not; diagonal 8 lit) and a Tangent arc start walk; then row -> "=".
+- QUEUED a1abc044 (worktree psui, branch psui-dg; folds f174340d + 3bc37a56): B574/B577 double-click, rows 76/77/111/763,
+  row 38 (shown sketch point in the vertex square), Measure closes on a feature dialog, plus:
+  f3c05e0eee tarc581: sketch_mode `in_pixel_square` / `pick_pixel_centre` / `in_point_square` (pixel centre within 8 px
+  per axis; the viewport pointer when it maps onto p, else the click's pixel point unshifted (+0.5, -0.5)); sketch.rs
+  in_sketch_reach + `sketch_reach_pick` (also drawing tools' hover) via `Sketch::pick_on_screen_in`; Tangent arc start
+  `tangent_arc_start` from the UNSNAPPED press (`press_at`): a curve end in the square, else the nearest curve within
+  CURVE_REACH_PX 7.8 -> its nearer end; held snaps on sketch points ignored. Rows 116 + 2021 "=". Test
+  sketch_hover a_lines_end_lights_and_starts_a_tangent_arc_in_its_8_px_square; old test
+  a_click_on_a_line_past_its_ends_reach_takes_the_line now on a level line. a835450f04 ks585: S toolbar also with a
+  feature dialog open, one Escape closes toolbar + dialog (mod.rs Cancel), clamped inside the view (behaviors.rs);
+  test ps_audit s_opens_the_shortcut_toolbar_in_fillet_and_one_escape_closes_both. Green on ymini2 (scene 409, sketch
+  53, part-studio 1047). Fail -> fix forward.
+- live2 batch 587 (live/psui/pick-square-1210/, psui 12-10 top3): slanted line / circle centre / arc end agree with the
+  square; Tangent arc from an arc's lit curve starts at its end (ours: nearer end). TO CHECK: Line tool snap lands on E to
+  7 px (k 8+ lands off); once on E, E stays lit to 12+ px on x/y (8/8 diagonal) but a click there only ALIGNS (x = E.x or
+  y = 0), never Coincident. Compare ours (inference INFERENCE_PX 7.5 box; the woken-point alignment) and test.
 - THEN: once core's 695951d9 (loft cone) lands, replay es233-loft3-face s38 on vibex9 to close MENUS-399-416 (Section
   view offered there; lead 12-09 23:3x).
 - After lands: replay vt469-value-commit-keys, B557, pref434, vs418/dg393, ad401/ad404, dc574 + dc577, hd579-* (live2's
