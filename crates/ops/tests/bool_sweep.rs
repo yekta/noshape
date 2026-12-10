@@ -523,7 +523,7 @@ fn sweep_seed_1223_second_shell_hollows_the_part() {
     std::fs::create_dir_all(&dir).unwrap();
     let out = one(1223, &dir);
     let _ = std::fs::remove_dir(&dir);
-    let shell = out["steps"].as_array().unwrap().iter().filter(|s| s["type"] == "shell").last().expect("a Shell step");
+    let shell = out["steps"].as_array().unwrap().iter().rev().find(|s| s["type"] == "shell").expect("a Shell step");
     assert_eq!(shell["status"], "Ok", "{shell}");
     // Live 1814.3143 mm³, 23 faces (live/bool/shell-1223-1209 (c)).
     let v = shell["volumes"][0].as_f64().unwrap();
