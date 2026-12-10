@@ -1,0 +1,186 @@
+{
+ "name": "ks585-s-toolbar-pointer",
+ "about": "block, nothing selected, f: S pressed with the pointer (a) over empty graphics area (no click), (b) over the feature list's Extrude 1 row, (c) over the top face (20, 15, 10), (d) with Fillet open, over empty graphics; each: hover, S, read the shortcut toolbar (.os-mini-toolbar-panel rect, buttons) and the pointer position (js), shot, Escape, read again ((d): a second Escape closes Fillet). Live: S opens the shortcut toolbar in all four cases, as long as the page has seen the pointer (ks374-idle-letters had no pointer move at all, hence nothing). It opens at the pointer: left = pointer x + 10, top = pointer y - 30, kept inside the window. (a) Empty graphics, pointer (1560, 960): toolbar at (1570, 860), 175x62 (pushed up to stay on screen). (b) Feature list's Extrude 1 row, pointer (70, 313): toolbar at (80, 283), over the feature list. (c) Top face, nothing selected, pointer (1172, 482): toolbar at (1182, 452); nothing gets selected. (d) Fillet open, pointer over empty graphics: toolbar at (1570, 860); Fillet stays open with its Edges field focused. One Escape then closes both the toolbar and the Fillet dialog. In (a)-(c) Escape closes the toolbar.",
+ "area": "keyboard",
+ "source": "live batch 585 (psui 12-06 08:21 S-TOOLBAR-POINTER; qa 12-08 14:4x sketch-insert-dxf-select-row), 2026-12-10",
+ "start": "block",
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "key",
+   "key": "s"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "a-empty"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Extrude 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "key",
+   "key": "s"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "b-feature-list"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "key",
+   "key": "s"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "c-top-face"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fillet"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "key",
+   "key": "s"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "d-fillet-open"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "d-after-escapes"
+  }
+ ],
+ "config_files": {
+  "sketch-options.json": {
+   "show_constraints": false,
+   "show_expressions": false,
+   "show_errors": true,
+   "auto_normal_view": false
+  }
+ }
+}
