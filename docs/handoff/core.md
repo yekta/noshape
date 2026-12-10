@@ -32,6 +32,11 @@ RESUME HERE (after compaction, 12-10 03:19 UTC). ORDER: group 2 bridging (waits 
    env NOSHAPE_TMP_REV, NOT for landing): our poles = live's to 0.015 mm. Asked the lead (03:0x) for a live2 capture:
    180 deg revolve surface + solid, line + spline drawn both ways, start/end copy evEdgeTangentLine at 0, arcs' ways.
    Then: reverse the end copies in revolve.rs (as extrude's drawn_edge_directions), A/B, land.
+ - opt-loft-continuity now 12/13: first difference Loft 2 (start Tangent to the line (2,0,1), end Tangent to Top),
+   2544.300 vs live 2545.673. Live's start field (core-scratch/py/loft2rule.py on corpus-bodies.json): direction = t
+   exactly; |D| = (0.9|C.t| + 0.1|C|)/3 exact at the corners, interior off by up to 0.031 mm, smooth, zero at the ends;
+   NOT a spline through 2-5 samples of the rule, NOT a function of the chord angle. Next: our poles vs live's (probe
+   core-mac .fp.sh with poles) to see whether the end (Tangent to Top) carries the 1.37 mm3, before more start rules.
  - approximateSpline at the pole cap (live/core/approx-poles-1210/; notes core-scratch/approx-findings-1210.md, scripts
    core-scratch/py/approx*.py): live's poles = our least squares at LIVE'S KNOTS (0.0008 / 0.0016 mm); only the knots
    differ. Live's knots are equally spaced in the integral of a curvature density (Curve 5: 1 per 0.110306 on the lines,
