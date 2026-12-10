@@ -45,7 +45,8 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
     3. ue470 s101: line 1 PERPENDICULAR to the external edge, line 3 HORIZONTAL; ours drops line 3's HORIZONTAL. The take
        does NOT use "u": its first click on the model edge projects it. Test variant
        a_chain_from_a_model_edge_back_onto_it_is_level_in_the_app (uncommitted in skasm-glyph; synced to skasm-mac) runs on
-       the Mac (log ~/tmp/skasm/mac-ue3.log): if it fails, it reproduces; fix in the Line commit path.
+       the Mac: PASSES (not reproduced, as the used-edge and hover variants). Next: replay ue470-delete-right alone with
+       NOSHAPE_SNAP_TRACE=1 (part-studio-ui sketch.rs) in a slot ticket after the walk A/B and read the s101 inference.
 - 12-09 23:58 block.
   - QUEUED 0d62ef25 from skasm-glyph (5 commits, folds c148361d): glyph layout, sk575 centre wake, TICKETS, and the
     Symmetric fix (what_moves: the pick right of the axis start->end is mirrored, any pick order; fits all 9 live
