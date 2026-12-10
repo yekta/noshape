@@ -276,6 +276,8 @@ pub struct FeatureDialog {
     /// Enter applied typed text: a dialog undo step even when the value is unchanged (live external-thread-new-edit-
     /// reedit, move-face-tool: "5" over "5 mm" turns Undo on).
     pub applied_typed: bool,
+    /// The field Esc just reverted: the blur that follows commits no retyped value (live vs418-angle-in-length-field s26).
+    escape_reverted: Option<String>,
     /// When Enter last applied typed text: an Enter in the same instant is dropped (live2 feature-dialogs-1119: two
     /// Enters at once apply the value and leave the dialog open; from a 150 ms gap the second commits).
     enter_applied_at: Option<std::time::Instant>,
@@ -572,6 +574,7 @@ impl FeatureDialog {
             focus_dialog_pending: false,
             entry_query_pending: None,
             applied_typed: false,
+            escape_reverted: None,
             enter_applied_at: None,
             auto_activated: None,
             focus_select_pending: None,
@@ -2078,6 +2081,7 @@ impl FeatureDialog {
             // go to it.
             InputEvent::Focus => {
                 this.keyboard_left = false;
+                this.escape_reverted = None;
                 cx.notify()
             }
             InputEvent::Blur => {
@@ -2088,7 +2092,8 @@ impl FeatureDialog {
                     // Tab / click-away commits: the value gets its unit (live). Retyped, it is an undo step as Enter's
                     // (live ec73-side-face s9: Offset "0" over "0 mm"). Typing not applied yet counts too: the app can
                     // draw the field unfocused, its baseline the typed text, before this Blur arrives.
-                    let retyped = this.typed_pending || this.baselines.get(&path_s).is_some_and(|b| *b != state.read(cx).value().as_ref());
+                    let reverted = this.escape_reverted.take().is_some_and(|p| p == path_s);
+                    let retyped = !reverted && (this.typed_pending || this.baselines.get(&path_s).is_some_and(|b| *b != state.read(cx).value().as_ref()));
                     this.commit_number(&path_s, state, window, cx);
                     this.applied_typed |= retyped && !this.parse_errors.contains_key(&path_s);
                     this.baselines.insert(path_s.clone(), state.read(cx).value().to_string());
@@ -5017,6 +5022,7 @@ impl FeatureDialog {
             this.keyboard_left = true;
             let base = st_esc.read(cx).value().to_string();
             this.baselines.insert(p_esc.clone(), base.clone());
+            this.escape_reverted = Some(p_esc.clone());
             this.on_text_changed(&p_esc, base, cx);
             cx.notify();
         }));

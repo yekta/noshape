@@ -1999,6 +1999,29 @@ fn a_value_of_the_wrong_type_is_no_undo_step(cx: &mut TestAppContext) {
     assert_eq!(depth(cx, "12 mm"), (true, false), "a good value");
 }
 
+/// Live vs418-angle-in-length-field s23-27: an angle (#ang) typed into Depth and entered, then Esc reverting it, leave Undo
+/// off: the field is back where it was.
+#[gpui::test]
+fn esc_reverting_an_entered_bad_value_is_no_undo_step(cx: &mut TestAppContext) {
+    let (window, view, top, _) = block_part(cx, "esc-bad-no-undo");
+    view.update(cx, |v, _| v.selection = vec![top.clone()]);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("extrude", w, cx))).unwrap();
+    let dialog = view.update(cx, |v, _| v.edit.as_ref().expect("the Extrude dialog").dialog.clone());
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let before = cx.update(|cx| dialog.read(cx).feature.params.expr("depth").map(|e| e.text.clone()));
+    cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| d.focus_field_selected("depth", w, cx))).unwrap();
+    draw(cx, window);
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_input("10 deg");
+    keys(cx, window, &["enter"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert_eq!(cx.update(|cx| view.read(cx).draft_history_state()), (false, false), "the bad value entered");
+    keys(cx, window, &["escape"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let open = cx.update(|cx| view.read(cx).edit.is_some());
+    assert_eq!(cx.update(|cx| dialog.read(cx).feature.params.expr("depth").map(|e| e.text.clone())), before, "Esc reverts Depth (dialog open {open})");
+    assert_eq!(cx.update(|cx| view.read(cx).draft_history_state()), (false, false), "Esc's revert");
+}
+
 /// Live 1990 (1.13): with the keyboard on a dialog control (a checkbox just clicked), Ctrl+Z does nothing; with it
 /// elsewhere, it steps the dialog's last edit.
 #[gpui::test]
