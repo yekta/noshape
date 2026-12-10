@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-10 23:18 UTC. Read docs/DECISIONS.md
+Updated 2026-12-10 23:50 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -8,6 +8,30 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
+- 12-10 23:50 RESUME HERE (newest; the 23:18 block below holds where this doesn't say).
+  - QUEUED f5caa66c: s38/s34 commit + 37a0adcf12 NOSHAPE_UIP_DUMP (replay env; app log gets "UI-DUMP step N <what> {json}"
+    before each pointer press: glyph tiles, glyphOn/glyphMargin, sketch hover/selection). Use: rp4.sh/rp6.sh on vibe2
+    (~/tmp/skasm, export NOSHAPE_UIP_LOGS=1 NOSHAPE_UIP_DUMP=1), output <take>.json.stderr.
+  - UNCOMMITTED in skasm-mac (crates/scene sketch_mode.rs + psui sketch.rs + tools/ui-parity/run.py comment):
+    (1) bk471 DONE+TESTED: two-curve dimension placed inside a region both bound gives none (after
+        placed_across_the_line, ~7470); test a_two_line_dimension_placed_inside_their_closed_region_gives_none passes.
+    (2) dump extended: SketchEditor::inference_dump (inference kind/constraints, woken, wokenMids, wokenEdgeMid) in
+        ui_pick_dump "sketch" key.
+    (3) arc-midpoint ATTEMPT, UNVERIFIED: sort tie-break `at_mid` (real point before woken mid) + woken-mid direction
+        block prefers a non-mid alignment. Test an_arc_end_level_with_a_line_end_and_its_woken_midpoint_aligns_with_the_end
+        PASSES EVEN ON OLD CODE (does not reproduce). Suspect: the line starts on a model edge whose midpoint
+        (WOKEN_EDGE_MID, level_onto_midpoint ~2960, link_woken_mids ~2430) is level with the arc ends. Background
+        task: after rp5 ends, rebuild on vibe2 + rp6.sh (sketch-hover-face with dump); read
+        `grep "UI-DUMP step 1[012] " vibe2:tmp/skasm/rp6/sketch-hover-face.json.stderr` -> see which alignment the
+        arc's 2nd click (s11) takes, fix there, make the test reproduce (fail on old code), drop what is not needed.
+  - GLYPH-ISO: dump CONFIRMED cause: s27 pointer (886,436) is 2 px left of line 2's H tile (888,432) -> glyphMargin 3
+    lit -> click takes the glyph; live takes line 1 (under the pointer). Conflicts with te152-glyph-dim (margin beat the
+    level line). Asked live2 GLYPH-MARGIN-VS-LINE (REQUESTS 12-10 ~23:2x; selected vs not, iso vs n). Fix on answer
+    (glyph_yields_to / glyph_margin_under, sketch.rs ~835 / ~1515).
+  - UE470 rescore (lead order 2): retakes now start d, click (15,20), place at (15,28) -> live sel 0. rp5.sh on vibe2
+    replays ue470-width-30, depth-25, point-on-front (old binary); output ~/tmp/skasm/rp5.out locally +
+    vibe2:tmp/skasm/rp5/. Compare first differences, close or fix the TICKETS row.
+  - live2 spline answer (spline-h-1210 last section): 3 HORIZONTALs each to the origin, sp1 first COINCIDENT origin.
 - 12-10 23:18 RESUME HERE (newest; older blocks hold where this doesn't say; 20:40 and older moved to the archive).
   - QUEUED 08a4285d = 4c25b307 (menu/Select other) + 6c6724093c (s38: sketch menu's Curve/surface analysis… opens the
     CurveSurface panel on the right-clicked curve, Esc clears the sketch selection; s34: Make transparent/Isolate over
