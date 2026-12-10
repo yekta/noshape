@@ -8,6 +8,32 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
+- 12-10 21:57 RESUME HERE (newest; the 21:42 block below holds where this doesn't say).
+  - ALL UNCOMMITTED in skasm-mac (nothing landed yet this round). Order: Mac tests green -> one commit -> land.sh.
+    The hover-face hunks are NO LONGER parked: live2 answered, they go in this commit (sm-face.diff obsolete).
+  - In the tree: the 5 menu fixes + 2 tests (21:42 block); Hide all sketches: SketchEditor.hidden_here + psui
+    sketch_hidden_here() so the edited row reads hidden (test hide_all_sketches_hides_the_edited_sketch);
+    Select other in a sketch (sketch_select_other): imprinted region = "Face of Sketch 2" listed right after the
+    sketch's curves, regions no longer at plane depth, planes PARALLEL to the sketch dropped (was: own plane), no part
+    rows in a sketch (behaviors start_select_other), edge-on planes within reach (model-core planes_along_ray gets
+    `tol`; unit test extended); test select_other_in_a_sketch_on_a_face (multiset + first row, like the sel27 tests).
+    Text from behind: sketch_hover_pick, seen from the plane's back (forward . normal > 0) the sketch's own
+    non-imprinted region under the pointer beats a part FACE (is_imprinted_region helper). EDGE-WAKE: pointer move
+    wakes a plumb/level model_lines edge within 9 screen px of a Line's anchor (no rest), so the parked
+    square_to_woken_level_edge gives PERPENDICULAR; scene test a_line_square_to_a_woken_plumb_model_edge_is_perpendicular
+    extended (0.8 mm -> perp, 3.65 mm with no rest -> horizontal).
+  - Runs in flight 21:57: Mac ~/tmp/skasm/mac-ps.sh (old filter) then run ~/tmp/skasm/mac-all.sh
+    (`NOSHAPE_RB_HOST=ymini2 tools/tiers/rb.sh bash -c "$(cat ~/tmp/skasm/mac-all.sh)"`: model-core interaction::,
+    scene sketch_mode::, psui filters incl select_other/hide_all). vibe2 build + rp3 (now 12 takes incl
+    sketch-hover-face, sketch-hover-construction-states, face-menu-select-other, sel27-other-keeps-pick) ->
+    ~/tmp/skasm/rp3.log. Before rp3: 4/8, 340/383.
+  - Expected leftovers: Select other ORDER among the block's faces/edges differs between live's two sketch takes
+    (used-line s28: F, Front plane, F, F, E, E; face-edge s27: Front plane, F, F, E, F, E): not derivable, multiset only.
+  - live2 answers (live/skasm/*-1210/index.md): GLYPH-ISO: in iso every tile is 1 glyph; line 1's HORIZONTAL tile
+    sits 11.5 px BELOW its anchor (lo (0.31,1.08)), VERTICAL glyphs anchor at the line ENDS (point tiles), so (10,10)
+    hits the line. Ours puts a 2-glyph row on line JFB (likely the VERTICAL on the line row): next fix, in sketch.rs
+    `line_side` branch (~6425). SPLINE: live varies take to take (3 vs 5 HORIZONTAL with the same clicks; end stays
+    at the click y -4.57): hover-spline s18 is live variance, not a target; HORIZONTAL is a point + external (origin).
 - 12-10 21:42 RESUME HERE (newest; the 20:40 block below holds where this doesn't say).
   - cg573-stack MATCH on the 394ab6c3 tree (vibe2 replay 20:59). c963ae27 + 394ab6c3 queued (lead reports).
   - UNCOMMITTED in skasm-mac (besides the parked hover-face hunks, ~/tmp/skasm/sm-face.diff: `git apply -R` it
