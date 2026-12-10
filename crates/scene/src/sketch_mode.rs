@@ -2875,6 +2875,22 @@ impl SketchEditor {
             return;
         }
         let distance = |q: DVec2| self.cursor.map(|c| (c - q).length()).unwrap_or(0.0);
+        // A level aligned with a point on the snapped edge itself (the alignment runs along the edge): the level and the
+        // edge, the alignment dropped (live ue470 s102: a chain closed onto the edge it started on, HORIZONTAL and
+        // COINCIDENT).
+        if let ExternalSnap::Edge { position, tangent, reference, midpoint: false } = &snap
+            && let Some(i) = self.inference.clone().filter(|i| matches!(i.kind, InferenceKind::AlignHorizontal | InferenceKind::AlignVertical))
+            && let Some(level) = i.constraints.iter().copied().find(|c| matches!(c, AutoConstraint::HorizontalLine | AutoConstraint::VerticalLine))
+            && let (Some((q, u)), Some(t)) = (zone_line(&i), tangent.try_normalize())
+            && u.perp_dot(t).abs() < 1e-6
+            && (q - *position).perp_dot(t).abs() <= self.world_per_px * 0.5
+        {
+            let kind = if matches!(level, AutoConstraint::HorizontalLine) { InferenceKind::Horizontal } else { InferenceKind::Vertical };
+            let at = i.position;
+            self.inference = Some(Inference { kind, position: at, entity: None, reference: self.clicks.last().map(|c| c.pos), constraints: vec![level], distance: distance(at), priority: i.priority });
+            self.external_snap = Some(ExternalSnap::Edge { position: at, tangent: *tangent, reference: reference.clone(), midpoint: false });
+            return;
+        }
         // A level near a model edge's midpoint: the end where it crosses the midpoint's vertical (or horizontal), aligned
         // with the midpoint, not on the edge (live lenbox-1122 E: HORIZONTAL + VERTICAL to the midpoint, no diamond).
         if let ExternalSnap::Edge { position: mid, midpoint: true, reference, .. } = &snap
@@ -20723,13 +20739,21 @@ mod tests {
     }
 
     /// Live ue470 (all five retakes) s93-s102: a chain from the face's right edge (x 30) left, up, and back right to the
-    /// edge 3 px under the level: the last line is HORIZONTAL and its end COINCIDENT with the edge.
+    /// edge 3 px under the level: the last line is HORIZONTAL and its end COINCIDENT with the edge. Exactly level with
+    /// the chain's start woken (the replay's walk), its vertical alignment runs along the edge: dropped, the same two.
     #[test]
     fn a_chain_closing_level_onto_a_model_edge_is_horizontal() {
+        for (under_px, wake_start) in [(3.0, false), (0.0, true)] {
+            chain_closing_onto_a_model_edge(under_px, wake_start);
+        }
+    }
+
+    fn chain_closing_onto_a_model_edge(under_px: f64, wake_start: bool) {
         let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
         let edge = noshape_model::reference::Reference::SketchEntity { sketch: FeatureId(9), entity: 3 };
         let (mut ed, mut d) = editor(Tool::Line);
-        let used = d.sketch.add_line(mm(30.0, -20.0), mm(30.0, 20.0));
+        // (Woken, the sketch's own copy of the edge stops short of the end: only the model's edge is under it there.)
+        let used = d.sketch.add_line(mm(30.0, -20.0), mm(30.0, if wake_start { -2.0 } else { 20.0 }));
         d.sketch.entity_mut(used).unwrap().external = true;
         let on_edge = |ed: &mut SketchEditor, d: &mut SketchData, at: DVec2| {
             ed.pointer_move(d, at, false, false);
@@ -20743,11 +20767,16 @@ mod tests {
         on_edge(&mut ed, &mut d, mm(30.0, -4.0));
         click(&mut ed, &mut d, mm(20.0, -4.0));
         click(&mut ed, &mut d, mm(20.0, 4.0));
-        on_edge(&mut ed, &mut d, mm(30.0, 4.0) - v(0.0, 3.0 * PX));
+        if wake_start {
+            let start = d.sketch.entities().filter(|e| e.kind() == EntityKind::Point).find(|e| d.sketch.point(e.id).is_some_and(|p| (p - mm(30.0, -4.0)).length() < 1e-9));
+            ed.woken = vec![start.expect("the chain's start").id];
+        }
+        on_edge(&mut ed, &mut d, mm(30.0, 4.0) - v(0.0, under_px * PX));
         let kinds: Vec<ConstraintKind> = d.sketch.constraints().map(|c| c.kind.clone()).collect();
         let level = kinds.iter().filter(|k| matches!(k, ConstraintKind::Horizontal { .. })).count();
         let on_edge = kinds.iter().filter(|k| matches!(k, ConstraintKind::Coincident { b, .. } if *b == used)).count();
-        assert_eq!((level, on_edge), (1, 2), "{kinds:?}");
+        let upright = kinds.iter().filter(|k| matches!(k, ConstraintKind::Vertical { .. })).count();
+        assert_eq!((level, on_edge, upright), (1, 2, 1), "{under_px} px under, start woken {wake_start}: {kinds:?}");
     }
 
     /// Live sketch-rect-zero-size-click s3-s6: Corner rectangle clicked twice at (0, 0), then at (30, 20): the zero-size

@@ -2574,6 +2574,72 @@ fn a_transform_arrows_box_opens_while_held_and_stays_after_enter(cx: &mut TestAp
     assert_eq!(after, held, "Enter: the value kept and focused");
 }
 
+/// Live qa1210-tr171-yarrow-drag-log (tr171-default-yarrow-empty): a line picked by a click, Transform, its Y arrow
+/// dragged and released, then an empty click: Transform stays on with the move pending (the sketch as it was), and ✓
+/// applies it (y 10.4612 -> 20.0612 for 10 mm of travel).
+#[gpui::test]
+fn a_transform_arrow_drag_stays_pending_through_an_empty_click_and_applies_on_the_check(cx: &mut TestAppContext) {
+    yarrow_drag_then_check(cx, None);
+}
+
+/// As above, pressed on the Y arrow's shaft 18 px from the triad's centre (the take's (15, 16) mm in its zoomed-out view).
+#[gpui::test]
+fn a_transform_arrow_shaft_drag_applies_on_the_check(cx: &mut TestAppContext) {
+    yarrow_drag_then_check(cx, Some(18.0));
+}
+
+fn yarrow_drag_then_check(cx: &mut TestAppContext, shaft_px: Option<f64>) {
+    use crate::sketch_mode::PatternHandle as H;
+    let (window, view) = sketch_with(cx, "sketch-xf-yarrow-check", Tool::Line);
+    let at = |cx: &mut TestAppContext, x: f64, y: f64| on_screen(cx, &view, DVec2::new(x, y));
+    let (a, b) = (at(cx, 0.005, 0.010), at(cx, 0.035, 0.010));
+    click(cx, window, &view, (a.x, a.y));
+    click(cx, window, &view, (b.x, b.y));
+    keys(cx, window, &["escape", "escape", "escape"]);
+    let mid = at(cx, 0.015, 0.010);
+    click(cx, window, &view, (mid.x, mid.y));
+    assert_eq!(cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().selection.len()), 1, "the line picked");
+    sketch_in_tool(cx, window, view.clone(), Tool::Transform);
+    draw(cx, window);
+    let ys = |cx: &mut TestAppContext| cx.update(|cx| {
+        let d = view.read(cx).sketch_data(cx).unwrap();
+        d.sketch.entities().find_map(|e| match d.sketch.curve(e.id) { Some(noshape_sketch::geom::Curve2::Line { a, .. }) => Some(a.y), _ => None }).unwrap()
+    });
+    let arrow = cx.update(|cx| {
+        let v = view.read(cx);
+        let d = v.sketch_data(cx).unwrap();
+        let ed = v.sketch.as_ref().unwrap();
+        let hs = ed.pattern_handles(&d.sketch);
+        let at = |k: H| hs.iter().find(|(h, _)| *h == k).map(|(_, q)| *q).expect("the triad");
+        let (c, head) = (at(H::Center), at(H::MoveY));
+        shaft_px.map_or(head, |px| c + (head - c).normalize() * px * ed.world_per_px)
+    });
+    let from = on_screen(cx, &view, arrow);
+    let to = at(cx, arrow.x, arrow.y + 0.010);
+    let y0 = ys(cx);
+    let m = Modifiers::default();
+    let send = |cx: &mut TestAppContext, ev: ViewportEvent| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| { let vp = v.viewport.clone(); v.on_viewport_event(&vp, &ev, w, cx); })).unwrap();
+        draw(cx, window);
+    };
+    send(cx, ViewportEvent::PointerMove { position: from, modifiers: m });
+    send(cx, ViewportEvent::ToolDown { position: from, modifiers: m, click_count: 1 });
+    for k in 1..=25 {
+        send(cx, ViewportEvent::ToolDrag { position: from + (to - from) * (k as f64 / 25.0) });
+    }
+    send(cx, ViewportEvent::ToolUp { position: to, modifiers: m });
+    let empty = at(cx, -0.04, -0.03);
+    click(cx, window, &view, (empty.x, empty.y));
+    let (tool, offset) = cx.update(|cx| view.read(cx).sketch.as_ref().map(|ed| (ed.tool, ed.xf_offset)).unwrap());
+    assert_eq!(tool, Tool::Transform, "the empty click leaves Transform on");
+    let y = ys(cx);
+    assert!((offset.y - 0.010).abs() < 1e-3 && (y - y0).abs() < 1e-12, "the move pending, the sketch as it was: {offset} {y}");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.finish_sketch(w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let stored: Vec<f32> = cx.update(|cx| view.read(cx).display.sketches.iter().flat_map(|s| s.curves.iter().flat_map(|c| c.points.iter().map(|p| p[1]))).collect());
+    assert!(!stored.is_empty() && stored.iter().all(|y| (f64::from(*y) - y0 - offset.y).abs() < 1e-6), "✓ applies the move: {stored:?}");
+}
+
 /// Live tr165-circle-x s36: an empty canvas click after a Transform arrow's drag leaves its box open, focused and
 /// selected; live tf203-scale-circle s31, tr170-scale-type s37: the scale box opens focused while held, and a typed 2
 /// entered stays in it as "2".
@@ -13873,6 +13939,63 @@ fn a_chain_closing_onto_a_used_edge_off_the_level_is_level_in_the_app(cx: &mut T
     let constraints: Vec<&str> = st["sketch"]["constraints"].as_array().map(|c| c.iter().filter_map(|c| c.as_str()).collect()).unwrap_or_default();
     let drawn: Vec<&str> = constraints.into_iter().filter(|c| *c != "PROJECTED").collect();
     assert_eq!(drawn, vec!["COINCIDENT", "COINCIDENT", "COINCIDENT", "COINCIDENT", "HORIZONTAL", "PERPENDICULAR", "VERTICAL"], "{}", st["sketch"]);
+}
+
+/// Live ue470 s91-s102 as the take moves: a chain from the model's edge (not used first: the click projects it)
+/// inward, along it and back onto it, three moves to each click and 400 ms on it: the first line PERPENDICULAR to the
+/// projected edge, the last HORIZONTAL (live batch601: refs).
+#[gpui::test]
+fn a_chain_from_a_model_edge_back_onto_it_is_level_in_the_app(cx: &mut TestAppContext) {
+    for off_px in [0.0, 3.0] {
+        let (window, view, _, _, a, b) = sketch_on_top_face(cx, "chain-onto-used-edge-hovered", Tool::Select);
+        let clock = std::rc::Rc::new(std::cell::Cell::new(std::time::Instant::now()));
+        let c = clock.clone();
+        cx.update(|cx| view.read(cx).viewport.clone().update(cx, |vp, _| vp.set_clock(move || c.get())));
+        let along = (b - a).normalize();
+        let len = (b - a).length();
+        let inward = {
+            let n = along.perp();
+            if (block_centre(cx, &view) - b).dot(n) > 0.0 { n } else { -n }
+        };
+        let side = (block_centre(cx, &view) - b).dot(inward);
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Line, w, cx))).unwrap();
+        draw(cx, window);
+        let p0 = a + along * len * 0.3;
+        let p1 = p0 + inward * side * 0.5;
+        let p2 = p1 + along * len * 0.3;
+        let level = on_screen(cx, &view, p0 + along * len * 0.3);
+        let end = level + (on_screen(cx, &view, p0) - level).normalize() * off_px;
+        let mut from = on_screen(cx, &view, p0) + DVec2::new(40.0, 40.0);
+        for at in [on_screen(cx, &view, p0), on_screen(cx, &view, p1), on_screen(cx, &view, p2), end] {
+            for k in 1..=3 {
+                let q = from + (at - from) * (k as f64 / 3.0);
+                cx.update_window(window, |_, w, cx| {
+                    view.update(cx, |v, cx| {
+                        let vp = v.viewport.clone();
+                        v.on_viewport_event(&vp, &ViewportEvent::PointerMove { position: q, modifiers: Modifiers::default() }, w, cx);
+                    });
+                })
+                .unwrap();
+                clock.set(clock.get() + std::time::Duration::from_millis(20));
+                cx.executor().advance_clock(std::time::Duration::from_millis(20));
+                draw(cx, window);
+            }
+            for _ in 0..4 {
+                clock.set(clock.get() + std::time::Duration::from_millis(100));
+                cx.executor().advance_clock(std::time::Duration::from_millis(100));
+                draw(cx, window);
+            }
+            click(cx, window, &view, (at.x, at.y));
+            from = at;
+        }
+        keys(cx, window, &["escape", "escape"]);
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        let st = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+        let constraints: Vec<&str> = st["sketch"]["constraints"].as_array().map(|c| c.iter().filter_map(|c| c.as_str()).collect()).unwrap_or_default();
+        let drawn: Vec<&str> = constraints.into_iter().filter(|c| *c != "PROJECTED").collect();
+        assert_eq!(drawn, vec!["COINCIDENT", "COINCIDENT", "COINCIDENT", "COINCIDENT", "HORIZONTAL", "PERPENDICULAR", "VERTICAL"], "{off_px} px: {}", st["sketch"]);
+        close_windows(cx);
+    }
 }
 
 /// Live used22-box-window / -crossing / hover-select-held: sketch entities selected when the sketch closes with ✓ stay
