@@ -4,6 +4,26 @@
  "area": "psui",
  "source": "depth batch 1 (lead 11-26: option combinations of the most-used features, finished)",
  "start": "block",
+ "live_defects": [
+  {
+   "steps": [
+    [
+     12,
+     13
+    ]
+   ],
+   "keys": [
+    "dialog",
+    "message",
+    "selection.count",
+    "selection.items",
+    "features.rows.1.related",
+    "features.rows.2.selected",
+    "features.rows.2.editing"
+   ],
+   "why": "Live's \u2713 here didn't close the dialog: a click right after Enter's regeneration that live missed. In the 49 other live takes that click \u2713 under the same INFO message ('Selected tools and targets do not intersect.'), the dialog closes, as ours does here."
+  }
+ ],
  "steps": [
   {
    "do": "click",
