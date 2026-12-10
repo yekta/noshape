@@ -4525,6 +4525,8 @@ fn face_blend_variants_as_live() {
         p.set("radius", expr("6 mm"));
     });
     assert_eq!(s.last_status(), (FeatureStatus::Error, "Cannot attach blended face. Select \"Detach\" to create a separate surface.".to_string()));
+    // Both sides marked (live rv565-restore-block s77).
+    assert_eq!(s.regen().display.features.last().unwrap().faulty, vec!["side1".to_string(), "side2".to_string()]);
 }
 
 /// Face blend sides on two solid parts that overlap: the parts are joined, then blended (c2-surfaces-lofts-projected's

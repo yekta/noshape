@@ -2117,6 +2117,8 @@ impl PartStudioView {
         // the source); their faces and edges read "… of Derived 1" (live,
         // qa5 DER4).
         let derived_ids: Vec<FeatureId> = self.studio(cx).map(|s| s.features.iter().filter(|f| f.type_id == "importDerived").map(|f| f.id).collect()).unwrap_or_default();
+        // A face Move face moved keeps its creator's name (live rv565-more-set-block s21: "Face of Extrude 1").
+        let moves: std::collections::HashSet<FeatureId> = self.studio(cx).map(|s| s.features.iter().filter(|f| f.type_id == "moveFace").map(|f| f.id).collect()).unwrap_or_default();
         let derived: Vec<(FeatureId, Vec<Reference>)> = self
             .display
             .bodies
@@ -2182,7 +2184,15 @@ impl PartStudioView {
                 Reference::Face(n) => match noshape_model::sheetmetal::flat_face_of(n) {
                     // A face of a sheet metal flat: its model's (live 2468: "Face of SM Front").
                     Some((part, _)) => format!("Face of {}", fname(part.feature)),
-                    None => format!("Face of {}", owner(n.creator()).map(fname).unwrap_or_else(|| "part".into())),
+                    None => {
+                        let mut root = n.root();
+                        while let TopoName::Face { feature, role: noshape_model::reference::Role::Offset(was) } = root
+                            && moves.contains(feature)
+                        {
+                            root = was.root();
+                        }
+                        format!("Face of {}", owner(root.creator()).map(fname).unwrap_or_else(|| "part".into()))
+                    }
                 },
                 Reference::Edge(n) => format!("Edge of {}", owner(noshape_ops::studio::edge_creator_by(n, |f| names.iter().position(|(i, _)| *i == f))).map(fname).unwrap_or_else(|| "part".into())),
                 // A vertex reads "Vertex of <feature>", named by the latest

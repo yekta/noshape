@@ -3979,3 +3979,28 @@ fn a_parts_appearance_editor_selects_the_part_while_open(cx: &mut TestAppContext
     keys(cx, window, &["escape"]);
     assert!(cx.update(|cx| view.read(cx).ui.appearance_edit.is_none() && view.read(cx).selection.is_empty()), "closed, nothing selected");
 }
+
+/// Live rv565-more-set-block s21: the top face Move face offset 4.2 mm, picked in Face blend, reads "Face of Extrude 1".
+#[gpui::test]
+fn a_moved_face_reads_its_creator(cx: &mut TestAppContext) {
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "depth": "20 mm", "operationType": "NEW" } },
+        { "type": "moveFace", "name": "Move face 1", "params": { "moveFaces": ["face through [20, 15, 20]"], "moveFaceType": "OFFSET", "offsetDistance": "4.2 mm" } }
+    ] });
+    let (window, view) = part_studio_from(cx, "dlg-moved-face-label", Some(start));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let (top, label) = cx.update(|cx| {
+        let v = view.read(cx);
+        let b = v.display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).expect("the part");
+        let at_top = |i: usize| {
+            let Some(&(first, count)) = b.mesh.face_ranges.get(i) else { return false };
+            b.mesh.indices[first as usize..(first + count) as usize].iter().all(|&k| (b.mesh.positions[k as usize][2] - 0.0242).abs() < 1e-6)
+        };
+        let top = b.face_refs.iter().enumerate().find(|(i, _)| at_top(*i)).map(|(_, r)| r.clone());
+        let label = top.as_ref().map(|r| v.labeler(cx)(r));
+        (top, label)
+    });
+    assert!(top.is_some(), "the moved top face at z = 24.2 mm");
+    assert_eq!(label.as_deref(), Some("Face of Extrude 1"));
+}

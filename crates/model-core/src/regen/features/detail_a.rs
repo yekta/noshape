@@ -904,9 +904,9 @@ pub fn face_blend(ev: &mut EvalCtx) -> FResult<()> {
         return sheet_blend(ev, *w1, *w2, radius);
     }
     if !done {
-        // Live (psb 10-26 b FB6): sides on different parts can't attach.
+        // Live (psb 10-26 b FB6): sides on different parts can't attach; both sides marked (rv565-restore-block s77).
         if s1.keys().all(|b| !s2.contains_key(b)) {
-            return err("Cannot attach blended face. Select \"Detach\" to create a separate surface.");
+            return err_at(&["side1", "side2"], "Cannot attach blended face. Select \"Detach\" to create a separate surface.");
         }
         return err("Face blend between faces that don't share an edge is not supported yet");
     }
