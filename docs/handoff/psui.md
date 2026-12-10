@@ -32,29 +32,26 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE 12-10 15:18 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
-- QUEUED 3644e628 (6 commits, worktree psui, branch psui-dg): free rotate = per pointer move about up then the turned right
-  (pref434 + vw388 to 0.0 deg; test a_diagonal_drag_turns_each_move_about_up_then_right); Insert DXF picker read as the dialog
-  (dxf485 s9, qa UIS-SELECT-ITEM-ROWS); vertex double-click lights feature + sketch, a shown sketch's curve then picked keeps
-  only its sketch lit (dc577, dc574); hd579 Fillet vertex raster-tie marks; mistake-extrude-remove-flipped-out mark; TICKETS.
-- NEXT (lead 15:1x): hd579-extrude app probe as soon as vibex9's replay slot frees: s22 click on edge (66, 20, 10) in Extrude's
-  faces-only field: live takes the top face JKK (firm at the pixel and +-3 px, live2 face-under-edge-1210 summary.txt); ours
-  takes nothing (field keeps 2 faces, New not -> Add). Our pick masks edges NO_PICK (mod.rs ~1888) and picks within a 5 px
-  square (render pick_reaching): find why no face. Dump hover/pick at s22. LEAD (15:2x read): the scenario sets Depth 1 mm,
-  so the New preview's end cap covers block 2's top; our click picks the own cap -> click chain in mod.rs ~3267:
-  hidden=false, so before_held_face_under is skipped; held_face_under needs no current face in front (the cap is) -> None.
-  Likely fix: own-preview target -> try before_held_face_under too (the held face under the cap toggles off, as live s22);
-  check the pixel isn't off the face's own edge (exact ray vs live's 5 px pick square). Probe first, then a GPUI test.
-- THEN (lead, before compaction): live2's bf0d5615 (queued) takes for psui: face-menu-rows-fit-appearance-whereused-copy,
-  zoom-to-selection-feature-part-high-quality, part-properties-title-fields, drw-chooser-sort. Replay once landed; fix or
-  mark. The toast-queue retake is next on lane 4. Then the rest of live2's gap3 recordings (17 Part Studio items) as they
-  land. Grep and tail logs only.
+## RESUME HERE 12-10 16:37 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
+- QUEUED f98fff3a (8 commits, worktree psui, branch psui-dg; folds 3644e628): free rotate per move about up then turned right
+  (pref434 + vw388); Insert DXF picker read as the dialog (dxf485 s9); vertex double-click (dc577, dc574); hd579 Fillet
+  raster-tie marks; mistake-extrude mark; TICKETS; hd569 seeds complete (Depth 25 mm before the batch, Tapped depth 7 mm,
+  M5 diameters); hd579-extrude: a click just past a held face's edge on the open feature's preview side takes that face out
+  within the 5 px square (mod.rs before_held_face_near; test a_click_past_a_held_faces_edge_on_the_preview_takes_the_face_out;
+  part-studio-ui lib 1116/1116 ymini2). Lead told 16:3x.
+- TO VERIFY by replay: hd579-extrude x4, hd569 x3, dxf485-insert-fix, pref434, dc574, dc577 (next app build on vibex9).
+- seed558 re-replay 16/21 (15:50): hd569 x3 = seeds (fixed); sketch-hover-construction-states s11 (live 5 constraints / ours 4,
+  an extra VERTICAL) and sketch-hover-spline-states s18 (live 10 / ours 8, HORIZONTALs) matched 12-08: re-replay first;
+  if they repeat, a skasm inference regression (route through the lead).
+- NEXT: live2's 83e0a9e6 (queued; includes bf0d5615 gap batch 3 + import-two-steps-toast-queue retake with modal-ok step):
+  face-menu-rows-fit-appearance-whereused-copy, zoom-to-selection-feature-part-high-quality, part-properties-title-fields,
+  drw-chooser-sort, feature menu Clear selection / Create Drawing, sketch text toggles (b08779a8). Replay once landed; fix or
+  mark. Then the rest of live2's gap3 recordings (17 Part Studio items). Grep and tail logs only.
 - Coverage gaps (live/coverage/universe-gaps-1210.md, 557): by label every row/field exists in our code (script
   /root/psui-scratch/gapcheck.py, gaps-1210.json; freq 1-2 checked against native code): all need recordings, none to build.
-- Re-replays (unit psui-rerun-1237, vibex9; log /root/psui-scratch/replay-rerun2.log, grep only): fails1 12/23 (14:47; diffs
-  above fixed/marked, outputs /root/psui-scratch/r1447); seed558, rv565, repin still running.
-- WAITING ON LIVE2: import-two-steps-toast-queue retake with a modal-ok step (unit live2-toastq, ~17:00; take clicked OK
-  off-script); ec499 integer range (11:16); sel27 order (11:20); Max dist tie; Properties "Description" re-records.
+- Re-replays (unit psui-rerun-1237, vibex9; log /root/psui-scratch/replay-rerun2.log, grep only): fails1 12/23, seed558 16/21
+  (outputs vibex9 ~/tmp/psui/d120-<list>/); rv565 (from 16:1x) and repin still running.
+- WAITING ON LIVE2: ec499 integer range (11:16); sel27 order (11:20); Max dist tie; Properties "Description" re-records.
 - OPEN: import24-stl (std booleanHeuristics), rc215-clear / ahc68-bnd-v, ahc68-loft-below (app runs).
 - CRATE TESTS ON THE MACS ONLY: `NOSHAPE_RB_HOST=ymini2 tools/tiers/rb.sh bash -c "$(cat s.sh)"` (scripts in /root/psui-scratch;
   grep -v "noshape-kernel@"). vibex9 = app builds + replays only. `git diff --name-only | xargs -r touch -c` before each run.
