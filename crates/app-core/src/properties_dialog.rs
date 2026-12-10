@@ -1092,7 +1092,7 @@ impl Render for MetaForm {
                         .into_any_element()
                 },
             ))
-            .child(group(label("Category", false), gray_box(shown_category(self.spec_category), true).into_any_element()));
+            .child(group(label("Category", false), crate::ui_script::mark(gray_box(shown_category(self.spec_category), true), || "field:Category".into()).into_any_element()));
         if numbered {
             form = form
                 .child(group(label("Part number", false), self.field("Part number", &self.part_number, cx)))

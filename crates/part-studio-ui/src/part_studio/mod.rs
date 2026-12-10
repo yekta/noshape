@@ -6195,10 +6195,12 @@ impl PartStudioView {
                         this.isolate(behaviors::IsolateMode::Transparent, w, cx);
                     })))
                     .separator()
+                    // (The right-clicked part zoomed to, the selection as it was: live zoom-to-selection-feature-part-high-quality s8.)
                     .item(item("Zoom to selection", Box::new(move |this, _, cx| {
-                        let t = targets(this, &b9);
-                        this.selection = t.into_iter().map(Reference::Body).collect();
+                        let t = targets(this, &b9).into_iter().map(Reference::Body).collect();
+                        let prev = (std::mem::replace(&mut this.selection, t), std::mem::take(&mut this.selected_features));
                         this.zoom_to_selection(cx);
+                        (this.selection, this.selected_features) = prev;
                     })));
                 m.separator().item(item("Delete…", Box::new(move |this, w, cx| {
                     // Live (qa5 DEL2, part-studio/1627): the "Delete part 1"
@@ -8051,11 +8053,15 @@ impl PartStudioView {
             if let Some((tab, name)) = derived_source.clone() {
                 m = m.separator().item(item(&format!("Switch to {name}"), Box::new(move |_, _, cx| cx.emit(PartStudioEvent::ActivateTab(tab)))).icon_name("part-studio"));
             }
+            // (The selection as it was after: live zoom-to-selection-feature-part-high-quality s3.)
             m = m.separator().when(!errored && !no_zoom, |m| m.item(item("Zoom to selection", Box::new(move |this, _, cx| {
-                if !this.selected_features.contains(&id) {
-                    this.selected_features = vec![id];
+                if this.selected_features.contains(&id) {
+                    this.zoom_to_selection(cx);
+                    return;
                 }
+                let prev = (std::mem::take(&mut this.selection), std::mem::replace(&mut this.selected_features, vec![id]));
                 this.zoom_to_selection(cx);
+                (this.selection, this.selected_features) = prev;
             }))));
             if has_plane {
                 m = m.item(item("View normal to", Box::new(move |this, _, cx| {

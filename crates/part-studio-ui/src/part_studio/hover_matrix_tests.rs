@@ -1334,6 +1334,43 @@ fn a_click_past_a_held_faces_edge_on_the_preview_takes_the_face_out(cx: &mut Tes
     assert_eq!(held(cx), 0, "the top face taken out");
 }
 
+// Live hd579-extrude-field s25 (two-blocks, live's camera): Extrude at 1 mm New holding both blocks' top faces; a click on
+// the small block's back top edge, under the preview, takes that block's face out of Faces and sketch regions to extrude.
+#[gpui::test]
+fn an_edge_click_on_a_held_face_under_the_preview_takes_the_face_out(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let m = matrix_studio_from(cx, "preview-edge-held", starts["two-blocks"].clone());
+    cx.update(|cx| {
+        let vp = m.view.read(cx).viewport.clone();
+        vp.update(cx, |vp, cx| {
+            vp.camera.target = DVec3::new(0.04, 0.01, 0.01);
+            vp.request_frame(cx);
+        });
+    });
+    draw(cx, m.window);
+    cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.start_feature("extrude", w, cx))).unwrap();
+    let d = cx.update(|cx| m.view.read(cx).edit.as_ref().map(|e| e.dialog.clone())).expect("the Extrude dialog");
+    cx.update(|cx| d.update(cx, |d, cx| {
+        d.set_value("operationType", noshape_model::ParamValue::Enum("NEW".into()), cx);
+        d.set_value("depth", noshape_model::ParamValue::Expr(noshape_units::ExprValue::new("1 mm")), cx);
+    }));
+    let held = |cx: &mut TestAppContext| cx.update(|cx| d.read(cx).selected_refs().iter().filter(|r| matches!(r, Reference::Face(_))).count());
+    for (at, n) in [([15., 30., 20.], 1), ([72., 12., 10.], 2)] {
+        let p = m.screen(cx, at);
+        approach(cx, &m, p);
+        m.pointer.click(cx, &m.view, p);
+        wait_until(cx, m.window, |cx| m.view.read(cx).ui.preview_before.is_some() && !m.view.read(cx).ui_busy());
+        assert_eq!(held(cx), n, "the faces held after {at:?}");
+    }
+    m.park(cx);
+    let p = m.screen(cx, [66., 20., 10.]);
+    approach(cx, &m, p);
+    m.pointer.click(cx, &m.view, p);
+    wait_until(cx, m.window, |cx| !m.view.read(cx).ui_busy());
+    assert_eq!(held(cx), 1, "the small block's face taken out");
+}
+
 // Delete part's preview (live 10-27 delete-preview, behaviours "psui (10-27) Delete part preview"): at the slider's
 // rest, 0 and 1 the only orange (255,192,76) is the part's silhouette; its inner edges never are. The fill is a pale
 // ghost at rest (top (198,208,230)), the normal part at 0 and gone at 1.
