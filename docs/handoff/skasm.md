@@ -8,7 +8,12 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
-- 12-10 20:36 RESUME HERE (newest; the 17:57 block below holds where this doesn't say).
+- 12-10 20:40 RESUME HERE (newest; the block below holds where this doesn't say).
+  - QUEUED 394ab6c3 (skasm-mac, with c963ae27): cg573-stack s79 Equal fix: a line held only in direction (Parallel,
+    Perpendicular) is still stretched from its start (place_second_line `holds`); test
+    equal_shortens_a_line_held_only_in_direction_from_its_start (live's numbers). Mac sketch_mode 380 pass.
+  - REQUESTS MODEL-EDGE-WAKE-PASS (20:37) for the parked hover-face diff (edge wake on a single pass, reach).
+- 12-10 20:36 (older; the 17:57 block below holds where this doesn't say).
   - QUEUED c963ae27 (skasm-mac, folds 907b3c10): fixes 1-3 (sk547 s25 Line start midpoint POINT with the line; sk547
     s37 Trim drops a selection only when the pointer comes onto a curve; es564 s43 region pick drops a dimension). The
     walk (f5ec7353) is on main. Mac sketch_mode 379 pass.
