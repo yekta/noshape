@@ -10993,7 +10993,7 @@ bool opposite_axis_cylinders(const TopoDS_Shape& s)
 // merges them into one face (seed 1223's boss: its inner wall's pieces on two frames, one left-handed, stayed five
 // faces; its outer wall's pieces a turn apart made one face wound 1.5 turns, unorientable). Each face's edges get their
 // curves on the new frame (a turn, mirror or shift of the old ones). `s` itself, `h` untouched, where nothing moves.
-TopoDS_Shape cylinders_on_one_frame(const TopoDS_Shape& s, HHist& h)
+TopoDS_Shape cylinders_on_one_frame(const TopoDS_Shape& s, const TopoDS_Shape& in, HHist& h)
 {
   struct Cyl
   {
@@ -11088,6 +11088,44 @@ TopoDS_Shape cylinders_on_one_frame(const TopoDS_Shape& s, HHist& h)
   // piece's middle within a turn of the target's start.
   const double eps = 1e-7;
   const auto   turns_to = [&](const Onto& o, double w) { return std::ceil((w - o.lo - eps) / (2 * M_PI)); };
+  // Starts at one of the input's vertices first, then at a vertex unify keeps (an edge on none of the pieces ends there): a
+  // ring's seam on it (dcede135's r 6 wall, its seam where the pieces only met, split both rims at a vertex the input
+  // and another wall's edge keep; 2756e521's, between two such vertices, on the input's seam as OCCT's unify left it;
+  // a0c44ecb's on the input's vertex, not where another wall's edge ends).
+  TopTools_IndexedDataMapOfShapeListOfShape vedges, efaces;
+  TopExp::MapShapesAndUniqueAncestors(s, TopAbs_VERTEX, TopAbs_EDGE, vedges);
+  TopExp::MapShapesAndAncestors(s, TopAbs_EDGE, TopAbs_FACE, efaces);
+  ShapeIMap inv;
+  TopExp::MapShapes(in, TopAbs_VERTEX, inv);
+  const auto rank = [&](size_t t, double w) {
+    int at = 0;
+    const auto piece = [&](const TopoDS_Shape& f) {
+      return std::any_of(cyls.begin(), cyls.end(), [&](const Cyl& c) { return onto[&c - cyls.data()].to == t && c.face.IsSame(f); });
+    };
+    for (const Cyl& c : cyls)
+    {
+      if (onto[&c - cyls.data()].to != t)
+        continue;
+      for (TopExp_Explorer v(c.face, TopAbs_VERTEX); v.More(); v.Next())
+      {
+        double u, vv;
+        ElSLib::Parameters(cyls[t].cy, BRep_Tool::Pnt(TopoDS::Vertex(v.Current())), u, vv);
+        if (std::abs(std::remainder(u - w, 2 * M_PI)) > 1e-7)
+          continue;
+        const gp_Pnt p = BRep_Tool::Pnt(TopoDS::Vertex(v.Current()));
+        for (int k = 1; k <= inv.Extent() && !(at & 2); ++k)
+          if (BRep_Tool::Pnt(TopoDS::Vertex(inv(k))).Distance(p) < 1e-7)
+            at |= 2;
+        for (TopTools_ListIteratorOfListOfShape e(vedges.FindFromKey(v.Current())); e.More(); e.Next())
+        {
+          const TopTools_ListOfShape& fs = efaces.FindFromKey(e.Value());
+          if (std::none_of(fs.begin(), fs.end(), piece))
+            at |= 1;
+        }
+      }
+    }
+    return at;
+  };
   std::vector<double> window(cyls.size(), 0);
   std::vector<bool>   fits(cyls.size(), false);
   for (size_t t = 0; t < cyls.size(); ++t)
@@ -11099,6 +11137,10 @@ TopoDS_Shape cylinders_on_one_frame(const TopoDS_Shape& s, HHist& h)
     for (size_t i = 0; i < cyls.size(); ++i)
       if (i != t && onto[i].to == t)
         starts.push_back(i);
+    std::vector<int> ranks(cyls.size(), 0);
+    for (const size_t i : starts)
+      ranks[i] = rank(t, onto[i].lo);
+    std::stable_sort(starts.begin(), starts.end(), [&](size_t i, size_t j) { return ranks[i] > ranks[j]; });
     for (const size_t i : starts)
     {
       const double w = onto[i].lo;
@@ -12332,7 +12374,7 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
     const bool opposite =
       which == QuickWhich::Either && !pocket && rust_boolean_on() && opposite_axis_cylinders(r) && valid_solid(r);
     HHist framed;
-    r = cylinders_on_one_frame(r, framed);
+    r = cylinders_on_one_frame(r, solid, framed);
     ShapeUpgrade_UnifySameDomain usd(r, true, true, false);
     usd.SetLinearTolerance(1e-7);
     usd.SetAngularTolerance(1e-10);
