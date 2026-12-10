@@ -1217,6 +1217,8 @@ const XF_ARROW_SHAFT_REACH_PX: f64 = 6.0;
 const XF_ARROW_HEAD_PX: f64 = 28.0;
 const XF_ARROW_HALF_W_PX: f64 = 11.0;
 const XF_SQUARE_PX: (f64, f64) = (20.0, 45.0);
+/// The square takes a press anywhere on it and this far around it (live tr171-default-yarrow-empty: 1.3 px left of it).
+const XF_SQUARE_REACH_PX: f64 = 3.0;
 const XF_RING_AT_PX: f64 = 108.0;
 const XF_RING_R_PX: f64 = 9.0;
 /// The ring's turning-circle ticks reach this far either side of the X axis.
@@ -7136,7 +7138,6 @@ impl SketchEditor {
         // The 2D manipulator's handles are bigger than the pattern handles' 9 px.
         let reach = |h: PatternHandle| match h {
             PatternHandle::MoveX | PatternHandle::MoveY | PatternHandle::Scale => 15.0,
-            PatternHandle::Move => 13.0,
             PatternHandle::Rotate | PatternHandle::Center if self.tool == Tool::Transform => 11.0,
             _ => 9.0,
         };
@@ -7156,10 +7157,17 @@ impl SketchEditor {
             let on = m + DVec2::from_angle(self.xf_angle + a.to_angle().clamp(-half, half)) * self.world_per_px * XF_RING_AT_PX;
             (q - on).length() / XF_RING_R_PX
         };
+        let square = || {
+            let (u, v) = self.xf_axes();
+            let d = (p - m) / self.world_per_px;
+            let out = |t: f64| (XF_SQUARE_PX.0 - t).max(t - XF_SQUARE_PX.1).max(0.0);
+            DVec2::new(out(d.dot(u)), out(d.dot(v))).length() * self.world_per_px / XF_SQUARE_REACH_PX
+        };
         self.pattern_handles(sk)
             .into_iter()
             .map(|(h, q)| match h {
                 PatternHandle::MoveX | PatternHandle::MoveY => (h, ((q - p).length() / reach(h)).min(shaft(q))),
+                PatternHandle::Move => (h, square()),
                 PatternHandle::Rotate if self.tool == Tool::Transform => (h, ((q - p).length() / reach(h)).min(ring_arc(p))),
                 _ => (h, (q - p).length() / reach(h)),
             })
@@ -13443,6 +13451,9 @@ mod tests {
         assert_eq!(ed.handle_at(&d.sketch, v(40., 3.) * px), Some(PatternHandle::MoveX), "and one on its shaft, over the line");
         assert_eq!(ed.handle_at(&d.sketch, v(3., 40.) * px), Some(PatternHandle::MoveY), "the Y shaft too");
         assert_eq!(ed.handle_at(&d.sketch, v(40., 9.) * px), None, "6 px either side of a shaft");
+        assert_eq!(ed.handle_at(&d.sketch, v(18.7, 20.1) * px), Some(PatternHandle::Move), "1.3 px left of the square takes it");
+        assert_eq!(ed.handle_at(&d.sketch, v(44., 21.) * px), Some(PatternHandle::Move), "and a press in its corner");
+        assert_eq!(ed.handle_at(&d.sketch, v(16., 32.) * px), None, "4 px off it doesn't");
         assert_eq!(ed.handle_at(&d.sketch, v(108., 23.) * px), Some(PatternHandle::Rotate), "the ring's turning-circle tick takes a press");
         assert_eq!(ed.handle_at(&d.sketch, v(99., -20.) * px), Some(PatternHandle::Rotate), "7 px inside its circle");
         assert_eq!(ed.handle_at(&d.sketch, v(106., 34.) * px), None, "past the tick's end");
