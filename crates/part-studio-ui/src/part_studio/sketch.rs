@@ -845,6 +845,25 @@ impl PartStudioView {
         hits.iter().rev().find(|(_, _, bx, by)| on_tile(*bx, *by)).or_else(|| hits.iter().min_by(|a, b| off(a.2, a.3).total_cmp(&off(b.2, b.3)))).map(|(c, ..)| *c)
     }
 
+    /// The replay's NOSHAPE_UIP_DUMP record at window point `at`: the glyph tiles drawn (constraint, entity, top-left),
+    /// the glyph on or in its margin under `at`, and the sketch's and graphics' hovers and selections.
+    pub fn ui_pick_dump(&self, at: Point<Pixels>, cx: &App) -> serde_json::Value {
+        let o = self.viewport.read(cx).origin();
+        let p = DVec2::new(f64::from(f32::from(at.x - o.x)), f64::from(f32::from(at.y - o.y)));
+        let ed = self.sketch.as_ref();
+        let lit = ed.and_then(|ed| ed.hover_constraint);
+        let (on, row) = self.glyph_under(p);
+        serde_json::json!({
+            "at": [p.x, p.y],
+            "glyphs": self.ui.glyph_boxes.iter().map(|(c, e, x, y)| serde_json::json!([c.0, e.0, x, y])).collect::<Vec<_>>(),
+            "glyphOn": on.map(|c| c.0), "glyphRow": row, "glyphMargin": self.glyph_margin_under(p, lit).map(|c| c.0),
+            "sketchHover": ed.and_then(|ed| ed.hover).map(|e| e.0), "litConstraint": lit.map(|c| c.0),
+            "sketchSelection": ed.map(|ed| ed.selection.iter().map(|e| e.0).collect::<Vec<_>>()),
+            "selectedConstraints": ed.map(|ed| ed.selected_constraints.iter().map(|c| c.0).collect::<Vec<_>>()),
+            "hover": format!("{:?}", self.hover),
+        })
+    }
+
     fn glyph_under(&self, at: DVec2) -> (Option<noshape_sketch::ConstraintId>, bool) {
         let (x, y) = (at.x as f32, at.y as f32);
         let boxes = &self.ui.glyph_boxes;

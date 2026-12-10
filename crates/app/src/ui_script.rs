@@ -1043,6 +1043,13 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                             }
                             sleep(cx, 50).await;
                         }
+                        // NOSHAPE_UIP_DUMP=1: what the graphics would pick under the resting pointer, before the press.
+                        if std::env::var_os("NOSHAPE_UIP_DUMP").is_some()
+                            && let Some(ps) = &ps
+                            && let Ok(d) = cx.update(|_, cx| ps.read(cx).ui_pick_dump(at, cx))
+                        {
+                            eprintln!("UI-DUMP step {} {what} {d}", i + 1);
+                        }
                         let (button, clicks) = match what {
                             "rclick" => (MouseButton::Right, 1),
                             "dblclick" => (MouseButton::Left, 2),
