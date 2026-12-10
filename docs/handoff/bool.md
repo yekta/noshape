@@ -4,7 +4,7 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-10 06:46 UTC.
 
-## RESUME HERE (12-10 16:0x UTC)
+## RESUME HERE (12-10 16:4x UTC)
 - HOSTS: vibex8 GONE: bool gates/corpora on vibe2 (free -g >= 15 GB first; land queue there too). vibex9: crate tests
   + probes (`cd <wt> && NOSHAPE_RB_HOST=vibex9 /root/bool-scratch/rb-main.sh bash /home/ngyekta/agents/bool-keep/<s>`).
   Mac ymini: kernel/model crate tests, macOS pre-land: `NOSHAPE_RB_HOST=ymini /root/bool-scratch/rb-ymini.sh bash
@@ -39,14 +39,19 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-10 06:46 UT
   retry when valid but unmerged_neighbours, or invalid with a valid split / opposite axes (`opposite` computed before
   the frame step and unify); main's opposite_axis_cylinders kept; e2e keeps seed 345's test (revert 0b2f2d66 still
   queued) beside 1703's. Pre-rebase branch: bool-1223fix-pre-rebase (delete after landing).
-- P0 16:0x (qa NO-GO v0.4.93): doc cli-fillet2-segv (vibex9 ~/qa/tickets/cli-fillet2-segv.noshape) Part Studio 1 ›
+- P0 15:4x (qa NO-GO v0.4.93): doc cli-fillet2-segv (vibex9 ~/qa/tickets/cli-fillet2-segv.noshape) Part Studio 1 ›
   Shell 3 "Could not shell part with selections." and Fillet 5 "Unfilleted edge overlapped by fillet." (Ok in 0.4.92 =
-  f805605c0). The landed stack (16 commits 733ae713a2..37fccf8e46) is REVERTED in 1619ac3186 (worktree bool-1223fix,
-  unit bool-land-revertstack). NEXT: bisect the doc over the stack (vibex9 release CLIs), fix forward, pin the doc,
-  re-gate, re-land the stack (revert the revert) + bool-gpf. bool-gpf (worktree, 4ec9bec10e on the stack: 345 merge,
-  Shell 3 fix, known-list cleanup incl. a237eca5) gated CHECK 0 differences (gate-bad05c564: replay 4900/83 same,
-  shells 4 = main, suite total 156.9 -> 191.8 s not alternated, speed k25-15 1.02x, spur 0.98x); its knurl group
-  alone ran as unit bool-knurls-gpf (/root/bool-scratch/knurls-gpf.out). ON HOLD until the stack is fixed.
+  f805605c0). The landed stack (16 commits 733ae713a2..37fccf8e46) REVERTED in 1619ac3186 (queued 15:5x, worktree
+  bool-1223fix). BISECT DONE (vibex9 release CLIs; scripts ~/agents/bool-keep/fs/step.sh TAG + probe.py, local copies
+  /root/bool-scratch/fs/): CULPRIT a3be157c1a (stack commit 5, "Shell's concave corners at a round wall follow it, and
+  a cylinder's pieces unify as one face"); f59cb2be67 (commit 4) Ok; Error from a3be157c1a on, with NOSHAPE_BOOL_RUST=0
+  too: Shell's own builder, not ours' Boolean. (The doc's other Error features are pre-existing.) NEXT: dump Shell 3's
+  input (TMP NOSHAPE_SHELL_TMPREC recorder, /root/bool-scratch/gpf-tmprec.diff) at a3be157c1a, find why its corner /
+  unify step fails it, fix forward on the full stack with a kernel pin on that input (tests/data/shell), re-gate,
+  re-land the stack (revert 1619ac3186's landed sha) + bool-gpf; tell qa the sha to re-check cli-fillet2-segv and
+  cli-shell-gpf. bool-gpf (worktree, 4ec9bec10e: 345 merge, Shell 3 fix, known-list cleanup incl. a237eca5) gated
+  CHECK 0 differences on the stack (gate-bad05c564); ON HOLD, re-gated on the fixed stack. Its knurl ticket dropped
+  (lead). vibex9 ~/agents/bool-gpf/target holds a warm release build (checked out at a3be157c1a's tree last).
 - STACK LANDING: bool-gate-stack3 (ba7f472a40 vs main 3ed23e0b9) done 10:18: FAIL only on abf39e20, which main's
   gate lists as known (6e4244bfe1) = 0 new differences; replays taken 4897 -> 4900, differing 85 -> 83; shells 8 -> 4
   (7606a33e b6d529b5 d4d9563e now as OCCT's). Rebased on main (the 345 revert 100ee81db1: e2e.rs conflict, seed 345's
