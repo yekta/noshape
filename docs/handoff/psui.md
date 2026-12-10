@@ -48,6 +48,10 @@ docs/DECISIONS.md (read first; it wins over anything here).
   when nothing else is hovered, mod.rs ~1663).
 - live2 b590 (live/psui/snap-reach-1210/): Circle and Corner rectangle snap like Line (7 px square, 7/7 diag on E);
   inward along the line the line from 8 and clicks land on the line. Covered by the above.
+- Line tool point light DONE and queued (f6fbbbe3 above); nothing uncommitted in worktree psui.
+- NEXT (lead 12-10): stale take sketch-hover-used-states: live2's sweep (REQUESTS.md:10019, live/stale-sweep-1210/
+  index.md): a dimension on a Use'd edge now errors in live; update tests/ui-parity/sketch-hover-used-states(.json,
+  live/) to live's new behaviour and match ours.
 - RUNNING: es233-loft3-face replay on vibex9 (core's cone loft landed as 12399e1ab4): /root/psui-scratch/replay-es233.log
   (REPLAY-DONE at the end; list ~/agents/psui-keep/list-es233.txt). s38 offering Section view -> close MENUS-399-416.
 - After lands: replay vt469-value-commit-keys, B557, pref434, vs418/dg393, ad401/ad404, dc574 + dc577, hd579-* (live2's
