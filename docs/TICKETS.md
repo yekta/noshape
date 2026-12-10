@@ -27,6 +27,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   (ShapeFix) and unified again, kept when valid at the same volume. CI 48652151485 on it green on all three, each Test
   job checked out e1043d5d89. (The red runs 48579870158 / 48616920993 were scheduled: those test tag last-green, a
   dispatch tests its own sha.) Close when 48ffe92f lands.
+## psui 12-10 17:20: a face merged by a later feature names it in its history (live rv565-set-block s21); owner core (lead 12-10)
 - [ ] P2 **MERGED-FACE-HISTORY (core)**: block, then an Add Extrude 17 mm off its top: the front face (Extrude 1's side and
   Extrude 2's, merged; ours merges too, 6 faces, Extrude 1's name) picked into Revolve's field lights Extrude 1 AND Extrude 2
   in live; ours lights Extrude 1 only. Lead's ruling: a face merged by a later feature keeps its creator and adds the merging
