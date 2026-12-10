@@ -1,18 +1,37 @@
-# live2 handoff (2026-12-10 14:25 UTC): RESUME HERE (full state also in docs/handoff/live.md)
+# live2 handoff (2026-12-10 20:58 UTC): RESUME HERE (full state also in docs/handoff/live.md)
 
 Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /root/live2-scratch/l24 (lanes L2 CDP 9342, L4 CDP 9344).
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NEXT (state 19:25 UTC; reports <=5 lines)
-000000. QUEUE after compaction (lead 19:25), in order: (1) REQUESTS rows psui hd569-depth/-restore retakes, core FILL-SLOPE +
-   LOFT-T2P-NODES; (2) the sketch/surface start states; (3) Release… (ruling 11-14: record the release settings, toggle, restore).
+## NEXT (state 20:58 UTC; reports <=5 lines)
+000000. QUEUE after compaction (lead 19:25 + 20:58), in order:
+   (1) psui hd569 retakes: RECORDED 20:5x as rt/out/hd569-depth-r.json (65 steps, failed steps 13 28 39 41 45 59) and
+       hd569-restore-r.json (36 steps, failed 11 18 24 30); sc = rt/sc/hd569-*-r.json (the depth js step replaced by click field
+       "Hole depth", mod+a, type "17 mm"/"25 mm", Enter, wait 1200). NEXT: read why those steps failed (dropdown picks? field?),
+       fix sc, rerun on lane 4 AFTER live2-gapf2 ends (one unit on lane 4), promote as hd569-depth / hd569-restore
+       (l24/cov1/promote.py <out> <name> part-studio), REQUESTS Done under "psui 12-10 19:13", tell psui (agent_status first).
+   (2) sketch/surface start states; (3) Release… (ruling 11-14: record the release settings, toggle, restore).
+   Then REQUESTS for live2 not yet done: skasm 12-10 19:31 SPLINE-HORIZONTAL-PAIRS (UI, lane 4; output live/skasm/spline-h-1210/).
+   DONE 20:45-20:52 (REQUESTS Done lines written; core told, core was 234k at the last message: skip core until it compacts):
+   - core LOFT-T2P-NODES -> live/core/loft-t2p-nodes-1210/ (nodes.body.js; lesson: POSTing the loft back before the sketch change
+     pins its profile queries -> ERROR, so set magnitude after sketches).
+   - core FILL-SLOPE -> live/core/fill-slope-1210/ (build.js; case 3 arc on a THREE_POINT plane, frame from GET /sketches
+     transformMatrix). 1a/1c are PLANE (coplanar corners).
+   - core PIPE-BSURF (1)+(3) -> live/core/pipe-bsurf-1210/ (pipe.body.js, faces.py, var.body.js; FLATSIDES=1 env = flat sides).
+     (2) needs /featurescript (429).
+   Lane 2 units: live2-lk4-2 restarted 20:48 (18 tries x 30 min, fscap.mjs; /featurescript 429 all day).
 00000. IN FLIGHT: COVERAGE (lead 12-10). Worktree 776dfea9 branch live2-cov. LANDED 2f11b832.
    QUEUED ac2435eea3 (batches 2-8 + toast retake + text toggles). Committed NOT landed: ccc2be98f6 batch 9 (two-part menu rows,
    Import feature rows, Frame Update linked), 3aed49dd45 fields part 1. Land: NOSHAPE_LAND_QUEUE_HOST=vibe2 timeout 600 bash tools/tiers/land.sh.
    Numbers (coverage.py --app /root/green/noshape): PS universe 1080 -> 1189/1638 (72.6 %), sketch 116 -> 147/156 (94.2 %),
    drawing menu 101/103, asm menu 95/96. Lead told to batch 6; psui batch 5-6; skasm batch 8.
-   - RUNNING on lane 4: unit live2-gapf (runf.sh: gapf-list00..09, 140 dialog-field scenarios from l24/cov1b/genf.py; prefix of
+   - 20:5x: live2-gapf STOPPED at 92/140 (to let psui's retakes in). Unit live2-gapf2 (l24/cov1b/runf2.sh) now runs on lane 4:
+     hd-list (done), then gapf-redo (22: 10 checkbox reruns + 12 prefix failures from renamed split buttons; run.mjs now finds a
+     split button by its group, backup ~/tmp/live/run.mjs.bak6), then gapf-rest (48 not yet run). After it: python3 l24/cov1b/promf.py
+     (now counts checkbox clicks too), commit, land with the stack below.
+     Committed NOT landed: 0ef4cc2ab6 fields part 2 (57 dialogs). Coverage at 20:4x: PS universe 1271/1638 (77.6 %), sketch 147/156.
+   - (older) RUNNING on lane 4: unit live2-gapf (runf.sh: gapf-list00..09, 140 dialog-field scenarios from l24/cov1b/genf.py; prefix of
      the live take the universe item came from, then click each field). 21 done at 18:4x; ~2 min each. After it: run
      l24/cov1b/runf2.sh (gapf-redo, 10 checkbox reruns) as its own unit. Promote: python3 l24/cov1b/promf.py (drops failed field
      clicks, promotes as fields-<src>; prefix failures are skipped). genf.py now clicks booleans/checkboxes as {"checkbox":..}
