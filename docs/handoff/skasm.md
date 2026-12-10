@@ -8,6 +8,13 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
+- 12-10 10:29 RESUME HERE (newest; the 08:12 block below still holds where this doesn't say).
+  - QUEUED 904939b4 (skasm-mirror): cc192 arc MIRROR = circle mirrored (equations Arc/Arc under hints.lines_only falls to
+    the circular arm), mirror_lines_only moves the second arc onto the mirrored circle with its ends kept at their angles
+    (live b601: ends (24.7162, 0.184)/(5.0232, 0.184) exactly); scene + ops mirror take arcs too; sketch + ops tests.
+  - Lead's order: walk A/B flips per area (psui + qa lines) -> seed chunk 0 -> land ae95c59f7d -> ue470 trace alone.
+    10:18 both A/B hosts' slots were held (vibex9 qa uishards since 08:35, vibe2 bool gate since 07:21); lead told.
+    1/20 A/B tickets done (before 0: 31/54). skasm-r9h (chunk 0) queued on vibex9.
 - 12-10 08:12 RESUME HERE (newest; supersedes the 01:33 block; the 23:58 block below still holds where this doesn't say).
   - LANDED a6033ac1 stack as 00982bf8 (Symmetric, s29, ue470 psui test, sk575, glyphs). 67c9dc25 (rim TANGENT within
     INFERENCE_PX 7.5 px of the touch point; live b590, rim592) FAILED on a rebase conflict; rebased clean, QUEUED 9343dc89.
