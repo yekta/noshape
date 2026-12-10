@@ -2,9 +2,29 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-10 06:46 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-10 21:15 UTC.
 
-## RESUME HERE (12-10 19:1x UTC): cli-fillet2-segv P0 FIXED, next: gate + land
+## RESUME HERE (12-10 21:15 UTC): re-land stack held on a mac/win Shell bug (177 faces), debugging
+- Re-land stack: branch bool-reland = 996feeb8a4 on origin/main (revert of revert 539d44beca + gpf 225d6d346c,
+  94528a4e55, 4ec9bec10e + fix 46a248d0a9). Mac ymini: kernel 683/683, brep 74/74, model kernel_robustness 73/73 pass.
+  Gate: unit bool-gate-reland on vibe2 (/root/bool-scratch/gate-reland.out, "GATE DONE rc N"). CI 48643580492 dispatched
+  on bool-reland. Lead: NO T2; re-land waits until e2e shell_of_a_disc_with_a_boss_and_a_block... passes on CI mac+win.
+- CI facts: ci.yml's Test jobs check out tag last-green, not the run's head (red 48579870158/48616920993 tested
+  483c8db8/53758f97 = stack, pre-revert). Main itself unaffected. Ticket SHELL-DISC-BOSS-CI-MAC-WIN in TICKETS.md.
+- Cause so far: CI/release macOS builds OCCT + kernel with -ffp-contract=off (setup-cxx; MSVC alike). With that, the
+  stack's slabs path (OCCT Boolean, rust off) gives 186 pieces; ShapeUpgrade_UnifySameDomain (lin 1e-7, ang 1e-10,
+  shell.cpp ~12400 after cylinders_on_one_frame) returns 33 faces, InvalidMultiConnexity on the shell -> fallback to
+  split = 177 faces, 4278.1375. Linux (vibex9): unify -> 28 valid. Our path (rust on) 28 on mac. Next: diff the unified
+  face lists (probe /root/bool-scratch/unify-probe.diff = TMP prints, never commit; logs uprobe-mac.log / uprobe-x9.log
+  in /root/bool-scratch once unit runs end) to see which pieces stay apart; fix platform-independently (e.g. unify
+  tolerance/angle on near-same planes, or the frame step), pin, rerun CI on bool-reland.
+- Macs: both ymini/ymini2 now build with -ffp-contract=off by default (env.sh CFLAGS/CXXFLAGS; ~/noshape-host/occt =
+  the no-FMA build, old = occt-fma). bool-mt (Mac tree) is detached at 996feeb8a4 WITH the TMP probe applied; its old
+  probes saved in /root/bool-scratch/mt-probe-1210.diff. Mac scripts: ~/noshape-host/bool-keep/{tcr,te2e,up,kerr}.sh.
+- After: land bool-reland (+ the fix) on 0 new gate diffs + CI mac/win green; tell qa the sha (cli-fillet2-segv,
+  cli-shell-gpf). Cleanup: vibex9 ~/agents/bool-keep/fs/*, ~/tmp/bool/fs; handoff is >250 lines: trim.
+
+## Earlier (12-10 19:1x UTC): cli-fillet2-segv P0 FIXED, next: gate + land
 - ROOT CAUSE: a3be157c1a (commit 5 of the Shell stack) does not break Shell 3's builder. It makes cli-fillet2-segv's
   Shell 2 (19.9 mm, faces on 2 parts) go Error -> Ok by shaving slivers: part B 44489.7743 -> 44488.7888 mm3, 16 -> 43
   faces; part A -0.0002 mm3. Shell 3 then gets that part and fails. LIVE (live2, live/bool/fillet2-segv-1210/
