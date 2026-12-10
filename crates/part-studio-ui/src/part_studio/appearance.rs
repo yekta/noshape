@@ -372,6 +372,11 @@ impl PartStudioView {
                 self.selection.clear();
                 self.selected_features = fs.clone();
             }
+            // A part's (live face-menu-rows-fit-appearance-whereused-copy s8: Part 1 from its face's menu).
+            EditTarget::Parts(bodies) if !bodies.is_empty() => {
+                self.selection = bodies.iter().cloned().map(Reference::Body).collect();
+                self.selected_features.clear();
+            }
             _ => {}
         }
         // Live 173: the hex field has the focus, its text selected; faces and a feature's face appearance leave it

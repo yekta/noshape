@@ -3966,3 +3966,16 @@ fn a_typed_variable_closes_on_one_check(cx: &mut TestAppContext) {
     });
     assert_eq!(state, (None, Some(("d".to_string(), "depth of pocket".to_string()))), "(the dialog still open: status, params; the variable)");
 }
+
+/// Live face-menu-rows-fit-appearance-whereused-copy s8-s11: a face's menu › Edit appearance for Part 1… selects Part 1
+/// while the editor is open; Escape closes it with nothing selected.
+#[gpui::test]
+fn a_parts_appearance_editor_selects_the_part_while_open(cx: &mut TestAppContext) {
+    let (window, view) = block(cx, "appearance-selects-part");
+    let b = cx.update(|cx| view.read(cx).display.bodies.first().map(|b| b.id.clone()).unwrap());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_appearance(crate::part_studio::appearance::EditTarget::Parts(vec![b.clone()]), w, cx))).unwrap();
+    draw(cx, window);
+    assert_eq!(cx.update(|cx| view.read(cx).selection.clone()), vec![Reference::Body(b)], "Part 1 selected while the editor is open");
+    keys(cx, window, &["escape"]);
+    assert!(cx.update(|cx| view.read(cx).ui.appearance_edit.is_none() && view.read(cx).selection.is_empty()), "closed, nothing selected");
+}
