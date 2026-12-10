@@ -1,0 +1,58 @@
+{
+ "name": "sketch-face-edge-menu-hide-part",
+ "about": "block: select the top face, new sketch (shift+s); right-click the edge (10, 0, 10) › Hide Part 1",
+ "area": "sketch",
+ "source": "live2 12-10 coverage gaps batch 8 (prefix from sketch-on-face-menu-use)",
+ "start": "block",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "key",
+   "key": "shift+s"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "edge": [
+     10,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Hide Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "hidden"
+  }
+ ]
+}
