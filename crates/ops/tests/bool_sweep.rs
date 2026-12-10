@@ -515,8 +515,8 @@ fn sweep_seed_2732_shell_keeps_its_outer_wall_whole() {
     assert!((v - 3757.4686).abs() < 0.004, "{shell}");
 }
 
-/// Sweep seed 1223's second Shell (0.85 mm from two faces of the first Shell's result): OCCT's one fuse of its 64 slabs
-/// came back turned inside out (our Boolean on) and the part was left nearly solid (1886 mm3).
+/// Sweep seed 1223's second Shell (0.85 mm from a side and the boss's whole wall of the first Shell's result): live
+/// keeps the wall whole. The first Shell's 0.38 mm merged vertex once made this one's slab fuse fail.
 #[test]
 fn sweep_seed_1223_second_shell_hollows_the_part() {
     let dir = std::env::temp_dir().join(format!("noshape-sweep-1223-{}", std::process::id()));
@@ -525,6 +525,8 @@ fn sweep_seed_1223_second_shell_hollows_the_part() {
     let _ = std::fs::remove_dir(&dir);
     let shell = out["steps"].as_array().unwrap().iter().filter(|s| s["type"] == "shell").last().expect("a Shell step");
     assert_eq!(shell["status"], "Ok", "{shell}");
+    // Live 1814.3143 mm³, 23 faces (live/bool/shell-1223-1209 (c)).
     let v = shell["volumes"][0].as_f64().unwrap();
-    assert!((v - 1491.504).abs() < 1.5, "{shell}");
+    assert!((v - 1814.3143).abs() < 0.05, "{shell}");
+    assert!(shell["topology"][0].as_str().unwrap().starts_with("23/"), "{shell}");
 }

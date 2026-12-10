@@ -79,6 +79,8 @@
 #include <BRepGProp_Face.hxx>
 #include <BRepLProp_SLProps.hxx>
 #include <BRepLib.hxx>
+#include <ShapeAnalysis_Edge.hxx>
+#include <ShapeFix_ShapeTolerance.hxx>
 #include <BRepOffset_MakeSimpleOffset.hxx>
 #include <BRepTools_Modifier.hxx>
 #include <ShapeCustom_ConvertToBSpline.hxx>
@@ -747,9 +749,12 @@ std::vector<bool> shallow_openings(const TopoDS_Shape& solid, const std::vector<
 
 bool blind_hole_floor_too_thin(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t)
 {
-  ShapeIMap rm;
+  ShapeIMap rm, removed_edges;
   for (const TopoDS_Shape& f : removed)
+  {
     rm.Add(f);
+    TopExp::MapShapes(f, TopAbs_EDGE, removed_edges);
+  }
   IntCurvesFace_ShapeIntersector hits;
   bool                           loaded = false;
   for (TopExp_Explorer e(solid, TopAbs_FACE); e.More(); e.Next())
@@ -764,6 +769,13 @@ bool blind_hole_floor_too_thin(const TopoDS_Shape& solid, const std::vector<Topo
     double u0, u1, v0, v1;
     BRepTools::UVBounds(f, u0, u1, v0, v1);
     if (u1 - u0 < 2 * M_PI - 1e-6)
+      continue;
+    // Drilled from a removed face (qa5 P1-5's holes from the top); not a cavity's own round wall (sweep seed 1223's
+    // boss hollowed by a first Shell: live shells it again, its cap 1.5 mm at 0.8467).
+    bool drilled = false;
+    for (TopExp_Explorer fe(f, TopAbs_EDGE); fe.More() && !drilled; fe.Next())
+      drilled = removed_edges.Contains(fe.Current());
+    if (!drilled)
       continue;
     if (!loaded)
     {
@@ -10993,6 +11005,47 @@ TopoDS_Shape cylinders_on_one_frame(const TopoDS_Shape& s, HHist& h)
   return r;
 }
 
+// A vertex OCCT's fuse merged keeps the tolerance of the merge after the common leaves only edges ending on it (0.38 mm
+// on sweep seed 1223's first Shell, its edges at 0); the next Shell's slabs inherit it and their fuse fails. Narrowed to
+// what its edges need, on vertices the part doesn't share.
+static void narrow_new_vertices(const TopoDS_Shape& r, const TopoDS_Shape& part)
+{
+  ShapeIMap shared;
+  TopExp::MapShapes(part, TopAbs_VERTEX, shared);
+  TopTools_IndexedDataMapOfShapeListOfShape edges, faces;
+  TopExp::MapShapesAndAncestors(r, TopAbs_VERTEX, TopAbs_EDGE, edges);
+  TopExp::MapShapesAndAncestors(r, TopAbs_EDGE, TopAbs_FACE, faces);
+  ShapeAnalysis_Edge sae;
+  for (int i = 1; i <= edges.Extent(); ++i)
+  {
+    const TopoDS_Vertex v = TopoDS::Vertex(edges.FindKey(i));
+    if (shared.Contains(v))
+      continue;
+    double need = Precision::Confusion();
+    for (TopTools_ListIteratorOfListOfShape it(edges.FindFromIndex(i)); it.More(); it.Next())
+    {
+      const TopoDS_Edge e = TopoDS::Edge(it.Value());
+      const bool first = v.IsSame(TopExp::FirstVertex(e)), last = v.IsSame(TopExp::LastVertex(e));
+      const auto at = [&](double t1, double t2) {
+        need = std::max(need, std::max(first ? t1 : 0.0, last ? t2 : 0.0));
+      };
+      need = std::max(need, BRep_Tool::Tolerance(e));
+      double t1 = 0, t2 = 0;
+      sae.CheckVertexTolerance(e, t1, t2);
+      at(t1, t2);
+      if (const int k = faces.FindIndex(e))
+        for (TopTools_ListIteratorOfListOfShape f(faces.FindFromIndex(k)); f.More(); f.Next())
+        {
+          t1 = t2 = 0;
+          sae.CheckVertexTolerance(e, TopoDS::Face(f.Value()), t1, t2);
+          at(t1, t2);
+        }
+    }
+    if (BRep_Tool::Tolerance(v) > 10 * need)
+      ShapeFix_ShapeTolerance().SetTolerance(v, need, TopAbs_VERTEX);
+  }
+}
+
 bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t,
               double sign, Built& out)
 {
@@ -12163,6 +12216,8 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
   }
   if (std::getenv("NOSHAPE_SHELL_DEBUG"))
     std::fprintf(stderr, "slabs: result valid %d volume %.6g (solid %.6g)\n", (int)valid_solid(r), r.IsNull() ? 0.0 : volume_of(r), volume_of(solid));
+  if (!r.IsNull())
+    narrow_new_vertices(r, solid);
   if (!valid_solid(r))
     return false;
   const double vr = volume_of(r), vs = volume_of(solid);
