@@ -23,6 +23,11 @@ LOFT-T2P decoded so far (py: core-scratch/py/t2psurf.py, t2pfield.py; live/core/
   non-polynomial field): |T| = |chord| at u 0, 1/3, 2/3, 1 but angles differ (u 1/3: 64.29 vs 71.57 deg), |T(.5)| 1.8845
   vs chord 2; volume 9744.9987 vs chord model 9744.0. Part 43: T0(.5) = 1.0212 chord, T1(.5) = 1.11825 chord. Rule NOT
   found yet.
+ FILL-PLATE probe (12-10 18:1x, grid21.json, py inline): case D = discrete BIHARMONIC in live's uv (fix grid rings
+  0,1,19,20, solve 13-point stencil: 0.028 mm max off) and D's uv is ~an affine projection onto a plane (in-plane
+  residual 0.24 mm) -> live's plate = thin plate over a projected (mean-plane) parametrisation, extending past the trim.
+  C2/E: uv NOT affine (in-plane residual 9 / 6 mm) and biharmonic-in-uv off 0.9 / 1.5 mm: find their uv map (a
+  reparametrised projection?) before fitting. Next: our fill = TPS / biharmonic over the projection for D-like cases.
  FILL-ALGO (live2, live/core/fill-algo-1210/ index.md Part 1 + Part 2, fill.json, fill-g1.json, case-*.step): live's
   Fill = recognised special cases first (4-sided G0 with straight opposite sides: Coons = bilinear/ruled; holes whose
   edges lie on one cylinder: the exact cylinder, at G0 and G1), else a trimmed d3x3 non-rational PLATE (knots in mm,
