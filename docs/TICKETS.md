@@ -15,7 +15,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 
 ## qa 12-10 04:48: v0.4.92 blocker, cli-shell-gpf Shell 3 fails (release CLI, vibex9; 05:00 cut skipped); owner bool
 
-- [ ] P0 **SHELL-GPF-MIRROR-0492 (bool)**: in user doc cli-shell-gpf, Part Studio 1 › Shell 3 is Ok in v0.4.91 / 0.4.89 / cc4074a17f
+- [x] P0 **SHELL-GPF-MIRROR-0492 (bool)** (fixed by the revert 100ee81db1; qa 12-10: SAME as 0.4.89 on green f805605c0, Shell 3 Ok; the merge comes back with a Shell 3 fix and the T2 pin shell::cli_shell_gpf_shell3_on_the_merged_cylinder): in user doc cli-shell-gpf, Part Studio 1 › Shell 3 is Ok in v0.4.91 / 0.4.89 / cc4074a17f
   but errors with "Could not shell part with selections." from **20f13cf5e1** (a rod through a block fused with its mirror is
   one cylinder face, kernel/cpp/boolean.cpp). It still fails on green 75ab229d66. Bisect of cc4074a17f..45539ae423 on vibex9
   release CLIs: 3818946401, ea51305657 and d703428507 Ok; 92bd6e2a15, 3c242ecae3 and green bad. bool confirmed it: Mirror 2 has 79

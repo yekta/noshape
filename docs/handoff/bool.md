@@ -4,7 +4,7 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-10 06:46 UTC.
 
-## RESUME HERE (12-10 11:0x UTC)
+## RESUME HERE (12-10 12:2x UTC)
 - HOSTS: vibex8 GONE: bool gates/corpora on vibe2 (free -g >= 15 GB first; land queue there too). vibex9: crate tests
   + probes (`cd <wt> && NOSHAPE_RB_HOST=vibex9 /root/bool-scratch/rb-main.sh bash /home/ngyekta/agents/bool-keep/<s>`).
   Mac ymini: kernel/model crate tests, macOS pre-land: `NOSHAPE_RB_HOST=ymini /root/bool-scratch/rb-ymini.sh bash
@@ -78,14 +78,8 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-10 06:46 UT
   succeeding is fine); Extrude 5 not like-for-like. 1703 (Remove opposite = dialog): cut 3268.7283/8, pattern
   3185.1870/13 (other sense ERROR), mirror 3132.7988/13 = live on ours; OCCT path's pattern 3132.80/14 without the
   1703 fix. shell-2732, 117, 1473 unchanged in live. Probe diff /root/bool-scratch/tmp-897-1703-probe.diff.
-- P0 SHELL-GPF-MIRROR-0492 (TICKETS, qa): 20f13cf5e1 (seed 345 cylinder merge) joins cli-shell-gpf Mirror 2's mirrored
-  cylinders (79 faces 56213.7429 vs 85 / 56213.7322); Shell 3's slab pocketing then eats the part (pocket common
-  5e-8, invalid). REVERT QUEUED 0b2f2d66 (worktree bool-revert345; lead 12-10 04:5x); qa's unit qa-cut1700 re-checks on
-  the green holding it. FIX FORWARD after the stack (lead): live merges such walls (behaviours.md request 1781), so
-  Shell must handle the merged cylinder; re-land 20f13cf5e1 + seed 345 e2e + a cli-shell-gpf pin. Recorder CLI: worktree
-  bool-gpf (main + TMP NOSHAPE_SHELL_TMPREC dump of Shell's input in shell-corpus form, shell.cpp before `Built b`),
-  release build unit bool-gpf-build -> vibex9 ~/tmp/bool/gpf/cli-rec; run qa's doc copy (probe7.py in
-  /root/bool-scratch/gpf, vibex9 ~/agents/bool-keep/gpf) with NOSHAPE_SHELL_TMPREC=<dir>, then shell_corpus_probe.
+- SHELL-GPF-MIRROR-0492 CLOSED (TICKETS [x], qa 12-10: the revert 100ee81db1 restored Shell 3 on green f805605c0). The
+  merge's re-land (bool-gpf, gate running from 12:13) must keep Shell 3 Ok: the T2 pin holds it at 53629.125 mm3.
 - Pending docs: SCORE row from /root/lead-scratch/bool-share/<date>*.txt when it appears (lead 12-10: bool-share now
   every 2 days 03:10 UTC on vibe2; note "all" no longer has the k25 corpora).
 - RULE (DECISIONS 121129a82c): a removed wall is kept whole only when it is a boss wall: 2 loops, convex full turn,
