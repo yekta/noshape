@@ -538,6 +538,7 @@ Alt+right drags, view keys, animations, double middle click, acted out with real
 | Wheel toward the pointer | the point under the pointer stays (≤ 1 px), zooming out too | the same | = |
 | Sideways wheel | ignored | the same | = |
 | Right drag | 3 turns per canvas diagonal (0.57049 °/px on 1673 × 886), about the part's point under the press (≤ 0.4 px), no world-up lock | the same; a drag released before the GPU's depth sample came lost its moves (now applied when it comes, or after 250 ms about the fallback centre) | = (fixed) |
+| Right drag, diagonal (live vw388 s2, pref434 s31) | each move turns about the view's up by its x, then about the turned right by its y (0.0° over 15 moves) | the same (12-10, `a_diagonal_drag_turns_each_move_about_up_then_right`; was one turn about the axis across the move, 1° off) | = (fixed) |
 | Right drag from empty space | about the view centre (its point moved 2 px) | the same: the visible depths' average, else the model's centre (≤ 2 px) | = |
 | Shift + right drag | rotates as a plain right drag | the same | = |
 | Alt + right drag | turntable: an upright view's direction keeps its z | the same | = |

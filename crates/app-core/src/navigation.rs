@@ -295,12 +295,13 @@ pub fn rotation_per_px(viewport: DVec2, touch: bool) -> f64 {
     std::f64::consts::TAU * cycles / viewport.length().max(1.0)
 }
 
-/// Free 3D rotate for a drag `delta` (logical px, y down): one turn about the
-/// screen axis across the drag, by the drag's length, through `pivot` (live
-/// vw388: 150×60 px turn 90.15°, not a yaw plus a pitch).
+/// Free 3D rotate for one pointer move `delta` (logical px, y down), through `pivot`: about the view's up by the
+/// x move, then about its turned right by the y move, as live (vw388 and pref434 to 0.0° over 15 moves; one turn
+/// about the axis across the drag was 1° off).
 pub fn drag_rotate(camera: &mut Camera, delta: DVec2, viewport: DVec2, pivot: DVec3, touch: bool) {
-    let axis = -(camera.up() * delta.x + camera.right() * delta.y);
-    rotate_about(camera, axis, delta.length() * rotation_per_px(viewport, touch), pivot);
+    let rate = rotation_per_px(viewport, touch);
+    rotate_about(camera, camera.up(), -delta.x * rate, pivot);
+    rotate_about(camera, camera.right(), -delta.y * rate, pivot);
 }
 
 /// Constrained rotate's up axis (`axisRotateUpAxis`: world Z).
@@ -1335,18 +1336,23 @@ mod tests {
     }
 
     #[test]
-    fn a_diagonal_drag_turns_once_about_the_axis_across_it() {
-        // Live vw388-previous-view s2 (canvas diagonal for 0.558°/px): a 150×60 px right-drag from the isometric view
-        // turns 90.15° and looks along (0.896, 0.291, -0.335); a yaw then a pitch turned 100.5°.
-        let vp = DVec2::new(1673.0, 973.0) * (1935.0 / DVec2::new(1673.0, 973.0).length());
-        let mut c = Camera { rotation: Camera::look_rotation(DVec3::new(-0.433013, 0.75, -0.5), DVec3::new(-0.25, 0.433013, 0.866025)), ..Default::default() };
-        let start = c.rotation;
-        let pivot = c.target;
-        drag_rotate(&mut c, DVec2::new(150.0, 60.0), vp, pivot, false);
-        let deg = c.rotation.angle_between(start).to_degrees();
-        assert!((deg - 90.15).abs() < 0.1, "turned {deg:.2}°");
-        let live = DVec3::new(0.89616, 0.291159, -0.334848);
-        assert!(c.forward().angle_between(live).to_degrees() < 1.5, "looks along {:?}", c.forward());
+    fn a_diagonal_drag_turns_each_move_about_up_then_right() {
+        // Live, canvas 1673×973, 15 moves per drag: vw388-previous-view s2 (150×60 px from (-0.433, 0.75, -0.5)) and
+        // pref434-onshape-constrained-alt s31 (Alt + 100×100 px from the isometric view).
+        let vp = DVec2::new(1673.0, 973.0);
+        let cases = [
+            ((-0.433013, 0.75, -0.5), (-0.25, 0.433013, 0.866025), (150.0, 60.0), (0.896181, 0.291286, -0.334682)),
+            ((-0.57735, 0.57735, -0.57735), (-0.408248, 0.408248, 0.816497), (100.0, 100.0), (0.658532, 0.304003, -0.688417)),
+        ];
+        for (dir, up, drag, live) in cases {
+            let mut c = Camera { rotation: Camera::look_rotation(DVec3::from(dir), DVec3::from(up)), ..Default::default() };
+            let pivot = c.target;
+            for _ in 0..15 {
+                drag_rotate(&mut c, DVec2::from(drag) / 15.0, vp, pivot, false);
+            }
+            let off = c.forward().angle_between(DVec3::from(live)).to_degrees();
+            assert!(off < 0.05, "{drag:?}: looks along {:?}, {off:.3}° from live", c.forward());
+        }
     }
 
     #[test]
