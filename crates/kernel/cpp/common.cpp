@@ -1023,6 +1023,49 @@ rust::Vec<uint8_t> shown_topology(const OcShape& s)
       return x;
     };
     std::vector<bool> joining(em.Extent() + 1, false);
+    // Whether a seam of a face other than fa and fb ends at v.
+    auto seam_ends_at = [&](const TopoDS_Vertex& v, int e, const TopoDS_Face& fa, const TopoDS_Face& fb) {
+      const int vi = vm.FindIndex(v);
+      for (uint32_t k = vi > 0 ? ve.first[(size_t)vi - 1] : 0; vi > 0 && k < ve.first[(size_t)vi]; ++k)
+      {
+        const int x = (int)ve.second[k] + 1;
+        for (uint32_t m = ef.first[(size_t)x - 1]; x != e && m < ef.first[(size_t)x]; ++m)
+        {
+          const TopoDS_Face& f = TopoDS::Face(fm((int)ef.second[m] + 1));
+          if (!f.IsSame(fa) && !f.IsSame(fb) && BRep_Tool::IsClosed(TopoDS::Edge(em(x)), f))
+            return true;
+        }
+      }
+      return false;
+    };
+    // Whether fa and fb, pieces of one freeform wall (the same surface type, not an analytic one: not a fillet's torus
+    // and the plane it runs onto, pipeflange-steven's Fillet 2), meet without a crease along e.
+    auto smooth_along = [](const TopoDS_Edge& e, const TopoDS_Face& fa, const TopoDS_Face& fb) {
+      const GeomAbs_SurfaceType ta = BRepAdaptor_Surface(fa, false).GetType(), tb = BRepAdaptor_Surface(fb, false).GetType();
+      if (ta != tb || ta == GeomAbs_Plane || ta == GeomAbs_Cylinder || ta == GeomAbs_Cone || ta == GeomAbs_Sphere || ta == GeomAbs_Torus)
+        return false;
+      for (const double t : {0.25, 0.5, 0.75})
+      {
+        gp_Vec n[2];
+        for (int k = 0; k < 2; ++k)
+        {
+          const TopoDS_Face&        face = k == 0 ? fa : fb;
+          double                    a, b;
+          occ::handle<Geom2d_Curve> pc = BRep_Tool::CurveOnSurface(e, face, a, b);
+          if (pc.IsNull())
+            return false;
+          const gp_Pnt2d uv = pc->Value(a + (b - a) * t);
+          gp_Pnt         q;
+          gp_Vec         du, dv;
+          BRepAdaptor_Surface(face).D1(uv.X(), uv.Y(), q, du, dv);
+          n[k] = du.Crossed(dv);
+        }
+        const double m = n[0].Magnitude() * n[1].Magnitude();
+        if (m < 1e-24 || n[0].Crossed(n[1]).Magnitude() > 1e-3 * m)
+          return false;
+      }
+      return true;
+    };
     for (int i = 1; i <= em.Extent(); ++i)
     {
       std::vector<uint32_t> two(ef.second.begin() + ef.first[(size_t)i - 1], ef.second.begin() + ef.first[(size_t)i]);
@@ -1033,6 +1076,19 @@ rust::Vec<uint8_t> shown_topology(const OcShape& s)
       const TopoDS_Edge& e  = TopoDS::Edge(em(i));
       const TopoDS_Face& fa = TopoDS::Face(fm((int)two[0] + 1));
       const TopoDS_Face& fb = TopoDS::Face(fm((int)two[1] + 1));
+      // An edge carrying seams on across a wall (both its ends where other faces' seams end, its faces meeting smoothly
+      // along it: a thickened sheet's side wall, cut where the sheet's seam was): one face in live, Parasolid has no seam
+      // to cut it (c2-surf-workshop-cpcurves' Thicken 1, Part 3 5/8/4).
+      TopoDS_Vertex ea, eb;
+      TopExp::Vertices(e, ea, eb);
+      if (!ea.IsNull() && !eb.IsNull() && !ea.IsSame(eb) && seam_ends_at(ea, i, fa, fb) && seam_ends_at(eb, i, fa, fb) &&
+          smooth_along(e, fa, fb))
+      {
+        joining[(size_t)i] = true;
+        const uint32_t ra = froot(two[0]), rb = froot(two[1]);
+        fj[std::max(ra, rb)] = std::min(ra, rb);
+        continue;
+      }
       TopLoc_Location    la, lb;
       const occ::handle<Geom_Surface> sa = BRep_Tool::Surface(fa, la), sb = BRep_Tool::Surface(fb, lb);
       if (sa.IsNull() || sb.IsNull() || ((sa != sb || !la.IsEqual(lb)) && !same_frame(fa, fb)))

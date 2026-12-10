@@ -531,6 +531,21 @@ fn a_thickened_tubes_end_rings_show_no_cut() {
     assert_eq!((s.faces().len(), t.edge_count(), t.vertex_count()), (4, 4, 0));
 }
 
+/// c2-surf-workshop-cpcurves' Thicken 1, Part 3: a tube cut off below a V, its seam meeting one arc of the V; the
+/// thickened wall's side along that arc, cut where the seam was, is one face with one edge each side, as live (5/8/4).
+#[test]
+fn a_thickened_walls_side_shows_no_cut_where_the_seam_was() {
+    let mut s = make_cylinder(&Plane::xy(), 10.0, 20.0, 2.0 * PI).unwrap();
+    for slope in [0.2, -0.2] {
+        let n = DVec3::new(-slope, 0.0, 1.0).normalize();
+        let pieces = split_by_plane(&s, &Plane::from_normal(DVec3::new(0.0, 0.0, 4.0), n)).unwrap().shape.solids();
+        s = pieces.into_iter().max_by(|a, b| a.centroid().unwrap().z.total_cmp(&b.centroid().unwrap().z)).unwrap();
+    }
+    let wall = s.faces().into_iter().find(|f| matches!(f.face_surface(), Ok(Surface::Cylinder { .. }))).unwrap();
+    let t = thicken(&wall, 1.0, 0.0).unwrap().shape.shown_topology().unwrap();
+    assert_eq!((t.face_count(), t.edge_count(), t.vertex_count()), (5, 8, 4));
+}
+
 /// c2-parting-line-draft-parting-line's Split 3, its TOP part: the sections between the parting extrusion and each draft
 /// face, three B-spline pieces with no seam between two faces neither periodic nor analytic, keep their vertices as live
 /// (13/34/24; joined as if a seam had been there, 13/30/20).
