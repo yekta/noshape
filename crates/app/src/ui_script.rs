@@ -54,6 +54,11 @@ fn live_jump() -> bool {
 fn sketch_points_round() -> bool {
     std::env::var_os("NOSHAPE_UI_SKETCH_POINTS_ROUND").is_some()
 }
+/// The longest step of a pointer approach when live's recorder walked it (NOSHAPE_UI_PATH_STEP_PX: recorder 12-08.10 on,
+/// every button-up move in <= 10 px steps; older takes moved in 3).
+fn path_step_px() -> Option<f32> {
+    std::env::var("NOSHAPE_UI_PATH_STEP_PX").ok()?.parse().ok().filter(|s: &f32| *s > 0.)
+}
 
 /// The take's `at` at this step when it is `p`'s own click: at most a pixel and a half apart.
 fn live_click(p: Point<Pixels>) -> Option<Point<Pixels>> {
@@ -976,8 +981,7 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                         eprintln!("UI-SCRIPT step {} {what} at ({:.0}, {:.0})", i + 1, f32::from(at.x), f32::from(at.y));
                         // The approach starts where live's pointer rested (a parked pointer jumps there first) and
                         // takes live's 3 moves (run.mjs; its 8 more to a sketch point stay on the point; lead 11-26: the
-                        // moves on the way acquire inferences, mistake-sketch-drag-fixed-line s4; 8 on the way woke a
-                        // midpoint live passed far from, sk28-trim-drag-through-undo s23). A menu row is reached from our own pointer:
+                        // moves on the way acquire inferences, mistake-sketch-drag-fixed-line s4). A menu row is reached from our own pointer:
                         // our rows sit elsewhere than live's, and the jump would cross other rows and swap the open submenu
                         // (folder-menu-collapse-then-expand-all s10).
                         // Where live's pointer rests on ours (the last click, our pixel a little off live's), the moves
@@ -997,7 +1001,10 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                         let from = if what == "hover" && from == at && target.get("sketch_point").is_none() { at - point(px(0.), px(40.)) } else { from };
                         // A menu row live's recorder jumped to (a timed step) is reached in one move: the moves on the
                         // way would cross the main menu's rows and close the submenu (sel27-select-menu-face-chain s5).
-                        let moves = if target.get("menu").is_some() && live_jump() { 1 } else { 3 };
+                        // Takes from recorder 12-08.10 walk it in <= 10 px steps: what the walk passes wakes midpoints
+                        // (sk28-trim-drag-through-undo s23).
+                        let walk = |step: f32| (f32::from(at.x) - f32::from(from.x)).hypot(f32::from(at.y) - f32::from(from.y)) / step;
+                        let moves = if target.get("menu").is_some() && live_jump() { 1 } else { path_step_px().map_or(3, |s| (walk(s).ceil() as usize).max(3)) };
                         for k in 1..=moves {
                             let p = from + (at - from) * (k as f32 / moves as f32);
                             let mv = PlatformInput::MouseMove(MouseMoveEvent { position: p, pressed_button: None, modifiers: Modifiers::default() });

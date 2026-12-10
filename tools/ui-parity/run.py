@@ -202,6 +202,17 @@ def window_heights(live_dir):
 LIVE_AT_SINCE = "2026-11-26T14:05"
 
 
+def live_walks_paths(live):
+    """Whether the take's recorder walked each button-up move in <= 10 px steps (live2 recorder 12-08.10 on, DECISIONS
+    7eda2b2e77): what the pointer passes on the way acquires inferences (sk28-trim-drag-through-undo s23)."""
+    try:
+        rec = json.loads(Path(live).read_text()).get("app", {}).get("recorder", "")
+    except (OSError, ValueError, TypeError, AttributeError):
+        return False
+    m = re.search(r"live2 (\d{4}-\d{2}-\d{2})\.(\d+)", rec or "")
+    return bool(m) and (m.group(1), int(m.group(2))) >= ("2026-12-08", 10)
+
+
 def live_clicks(live):
     """The take's click pixel per scenario step (its `at`, steps numbered from 1; none before 11-26 14:05), its exact
     pixel (`atExact`, when the take has it) and whether its sketch points were clicked at round(px)."""
@@ -379,6 +390,8 @@ def run_one(app, scenario, out, display, timeout, height=None, live=None):
     at, exact, rounded = live_clicks(live) if live else (None, None, False)
     if rounded:
         env["NOSHAPE_UI_SKETCH_POINTS_ROUND"] = "1"
+    if live and live_walks_paths(live):
+        env["NOSHAPE_UI_PATH_STEP_PX"] = "10"
     start = live_pointer_from(live) if live else None
     if start and any(start):
         env["NOSHAPE_UI_LIVE_FROM"] = json.dumps(start)
