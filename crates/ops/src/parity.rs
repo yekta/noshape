@@ -9065,7 +9065,9 @@ pub fn live_parts(line: &Value) -> Vec<PartState> {
 }
 
 /// Our parts now, SI.
-pub fn our_parts(t: &mut Translator) -> Result<Vec<PartState>, String> {
+/// Our parts as live's Part Studio row lists them: composite parts only where `composites` (live's row has one); else a
+/// closed composite as the parts it consumed and an open one not at all (its parts are listed already).
+pub fn our_parts(t: &mut Translator, composites: bool) -> Result<Vec<PartState>, String> {
     let r = t.call("query_parts", json!({ "check": true }))?;
     // Faces and edges by geometry, per part.
     let mut types = |list: &str, field: &str| -> HashMap<String, std::collections::BTreeMap<String, usize>> {
@@ -9094,11 +9096,14 @@ pub fn our_parts(t: &mut Translator) -> Result<Vec<PartState>, String> {
         .into_iter()
         .zip(r["parts"].as_array().into_iter().flatten())
         .filter(|(_, p)| !p["id"].as_str().is_some_and(|id| helpers.iter().any(|h| id.starts_with(h.as_str()))))
-        .map(|(mut s, p)| {
+        .flat_map(|(mut s, p)| {
+            if p["kind"] == "Composite" && !composites {
+                return parts_from_query(&json!({ "units": r["units"], "parts": p["members"] }));
+            }
             s.face_types = p["id"].as_str().map(|id| faces.get(id).cloned().unwrap_or_default());
             s.edge_types = p["id"].as_str().map(|id| edges.get(id).cloned().unwrap_or_default());
             s.freeform_area = p["id"].as_str().map(|id| freeform.get(id).copied().unwrap_or(0.0));
-            s
+            vec![s]
         })
         .collect())
 }

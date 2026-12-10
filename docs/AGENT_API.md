@@ -7082,7 +7082,7 @@ Examples:
 
 The parts, surfaces and curves of a Part Studio.
 
-Each body with its id (`body:…`), name, kind, volume and centroid (solids), surface area, bounding box and face/edge/vertex counts. Lengths in the workspace units (see `units`).
+Each body with its id (`body:…`), name, kind, volume and centroid (solids), surface area, bounding box and face/edge/vertex counts; a closed composite part also its `members`, the parts it consumed, each with its own. Lengths in the workspace units (see `units`).
 
 Examples:
 

@@ -19,7 +19,7 @@ pub fn ops() -> Vec<Op> {
             group: "query",
             verb: "parts",
             summary: "The parts, surfaces and curves of a Part Studio",
-            description: "Each body with its id (`body:…`), name, kind, volume and centroid (solids), surface area, bounding box and face/edge/vertex counts. Lengths in the workspace units (see `units`).",
+            description: "Each body with its id (`body:…`), name, kind, volume and centroid (solids), surface area, bounding box and face/edge/vertex counts; a closed composite part also its `members`, the parts it consumed, each with its own. Lengths in the workspace units (see `units`).",
             fields: vec![doc_field(), tab_field(), opt("configuration", json!({ "type": "object" }), "In this configuration: {input: option or value} by id or name (config_list); the other inputs as shown."), opt("check", json!({ "type": "boolean", "default": false }), "Also each solid's `valid`: whether it passes OCCT's shape check (closed shells, faces and edges that agree); slower.")],
             mutates: false,
             destructive: false,
@@ -226,6 +226,11 @@ fn parts(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
             if let Ok(l) = noshape_kernel::linear_properties(&b.shape) {
                 v["edge_length"] = json!(r6(l.mass * k));
             }
+            // A closed composite's parts, consumed (live's Part Studio fetch lists them in its place, unnamed:
+            // c2-cov2-isocline-query-tag's Composite part 1).
+            if let Some(c) = b.composite.as_ref().filter(|c| c.closed) {
+                v["members"] = b.shape.children().iter().zip(&c.member_names).map(|(m, name)| member_json(m, name, k)).collect();
+            }
             if let Some(p) = ps.part_properties.get(&b.id) {
                 if let Some(m) = &p.material {
                     v["material"] = json!(m);
@@ -273,6 +278,32 @@ fn curve_name(c: &Curve) -> &'static str {
 
 /// The pieces of the face `i` is shown as one with ([`noshape_kernel::ShownTopology::faces_joined`], sharing its name: a
 /// studio saved before names them apart), in order; `[i]` alone if none.
+/// A closed composite's member: its name, kind, shown counts and measures, as a part's.
+fn member_json(m: &noshape_kernel::Shape, name: &str, k: f64) -> Value {
+    let shown = m.shown_topology().unwrap_or_default();
+    let kind = if !m.solids().is_empty() {
+        "Solid"
+    } else if m.count(ShapeType::Face) > 0 {
+        "Surface"
+    } else {
+        "Wire"
+    };
+    let mut v = json!({ "name": name, "kind": kind, "faces": shown.face_count(), "edges": shown.edge_count(), "vertices": shown.vertex_count() });
+    if kind == "Solid"
+        && let Ok(mp) = noshape_kernel::volume_properties(m)
+    {
+        v["volume"] = json!(r6(mp.mass * k * k * k));
+        v["centroid"] = pt(mp.center, k);
+    }
+    if let Ok(area) = m.area() {
+        v["surface_area"] = json!(r6(area * k * k));
+    }
+    if let Ok(bb) = m.bounding_box(true) {
+        v["bounding_box"] = json!({ "min": pt(bb.min, k), "max": pt(bb.max, k) });
+    }
+    v
+}
+
 fn face_pieces(b: &Body, shown: &noshape_kernel::ShownTopology, i: usize) -> Vec<usize> {
     let Some(&root) = shown.faces_joined.get(i) else { return vec![i] };
     (0..b.faces.len()).filter(|&j| shown.faces_joined.get(j) == Some(&root) && std::sync::Arc::ptr_eq(&b.faces[j], &b.faces[i])).collect()

@@ -3837,7 +3837,8 @@ fn an_imported_tab_derived_into_a_part_studio_keeps_its_parts_names_and_colours(
 }
 
 /// Import's "Create a composite part" on a file of two solids: one closed composite named after the file, in a
-/// colour of its own (live import-fidelity-1123: usbc, Mac mini); with Combine the option is off, as its hidden box.
+/// colour of its own (live import-fidelity-1123: usbc, Mac mini), its two solids its members; with Combine the option
+/// is off, as its hidden box.
 #[test]
 fn import_composite_part_is_named_after_the_file() {
     let mut ctx = Ctx::new();
@@ -3852,6 +3853,10 @@ fn import_composite_part_is_named_after_the_file() {
     let parts = call(&mut ctx, "query_parts", json!({ "tab": "pair_of_parts" }));
     let list: Vec<(String, String)> = parts["parts"].as_array().unwrap().iter().map(|p| (p["name"].as_str().unwrap().to_string(), p["kind"].as_str().unwrap().to_string())).collect();
     assert_eq!(list, vec![("pair_of_parts".to_string(), "Composite".to_string())], "{parts}");
+    // Its parts, consumed, listed with it (live's Part Studio fetch lists them in its place).
+    let members = parts["parts"][0]["members"].as_array().cloned().unwrap_or_default();
+    let disc = members.iter().find(|m| (num(&m["volume"]) - 250.0 * std::f64::consts::PI).abs() < 1e-3);
+    assert!(members.len() == 2 && members.iter().all(|m| m["kind"] == "Solid") && disc.is_some_and(|d| (d["faces"].clone(), d["edges"].clone(), d["vertices"].clone()) == (json!(3), json!(2), json!(0))), "{parts}");
     call(&mut ctx, "import_files", json!({ "files": [step.to_str().unwrap()], "composite": true, "combine": true }));
     let parts = call(&mut ctx, "query_parts", json!({ "tab": "pair_of_parts (1)" }));
     assert!(parts["parts"].as_array().unwrap().iter().all(|p| p["kind"] == "Solid") && parts["parts"].as_array().unwrap().len() == 2, "{parts}");
