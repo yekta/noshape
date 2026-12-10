@@ -24,9 +24,16 @@ Lead order 00:3x: don't wait. Use the UI or REST GET/POST (no FS) and ping every
 - core 12-10 00:0x approx poles (live/core/approx-poles-1210/): Edit curve 2 d3 6 poles (deviation 0.404 mm); cov2 Curve 5 d3 15 poles
   (0.0124 mm); both at the pole cap.
 - skasm told s29 (tc583, d44ee0a1). B581/B582 done earlier (psui/skasm told).
+- skasm 12-06 16:04 thin sweep side (live/skasm/sweep-thin-side-1206/): +Y inside 2827.43, -Y outside 3455.75, matching ours'
+  rule; live's Thin sweep takes the region in wallShape. skasm told.
+- core 12-06 07:29 3D-path sweep surface (live/core/sweep-3dpath-surface-1206/, cpcurves Sweep 6): rational bicubic 7x30, v knots
+  doubled every 1/16 up to .75 then .875, v runs against the path. Relay to core via the lead (core over 200k).
+- B585 (queued 6b73f9643a): ks585-s-toolbar-pointer (psui told: S at pointer +10/-30 everywhere; with Fillet open one Esc
+  closes both) and sketch-insert-dxf-select-row (qa told: the row pick and ✓ insert 5 entities). scon.js read OFF.
+- B581/B582 REQUESTS rows got their Done lines (psui 22:15, skasm 22:27).
 
 ## Next
-- Take the next REQUESTS rows that need only the UI or REST (lead 00:3x). Delete the scratch studio "bool sweep 897 asgiven"
+- REQUESTS: every row is answered (scan 01:0x). Keep pinging FS; nothing waits on it now. Delete the scratch studio "bool sweep 897 asgiven"
   and the 117 A/B studios in scratch doc 1d70931a6c3412ae5a4ec58a when bool needs nothing more from them.
 ## Landed / queued since 752a6bf377
 - 4d4626f264 B578-B580 (11 takes, qa + psui told): Fillet keeps preselected faces/edges, drops vertices and edge points (the earlier
