@@ -1028,6 +1028,8 @@ pub struct SketchEditor {
     pub issue_markers: Vec<DVec2>,
     /// View-side UI state (input entities), owned by the Part Studio view.
     pub ui: Option<Box<dyn std::any::Any>>,
+    /// Hidden while being edited (Hide all sketches): its row then reads hidden, as live's does.
+    pub hidden_here: bool,
 }
 
 pub struct EditOutcome {
@@ -1712,6 +1714,7 @@ impl SketchEditor {
         Self {
             feature,
             frame,
+            hidden_here: false,
             pointer_rests: false,
             scene_arms: None,
             tool: Tool::Select,
@@ -2212,6 +2215,17 @@ impl SketchEditor {
         if let Some(i) = self.woken_edge_perpendicular(p, anchor) {
             all.push(i);
             all.sort_by(|x, y| x.priority.cmp(&y.priority).then(x.distance.total_cmp(&y.distance)));
+        } else if let Some(square) = self.square_to_woken_level_edge(anchor)
+            && !all.iter().any(|x| x.kind == InferenceKind::Perpendicular)
+        {
+            for x in all.iter_mut().filter(|x| x.kind == square) {
+                x.kind = InferenceKind::Perpendicular;
+                for c in &mut x.constraints {
+                    if matches!(c, AutoConstraint::HorizontalLine | AutoConstraint::VerticalLine) {
+                        *c = AutoConstraint::PerpendicularTo(WOKEN_EDGE);
+                    }
+                }
+            }
         }
         // A circle's radius point takes coincident points only (live/feel/sketch-snaps.json "toolNotes": coincident
         // points and tangent points; no midpoints, no curves, no horizontal / vertical).
@@ -2689,6 +2703,21 @@ impl SketchEditor {
             if let Some(h) = data.sketch.pick_on_screen(p, reach, metric.as_ref()).or(self.hover.filter(|h| near(*h))).filter(|h| !is_point(&data.sketch, *h)) {
                 self.wake(h);
             }
+            // A plumb or level model edge within reach of a Line's start wakes with no rest (live2 edge-wake-pass-1210:
+            // PERPENDICULAR to the block's x=0 edge from a start 7-9 px beside it in iso, the pointer never on the edge).
+            if self.tool == Tool::Line
+                && self.woken_edge.is_none()
+                && let Some(a) = self.anchor_pos(&data.sketch)
+            {
+                let level = |d: DVec2| d.x.abs() <= 1e-9 * d.length() || d.y.abs() <= 1e-9 * d.length();
+                let off = |s: DVec2, e: DVec2| {
+                    let d = e - s;
+                    let q = a - (s + d * ((a - s).dot(d) / d.length_squared()).clamp(0.0, 1.0));
+                    metric.as_ref().map_or(q.length(), |m| m.len(q))
+                };
+                let near = self.model_lines.get().into_iter().flatten().filter(|l| l.2 != l.1 && level(l.2 - l.1) && off(l.1, l.2) <= reach);
+                self.woken_edge = near.min_by(|x, y| off(x.1, x.2).total_cmp(&off(y.1, y.2))).cloned();
+            }
             // Line chain: moving back onto the chain end switches to a tangent arc.
             if self.tool == Tool::Line
                 && let Some(end) = self.chain_end.and_then(|e| data.sketch.point(e))
@@ -3121,7 +3150,7 @@ impl SketchEditor {
 
     /// The woken model edge's perpendicular through the anchor (live sketch-gaps 1c): a line zone as wide as the
     /// horizontal's (7–9 px either side 60 mm out), not an angle; nothing for a level or plumb edge (the horizontal and
-    /// vertical give it).
+    /// vertical directions are its perpendicular, [`Self::square_to_woken_level_edge`]).
     fn woken_edge_perpendicular(&self, p: DVec2, anchor: Option<DVec2>) -> Option<Inference> {
         let (a, (_, s, e)) = (anchor?, self.woken_edge.as_ref()?);
         let dir = (*e - *s).try_normalize()?;
@@ -3141,6 +3170,22 @@ impl SketchEditor {
             distance: seen,
             priority: 2,
         })
+    }
+
+    /// With a plumb (or level) model edge woken, a Line's Horizontal (or Vertical) is PERPENDICULAR to it (live
+    /// sketch-hover-face s6: started 3.65 mm beside the block's plumb edge).
+    fn square_to_woken_level_edge(&self, anchor: Option<DVec2>) -> Option<InferenceKind> {
+        let (_, (_, s, e)) = (anchor?, self.woken_edge.as_ref()?);
+        let dir = (*e - *s).try_normalize()?;
+        if !matches!(self.tool, Tool::Line) {
+            None
+        } else if dir.x.abs() < 1e-9 {
+            Some(InferenceKind::Horizontal)
+        } else if dir.y.abs() < 1e-9 {
+            Some(InferenceKind::Vertical)
+        } else {
+            None
+        }
     }
 
     /// A centre point arc's clicked centre as an alignment anchor, unless it sits on a point (whose own alignments
@@ -20859,6 +20904,30 @@ mod tests {
         assert!(kinds.iter().any(|k| matches!(k, ConstraintKind::Tangent { a, b } if (*a, *b) == (circle, used))), "{kinds:?}");
         let Some(Curve2::Circle { radius, .. }) = d.sketch.curve(circle) else { panic!("a circle") };
         assert!((radius - 0.004).abs() < 1e-9, "the rim on the edge: r {radius}");
+    }
+
+    /// Live sketch-hover-face s6: with the block's plumb edge woken, a line started 3.65 mm beside it and drawn square to
+    /// it is PERPENDICULAR to the edge, not HORIZONTAL; with nothing woken, HORIZONTAL. Live2 edge-wake-pass-1210: the
+    /// edge needs no wake when the line starts within its reach (9 px), the pointer never on it.
+    #[test]
+    fn a_line_square_to_a_woken_plumb_model_edge_is_perpendicular() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let edge = noshape_model::reference::Reference::SketchEntity { sketch: FeatureId(9), entity: 3 };
+        // (start, woken by a rest, a model edge, PERPENDICULAR)
+        for (start, rested, model, perpendicular) in [(mm(3.65, 4.7), true, false, true), (mm(0.0, 5.0), true, false, true), (mm(3.65, 4.7), false, false, false), (mm(0.8, 4.7), false, true, true), (mm(3.65, 4.7), false, true, false)] {
+            let (mut ed, mut d) = editor(Tool::Line);
+            if rested {
+                ed.woken_edge = Some((edge.clone(), mm(0.0, 0.0), mm(0.0, 30.0)));
+            }
+            if model {
+                assert!(ed.model_lines.set(vec![(edge.clone(), mm(0.0, 0.0), mm(0.0, 30.0))]).is_ok());
+            }
+            click(&mut ed, &mut d, start);
+            ed.pointer_move(&mut d, start + mm(30.0, 0.0) + v(0.0, 0.5 * PX), false, false);
+            let i = ed.inference.clone().expect("an inference");
+            let want = if perpendicular { (InferenceKind::Perpendicular, vec![AutoConstraint::PerpendicularTo(WOKEN_EDGE)]) } else { (InferenceKind::Horizontal, vec![AutoConstraint::HorizontalLine]) };
+            assert_eq!((i.kind, i.constraints), want, "from {start}");
+        }
     }
 
     /// Live ue470 (all five retakes) s93-s102: a chain from the face's right edge (x 30) left, up, and back right to the

@@ -9105,6 +9105,103 @@ fn a_plane_behind_the_sketch_gets_its_menu(cx: &mut TestAppContext) {
     assert!(own.iter().any(|l| l == "Hide other planes") && !own.iter().any(|l| l == "Hide Top plane"), "{own:?}");
 }
 
+/// Live2 sketch-used-line-menu-rows: a line right-clicked unselected stays unselected after Zoom to fit, Zoom to
+/// selection or Select other…; Transform sketch entities takes it.
+#[gpui::test]
+fn a_right_clicked_line_joins_the_selection_only_for_rows_acting_on_it(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "sketch-rclick-view-rows", Tool::Line);
+    click(cx, window, &view, (500., 400.));
+    click(cx, window, &view, (640., 400.));
+    cx.update(|cx| view.update(cx, |v, cx| v.set_tool(Tool::Select, cx)));
+    let line = cx.update(|cx| view.read(cx).sketch_data(cx).and_then(|d| d.sketch.entities().find(|e| d.sketch.curve(e.id).is_some()).map(|e| e.id))).expect("the line");
+    let run = |cx: &mut TestAppContext, row: &'static str| {
+        cx.update_window(window, |_, w, cx| {
+            view.update(cx, |v, cx| {
+                let sketch = v.sketch.as_ref().unwrap().feature;
+                v.sketch.as_mut().unwrap().selection.clear();
+                v.hover = Some(Reference::SketchEntity { sketch, entity: line.0 });
+                v.open_sketch_context_menu(gpui_kit::point(px(600.), px(400.)), None, w, cx);
+            })
+        })
+        .unwrap();
+        draw(cx, window);
+        let at = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(row).unwrap_or_else(|| panic!("{row}")).center();
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(at, Modifiers::default());
+        draw(cx, window);
+        cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().selection.clone())
+    };
+    for row in ["menu:Zoom to fit", "menu:Zoom to selection"] {
+        let after = run(cx, row);
+        assert!(after.is_empty(), "after {row}: {after:?}");
+    }
+    assert_eq!(run(cx, "menu:Transform sketch entities"), vec![line]);
+    cx.update(|cx| view.update(cx, |v, cx| v.set_tool(Tool::Select, cx)));
+    let after = run(cx, "menu:Select other…");
+    assert!(after.is_empty(), "after Select other…: {after:?}");
+}
+
+/// The menu's View normal to sketch plane: in an empty sketch on a face it turns about the right-clicked point (live2
+/// sketch-face-edge-menu-rows: the edge's (10, 0, 10) keeps its place on screen); with lines it centres on their box
+/// (live2 sketch-background-menu-normal-confirm: x 22.511, y 7.71, turned to the back when already normal).
+#[gpui::test]
+fn view_normal_from_the_menu_keeps_the_right_clicked_point_or_centres_the_outline(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "sketch-menu-normal", Tool::Select);
+    let iso = |cx: &mut TestAppContext| {
+        cx.update(|cx| view.read(cx).viewport.clone()).update(cx, |vp, _| {
+            vp.camera.rotation = noshape_render::Camera::look_rotation(glam::DVec3::new(-0.433013, 0.75, -0.5), glam::DVec3::new(-0.25, 0.433013, 0.866025));
+        })
+    };
+    let normal_from_menu = |cx: &mut TestAppContext, at: DVec2| {
+        cx.update_window(window, |_, w, cx| {
+            view.update(cx, |v, cx| {
+                v.hover = None;
+                v.sketch.as_mut().unwrap().cursor = Some(at);
+                v.open_sketch_context_menu(gpui_kit::point(px(600.), px(400.)), None, w, cx);
+            })
+        })
+        .unwrap();
+        draw(cx, window);
+        let row = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("menu:View normal to sketch plane").expect("the row").center();
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(row, Modifiers::default());
+        cx.update(|cx| view.read(cx).viewport.read(cx).animation().map(|a| a.0)).expect("the turn")
+    };
+    let world = |cx: &mut TestAppContext, p: DVec2| cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().frame.to_world(p));
+    iso(cx);
+    let p = world(cx, DVec2::new(0.01, 0.0));
+    let before = cx.update(|cx| view.read(cx).viewport.read(cx).camera);
+    let to = normal_from_menu(cx, DVec2::new(0.01, 0.0));
+    let offset = |c: &noshape_render::Camera| DVec2::new((p - c.target).dot(c.right()), (p - c.target).dot(c.up()));
+    assert!((offset(&to) - offset(&before)).length() < 1e-9, "{:?} -> {:?}", offset(&before), offset(&to));
+    assert!(to.forward().dot(glam::DVec3::NEG_Z) > 0.999);
+    frames_for(cx, window, 1000);
+    cx.update(|cx| view.update(cx, |v, cx| v.set_tool(Tool::Line, cx)));
+    click(cx, window, &view, (500., 400.));
+    click(cx, window, &view, (640., 360.));
+    cx.update(|cx| view.update(cx, |v, cx| v.set_tool(Tool::Select, cx)));
+    iso(cx);
+    draw(cx, window);
+    let middle = cx.update(|cx| {
+        let v = view.read(cx);
+        let b = v.sketch_data(cx).unwrap().sketch.bbox();
+        v.sketch.as_ref().unwrap().frame.to_world((b.min + b.max) * 0.5)
+    });
+    let to = normal_from_menu(cx, DVec2::new(-0.02, 0.0));
+    assert!((to.target - middle).truncate().length() < 1e-9, "{:?} vs {middle:?}", to.target);
+}
+
+/// Live2 sketch-used-edge-menu-hide-revolve s12: Hide all sketches hides the edited sketch too, and its row reads hidden.
+#[gpui::test]
+fn hide_all_sketches_hides_the_edited_sketch(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "sketch-menu-hide-all", Tool::Select);
+    let edited_row = |cx: &mut TestAppContext| {
+        let s = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+        s["features"]["rows"].as_array().unwrap().iter().find(|r| r["editing"] == true).expect("the edited row")["hidden"].clone()
+    };
+    assert_eq!(edited_row(cx), false);
+    cx.update(|cx| view.update(cx, |v, cx| v.hide_sketches(None, cx)));
+    assert_eq!(edited_row(cx), true);
+}
+
 /// Live sketch-used-select-submenu-arc s83 (live/skasm/used-arc-select-1203: its "used arc" is the arc's midpoint used
 /// as a point): Select ▸ on a point alone has only "Create selection…"; with a line selected too, all four rows (live
 /// sketch-used-select-submenu-box).
@@ -10183,6 +10280,53 @@ fn select_other_reaches_edges_ten_px_away(cx: &mut TestAppContext) {
         got.sort();
         assert_eq!(got, want, "{rows:?}");
     }
+}
+
+/// Live2 sketch-face-edge-menu-rows s27: Select other… on the block's top front edge from an empty sketch on the top
+/// face, seen from the top: the face the sketch sits on ("Face of Sketch 2") first, the edge-on Front plane, the
+/// three faces and two edges along the ray; no "Part 1" and no Top plane (parallel to the sketch).
+#[gpui::test]
+fn select_other_in_a_sketch_on_a_face(cx: &mut TestAppContext) {
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "so-sketch-face", Some(starts["block"].clone()));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+    let top = cx.update(|cx| {
+        let b = &view.read(cx).display.bodies[0];
+        let m = &b.mesh;
+        let flat = |&(first, count): &(u32, u32)| m.indices[first as usize..(first + count) as usize].iter().all(|&i| (m.positions[i as usize][2] - 0.01).abs() < 1e-6);
+        m.face_ranges.iter().position(flat).map(|i| b.face_refs[i].clone()).expect("the top face")
+    });
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.selection = vec![top];
+            v.start_feature("sketch", w, cx);
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    wait_until(cx, window, |cx| view.read(cx).sketch.is_some() && !view.read(cx).ui_busy());
+    let rows = cx
+        .update_window(window, |_, w, cx| {
+            view.update(cx, |v, cx| {
+                v.viewport.update(cx, |vp, _| {
+                    vp.camera.rotation = noshape_render::Camera::look_rotation(glam::DVec3::NEG_Z, glam::DVec3::Y);
+                    let per = vp.camera.world_per_pixel(vp.size().y) / vp.camera.distance;
+                    vp.camera.distance = 0.000_028_153 / per;
+                });
+                v.ui.pointer = Some(v.viewport.read(cx).project(glam::DVec3::new(0.01, 0.0, 0.01)).expect("on screen"));
+                v.ui.select_other = None;
+                v.select_other_from_menu(cx);
+                v.ui_state(w, cx)["list"]["rows"].as_array().into_iter().flatten().filter_map(|r| r.as_str().map(String::from)).collect::<Vec<_>>()
+            })
+        })
+        .unwrap();
+    let live = ["Face of Sketch 2", "Front plane", "Face of Extrude 1", "Face of Extrude 1", "Edge of Extrude 1", "Face of Extrude 1", "Edge of Extrude 1"];
+    assert_eq!(rows.first().map(String::as_str), Some(live[0]), "{rows:?}");
+    let mut got: Vec<&str> = rows.iter().map(String::as_str).collect();
+    let mut want = live.to_vec();
+    got.sort();
+    want.sort();
+    assert_eq!(got, want, "{rows:?}");
 }
 
 #[path = "feel_tests.rs"]

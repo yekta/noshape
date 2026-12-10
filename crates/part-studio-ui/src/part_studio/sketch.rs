@@ -1217,7 +1217,12 @@ impl PartStudioView {
         let Some(e) = id.and_then(own) else {
             let region = id.and_then(|i| built.picks.get(i)).is_some_and(|t| matches!(&t.reference, Reference::SketchRegion { sketch, .. } if *sketch == ed.feature));
             let near = self.sketch_reach_pick(p, cx).and_then(pick_of);
-            return if region { near.or_else(|| self.sketch_region_pick_at(p)) } else { near.or(id) };
+            // Seen from the back of its plane, the sketch's own regions are picked through the part's face in front (live2
+            // sketch-text-bold-italic-flip-menu s35: from below the block, the text on its top face, not "Hide Part 1").
+            let face = id.and_then(|i| built.picks.get(i)).is_some_and(|t| matches!(t.reference, Reference::Face(_)));
+            let behind = face && vp.camera.forward().dot(ed.frame.normal) > 0.0;
+            let own_region = || self.sketch_region_pick_at(p).filter(|i| built.picks.get(*i).is_some_and(|t| !self.is_imprinted_region(&t.reference)));
+            return if region { near.or_else(|| self.sketch_region_pick_at(p)) } else if behind { near.or_else(own_region).or(id) } else { near.or(id) };
         };
         // A point in its reach beats the line the GPU picked (live2 11-17 hover-p0: 8 px off a corner, the corner).
         let near = self.sketch_reach_pick(p, cx);
@@ -1380,6 +1385,12 @@ impl PartStudioView {
         let (a, b) = (local(c.points.first()?), local(c.points.last()?));
         let straight = (b - a).length() > 0.0 && c.points.iter().all(|q| (local(q) - a).perp_dot((b - a).normalize()).abs() < ed.world_per_px * 0.01);
         straight.then(|| ed.frame.to_world(b) - ed.frame.to_world(a))
+    }
+
+    /// A piece of the face the open sketch sits on outside its loops (not one of its own regions).
+    fn is_imprinted_region(&self, r: &Reference) -> bool {
+        let Reference::SketchRegion { sketch, key } = r else { return false };
+        self.display.sketches.iter().find(|s| s.feature == *sketch).is_some_and(|s| s.regions.iter().any(|x| x.imprinted && x.key == *key))
     }
 
     fn sketch_region_pick_at(&self, p: DVec2) -> Option<u32> {
@@ -7256,8 +7267,9 @@ impl PartStudioView {
     }
 
     /// Select other in a sketch (live sel-gestures-1122, sketch/230): the open sketch's curves and points under the
-    /// ray come first, nearest first ("Edge of Sketch 3"); its regions there join `found` at the sketch plane's depth
-    /// ("Face of Sketch 3"), and the sketch's own plane leaves it (live lists Right and Front plane, not Top).
+    /// ray come first, nearest first ("Edge of Sketch 3"), then its regions there ("Face of Sketch 3"), the face it
+    /// sits on among them (live2 sketch-face-edge-menu-rows: "Face of Sketch 2" first in an empty sketch); planes
+    /// parallel to the sketch's leave `found` (live lists Right and Front plane, not Top).
     pub(super) fn sketch_select_other(&self, origin: DVec3, dir: DVec3, tol: f64, found: &mut Vec<noshape_model::interaction::RayHit>, cx: &App) -> Vec<Reference> {
         let Some(ed) = self.sketch.as_ref() else { return Vec::new() };
         let f = ed.frame;
@@ -7266,7 +7278,10 @@ impl PartStudioView {
             return Vec::new();
         }
         let depth = (f.origin - origin).dot(f.normal) / den;
-        found.retain(|h| !self.is_own_sketch_plane(&h.reference, cx));
+        found.retain(|h| {
+            let plane = matches!(h.reference, Reference::Plane(_) | Reference::FeaturePlane(_) | Reference::ConstructionPlane { .. });
+            !(plane && self.reference_plane(&h.reference).is_some_and(|p| p.normal.cross(f.normal).length() < 1e-9))
+        });
         let c = f.to_local(origin + dir * depth);
         let Some(data) = self.sketch_data(cx) else { return Vec::new() };
         let mut near: Vec<(f64, u32)> = data
@@ -7295,10 +7310,11 @@ impl PartStudioView {
             let mut regions: Vec<_> = shown
                 .regions
                 .iter()
-                .filter(|r| !r.imprinted && r.indices.as_chunks::<3>().0.iter().any(|t| inside(local(&r.positions[t[0] as usize]), local(&r.positions[t[1] as usize]), local(&r.positions[t[2] as usize]))))
+                .filter(|r| r.indices.as_chunks::<3>().0.iter().any(|t| inside(local(&r.positions[t[0] as usize]), local(&r.positions[t[1] as usize]), local(&r.positions[t[2] as usize]))))
                 .collect();
             regions.sort_by(|a, b| a.area.total_cmp(&b.area));
-            found.extend(regions.into_iter().map(|r| noshape_model::interaction::RayHit { reference: Reference::SketchRegion { sketch: ed.feature, key: r.key.clone() }, depth }));
+            let regions = regions.into_iter().map(|r| Reference::SketchRegion { sketch: ed.feature, key: r.key.clone() });
+            return near.into_iter().map(|(_, entity)| Reference::SketchEntity { sketch: ed.feature, entity }).chain(regions).collect();
         }
         near.into_iter().map(|(_, entity)| Reference::SketchEntity { sketch: ed.feature, entity }).collect()
     }
@@ -7306,6 +7322,25 @@ impl PartStudioView {
     /// Right-click in an active sketch: the sketch context menu (Onshape).
     /// The sketch context menu; for a dimension (`dim`), its own items lead
     /// and "Delete dimension" ends it (live, qa4 DIM-MENU).
+    /// The menu's View normal to sketch plane: centred on the sketch's outline (live sketch-background-menu-normal-confirm:
+    /// the lines' box middle, x 22.511), or turned about the right-clicked point in an empty sketch (live
+    /// sketch-face-edge-menu-rows: the edge's point stays where it was on screen).
+    fn view_sketch_normal_from_menu(&mut self, pivot: Option<DVec3>, cx: &mut Context<Self>) {
+        let Some(frame) = self.sketch.as_ref().map(|ed| ed.frame) else { return };
+        // (A text's letters are derived from its box: the box counts, live2 sketch-text-bold-italic-flip-menu x 34.648.)
+        let outline = self.sketch_data(cx).map(|d| {
+            let shown = d.sketch.entities().filter(|e| noshape_sketch::text::glyph_text_id(e.id).is_none());
+            shown.filter_map(|e| d.sketch.entity_bbox(e.id)).fold(noshape_sketch::BBox::EMPTY, |b, e| b.union(&e))
+        });
+        let outline = outline.filter(|b| b.min.x <= b.max.x).map(|b| frame.to_world((b.min + b.max) * 0.5));
+        self.push_camera_history(cx);
+        let fwd = noshape_scene::camera_ops::normal_forward(self.viewport.read(cx).camera.forward(), frame.normal);
+        self.viewport.update(cx, |vp, cx| match (outline, pivot) {
+            (None, Some(p)) => vp.animate_to_direction_keeping(fwd, frame.y, p, cx),
+            (centre, _) => vp.animate_to_direction_centred(fwd, frame.y, centre, cx),
+        });
+    }
+
     fn open_sketch_context_menu(&mut self, position: Point<Pixels>, dim: Option<noshape_sketch::ConstraintId>, window: &mut Window, cx: &mut Context<Self>) {
         let own = self.hovered_sketch_entity(cx);
         let used = own.is_none().then(|| self.used_curve_under_cursor(cx)).flatten();
@@ -7353,6 +7388,7 @@ impl PartStudioView {
         let this_sketch = self.sketch.as_ref().map(|e| e.feature);
         let other_sketches = self.display.sketches.iter().any(|s| Some(s.feature) != this_sketch);
         let Some(ed) = &mut self.sketch else { return };
+        let pivot = ed.cursor.map(|p| ed.frame.to_world(p));
         // The menu acts on the selection and the entity under the cursor, which joins the selection only when an item
         // runs (live ui-parity sketch-entity-copy-paste: the right-click and Copy sketch entities select nothing).
         let added = hovered.filter(|h| !ed.selection.contains(h));
@@ -7429,10 +7465,19 @@ impl PartStudioView {
             let v = view.clone();
             let item = |label: &str, f: SketchMenuAction| {
                 let v = v.clone();
+                // The view, hide and Select other… rows leave the right-clicked entity unselected (live2
+                // sketch-used-line-menu-rows: Zoom to fit, Zoom to selection, Hide other sketches; Extrude… and the
+                // analysis keep it).
+                let keeps = !["Zoom to fit", "Zoom to selection", "Select other…", "Align view with vertical axis", "View normal to", "View normal to sketch plane", "Hide other sketches", "Hide all sketches"].contains(&label);
                 crate::os_menu::OsMenuItem::new(label.to_string()).on_click(move |_, window, cx| v.update(cx, |this, cx| {
                     this.close_context_menu_in(window, cx);
                     take_added(this);
-                    f(this, window, cx)
+                    f(this, window, cx);
+                    if let Some(h) = added.filter(|_| !keeps)
+                        && let Some(ed) = &mut this.sketch
+                    {
+                        ed.selection.retain(|e| *e != h);
+                    }
                 }))
             };
             // A tool is active: "Escape <tool>" first, and the first Esc
@@ -7580,11 +7625,7 @@ impl PartStudioView {
                         this.selection = previous;
                     })));
                 }
-                m = m.item(item("View normal to sketch plane", Box::new(|this, _, cx| {
-                    let prev = std::mem::take(&mut this.selection);
-                    this.view_normal(cx);
-                    this.selection = prev;
-                })));
+                m = m.item(item("View normal to sketch plane", Box::new(move |this, _, cx| this.view_sketch_normal_from_menu(pivot, cx))));
                 if let Some(r) = linear_model_edge.clone() {
                     m = m.item(item("Align view with vertical axis", Box::new(move |this, _, cx| this.align_view_vertical(&r, cx))));
                 }
@@ -7643,11 +7684,7 @@ impl PartStudioView {
                         this.view_normal(cx);
                         this.selection = previous;
                     })))
-                    .item(item("View normal to sketch plane", Box::new(|this, _, cx| {
-                        let prev = std::mem::take(&mut this.selection);
-                        this.view_normal(cx);
-                        this.selection = prev;
-                    })));
+                    .item(item("View normal to sketch plane", Box::new(move |this, _, cx| this.view_sketch_normal_from_menu(pivot, cx))));
             }
             if only_endpoints {
                 if has_clip {
@@ -7786,7 +7823,7 @@ impl PartStudioView {
             if text_face {
                 m = m.item(item("View normal to", normal()));
             }
-            m = m.item(item("View normal to sketch plane", normal()));
+            m = m.item(item("View normal to sketch plane", Box::new(move |this, _, cx| this.view_sketch_normal_from_menu(pivot, cx))));
             if let Some(d) = single_line.filter(|_| !is_text).or(text_line) {
                 m = m.item(item("Align view with vertical axis", Box::new(move |this, _, cx| {
                     let cam = this.viewport.read(cx).camera;

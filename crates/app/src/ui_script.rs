@@ -541,8 +541,9 @@ fn locate(t: &Value, studio: &Studio, assembly: &Option<Entity<crate::assembly_v
             }
         }
         // A checkbox live's runner names as a field (mf132-up-to-face-offset s17: Move face's Offset distance, first in its
-        // row with the distance it shows).
-        if let Some(b) = name.strip_prefix("field:").and_then(|f| noshape_app_core::ui_script::bounds_of(&format!("checkbox:{f}"))) {
+        // row with the distance it shows), or a toggle button (the sketch Text dialog's Bold: live2
+        // sketch-text-bold-italic-flip-menu s18).
+        if let Some(b) = name.strip_prefix("field:").and_then(|f| ["checkbox:", "button:"].into_iter().find_map(|k| noshape_app_core::ui_script::bounds_of(&format!("{k}{f}")))) {
             return Ok(b.center());
         }
         // A field named by part of its label ("Distance" for "Offset distance"), a notice by part of its message, a

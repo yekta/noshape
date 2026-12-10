@@ -476,14 +476,33 @@ fn face_plane(m: &crate::display::MeshBuffers, fi: usize) -> Option<(DVec3, DVec
 }
 
 /// The shown planes (default and construction) the ray passes through inside their drawn rectangles, nearest first
-/// (Select other lists them among the parts' entities: live ui-parity face-menu-select-other).
-pub fn planes_along_ray(display: &StudioDisplay, origin: DVec3, dir: DVec3) -> Vec<RayHit> {
+/// (Select other lists them among the parts' entities: live ui-parity face-menu-select-other). A plane edge-on to the
+/// ray counts within `tol` of it, where the ray enters its rectangle (live2 sketch-face-edge-menu-rows: the Front
+/// plane, seen from the top).
+pub fn planes_along_ray(display: &StudioDisplay, origin: DVec3, dir: DVec3, tol: f64) -> Vec<RayHit> {
     let dir = dir.normalize_or_zero();
     let mut hits: Vec<RayHit> = Vec::new();
     for pl in display.planes.iter().filter(|p| !p.hidden) {
         let f = &pl.frame;
         let den = dir.dot(f.normal);
-        if den.abs() < 1e-12 {
+        if den.abs() < 1e-9 {
+            if (origin - f.origin).dot(f.normal).abs() > tol {
+                continue;
+            }
+            // The ray's stretch inside the rectangle (slabs along x and y).
+            let q = origin - f.origin;
+            let slab = |at: f64, along: f64, half: f64| match along.abs() < 1e-12 {
+                true => (at.abs() <= half).then_some((f64::NEG_INFINITY, f64::INFINITY)),
+                false => {
+                    let (a, b) = ((-half - at) / along, (half - at) / along);
+                    Some((a.min(b), a.max(b)))
+                }
+            };
+            let Some(((a0, a1), (b0, b1))) = slab(q.dot(f.x) - pl.center.x, dir.dot(f.x), pl.half_width).zip(slab(q.dot(f.y) - pl.center.y, dir.dot(f.y), pl.half_height)) else { continue };
+            let (enter, exit) = (a0.max(b0), a1.min(b1));
+            if enter <= exit && exit >= 0.0 {
+                hits.push(RayHit { reference: pl.reference.clone(), depth: enter.max(0.0) });
+            }
             continue;
         }
         let depth = (f.origin - origin).dot(f.normal) / den;
@@ -1478,12 +1497,16 @@ mod tests {
         use crate::reference::DatumPlane;
         let plane = |d: DatumPlane, origin: DVec3, x: DVec3, y: DVec3| PlaneDisplay { reference: Reference::Plane(d), name: String::new(), frame: PlaneFrame { origin, x, y, normal: x.cross(y) }, half_width: 1.0, half_height: 1.0, center: glam::DVec2::ZERO, hidden: false };
         let d = StudioDisplay { planes: vec![plane(DatumPlane::Top, DVec3::ZERO, DVec3::X, DVec3::Y), plane(DatumPlane::Front, DVec3::new(0.0, 0.0, 2.0), DVec3::X, DVec3::Y), plane(DatumPlane::Right, DVec3::new(5.0, 0.0, 0.0), DVec3::Y, DVec3::Z)], ..Default::default() };
-        let hits = planes_along_ray(&d, DVec3::new(0.2, 0.3, 5.0), DVec3::NEG_Z);
-        // The z = 2 plane, then z = 0; the x = 5 plane is edge-on to the ray (and its rectangle elsewhere).
+        let hits = planes_along_ray(&d, DVec3::new(0.2, 0.3, 5.0), DVec3::NEG_Z, 0.01);
+        // The z = 2 plane, then z = 0; the x = 5 plane is edge-on to the ray, 4.8 away.
         assert_eq!(hits.iter().map(|h| h.reference.clone()).collect::<Vec<_>>(), vec![Reference::Plane(DatumPlane::Front), Reference::Plane(DatumPlane::Top)]);
         assert!((hits[0].depth - 3.0).abs() < 1e-12 && (hits[1].depth - 5.0).abs() < 1e-12);
         // Outside a plane's rectangle: not crossed.
-        assert!(planes_along_ray(&d, DVec3::new(3.0, 0.0, 5.0), DVec3::NEG_Z).is_empty());
+        assert!(planes_along_ray(&d, DVec3::new(3.0, 0.0, 5.0), DVec3::NEG_Z, 0.01).is_empty());
+        // Edge-on within the reach: from where the ray enters its rectangle (z = 1, 4 along the ray).
+        let hits = planes_along_ray(&d, DVec3::new(4.995, 0.3, 5.0), DVec3::NEG_Z, 0.01);
+        assert_eq!(hits.iter().map(|h| h.reference.clone()).collect::<Vec<_>>(), vec![Reference::Plane(DatumPlane::Right)]);
+        assert!((hits[0].depth - 4.0).abs() < 1e-12);
     }
 
     #[test]

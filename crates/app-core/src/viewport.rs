@@ -1465,6 +1465,16 @@ impl Viewport {
         self.animate_to(to, cx);
     }
 
+    /// Turned to `forward` with world point `p` kept where it is on screen.
+    pub fn animate_to_direction_keeping(&mut self, forward: DVec3, up: DVec3, p: DVec3, cx: &mut Context<Self>) {
+        let mut to = self.camera;
+        to.rotation = Camera::look_rotation(forward, up);
+        let d = p - self.camera.target;
+        let c = p - to.right() * d.dot(self.camera.right()) - to.up() * d.dot(self.camera.up());
+        to.target = c + forward * (self.camera.target - c).dot(forward);
+        self.animate_to(to, cx);
+    }
+
     /// A named view restored: 700 ms, animated at any frame rate (live display-modes-1125: rAF-sampled camera changes
     /// end at 690-752 ms; perspective switches animate too).
     pub fn animate_to_named_view(&mut self, to: Camera, cx: &mut Context<Self>) {

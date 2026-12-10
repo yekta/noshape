@@ -2440,7 +2440,15 @@ impl PartStudioView {
 
     /// Sketch menus "Hide other sketches" (keep one) / "Hide all sketches".
     pub(super) fn hide_sketches(&mut self, keep: Option<FeatureId>, cx: &mut Context<Self>) {
-        let sketches: Vec<Reference> = self.display.sketches.iter().filter(|s| !s.hidden && Some(s.feature) != keep).map(|s| Reference::Feature(s.feature)).collect();
+        let mut sketches: Vec<Reference> = self.display.sketches.iter().filter(|s| !s.hidden && Some(s.feature) != keep).map(|s| Reference::Feature(s.feature)).collect();
+        // Hide all sketches hides the one being edited too (live2 sketch-used-edge-menu-hide-revolve s12: its row hidden).
+        if let Some(ed) = self.sketch.as_mut().filter(|_| keep.is_none()) {
+            ed.hidden_here = true;
+            let f = Reference::Feature(ed.feature);
+            if !sketches.contains(&f) {
+                sketches.push(f);
+            }
+        }
         self.set_visibility(&sketches, true, cx);
     }
 
@@ -3995,14 +4003,15 @@ impl PartStudioView {
         };
         let mut found = interaction::entities_along_ray(&self.display, origin, dir, tol, &skip, SELECT_OTHER_MAX);
         // The planes the pointer is over join them by depth (live face-menu-select-other: "Front plane" first).
-        found.extend(interaction::planes_along_ray(&self.display, origin, dir));
+        found.extend(interaction::planes_along_ray(&self.display, origin, dir, tol));
         let mut hits = self.sketch_select_other(origin, dir, tol, &mut found, cx);
         found.sort_by(|a, b| a.depth.total_cmp(&b.depth));
         found.truncate(SELECT_OTHER_MAX);
         // Live: each part follows its nearest face ("Face of Extrude 1",
         // "Part 1", "Face of Extrude 1" behind it).
+        // In a sketch parts aren't picked: no part rows (live2 sketch-face-edge-menu-rows).
         for h in found {
-            let body = self.owning_body(&h.reference).filter(|_| matches!(h.reference, Reference::Face(_)));
+            let body = self.owning_body(&h.reference).filter(|_| self.sketch.is_none() && matches!(h.reference, Reference::Face(_)));
             hits.push(h.reference);
             if let Some(b) = body.map(Reference::Body).filter(|b| !hits.contains(b)) {
                 hits.push(b);

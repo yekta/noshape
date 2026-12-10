@@ -7110,6 +7110,12 @@ impl PartStudioView {
 
     /// Whether a feature reads hidden: a sketch that follows its consumers as the shown configuration has them (live
     /// cfg46-pin-switch s24), else its own state.
+    /// The edited sketch was hidden in this edit (Hide all sketches): its row reads hidden, not black (live2
+    /// sketch-used-edge-menu-hide-revolve s12).
+    pub(super) fn sketch_hidden_here(&self) -> bool {
+        self.sketch.as_ref().is_some_and(|e| e.hidden_here)
+    }
+
     pub(super) fn feature_hidden(&self, f: &Feature) -> bool {
         self.display.configured_sketch_hidden.iter().find(|(s, _)| *s == f.id).map_or(f.hidden, |(_, h)| *h)
     }
@@ -7145,7 +7151,7 @@ impl PartStudioView {
         let color = if rolled_back {
             pal.text_rolled_back
         // Live (ui-parity 11-03): while a feature is edited, the hidden sketch its active field picked reads black.
-        } else if suppressed || (self.feature_hidden(f) && !failing && !(editing || self.edit_uses(f.id, cx) || self.rolled_to(f.id, cx))) {
+        } else if suppressed || (self.feature_hidden(f) && !failing && !((editing && !self.sketch_hidden_here()) || self.edit_uses(f.id, cx) || self.rolled_to(f.id, cx))) {
             pal.text_faint
         } else {
             // Live L27: a warning's row is red like an error's, unless it only lost selections.
