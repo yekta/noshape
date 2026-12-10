@@ -4,7 +4,7 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-10 00:16 UTC.
 
-## RESUME HERE (12-10 01:35 UTC)
+## RESUME HERE (12-10 02:14 UTC)
 - HOSTS: vibex8 GONE: bool gates/corpora on vibe2 (free -g >= 15 GB first; land queue there too). vibex9: crate tests
   + probes (`cd <wt> && NOSHAPE_RB_HOST=vibex9 /root/bool-scratch/rb-main.sh bash /home/ngyekta/agents/bool-keep/<s>`).
   Mac ymini: kernel/model crate tests, macOS pre-land: `NOSHAPE_RB_HOST=ymini /root/bool-scratch/rb-ymini.sh bash
@@ -17,27 +17,22 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-10 00:16 UT
   passes vibex9 + ymini; full kernel x86 682/682, ymini 676/676. bool-1223fix = 352001e8e0 + 68797905bb (1223fix) + 1568500574 (sector).
   Cherry-pick of 352001e8e0 alone onto origin/main CONFLICTS (cylinders_on_one_frame is 96a9c1be43's, not on main):
   it lands with the stack (lead told 00:2x).
-- LEAD ORDER (12-10 00:5x, after compaction): (1) 117's slab past a curved opening; (2) 897's Shell 1 (live 18
-  faces); (3) the shell gates. Reports <= 5 lines.
-- bool-1223fix now = 352001e8e0 + 68797905bb (1223 boss rule: wires()==1) + 1568500574 (r1.54 hole's slab toward its
-  axis = blend_sector) + af77960dd9: (a) run_on_past_curved_opening (slab loop, before run_on_round): a kept cylinder
-  piece whose removed-face edges are all on removed CYLINDERS and lie along the axis wholly past its kept edges gets a
-  band slab (opening side, 4|d| past, up to midway to the kept edges: the hole wall has the block's window) trimmed at
-  each opening's cylinder (in_front_of cylinder overload) and fused on. 117 = 4278.129/28 (live 4278.1381/28): e2e
-  repinned at live. (b) the concave filler along a REMOVED CYLINDER is trimmed by it (was planes only): 897's lip (an
-  edge 16 filler box x -6.43..-2.055 inside the hole along the block side x -2.68) gone. 897 e2e repinned at 79430.88
-  (48 faces, both paths; later steps aren't live-like). model shell tests 9/9, ops shell 6/6, bool_sweep 2/2.
-- 897 SHELL 1 NOW 45639.925/25 (live 45640.2075/18). Remaining 7 extra faces: (i) inner r24.33 (live JTK 9223.322, 1
-  face 2 loops) in 5 pieces of IDENTICAL geometry (same frame, dr 0, tol 1e-7): circles at y -53.561 / -0.414, lines
-  at (17.228,-17.18) and a B-spline line at (-17.228,17.18), y -53.561..-0.414; UnifySameDomain (slabs unify, shell.cpp
-  ~12284) won't merge them. CAUSE (probe 01:4x): the pieces sit on different u periods (one u 5.4964..8.638, its
-  neighbour 8.638..14.0044, the shared line edge at pc u 5.4964 on one and 11.7796 on the other; a full ring band is
-  2.3548..8.638; distinct Geom surfaces of one geometry); their union spans > 2pi in u, which OCCT's unify can't build.
-  FIX IDEA: in/after cylinders_on_one_frame, split each piece of one cylinder at one seam angle (the full ring's
-  u0) and shift its pcurves into [u_s, u_s + 2pi], then unify (one face + seam, as live's 2-loop JTK). (ii) end cap y -56.475..-53.975 at the
-  hole bottom: ours lacks a 0.113 mm2 segment (chord z -5.764, x -4.92..-2.68; faces cyl 5.617, plane 5.6, plane
-  0.113) that live fills (live JSO 2140.094 vs ours 2139.981; live JTi z min -5.725) = the 0.28 mm3 gap. Probe: TMP
-  test /root/bool-scratch/tmp897-test.rs (append to e2e.rs; never commit) + vibex9 bool-keep/t897-x9.sh (greps TMP*).
+- LEAD ORDER (12-10 01:4x): (1) r24.33 seam window, (2) end-cap sliver, (3) 897 e2e, (4) the gates on the stack
+  (shellorder + par + 1223fix). (1)-(3) DONE; (4) NOT STARTED, see GATE below. Reports <= 5 lines.
+- bool-1223fix = 352001e8e0 + 68797905bb + 1568500574 + af77960dd9 (117 at live; 897's lip) + 2aa1d3975f: (a)
+  cylinders_on_one_frame puts a cylinder's pieces on ONE PERIOD that fits them all (first of the target's and its
+  pieces' starts from which each fits within a turn; none fits: the old mid-based turn): 897's r24.33 wall 5 -> 1
+  face (9223.32, live 9223.322); (b) run_on_past_openings also runs a filler on past an end on a removed CYLINDER
+  (struct Opening; trimmed by in_front_of cylinder): the end-cap box under the block's side reaches the hole's arc.
+  897 SHELL 1 = 45640.2075 / 18 = LIVE. e2e 897 asserts Shell 1 (18, 45640.2075 +-0.05) and final 79431.45 (42
+  faces, both paths): pass; 117 e2e passes. live2 (12-10): live's Mirror dialog unites an overlapping copy, as ours
+  (live/core/mirror-dialog-op-1210/); 897's REST-built later steps not filed against.
+- GATE (next): stack worktree bool-shellorder-gate = 2aa1d3975f + par cherry-picked (934883fc1c, 8408acc9c5) ->
+  5cedf8f01a (base ea51305657, main gate cache hit). Old shellorder gate (167 min, one ticket) failed on 3 shells
+  differing from OCCT's alone: 17488d26389dbcfc a237eca5d7832a0e abf39e203b00b604. RULE <= 90 min a slot ticket,
+  one per corpus group: gate.sh runs replay + shells in ONE `bin/slot gate-host.py run`; gate-host.py has --corpora
+  (but the role keys/caches are for the full REPLAY list) -> needs a split in gate.sh (one ticket per group + one
+  for --shells) before running; or ask the lead. Runner: /root/bool-scratch/gate-v2.sh <wt> <sha> <topic>.
 - Pending docs: SCORE row from /root/lead-scratch/bool-share/<date>*.txt when it appears (lead 12-10: bool-share now
   every 2 days 03:10 UTC on vibe2; note "all" no longer has the k25 corpora).
 - RULE (DECISIONS 121129a82c): a removed wall is kept whole only when it is a boss wall: 2 loops, convex full turn,
