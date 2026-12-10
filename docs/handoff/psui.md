@@ -32,7 +32,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE 12-10 04:51 (Yekta thread; read narrowly; hand off at 180k)
+## RESUME HERE 12-10 05:45 (Yekta thread; read narrowly; hand off at 180k)
 - CRATE TESTS ON THE MACS ONLY (lead): `NOSHAPE_RB_HOST=ymini2` (or ymini) tools/tiers/rb.sh bash -c "$(cat s.sh)";
   vibex9 = app builds + replays only. Before each run `git diff --name-only | xargs touch -c` (rb.sh keeps mtimes).
 - QUEUED f6fbbbe3 (worktree psui, branch psui-dg; folds a1abc044 = f174340d + 3bc37a56 + tarc581 + ks585 + the Line
@@ -41,21 +41,23 @@ docs/DECISIONS.md (read first; it wins over anything here).
   alignment_takes_it). Green on ymini2 (scene 409, part-studio 1106). Fail -> fix forward. Nothing uncommitted.
 - Test notes: activating the current tool again toggles it to Select; Escape and undo leave the tool (Select).
   sketch_with's view is iso: view Top for screen = sketch axes. `view.hover` doesn't include ed.acquired.
-- es233-loft3-face replayed 47/47 (s38 Section view… matches). MENUS-399-416: only msr400 s45 left; its fix 508d32c8cd
-  landed 18:17, after the 16:16 menus replay: the pend replay below rechecks it -> close the ticket if it matches.
-- RUNNING: replay `pend` on vibex9 (worktree psui = f6fbbbe3): lists pendA (msr400, vt469 x6, pref434 x11, B557 x10)
-  and pendB (vs418 x12, dg393 x7, ad401/ad404 x10, hd579 x8, dc574, dc577) in ~/agents/psui-keep/list-pend?.txt; log
-  /root/psui-scratch/replay-pend.log (REPLAY-DONE at the end). Then fix diffs (P0 feel first); tick VARIABLES-418,
-  FOCUS-393-419, VIEW-PREFS-434, ARROW-DRAG-401-404, FIELD-ESCAPE-REVERTS-INVALID where they match.
-- WAITING live2 (REQUESTS "psui 12-10 04:50", files live/psui/used-mid-1210/): stale take sketch-hover-used-states.
-  Same runtime, but at the Use'd edge's middle (20,0,10) the dimension tool took IK (line) on 11-28 and JHV (the model
-  edge's midpoint) on 12-10; Select takes IK both times. Asked: (1) a sub-pixel offset probe (dimension / Line / Select,
-  3 repeats); (2) a re-record with the dimension click at (12,0,10). Then: replace tests/ui-parity/live/
-  sketch-hover-used-states.json (and the scenario's step 32) with the re-record; match ours to the probe's priority.
-- B561 (lead): REQUESTS "psui 12-09 13:57" asks live which other dialogs keep the last ✓ value (Extrude, Revolve, Shell,
-  Thicken, patterns, Hole, Move face, Rib, Helix…): match its answer (ours: app-core feature_settings.json).
-- B558 (small arc midpoint vs end, ours ~8 px across a model vertex, live ~6): wait for live2's sweep (REQUESTS "model
-  vertex pick reach, sub-pixel"), change once on it (builder.rs vertex PointSprite 6 + PICK_RADIUS 5).
+- WALK (lead 12-10 05:4x: go): live2's recorder walks every button-up move in <= 10 px steps 4 ms apart since
+  12-08.10 (ruling 7eda2b2e77); those samples wake points (sweep 2's stale takes). Ours: e1f776b0aa (worktree psui,
+  UNLANDED, rebased on main 8f9bd3ee12): run.py `live_walks` (recorder "live2 >= 2026-12-08.10") sets NOSHAPE_UI_WALK,
+  ui_script walks ceil(d/10) moves 4 ms apart; older takes keep 3 jumps. test_compare.py covers live_walks. Plus
+  df23273117 (seeds: B558 x11 fillet 2 mm / chamfer 1-2 mm, hd569 x4 + rv565-set-hole Hole values).
+  LEAD'S GATE before landing: the 536 walk takes before (walk off) and after, flips per area; skasm and qa get their flips
+  (one line each); flips to fail looked at before land; flips to pass into SCORE with the land.
+  RUNNING: unit psui-walk-0545 (/root/psui-scratch/walk/run-walk.sh): pend (67 takes) + seed558 (staged
+  ~/agents/psui-keep/seed558: the 16 seeds, cs62-preselect, the 4 re-pins) -> /root/psui-scratch/replay-pend.log; then
+  d121.sh before / after over list-walk0..5 (6 tickets each) -> /root/psui-scratch/walk/{before,after}.log (WALK-DONE),
+  outputs vibex9 ~/tmp/psui/d121-<mode>-walk<k>/score.log; areas /root/psui-scratch/walk/areas.json.
+- f6fbbbe3 (Line tool point light) is in the queue; the walk stack sits on top: land.sh again after the gate (folds).
+- MENUS-399-416: es233 s38 matched (47/47); msr400 s45 rechecked in pend (fix 508d32c8cd) -> close if it matches.
+  FIELD-ESCAPE-REVERTS-INVALID: rh439 x2 matched in the menus replay: tick. CONSTRAINED-SURFACE-PRESELECT: cs62 in seed558.
+- live2: re-pins 2a7ca76c7e queued (construction-states, spline-states, hover-over-a, hover-over-c); used-states
+  re-record with the dimension click at midpoint +1 px (lead ok): replace the take, replay. Probe live/psui/used-mid-1210:
+  dimension tool's Use'd line vs coincident model edge = fixed per-side pixel tie (artefact, not matched).
 - Later: remembered seeds for B558 and hole452 takes; tick CONSTRAINED-SURFACE-PRESELECT; REQUESTS "Hole depth not
   remembered" -> resolved by B569.
 
