@@ -2,7 +2,7 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-10 02:57 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-10 06:40 UTC.
 
 ## RESUME HERE (12-10 02:57 UTC)
 - HOSTS: vibex8 GONE: bool gates/corpora on vibe2 (free -g >= 15 GB first; land queue there too). vibex9: crate tests
@@ -27,21 +27,21 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-10 02:57 UT
   897 SHELL 1 = 45640.2075 / 18 = LIVE. e2e 897 asserts Shell 1 (18, 45640.2075 +-0.05) and final 79431.45 (42
   faces, both paths): pass; 117 e2e passes. live2 (12-10): live's Mirror dialog unites an overlapping copy, as ours
   (live/core/mirror-dialog-op-1210/); 897's REST-built later steps not filed against.
-- LEAD 12-10 05:3x: HOLD THE STACK. 0 new shell differences (exceptions only on a live capture; a split seam edge is
-  user-visible: a fillet pick takes half an edge). Find why the moved pair keeps the seam vertex (try: merge the seam
-  edge's split, or skip the move where both pieces already share axis and period), re-gate the shells only. Not found
-  by ~10:00 UTC: report the options with their costs. Gate split bc0021c2 lands on its own.
-- GATE on 5cedf8f01a DONE (12-10 05:10, rerun bool-gate-stack2 on the cache; try 1 lost main's binary to the lead's
-  disk guard at 03:16): VERDICT FAIL on shells only. Replay +1 -0 (85 differing as main), suite 153 -> 153, speed
-  0.96x / 0.97x, crate tests pass, knurls not run (32 GB). Shells: a237eca5 (known) + NEW 2756e521, dcede135: volume
-  and faces equal, +1 / +2 edges and vertices on OCCT's alone (2756: ours too). CAUSE (vibex9 probe, diff
-  /root/bool-scratch/tmp-frame-probe.diff): the stack's cylinders_on_one_frame moves a NON-mirrored half cylinder
-  (r 8, frame only rotated, turns 0) onto the target's frame; the joined face keeps an extra seam vertex. Step off ->
-  both = main. Tried "a rotated non-mirrored piece stays unless it needs a turn": both shells = main, but kernel
-  shell::a_shell_by_slabs_has_the_same_faces_with_our_booleans_as_with_occts (ell_part hole wall 1 face) and
-  shell::shell_on_sweep_seed_1223_keeps_its_edges_tight FAIL -> those rotated pieces must move. NEXT: find why the
-  moved pair keeps a seam vertex (print the result's edges on dcede: cases on vibex9 ~/tmp/bool/sh2n, script
-  /root/bool-scratch/sh2n-x9.sh), or ask the lead to rule them known. Then regate (only shells re-run, rest cached).
+- SEAM FIX e73b85ac6e (12-10 06:3x, now ba7f472a40 after the rebase): cylinders_on_one_frame's window (the period's
+  start, where unify puts a ring's seam) prefers a piece start on an INPUT vertex (of `solid`), then one unify keeps
+  (an edge on none of the pieces ends there). Cause: the seam at the target's u 0 where only pieces met split both rims
+  (dcede135 r 6 wall on OCCT's alone: 59/37 -> 57/35; 2756e521 r 8: 116/70 -> 115/69). "Kept first" alone moved
+  a0c44ecb's seams off input vertices (+2 edges); the exact unify-merge rule was worse; input-first fits all.
+  Shells-only re-gate on vibe2 (script /root/bool-scratch/shells-only*.{py,sh}): 0 new; 3 differ, all SHELLS_KNOWN
+  (main 8); vs the old stack gate edges only drop. Release kernel shell:: 41 pass. TMP probes saved:
+  /root/bool-scratch/seamfix2-with-tmp.diff.
+- REBASE (12-10 06:3x): land.sh hit a conflict with main's 4a60cb032b/5d273877fc (Shell's OCCT retry). Merged:
+  retry when valid but unmerged_neighbours, or invalid with a valid split / opposite axes (`opposite` computed before
+  the frame step and unify); main's opposite_axis_cylinders kept; e2e keeps seed 345's test (revert 0b2f2d66 still
+  queued) beside 1703's. Pre-rebase branch: bool-1223fix-pre-rebase (delete after landing).
+- GATE bool-gate-stack3 RUNNING (06:36) on ba7f472a40 vs main 3ed23e0b9, vibe2, out /root/bool-scratch/gate-stack3.out.
+  Lead 12-10 06:3x: land only on 0 new differences. Then land.sh from bool-1223fix; after it and bc0021c2 land,
+  drop 7606a33e d4d9563e b6d529b5 a237eca5 from SHELLS_KNOWN (now as OCCT's) as their own commit.
 - 3 SHELLS (lead 12-10 02:5x, decided): 17488d26 now = OCCT's alone on the stack (23 faces). a237eca5 KNOWN (seam
   edge + its 2 ends' history only: ours Modified, OCCT's unify Deleted; shape equal). abf39e20 KNOWN as timing (main =
   stack; ours' 41-slab fuse 25.4 s CPU vs OCCT 22.5, crosses the 30 s budget on a loaded host; no live time: fuzz
@@ -53,10 +53,6 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-10 02:57 UT
   part()/sides(): one ticket per group per side, the suite per side, shells+timing; verdict outside the slot; --main
   too. Measured on vibe2 4x1 (12-09): bool 17, parity 20, heavy 3, suite 26 min a side. Offline join test = old
   verdict. First real run = the next gate. Nightly kall still one ticket.
-- THEN: the stack lands together (land.sh from bool-1223fix) if the gate is green but for the shells. bool-1223fix is
-  now 5cedf8f01a (the gated stack, par included) + 338f6618c0 = the 1703 class fix 32cf9f42 (its land FAILED 12-09
-  06:14, e2e.rs rebase conflict; lead 12-10: fold into the stack) with its e2e repinned to live2's dialog numbers
-  (amended in; passes on vibex9, both paths).
 - LIVE2 RETAKES CHECKED (12-10 03:1x, stack, both paths unless said): 897 Mirror (Add, scope part) 78861.7740/32 =
   live; Shell 2 ERROR = live; Fillet 1 ours Ok, live ERROR = TICKETS FILLET-897-LIVE-ERROR (blend, parked: ours
   succeeding is fine); Extrude 5 not like-for-like. 1703 (Remove opposite = dialog): cut 3268.7283/8, pattern
