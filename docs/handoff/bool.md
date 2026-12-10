@@ -18,7 +18,7 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-10 00:16 UT
   Cherry-pick of 352001e8e0 alone onto origin/main CONFLICTS (cylinders_on_one_frame is 96a9c1be43's, not on main):
   it lands with the stack (lead told 00:2x).
 - LEAD ORDER (12-10 01:4x): (1) r24.33 seam window, (2) end-cap sliver, (3) 897 e2e, (4) the gates on the stack
-  (shellorder + par + 1223fix). (1)-(3) DONE; (4) NOT STARTED, see GATE below. Reports <= 5 lines.
+  (shellorder + par + 1223fix). (1)-(3) DONE; (4) RUNNING, see GATE below. Reports <= 5 lines.
 - bool-1223fix = 352001e8e0 + 68797905bb + 1568500574 + af77960dd9 (117 at live; 897's lip) + 2aa1d3975f: (a)
   cylinders_on_one_frame puts a cylinder's pieces on ONE PERIOD that fits them all (first of the target's and its
   pieces' starts from which each fits within a turn; none fits: the old mid-based turn): 897's r24.33 wall 5 -> 1
@@ -27,12 +27,15 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-10 00:16 UT
   897 SHELL 1 = 45640.2075 / 18 = LIVE. e2e 897 asserts Shell 1 (18, 45640.2075 +-0.05) and final 79431.45 (42
   faces, both paths): pass; 117 e2e passes. live2 (12-10): live's Mirror dialog unites an overlapping copy, as ours
   (live/core/mirror-dialog-op-1210/); 897's REST-built later steps not filed against.
-- GATE (next): stack worktree bool-shellorder-gate = 2aa1d3975f + par cherry-picked (934883fc1c, 8408acc9c5) ->
-  5cedf8f01a (base ea51305657, main gate cache hit). Old shellorder gate (167 min, one ticket) failed on 3 shells
-  differing from OCCT's alone: 17488d26389dbcfc a237eca5d7832a0e abf39e203b00b604. RULE <= 90 min a slot ticket,
-  one per corpus group: gate.sh runs replay + shells in ONE `bin/slot gate-host.py run`; gate-host.py has --corpora
-  (but the role keys/caches are for the full REPLAY list) -> needs a split in gate.sh (one ticket per group + one
-  for --shells) before running; or ask the lead. Runner: /root/bool-scratch/gate-v2.sh <wt> <sha> <topic>.
+- GATE RUNNING (lead 12-10 02:1x: run this one once as is, by sha, in the quiet night): unit bool-gate-stack
+  (gate-v2.sh from worktree bool-shellorder; it checks 5cedf8f01a out in bool-shellorder-gate) started 02:14 on
+  vibe2 -> /root/bool-scratch/gate-stack.out ("GATE DONE rc N"; log /root/bool-shellorder-scratch/gate-5cedf8f01.log).
+  Stack 5cedf8f01a = 2aa1d3975f + par cherry-picked (934883fc1c, 8408acc9c5), base ea51305657 (main cache hit).
+- WHILE IT RUNS (lead): fix the 3 shells the shellorder gate failed on, if still red on this stack (they differ from
+  OCCT's alone): 17488d26389dbcfc a237eca5d7832a0e abf39e203b00b604 (shell corpus cases on vibe2
+  ~/agents/bool-corpora/shellcorpus/cases). Then the stack lands together (land.sh from bool-1223fix with par on top).
+- NEXT (lead): split gate.sh so each corpus group and the shells get their own slot ticket <= 90 min (gate-host.py
+  has --corpora, but role keys/caches assume the full REPLAY list); verdict = all parts green.
 - Pending docs: SCORE row from /root/lead-scratch/bool-share/<date>*.txt when it appears (lead 12-10: bool-share now
   every 2 days 03:10 UTC on vibe2; note "all" no longer has the k25 corpora).
 - RULE (DECISIONS 121129a82c): a removed wall is kept whole only when it is a boss wall: 2 loops, convex full turn,
