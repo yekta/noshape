@@ -13,6 +13,17 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   block_added_to_a_mirrored_shelled_disc_unifies_on_both_booleans; probe /root/bool-scratch/tmp-897-1703-probe.diff.
   Extrude 5 isn't like-for-like (live2's Sketch 5 rect is 8 mm2 at z 3.22, the sweep's region 35.76 mm2).
 
+## qa 12-10 04:48: v0.4.92 blocker, cli-shell-gpf Shell 3 fails (release CLI, vibex9; 05:00 cut skipped); owner bool
+
+- [ ] P0 **SHELL-GPF-MIRROR-0492 (bool)**: in user doc cli-shell-gpf, Part Studio 1 › Shell 3 is Ok in v0.4.91 / 0.4.89 / cc4074a17f
+  but errors with "Could not shell part with selections." from **20f13cf5e1** (a rod through a block fused with its mirror is
+  one cylinder face, kernel/cpp/boolean.cpp). It still fails on green 75ab229d66. Bisect of cc4074a17f..45539ae423 on vibex9
+  release CLIs: 3818946401, ea51305657 and d703428507 Ok; 92bd6e2a15, 3c242ecae3 and green bad. bool confirmed it: Mirror 2 has 79
+  faces / 56213.7429 vs 85 / 56213.7322 before it, the input is the same up to Draft 4, and Shell 3's selections resolve the same.
+  Repro: vibex9 ~/agents/qa-keep/bis/tools/userdocs.py <r0491-cli> r0491 <cli> cand /home/ngyekta/qa/tickets/cli-shell-gpf.noshape.
+  Rows: /root/qa-scratch/speed/bis0492/shellgpf.txt. Revert or fix forward: the lead decides. Green by about 16:00 makes the 17:00 cut
+  (qa re-checks this doc + compat only).
+
 ## qa 12-09 14:31: v0.4.92 speed regression on user docs (release CLI, vibex9; release tag held); owner bool
 
 - [x] P0 **SHELL-SPEED-0492 (bool)** (fixed, queued 60d465a3): v0.4.92 (4a6bdea173) regenerates 3 user docs 1.5-1.8x slower than v0.4.91 / 0.4.89
