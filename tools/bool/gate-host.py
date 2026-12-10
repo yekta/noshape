@@ -63,8 +63,14 @@ SHELLS = f"{CORPORA}/shellcorpus/cases"
 # in 10 faces, ours 427.48 mm3 in 188; the Common with the solid is the whole solid either way (62/42 edges and
 # vertices, 23469.04 mm3 both), only the history differs, from OCCT's broken union.)
 # (8b2df1c30cfd75db, lead 12-02: same topology and history (43/105/63), volume 6e-9 relative apart, inside the band.)
+# (a237eca5d7832a0e, lead 12-10: the same shape (32/80/52, volume equal); only the history of its hole wall's seam edge
+# and the seam's two ends differs: ours keeps the seam (Modified), OCCT's unify makes it anew (Deleted). Seams aren't
+# selectable in live.)
+# (abf39e203b00b604, lead 12-10: timing only. Main and the branch give the same result; ours' slab fuse of 41 slabs takes
+# 1.1x OCCT's CPU, under the 2x speed rule, so on a loaded host it can cross the Shell's 30 s budget. A fuzz shell, no
+# live time.)
 SHELLS_KNOWN = set("""99b55ec93fe844a6 f815832ccf431fc5 b6d529b594ff0c2e 7606a33eda4bd853 d4d9563e5d068eb0
-8b2df1c30cfd75db""".split())
+8b2df1c30cfd75db a237eca5d7832a0e abf39e203b00b604""".split())
 # Replay cases allowed to differ at the Boolean alone (the lead's ruling each; the feature's final result is pinned by a
 # T1): said, not failed.
 SLAB_VERTEX_OFF_PLANE = (
