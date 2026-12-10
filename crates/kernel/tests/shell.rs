@@ -1958,3 +1958,18 @@ fn shell_on_sweep_seed_1223_keeps_its_edges_tight() {
     assert_eq!(r.faces().len(), 18, "{v} mm3");
     assert!(r.max_edge_tolerance() < 1e-4, "edge tolerance {}", r.max_edge_tolerance());
 }
+
+
+/// cli-shell-gpf's Shell 3 (faces 40 and 47 removed, 2 mm in) on its input with the merged cylinder (20f13cf5e1): 214
+/// slabs, one whose cut OCCT's fails on the cavity until later slabs cut it, and a 1.4 mm³ piece left between two slabs
+/// whose cut alone turns the solid inside out. v0.4.91's part (53629.125 mm³) on the split cylinder.
+#[test]
+#[ignore = "T2: 15 s"]
+fn cli_shell_gpf_shell3_on_the_merged_cylinder() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell");
+    let s = read_brep(&dir.join("gpf-shell3-input.brep")).unwrap();
+    let all = s.faces();
+    let r = shell_solid(&s, &[all[39].clone(), all[46].clone()], 0.002, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
+    assert!(r.is_valid());
+    assert!((vol(&r) * 1e9 - 53629.125).abs() < 1e-2, "{} mm³", vol(&r) * 1e9);
+}

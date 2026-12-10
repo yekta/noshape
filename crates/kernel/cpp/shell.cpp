@@ -12009,6 +12009,9 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
           cut_args(cavity[q], a1, a2);
           cuts[q].done = quick_boolean(1, a1, a2, false, cuts[q].out, cuts[q].oh, false, QuickWhich::Ours);
           wait         = !cuts[q].done && rust_last_decline() == "a non-manifold result";
+          // (So does one OCCT's fails to cut: cli-shell-gpf's Shell 3 on the merged cylinder, cut after the rest.)
+          if (!cuts[q].done && !wait)
+            wait = !(cuts[q].done = quick_boolean(1, a1, a2, false, cuts[q].out, cuts[q].oh, false, QuickWhich::Occt));
         }
         if (wait)
         {
@@ -12114,7 +12117,27 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       a2.Append(cavity[i].shape);
     TopoDS_Shape cut;
     HHist        h;
-    if (ok && quick_boolean(1, a1, a2, false, cut, h))
+    bool         cut_ok = ok && quick_boolean(1, a1, a2, false, cut, h);
+    // A piece the solid can't lose on its own (left between two slabs cut in another order, its faces on theirs:
+    // cli-shell-gpf's Shell 3, 1.4 mm³ whose cut alone leaves an inside-out solid and empties the cut of both) is no
+    // pocket.
+    if (ok && cavity.size() > 1 && !(cut_ok && valid_solid(cut)))
+    {
+      ShapeList kept;
+      for (const Piece& pc : cavity)
+      {
+        ShapeList b1, b2;
+        b1.Append(solid);
+        b2.Append(pc.shape);
+        TopoDS_Shape one;
+        HHist        oh;
+        if (quick_boolean(1, b1, b2, false, one, oh) && valid_solid(one))
+          kept.Append(pc.shape);
+      }
+      if (!kept.IsEmpty() && kept.Extent() < (int)cavity.size())
+        cut_ok = quick_boolean(1, a1, kept, false, cut, h);
+    }
+    if (cut_ok)
     {
       r  = cut;
       hb = h;
