@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-10 08:12 UTC. Read docs/DECISIONS.md
+Updated 2026-12-10 09:18 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -32,8 +32,20 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
     circles, cc153, us201. Differ: cg573-stack s79 (geometry), cn163-sym-lines s54 (x 22.99 live / 26.11 ours),
     cc192-symmetric-arcs s58 (arc end y 0.184 / 0), ue470 x3 s101-102 (ours lacks HORIZONTAL on the closing line; same
     geometry; the psui test passes with and without 400 ms hovers: uncommitted variant in skasm-glyph + skasm-mac).
-  - Asked live2 (batch 12-10): midpoint wake reach on a walked path; cc192 s55-58 + cn163-sym-lines s52-54 with constraint
-    refs; ue470 s97-101 constraint refs.
+  - live2 batch 601 (live/skasm/batch601-1210/summary.md, refs + coordinates per step):
+    1. Midpoint wake on a 10 px walk: wakes at 2/4/6 px off the line (MIDPOINT + VERTICAL), not at 8/10/14 (ours: the
+       midpoint's snap reach; check sk28/sk36 in the walk A/B).
+    2. cc192 s58: live's arc MIRROR mirrors the CIRCLE only (centre + radius), the arc's ends float (right arc ends at
+       y 0.184). Ours (crates/sketch/src/equations.rs, Symmetric Arc/Arc) pins sa<->eb + SymPerp: ends at y 0. Next: in
+       the Symmetric tool (scene apply_constraint_tool's `lines` -> lines or arcs, `mirror_lines_only`), and in equations
+       Arc/Arc under hints.lines_only, mirror centre + equal radius only. Keep the serde name `lines_only` (saved docs).
+       cn163-sym-lines s54: live's right line is the infinite-line mirror (start (19.83, 0) on y = 0 from its HORIZONTAL
+       to the Origin), end (22.99, -3.20); ours places it by mirror_second_line (keeps length) -> end x 26.11. Live's end
+       rule unclear (not the foot of the old end, not the kept length): ask live2 for one more take before changing.
+    3. ue470 s101: line 1 PERPENDICULAR to the external edge, line 3 HORIZONTAL; ours drops line 3's HORIZONTAL. The take
+       does NOT use "u": its first click on the model edge projects it. Test variant
+       a_chain_from_a_model_edge_back_onto_it_is_level_in_the_app (uncommitted in skasm-glyph; synced to skasm-mac) runs on
+       the Mac (log ~/tmp/skasm/mac-ue3.log): if it fails, it reproduces; fix in the Line commit path.
 - 12-09 23:58 block.
   - QUEUED 0d62ef25 from skasm-glyph (5 commits, folds c148361d): glyph layout, sk575 centre wake, TICKETS, and the
     Symmetric fix (what_moves: the pick right of the axis start->end is mirrored, any pick order; fits all 9 live
