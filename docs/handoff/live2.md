@@ -1,10 +1,10 @@
-# live2 handoff (2026-12-10 13:05 UTC): RESUME HERE (full state also in docs/handoff/live.md)
+# live2 handoff (2026-12-10 13:35 UTC): RESUME HERE (full state also in docs/handoff/live.md)
 
 Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /root/live2-scratch/l24 (lanes L2 CDP 9342, L4 CDP 9344).
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NEXT (state 13:05 UTC; reports <=5 lines)
+## NEXT (state 13:35 UTC; reports <=5 lines)
 00000. IN FLIGHT: COVERAGE (lead 12-10 12:5x, approved 13:0x). Worktree 776dfea9 branch live2-cov (free: a66d83b8 landed as 4010a519).
    Baseline (main 9aebc952, green f805605c; all 7217 scenarios have live/ takes): PS toolbar 76/76, sketch tools 55/55, menu 131/132,
    shortcut 86/89; assembly 132/135; drawing 178/185; documents/FS/VS/versions 100 %. (coverage.py, coverage_assembly.py,
@@ -18,6 +18,24 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
    dialog field/option per feature, toolbar, shortcuts), same format as feature-studio.json (items with category/name/source/via).
    (3) coverage.py reports PS + sketch against those files (so SCORE shows real coverage). (4) batches of ~10 real gaps, PS + sketch
    first (sheet metal parked); land each; report before/after numbers to the lead; tell psui / skasm the gap list as each file lands.
+   STATE 13:3x: lead approved 13:0x ("do batch 1, then the two universe files, then batches; coverage.py reports PS + sketch against
+   the universe files so SCORE shows real coverage; tell psui/skasm their gap lists as each file lands").
+   - UNCOMMITTED in 776dfea9 (branch live2-cov): tools/ui-parity/coverage.py counts Ctrl/Shift-click on a doc_tab as Open in new
+     tab / window (behaviours 42772; existing scenarios already do it) -> shortcut 88/89 (only Feedback = cloud left).
+     tests/ui-parity/files/fa-green-face.step (live's dx face-appearance-1125 export; also in /root/live2-scratch/files).
+   - Batch 1a recording: unit live2-cov1 (lane 4), list l24/cov1/list (gen.py): cov1-ps-disable-imported-appearances,
+     cov1-asm-group-hide-instances (Hide instances is the Group row menu), cov1-asm-section-view-normal, cov1-asm-release (empty-space
+     menu), cov1-dr-chooser-probe (deep.js of Insert view › Insert chooser, to find live's sort button / config caret names).
+     Then: check the takes, copy scenario + live take into tests/ui-parity (+ live/), merge-tests not needed (json only), rerun coverage.
+   - Batch 1b (drawing, 7): chooser Name A→Z / Z→A + Set to last viewed / Reset to default (drawing_chooser.rs:357/448; needs a
+     configured studio for the caret), Open Feature Studio in linked document (drawing_custom_table.rs:331), Reset ordinate
+     (drawing_jog.rs:130), MBD status row "Show" (drawing_mbd.rs).
+   - Universe prototype: /root/live2-scratch/l24/univ/harvest.py -> harvest.json from tests/ui-parity/live/*.json states (state.list
+     kind context-menu rows after an rclick, keyed by (area ps|sketch, target kind); state.dialog title -> fields; dropdown rows):
+     5540 PS/sketch takes, 23 menu target kinds / 464 rows, 178 dialogs / 1702 fields / 1084 options. Next: clean the names (‹n›),
+     split sketch properly (dialog kind 'sketch'), write tools/ui-parity/universe/part-studio.json + sketch.json in the
+     feature-studio.json format (items: id, category, name, where, source "live/<take>.json", via chains), add a live crawl batch for
+     dialog dropdowns never opened, then make coverage.py print the universe numbers (coverage_universe.py part-studio / sketch).
 0000. DONE 12:10: capture round 12-10 11:1x (all told, REQUESTS Done lines; pi193 already answered, skipped per lead).
    - core: live/core/loft-knot-rule-1210/ (kr.body.js; poles.txt from ~/tmp/live/kr/poles.py), fill-plate-scale-1210/ (fa.py/grid21.py
      copies), isocline-list-1210/ (ui.body.js; its restore click failed: rollback restored by REST rollbackIndex 16 = end). Then
