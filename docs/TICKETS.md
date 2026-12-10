@@ -4,6 +4,16 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## bool 12-10 19:4x: one Shell input gives 28 or 177 faces from run to run on macOS / Windows; owner bool (lead 12-10)
+- [ ] P1 **SHELL-DISC-BOSS-NONDETERMINISTIC (bool)**: e2e shell_of_a_disc_with_a_boss_and_a_block_fills_its_corners_on_both_booleans
+  (sweep seed 117, 11d7378200), the Shell stack's version (live: 4278.1381 mm3, 28 faces). OCCT path
+  (set_rust_boolean(false)): 28 faces on Linux and ymini, and on CI's macOS and Windows at 48202961ac (run 48547127931);
+  177 faces at the same volume (4278.1375; the walls left unmerged, unify skipped) on CI's macOS and Windows at
+  d741c4638c (run 48579870158), with no Shell, OCCT or CI change between the two. Windows got 177 on our path too, mac 28.
+  Same input, different faces: a nondeterminism bug (a time budget, thread order or uninitialised state on the unify
+  step), not a flaky test. The re-land stack (bool-reland) marks the test T2 with this reason; fix after the re-land,
+  then move it back to T1.
+
 ## psui 12-10 17:20: a face merged by a later feature names it in its history (live rv565-set-block s21); owner core (lead 12-10)
 - [ ] P2 **MERGED-FACE-HISTORY (core)**: block, then an Add Extrude 17 mm off its top: the front face (Extrude 1's side and
   Extrude 2's, merged; ours merges too, 6 faces, Extrude 1's name) picked into Revolve's field lights Extrude 1 AND Extrude 2
