@@ -7977,8 +7977,8 @@ impl SketchEditor {
         // mistake-sketch-dimension-construction, a line made construction with q, Escape, d: Dimension.)
         // (Set by `q` on a selection, it shows while something stays selected, undone too: live cq159-q-undo.)
         // (Only while that selection stays: another click adds a solid line or picks another, live cq173-mixed-q,
-        // cq197-construction-equal.)
-        let picked = !self.selection.is_empty() && self.selection == self.construction_picked;
+        // cq197-construction-equal; a plane picked with it, sketch-hover-construction-states s20.)
+        let picked = !self.selection.is_empty() && self.selection == self.construction_picked && self.model_selection.is_empty();
         if self.construction && (!self.construction_from_selection || picked) && (self.tool == Tool::Select || self.tool.draws()) {
             return true;
         }
@@ -18678,6 +18678,9 @@ mod tests {
         assert!(!ed.construction_shown(&d));
         assert!(ed.toggle_construction(&mut d));
         assert!(d.sketch.entity(l).unwrap().construction && ed.construction && ed.construction_shown(&d));
+        ed.model_selection = vec![noshape_model::reference::Reference::Origin];
+        assert!(!ed.construction_shown(&d), "a model pick added to the q selection drops it");
+        ed.model_selection.clear();
         ed.construction = false;
         assert!(ed.construction_shown(&d), "a construction line selected alone");
         // (Live mistake-sketch-dimension-construction: q on it, Escape, d: Dimension shown, the mode kept for a curve.)
