@@ -112,7 +112,9 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 
 ## Expected userdocs differences (not regressions)
 - dock B Govde 85/206/126 -> 83/200/122 since 61295b96f (Rib Round 1's tori one face each; accepted by the lead 11-20 15:0x;
-  cut-verdict.sh skips exactly these two signatures). hat15 vs 0.4.43 always DIFFs (Fan Riser +5.83 mm³, STEP reference 51188.66 -> .65): known.
+  cut-verdict.sh skips exactly these two signatures).
+- cut-verdict.sh (12-10): any feature Ok in the baseline release and Error now, in ANY document (ticket, authored, user), is NO-GO
+  naming the doc and feature, checked first (the 05:04 auto GO on 6aba7ad0 had cli-shell-gpf Shell 3 Error). Backup .bak-1210. hat15 vs 0.4.43 always DIFFs (Fan Riser +5.83 mm³, STEP reference 51188.66 -> .65): known.
 
 ## Tools
 - userdocs.py <cliA> <tagA> <cliB> <tagB> <doc>...: fresh 600 copies in ~/tmp/qa/ud-<pid>, per Part Studio feature status /
