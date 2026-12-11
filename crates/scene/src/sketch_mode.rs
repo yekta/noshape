@@ -8245,23 +8245,9 @@ impl SketchEditor {
             return false;
         }
         if constraint_applicable(&data.sketch, c, &self.selection) {
-            // Horizontal or Vertical takes a text once, whichever of its box's sides were picked (live
-            // tx161-horizontal-mixed s46: its two upright sides and a line, 2 HORIZONTAL).
-            let mut texts = Vec::new();
-            let ids: Vec<EntityId> = self.selection.iter().copied().filter(|e| {
-                let side = matches!(c, ConstraintTool::Horizontal | ConstraintTool::Vertical) && data.sketch.kind(*e) == Some(EntityKind::Line);
-                match data.text_of_entity(*e).filter(|_| side) {
-                    Some(t) if texts.contains(&t) => false,
-                    Some(t) => {
-                        texts.push(t);
-                        true
-                    }
-                    None => true,
-                }
-            }).collect();
-            return match apply_constraint(&mut data.sketch, c, &ids) {
+            return match apply_constraint(&mut data.sketch, c, &self.selection) {
                 Ok(n) if n > 0 => {
-                    if !solve_after_constraint(&mut data.sketch, c, &ids) {
+                    if !solve_after_constraint(&mut data.sketch, c, &self.selection) {
                         self.toast = Some(SKETCH_NOT_SOLVED.into());
                     }
                     self.selection.clear();
@@ -15980,20 +15966,6 @@ mod tests {
         }
         ed.tool_up(&mut d, v(PX, -PX));
         assert_eq!(d.sketch.entity_count(), 1, "no merge with Shift held");
-    }
-
-    /// Live tx161-horizontal-mixed s46: Horizontal on a text's two upright sides and a line adds 2, one for the text.
-    #[test]
-    fn horizontal_on_a_texts_two_sides_and_a_line_constrains_the_text_once() {
-        let (mut ed, mut d) = editor(Tool::Select);
-        let id = d.add_text("NOSHAPE", noshape_sketch::text::SKETCH_DEFAULT_FONT, false, false, v(0.0, 0.0), 0.010).unwrap();
-        let t = d.texts.iter().find(|t| t.id == id).unwrap().clone();
-        let line = d.sketch.add_line(v(0.045, -0.005), v(0.065, -0.005));
-        let before = d.sketch.constraints().count();
-        ed.selection = vec![EntityId(t.box_lines[1]), EntityId(t.box_lines[3]), line];
-        assert!(ed.constraint_command(&mut d, ConstraintTool::Horizontal));
-        assert_eq!(d.sketch.constraints().count(), before + 2);
-        assert!(d.sketch.constraints().any(|k| k.kind == ConstraintKind::Horizontal { a: line, b: None }));
     }
 
     /// Live text-box-select-1130: a text's edges are its box's sides and a middle line; a window box over the box's
