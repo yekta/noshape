@@ -1,9 +1,9 @@
 {
  "scenario": "dc570-plate",
- "recorded": "2026-12-09T17:54:02.571Z",
+ "recorded": "2026-12-11T21:17:14.187Z",
  "app": {
   "name": "live",
-  "version": "web runtime 0adacf98979b8345c542",
+  "version": "web runtime 4c2d0459d25659e861f8",
   "platform": "linux (Chrome over CDP, software GL)",
   "viewport": [
    1919,
@@ -14,7 +14,7 @@
  "live": {
   "document": "060c0461ca301a2c112f155e",
   "workspace": "96663039d748842f7c25efc6",
-  "element": "900d9bd386342fa06c6b25d9",
+  "element": "59b806fed32278feeb81425b",
   "start": "maker-plate",
   "startElement": "9aa2abe090dbf8f39ec6fcfc",
   "runner": "live2 .nstate-uip-4.json"
@@ -111,7 +111,7 @@
     "key": "f"
    },
    "ok": true,
-   "ti": 30067,
+   "ti": 30396,
    "pointer": {
     "at": [
      1000,
@@ -120,7 +120,7 @@
     "hover": [],
     "element": "div.navbar-document-and-workspace-names.os-row"
    },
-   "tdown": 30088,
+   "tdown": 30403,
    "state": {
     "focus": {
      "kind": "none"
@@ -205,8 +205,9 @@
     },
     "measure": null
    },
-   "t": 32066,
-   "te": 32067
+   "t": 32363,
+   "te": 32363,
+   "shot": "dc570-plate-s01.png"
   },
   {
    "step": 2,
@@ -216,7 +217,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 32067,
+   "ti": 32764,
    "state": {
     "focus": {
      "kind": "none"
@@ -301,8 +302,8 @@
     },
     "measure": null
    },
-   "t": 34608,
-   "te": 34608
+   "t": 35417,
+   "te": 35417
   },
   {
    "step": 3,
@@ -312,7 +313,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 34608,
+   "ti": 35417,
    "state": {
     "focus": {
      "kind": "none"
@@ -397,21 +398,8 @@
     },
     "measure": null
    },
-   "t": 37626,
-   "te": 37626,
-   "liveRead": [
-    {
-     "read": "dc-plate",
-     "result": [
-      "plate-arc-cc2 []",
-      "plate-arc-single [0:JIJ]",
-      "plate-line-cc2 []",
-      "plate-bottom-arc-cc2 []",
-      "plate-side-face-cc2 []",
-      "plate-top-face-cc2 []"
-     ]
-    }
-   ]
+   "t": 38484,
+   "te": 38484
   },
   {
    "step": 4,
@@ -420,8 +408,8 @@
     "name": "end"
    },
    "ok": true,
-   "ti": 84691,
-   "shot": "/root/live-scratch/uipshots/dc570-plate-end.png",
+   "ti": 38484,
+   "shot": "/root/live2-scratch/l24/ev/shots/dc570-plate-end.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -441,18 +429,18 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": true,
+       "related": false,
        "hidden": true,
-       "cls": "related-highlight  ns-list-item-hidden"
+       "cls": "ns-list-item-hidden"
       },
       {
        "name": "Extrude 1",
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": true,
+       "related": false,
        "hidden": false,
-       "cls": "related-highlight"
+       "cls": ""
       },
       {
        "name": "Fillet 1",
@@ -506,9 +494,9 @@
     },
     "measure": null
    },
-   "t": 86724,
-   "te": 86724
+   "t": 40588,
+   "te": 40588
   }
  ],
- "t0_epoch_ms": 1796838812707
+ "t0_epoch_ms": 1797023803909
 }

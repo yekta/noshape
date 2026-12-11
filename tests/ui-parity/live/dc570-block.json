@@ -1,9 +1,9 @@
 {
  "scenario": "dc570-block",
- "recorded": "2026-12-09T17:54:02.018Z",
+ "recorded": "2026-12-11T21:16:27.613Z",
  "app": {
   "name": "live",
-  "version": "web runtime 0adacf98979b8345c542",
+  "version": "web runtime 4c2d0459d25659e861f8",
   "platform": "linux (Chrome over CDP, software GL)",
   "viewport": [
    1919,
@@ -12,12 +12,12 @@
   "recorder": "2026-11-14.2 d795b07b + live2 2026-12-08.10"
  },
  "live": {
-  "document": "644517511b64134f38edd2ae",
-  "workspace": "b3f761018dee07404eee9fb0",
-  "element": "d4f28c4a0c598fe57929145f",
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "96663039d748842f7c25efc6",
+  "element": "c2545ea43c04d4eb02efbb96",
   "start": "block",
-  "startElement": "40a0ffc6dd06ae7f02cd1191",
-  "runner": "live2 .nstate-uip-2.json"
+  "startElement": "d0643b8ab31b96fd21acb45e",
+  "runner": "live2 .nstate-uip-4.json"
  },
  "start": {
   "focus": {
@@ -102,7 +102,7 @@
     "key": "f"
    },
    "ok": true,
-   "ti": 29435,
+   "ti": 31736,
    "pointer": {
     "at": [
      1000,
@@ -111,7 +111,7 @@
     "hover": [],
     "element": "div.navbar-document-and-workspace-names.os-row"
    },
-   "tdown": 29442,
+   "tdown": 31742,
    "state": {
     "focus": {
      "kind": "none"
@@ -187,8 +187,9 @@
     },
     "measure": null
    },
-   "t": 31405,
-   "te": 31405
+   "t": 33709,
+   "te": 33709,
+   "shot": "dc570-block-s01.png"
   },
   {
    "step": 2,
@@ -198,7 +199,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 31405,
+   "ti": 34028,
    "state": {
     "focus": {
      "kind": "none"
@@ -274,8 +275,8 @@
     },
     "measure": null
    },
-   "t": 33957,
-   "te": 33957
+   "t": 36723,
+   "te": 36723
   },
   {
    "step": 3,
@@ -285,7 +286,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 33957,
+   "ti": 36723,
    "state": {
     "focus": {
      "kind": "none"
@@ -361,35 +362,8 @@
     },
     "measure": null
    },
-   "t": 36958,
-   "te": 36958,
-   "liveRead": [
-    {
-     "read": "dc-block",
-     "result": [
-      "edge-single [0:JHV]",
-      "edge-cc2 []",
-      "edge-pair-80 {0:JHV}[]",
-      "edge-pair-200 {0:JHV}[]",
-      "edge-pair-350 {0:JHV}[]",
-      "edge-pair-500 {0:JHV}[]",
-      "edge-pair-700 {0:JHV}[]",
-      "edge-cc2-dx2 []",
-      "edge-cc2-dx4 []",
-      "edge-cc2-dx6 []",
-      "edge-cc2-dx10 []",
-      "face-cc2 []",
-      "face-single [2:JHK]",
-      "edge-cc2-after-face [2:JHK]->[2:JHK]",
-      "edge-cc2-after-other-edge [0:JHd]->[0:JHd]",
-      "edge-cc2-shift-after-edge [0:JHd]->[0:JHd]",
-      "edge-cc2-again-on-selected [0:JHV]->[0:JHV]",
-      "edge-cc2-twice []",
-      "edge-cc2-twice-2 []",
-      "vertex-cc2 []"
-     ]
-    }
-   ]
+   "t": 39841,
+   "te": 39841
   },
   {
    "step": 4,
@@ -398,8 +372,8 @@
     "name": "end"
    },
    "ok": true,
-   "ti": 195187,
-   "shot": "/root/live-scratch/uipshots/dc570-block-end.png",
+   "ti": 39841,
+   "shot": "/root/live2-scratch/l24/ev/shots/dc570-block-end.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -419,18 +393,18 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": true,
+       "related": false,
        "hidden": true,
-       "cls": "related-highlight  ns-list-item-hidden"
+       "cls": "ns-list-item-hidden"
       },
       {
        "name": "Extrude 1",
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": true,
+       "related": false,
        "hidden": false,
-       "cls": "related-highlight"
+       "cls": ""
       }
      ],
      "rollbackAfter": "Extrude 1"
@@ -475,9 +449,9 @@
     },
     "measure": null
    },
-   "t": 197280,
-   "te": 197280
+   "t": 41954,
+   "te": 41954
   }
  ],
- "t0_epoch_ms": 1796838812698
+ "t0_epoch_ms": 1797023755992
 }
