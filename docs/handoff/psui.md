@@ -32,18 +32,30 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE 12-11 04:55 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
-QUEUED 727a9560 (worktree psui, 9 commits, folds 0ad72d09): Mass "not coplanar", UI scripts skip `js`, edge dblclick,
-Esc cancels a fresh Derived, Escape keeps Show dimensions, hover-gaps tests, pause out (live2 psui-q-1211: CDP polling),
-Rectangle/Circle coincident glyph test, e54be64a (a sketch with no tool hovers as fast as the Part Studio: test; row 126
-fixed), ed121e19 (msa436: assembly Measure drops selected instances; a single-character key on an open menu dismisses
-it and re-dispatches, `[` over a row's menu opens Measure; a selected connector relates its Mate features folder, not
-its row). All tests green on the Mac. On landing: tell the lead (checkbox_labels can use Esc again); rerun hd569, hd579
-x4, dc574, hs543-dblclick-edge, msa436.
-IN WORKTREE psui (uncommitted): fields_feel_tests.rs a_pattern_dragged_past_zero_leaves_a_tabbed_toggle_focused (cp227
-drag-past-zero s31 at the replay's geometry; the older an_empty_drag_ test passes but didn't reproduce). Running on the
-Mac (/root/psui-scratch/cp-test.sh). Suspect: mod.rs on_viewport_event's press sets keyboard_left (not in
-cp227-debug.patch), and the std arc's ToolUp (std_manip_end -> focus_field_selected(primary)).
+## RESUME HERE 12-11 05:20 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
+QUEUED cf3e8190 (worktree psui, 5 commits after a clean rebase; 727a9560 failed on a conflict with skasm e663bb51,
+the first 4 commits landed as 967e423c): hover-gaps tests, pause out, Rectangle/Circle glyph test, sketch no-tool hover
+test, msa436 fixes (Measure drops instances, menu passes a typed key on, connector relates its folder). On landing:
+tell the lead (checkbox_labels can use Esc again); rerun hd569, hd579 x4, dc574, hs543-dblclick-edge, msa436.
+QUEUE (lead 05:18): UE470 s153 (high), cp227, badge, Max dist ties, routing "Table".
+IN WORKTREE psui (uncommitted, untested; run /root/psui-scratch/badge-test.sh on the Mac: scene, part-studio-ui, model-core):
+- Badge (live2 psui-q-1211 2b): snap glyph "on-curve" for OnCurve inference/constraint, a model edge and Drop::OnCurve
+  (model vertex/centre drags keep "coincident"); sketch.rs draws it with divs (`on_curve_badge`: bars 4x2 #6C7377, 1 px
+  gaps, square 4x4 #5B5F61 core 2x2 #353536) in a 20x16 box at +19/+24 (single badge only; other glyphs unchanged).
+  Tests: sketch_box_feel_tests rectangle_on_a_line_shows_lives_point_on_curve_badge; scene tests updated. Midpoint: live2
+  saw —■— there too, ours keeps "midpoint" (earlier captures): flagged to the lead, not changed.
+- Max dist ties (measure.rs max_row): two faces run from the larger face to the smaller, least dz, greatest dy, least
+  dx: fits msp372 type-swap/reclick and msa436 facing/cyl-cyl (the old rule failed reclick). Test
+  two_faces_max_dist_ties_take_lives_pair (model-core measure::).
+- cp227: fields_feel_tests a_pattern_dragged_past_zero_leaves_a_tabbed_toggle_focused FAILS before its focus check:
+  no manipulator at the copy's centre (35,15,30) in the test (the drag doesn't change params). Diagnostic assert prints
+  angle/count and viewport.manipulators. Suspect for the real bug: mod.rs on_viewport_event press sets keyboard_left
+  (not in cp227-debug.patch) and std_manip_end -> focus_field_selected(primary).
+UE470 s153: debug replay (unit psui-ue470-dbg, worktree psui-dbg at 727a9560 + DBG eprintln in the Click branch: raw
+pick and final target, own_pick, hidden) on vibex9 via slot; log /root/psui-scratch/replay-ue470.log, app stderr in
+vibex9 ~/tmp/psui/d120-ue470 (NOSHAPE_UIP_LOGS). Suspect: the end-on corner pick hits the Fillet preview's own geometry
+(own_pick) or a vertex.
+Routing "Table": std's own name (routingCurve.fs:239, TableData); asked live2 (REQUESTS 05:09) what live draws.
 msa436 left: cyl-cyl s7 / face-face-facing s7 = Max dist ties (live picks the least tied component; measure.rs max_row
 fits "faces: greatest" from msp372: two live sources disagree, ask before changing); edge-edge-parallel s3: our click
 at live's pixel (1291,720) on Part 2's edge (60,10,10) selects nothing (live JKt): needs a run with a pick log.
