@@ -2,16 +2,27 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-11 21:51 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-11 22:17 UTC.
 
-## RESUME HERE (12-11 21:51 UTC): seed 1420 fix in the gate; 2115 / 753 / 1073 judged
-- LANDED today: 14691be12d (kh F3 feet), b537c85202 (J). Worktrees trimmed 12-11 (lead): 6 left (s1420, s1420-gate,
-  sweep2, handoff, gate-base, mt); unlanded work saved as /root/bool-scratch/saved-bool-1009.patch (one commit, "a box
-  added through a hollow rod keeps the hollow") and saved-bool-1223-wip.patch (TMP probes + uncommitted).
-- IN GATE: 7c7f134bbb (worktree bool-s1420, from main b537c85202): shell.cpp by_slabs: when ShapeUpgrade_UnifySameDomain
-  throws on cylinders_on_one_frame's output, unify the unframed shape. T1 shell::two_fused_cylinders_hollowed_outward_
-  shell (fixture tests/data/shell/sweep-1420-input.brep; fails without the fix, passes with). Unit bool-gate-s1420 ->
-  /root/bool-scratch/gate-s1420.out ("GATE DONE rc N"; rc 3 accepted). Then land from bool-s1420; rm its targets.
+## RESUME HERE (12-11 22:17 UTC): two Shell fixes gating; land each when its gate is done
+- 1420 IN GATE: 7c7f134bbb (worktree bool-s1420, from main b537c85202): shell.cpp by_slabs: when
+  ShapeUpgrade_UnifySameDomain throws on cylinders_on_one_frame's output, unify the unframed shape. T1 shell::two_fused_
+  cylinders_hollowed_outward_shell (fixture sweep-1420-input.brep; fails without, passes with). Unit bool-gate-s1420 ->
+  /root/bool-scratch/gate-s1420.out (was in its parity part at 22:00; "GATE DONE rc N", rc 3 accepted). Lead: land it
+  after the gate: from bool-s1420, `git diff --name-only origin/main HEAD | xargs touch -c`, NOSHAPE_LAND_QUEUE_HOST=vibe2
+  tools/tiers/land.sh. Then rm worktrees bool-s1420 + bool-s1420-gate and vibe2 ~/agents/bool-s1420{,-gate}.
+- 2115 FUSE GUARD committed 10660a5fea (worktree bool-fuseguard, from main 16cc7d131c): after the slabs' one fuse, a
+  slab whose centre (inside it) classifies OUT of the union -> fuse_tree_scaled. T1 shell::a_shell_keeps_the_filler_at_a_
+  pockets_corner (fixture sweep-2115-input.brep = OCCT's copy; 22638.663 before, 22711.891 with the guard, passes on
+  vibe2 debug). Gate chained: unit bool-gate-fuseguard (after-s1420.sh waits for bool-gate-s1420, then gate-v2.sh) ->
+  /root/bool-scratch/gate-fuseguard.out; land it the same way after; rm its worktrees/targets.
+- CORE told 21:5x (lead: chamfer is core's after its britatap fillet): seed 1073's 4-edge 4.1 mm chamfer gives an
+  invalid solid reported Ok; dumps vibe2 ~/agents/bool-keep/d1073/r1|r0/chamfer-1.brep+.txt (lasting dir). Nothing more
+  for bool there. 2115 dumps kept in ~/agents/bool-keep/dumps/d2115.
+- 2262: DROPPED as cosmetic. Kernel shell_solid gives the same edges on both inputs (d2262 r1/r0 shell-0); the sweep's
+  +7 edges come from above the kernel Shell (ops-level), not worth chasing now.
+- NEXT after both land: the fillet/chamfer volume classes beyond the face-order ones (sw2-compare.txt), 1479 topology
+  (+1 edge +4 vertices); cleanup: bool-sweep2 worktree + vibe2 ~/agents/bool-sweep2 and ~/tmp/bool/sweep2/ops-sweep.
 - SWEEP DONE (seeds 0..3000, bool-sweep2 = main 634f520bde + J + scratch probes, NOT to land): 124 of 3000 differ.
   /root/bool-scratch/sw2-compare.txt; vibe2 ~/tmp/bool/sweep2 (jsonl, ss/, d<seed>/ dumps; pruned after 12 h).
   Scripts in /root/bool-scratch: seedsteps.py <seed> / pickdiff.py <seeds> (run in ~/tmp/bool/sweep2 on vibe2),
@@ -31,8 +42,6 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-11 21:51 UT
   - 1819, 2262, 1479, 617 Shell: same volume, topology only (1819 OCCT over-split 66 faces vs our 29; 2262 +7 edges
     +7 vertices in ours = edges split at a vertex; 1479 +1 edge +4 vertices): cosmetic, low.
   - 10 shells ours Ok / OCCT Error (842 970 1536 1663 1813 1833 1993 2541 2678 2867): fine unless live errors.
-- NEXT: land 1420 after its gate; the 2115 fuse guard (small, shell.cpp ~12500, needs the gate); 2262's split edges;
-  the fillet/chamfer volume classes beyond the face-order ones.
 - live2 12-11: 6 everyday ui-parity seeds ev1211-* (landed bcec7a32, live/bool/everyday-bool-1211): check their
   results in the next ui-parity run. kh F3 closed for bool (rest = core's round-end redesign). pdiff2: only held P3s.
 
