@@ -846,7 +846,7 @@ impl PartStudioView {
     }
 
     /// The replay's NOSHAPE_UIP_DUMP record at window point `at`: the glyph tiles drawn (constraint, entity, top-left),
-    /// the glyph on or in its margin under `at`, and the sketch's and graphics' hovers and selections.
+    /// the glyph on or in its margin under `at`, the sketch's and graphics' hovers and selections, the inference.
     pub fn ui_pick_dump(&self, at: Point<Pixels>, cx: &App) -> serde_json::Value {
         let o = self.viewport.read(cx).origin();
         let p = DVec2::new(f64::from(f32::from(at.x - o.x)), f64::from(f32::from(at.y - o.y)));
@@ -861,6 +861,7 @@ impl PartStudioView {
             "sketchSelection": ed.map(|ed| ed.selection.iter().map(|e| e.0).collect::<Vec<_>>()),
             "selectedConstraints": ed.map(|ed| ed.selected_constraints.iter().map(|c| c.0).collect::<Vec<_>>()),
             "hover": format!("{:?}", self.hover),
+            "sketch": ed.map(|ed| ed.inference_dump()),
         })
     }
 

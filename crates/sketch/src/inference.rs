@@ -416,12 +416,15 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
             }
         }
     }
+    // (A sketch point level with one of these wins the tie: live2 dim-arc-1210, an arc's end level with a line's end
+    // and its woken midpoint is HORIZONTAL to the end.)
+    let tie = |b: &(f64, EntityId, DVec2), reach: f64| if sk.entity(b.1).is_some() { reach * 1e-6 } else { 0.0 };
     for &(id, pos) in &ctx.woken_at {
         let (dx, dy) = (off_x(cursor - pos), off_y(cursor - pos));
-        if dx <= ra_v && best_v.is_none_or(|b| dx < b.0) {
+        if dx <= ra_v && best_v.is_none_or(|b| dx < b.0 - tie(&b, ra_v)) {
             best_v = Some((dx, id, pos));
         }
-        if dy <= ra_h && best_h.is_none_or(|b| dy < b.0) {
+        if dy <= ra_h && best_h.is_none_or(|b| dy < b.0 - tie(&b, ra_h)) {
             best_h = Some((dy, id, pos));
         }
     }
@@ -995,6 +998,18 @@ mod tests {
         assert!((r[0].position - v(2.0, 7.0)).length() < 1e-12);
         let r = infer(&sk, v(2.04, 3.03), &ctx);
         assert_eq!(r[0].constraints, vec![AutoConstraint::HorizontalWith(p), AutoConstraint::VerticalWith(end)]);
+    }
+
+    /// Live2 dim-arc-1210: level with a line's end and its woken midpoint alike (the midpoint a rounding nearer), the
+    /// end is the one aligned with.
+    #[test]
+    fn a_sketch_point_wins_a_level_tie_with_a_woken_midpoint() {
+        let mut sk = Sketch::new();
+        let end = sk.add_point(v(14.0, 4.0));
+        let mid = EntityId(u32::MAX - 5);
+        let ctx = InferenceContext { tool: SketchTool::Arc, snap_radius: 0.1, woken: vec![end], woken_at: vec![(mid, v(9.0, 4.0 + 1e-13))], ..Default::default() };
+        let r = infer(&sk, v(28.0, 4.03), &ctx);
+        assert_eq!(r[0].constraints, vec![AutoConstraint::HorizontalWith(end)]);
     }
 
     /// Live (feel/sketch.json, interaction-feel.md "Two at once"): a line's end both horizontal and on a line gets

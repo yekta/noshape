@@ -465,7 +465,7 @@ def run_one(app, scenario, out, display, timeout, height=None, live=None):
         return "timed out"
     # NOSHAPE_UIP_LOGS=1: the app's own log (its UI-SCRIPT lines: where each step clicked) beside the recording.
     # With NOSHAPE_UIP_DUMP=1 too, a UI-DUMP line per pointer step: the glyph tiles, the glyph and margin under the
-    # resting pointer, the sketch hover and selection, before the press (what a click will pick).
+    # resting pointer, the sketch hover, selection and inference, before the press (what a click will pick).
     if os.environ.get("NOSHAPE_UIP_LOGS"):
         Path(str(out) + ".stderr").write_text(err)
     if not out.exists():

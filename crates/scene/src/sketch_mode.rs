@@ -7463,6 +7463,14 @@ impl SketchEditor {
         if placed_across_the_line(&data.sketch, &ids, p) {
             return EditOutcome::redraw();
         }
+        // Live2 dim-arc-1210 (bk471): two curves' dimension placed inside a closed region they both bound gives none.
+        if let [a, b] = ids[..]
+            && !is_point(&data.sketch, a)
+            && !is_point(&data.sketch, b)
+            && data.sketch.regions().iter().any(|r| r.contains(p) && r.entities().contains(&a) && r.entities().contains(&b))
+        {
+            return EditOutcome::redraw();
+        }
         let Some(kind) = smart_dimension(&data.sketch, &ids, p).map(|k| circle_mode(&data.sketch, k, &picks, self.world_per_px)) else {
             self.toast = Some(DIMENSION_FAILED.into());
             return EditOutcome::redraw();
@@ -7798,6 +7806,16 @@ impl SketchEditor {
             }
         }
         out
+    }
+
+    /// The replays' NOSHAPE_UIP_DUMP record of the inference under the pointer and the points woken for it.
+    pub fn inference_dump(&self) -> serde_json::Value {
+        serde_json::json!({
+            "inference": self.inference.as_ref().map(|i| format!("{:?} {:?} at {:?}", i.kind, i.constraints, i.position)),
+            "woken": self.woken.iter().map(|e| e.0).collect::<Vec<_>>(),
+            "wokenMids": self.woken_mids.iter().map(|e| e.0).collect::<Vec<_>>(),
+            "wokenEdgeMid": self.woken_edge_mid.as_ref().map(|w| format!("{:?} {:?}", w.1, w.2)),
+        })
     }
 
     // ------------------------------------------------------------ editing commands
@@ -18784,6 +18802,30 @@ mod tests {
             click(&mut ed, &mut d, at);
             assert_eq!(d.sketch.constraints().any(|c| c.kind.value().is_some()), made, "placed at {at:?}");
             assert_eq!(ed.dim_edit.is_some(), made);
+            assert!(ed.picks.is_empty());
+            assert_eq!(ed.tool, Tool::Dimension);
+        }
+    }
+
+    /// Live2 dim-arc-1210 (bk471-hole-fillet): two upright lines of an L profile picked, the distance is made placed
+    /// above the profile or left of both lines, none placed inside the L between them (the picks clear, the tool stays).
+    #[test]
+    fn a_two_line_dimension_placed_inside_their_closed_region_gives_none() {
+        let mm = |x: f64, y: f64| v(x / 1000.0, y / 1000.0);
+        for (at, made) in [(mm(4.0, 16.0), false), (mm(4.0, 50.0), true), (mm(-10.0, 24.0), true)] {
+            let (mut ed, mut d) = editor(Tool::Dimension);
+            let c = [mm(0.0, 0.0), mm(60.0, 0.0), mm(60.0, 8.0), mm(8.2569, 8.0), mm(8.2569, 40.0), mm(0.0, 40.0)];
+            let lines: Vec<_> = (0..6).map(|i| d.sketch.add_line(c[i], c[(i + 1) % 6])).collect();
+            for i in 0..6 {
+                let (_, e) = d.sketch.endpoints(lines[i]).unwrap();
+                let (s, _) = d.sketch.endpoints(lines[(i + 1) % 6]).unwrap();
+                d.sketch.add_constraint(ConstraintKind::Coincident { a: e, b: s }).unwrap();
+            }
+            click(&mut ed, &mut d, mm(0.0, 24.0));
+            click(&mut ed, &mut d, mm(8.2569, 24.0));
+            assert_eq!(ed.picks.len(), 2, "both lines picked");
+            click(&mut ed, &mut d, at);
+            assert_eq!(d.sketch.constraints().any(|c| c.kind.value().is_some()), made, "placed at {at:?}");
             assert!(ed.picks.is_empty());
             assert_eq!(ed.tool, Tool::Dimension);
         }
