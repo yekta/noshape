@@ -4895,6 +4895,61 @@ fn extrudes_field_hovers_an_edges_face_not_the_edge(cx: &mut TestAppContext) {
     assert_eq!(got, ["face", "face"], "(edge, vertex) hovered in Extrude's field");
 }
 
+/// Live hover-gaps-1211 (Measure open with `[`): a face hovers as its #ffc685 boundary with no fill, a vertex as the
+/// light-orange disc, a picked edge hovered keeps its picked look, its midpoint marker added.
+#[gpui::test]
+fn measure_open_hovers_faces_vertices_and_its_pick_as_live(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let m = matrix_studio(cx, "hx-measure-look");
+    let focus = cx.update(|cx| m.view.read(cx).focus.clone());
+    cx.update_window(m.window, |_, w, cx| w.focus(&focus, cx)).unwrap();
+    gpui_kit::VisualTestContext::from_window(m.window, cx).simulate_keystrokes("[");
+    draw(cx, m.window);
+    assert!(cx.update(|cx| m.view.read(cx).ui.measure_pinned), "Measure open");
+    let on = |cx: &mut TestAppContext, at: [f64; 3]| {
+        let p = m.exact(cx, at);
+        m.park(cx);
+        approach(cx, &m, p);
+        m.crop(cx, p)
+    };
+    let face = on(cx, FACE);
+    assert!(!shows(&face, 0xffc685, 20.0) && face.iter().any(|&p| close(p, 0xffc685, 24)), "a face: its boundary, no fill");
+    let vertex = on(cx, VERTEX);
+    assert!(shows(&vertex, 0xf6c285, 6.0), "a vertex: the light-orange disc");
+    let p = m.exact(cx, EDGE);
+    approach(cx, &m, p);
+    m.pointer.click(cx, &m.view, p);
+    m.park(cx);
+    let picked = m.crop(cx, p);
+    approach(cx, &m, p);
+    let over = m.crop(cx, p);
+    // Only the midpoint marker comes (live hover-gaps-1211: 50 px, the 9 px ring under the band).
+    let mid = m.exact(cx, MID) - p + DVec2::new(40.0, 40.0);
+    let off: Vec<_> = (0..6400usize).filter(|&i| changed(&picked[i..=i], &over[i..=i]) > 0).map(|i| DVec2::new((i % 80) as f64, (i / 80) as f64)).filter(|q| q.distance(mid) > 8.0).collect();
+    assert!(off.is_empty(), "the picked edge hovered keeps its look but for the midpoint marker: changed at {off:?}");
+}
+
+/// Live hover-gaps-1211 (Extrude's faces field): the picked top face hovered keeps its picked look; another face hovered
+/// lights its #ffc685 boundary while the pick stays as it was.
+#[gpui::test]
+fn extrudes_field_hovers_over_and_beside_its_pick_as_live(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let (m, picked) = b3_cell_in(cx, Some("extrude"), FACE, State::Selected);
+    let p = m.exact(cx, FACE);
+    approach(cx, &m, p);
+    let over = m.crop(cx, p);
+    let n = changed(&picked, &over);
+    assert!(n < 40, "the picked face hovered keeps its look: {n} px changed");
+    let front = m.exact(cx, [12., 0., 10.]);
+    m.park(cx);
+    approach(cx, &m, front);
+    let lit = m.crop(cx, front);
+    assert!(lit.iter().filter(|&&q| close(q, 0xffc685, 24)).count() > 60, "the front face's boundary lit");
+    let kept = m.crop(cx, p);
+    let n = picked.iter().zip(&kept).filter(|(a, b)| changed(&[**a], &[**b]) > 0 && !close(**b, 0xffc685, 24)).count();
+    assert!(n < 40, "the pick stays while another face is lit: {n} px changed");
+}
+
 /// How long after a fast walk (6 px steps 8 ms apart, live2's hover-gaps-1211 walk) arrives at `p` its hover lights, ms on
 /// the test clock (`None`: not within 800 ms), and the most a fast move's pause may take there: five average picks (at most
 /// 250 ms, as live), plus two ticks. The GPU's readbacks are waited for in wall time off the test clock, so a loaded host
@@ -4956,6 +5011,28 @@ fn a_picked_measures_hover_lights_as_quick_as_an_empty_ones(cx: &mut TestAppCont
     let measure_picked = lit_after_walk(cx, &m, other);
     let quick = |(t, bound): (Option<u64>, u64)| t.is_some_and(|t| t <= bound);
     assert!(quick(plain) && quick(measure) && quick(measure_picked), "(ms lit after arriving, most a pause takes) in the Part Studio, Measure, Measure with an edge picked: {:?}", [plain, measure, measure_picked]);
+}
+
+/// Live extrude-field-timing-1211: in Extrude's field a hover lights 48-111 ms after the last move once warm, the field
+/// empty or a face picked (page clock): as soon as the pause a fast move takes, an edge lighting its face.
+#[gpui::test]
+fn extrudes_field_lights_a_hover_as_quick_as_the_part_studio(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let m = matrix_studio(cx, "hx-pause-extrude");
+    cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.start_feature("extrude", w, cx))).unwrap();
+    wait_until(cx, m.window, |cx| !m.view.read(cx).ui_busy() && m.view.read(cx).edit.is_some());
+    m.pointer.frames(cx, &m.view);
+    let (top, front, edge) = (m.screen(cx, [12., 12., 20.]), m.screen(cx, [12., 0., 10.]), m.screen(cx, [40., 12., 20.]));
+    let warm = lit_after_walk(cx, &m, top);
+    let empty = lit_after_walk(cx, &m, front);
+    approach(cx, &m, top);
+    m.pointer.click(cx, &m.view, top);
+    let picked = lit_after_walk(cx, &m, front);
+    let edge = lit_after_walk(cx, &m, edge);
+    let lit = cx.update(|cx| m.view.read(cx).hover.clone());
+    let quick = |(t, bound): (Option<u64>, u64)| t.is_some_and(|t| t <= bound);
+    assert!([warm, empty, picked, edge].into_iter().all(quick), "(ms lit after arriving, most a pause takes): warm, empty, a face picked, an edge: {:?}", [warm, empty, picked, edge]);
+    assert!(matches!(lit, Some(Reference::Face(_))), "an edge lights its face, got {lit:?}");
 }
 
 /// Live2 psui-q-1211: with no tool a hover lights 65-157 ms after a fast move on live's page clock (the 270-300 ms of
