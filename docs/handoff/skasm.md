@@ -8,6 +8,19 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
+- 12-11 19:16 RESUME HERE (newest; the blocks below hold where this doesn't say).
+  - QUEUED 3a3f4219 (5 commits) from skasm-mac: the 06a46b0f/2c0a3d32/f63e0a98 stack (rp25 5/6, 227/228: tx161-click-q,
+    tx177-drag and regressions match) + 309840da cn163 Midpoint on an Origin-held line + b1827288 tx161-fix-drag s40
+    (drag message from the pressed letter region) and sp154 Equal on two arcs (held arc keeps its ends; still ~0.9 mm off
+    live's centre, was folding the bigger arc). Lead reports the result; a fail is the next task.
+  - rp26 on vibex9 (~/tmp/skasm/rp26.sh/.out, background): live2's six ev1211 seeds (fillet radius edit, trim drag,
+    offset side, Use face hole, slot width, polygon side dim; findings live/skasm/everyday-sketch-1211/index.md) against
+    the rp25 app; seeds copied from origin/main into ~/agents/skasm-mac/src on x9. Fix what differs (user's top focus).
+    Live: polygon undo of the 12 edit goes back to 11.45 and keeps the dimension (two undo steps).
+  - Shelved, unverified: tx199-font-pick s21 (click into the Text box with the font list open selects all; live puts
+    the caret). Patch ~/tmp/skasm-tx199-sketch.patch (click_places_caret on the sketch Text area) + test
+    ~/tmp/skasm-tx199-test.rs (local host); the GPUI test passes without the fix, so verify by a tx199 replay first.
+  - sc194-cpat-delete-seed s39 needs a live capture of what the click on the seed selects (state shows nothing).
 - 12-11 17:54 RESUME HERE (newest; the blocks below hold where this doesn't say).
   - LANDED ac18dfff 17:50 (lead). NEXT: land the UNLANDED stack below from skasm-mac (tools/tiers/land.sh) once rp25
     looks right (rp25 app build finished; replay output ~/tmp/skasm/rp25.out on x9).
