@@ -8,7 +8,18 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
-- 12-11 04:40 RESUME HERE (newest; the blocks below hold where this doesn't say).
+- 12-11 04:58 RESUME HERE (newest; the blocks below hold where this doesn't say).
+  - cd463 s49 FIXED in skasm-mac commit e4fcdab8ea (solver follow_one_axis: the other points keep their other coordinate
+    where it still solves; drag_leaving takes the one-axis follow when no farther from the pointer). Scene test
+    a_filleted_rectangles_corner_dragged_keeps_its_height. sketch + scene tests green on the Mac; psui sketch/drag running,
+    then land.sh from skasm-mac.
+  - GLYPH-ISO: the take's s27 is iso, not normal view; our tile is where live's iso tile is (+2/-4 px vs +2.5/-4.7). live2's
+    capture (a) at that pixel gave the tile, the take gave line 1. Lead 12-11: live2 reruns steps 24-27 3x; split -> park
+    s27 as live inconsistent, agree -> follow them.
+  - sc183-fillet-drag-arc s37 (rp11, 14/15): the press on the arc's middle hits glyph margin 5: the hovered arc's row
+    (Show constraints off) sits +6/+6 px off the arc's midpoint (sketch.rs glyph layout fallback `(x, y, 6+22k, 6)`), live
+    drags the arc. REQUESTS SC183-ARC-HOVER-ROW asks live2 where a hovered arc's row sits; place it as live, then rescore.
+- 12-11 04:40 RESUME HERE (the blocks below hold where this doesn't say).
   - rp9 (binary 03:48, e663bb51): cd458-fillet-arc-end-drag MATCH (44) + cd458-arc-end-hover, all sf468/sk37 fillet takes
     match except sf468-fillet-then-dims* s44 (parked live failure). tx161-horizontal-mixed now first differs at s40: the box
     drag from (-5,-5) selects 0 (live 2); UI-DUMP step 40: at the press sketchHover is still 5 (the line, stale from the
