@@ -1,7 +1,13 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-11 13:09): QUEUED 47b8b7ec (core-rv: a 180° Revolve of a region on its axis joins its coplanar caps,
- no axis edge, live solid 5 edges; T1 a_revolve_of_a_profile_ending_on_its_axis_runs_as_drawn, 16 cases: copies and
- arcs already matched live's 8 axis cases). Earlier QUEUED 2f6f110d (held-Coons sides by own parameter, G2 by arc
+RESUME HERE (12-11 14:04): QUEUED 8d5b89d9 (core-hd: all 28 ue470 seeds remember holeDepthV3 12 mm too; live2: the
+ Hole title shows the stored depth "M5x0.80 ↧ 12 mm" until a point is picked; TELL QA TO RESCORE ue470 once it lands),
+ 89bb877b (core-sing: surface Loft to a point holds Match curvature: chi(v) = v^2 (1-v)^3 / 2 term bending the start
+ as the adjacent face, measured with phi for psi; singularities Loft 3 warning gone, 3455.36 -> 3471.03, live 3480.95
+ = quintic 5x5 face, rule unknown; pipe / wave-washer unchanged), 47b8b7ec (core-rv: a 180° Revolve of a region on its
+ axis joins its coplanar caps, no axis edge, live solid 5 edges; copies and arcs already matched live's 8 axis cases).
+ Wave-washer ring had LANDED long ago (fc8b336648, doc 7/7): Next list item 1 stale; next = singularities' other
+ diffs after Loft 3, then the Next list.
+ Earlier QUEUED 2f6f110d (held-Coons sides by own parameter, G2 by arc
  length; Top 539.86 -> 536.61, live 536.16) and abd9220c (11 ue470 seeds remember the Hole; s153 Fillet pick -> psui).
  (1) BRIDGING GAP (17467 vs live 17559): real cause still open; the axis cases, reversed revolve copies and own-parameter
  G2 sides don't explain it (job7: Bottom 630.49 / 629.28 native, Top 536.61 / 538.15).
