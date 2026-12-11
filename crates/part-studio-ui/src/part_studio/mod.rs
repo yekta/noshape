@@ -3313,20 +3313,21 @@ impl PartStudioView {
                     // (a) / (b); B577: the first press leaves the edge, the second clears it); the face's feature and its
                     // sketch stay lit in the list (live 1957 (4), behaviours 4644); a face of a feature made from no
                     // sketch lights nothing (live sel27-dbl-face-fillet-sides: a fillet face). A vertex as a face (live
-                    // dc577 (a) / (b): selected or not, nothing selected after, both rows lit). An edge lights nothing and
-                    // puts out what a face lit (live2 dblclick-toggle-1211 (b)-(d), dc574 s21 / s30).
+                    // dc577 (a) / (b): selected or not, nothing selected after, both rows lit). An edge as a face, but on
+                    // its midpoint it lights nothing and puts out what a face lit (live2 edge-dbl-1211: 3 midpoints, 4 not).
                     Some(t) if dbl && matches!(t.kind, PickKind::Face | PickKind::Edge | PickKind::Vertex) && !self.show_mass && self.sketch.is_none() => {
                         let made = self.creating_feature(&t.reference, cx);
                         let sketch = made.and_then(|f| self.studio(cx).and_then(|s| s.feature(f).and_then(|g| noshape_model::interaction::source_sketch(&s.features, g))));
                         // An edge's second press toggles it as a click (live2 B574 (c) / (d): on then off, a selected one off
                         // then on).
                         let edge = t.kind == PickKind::Edge;
+                        let mid = edge && self.edge_midpoint(&t.reference).and_then(|m| self.viewport.read(cx).project(m)).is_some_and(|m| behaviors::in_midpoint_window(m, *position, behaviors::MIDPOINT_WINDOW_PX));
                         if edge {
                             self.pick(t, cx);
                         } else {
                             self.selection.clear();
                         }
-                        self.ui.dblclick_related = sketch.filter(|_| !edge).map(|sk| (made.into_iter().chain([sk]).collect(), self.selection.clone()));
+                        self.ui.dblclick_related = sketch.filter(|_| !mid).map(|sk| (made.into_iter().chain([sk]).collect(), self.selection.clone()));
                         self.refresh_scene(false, cx);
                         cx.notify();
                     }
@@ -9172,9 +9173,7 @@ impl Render for PartStudioView {
                     this.redraw_annotations(cx);
                     return;
                 }
-                if this.hide_dimensions(window, cx) {
-                    return;
-                }
+                // (Shown dimensions stay: live2 showdims-esc-1210, an empty click hides them.)
                 if this.ui.section_dialog.is_some() {
                     this.close_section_dialog(false, window, cx);
                     return;
