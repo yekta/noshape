@@ -4,20 +4,15 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NEXT (state 04:05 UTC 12-11; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
-000000. QUEUE (lead 03:5x), state 04:0x:
-   (0) BK471-DIM-PLACE IN FLIGHT: 8 takes l24/rt/sc/dp1211-* (units live2-dp1211b lane 4 list l24/dp1211/list4, live2-dp1211a lane 2
-       list2 after md1211a). Analysis: python3 l24/dp1211/an.py <names> (orange "lite" px in pre shot = region lit). Lead so far
-       (12-10 sk1210-bk471-dim-a/b/c + bk471-sketch-extrude frames b500/spd/u8-place-27): the L region LIGHTS under the pointer before
-       the place click in both the refusing and the placing take; refusing = runner click (page.mouse, 90 ms hold) leaves the region
-       selected-orange, placing = raw CDP click 0 ms after a 3 px jiggle. Takes test hold 0/90, jiggle, jump, outside (4,50), flange
-       (30,4). Output: live/skasm/dim-place-region-1211/ + REQUESTS Done line + report to skasm.
-   (1) psui answers DONE: live/psui/psui-q-1211/index.md (badge glyph = point-on-curve inference -■-); interaction-feel rows fixed
-       (b24601b482, queued with parts 3/4). Report to lead pending (with BK471). Note for psui: hover-time-1118 row (feel.md:126,
-       no tool 270-300 ms) disagrees with page clock (no tool 65-157 warm) - say so in the report.
-   (2) modes: pass 1 done (md1211-* outs). Pass 2 scenarios md2-1211-* (l24/md1211/js/modes.js clicks every tab + every dropdown
-       option and records rows; list l24/md1211/list2-all), not yet run: run one first (ex220), then all; analyse with
-       python3 l24/md1211/an2.py <names>; write mode per label into live/psui/field-labels-1211/index.md; report.
+## NEXT (state 04:42 UTC 12-11; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
+000000. QUEUE (lead 03:5x), state 04:42:
+   (0) BK471-DIM-PLACE WITHDRAWN by skasm (fixed on main); units stopped; partial table live/skasm/dim-place-region-1211 + REQUESTS Done.
+   (1) psui answers DONE + reported (live/psui/psui-q-1211). Seeds DONE: 41 fields-* remembered seeds committed 08a8bb6d7b, queued.
+       Not seedable (told lead): analysis-curve-surface checkboxes, import24 Allow faulty parts.
+   (2) modes IN FLIGHT: pass 2 md2-1211-* (l24/md1211/js/modes.js; list l24/md1211/list2-all; an2.py <names>). Test ex220 ok for
+       tabs (Surface/Thin/Add/Remove/Intersect) but dropdown options came back empty (OPTS selector misses live's list):
+       probe md2-1211-ddprobe (js/ddprobe.js) running lane 4. Fix OPTS, rerun ex220, then all 10 on lanes 2+4; write mode per
+       label into live/psui/field-labels-1211/index.md (material/analysis rows: no modes); report.
    Also landed/queued: fields part 4 (20 dialogs) + feel rows; run.mjs ns-dialog fallback (backup ~/tmp/live/run.mjs.bak-1211).
    QUEUED (lead reports): fields part 3 (00def6b096), interaction-feel rows (0adf18c01b), fields part 4 (20 dialogs, last commit on
    live2-cov). Every gapf take now has a fields-* json.
