@@ -617,8 +617,14 @@ fn a_face_double_clicked_draws_its_sketch_through_the_pointer(cx: &mut TestAppCo
         let c = top.iter().copied().sum::<glam::DVec3>() / top.len() as f64;
         v.viewport.read(cx).project(c).unwrap()
     });
+    // (A frame of the opened studio first: the jump hit-tests the last one drawn.)
+    draw(cx, window);
     pointer.move_to(cx, &view, at);
-    // Then the double-click's sketch shown.
+    // The face lit first (the jump's hover waits for the pause), then the double-click's sketch shown.
+    let t = std::time::Instant::now();
+    while cx.update(|cx| view.read(cx).viewport.read(cx).pick_under_pointer().flatten().is_none()) && waiting(t) {
+        pointer.frames(cx, &view);
+    }
     let win = pointer.window_point(cx, at);
     let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
     for n in [1, 2] {
