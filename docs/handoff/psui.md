@@ -32,23 +32,28 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE 12-11 02:29 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
-QUEUED a8a5fb5e (worktree psui, 5 commits, one result): e055bd99 Mass "not coplanar" bubble, dfc84cd3 UI scripts skip
-`js` steps, b406da97 edge dblclick, 47648d54 Esc cancels a fresh Derived (picker_text: a Select panel's field takes no
-opening focus), 946ee0a0: an edge double-click lights its rows as a face's, on its midpoint (9 px window) none (live2
-edge-dbl-1211; test an_edge_double_clicked_lights_its_rows_but_on_its_midpoint_none) + Escape keeps Show dimensions'
-dimensions, an empty click hides them (showdims-esc-1210; shown_dimensions_draw_their_values).
-When it lands: tell the lead (checkbox_labels can use Esc again).
-Lead rule: new test wait loops end in an assert; `waiting(t)` (sketch_ui_tests.rs) once 4023d1c3 lands.
-live2 answers, no code: dxf-reclick-1210 (ours right; face-selected-empty-menu-rows s14 live count 1 = recording artefact),
-dxf-arc-1210 (ours right, half arc; sketch-insert-dxf-select-row s13: the recorder labels it circle).
-Asked live2 12-11 02:23: does Show dimensions shift the part's shading (ours ambient +0.035, builder.rs DIMS_SHOWN_AMBIENT)?
-REPLAYS (vibex9, local units; logs /root/psui-scratch/replay-<tag>.log, outputs ~/tmp/psui/d120-<tag>/ there):
-- dfm (unit psui-dfm-replay2): dragf 28/34; msa + dep1 waiting for the vibex9 slot since 01:16. Close ASM-MEASURE-436
-  (ties live-arbitrary) / tick DEPTH-0625-VARIABLE-DIALOG-OK + -TABLE-CELLS if they match.
-- cp227-drag-past-zero s31 (live keeps the tabbed flip toggle's focus after a drag round the axis; ours none at release):
-  not reproduced by crate tests (empty drag, GPU drag pass). Next: debug print in a replay on vibex9.
-- After a8a5fb5e lands: rerun hd569 (`replay-unit.sh hd569 hd569@main`), hd579 x4, dc574, hs543-dblclick-edge.
+## RESUME HERE 12-11 03:55 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
+QUEUED 781fc87f (worktree psui, folds a8a5fb5e): e055bd99 Mass "not coplanar", dfc84cd3 UI scripts skip `js`, b406da97 +
+946ee0a0 edge dblclick (lights both rows, none within 9 px of the midpoint: live2 edge-dbl-1211), 47648d54 Esc cancels a
+fresh Derived, Escape keeps Show dimensions (showdims-esc-1210), 8fba9cb4 hover-gaps tests (Measure midpoint = point,
+Extrude field edge/vertex -> face, `r` clears). When it lands: tell the lead (checkbox_labels can use Esc again).
+IN FLIGHT (worktree psui, uncommitted): lead ruling 03:4x: live's ~290 ms pre-highlight pause in a feature dialog's query
+field and in Measure with a pick: viewport.rs `full_pause` (fast moves wait PAUSED_PREHIGHLIGHT_MAX_MS), set in mod.rs
+push_tool_cursor; tests hover_matrix a_picked_measures_hover_waits_for_the_pause, a_fields_hover_waits_for_the_pause
+(lit_after_walk: 6 px / 8 ms walk). Mac run /root/psui-scratch/hx3-test.sh. Then commit + land + report.
+WAITING on live2: line-tool-hover-1211 (03:37: Line tool idle lights a hovered sketch line? 1211 says no, 587 p1a yes; a fix
+making it unlit broke a_line_tools_point_lights_only_while_its_snap_or_alignment_takes_it, reverted); grey ~47x45 element
+by the Rectangle/Circle pointer (03:12); Show dimensions' shading shift (02:23, builder.rs DIMS_SHOWN_AMBIENT).
+interaction-feel.md hover-gaps rows (live2 0adf18c0): fill Ours once on main (Measure midpoint/face/vertex/edge ok,
+Extrude field ok, `r` ok, timing after the pause lands; Line tool / grey element open).
+dxf-reclick / dxf-arc: ours right; face-selected-empty-menu-rows s14 + sketch-insert-dxf-select-row s13 = recording artefacts.
+REPLAYS (vibex9 slot queue; logs /root/psui-scratch/replay-<tag>.log, outputs ~/tmp/psui/d120-<tag>/ there):
+- cp227 debug (unit psui-cp227-dbg, built 02:49 in ~/agents/psui-handoff with DBG eprintlns, patch
+  /root/psui-scratch/cp227-debug.patch, reverted locally): read ~/tmp/psui/d120-cp227/cp227-drag-past-zero.json.stderr
+  for "DBG" lines around s30-s31 (keyboard_left setter line, blur, none-branch state).
+- dfm (unit psui-dfm-replay2): dragf 28/34; msa + dep1 queued: close ASM-MEASURE-436 / tick DEPTH-0625-VARIABLE-DIALOG-OK
+  + -TABLE-CELLS if they match. (They run on the debug build: main + eprintlns.)
+- After 781fc87f lands: rerun hd569, hd579 x4, dc574, hs543-dblclick-edge.
 Open: skasm owns the sketch-hover takes (walk f5ec7353); core owns rv565-set-block s25 (MERGED-FACE-HISTORY row).
 
 ## RESUME HERE 12-09 12:30 (Yekta thread; land.sh --status once; fix forward from worktree psui, branch psui-dg)
