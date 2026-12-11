@@ -2164,6 +2164,10 @@ impl SketchEditor {
         }
     }
 
+    fn line_start_aligned(&self) -> bool {
+        self.clicks.first().and_then(|c| c.inference.as_ref()).is_some_and(|i| i.constraints.iter().any(|c| matches!(c, AutoConstraint::HorizontalWith(_) | AutoConstraint::VerticalWith(_))))
+    }
+
     fn infer(&self, sk: &Sketch, p: DVec2, suppress: bool) -> Option<Inference> {
         if suppress {
             return None;
@@ -2207,6 +2211,7 @@ impl SketchEditor {
             woken_at: self.woken_edge.as_ref().map_or(Vec::new(), |(_, a, z)| vec![(WOKEN_EDGE_ENDS[0], *a), (WOKEN_EDGE_ENDS[1], *z)]).into_iter().chain(self.woken_point.as_ref().map(|(_, q)| (WOKEN_POINT, *q))).chain(self.woken_mid_points(sk)).chain(self.arc_centre_anchor()).collect(),
             screen: self.screen_metric(),
             opened_below: self.opened_below,
+            start_aligned: self.tool == Tool::Line && self.chain_end.is_none() && self.line_start_aligned(),
         };
         let mut all = noshape_sketch::infer(sk, p, &ctx);
         // (A woken quadrant wins over its ellipse's centre on the same row or column: live pg164-ell-trim, the start
@@ -4082,10 +4087,12 @@ impl SketchEditor {
             }
             return;
         }
-        // The box opens up-left of the arc, at the R label's place (live behaviours: the tile over the arc's end is the
-        // other end's Coincident, live2 glyph-tiles-1208, not the label).
+        // The box opens up-left of the arc; the R label sits on the arc's centre (live ev1211-fillet-radius-edit-undo-redo
+        // "filleted": R5 over the centre, a double-click there edits it; the tile over the arc's end is the other end's
+        // Coincident, live2 glyph-tiles-1208).
         if let (Some(d), Some(at)) = (rad_dim, self.fillet_box_at(&data.sketch, arc)) {
-            data.dimension_labels.insert(d.0, [at.x, at.y]);
+            let centre = data.sketch.entity(arc).and_then(|e| e.center()).and_then(|c| data.sketch.point(c)).unwrap_or(at);
+            data.dimension_labels.insert(d.0, [centre.x, centre.y]);
             self.open_value_box(data, d);
             if let Some(e) = self.dim_edit.as_mut() {
                 e.at = Some(at);
@@ -7579,11 +7586,13 @@ impl SketchEditor {
         if placed_across_the_line(&data.sketch, &ids, p) {
             return EditOutcome::redraw();
         }
-        // Live2 dim-arc-1210 (bk471): two curves' dimension placed inside a closed region they both bound gives none.
+        // Live2 dim-arc-1210 (bk471): two curves' dimension placed inside a closed region they both bound gives none. (A
+        // hole's curve doesn't count: live ev1211-use-face-locate-hole, a used side to a circle inside the face, 7.88.)
+        let on_outer = |r: &noshape_sketch::Region, e: EntityId| r.outer.sources.iter().any(|s| s.entity == e);
         if let [a, b] = ids[..]
             && !is_point(&data.sketch, a)
             && !is_point(&data.sketch, b)
-            && data.sketch.regions().iter().any(|r| r.contains(p) && r.entities().contains(&a) && r.entities().contains(&b))
+            && data.sketch.regions().iter().any(|r| r.contains(p) && on_outer(r, a) && on_outer(r, b))
         {
             return EditOutcome::redraw();
         }
@@ -7931,6 +7940,9 @@ impl SketchEditor {
             "woken": self.woken.iter().map(|e| e.0).collect::<Vec<_>>(),
             "wokenMids": self.woken_mids.iter().map(|e| e.0).collect::<Vec<_>>(),
             "wokenEdgeMid": self.woken_edge_mid.as_ref().map(|w| format!("{:?} {:?}", w.1, w.2)),
+            "clicksMm": self.clicks.iter().map(|c| [c.pos.x * 1e3, c.pos.y * 1e3]).collect::<Vec<_>>(),
+            "picks": self.tool_picks().iter().map(|e| e.0).collect::<Vec<_>>(),
+            "message": self.message,
         })
     }
 
@@ -13382,6 +13394,86 @@ mod tests {
         assert!(!d.sketch.entity(other).unwrap().construction);
     }
 
+    /// Live ev1211-polygon-dims-undo-redo s15: a click back on the polygon's own second click commits it (6 sides).
+    #[test]
+    fn a_polygon_commits_on_a_click_at_its_second_click() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut data) = editor(Tool::Polygon);
+        ed.world_per_px = 2.754e-4;
+        click(&mut ed, &mut data, mm(20.0, 15.0));
+        for p in [mm(23.0, 16.0), mm(29.0, 15.0)] {
+            ed.pointer_move(&mut data, p, false, false);
+        }
+        click(&mut ed, &mut data, mm(30.0, 15.0));
+        assert!(ed.polygon_sides_pending());
+        click(&mut ed, &mut data, mm(30.0, 15.0));
+        assert_eq!(count(&data, EntityKind::Line), 6);
+        // (ev1211 s25: its side dimensioned.)
+        ed.set_tool(Tool::Dimension);
+        click(&mut ed, &mut data, mm(30.0, 18.0));
+        assert_eq!(ed.tool_picks().iter().map(|e| data.sketch.kind(*e)).collect::<Vec<_>>(), vec![Some(EntityKind::Line)], "the side, not the circle 1.5 px from it");
+        click(&mut ed, &mut data, mm(46.0, 18.0));
+        assert!(ed.dim_edit.is_some(), "the value box: {:?}", ed.toast);
+    }
+
+    /// Live ev1211-slot-dims-undo-redo: a slot on a line, its Ø20 width (the sketch's first dimension) set to 6 scales the
+    /// whole slot ×0.3 about its middle (20.10, 10.05): the centre line (17.13, 10.05)-(23.08, 10.05), arcs r3.
+    #[test]
+    fn a_slots_width_as_first_dimension_scales_the_slot() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::Slot);
+        ed.slot_width = 0.02;
+        let line = d.sketch.add_line(mm(10.1885, 10.0508), mm(30.0148, 10.0508));
+        click(&mut ed, &mut d, mm(24.0, 10.0508));
+        click(&mut ed, &mut d, mm(24.0, 40.0));
+        let width = d.sketch.constraints().find(|c| matches!(c.kind, ConstraintKind::Diameter { .. })).unwrap().id;
+        ed.apply_dimension(&mut d, width, "6", &UnitPrefs::default(), &noshape_units::EmptyScope).unwrap();
+        let c = d.sketch.curve(line).unwrap();
+        let (s, e) = (c.start_point() * 1e3, c.end_point() * 1e3);
+        assert!((s - DVec2::new(17.1277, 10.0508)).length() < 0.01 && (e - DVec2::new(23.0756, 10.0508)).length() < 0.01, "{s} {e}");
+        for a in d.sketch.entities().filter(|x| x.kind() == EntityKind::Arc).map(|x| x.id).collect::<Vec<_>>() {
+            let Some(Curve2::Arc { radius, .. }) = d.sketch.curve(a) else { panic!("assertion: an arc") };
+            assert!((radius - 0.003).abs() < 1e-6, "{radius}");
+        }
+    }
+
+    /// Live ev1211-trim-held-drag-undo-redo s17 (3.64 px/mm): a line from (15.15, 0), level with the origin, up across
+    /// a line at y 5.09 (18.5 px over its start) is Vertical, not Perpendicular to it.
+    #[test]
+    fn a_line_started_level_with_the_origin_under_a_line_is_vertical() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::Line);
+        ed.world_per_px = 2.75e-4;
+        d.sketch.add_line(mm(0.0, 5.0943), mm(40.2033, 5.0943));
+        click(&mut ed, &mut d, mm(15.1451, 0.3));
+        click(&mut ed, &mut d, mm(15.1451, 25.1959));
+        let kinds: Vec<_> = d.sketch.constraints().map(|c| c.kind.clone()).collect();
+        assert!(kinds.iter().any(|k| matches!(k, ConstraintKind::Vertical { .. })), "{kinds:?}");
+        assert!(!kinds.iter().any(|k| matches!(k, ConstraintKind::Perpendicular { .. })), "{kinds:?}");
+    }
+
+    /// Live ev1211-use-face-locate-hole s28-s32: a used face's left side, then a circle's rim, then a click above:
+    /// a 7.88 mm distance from the side to the circle's near side, its value box open.
+    #[test]
+    fn a_used_side_to_a_circle_dimensions_to_its_near_side() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::Dimension);
+        ed.world_per_px = 2.75e-4;
+        // (The used face's outline: the placement lands inside its region, the circle a hole in it.)
+        let corners = [mm(0.0, 30.0), mm(0.0, 0.0), mm(40.0, 0.0), mm(40.0, 30.0)];
+        for i in 0..4 {
+            let side = d.sketch.add_line(corners[i], corners[(i + 1) % 4]);
+            d.sketch.set_external(side, true).unwrap();
+        }
+        d.sketch.add_circle(mm(12.0144, 10.1811), 0.0041305);
+        click(&mut ed, &mut d, mm(0.0, 22.0));
+        click(&mut ed, &mut d, mm(7.8839, 10.1811));
+        click(&mut ed, &mut d, mm(5.0, 25.0));
+        let e = ed.dim_edit.as_ref().expect("the value box");
+        let k = d.sketch.constraint(e.constraint).map(|c| c.kind.clone());
+        assert!(k.as_ref().and_then(|k| d.sketch.measure_new(k)).is_some_and(|m| (m - 0.0078839).abs() < 1e-6), "{k:?}");
+    }
+
     /// qa SKETCH-SLOT-ON-ARC: the Slot tool on a free 3-point arc wraps it in a slot of the tool's width (live behaviours 164); Enter
     /// commits it with the arc kept (ours drew "Ø0", no slot, and left the arc's centre and a Ø0 dimension).
     #[test]
@@ -16600,8 +16692,8 @@ mod tests {
     }
 
     /// Live sketch-tools-1123 fillet.md: the committed fillet's radius box opens where its R label was, up-left of the
-    /// arc's upper end (a top-right corner's: the tangent point on the top edge), and the label stays there, off the
-    /// end (live2 glyph-tiles-1208: the 20 px tile over that end is the other end's Coincident).
+    /// arc's upper end (a top-right corner's: the tangent point on the top edge); the label sits on the arc's centre
+    /// (live ev1211-fillet-radius-edit-undo-redo "filleted"), off the end (live2 glyph-tiles-1208).
     #[test]
     fn a_fillets_radius_box_opens_up_left_of_the_arc() {
         let (mut ed, mut d) = rect_with(Tool::Fillet);
@@ -16612,7 +16704,7 @@ mod tests {
         let want = v(0.035, 0.03) + v(-47.0, 24.0) * PX;
         assert!(at.is_some_and(|a| (a - want).length() < 1e-6), "the box at {at:?}, want {want:?}");
         let label = d.dimension_labels.get(&cid.0).map(|l| v(l[0], l[1]));
-        assert!(label.is_some_and(|a| (a - want).length() < 1e-6), "the label at the box: {label:?}");
+        assert!(label.is_some_and(|a| (a - v(0.035, 0.025)).length() < 1e-6), "the label on the centre: {label:?}");
     }
 
     /// Live cd463-fillet-arc-end-select-drag s49: a filleted rectangle pinned at its bottom-left, its bottom-right

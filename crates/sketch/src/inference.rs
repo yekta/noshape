@@ -74,6 +74,10 @@ pub struct InferenceContext {
     /// off a rectangle's bottom midpoint).
     #[serde(default)]
     pub opened_below: Option<u32>,
+    /// A line's start took a Horizontal / Vertical with a point: square to a line beside it, the line is Vertical
+    /// (live ev1211-trim-held-drag-undo-redo s17: from (15.1, 0) level with the origin, 5.1 mm under a line).
+    #[serde(default)]
+    pub start_aligned: bool,
 }
 
 /// Placeholder id for the sketch origin in inference constraints.
@@ -94,6 +98,7 @@ impl Default for InferenceContext {
             woken_at: Vec::new(),
             screen: None,
             opened_below: None,
+            start_aligned: false,
         }
     }
 }
@@ -540,7 +545,7 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                         return false;
                     }
                     // From a point off it (a chain's end 15 px over a held edge): Vertical (live hist25-chain-in-sketch).
-                    if ctx.anchor_point.is_some() && !starts_on(w) {
+                    if (ctx.anchor_point.is_some() || ctx.start_aligned) && !starts_on(w) {
                         return false;
                     }
                     // To the segment: started 5 mm past its end, square to it, a line is Vertical (live

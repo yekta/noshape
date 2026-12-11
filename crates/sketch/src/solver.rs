@@ -1695,7 +1695,14 @@ impl Sketch {
             | ConstraintKind::HorizontalDistance { value, .. }
             | ConstraintKind::VerticalDistance { value, .. } => value,
             ConstraintKind::Radius { curve, value } | ConstraintKind::Diameter { curve, value } => {
-                if self.constraints().any(|t| t.driving && matches!(t.kind, ConstraintKind::Tangent { a, b } if a == curve || b == curve)) {
+                // A slot's arc (its centre on its centre line's end) scales like any first dimension (live
+                // ev1211-slot-dims-undo-redo: width 20 -> 6 scales the slot ×0.3 about its middle).
+                let centre = match self.entity(curve).map(|e| &e.geometry) {
+                    Some(Geometry::Arc { center, .. } | Geometry::Circle { center, .. }) => Some(*center),
+                    _ => None,
+                };
+                let centre_held = centre.is_some_and(|m| self.constraints().any(|t| t.driving && matches!(t.kind, ConstraintKind::Coincident { a, b } if a == m || b == m)));
+                if !centre_held && self.constraints().any(|t| t.driving && matches!(t.kind, ConstraintKind::Tangent { a, b } if a == curve || b == curve)) {
                     return false;
                 }
                 value

@@ -1229,7 +1229,16 @@ impl PartStudioView {
                 let dist = |x: noshape_sketch::EntityId| d.sketch.distance_to(x, p).unwrap_or(f64::INFINITY);
                 d.texts.iter().flat_map(|t| t.box_lines.iter().map(|l| noshape_sketch::EntityId(*l))).filter(|x| self.in_sketch_reach(*x, p, cx)).min_by(|a, b| dist(*a).total_cmp(&dist(*b)))
             });
-            return point.or(text_line).and_then(pick_of).or(id);
+            // A curve clearly nearer than the GPU's (live ev1211-polygon-dims-undo-redo s25: on a hexagon's side, its
+            // construction circle 1.5 px inside, the side).
+            let nearer = near.filter(|q| *q != e).filter(|q| self.sketch_data(cx).is_some_and(|d| {
+                let px = |x: noshape_sketch::EntityId| match ed.screen_metric() {
+                    Some(m) => d.sketch.screen_distance_to(x, p, &m),
+                    None => d.sketch.distance_to(x, p),
+                }.map(|v| v / ed.world_per_px);
+                d.sketch.point(*q).is_none() && px(*q).zip(px(e)).is_some_and(|(a, b)| a + 0.5 < b)
+            }));
+            return point.or(text_line).or(nearer).and_then(pick_of).or(id);
         }
         // Past every reach (the GPU's pick holds a line to 9 px): the region under the pointer, as live (8 px off a line
         // inside the rectangle hovers the region); outside it what lies behind the sketch (live fc11d: the Front or Right
@@ -5649,7 +5658,8 @@ impl PartStudioView {
         let editing = self.dim_input.as_ref().map(|(c, st, _)| (*c, st.clone()));
 
         // Polygon side spinner (live sketch/91): the editor draws "◀ 6 ▶" along
-        // the ray; the ◀ / ▶ are clickable here.
+        // the ray; the ◀ / ▶ are clickable here. (The ◀ stops 2 px short of the polygon's edge: a click back on the
+        // second click's spot commits it, live ev1211-polygon-dims-undo-redo s15.)
         if let Some((at, u, _)) = ed.polygon_side_control() {
             let arm = u * ed.world_per_px * crate::sketch_mode::POLYGON_SPINNER_ARROW_PX;
             for (id, k) in [("sk-polygon-less", -1.0), ("sk-polygon-more", 1.0)] {
@@ -5659,9 +5669,9 @@ impl PartStudioView {
                     div()
                         .id(id)
                         .absolute()
-                        .left(px(ax - 9.))
-                        .top(px(ay - 9.))
-                        .size(px(18.))
+                        .left(px(ax - 7.))
+                        .top(px(ay - 7.))
+                        .size(px(14.))
                         .cursor_pointer()
                         .occlude()
                         .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())

@@ -4229,6 +4229,45 @@ fn polygon_sides_typed_before_the_rim_click(cx: &mut TestAppContext) {
     assert_eq!(lines, 8);
 }
 
+/// Live ev1211-polygon-dims-undo-redo: a hexagon's side dimensioned 12, then mod+Z: the side goes back to its drawn
+/// length and the dimension stays (at that length); mod+Y makes it 12 again.
+#[gpui::test]
+fn undo_of_a_polygon_sides_value_keeps_the_dimension(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "polygon-undo", Tool::Polygon);
+    let at = |cx: &mut TestAppContext, x: f64, y: f64| { let p = on_screen(cx, &view, DVec2::new(x, y)); (p.x, p.y) };
+    let settle = |cx: &mut TestAppContext| { draw(cx, window); wait_until(cx, window, |cx| !view.read(cx).ui_busy()); };
+    let (c, rim) = (at(cx, 0.1, 0.075), at(cx, 0.15, 0.075));
+    click(cx, window, &view, c);
+    click(cx, window, &view, rim);
+    click(cx, window, &view, rim);
+    let lines = cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Line && !e.construction).count());
+    assert_eq!(lines, 6, "the hexagon");
+    keys(cx, window, &["escape"]);
+    let drawn = 0.1 * (std::f64::consts::PI / 6.0).tan();
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Dimension, w, cx))).unwrap();
+    let (side, place) = (at(cx, 0.15, 0.09), at(cx, 0.23, 0.09));
+    click(cx, window, &view, side);
+    let picks = cx.update(|cx| {
+        let v = view.read(cx);
+        let d = v.sketch_data(cx).unwrap();
+        v.sketch.as_ref().unwrap().tool_picks().iter().map(|e| d.sketch.kind(*e)).collect::<Vec<_>>()
+    });
+    assert_eq!(picks, [Some(noshape_sketch::EntityKind::Line)], "the side picked");
+    click(cx, window, &view, place);
+    let boxed = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().dim_edit.is_some());
+    assert!(boxed, "the value box");
+    keys(cx, window, &["1", "2", "enter"]);
+    settle(cx);
+    assert!(near(&dimensions(cx, &view), &[0.012]), "{:?}", dimensions(cx, &view));
+    keys(cx, window, &["escape", "secondary-z"]);
+    settle(cx);
+    let d = dimensions(cx, &view);
+    assert!(d.len() == 1 && (d[0] - drawn).abs() < 1e-6, "undo: {d:?} vs {drawn}");
+    keys(cx, window, &["ctrl-y"]);
+    settle(cx);
+    assert!(near(&dimensions(cx, &view), &[0.012]), "redo: {:?}", dimensions(cx, &view));
+}
+
 /// Enter in a Line chain (live): the last segment's boxed length becomes a
 /// driving dimension at its measured value.
 #[gpui::test]
