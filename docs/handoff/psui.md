@@ -48,12 +48,19 @@ field shows 3 decimals unfocused, every digit focused), msa436 mate-connector-fa
 selected connector row), Measure midpoint look (ui.midpoint_band), and msa436-circle-edges s3 (a press before the pointer's
 pick: raycast_reach takes an edge within 6 px (5 over background), unhidden, as the pick buffer; test
 a_holes_rim_clicked_picks_its_edge; assembly-ui 292/292 on the Mac). Remove worktree psui-dbg by exact name.
-IN FLIGHT: replay of qa's part-studio ≠ scenarios on main (task in this thread; log /root/psui-scratch/replay-uipr.log; lists
-list-uipa/uipb (81) in /root/psui-scratch and vibex9 ~/agents/psui-keep; outputs ~/tmp/psui/d120-uipa|uipb on vibex9).
-Source: qa run vibex9 /home/ngyekta/qa-uip/1210-0627-21380ba6 (shard-*.log, 305 differs; mine extracted to
-/root/psui-scratch/uip-mine.txt). The 25 Boolean "Keep tools" checked rows were fixed by the 12-10 14:33 seeds (21bb2c1cd5,
-after qa's commit 21380ba6). chk21-measure-* / msa436-cyl-cyl sign rows (live -40 / ours 40): a tie between equal max-distance
-pairs (which corner pair), left for now. ed465-dblclick-graphics s12 (ours 2 selected, live 0): check in the replay.
+REPLAY DONE 12-11 20:16 (log /root/psui-scratch/replay-uipr.log, rows grep "^[a-z0-9-]*: step"): 24/81 now match, 57 differ.
+QUEUED e5eed6d8 (worktree psui-mid, c968333f84): dc574 s21/s30 (a hovered edge midpoint, Reference::Implicit Midpoint,
+double-clicked = two clicks, dblclick_related cleared; was the vertex arm) and ed465 s12 (the second press after a curve of the
+face-dblclick's sketch takes that curve again, not the edge under it). Mac: --lib double/dblclick 16/16.
+Not ours to fix: dc570-block / dc570-plate (live's end shot 160 s / 49 s after the last step, after unscripted clicks: tell
+qa/live2 to retake). Open, mine: cv50-bridging-spline-to-corner s10 (live VERTEX in End at edge (40,15,0), ours the midpoint
+POINT), der46 s11 / ce438-fillet-edge-repick s26 (related), folder-menu-unpack s4, focus rows (loft-add-remove-intersect-tabs,
+rp517, sel27-fillet-field-select-menu, sk28, boundary-surface-new-edit-reedit, chk21-isolate*, cn195, ap467), sec386 s11,
+used22 s23 (measure), bs146 s3, maker-face-select-tangent s6, tf399 s34, bo128-* tooltip ("Keep tools" vs part name).
+Core-side (values/errors, not psui): cs105/cs62/cc87/ec67/ec499/ec116/hole*/chk21-mass/bo545/ch53/chamfer/circular.
+INCOMING (lead 12-11 ~20:50): live since Onshape's 12-11 ~18:00 runtime reports an ACTIVE EMPTY required query field as
+state "error" (Sketch plane, Boolean Tools, Shell Faces to remove, Split, some inactive Targets); ours "ok". live2 captures
+the look in live/psui/empty-query-1211.md; lead forwards. Visible -> match in dialogs + state report; DOM-only -> decide with qa.
 NEXT: the rows the replay still shows; then replay hd569-restore, msa436-mate-connector-face/-vertex, msa436-circle-edges and
 dc574 once 2a7b52d4 / cfae9e7d land (dc574 (d) count 0: likely a late release on the loaded host).
 Queued replays: unit psui-post1 (hd569 + dc574/hd579 x4 + msa436 + hs543-dblclick-edge, from main), log
