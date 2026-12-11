@@ -1,6 +1,6 @@
 {
  "scenario": "ev1211-trim-held-drag-undo-redo",
- "recorded": "2026-12-11T17:50:31.836Z",
+ "recorded": "2026-12-11T18:50:21.479Z",
  "app": {
   "name": "live",
   "version": "web runtime 0adacf98979b8345c542",
@@ -12,12 +12,12 @@
   "recorder": "2026-11-14.2 d795b07b + live2 2026-12-08.10"
  },
  "live": {
-  "document": "060c0461ca301a2c112f155e",
-  "workspace": "96663039d748842f7c25efc6",
-  "element": "4b29e22e1ba7209e6345dca4",
+  "document": "644517511b64134f38edd2ae",
+  "workspace": "b3f761018dee07404eee9fb0",
+  "element": "267eeacfcdc921ec5fb9e52c",
   "start": "empty",
-  "startElement": "4eec9edd3fdbccf544498d1e",
-  "runner": "live2 .nstate-uip-4.json"
+  "startElement": "2490137255f656eeab93562a",
+  "runner": "live2 .nstate-uip-2.json"
  },
  "start": {
   "focus": {
@@ -83,10 +83,10 @@
     }
    },
    "ok": true,
-   "ti": 29122,
-   "tmove": 29190,
+   "ti": 27343,
+   "tmove": 27399,
    "moves": 3,
-   "tdown": 31444,
+   "tdown": 29595,
    "at": [
     155,
     58
@@ -211,8 +211,8 @@
     },
     "measure": null
    },
-   "t": 37958,
-   "te": 37959,
+   "t": 36127,
+   "te": 36127,
    "shot": "ev1211-trim-held-drag-undo-redo-s01.png"
   },
   {
@@ -224,10 +224,10 @@
     }
    },
    "ok": true,
-   "ti": 38267,
-   "tmove": 38318,
+   "ti": 36448,
+   "tmove": 36504,
    "moves": 3,
-   "tdown": 40491,
+   "tdown": 38788,
    "at": [
     1083,
     568
@@ -356,8 +356,8 @@
     },
     "measure": null
    },
-   "t": 42507,
-   "te": 42507,
+   "t": 40790,
+   "te": 40790,
    "shot": "ev1211-trim-held-drag-undo-redo-s02.png"
   },
   {
@@ -368,7 +368,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 42742,
+   "ti": 41016,
    "state": {
     "focus": {
      "kind": "none"
@@ -489,8 +489,8 @@
     },
     "measure": null
    },
-   "t": 46125,
-   "te": 46125
+   "t": 44355,
+   "te": 44355
   },
   {
    "step": 4,
@@ -499,7 +499,7 @@
     "key": "n"
    },
    "ok": true,
-   "ti": 46125,
+   "ti": 44355,
    "pointer": {
     "at": [
      1082,
@@ -508,7 +508,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 46132,
+   "tdown": 44364,
    "state": {
     "focus": {
      "kind": "none"
@@ -629,8 +629,8 @@
     },
     "measure": null
    },
-   "t": 48023,
-   "te": 48023,
+   "t": 46266,
+   "te": 46266,
    "shot": "ev1211-trim-held-drag-undo-redo-s04.png"
   },
   {
@@ -641,7 +641,7 @@
     "ms": 600
    },
    "ok": true,
-   "ti": 48218,
+   "ti": 46489,
    "state": {
     "focus": {
      "kind": "none"
@@ -762,8 +762,8 @@
     },
     "measure": null
    },
-   "t": 50694,
-   "te": 50695
+   "t": 48937,
+   "te": 48937
   },
   {
    "step": 6,
@@ -772,7 +772,7 @@
     "key": "l"
    },
    "ok": true,
-   "ti": 50695,
+   "ti": 48937,
    "pointer": {
     "at": [
      1082,
@@ -783,7 +783,7 @@
     ],
     "element": "canvas#canvas"
    },
-   "tdown": 50700,
+   "tdown": 48949,
    "state": {
     "focus": {
      "kind": "none"
@@ -904,8 +904,8 @@
     },
     "measure": null
    },
-   "t": 52634,
-   "te": 52634,
+   "t": 50863,
+   "te": 50863,
    "shot": "ev1211-trim-held-drag-undo-redo-s06.png"
   },
   {
@@ -916,7 +916,7 @@
     "ms": 300
    },
    "ok": true,
-   "ti": 52845,
+   "ti": 51065,
    "state": {
     "focus": {
      "kind": "none"
@@ -1037,8 +1037,8 @@
     },
     "measure": null
    },
-   "t": 55034,
-   "te": 55034
+   "t": 53248,
+   "te": 53248
   },
   {
    "step": 8,
@@ -1046,27 +1046,25 @@
     "do": "click",
     "on": {
      "sketch_point": [
-      0,
-      5
+      5,
+      15
      ]
     }
    },
    "ok": true,
-   "ti": 55034,
-   "tmove": 55076,
+   "ti": 53248,
+   "tmove": 53297,
    "moves": 2,
-   "hover": [
-    "IB"
-   ],
-   "tdown": 57988,
-   "tup": 58101,
+   "hover": [],
+   "tdown": 57895,
+   "tup": 58003,
    "at": [
-    1083,
-    501
+    1101,
+    465
    ],
    "atExact": [
-    1083,
-    501
+    1101,
+    465
    ],
    "state": {
     "focus": {
@@ -1188,8 +1186,8 @@
     },
     "measure": null
    },
-   "t": 60102,
-   "te": 60102,
+   "t": 59966,
+   "te": 59966,
    "shot": "ev1211-trim-held-drag-undo-redo-s08.png"
   },
   {
@@ -1198,25 +1196,25 @@
     "do": "click",
     "on": {
      "sketch_point": [
-      40,
-      5
+      45,
+      15
      ]
     }
    },
    "ok": true,
-   "ti": 60318,
-   "tmove": 60408,
+   "ti": 60192,
+   "tmove": 60235,
    "moves": 2,
    "hover": [],
-   "tdown": 66087,
-   "tup": 66184,
+   "tdown": 65724,
+   "tup": 65821,
    "at": [
-    1228,
-    501
+    1246,
+    465
    ],
    "atExact": [
-    1228,
-    501
+    1246,
+    465
    ],
    "state": {
     "focus": {
@@ -1308,8 +1306,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL",
-      "VERTICAL"
+      "HORIZONTAL"
      ],
      "dimensions": [],
      "geometry": [
@@ -1317,12 +1314,12 @@
        "kind": "line",
        "points": [
         [
-         0,
-         5.0943
+         5.2319,
+         15.0074
         ],
         [
-         40.2033,
-         5.0943
+         45.1599,
+         15.0074
         ]
        ]
       }
@@ -1357,8 +1354,8 @@
     },
     "measure": null
    },
-   "t": 68183,
-   "te": 68183,
+   "t": 67760,
+   "te": 67760,
    "shot": "ev1211-trim-held-drag-undo-redo-s09.png"
   },
   {
@@ -1368,16 +1365,16 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 68432,
+   "ti": 67955,
    "pointer": {
     "at": [
-     1228,
-     501
+     1246,
+     465
     ],
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 68439,
+   "tdown": 67961,
    "state": {
     "focus": {
      "kind": "none"
@@ -1468,8 +1465,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL",
-      "VERTICAL"
+      "HORIZONTAL"
      ],
      "dimensions": [],
      "geometry": [
@@ -1477,12 +1473,12 @@
        "kind": "line",
        "points": [
         [
-         0,
-         5.0943
+         5.2319,
+         15.0074
         ],
         [
-         40.2033,
-         5.0943
+         45.1599,
+         15.0074
         ]
        ]
       }
@@ -1517,8 +1513,8 @@
     },
     "measure": null
    },
-   "t": 71805,
-   "te": 71805,
+   "t": 71326,
+   "te": 71326,
    "shot": "ev1211-trim-held-drag-undo-redo-s10.png"
   },
   {
@@ -1529,7 +1525,7 @@
     "ms": 300
    },
    "ok": true,
-   "ti": 71986,
+   "ti": 71490,
    "state": {
     "focus": {
      "kind": "none"
@@ -1620,8 +1616,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL",
-      "VERTICAL"
+      "HORIZONTAL"
      ],
      "dimensions": [],
      "geometry": [
@@ -1629,12 +1624,12 @@
        "kind": "line",
        "points": [
         [
-         0,
-         5.0943
+         5.2319,
+         15.0074
         ],
         [
-         40.2033,
-         5.0943
+         45.1599,
+         15.0074
         ]
        ]
       }
@@ -1669,8 +1664,8 @@
     },
     "measure": null
    },
-   "t": 74125,
-   "te": 74125
+   "t": 73607,
+   "te": 73607
   },
   {
    "step": 12,
@@ -1679,16 +1674,16 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 74125,
+   "ti": 73607,
    "pointer": {
     "at": [
-     1228,
-     501
+     1246,
+     465
     ],
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 74130,
+   "tdown": 73612,
    "state": {
     "focus": {
      "kind": "none"
@@ -1779,8 +1774,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL",
-      "VERTICAL"
+      "HORIZONTAL"
      ],
      "dimensions": [],
      "geometry": [
@@ -1788,12 +1782,12 @@
        "kind": "line",
        "points": [
         [
-         0,
-         5.0943
+         5.2319,
+         15.0074
         ],
         [
-         40.2033,
-         5.0943
+         45.1599,
+         15.0074
         ]
        ]
       }
@@ -1828,8 +1822,8 @@
     },
     "measure": null
    },
-   "t": 77482,
-   "te": 77482,
+   "t": 76942,
+   "te": 76942,
    "shot": "ev1211-trim-held-drag-undo-redo-s12.png"
   },
   {
@@ -1840,7 +1834,7 @@
     "ms": 300
    },
    "ok": true,
-   "ti": 77670,
+   "ti": 77122,
    "state": {
     "focus": {
      "kind": "none"
@@ -1931,8 +1925,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL",
-      "VERTICAL"
+      "HORIZONTAL"
      ],
      "dimensions": [],
      "geometry": [
@@ -1940,12 +1933,12 @@
        "kind": "line",
        "points": [
         [
-         0,
-         5.0943
+         5.2319,
+         15.0074
         ],
         [
-         40.2033,
-         5.0943
+         45.1599,
+         15.0074
         ]
        ]
       }
@@ -1980,8 +1973,8 @@
     },
     "measure": null
    },
-   "t": 79797,
-   "te": 79797
+   "t": 79272,
+   "te": 79272
   },
   {
    "step": 14,
@@ -1990,16 +1983,16 @@
     "key": "l"
    },
    "ok": true,
-   "ti": 79797,
+   "ti": 79272,
    "pointer": {
     "at": [
-     1228,
-     501
+     1246,
+     465
     ],
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 79802,
+   "tdown": 79277,
    "state": {
     "focus": {
      "kind": "none"
@@ -2090,8 +2083,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL",
-      "VERTICAL"
+      "HORIZONTAL"
      ],
      "dimensions": [],
      "geometry": [
@@ -2099,12 +2091,12 @@
        "kind": "line",
        "points": [
         [
-         0,
-         5.0943
+         5.2319,
+         15.0074
         ],
         [
-         40.2033,
-         5.0943
+         45.1599,
+         15.0074
         ]
        ]
       }
@@ -2139,8 +2131,8 @@
     },
     "measure": null
    },
-   "t": 81722,
-   "te": 81722,
+   "t": 81166,
+   "te": 81166,
    "shot": "ev1211-trim-held-drag-undo-redo-s14.png"
   },
   {
@@ -2151,7 +2143,7 @@
     "ms": 300
    },
    "ok": true,
-   "ti": 81912,
+   "ti": 81342,
    "state": {
     "focus": {
      "kind": "none"
@@ -2242,8 +2234,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL",
-      "VERTICAL"
+      "HORIZONTAL"
      ],
      "dimensions": [],
      "geometry": [
@@ -2251,12 +2242,12 @@
        "kind": "line",
        "points": [
         [
-         0,
-         5.0943
+         5.2319,
+         15.0074
         ],
         [
-         40.2033,
-         5.0943
+         45.1599,
+         15.0074
         ]
        ]
       }
@@ -2291,8 +2282,8 @@
     },
     "measure": null
    },
-   "t": 84249,
-   "te": 84249
+   "t": 83445,
+   "te": 83445
   },
   {
    "step": 16,
@@ -2300,27 +2291,25 @@
     "do": "click",
     "on": {
      "sketch_point": [
-      15,
-      0
+      20,
+      10
      ]
     }
    },
    "ok": true,
-   "ti": 84249,
-   "tmove": 84294,
+   "ti": 83445,
+   "tmove": 83480,
    "moves": 2,
-   "hover": [
-    "IB"
-   ],
-   "tdown": 87227,
-   "tup": 87340,
+   "hover": [],
+   "tdown": 87951,
+   "tup": 88055,
    "at": [
-    1137,
-    519
+    1155,
+    483
    ],
    "atExact": [
-    1137,
-    519
+    1155,
+    483
    ],
    "state": {
     "focus": {
@@ -2412,8 +2401,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL",
-      "VERTICAL"
+      "HORIZONTAL"
      ],
      "dimensions": [],
      "geometry": [
@@ -2421,12 +2409,12 @@
        "kind": "line",
        "points": [
         [
-         0,
-         5.0943
+         5.2319,
+         15.0074
         ],
         [
-         40.2033,
-         5.0943
+         45.1599,
+         15.0074
         ]
        ]
       }
@@ -2461,8 +2449,8 @@
     },
     "measure": null
    },
-   "t": 89390,
-   "te": 89390,
+   "t": 89961,
+   "te": 89961,
    "shot": "ev1211-trim-held-drag-undo-redo-s16.png"
   },
   {
@@ -2471,25 +2459,27 @@
     "do": "click",
     "on": {
      "sketch_point": [
-      15,
-      25
+      20,
+      35
      ]
     }
    },
    "ok": true,
-   "ti": 89645,
-   "tmove": 89719,
+   "ti": 90149,
+   "tmove": 90194,
    "moves": 2,
-   "hover": [],
-   "tdown": 94817,
-   "tup": 94914,
+   "hover": [
+    "JFB"
+   ],
+   "tdown": 93119,
+   "tup": 93220,
    "at": [
-    1137,
-    428
+    1155,
+    392
    ],
    "atExact": [
-    1137,
-    428
+    1155,
+    392
    ],
    "state": {
     "focus": {
@@ -2583,9 +2573,7 @@
      ],
      "constraints": [
       "HORIZONTAL",
-      "HORIZONTAL",
-      "VERTICAL",
-      "VERTICAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -2593,12 +2581,12 @@
        "kind": "line",
        "points": [
         [
-         0,
-         5.0943
+         5.2319,
+         15.0074
         ],
         [
-         40.2033,
-         5.0943
+         45.1599,
+         15.0074
         ]
        ]
       },
@@ -2606,12 +2594,12 @@
        "kind": "line",
        "points": [
         [
-         15.1451,
-         0
+         20.1017,
+         10.0508
         ],
         [
-         15.1451,
-         25.1959
+         20.1017,
+         35.1091
         ]
        ]
       }
@@ -2646,8 +2634,8 @@
     },
     "measure": null
    },
-   "t": 96848,
-   "te": 96848,
+   "t": 95194,
+   "te": 95194,
    "shot": "ev1211-trim-held-drag-undo-redo-s17.png"
   },
   {
@@ -2657,16 +2645,16 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 97049,
+   "ti": 95400,
    "pointer": {
     "at": [
-     1137,
-     428
+     1155,
+     392
     ],
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 97055,
+   "tdown": 95406,
    "state": {
     "focus": {
      "kind": "none"
@@ -2759,9 +2747,7 @@
      ],
      "constraints": [
       "HORIZONTAL",
-      "HORIZONTAL",
-      "VERTICAL",
-      "VERTICAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -2769,12 +2755,12 @@
        "kind": "line",
        "points": [
         [
-         0,
-         5.0943
+         5.2319,
+         15.0074
         ],
         [
-         40.2033,
-         5.0943
+         45.1599,
+         15.0074
         ]
        ]
       },
@@ -2782,12 +2768,12 @@
        "kind": "line",
        "points": [
         [
-         15.1451,
-         0
+         20.1017,
+         10.0508
         ],
         [
-         15.1451,
-         25.1959
+         20.1017,
+         35.1091
         ]
        ]
       }
@@ -2822,8 +2808,8 @@
     },
     "measure": null
    },
-   "t": 100444,
-   "te": 100444,
+   "t": 98778,
+   "te": 98778,
    "shot": "ev1211-trim-held-drag-undo-redo-s18.png"
   },
   {
@@ -2834,7 +2820,7 @@
     "ms": 300
    },
    "ok": true,
-   "ti": 100628,
+   "ti": 98979,
    "state": {
     "focus": {
      "kind": "none"
@@ -2927,9 +2913,7 @@
      ],
      "constraints": [
       "HORIZONTAL",
-      "HORIZONTAL",
-      "VERTICAL",
-      "VERTICAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -2937,12 +2921,12 @@
        "kind": "line",
        "points": [
         [
-         0,
-         5.0943
+         5.2319,
+         15.0074
         ],
         [
-         40.2033,
-         5.0943
+         45.1599,
+         15.0074
         ]
        ]
       },
@@ -2950,12 +2934,12 @@
        "kind": "line",
        "points": [
         [
-         15.1451,
-         0
+         20.1017,
+         10.0508
         ],
         [
-         15.1451,
-         25.1959
+         20.1017,
+         35.1091
         ]
        ]
       }
@@ -2990,8 +2974,8 @@
     },
     "measure": null
    },
-   "t": 102763,
-   "te": 102763
+   "t": 101125,
+   "te": 101125
   },
   {
    "step": 20,
@@ -3000,16 +2984,16 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 102763,
+   "ti": 101125,
    "pointer": {
     "at": [
-     1137,
-     428
+     1155,
+     392
     ],
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 102769,
+   "tdown": 101130,
    "state": {
     "focus": {
      "kind": "none"
@@ -3102,9 +3086,7 @@
      ],
      "constraints": [
       "HORIZONTAL",
-      "HORIZONTAL",
-      "VERTICAL",
-      "VERTICAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -3112,12 +3094,12 @@
        "kind": "line",
        "points": [
         [
-         0,
-         5.0943
+         5.2319,
+         15.0074
         ],
         [
-         40.2033,
-         5.0943
+         45.1599,
+         15.0074
         ]
        ]
       },
@@ -3125,12 +3107,12 @@
        "kind": "line",
        "points": [
         [
-         15.1451,
-         0
+         20.1017,
+         10.0508
         ],
         [
-         15.1451,
-         25.1959
+         20.1017,
+         35.1091
         ]
        ]
       }
@@ -3165,8 +3147,8 @@
     },
     "measure": null
    },
-   "t": 106101,
-   "te": 106101,
+   "t": 104488,
+   "te": 104488,
    "shot": "ev1211-trim-held-drag-undo-redo-s20.png"
   },
   {
@@ -3177,7 +3159,7 @@
     "ms": 300
    },
    "ok": true,
-   "ti": 106293,
+   "ti": 104691,
    "state": {
     "focus": {
      "kind": "none"
@@ -3270,9 +3252,7 @@
      ],
      "constraints": [
       "HORIZONTAL",
-      "HORIZONTAL",
-      "VERTICAL",
-      "VERTICAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -3280,12 +3260,12 @@
        "kind": "line",
        "points": [
         [
-         0,
-         5.0943
+         5.2319,
+         15.0074
         ],
         [
-         40.2033,
-         5.0943
+         45.1599,
+         15.0074
         ]
        ]
       },
@@ -3293,12 +3273,12 @@
        "kind": "line",
        "points": [
         [
-         15.1451,
-         0
+         20.1017,
+         10.0508
         ],
         [
-         15.1451,
-         25.1959
+         20.1017,
+         35.1091
         ]
        ]
       }
@@ -3333,8 +3313,8 @@
     },
     "measure": null
    },
-   "t": 108427,
-   "te": 108427
+   "t": 106834,
+   "te": 106834
   },
   {
    "step": 22,
@@ -3343,16 +3323,16 @@
     "key": "l"
    },
    "ok": true,
-   "ti": 108427,
+   "ti": 106834,
    "pointer": {
     "at": [
-     1137,
-     428
+     1155,
+     392
     ],
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 108432,
+   "tdown": 106840,
    "state": {
     "focus": {
      "kind": "none"
@@ -3445,9 +3425,7 @@
      ],
      "constraints": [
       "HORIZONTAL",
-      "HORIZONTAL",
-      "VERTICAL",
-      "VERTICAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -3455,12 +3433,12 @@
        "kind": "line",
        "points": [
         [
-         0,
-         5.0943
+         5.2319,
+         15.0074
         ],
         [
-         40.2033,
-         5.0943
+         45.1599,
+         15.0074
         ]
        ]
       },
@@ -3468,12 +3446,12 @@
        "kind": "line",
        "points": [
         [
-         15.1451,
-         0
+         20.1017,
+         10.0508
         ],
         [
-         15.1451,
-         25.1959
+         20.1017,
+         35.1091
         ]
        ]
       }
@@ -3508,8 +3486,8 @@
     },
     "measure": null
    },
-   "t": 110386,
-   "te": 110386,
+   "t": 108802,
+   "te": 108802,
    "shot": "ev1211-trim-held-drag-undo-redo-s22.png"
   },
   {
@@ -3520,7 +3498,7 @@
     "ms": 300
    },
    "ok": true,
-   "ti": 110590,
+   "ti": 109056,
    "state": {
     "focus": {
      "kind": "none"
@@ -3613,9 +3591,7 @@
      ],
      "constraints": [
       "HORIZONTAL",
-      "HORIZONTAL",
-      "VERTICAL",
-      "VERTICAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -3623,12 +3599,12 @@
        "kind": "line",
        "points": [
         [
-         0,
-         5.0943
+         5.2319,
+         15.0074
         ],
         [
-         40.2033,
-         5.0943
+         45.1599,
+         15.0074
         ]
        ]
       },
@@ -3636,12 +3612,12 @@
        "kind": "line",
        "points": [
         [
-         15.1451,
-         0
+         20.1017,
+         10.0508
         ],
         [
-         15.1451,
-         25.1959
+         20.1017,
+         35.1091
         ]
        ]
       }
@@ -3676,8 +3652,8 @@
     },
     "measure": null
    },
-   "t": 112707,
-   "te": 112707
+   "t": 111212,
+   "te": 111212
   },
   {
    "step": 24,
@@ -3685,27 +3661,25 @@
     "do": "click",
     "on": {
      "sketch_point": [
-      30,
-      0
+      35,
+      10
      ]
     }
    },
    "ok": true,
-   "ti": 112707,
-   "tmove": 112740,
+   "ti": 111212,
+   "tmove": 111268,
    "moves": 2,
-   "hover": [
-    "IB"
-   ],
-   "tdown": 115493,
-   "tup": 115608,
+   "hover": [],
+   "tdown": 116185,
+   "tup": 116294,
    "at": [
-    1191,
-    519
+    1210,
+    483
    ],
    "atExact": [
-    1191,
-    519
+    1210,
+    483
    ],
    "state": {
     "focus": {
@@ -3799,9 +3773,7 @@
      ],
      "constraints": [
       "HORIZONTAL",
-      "HORIZONTAL",
-      "VERTICAL",
-      "VERTICAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -3809,12 +3781,12 @@
        "kind": "line",
        "points": [
         [
-         0,
-         5.0943
+         5.2319,
+         15.0074
         ],
         [
-         40.2033,
-         5.0943
+         45.1599,
+         15.0074
         ]
        ]
       },
@@ -3822,12 +3794,12 @@
        "kind": "line",
        "points": [
         [
-         15.1451,
-         0
+         20.1017,
+         10.0508
         ],
         [
-         15.1451,
-         25.1959
+         20.1017,
+         35.1091
         ]
        ]
       }
@@ -3862,8 +3834,8 @@
     },
     "measure": null
    },
-   "t": 117589,
-   "te": 117589,
+   "t": 118254,
+   "te": 118254,
    "shot": "ev1211-trim-held-drag-undo-redo-s24.png"
   },
   {
@@ -3872,25 +3844,27 @@
     "do": "click",
     "on": {
      "sketch_point": [
-      30,
-      25
+      35,
+      35
      ]
     }
    },
    "ok": true,
-   "ti": 117809,
-   "tmove": 117857,
+   "ti": 118445,
+   "tmove": 118490,
    "moves": 2,
-   "hover": [],
-   "tdown": 122913,
-   "tup": 123010,
+   "hover": [
+    "JFB"
+   ],
+   "tdown": 121273,
+   "tup": 121370,
    "at": [
-    1191,
-    428
+    1210,
+    392
    ],
    "atExact": [
-    1191,
-    428
+    1210,
+    392
    ],
    "state": {
     "focus": {
@@ -3985,11 +3959,8 @@
      ],
      "constraints": [
       "HORIZONTAL",
-      "HORIZONTAL",
-      "HORIZONTAL",
-      "VERTICAL",
-      "VERTICAL",
-      "VERTICAL"
+      "PERPENDICULAR",
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -3997,12 +3968,12 @@
        "kind": "line",
        "points": [
         [
-         0,
-         5.0943
+         5.2319,
+         15.0074
         ],
         [
-         40.2033,
-         5.0943
+         45.1599,
+         15.0074
         ]
        ]
       },
@@ -4010,12 +3981,12 @@
        "kind": "line",
        "points": [
         [
-         15.1451,
-         0
+         20.1017,
+         10.0508
         ],
         [
-         15.1451,
-         25.1959
+         20.1017,
+         35.1091
         ]
        ]
       },
@@ -4023,12 +3994,12 @@
        "kind": "line",
        "points": [
         [
-         30.0148,
-         0
+         35.2467,
+         10.0508
         ],
         [
-         30.0148,
-         25.1959
+         35.2467,
+         35.1091
         ]
        ]
       }
@@ -4063,8 +4034,8 @@
     },
     "measure": null
    },
-   "t": 124935,
-   "te": 124935,
+   "t": 123240,
+   "te": 123240,
    "shot": "ev1211-trim-held-drag-undo-redo-s25.png"
   },
   {
@@ -4074,16 +4045,16 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 125122,
+   "ti": 123418,
    "pointer": {
     "at": [
-     1191,
-     428
+     1210,
+     392
     ],
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 125127,
+   "tdown": 123425,
    "state": {
     "focus": {
      "kind": "none"
@@ -4177,11 +4148,8 @@
      ],
      "constraints": [
       "HORIZONTAL",
-      "HORIZONTAL",
-      "HORIZONTAL",
-      "VERTICAL",
-      "VERTICAL",
-      "VERTICAL"
+      "PERPENDICULAR",
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -4189,12 +4157,12 @@
        "kind": "line",
        "points": [
         [
-         0,
-         5.0943
+         5.2319,
+         15.0074
         ],
         [
-         40.2033,
-         5.0943
+         45.1599,
+         15.0074
         ]
        ]
       },
@@ -4202,12 +4170,12 @@
        "kind": "line",
        "points": [
         [
-         15.1451,
-         0
+         20.1017,
+         10.0508
         ],
         [
-         15.1451,
-         25.1959
+         20.1017,
+         35.1091
         ]
        ]
       },
@@ -4215,12 +4183,12 @@
        "kind": "line",
        "points": [
         [
-         30.0148,
-         0
+         35.2467,
+         10.0508
         ],
         [
-         30.0148,
-         25.1959
+         35.2467,
+         35.1091
         ]
        ]
       }
@@ -4255,8 +4223,8 @@
     },
     "measure": null
    },
-   "t": 128498,
-   "te": 128498,
+   "t": 126777,
+   "te": 126777,
    "shot": "ev1211-trim-held-drag-undo-redo-s26.png"
   },
   {
@@ -4267,7 +4235,7 @@
     "ms": 300
    },
    "ok": true,
-   "ti": 128690,
+   "ti": 126977,
    "state": {
     "focus": {
      "kind": "none"
@@ -4361,11 +4329,8 @@
      ],
      "constraints": [
       "HORIZONTAL",
-      "HORIZONTAL",
-      "HORIZONTAL",
-      "VERTICAL",
-      "VERTICAL",
-      "VERTICAL"
+      "PERPENDICULAR",
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -4373,12 +4338,12 @@
        "kind": "line",
        "points": [
         [
-         0,
-         5.0943
+         5.2319,
+         15.0074
         ],
         [
-         40.2033,
-         5.0943
+         45.1599,
+         15.0074
         ]
        ]
       },
@@ -4386,12 +4351,12 @@
        "kind": "line",
        "points": [
         [
-         15.1451,
-         0
+         20.1017,
+         10.0508
         ],
         [
-         15.1451,
-         25.1959
+         20.1017,
+         35.1091
         ]
        ]
       },
@@ -4399,12 +4364,12 @@
        "kind": "line",
        "points": [
         [
-         30.0148,
-         0
+         35.2467,
+         10.0508
         ],
         [
-         30.0148,
-         25.1959
+         35.2467,
+         35.1091
         ]
        ]
       }
@@ -4439,8 +4404,8 @@
     },
     "measure": null
    },
-   "t": 130823,
-   "te": 130823
+   "t": 129140,
+   "te": 129140
   },
   {
    "step": 28,
@@ -4449,16 +4414,16 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 130823,
+   "ti": 129140,
    "pointer": {
     "at": [
-     1191,
-     428
+     1210,
+     392
     ],
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 130829,
+   "tdown": 129146,
    "state": {
     "focus": {
      "kind": "none"
@@ -4552,11 +4517,8 @@
      ],
      "constraints": [
       "HORIZONTAL",
-      "HORIZONTAL",
-      "HORIZONTAL",
-      "VERTICAL",
-      "VERTICAL",
-      "VERTICAL"
+      "PERPENDICULAR",
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -4564,12 +4526,12 @@
        "kind": "line",
        "points": [
         [
-         0,
-         5.0943
+         5.2319,
+         15.0074
         ],
         [
-         40.2033,
-         5.0943
+         45.1599,
+         15.0074
         ]
        ]
       },
@@ -4577,12 +4539,12 @@
        "kind": "line",
        "points": [
         [
-         15.1451,
-         0
+         20.1017,
+         10.0508
         ],
         [
-         15.1451,
-         25.1959
+         20.1017,
+         35.1091
         ]
        ]
       },
@@ -4590,12 +4552,12 @@
        "kind": "line",
        "points": [
         [
-         30.0148,
-         0
+         35.2467,
+         10.0508
         ],
         [
-         30.0148,
-         25.1959
+         35.2467,
+         35.1091
         ]
        ]
       }
@@ -4630,8 +4592,8 @@
     },
     "measure": null
    },
-   "t": 134184,
-   "te": 134184,
+   "t": 132505,
+   "te": 132505,
    "shot": "ev1211-trim-held-drag-undo-redo-s28.png"
   },
   {
@@ -4642,7 +4604,7 @@
     "ms": 300
    },
    "ok": true,
-   "ti": 134389,
+   "ti": 132712,
    "state": {
     "focus": {
      "kind": "none"
@@ -4736,11 +4698,8 @@
      ],
      "constraints": [
       "HORIZONTAL",
-      "HORIZONTAL",
-      "HORIZONTAL",
-      "VERTICAL",
-      "VERTICAL",
-      "VERTICAL"
+      "PERPENDICULAR",
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -4748,12 +4707,12 @@
        "kind": "line",
        "points": [
         [
-         0,
-         5.0943
+         5.2319,
+         15.0074
         ],
         [
-         40.2033,
-         5.0943
+         45.1599,
+         15.0074
         ]
        ]
       },
@@ -4761,12 +4720,12 @@
        "kind": "line",
        "points": [
         [
-         15.1451,
-         0
+         20.1017,
+         10.0508
         ],
         [
-         15.1451,
-         25.1959
+         20.1017,
+         35.1091
         ]
        ]
       },
@@ -4774,12 +4733,12 @@
        "kind": "line",
        "points": [
         [
-         30.0148,
-         0
+         35.2467,
+         10.0508
         ],
         [
-         30.0148,
-         25.1959
+         35.2467,
+         35.1091
         ]
        ]
       }
@@ -4814,8 +4773,8 @@
     },
     "measure": null
    },
-   "t": 136511,
-   "te": 136511
+   "t": 134865,
+   "te": 134865
   },
   {
    "step": 30,
@@ -4824,7 +4783,7 @@
     "name": "lines"
    },
    "ok": true,
-   "ti": 136511,
+   "ti": 134865,
    "shot": "/root/live2-scratch/l24/ev/shots/ev1211-trim-held-drag-undo-redo-lines.png",
    "state": {
     "focus": {
@@ -4919,11 +4878,8 @@
      ],
      "constraints": [
       "HORIZONTAL",
-      "HORIZONTAL",
-      "HORIZONTAL",
-      "VERTICAL",
-      "VERTICAL",
-      "VERTICAL"
+      "PERPENDICULAR",
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -4931,12 +4887,12 @@
        "kind": "line",
        "points": [
         [
-         0,
-         5.0943
+         5.2319,
+         15.0074
         ],
         [
-         40.2033,
-         5.0943
+         45.1599,
+         15.0074
         ]
        ]
       },
@@ -4944,12 +4900,12 @@
        "kind": "line",
        "points": [
         [
-         15.1451,
-         0
+         20.1017,
+         10.0508
         ],
         [
-         15.1451,
-         25.1959
+         20.1017,
+         35.1091
         ]
        ]
       },
@@ -4957,12 +4913,12 @@
        "kind": "line",
        "points": [
         [
-         30.0148,
-         0
+         35.2467,
+         10.0508
         ],
         [
-         30.0148,
-         25.1959
+         35.2467,
+         35.1091
         ]
        ]
       }
@@ -4997,8 +4953,8 @@
     },
     "measure": null
    },
-   "t": 138492,
-   "te": 138492
+   "t": 136834,
+   "te": 136834
   },
   {
    "step": 31,
@@ -5007,16 +4963,16 @@
     "key": "m"
    },
    "ok": true,
-   "ti": 138492,
+   "ti": 136834,
    "pointer": {
     "at": [
-     1191,
-     428
+     1210,
+     392
     ],
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 138498,
+   "tdown": 136840,
    "state": {
     "focus": {
      "kind": "none"
@@ -5110,11 +5066,8 @@
      ],
      "constraints": [
       "HORIZONTAL",
-      "HORIZONTAL",
-      "HORIZONTAL",
-      "VERTICAL",
-      "VERTICAL",
-      "VERTICAL"
+      "PERPENDICULAR",
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -5122,12 +5075,12 @@
        "kind": "line",
        "points": [
         [
-         0,
-         5.0943
+         5.2319,
+         15.0074
         ],
         [
-         40.2033,
-         5.0943
+         45.1599,
+         15.0074
         ]
        ]
       },
@@ -5135,12 +5088,12 @@
        "kind": "line",
        "points": [
         [
-         15.1451,
-         0
+         20.1017,
+         10.0508
         ],
         [
-         15.1451,
-         25.1959
+         20.1017,
+         35.1091
         ]
        ]
       },
@@ -5148,12 +5101,12 @@
        "kind": "line",
        "points": [
         [
-         30.0148,
-         0
+         35.2467,
+         10.0508
         ],
         [
-         30.0148,
-         25.1959
+         35.2467,
+         35.1091
         ]
        ]
       }
@@ -5188,8 +5141,8 @@
     },
     "measure": null
    },
-   "t": 140405,
-   "te": 140405,
+   "t": 138746,
+   "te": 138746,
    "shot": "ev1211-trim-held-drag-undo-redo-s31.png"
   },
   {
@@ -5200,7 +5153,7 @@
     "ms": 400
    },
    "ok": true,
-   "ti": 140599,
+   "ti": 138956,
    "state": {
     "focus": {
      "kind": "none"
@@ -5294,11 +5247,8 @@
      ],
      "constraints": [
       "HORIZONTAL",
-      "HORIZONTAL",
-      "HORIZONTAL",
-      "VERTICAL",
-      "VERTICAL",
-      "VERTICAL"
+      "PERPENDICULAR",
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -5306,12 +5256,12 @@
        "kind": "line",
        "points": [
         [
-         0,
-         5.0943
+         5.2319,
+         15.0074
         ],
         [
-         40.2033,
-         5.0943
+         45.1599,
+         15.0074
         ]
        ]
       },
@@ -5319,12 +5269,12 @@
        "kind": "line",
        "points": [
         [
-         15.1451,
-         0
+         20.1017,
+         10.0508
         ],
         [
-         15.1451,
-         25.1959
+         20.1017,
+         35.1091
         ]
        ]
       },
@@ -5332,12 +5282,12 @@
        "kind": "line",
        "points": [
         [
-         30.0148,
-         0
+         35.2467,
+         10.0508
         ],
         [
-         30.0148,
-         25.1959
+         35.2467,
+         35.1091
         ]
        ]
       }
@@ -5372,8 +5322,8 @@
     },
     "measure": null
    },
-   "t": 142828,
-   "te": 142828
+   "t": 141175,
+   "te": 141175
   },
   {
    "step": 33,
@@ -5381,14 +5331,14 @@
     "do": "drag",
     "from": {
      "sketch_point": [
-      7,
-      9
+      12,
+      19
      ]
     },
     "to": {
      "sketch_point": [
-      8,
-      1
+      13,
+      11
      ]
     },
     "hold": true,
@@ -5396,41 +5346,41 @@
     "interval_ms": 80
    },
    "ok": true,
-   "ti": 142828,
+   "ti": 141175,
    "dragPx": [
     [
-     1108,
-     486,
+     1126,
+     450,
      "canvas"
     ],
     [
-     1112,
-     515,
+     1130,
+     479,
      "canvas"
     ]
    ],
-   "tmove": 142897,
+   "tmove": 141251,
    "moves": 61,
-   "tdown": 143539,
+   "tdown": 141888,
    "hold": true,
    "at": [
     [
-     1108,
-     486
+     1126,
+     450
     ],
     [
-     1112,
-     515
+     1130,
+     479
     ]
    ],
    "atExact": [
     [
-     1108,
-     486
+     1126,
+     450
     ],
     [
-     1112,
-     515
+     1130,
+     479
     ]
    ],
    "state": {
@@ -5522,18 +5472,13 @@
      "entities": [
       "line",
       "line",
-      "line",
-      "point"
+      "line"
      ],
      "constraints": [
       "COINCIDENT",
-      "COINCIDENT",
       "HORIZONTAL",
-      "HORIZONTAL",
-      "HORIZONTAL",
-      "VERTICAL",
-      "VERTICAL",
-      "VERTICAL"
+      "PERPENDICULAR",
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -5541,12 +5486,12 @@
        "kind": "line",
        "points": [
         [
-         15.1451,
-         5.0943
+         20.1017,
+         15.0074
         ],
         [
-         40.2033,
-         5.0943
+         45.1599,
+         15.0074
         ]
        ]
       },
@@ -5554,12 +5499,12 @@
        "kind": "line",
        "points": [
         [
-         15.1451,
-         0
+         20.1017,
+         10.0508
         ],
         [
-         15.1451,
-         25.1959
+         20.1017,
+         35.1091
         ]
        ]
       },
@@ -5567,21 +5512,12 @@
        "kind": "line",
        "points": [
         [
-         30.0148,
-         0
+         35.2467,
+         10.0508
         ],
         [
-         30.0148,
-         25.1959
-        ]
-       ]
-      },
-      {
-       "kind": "point",
-       "points": [
-        [
-         0,
-         5.0943
+         35.2467,
+         35.1091
         ]
        ]
       }
@@ -5616,8 +5552,8 @@
     },
     "measure": null
    },
-   "t": 153348,
-   "te": 153348,
+   "t": 151717,
+   "te": 151717,
    "shot": "ev1211-trim-held-drag-undo-redo-s33.png"
   },
   {
@@ -5628,7 +5564,7 @@
     "ms": 500
    },
    "ok": true,
-   "ti": 153547,
+   "ti": 151936,
    "state": {
     "focus": {
      "kind": "none"
@@ -5718,18 +5654,13 @@
      "entities": [
       "line",
       "line",
-      "line",
-      "point"
+      "line"
      ],
      "constraints": [
       "COINCIDENT",
-      "COINCIDENT",
       "HORIZONTAL",
-      "HORIZONTAL",
-      "HORIZONTAL",
-      "VERTICAL",
-      "VERTICAL",
-      "VERTICAL"
+      "PERPENDICULAR",
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -5737,12 +5668,12 @@
        "kind": "line",
        "points": [
         [
-         15.1451,
-         5.0943
+         20.1017,
+         15.0074
         ],
         [
-         40.2033,
-         5.0943
+         45.1599,
+         15.0074
         ]
        ]
       },
@@ -5750,12 +5681,12 @@
        "kind": "line",
        "points": [
         [
-         15.1451,
-         0
+         20.1017,
+         10.0508
         ],
         [
-         15.1451,
-         25.1959
+         20.1017,
+         35.1091
         ]
        ]
       },
@@ -5763,21 +5694,12 @@
        "kind": "line",
        "points": [
         [
-         30.0148,
-         0
+         35.2467,
+         10.0508
         ],
         [
-         30.0148,
-         25.1959
-        ]
-       ]
-      },
-      {
-       "kind": "point",
-       "points": [
-        [
-         0,
-         5.0943
+         35.2467,
+         35.1091
         ]
        ]
       }
@@ -5812,8 +5734,8 @@
     },
     "measure": null
    },
-   "t": 155859,
-   "te": 155859
+   "t": 154248,
+   "te": 154248
   },
   {
    "step": 35,
@@ -5822,7 +5744,7 @@
     "name": "trim-held"
    },
    "ok": true,
-   "ti": 155859,
+   "ti": 154248,
    "shot": "/root/live2-scratch/l24/ev/shots/ev1211-trim-held-drag-undo-redo-trim-held.png",
    "state": {
     "focus": {
@@ -5913,18 +5835,13 @@
      "entities": [
       "line",
       "line",
-      "line",
-      "point"
+      "line"
      ],
      "constraints": [
       "COINCIDENT",
-      "COINCIDENT",
       "HORIZONTAL",
-      "HORIZONTAL",
-      "HORIZONTAL",
-      "VERTICAL",
-      "VERTICAL",
-      "VERTICAL"
+      "PERPENDICULAR",
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -5932,12 +5849,12 @@
        "kind": "line",
        "points": [
         [
-         15.1451,
-         5.0943
+         20.1017,
+         15.0074
         ],
         [
-         40.2033,
-         5.0943
+         45.1599,
+         15.0074
         ]
        ]
       },
@@ -5945,12 +5862,12 @@
        "kind": "line",
        "points": [
         [
-         15.1451,
-         0
+         20.1017,
+         10.0508
         ],
         [
-         15.1451,
-         25.1959
+         20.1017,
+         35.1091
         ]
        ]
       },
@@ -5958,21 +5875,12 @@
        "kind": "line",
        "points": [
         [
-         30.0148,
-         0
+         35.2467,
+         10.0508
         ],
         [
-         30.0148,
-         25.1959
-        ]
-       ]
-      },
-      {
-       "kind": "point",
-       "points": [
-        [
-         0,
-         5.0943
+         35.2467,
+         35.1091
         ]
        ]
       }
@@ -6007,8 +5915,8 @@
     },
     "measure": null
    },
-   "t": 157841,
-   "te": 157841
+   "t": 156263,
+   "te": 156263
   },
   {
    "step": 36,
@@ -6016,8 +5924,8 @@
     "do": "release"
    },
    "ok": true,
-   "ti": 157841,
-   "tup": 157841,
+   "ti": 156263,
+   "tup": 156263,
    "state": {
     "focus": {
      "kind": "none"
@@ -6107,18 +6015,13 @@
      "entities": [
       "line",
       "line",
-      "line",
-      "point"
+      "line"
      ],
      "constraints": [
       "COINCIDENT",
-      "COINCIDENT",
       "HORIZONTAL",
-      "HORIZONTAL",
-      "HORIZONTAL",
-      "VERTICAL",
-      "VERTICAL",
-      "VERTICAL"
+      "PERPENDICULAR",
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -6126,12 +6029,12 @@
        "kind": "line",
        "points": [
         [
-         15.1451,
-         5.0943
+         20.1017,
+         15.0074
         ],
         [
-         40.2033,
-         5.0943
+         45.1599,
+         15.0074
         ]
        ]
       },
@@ -6139,12 +6042,12 @@
        "kind": "line",
        "points": [
         [
-         15.1451,
-         0
+         20.1017,
+         10.0508
         ],
         [
-         15.1451,
-         25.1959
+         20.1017,
+         35.1091
         ]
        ]
       },
@@ -6152,21 +6055,12 @@
        "kind": "line",
        "points": [
         [
-         30.0148,
-         0
+         35.2467,
+         10.0508
         ],
         [
-         30.0148,
-         25.1959
-        ]
-       ]
-      },
-      {
-       "kind": "point",
-       "points": [
-        [
-         0,
-         5.0943
+         35.2467,
+         35.1091
         ]
        ]
       }
@@ -6201,8 +6095,8 @@
     },
     "measure": null
    },
-   "t": 160108,
-   "te": 160108,
+   "t": 158521,
+   "te": 158521,
    "shot": "ev1211-trim-held-drag-undo-redo-s36.png"
   },
   {
@@ -6213,7 +6107,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 160300,
+   "ti": 158717,
    "state": {
     "focus": {
      "kind": "none"
@@ -6303,18 +6197,13 @@
      "entities": [
       "line",
       "line",
-      "line",
-      "point"
+      "line"
      ],
      "constraints": [
       "COINCIDENT",
-      "COINCIDENT",
       "HORIZONTAL",
-      "HORIZONTAL",
-      "HORIZONTAL",
-      "VERTICAL",
-      "VERTICAL",
-      "VERTICAL"
+      "PERPENDICULAR",
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -6322,12 +6211,12 @@
        "kind": "line",
        "points": [
         [
-         15.1451,
-         5.0943
+         20.1017,
+         15.0074
         ],
         [
-         40.2033,
-         5.0943
+         45.1599,
+         15.0074
         ]
        ]
       },
@@ -6335,12 +6224,12 @@
        "kind": "line",
        "points": [
         [
-         15.1451,
-         0
+         20.1017,
+         10.0508
         ],
         [
-         15.1451,
-         25.1959
+         20.1017,
+         35.1091
         ]
        ]
       },
@@ -6348,21 +6237,12 @@
        "kind": "line",
        "points": [
         [
-         30.0148,
-         0
+         35.2467,
+         10.0508
         ],
         [
-         30.0148,
-         25.1959
-        ]
-       ]
-      },
-      {
-       "kind": "point",
-       "points": [
-        [
-         0,
-         5.0943
+         35.2467,
+         35.1091
         ]
        ]
       }
@@ -6397,8 +6277,8 @@
     },
     "measure": null
    },
-   "t": 163334,
-   "te": 163334
+   "t": 161768,
+   "te": 161768
   },
   {
    "step": 38,
@@ -6407,7 +6287,7 @@
     "name": "trimmed"
    },
    "ok": true,
-   "ti": 163334,
+   "ti": 161768,
    "shot": "/root/live2-scratch/l24/ev/shots/ev1211-trim-held-drag-undo-redo-trimmed.png",
    "state": {
     "focus": {
@@ -6498,18 +6378,13 @@
      "entities": [
       "line",
       "line",
-      "line",
-      "point"
+      "line"
      ],
      "constraints": [
       "COINCIDENT",
-      "COINCIDENT",
       "HORIZONTAL",
-      "HORIZONTAL",
-      "HORIZONTAL",
-      "VERTICAL",
-      "VERTICAL",
-      "VERTICAL"
+      "PERPENDICULAR",
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -6517,12 +6392,12 @@
        "kind": "line",
        "points": [
         [
-         15.1451,
-         5.0943
+         20.1017,
+         15.0074
         ],
         [
-         40.2033,
-         5.0943
+         45.1599,
+         15.0074
         ]
        ]
       },
@@ -6530,12 +6405,12 @@
        "kind": "line",
        "points": [
         [
-         15.1451,
-         0
+         20.1017,
+         10.0508
         ],
         [
-         15.1451,
-         25.1959
+         20.1017,
+         35.1091
         ]
        ]
       },
@@ -6543,21 +6418,12 @@
        "kind": "line",
        "points": [
         [
-         30.0148,
-         0
+         35.2467,
+         10.0508
         ],
         [
-         30.0148,
-         25.1959
-        ]
-       ]
-      },
-      {
-       "kind": "point",
-       "points": [
-        [
-         0,
-         5.0943
+         35.2467,
+         35.1091
         ]
        ]
       }
@@ -6592,26 +6458,794 @@
     },
     "measure": null
    },
-   "t": 165299,
-   "te": 165299
+   "t": 163756,
+   "te": 163756
   },
   {
    "step": 39,
+   "do": {
+    "do": "hover",
+    "on": {
+     "sketch_point": [
+      40,
+      15
+     ]
+    },
+    "ms": 600
+   },
+   "ok": true,
+   "ti": 163756,
+   "tmove": 163787,
+   "moves": 1,
+   "hover": [
+    "1",
+    "2"
+   ],
+   "at": [
+    1228,
+    465
+   ],
+   "atExact": [
+    1228,
+    465
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Trim",
+     "entities": [
+      "line",
+      "line",
+      "line"
+     ],
+     "constraints": [
+      "COINCIDENT",
+      "HORIZONTAL",
+      "PERPENDICULAR",
+      "PERPENDICULAR"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         20.1017,
+         15.0074
+        ],
+        [
+         45.1599,
+         15.0074
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         20.1017,
+         10.0508
+        ],
+        [
+         20.1017,
+         35.1091
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         35.2467,
+         10.0508
+        ],
+        [
+         35.2467,
+         35.1091
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 167565,
+   "te": 167566,
+   "shot": "ev1211-trim-held-drag-undo-redo-s39.png"
+  },
+  {
+   "step": 40,
+   "do": {
+    "do": "click",
+    "on": {
+     "sketch_point": [
+      40,
+      15
+     ]
+    }
+   },
+   "ok": true,
+   "ti": 167825,
+   "tmove": 167872,
+   "moves": 2,
+   "hover": [
+    "1",
+    "2"
+   ],
+   "tdown": 170123,
+   "tup": 170230,
+   "at": [
+    1228,
+    465
+   ],
+   "atExact": [
+    1228,
+    465
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Trim",
+     "entities": [
+      "line",
+      "line",
+      "line"
+     ],
+     "constraints": [
+      "COINCIDENT",
+      "COINCIDENT",
+      "HORIZONTAL",
+      "PERPENDICULAR",
+      "PERPENDICULAR"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         20.1017,
+         15.0074
+        ],
+        [
+         35.2467,
+         15.0074
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         20.1017,
+         10.0508
+        ],
+        [
+         20.1017,
+         35.1091
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         35.2467,
+         10.0508
+        ],
+        [
+         35.2467,
+         35.1091
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 172152,
+   "te": 172152,
+   "shot": "ev1211-trim-held-drag-undo-redo-s40.png"
+  },
+  {
+   "step": 41,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200
+   },
+   "ok": true,
+   "ti": 172338,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Trim",
+     "entities": [
+      "line",
+      "line",
+      "line"
+     ],
+     "constraints": [
+      "COINCIDENT",
+      "COINCIDENT",
+      "HORIZONTAL",
+      "PERPENDICULAR",
+      "PERPENDICULAR"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         20.1017,
+         15.0074
+        ],
+        [
+         35.2467,
+         15.0074
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         20.1017,
+         10.0508
+        ],
+        [
+         20.1017,
+         35.1091
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         35.2467,
+         10.0508
+        ],
+        [
+         35.2467,
+         35.1091
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 175395,
+   "te": 175395
+  },
+  {
+   "step": 42,
+   "do": {
+    "do": "shot",
+    "name": "trimmed2"
+   },
+   "ok": true,
+   "ti": 175395,
+   "shot": "/root/live2-scratch/l24/ev/shots/ev1211-trim-held-drag-undo-redo-trimmed2.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Trim",
+     "entities": [
+      "line",
+      "line",
+      "line"
+     ],
+     "constraints": [
+      "COINCIDENT",
+      "COINCIDENT",
+      "HORIZONTAL",
+      "PERPENDICULAR",
+      "PERPENDICULAR"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         20.1017,
+         15.0074
+        ],
+        [
+         35.2467,
+         15.0074
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         20.1017,
+         10.0508
+        ],
+        [
+         20.1017,
+         35.1091
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         35.2467,
+         10.0508
+        ],
+        [
+         35.2467,
+         35.1091
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 177411,
+   "te": 177411
+  },
+  {
+   "step": 43,
    "do": {
     "do": "key",
     "key": "Escape"
    },
    "ok": true,
-   "ti": 165299,
+   "ti": 177411,
    "pointer": {
     "at": [
-     1112,
-     515
+     1228,
+     465
     ],
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 165303,
+   "tdown": 177416,
    "state": {
     "focus": {
      "kind": "none"
@@ -6701,18 +7335,14 @@
      "entities": [
       "line",
       "line",
-      "line",
-      "point"
+      "line"
      ],
      "constraints": [
       "COINCIDENT",
       "COINCIDENT",
       "HORIZONTAL",
-      "HORIZONTAL",
-      "HORIZONTAL",
-      "VERTICAL",
-      "VERTICAL",
-      "VERTICAL"
+      "PERPENDICULAR",
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -6720,12 +7350,12 @@
        "kind": "line",
        "points": [
         [
-         15.1451,
-         5.0943
+         20.1017,
+         15.0074
         ],
         [
-         40.2033,
-         5.0943
+         35.2467,
+         15.0074
         ]
        ]
       },
@@ -6733,12 +7363,12 @@
        "kind": "line",
        "points": [
         [
-         15.1451,
-         0
+         20.1017,
+         10.0508
         ],
         [
-         15.1451,
-         25.1959
+         20.1017,
+         35.1091
         ]
        ]
       },
@@ -6746,21 +7376,12 @@
        "kind": "line",
        "points": [
         [
-         30.0148,
-         0
+         35.2467,
+         10.0508
         ],
         [
-         30.0148,
-         25.1959
-        ]
-       ]
-      },
-      {
-       "kind": "point",
-       "points": [
-        [
-         0,
-         5.0943
+         35.2467,
+         35.1091
         ]
        ]
       }
@@ -6795,19 +7416,19 @@
     },
     "measure": null
    },
-   "t": 168639,
-   "te": 168639,
-   "shot": "ev1211-trim-held-drag-undo-redo-s39.png"
+   "t": 180745,
+   "te": 180745,
+   "shot": "ev1211-trim-held-drag-undo-redo-s43.png"
   },
   {
-   "step": 40,
+   "step": 44,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 400
    },
    "ok": true,
-   "ti": 168846,
+   "ti": 180923,
    "state": {
     "focus": {
      "kind": "none"
@@ -6897,18 +7518,14 @@
      "entities": [
       "line",
       "line",
-      "line",
-      "point"
+      "line"
      ],
      "constraints": [
       "COINCIDENT",
       "COINCIDENT",
       "HORIZONTAL",
-      "HORIZONTAL",
-      "HORIZONTAL",
-      "VERTICAL",
-      "VERTICAL",
-      "VERTICAL"
+      "PERPENDICULAR",
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -6916,12 +7533,12 @@
        "kind": "line",
        "points": [
         [
-         15.1451,
-         5.0943
+         20.1017,
+         15.0074
         ],
         [
-         40.2033,
-         5.0943
+         35.2467,
+         15.0074
         ]
        ]
       },
@@ -6929,12 +7546,12 @@
        "kind": "line",
        "points": [
         [
-         15.1451,
-         0
+         20.1017,
+         10.0508
         ],
         [
-         15.1451,
-         25.1959
+         20.1017,
+         35.1091
         ]
        ]
       },
@@ -6942,21 +7559,12 @@
        "kind": "line",
        "points": [
         [
-         30.0148,
-         0
+         35.2467,
+         10.0508
         ],
         [
-         30.0148,
-         25.1959
-        ]
-       ]
-      },
-      {
-       "kind": "point",
-       "points": [
-        [
-         0,
-         5.0943
+         35.2467,
+         35.1091
         ]
        ]
       }
@@ -6991,26 +7599,26 @@
     },
     "measure": null
    },
-   "t": 171106,
-   "te": 171106
+   "t": 183133,
+   "te": 183133
   },
   {
-   "step": 41,
+   "step": 45,
    "do": {
     "do": "key",
     "key": "mod+z"
    },
    "ok": true,
-   "ti": 171106,
+   "ti": 183133,
    "pointer": {
     "at": [
-     1112,
-     515
+     1228,
+     465
     ],
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 171111,
+   "tdown": 183139,
    "state": {
     "focus": {
      "kind": "none"
@@ -7103,12 +7711,10 @@
       "line"
      ],
      "constraints": [
+      "COINCIDENT",
       "HORIZONTAL",
-      "HORIZONTAL",
-      "HORIZONTAL",
-      "VERTICAL",
-      "VERTICAL",
-      "VERTICAL"
+      "PERPENDICULAR",
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -7116,12 +7722,12 @@
        "kind": "line",
        "points": [
         [
-         0,
-         5.0943
+         20.1017,
+         15.0074
         ],
         [
-         40.2033,
-         5.0943
+         45.1599,
+         15.0074
         ]
        ]
       },
@@ -7129,12 +7735,12 @@
        "kind": "line",
        "points": [
         [
-         15.1451,
-         0
+         20.1017,
+         10.0508
         ],
         [
-         15.1451,
-         25.1959
+         20.1017,
+         35.1091
         ]
        ]
       },
@@ -7142,12 +7748,12 @@
        "kind": "line",
        "points": [
         [
-         30.0148,
-         0
+         35.2467,
+         10.0508
         ],
         [
-         30.0148,
-         25.1959
+         35.2467,
+         35.1091
         ]
        ]
       }
@@ -7182,19 +7788,19 @@
     },
     "measure": null
    },
-   "t": 172989,
-   "te": 172989,
-   "shot": "ev1211-trim-held-drag-undo-redo-s41.png"
+   "t": 185014,
+   "te": 185014,
+   "shot": "ev1211-trim-held-drag-undo-redo-s45.png"
   },
   {
-   "step": 42,
+   "step": 46,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 1200
    },
    "ok": true,
-   "ti": 173177,
+   "ti": 185194,
    "state": {
     "focus": {
      "kind": "none"
@@ -7287,12 +7893,10 @@
       "line"
      ],
      "constraints": [
+      "COINCIDENT",
       "HORIZONTAL",
-      "HORIZONTAL",
-      "HORIZONTAL",
-      "VERTICAL",
-      "VERTICAL",
-      "VERTICAL"
+      "PERPENDICULAR",
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -7300,12 +7904,12 @@
        "kind": "line",
        "points": [
         [
-         0,
-         5.0943
+         20.1017,
+         15.0074
         ],
         [
-         40.2033,
-         5.0943
+         45.1599,
+         15.0074
         ]
        ]
       },
@@ -7313,12 +7917,12 @@
        "kind": "line",
        "points": [
         [
-         15.1451,
-         0
+         20.1017,
+         10.0508
         ],
         [
-         15.1451,
-         25.1959
+         20.1017,
+         35.1091
         ]
        ]
       },
@@ -7326,12 +7930,12 @@
        "kind": "line",
        "points": [
         [
-         30.0148,
-         0
+         35.2467,
+         10.0508
         ],
         [
-         30.0148,
-         25.1959
+         35.2467,
+         35.1091
         ]
        ]
       }
@@ -7366,18 +7970,18 @@
     },
     "measure": null
    },
-   "t": 176245,
-   "te": 176245
+   "t": 188298,
+   "te": 188298
   },
   {
-   "step": 43,
+   "step": 47,
    "do": {
     "do": "shot",
-    "name": "trim-undone"
+    "name": "trim2-undone"
    },
    "ok": true,
-   "ti": 176245,
-   "shot": "/root/live2-scratch/l24/ev/shots/ev1211-trim-held-drag-undo-redo-trim-undone.png",
+   "ti": 188298,
+   "shot": "/root/live2-scratch/l24/ev/shots/ev1211-trim-held-drag-undo-redo-trim2-undone.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -7470,12 +8074,10 @@
       "line"
      ],
      "constraints": [
+      "COINCIDENT",
       "HORIZONTAL",
-      "HORIZONTAL",
-      "HORIZONTAL",
-      "VERTICAL",
-      "VERTICAL",
-      "VERTICAL"
+      "PERPENDICULAR",
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -7483,12 +8085,12 @@
        "kind": "line",
        "points": [
         [
-         0,
-         5.0943
+         20.1017,
+         15.0074
         ],
         [
-         40.2033,
-         5.0943
+         45.1599,
+         15.0074
         ]
        ]
       },
@@ -7496,12 +8098,12 @@
        "kind": "line",
        "points": [
         [
-         15.1451,
-         0
+         20.1017,
+         10.0508
         ],
         [
-         15.1451,
-         25.1959
+         20.1017,
+         35.1091
         ]
        ]
       },
@@ -7509,12 +8111,12 @@
        "kind": "line",
        "points": [
         [
-         30.0148,
-         0
+         35.2467,
+         10.0508
         ],
         [
-         30.0148,
-         25.1959
+         35.2467,
+         35.1091
         ]
        ]
       }
@@ -7549,26 +8151,26 @@
     },
     "measure": null
    },
-   "t": 178293,
-   "te": 178293
+   "t": 190302,
+   "te": 190302
   },
   {
-   "step": 44,
+   "step": 48,
    "do": {
     "do": "key",
     "key": "mod+y"
    },
    "ok": true,
-   "ti": 178293,
+   "ti": 190302,
    "pointer": {
     "at": [
-     1112,
-     515
+     1228,
+     465
     ],
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 178299,
+   "tdown": 190308,
    "state": {
     "focus": {
      "kind": "none"
@@ -7658,18 +8260,14 @@
      "entities": [
       "line",
       "line",
-      "line",
-      "point"
+      "line"
      ],
      "constraints": [
       "COINCIDENT",
       "COINCIDENT",
       "HORIZONTAL",
-      "HORIZONTAL",
-      "HORIZONTAL",
-      "VERTICAL",
-      "VERTICAL",
-      "VERTICAL"
+      "PERPENDICULAR",
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -7677,12 +8275,12 @@
        "kind": "line",
        "points": [
         [
-         15.1451,
-         5.0943
+         20.1017,
+         15.0074
         ],
         [
-         40.2033,
-         5.0943
+         35.2467,
+         15.0074
         ]
        ]
       },
@@ -7690,12 +8288,12 @@
        "kind": "line",
        "points": [
         [
-         15.1451,
-         0
+         20.1017,
+         10.0508
         ],
         [
-         15.1451,
-         25.1959
+         20.1017,
+         35.1091
         ]
        ]
       },
@@ -7703,21 +8301,12 @@
        "kind": "line",
        "points": [
         [
-         30.0148,
-         0
+         35.2467,
+         10.0508
         ],
         [
-         30.0148,
-         25.1959
-        ]
-       ]
-      },
-      {
-       "kind": "point",
-       "points": [
-        [
-         0,
-         5.0943
+         35.2467,
+         35.1091
         ]
        ]
       }
@@ -7752,19 +8341,19 @@
     },
     "measure": null
    },
-   "t": 180203,
-   "te": 180203,
-   "shot": "ev1211-trim-held-drag-undo-redo-s44.png"
+   "t": 192193,
+   "te": 192193,
+   "shot": "ev1211-trim-held-drag-undo-redo-s48.png"
   },
   {
-   "step": 45,
+   "step": 49,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 1200
    },
    "ok": true,
-   "ti": 180417,
+   "ti": 192402,
    "state": {
     "focus": {
      "kind": "none"
@@ -7854,18 +8443,14 @@
      "entities": [
       "line",
       "line",
-      "line",
-      "point"
+      "line"
      ],
      "constraints": [
       "COINCIDENT",
       "COINCIDENT",
       "HORIZONTAL",
-      "HORIZONTAL",
-      "HORIZONTAL",
-      "VERTICAL",
-      "VERTICAL",
-      "VERTICAL"
+      "PERPENDICULAR",
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -7873,12 +8458,12 @@
        "kind": "line",
        "points": [
         [
-         15.1451,
-         5.0943
+         20.1017,
+         15.0074
         ],
         [
-         40.2033,
-         5.0943
+         35.2467,
+         15.0074
         ]
        ]
       },
@@ -7886,12 +8471,12 @@
        "kind": "line",
        "points": [
         [
-         15.1451,
-         0
+         20.1017,
+         10.0508
         ],
         [
-         15.1451,
-         25.1959
+         20.1017,
+         35.1091
         ]
        ]
       },
@@ -7899,21 +8484,12 @@
        "kind": "line",
        "points": [
         [
-         30.0148,
-         0
+         35.2467,
+         10.0508
         ],
         [
-         30.0148,
-         25.1959
-        ]
-       ]
-      },
-      {
-       "kind": "point",
-       "points": [
-        [
-         0,
-         5.0943
+         35.2467,
+         35.1091
         ]
        ]
       }
@@ -7948,816 +8524,18 @@
     },
     "measure": null
    },
-   "t": 183425,
-   "te": 183425
-  },
-  {
-   "step": 46,
-   "do": {
-    "do": "shot",
-    "name": "trim-redone"
-   },
-   "ok": true,
-   "ti": 183425,
-   "shot": "/root/live2-scratch/l24/ev/shots/ev1211-trim-held-drag-undo-redo-trim-redone.png",
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": {
-     "title": "Sketch 1",
-     "titleState": "ok",
-     "kind": "sketch",
-     "tabs": [],
-     "fields": [
-      {
-       "label": "Sketch plane",
-       "kind": "query",
-       "items": [
-        "Top plane"
-       ],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Disable imprinting",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Sketch 1",
-      "titleState": "ok",
-      "kind": "sketch",
-      "tabs": [],
-      "fields": [
-       {
-        "label": "Sketch plane",
-        "kind": "query",
-        "items": [
-         "Top plane"
-        ],
-        "active": false,
-        "state": "ok"
-       },
-       {
-        "label": "Disable imprinting",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "enabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Sketch 1"
-    },
-    "parts": [],
-    "partsHeading": "Parts (0)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": {
-     "tool": null,
-     "entities": [
-      "line",
-      "line",
-      "line",
-      "point"
-     ],
-     "constraints": [
-      "COINCIDENT",
-      "COINCIDENT",
-      "HORIZONTAL",
-      "HORIZONTAL",
-      "HORIZONTAL",
-      "VERTICAL",
-      "VERTICAL",
-      "VERTICAL"
-     ],
-     "dimensions": [],
-     "geometry": [
-      {
-       "kind": "line",
-       "points": [
-        [
-         15.1451,
-         5.0943
-        ],
-        [
-         40.2033,
-         5.0943
-        ]
-       ]
-      },
-      {
-       "kind": "line",
-       "points": [
-        [
-         15.1451,
-         0
-        ],
-        [
-         15.1451,
-         25.1959
-        ]
-       ]
-      },
-      {
-       "kind": "line",
-       "points": [
-        [
-         30.0148,
-         0
-        ],
-        [
-         30.0148,
-         25.1959
-        ]
-       ]
-      },
-      {
-       "kind": "point",
-       "points": [
-        [
-         0,
-         5.0943
-        ]
-       ]
-      }
-     ]
-    },
-    "drawing": null,
-    "camera": {
-     "direction": [
-      0,
-      0,
-      -1
-     ],
-     "up": [
-      0,
-      1,
-      0
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      0,
-      0,
-      227.562
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 185392,
-   "te": 185392
-  },
-  {
-   "step": 47,
-   "do": {
-    "do": "key",
-    "key": "Escape"
-   },
-   "ok": true,
-   "ti": 185392,
-   "pointer": {
-    "at": [
-     1112,
-     515
-    ],
-    "hover": [],
-    "element": "canvas#canvas"
-   },
-   "tdown": 185398,
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": {
-     "title": "Sketch 1",
-     "titleState": "ok",
-     "kind": "sketch",
-     "tabs": [],
-     "fields": [
-      {
-       "label": "Sketch plane",
-       "kind": "query",
-       "items": [
-        "Top plane"
-       ],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Disable imprinting",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Sketch 1",
-      "titleState": "ok",
-      "kind": "sketch",
-      "tabs": [],
-      "fields": [
-       {
-        "label": "Sketch plane",
-        "kind": "query",
-        "items": [
-         "Top plane"
-        ],
-        "active": false,
-        "state": "ok"
-       },
-       {
-        "label": "Disable imprinting",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "enabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Sketch 1"
-    },
-    "parts": [],
-    "partsHeading": "Parts (0)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": {
-     "tool": null,
-     "entities": [
-      "line",
-      "line",
-      "line",
-      "point"
-     ],
-     "constraints": [
-      "COINCIDENT",
-      "COINCIDENT",
-      "HORIZONTAL",
-      "HORIZONTAL",
-      "HORIZONTAL",
-      "VERTICAL",
-      "VERTICAL",
-      "VERTICAL"
-     ],
-     "dimensions": [],
-     "geometry": [
-      {
-       "kind": "line",
-       "points": [
-        [
-         15.1451,
-         5.0943
-        ],
-        [
-         40.2033,
-         5.0943
-        ]
-       ]
-      },
-      {
-       "kind": "line",
-       "points": [
-        [
-         15.1451,
-         0
-        ],
-        [
-         15.1451,
-         25.1959
-        ]
-       ]
-      },
-      {
-       "kind": "line",
-       "points": [
-        [
-         30.0148,
-         0
-        ],
-        [
-         30.0148,
-         25.1959
-        ]
-       ]
-      },
-      {
-       "kind": "point",
-       "points": [
-        [
-         0,
-         5.0943
-        ]
-       ]
-      }
-     ]
-    },
-    "drawing": null,
-    "camera": {
-     "direction": [
-      0,
-      0,
-      -1
-     ],
-     "up": [
-      0,
-      1,
-      0
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      0,
-      0,
-      227.562
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 188756,
-   "te": 188756,
-   "shot": "ev1211-trim-held-drag-undo-redo-s47.png"
-  },
-  {
-   "step": 48,
-   "do": {
-    "do": "wait",
-    "until": "ms",
-    "ms": 300
-   },
-   "ok": true,
-   "ti": 188973,
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": {
-     "title": "Sketch 1",
-     "titleState": "ok",
-     "kind": "sketch",
-     "tabs": [],
-     "fields": [
-      {
-       "label": "Sketch plane",
-       "kind": "query",
-       "items": [
-        "Top plane"
-       ],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Disable imprinting",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Sketch 1",
-      "titleState": "ok",
-      "kind": "sketch",
-      "tabs": [],
-      "fields": [
-       {
-        "label": "Sketch plane",
-        "kind": "query",
-        "items": [
-         "Top plane"
-        ],
-        "active": false,
-        "state": "ok"
-       },
-       {
-        "label": "Disable imprinting",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "enabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Sketch 1"
-    },
-    "parts": [],
-    "partsHeading": "Parts (0)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": {
-     "tool": null,
-     "entities": [
-      "line",
-      "line",
-      "line",
-      "point"
-     ],
-     "constraints": [
-      "COINCIDENT",
-      "COINCIDENT",
-      "HORIZONTAL",
-      "HORIZONTAL",
-      "HORIZONTAL",
-      "VERTICAL",
-      "VERTICAL",
-      "VERTICAL"
-     ],
-     "dimensions": [],
-     "geometry": [
-      {
-       "kind": "line",
-       "points": [
-        [
-         15.1451,
-         5.0943
-        ],
-        [
-         40.2033,
-         5.0943
-        ]
-       ]
-      },
-      {
-       "kind": "line",
-       "points": [
-        [
-         15.1451,
-         0
-        ],
-        [
-         15.1451,
-         25.1959
-        ]
-       ]
-      },
-      {
-       "kind": "line",
-       "points": [
-        [
-         30.0148,
-         0
-        ],
-        [
-         30.0148,
-         25.1959
-        ]
-       ]
-      },
-      {
-       "kind": "point",
-       "points": [
-        [
-         0,
-         5.0943
-        ]
-       ]
-      }
-     ]
-    },
-    "drawing": null,
-    "camera": {
-     "direction": [
-      0,
-      0,
-      -1
-     ],
-     "up": [
-      0,
-      1,
-      0
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      0,
-      0,
-      227.562
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 191090,
-   "te": 191090
-  },
-  {
-   "step": 49,
-   "do": {
-    "do": "key",
-    "key": "Escape"
-   },
-   "ok": true,
-   "ti": 191090,
-   "pointer": {
-    "at": [
-     1112,
-     515
-    ],
-    "hover": [],
-    "element": "canvas#canvas"
-   },
-   "tdown": 191095,
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": {
-     "title": "Sketch 1",
-     "titleState": "ok",
-     "kind": "sketch",
-     "tabs": [],
-     "fields": [
-      {
-       "label": "Sketch plane",
-       "kind": "query",
-       "items": [
-        "Top plane"
-       ],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Disable imprinting",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Sketch 1",
-      "titleState": "ok",
-      "kind": "sketch",
-      "tabs": [],
-      "fields": [
-       {
-        "label": "Sketch plane",
-        "kind": "query",
-        "items": [
-         "Top plane"
-        ],
-        "active": false,
-        "state": "ok"
-       },
-       {
-        "label": "Disable imprinting",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "enabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Sketch 1"
-    },
-    "parts": [],
-    "partsHeading": "Parts (0)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": {
-     "tool": null,
-     "entities": [
-      "line",
-      "line",
-      "line",
-      "point"
-     ],
-     "constraints": [
-      "COINCIDENT",
-      "COINCIDENT",
-      "HORIZONTAL",
-      "HORIZONTAL",
-      "HORIZONTAL",
-      "VERTICAL",
-      "VERTICAL",
-      "VERTICAL"
-     ],
-     "dimensions": [],
-     "geometry": [
-      {
-       "kind": "line",
-       "points": [
-        [
-         15.1451,
-         5.0943
-        ],
-        [
-         40.2033,
-         5.0943
-        ]
-       ]
-      },
-      {
-       "kind": "line",
-       "points": [
-        [
-         15.1451,
-         0
-        ],
-        [
-         15.1451,
-         25.1959
-        ]
-       ]
-      },
-      {
-       "kind": "line",
-       "points": [
-        [
-         30.0148,
-         0
-        ],
-        [
-         30.0148,
-         25.1959
-        ]
-       ]
-      },
-      {
-       "kind": "point",
-       "points": [
-        [
-         0,
-         5.0943
-        ]
-       ]
-      }
-     ]
-    },
-    "drawing": null,
-    "camera": {
-     "direction": [
-      0,
-      0,
-      -1
-     ],
-     "up": [
-      0,
-      1,
-      0
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      0,
-      0,
-      227.562
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 194459,
-   "te": 194459,
-   "shot": "ev1211-trim-held-drag-undo-redo-s49.png"
+   "t": 195413,
+   "te": 195413
   },
   {
    "step": 50,
    "do": {
-    "do": "wait",
-    "until": "ms",
-    "ms": 300
+    "do": "shot",
+    "name": "trim2-redone"
    },
    "ok": true,
-   "ti": 194686,
+   "ti": 195413,
+   "shot": "/root/live2-scratch/l24/ev/shots/ev1211-trim-held-drag-undo-redo-trim2-redone.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -8847,18 +8625,14 @@
      "entities": [
       "line",
       "line",
-      "line",
-      "point"
+      "line"
      ],
      "constraints": [
       "COINCIDENT",
       "COINCIDENT",
       "HORIZONTAL",
-      "HORIZONTAL",
-      "HORIZONTAL",
-      "VERTICAL",
-      "VERTICAL",
-      "VERTICAL"
+      "PERPENDICULAR",
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -8866,12 +8640,12 @@
        "kind": "line",
        "points": [
         [
-         15.1451,
-         5.0943
+         20.1017,
+         15.0074
         ],
         [
-         40.2033,
-         5.0943
+         35.2467,
+         15.0074
         ]
        ]
       },
@@ -8879,12 +8653,12 @@
        "kind": "line",
        "points": [
         [
-         15.1451,
-         0
+         20.1017,
+         10.0508
         ],
         [
-         15.1451,
-         25.1959
+         20.1017,
+         35.1091
         ]
        ]
       },
@@ -8892,21 +8666,12 @@
        "kind": "line",
        "points": [
         [
-         30.0148,
-         0
+         35.2467,
+         10.0508
         ],
         [
-         30.0148,
-         25.1959
-        ]
-       ]
-      },
-      {
-       "kind": "point",
-       "points": [
-        [
-         0,
-         5.0943
+         35.2467,
+         35.1091
         ]
        ]
       }
@@ -8941,11 +8706,757 @@
     },
     "measure": null
    },
-   "t": 196823,
-   "te": 196823
+   "t": 197384,
+   "te": 197384
   },
   {
    "step": 51,
+   "do": {
+    "do": "key",
+    "key": "Escape"
+   },
+   "ok": true,
+   "ti": 197384,
+   "pointer": {
+    "at": [
+     1228,
+     465
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 197389,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "line",
+      "line",
+      "line"
+     ],
+     "constraints": [
+      "COINCIDENT",
+      "COINCIDENT",
+      "HORIZONTAL",
+      "PERPENDICULAR",
+      "PERPENDICULAR"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         20.1017,
+         15.0074
+        ],
+        [
+         35.2467,
+         15.0074
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         20.1017,
+         10.0508
+        ],
+        [
+         20.1017,
+         35.1091
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         35.2467,
+         10.0508
+        ],
+        [
+         35.2467,
+         35.1091
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 200742,
+   "te": 200742,
+   "shot": "ev1211-trim-held-drag-undo-redo-s51.png"
+  },
+  {
+   "step": 52,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 300
+   },
+   "ok": true,
+   "ti": 200923,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "line",
+      "line",
+      "line"
+     ],
+     "constraints": [
+      "COINCIDENT",
+      "COINCIDENT",
+      "HORIZONTAL",
+      "PERPENDICULAR",
+      "PERPENDICULAR"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         20.1017,
+         15.0074
+        ],
+        [
+         35.2467,
+         15.0074
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         20.1017,
+         10.0508
+        ],
+        [
+         20.1017,
+         35.1091
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         35.2467,
+         10.0508
+        ],
+        [
+         35.2467,
+         35.1091
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 203048,
+   "te": 203048
+  },
+  {
+   "step": 53,
+   "do": {
+    "do": "key",
+    "key": "Escape"
+   },
+   "ok": true,
+   "ti": 203048,
+   "pointer": {
+    "at": [
+     1228,
+     465
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 203054,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "line",
+      "line",
+      "line"
+     ],
+     "constraints": [
+      "COINCIDENT",
+      "COINCIDENT",
+      "HORIZONTAL",
+      "PERPENDICULAR",
+      "PERPENDICULAR"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         20.1017,
+         15.0074
+        ],
+        [
+         35.2467,
+         15.0074
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         20.1017,
+         10.0508
+        ],
+        [
+         20.1017,
+         35.1091
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         35.2467,
+         10.0508
+        ],
+        [
+         35.2467,
+         35.1091
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 206381,
+   "te": 206381,
+   "shot": "ev1211-trim-held-drag-undo-redo-s53.png"
+  },
+  {
+   "step": 54,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 300
+   },
+   "ok": true,
+   "ti": 206580,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "line",
+      "line",
+      "line"
+     ],
+     "constraints": [
+      "COINCIDENT",
+      "COINCIDENT",
+      "HORIZONTAL",
+      "PERPENDICULAR",
+      "PERPENDICULAR"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         20.1017,
+         15.0074
+        ],
+        [
+         35.2467,
+         15.0074
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         20.1017,
+         10.0508
+        ],
+        [
+         20.1017,
+         35.1091
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         35.2467,
+         10.0508
+        ],
+        [
+         35.2467,
+         35.1091
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 208689,
+   "te": 208689
+  },
+  {
+   "step": 55,
    "do": {
     "do": "click",
     "on": {
@@ -8953,10 +9464,10 @@
     }
    },
    "ok": true,
-   "ti": 196823,
-   "tmove": 196876,
+   "ti": 208689,
+   "tmove": 208739,
    "moves": 2,
-   "tdown": 198592,
+   "tdown": 210503,
    "at": [
     424,
     93
@@ -9029,18 +9540,18 @@
     },
     "measure": null
    },
-   "t": 200703,
-   "te": 200703,
-   "shot": "ev1211-trim-held-drag-undo-redo-s51.png"
+   "t": 212554,
+   "te": 212554,
+   "shot": "ev1211-trim-held-drag-undo-redo-s55.png"
   },
   {
-   "step": 52,
+   "step": 56,
    "do": {
     "do": "wait",
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 200893,
+   "ti": 212727,
    "state": {
     "focus": {
      "kind": "none"
@@ -9105,18 +9616,18 @@
     },
     "measure": null
    },
-   "t": 205227,
-   "te": 205227
+   "t": 217046,
+   "te": 217046
   },
   {
-   "step": 53,
+   "step": 57,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 1500
    },
    "ok": true,
-   "ti": 205227,
+   "ti": 217046,
    "state": {
     "focus": {
      "kind": "none"
@@ -9181,17 +9692,17 @@
     },
     "measure": null
    },
-   "t": 208585,
-   "te": 208585
+   "t": 220394,
+   "te": 220394
   },
   {
-   "step": 54,
+   "step": 58,
    "do": {
     "do": "shot",
     "name": "closed"
    },
    "ok": true,
-   "ti": 208585,
+   "ti": 220395,
    "shot": "/root/live2-scratch/l24/ev/shots/ev1211-trim-held-drag-undo-redo-closed.png",
    "state": {
     "focus": {
@@ -9257,9 +9768,9 @@
     },
     "measure": null
    },
-   "t": 210618,
-   "te": 210618
+   "t": 222400,
+   "te": 222400
   }
  ],
- "t0_epoch_ms": 1797011402856
+ "t0_epoch_ms": 1797014994239
 }
