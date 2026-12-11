@@ -95,7 +95,7 @@ impl PickRules {
         let centre = local.floor() + 0.5;
         let in_square = |q: DVec2| in_vertex_square(local, q, self.scale);
         let exact = |id| match (self.class)(id) {
-            noshape_render::PickClass::Point | noshape_render::PickClass::SketchPoint => (self.point)(id).and_then(project).map(|q| if in_square(q) { 0.0 } else { f64::INFINITY }),
+            noshape_render::PickClass::Point | noshape_render::PickClass::SketchPoint => (self.point)(id).and_then(project).map(|q| (if in_square(q) { 0.0 } else { f64::INFINITY }, 0.0)),
             noshape_render::PickClass::Line => (self.edge)(id, centre, &project),
             _ => (self.edge)(id, local, &project),
         };

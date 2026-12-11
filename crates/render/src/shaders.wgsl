@@ -1163,6 +1163,8 @@ fn line_vertex(index: u32, l: LineIn, state_mask: u32, state_add: u32) -> LineOu
         c = mix(ca, cb, t + ext * half * 0.5 / len);
     } else {
         off_px += d * ext * half * 0.5;
+        // A line seen end-on is a dot at its near end (reverse Z: the greater depth).
+        c = select(ca, cb, cb.z * ca.w > ca.z * cb.w);
     }
     c = vec4(c.xy + off_px / half_vp * c.w, c.z, c.w);
     // A sketch's line in the pick pass (`Instance::pick_plane`): where its plane comes toward the eye across the band,
@@ -1179,6 +1181,9 @@ fn line_vertex(index: u32, l: LineIn, state_mask: u32, state_add: u32) -> LineOu
         // Style bit 5 (lifted): a little nearer still (1e-5 of the depth;
         // the units are 0 with nothing but planes shown).
         if ((l.style & 32u) != 0u) { c.z = c.z * (1.0 + 1e-5); }
+        // In the pick pass the dot is over the lines through its end, which tie with it there (live UE470 s153: in
+        // Bottom view a block's upright, seen end-on at the corner, is taken, not the bottom edge through it).
+        if (picking && len <= 1e-3) { c.z = c.z * (1.0 + 1e-5); }
     }
 
     var o: LineOut;

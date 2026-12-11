@@ -364,8 +364,9 @@ impl PickMap {
             };
             let pts: Vec<glam::DVec2> = line.iter().filter_map(|p| project(DVec3::new(f64::from(p[0]), f64::from(p[1]), f64::from(p[2])))).collect();
             if let [p] = pts.as_slice() {
-                return Some(p.distance(at));
+                return Some((p.distance(at), 0.0));
             }
+            let length = pts.windows(2).map(|w| w[0].distance(w[1])).sum();
             pts.windows(2)
                 .map(|w| {
                     let s = w[1] - w[0];
@@ -373,6 +374,7 @@ impl PickMap {
                     (w[0] + s * u).distance(at)
                 })
                 .reduce(f64::min)
+                .map(|d| (d, length))
         })
     }
     /// Each edge pick id's twin in an earlier body (the same line, both parts' edges where they meet), else the id
