@@ -1627,6 +1627,50 @@ fn a_cover_reached_from_the_list_lights_nothing_after_it_closes(cx: &mut TestApp
     assert!(cx.update(|cx| view.read(cx).hover.is_some()), "the first move lights the part");
 }
 
+/// LATE-RELEASE-LONG-PRESS: a quick click (press and release 100 ms apart by the OS's event times) whose release a busy
+/// UI thread handles 2 s after its press still selects the face; held 2 s by the OS's times it selects nothing (live
+/// longpress-1122: ≥533 ms).
+#[gpui::test]
+fn a_quick_click_handled_late_still_selects(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view, _top, _) = block_part(cx, "late-release");
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let face_at = cx.update(|cx| {
+        let v = view.read(cx);
+        let b = v.display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).unwrap();
+        let vp = v.viewport.read(cx);
+        let top_z = b.mesh.positions.iter().map(|q| q[2]).fold(f32::MIN, f32::max);
+        let tops: Vec<DVec2> = b.mesh.positions.iter().filter(|q| (q[2] - top_z).abs() < 1e-7).filter_map(|q| vp.project(glam::DVec3::new(q[0] as f64, q[1] as f64, q[2] as f64))).collect();
+        tops.iter().sum::<DVec2>() / tops.len() as f64
+    });
+    let pointer = Pointer::new(cx, window, &view);
+    let clock = std::rc::Rc::new(std::cell::Cell::new(cx.update(|cx| pointer.vp.read(cx).now())));
+    let c = clock.clone();
+    cx.update(|cx| pointer.vp.update(cx, |vp, _| vp.set_clock(move || c.get())));
+    let click = |cx: &mut TestAppContext, os_held_ms: u32| {
+        view.update(cx, |v, cx| {
+            v.selection.clear();
+            cx.notify();
+        });
+        pointer.move_to(cx, &view, face_at);
+        let (position, button, modifiers) = (pointer.window_point(cx, face_at), gpui_kit::MouseButton::Left, Modifiers::default());
+        cx.update_window(window, |_, w, cx| {
+            gpui_kit::note_mouse_button_time(button, true, 1_000);
+            w.dispatch_event(gpui_kit::PlatformInput::MouseDown(gpui_kit::MouseDownEvent { button, position, modifiers, click_count: 1, first_mouse: false }), cx);
+            clock.set(clock.get() + std::time::Duration::from_secs(2));
+            gpui_kit::note_mouse_button_time(button, false, 1_000 + os_held_ms);
+            w.dispatch_event(gpui_kit::PlatformInput::MouseUp(gpui_kit::MouseUpEvent { button, position, modifiers, click_count: 1 }), cx);
+        })
+        .unwrap();
+        cx.run_until_parked();
+        pointer.settle(cx, &view);
+        cx.update(|cx| view.read(cx).selection.len())
+    };
+    assert_eq!(click(cx, 100), 1, "a 100 ms click handled 2 s late selects the face");
+    assert_eq!(click(cx, 2_000), 0, "held 2 s by the OS's times: nothing selected");
+}
+
 /// Live2 submenu-diag-1119 (qa face-rclick-select-fillet-faces): a click beside an open context menu only closes it:
 /// the plane under it isn't selected (live: selection 0); the next click there selects the plane. A Ctrl+click there
 /// first moves the menu there.

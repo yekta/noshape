@@ -239,6 +239,8 @@ pub(crate) unsafe fn platform_input_from_native(
                     // Other mouse buttons aren't tracked currently
                     _ => return None,
                 };
+                // NOSHAPE PATCH: the press's OS time, `timestamp` (s since boot) in wrapping ms (`gpui::released_hold`).
+                gpui::note_mouse_button_time(button, true, (native_event.timestamp() * 1000.0) as u64 as u32);
                 window_height.map(|window_height| {
                     PlatformInput::MouseDown(MouseDownEvent {
                         button,
@@ -265,6 +267,8 @@ pub(crate) unsafe fn platform_input_from_native(
                     // Other mouse buttons aren't tracked currently
                     _ => return None,
                 };
+                // NOSHAPE PATCH: the release's OS time (`gpui::released_hold`).
+                gpui::note_mouse_button_time(button, false, (native_event.timestamp() * 1000.0) as u64 as u32);
 
                 window_height.map(|window_height| {
                     PlatformInput::MouseUp(MouseUpEvent {

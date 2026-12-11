@@ -486,6 +486,8 @@ impl WindowsWindowInner {
         let click_count = self.state.click_state.update(button, physical_point);
         let scale_factor = self.state.scale_factor.get();
 
+        // NOSHAPE PATCH: the press's OS time (`gpui::released_hold`).
+        gpui::note_mouse_button_time(button, true, unsafe { GetMessageTime() } as u32);
         let input = PlatformInput::MouseDown(MouseDownEvent {
             button,
             position: logical_point(x as f32, y as f32, scale_factor),
@@ -515,6 +517,8 @@ impl WindowsWindowInner {
         let click_count = self.state.click_state.current_count.get();
         let scale_factor = self.state.scale_factor.get();
 
+        // NOSHAPE PATCH: the release's OS time (`gpui::released_hold`).
+        gpui::note_mouse_button_time(button, false, unsafe { GetMessageTime() } as u32);
         let input = PlatformInput::MouseUp(MouseUpEvent {
             button,
             position: logical_point(x, y, scale_factor),

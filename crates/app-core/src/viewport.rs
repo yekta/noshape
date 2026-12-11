@@ -1109,15 +1109,20 @@ impl Viewport {
         self.press_at.map_or(Duration::ZERO, |at| (self.clock)().saturating_duration_since(at))
     }
 
-    /// How long the press being released was held, for what a long hold cancels (a click, a menu): none with
-    /// `quick_presses`. (A drag's start reads the real hold: a late move only makes it longer.)
-    fn release_held(&self) -> Duration {
-        if self.quick_presses { Duration::ZERO } else { self.press_held() }
+    /// How long `button`'s press being released was held, for what a long hold cancels (a click, a menu): by the OS's
+    /// event times where the platform gives them (`gpui::released_hold`: a busy UI thread handles a quick click's
+    /// release late, LATE-RELEASE-LONG-PRESS), else by the clock; none with `quick_presses`. (A drag's start reads the
+    /// clock's hold: a late move only makes it longer.)
+    fn release_held(&self, button: MouseButton) -> Duration {
+        if self.quick_presses {
+            return Duration::ZERO;
+        }
+        gpui_kit::released_hold(button).unwrap_or_else(|| self.press_held())
     }
 
     /// The left press being released was held long enough to select nothing (`long_press_cancels`).
     pub fn long_pressed(&self) -> bool {
-        self.long_press_cancels.is_some_and(|d| self.release_held() >= d)
+        self.long_press_cancels.is_some_and(|d| self.release_held(MouseButton::Left) >= d)
     }
 
     pub fn box_drag(&self) -> bool {
@@ -3153,7 +3158,7 @@ impl Viewport {
         }
         let p = self.local(e.position);
         self.buttons.set(e.button, false);
-        let menu = e.button == MouseButton::Right && right_release_opens_menu(self.press_path.0, f64::from(self.scale), self.release_held());
+        let menu = e.button == MouseButton::Right && right_release_opens_menu(self.press_path.0, f64::from(self.scale), self.release_held(MouseButton::Right));
         // Two middle releases within 500 ms zoom to fit (live: its own timer, not the OS's double click).
         if e.button == MouseButton::Middle {
             let now = (self.clock)();

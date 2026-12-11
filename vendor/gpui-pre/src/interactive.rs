@@ -153,6 +153,35 @@ pub fn pen_as_mouse() -> bool {
     PEN_AS_MOUSE.load(std::sync::atomic::Ordering::Relaxed)
 }
 
+// NOSHAPE PATCH (psui LATE-RELEASE-LONG-PRESS): the OS's own times of mouse presses and releases. An app timing a hold
+// (a long press selects nothing) measures it by these, not by when its handler runs: a busy UI thread handles a quick
+// click's release late. The platform layers note each button event's time (ms, wrapping) just before dispatching it.
+thread_local! {
+    static BUTTON_TIMES: std::cell::RefCell<(Vec<(MouseButton, u32)>, Option<(MouseButton, std::time::Duration)>)> =
+        const { std::cell::RefCell::new((Vec::new(), None)) };
+}
+
+/// NOSHAPE PATCH: a platform layer notes a button's press (`down`) or release at the OS's time `os_ms` (milliseconds on
+/// any clock, wrapping), before dispatching it (see [`released_hold`]).
+pub fn note_mouse_button_time(button: MouseButton, down: bool, os_ms: u32) {
+    BUTTON_TIMES.with(|t| {
+        let (pressed, released) = &mut *t.borrow_mut();
+        let press = pressed.iter().position(|p| p.0 == button).map(|i| pressed.remove(i));
+        if down {
+            pressed.push((button, os_ms));
+            *released = None;
+        } else {
+            *released = press.map(|p| (button, std::time::Duration::from_millis(u64::from(os_ms.wrapping_sub(p.1)))));
+        }
+    });
+}
+
+/// NOSHAPE PATCH: how long `button`'s newest release was held after its press, by the OS's event times; `None` where the
+/// platform gave none (tests' simulated events).
+pub fn released_hold(button: MouseButton) -> Option<std::time::Duration> {
+    BUTTON_TIMES.with(|t| t.borrow().1.filter(|r| r.0 == button).map(|r| r.1))
+}
+
 impl Sealed for TouchEvent {}
 impl InputEvent for TouchEvent {
     fn to_platform_input(self) -> PlatformInput {
