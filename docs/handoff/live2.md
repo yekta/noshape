@@ -21,10 +21,13 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
    + SC shim) -> /root/live2-scratch/hl2-r2/asm/, hl2-r3/asm/; compare with live/asm/hover-list-1122/cells.json (hlpost.py).
    Monitor pattern: ^(hc67|acchain|hlchain|dfchain)|DONE L|Error|Traceback|rc=[1-9] on rt/run.log.
    AFTER: delete the scratch doc (kit/docdel.js), rename docs.json -> docs-hm-ac2-deleted.json.
-   NEXT: asm/drag-feel-1122 x2: kit /root/live2-scratch/adrag (mk.body.js, asm.body.js: hardcoded doc 164e0a98 deleted;
-   run with kern/nrun2.mjs which provides K/__fsmod; drag.mjs/drag2.mjs page scripts with env URL). Make a scratch doc,
-   patch D, run mk + asm bodies, then drag.mjs; lane 2 is free. Then take counts into docs/parity/interaction-feel.md
-   (docs-only land) + report to the lead (<=5 lines).
+   drag-feel-1122 (15:50): kit /root/live2-scratch/adrag-r2, adrag-r3 (new docs "live asm drag r2/r3" made by
+   mk.body.js; DELETE both after; ids in adrag-*/doc.json). Chain unit live2-dfchain DONE; grab.json written from 11-22
+   drags.json grab points. r3 analysed (track.py/lag2.py copies -> live/asm/drag-feel-1122/take-r3/): Free (219,-158) and fixed
+   BaseR (0,0) = 11-22; Arm close (30,-37 vs 24,-26); Slider ended (40,-35) vs 11-22 (-2,-155) with NCC 0.61 (tracking lost
+   at step 2): recheck with r2. Move calls ~170 ms here vs ~310 ms on 11-22 (load), so absolute ms differ.
+   r2 drag stage queued: unit live2-df2r2 (after dfchain) -> run track.py/lag2.py in adrag-r2 (take-r2/), compare.
+   Then take counts into docs/parity/interaction-feel.md (docs-only land) + report to the lead (<=5 lines).
 000000. QUEUE (lead 03:5x), state 04:42:
    (0) BK471-DIM-PLACE WITHDRAWN by skasm (fixed on main); units stopped; partial table live/skasm/dim-place-region-1211 + REQUESTS Done.
    (1) psui answers DONE + reported (live/psui/psui-q-1211). Seeds DONE: 41 fields-* remembered seeds committed 08a8bb6d7b, queued.
