@@ -15343,6 +15343,11 @@ mod tests {
         ed.selection.push(line);
         ed.set_tool(Tool::Dimension);
         assert!(ed.selection.is_empty() && ed.picks.is_empty());
+        // Rectangle (`r`) too (live2 hover-gaps-1211).
+        ed.set_tool(Tool::Select);
+        ed.selection.push(line);
+        ed.set_tool(Tool::CornerRect);
+        assert!(ed.selection.is_empty());
         // Non-drawing tools keep it (Transform acts on the selection).
         ed.set_tool(Tool::Select);
         ed.selection.push(line);

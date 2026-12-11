@@ -4832,3 +4832,65 @@ fn a_jump_onto_a_sketch_lines_middle_keeps_the_line(cx: &mut TestAppContext) {
     let hover = cx.update(|cx| m.view.read(cx).hover.clone());
     assert!(matches!(hover, Some(Reference::Implicit { inference: noshape_model::reference::Inference::Midpoint, .. })), "a part edge's midpoint, got {hover:?}");
 }
+
+/// Live2 hover-gaps-1211 (Measure open with `[`): an edge's midpoint hovers as a point (an 11 px disc, no edge band), off
+/// it the edge; the same with an edge picked.
+#[gpui::test]
+fn measure_open_hovers_an_edges_midpoint_as_a_point(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let m = matrix_studio(cx, "hx-measure-mid");
+    let focus = cx.update(|cx| m.view.read(cx).focus.clone());
+    cx.update_window(m.window, |_, w, cx| w.focus(&focus, cx)).unwrap();
+    gpui_kit::VisualTestContext::from_window(m.window, cx).simulate_keystrokes("[");
+    draw(cx, m.window);
+    assert!(cx.update(|cx| m.view.read(cx).ui.measure_pinned), "Measure open");
+    let hover = |cx: &mut TestAppContext, at: [f64; 3]| {
+        let p = m.screen(cx, at);
+        m.park(cx);
+        approach(cx, &m, p);
+        match cx.update(|cx| m.view.read(cx).hover.clone()) {
+            Some(Reference::Implicit { inference: noshape_model::reference::Inference::Midpoint, .. }) => "midpoint",
+            Some(Reference::Edge(_)) => "edge",
+            Some(Reference::Face(_)) => "face",
+            Some(Reference::Vertex(_)) => "vertex",
+            _ => "other",
+        }
+    };
+    let empty = [hover(cx, [20., 0., 20.]), hover(cx, [12., 0., 20.])];
+    let edge = cx.update(|cx| {
+        let v = m.view.read(cx);
+        let b = v.built.as_ref().expect("the scene");
+        (1..20_000).filter_map(|i| b.picks.get(i)).find(|t| matches!(t.reference, Reference::Edge(_))).map(|t| t.reference.clone())
+    });
+    m.view.update(cx, |v, cx| {
+        v.selection = edge.into_iter().collect();
+        v.refresh_scene(false, cx);
+    });
+    let picked = [hover(cx, [20., 0., 20.]), hover(cx, [12., 0., 20.])];
+    assert_eq!((empty, picked), (["midpoint", "edge"], ["midpoint", "edge"]), "(nothing picked, an edge picked): (midpoint, off it)");
+}
+
+/// Live2 hover-gaps-1211 (Extrude's faces field): an edge hovered lights a face of it (its boundary), a vertex a face of
+/// it; never the edge's band.
+#[gpui::test]
+fn extrudes_field_hovers_an_edges_face_not_the_edge(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let m = matrix_studio(cx, "hx-extrude-edge");
+    cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.start_feature("extrude", w, cx))).unwrap();
+    wait_until(cx, m.window, |cx| !m.view.read(cx).ui_busy() && m.view.read(cx).edit.is_some());
+    m.pointer.frames(cx, &m.view);
+    let hover = |cx: &mut TestAppContext, at: [f64; 3]| {
+        let p = m.screen(cx, at);
+        m.park(cx);
+        approach(cx, &m, p);
+        match cx.update(|cx| m.view.read(cx).hover.clone()) {
+            Some(Reference::Face(_)) => "face",
+            Some(Reference::Edge(_)) => "edge",
+            Some(Reference::Vertex(_)) => "vertex",
+            None => "none",
+            _ => "other",
+        }
+    };
+    let got = [hover(cx, [12., 0., 20.]), hover(cx, [40., 0., 20.])];
+    assert_eq!(got, ["face", "face"], "(edge, vertex) hovered in Extrude's field");
+}
