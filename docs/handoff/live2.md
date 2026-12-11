@@ -4,13 +4,23 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NEXT (state 16:2x UTC 12-11; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
-00000. lead 16:2x: NEW TASK: 6 everyday sketch flows with no ui-parity seed yet, recorded in live as seeds in qa's format
-   (every step screenshot + state); then tell qa + skasm (ids from roster.md) where they are. Candidates: sketch fillet on a
-   rectangle corner + radius drag; trim then extend; offset a closed loop + edit distance; Use edges + a dimension to them;
-   driven dimension double-click edit; slot or polygon with constraints + undo/redo mid-flow. Check existing seed names first.
-   DONE before it: all hover kits at 3 takes (interaction-feel 1764a953a9); scratch docs hm-ac2, asm drag r2/r3 deleted;
-   REQUESTS: 6 answered rows marked Done 16:18; queue otherwise empty. Midpoint rule: live/psui/hover-matrix-1211/index.md.
+## NEXT (state 16:5x UTC 12-11; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
+00000. lead 16:2x TASK: 6 everyday sketch seeds (no seed existed for these combos), qa format, then tell qa ce028be9 + skasm
+   ad626e1e (ids from roster.md) where they are. Generator /root/live2-scratch/l24/ev/gen.py -> rt/sc/ev1211-*.json; lanes
+   ev/lane.sh <L> <list> (AUTOSHOT, shots in l24/ev/shots/<name>-sNN.png + named shots); outputs rt/out/; check with
+   python3 ~/tmp/live/evan.py <name> (bad steps, ents, dims per named shot); label finder ~/tmp/live/lab.py <name> <shotA> <shotB> [x0,x1,y0,y1].
+   Live runner has NO {"dimension"} target: double-click labels by sketch_point (worked in old seeds: focus = input "5 mm").
+   STATUS: use-face-locate-hole PASS (live dims line->circle to the RIM: centre lands (18,15)). Reruns queued as units
+   live2-ev4c (fillet: dblclick R5 label now at (30.6,35.3), white box 1183-1205x378-403; trim-then-extend rewritten: trim by
+   slow held drag (7,9)->(8,1), extend = click C (30,11) then A (30,5): plain trim/extend clicks never act in live, see old
+   sk550/sk553 recordings), live2-ev4d (offset-side: dblclick (15.0,-2.2); live offsets ONE side at default 5, typed 3 ignored),
+   live2-ev2b (slot: line first then Slot via {"tool":"Offset","menu":"Slot"} click line (24,10), width (24,12); polygon: third
+   click (60,40) commits, count label (40.3,15) dblclick 6 Enter; side click (29.4,17.5) dim 12; centre drag).
+   NEXT: check each with evan.py (fillet r8 must read RADIUS 8, offset6 LINEAR 6, trim: 4 ents after trim, C reaches y 5).
+   Fix + rerun failures; then copy rt/sc/ev1211-*.json -> tests/ui-parity/, rt/out/ev1211-*.json -> tests/ui-parity/live/,
+   shots -> /root/onshape-research/live/skasm/everyday-sketch-1211/ (+ index.md); land (git -c user... commit; land.sh);
+   message qa + skasm (agent_status first), report lead. Ignore stale rt/out/ev1211-offset-loop-dim-edit.json (old name).
+   DONE earlier: kits at 3 takes (1764a953a9), scratch docs deleted, 6 REQUESTS rows marked Done 16:18, queue otherwise empty.
 
 000000. QUEUE (lead 03:5x), state 04:42:
    (0) BK471-DIM-PLACE WITHDRAWN by skasm (fixed on main); units stopped; partial table live/skasm/dim-place-region-1211 + REQUESTS Done.
