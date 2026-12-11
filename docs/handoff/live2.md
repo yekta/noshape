@@ -4,8 +4,12 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NEXT (state 02:22 UTC 12-11; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
-000000. QUEUE (lead 02:2x): cf-spur-gear re-time, then scratch-doc cleanup (rev591 studios + bool scratch doc 1d70931a).
+## NEXT (state 02:25 UTC 12-11; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
+000000. QUEUE: empty (lead's 02:2x queue done 02:25; next: any new REQUESTS rows, else ask the lead).
+   DONE 02:24 cf-spur-gear re-time: live/speed/retime-spur-1211/ (5 fresh copies off-peak, median 2013 ms vs 2196 on 12-10, 720 before:
+       live itself got slower, not load; Spur Gear feature 920 ms). DONE 02:23 cleanup (l24/cl1211, del.log): deleted the 4 rev591
+       studios (lane-2 doc "start empty Copy 16-19") and "bool sweep 117 A", "117 B", "897 asgiven" in 1d70931a (kept "bool sweep 117",
+       "897 dialog"; the doc holds 1500 other studios of others).
    No live2 units running; lanes 2 (CDP 9342) and 4 (9344) free. All live2 REQUESTS through 12-11 01:52 have Done lines.
    QUEUED (lead reports): de3952eb19 fields part 3 (57/69 promoted; 8 no field click ok, 4 bc82 dropdown picks failed).
    On main: gap10 33/42 + Release… take (asm-menu-release-workflows-on).
@@ -92,7 +96,7 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
    sk36-trim-circle-diameter, offered to skasm as re-pins; runs in rt/out/st-<name>.json). Cause: the 12-08.10 recorder's walked path
    (ruling 7eda2b2e77); psui/skasm replays walk too. Sweeping stopped (lead 12-10).
    Lanes signed out at 06:27: re-login with `bash /root/live2-scratch/bin/relogin2.sh <2|4>`; check tabs on /signin before trusting a run.
-5. Cleanup: the 4 rev591 studios (lane-2 doc 644517511b64134f38edd2ae: 2cf8ba67, d5ad19d6, 6636d84a, 625bb64e) once core is done; bool scratch
+5. (DONE 12-11 02:23) Cleanup: the 4 rev591 studios (lane-2 doc 644517511b64134f38edd2ae: 2cf8ba67, d5ad19d6, 6636d84a, 625bb64e) once core is done; bool scratch
    (doc 1d70931a seed/sweep/A-B studios) when bool needs nothing more.
 
 ## DONE (state 02:15 UTC; lead's queue empty, asked for the next task)
