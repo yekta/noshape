@@ -4082,3 +4082,76 @@ fn a_revolves_edges_run_as_its_profile_was_drawn() {
     assert_eq!(seen, 6);
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
+
+/// A 180° Revolve of a profile ending on its axis (live core revolve-copy-dirs-axis-1211, 8 cases, sheet and solid): the
+/// axis end sweeps no arc, so a sheet has 3 edges and a solid 5 (no edge on the axis); the copies still run as drawn;
+/// the one arc runs from the start copy with the sweep in a sheet, from the end copy against it in a solid, through
+/// -y with the direction flipped.
+#[test]
+fn a_revolve_of_a_profile_ending_on_its_axis_runs_as_drawn() {
+    let p = |x: f64, y: f64| DVec2::new(x * 1e-3, y * 1e-3);
+    let mut wrong = Vec::new();
+    for (spline, to_axis, flip, solid) in (0..16).map(|i| (i & 1 == 1, i & 2 == 2, i & 4 == 4, i & 8 == 8)) {
+        let mut s = Studio::new();
+        let mut sk = noshape_sketch::Sketch::new();
+        let (on, off) = (p(0.0, 5.0), p(12.0, 35.0));
+        let (a, b) = if to_axis { (off, on) } else { (on, off) };
+        let profile = if spline {
+            let mid = p(16.0, 20.0);
+            sk.add_fit_spline(&[a, mid, b]).unwrap().0
+        } else {
+            sk.add_line(a, b).0
+        };
+        if solid {
+            sk.add_line(p(0.0, 35.0), off);
+        }
+        let axis = sk.add_line(p(0.0, 0.0), p(0.0, 40.0)).0;
+        let sketch = s.sketch(Reference::Plane(DatumPlane::Front), sk);
+        let region = solid.then(|| {
+            let r = s.regen();
+            r.display.sketches.iter().find(|x| x.feature == sketch).unwrap().regions[0].key.clone()
+        });
+        s.add("revolve", move |q| {
+            match region {
+                Some(key) => q.set("entities", ParamValue::Query(vec![Reference::SketchRegion { sketch, key }])),
+                None => {
+                    q.set("bodyType", ParamValue::Enum("SURFACE".into()));
+                    q.set("surfaceEntities", ParamValue::Query(vec![Reference::SketchEntity { sketch, entity: profile }]));
+                }
+            }
+            q.set("axis", ParamValue::Query(vec![Reference::SketchEntity { sketch, entity: axis }]));
+            q.set("fullRevolve", ParamValue::Bool(false));
+            q.set("angle", expr("180 deg"));
+            q.set("oppositeDirection", ParamValue::Bool(flip));
+        });
+        let r = s.ok();
+        let body = r.context.bodies.iter().find(|b| b.kind == if solid { BodyKind::Solid } else { BodyKind::Surface }).unwrap();
+        let case = format!("spline {spline}, to axis {to_axis}, flip {flip}, solid {solid}");
+        let edges: Vec<_> = body.shape.edges().into_iter().filter(|e| e.length().is_ok_and(|l| l > 1e-9)).collect();
+        let ends: Vec<_> = edges.iter().filter_map(|e| e.endpoints().ok()).map(|(a, b)| ((a * 1e3).round(), (b * 1e3).round())).collect();
+        assert_eq!(edges.len(), if solid { 5 } else { 3 }, "{case}: {ends:?}");
+        let (mut copies, mut arcs) = (0, 0);
+        for e in &edges {
+            let i = e.edge_info().unwrap();
+            let at = |t: f64| e.point_at(i.first_param + (i.last_param - i.first_param) * t).unwrap() * 1e3;
+            let (c, c1) = (at(0.0), at(1e-3));
+            if matches!(i.curve, noshape_kernel::Curve::Circle { .. }) {
+                arcs += 1;
+                let (x, y) = if solid { (-12.0, 1.0) } else { (12.0, 1.0) };
+                let y = if flip { -y } else { y };
+                if !near(c.x, x, 0.01) || (c1.y - c.y) * y <= 0.0 {
+                    wrong.push(format!("{case}: arc from {c} towards {c1}"));
+                }
+            } else if (c.z - at(1.0).z).abs() > 29.0 {
+                copies += 1;
+                if !near(c.z, if to_axis { 35.0 } else { 5.0 }, 0.01) {
+                    wrong.push(format!("{case}: copy from {c}"));
+                }
+            } else if !near(c.x.hypot(c.y), 0.0, 0.01) {
+                wrong.push(format!("{case}: top line copy from {c}"));
+            }
+        }
+        assert_eq!((copies, arcs), (2, 1), "{case}");
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}

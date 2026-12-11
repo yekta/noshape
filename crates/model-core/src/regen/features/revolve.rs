@@ -320,6 +320,28 @@ fn revolve_side(ev: &EvalCtx, p: &Profile, origin: DVec3, axis: DVec3, side: Sid
     }
 }
 
+/// A half turn of a region with an edge on its axis: its caps lie in one plane and meet there, one face as live's
+/// (revolve-copy-dirs-axis-1211: no edge on the axis); the edges ending on the axis stay apart.
+fn half_turn_caps_joined(ev: &EvalCtx, shape: Shape, names: Vec<crate::naming::Name>, origin: DVec3, axis: DVec3, angle: f64) -> FResult<NamedShape> {
+    if (angle.abs() - TAU / 2.0).abs() > 1e-9 {
+        return Ok(NamedShape::new(shape, names));
+    }
+    let on_axis = |p: DVec3| (p - origin).cross(axis).length() < 1e-9 * axis.length().max(1e-12);
+    let axial = |e: &Shape| e.endpoints().is_ok_and(|(a, b)| a.distance(b) > 1e-9 && on_axis(a) && on_axis(b)) && super::helpers_a::edge_mid(e).is_some_and(on_axis);
+    let edges = shape.edges();
+    let on: Vec<DVec3> = edges.iter().filter(|e| axial(e)).filter_map(|e| e.endpoints().ok()).flat_map(|(a, b)| [a, b]).collect();
+    if on.is_empty() || shape.solids().is_empty() {
+        return Ok(NamedShape::new(shape, names));
+    }
+    let at_axis = |p: DVec3| on.iter().any(|q| q.distance(p) < 1e-9);
+    let meets: Vec<Shape> = edges.into_iter().filter(|e| !axial(e) && e.endpoints().is_ok_and(|(a, b)| at_axis(a) || at_axis(b))).collect();
+    k::mark_kept_ends(&shape, &meets)?;
+    let unified = k::unify_same_domain(&shape)?;
+    let un = names_for(&shape, names);
+    let names = ev.name_result(&[&un], &unified.history, &unified.shape, &BTreeMap::new(), None);
+    Ok(NamedShape::new(unified.shape, names))
+}
+
 /// Start cap, far cap (`far` role) and side names of one revolved side.
 fn side_names(ev: &EvalCtx, p: &Profile, res: &k::OpResult, far: &Role) -> Vec<crate::naming::Name> {
     let mut roles = BTreeMap::new();
@@ -353,21 +375,25 @@ fn partial(ev: &EvalCtx, p: &Profile, origin: DVec3, axis: DVec3) -> FResult<Nam
     if blind && ev.bool("symmetric") {
         let a = ev.angle("angle")?;
         let res = k::revolve_between(&p.shape, origin, axis, -a * 0.5, a * 0.5).map_err(revolve_failed)?;
-        return Ok(NamedShape::new(res.shape.clone(), sweep_names(ev, p, &res, true, true)));
+        let names = sweep_names(ev, p, &res, true, true);
+        return half_turn_caps_joined(ev, res.shape, names, origin, axis, a);
     }
     let first = side_end(ev, p, origin, axis, true)?;
     let second = if ev.bool("hasStartBound") { Some(side_end(ev, p, origin, -axis, false)?) } else { None };
     match (first, second) {
         (Side::Angle(a), None) => {
             let res = k::revolve(&p.shape, origin, axis, a).map_err(revolve_failed)?;
-            Ok(NamedShape::new(res.shape.clone(), sweep_names(ev, p, &res, true, true)))
+            let names = sweep_names(ev, p, &res, true, true);
+            half_turn_caps_joined(ev, res.shape, names, origin, axis, a)
         }
         // Two blind angles: one revolve from the start angle to the end
         // (start 45°, end 90°: 45° to 90°; start 330°, end 30°: −30° to 30°).
         (Side::Angle(a), Some(Side::Angle(_))) if ev.is("startBound", "BLIND") => {
             let start = ev.angle("angleBack")?.rem_euclid(TAU);
-            let res = k::revolve_between(&p.shape, origin, axis, if start < a { start } else { start - TAU }, a).map_err(revolve_failed)?;
-            Ok(NamedShape::new(res.shape.clone(), sweep_names(ev, p, &res, true, true)))
+            let from = if start < a { start } else { start - TAU };
+            let res = k::revolve_between(&p.shape, origin, axis, from, a).map_err(revolve_failed)?;
+            let names = sweep_names(ev, p, &res, true, true);
+            half_turn_caps_joined(ev, res.shape, names, origin, axis, a - from)
         }
         (first, None) => revolve_side(ev, p, origin, axis, first, true, false),
         // Up to an entity from a blind start angle: the profile turned to
