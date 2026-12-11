@@ -40,7 +40,9 @@ LATE-RELEASE-LONG-PRESS (TICKETS, lead: mine): e9b60289 in worktree psui-press (
 `note_mouse_button_time` / `released_hold`, fed by macOS NSEvent.timestamp, Windows GetMessageTime, X11/Wayland time;
 viewport `release_held(button)` uses them (clock fallback; quick_presses still wins). Test
 feel::a_quick_click_handled_late_still_selects. Mac tests ok, macOS + Linux compile clean; the Windows lines are
-uncompiled (cross-check fails in gpui-pre's build script): asked the lead (Windows CI trial vs land and watch).
+uncompiled (cross-check fails in gpui-pre's build script). Lead 13:5x: TRIAL FIRST. Pushed branch psui-press, CI run
+48795555339 (`gh run view 48795555339`; ci.yml tier=t1). Land (land.sh from worktree psui-press) only once its Windows
+jobs compile and pass; a red Windows main blocks release cuts. Meanwhile go on with the replays (cp227fix, post1, ue470b).
 cp227 NEXT: cause = a box put another edge into the one-pick Axis of pattern (live keeps it), so the focus restore was
 skipped. Fix df5fea28 in worktree psui (a box leaves a one-pick field; test a_box_leaves_a_one_pick_fields_pick), tests
 on vibex9 (task bltf1la9e, ends CP227T-DONE). Land after the P0, then replay cp227 (DBG worktree psui-dbg can go).
