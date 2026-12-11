@@ -32,6 +32,16 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
+## P0 FIRST (lead 12-11 ~17:00, blocks the cut): Windows CI 48813482623 on main 285a63dfc, assembly-ui
+feel_tests::combined_hover_while_editing_an_exploded_view:3130 "the triad at the click takes the hover" (log
+/root/lead-scratch/buildspeed/win-285a-2.log; passed in earlier Windows runs: load). Fix in worktree psui-p0 (branch psui-p0,
+from main eb0f4376, uncommitted): (1) assembly_ui_tests.rs `pub(super) fn test_view` (quick_presses, as 21fe0f17), used by
+all 4 test constructors (ui_tests x2, feel_tests, hover_matrix); (2) app-core viewport set_scene: instance count changed ->
+pick_hover_dirty (the cached pick round the pointer read before the click's triad existed); (3) the test waits for
+v.triad and then v.manip_hover. Mac run (task in this thread, script /root/psui-scratch/p0.sh: assembly-ui, part-studio-ui,
+app-core lib tests). Green -> commit "psui: ..." and land.sh from psui-p0, report to the lead; red -> fix forward.
+esc_keeps_the_selection_and_an_empty_graphics_click_clears_it >60 s on Windows was the load (105 tests over 60 s).
+
 ## RESUME HERE 12-11 16:55 (Yekta thread; read narrowly; hand off at 180k)
 QUEUED (lead reports results): cfae9e7d = psui-press LATE-RELEASE-LONG-PRESS requeued as is (the urdf e2e that failed
 4203f19a passes alone on the Mac: shared export-options state, not ours); 2a7b52d4 (worktree psui, 3 commits): hd569 (a Real
