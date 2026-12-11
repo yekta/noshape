@@ -4,15 +4,15 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NEXT (state 04:42 UTC 12-11; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
+## NEXT (state 05:06 UTC 12-11; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
 000000. QUEUE (lead 03:5x), state 04:42:
    (0) BK471-DIM-PLACE WITHDRAWN by skasm (fixed on main); units stopped; partial table live/skasm/dim-place-region-1211 + REQUESTS Done.
    (1) psui answers DONE + reported (live/psui/psui-q-1211). Seeds DONE: 41 fields-* remembered seeds committed 08a8bb6d7b, queued.
        Not seedable (told lead): analysis-curve-surface checkboxes, import24 Allow faulty parts.
-   (2) modes IN FLIGHT: pass 2 md2-1211-* (l24/md1211/js/modes.js; list l24/md1211/list2-all; an2.py <names>). Test ex220 ok for
-       tabs (Surface/Thin/Add/Remove/Intersect) but dropdown options came back empty (OPTS selector misses live's list):
-       probe md2-1211-ddprobe (js/ddprobe.js) running lane 4. Fix OPTS, rerun ex220, then all 10 on lanes 2+4; write mode per
-       label into live/psui/field-labels-1211/index.md (material/analysis rows: no modes); report.
+   (2) modes DONE + reported 05:05: live/psui/field-labels-1211 (section "Every mode", modes-1211.txt). modes.js fixed: raw CDP
+       clicks, options from .cdk-overlay-container [role=option], close by clicking the current option.
+   (3) GLYPH-ISO (lead for skasm) DONE + reported 05:05: live/skasm/glyph-iso-1211 (3/3 reruns take the tile; the 12-10 take drew
+       no tiles by the lines). Scenarios rt/sc/gi1211-cons-s27-r1..3, analysis l24/gi1211/an.py. Queue EMPTY (told lead).
    Also landed/queued: fields part 4 (20 dialogs) + feel rows; run.mjs ns-dialog fallback (backup ~/tmp/live/run.mjs.bak-1211).
    QUEUED (lead reports): fields part 3 (00def6b096), interaction-feel rows (0adf18c01b), fields part 4 (20 dialogs, last commit on
    live2-cov). Every gapf take now has a fields-* json.
