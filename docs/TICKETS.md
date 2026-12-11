@@ -95,6 +95,11 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   bool 12-11 01:5x: the Shell stack is back on main (2f242c51c5..4c3b64ebb4, with the Shell 2 guard ea9cc87a73 and
   the mac/win fix). qa: rerun cli-fillet2-segv (expect Shell 2 Error as live, Shell 3 Ok, Fillet 5 Ok) and cli-shell-gpf
   Shell 3 Ok on the first green holding 4c3b64ebb4.
+  qa 12-11 05:3x, green 8b09c23c (holds 4c3b64ebb4; release CLI, vibex9): cli-fillet2-segv Shell 2 Error as live, Shell 3 Ok,
+  Fillet 5 Ok; cli-shell-gpf Shell 2/3 Ok. BUT Ok -> Error = 3 vs v0.4.93 (and v0.4.92), all Ok on 3f368c90 (green before the stack):
+  cli-72L-died Shell 3, cli-delete-gpf Shell 3, cli-fillet-hang Shell 1: "Could not shell part with selections." (no live copies:
+  cli-* docs; the Shell 2 sliver guard ea9cc87a73 is the likely cause). Statuses: /root/qa-scratch/compat/8b09c23c-status.jsonl.
+  Blocks the next cut (NO-GO on Ok -> Error) until fixed or ruled live-matching.
 
 ## bool 12-10 03:1x: sweep seed 897's Fillet 1 succeeds where live fails (live/bool/dialog-retakes-1210); owner blend, parked (lead 12-10)
 - [ ] P3 **FILLET-897-LIVE-ERROR (blend)**: seed 897 through live's dialogs (Mirror 1 = Add, scope the part): Mirror 1
