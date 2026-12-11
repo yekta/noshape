@@ -3727,7 +3727,12 @@ impl SketchEditor {
                             self.selection.retain(|e| *e != axis);
                             return EditOutcome::redraw();
                         }
-                        let Some(e) = hovered else { return EditOutcome::none() };
+                        // (An empty click unselects it too: live tx161-mirror s48, a click inside a text's letters with
+                        // nothing hovered; om204-mirror-across s39.)
+                        let Some(e) = hovered else {
+                            self.selection.retain(|x| *x != axis);
+                            return EditOutcome::redraw();
+                        };
                         // A text isn't mirrored, nor a curve mirrored about this line already (live om155-mirror-arc-twice);
                         // the mirror line goes unselected (tx161-mirror).
                         let symmetric = |q: EntityId| data.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Symmetric { a, b, axis: x } if x == axis && (a == q || b == q)));
@@ -12931,6 +12936,11 @@ mod tests {
         let n = d.sketch.entities().count();
         let letter = EntityId(d.texts[0].box_lines[0]);
         ed.tool_down(&mut d, v(0.015, 0.005), Some(letter), false, false);
+        ed.tool_up(&mut d, v(0.015, 0.005));
+        assert!(ed.selection.is_empty() && d.sketch.entities().count() == n && ed.tool == Tool::Mirror);
+        // (Live tx161-mirror s48: a click with nothing under it unselects the mirror line as well.)
+        ed.selection = vec![axis];
+        ed.tool_down(&mut d, v(0.015, 0.005), None, false, false);
         ed.tool_up(&mut d, v(0.015, 0.005));
         assert!(ed.selection.is_empty() && d.sketch.entities().count() == n && ed.tool == Tool::Mirror);
     }
