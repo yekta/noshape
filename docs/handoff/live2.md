@@ -14,6 +14,11 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
    RUNNING (state 15:3x): hc1211-r2-r3 on lane 2 (unit live2-hc-l2; l24/hm1211/gen_hc.py = hover-combined-1125 cells 1-5 on
    block 40x30x10: field N/picked, Parts-list part then Fillet, sketch on the top face drawn by world clicks). Analyse:
    out/hc1211-r2-r3.json cells + crops hm1211-r2-hc*/r3-hc* vs live/psui/hover-combined-1125/index.md table (nf/warm counts).
+   FIRST (lead 15:4x): Measure midpoint rule. Keep the disc (score only the disc). For the 3 takes (out/hx1211-meas2.json,
+   -r2, -r3, cell m2-mid: T=[1145.4,505.7], park (800,850), arrive/lit ms) record the pointer's offset from the midpoint's
+   screen point and the approach path (js l24/hx1211/js/m2-mid.js, r2-/r3- copies). Then 6 more takes stepping the offset
+   (0, 2, 4, 6 px; also try the approach direction and the dwell) to find what lights the disc vs the band+marker, and send
+   psui the numbers (roster id). Then hc1211 analysis and the kits below.
    NEXT: hover-combined groups 6-7 (Extrude New/Remove preview, Shell/Fillet reopened), asm-hover-combined-1126,
    asm/hover-list-1122, asm/drag-feel-1122 (scratch docs deleted: rebuild with the hm kit) and take 2 more each;
    then add their take counts to interaction-feel.md (docs-only land).
