@@ -1,5 +1,22 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-11 15:14): LANDED 672539b2e0 (ue470 seeds hole depth 12 mm; qa told to rescore s121), a73facf540
+RESUME HERE (12-11 16:2x) ORDER (lead): (a) land PIPE G1 from worktree core-g1 (UNCOMMITTED, features.cpp only:
+ op_coons_held corner corrections faded in the held side's (across, along) frame + Gregory twists + HeldSide::by_length
+ = arc length only when the G2 support isn't a B-spline face). Lead: G1 beats area; land if no parity row flips match ->
+ mismatch over the 20 boundary/fill docs (list in core-g1/.ab.sh; A/B par-main vs par-g1 same base, out
+ core-scratch/pipe/tw/ab.out); a flip -> show the lead the row. Before land.sh: kernel tests/surfacing.rs + model
+ features_b boundary T1s. Commit msg: "core: a Boundary surface stays tangent to its held supports (pipe Top 5.2 deg ->
+ 0.08)". (b) BOOL'S FILLET SPEED (ahead of the time-box): britatap Fillet 1 17.6 s vs live 38 ms, op_boolean 14.6 s
+ because blend_section's tools (k::loft_tool through section faces, blend_section.rs ~1930) have contact lines 30-340 um
+ off the target's B-spline face 4. Plan told to bool: contact lines as pcurves on the support (fit 1e-6, ends on the
+ target's vertices), the tool's two contact faces = trimmed pieces of the target's own surfaces, only the blend face
+ lofted; then bool's Boolean takes the cut. Also mine: props_volume estimates 0.9 s / 0.6 s, op_unify 0.27 s,
+ face_project_point 0.19 s (bool's profiles vibex9 ~/tmp/bool/rec4/<model>.prof). Tell bool when britatap goes through.
+ (c) then the cross-derivative time-box (rest of the day it's started), then singularities.
+ LIVE'S RULE FOUND (tw/quintic.py): live's pipe faces are a QUINTIC Hermite Coons patch of their own boundary data
+ (values, first and second cross derivatives): Top within 0.010 mm (cubic Coons 0.16), Bottom 0.12 (cubic 0.86). Ours =
+ cubic Coons + G2 bend of the third poles. Next there: quintic blend with second cross derivatives from the supports'
+ curvature (an older quintic try spread the bend: britatap worse; recheck with the G1 fixes).
+EARLIER (12-11 15:14): LANDED 672539b2e0 (ue470 seeds hole depth 12 mm; qa told to rescore s121), a73facf540
  (Loft to a point Match curvature, singularities Loft 3 3471.03 vs live 3480.95, quintic rule unknown), bf2704417c
  (half-turn revolve caps). Next after pipe: singularities' other diffs after Loft 3, then the Next list.
  (1) PIPE TOP/BOTTOM TWISTS (lead's main item; probe tree core-pipe, never land from it; scripts .tp.sh .iso.sh .tpp.sh,
