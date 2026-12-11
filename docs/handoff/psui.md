@@ -43,14 +43,11 @@ part-studio feel 54/54, assembly-ui 291/291. Check Windows CI after it lands; th
 
 ## RESUME HERE 12-11 22:17 (Yekta thread)
 - LANDED 52eda465 (22:45): empty-query, loft-tabs s3, rp517 s9, sel27 s8, chk21 x2. psui-p0 454451a7: check status.
-- IN FLIGHT (worktree psui-mid, UNCOMMITTED): ap467-feature-then-fillet s27. app-core os_select.rs: while the list
-  is open, the closed field's Tab stop is painted after the search box (div().size_0().track_focus), and the capture
-  key_down on Tab closes the list, then window.focus_next + stop_propagation (Shift+Tab unchanged). Test: the
-  dialogs_feel_tests row "keys / a dropdown's text matching nothing, then Tab" is now on Fillet's Control -> Radius,
-  all selected (passes on the Mac). A full part-studio-ui + app-core lib run was going on the Mac (output
-  /root/psui-scratch/pslib.out). If it's green: commit "psui: Tab from an open dropdown's search goes to the next
-  field (live ap467-feature-then-fillet s27)", then land.sh. Script /root/psui-scratch/ap467.sh runs the row.
-- NOT OURS (tell the lead):
+- QUEUED 09c4ed14 (12-11 23:04, from psui-mid): ap467-feature-then-fillet s27, Tab from an open dropdown's search
+  goes to the next field (app-core os_select.rs: the closed field's Tab stop painted after the search box; Tab closes
+  the list, then focus_next). part-studio-ui lib 1160 ok, app-core lib 128 ok on the Mac. Script
+  /root/psui-scratch/ap467.sh runs the row. Remove worktree psui-mid by name once it lands.
+- NOT OURS (reported to the lead 12-11 23:05):
   - sk28-transform-dimensioned s33: live's Transform end click isn't repeatable (behaviours "Transform end click: not
     repeatable", 4 takes ended Transform, 11 kept it). Ours keeps it on, the usual result.
   - cn195-dim-then-equal s38: live placed no dimension, the same live failure as sf468-fillet-then-dims s44 (parked).
