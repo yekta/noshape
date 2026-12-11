@@ -8208,8 +8208,8 @@ impl SketchEditor {
         // its box's sides are construction: text23-box-select s22.)
         let whole = data.whole_texts(&self.selection);
         let text_line = |id: EntityId| !is_point(sk, id) && data.text_of_entity(id).is_some_and(|t| whole.contains(&t));
-        // (More than half of the selection construction shows it: live2 tx161-construction-1211, a text box's two
-        // construction sides and a solid line lit 6/6, one side and the line unlit; cq173-mixed-q, one of each unlit.)
+        // (Only a selection of construction alone shows it, points counted: live2 tx161-majority-1211, 1:1 to 3:3 lit,
+        // 1:2 to 3:4 and a solid point with construction lines off; a box-picked text's sides are construction.)
         let construction = |id: EntityId| centre(id) || construction_end(id) || sk.entity(id).is_some_and(|e| e.construction && !e.reference_only && !text_line(id));
         let (mut lit, mut total, mut texts) = (0, 0, Vec::new());
         for id in shown {
@@ -8222,7 +8222,7 @@ impl SketchEditor {
         }
         // (A model edge a tool picked is construction reference geometry in our model, solid in live's:
         // sk36-use-edge-dim-line-then-resize s24, Dimension shown.)
-        2 * lit > total
+        total > 0 && lit == total
     }
 
     /// Apply a constraint tool to the current selection if it fits; a selection that more picks could complete
@@ -15990,12 +15990,12 @@ mod tests {
         want.sort();
         assert_eq!(got, want, "the window box: the left side and the middle line");
         assert!(ed.construction_shown(&d), "construction lines alone: Construction shows (text23-box-select s22)");
-        // (A solid line shift-clicked with them keeps it shown: live2 tx161 construction button (b).)
+        // (Not with a solid line shift-clicked: live2 tx161-majority-1211, the frame and a solid line off.)
         let p0 = d.sketch.add_point(v(0.05, -0.01));
         let p1 = d.sketch.add_point(v(0.05, 0.03));
         let solid = d.sketch.add_line_between(p0, p1).unwrap();
         ed.selection.push(solid);
-        assert!(ed.construction_shown(&d), "a box's text sides and a solid line: Construction shows (tx161 (b))");
+        assert!(!ed.construction_shown(&d), "a box's text sides and a solid line: off");
         ed.selection.retain(|e| *e != solid);
         ed.selection.clear();
         drag(&mut ed, &mut d, v(0.025, 0.025), v(0.015, 0.005));
@@ -19148,9 +19148,9 @@ mod tests {
         assert!(d.sketch.entities().any(|e| e.kind() == EntityKind::Line && !e.construction && e.id != a && e.id != b), "the next line solid");
     }
 
-    /// Live2 tx161-construction-1211, cq173-mixed-q: the button lights when more than half of the selection is construction.
+    /// Live2 tx161-majority-1211, cq173-mixed-q: the button lights only when all of the selection is construction.
     #[test]
-    fn the_construction_button_lights_for_a_construction_majority() {
+    fn the_construction_button_lights_for_construction_alone() {
         let (mut ed, mut d) = editor(Tool::Select);
         let (a, b, c) = (d.sketch.add_line(v(0.0, 0.0), v(0.04, 0.0)), d.sketch.add_line(v(0.0, 0.01), v(0.04, 0.01)), d.sketch.add_line(v(0.0, 0.02), v(0.04, 0.02)));
         d.sketch.set_construction(a, true).unwrap();
@@ -19158,9 +19158,12 @@ mod tests {
         assert!(!ed.construction_shown(&d), "one construction line, one solid: off");
         d.sketch.set_construction(b, true).unwrap();
         ed.selection = vec![a, b, c];
-        assert!(ed.construction_shown(&d), "two construction lines, one solid: lit");
-        d.sketch.set_construction(b, false).unwrap();
-        assert!(!ed.construction_shown(&d), "one of three: off");
+        assert!(!ed.construction_shown(&d), "two construction lines, one solid: off");
+        d.sketch.set_construction(c, true).unwrap();
+        assert!(ed.construction_shown(&d), "three of three: lit");
+        let p = d.sketch.add_point(v(0.05, 0.05));
+        ed.selection = vec![a, b, p];
+        assert!(!ed.construction_shown(&d), "two construction lines and a solid point: off");
     }
 
     /// Live cq159, cq173, tx161, pi175, ea167, us162: the Construction button after `q` and what it makes.
