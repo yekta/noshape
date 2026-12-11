@@ -544,6 +544,10 @@ pub struct Viewport {
     /// A left click held this long or more selects nothing on release (the Part Studio and its sketches, live
     /// longpress-1122: ≤504 ms selects, ≥533 ms doesn't; the assembly selects at any hold).
     pub long_press_cancels: Option<Duration>,
+    /// Every release counts as quick (held 0) for what a long hold cancels, however late it is handled: test windows, whose events carry no
+    /// OS times and whose loaded runners handle a release late (Windows CI par-test lost clicks, menus and double-clicks).
+    /// [`Self::set_clock`] (a test timing its own presses) ends it.
+    pub quick_presses: bool,
     /// A left press on a pick id under this (the model's own geometry) goes to the tool too, read from the pick
     /// buffer at the press: before a hover event marked it (a press right after the pointer got there).
     pub capture_picks_below: Option<u32>,
@@ -919,6 +923,7 @@ impl Viewport {
             box_preview_shown: false,
             pick_on_move: false,
             long_press_cancels: None,
+            quick_presses: false,
             capture_picks_below: None,
             capture_probe: None,
             tool_hover: false,
@@ -1097,15 +1102,22 @@ impl Viewport {
 
     pub fn set_clock(&mut self, clock: impl Fn() -> Instant + 'static) {
         self.clock = Rc::new(clock);
+        self.quick_presses = false;
     }
 
     fn press_held(&self) -> Duration {
         self.press_at.map_or(Duration::ZERO, |at| (self.clock)().saturating_duration_since(at))
     }
 
+    /// How long the press being released was held, for what a long hold cancels (a click, a menu): none with
+    /// `quick_presses`. (A drag's start reads the real hold: a late move only makes it longer.)
+    fn release_held(&self) -> Duration {
+        if self.quick_presses { Duration::ZERO } else { self.press_held() }
+    }
+
     /// The left press being released was held long enough to select nothing (`long_press_cancels`).
     pub fn long_pressed(&self) -> bool {
-        self.long_press_cancels.is_some_and(|d| self.press_held() >= d)
+        self.long_press_cancels.is_some_and(|d| self.release_held() >= d)
     }
 
     pub fn box_drag(&self) -> bool {
@@ -3141,7 +3153,7 @@ impl Viewport {
         }
         let p = self.local(e.position);
         self.buttons.set(e.button, false);
-        let menu = e.button == MouseButton::Right && right_release_opens_menu(self.press_path.0, f64::from(self.scale), self.press_held());
+        let menu = e.button == MouseButton::Right && right_release_opens_menu(self.press_path.0, f64::from(self.scale), self.release_held());
         // Two middle releases within 500 ms zoom to fit (live: its own timer, not the OS's double click).
         if e.button == MouseButton::Middle {
             let now = (self.clock)();

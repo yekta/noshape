@@ -84,7 +84,7 @@ fn part_studio_with(cx: &mut TestAppContext, name: &str, make: impl FnOnce(&std:
         let mut view = None;
         // As every app window: its menus (a list row's right-click) draw in it.
         let (w, _) = crate::os_menu::open_window(WindowOptions { window_bounds: Some(WindowBounds::Windowed(bounds)), ..Default::default() }, cx, |window, cx| {
-            let v = cx.new(|cx| PartStudioView::new(doc, tab, gpu, window, cx));
+            let v = cx.new(|cx| test_view(doc, tab, gpu, window, cx));
             view = Some(v.clone());
             cx.new(|_| Workspace(v))
         })
@@ -93,6 +93,15 @@ fn part_studio_with(cx: &mut TestAppContext, name: &str, make: impl FnOnce(&std:
     });
     draw(cx, window);
     (window, view)
+}
+
+/// The Part Studio of a test window: its presses quick and its blame uncapped, as the test's events and waits mean them
+/// however loaded the runner (Windows CI par-test: 4 test processes on 4 cores, a software GPU).
+fn test_view(doc: Entity<DocModel>, tab: noshape_model::document::TabId, gpu: Gpu, window: &mut Window, cx: &mut gpui_kit::Context<PartStudioView>) -> PartStudioView {
+    let mut v = PartStudioView::new(doc, tab, gpu, window, cx);
+    v.viewport.update(cx, |vp, _| vp.quick_presses = true);
+    v.ui.blame_cap = std::time::Duration::from_secs(3600);
+    v
 }
 
 /// A fresh document's Part Studio in a test window, sketching on Top with `tool`.
@@ -10133,7 +10142,7 @@ fn a_sketch_on_the_flat_is_drawn_in_the_flat_view(cx: &mut TestAppContext) {
         let mut view = None;
         // As every app window: its menus (a list row's right-click) draw in it.
         let (w, _) = crate::os_menu::open_window(WindowOptions { window_bounds: Some(WindowBounds::Windowed(bounds)), ..Default::default() }, cx, |window, cx| {
-            let v = cx.new(|cx| PartStudioView::new(doc, tab, gpu, window, cx));
+            let v = cx.new(|cx| test_view(doc, tab, gpu, window, cx));
             view = Some(v.clone());
             cx.new(|_| Workspace(v))
         })
@@ -10240,7 +10249,7 @@ fn extrude_on_a_flat_region_opens_the_flat_form(cx: &mut TestAppContext) {
         let bounds = Bounds { origin: Point::default(), size: size(px(1200.), px(800.)) };
         let mut view = None;
         let (w, _) = crate::os_menu::open_window(WindowOptions { window_bounds: Some(WindowBounds::Windowed(bounds)), ..Default::default() }, cx, |window, cx| {
-            let v = cx.new(|cx| PartStudioView::new(doc, tab, gpu, window, cx));
+            let v = cx.new(|cx| test_view(doc, tab, gpu, window, cx));
             view = Some(v.clone());
             cx.new(|_| Workspace(v))
         })

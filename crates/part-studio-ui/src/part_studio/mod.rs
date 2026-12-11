@@ -1099,9 +1099,9 @@ impl PartStudioView {
 
     /// The picks of the open dialog's failed Fillet or Chamfer that fail alone (live errors-1123: their entries red):
     /// computed once per regeneration result, off the UI thread, each pick rerun on the last run's cache, at most
-    /// 10 s; none until then. Regeneration itself never pays for it (P0 11-26: c2-impeller-loft 52 s).
+    /// `ui.blame_cap` (10 s); none until then. Regeneration itself never pays for it (P0 11-26: c2-impeller-loft 52 s).
     fn blend_blame(&mut self, id: FeatureId, cx: &mut Context<Self>) -> Vec<Reference> {
-        const CAP: Duration = Duration::from_secs(10);
+        let cap = self.ui.blame_cap;
         // (An error with no message is an input still missing, no pick's fault: live fv51-variable-point-on-edge s17, a point
         // added with no Edge, Entities to fillet stays black; nor one naming another field: fv51-partial-offset s30, a Start
         // offset past the edge's end reds only Start offset.)
@@ -1128,7 +1128,7 @@ impl PartStudioView {
         let work = cx.background_spawn(async move {
             noshape_render::threads::lower_priority();
             let opts = RegenOptions { document_variables: doc_vars, preview_meshes: true, derived: Some(derived), custom_features: Some(custom), ..Default::default() };
-            noshape_model::regen::blame::failing_alone(&mut reg, &studio, &config, &units, &opts, id, CAP)
+            noshape_model::regen::blame::failing_alone(&mut reg, &studio, &config, &units, &opts, id, cap)
         });
         let task = cx.spawn(async move |this, cx| {
             let refs = work.await.unwrap_or_default();

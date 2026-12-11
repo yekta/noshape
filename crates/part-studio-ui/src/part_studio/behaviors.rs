@@ -590,6 +590,8 @@ pub struct UiState {
     pub mass_override_ticked: bool,
     /// The OS's click count of the next viewport Click (`ViewportEvent::ClickCount`, sent just before it).
     pub click_count: usize,
+    /// How long a failed Fillet or Chamfer's blame may rerun its picks before it gives up (`blend_blame`).
+    pub blame_cap: Duration,
     /// Center of mass / inertia Override changed in the open dialog (live2 mass-override-1119): the part and the
     /// override (m in the Part Studio; kg·m² about the centre, column by column; None = unticked).
     pub com_override_edit: Option<(BodyId, Option<[f64; 3]>)>,
@@ -1130,6 +1132,7 @@ impl UiState {
             mass_override_input: None,
             mass_override_ticked: false,
             click_count: 0,
+            blame_cap: Duration::from_secs(10),
             com_override_edit: None,
             inertia_override_edit: None,
             mass_cell_input: None,
