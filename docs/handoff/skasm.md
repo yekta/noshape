@@ -8,13 +8,15 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
-- 12-11 11:26 RESUME HERE (newest; the blocks below hold where this doesn't say).
-  - QUEUED (one stack from skasm-mac, folds 068e8b20): TX161 majority + pg164-ell-trim quadrants + Mirror empty click +
-    pg164-ipoly-drag-side: a centred polygon dragged by a side moves out as far as the pointer did from the press
-    (pressed 41.0294, released 50.1165: 40.2033 -> 49.2904; `place_polygon_by_side`, test
-    a_held_polygons_side_dragged_out_moves_with_the_pointer).
-  - rp20 (pg164-ell-trim, tx161-horizontal-mixed) waits in vibex9's slot on build x9build3 (predates the Mirror and side
-    fixes: `touch -c` the edited files before the next rb.sh). Rescore tx161-mirror and pg164-ipoly-drag-side next build.
+- 12-11 12:51 RESUME HERE (newest; the blocks below hold where this doesn't say).
+  - LANDED: pg164 ipoly-drag-side (464884d3ab), quadrants, Mirror empty click, the TX161 majority rule (now wrong).
+  - QUEUED eb7bf916a1 (skasm-mac): revert of text-once Horizontal + Construction button lit only when ALL of the
+    selection is construction (live2 tx161-majority-1211; points count) + Shift+click on a box line of a text box-picked
+    in part adds that line; my 12-11 rule "a curve along the baseline beats the text's box line" removed (s42 picks JFB,
+    the frame's bottom, live2's correction). Tests: scene 425, part-studio-ui 1144.
+  - rp21 (tx161-horizontal-mixed, tx161-mirror, pg164-ipoly-drag-side) waits in vibex9's slot; its build has the
+    Mirror + polygon fixes, not the TX161 ones. rp22 (tx161-horizontal-mixed, cq173-mixed-q) chained after it on a fresh
+    build (local task; if lost: build x9, run ~/tmp/skasm/rp22.sh).
   - WAITING on live2 (REQUESTS): OM204-MIRROR-GLYPH-CLICK (om204-mirror-across s39: our upright line's VERTICAL tile,
     20 px right, takes the (7,10) click; live reads 0 selected), LABEL-OVER-CURVE-PICK (om190-offset-delete-copy s38:
     live's click at the copy's midpoint picks the OFFSET 5 label, Delete removes it; ours picks the line by the s17 rule
