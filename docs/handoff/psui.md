@@ -32,20 +32,18 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE 12-11 04:45 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
-QUEUED 0ad72d09 (worktree psui, 7 commits): Mass "not coplanar", UI scripts skip `js`, edge dblclick, Esc cancels a
-fresh Derived, Escape keeps Show dimensions, hover-gaps tests, 5015e150 (pause out again: live2 psui-q-1211, the ~290 ms
-was CDP polling; lead corrected DECISIONS), 77f266d5 (Rectangle/Circle coincident glyph test). On landing: tell the lead
-(checkbox_labels can use Esc again); rerun hd569, hd579 x4, dc574, hs543-dblclick-edge.
-IN WORKTREE psui (uncommitted, tests running on the Mac via /root/psui-scratch/msa-test.sh; then commit + land.sh):
-- msa436 fixes: assembly_behaviors.rs toggle_measure drops selected instances (keeps entity picks' owners);
-  os_menu.rs: a single-character key (no ctrl/alt/cmd, not a page menu) on an open menu dismisses it and re-dispatches
-  the key (live two-instance-rows: `[` over a row's menu opens Measure); assembly_ui_state.rs: a selected connector's
-  row is not related, its "Mate features" folder is (mate-connector-face/-vertex s10). Tests
-  measure_opens_over_a_rows_menu_and_drops_the_selected_instances, a_selected_connector_relates_its_folder_not_its_row.
-- hover_matrix_tests.rs: a_sketch_with_no_tool_lights_a_hover_as_quick_as_the_part_studio (lead 04:4x: row 126's
-  270-300 ms is CDP polling too; live page clock 65-157 ms; ours min(5x avg pick, 250) as the Part Studio). Run it
-  (hx3-test.sh filter `as_quick`), then fix interaction-feel.md:126 Live/Ours from psui-q-1211.
+## RESUME HERE 12-11 04:55 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
+QUEUED 727a9560 (worktree psui, 9 commits, folds 0ad72d09): Mass "not coplanar", UI scripts skip `js`, edge dblclick,
+Esc cancels a fresh Derived, Escape keeps Show dimensions, hover-gaps tests, pause out (live2 psui-q-1211: CDP polling),
+Rectangle/Circle coincident glyph test, e54be64a (a sketch with no tool hovers as fast as the Part Studio: test; row 126
+fixed), ed121e19 (msa436: assembly Measure drops selected instances; a single-character key on an open menu dismisses
+it and re-dispatches, `[` over a row's menu opens Measure; a selected connector relates its Mate features folder, not
+its row). All tests green on the Mac. On landing: tell the lead (checkbox_labels can use Esc again); rerun hd569, hd579
+x4, dc574, hs543-dblclick-edge, msa436.
+IN WORKTREE psui (uncommitted): fields_feel_tests.rs a_pattern_dragged_past_zero_leaves_a_tabbed_toggle_focused (cp227
+drag-past-zero s31 at the replay's geometry; the older an_empty_drag_ test passes but didn't reproduce). Running on the
+Mac (/root/psui-scratch/cp-test.sh). Suspect: mod.rs on_viewport_event's press sets keyboard_left (not in
+cp227-debug.patch), and the std arc's ToolUp (std_manip_end -> focus_field_selected(primary)).
 msa436 left: cyl-cyl s7 / face-face-facing s7 = Max dist ties (live picks the least tied component; measure.rs max_row
 fits "faces: greatest" from msp372: two live sources disagree, ask before changing); edge-edge-parallel s3: our click
 at live's pixel (1291,720) on Part 2's edge (60,10,10) selects nothing (live JKt): needs a run with a pick log.
