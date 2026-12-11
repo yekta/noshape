@@ -27,7 +27,7 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
    landed in the Part Studio: invalid). Check cells.json rows0 starts "Assembly 1, Origin, Part 1 <1>" before comparing.
    hover-list r2 DONE: hlpost copy /root/live2-scratch/hl2-r2/hlpost.py asm -> live/asm/hover-list-1122/take-r2/cells.json:
    18/18 cells same row bg + viewport/list colours as 11-22 (a04 e5a322 vs e5a222); a06/a10 (selected row hovered) change
-   104 px #616467 vs 324 px #333333 (the row tooltip only; highlight identical). r3 running: same hlpost (sed hl2-r2 -> hl2-r3,
+   104 px #616467 vs 324 px #333333 (the row tooltip only). r3 DONE = r2 (take-r3/). ALL KITS AT 3 TAKES, lead told (16:1x).
    take-r3/) and compare. Then delete scratch docs (kit/docdel.js for docs.json hm; adrag-r2/r3 doc.json D), feel-doc take
    counts (hover-combined 1125 all groups, asm-hover-combined 1126, hover-list 1122, drag-feel 1122 -> 3 takes), report lead.
    drag-feel-1122: kit /root/live2-scratch/adrag-r2, adrag-r3 (new docs "live asm drag r2/r3" by mk.body.js; DELETE both
