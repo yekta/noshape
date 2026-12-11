@@ -1,19 +1,23 @@
 {
  "scenario": "boundary-surface-new-edit-reedit",
- "recorded": "2026-11-12T23:03:15.598Z",
+ "recorded": "2026-12-11T23:15:11.074Z",
  "app": {
   "name": "live",
-  "version": "web runtime ca5abdc1f92d5fa41125",
+  "version": "web runtime 4c2d0459d25659e861f8",
   "platform": "linux (Chrome over CDP, software GL)",
-  "recorder": "2026-11-10.5 0a4d2573 + live2 2026-11-12.1"
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-08.10"
  },
  "live": {
-  "document": "5337f675c06cff98a9e89387",
-  "workspace": "43a8565f5c2f4c8c1459dc4f",
-  "element": "80b8f97cffad65fc84276b48",
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "96663039d748842f7c25efc6",
+  "element": "f0effdc2f04f393e74cbbd7e",
   "start": "surfaces",
-  "startElement": "3d5cedcc69e71c0205b35a2a",
-  "runner": "live2 .nstate-uip-3.json"
+  "startElement": "a69274865dacecd735eefdb0",
+  "runner": "live2 .nstate-uip-4.json"
  },
  "start": {
   "focus": {
@@ -138,8 +142,16 @@
     }
    },
    "ok": true,
+   "ti": 29587,
+   "tmove": 29665,
+   "moves": 5,
+   "tdown": 31092,
    "at": [
     1133,
+    58
+   ],
+   "atExact": [
+    1132.515625,
     58
    ],
    "state": {
@@ -340,7 +352,9 @@
     },
     "measure": null
    },
-   "t": 36926
+   "t": 36264,
+   "te": 36264,
+   "shot": "boundary-surface-new-edit-reedit-s01.png"
   },
   {
    "step": 2,
@@ -349,6 +363,7 @@
     "until": "dialog"
    },
    "ok": true,
+   "ti": 36618,
    "state": {
     "focus": {
      "kind": "field",
@@ -547,7 +562,8 @@
     },
     "measure": null
    },
-   "t": 41593
+   "t": 41022,
+   "te": 41022
   },
   {
    "step": 3,
@@ -562,12 +578,20 @@
     }
    },
    "ok": true,
+   "ti": 41022,
+   "tmove": 41073,
+   "moves": 2,
    "hover": [
     "JGF"
    ],
+   "tdown": 43100,
    "at": [
     1127,
     521
+   ],
+   "atExact": [
+    1127.2424410270773,
+    521.4326720378622
    ],
    "state": {
     "focus": {
@@ -783,7 +807,9 @@
     },
     "measure": null
    },
-   "t": 46371
+   "t": 45323,
+   "te": 45323,
+   "shot": "boundary-surface-new-edit-reedit-s03.png"
   },
   {
    "step": 4,
@@ -798,16 +824,27 @@
     }
    },
    "ok": true,
+   "ti": 45623,
+   "tmove": 45678,
+   "moves": 2,
    "hover": [
     "JGB"
    ],
+   "tdown": 47283,
    "at": [
     1001,
     485
    ],
+   "atExact": [
+    1001.4421413448283,
+    485.1172536764957
+   ],
    "state": {
     "focus": {
-     "kind": "none"
+     "kind": "field",
+     "tag": "div",
+     "label": "V profiles",
+     "dialog": "Boundary surface 1"
     },
     "dialog": {
      "title": "Boundary surface 1",
@@ -1012,7 +1049,9 @@
     },
     "measure": null
    },
-   "t": 50434
+   "t": 49584,
+   "te": 49584,
+   "shot": "boundary-surface-new-edit-reedit-s04.png"
   },
   {
    "step": 5,
@@ -1021,9 +1060,13 @@
     "until": "regenerated"
    },
    "ok": true,
+   "ti": 49900,
    "state": {
     "focus": {
-     "kind": "none"
+     "kind": "field",
+     "tag": "div",
+     "label": "V profiles",
+     "dialog": "Boundary surface 1"
     },
     "dialog": {
      "title": "Boundary surface 1",
@@ -1228,7 +1271,8 @@
     },
     "measure": null
    },
-   "t": 55067
+   "t": 54346,
+   "te": 54346
   },
   {
    "step": 6,
@@ -1239,7 +1283,15 @@
     }
    },
    "ok": true,
+   "ti": 54346,
+   "tmove": 54468,
+   "moves": 2,
+   "tdown": 55990,
    "at": [
+    424,
+    93
+   ],
+   "atExact": [
     424,
     93
    ],
@@ -1364,7 +1416,9 @@
     },
     "measure": null
    },
-   "t": 57830
+   "t": 58021,
+   "te": 58021,
+   "shot": "boundary-surface-new-edit-reedit-s06.png"
   },
   {
    "step": 7,
@@ -1373,6 +1427,7 @@
     "until": "regenerated"
    },
    "ok": true,
+   "ti": 58261,
    "state": {
     "focus": {
      "kind": "none"
@@ -1494,7 +1549,8 @@
     },
     "measure": null
    },
-   "t": 62616
+   "t": 62664,
+   "te": 62664
   },
   {
    "step": 8,
@@ -1505,7 +1561,15 @@
     }
    },
    "ok": true,
+   "ti": 62664,
+   "tmove": 63010,
+   "moves": 3,
+   "tdown": 64996,
    "at": [
+    70,
+    443
+   ],
+   "atExact": [
     70,
     443
    ],
@@ -1732,7 +1796,9 @@
     },
     "measure": null
    },
-   "t": 66893
+   "t": 67357,
+   "te": 67357,
+   "shot": "boundary-surface-new-edit-reedit-s08.png"
   },
   {
    "step": 9,
@@ -1741,6 +1807,7 @@
     "until": "dialog"
    },
    "ok": true,
+   "ti": 67614,
    "state": {
     "focus": {
      "kind": "field",
@@ -1964,7 +2031,8 @@
     },
     "measure": null
    },
-   "t": 71498
+   "t": 72081,
+   "te": 72081
   },
   {
    "step": 10,
@@ -1975,9 +2043,17 @@
     }
    },
    "ok": true,
+   "ti": 72081,
+   "tmove": 72150,
+   "moves": 2,
+   "tdown": 73708,
    "at": [
     314,
-    271
+    275
+   ],
+   "atExact": [
+    313.7734375,
+    274.984375
    ],
    "state": {
     "focus": {
@@ -2222,7 +2298,9 @@
     },
     "measure": null
    },
-   "t": 74894
+   "t": 75823,
+   "te": 75823,
+   "shot": "boundary-surface-new-edit-reedit-s10.png"
   },
   {
    "step": 11,
@@ -2231,6 +2309,7 @@
     "until": "regenerated"
    },
    "ok": true,
+   "ti": 76141,
    "state": {
     "focus": {
      "kind": "field",
@@ -2474,7 +2553,8 @@
     },
     "measure": null
    },
-   "t": 79555
+   "t": 80750,
+   "te": 80750
   },
   {
    "step": 12,
@@ -2485,7 +2565,15 @@
     }
    },
    "ok": true,
+   "ti": 80750,
+   "tmove": 80866,
+   "moves": 2,
+   "tdown": 82494,
    "at": [
+    424,
+    93
+   ],
+   "atExact": [
     424,
     93
    ],
@@ -2610,7 +2698,9 @@
     },
     "measure": null
    },
-   "t": 82693
+   "t": 84586,
+   "te": 84586,
+   "shot": "boundary-surface-new-edit-reedit-s12.png"
   },
   {
    "step": 13,
@@ -2619,6 +2709,7 @@
     "until": "regenerated"
    },
    "ok": true,
+   "ti": 84843,
    "state": {
     "focus": {
      "kind": "none"
@@ -2740,7 +2831,8 @@
     },
     "measure": null
    },
-   "t": 87450
+   "t": 89260,
+   "te": 89260
   },
   {
    "step": 14,
@@ -2751,7 +2843,15 @@
     }
    },
    "ok": true,
+   "ti": 89260,
+   "tmove": 89608,
+   "moves": 3,
+   "tdown": 91180,
    "at": [
+    70,
+    443
+   ],
+   "atExact": [
     70,
     443
    ],
@@ -2992,7 +3092,9 @@
     },
     "measure": null
    },
-   "t": 92296
+   "t": 93448,
+   "te": 93448,
+   "shot": "boundary-surface-new-edit-reedit-s14.png"
   },
   {
    "step": 15,
@@ -3001,6 +3103,7 @@
     "until": "dialog"
    },
    "ok": true,
+   "ti": 93738,
    "state": {
     "focus": {
      "kind": "field",
@@ -3238,7 +3341,8 @@
     },
     "measure": null
    },
-   "t": 97244
+   "t": 98164,
+   "te": 98164
   },
   {
    "step": 16,
@@ -3247,16 +3351,18 @@
     "key": "Escape"
    },
    "ok": true,
+   "ti": 98164,
    "pointer": {
     "at": [
      70,
      443
     ],
     "hover": [
-     "FmO1xvlNceqcL8K_3"
+     "F0yY7sm28Mv16ED_3"
     ],
     "element": "span.os-list-item-name"
    },
+   "tdown": 98172,
    "state": {
     "focus": {
      "kind": "none"
@@ -3378,7 +3484,9 @@
     },
     "measure": null
    },
-   "t": 101329
+   "t": 101671,
+   "te": 101671,
+   "shot": "boundary-surface-new-edit-reedit-s16.png"
   },
   {
    "step": 17,
@@ -3387,6 +3495,7 @@
     "until": "regenerated"
    },
    "ok": true,
+   "ti": 101889,
    "state": {
     "focus": {
      "kind": "none"
@@ -3508,7 +3617,9 @@
     },
     "measure": null
    },
-   "t": 106006
+   "t": 106354,
+   "te": 106354
   }
- ]
+ ],
+ "t0_epoch_ms": 1797030881632
 }
