@@ -1682,11 +1682,20 @@ impl PartStudioView {
         // Live Onshape: the sketch's own plane (or face) is never
         // pre-highlighted while sketching on it, except a face for
         // Use, which projects its edges (qa5 CTX-USE).
-        let use_face = self.sketch.as_ref().is_some_and(|s| s.tool == Tool::Use) && matches!(r, Some(Reference::Face(_)));
-        // Live (live2 11-17 tools-planes): while a drawing tool is active no plane, face or region pre-highlights,
-        // before the first click and mid-shape alike; sketch entities, the origin and model edges / vertices do.
+        // With a drawing tool the sketch's imprinted piece of its own face lights as that face (live2 hover-gaps-1211:
+        // the face sketched on lights with the Line tool, its boundary #FFC685).
+        let drawing_tool = self.sketch.as_ref().is_some_and(|s| s.tool.draws());
+        let own_face = if drawing_tool { r.as_ref().and_then(|q| self.imprinted_face(q, cx)) } else { None };
+        if let Some(face) = own_face.clone() {
+            pick = self.built.as_ref().and_then(|b| b.picks.ids_for(&face).first().copied());
+            r = Some(face);
+        }
+        let use_face = (self.sketch.as_ref().is_some_and(|s| s.tool == Tool::Use) && matches!(r, Some(Reference::Face(_)))) || own_face.is_some();
+        // Live (live2 11-17 tools-planes): while a drawing tool is active no plane or region pre-highlights, before the
+        // first click and mid-shape alike; sketch entities, the origin, model edges / vertices and faces do (live2
+        // hover-gaps-1211: the face sketched on lights with the Line tool).
         let drawing = self.sketch.as_ref().is_some_and(|s| s.tool.draws())
-            && matches!(r, Some(Reference::Plane(_) | Reference::FeaturePlane(_) | Reference::ConstructionPlane { .. } | Reference::Face(_) | Reference::SketchRegion { .. }));
+            && matches!(r, Some(Reference::Plane(_) | Reference::FeaturePlane(_) | Reference::ConstructionPlane { .. } | Reference::SketchRegion { .. }));
         if drawing || (!use_face && r.as_ref().is_some_and(|r| self.is_own_sketch_plane(r, cx))) {
             if self.hover.take().is_some() {
                 self.refresh_scene(false, cx);
@@ -2734,7 +2743,7 @@ impl PartStudioView {
     }
 
     /// Whether `r` is the plane or face the edited sketch lies on (or a plane coincident with it).
-    fn is_own_sketch_plane(&self, r: &Reference, cx: &App) -> bool {
+    pub(super) fn is_own_sketch_plane(&self, r: &Reference, cx: &App) -> bool {
         let Some(ed) = self.sketch.as_ref() else { return false };
         let own = self.edit.as_ref().and_then(|e| e.dialog.read(cx).feature.params.query("sketchPlane").first().cloned());
         if own.as_ref() == Some(r) {

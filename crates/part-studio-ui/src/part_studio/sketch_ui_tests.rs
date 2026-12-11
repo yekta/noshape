@@ -10540,6 +10540,34 @@ fn use_inside_the_sketchs_own_face_uses_its_outline(cx: &mut TestAppContext) {
     assert_eq!((lines, message), (4, None), "{hovered}");
 }
 
+/// Live2 hover-gaps-1211 (sketch on the block's top, `l`): with the Line tool the face being sketched on lights under
+/// the pointer (#FFC685), as with no tool.
+#[gpui::test]
+fn the_line_tool_lights_the_face_being_sketched_on(cx: &mut TestAppContext) {
+    let Some(_gpu) = feel::gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view, _, _, _, _) = sketch_on_top_face(cx, "line-own-face", Tool::Line);
+    let c = block_centre(cx, &view);
+    let p = on_screen(cx, &view, c);
+    let top = cx.update(|cx| {
+        let v = view.read(cx);
+        let frame = v.sketch.as_ref().unwrap().frame;
+        let body = v.display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).unwrap();
+        body.face_refs.iter().find(|r| v.frame_of_ref(r).is_some_and(|f| (f.origin - frame.origin).dot(frame.normal).abs() < 1e-9 && f.normal.dot(frame.normal).abs() > 0.999)).expect("the top face").clone()
+    });
+    let pointer = feel::Pointer::new(cx, window, &view);
+    pointer.move_to(cx, &view, p + DVec2::new(0.0, 6.0));
+    pointer.move_to(cx, &view, p);
+    pointer.frames(cx, &view);
+    let (hover, raw) = cx.update(|cx| {
+        let v = view.read(cx);
+        let gpu = v.ui.sketch_gpu_hover;
+        let refs = gpu.map(|(g, r)| [g, r].map(|i| i.and_then(|i| v.built.as_ref()?.picks.get(i).map(|t| t.reference.clone()))));
+        (v.hover.clone(), format!("{refs:?}"))
+    });
+    assert_eq!(hover, Some(top), "the face under the pointer lit with the Line tool (picked {raw})");
+}
+
 /// Live of468-use-face: in a sketch on the block's top, a click inside the face selects it (the sketch's face, its
 /// imprinted piece: "FACE" of the Sketch); Use (u) then takes its 4 edges.
 #[gpui::test]

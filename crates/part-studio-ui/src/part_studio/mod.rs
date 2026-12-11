@@ -2262,7 +2262,8 @@ impl PartStudioView {
         let id = match id {
             // (A region the dialog holds lights nothing new: live hover-combined-1125 6-remove-CF, the pocket floor.)
             _ if on_cap => cap_near,
-            i if vp.read(cx).pointer_inside() && i.is_none_or(|i| self.built.as_ref().and_then(|b| b.picks.get(i)).is_some_and(|t| t.kind == PickKind::Face)) => match self.preview_region_under(vp.read(cx).pointer_position(), cx) {
+            // (The face sketched on, lit by a drawing tool, stays that face, not the sketch's region over it.)
+            i if vp.read(cx).pointer_inside() && i.is_none_or(|i| self.built.as_ref().and_then(|b| b.picks.get(i)).is_some_and(|t| t.kind == PickKind::Face && !self.is_own_sketch_plane(&t.reference, cx))) => match self.preview_region_under(vp.read(cx).pointer_position(), cx) {
                 Some(t) if self.edit.as_ref().is_some_and(|e| e.dialog.read(cx).selected_refs().contains(&t.reference)) => None,
                 Some(t) => self.built.as_ref().and_then(|b| b.picks.ids_for(&t.reference).first().copied()).or(i).or_else(|| self.before_face_under(vp.read(cx).pointer_position(), true, cx).and_then(|t| self.built.as_ref()?.picks.ids_for(&t.reference).first().copied())),
                 None => i,
