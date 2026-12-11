@@ -16256,3 +16256,45 @@ fn a_fillet_on_a_corner_drawn_onto_another_sketchs_point_is_picked(cx: &mut Test
     let (picked, message, radius) = cx.update(|cx| view.read(cx).sketch.as_ref().map(|s| (s.selection.clone(), s.message.clone(), s.fillet_radius)).unwrap());
     assert_eq!((picked.len(), message), (1, None), "the corner picked (radius {radius}, picked {picked:?}); Sketch 2: {entities:?}");
 }
+
+/// Live empty-query-1211 (ev1211-*-undo-redo): an empty field the feature's error asks for reads "error", active or not:
+/// a new sketch's Sketch plane, Boolean's Tools then (Subtract, Tools picked) its Targets, Shell's Faces to remove,
+/// Split's parts then (parts picked) its Entity to split with.
+#[gpui::test]
+fn an_empty_field_the_error_asks_for_reads_as_an_error(cx: &mut TestAppContext) {
+    use noshape_model::ParamValue;
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let cases: [(&str, Vec<(&str, ParamValue)>, &[(&str, bool, &str)]); 5] = [
+        ("sketch", vec![], &[("Sketch plane", true, "error")]),
+        ("booleanBodies", vec![], &[("Tools", true, "error")]),
+        ("booleanBodies", vec![("operationType", ParamValue::Enum("SUBTRACTION".into())), ("tools", ParamValue::Query(vec![]))], &[("Tools", true, "ok"), ("Targets", false, "error")]),
+        ("shell", vec![], &[("Faces to remove", true, "error")]),
+        ("splitPart", vec![("targets", ParamValue::Query(vec![]))], &[("Parts, surfaces, or curves to split", true, "ok"), ("Entity to split with", false, "error")]),
+    ];
+    let mut wrong = Vec::new();
+    for (k, (ty, set, want)) in cases.into_iter().enumerate() {
+        let (window, view) = part_studio_from(cx, &format!("empty-query-{k}"), Some(starts["block"].clone()));
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).built.is_some());
+        let part = cx.update(|cx| Reference::Body(view.read(cx).display.bodies[0].id.clone()));
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature(ty, w, cx))).unwrap();
+        draw(cx, window);
+        wait_until(cx, window, |cx| view.read(cx).edit.is_some() && !view.read(cx).ui_busy());
+        let dialog = cx.update(|cx| view.read(cx).edit.as_ref().unwrap().dialog.clone());
+        for (id, v) in set {
+            let v = if matches!(v, ParamValue::Query(_)) { ParamValue::Query(vec![part.clone()]) } else { v };
+            cx.update(|cx| dialog.update(cx, |d, cx| d.set_value(id, v, cx)));
+            draw(cx, window);
+            wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        }
+        draw(cx, window);
+        let state = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+        let got: Vec<(String, bool, String)> = state["dialog"]["fields"].as_array().into_iter().flatten().filter(|f| f["kind"] == "query")
+            .map(|f| (f["label"].as_str().unwrap_or("").to_string(), f["active"] == true, f["state"].as_str().unwrap_or("").to_string())).collect();
+        let want: Vec<(String, bool, String)> = want.iter().map(|(l, a, s)| (l.to_string(), *a, s.to_string())).collect();
+        if got != want {
+            wrong.push(format!("{ty} #{k}: ours {got:?}, live {want:?}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+

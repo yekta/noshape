@@ -2000,9 +2000,11 @@ impl FeatureDialog {
     /// The error a field shows: the feature's error when the regeneration
     /// names this parameter.
     pub fn field_error(&self, id: &str) -> Option<String> {
-        // Live (ui-parity sketch-circumscribed-polygon): a sketch without its plane is red but blames no field.
+        // Live (ui-parity sketch-circumscribed-polygon): a sketch's errors blame no field, but for an empty Sketch plane
+        // since the runtime of 12-11 19:2x (live empty-query-1211).
         if self.feature.type_id == "sketch" {
-            return None;
+            let empty_plane = id == "sketchPlane" && self.feature.params.query(id).is_empty();
+            return empty_plane.then(|| noshape_model::regen::features::sketch::NO_SKETCH_PLANE.to_string());
         }
         let (FeatureStatus::Error | FeatureStatus::Warning, msg) = self.status.as_ref()? else { return None };
         // Onshape marks the fields its error or warning names (std's faultyParameters), and no other (live tag-tool,
@@ -4134,6 +4136,8 @@ impl FeatureDialog {
                     // otherwise (dom/dialog-circular-pattern "Axis of pattern").
                     .when(empty, |d| d.pt(px(7.)).pb(px(4.)).text_size(px(12.)).line_height(px(13.)).text_color(gpui_kit::rgb(if active { 0x555555 } else { 0x666666 })))
                     .when(!empty, |d| d.pt(px(7.)).text_size(px(10.)).line_height(px(9.)).text_color(pal.text_muted))
+                    // Live empty-query-1211: an invalid field's label is red while it is active.
+                    .when(active && tip_error.is_some(), |d| d.text_color(pal.text_invalid))
                     .truncate()
                     .child(crate::ui::spec_text(s.label));
                 // Live (dom/dialog-fillet.txt): fields are 3 px in from the dialog
