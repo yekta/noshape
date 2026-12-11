@@ -4045,7 +4045,7 @@ impl AssemblyView {
                 }
                 // What is under the press, also before the pick buffer's hover caught up (a press right after the
                 // pointer got there: asm-drag-free-part).
-                let under = self.hover.clone().or_else(|| self.pick(self.viewport.read(cx).pick_under_pointer().flatten())).or_else(|| self.raycast(*position, &[], cx)).map(|t| self.coplanar_tie(t, *position, cx));
+                let under = self.hover.clone().or_else(|| self.pick(self.viewport.read(cx).pick_under_pointer().flatten())).or_else(|| self.raycast_reach(*position, cx)).map(|t| self.coplanar_tie(t, *position, cx));
                 // (Its click, when it doesn't drag, is on that too.)
                 if self.hover.is_none() {
                     self.hover = under.clone();

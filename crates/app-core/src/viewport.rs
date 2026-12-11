@@ -200,7 +200,7 @@ const PICK_HALF: i32 = 40;
 /// A click's failed pick is asked again this many times (one frame each) before the click goes to nothing.
 const CLICK_PICK_RETRIES: u32 = 30;
 /// Half the pick square around the pointer, CSS px (live's MOUSE_PICK_RADIUS_PX).
-const PICK_RADIUS: f64 = 5.0;
+pub const PICK_RADIUS: f64 = 5.0;
 
 /// The pick square's half size in device px: live's `_PX` rule, round(value × DPR) (5 at 1, 8 at 1.5, 10 at 2).
 /// Whether a vertex at `q` lights with the pointer at `local` (viewport px, `scale` device px a px): while the pointer's
@@ -228,7 +228,7 @@ pub const MANIP_REACH_ACROSS_PX: f64 = 14.0;
 /// How far an edge (picked at its drawn width) reaches while the pointer is over a face, CSS px: live mc-reach-1122 R4
 /// lights it 6 px straight across over its face, not 7 (a Ø8 boss's rim 7.26 px from the top's middle: the face, depth
 /// batch 1); from 5 over the background ([`pick_radius_px`]).
-const EDGE_OVER_FACE_REACH: f64 = 6.0;
+pub const EDGE_OVER_FACE_REACH: f64 = 6.0;
 
 /// How far an edge's projected line reaches over its face past the pick square, CSS px: live pk-occ-ps-ellipse-back
 /// takes the face with the top ellipse's line 6.31 px off.

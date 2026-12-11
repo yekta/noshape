@@ -826,3 +826,27 @@ fn live_1128(cx: &mut TestAppContext, name: &str) -> Matrix {
     matrix_at(cx, &path, &opened, |h| take_camera([20., 40., 5.], 0.11, h))
 }
 
+
+/// Live msa436-circle-edges s3: in pin-block-apart, Part 2's top circle clicked, then Part 1's hole rim at (5, 0, 20):
+/// the rim's edge is picked (Measure lists "Edge of Part 1 <1>"), not the top face or the hole's wall beside it; also
+/// when the click comes as the pointer gets there, its pick not back (the runner's clicks).
+/// (Live's 0.0697 mm/px, centred between the parts: its 1673 px view is wider than the 1200 px window.)
+#[gpui::test]
+fn a_holes_rim_clicked_picks_its_edge(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    for rest in [true, false] {
+        let m = matrix_of(cx, &format!("hole-rim-{rest}"), &named_start("pin-block-apart"), |h| take_camera([35., 0., 22.], 0.06966, h));
+        for (n, at) in [[65., 0., 30.], [5., 0., 20.]].into_iter().enumerate() {
+            let p = m.screen(cx, at);
+            if rest {
+                m.hover(cx, p);
+            } else {
+                let w = at_window(cx, &m.view, p);
+                gpui_kit::VisualTestContext::from_window(m.window, cx).simulate_mouse_move(w, None, Modifiers::default());
+            }
+            m.click_at(cx, p);
+            let picked = cx.update(|cx| m.view.read(cx).ui.entity_sel.iter().map(|(_, r)| matches!(r, noshape_model::reference::Reference::Edge(_))).collect::<Vec<_>>());
+            assert_eq!(picked, vec![true; n + 1], "pick {n} at {at:?} (resting first: {rest}) takes its edge");
+        }
+    }
+}

@@ -4137,6 +4137,44 @@ impl AssemblyView {
         self.raycast_hit(position, exclude, cx).map(|h| h.0)
     }
 
+    /// [`Self::raycast`] with an unhidden edge within its reach on screen taken over the face (6 px, 5 over the
+    /// background), as the pick buffer does: for a press that comes before the pointer's pick (live msa436-circle-edges
+    /// s3, a hole's rim).
+    pub(super) fn raycast_reach(&self, position: DVec2, cx: &App) -> Option<AsmPickTarget> {
+        let face = self.raycast(position, &[], cx);
+        let vp = self.viewport.read(cx);
+        let reach = if face.is_some() { crate::viewport::EDGE_OVER_FACE_REACH } else { crate::viewport::PICK_RADIUS };
+        // Whether nothing hides world point `e` (2 px of depth spare).
+        let seen = |e: DVec3| {
+            let Some(p) = vp.project(e) else { return false };
+            let (o, d) = vp.ray(p);
+            let t = (e - o).dot(d) / d.length_squared();
+            let (o1, d1) = vp.ray(p + DVec2::X);
+            let px = (o1 + d1 * t).distance(o + d * t);
+            self.raycast_hit(p, &[], cx).is_none_or(|(_, h)| (h - o).dot(d) / d.length_squared() >= t - 2.0 * px / d.length())
+        };
+        let mut best: Option<(f64, AsmPickTarget)> = None;
+        for (oi, occ) in self.result.occurrences.iter().enumerate() {
+            if occ.hidden || !matches!(occ.kind, BodyKind::Solid | BodyKind::Surface) || self.isolate.as_ref().is_some_and(|s| !noshape_model::assembly::occurrence_in(s, &occ.path)) {
+                continue;
+            }
+            for (line, r) in occ.mesh.edges.iter().zip(&occ.edge_refs) {
+                for w in line.windows(2) {
+                    let [a, b] = [w[0], w[1]].map(|q| occ.transform.transform_point3(DVec3::new(q[0] as f64, q[1] as f64, q[2] as f64)));
+                    let (Some(sa), Some(sb)) = (vp.project(a), vp.project(b)) else { continue };
+                    let ab = sb - sa;
+                    let s = if ab.length_squared() > 0.0 { ((position - sa).dot(ab) / ab.length_squared()).clamp(0.0, 1.0) } else { 0.0 };
+                    let off = position.distance(sa + ab * s);
+                    if off > reach || best.as_ref().is_some_and(|(o, _)| off >= *o) || !seen(a.lerp(b, s)) {
+                        continue;
+                    }
+                    best = Some((off, AsmPickTarget { path: occ.path.clone(), reference: r.clone(), kind: PickKind::Edge, occ: oi, anchor: None }));
+                }
+            }
+        }
+        best.map(|(_, t)| t).or(face)
+    }
+
     /// [`Self::raycast`] with the point hit.
     pub(super) fn raycast_hit(&self, position: DVec2, exclude: &[InstanceId], cx: &App) -> Option<(AsmPickTarget, DVec3)> {
         let (o, d) = self.viewport.read(cx).ray(position);
