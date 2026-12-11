@@ -28,7 +28,7 @@ Status: ✅ matches live, ✗ differs (finding #), ? not verified.
 | # | Step | Live | Ours | Status | Verified |
 |---|---|---|---|---|---|
 | 2.1 | **d** after closing the Auxiliary view with Esc | Dimension tool | **nothing**; later (after clicking the sheet) d works | ✅ D5 fixed: d starts Dimension at once | psui 11-01 (:102: Auxiliary view tool, Esc, d → Dimension active) |
-| 2.2 | Dimension: click an edge 7 px from its midpoint, place | ? (in the Part Studio live picks the midpoint near it, behaviours.md line 258) | picks the **midpoint** and waits for a second entity | ✅ D6: the edge is picked (= live asb (b)) | c38eb9cf (qa 10:52, pass 24 row below) |
+| 2.2 | Dimension: click an edge 7 px from its midpoint, place | the whole edge highlights, no midpoint marker (0/3/7/12 px); a click at 0, 7 or 40 px picks the edge and the next click places its length dimension ".984", no second-pick wait; Shift changes nothing (behaviours "asb (b)", 10-21) | picks the **midpoint** and waits for a second entity | ✅ D6: the edge is picked (= live asb (b)) | c38eb9cf (qa 10:52, pass 24 row below) |
 | 2.3 | Click the edge away from the midpoint, place | "100" | "100"; tool stays | ✅ | 0.4.10+ / daf1f50c 10-27 (asm5 Assembly 1 › Create Drawing) ("60") |
 | 2.4 | Circle in the top view, place | Ø10 with leader | same | ✅ | 0.4.10+ / daf1f50c 10-27 (asm5 Assembly 1 › Create Drawing) (Ø10 with leader) |
 | 2.5 | Datum on an edge | filled triangle + leader + framed "A" | same; next label "B" | ✅ | 0.4.10+ / daf1f50c 10-27 (asm5 Assembly 1 › Create Drawing) (A then B) |

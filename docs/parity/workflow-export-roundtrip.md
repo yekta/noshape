@@ -16,7 +16,7 @@ Status: ✅ exact / expected, ✗ broken, ? live comparison pending.
 | 3MF | 78273 B | mesh 67196.546674, 1 face | ✅ (mesh) | v0.4.12 CLI 10-28 (qa 10:48, bin/roundtrip_qa.py, source bracket 67643.716875 / 18 faces: .3mf 42970 B → mesh 67646.765079, 1 face) |
 | **Rhino (.3dm)** | – | **export_failed "unsupported: Rhino export needs openNURBS: build with OPENNURBS_ROOT"** (Onshape exports Rhino; live G-series has .3dm imports) | ✗ **EXP1** (kern / packaging: the shipped build must include it) |  |
 | **OBJ** | 45214 B | **import fails: "i/o error: could not read mesh file …bracket.obj"** (our own OBJ export can't be read back) | ✗ **EXP2** (kern) |  |
-| STL (CLI defaults) | 47284 B | 6.7e-05 mm³: the export defaults to **metres**, the import to **mm** | ? (live: UI export dialog Units sticky "Meter", REST always metres; UI import Units defaults to the document units, so Onshape behaves the same way. Check that our UI export dialog defaults/stickiness match) |  |
+| STL (CLI defaults) | 47284 B | 6.7e-05 mm³: the export defaults to **metres**, the import to **mm** | ✅ live: the Export dialog opens with the account's last export settings, Units included (behaviours "Depth batch 44", 11-30; REST always metres; UI import Units = the document units); ours remembers them the same way (SolidExportPrefs, part-studio-ui export.rs) |  |
 
 ## Re-run on integration 5d28447 (2026-10-21 17:05–17:20, /tmp/qa5/noshape-1659 = /root/target-lead/debug/noshape 16:59; no CLI built from 5d28447 yet, so CLI-only geometry rows stay on the 14:36 CLI result)
 
