@@ -11,6 +11,9 @@ RESUME HERE (12-11 16:2x) ORDER (lead): (a) land PIPE G1 from worktree core-g1 (
  target's vertices), the tool's two contact faces = trimmed pieces of the target's own surfaces, only the blend face
  lofted; then bool's Boolean takes the cut. Also mine: props_volume estimates 0.9 s / 0.6 s, op_unify 0.27 s,
  face_project_point 0.19 s (bool's profiles vibex9 ~/tmp/bool/rec4/<model>.prof). Tell bool when britatap goes through.
+ A/B DONE (ab.out): ONE FLIP: c2-surf-workshop-manualblend "Boundary surface 1" 6 parts / 2 faces vs live 5 (the same
+ split TMPDBG_NATIVE gave); bridging 17467 -> 17404 (already a mismatch); all else identical, 295 -> 294/356. Shown to
+ the lead. Next: rerun without by_length's B-spline exception (tangent-plane fades + Gregory only); land if no flip.
  (c) then the cross-derivative time-box (rest of the day it's started), then singularities.
  LIVE'S RULE FOUND (tw/quintic.py): live's pipe faces are a QUINTIC Hermite Coons patch of their own boundary data
  (values, first and second cross derivatives): Top within 0.010 mm (cubic Coons 0.16), Bottom 0.12 (cubic 0.86). Ours =
