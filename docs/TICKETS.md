@@ -13,14 +13,13 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 
 ## bool 12-10 20:44: the Shell stack's disc-with-a-boss Shell is 177 faces on CI's macOS / Windows, 28 on Linux and ymini; owner bool (lead 12-10)
 - [ ] P1 **SHELL-DISC-BOSS-CI-MAC-WIN (bool)**: e2e shell_of_a_disc_with_a_boss_and_a_block_fills_its_corners_on_both_booleans
-  (sweep seed 117), the Shell stack's version (live: 4278.1381 mm3, 28 faces). ci.yml's Test jobs check out the tag
-  last-green, not the run's head: runs 48579870158 and 48616920993 tested 483c8db8 and 53758f97 (both hold the stack, not
-  its revert) and got 177 faces at 4278.1375 mm3 (walls unmerged) on the OCCT path on macOS and Windows (our path: mac 28,
-  Windows 177); run 48547127931 (green) tested 319a8303, before the stack. Linux CI and ymini (the stack at 996feeb8a4)
-  give 28. A platform difference between CI's runners and ymini (OCCT build, compiler, env): find it on a CI runner. The
-  re-land stack (bool-reland) marks the test T2 with this ticket; fix it, then move it back to T1.
-
-## psui 12-10 17:20: a face merged by a later feature names it in its history (live rv565-set-block s21); owner core (lead 12-10)
+  (sweep seed 117), the Shell stack's version (live: 4278.1381 mm3, 28 faces), gave 177 faces at 4278.1375 mm3 on
+  macOS and Windows CI. Cause: their builds (as the release's) have no fused multiply-adds (-ffp-contract=off, MSVC
+  alike); there OCCT's unify of the slabs' 186 pieces left a seam edge of the r 4.05 fillet cylinder in 3 faces
+  (invalid), and Shell kept the unmerged pieces. Fix e1043d5d89 (queued in 48ffe92f): an invalid unify is healed
+  (ShapeFix) and unified again, kept when valid at the same volume. CI 48652151485 on it green on all three, each Test
+  job checked out e1043d5d89. (The red runs 48579870158 / 48616920993 were scheduled: those test tag last-green, a
+  dispatch tests its own sha.) Close when 48ffe92f lands.
 - [ ] P2 **MERGED-FACE-HISTORY (core)**: block, then an Add Extrude 17 mm off its top: the front face (Extrude 1's side and
   Extrude 2's, merged; ours merges too, 6 faces, Extrude 1's name) picked into Revolve's field lights Extrude 1 AND Extrude 2
   in live; ours lights Extrude 1 only. Lead's ruling: a face merged by a later feature keeps its creator and adds the merging
