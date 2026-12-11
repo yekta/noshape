@@ -1086,6 +1086,28 @@ combined states"):
 | a hidden instance: its list row hovered; the place it was hovered | the row hover outlines it #f0d090 at its place, no fill; the empty place: nothing (live asm-hover-combined-1126 (6)) | the place: nothing (same test); the row outlines it in the hover colour at its place, no fill, not picked (`a_hidden_instances_hovered_row_outlines_it`) | = |
 | exploded view being edited, a face hovered; the stepped part's face hovered | before a step: outline #ffc685; after a step the moved part stays selected, its face hover shows nothing, a background click keeps it, Esc ends the edit (live asm-hover-combined-1126 (7)) | faces light as outside it; a clicked instance's triad at the click takes the hover (`combined_hover_while_editing_an_exploded_view`); after a step the instance stays selected, its face hovered lights nothing, an empty click keeps it, another instance lights (`after_an_explode_step_its_instance_stays_selected_and_unlit_under_the_pointer`) | = (the #ffc685 outline before a step to compare) |
 
+Measure open, Extrude's field, sketch tools (live2 12-11 03:0x, live/psui/hover-gaps-1211/; block 40×30×10; lit = after the pointer
+arrives along a 6 px-step walk; ours not scored yet):
+
+| Cell | Live | Ours | Status |
+|---|---|---|---|
+| Measure, edge hovered (off its midpoint) | edge band #FFC685 within a frame, as in the Part Studio | not scored | open |
+| Measure, face hovered | face boundary #FFC685, no fill | not scored | open |
+| Measure, vertex hovered | 11×12 light-orange disc | not scored | open |
+| Measure, edge midpoint hovered | an 11×11 point disc (centre #FFD8AC), no edge band | not scored | open |
+| Measure, picked edge hovered | = picked | not scored | open |
+| Measure, face / edge / vertex hovered, an edge picked | face boundary / edge band #FFC685 / disc; the pick stays #FCAC24. An edge or vertex lights ~270–290 ms after arrival (an empty Measure: ≤30 ms) | not scored | open |
+| Extrude field, edge hovered | the edge's face lights (boundary #FFC685), no edge band | not scored | open |
+| Extrude field, vertex hovered | a face of the vertex lights (boundary) | not scored | open |
+| Extrude field, picked face hovered | = picked | not scored | open |
+| Extrude field, another face / an edge hovered, the top face picked | that face's boundary #FFC685 (an edge: its face); the pick stays #FFA90A | not scored | open |
+| Extrude field, any hover | lights ~290–310 ms after arrival (6 / 6) | not scored | open |
+| Sketch, Line tool idle, sketch line hovered (off its midpoint) | no line highlight: an 11×11 light-orange disc at the pointer, the blue line through it | not scored | open |
+| Sketch, Line tool / no tool, model edge hovered | edge band #FFC685, the same with and without the tool | not scored | open |
+| Sketch, Line tool, the face being sketched on hovered | the face lights (#FFC685) | not scored | open |
+| Sketch, `r` pressed with a line selected | the selection is cleared when the tool starts | not scored | open |
+| Sketch, Rectangle / Circle tool, line / model edge / line midpoint hovered | the entity lit, plus a ~47×45 px grey (#A4B0B8 / #C0D4E0) element below-right of the pointer; no midpoint square for the Circle tool | not scored | open |
+
 ## Captures 11-17 / 11-18 (audit: one row per feel finding)
 
 Every feel finding recorded in onshape-research/live/behaviours.md on 11-17 and 11-18 for the Part Studio, with the
