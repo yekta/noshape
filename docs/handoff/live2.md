@@ -4,14 +4,15 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NEXT (state 21:04 UTC 12-11; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
-00. NEXT: more everyday-sketch seeds (not yet: circular/linear sketch pattern, construction toggle with undo/redo,
-   centre-point arc, spline point drag, Equal on two circles with undo/redo, Coincident point-on-curve).
-   Gen template /root/live2-scratch/l24/sk6/gen6.py (START/line/circ/TY/UR helpers); analysis l24/tile/an.py <seed..>.
-   DONE 21:04: 6 seeds ev1211-{sketch-fillet-corner,circle-diameter-dim,tangent-arc-from-line,midpoint-constraint,
-   circle-rim-drag}-undo-redo landed (86f48a16), ev1211-sketch-mirror-undo-redo queued 51615dbf. Sketch Mirror: first
-   click = mirror line (a plane click takes its trace), then each entity click mirrors at once (+SYMMETRIC).
-   Fillet's typed radius is its own undo step. Pick circles on an exact rim point (r read from state), not a rounded one.
+## NEXT (state 21:53 UTC 12-11; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
+00. NEXT: more everyday-sketch seeds (not yet: sketch linear/circular pattern: the tool activates and takes the selection,
+   but no DOM panel and no pattern on Enter or drag (probes ev1211-zprobe-pattern-dom{,2}, l24/pat), so the gesture is
+   unknown; spline through-point drag: the drag at (15,15) changed nothing (seed dropped)). Gens l24/sk6/gen6/7/8.py; an.py.
+   DONE 21:53: ev1211-{equal-two-circles,construction-toggle,centre-point-arc,coincident-point-on-circle,tangent-line-circle,
+   perpendicular-two-lines}-undo-redo queued (lane runs 21:3x-22:0x). Earlier: 6 sketch seeds 86f48a16 + mirror 51615dbf.
+   lead 21:0x DONE: empty-query look -> live/psui/empty-query-1211.md (an invalid active field now has a red label, (170,37,45);
+   only Sketch plane newly invalid; Tools/Faces to remove/Extrude faces were "error" since 12-08 with no look change); lead told.
+   lead DONE: dc570-block/plate retaken (repo seeds had no js; live outs re-recorded) landed 2a725e8c98.
 0. lead 20:3x TILE TASK DONE 20:45: 13 seeds ev1211-tile-* queued 3a85debc (gen l24/tile/gen4.py+gen5.py, live.py = about texts);
    table live/skasm/everyday-sketch-1211/tile-1211.md. Pick box = drawn 20x19 tile + 5 px each side; tile beats line/point
    under it with no tool, Trim, Offset (click selects it, no trim/offset), Line (lights, click starts nothing); tile drag
