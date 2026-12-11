@@ -4,11 +4,14 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NEXT (state 20:45 UTC 12-11; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
-00. NEXT (lead 20:3x "then"): more everyday-sketch seeds of my choice (ideas: sketch fillet/chamfer corner + undo/redo,
-   mirror in sketch, circular sketch pattern, construction toggle q, dimension edit by double-click on a diameter,
-   spline drag, rectangle centre point). Template /root/live2-scratch/l24/tile/gen4.py (START/line/UR helpers);
-   analysis l24/tile/an.py <seed..> (per-step geometry/constraints + tile colours), ft.py (tiles in a shot).
+## NEXT (state 21:04 UTC 12-11; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
+00. NEXT: more everyday-sketch seeds (not yet: circular/linear sketch pattern, construction toggle with undo/redo,
+   centre-point arc, spline point drag, Equal on two circles with undo/redo, Coincident point-on-curve).
+   Gen template /root/live2-scratch/l24/sk6/gen6.py (START/line/circ/TY/UR helpers); analysis l24/tile/an.py <seed..>.
+   DONE 21:04: 6 seeds ev1211-{sketch-fillet-corner,circle-diameter-dim,tangent-arc-from-line,midpoint-constraint,
+   circle-rim-drag}-undo-redo landed (86f48a16), ev1211-sketch-mirror-undo-redo queued 51615dbf. Sketch Mirror: first
+   click = mirror line (a plane click takes its trace), then each entity click mirrors at once (+SYMMETRIC).
+   Fillet's typed radius is its own undo step. Pick circles on an exact rim point (r read from state), not a rounded one.
 0. lead 20:3x TILE TASK DONE 20:45: 13 seeds ev1211-tile-* queued 3a85debc (gen l24/tile/gen4.py+gen5.py, live.py = about texts);
    table live/skasm/everyday-sketch-1211/tile-1211.md. Pick box = drawn 20x19 tile + 5 px each side; tile beats line/point
    under it with no tool, Trim, Offset (click selects it, no trim/offset), Line (lights, click starts nothing); tile drag
