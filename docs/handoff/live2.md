@@ -4,14 +4,19 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NEXT (state 15:0x UTC 12-11; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
+## NEXT (state 15:3x UTC 12-11; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
 00000. lead 14:0x (state 15:0x): (a) DONE + bool/lead told: bool declines timed (live/bool/declines-1211/LIVE.md; kit
    l24/dec1211, rtg.mjs with featureIds named from parity features.json). (b) interaction-feel hover x selection >= 3 takes:
    batches 1-5 + sketch + inference + Dimension tool + sketch-feel DONE, landed 14289e0bf4, index live/psui/hover-matrix-1211
    (kit l24/hm1211: hm.tpl + gen*.py; block start is 40x30x10). Running: hx1211-{sk,meas2,dlg}-r2 (lane 2) / -r3 (lane 4)
    (crops hx1211-r2-*, -r3-*; compare with live/psui/hover-gaps-1211 an.py), then add their take count to the feel doc.
-   NEXT: rebuild kits for hover-combined-1125 (kit l24/kit hc1.b.js, DOCS.hm deleted), asm-hover-combined-1126,
-   asm/hover-list-1122, asm/drag-feel-1122 (scratch docs deleted) and take 2 more each.
+   hover-gaps DONE at 3 takes, landed a378ce0a69; lead told (decision asked: Measure midpoint 1/3 disc, 2/3 band+marker).
+   RUNNING (state 15:3x): hc1211-r2-r3 on lane 2 (unit live2-hc-l2; l24/hm1211/gen_hc.py = hover-combined-1125 cells 1-5 on
+   block 40x30x10: field N/picked, Parts-list part then Fillet, sketch on the top face drawn by world clicks). Analyse:
+   out/hc1211-r2-r3.json cells + crops hm1211-r2-hc*/r3-hc* vs live/psui/hover-combined-1125/index.md table (nf/warm counts).
+   NEXT: hover-combined groups 6-7 (Extrude New/Remove preview, Shell/Fillet reopened), asm-hover-combined-1126,
+   asm/hover-list-1122, asm/drag-feel-1122 (scratch docs deleted: rebuild with the hm kit) and take 2 more each;
+   then add their take counts to interaction-feel.md (docs-only land).
 000000. QUEUE (lead 03:5x), state 04:42:
    (0) BK471-DIM-PLACE WITHDRAWN by skasm (fixed on main); units stopped; partial table live/skasm/dim-place-region-1211 + REQUESTS Done.
    (1) psui answers DONE + reported (live/psui/psui-q-1211). Seeds DONE: 41 fields-* remembered seeds committed 08a8bb6d7b, queued.
