@@ -1109,6 +1109,20 @@ fn a_fuzz_shell_live_refuses_fails() {
     assert!(shell_solid(&s, &[s.faces()[5].clone()], 0.025, ShellSide::Inside, ShellMethod::Auto).is_err());
 }
 
+/// Bool sweep seed 1420: two fused cylinders, hollowed 2.3622 mm outward. Unify threw on the cylinders put on one
+/// frame; the shell is built from the unframed fuse, as OCCT's offset builds it (21824.262 mm³, 12 faces).
+#[test]
+fn two_fused_cylinders_hollowed_outward_shell() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell");
+    let s = read_brep(&dir.join("sweep-1420-input.brep")).unwrap();
+    set_working_scale(1000.0).unwrap();
+    let r = shell_solid(&s, &[], 0.0023622, ShellSide::Outside, ShellMethod::Auto).expect("the hollow").shape;
+    assert!(r.is_valid());
+    let v = vol(&r) * 1e9;
+    assert!((v - 21824.262).abs() < 0.01, "{v} mm³");
+    assert_eq!(r.count(ShapeType::Face), 12);
+}
+
 /// shell-hang's Shell 3 (live 1761: 177929.974087 mm³, 42 faces, one shell, no face meeting itself).
 #[test]
 #[ignore = "T2: probe"]

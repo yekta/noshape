@@ -12609,11 +12609,27 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
     const bool opposite =
       which == QuickWhich::Either && !pocket && rust_boolean_on() && opposite_axis_cylinders(r) && valid_solid(r);
     HHist framed;
+    const TopoDS_Shape unframed = r;
     r = cylinders_on_one_frame(r, solid, framed);
     ShapeUpgrade_UnifySameDomain usd(r, true, true, false);
     usd.SetLinearTolerance(1e-7);
     usd.SetAngularTolerance(1e-10);
-    usd.Build();
+    try
+    {
+      usd.Build();
+    }
+    catch (const Standard_Failure& e)
+    {
+      // (Unify threw on the cylinders put on one frame: sweep seed 1420's two fused cylinders, shelled hollow.)
+      if (framed.IsNull())
+        throw;
+      if (dbg)
+        std::fprintf(stderr, "slabs: unify threw on the framed cylinders (%s): unframed\n", e.GetMessageString());
+      framed = HHist();
+      r      = unframed;
+      usd.Initialize(r, true, true, false);
+      usd.Build();
+    }
     hs = usd.History();
     if (!framed.IsNull())
     {
