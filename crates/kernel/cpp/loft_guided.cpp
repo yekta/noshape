@@ -2218,8 +2218,9 @@ std::unique_ptr<OcShape> loft_guided_open(const OcShapeList& profiles, const OcS
 // start derivative onto the normal at the guides' own (blended by W); a guide with a condition then takes that term's
 // turn off its side: psi(v) h(u) P'(end), h the cubic Hermite of that side, psi = phi with C1 caps to rest over
 // v in [0, 1/32] and [7/8, 1]. (Live's three variants within 0.2 mm; live adds a small slope along the normal of a rule
-// not known.)
-std::unique_ptr<OcShape> loft_to_point(const OcShape& profile, P3 apex, const OcShapeList& guides, P3 start_normal,
+// not known.) Match curvature adds chi(v) K(u), chi = v^2 (1 - v)^3 / 2, K bending the start as the adjacent face.
+// (Live's face is quintic, 0.29% more area.)
+std::unique_ptr<OcShape> loft_to_point(const OcShape& profile, P3 apex, const OcShapeList& guides, P3 start_normal, bool curvature,
                                        const OcShapeList& start_faces, rust::Slice<const bool> guide_conditions)
 {
   if (guides.items.size() != 2 || guide_conditions.size() != 2)
@@ -2295,6 +2296,34 @@ std::unique_ptr<OcShape> loft_to_point(const OcShape& profile, P3 apex, const Oc
     }
     return nf;
   };
+  // Match curvature: the unit normal of the adjacent face nearest p and the normal acceleration of a curve on it leaving
+  // p with velocity d (C'' . N = II(d, d)).
+  auto face_bend = [&](const gp_Pnt& p, const gp_Vec& d, gp_Vec& nf) {
+    double best = 1e300, bend = 0;
+    nf = gp_Vec(0, 0, 0);
+    for (const Handle(Geom_Surface)& f : faces)
+    {
+      GeomAPI_ProjectPointOnSurf pr(p, f);
+      if (!pr.IsDone() || pr.NbPoints() == 0 || pr.LowerDistance() >= best)
+        continue;
+      double u, v;
+      pr.LowerDistanceParameters(u, v);
+      gp_Pnt q;
+      gp_Vec su, sv, suu, svv, suv;
+      f->D2(u, v, q, su, sv, suu, svv, suv);
+      const gp_Vec c = su.Crossed(sv);
+      if (c.Magnitude() < 1e-12)
+        continue;
+      const double e = su.Dot(su), m = su.Dot(sv), g = sv.Dot(sv), det = e * g - m * m;
+      if (std::abs(det) < 1e-30)
+        continue;
+      const double x = d.Dot(su), y = d.Dot(sv), a = (g * x - m * y) / det, b = (e * y - m * x) / det;
+      best = pr.LowerDistance();
+      nf   = c.Normalized();
+      bend = nf.Dot(suu * (a * a) + suv * (2 * a * b) + svv * (b * b));
+    }
+    return bend;
+  };
   const gp_Vec g0 = G[0].d1(0), g1 = G[1].d1(0), dp0 = P.d1(0), dp1 = P.d1(1);
   auto W   = [](double u) { return u * u * (3 - 2 * u); };
   auto phi = [](double v) { return v * (1 - v) * (1 - v / 2); };
@@ -2312,6 +2341,7 @@ std::unique_ptr<OcShape> loft_to_point(const OcShape& profile, P3 apex, const Oc
   };
   const int NU = 48, NV = 64;
   std::vector<std::vector<gp_Pnt>> grid(NU + 1, std::vector<gp_Pnt>(NV + 1));
+  std::vector<gp_XYZ>              K(NU + 1, gp_XYZ(0, 0, 0));
   for (int i = 0; i <= NU; ++i)
   {
     const double u = (double)i / NU, w = W(u);
@@ -2333,11 +2363,32 @@ std::unique_ptr<OcShape> loft_to_point(const OcShape& profile, P3 apex, const Oc
       side += dp0.XYZ() * (u * (1 - u) * (1 - u));
     if ((normal || match) && cond[1])
       side += dp1.XYZ() * (u * u * (u - 1));
+    auto at = [&](double v) { return G[0].at(v).XYZ() * (1 - w) + G[1].at(v).XYZ() * w + d * (1 - v) + T * phi(v) - side * psi(v); };
+    // Match curvature: the second derivative's part along the face normal at the start made the face's own,
+    // through chi(v) = v^2 (1 - v)^3 / 2 (live's quintic face).
+    if (curvature && match)
+    {
+      const double h = 1e-4;
+      // (Measured with phi for psi: psi's cap at the start is a local turn, not the face's bend.)
+      auto         un = [&](double v) { return at(v) + side * (psi(v) - phi(v)); };
+      const gp_XYZ p0 = un(0), p1 = un(h), p2 = un(2 * h);
+      const gp_Vec sv((p1 * 4 - p0 * 3 - p2) / (2 * h)), svv((p0 - p1 * 2 + p2) / (h * h));
+      gp_Vec       nf;
+      const double want = face_bend(gp_Pnt(p0), sv, nf);
+      K[i] = (nf * (want - nf.Dot(svv))).XYZ();
+    }
+    for (int j = 0; j <= NV; ++j)
+      grid[i][j] = gp_Pnt(at((double)j / NV));
+  }
+  // The guides kept: the term faded off them as the profile's ends are (W).
+  for (int i = 0; i <= NU; ++i)
+  {
+    const double w = W((double)i / NU);
+    const gp_XYZ k = K[i] - K[0] * (1 - w) - K[NU] * w;
     for (int j = 0; j <= NV; ++j)
     {
       const double v = (double)j / NV;
-      const gp_XYZ s = G[0].at(v).XYZ() * (1 - w) + G[1].at(v).XYZ() * w + d * (1 - v) + T * phi(v) - side * psi(v);
-      grid[i][j] = gp_Pnt(s);
+      grid[i][j].ChangeCoord() += k * (0.5 * v * v * (1 - v) * (1 - v) * (1 - v));
     }
   }
   return wrap(simplest_face(grid, 1e-6 * (1 + std::sqrt(box.SquareExtent()))));

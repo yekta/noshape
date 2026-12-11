@@ -1521,12 +1521,9 @@ pub fn loft(ev: &mut EvalCtx) -> FResult<()> {
             if let Some(start_normal) = start_normal
                 && each.len() == 2
             {
-                if matches!(start, k::LoftEnd::Match(_, true)) {
-                    ev.warnings.push("Match curvature conditions to a point are applied as Match tangent".into());
-                }
                 let apex = to.shape.vertex_point()?;
                 let (wires, conditions): (Vec<Shape>, Vec<bool>) = each.into_iter().unzip();
-                let shape = k::loft_to_point(&from.shape, apex, &wires, start_normal.copied(), &start_faces, &conditions).map_err(guided_error)?;
+                let shape = k::loft_to_point(&from.shape, apex, &wires, start_normal.copied(), &start_faces, &conditions, matches!(start, k::LoftEnd::Match(_, true))).map_err(guided_error)?;
                 let names = name_new(ev, &shape);
                 return super::bshared::surface_result(ev, NamedShape::new(shape, names));
             }
