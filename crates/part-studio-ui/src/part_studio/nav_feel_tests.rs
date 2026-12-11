@@ -66,6 +66,7 @@ impl Nav {
 
     /// Lets the camera come to rest: an animation, arrow steps, held drag moves (real time: the viewport animates on
     /// the clock).
+    #[track_caller]
     fn settle(&self, cx: &mut TestAppContext) {
         let t = std::time::Instant::now();
         while cx.update(|cx| self.vp.read(cx).camera_moving()) && waiting(t) {
@@ -76,11 +77,30 @@ impl Nav {
         draw(cx, self.window);
     }
 
+    /// Mid-drag, the button held: lets the camera come to rest, or stop changing. Moves held for the rotate centre wait
+    /// for a depth sample the test GPU may never give (Linux), and only another move or the release lets them go.
+    #[track_caller]
+    fn settle_held(&self, cx: &mut TestAppContext) {
+        let t = std::time::Instant::now();
+        let mut last = self.cam(cx);
+        while cx.update(|cx| self.vp.read(cx).camera_moving()) && waiting(t) {
+            self.tick(20);
+            std::thread::sleep(std::time::Duration::from_millis(5));
+            draw(cx, self.window);
+            let now = self.cam(cx);
+            if now == last {
+                break;
+            }
+            last = now;
+        }
+    }
+
     fn tick(&self, ms: u64) {
         self.clock.set(self.clock.get() + std::time::Duration::from_millis(ms));
     }
 
     /// Starts from the isometric view, fitted.
+    #[track_caller]
     fn reset(&self, cx: &mut TestAppContext) {
         self.settle(cx);
         cx.update(|cx| self.vp.update(cx, |v, cx| v.animate_to_view(noshape_render::StandardView::Isometric, cx)));
@@ -95,6 +115,7 @@ impl Nav {
     }
 
     /// A drag with `button` from `from` by `by` in 5 px steps, `m` held.
+    #[track_caller]
     fn drag(&self, cx: &mut TestAppContext, button: MouseButton, from: DVec2, by: DVec2, m: Modifiers) {
         let p0 = self.at(cx, from);
         self.event(cx, MouseMoveEvent { position: p0, pressed_button: None, modifiers: m });
@@ -318,7 +339,7 @@ fn rows() -> Vec<Row> {
             for k in 1..=10 {
                 mv(n, cx, c + DVec2::new(5. * k as f64, 0.), NONE);
             }
-            n.settle(cx);
+            n.settle_held(cx);
             let rotated = n.cam(cx);
             let w = n.under(cx, c + DVec2::new(50., 0.));
             for k in 1..=10 {
