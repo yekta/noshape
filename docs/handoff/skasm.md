@@ -22,7 +22,8 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
     is VERTICAL with a new point there (QUADRANT); ours aligns with the centre. Build it like woken_mids
     (sketch_mode.rs WOKEN_MIDS / link_woken_mids): woken quadrants, stand-in ids, a point + Quadrant on the click.
     pg164-ell-drag-rim (live 25.0857 / ours 24.9917, 0.4%) parked: pointer mapping, no rule found.
-    tx161 s43 still waits on live2 (TX161-MIXED-CONSTRUCTION-BUTTON).
+    TX161 (a)+(b) QUEUED 8ed7af20 (stack folds c1038d9a): box-picked text sides keep Construction shown with a solid
+    line added. (c) click on text + shift-click line, (d) construction line + box text: wait for live2's retakes.
 - 12-11 09:46 RESUME HERE (the blocks below hold where this doesn't say).
   - LANDED ad04dd95a1 (+dd1c325705, 109fed4cc7): cd463 drag, sc183 arc row, paste white-click ends Transform. Docs b9f2d0c9ee:
     DEPTH-1429 + DEPTH-2234 CLOSED; cp465 x2 + ar466 match (qa 12-10 run). vibex9 binary rebuilt 09:4x from main 07b0278ee8.
