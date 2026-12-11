@@ -16821,7 +16821,8 @@ OpOut op_coons_held(const OcShapeList& edges, rust::Slice<const uint32_t> counts
   // Boundary surface of two U and two V profiles with sides held to faces: Coons' patch blended by cubic Hermite
   // across the held sides, their cross-boundary derivative continuing the support square to the side, its length the
   // row's magnitude times the distance across the patch; linear across a direction where neither side is held. Each
-  // edge of a side runs by its own parameter, one held in curvature by arc length (live's pipe Top and bridging).
+  // edge of a side runs by its own parameter, one held in curvature by arc length (live's pipe Top and bridging). The
+  // twists are Gregory's, so both held sides at a corner keep their cross derivatives (live holds G1 to 0.05 deg).
   if (counts.size() != 4 || magnitudes.size() != 4 || supports.items.size() != edges.items.size() ||
       curvature.size() != edges.items.size())
     fail_invalid("a held Coons patch needs four sides, their supports and magnitudes");
@@ -16869,18 +16870,29 @@ OpOut op_coons_held(const OcShapeList& edges, rust::Slice<const uint32_t> counts
     return s.held ? s.across(v) * ((i == 0 ? 1 : -1) * magnitudes[2 + (size_t)i] * chord.Magnitude()) : chord;
   };
   // The u data meet the U sides' own derivatives at the corners (else the patch would leave those sides there), and the
-  // v data the V sides' where both directions are Hermite: the differences faded linearly along the side.
+  // v data the V sides' where both directions are Hermite: the differences faded linearly along the side, on a held
+  // side in its (across, along) frame so the derivative stays in the support's tangent plane.
   const gp_Vec e00 = E(0, 0), e01 = E(0, 1), e10 = E(1, 0), e11 = E(1, 1);
   const gp_Vec f00 = F(0, 0), f01 = F(0, 1), f10 = F(1, 0), f11 = F(1, 1);
-  auto         Ec = [&](int j, double u) {
+  auto         fade = [&](const HeldSide& s, double x, const gp_Vec& at0, const gp_Vec& at1) {
+    if (!s.held)
+      return at0 * (1 - x) + at1 * x;
+    auto along = [&](double y) {
+      const gp_Vec d = s.d1(y);
+      return d.Magnitude() > 1e-12 ? d.Normalized() : d;
+    };
+    const gp_Vec a0 = s.across(0), a1 = s.across(1), l0 = along(0), l1 = along(1);
+    return s.across(x) * (at0.Dot(a0) * (1 - x) + at1.Dot(a1) * x) + along(x) * (at0.Dot(l0) * (1 - x) + at1.Dot(l1) * x);
+  };
+  auto Ec = [&](int j, double u) {
     const gp_Vec e = E(j, u);
     if (!hu)
       return e;
-    return e + (g0.d1(j) - (j == 0 ? e00 : e10)) * (1 - u) + (g1.d1(j) - (j == 0 ? e01 : e11)) * u;
+    return e + fade(j == 0 ? c0 : c1, u, g0.d1(j) - (j == 0 ? e00 : e10), g1.d1(j) - (j == 0 ? e01 : e11));
   };
   auto Fc = [&](int i, double v) {
     const gp_Vec f = F(i, v);
-    return f + (c0.d1(i) - (i == 0 ? f00 : f10)) * (1 - v) + (c1.d1(i) - (i == 0 ? f01 : f11)) * v;
+    return f + fade(i == 0 ? g0 : g1, v, c0.d1(i) - (i == 0 ? f00 : f10), c1.d1(i) - (i == 0 ? f01 : f11));
   };
   const int           n = 41;
   std::vector<double> t(n);
@@ -16899,15 +16911,15 @@ OpOut op_coons_held(const OcShapeList& edges, rust::Slice<const uint32_t> counts
     const double s = x < 0.5 ? 1 : -1;
     return (f(x + s * h) * 4 - f(x) * 3 - f(x + 2 * s * h)) * (s / (2 * h));
   };
-  // M[a][b]: the a-th u datum (value at 0, at 1, d/du at 0, at 1) of the b-th v datum; the twists the mean of what the
-  // two directions ask for (they differ only where the corners disagree).
+  // M[a][b]: the a-th u datum (value at 0, at 1, d/du at 0, at 1) of the b-th v datum. The twists d(dS/dv)/du (Tu) and
+  // d(dS/du)/dv (Tv) differ where the corners disagree: Gregory's blend takes Tu on the side u = a, Tv on v = b.
   auto vdata = [&](int b, double u) {
     return b == 0 ? gp_Vec(c0.at(u).XYZ()) : b == 1 ? gp_Vec(c1.at(u).XYZ()) : hv ? Ec(b - 2, u) : gp_Vec();
   };
   auto udata = [&](int a, double v) {
     return a == 0 ? gp_Vec(g0.at(v).XYZ()) : a == 1 ? gp_Vec(g1.at(v).XYZ()) : hu ? Fc(a - 2, v) : gp_Vec();
   };
-  gp_XYZ M[4][4];
+  gp_XYZ M[4][4], Tu[2][2], Tv[2][2];
   for (int b = 0; b < 4; ++b)
     for (int a = 0; a < 4; ++a)
     {
@@ -16916,6 +16928,11 @@ OpOut op_coons_held(const OcShapeList& edges, rust::Slice<const uint32_t> counts
       auto         fu = [&](double v) { return udata(a, v); };
       gp_Vec       m  = a < 2 ? fv(x) : b < 2 ? (b == 0 ? c0 : c1).d1(x) : (d1(fv, x) + d1(fu, b % 2)) * 0.5;
       M[a][b]         = m.XYZ();
+      if (a >= 2 && b >= 2)
+      {
+        Tu[a - 2][b - 2] = d1(fv, x).XYZ();
+        Tv[a - 2][b - 2] = d1(fu, b % 2).XYZ();
+      }
     }
   auto basis = [](bool hermite, double x, double out[4]) {
     const double x2 = x * x, x3 = x2 * x;
@@ -16946,7 +16963,13 @@ OpOut op_coons_held(const OcShapeList& edges, rust::Slice<const uint32_t> counts
       for (int a = 0; a < 4; ++a)
         for (int b = 0; b < 4; ++b)
           if (bu[a] != 0 && bv[b] != 0)
-            r -= M[a][b] * (bu[a] * bv[b]);
+          {
+            gp_XYZ       m  = M[a][b];
+            const double gu = std::abs(t[(size_t)i] - (a - 2)), gv = std::abs(t[(size_t)j] - (b - 2));
+            if (a >= 2 && b >= 2 && gu + gv > 1e-12)
+              m = (Tv[a - 2][b - 2] * gu + Tu[a - 2][b - 2] * gv) / (gu + gv);
+            r -= m * (bu[a] * bv[b]);
+          }
       grid(i + 1, j + 1) = gp_Pnt(r);
     }
   GeomAPI_PointsToBSplineSurface fit;
