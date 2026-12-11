@@ -1045,89 +1045,112 @@ ProjPoint face_project_point(const OcShape& fs, P3 p)
   return r;
 }
 
+// A face's adaptor (its own surface's bounds, or the face's) and classifier, kept for the next station: building them
+// was most of a call. The last four faces of this thread, either kind.
+struct NearFace
+{
+  TopoDS_Face                              face;
+  bool                                     bounded;
+  std::unique_ptr<BRepAdaptor_Surface>     surf;
+  std::unique_ptr<BRepTopAdaptor_FClass2d> cls;
+};
+static NearFace& near_face(const TopoDS_Face& f, bool bounded)
+{
+  thread_local std::vector<std::unique_ptr<NearFace>> faces;
+  for (size_t i = 0; i < faces.size(); ++i)
+    if (faces[i]->bounded == bounded && faces[i]->face.IsEqual(f))
+    {
+      std::rotate(faces.begin(), faces.begin() + i, faces.begin() + i + 1);
+      return *faces.front();
+    }
+  auto n     = std::make_unique<NearFace>();
+  n->face    = f;
+  n->bounded = bounded;
+  n->surf    = std::make_unique<BRepAdaptor_Surface>(f, bounded);
+  if (bounded)
+    n->cls = std::make_unique<BRepTopAdaptor_FClass2d>(f, BRep_Tool::Tolerance(f));
+  faces.insert(faces.begin(), std::move(n));
+  if (faces.size() > 4)
+    faces.pop_back();
+  return *faces.front();
+}
+
+// The foot of `p` on `s` by Newton's method from (u0, v0): its parameters and point, or none where it stops on no foot.
+static std::optional<ProjPoint> foot_near(const BRepAdaptor_Surface& s, const gp_Pnt& p, double u0, double v0)
+{
+  Extrema_GenLocateExtPS loc(s, 1e-12, 1e-12);
+  loc.Perform(p, u0, v0, true);
+  if (!loc.IsDone())
+    return std::nullopt;
+  double u, v;
+  loc.Point().Parameter(u, v);
+  // (Where the locator stopped short of a foot, a few Newton steps more on the surface's second derivatives.)
+  gp_Pnt q;
+  gp_Vec du, dv;
+  const double ul = u, vl = v, d0 = s.Value(u, v).Distance(p);
+  for (int it = 0; it < 6; ++it)
+  {
+    gp_Vec duu, dvv, duv;
+    s.D2(u, v, q, du, dv, duu, dvv, duv);
+    const gp_Vec r(p, q);
+    const double fu = r.Dot(du), fv = r.Dot(dv);
+    const double a = du.Dot(du) + r.Dot(duu), b = du.Dot(dv) + r.Dot(duv), c = dv.Dot(dv) + r.Dot(dvv);
+    const double det = a * c - b * b;
+    // (Only towards a minimum: a saddle or a maximum of the distance is not the nearest point.)
+    if (!(a > 0 && det > 1e-300))
+      break;
+    const double su = (c * fu - b * fv) / det, sv = (a * fv - b * fu) / det;
+    u = std::clamp(u - su, s.FirstUParameter(), s.LastUParameter());
+    v = std::clamp(v - sv, s.FirstVParameter(), s.LastVParameter());
+    if (std::abs(su) <= 1e-15 * std::max(1.0, std::abs(u)) && std::abs(sv) <= 1e-15 * std::max(1.0, std::abs(v)))
+      break;
+  }
+  if (s.Value(u, v).Distance(p) > d0)
+  {
+    u = ul;
+    v = vl;
+  }
+  // (A foot: the offset along the normal, not a point where Newton's method stalled.)
+  s.D1(u, v, q, du, dv);
+  const gp_Vec off(q, p);
+  const double d    = off.Magnitude();
+  const double side = 1e-9 + 1e-6 * d;
+  if (std::abs(off.Dot(du)) > side * du.Magnitude() || std::abs(off.Dot(dv)) > side * dv.Magnitude())
+    return std::nullopt;
+  ProjPoint r{};
+  r.point    = from_pnt(q);
+  r.distance = d;
+  r.u        = u;
+  r.v        = v;
+  return r;
+}
+
 // The foot of `p` on a face by Newton's method from (u0, v0), a foot nearby (a chamfer's chords station by station):
 // where it lands inside the face, the nearest point there; else the face's projection.
 ProjPoint face_project_point_near(const OcShape& fs, P3 p, double u0, double v0)
 {
-  const TopoDS_Face& f = as_face(fs.shape, "shape");
-  // (The face's adaptor and classifier kept for the next station: building them was most of a call.)
-  struct Face
+  const TopoDS_Face& f  = as_face(fs.shape, "shape");
+  NearFace&          fc = near_face(f, true);
+  // (A foot inside or on the face's boundary: the nearest point of the face.)
+  if (const std::optional<ProjPoint> r = foot_near(*fc.surf, to_pnt(p), u0, v0))
   {
-    TopoDS_Face                              face;
-    std::unique_ptr<BRepAdaptor_Surface>     surf;
-    std::unique_ptr<BRepTopAdaptor_FClass2d> cls;
-  };
-  thread_local std::vector<std::unique_ptr<Face>> faces;
-  Face*                                           fc = nullptr;
-  for (size_t i = 0; i < faces.size() && fc == nullptr; ++i)
-    if (faces[i]->face.IsEqual(f))
-    {
-      std::rotate(faces.begin(), faces.begin() + i, faces.begin() + i + 1);
-      fc = faces.front().get();
-    }
-  if (fc == nullptr)
-  {
-    auto n  = std::make_unique<Face>();
-    n->face = f;
-    n->surf = std::make_unique<BRepAdaptor_Surface>(f, true);
-    n->cls  = std::make_unique<BRepTopAdaptor_FClass2d>(f, BRep_Tool::Tolerance(f));
-    faces.insert(faces.begin(), std::move(n));
-    if (faces.size() > 4)
-      faces.pop_back();
-    fc = faces.front().get();
-  }
-  Extrema_GenLocateExtPS loc(*fc->surf, 1e-12, 1e-12);
-  loc.Perform(to_pnt(p), u0, v0, true);
-  if (loc.IsDone())
-  {
-    double u, v;
-    loc.Point().Parameter(u, v);
-    // (Where the locator stopped short of a foot, a few Newton steps more on the surface's second derivatives.)
-    gp_Pnt q;
-    gp_Vec du, dv;
-    const double u0 = u, v0 = v, d0 = fc->surf->Value(u, v).Distance(to_pnt(p));
-    for (int it = 0; it < 6; ++it)
-    {
-      gp_Vec duu, dvv, duv;
-      fc->surf->D2(u, v, q, du, dv, duu, dvv, duv);
-      const gp_Vec r(to_pnt(p), q);
-      const double fu = r.Dot(du), fv = r.Dot(dv);
-      const double a = du.Dot(du) + r.Dot(duu), b = du.Dot(dv) + r.Dot(duv), c = dv.Dot(dv) + r.Dot(dvv);
-      const double det = a * c - b * b;
-      // (Only towards a minimum: a saddle or a maximum of the distance is not the nearest point.)
-      if (!(a > 0 && det > 1e-300))
-        break;
-      const double su = (c * fu - b * fv) / det, sv = (a * fv - b * fu) / det;
-      u = std::clamp(u - su, fc->surf->FirstUParameter(), fc->surf->LastUParameter());
-      v = std::clamp(v - sv, fc->surf->FirstVParameter(), fc->surf->LastVParameter());
-      if (std::abs(su) <= 1e-15 * std::max(1.0, std::abs(u)) && std::abs(sv) <= 1e-15 * std::max(1.0, std::abs(v)))
-        break;
-    }
-    if (fc->surf->Value(u, v).Distance(to_pnt(p)) > d0)
-    {
-      u = u0;
-      v = v0;
-    }
-    // (A foot: the offset along the normal, not a point where Newton's method stalled.)
-    fc->surf->D1(u, v, q, du, dv);
-    const gp_Vec off(q, to_pnt(p));
-    const double d = off.Magnitude();
-    const double side = 1e-9 + 1e-6 * d;
-    const bool   foot = std::abs(off.Dot(du)) <= side * du.Magnitude() && std::abs(off.Dot(dv)) <= side * dv.Magnitude();
-    const TopAbs_State st = fc->cls->Perform(gp_Pnt2d(u, v));
-    // (A foot inside or on the face's boundary: the nearest point of the face.)
-    const bool ok = foot && (st == TopAbs_IN || st == TopAbs_ON);
-    if (ok)
-    {
-      ProjPoint r{};
-      r.point    = from_pnt(q);
-      r.distance = d;
-      r.u        = u;
-      r.v        = v;
-      return r;
-    }
+    const TopAbs_State st = fc.cls->Perform(gp_Pnt2d(r->u, r->v));
+    if (st == TopAbs_IN || st == TopAbs_ON)
+      return *r;
   }
   return face_project_point(fs, p);
+}
+
+// The foot of `p` on a face's surface, past the face's boundary too, by Newton's method from (u0, v0), a foot nearby;
+// else (distance -1) none.
+ProjPoint face_surface_foot_near(const OcShape& fs, P3 p, double u0, double v0)
+{
+  const TopoDS_Face& f = as_face(fs.shape, "shape");
+  if (const std::optional<ProjPoint> r = foot_near(*near_face(f, false).surf, to_pnt(p), u0, v0))
+    return *r;
+  ProjPoint none{};
+  none.distance = -1;
+  return none;
 }
 
 // Point, first u derivative and outward normal (face orientation) at each (u, v) of `uvs`: 9 values a parameter, one

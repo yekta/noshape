@@ -252,3 +252,26 @@ fn a_short_line_projected_along_onto_a_torus_is_cut_at_its_reach() {
         }
     }
 }
+
+/// A swept face's foot past its end (a section blend's ball on a face swept along a direction): the surface's foot by
+/// Newton's method from a nearby one, where the face's own projection stops at the face's boundary.
+#[test]
+fn surface_foot_near_past_a_swept_face() {
+    let pts: Vec<DVec3> = (0..5).map(|i| DVec3::new(0.01 * i as f64, 0.003 * (i as f64 * 1.3).sin(), 0.0)).collect();
+    let curve = k::make_interpolated_spline(&pts, &[], false).unwrap();
+    let sheet = k::extrude(&curve, DVec3::new(0.0, 0.0, 0.01)).unwrap().shape;
+    let face = sheet.faces().into_iter().next().unwrap();
+    assert!(matches!(face.face_surface().unwrap(), k::Surface::Extrusion { .. }));
+    let seed = face.project_point(DVec3::new(0.02, 0.0, 0.005)).unwrap();
+    let seed = glam::DVec2::new(seed.u, seed.v);
+    for z in [0.005, 0.015] {
+        let on = face.project_point(DVec3::new(0.021, 0.0, 0.005)).unwrap();
+        let foot = DVec3::new(on.point.x, on.point.y, z);
+        let p = foot + face.normal_at_uv(on.u, on.v).unwrap().normalize() * 0.001;
+        let r = face.surface_foot_near(p, seed).unwrap().expect("a foot on the surface");
+        assert!((r.point - foot).length() < 1e-9, "z {z}: foot {:?}, expected {foot:?}", r.point);
+        assert!((r.distance - 0.001).abs() < 1e-9);
+        let bounded = face.project_point_near(p, seed).unwrap();
+        assert_eq!(z < 0.01, (bounded.point - foot).length() < 1e-9, "z {z}: the face's own foot {:?}", bounded.point);
+    }
+}

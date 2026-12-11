@@ -2602,8 +2602,10 @@ impl Support {
             }
             Support::Extruded { face, d, at, s, own, last } => {
                 let seed = *last.lock().unwrap_or_else(|e| e.into_inner());
+                // (The foot on the surface, past the face's boundary too: the face's own projection where the foot
+                // fell off it took 0.3 ms, 9 in 10 of c2-surf-workshop-knifehandle's Fillet 3 feet.)
                 let project = |x: DVec3| match seed {
-                    Some(uv) => face.project_point_near(x, uv),
+                    Some(uv) => face.surface_foot_near(x, uv).transpose().unwrap_or_else(|| face.project_point(x)),
                     None => face.project_point(x),
                 };
                 // (Moved along d to where its own foot on the face lies: the face's point at the edge's middle put it
