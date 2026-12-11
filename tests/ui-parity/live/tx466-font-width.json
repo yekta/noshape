@@ -1,23 +1,23 @@
 {
  "scenario": "tx466-font-width",
- "recorded": "2026-12-07T22:40:11.112Z",
+ "recorded": "2026-12-11T22:55:19.201Z",
  "app": {
   "name": "live",
-  "version": "web runtime 0adacf98979b8345c542",
+  "version": "web runtime 4c2d0459d25659e861f8",
   "platform": "linux (Chrome over CDP, software GL)",
   "viewport": [
    1919,
-   1079
+   992
   ],
-  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-03.2"
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-08.10"
  },
  "live": {
-  "document": "644517511b64134f38edd2ae",
-  "workspace": "b3f761018dee07404eee9fb0",
-  "element": "b46ffd731dfd694cb46aae5f",
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "96663039d748842f7c25efc6",
+  "element": "10462d09b9f66bb6a23e3dfa",
   "start": "empty",
-  "startElement": "2490137255f656eeab93562a",
-  "runner": "live2 .nstate-uip-2.json"
+  "startElement": "4eec9edd3fdbccf544498d1e",
+  "runner": "live2 .nstate-uip-4.json"
  },
  "start": {
   "focus": {
@@ -66,9 +66,9 @@
     -116.913,
     77.942
    ],
-   "width_mm": 419.494,
+   "width_mm": 460.686,
    "height_mm": 243.974,
-   "mmPerPixel": 0.250744,
+   "mmPerPixel": 0.275365,
    "orthographic": true
   },
   "measure": null
@@ -83,10 +83,10 @@
     }
    },
    "ok": true,
-   "ti": 25573,
-   "tmove": 25631,
-   "moves": 2,
-   "tdown": 25938,
+   "ti": 30348,
+   "tmove": 30410,
+   "moves": 3,
+   "tdown": 32666,
    "at": [
     155,
     58
@@ -110,7 +110,7 @@
        "kind": "query",
        "items": [],
        "active": true,
-       "state": "ok"
+       "state": "error"
       },
       {
        "label": "Disable imprinting",
@@ -134,7 +134,7 @@
         "kind": "query",
         "items": [],
         "active": true,
-        "state": "ok"
+        "state": "error"
        },
        {
         "label": "Disable imprinting",
@@ -173,7 +173,7 @@
      "undo": false,
      "redo": false
     },
-    "message": "Select a sketch plane \u00d7 Close",
+    "message": "Select a sketch plane × Close",
     "tooltip": null,
     "sketch": {
      "tool": null,
@@ -204,15 +204,16 @@
       -116.913,
       77.942
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 28927,
-   "te": 28928
+   "t": 39341,
+   "te": 39342,
+   "shot": "tx466-font-width-s01.png"
   },
   {
    "step": 2,
@@ -222,8 +223,8 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 28928,
-   "tmove": 32292,
+   "ti": 39698,
+   "tmove": 43071,
    "moves": 1,
    "state": {
     "focus": {
@@ -240,7 +241,7 @@
        "kind": "query",
        "items": [],
        "active": true,
-       "state": "ok"
+       "state": "error"
       },
       {
        "label": "Disable imprinting",
@@ -264,7 +265,7 @@
         "kind": "query",
         "items": [],
         "active": true,
-        "state": "ok"
+        "state": "error"
        },
        {
         "label": "Disable imprinting",
@@ -303,7 +304,7 @@
      "undo": false,
      "redo": false
     },
-    "message": "Select a sketch plane \u00d7 Close",
+    "message": "Select a sketch plane × Close",
     "tooltip": null,
     "sketch": {
      "tool": null,
@@ -334,15 +335,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 32769,
-   "te": 32769
+   "t": 43566,
+   "te": 43566
   },
   {
    "step": 3,
@@ -353,17 +354,17 @@
     }
    },
    "ok": true,
-   "ti": 32769,
-   "tmove": 32826,
+   "ti": 43566,
+   "tmove": 43610,
    "moves": 3,
-   "tdown": 34122,
+   "tdown": 46025,
    "at": [
     1083,
-    617
+    568
    ],
    "atExact": [
     1082.5,
-    616.5555555555555
+    568.2222222222222
    ],
    "state": {
     "focus": {
@@ -478,15 +479,16 @@
       -170.671,
       113.781
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 36214,
-   "te": 36214
+   "t": 48176,
+   "te": 48176,
+   "shot": "tx466-font-width-s03.png"
   },
   {
    "step": 4,
@@ -496,7 +498,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 36214,
+   "ti": 48494,
    "state": {
     "focus": {
      "kind": "none"
@@ -610,15 +612,15 @@
       -170.671,
       113.781
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 39572,
-   "te": 39572
+   "t": 51900,
+   "te": 51900
   },
   {
    "step": 5,
@@ -627,16 +629,16 @@
     "key": "n"
    },
    "ok": true,
-   "ti": 39572,
+   "ti": 51900,
    "pointer": {
     "at": [
      1082,
-     616
+     568
     ],
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 39580,
+   "tdown": 51906,
    "state": {
     "focus": {
      "kind": "none"
@@ -750,15 +752,16 @@
       0,
       227.562
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 41569,
-   "te": 41569
+   "t": 53851,
+   "te": 53851,
+   "shot": "tx466-font-width-s05.png"
   },
   {
    "step": 6,
@@ -768,7 +771,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 41569,
+   "ti": 54090,
    "state": {
     "focus": {
      "kind": "none"
@@ -882,18 +885,297 @@
       0,
       227.562
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 44173,
-   "te": 44173
+   "t": 56652,
+   "te": 56652
   },
   {
    "step": 7,
+   "do": {
+    "do": "click",
+    "on": {
+     "checkbox": "Show constraints",
+     "set": false
+    }
+   },
+   "ok": true,
+   "ti": 56653,
+   "checked_before": true,
+   "tmove": 56726,
+   "moves": 2,
+   "tdown": 58721,
+   "at": [
+    319,
+    201
+   ],
+   "atExact": [
+    318.8515625,
+    201.296875
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 60716,
+   "te": 60716,
+   "shot": "tx466-font-width-s07.png"
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700
+   },
+   "ok": true,
+   "ti": 60938,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 63526,
+   "te": 63526
+  },
+  {
+   "step": 9,
    "do": {
     "do": "click",
     "on": {
@@ -901,10 +1183,10 @@
     }
    },
    "ok": true,
-   "ti": 44173,
-   "tmove": 44220,
-   "moves": 1,
-   "tdown": 44549,
+   "ti": 63527,
+   "tmove": 63570,
+   "moves": 2,
+   "tdown": 65022,
    "at": [
     548,
     58
@@ -1026,301 +1308,303 @@
       0,
       227.562
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 46579,
-   "te": 46579
-  },
-  {
-   "step": 8,
-   "do": {
-    "do": "wait",
-    "until": "ms",
-    "ms": 900
-   },
-   "ok": true,
-   "ti": 46579,
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": {
-     "title": "Sketch 1",
-     "titleState": "ok",
-     "kind": "sketch",
-     "tabs": [],
-     "fields": [
-      {
-       "label": "Sketch plane",
-       "kind": "query",
-       "items": [
-        "Top plane"
-       ],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Disable imprinting",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Sketch 1",
-      "titleState": "ok",
-      "kind": "sketch",
-      "tabs": [],
-      "fields": [
-       {
-        "label": "Sketch plane",
-        "kind": "query",
-        "items": [
-         "Top plane"
-        ],
-        "active": false,
-        "state": "ok"
-       },
-       {
-        "label": "Disable imprinting",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "enabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Sketch 1"
-    },
-    "parts": [],
-    "partsHeading": "Parts (0)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": {
-     "tool": "Text",
-     "entities": [],
-     "constraints": [],
-     "dimensions": [],
-     "geometry": []
-    },
-    "drawing": null,
-    "camera": {
-     "direction": [
-      0,
-      0,
-      -1
-     ],
-     "up": [
-      0,
-      1,
-      0
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      0,
-      0,
-      227.562
-     ],
-     "width_mm": 419.494,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 49354,
-   "te": 49354
-  },
-  {
-   "step": 9,
-   "do": {
-    "do": "hover",
-    "on": {
-     "sketch_point": [
-      0.3,
-      0.3
-     ]
-    },
-    "ms": 400
-   },
-   "ok": true,
-   "ti": 49354,
-   "tmove": 49417,
-   "moves": 1,
-   "hover": [
-    "IB"
-   ],
-   "at": [
-    1084,
-    561
-   ],
-   "atExact": [
-    1084,
-    561
-   ],
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": {
-     "title": "Sketch 1",
-     "titleState": "ok",
-     "kind": "sketch",
-     "tabs": [],
-     "fields": [
-      {
-       "label": "Sketch plane",
-       "kind": "query",
-       "items": [
-        "Top plane"
-       ],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Disable imprinting",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Sketch 1",
-      "titleState": "ok",
-      "kind": "sketch",
-      "tabs": [],
-      "fields": [
-       {
-        "label": "Sketch plane",
-        "kind": "query",
-        "items": [
-         "Top plane"
-        ],
-        "active": false,
-        "state": "ok"
-       },
-       {
-        "label": "Disable imprinting",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "enabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Sketch 1"
-    },
-    "parts": [],
-    "partsHeading": "Parts (0)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": {
-     "tool": "Text",
-     "entities": [],
-     "constraints": [],
-     "dimensions": [],
-     "geometry": []
-    },
-    "drawing": null,
-    "camera": {
-     "direction": [
-      0,
-      0,
-      -1
-     ],
-     "up": [
-      0,
-      1,
-      0
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      0,
-      0,
-      227.562
-     ],
-     "width_mm": 419.494,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 52862,
-   "te": 52862
+   "t": 67021,
+   "te": 67021,
+   "shot": "tx466-font-width-s09.png"
   },
   {
    "step": 10,
    "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 67290,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Text",
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 70049,
+   "te": 70049
+  },
+  {
+   "step": 11,
+   "do": {
+    "do": "hover",
+    "on": {
+     "sketch_point": [
+      0.3,
+      0.3
+     ]
+    },
+    "ms": 400
+   },
+   "ok": true,
+   "ti": 70049,
+   "tmove": 70098,
+   "moves": 1,
+   "hover": [
+    "IB"
+   ],
+   "at": [
+    1084,
+    518
+   ],
+   "atExact": [
+    1084,
+    518
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Text",
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 81735,
+   "te": 81735,
+   "shot": "tx466-font-width-s11.png"
+  },
+  {
+   "step": 12,
+   "do": {
     "do": "click",
     "on": {
      "sketch_point": [
@@ -1330,21 +1614,21 @@
     }
    },
    "ok": true,
-   "ti": 52862,
-   "tmove": 52901,
+   "ti": 82002,
+   "tmove": 82079,
    "moves": 2,
    "hover": [
     "IB"
    ],
-   "tdown": 55553,
-   "tup": 55674,
+   "tdown": 84780,
+   "tup": 84892,
    "at": [
     1084,
-    561
+    518
    ],
    "atExact": [
     1084,
-    561
+    518
    ],
    "state": {
     "focus": {
@@ -1459,25 +1743,26 @@
       0,
       227.562
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 57582,
-   "te": 57582
+   "t": 86901,
+   "te": 86901,
+   "shot": "tx466-font-width-s12.png"
   },
   {
-   "step": 11,
+   "step": 13,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 600
    },
    "ok": true,
-   "ti": 57582,
+   "ti": 87142,
    "state": {
     "focus": {
      "kind": "none"
@@ -1591,18 +1876,18 @@
       0,
       227.562
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 60044,
-   "te": 60044
+   "t": 89639,
+   "te": 89639
   },
   {
-   "step": 12,
+   "step": 14,
    "do": {
     "do": "hover",
     "on": {
@@ -1614,17 +1899,17 @@
     "ms": 400
    },
    "ok": true,
-   "ti": 60044,
-   "tmove": 60094,
+   "ti": 89639,
+   "tmove": 89691,
    "moves": 1,
    "hover": [],
    "at": [
-    1242,
-    523
+    1228,
+    483
    ],
    "atExact": [
-    1242,
-    523
+    1228,
+    483
    ],
    "state": {
     "focus": {
@@ -1739,18 +2024,19 @@
       0,
       227.562
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 65739,
-   "te": 65739
+   "t": 96879,
+   "te": 96879,
+   "shot": "tx466-font-width-s14.png"
   },
   {
-   "step": 13,
+   "step": 15,
    "do": {
     "do": "click",
     "on": {
@@ -1761,19 +2047,19 @@
     }
    },
    "ok": true,
-   "ti": 65739,
-   "tmove": 65786,
+   "ti": 97165,
+   "tmove": 97293,
    "moves": 2,
    "hover": [],
-   "tdown": 70358,
-   "tup": 70456,
+   "tdown": 102071,
+   "tup": 102172,
    "at": [
-    1242,
-    523
+    1228,
+    483
    ],
    "atExact": [
-    1242,
-    523
+    1228,
+    483
    ],
    "state": {
     "focus": {
@@ -1799,12 +2085,12 @@
       {
        "label": "Bold",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Italic",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Flip horizontal",
@@ -1924,25 +2210,26 @@
       0,
       227.562
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 72455,
-   "te": 72455
+   "t": 104292,
+   "te": 104292,
+   "shot": "tx466-font-width-s15.png"
   },
   {
-   "step": 14,
+   "step": 16,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 600
    },
    "ok": true,
-   "ti": 72455,
+   "ti": 104543,
    "state": {
     "focus": {
      "kind": "field",
@@ -1967,12 +2254,12 @@
       {
        "label": "Bold",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Italic",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Flip horizontal",
@@ -2092,25 +2379,25 @@
       0,
       227.562
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 74987,
-   "te": 74987
+   "t": 107072,
+   "te": 107072
   },
   {
-   "step": 15,
+   "step": 17,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 900
    },
    "ok": true,
-   "ti": 74987,
+   "ti": 107072,
    "state": {
     "focus": {
      "kind": "field",
@@ -2135,12 +2422,12 @@
       {
        "label": "Bold",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Italic",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Flip horizontal",
@@ -2260,18 +2547,18 @@
       0,
       227.562
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 77756,
-   "te": 77756
+   "t": 109860,
+   "te": 109860
   },
   {
-   "step": 16,
+   "step": 18,
    "do": {
     "do": "click",
     "on": {
@@ -2279,10 +2566,10 @@
     }
    },
    "ok": true,
-   "ti": 77756,
-   "tmove": 77767,
-   "moves": 1,
-   "tdown": 78064,
+   "ti": 109860,
+   "tmove": 109884,
+   "moves": 2,
+   "tdown": 111985,
    "at": [
     448,
     253
@@ -2315,12 +2602,12 @@
       {
        "label": "Bold",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Italic",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Flip horizontal",
@@ -2440,24 +2727,25 @@
       0,
       227.562
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 79976,
-   "te": 79976
+   "t": 113978,
+   "te": 113978,
+   "shot": "tx466-font-width-s18.png"
   },
   {
-   "step": 17,
+   "step": 19,
    "do": {
     "do": "key",
     "key": "mod+a"
    },
    "ok": true,
-   "ti": 79976,
+   "ti": 114231,
    "pointer": {
     "at": [
      448,
@@ -2490,12 +2778,12 @@
       {
        "label": "Bold",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Italic",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Flip horizontal",
@@ -2615,25 +2903,26 @@
       0,
       227.562
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 81847,
-   "te": 81847
+   "t": 116197,
+   "te": 116197,
+   "shot": "tx466-font-width-s19.png"
   },
   {
-   "step": 18,
+   "step": 20,
    "do": {
     "do": "type",
     "text": "NOSHAPE"
    },
    "ok": true,
-   "ti": 81847,
-   "tdown": 81847,
+   "ti": 116455,
+   "tdown": 116455,
    "state": {
     "focus": {
      "kind": "field",
@@ -2658,12 +2947,12 @@
       {
        "label": "Bold",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Italic",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Flip horizontal",
@@ -2783,375 +3072,26 @@
       0,
       227.562
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 84459,
-   "te": 84459
-  },
-  {
-   "step": 19,
-   "do": {
-    "do": "wait",
-    "until": "ms",
-    "ms": 1200
-   },
-   "ok": true,
-   "ti": 84459,
-   "state": {
-    "focus": {
-     "kind": "field",
-     "tag": "textarea",
-     "label": null,
-     "text": "NOSHAPE",
-     "selection": [
-      7,
-      7
-     ],
-     "all": false
-    },
-    "dialog": {
-     "kind": "sketch-text",
-     "title": "Text",
-     "fields": [
-      {
-       "label": "Font",
-       "kind": "select",
-       "value": "Open Sans"
-      },
-      {
-       "label": "Bold",
-       "kind": "toggle",
-       "checked": false
-      },
-      {
-       "label": "Italic",
-       "kind": "toggle",
-       "checked": false
-      },
-      {
-       "label": "Flip horizontal",
-       "kind": "toggle",
-       "checked": false
-      },
-      {
-       "label": "Flip vertical",
-       "kind": "toggle",
-       "checked": false
-      },
-      {
-       "label": "Text",
-       "kind": "input",
-       "value": "NOSHAPE"
-      }
-     ],
-     "count": "7/250 characters"
-    },
-    "dialogs": [
-     {
-      "title": "Sketch 1",
-      "titleState": "ok",
-      "kind": "sketch",
-      "tabs": [],
-      "fields": [
-       {
-        "label": "Sketch plane",
-        "kind": "query",
-        "items": [
-         "Top plane"
-        ],
-        "active": false,
-        "state": "ok"
-       },
-       {
-        "label": "Disable imprinting",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "enabled"
-     }
-    ],
-    "panels": [
-     {
-      "id": "sketch-text-dialog",
-      "title": "Text",
-      "text": "Text / Allerta / Allerta Stencil / Arimo / Balthazar / Baumans / Bebas Neue / Comic Neue / Courier Prime / Didact Gothic / Droid Sans Mono / Inconsolata / Inter / Michroma / MPLUSRounded1c / Noto Sans / Noto Sans Chinese Simplified / Noto Sans Chinese Traditional / Noto Sans Japanese / Noto Sans Korean / Noto Serif / Open Sans / Orbitron / Oswald / Poppins / PTSans / Rajdhani / Roboto / Roboto Slab / Ropa Sans / Sofia Sans / Source Sans Pro / Tinos / B / I / 7/250 characters",
-      "inputs": [
-       {
-        "placeholder": null,
-        "value": "NOSHAPE"
-       },
-       {
-        "placeholder": null,
-        "value": "NOSHAPE"
-       }
-      ]
-     }
-    ],
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Sketch 1"
-    },
-    "parts": [],
-    "partsHeading": "Parts (0)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": {
-     "tool": "Text",
-     "entities": [],
-     "constraints": [],
-     "dimensions": [],
-     "geometry": []
-    },
-    "drawing": null,
-    "camera": {
-     "direction": [
-      0,
-      0,
-      -1
-     ],
-     "up": [
-      0,
-      1,
-      0
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      0,
-      0,
-      227.562
-     ],
-     "width_mm": 419.494,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 87497,
-   "te": 87497
-  },
-  {
-   "step": 20,
-   "do": {
-    "do": "wait",
-    "until": "ms",
-    "ms": 1200
-   },
-   "ok": true,
-   "ti": 87497,
-   "state": {
-    "focus": {
-     "kind": "field",
-     "tag": "textarea",
-     "label": null,
-     "text": "NOSHAPE",
-     "selection": [
-      7,
-      7
-     ],
-     "all": false
-    },
-    "dialog": {
-     "kind": "sketch-text",
-     "title": "Text",
-     "fields": [
-      {
-       "label": "Font",
-       "kind": "select",
-       "value": "Open Sans"
-      },
-      {
-       "label": "Bold",
-       "kind": "toggle",
-       "checked": false
-      },
-      {
-       "label": "Italic",
-       "kind": "toggle",
-       "checked": false
-      },
-      {
-       "label": "Flip horizontal",
-       "kind": "toggle",
-       "checked": false
-      },
-      {
-       "label": "Flip vertical",
-       "kind": "toggle",
-       "checked": false
-      },
-      {
-       "label": "Text",
-       "kind": "input",
-       "value": "NOSHAPE"
-      }
-     ],
-     "count": "7/250 characters"
-    },
-    "dialogs": [
-     {
-      "title": "Sketch 1",
-      "titleState": "ok",
-      "kind": "sketch",
-      "tabs": [],
-      "fields": [
-       {
-        "label": "Sketch plane",
-        "kind": "query",
-        "items": [
-         "Top plane"
-        ],
-        "active": false,
-        "state": "ok"
-       },
-       {
-        "label": "Disable imprinting",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "enabled"
-     }
-    ],
-    "panels": [
-     {
-      "id": "sketch-text-dialog",
-      "title": "Text",
-      "text": "Text / Allerta / Allerta Stencil / Arimo / Balthazar / Baumans / Bebas Neue / Comic Neue / Courier Prime / Didact Gothic / Droid Sans Mono / Inconsolata / Inter / Michroma / MPLUSRounded1c / Noto Sans / Noto Sans Chinese Simplified / Noto Sans Chinese Traditional / Noto Sans Japanese / Noto Sans Korean / Noto Serif / Open Sans / Orbitron / Oswald / Poppins / PTSans / Rajdhani / Roboto / Roboto Slab / Ropa Sans / Sofia Sans / Source Sans Pro / Tinos / B / I / 7/250 characters",
-      "inputs": [
-       {
-        "placeholder": null,
-        "value": "NOSHAPE"
-       },
-       {
-        "placeholder": null,
-        "value": "NOSHAPE"
-       }
-      ]
-     }
-    ],
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Sketch 1"
-    },
-    "parts": [],
-    "partsHeading": "Parts (0)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": {
-     "tool": "Text",
-     "entities": [],
-     "constraints": [],
-     "dimensions": [],
-     "geometry": []
-    },
-    "drawing": null,
-    "camera": {
-     "direction": [
-      0,
-      0,
-      -1
-     ],
-     "up": [
-      0,
-      1,
-      0
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      0,
-      0,
-      227.562
-     ],
-     "width_mm": 419.494,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 90554,
-   "te": 90554,
-   "liveRead": [
-    {
-     "read": "skall",
-     "result": {
-      "sid": "FAUbXgKLV1FiG6U_0",
-      "ents": [],
-      "cons": []
-     }
-    },
-    {
-     "read": "errdump",
-     "result": []
-    }
-   ]
+   "t": 119070,
+   "te": 119070,
+   "shot": "tx466-font-width-s20.png"
   },
   {
    "step": 21,
    "do": {
-    "do": "shot",
-    "name": "opensans"
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200
    },
    "ok": true,
-   "ti": 94208,
-   "shot": "/root/live-scratch/uipshots/tx466-font-width-opensans.png",
+   "ti": 119273,
    "state": {
     "focus": {
      "kind": "field",
@@ -3176,12 +3116,12 @@
       {
        "label": "Bold",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Italic",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Flip horizontal",
@@ -3301,31 +3241,25 @@
       0,
       227.562
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 96248,
-   "te": 96248,
-   "liveRead": [
-    {
-     "read": "font-Roboto",
-     "result": "set Roboto of 32"
-    }
-   ]
+   "t": 122336,
+   "te": 122336
   },
   {
    "step": 22,
    "do": {
     "do": "wait",
     "until": "ms",
-    "ms": 1500
+    "ms": 1200
    },
    "ok": true,
-   "ti": 98121,
+   "ti": 122336,
    "state": {
     "focus": {
      "kind": "field",
@@ -3345,17 +3279,17 @@
       {
        "label": "Font",
        "kind": "select",
-       "value": "Roboto"
+       "value": "Open Sans"
       },
       {
        "label": "Bold",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Italic",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Flip horizontal",
@@ -3475,25 +3409,25 @@
       0,
       227.562
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 101456,
-   "te": 101456
+   "t": 125411,
+   "te": 125411
   },
   {
    "step": 23,
    "do": {
-    "do": "wait",
-    "until": "ms",
-    "ms": 1200
+    "do": "shot",
+    "name": "opensans"
    },
    "ok": true,
-   "ti": 101456,
+   "ti": 125411,
+   "shot": "/root/live2-scratch/l24/ev/shots/tx466-font-width-opensans.png",
    "state": {
     "focus": {
      "kind": "field",
@@ -3513,17 +3447,17 @@
       {
        "label": "Font",
        "kind": "select",
-       "value": "Roboto"
+       "value": "Open Sans"
       },
       {
        "label": "Bold",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Italic",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Flip horizontal",
@@ -3643,39 +3577,38 @@
       0,
       227.562
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 104519,
-   "te": 104519,
-   "liveRead": [
-    {
-     "read": "skall",
-     "result": {
-      "sid": "FAUbXgKLV1FiG6U_0",
-      "ents": [],
-      "cons": []
-     }
-    },
-    {
-     "read": "errdump",
-     "result": []
-    }
-   ]
+   "t": 127453,
+   "te": 127453
   },
   {
    "step": 24,
    "do": {
-    "do": "shot",
-    "name": "roboto"
+    "do": "click",
+    "on": {
+     "dropdown": "Font",
+     "pick": "Roboto"
+    }
    },
    "ok": true,
-   "ti": 108206,
-   "shot": "/root/live-scratch/uipshots/tx466-font-width-roboto.png",
+   "ti": 127453,
+   "tmove": 127586,
+   "moves": 1,
+   "at": [
+    359,
+    132
+   ],
+   "atExact": [
+    358.8828125,
+    132
+   ],
+   "via": "native select: option picked by its label",
    "state": {
     "focus": {
      "kind": "field",
@@ -3700,12 +3633,12 @@
       {
        "label": "Bold",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Italic",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Flip horizontal",
@@ -3825,21 +3758,16 @@
       0,
       227.562
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 110221,
-   "te": 110221,
-   "liveRead": [
-    {
-     "read": "font-Tinos",
-     "result": "set Tinos of 32"
-    }
-   ]
+   "t": 129733,
+   "te": 129733,
+   "shot": "tx466-font-width-s24.png"
   },
   {
    "step": 25,
@@ -3849,7 +3777,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 112066,
+   "ti": 129953,
    "state": {
     "focus": {
      "kind": "field",
@@ -3869,17 +3797,17 @@
       {
        "label": "Font",
        "kind": "select",
-       "value": "Tinos"
+       "value": "Roboto"
       },
       {
        "label": "Bold",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Italic",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Flip horizontal",
@@ -3999,15 +3927,15 @@
       0,
       227.562
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 115418,
-   "te": 115418
+   "t": 133533,
+   "te": 133533
   },
   {
    "step": 26,
@@ -4017,7 +3945,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 115418,
+   "ti": 133533,
    "state": {
     "focus": {
      "kind": "field",
@@ -4037,17 +3965,17 @@
       {
        "label": "Font",
        "kind": "select",
-       "value": "Tinos"
+       "value": "Roboto"
       },
       {
        "label": "Bold",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Italic",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Flip horizontal",
@@ -4167,39 +4095,25 @@
       0,
       227.562
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 118454,
-   "te": 118454,
-   "liveRead": [
-    {
-     "read": "skall",
-     "result": {
-      "sid": "FAUbXgKLV1FiG6U_0",
-      "ents": [],
-      "cons": []
-     }
-    },
-    {
-     "read": "errdump",
-     "result": []
-    }
-   ]
+   "t": 136672,
+   "te": 136672
   },
   {
    "step": 27,
    "do": {
     "do": "shot",
-    "name": "tinos"
+    "name": "roboto"
    },
    "ok": true,
-   "ti": 122160,
-   "shot": "/root/live-scratch/uipshots/tx466-font-width-tinos.png",
+   "ti": 136672,
+   "shot": "/root/live2-scratch/l24/ev/shots/tx466-font-width-roboto.png",
    "state": {
     "focus": {
      "kind": "field",
@@ -4219,17 +4133,17 @@
       {
        "label": "Font",
        "kind": "select",
-       "value": "Tinos"
+       "value": "Roboto"
       },
       {
        "label": "Bold",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Italic",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Flip horizontal",
@@ -4349,31 +4263,38 @@
       0,
       227.562
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 124134,
-   "te": 124134,
-   "liveRead": [
-    {
-     "read": "btn-Bold",
-     "result": "clicked Bold SPAN.sketch-text-bold-button-span ns-feature-parameter ns-boolean n1"
-    }
-   ]
+   "t": 138732,
+   "te": 138732
   },
   {
    "step": 28,
    "do": {
-    "do": "wait",
-    "until": "ms",
-    "ms": 1500
+    "do": "click",
+    "on": {
+     "dropdown": "Font",
+     "pick": "Tinos"
+    }
    },
    "ok": true,
-   "ti": 125999,
+   "ti": 138732,
+   "tmove": 138773,
+   "moves": 1,
+   "at": [
+    359,
+    132
+   ],
+   "atExact": [
+    358.8828125,
+    132
+   ],
+   "via": "native select: option picked by its label",
    "state": {
     "focus": {
      "kind": "field",
@@ -4398,12 +4319,12 @@
       {
        "label": "Bold",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Italic",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Flip horizontal",
@@ -4523,25 +4444,26 @@
       0,
       227.562
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 129349,
-   "te": 129349
+   "t": 140705,
+   "te": 140705,
+   "shot": "tx466-font-width-s28.png"
   },
   {
    "step": 29,
    "do": {
     "do": "wait",
     "until": "ms",
-    "ms": 1200
+    "ms": 1500
    },
    "ok": true,
-   "ti": 129349,
+   "ti": 140936,
    "state": {
     "focus": {
      "kind": "field",
@@ -4566,12 +4488,12 @@
       {
        "label": "Bold",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Italic",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Flip horizontal",
@@ -4691,39 +4613,25 @@
       0,
       227.562
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 132389,
-   "te": 132389,
-   "liveRead": [
-    {
-     "read": "skall",
-     "result": {
-      "sid": "FAUbXgKLV1FiG6U_0",
-      "ents": [],
-      "cons": []
-     }
-    },
-    {
-     "read": "errdump",
-     "result": []
-    }
-   ]
+   "t": 144337,
+   "te": 144337
   },
   {
    "step": 30,
    "do": {
-    "do": "shot",
-    "name": "bold"
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200
    },
    "ok": true,
-   "ti": 136066,
-   "shot": "/root/live-scratch/uipshots/tx466-font-width-bold.png",
+   "ti": 144337,
    "state": {
     "focus": {
      "kind": "field",
@@ -4748,12 +4656,12 @@
       {
        "label": "Bold",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Italic",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Flip horizontal",
@@ -4873,31 +4781,25 @@
       0,
       227.562
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 138081,
-   "te": 138081,
-   "liveRead": [
-    {
-     "read": "btn-Italic",
-     "result": "clicked Italic SPAN.sketch-text-italic-button-span ns-feature-parameter ns-boole n1"
-    }
-   ]
+   "t": 147436,
+   "te": 147436
   },
   {
    "step": 31,
    "do": {
-    "do": "wait",
-    "until": "ms",
-    "ms": 1500
+    "do": "shot",
+    "name": "tinos"
    },
    "ok": true,
-   "ti": 139961,
+   "ti": 147436,
+   "shot": "/root/live2-scratch/l24/ev/shots/tx466-font-width-tinos.png",
    "state": {
     "focus": {
      "kind": "field",
@@ -4922,12 +4824,12 @@
       {
        "label": "Bold",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Italic",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Flip horizontal",
@@ -5047,25 +4949,25 @@
       0,
       227.562
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 143347,
-   "te": 143347
+   "t": 149539,
+   "te": 149539
   },
   {
    "step": 32,
    "do": {
     "do": "wait",
     "until": "ms",
-    "ms": 1200
+    "ms": 1500
    },
    "ok": true,
-   "ti": 143347,
+   "ti": 149539,
    "state": {
     "focus": {
      "kind": "field",
@@ -5090,12 +4992,12 @@
       {
        "label": "Bold",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Italic",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Flip horizontal",
@@ -5215,39 +5117,697 @@
       0,
       227.562
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 146445,
-   "te": 146445,
-   "liveRead": [
-    {
-     "read": "skall",
-     "result": {
-      "sid": "FAUbXgKLV1FiG6U_0",
-      "ents": [],
-      "cons": []
-     }
-    },
-    {
-     "read": "errdump",
-     "result": []
-    }
-   ]
+   "t": 152925,
+   "te": 152925
   },
   {
    "step": 33,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200
+   },
+   "ok": true,
+   "ti": 152925,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "textarea",
+     "label": null,
+     "text": "NOSHAPE",
+     "selection": [
+      7,
+      7
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "sketch-text",
+     "title": "Text",
+     "fields": [
+      {
+       "label": "Font",
+       "kind": "select",
+       "value": "Tinos"
+      },
+      {
+       "label": "Bold",
+       "kind": "toggle",
+       "checked": true
+      },
+      {
+       "label": "Italic",
+       "kind": "toggle",
+       "checked": true
+      },
+      {
+       "label": "Flip horizontal",
+       "kind": "toggle",
+       "checked": false
+      },
+      {
+       "label": "Flip vertical",
+       "kind": "toggle",
+       "checked": false
+      },
+      {
+       "label": "Text",
+       "kind": "input",
+       "value": "NOSHAPE"
+      }
+     ],
+     "count": "7/250 characters"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": [
+     {
+      "id": "sketch-text-dialog",
+      "title": "Text",
+      "text": "Text / Allerta / Allerta Stencil / Arimo / Balthazar / Baumans / Bebas Neue / Comic Neue / Courier Prime / Didact Gothic / Droid Sans Mono / Inconsolata / Inter / Michroma / MPLUSRounded1c / Noto Sans / Noto Sans Chinese Simplified / Noto Sans Chinese Traditional / Noto Sans Japanese / Noto Sans Korean / Noto Serif / Open Sans / Orbitron / Oswald / Poppins / PTSans / Rajdhani / Roboto / Roboto Slab / Ropa Sans / Sofia Sans / Source Sans Pro / Tinos / B / I / 7/250 characters",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": "NOSHAPE"
+       },
+       {
+        "placeholder": null,
+        "value": "NOSHAPE"
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Text",
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 155960,
+   "te": 155960
+  },
+  {
+   "step": 34,
+   "do": {
+    "do": "shot",
+    "name": "bold"
+   },
+   "ok": true,
+   "ti": 155960,
+   "shot": "/root/live2-scratch/l24/ev/shots/tx466-font-width-bold.png",
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "textarea",
+     "label": null,
+     "text": "NOSHAPE",
+     "selection": [
+      7,
+      7
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "sketch-text",
+     "title": "Text",
+     "fields": [
+      {
+       "label": "Font",
+       "kind": "select",
+       "value": "Tinos"
+      },
+      {
+       "label": "Bold",
+       "kind": "toggle",
+       "checked": true
+      },
+      {
+       "label": "Italic",
+       "kind": "toggle",
+       "checked": true
+      },
+      {
+       "label": "Flip horizontal",
+       "kind": "toggle",
+       "checked": false
+      },
+      {
+       "label": "Flip vertical",
+       "kind": "toggle",
+       "checked": false
+      },
+      {
+       "label": "Text",
+       "kind": "input",
+       "value": "NOSHAPE"
+      }
+     ],
+     "count": "7/250 characters"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": [
+     {
+      "id": "sketch-text-dialog",
+      "title": "Text",
+      "text": "Text / Allerta / Allerta Stencil / Arimo / Balthazar / Baumans / Bebas Neue / Comic Neue / Courier Prime / Didact Gothic / Droid Sans Mono / Inconsolata / Inter / Michroma / MPLUSRounded1c / Noto Sans / Noto Sans Chinese Simplified / Noto Sans Chinese Traditional / Noto Sans Japanese / Noto Sans Korean / Noto Serif / Open Sans / Orbitron / Oswald / Poppins / PTSans / Rajdhani / Roboto / Roboto Slab / Ropa Sans / Sofia Sans / Source Sans Pro / Tinos / B / I / 7/250 characters",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": "NOSHAPE"
+       },
+       {
+        "placeholder": null,
+        "value": "NOSHAPE"
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Text",
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 158019,
+   "te": 158019
+  },
+  {
+   "step": 35,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500
+   },
+   "ok": true,
+   "ti": 158019,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "textarea",
+     "label": null,
+     "text": "NOSHAPE",
+     "selection": [
+      7,
+      7
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "sketch-text",
+     "title": "Text",
+     "fields": [
+      {
+       "label": "Font",
+       "kind": "select",
+       "value": "Tinos"
+      },
+      {
+       "label": "Bold",
+       "kind": "toggle",
+       "checked": true
+      },
+      {
+       "label": "Italic",
+       "kind": "toggle",
+       "checked": true
+      },
+      {
+       "label": "Flip horizontal",
+       "kind": "toggle",
+       "checked": false
+      },
+      {
+       "label": "Flip vertical",
+       "kind": "toggle",
+       "checked": false
+      },
+      {
+       "label": "Text",
+       "kind": "input",
+       "value": "NOSHAPE"
+      }
+     ],
+     "count": "7/250 characters"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": [
+     {
+      "id": "sketch-text-dialog",
+      "title": "Text",
+      "text": "Text / Allerta / Allerta Stencil / Arimo / Balthazar / Baumans / Bebas Neue / Comic Neue / Courier Prime / Didact Gothic / Droid Sans Mono / Inconsolata / Inter / Michroma / MPLUSRounded1c / Noto Sans / Noto Sans Chinese Simplified / Noto Sans Chinese Traditional / Noto Sans Japanese / Noto Sans Korean / Noto Serif / Open Sans / Orbitron / Oswald / Poppins / PTSans / Rajdhani / Roboto / Roboto Slab / Ropa Sans / Sofia Sans / Source Sans Pro / Tinos / B / I / 7/250 characters",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": "NOSHAPE"
+       },
+       {
+        "placeholder": null,
+        "value": "NOSHAPE"
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Text",
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 161483,
+   "te": 161483
+  },
+  {
+   "step": 36,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200
+   },
+   "ok": true,
+   "ti": 161483,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "textarea",
+     "label": null,
+     "text": "NOSHAPE",
+     "selection": [
+      7,
+      7
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "sketch-text",
+     "title": "Text",
+     "fields": [
+      {
+       "label": "Font",
+       "kind": "select",
+       "value": "Tinos"
+      },
+      {
+       "label": "Bold",
+       "kind": "toggle",
+       "checked": true
+      },
+      {
+       "label": "Italic",
+       "kind": "toggle",
+       "checked": true
+      },
+      {
+       "label": "Flip horizontal",
+       "kind": "toggle",
+       "checked": false
+      },
+      {
+       "label": "Flip vertical",
+       "kind": "toggle",
+       "checked": false
+      },
+      {
+       "label": "Text",
+       "kind": "input",
+       "value": "NOSHAPE"
+      }
+     ],
+     "count": "7/250 characters"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": [
+     {
+      "id": "sketch-text-dialog",
+      "title": "Text",
+      "text": "Text / Allerta / Allerta Stencil / Arimo / Balthazar / Baumans / Bebas Neue / Comic Neue / Courier Prime / Didact Gothic / Droid Sans Mono / Inconsolata / Inter / Michroma / MPLUSRounded1c / Noto Sans / Noto Sans Chinese Simplified / Noto Sans Chinese Traditional / Noto Sans Japanese / Noto Sans Korean / Noto Serif / Open Sans / Orbitron / Oswald / Poppins / PTSans / Rajdhani / Roboto / Roboto Slab / Ropa Sans / Sofia Sans / Source Sans Pro / Tinos / B / I / 7/250 characters",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": "NOSHAPE"
+       },
+       {
+        "placeholder": null,
+        "value": "NOSHAPE"
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": "Text",
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 164600,
+   "te": 164600
+  },
+  {
+   "step": 37,
    "do": {
     "do": "shot",
     "name": "italic"
    },
    "ok": true,
-   "ti": 150201,
-   "shot": "/root/live-scratch/uipshots/tx466-font-width-italic.png",
+   "ti": 164600,
+   "shot": "/root/live2-scratch/l24/ev/shots/tx466-font-width-italic.png",
    "state": {
     "focus": {
      "kind": "field",
@@ -5272,12 +5832,12 @@
       {
        "label": "Bold",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Italic",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Flip horizontal",
@@ -5397,18 +5957,18 @@
       0,
       227.562
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 152204,
-   "te": 152204
+   "t": 166758,
+   "te": 166758
   },
   {
-   "step": 34,
+   "step": 38,
    "do": {
     "do": "click",
     "on": {
@@ -5416,10 +5976,10 @@
     }
    },
    "ok": true,
-   "ti": 152204,
-   "tmove": 152213,
-   "moves": 1,
-   "tdown": 152528,
+   "ti": 166758,
+   "tmove": 166773,
+   "moves": 2,
+   "tdown": 167519,
    "at": [
     608,
     93
@@ -5551,656 +6111,26 @@
       0,
       227.562
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 154669,
-   "te": 154669
-  },
-  {
-   "step": 35,
-   "do": {
-    "do": "wait",
-    "until": "ms",
-    "ms": 1500
-   },
-   "ok": true,
-   "ti": 154669,
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": {
-     "title": "Sketch 1",
-     "titleState": "ok",
-     "kind": "sketch",
-     "tabs": [],
-     "fields": [
-      {
-       "label": "Sketch plane",
-       "kind": "query",
-       "items": [
-        "Top plane"
-       ],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Disable imprinting",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Sketch 1",
-      "titleState": "ok",
-      "kind": "sketch",
-      "tabs": [],
-      "fields": [
-       {
-        "label": "Sketch plane",
-        "kind": "query",
-        "items": [
-         "Top plane"
-        ],
-        "active": false,
-        "state": "ok"
-       },
-       {
-        "label": "Disable imprinting",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "enabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Sketch 1"
-    },
-    "parts": [],
-    "partsHeading": "Parts (0)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": {
-     "tool": null,
-     "entities": [
-      "other"
-     ],
-     "constraints": [
-      "COINCIDENT",
-      "HORIZONTAL"
-     ],
-     "dimensions": [],
-     "geometry": [
-      {
-       "kind": "other",
-       "points": []
-      }
-     ]
-    },
-    "drawing": null,
-    "camera": {
-     "direction": [
-      0,
-      0,
-      -1
-     ],
-     "up": [
-      0,
-      1,
-      0
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      0,
-      0,
-      227.562
-     ],
-     "width_mm": 419.494,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 158004,
-   "te": 158004
-  },
-  {
-   "step": 36,
-   "do": {
-    "do": "wait",
-    "until": "ms",
-    "ms": 1200
-   },
-   "ok": true,
-   "ti": 158004,
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": {
-     "title": "Sketch 1",
-     "titleState": "ok",
-     "kind": "sketch",
-     "tabs": [],
-     "fields": [
-      {
-       "label": "Sketch plane",
-       "kind": "query",
-       "items": [
-        "Top plane"
-       ],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Disable imprinting",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Sketch 1",
-      "titleState": "ok",
-      "kind": "sketch",
-      "tabs": [],
-      "fields": [
-       {
-        "label": "Sketch plane",
-        "kind": "query",
-        "items": [
-         "Top plane"
-        ],
-        "active": false,
-        "state": "ok"
-       },
-       {
-        "label": "Disable imprinting",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "enabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Sketch 1"
-    },
-    "parts": [],
-    "partsHeading": "Parts (0)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": {
-     "tool": null,
-     "entities": [
-      "other"
-     ],
-     "constraints": [
-      "COINCIDENT",
-      "HORIZONTAL"
-     ],
-     "dimensions": [],
-     "geometry": [
-      {
-       "kind": "other",
-       "points": []
-      }
-     ]
-    },
-    "drawing": null,
-    "camera": {
-     "direction": [
-      0,
-      0,
-      -1
-     ],
-     "up": [
-      0,
-      1,
-      0
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      0,
-      0,
-      227.562
-     ],
-     "width_mm": 419.494,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 161106,
-   "te": 161106,
-   "liveRead": [
-    {
-     "read": "skall",
-     "result": {
-      "sid": "FAUbXgKLV1FiG6U_0",
-      "ents": [
-       {
-        "id": "Fd0XCFSwFDYW",
-        "start": null,
-        "end": null,
-        "c_isConstruction": false
-       }
-      ],
-      "cons": [
-       {
-        "name": "HORIZONTAL",
-        "id": "Fd0XCFSwFDYW.horizontal",
-        "props": {
-         "constraintType": 4,
-         "direction": 0,
-         "id": "Fd0XCFSwFDYW.horizontal",
-         "entityId": "Fd0XCFSwFDYW.horizontal",
-         "name": "HORIZONTAL",
-         "value": null
-        }
-       },
-       {
-        "name": "COINCIDENT",
-        "id": "Fd0XCFSwFDYW.firstSnap0",
-        "props": {
-         "constraintType": 1,
-         "direction": 0,
-         "id": "Fd0XCFSwFDYW.firstSnap0",
-         "entityId": "Fd0XCFSwFDYW.firstSnap0",
-         "name": "COINCIDENT",
-         "value": null
-        }
-       }
-      ]
-     }
-    },
-    {
-     "read": "errdump",
-     "result": [
-      [
-       "svg",
-       "[object SVGAnimatedString]",
-       "",
-       "",
-       53,
-       286
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "step": 37,
-   "do": {
-    "do": "shot",
-    "name": "ok"
-   },
-   "ok": true,
-   "ti": 164881,
-   "shot": "/root/live-scratch/uipshots/tx466-font-width-ok.png",
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": {
-     "title": "Sketch 1",
-     "titleState": "ok",
-     "kind": "sketch",
-     "tabs": [],
-     "fields": [
-      {
-       "label": "Sketch plane",
-       "kind": "query",
-       "items": [
-        "Top plane"
-       ],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Disable imprinting",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Sketch 1",
-      "titleState": "ok",
-      "kind": "sketch",
-      "tabs": [],
-      "fields": [
-       {
-        "label": "Sketch plane",
-        "kind": "query",
-        "items": [
-         "Top plane"
-        ],
-        "active": false,
-        "state": "ok"
-       },
-       {
-        "label": "Disable imprinting",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "enabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Sketch 1"
-    },
-    "parts": [],
-    "partsHeading": "Parts (0)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": {
-     "tool": null,
-     "entities": [
-      "other"
-     ],
-     "constraints": [
-      "COINCIDENT",
-      "HORIZONTAL"
-     ],
-     "dimensions": [],
-     "geometry": [
-      {
-       "kind": "other",
-       "points": []
-      }
-     ]
-    },
-    "drawing": null,
-    "camera": {
-     "direction": [
-      0,
-      0,
-      -1
-     ],
-     "up": [
-      0,
-      1,
-      0
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      0,
-      0,
-      227.562
-     ],
-     "width_mm": 419.494,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 167013,
-   "te": 167013
-  },
-  {
-   "step": 38,
-   "do": {
-    "do": "key",
-    "key": "Escape"
-   },
-   "ok": true,
-   "ti": 167013,
-   "pointer": {
-    "at": [
-     608,
-     93
-    ],
-    "hover": [],
-    "element": "canvas#canvas"
-   },
-   "tdown": 167019,
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": {
-     "title": "Sketch 1",
-     "titleState": "ok",
-     "kind": "sketch",
-     "tabs": [],
-     "fields": [
-      {
-       "label": "Sketch plane",
-       "kind": "query",
-       "items": [
-        "Top plane"
-       ],
-       "active": false,
-       "state": "ok"
-      },
-      {
-       "label": "Disable imprinting",
-       "kind": "boolean",
-       "checked": false,
-       "state": "ok"
-      }
-     ],
-     "error": null,
-     "ok": "enabled"
-    },
-    "dialogs": [
-     {
-      "title": "Sketch 1",
-      "titleState": "ok",
-      "kind": "sketch",
-      "tabs": [],
-      "fields": [
-       {
-        "label": "Sketch plane",
-        "kind": "query",
-        "items": [
-         "Top plane"
-        ],
-        "active": false,
-        "state": "ok"
-       },
-       {
-        "label": "Disable imprinting",
-        "kind": "boolean",
-        "checked": false,
-        "state": "ok"
-       }
-      ],
-      "error": null,
-      "ok": "enabled"
-     }
-    ],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [
-      {
-       "name": "Sketch 1",
-       "state": "ok",
-       "selected": true,
-       "editing": true,
-       "related": false,
-       "hidden": false,
-       "cls": "edited selected"
-      }
-     ],
-     "rollbackAfter": "Sketch 1"
-    },
-    "parts": [],
-    "partsHeading": "Parts (0)",
-    "undo": {
-     "undo": true,
-     "redo": false
-    },
-    "message": null,
-    "tooltip": null,
-    "sketch": {
-     "tool": null,
-     "entities": [
-      "other"
-     ],
-     "constraints": [
-      "COINCIDENT",
-      "HORIZONTAL"
-     ],
-     "dimensions": [],
-     "geometry": [
-      {
-       "kind": "other",
-       "points": []
-      }
-     ]
-    },
-    "drawing": null,
-    "camera": {
-     "direction": [
-      0,
-      0,
-      -1
-     ],
-     "up": [
-      0,
-      1,
-      0
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      0,
-      0,
-      227.562
-     ],
-     "width_mm": 419.494,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 170385,
-   "te": 170385
+   "t": 169818,
+   "te": 169818,
+   "shot": "tx466-font-width-s38.png"
   },
   {
    "step": 39,
    "do": {
     "do": "wait",
     "until": "ms",
-    "ms": 700
+    "ms": 1500
    },
    "ok": true,
-   "ti": 170385,
+   "ti": 170064,
    "state": {
     "focus": {
      "kind": "none"
@@ -6324,24 +6254,308 @@
       0,
       227.562
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 172924,
-   "te": 172924
+   "t": 173447,
+   "te": 173447
   },
   {
    "step": 40,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200
+   },
+   "ok": true,
+   "ti": 173447,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "other"
+     ],
+     "constraints": [
+      "COINCIDENT",
+      "HORIZONTAL"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "other",
+       "points": []
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 176622,
+   "te": 176622
+  },
+  {
+   "step": 41,
+   "do": {
+    "do": "shot",
+    "name": "ok"
+   },
+   "ok": true,
+   "ti": 176622,
+   "shot": "/root/live2-scratch/l24/ev/shots/tx466-font-width-ok.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "other"
+     ],
+     "constraints": [
+      "COINCIDENT",
+      "HORIZONTAL"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "other",
+       "points": []
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 178680,
+   "te": 178680
+  },
+  {
+   "step": 42,
    "do": {
     "do": "key",
     "key": "Escape"
    },
    "ok": true,
-   "ti": 172924,
+   "ti": 178680,
    "pointer": {
     "at": [
      608,
@@ -6350,7 +6564,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 172929,
+   "tdown": 178686,
    "state": {
     "focus": {
      "kind": "none"
@@ -6474,25 +6688,26 @@
       0,
       227.562
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 176309,
-   "te": 176309
+   "t": 182132,
+   "te": 182132,
+   "shot": "tx466-font-width-s42.png"
   },
   {
-   "step": 41,
+   "step": 43,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 700
    },
    "ok": true,
-   "ti": 176309,
+   "ti": 182399,
    "state": {
     "focus": {
      "kind": "none"
@@ -6616,16 +6831,309 @@
       0,
       227.562
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 179032,
-   "te": 179032
+   "t": 185070,
+   "te": 185070
+  },
+  {
+   "step": 44,
+   "do": {
+    "do": "key",
+    "key": "Escape"
+   },
+   "ok": true,
+   "ti": 185070,
+   "pointer": {
+    "at": [
+     608,
+     93
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 185078,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "other"
+     ],
+     "constraints": [
+      "COINCIDENT",
+      "HORIZONTAL"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "other",
+       "points": []
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 188532,
+   "te": 188532,
+   "shot": "tx466-font-width-s44.png"
+  },
+  {
+   "step": 45,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700
+   },
+   "ok": true,
+   "ti": 188818,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [
+      "other"
+     ],
+     "constraints": [
+      "COINCIDENT",
+      "HORIZONTAL"
+     ],
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "other",
+       "points": []
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      0,
+      0,
+      -1
+     ],
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      0,
+      0,
+      227.562
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 191420,
+   "te": 191420
   }
  ],
- "t0_epoch_ms": 1796683185673
+ "t0_epoch_ms": 1797029689001
 }
