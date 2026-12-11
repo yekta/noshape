@@ -3072,6 +3072,8 @@ impl PartStudioView {
             let Some((_, filter, _)) = dialog.read(cx).active_filter() else { return };
             let current = dialog.read(cx).selected_refs();
             dialog.update(cx, |d, cx| {
+                // The active field takes the keyboard back (live sel27-fillet-field-select-menu s8).
+                d.keyboard_left = false;
                 for r in found {
                     let kind = match r {
                         Reference::Edge(_) => PickKind::Edge,

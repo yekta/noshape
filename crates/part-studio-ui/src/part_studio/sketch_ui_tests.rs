@@ -16318,3 +16318,29 @@ fn a_new_lofts_profiles_stay_active_when_add_shows_merge_scope(cx: &mut TestAppC
     assert_eq!(active, vec![("Merge scope".to_string(), false)], "{}", state["dialog"]);
     assert_eq!(cx.update(|cx| dialog.read(cx).active_query.clone()).as_deref(), Some("sheetProfilesArray"));
 }
+
+/// Live sel27-fillet-field-select-menu s8: Select › Tangent connected edges from an edge's context menu fills the active
+/// field and gives it back the keyboard the right press took (focus "Entities to fillet").
+#[gpui::test]
+fn select_from_the_context_menu_gives_the_field_the_keyboard(cx: &mut TestAppContext) {
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "select-menu-focus", Some(starts["block"].clone()));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).built.is_some());
+    let edge = cx.update(|cx| {
+        let b = view.read(cx).built.as_ref().expect("the scene");
+        (1..20_000).find_map(|i| b.picks.get(i).filter(|t| t.kind == noshape_scene::builder::PickKind::Edge).map(|t| t.reference.clone()))
+    });
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("fillet", w, cx))).unwrap();
+    draw(cx, window);
+    wait_until(cx, window, |cx| view.read(cx).edit.is_some() && !view.read(cx).ui_busy());
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().unwrap().dialog.clone());
+    // (The right press: the keyboard leaves the dialog.)
+    cx.update(|cx| dialog.update(cx, |d, _| d.keyboard_left = true));
+    cx.update_window(window, |_, w, cx| w.blur(cx)).unwrap();
+    let focus = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap()["focus"].clone();
+    assert_eq!(focus(cx)["kind"], "none", "after the right press");
+    cx.update(|cx| view.update(cx, |v, cx| v.select_related(&edge.expect("an edge"), noshape_model::select::Criterion::TangentEdges, cx)));
+    draw(cx, window);
+    let f = focus(cx);
+    assert_eq!((f["kind"].as_str(), f["label"].as_str()), (Some("field"), Some("Entities to fillet")), "{f}");
+}
