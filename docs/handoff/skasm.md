@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-11 10:09 UTC. Read docs/DECISIONS.md
+Updated 2026-12-11 10:57 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -8,7 +8,19 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
-- 12-11 10:09 RESUME HERE (newest; the blocks below hold where this doesn't say).
+- 12-11 10:57 RESUME HERE (newest; the blocks below hold where this doesn't say).
+  - QUEUED e2da65a0 (one stack from skasm-mac, folds 8ed7af20 + 5ee2d795): TX161 majority rule (live2
+    tx161-construction-1211: Construction lit when 2 x construction > selected, a whole text = 1 solid entity;
+    8ed7af20's box-side rule lit (c3) wrongly) + pg164-ell-trim (woken ellipse quadrants: `woken_quads`, WOKEN_QUADS
+    stand-ins, `quadrants()`; passed or snapped quadrants wake; a quadrant wins over its ellipse's centre on the same
+    row/column; the click makes a point + QUADRANT). Tests: scene the_construction_button_lights_for_a_construction_majority,
+    a_quadrant_passed_over_on_the_way_to_a_lines_start_aligns_it_through_a_point.
+  - rp18 done: 5/6, 244/248; sc183-fillet-drag-arc s37 the arc now drags but its centre ends (61.04,12.90) vs live
+    (59.48,15.24): drag compromise gap, open. rp19 (pg164 x5) waits on vibex9's slot; rp20 (pg164-ell-trim,
+    tx161-horizontal-mixed, new binary) chained after it (tmp/skasm/rp20.out).
+  - NEXT: rp19/rp20 results; sc183 s37 drag; open-diff list below (om204-mirror-across s39, om190-offset-delete-copy s38,
+    tx161-mirror s48); TX161 (d) waits on live2.
+- 12-11 10:09 RESUME HERE.
   - QUEUED c1038d9a (one stack from skasm-mac, folds 93b3000a and c62f92d4): sn200 tangent fix; PG164 centre rule
     (live2 pg164-centre-drag-1211: a free polygon's centre at the pointer, rotation kept, R = |C_new - old V2|,
     `Sketch::place_polygon_about`); side rule (a polygon pinned at its centre dragged by a side or the seed's middle
