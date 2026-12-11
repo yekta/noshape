@@ -32,28 +32,27 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE 12-11 03:46 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
-QUEUED 781fc87f (worktree psui, folds a8a5fb5e): e055bd99 Mass "not coplanar", dfc84cd3 UI scripts skip `js`, b406da97 +
-946ee0a0 edge dblclick (lights both rows, none within 9 px of the midpoint: live2 edge-dbl-1211), 47648d54 Esc cancels a
-fresh Derived, Escape keeps Show dimensions (showdims-esc-1210), 8fba9cb4 hover-gaps tests (Measure midpoint = point,
-Extrude field edge/vertex -> face, `r` clears). When it lands: tell the lead (checkbox_labels can use Esc again).
-QUEUED 70386059 (folded with 781fc87f): live's ~290 ms pre-highlight pause in a feature dialog's query field and in Measure
-with a pick (viewport.rs full_pause, set in mod.rs push_tool_cursor; tests a_fields_hover_waits_for_the_pause,
-a_picked_measures_hover_waits_for_the_pause). Lead: faces keep the pause until live2's measure-pause takes (03:46 REQUESTS):
-if a face hover is immediate in all 3, make faces immediate in Measure with a pick.
-WAITING on live2: line-tool-hover-1211 (03:37: Line tool idle lights a hovered sketch line? 1211 says no, 587 p1a yes; a fix
-making it unlit broke a_line_tools_point_lights_only_while_its_snap_or_alignment_takes_it, reverted); grey ~47x45 element
-by the Rectangle/Circle pointer (03:12); Show dimensions' shading shift (02:23, builder.rs DIMS_SHOWN_AMBIENT).
-interaction-feel.md hover-gaps rows (live2 0adf18c0): fill Ours once on main (Measure midpoint/face/vertex/edge ok,
-Extrude field ok, `r` ok, timing after the pause lands; Line tool / grey element open).
-dxf-reclick / dxf-arc: ours right; face-selected-empty-menu-rows s14 + sketch-insert-dxf-select-row s13 = recording artefacts.
+## RESUME HERE 12-11 04:33 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
+QUEUED 0ad72d09 (worktree psui, 7 commits, folds 781fc87f): Mass "not coplanar", UI scripts skip `js`, edge dblclick
+(midpoint none: edge-dbl-1211), Esc cancels a fresh Derived, Escape keeps Show dimensions, hover-gaps tests, 5015e150
+(the 70386059 pause taken back out: live2 psui-q-1211 says the ~290 ms was CDP polling; Measure with a pick lights 55-113 ms
+like an empty one; test a_picked_measures_hover_lights_as_quick_as_an_empty_ones), 77f266d5 (Rectangle/Circle on a sketch
+line show the coincident glyph = live's grey badge). When it lands: tell the lead (checkbox_labels can use Esc again).
+live2 psui-q-1211 answers, all closed: Line tool idle lights a line (ours does); grey element = the coincident snap glyph
+(ours at +30,+30, live +20..39/+24..39); Show dimensions shading shifts slightly in live too (DIMS_SHOWN_AMBIENT kept).
+Extrude field timing: live2 page-clock take pending (ours as the Part Studio).
+Field labels (field-labels-1211): all 10 rows are dialog state, no same-mode label differs. The source takes seed live's
+remembered (bd77 EDGES, lf115 THIN/SURFACE, ex220 SURFACE, bc82 POSITION/CURVATURE, ex467 individual files on); the
+fields-* retakes have no seed while live's account now remembers Tag FORM, Routing curve CSV, export Y-up on /
+individual off: they need `remembered` seeds (asked of the lead/live2). pl94/rev591/ex538 gapf clicks came from a
+leaked remembered state; their retakes should pass on defaults. Replay fields-*@main once live2's 6f732cec lands.
+interaction-feel.md hover-gaps rows: fill Ours once 4faccc81 + 82a5c5f1 are on main.
 REPLAYS (vibex9 slot queue; logs /root/psui-scratch/replay-<tag>.log, outputs ~/tmp/psui/d120-<tag>/ there):
 - cp227 debug (unit psui-cp227-dbg, built 02:49 in ~/agents/psui-handoff with DBG eprintlns, patch
   /root/psui-scratch/cp227-debug.patch, reverted locally): read ~/tmp/psui/d120-cp227/cp227-drag-past-zero.json.stderr
   for "DBG" lines around s30-s31 (keyboard_left setter line, blur, none-branch state).
-- dfm (unit psui-dfm-replay2): dragf 28/34; msa + dep1 queued: close ASM-MEASURE-436 / tick DEPTH-0625-VARIABLE-DIALOG-OK
-  + -TABLE-CELLS if they match. (They run on the debug build: main + eprintlns.)
-- After 781fc87f lands: rerun hd569, hd579 x4, dc574, hs543-dblclick-edge.
+- dfm (unit psui-dfm-replay2): msa done 04:13 (6 diffs, see the log), dep1 then cp227 waiting for the slot.
+- After 0ad72d09 lands: rerun hd569, hd579 x4, dc574, hs543-dblclick-edge.
 Open: skasm owns the sketch-hover takes (walk f5ec7353); core owns rv565-set-block s25 (MERGED-FACE-HISTORY row).
 
 ## RESUME HERE 12-09 12:30 (Yekta thread; land.sh --status once; fix forward from worktree psui, branch psui-dg)
