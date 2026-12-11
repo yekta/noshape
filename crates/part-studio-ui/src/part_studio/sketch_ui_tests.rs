@@ -7179,13 +7179,14 @@ fn a_face_double_clicked_shows_its_features_sketch(cx: &mut TestAppContext) {
     click_at(cx, pick);
     // (Its first click selects the face, the second takes it out: live2 double-click-1209.)
     assert_eq!((shown(cx), related(cx), cx.update(|cx| view.read(cx).selection.len())), (1, 2, 0), "double-clicked again: sketch, related rows, selection");
-    // Live ed465-dblclick-graphics s12: an edge double-clicked then (select, deselect) leaves both rows lit.
+    // Live2 dblclick-toggle-1211 (b) / dc574 s21: an edge double-clicked then (select, deselect) puts both rows out (ed465 s12's
+    // double click was on Sketch 1's line there, not the edge).
     let edge = cx.update(|cx| view.read(cx).built.as_ref().and_then(|b| (1..20_000).find(|i| b.picks.get(*i).is_some_and(|t| matches!(t.reference, Reference::Edge(_))))));
     at.set(at.get() + std::time::Duration::from_millis(800));
     click_at(cx, edge);
     at.set(at.get() + std::time::Duration::from_millis(200));
     click_at(cx, edge);
-    assert_eq!((related(cx), cx.update(|cx| view.read(cx).selection.len())), (2, 0), "after an edge's double-click: related rows, selection");
+    assert_eq!((related(cx), cx.update(|cx| view.read(cx).selection.len())), (0, 0), "after an edge's double-click: related rows, selection");
     at.set(at.get() + std::time::Duration::from_millis(800));
     click_at(cx, None);
     assert_eq!((shown(cx), related(cx), cx.update(|cx| view.read(cx).selection.len())), (0, 0, 0), "after an empty click: no sketch, no related row");
@@ -7256,12 +7257,13 @@ fn a_fillet_face_double_clicked_lights_no_row(cx: &mut TestAppContext) {
     assert_eq!(cx.update(|cx| (view.read(cx).related_features(cx).len(), view.read(cx).selection.len())), (0, 0), "(related rows, selected)");
 }
 
-/// Live hs543-dblclick-edge (overlap): Part 1's top front edge double-clicked with nothing selected ends unselected with
-/// Extrude 1 and Sketch 1 lit, as a face's double click; its selection is two clicks' (live2 double-click-1209).
+/// Live2 dblclick-toggle-1211 (block): the top front edge double-clicked with nothing selected ends unselected with no
+/// row lit, and after a face's double click it puts out the rows the face lit (dc574 s21); its selection is two clicks'
+/// (live2 double-click-1209).
 #[gpui::test]
-fn an_edge_double_clicked_lights_its_feature_and_sketch(cx: &mut TestAppContext) {
+fn an_edge_double_clicked_lights_nothing_and_puts_out_a_faces_rows(cx: &mut TestAppContext) {
     let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
-    let (window, view) = part_studio_from(cx, "dblclick-edge", Some(starts["overlap"].clone()));
+    let (window, view) = part_studio_from(cx, "dblclick-edge", Some(starts["block"].clone()));
     wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).built.is_some());
     let at = std::rc::Rc::new(std::cell::Cell::new(std::time::Instant::now()));
     let clock = at.clone();
@@ -7290,8 +7292,9 @@ fn an_edge_double_clicked_lights_its_feature_and_sketch(cx: &mut TestAppContext)
         click(cx, pick);
         click(cx, second);
     };
+    let related = |cx: &mut TestAppContext| cx.update(|cx| (view.read(cx).related_features(cx), view.read(cx).selection.len()));
     double(cx, pick);
-    assert_eq!(cx.update(|cx| (view.read(cx).related_features(cx), view.read(cx).selection.len())), (lit, 0), "(related rows, selected)");
+    assert_eq!(related(cx), (Default::default(), 0), "(related rows, selected) after the edge");
     // Live2 double-click-1209: two clicks. A face selected first stays, the edge on then off; the selected edge off then on;
     // a second press on another edge selects that one too.
     let (face, other) = cx.update(|cx| {
@@ -7300,6 +7303,12 @@ fn an_edge_double_clicked_lights_its_feature_and_sketch(cx: &mut TestAppContext)
         (kind(noshape_scene::builder::PickKind::Face), kind(noshape_scene::builder::PickKind::Edge))
     });
     let reference = |cx: &mut TestAppContext, id: Option<u32>| cx.update(|cx| view.read(cx).built.as_ref().and_then(|b| b.picks.get(id?)).map(|t| t.reference.clone()).expect("a pick"));
+    at.set(at.get() + std::time::Duration::from_secs(2));
+    click(cx, face);
+    click(cx, face);
+    assert_eq!(related(cx), (lit, 0), "(related rows, selected) after the face");
+    double(cx, pick);
+    assert_eq!(related(cx), (Default::default(), 0), "(related rows, selected) after the face, then the edge");
     let (e, f, o) = (reference(cx, pick), reference(cx, face), reference(cx, other));
     let select = |cx: &mut TestAppContext, refs: Vec<Reference>| cx.update(|cx| view.update(cx, |v, _| v.selection = refs));
     select(cx, vec![f.clone()]);

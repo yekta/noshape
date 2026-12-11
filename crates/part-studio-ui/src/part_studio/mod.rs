@@ -3312,20 +3312,21 @@ impl PartStudioView {
                     // A part face double-clicked ends with nothing selected, an edge selected with it too (live2 B574
                     // (a) / (b); B577: the first press leaves the edge, the second clears it); the face's feature and its
                     // sketch stay lit in the list (live 1957 (4), behaviours 4644); a face of a feature made from no
-                    // sketch lights nothing (live sel27-dbl-face-fillet-sides: a fillet face). An edge alike (live
-                    // hs543-dblclick-edge: Part 1's edge, Sketch 1 and Extrude 1 lit, nothing selected); a vertex as a face
-                    // (live dc577 (a) / (b): selected or not, nothing selected after, both rows lit).
+                    // sketch lights nothing (live sel27-dbl-face-fillet-sides: a fillet face). A vertex as a face (live
+                    // dc577 (a) / (b): selected or not, nothing selected after, both rows lit). An edge lights nothing and
+                    // puts out what a face lit (live2 dblclick-toggle-1211 (b)-(d), dc574 s21 / s30).
                     Some(t) if dbl && matches!(t.kind, PickKind::Face | PickKind::Edge | PickKind::Vertex) && !self.show_mass && self.sketch.is_none() => {
                         let made = self.creating_feature(&t.reference, cx);
                         let sketch = made.and_then(|f| self.studio(cx).and_then(|s| s.feature(f).and_then(|g| noshape_model::interaction::source_sketch(&s.features, g))));
                         // An edge's second press toggles it as a click (live2 B574 (c) / (d): on then off, a selected one off
                         // then on).
-                        if t.kind == PickKind::Edge {
+                        let edge = t.kind == PickKind::Edge;
+                        if edge {
                             self.pick(t, cx);
                         } else {
                             self.selection.clear();
                         }
-                        self.ui.dblclick_related = sketch.map(|sk| (made.into_iter().chain([sk]).collect(), self.selection.clone()));
+                        self.ui.dblclick_related = sketch.filter(|_| !edge).map(|sk| (made.into_iter().chain([sk]).collect(), self.selection.clone()));
                         self.refresh_scene(false, cx);
                         cx.notify();
                     }
