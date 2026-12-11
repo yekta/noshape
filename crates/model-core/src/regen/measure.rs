@@ -364,9 +364,14 @@ fn lies_in(edge: &Shape, face: &Shape) -> bool {
 /// as a row.
 fn max_row(a: &Shape, b: &Shape) -> Option<(String, Measurement)> {
     // Of equal pairs, the one whose (dz, dy, dx) is least (live measure-matrix s-line#1, cylinder#17); between two
-    // faces the greatest (live msp372-type-swap, msp372-reclick-drop: a block's top and side faces).
+    // faces, run from the larger face to the smaller, the least dz, the greatest dy, the least dx (live msp372-type-swap,
+    // msp372-reclick-drop, msa436-face-face-facing, msa436-cyl-cyl).
     let faces = a.shape_type() == ShapeType::Face && b.shape_type() == ShapeType::Face;
-    let lower = |u: DVec3, v: DVec3| [(u.z, v.z), (u.y, v.y), (u.x, v.x)].into_iter().find(|(s, t)| (s - t).abs() > 1e-9).is_some_and(|(s, t)| (s < t) != faces);
+    let s = if faces && a.area().unwrap_or(0.0) < b.area().unwrap_or(0.0) { -1.0 } else { 1.0 };
+    let least = [true, !faces, true];
+    let lower = |u: DVec3, v: DVec3| {
+        [(u.z, v.z, least[0]), (u.y, v.y, least[1]), (u.x, v.x, least[2])].into_iter().find(|(p, q, _)| (p - q).abs() > 1e-9).is_some_and(|(p, q, l)| (s * p < s * q) == l)
+    };
     let better = |d: f64, p: DVec3, q: DVec3, b: &(f64, DVec3, DVec3)| d > b.0 + 1e-9 || (d > b.0 - 1e-9 && lower(q - p, b.2 - b.1));
     let (pa, pb) = (sample_points(std::slice::from_ref(a)), sample_points(std::slice::from_ref(b)));
     // The farthest pair of each sampled point of `b`; the best few far apart within 1 % are refined, as the best
@@ -1792,5 +1797,35 @@ mod tests {
         let r = rows(&upright, &wall);
         assert_eq!(labels(&r), ["Min dist", "Max dist", "Area", "Center axes dist", "Length"]);
         assert!((dist(&r, "Center axes dist") - 0.015f64.hypot(0.03)).abs() < 1e-9);
+    }
+
+    /// Two faces' Max dist ties take live's pair: from the larger face to the smaller, the least dz, the greatest dy, the
+    /// least dx (live msp372-type-swap, msp372-reclick-drop, msa436-face-face-facing, msa436-cyl-cyl).
+    #[test]
+    fn two_faces_max_dist_ties_take_lives_pair() {
+        let mm = |x: f64, y: f64, z: f64| DVec3::new(x, y, z) * 1e-3;
+        let face = |s: &Shape, c: DVec3| s.sub_shapes(ShapeType::Face).into_iter().find(|f| f.centroid().is_ok_and(|m| m.distance(c) < 1e-6)).unwrap_or_else(|| panic!("a face centred at {c}"));
+        let block = |a: DVec3, b: DVec3| k::make_box_corners(a, b).unwrap();
+        let cyl = |at: DVec3, r: f64, h: f64| k::make_cylinder(&k::Plane { origin: at, x_dir: DVec3::X, normal: DVec3::Z }, r, h, std::f64::consts::TAU).unwrap();
+        let b1 = block(mm(0., 0., 0.), mm(40., 30., 10.));
+        let b2 = block(mm(0., 0., 0.), mm(40., 40., 20.));
+        let b3 = block(mm(60., 0., 0.), mm(80., 20., 10.));
+        let holed = k::cut(&block(mm(-20., -20., 0.), mm(20., 20., 20.)), &cyl(mm(0., 0., 0.), 0.005, 0.02)).unwrap().shape;
+        let pin = cyl(mm(60., 0., 0.), 0.005, 0.03);
+        let cases = [
+            ("type-swap", face(&b1, mm(20., 15., 10.)), face(&b1, mm(40., 15., 5.)), [40., 30., -10.]),
+            ("reclick", face(&b1, mm(20., 15., 10.)), face(&b1, mm(20., 0., 5.)), [-40., -30., -10.]),
+            ("facing", face(&b2, mm(40., 20., 10.)), face(&b3, mm(70., 10., 10.)), [40., -40., -10.]),
+            ("cyl-cyl", face(&pin, mm(60., 0., 15.)), face(&holed, mm(0., 0., 20.)), [-84.851, -21.213, 20.]),
+        ];
+        let mut wrong = Vec::new();
+        for (name, a, b, want) in cases {
+            let Some((_, Measurement::Distance { dx, dy, dz, .. })) = max_row(&a, &b) else { panic!("{name}: no Max dist") };
+            let got = [dx * 1e3, dy * 1e3, dz * 1e3];
+            if got.iter().zip(want).any(|(g, w)| (g - w).abs() > 1e-3) {
+                wrong.push(format!("{name}: {got:.3?} vs live {want:?}"));
+            }
+        }
+        assert!(wrong.is_empty(), "{wrong:#?}");
     }
 }
