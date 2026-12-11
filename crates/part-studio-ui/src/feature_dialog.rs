@@ -2090,6 +2090,21 @@ impl FeatureDialog {
             InputEvent::Focus => {
                 this.keyboard_left = false;
                 this.escape_reverted = None;
+                // A rounded real shows every digit focused (live hole-tapped-blind-ok s12: "1.89", clicked
+                // "1.8897637795275588").
+                if let Some(ParamValue::Expr(e)) = this.get_value(&path_s)
+                    && blurred_real(&e.text).is_some_and(|short| short == state.read(cx).value().as_ref())
+                {
+                    let full = e.text.clone();
+                    let all = state.read(cx).selected_range().len() == state.read(cx).value().len();
+                    state.update(cx, |s, cx| {
+                        s.set_value(full.clone(), window, cx);
+                        if all {
+                            s.select_all(window, cx);
+                        }
+                    });
+                    this.baselines.insert(path_s.clone(), full);
+                }
                 cx.notify()
             }
             InputEvent::Blur => {
@@ -2106,6 +2121,12 @@ impl FeatureDialog {
                     this.applied_typed |= retyped && !this.parse_errors.contains_key(&path_s);
                     this.baselines.insert(path_s.clone(), state.read(cx).value().to_string());
                     this.flush_typed(cx);
+                    if matches!(this.spec_for_path(&path_s).map(|s| &s.kind), Some(ParamKind::Num(n)) if n.kind == noshape_model::params::NumKind::Real)
+                        && let Some(short) = blurred_real(&state.read(cx).value())
+                    {
+                        state.update(cx, |s, cx| s.set_value(short.clone(), window, cx));
+                        this.baselines.insert(path_s.clone(), short);
+                    }
                 }
                 cx.notify();
             }
@@ -4883,6 +4904,7 @@ impl FeatureDialog {
         }
         let text = match (&s.kind, values.get(s.id)) {
             (ParamKind::Num(n), Some(ParamValue::Expr(e))) if n.kind == noshape_model::params::NumKind::Angle => dialog_angle_text(&e.text),
+            (ParamKind::Num(n), Some(ParamValue::Expr(e))) if n.kind == noshape_model::params::NumKind::Real => blurred_real(&e.text).unwrap_or_else(|| e.text.clone()),
             (ParamKind::Num(_) | ParamKind::Bool { .. }, Some(ParamValue::Expr(e))) => e.text.clone(),
             (ParamKind::Text { .. }, Some(ParamValue::Text(t))) => t.clone(),
             (ParamKind::Num(_), _) | (ParamKind::Text { .. }, _) => String::new(),
@@ -5130,7 +5152,7 @@ impl FeatureDialog {
     }
 
     /// Set a lookup path, completing lower levels with their defaults.
-    fn set_lookup(&mut self, path: &str, lp: Vec<String>, cx: &mut Context<Self>) {
+    pub(crate) fn set_lookup(&mut self, path: &str, lp: Vec<String>, cx: &mut Context<Self>) {
         let spec = self.spec_for_path(path);
         let mut full = lp;
         if let Some(ParamKind::Lookup { table }) = spec.map(|s| &s.kind) {
@@ -5153,6 +5175,19 @@ impl FeatureDialog {
     }
 }
 
+
+/// A real written with more than 3 decimals as its field shows it unfocused, rounded to 3 without trailing zeros (live
+/// hole-tapped-blind-ok: Tap clearance "5.039", "1.89"); `None`: shown as written.
+fn blurred_real(text: &str) -> Option<String> {
+    let t = text.trim();
+    let n: f64 = t.parse().ok()?;
+    if t.split_once('.').is_none_or(|(_, d)| d.len() <= 3) {
+        return None;
+    }
+    let short = format!("{n:.3}");
+    let short = short.trim_end_matches('0').trim_end_matches('.');
+    Some(if short == "-0" { "0".to_string() } else { short.to_string() })
+}
 
 /// A length parameter as its field shows it: converted to the workspace
 /// units ("6.35 mm" for "0.25 in").

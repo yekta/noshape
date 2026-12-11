@@ -725,3 +725,50 @@ fn a_bare_hash_asks_for_the_frame_that_shows_the_list(cx: &mut TestAppContext) {
     let listed = cx.update(|cx| dialog.read(cx).ui_list().is_some());
     assert_eq!((listed, notified.get() > 0), (true, true), "(list open, the dialog asked for a frame) after '#'");
 }
+
+/// Live hd569-restore s13: a tapped Hole's Depth typed (25 mm, no Enter yet) leaves Tap clearance as it reads (12.5);
+/// Enter moves it (22.5).
+#[gpui::test]
+fn a_typed_depth_moves_the_tap_clearance_only_on_enter(cx: &mut TestAppContext) {
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "fields-hole-tapped", Some(starts["hole-sketch"].clone()));
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+    // Live's account remembered a Drilled 6 hole, Blind 17 mm, tapped 7 mm.
+    cx.update(|cx| view.update(cx, |v, _| {
+        use noshape_model::ParamValue;
+        let len = |t: &str| ParamValue::Expr(noshape_units::ExprValue::new(t));
+        let plain = std::collections::BTreeMap::from([
+            ("unitsSystem".to_string(), ParamValue::Enum("METRIC".into())),
+            ("isoHoleTableEx".to_string(), ParamValue::Lookup(vec!["Drilled".into(), "6".into()])),
+            ("endStyleV2".to_string(), ParamValue::Enum("BLIND".into())),
+        ]);
+        let lengths = std::collections::BTreeMap::from([
+            ("holeDiameterV3".to_string(), len("6 mm")),
+            ("holeDepthV3".to_string(), len("17 mm")),
+            ("tapDrillDiameterV3".to_string(), len("4.2 mm")),
+            ("tappedDepthV3".to_string(), len("7 mm")),
+        ]);
+        v.ui.remembered.insert("hole".into(), std::collections::BTreeMap::from([(String::new(), plain), ("length:Millimeter".to_string(), lengths)]));
+    }));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("hole", w, cx))).unwrap();
+    draw(cx, window);
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the Hole dialog").dialog.clone());
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    cx.update(|cx| dialog.update(cx, |d, cx| d.set_lookup("isoHoleTableEx", vec!["Tapped".into()], cx)));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    draw(cx, window);
+    let clearance = |cx: &mut TestAppContext| cx.update(|cx| dialog.read(cx).field_text("tapClearance", cx));
+    let tapped = clearance(cx);
+    type_in(cx, window, &dialog, "holeDepthV3", "25 mm", &[]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let typed = clearance(cx);
+    keys(cx, window, &["enter"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert_eq!((tapped.as_deref(), typed.as_deref(), clearance(cx).as_deref()), (Some("12.5"), Some("12.5"), Some("22.5")), "Tap clearance: tapped, 25 mm typed, after Enter");
+    // Focused, every digit std wrote (live hole-tapped-blind-ok s12).
+    cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| d.focus_field_selected("tapClearance", w, cx))).unwrap();
+    draw(cx, window);
+    let full = cx.update(|cx| dialog.read(cx).feature.params.expr("tapClearance").map(|e| e.text.clone()));
+    assert_eq!(clearance(cx), full, "Tap clearance focused");
+}

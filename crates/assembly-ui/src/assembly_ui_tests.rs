@@ -1598,6 +1598,36 @@ fn a_connector_rows_click_selects_it_as_a_feature(cx: &mut TestAppContext) {
     assert_eq!((sel["items"][0]["kind"].as_str(), sel["items"][0]["owner"].as_str()), (Some("FEATURE"), Some("Mate connector 1")), "{sel}");
 }
 
+/// Live msa436-mate-connector-face s12: a mate connector's row selected, then a face clicked: both are selected, the
+/// connector first.
+#[gpui::test]
+fn a_face_clicked_joins_a_selected_connector_row(cx: &mut TestAppContext) {
+    use noshape_scene::{asm_scene::AsmPickTarget, builder::PickKind};
+    let path = two_parts_document(cx, "mc-row-then-face", |ctx| {
+        let face = call(ctx, "assembly_entities", json!({ "tab": "Assembly 1", "instance": "Part 1 <1>", "kind": "faces", "normal": [0, 0, 1] }))["faces"][0]["id"].clone();
+        call(ctx, "assembly_mate_connector", json!({ "tab": "Assembly 1", "on": { "instance": "Part 1 <1>", "entity": face } }));
+    });
+    let (window, view) = open_assembly_with_front(cx, &path);
+    draw(cx, window);
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let b = vcx.debug_bounds("amc-row Mate connector 1").expect("Mate connector 1's row");
+    vcx.simulate_click(b.center(), gpui_kit::Modifiers::none());
+    draw(cx, window);
+    cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            let top = face_connector(v, "Part 2 <1>", true, cx);
+            let Reference::Implicit { on, .. } = &top.reference else { panic!("an implicit connector") };
+            let id = instance(v, "Part 2 <1>", cx);
+            let occ = v.result.occurrences.iter().position(|o| o.top() == id).unwrap();
+            v.select_entity(AsmPickTarget { path: vec![id], reference: (**on).clone(), kind: PickKind::Face, occ, anchor: None });
+        })
+    });
+    draw(cx, window);
+    let sel = cx.update(|cx| view.read(cx).ui_state(cx)["selection"].clone());
+    let items: Vec<(Value, Value)> = sel["items"].as_array().unwrap().iter().map(|i| (i["kind"].clone(), i["owner"].clone())).collect();
+    assert_eq!(items, vec![(json!("FEATURE"), json!("Mate connector 1")), (json!("FACE"), json!("Part 2"))], "{sel}");
+}
+
 /// Live msa436-instance-row s4: picks read in click order, the row clicked first before the face picked after it.
 #[gpui::test]
 fn an_instance_row_then_a_face_read_in_click_order(cx: &mut TestAppContext) {

@@ -4512,7 +4512,11 @@ impl AssemblyView {
     /// A face, edge or vertex clicked: added to the selection (a selected one
     /// stays); its instance's row is selected while it has selected entities.
     fn select_entity(&mut self, t: AsmPickTarget) {
-        self.selected_mate = None;
+        // A mate connector's row stays selected beside it (live msa436-mate-connector-face s12: FEATURE, then FACE).
+        let connector_row = self.selected_mate.is_some_and(|id| self.result.connectors.iter().any(|c| c.id == id));
+        if !(connector_row && matches!(t.kind, PickKind::Face | PickKind::Edge | PickKind::Vertex)) {
+            self.selected_mate = None;
+        }
         self.manip_value = None;
         let key = (t.path.clone(), t.reference.clone());
         if !self.ui.entity_sel.contains(&key) {

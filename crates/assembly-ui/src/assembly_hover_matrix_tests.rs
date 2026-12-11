@@ -209,6 +209,25 @@ fn cell(cx: &mut TestAppContext, name: &str, target: [f64; 3], state: State) -> 
     crop
 }
 
+/// A fixed instance has no move manipulator, so its face selected and hovered only preselects: no ring, white or blue
+/// (live hover-matrix-1211, 3 takes).
+#[gpui::test]
+fn fixed_face_selected_hovered(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "20 mm", "operationType": "NEW" } }
+    ], "assembly": { "instances": [{ "part": "Part 1", "fixed": true }] } });
+    let m = matrix_of(cx, "fixed-face-selected-hovered", &start, live_camera);
+    let p = m.screen(cx, FACE);
+    m.click(cx, p);
+    m.park(cx);
+    m.hover(cx, p);
+    let c = m.crop(cx, p);
+    dump("fixed_face_selected_hovered", &c);
+    assert!(shows(&c, 0xe5a222, 3.0) && !white_ring(&c) && !blue_ring(&c), "the face selected, no ring");
+}
+
 /// Writes a crop as a binary PPM (comparisons against live's crops; NOSHAPE_HOVER_MATRIX_DUMP names the folder).
 fn dump(name: &str, crop: &[[u8; 3]]) {
     let Ok(dir) = std::env::var("NOSHAPE_HOVER_MATRIX_DUMP") else { return };
