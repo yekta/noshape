@@ -8134,6 +8134,12 @@ impl SketchEditor {
         // its box's sides are construction: text23-box-select s22.)
         let whole = data.whole_texts(&self.selection);
         let text_line = |id: EntityId| !is_point(sk, id) && data.text_of_entity(id).is_some_and(|t| whole.contains(&t));
+        // (A text's box side, picked by a box, keeps it shown with solid geometry added: live2 tx161 construction button
+        // (a), (b), 3 of 3: a box over the text, then a solid line shift-clicked.)
+        let box_side = |id: &EntityId| !is_point(sk, *id) && sk.entity(*id).is_some_and(|e| e.construction) && data.text_of_entity(*id).is_some_and(|t| !whole.contains(&t));
+        if self.selection.iter().any(box_side) {
+            return true;
+        }
         // (A model edge a tool picked is construction reference geometry in our model, solid in live's:
         // sk36-use-edge-dim-line-then-resize s24, Dimension shown.)
         shown.peek().is_some() && shown.all(|id| centre(id) || construction_end(id) || sk.entity(id).is_some_and(|e| e.construction && !e.reference_only && !text_line(id)))
@@ -15899,6 +15905,13 @@ mod tests {
         want.sort();
         assert_eq!(got, want, "the window box: the left side and the middle line");
         assert!(ed.construction_shown(&d), "construction lines alone: Construction shows (text23-box-select s22)");
+        // (A solid line shift-clicked with them keeps it shown: live2 tx161 construction button (b).)
+        let p0 = d.sketch.add_point(v(0.05, -0.01));
+        let p1 = d.sketch.add_point(v(0.05, 0.03));
+        let solid = d.sketch.add_line_between(p0, p1).unwrap();
+        ed.selection.push(solid);
+        assert!(ed.construction_shown(&d), "a box's text sides and a solid line: Construction shows (tx161 (b))");
+        ed.selection.retain(|e| *e != solid);
         ed.selection.clear();
         drag(&mut ed, &mut d, v(0.025, 0.025), v(0.015, 0.005));
         let mut got = ed.selection.clone();
