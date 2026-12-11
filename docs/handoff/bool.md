@@ -4,23 +4,21 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-11 12:1x UTC.
 
-## RESUME HERE (12-11 12:1x UTC): Shell fixes landed; declines vs live timing in flight
-- LANDED: f815832c fix (731bd56c51), 8b2df1c3 fix (07b0278ee8). Worktrees bool-slant/bool-cone + remote copies removed.
-- QUEUED 22b66934 (worktree bool-shliver): T1 shells_that_only_shave_slivers_fail_as_live (cli-72L-died Shell 3,
-  cli-delete-gpf Shell 3, cli-fillet-hang Shell 1: live errors on all three, live/bool/shell-sliver-1211/LIVE.md; qa
-  accepted, SHELL-STACK-FILLET2-0493 verified) + fillet2_segv T1 now sets working scale 1000 (failed run alone).
-  Remove bool-shliver (and vibex9 ~/agents/bool-shliver) once landed.
+## RESUME HERE (12-11 14:4x UTC): declines mapped to features; live2 timing them
+- LANDED: f815832c (731bd56c51), 8b2df1c3 (07b0278ee8), sliver-Shell T1 22b66934 (1c7d47a0ab; bool-shliver removed).
 - DECLINES (lead 12-11 ruling: no multi-day free-form splitting yet; worth it only where ours >= 2x and >= 100 ms slower
-  than live on a user action, release builds): OCCT-path declines >= 0.5 s ranked (vibe2 agents/bool-keep/declrank2.py
-  on the gate replay TSV + corpus txt): "a non-manifold result" 10 cases ~24.8 s; all open B-spline section edges.
-  269c9e2e (time-boxed): the tool's edges lie on the target's B-spline face, which isn't split along them -> no quick fix.
-  IN FLIGHT: unit bool-rec -> /root/bool-scratch/rec.out (vibex9 slot; rec.sh records every parity model's Booleans
-  into ~/tmp/bool/rec/<model>, prints "CASE <hash>: <models>"). Next: NOSHAPE_PARITY_ONLY=<model> release per-feature
-  ours vs live for those models; report which declines cost >= 2x and >= 100 ms. Skip sp-cut unless live much faster.
-  Lead 12-11 12:2x: once rec.out maps the 10 cases to documents + features, send that list to live2 (id from
-  roster.md) to time them in live (its queue is free). Unit bool-rec survived the restart, waiting on vibex9's slot.
+  than live on a user action, release builds). The 10 "non-manifold result" OCCT-path cases (~24.8 s) mapped by
+  volume/bbox (vibex9 agents/bool-keep volmatch.py, bbmatch.py; feature via bool-p0 FEATSTART/RECCASE prints, rec2.sh):
+  856a411e + 269c9e2e (older rev) = knifehandle Fillet 1 (3630 ms vs live 204); ad98 = knifehandle Fillet 3 (969 vs 11,
+  now our own Boolean); 5715b348 = britatap Fillet 1 (11.5 s, two OCCT cuts 5.7 + 2.0 s, no live per-feature time);
+  345139a4 = impeller "Fillet Bohrungssitz Ansaugflasch" (19.3 s vs 246). Other 5 (8f05, 6256, 4a71, 0ce6, e537) =
+  Oct corpus synthetic/test parts (two ~2 m off origin). All are fillets whose result goes through a cut.
+  Sent to live2 14:4x (writes live/bool/declines-1211/LIVE.md); lead told. IN FLIGHT: unit bool-rec3 (rec3.sh: tests/perf
+  docs recorded + matched -> /root/bool-scratch/rec3.out), then bool-rec4 (rec4.sh: the 3 models' release feature times
+  without recording, bool-p0 binary -> rec4.out). Next: with live's times, pick what to cut in those fillets (the decline
+  is only part of each fillet's time); report to the lead.
 - Diagnostic worktree bool-p0 (never commit): SHELLWHY prints in shell_part, DECLWHY prints at the 3 non-manifold
-  declines (boolean.rs ~8215/8233/8276). Probes: vibex9 agents/bool-keep/nm.sh (10 cases in nm/), nm1.sh (269c only).
+  declines (boolean.rs ~8215/8233/8276), FEATSTART (regen/mod.rs) + RECCASE (bool_corpus.rs) prints.
 - Owed: Mac occt-fma cleanup.
 
 ## NEXT (lead 12-11 00:0x): live-vs-ours Shell/Boolean doc diffs, real documents first
