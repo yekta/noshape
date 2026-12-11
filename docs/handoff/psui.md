@@ -41,6 +41,24 @@ rest), called by the assembly's refresh_scene when its manipulator frame (ui.man
 test_view (quick presses) for the 4 assembly test windows and the test waits for triad then manip_hover. vibex9 Linux:
 part-studio feel 54/54, assembly-ui 291/291. Check Windows CI after it lands; then remove worktree psui-p0 by exact name.
 
+## RESUME HERE 12-11 21:40 (Yekta thread, after compaction): FIRST read the Mac task for cv50 below
+- QUEUED e5eed6d8 (worktree psui-mid, branch psui-mid, c968333f84): dc574 s21/s30 + ed465 s12 double-click fixes (see
+  REPLAY DONE below). P0 454451a7 (worktree psui-p0) queued too; lead reports both. Remove psui-p0 by exact name once landed.
+- IN FLIGHT, UNCOMMITTED in psui-mid: cv50-bridging-spline-to-corner s10 (live picks the edge point too; only the state's kind
+  differs): ui_script.rs `resolved_in` (the dialog's `missing` closure when the selection is a field's picks): an Implicit
+  edge point a field resolves reads {"kind":"VERTEX","owner":null} (live pl94-curve-point s11, cv50 s10); unresolved ("Missing
+  Edge point", tr96-line s15) or no dialog (dc574 s27) stays POINT. Test sketch_ui_tests an_edge_point_in_a_field_reads_as_a_vertex
+  (script /root/psui-scratch/vtx.sh on the Mac, task in the old thread). Green -> commit on top in psui-mid
+  ("psui: an edge point a dialog's field holds reads as a VERTEX (live pl94, cv50 s10)"), touch -c, land.sh from psui-mid
+  (it folds e5eed6d8), report to the lead (<=5 lines), update this handoff.
+- NEXT: the focus rows (loft-add-remove-intersect-tabs s3, rp517-parts-pin s9, boundary-surface-new-edit-reedit s4: live none /
+  ours field; sel27-fillet-field-select-menu s8, chk21-isolate s7 / -pick s9: live field / ours none; sk28 s33, cn195 s38:
+  live none / ours other; ap467 s27 focus label), then related rows (der46 s11, ce438-fillet-edge-repick s26), folder-menu-unpack
+  s4, sec386 s11, used22 s23, bs146 s3, maker-face-select-tangent s6, tf399 s34, bo128-* tooltip. Read the live json steps
+  (tests/ui-parity/live/<name>.json) and ours (vibex9 ~/tmp/psui/d120-uipa|uipb/<name>.json, pruned after ~12 h).
+- INCOMING (lead): empty required query field = state "error" in live since Onshape's 12-11 ~18:00 runtime; wait for live2's
+  live/psui/empty-query-1211.md via the lead (visible -> match dialogs + state; DOM-only -> decide with qa).
+
 ## RESUME HERE 12-11 16:55 (Yekta thread; read narrowly; hand off at 180k)
 QUEUED (lead reports results): cfae9e7d = psui-press LATE-RELEASE-LONG-PRESS requeued as is (the urdf e2e that failed
 4203f19a passes alone on the Mac: shared export-options state, not ours); 2a7b52d4 (worktree psui, 3 commits): hd569 (a Real
