@@ -3136,3 +3136,29 @@ fn combined_hover_while_editing_an_exploded_view(cx: &mut TestAppContext) {
     move_to(cx, window, &view, a);
     assert_eq!(hovered_face(cx, &view).as_deref(), Some("Part 1 <1>"), "another instance's face lights");
 }
+
+/// Live rp517-parts-pin s9: a click Replicate's scope field refuses still takes the keyboard from the field (focus none),
+/// the field staying active.
+#[gpui::test]
+fn a_refused_pick_in_replicates_scope_takes_the_keyboard(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let (window, view) = mated_blocks(cx, "replicate-refused");
+    let pin = instance(cx, &view, "Part 1 <1>");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_pattern(super::panels::PatternDialogKind::Replicate, w, cx))).unwrap();
+    cx.update(|cx| {
+        view.update(cx, |v, _| {
+            let s = v.pattern.as_mut().unwrap();
+            s.seeds = vec![pin];
+            s.mate = Some(noshape_model::assembly::MateId(9_000));
+            s.active = Some(2);
+        })
+    });
+    draw(cx, window);
+    let focus = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui_state(cx)["focus"].clone());
+    assert_eq!(focus(cx)["kind"], "field", "{}", focus(cx));
+    let (lo, _) = screen_box(cx, &view, "Part 1 <1>");
+    let w = at_window(cx, &view, lo - DVec2::splat(40.));
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(w, Modifiers::default());
+    settle(cx, window, &view);
+    assert_eq!((focus(cx)["kind"].clone(), cx.update(|cx| view.read(cx).pattern.as_ref().and_then(|p| p.active))), (json!("none"), Some(2)));
+}

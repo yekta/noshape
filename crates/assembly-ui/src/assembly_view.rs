@@ -3930,7 +3930,13 @@ impl AssemblyView {
                         cx.notify();
                     }
                 } else if self.pick_mode(cx).is_some() {
-                    if let Some(c) = self.chosen_connector(*pick, cx) {
+                    let chosen = self.chosen_connector(*pick, cx);
+                    // A pattern's refused pick still takes the keyboard from the field (live rp517-parts-pin s9).
+                    if chosen.is_none() && self.pattern.is_some() {
+                        self.ui.keyboard_away = true;
+                        cx.notify();
+                    }
+                    if let Some(c) = chosen {
                         if let (Reference::Implicit { on, .. }, Some(((_, hovered @ Reference::Edge(_)), _, _))) = (&c.reference, &self.infer)
                             && **on != *hovered
                         {
