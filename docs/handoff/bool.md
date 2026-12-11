@@ -4,12 +4,10 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-11 12:1x UTC.
 
-## RESUME HERE (12-11 18:17 UTC): kh Fillet 3 foot fix committed (85302d6714 in worktree bool-f3), NOT landed
-- IN FLIGHT: unit bool-f3all2 (vibe2 slot, f3all2.sh): every parity model with A-bin (main 44dd47e637) then B-bin
-  (the fix) -> /root/bool-scratch/f3all2.out ("docs differing: N" + diff). 0 differing -> land bool-f3 with land.sh
-  (kernel geom.cpp/ffi/geom.rs + core's blend_section.rs Extruded arm, 3 lines; core told 18:0x). Not a brep/Shell
-  change: no bool gate needed. Then tell the lead before/after (below) and remove vibe2 ~/agents/bool-f3 target +
-  ~/tmp/bool/f3/*-bin, vibex9 ~/agents/bool-f3 (target moved there from bool-p0) + ~/tmp/bool/f3.
+## RESUME HERE (12-11 19:00 UTC): kh Fillet 3 foot fix QUEUED (e4bc1969, from worktree bool-f3; lead told)
+- All parity models A (main 44dd47e637) vs B: 190 docs each, 0 differing (f3all2.out). vibex9 leftovers and the
+  local bool-p0 worktree removed (its probe prints in /root/bool-scratch/p0-probe.diff). vibe2 ~/agents/bool-f3
+  target (11 GB) kept for the B-spline-pair probe; remove it after.
 - THE FIX: Support::Extruded's feet (blend_section.rs foot()) by new Shape::surface_foot_near (geom.cpp
   face_surface_foot_near: Newton on the untrimmed surface from the last uv, no classifier; face_project_point_near
   refactored onto the same foot_near/near_face helpers). Before: 1624 of 1804 feet fell off the face (860 no foot at
