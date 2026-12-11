@@ -4,6 +4,15 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## skasm 12-11 03:25: a Line on a face takes PERPENDICULAR from a model edge the pointer passed over (EDGE-START-REACH); owner skasm, parked (lead 12-11)
+- [ ] P3 **EDGE-START-REACH (skasm)** PARKED (lead 12-11 03:2x: one edge's evidence, 3 of 6 passes woke nothing, too thin
+  to model). sketch-hover-face s6: live PERPENDICULAR to the block's x=0 edge, ours HORIZONTAL (our start is 10.03 px from
+  the edge, past our 9 px no-rest start rule, sketch_mode.rs ~2706, which stays as the stand-in). Live2
+  live/skasm/edge-start-reach-1211/ (er1211 + EDGE-WHICH 02:53): no reach from the start (true jumps 4 mm from an edge
+  wake nothing, except (4,26) 3.6 mm from y=30: PARALLEL); the x=0 edge was woken by lane 2's 10 px-step pass over it,
+  which also wakes its midpoint; a pass over x=40 never gave PERPENDICULAR, and 3 of 6 stepped passes over x=0 woke
+  nothing. Reopen with more passes (other edges, a block with swapped corners) if a take needs it.
+
 ## core 12-11 00:18: Loft to a point with Match curvature; owner core
 
 - [ ] P2 **LOFT-CURVATURE-TO-POINT (core)**: c2-surf-workshop-singularities Loft 3 warns "Match curvature conditions to a
