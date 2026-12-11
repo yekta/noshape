@@ -12504,14 +12504,29 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       double biggest = 0;
       for (const TopoDS_Shape& x : tools)
         biggest = std::max(biggest, volume_of(x));
-      if (solid_count(fu_out) == 0 || volume_of(fu_out) < biggest * (1 - 1e-6))
+      // (Or without a slab: on OCCT's copy of sweep seed 2115's part the fuse dropped a concave filler, a hole in
+      // the wall. A slab's centre, inside it, must be inside the union.)
+      const auto drops_a_slab = [&](const TopoDS_Shape& u) {
+        BRepClass3d_SolidClassifier in_union(u);
+        for (const TopoDS_Shape& x : tools)
+        {
+          const gp_Pnt c = volume_props(x).CentreOfMass();
+          if (BRepClass3d_SolidClassifier(x, c, 1e-7).State() != TopAbs_IN)
+            continue;
+          in_union.Perform(c, 1e-7);
+          if (in_union.State() == TopAbs_OUT)
+            return true;
+        }
+        return false;
+      };
+      if (solid_count(fu_out) == 0 || volume_of(fu_out) < biggest * (1 - 1e-6) || drops_a_slab(fu_out))
       {
         std::vector<TopoDS_Shape> all;
         for (const TopoDS_Shape& x : tools)
           all.push_back(x);
         const bool tree = fuse_tree_scaled(all, bop_parallel(), fu_out, fu_hist);
         if (dbg)
-          std::fprintf(stderr, "slabs: the fuse came back empty or too small; two at a time: %s\n", tree ? "done" : "failed");
+          std::fprintf(stderr, "slabs: the fuse came back empty, too small or without a slab; two at a time: %s\n", tree ? "done" : "failed");
         if (!tree)
         {
           if (back_to_kept())

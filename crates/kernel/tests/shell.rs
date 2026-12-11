@@ -1152,6 +1152,20 @@ fn an_opening_with_nothing_behind_it_fails_as_live() {
     assert!(shell_solid(&s, &rm, 3.0, ShellSide::Outside, ShellMethod::Auto).is_ok(), "outward");
 }
 
+/// Bool sweep seed 2115 (OCCT's copy of the part): a pocket near the wall, its floor and one side removed, 2.54 mm
+/// inward. The slabs' one fuse dropped the filler at the pocket's concave corner (a hole in the wall, 73 mm³ less).
+#[test]
+fn a_shell_keeps_the_filler_at_a_pockets_corner() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell");
+    let s = read_brep(&dir.join("sweep-2115-input.brep")).unwrap();
+    set_working_scale(1000.0).unwrap();
+    let fs = s.faces();
+    let r = shell_solid(&s, &[fs[3].clone(), fs[8].clone()], 0.00254, ShellSide::Inside, ShellMethod::Auto).expect("the shell").shape;
+    assert!(r.is_valid());
+    let v = vol(&r) * 1e9;
+    assert!((v - 22711.891).abs() < 0.05, "{v} mm³");
+}
+
 /// shell-hang's Shell 5 (live 1795: OK in 0.3 s, 175040.1025 mm³, 52 faces, one body).
 #[test]
 #[ignore = "T2: probe"]
