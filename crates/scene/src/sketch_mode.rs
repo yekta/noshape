@@ -3351,12 +3351,13 @@ impl SketchEditor {
         // sketch-dimension-edit, its value over the line's Horizontal glyph),
         // and so does a drawing tool over a glyph it hasn't lit (live ui-parity revolve-dialog-axis: a Line started
         // over a rectangle's glyph draws; a lit one is selected, no line: live glyph-click-line-tool-1209).
-        // Mirror picks its entities through them too (its selected line's glyphs show).
+        // Mirror picks its entities through them too (its selected line's glyphs show); a lit one is selected, the line
+        // dropped (live2 om204-mirror-glyph-1211).
         let lit = !self.mid_draw() && self.pressed_glyph.is_some_and(|(cid, ..)| self.hover_constraint == Some(cid));
         if self.tool.draws() {
             self.pressed_label = None;
         }
-        if (self.tool == Tool::Dimension && !self.picks.is_empty()) || (self.tool.draws() && !lit) || (self.tool == Tool::Mirror && self.mirror_axis.is_some()) {
+        if (self.tool == Tool::Dimension && !self.picks.is_empty()) || (self.tool.draws() && !lit) || (self.tool == Tool::Mirror && self.mirror_axis.is_some() && !lit) {
             self.pressed_label = None;
             self.pressed_glyph = None;
             self.pressed_glyph_at = None;
@@ -3728,7 +3729,7 @@ impl SketchEditor {
                             return EditOutcome::redraw();
                         }
                         // (An empty click unselects it too: live tx161-mirror s48, a click inside a text's letters with
-                        // nothing hovered; om204-mirror-across s39.)
+                        // nothing hovered.)
                         let Some(e) = hovered else {
                             self.selection.retain(|x| *x != axis);
                             return EditOutcome::redraw();
@@ -12958,6 +12959,26 @@ mod tests {
         ed.tool_down(&mut d, v(0.015, 0.005), None, false, false);
         ed.tool_up(&mut d, v(0.015, 0.005));
         assert!(ed.selection.is_empty() && d.sketch.entities().count() == n && ed.tool == Tool::Mirror);
+    }
+
+    /// Live2 om204-mirror-glyph-1211: Mirror with its line picked, a click on the line's lit Vertical tile selects the
+    /// glyph and drops the line; Mirror stays on with its line, nothing mirrored.
+    #[test]
+    fn mirror_click_on_a_lit_glyph_selects_it_and_drops_the_line() {
+        let (mut ed, mut d) = editor(Tool::Line);
+        let axis = d.sketch.add_line(v(0.0, -0.01), v(0.0, 0.03));
+        let cid = d.sketch.add_constraint(ConstraintKind::Vertical { a: axis, b: None }).unwrap();
+        ed.set_tool(Tool::Mirror);
+        ed.tool_down(&mut d, v(0.0, 0.02), Some(axis), false, false);
+        ed.tool_up(&mut d, v(0.0, 0.02));
+        assert_eq!(ed.selection, vec![axis]);
+        let n = d.sketch.entities().count();
+        ed.hover_constraint = Some(cid);
+        ed.pressed_glyph = Some((cid, axis, false));
+        ed.tool_down(&mut d, v(0.007, 0.01), None, false, false);
+        ed.tool_up(&mut d, v(0.007, 0.01));
+        assert_eq!((ed.selection.clone(), ed.selected_constraints.clone()), (vec![], vec![cid]), "the glyph selected, the line dropped");
+        assert!(d.sketch.entities().count() == n && ed.tool == Tool::Mirror && ed.has_mirror_axis());
     }
 
     /// Live tx178-dblclick-read: a double click inside a letter opens no Text dialog and leaves the text unselected.

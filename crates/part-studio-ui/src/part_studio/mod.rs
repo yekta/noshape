@@ -3448,7 +3448,8 @@ impl PartStudioView {
             self.canceled_edit = None;
             self.message = None;
         } else if self.sketch.is_some() && type_id != "sketch" {
-            let curves = if type_id == "extrude" { self.selected_sketch_curves(cx) } else { Vec::new() };
+            // (Revolve… too: live sketch-used-edge-menu-hide-revolve s19, a used edge right-clicked, Surface on the edge.)
+            let curves = if matches!(type_id, "extrude" | "revolve") { self.selected_sketch_curves(cx) } else { Vec::new() };
             let regions = self.finish_sketch(window, cx);
             sketch_curves = !curves.is_empty();
             self.selection = if sketch_curves { curves } else { regions };

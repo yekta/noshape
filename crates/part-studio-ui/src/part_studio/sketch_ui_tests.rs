@@ -9221,8 +9221,9 @@ fn a_right_clicked_line_joins_the_selection_only_for_rows_acting_on_it(cx: &mut 
     assert_eq!(run(cx, "menu:Curve/surface analysis…"), vec![line]);
     let panel = cx.update(|cx| view.read(cx).ui.analysis_tool.as_ref().map(|t| (t.kind, t.selection.len())));
     assert_eq!(panel, Some((crate::part_studio::analysis_tools::ToolKind::CurveSurface, 1)));
-    view.update(cx, |v, cx| { v.close_analysis_tool(cx); });
-    assert!(cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().selection.is_empty()), "after Esc");
+    keys(cx, window, &["escape"]);
+    let after = cx.update(|cx| { let v = view.read(cx); (v.ui.analysis_tool.is_some(), v.sketch.as_ref().unwrap().selection.clone(), v.selection.clone()) });
+    assert_eq!(after, (false, vec![], vec![]), "after Esc: the panel closed, nothing selected");
     assert_eq!(run(cx, "menu:Transform sketch entities"), vec![line]);
     cx.update(|cx| view.update(cx, |v, cx| v.set_tool(Tool::Select, cx)));
     let after = run(cx, "menu:Select other…");
@@ -11032,11 +11033,12 @@ fn the_menu_over_a_used_line_takes_the_line_not_the_edge_under_it(cx: &mut TestA
 }
 
 /// Live sketch-used-ctrl-multiselect s84: Extrude… with sketch curves selected opens on the Surface tab with those
-/// curves; with nothing selected it takes the sketch's regions on the Solid tab.
+/// curves; with nothing selected it takes the sketch's regions on the Solid tab. Revolve… too (live
+/// sketch-used-edge-menu-hide-revolve s19: "Edges and sketch curves to revolve", Edge of Sketch 2).
 #[gpui::test]
 fn extrude_from_a_sketch_with_curves_selected_extrudes_them_as_a_surface(cx: &mut TestAppContext) {
-    for curves in [true, false] {
-        let (window, view) = sketch_with(cx, &format!("extrude-curves-{curves}"), Tool::Line);
+    for (feature, curves) in [("extrude", true), ("extrude", false), ("revolve", true), ("revolve", false)] {
+        let (window, view) = sketch_with(cx, &format!("{feature}-curves-{curves}"), Tool::Line);
         click(cx, window, &view, (500., 400.));
         click(cx, window, &view, (640., 360.));
         keys(cx, window, &["escape", "escape"]);
@@ -11045,15 +11047,15 @@ fn extrude_from_a_sketch_with_curves_selected_extrudes_them_as_a_surface(cx: &mu
             if let Some(ed) = &mut v.sketch {
                 ed.selection = if curves { vec![line] } else { Vec::new() };
             }
-            v.start_feature("extrude", w, cx);
+            v.start_feature(feature, w, cx);
         }))
         .unwrap();
-        let dialog = view.update(cx, |v, _| v.edit.as_ref().expect("the Extrude dialog").dialog.clone());
+        let dialog = view.update(cx, |v, _| v.edit.as_ref().expect("the feature's dialog").dialog.clone());
         let (body, picked) = cx.update(|cx| {
             let p = &dialog.read(cx).feature.params;
             (p.enum_("bodyType").to_string(), p.query("surfaceEntities").len())
         });
-        assert_eq!((body.as_str(), picked), if curves { ("SURFACE", 1) } else { ("SOLID", 0) });
+        assert_eq!((body.as_str(), picked), if curves { ("SURFACE", 1) } else { ("SOLID", 0) }, "{feature}");
     }
 }
 
@@ -15052,10 +15054,10 @@ fn on_screen_in(v: &PartStudioView, q: DVec2, cx: &gpui_kit::App) -> Option<DVec
     v.viewport.read(cx).project(v.sketch.as_ref()?.frame.to_world(q))
 }
 
-/// Live speed-1125 S50: the rectangle's corner dragged where the width's label lies over it moves the corner. The
-/// point lit under the pointer takes the press, not the label (ours dragged the label: the corner never followed).
+/// Live2 label-over-curve-1211: inside a dimension's label the label takes the press, over a line's end point too (the
+/// corner under the width's label never drags).
 #[gpui::test]
-fn a_lit_point_under_a_dimension_label_drags(cx: &mut TestAppContext) {
+fn a_press_on_a_dimension_label_over_a_point_takes_the_label(cx: &mut TestAppContext) {
     let RectWithWidth { window, view, width: cid, corner, at, press } = rect_with_width(cx, "pt-under-label");
     let feature = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().feature);
     cx.update(|cx| view.update(cx, |v, _| v.hover = Some(Reference::SketchEntity { sketch: feature, entity: corner.0 })));
@@ -15071,17 +15073,17 @@ fn a_lit_point_under_a_dimension_label_drags(cx: &mut TestAppContext) {
     event(cx, ViewportEvent::ToolDown { position: press, modifiers: Modifiers::default(), click_count: 1 });
     event(cx, ViewportEvent::ToolDrag { position: press + DVec2::new(10., 10.) });
     event(cx, ViewportEvent::ToolDrag { position: press + DVec2::new(20., 20.) });
-    let (dragging, label) = cx.update(|cx| view.read(cx).sketch.as_ref().map(|ed| (ed.geometry_dragging(), ed.pressed_label.is_some()))).unwrap();
+    let (dragging, label) = cx.update(|cx| view.read(cx).sketch.as_ref().map(|ed| (ed.geometry_dragging(), ed.label_dragging()))).unwrap();
     event(cx, ViewportEvent::ToolUp { position: press + DVec2::new(20., 20.), modifiers: Modifiers::default() });
     let moved = cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.point(corner)).unwrap();
-    assert!(dragging && !label, "the corner drags, not the label: dragging {dragging}, label pressed {label}");
-    assert!(moved.distance(at) > 1e-4, "the corner followed: {at} -> {moved}");
+    assert!(!dragging && label, "the label pressed, not the corner: dragging {dragging}, label pressed {label}");
+    assert!(moved.distance(at) < 1e-9, "the corner stayed: {at} -> {moved}");
 }
 
-/// Live sk28-transform-dimensioned s19: a click 0.4 px from a dimensioned line where the label's box lies over it selects
-/// the line. The box keeps the viewport's hover off the line (nothing lit): what lies under the pointer is taken.
+/// Live2 label-over-curve-1211: a click inside a dimension's label right on a line under it selects the label, never
+/// the line (0/12).
 #[gpui::test]
-fn a_line_under_a_dimension_labels_box_with_no_hover_is_clicked(cx: &mut TestAppContext) {
+fn a_click_in_a_dimension_labels_box_on_a_line_selects_the_label(cx: &mut TestAppContext) {
     let RectWithWidth { window, view, width: cid, .. } = rect_with_width(cx, "line-under-label");
     let press = on_screen(cx, &view, DVec2::new(0.03, 0.008));
     cx.update(|cx| view.update(cx, |v, _| v.hover = None));
@@ -15096,12 +15098,8 @@ fn a_line_under_a_dimension_labels_box_with_no_hover_is_clicked(cx: &mut TestApp
     event(cx, ViewportEvent::LabelDown { id: super::dim_label_hit(cid), button: gpui_kit::MouseButton::Left, click_count: 1, modifiers: Modifiers::default() });
     event(cx, ViewportEvent::ToolDown { position: press, modifiers: Modifiers::default(), click_count: 1 });
     event(cx, ViewportEvent::ToolUp { position: press, modifiers: Modifiers::default() });
-    let picked = cx.update(|cx| {
-        let v = view.read(cx);
-        let d = v.sketch_data(cx).unwrap();
-        v.sketch.as_ref().unwrap().selection.iter().map(|e| d.sketch.kind(*e)).collect::<Vec<_>>()
-    });
-    assert_eq!(picked, vec![Some(noshape_sketch::EntityKind::Line)], "the bottom edge selected, not the label");
+    let picked = cx.update(|cx| view.read(cx).sketch.as_ref().map(|ed| (ed.selection.clone(), ed.selected_constraints.clone())).unwrap());
+    assert_eq!(picked, (vec![], vec![cid]), "the label selected, not the bottom edge");
 }
 
 struct RectWithWidth {
@@ -15142,11 +15140,10 @@ fn rect_with_width(cx: &mut TestAppContext, name: &str) -> RectWithWidth {
     RectWithWidth { window, view, width, corner, at, press }
 }
 
-/// Live speed-1125 S50: the pointer comes onto the corner while the width's label under it is hovered: the corner
-/// lights, not the label (ours kept the label: nothing lit, the drag took the label); off the point, still on the label,
-/// the label lights again.
+/// Live2 label-over-curve-1211: the pointer comes onto the corner inside the width's label: the label keeps the hover,
+/// the corner never lights; a dimension's extension line lit on the move still gives way to the corner.
 #[gpui::test]
-fn a_point_under_a_hovered_label_takes_the_hover(cx: &mut TestAppContext) {
+fn a_hovered_label_keeps_the_hover_over_a_point_under_it(cx: &mut TestAppContext) {
     let RectWithWidth { window, view, width, corner, press, .. } = rect_with_width(cx, "pt-under-hovered-label");
     let feature = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().feature);
     let pick = cx.update(|cx| view.read(cx).built.as_ref().unwrap().picks.ids_for(&Reference::SketchEntity { sketch: feature, entity: corner.0 }).first().copied()).expect("the corner's pick");
@@ -15163,7 +15160,7 @@ fn a_point_under_a_hovered_label_takes_the_hover(cx: &mut TestAppContext) {
     event(cx, off, ViewportEvent::LabelHover(Some(super::dim_label_hit(width))));
     assert_eq!(lit(cx), (None, Some(width)), "the label lit");
     event(cx, press, ViewportEvent::Hover(Some(pick)));
-    assert_eq!(lit(cx), (Some(corner), None), "the corner lit under the label");
+    assert_eq!(lit(cx), (None, Some(width)), "the label kept over the corner");
     event(cx, off, ViewportEvent::Hover(None));
     assert_eq!(lit(cx), (None, Some(width)), "off the point, still on the label: the label");
     // The width's extension line (it ends on the corner) lit on the move, before the pick came: the corner takes it.
@@ -15174,9 +15171,9 @@ fn a_point_under_a_hovered_label_takes_the_hover(cx: &mut TestAppContext) {
     }));
     event(cx, press, ViewportEvent::Hover(Some(pick)));
     assert_eq!(lit(cx), (Some(corner), None), "the corner, not the dimension's line");
-    // The pick came first and the label's hover after it (speed-1125 S50 run 3): the corner keeps it.
+    // The pick came first and the label's hover after it: the label takes it.
     event(cx, press, ViewportEvent::LabelHover(Some(super::dim_label_hit(width))));
-    assert_eq!(lit(cx), (Some(corner), None), "the corner, the label hovered after the pick");
+    assert_eq!(lit(cx), (None, Some(width)), "the label, hovered after the pick");
 }
 
 /// Qa SKETCH-TANGENT-ARC-START-SELECTS-LINE (live sketch-key-t-after-line s10): after a line, `t` (the Tangent
@@ -15200,10 +15197,10 @@ fn a_constraint_tools_first_pick_lights_the_sketch(cx: &mut TestAppContext) {
     assert_eq!((tool, picks, lit), (Tool::Constraint(ConstraintTool::Tangent), 1, true), "Tangent's pick, the sketch lit");
 }
 
-/// Qa SKETCH-CLICK-DIMENSIONED-LINE (live sketch-delete-key-dimensioned s17): a click on a line where its length's
-/// label lies over it selects the line, as a point under a label takes the press (ours selected the label).
+/// Live2 label-over-curve-1211 (om190: the 5's label over its line selected, Delete removes the 5): a line under a
+/// dimension's label never lights or takes the click; the label does.
 #[gpui::test]
-fn a_line_under_a_dimension_label_takes_the_hover_and_the_click(cx: &mut TestAppContext) {
+fn a_dimension_label_keeps_the_hover_and_the_click_over_its_line(cx: &mut TestAppContext) {
     let RectWithWidth { window, view, width, .. } = rect_with_width(cx, "line-under-label");
     let (feature, line) = cx.update(|cx| {
         let v = view.read(cx);
@@ -15226,11 +15223,12 @@ fn a_line_under_a_dimension_label_takes_the_hover_and_the_click(cx: &mut TestApp
     event(cx, ViewportEvent::LabelHover(Some(super::dim_label_hit(width))));
     assert_eq!(lit(cx), (None, Some(width)), "the label lit");
     event(cx, ViewportEvent::Hover(Some(pick)));
-    assert_eq!(lit(cx), (Some(line), None), "the line lit under the label");
+    assert_eq!(lit(cx), (None, Some(width)), "the label kept over the line");
     event(cx, ViewportEvent::LabelDown { id: super::dim_label_hit(width), button: gpui_kit::MouseButton::Left, click_count: 1, modifiers: Modifiers::default() });
     event(cx, ViewportEvent::ToolDown { position: at, modifiers: Modifiers::default(), click_count: 1 });
     event(cx, ViewportEvent::ToolUp { position: at, modifiers: Modifiers::default() });
-    assert_eq!(cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().selection.clone()), vec![line], "the line selected");
+    let picked = cx.update(|cx| view.read(cx).sketch.as_ref().map(|ed| (ed.selection.clone(), ed.selected_constraints.clone())).unwrap());
+    assert_eq!(picked, (vec![], vec![width]), "the label selected, not the line {line:?}");
 }
 
 /// Live sk553-dim-hover-line-tool: with the Line tool active a dimension's label doesn't light on hover, and a click on
@@ -15259,7 +15257,6 @@ fn a_drawing_tools_click_on_a_dimension_label_draws(cx: &mut TestAppContext) {
 
 /// Live sk38-angle-on-horizontal s52: a double-click on an angle's label 6 px from the line it turned opens the value
 /// box; the line lit within its reach doesn't take the label's press (ours: the line selected and unselected, no box).
-/// Right on the line it still does (sketch-delete-key-dimensioned s17).
 #[gpui::test]
 fn a_line_6px_off_under_a_dimension_label_leaves_it_the_double_click(cx: &mut TestAppContext) {
     let RectWithWidth { window, view, width, .. } = rect_with_width(cx, "line-near-label");
@@ -15294,7 +15291,7 @@ fn a_line_6px_off_under_a_dimension_label_leaves_it_the_double_click(cx: &mut Te
     assert_eq!((open, selected.contains(&line)), (Some(width), false), "the width's box open, the line not selected");
     cx.update(|cx| view.update(cx, |v, _| v.dim_input = None));
     event(cx, on_line + DVec2::new(0., 2.), ViewportEvent::Hover(Some(pick)));
-    assert_eq!(lit(cx), (Some(line), None), "2 px off: the line lit under the label");
+    assert_eq!(lit(cx), (None, Some(width)), "2 px off: the label kept (live2 label-over-curve-1211)");
 }
 
 /// Qa SKETCH-MIRROR-PRESELECTED-CLICK (live mistake-sketch-mirror-no-line s11-s13): a circle selected, the sketch Mirror,
@@ -15705,38 +15702,40 @@ fn a_shift_click_on_a_line_along_a_texts_baseline_adds_the_box_line(cx: &mut Tes
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.regen_sync(w, cx))).unwrap();
     cx.run_until_parked();
     draw(cx, window);
-    let pick = |cx: &gpui_kit::App| {
+    let pick = |cx: &gpui_kit::App, e: noshape_sketch::EntityId| {
         let v = view.read(cx);
-        let r = Reference::SketchEntity { sketch: v.sketch.as_ref()?.feature, entity: bottom.0 };
+        let r = Reference::SketchEntity { sketch: v.sketch.as_ref()?.feature, entity: e.0 };
         v.built.as_ref()?.picks.ids_for(&r).first().copied()
     };
-    wait_until(cx, window, |cx| pick(cx).is_some());
-    let pick = cx.update(|cx| pick(cx));
-    cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().selection = vec![left, middle]));
-    let at = on_screen(cx, &view, DVec2::new(0.05, 0.0));
-    let shift = Modifiers { shift: true, ..Default::default() };
-    cx.update_window(window, |_, w, cx| {
-        view.update(cx, |v, cx| {
-            let vp = v.viewport.clone();
-            vp.update(cx, |vp, _| vp.place_pointer(at));
-            for ev in [
-                ViewportEvent::PointerMove { position: at, modifiers: shift },
-                // The GPU's hover pick: the text's bottom line, under the line.
-                ViewportEvent::Hover(pick),
-                ViewportEvent::ToolDown { position: at, modifiers: shift, click_count: 1 },
-                ViewportEvent::ToolUp { position: at, modifiers: shift },
-            ] {
-                v.on_viewport_event(&vp, &ev, w, cx);
-            }
-        });
-    })
-    .unwrap();
-    draw(cx, window);
-    let mut got = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().selection.clone());
-    got.sort();
-    let mut want = vec![left, middle, bottom];
-    want.sort();
-    assert_eq!(got, want, "the box's bottom line added, not the line {line:?}");
+    wait_until(cx, window, |cx| pick(cx, bottom).is_some() && pick(cx, line).is_some());
+    // The GPU's hover pick under the pointer: the line drawn over the text's bottom line (as in the replay), or that line.
+    for under in [line, bottom] {
+        let gpu = cx.update(|cx| pick(cx, under));
+        cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().selection = vec![left, middle]));
+        let at = on_screen(cx, &view, DVec2::new(0.05, 0.0));
+        let shift = Modifiers { shift: true, ..Default::default() };
+        cx.update_window(window, |_, w, cx| {
+            view.update(cx, |v, cx| {
+                let vp = v.viewport.clone();
+                vp.update(cx, |vp, _| vp.place_pointer(at));
+                for ev in [
+                    ViewportEvent::PointerMove { position: at, modifiers: shift },
+                    ViewportEvent::Hover(gpu),
+                    ViewportEvent::ToolDown { position: at, modifiers: shift, click_count: 1 },
+                    ViewportEvent::ToolUp { position: at, modifiers: shift },
+                ] {
+                    v.on_viewport_event(&vp, &ev, w, cx);
+                }
+            });
+        })
+        .unwrap();
+        draw(cx, window);
+        let mut got = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().selection.clone());
+        got.sort();
+        let mut want = vec![left, middle, bottom];
+        want.sort();
+        assert_eq!(got, want, "GPU pick {under:?}: the box's bottom line added, not the line {line:?}");
+    }
 }
 
 /// Live text23-delete s22 / text23-box-select s22 (NOSHAPE's 64.95 x 10.133 mm box at (5.155, 10.044)): the text picked

@@ -256,10 +256,6 @@ fn glyph_linger_redraw(cx: &mut Context<PartStudioView>) -> Task<()> {
 const PREVIEW_TEXT_PX: f64 = 9.0;
 /// How near a dimension's line the pointer hovers it, in px.
 const DIM_LINE_REACH_PX: f64 = 4.0;
-/// Sketch geometry takes the pointer from a dimension's label over it only this close (live sk38-angle-on-horizontal s52:
-/// the turned line 6 px off leaves the label its double-click; speed-1125 S50, sketch-delete-key-dimensioned s17: the
-/// corner and the line right under the pointer win).
-const GEOMETRY_OVER_LABEL_PX: f64 = 4.0;
 const PREVIEW_TEXT_COLOR: u32 = 0x449ccd;
 /// A line's active on-the-fly box in the sketch plane: 24 px high, 5 px side padding, 1 px border and 14 px text in
 /// `#788188` on white at 80 % (live workflow 05: (235,241,245) over the face's (155,187,206)).
@@ -879,30 +875,6 @@ impl PartStudioView {
         (on, row)
     }
 
-    /// Sketch geometry lit under the pointer takes a press over a dimension's label: the press drags or selects what it
-    /// shows lit (live speed-1125 S50: the rectangle's corner dragged under the width's label; sketch-delete-key-dimensioned
-    /// s17: the line under its length's label selected).
-    fn geometry_lit_over_label(&self, cx: &App) -> bool {
-        if let Some(e) = self.hovered_sketch_entity(cx) {
-            return self.under_pointer_over_label(e, cx);
-        }
-        // (The label's box keeps the viewport's hover off a line under it: what lies there is taken, live
-        // sk28-transform-dimensioned s19 picks the line 0.4 px from the click.)
-        let Some(ed) = self.sketch.as_ref() else { return false };
-        let vp = self.viewport.read(cx);
-        let (o, d) = vp.ray(pointer_pixel_point(vp.pointer_position()));
-        ed.plane_point(o, d).and_then(|at| self.sketch_pick_at(at, cx)).is_some_and(|e| self.under_pointer_over_label(e, cx))
-    }
-
-    fn under_pointer_over_label(&self, e: noshape_sketch::EntityId, cx: &App) -> bool {
-        let Some(ed) = self.sketch.as_ref() else { return false };
-        let vp = self.viewport.read(cx);
-        let (o, d) = vp.ray(pointer_pixel_point(vp.pointer_position()));
-        let Some(at) = ed.plane_point(o, d) else { return true };
-        let Some(data) = self.sketch_data(cx) else { return false };
-        data.sketch.distance_to(e, at).is_none_or(|d| d <= ed.world_per_px * GEOMETRY_OVER_LABEL_PX)
-    }
-
     /// A used curve lies on the model edge the GPU picks: the menu takes the curve under the cursor, as a click does
     /// (live sketch-used-ctrl-multiselect s80: "Delete 2 sketch entities" with the used line selected and the spline
     /// under it).
@@ -1250,7 +1222,10 @@ impl PartStudioView {
         let near = self.sketch_reach_pick(p, cx);
         if self.in_sketch_reach(e, p, cx) {
             let point = near.filter(|q| *q != e && self.sketch_data(cx).is_some_and(|d| d.sketch.point(*q).is_some() && d.sketch.point(e).is_none()));
-            return point.and_then(pick_of).or(id);
+            // So does a text's box line over a curve the GPU picked (live2 tx161-majority-1211: tx161-horizontal-mixed s42
+            // picks JFB, the frame's bottom, under a line along it).
+            let text_line = near.filter(|q| *q != e && self.sketch_data(cx).is_some_and(|d| d.text_of_entity(*q).is_some() && d.text_of_entity(e).is_none() && d.sketch.point(e).is_none()));
+            return point.or(text_line).and_then(pick_of).or(id);
         }
         // Past every reach (the GPU's pick holds a line to 9 px): the region under the pointer, as live (8 px off a line
         // inside the rectangle hovers the region); outside it what lies behind the sketch (live fc11d: the Front or Right
@@ -1568,12 +1543,6 @@ impl PartStudioView {
         self.sketch.as_ref().is_some_and(|ed| ed.tool.draws())
     }
 
-    fn picked_sketch_geometry(&self, id: Option<u32>, cx: &App) -> bool {
-        let Some(Reference::SketchEntity { entity, .. }) = id.and_then(|i| self.built.as_ref()?.picks.get(i)).map(|t| &t.reference) else { return false };
-        let e = noshape_sketch::EntityId(*entity);
-        self.sketch_data(cx).is_some_and(|d| d.sketch.entity(e).is_some()) && self.under_pointer_over_label(e, cx)
-    }
-
     /// Nothing under the pointer hovers until it moves (an entity just mirrored, a chain ended by Esc).
     fn hold_sketch_hover(&mut self, at: DVec2) {
         self.ui.sketch_hover_held_at = Some(at);
@@ -1628,19 +1597,13 @@ impl PartStudioView {
                 _ => {}
             }
         }
-        // Sketch geometry under a dimension's label takes the hover from it, and gives it back when the pointer leaves it still
-        // on the label (live speed-1125 S50: the corner under the width's label lit and dragged; sketch-delete-key-dimensioned
-        // s17: the line under its length's label selected).
-        if let Some(label) = self.ui_ref().and_then(|u| u.label_hover).filter(|_| !row && tile.is_none()) {
-            let geometry = own && self.picked_sketch_geometry(*id, cx);
-            if let Some(ed) = &mut self.sketch {
-                if geometry && ed.hover_constraint == Some(label) {
-                    ed.hover_constraint = None;
-                } else if !geometry && ed.hover_constraint.is_none() {
-                    ed.hover_constraint = Some(label);
-                    ed.hover = None;
-                }
-            }
+        // A dimension's label keeps the hover over the sketch's geometry under it, a line's end point too (live2
+        // label-over-curve-1211: 0/12 lit or picked).
+        if let Some(label) = self.ui_ref().and_then(|u| u.label_hover).filter(|_| !row && tile.is_none())
+            && let Some(ed) = self.sketch.as_mut().filter(|ed| ed.hover_constraint.is_none())
+        {
+            ed.hover_constraint = Some(label);
+            ed.hover = None;
         }
         // A dimension's line lit on the move before the pick came gives way to the sketch's geometry picked under it (live
         // sk-hover-matrix-1123 DL / DE; speed-1125 S50: the width's extension line ends on the corner).
@@ -1810,10 +1773,8 @@ impl PartStudioView {
             ViewportEvent::LabelHover(id) => {
                 let new = id.and_then(dim_label_of).filter(|_| !self.labels_inert());
                 let prev = self.ui_mut().and_then(|u| std::mem::replace(&mut u.label_hover, new));
-                let geometry = new.is_some() && self.picked_sketch_geometry(self.ui.sketch_gpu_hover.and_then(|(_, id)| id), cx);
                 if let Some(ed) = &mut self.sketch {
                     let hover = match new {
-                        Some(_) if geometry => ed.hover_constraint,
                         Some(c) => Some(c),
                         None if prev.is_some() && ed.hover_constraint == prev => None,
                         None => ed.hover_constraint,
@@ -1821,6 +1782,7 @@ impl PartStudioView {
                     if hover != ed.hover_constraint {
                         ed.hover_constraint = hover;
                         if hover.is_some() {
+                            ed.hover = None;
                             self.hover = None;
                         }
                         self.refresh_scene(false, cx);
@@ -1843,11 +1805,6 @@ impl PartStudioView {
                     // into a label drag / selection.
                     // Live sk553-dim-hover-line-tool: a drawing tool's click on a label draws there.
                     MouseButton::Left if self.labels_inert() => {}
-                    MouseButton::Left if self.geometry_lit_over_label(cx) => {
-                        if let Some(ed) = &mut self.sketch {
-                            ed.hover_constraint = None;
-                        }
-                    }
                     MouseButton::Left => {
                         let additive = modifiers.shift || modifiers.control;
                         if *click_count >= 2 && d.driving {
@@ -6201,17 +6158,16 @@ impl PartStudioView {
                     .whitespace_nowrap()
                     .children(dim_label_parts(text))
                     .on_hover(cx.listener(move |this, h: &bool, _, cx| {
-                        // (Kept as the frame's labels keep theirs: sketch geometry picked under it takes the hover, below.)
                         let h = *h && !this.labels_inert();
                         if let Some(u) = this.ui_mut() {
                             u.label_hover = if h { Some(cid) } else { u.label_hover.filter(|c| *c != cid) };
                         }
-                        let geometry = h && this.picked_sketch_geometry(this.ui.sketch_gpu_hover.and_then(|(_, id)| id), cx);
                         if let Some(ed) = &mut this.sketch {
-                            let new = if geometry { ed.hover_constraint } else if h { Some(cid) } else if ed.hover_constraint == Some(cid) { None } else { ed.hover_constraint };
+                            let new = if h { Some(cid) } else if ed.hover_constraint == Some(cid) { None } else { ed.hover_constraint };
                             if new != ed.hover_constraint {
                                 ed.hover_constraint = new;
                                 if new.is_some() {
+                                    ed.hover = None;
                                     this.hover = None;
                                 }
                                 this.refresh_scene(false, cx);
@@ -6229,12 +6185,6 @@ impl PartStudioView {
                         // Not consumed: the viewport receives the press too and the
                         // editor turns it into a label drag / selection.
                         if this.labels_inert() {
-                            return;
-                        }
-                        if this.geometry_lit_over_label(cx) {
-                            if let Some(ed) = &mut this.sketch {
-                                ed.hover_constraint = None;
-                            }
                             return;
                         }
                         let additive = ev.modifiers.shift || ev.modifiers.control;
@@ -8049,6 +7999,12 @@ impl PartStudioView {
                 }
                 // So does Isolate… / Make transparent… (live2 sketch-face-edge-menu-rows s37).
                 if this.sketch.is_some() && this.exit_isolate(window, cx) {
+                    window.focus(&this.focus, cx);
+                    cx.stop_propagation();
+                    return;
+                }
+                // And an analysis panel, its curves unselected (live sketch-used-line-menu-rows s38).
+                if this.sketch.is_some() && this.close_analysis_tool(cx) {
                     window.focus(&this.focus, cx);
                     cx.stop_propagation();
                     return;
