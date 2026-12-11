@@ -32,15 +32,13 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## P0 FIRST (lead 12-11 ~17:00, blocks the cut): Windows CI 48813482623 on main 285a63dfc, assembly-ui
-feel_tests::combined_hover_while_editing_an_exploded_view:3130 "the triad at the click takes the hover" (log
-/root/lead-scratch/buildspeed/win-285a-2.log; passed in earlier Windows runs: load). Fix in worktree psui-p0 (branch psui-p0,
-from main eb0f4376, uncommitted): (1) assembly_ui_tests.rs `pub(super) fn test_view` (quick_presses, as 21fe0f17), used by
-all 4 test constructors (ui_tests x2, feel_tests, hover_matrix); (2) app-core viewport set_scene: instance count changed ->
-pick_hover_dirty (the cached pick round the pointer read before the click's triad existed); (3) the test waits for
-v.triad and then v.manip_hover. Mac run (task in this thread, script /root/psui-scratch/p0.sh: assembly-ui, part-studio-ui,
-app-core lib tests). Green -> commit "psui: ..." and land.sh from psui-p0, report to the lead; red -> fix forward.
-esc_keeps_the_selection_and_an_empty_graphics_click_clears_it >60 s on Windows was the load (105 tests over 60 s).
+## P0 QUEUED 12-11 17:49: 61ec5cd6 (worktree psui-p0, d14abeaffb), Windows CI 48813482623 assembly-ui
+feel_tests::combined_hover_while_editing_an_exploded_view "the triad at the click takes the hover": (1) assembly_ui_tests.rs
+`test_view` (quick_presses, as 21fe0f17) for all 4 assembly test windows; (2) viewport set_scene: instance count changed ->
+pick_drawn_dirty (redraw the pick buffer, drop pick_cache, NO hover refresh at rest: that relit a plane after a box release,
+part-studio feel a_box_from_a_plane_keeps_that_plane_lit_to_the_release); (3) the test waits for v.triad, then manip_hover.
+Mac: assembly-ui 289/289, part-studio feel 53/53, app-core 128/128. Not reproducible locally: check Windows CI after it lands.
+Remove worktree psui-p0 by exact name once landed.
 
 ## RESUME HERE 12-11 16:55 (Yekta thread; read narrowly; hand off at 180k)
 QUEUED (lead reports results): cfae9e7d = psui-press LATE-RELEASE-LONG-PRESS requeued as is (the urdf e2e that failed
