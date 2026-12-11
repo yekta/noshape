@@ -32,26 +32,21 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE 12-11 16:26 (Yekta thread; read narrowly; hand off at 180k)
-QUEUED (lead reports results): 4203f19a LATE-RELEASE-LONG-PRESS (psui-press; CI trial 48795555339 all green incl. Windows);
-531bb174 (worktree psui, 2 commits): hd569 (a Real field shows 3 decimals unfocused, every digit focused: live
-hole-tapped-blind-ok s9/s12 "1.89" -> "1.8897637795275588"), msa436 mate-connector-face/-vertex s12 (select_entity keeps a
-selected connector row), fixed_face_selected_hovered test (ours already matches), Measure midpoint look (ui.midpoint_band:
-disc when the hover before, at another pointer place, was the edge or a vertex of it; else the edge band + 9 px dark ring;
-tests measure_midpoint_from_*). Mac: 1151 + 291 lib tests green before the midpoint commit; midpoint + measure 28/28.
-cp227 replay from main: match 39/39 (done). Remove worktree psui-dbg by exact name.
-FIRST (lead 12-11 ~16:40): 4203f19a FAILED in the land queue on ops e2e::urdf_export_joints_from_mates_and_one_link_for_fastened_parts
-("`URDF` is not one of: PARASOLID, ..."); likely shared export-options state (8efee7d1fb saves the last format), unrelated.
-Run that test alone on branch psui-press (rb.sh, `cargo test -p noshape-ops --test all e2e::urdf_export_joints`); passes ->
-requeue as is with land.sh from psui-press; fails -> tell the lead. 531bb174 (psui) still queued.
-THEN qa's ≠ rows (mine): last complete run /root/qa-scratch/suites/1208-0625-4c486a54/uip.log (473 "step N differs" lines,
-shards in uip/); current run's per-scenario JSONs on vibex9 /home/ngyekta/qa-uip/1210-0627-21380ba6/*.json. qa was asked
-(message 16:3x); its answer came via the lead.
-msa436-circle-edges s7: our click at the hole's top circle (5,0,20) on Part 1 (pin-block-apart asm) selects a FACE, live the
-EDGE (panel "Edge of Part 1 <1>"); next: assembly pick test at that point.
-NEXT: replay hd569-restore, msa436-mate-connector-face/-vertex and dc574 once 531bb174 / 4203f19a land (dc574 (d) count 0:
-likely a late release on the loaded host). Report ue470 s151 "Edge of Extrude 1" vs live "Extrude 2" to the lead (naming,
-core). msa436 msa436-circle-edges s7 ("Edge" vs "Face") not looked at yet.
+## RESUME HERE 12-11 16:55 (Yekta thread; read narrowly; hand off at 180k)
+QUEUED (lead reports results): cfae9e7d = psui-press LATE-RELEASE-LONG-PRESS requeued as is (the urdf e2e that failed
+4203f19a passes alone on the Mac: shared export-options state, not ours); 2a7b52d4 (worktree psui, 3 commits): hd569 (a Real
+field shows 3 decimals unfocused, every digit focused), msa436 mate-connector-face/-vertex s12 (select_entity keeps a
+selected connector row), Measure midpoint look (ui.midpoint_band), and msa436-circle-edges s3 (a press before the pointer's
+pick: raycast_reach takes an edge within 6 px (5 over background), unhidden, as the pick buffer; test
+a_holes_rim_clicked_picks_its_edge; assembly-ui 292/292 on the Mac). Remove worktree psui-dbg by exact name.
+IN FLIGHT: replay of qa's part-studio ≠ scenarios on main (task in this thread; log /root/psui-scratch/replay-uipr.log; lists
+list-uipa/uipb (81) in /root/psui-scratch and vibex9 ~/agents/psui-keep; outputs ~/tmp/psui/d120-uipa|uipb on vibex9).
+Source: qa run vibex9 /home/ngyekta/qa-uip/1210-0627-21380ba6 (shard-*.log, 305 differs; mine extracted to
+/root/psui-scratch/uip-mine.txt). The 25 Boolean "Keep tools" checked rows were fixed by the 12-10 14:33 seeds (21bb2c1cd5,
+after qa's commit 21380ba6). chk21-measure-* / msa436-cyl-cyl sign rows (live -40 / ours 40): a tie between equal max-distance
+pairs (which corner pair), left for now. ed465-dblclick-graphics s12 (ours 2 selected, live 0): check in the replay.
+NEXT: the rows the replay still shows; then replay hd569-restore, msa436-mate-connector-face/-vertex, msa436-circle-edges and
+dc574 once 2a7b52d4 / cfae9e7d land (dc574 (d) count 0: likely a late release on the loaded host).
 Queued replays: unit psui-post1 (hd569 + dc574/hd579 x4 + msa436 + hs543-dblclick-edge, from main), log
 /root/psui-scratch/replay-post1.log; ue470 rerun now that fa4246b0 is in. Routing "Table" width: equal by code (reported).
 msa436 left: edge-edge-parallel s3: our click at live's pixel (1291,720) on Part 2's edge (60,10,10) selects nothing
