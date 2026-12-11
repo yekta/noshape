@@ -32,7 +32,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE 12-11 15:5x (Yekta thread; read narrowly; hand off at 180k)
+## RESUME HERE 12-11 14:53 (Yekta thread; read narrowly; hand off at 180k)
 LANDED: P0 (658916e7 + d2a669c2) and cp227 (043de785). LATE-RELEASE-LONG-PRESS e9b60289 (worktree psui-press): CI trial
 48795555339 Linux + macOS green, Windows built, its tests running; land (land.sh from psui-press) once they pass.
 Replays (post1 + ue470 done): hd569-restore s13 Tap clearance "12.500000000000002" while Depth is typed (live 12.5) and
@@ -41,6 +41,13 @@ tests a_typed_depth_moves_the_tap_clearance_only_on_enter (fields_feel) and a_fa
 (feel) in worktree psui, on the Mac (script hd569t.sh), then fix. dc574 (d) count 0 (should pass by 967e423c: likely a late
 release on the loaded host): replay again after psui-press lands. ue470 s151 "Edge of Extrude 1" vs live "Extrude 2" (both
 corner edges): naming, for core (via lead). cp227 replay rerun from main (@main; uip459 was pruned): task b8rcrk99s.
+IN FLIGHT: Mac task b9ihiy758 (script /root/psui-scratch/hd569t.sh, worktree psui): hd569 test (first run: clearance stayed
+"3" in the test window, neither std nor link_tapped_depths ran; a DIAG eprintln is in the test, remove before landing),
+msa436 test, fixed_face_selected_hovered. Note: set_lookup made pub(crate) for the test.
+NEXT (lead 12-11, live2 16 takes, live/psui/hover-matrix-1211/index.md last section): Measure edge-midpoint hover look
+depends on the hover BEFORE the midpoint (offset 0-6 px, direction, dwell don't matter): edge already hovered, then the
+midpoint: disc alone (#FFD8AC, 11x11, no band), 4/4; nothing or a face hovered, then straight onto the midpoint (fast move
+or jump): edge band + dark marker (#FFD3A0), 2/2. Ours always shows the disc. Implement, one test per path.
 Lead FYI 12-11: a FIXED assembly instance shows no manipulator (selected + hovered only preselects): ours by code
 (manip_targets); test assembly hover_matrix fixed_face_selected_hovered in worktree psui, on the Mac.
 cp227 NEXT: cause = a box put another edge into the one-pick Axis of pattern (live keeps it), so the focus restore was
