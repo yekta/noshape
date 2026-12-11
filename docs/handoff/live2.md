@@ -4,22 +4,25 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NEXT (state 16:5x UTC 12-11; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
-00000. lead 16:2x TASK: 6 everyday sketch seeds (no seed existed for these combos), qa format, then tell qa ce028be9 + skasm
-   ad626e1e (ids from roster.md) where they are. Generator /root/live2-scratch/l24/ev/gen.py -> rt/sc/ev1211-*.json; lanes
-   ev/lane.sh <L> <list> (AUTOSHOT, shots in l24/ev/shots/<name>-sNN.png + named shots); outputs rt/out/; check with
-   python3 ~/tmp/live/evan.py <name> (bad steps, ents, dims per named shot); label finder ~/tmp/live/lab.py <name> <shotA> <shotB> [x0,x1,y0,y1].
-   Live runner has NO {"dimension"} target: double-click labels by sketch_point (worked in old seeds: focus = input "5 mm").
-   STATUS: use-face-locate-hole PASS (live dims line->circle to the RIM: centre lands (18,15)). Reruns queued as units
-   live2-ev4c (fillet: dblclick R5 label now at (30.6,35.3), white box 1183-1205x378-403; trim-then-extend rewritten: trim by
-   slow held drag (7,9)->(8,1), extend = click C (30,11) then A (30,5): plain trim/extend clicks never act in live, see old
-   sk550/sk553 recordings), live2-ev4d (offset-side: dblclick (15.0,-2.2); live offsets ONE side at default 5, typed 3 ignored),
-   live2-ev2b (slot: line first then Slot via {"tool":"Offset","menu":"Slot"} click line (24,10), width (24,12); polygon: third
-   click (60,40) commits, count label (40.3,15) dblclick 6 Enter; side click (29.4,17.5) dim 12; centre drag).
-   NEXT: check each with evan.py (fillet r8 must read RADIUS 8, offset6 LINEAR 6, trim: 4 ents after trim, C reaches y 5).
-   Fix + rerun failures; then copy rt/sc/ev1211-*.json -> tests/ui-parity/, rt/out/ev1211-*.json -> tests/ui-parity/live/,
-   shots -> /root/onshape-research/live/skasm/everyday-sketch-1211/ (+ index.md); land (git -c user... commit; land.sh);
-   message qa + skasm (agent_status first), report lead. Ignore stale rt/out/ev1211-offset-loop-dim-edit.json (old name).
+## NEXT (state 17:47 UTC 12-11; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
+00000. lead 16:2x TASK: 6 everyday sketch seeds, qa format, then tell qa ce028be9 + skasm ad626e1e (ids from roster.md)
+   where they are. Generator /root/live2-scratch/l24/ev/gen.py -> rt/sc/ev1211-*.json (python3 gen.py); lanes
+   bash ev/lane.sh <2|4> <listfile> as systemd-run units live2-ev<L><x> (shots l24/ev/shots/<name>-*.png, outputs rt/out/);
+   check: python3 ~/tmp/live/evan.py <name>; label finder ~/tmp/live/lab.py <name> <shotA> <shotB> [x0,x1,y0,y1].
+   4/6 PASS (rt/out current): ev1211-fillet-radius-edit-undo-redo (R5 label (34.8,25.6) -> 8), ev1211-use-face-locate-hole,
+   ev1211-slot-dims-undo-redo (slot's own DIAMETER 20 label (30,50) -> 6; length dim dropped: 3 tries never picked slot
+   geometry), ev1211-polygon-dims-undo-redo (hexagon via 3rd click ON the 2nd-click spot: live's count follows pointer travel
+   after the 2nd click, 6 at the spot, 44 at (60,40); side (30,18) dim 12 placed (46,18), (37,18) hit a tile; centre drag ok).
+   RUNNING 17:4x: live2-ev4l = ev1211-trim-two-pieces-undo-redo (replaced trim-then-extend: Extend never acts under CDP, cq197's
+   live run too; 2nd trim drag in the same Trim session trims nothing -> Escape, m, then 2nd drag (35,9)->(36,1)).
+   live2-ev2k = ev1211-offset-side-dim-edit, now an exact copy of mistake-sketch-offset-negative's steps (no n; dblclick
+   (19.8,-2.5)); in the n view the label never shows between lines 5 mm apart (only arrow + Offset tile), dblclicks all failed.
+   If offset still fails: drop the edit (offset + undo/redo) and say so. Pass checks: trim2 geometry A right piece gone;
+   offset6 LINEAR 6.
+   THEN: copy rt/sc/<6 names>.json -> tests/ui-parity/, rt/out/<6>.json -> tests/ui-parity/live/ (NOT stale out/
+   ev1211-trim-then-extend / offset-loop-dim-edit / zprobe-polygon-count); shots -> /root/onshape-research/live/skasm/
+   everyday-sketch-1211/ + index.md (findings above); commit (yekta) + land.sh; agent_status then message qa + skasm; report lead.
+   Monitor: tail -n0 -F rt/run.log | grep --line-buffered -E "^ev1211|DONE L|Error|Traceback|rc=[1-9]".
    DONE earlier: kits at 3 takes (1764a953a9), scratch docs deleted, 6 REQUESTS rows marked Done 16:18, queue otherwise empty.
 
 000000. QUEUE (lead 03:5x), state 04:42:
