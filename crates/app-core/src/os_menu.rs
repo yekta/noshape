@@ -932,6 +932,18 @@ impl Render for OsMenu {
             .on_action(cx.listener(|this, _: &MenuRight, window, cx| this.open_into_submenu(window, cx)))
             .on_action(cx.listener(|this, _: &MenuConfirm, window, cx| this.confirm(window, cx)))
             .on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| {
+                // A shortcut key closes the menu and does its work where the keyboard was (live msa436-two-instance-rows:
+                // `[` on an instance row's menu opens Measure).
+                let m = &ev.keystroke.modifiers;
+                if !this.page && ev.keystroke.key.chars().count() == 1 && !(m.control || m.alt || m.platform) {
+                    let ks = ev.keystroke.clone();
+                    this.dismiss(window, cx);
+                    window.defer(cx, move |w, cx| {
+                        w.dispatch_keystroke(ks, cx);
+                    });
+                    cx.stop_propagation();
+                    return;
+                }
                 let Some(f) = this.on_delete.clone().filter(|_| matches!(ev.keystroke.key.as_str(), "delete" | "backspace")) else { return };
                 this.dismiss(window, cx);
                 f(window, cx);

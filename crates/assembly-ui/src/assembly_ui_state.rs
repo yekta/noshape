@@ -228,7 +228,7 @@ impl AssemblyView {
         // instance's edge).
         let connector_failed = |id: MateId| self.result.connectors.iter().any(|c| c.id == id && c.message.is_some());
         let in_dialog: Vec<MateId> = self.mate_dialog_connectors(cx).into_iter().map(|(id, _)| id).collect();
-        let mut items: Vec<(MateId, Value)> = asm.connectors.iter().map(|c| (c.id, row(&c.name, if connector_failed(c.id) { "error" } else { "ok" }, mate_selected(c.id) || in_dialog.contains(&c.id), false, mate_selected(c.id), c.hidden))).collect();
+        let mut items: Vec<(MateId, Value)> = asm.connectors.iter().map(|c| (c.id, row(&c.name, if connector_failed(c.id) { "error" } else { "ok" }, mate_selected(c.id) || in_dialog.contains(&c.id), false, false, c.hidden))).collect();
         items.extend(asm.mates.iter().filter(|m| asm.mate_generated_by(m.id).is_none()).map(|m| (m.id, row(&m.name, mate_state(m), mate_selected(m.id), editing == Some(m.id), mate_selected(m.id), m.hidden || !self.show_mates))));
         items.extend(asm.relations.iter().map(|r| (r.id, row(&r.name, "ok", mate_selected(r.id), false, mate_selected(r.id), false))));
         // A group holding two instances a mate joins is red (live asm41-hinge-then-group s17).
@@ -256,7 +256,8 @@ impl AssemblyView {
             let ok = (!members.is_empty() || !self.ui.group_patterns.is_empty()) && !mated_pair(asm, members);
             items.push((MateId(u64::MAX - 1), row(&asm.next_feature_name("Group"), if ok { "ok" } else { "error" }, true, true, false, !self.show_mates)));
         }
-        let folder_related = self.selected_mate.is_some_and(|id| asm.mates.iter().any(|m| m.id == id)) || picked || self.ui.np_driver.is_some() || !relation_picks.is_empty() || editing.is_some();
+        // A selected connector relates the folder, not its own row (live msa436-mate-connector-face s10).
+        let folder_related = self.selected_mate.is_some_and(|id| asm.mates.iter().any(|m| m.id == id) || asm.connectors.iter().any(|c| c.id == id)) || picked || self.ui.np_driver.is_some() || !relation_picks.is_empty() || editing.is_some();
         let items_len = items.len();
         rows.push(row(&format!("Mate features ({items_len})"), "ok", false, false, folder_related, false));
         if !self.expanded.contains(&vec![MATE_FEATURES_COLLAPSED]) {

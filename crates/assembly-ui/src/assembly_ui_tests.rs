@@ -839,6 +839,35 @@ fn a_refresh_with_the_same_mate_glyphs_submits_no_frame(cx: &mut TestAppContext)
     assert_eq!((same, deselected > 0), (vec![0; 5], true), "(frames each of 5 unchanged refreshes asked for, one for the deselection)");
 }
 
+/// Live msa436-mate-connector-face s10: a mate connector's row clicked is selected, not related; its folder and its
+/// instance's row are related.
+#[gpui::test]
+fn a_selected_connector_relates_its_folder_not_its_row(cx: &mut TestAppContext) {
+    let (window, view) = pattern_assembly(cx, "connector-related");
+    cx.update(|cx| cx.bind_keys(crate::actions::default_key_bindings()));
+    cx.update_window(window, |_, w, cx| {
+        w.activate_window();
+        view.update(cx, |v, cx| {
+            let pin = instance(v, "Part 2 <1>", cx);
+            v.mc_at_instance_origin(pin, w, cx);
+            let focus = v.focus.clone();
+            w.focus(&focus, cx);
+        });
+        w.dispatch_keystroke(gpui_kit::Keystroke::parse("enter").unwrap(), cx);
+    })
+    .unwrap();
+    draw(cx, window);
+    let (id, name) = cx.update(|cx| view.read(cx).assembly(cx).unwrap().connectors.iter().map(|c| (c.id, c.name.clone())).next().expect("the connector made"));
+    cx.update(|cx| view.update(cx, |v, cx| {
+        v.selected_mate = Some(id);
+        cx.notify();
+    }));
+    draw(cx, window);
+    let rows = cx.update(|cx| view.read(cx).ui_state(cx)["features"]["rows"].clone());
+    let flags = |n: &str| rows.as_array().unwrap().iter().find(|r| r["name"].as_str().is_some_and(|x| x.starts_with(n))).map(|r| (r["selected"] == true, r["related"] == true));
+    assert_eq!((flags(&name), flags("Mate features")), (Some((true, false)), Some((false, true))), "(selected, related) of the connector's row and the folder");
+}
+
 /// live2 2241: Hide mates on mates already hidden is an undo step of its own: one Undo takes it back and changes
 /// nothing (the hide before it stays), and Redo is offered.
 #[gpui::test]
@@ -1219,6 +1248,40 @@ fn an_assembly_measurement_doesnt_hold_up_the_frame(cx: &mut TestAppContext) {
     assert!(cx.update(|cx| view.read(cx).ui.measure_result.is_empty()), "not measured on the click");
     draw(cx, window);
     assert!(cx.update(|cx| !view.read(cx).ui.measure_result.is_empty()), "the panel's rows arrived");
+}
+
+/// Live msa436-two-instance-rows s3-s7: `[` with an instance row's menu open (its Ctrl+click) closes the menu and opens
+/// Measure, the selected instance dropped. Live msa436-instance-row s8: picked faces stay, with their instances' rows.
+#[gpui::test]
+fn measure_opens_over_a_rows_menu_and_drops_the_selected_instances(cx: &mut TestAppContext) {
+    let path = two_parts_document(cx, "measure-rows", |_| {});
+    let (window, view) = open_assembly_with_front(cx, &path);
+    // (`[` is bound in the app's Workspace context.)
+    cx.update(|cx| cx.bind_keys([gpui_kit::KeyBinding::new("[", crate::actions::MeasureTool, None)]));
+    draw(cx, window);
+    row_click(cx, window, "Part 1 <1>", gpui_kit::Modifiers::none());
+    row_click(cx, window, "Part 2 <1>", gpui_kit::Modifiers::control());
+    assert!(cx.update(|cx| crate::os_menu::ui_state(cx).is_some()), "the row's menu open");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("[");
+    draw(cx, window);
+    let menu = cx.update(|cx| crate::os_menu::ui_state(cx).is_some());
+    assert!(!menu && cx.update(|cx| view.read(cx).ui.measure.is_some()), "menu closed {}, Measure opened", !menu);
+    assert!(selected_names(cx, &view).is_empty(), "the instance dropped: {:?}", selected_names(cx, &view));
+    let measure = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| w.dispatch_action(Box::new(crate::actions::MeasureTool), cx)).unwrap();
+    measure(cx);
+    row_click(cx, window, "Part 2 <1>", gpui_kit::Modifiers::none());
+    cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            let id = instance(v, "Part 1 <1>", cx);
+            let occ = v.result.occurrences.iter().find(|o| o.top() == id).unwrap();
+            v.ui.entity_sel = vec![(vec![id], occ.face_refs[0].clone())];
+            v.selected.push(id);
+        })
+    });
+    measure(cx);
+    draw(cx, window);
+    let picks = cx.update(|cx| view.read(cx).ui.measure.as_ref().map_or(0, |m| m.len()));
+    assert_eq!((selected_names(cx, &view), picks), (vec!["Part 1 <1>".to_string()], 1), "the face and its instance kept, Part 2 <1> dropped");
 }
 
 /// Live2 asm-dialogs-1119 q-meas: the Measure panel hangs 279 px into the graphics area (under the toolbar), 13 px from

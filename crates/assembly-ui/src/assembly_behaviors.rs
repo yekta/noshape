@@ -5497,6 +5497,15 @@ impl AssemblyView {
         } else {
             Some(self.ui.entity_sel.iter().filter(|(_, r)| matches!(r, Reference::Face(_) | Reference::Edge(_) | Reference::Vertex(_))).cloned().collect())
         };
+        // Opened, the selected instances drop out; picked entities keep their instances' rows (live msa436-instance-row).
+        if self.ui.measure.is_some() {
+            let owners: Vec<InstanceId> = self.ui.entity_sel.iter().map(|(p, _)| p[0]).collect();
+            self.selected.retain(|id| owners.contains(id));
+            self.selected_mate = None;
+            if self.triad.as_ref().is_some_and(|(ids, _)| *ids != self.selected) {
+                self.triad = None;
+            }
+        }
         let picks = self.ui.measure.clone().unwrap_or_default();
         self.measure_in_background(picks, cx);
         self.update_capture(cx);
