@@ -4,8 +4,31 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-11 12:1x UTC.
 
-## RESUME HERE (12-11 15:33 UTC): slow fillets split; big cuts wait on core's tool rewrite; next kh Fillet 3
-- LANDED: f815832c (731bd56c51), 8b2df1c3 (07b0278ee8), sliver-Shell T1 22b66934 (1c7d47a0ab; bool-shliver removed).
+## RESUME HERE (12-11 18:17 UTC): kh Fillet 3 foot fix committed (85302d6714 in worktree bool-f3), NOT landed
+- IN FLIGHT: unit bool-f3all2 (vibe2 slot, f3all2.sh): every parity model with A-bin (main 44dd47e637) then B-bin
+  (the fix) -> /root/bool-scratch/f3all2.out ("docs differing: N" + diff). 0 differing -> land bool-f3 with land.sh
+  (kernel geom.cpp/ffi/geom.rs + core's blend_section.rs Extruded arm, 3 lines; core told 18:0x). Not a brep/Shell
+  change: no bool gate needed. Then tell the lead before/after (below) and remove vibe2 ~/agents/bool-f3 target +
+  ~/tmp/bool/f3/*-bin, vibex9 ~/agents/bool-f3 (target moved there from bool-p0) + ~/tmp/bool/f3.
+- THE FIX: Support::Extruded's feet (blend_section.rs foot()) by new Shape::surface_foot_near (geom.cpp
+  face_surface_foot_near: Newton on the untrimmed surface from the last uv, no classifier; face_project_point_near
+  refactored onto the same foot_near/near_face helpers). Before: 1624 of 1804 feet fell off the face (860 no foot at
+  the face's uv clamp, 764 outside) into face_project_point, 0.3 ms each. T1 projection::surface_foot_near_past_a_
+  swept_face passes (vibe2 release).
+- RELEASE A/B (vibe2, alternated, f3r.sh A B): Fillet 3 A 1198/1213/1226 ms -> B 854/884/862 ms (live 11);
+  Fillet 2 unchanged (~2.7 s, live 416); 31/32 match both. Same-binary old/new on vibex9: 1707 -> 1194 ms.
+  Profile B (840-900 ms): boolean.rust.brep 9 calls 490-526 (the one big cut 380-395: sections_ahead 190-200 =
+  14 B-spline x B-spline OCCT pairs, ~150 ms thread time each, no pair repeats across calls so no cache gains;
+  boolean.rust.sections 160-190), split.ours 4 calls 210-220, bounding_box 43 calls 100-105, face_project_point
+  130 calls 46-66. NOTE: the handoff's earlier "brep conversion 0.8 s" was the whole Boolean (conversion 2.5 ms).
+- NEXT on kh F3: probe the 14 B-spline pairs (lines found per pair; empty ones -> a cheaper apart proof than
+  IntTools), then split.ours. Still ~80x live: a real gap needs core's round-end redesign (DECISIONS 12-09, parked).
+- core 18:0x: britatap F1's balls leave revolved face 5 onto G1 bridge patches 8/9; core makes the balls switch
+  support at borders (direct build, no op_boolean). Re-check britatap F1 + kh F1 when core says it landed.
+- Scripts (local /root/bool-scratch, copies in vibe2 + vibex9 ~/agents/bool-keep): f3b.sh <tag> (release ops build
+  -> ~/tmp/bool/f3/<tag>-bin), f3r.sh <tags> (kh times alternated x3 + profiles), f3all2.sh, probe diff
+  f3-probe.diff (FOOT/PNEARFALL/BRCALL/AHEADJOB prints).
+- EARLIER (15:33): LANDED f815832c (731bd56c51), 8b2df1c3 (07b0278ee8), sliver-Shell T1 22b66934 (1c7d47a0ab; bool-shliver removed).
 - DECLINES -> FILLETS (lead 12-11: free-form splitting justified where the OCCT cut is a big share). The 10 non-manifold
   cases: 856a411e + 269c9e2e = knifehandle Fillet 1; ad98 = knifehandle Fillet 3; 5715b348 = britatap Fillet 1;
   345139a4 = impeller "Fillet Bohrungssitz Ansaugflasch"; other 5 = old test parts (not in parity or tests/perf docs).
