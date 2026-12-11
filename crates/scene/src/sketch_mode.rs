@@ -478,9 +478,23 @@ const WOKEN_MIDS: [EntityId; 4] = [EntityId(u32::MAX - 5), EntityId(u32::MAX - 6
 /// Stands for a model edge's midpoint a level crosses ([`SketchEditor::woken_edge_mid`]) in an inference's alignment
 /// until the click makes a point there.
 const WOKEN_EDGE_MID: EntityId = EntityId(u32::MAX - 9);
+/// Stand for the ellipses' quadrants woken while drawing ([`SketchEditor::woken_quads`]) in an inference's alignments
+/// until the click makes a point there.
+const WOKEN_QUADS: [EntityId; 2] = [EntityId(u32::MAX - 11), EntityId(u32::MAX - 12)];
 /// Stands for a centre point arc's centre, clicked but not made yet, in its start's and end's alignments (live
 /// infer-arc-circle-1125: VERTICAL / HORIZONTAL to the centre).
 const ARC_CENTRE: EntityId = EntityId(u32::MAX - 10);
+/// A woken midpoint or quadrant to link on a click: stand-in id, where, its line or ellipse, and for a quadrant
+/// whether it is on the major axis.
+type MidLink = (EntityId, DVec2, EntityId, Option<bool>);
+
+/// An ellipse's four quadrants, the major axis's ends first, with whether each is on the major axis.
+fn quadrants(c: &Curve2) -> Option<[(DVec2, bool); 4]> {
+    let Curve2::Ellipse { center, major, minor } = c else { return None };
+    let n = major.normalize_or_zero().perp() * *minor;
+    Some([(*center + *major, true), (*center - *major, true), (*center + n, false), (*center - n, false)])
+}
+
 /// Trim: crossings this close to a chain's corner don't count (live sktools-1118 ~1 px, recheck b5b664aa 0.6 px).
 const TRIM_CORNER_PX: f64 = 1.5;
 /// How far the pointer moves from a press, on screen, before the press is a drag (live sketch-drag-1125: none at 1-2 px,
@@ -948,8 +962,11 @@ pub struct SketchEditor {
     /// Lines whose midpoint a snap landed on while drawing, the newest first ([`WOKEN_MIDS`]; live align-mid-1118: it
     /// gives alignment, the click making a point there, MIDPOINT on the line).
     pub woken_mids: Vec<EntityId>,
-    /// A Line start's woken midpoints (stand-in id, where, line), linked when the line is made.
-    start_mid_links: Vec<(EntityId, DVec2, EntityId)>,
+    /// Ellipses' quadrants (ellipse, which of [`quadrants`]) a snap landed on or the pointer passed while drawing, the
+    /// newest first ([`WOKEN_QUADS`]; live pg164-ell-trim: the click aligned with one makes a point there, QUADRANT).
+    pub woken_quads: Vec<(EntityId, usize)>,
+    /// A Line start's woken midpoints and quadrants, linked when the line is made.
+    start_mid_links: Vec<MidLink>,
     /// The first entity id made since the sketch was opened ([`InferenceContext::opened_below`]); None in a headless
     /// editor.
     pub opened_below: Option<u32>,
@@ -1847,6 +1864,7 @@ impl SketchEditor {
             otf_typing: false,
             woken: Vec::new(),
             woken_mids: Vec::new(),
+            woken_quads: Vec::new(),
             start_mid_links: Vec::new(),
             opened_below: None,
             snapped_point: None,
@@ -1969,6 +1987,7 @@ impl SketchEditor {
         self.otf_typing = false;
         self.woken.clear();
         self.woken_mids.clear();
+        self.woken_quads.clear();
         self.snapped_point = self.hover;
         self.edge_acquiring = None;
         self.woken_edge = None;
@@ -2190,6 +2209,25 @@ impl SketchEditor {
             opened_below: self.opened_below,
         };
         let mut all = noshape_sketch::infer(sk, p, &ctx);
+        // (A woken quadrant wins over its ellipse's centre on the same row or column: live pg164-ell-trim, the start
+        // VERTICAL with a point at the bottom quadrant.)
+        for (e, i) in self.woken_quads.iter().zip(WOKEN_QUADS) {
+            let (Some(c), Some(q)) = (sk.entity(e.0).and_then(|x| x.center()), sk.curve(e.0).as_ref().and_then(quadrants).map(|qs| qs[e.1].0)) else { continue };
+            let Some(at) = sk.point(c) else { continue };
+            for inf in &mut all {
+                let to_quad = |a: AutoConstraint| match a {
+                    AutoConstraint::VerticalWith(x) if x == c && (q.x - at.x).abs() <= 1e-12 => AutoConstraint::VerticalWith(i),
+                    AutoConstraint::HorizontalWith(x) if x == c && (q.y - at.y).abs() <= 1e-12 => AutoConstraint::HorizontalWith(i),
+                    a => a,
+                };
+                let before = inf.constraints.clone();
+                inf.constraints.iter_mut().for_each(|a| *a = to_quad(*a));
+                if inf.constraints != before && inf.entity == Some(c) {
+                    inf.entity = Some(i);
+                    inf.reference = Some(q);
+                }
+            }
+        }
         // A sketch point on the Origin is taken before the Origin (live sk2-1121 3pt-circle-on-points: the circle
         // ends on the line's start there).
         let on_origin = |i: &Inference| i.entity.is_some_and(|e| e == noshape_sketch::ORIGIN || is_origin(sk, e));
@@ -2418,10 +2456,11 @@ impl SketchEditor {
 
     /// The woken lines' midpoints, by their stand-in ids.
     fn woken_mid_points<'a>(&'a self, sk: &'a Sketch) -> impl Iterator<Item = (EntityId, DVec2)> + 'a {
+        let quads = self.woken_quads.iter().zip(WOKEN_QUADS).filter_map(|((e, i), k)| Some((k, quadrants(&sk.curve(*e)?)?[*i].0)));
         self.woken_mids.iter().zip(WOKEN_MIDS).filter_map(|(l, k)| match sk.curve(*l)? {
             Curve2::Line { a, b } => Some((k, (a + b) * 0.5)),
             _ => None,
-        })
+        }).chain(quads)
     }
 
     /// A click aligned with a woken midpoint: a point there, MIDPOINT on its line, the alignment to that point (live
@@ -2431,14 +2470,18 @@ impl SketchEditor {
         let mut mids: Vec<(EntityId, DVec2)> = self.woken_mid_points(sk).collect();
         // (A model edge's midpoint: its used curve's, live lenbox-1122 E.)
         mids.extend(self.woken_edge_mid.as_ref().filter(|w| w.2.is_some()).map(|w| (WOKEN_EDGE_MID, w.1)));
-        let links: Vec<(EntityId, DVec2, EntityId)> = mids
+        let links: Vec<MidLink> = mids
             .into_iter()
             .filter_map(|(k, at)| {
+                if let Some(i) = WOKEN_QUADS.iter().position(|x| *x == k) {
+                    let (e, q) = *self.woken_quads.get(i)?;
+                    return Some((k, at, e, Some(q < 2)));
+                }
                 let line = match k {
                     WOKEN_EDGE_MID => self.woken_edge_mid.as_ref().and_then(|w| w.2),
                     _ => WOKEN_MIDS.iter().position(|x| *x == k).and_then(|i| self.woken_mids.get(i).copied()),
                 };
-                Some((k, at, line?))
+                Some((k, at, line?, None))
             })
             .collect();
         // A Line's first click makes nothing yet: the point comes with the line (live sk547-trim-hover-selected: a start
@@ -2452,8 +2495,8 @@ impl SketchEditor {
     }
 
     /// [`Self::link_woken_mids`] with the links found; `from`: the start of the Line being ended.
-    fn link_mids(sk: &mut Sketch, mut inf: Inference, links: &[(EntityId, DVec2, EntityId)], from: Option<DVec2>) -> Inference {
-        for &(k, at, line) in links {
+    fn link_mids(sk: &mut Sketch, mut inf: Inference, links: &[MidLink], from: Option<DVec2>) -> Inference {
+        for &(k, at, line, quadrant) in links {
             if !inf.constraints.iter().any(|c| matches!(c, AutoConstraint::HorizontalWith(p) | AutoConstraint::VerticalWith(p) if *p == k)) {
                 continue;
             }
@@ -2474,7 +2517,10 @@ impl SketchEditor {
                 continue;
             }
             let q = sk.add_point(at);
-            let _ = sk.add_constraint(ConstraintKind::Midpoint { point: q, curve: line });
+            let _ = sk.add_constraint(match quadrant {
+                Some(major) => ConstraintKind::Quadrant { point: q, ellipse: line, major },
+                None => ConstraintKind::Midpoint { point: q, curve: line },
+            });
             for c in &mut inf.constraints {
                 *c = retarget_auto(*c, k, q);
             }
@@ -2521,6 +2567,12 @@ impl SketchEditor {
     }
 
     /// `e` wakes its inferences (the most recent first, ten kept).
+    fn wake_quad(&mut self, q: (EntityId, usize)) {
+        self.woken_quads.retain(|x| *x != q);
+        self.woken_quads.insert(0, q);
+        self.woken_quads.truncate(WOKEN_QUADS.len());
+    }
+
     fn wake(&mut self, e: EntityId) {
         self.woken.retain(|x| *x != e);
         self.woken.insert(0, e);
@@ -2749,6 +2801,15 @@ impl SketchEditor {
                 for c in passed {
                     self.wake(c);
                 }
+                // (An ellipse's quadrant too: live pg164-ell-trim, a move down through the bottom quadrant, the next
+                // line's start VERTICAL with a point there.)
+                let passed: Vec<(EntityId, usize)> = data.sketch.entities()
+                    .filter_map(|e| Some((e.id, quadrants(&data.sketch.curve(e.id)?)?)))
+                    .flat_map(|(e, qs)| (0..4).filter(move |i| m.len(qs[*i].0 - m.closest_on_segment(a, p, qs[*i].0)) <= r && m.len(qs[*i].0 - p) > r).map(move |i| (e, i)))
+                    .collect();
+                for q in passed {
+                    self.wake_quad(q);
+                }
             }
             self.inference = self.infer(&data.sketch, p, shift);
             // Live (feel retaken 11-18): a point wakes for alignment as soon as a snap lands on it (its
@@ -2763,6 +2824,13 @@ impl SketchEditor {
                 self.woken_mids.retain(|x| *x != l);
                 self.woken_mids.insert(0, l);
                 self.woken_mids.truncate(WOKEN_MIDS.len());
+            }
+            if let Some(i) = self.inference.as_ref().filter(|i| i.kind == InferenceKind::Quadrant)
+                && let Some(e) = i.entity
+                && let Some(qs) = data.sketch.curve(e).and_then(|c| quadrants(&c))
+                && let Some(k) = qs.iter().position(|q| q.0.distance(i.position) <= self.world_per_px * 1e-3)
+            {
+                self.wake_quad((e, k));
             }
             return EditOutcome::redraw();
         }
@@ -5862,6 +5930,7 @@ impl SketchEditor {
                 // A drag aligns only with points it snaps onto itself.
                 self.woken.clear();
                 self.woken_mids.clear();
+                self.woken_quads.clear();
                 // A pressed point goes onto the pointer (live drag16-sk-line-length-end: pressed 1.8 mm off its end, the
                 // end is dropped at the pointer).
                 self.drag = Some(DragState::Geometry { handle, at: None });
@@ -9169,7 +9238,7 @@ impl SketchEditor {
                     AutoConstraint::HorizontalWith(p) | AutoConstraint::VerticalWith(p) if *p == WOKEN_POINT => self.woken_point.as_ref().map(|w| w.1),
                     AutoConstraint::HorizontalWith(p) | AutoConstraint::VerticalWith(p) if *p == WOKEN_EDGE_MID => self.woken_edge_mid.as_ref().map(|w| w.1),
                     AutoConstraint::HorizontalWith(p) | AutoConstraint::VerticalWith(p) if *p == ARC_CENTRE => self.clicks.first().map(|c| c.pos),
-                    AutoConstraint::HorizontalWith(p) | AutoConstraint::VerticalWith(p) if WOKEN_MIDS.contains(p) => self.woken_mid_points(&data.sketch).find(|(k, _)| k == p).map(|(_, q)| q),
+                    AutoConstraint::HorizontalWith(p) | AutoConstraint::VerticalWith(p) if WOKEN_MIDS.contains(p) || WOKEN_QUADS.contains(p) => self.woken_mid_points(&data.sketch).find(|(k, _)| k == p).map(|(_, q)| q),
                     AutoConstraint::HorizontalWith(p) | AutoConstraint::VerticalWith(p) if WOKEN_EDGE_ENDS.contains(p) => {
                         self.woken_edge.as_ref().map(|w| if *p == WOKEN_EDGE_ENDS[0] { w.1 } else { w.2 })
                     }
@@ -20509,6 +20578,32 @@ mod tests {
         assert!(matches!(up[..], [ConstraintKind::Vertical { .. }]), "rim above, start below on the column: {up:?}");
         let left = start_to_centre((21.0, 15.0), (5.0, 15.0), (15.0, 15.0));
         assert!(left.is_empty(), "rim left on the row, start further left: {left:?}");
+    }
+
+    /// Live pg164-ell-trim s28 (3.63 px a mm): the pointer passes down through an ellipse's bottom quadrant to a Line's
+    /// start below it: the start is VERTICAL with a new point at the quadrant (QUADRANT), not with the centre.
+    #[test]
+    fn a_quadrant_passed_over_on_the_way_to_a_lines_start_aligns_it_through_a_point() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::Line);
+        ed.world_per_px = 1e-3 / 3.63;
+        let e = d.sketch.add_ellipse(mm(20.1017, 15.0074), mm(15.1451, 0.0), 7.1595e-3);
+        ed.pointer_move(&mut d, mm(20.0, 22.0), false, false);
+        ed.pointer_move(&mut d, mm(20.0, 0.0), false, false);
+        click(&mut ed, &mut d, mm(20.0, 0.0));
+        click(&mut ed, &mut d, mm(20.0, 30.0));
+        let quad = d.sketch.constraints().find_map(|c| match c.kind {
+            ConstraintKind::Quadrant { point, ellipse, major: false } if ellipse == e => Some(point),
+            _ => None,
+        });
+        let q = quad.expect("a point at the quadrant, QUADRANT on the ellipse");
+        assert!(d.sketch.point(q).unwrap().distance(mm(20.1017, 7.8479)) < 1e-9);
+        let start = d.sketch.entities().find_map(|x| match d.sketch.curve(x.id) {
+            Some(Curve2::Line { a, .. }) => Some(a),
+            _ => None,
+        });
+        assert!((start.unwrap().x - 20.1017e-3).abs() < 1e-9, "{start:?}");
+        assert!(d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Vertical { b: Some(_), .. }) && c.kind.entities().contains(&q)), "VERTICAL with the quadrant's point");
     }
 
     /// Live inference-1866 (d), 3.63 px a mm: a Line started on a held line (drawn with the Line tool, or a rectangle's
