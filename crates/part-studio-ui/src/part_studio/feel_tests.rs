@@ -119,12 +119,16 @@ impl Pointer {
         self.settle(cx, view);
     }
 
-    /// Right-clicks there and lets the menu's pick come back.
+    /// Right-clicks there and lets the menu's pick come back. The press and release go in one update, as [`Self::click`]'s:
+    /// a press held long opens no menu (Windows CI par-test: rows [] on a loaded runner).
     pub(super) fn right_click(&self, cx: &mut TestAppContext, view: &Entity<PartStudioView>, at: DVec2) {
-        let position = self.window_point(cx, at);
-        let mut vcx = gpui_kit::VisualTestContext::from_window(self.window, cx);
-        vcx.simulate_mouse_down(position, gpui_kit::MouseButton::Right, Modifiers::default());
-        vcx.simulate_mouse_up(position, gpui_kit::MouseButton::Right, Modifiers::default());
+        let (position, button, modifiers) = (self.window_point(cx, at), gpui_kit::MouseButton::Right, Modifiers::default());
+        cx.update_window(self.window, |_, w, cx| {
+            w.dispatch_event(gpui_kit::PlatformInput::MouseDown(gpui_kit::MouseDownEvent { button, position, modifiers, click_count: 1, first_mouse: false }), cx);
+            w.dispatch_event(gpui_kit::PlatformInput::MouseUp(gpui_kit::MouseUpEvent { button, position, modifiers, click_count: 1 }), cx);
+        })
+        .unwrap();
+        cx.run_until_parked();
         self.settle(cx, view);
     }
 }
@@ -2520,8 +2524,8 @@ fn a_selected_face_double_clicked_ends_deselected(cx: &mut TestAppContext) {
     assert_eq!(cx.update(|cx| view.read(cx).selection.clone()), Vec::<Reference>::new(), "double-clicked: nothing selected");
 }
 
-/// Both presses of a double click sent at once, as the OS does.
-fn double_click(cx: &mut TestAppContext, window: AnyWindowHandle, at: Point<gpui_kit::Pixels>) {
+/// Both presses of a double click sent at once, as the OS does (a press held long selects nothing).
+pub(super) fn double_click(cx: &mut TestAppContext, window: AnyWindowHandle, at: Point<gpui_kit::Pixels>) {
     let (button, modifiers) = (gpui_kit::MouseButton::Left, Modifiers::default());
     cx.update_window(window, |_, w, cx| {
         for n in 1..=2 {
