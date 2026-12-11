@@ -6422,8 +6422,10 @@ impl PartStudioView {
                     let hover_row = !show_all && !g.on_point && !ed.selection.contains(&g.entity) && (hovered == Some(g.entity) || recent.contains(&g.entity) || !ed.selected_constraints.contains(&g.constraint));
                     let at = match (self.ui.glyph_row_places.get(&g.entity), data.sketch.curve(g.entity)) {
                         (Some(&p), Some(noshape_sketch::Curve2::Line { a, b })) if hover_row && (b - a).length_squared() > 0.0 => a + (b - a) * ((p - a).dot(b - a) / (b - a).length_squared()).clamp(0.0, 1.0),
+                        (Some(&p), Some(c @ noshape_sketch::Curve2::Arc { .. })) if hover_row => c.closest(p).1,
                         _ => g.anchor,
                     };
+                    let arc_row = hover_row && matches!(data.sketch.curve(g.entity), Some(noshape_sketch::Curve2::Arc { .. }));
                     let Some((x, y)) = project(at) else { continue };
                     let k = per_entity.entry(g.entity.0).or_default();
                     let n = counts.get(&g.entity.0).copied().unwrap_or(1) as f32;
@@ -6462,6 +6464,10 @@ impl PartStudioView {
                         // 24 off a slanted one (live te150h-c7-glyphs still, te151-trim-end-hover trim).
                         let off = if hover_only { -39.0 } else { 10.0 + 10.0 * (nx.abs() + ny.abs()) };
                         (x + nx * off, y + ny * off, -10.0 - 11.0 * (n - 1.0) + 22.0 * kf, -9.0)
+                    } else if arc_row {
+                        // A hovered arc's row (Show constraints off): centred ~39 px straight above the arc's point where
+                        // the hover began, clear of the arc (live2 sc183-arc-hover-1211: centre (+8, -41) / (0, -38)).
+                        (x, y - 39.0, -10.0 - 11.0 * (n - 1.0) + 22.0 * kf, -10.0)
                     } else if g.icon == "flow" {
                         // Live 1716: below the curve on a short grey leader.
                         hang = true;

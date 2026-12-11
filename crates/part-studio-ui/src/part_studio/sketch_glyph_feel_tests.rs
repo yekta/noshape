@@ -807,3 +807,46 @@ fn show_constraints_draws_each_constraint_once_and_an_arcs_row_20_px_out(cx: &mu
     let want = mid + out * 20.0;
     assert!((centre - want).length() <= 1.5, "the arc's row centred 20 px out from its middle: {centre:?}, want {want:?} ({row:?})");
 }
+
+/// Live2 sc183-arc-hover-1211 (Show constraints off): a hovered arc's row sits ~39 px straight above the arc's point
+/// where the hover began, clear of the arc, so a press 5 px from its middle drags the arc (live sc183-fillet-drag-arc s37).
+#[gpui::test]
+fn a_hovered_arcs_row_sits_above_it_clear_of_a_press_on_it(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view) = sketch_with(cx, "glyph-arc-hover-row", Tool::Arc3);
+    for at in [(300., 420.), (500., 420.), (400., 340.)] {
+        click(cx, window, &view, at);
+    }
+    keys(cx, window, &["escape"]);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Select, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let (fix, arc) = cx
+        .update(|cx| {
+            view.update(cx, |v, cx| {
+                v.with_sketch(cx, |_, data| {
+                    let arc = data.sketch.entities().find(|e| matches!(data.sketch.curve(e.id), Some(noshape_sketch::Curve2::Arc { .. }))).expect("the arc").id;
+                    (data.sketch.add_constraint(noshape_sketch::ConstraintKind::Fix { entity: arc }).unwrap(), arc)
+                })
+            })
+        })
+        .expect("in a sketch");
+    let mid = cx.update(|cx| {
+        let v = view.read(cx);
+        let ed = v.sketch.as_ref().unwrap();
+        let data = v.sketch_data(cx).unwrap();
+        let Some(noshape_sketch::Curve2::Arc { center, radius, start_angle, end_angle }) = data.sketch.curve(arc) else { panic!("the arc's curve") };
+        let a = (start_angle + end_angle) / 2.0;
+        v.viewport.read(cx).project(ed.frame.to_world(center + DVec2::new(a.cos(), a.sin()) * radius)).unwrap()
+    });
+    let pointer = Pointer::new(cx, window, &view);
+    pointer.move_to(cx, &view, mid);
+    assert_eq!(cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().hover), Some(arc), "the arc lit");
+    draw(cx, window);
+    let boxes = cx.update(|cx| view.read(cx).ui.glyph_boxes.clone());
+    let b = boxes.iter().find(|b| b.0 == fix && b.1 == arc).expect("the hovered arc's Fix shown");
+    let centre = DVec2::new(f64::from(b.2) + 10.0, f64::from(b.3) + 10.0);
+    assert!((centre.x - mid.x).abs() <= 2.0 && (centre.y - (mid.y - 39.0)).abs() <= 2.0, "the row ~39 px above the arc's middle: {centre:?} from {mid:?}");
+    pointer.move_to(cx, &view, mid + DVec2::new(3.0, -4.0));
+    assert_eq!(cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().hover_constraint), None, "5 px off the arc's middle is not the tile's");
+}
