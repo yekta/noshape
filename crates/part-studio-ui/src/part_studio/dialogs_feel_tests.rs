@@ -4004,3 +4004,32 @@ fn a_moved_face_reads_its_creator(cx: &mut TestAppContext) {
     assert!(top.is_some(), "the moved top face at z = 24.2 mm");
     assert_eq!(label.as_deref(), Some("Face of Extrude 1"));
 }
+
+/// Live chk21-isolate s7, chk21-isolate-pick s9: a click on Isolate's Show internal geometry or Select transparent
+/// geometry leaves that checkbox with the keyboard (an unlabelled field; before it, none).
+#[gpui::test]
+fn an_isolate_checkbox_clicked_has_the_keyboard(cx: &mut TestAppContext) {
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "iso-check-focus", Some(starts["two-blocks"].clone()));
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let body = cx.update(|cx| view.read(cx).display_for_scene_inner().bodies[0].id.clone());
+    let focus = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap()["focus"].clone();
+    for name in ["ps-isolate-show-internal", "ps-isolate-select-transparent"] {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+            v.selection = vec![Reference::Body(body.clone())];
+            v.isolate(crate::part_studio::behaviors::IsolateMode::Isolate, w, cx);
+        }))
+        .unwrap();
+        draw(cx, window);
+        assert_eq!(focus(cx)["kind"], "none", "{name}: Isolate opened");
+        let b = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(name).unwrap_or_else(|| panic!("{name}"));
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(b.center(), gpui_kit::Modifiers::default());
+        draw(cx, window);
+        let f = focus(cx);
+        assert_eq!((f["kind"].as_str(), f["label"].is_null()), (Some("field"), true), "{name}: {f}");
+        keys(cx, window, &["escape"]);
+        draw(cx, window);
+        wait_until(cx, window, |cx| view.read(cx).ui.isolate.is_none());
+    }
+}

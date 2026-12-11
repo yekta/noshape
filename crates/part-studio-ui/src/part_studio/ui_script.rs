@@ -96,10 +96,10 @@ impl PartStudioView {
         } else if self.ui.measure_pinned && !self.ui.measure_keyboard_left && self.focus.is_focused(window) {
             // [ › Measure: its selection field has the keyboard (live key-bracket-measure) till a click in the graphics.
             json!({ "kind": "field", "label": "Select entities to measure", "text": null, "selection": null, "all": false })
-        } else if let Some(l) = self.ui.panel_check_focus.as_ref().filter(|_| (self.ui.draft.is_some() || self.ui.analysis_tool.is_some() || self.show_mass) && self.focus.is_focused(window)) {
-            // A pressed analysis or Mass properties checkbox (live analysis-zebra-flip-edges, analysis-draft-undercut-off,
-            // mp410-variance s20).
-            json!({ "kind": "field", "label": l, "text": null, "selection": null, "all": false })
+        } else if let Some(l) = self.ui.panel_check_focus.as_ref().filter(|_| (self.ui.draft.is_some() || self.ui.analysis_tool.is_some() || self.show_mass || self.ui.isolate.is_some()) && self.focus.is_focused(window)) {
+            // A pressed analysis, Mass properties or Isolate checkbox (live analysis-zebra-flip-edges,
+            // analysis-draft-undercut-off, mp410-variance s20; Isolate's unlabelled: chk21-isolate s7).
+            json!({ "kind": "field", "label": if l.is_empty() { Value::Null } else { json!(l) }, "text": null, "selection": null, "all": false })
         } else if let Some(d) = self.ui.draft.as_ref().filter(|_| self.focus.is_focused(window)) {
             // Draft analysis: its active field has the keyboard (live analysis-draft: "Entities to check" once the
             // pull direction is picked).

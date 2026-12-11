@@ -3267,6 +3267,8 @@ impl PartStudioView {
         if targets.is_empty() {
             return;
         }
+        // A new panel's checkboxes start without the keyboard (live chk21-isolate s4).
+        self.ui.panel_check_focus = None;
         match &mut self.ui.isolate {
             Some(iso) if iso.mode == mode => {
                 for t in targets {
@@ -3803,6 +3805,9 @@ impl PartStudioView {
                 // Live: the knob jumps to the other state's own position (shared with the assembly).
                 toggle_internal: |v: &mut Self, window, cx| {
                     let Some((was, t)) = v.ui.isolate.as_ref().map(|i| (i.show_internal, i.opacity)) else { return };
+                    // The pressed checkbox has the keyboard (live chk21-isolate s7, unlabelled).
+                    v.ui.panel_check_focus = Some(String::new());
+                    window.focus(&v.focus, cx);
                     crate::isolate_ui::remember_knob(was, t, true, cx);
                     let other = crate::isolate_ui::remembered_knob(!was, cx);
                     if let Some(iso) = &mut v.ui.isolate {
@@ -3812,7 +3817,10 @@ impl PartStudioView {
                     let d = v.display.clone();
                     v.apply_display(d, window, cx);
                 },
-                toggle_select: |v: &mut Self, _, cx| {
+                toggle_select: |v: &mut Self, window, cx| {
+                    // (As Show internal geometry: live chk21-isolate-pick s9.)
+                    v.ui.panel_check_focus = Some(String::new());
+                    window.focus(&v.focus, cx);
                     if let Some(iso) = &mut v.ui.isolate {
                         iso.select_transparent = !iso.select_transparent;
                     }
