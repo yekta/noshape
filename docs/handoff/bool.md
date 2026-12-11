@@ -2,38 +2,30 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-11 00:0x UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-11 03:2x UTC.
 
-## RESUME HERE (12-11 00:0x UTC): Shell stack re-land QUEUED 48ffe92f; next = real-doc Boolean/Shell diffs
-- QUEUED 48ffe92f (worktree bool-gpf, branch bool-reland; 6 commits): revert of the revert 539d44beca (the Shell
-  stack), seed 345 merge back, gpf Shell 3, known-shells cleanup, cli-fillet2-segv Shell 2 guard (removes_a_cavity,
-  pin kernel_robustness::fillet2_segv_shell2_fails_and_shell3_shells_as_live), and the mac/win fix (below).
-  Evidence: CI 48652151485 (dispatch on bool-reland at e1043d5d89) green on Linux, macOS, Windows; each Test job's log
-  checks out e1043d5d89 (a dispatch passes ref '' = the run's sha; only the 3-hourly schedule uses tag last-green).
-  Gate e1043d5d89 (vibe2): 0 new; replay differing 85 -> 83; shells 3 (main 8); suite 157 -> 157; crate tests pass;
-  CHECK = knurls only. ymini2 (no-FMA): disc-boss e2e ok, kernel 683/0, kernel_robustness 73/0.
-- When it lands: qa reruns cli-fillet2-segv (Shell 2 Error as live, Shell 3 Ok, Fillet 5 Ok) and cli-shell-gpf
-  Shell 3 on that green (qa messaged 00:01; if qa hasn't answered, a REQUESTS/TICKETS row). Close ticket
-  SHELL-DISC-BOSS-CI-MAC-WIN. Remove worktree bool-gpf by exact path and vibex9/vibe2 ~/agents/bool-gpf target;
-  branches bool-reland, bool-fs-fix, bool-1223fix-pre-rebase on origin can go.
-- THE MAC/WIN FIX (e1043d5d89, shell.cpp by_slabs after the loop): macOS/Windows builds (-ffp-contract=off, no FMA;
-  the release's flags) unify the OCCT common's 186 slab pieces of seed 117's disc+boss into 33 faces with a seam edge
-  of the r 4.0546 fillet cylinder (axis x at y -6.09 z 3.66, top x 6.09..6.35) in 3 faces (InvalidMultiConnexity);
-  Shell fell back to the split, 177 faces. Now: an invalid unify gets ShapeFix_Shape + unify again (lin 1e-7, ang
-  1e-10), kept when valid and within 1e-5 of the split's volume (28 faces, 4278.1289 = Linux), else the split.
-  ShapeFix alone gave 29 valid. Linux never takes the branch here (its unify is valid).
-- SHELLS_KNOWN: the gate says abf39e20 is now as OCCT's; kept (lead's timing-only ruling: it crosses the 30 s budget
-  on a loaded host).
-- Macs: ymini/ymini2 build with -ffp-contract=off (env.sh CFLAGS/CXXFLAGS) against the no-FMA OCCT
-  (~/noshape-host/occt; old FMA build = occt-fma, drop when nobody needs it). Mac scripts ~/noshape-host/bool-keep:
-  tfix.sh (e2e shell + kernel + kernel_robustness), up.sh (disc-boss with NOSHAPE_SHELL_DEBUG), tcr.sh, te2e.sh.
-  bool-mt (the Mac tree) = 996feeb8a4 + the fix uncommitted; probes saved /root/bool-scratch/unify-probe.diff.
-- Cleanup owed: vibex9 ~/agents/bool-keep/fs/*, ~/tmp/bool/fs.
+## RESUME HERE (12-11 03:2x UTC): Shell re-land LANDED 4c3b64ebb4 (01:30, CI green 3 OS); fuzz f815832c fixed, uncommitted
+- Done: SHELL-DISC-BOSS-CI-MAC-WIN closed (8e2af63daa); qa's cli-fillet2-segv / cli-shell-gpf rerun armed (lead);
+  branches bool-reland, bool-fs-fix deleted.
+- FUZZ f815832c (shell-gate-1210): fixed in worktree bool-gpf (at 48ffe92f0f), uncommitted; saved
+  /root/bool-scratch/fz-slant-wip.diff + untracked crates/kernel/tests/data/shell/fuzz-f815832c-input.brep (copy of
+  the shell corpus case). shell.cpp: run_on_under_slanted_hole (a plane piece cut by a removed cylinder not normal to
+  it: the piece's face is fused with the hole's ellipse on its plane, r + 0.1|d|, slabbed, cut back by in_front_of the
+  cylinder; env NOSHAPE_SHELL_NO_SLANT_RUN) and refit_loose_pcurves at by_slabs' end (new edges whose pcurve is off
+  > 1e-6 get it refitted: OCCT's area follows pcurves; env NOSHAPE_SHELL_NO_PCURVE_REFIT). T1
+  a_hole_through_a_slope_keeps_its_cylinder_as_the_walls_rim: 16 faces, 2720.0511 mm3 (= live's STEP in OCCT),
+  band 25.2820 mm2. Live 16/43/29, ours 16/42/28 (live keeps the input's seam vertex).
+  shell::a_closed_faces_invalid_half_keeps_its_wall_in_either_face_order failed with it (the refit: seed 599 not a
+  valid solid after it); now the refit puts each edge's curves/tolerances back when the result isn't valid. Shell
+  tests rerun: unit bool-fzt4 -> /root/bool-scratch/fzt.out. Then: own branch off origin/main, gate on vibe2, land.
+- Cleanup owed: worktree bool-gpf (after the fix moves), vibex9/vibe2 ~/agents/bool-gpf targets, vibex9
+  ~/agents/bool-keep/fs/*, ~/tmp/bool/fs, Mac occt-fma.
 
 ## NEXT (lead 12-11 00:0x): live-vs-ours Shell/Boolean doc diffs, real documents first
-- IN FLIGHT (12-11 00:1x): unit bool-pdiff (worktree bool-pdiff at 8daa5c1944) runs vibex9 pdiff.sh on c2-fan-blade-sweep,
-  c2-gamma-imported, c2-wire-clip-imported, c2-curve-pattern-composite -> /root/bool-scratch/pdiff.out ("DBG-DONE");
-  read its "first difference" lines, pick the largest real-doc Boolean diff left.
+- 12-11 01:04 pdiff.out on main: first differences unchanged (fan-blade/gamma/wire-clip Boolean 2 = held P3s
+  BOOL-FAN-OFFSET-SLIVER-EDGES, BOOL-GAMMA-2UM-ROUND-SNAP; curve-pattern CP1 0.016 mm3, not a Boolean). IN FLIGHT:
+  unit bool-pdiff2 (pdiff2.sh: every differing feature) -> /root/bool-scratch/pdiff2.out, queued on vibex9's slot
+  since 01:06; pick the largest non-held Boolean/Shell diff from its "  DIFF" lines.
 - PARITY DIFFS (core's run /root/core-scratch/pall-base.cmp; rerun on the current green first): fan-blade Boolean 2
   (56/139/84 vs live 56/143/88), gamma + wire-clip Boolean 2 (884/2406/1345 vs 2405/1344, 699568.9996 vs 699571.0
   mm3), curve-pattern Curve pattern 1 (0.016 mm3). cf-surface-pattern SP3 stays parked (nurbs x sphere = OCCT's).
