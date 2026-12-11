@@ -32,28 +32,23 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE 12-11 02:07 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
-LANDED: 859c113b's first 3 (fe45a713 moved face, 8fd5a4e7 rv565 fillet, c8913a6c ASM-MEASURE instance row).
-QUEUED (worktree psui, one result): e055bd99 Mass properties "not coplanar" bubble + dfc84cd3 UI scripts skip `js`
-steps + b406da97 an edge double-click lights no row and puts out a face's lit rows (mod.rs dbl branch; tests
-an_edge_double_clicked_lights_nothing_and_puts_out_a_faces_rows, a_face_double_clicked_shows_its_features_sketch).
-+ 47648d54 an Esc cancels a fresh Derived (feature_dialog.rs picker_text: a Select panel's field takes no opening focus;
-test an_esc_cancels_a_fresh_derived_dialog). Told lead (02:06): checkbox_labels can use Esc again after it lands; his
-sketch_hover a_face_double_clicked... jump needs a draw() before move_to (stale frame's hit test), not an app bug.
-Lead rule 01:3x: new test wait loops end in an assert; `waiting(t)` (sketch_ui_tests.rs) once the HUNG change lands.
+## RESUME HERE 12-11 02:29 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
+QUEUED a8a5fb5e (worktree psui, 5 commits, one result): e055bd99 Mass "not coplanar" bubble, dfc84cd3 UI scripts skip
+`js` steps, b406da97 edge dblclick, 47648d54 Esc cancels a fresh Derived (picker_text: a Select panel's field takes no
+opening focus), 946ee0a0: an edge double-click lights its rows as a face's, on its midpoint (9 px window) none (live2
+edge-dbl-1211; test an_edge_double_clicked_lights_its_rows_but_on_its_midpoint_none) + Escape keeps Show dimensions'
+dimensions, an empty click hides them (showdims-esc-1210; shown_dimensions_draw_their_values).
+When it lands: tell the lead (checkbox_labels can use Esc again).
+Lead rule: new test wait loops end in an assert; `waiting(t)` (sketch_ui_tests.rs) once 4023d1c3 lands.
+live2 answers, no code: dxf-reclick-1210 (ours right; face-selected-empty-menu-rows s14 live count 1 = recording artefact),
+dxf-arc-1210 (ours right, half arc; sketch-insert-dxf-select-row s13: the recorder labels it circle).
+Asked live2 12-11 02:23: does Show dimensions shift the part's shading (ours ambient +0.035, builder.rs DIMS_SHOWN_AMBIENT)?
 REPLAYS (vibex9, local units; logs /root/psui-scratch/replay-<tag>.log, outputs ~/tmp/psui/d120-<tag>/ there):
-- dfm (dragf, msa, dep1 on main; unit psui-dfm-replay2): dragf 28/34. Left: cp227-drag-past-zero s31 (live keeps the
-  tabbed flip toggle's focus after a drag round the axis (35,15,30 -> 29.39,15,-7.68) that changes nothing; ours none at
-  release). Neither an empty drag nor a GPU test of that exact drag reproduces it (both pass); the replay differs only
-  there (drag-on/-back, same press, match). Next: debug print in the replay itself. lf360 + tf399-x-drag-4 live noise.
-  msa + dep1 waiting for the vibex9 slot (01:50 queue 6): close ASM-MEASURE-436 (ties live-arbitrary) / tick
-  DEPTH-0625-VARIABLE-DIALOG-OK + -TABLE-CELLS if they match.
-- After the queued stack lands: rerun hd569 (`replay-unit.sh hd569 hd569@main`), hd579 x4, dc574.
-- hs543-dblclick-edge will now differ (12-09 live lit the rows on an edge dblclick; 1211 (d) lights none): asked live2
-  01:52 to retake (live/psui/edge-dbl-1211/).
-Asked live2 (REQUESTS, don't dig live yourself): face-selected-empty s14 re-click after Export DXF (23:14,
-  live/psui/dxf-reclick-1210/); DXF ARC 0-180 inserted as circle? (23:23, dxf-arc-1210/); Escape and Show dimensions
-  (23:25, vertex-menu-dialog-rows s15, showdims-esc-1210/).
+- dfm (unit psui-dfm-replay2): dragf 28/34; msa + dep1 waiting for the vibex9 slot since 01:16. Close ASM-MEASURE-436
+  (ties live-arbitrary) / tick DEPTH-0625-VARIABLE-DIALOG-OK + -TABLE-CELLS if they match.
+- cp227-drag-past-zero s31 (live keeps the tabbed flip toggle's focus after a drag round the axis; ours none at release):
+  not reproduced by crate tests (empty drag, GPU drag pass). Next: debug print in a replay on vibex9.
+- After a8a5fb5e lands: rerun hd569 (`replay-unit.sh hd569 hd569@main`), hd579 x4, dc574, hs543-dblclick-edge.
 Open: skasm owns the sketch-hover takes (walk f5ec7353); core owns rv565-set-block s25 (MERGED-FACE-HISTORY row).
 
 ## RESUME HERE 12-09 12:30 (Yekta thread; land.sh --status once; fix forward from worktree psui, branch psui-dg)
