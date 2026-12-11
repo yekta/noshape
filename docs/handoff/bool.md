@@ -4,7 +4,7 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-11 12:1x UTC.
 
-## RESUME HERE (12-11 15:4x UTC): slow fillets split; big cuts wait on core's tool rewrite; next kh Fillet 3
+## RESUME HERE (12-11 15:33 UTC): slow fillets split; big cuts wait on core's tool rewrite; next kh Fillet 3
 - LANDED: f815832c (731bd56c51), 8b2df1c3 (07b0278ee8), sliver-Shell T1 22b66934 (1c7d47a0ab; bool-shliver removed).
 - DECLINES -> FILLETS (lead 12-11: free-form splitting justified where the OCCT cut is a big share). The 10 non-manifold
   cases: 856a411e + 269c9e2e = knifehandle Fillet 1; ad98 = knifehandle Fillet 3; 5715b348 = britatap Fillet 1;
@@ -18,7 +18,7 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-11 12:1x UT
   OCCT's section 0.11 mm from the spring-line edge -> no Boolean can make them one. Core takes it (pcurve-fitted
   contact curve to 1e-6) after its pipe G1 land + singularities box.
   knifehandle F1's cut 856a (vibex9 agents/bool-keep/kh1, kh1.sh): same cause, the loft tool's edges 0.1-1.2 mm off
-  OCCT's sections. Core (12-11 15:4x) rewrites the tool sides: contact curves as pcurves on the support (1e-6), contact
+  OCCT's sections. Core (12-11 15:3x) rewrites the tool sides: contact curves as pcurves on the support (1e-6), contact
   faces trimmed from the target's own surfaces, only the blend face lofted (blend_section.rs ~1930 k::loft_tool); after
   its pipe G1 land, likely its next session; it tells bool when britatap F1 goes through our path. Lead told.
   NEXT: knifehandle Fillet 3 (1.8 s vs live 12 ms), all our own Boolean: 9 calls, boolean.rust.brep 0.8 s,
