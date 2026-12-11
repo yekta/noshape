@@ -8031,6 +8031,11 @@ impl SketchEditor {
         true
     }
 
+    /// The selection is exactly the last paste's entities.
+    pub fn selection_is_pasted(&self) -> bool {
+        !self.selection.is_empty() && self.selection == self.pasted
+    }
+
     pub fn delete_selection(&mut self, data: &mut SketchData) -> bool {
         let mut changed = false;
         for c in self.selected_constraints.drain(..) {

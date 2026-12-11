@@ -166,7 +166,8 @@ impl PartStudioView {
             let linked = |e: &noshape_sketch::EntityId| data.as_ref().filter(|d| d.sketch.entity(*e).is_some_and(|x| x.reference_only)).and_then(|d| d.external_refs.get(&e.0).cloned());
             // A whole text (all its box lines) is one entity in live (text23-delete s22: its click selects 1); some of
             // its box's sides are their own (text23-box-select s22: a window box over its left half selects 2).
-            let whole = data.as_ref().map(|d| d.whole_texts(&ed.selection)).unwrap_or_default();
+            // (A pasted text is its box's 5 lines: live tx161-copy-paste s36.)
+            let whole = data.as_ref().filter(|_| !ed.selection_is_pasted()).map(|d| d.whole_texts(&ed.selection)).unwrap_or_default();
             let mut texts = std::collections::HashSet::new();
             let first_of_text = |e: &&noshape_sketch::EntityId| data.as_ref().and_then(|d| d.text_of_entity(**e)).filter(|t| whole.contains(t)).is_none_or(|t| texts.insert(t));
             let boxed = self.pattern_box_open();
