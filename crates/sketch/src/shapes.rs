@@ -7,6 +7,7 @@ use crate::ids::{ConstraintId, EntityId};
 use crate::sketch::{Result, Sketch, SketchError};
 use glam::DVec2;
 use serde::{Deserialize, Serialize};
+use std::collections::HashSet;
 use std::f64::consts::PI;
 
 /// Entities and constraints created by a shape tool.
@@ -223,6 +224,52 @@ impl Sketch {
             }
         }
         Ok(())
+    }
+
+    /// A polygon's centre `cp` dragged to `to`, as live places it (live2 pg164-centre-drag-1211, 9 takes and the 12-01
+    /// octagon): the centre at the pointer, the rotation kept, the circumradius the new centre's distance to the old
+    /// third vertex (the end of the first patterned side), whatever the path. Only a polygon held by nothing but its
+    /// own relations; the geometry it replaced, to put back.
+    pub fn place_polygon_about(&mut self, cp: EntityId, to: DVec2) -> Option<Vec<(EntityId, Geometry)>> {
+        let links: Vec<(EntityId, EntityId, f64)> = self.constraints().filter_map(|c| match c.kind {
+            ConstraintKind::CircularPatternLink { seed, inst, center, angle } if center == cp => Some((seed, inst, angle)),
+            _ => None,
+        }).collect();
+        let circles: Vec<EntityId> = self.entities().filter(|e| e.construction && matches!(e.geometry, Geometry::Circle { center, .. } if center == cp)).map(|e| e.id).collect();
+        if links.is_empty() || circles.is_empty() {
+            return None;
+        }
+        let mut points: HashSet<EntityId> = links.iter().flat_map(|&(s, i, _)| [s, i]).collect();
+        let lines: Vec<EntityId> = self.entities().filter(|e| e.endpoints().is_some_and(|(a, b)| points.contains(&a) && points.contains(&b))).map(|e| e.id).collect();
+        let seeds: HashSet<EntityId> = links.iter().map(|l| l.0).collect();
+        let (v0, v1) = lines.iter().filter_map(|l| self.endpoints(*l)).find(|(a, b)| seeds.contains(a) && seeds.contains(b))?;
+        let v2 = links.iter().filter(|l| l.0 == v1).min_by(|a, b| a.2.total_cmp(&b.2)).and_then(|l| self.point(l.1))?;
+        points.extend(self.constraints().filter_map(|c| match c.kind {
+            ConstraintKind::Midpoint { point, curve } if lines.contains(&curve) => Some(point),
+            _ => None,
+        }));
+        let own: HashSet<EntityId> = points.iter().chain(&lines).chain(&circles).copied().chain([cp]).collect();
+        let held = self.constraints().any(|c| {
+            let es = c.kind.entities();
+            let mine = matches!(c.kind, ConstraintKind::CircularPatternLink { .. } | ConstraintKind::Coincident { .. } | ConstraintKind::Tangent { .. } | ConstraintKind::Midpoint { .. } | ConstraintKind::Horizontal { .. } | ConstraintKind::Vertical { .. });
+            es.iter().any(|e| own.contains(e)) && !(mine && es.iter().all(|e| own.contains(e)))
+        });
+        let (c, a) = (self.point(cp)?, self.point(v0)?);
+        let k = (v2 - to).length() / (a - c).length();
+        if held || !k.is_finite() || k < 1e-9 {
+            return None;
+        }
+        let mut before = Vec::new();
+        for id in points.iter().copied().chain(circles).chain([cp]) {
+            let Some(e) = self.entity_mut_silent(id) else { continue };
+            before.push((id, e.geometry.clone()));
+            match &mut e.geometry {
+                Geometry::Point { pos } => *pos = to + (*pos - c) * k,
+                Geometry::Circle { radius, .. } => *radius *= k,
+                _ => {}
+            }
+        }
+        Some(before)
     }
 
     /// A polygon's sides after its `seed`, `n` in all: the seed turned about centre point `cp` in equal steps, each

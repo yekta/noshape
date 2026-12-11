@@ -191,3 +191,25 @@ fn center_rectangle_round_trips() {
     let rep = back.solve();
     assert!(rep.is_solved() && rep.dof == Some(4), "{rep:?}");
 }
+
+/// Live2 pg164-centre-drag-1211: an Inscribed hexagon's centre dragged lands at the pointer, the rotation kept, its
+/// circumradius the new centre's distance to the old third vertex (9 takes, 5, 15 or 60 moves alike).
+#[test]
+fn a_polygons_dragged_centre_sizes_it_through_its_old_third_vertex() {
+    let mm = |x: f64, y: f64| v(x, y) * 1e-3;
+    let mut sk = Sketch::new();
+    let p = sk.polygon(mm(20.1017, 10.0508), mm(30.0148, 10.0508), 6, false).unwrap();
+    let (m, cp, circle, seed) = (p.points[0], *p.points.last().unwrap(), p.construction[0], p.curves[0]);
+    sk.add_constraint(ConstraintKind::Horizontal { a: cp, b: Some(m) }).unwrap();
+    assert!(sk.solve().is_solved());
+    // Target centre: circle r, the seed's start after (mm).
+    for (to, r, v0) in [((30.0148, 10.0508), 13.1139, (43.1287, 2.4795)), ((20.1017, 20.2393), 1.0896, (21.1913, 19.6102)), ((25.0582, 15.0074), 7.0723, (32.1305, 10.9242))] {
+        let mut s = sk.clone();
+        let h = [(DragHandle::Point(cp), mm(to.0, to.1))];
+        s.begin_drag(&h);
+        assert!(s.drag(&h).drag_solved, "{to:?}");
+        let Some(Geometry::Circle { radius, .. }) = s.entity(circle).map(|e| &e.geometry) else { panic!() };
+        let start = s.point(s.endpoints(seed).unwrap().0).unwrap();
+        assert!((radius * 1e3 - r).abs() < 2e-4 && (start - mm(v0.0, v0.1)).length() < 2e-7, "{to:?}: r {} start {}", radius * 1e3, start * 1e3);
+    }
+}

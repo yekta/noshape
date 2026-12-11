@@ -14298,6 +14298,22 @@ mod tests {
         assert_eq!((mids(&data), data.sketch.constraints().count()), before, "no constraint added on release");
     }
 
+    /// Live pg164-ipoly-drag-centre (live2 pg164-centre-drag-1211): an Inscribed hexagon's centre dragged to (25, 15)
+    /// lands there, the sides kept vertical, the circle through where its third vertex was (r 7.134 mm, not 10.47).
+    #[test]
+    fn a_dragged_polygon_centre_sizes_the_polygon_through_its_old_third_vertex() {
+        let (mut ed, mut data) = editor(Tool::Polygon);
+        click(&mut ed, &mut data, v(0.02, 0.01));
+        click(&mut ed, &mut data, v(0.03, 0.01));
+        assert!(ed.finish_polygon(&mut data).changed);
+        ed.set_tool(Tool::Select);
+        drag(&mut ed, &mut data, v(0.02, 0.01), v(0.025, 0.015));
+        let Some(Curve2::Circle { center, radius }) = data.sketch.entities().find(|e| e.kind() == EntityKind::Circle).and_then(|e| data.sketch.curve(e.id)) else { panic!("the circle") };
+        assert!((center - v(0.025, 0.015)).length() < 1e-9 && (radius - 7.13425e-3).abs() < 1e-8, "{center} r {radius}");
+        let vertical = data.sketch.entities().filter(|e| e.kind() == EntityKind::Line && !e.construction).filter_map(|e| data.sketch.curve(e.id)).filter(|c| (c.start_point().x - c.end_point().x).abs() < 1e-9).count();
+        assert_eq!(vertical, 2, "the rotation kept");
+    }
+
     /// Live pg164-cpoly-drag-corner: a circumscribed polygon's corner on the Origin's level dragged out and back to that
     /// level adds no HORIZONTAL (the corner is held there through the pattern).
     #[test]

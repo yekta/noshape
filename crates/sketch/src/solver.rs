@@ -2189,6 +2189,24 @@ impl Sketch {
     /// Constraint states come from the last analysis if the sketch structure
     /// has not changed since.
     pub fn drag(&mut self, handles: &[(DragHandle, DVec2)]) -> SolveReport {
+        // A polygon's centre: the polygon goes where live puts it, the solve keeping it there.
+        if let [(DragHandle::Point(cp), to)] = *handles
+            && let Some(before) = self.place_polygon_about(cp, to)
+        {
+            let report = self.drag_from_here(handles);
+            if report.drag_solved {
+                return report;
+            }
+            for (id, g) in before {
+                if let Some(e) = self.entity_mut_silent(id) {
+                    e.geometry = g;
+                }
+            }
+        }
+        self.drag_from_here(handles)
+    }
+
+    fn drag_from_here(&mut self, handles: &[(DragHandle, DVec2)]) -> SolveReport {
         // A far step of a spline's point: its offsets start on its offset with the point at the pointer.
         let dragged: Vec<(EntityId, DVec2, DVec2)> = handles.iter().filter_map(|(h, to)| match *h {
             DragHandle::Point(id) => Some((id, self.point(id)?, *to)),
