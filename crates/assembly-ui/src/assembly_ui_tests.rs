@@ -1535,6 +1535,29 @@ fn a_connector_rows_click_selects_it_as_a_feature(cx: &mut TestAppContext) {
     assert_eq!((sel["items"][0]["kind"].as_str(), sel["items"][0]["owner"].as_str()), (Some("FEATURE"), Some("Mate connector 1")), "{sel}");
 }
 
+/// Live msa436-instance-row s4: picks read in click order, the row clicked first before the face picked after it.
+#[gpui::test]
+fn an_instance_row_then_a_face_read_in_click_order(cx: &mut TestAppContext) {
+    use noshape_scene::{asm_scene::AsmPickTarget, builder::PickKind};
+    let path = two_parts_document(cx, "row-then-face", |_| {});
+    let (window, view) = open_assembly_with_front(cx, &path);
+    draw(cx, window);
+    row_click(cx, window, "Part 2 <1>", gpui_kit::Modifiers::none());
+    cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            let top = face_connector(v, "Part 1 <1>", true, cx);
+            let Reference::Implicit { on, .. } = &top.reference else { panic!("an implicit connector") };
+            let id = instance(v, "Part 1 <1>", cx);
+            let occ = v.result.occurrences.iter().position(|o| o.top() == id).unwrap();
+            v.select_entity(AsmPickTarget { path: vec![id], reference: (**on).clone(), kind: PickKind::Face, occ, anchor: None });
+        })
+    });
+    draw(cx, window);
+    let sel = cx.update(|cx| view.read(cx).ui_state(cx)["selection"].clone());
+    let items: Vec<(Value, Value)> = sel["items"].as_array().unwrap().iter().map(|i| (i["kind"].clone(), i["owner"].clone())).collect();
+    assert_eq!(items, vec![(json!("INSTANCE"), json!("Part 2 <1>")), (json!("FACE"), json!("Part 1"))], "{sel}");
+}
+
 /// Live mistake-asm-replicate-features-nothing s5: with the instances picked, Match faces in features gives the scope's
 /// field the keyboard (with none picked it stays on the dropdown: live asm-replicate-match-features).
 #[gpui::test]

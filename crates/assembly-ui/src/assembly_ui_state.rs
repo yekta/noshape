@@ -391,15 +391,15 @@ impl AssemblyView {
         // "Part 2"; the instance's row highlights); an instance only when picked whole.
         // (A pattern's other field active: not its Instances' picks, live asm-linear-pattern-commit.)
         let other_pattern_field = self.pattern.as_ref().is_some_and(|p| p.active.is_some());
-        items.extend(self.ui.entity_sel.iter().filter(|_| !other_pattern_field).map(|(path, r)| {
+        let entities: Vec<(InstanceId, Value)> = self.ui.entity_sel.iter().filter(|_| !other_pattern_field).map(|(path, r)| {
             let kind = match r {
                 Reference::Edge(_) => "EDGE",
                 Reference::Vertex(_) => "VERTEX",
                 _ => "FACE",
             };
             let owner = self.result.occurrences.iter().find(|o| &o.path == path).map(|o| o.body_name.clone());
-            json!({ "kind": kind, "owner": owner })
-        }));
+            (path[0], json!({ "kind": kind, "owner": owner }))
+        }).collect();
         // Check interference… of the whole assembly: its root is selected (live asm-root-menu-check-interference).
         if self.ui.interference.as_ref().is_some_and(|d| d.whole) {
             items.push(json!({ "kind": "INSTANCE", "owner": null }));
@@ -439,7 +439,19 @@ impl AssemblyView {
         } else if pattern_field == Some(true) {
             items.push(json!({ "kind": null, "owner": null }));
         }
-        items.extend(asm.instances.iter().filter(|i| pattern_field.is_none() && (self.selected.contains(&i.id) || group.contains(&i.id)) && !self.ui.entity_sel.iter().any(|(p, _)| p[0] == i.id)).map(|i| json!({ "kind": "INSTANCE", "owner": i.name })));
+        // Picks in click order: a whole instance before the entities of instances picked after it (live
+        // msa436-instance-row s4: the row, then the face).
+        let at = |id: InstanceId| self.selected.iter().position(|s| *s == id).unwrap_or(usize::MAX);
+        let mut wholes: Vec<(usize, Value)> = asm.instances.iter().filter(|i| pattern_field.is_none() && (self.selected.contains(&i.id) || group.contains(&i.id)) && !self.ui.entity_sel.iter().any(|(p, _)| p[0] == i.id)).map(|i| (at(i.id), json!({ "kind": "INSTANCE", "owner": i.name }))).collect();
+        wholes.sort_by_key(|(k, _)| *k);
+        let mut wholes = wholes.into_iter().peekable();
+        for (top, v) in entities {
+            while let Some((_, w)) = wholes.next_if(|(k, _)| *k < at(top)) {
+                items.push(w);
+            }
+            items.push(v);
+        }
+        items.extend(wholes.map(|(_, w)| w));
         // Origin of new Part Studio's pick is selected (live in-context-*: the Origin a FEATURE with its id).
         match self.ui.ps_in_context {
             Some(behaviors::PsOrigin::Origin) => items.push(json!({ "kind": "FEATURE", "owner": null, "id": "Origin" })),
