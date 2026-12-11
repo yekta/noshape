@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-11 11:05 UTC. Read docs/DECISIONS.md
+Updated 2026-12-11 15:21 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -8,26 +8,22 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
-- 12-11 12:51 RESUME HERE (newest; the blocks below hold where this doesn't say).
-  - LANDED: pg164 ipoly-drag-side (464884d3ab), quadrants, Mirror empty click, the TX161 majority rule (now wrong).
-  - QUEUED eb7bf916a1 (skasm-mac): revert of text-once Horizontal + Construction button lit only when ALL of the
-    selection is construction (live2 tx161-majority-1211; points count) + Shift+click on a box line of a text box-picked
-    in part adds that line; my 12-11 rule "a curve along the baseline beats the text's box line" removed (s42 picks JFB,
-    the frame's bottom, live2's correction). Tests: scene 425, part-studio-ui 1144.
-  - rp21 (tx161-horizontal-mixed, tx161-mirror, pg164-ipoly-drag-side) waits in vibex9's slot; its build has the
-    Mirror + polygon fixes, not the TX161 ones. rp22 (tx161-horizontal-mixed, cq173-mixed-q) chained after it on a fresh
-    build (local task; if lost: build x9, run ~/tmp/skasm/rp22.sh).
-  - NEXT (13:21, live2 answers via lead):
-    (1) OM204 (live/skasm/om204-mirror-glyph-1211): live's VERTICAL tile is where ours is; the (7,10) click SELECTS the
-        glyph (Mirror and Select) and drops the line; Delete removes it. The take's "0" is the runner's selection list,
-        which leaves glyphs out: ours (count 1) MATCHES. Fix the replay's read (tools/ui-parity compare: glyph selection
-        vs runner list), not the app.
-    (2) LABEL (live/skasm/label-over-curve-1211): inside a label's box the LABEL wins; a curve or point under it never
-        lights or picks (0/12). om190 s38: the 5's box 1131-1148 x 496-521 holds (1143,518): label selected, Delete
-        removes the 5. A label beats a line's end point too (S50 "point wins" wrong there; 6/12 label, 6/12 nothing).
-        REVERT my s17 rule "geometry under a label takes the click" (commit 863179d746, part-studio-ui sketch.rs ~1640)
-        and its test; check sketch-delete-key-dimensioned s17 and S50's test after.
-
+- 12-11 15:21 RESUME HERE (newest; the blocks below hold where this doesn't say).
+  - LANDED eb7bf916a1 stack (Construction lit only when ALL selected is construction; Shift box-line toggle).
+  - QUEUED f4cc21fb (skasm-mac, one commit): label wins over geometry under it (s17 rule reverted, 5 ps-ui tests
+    flipped; SKETCH-CLICK-DIMENSIONED-LINE reopened: live's s17 click must lie outside live's label box, compare boxes);
+    Mirror: a LIT glyph takes the press with the line picked, selects it, drops the line (scene test; OM204 was an app
+    bug after all: our sketchSelection kept the line, the replay read was right); Revolve… takes selected sketch curves
+    (SKGAP-REVOLVE-EDGE); sketch Esc closes an analysis panel first (SKGAP-ESC-KEEPS-SELECTION; the test now presses
+    the real Esc); a text's box line in reach beats the curve the GPU picked over it (tx161-horizontal-mixed s43:
+    rp22 41/49, the GPU hovers the solid line 14 at (50,0), live picks JFB). Tests: scene 426, part-studio-ui 1149.
+  - rp21: 3/3 match. rp22: cq173-mixed-q match; tx161-horizontal-mixed s43 (fixed in f4cc21fb).
+  - rp23 running (local task; if lost: build x9, bash ~/tmp/skasm/rp23.sh > ~/tmp/skasm/rp23.out): tx161-horizontal-mixed,
+    om204-mirror-across, sketch-used-line-menu-rows, sketch-used-edge-menu-hide-revolve, sketch-delete-key-dimensioned,
+    om190-offset-delete-copy.
+  - OPEN: we keep a selected glyph through Esc (om204-mirror-across s23-s38: sc [1] survives Esc x3 and the Mirror
+    click; live's flag reads 0 before s38). Check what clears it in live (Esc or the tool) before changing.
+  - NEXT: rp23 results; label box placement vs live for sketch-delete-key-dimensioned s17; TICKETS rows rp12/15/16/17.
   - PARKED sc183-fillet-drag-arc s37: live W 75.03->79.48, H 40.07->35.24 (arc away from the pointer, R20 kept), ours
     81.04 / 32.90; no pointer-minimising rule fits; drag-solve weighting, needs a live sweep if it matters.
 - 12-11 10:57 RESUME HERE.
