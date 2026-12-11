@@ -798,9 +798,9 @@ impl PartStudioView {
         if let Some(text) = self.sketch.as_mut().and_then(|s| s.toast.take()) {
             self.message = Some((noshape_model::display::FeatureStatus::Warning, text));
         }
-        // Live text23-move-drag: gone within 4.6 s of the press.
+        // Live's 5 s bubble (text23-move-drag: shown 4.2 s after the press, gone by 6.7 s; tx177-drag: shown at 4.6 s).
         if let Some(text) = self.sketch.as_mut().and_then(|s| s.flash.take()) {
-            self.flash_for(noshape_model::display::FeatureStatus::Info, text, std::time::Duration::from_secs(3), cx);
+            self.flash_info(text, cx);
         }
         if out.changed {
             self.regen_sync(window, cx);

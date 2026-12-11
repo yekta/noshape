@@ -8146,6 +8146,16 @@ impl SketchEditor {
             self.construction_from_selection = false;
             return false;
         }
+        // A text picked alone by a press inside its letters: the mode toggles, the text kept (live tx161-click-q s33;
+        // box-picked it is refused, tx161-box-q s34).
+        let by_letters = self.pressed_region.is_some()
+            && data.whole_texts(&self.selection).len() == 1
+            && self.selection.iter().all(|id| data.texts.iter().any(|t| t.box_lines.contains(&id.0)));
+        if by_letters {
+            self.construction = !self.construction;
+            self.construction_from_selection = false;
+            return true;
+        }
         if self.selection.iter().any(|id| data.text_of_entity(*id).is_some()) {
             self.message = Some("Cannot set construction on sketch text.".into());
             // Live tx161-box-q s34: the button goes off while that selection stays.
@@ -16042,6 +16052,30 @@ mod tests {
         assert_eq!(got, want, "the crossing box: the bottom and the top");
     }
 
+    /// Live tx161-fix-drag s32: Fix on a window box over a text's left half fixes its left side and middle line.
+    #[test]
+    fn fix_on_a_texts_box_picked_sides_fixes_them() {
+        let (mut ed, mut d) = editor(Tool::Select);
+        let id = d.add_text("NOSHAPE", noshape_sketch::text::SKETCH_DEFAULT_FONT, false, false, v(0.0, 0.0), 0.01).unwrap();
+        d.sketch.solve();
+        let t = d.texts.iter().find(|t| t.id == id).unwrap().clone();
+        let o = origin_point(&mut d.sketch);
+        d.sketch.add_constraint(ConstraintKind::Coincident { a: o, b: EntityId(t.box_points[0]) }).unwrap();
+        d.sketch.solve();
+        let (left, middle) = (EntityId(t.box_lines[3]), EntityId(t.box_lines[4]));
+        drag(&mut ed, &mut d, v(-0.005, -0.005), v(0.04, 0.02));
+        let mut got = ed.selection.clone();
+        got.sort();
+        let mut want = vec![left, middle];
+        want.sort();
+        assert_eq!(got, want);
+        let before = d.sketch.constraints().count();
+        ed.constraint_command(&mut d, ConstraintTool::Fix);
+        let fixed: Vec<EntityId> = d.sketch.constraints().filter_map(|c| match c.kind { ConstraintKind::Fix { entity } => Some(entity), _ => None }).collect();
+        assert_eq!((d.sketch.constraints().count() - before, fixed.len()), (2, 2), "refusal {:?}, fixed {fixed:?}", ed.refusal);
+        assert!(fixed.contains(&left) && fixed.contains(&middle) && ed.selection.is_empty());
+    }
+
     /// Live construction-btn-1203: a click on a text's glyphs selects the text; the Construction button shows when the
     /// click is on its middle line (an H's crossbar, the construction line picked), not on a stroke away from it (NOSHAPE).
     #[test]
@@ -19281,6 +19315,12 @@ mod tests {
         assert!(ed.toggle_construction(&mut d));
         assert_eq!(ed.message.as_deref(), Some("Cannot set construction on sketch text."));
         assert!(!ed.construction_shown(&d), "refused on the text: off while it stays selected");
+        assert_eq!(lines.iter().map(|i| d.sketch.entity(*i).unwrap().construction).collect::<Vec<_>>(), before);
+        // Picked by its letters (live tx161-click-q s33): the mode on, no message, the text kept as it was.
+        ed.message = None;
+        ed.pressed_region = Some(vec![0, 1]);
+        assert!(ed.toggle_construction(&mut d));
+        assert!(ed.message.is_none() && ed.construction_shown(&d) && ed.selection == lines);
         assert_eq!(lines.iter().map(|i| d.sketch.entity(*i).unwrap().construction).collect::<Vec<_>>(), before);
 
         let (mut ed, mut d) = editor(Tool::CornerRect);
