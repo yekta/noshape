@@ -1,31 +1,39 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-11 21:35) ORDER (lead): (1) britatap F1 SUPPORT SWITCH (nearly there, below), (2) knifehandle F1
- (parked fix, below), (3) knifehandle F3's round ends (check whether the switch covers them; bool took its Boolean
- 1.2 -> 0.86 s), time kh F1/F3 + britatap F1 in release before/after, (4) UE470 s151 edge names (qa 20:5x: s121 verified
- in all 11 Hole takes; all now first differ at s151, Hole item live "Edge of Extrude 2" vs ours "Edge of Extrude 1";
- evidence qa-scratch/suites/uipv-ue470s121-1211{a,b}), (5) quintic Coons time-box, (6) singularities after Loft 3.
- BRITATAP F1 CAUSE: 2-edge loop (edges 15/16) between revolved face 4 and plane 5 (0-based); near x 91-99 the true ball
- touches the G1 bridge patches 7/8. Live: 3 blend faces (JgS 1380.6 + Jga/JgW 134.7 mm2), patches trimmed 2078 -> 2062.
- SWITCH (worktree core-tools, WIP commit 47d001ba13 on branch core-tools, TMPDBG inside, never land as is): WORKS up to
- one face too many. Direct build succeeds (15 faces; Fillet 1 2450 ms vs 3.5 s main) but parity 15/28/15 vs live
- 14/25/13: the [4,5] runs of edges 15 and 16 meet at the far junction (x 173, y 0) as two faces; live (and the loft
- fallback, which matched) has one. NEXT: loft edge 16's last run + edge 15's first run (same faces, shared junction
- section) as ONE tool (rim: either edge, both have faces 4/5); then parity A/B on fillet/ball docs (the plane-snap and
- same_surface changes touch every round), drop TMPDBG, land. Fixes inside: off_face = foot not square under the centre
- (Support::Face's foot clamps to the bounded face, so a uv test never fired); at the first station a corner of two
- beside faces takes the one half a step on (prefer); a contact crossing between two beside faces declines;
- ball_section_deep puts the edge point exactly on a Plane support; same_surface planes also within 1e-6 rad with the
- face's vertices on the other plane (lofted planar side fitted ~1e-7 rad off); split_face: a cut end on a face corner
- takes the corner's own vertex (a new one left the cut dangling: one invalid piece). Run: .pr.sh <tag> <docs>
- (now with NOSHAPE_BLEND_DIRECT_DEBUG), last run s10.
+RESUME HERE (12-11 23:17) ORDER (lead): (1) britatap F1 land (A/B running), (2) bool seed 1073 chamfer (below),
+ (3) knifehandle F1 (parked fix, below), (4) knifehandle F3's round ends with the switch; time kh F1/F3 + britatap F1
+ in release before/after, (5) UE470 s151 edge names (qa: all 11 Hole takes first differ at s151, Hole item live "Edge of
+ Extrude 2" vs ours "Edge of Extrude 1"; evidence qa-scratch/suites/uipv-ue470s121-1211{a,b}), (6) quintic Coons
+ time-box, (7) singularities after Loft 3.
+ BRITATAP F1 SUPPORT SWITCH: DONE in worktree core-tools, ONE commit 97c432ebb4 rebased on origin/main 22:2x (TMPDBG
+ dropped; kept: blend_direct dump + crash_inputs "blend_direct" arm). A run going on into the next chain edge's first
+ run on the same faces is lofted as one tool (ball_tools: support_runs pre-pass before built_tools). s11 (pre-rebase):
+ britatap 22/22, Fillet 1 2338 ms (main 3.5 s). Crate tests kernel + model-core green (22:5x). A/B RUNNING on vibex9 in
+ the slot: .ab3.sh A B <54 fillet docs, /root/core-scratch/fillet-docs.txt>; tools-A = origin/main's 3 files, tools-B =
+ the commit; logs ~/tmp/core/ab3-{A,B}.log, summary in /root/core-scratch/ab3.out. NEXT: compare per doc (features
+ match + Fillet times), then `git diff --name-only origin/main | xargs touch -c`, land.sh from core-tools.
+ !! core-tools ALSO HAS UNCOMMITTED TMPDBG in crates/model-core/src/regen/features/detail.rs (seed 1073 probe):
+ `git checkout crates/model-core/src/regen/features/detail.rs` BEFORE land.sh. Untracked .sw.sh/.ct.sh/.ab3.sh/.bo.sh.
+ BOOL SEED 1073 (bool 21:5x, "chamfer returns invalid solid as Ok"): steps extrude, add, remove, chamfer 0.847 x2,
+ fillet 4.1, chamfer 4.1 x4. Reproduced with my tools-B: NOSHAPE_SWEEP_SEEDS=1073..1074 bool_sweep::sweep (dumps
+ vibex9 ~/tmp/core/s1073; bool's on vibe2 ~/agents/bool-keep/d1073/all-r{0,1}). Found: chamfer-4's AND fillet-3's
+ inputs already invalid: a plane face, area -27.37 mm2, BRepCheck 32 BadOrientationOfSubshape, box x 18.65..19.50 y
+ -19.07..3.79 z 9.31..10.16 = the first chamfer's 0.85 mm face. checked_blend / scaled_blend pass an invalid input
+ through as Ok (by design: `ok && !valid_shape(input)`). The FIRST chamfer (model, 36840.862 mm3, adds material: concave
+ edges) comes out invalid in-process, but the kernel replay of its dump (chamfer-2 = bool's r1/chamfer-0) is VALID at
+ 36824.47 (OCCT takes material off). So a model path in detail.rs's chamfer (after chamfer_checked: concave_planar_lines
+ -> planar_concave_chamfer? no unify dump between, so maybe not; or blend_edge_senses / joined_edges) makes it.
+ Probe running: core-tools .sw.sh 1073 (TMPDBG_CH prints "chamfer first" + before/after blend_edge_senses), output
+ /root/core-scratch/sw.out. Worktree core-chamf (branch core-chamf, origin/main d854d23e7f): crash_inputs "chamfer"
+ replay arm (KEEP, land later) + TMPDBG_CH prints in features.cpp (DROP); .kr.sh/.kr2.sh replay on vibex9. Told bool
+ (22:3x) the chamfer isn't the source; bool answered the fillet in between "returns Ok on an inverted face" - it only
+ passes the invalid input through; root is the first chamfer's model path.
  KNIFEHANDLE F1 (ERROR, live OK): false jump (centre nearly stalls 0.05 mm per 1.9 mm of edge). Fix written and PARKED
  (/root/core-scratch/kh-jump.txt): with it the 75-section loft builds, blend_direct "a tool with no blend face or none
  on the part" (no side found on a part face), then the Boolean takes 64 s and is invalid (OCCT Edge-Face 53 s): a slow
  failure instead of a fast one. Needs the sides lying on the faces first.
- TOOLS (core-tools): .pr.sh, .ab.sh A B docs, .b.sh, .rr.sh, .dump.sh + .kr.sh (blend_direct capture/replay). KEEP: the
- blend_direct dump + crash_inputs "blend_direct" replay arm. DROP: all TMPDBG, tmpdbg_t0, "conic balls skip".
- CLEANUP: 12 landed worktrees removed 20:49 (probe diffs of fill/g3/mac in /root/core-scratch/wt-patches); left
- core-tools, core-hd2, core-pipe; vibex9 ~/agents copies of the removed ones still to drop.
+ TOOLS (core-tools): .pr.sh, .ab3.sh, .bo.sh, .b.sh, .rr.sh, .dump.sh + .kr.sh (blend_direct capture/replay).
+ CLEANUP: 12 landed worktrees removed 20:49 (probe diffs in /root/core-scratch/wt-patches); worktrees now core-tools,
+ core-hd2, core-pipe, core-chamf; vibex9 ~/agents copies of the removed ones still to drop; old tools-s* binaries dropped.
  OLDER OPEN ITEMS (fill, loft-t2p, pipe probes, bridging gap, composite, waiting): archive/core.md, "Moved from the handoff 12-11 18:25".
 
 ## Waiting on others
