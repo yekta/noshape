@@ -1,24 +1,18 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-11 10:52): QUEUED 2f6f110d (pipe Cause 1: held-Coons sides by own parameter, G2 by arc length; Top
- 539.86 -> 536.61, live 536.16; bridging 17443 -> 17467; Bottom 629.52 -> 630.49) and abd9220c (11 ue470 seeds get the
- remembered Hole: s121 "Ø 6.35" fix; s153 = Fillet end-on edge pick in Bottom view -> psui, told lead).
- (1) REVOLVE AXIS CASES (live/core/revolve-copy-dirs-axis-1211, 8 cases): copies run drawn way even touching the axis;
- sheet 3 edges, solid 5 (no axis edge); arc from start copy with sweep (sheet) / from end copy against it (solid); flip
- = y sign only. UNCOMMITTED T1 in core-pipe crates/model/tests/features_b.rs
- `a_revolve_of_a_profile_ending_on_its_axis_runs_as_drawn` (16 cases, filters degenerate edges): NOT RUN YET. Run it
- (rb.sh cargo test -p noshape-model --test all features_b::a_revolve_of_a_profile_ending), fix revolve.rs where it fails,
- land it alone (the core-pipe tree also holds probe hacks: TMPDBG_NATIVE env in features.cpp, NOSHAPE_TMP_REV in
- revolve.rs surface(), probe-1211.patch in regen_profile.rs; revert them before landing). 92fc26ea already made a surface
- chain run as its first curve (pipe JGd), so the axis case doesn't explain the Bridging curve: find the real cause.
- (2) PIPE BOTTOM 13 mm2 (630.49 vs live 616.74): same boundary (edges 46.888/7.665/53.765/20.374 = live's); ours bulges
- up to 1.13 mm outward mid-face (core-scratch/pipe/botcmp.py vs live pipe-bsurf-1210 faces.json; ours poles
- bottom-poles.txt). Sides: u=0 Top's edge (G2 on Top, = Bridging curve - Top edge), u=1 53.8 mm TANGENT_DIRECTION, v=0
- Loft ellipse G2, v=1 revolve ICURVE G2 to the pole. Speeds |dS/dv| at u 0.1: live 44->62->25 (uneven), ours 48 flat
- (G2 side by arc length); at u 0.9 equal. |dS/du| near u=1 mid: ours 19 vs live 12 (cross derivative 1.5x). Hypothesis:
- live runs that G2 side by its own parameter (the Bridging curve's) and our Bridging curve's parameter/shape differs.
- Probe job7 (systemd core-pipe-job7, out core-scratch/pipe/native7.out): base / rev / native / rev,native Bottom areas
- (NOSHAPE_TMP_REV reverses pipe's -x revolve copies, TMPDBG_NATIVE=1 all sides native). Read it first.
- (3) then the wave-washer ring (Next list). LOFT-MID-KNOT PARKED (lead). Older: e87052e0, e29ea19e landed (DR99 test,
+RESUME HERE (12-11 13:09): QUEUED 47b8b7ec (core-rv: a 180° Revolve of a region on its axis joins its coplanar caps,
+ no axis edge, live solid 5 edges; T1 a_revolve_of_a_profile_ending_on_its_axis_runs_as_drawn, 16 cases: copies and
+ arcs already matched live's 8 axis cases). Earlier QUEUED 2f6f110d (held-Coons sides by own parameter, G2 by arc
+ length; Top 539.86 -> 536.61, live 536.16) and abd9220c (11 ue470 seeds remember the Hole; s153 Fillet pick -> psui).
+ (1) BRIDGING GAP (17467 vs live 17559): real cause still open; the axis cases, reversed revolve copies and own-parameter
+ G2 sides don't explain it (job7: Bottom 630.49 / 629.28 native, Top 536.61 / 538.15).
+ (2) PIPE BOTTOM 13 mm2 (630.49 vs 616.74) PARKED: no score effect (pipe's first diff is Top's INFO status). Cause =
+ corner twists: we take the mean of dEc/du and dFc/dv, which disagree, and the rest bulges the boundary derivative mid-
+ side (u=1 TANGENT_DIRECTION side |dS/du| mid: data 15 mm, ours 18.8, live 12.5; core-scratch/pipe/fexact.py, fnorm.py).
+ Gregory twists (TMPDBG_GREG in core-pipe features.cpp): Bottom 626.52, Top 537.77 (worse), 13 docs 188/223 = no land.
+ Live's twists (twist.py) vs ours (fc10.out): ~dEc/du at (0,0), ~mean at (0,1), 2-4x smaller than both at u=1 corners:
+ live builds it differently (not Coons with one of our twists). core-pipe = probe tree (TMPDBG_FC/GREG/NATIVE,
+ NOSHAPE_TMP_REV, regen_profile probe): never land from it.
+ (3) NEXT: the wave-washer ring (Next list). LOFT-MID-KNOT PARKED (lead). Older: e87052e0, e29ea19e landed (DR99 test,
  FILL-CYLINDER, oc125 test). QUEUED 9ba2871a (core-dr, 2 commits): (1) 5062ecfc ISOCLINE: query_parts lists a closed composite's "members"; parity our_parts(t, composites)
  compares them where live's row has no composite. A/B 9 composite docs (binaries back to back, ~/tmp/core/run-*.log
  on vibex9): isocline 13/16 -> 15/16 (next: Tag 1 "Custom alignment points"), others unchanged, 344 -> 346/362.
