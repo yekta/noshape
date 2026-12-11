@@ -4,8 +4,23 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NEXT (state 03:48 UTC 12-11; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
-000000. QUEUE: empty (asked the lead 03:47). No live2 units running; lanes 2 and 4 free.
+## NEXT (state 03:55 UTC 12-11; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
+000000. QUEUE (lead 03:5x): FRONT: REQUESTS "skasm 12-11 03:52 BK471-DIM-PLACE" (dimension placed inside the L's region: 4 takes
+   refuse vs bk471-sketch-extrude places it; say which holds). Then finish psui's 4 questions (results below, NOT yet written to live/ nor
+   reported): write live/psui/psui-q-1211/index.md, correct interaction-feel rows (Line-tool row wrong; ~280 ms lag rows wrong), land, report.
+   (1) Line tool idle, hovered sketch line IS lit (orange band, blue through; 32x12 px here) for jump, perpendicular walk, walk along (2 reps
+       each, pq1211-sk; preselection = the line JIB). hx1211's "unlit" was an artefact (preselection never reached the line).
+   (2) the grey element = a canvas-drawn ~20x16 px #A4B2BA box at pointer +20..+39 x, +24..+39 y, only when the Rectangle/Circle tool
+       hovers a sketch entity / model edge (not the bare face); not DOM. Cursor = CSS crosshair-cursor.svg (hotspot 7,7), not in shots.
+       Its icon not decoded yet (pq1211-rect-line-160.png vs lt-jump-1-160.png diff).
+   (3) Show dimensions shades the part slightly (sd1211 shots): front (103,127,140)->(108,131,144) 90% px, right (142,177,198)->
+       (144,176,196), part of top (153,192,216)->(153,189,212); Escape keeps it; the empty click restores exactly.
+   (4) page-clock timing (pq1211-meas, tim.tpl rAF poll vs last pointermove): Measure with an edge picked 55-113 ms (3 reps x face/edge/
+       vertex), empty Measure 51-62, no tool 65-220 (first reps warm-up). The earlier ~280-310 ms (hx1211 Measure+pick, Extrude field)
+       was CDP polling: drop it.
+   Then: modes of field-labels-1211 rows. Pass 1 (dlg3.js rows+tabs+dropdown labels, opts.js options) queued as units live2-md1211a
+   (lane 2) / md1211b (lane 4): md1211-* outs. Pass 2: per mode click tab/dropdown pick + dlg3, write live/psui/field-labels-1211.
+   Also landed/queued: fields part 4 (20 dialogs) + feel rows; run.mjs ns-dialog fallback (backup ~/tmp/live/run.mjs.bak-1211).
    QUEUED (lead reports): fields part 3 (00def6b096), interaction-feel rows (0adf18c01b), fields part 4 (20 dialogs, last commit on
    live2-cov). Every gapf take now has a fields-* json.
    DONE 03:4x fields part 4: field clicks rewritten to live's labels (l24/fl1211: dlg2.js dumps = fm1211-*; list3/list4). Label
