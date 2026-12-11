@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-11 04:40 UTC. Read docs/DECISIONS.md
+Updated 2026-12-11 10:09 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -8,7 +8,22 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
-- 12-11 09:46 RESUME HERE (newest; the blocks below hold where this doesn't say).
+- 12-11 10:09 RESUME HERE (newest; the blocks below hold where this doesn't say).
+  - QUEUED c1038d9a (one stack from skasm-mac, folds 93b3000a and c62f92d4): sn200 tangent fix; PG164 centre rule
+    (live2 pg164-centre-drag-1211: a free polygon's centre at the pointer, rotation kept, R = |C_new - old V2|,
+    `Sketch::place_polygon_about`); side rule (a polygon pinned at its centre dragged by a side or the seed's middle
+    grows till that side goes through the pointer's level, `place_polygon_by_side`; pg164-ipoly-drag-corner 12.76 ->
+    15.15, -drag-side 46.99 -> 49.29). Both pre-place in `Sketch::drag`, put back if the solve fails. Tests: sketch
+    shapes::a_polygons_dragged_centre..., a_held_polygons_side..., scene a_dragged_polygon_centre...,
+    a_polygon_on_the_origin_dragged_by_its_side...
+  - rp19 (vibex9 tmp/skasm/rp19.out, chained after a rebuild): pg164 ipoly-drag-centre/-corner/-side + cpoly-drag-corner,
+    ipoly-delete-side. rp18 still waiting on vibex9's slot (load 40 at 10:00).
+  - NEXT: pg164-ell-trim s28: live wakes the ellipse's bottom quadrant as the pointer passes it and the Line's start
+    is VERTICAL with a new point there (QUADRANT); ours aligns with the centre. Build it like woken_mids
+    (sketch_mode.rs WOKEN_MIDS / link_woken_mids): woken quadrants, stand-in ids, a point + Quadrant on the click.
+    pg164-ell-drag-rim (live 25.0857 / ours 24.9917, 0.4%) parked: pointer mapping, no rule found.
+    tx161 s43 still waits on live2 (TX161-MIXED-CONSTRUCTION-BUTTON).
+- 12-11 09:46 RESUME HERE (the blocks below hold where this doesn't say).
   - LANDED ad04dd95a1 (+dd1c325705, 109fed4cc7): cd463 drag, sc183 arc row, paste white-click ends Transform. Docs b9f2d0c9ee:
     DEPTH-1429 + DEPTH-2234 CLOSED; cp465 x2 + ar466 match (qa 12-10 run). vibex9 binary rebuilt 09:4x from main 07b0278ee8.
   - IN FLIGHT (skasm-mac, uncommitted, on main 07b0278ee8): sn200-tangent-end s24 fix in scene sketch_mode.rs infer(): a
