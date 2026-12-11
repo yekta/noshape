@@ -4894,3 +4894,56 @@ fn extrudes_field_hovers_an_edges_face_not_the_edge(cx: &mut TestAppContext) {
     let got = [hover(cx, [12., 0., 20.]), hover(cx, [40., 0., 20.])];
     assert_eq!(got, ["face", "face"], "(edge, vertex) hovered in Extrude's field");
 }
+
+/// How long after a fast walk (6 px steps 8 ms apart, live2's hover-gaps-1211 walk) arrives at `p` its hover lights, ms on
+/// the test clock (`None`: not within 800 ms).
+fn lit_after_walk(cx: &mut TestAppContext, m: &Matrix, p: DVec2) -> Option<u64> {
+    m.park(cx);
+    m.view.update(cx, |v, cx| v.push_tool_cursor(cx));
+    let from = DVec2::new(30.0, 30.0);
+    let steps = ((p - from).length() / 6.0).ceil().max(1.0) as usize;
+    let points: Vec<_> = (1..=steps).map(|k| m.pointer.window_point(cx, from + (p - from) * (k as f64 / steps as f64))).collect();
+    let mut vcx = gpui_kit::VisualTestContext::from_window(m.window, cx);
+    for at in points {
+        vcx.executor().advance_clock(std::time::Duration::from_millis(8));
+        vcx.simulate_event(gpui_kit::MouseMoveEvent { position: at, pressed_button: None, modifiers: Modifiers::default() });
+    }
+    for t in (0..=800).step_by(10) {
+        if cx.update(|cx| m.view.read(cx).hover.is_some()) {
+            return Some(t);
+        }
+        cx.update(|cx| m.pointer.vp.update(cx, |v, cx| v.request_frame(cx)));
+        cx.update(|cx| m.view.read(cx).gpu.deliver_frames());
+        draw(cx, m.window);
+        cx.executor().advance_clock(std::time::Duration::from_millis(10));
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    None
+}
+
+/// Live2 psui-q-1211: after a fast walk Measure with an edge picked lights a hover as soon as an empty Measure and the
+/// Part Studio do (55-113 ms vs 51-62 ms on live's page clock; the earlier ~290 ms was CDP polling).
+#[gpui::test]
+fn a_picked_measures_hover_lights_as_quick_as_an_empty_ones(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let m = matrix_studio(cx, "hx-pause-measure");
+    let edge = m.screen(cx, [12., 0., 20.]);
+    let plain = lit_after_walk(cx, &m, edge);
+    let focus = cx.update(|cx| m.view.read(cx).focus.clone());
+    cx.update_window(m.window, |_, w, cx| w.focus(&focus, cx)).unwrap();
+    gpui_kit::VisualTestContext::from_window(m.window, cx).simulate_keystrokes("[");
+    draw(cx, m.window);
+    let measure = lit_after_walk(cx, &m, edge);
+    let picked = cx.update(|cx| {
+        let b = m.view.read(cx).built.as_ref().expect("the scene");
+        (1..20_000).filter_map(|i| b.picks.get(i)).find(|t| matches!(t.reference, Reference::Edge(_))).map(|t| t.reference.clone())
+    });
+    m.view.update(cx, |v, cx| {
+        v.selection = picked.into_iter().collect();
+        v.refresh_scene(false, cx);
+    });
+    let other = m.screen(cx, [40., 12., 20.]);
+    let measure_picked = lit_after_walk(cx, &m, other);
+    let quick = |t: Option<u64>| t.is_some_and(|t| t <= 60);
+    assert!(quick(plain) && quick(measure) && quick(measure_picked), "ms lit after arriving (Part Studio, Measure, Measure with an edge picked): {:?}", [plain, measure, measure_picked]);
+}
