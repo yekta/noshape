@@ -42,7 +42,11 @@ it or off; mid-shape not: live hover-matrix-1121 inference-on-line-at) + de741b8
 off the test clock, bound = min(5 x avg pick, 250) + 20 ms; 4 procs x 3 rounds green on the Mac).
 On landing: rerun hd569, hd579 x4, dc574, hs543-dblclick-edge, msa436. (Derived Esc b5a8d2ad is on main; lead told.)
 QUEUE (lead 09:2x): UE470 s153, cp227, interaction-feel ≠ rows, routing "Table" width.
-UE470 s153: Fillet's 2nd edge click (step 153, edge (-30,20,7.5)) leaves the field EMPTY (the 1st edge (30,20,7.5)
+P0 QUEUED 0f020fc3 (worktree psui-p0, alone): frame-reuse test drains in-flight frames first (macOS CI par-test).
+UE470 s153 DIAGNOSED (core, lead 10:4x): Bottom view, click at (-30,20,7.5) where the VERTICAL edge is seen end-on: live
+picks the vertical edge (hover JNN); ours the bottom back edge through the same corner (selected by click 1) -> toggles
+off. Fix: pick priority, an end-on edge (a dot under the pointer) beats an edge passing through its endpoint. Next.
+UE470 s153 (old notes): Fillet's 2nd edge click (step 153, edge (-30,20,7.5)) leaves the field EMPTY (the 1st edge (30,20,7.5)
 taken at 151): the click toggles the first one off -> same Reference for both edges? (pick ids 19 / 24 differ; old DBG
 print cut at 300 chars). Replay rerunning 09:3x (unit psui-ue470-dbg, WT=psui-dbg, DBG final now prints the full ref,
 `shared` = ids_for(ref).len(), dialog selected_refs count); log /root/psui-scratch/replay-ue470.log, app stderr on vibex9
