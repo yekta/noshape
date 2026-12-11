@@ -18,6 +18,9 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
     20 px right, takes the (7,10) click; live reads 0 selected), LABEL-OVER-CURVE-PICK (om190-offset-delete-copy s38:
     live's click at the copy's midpoint picks the OFFSET 5 label, Delete removes it; ours picks the line by the s17 rule
     "geometry under a label takes the click", commit 863179d746, part-studio-ui sketch.rs ~1640).
+  - rp19 DONE: pg164 ipoly-drag-centre, ipoly-delete-side, ipoly-drag-corner, cpoly-drag-corner MATCH; ipoly-drag-side s28
+    radius live 49.2904 / ours 50.1165 (was 46.99): NEXT, read rp19/pg164-ipoly-drag-side.json.stderr (which side the
+    press took, the pointer per move) against `place_polygon_by_side`.
   - PARKED sc183-fillet-drag-arc s37: live W 75.03->79.48, H 40.07->35.24 (arc away from the pointer, R20 kept), ours
     81.04 / 32.90; no pointer-minimising rule fits; drag-solve weighting, needs a live sweep if it matters.
 - 12-11 10:57 RESUME HERE.
