@@ -1,13 +1,24 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-11 10:32): (1) PIPE CAUSE 1 QUEUED 2f6f110d (core-pipe): a held-Coons side runs by its curves' own
- parameters, a G2 side by arc length. Per-side A/B (core-scratch/pipe/native5.out, native6.out; env modes free/g1/g2):
- G2-native splits manualblend and bridging 17404; G1-only native ERRORS pipe Bottom; free+G1 = 188/223, Top 539.86 ->
- 536.61 (live 536.16), bridging 17443 -> 17467 (live 17559), Bottom 629.52 -> 630.49 (live 616.74, gap elsewhere),
- intro-fill -0.3. PIPE G2 2c520801 LANDED. (2) Bridging curve - Top: flip-1211 = ours (copies drawn way, flip only
- moves the sweep; we negate the axis before the arcs). Pipe's profile ENDS ON THE AXIS (JGd bottom (0,0,-7.49)), no
- captured case does: asked live2 (REQUESTS core 12-11 09:30, live/core/revolve-copy-dirs-axis-1211/). Then fix
- live_edge_directions (revolve.rs) for that case, A/B, land. Probe patch: core-scratch/pipe/probe-1211.patch.
- LOFT-MID-KNOT PARKED (lead). UE470 s153 -> psui. Older: e87052e0, e29ea19e landed (DR99 test, FILL-CYLINDER, oc125 test). QUEUED 9ba2871a (core-dr,
+RESUME HERE (12-11 10:52): QUEUED 2f6f110d (pipe Cause 1: held-Coons sides by own parameter, G2 by arc length; Top
+ 539.86 -> 536.61, live 536.16; bridging 17443 -> 17467; Bottom 629.52 -> 630.49) and abd9220c (11 ue470 seeds get the
+ remembered Hole: s121 "Ø 6.35" fix; s153 = Fillet end-on edge pick in Bottom view -> psui, told lead).
+ (1) REVOLVE AXIS CASES (live/core/revolve-copy-dirs-axis-1211, 8 cases): copies run drawn way even touching the axis;
+ sheet 3 edges, solid 5 (no axis edge); arc from start copy with sweep (sheet) / from end copy against it (solid); flip
+ = y sign only. UNCOMMITTED T1 in core-pipe crates/model/tests/features_b.rs
+ `a_revolve_of_a_profile_ending_on_its_axis_runs_as_drawn` (16 cases, filters degenerate edges): NOT RUN YET. Run it
+ (rb.sh cargo test -p noshape-model --test all features_b::a_revolve_of_a_profile_ending), fix revolve.rs where it fails,
+ land it alone (the core-pipe tree also holds probe hacks: TMPDBG_NATIVE env in features.cpp, NOSHAPE_TMP_REV in
+ revolve.rs surface(), probe-1211.patch in regen_profile.rs; revert them before landing). 92fc26ea already made a surface
+ chain run as its first curve (pipe JGd), so the axis case doesn't explain the Bridging curve: find the real cause.
+ (2) PIPE BOTTOM 13 mm2 (630.49 vs live 616.74): same boundary (edges 46.888/7.665/53.765/20.374 = live's); ours bulges
+ up to 1.13 mm outward mid-face (core-scratch/pipe/botcmp.py vs live pipe-bsurf-1210 faces.json; ours poles
+ bottom-poles.txt). Sides: u=0 Top's edge (G2 on Top, = Bridging curve - Top edge), u=1 53.8 mm TANGENT_DIRECTION, v=0
+ Loft ellipse G2, v=1 revolve ICURVE G2 to the pole. Speeds |dS/dv| at u 0.1: live 44->62->25 (uneven), ours 48 flat
+ (G2 side by arc length); at u 0.9 equal. |dS/du| near u=1 mid: ours 19 vs live 12 (cross derivative 1.5x). Hypothesis:
+ live runs that G2 side by its own parameter (the Bridging curve's) and our Bridging curve's parameter/shape differs.
+ Probe job7 (systemd core-pipe-job7, out core-scratch/pipe/native7.out): base / rev / native / rev,native Bottom areas
+ (NOSHAPE_TMP_REV reverses pipe's -x revolve copies, TMPDBG_NATIVE=1 all sides native). Read it first.
+ (3) then the wave-washer ring (Next list).
  2 commits): (1) 5062ecfc ISOCLINE: query_parts lists a closed composite's "members"; parity our_parts(t, composites)
  compares them where live's row has no composite. A/B 9 composite docs (binaries back to back, ~/tmp/core/run-*.log
  on vibex9): isocline 13/16 -> 15/16 (next: Tag 1 "Custom alignment points"), others unchanged, 344 -> 346/362.
