@@ -9182,8 +9182,19 @@ impl SketchEditor {
             lines.push_polyline(&pts3, SNAP_SQUARE_COLOR, 0, 1.0, on_top);
         };
         let point_like = |k: InferenceKind| matches!(k, InferenceKind::Endpoint | InferenceKind::Center | InferenceKind::Midpoint | InferenceKind::Quadrant);
-        if let Some(inf) = self.inference.as_ref().filter(|i| point_like(i.kind)) {
-            snap_square(inf.position);
+        let snapped = self.inference.as_ref().filter(|i| point_like(i.kind)).map(|i| i.position);
+        if let Some(q) = snapped {
+            snap_square(q);
+        }
+        // An idle drawing tool marks a hovered line's midpoint with the square, the pointer on it or off it (live2
+        // psui-q-1211 (2c): the same place 2 mm off the midpoint); mid-shape it doesn't (live hover-matrix-1121
+        // sk/inference-on-line-at: no square).
+        let line = self.hover.filter(|e| self.tool.draws() && !self.mid_draw() && data.sketch.kind(*e) == Some(noshape_sketch::EntityKind::Line));
+        if let Some((a, b)) = line.and_then(|e| data.sketch.endpoints(e)).and_then(|(s, t)| Some((data.sketch.point(s)?, data.sketch.point(t)?))) {
+            let mid = (a + b) * 0.5;
+            if snapped.is_none_or(|q| q.distance(mid) > self.world_per_px * 0.5) {
+                snap_square(mid);
+            }
         }
         if let Some((_, q, Drop::Merge | Drop::Midpoint)) = self.drag_snap {
             snap_square(q);
@@ -16667,6 +16678,30 @@ mod tests {
             ed.pointer_move(&mut d, at, false, false);
             assert_eq!(ed.inference.as_ref().map(|i| i.kind), Some(kind), "at {at:?}");
             assert_eq!(squares(&ed, &d) == 4, square, "{kind:?}: {} square sides", squares(&ed, &d));
+        }
+    }
+
+    /// Live2 psui-q-1211 (2c): an idle drawing tool hovering a line marks the line's midpoint with the square, at the same
+    /// place with the pointer on the midpoint or 2 mm off it; with no tool, or mid-shape off the midpoint (live
+    /// hover-matrix-1121 sk/inference-on-line-at), there is no mark.
+    #[test]
+    fn a_hovered_lines_midpoint_gets_the_square_under_an_idle_drawing_tool() {
+        for (tool, started, marked) in [(Tool::CornerRect, false, true), (Tool::Line, false, true), (Tool::Line, true, false), (Tool::Select, false, false)] {
+            let (mut ed, mut d) = editor(tool);
+            let line = d.sketch.add_line(v(0.0, 0.0), v(200.0 * PX, 0.0));
+            let mid = v(100.0 * PX, 0.0);
+            if started {
+                click(&mut ed, &mut d, v(60.0 * PX, 80.0 * PX));
+            }
+            for at in [mid, v(70.0 * PX, 1.0 * PX)].into_iter().filter(|at| !started || *at != mid) {
+                ed.pointer_move(&mut d, at, false, false);
+                ed.hover = Some(line);
+                let (lines, _) = ed.overlay(&d, &noshape_units::UnitPrefs::default());
+                let sides: Vec<_> = lines.segments.iter().filter(|s| s.color == SNAP_SQUARE_COLOR).collect();
+                let centre = sides.iter().fold(DVec2::ZERO, |c, s| c + DVec2::new(f64::from(s.a[0] + s.b[0]), f64::from(s.a[1] + s.b[1])) / (2.0 * sides.len() as f64));
+                assert_eq!(sides.len(), if marked { 4 } else { 0 }, "{tool:?} at {at:?}: one square");
+                assert!(!marked || centre.distance(mid) < 0.5 * PX, "{tool:?} at {at:?}: the square on the midpoint, not at {centre:?}");
+            }
         }
     }
 
