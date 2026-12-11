@@ -1,0 +1,205 @@
+{
+ "name": "ev1211-tile-drag-held",
+ "about": "Sketch on Top (start view, Show constraints on): line 1 (5,20)-(45,20) (HORIZONTAL; its tile centre at px (1190,532) in live's start view, about sketch (29.7,8.9)); press on the tile and drag 60 px up, held (shot), release, hover the tile's old spot; then undo (what does a tile drag leave on the undo stack?). Live: the tile follows the pointer: held 60 px up it is drawn at (1181, 463) in hover colour, and stays there after the release (white once the pointer leaves); the old spot is empty space. The move is not an undo step: the undo that follows removes line 1 itself.",
+ "area": "skasm",
+ "start": "empty",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Show constraints",
+    "set": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     5,
+     20
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     45,
+     20
+    ]
+   }
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "base"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "px": [
+     1190,
+     532
+    ]
+   },
+   "ours_from": {
+    "constraint_glyph": "horizontal"
+   },
+   "to": {
+    "rel_px": [
+     0,
+     -60
+    ]
+   },
+   "hold": true,
+   "moves": 20,
+   "interval_ms": 60
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "tile-drag-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "tile-drag-released"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1190,
+     532
+    ]
+   },
+   "ours_on": {
+    "constraint_glyph": "horizontal"
+   },
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "old-spot-hover"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     25,
+     60
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "after-undo"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  }
+ ]
+}
