@@ -29,6 +29,9 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
    lost at step 2). r2's first drag2 ran on r3's page (drag2 doesn't navigate): invalid. Redo running: unit live2-dfr2
    (drag.mjs + drag2.mjs + track.py/lag2.py in adrag-r2 -> take-r2/); compare final part_offset per part with 11-22 track.json.
    Move calls ~170 ms vs ~310 ms on 11-22 (load): compare behaviour, not ms.
+   DRAG RESULT (r2 redo done): Free, BaseR, Arm as 11-22 in both takes. Slider slides vertically in both, as on 11-22 (frames (0,-39)
+   ... (0,-157) vs 11-22 (-1,-38) ... (-2,-155)); the final (40,-35) is NCC locking onto another region (ncc 0.61-0.77), not motion.
+   adrag-r2/out also holds the invalid first drag2 frames (mixed in): clear them by exact name and rerun track.py before quoting ms.
    Then take counts into docs/parity/interaction-feel.md (docs-only land), index rows, report to the lead (<=5 lines).
 000000. QUEUE (lead 03:5x), state 04:42:
    (0) BK471-DIM-PLACE WITHDRAWN by skasm (fixed on main); units stopped; partial table live/skasm/dim-place-region-1211 + REQUESTS Done.
