@@ -4,6 +4,20 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## psui 12-11 12:41: a release handled late on a busy UI thread counts as a long press (the click is lost); owner psui (lead 12-11)
+- [ ] P1 **LATE-RELEASE-LONG-PRESS (psui)**: the viewport times a press from its press's handling to its release's
+  (app-core viewport.rs `press_held`, the app's clock). A left press held ≥520 ms selects nothing (live longpress-1122)
+  and a right press held past `RIGHT_MENU_HOLD` opens no menu, so a quick click whose release waits behind a slow frame
+  or handler does nothing. Seen in tests on Windows CI's loaded WARP runner (5 tests; test windows now count releases as
+  quick, `Viewport::quick_presses`); a slow machine can do the same to a user. Fix: time the hold by the OS's event
+  times. GPUI's `MouseDownEvent` / `MouseUpEvent` carry none, but every platform layer (vendored, already patched) has
+  them: macOS `NSEvent.timestamp` (s since boot, gpui-pre-macos events.rs `platform_input_from_native`); Windows
+  `GetMessageTime()` (ms, wraps at 49 days) for the WM_*BUTTONDOWN/UP being handled (gpui-pre-windows events.rs
+  `handle_mouse_down_msg` / `_up_msg`); X11 `ButtonPress` / `ButtonRelease` `.time` (server ms; client.rs already reads
+  the press's for `set_last_press`, the feature list's double-click); Wayland `wl_pointer::Event::Button { time }` (ms,
+  destructured, unused). Shape: extend the `last_press` patch to a per-button (press, release) OS time pair on all three
+  platforms (`platform_last_press` is Linux-only today) and have `press_held` read it, the app's clock as the fallback.
+
 ## skasm 12-11 03:25: a Line on a face takes PERPENDICULAR from a model edge the pointer passed over (EDGE-START-REACH); owner skasm, parked (lead 12-11)
 - [ ] P3 **EDGE-START-REACH (skasm)** PARKED (lead 12-11 03:2x: one edge's evidence, 3 of 6 passes woke nothing, too thin
   to model). sketch-hover-face s6: live PERPENDICULAR to the block's x=0 edge, ours HORIZONTAL (our start is 10.03 px from

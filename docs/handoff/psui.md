@@ -32,32 +32,26 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE 12-11 12:2x (Yekta thread; read narrowly; hand off at 180k)
-P0 NEXT (lead 12:2x, CI Windows red, CI 48754285656 main 07b0278ee; log /root/lead-scratch/buildspeed/win-ci.log, grep
-"panicked at"): par-test runs 6 psui shards side by side on a 4-core WARP runner. Make these 3 load-proof (wait on state,
-not time, like 0f020fc3) and land them alone, AHEAD of cp227:
-1) sketch_hover::a_face_double_clicked_draws_its_sketch_through_the_pointer (sketch_hover_feel_tests.rs:636:80 "waited
-   300s for what never came": the dblclick wait).
-2) feel::a_right_click_keeps_the_selection_and_its_menu_takes_it_in (feel_tests.rs:2176: "the top face, nothing
-   selected: selection 0, []").
-3) hover_matrix::a_model_edges_midpoint_in_a_sketch_lights_and_has_lives_menu (hover_matrix_tests.rs:1145: menu rows
-   left [] vs live's 13: the menu never opened/was read too early).
-QUEUED fa4246b0 (worktree psui, 3 commits): UE470 s153 end-on edge pick (583b1157) + Measure/Extrude feel tests
-(rows 1095-1104 =) + Coincident-corner test (row 1121 =; live cpoint shots: disc over the blue corner #AD869D/#FEC889).
-No ≠ / not-scored interaction-feel rows left in that section.
-cp227 s31 (cp227-drag-past-zero: live keeps focus on the pattern dialog's tabbed toggle, ours none): the s27 drag ends
-as a BOX in ours; DBG: sel_same true, params_same FALSE, focused_before true -> mod.rs's box restore (needs params
-unchanged) skipped. Live's dialog is unchanged by it. Replay 2 (unit psui-cp227-dbg2, WT=psui-dbg, DBG now prints each
-differing param "DBG box param k: before -> after"; log /root/psui-scratch/replay-cp227.log, app stderr on vibex9
-~/tmp/psui/d120-cp227/). Then: make the box not touch those params (or compare what the dialog shows).
-Also queued: unit psui-post1 (list post1 = hd569 + dc574/hd579 x4 + msa436 + hs543-dblclick-edge, from main), log
-/root/psui-scratch/replay-post1.log; ue470 rerun once fa4246b0 lands. Routing "Table" width: equal by code (reported).
-Routing "Table" (live2 05:3x): ours draws label + picker; only the width is unchecked (live 194 at dialog x+23).
+## RESUME HERE 12-11 12:41 (Yekta thread; read narrowly; hand off at 180k)
+P0 (lead, Windows CI par-test, 5 psui tests): fixed in worktree psui-land (branch psui-winci), c6c910ec + fdeede7d, NOT
+landed: full app-core + part-studio-ui libs running on the Mac (task bled8g0c0, script /root/psui-scratch/fullps.sh, ends
+FULLPS-DONE); land.sh from psui-land ALONE as soon as green. Cause: the viewport times a press by when its release is
+handled (long press ≥520 ms selects nothing, a long right hold opens no menu), and the Fillet blame has a 10 s wall cap.
+Fix: test windows (sketch_ui_tests.rs `test_view`, the 3 constructors) set `Viewport::quick_presses` (releases count as
+quick; set_clock ends it; drag starts read the real hold) and `ui.blame_cap` 1 h. Product side: TICKETS
+LATE-RELEASE-LONG-PRESS (P1, OS event times on all 3 platforms).
+cp227 NEXT: cause = a box put another edge into the one-pick Axis of pattern (live keeps it), so the focus restore was
+skipped. Fix df5fea28 in worktree psui (a box leaves a one-pick field; test a_box_leaves_a_one_pick_fields_pick), tests
+on vibex9 (task bltf1la9e, ends CP227T-DONE). Land after the P0, then replay cp227 (DBG worktree psui-dbg can go).
+LANDED: fa4246b0 (dce0fefd): UE470 s153 end-on edge, Measure/Extrude/Coincident-corner feel tests.
+Queued replays: unit psui-post1 (hd569 + dc574/hd579 x4 + msa436 + hs543-dblclick-edge, from main), log
+/root/psui-scratch/replay-post1.log; ue470 rerun now that fa4246b0 is in. Routing "Table" width: equal by code (reported).
 msa436 left: edge-edge-parallel s3: our click at live's pixel (1291,720) on Part 2's edge (60,10,10) selects nothing
 (live JKt): needs a run with a pick log.
 Field labels: all state; replay fields-*@main once the seeds land.
 REPLAYS: dep1 (unit psui-dfm-replay2) waits for the vibex9 slot; tick DEPTH-0625-VARIABLE-DIALOG-OK / -TABLE-CELLS.
 Open: skasm owns the sketch-hover takes (walk f5ec7353); core owns rv565-set-block s25 (MERGED-FACE-HISTORY row).
+Not in the P0: fields_feel_tests.rs:252 and latency_tests.rs:180 send raw right presses (now covered by quick_presses).
 
 ## RESUME HERE 12-09 12:30 (Yekta thread; land.sh --status once; fix forward from worktree psui, branch psui-dg)
 - QUEUED (one result, worktree psui): 626d2248 (B549/B552 tests) + 02a0e8e0 (vs418: a Length cell's unitless expression
