@@ -18,6 +18,13 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
     the real Esc); a text's box line in reach beats the curve the GPU picked over it (tx161-horizontal-mixed s43:
     rp22 41/49, the GPU hovers the solid line 14 at (50,0), live picks JFB). Tests: scene 426, part-studio-ui 1149.
   - rp21: 3/3 match. rp22: cq173-mixed-q match; tx161-horizontal-mixed s43 (fixed in f4cc21fb).
+  - QUEUED 3b4e7679 (folds f4cc21fb + a sketch hidden by its own Hide all sketches stays hidden on ✓/Revolve…,
+    sketch-used-edge-menu-hide-revolve s19 row hidden; ps-ui test hide_all_sketches_hides_the_edited_sketch).
+  - rp23 (f4cc21fb build): 4/6, 240/250. MATCH tx161-horizontal-mixed, om204-mirror-across, sketch-used-line-menu-rows,
+    om190-offset-delete-copy. sketch-used-edge-menu-hide-revolve s19 Sketch 2 hidden (fixed in 3b4e7679).
+    sketch-delete-key-dimensioned s17: ours labelHover at the click (884,457); live2 label-over-curve-1211 (2): in live's
+    iso view the (15,-8) label wasn't over (15,0). Live's text "30.015" spans 53 x 13 px (normal view); om190's "5" box
+    17 x 25 px. Compare our label box size/placement for a dimension placed 8 mm off a line in iso.
   - rp23 running (local task; if lost: build x9, bash ~/tmp/skasm/rp23.sh > ~/tmp/skasm/rp23.out): tx161-horizontal-mixed,
     om204-mirror-across, sketch-used-line-menu-rows, sketch-used-edge-menu-hide-revolve, sketch-delete-key-dimensioned,
     om190-offset-delete-copy.
