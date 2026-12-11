@@ -32,13 +32,14 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## P0 QUEUED 12-11 17:49: 61ec5cd6 (worktree psui-p0, d14abeaffb), Windows CI 48813482623 assembly-ui
-feel_tests::combined_hover_while_editing_an_exploded_view "the triad at the click takes the hover": (1) assembly_ui_tests.rs
-`test_view` (quick_presses, as 21fe0f17) for all 4 assembly test windows; (2) viewport set_scene: instance count changed ->
-pick_drawn_dirty (redraw the pick buffer, drop pick_cache, NO hover refresh at rest: that relit a plane after a box release,
-part-studio feel a_box_from_a_plane_keeps_that_plane_lit_to_the_release); (3) the test waits for v.triad, then manip_hover.
-Mac: assembly-ui 289/289, part-studio feel 53/53, app-core 128/128. Not reproducible locally: check Windows CI after it lands.
-Remove worktree psui-p0 by exact name once landed.
+## P0 REQUEUED 12-11 19:46: 454451a7 (worktree psui-p0: 61ec5cd6 + ef93efb23c), Windows CI 48813482623 assembly-ui
+feel_tests::combined_hover_while_editing_an_exploded_view "the triad at the click takes the hover". 61ec5cd6 failed the land
+queue (part-studio feel a_box_whose_first_move_ends_on_a_plane_waits_a_move): a scene instance-count change dropped
+pick_cache, and a plane lit/unlit changes the count, so a press after leaving a plane had no press_empty and boxed at once.
+ef93efb23c: no count check; `Viewport::redraw_pick()` (pick buffer redrawn, cache dropped, hover read at the next move, not at
+rest), called by the assembly's refresh_scene when its manipulator frame (ui.manip_drawn) appears/moves/goes. Also
+test_view (quick presses) for the 4 assembly test windows and the test waits for triad then manip_hover. vibex9 Linux:
+part-studio feel 54/54, assembly-ui 291/291. Check Windows CI after it lands; then remove worktree psui-p0 by exact name.
 
 ## RESUME HERE 12-11 16:55 (Yekta thread; read narrowly; hand off at 180k)
 QUEUED (lead reports results): cfae9e7d = psui-press LATE-RELEASE-LONG-PRESS requeued as is (the urdf e2e that failed
