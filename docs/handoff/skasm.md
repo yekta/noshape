@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-11 03:55 UTC. Read docs/DECISIONS.md
+Updated 2026-12-11 04:45 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -8,6 +8,26 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
+- 12-11 04:45 RESUME HERE (newest; the blocks below hold where this doesn't say).
+  - rp9 (binary 03:48, e663bb51): cd458-fillet-arc-end-drag MATCH (44) + cd458-arc-end-hover, all sf468/sk37 fillet takes
+    match except sf468-fillet-then-dims* s44 (parked live failure). tx161-horizontal-mixed now first differs at s40: the box
+    drag from (-5,-5) selects 0 (live 2); UI-DUMP step 40: at the press sketchHover is still 5 (the line, stale from the
+    s30 click, 236 px away): the press 60 ms after a jump uses the old hover. Not my s43 change (it only acts on a text
+    entity). rp14 (chained after rp11) reruns tx161 twice + cd463-select-drag + bk471-hole-fillet/-shell-pattern
+    (vibex9:tmp/skasm/rp14.out, groups in rp14/g1..g3) to tell flake from regression. If it holds: refresh the sketch hover
+    at ToolDown when the pointer moved since the last GPU pick (sketch.rs ToolDown ~1993).
+  - cd463-fillet-arc-end-select-drag s49: corner (30,0) dragged to (36,-4): ours' top goes 20.06 -> 22.04 (live stays).
+    Scene repro (patch ~/tmp/skasm/cd463-probe.diff, NOT committed): a pinned rect's corner dragged with any off-axis
+    pull raises the top (filleted +0.15 mm, plain +0.05; level drag exact). Solver drag (sketch solver.rs drag /
+    drag_unplaced / drag_leaving): an unreachable target component leaks into free dims. Next ticket candidate.
+  - rp10: sketch-hover-construction-states s27: live's click at (10,10) on selected line 1 toggles it off (2 left), ours
+    takes glyph margin 3 (line 2's tile at (888,432), its box over line 1 at y~436) and leaves 1. live2 glyph-margin-1210
+    (c2): in the normal view that tile sits 8 px ABOVE line 1, so line 1 wins. Ours places the tile on line 1: fix the
+    tile's place (not the 5 px margin). sketch-hover-face s25 differs (geometry[3] y 20.35 / 14.65; not read yet).
+  - BK471-DIM-TWO-PICKS: already fixed on main by 1f991c3b8b (UE470 fix, live2 dim-arc-1210: a dimension placed inside the
+    closed region its two curves bound gives none); REQUESTS entry withdrawn. TO RESCORE (rp14 has 2 of its takes).
+  - Rescores queued: rp11 (sc181/sc183 + sh455/hs442), rp12 (SKETCH-DRAW-EDGE-CASES 15 takes, row stale), rp13 (DEPTH-1429
+    drawing takes dr443 + si451; every diff there has a fix in code). Outputs vibex9:tmp/skasm/rpN.out ('^score done').
 - 12-11 03:55 RESUME HERE (newest; the 03:40 block below holds where this doesn't say).
   - vibex9 binary rebuilt 03:48 from b299e86f1e (has both fixes) before any replay ran: no tx161 rerun needed. Slot
     queue at 03:50: a parity_models run (01:06) + psui d120-msa (01:16) ahead of rp9 (02:25), rp10, psui cp227, rp11.
