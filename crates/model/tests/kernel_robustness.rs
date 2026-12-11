@@ -4271,6 +4271,8 @@ fn union_of_boxes_touching_along_an_edge_leaves_two_parts() {
 /// as it was (2 mm, the plane at Z 7.9 mm removed) is 17146.7383 mm³.
 #[test]
 fn fillet2_segv_shell2_fails_and_shell3_shells_as_live() {
+    // (The working scale a regeneration sets: alone, unset, Shell 3 fails.)
+    let _ = noshape_kernel::set_working_scale(1000.0);
     use noshape_kernel::{volume_properties, Shape, ShellSide};
     use noshape_model::regen::features::detail::shell_part;
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data");
@@ -4287,6 +4289,24 @@ fn fillet2_segv_shell2_fails_and_shell3_shells_as_live() {
     let r = shell_part(&b, &[face_at(&b, [42.679746, 20.0, 7.9])], 0.002, ShellSide::Inside).unwrap();
     let v = volume_properties(&r.shape).unwrap().mass * 1e9;
     assert!((v - 17146.7383).abs() < 0.01, "{v} mm³");
+}
+
+/// qa's fuzz documents cli-72L-died (Shell 3), cli-delete-gpf (Shell 3) and cli-fillet-hang (Shell 1), their Shell
+/// inputs imported in live (live2 shell-sliver-1211): each 19.9 mm inward wall only shaves slivers off the part, and
+/// live fails all three.
+#[test]
+fn shells_that_only_shave_slivers_fail_as_live() {
+    // (The working scale a regeneration sets: alone, unset, Shell 3 fails.)
+    let _ = noshape_kernel::set_working_scale(1000.0);
+    use noshape_kernel::{Shape, ShellSide};
+    use noshape_model::regen::features::detail::shell_part;
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data");
+    for (doc, c) in [("cli-72L-died", [-20.0, -20.0, 19.963806]), ("cli-delete-gpf", [-20.0, -20.0, 19.963806]), ("cli-fillet-hang", [30.307639, 33.081019, 12.553138])] {
+        let part = Shape::from_bin_bytes(&std::fs::read(dir.join(format!("{doc}-shell-input.bin"))).unwrap()).unwrap();
+        let face = part.faces().into_iter().find(|f| f.centroid().is_ok_and(|p| (p * 1e3 - glam::DVec3::from(c)).length() < 1e-3)).unwrap();
+        let got = shell_part(&part, &[face], 0.0199, ShellSide::Inside).map(|r| noshape_kernel::volume_properties(&r.shape).unwrap().mass * 1e9);
+        assert!(got.as_ref().is_err_and(|e| e.message == "Could not shell part with selections."), "{doc}: {:?}", got.map_err(|e| e.message));
+    }
 }
 
 /// A 40 mm cube shelled with walls near and past half its size (live 1765): inward with the top removed, 20 mm and
