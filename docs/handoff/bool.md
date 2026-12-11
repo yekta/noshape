@@ -17,6 +17,8 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-11 12:1x UT
   IN FLIGHT: unit bool-rec -> /root/bool-scratch/rec.out (vibex9 slot; rec.sh records every parity model's Booleans
   into ~/tmp/bool/rec/<model>, prints "CASE <hash>: <models>"). Next: NOSHAPE_PARITY_ONLY=<model> release per-feature
   ours vs live for those models; report which declines cost >= 2x and >= 100 ms. Skip sp-cut unless live much faster.
+  Lead 12-11 12:2x: once rec.out maps the 10 cases to documents + features, send that list to live2 (id from
+  roster.md) to time them in live (its queue is free). Unit bool-rec survived the restart, waiting on vibex9's slot.
 - Diagnostic worktree bool-p0 (never commit): SHELLWHY prints in shell_part, DECLWHY prints at the 3 non-manifold
   declines (boolean.rs ~8215/8233/8276). Probes: vibex9 agents/bool-keep/nm.sh (10 cases in nm/), nm1.sh (269c only).
 - Owed: Mac occt-fma cleanup.
