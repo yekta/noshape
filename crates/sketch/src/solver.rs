@@ -2443,12 +2443,12 @@ impl Sketch {
             *self = start;
             return SolveReport { drag_solved: false, ..report };
         }
-        // (Only nearer the pointer than the drag got: a point on a circle stays on its radius.)
+        // (Only no farther from the pointer than the drag got: a point on a circle stays on its radius.)
         if let [(DragHandle::Point(p), t)] = handles
             && report.drag_solved
             && let Some(at) = self.point(*p).filter(|_| !self.targets_met(&targets))
             && let Some((s, r)) = Self::follow_one_axis(&start, handles, &opts)
-            && s.point(*p).is_some_and(|q| (q - *t).length() + 1e-6 < (at - *t).length())
+            && s.point(*p).is_some_and(|q| (q - *t).length() <= (at - *t).length() + 1e-9)
         {
             *self = s;
             return r;
@@ -2541,12 +2541,26 @@ impl Sketch {
     fn follow_one_axis(start: &Sketch, handles: &[(DragHandle, DVec2)], opts: &SolveOptions) -> Option<(Sketch, SolveReport)> {
         let [(DragHandle::Point(p), t)] = handles else { return None };
         let plain = SolveOptions { analyze: false, max_iterations: 8, unheld: opts.unheld.clone(), ..SolveOptions::default() };
-        let follow = [(0u8, t.x), (1, t.y)].into_iter().filter_map(|(comp, value)| {
+        let solve = |target: &[DragTarget]| {
             let mut s = start.clone();
+            let r = run(&mut s, &plain, target);
+            (r.drag_solved && s.targets_met(target) && s.collapsed_lines(start).is_empty()).then_some((s, r))
+        };
+        let follow = [(0u8, t.x), (1, t.y)].into_iter().filter_map(|(comp, value)| {
             let target = [DragTarget::Coord { point: *p, comp, value }];
-            let r = run(&mut s, &plain, &target);
+            let (s, r) = solve(&target)?;
+            // The other points keep their other coordinate where that still solves: steps that move it a little
+            // each add up (live cd463-fillet-arc-end-select-drag s49: a filleted rectangle's corner dragged right and
+            // down, its top stays at its height).
+            let other = 1 - comp;
+            let coord = |q: DVec2| if other == 0 { q.x } else { q.y };
+            let held: Vec<DragTarget> = target.into_iter().chain(start.entities().filter(|e| e.id != *p).filter_map(|e| {
+                let (a, b) = (start.point(e.id)?, s.point(e.id)?);
+                ((coord(a) - coord(b)).abs() > 1e-9).then_some(DragTarget::Coord { point: e.id, comp: other, value: coord(a) })
+            })).collect();
+            let (s, r) = if held.len() > 1 { solve(&held).unwrap_or((s, r)) } else { (s, r) };
             let at = s.point(*p)?;
-            (r.drag_solved && s.targets_met(&target) && s.collapsed_lines(start).is_empty()).then_some((s, r, (at - *t).length()))
+            Some((s, r, (at - *t).length()))
         });
         follow.min_by(|a, b| a.2.total_cmp(&b.2)).map(|(s, r, _)| (s, r))
     }

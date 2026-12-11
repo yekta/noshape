@@ -16288,6 +16288,28 @@ mod tests {
         assert!(label.is_some_and(|a| (a - want).length() < 1e-6), "the label at the box: {label:?}");
     }
 
+    /// Live cd463-fillet-arc-end-select-drag s49: a filleted rectangle pinned at its bottom-left, its bottom-right
+    /// corner dragged right and down: the right side follows to the pointer's x, the top stays where it was.
+    #[test]
+    fn a_filleted_rectangles_corner_dragged_keeps_its_height() {
+        let (mut ed, mut d) = editor(Tool::CornerRect);
+        ed.apply_unit_defaults(noshape_units::LengthUnit::Millimeter);
+        click(&mut ed, &mut d, v(0.0, 0.0));
+        click(&mut ed, &mut d, v(0.03009, 0.02006));
+        let pin = d.sketch.pick(v(0.0, 0.0), PX).expect("the bottom-left corner");
+        d.sketch.add_constraint(ConstraintKind::Fix { entity: pin }).unwrap();
+        ed.set_tool(Tool::Fillet);
+        click(&mut ed, &mut d, v(0.03009, 0.02006));
+        assert!(ed.commit_corner(&mut d).changed);
+        ed.cancel();
+        ed.cancel();
+        ed.set_tool(Tool::Select);
+        drag(&mut ed, &mut d, v(0.03009, 0.0), v(0.036, -0.004));
+        let top = d.sketch.entities().filter_map(|e| d.sketch.point(e.id)).map(|p| p.y).fold(f64::MIN, f64::max);
+        let right = d.sketch.entities().filter_map(|e| d.sketch.point(e.id)).map(|p| p.x).fold(f64::MIN, f64::max);
+        assert!((top - 0.02006).abs() < 1e-5 && (right - 0.036).abs() < 2e-4, "top {top}, right {right}");
+    }
+
     /// Live sketch-tools-1123 chamfer.md: the first box opens 15 mm off distance A's edge and 7.5 mm past its middle
     /// (at 3.9 px/mm), the second beside the other edge, level with the corner.
     #[test]
