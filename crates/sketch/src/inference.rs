@@ -1066,6 +1066,17 @@ mod tests {
         assert!(infer(&sk, along(10.0), &ctx).iter().any(|i| i.kind == InferenceKind::OnCurve));
     }
 
+    /// Live sn200-tangent-end s24: a line from (0, 10.6) ending 0.5 mm right of a circle's bottom tangent point (about 2
+    /// px at 3.6 px/mm) ends tangent there, not level on the circle 1.9 mm further right.
+    #[test]
+    fn a_line_near_a_circles_tangent_point_takes_it_over_level_on_the_circle() {
+        let mut sk = Sketch::new();
+        let c = sk.add_circle(v(20.1017, 20.2393), 9.9131);
+        let ctx = InferenceContext { tool: SketchTool::Line, anchor: Some(v(0.0, 10.6016)), snap_radius: 7.5 / 3.6, ..Default::default() };
+        let r = infer(&sk, v(20.5, 10.6016), &ctx);
+        assert_eq!(r[0].constraints, vec![AutoConstraint::OnCurve(c), AutoConstraint::TangentTo(c)], "{r:?}");
+    }
+
     /// Live te152-origin (normal to): a Line start 5 px right of the Origin lands on it, 6 px right is horizontal with it.
     #[test]
     fn the_origin_takes_a_point_within_5_px_on_screen() {

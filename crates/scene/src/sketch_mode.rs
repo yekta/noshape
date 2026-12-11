@@ -2308,9 +2308,11 @@ impl SketchEditor {
                 let at = best.as_ref().map(|b| b.position);
                 crossings.retain(|x| aligned(x) && x.constraints.len() >= 2 && at.is_none_or(|p| x.position.distance(p) > self.world_per_px));
             }
-            // (A tangent line's touching point never beats a circle's top: live sk31-busy-mid-end-tan.)
+            // (A tangent line's touching point never beats a circle's top aligned with its centre: live
+            // sk31-busy-mid-end-tan; it beats the line level on the circle further off: sn200-tangent-end s24.)
             let tangent = |i: &Inference| i.constraints.iter().any(|c| matches!(c, AutoConstraint::TangentTo(e) if i.constraints.contains(&AutoConstraint::OnCurve(*e))));
-            if let Some(mut x) = crossings.into_iter().min_by(|a, b| tangent(a).cmp(&tangent(b)).then(a.distance.total_cmp(&b.distance))) {
+            let outranked = crossings.iter().any(aligned);
+            if let Some(mut x) = crossings.into_iter().min_by(|a, b| (outranked && tangent(a)).cmp(&(outranked && tangent(b))).then(a.distance.total_cmp(&b.distance))) {
                 if aligned(&x) && x.constraints.len() >= 2 {
                     x.priority = x.priority.min(1);
                 }
@@ -21455,6 +21457,23 @@ mod tests {
             let i = ed.inference.clone().unwrap_or_else(|| panic!("{at:?}: no inference"));
             assert!(sk31_vertical_on(&ed, centre, circle) && i.position.distance(sk31(15.0, 25.0)) < 1e-9, "{at:?}: {i:?}");
         }
+    }
+
+    /// Live sn200-tangent-end s24: a line from (0, 10.6) ended at (20.5, 10.6), 0.5 mm right of the circle's bottom
+    /// tangent point (3.6 px/mm), ends at the tangent point, COINCIDENT + TANGENT, not level on the circle.
+    #[test]
+    fn a_line_ended_by_a_circles_tangent_point_ends_there() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::Line);
+        ed.world_per_px = 1e-3 / 3.6;
+        let c = d.sketch.add_circle(mm(20.1017, 20.2393), 9.9131e-3);
+        ed.pointer_move(&mut d, mm(0.0, 10.6016), false, false);
+        click(&mut ed, &mut d, mm(0.0, 10.6016));
+        for k in 1..=10 {
+            ed.pointer_move(&mut d, mm(20.5 * k as f64 / 10.0, 10.6016), false, false);
+        }
+        let i = ed.inference.clone().expect("an inference");
+        assert!(i.constraints.contains(&AutoConstraint::TangentTo(c)), "{i:?}");
     }
 
     /// Live sk28-trim-click-drag-undo s30: a line (0,0)-(40,0) trimmed at (30,0) back to the vertical through (20,±10)
