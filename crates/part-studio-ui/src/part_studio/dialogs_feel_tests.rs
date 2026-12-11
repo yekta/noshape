@@ -1206,18 +1206,21 @@ fn rows() -> Vec<Row> {
             let after = (state(cx), cx.update(|cx| dialog.read(cx).feature.params.enum_("endBound").to_string()));
             expect((opened, moved, after), (Some(("Blind".to_string(), true)), Some(("Up to face".to_string(), true)), (None, "BLIND".to_string())), "(highlighted, search focused) opened, after Down Down; (open, End type) after Esc")
         } },
-        Row { id: "keys / a dropdown's text matching nothing, then Tab", live: "the text stays in its search box, no list; Tab closes it and moves on (live ap467-feature-then-fillet s26-s27)", gap: false, check: |cx| {
-            let (window, view, dialog) = edit_extrude(cx, "dlg-dropdown-nomatch");
-            let at = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("os-select:sel-endBound").ok_or("no End type")?.center();
+        Row { id: "keys / a dropdown's text matching nothing, then Tab", live: "the text stays in its search box, no list; Tab closes it and gives the next field the keyboard, its text selected (live ap467-feature-then-fillet s26-s27)", gap: false, check: |cx| {
+            let (window, view, dialog, _) = fillet_on_an_edge(cx, "dlg-dropdown-nomatch")?;
+            let at = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("os-select:sel-crossSection").ok_or("no Control")?.center();
             gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(at, Modifiers::default());
             draw(cx, window);
-            let select = cx.update(|cx| dialog.read(cx).select("endBound")).ok_or("no select")?;
+            let select = cx.update(|cx| dialog.read(cx).select("crossSection")).ok_or("no select")?;
             keys(cx, window, &["3"]);
-            let focus = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap()["focus"].clone();
-            let typed = (focus["text"].as_str().map(str::to_string), focus["selection"].clone(), cx.update(|cx| select.read(cx).is_open()));
+            let focus = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap()["focus"].clone();
+            let f = focus(cx);
+            let typed = (f["text"].as_str().map(str::to_string), f["selection"].clone(), cx.update(|cx| select.read(cx).is_open()));
             keys(cx, window, &["tab"]);
-            let after = (cx.update(|cx| select.read(cx).is_open()), cx.update(|cx| dialog.read(cx).feature.params.enum_("endBound").to_string()));
-            expect((typed, after), ((Some("3".to_string()), serde_json::json!([1, 1]), true), (false, "BLIND".to_string())), "(focus text, selection, open) after 3; (open, End type) after Tab")
+            draw(cx, window);
+            let f = focus(cx);
+            let after = (cx.update(|cx| select.read(cx).is_open()), cx.update(|cx| dialog.read(cx).feature.params.enum_("crossSection").to_string()), f["label"].as_str().map(str::to_string), f["all"].as_bool());
+            expect((typed, after), ((Some("3".to_string()), serde_json::json!([1, 1]), true), (false, "CIRCULAR".to_string(), Some("Radius".to_string()), Some(true))), "(focus text, selection, open) after 3; (open, Control, focus label, all selected) after Tab")
         } },
         Row { id: "keys / Ctrl+Enter in a value field is Enter", live: "the dialog stays open with the value applied, as plain Enter (live2 dialog-keys-1118)", gap: false, check: |cx| {
             let (window, view, dialog) = edit_extrude(cx, "dlg-ctrl-enter");

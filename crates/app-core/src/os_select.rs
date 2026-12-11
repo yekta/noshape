@@ -480,6 +480,8 @@ impl Render for OsSelect {
                 )
                 // The list hangs from here, over the rows below.
                 .child(crate::ui::popup_anchor().child(self.render_list(cx)))
+                // The closed field's Tab stop, after the search box's, so a Tab moves on from here.
+                .children(self.focus.as_ref().map(|f| div().size_0().track_focus(f)))
                 .into_any_element(),
         };
         let selector = format!("os-select:{}", self.id);
@@ -536,9 +538,15 @@ impl Render for OsSelect {
                     this.close(window, cx);
                 }
             }))
+            // Tab closes the list and moves on from the closed field's stop, painted after the search box while open
+            // (live ap467-feature-then-fillet s27: Control's search, Tab, Radius with its text selected).
             .capture_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| {
                 if this.is_open() && ev.keystroke.key == "tab" {
                     this.close(window, cx);
+                    if !ev.keystroke.modifiers.shift {
+                        window.focus_next(cx);
+                        cx.stop_propagation();
+                    }
                 }
             }))
             .on_mouse_down_out(cx.listener(|this, ev: &MouseDownEvent, window, cx| {
