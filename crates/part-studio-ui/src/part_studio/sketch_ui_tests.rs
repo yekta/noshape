@@ -16264,7 +16264,9 @@ fn a_fillet_on_a_corner_drawn_onto_another_sketchs_point_is_picked(cx: &mut Test
 fn an_empty_field_the_error_asks_for_reads_as_an_error(cx: &mut TestAppContext) {
     use noshape_model::ParamValue;
     let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
-    let cases: [(&str, Vec<(&str, ParamValue)>, &[(&str, bool, &str)]); 5] = [
+    // (Feature type, values set, live's query fields: label, active, state.)
+    type Case = (&'static str, Vec<(&'static str, ParamValue)>, &'static [(&'static str, bool, &'static str)]);
+    let cases: [Case; 5] = [
         ("sketch", vec![], &[("Sketch plane", true, "error")]),
         ("booleanBodies", vec![], &[("Tools", true, "error")]),
         ("booleanBodies", vec![("operationType", ParamValue::Enum("SUBTRACTION".into())), ("tools", ParamValue::Query(vec![]))], &[("Tools", true, "ok"), ("Targets", false, "error")]),
