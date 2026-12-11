@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-11 10:57 UTC. Read docs/DECISIONS.md
+Updated 2026-12-11 11:05 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -8,7 +8,19 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
-- 12-11 10:57 RESUME HERE (newest; the blocks below hold where this doesn't say).
+- 12-11 11:05 RESUME HERE (newest; the blocks below hold where this doesn't say).
+  - QUEUED 068e8b20 (one stack from skasm-mac: TX161 majority + pg164-ell-trim quadrants + Mirror empty click unselects
+    the axis, live tx161-mirror s48; test mirror_clicked_on_a_text_unselects_the_mirror_line extended).
+  - vibex9 build x9build3 (started before the Mirror fix: `touch -c crates/scene/src/sketch_mode.rs` before the next
+    rb.sh, rb-sync keeps mtimes) feeds rp20 (pg164-ell-trim, tx161-horizontal-mixed), chained after rp19's end marker
+    (a loop appends "score done (rp20 trigger)" to rp19.out). Rescore tx161-mirror after the next build.
+  - WAITING on live2 (REQUESTS): OM204-MIRROR-GLYPH-CLICK (om204-mirror-across s39: our upright line's VERTICAL tile,
+    20 px right, takes the (7,10) click; live reads 0 selected), LABEL-OVER-CURVE-PICK (om190-offset-delete-copy s38:
+    live's click at the copy's midpoint picks the OFFSET 5 label, Delete removes it; ours picks the line by the s17 rule
+    "geometry under a label takes the click", commit 863179d746, part-studio-ui sketch.rs ~1640).
+  - PARKED sc183-fillet-drag-arc s37: live W 75.03->79.48, H 40.07->35.24 (arc away from the pointer, R20 kept), ours
+    81.04 / 32.90; no pointer-minimising rule fits; drag-solve weighting, needs a live sweep if it matters.
+- 12-11 10:57 RESUME HERE.
   - QUEUED e2da65a0 (one stack from skasm-mac, folds 8ed7af20 + 5ee2d795): TX161 majority rule (live2
     tx161-construction-1211: Construction lit when 2 x construction > selected, a whole text = 1 solid entity;
     8ed7af20's box-side rule lit (c3) wrongly) + pg164-ell-trim (woken ellipse quadrants: `woken_quads`, WOKEN_QUADS
