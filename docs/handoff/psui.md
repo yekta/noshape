@@ -40,6 +40,15 @@ selected connector row), fixed_face_selected_hovered test (ours already matches)
 disc when the hover before, at another pointer place, was the edge or a vertex of it; else the edge band + 9 px dark ring;
 tests measure_midpoint_from_*). Mac: 1151 + 291 lib tests green before the midpoint commit; midpoint + measure 28/28.
 cp227 replay from main: match 39/39 (done). Remove worktree psui-dbg by exact name.
+FIRST (lead 12-11 ~16:40): 4203f19a FAILED in the land queue on ops e2e::urdf_export_joints_from_mates_and_one_link_for_fastened_parts
+("`URDF` is not one of: PARASOLID, ..."); likely shared export-options state (8efee7d1fb saves the last format), unrelated.
+Run that test alone on branch psui-press (rb.sh, `cargo test -p noshape-ops --test all e2e::urdf_export_joints`); passes ->
+requeue as is with land.sh from psui-press; fails -> tell the lead. 531bb174 (psui) still queued.
+THEN qa's ≠ rows (mine): last complete run /root/qa-scratch/suites/1208-0625-4c486a54/uip.log (473 "step N differs" lines,
+shards in uip/); current run's per-scenario JSONs on vibex9 /home/ngyekta/qa-uip/1210-0627-21380ba6/*.json. qa was asked
+(message 16:3x); its answer came via the lead.
+msa436-circle-edges s7: our click at the hole's top circle (5,0,20) on Part 1 (pin-block-apart asm) selects a FACE, live the
+EDGE (panel "Edge of Part 1 <1>"); next: assembly pick test at that point.
 NEXT: replay hd569-restore, msa436-mate-connector-face/-vertex and dc574 once 531bb174 / 4203f19a land (dc574 (d) count 0:
 likely a late release on the loaded host). Report ue470 s151 "Edge of Extrude 1" vs live "Extrude 2" to the lead (naming,
 core). msa436 msa436-circle-edges s7 ("Edge" vs "Face") not looked at yet.
