@@ -4613,3 +4613,97 @@ sketch-slot-on-arc + /root/skasm-scratch/used.txt), add sketch-offset-open-chain
 - Mac script: /root/tmp/skasm/mac-t77.sh (T dir falls back to ~/tmp/skasm off the Mac). vibex8 crate tests:
   /root/tmp/skasm/x8-g1.sh pattern. Replays: uipr2.sh on vibex8 (r67 last).
 - qa had filed no sketch rows from depth batches 98-111 by 00:00; the measure P1 comes first now.
+
+- 12-11 10:57 RESUME HERE.
+  - QUEUED e2da65a0 (one stack from skasm-mac, folds 8ed7af20 + 5ee2d795): TX161 majority rule (live2
+    tx161-construction-1211: Construction lit when 2 x construction > selected, a whole text = 1 solid entity;
+    8ed7af20's box-side rule lit (c3) wrongly) + pg164-ell-trim (woken ellipse quadrants: `woken_quads`, WOKEN_QUADS
+    stand-ins, `quadrants()`; passed or snapped quadrants wake; a quadrant wins over its ellipse's centre on the same
+    row/column; the click makes a point + QUADRANT). Tests: scene the_construction_button_lights_for_a_construction_majority,
+    a_quadrant_passed_over_on_the_way_to_a_lines_start_aligns_it_through_a_point.
+  - rp18 done: 5/6, 244/248; sc183-fillet-drag-arc s37 the arc now drags but its centre ends (61.04,12.90) vs live
+    (59.48,15.24): drag compromise gap, open. rp19 (pg164 x5) waits on vibex9's slot; rp20 (pg164-ell-trim,
+    tx161-horizontal-mixed, new binary) chained after it (tmp/skasm/rp20.out).
+  - NEXT: rp19/rp20 results; sc183 s37 drag; open-diff list below (om204-mirror-across s39, om190-offset-delete-copy s38,
+    tx161-mirror s48); TX161 (d) waits on live2.
+- 12-11 10:09 RESUME HERE.
+  - QUEUED c1038d9a (one stack from skasm-mac, folds 93b3000a and c62f92d4): sn200 tangent fix; PG164 centre rule
+    (live2 pg164-centre-drag-1211: a free polygon's centre at the pointer, rotation kept, R = |C_new - old V2|,
+    `Sketch::place_polygon_about`); side rule (a polygon pinned at its centre dragged by a side or the seed's middle
+    grows till that side goes through the pointer's level, `place_polygon_by_side`; pg164-ipoly-drag-corner 12.76 ->
+    15.15, -drag-side 46.99 -> 49.29). Both pre-place in `Sketch::drag`, put back if the solve fails. Tests: sketch
+    shapes::a_polygons_dragged_centre..., a_held_polygons_side..., scene a_dragged_polygon_centre...,
+    a_polygon_on_the_origin_dragged_by_its_side...
+  - rp19 (vibex9 tmp/skasm/rp19.out, chained after a rebuild): pg164 ipoly-drag-centre/-corner/-side + cpoly-drag-corner,
+    ipoly-delete-side. rp18 still waiting on vibex9's slot (load 40 at 10:00).
+  - NEXT: pg164-ell-trim s28: live wakes the ellipse's bottom quadrant as the pointer passes it and the Line's start
+    is VERTICAL with a new point there (QUADRANT); ours aligns with the centre. Build it like woken_mids
+    (sketch_mode.rs WOKEN_MIDS / link_woken_mids): woken quadrants, stand-in ids, a point + Quadrant on the click.
+    pg164-ell-drag-rim (live 25.0857 / ours 24.9917, 0.4%) parked: pointer mapping, no rule found.
+    TX161 (a)+(b) QUEUED 8ed7af20 (stack folds c1038d9a): box-picked text sides keep Construction shown with a solid
+    line added. (c) click on text + shift-click line, (d) construction line + box text: wait for live2's retakes.
+- 12-10 23:18 RESUME HERE (newest; older blocks hold where this doesn't say; 20:40 and older moved to the archive).
+  - QUEUED 08a4285d = 4c25b307 (menu/Select other) + 6c6724093c (s38: sketch menu's Curve/surface analysis… opens the
+    CurveSurface panel on the right-clicked curve, Esc clears the sketch selection; s34: Make transparent/Isolate over
+    a sketch reads as the dialog over it, and the sketch's Cancel capture (sketch.rs ~8000) closes it first).
+    Mac psui 124 green. Code worktree skasm-mac clean.
+  - EDGE-WAKE: misread (used edge is reference_only). The real hover-face s11 gap: the 3-point arc's 2nd click aligned
+    with the line midpoint adds a listed point + MIDPOINT (link_woken_mids, sketch_mode.rs ~2426); live none. Waiting
+    on live2 ARC-MID-ALIGN (REQUESTS 22:41, live/skasm/dim-arc-1210/).
+  - bk471 BK471-DIM-TWO-PICKS (qa ticket 9c0da33fc5): waiting on live2 (same request).
+  - GLYPH-ISO PARKED: a unit probe with the take's camera (dir (-0.433,0.75,-0.5), up (-0.25,0.433,0.866),
+    0.275365 mm/px), lines via the Line tool, the 3rd VERTICAL and Front selected acts as live (click (10,10) keeps
+    line 2); our tile offset 10+10(|nx|+|ny|) along the normal matches live's tiles. Only the full replay differs
+    (ours drops both lines at s27); needs a replay that dumps ui.glyph_boxes / a shot at s26 to see what is hit.
+- 12-10 21:57 RESUME HERE (newest; the 21:42 block below holds where this doesn't say).
+  - ALL UNCOMMITTED in skasm-mac (nothing landed yet this round). Order: Mac tests green -> one commit -> land.sh.
+    The hover-face hunks are NO LONGER parked: live2 answered, they go in this commit (sm-face.diff obsolete).
+  - In the tree: the 5 menu fixes + 2 tests (21:42 block); Hide all sketches: SketchEditor.hidden_here + psui
+    sketch_hidden_here() so the edited row reads hidden (test hide_all_sketches_hides_the_edited_sketch);
+    Select other in a sketch (sketch_select_other): imprinted region = "Face of Sketch 2" listed right after the
+    sketch's curves, regions no longer at plane depth, planes PARALLEL to the sketch dropped (was: own plane), no part
+    rows in a sketch (behaviors start_select_other), edge-on planes within reach (model-core planes_along_ray gets
+    `tol`; unit test extended); test select_other_in_a_sketch_on_a_face (multiset + first row, like the sel27 tests).
+    Text from behind: sketch_hover_pick, seen from the plane's back (forward . normal > 0) the sketch's own
+    non-imprinted region under the pointer beats a part FACE (is_imprinted_region helper). EDGE-WAKE: pointer move
+    wakes a plumb/level model_lines edge within 9 screen px of a Line's anchor (no rest), so the parked
+    square_to_woken_level_edge gives PERPENDICULAR; scene test a_line_square_to_a_woken_plumb_model_edge_is_perpendicular
+    extended (0.8 mm -> perp, 3.65 mm with no rest -> horizontal).
+  - 22:05: the first Mac run failed only hide_all_sketches_hides_the_edited_sketch (a NEW sketch isn't in the studio; its
+    row is ui_script's hard-coded new-feature row): that row now reads sketch_hidden_here(), the studio assert dropped.
+    Rerun: mac-all.sh in flight (~/tmp/skasm/mac-all.out).
+  - Runs in flight 21:57: Mac ~/tmp/skasm/mac-ps.sh (old filter) then run ~/tmp/skasm/mac-all.sh
+    (`NOSHAPE_RB_HOST=ymini2 tools/tiers/rb.sh bash -c "$(cat ~/tmp/skasm/mac-all.sh)"`: model-core interaction::,
+    scene sketch_mode::, psui filters incl select_other/hide_all). vibe2 build + rp3 (now 12 takes incl
+    sketch-hover-face, sketch-hover-construction-states, face-menu-select-other, sel27-other-keeps-pick) ->
+    ~/tmp/skasm/rp3.log. Before rp3: 4/8, 340/383.
+  - Expected leftovers: Select other ORDER among the block's faces/edges differs between live's two sketch takes
+    (used-line s28: F, Front plane, F, F, E, E; face-edge s27: Front plane, F, F, E, F, E): not derivable, multiset only.
+  - live2 answers (live/skasm/*-1210/index.md): GLYPH-ISO: in iso every tile is 1 glyph; line 1's HORIZONTAL tile
+    sits 11.5 px BELOW its anchor (lo (0.31,1.08)), VERTICAL glyphs anchor at the line ENDS (point tiles), so (10,10)
+    hits the line. Ours puts a 2-glyph row on line JFB (likely the VERTICAL on the line row): next fix, in sketch.rs
+    `line_side` branch (~6425). SPLINE: live varies take to take (3 vs 5 HORIZONTAL with the same clicks; end stays
+    at the click y -4.57): hover-spline s18 is live variance, not a target; HORIZONTAL is a point + external (origin).
+- 12-10 21:42 RESUME HERE (newest; the 20:40 block below holds where this doesn't say).
+  - cg573-stack MATCH on the 394ab6c3 tree (vibe2 replay 20:59). c963ae27 + 394ab6c3 queued (lead reports).
+  - UNCOMMITTED in skasm-mac (besides the parked hover-face hunks, ~/tmp/skasm/sm-face.diff: `git apply -R` it
+    before committing, re-apply after), live2 gap-take fixes, Mac part-studio-ui filtered 70/70 green 21:3x:
+    - app ui_script.rs: `field:X` falls back to `button:X` (text dialog Bold toggle).
+    - sketch.rs menu `item`: Zoom to fit/selection, Select other…, Align view, View normal to(+ sketch plane), Hide
+      other/all sketches leave the right-clicked entity unselected (live2 sketch-used-line-menu-rows; Extrude…,
+      analysis keep it). Test a_right_clicked_line_joins_the_selection_only_for_rows_acting_on_it.
+    - sketch.rs view_sketch_normal_from_menu (+ viewport animate_to_direction_keeping): the menu's View normal to
+      sketch plane centres on the sketch outline box (text: its box, not letter outlines; edit at 21:3x NOT yet
+      compiled), empty sketch turns about the right-clicked point. Live matched exactly (22.511, 7.71) in
+      background take. Test view_normal_from_the_menu_keeps_the_right_clicked_point_or_centres_the_outline.
+    - ps ui_script.rs: a Section view in a sketch reads as the dialog, dialogs [sketch, section] (planes-section MATCH).
+    - behaviors.rs hide_sketches: Hide all sketches hides the edited sketch too (used-edge-hide-revolve s12).
+    - tests/ui-parity/sketch-background-menu-normal-confirm.json ours_on: (3.5,4) then (15,12) (background, not a glyph).
+    - Next: compile (Mac mac-ps.sh filter "right_click menu section normal"), replay ~/tmp/skasm/rp3.sh on vibe2
+      (a run was in flight 21:4x, log ~/tmp/skasm/rp3.log), commit (yekta), land.sh from skasm-mac.
+  - Open after that (rp3 21:26): Select other… lists in a sketch (used-line s28, face-edge s27): live has "Face of
+    Sketch 2", Front plane, no "Part 1"/Top plane; behaviors.rs start_select_other (many takes, careful). text take
+    s35: after View normal flips to the back, ours' rclick (15,12) hits the part face, live the text (edited sketch
+    picked through the part from behind?).
+  - REQUESTS (no answers yet 21:42): GLYPH-ROW-ISO-SELECTED, SPLINE-HORIZONTAL-PAIRS, MODEL-EDGE-WAKE-PASS.
+
