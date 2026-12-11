@@ -32,25 +32,22 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE 12-11 01:34 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
-LANDED: hover light s25 (331007e2), fx fixes (057ddc24), MISSING-SEL (4406b37d).
-QUEUED (worktree psui): 859c113b = moved-face label s21 / Face blend attach s77 / STL seed s40 + rv565-set-sketch s59
-fillet (corner_at, scene sketch_mode.rs) + ASM-MEASURE-436 instance-row s4 (assembly picks in click order) + Mass
-properties Face tab flashes "Face selections are not coplanar" (menus.rs render_measure_panel, ui.mass_not_coplanar_said;
-test mass_face_tab_flashes_faces_that_are_not_coplanar); dfc84cd3 = + UI scripts skip live2's `js` steps (app
-ui_script.rs "shot" | "js"). Lead rule 01:3x: new test wait loops end in an assert; use `waiting(t)` (sketch_ui_tests.rs)
-once the lead's HUNG change lands (he pings).
+## RESUME HERE 12-11 01:59 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
+LANDED: 859c113b's first 3 (fe45a713 moved face, 8fd5a4e7 rv565 fillet, c8913a6c ASM-MEASURE instance row).
+QUEUED (worktree psui, one result): e055bd99 Mass properties "not coplanar" bubble + dfc84cd3 UI scripts skip `js`
+steps + b406da97 an edge double-click lights no row and puts out a face's lit rows (mod.rs dbl branch; tests
+an_edge_double_clicked_lights_nothing_and_puts_out_a_faces_rows, a_face_double_clicked_shows_its_features_sketch).
+Lead rule 01:3x: new test wait loops end in an assert; `waiting(t)` (sketch_ui_tests.rs) once the HUNG change lands.
 REPLAYS (vibex9, local units; logs /root/psui-scratch/replay-<tag>.log, outputs ~/tmp/psui/d120-<tag>/ there):
 - dfm (dragf, msa, dep1 on main; unit psui-dfm-replay2): dragf 28/34. Left: cp227-drag-past-zero s31 (live keeps the
-  tabbed flip toggle's focus after a drag that changes nothing; ours none at release. Test
-  an_empty_drag_leaves_a_tabbed_toggle_focused (fields_feel_tests.rs) PASSES on main, so it doesn't reproduce: the
-  replay's press is likely on the angle arc (world 35,15,30), a no-change manip drag: look at end_manip_drag/arc_event);
-  mp410/mp412 x3 (fixed in 859c113b); lf360 Thin tab + tf399-x-drag-4 (live noise, 12-08). msa + dep1 still running:
-  close ASM-MEASURE-436 (ties live-arbitrary) / tick DEPTH-0625-VARIABLE-DIALOG-OK + -TABLE-CELLS if they match.
-- hd569 (main 01:19): 0/2, both "unknown step js" at s5: fixed in dfc84cd3; rerun hd569 after it lands.
-- dc574 s21 (edge dblclick after face dblclick + Escape: live unlights all, ours keeps both lit): live2 running
-  dblclick-toggle (a)-(e) 01:32 -> live/psui/dblclick-toggle-1211/.
-- After 859c113b lands: rerun hd579 x4.
+  tabbed flip toggle's focus after a drag round the axis (35,15,30 -> 29.39,15,-7.68) that changes nothing; ours none at
+  release). Neither an empty drag nor a GPU test of that exact drag reproduces it (both pass); the replay differs only
+  there (drag-on/-back, same press, match). Next: debug print in the replay itself. lf360 + tf399-x-drag-4 live noise.
+  msa + dep1 waiting for the vibex9 slot (01:50 queue 6): close ASM-MEASURE-436 (ties live-arbitrary) / tick
+  DEPTH-0625-VARIABLE-DIALOG-OK + -TABLE-CELLS if they match.
+- After the queued stack lands: rerun hd569 (`replay-unit.sh hd569 hd569@main`), hd579 x4, dc574.
+- hs543-dblclick-edge will now differ (12-09 live lit the rows on an edge dblclick; 1211 (d) lights none): asked live2
+  01:52 to retake (live/psui/edge-dbl-1211/).
 Asked live2 (REQUESTS, don't dig live yourself): face-selected-empty s14 re-click after Export DXF (23:14,
   live/psui/dxf-reclick-1210/); DXF ARC 0-180 inserted as circle? (23:23, dxf-arc-1210/); Escape and Show dimensions
   (23:25, vertex-menu-dialog-rows s15, showdims-esc-1210/).
