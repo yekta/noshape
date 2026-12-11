@@ -633,6 +633,66 @@ fn an_empty_drag_leaves_a_tabbed_toggle_focused(cx: &mut TestAppContext) {
     assert_eq!(focus(cx), tabbed, "released: the toggle keeps the focus");
 }
 
+/// Live cp227-drag-past-zero s31: a box dragged from the copy down past Part 1 (patterns have no handle) changes
+/// nothing and leaves the tabbed-to flip toggle its focus (ours left none at the release).
+#[gpui::test]
+fn a_pattern_dragged_past_zero_leaves_a_tabbed_toggle_focused(cx: &mut TestAppContext) {
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "cp-past-zero", Some(starts["block"].clone()));
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+    let (body, axis) = cx.update(|cx| {
+        let b = &view.read(cx).display.bodies[0];
+        let on = |p: &[f32; 3]| (f64::from(p[0]) - 0.04).abs() < 1e-6 && (f64::from(p[2]) - 0.01).abs() < 1e-6;
+        let edge = b.edge_refs.iter().zip(&b.mesh.edges).find(|(_, pl)| pl.len() > 1 && pl.iter().all(on)).map(|(r, _)| r.clone());
+        (Reference::Body(b.id.clone()), edge.expect("the block's top edge at x = 40"))
+    });
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("circularPattern", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let dialog = view.update(cx, |v, _| v.edit.as_ref().expect("the Circular pattern dialog").dialog.clone());
+    cx.update(|cx| dialog.update(cx, |d, cx| { d.add_pick(body.clone(), cx); }));
+    cx.update(|cx| dialog.update(cx, |d, _| d.user_focus_query("axis")));
+    cx.update(|cx| dialog.update(cx, |d, cx| { d.add_pick(axis.clone(), cx); }));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    for (path, keys) in [("angle", "9 0 tab"), ("instanceCount", "2 tab")] {
+        cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| d.focus_field_selected(path, w, cx))).unwrap();
+        draw(cx, window);
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes(keys);
+        draw(cx, window);
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    }
+    draw(cx, window);
+    let focus = |cx: &mut TestAppContext| {
+        let s = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+        (s["focus"]["kind"].as_str().map(str::to_string), s["focus"]["label"].as_str().map(str::to_string))
+    };
+    let tabbed = focus(cx);
+    assert_eq!(tabbed, (Some("field".into()), None), "Tab from Instance count: the flip toggle");
+    let at = |cx: &mut TestAppContext, mm: [f64; 3]| {
+        let p = cx.update(|cx| view.read(cx).viewport.read(cx).project(glam::DVec3::from(mm) * 1e-3).expect("on screen"));
+        super::feel::Pointer::new(cx, window, &view).window_point(cx, p)
+    };
+    let (from, to) = (at(cx, [35.0, 15.0, 30.0]), at(cx, [29.39, 15.0, -7.68]));
+    let angle = |cx: &mut TestAppContext| cx.update(|cx| format!("{:?}", dialog.read(cx).feature.params));
+    let before = angle(cx);
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    vcx.simulate_event(MouseMoveEvent { position: from, pressed_button: None, modifiers: Modifiers::default() });
+    vcx.simulate_event(MouseDownEvent { button: MouseButton::Left, position: from, modifiers: Modifiers::default(), click_count: 1, first_mouse: false });
+    for k in 1..=15 {
+        let p = from + (to - from) * (k as f32 / 15.);
+        vcx.simulate_event(MouseMoveEvent { position: p, pressed_button: Some(MouseButton::Left), modifiers: Modifiers::default() });
+    }
+    draw(cx, window);
+    assert_eq!(focus(cx), tabbed, "held");
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    vcx.simulate_event(MouseUpEvent { button: MouseButton::Left, position: to, modifiers: Modifiers::default(), click_count: 1 });
+    draw(cx, window);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    draw(cx, window);
+    assert_eq!(angle(cx), before, "no drag from the copy changes anything (live cp227)");
+    assert_eq!(focus(cx), tabbed, "released: the toggle keeps the focus");
+}
+
 /// Live docs-import-feel-1118: Derived opens without its Select Part Studio panel (that opens on a click on the field), so
 /// the first Esc cancels the dialog (ours had focused the field's undrawn input: Esc reached nothing).
 #[gpui::test]

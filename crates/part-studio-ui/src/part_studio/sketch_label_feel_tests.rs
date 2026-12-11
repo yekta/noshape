@@ -410,3 +410,62 @@ fn a_dimension_value_over_a_glyph_tile_takes_the_hover_and_the_click(cx: &mut Te
     let selected = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().selected_constraints.clone());
     assert_eq!(selected.to_vec(), vec![dim], "a click selects the width");
 }
+
+/// Live2 sketch-feel-1211: a constraint tile hovers #FCDA7F whatever is selected and with the Line tool on; a
+/// dimension's label hovers tan #D5BD9E with a line selected (with the Line tool it takes no hover).
+#[gpui::test]
+fn a_glyph_tile_and_a_dimension_label_hover_alike_under_a_selection_or_a_tool(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view, spots) = rect_dimensioned(cx, "glyph-dim-hover-states");
+    cx.update(|cx| view.update(cx, |v, cx| {
+        v.sketch.as_mut().unwrap().set_show_constraints(true);
+        cx.notify();
+    }));
+    draw(cx, window);
+    let pointer = Pointer::new(cx, window, &view);
+    let (selector, glyph, dim): (&'static str, _, _) = cx.update(|cx| {
+        let v = view.read(cx);
+        let data = v.sketch_data(cx).unwrap();
+        let g = v.sketch.as_ref().unwrap().constraint_glyphs(&data).into_iter().find(|g| !g.on_point).expect("a side's glyph");
+        let dim = data.sketch.constraints().find(|c| c.kind.value().is_some()).expect("the width").id;
+        (&*Box::leak(format!("glyph-{}-{}", g.constraint.0, g.entity.0).into_boxed_str()), g.constraint, dim)
+    });
+    let hover = |cx: &mut TestAppContext, at: DVec2| {
+        pointer.move_to(cx, &view, at + DVec2::new(0.0, 40.0));
+        pointer.move_to(cx, &view, at);
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        vcx.simulate_mouse_move(pointer.window_point(cx, at), None, Modifiers::default());
+        pointer.frames(cx, &view);
+        cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().hover_constraint)
+    };
+    let tile = |cx: &mut TestAppContext| {
+        let origin = cx.update(|cx| view.read(cx).viewport.read(cx).origin());
+        let t = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(selector).expect("the glyph shown").center();
+        DVec2::new(f32::from(t.x - origin.x) as f64, f32::from(t.y - origin.y) as f64)
+    };
+    let mut got = Vec::new();
+    for state in ["none", "line selected", "Line tool"] {
+        match state {
+            "line selected" => click(cx, window, &view, (spots.left.x, spots.left.y)),
+            "Line tool" => cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Line, w, cx))).unwrap(),
+            _ => {}
+        }
+        draw(cx, window);
+        let selected = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().selection.len());
+        let at = tile(cx);
+        let on_tile = hover(cx, at) == Some(glyph);
+        let label = label_at(cx, &view).expect("the width's value");
+        let on_label = hover(cx, label) == Some(dim);
+        let colour = cx.update(|cx| {
+            let ed = view.read(cx).sketch.as_ref().unwrap();
+            crate::part_studio::sketch::constraint_glyph_colors(false, false, ed.selected_constraints.contains(&glyph), true).0
+        });
+        got.push((state, selected, on_tile, colour, on_label));
+    }
+    assert_eq!(
+        got,
+        vec![("none", 0, true, 0xfcda7f, true), ("line selected", 1, true, 0xfcda7f, true), ("Line tool", 0, true, 0xfcda7f, false)],
+        "(state, selected, the tile lit, its colour, the label lit)"
+    );
+}
