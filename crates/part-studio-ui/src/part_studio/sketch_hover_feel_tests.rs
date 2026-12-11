@@ -634,11 +634,8 @@ fn a_face_double_clicked_draws_its_sketch_through_the_pointer(cx: &mut TestAppCo
         pointer.frames(cx, &view);
     }
     let win = pointer.window_point(cx, at);
-    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
-    for n in [1, 2] {
-        vcx.simulate_event(gpui_kit::MouseDownEvent { button: gpui_kit::MouseButton::Left, position: win, modifiers: Modifiers::default(), click_count: n, first_mouse: false });
-        vcx.simulate_event(gpui_kit::MouseUpEvent { button: gpui_kit::MouseButton::Left, position: win, modifiers: Modifiers::default(), click_count: n });
-    }
+    super::feel::double_click(cx, window, win);
+    cx.run_until_parked();
     pointer.settle(cx, &view);
     let t = std::time::Instant::now();
     while cx.update(|cx| view.read(cx).sketches_shown_for_now().is_empty()) && waiting(t) {
