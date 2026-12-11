@@ -42,9 +42,10 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
        ~30 px of a line hit its constraint tile (place >=14 mm away). The Dimension tool picks the MIDPOINT after a hover
        dwell (click lines off-midpoint, no hover). Dimension labels are canvas-drawn (no DOM). gly.js tile `selected`:
        0 rest, 1 hover, 2 selected; constraintType 3 = VERTICAL.
-   (14) DONE 13:23: Show constraints set back OFF on the main account (take sk1211-showcons-off; the runner reports ok, but
-       the checkbox isn't a dialog field: confirm with a gly.js tile count on the next sketch take). HANDOFF-live section
-       "Remembered settings" added (om204 s7 sets it ON, om190 s29 OFF; any set:true scenario must end false).
+   (14) DONE 14:0x: Show constraints verified OFF on the main account (wq-showcons-fix: tiles 361 px -> 0). The 13:23
+       blind checkbox click (sk1211-showcons-off) had turned it ON; use wq1211/js/showcons-off.js (reads, clicks only if
+       ticked). HANDOFF-live "Remembered settings": Show constraints, Construction, Keep tools, dialog memory.
+   (16) DONE: UE470 s121 settled from the 28 live records (Up to next, depth 12 mm greyed, tap 7 mm); relayed to qa/core.
    (15) DONE 13:54: the 20 workflow "?" Live cells filled (db2dd5e454), 9 fresh takes in live/wf/wq-1211/, none differ
        from ours. Left with "? (…)" Live cells: workflow-drawing 2.2 (NEXT), sheet-metal-joints 7-10 (parked), export-roundtrip STL.
    Land queue: 5 earlier live2 commits + 08a8bb6d + 95592dfc65 checking since 05:07 (lead reports).
