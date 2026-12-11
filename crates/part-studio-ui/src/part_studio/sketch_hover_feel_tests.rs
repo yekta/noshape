@@ -356,6 +356,14 @@ fn a_cleared_hover_shows_the_frame_drawn_before_without_drawing(cx: &mut TestApp
     assert!(lit != before, "the lit line drawn");
     pointer.move_to(cx, &view, off);
     assert_eq!(hovered(cx, &view), None, "nothing lit off the line");
+    // A frame is shown again only with none in flight: those a loaded GPU still holds (side-by-side test binaries queue
+    // several) come back first, so the next frame asked for is the reuse, not a race against the readback.
+    let t = std::time::Instant::now();
+    while cx.update(|cx| vp.read(cx).frame_in_flight()) && waiting(t) {
+        cx.update(|cx| view.read(cx).gpu.deliver_frames());
+        draw(cx, window);
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
     let (after, w) = settled_frame(cx, window, &view);
     let reused = cx.update(|cx| vp.read(cx).frames_reused()) - reused;
     assert!(reused > 0, "the cleared frame shown again (none reused)");
