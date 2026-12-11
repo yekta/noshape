@@ -32,14 +32,15 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE 12-11 12:41 (Yekta thread; read narrowly; hand off at 180k)
-P0 (lead, Windows CI par-test, 5 psui tests): fixed in worktree psui-land (branch psui-winci), c6c910ec + fdeede7d, NOT
-landed: full app-core + part-studio-ui libs running on the Mac (task bled8g0c0, script /root/psui-scratch/fullps.sh, ends
-FULLPS-DONE); land.sh from psui-land ALONE as soon as green. Cause: the viewport times a press by when its release is
-handled (long press ≥520 ms selects nothing, a long right hold opens no menu), and the Fillet blame has a 10 s wall cap.
-Fix: test windows (sketch_ui_tests.rs `test_view`, the 3 constructors) set `Viewport::quick_presses` (releases count as
-quick; set_clock ends it; drag starts read the real hold) and `ui.blame_cap` 1 h. Product side: TICKETS
-LATE-RELEASE-LONG-PRESS (P1, OS event times on all 3 platforms).
+## RESUME HERE 12-11 13:47 (Yekta thread; read narrowly; hand off at 180k)
+QUEUED: P0 21fe0f17 (worktree psui-land: test windows' quick releases + uncapped blame; Mac app-core 128 / psui 1144 ok),
+then cp227 36433c13 (worktree psui: a box leaves a one-pick field). Replays waiting on vibex9's slot: units psui-cp227-fix
+(WT=psui, log /root/psui-scratch/replay-cp227fix.log), psui-post1, psui-ue470-2 (log replay-ue470b.log).
+LATE-RELEASE-LONG-PRESS (TICKETS, lead: mine): e9b60289 in worktree psui-press (on the P0): gpui-pre
+`note_mouse_button_time` / `released_hold`, fed by macOS NSEvent.timestamp, Windows GetMessageTime, X11/Wayland time;
+viewport `release_held(button)` uses them (clock fallback; quick_presses still wins). Test
+feel::a_quick_click_handled_late_still_selects. Mac tests ok, macOS + Linux compile clean; the Windows lines are
+uncompiled (cross-check fails in gpui-pre's build script): asked the lead (Windows CI trial vs land and watch).
 cp227 NEXT: cause = a box put another edge into the one-pick Axis of pattern (live keeps it), so the focus restore was
 skipped. Fix df5fea28 in worktree psui (a box leaves a one-pick field; test a_box_leaves_a_one_pick_fields_pick), tests
 on vibex9 (task bltf1la9e, ends CP227T-DONE). Land after the P0, then replay cp227 (DBG worktree psui-dbg can go).
