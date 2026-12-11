@@ -5,14 +5,14 @@ RESUME HERE (12-11 19:26) ORDER (lead): (1) britatap F1 SUPPORT SWITCH (in fligh
  Extrude 1" ours vs "Edge of Extrude 2" live: which feature live credits for an edge a later extrude touches, and why),
  (5) the cross-derivative time-box (quintic Coons; live's pipe faces = quintic Hermite Coons of their boundary data),
  (6) singularities' diffs after Loft 3.
- QUEUED 9f743c18 (worktree core-qw): a conic round's balls skip their Boolean when the direct build declines on a
+ LANDED 9f743c18 (19:45, worktree core-qw): a conic round's balls skip their Boolean when the direct build declines on a
  closed chain: britatap F1 10.2 -> 3.5 s same-host release A/B, 6 conic docs' rows unchanged. Pipe G1 1cd6dd7b queued
  earlier.
  BRITATAP F1 ROOT CAUSE: 2-edge loop between revolved face 5 (Support::Face) and plane 6; near the round's end (x 91-99,
  |y| 0-17) the true ball touches the G1 bridge patches 8/9, ours stayed on face 5's surface past its border -> spring
  line weaves +-90 um, slivers, blend_direct "an invalid solid". Live: 3 blend faces (JgS 1380.6 + Jga/JgW 134.7 mm2),
  8/9 trimmed 2078 -> 2062, face 5 rest 10880 (live.jsonl Fillet 1).
- SWITCH (worktree core-tools, UNCOMMITTED, first build running): Support::off_face (last uv outside the face); in
+ SWITCH (worktree core-tools, UNCOMMITTED; first build + britatap run: .pr.sh s1, output /root/core-scratch/pr-s1.out, vibex9 ~/tmp/core/pr-s1.log; read it first, fix compile errors there): Support::off_face (last uv outside the face); in
  ball_tools' station loop a contact off its face rolls again on a G1 face beside it (onto_beside), the crossing found by
  bisection and its section shared; one loft per support run (Ball::Loft's Runs); ball_tools returns BallSet = (tools,
  conics, each tool's (chain index, faces)); rims per tool; blend_direct accepts a side on a face beside the rim's face
