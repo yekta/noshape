@@ -67,7 +67,7 @@ fn open_assembly(cx: &mut TestAppContext, path: &std::path::Path) -> (AnyWindowH
         let bounds = Bounds { origin: Point::default(), size: size(px(1200.), px(800.)) };
         let mut view = None;
         let (w, _) = gpui_kit::open_window(WindowOptions { window_bounds: Some(WindowBounds::Windowed(bounds)), ..Default::default() }, cx, |window, cx| {
-            let v = cx.new(|cx| AssemblyView::new(doc, tab, gpu, window, cx));
+            let v = cx.new(|cx| test_view(doc, tab, gpu, window, cx));
             view = Some(v.clone());
             v
         })
@@ -79,6 +79,14 @@ fn open_assembly(cx: &mut TestAppContext, path: &std::path::Path) -> (AnyWindowH
     cx.executor().advance_clock(std::time::Duration::from_millis(100));
     cx.run_until_parked();
     (window, view)
+}
+
+/// The assembly of a test window: its presses quick, as the test's events mean them however loaded the runner (Windows
+/// CI par-test: 4 test processes on 4 cores, a software GPU, a release handled late).
+pub(super) fn test_view(doc: Entity<DocModel>, tab: noshape_model::document::TabId, gpu: Gpu, window: &mut gpui_kit::Window, cx: &mut gpui_kit::Context<AssemblyView>) -> AssemblyView {
+    let v = AssemblyView::new(doc, tab, gpu, window, cx);
+    v.viewport.update(cx, |vp, _| vp.quick_presses = true);
+    v
 }
 
 /// The workspace's drawing of an assembly tab: the view, and its front layer (the left dialogs) over it.
@@ -110,7 +118,7 @@ fn open_tab_with_front(cx: &mut TestAppContext, path: &std::path::Path, name: &s
         let bounds = Bounds { origin: Point::default(), size: size(px(1200.), px(800.)) };
         let mut view = None;
         let (w, _) = crate::os_menu::open_window(WindowOptions { window_bounds: Some(WindowBounds::Windowed(bounds)), ..Default::default() }, cx, |window, cx| {
-            let v = cx.new(|cx| AssemblyView::new(doc, tab, gpu, window, cx));
+            let v = cx.new(|cx| test_view(doc, tab, gpu, window, cx));
             let front = v.update(cx, |v, cx| v.front_host(cx).0);
             view = Some(v.clone());
             cx.new(|_| FrontHost { view: v, front })

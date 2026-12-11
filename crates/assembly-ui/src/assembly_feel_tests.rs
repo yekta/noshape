@@ -89,7 +89,7 @@ fn open_tab_from_top(cx: &mut TestAppContext, path: &std::path::Path, tab_name: 
         let bounds = Bounds { origin: Point::default(), size: size(px(1200.), px(800.)) };
         let mut view = None;
         let (w, _) = gpui_kit::open_window(WindowOptions { window_bounds: Some(WindowBounds::Windowed(bounds)), ..Default::default() }, cx, |window, cx| {
-            let v = cx.new(|cx| AssemblyView::new(doc, tab, gpu, window, cx));
+            let v = cx.new(|cx| super::ui_tests::test_view(doc, tab, gpu, window, cx));
             view = Some(v.clone());
             let front: gpui_kit::AnyView = if front { v.update(cx, |v, cx| v.front_host(cx).0) } else { cx.new(|_| gpui_kit::EmptyView).into() };
             cx.new(|_| super::ui_tests::FrontHost { view: v, front })
@@ -3125,8 +3125,12 @@ fn combined_hover_while_editing_an_exploded_view(cx: &mut TestAppContext) {
     assert_eq!(hovered_face(cx, &view).as_deref(), Some("Part 2 <1>"));
     let w = at_window(cx, &view, c);
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(w, Modifiers::default());
+    // (Its triad drawn before the pointer moves on to it, and its pick back, however late a loaded runner has them:
+    // Windows CI par-test.)
+    wait_until(cx, window, &view, |v, _| v.triad.is_some());
     settle(cx, window, &view);
     move_to(cx, window, &view, c + DVec2::new(3.0, 0.0));
+    wait_until(cx, window, &view, |v, _| v.manip_hover.is_some());
     assert!(cx.update(|cx| view.read(cx).manip_hover.is_some()), "the triad at the click takes the hover");
     assert_eq!(face_states(cx, &view, "Part 2 <1>") & (HOVER | SELECTED), SELECTED);
     move_to(cx, window, &view, a);

@@ -82,7 +82,7 @@ fn matrix_at(cx: &mut TestAppContext, path: &std::path::Path, start: &serde_json
         let bounds = Bounds { origin: Point::default(), size: size(px(1200.), px(800.)) };
         let mut view = None;
         let (w, _) = gpui_kit::open_window(WindowOptions { window_bounds: Some(WindowBounds::Windowed(bounds)), ..Default::default() }, cx, |window, cx| {
-            let v = cx.new(|cx| AssemblyView::new(doc, tab, gpu, window, cx));
+            let v = cx.new(|cx| super::ui_tests::test_view(doc, tab, gpu, window, cx));
             view = Some(v.clone());
             let front: gpui_kit::AnyView = cx.new(|_| gpui_kit::EmptyView).into();
             cx.new(|_| super::ui_tests::FrontHost { view: v, front })

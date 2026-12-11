@@ -479,6 +479,8 @@ pub struct Viewport {
     pick_dirty: bool,
     /// Only the hover changed in the pick buffer since the last frame (see `pick_layout_epoch`).
     pick_hover_dirty: bool,
+    /// Instances added or taken out: the next frame redraws the pick buffer, the hover read at the next move.
+    pick_drawn_dirty: bool,
     drag: Drag,
     press_pos: DVec2,
     /// When the press was, and how far the pointer has got from it since (live: a right press orbits from its
@@ -890,6 +892,7 @@ impl Viewport {
             dirty: true,
             pick_dirty: true,
             pick_hover_dirty: false,
+            pick_drawn_dirty: false,
             drag: Drag::None,
             press_pos: DVec2::ZERO,
             press_at: None,
@@ -1016,6 +1019,9 @@ impl Viewport {
         let picked = |s: &Scene, flags: u32| s.states.iter().enumerate().filter(|(_, f)| **f & flags != 0).map(|(i, f)| (i, f & flags)).collect::<Vec<_>>();
         let filter_changed = picked(&scene, NO_PICK) != picked(&self.scene, NO_PICK);
         let hover_changed = picked(&scene, HOVER) != picked(&self.scene, HOVER);
+        // Instances added or taken out (a triad at a click, a glyph) change what the pick buffer holds and its ids: the
+        // pick read round the pointer is stale (Windows CI: a loaded runner's move onto a click's new triad read the face).
+        let drawn_changed = scene.instances.len() != self.scene.instances.len();
         self.scene_bounds = scene.bounds();
         self.scene = scene;
         noshape_render::perf::frame_milestone(self.seq + 1, "scene set");
@@ -1035,6 +1041,8 @@ impl Viewport {
             self.pick_dirty = true;
         } else if hover_changed {
             self.pick_hover_dirty = true;
+        } else if drawn_changed {
+            self.pick_drawn_dirty = true;
         }
         self.request_frame(cx);
     }
@@ -1983,7 +1991,8 @@ impl Viewport {
         let clock = cx.background_executor().now();
         let force_next = interactive && self.frame_timer.draw_start(clock);
         let layout = std::mem::take(&mut self.pick_dirty) | (self.last_submitted_view != Some(view));
-        let pick = layout | std::mem::take(&mut self.pick_hover_dirty);
+        let rehover = layout | std::mem::take(&mut self.pick_hover_dirty);
+        let pick = rehover | std::mem::take(&mut self.pick_drawn_dirty);
         self.last_submitted_view = Some(view);
         if layout {
             self.pick_layout_epoch += 1;
@@ -1991,6 +2000,8 @@ impl Viewport {
         if pick {
             self.pick_epoch += 1;
             self.pick_cache = None;
+        }
+        if rehover {
             self.schedule_hover_refresh(cx);
         }
         let key = (self.reuse_frames && self.reads_back && !interactive && !force_next).then(|| self.frame_key(w, h, &style));
