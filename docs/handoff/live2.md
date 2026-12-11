@@ -4,25 +4,22 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NEXT (state 23:07 UTC; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
-000000. QUEUE (lead 22:5x): gap10 done; Release… done; PIPE-BSURF (2) done; qa MISSING-SEL done. Left: skasm dim/arc retakes,
-   field batch, then promote + land.
-   LANE 4 now: live2-gapf4 (sk1210-spline-h-pairs rerun, committed read fixed) -> live2-dimfield (l24/dimarc/next.sh: waits gapf3+gapf4,
-       then lane.sh 4 dimarc/list = sk1210-arc-mid, sk1210-bk471-dim-a/b/c; then lane.sh 4 dimarc/field-list = the 69 field names;
-       RuntimeMaxSec 4.5 h from 22:52). Outputs rt/out/<name>.json; shots /root/live-scratch/uipshots/<name>-{pre,post,base,arc}.png.
-   SKASM 22:41 (REQUESTS 10218, output live/skasm/dim-arc-1210/): bk471 placements a (4,16) / b (4,50) / c (-10,24): read selection,
-       hover at the place click, dims in skall js; pre vs base pixel diff near the pointer (script, never Read PNGs) = dimension on the
-       pointer?  Old take: picks JFV (x=0) + JFN (x=8.2569) both selected, place click cleared selection, no dim (hover [] there).
-       ARC: sk1210-arc-mid skrest js = each constraint's entities (live s12: HORIZONTAL x2 + MIDPOINT x1; lead thinks no MIDPOINT: check).
-       Then index.md, REQUESTS Done, tell skasm.
-   FIELDS: after dimfield, rerun names absent from run.log; promf.py; commit; land; numbers to lead, fields to psui.
-   GAP10: 33/42 promoted (957444d1c5, QUEUED 7e463358). 9 left out: the row is not in that menu in live (Show dependencies of
-       Extrude 1…, Pocket faces, Create selection…, Select other…, Select, Copy sketch): need another context, not a retake.
-   RELEASE (pro2): done 23:04, setting restored (after false), copy after toggle OK on pro2. Take promoted asm-menu-release-workflows-on
-       (a3b93f4006, queued with 7e463358). Lane 6 units stopped. behaviours.md note added. Main account: NEVER toggle.
-   PIPE-BSURF (2) done 22:46 (core/pipe-bsurf-1210 index "(2)", fs-*.json, script fs-sides.fs via bin/fscap.mjs lane 2); lead relays.
-   QA MISSING-SEL done 22:58 (live/qa/missing-sel-1210): live row stays OK, tooltip "1 missing selection", chip "Missing Edge".
-   lk probe: still to recheck (core1210lk, LOFT_PROFILE_FAILED from the probe itself).
+## NEXT (state 01:22 UTC 12-11; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
+000000. QUEUE: only the FIELD BATCH is left (lead resends the queue after compaction).
+   FIELDS: unit live2-dimfield (lane 4, l24/dimarc/next.sh; RuntimeMaxSec 4.5 h from 22:52 -> ends by 03:22) runs
+       lane.sh 4 l24/dimarc/field-list (69 gapf-* names); 63/69 at 01:22. When inactive: rerun names with no fresh rt/out json
+       (fresh = newer than dimarc/field-list and a "<name> L4" line in rt/run.log) via a new unit (lane.sh 4 <list>);
+       then promf.py (l24/cov1b/promf.py) as for parts 1-2; commit on live2-cov (worktree /root/.motile/worktrees/noshape/776dfea9);
+       land (NOSHAPE_LAND_QUEUE_HOST=vibe2 timeout 900 bash tools/tiers/land.sh); coverage numbers to lead, fields to psui.
+   QUEUED (lead reports): 7e463358 = gap10 33/42 (957444d1c5) + stack; a3b93f4006 Release… take asm-menu-release-workflows-on.
+       gap10's 9 left out: the row isn't in that menu in live (need another context, not a retake).
+   DONE 12-10/11, all told (lead relays to core/qa): PIPE-BSURF (2) 22:46; qa MISSING-SEL 22:58 (live/qa/missing-sel-1210: live row
+       stays OK, tooltip "1 missing selection", chip "Missing Edge"); Release… on pro2 23:04 (restored OFF, lane 6 stopped,
+       behaviours.md); skasm 22:41 dim/arc 23:40 (live/skasm/dim-arc-1210: bk471 = live cancels the place click inside the closed
+       region; arc MIDPOINT = arc centre between its own ends) + spline pairs Done; core LOFT-MID-KNOT 00:20 (live/core/loft-mid-knot-1210:
+       A 0.630832943 seam chord, C 0.642507525 / D 0.622682243 fit no simple rule; probes need WIRE edges: qBodyType(..., WIRE)).
+   Main account: NEVER toggle managed workflows. pro2 only for release captures (creds sourced in the login process only).
+   Later: cf-spur-gear re-time; cleanup rev591 studios + bool scratch doc 1d70931a.
 00000. IN FLIGHT: COVERAGE (lead 12-10). Worktree 776dfea9 branch live2-cov. LANDED 2f11b832.
    QUEUED ac2435eea3 (batches 2-8 + toast retake + text toggles). Committed NOT landed: ccc2be98f6 batch 9 (two-part menu rows,
    Import feature rows, Frame Update linked), 3aed49dd45 fields part 1. Land: NOSHAPE_LAND_QUEUE_HOST=vibe2 timeout 600 bash tools/tiers/land.sh.
