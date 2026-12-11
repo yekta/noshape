@@ -11416,6 +11416,7 @@ pub fn solve_after_constraint(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityI
     level_lines(sk, c, ids);
     level_points(sk, c, ids);
     carry_text_box(sk, c, ids);
+    midpoint_on_anchored_line(sk, c, ids);
     carry_free_line(sk, c, ids);
     mirror_second_line(sk, c, ids);
     let mut light = if centers.is_empty() { what_moves(sk, c, ids) } else { centers };
@@ -11673,6 +11674,46 @@ fn coincident_target(sk: &Sketch, at: DVec2, target: EntityId) -> Option<DVec2> 
         (None, Some(curve)) => Some(curve.closest(at).1),
         _ => None,
     }
+}
+
+/// Midpoint of a line's end and a line held at one end (Coincident with the Origin or a used or fixed point): the end's
+/// line slides whole onto the held line, across it, and the held line's free end moves so the end is its middle (live
+/// cn163-midpoint-end-line s41: (10.19,10.05)-(10.19,30.15) slid down to y 0, (0,0)-(40.2,0) shortened to 20.38).
+fn midpoint_on_anchored_line(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
+    let &[a, b] = ids else { return };
+    if c != ConstraintTool::Midpoint {
+        return;
+    }
+    let (p, l) = if is_point(sk, a) { (a, b) } else { (b, a) };
+    let (Some(Curve2::Line { a: la, b: lb }), Some((ls, le)), Some(at)) = (sk.curve(l), sk.endpoints(l), sk.point(p)) else { return };
+    let held = |e: EntityId| sk.entity(e).is_some_and(|x| x.external) || sk.constraints().any(|k| k.kind == ConstraintKind::Fix { entity: e });
+    let anchored = |q: EntityId| held(q) || sk.constraints().any(|k| matches!(k.kind, ConstraintKind::Coincident { a, b } if (a == q && held(b)) || (b == q && held(a))));
+    let (anchor, free, free_id) = match (anchored(ls), anchored(le)) {
+        (true, false) => (la, lb, le),
+        (false, true) => (lb, la, ls),
+        _ => return,
+    };
+    // The end's own line, tied to nothing else (its Horizontal or Vertical rides along).
+    let Some(own) = sk.entities().filter(|x| x.kind() == EntityKind::Line && !x.external && x.id != l).find_map(|x| sk.endpoints(x.id).filter(|(s, e)| *s == p || *e == p).map(|(s, e)| [x.id, s, e])) else { return };
+    let own_only = sk.constraints().filter(|k| k.kind != ConstraintKind::Midpoint { point: p, curve: l }).all(|k| {
+        let es = k.kind.entities();
+        !es.iter().any(|x| own.contains(x)) || es.iter().all(|x| own.contains(x))
+    });
+    if !own_only || held(p) || sk.entities().any(|x| x.id != own[0] && x.point_refs().iter().any(|q| own[1..].contains(q))) {
+        return;
+    }
+    let dir = (free - anchor).normalize_or_zero();
+    if dir == DVec2::ZERO {
+        return;
+    }
+    let onto = anchor + dir * (at - anchor).dot(dir);
+    let shift = onto - at;
+    for q in [own[1], own[2]] {
+        if let Some(x) = sk.point(q) {
+            let _ = sk.set_point(q, x + shift);
+        }
+    }
+    let _ = sk.set_point(free_id, onto * 2.0 - anchor);
 }
 
 /// A lone free line's end made coincident with what can't move (a used edge, a fixed point), or with another free line's
@@ -18194,6 +18235,32 @@ mod tests {
             for (l, want) in [(level, want_level), (slant, want_slant)] {
                 let Some(Curve2::Line { a, b }) = sk.curve(l) else { panic!() };
                 assert!((a - mm(want[0], want[1])).length() < 0.02e-3 && (b - mm(want[2], want[3])).length() < 0.02e-3, "{c:?} {point_first}: {a} {b}, live {want:?}");
+            }
+        }
+    }
+
+    /// Live cn163-midpoint-end-line s41: a Vertical line's end and the level line drawn from the Origin, made Midpoint (in
+    /// either pick order): the vertical line slides down whole onto it, the level line shortens from its free end.
+    #[test]
+    fn a_midpoint_on_a_line_held_at_the_origin_shortens_it_and_slides_the_end_on() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        for point_first in [true, false] {
+            let mut sk = Sketch::new();
+            let origin = sk.add_point(mm(0., 0.));
+            sk.set_external(origin, true).unwrap();
+            let level = sk.add_line(mm(0., 0.), mm(40.2033, 0.));
+            let start = sk.endpoints(level).unwrap().0;
+            sk.add_constraint(ConstraintKind::Coincident { a: start, b: origin }).unwrap();
+            sk.add_constraint(ConstraintKind::Horizontal { a: level, b: None }).unwrap();
+            let up = sk.add_line(mm(10.1885, 10.0508), mm(10.1885, 30.1525));
+            sk.add_constraint(ConstraintKind::Vertical { a: up, b: None }).unwrap();
+            let p = sk.endpoints(up).unwrap().0;
+            let ids = if point_first { [p, level] } else { [level, p] };
+            assert_eq!(apply_constraint(&mut sk, ConstraintTool::Midpoint, &ids), Ok(1));
+            assert!(solve_after_constraint(&mut sk, ConstraintTool::Midpoint, &ids));
+            for (l, want) in [(level, [0., 0., 20.377, 0.]), (up, [10.1885, 0., 10.1885, 20.1017])] {
+                let Some(Curve2::Line { a, b }) = sk.curve(l) else { panic!() };
+                assert!((a - mm(want[0], want[1])).length() < 0.02e-3 && (b - mm(want[2], want[3])).length() < 0.02e-3, "{point_first}: {a} {b}, live {want:?}");
             }
         }
     }
