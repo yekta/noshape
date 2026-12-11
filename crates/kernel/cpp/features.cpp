@@ -16603,6 +16603,8 @@ struct HeldSide
       ++i;
     const double x = (t - t0[i]) / (t0[i + 1] - t0[i]), a = cs[i].FirstParameter(), b = cs[i].LastParameter();
     w              = rev[i] ? b - x * (b - a) : a + x * (b - a);
+    if (!g2)
+      return i;
     GCPnts_AbscissaPoint ap(cs[i], (rev[i] ? -x : x) * len[i], rev[i] ? b : a);
     if (ap.IsDone())
       w = ap.Parameter();
@@ -16621,7 +16623,7 @@ struct HeldSide
     gp_Pnt       p;
     gp_Vec       v;
     cs[i].D1(w, p, v);
-    const double span = len[i] / std::max(1e-12, v.Magnitude()) / (t0[i + 1] - t0[i]);
+    const double span = (g2 ? len[i] / std::max(1e-12, v.Magnitude()) : cs[i].LastParameter() - cs[i].FirstParameter()) / (t0[i + 1] - t0[i]);
     return v * ((rev[i] != flip) ? -span : span);
   }
   // keep with its part along the support's normal at t replaced by the normal acceleration of a curve on the support
@@ -16818,8 +16820,8 @@ OpOut op_coons_held(const OcShapeList& edges, rust::Slice<const uint32_t> counts
 {
   // Boundary surface of two U and two V profiles with sides held to faces: Coons' patch blended by cubic Hermite
   // across the held sides, their cross-boundary derivative continuing the support square to the side, its length the
-  // row's magnitude times the distance across the patch; linear across a direction where neither side is held. The
-  // sides run by arc length.
+  // row's magnitude times the distance across the patch; linear across a direction where neither side is held. Each
+  // edge of a side runs by its own parameter, one held in curvature by arc length (live's pipe Top and bridging).
   if (counts.size() != 4 || magnitudes.size() != 4 || supports.items.size() != edges.items.size() ||
       curvature.size() != edges.items.size())
     fail_invalid("a held Coons patch needs four sides, their supports and magnitudes");

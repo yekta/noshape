@@ -629,6 +629,34 @@ fn a_coons_side_held_in_curvature_bends_as_its_support() {
     assert!((g1 - 1.81).abs() < 0.05, "held tangent: {g1} x the cylinder's");
 }
 
+/// A Boundary surface side runs by its curves' own parameters unless it is held in curvature (live's pipe "Boundary
+/// surface - Top" 536.16 mm², ours 539.86 by arc length): a flat patch continuing a box's top face tangent, one free side
+/// a straight cubic whose parameter runs unevenly (half way at 23.75 % of its length), meets the opposite straight side
+/// at its middle by parameter, not by length. T1.
+#[test]
+fn a_coons_side_runs_by_its_own_parameter_unless_held_in_curvature() {
+    let mm = |x: f64, y: f64, z: f64| DVec3::new(x, y, z) * 1e-3;
+    let block = make_box_corners(mm(0.0, 0.0, 0.0), mm(40.0, 40.0, 10.0)).unwrap();
+    let top = block.faces().into_iter().find(|f| f.is_planar() && f.project_point(mm(20.0, 20.0, 10.0)).is_ok_and(|p| p.point.distance(mm(20.0, 20.0, 10.0)) < 1e-9)).unwrap();
+    let edge = top.edges().into_iter().find(|e| e.endpoints().is_ok_and(|(a, b)| (a.y - 0.04).abs() < 1e-9 && (b.y - 0.04).abs() < 1e-9)).unwrap();
+    let uneven = make_bspline(&[mm(0.0, 40.0, 10.0), mm(0.0, 44.0, 10.0), mm(0.0, 48.0, 10.0), mm(0.0, 80.0, 10.0)], None, &[0.0, 1.0], &[4, 4], 3, false).unwrap();
+    let free = |e: Shape| FillEdge { edge: e, support: None, continuity: Continuity::Position };
+    let held = FillEdge { edge, support: Some(top), continuity: Continuity::Tangent };
+    let sides = [vec![held], vec![free(make_line(mm(0.0, 80.0, 10.0), mm(40.0, 80.0, 10.0)).unwrap())], vec![free(uneven)], vec![free(make_line(mm(40.0, 40.0, 10.0), mm(40.0, 80.0, 10.0)).unwrap())]];
+    let patch = coons_surface_held(&sides, [1.0; 4]).unwrap().shape;
+    let f = patch.faces()[0].clone();
+    let uv = |p: DVec3| {
+        let q = f.project_point(p).unwrap();
+        DVec2::new(q.u, q.v)
+    };
+    // Across the patch, from the held side to the far one.
+    let (near, far) = (uv(mm(0.0, 40.0, 10.0)), uv(mm(0.0, 80.0, 10.0)));
+    let across = |p: DVec3| (uv(p) - near).dot(far - near) / (far - near).length_squared();
+    let (by_parameter, other) = (across(mm(0.0, 49.5, 10.0)), across(mm(40.0, 60.0, 10.0)));
+    assert!((by_parameter - other).abs() < 1e-6, "the uneven side's middle by parameter at {by_parameter}, the straight side's middle at {other}");
+    assert!((area(&patch) * 1e6 - 1600.0).abs() < 1e-3, "{}", area(&patch) * 1e6);
+}
+
 /// A four-sided G0 fill with two opposite straight sides is its Coons patch, the ruled surface between the other two, as
 /// live's (live/core/fill-algo-1210): A, a twisted quad of lines, the bilinear z = 40 uv (10514.989 mm²); B, its y 0 side
 /// an arc through (50, 0, 30), ruled from the arc to the opposite line (11112.281 mm², live's arc a 16-span cubic). T1.
