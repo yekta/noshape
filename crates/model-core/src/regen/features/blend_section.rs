@@ -2188,8 +2188,9 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                     eprintln!("section blend: direct build declined: {:?}", other.map(|r| (r.shape.is_valid(), r.shape.count(ShapeType::Solid))).map_err(|e| e.to_string()));
                 }
                 // (A rolling ball's sides only approximate its curved faces: a boolean by them leaves slivers. Run on past a
-                // free end, they're trimmed below and built directly again.)
-                if ball && !matches!(spec.section, Section::Conic(_)) && !free_end && !all_closed {
+                // free end, they're trimmed below and built directly again. A conic round's too: its sections by the faces'
+                // tangents follow (c2-surf-workshop-britatap's Fillet 1: the balls' Boolean failed after 7 s).)
+                if ball && !free_end && !all_closed {
                     return Err(fail("the rolling balls' direct build declined"));
                 }
             }
