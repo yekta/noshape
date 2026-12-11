@@ -1,0 +1,82 @@
+{
+ "name": "fields-analysis-reflection-3",
+ "about": "block-fillet: as analysis-reflection to step 3 (Reflection analysis open), then click Blur environment, Lock environment, Show edges; Escape",
+ "area": "part-studio",
+ "source": "live2 12-10 coverage gaps: dialog fields (prefix from analysis-reflection)",
+ "start": "block-fillet",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Show analysis tools"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Reflection analysis…"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Blur environment"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Lock environment"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Show edges"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "fields"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  }
+ ]
+}

@@ -1,0 +1,4430 @@
+{
+ "scenario": "fields-analysis-flatten-3",
+ "recorded": "2026-12-10T23:43:46.482Z",
+ "app": {
+  "name": "live",
+  "version": "web runtime 0adacf98979b8345c542",
+  "platform": "linux (Chrome over CDP, software GL)",
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-08.10"
+ },
+ "live": {
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "96663039d748842f7c25efc6",
+  "element": "faa288f56cbce412492bf56b",
+  "start": "block-fillet",
+  "startElement": "667063edb7d9b66de52d33a0",
+  "runner": "live2 .nstate-uip-4.json"
+ },
+ "start": {
+  "focus": {
+   "kind": "none"
+  },
+  "dialog": null,
+  "dialogs": [],
+  "panels": null,
+  "list": null,
+  "selection": {
+   "count": 0,
+   "items": []
+  },
+  "features": {
+   "rows": [
+    {
+     "name": "Sketch 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": true,
+     "cls": "ns-list-item-hidden"
+    },
+    {
+     "name": "Extrude 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    },
+    {
+     "name": "Fillet 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    }
+   ],
+   "rollbackAfter": "Fillet 1"
+  },
+  "parts": [
+   "Part 1"
+  ],
+  "partsHeading": "Parts (1)",
+  "undo": {
+   "undo": false,
+   "redo": false
+  },
+  "message": null,
+  "tooltip": null,
+  "sketch": null,
+  "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    0,
+    0,
+    0
+   ],
+   "eye_mm": [
+    67.5,
+    -116.913,
+    77.942
+   ],
+   "width_mm": 460.686,
+   "height_mm": 243.974,
+   "mmPerPixel": 0.275365,
+   "orthographic": true
+  },
+  "measure": null
+ },
+ "steps": [
+  {
+   "step": 1,
+   "do": {
+    "do": "click",
+    "on": {
+     "face": [
+      20,
+      15,
+      10
+     ]
+    }
+   },
+   "ok": true,
+   "ti": 33343,
+   "tmove": 33466,
+   "moves": 2,
+   "hover": [
+    "JIK"
+   ],
+   "tdown": 35803,
+   "at": [
+    1173,
+    482
+   ],
+   "atExact": [
+    1172.6367136732551,
+    482.12007918094974
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Area",
+       "value": "1120.000",
+       "units": "mm2"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 37976,
+   "te": 37976
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "Show analysis tools"
+    }
+   },
+   "ok": true,
+   "ti": 37976,
+   "tmove": 38054,
+   "moves": 2,
+   "tdown": 40732,
+   "at": [
+    1864,
+    947
+   ],
+   "atExact": [
+    1864,
+    947
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Curve/surface analysis…",
+      "Deviation analysis…",
+      "Connection analysis…",
+      "Dihedral analysis…",
+      "Interference detection…",
+      "Zebra stripes…",
+      "Reflection analysis…",
+      "Curvature color map",
+      "Draft analysis…",
+      "Thickness analysis…",
+      "Flatten surfaces…"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Area",
+       "value": "1120.000",
+       "units": "mm2"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 42961,
+   "te": 42962
+  },
+  {
+   "step": 3,
+   "do": {
+    "do": "click",
+    "on": {
+     "menu": "Flatten surfaces…"
+    }
+   },
+   "ok": true,
+   "ti": 42962,
+   "tmove": 43046,
+   "moves": 3,
+   "tdown": 44239,
+   "at": [
+    1801,
+    920
+   ],
+   "atExact": [
+    1800.5,
+    920
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Flatten surfaces",
+     "text": [
+      "Faces to flatten",
+      "Face of Extrude 1",
+      "×",
+      "Rip edges",
+      "[ ] Show facets",
+      "Show facets",
+      "[x] Show edges",
+      "Show edges",
+      "[ ] Show checkerboard",
+      "Show checkerboard",
+      "[ ] Show distortion",
+      "Show distortion",
+      "[x] Show flattened",
+      "Show flattened",
+      "Origin",
+      "Flattened position (mate connector)",
+      "Flattened offset",
+      "0 mm",
+      "Flattened angle",
+      "0 deg",
+      "[ ] Show export controls",
+      "Show export controls",
+      "Flatten"
+     ],
+     "fields": [
+      {
+       "label": "Show facets",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Show edges",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Show checkerboard",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Show distortion",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Show flattened",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Flattened offset",
+       "kind": "input",
+       "value": "0 mm"
+      },
+      {
+       "label": "Flattened angle",
+       "kind": "input",
+       "value": "0 deg"
+      },
+      {
+       "label": "Show export controls",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "analyse-flatten-view",
+      "title": "Flatten surfaces",
+      "text": "Flatten surfaces / Faces to flatten / Face of Extrude 1 / × / Rip edges / Show facets / Show edges / Show checkerboard / Show distortion / Show flattened / Origin / Flattened position (mate connector) / Flattened offset / Flattened angle / Show export controls / Flatten",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "0 mm"
+       },
+       {
+        "placeholder": null,
+        "value": "0 deg"
+       },
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Area",
+       "value": "1120.000",
+       "units": "mm2"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 46579,
+   "te": 46579
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 46579,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Flatten surfaces",
+     "text": [
+      "Faces to flatten",
+      "Face of Extrude 1",
+      "×",
+      "Rip edges",
+      "[ ] Show facets",
+      "Show facets",
+      "[x] Show edges",
+      "Show edges",
+      "[ ] Show checkerboard",
+      "Show checkerboard",
+      "[ ] Show distortion",
+      "Show distortion",
+      "[x] Show flattened",
+      "Show flattened",
+      "Origin",
+      "Flattened position (mate connector)",
+      "Flattened offset",
+      "0 mm",
+      "Flattened angle",
+      "0 deg",
+      "[ ] Show export controls",
+      "Show export controls",
+      "Flatten"
+     ],
+     "fields": [
+      {
+       "label": "Show facets",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Show edges",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Show checkerboard",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Show distortion",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Show flattened",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Flattened offset",
+       "kind": "input",
+       "value": "0 mm"
+      },
+      {
+       "label": "Flattened angle",
+       "kind": "input",
+       "value": "0 deg"
+      },
+      {
+       "label": "Show export controls",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "analyse-flatten-view",
+      "title": "Flatten surfaces",
+      "text": "Flatten surfaces / Faces to flatten / Face of Extrude 1 / × / Rip edges / Show facets / Show edges / Show checkerboard / Show distortion / Show flattened / Origin / Flattened position (mate connector) / Flattened offset / Flattened angle / Show export controls / Flatten",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "0 mm"
+       },
+       {
+        "placeholder": null,
+        "value": "0 deg"
+       },
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Area",
+       "value": "1120.000",
+       "units": "mm2"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 49565,
+   "te": 49565
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "click",
+    "on": {
+     "checkbox": "Show checkerboard"
+    }
+   },
+   "ok": true,
+   "ti": 58994,
+   "tmove": 59067,
+   "moves": 2,
+   "tdown": 62727,
+   "at": [
+    246,
+    260
+   ],
+   "atExact": [
+    246,
+    259.9375
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": "Show checkerboard",
+     "text": "on",
+     "selection": [
+      null,
+      null
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Flatten surfaces",
+     "text": [
+      "Faces to flatten",
+      "Face of Extrude 1",
+      "×",
+      "Rip edges",
+      "[ ] Show facets",
+      "Show facets",
+      "[x] Show edges",
+      "Show edges",
+      "[x] Show checkerboard",
+      "Show checkerboard",
+      "Checkerboard scale",
+      "10",
+      "[ ] Show distortion",
+      "Show distortion",
+      "[x] Show flattened",
+      "Show flattened",
+      "Origin",
+      "Flattened position (mate connector)",
+      "Flattened offset",
+      "0 mm",
+      "Flattened angle",
+      "0 deg",
+      "[ ] Show export controls",
+      "Show export controls",
+      "Flatten"
+     ],
+     "fields": [
+      {
+       "label": "Show facets",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Show edges",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Show checkerboard",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Checkerboard scale",
+       "kind": "input",
+       "value": "10"
+      },
+      {
+       "label": "Show distortion",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Show flattened",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Flattened offset",
+       "kind": "input",
+       "value": "0 mm"
+      },
+      {
+       "label": "Flattened angle",
+       "kind": "input",
+       "value": "0 deg"
+      },
+      {
+       "label": "Show export controls",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "analyse-flatten-view",
+      "title": "Flatten surfaces",
+      "text": "Flatten surfaces / Faces to flatten / Face of Extrude 1 / × / Rip edges / Show facets / Show edges / Show checkerboard / Checkerboard scale / Show distortion / Show flattened / Origin / Flattened position (mate connector) / Flattened offset / Flattened angle / Show export controls / Flatten",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "10"
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "0 mm"
+       },
+       {
+        "placeholder": null,
+        "value": "0 deg"
+       },
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Area",
+       "value": "1120.000",
+       "units": "mm2"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 64832,
+   "te": 64832
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700
+   },
+   "ok": true,
+   "ti": 64832,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": "Show checkerboard",
+     "text": "on",
+     "selection": [
+      null,
+      null
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Flatten surfaces",
+     "text": [
+      "Faces to flatten",
+      "Face of Extrude 1",
+      "×",
+      "Rip edges",
+      "[ ] Show facets",
+      "Show facets",
+      "[x] Show edges",
+      "Show edges",
+      "[x] Show checkerboard",
+      "Show checkerboard",
+      "Checkerboard scale",
+      "10",
+      "[ ] Show distortion",
+      "Show distortion",
+      "[x] Show flattened",
+      "Show flattened",
+      "Origin",
+      "Flattened position (mate connector)",
+      "Flattened offset",
+      "0 mm",
+      "Flattened angle",
+      "0 deg",
+      "[ ] Show export controls",
+      "Show export controls",
+      "Flatten"
+     ],
+     "fields": [
+      {
+       "label": "Show facets",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Show edges",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Show checkerboard",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Checkerboard scale",
+       "kind": "input",
+       "value": "10"
+      },
+      {
+       "label": "Show distortion",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Show flattened",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Flattened offset",
+       "kind": "input",
+       "value": "0 mm"
+      },
+      {
+       "label": "Flattened angle",
+       "kind": "input",
+       "value": "0 deg"
+      },
+      {
+       "label": "Show export controls",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "analyse-flatten-view",
+      "title": "Flatten surfaces",
+      "text": "Flatten surfaces / Faces to flatten / Face of Extrude 1 / × / Rip edges / Show facets / Show edges / Show checkerboard / Checkerboard scale / Show distortion / Show flattened / Origin / Flattened position (mate connector) / Flattened offset / Flattened angle / Show export controls / Flatten",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "10"
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "0 mm"
+       },
+       {
+        "placeholder": null,
+        "value": "0 deg"
+       },
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Area",
+       "value": "1120.000",
+       "units": "mm2"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 67523,
+   "te": 67523
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "click",
+    "on": {
+     "checkbox": "Show distortion"
+    }
+   },
+   "ok": true,
+   "ti": 67523,
+   "tmove": 67587,
+   "moves": 2,
+   "tdown": 68117,
+   "at": [
+    246,
+    313
+   ],
+   "atExact": [
+    246,
+    313.25
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": "Show distortion",
+     "text": "on",
+     "selection": [
+      null,
+      null
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Flatten surfaces",
+     "text": [
+      "Faces to flatten",
+      "Face of Extrude 1",
+      "×",
+      "Rip edges",
+      "[ ] Show facets",
+      "Show facets",
+      "[x] Show edges",
+      "Show edges",
+      "[x] Show checkerboard",
+      "Show checkerboard",
+      "Checkerboard scale",
+      "10",
+      "[x] Show distortion",
+      "Show distortion",
+      "Distortion scale",
+      "1",
+      "[x] Show flattened",
+      "Show flattened",
+      "Origin",
+      "Flattened position (mate connector)",
+      "Flattened offset",
+      "0 mm",
+      "Flattened angle",
+      "0 deg",
+      "[ ] Show export controls",
+      "Show export controls",
+      "Flatten"
+     ],
+     "fields": [
+      {
+       "label": "Show facets",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Show edges",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Show checkerboard",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Checkerboard scale",
+       "kind": "input",
+       "value": "10"
+      },
+      {
+       "label": "Show distortion",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Distortion scale",
+       "kind": "input",
+       "value": "1"
+      },
+      {
+       "label": "Show flattened",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Flattened offset",
+       "kind": "input",
+       "value": "0 mm"
+      },
+      {
+       "label": "Flattened angle",
+       "kind": "input",
+       "value": "0 deg"
+      },
+      {
+       "label": "Show export controls",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "analyse-flatten-view",
+      "title": "Flatten surfaces",
+      "text": "Flatten surfaces / Faces to flatten / Face of Extrude 1 / × / Rip edges / Show facets / Show edges / Show checkerboard / Checkerboard scale / Show distortion / Distortion scale / Show flattened / Origin / Flattened position (mate connector) / Flattened offset / Flattened angle / Show export controls / Flatten",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "10"
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "1"
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "0 mm"
+       },
+       {
+        "placeholder": null,
+        "value": "0 deg"
+       },
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Area",
+       "value": "1120.000",
+       "units": "mm2"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 70221,
+   "te": 70221
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700
+   },
+   "ok": true,
+   "ti": 70221,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": "Show distortion",
+     "text": "on",
+     "selection": [
+      null,
+      null
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Flatten surfaces",
+     "text": [
+      "Faces to flatten",
+      "Face of Extrude 1",
+      "×",
+      "Rip edges",
+      "[ ] Show facets",
+      "Show facets",
+      "[x] Show edges",
+      "Show edges",
+      "[x] Show checkerboard",
+      "Show checkerboard",
+      "Checkerboard scale",
+      "10",
+      "[x] Show distortion",
+      "Show distortion",
+      "Distortion scale",
+      "1",
+      "[x] Show flattened",
+      "Show flattened",
+      "Origin",
+      "Flattened position (mate connector)",
+      "Flattened offset",
+      "0 mm",
+      "Flattened angle",
+      "0 deg",
+      "[ ] Show export controls",
+      "Show export controls",
+      "Flatten"
+     ],
+     "fields": [
+      {
+       "label": "Show facets",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Show edges",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Show checkerboard",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Checkerboard scale",
+       "kind": "input",
+       "value": "10"
+      },
+      {
+       "label": "Show distortion",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Distortion scale",
+       "kind": "input",
+       "value": "1"
+      },
+      {
+       "label": "Show flattened",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Flattened offset",
+       "kind": "input",
+       "value": "0 mm"
+      },
+      {
+       "label": "Flattened angle",
+       "kind": "input",
+       "value": "0 deg"
+      },
+      {
+       "label": "Show export controls",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "analyse-flatten-view",
+      "title": "Flatten surfaces",
+      "text": "Flatten surfaces / Faces to flatten / Face of Extrude 1 / × / Rip edges / Show facets / Show edges / Show checkerboard / Checkerboard scale / Show distortion / Distortion scale / Show flattened / Origin / Flattened position (mate connector) / Flattened offset / Flattened angle / Show export controls / Flatten",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "10"
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "1"
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "0 mm"
+       },
+       {
+        "placeholder": null,
+        "value": "0 deg"
+       },
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Area",
+       "value": "1120.000",
+       "units": "mm2"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 72851,
+   "te": 72851
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "click",
+    "on": {
+     "checkbox": "Show edges"
+    }
+   },
+   "ok": true,
+   "ti": 72851,
+   "tmove": 72918,
+   "moves": 2,
+   "tdown": 73593,
+   "at": [
+    246,
+    233
+   ],
+   "atExact": [
+    246,
+    232.625
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": "Show edges",
+     "text": "on",
+     "selection": [
+      null,
+      null
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Flatten surfaces",
+     "text": [
+      "Faces to flatten",
+      "Face of Extrude 1",
+      "×",
+      "Rip edges",
+      "[ ] Show facets",
+      "Show facets",
+      "[ ] Show edges",
+      "Show edges",
+      "[x] Show checkerboard",
+      "Show checkerboard",
+      "Checkerboard scale",
+      "10",
+      "[x] Show distortion",
+      "Show distortion",
+      "Distortion scale",
+      "1",
+      "[x] Show flattened",
+      "Show flattened",
+      "Origin",
+      "Flattened position (mate connector)",
+      "Flattened offset",
+      "0 mm",
+      "Flattened angle",
+      "0 deg",
+      "[ ] Show export controls",
+      "Show export controls",
+      "Flatten"
+     ],
+     "fields": [
+      {
+       "label": "Show facets",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Show edges",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Show checkerboard",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Checkerboard scale",
+       "kind": "input",
+       "value": "10"
+      },
+      {
+       "label": "Show distortion",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Distortion scale",
+       "kind": "input",
+       "value": "1"
+      },
+      {
+       "label": "Show flattened",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Flattened offset",
+       "kind": "input",
+       "value": "0 mm"
+      },
+      {
+       "label": "Flattened angle",
+       "kind": "input",
+       "value": "0 deg"
+      },
+      {
+       "label": "Show export controls",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "analyse-flatten-view",
+      "title": "Flatten surfaces",
+      "text": "Flatten surfaces / Faces to flatten / Face of Extrude 1 / × / Rip edges / Show facets / Show edges / Show checkerboard / Checkerboard scale / Show distortion / Distortion scale / Show flattened / Origin / Flattened position (mate connector) / Flattened offset / Flattened angle / Show export controls / Flatten",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "10"
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "1"
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "0 mm"
+       },
+       {
+        "placeholder": null,
+        "value": "0 deg"
+       },
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Area",
+       "value": "1120.000",
+       "units": "mm2"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 75663,
+   "te": 75663
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700
+   },
+   "ok": true,
+   "ti": 75663,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": "Show edges",
+     "text": "on",
+     "selection": [
+      null,
+      null
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Flatten surfaces",
+     "text": [
+      "Faces to flatten",
+      "Face of Extrude 1",
+      "×",
+      "Rip edges",
+      "[ ] Show facets",
+      "Show facets",
+      "[ ] Show edges",
+      "Show edges",
+      "[x] Show checkerboard",
+      "Show checkerboard",
+      "Checkerboard scale",
+      "10",
+      "[x] Show distortion",
+      "Show distortion",
+      "Distortion scale",
+      "1",
+      "[x] Show flattened",
+      "Show flattened",
+      "Origin",
+      "Flattened position (mate connector)",
+      "Flattened offset",
+      "0 mm",
+      "Flattened angle",
+      "0 deg",
+      "[ ] Show export controls",
+      "Show export controls",
+      "Flatten"
+     ],
+     "fields": [
+      {
+       "label": "Show facets",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Show edges",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Show checkerboard",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Checkerboard scale",
+       "kind": "input",
+       "value": "10"
+      },
+      {
+       "label": "Show distortion",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Distortion scale",
+       "kind": "input",
+       "value": "1"
+      },
+      {
+       "label": "Show flattened",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Flattened offset",
+       "kind": "input",
+       "value": "0 mm"
+      },
+      {
+       "label": "Flattened angle",
+       "kind": "input",
+       "value": "0 deg"
+      },
+      {
+       "label": "Show export controls",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "analyse-flatten-view",
+      "title": "Flatten surfaces",
+      "text": "Flatten surfaces / Faces to flatten / Face of Extrude 1 / × / Rip edges / Show facets / Show edges / Show checkerboard / Checkerboard scale / Show distortion / Distortion scale / Show flattened / Origin / Flattened position (mate connector) / Flattened offset / Flattened angle / Show export controls / Flatten",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "10"
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "1"
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "0 mm"
+       },
+       {
+        "placeholder": null,
+        "value": "0 deg"
+       },
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Area",
+       "value": "1120.000",
+       "units": "mm2"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 78318,
+   "te": 78318
+  },
+  {
+   "step": 11,
+   "do": {
+    "do": "click",
+    "on": {
+     "checkbox": "Show export controls"
+    }
+   },
+   "ok": true,
+   "ti": 78318,
+   "tmove": 78367,
+   "moves": 2,
+   "tdown": 79695,
+   "at": [
+    246,
+    514
+   ],
+   "atExact": [
+    246,
+    513.53125
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": "Show export controls",
+     "text": "on",
+     "selection": [
+      null,
+      null
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Flatten surfaces",
+     "text": [
+      "Faces to flatten",
+      "Face of Extrude 1",
+      "×",
+      "Rip edges",
+      "[ ] Show facets",
+      "Show facets",
+      "[ ] Show edges",
+      "Show edges",
+      "[x] Show checkerboard",
+      "Show checkerboard",
+      "Checkerboard scale",
+      "10",
+      "[x] Show distortion",
+      "Show distortion",
+      "Distortion scale",
+      "1",
+      "[x] Show flattened",
+      "Show flattened",
+      "Origin",
+      "Flattened position (mate connector)",
+      "Flattened offset",
+      "0 mm",
+      "Flattened angle",
+      "0 deg",
+      "[x] Show export controls",
+      "Show export controls",
+      "Export format",
+      "PARASOLID",
+      "[ ] Export inner edges",
+      "Export inner edges"
+     ],
+     "fields": [
+      {
+       "label": "Show facets",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Show edges",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Show checkerboard",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Checkerboard scale",
+       "kind": "input",
+       "value": "10"
+      },
+      {
+       "label": "Show distortion",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Distortion scale",
+       "kind": "input",
+       "value": "1"
+      },
+      {
+       "label": "Show flattened",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Flattened offset",
+       "kind": "input",
+       "value": "0 mm"
+      },
+      {
+       "label": "Flattened angle",
+       "kind": "input",
+       "value": "0 deg"
+      },
+      {
+       "label": "Show export controls",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "PARASOLID",
+       "kind": "input",
+       "value": ""
+      },
+      {
+       "label": "Export inner edges",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "analyse-flatten-view",
+      "title": "Flatten surfaces",
+      "text": "Flatten surfaces / Faces to flatten / Face of Extrude 1 / × / Rip edges / Show facets / Show edges / Show checkerboard / Checkerboard scale / Show distortion / Distortion scale / Show flattened / Origin / Flattened position (mate connector) / Flattened offset / Flattened angle / Show export controls / Export format / PARASOLID / Export inner edges / Flatten Export",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "10"
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "1"
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "0 mm"
+       },
+       {
+        "placeholder": null,
+        "value": "0 deg"
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": ""
+       },
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Area",
+       "value": "1120.000",
+       "units": "mm2"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 81815,
+   "te": 81815
+  },
+  {
+   "step": 12,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700
+   },
+   "ok": true,
+   "ti": 81815,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": "Show export controls",
+     "text": "on",
+     "selection": [
+      null,
+      null
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Flatten surfaces",
+     "text": [
+      "Faces to flatten",
+      "Face of Extrude 1",
+      "×",
+      "Rip edges",
+      "[ ] Show facets",
+      "Show facets",
+      "[ ] Show edges",
+      "Show edges",
+      "[x] Show checkerboard",
+      "Show checkerboard",
+      "Checkerboard scale",
+      "10",
+      "[x] Show distortion",
+      "Show distortion",
+      "Distortion scale",
+      "1",
+      "[x] Show flattened",
+      "Show flattened",
+      "Origin",
+      "Flattened position (mate connector)",
+      "Flattened offset",
+      "0 mm",
+      "Flattened angle",
+      "0 deg",
+      "[x] Show export controls",
+      "Show export controls",
+      "Export format",
+      "PARASOLID",
+      "[ ] Export inner edges",
+      "Export inner edges"
+     ],
+     "fields": [
+      {
+       "label": "Show facets",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Show edges",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Show checkerboard",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Checkerboard scale",
+       "kind": "input",
+       "value": "10"
+      },
+      {
+       "label": "Show distortion",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Distortion scale",
+       "kind": "input",
+       "value": "1"
+      },
+      {
+       "label": "Show flattened",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Flattened offset",
+       "kind": "input",
+       "value": "0 mm"
+      },
+      {
+       "label": "Flattened angle",
+       "kind": "input",
+       "value": "0 deg"
+      },
+      {
+       "label": "Show export controls",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "PARASOLID",
+       "kind": "input",
+       "value": ""
+      },
+      {
+       "label": "Export inner edges",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "analyse-flatten-view",
+      "title": "Flatten surfaces",
+      "text": "Flatten surfaces / Faces to flatten / Face of Extrude 1 / × / Rip edges / Show facets / Show edges / Show checkerboard / Checkerboard scale / Show distortion / Distortion scale / Show flattened / Origin / Flattened position (mate connector) / Flattened offset / Flattened angle / Show export controls / Export format / PARASOLID / Export inner edges / Flatten Export",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "10"
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "1"
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "0 mm"
+       },
+       {
+        "placeholder": null,
+        "value": "0 deg"
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": ""
+       },
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Area",
+       "value": "1120.000",
+       "units": "mm2"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 84509,
+   "te": 84509
+  },
+  {
+   "step": 13,
+   "do": {
+    "do": "click",
+    "on": {
+     "checkbox": "Show facets"
+    }
+   },
+   "ok": true,
+   "ti": 84509,
+   "tmove": 84565,
+   "moves": 2,
+   "tdown": 86247,
+   "at": [
+    246,
+    205
+   ],
+   "atExact": [
+    246,
+    205.3125
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": "Show facets",
+     "text": "on",
+     "selection": [
+      null,
+      null
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Flatten surfaces",
+     "text": [
+      "Faces to flatten",
+      "Face of Extrude 1",
+      "×",
+      "Rip edges",
+      "[x] Show facets",
+      "Show facets",
+      "[ ] Show edges",
+      "Show edges",
+      "[x] Show checkerboard",
+      "Show checkerboard",
+      "Checkerboard scale",
+      "10",
+      "[x] Show distortion",
+      "Show distortion",
+      "Distortion scale",
+      "1",
+      "[x] Show flattened",
+      "Show flattened",
+      "Origin",
+      "Flattened position (mate connector)",
+      "Flattened offset",
+      "0 mm",
+      "Flattened angle",
+      "0 deg",
+      "[x] Show export controls",
+      "Show export controls",
+      "Export format",
+      "PARASOLID",
+      "[ ] Export inner edges",
+      "Export inner edges"
+     ],
+     "fields": [
+      {
+       "label": "Show facets",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Show edges",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Show checkerboard",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Checkerboard scale",
+       "kind": "input",
+       "value": "10"
+      },
+      {
+       "label": "Show distortion",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Distortion scale",
+       "kind": "input",
+       "value": "1"
+      },
+      {
+       "label": "Show flattened",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Flattened offset",
+       "kind": "input",
+       "value": "0 mm"
+      },
+      {
+       "label": "Flattened angle",
+       "kind": "input",
+       "value": "0 deg"
+      },
+      {
+       "label": "Show export controls",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "PARASOLID",
+       "kind": "input",
+       "value": ""
+      },
+      {
+       "label": "Export inner edges",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "analyse-flatten-view",
+      "title": "Flatten surfaces",
+      "text": "Flatten surfaces / Faces to flatten / Face of Extrude 1 / × / Rip edges / Show facets / Show edges / Show checkerboard / Checkerboard scale / Show distortion / Distortion scale / Show flattened / Origin / Flattened position (mate connector) / Flattened offset / Flattened angle / Show export controls / Export format / PARASOLID / Export inner edges / Flatten Export",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "10"
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "1"
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "0 mm"
+       },
+       {
+        "placeholder": null,
+        "value": "0 deg"
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": ""
+       },
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Area",
+       "value": "1120.000",
+       "units": "mm2"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 88358,
+   "te": 88358
+  },
+  {
+   "step": 14,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700
+   },
+   "ok": true,
+   "ti": 88358,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": "Show facets",
+     "text": "on",
+     "selection": [
+      null,
+      null
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Flatten surfaces",
+     "text": [
+      "Faces to flatten",
+      "Face of Extrude 1",
+      "×",
+      "Rip edges",
+      "[x] Show facets",
+      "Show facets",
+      "[ ] Show edges",
+      "Show edges",
+      "[x] Show checkerboard",
+      "Show checkerboard",
+      "Checkerboard scale",
+      "10",
+      "[x] Show distortion",
+      "Show distortion",
+      "Distortion scale",
+      "1",
+      "[x] Show flattened",
+      "Show flattened",
+      "Origin",
+      "Flattened position (mate connector)",
+      "Flattened offset",
+      "0 mm",
+      "Flattened angle",
+      "0 deg",
+      "[x] Show export controls",
+      "Show export controls",
+      "Export format",
+      "PARASOLID",
+      "[ ] Export inner edges",
+      "Export inner edges"
+     ],
+     "fields": [
+      {
+       "label": "Show facets",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Show edges",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Show checkerboard",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Checkerboard scale",
+       "kind": "input",
+       "value": "10"
+      },
+      {
+       "label": "Show distortion",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Distortion scale",
+       "kind": "input",
+       "value": "1"
+      },
+      {
+       "label": "Show flattened",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Flattened offset",
+       "kind": "input",
+       "value": "0 mm"
+      },
+      {
+       "label": "Flattened angle",
+       "kind": "input",
+       "value": "0 deg"
+      },
+      {
+       "label": "Show export controls",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "PARASOLID",
+       "kind": "input",
+       "value": ""
+      },
+      {
+       "label": "Export inner edges",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "analyse-flatten-view",
+      "title": "Flatten surfaces",
+      "text": "Flatten surfaces / Faces to flatten / Face of Extrude 1 / × / Rip edges / Show facets / Show edges / Show checkerboard / Checkerboard scale / Show distortion / Distortion scale / Show flattened / Origin / Flattened position (mate connector) / Flattened offset / Flattened angle / Show export controls / Export format / PARASOLID / Export inner edges / Flatten Export",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "10"
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "1"
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "0 mm"
+       },
+       {
+        "placeholder": null,
+        "value": "0 deg"
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": ""
+       },
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Area",
+       "value": "1120.000",
+       "units": "mm2"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 91006,
+   "te": 91006
+  },
+  {
+   "step": 15,
+   "do": {
+    "do": "click",
+    "on": {
+     "checkbox": "Show flattened"
+    }
+   },
+   "ok": true,
+   "ti": 91006,
+   "tmove": 91076,
+   "moves": 2,
+   "tdown": 92309,
+   "at": [
+    246,
+    367
+   ],
+   "atExact": [
+    246,
+    366.5625
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": "Show flattened",
+     "text": "on",
+     "selection": [
+      null,
+      null
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Flatten surfaces",
+     "text": [
+      "Faces to flatten",
+      "Face of Extrude 1",
+      "×",
+      "Rip edges",
+      "[x] Show facets",
+      "Show facets",
+      "[ ] Show edges",
+      "Show edges",
+      "[x] Show checkerboard",
+      "Show checkerboard",
+      "Checkerboard scale",
+      "10",
+      "[x] Show distortion",
+      "Show distortion",
+      "Distortion scale",
+      "1",
+      "[ ] Show flattened",
+      "Show flattened",
+      "Origin",
+      "[x] Show export controls",
+      "Show export controls",
+      "Export format",
+      "PARASOLID",
+      "[ ] Export inner edges",
+      "Export inner edges",
+      "Flatten",
+      "Export"
+     ],
+     "fields": [
+      {
+       "label": "Show facets",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Show edges",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Show checkerboard",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Checkerboard scale",
+       "kind": "input",
+       "value": "10"
+      },
+      {
+       "label": "Show distortion",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Distortion scale",
+       "kind": "input",
+       "value": "1"
+      },
+      {
+       "label": "Show flattened",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Show export controls",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "PARASOLID",
+       "kind": "input",
+       "value": ""
+      },
+      {
+       "label": "Export inner edges",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "analyse-flatten-view",
+      "title": "Flatten surfaces",
+      "text": "Flatten surfaces / Faces to flatten / Face of Extrude 1 / × / Rip edges / Show facets / Show edges / Show checkerboard / Checkerboard scale / Show distortion / Distortion scale / Show flattened / Origin / Show export controls / Export format / PARASOLID / Export inner edges / Flatten Export",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "10"
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "1"
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": ""
+       },
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Area",
+       "value": "1120.000",
+       "units": "mm2"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 94461,
+   "te": 94461
+  },
+  {
+   "step": 16,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700
+   },
+   "ok": true,
+   "ti": 94461,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": "Show flattened",
+     "text": "on",
+     "selection": [
+      null,
+      null
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Flatten surfaces",
+     "text": [
+      "Faces to flatten",
+      "Face of Extrude 1",
+      "×",
+      "Rip edges",
+      "[x] Show facets",
+      "Show facets",
+      "[ ] Show edges",
+      "Show edges",
+      "[x] Show checkerboard",
+      "Show checkerboard",
+      "Checkerboard scale",
+      "10",
+      "[x] Show distortion",
+      "Show distortion",
+      "Distortion scale",
+      "1",
+      "[ ] Show flattened",
+      "Show flattened",
+      "Origin",
+      "[x] Show export controls",
+      "Show export controls",
+      "Export format",
+      "PARASOLID",
+      "[ ] Export inner edges",
+      "Export inner edges",
+      "Flatten",
+      "Export"
+     ],
+     "fields": [
+      {
+       "label": "Show facets",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Show edges",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Show checkerboard",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Checkerboard scale",
+       "kind": "input",
+       "value": "10"
+      },
+      {
+       "label": "Show distortion",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Distortion scale",
+       "kind": "input",
+       "value": "1"
+      },
+      {
+       "label": "Show flattened",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Show export controls",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "PARASOLID",
+       "kind": "input",
+       "value": ""
+      },
+      {
+       "label": "Export inner edges",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "analyse-flatten-view",
+      "title": "Flatten surfaces",
+      "text": "Flatten surfaces / Faces to flatten / Face of Extrude 1 / × / Rip edges / Show facets / Show edges / Show checkerboard / Checkerboard scale / Show distortion / Distortion scale / Show flattened / Origin / Show export controls / Export format / PARASOLID / Export inner edges / Flatten Export",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "10"
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "1"
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": ""
+       },
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Area",
+       "value": "1120.000",
+       "units": "mm2"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 97151,
+   "te": 97151
+  },
+  {
+   "step": 17,
+   "do": {
+    "do": "shot",
+    "name": "fields"
+   },
+   "ok": true,
+   "ti": 97151,
+   "shot": "/root/live-scratch/uipshots/gapf-analysis-flatten-3-fields.png",
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": "Show flattened",
+     "text": "on",
+     "selection": [
+      null,
+      null
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Flatten surfaces",
+     "text": [
+      "Faces to flatten",
+      "Face of Extrude 1",
+      "×",
+      "Rip edges",
+      "[x] Show facets",
+      "Show facets",
+      "[ ] Show edges",
+      "Show edges",
+      "[x] Show checkerboard",
+      "Show checkerboard",
+      "Checkerboard scale",
+      "10",
+      "[x] Show distortion",
+      "Show distortion",
+      "Distortion scale",
+      "1",
+      "[ ] Show flattened",
+      "Show flattened",
+      "Origin",
+      "[x] Show export controls",
+      "Show export controls",
+      "Export format",
+      "PARASOLID",
+      "[ ] Export inner edges",
+      "Export inner edges",
+      "Flatten",
+      "Export"
+     ],
+     "fields": [
+      {
+       "label": "Show facets",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Show edges",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Show checkerboard",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Checkerboard scale",
+       "kind": "input",
+       "value": "10"
+      },
+      {
+       "label": "Show distortion",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Distortion scale",
+       "kind": "input",
+       "value": "1"
+      },
+      {
+       "label": "Show flattened",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Show export controls",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "PARASOLID",
+       "kind": "input",
+       "value": ""
+      },
+      {
+       "label": "Export inner edges",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "analyse-flatten-view",
+      "title": "Flatten surfaces",
+      "text": "Flatten surfaces / Faces to flatten / Face of Extrude 1 / × / Rip edges / Show facets / Show edges / Show checkerboard / Checkerboard scale / Show distortion / Distortion scale / Show flattened / Origin / Show export controls / Export format / PARASOLID / Export inner edges / Flatten Export",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "10"
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "1"
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": ""
+       },
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JIK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Area",
+       "value": "1120.000",
+       "units": "mm2"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 99340,
+   "te": 99340
+  },
+  {
+   "step": 18,
+   "do": {
+    "do": "key",
+    "key": "Escape"
+   },
+   "ok": true,
+   "ti": 99340,
+   "pointer": {
+    "at": [
+     246,
+     366
+    ],
+    "hover": [],
+    "element": "label.os-param-checkbox.ng-star-inserted"
+   },
+   "tdown": 99348,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 102966,
+   "te": 102966
+  },
+  {
+   "step": 19,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 102966,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 105800,
+   "te": 105800
+  }
+ ],
+ "t0_epoch_ms": 1796946193339
+}

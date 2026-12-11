@@ -1,0 +1,5179 @@
+{
+ "scenario": "fields-analysis-curve-surface-3",
+ "recorded": "2026-12-10T23:37:53.315Z",
+ "app": {
+  "name": "live",
+  "version": "web runtime 0adacf98979b8345c542",
+  "platform": "linux (Chrome over CDP, software GL)",
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-08.10"
+ },
+ "live": {
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "96663039d748842f7c25efc6",
+  "element": "bbd7e411be16d9be4f4049f3",
+  "start": "block",
+  "startElement": "d0643b8ab31b96fd21acb45e",
+  "runner": "live2 .nstate-uip-4.json"
+ },
+ "start": {
+  "focus": {
+   "kind": "none"
+  },
+  "dialog": null,
+  "dialogs": [],
+  "panels": null,
+  "list": null,
+  "selection": {
+   "count": 0,
+   "items": []
+  },
+  "features": {
+   "rows": [
+    {
+     "name": "Sketch 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": true,
+     "cls": "ns-list-item-hidden"
+    },
+    {
+     "name": "Extrude 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    }
+   ],
+   "rollbackAfter": "Extrude 1"
+  },
+  "parts": [
+   "Part 1"
+  ],
+  "partsHeading": "Parts (1)",
+  "undo": {
+   "undo": false,
+   "redo": false
+  },
+  "message": null,
+  "tooltip": null,
+  "sketch": null,
+  "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    0,
+    0,
+    0
+   ],
+   "eye_mm": [
+    67.5,
+    -116.913,
+    77.942
+   ],
+   "width_mm": 460.686,
+   "height_mm": 243.974,
+   "mmPerPixel": 0.275365,
+   "orthographic": true
+  },
+  "measure": null
+ },
+ "steps": [
+  {
+   "step": 1,
+   "do": {
+    "do": "click",
+    "on": {
+     "face": [
+      20,
+      15,
+      10
+     ]
+    }
+   },
+   "ok": true,
+   "ti": 31438,
+   "tmove": 31520,
+   "moves": 2,
+   "hover": [
+    "JHK"
+   ],
+   "tdown": 33749,
+   "at": [
+    1173,
+    482
+   ],
+   "atExact": [
+    1172.6367136732551,
+    482.12007918094974
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Area",
+       "value": "1200.000",
+       "units": "mm2"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 35854,
+   "te": 35855
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "Show analysis tools"
+    }
+   },
+   "ok": true,
+   "ti": 35855,
+   "tmove": 35923,
+   "moves": 2,
+   "tdown": 38623,
+   "at": [
+    1864,
+    947
+   ],
+   "atExact": [
+    1864,
+    947
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Curve/surface analysis…",
+      "Deviation analysis…",
+      "Connection analysis…",
+      "Dihedral analysis…",
+      "Interference detection…",
+      "Zebra stripes…",
+      "Reflection analysis…",
+      "Curvature color map",
+      "Draft analysis…",
+      "Thickness analysis…",
+      "Flatten surfaces…"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Area",
+       "value": "1200.000",
+       "units": "mm2"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 40892,
+   "te": 40892
+  },
+  {
+   "step": 3,
+   "do": {
+    "do": "click",
+    "on": {
+     "menu": "Curve/surface analysis…"
+    }
+   },
+   "ok": true,
+   "ti": 40892,
+   "tmove": 40980,
+   "moves": 3,
+   "tdown": 42626,
+   "at": [
+    1801,
+    700
+   ],
+   "atExact": [
+    1800.5,
+    700
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Curve/surface analysis",
+     "text": [
+      "Edges and faces to analyze",
+      "[ ] Curvature combs",
+      "Curvature combs",
+      "[ ] Sketch inflection points",
+      "Sketch inflection points",
+      "[x] Minimum radius",
+      "Minimum radius",
+      "[x] Control point grids",
+      "Control point grids",
+      "[x] Knot points",
+      "Knot points",
+      "[ ] Details",
+      "Details",
+      "Comb size"
+     ],
+     "fields": [
+      {
+       "label": "Curvature combs",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Sketch inflection points",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Minimum radius",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Control point grids",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Knot points",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Details",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "edge-curvature-view",
+      "title": "Curve/surface analysis",
+      "text": "Curve/surface analysis / Edges and faces to analyze / Curvature combs / Sketch inflection points / Minimum radius / Control point grids / Knot points / Details / Comb size",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 44870,
+   "te": 44870
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 44870,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Curve/surface analysis",
+     "text": [
+      "Edges and faces to analyze",
+      "[ ] Curvature combs",
+      "Curvature combs",
+      "[ ] Sketch inflection points",
+      "Sketch inflection points",
+      "[x] Minimum radius",
+      "Minimum radius",
+      "[x] Control point grids",
+      "Control point grids",
+      "[x] Knot points",
+      "Knot points",
+      "[ ] Details",
+      "Details",
+      "Comb size"
+     ],
+     "fields": [
+      {
+       "label": "Curvature combs",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Sketch inflection points",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Minimum radius",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Control point grids",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Knot points",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Details",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "edge-curvature-view",
+      "title": "Curve/surface analysis",
+      "text": "Curve/surface analysis / Edges and faces to analyze / Curvature combs / Sketch inflection points / Minimum radius / Control point grids / Knot points / Details / Comb size",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 47684,
+   "te": 47684
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "click",
+    "on": {
+     "checkbox": "Control point grids"
+    }
+   },
+   "ok": true,
+   "ti": 47684,
+   "tmove": 47754,
+   "moves": 2,
+   "tdown": 51016,
+   "at": [
+    246,
+    240
+   ],
+   "atExact": [
+    246,
+    239.921875
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": "Control point grids",
+     "text": "on",
+     "selection": [
+      null,
+      null
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Curve/surface analysis",
+     "text": [
+      "Edges and faces to analyze",
+      "[ ] Curvature combs",
+      "Curvature combs",
+      "[ ] Sketch inflection points",
+      "Sketch inflection points",
+      "[x] Minimum radius",
+      "Minimum radius",
+      "[ ] Control point grids",
+      "Control point grids",
+      "[x] Knot points",
+      "Knot points",
+      "[ ] Details",
+      "Details",
+      "Comb size"
+     ],
+     "fields": [
+      {
+       "label": "Curvature combs",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Sketch inflection points",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Minimum radius",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Control point grids",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Knot points",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Details",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "edge-curvature-view",
+      "title": "Curve/surface analysis",
+      "text": "Curve/surface analysis / Edges and faces to analyze / Curvature combs / Sketch inflection points / Minimum radius / Control point grids / Knot points / Details / Comb size",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 53012,
+   "te": 53012
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700
+   },
+   "ok": true,
+   "ti": 53013,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": "Control point grids",
+     "text": "on",
+     "selection": [
+      null,
+      null
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Curve/surface analysis",
+     "text": [
+      "Edges and faces to analyze",
+      "[ ] Curvature combs",
+      "Curvature combs",
+      "[ ] Sketch inflection points",
+      "Sketch inflection points",
+      "[x] Minimum radius",
+      "Minimum radius",
+      "[ ] Control point grids",
+      "Control point grids",
+      "[x] Knot points",
+      "Knot points",
+      "[ ] Details",
+      "Details",
+      "Comb size"
+     ],
+     "fields": [
+      {
+       "label": "Curvature combs",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Sketch inflection points",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Minimum radius",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Control point grids",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Knot points",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Details",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "edge-curvature-view",
+      "title": "Curve/surface analysis",
+      "text": "Curve/surface analysis / Edges and faces to analyze / Curvature combs / Sketch inflection points / Minimum radius / Control point grids / Knot points / Details / Comb size",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 55598,
+   "te": 55598
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "click",
+    "on": {
+     "checkbox": "Curvature combs"
+    }
+   },
+   "ok": true,
+   "ti": 55598,
+   "tmove": 55646,
+   "moves": 2,
+   "tdown": 56290,
+   "at": [
+    246,
+    158
+   ],
+   "atExact": [
+    246,
+    157.984375
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": "Curvature combs",
+     "text": "on",
+     "selection": [
+      null,
+      null
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Curve/surface analysis",
+     "text": [
+      "Edges and faces to analyze",
+      "[x] Curvature combs",
+      "Curvature combs",
+      "[x] Show U curves",
+      "Show U curves",
+      "U curves",
+      "8",
+      "[x] Show V curves",
+      "Show V curves",
+      "V curves",
+      "8",
+      "[ ] Sketch inflection points",
+      "Sketch inflection points",
+      "[x] Minimum radius",
+      "Minimum radius",
+      "[ ] Extend across face",
+      "Extend across face",
+      "[ ] Control point grids",
+      "Control point grids",
+      "[x] Knot points",
+      "Knot points",
+      "[ ] Details",
+      "Details",
+      "Comb size"
+     ],
+     "fields": [
+      {
+       "label": "Curvature combs",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Show U curves",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "U curves",
+       "kind": "input",
+       "value": "8"
+      },
+      {
+       "label": "Show V curves",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "V curves",
+       "kind": "input",
+       "value": "8"
+      },
+      {
+       "label": "Sketch inflection points",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Minimum radius",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Extend across face",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Control point grids",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Knot points",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Details",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "edge-curvature-view",
+      "title": "Curve/surface analysis",
+      "text": "Curve/surface analysis / Edges and faces to analyze / Curvature combs / Show U curves / U curves / Show V curves / V curves / Sketch inflection points / Minimum radius / Extend across face / Control point grids / Knot points / Details / Comb size",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "8"
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "8"
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 58302,
+   "te": 58302
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700
+   },
+   "ok": true,
+   "ti": 58302,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": "Curvature combs",
+     "text": "on",
+     "selection": [
+      null,
+      null
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Curve/surface analysis",
+     "text": [
+      "Edges and faces to analyze",
+      "[x] Curvature combs",
+      "Curvature combs",
+      "[x] Show U curves",
+      "Show U curves",
+      "U curves",
+      "8",
+      "[x] Show V curves",
+      "Show V curves",
+      "V curves",
+      "8",
+      "[ ] Sketch inflection points",
+      "Sketch inflection points",
+      "[x] Minimum radius",
+      "Minimum radius",
+      "[ ] Extend across face",
+      "Extend across face",
+      "[ ] Control point grids",
+      "Control point grids",
+      "[x] Knot points",
+      "Knot points",
+      "[ ] Details",
+      "Details",
+      "Comb size"
+     ],
+     "fields": [
+      {
+       "label": "Curvature combs",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Show U curves",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "U curves",
+       "kind": "input",
+       "value": "8"
+      },
+      {
+       "label": "Show V curves",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "V curves",
+       "kind": "input",
+       "value": "8"
+      },
+      {
+       "label": "Sketch inflection points",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Minimum radius",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Extend across face",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Control point grids",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Knot points",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Details",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "edge-curvature-view",
+      "title": "Curve/surface analysis",
+      "text": "Curve/surface analysis / Edges and faces to analyze / Curvature combs / Show U curves / U curves / Show V curves / V curves / Sketch inflection points / Minimum radius / Extend across face / Control point grids / Knot points / Details / Comb size",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "8"
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "8"
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 60897,
+   "te": 60897
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "click",
+    "on": {
+     "checkbox": "Details"
+    }
+   },
+   "ok": true,
+   "ti": 60897,
+   "tmove": 60944,
+   "moves": 2,
+   "tdown": 62459,
+   "at": [
+    246,
+    428
+   ],
+   "atExact": [
+    246,
+    428.484375
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": "Details",
+     "text": "on",
+     "selection": [
+      null,
+      null
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Curve/surface analysis",
+     "text": [
+      "Edges and faces to analyze",
+      "[x] Curvature combs",
+      "Curvature combs",
+      "[x] Show U curves",
+      "Show U curves",
+      "U curves",
+      "8",
+      "[x] Show V curves",
+      "Show V curves",
+      "V curves",
+      "8",
+      "[ ] Sketch inflection points",
+      "Sketch inflection points",
+      "[x] Minimum radius",
+      "Minimum radius",
+      "[ ] Extend across face",
+      "Extend across face",
+      "[ ] Control point grids",
+      "Control point grids",
+      "[x] Knot points",
+      "Knot points",
+      "[x] Details",
+      "Details",
+      "Comb size"
+     ],
+     "fields": [
+      {
+       "label": "Curvature combs",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Show U curves",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "U curves",
+       "kind": "input",
+       "value": "8"
+      },
+      {
+       "label": "Show V curves",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "V curves",
+       "kind": "input",
+       "value": "8"
+      },
+      {
+       "label": "Sketch inflection points",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Minimum radius",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Extend across face",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Control point grids",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Knot points",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Details",
+       "kind": "checkbox",
+       "value": true
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "edge-curvature-view",
+      "title": "Curve/surface analysis",
+      "text": "Curve/surface analysis / Edges and faces to analyze / Curvature combs / Show U curves / U curves / Show V curves / V curves / Sketch inflection points / Minimum radius / Extend across face / Control point grids / Knot points / Details / Comb size",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "8"
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "8"
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": true
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 64506,
+   "te": 64506
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700
+   },
+   "ok": true,
+   "ti": 64506,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": "Details",
+     "text": "on",
+     "selection": [
+      null,
+      null
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Curve/surface analysis",
+     "text": [
+      "Edges and faces to analyze",
+      "[x] Curvature combs",
+      "Curvature combs",
+      "[x] Show U curves",
+      "Show U curves",
+      "U curves",
+      "8",
+      "[x] Show V curves",
+      "Show V curves",
+      "V curves",
+      "8",
+      "[ ] Sketch inflection points",
+      "Sketch inflection points",
+      "[x] Minimum radius",
+      "Minimum radius",
+      "[ ] Extend across face",
+      "Extend across face",
+      "[ ] Control point grids",
+      "Control point grids",
+      "[x] Knot points",
+      "Knot points",
+      "[x] Details",
+      "Details",
+      "Comb size"
+     ],
+     "fields": [
+      {
+       "label": "Curvature combs",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Show U curves",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "U curves",
+       "kind": "input",
+       "value": "8"
+      },
+      {
+       "label": "Show V curves",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "V curves",
+       "kind": "input",
+       "value": "8"
+      },
+      {
+       "label": "Sketch inflection points",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Minimum radius",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Extend across face",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Control point grids",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Knot points",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Details",
+       "kind": "checkbox",
+       "value": true
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "edge-curvature-view",
+      "title": "Curve/surface analysis",
+      "text": "Curve/surface analysis / Edges and faces to analyze / Curvature combs / Show U curves / U curves / Show V curves / V curves / Sketch inflection points / Minimum radius / Extend across face / Control point grids / Knot points / Details / Comb size",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "8"
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "8"
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": true
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 67125,
+   "te": 67125
+  },
+  {
+   "step": 11,
+   "do": {
+    "do": "click",
+    "on": {
+     "checkbox": "Extend across face"
+    }
+   },
+   "ok": true,
+   "ti": 67125,
+   "tmove": 67175,
+   "moves": 2,
+   "tdown": 67841,
+   "at": [
+    246,
+    347
+   ],
+   "atExact": [
+    246,
+    346.546875
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": "Extend across face",
+     "text": "on",
+     "selection": [
+      null,
+      null
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Curve/surface analysis",
+     "text": [
+      "Edges and faces to analyze",
+      "[x] Curvature combs",
+      "Curvature combs",
+      "[x] Show U curves",
+      "Show U curves",
+      "U curves",
+      "8",
+      "[x] Show V curves",
+      "Show V curves",
+      "V curves",
+      "8",
+      "[ ] Sketch inflection points",
+      "Sketch inflection points",
+      "[x] Minimum radius",
+      "Minimum radius",
+      "[x] Extend across face",
+      "Extend across face",
+      "[ ] Control point grids",
+      "Control point grids",
+      "[x] Knot points",
+      "Knot points",
+      "[x] Details",
+      "Details",
+      "Comb size"
+     ],
+     "fields": [
+      {
+       "label": "Curvature combs",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Show U curves",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "U curves",
+       "kind": "input",
+       "value": "8"
+      },
+      {
+       "label": "Show V curves",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "V curves",
+       "kind": "input",
+       "value": "8"
+      },
+      {
+       "label": "Sketch inflection points",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Minimum radius",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Extend across face",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Control point grids",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Knot points",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Details",
+       "kind": "checkbox",
+       "value": true
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "edge-curvature-view",
+      "title": "Curve/surface analysis",
+      "text": "Curve/surface analysis / Edges and faces to analyze / Curvature combs / Show U curves / U curves / Show V curves / V curves / Sketch inflection points / Minimum radius / Extend across face / Control point grids / Knot points / Details / Comb size",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "8"
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "8"
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": true
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 69838,
+   "te": 69839
+  },
+  {
+   "step": 12,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700
+   },
+   "ok": true,
+   "ti": 69839,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": "Extend across face",
+     "text": "on",
+     "selection": [
+      null,
+      null
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Curve/surface analysis",
+     "text": [
+      "Edges and faces to analyze",
+      "[x] Curvature combs",
+      "Curvature combs",
+      "[x] Show U curves",
+      "Show U curves",
+      "U curves",
+      "8",
+      "[x] Show V curves",
+      "Show V curves",
+      "V curves",
+      "8",
+      "[ ] Sketch inflection points",
+      "Sketch inflection points",
+      "[x] Minimum radius",
+      "Minimum radius",
+      "[x] Extend across face",
+      "Extend across face",
+      "[ ] Control point grids",
+      "Control point grids",
+      "[x] Knot points",
+      "Knot points",
+      "[x] Details",
+      "Details",
+      "Comb size"
+     ],
+     "fields": [
+      {
+       "label": "Curvature combs",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Show U curves",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "U curves",
+       "kind": "input",
+       "value": "8"
+      },
+      {
+       "label": "Show V curves",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "V curves",
+       "kind": "input",
+       "value": "8"
+      },
+      {
+       "label": "Sketch inflection points",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Minimum radius",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Extend across face",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Control point grids",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Knot points",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Details",
+       "kind": "checkbox",
+       "value": true
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "edge-curvature-view",
+      "title": "Curve/surface analysis",
+      "text": "Curve/surface analysis / Edges and faces to analyze / Curvature combs / Show U curves / U curves / Show V curves / V curves / Sketch inflection points / Minimum radius / Extend across face / Control point grids / Knot points / Details / Comb size",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "8"
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "8"
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": true
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 72473,
+   "te": 72473
+  },
+  {
+   "step": 13,
+   "do": {
+    "do": "click",
+    "on": {
+     "checkbox": "Knot points"
+    }
+   },
+   "ok": true,
+   "ti": 72473,
+   "tmove": 72529,
+   "moves": 2,
+   "tdown": 73028,
+   "at": [
+    246,
+    401
+   ],
+   "atExact": [
+    246,
+    401.171875
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": "Knot points",
+     "text": "on",
+     "selection": [
+      null,
+      null
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Curve/surface analysis",
+     "text": [
+      "Edges and faces to analyze",
+      "[x] Curvature combs",
+      "Curvature combs",
+      "[x] Show U curves",
+      "Show U curves",
+      "U curves",
+      "8",
+      "[x] Show V curves",
+      "Show V curves",
+      "V curves",
+      "8",
+      "[ ] Sketch inflection points",
+      "Sketch inflection points",
+      "[x] Minimum radius",
+      "Minimum radius",
+      "[x] Extend across face",
+      "Extend across face",
+      "[ ] Control point grids",
+      "Control point grids",
+      "[ ] Knot points",
+      "Knot points",
+      "[x] Details",
+      "Details",
+      "Comb size"
+     ],
+     "fields": [
+      {
+       "label": "Curvature combs",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Show U curves",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "U curves",
+       "kind": "input",
+       "value": "8"
+      },
+      {
+       "label": "Show V curves",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "V curves",
+       "kind": "input",
+       "value": "8"
+      },
+      {
+       "label": "Sketch inflection points",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Minimum radius",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Extend across face",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Control point grids",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Knot points",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Details",
+       "kind": "checkbox",
+       "value": true
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "edge-curvature-view",
+      "title": "Curve/surface analysis",
+      "text": "Curve/surface analysis / Edges and faces to analyze / Curvature combs / Show U curves / U curves / Show V curves / V curves / Sketch inflection points / Minimum radius / Extend across face / Control point grids / Knot points / Details / Comb size",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "8"
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "8"
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 75070,
+   "te": 75070
+  },
+  {
+   "step": 14,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700
+   },
+   "ok": true,
+   "ti": 75071,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": "Knot points",
+     "text": "on",
+     "selection": [
+      null,
+      null
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Curve/surface analysis",
+     "text": [
+      "Edges and faces to analyze",
+      "[x] Curvature combs",
+      "Curvature combs",
+      "[x] Show U curves",
+      "Show U curves",
+      "U curves",
+      "8",
+      "[x] Show V curves",
+      "Show V curves",
+      "V curves",
+      "8",
+      "[ ] Sketch inflection points",
+      "Sketch inflection points",
+      "[x] Minimum radius",
+      "Minimum radius",
+      "[x] Extend across face",
+      "Extend across face",
+      "[ ] Control point grids",
+      "Control point grids",
+      "[ ] Knot points",
+      "Knot points",
+      "[x] Details",
+      "Details",
+      "Comb size"
+     ],
+     "fields": [
+      {
+       "label": "Curvature combs",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Show U curves",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "U curves",
+       "kind": "input",
+       "value": "8"
+      },
+      {
+       "label": "Show V curves",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "V curves",
+       "kind": "input",
+       "value": "8"
+      },
+      {
+       "label": "Sketch inflection points",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Minimum radius",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Extend across face",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Control point grids",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Knot points",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Details",
+       "kind": "checkbox",
+       "value": true
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "edge-curvature-view",
+      "title": "Curve/surface analysis",
+      "text": "Curve/surface analysis / Edges and faces to analyze / Curvature combs / Show U curves / U curves / Show V curves / V curves / Sketch inflection points / Minimum radius / Extend across face / Control point grids / Knot points / Details / Comb size",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "8"
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "8"
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 77673,
+   "te": 77673
+  },
+  {
+   "step": 15,
+   "do": {
+    "do": "click",
+    "on": {
+     "checkbox": "Minimum radius"
+    }
+   },
+   "ok": true,
+   "ti": 77673,
+   "tmove": 77743,
+   "moves": 2,
+   "tdown": 78485,
+   "at": [
+    246,
+    319
+   ],
+   "atExact": [
+    246,
+    319.234375
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": "Minimum radius",
+     "text": "on",
+     "selection": [
+      null,
+      null
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Curve/surface analysis",
+     "text": [
+      "Edges and faces to analyze",
+      "[x] Curvature combs",
+      "Curvature combs",
+      "[x] Show U curves",
+      "Show U curves",
+      "U curves",
+      "8",
+      "[x] Show V curves",
+      "Show V curves",
+      "V curves",
+      "8",
+      "[ ] Sketch inflection points",
+      "Sketch inflection points",
+      "[ ] Minimum radius",
+      "Minimum radius",
+      "[x] Extend across face",
+      "Extend across face",
+      "[ ] Control point grids",
+      "Control point grids",
+      "[ ] Knot points",
+      "Knot points",
+      "[x] Details",
+      "Details",
+      "Comb size"
+     ],
+     "fields": [
+      {
+       "label": "Curvature combs",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Show U curves",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "U curves",
+       "kind": "input",
+       "value": "8"
+      },
+      {
+       "label": "Show V curves",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "V curves",
+       "kind": "input",
+       "value": "8"
+      },
+      {
+       "label": "Sketch inflection points",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Minimum radius",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Extend across face",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Control point grids",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Knot points",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Details",
+       "kind": "checkbox",
+       "value": true
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "edge-curvature-view",
+      "title": "Curve/surface analysis",
+      "text": "Curve/surface analysis / Edges and faces to analyze / Curvature combs / Show U curves / U curves / Show V curves / V curves / Sketch inflection points / Minimum radius / Extend across face / Control point grids / Knot points / Details / Comb size",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "8"
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "8"
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 80506,
+   "te": 80506
+  },
+  {
+   "step": 16,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700
+   },
+   "ok": true,
+   "ti": 80506,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": "Minimum radius",
+     "text": "on",
+     "selection": [
+      null,
+      null
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Curve/surface analysis",
+     "text": [
+      "Edges and faces to analyze",
+      "[x] Curvature combs",
+      "Curvature combs",
+      "[x] Show U curves",
+      "Show U curves",
+      "U curves",
+      "8",
+      "[x] Show V curves",
+      "Show V curves",
+      "V curves",
+      "8",
+      "[ ] Sketch inflection points",
+      "Sketch inflection points",
+      "[ ] Minimum radius",
+      "Minimum radius",
+      "[x] Extend across face",
+      "Extend across face",
+      "[ ] Control point grids",
+      "Control point grids",
+      "[ ] Knot points",
+      "Knot points",
+      "[x] Details",
+      "Details",
+      "Comb size"
+     ],
+     "fields": [
+      {
+       "label": "Curvature combs",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Show U curves",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "U curves",
+       "kind": "input",
+       "value": "8"
+      },
+      {
+       "label": "Show V curves",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "V curves",
+       "kind": "input",
+       "value": "8"
+      },
+      {
+       "label": "Sketch inflection points",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Minimum radius",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Extend across face",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Control point grids",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Knot points",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Details",
+       "kind": "checkbox",
+       "value": true
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "edge-curvature-view",
+      "title": "Curve/surface analysis",
+      "text": "Curve/surface analysis / Edges and faces to analyze / Curvature combs / Show U curves / U curves / Show V curves / V curves / Sketch inflection points / Minimum radius / Extend across face / Control point grids / Knot points / Details / Comb size",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "8"
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "8"
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 83137,
+   "te": 83137
+  },
+  {
+   "step": 17,
+   "do": {
+    "do": "click",
+    "on": {
+     "checkbox": "Show U curves"
+    }
+   },
+   "ok": true,
+   "ti": 83137,
+   "tmove": 83201,
+   "moves": 2,
+   "tdown": 84168,
+   "at": [
+    246,
+    185
+   ],
+   "atExact": [
+    246,
+    185.296875
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": "Show U curves",
+     "text": "on",
+     "selection": [
+      null,
+      null
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Curve/surface analysis",
+     "text": [
+      "Edges and faces to analyze",
+      "[x] Curvature combs",
+      "Curvature combs",
+      "[ ] Show U curves",
+      "Show U curves",
+      "[x] Show V curves",
+      "Show V curves",
+      "V curves",
+      "8",
+      "[ ] Sketch inflection points",
+      "Sketch inflection points",
+      "[ ] Minimum radius",
+      "Minimum radius",
+      "[x] Extend across face",
+      "Extend across face",
+      "[ ] Control point grids",
+      "Control point grids",
+      "[ ] Knot points",
+      "Knot points",
+      "[x] Details",
+      "Details",
+      "Comb size"
+     ],
+     "fields": [
+      {
+       "label": "Curvature combs",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Show U curves",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Show V curves",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "V curves",
+       "kind": "input",
+       "value": "8"
+      },
+      {
+       "label": "Sketch inflection points",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Minimum radius",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Extend across face",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Control point grids",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Knot points",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Details",
+       "kind": "checkbox",
+       "value": true
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "edge-curvature-view",
+      "title": "Curve/surface analysis",
+      "text": "Curve/surface analysis / Edges and faces to analyze / Curvature combs / Show U curves / Show V curves / V curves / Sketch inflection points / Minimum radius / Extend across face / Control point grids / Knot points / Details / Comb size",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "8"
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 86200,
+   "te": 86200
+  },
+  {
+   "step": 18,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700
+   },
+   "ok": true,
+   "ti": 86200,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": "Show U curves",
+     "text": "on",
+     "selection": [
+      null,
+      null
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Curve/surface analysis",
+     "text": [
+      "Edges and faces to analyze",
+      "[x] Curvature combs",
+      "Curvature combs",
+      "[ ] Show U curves",
+      "Show U curves",
+      "[x] Show V curves",
+      "Show V curves",
+      "V curves",
+      "8",
+      "[ ] Sketch inflection points",
+      "Sketch inflection points",
+      "[ ] Minimum radius",
+      "Minimum radius",
+      "[x] Extend across face",
+      "Extend across face",
+      "[ ] Control point grids",
+      "Control point grids",
+      "[ ] Knot points",
+      "Knot points",
+      "[x] Details",
+      "Details",
+      "Comb size"
+     ],
+     "fields": [
+      {
+       "label": "Curvature combs",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Show U curves",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Show V curves",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "V curves",
+       "kind": "input",
+       "value": "8"
+      },
+      {
+       "label": "Sketch inflection points",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Minimum radius",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Extend across face",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Control point grids",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Knot points",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Details",
+       "kind": "checkbox",
+       "value": true
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "edge-curvature-view",
+      "title": "Curve/surface analysis",
+      "text": "Curve/surface analysis / Edges and faces to analyze / Curvature combs / Show U curves / Show V curves / V curves / Sketch inflection points / Minimum radius / Extend across face / Control point grids / Knot points / Details / Comb size",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": "8"
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 88811,
+   "te": 88811
+  },
+  {
+   "step": 19,
+   "do": {
+    "do": "click",
+    "on": {
+     "checkbox": "Show V curves"
+    }
+   },
+   "ok": true,
+   "ti": 88811,
+   "tmove": 88865,
+   "moves": 2,
+   "tdown": 89246,
+   "at": [
+    246,
+    213
+   ],
+   "atExact": [
+    246,
+    212.609375
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": "Show V curves",
+     "text": "on",
+     "selection": [
+      null,
+      null
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Curve/surface analysis",
+     "text": [
+      "Edges and faces to analyze",
+      "[x] Curvature combs",
+      "Curvature combs",
+      "[ ] Show U curves",
+      "Show U curves",
+      "[ ] Show V curves",
+      "Show V curves",
+      "[ ] Sketch inflection points",
+      "Sketch inflection points",
+      "[ ] Minimum radius",
+      "Minimum radius",
+      "[x] Extend across face",
+      "Extend across face",
+      "[ ] Control point grids",
+      "Control point grids",
+      "[ ] Knot points",
+      "Knot points",
+      "[x] Details",
+      "Details",
+      "Comb size"
+     ],
+     "fields": [
+      {
+       "label": "Curvature combs",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Show U curves",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Show V curves",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Sketch inflection points",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Minimum radius",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Extend across face",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Control point grids",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Knot points",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Details",
+       "kind": "checkbox",
+       "value": true
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "edge-curvature-view",
+      "title": "Curve/surface analysis",
+      "text": "Curve/surface analysis / Edges and faces to analyze / Curvature combs / Show U curves / Show V curves / Sketch inflection points / Minimum radius / Extend across face / Control point grids / Knot points / Details / Comb size",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 91250,
+   "te": 91250
+  },
+  {
+   "step": 20,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700
+   },
+   "ok": true,
+   "ti": 91250,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": "Show V curves",
+     "text": "on",
+     "selection": [
+      null,
+      null
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Curve/surface analysis",
+     "text": [
+      "Edges and faces to analyze",
+      "[x] Curvature combs",
+      "Curvature combs",
+      "[ ] Show U curves",
+      "Show U curves",
+      "[ ] Show V curves",
+      "Show V curves",
+      "[ ] Sketch inflection points",
+      "Sketch inflection points",
+      "[ ] Minimum radius",
+      "Minimum radius",
+      "[x] Extend across face",
+      "Extend across face",
+      "[ ] Control point grids",
+      "Control point grids",
+      "[ ] Knot points",
+      "Knot points",
+      "[x] Details",
+      "Details",
+      "Comb size"
+     ],
+     "fields": [
+      {
+       "label": "Curvature combs",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Show U curves",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Show V curves",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Sketch inflection points",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Minimum radius",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Extend across face",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Control point grids",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Knot points",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Details",
+       "kind": "checkbox",
+       "value": true
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "edge-curvature-view",
+      "title": "Curve/surface analysis",
+      "text": "Curve/surface analysis / Edges and faces to analyze / Curvature combs / Show U curves / Show V curves / Sketch inflection points / Minimum radius / Extend across face / Control point grids / Knot points / Details / Comb size",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 93862,
+   "te": 93862
+  },
+  {
+   "step": 21,
+   "do": {
+    "do": "click",
+    "on": {
+     "checkbox": "Sketch inflection points"
+    }
+   },
+   "ok": true,
+   "ti": 93862,
+   "tmove": 93920,
+   "moves": 2,
+   "tdown": 94295,
+   "at": [
+    246,
+    240
+   ],
+   "atExact": [
+    246,
+    239.921875
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": "Sketch inflection points",
+     "text": "on",
+     "selection": [
+      null,
+      null
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Curve/surface analysis",
+     "text": [
+      "Edges and faces to analyze",
+      "[x] Curvature combs",
+      "Curvature combs",
+      "[ ] Show U curves",
+      "Show U curves",
+      "[ ] Show V curves",
+      "Show V curves",
+      "[x] Sketch inflection points",
+      "Sketch inflection points",
+      "[ ] Minimum radius",
+      "Minimum radius",
+      "[x] Extend across face",
+      "Extend across face",
+      "[ ] Control point grids",
+      "Control point grids",
+      "[ ] Knot points",
+      "Knot points",
+      "[x] Details",
+      "Details",
+      "Comb size"
+     ],
+     "fields": [
+      {
+       "label": "Curvature combs",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Show U curves",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Show V curves",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Sketch inflection points",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Minimum radius",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Extend across face",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Control point grids",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Knot points",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Details",
+       "kind": "checkbox",
+       "value": true
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "edge-curvature-view",
+      "title": "Curve/surface analysis",
+      "text": "Curve/surface analysis / Edges and faces to analyze / Curvature combs / Show U curves / Show V curves / Sketch inflection points / Minimum radius / Extend across face / Control point grids / Knot points / Details / Comb size",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 96313,
+   "te": 96313
+  },
+  {
+   "step": 22,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700
+   },
+   "ok": true,
+   "ti": 96313,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": "Sketch inflection points",
+     "text": "on",
+     "selection": [
+      null,
+      null
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Curve/surface analysis",
+     "text": [
+      "Edges and faces to analyze",
+      "[x] Curvature combs",
+      "Curvature combs",
+      "[ ] Show U curves",
+      "Show U curves",
+      "[ ] Show V curves",
+      "Show V curves",
+      "[x] Sketch inflection points",
+      "Sketch inflection points",
+      "[ ] Minimum radius",
+      "Minimum radius",
+      "[x] Extend across face",
+      "Extend across face",
+      "[ ] Control point grids",
+      "Control point grids",
+      "[ ] Knot points",
+      "Knot points",
+      "[x] Details",
+      "Details",
+      "Comb size"
+     ],
+     "fields": [
+      {
+       "label": "Curvature combs",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Show U curves",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Show V curves",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Sketch inflection points",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Minimum radius",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Extend across face",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Control point grids",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Knot points",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Details",
+       "kind": "checkbox",
+       "value": true
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "edge-curvature-view",
+      "title": "Curve/surface analysis",
+      "text": "Curve/surface analysis / Edges and faces to analyze / Curvature combs / Show U curves / Show V curves / Sketch inflection points / Minimum radius / Extend across face / Control point grids / Knot points / Details / Comb size",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 98978,
+   "te": 98978
+  },
+  {
+   "step": 23,
+   "do": {
+    "do": "shot",
+    "name": "fields"
+   },
+   "ok": true,
+   "ti": 108286,
+   "shot": "/root/live-scratch/uipshots/gapf-analysis-curve-surface-3-fields.png",
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": "Sketch inflection points",
+     "text": "on",
+     "selection": [
+      null,
+      null
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Curve/surface analysis",
+     "text": [
+      "Edges and faces to analyze",
+      "[x] Curvature combs",
+      "Curvature combs",
+      "[ ] Show U curves",
+      "Show U curves",
+      "[ ] Show V curves",
+      "Show V curves",
+      "[x] Sketch inflection points",
+      "Sketch inflection points",
+      "[ ] Minimum radius",
+      "Minimum radius",
+      "[x] Extend across face",
+      "Extend across face",
+      "[ ] Control point grids",
+      "Control point grids",
+      "[ ] Knot points",
+      "Knot points",
+      "[x] Details",
+      "Details",
+      "Comb size"
+     ],
+     "fields": [
+      {
+       "label": "Curvature combs",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Show U curves",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Show V curves",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Sketch inflection points",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Minimum radius",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Extend across face",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Control point grids",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Knot points",
+       "kind": "checkbox",
+       "value": false
+      },
+      {
+       "label": "Details",
+       "kind": "checkbox",
+       "value": true
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "edge-curvature-view",
+      "title": "Curve/surface analysis",
+      "text": "Curve/surface analysis / Edges and faces to analyze / Curvature combs / Show U curves / Show V curves / Sketch inflection points / Minimum radius / Extend across face / Control point grids / Knot points / Details / Comb size",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": false
+       },
+       {
+        "placeholder": null,
+        "value": true
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 110443,
+   "te": 110443
+  },
+  {
+   "step": 24,
+   "do": {
+    "do": "key",
+    "key": "Escape"
+   },
+   "ok": true,
+   "ti": 110443,
+   "pointer": {
+    "at": [
+     246,
+     239
+    ],
+    "hover": [],
+    "element": "label.os-param-checkbox.ng-star-inserted"
+   },
+   "tdown": 110451,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 113999,
+   "te": 113999
+  },
+  {
+   "step": 25,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 113999,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 116791,
+   "te": 116791
+  }
+ ],
+ "t0_epoch_ms": 1796945842024
+}
