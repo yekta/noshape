@@ -4,10 +4,10 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-11 12:1x UTC.
 
-## RESUME HERE (12-11 19:15 UTC): kh Fillet 3 foot fix QUEUED (e4bc1969, worktree bool-f3); next: fuzz shells vs live (NEXT below)
+## RESUME HERE (12-11 19:34 UTC): QUEUED e4bc1969 (kh F3 feet, worktree bool-f3) + 70d98d11 (J, worktree bool-j); next: shell sweep
 - All parity models A (main 44dd47e637) vs B: 190 docs each, 0 differing (f3all2.out). vibex9 leftovers and the
   local bool-p0 worktree removed (its probe prints in /root/bool-scratch/p0-probe.diff). vibe2 ~/agents/bool-f3
-  target (11 GB) kept for the B-spline-pair probe; remove it after.
+  target removed after the pair probe.
 - THE FIX: Support::Extruded's feet (blend_section.rs foot()) by new Shape::surface_foot_near (geom.cpp
   face_surface_foot_near: Newton on the untrimmed surface from the last uv, no classifier; face_project_point_near
   refactored onto the same foot_near/near_face helpers). Before: 1624 of 1804 feet fell off the face (860 no foot at
@@ -62,10 +62,12 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-11 12:1x UT
   mm3), curve-pattern Curve pattern 1 (0.016 mm3). cf-surface-pattern SP3 stays parked (nurbs x sphere = OCCT's).
   Worktree bool-pdiff; probe via vibex9 agents/bool-keep/pdiff.sh <docs> (NOSHAPE_PARITY_ONLY) ->
   /root/bool-scratch/pdiff.out.
-- Then the fuzz shells vs live (live2 captures /root/onshape-research/live/bool/shell-gate-1210/): 8b2df1c3 (ours one
-  vertex more at the countersink's seam; extending cylinders_on_one_frame to cones made it worse), f815832c (neither
-  as live: ours 0.65 mm3 short in 7 small faces).
-- Then: J (feature_add runs the dialog's steps in order, P2 REMOVE-GIVEN-DIRECTION-SCOPE), the shell sweep (44 seeds),
+- Fuzz shells 8b2df1c3 / f815832c: already as live on main (07b0278ee8, 731bd56c51).
+- J QUEUED 70d98d11 (12-11 19:34): feature_add runs a Remove / Intersect given without booleanScope in the dialog's
+  steps (selections on defaults, operation, rest); e2e a_remove_given_a_direction_that_misses_keeps_the_merge_scope_
+  of_the_add; ops e2e 379/379 (vibe2). Wider staging (any op) broke the collar-New and mirrored-disc tests. After it
+  lands: rm local worktree bool-j + vibe2 ~/agents/bool-j.
+- NEXT: the shell sweep (44 seeds),
   large fillet/chamfer seeds (942, 1073, 853, 575). Older detail: the archive's 12-11 section.
 - Pending docs: SCORE row from /root/lead-scratch/bool-share/<date>*.txt (every 2 days 03:10 UTC on vibe2).
 
