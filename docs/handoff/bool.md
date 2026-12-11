@@ -4,10 +4,33 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-11 12:1x UTC.
 
-## RESUME HERE (12-11 19:34 UTC): QUEUED e4bc1969 (kh F3 feet, worktree bool-f3) + 70d98d11 (J, worktree bool-j); next: shell sweep
-- All parity models A (main 44dd47e637) vs B: 190 docs each, 0 differing (f3all2.out). vibex9 leftovers and the
-  local bool-p0 worktree removed (its probe prints in /root/bool-scratch/p0-probe.diff). vibe2 ~/agents/bool-f3
-  target removed after the pair probe.
+## RESUME HERE (12-11 20:17 UTC): shell sweep findings; seed 1420 fix being tested (NOT committed)
+- LANDED today: 14691be12d (kh F3 feet). QUEUED 70d98d11 (J, worktree bool-j; rm it + vibe2 ~/agents/bool-j once landed).
+- SWEEP DONE (seeds 0..3000, worktree bool-sweep2 = main 634f520bde + J cherry-picked): 124 of 3000 differ ours vs
+  OCCT. Local copy /root/bool-scratch/sw2-compare.txt (vibe2 ~/tmp/bool/sweep2/compare.txt, jsonl there; ~/tmp pruned
+  after 12 h). Scripts: sw2.sh (driver), vibe2 agents/bool-keep/sw2b.sh (release ops build -> ~/tmp/bool/sweep2/
+  ops-sweep), sw2r.sh <a> <b> <n> (under ~/bin/slot), swcmp.py. Single seed: NOSHAPE_SWEEP_SEEDS=s..s+1
+  NOSHAPE_BOOL_RUST=1|0 NOSHAPE_SWEEP_OUT=x.jsonl ./ops-sweep bool_sweep::sweep --exact --ignored (NOSHAPE_SHELL_DEBUG=1).
+- SHELL classes (26): status 11 (10 ours Ok / OCCT Error: 842 970 1536 1663 1813 1833 1993 2541 2678 2867, fine unless
+  live errors; 1420 ours ERROR / OCCT Ok); picks 7 (485 1541 1613 1627 2490 2538 2935); volume 4 (2115 rel 3.2e-3
+  22711.9 vs OCCT 22638.7 = worst; 599 2.3e-5; 2729, 2732 noise/known); topology 4 (1819 ours 29/65/36 vs OCCT
+  66/156/93; 2262 76/186/112 vs 76/179/105; 1479 22/54/36 vs 22/53/32; 617 one edge).
+- SEED 1420 (two fused cylinders, hollow shell outward 2.362 mm): slabs give the right solid (21824.3 mm3 = OCCT's),
+  then ShapeUpgrade_UnifySameDomain throws on cylinders_on_one_frame's output (debug stops after "cylinder faces put
+  on one frame"). FIX (uncommitted, bool-sweep2 shell.cpp ~12612): try usd.Build(); on Standard_Failure with framed
+  set, unify the unframed shape instead. IN FLIGHT: unit bool-s1420 (rebuild + s1420.sh) -> /root/bool-scratch/
+  s1420.out; expect 1420-fix1 Shell Ok 21824.26 like OCCT. If Ok: kernel T2/T1 test from the dumped input
+  (NOSHAPE_DUMP_OPS=<dir> dumps shell-N.brep), bool gate (gate.sh <sha>: shell.cpp = Shell change), land; move the
+  fix off bool-sweep2 (it carries J) onto a fresh branch from main.
+- NEXT after 1420: 2115 (volume), 1819 (topology), 2262, 1479; then large fillet/chamfer (942 10% vol, 753, 853, 575,
+  1073); the other classes (fillet volume 17, chamfer volume 14, picks) are mostly the face-order class (DECISIONS
+  ecc3f0feef).
+- live2 12-11: 6 everyday ui-parity seeds ev1211-* (queued bcec7a32, live/bool/everyday-bool-1211): check their
+  results in the next ui-parity run once landed. Split keepTools: std splitEditLogic (one face/plane tool ticks it).
+- Fuzz shells 8b2df1c3 / f815832c already as live (07b0278ee8, 731bd56c51). kh F3 closed for bool (rest = core's
+  round-end redesign). pdiff2: only held P3s.
+
+## Earlier today (kh Fillet 3, landed 14691be12d)
 - THE FIX: Support::Extruded's feet (blend_section.rs foot()) by new Shape::surface_foot_near (geom.cpp
   face_surface_foot_near: Newton on the untrimmed surface from the last uv, no classifier; face_project_point_near
   refactored onto the same foot_near/near_face helpers). Before: 1624 of 1804 feet fell off the face (860 no foot at
