@@ -215,11 +215,12 @@ fn a_polygons_dragged_centre_sizes_it_through_its_old_third_vertex() {
 }
 
 /// Live pg164-ipoly-drag-corner / -side: a hexagon centred on the Origin, its seed's middle point or the side itself
-/// dragged, grows till the side goes through the pointer's level (r 10.1885 -> 15.1451 and 40.2033 -> 49.2904).
+/// dragged, grows till the side has moved out as far as the pointer did (r 10.1885 -> 15.1451; the side pressed 0.83 mm
+/// off it at 41.0294 and released at 50.1165: 40.2033 -> 49.2904).
 #[test]
-fn a_held_polygons_side_dragged_out_goes_through_the_pointer() {
+fn a_held_polygons_side_dragged_out_moves_with_the_pointer() {
     let mm = |x: f64, y: f64| v(x, y) * 1e-3;
-    for (r, grab, to, want, point) in [(10.1885, (10.1885, 0.0), (15.1451, 4.9566), 15.1451, true), (40.2033, (40.2033, 16.0), (49.2904, 16.0), 49.2904, false)] {
+    for (r, grab, to, want, point) in [(10.1885, (10.1885, 0.0), (15.1451, 4.9566), 15.1451, true), (40.2033, (41.0294, 16.0), (50.1165, 16.0), 49.2904, false)] {
         let mut sk = Sketch::new();
         let p = sk.polygon(mm(0.0, 0.0), mm(r, 0.0), 6, false).unwrap();
         let (m, cp, circle, seed) = (p.points[0], *p.points.last().unwrap(), p.construction[0], p.curves[0]);

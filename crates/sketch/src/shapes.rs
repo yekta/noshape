@@ -296,8 +296,9 @@ impl Sketch {
     }
 
     /// A polygon pinned at its centre, dragged by a side (or the seed's middle point) to `to`: it grows about the
-    /// centre till that side goes through the pointer's level (live pg164-ipoly-drag-side 40.2033 -> 49.2904,
-    /// -drag-corner 10.1885 -> 15.1451). The handle and where the drag then holds it, and the geometry replaced.
+    /// centre, the side moving out by as much as the pointer did from the press (live pg164-ipoly-drag-side pressed
+    /// 41.0294, released 50.1165: 40.2033 -> 49.2904; -drag-corner 10.1885 -> 15.1451). The handle and where the
+    /// drag then holds it, and the geometry replaced.
     pub fn place_polygon_by_side(&mut self, handle: DragHandle, to: DVec2) -> Option<((DragHandle, DVec2), Replaced)> {
         let id = match handle {
             DragHandle::Point(id) | DragHandle::Entity { id, .. } => id,
@@ -320,7 +321,11 @@ impl Sketch {
             }
         };
         let n = (foot - c).try_normalize()?;
-        let k = (to - c).dot(n) / (foot - c).length();
+        let pressed = match handle {
+            DragHandle::Point(_) => foot,
+            DragHandle::Entity { grab, .. } => grab,
+        };
+        let k = 1.0 + (to - pressed).dot(n) / (foot - c).length();
         let held = match handle {
             DragHandle::Point(m) => (DragHandle::Point(m), c + (foot - c) * k),
             DragHandle::Entity { grab, .. } => (DragHandle::Entity { id, grab: c + (grab - c) * k }, c + (grab - c) * k),
