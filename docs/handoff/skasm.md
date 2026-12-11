@@ -8,6 +8,24 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
+- 12-11 19:49 RESUME HERE (newest; the blocks below hold where this doesn't say).
+  - rp26 (ev1211 x6 on main+3a3f4219): 1/6 (offset-side matches). Uncommitted fixes in worktree skasm-mac (scene 398 ok,
+    sketch crate ok; psui --lib run on the Mac pending, log ~/noshape-host/skasm-psui.log):
+    - solver.rs scale_for_edit: Radius/Diameter on a tangent arc still scales when the arc's centre is Coincident
+      (slot); test a_slots_width_as_first_dimension_scales_the_slot (ev1211-slot-dims s32).
+    - inference.rs: new InferenceContext.start_aligned (scene: Line, first segment, first click HorizontalWith /
+      VerticalWith) -> no Perpendicular to a line beside it; test a_line_started_level_with_the_origin_under_a_line_is_vertical
+      (ev1211-trim s17).
+    - sketch_mode.rs after_fillet: R label at the arc's centre (box still up-left); a_fillets_radius_box_opens_up_left_of_the_arc
+      updated (ev1211-fillet s29 dblclick at the centre).
+    - test a_used_side_to_a_circle_dimensions_to_its_near_side passes in scene, but the app makes no dim (ev1211-use-face s32:
+      picks 5 + 13, placement click over the SketchRegion clears the picks). Cause in psui tool-down: open.
+    - Polygon (ev1211-polygon s16): ours never commits (3 clicks, entities 0 all along); scene logic passes; app cause open.
+      rp27 (vibex9 ~/tmp/skasm/rp27.sh: sk39-polygon-default-after + ev1211-polygon) queued behind qa's slot.
+  - App build of these edits on vibex9 (log ~/noshape-host/skasm-app26.log) -> then replay rp26.sh again as rp28.
+  - live2 correction 12-11: there is NO X-axis no-pick band; the dead ~20 px stretch is a constraint tile (20x16) taking
+    the pointer (sketch edit only). TODO: check ours doesn't pick the line through a tile. Table:
+    live/skasm/everyday-sketch-1211/band-1211.md.
 - 12-11 19:16 RESUME HERE (newest; the blocks below hold where this doesn't say).
   - QUEUED 3a3f4219 (5 commits) from skasm-mac: the 06a46b0f/2c0a3d32/f63e0a98 stack (rp25 5/6, 227/228: tx161-click-q,
     tx177-drag and regressions match) + 309840da cn163 Midpoint on an Origin-held line + b1827288 tx161-fix-drag s40
