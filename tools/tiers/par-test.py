@@ -6,6 +6,7 @@ each one's output as it ends, then the doc tests; exits 1 when anything failed. 
 as NOSHAPE_TEST_SHARDS processes (default 4), each a share of its tests: the UI crates' GPU tests take a lock that is
 one per process (Vulkan crashed with devices made on several threads of one process), so one process drew one test at
 a time (part-studio-ui: 28 min of it).
+NOSHAPE_TEST_PART=k/n runs only the k-th of n shares (CI's parallel test jobs).
 Usage: par-test.py [cargo test args, e.g. --workspace --locked] [-- args for every test binary]"""
 import json, os, signal, subprocess, sys, threading, time
 
@@ -51,6 +52,15 @@ for exe, cwd, name, rerun in bins:
         runs.append((exe, cwd, f'{name} {i + 1}/{n}', rerun, ['--exact', *names[i::n]], os.path.getsize(exe) * 2))
 # The biggest binaries hold the most tests (the UI crates' take the longest): start them first.
 runs.sort(key=lambda r: -r[5])
+# NOSHAPE_TEST_PART=k/n: this machine runs the k-th of n shares of the runs (CI splits them over runners), dealt
+# biggest first to the lightest share.
+part, parts = map(int, os.environ.get('NOSHAPE_TEST_PART', '1/1').split('/'))
+loads, shares = [0] * parts, [[] for _ in range(parts)]
+for r in runs:
+    i = loads.index(min(loads))
+    loads[i] += r[5]
+    shares[i].append(r)
+runs = shares[part - 1]
 lock, failed, todo = threading.Lock(), [], list(runs)
 start = time.time()
 
@@ -73,13 +83,14 @@ for th in threads:
     th.start()
 for th in threads:
     th.join()
-print(f'par-test: {len(bins)} test binaries ({len(runs)} runs) in {time.time() - start:.0f} s, {jobs} at a time', flush=True)
+print(f'par-test: {len(bins)} test binaries ({len(runs)} runs, part {part}/{parts}) in {time.time() - start:.0f} s, {jobs} at a time', flush=True)
 
-# Doc tests (cargo runs them after the binaries). A selection of packages with no library has none.
-doc = subprocess.run(['cargo', 'test', '--doc', *cargo_args, '--', *bin_args], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace')
-print(doc.stdout, flush=True)
-if doc.returncode != 0 and 'no library targets found' not in doc.stdout:
-    failed.append('doc tests')
+# Doc tests (cargo runs them after the binaries), in the first part. A selection of packages with no library has none.
+if part == 1:
+    doc = subprocess.run(['cargo', 'test', '--doc', *cargo_args, '--', *bin_args], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace')
+    print(doc.stdout, flush=True)
+    if doc.returncode != 0 and 'no library targets found' not in doc.stdout:
+        failed.append('doc tests')
 
 if failed:
     print('par-test: FAILED\n  ' + '\n  '.join(failed))

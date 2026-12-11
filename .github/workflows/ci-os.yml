@@ -70,11 +70,19 @@ jobs:
         uses: ./.github/actions/setup-opennurbs
 
   # T1 (or T2) and clippy. Beside `release`, not after it: the OS's wall time is OCCT + the slower of the two.
+  # T1's test binaries split over three runners (each builds, then runs a third of them: par-test.py's
+  # NOSHAPE_TEST_PART); one runner spent 37 min running them after a 20 min build (12-11).
   test:
-    name: Test
+    name: Test ${{ matrix.part }}
     needs: occt
     runs-on: ${{ inputs.os }}
     timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(inputs.tier == 't1' && '[1, 2, 3]' || '[1]') }}
+    env:
+      NOSHAPE_TEST_PART: ${{ matrix.part }}/${{ strategy.job-total }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -138,7 +146,7 @@ jobs:
         with:
           key: occt-V8_0_1-vendored-${{ hashFiles('vendor/**') }}
           cache-directories: target-vendored
-          save-if: ${{ env.NOSHAPE_SAVE_CACHES == 'true' }}
+          save-if: ${{ env.NOSHAPE_SAVE_CACHES == 'true' && matrix.part == 1 }}
 
       - name: Vendored crates' builds into target/
         shell: bash
@@ -191,11 +199,11 @@ jobs:
 
       # The whole workspace (app included, tests included) must be warning-free.
       - name: Clippy (-D warnings)
-        if: runner.os == 'Linux'
+        if: runner.os == 'Linux' && matrix.part == 1
         run: cargo clippy --locked --workspace --all-targets -- -D warnings
 
       - name: Save the C/C++ cache
-        if: always() && env.NOSHAPE_SAVE_CACHES == 'true' && steps.ccache.outputs.dir != '' && steps.ccache.outputs.hit != 'true'
+        if: always() && env.NOSHAPE_SAVE_CACHES == 'true' && matrix.part == 1 && steps.ccache.outputs.dir != '' && steps.ccache.outputs.hit != 'true'
         uses: actions/cache/save@v6
         with:
           path: ${{ steps.ccache.outputs.dir }}
@@ -203,7 +211,7 @@ jobs:
 
       # Out of target/ before rust-cache's cleanup (which would delete them), into its extra cached directory.
       - name: Vendored crates' builds aside for the cache
-        if: always() && env.NOSHAPE_SAVE_CACHES == 'true'
+        if: always() && env.NOSHAPE_SAVE_CACHES == 'true' && matrix.part == 1
         shell: bash
         run: $(command -v python3 || command -v python) .github/ci/vendored_builds.py save
 
