@@ -1,30 +1,31 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-11 19:26) ORDER (lead): (1) britatap F1 SUPPORT SWITCH (in flight), (2) knifehandle F1 (own cause, below),
- (3) knifehandle F3's round ends (lead: check whether the switch covers them; bool took its Boolean 1.2 -> 0.86 s), time
- kh F1/F3 + britatap F1 in release before/after, (4) UE470 s151 edge names (psui via lead: two corner edges "Edge of
- Extrude 1" ours vs "Edge of Extrude 2" live: which feature live credits for an edge a later extrude touches, and why),
- (5) the cross-derivative time-box (quintic Coons; live's pipe faces = quintic Hermite Coons of their boundary data),
- (6) singularities' diffs after Loft 3.
- LANDED 9f743c18 (19:45, worktree core-qw): a conic round's balls skip their Boolean when the direct build declines on a
- closed chain: britatap F1 10.2 -> 3.5 s same-host release A/B, 6 conic docs' rows unchanged. Pipe G1 1cd6dd7b queued
- earlier.
- BRITATAP F1 ROOT CAUSE: 2-edge loop between revolved face 5 (Support::Face) and plane 6; near the round's end (x 91-99,
- |y| 0-17) the true ball touches the G1 bridge patches 8/9, ours stayed on face 5's surface past its border -> spring
- line weaves +-90 um, slivers, blend_direct "an invalid solid". Live: 3 blend faces (JgS 1380.6 + Jga/JgW 134.7 mm2),
- 8/9 trimmed 2078 -> 2062, face 5 rest 10880 (live.jsonl Fillet 1).
- SWITCH (worktree core-tools, UNCOMMITTED; first build + britatap run: .pr.sh s1, output /root/core-scratch/pr-s1.out, vibex9 ~/tmp/core/pr-s1.log; read it first, fix compile errors there): Support::off_face (last uv outside the face); in
- ball_tools' station loop a contact off its face rolls again on a G1 face beside it (onto_beside), the crossing found by
- bisection and its section shared; one loft per support run (Ball::Loft's Runs); ball_tools returns BallSet = (tools,
- conics, each tool's (chain index, faces)); rims per tool; blend_direct accepts a side on a face beside the rim's face
- (beside/of_rim lambdas). Open risk: a run's section on face 8 takes its edge point from face 8's surface extended.
- KNIFEHANDLE F1 (ERROR, live OK): NOT the border cause (both contacts on their faces, TMPDBG jump probe). The ball's
- centre nearly stalls (0.05 mm per 1.9 mm of edge) then speeds up to 0.33 mm: the jump test (> 4x the last step) fires
- falsely. Next: compare the centre step with the edge's step too; then the loft fallback's invalid Boolean.
- TOOLS (core-tools): .pr.sh <tag> <docs> (release ops build + profile/debug run, ~/tmp/core/pr-<tag>.log), .ab.sh A B docs,
- .b.sh <tag> <docs> (run an existing binary), .rr.sh, .dump.sh <doc> + .kr.sh (blend_direct capture/replay). KEEP: the
- blend_direct dump + crash_inputs "blend_direct" replay arm. DROP: TMPDBG (tmpdbg_sewn, TMPDBG_SPRING, tmpdbg_t0, jump
- probe, "conic balls skip").
- CLEANUP after lands: worktrees core-rv, core-sing, core-hd, core-g1, core-qw (+ vibex9 ~/agents copies/targets).
+RESUME HERE (12-11 21:35) ORDER (lead): (1) britatap F1 SUPPORT SWITCH (nearly there, below), (2) knifehandle F1
+ (parked fix, below), (3) knifehandle F3's round ends (check whether the switch covers them; bool took its Boolean
+ 1.2 -> 0.86 s), time kh F1/F3 + britatap F1 in release before/after, (4) UE470 s151 edge names (qa 20:5x: s121 verified
+ in all 11 Hole takes; all now first differ at s151, Hole item live "Edge of Extrude 2" vs ours "Edge of Extrude 1";
+ evidence qa-scratch/suites/uipv-ue470s121-1211{a,b}), (5) quintic Coons time-box, (6) singularities after Loft 3.
+ BRITATAP F1 CAUSE: 2-edge loop (edges 15/16) between revolved face 4 and plane 5 (0-based); near x 91-99 the true ball
+ touches the G1 bridge patches 7/8. Live: 3 blend faces (JgS 1380.6 + Jga/JgW 134.7 mm2), patches trimmed 2078 -> 2062.
+ SWITCH (worktree core-tools, WIP commit 47d001ba13 on branch core-tools, TMPDBG inside, never land as is): WORKS up to
+ one face too many. Direct build succeeds (15 faces; Fillet 1 2450 ms vs 3.5 s main) but parity 15/28/15 vs live
+ 14/25/13: the [4,5] runs of edges 15 and 16 meet at the far junction (x 173, y 0) as two faces; live (and the loft
+ fallback, which matched) has one. NEXT: loft edge 16's last run + edge 15's first run (same faces, shared junction
+ section) as ONE tool (rim: either edge, both have faces 4/5); then parity A/B on fillet/ball docs (the plane-snap and
+ same_surface changes touch every round), drop TMPDBG, land. Fixes inside: off_face = foot not square under the centre
+ (Support::Face's foot clamps to the bounded face, so a uv test never fired); at the first station a corner of two
+ beside faces takes the one half a step on (prefer); a contact crossing between two beside faces declines;
+ ball_section_deep puts the edge point exactly on a Plane support; same_surface planes also within 1e-6 rad with the
+ face's vertices on the other plane (lofted planar side fitted ~1e-7 rad off); split_face: a cut end on a face corner
+ takes the corner's own vertex (a new one left the cut dangling: one invalid piece). Run: .pr.sh <tag> <docs>
+ (now with NOSHAPE_BLEND_DIRECT_DEBUG), last run s10.
+ KNIFEHANDLE F1 (ERROR, live OK): false jump (centre nearly stalls 0.05 mm per 1.9 mm of edge). Fix written and PARKED
+ (/root/core-scratch/kh-jump.txt): with it the 75-section loft builds, blend_direct "a tool with no blend face or none
+ on the part" (no side found on a part face), then the Boolean takes 64 s and is invalid (OCCT Edge-Face 53 s): a slow
+ failure instead of a fast one. Needs the sides lying on the faces first.
+ TOOLS (core-tools): .pr.sh, .ab.sh A B docs, .b.sh, .rr.sh, .dump.sh + .kr.sh (blend_direct capture/replay). KEEP: the
+ blend_direct dump + crash_inputs "blend_direct" replay arm. DROP: all TMPDBG, tmpdbg_t0, "conic balls skip".
+ CLEANUP: 12 landed worktrees removed 20:49 (probe diffs of fill/g3/mac in /root/core-scratch/wt-patches); left
+ core-tools, core-hd2, core-pipe; vibex9 ~/agents copies of the removed ones still to drop.
  OLDER OPEN ITEMS (fill, loft-t2p, pipe probes, bridging gap, composite, waiting): archive/core.md, "Moved from the handoff 12-11 18:25".
 
 ## Waiting on others
