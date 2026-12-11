@@ -12,7 +12,7 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
    X axis in the start view (real X input too) = the trim/offset cause; runner unchanged. Extend dead with real input (no seed).
    Slot: arc centres + centre line never preselect under Dimension; arc to arc works. Hole: click the circle's centre vertex
    (Sketch 2 from the list errors "Missing Vertices"). Feature pattern of the boss needs Reapply features.
-   CAMERA: live shipped webgl.7b164b2a… ~20:00; /root/live-pw/nav2-webgl-url.json col updated 438348 -> 442509 (old copy
+   CAMERA: live shipped webgl.7b164b2a… ~19:15 (between 19:05 and 19:20); /root/live-pw/nav2-webgl-url.json col updated 438348 -> 442509 (old copy
    ~/tmp/live/wgl/). Symptom of a stale col: every sketch_point/face/edge step "reading 'camera'". Recompute: index of
    'zoomOnMouseWheelScroll(e){e.preventDefault()' in the bundle (performance resource entries list its URL).
    Then: tell qa ce028be9 (if not yet), report lead. Stray: 17 orphan Chrome mains per lane profile (ppid 1) -> lead only.
