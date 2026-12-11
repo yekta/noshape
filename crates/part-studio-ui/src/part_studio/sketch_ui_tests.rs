@@ -7468,6 +7468,35 @@ fn a_double_click_on_a_shown_sketchs_line_ends_with_nothing_selected(cx: &mut Te
     assert_eq!(cx.update(|cx| (view.read(cx).related_features(cx), view.read(cx).selection.len())), (lit, 0), "(related rows, selected) with the edge under the second press");
 }
 
+/// Live pl94-curve-point s11, cv50-bridging-spline-to-corner s10: an edge point a dialog's field holds reads as a VERTEX
+/// with no owner; selected with no dialog, as a POINT of its edge (live dc574 s27).
+#[gpui::test]
+fn an_edge_point_in_a_field_reads_as_a_vertex(cx: &mut TestAppContext) {
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "edge-point-kind", Some(starts["block"].clone()));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).built.is_some());
+    let edge = cx.update(|cx| {
+        let b = view.read(cx).built.as_ref().expect("the scene");
+        (1..20_000).find_map(|i| b.picks.get(i).filter(|t| t.kind == noshape_scene::builder::PickKind::Edge).map(|t| t.reference.clone()))
+    });
+    let m = Reference::Implicit { on: Box::new(edge.expect("an edge")), inference: noshape_model::reference::Inference::Midpoint };
+    let first = |cx: &mut TestAppContext| {
+        let state = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+        state["selection"]["items"][0].clone()
+    };
+    cx.update(|cx| view.update(cx, |v, _| v.selection = vec![m.clone()]));
+    assert_eq!(first(cx)["kind"], "POINT", "selected with no dialog");
+    cx.update(|cx| view.update(cx, |v, _| v.selection.clear()));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("cPlane", w, cx))).unwrap();
+    draw(cx, window);
+    wait_until(cx, window, |cx| view.read(cx).edit.is_some() && !view.read(cx).ui_busy());
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().unwrap().dialog.clone());
+    cx.update(|cx| dialog.update(cx, |d, cx| d.set_value("entities", noshape_model::ParamValue::Query(vec![m.clone()]), cx)));
+    draw(cx, window);
+    let item = first(cx);
+    assert_eq!((item["kind"].as_str(), item["owner"].is_null()), (Some("VERTEX"), true), "in Plane's Entities: {item}");
+}
+
 /// Live (analysis-deviation; behaviours "psui (Deviation analysis panel, in full)"): a face preselected opens Deviation
 /// analysis on its Surface tab, the face as the Source, read-only Max / Min, "Max and min location" on, "Absolute
 /// values" off, then Scale; reopened over an edge it opens on Curve with both chains empty.

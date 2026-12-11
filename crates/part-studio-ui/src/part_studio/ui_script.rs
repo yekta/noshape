@@ -187,6 +187,9 @@ impl PartStudioView {
             let Some(sk) = self.display.sketches.iter().find(|s| s.feature == *f).filter(|_| edges) else { return vec![r.clone()] };
             sk.curves.iter().filter(|c| !c.construction && !c.external && !c.handle).map(|c| Reference::SketchEntity { sketch: *f, entity: c.entity }).collect()
         };
+        // (A field's own picks: an edge point it resolves reads as a VERTEX, live pl94-curve-point s11, cv50 s10; one it
+        // doesn't, "Missing Edge point", as a POINT, live tr96-line s15.)
+        let resolved_in = dialog.filter(|_| in_sketch.is_none() && cs_seeds.is_none()).map(|d| d.missing.clone());
         let picked = in_sketch.or(cs_seeds).or_else(|| dialog.map(|d| d.active_refs().iter().flat_map(curves_of).collect()));
         let mut items: Vec<Value> = picked
             .as_ref()
@@ -202,6 +205,7 @@ impl PartStudioView {
                 let own = new_sketch && !imprinted && matches!(r, Reference::SketchEntity { sketch, .. } | Reference::SketchRegion { sketch, .. } if self.sketch.as_ref().is_some_and(|ed| ed.feature == *sketch));
                 // An inferred point (an edge's midpoint) reads as a POINT of its entity (live's reader since 11-04 00:34).
                 match r {
+                    Reference::Implicit { .. } if resolved_in.as_ref().is_some_and(|missing| !missing(r)) => json!({ "kind": "VERTEX", "owner": Value::Null }),
                     Reference::Implicit { .. } => json!({ "kind": "POINT", "owner": owner, "of": kind }),
                     // Outside a sketch the origin is the Origin feature (live esc-ps-face-and-row s2: FEATURE, no owner,
                     // id "Origin"); a sketch's origin point, or one picked into a dialog, stays a VERTEX of "Origin"
