@@ -1341,8 +1341,9 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                         }
                     }
                 }
-                // A screenshot of live's runner (live2's takes): nothing to do here.
-                "shot" => Ok(()),
+                // A screenshot of live's runner or a script reading live's page (live2's takes, hd569-depth s5): nothing to
+                // do here.
+                "shot" | "js" => Ok(()),
                 other => Err(format!("unknown step {other}")),
             };
             let idle = settle(cx).await;
