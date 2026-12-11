@@ -45,11 +45,8 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
    (14) DONE 13:23: Show constraints set back OFF on the main account (take sk1211-showcons-off; the runner reports ok, but
        the checkbox isn't a dialog field: confirm with a gly.js tile count on the next sketch take). HANDOFF-live section
        "Remembered settings" added (om204 s7 sets it ON, om190 s29 OFF; any set:true scenario must end false).
-   (15) NEXT (lead 13:23), after compaction: docs/parity/workflow-*.md rows whose live status is "?" (~21: derived 6, tabs
-       5, booleans 4, analysis 2, core-workflow / advanced-part-studio / import-edit / document 1 each). BOOLEANS and
-       sketch-related rows first. Fill each from live with a capture (live/<area>/wf-q-1211/ or similar), update the row,
-       land docs-only, and report <=5 lines to the lead with any row where ours differs, naming the owner
-       (bool/core/psui/skasm). qa has no uncertain UE470 rows; it'll send sketch-menu/uip-rest ones.
+   (15) DONE 13:54: the 20 workflow "?" Live cells filled (db2dd5e454), 9 fresh takes in live/wf/wq-1211/, none differ
+       from ours. Left with "? (…)" Live cells: workflow-drawing 2.2 (NEXT), sheet-metal-joints 7-10 (parked), export-roundtrip STL.
    Land queue: 5 earlier live2 commits + 08a8bb6d + 95592dfc65 checking since 05:07 (lead reports).
    Also landed/queued: fields part 4 (20 dialogs) + feel rows; run.mjs ns-dialog fallback (backup ~/tmp/live/run.mjs.bak-1211).
    QUEUED (lead reports): fields part 3 (00def6b096), interaction-feel rows (0adf18c01b), fields part 4 (20 dialogs, last commit on
