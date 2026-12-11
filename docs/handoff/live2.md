@@ -21,13 +21,15 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
    + SC shim) -> /root/live2-scratch/hl2-r2/asm/, hl2-r3/asm/; compare with live/asm/hover-list-1122/cells.json (hlpost.py).
    Monitor pattern: ^(hc67|acchain|hlchain|dfchain)|DONE L|Error|Traceback|rc=[1-9] on rt/run.log.
    AFTER: delete the scratch doc (kit/docdel.js), rename docs.json -> docs-hm-ac2-deleted.json.
-   drag-feel-1122 (15:50): kit /root/live2-scratch/adrag-r2, adrag-r3 (new docs "live asm drag r2/r3" made by
-   mk.body.js; DELETE both after; ids in adrag-*/doc.json). Chain unit live2-dfchain DONE; grab.json written from 11-22
-   drags.json grab points. r3 analysed (track.py/lag2.py copies -> live/asm/drag-feel-1122/take-r3/): Free (219,-158) and fixed
-   BaseR (0,0) = 11-22; Arm close (30,-37 vs 24,-26); Slider ended (40,-35) vs 11-22 (-2,-155) with NCC 0.61 (tracking lost
-   at step 2): recheck with r2. Move calls ~170 ms here vs ~310 ms on 11-22 (load), so absolute ms differ.
-   r2 drag stage queued: unit live2-df2r2 (after dfchain) -> run track.py/lag2.py in adrag-r2 (take-r2/), compare.
-   Then take counts into docs/parity/interaction-feel.md (docs-only land) + report to the lead (<=5 lines).
+   STATE 15:54: asm-hover-combined-1126 take r2 = 11-26 on all 44 cells (bash l24/kit/accmp.sh r2); r3 running
+   (acchain2), then run accmp.sh r3. hover-list (live2-hlchain) runs after it on lane 4.
+   drag-feel-1122: kit /root/live2-scratch/adrag-r2, adrag-r3 (new docs "live asm drag r2/r3" by mk.body.js; DELETE both
+   after; ids in adrag-*/doc.json). grab.json = 11-22 drags.json grab points. r3 -> live/asm/drag-feel-1122/take-r3/: Free
+   (219,-158) and fixed BaseR (0,0) = 11-22; Arm close (30,-37 vs 24,-26); Slider (40,-35) vs 11-22 (-2,-155), NCC 0.61 (tracking
+   lost at step 2). r2's first drag2 ran on r3's page (drag2 doesn't navigate): invalid. Redo running: unit live2-dfr2
+   (drag.mjs + drag2.mjs + track.py/lag2.py in adrag-r2 -> take-r2/); compare final part_offset per part with 11-22 track.json.
+   Move calls ~170 ms vs ~310 ms on 11-22 (load): compare behaviour, not ms.
+   Then take counts into docs/parity/interaction-feel.md (docs-only land), index rows, report to the lead (<=5 lines).
 000000. QUEUE (lead 03:5x), state 04:42:
    (0) BK471-DIM-PLACE WITHDRAWN by skasm (fixed on main); units stopped; partial table live/skasm/dim-place-region-1211 + REQUESTS Done.
    (1) psui answers DONE + reported (live/psui/psui-q-1211). Seeds DONE: 41 fields-* remembered seeds committed 08a8bb6d7b, queued.
