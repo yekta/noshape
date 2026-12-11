@@ -1224,7 +1224,11 @@ impl PartStudioView {
             let point = near.filter(|q| *q != e && self.sketch_data(cx).is_some_and(|d| d.sketch.point(*q).is_some() && d.sketch.point(e).is_none()));
             // So does a text's box line over a curve the GPU picked (live2 tx161-majority-1211: tx161-horizontal-mixed s42
             // picks JFB, the frame's bottom, under a line along it).
-            let text_line = near.filter(|q| *q != e && self.sketch_data(cx).is_some_and(|d| d.text_of_entity(*q).is_some() && d.text_of_entity(e).is_none() && d.sketch.point(e).is_none()));
+            // (Found by reach, not by which of the two coincident lines the GPU or a distance tie gives.)
+            let text_line = self.sketch_data(cx).filter(|d| d.text_of_entity(e).is_none() && d.sketch.point(e).is_none()).and_then(|d| {
+                let dist = |x: noshape_sketch::EntityId| d.sketch.distance_to(x, p).unwrap_or(f64::INFINITY);
+                d.texts.iter().flat_map(|t| t.box_lines.iter().map(|l| noshape_sketch::EntityId(*l))).filter(|x| self.in_sketch_reach(*x, p, cx)).min_by(|a, b| dist(*a).total_cmp(&dist(*b)))
+            });
             return point.or(text_line).and_then(pick_of).or(id);
         }
         // Past every reach (the GPU's pick holds a line to 9 px): the region under the pointer, as live (8 px off a line
