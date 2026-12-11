@@ -1092,7 +1092,10 @@ combined states"):
 | a hidden instance: its list row hovered; the place it was hovered | the row hover outlines it #f0d090 at its place, no fill; the empty place: nothing (live asm-hover-combined-1126 (6)) | the place: nothing (same test); the row outlines it in the hover colour at its place, no fill, not picked (`a_hidden_instances_hovered_row_outlines_it`) | = |
 | exploded view being edited, a face hovered; the stepped part's face hovered | before a step: outline #ffc685; after a step the moved part stays selected, its face hover shows nothing, a background click keeps it, Esc ends the edit (live asm-hover-combined-1126 (7)) | faces light as outside it; a clicked instance's triad at the click takes the hover (`combined_hover_while_editing_an_exploded_view`); after a step the instance stays selected, its face hovered lights nothing, an empty click keeps it, another instance lights (`after_an_explode_step_its_instance_stays_selected_and_unlit_under_the_pointer`) | = (the #ffc685 outline before a step to compare) |
 
-Measure open, Extrude's field, sketch tools (live2 12-11 03:0x, live/psui/hover-gaps-1211/; block 40×30×10; lit = after the pointer
+Measure open, Extrude's field, sketch tools (3 takes: live2 12-11 03:0x + 15:1x r2, r3, crops hx1211-r2-/-r3-; alike but for
+three cells: "Measure, edge midpoint hovered" gave the point disc in take 1 and the edge band + dark marker (centre #FFD3A0) in takes 2 and 3,
+the same edge id JHV preselected each time; "Sketch, no tool, model edge hovered" gave the band + marker in takes 1 and 3 and the midpoint's
+disc in take 2; "Sketch, no tool, a selected line hovered" kept the selected band in takes 1 and 3, take 2 tinted it; live/psui/hover-gaps-1211/; block 40×30×10; lit = after the pointer
 arrives along a 6 px-step walk; ours not scored yet):
 
 | Cell | Live | Ours | Status |
