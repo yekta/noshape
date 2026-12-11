@@ -1091,22 +1091,22 @@ arrives along a 6 px-step walk; ours not scored yet):
 
 | Cell | Live | Ours | Status |
 |---|---|---|---|
-| Measure, edge hovered (off its midpoint) | edge band #FFC685 within a frame, as in the Part Studio | not scored | open |
+| Measure, edge hovered (off its midpoint) | edge band #FFC685 within a frame, as in the Part Studio | = (`measure_open_hovers_an_edges_midpoint_as_a_point`: off the midpoint the edge) | = |
 | Measure, face hovered | face boundary #FFC685, no fill | not scored | open |
 | Measure, vertex hovered | 11×12 light-orange disc | not scored | open |
-| Measure, edge midpoint hovered | an 11×11 point disc (centre #FFD8AC), no edge band | not scored | open |
+| Measure, edge midpoint hovered | an 11×11 point disc (centre #FFD8AC), no edge band | = (`measure_open_hovers_an_edges_midpoint_as_a_point`) | = |
 | Measure, picked edge hovered | = picked | not scored | open |
-| Measure, face / edge / vertex hovered, an edge picked | face boundary / edge band #FFC685 / disc; the pick stays #FCAC24. Face / edge / vertex light 55–113 ms after the last pointermove (3 takes each; an empty Measure 51–62 ms) (live/psui/psui-q-1211) | not scored | open |
-| Extrude field, edge hovered | the edge's face lights (boundary #FFC685), no edge band | not scored | open |
-| Extrude field, vertex hovered | a face of the vertex lights (boundary) | not scored | open |
+| Measure, face / edge / vertex hovered, an edge picked | face boundary / edge band #FFC685 / disc; the pick stays #FCAC24. Face / edge / vertex light 55–113 ms after the last pointermove (3 takes each; an empty Measure 51–62 ms) (live/psui/psui-q-1211) | = on the test clock, the GPU's readback off it (`a_picked_measures_hover_lights_as_quick_as_an_empty_ones`: within the pause live takes, 5 average picks) | = |
+| Extrude field, edge hovered | the edge's face lights (boundary #FFC685), no edge band | = (`extrudes_field_hovers_an_edges_face_not_the_edge`) | = |
+| Extrude field, vertex hovered | a face of the vertex lights (boundary) | = (`extrudes_field_hovers_an_edges_face_not_the_edge`) | = |
 | Extrude field, picked face hovered | = picked | not scored | open |
 | Extrude field, another face / an edge hovered, the top face picked | that face's boundary #FFC685 (an edge: its face); the pick stays #FFA90A | not scored | open |
 | Extrude field, any hover | the ~290–310 ms measured 12-11 was CDP polling, not live (live/psui/psui-q-1211); page-clock timing pending | not scored | open |
-| Sketch, Line tool idle, sketch line hovered (off its midpoint) | the line lights: orange band, the blue line through it, 6 / 6 takes (jump, walk across, walk along) (live/psui/psui-q-1211) | not scored | open |
-| Sketch, Line tool / no tool, model edge hovered | edge band #FFC685, the same with and without the tool | not scored | open |
-| Sketch, Line tool, the face being sketched on hovered | the face lights (#FFC685) | not scored | open |
-| Sketch, `r` pressed with a line selected | the selection is cleared when the tool starts | not scored | open |
-| Sketch, Rectangle / Circle / Line tool (idle or drawing), line / model edge / line midpoint hovered | the entity lit, plus an inference badge that follows the pointer: a 20 × 15–16 px box, fill #A4B2BA, square corners, no border, at +19..+38 / +24..+39 px from the hotspot, drawn under the sketch line; inside, centred in x 3 px above its middle, a 14 × 4 px —■— (two 4 × 2 px bars #6C7377, 1 px gaps, a 4 × 4 square with a 2 × 2 #353536 core); on a line's endpoint the diagonal coincident mark instead; nothing over a bare face; the same pixels with every tool (live/psui/psui-q-1211 (2b)) | not scored | open |
+| Sketch, Line tool idle, sketch line hovered (off its midpoint) | the line lights: orange band, the blue line through it, 6 / 6 takes (jump, walk across, walk along) (live/psui/psui-q-1211) | = (`sk_a_drawing_tool_over_a_line_lights_it_without_a_preview_dot`) | = |
+| Sketch, Line tool / no tool, model edge hovered | edge band #FFC685, the same with and without the tool | = (`line_tool_drops_a_selected_model_edge_and_hovers_it_as_live`) | = |
+| Sketch, Line tool, the face being sketched on hovered | the face lights (#FFC685) | the sketch's piece of the face lit as no face; now the face (`the_line_tool_lights_the_face_being_sketched_on`) | ≠ → = (fixed psui 12-11, queued) |
+| Sketch, `r` pressed with a line selected | the selection is cleared when the tool starts | = (`choosing_a_drawing_tool_clears_the_selection`) | = |
+| Sketch, Rectangle / Circle / Line tool (idle or drawing), line / model edge / line midpoint hovered | the entity lit, plus an inference badge that follows the pointer: a 20 × 15–16 px box, fill #A4B2BA, square corners, no border, at +19..+38 / +24..+39 px from the hotspot, drawn under the sketch line; inside, centred in x 3 px above its middle, a 14 × 4 px —■— (two 4 × 2 px bars #6C7377, 1 px gaps, a 4 × 4 square with a 2 × 2 #353536 core); on a line's endpoint the diagonal coincident mark instead; nothing over a bare face; the same pixels with every tool (live/psui/psui-q-1211 (2b)) | the coincident glyph on a line; now —■— on a line and its midpoint, the diagonal mark on an end (`rectangle_on_a_line_shows_lives_point_on_curve_badge`, `rectangle_at_a_lines_midpoint_shows_the_on_curve_badge`) | ≠ → = (fixed psui 12-11, queued) |
 
 Sketch mode, hover × selection (live2 12-11 05:33, live/psui/sketch-feel-1211/; Top sketch in a normal view: lines (10,10)–(40,10)–(40,30)
 cornered, a 3-point arc (50,10)–(70,10) through (60,16), a length dimension on the first line; each cell clears the selection
@@ -1115,15 +1115,15 @@ through the target; timings are live's page clock, last pointermove → the pres
 
 | Cell | Live | Ours | Status |
 |---|---|---|---|
-| Sketch, no tool, a selected line hovered | the selected band unchanged: 5 px, core #C78436, ±1 #E19F3A, ±2 #FFA90A (no hover tint on top); preselection takes it 100–190 ms after the pointer stops | not scored | open |
-| Sketch, no tool, a selected arc hovered | the same as a selected line (core #C78436, ±2 #FFA90A); preselected 13–14 ms after the stop | not scored | open |
-| Sketch, no tool, a selected endpoint hovered | the selected point's solid disc unchanged: 11 px, core #AD734A, rim #FEAC13 (hovered only: translucent, core #AD869D, rim #FEC889) | not scored | open |
+| Sketch, no tool, a selected line hovered | the selected band unchanged: 5 px, core #C78436, ±1 #E19F3A, ±2 #FFA90A (no hover tint on top); preselection takes it 100–190 ms after the pointer stops | = (`sk_hovering_whats_selected_changes_nothing`) | = |
+| Sketch, no tool, a selected arc hovered | the same as a selected line (core #C78436, ±2 #FFA90A); preselected 13–14 ms after the stop | = (`sk_hovering_whats_selected_changes_nothing`) | = |
+| Sketch, no tool, a selected endpoint hovered | the selected point's solid disc unchanged: 11 px, core #AD734A, rim #FEAC13 (hovered only: translucent, core #AD869D, rim #FEC889) | = (`sk_hovering_whats_selected_changes_nothing`) | = |
 | Sketch, no tool, a constrained point (Coincident corner) hovered: unselected / selected / with a line selected | as any point: the translucent hover disc / the selected disc / the hover disc, the selected line's band kept under it; lit −215..+97 ms round the stop | not scored | open |
-| Sketch, no tool, a dimension label hovered, with or without a line selected | its label box fills tan #D5BD9E behind the black text; the selected line stays selected | not scored | open |
-| Sketch, no tool, a constraint tile hovered, nothing / a line / the arc selected | the tile turns yellow #FCDA7F, glyph #655D46, the same in all three; the selection is kept; lit 77–97 ms after the stop | not scored | open |
-| Sketch, Line tool on, with a line or point selected before `l` | the tool start clears the selection; hovering then gives the plain hover look (line core #C79B96, ±2 #FFC685; point core #AD869D) | not scored | open |
-| Sketch, Line tool on, a dimension label hovered | nothing: no tan box, the text black on the background | not scored | open |
-| Sketch, Line tool on, a constraint tile hovered | yellow #FCDA7F, as with no tool | not scored | open |
+| Sketch, no tool, a dimension label hovered, with or without a line selected | its label box fills tan #D5BD9E behind the black text; the selected line stays selected | = (`a_glyph_tile_and_a_dimension_label_hover_alike_under_a_selection_or_a_tool`) | = |
+| Sketch, no tool, a constraint tile hovered, nothing / a line / the arc selected | the tile turns yellow #FCDA7F, glyph #655D46, the same in all three; the selection is kept; lit 77–97 ms after the stop | = (`a_glyph_tile_and_a_dimension_label_hover_alike_under_a_selection_or_a_tool`) | = |
+| Sketch, Line tool on, with a line or point selected before `l` | the tool start clears the selection; hovering then gives the plain hover look (line core #C79B96, ±2 #FFC685; point core #AD869D) | = (`choosing_a_drawing_tool_clears_the_selection`) | = |
+| Sketch, Line tool on, a dimension label hovered | nothing: no tan box, the text black on the background | = (`a_glyph_tile_and_a_dimension_label_hover_alike_under_a_selection_or_a_tool`) | = |
+| Sketch, Line tool on, a constraint tile hovered | yellow #FCDA7F, as with no tool | = (`a_glyph_tile_and_a_dimension_label_hover_alike_under_a_selection_or_a_tool`) | = |
 
 ## Captures 11-17 / 11-18 (audit: one row per feel finding)
 

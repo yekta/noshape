@@ -32,31 +32,26 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE 12-11 05:40 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
-QUEUED 8c6a511f (worktree psui, 8 commits, carries cf3e8190): hover-gaps tests, pause out, glyph/no-tool hover tests,
-msa436 fixes (Measure drops instances, menu passes a typed key on, connector relates its folder); c2f51098 —■— badge
-(snap "on-curve" for OnCurve inference/constraint, model edge, Drop::OnCurve; 20x16 #A4B2BA box at +19/+24 from the
-viewport pointer, sketch.rs `on_curve_badge`); 7b3563d3 Max dist ties (measure.rs max_row: faces larger -> smaller,
-least dz, greatest dy, least dx; test two_faces_max_dist_ties_take_lives_pair); c8bf68ec tests (cp227 box keeps the
-tabbed toggle's focus; tile + dimension label hover alike under a selection or tool). All tested on the Mac.
-On landing: tell the lead (checkbox_labels can use Esc again); rerun hd569, hd579 x4, dc574, hs543-dblclick-edge, msa436.
-QUEUE (lead 05:3x): UE470 s153 (high), cp227, (badge, Max dist: queued), sketch hover x selection (scored: all = ,
-see below), routing "Table".
-UE470 s153: debug replay (unit psui-ue470-dbg, worktree psui-dbg at 727a9560 + DBG eprintln in the Click branch: raw
-pick and final target, own_pick, hidden; plus a "DBG box" line at the box focus restore for cp227, added after the
-unit synced: next run) on vibex9 via slot; log /root/psui-scratch/replay-ue470.log, app stderr in vibex9
-~/tmp/psui/d120-ue470 (NOSHAPE_UIP_LOGS). Suspect: the end-on corner pick hits the Fillet preview (own_pick) or a vertex.
-cp227 s31 (live field focus / ours none): the drag at s27 is a BOX (patterns have no manipulator; live: no drag from the
-copy changes anything). The box restore (mod.rs "decided after it", on main since 12-09) restores keyboard_left/focus
-only if selection and params are unchanged: the GPUI test passes, so the replay differs (box picks something? focus
-none before?). Replay cp227-drag-past-zero with psui-dbg's "DBG box" line.
-Sketch hover x selection (live2 sketch-feel-1211, lead item 5): selected+hovered keeps the selected look
-(sk_hovering_whats_selected_changes_nothing), a tool clears the selection (scene choosing_a_drawing_tool_clears_the_selection),
-label takes no hover with Line (a_dimension_label_takes_no_hover_with_line_or_dimension_on), tile #FCDA7F + label under a
-selection / Line tool (new test): all =. Midpoint badge: live2 saw —■— at a line's midpoint too, ours keeps "midpoint":
-flagged to the lead, not changed.
-Routing "Table" (live2 05:3x): live draws label "Table" over a 194x49 picker "Select CSV file…": ours (fs_reference.rs,
-label 22 px + 27 px box) already does; only the width is unchecked (live 194 at dialog x+23).
+## RESUME HERE 12-11 09:50 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
+QUEUED e19a2e34 (worktree psui, 12 commits; replaces 8c6a511f, which failed 08:03 on two hover timing tests under the
+land's par-test): the 8c6a511f stack (hover-gaps tests, msa436 fixes, —■— badge 6a00e247, Max dist ties c8ebec4a, cp227 /
+tile+label tests) + bc62b8d7 (—■— also at a line's midpoint; only an end gives the diagonal glyph) + c437f68b (Line tool
+lights the face sketched on: imprinted region -> face in sketch_hover; apply_hover_pick keeps the own face, not the
+preview region over it) + a02e6181 (an IDLE drawing tool draws the snap square at a hovered line's midpoint, pointer on
+it or off; mid-shape not: live hover-matrix-1121 inference-on-line-at) + de741b81 (lit_after_walk waits the GPU readback
+off the test clock, bound = min(5 x avg pick, 250) + 20 ms; 4 procs x 3 rounds green on the Mac).
+On landing: rerun hd569, hd579 x4, dc574, hs543-dblclick-edge, msa436. (Derived Esc b5a8d2ad is on main; lead told.)
+QUEUE (lead 09:2x): UE470 s153, cp227, interaction-feel ≠ rows, routing "Table" width.
+UE470 s153: Fillet's 2nd edge click (step 153, edge (-30,20,7.5)) leaves the field EMPTY (the 1st edge (30,20,7.5)
+taken at 151): the click toggles the first one off -> same Reference for both edges? (pick ids 19 / 24 differ; old DBG
+print cut at 300 chars). Replay rerunning 09:3x (unit psui-ue470-dbg, WT=psui-dbg, DBG final now prints the full ref,
+`shared` = ids_for(ref).len(), dialog selected_refs count); log /root/psui-scratch/replay-ue470.log, app stderr on vibex9
+~/tmp/psui/d120-ue470/ue470-depth-25.json.stderr. If shared > 1: persistent-naming collision (core's naming).
+cp227 s31 (live field focus / ours none): the drag at s27 is a BOX; the box restore (mod.rs) restores keyboard_left/focus
+only if selection and params are unchanged: the GPUI test passes, so the replay differs. Replay cp227-drag-past-zero
+with psui-dbg's "DBG box" line.
+Interaction feel: live2's hover-gaps / sketch-feel rows scored 12-11 09:4x (handoff land), 2 ≠ -> = (queued).
+Routing "Table" (live2 05:3x): ours draws label + picker; only the width is unchecked (live 194 at dialog x+23).
 msa436 left: edge-edge-parallel s3: our click at live's pixel (1291,720) on Part 2's edge (60,10,10) selects nothing
 (live JKt): needs a run with a pick log.
 Field labels: all state; replay fields-*@main once the seeds land.
