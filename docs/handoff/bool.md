@@ -2,22 +2,24 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-11 04:4x UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-11 12:1x UTC.
 
-## RESUME HERE (12-11 04:4x UTC): two Shell fixes gating/queued; real-doc diffs all held
-- GATING: f815832c fix 5abc964307 (worktree bool-slant, branch bool-slant): unit bool-gate-slant (vibe2) ->
-  /root/bool-scratch/gate-slant.out ("GATE DONE rc N"). 0 new -> land.sh from bool-slant. Kernel shell:: 42/42 both
-  Booleans. (run_on_under_slanted_hole + refit_loose_pcurves, which restores edges when the result isn't valid: seed 599.)
-- NEXT GATE: 8b2df1c3 fix 3bc321f817 (worktree bool-cone, branch bool-cone): revolved_slab turns the second half of a
-  split closed cone (u0..seam) back onto the cone's own x (pcurves shifted by du), so both halves' offsets share a frame;
-  unify kept whichever came first (ours +x: seam at x 28, rim split). Now both Booleans 43/103/61 = live (no seams
-  43/94/51), 26985.69 mm3. T1 a_countersinks_offset_wall_keeps_its_seam_on_the_holes; gate-host.py SHELLS_KNOWN drops
-  8b2df1c3. shell:: run: unit bool-fzt-cone -> /root/bool-scratch/fzt-cone.out. Then gate.sh 3bc321f817 --host vibe2
-  (copy of the script, GATE_HERE=<bool-cone>/tools/bool), one gate at a time; env NOSHAPE_SHELL_NO_CONE_FRAME = old.
-  Probe (fz_cone_probe + DBGCONE print): /root/bool-scratch/cone-probe-full.diff (worktree bool-pdiff, clean now).
-- REAL DOCS (pdiff2 12-11 04:1x on main): every differing feature follows a held P3 (fan-blade/gamma/wire-clip Boolean 2:
-  BOOL-FAN-OFFSET-SLIVER-EDGES, BOOL-GAMMA-2UM-ROUND-SNAP) or curve-pattern CP1 (0.016 mm3, not a Boolean). No open item.
-- Cleanup done: bool-gpf worktree + vibex9/vibe2 targets, fs dirs. Owed: Mac occt-fma.
+## RESUME HERE (12-11 12:1x UTC): Shell fixes landed; declines vs live timing in flight
+- LANDED: f815832c fix (731bd56c51), 8b2df1c3 fix (07b0278ee8). Worktrees bool-slant/bool-cone + remote copies removed.
+- QUEUED 22b66934 (worktree bool-shliver): T1 shells_that_only_shave_slivers_fail_as_live (cli-72L-died Shell 3,
+  cli-delete-gpf Shell 3, cli-fillet-hang Shell 1: live errors on all three, live/bool/shell-sliver-1211/LIVE.md; qa
+  accepted, SHELL-STACK-FILLET2-0493 verified) + fillet2_segv T1 now sets working scale 1000 (failed run alone).
+  Remove bool-shliver (and vibex9 ~/agents/bool-shliver) once landed.
+- DECLINES (lead 12-11 ruling: no multi-day free-form splitting yet; worth it only where ours >= 2x and >= 100 ms slower
+  than live on a user action, release builds): OCCT-path declines >= 0.5 s ranked (vibe2 agents/bool-keep/declrank2.py
+  on the gate replay TSV + corpus txt): "a non-manifold result" 10 cases ~24.8 s; all open B-spline section edges.
+  269c9e2e (time-boxed): the tool's edges lie on the target's B-spline face, which isn't split along them -> no quick fix.
+  IN FLIGHT: unit bool-rec -> /root/bool-scratch/rec.out (vibex9 slot; rec.sh records every parity model's Booleans
+  into ~/tmp/bool/rec/<model>, prints "CASE <hash>: <models>"). Next: NOSHAPE_PARITY_ONLY=<model> release per-feature
+  ours vs live for those models; report which declines cost >= 2x and >= 100 ms. Skip sp-cut unless live much faster.
+- Diagnostic worktree bool-p0 (never commit): SHELLWHY prints in shell_part, DECLWHY prints at the 3 non-manifold
+  declines (boolean.rs ~8215/8233/8276). Probes: vibex9 agents/bool-keep/nm.sh (10 cases in nm/), nm1.sh (269c only).
+- Owed: Mac occt-fma cleanup.
 
 ## NEXT (lead 12-11 00:0x): live-vs-ours Shell/Boolean doc diffs, real documents first
 - 12-11 01:04 pdiff.out on main: first differences unchanged (fan-blade/gamma/wire-clip Boolean 2 = held P3s
