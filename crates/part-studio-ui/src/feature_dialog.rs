@@ -851,11 +851,12 @@ impl FeatureDialog {
             return;
         }
         // An array focused (Cut list's Overrides) isn't a selection to fill: the new field takes over (live
-        // cl69-reedit-pick s15: Select all frames unticked, Frames active).
+        // cl69-reedit-pick s15: Select all frames unticked, Frames active); one picks fill is (Loft's Profiles keep it
+        // when Add shows Merge scope: live loft-add-remove-intersect-tabs s3).
         let keep = self
             .active_query
             .as_deref()
-            .filter(|a| self.spec_for_path(a).is_none_or(|s| !matches!(s.kind, ParamKind::Array { .. })))
+            .filter(|a| self.spec_for_path(a).is_none_or(|s| !matches!(s.kind, ParamKind::Array { .. }) || s.hints.has(Hints::DRIVEN_QUERY)))
             .is_some_and(|a| self.selection_empty(a) || self.field_error(a).is_some() || Self::took_over_hidden(a, shown_before));
         if keep {
             return;

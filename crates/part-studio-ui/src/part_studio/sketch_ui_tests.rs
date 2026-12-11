@@ -16298,3 +16298,23 @@ fn an_empty_field_the_error_asks_for_reads_as_an_error(cx: &mut TestAppContext) 
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
+/// Live loft-add-remove-intersect-tabs s3: a new Loft's empty Profiles stay the active field when Add shows Merge scope
+/// (Cut list's Overrides, no picks, give the new field the focus: dialogs_feel_tests cl69).
+#[gpui::test]
+fn a_new_lofts_profiles_stay_active_when_add_shows_merge_scope(cx: &mut TestAppContext) {
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "loft-add-keeps-profiles", Some(starts["block"].clone()));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).built.is_some());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("loft", w, cx))).unwrap();
+    draw(cx, window);
+    wait_until(cx, window, |cx| view.read(cx).edit.is_some() && !view.read(cx).ui_busy());
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().unwrap().dialog.clone());
+    cx.update(|cx| dialog.update(cx, |d, cx| d.set_value("operationType", noshape_model::ParamValue::Enum("ADD".into()), cx)));
+    draw(cx, window);
+    let state = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+    let active: Vec<(String, bool)> = state["dialog"]["fields"].as_array().into_iter().flatten().filter(|f| f["kind"] == "query")
+        .map(|f| (f["label"].as_str().unwrap_or("").to_string(), f["active"] == true)).collect();
+    // (Empty, the Profiles read as their label, not a selection, as live's.)
+    assert_eq!(active, vec![("Merge scope".to_string(), false)], "{}", state["dialog"]);
+    assert_eq!(cx.update(|cx| dialog.read(cx).active_query.clone()).as_deref(), Some("sheetProfilesArray"));
+}
