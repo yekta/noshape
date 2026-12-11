@@ -1368,6 +1368,8 @@ impl X11Client {
                         let current_count = state.current_count;
 
                         drop(state);
+                        // NOSHAPE PATCH: the press's server time (`gpui::released_hold`).
+                        gpui::note_mouse_button_time(button, true, event.time);
                         window.handle_input(PlatformInput::MouseDown(gpui::MouseDownEvent {
                             button,
                             position,
@@ -1417,6 +1419,8 @@ impl X11Client {
                     Some(ButtonOrScroll::Button(button)) => {
                         let click_count = state.current_count;
                         drop(state);
+                        // NOSHAPE PATCH: the release's server time (`gpui::released_hold`).
+                        gpui::note_mouse_button_time(button, false, event.time);
                         window.handle_input(PlatformInput::MouseUp(gpui::MouseUpEvent {
                             button,
                             position,

@@ -2706,6 +2706,8 @@ impl Dispatch<wl_pointer::WlPointer, ()> for WaylandClientStatePtr {
                 if state.mouse_focused_window.is_none() {
                     return;
                 }
+                // NOSHAPE PATCH: the button event's compositor time (`gpui::released_hold`).
+                gpui::note_mouse_button_time(button, button_state == wl_pointer::ButtonState::Pressed, time);
                 match button_state {
                     wl_pointer::ButtonState::Pressed => {
                         if let Some(window) = state.keyboard_focused_window.clone() {
