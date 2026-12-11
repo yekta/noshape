@@ -1096,13 +1096,13 @@ arrives along a 6 px-step walk; ours not scored yet):
 | Measure, vertex hovered | 11×12 light-orange disc | not scored | open |
 | Measure, edge midpoint hovered | an 11×11 point disc (centre #FFD8AC), no edge band | not scored | open |
 | Measure, picked edge hovered | = picked | not scored | open |
-| Measure, face / edge / vertex hovered, an edge picked | face boundary / edge band #FFC685 / disc; the pick stays #FCAC24. An edge or vertex lights ~270–290 ms after arrival (an empty Measure: ≤30 ms) | not scored | open |
+| Measure, face / edge / vertex hovered, an edge picked | face boundary / edge band #FFC685 / disc; the pick stays #FCAC24. Face / edge / vertex light 55–113 ms after the last pointermove (3 takes each; an empty Measure 51–62 ms) (live/psui/psui-q-1211) | not scored | open |
 | Extrude field, edge hovered | the edge's face lights (boundary #FFC685), no edge band | not scored | open |
 | Extrude field, vertex hovered | a face of the vertex lights (boundary) | not scored | open |
 | Extrude field, picked face hovered | = picked | not scored | open |
 | Extrude field, another face / an edge hovered, the top face picked | that face's boundary #FFC685 (an edge: its face); the pick stays #FFA90A | not scored | open |
-| Extrude field, any hover | lights ~290–310 ms after arrival (6 / 6) | not scored | open |
-| Sketch, Line tool idle, sketch line hovered (off its midpoint) | no line highlight: an 11×11 light-orange disc at the pointer, the blue line through it | not scored | open |
+| Extrude field, any hover | the ~290–310 ms measured 12-11 was CDP polling, not live (live/psui/psui-q-1211); page-clock timing pending | not scored | open |
+| Sketch, Line tool idle, sketch line hovered (off its midpoint) | the line lights: orange band, the blue line through it, 6 / 6 takes (jump, walk across, walk along) (live/psui/psui-q-1211) | not scored | open |
 | Sketch, Line tool / no tool, model edge hovered | edge band #FFC685, the same with and without the tool | not scored | open |
 | Sketch, Line tool, the face being sketched on hovered | the face lights (#FFC685) | not scored | open |
 | Sketch, `r` pressed with a line selected | the selection is cleared when the tool starts | not scored | open |
