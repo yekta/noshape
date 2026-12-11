@@ -21,8 +21,8 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
    + SC shim) -> /root/live2-scratch/hl2-r2/asm/, hl2-r3/asm/; compare with live/asm/hover-list-1122/cells.json (hlpost.py).
    Monitor pattern: ^(hc67|acchain|hlchain|dfchain)|DONE L|Error|Traceback|rc=[1-9] on rt/run.log.
    AFTER: delete the scratch doc (kit/docdel.js), rename docs.json -> docs-hm-ac2-deleted.json.
-   STATE 15:54: asm-hover-combined-1126 take r2 = 11-26 on all 44 cells (bash l24/kit/accmp.sh r2); r3 running
-   (acchain2), then run accmp.sh r3. hover-list (live2-hlchain) runs after it on lane 4.
+   STATE 16:07: asm-hover-combined-1126 at 3 takes: r2 and r3 = 11-26 on all 44 cells (bash l24/kit/accmp.sh r2|r3).
+   hover-list running: unit live2-hlchain2 (kit/hlchain.sh; hl-r2/r3.js body wrapped in a block: r.mjs predefines OUT).
    drag-feel-1122: kit /root/live2-scratch/adrag-r2, adrag-r3 (new docs "live asm drag r2/r3" by mk.body.js; DELETE both
    after; ids in adrag-*/doc.json). grab.json = 11-22 drags.json grab points. r3 -> live/asm/drag-feel-1122/take-r3/: Free
    (219,-158) and fixed BaseR (0,0) = 11-22; Arm close (30,-37 vs 24,-26); Slider (40,-35) vs 11-22 (-2,-155), NCC 0.61 (tracking
