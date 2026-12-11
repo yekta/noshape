@@ -479,7 +479,7 @@ pub struct Viewport {
     pick_dirty: bool,
     /// Only the hover changed in the pick buffer since the last frame (see `pick_layout_epoch`).
     pick_hover_dirty: bool,
-    /// Instances added or taken out: the next frame redraws the pick buffer, the hover read at the next move.
+    /// [`Self::redraw_pick`]: the next frame redraws the pick buffer, the hover read at the next move.
     pick_drawn_dirty: bool,
     drag: Drag,
     press_pos: DVec2,
@@ -1019,9 +1019,6 @@ impl Viewport {
         let picked = |s: &Scene, flags: u32| s.states.iter().enumerate().filter(|(_, f)| **f & flags != 0).map(|(i, f)| (i, f & flags)).collect::<Vec<_>>();
         let filter_changed = picked(&scene, NO_PICK) != picked(&self.scene, NO_PICK);
         let hover_changed = picked(&scene, HOVER) != picked(&self.scene, HOVER);
-        // Instances added or taken out (a triad at a click, a glyph) change what the pick buffer holds and its ids: the
-        // pick read round the pointer is stale (Windows CI: a loaded runner's move onto a click's new triad read the face).
-        let drawn_changed = scene.instances.len() != self.scene.instances.len();
         self.scene_bounds = scene.bounds();
         self.scene = scene;
         noshape_render::perf::frame_milestone(self.seq + 1, "scene set");
@@ -1041,10 +1038,14 @@ impl Viewport {
             self.pick_dirty = true;
         } else if hover_changed {
             self.pick_hover_dirty = true;
-        } else if drawn_changed {
-            self.pick_drawn_dirty = true;
         }
         self.request_frame(cx);
+    }
+
+    /// Something pickable drawn anew (a manipulator at a click): the pick read round the pointer is stale. Read again at
+    /// the next move, not at rest (a plane under a still pointer stays unlit after a box).
+    pub fn redraw_pick(&mut self) {
+        self.pick_drawn_dirty = true;
     }
 
     /// What ☰ › Print… renders: the GPU, the scene shown, its camera and style (print_setup).

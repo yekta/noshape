@@ -1950,6 +1950,8 @@ impl AssemblyView {
         };
         // (Nothing is drawn at the pointer while placing: live2 asm-dialogs-1119 insz.)
         let frame = self.manipulator(cx);
+        // (Windows CI: a loaded runner's move onto a click's new triad read the face from the pick before it.)
+        let manip_redrawn = std::mem::replace(&mut self.ui.manip_drawn, frame) != frame;
         let unlit = self.manip_click.is_some_and(|(_, f)| f != frame);
         let lit = self.manip_hover.filter(|_| !unlit).or(mc_selected_hovered.then_some(ManipHandle::Center));
         h.manipulator = frame.map(|f| (f, self.manip_size(cx), lit.or(self.ui.manip_selected)));
@@ -2054,6 +2056,9 @@ impl AssemblyView {
                 snapping.then_some(crate::cursor::AppCursor::SnapMate)
             };
             vp.set_camera_geometry(camera_geometry, cx);
+            if manip_redrawn {
+                vp.redraw_pick();
+            }
             vp.set_scene(Arc::new(scene), geometry_changed, cx)
         });
     }
