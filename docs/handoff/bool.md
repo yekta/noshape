@@ -2,24 +2,22 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-11 03:2x UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-11 04:4x UTC.
 
-## RESUME HERE (12-11 03:2x UTC): Shell re-land LANDED 4c3b64ebb4 (01:30, CI green 3 OS); fuzz f815832c fixed, uncommitted
-- Done: SHELL-DISC-BOSS-CI-MAC-WIN closed (8e2af63daa); qa's cli-fillet2-segv / cli-shell-gpf rerun armed (lead);
-  branches bool-reland, bool-fs-fix deleted.
-- FUZZ f815832c (shell-gate-1210): fixed in worktree bool-gpf (at 48ffe92f0f), uncommitted; saved
-  /root/bool-scratch/fz-slant-wip.diff + untracked crates/kernel/tests/data/shell/fuzz-f815832c-input.brep (copy of
-  the shell corpus case). shell.cpp: run_on_under_slanted_hole (a plane piece cut by a removed cylinder not normal to
-  it: the piece's face is fused with the hole's ellipse on its plane, r + 0.1|d|, slabbed, cut back by in_front_of the
-  cylinder; env NOSHAPE_SHELL_NO_SLANT_RUN) and refit_loose_pcurves at by_slabs' end (new edges whose pcurve is off
-  > 1e-6 get it refitted: OCCT's area follows pcurves; env NOSHAPE_SHELL_NO_PCURVE_REFIT). T1
-  a_hole_through_a_slope_keeps_its_cylinder_as_the_walls_rim: 16 faces, 2720.0511 mm3 (= live's STEP in OCCT),
-  band 25.2820 mm2. Live 16/43/29, ours 16/42/28 (live keeps the input's seam vertex).
-  shell::a_closed_faces_invalid_half_keeps_its_wall_in_either_face_order failed with it (the refit: seed 599 not a
-  valid solid after it); now the refit puts each edge's curves/tolerances back when the result isn't valid. Shell
-  tests rerun: unit bool-fzt4 -> /root/bool-scratch/fzt.out. Then: own branch off origin/main, gate on vibe2, land.
-- Cleanup owed: worktree bool-gpf (after the fix moves), vibex9/vibe2 ~/agents/bool-gpf targets, vibex9
-  ~/agents/bool-keep/fs/*, ~/tmp/bool/fs, Mac occt-fma.
+## RESUME HERE (12-11 04:4x UTC): two Shell fixes gating/queued; real-doc diffs all held
+- GATING: f815832c fix 5abc964307 (worktree bool-slant, branch bool-slant): unit bool-gate-slant (vibe2) ->
+  /root/bool-scratch/gate-slant.out ("GATE DONE rc N"). 0 new -> land.sh from bool-slant. Kernel shell:: 42/42 both
+  Booleans. (run_on_under_slanted_hole + refit_loose_pcurves, which restores edges when the result isn't valid: seed 599.)
+- NEXT GATE: 8b2df1c3 fix 3bc321f817 (worktree bool-cone, branch bool-cone): revolved_slab turns the second half of a
+  split closed cone (u0..seam) back onto the cone's own x (pcurves shifted by du), so both halves' offsets share a frame;
+  unify kept whichever came first (ours +x: seam at x 28, rim split). Now both Booleans 43/103/61 = live (no seams
+  43/94/51), 26985.69 mm3. T1 a_countersinks_offset_wall_keeps_its_seam_on_the_holes; gate-host.py SHELLS_KNOWN drops
+  8b2df1c3. shell:: run: unit bool-fzt-cone -> /root/bool-scratch/fzt-cone.out. Then gate.sh 3bc321f817 --host vibe2
+  (copy of the script, GATE_HERE=<bool-cone>/tools/bool), one gate at a time; env NOSHAPE_SHELL_NO_CONE_FRAME = old.
+  Probe (fz_cone_probe + DBGCONE print): /root/bool-scratch/cone-probe-full.diff (worktree bool-pdiff, clean now).
+- REAL DOCS (pdiff2 12-11 04:1x on main): every differing feature follows a held P3 (fan-blade/gamma/wire-clip Boolean 2:
+  BOOL-FAN-OFFSET-SLIVER-EDGES, BOOL-GAMMA-2UM-ROUND-SNAP) or curve-pattern CP1 (0.016 mm3, not a Boolean). No open item.
+- Cleanup done: bool-gpf worktree + vibex9/vibe2 targets, fs dirs. Owed: Mac occt-fma.
 
 ## NEXT (lead 12-11 00:0x): live-vs-ours Shell/Boolean doc diffs, real documents first
 - 12-11 01:04 pdiff.out on main: first differences unchanged (fan-blade/gamma/wire-clip Boolean 2 = held P3s
