@@ -32,19 +32,26 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE 12-11 11:57 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
-QUEUED f13519cd (worktree psui, 2 commits): 583b1157 UE470 s153 (an edge seen end-on is a dot at its near end in the
-pick pass, lifted over the lines through it; pick_reaching_exact takes it when as near as the edge it would take;
-EdgeDistanceFn now gives (distance, length on screen)) + f13519cd (tests: Measure face/vertex/picked edge, Extrude field
-picked face / another face / timing; interaction-feel rows 1095-1104 scored =). 335 hover/feel tests green on the Mac.
-On main: the 12-commit stack (2ce5952a) and P0 66b4537e (worktree psui-p0 removed). Rerun now: hd569, hd579 x4, dc574,
-hs543-dblclick-edge, msa436; and ue470 once f13519cd lands.
-QUEUE (lead 09:2x): cp227, interaction-feel ≠ rows (left: 1121 Coincident-corner point hover), routing "Table" width.
+## RESUME HERE 12-11 12:2x (Yekta thread; read narrowly; hand off at 180k)
+P0 NEXT (lead 12:2x, CI Windows red, CI 48754285656 main 07b0278ee; log /root/lead-scratch/buildspeed/win-ci.log, grep
+"panicked at"): par-test runs 6 psui shards side by side on a 4-core WARP runner. Make these 3 load-proof (wait on state,
+not time, like 0f020fc3) and land them alone, AHEAD of cp227:
+1) sketch_hover::a_face_double_clicked_draws_its_sketch_through_the_pointer (sketch_hover_feel_tests.rs:636:80 "waited
+   300s for what never came": the dblclick wait).
+2) feel::a_right_click_keeps_the_selection_and_its_menu_takes_it_in (feel_tests.rs:2176: "the top face, nothing
+   selected: selection 0, []").
+3) hover_matrix::a_model_edges_midpoint_in_a_sketch_lights_and_has_lives_menu (hover_matrix_tests.rs:1145: menu rows
+   left [] vs live's 13: the menu never opened/was read too early).
+QUEUED fa4246b0 (worktree psui, 3 commits): UE470 s153 end-on edge pick (583b1157) + Measure/Extrude feel tests
+(rows 1095-1104 =) + Coincident-corner test (row 1121 =; live cpoint shots: disc over the blue corner #AD869D/#FEC889).
+No ≠ / not-scored interaction-feel rows left in that section.
 cp227 s31 (cp227-drag-past-zero: live keeps focus on the pattern dialog's tabbed toggle, ours none): the s27 drag ends
 as a BOX in ours; DBG: sel_same true, params_same FALSE, focused_before true -> mod.rs's box restore (needs params
 unchanged) skipped. Live's dialog is unchanged by it. Replay 2 (unit psui-cp227-dbg2, WT=psui-dbg, DBG now prints each
 differing param "DBG box param k: before -> after"; log /root/psui-scratch/replay-cp227.log, app stderr on vibex9
 ~/tmp/psui/d120-cp227/). Then: make the box not touch those params (or compare what the dialog shows).
+Also queued: unit psui-post1 (list post1 = hd569 + dc574/hd579 x4 + msa436 + hs543-dblclick-edge, from main), log
+/root/psui-scratch/replay-post1.log; ue470 rerun once fa4246b0 lands. Routing "Table" width: equal by code (reported).
 Routing "Table" (live2 05:3x): ours draws label + picker; only the width is unchecked (live 194 at dialog x+23).
 msa436 left: edge-edge-parallel s3: our click at live's pixel (1291,720) on Part 2's edge (60,10,10) selects nothing
 (live JKt): needs a run with a pick log.
