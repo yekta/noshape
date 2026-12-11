@@ -3987,10 +3987,10 @@ impl SketchEditor {
             }
             return;
         }
-        // The box opens up-left; the label it leaves sits on the arc's upper end (live gt479-click-r5: a 20 px label
-        // centred there, so a press on that end grabs the label: cd463-fillet-arc-end-probe).
-        if let (Some(d), Some(end), Some(at)) = (rad_dim, arc_upper_end(&data.sketch, arc), self.fillet_box_at(&data.sketch, arc)) {
-            data.dimension_labels.insert(d.0, [end.x, end.y]);
+        // The box opens up-left of the arc, at the R label's place (live behaviours: the tile over the arc's end is the
+        // other end's Coincident, live2 glyph-tiles-1208, not the label).
+        if let (Some(d), Some(at)) = (rad_dim, self.fillet_box_at(&data.sketch, arc)) {
+            data.dimension_labels.insert(d.0, [at.x, at.y]);
             self.open_value_box(data, d);
             if let Some(e) = self.dim_edit.as_mut() {
                 e.at = Some(at);
@@ -16273,8 +16273,8 @@ mod tests {
     }
 
     /// Live sketch-tools-1123 fillet.md: the committed fillet's radius box opens where its R label was, up-left of the
-    /// arc's upper end (a top-right corner's: the tangent point on the top edge). The label it leaves is centred on
-    /// that end (live gt479-click-r5, cd463-fillet-arc-end-probe: a press there grabs the label).
+    /// arc's upper end (a top-right corner's: the tangent point on the top edge), and the label stays there, off the
+    /// end (live2 glyph-tiles-1208: the 20 px tile over that end is the other end's Coincident).
     #[test]
     fn a_fillets_radius_box_opens_up_left_of_the_arc() {
         let (mut ed, mut d) = rect_with(Tool::Fillet);
@@ -16285,7 +16285,7 @@ mod tests {
         let want = v(0.035, 0.03) + v(-47.0, 24.0) * PX;
         assert!(at.is_some_and(|a| (a - want).length() < 1e-6), "the box at {at:?}, want {want:?}");
         let label = d.dimension_labels.get(&cid.0).map(|l| v(l[0], l[1]));
-        assert!(label.is_some_and(|a| (a - v(0.035, 0.03)).length() < 1e-6), "the label on the arc's upper end: {label:?}");
+        assert!(label.is_some_and(|a| (a - want).length() < 1e-6), "the label at the box: {label:?}");
     }
 
     /// Live sketch-tools-1123 chamfer.md: the first box opens 15 mm off distance A's edge and 7.5 mm past its middle

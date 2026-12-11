@@ -15612,6 +15612,58 @@ fn a_drag_from_a_texts_letters_holds_it_with_a_message(cx: &mut TestAppContext) 
     }
 }
 
+/// Live tx161-horizontal-mixed s43: a line drawn along a text's baseline (its box's bottom line under it), Shift+clicked
+/// there with the box's left side and middle line selected, is added: 3 selected, not the text toggled off.
+#[gpui::test]
+fn a_shift_click_on_a_line_along_a_texts_baseline_adds_the_line(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "sketch-text-baseline-line", Tool::Select);
+    let (line, [bottom, left, middle]) = cx.update(|cx| view.update(cx, |v, cx| {
+        v.with_sketch(cx, |_, data| {
+            let id = data.add_text("NOSHAPE", "Open Sans", false, false, DVec2::ZERO, 0.01).unwrap();
+            let line = data.sketch.add_line(DVec2::new(0.04, 0.0), DVec2::new(0.06, 0.0));
+            data.sketch.solve();
+            let t = data.texts.iter().find(|t| t.id == id).unwrap();
+            (line, [0, 3, 4].map(|i| noshape_sketch::EntityId(t.box_lines[i])))
+        })
+        .unwrap()
+    }));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.regen_sync(w, cx))).unwrap();
+    cx.run_until_parked();
+    draw(cx, window);
+    let pick = |cx: &gpui_kit::App| {
+        let v = view.read(cx);
+        let r = Reference::SketchEntity { sketch: v.sketch.as_ref()?.feature, entity: bottom.0 };
+        v.built.as_ref()?.picks.ids_for(&r).first().copied()
+    };
+    wait_until(cx, window, |cx| pick(cx).is_some());
+    let pick = cx.update(|cx| pick(cx));
+    cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().selection = vec![left, middle]));
+    let at = on_screen(cx, &view, DVec2::new(0.05, 0.0));
+    let shift = Modifiers { shift: true, ..Default::default() };
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let vp = v.viewport.clone();
+            vp.update(cx, |vp, _| vp.place_pointer(at));
+            for ev in [
+                ViewportEvent::PointerMove { position: at, modifiers: shift },
+                // The GPU's hover pick: the text's bottom line, under the line.
+                ViewportEvent::Hover(pick),
+                ViewportEvent::ToolDown { position: at, modifiers: shift, click_count: 1 },
+                ViewportEvent::ToolUp { position: at, modifiers: shift },
+            ] {
+                v.on_viewport_event(&vp, &ev, w, cx);
+            }
+        });
+    })
+    .unwrap();
+    draw(cx, window);
+    let mut got = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().selection.clone());
+    got.sort();
+    let mut want = vec![left, middle, line];
+    want.sort();
+    assert_eq!(got, want, "the line added, the box lines kept");
+}
+
 /// Live text23-delete s22 / text23-box-select s22 (NOSHAPE's 64.95 x 10.133 mm box at (5.155, 10.044)): the text picked
 /// by a press inside the O measures as the O's counter, "Area 46.430 mm2"; its left side and middle line as lines,
 /// "Parallel dist 32.475 mm".
