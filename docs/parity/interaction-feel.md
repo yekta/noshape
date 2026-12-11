@@ -1101,7 +1101,7 @@ arrives along a 6 px-step walk; ours not scored yet):
 | Extrude field, vertex hovered | a face of the vertex lights (boundary) | = (`extrudes_field_hovers_an_edges_face_not_the_edge`) | = |
 | Extrude field, picked face hovered | = picked | not scored | open |
 | Extrude field, another face / an edge hovered, the top face picked | that face's boundary #FFC685 (an edge: its face); the pick stays #FFA90A | not scored | open |
-| Extrude field, any hover | the ~290–310 ms measured 12-11 was CDP polling, not live (live/psui/psui-q-1211); page-clock timing pending | not scored | open |
+| Extrude field, any hover | lit 48–111 ms after the last move once warm, field empty or a face picked; the first hovers after the dialog opens take 157–223 ms; an edge hover lights its face (page clock, live/psui/extrude-field-timing-1211; the ~290–310 ms of 12-11 was CDP polling) | not scored | open |
 | Sketch, Line tool idle, sketch line hovered (off its midpoint) | the line lights: orange band, the blue line through it, 6 / 6 takes (jump, walk across, walk along) (live/psui/psui-q-1211) | = (`sk_a_drawing_tool_over_a_line_lights_it_without_a_preview_dot`) | = |
 | Sketch, Line tool / no tool, model edge hovered | edge band #FFC685, the same with and without the tool | = (`line_tool_drops_a_selected_model_edge_and_hovers_it_as_live`) | = |
 | Sketch, Line tool, the face being sketched on hovered | the face lights (#FFC685) | the sketch's piece of the face lit as no face; now the face (`the_line_tool_lights_the_face_being_sketched_on`) | ≠ → = (fixed psui 12-11, queued) |
