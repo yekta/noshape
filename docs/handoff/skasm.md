@@ -8,7 +8,17 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
-- 12-11 04:58 RESUME HERE (newest; the blocks below hold where this doesn't say).
+- 12-11 05:43 RESUME HERE (newest; the blocks below hold where this doesn't say).
+  - QUEUED as one stack from skasm-mac: ca20bdcc25 (cd463 s49 solver follow_one_axis) + 935ddfa7f9 (sc183 s37: a hovered
+    arc's row 39 px above where the hover began, psui test a_hovered_arcs_row_sits_above_it_clear_of_a_press_on_it).
+    GLYPH-ISO CLOSED (lead): construction-states s27 live_defects from 27 (glyph-iso-1211), queued alone.
+  - TICKETS rows stale: SKETCH-CONSTRAINT-PICKS-163-200 (cc192 ellipse Tangent already fixed + tested) and
+    SKETCH-POLYGON-ELLIPSE-CONIC / USE-PROJECT / TEXT (dt157 collinear message exists). Rescores on vibex9:
+    rp15 (26 constraint-picks takes), rp16 (30 polygon/conic/use/text takes, chained after rp15). Then fix what's left,
+    update rows. Queue order: rp12 (running 05:41), rp13, rp14 (tx161: s40 stale hover?), rp15, rp16.
+  - pg164-ipoly-drag-centre: live r 7.07 / ours 10.47 (scene probe confirms); live's rule unknown: REQUESTS
+    PG164-CENTRE-DRAG-RULE to live2. sc183 row request answered (sc183-arc-hover-1211).
+- 12-11 04:58 RESUME HERE (the blocks below hold where this doesn't say).
   - cd463 s49 FIXED in skasm-mac commit e4fcdab8ea (solver follow_one_axis: the other points keep their other coordinate
     where it still solves; drag_leaving takes the one-axis follow when no farther from the pointer). Scene test
     a_filleted_rectangles_corner_dragged_keeps_its_height. sketch + scene tests green on the Mac; psui sketch/drag running,
