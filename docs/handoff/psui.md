@@ -49,6 +49,9 @@ part-studio feel 54/54, assembly-ui 291/291. Check Windows CI after it lands; th
   (select_related gives the field the keyboard back), chk21-isolate s7 / -pick s9 (Isolate checkboxes set
   panel_check_focus "" -> unlabelled field; cleared when Isolate opens). Mac: part-studio-ui 1158/1158, assembly-ui 293/293.
   P0 454451a7 (psui-p0) queued too. Remove psui-p0 / psui-mid by exact name once landed.
+- FOUND sk28-transform-dimensioned s33: after Enter in a sketch dimension's value box (focus "other", text "16.8 mm" all
+  selected), a click on empty space gives live focus none; ours keeps the box ("other"). Look at the dim_input /
+  focused_value_box path in ui_script.rs (ui_state head) and the empty-click handler; cn195 s38 is likely the same.
 - NEXT focus rows: sk28 s33, cn195 s38 (live none / ours other), ap467 s27 (focus label), boundary-surface-new-edit-reedit
   s4 (live none / ours field). Then related rows (der46 s11, ce438-fillet-edge-repick s26), folder-menu-unpack s4, sec386
   s11, used22 s23, bs146 s3, maker-face-select-tangent s6, tf399 s34, bo128-* tooltip. Live json in
