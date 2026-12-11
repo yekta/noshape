@@ -368,17 +368,42 @@ fn dialog_logic(od: &mut crate::OpenDoc, tab: noshape_model::document::TabId, fe
         let specified: Vec<String> = given.keys().filter(|k| !(k.as_str() == "booleanScope" && given.contains_key("operationType"))).cloned().collect();
         let ty = feature.feature_type();
         let shown = |k: &str| ty.and_then(|t| t.param(k)).is_some_and(|s| !s.hints.has(noshape_model::params::Hints::ALWAYS_HIDDEN));
-        let mut old = noshape_model::params::ParamValues::default();
-        for _ in 0..3 {
-            let Some(changed) = noshape_model::custom::std_feature::editing_logic_in((*ctx).clone(), &feature.type_id, feature.id, &feature.name, &units, &old, &feature.params, &specified, true) else { break };
-            old = feature.params.clone();
-            let changes: Vec<(String, noshape_model::params::ParamValue)> = changed.0.into_iter().filter(|(k, v)| !set(k) && feature.params.get(k) != Some(v)).collect();
-            let visible = changes.iter().any(|(k, _)| shown(k));
-            for (k, v) in changes {
-                feature.params.set(&k, v);
+        // A Remove / Intersect given without its merge scope takes the dialog's steps in order: the selections on the
+        // dialog's defaults, then the operation, then the rest (live frontcut-1208 J: a Remove turned away from the
+        // part its region touches keeps the Add's merge scope, "Selected tools and targets do not intersect.").
+        let selections: Vec<String> = specified.iter().filter(|k| matches!(feature.params.get(k), Some(noshape_model::params::ParamValue::Query(_)))).cloned().collect();
+        let mut stages = vec![specified.clone()];
+        if matches!(feature.params.enum_("operationType"), "REMOVE" | "INTERSECT") && set("operationType") && !set("booleanScope") && !selections.is_empty() {
+            stages = vec![selections.clone(), selections.into_iter().chain(["operationType".to_string()]).collect(), specified];
+        }
+        let target = feature.params.clone();
+        if stages.len() > 1 {
+            let defaults = doc::studio(od.doc(), tab)?.new_feature(&feature.type_id, &units).map(|f| f.params).unwrap_or_default();
+            for k in given.keys().filter(|k| !stages[0].contains(k)) {
+                match defaults.get(k) {
+                    Some(v) => feature.params.set(k, v.clone()),
+                    None => _ = feature.params.0.shift_remove(k),
+                }
             }
-            if !visible {
-                break;
+        }
+        let mut old = noshape_model::params::ParamValues::default();
+        for (i, stage) in stages.iter().enumerate() {
+            let last = i + 1 == stages.len();
+            let fixed = |k: &str| if last { set(k) } else { stage.iter().any(|s| s == k) };
+            for (k, v) in target.0.iter().filter(|(k, _)| fixed(k)) {
+                feature.params.set(k, v.clone());
+            }
+            for _ in 0..3 {
+                let Some(changed) = noshape_model::custom::std_feature::editing_logic_in((*ctx).clone(), &feature.type_id, feature.id, &feature.name, &units, &old, &feature.params, stage, true) else { break };
+                old = feature.params.clone();
+                let changes: Vec<(String, noshape_model::params::ParamValue)> = changed.0.into_iter().filter(|(k, v)| !fixed(k) && feature.params.get(k) != Some(v)).collect();
+                let visible = changes.iter().any(|(k, _)| shown(k));
+                for (k, v) in changes {
+                    feature.params.set(&k, v);
+                }
+                if !visible {
+                    break;
+                }
             }
         }
         return Ok(());

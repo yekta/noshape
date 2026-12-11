@@ -14842,6 +14842,30 @@ fn a_remove_from_a_plane_missing_the_part_names_the_direction_that_cuts_it() {
     }
 }
 
+/// Live frontcut-1208 J (TICKETS REMOVE-GIVEN-DIRECTION-SCOPE): the part extruded from Front the other way (y 0..25),
+/// a Through all Remove from Front given `oppositeDirection` false, so that it misses. The dialog opens as Add into the
+/// part its region touches and Remove keeps that merge scope: INFO "Selected tools and targets do not intersect.", the
+/// part as before (ours ran the editing logic once on the final values: no merge scope, an error).
+#[test]
+fn a_remove_given_a_direction_that_misses_keeps_the_merge_scope_of_the_add() {
+    let mut ctx = Ctx::new();
+    call(&mut ctx, "document_create", json!({ "path": scratch("front-remove-j.noshape").to_str().unwrap() }));
+    let rect = |ctx: &mut Ctx, a: [f64; 2], b: [f64; 2]| -> Value {
+        let sk = call(ctx, "sketch_create", json!({ "plane": "plane:front" }))["sketch"].as_str().unwrap().to_string();
+        call(ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [a, b] }));
+        call(ctx, "sketch_get", json!({ "sketch": sk }))["regions"][0]["id"].clone()
+    };
+    let r = rect(&mut ctx, [-10.0, 0.0], [10.0, 20.0]);
+    call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [r], "depth": "25 mm", "oppositeDirection": true } }));
+    let part = call(&mut ctx, "query_parts", json!({}))["parts"][0]["id"].clone();
+    let r = rect(&mut ctx, [-2.0, 5.0], [2.0, 15.0]);
+    let x = call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [r], "operationType": "REMOVE", "endBound": "THROUGH_ALL", "oppositeDirection": false } }));
+    assert_eq!((x["feature_status"]["status"].as_str(), x["feature_status"]["message"].as_str()), (Some("Info"), Some("Selected tools and targets do not intersect.")), "{x}");
+    let f = call(&mut ctx, "feature_get", json!({ "feature": x["feature"] }));
+    assert_eq!((&f["params"]["oppositeDirection"], &f["params"]["defaultScope"], &f["params"]["booleanScope"]), (&json!(false), &json!(false), &json!([part])), "{f}");
+    assert!((num(&call(&mut ctx, "query_parts", json!({}))["parts"][0]["volume"]) - 10000.0).abs() < 1e-6);
+}
+
 /// User P0 12-08 (0.4.91): a Union of extruded text, one part per letter, "silently does nothing". As live (std
 /// reportBooleanNoOpWarning, REQUESTS 8032) the letters stay apart with INFO "Boolean resulted in no geometry change.";
 /// the reply's `hint` says how to join them, and a plate under the letters joins them into one part.

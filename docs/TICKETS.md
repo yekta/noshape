@@ -373,7 +373,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   face, and that a part sharing a face with them all (a plate under the letters) joins them. Live O: a pair touching
   only along an edge plus a part away from it is INFO too (ours was Ok, silent, as soon as any pair touched); the
   edge-touching pair alone stays Ok with no note (live 1760). Ours now notes it unless the parts touch as one group.
-- [ ] P2 **REMOVE-GIVEN-DIRECTION-SCOPE (bool)** (live frontcut-1208 J): a part at y 0..20, a Remove from Front given
+- [x] P2 **REMOVE-GIVEN-DIRECTION-SCOPE (bool)** (12-11: a Remove / Intersect given without its merge scope takes the dialog's steps in order; e2e a_remove_given_a_direction_that_misses_keeps_the_merge_scope_of_the_add) (live frontcut-1208 J): a part at y 0..20, a Remove from Front given
   `oppositeDirection` so that it misses: live opens the dialog as Add with Merge scope Part 1 (the region touches the
   part's face), Remove keeps that scope: INFO "Selected tools and targets do not intersect." Ours (feature_add runs
   std's edit logic once on the final parameters): merge scope empty, ERROR "No merge scope selected.". Fix: feature_add
