@@ -660,6 +660,8 @@ Take, first differing step, live / ours. Full list: run-2148/fails.txt.
   tf399-x-drag-2 s34 text "0 mm"/"1.9 mm", -x-drag-4 "4.957 mm"/"4.1 mm". The other way (live none, ours a field): dr359-drag-face,
   -face-twice s13, lf360-tab-switch s14, mp410-face-tab s9, -pick-graphics s7, -sketch-region s23, mp412-two-faces-coplanar,
   -two-faces-wait s6.
+  12-11 replay on main (dragf): 28/34 match. Left: cp227-drag-past-zero s31 (ours none at the release; not reproduced in
+  crate tests, even with GPU picks at live's 0.275 mm/px); lf360 Thin tab and tf399-x-drag-4 (live's takes disagree).
   psui 12-08 21:4x, tree 25a01d59 debug replay (d120 dragf): 17/34. Match: ch224 x3, cp227-reedit, lp226-reedit, mc232-drag-z-no-move,
   pl230 x5, tf399-x-drag-10, -2, gd457-fillet-drag, ma459-fillet-esc-held, mp410-pick-graphics, -sketch-region. cp227 x6, lp226-type-then-drag,
   mc232-drag-x, -z (an empty box gave the focus to the dialog's query field): fixed in this commit. Left: ad401-3px-fast16 (live's
