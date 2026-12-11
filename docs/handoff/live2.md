@@ -4,7 +4,7 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NEXT (state 13:21 UTC 12-11; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
+## NEXT (state 13:23 UTC 12-11; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
 000000. QUEUE (lead 03:5x), state 04:42:
    (0) BK471-DIM-PLACE WITHDRAWN by skasm (fixed on main); units stopped; partial table live/skasm/dim-place-region-1211 + REQUESTS Done.
    (1) psui answers DONE + reported (live/psui/psui-q-1211). Seeds DONE: 41 fields-* remembered seeds committed 08a8bb6d7b, queued.
@@ -42,7 +42,14 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
        ~30 px of a line hit its constraint tile (place >=14 mm away). The Dimension tool picks the MIDPOINT after a hover
        dwell (click lines off-midpoint, no hover). Dimension labels are canvas-drawn (no DOM). gly.js tile `selected`:
        0 rest, 1 hover, 2 selected; constraintType 3 = VERTICAL.
-   QUEUE EMPTY 13:21: qa has no uncertain UE470 rows (will send sketch-menu/uip-rest ones); asked the lead for the next item.
+   (14) DONE 13:23: Show constraints set back OFF on the main account (take sk1211-showcons-off; the runner reports ok, but
+       the checkbox isn't a dialog field: confirm with a gly.js tile count on the next sketch take). HANDOFF-live section
+       "Remembered settings" added (om204 s7 sets it ON, om190 s29 OFF; any set:true scenario must end false).
+   (15) NEXT (lead 13:23), after compaction: docs/parity/workflow-*.md rows whose live status is "?" (~21: derived 6, tabs
+       5, booleans 4, analysis 2, core-workflow / advanced-part-studio / import-edit / document 1 each). BOOLEANS and
+       sketch-related rows first. Fill each from live with a capture (live/<area>/wf-q-1211/ or similar), update the row,
+       land docs-only, and report <=5 lines to the lead with any row where ours differs, naming the owner
+       (bool/core/psui/skasm). qa has no uncertain UE470 rows; it'll send sketch-menu/uip-rest ones.
    Land queue: 5 earlier live2 commits + 08a8bb6d + 95592dfc65 checking since 05:07 (lead reports).
    Also landed/queued: fields part 4 (20 dialogs) + feel rows; run.mjs ns-dialog fallback (backup ~/tmp/live/run.mjs.bak-1211).
    QUEUED (lead reports): fields part 3 (00def6b096), interaction-feel rows (0adf18c01b), fields part 4 (20 dialogs, last commit on
