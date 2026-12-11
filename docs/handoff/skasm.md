@@ -17,10 +17,17 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   - rp21 (tx161-horizontal-mixed, tx161-mirror, pg164-ipoly-drag-side) waits in vibex9's slot; its build has the
     Mirror + polygon fixes, not the TX161 ones. rp22 (tx161-horizontal-mixed, cq173-mixed-q) chained after it on a fresh
     build (local task; if lost: build x9, run ~/tmp/skasm/rp22.sh).
-  - WAITING on live2 (REQUESTS): OM204-MIRROR-GLYPH-CLICK (om204-mirror-across s39: our upright line's VERTICAL tile,
-    20 px right, takes the (7,10) click; live reads 0 selected), LABEL-OVER-CURVE-PICK (om190-offset-delete-copy s38:
-    live's click at the copy's midpoint picks the OFFSET 5 label, Delete removes it; ours picks the line by the s17 rule
-    "geometry under a label takes the click", commit 863179d746, part-studio-ui sketch.rs ~1640).
+  - NEXT (13:21, live2 answers via lead):
+    (1) OM204 (live/skasm/om204-mirror-glyph-1211): live's VERTICAL tile is where ours is; the (7,10) click SELECTS the
+        glyph (Mirror and Select) and drops the line; Delete removes it. The take's "0" is the runner's selection list,
+        which leaves glyphs out: ours (count 1) MATCHES. Fix the replay's read (tools/ui-parity compare: glyph selection
+        vs runner list), not the app.
+    (2) LABEL (live/skasm/label-over-curve-1211): inside a label's box the LABEL wins; a curve or point under it never
+        lights or picks (0/12). om190 s38: the 5's box 1131-1148 x 496-521 holds (1143,518): label selected, Delete
+        removes the 5. A label beats a line's end point too (S50 "point wins" wrong there; 6/12 label, 6/12 nothing).
+        REVERT my s17 rule "geometry under a label takes the click" (commit 863179d746, part-studio-ui sketch.rs ~1640)
+        and its test; check sketch-delete-key-dimensioned s17 and S50's test after.
+
   - PARKED sc183-fillet-drag-arc s37: live W 75.03->79.48, H 40.07->35.24 (arc away from the pointer, R20 kept), ours
     81.04 / 32.90; no pointer-minimising rule fits; drag-solve weighting, needs a live sweep if it matters.
 - 12-11 10:57 RESUME HERE.
