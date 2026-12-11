@@ -4,7 +4,7 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NEXT (state 05:46 UTC 12-11; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
+## NEXT (state 09:45 UTC 12-11; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
 000000. QUEUE (lead 03:5x), state 04:42:
    (0) BK471-DIM-PLACE WITHDRAWN by skasm (fixed on main); units stopped; partial table live/skasm/dim-place-region-1211 + REQUESTS Done.
    (1) psui answers DONE + reported (live/psui/psui-q-1211). Seeds DONE: 41 fields-* remembered seeds committed 08a8bb6d7b, queued.
@@ -20,11 +20,16 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
        (field-labels-1211 last section + routing-table/; after-a-CSV-chosen not taken: the lane doc has no CSV, needs Import…).
    (6b) DONE 05:44 + told lead: midpoint badge (psui-q-1211 (2c), l24/bm1211; —■— at the midpoint 24/24; yellow mark ON the
        hovered line at its midpoint is the line's hover). Monitors to re-arm: tail run.log | grep rv1211f.
-   (7) IN FLIGHT: core 05:27 flipped revolve copy dirs. Takes rv1211f-* (l24/rv1211f/gen.py = gen-b591 + Opposite direction;
-       4 cases + line-down-90) on lane 2 with KEEP=1, unit live2-rv1211f; line-down + line-up done 05:5x (flip clicks ok). Then REST read: build aud/core1211/revdir.js from
-       revdir.tpl.js (CASES = [name,d,w,e] from each out json's "live"), run `cd /root/live2-scratch/aud; CDP=9342 TMO=500
-       bash rest-c.sh core1211/revdir.js` once lane 2 is idle; check revolves[].oppositeDirection true; write
-       live/core/revolve-copy-dirs-flip-1211/index.md like the 1210 one; tell lead (core); delete the 10 studios afterwards.
+   (7) DONE 09:31 + told lead (core): live/core/revolve-copy-dirs-flip-1211 (all oppositeDirection true; flip only moves the
+       sweep to -y; same rules + ids as 1210). Studios deleted. Server restart 09:2x signed lanes 2+4 out: re-login with
+       `bash /root/live2-scratch/bin/relogin2.sh <2|4>` (REST answers 401 otherwise).
+   (8) IN FLIGHT: skasm 05:42 PG164-CENTRE-DRAG-RULE. 9 takes rt/sc/pg1211-c<x>-<y>-m<15|5|60> (pg164-ipoly-drag-centre steps
+       1-26 + drag), lane 2 unit live2-pg1211. Read: `python3 ~/tmp/live/pgan.py <names>` (circle + 6 vertices before/after).
+       Out: live/skasm/pg164-centre-drag-1211/index.md; tell lead (skasm).
+   (9) IN FLIGHT: core 09:30 revolve dirs with the profile ending ON the axis. l24/rv1211a/gen.py (8 cases: spline/line
+       from-axis / to-axis, flip off/on; solid sketch = profile + (0,35)-(12,35) + axis), lane 4 KEEP=1 unit live2-rv1211a
+       (lane.sh in rv1211a). Then revdir.js with CASES, CDP=9344, arc filter needs x.n>2 (see aud/core1211/revdir90.js);
+       the copy/arc pickers assume x 20 profiles: check them for the axis-touching profile. Out: live/core/revolve-copy-dirs-axis-1211/.
    Land queue: 5 earlier live2 commits + 08a8bb6d + 95592dfc65 checking since 05:07 (lead reports).
    Also landed/queued: fields part 4 (20 dialogs) + feel rows; run.mjs ns-dialog fallback (backup ~/tmp/live/run.mjs.bak-1211).
    QUEUED (lead reports): fields part 3 (00def6b096), interaction-feel rows (0adf18c01b), fields part 4 (20 dialogs, last commit on
