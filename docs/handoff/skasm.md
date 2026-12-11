@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-11 02:30 UTC. Read docs/DECISIONS.md
+Updated 2026-12-11 02:45 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -8,6 +8,23 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
+- 12-11 02:45 RESUME HERE (newest; the 02:30 block below holds where this doesn't say).
+  - UNCOMMITTED in skasm-mac (scene sketch_mode.rs after_fillet): the committed fillet's R label now sits where its box
+    opens (fillet_box_at, up-left of the arc), no longer centred on the arc's upper end (12c04c4cf8 read gt479's 20 px
+    thing as the label; live2 glyph-tiles-1208 says it is the right end's COINCIDENT tile; behaviours 48931: the box
+    opens at the R label's place). Test a_fillets_radius_box_opens_up_left_of_the_arc updated. Mac sketch/scene green.
+    Binary on vibex9 ~/agents/skasm-mac/target/debug/noshape (copied from vibe2, 02:24 build).
+  - QUEUED on vibex9's slot (vibe2 = qa's 02:00-04:00 timing window, lead: leave it): rp9.sh (cd458 + cd463 + sf468 +
+    sk37 fillet takes + tx161-horizontal-mixed, dumps on; output vibex9:tmp/skasm/rp9.out, marker '^score done') and
+    rp10.sh (sketch-hover-construction-states + sketch-hover-face; rp10.out). Fillet takes all pass -> commit + land.
+    tx161 s43: read `grep "UI-DUMP step 4[23]" vibex9:tmp/skasm/rp9/tx161-horizontal-mixed.json.stderr` (guess: the
+    shift-click lands on a glyph/row, not the line).
+  - GLYPH-ISO: live2 glyph-margin-1210 CORRECTS glyph-iso-1210: in iso the tile wins 2.5 px outside its rect (hover +
+    click, replaces the selection), as ours already does; normal view: line 1 wins (tile 8 px off). Close the ticket if
+    rp10's sketch-hover-construction-states matches.
+  - EDGE-START-REACH: live2 er1211: no reach limit; every start on the top face woke the x=0 edge (0.JHt) even where the
+    y=0 edge was nearer (x6-x12), level lines PERPENDICULAR, an upright line PARALLEL. Asked EDGE-WHICH (REQUESTS 02:25):
+    fixed first edge vs nearest plumb edge. Then change sketch_mode.rs ~2706 (reach 9 px, nearest edge) to that rule.
 - 12-11 02:30 RESUME HERE (newest; the 01:32 block below holds where this doesn't say).
   - QUEUED f1dec73e (folds 7f8eaec3: arc tie + bk471 + dump; plus UIP dump before drag presses with glyphTile /
     glyphYielded / labelHover, and TICKETS: BK471 ticked FIXED, DEPTH-0625 CLOSED, DEPTH-2234 + SKETCH-CONSTRUCTION-Q
