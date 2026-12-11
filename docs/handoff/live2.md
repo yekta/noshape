@@ -4,14 +4,15 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NEXT (state 03:15 UTC 12-11; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
-000000. QUEUE (lead 02:5x): (1) fields part 3 leftovers -> every gapf take promoted: 20 left (not 12; 5 from parts 1-2), list =
-   gapf-* in rt/run.log without tests/ui-parity/fields-<n>.json. Cause: our field labels differ from live's (live "Faces and sketch
-   regions to extrude" for ours "Sketch curves to extrude"; bc82 live dropdown shows "Match tangent"; et112 already ISO). Diag passes on lane 4:
-   fl1211-* (dlg.js texts) and fm1211-* (dlg2.js = the resolver's clickable rows; unit live2-fm1211). Next: rewrite each gapf's field
-   clicks to live's labels (l24/fl1211), rerun lane 4, cov1b/promf.py, commit json+live/, land; tell psui the label diffs.
-   (2) DONE 03:1x interaction-feel: 16 live rows (queued 0adf18c01b), live/psui/hover-gaps-1211 (l24/hx1211, cell.tpl + an.py).
-   DONE 02:53 skasm EDGE-WHICH (live/skasm/edge-start-reach-1211 table; lane 2 run.mjs walks moves in 10 px steps: set
+## NEXT (state 03:48 UTC 12-11; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
+000000. QUEUE: empty (asked the lead 03:47). No live2 units running; lanes 2 and 4 free.
+   QUEUED (lead reports): fields part 3 (00def6b096), interaction-feel rows (0adf18c01b), fields part 4 (20 dialogs, last commit on
+   live2-cov). Every gapf take now has a fields-* json.
+   DONE 03:4x fields part 4: field clicks rewritten to live's labels (l24/fl1211: dlg2.js dumps = fm1211-*; list3/list4). Label
+   diffs for psui: live/psui/field-labels-1211/. run.mjs: new ns-dialog field fallback (leaf label -> the one input beside it;
+   backup ~/tmp/live/run.mjs.bak-1211). A stopped unit (live2-fr1211 at 03:25) may have left one copied studio in the lane-4 doc.
+   DONE 03:1x interaction-feel: 16 live rows, live/psui/hover-gaps-1211 (l24/hx1211, cell.tpl + an.py).
+   DONE 02:53 skasm EDGE-WHICH (live/skasm/edge-start-reach-1211; lane 2 run.mjs walks moves in 10 px steps: set
    globalThis.__L2PTR=null before each move for a true jump). DONE 02:24 spur re-time (retime-spur-1211), 02:23 scratch cleanup.
    QUEUED (lead reports): de3952eb19 fields part 3 (57/69 promoted; 8 no field click ok, 4 bc82 dropdown picks failed).
    On main: gap10 33/42 + Release… take (asm-menu-release-workflows-on).
