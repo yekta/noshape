@@ -1108,6 +1108,23 @@ arrives along a 6 px-step walk; ours not scored yet):
 | Sketch, `r` pressed with a line selected | the selection is cleared when the tool starts | not scored | open |
 | Sketch, Rectangle / Circle / Line tool (idle or drawing), line / model edge / line midpoint hovered | the entity lit, plus an inference badge that follows the pointer: a 20 × 15–16 px box, fill #A4B2BA, square corners, no border, at +19..+38 / +24..+39 px from the hotspot, drawn under the sketch line; inside, centred in x 3 px above its middle, a 14 × 4 px —■— (two 4 × 2 px bars #6C7377, 1 px gaps, a 4 × 4 square with a 2 × 2 #353536 core); on a line's endpoint the diagonal coincident mark instead; nothing over a bare face; the same pixels with every tool (live/psui/psui-q-1211 (2b)) | not scored | open |
 
+Sketch mode, hover × selection (live2 12-11 05:33, live/psui/sketch-feel-1211/; Top sketch in a normal view: lines (10,10)–(40,10)–(40,30)
+cornered, a 3-point arc (50,10)–(70,10) through (60,16), a length dimension on the first line; each cell clears the selection
+(Space), makes its own selection, walks the pointer in 6 px steps from 40 px below and rests 1 s; colours from a 120 × 100 shot
+through the target; timings are live's page clock, last pointermove → the preselection's change; ours not scored yet):
+
+| Cell | Live | Ours | Status |
+|---|---|---|---|
+| Sketch, no tool, a selected line hovered | the selected band unchanged: 5 px, core #C78436, ±1 #E19F3A, ±2 #FFA90A (no hover tint on top); preselection takes it 100–190 ms after the pointer stops | not scored | open |
+| Sketch, no tool, a selected arc hovered | the same as a selected line (core #C78436, ±2 #FFA90A); preselected 13–14 ms after the stop | not scored | open |
+| Sketch, no tool, a selected endpoint hovered | the selected point's solid disc unchanged: 11 px, core #AD734A, rim #FEAC13 (hovered only: translucent, core #AD869D, rim #FEC889) | not scored | open |
+| Sketch, no tool, a constrained point (Coincident corner) hovered: unselected / selected / with a line selected | as any point: the translucent hover disc / the selected disc / the hover disc, the selected line's band kept under it; lit −215..+97 ms round the stop | not scored | open |
+| Sketch, no tool, a dimension label hovered, with or without a line selected | its label box fills tan #D5BD9E behind the black text; the selected line stays selected | not scored | open |
+| Sketch, no tool, a constraint tile hovered, nothing / a line / the arc selected | the tile turns yellow #FCDA7F, glyph #655D46, the same in all three; the selection is kept; lit 77–97 ms after the stop | not scored | open |
+| Sketch, Line tool on, with a line or point selected before `l` | the tool start clears the selection; hovering then gives the plain hover look (line core #C79B96, ±2 #FFC685; point core #AD869D) | not scored | open |
+| Sketch, Line tool on, a dimension label hovered | nothing: no tan box, the text black on the background | not scored | open |
+| Sketch, Line tool on, a constraint tile hovered | yellow #FCDA7F, as with no tool | not scored | open |
+
 ## Captures 11-17 / 11-18 (audit: one row per feel finding)
 
 Every feel finding recorded in onshape-research/live/behaviours.md on 11-17 and 11-18 for the Part Studio, with the
