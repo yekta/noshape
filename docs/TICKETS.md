@@ -435,6 +435,14 @@ Live's behaviour as recorded; ours not yet replayed on these takes, so a row may
   natural cubic with the middle profile at v = 0.49687 (ours 0.5003, mean chord), which gives live's exact 20480.05 mm².
   Rule asked of live: REQUESTS loft-vparam-1206.
 
+## qa 12-11 14:2x: skasm ab3cbec36f (sketch right-click menu gap takes) on green 0e90a7f6a2: 5/7 takes, 251/270 states (suites/uipv-skgap-1210)
+
+- [ ] P2 **SKGAP-REVOLVE-EDGE (skasm)** sketch-used-edge-menu-hide-revolve s19: right-click a used sketch edge at (30, 0) → Revolve…: live
+  opens on the edge, focus "Edges and sketch curves to revolve", item "Edge of Sketch 2", SKETCH_ENTITY, 5 tabs; ours "Faces and
+  sketch regions to revolve", "Face of Sketch 2", FACE, 7 tabs (19/24 states).
+- [ ] P2 **SKGAP-ESC-KEEPS-SELECTION (skasm)** sketch-used-line-menu-rows s38: Esc after the menu's Curve/surface… dialog: live clears
+  the selection (0), ours keeps the right-clicked line (1), 14 states (39/53 states).
+
 ## qa 12-08 06:5x: depth run-0625 (qa-depq, live's batches 468 + 469 first run, on green 4c486a54b; suites/uipdepq-1204/run-0625): 41/65 scenarios, 2222/2609 states
 
 - [x] CLOSED (skasm 12-11 00:05: replayed on main 8daa5c1944 against live's retakes ue470-width-30/depth-25/point-on-front: s24 point click selects 1 SKETCH_ENTITY and the s28 click at (15, 28) clears it to 0, as live; first differences now s121 Hole dialog "Ø 6.35 mm" vs live "M5x0.80" (width-30) and s153 Hole titleState error vs ok (depth-25, point-on-front), see UE470-HOLE-DEPTH-FROM-VERTEX) P1 **UE470-SKETCH-CLICK-PICKS-RIGHT-PLANE (skasm)** (TO RESCORE (qa 12-08 21:45: this scored the takes from before live's d8815952/9681249266 retakes with hovers on the Dimension's way; uipv-ue470c rescores all 9 once 9681249266, the Metric seed and skasm 1a514020 are in a green) qa 12-08 21:20, first score of the ue470 takes on green 9f9f8efd, uipv-ue470a-1208: 0/9, 713/2715 states): s25, in Sketch 2 on Top with a point selected (s23), a click at sketch point (0, 28) adds the edge-on Right plane (selection 2: SKETCH_ENTITY + PLANE Right); live clears the selection (0). 8 of 9 takes part here, and everything after differs (constraints live PERPENDICULAR / ours HORIZONTAL; rows in error).
