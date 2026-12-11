@@ -4,18 +4,15 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NEXT (state 19:49 UTC 12-11; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
-00. lead 20:3x TASK (NOT STARTED, for skasm): record exactly how live's sketch constraint TILES take the pointer:
-   - tile size + offset from its geometry; hover look; click (selects the constraint); drag (does the tile move?);
-     Delete on a selected tile (seed + undo/redo); priority vs the line/point under the tile, with and without a tool
-     active (trim m, offset o, line l); whether tiles hide during a drag.
-   - each as a seed (undo/redo where the model changes), table next to live/skasm/everyday-sketch-1211/band-1211.md.
-   - then more everyday-sketch seeds of my choice. Tell skasm (ad626e1e, check agent_status <200k first; else via lead).
-   HOW: band probes are the template: /root/live2-scratch/l24/band/gen3.py (Top sketch, line (5,20)-(45,20) has a tile
-   on x 35.5..41.5 at y 20; 3.23 px/mm x, 2.41 px/mm y in the start view), js hover reader
-   window.__wr(window.__uipSelMod).mt().models.map(m=>m.selectionId) ('' on the tile: find what the tile hover sets,
-   e.g. DOM/canvas or another model). Lanes: L2 CDP 9342, L4 9344 (lane.sh <L> <list>; outputs rt/out, shots ev/shots).
-   Sketch seed generator ev/gen.py; seeds copy sc+out to tests/ui-parity(+live/), land from worktree 776dfea9.
+## NEXT (state 20:45 UTC 12-11; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
+00. NEXT (lead 20:3x "then"): more everyday-sketch seeds of my choice (ideas: sketch fillet/chamfer corner + undo/redo,
+   mirror in sketch, circular sketch pattern, construction toggle q, dimension edit by double-click on a diameter,
+   spline drag, rectangle centre point). Template /root/live2-scratch/l24/tile/gen4.py (START/line/UR helpers);
+   analysis l24/tile/an.py <seed..> (per-step geometry/constraints + tile colours), ft.py (tiles in a shot).
+0. lead 20:3x TILE TASK DONE 20:45: 13 seeds ev1211-tile-* queued 3a85debc (gen l24/tile/gen4.py+gen5.py, live.py = about texts);
+   table live/skasm/everyday-sketch-1211/tile-1211.md. Pick box = drawn 20x19 tile + 5 px each side; tile beats line/point
+   under it with no tool, Trim, Offset (click selects it, no trim/offset), Line (lights, click starts nothing); tile drag
+   moves it (no undo step); entity drag hides tiles while held, view rotate does not. skasm was >200k: routed via lead.
 
 000. lead 19:4x TASK DONE 19:48: (1) 30 orphan Chromes stopped by exact pid (lane browsers kept: prof2 2483700 = 127.0.0.1:9342,
    prof4 2483705 = :9344; their tabs = .tab2/.tab4). (2) "axis band" DISPROVED: no band (live/skasm/everyday-sketch-1211/band-1211.md);
