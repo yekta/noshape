@@ -8,7 +8,27 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
-- 12-11 05:43 RESUME HERE (newest; the blocks below hold where this doesn't say).
+- 12-11 09:46 RESUME HERE (newest; the blocks below hold where this doesn't say).
+  - LANDED ad04dd95a1 (+dd1c325705, 109fed4cc7): cd463 drag, sc183 arc row, paste white-click ends Transform. Docs b9f2d0c9ee:
+    DEPTH-1429 + DEPTH-2234 CLOSED; cp465 x2 + ar466 match (qa 12-10 run). vibex9 binary rebuilt 09:4x from main 07b0278ee8.
+  - IN FLIGHT (skasm-mac, uncommitted, on main 07b0278ee8): sn200-tangent-end s24 fix in scene sketch_mode.rs infer(): a
+    tangent crossing loses only to an ALIGNED crossing (sk31), not to HorizontalLine+OnCurve; tests added: scene
+    a_line_ended_by_a_circles_tangent_point_ends_there, sketch inference a_line_near_a_circles_tangent_point_takes_it_over_level_on_the_circle.
+    Full scene + sketch lib tests running on the Mac -> ~/noshape-host/skasm-tan.log (grep "test result|FAILED"). Green -> commit, land.sh.
+  - rp18 (vibex9 tmp/skasm/rp18.out, new binary): confirm sc183-fillet-drag-arc, cd463-select-drag, us201-copy-paste,
+    sketch-paste-follows-pointer, sketch-hover-construction-states, sn200-tangent-end (old code for sn200).
+  - rp12-rp17 DONE (results in vibex9 tmp/skasm/rpN.out). Open diffs to work, by ticket:
+    tx161-horizontal-mixed s43 Construction lit with text box-select + solid line: REQUESTS TX161-MIXED-CONSTRUCTION-BUTTON (live2).
+    om204-mirror-across s39: our VERTICAL glyph tile [1,3] at the (7,10) click takes it (live: empty click deselects axis).
+    tx161-mirror s48 (text click in Mirror keeps axis; hover entity 1073807420); om190-offset-delete-copy s38 selection 0/1.
+    sc149-ellarc-below s17: live y +7.89 vs ours -7.89 looks like live's recorder (about text agrees with ours): parked.
+    rp15: cn163-midpoint-end-line s41, sp154-equal-arcs s45, cn195-dim-then-equal s38 focus, sc194-cpat-delete-seed s39,
+    sc194-fillet-two-corners s31. rp16: pg164 x3 (PG164-CENTRE-DRAG-RULE pending live2), pg164-ell-drag-rim, -ell-trim,
+    ea167-drag-rim, ea167-trim, dt157-aligned-rect-drag, us162-trim, us172-trim-top, tx161-click-q, tx177-drag,
+    tx161-copy-paste, tx161-fix-drag, tx199-font-pick. rp17: om204-offset-conic s35 focus, us201-extend-to-used,
+    us201-tangent-circle, tx466-font-width. rp12: om190-conic-undo, om190-offset-spline/-ellipse focus, us189-fillet-corner.
+    rp14: bk471-shell-pattern s267 titleState. TICKETS rows not yet updated with rp12/15/16/17 (do it docs-only).
+- 12-11 05:43 RESUME HERE (the blocks below hold where this doesn't say).
   - QUEUED as one stack from skasm-mac: ca20bdcc25 (cd463 s49 solver follow_one_axis) + 935ddfa7f9 (sc183 s37: a hovered
     arc's row 39 px above where the hover began, psui test a_hovered_arcs_row_sits_above_it_clear_of_a_press_on_it).
     GLYPH-ISO CLOSED (lead): construction-states s27 live_defects from 27 (glyph-iso-1211), queued alone.
