@@ -1,25 +1,28 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-11 14:04): QUEUED 8d5b89d9 (core-hd: all 28 ue470 seeds remember holeDepthV3 12 mm too; live2: the
- Hole title shows the stored depth "M5x0.80 ↧ 12 mm" until a point is picked; TELL QA TO RESCORE ue470 once it lands),
- 89bb877b (core-sing: surface Loft to a point holds Match curvature: chi(v) = v^2 (1-v)^3 / 2 term bending the start
- as the adjacent face, measured with phi for psi; singularities Loft 3 warning gone, 3455.36 -> 3471.03, live 3480.95
- = quintic 5x5 face, rule unknown; pipe / wave-washer unchanged), 47b8b7ec (core-rv: a 180° Revolve of a region on its
- axis joins its coplanar caps, no axis edge, live solid 5 edges; copies and arcs already matched live's 8 axis cases).
- Wave-washer ring had LANDED long ago (fc8b336648, doc 7/7): Next list item 1 stale; next = singularities' other
- diffs after Loft 3, then the Next list.
- Earlier QUEUED 2f6f110d (held-Coons sides by own parameter, G2 by arc
- length; Top 539.86 -> 536.61, live 536.16) and abd9220c (11 ue470 seeds remember the Hole; s153 Fillet pick -> psui).
- (1) BRIDGING GAP (17467 vs live 17559): real cause still open; the axis cases, reversed revolve copies and own-parameter
- G2 sides don't explain it (job7: Bottom 630.49 / 629.28 native, Top 536.61 / 538.15).
- (2) PIPE BOTTOM 13 mm2 (630.49 vs 616.74) PARKED: no score effect (pipe's first diff is Top's INFO status). Cause =
- corner twists: we take the mean of dEc/du and dFc/dv, which disagree, and the rest bulges the boundary derivative mid-
- side (u=1 TANGENT_DIRECTION side |dS/du| mid: data 15 mm, ours 18.8, live 12.5; core-scratch/pipe/fexact.py, fnorm.py).
- Gregory twists (TMPDBG_GREG in core-pipe features.cpp): Bottom 626.52, Top 537.77 (worse), 13 docs 188/223 = no land.
- Live's twists (twist.py) vs ours (fc10.out): ~dEc/du at (0,0), ~mean at (0,1), 2-4x smaller than both at u=1 corners:
- live builds it differently (not Coons with one of our twists). core-pipe = probe tree (TMPDBG_FC/GREG/NATIVE,
- NOSHAPE_TMP_REV, regen_profile probe): never land from it.
- (3) NEXT: the wave-washer ring (Next list). LOFT-MID-KNOT PARKED (lead). Older: e87052e0, e29ea19e landed (DR99 test,
- FILL-CYLINDER, oc125 test). QUEUED 9ba2871a (core-dr, 2 commits): (1) 5062ecfc ISOCLINE: query_parts lists a closed composite's "members"; parity our_parts(t, composites)
+RESUME HERE (12-11 15:14): LANDED 672539b2e0 (ue470 seeds hole depth 12 mm; qa told to rescore s121), a73facf540
+ (Loft to a point Match curvature, singularities Loft 3 3471.03 vs live 3480.95, quintic rule unknown), bf2704417c
+ (half-turn revolve caps). Next after pipe: singularities' other diffs after Loft 3, then the Next list.
+ (1) PIPE TOP/BOTTOM TWISTS (lead's main item; probe tree core-pipe, never land from it; scripts .tp.sh .iso.sh .tpp.sh,
+  py core-scratch/pipe/tw/: ctw.py corner twists, nrm2.py normals, dev.py distance to live, xd.py cross fields,
+  chord.py, pch.py; poles-<variant>.txt):
+  - OUR TOP IS NOT G1 to its supports (probe TMPDBG_G1 in regen_profile, normals vs neighbour faces): revolve edge
+   up to 5.2 deg, loft edge 1.5 deg; Bottom 0.7 (loft) / 0.28 (revolve); live <= 0.05. Causes in op_coons_held:
+   (a) Ec/Fc fade the corner corrections linearly as fixed vectors, which leave the support's tangent plane mid-side;
+   (b) the mean twist's (Tu-M)H term. TMPDBG_TP (fade the corrections in the side's (across, along) frame) +
+   TMPDBG_GREG: Top G1 <= 0.08 deg on both held sides, shape closer to live (mean 0.138 -> 0.085 mm, max 0.40 -> 0.25)
+   but area 536.61 -> 538.20 (live 536.16); Bottom 630.49 -> 627.59, max 1.13 -> 1.02 mm, its loft side still 3.5 deg
+   off with Gregory (0.57 with TP alone). Not landable: area band worse on Top.
+  - Corner twist per corner (normalised, frame edge a, edge b, n): live's twists aren't any of our choices; the corner
+   cross-derivative VALUES match (adjacent side's own-parameter speed) except Bottom's corners on the Top edge: live
+   runs Bottom's side on Top by its OWN parameter (speed 42->60->25), ours by arc length (46.89; G2 sides by arc length,
+   2f6f110d), so Bottom's revolve-side cross derivative starts at 46.9 vs 25.0. TMPDBG_ISO (own parameter where the
+   support is a B-spline face): Bottom 627.72, Top 536.72 alone; little shape change.
+  - What's left = live's cross-derivative fields mid-side: magnitude not mag x chord (Top v1 ~linear between corner
+   values; Top v0 dips 3 below linear), big along-edge parts mid-side (Bottom's Top side 11 vs ours 2.9; Top v1 +0.6
+   vs ours -3.3); direction is not the projected chord (pch.py: 0-60 deg off). Rule unknown: next = fit live's
+   (across, along) fields per side against the adjacent sides' data (Hermite of corner values/twists?).
+ (2) BRIDGING GAP (17467 vs live 17559): real cause still open.
+ Older: e87052e0, e29ea19e landed (DR99 test, FILL-CYLINDER, oc125 test). QUEUED 9ba2871a (core-dr, 2 commits): (1) 5062ecfc ISOCLINE: query_parts lists a closed composite's "members"; parity our_parts(t, composites)
  compares them where live's row has no composite. A/B 9 composite docs (binaries back to back, ~/tmp/core/run-*.log
  on vibex9): isocline 13/16 -> 15/16 (next: Tag 1 "Custom alignment points"), others unchanged, 344 -> 346/362.
  (2) MERGED-FACE HISTORY (psui, rv565-set-block s21): Bodies.merges (merge aliases, kept apart from other aliases:
