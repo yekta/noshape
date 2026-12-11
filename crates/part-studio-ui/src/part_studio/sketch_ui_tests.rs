@@ -15697,6 +15697,39 @@ fn a_drag_from_a_texts_letters_holds_it_with_a_message(cx: &mut TestAppContext) 
     }
 }
 
+/// Live tx161-fix-drag s40: with Fix on two of its box's sides, a drag from the letters still holds the text with the
+/// message.
+#[gpui::test]
+fn a_drag_from_a_fixed_texts_letters_still_shows_the_message(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "sketch-text-fixed-drag", Tool::Select);
+    cx.update(|cx| view.update(cx, |v, cx| {
+        v.with_sketch(cx, |_, data| {
+            data.add_text("NOSHAPE", "Open Sans", false, false, DVec2::new(0.005155, 0.010044), 0.010133).unwrap();
+            let lines = data.texts[0].box_lines.clone();
+            for l in [lines[3], lines[4]] {
+                data.sketch.add_constraint(noshape_sketch::ConstraintKind::Fix { entity: noshape_sketch::EntityId(l) }).unwrap();
+            }
+            data.sketch.solve();
+        });
+    }));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.regen_sync(w, cx))).unwrap();
+    cx.run_until_parked();
+    draw(cx, window);
+    let send = |cx: &mut TestAppContext, ev: ViewportEvent| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| { let vp = v.viewport.clone(); v.on_viewport_event(&vp, &ev, w, cx); })).unwrap();
+        draw(cx, window);
+    };
+    let (a, b) = (on_screen(cx, &view, DVec2::new(0.020, 0.015)), on_screen(cx, &view, DVec2::new(0.030, 0.025)));
+    send(cx, ViewportEvent::PointerMove { position: a, modifiers: Modifiers::default() });
+    send(cx, ViewportEvent::ToolDown { position: a, modifiers: Modifiers::default(), click_count: 1 });
+    for k in 1..=5 {
+        send(cx, ViewportEvent::ToolDrag { position: a + (b - a) * (k as f64 / 5.0) });
+    }
+    let msg = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)["message"].clone()).unwrap();
+    assert!(msg.as_str().is_some_and(|m| m.starts_with("Drag sketch text by its text box.")), "{msg}");
+    send(cx, ViewportEvent::ToolUp { position: b, modifiers: Modifiers::default() });
+}
+
 /// Live tx161-horizontal-mixed s43 (live2 tx161-majority-1211: JFB is the frame's bottom): a line drawn along a text's
 /// baseline, Shift+clicked there with the box's left side and middle line selected, adds the box's bottom line under it.
 #[gpui::test]

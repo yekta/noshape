@@ -3439,7 +3439,9 @@ impl SketchEditor {
                     None => {
                         // A text's letters under a press the hover pick hasn't reached yet (live text23-move-drag
                         // pressed in the O's counter: held, with the message).
-                        if let Some(line) = text_letters_under(data, p) {
+                        // (Or the letter region the hover reached, its outline as drawn: live tx161-fix-drag s40.)
+                        let region_text = self.pressed_region.as_ref().and_then(|key| key.get(1).map(|k| EntityId(k >> 1))).and_then(noshape_sketch::text::glyph_text_id).and_then(|tid| data.texts.iter().find(|t| t.id == tid)).and_then(|t| t.box_lines.first().map(|l| EntityId(*l)));
+                        if let Some(line) = text_letters_under(data, p).or(region_text) {
                             let points: Vec<(EntityId, DVec2)> = data.text_of_entity(line).and_then(|tid| data.texts.iter().find(|t| t.id == tid)).map(|t| t.box_points.iter().filter_map(|q| data.sketch.point(EntityId(*q)).map(|pos| (EntityId(*q), pos))).collect()).unwrap_or_default();
                             self.drag = Some(DragState::Text { entity: line, start: p, points, moved: false, letters: true });
                         } else if let Some((line, points)) = image_under(data, p) {
@@ -11429,10 +11431,20 @@ pub fn solve_after_constraint(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityI
     }
     carry_concentric(sk, c, ids, &light);
     // Equal resizes an arc or circle about its centre, whichever was picked first (live cc192-equal-arc-first-circle).
-    let still = match (c, &light[..]) {
+    let mut still = match (c, &light[..]) {
         (ConstraintTool::Equal, [e]) if sk.kind(*e).is_some_and(|k| k.is_circular()) => sk.entity(*e).and_then(|x| x.center()).into_iter().collect(),
         _ => Vec::new(),
     };
+    // Two arcs, one ending on the Origin or a fixed point: that one keeps its ends (its centre slides), the other gives
+    // the rest (live sp154-equal-arcs s45: both meet at r14.0; ours folded the bigger arc's ends onto its centre).
+    if let (ConstraintTool::Equal, &[x, y]) = (c, ids)
+        && let Some(held) = [x, y].into_iter().find(|a| arc_end_held(sk, *a))
+        && [x, y].iter().all(|a| sk.kind(*a) == Some(EntityKind::Arc))
+        && let Some((s, e)) = sk.endpoints(held)
+    {
+        light = vec![x, y];
+        still = vec![s, e];
+    }
     let spline_ends = before.free_fit_spline_ends();
     let report = sk.solve_with(&noshape_sketch::SolveOptions { light, still, ..Default::default() });
     if !report.is_solved() && !sk.solved_beside_conflicts(&before, ids) {
@@ -11443,6 +11455,13 @@ pub fn solve_after_constraint(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityI
         let _ = sk.set_fit_spline_end_derivatives(s, a, b);
     }
     true
+}
+
+/// An arc with an end on an external (used) or fixed point, or coincident with one.
+fn arc_end_held(sk: &Sketch, arc: EntityId) -> bool {
+    let Some((s, e)) = sk.endpoints(arc) else { return false };
+    let held = |q: EntityId| sk.entity(q).is_some_and(|x| x.external) || sk.constraints().any(|k| k.kind == ConstraintKind::Fix { entity: q });
+    [s, e].into_iter().any(|q| held(q) || sk.constraints().any(|k| matches!(k.kind, ConstraintKind::Coincident { a, b } if (a == q && held(b)) || (b == q && held(a)))))
 }
 
 /// Horizontal or Vertical on two points swings a lone second point round the first onto its level or plumb, their
@@ -16130,6 +16149,22 @@ mod tests {
         let fixed: Vec<EntityId> = d.sketch.constraints().filter_map(|c| match c.kind { ConstraintKind::Fix { entity } => Some(entity), _ => None }).collect();
         assert_eq!((d.sketch.constraints().count() - before, fixed.len()), (2, 2), "refusal {:?}, fixed {fixed:?}", ed.refusal);
         assert!(fixed.contains(&left) && fixed.contains(&middle) && ed.selection.is_empty());
+        // Live tx161-fix-drag s40: a drag on its letters still holds it, with the message.
+        let from = (0..400).map(|k| v(0.0005 * (k % 40) as f64, 0.0005 * (k / 40) as f64)).find(|q| text_letters_under(&d, *q).is_some()).expect("a point on the letters");
+        ed.tool_down(&mut d, from, None, false, false);
+        ed.tool_drag(&mut d, from + v(0.003, 0.003));
+        ed.tool_drag(&mut d, from + v(0.01, 0.01));
+        assert_eq!((ed.flash.as_deref(), ed.drag.is_some()), (Some(TEXT_DRAG_HINT), true), "drag {:?}", ed.drag);
+        ed.tool_up(&mut d, from + v(0.01, 0.01));
+        // A press the outline test misses but the hover's letter region took (the region as drawn) holds it too.
+        ed.flash = None;
+        let off = v(0.0001, 0.0101);
+        assert!(text_letters_under(&d, off).is_none());
+        ed.pressed_region = Some(vec![0, noshape_sketch::text::glyph_id_base(id) << 1]);
+        ed.tool_down(&mut d, off, None, false, false);
+        ed.tool_drag(&mut d, off + v(0.003, 0.003));
+        ed.tool_drag(&mut d, off + v(0.01, 0.01));
+        assert_eq!(ed.flash.as_deref(), Some(TEXT_DRAG_HINT), "drag {:?}", ed.drag);
     }
 
     /// Live construction-btn-1203: a click on a text's glyphs selects the text; the Construction button shows when the
@@ -18263,6 +18298,33 @@ mod tests {
                 assert!((a - mm(want[0], want[1])).length() < 0.02e-3 && (b - mm(want[2], want[3])).length() < 0.02e-3, "{point_first}: {a} {b}, live {want:?}");
             }
         }
+    }
+
+    /// Live sp154-equal-arcs s45: Equal on an arc from the Origin and a bigger level arc: the first keeps its ends, its
+    /// centre dropping; the other's ends come in about its centre's x, both at one radius (live r14.0: (10.05,-9.75),
+    /// (45.02,-8.80) (34.13..55.92); ours (10.05,-10.61), (45.02,-9.41) (33.84..56.21)).
+    #[test]
+    fn equal_on_two_arcs_keeps_the_held_arcs_ends() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let mut sk = Sketch::new();
+        let origin = sk.add_point(mm(0., 0.));
+        sk.set_external(origin, true).unwrap();
+        let a1 = sk.add_arc(mm(10.0508, -5.0529), mm(20.1017, 0.), mm(0., 0.));
+        let a2 = sk.add_arc(mm(45.0222, -19.5565), mm(60.0296, 0.), mm(30.0148, 0.));
+        let (s1, e1) = sk.endpoints(a1).unwrap();
+        let (s2, e2) = sk.endpoints(a2).unwrap();
+        sk.add_constraint(ConstraintKind::Coincident { a: e1, b: origin }).unwrap();
+        sk.add_constraint(ConstraintKind::Horizontal { a: e1, b: Some(s1) }).unwrap();
+        sk.add_constraint(ConstraintKind::Horizontal { a: e2, b: Some(origin) }).unwrap();
+        sk.add_constraint(ConstraintKind::Horizontal { a: e2, b: Some(s2) }).unwrap();
+        assert_eq!(apply_constraint(&mut sk, ConstraintTool::Equal, &[a1, a2]), Ok(1));
+        assert!(solve_after_constraint(&mut sk, ConstraintTool::Equal, &[a1, a2]));
+        let at = |q: EntityId| sk.point(q).unwrap() * 1e3;
+        assert!((at(s1) - v(20.1017, 0.)).length() < 1e-6 && at(e1).length() < 1e-6, "the held arc keeps its ends");
+        let radius = |a: EntityId| match sk.curve(a) { Some(Curve2::Arc { radius, .. }) => radius, _ => panic!() };
+        assert!((radius(a1) - radius(a2)).abs() < 1e-9);
+        let (lo, hi) = (at(e2).x.min(at(s2).x), at(e2).x.max(at(s2).x));
+        assert!((lo - 34.13).abs() < 0.5 && (hi - 55.92).abs() < 0.5, "the other's ends {lo}..{hi}, live 34.13..55.92");
     }
 
     /// Live sk35-equal-lines-ab/-ba and sk35-equal-circles-ab: Equal changes the bigger of two free lines or circles in
