@@ -32,29 +32,19 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE 12-11 09:50 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
-QUEUED e19a2e34 (worktree psui, 12 commits; replaces 8c6a511f, which failed 08:03 on two hover timing tests under the
-land's par-test): the 8c6a511f stack (hover-gaps tests, msa436 fixes, —■— badge 6a00e247, Max dist ties c8ebec4a, cp227 /
-tile+label tests) + bc62b8d7 (—■— also at a line's midpoint; only an end gives the diagonal glyph) + c437f68b (Line tool
-lights the face sketched on: imprinted region -> face in sketch_hover; apply_hover_pick keeps the own face, not the
-preview region over it) + a02e6181 (an IDLE drawing tool draws the snap square at a hovered line's midpoint, pointer on
-it or off; mid-shape not: live hover-matrix-1121 inference-on-line-at) + de741b81 (lit_after_walk waits the GPU readback
-off the test clock, bound = min(5 x avg pick, 250) + 20 ms; 4 procs x 3 rounds green on the Mac).
-On landing: rerun hd569, hd579 x4, dc574, hs543-dblclick-edge, msa436. (Derived Esc b5a8d2ad is on main; lead told.)
-QUEUE (lead 09:2x): UE470 s153, cp227, interaction-feel ≠ rows, routing "Table" width.
-P0 QUEUED 0f020fc3 (worktree psui-p0, alone): frame-reuse test drains in-flight frames first (macOS CI par-test).
-UE470 s153 DIAGNOSED (core, lead 10:4x): Bottom view, click at (-30,20,7.5) where the VERTICAL edge is seen end-on: live
-picks the vertical edge (hover JNN); ours the bottom back edge through the same corner (selected by click 1) -> toggles
-off. Fix: pick priority, an end-on edge (a dot under the pointer) beats an edge passing through its endpoint. Next.
-UE470 s153 (old notes): Fillet's 2nd edge click (step 153, edge (-30,20,7.5)) leaves the field EMPTY (the 1st edge (30,20,7.5)
-taken at 151): the click toggles the first one off -> same Reference for both edges? (pick ids 19 / 24 differ; old DBG
-print cut at 300 chars). Replay rerunning 09:3x (unit psui-ue470-dbg, WT=psui-dbg, DBG final now prints the full ref,
-`shared` = ids_for(ref).len(), dialog selected_refs count); log /root/psui-scratch/replay-ue470.log, app stderr on vibex9
-~/tmp/psui/d120-ue470/ue470-depth-25.json.stderr. If shared > 1: persistent-naming collision (core's naming).
-cp227 s31 (live field focus / ours none): the drag at s27 is a BOX; the box restore (mod.rs) restores keyboard_left/focus
-only if selection and params are unchanged: the GPUI test passes, so the replay differs. Replay cp227-drag-past-zero
-with psui-dbg's "DBG box" line.
-Interaction feel: live2's hover-gaps / sketch-feel rows scored 12-11 09:4x (handoff land), 2 ≠ -> = (queued).
+## RESUME HERE 12-11 11:57 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
+QUEUED f13519cd (worktree psui, 2 commits): 583b1157 UE470 s153 (an edge seen end-on is a dot at its near end in the
+pick pass, lifted over the lines through it; pick_reaching_exact takes it when as near as the edge it would take;
+EdgeDistanceFn now gives (distance, length on screen)) + f13519cd (tests: Measure face/vertex/picked edge, Extrude field
+picked face / another face / timing; interaction-feel rows 1095-1104 scored =). 335 hover/feel tests green on the Mac.
+On main: the 12-commit stack (2ce5952a) and P0 66b4537e (worktree psui-p0 removed). Rerun now: hd569, hd579 x4, dc574,
+hs543-dblclick-edge, msa436; and ue470 once f13519cd lands.
+QUEUE (lead 09:2x): cp227, interaction-feel ≠ rows (left: 1121 Coincident-corner point hover), routing "Table" width.
+cp227 s31 (cp227-drag-past-zero: live keeps focus on the pattern dialog's tabbed toggle, ours none): the s27 drag ends
+as a BOX in ours; DBG: sel_same true, params_same FALSE, focused_before true -> mod.rs's box restore (needs params
+unchanged) skipped. Live's dialog is unchanged by it. Replay 2 (unit psui-cp227-dbg2, WT=psui-dbg, DBG now prints each
+differing param "DBG box param k: before -> after"; log /root/psui-scratch/replay-cp227.log, app stderr on vibex9
+~/tmp/psui/d120-cp227/). Then: make the box not touch those params (or compare what the dialog shows).
 Routing "Table" (live2 05:3x): ours draws label + picker; only the width is unchecked (live 194 at dialog x+23).
 msa436 left: edge-edge-parallel s3: our click at live's pixel (1291,720) on Part 2's edge (60,10,10) selects nothing
 (live JKt): needs a run with a pick log.
