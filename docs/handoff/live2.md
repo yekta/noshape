@@ -4,27 +4,18 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NEXT (state 19:4x UTC 12-11; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
-0000. lead 18:2x TASK (1) why live ignores the runner on Extend / 2nd trim / slot length dim / offset dim edit; fix + add steps to
-   the ev1211 seeds; (2) 6 Part Studio flows with undo/redo, same way; tell qa when queued. 6 sketch seeds queued 4a7ab5f9 earlier.
-   FINDINGS (probes rt/sc/ev1211-zprobe-*, js in /root/live2-scratch/l24/hit/: sweep/map/at/xclick/variants/xext.js):
-   - NOT the runner: live picks nothing on/next to the X axis (Front plane trace) in the start (iso) view, real X input
-     (xdotool on lane2 DISPLAY :122, page offset (0,87)) too: rectangle side (0,0)-(40,0) unpicked at (10,0)/(30,0), picked
-     at its midpoint (20,0). 11-26 mistake-sketch-offset-negative picked it then. Trim clicks ALL work off-axis (runner click,
-     down/up, raw CDP, xdotool, playwright click: 6 pieces of a y=45 line trimmed one by one); a 2nd trim in a session works.
-   - Extend: does nothing with real X clicks either (line (3,10)-(16,10) preselected, no extension) -> left out, live-side.
-   - slot length dim: NOT probed yet.
-   RUNNING live2-ev2o (lane 2): ev1211-offset-side-dim-edit (rect (5,5)-(45,25), offset TOP side, dblclick label (24.8,27.5)
-     -> -8, undo/redo) and ev1211-trim-held-drag-undo-redo (off-axis lines, held drag + click 2nd trim (40,15), undo/redo).
-     Generator /root/live2-scratch/l24/ev/gen.py. If pass: replace ev1211-offset-side-undo-redo in tests/ui-parity (git rm it +
-     live/) with offset-side-dim-edit; re-copy trim; shots -> live/skasm/everyday-sketch-1211 + index.md (axis finding).
-   PART STUDIO (gen /root/live2-scratch/l24/ps/gen2.py, list ps/list.txt, run lane 4 done 19:3x): PASS extrude-up-to-face,
-     fillet-edit-from-list (R3->R5), chamfer-two-distances, mirror-part (merges into Part 1), all with undo/redo.
-     FIX: ev1211-hole-on-sketch-point (Hole "Missing Vertices of Sketch 2": click the sketch POINT, or make a Sketch 3 point
-     like hole17-sketch-three-points-ok); ev1211-linear-pattern-feature (error even at 6 mm along x, Direction edge [0,-15,0]:
-     pattern a feature that is not ADD-merged boss, or Part pattern?). Then copy 6 sc+out to tests/ui-parity(+live/), shots to
-     /root/onshape-research/live/psui/everyday-ps-1211/, commit+land, tell qa ce028be9, report lead (ids from roster.md).
-   Stray: 17 orphan Chrome mains per lane profile (prof2/prof4, ppid 1) -> tell lead, never kill computed pids.
+## NEXT (state 19:28 UTC 12-11; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
+0000. lead 18:2x TASK DONE 19:28: runner gaps + 6 Part Studio flows. Queued fb4c0a34 (6 psui seeds ev1211-{extrude-up-to-face,
+   fillet-edit-from-list,chamfer-two-distances,hole-on-sketch-point,linear-pattern-feature,mirror-part}-undo-redo; offset seed
+   replaced by ev1211-offset-side-dim-edit (5 -> -8); trim seed with a 2nd click trim) and cfcb0300 (ev1211-slot-length-dim-undo-redo).
+   Findings (live/skasm/everyday-sketch-1211/index.md, live/psui/everyday-ps-1211/index.md): live picks nothing on/next to the
+   X axis in the start view (real X input too) = the trim/offset cause; runner unchanged. Extend dead with real input (no seed).
+   Slot: arc centres + centre line never preselect under Dimension; arc to arc works. Hole: click the circle's centre vertex
+   (Sketch 2 from the list errors "Missing Vertices"). Feature pattern of the boss needs Reapply features.
+   CAMERA: live shipped webgl.7b164b2a… ~20:00; /root/live-pw/nav2-webgl-url.json col updated 438348 -> 442509 (old copy
+   ~/tmp/live/wgl/). Symptom of a stale col: every sketch_point/face/edge step "reading 'camera'". Recompute: index of
+   'zoomOnMouseWheelScroll(e){e.preventDefault()' in the bundle (performance resource entries list its URL).
+   Then: tell qa ce028be9 (if not yet), report lead. Stray: 17 orphan Chrome mains per lane profile (ppid 1) -> lead only.
 
 000000. QUEUE (lead 03:5x), state 04:42:
    (0) BK471-DIM-PLACE WITHDRAWN by skasm (fixed on main); units stopped; partial table live/skasm/dim-place-region-1211 + REQUESTS Done.
