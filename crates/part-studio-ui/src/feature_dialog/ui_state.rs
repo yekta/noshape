@@ -300,7 +300,7 @@ impl FeatureDialog {
                 }
                 // A Part Studio picker (Derived's, Form's): its label and what it shows, as one control (live ui-parity
                 // derived-tool: "Part Studio Select Part Studio…").
-                ParamKind::Text { .. } if (s.id == "partStudio" && self.ty.id == "importDerived") || (s.id == "formPartStudio" && self.ty.id == "sheetMetalFormed") || (s.id == "profileSketch" && self.ty.id == "frame") => {
+                ParamKind::Text { .. } if self.picker_text(s.id) => {
                     let value = if s.id == "partStudio" { self.derived_reference_value() } else { values.text(s.id).to_string() };
                     let shown = self.reference_shown(noshape_model::params::ReferenceKind::PartStudio, &value);
                     fields.push(json!({ "label": label, "kind": "other", "text": format!("{} {shown}", crate::i18n::spec(s.label)), "state": "ok" }));

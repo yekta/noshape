@@ -633,6 +633,23 @@ fn an_empty_drag_leaves_a_tabbed_toggle_focused(cx: &mut TestAppContext) {
     assert_eq!(focus(cx), tabbed, "released: the toggle keeps the focus");
 }
 
+/// Live docs-import-feel-1118: Derived opens without its Select Part Studio panel (that opens on a click on the field), so
+/// the first Esc cancels the dialog (ours had focused the field's undrawn input: Esc reached nothing).
+#[gpui::test]
+fn an_esc_cancels_a_fresh_derived_dialog(cx: &mut TestAppContext) {
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "derived-esc", Some(starts["block"].clone()));
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("importDerived", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    draw(cx, window);
+    assert!(cx.update(|cx| view.read(cx).edit.is_some()), "the Derived dialog open");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("escape");
+    draw(cx, window);
+    assert!(cx.update(|cx| view.read(cx).edit.is_none()), "the first Esc closed the dialog");
+}
+
 /// Live2 chips-expr-1118: "#" opens the variable list on the next frame. A bare "#" changes no value, so the dialog
 /// itself asks for the frame (ours waited ~0.7 s for the caret's blink, qa FEEL-HASH-LIST-DELAY).
 #[gpui::test]

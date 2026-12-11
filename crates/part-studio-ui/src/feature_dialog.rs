@@ -938,6 +938,11 @@ impl FeatureDialog {
         self.set_value(path, ParamValue::Expr(noshape_units::ExprValue::new(text)), cx);
     }
 
+    /// A Text param drawn as a Select … panel's field (Derived's Part Studio, Form's, Frame's profile), not an input.
+    pub(crate) fn picker_text(&self, id: &str) -> bool {
+        matches!((self.ty.id, id), ("importDerived", "partStudio") | ("sheetMetalFormed", "formPartStudio") | ("frame", "profileSketch"))
+    }
+
     /// A dialog without selection fields starts typing in its first text or
     /// number field (Onshape: the Variable dialog opens with Name focused).
     pub fn focus_first_field(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
@@ -993,6 +998,9 @@ impl FeatureDialog {
                 // A selection-driven array first keeps the focus as the active field (live constrained-surface-tool:
                 // Vertices, not Tolerance).
                 ParamKind::Array { .. } if first.is_none() && (s.hints.has(Hints::DRIVEN_QUERY) || s.hints.has(Hints::ALLOW_ARRAY_FOCUS)) => return false,
+                // A Select … panel's field first: the dialog keeps the keyboard, an Esc cancels it (live
+                // docs-import-feel-1118: Derived's panel opens on a click, not with the dialog).
+                ParamKind::Text { .. } if first.is_none() && self.picker_text(s.id) => break,
                 ParamKind::Text { .. } if first.is_none() => first = Some((s.id, params.text(s.id).to_string())),
                 ParamKind::Num(_) if first.is_none() => first = Some((s.id, params.expr(s.id).map(|e| e.text.clone()).unwrap_or_default())),
                 _ => {}
