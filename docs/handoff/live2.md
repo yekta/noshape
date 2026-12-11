@@ -4,7 +4,7 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NEXT (state 10:47 UTC 12-11; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
+## NEXT (state 10:52 UTC 12-11; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
 000000. QUEUE (lead 03:5x), state 04:42:
    (0) BK471-DIM-PLACE WITHDRAWN by skasm (fixed on main); units stopped; partial table live/skasm/dim-place-region-1211 + REQUESTS Done.
    (1) psui answers DONE + reported (live/psui/psui-q-1211). Seeds DONE: 41 fields-* remembered seeds committed 08a8bb6d7b, queued.
@@ -27,13 +27,10 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
    (9) DONE 10:46 + told: core axis revolve dirs (live/core/revolve-copy-dirs-axis-1211; copies keep drawn direction; ids
        shift JGF/JGJ; 8 studios deleted). P0 DONE 10:32 + told lead+bool: shell-sliver-1211 live = ERROR x3 (LIVE.md;
        scratch doc 3a58fb2b35f4c995874021ac kept, kit ~/tmp/live/ss1211/).
-   (10) IN FLIGHT: skasm 09:28 TX161-MIXED-CONSTRUCTION-BUTTON. Takes rt/sc/tx1211-*, read `python3 ~/tmp/live/txan.py <names>`
-       (cbtn.js = Construction button is-active). (a) box select lights 3/3, (b) +shift line stays lit 3/3 (ab-r1..3).
-       (c) single clicks pick a glyph (15,5) or the text frame's left edge (0.5,5), never the box set; button unlit (c2,c3).
-       Text selection shows the frame's vertical edges orange (x 1080-84 / 1196-99 px). (d): q / toolbar click left the line
-       solid (d, d2); Construction mode on (d3) made it construction but the mode stayed on. d4 running (lane 2, unit
-       live2-tx1211d): click line, check, q, skall c_isConstruction. Orange-pixel selection check: r>190,120<g<200,b<90.
-       Then: write live/skasm/tx161-construction-1211/index.md, tick REQUESTS, tell lead (skasm). Then new REQUESTS rows.
+   (10) DONE 10:52 + told lead (skasm): TX161 live/skasm/tx161-construction-1211 (a) box select (JFN+JFJ) LIT 6/6,
+       (b) +shift line LIT 6/6, (c) click picks glyph/edge, +line unlit 3/3, (d) no clean construction line (q/toolbar left
+       it solid; mode lights the button itself). Hypothesis: lit when >half the selection is construction.
+   QUEUE EMPTY 10:52: every live2 row in REQUESTS has a Done/capture; told the lead.
    Land queue: 5 earlier live2 commits + 08a8bb6d + 95592dfc65 checking since 05:07 (lead reports).
    Also landed/queued: fields part 4 (20 dialogs) + feel rows; run.mjs ns-dialog fallback (backup ~/tmp/live/run.mjs.bak-1211).
    QUEUED (lead reports): fields part 3 (00def6b096), interaction-feel rows (0adf18c01b), fields part 4 (20 dialogs, last commit on
