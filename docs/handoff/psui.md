@@ -32,13 +32,13 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE 12-11 02:45 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
+## RESUME HERE 12-11 02:07 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
 LANDED: 859c113b's first 3 (fe45a713 moved face, 8fd5a4e7 rv565 fillet, c8913a6c ASM-MEASURE instance row).
 QUEUED (worktree psui, one result): e055bd99 Mass properties "not coplanar" bubble + dfc84cd3 UI scripts skip `js`
 steps + b406da97 an edge double-click lights no row and puts out a face's lit rows (mod.rs dbl branch; tests
 an_edge_double_clicked_lights_nothing_and_puts_out_a_faces_rows, a_face_double_clicked_shows_its_features_sketch).
 + 47648d54 an Esc cancels a fresh Derived (feature_dialog.rs picker_text: a Select panel's field takes no opening focus;
-test an_esc_cancels_a_fresh_derived_dialog). Told lead (02:4x): checkbox_labels can use Esc again after it lands; his
+test an_esc_cancels_a_fresh_derived_dialog). Told lead (02:06): checkbox_labels can use Esc again after it lands; his
 sketch_hover a_face_double_clicked... jump needs a draw() before move_to (stale frame's hit test), not an app bug.
 Lead rule 01:3x: new test wait loops end in an assert; `waiting(t)` (sketch_ui_tests.rs) once the HUNG change lands.
 REPLAYS (vibex9, local units; logs /root/psui-scratch/replay-<tag>.log, outputs ~/tmp/psui/d120-<tag>/ there):
