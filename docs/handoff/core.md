@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-11 02:10): see TOP 5 PIPE (G2 in core-pipe, uncommitted: next = the grid fit), then LOFT-MID-KNOT (Next). Older: e87052e0, e29ea19e landed (DR99 test, FILL-CYLINDER, oc125 test). QUEUED 9ba2871a (core-dr,
+RESUME HERE (12-11 04:45): see TOP 5 PIPE (G2 not landed: regresses britatap; next = live's pole-row G2 rule), then LOFT-MID-KNOT (Next). Older: e87052e0, e29ea19e landed (DR99 test, FILL-CYLINDER, oc125 test). QUEUED 9ba2871a (core-dr,
  2 commits): (1) 5062ecfc ISOCLINE: query_parts lists a closed composite's "members"; parity our_parts(t, composites)
  compares them where live's row has no composite. A/B 9 composite docs (binaries back to back, ~/tmp/core/run-*.log
  on vibex9): isocline 13/16 -> 15/16 (next: Tag 1 "Custom alignment points"), others unchanged, 344 -> 346/362.
@@ -36,18 +36,18 @@ LOFT-T2P decoded so far (py: core-scratch/py/t2psurf.py, t2pfield.py; live/core/
   collinear edges = ONE natural spline over the face through each edge's ends + 1/3, 2/3 nodes (ours uses the face's
   thirds: only matters for split sides, no parity doc). Left in that doc: Part 45 (#115 Match tangent) -0.26 %.
  TOP 5 (12-10 22:59): 1 impeller PARKED. 3 FIT SPLINE: QUEUED 6e0af11e (core-fit): spline through edges = exact join
- PIPE 12-11 02:10 (core-pipe worktree, uncommitted; TMPDBG_* env switches NATIVE/MIX/CLEN/NOG2/FADE/TW/NOSR/KPRINT + the
- regen_profile probe must go before landing). Areas Top/Bottom vs live 536.16/616.74: arc 539.86/629.56, MIX 536.61/627.94
- (best G1; max dev 0.39/1.0 mm). G2 (quintic Hermite, HeldSide::d2/bend, curvature flag per edge over FFI): kernel T1
- a_coons_side_held_in_curvature_bends_as_its_support PASSES (1.001/R mid-side; tangent 1.81 = its sides) after two fixes:
- bend() takes the cross derivative the patch really has (Sr: Ec + the u blend of corner/twist mismatches), and the K corner
- fade is local (quintic over rho = 0.25 of the side, TMPDBG_FADE; linear smeared the corners' curvature over the side).
- Top: sides held G2 are c0/c1 (support kperp 0.0037..0.001 and 0.014..0.056/mm; live matches them mid-side). FOUND: our
- UNFITTED patch follows them (mid -0.0353 vs wanted -0.0329; rest = mean twist) but the FITTED face reads -0.048 (corner
- 0.041 vs 0.014): GeomAPI_PointsToBSplineSurface::Interpolate of the 41x41 grid wrecks edge second derivatives. NEXT: dump
- the grid, test offline (scipy not-a-knot / edge-clustered grid / own tensor interpolation with explicit params, live is a
- bicubic approximation 34x38 poles, non-uniform knots), then Bottom (both directions G2: Sr with the Lc rows explodes to
- 3.7e7 mm2; without Sr it folds, 1188-2750 mm2). Land only on a parity A/B with no doc worse (manualblend 19/19).
+ PIPE 12-11 04:45 (core-pipe, branch core-pipe: commit 1 = G2 quintic Coons (bend + local corner fade, quintic gated off
+ where both directions hold curvature); worktree adds the clamped grid fit (GeomAPI_Interpolate rows + pole columns with the
+ patch's own end derivatives, 43x43 poles), bend(t, d, keep) keeping the cubic's tangential S_vv, and TEMP TMPDBG_NOG2 /
+ TMPDBG_PURE switches + the regen_profile probe (strip before landing). NOT LANDED: 13-doc A/B main 188/223 -> 184 (ungated:
+ britatap Bridge patch - Bottom), 187 (gated: britatap Fillet 1 vol 652540 vs live 651038, band max 652407). FOUND: live's
+ G2 barely moves area: britatap Bridge patch - Top sheet live 25621.04, ours G1 25621.62, quintic 25631.4 (keep 25636.0);
+ pipe Top live's edge-to-interior curvature turn is ~3 spans wide, ours spans the patch (quintic bump 0.5 s^2 (1-s)^3). The
+ clamped fit does NOT fix Top's edge curvature (-0.045 vs support -0.035 mid; the patch turns -0.04 -> +0.1 within 0.05 of v).
+ keep variant: bridging 17440 -> 17499 (live 17559), britatap worse. NEXT (likely live's rule, = our loft's G2 that matches
+ live to 1e-6): drop the quintic; fit main's G1 cubic Coons, then per pole column on a G2 side move the third pole along the
+ support normal so the column's C''(0).n = k |C'(0)|^2 (non-uniform end knots: C''(0) = 2/t4 (3(P2-P1)/t5 - 3(P1-P0)/t4));
+ keep the corner columns; try both directions (Bottom) too. A/B: .pipe.sh run "<bins>" <docs>; .probe.sh (areas per variant).
  Scripts core-scratch/pipe: kn2.py (curvature perpendicular to the side, ours vs live), sup.py, cmp2.py; vibex9
  ~/tmp/core/pipe/dumps.sh (VARIANTS env), binary ~/tmp/core/par-pipe (delete when done).
   (concat_edges -> B-spline), not a 24-sample interpolation that rippled on lines; T1 fit_spline_through_edges_follows_them_exactly.
@@ -268,7 +268,8 @@ LOFT-T2P decoded so far (py: core-scratch/py/t2psurf.py, t2pfield.py; live/core/
   chord of the seam points; C 0.642508, D 0.622682, D15 0.623301 fit NO tried rule (core-scratch/loftknot/k.py, k2.py: chord
   sums by angle / along live's own u, control-polygon sums/means/RMS/max, power means, centres, nearest-point gaps). C equals
   one horizontal gap of 11.75 mm in both spans (A: 15). Next idea: the rule may use the compatible sections' own sample
-  points (e.g. the u knots) or a weighted seam+mean.
+  points (e.g. the u knots) or a weighted seam+mean. 12-11 04:2x also failed (k3-k5.py): means at live's u knots, poles,
+  sums of squares, sqrt; D15's knot barely moves from D (0.6227 -> 0.6233) though its chord means drop to 0.58.
 S. **FILLET SPEED** (lead 12-07 16:55, after Enclose 1; biggest gap first; ours/live ms, Mac release; kernel costs from
    NOSHAPE_KERNEL_PROFILE; profiles ymini2 ~/noshape-host/tmp/bool-perfeat/survey/*.prof):
    impeller-loft: Flansch zum Stroemungskanal 1407/65 (op_fillet 915: overflows 310, checked.retry 281, fallback
