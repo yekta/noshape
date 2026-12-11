@@ -548,3 +548,26 @@ fn rectangle_on_a_line_shows_lives_point_on_curve_badge(cx: &mut TestAppContext)
     let g = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("on-curve-glyph").expect("the —■— glyph");
     assert_eq!((rel(g.origin), (f32::from(g.size.width), f32::from(g.size.height))), ((22.0, 27.0), (14.0, 4.0)), "the glyph from the pointer, live2's");
 }
+
+/// Live2 psui-q-1211 (2c), 24 / 24 shots: at a line's midpoint Rectangle shows the same —■— badge as off it (only an end
+/// gives the diagonal glyph), and the line is what lights.
+#[gpui::test]
+fn rectangle_at_a_lines_midpoint_shows_the_on_curve_badge(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "mid-badge", Tool::CornerRect);
+    let line = cx.update_window(window, |_, _, cx| view.update(cx, |v, cx| v.with_sketch(cx, |_, data| data.sketch.add_line(DVec2::new(-30., 8.) * 1e-3, DVec2::new(30., 8.) * 1e-3)))).unwrap();
+    draw(cx, window);
+    let mut got = Vec::new();
+    for (what, mm) in [("midpoint", DVec2::new(0., 8.)), ("off it", DVec2::new(-15., 8.)), ("end", DVec2::new(30., 8.))] {
+        let target = on_screen(cx, &view, mm * 1e-3).round();
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+            let vp = v.viewport.clone();
+            vp.update(cx, |vp, _| vp.place_pointer(target));
+            v.on_viewport_event(&vp, &ViewportEvent::PointerMove { position: target, modifiers: Modifiers::default() }, w, cx);
+            v.on_viewport_event(&vp, &ViewportEvent::Hover(None), w, cx);
+        }))
+        .unwrap();
+        draw(cx, window);
+        got.push((what, cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().snap_icons())));
+    }
+    assert_eq!(got, vec![("midpoint", vec!["on-curve"]), ("off it", vec!["on-curve"]), ("end", vec!["coincident"])], "the badge by the pointer ({line:?})");
+}

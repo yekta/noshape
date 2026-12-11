@@ -1625,8 +1625,8 @@ pub const MIRROR_ENTITIES_PROMPT: &str = "Select entities to be mirrored.";
 pub fn inference_icon(k: InferenceKind) -> &'static str {
     match k {
         InferenceKind::Endpoint | InferenceKind::Quadrant | InferenceKind::AlignBoth => "coincident",
-        InferenceKind::OnCurve => "on-curve",
-        InferenceKind::Midpoint => "midpoint",
+        // Live2 psui-q-1211 (2c): a line's midpoint gives the same —■— badge as any point on it.
+        InferenceKind::OnCurve | InferenceKind::Midpoint => "on-curve",
         InferenceKind::Center => "concentric",
         InferenceKind::AlignHorizontal | InferenceKind::Horizontal => "horizontal",
         InferenceKind::AlignVertical | InferenceKind::Vertical => "vertical",
@@ -1640,8 +1640,7 @@ pub fn inference_icon(k: InferenceKind) -> &'static str {
 fn auto_icon(c: &AutoConstraint) -> &'static str {
     match c {
         AutoConstraint::CoincidentPoint(_) | AutoConstraint::QuadrantOf(..) => "coincident",
-        AutoConstraint::OnCurve(_) => "on-curve",
-        AutoConstraint::MidpointOf(_) => "midpoint",
+        AutoConstraint::OnCurve(_) | AutoConstraint::MidpointOf(_) => "on-curve",
         AutoConstraint::HorizontalWith(_) | AutoConstraint::HorizontalLine => "horizontal",
         AutoConstraint::VerticalWith(_) | AutoConstraint::VerticalLine => "vertical",
         AutoConstraint::PerpendicularTo(_) => "perpendicular",
@@ -2543,8 +2542,7 @@ impl SketchEditor {
             }));
             return match drop {
                 Some(Drop::Merge) => vec!["coincident"],
-                Some(Drop::OnCurve) => vec!["on-curve"],
-                Some(Drop::Midpoint) => vec!["midpoint"],
+                Some(Drop::OnCurve | Drop::Midpoint) => vec!["on-curve"],
                 Some(Drop::Level(true)) => vec!["horizontal"],
                 Some(Drop::Level(false)) => vec!["vertical"],
                 None => Vec::new(),
@@ -13844,7 +13842,7 @@ mod tests {
         let aligned = inf(InferenceKind::AlignBoth, vec![AutoConstraint::HorizontalWith(l), AutoConstraint::VerticalWith(e)]);
         assert_eq!(inference_icons(&aligned, false), vec!["horizontal", "vertical"]);
         assert_eq!(inference_icons(&inf(InferenceKind::OnCurve, vec![]), true), vec!["on-curve"], "a model edge alone");
-        assert_eq!(inference_icons(&inf(InferenceKind::Midpoint, vec![]), false), vec!["midpoint"]);
+        assert_eq!(inference_icons(&inf(InferenceKind::Midpoint, vec![]), false), vec!["on-curve"], "live2 psui-q-1211 (2c): —■— at a midpoint");
         assert_eq!((glyph_offset(1), glyph_offset(2)), ((20.0, 20.0), (15.0, 25.0)), "live2's crops");
     }
 
