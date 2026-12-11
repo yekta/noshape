@@ -1,10 +1,13 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-11 05:48): (1) pipe Cause 1 NOT landable as is (below); (2) Bridging curve - Top revolve copy direction: pipe's Body revolve has oppositeDirection TRUE; live2 recording live/core/revolve-copy-dirs-flip-1211 (REQUESTS core 12-11 05:27); then reverse the copies in revolve.rs as live does with the flip, A/B, land. PIPE CAUSE 1 A/B (12-11 05:48, core-pipe worktree, UNCOMMITTED: env TMPDBG_NATIVE in HeldSide::locate/d1 = sides by the
- curve's own parameter per edge (t0 still by length) + the regen_profile probe applied; scripts .native.sh, job4.sh, out
- core-scratch/pipe/native.out): pipe Top 539.86 -> 538.15 (live 536.16), Bottom 629.52 -> 629.28 (live 616.74), but 188 ->
- 187/223: manualblend Boundary surface 1 splits (6 parts / 2 faces vs live 5 / 3), bridging 17443 -> 17404 (live 17559),
- intro-fill -0.3 mm2. Next: find which sides live runs natively (manualblend's / bridging's sides vs pipe's), not all.
- PIPE G2 QUEUED 2c520801. LOFT-MID-KNOT PARKED (lead). UE470 s153 -> psui. Older: e87052e0, e29ea19e landed (DR99 test, FILL-CYLINDER, oc125 test). QUEUED 9ba2871a (core-dr,
+RESUME HERE (12-11 10:32): (1) PIPE CAUSE 1 QUEUED 2f6f110d (core-pipe): a held-Coons side runs by its curves' own
+ parameters, a G2 side by arc length. Per-side A/B (core-scratch/pipe/native5.out, native6.out; env modes free/g1/g2):
+ G2-native splits manualblend and bridging 17404; G1-only native ERRORS pipe Bottom; free+G1 = 188/223, Top 539.86 ->
+ 536.61 (live 536.16), bridging 17443 -> 17467 (live 17559), Bottom 629.52 -> 630.49 (live 616.74, gap elsewhere),
+ intro-fill -0.3. PIPE G2 2c520801 LANDED. (2) Bridging curve - Top: flip-1211 = ours (copies drawn way, flip only
+ moves the sweep; we negate the axis before the arcs). Pipe's profile ENDS ON THE AXIS (JGd bottom (0,0,-7.49)), no
+ captured case does: asked live2 (REQUESTS core 12-11 09:30, live/core/revolve-copy-dirs-axis-1211/). Then fix
+ live_edge_directions (revolve.rs) for that case, A/B, land. Probe patch: core-scratch/pipe/probe-1211.patch.
+ LOFT-MID-KNOT PARKED (lead). UE470 s153 -> psui. Older: e87052e0, e29ea19e landed (DR99 test, FILL-CYLINDER, oc125 test). QUEUED 9ba2871a (core-dr,
  2 commits): (1) 5062ecfc ISOCLINE: query_parts lists a closed composite's "members"; parity our_parts(t, composites)
  compares them where live's row has no composite. A/B 9 composite docs (binaries back to back, ~/tmp/core/run-*.log
  on vibex9): isocline 13/16 -> 15/16 (next: Tag 1 "Custom alignment points"), others unchanged, 344 -> 346/362.
