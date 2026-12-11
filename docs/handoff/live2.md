@@ -4,19 +4,18 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NEXT (state 22:06 UTC 12-11; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
-000. lead 22:1x TASKS (in order; state 22:06):
-   1. Sketch Linear/Circular pattern (+ count edit, undo/redo; sc194: click on a circular pattern's seed). FINDINGS: select
-      first, then the tool at (862,58): the tool goes is-active and the canvas draws a preview (blue arrow manipulator about
-      1284-1314,539-558 px; three 23x14 px label boxes at 1138-1161,389-403 / 1118-1143,551-565 / 1245-1268,588-602 in the
-      start view with circle (10,15) r3). NO DOM change at all (full body-element diff, l24/pat/snap.js). Enter does not commit,
-      the tool click again cancels, clicks on the boxes open no input. Webpack strings show "command:editSketchPattern".
-      Probes ev1211-zprobe-pattern-dom{,2,3,4}, -src. NEXT: drag the blue arrow (1299,548) and see whether that commits; read
-      the sketch model's entity count from JS (not the state reader) after each step.
-   2. Spline through-point drag: still no change from the exact point (14.8,18.4) on an unconstrained spline (seed kept
-      local, not landed). End-point drag works: ev1211-spline-end-point-drag-undo-redo READY in l24/rt (about written), land
-      it once "six sketch flows ... (Equal" is on main.
-   3. skasm hover x state x context cases in live/REQUESTS.md: take them as they come. Then more sketch seeds.
+## NEXT (state 23:01 UTC 12-11; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
+000. lead 22:5x TASKS DONE 23:01:
+   1. Sketch patterns LANDED 769b4af13e: ev1211-sketch-{linear,circular}-pattern-count-undo-redo + spline end-point drag.
+      The gesture: select, tool, then double-click a canvas label, type, Enter (still a preview); a click on empty canvas
+      (px 700,250) commits. Linear: labels dir-1 count (1256,595), spacing (1130,558), dir-2 count (1149,396). Default 3 x 25 mm
+      along x; 5 = 5 circles + a construction line, 5 constraints. Circular: count label (1196,511), default 3 about the origin;
+      6 = 6 circles + a construction centre point. sc194: a click on the seed selects only the seed; an instance click adds
+      that instance alone. Escape didn't clear the sketch selection there. Gens l24/sk6/gen10.py, probes l24/pat2.
+   2. skasm REQUESTS all Done: SKETCH-HOVER-STATE-GAPS -> live/skasm/sketch-hover-state-gaps-1211 (kit l24/hg, normal view
+      needed: in iso the VERTICAL tile ate the (46,20)/(50,10) clicks); DIM-LABEL-BOX-ISO -> dim-label-box-iso-1211 (pixel
+      hover scans l24/dl); LINE-THROUGH-ORIGIN -> line-through-origin-1211 (live draws it 3/3); TX466 retaken, queued.
+   3. Spline through-point drag still unexplained (not retried this round). NEXT: more sketch seeds; new REQUESTS as they come.
 00. NEXT: more everyday-sketch seeds (not yet: sketch linear/circular pattern: the tool activates and takes the selection,
    but no DOM panel and no pattern on Enter or drag (probes ev1211-zprobe-pattern-dom{,2}, l24/pat), so the gesture is
    unknown; spline through-point drag: the drag at (15,15) changed nothing (seed dropped)). Gens l24/sk6/gen6/7/8.py; an.py.
