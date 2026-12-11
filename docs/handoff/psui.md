@@ -41,22 +41,19 @@ rest), called by the assembly's refresh_scene when its manipulator frame (ui.man
 test_view (quick presses) for the 4 assembly test windows and the test waits for triad then manip_hover. vibex9 Linux:
 part-studio feel 54/54, assembly-ui 291/291. Check Windows CI after it lands; then remove worktree psui-p0 by exact name.
 
-## RESUME HERE 12-11 21:28 (Yekta thread, after compaction)
-- QUEUED 2f766dd3 (worktree psui-mid): folds e5eed6d8 (dc574 s21/s30 + ed465 s12 double-clicks) + cv50 s10 (an edge point a
-  field resolves reads {"kind":"VERTEX","owner":null}: live pl94 s11, cv50 s10; no dialog / Missing stays POINT). P0 454451a7
-  (psui-p0) queued too. Remove psui-p0 / psui-mid by exact name once landed.
-- IN FLIGHT, UNCOMMITTED in psui-mid (stack on 2f766dd3): empty-query (live/psui/empty-query-1211.md, ev1211-*-undo-redo):
-  feature_dialog.rs field_error: a sketch's empty Sketch plane is invalid (NO_SKETCH_PLANE) (was None for every sketch field);
-  the caption of an ACTIVE invalid query field is pal.text_invalid (170,37,45) (inactive look red border/pink already ours).
-  Test an_empty_field_the_error_asks_for_reads_as_an_error (sketch, Boolean Tools, Subtract Targets, Shell, Split's two
-  fields; Mac green). Running: full part-studio-ui --lib on the Mac (/root/psui-scratch/pslib.sh) for look tests pinned to
-  old grey-label shots. Green -> commit "psui: an empty field the feature asks for reads red while active, Sketch plane
-  included (live 12-11 runtime)", touch -c, land.sh from psui-mid, report.
-- NEXT: the focus rows (loft-add-remove-intersect-tabs s3, rp517-parts-pin s9, boundary-surface-new-edit-reedit s4: live none /
-  ours field; sel27-fillet-field-select-menu s8, chk21-isolate s7 / -pick s9: live field / ours none; sk28 s33, cn195 s38:
-  live none / ours other; ap467 s27 focus label), then related rows (der46 s11, ce438-fillet-edge-repick s26), folder-menu-unpack
-  s4, sec386 s11, used22 s23, bs146 s3, maker-face-select-tangent s6, tf399 s34, bo128-* tooltip. Live json in
-  tests/ui-parity/live/<name>.json; ours vibex9 ~/tmp/psui/d120-uipa|uipb/<name>.json (pruned after ~12 h: rerun if gone).
+## RESUME HERE 12-11 22:17 (Yekta thread)
+- QUEUED 52eda465 (worktree psui-mid, 6 commits; folds 2f766dd3 = e5eed6d8 + cv50 s10): empty-query (feature_dialog
+  field_error: empty Sketch plane invalid; an active invalid field's caption pal.text_invalid; test
+  an_empty_field_the_error_asks_for_reads_as_an_error), loft-add-remove-intersect-tabs s3 (focus_new_empty_field keeps a
+  DRIVEN_QUERY array active), rp517-parts-pin s9 (assembly: a refused pattern pick sets keyboard_away), sel27 s8
+  (select_related gives the field the keyboard back), chk21-isolate s7 / -pick s9 (Isolate checkboxes set
+  panel_check_focus "" -> unlabelled field; cleared when Isolate opens). Mac: part-studio-ui 1158/1158, assembly-ui 293/293.
+  P0 454451a7 (psui-p0) queued too. Remove psui-p0 / psui-mid by exact name once landed.
+- NEXT focus rows: sk28 s33, cn195 s38 (live none / ours other), ap467 s27 (focus label), boundary-surface-new-edit-reedit
+  s4 (live none / ours field). Then related rows (der46 s11, ce438-fillet-edge-repick s26), folder-menu-unpack s4, sec386
+  s11, used22 s23, bs146 s3, maker-face-select-tangent s6, tf399 s34, bo128-* tooltip. Live json in
+  tests/ui-parity/live/<name>.json; ours vibex9 ~/tmp/psui/d120-uipa|uipb/<name>.json (pruned ~12 h: rerun if gone).
+  Helper /root/psui-scratch/steps.py <json> <from> <to> prints focus + query fields per step.
 
 ## RESUME HERE 12-11 16:55 (Yekta thread; read narrowly; hand off at 180k)
 QUEUED (lead reports results): cfae9e7d = psui-press LATE-RELEASE-LONG-PRESS requeued as is (the urdf e2e that failed
