@@ -45,7 +45,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 
 ## qa 12-10 22:4x: Ok → "missing selection" Warnings since 12-07 on 8 ticket docs; owner psui (lead: a regression though shipped)
 
-- [ ] P1 **MISSING-SEL-5FE94220 (psui)** (reopened qa 23:0x: live keeps the row OK, see below): bisected on vibex9 release CLIs over the 23 crate commits 159057f34c..5eb37e6949
+- [x] VERIFIED (qa 12-11 05:0x, green 3f368c90 with psui 4406b37d03: 0 "missing selection" Warnings left over all compat docs, d58c3c35 had 56 in 17 docs, the 8 ticket docs' 13 rows read Ok as live) P1 **MISSING-SEL-5FE94220 (psui)** (reopened qa 23:0x: live keeps the row OK, see below): bisected on vibex9 release CLIs over the 23 crate commits 159057f34c..5eb37e6949
   (qa-bisdp, /root/qa-scratch/speed/bisdp/bisdp.txt): on all 8 docs the first bad commit is 5fe9422010 (psui 12-07,
   "cascading errors as live's B438"), and 0b9212f7ff just before it is clean. Its eval.rs `own_topo` now counts a Face named
   by any feature that isn't own as missing (`own(*feature) || !is_context_feature(*feature)`), so picks the regen used to
