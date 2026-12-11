@@ -159,6 +159,17 @@ fn mated_blocks_fixed_on(cx: &mut TestAppContext, name: &str, both_fixed: bool, 
 /// longer than the 15 s psui's waits had).
 pub(super) const HUNG: std::time::Duration = std::time::Duration::from_secs(300);
 
+/// Whether a wait begun at `t` goes on: one past [`HUNG`] is a hang, and the test fails where it waited (12-11: seven
+/// tests waited the whole 300 s for what never came, holding the GPU lock, and passed). NOSHAPE_TEST_HUNG_SECS shortens
+/// the limit to find such waits.
+#[track_caller]
+pub(super) fn waiting(t: std::time::Instant) -> bool {
+    static LIMIT: std::sync::OnceLock<std::time::Duration> = std::sync::OnceLock::new();
+    let limit = *LIMIT.get_or_init(|| std::env::var("NOSHAPE_TEST_HUNG_SECS").ok().and_then(|s| s.parse().ok()).map_or(HUNG, std::time::Duration::from_secs));
+    assert!(t.elapsed() < limit, "waited {limit:?} for what never came: a hang, or a wait for what shouldn't happen");
+    true
+}
+
 pub(super) fn draw(cx: &mut TestAppContext, window: AnyWindowHandle) {
     cx.update_window(window, |_, w, cx| w.draw(cx).clear(cx)).unwrap();
     cx.run_until_parked();
@@ -175,21 +186,23 @@ pub(super) fn frames(cx: &mut TestAppContext, window: AnyWindowHandle, view: &En
     }
 }
 
+#[track_caller]
 pub(super) fn wait_until(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<AssemblyView>, done: impl Fn(&AssemblyView, &gpui_kit::App) -> bool) {
     let t = std::time::Instant::now();
-    while !cx.update(|cx| done(view.read(cx), cx)) && t.elapsed() < HUNG {
+    while !cx.update(|cx| done(view.read(cx), cx)) && waiting(t) {
         frames(cx, window, view);
     }
 }
 
 /// Lets the pointer's picks come back and the scene show them.
+#[track_caller]
 pub(super) fn settle(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<AssemblyView>) {
     let t = std::time::Instant::now();
     frames(cx, window, view);
     while cx.update(|cx| {
         let vp = view.read(cx).viewport.read(cx);
         vp.pick_pending() || vp.hover_pending() || !vp.hover_settled()
-    }) && t.elapsed() < HUNG
+    }) && waiting(t)
     {
         frames(cx, window, view);
     }
@@ -1016,8 +1029,11 @@ fn select_other_reaches_an_edge_to_8_px_and_its_face_to_11(cx: &mut TestAppConte
     // (Clear of the 8 / 11 px boundaries: an edge's pick pixels lie a pixel nearer or farther on another GPU.)
     for (off, want) in [(6.5, Some(PickKind::Edge)), (10., Some(PickKind::Face)), (13.5, None)] {
         move_to(cx, window, &view, DVec2::new(lo.x - off, (lo.y + hi.y) / 2.));
-        // (The pick rectangle around the pointer in, as after a pause.)
-        wait_until(cx, window, &view, |v, cx| v.viewport.read(cx).pick_at_pointer_within(SELECT_OTHER_REACH, &|_| false).is_some());
+        // (The pick rectangle around the pointer in, as after a pause; where nothing is in reach, the view settled.)
+        match want {
+            Some(_) => wait_until(cx, window, &view, |v, cx| v.viewport.read(cx).pick_at_pointer_within(SELECT_OTHER_REACH, &|_| false).is_some()),
+            None => settle(cx, window, &view),
+        }
         cx.update(|cx| view.update(cx, |v, cx| {
             v.ui.select_other = None;
             v.select_other(false, cx);
@@ -1114,7 +1130,7 @@ fn frame_pixels(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<
     frames(cx, window, view);
     cx.update(|cx| vp.update(cx, |v, _| v.record_frames(true)));
     let t = std::time::Instant::now();
-    while cx.update(|cx| vp.read(cx).recorded_frames().len()) < 2 && t.elapsed() < HUNG {
+    while cx.update(|cx| vp.read(cx).recorded_frames().len()) < 2 && waiting(t) {
         frames(cx, window, view);
     }
     let img = cx.update(|cx| vp.read(cx).recorded_frames()).last().cloned().expect("a presented frame");

@@ -653,7 +653,11 @@ fn checkbox_labels_start_20_px_in_and_cut_at_174_px(cx: &mut TestAppContext) {
             let width = (feature == "importDerived").then(|| half(f32::from(b.size.width)));
             got.push((name, half(f32::from(b.left()) - dialog), width));
         }
-        keys(cx, window, &["escape"]);
+        // (Derived's Select panel takes the Esc, live docs-import-feel-1118: its dialog closed through Cancel.)
+        match feature {
+            "importDerived" => cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.cancel_edit(w, cx))).unwrap(),
+            _ => keys(cx, window, &["escape"]),
+        }
         wait_until(cx, window, |cx| view.read(cx).edit.is_none());
     }
     let want = [

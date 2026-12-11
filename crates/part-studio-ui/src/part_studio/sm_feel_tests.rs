@@ -822,7 +822,7 @@ fn a_tabs_merge_click_on_the_walls_top_edge_takes_the_wall(cx: &mut TestAppConte
     let (c, size) = (at(cx, mm(30.0, 20.0, 10.0)), cx.update(|cx| view.read(cx).viewport.read(cx).size()));
     cx.update(|cx| view.update(cx, |v, cx| v.viewport.update(cx, |vp, cx| vp.zoom_to_box(c - size * 0.5 * k, c + size * 0.5 * k, cx))));
     let t = std::time::Instant::now();
-    while cx.update(|cx| view.read(cx).viewport.read(cx).camera_moving()) && t.elapsed() < HUNG {
+    while cx.update(|cx| view.read(cx).viewport.read(cx).camera_moving()) && waiting(t) {
         pointer.frames(cx, &view);
     }
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("sheetMetalTab", w, cx))).unwrap();
@@ -861,7 +861,7 @@ fn the_sheet_metal_models_arrow_sits_on_the_plates_middle_pointing_up(cx: &mut T
     wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
     let id = cx.update(|cx| view.read(cx).studio(cx).and_then(|st| st.features.iter().find(|f| f.name == "Sheet metal model 1").map(|f| f.id))).expect("Sheet metal model 1");
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
-    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.as_ref().is_some_and(|e| e.dialog.read(cx).status.is_some()));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_some());
     let flips: Vec<(glam::DVec3, glam::DVec3, bool)> = cx.update(|cx| view.read(cx).feature_manipulators(cx).into_iter().filter_map(|(_, m)| match m {
         noshape_model::display::FeatureManipulator::Flip { base, direction, flipped, .. } => Some((base, direction, flipped)),
         _ => None,

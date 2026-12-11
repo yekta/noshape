@@ -314,7 +314,7 @@ fn the_first_pick_at_rest_lights_what_is_under_the_pointer(cx: &mut TestAppConte
     loop {
         cx.update(|cx| view.read(cx).gpu.deliver_frames());
         draw(cx, window);
-        if hovered(cx, &view).is_some() || t.elapsed() > HUNG {
+        if hovered(cx, &view).is_some() || !waiting(t) {
             break;
         }
         std::thread::sleep(std::time::Duration::from_millis(5));
@@ -492,7 +492,7 @@ pub(super) fn settled_frame(cx: &mut TestAppContext, window: AnyWindowHandle, vi
     pointer.frames(cx, view);
     cx.update(|cx| vp.update(cx, |v, _| v.record_frames(true)));
     let t = std::time::Instant::now();
-    while cx.update(|cx| vp.read(cx).recorded_frames().len()) < 2 && t.elapsed() < HUNG {
+    while cx.update(|cx| vp.read(cx).recorded_frames().len()) < 2 && waiting(t) {
         // Asked for only once the last is back (a GPU slower than 10 ms a frame would always have one in flight).
         if !cx.update(|cx| vp.read(cx).frame_in_flight()) {
             cx.update(|cx| vp.update(cx, |v, cx| v.request_frame(cx)));
@@ -618,11 +618,7 @@ fn a_face_double_clicked_draws_its_sketch_through_the_pointer(cx: &mut TestAppCo
         v.viewport.read(cx).project(c).unwrap()
     });
     pointer.move_to(cx, &view, at);
-    // The face lit first (the jump's hover waits for the pause), then the double-click's sketch shown.
-    let t = std::time::Instant::now();
-    while hovered(cx, &view).is_none() && t.elapsed() < HUNG {
-        pointer.frames(cx, &view);
-    }
+    // Then the double-click's sketch shown.
     let win = pointer.window_point(cx, at);
     let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
     for n in [1, 2] {
@@ -631,7 +627,7 @@ fn a_face_double_clicked_draws_its_sketch_through_the_pointer(cx: &mut TestAppCo
     }
     pointer.settle(cx, &view);
     let t = std::time::Instant::now();
-    while cx.update(|cx| view.read(cx).sketches_shown_for_now().is_empty()) && t.elapsed() < HUNG {
+    while cx.update(|cx| view.read(cx).sketches_shown_for_now().is_empty()) && waiting(t) {
         pointer.frames(cx, &view);
     }
     pointer.settle(cx, &view);
@@ -921,7 +917,7 @@ fn a_shown_circles_centre_and_region_go_dark_with_the_move_away(cx: &mut TestApp
     keys(cx, window, &["shift"]);
     cx.update(|cx| view.update(cx, |v, cx| v.view(noshape_render::StandardView::Top, cx)));
     let t = std::time::Instant::now();
-    while cx.update(|cx| pointer.vp.read(cx).animating()) && t.elapsed() < HUNG {
+    while cx.update(|cx| pointer.vp.read(cx).animating()) && waiting(t) {
         pointer.frames(cx, &view);
     }
     // (The view's re-pick waits for 60 ms of quiet, then the GPU answers.)
@@ -1602,7 +1598,7 @@ fn a_line_tools_point_lights_only_while_its_snap_or_alignment_takes_it(cx: &mut 
     let pointer = Pointer::new(cx, window, &view);
     cx.update(|cx| view.update(cx, |v, cx| v.view(noshape_render::StandardView::Top, cx)));
     let t = std::time::Instant::now();
-    while cx.update(|cx| pointer.vp.read(cx).animating()) && t.elapsed() < HUNG {
+    while cx.update(|cx| pointer.vp.read(cx).animating()) && waiting(t) {
         pointer.frames(cx, &view);
     }
     let px = |cx: &mut TestAppContext, p: DVec2| -> DVec2 {

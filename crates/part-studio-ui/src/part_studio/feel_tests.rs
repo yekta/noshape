@@ -51,6 +51,7 @@ impl Pointer {
     }
 
     /// Moves there and waits for the GPU's hover pick of it to show (frames delivered meanwhile).
+    #[track_caller]
     pub(super) fn move_to(&self, cx: &mut TestAppContext, view: &Entity<PartStudioView>, at: DVec2) {
         let win = self.window_point(cx, at);
         gpui_kit::VisualTestContext::from_window(self.window, cx).simulate_mouse_move(win, None, Modifiers::default());
@@ -61,19 +62,21 @@ impl Pointer {
     /// hover waits for the pointer to pause, as live's pre-highlight), then until the scene shows it and the pick is
     /// drawn again with it, so the next pick holds a lit line (a loaded machine builds the scene slowly). Ends at once
     /// when no pick is asked for (the pointer where nothing is picked).
+    #[track_caller]
     pub(super) fn hover_back(&self, cx: &mut TestAppContext, view: &Entity<PartStudioView>) {
         let t = std::time::Instant::now();
         self.frame(cx, view);
-        while cx.update(|cx| self.vp.read(cx).pick_pending() || self.vp.read(cx).hover_pending() || !self.vp.read(cx).hover_settled() || self.vp.read(cx).hover_refresh_pending()) && t.elapsed() < HUNG {
+        while cx.update(|cx| self.vp.read(cx).pick_pending() || self.vp.read(cx).hover_pending() || !self.vp.read(cx).hover_settled() || self.vp.read(cx).hover_refresh_pending()) && waiting(t) {
             self.frame(cx, view);
         }
         self.settle(cx, view);
     }
 
+    #[track_caller]
     pub(super) fn settle(&self, cx: &mut TestAppContext, view: &Entity<PartStudioView>) {
         let t = std::time::Instant::now();
         self.frames(cx, view);
-        while cx.update(|cx| view.read(cx).ui.scene_task.is_some() || self.vp.read(cx).pick_pending() || self.vp.read(cx).hover_pending() || self.vp.read(cx).hover_refresh_pending()) && t.elapsed() < HUNG {
+        while cx.update(|cx| view.read(cx).ui.scene_task.is_some() || self.vp.read(cx).pick_pending() || self.vp.read(cx).hover_pending() || self.vp.read(cx).hover_refresh_pending()) && waiting(t) {
             self.frames(cx, view);
         }
     }
@@ -97,11 +100,13 @@ impl Pointer {
     /// software GPU can take a while). The press and release go in one update, as a quick click's: `simulate_click`
     /// runs the background work between them, which on a slow runner held the press past the long press that selects
     /// nothing (Windows release CI v0.4.73 lost one of three clicks).
+    #[track_caller]
     pub(super) fn click(&self, cx: &mut TestAppContext, view: &Entity<PartStudioView>, at: DVec2) {
         self.click_with(cx, view, at, Modifiers::default());
     }
 
     /// [`Self::click`] with keys held (a Shift click adds to the selection).
+    #[track_caller]
     pub(super) fn click_with(&self, cx: &mut TestAppContext, view: &Entity<PartStudioView>, at: DVec2, modifiers: Modifiers) {
         let position = self.window_point(cx, at);
         let button = gpui_kit::MouseButton::Left;
@@ -868,7 +873,7 @@ fn a_box_drag_lights_nothing_and_selects_at_release(cx: &mut TestAppContext) {
         wrong.push("released: the box went before a frame with the selection".into());
     }
     let t = std::time::Instant::now();
-    while shown(cx) && t.elapsed() < HUNG {
+    while shown(cx) && waiting(t) {
         pointer.frames(cx, &view);
     }
     if shown(cx) {
@@ -1020,7 +1025,7 @@ fn a_box_whose_first_move_ends_on_a_plane_waits_a_move(cx: &mut TestAppContext) 
         // (The first move's pick comes back from the GPU's thread: wait for what it decides, a light or a box.)
         let t = std::time::Instant::now();
         let mut at = at;
-        while at == (None, false) && t.elapsed() < HUNG {
+        while at == (None, false) && waiting(t) {
             pointer.frames(cx, &view);
             at = (lit(cx), cx.update(|cx| pointer.vp.read(cx).box_drag()));
         }
@@ -1539,7 +1544,7 @@ fn a_view_key_lights_what_comes_under_the_resting_pointer(cx: &mut TestAppContex
     // The view moves (its animation), then what is under the pointer is picked again.
     let t = std::time::Instant::now();
     let mut lit_after = None;
-    while t.elapsed() < HUNG {
+    while waiting(t) {
         pointer.frames(cx, &view);
         let (moving, settled, lit) = cx.update(|cx| (pointer.vp.read(cx).animating(), pointer.vp.read(cx).hover_settled(), view.read(cx).hover.clone()));
         if !moving && settled && lit.is_some() {
@@ -1762,7 +1767,7 @@ fn a_pick_held_up_behind_a_frame_leaves_the_hover_wait(cx: &mut TestAppContext) 
     // Frames and picks delivered as they finish, none asked: the next frame is drawn at once, a pick asked alone.
     let drain = |cx: &mut TestAppContext| {
         let t = std::time::Instant::now();
-        while cx.update(|cx| pointer.vp.read(cx).frame_in_flight() || pointer.vp.read(cx).pick_pending()) && t.elapsed() < HUNG {
+        while cx.update(|cx| pointer.vp.read(cx).frame_in_flight() || pointer.vp.read(cx).pick_pending()) && waiting(t) {
             cx.update(|cx| view.read(cx).gpu.deliver_frames());
             draw(cx, window);
         }
@@ -1796,7 +1801,7 @@ fn a_pick_held_up_behind_a_frame_leaves_the_hover_wait(cx: &mut TestAppContext) 
     cx.executor().advance_clock(std::time::Duration::from_secs(10));
     pointer.frames(cx, &view);
     let t = std::time::Instant::now();
-    while cx.update(|cx| pointer.vp.read(cx).pick_pending()) && t.elapsed() < HUNG {
+    while cx.update(|cx| pointer.vp.read(cx).pick_pending()) && waiting(t) {
         pointer.frames(cx, &view);
     }
     // One 10 s pick in the average would put it past 2 s (0.8 old + 0.2 new).
@@ -1823,7 +1828,7 @@ fn a_hover_after_a_rest_submits_its_frame_without_a_window_redraw(cx: &mut TestA
     pointer.move_to(cx, &view, DVec2::new(size.x * 0.05, size.y * 0.95));
     let busy = |cx: &mut TestAppContext| cx.update(|cx| pointer.vp.read(cx).frame_in_flight() || pointer.vp.read(cx).pick_pending());
     let t = std::time::Instant::now();
-    while busy(cx) && t.elapsed() < HUNG {
+    while busy(cx) && waiting(t) {
         cx.update(|cx| view.read(cx).gpu.deliver_frames());
         draw(cx, window);
     }
@@ -1839,7 +1844,7 @@ fn a_hover_after_a_rest_submits_its_frame_without_a_window_redraw(cx: &mut TestA
     // Picks answered with no window drawn meanwhile; frames stay held (one presented would redraw the window, a slow
     // runner's earlier frame finishing then).
     let t = std::time::Instant::now();
-    while cx.update(|cx| pointer.vp.read(cx).pick_pending()) && t.elapsed() < HUNG {
+    while cx.update(|cx| pointer.vp.read(cx).pick_pending()) && waiting(t) {
         cx.update(|cx| view.read(cx).gpu.deliver_picks());
         cx.run_until_parked();
     }
@@ -2445,7 +2450,7 @@ fn a_click_whose_pick_fails_is_picked_again(cx: &mut TestAppContext) {
     .unwrap();
     let t = std::time::Instant::now();
     let mut failed = 0;
-    while failed == 0 && t.elapsed() < HUNG {
+    while failed == 0 && waiting(t) {
         cx.run_until_parked();
         draw(cx, window);
         failed += cx.update(|cx| view.read(cx).gpu.fail_picks());

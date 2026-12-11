@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+"""`cargo test`, its test binaries run side by side (docs/TESTS.md "Running"): cargo runs them one after another, so a
+run took their sum (12-11: 48 min on CI Linux, part-studio-ui's 35 of it). Builds with `cargo test --no-run`, runs up
+to NOSHAPE_TEST_JOBS binaries at once (default 4), the biggest first, each in its crate's folder as cargo does, prints
+each one's output as it ends, then the doc tests; exits 1 when anything failed. A binary of more than 300 tests runs
+as NOSHAPE_TEST_SHARDS processes (default 4), each a share of its tests: the UI crates' GPU tests take a lock that is
+one per process (Vulkan crashed with devices made on several threads of one process), so one process drew one test at
+a time (part-studio-ui: 28 min of it).
+Usage: par-test.py [cargo test args, e.g. --workspace --locked] [-- args for every test binary]"""
+import json, os, signal, subprocess, sys, threading, time
+
+args = sys.argv[1:]
+cut = args.index('--') if '--' in args else len(args)
+cargo_args, bin_args = args[:cut], args[cut + 1:]
+# --no-fail-fast is how every binary runs here anyway.
+cargo_args = [a for a in cargo_args if a != '--no-fail-fast']
+
+build = subprocess.Popen(['cargo', 'test', '--no-run', '--message-format=json-render-diagnostics', *cargo_args], stdout=subprocess.PIPE, text=True)
+bins = []
+for line in build.stdout:
+    try:
+        m = json.loads(line)
+    except ValueError:
+        continue
+    if m.get('reason') == 'compiler-artifact' and m.get('profile', {}).get('test') and m.get('executable'):
+        # Cargo's rerun hint for a failure (land-checks.sh blames the failing targets from it).
+        pkg, kind, target = m['package_id'].rsplit('#', 1)[-1].split('@')[0], m['target']['kind'][0], m['target']['name']
+        pkg = pkg if not pkg[:1].isdigit() else os.path.basename(os.path.dirname(m['manifest_path']))
+        rerun = f'-p {pkg} ' + ('--lib' if kind == 'lib' else f'--{kind} {target}')
+        bins.append((m['executable'], os.path.dirname(m['manifest_path']), f'{target} ({kind})', rerun))
+if build.wait() != 0:
+    sys.exit('par-test: the build failed')
+
+jobs = max(1, int(os.environ.get('NOSHAPE_TEST_JOBS', '4')))
+shards = max(1, int(os.environ.get('NOSHAPE_TEST_SHARDS', '4')))
+
+def tests(exe, cwd):
+    out = subprocess.run([exe, '--list', '--format', 'terse'], cwd=cwd, stdout=subprocess.PIPE, text=True).stdout
+    return [l[:-len(': test')] for l in out.splitlines() if l.endswith(': test')]
+
+runs = []
+for exe, cwd, name, rerun in bins:
+    names = tests(exe, cwd) if shards > 1 and not bin_args else []
+    if len(names) <= 300:
+        runs.append((exe, cwd, name, rerun, [], os.path.getsize(exe)))
+        continue
+    # Dealt in turn, so a module's tests spread over the shards; more shards when a share's names would pass 16 KB
+    # (Windows' command line holds 32 KB).
+    n = max(shards, -(-sum(len(x) + 1 for x in names) // 16000))
+    for i in range(n):
+        runs.append((exe, cwd, f'{name} {i + 1}/{n}', rerun, ['--exact', *names[i::n]], os.path.getsize(exe) * 2))
+# The biggest binaries hold the most tests (the UI crates' take the longest): start them first.
+runs.sort(key=lambda r: -r[5])
+lock, failed, todo = threading.Lock(), [], list(runs)
+start = time.time()
+
+def worker():
+    while True:
+        with lock:
+            if not todo:
+                return
+            exe, cwd, name, rerun, filters, _ = todo.pop(0)
+        t = time.time()
+        r = subprocess.run([exe, *bin_args, *filters], cwd=cwd, env={**os.environ, 'CARGO_MANIFEST_DIR': cwd}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace')
+        with lock:
+            print(f'     Running {name} [{time.time() - t:.0f} s]\n{r.stdout}', flush=True)
+            if r.returncode != 0:
+                how = f'exit {r.returncode}' if r.returncode > 0 else f'signal: {-r.returncode}, ' + next((g.name for g in signal.Signals if g == -r.returncode), '?')
+                failed.append(f'{name}: process didn\'t exit successfully ({how}); error: test failed, to rerun pass `{rerun}`')
+
+threads = [threading.Thread(target=worker) for _ in range(min(jobs, len(runs)))]
+for th in threads:
+    th.start()
+for th in threads:
+    th.join()
+print(f'par-test: {len(bins)} test binaries ({len(runs)} runs) in {time.time() - start:.0f} s, {jobs} at a time', flush=True)
+
+# Doc tests (cargo runs them after the binaries). A selection of packages with no library has none.
+doc = subprocess.run(['cargo', 'test', '--doc', *cargo_args, '--', *bin_args], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace')
+print(doc.stdout, flush=True)
+if doc.returncode != 0 and 'no library targets found' not in doc.stdout:
+    failed.append('doc tests')
+
+if failed:
+    print('par-test: FAILED\n  ' + '\n  '.join(failed))
+    sys.exit(1)

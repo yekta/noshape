@@ -5,7 +5,7 @@ From 2026-10-26 (docs/PLAN.md 2.1). Every test is in exactly one tier. Scripts a
 | Tier | Command | Runs | Blocks |
 |---|---|---|---|
 | **T0 smoke** | `tools/tiers/t0.sh` | before every push (every agent), every main commit (watcher) | the push |
-| **T1 core** | `tools/tiers/t1.sh` (= `cargo test --workspace`, app included) | every main commit (watcher); CI on `last-green` and on release branches, Linux + macOS + Windows | main, releases |
+| **T1 core** | `tools/tiers/t1.sh` (= `cargo test --workspace`, binaries side by side, app included) | every main commit (watcher); CI on `last-green` and on release branches, Linux + macOS + Windows | main, releases |
 | **T2 deep** | `tools/tiers/t2.sh` | nightly on Linux (watcher), weekly on macOS/Windows (`ci.yml` schedule), on demand | **nothing**: each failure becomes a ticket (docs/TICKETS.md) |
 
 All scripts take extra cargo args (`--locked`, `-p <crate>`, `--release`). Set `CARGO_TARGET_DIR` to your own dir.
@@ -117,7 +117,18 @@ Every test that isn't `#[ignore]`d. A T1 test must be:
 - **isolated:** no dependence on thread or test order; files only through `scratch()`-style unique names; the GPU only
   under `gpu_lock()`;
 - **fast:** a test over ~5 s on this machine belongs in T2 unless it guards a P0/P1 path nothing faster covers;
-- **free of known-difference lists** (KNOWN in the oracles): progress must never turn T1 red.
+- **free of known-difference lists** (KNOWN in the oracles): progress must never turn T1 red;
+- **free of silent waits:** a loop waiting for a state ends in a failure where it waited, never by quietly giving up
+  (`while … && waiting(t)` in the UI crates' tests: 300 s, or NOSHAPE_TEST_HUNG_SECS to find such waits). On 12-11
+  eight UI tests each waited the whole 300 s for what never came (a status an unchanged edit doesn't show, a dialog
+  Esc only half closes) and passed, holding the GPU lock: 40 of CI's minutes.
+
+T1 runs through `tools/tiers/par-test.py` (t1.sh, land-checks.sh, CI on Windows): it builds as `cargo test --no-run`
+does, then runs NOSHAPE_TEST_JOBS test binaries side by side (default 4, the biggest first) and a binary of more than
+300 tests as NOSHAPE_TEST_SHARDS processes (default 4), each a share of its tests by exact name, since GPU tests take
+a per-process lock (`gpu_lock()`) and one process drew them one at a time. A failure ends with cargo's own rerun hint
+(``to rerun pass `-p <crate> --lib` ``), which the land daemon blames from. 12-11, part-studio-ui + assembly-ui on the
+Mac mini: 2155 s run one after another, 438 s with par-test.
 
 ## Budgets (core, 11-06)
 

@@ -114,7 +114,7 @@ impl Bench {
         loop {
             draw(cx, self.window);
             let pending = cx.update(|cx| self.view.read(cx).measure_cache.as_ref().is_some_and(|m| m.results.is_none()));
-            if !pending || t.elapsed() > HUNG {
+            if !pending || !waiting(t) {
                 break;
             }
             std::thread::sleep(std::time::Duration::from_millis(10));
@@ -964,7 +964,8 @@ fn compare_lights_nothing_hovered_and_a_click_selects_the_face_and_its_feature_r
         { "type": "extrude", "name": "Extrude 2", "params": { "entities": ["Sketch 2 region 0"], "depth": "20 mm" } }
     ] });
     let (window, view) = part_studio_from(cx, "compare-click-row", Some(start));
-    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.bodies.len() == 2);
+    // (Extrude 2 adds to Extrude 1's part: one body.)
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.bodies.len() == 1);
     let (face, id, extrude2) = cx.update(|cx| {
         let v = view.read(cx);
         let extrude2 = v.studio(cx).unwrap().features.iter().find(|f| f.name == "Extrude 2").unwrap().id;

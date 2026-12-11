@@ -47,7 +47,7 @@ else
 fi
 echo "== tests (build)"; s=$(date +%s); out=$(cargo test $args --no-run 2>&1); rc=$?; phase tests_build "$s"
 [ $rc -eq 0 ] || { show "$out" '^error|Caused by' 6; at "$out"; fail "tests (build)"; }
-echo "== tests"; s=$(date +%s); out=$(cargo test $args --no-fail-fast 2>&1); rc=$?; phase tests_run "$s"
+echo "== tests"; s=$(date +%s); out=$(python3 tools/tiers/par-test.py $args 2>&1); rc=$?; phase tests_run "$s"
 [ $rc -eq 0 ] || { show "$out" 'FAILED|panicked|^error|SIGSEGV|signal:|Caused by' 2; targets "$out"; fail "tests"; }
 # (Whole names: grep -w took noshape-brep for noshape, and every land ran T0 (11-01).)
 if echo " $pkgs " | grep -qE ' (noshape|noshape-ops|noshape-cli) '; then

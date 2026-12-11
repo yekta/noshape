@@ -134,6 +134,17 @@ fn sketch_in_tool(cx: &mut TestAppContext, window: AnyWindowHandle, view: Entity
 /// runners' software GPUs took longer than the 15 s these waits had).
 const HUNG: std::time::Duration = std::time::Duration::from_secs(300);
 
+/// Whether a wait begun at `t` goes on: one past [`HUNG`] is a hang, and the test fails where it waited (12-11: seven
+/// tests waited the whole 300 s for what never came, holding the GPU lock, and passed). NOSHAPE_TEST_HUNG_SECS shortens
+/// the limit to find such waits.
+#[track_caller]
+fn waiting(t: std::time::Instant) -> bool {
+    static LIMIT: std::sync::OnceLock<std::time::Duration> = std::sync::OnceLock::new();
+    let limit = *LIMIT.get_or_init(|| std::env::var("NOSHAPE_TEST_HUNG_SECS").ok().and_then(|s| s.parse().ok()).map_or(HUNG, std::time::Duration::from_secs));
+    assert!(t.elapsed() < limit, "waited {limit:?} for what never came: a hang, or a wait for what shouldn't happen");
+    true
+}
+
 /// A frame (layout, paint: a focused input registers its text handler).
 fn draw(cx: &mut TestAppContext, window: AnyWindowHandle) {
     cx.update_window(window, |_, w, cx| {
@@ -153,9 +164,10 @@ fn close_windows(cx: &mut TestAppContext) {
 
 /// Draws until `done` holds (a regeneration on the background threads), at most 30 s (a loaded land server takes
 /// seconds; it returns as soon as `done` holds).
+#[track_caller]
 fn wait_until(cx: &mut TestAppContext, window: AnyWindowHandle, done: impl Fn(&gpui_kit::App) -> bool) {
     let t = std::time::Instant::now();
-    while !cx.update(|cx| done(cx)) && t.elapsed() < HUNG {
+    while !cx.update(|cx| done(cx)) && waiting(t) {
         std::thread::sleep(std::time::Duration::from_millis(10));
         cx.executor().advance_clock(std::time::Duration::from_millis(20));
         draw(cx, window);
@@ -6361,7 +6373,7 @@ fn a_new_extrude_on_a_face_never_previews_as_new(cx: &mut TestAppContext) {
     let dialog = view.update(cx, |v, _| v.edit.as_ref().expect("the Extrude dialog").dialog.clone());
     let mut most = 0;
     let t = std::time::Instant::now();
-    while t.elapsed() < HUNG {
+    while waiting(t) {
         most = most.max(cx.update(|cx| view.read(cx).display.bodies.len()));
         if cx.update(|cx| dialog.read(cx).feature.params.enum_("operationType") == "ADD" && !view.read(cx).ui_busy()) {
             break;
@@ -8831,7 +8843,7 @@ fn the_working_spinner_shows_900_ms_into_a_regeneration_centred_low(cx: &mut Tes
     // A quick preview: no spinner at any frame (when the host ran it within the 900 ms).
     let (t, t_sim) = start(cx);
     let mut seen = false;
-    while cx.update(|cx| view.read(cx).pending.is_some()) && t.elapsed() < HUNG {
+    while cx.update(|cx| view.read(cx).pending.is_some()) && waiting(t) {
         frames_for(cx, window, 20);
         seen |= spinner(cx).is_some();
     }
@@ -8892,7 +8904,7 @@ fn switching_configurations_greys_nothing_and_spins_only_past_900_ms(cx: &mut Te
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.set_config_value(&input, "B".into(), w, cx))).unwrap();
     let same = |cx: &mut TestAppContext| cx.update(|cx| std::sync::Arc::ptr_eq(&view.read(cx).display, &before));
     assert_eq!((cx.update(|cx| view.read(cx).pending.is_some()), greyed(cx), same(cx)), (true, 0, true), "(regenerating, grey rows, the old model) at once");
-    while cx.update(|cx| view.read(cx).pending.is_some()) && t.elapsed() < HUNG {
+    while cx.update(|cx| view.read(cx).pending.is_some()) && waiting(t) {
         frames_for(cx, window, 20);
         assert_eq!(greyed(cx), 0, "grey rows at {:?}", t.elapsed());
         // The spinner's delay runs on the executor's clock (frames_for advances it with the wall clock).
@@ -9634,7 +9646,7 @@ fn the_swap_from_the_cached_display_to_the_real_one_changes_no_frame(cx: &mut Te
         // A software GPU's first frames compile their pipelines: up to seconds.
         let t = std::time::Instant::now();
         // Two full-detail frames (not navigation's reduced ones: the sketch's camera move ends first).
-        while (cx.update(|cx| vp.read(cx).recorded_frames().len()) < 2 || cx.update(|cx| vp.read(cx).interactive())) && t.elapsed() < HUNG {
+        while (cx.update(|cx| vp.read(cx).recorded_frames().len()) < 2 || cx.update(|cx| vp.read(cx).interactive())) && waiting(t) {
             if cx.update(|cx| vp.read(cx).interactive()) {
                 cx.update(|cx| vp.update(cx, |v, _| v.record_frames(true)));
             }
@@ -9663,7 +9675,7 @@ fn the_swap_from_the_cached_display_to_the_real_one_changes_no_frame(cx: &mut Te
     // Frames drawn and handed over until `done` (at most 15 s).
     let pump = |cx: &mut TestAppContext, done: &dyn Fn(&gpui_kit::App) -> bool| {
         let t = std::time::Instant::now();
-        while !cx.update(|cx| done(cx)) && t.elapsed() < HUNG {
+        while !cx.update(|cx| done(cx)) && waiting(t) {
             cx.update(|cx| vp.update(cx, |v, cx| v.request_frame(cx)));
             cx.update(|cx| view.read(cx).gpu.deliver_frames());
             draw(cx, window);
@@ -9677,7 +9689,7 @@ fn the_swap_from_the_cached_display_to_the_real_one_changes_no_frame(cx: &mut Te
     let at_swap = cx.update(|cx| vp.read(cx).recorded_frames().len());
     // Later frames (each asked for, as the pointer or a highlight does).
     let t = std::time::Instant::now();
-    while t.elapsed() < HUNG {
+    while waiting(t) {
         if cx.update(|cx| vp.read(cx).recorded_frames().len()) >= at_swap + 3 {
             break;
         }

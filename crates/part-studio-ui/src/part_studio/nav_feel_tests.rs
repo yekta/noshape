@@ -68,7 +68,7 @@ impl Nav {
     /// the clock).
     fn settle(&self, cx: &mut TestAppContext) {
         let t = std::time::Instant::now();
-        while cx.update(|cx| self.vp.read(cx).camera_moving()) && t.elapsed() < HUNG {
+        while cx.update(|cx| self.vp.read(cx).camera_moving()) && waiting(t) {
             self.tick(20);
             std::thread::sleep(std::time::Duration::from_millis(5));
             draw(cx, self.window);
