@@ -8,6 +8,14 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
+- 12-11 22:5x RESUME HERE (newest; compaction at 221k).
+  - d6e6e292 (ev1211 fixes) LANDED 22:22; psui 52eda465 (Sketch plane "error") LANDED 22:45: score PLAIN from now on
+    (cmp-aside.sh no longer needed once the binary includes 52eda465).
+  - In flight: rp34 on vibex9 (bg task; ~/tmp/skasm/rp34.out, then an ASIDE compare) = the six seeds of d11535bc2b/2e42ff50
+    (centre-point arc, coincident on circle, construction toggle, Equal circles, perpendicular, tangent line-circle). Its
+    binary was built from main BEFORE 52eda465, so read the ASIDE score; rebuild before the next replay.
+  - Next: 1c54e852 Linear/Circular pattern seeds: replay (copy ~/tmp/skasm/rp30.sh, edit G1/G2) and fix what differs.
+  - Item 2 (hover × state × tool) waits on live2's SKETCH-HOVER-STATE-GAPS answer.
 - 12-11 22:33 RESUME HERE (newest; the blocks below hold where this doesn't say).
   - Lead's queue (12-11 21:5x): 1. tx199 DONE: patch dropped (font-pick s21: our open font list covers the Text box, the
     click picks a font; live's CDP click passes under Chrome's popup; REQUESTS TX199-FONT-PICK-REAL-CLICK). 2. Sketch
