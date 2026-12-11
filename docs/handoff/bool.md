@@ -31,6 +31,9 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-11 00:0x UT
 - Cleanup owed: vibex9 ~/agents/bool-keep/fs/*, ~/tmp/bool/fs.
 
 ## NEXT (lead 12-11 00:0x): live-vs-ours Shell/Boolean doc diffs, real documents first
+- IN FLIGHT (12-11 00:1x): unit bool-pdiff (worktree bool-pdiff at 8daa5c1944) runs vibex9 pdiff.sh on c2-fan-blade-sweep,
+  c2-gamma-imported, c2-wire-clip-imported, c2-curve-pattern-composite -> /root/bool-scratch/pdiff.out ("DBG-DONE");
+  read its "first difference" lines, pick the largest real-doc Boolean diff left.
 - PARITY DIFFS (core's run /root/core-scratch/pall-base.cmp; rerun on the current green first): fan-blade Boolean 2
   (56/139/84 vs live 56/143/88), gamma + wire-clip Boolean 2 (884/2406/1345 vs 2405/1344, 699568.9996 vs 699571.0
   mm3), curve-pattern Curve pattern 1 (0.016 mm3). cf-surface-pattern SP3 stays parked (nurbs x sphere = OCCT's).
