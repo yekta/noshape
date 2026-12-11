@@ -1961,6 +1961,20 @@ fn a_closed_faces_invalid_half_keeps_its_wall_in_either_face_order() {
     }
 }
 
+/// Fuzz shell 8b2df1c3 (live 12-10, shell-gate-1210), 2 mm in from face 4: the countersink's offset wall meets the
+/// hole's at one rim circle, one edge in live (43 faces, 26985.69 mm³). The countersink's two halves' slabs were
+/// revolved on frames half a turn apart, and whichever half unify took first set the wall's seam: opposite the hole's
+/// on ours, the rim split in two (105 edges, 63 vertices with seams). Both Booleans now keep the cone's own frame.
+#[test]
+fn a_countersinks_offset_wall_keeps_its_seam_on_the_holes() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell");
+    let s = read_brep(&dir.join("fuzz-8b2df1c3-input.brep")).unwrap();
+    let r = shell_solid(&s, &[s.faces()[3].clone()], 2e-3, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
+    assert!(r.is_valid());
+    assert_eq!((r.count(ShapeType::Face), r.count(ShapeType::Edge), r.count(ShapeType::Vertex)), (43, 103, 61));
+    assert!((vol(&r) * 1e9 - 26985.69).abs() < 0.01, "{} mm³", vol(&r) * 1e9);
+}
+
 /// Sweep seed 1223's part (tests/data/shell/seed1223-ours-input.brep, NOSHAPE_DUMP_OPS: metres), shelled 1.5 mm in
 /// from face 3. OCCT's fuse of the slabs widened a vertex to 0.38 mm, which the part kept and its next Shell failed on.
 /// Live (live/bool/shell-1223-1209): 1904.1012 mm3 in 18 faces; the boss over the block's edge keeps its wall below the

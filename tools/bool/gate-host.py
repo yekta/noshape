@@ -55,15 +55,13 @@ SPEED = ["k25-15", "k25-25", "cf-spur-gear"]
 # with OCCT's inputs; here ours' results feed the next step (a slab union unified otherwise changes the Shell's faces).
 SHELLS = f"{CORPORA}/shellcorpus/cases"
 # The shells where ours already differs from OCCT's alone on main (11-19): fixed ones come off.
-# (8b2df1c30cfd75db, lead 12-02: same topology and history (43/105/63), volume 6e-9 relative apart, inside the band.)
 # (Live, live2 12-10, faces/edges/vertices without seams (Parasolid has none): 99b55ec9 24/63/40, 39397.65 mm3, ours and
-# OCCT's both as live; 8b2df1c3 43/94/51, 26985.69 mm3, OCCT's as live, ours one vertex more where the offset cone's
-# seam meets the hole wall's, (28, -20, 2.83) mm; f815832c 16/39/25, 2720.10 mm3, neither as live: ours 0.65 mm3 short
+# OCCT's both as live; f815832c 16/39/25, 2720.10 mm3, neither as live: ours 0.65 mm3 short
 # in 7 small faces where live has one, OCCT's 1.5 mm3 over.)
 # (abf39e203b00b604, lead 12-10: timing only. Main and the branch give the same result; ours' slab fuse of 41 slabs takes
 # 1.1x OCCT's CPU, under the 2x speed rule, so on a loaded host it can cross the Shell's 30 s budget. A fuzz shell, no
 # live time.)
-SHELLS_KNOWN = set("""99b55ec93fe844a6 f815832ccf431fc5 8b2df1c30cfd75db abf39e203b00b604""".split())
+SHELLS_KNOWN = set("""99b55ec93fe844a6 f815832ccf431fc5 abf39e203b00b604""".split())
 # Replay cases allowed to differ at the Boolean alone (the lead's ruling each; the feature's final result is pinned by a
 # T1): said, not failed.
 SLAB_VERTEX_OFF_PLANE = (

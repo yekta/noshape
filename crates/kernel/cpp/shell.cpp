@@ -2115,7 +2115,58 @@ TopoDS_Shape revolved_slab(const TopoDS_Face& f, double d)
     const gp_Dir dir(gp_Vec(p0, p1));
     bb.UpdateEdge(e, new Geom_Line(p0.Translated(gp_Vec(dir) * -a), dir), BRep_Tool::Tolerance(e));
   }
-  return r;
+  // The second half of a split closed cone (from u0 to its surface's seam): its revolved cones turned back onto the
+  // surface's x, their curves shifted to match, so both halves' offsets share a frame. Unify kept whichever half came
+  // first, and the second's frame half a turn round put the wall's seam opposite the hole's: its rim circle split in two
+  // (fuzz shell 8b2df1c3, live one edge).
+  const auto on_seam = [](double u) { return std::abs(std::remainder(u, 2 * M_PI)) < 1e-9 * (1 + std::abs(u)); };
+  if (s.GetType() != GeomAbs_Cone || !on_seam(u1) || on_seam(u0) || std::getenv("NOSHAPE_SHELL_NO_CONE_FRAME"))
+    return r;
+  ShapeIMap fs;
+  TopExp::MapShapes(r, TopAbs_FACE, fs);
+  for (int i = 1; i <= fs.Extent(); ++i)
+  {
+    const TopoDS_Face&                     g = TopoDS::Face(fs(i));
+    TopLoc_Location                        gl;
+    const occ::handle<Geom_Surface>        gs = BRep_Tool::Surface(g, gl);
+    const occ::handle<Geom_ConicalSurface> cs = occ::down_cast<Geom_ConicalSurface>(gs);
+    if (cs.IsNull() || !gl.IsIdentity())
+      continue;
+    gp_Cone      c = cs->Cone();
+    const gp_Ax3 p = c.Position();
+    const gp_Vec z(p.Direction()), xs(ax3.XDirection());
+    const gp_Vec x = xs - z * xs.Dot(z);
+    bool         closed = false;
+    for (TopExp_Explorer e(g, TopAbs_EDGE); e.More() && !closed; e.Next())
+      closed = BRep_Tool::IsClosed(TopoDS::Edge(e.Current()), g);
+    if (x.Magnitude() < 1e-9 || closed)
+      continue;
+    gp_Ax3 q(p.Location(), p.Direction(), gp_Dir(x));
+    if (!p.Direct())
+      q.YReverse();
+    c.SetPosition(q);
+    double du = 0, dv = 0;
+    ElSLib::Parameters(c, ElSLib::Value(0, 0, cs->Cone()), du, dv);
+    if (std::abs(dv) > 1e-9)
+      continue;
+    const occ::handle<Geom_ConicalSurface> ns = new Geom_ConicalSurface(c);
+    ShapeIMap                              ges;
+    TopExp::MapShapes(g, TopAbs_EDGE, ges);
+    for (int k = 1; k <= ges.Extent(); ++k)
+    {
+      const TopoDS_Edge&               e = TopoDS::Edge(ges(k));
+      double                           a, b;
+      const occ::handle<Geom2d_Curve> pc = BRep_Tool::CurveOnSurface(e, g, a, b);
+      if (pc.IsNull())
+        continue;
+      const double tol = BRep_Tool::Tolerance(e);
+      bb.UpdateEdge(e, occ::down_cast<Geom2d_Curve>(pc->Translated(gp_Vec2d(du, 0))), ns, gl, tol);
+      bb.Range(e, ns, gl, a, b);
+      bb.UpdateEdge(e, occ::handle<Geom2d_Curve>(), gs, gl, tol);
+    }
+    bb.UpdateFace(g, ns, gl, BRep_Tool::Tolerance(g));
+  }
+  return BRepCheck_Analyzer(r).IsValid() ? r : TopoDS_Shape();
 }
 
 // Slab `r` without INTERNAL faces (a prism of a face with an internal edge sweeps it into an internal face, which
