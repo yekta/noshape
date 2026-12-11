@@ -9279,7 +9279,8 @@ fn view_normal_from_the_menu_keeps_the_right_clicked_point_or_centres_the_outlin
     assert!((to.target - middle).truncate().length() < 1e-9, "{:?} vs {middle:?}", to.target);
 }
 
-/// Live2 sketch-used-edge-menu-hide-revolve s12: Hide all sketches hides the edited sketch too, and its row reads hidden.
+/// Live2 sketch-used-edge-menu-hide-revolve s12: Hide all sketches hides the edited sketch too, and its row reads hidden;
+/// s19: closed, it stays hidden.
 #[gpui::test]
 fn hide_all_sketches_hides_the_edited_sketch(cx: &mut TestAppContext) {
     let (window, view) = sketch_with(cx, "sketch-menu-hide-all", Tool::Select);
@@ -9290,6 +9291,12 @@ fn hide_all_sketches_hides_the_edited_sketch(cx: &mut TestAppContext) {
     assert_eq!(edited_row(cx), false);
     cx.update(|cx| view.update(cx, |v, cx| v.hide_sketches(None, cx)));
     assert_eq!(edited_row(cx), true);
+    // Closed (Revolve… from its menu finishes it, live s19), it stays hidden.
+    let id = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().feature);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| { v.finish_sketch(w, cx); })).unwrap();
+    draw(cx, window);
+    let hidden = cx.update(|cx| view.read(cx).studio(cx).and_then(|s| s.feature(id)).map(|f| f.hidden));
+    assert_eq!(hidden, Some(true), "the sketch stays hidden after it closes");
 }
 
 /// Live2 sketch-face-edge-menu-rows s34-s37: Make transparent… from a sketch's menu reads as the dialog over the

@@ -3963,6 +3963,7 @@ impl PartStudioView {
         // but not the Transform tool's (live sk39-transform-free-rect s41: leaving Transform always deselects).
         let kept: Vec<Reference> = self.sketch.as_ref().filter(|ed| ed.tool != crate::sketch_mode::Tool::Transform).map(|ed| ed.selection.iter().map(|e| Reference::SketchEntity { sketch: ed.feature, entity: e.0 }).collect()).unwrap_or_default();
         let was_sketch = self.sketch.is_some();
+        let hidden_here = self.sketch_hidden_here();
         self.leave_sketch(cx);
         if !kept.is_empty() {
             self.selection = kept;
@@ -3981,7 +3982,9 @@ impl PartStudioView {
             (self.hover, self.ui.hover_pick, self.ui.hover_raw, self.ui.midpoint_armed) = (None, None, None, None);
         }
         self.sync_manipulator(cx);
-        let feature = e.dialog.read(cx).feature.clone();
+        let mut feature = e.dialog.read(cx).feature.clone();
+        // A sketch hidden by its own Hide all sketches stays hidden (live2 sketch-used-edge-menu-hide-revolve s19).
+        feature.hidden |= hidden_here;
         // An edited Variable renamed with "Update all references" ticked: `#old` becomes `#new` everywhere (live skasm
         // variables-1125 (1)).
         let renamed = e.dialog.read(cx).var_rename.clone().filter(|(old, on)| *on && old.trim() != feature.params.text("name").trim()).map(|(old, _)| (old, feature.params.text("name").to_string()));
