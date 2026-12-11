@@ -5013,6 +5013,30 @@ fn a_picked_measures_hover_lights_as_quick_as_an_empty_ones(cx: &mut TestAppCont
     assert!(quick(plain) && quick(measure) && quick(measure_picked), "(ms lit after arriving, most a pause takes) in the Part Studio, Measure, Measure with an edge picked: {:?}", [plain, measure, measure_picked]);
 }
 
+/// Live sketch-feel-1211 (a sketch, no tool; shots cpoint-*): a constrained point (a rectangle's Coincident corner) hovers as
+/// any point, its translucent disc over the blue corner: centre #AD869D, rim #FEC889; selected and hovered the selected
+/// disc (#AD734A, #FEAC13); hovered with a line through it selected the hover disc, that line's band kept beside it.
+#[gpui::test]
+fn a_coincident_corner_hovers_as_any_point(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let (corner, top) = ([90., 30., 0.], [85., 30., 0.]);
+    let cell = |cx: &mut TestAppContext, state: State| {
+        let mut start = matrix_start(false);
+        start["features"][2]["shapes"].as_array_mut().expect("shapes").push(serde_json::json!({ "corner_rectangle": [[80, 24], [90, 30]] }));
+        let m = matrix_studio_from(cx, "hx-coincident-corner", start);
+        m.edit_sketch(cx);
+        let c = drive(cx, &m, corner, state, SKETCH_OTHER);
+        (m, c)
+    };
+    let (_, hovered) = cell(cx, State::Hovered);
+    assert!(shows(&hovered, 0xad869d, 1.5) && shows(&hovered, 0xfec889, 5.5), "hovered: {:?}", near_centre(&hovered, 5.5).collect::<Vec<_>>());
+    let (_, selected) = cell(cx, State::SelectedHovered);
+    assert!(shows(&selected, 0xad734a, 1.5) && shows(&selected, 0xfeac13, 5.5) && !shows(&selected, 0xad869d, 1.5), "selected, hovered: {:?}", near_centre(&selected, 5.5).collect::<Vec<_>>());
+    let (m, with_line) = cell(cx, State::HoveredWith(top));
+    let along = screen_dir(cx, &m, corner, [-5., 0., 0.]);
+    assert!(shows(&with_line, 0xfec889, 5.5) && runs_along(&with_line, along, 0xfdab20), "a line selected: {:?}", near_centre(&with_line, 5.5).collect::<Vec<_>>());
+}
+
 /// Live extrude-field-timing-1211: in Extrude's field a hover lights 48-111 ms after the last move once warm, the field
 /// empty or a face picked (page clock): as soon as the pause a fast move takes, an edge lighting its face.
 #[gpui::test]
