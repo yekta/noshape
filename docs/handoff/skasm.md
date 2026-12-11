@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-10 23:50 UTC. Read docs/DECISIONS.md
+Updated 2026-12-11 01:32 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -8,7 +8,18 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
-- 12-10 23:50 RESUME HERE (newest; the 23:18 block below holds where this doesn't say).
+- 12-11 01:32 RESUME HERE (newest; the 23:50 block below holds where this doesn't say).
+  - QUEUED 7f8eaec3 (f5caa66c + 87433ed306 amended): bk471 refusal; arc tie fix (crates/sketch inference.rs: a woken_at
+    point beats a real sketch point's best_h/best_v only by > reach*1e-6, so live2 dim-arc's arc end is HORIZONTAL to the
+    line end; test a_sketch_point_wins_a_level_tie_with_a_woken_midpoint); inference_dump; UE470-SKETCH-CLICK ticket
+    CLOSED (retakes match live at s24/s28; first diffs now core's Hole dialog s121/s153). The 23:50 block's (1)-(3) and
+    UE470 items are DONE; the non-reproducing scene arc test and the sort/direction attempt were dropped.
+  - sketch-hover-face s6 (PERPENDICULAR to the block's x=0 edge) FAILS on vibe2 with and without the tie fix: the start
+    is 10.03 px beside the edge (iso), past the no-rest wake reach (9 px, sketch_mode.rs ~2706); it only passed when the
+    replay's path rested on the edge. live2 edge-wake-pass "jump" = PERPENDICULAR at 10 px, never touching. Asked live2
+    EDGE-START-REACH (REQUESTS 12-11 01:29, output live/skasm/edge-start-reach-1211/). Fix the reach/rule on answer.
+  - GLYPH-ISO still waits on live2 GLYPH-MARGIN-VS-LINE (live/skasm/glyph-margin-1210/).
+- 12-10 23:50 RESUME HERE (the 23:18 block below holds where this doesn't say).
   - QUEUED f5caa66c: s38/s34 commit + 37a0adcf12 NOSHAPE_UIP_DUMP (replay env; app log gets "UI-DUMP step N <what> {json}"
     before each pointer press: glyph tiles, glyphOn/glyphMargin, sketch hover/selection). Use: rp4.sh/rp6.sh on vibe2
     (~/tmp/skasm, export NOSHAPE_UIP_LOGS=1 NOSHAPE_UIP_DUMP=1), output <take>.json.stderr.
