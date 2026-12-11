@@ -18205,6 +18205,21 @@ mod tests {
         assert_eq!(cursor_points(&ed, &d), 1, "the point at the pointer, no snap");
     }
 
+    /// Live2 psui-q-1211 (2): Rectangle and Circle, idle, hovering a sketch line off its midpoint show the coincident
+    /// glyph by the pointer (live's grey badge); over the bare face none.
+    #[test]
+    fn rectangle_and_circle_hovering_a_line_show_the_coincident_glyph() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        for tool in [Tool::CornerRect, Tool::Circle] {
+            let (mut ed, mut d) = editor(tool);
+            d.sketch.add_line(mm(6.0, 8.0), mm(16.0, 8.0));
+            ed.pointer_move(&mut d, mm(9.0, 8.0), false, false);
+            assert_eq!(ed.snap_icons(), vec!["coincident"], "{tool:?} on the line");
+            ed.pointer_move(&mut d, mm(9.0, 20.0), false, false);
+            assert!(ed.snap_icons().is_empty(), "{tool:?} off it: {:?}", ed.snap_icons());
+        }
+    }
+
     /// Live sk23 ta-3 (SKT-TANGENT-ARC-DOT): Tangent arc shows no point at the pointer before its start is picked.
     #[test]
     fn tangent_arc_shows_no_cursor_point_before_its_start() {
