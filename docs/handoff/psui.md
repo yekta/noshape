@@ -32,12 +32,12 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE 12-11 03:55 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
+## RESUME HERE 12-11 03:41 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
 QUEUED 781fc87f (worktree psui, folds a8a5fb5e): e055bd99 Mass "not coplanar", dfc84cd3 UI scripts skip `js`, b406da97 +
 946ee0a0 edge dblclick (lights both rows, none within 9 px of the midpoint: live2 edge-dbl-1211), 47648d54 Esc cancels a
 fresh Derived, Escape keeps Show dimensions (showdims-esc-1210), 8fba9cb4 hover-gaps tests (Measure midpoint = point,
 Extrude field edge/vertex -> face, `r` clears). When it lands: tell the lead (checkbox_labels can use Esc again).
-IN FLIGHT (worktree psui, uncommitted): lead ruling 03:4x: live's ~290 ms pre-highlight pause in a feature dialog's query
+IN FLIGHT (worktree psui, uncommitted): lead ruling 03:4x (before 03:41): live's ~290 ms pre-highlight pause in a feature dialog's query
 field and in Measure with a pick: viewport.rs `full_pause` (fast moves wait PAUSED_PREHIGHLIGHT_MAX_MS), set in mod.rs
 push_tool_cursor; tests hover_matrix a_picked_measures_hover_waits_for_the_pause, a_fields_hover_waits_for_the_pause
 (lit_after_walk: 6 px / 8 ms walk). Mac run /root/psui-scratch/hx3-test.sh. Then commit + land + report.
