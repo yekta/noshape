@@ -19,7 +19,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   spline through edges); the doc's next difference once Fit spline edges approximate matches (20/29).
 
 ## bool 12-10 20:44: the Shell stack's disc-with-a-boss Shell is 177 faces on CI's macOS / Windows, 28 on Linux and ymini; owner bool (lead 12-10)
-- [ ] P1 **SHELL-DISC-BOSS-CI-MAC-WIN (bool)**: e2e shell_of_a_disc_with_a_boss_and_a_block_fills_its_corners_on_both_booleans
+- [x] P1 **SHELL-DISC-BOSS-CI-MAC-WIN (bool)** (closed 12-11 01:5x: landed as 4c3b64ebb4): e2e shell_of_a_disc_with_a_boss_and_a_block_fills_its_corners_on_both_booleans
   (sweep seed 117), the Shell stack's version (live: 4278.1381 mm3, 28 faces), gave 177 faces at 4278.1375 mm3 on
   macOS and Windows CI. Cause: their builds (as the release's) have no fused multiply-adds (-ffp-contract=off, MSVC
   alike); there OCCT's unify of the slabs' 186 pieces left a seam edge of the r 4.05 fillet cylinder in 3 faces
@@ -83,6 +83,9 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   verdict on the first green holding the revert (qa-rev1619: compat check + Ok → Error vs v0.4.92), with cli-shell-gpf.
   qa 12-10 20:42: VERIFIED on green d58c3c35 (holds revert 539d44beca; release CLI, vibex9): Shell 3 Ok, Fillet 5 Ok,
   cli-shell-gpf Shell 3 Ok; Ok → Error vs v0.4.92 = 0 (67 docs). Cut held for CI 48643519768 on last-green = d58c3c35.
+  bool 12-11 01:5x: the Shell stack is back on main (2f242c51c5..4c3b64ebb4, with the Shell 2 guard ea9cc87a73 and
+  the mac/win fix). qa: rerun cli-fillet2-segv (expect Shell 2 Error as live, Shell 3 Ok, Fillet 5 Ok) and cli-shell-gpf
+  Shell 3 Ok on the first green holding 4c3b64ebb4.
 
 ## bool 12-10 03:1x: sweep seed 897's Fillet 1 succeeds where live fails (live/bool/dialog-retakes-1210); owner blend, parked (lead 12-10)
 - [ ] P3 **FILLET-897-LIVE-ERROR (blend)**: seed 897 through live's dialogs (Mirror 1 = Add, scope the part): Mirror 1
