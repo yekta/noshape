@@ -794,6 +794,39 @@ fn mass_face_tab_accepts_only_after_clearing_the_opening_parts(cx: &mut TestAppC
     assert_eq!(got, [Some("disabled".into()), Some("enabled".into())], "Face tab's ✓: opened with nothing, with Part 1");
 }
 
+/// Live mp412-two-faces-coplanar s10: a second face off the first's plane flashes "Face selections are not coplanar"
+/// (gone by 6.5 s), once per pick.
+#[gpui::test]
+fn mass_face_tab_flashes_faces_that_are_not_coplanar(cx: &mut TestAppContext) {
+    let b = Bench::open(cx, "mass-not-coplanar", 1.0);
+    let (front, top) = (b.reference(cx, FRONT).unwrap(), b.reference(cx, TOP).unwrap());
+    cx.update(|cx| b.view.update(cx, |v, cx| {
+        v.ui.mass_faces = true;
+        v.selection = vec![front.clone()];
+        v.open_mass(cx);
+    }));
+    let message = |cx: &mut TestAppContext| {
+        let t = std::time::Instant::now();
+        draw(cx, b.window);
+        while !cx.update(|cx| b.view.read(cx).ui.face_mass_job.as_ref().is_some_and(|j| j.value.is_some())) {
+            assert!(t.elapsed() < std::time::Duration::from_secs(10), "the faces' mass never arrived");
+            std::thread::sleep(std::time::Duration::from_millis(10));
+            draw(cx, b.window);
+        }
+        draw(cx, b.window);
+        cx.update(|cx| b.view.read(cx).message.as_ref().map(|(_, m)| m.clone()))
+    };
+    let mut got = vec![message(cx)];
+    cx.update(|cx| b.view.update(cx, |v, cx| {
+        v.selection.push(top.clone());
+        cx.notify();
+    }));
+    got.push(message(cx));
+    cx.executor().advance_clock(std::time::Duration::from_millis(5100));
+    got.push(message(cx));
+    assert_eq!(got, [None, Some("Face selections are not coplanar".to_string()), None], "one face, a second off its plane, 5.1 s later");
+}
+
 /// qa analysis-interference (live): a face's summary goes when Interference detection opens (it takes the face's
 /// part); the other analysis tools keep it (qa ANALYSIS-READOUT-HIDDEN, live analysis-connection, -zebra,
 /// -reflection, -deviation: Area 1120 mm² under their dialogs).

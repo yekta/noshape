@@ -518,6 +518,8 @@ pub struct UiState {
     pub list_collapsed: bool,
     /// Mass properties panel on its Face tab.
     pub mass_faces: bool,
+    /// Mass properties' Face tab already said its faces aren't coplanar (once per pick, live mp412-two-faces-coplanar s10).
+    pub mass_not_coplanar_said: bool,
     /// Mass properties: the graphics took the keyboard since the panel opened or a tab was clicked.
     pub mass_keyboard_left: bool,
     /// Mass properties: the selection as the panel opened or a graphics click left it; a part clicked in the list
@@ -1098,6 +1100,7 @@ impl UiState {
             show_part_props: crate::part_studio_hooks::parts_list_properties(),
             list_collapsed: false,
             mass_faces: false,
+            mass_not_coplanar_said: false,
             mass_keyboard_left: false,
             mass_graphics_selection: Vec::new(),
             mass_precise: Default::default(),

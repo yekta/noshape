@@ -1790,6 +1790,10 @@ impl PartStudioView {
             if let Some(fm) = computed.filter(|f| f.any) {
                 let first = fm.first;
                 fv.coplanar = fm.coplanar;
+                // Live flashes the bubble as the faces stop being coplanar (gone by 6.5 s).
+                if !fv.coplanar && !std::mem::replace(&mut self.ui.mass_not_coplanar_said, true) {
+                    self.flash(noshape_model::display::FeatureStatus::Error, "Face selections are not coplanar".into(), cx);
+                }
                 if fv.coplanar {
                     let (props, area, perimeter) = (fm.props, fm.area, fm.perimeter);
                     let pm = |text: String, b: Option<f64>, unit: bool| match b {
@@ -1811,6 +1815,9 @@ impl PartStudioView {
                         fv.inertia = Some((cells, pm(polar, mb, false)));
                     }
                 }
+            }
+            if fv.coplanar {
+                self.ui.mass_not_coplanar_said = false;
             }
             self.ui.mass_state = Some(face_mass_ui_state(&fv, self.ui.mass_ref_active, self.ui.mass_reference.as_ref().map(|r| self.labeler(cx)(r)), variance, !self.ui.mass_opened_with.is_empty()));
             face_view = Some(fv);

@@ -593,6 +593,46 @@ fn an_empty_box_leaves_a_number_field_focused(cx: &mut TestAppContext) {
     assert_eq!(label(cx).as_deref(), Some("Instance count"), "the empty box keeps the field's focus");
 }
 
+/// Live cp227-drag-past-zero s31: a drag through empty graphics leaves the tabbed-to flip toggle its focus (ours left
+/// none at the release).
+#[gpui::test]
+fn an_empty_drag_leaves_a_tabbed_toggle_focused(cx: &mut TestAppContext) {
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "cp-empty-drag", Some(starts["block"].clone()));
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("circularPattern", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let dialog = view.update(cx, |v, _| v.edit.as_ref().expect("the Circular pattern dialog").dialog.clone());
+    cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| d.focus_field_selected("instanceCount", w, cx))).unwrap();
+    draw(cx, window);
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    vcx.simulate_keystrokes("tab");
+    draw(cx, window);
+    let focus = |cx: &mut TestAppContext| {
+        let s = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+        (s["focus"]["kind"].as_str().map(str::to_string), s["focus"]["label"].as_str().map(str::to_string))
+    };
+    let tabbed = focus(cx);
+    assert_eq!(tabbed.0.as_deref(), Some("field"), "Tab from Instance count: the flip toggle");
+    let pointer = super::feel::Pointer::new(cx, window, &view);
+    let (from, to) = (pointer.window_point(cx, DVec2::new(40.0, 40.0)), pointer.window_point(cx, DVec2::new(57.0, 154.0)));
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    vcx.simulate_event(MouseMoveEvent { position: from, pressed_button: None, modifiers: Modifiers::default() });
+    vcx.simulate_event(MouseDownEvent { button: MouseButton::Left, position: from, modifiers: Modifiers::default(), click_count: 1, first_mouse: false });
+    for k in 1..=15 {
+        let p = from + (to - from) * (k as f32 / 15.);
+        vcx.simulate_event(MouseMoveEvent { position: p, pressed_button: Some(MouseButton::Left), modifiers: Modifiers::default() });
+    }
+    draw(cx, window);
+    assert_eq!(focus(cx), tabbed, "held");
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    vcx.simulate_event(MouseUpEvent { button: MouseButton::Left, position: to, modifiers: Modifiers::default(), click_count: 1 });
+    draw(cx, window);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert_eq!(focus(cx), tabbed, "released: the toggle keeps the focus");
+}
+
 /// Live2 chips-expr-1118: "#" opens the variable list on the next frame. A bare "#" changes no value, so the dialog
 /// itself asks for the frame (ours waited ~0.7 s for the caret's blink, qa FEEL-HASH-LIST-DELAY).
 #[gpui::test]
