@@ -17,7 +17,7 @@ Status: ✅ matches live, ✗ differs (finding #), ? not verified.
 | 1.2 | g25-b.step (live's AP242 export) | 7582.912205 | 7582.713024 (−0.199) | ✅ 7582.693 (live 7582.912 ± 4.82, live's own STEP band) | 77870dd4 10-28 |
 | 1.3 | g25-b.x_t | 7582.912205 | 7583.000869 (+0.089) | ✅ 7583.001 (live ± 6.67) | 77870dd4 10-28 |
 | 1.4 | g25-b.sat | 7582.912205 | **7585.978524 (+3.066)** | ✅ 7582.996 (was 7585.978; live ± 4.22): I1 fixed | 77870dd4 10-28 |
-| 1.5 | Second import of a same-named file | ? | tab "g25-b 1" | ? tabs "g25-b (1)", "g25-b (2)" (live naming not captured) → now ✅ = live (behaviours "dx import matrix": the second same-named import is "<name> (1)"; ours "g25-b", "g25-b (1)", "g25-b (2)", "g25-b (3)", skasm 10-31 CLI) | 77870dd4 10-28 |
+| 1.5 | Second import of a same-named file | the second same-named import is "<name> (1)" (behaviours "spec: dx import matrix") | tab "g25-b 1" | ? tabs "g25-b (1)", "g25-b (2)" (live naming not captured) → now ✅ = live (behaviours "dx import matrix": the second same-named import is "<name> (1)"; ours "g25-b", "g25-b (1)", "g25-b (2)", "g25-b (3)", skasm 10-31 CLI) | 77870dd4 10-28 |
 | 1.6 | Tool search "move face", Enter | dialog opens | same (search panel like live) | ✅ | 77870dd4 10-28 |
 
 ## 2. Direct edits on the imported body

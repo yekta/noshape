@@ -7,12 +7,12 @@ the rest pending (REQUESTS.md "qa5 tabs"). Status: ✅ ok, ✗ differs, ? live p
 |---|---|---|---|---|---|
 | 1 | Double-click a tab | inline rename | inline rename, text selected | ✅ | a6c56638 10-28 |
 | 2 | Type "Part Studio 1" + Enter | name with spaces | **"PartStudio1": spaces are swallowed** (also "a b" → "ab"); Space works in other text fields | ✗ **DOC6** → now ✅ DOC6 fixed (a6c56638; qa4 re-check "r t x" kept) |  |
-| 3 | Rename to an existing tab's name | ? | allowed (became "PartStudio1" because of DOC6) | ? → now ✅ DOC6 fixed (a6c56638; qa4 re-check "r t x" kept) |  |
+| 3 | Rename to an existing tab's name | allowed silently: two tabs "Part Studio 1" (live2 12-11 wq-t3-rename-existing) | allowed (became "PartStudio1" because of DOC6) | ? → now ✅ DOC6 fixed (a6c56638; qa4 re-check "r t x" kept) |  |
 | 4 | Part Studio tab right-click | Delete \| Open in new browser tab, Rename, Properties…, Show code \| Duplicate, Copy to clipboard \| Select as document thumbnail \| Move to document…, Export… | same minus "Open in new browser tab" (browser-only) | ✅ | a6c56638 10-28 (+ Export… last, live rmb-tab-partstudio-2 / TAB-EXPORT-MISSING) |
-| 5 | Duplicate | ? | "Part Studio 1 (copy)", inserted right after the source, not activated | ? → now ✅ TABS2 fixed ("<name> Copy 1") |  |
-| 6 | Drag a tab 2 slots right | ? | ghost label follows the cursor, blue drop line; a tab hover-preview card pops up during the drag; drop moves the tab | ✅ / ? (preview card) → now ✅ live has no card during a drag (row 6 below), ours neither (TABS1 a6c56638) | a6c56638 10-28 |
-| 7 | + › Create folder | ? | "Folder 1" right after the active tab, in rename mode | ? → now ✅ = live ("Folder 1" right after the active tab, in rename mode; behaviours "qa5 tabs" (c)) |  |
-| 8 | Drag a tab onto the folder | ? | folder highlights light blue; tab moves into it | ? → now ✅ = live (the folder highlights light blue, the tab moves in; behaviours "qa5 tabs" (c)) |  |
+| 5 | Duplicate | "<name> Copy 1" right after the source, the active tab kept (behaviours batch 378, 12-06) | "Part Studio 1 (copy)", inserted right after the source, not activated | ? → now ✅ TABS2 fixed ("<name> Copy 1") |  |
+| 6 | Drag a tab 2 slots right | 100 px ghost, the other tabs open a gap placeholder, no line indicator, no preview card (behaviours "qa5 tabs", table below) | ghost label follows the cursor, blue drop line; a tab hover-preview card pops up during the drag; drop moves the tab | ✅ / ? (preview card) → now ✅ live has no card during a drag (row 6 below), ours neither (TABS1 a6c56638) | a6c56638 10-28 |
+| 7 | + › Create folder | "Folder 1" right after the active tab, in rename mode, no tab switch (behaviours batch 378, 12-06) | "Folder 1" right after the active tab, in rename mode | ? → now ✅ = live ("Folder 1" right after the active tab, in rename mode; behaviours "qa5 tabs" (c)) |  |
+| 8 | Drag a tab onto the folder | the folder highlights light blue; the tab moves in, at the end (behaviours batch 378, 12-06) | folder highlights light blue; tab moves into it | ? → now ✅ = live (the folder highlights light blue, the tab moves in; behaviours "qa5 tabs" (c)) |  |
 | 9 | Open the folder | breadcrumb 🏠 › 📁 CAD Imports › tabs (live, line 34) | 🏠 › Folder 1 › PartStudio1 | ✅ | a6c56638 10-28 |
 | 10 | New tab via + while a middle tab is active | inserted after the active tab | inserted there, **later shown at the end** (qa5 assembly "Assembly 2", also after reopening) | ✗ DOC5 → now ✅ DOC5 fixed (stays after reopen; qa4 re-check) |  |
 
