@@ -15652,10 +15652,10 @@ fn a_drag_from_a_texts_letters_holds_it_with_a_message(cx: &mut TestAppContext) 
     }
 }
 
-/// Live tx161-horizontal-mixed s43: a line drawn along a text's baseline (its box's bottom line under it), Shift+clicked
-/// there with the box's left side and middle line selected, is added: 3 selected, not the text toggled off.
+/// Live tx161-horizontal-mixed s43 (live2 tx161-majority-1211: JFB is the frame's bottom): a line drawn along a text's
+/// baseline, Shift+clicked there with the box's left side and middle line selected, adds the box's bottom line under it.
 #[gpui::test]
-fn a_shift_click_on_a_line_along_a_texts_baseline_adds_the_line(cx: &mut TestAppContext) {
+fn a_shift_click_on_a_line_along_a_texts_baseline_adds_the_box_line(cx: &mut TestAppContext) {
     let (window, view) = sketch_with(cx, "sketch-text-baseline-line", Tool::Select);
     let (line, [bottom, left, middle]) = cx.update(|cx| view.update(cx, |v, cx| {
         v.with_sketch(cx, |_, data| {
@@ -15699,9 +15699,9 @@ fn a_shift_click_on_a_line_along_a_texts_baseline_adds_the_line(cx: &mut TestApp
     draw(cx, window);
     let mut got = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().selection.clone());
     got.sort();
-    let mut want = vec![left, middle, line];
+    let mut want = vec![left, middle, bottom];
     want.sort();
-    assert_eq!(got, want, "the line added, the box lines kept");
+    assert_eq!(got, want, "the box's bottom line added, not the line {line:?}");
 }
 
 /// Live text23-delete s22 / text23-box-select s22 (NOSHAPE's 64.95 x 10.133 mm box at (5.155, 10.044)): the text picked

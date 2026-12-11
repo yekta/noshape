@@ -6668,7 +6668,22 @@ impl SketchEditor {
                 } else if data.image_of_entity(entity).is_some() {
                     EditOutcome::none()
                 } else {
-                    self.toggle_text_selection(data, entity);
+                    // Shift on a box line of a text box-picked in part toggles that line alone (live2 tx161-majority-1211:
+                    // the frame's sides box-picked, Shift+click on its bottom adds JFB).
+                    let part = data.texts.iter().find(|t| t.box_lines.contains(&entity.0)).is_some_and(|t| {
+                        let n = t.box_lines.iter().filter(|l| self.selection.contains(&EntityId(**l))).count();
+                        n > 0 && n < t.box_lines.len()
+                    });
+                    if self.shift_held && part {
+                        match self.selection.iter().position(|x| *x == entity) {
+                            Some(i) => {
+                                self.selection.remove(i);
+                            }
+                            None => self.selection.push(entity),
+                        }
+                    } else {
+                        self.toggle_text_selection(data, entity);
+                    }
                     self.text_middle_click = self.text_middle_near(data, entity, start);
                     EditOutcome::redraw()
                 }

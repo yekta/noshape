@@ -1246,14 +1246,6 @@ impl PartStudioView {
             let own_region = || self.sketch_region_pick_at(p).filter(|i| built.picks.get(*i).is_some_and(|t| !self.is_imprinted_region(&t.reference)));
             return if region { near.or_else(|| self.sketch_region_pick_at(p)) } else if behind { near.or_else(own_region).or(id) } else { near.or(id) };
         };
-        // One of the sketch's own curves in reach beats a text's box line or letter over it (live tx161-horizontal-mixed
-        // s43: a line along the text's baseline, Shift+clicked there, is added; the text's selected box lines stay).
-        let curve = self.sketch_data(cx).filter(|d| d.text_of_entity(e).is_some()).and_then(|d| {
-            d.sketch.entities().map(|x| x.id).find(|x| d.text_of_entity(*x).is_none() && d.image_of_entity(*x).is_none() && d.sketch.point(*x).is_none() && self.in_sketch_reach(*x, p, cx))
-        });
-        if let Some(c) = curve.and_then(pick_of) {
-            return Some(c);
-        }
         // A point in its reach beats the line the GPU picked (live2 11-17 hover-p0: 8 px off a corner, the corner).
         let near = self.sketch_reach_pick(p, cx);
         if self.in_sketch_reach(e, p, cx) {
