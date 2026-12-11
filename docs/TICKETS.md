@@ -4,6 +4,13 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## core 12-11 00:18: Loft to a point with Match curvature; owner core
+
+- [ ] P2 **LOFT-CURVATURE-TO-POINT (core)**: c2-surf-workshop-singularities Loft 3 warns "Match curvature conditions to a
+  point are applied as Match tangent" (qa compat 6b5c58ec); live OK with no message (parity live.jsonl). Live honours
+  curvature to a point (core/singularities-loft3-1129.json: MATCH_CURVATURE 3480.951 mm2, degree 5x5; MATCH_TANGENT
+  3459.512). Real curvature-to-point support, no warning.
+
 ## core 12-10 22:43: cov2's Offset curve euclidean round extend trim fails where live is OK; owner core
 
 - [ ] P2 **OFFSET-CURVE-ROUND-EXTEND-TRIM (core)**: c2-cov2-curves-project-bridge-fit-offset-helix feature 20 "Offset curve

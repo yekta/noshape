@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-10 22:59): see TOP 5 (fit spline queued, pipe A/B in flight). Older: e87052e0, e29ea19e landed (DR99 test, FILL-CYLINDER, oc125 test). QUEUED 9ba2871a (core-dr,
+RESUME HERE (12-11 00:18): see TOP 5 (pipe G2 in core-pipe, uncommitted, mid-debug). Older: e87052e0, e29ea19e landed (DR99 test, FILL-CYLINDER, oc125 test). QUEUED 9ba2871a (core-dr,
  2 commits): (1) 5062ecfc ISOCLINE: query_parts lists a closed composite's "members"; parity our_parts(t, composites)
  compares them where live's row has no composite. A/B 9 composite docs (binaries back to back, ~/tmp/core/run-*.log
  on vibex9): isocline 13/16 -> 15/16 (next: Tag 1 "Custom alignment points"), others unchanged, 344 -> 346/362.
@@ -36,6 +36,16 @@ LOFT-T2P decoded so far (py: core-scratch/py/t2psurf.py, t2pfield.py; live/core/
   collinear edges = ONE natural spline over the face through each edge's ends + 1/3, 2/3 nodes (ours uses the face's
   thirds: only matters for split sides, no parity doc). Left in that doc: Part 45 (#115 Match tangent) -0.26 %.
  TOP 5 (12-10 22:59): 1 impeller PARKED. 3 FIT SPLINE: QUEUED 6e0af11e (core-fit): spline through edges = exact join
+ PIPE 12-11 00:18 (core-pipe worktree, uncommitted, env A/B switches TMPDBG_NATIVE/MIX/CLEN/NOG2 + regen_profile
+ probe must go before landing): A/B vs live (cmp2.py/deriv2.py/kn.py in core-scratch/pipe; areas Top/Bottom, live 536.16/
+ 616.74): arc 539.86/629.56; all-native 538.15/629.29 (shape worse; manualblend 19->18); MIX (U profiles arc length, V own
+ param: matches live's corner speeds) 536.61/627.94, max dev still 0.39/1.0 mm; CLEN (cross length = corner speeds blended)
+ worse. G2 now coded (quintic Hermite, HeldSide::d2/bend, curvature flag per edge over FFI, kernel T1
+ a_coons_side_held_in_curvature_bends_as_its_support NOT yet run): Top 541.50 (MIX 536.94) but Bottom folds (1188.8 mm2:
+ suspect bend() at the pinched pole or the K corner fade). Mid-side normal curvature across Top's v=1 side: live -0.0343/mm,
+ ours -0.045..-0.048, so not yet G2 to the same support: run the T1 first (checks bend on a cylinder), then twist rule
+ (M[a][b] from the G2 direction's data, not the mean) and a local (not linear) K corner fade. Binary vibex9 ~/tmp/core/par-pipe
+ (+par-pipe2, delete when done); dumps: ~/tmp/core/pipe/dumps.sh.
   (concat_edges -> B-spline), not a 24-sample interpolation that rippled on lines; T1 fit_spline_through_edges_follows_them_exactly.
   A/B 16 fitSpline docs: none drops, cov2 14->20/29 (#20 = TICKETS OFFSET-CURVE-ROUND-EXTEND-TRIM, pre-existing, 7e07be3109).
   2 WORKSHOP-PIPE (in flight, worktree core-pipe, unit core-pipe-ab, out /root/core-scratch/pipe/run.out + dump-ab.txt):
