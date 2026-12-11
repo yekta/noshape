@@ -4,24 +4,27 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NEXT (state 15:3x UTC 12-11; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
-00000. lead 14:0x (state 15:0x): (a) DONE + bool/lead told: bool declines timed (live/bool/declines-1211/LIVE.md; kit
-   l24/dec1211, rtg.mjs with featureIds named from parity features.json). (b) interaction-feel hover x selection >= 3 takes:
-   batches 1-5 + sketch + inference + Dimension tool + sketch-feel DONE, landed 14289e0bf4, index live/psui/hover-matrix-1211
-   (kit l24/hm1211: hm.tpl + gen*.py; block start is 40x30x10). Running: hx1211-{sk,meas2,dlg}-r2 (lane 2) / -r3 (lane 4)
-   (crops hx1211-r2-*, -r3-*; compare with live/psui/hover-gaps-1211 an.py), then add their take count to the feel doc.
-   hover-gaps DONE at 3 takes, landed a378ce0a69; lead told (decision asked: Measure midpoint 1/3 disc, 2/3 band+marker).
-   RUNNING (state 15:3x): hc1211-r2-r3 on lane 2 (unit live2-hc-l2; l24/hm1211/gen_hc.py = hover-combined-1125 cells 1-5 on
-   block 40x30x10: field N/picked, Parts-list part then Fillet, sketch on the top face drawn by world clicks). Analyse:
-   out/hc1211-r2-r3.json cells + crops hm1211-r2-hc*/r3-hc* vs live/psui/hover-combined-1125/index.md table (nf/warm counts).
-   FIRST (lead 15:4x): Measure midpoint rule. Keep the disc (score only the disc). For the 3 takes (out/hx1211-meas2.json,
-   -r2, -r3, cell m2-mid: T=[1145.4,505.7], park (800,850), arrive/lit ms) record the pointer's offset from the midpoint's
-   screen point and the approach path (js l24/hx1211/js/m2-mid.js, r2-/r3- copies). Then 6 more takes stepping the offset
-   (0, 2, 4, 6 px; also try the approach direction and the dwell) to find what lights the disc vs the band+marker, and send
-   psui the numbers (roster id). Then hc1211 analysis and the kits below.
-   NEXT: hover-combined groups 6-7 (Extrude New/Remove preview, Shell/Fillet reopened), asm-hover-combined-1126,
-   asm/hover-list-1122, asm/drag-feel-1122 (scratch docs deleted: rebuild with the hm kit) and take 2 more each;
-   then add their take counts to interaction-feel.md (docs-only land).
+## NEXT (state 15:44 UTC 12-11; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
+00000. lead 14:0x-15:4x, state 15:44 UTC 12-11:
+   DONE: bool declines timed (live/bool/declines-1211/LIVE.md). Hover x selection batches/sketch/inference/hover-gaps at 3
+   takes (landed 14289e0bf4, a378ce0a69). Measure midpoint RULE found (16 takes, l24/hx1211/js/mid6.js, mid6c.js):
+   disc when the edge is already hovered before the pointer reaches the midpoint, band+marker when the hover first resolves
+   on the midpoint; offset/direction/dwell don't decide it. Written: live/psui/hover-matrix-1211/index.md (last sections) +
+   midpoint/. Lead told (psui was at 202k: lead forwards). hover-combined-1125 ALL 7 groups at 3 takes (r2 = r3 to the pixel,
+   = 11-25 look; FT at 11-25's px distance (12,3.6,10) matches; 2 plain-hover point discs noted, not scored). Kits:
+   l24/hm1211/gen_hc.py, gen_hc67.py (sketch is "Sketch 2", extrude "Extrude 2": block start has Extrude 1).
+   RUNNING lane 4 (tab .tab4): unit live2-acchain2 = l24/kit/acchain.sh: new scratch doc via kit/setup-ac2.js ("live l24
+   hm-ac2", docs.json hm), then kit/ac{0,1b,3,5,6,7b,7c}-{r2,r3}.b.js (acl-r2/r3.js) -> live/psui/asm-hover-combined-1126/
+   raw-r2/, raw-r3/ (same camera + screen points as 11-26). Analyse: python3 raw/acan.py raw-r2/ <run> per run, compare an-*.json
+   with raw/an-*.json. THEN unit live2-hlchain (kit/hlchain.sh): kit/hlsetup.b.js (11-22 geometry: 40x30x20, cyl r8 (60,15)
+   h15, plate 80..100x0..20 h10; asm instances) + kit/hl-r2.js / hl-r3.js (psui/hover-list-1122/hl2.js asm mode with cam.js
+   + SC shim) -> /root/live2-scratch/hl2-r2/asm/, hl2-r3/asm/; compare with live/asm/hover-list-1122/cells.json (hlpost.py).
+   Monitor pattern: ^(hc67|acchain|hlchain|dfchain)|DONE L|Error|Traceback|rc=[1-9] on rt/run.log.
+   AFTER: delete the scratch doc (kit/docdel.js), rename docs.json -> docs-hm-ac2-deleted.json.
+   NEXT: asm/drag-feel-1122 x2: kit /root/live2-scratch/adrag (mk.body.js, asm.body.js: hardcoded doc 164e0a98 deleted;
+   run with kern/nrun2.mjs which provides K/__fsmod; drag.mjs/drag2.mjs page scripts with env URL). Make a scratch doc,
+   patch D, run mk + asm bodies, then drag.mjs; lane 2 is free. Then take counts into docs/parity/interaction-feel.md
+   (docs-only land) + report to the lead (<=5 lines).
 000000. QUEUE (lead 03:5x), state 04:42:
    (0) BK471-DIM-PLACE WITHDRAWN by skasm (fixed on main); units stopped; partial table live/skasm/dim-place-region-1211 + REQUESTS Done.
    (1) psui answers DONE + reported (live/psui/psui-q-1211). Seeds DONE: 41 fields-* remembered seeds committed 08a8bb6d7b, queued.
