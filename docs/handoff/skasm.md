@@ -8,19 +8,17 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
-- 12-11 11:05 RESUME HERE (newest; the blocks below hold where this doesn't say).
-  - QUEUED 068e8b20 (one stack from skasm-mac: TX161 majority + pg164-ell-trim quadrants + Mirror empty click unselects
-    the axis, live tx161-mirror s48; test mirror_clicked_on_a_text_unselects_the_mirror_line extended).
-  - vibex9 build x9build3 (started before the Mirror fix: `touch -c crates/scene/src/sketch_mode.rs` before the next
-    rb.sh, rb-sync keeps mtimes) feeds rp20 (pg164-ell-trim, tx161-horizontal-mixed), chained after rp19's end marker
-    (a loop appends "score done (rp20 trigger)" to rp19.out). Rescore tx161-mirror after the next build.
+- 12-11 11:26 RESUME HERE (newest; the blocks below hold where this doesn't say).
+  - QUEUED (one stack from skasm-mac, folds 068e8b20): TX161 majority + pg164-ell-trim quadrants + Mirror empty click +
+    pg164-ipoly-drag-side: a centred polygon dragged by a side moves out as far as the pointer did from the press
+    (pressed 41.0294, released 50.1165: 40.2033 -> 49.2904; `place_polygon_by_side`, test
+    a_held_polygons_side_dragged_out_moves_with_the_pointer).
+  - rp20 (pg164-ell-trim, tx161-horizontal-mixed) waits in vibex9's slot on build x9build3 (predates the Mirror and side
+    fixes: `touch -c` the edited files before the next rb.sh). Rescore tx161-mirror and pg164-ipoly-drag-side next build.
   - WAITING on live2 (REQUESTS): OM204-MIRROR-GLYPH-CLICK (om204-mirror-across s39: our upright line's VERTICAL tile,
     20 px right, takes the (7,10) click; live reads 0 selected), LABEL-OVER-CURVE-PICK (om190-offset-delete-copy s38:
     live's click at the copy's midpoint picks the OFFSET 5 label, Delete removes it; ours picks the line by the s17 rule
     "geometry under a label takes the click", commit 863179d746, part-studio-ui sketch.rs ~1640).
-  - rp19 DONE: pg164 ipoly-drag-centre, ipoly-delete-side, ipoly-drag-corner, cpoly-drag-corner MATCH; ipoly-drag-side s28
-    radius live 49.2904 / ours 50.1165 (was 46.99): NEXT, read rp19/pg164-ipoly-drag-side.json.stderr (which side the
-    press took, the pointer per move) against `place_polygon_by_side`.
   - PARKED sc183-fillet-drag-arc s37: live W 75.03->79.48, H 40.07->35.24 (arc away from the pointer, R20 kept), ours
     81.04 / 32.90; no pointer-minimising rule fits; drag-solve weighting, needs a live sweep if it matters.
 - 12-11 10:57 RESUME HERE.
