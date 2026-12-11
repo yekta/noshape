@@ -5866,9 +5866,14 @@ impl SketchEditor {
             ConstraintKind::Rho { conic, .. } => data.sketch.constraints().find(|c| matches!(c.kind, ConstraintKind::Rho { conic: id, .. } if id == conic)).map(|c| c.id),
             _ => None,
         };
+        // (Enter on a conic's rho box as it stands changes nothing: no step to undo, live om190-conic-undo s29.)
+        let unchanged = existing.is_some_and(|cid| !data.dimension_exprs.contains_key(&cid.0) && data.sketch.constraint(cid).and_then(|c| c.kind.value()).is_some_and(|v| (v - q.value / f.scale).abs() < 1e-12));
         let cid = if let Some(cid) = existing {
-            if let Some(text) = expr { data.dimension_exprs.insert(cid.0, ExprValue::new(text)); }
-            else { data.dimension_exprs.remove(&cid.0); }
+            match expr {
+                _ if unchanged => {}
+                Some(text) => { data.dimension_exprs.insert(cid.0, ExprValue::new(text)); }
+                None => { data.dimension_exprs.remove(&cid.0); }
+            }
             cid
         } else {
             add_dimension(data, kind, Some(f.label), expr).ok_or("Could not create the dimension.")?
@@ -15215,6 +15220,11 @@ mod tests {
         assert_eq!(dims[0].kind.value(), Some(0.7));
         assert!(dims[0].driving);
         assert!(data.sketch.solve().is_solved());
+        // Enter on the box as it stands: the sketch as it was, nothing to undo (live om190-conic-undo s29).
+        let (mut ed, mut data3) = draw();
+        let before = serde_json::to_string(&data3).unwrap();
+        ed.commit_otf(&mut data3, "0.5", &units, &noshape_units::EmptyScope).unwrap();
+        assert!(ed.otf.is_none() && serde_json::to_string(&data3).unwrap() == before);
     }
 
     #[test]
