@@ -4,20 +4,23 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-11 12:1x UTC.
 
-## RESUME HERE (12-11 14:4x UTC): declines mapped to features; live2 timing them
+## RESUME HERE (12-11 16:xx UTC): slow fillets split; Boolean share is mine; britatap cut waits on core's tools
 - LANDED: f815832c (731bd56c51), 8b2df1c3 (07b0278ee8), sliver-Shell T1 22b66934 (1c7d47a0ab; bool-shliver removed).
-- DECLINES (lead 12-11 ruling: no multi-day free-form splitting yet; worth it only where ours >= 2x and >= 100 ms slower
-  than live on a user action, release builds). The 10 "non-manifold result" OCCT-path cases (~24.8 s) mapped by
-  volume/bbox (vibex9 agents/bool-keep volmatch.py, bbmatch.py; feature via bool-p0 FEATSTART/RECCASE prints, rec2.sh):
-  856a411e + 269c9e2e (older rev) = knifehandle Fillet 1 (3630 ms vs live 204); ad98 = knifehandle Fillet 3 (969 vs 11,
-  now our own Boolean); 5715b348 = britatap Fillet 1 (11.5 s, two OCCT cuts 5.7 + 2.0 s, no live per-feature time);
-  345139a4 = impeller "Fillet Bohrungssitz Ansaugflasch" (19.3 s vs 246). Other 5 (8f05, 6256, 4a71, 0ce6, e537) =
-  Oct corpus synthetic/test parts (two ~2 m off origin). All are fillets whose result goes through a cut.
-  Sent to live2 14:4x (writes live/bool/declines-1211/LIVE.md); lead told. IN FLIGHT: unit bool-rec3 (rec3.sh: tests/perf
-  docs recorded + matched -> /root/bool-scratch/rec3.out), then bool-rec4 (rec4.sh: the 3 models' release feature times
-  without recording, bool-p0 binary -> rec4.out). Next: with live's times, pick what to cut in those fillets (the decline
-  is only part of each fillet's time); report to the lead.
-- Diagnostic worktree bool-p0 (never commit): SHELLWHY prints in shell_part, DECLWHY prints at the 3 non-manifold
+- DECLINES -> FILLETS (lead 12-11: free-form splitting justified where the OCCT cut is a big share). The 10 non-manifold
+  cases: 856a411e + 269c9e2e = knifehandle Fillet 1; ad98 = knifehandle Fillet 3; 5715b348 = britatap Fillet 1;
+  345139a4 = impeller "Fillet Bohrungssitz Ansaugflasch"; other 5 = old test parts (not in parity or tests/perf docs).
+  Live (live2, live/bool/declines-1211/LIVE.md): kh F1 211, F2 496, F3 12, britatap F1 38, impeller 247 ms.
+  Release profiles (vibex9 ~/tmp/bool/rec4/<model>.prof, rec4.sh): op_boolean is 70-83% of each fillet (britatap F1
+  14.6 of 17.6 s; kh F1 3.2 of 4.0; impeller 4.6 of 6.6; kh F3 mostly our own Boolean + split.ours). Core's share
+  (props_volume estimates, unify) sent to core 65f6ad8f; lead told.
+  britatap F1's cut (blend_section.rs:2336 tools_touch; case vibex9 agents/bool-keep/bt1, probe bt1.sh): the
+  section-blend tools are tangent to target B-spline face 4 and 30-340 um off its edges (SEDGENO probe in get_sedge),
+  OCCT's section 0.11 mm from the spring-line edge -> no Boolean can make them one. Core takes it (pcurve-fitted
+  contact curve to 1e-6) after its pipe G1 land + singularities box.
+  IN FLIGHT: unit bool-kh1 (kh1.sh: knifehandle F1 cut 856a with SEDGENO/NPAIR/DECLWHY) -> /root/bool-scratch/kh1.out.
+  If it's a real splitting gap (not tool accuracy), start free-form splitting there; else next biggest own share
+  (kh F3: our Boolean's sections_ahead + brep conversion).
+- Diagnostic worktree bool-p0 (never commit; also SEDGENO/NPAIR/ALONG/DECLFACE probes): SHELLWHY prints in shell_part, DECLWHY prints at the 3 non-manifold
   declines (boolean.rs ~8215/8233/8276), FEATSTART (regen/mod.rs) + RECCASE (bool_corpus.rs) prints.
 - Owed: Mac occt-fma cleanup.
 
