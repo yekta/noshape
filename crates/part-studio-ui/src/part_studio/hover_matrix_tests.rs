@@ -4833,8 +4833,8 @@ fn a_jump_onto_a_sketch_lines_middle_keeps_the_line(cx: &mut TestAppContext) {
     assert!(matches!(hover, Some(Reference::Implicit { inference: noshape_model::reference::Inference::Midpoint, .. })), "a part edge's midpoint, got {hover:?}");
 }
 
-/// Live2 hover-gaps-1211 (Measure open with `[`): an edge's midpoint hovers as a point (an 11 px disc, no edge band), off
-/// it the edge; the same with an edge picked.
+/// Live2 hover-gaps-1211 (Measure open with `[`): an edge's midpoint hovers as a point (its look: the
+/// `measure_midpoint_from_*` tests), off it the edge; the same with an edge picked.
 #[gpui::test]
 fn measure_open_hovers_an_edges_midpoint_as_a_point(cx: &mut TestAppContext) {
     let Some(_gpu) = gpu_pointer() else { return };
@@ -4868,6 +4868,57 @@ fn measure_open_hovers_an_edges_midpoint_as_a_point(cx: &mut TestAppContext) {
     });
     let picked = [hover(cx, [20., 0., 20.]), hover(cx, [12., 0., 20.])];
     assert_eq!((empty, picked), (["midpoint", "edge"], ["midpoint", "edge"]), "(nothing picked, an edge picked): (midpoint, off it)");
+}
+
+/// Measure open with `[`, the pointer parked: (the matrix, the midpoint's screen point).
+fn measure_open_at_mid(cx: &mut TestAppContext, name: &str) -> (Matrix, DVec2) {
+    let m = matrix_studio(cx, name);
+    let focus = cx.update(|cx| m.view.read(cx).focus.clone());
+    cx.update_window(m.window, |_, w, cx| w.focus(&focus, cx)).unwrap();
+    gpui_kit::VisualTestContext::from_window(m.window, cx).simulate_keystrokes("[");
+    draw(cx, m.window);
+    assert!(cx.update(|cx| m.view.read(cx).ui.measure_pinned), "Measure open");
+    let mid = m.exact(cx, MID);
+    m.park(cx);
+    (m, mid)
+}
+
+fn midpoint_hovered(cx: &mut TestAppContext, m: &Matrix) -> bool {
+    matches!(cx.update(|cx| m.view.read(cx).hover.clone()), Some(Reference::Implicit { inference: noshape_model::reference::Inference::Midpoint, .. }))
+}
+
+/// Live2 hover-matrix-1211 (Measure, c-edge-jump, 4/4): the edge hovered first, then the pointer on its midpoint: the
+/// midpoint's disc alone, no edge band.
+#[gpui::test]
+fn measure_midpoint_from_its_edge_is_the_disc(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let (m, mid) = measure_open_at_mid(cx, "hx-measure-mid-disc");
+    let at = m.exact(cx, EDGE);
+    m.pointer.move_to(cx, &m.view, at);
+    assert!(matches!(cx.update(|cx| m.view.read(cx).hover.clone()), Some(Reference::Edge(_))), "the edge hovered first");
+    m.pointer.move_to(cx, &m.view, mid);
+    assert!(midpoint_hovered(cx, &m), "the midpoint hovered");
+    let c = m.crop(cx, mid);
+    assert!(shows(&c, 0xffd8ac, 3.0) && !band_beside(&c), "the disc alone, no band");
+}
+
+/// Live2 hover-matrix-1211 (Measure, c-park-jump, c-face-jump, 2/2): the hover reaching the midpoint straight from
+/// nothing or a face: the edge's band and the dark marker.
+#[gpui::test]
+fn measure_midpoint_from_nothing_or_a_face_is_the_band(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let (m, mid) = measure_open_at_mid(cx, "hx-measure-mid-band");
+    m.pointer.move_to(cx, &m.view, mid);
+    assert!(midpoint_hovered(cx, &m), "the midpoint hovered from nothing");
+    let parked = m.crop(cx, mid);
+    m.park(cx);
+    let at = m.exact(cx, FACE);
+    m.pointer.move_to(cx, &m.view, at);
+    assert!(matches!(cx.update(|cx| m.view.read(cx).hover.clone()), Some(Reference::Face(_))), "a face hovered first");
+    m.pointer.move_to(cx, &m.view, mid);
+    assert!(midpoint_hovered(cx, &m), "the midpoint hovered from a face");
+    let faced = m.crop(cx, mid);
+    assert_eq!((band_beside(&parked), band_beside(&faced)), (true, true), "the edge's band (from nothing, from a face)");
 }
 
 /// Live2 hover-gaps-1211 (Extrude's faces field): an edge hovered lights a face of it (its boundary), a vertex a face of

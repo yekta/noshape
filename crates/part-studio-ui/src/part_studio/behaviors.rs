@@ -242,6 +242,13 @@ pub struct UiState {
     /// The hovered edge whose midpoint marker shows: its midpoint can
     /// become the hover target ([`PartStudioView::update_hover`]).
     pub midpoint_armed: Option<Reference>,
+    /// Measure open, the hovered midpoint drawn as its edge hovered (band and dark marker), not the disc: the hover
+    /// reached it from nothing or a face, not from its edge or a vertex of it ([`PartStudioView::update_hover`]).
+    pub midpoint_band: bool,
+    /// The hover before the one at the pointer's place, and that place ([`Self::midpoint_band`]: a pick can light the
+    /// edge a moment before its midpoint at the same place).
+    pub hover_left: Option<Reference>,
+    pub hover_set_at: Option<DVec2>,
     /// Redraws when a left entity's lingering glyphs are due to go (nothing else may draw then).
     pub glyph_linger_task: Option<Task<()>>,
     /// Entities left whose glyph rows linger, each from when it was left (the app's clock).
@@ -960,6 +967,9 @@ impl UiState {
             alt_held: false,
             hover_pick: None,
             midpoint_armed: None,
+            midpoint_band: false,
+            hover_left: None,
+            hover_set_at: None,
             dblclick_related: None,
             edit_sketches: Vec::new(),
             dblclick_drawn: Vec::new(),
@@ -1524,6 +1534,7 @@ impl PartStudioView {
         match &self.hover {
             Some(r) if self.dimension_skips_plane(r, self.viewport.read(cx).pointer_position(), cx) => Vec::new(),
             Some(r @ Reference::Body(_)) => vec![r.clone()],
+            Some(Reference::Implicit { on, inference: noshape_model::reference::Inference::Midpoint }) if self.ui.midpoint_band => vec![(**on).clone()],
             // Else mid-draw the open sketch's entity under the pointer isn't recoloured.
             Some(Reference::SketchEntity { sketch, .. }) if self.sketch.as_ref().is_some_and(|ed| ed.feature == *sketch && ed.mid_draw()) => Vec::new(),
             // (Nor the Mirror tool's waiting line: live workflows-1122 22 s34, no hover band.)
@@ -4539,7 +4550,10 @@ impl PartStudioView {
     /// ([`Self::midpoint_overlay`]): its own pick id and colour, so the band is drawn with its state's look.
     fn midpoint_band_piece(&self, cx: &App) -> Option<noshape_render::LineSegment> {
         use noshape_render::LineSegment;
-        let edge = self.hover.as_ref()?;
+        let edge = match self.hover.as_ref()? {
+            Reference::Implicit { on, inference: noshape_model::reference::Inference::Midpoint } if self.ui.midpoint_band => &**on,
+            r => r,
+        };
         let color = match edge {
             Reference::Edge(_) => [0, 0, 0, 255],
             Reference::SketchEntity { sketch, entity } => {
@@ -4604,8 +4618,11 @@ impl PartStudioView {
                 // Only the point lights, as the hovered marker, on a selected edge with a solid orange centre (user 11-21
                 // shots hover-point*, live hover-matrix-1121 mid-paths).
                 let look = if self.selection.contains(on) { crate::theme::viewport::POINT_HOVER_ON_SELECTED } else { crate::theme::viewport::POINT_HOVER };
-                if let Some(m) = self.edge_midpoint(on) {
-                    marker(&mut points, m, look);
+                match self.edge_midpoint(on) {
+                    // (Its band look: the edge hovered's dark marker, live2 hover-matrix-1211.)
+                    Some(m) if self.ui.midpoint_band => points.push(sprite(m, 0x000000, 9.0, PointSprite::RING)),
+                    Some(m) => marker(&mut points, m, look),
+                    None => {}
                 }
             }
             // A shown sketch's point outside sketch mode: a ~10 px light orange disc (live2 11-18 hover-p0 pt.png; at
@@ -4666,6 +4683,16 @@ impl PartStudioView {
         in_midpoint_window(mid, p.floor(), if lit { 8.5 } else { 7.5 }).then_some(edge)
     }
 
+    /// Whether `vertex` is an end of `edge`.
+    fn vertex_ends_edge(&self, vertex: &Reference, edge: &Reference) -> bool {
+        self.display.bodies.iter().any(|b| {
+            let (Some(vi), Some(ei)) = (b.vertex_refs.iter().position(|v| v == vertex), b.edge_refs.iter().position(|e| e == edge)) else { return false };
+            let (Some(at), Some(line)) = (b.mesh.vertices.get(vi), b.mesh.edges.get(ei)) else { return false };
+            let at = glam::Vec3::from(*at);
+            [line.first(), line.last()].into_iter().flatten().any(|q| glam::Vec3::from(*q).distance(at) < 1e-6)
+        })
+    }
+
     /// An edge ending at `vertex` whose projected line (at least a pixel long) passes within `px` of the pointer `p`.
     fn vertex_edge_within(&self, vertex: &Reference, p: DVec2, px: f64, cx: &App) -> Option<Reference> {
         let body = self.display.bodies.iter().filter(|b| !b.hidden).find(|b| b.vertex_refs.contains(vertex))?;
@@ -4722,6 +4749,25 @@ impl PartStudioView {
             None => raw,
         };
         self.ui.midpoint_armed = if snap { edge } else if armed { raw_edge } else { None };
+        if target != self.hover {
+            let at = self.viewport.read(cx).pointer_position();
+            if self.ui.hover_set_at.is_none_or(|p| p.distance(at) > 1.0) {
+                self.ui.hover_left = self.hover.clone();
+                self.ui.hover_set_at = Some(at);
+            }
+        }
+        // Live2 hover-matrix-1211 (Measure, edge midpoint): the look is set on arrival and holds; the disc when the
+        // edge (or a vertex of it) was hovered where the pointer was before, else the edge's band and the dark marker.
+        if let Some(Reference::Implicit { on, inference: noshape_model::reference::Inference::Midpoint }) = &target
+            && target != self.hover
+        {
+            let from_edge = match &self.ui.hover_left {
+                Some(e @ Reference::Edge(_)) => e == &**on,
+                Some(v @ Reference::Vertex(_)) => self.vertex_ends_edge(v, on),
+                _ => false,
+            };
+            self.ui.midpoint_band = self.ui.measure_pinned && !from_edge;
+        }
         let changed = target != self.hover;
         if changed {
             noshape_render::perf::arm_frame_milestone(noshape_render::perf::HOVER_DRAWN);
