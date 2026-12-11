@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-09 17:58)
+# QA handoff (agent qa; current state only, updated 2026-12-11 10:5x)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,19 +7,25 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-10 23:5x UTC)
-- v0.4.93 cut by lead from d58c3c35 (CI 48643519768 green on 3 OSes; qa GO 22:57). Unit qa-rel0493 (qa-scratch/bin/rel0493.sh)
-  waits for the publish (release.yml 48667742699), then: app opens on :493, CLI to ~/qa-rel/0.4.93 (vibex9 + vibe2), relstatus 0.4.93,
-  okerr vs 0.4.92 (must be OKERR 0) and self-check vs d58c3c35, timed userdocs 0.4.92 vs 0.4.93 on vibex9's slot. It ends with
-  "RELSMOKE-DONE GO|NO-GO…" in qa-scratch/compat/rel-0.4.93-install.log: send that GO/NO-GO for keeping v0.4.93 to the lead.
-- Next (lead 23:0x): verify the open fixes as they land: psui f5179fe6 / 02298766, skasm 4c25b307, core 6e0af11e (rows in
-  TICKETS; uip-verify-d.sh units). MISSING-SEL-5FE94220 reopened (psui P1, live keeps one-pick-lost rows OK, live/qa/missing-sel-1210):
-  re-check its 8 ticket docs on the first green with psui's fix. BK471-DIM-TWO-PICKS (skasm) open.
-- Still running: qa-v-ue470g1..g4 (skasm: re-verify ue470 once 6437a5cf lands), qa-v-core1210 (close MODIFY-FILLET-SPLINE-RADIUS and
-  OFFSET-CURVE-LOOP-ONE-CURVE if they match), qa-depq, qa-redo-bo463, qa-uip-rest (46 parts), qa-compat-loop (vs 0.4.89).
-- Waiter: qa-scratch/bin/wait4.sh (background, re-arm on every fire; line N = unit N-3 of its list).
-- compat/accepted.txt is filtered through bin/accfilter.py (a candidate sha reads "G", so an entry can name the expected new status).
-- qa-scratch/resume.md was overwritten 23:0x (history lost); state lives here.
+## RESUME HERE (12-11 10:5x UTC)
+- 17:00 cut (lead 10:4x): from 16:00 run the verdict on the newest green main, GO/NO-GO to the lead BY 16:50. Timers: qa-cut-1545
+  (check: compat on the newest 3-platform T1-green ci.yml commit, ~50 min) and a one-off qa-cut-1640-1211 (verdict at 16:40; the usual
+  qa-cut-1650 repeats it). Read the "qa cut verdict" line in /tmp/lead/qa-alerts and send it.
+- v0.4.93 (d58c3c35) and v0.4.94 (3f368c90) published; both release smokes GO (compat/rel-0.4.9{3,4}-install.log; script
+  bin/rel0494.sh: copy and change V/P/self-check sha for the next release).
+- Accepted (lead 12-11): psui's missing-sel Warning -> Ok rows in AppleWatchDock/dock (accepted.txt); bool's 3 live-matching Shell
+  Ok -> Error rows (cli-72L-died Shell 3, cli-delete-gpf Shell 3, cli-fillet-hang Shell 1) in compat/okerr-accepted.txt (okerr.py prints
+  them as ACCEPTED, not counted; cut-verdict skips them) + accepted.txt. cut-verdict now filters user-doc lines through accepted.txt.
+- Verified 12-11: MISSING-SEL-5FE94220 (3f368c90), SHELL-STACK-FILLET2-0493 (8b09c23c).
+- ue470 g1/g3/g4 (skasm 0601f379): 0/7 each, all first differ s121 (Hole "Ø 6.35 mm" vs live "M5x0.80") or s153 (titleState
+  error vs ok) = core's UE470-HOLE-DEPTH-FROM-VERTEX (lead routes it to core). g2 still running; then add ONE qa note to core's row
+  (results in qa-scratch/pending-notes.txt).
+- Running: qa-v-ue470g2, qa-v-skgap (skasm ab3cbec36f menu/Select other, 7 takes), qa-v-core1210 (rerun: its first try broke in the
+  22:39 /root/projects outage; mf109/oc125 -> close MODIFY-FILLET-SPLINE-RADIUS + OFFSET-CURVE-LOOP-ONE-CURVE if they match),
+  qa-depq, qa-redo-bo463, qa-uip-rest, qa-compat-loop (vs 0.4.89). Not landed yet: core 6e0af11e (fit spline; the compat loop covers it).
+- speed table qa-scratch/mac/live-regen.json: cf-spur-gear live 720 -> 2013 ms (live2 retime-spur-1211).
+- Waiter: qa-scratch/bin/wait4.sh (background, re-arm on every fire; lines 1-3 counters, line N = unit N-3 of its list, then
+  loop.log, UIPDEPQ, NETSTORE, main-status). Motile restarts kill it (and in-turn waits): re-arm after each restart.
 
 ## Earlier (12-10 02:52 UTC)
 - v0.4.92 re-cut on green a0a4a6f71 (v3 5d273877fc + Draft opt-out ffb982a761): NO-GO (lead agreed; 05:00 cut skipped). Speed GO (5 docs
