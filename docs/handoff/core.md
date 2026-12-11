@@ -18,8 +18,8 @@ RESUME HERE (12-11 10:52): QUEUED 2f6f110d (pipe Cause 1: held-Coons sides by ow
  live runs that G2 side by its own parameter (the Bridging curve's) and our Bridging curve's parameter/shape differs.
  Probe job7 (systemd core-pipe-job7, out core-scratch/pipe/native7.out): base / rev / native / rev,native Bottom areas
  (NOSHAPE_TMP_REV reverses pipe's -x revolve copies, TMPDBG_NATIVE=1 all sides native). Read it first.
- (3) then the wave-washer ring (Next list).
- 2 commits): (1) 5062ecfc ISOCLINE: query_parts lists a closed composite's "members"; parity our_parts(t, composites)
+ (3) then the wave-washer ring (Next list). LOFT-MID-KNOT PARKED (lead). Older: e87052e0, e29ea19e landed (DR99 test,
+ FILL-CYLINDER, oc125 test). QUEUED 9ba2871a (core-dr, 2 commits): (1) 5062ecfc ISOCLINE: query_parts lists a closed composite's "members"; parity our_parts(t, composites)
  compares them where live's row has no composite. A/B 9 composite docs (binaries back to back, ~/tmp/core/run-*.log
  on vibex9): isocline 13/16 -> 15/16 (next: Tag 1 "Custom alignment points"), others unchanged, 344 -> 346/362.
  (2) MERGED-FACE HISTORY (psui, rv565-set-block s21): Bodies.merges (merge aliases, kept apart from other aliases:
