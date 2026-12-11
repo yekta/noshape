@@ -4,7 +4,7 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-11 12:1x UTC.
 
-## RESUME HERE (12-11 19:00 UTC): kh Fillet 3 foot fix QUEUED (e4bc1969, from worktree bool-f3; lead told)
+## RESUME HERE (12-11 19:15 UTC): kh Fillet 3 foot fix QUEUED (e4bc1969, worktree bool-f3); next: fuzz shells vs live (NEXT below)
 - All parity models A (main 44dd47e637) vs B: 190 docs each, 0 differing (f3all2.out). vibex9 leftovers and the
   local bool-p0 worktree removed (its probe prints in /root/bool-scratch/p0-probe.diff). vibe2 ~/agents/bool-f3
   target (11 GB) kept for the B-spline-pair probe; remove it after.
@@ -19,8 +19,10 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-11 12:1x UT
   14 B-spline x B-spline OCCT pairs, ~150 ms thread time each, no pair repeats across calls so no cache gains;
   boolean.rust.sections 160-190), split.ours 4 calls 210-220, bounding_box 43 calls 100-105, face_project_point
   130 calls 46-66. NOTE: the handoff's earlier "brep conversion 0.8 s" was the whole Boolean (conversion 2.5 ms).
-- NEXT on kh F3: probe the 14 B-spline pairs (lines found per pair; empty ones -> a cheaper apart proof than
-  IntTools), then split.ours. Still ~80x live: a real gap needs core's round-end redesign (DECISIONS 12-09, parked).
+- 19:10 B-spline pairs probed (/root/bool-scratch/f3-pairs-probe.diff, AHEADPAIR per OCCT pair): all touch (gap
+  <1e-16, the spring lines); 5 of 24 give nothing past the shared edge (<60 ms wall). split.ours 215 / boxes 100 each
+  under the 100 ms bar. kh F3 CLOSED for bool (lead told): the rest needs core's round-end redesign (DECISIONS 12-09).
+- After e4bc1969 lands: remove local worktree bool-f3 (vibe2 target already removed).
 - core 18:0x: britatap F1's balls leave revolved face 5 onto G1 bridge patches 8/9; core makes the balls switch
   support at borders (direct build, no op_boolean). Re-check britatap F1 + kh F1 when core says it landed.
 - Scripts (local /root/bool-scratch, copies in vibe2 + vibex9 ~/agents/bool-keep): f3b.sh <tag> (release ops build
@@ -54,7 +56,7 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-11 12:1x UT
 - 12-11 01:04 pdiff.out on main: first differences unchanged (fan-blade/gamma/wire-clip Boolean 2 = held P3s
   BOOL-FAN-OFFSET-SLIVER-EDGES, BOOL-GAMMA-2UM-ROUND-SNAP; curve-pattern CP1 0.016 mm3, not a Boolean). IN FLIGHT:
   unit bool-pdiff2 (pdiff2.sh: every differing feature) -> /root/bool-scratch/pdiff2.out, queued on vibex9's slot
-  since 01:06; pick the largest non-held Boolean/Shell diff from its "  DIFF" lines.
+  since 01:06. DONE 04:10: only the held P3s (fan-blade/gamma Boolean 2) + curve-pattern CP1 (not a Boolean).
 - PARITY DIFFS (core's run /root/core-scratch/pall-base.cmp; rerun on the current green first): fan-blade Boolean 2
   (56/139/84 vs live 56/143/88), gamma + wire-clip Boolean 2 (884/2406/1345 vs 2405/1344, 699568.9996 vs 699571.0
   mm3), curve-pattern Curve pattern 1 (0.016 mm3). cf-surface-pattern SP3 stays parked (nurbs x sphere = OCCT's).
