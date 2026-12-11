@@ -6719,7 +6719,10 @@ impl PartStudioView {
             && let icons = ed.snap_icons()
             && !icons.is_empty()
         {
-            let (dx, dy) = crate::sketch_mode::glyph_offset(icons.len());
+            // A point on a curve alone: live's 20 x 16 #A4B2BA badge at +19 / +24 from the pointer (live2 psui-q-1211 2b).
+            let on_curve = icons == ["on-curve"];
+            let (x, y) = if on_curve { (vp.pointer_position().x as f32, vp.pointer_position().y as f32) } else { (x, y) };
+            let (dx, dy) = if on_curve { (19.0, 24.0) } else { crate::sketch_mode::glyph_offset(icons.len()) };
             // Live (sketch/51, 52; part-studio/1032; feel/drift-1120 sk crops): the constraint icon in `#333` on a 20 px
             // box of 40 % white (unseen on the white plane), centred 30 px right of and below the pointer (at 18 px
             // our icons give live's 14 px horizontal bar and 16 px perpendicular base).
@@ -6730,7 +6733,10 @@ impl PartStudioView {
                     .left(px(x + dx))
                     .top(px(y + dy))
                     .gap_0p5()
-                    .children(icons.into_iter().map(|i| div().size(px(20.)).flex().items_center().justify_center().bg(gpui_kit::rgba_static(0xffffff66)).child(icon_px(i, 18.0, gpui_kit::rgb_static(0x333333)))))
+                    .children(icons.into_iter().map(|i| {
+                        let cell = div().w(px(20.)).bg(gpui_kit::rgba_static(0xffffff66)).flex().justify_center();
+                        if i == "on-curve" { cell.h(px(16.)).bg(gpui_kit::rgb_static(0xa4b2ba)).items_start().pt(px(3.)).child(on_curve_badge()) } else { cell.h(px(20.)).items_center().child(icon_px(i, 18.0, gpui_kit::rgb_static(0x333333))) }
+                    }))
                     .into_any_element(),
             );
         }
@@ -8504,4 +8510,12 @@ fn dimension_taken(ed: &mut SketchEditor, data: &SketchData, created: bool) {
         ed.selected_constraints.clear();
     }
     ed.open_next_value_box(data);
+}
+
+/// Live's point-on-curve badge glyph —■— (live2 psui-q-1211 2b): 14 x 4 px, a 4 x 2 bar each side 1 px from a 4 x 4
+/// square with a 2 x 2 core.
+fn on_curve_badge() -> gpui_kit::Div {
+    let bar = || div().w(px(4.)).h(px(2.)).bg(gpui_kit::rgb_static(0x6c7377));
+    let square = div().size(px(4.)).flex().items_center().justify_center().bg(gpui_kit::rgb_static(0x5b5f61)).child(div().size(px(2.)).bg(gpui_kit::rgb_static(0x353536)));
+    h_flex().debug_selector(|| "on-curve-glyph".into()).h(px(4.)).items_center().gap(px(1.)).child(bar()).child(square).child(bar())
 }

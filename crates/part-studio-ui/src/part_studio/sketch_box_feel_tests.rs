@@ -522,3 +522,29 @@ fn a_click_on_a_used_lines_middle_selects_the_line_not_its_use_glyph(cx: &mut Te
     assert_eq!(press(cx, Modifiers::default()), vec![line.0], "the used line selected");
     assert_eq!(press(cx, Modifiers { shift: true, ..Default::default() }), Vec::<u32>::new(), "Shift+click takes it out");
 }
+
+/// Live2 psui-q-1211 (2b): Rectangle hovering a sketch line shows the point-on-curve badge: a 20 x 16 box at +19..+38,
+/// +24..+39 from the pointer, its —■— glyph 14 x 4 at +22..+35, +27..+30.
+#[gpui::test]
+fn rectangle_on_a_line_shows_lives_point_on_curve_badge(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "on-curve-badge", Tool::CornerRect);
+    cx.update_window(window, |_, _, cx| view.update(cx, |v, cx| v.with_sketch(cx, |_, data| { data.sketch.add_line(DVec2::new(-30., 8.) * 1e-3, DVec2::new(30., 8.) * 1e-3); }))).unwrap();
+    draw(cx, window);
+    let target = on_screen(cx, &view, DVec2::new(-15., 8.) * 1e-3).round();
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        let vp = v.viewport.clone();
+        vp.update(cx, |vp, _| vp.place_pointer(target));
+        v.on_viewport_event(&vp, &ViewportEvent::PointerMove { position: target, modifiers: Modifiers::default() }, w, cx);
+        v.on_viewport_event(&vp, &ViewportEvent::Hover(None), w, cx);
+    }))
+    .unwrap();
+    draw(cx, window);
+    let icons = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().snap_icons());
+    assert_eq!(icons, vec!["on-curve"], "on the line");
+    let at = Pointer::new(cx, window, &view).window_point(cx, target);
+    let b = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("snap-glyphs").expect("the badge drawn");
+    let rel = |p: gpui_kit::Point<gpui_kit::Pixels>| (f32::from(p.x - at.x).round(), f32::from(p.y - at.y).round());
+    assert_eq!((rel(b.origin), (f32::from(b.size.width), f32::from(b.size.height))), ((19.0, 24.0), (20.0, 16.0)), "the badge's box from the pointer, live2's");
+    let g = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("on-curve-glyph").expect("the —■— glyph");
+    assert_eq!((rel(g.origin), (f32::from(g.size.width), f32::from(g.size.height))), ((22.0, 27.0), (14.0, 4.0)), "the glyph from the pointer, live2's");
+}

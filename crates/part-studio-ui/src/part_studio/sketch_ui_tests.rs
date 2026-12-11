@@ -11270,7 +11270,7 @@ fn a_square_to_the_last_segment_crossing_a_lit_model_edge_takes_and_shows_both(c
         })
     })
     .unwrap();
-    assert_eq!(icons, vec!["perpendicular", "coincident"], "both glyphs by the pointer");
+    assert_eq!(icons, vec!["perpendicular", "on-curve"], "both glyphs by the pointer");
     cx.update_window(window, |_, w, cx| {
         view.update(cx, |v, cx| {
             let vp = v.viewport.clone();

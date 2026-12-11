@@ -1624,7 +1624,8 @@ pub const MIRROR_ENTITIES_PROMPT: &str = "Select entities to be mirrored.";
 /// Icon shown next to the cursor for an inference.
 pub fn inference_icon(k: InferenceKind) -> &'static str {
     match k {
-        InferenceKind::Endpoint | InferenceKind::Quadrant | InferenceKind::OnCurve | InferenceKind::AlignBoth => "coincident",
+        InferenceKind::Endpoint | InferenceKind::Quadrant | InferenceKind::AlignBoth => "coincident",
+        InferenceKind::OnCurve => "on-curve",
         InferenceKind::Midpoint => "midpoint",
         InferenceKind::Center => "concentric",
         InferenceKind::AlignHorizontal | InferenceKind::Horizontal => "horizontal",
@@ -1638,7 +1639,8 @@ pub fn inference_icon(k: InferenceKind) -> &'static str {
 /// The glyph of a constraint an inference creates.
 fn auto_icon(c: &AutoConstraint) -> &'static str {
     match c {
-        AutoConstraint::CoincidentPoint(_) | AutoConstraint::OnCurve(_) | AutoConstraint::QuadrantOf(..) => "coincident",
+        AutoConstraint::CoincidentPoint(_) | AutoConstraint::QuadrantOf(..) => "coincident",
+        AutoConstraint::OnCurve(_) => "on-curve",
         AutoConstraint::MidpointOf(_) => "midpoint",
         AutoConstraint::HorizontalWith(_) | AutoConstraint::HorizontalLine => "horizontal",
         AutoConstraint::VerticalWith(_) | AutoConstraint::VerticalLine => "vertical",
@@ -1661,7 +1663,7 @@ pub fn glyph_offset(n: usize) -> (f32, f32) {
 /// an inference creating nothing shows its kind's.
 pub fn inference_icons(inf: &Inference, on_model_edge: bool) -> Vec<&'static str> {
     let mut icons: Vec<&'static str> = Vec::new();
-    for i in inf.constraints.iter().map(auto_icon).chain(on_model_edge.then_some("coincident")) {
+    for i in inf.constraints.iter().map(auto_icon).chain(on_model_edge.then_some("on-curve")) {
         if !icons.contains(&i) {
             icons.push(i);
         }
@@ -2534,9 +2536,14 @@ impl SketchEditor {
     /// coincident glyph under the pointer during the drag, "feel (sketch)" (3)).
     pub fn snap_icons(&self) -> Vec<&'static str> {
         if self.dragged_point().is_some() {
-            let drop = self.drag_snap.map(|(_, _, d)| d).or(self.drag_external.as_ref().map(|s| if matches!(s, ExternalSnap::Edge { midpoint: true, .. }) { Drop::Midpoint } else { Drop::OnCurve }));
+            let drop = self.drag_snap.map(|(_, _, d)| d).or(self.drag_external.as_ref().map(|s| match s {
+                ExternalSnap::Edge { midpoint: true, .. } => Drop::Midpoint,
+                ExternalSnap::Edge { .. } => Drop::OnCurve,
+                ExternalSnap::Vertex { .. } | ExternalSnap::Centre { .. } => Drop::Merge,
+            }));
             return match drop {
-                Some(Drop::Merge | Drop::OnCurve) => vec!["coincident"],
+                Some(Drop::Merge) => vec!["coincident"],
+                Some(Drop::OnCurve) => vec!["on-curve"],
                 Some(Drop::Midpoint) => vec!["midpoint"],
                 Some(Drop::Level(true)) => vec!["horizontal"],
                 Some(Drop::Level(false)) => vec!["vertical"],
@@ -13829,14 +13836,14 @@ mod tests {
         let (l, e) = (EntityId(3), EntityId(4));
         let inf = |kind, constraints: Vec<AutoConstraint>| Inference { kind, position: DVec2::ZERO, entity: None, reference: None, constraints, distance: 0.0, priority: 1 };
         let both = inf(InferenceKind::Perpendicular, vec![AutoConstraint::PerpendicularTo(l), AutoConstraint::OnCurve(e)]);
-        assert_eq!(inference_icons(&both, false), vec!["perpendicular", "coincident"]);
-        assert_eq!(inference_icons(&both, true), vec!["perpendicular", "coincident"], "one coincident");
+        assert_eq!(inference_icons(&both, false), vec!["perpendicular", "on-curve"]);
+        assert_eq!(inference_icons(&both, true), vec!["perpendicular", "on-curve"], "one on-curve");
         let square = inf(InferenceKind::Perpendicular, vec![AutoConstraint::PerpendicularTo(l)]);
         assert_eq!(inference_icons(&square, false), vec!["perpendicular"]);
-        assert_eq!(inference_icons(&square, true), vec!["perpendicular", "coincident"], "onto a lit model edge");
+        assert_eq!(inference_icons(&square, true), vec!["perpendicular", "on-curve"], "onto a lit model edge");
         let aligned = inf(InferenceKind::AlignBoth, vec![AutoConstraint::HorizontalWith(l), AutoConstraint::VerticalWith(e)]);
         assert_eq!(inference_icons(&aligned, false), vec!["horizontal", "vertical"]);
-        assert_eq!(inference_icons(&inf(InferenceKind::OnCurve, vec![]), true), vec!["coincident"], "a model edge alone");
+        assert_eq!(inference_icons(&inf(InferenceKind::OnCurve, vec![]), true), vec!["on-curve"], "a model edge alone");
         assert_eq!(inference_icons(&inf(InferenceKind::Midpoint, vec![]), false), vec!["midpoint"]);
         assert_eq!((glyph_offset(1), glyph_offset(2)), ((20.0, 20.0), (15.0, 25.0)), "live2's crops");
     }
@@ -18205,16 +18212,16 @@ mod tests {
         assert_eq!(cursor_points(&ed, &d), 1, "the point at the pointer, no snap");
     }
 
-    /// Live2 psui-q-1211 (2): Rectangle and Circle, idle, hovering a sketch line off its midpoint show the coincident
-    /// glyph by the pointer (live's grey badge); over the bare face none.
+    /// Live2 psui-q-1211 (2, 2b): Rectangle and Circle, idle, hovering a sketch line off its midpoint show the
+    /// point-on-curve badge (—■—) by the pointer; over the bare face none.
     #[test]
-    fn rectangle_and_circle_hovering_a_line_show_the_coincident_glyph() {
+    fn rectangle_and_circle_hovering_a_line_show_the_on_curve_badge() {
         let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
         for tool in [Tool::CornerRect, Tool::Circle] {
             let (mut ed, mut d) = editor(tool);
             d.sketch.add_line(mm(6.0, 8.0), mm(16.0, 8.0));
             ed.pointer_move(&mut d, mm(9.0, 8.0), false, false);
-            assert_eq!(ed.snap_icons(), vec!["coincident"], "{tool:?} on the line");
+            assert_eq!(ed.snap_icons(), vec!["on-curve"], "{tool:?} on the line: live's —■— badge (live2 psui-q-1211 2b)");
             ed.pointer_move(&mut d, mm(9.0, 20.0), false, false);
             assert!(ed.snap_icons().is_empty(), "{tool:?} off it: {:?}", ed.snap_icons());
         }
