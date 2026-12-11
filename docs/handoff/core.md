@@ -1,5 +1,10 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-11 05:22): LOFT-MID-KNOT (Next). PIPE G2 QUEUED 2c520801 (pole-row rule). UE470 s153 routed to psui (Fillet edge pick, not core). Older: e87052e0, e29ea19e landed (DR99 test, FILL-CYLINDER, oc125 test). QUEUED 9ba2871a (core-dr,
+RESUME HERE (12-11 05:48): (1) pipe Cause 1 NOT landable as is (below); (2) Bridging curve - Top revolve copy direction: pipe's Body revolve has oppositeDirection TRUE; live2 recording live/core/revolve-copy-dirs-flip-1211 (REQUESTS core 12-11 05:27); then reverse the copies in revolve.rs as live does with the flip, A/B, land. PIPE CAUSE 1 A/B (12-11 05:48, core-pipe worktree, UNCOMMITTED: env TMPDBG_NATIVE in HeldSide::locate/d1 = sides by the
+ curve's own parameter per edge (t0 still by length) + the regen_profile probe applied; scripts .native.sh, job4.sh, out
+ core-scratch/pipe/native.out): pipe Top 539.86 -> 538.15 (live 536.16), Bottom 629.52 -> 629.28 (live 616.74), but 188 ->
+ 187/223: manualblend Boundary surface 1 splits (6 parts / 2 faces vs live 5 / 3), bridging 17443 -> 17404 (live 17559),
+ intro-fill -0.3 mm2. Next: find which sides live runs natively (manualblend's / bridging's sides vs pipe's), not all.
+ PIPE G2 QUEUED 2c520801. LOFT-MID-KNOT PARKED (lead). UE470 s153 -> psui. Older: e87052e0, e29ea19e landed (DR99 test, FILL-CYLINDER, oc125 test). QUEUED 9ba2871a (core-dr,
  2 commits): (1) 5062ecfc ISOCLINE: query_parts lists a closed composite's "members"; parity our_parts(t, composites)
  compares them where live's row has no composite. A/B 9 composite docs (binaries back to back, ~/tmp/core/run-*.log
  on vibex9): isocline 13/16 -> 15/16 (next: Tag 1 "Custom alignment points"), others unchanged, 344 -> 346/362.
@@ -255,6 +260,7 @@ LOFT-T2P decoded so far (py: core-scratch/py/t2psurf.py, t2pfield.py; live/core/
 - **c2-hunting-knife f24:** live's lines disagree (16-23 LINE, 24 OTHER); refetch 15-24 asked (REQUESTS 11-15 00:45).
 
 ## Next, in order
+- LOFT-MID-KNOT PARKED (lead 12-11 05:2x: one doc, 0.011 in a knot, data contradict). Also failed: k6 ruled-band area / mean perimeter, k7 seam/mean/centre blends (no common weight), k8 symmetric nearest / RMS / Hausdorff. Stand-in if ever needed: the first common vertex's chord (surf-intro-simple Loft 1: 0.666362 vs live 0.666253; ours 0.6549).
 - LOFT-MID-KNOT (lead 12-11 00:2x, live/core/loft-mid-knot-1210): live's middle v knot of a 3-profile loft. A/B 0.630833 =
   chord of the seam points; C 0.642508, D 0.622682, D15 0.623301 fit NO tried rule (core-scratch/loftknot/k.py, k2.py: chord
   sums by angle / along live's own u, control-polygon sums/means/RMS/max, power means, centres, nearest-point gaps). C equals
