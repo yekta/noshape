@@ -32,39 +32,34 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE 12-11 05:20 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
-QUEUED cf3e8190 (worktree psui, 5 commits after a clean rebase; 727a9560 failed on a conflict with skasm e663bb51,
-the first 4 commits landed as 967e423c): hover-gaps tests, pause out, Rectangle/Circle glyph test, sketch no-tool hover
-test, msa436 fixes (Measure drops instances, menu passes a typed key on, connector relates its folder). On landing:
-tell the lead (checkbox_labels can use Esc again); rerun hd569, hd579 x4, dc574, hs543-dblclick-edge, msa436.
-QUEUE (lead 05:18): UE470 s153 (high), cp227, badge, Max dist ties, routing "Table".
-IN WORKTREE psui (uncommitted, untested; run /root/psui-scratch/badge-test.sh on the Mac: scene, part-studio-ui, model-core):
-- Badge (live2 psui-q-1211 2b): snap glyph "on-curve" for OnCurve inference/constraint, a model edge and Drop::OnCurve
-  (model vertex/centre drags keep "coincident"); sketch.rs draws it with divs (`on_curve_badge`: bars 4x2 #6C7377, 1 px
-  gaps, square 4x4 #5B5F61 core 2x2 #353536) in a 20x16 box at +19/+24 (single badge only; other glyphs unchanged).
-  Tests: sketch_box_feel_tests rectangle_on_a_line_shows_lives_point_on_curve_badge; scene tests updated. Midpoint: live2
-  saw —■— there too, ours keeps "midpoint" (earlier captures): flagged to the lead, not changed.
-- Max dist ties (measure.rs max_row): two faces run from the larger face to the smaller, least dz, greatest dy, least
-  dx: fits msp372 type-swap/reclick and msa436 facing/cyl-cyl (the old rule failed reclick). Test
-  two_faces_max_dist_ties_take_lives_pair (model-core measure::).
-- cp227: fields_feel_tests a_pattern_dragged_past_zero_leaves_a_tabbed_toggle_focused FAILS before its focus check:
-  no manipulator at the copy's centre (35,15,30) in the test (the drag doesn't change params). Diagnostic assert prints
-  angle/count and viewport.manipulators. Suspect for the real bug: mod.rs on_viewport_event press sets keyboard_left
-  (not in cp227-debug.patch) and std_manip_end -> focus_field_selected(primary).
+## RESUME HERE 12-11 05:40 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
+QUEUED 8c6a511f (worktree psui, 8 commits, carries cf3e8190): hover-gaps tests, pause out, glyph/no-tool hover tests,
+msa436 fixes (Measure drops instances, menu passes a typed key on, connector relates its folder); c2f51098 —■— badge
+(snap "on-curve" for OnCurve inference/constraint, model edge, Drop::OnCurve; 20x16 #A4B2BA box at +19/+24 from the
+viewport pointer, sketch.rs `on_curve_badge`); 7b3563d3 Max dist ties (measure.rs max_row: faces larger -> smaller,
+least dz, greatest dy, least dx; test two_faces_max_dist_ties_take_lives_pair); c8bf68ec tests (cp227 box keeps the
+tabbed toggle's focus; tile + dimension label hover alike under a selection or tool). All tested on the Mac.
+On landing: tell the lead (checkbox_labels can use Esc again); rerun hd569, hd579 x4, dc574, hs543-dblclick-edge, msa436.
+QUEUE (lead 05:3x): UE470 s153 (high), cp227, (badge, Max dist: queued), sketch hover x selection (scored: all = ,
+see below), routing "Table".
 UE470 s153: debug replay (unit psui-ue470-dbg, worktree psui-dbg at 727a9560 + DBG eprintln in the Click branch: raw
-pick and final target, own_pick, hidden) on vibex9 via slot; log /root/psui-scratch/replay-ue470.log, app stderr in
-vibex9 ~/tmp/psui/d120-ue470 (NOSHAPE_UIP_LOGS). Suspect: the end-on corner pick hits the Fillet preview's own geometry
-(own_pick) or a vertex.
-Routing "Table": std's own name (routingCurve.fs:239, TableData); asked live2 (REQUESTS 05:09) what live draws.
-msa436 left: cyl-cyl s7 / face-face-facing s7 = Max dist ties (live picks the least tied component; measure.rs max_row
-fits "faces: greatest" from msp372: two live sources disagree, ask before changing); edge-edge-parallel s3: our click
-at live's pixel (1291,720) on Part 2's edge (60,10,10) selects nothing (live JKt): needs a run with a pick log.
-Badge: ours draws the Coincident constraint icon in the 40%-white box; live —■— (REQUESTS 04:42 asks live2 for its pixel
-map); draw it once answered (sketch.rs ~6700 snap-glyphs, a new icon for snap "coincident").
-Field labels: all state (lead: live2 adds `remembered` seeds to 3 retakes); replay fields-*@main once 6f732cec lands.
-cp227 (done 04:40, 35/39; s31 focus live field / ours none): DBG shows `keyboard_left` already true in every
-update_focus none-branch from s28 on (aq entities then axis, dialog_focused=true) and no instrumented setter fired
-before; find the setter not in cp227-debug.patch (or the initial value) and clear it on the field click.
+pick and final target, own_pick, hidden; plus a "DBG box" line at the box focus restore for cp227, added after the
+unit synced: next run) on vibex9 via slot; log /root/psui-scratch/replay-ue470.log, app stderr in vibex9
+~/tmp/psui/d120-ue470 (NOSHAPE_UIP_LOGS). Suspect: the end-on corner pick hits the Fillet preview (own_pick) or a vertex.
+cp227 s31 (live field focus / ours none): the drag at s27 is a BOX (patterns have no manipulator; live: no drag from the
+copy changes anything). The box restore (mod.rs "decided after it", on main since 12-09) restores keyboard_left/focus
+only if selection and params are unchanged: the GPUI test passes, so the replay differs (box picks something? focus
+none before?). Replay cp227-drag-past-zero with psui-dbg's "DBG box" line.
+Sketch hover x selection (live2 sketch-feel-1211, lead item 5): selected+hovered keeps the selected look
+(sk_hovering_whats_selected_changes_nothing), a tool clears the selection (scene choosing_a_drawing_tool_clears_the_selection),
+label takes no hover with Line (a_dimension_label_takes_no_hover_with_line_or_dimension_on), tile #FCDA7F + label under a
+selection / Line tool (new test): all =. Midpoint badge: live2 saw —■— at a line's midpoint too, ours keeps "midpoint":
+flagged to the lead, not changed.
+Routing "Table" (live2 05:3x): live draws label "Table" over a 194x49 picker "Select CSV file…": ours (fs_reference.rs,
+label 22 px + 27 px box) already does; only the width is unchecked (live 194 at dialog x+23).
+msa436 left: edge-edge-parallel s3: our click at live's pixel (1291,720) on Part 2's edge (60,10,10) selects nothing
+(live JKt): needs a run with a pick log.
+Field labels: all state; replay fields-*@main once the seeds land.
 REPLAYS: dep1 (unit psui-dfm-replay2) waits for the vibex9 slot; tick DEPTH-0625-VARIABLE-DIALOG-OK / -TABLE-CELLS.
 Open: skasm owns the sketch-hover takes (walk f5ec7353); core owns rv565-set-block s25 (MERGED-FACE-HISTORY row).
 
