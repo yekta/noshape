@@ -1106,7 +1106,7 @@ arrives along a 6 px-step walk; ours not scored yet):
 | Sketch, Line tool / no tool, model edge hovered | edge band #FFC685, the same with and without the tool | not scored | open |
 | Sketch, Line tool, the face being sketched on hovered | the face lights (#FFC685) | not scored | open |
 | Sketch, `r` pressed with a line selected | the selection is cleared when the tool starts | not scored | open |
-| Sketch, Rectangle / Circle tool, line / model edge / line midpoint hovered | the entity lit, plus a ~47×45 px grey (#A4B0B8 / #C0D4E0) element below-right of the pointer; no midpoint square for the Circle tool | not scored | open |
+| Sketch, Rectangle / Circle / Line tool (idle or drawing), line / model edge / line midpoint hovered | the entity lit, plus an inference badge that follows the pointer: a 20 × 15–16 px box, fill #A4B2BA, square corners, no border, at +19..+38 / +24..+39 px from the hotspot, drawn under the sketch line; inside, centred in x 3 px above its middle, a 14 × 4 px —■— (two 4 × 2 px bars #6C7377, 1 px gaps, a 4 × 4 square with a 2 × 2 #353536 core); on a line's endpoint the diagonal coincident mark instead; nothing over a bare face; the same pixels with every tool (live/psui/psui-q-1211 (2b)) | not scored | open |
 
 ## Captures 11-17 / 11-18 (audit: one row per feel finding)
 
