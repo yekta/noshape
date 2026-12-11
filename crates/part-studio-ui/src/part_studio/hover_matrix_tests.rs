@@ -4909,7 +4909,7 @@ fn lit_after_walk(cx: &mut TestAppContext, m: &Matrix, p: DVec2) -> Option<u64> 
         vcx.simulate_event(gpui_kit::MouseMoveEvent { position: at, pressed_button: None, modifiers: Modifiers::default() });
     }
     for t in (0..=800).step_by(10) {
-        if cx.update(|cx| m.view.read(cx).hover.is_some()) {
+        if cx.update(|cx| m.view.read(cx).hover.is_some() || m.view.read(cx).sketch.as_ref().is_some_and(|ed| ed.hover.is_some())) {
             return Some(t);
         }
         cx.update(|cx| m.pointer.vp.update(cx, |v, cx| v.request_frame(cx)));
@@ -4946,4 +4946,19 @@ fn a_picked_measures_hover_lights_as_quick_as_an_empty_ones(cx: &mut TestAppCont
     let measure_picked = lit_after_walk(cx, &m, other);
     let quick = |t: Option<u64>| t.is_some_and(|t| t <= 60);
     assert!(quick(plain) && quick(measure) && quick(measure_picked), "ms lit after arriving (Part Studio, Measure, Measure with an edge picked): {:?}", [plain, measure, measure_picked]);
+}
+
+/// Live2 psui-q-1211: with no tool a hover lights 65-157 ms after a fast move on live's page clock (the 270-300 ms of
+/// hover-time-1118 was CDP polling): a sketch with no tool lights as soon as the Part Studio does.
+#[gpui::test]
+fn a_sketch_with_no_tool_lights_a_hover_as_quick_as_the_part_studio(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let m = matrix_studio(cx, "hx-sketch-no-tool");
+    let edge = m.screen(cx, [12., 0., 20.]);
+    let plain = lit_after_walk(cx, &m, edge);
+    m.edit_sketch(cx);
+    let line = m.screen(cx, [72., 5., 0.]);
+    let sketch = lit_after_walk(cx, &m, line);
+    let quick = |t: Option<u64>| t.is_some_and(|t| t <= 60);
+    assert!(quick(plain) && quick(sketch), "ms lit after arriving (Part Studio, a sketch with no tool): {:?}", [plain, sketch]);
 }
