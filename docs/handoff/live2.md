@@ -4,42 +4,14 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NEXT (state 15:44 UTC 12-11; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
-00000. lead 14:0x-15:4x, state 15:44 UTC 12-11:
-   DONE: bool declines timed (live/bool/declines-1211/LIVE.md). Hover x selection batches/sketch/inference/hover-gaps at 3
-   takes (landed 14289e0bf4, a378ce0a69). Measure midpoint RULE found (16 takes, l24/hx1211/js/mid6.js, mid6c.js):
-   disc when the edge is already hovered before the pointer reaches the midpoint, band+marker when the hover first resolves
-   on the midpoint; offset/direction/dwell don't decide it. Written: live/psui/hover-matrix-1211/index.md (last sections) +
-   midpoint/. Lead told (psui was at 202k: lead forwards). hover-combined-1125 ALL 7 groups at 3 takes (r2 = r3 to the pixel,
-   = 11-25 look; FT at 11-25's px distance (12,3.6,10) matches; 2 plain-hover point discs noted, not scored). Kits:
-   l24/hm1211/gen_hc.py, gen_hc67.py (sketch is "Sketch 2", extrude "Extrude 2": block start has Extrude 1).
-   RUNNING lane 4 (tab .tab4): unit live2-acchain2 = l24/kit/acchain.sh: new scratch doc via kit/setup-ac2.js ("live l24
-   hm-ac2", docs.json hm), then kit/ac{0,1b,3,5,6,7b,7c}-{r2,r3}.b.js (acl-r2/r3.js) -> live/psui/asm-hover-combined-1126/
-   raw-r2/, raw-r3/ (same camera + screen points as 11-26). Analyse: python3 raw/acan.py raw-r2/ <run> per run, compare an-*.json
-   with raw/an-*.json. THEN unit live2-hlchain (kit/hlchain.sh): kit/hlsetup.b.js (11-22 geometry: 40x30x20, cyl r8 (60,15)
-   h15, plate 80..100x0..20 h10; asm instances) + kit/hl-r2.js / hl-r3.js (psui/hover-list-1122/hl2.js asm mode with cam.js
-   + SC shim) -> /root/live2-scratch/hl2-r2/asm/, hl2-r3/asm/; compare with live/asm/hover-list-1122/cells.json (hlpost.py).
-   Monitor pattern: ^(hc67|acchain|hlchain|dfchain)|DONE L|Error|Traceback|rc=[1-9] on rt/run.log.
-   AFTER: delete the scratch doc (kit/docdel.js), rename docs.json -> docs-hm-ac2-deleted.json.
-   STATE 16:07: asm-hover-combined-1126 at 3 takes: r2 and r3 = 11-26 on all 44 cells (bash l24/kit/accmp.sh r2|r3).
-   hover-list running: unit live2-hlchain3 (kit/hlchain.sh; hl-r2/r3.js: body in a block (r.mjs predefines OUT), opens the
-   doc's first ASSEMBLY directly and skips hl2's "Assembly 1" tab click (the template copy has two such tabs; hl2-r2's first run
-   landed in the Part Studio: invalid). Check cells.json rows0 starts "Assembly 1, Origin, Part 1 <1>" before comparing.
-   hover-list r2 DONE: hlpost copy /root/live2-scratch/hl2-r2/hlpost.py asm -> live/asm/hover-list-1122/take-r2/cells.json:
-   18/18 cells same row bg + viewport/list colours as 11-22 (a04 e5a322 vs e5a222); a06/a10 (selected row hovered) change
-   104 px #616467 vs 324 px #333333 (the row tooltip only). r3 DONE = r2 (take-r3/). ALL KITS AT 3 TAKES, lead told (16:1x).
-   take-r3/) and compare. Then delete scratch docs (kit/docdel.js for docs.json hm; adrag-r2/r3 doc.json D), feel-doc take
-   counts (hover-combined 1125 all groups, asm-hover-combined 1126, hover-list 1122, drag-feel 1122 -> 3 takes), report lead.
-   drag-feel-1122: kit /root/live2-scratch/adrag-r2, adrag-r3 (new docs "live asm drag r2/r3" by mk.body.js; DELETE both
-   after; ids in adrag-*/doc.json). grab.json = 11-22 drags.json grab points. r3 -> live/asm/drag-feel-1122/take-r3/: Free
-   (219,-158) and fixed BaseR (0,0) = 11-22; Arm close (30,-37 vs 24,-26); Slider (40,-35) vs 11-22 (-2,-155), NCC 0.61 (tracking
-   lost at step 2). r2's first drag2 ran on r3's page (drag2 doesn't navigate): invalid. Redo running: unit live2-dfr2
-   (drag.mjs + drag2.mjs + track.py/lag2.py in adrag-r2 -> take-r2/); compare final part_offset per part with 11-22 track.json.
-   Move calls ~170 ms vs ~310 ms on 11-22 (load): compare behaviour, not ms.
-   DRAG RESULT (r2 redo done): Free, BaseR, Arm as 11-22 in both takes. Slider slides vertically in both, as on 11-22 (frames (0,-39)
-   ... (0,-157) vs 11-22 (-1,-38) ... (-2,-155)); the final (40,-35) is NCC locking onto another region (ncc 0.61-0.77), not motion.
-   adrag-r2/out also holds the invalid first drag2 frames (mixed in): clear them by exact name and rerun track.py before quoting ms.
-   Then take counts into docs/parity/interaction-feel.md (docs-only land), index rows, report to the lead (<=5 lines).
+## NEXT (state 16:2x UTC 12-11; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
+00000. lead 16:2x: NEW TASK: 6 everyday sketch flows with no ui-parity seed yet, recorded in live as seeds in qa's format
+   (every step screenshot + state); then tell qa + skasm (ids from roster.md) where they are. Candidates: sketch fillet on a
+   rectangle corner + radius drag; trim then extend; offset a closed loop + edit distance; Use edges + a dimension to them;
+   driven dimension double-click edit; slot or polygon with constraints + undo/redo mid-flow. Check existing seed names first.
+   DONE before it: all hover kits at 3 takes (interaction-feel 1764a953a9); scratch docs hm-ac2, asm drag r2/r3 deleted;
+   REQUESTS: 6 answered rows marked Done 16:18; queue otherwise empty. Midpoint rule: live/psui/hover-matrix-1211/index.md.
+
 000000. QUEUE (lead 03:5x), state 04:42:
    (0) BK471-DIM-PLACE WITHDRAWN by skasm (fixed on main); units stopped; partial table live/skasm/dim-place-region-1211 + REQUESTS Done.
    (1) psui answers DONE + reported (live/psui/psui-q-1211). Seeds DONE: 41 fields-* remembered seeds committed 08a8bb6d7b, queued.
