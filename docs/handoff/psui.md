@@ -32,27 +32,26 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE 12-10 23:51 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
-QUEUED 2bd4cc3a (worktree psui, 4 commits, folds 4b7e7447): hover light s25 + fx fixes + MISSING-SEL + cb351ce7
-(moved face reads its creator s21; Face blend attach error marks side1+side2 s77; graphics-menu STL seed s40).
-QUEUED 5edd82af on it: rv565-set-sketch s59 sketch fillet: corner_click (scene sketch_mode.rs) took Sketch 1's
-projected point under Sketch 2's corner (created first) -> "Cannot add sketch fillet."; corner_at now gives a point
-no two curves meet at to the corner at the same spot. Tests: scene a_fillet_on_a_corner_over_a_reference_point_*,
-GPUI a_fillet_on_a_corner_drawn_onto_another_sketchs_point_is_picked (fixture rv565-sketch1.json = the take's Sketch 1).
-NEXT (lead 23:5x, while replays wait for vibex9; check each row still differs on main first, close fixed ones):
-- P1 DRAG-FOCUS-224-232: after a manipulator drag live focuses the dragged field, ours none.
-- P1 ASM-MEASURE-436: Max/Min dist rows, edge chips.
-- The two DEPTH-0625 Variable rows.
-- dc574-dbl-selected-unselected s6: ours keeps Area 1200 readout after a dblclick deselects (live null). Read ours
-  from vibex9 ~/tmp/psui/d120-dc574 (replay-dc574.log) when it ends; readout built in menus.rs selection_readout.
-- After 2bd4cc3a lands: rerun hd579 x4 (the running dc574 unit built main 23:17 without the s25 hover light).
+## RESUME HERE 12-11 00:07 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
+QUEUED (worktree psui, one stack): 2bd4cc3a (hover light s25, fx fixes, MISSING-SEL, moved-face label s21, Face blend
+attach error s77, graphics-menu STL seed s40) + 5edd82af (rv565-set-sketch s59 sketch fillet: corner_at in scene
+sketch_mode.rs gives a projected point's click to the corner on it) + ASM-MEASURE-436 instance-row s4 (assembly probe
+picks in click order, assembly_ui_state.rs; test an_instance_row_then_a_face_read_in_click_order).
+REPLAYS (local units, vibex9 slot): psui-hd569-replay running (replay-hd569.log), then psui-dfm-replay = dragf, msa,
+dep1 on main (replay-dfm.log). On results:
+- DRAG-FOCUS-224-232: main focuses the field on every drag end (manipulators.rs end_manip_drag, std_manip_end); the
+  12-09 dragf replay was empty (0/0). Close the row or fix what dragf still shows.
+- ASM-MEASURE-436: left were Max dist sign ties (live arbitrary) + instance-row s4 (fixed); close per msa.
+- DEPTH-0625-VARIABLE-DIALOG-OK / -VARIABLE-TABLE-CELLS: vd469 matched 12-09; vt469's two diffs fixed f8f46967.
+  Tick both if dep1 matches.
+- dc574 replay 00:00: 4/5 (hd579 x4 match, s6 fixed). New dc574-dbl-selected-unselected s21: edge dblclick after a face
+  dblclick + Escape unlights all in live, ours keeps both lit. Asked live2 (REQUESTS 12-11 00:07, dblclick-toggle-1211).
+- After 2bd4cc3a lands: rerun hd579 x4 once more (they matched on 23:17 main, before the s25 hover light).
 Asked live2 (REQUESTS, don't dig live yourself): face-selected-empty s14 re-click after Export DXF (23:14,
   live/psui/dxf-reclick-1210/); DXF ARC 0-180 inserted as circle? (23:23, sketch-insert-dxf-select-row s13,
   dxf-arc-1210/); Escape and Show dimensions (23:25, vertex-menu-dialog-rows s15, showdims-esc-1210/: ours hides on
   Esc -> rows unlit, mod.rs hide_dimensions in the Escape chain).
 TICKETS DXF row (insert picker, qa's to verify): the fx replay passed s7; s13 waits on live2's DXF arc answer.
-Units (local systemd): psui-dc574-replay2 (running: dc574 + hd579 x4 -> replay-dc574.log), then psui-hd569-replay
-  (live2 1e64d2f0 -> replay-hd569.log).
 Open: skasm owns the sketch-hover takes (walk f5ec7353); core owns rv565-set-block s25 (MERGED-FACE-HISTORY row).
 
 ## RESUME HERE 12-09 12:30 (Yekta thread; land.sh --status once; fix forward from worktree psui, branch psui-dg)
