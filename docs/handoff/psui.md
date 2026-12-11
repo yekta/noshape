@@ -32,26 +32,28 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE 12-11 00:07 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
-QUEUED (worktree psui, one stack): 2bd4cc3a (hover light s25, fx fixes, MISSING-SEL, moved-face label s21, Face blend
-attach error s77, graphics-menu STL seed s40) + 5edd82af (rv565-set-sketch s59 sketch fillet: corner_at in scene
-sketch_mode.rs gives a projected point's click to the corner on it) + ASM-MEASURE-436 instance-row s4 (assembly probe
-picks in click order, assembly_ui_state.rs; test an_instance_row_then_a_face_read_in_click_order).
-REPLAYS (local units, vibex9 slot): psui-hd569-replay running (replay-hd569.log), then psui-dfm-replay = dragf, msa,
-dep1 on main (replay-dfm.log). On results:
-- DRAG-FOCUS-224-232: main focuses the field on every drag end (manipulators.rs end_manip_drag, std_manip_end); the
-  12-09 dragf replay was empty (0/0). Close the row or fix what dragf still shows.
-- ASM-MEASURE-436: left were Max dist sign ties (live arbitrary) + instance-row s4 (fixed); close per msa.
-- DEPTH-0625-VARIABLE-DIALOG-OK / -VARIABLE-TABLE-CELLS: vd469 matched 12-09; vt469's two diffs fixed f8f46967.
-  Tick both if dep1 matches.
-- dc574 replay 00:00: 4/5 (hd579 x4 match, s6 fixed). New dc574-dbl-selected-unselected s21: edge dblclick after a face
-  dblclick + Escape unlights all in live, ours keeps both lit. Asked live2 (REQUESTS 12-11 00:07, dblclick-toggle-1211).
-- After 2bd4cc3a lands: rerun hd579 x4 once more (they matched on 23:17 main, before the s25 hover light).
+## RESUME HERE 12-11 01:34 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
+LANDED: hover light s25 (331007e2), fx fixes (057ddc24), MISSING-SEL (4406b37d).
+QUEUED (worktree psui): 859c113b = moved-face label s21 / Face blend attach s77 / STL seed s40 + rv565-set-sketch s59
+fillet (corner_at, scene sketch_mode.rs) + ASM-MEASURE-436 instance-row s4 (assembly picks in click order) + Mass
+properties Face tab flashes "Face selections are not coplanar" (menus.rs render_measure_panel, ui.mass_not_coplanar_said;
+test mass_face_tab_flashes_faces_that_are_not_coplanar); dfc84cd3 = + UI scripts skip live2's `js` steps (app
+ui_script.rs "shot" | "js"). Lead rule 01:3x: new test wait loops end in an assert; use `waiting(t)` (sketch_ui_tests.rs)
+once the lead's HUNG change lands (he pings).
+REPLAYS (vibex9, local units; logs /root/psui-scratch/replay-<tag>.log, outputs ~/tmp/psui/d120-<tag>/ there):
+- dfm (dragf, msa, dep1 on main; unit psui-dfm-replay2): dragf 28/34. Left: cp227-drag-past-zero s31 (live keeps the
+  tabbed flip toggle's focus after a drag that changes nothing; ours none at release. Test
+  an_empty_drag_leaves_a_tabbed_toggle_focused (fields_feel_tests.rs) PASSES on main, so it doesn't reproduce: the
+  replay's press is likely on the angle arc (world 35,15,30), a no-change manip drag: look at end_manip_drag/arc_event);
+  mp410/mp412 x3 (fixed in 859c113b); lf360 Thin tab + tf399-x-drag-4 (live noise, 12-08). msa + dep1 still running:
+  close ASM-MEASURE-436 (ties live-arbitrary) / tick DEPTH-0625-VARIABLE-DIALOG-OK + -TABLE-CELLS if they match.
+- hd569 (main 01:19): 0/2, both "unknown step js" at s5: fixed in dfc84cd3; rerun hd569 after it lands.
+- dc574 s21 (edge dblclick after face dblclick + Escape: live unlights all, ours keeps both lit): live2 running
+  dblclick-toggle (a)-(e) 01:32 -> live/psui/dblclick-toggle-1211/.
+- After 859c113b lands: rerun hd579 x4.
 Asked live2 (REQUESTS, don't dig live yourself): face-selected-empty s14 re-click after Export DXF (23:14,
-  live/psui/dxf-reclick-1210/); DXF ARC 0-180 inserted as circle? (23:23, sketch-insert-dxf-select-row s13,
-  dxf-arc-1210/); Escape and Show dimensions (23:25, vertex-menu-dialog-rows s15, showdims-esc-1210/: ours hides on
-  Esc -> rows unlit, mod.rs hide_dimensions in the Escape chain).
-TICKETS DXF row (insert picker, qa's to verify): the fx replay passed s7; s13 waits on live2's DXF arc answer.
+  live/psui/dxf-reclick-1210/); DXF ARC 0-180 inserted as circle? (23:23, dxf-arc-1210/); Escape and Show dimensions
+  (23:25, vertex-menu-dialog-rows s15, showdims-esc-1210/).
 Open: skasm owns the sketch-hover takes (walk f5ec7353); core owns rv565-set-block s25 (MERGED-FACE-HISTORY row).
 
 ## RESUME HERE 12-09 12:30 (Yekta thread; land.sh --status once; fix forward from worktree psui, branch psui-dg)
