@@ -1304,7 +1304,10 @@ fn rolling_balls(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec)
 
 /// A round's rolling-ball tools and contact conics ([`rolling_ball_blend`]'s), made ahead (while OCCT tries the round),
 /// and the direct build by them when made before OCCT's try ended.
-pub struct BallTools(FResult<(Vec<Shape>, Vec<k::Conic>)>, Option<k::Result<k::OpResult>>);
+pub struct BallTools(FResult<BallSet>, Option<k::Result<k::OpResult>>);
+
+/// Rolling-ball tools, their contact conics, and each tool's chain edge and the faces its balls touch.
+type BallSet = (Vec<Shape>, Vec<k::Conic>, Vec<(usize, [usize; 2])>);
 
 /// [`rolling_ball_tools`]'s tools for `edges` of `shape` at radius `r`, then the direct build by them (c2-hunting-
 /// knife's Fillet 3: 25 ms after OCCT's 26 ms try, run beside it); given up once `stop` is set.
@@ -1314,7 +1317,8 @@ pub fn rolling_ball_tools(shape: &Shape, edges: &[usize], r: f64, stop: &std::sy
         let scale = shape.bounding_box(false).map(|b| b.diagonal()).unwrap_or(1.0).max(1e-9);
         let chain = chain_ordered(shape, edges, true)?;
         let tools = ball_tools(shape, &chain, &ef, &shape.faces(), (r, Section::Circular, false), scale, Some(stop))?;
-        Ok((tools, chain.iter().map(|c| shape.sub_shape(ShapeType::Edge, c.index)).collect::<Result<Vec<_>, _>>()))
+        let rims = tools.2.iter().map(|&(ci, _)| shape.sub_shape(ShapeType::Edge, chain[ci].index)).collect::<Result<Vec<_>, _>>();
+        Ok((tools, rims))
     })();
     match made {
         Ok((tools, Ok(rims))) if !stop.load(std::sync::atomic::Ordering::Relaxed) => {
@@ -1578,7 +1582,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
     // (The direct build by the ball tools, made with them.)
     let mut direct = None;
     if ball {
-        let (tools, contacts) = match made {
+        let (tools, contacts, of) = match made {
             Some(BallTools(made, made_direct)) => {
                 direct = made_direct;
                 made?
@@ -1593,10 +1597,10 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
         let on_supports: Vec<Vec<bool>> = tools
             .par_iter()
             .enumerate()
-            .map(|(ci, tool)| {
+            .map(|(ti, tool)| {
                 k::with_kernel_legacy(legacy.clone(), || {
-                    let fs = &ef[chain[ci].index];
-                    let supports = [&faces[fs[0] as usize], &faces[fs[1] as usize]];
+                    let [f0, f1] = of[ti].1;
+                    let supports = [&faces[f0], &faces[f1]];
                     tool.faces()
                         .iter()
                         .map(|f| match super::helpers_a::point_on_face(f) {
@@ -1608,7 +1612,8 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                 })
             })
             .collect();
-        for (ci, (tool, on)) in tools.into_iter().zip(on_supports).enumerate() {
+        for (ti, (tool, on)) in tools.into_iter().zip(on_supports).enumerate() {
+            let ci = of[ti].0;
             let ename = body.edges[chain[ci].index].clone();
             let blend = Arc::new(TopoName::face(feature, Role::Blend(ename.clone())));
             let generated = Arc::new(TopoName::face(feature, Role::Generated(ename)));
@@ -2579,6 +2584,19 @@ impl Support {
         }
     }
 
+    /// Whether the ball centred at `centre` touches it off its face: a free-form face's foot on its surface carried on
+    /// past the face's edges, another face's nearest point on its edge, not square under the centre.
+    fn off_face(&self, centre: DVec3) -> bool {
+        match self {
+            Support::Face(..) => self.foot(centre).is_ok_and(|(x, n)| (centre - x).normalize_or_zero().dot(n).abs() < 1.0 - 1e-10),
+            Support::Nurbs { face, last, .. } => {
+                let uv = *last.lock().unwrap_or_else(|e| e.into_inner());
+                uv.is_some_and(|uv| face.contains_uv(uv.x, uv.y, 0.0).is_ok_and(|inside| !inside))
+            }
+            _ => false,
+        }
+    }
+
     /// The point nearest `q` and the unit normal into the material there.
     fn foot(&self, q: DVec3) -> FResult<(DVec3, DVec3)> {
         Ok(match self {
@@ -2695,6 +2713,13 @@ fn ball_section_deep(c: DVec3, [t0, t1]: [DVec3; 2], sup: &[Support; 2], r: f64,
         p += step;
         if step.length() < r * 1e-13 {
             break;
+        }
+    }
+    // (On a plane support exactly: its side a line in it, the direct build's strip on that face; a ball run onto a
+    // free-form face beside its own left the point a hair off the plane, c2-surf-workshop-britatap's Fillet 1.)
+    for s in sup {
+        if let Support::Plane { o, n: m } = s {
+            p -= *m * (p - *o).dot(*m);
         }
     }
     let onto = |s: &Support, q: DVec3| settle(q, r * 1e-13, |x| Ok(in_plane(s.foot(x)?.0)));
@@ -3055,7 +3080,7 @@ fn tangency_ball(shape: &Shape, ef: &[Vec<u32>], [a, b]: [&BallEdge; 2], q: DVec
 /// (the straight edge's), so their tools meet exactly; at a free end the ball rolls on along its supports until it is
 /// off the part.
 /// (`stop`: given up when set, between balls and before each loft: tools made ahead that turn out not to be needed.)
-fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shape], (r, kind, at_middle): (f64, Section, bool), scale: f64, stop: Option<&std::sync::atomic::AtomicBool>) -> FResult<(Vec<Shape>, Vec<k::Conic>)> {
+fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shape], (r, kind, at_middle): (f64, Section, bool), scale: f64, stop: Option<&std::sync::atomic::AtomicBool>) -> FResult<BallSet> {
     let halt = || -> FResult<()> {
         match stop.is_some_and(|s| s.load(std::sync::atomic::Ordering::Relaxed)) {
             true => Err(fail("not needed")),
@@ -3197,8 +3222,14 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
     // good (a bad one declines the round before any loft).
     enum Ball {
         Tool(Shape),
-        Loft(Vec<Shape>, bool, Vec<DVec3>, usize, f64, [Option<(Vec<Shape>, Vec<DVec3>)>; 2]),
+        Loft(Vec<Shape>, bool, Vec<DVec3>, usize, f64, Box<Ends>, Runs),
     }
+    // (Where its balls roll onto faces beside the edge's own: the sections each support run ends at, and each section's faces.)
+    type Runs = (Vec<usize>, Vec<[usize; 2]>);
+    // (Past each mitred end: the sections the ball rolls on with, and their starts.)
+    type Ends = [Option<(Vec<Shape>, Vec<DVec3>)>; 2];
+    // (A ball rolled onto a face beside the edge: its supports, the face, its centre, its touch points.)
+    type Onto = ([Support; 2], usize, DVec3, [DVec3; 2]);
     let build = |c: &ChainEdge, e: &BallEdge, own: &[(usize, BallEdge)]| -> FResult<Ball> {
         halt()?;
         let ends = [junction(own, c.start)?, junction(own, c.end)?];
@@ -3394,6 +3425,52 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
         if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() && (f0 != 0.0 || f1 != 1.0) {
             eprintln!("ball loft: edge {} stations from {f0:.4} to {f1:.4} of it (junction balls)", c.index);
         }
+        // A contact off its free-form face where the ball rolls on onto a face beside it, tangent to it across their
+        // edge: the ball on that face there, each run of supports its own tool, the runs meeting in the section where
+        // the contact crosses the edge (c2-surf-workshop-britatap's Fillet 1: live's round touches the bridge patches).
+        let beside = |j: usize| -> Vec<usize> {
+            let mut gs: Vec<usize> = ef.iter().filter(|fs| fs.contains(&(e.faces[j] as u32))).flatten().map(|&g| g as usize).filter(|g| !e.faces.contains(g)).collect();
+            gs.sort_unstable();
+            gs.dedup();
+            gs
+        };
+        let onto_beside = |j: usize, p: DVec3, t: DVec3, touch: DVec3, guess: DVec3, prefer: Option<usize>| -> FResult<Option<Onto>> {
+            let inward = e.sup[j].foot(touch)?.1;
+            let mut gs = beside(j);
+            gs.sort_by_key(|&g| Some(g) != prefer);
+            for g in gs {
+                if !faces[g].normal_at_point(touch).is_ok_and(|m| m.normalize().dot(inward).abs() > 1.0 - 1e-4) {
+                    continue;
+                }
+                let sg = Support::of(&faces[g], touch, inward)?;
+                let sup = if j == 0 { [sg, e.sup[1].forked()] } else { [e.sup[0].forked(), sg] };
+                if let Ok((cg, tg)) = rolling_ball(p, t, &sup, r, guess)
+                    && !sup[j].off_face(cg)
+                    && (tg[j] - touch).length() < r
+                {
+                    return Ok(Some((sup, g, cg, tg)));
+                }
+            }
+            Ok(None)
+        };
+        let step_f = if closed { 1.0 / n as f64 } else { (f1 - f0) / n as f64 };
+        // (Where contact `j` crosses its face's edge between `from` and a station on: the section there, on its own supports.)
+        let crossing = |j: usize, from: f64, off_at_from: bool, guess: DVec3| -> FResult<(Shape, DVec3)> {
+            let f_at = |w: f64| if closed { (from + step_f * w).rem_euclid(1.0) } else { from + step_f * w };
+            let (mut lo, mut hi) = (0.0, 1.0);
+            for _ in 0..30 {
+                let mid = 0.5 * (lo + hi);
+                let (q, tq) = at(f_at(mid))?;
+                let (cq, _) = rolling_ball(q, tq, &e.sup, r, guess)?;
+                if e.sup[j].off_face(cq) == off_at_from { lo = mid } else { hi = mid }
+            }
+            let (q, tq) = at(f_at(0.5 * (lo + hi)))?;
+            let (cx, tx) = rolling_ball(q, tq, &e.sup, r, guess)?;
+            ball_section_deep(cx, tx, &e.sup, r, kind, deep)
+        };
+        let mut breaks: Vec<usize> = Vec::new();
+        let mut sec_on: Vec<[usize; 2]> = Vec::new();
+        let mut station_on: Vec<([usize; 2], f64)> = Vec::new();
         for k in 0..if closed { n } else { n + 1 } {
             halt()?;
             let f = if closed { (k as f64 / n as f64 + 0.25).fract() } else { f0 + (f1 - f0) * k as f64 / n as f64 };
@@ -3431,7 +3508,44 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
                 }
                 continue;
             }
-            let (centre, mut touch) = rolled?;
+            let (mut centre, mut touch) = rolled?;
+            let mut sup_k = None;
+            let mut on = e.faces;
+            let offs = [e.sup[0].off_face(centre), e.sup[1].off_face(centre)];
+            if offs[0] != offs[1] && plane.is_none() {
+                let j = if offs[0] { 0 } else { 1 };
+                // (Where the contact lies on the corner of two faces beside its own, the one it goes on onto: the
+                // previous station's, or at the first the one half a step on.)
+                let mut prefer = station_on.last().map(|(was, _)| was[j]).filter(|&g| g != e.faces[j]);
+                if station_on.is_empty() {
+                    let (q, tq) = at(if closed { (f + 0.5 * step_f).rem_euclid(1.0) } else { f + 0.5 * step_f })?;
+                    let sup = [e.sup[0].forked(), e.sup[1].forked()];
+                    if let Ok((cq, tq2)) = rolling_ball(q, tq, &sup, r, centre)
+                        && sup[j].off_face(cq)
+                        && let Some((_, g, ..)) = onto_beside(j, q, tq, tq2[j], cq, None)?
+                    {
+                        prefer = Some(g);
+                    }
+                }
+                if let Some((sup, g, cg, tg)) = onto_beside(j, p, t, touch[j], guess, prefer)? {
+                    (centre, touch, on[j]) = (cg, tg, g);
+                    sup_k = Some(sup);
+                }
+            }
+            if let Some(&(was, from)) = station_on.last()
+                && was != on
+            {
+                let j = if was[0] != on[0] { 0 } else { 1 };
+                if was[j] != e.faces[j] && on[j] != e.faces[j] {
+                    return Err(fail("a rolling ball's contact crosses between faces beside its own"));
+                }
+                let (face, start) = crossing(j, from, was[j] != e.faces[j], guess)?;
+                breaks.push(secs.len());
+                sec_on.push(e.faces);
+                secs.push(face);
+                starts.push(start);
+            }
+            station_on.push((on, f));
             guess = centre;
             // (Its contacts there moved into the plane along the faces: the section lies on it, the plane trimmed along
             // it; their feet a few um off the plane left a wedge face, the blade end at x 15.4.)
@@ -3453,10 +3567,25 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
             let shared = if closed { None } else if k == 0 { ends[0].as_ref() } else if k == n { ends[1].as_ref() } else { None };
             let (face, start) = match shared {
                 Some(j) => ball_section_as(j, touch, &e.sup, r, kind)?,
-                None => ball_section_deep(centre, touch, &e.sup, r, kind, deep)?,
+                None => ball_section_deep(centre, touch, sup_k.as_ref().unwrap_or(&e.sup), r, kind, deep)?,
             };
+            sec_on.push(on);
             secs.push(face);
             starts.push(start);
+        }
+        if closed
+            && let (Some(&(first, _)), Some(&(last, from))) = (station_on.first(), station_on.last())
+            && first != last
+        {
+            let j = if first[0] != last[0] { 0 } else { 1 };
+            let (face, start) = crossing(j, from, last[j] != e.faces[j], guess)?;
+            breaks.push(secs.len());
+            sec_on.push(e.faces);
+            secs.push(face);
+            starts.push(start);
+        }
+        if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() && !breaks.is_empty() {
+            eprintln!("ball loft: edge {} rolls onto faces beside its own: sections {breaks:?} of {} where a contact crosses", c.index, secs.len());
         }
         // Past a free end the ball rolls on along the supports' surfaces, each station a step on from the last centre;
         // a free-form face's surface carried on past its edges (c2-surf-workshop-knifehandle's Fillet 2: the round of
@@ -3533,7 +3662,7 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
         // Past a mitred end: the ball rolled on over the supports carried past their edges, from the end's station to a
         // quarter radius past the three-face ball, in deep sections (its loft only met in the common with the other
         // edge's).
-        let mut runs: [Option<(Vec<Shape>, Vec<DVec3>)>; 2] = [None, None];
+        let mut runs: Ends = [None, None];
         for (end, out) in outs.into_iter().enumerate() {
             let Some(tri) = mitres[end].filter(|_| !closed) else { continue };
             let (mut last, mut dir) = (if end == 0 { centres[0] } else { centres[centres.len() - 1] }, out);
@@ -3586,7 +3715,12 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
         if areas.iter().any(|&a| a > 8.0 * size || (e.convex && a < size / 8.0)) {
             return Err(fail("a rolling ball's section far off the others' size"));
         }
-        Ok(Ball::Loft(secs, closed, starts, n, turn, runs))
+        // (Not past run-ons or vanishing ends: those sections have no faces of their own.)
+        let switched = match lead == 0 && runs.iter().all(Option::is_none) && secs.len() == sec_on.len() {
+            true => (breaks, sec_on),
+            false => Default::default(),
+        };
+        Ok(Ball::Loft(secs, closed, starts, n, turn, Box::new(runs), switched))
     };
     use rayon::prelude::*;
     let legacy = k::kernel_legacy();
@@ -3595,12 +3729,65 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
         .map(|c| chain.iter().enumerate().filter(|(_, d)| [d.start, d.end].iter().any(|&x| near(x, c.start) || near(x, c.end))).map(|(i, _)| (i, edges[i].forked())).collect())
         .collect();
     let built = chain.par_iter().zip(edges.par_iter()).zip(forks.par_iter()).map(|((c, e), own)| k::with_kernel_legacy(legacy.clone(), || build(c, e, own))).collect::<FResult<Vec<_>>>()?;
-    let tools = built
+    // Each support run's sections, starts and faces, from the section a contact crosses at to the next.
+    type Run = (Vec<Shape>, Vec<DVec3>, [usize; 2]);
+    let mut support_runs: Vec<Vec<Run>> = built
+        .iter()
+        .map(|b| {
+            let Ball::Loft(secs, closed, starts, .., (breaks, sec_on)) = b else { return Vec::new() };
+            if breaks.is_empty() {
+                return Vec::new();
+            }
+            let len = secs.len();
+            let spans: Vec<(usize, usize)> = match closed {
+                true => (0..breaks.len()).map(|w| (breaks[w], breaks[(w + 1) % breaks.len()])).collect(),
+                false => std::iter::once(0).chain(breaks.iter().copied()).zip(breaks.iter().copied().chain(std::iter::once(len - 1))).collect(),
+            };
+            spans
+                .into_iter()
+                .map(|(a, b)| if a < b { (a..=b).collect::<Vec<_>>() } else { (a..len).chain(0..=b).collect() })
+                .filter(|idx| idx.len() >= 2)
+                .map(|idx| (idx.iter().map(|&i| secs[i].clone()).collect(), idx.iter().map(|&i| starts[i]).collect(), sec_on[idx[idx.len() / 2]]))
+                .collect()
+        })
+        .collect();
+    // A run going on into the next edge's first on the same faces, one tool (britatap's Fillet 1: the round of the
+    // revolved face and the plane one face across the junction of its two edges, as live's).
+    let same = |a: [usize; 2], b: [usize; 2]| a == b || a == [b[1], b[0]];
+    for i in 0..chain.len() {
+        let Some(j) = (0..chain.len()).find(|&j| j != i && near(chain[i].end, chain[j].start)) else { continue };
+        let (Some(last), Some(first)) = (support_runs[i].last(), support_runs[j].first()) else { continue };
+        let joined = support_runs[j].len() > 1 && same(last.2, first.2) && (last.1[last.1.len() - 1] - first.1[0]).length() < scale * 1e-6;
+        if !joined {
+            continue;
+        }
+        let (secs, starts, _) = support_runs[j].remove(0);
+        let last = support_runs[i].last_mut().expect("a last run");
+        last.0.extend(secs.into_iter().skip(1));
+        last.1.extend(starts.into_iter().skip(1));
+    }
+    let built_tools = built
         .into_par_iter()
-        .map(|b| match b {
-            Ball::Tool(t) => Ok((t, None)),
-            Ball::Loft(secs, closed, starts, n, turn, runs) => k::with_kernel_legacy(legacy.clone(), || {
+        .zip(support_runs)
+        .map(|(b, support_runs)| match b {
+            Ball::Tool(t) => Ok((t, None, Vec::new())),
+            Ball::Loft(secs, closed, starts, n, turn, runs, (breaks, _)) => k::with_kernel_legacy(legacy.clone(), || {
                 halt()?;
+                if !breaks.is_empty() {
+                    let mut pieces = Vec::new();
+                    for (run, at, on) in support_runs {
+                        let tool = k::loft_tool(&run, false, &at)?;
+                        if tool.shape.volume().is_ok_and(|v| v < 0.0) {
+                            return Err(fail("a rolling balls' tool inside out"));
+                        }
+                        pieces.push((tool.shape, on));
+                    }
+                    if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() {
+                        eprintln!("ball loft: {} support runs: {:?}", pieces.len(), pieces.iter().map(|(t, on)| (on, t.is_valid(), t.volume().map(|v| v * 1e9))).collect::<Vec<_>>());
+                    }
+                    let Some((first, _)) = pieces.first() else { return Err(fail("no support run")) };
+                    return Ok((first.clone(), None, pieces));
+                }
                 let tool = k::loft_tool(&secs, closed, &starts)?;
                 // (A loft inside out: its balls turned over somewhere; a Boolean by it took 10 s of c2-surf-workshop-
                 // knifehandle's Fillet 2 to come out in pieces.)
@@ -3611,7 +3798,7 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
                     eprintln!("ball loft: {} sections ({n} on the edge, turning {turn:.3}): valid {} volume {:?}", secs.len(), tool.shape.is_valid(), tool.shape.volume());
                 }
                 if runs.iter().all(Option::is_none) {
-                    return Ok((tool.shape, None));
+                    return Ok((tool.shape, None, Vec::new()));
                 }
                 // The round run on past its mitred ends, one loft: its pieces kept are chosen among its neighbours'.
                 let (mut all, mut at) = (Vec::new(), Vec::new());
@@ -3625,11 +3812,28 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
                     all.extend(more.iter().cloned());
                     at.extend(more_starts.iter().copied());
                 }
-                Ok((tool.shape, Some(k::loft_tool(&all, false, &at)?.shape)))
+                Ok((tool.shape, Some(k::loft_tool(&all, false, &at)?.shape), Vec::new()))
             }),
         })
         .collect::<FResult<Vec<_>>>()?;
-    let (mut tools, ran): (Vec<Shape>, Vec<Option<Shape>>) = tools.into_iter().unzip();
+    let mut tools = Vec::new();
+    let mut ran = Vec::new();
+    // (Each tool's chain edge and the faces its balls touch: a support run's beside the edge's own.)
+    let mut of: Vec<(usize, [usize; 2])> = edges.iter().enumerate().map(|(i, e)| (i, e.faces)).collect();
+    let mut more: Vec<Shape> = Vec::new();
+    for (i, (t, r, m)) in built_tools.into_iter().enumerate() {
+        tools.push(t);
+        ran.push(r);
+        for (w, (t, on)) in m.into_iter().enumerate() {
+            match w {
+                0 => of[i].1 = on,
+                _ => {
+                    more.push(t);
+                    of.push((i, on));
+                }
+            }
+        }
+    }
     // Rounds meeting at outside corners (mitres): each round run on is kept behind its partners' own faces, and
     // where it lies in a partner's run on too (the corner, its crease the rounds' own intersection). One split of all
     // of them by each other and by those faces, so the pieces kept share their faces and each round's are one surface.
@@ -3784,7 +3988,8 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
         tools[t] = k::fuse(&tools[t], &wedge)?.shape;
     }
     let conics = edges.iter().flat_map(|e| plane_cylinder_contacts(&e.sup, r)).collect();
-    Ok((tools, conics))
+    tools.extend(more);
+    Ok((tools, conics, of))
 }
 
 /// The contact curves of a ball of radius `r` rolling between a plane and a cylinder: the plane offset by `r` meets the
@@ -6926,7 +7131,7 @@ mod tests {
             .unwrap();
         let chain = chain_ordered(&body, &[foot], true).unwrap();
         let scale = body.bounding_box(false).unwrap().diagonal();
-        let (tools, _) = with_concave_balls(|| ball_tools(&body, &chain, &body.edge_faces().unwrap(), &body.faces(), (1.5, Section::Circular, false), scale, None)).unwrap();
+        let (tools, ..) = with_concave_balls(|| ball_tools(&body, &chain, &body.edge_faces().unwrap(), &body.faces(), (1.5, Section::Circular, false), scale, None)).unwrap();
         let b = tools[0].bounding_box(false).unwrap();
         assert!(b.max.x < 4.0 + 1e-6 && b.min.z > -1e-6 && b.max.z < 10.0 + 1e-6, "{b:?}");
         // Between the ledge, the wall and the ball's arc, x 3..4.
@@ -6948,7 +7153,7 @@ mod tests {
         assert_eq!(at.len(), 3);
         let chain = chain_ordered(&body, &at, true).unwrap();
         let scale = body.bounding_box(false).unwrap().diagonal();
-        let (tools, _) = ball_tools(&body, &chain, &body.edge_faces().unwrap(), &body.faces(), (5.0, Section::Circular, false), scale, None).unwrap();
+        let (tools, ..) = ball_tools(&body, &chain, &body.edge_faces().unwrap(), &body.faces(), (5.0, Section::Circular, false), scale, None).unwrap();
         let rims: Vec<Shape> = chain.iter().map(|c| c.shape.clone()).collect();
         let made = k::blend_direct(&body, &tools, &rims).unwrap().shape;
         assert!(made.is_valid());
@@ -6997,7 +7202,7 @@ mod tests {
         assert_eq!(at.len(), 3);
         let chain = chain_ordered(&body, &at, true).unwrap();
         let scale = body.bounding_box(false).unwrap().diagonal();
-        let (tools, _) = ball_tools(&body, &chain, &body.edge_faces().unwrap(), &body.faces(), (10.0, Section::Circular, false), scale, None).unwrap();
+        let (tools, ..) = ball_tools(&body, &chain, &body.edge_faces().unwrap(), &body.faces(), (10.0, Section::Circular, false), scale, None).unwrap();
         let rims: Vec<Shape> = chain.iter().map(|c| c.shape.clone()).collect();
         let made = k::blend_direct(&body, &tools, &rims).unwrap().shape;
         assert!(made.is_valid());

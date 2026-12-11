@@ -179,7 +179,16 @@ bool same_surface(const TopoDS_Face& a, const TopoDS_Face& b, double tol)
     // (Within 1e-8 rad, 0.01 µm over a metre: a line tool's side, its normal from the part's normals at the edge, is
     // ~2e-9 rad off the face it lies on: c2-impeller-loft's flange pocket floor.)
     const gp_Pln pa = sa.Plane(), pb = sb.Plane();
-    return pa.Axis().Direction().IsParallel(pb.Axis().Direction(), 1e-8) && pa.Distance(pb.Location()) < tol;
+    if (pa.Axis().Direction().IsParallel(pb.Axis().Direction(), 1e-8) && pa.Distance(pb.Location()) < tol)
+      return true;
+    // (Or a lofted side's plane, fitted to its sections' points, within 1e-6 rad and its corners on the other: a ball's
+    // run onto a free-form face beside its edge, ~1e-7 rad off over its few mm, c2-surf-workshop-britatap's Fillet 1.)
+    if (!pa.Axis().Direction().IsParallel(pb.Axis().Direction(), 1e-6))
+      return false;
+    for (TopExp_Explorer x(a, TopAbs_VERTEX); x.More(); x.Next())
+      if (pb.Distance(BRep_Tool::Pnt(TopoDS::Vertex(x.Current()))) > tol)
+        return false;
+    return true;
   }
   if (sa.GetType() == GeomAbs_Cylinder && sb.GetType() == GeomAbs_Cylinder)
   {
@@ -591,6 +600,22 @@ std::vector<TopoDS_Face> split_face(const TopoDS_Face& face_in, const std::vecto
     for (int end = 0; end < 2; ++end)
     {
       const gp_Pnt p = BRep_Tool::Pnt(cut_at[i][(size_t)end].v);
+      // (On a corner of the face: that corner's own vertex, the cut joined to the boundary there; a new one at the same
+      // point left it dangling, c2-surf-workshop-britatap's Fillet 1 on the bridge patches.)
+      bool corner = false;
+      for (const Domain::Bound& bd : bounds)
+      {
+        TopoDS_Vertex vf, vl;
+        TopExp::Vertices(TopoDS::Edge(bd.e), vf, vl);
+        for (const TopoDS_Vertex& v : {vf, vl})
+          if (!corner && !v.IsNull() && BRep_Tool::Pnt(v).Distance(p) < snap)
+          {
+            cut_at[i][(size_t)end].v = v;
+            corner = true;
+          }
+      }
+      if (corner)
+        continue;
       for (Domain::Bound& bd : bounds)
       {
         double                        f, l;
@@ -1101,9 +1126,28 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
     // Its sides on both faces of the edge it rounds: one off its face would leave the round to be cut against that
     // face, tangent to it along the spring line (seconds of intersection for a build that can't close: c2-hunting-
     // knife's Fillet 8 on a lean lofted handle, 6.9 s).
+    // (Or on a face beside it, across an edge of it: its balls rolled on onto that face, c2-surf-workshop-britatap's
+    // Fillet 1 onto the bridge patches.)
+    auto of_rim = [&](const TopoDS_Shape& g) {
+      const ShapeList* rf = pef.Seek(rim[i]);
+      if (!rf)
+        return false;
+      for (ShapeList::Iterator it(*rf); it.More(); it.Next())
+        if (it.Value().IsSame(g))
+          return true;
+      return false;
+    };
+    auto beside = [&](const TopoDS_Shape& f) {
+      for (TopExp_Explorer x(f, TopAbs_EDGE); x.More(); x.Next())
+        if (const ShapeList* fl = pef.Seek(x.Current()))
+          for (ShapeList::Iterator it(*fl); it.More(); it.Next())
+            if (const int j = pfaces.FindIndex(it.Value()); j > 0 && !it.Value().IsSame(f) && !of_rim(it.Value()) && std::find(coincident[i].begin(), coincident[i].end(), j) != coincident[i].end())
+              return true;
+      return false;
+    };
     if (const ShapeList* rf = pef.Seek(rim[i]))
       for (ShapeList::Iterator it(*rf); it.More(); it.Next())
-        if (const int j = pfaces.FindIndex(it.Value()); j > 0 && std::find(coincident[i].begin(), coincident[i].end(), j) == coincident[i].end())
+        if (const int j = pfaces.FindIndex(it.Value()); j > 0 && std::find(coincident[i].begin(), coincident[i].end(), j) == coincident[i].end() && !beside(it.Value()))
           no("a tool's side off a face of its edge");
     // A strip's edges where the tool's other face there is off its surface (a blend, an end cap): onto every part face
     // of that surface.
@@ -1970,6 +2014,11 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
 OpOut op_blend_direct(const OcShape& part, const OcShapeList& tools_in, const OcShapeList& rims)
 {
   require_non_null(part.shape, "part");
+  {
+    std::vector<TopoDS_Shape> all{part.shape};
+    all.insert(all.end(), tools_in.items.begin(), tools_in.items.end());
+    dump_op("blend_direct", compound_of(all), to_vec(rims), "blend_direct");
+  }
   // (On a copy: the pieces' vertices get parameters on new edges. The same sub-shapes in the same order.)
   BRepBuilderAPI_Copy             copy(part.shape, true, false);
   const TopoDS_Shape              P     = copy.Shape();
