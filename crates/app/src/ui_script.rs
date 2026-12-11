@@ -1190,6 +1190,12 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                                     sleep(cx, 50).await;
                                 }
                             }
+                            if std::env::var_os("NOSHAPE_UIP_DUMP").is_some()
+                                && let Some(ps) = &ps
+                                && let Ok(d) = cx.update(|_, cx| ps.read(cx).ui_pick_dump(a, cx))
+                            {
+                                eprintln!("UI-DUMP step {} drag {d}", i + 1);
+                            }
                             let plan = drag_plan(&step);
                             let _ = cx.update(|window, cx| window.dispatch_event(PlatformInput::MouseDown(MouseDownEvent { button: plan.button, position: a, modifiers: mods, click_count: 1, first_mouse: false }), cx));
                             pointer = Some(b);

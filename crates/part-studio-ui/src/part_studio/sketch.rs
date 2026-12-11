@@ -861,6 +861,8 @@ impl PartStudioView {
             "sketchSelection": ed.map(|ed| ed.selection.iter().map(|e| e.0).collect::<Vec<_>>()),
             "selectedConstraints": ed.map(|ed| ed.selected_constraints.iter().map(|c| c.0).collect::<Vec<_>>()),
             "hover": format!("{:?}", self.hover),
+            "glyphTile": self.ui.glyph_tile.map(|c| c.0), "glyphYielded": self.ui.glyph_yielded.map(|c| c.0),
+            "labelHover": self.ui_ref().is_some_and(|u| u.label_hover.is_some()),
             "sketch": ed.map(|ed| ed.inference_dump()),
         })
     }
