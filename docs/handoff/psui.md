@@ -32,17 +32,17 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE 12-11 13:47 (Yekta thread; read narrowly; hand off at 180k)
-QUEUED: P0 21fe0f17 (worktree psui-land: test windows' quick releases + uncapped blame; Mac app-core 128 / psui 1144 ok),
-then cp227 36433c13 (worktree psui: a box leaves a one-pick field). Replays waiting on vibex9's slot: units psui-cp227-fix
-(WT=psui, log /root/psui-scratch/replay-cp227fix.log), psui-post1, psui-ue470-2 (log replay-ue470b.log).
-LATE-RELEASE-LONG-PRESS (TICKETS, lead: mine): e9b60289 in worktree psui-press (on the P0): gpui-pre
-`note_mouse_button_time` / `released_hold`, fed by macOS NSEvent.timestamp, Windows GetMessageTime, X11/Wayland time;
-viewport `release_held(button)` uses them (clock fallback; quick_presses still wins). Test
-feel::a_quick_click_handled_late_still_selects. Mac tests ok, macOS + Linux compile clean; the Windows lines are
-uncompiled (cross-check fails in gpui-pre's build script). Lead 13:5x: TRIAL FIRST. Pushed branch psui-press, CI run
-48795555339 (`gh run view 48795555339`; ci.yml tier=t1). Land (land.sh from worktree psui-press) only once its Windows
-jobs compile and pass; a red Windows main blocks release cuts. Meanwhile go on with the replays (cp227fix, post1, ue470b).
+## RESUME HERE 12-11 15:5x (Yekta thread; read narrowly; hand off at 180k)
+LANDED: P0 (658916e7 + d2a669c2) and cp227 (043de785). LATE-RELEASE-LONG-PRESS e9b60289 (worktree psui-press): CI trial
+48795555339 Linux + macOS green, Windows built, its tests running; land (land.sh from psui-press) once they pass.
+Replays (post1 + ue470 done): hd569-restore s13 Tap clearance "12.500000000000002" while Depth is typed (live 12.5) and
+msa436 mate-connector-face/-vertex s12 (a feature row selected + a face click: live keeps both, ours only the face): repro
+tests a_typed_depth_moves_the_tap_clearance_only_on_enter (fields_feel) and a_face_clicked_joins_a_selected_feature_row
+(feel) in worktree psui, on the Mac (script hd569t.sh), then fix. dc574 (d) count 0 (should pass by 967e423c: likely a late
+release on the loaded host): replay again after psui-press lands. ue470 s151 "Edge of Extrude 1" vs live "Extrude 2" (both
+corner edges): naming, for core (via lead). cp227 replay rerun from main (@main; uip459 was pruned): task b8rcrk99s.
+Lead FYI 12-11: a FIXED assembly instance shows no manipulator (selected + hovered only preselects): ours by code
+(manip_targets); test assembly hover_matrix fixed_face_selected_hovered in worktree psui, on the Mac.
 cp227 NEXT: cause = a box put another edge into the one-pick Axis of pattern (live keeps it), so the focus restore was
 skipped. Fix df5fea28 in worktree psui (a box leaves a one-pick field; test a_box_leaves_a_one_pick_fields_pick), tests
 on vibex9 (task bltf1la9e, ends CP227T-DONE). Land after the P0, then replay cp227 (DBG worktree psui-dbg can go).
