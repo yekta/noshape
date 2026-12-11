@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-11 01:32 UTC. Read docs/DECISIONS.md
+Updated 2026-12-11 02:30 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -8,7 +8,20 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
-- 12-11 01:32 RESUME HERE (newest; the 23:50 block below holds where this doesn't say).
+- 12-11 02:30 RESUME HERE (newest; the 01:32 block below holds where this doesn't say).
+  - QUEUED f1dec73e (folds 7f8eaec3: arc tie + bk471 + dump; plus UIP dump before drag presses with glyphTile /
+    glyphYielded / labelHover, and TICKETS: BK471 ticked FIXED, DEPTH-0625 CLOSED, DEPTH-2234 + SKETCH-CONSTRUCTION-Q
+    narrowed). Lead 01:4x queue: (1) DEPTH-0625 done; (2) DEPTH-2234; (3) SKETCH-CONSTRUCTION-Q; then EDGE-START-REACH
+    and GLYPH-ISO on live2's answers. Rescore script: vibe2 ~/tmp/skasm/rp7.sh (20 takes, 3 apps wide, ~12 min);
+    rp8.sh = cd458-fillet-arc-end-drag alone with the dump.
+  - NEXT DEPTH-2234 cd458-fillet-arc-end-drag s33 dump: press at (936,407) is on COINCIDENT tile 2684354570 (glyphTile
+    = it) AND labelHover true, hover_constraint 7 (the R5 radius label). The tile's left-press listener (sketch.rs
+    ~6614, `lit = (glyph_tile == cid && !on_label) || hover_constraint == cid`) refuses, the label takes nothing, so
+    the point drags (ours moves the corner; live moves nothing: its tile takes the press, live2 REQUESTS 12-08 18:53 +
+    glyph-tiles-1208). Check where our R5 label sits vs live's (fillet radius label placement) and which wins.
+  - NEXT SKETCH-CONSTRUCTION-Q: tx161-horizontal-mixed s43 only: shift-click on a line at (50,0) with 2 selected in
+    Construction (Q) mode: live selection 3 + tool stays Construction; ours selection 0 + tool off.
+- 12-11 01:32 RESUME HERE (the 23:50 block below holds where this doesn't say).
   - QUEUED 7f8eaec3 (f5caa66c + 87433ed306 amended): bk471 refusal; arc tie fix (crates/sketch inference.rs: a woken_at
     point beats a real sketch point's best_h/best_v only by > reach*1e-6, so live2 dim-arc's arc end is HORIZONTAL to the
     line end; test a_sketch_point_wins_a_level_tie_with_a_woken_midpoint); inference_dump; UE470-SKETCH-CLICK ticket
