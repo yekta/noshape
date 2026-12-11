@@ -1,24 +1,38 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-11 16:2x) ORDER (lead): (a) land PIPE G1 from worktree core-g1 (UNCOMMITTED, features.cpp only:
- op_coons_held corner corrections faded in the held side's (across, along) frame + Gregory twists + HeldSide::by_length
- = arc length only when the G2 support isn't a B-spline face). Lead: G1 beats area; land if no parity row flips match ->
- mismatch over the 20 boundary/fill docs (list in core-g1/.ab.sh; A/B par-main vs par-g1 same base, out
- core-scratch/pipe/tw/ab.out); a flip -> show the lead the row. Before land.sh: kernel tests/surfacing.rs + model
- features_b boundary T1s. Commit msg: "core: a Boundary surface stays tangent to its held supports (pipe Top 5.2 deg ->
- 0.08)". (b) BOOL'S FILLET SPEED (ahead of the time-box): britatap Fillet 1 17.6 s vs live 38 ms, op_boolean 14.6 s
- because blend_section's tools (k::loft_tool through section faces, blend_section.rs ~1930) have contact lines 30-340 um
- off the target's B-spline face 4. Plan told to bool: contact lines as pcurves on the support (fit 1e-6, ends on the
- target's vertices), the tool's two contact faces = trimmed pieces of the target's own surfaces, only the blend face
- lofted; then bool's Boolean takes the cut. Also mine: props_volume estimates 0.9 s / 0.6 s, op_unify 0.27 s,
- face_project_point 0.19 s (bool's profiles vibex9 ~/tmp/bool/rec4/<model>.prof). Tell bool when britatap goes through.
- A/B DONE (ab.out): ONE FLIP: c2-surf-workshop-manualblend "Boundary surface 1" 6 parts / 2 faces vs live 5 (the same
- split TMPDBG_NATIVE gave); bridging 17467 -> 17404 (already a mismatch); all else identical, 295 -> 294/356. Shown to
- the lead. Next: rerun without by_length's B-spline exception (tangent-plane fades + Gregory only); land if no flip.
- (c) then the cross-derivative time-box (rest of the day it's started), then singularities.
- LIVE'S RULE FOUND (tw/quintic.py): live's pipe faces are a QUINTIC Hermite Coons patch of their own boundary data
- (values, first and second cross derivatives): Top within 0.010 mm (cubic Coons 0.16), Bottom 0.12 (cubic 0.86). Ours =
- cubic Coons + G2 bend of the third poles. Next there: quintic blend with second cross derivatives from the supports'
- curvature (an older quintic try spread the bend: britatap worse; recheck with the G1 fixes).
+RESUME HERE (12-11 18:05) ORDER (lead): (1) britatap F1 quick win if safe, (2) ball SUPPORT SWITCH, (3) knifehandle F1
+ (check the same cause first), (4) UE470 s151 edge names (psui via lead: two corner edges "Edge of Extrude 1" in ours,
+ "Edge of Extrude 2" in live: which feature live credits for an edge a later extrude touches, and why), (5) the
+ cross-derivative time-box (quintic Coons), (6) singularities.
+ PIPE G1 QUEUED 1cd6dd7b (fades in (across, along) frame + Gregory twists; arc length kept, no B-spline exception):
+ 0 flips over the 19 fill/boundary docs (295/356 = main), T1s green. Lead told.
+ BRITATAP F1 ROOT CAUSE (21 s release, live 38 ms; worktree core-tools, branch core-tools, UNCOMMITTED TMPDBG probes):
+ flow = rolling_ball_tools -> k::blend_direct (0.6 s) "an invalid solid" (shell not closed) -> ball-tools Boolean (3
+ solids, rejected) -> section loft Boolean (ok, "split at 3 support seams") = 4 op_boolean ~18 s. The chain is a
+ 2-edge loop between revolved face 5 (Support::Face) and plane 6. Near the round's end (y 0..+-17 mm at x~91-94) the
+ ball leaves face 5 onto the G1 bridge patches 8/9 (B-spline). Live: faces 8/9 trimmed 2078 -> 2062 mm2; 2 extra
+ blend faces Jga/JgW 134.7 mm2 (x 91.1-99.2, |y| 0-16.8, z 332.45-337.95); main blend JgS 1380.6; face 5 rest 10880
+ (live.jsonl Fillet 1). Ours: feet on face 5's own surface past its border, spring line weaves +-90 um across the 5/8
+ and 5/9 borders, 3 slivers on face 5 + unsewn edges (blend edge vs part face 8/9 edge). PLAN (lead: go): in
+ ball_tools, a support switches at the border: when a station's foot leaves its face into a G1 neighbour across their
+ edge, find the crossing exactly (bisect, foot on the edge), one tool per support run sharing the crossing section;
+ blend_direct accepts a tool whose side lies on a G1 neighbour of its rim's face (now no("a tool's side off a face of
+ its edge"), and one rim per tool: pass the rim per run). bool: Support::foot Extruded arm now uses
+ face.surface_foot_near(x, uv) (untrimmed surface by Newton); use it for the Face arm's border test too.
+ QUICK WIN FIRST: timing split (tmpdbg_t0 "(N ms in)" in the "boolean valid" debug line) running:
+ core-scratch/pr-t1.out (.pr.sh t1). If the failing ball Boolean is most of the 18 s and skipping it is safe (direct
+ build declined + section path exists), land that alone with a parity check of fillet docs.
+ TOOLS (core-tools): .pr.sh <tag> <docs> builds release ops tests + profile/debug run (~/tmp/core/pr-<tag>.log);
+ .rr.sh <bin-tag> <doc> <logtag> [ENV=..] reruns; .dump.sh <doc> captures blend_direct inputs (NOSHAPE_DUMP_OPS,
+ NOSHAPE_DUMP_ONLY=blend_direct; capture vibex9 ~/tmp/core/bd/blend_direct-0) + builds kernel tests; .kr.sh
+ '~/tmp/core/bd/blend_direct-0' NOSHAPE_BLEND_DIRECT_DEBUG=1 [TMPDBG_SPRING=1] rebuilds kernel tests and replays in
+ 0.5 s (crash_inputs::replay_one). KEEP for landing: the blend_direct dump in op_blend_direct + "blend_direct" replay
+ arm in crates/kernel/tests/crash_inputs.rs. DROP: tmpdbg_sewn / TMPDBG_SPRING in blend_direct.cpp, tmpdbg_t0 in
+ blend_section.rs. knifehandle F1 (ours ERROR, live OK, 4.5 s): "rolling balls jump along the edge" -> loft (closed,
+ 1 edge) Boolean invalid.
+ LIVE'S PIPE RULE (tw/quintic.py): live's pipe faces = QUINTIC Hermite Coons of their boundary data (Top 0.010 mm,
+ Bottom 0.12; cubic 0.16 / 0.86). Ours = cubic + G2 bend of the third poles. Time-box: quintic with second cross
+ derivatives from the supports' curvature.
+ CLEANUP after lands: worktrees core-rv, core-sing, core-hd, core-g1 (+ vibex9 ~/agents copies/targets) by exact name.
 EARLIER (12-11 15:14): LANDED 672539b2e0 (ue470 seeds hole depth 12 mm; qa told to rescore s121), a73facf540
  (Loft to a point Match curvature, singularities Loft 3 3471.03 vs live 3480.95, quintic rule unknown), bf2704417c
  (half-turn revolve caps). Next after pipe: singularities' other diffs after Loft 3, then the Next list.
