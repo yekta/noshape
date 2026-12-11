@@ -9,7 +9,9 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
 - 12-11 17:54 RESUME HERE (newest; the blocks below hold where this doesn't say).
-  - QUEUED ac18dfff (skasm-mac, 3 commits: f4cc21fb's work a9f0077f + 3b4e7679 hidden-sketch + af3f8479). f4cc21fb and
+  - LANDED ac18dfff 17:50 (lead). NEXT: land the UNLANDED stack below from skasm-mac (tools/tiers/land.sh) once rp25
+    looks right (rp25 app build finished; replay output ~/tmp/skasm/rp25.out on x9).
+  - (was) QUEUED ac18dfff (skasm-mac, 3 commits: f4cc21fb's work a9f0077f + 3b4e7679 hidden-sketch + af3f8479). f4cc21fb and
     3b4e7679 FAILED on Linux (lavapipe): a_shift_click_on_a_line_along_a_texts_baseline_adds_the_box_line. The text
     box-line rule leaned on sketch_reach_pick's distance tie between the coincident line and box bottom; now the nearest
     text box line in reach wins outright (sketch_hover_pick). Verified on vibex9 before requeueing: RUN GPU-PICK TESTS ON
