@@ -2181,7 +2181,11 @@ impl PartStudioView {
         let targets: Vec<PickTarget> = ids.iter().filter_map(|id| built.picks.get(*id).cloned()).filter(|t| box_takes(t.kind)).collect();
         if let Some(e) = &self.edit {
             let dialog = e.dialog.clone();
-            if let Some((_, filter, _)) = dialog.read(cx).active_filter() {
+            // A one-pick field (an axis, a direction) keeps its pick: live cp227-drag-past-zero s28-s31, a crossing box over
+            // the part with Axis of pattern active left "Edge of Extrude 1".
+            if let Some((_, filter, max)) = dialog.read(cx).active_filter()
+                && max != Some(1)
+            {
                 let current = dialog.read(cx).selected_refs();
                 // Read before the update: reading the dialog inside its own
                 // update panics (BOX-DIALOG-PANIC).

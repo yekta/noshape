@@ -4278,6 +4278,32 @@ fn an_empty_box_leaves_the_check_disabled(cx: &mut TestAppContext) {
     assert!(!cx.update(|cx| dialog.read(cx).can_submit()), "the empty box edits nothing");
 }
 
+/// Live cp227-drag-past-zero s28-s31: a box over the part with Circular pattern's Axis of pattern active leaves the
+/// axis's edge.
+#[gpui::test]
+fn a_box_leaves_a_one_pick_fields_pick(cx: &mut TestAppContext) {
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "box-axis", Some(starts["block"].clone()));
+    wait_until(cx, window, |cx| view.read(cx).display.bodies.iter().any(|b| b.kind == noshape_model::display::BodyKind::Solid) && !view.read(cx).ui_busy());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("circularPattern", w, cx))).unwrap();
+    draw(cx, window);
+    let dialog = view.update(cx, |v, _| v.edit.as_ref().expect("the Circular pattern dialog").dialog.clone());
+    let edges: Vec<(u32, Reference)> = cx.update(|cx| {
+        let built = view.read(cx).built.as_ref().expect("a built scene");
+        (1..20_000).filter_map(|i| built.picks.get(i).filter(|t| t.kind == noshape_scene::builder::PickKind::Edge).map(|t| (i, t.reference.clone()))).collect()
+    });
+    assert!(edges.len() >= 12, "the block's edges: {}", edges.len());
+    cx.update(|cx| dialog.update(cx, |d, cx| {
+        d.active_query = Some("axis".into());
+        d.add_picks([edges[0].1.clone()], cx);
+        d.active_query = Some("axis".into());
+    }));
+    let ids: Vec<u32> = edges.iter().map(|e| e.0).collect();
+    view.update(cx, |v, cx| v.box_select(&ids, false, cx));
+    draw(cx, window);
+    assert_eq!(cx.update(|cx| dialog.read(cx).selected_refs()), vec![edges[0].1.clone()], "Axis of pattern keeps its edge");
+}
+
 /// A number an editing logic sets shows in its field (std's Tab logic set
 /// Subtraction offset 0.02 mm and the field still read "0 mm").
 #[gpui::test]
