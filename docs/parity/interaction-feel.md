@@ -876,7 +876,10 @@ Takes (live2 12-11 15:2x, lead: at least 3 per row): batches 1–5, the sketch e
 inference cells have **3 takes** (11-21 + live/psui/hover-matrix-1211/ r2, r3). r2 and r3 are alike to the pixel, and both equal 11-21
 (highlight counts ±8 px, colours ±3), with two exceptions. Batch 1 was retaken on the `block` start (40×30×10), and in the assembly the
 selected + hovered blue ring needs a free instance: a fixed one shows no manipulator, and the hover only preselects. The rows below
-"Combined states" (hover-combined-1125, asm-hover-combined-1126, hover-list-1122, drag-feel-1122) still have 1 take.
+"Combined states" also have **3 takes** (live2 12-11 16:1x, r2 and r3): hover-combined-1125 groups 1–7 (30 cells; r2 = r3 = 11-25,
+but 6-plainR-CF and 7-filletplain-E2 show the edge-midpoint disc of a pointer resting on a midpoint, not scored), asm-hover-combined-1126
+(44 / 44 = 11-26), asm hover-list-1122 (18 / 18 = 11-22; a selected row's tooltip 104 vs 324 px, the highlight the same) and drag-feel-1122
+(Free, Revolute, the Slider's vertical slide and the fixed part move as on 11-22; the ms not comparable, pointer moves took ~170 vs ~310 ms).
 
 Part Studio, no tool (26 / 26 on 1118a1b6f, psui's 1e44717c):
 
