@@ -84,7 +84,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 
 ## qa 12-10 15:47: v0.4.93 blocker, cli-fillet2-segv Shell 3 and Fillet 5 fail on main (Ok → Error vs v0.4.92); owner bool
 
-- [ ] P0 **SHELL-STACK-FILLET2-0493 (bool)**: in ticket doc cli-fillet2-segv (vibex9 ~/qa/tickets/cli-fillet2-segv.noshape),
+- [x] VERIFIED (qa 12-11 10:4x, green 8b09c23c: cli-fillet2-segv Shell 2 Error as live, Shell 3 + Fillet 5 Ok; cli-shell-gpf Shell 3 Ok; the 3 other Shells live-matching) P0 **SHELL-STACK-FILLET2-0493 (bool)**: in ticket doc cli-fillet2-segv (vibex9 ~/qa/tickets/cli-fillet2-segv.noshape),
   Part Studio 1 › Shell 3 is Ok in v0.4.92 (= f805605c0) and errors "Could not shell part with selections." on green 48202961
   (release CLI, vibex9 compat check 15:45), then Fillet 5 "Unfilleted edge overlapped by fillet.". The only kernel/brep
   commits in f805605c0..48202961 are bool's Shell stack 733ae713a2..37fccf8e46; bool reverts it whole (1619ac3186, queued
@@ -100,6 +100,8 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   cli-72L-died Shell 3, cli-delete-gpf Shell 3, cli-fillet-hang Shell 1: "Could not shell part with selections." (no live copies:
   cli-* docs; the Shell 2 sliver guard ea9cc87a73 is the likely cause). Statuses: /root/qa-scratch/compat/8b09c23c-status.jsonl.
   Blocks the next cut (NO-GO on Ok -> Error) until fixed or ruled live-matching.
+  qa 12-11 10:4x: ruled live-matching (lead + bool; live/bool/shell-sliver-1211/LIVE.md: live errors on all 3, 19.9 mm inward walls
+  shaving ~0.15 / ~0.001 mm3). Accepted in qa's baseline (compat/okerr-accepted.txt + accepted.txt, by exact message): no longer block.
 
 ## bool 12-10 03:1x: sweep seed 897's Fillet 1 succeeds where live fails (live/bool/dialog-retakes-1210); owner blend, parked (lead 12-10)
 - [ ] P3 **FILLET-897-LIVE-ERROR (blend)**: seed 897 through live's dialogs (Mirror 1 = Add, scope the part): Mirror 1
