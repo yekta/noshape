@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-11 03:40 UTC. Read docs/DECISIONS.md
+Updated 2026-12-11 03:55 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -8,6 +8,15 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
+- 12-11 03:55 RESUME HERE (newest; the 03:40 block below holds where this doesn't say).
+  - vibex9 binary rebuilt 03:48 from b299e86f1e (has both fixes) before any replay ran: no tx161 rerun needed. Slot
+    queue at 03:50: a parity_models run (01:06) + psui d120-msa (01:16) ahead of rp9 (02:25), rp10, psui cp227, rp11.
+    rp12 (rescore SKETCH-DRAW-EDGE-CASES: dt186/sn187/pg191/sp188/om190/us189, 15 takes; row from 12-05 is stale,
+    dt186-line-zero etc already have tests) is chained to start after rp9's marker; output vibex9:tmp/skasm/rp12.out.
+  - BK471-DIM-TWO-PICKS (P2): all 4 failing takes (new recorder, moves=2 clicks) refuse the place click at (4,16)
+    INSIDE the L's region after picking the x=0 / x=8.26 lines; bk471-sketch-extrude (older click) places it. Asked
+    live2 in REQUESTS "skasm 12-11 03:52 → live2: BK471-DIM-PLACE" (output live/skasm/dim-place-region-1211/); live2 was
+    past 200k, not messaged. No code change until it answers.
 - 12-11 03:40 RESUME HERE (newest; the 02:45 block below holds where this doesn't say).
   - QUEUED e663bb51 (stack f1dec73e + b299e86f1e): cd458 fillet R label at the box place (scene after_fillet); tx161
     s43: sketch.rs sketch_hover_pick, one of the sketch's own curves in reach beats a text's box line/letter (UI test
