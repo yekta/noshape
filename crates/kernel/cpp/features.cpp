@@ -16593,6 +16593,7 @@ struct HeldSide
   std::vector<double>            sign;  // +1 where T x N runs away from the support's material
   bool                           flip = false;
   bool                           held = false;
+  bool                           g2   = false;  // held in curvature
 
   size_t locate(double t, double& w) const
   {
@@ -16622,6 +16623,42 @@ struct HeldSide
     cs[i].D1(w, p, v);
     const double span = len[i] / std::max(1e-12, v.Magnitude()) / (t0[i + 1] - t0[i]);
     return v * ((rev[i] != flip) ? -span : span);
+  }
+  // keep with its part along the support's normal at t replaced by the normal acceleration of a curve on the support
+  // leaving with velocity d (its normal curvature that way times |d|^2); keep as it is where the normal isn't defined
+  // (pinched supports from a little way inside the edge).
+  gp_Vec bend(double t, const gp_Vec& d, const gp_Vec& keep) const
+  {
+    double       w0;
+    const size_t i   = locate(t, w0);
+    const double mid = 0.5 * (cs[i].FirstParameter() + cs[i].LastParameter());
+    const occ::handle<Geom_Surface> s = BRep_Tool::Surface(sup[i]);
+    double                          u0, u1, v0, v1;
+    BRepTools::UVBounds(sup[i], u0, u1, v0, v1);
+    for (const double f : {0.0, 1e-6, 1e-5, 1e-4, 1e-3})
+    {
+      const gp_Pnt               p = cs[i].Value(w0 + (mid - w0) * f);
+      GeomAPI_ProjectPointOnSurf proj(p, s, u0, u1, v0, v1);
+      if (proj.NbPoints() == 0)
+        proj.Init(p, s);
+      if (proj.NbPoints() == 0)
+        continue;
+      double a, b;
+      proj.LowerDistanceParameters(a, b);
+      gp_Pnt q;
+      gp_Vec su, sv, suu, svv, suv;
+      s->D2(a, b, q, su, sv, suu, svv, suv);
+      gp_Vec n = su.Crossed(sv);
+      if (n.Magnitude() < 1e-12)
+        continue;
+      n.Normalize();
+      const double g11 = su.Dot(su), g12 = su.Dot(sv), g22 = sv.Dot(sv), det = g11 * g22 - g12 * g12;
+      if (std::abs(det) < 1e-24)
+        continue;
+      const double x = (d.Dot(su) * g22 - d.Dot(sv) * g12) / det, y = (d.Dot(sv) * g11 - d.Dot(su) * g12) / det;
+      return keep - n * n.Dot(keep) + n * n.Dot(suu * (x * x) + suv * (2 * x * y) + svv * (y * y));
+    }
+    return keep;
   }
   // T x N at edge i's parameter w, or a null vector where the support's normal isn't defined there.
   gp_Vec across_at(size_t i, double w, gp_Pnt& p) const
@@ -16701,7 +16738,7 @@ struct HeldSide
 };
 
 // The edges as one chain from an end, or false where they don't chain.
-bool held_side(const std::vector<TopoDS_Edge>& es, const std::vector<TopoDS_Face>& fs, HeldSide& out)
+bool held_side(const std::vector<TopoDS_Edge>& es, const std::vector<TopoDS_Face>& fs, const std::vector<bool>& g2, HeldSide& out)
 {
   const double tol  = 1e-6;
   auto         ends = [&](size_t i) {
@@ -16741,6 +16778,7 @@ bool held_side(const std::vector<TopoDS_Edge>& es, const std::vector<TopoDS_Face
     out.cs.emplace_back(es[i]);
     out.rev.push_back(r);
     out.sup.push_back(fs[i]);
+    out.g2 = (k == 0 || out.g2) && g2[i];
     out.len.push_back(GCPnts_AbscissaPoint::Length(out.cs.back()));
     const gp_Pnt tail = r ? ends(i).first : ends(i).second;
     if (k + 1 == es.size())
@@ -16776,13 +16814,14 @@ bool held_side(const std::vector<TopoDS_Edge>& es, const std::vector<TopoDS_Face
 } // namespace
 
 OpOut op_coons_held(const OcShapeList& edges, rust::Slice<const uint32_t> counts, const OcShapeList& supports,
-                    rust::Slice<const double> magnitudes)
+                    rust::Slice<const double> magnitudes, rust::Slice<const uint8_t> curvature)
 {
   // Boundary surface of two U and two V profiles with sides held to faces: Coons' patch blended by cubic Hermite
   // across the held sides, their cross-boundary derivative continuing the support square to the side, its length the
   // row's magnitude times the distance across the patch; linear across a direction where neither side is held. The
   // sides run by arc length.
-  if (counts.size() != 4 || magnitudes.size() != 4 || supports.items.size() != edges.items.size())
+  if (counts.size() != 4 || magnitudes.size() != 4 || supports.items.size() != edges.items.size() ||
+      curvature.size() != edges.items.size())
     fail_invalid("a held Coons patch needs four sides, their supports and magnitudes");
   HeldSide side[4];
   size_t   at = 0;
@@ -16790,14 +16829,16 @@ OpOut op_coons_held(const OcShapeList& edges, rust::Slice<const uint32_t> counts
   {
     std::vector<TopoDS_Edge> es;
     std::vector<TopoDS_Face> fs;
+    std::vector<bool>        g2;
     for (uint32_t i = 0; i < counts[k]; ++i, ++at)
     {
       if (at >= edges.items.size())
         fail_invalid("Coons side counts exceed the edges");
       es.push_back(as_edge(edges.items[at], "Coons side edge"));
       fs.push_back(supports.items[at].IsNull() ? TopoDS_Face() : TopoDS::Face(supports.items[at]));
+      g2.push_back(curvature[at] != 0 && !fs.back().IsNull());
     }
-    if (es.empty() || !held_side(es, fs, side[k]))
+    if (es.empty() || !held_side(es, fs, g2, side[k]))
       fail_op("held Coons patch: a side isn't one chain of edges with its supports");
   }
   HeldSide &c0 = side[0], &c1 = side[1], &g0 = side[2], &g1 = side[3];
@@ -16910,7 +16951,42 @@ OpOut op_coons_held(const OcShapeList& edges, rust::Slice<const uint32_t> counts
   fit.Interpolate(grid, Approx_IsoParametric);
   if (!fit.IsDone())
     fail_op("held Coons patch: no surface through its grid");
-  BRepBuilderAPI_MakeFace mf(fit.Surface(), Precision::Confusion());
+  occ::handle<Geom_BSplineSurface> surf = fit.Surface();
+  // A side held in curvature: per pole row across it, the pole next but one to the side moved along the support's normal
+  // so the row bends across as the support does there (C'' = k |C'|^2 N, as the loft matches curvature); the patch
+  // stays as fitted beyond the first spans. Rows at the corners lie on the adjacent sides.
+  auto bend = [&](const HeldSide& s, bool along_v, bool last) {
+    if (!s.g2 || surf->UDegree() != 3 || surf->VDegree() != 3)
+      return;
+    const NCollection_Array1<double>& ka = along_v ? surf->UKnotSequence() : surf->VKnotSequence();
+    const NCollection_Array1<double>& kb = along_v ? surf->VKnotSequence() : surf->UKnotSequence();
+    const int    na = along_v ? surf->NbUPoles() : surf->NbVPoles(), nb = along_v ? surf->NbVPoles() : surf->NbUPoles();
+    auto         ua = [&](int j) { return ka(ka.Lower() + j); };
+    auto         ub = [&](int j) { return kb(kb.Lower() + j); };
+    const double a = last ? ua(na + 2) - ua(na - 1) : ua(4) - ua(1), b = last ? ua(na + 1) - ua(na - 2) : ua(5) - ua(2);
+    const double b0 = ub(0), b1 = ub(nb + 3);
+    for (int q = 2; q < nb; ++q)
+    {
+      auto pole = [&](int k) {
+        const int r = last ? na + 1 - k : k;
+        return along_v ? surf->Pole(r, q).XYZ() : surf->Pole(q, r).XYZ();
+      };
+      const gp_XYZ p0 = pole(1), p1 = pole(2), p2 = pole(3);
+      const gp_Vec d1((p1 - p0) * (3 / a)), d2(((p2 - p1) * (3 / b) - (p1 - p0) * (3 / a)) * (2 / a));
+      const double g = (ub(q) + ub(q + 1) + ub(q + 2)) / 3;
+      const gp_Pnt p(p2 + (s.bend((g - b0) / (b1 - b0), d1, d2) - d2).XYZ() * (a * b / 6));
+      const int    r = last ? na - 2 : 3;
+      if (along_v)
+        surf->SetPole(r, q, p);
+      else
+        surf->SetPole(q, r, p);
+    }
+  };
+  bend(c0, false, false);
+  bend(c1, false, true);
+  bend(g0, true, false);
+  bend(g1, true, true);
+  BRepBuilderAPI_MakeFace mf(surf, Precision::Confusion());
   if (!mf.IsDone())
     fail_op("held Coons patch: no face");
   std::vector<TopoDS_Shape> args(edges.items.begin(), edges.items.end());

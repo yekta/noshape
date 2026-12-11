@@ -588,6 +588,47 @@ fn a_coons_patch_with_arc_sides_runs_them_by_angle_as_live() {
     assert!((area(&r.shape) * 1e6 - 3089.624).abs() < 0.01, "{}", area(&r.shape) * 1e6);
 }
 
+/// A Boundary surface side held in curvature bends across it as its support does (live PIPE-BSURF 12-10: within 1e-5/mm
+/// mid-side): a patch continuing a quarter cylinder R 20 between two cubic sides that leave it tangent but bend 1.81 times
+/// as much, held to it along one straight edge, bends across that edge at 1/R; held only tangent, as its sides. T1.
+#[test]
+fn a_coons_side_held_in_curvature_bends_as_its_support() {
+    let (r, h) = (0.02, 0.04);
+    let cyl = make_cylinder(&Plane::from_normal(DVec3::ZERO, DVec3::X), r, h, PI / 2.0).unwrap();
+    let face = cyl.faces().into_iter().find(|f| !f.is_planar()).unwrap();
+    let lines: Vec<Shape> = face.edges().into_iter().filter(|e| e.endpoints().is_ok_and(|(a, b)| (a - b).normalize().cross(DVec3::X).length() < 1e-9)).collect();
+    assert_eq!(lines.len(), 2);
+    let radial = |e: &Shape| e.endpoints().unwrap().0.with_x(0.0).normalize();
+    let (ra, rb) = (radial(&lines[0]), radial(&lines[1]));
+    let w = -rb;
+    let x = |t: f64| DVec3::X * t;
+    let far = make_line(w * r, x(h) + w * r).unwrap();
+    // Sides leaving tangent to the cylinder but bending 1.81 times as much (a cubic with arms 0.45 R).
+    let side = |at: f64| {
+        let (a, b) = (x(at) + ra * r, x(at) + w * r);
+        make_bspline(&[a, a + w * 0.45 * r, b + ra * 0.45 * r, b], None, &[0.0, 1.0], &[4, 4], 3, false).unwrap()
+    };
+    let across = |continuity: Continuity| -> f64 {
+        let held = FillEdge { edge: lines[0].clone(), support: Some(face.clone()), continuity };
+        let free = |e: Shape| FillEdge { edge: e, support: None, continuity: Continuity::Position };
+        let patch = coons_surface_held(&[vec![held], vec![free(far.clone())], vec![free(side(0.0))], vec![free(side(h))]], [1.0; 4]).unwrap().shape;
+        let f = patch.faces()[0].clone();
+        // The normal curvature across the edge (along w) mid-side, in units of 1/R.
+        let pr = f.project_point(x(h / 2.0) + ra * r).unwrap();
+        let [su, sv, suu, suv, svv, nn] = f.d2_at_uvs(&[DVec2::new(pr.u, pr.v)]).unwrap()[0];
+        let nn = nn.normalize();
+        let (e, ff, g) = (su.dot(su), su.dot(sv), sv.dot(sv));
+        let (cu, cv) = (w.dot(su), w.dot(sv));
+        let det = e * g - ff * ff;
+        let (du, dv) = ((g * cu - ff * cv) / det, (e * cv - ff * cu) / det);
+        (nn.dot(suu) * du * du + 2.0 * nn.dot(suv) * du * dv + nn.dot(svv) * dv * dv).abs() / (e * du * du + 2.0 * ff * du * dv + g * dv * dv) * r
+    };
+    let g2 = across(Continuity::Curvature);
+    assert!((g2 - 1.0).abs() < 0.01, "held in curvature: {g2} x the cylinder's");
+    let g1 = across(Continuity::Tangent);
+    assert!((g1 - 1.81).abs() < 0.05, "held tangent: {g1} x the cylinder's");
+}
+
 /// A four-sided G0 fill with two opposite straight sides is its Coons patch, the ruled surface between the other two, as
 /// live's (live/core/fill-algo-1210): A, a twisted quad of lines, the bilinear z = 40 uv (10514.989 mm²); B, its y 0 side
 /// an arc through (50, 0, 30), ruled from the arc to the opposite line (11112.281 mm², live's arc a 16-span cubic). T1.
