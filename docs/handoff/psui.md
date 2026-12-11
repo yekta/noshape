@@ -32,27 +32,30 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## RESUME HERE 12-11 04:33 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
-QUEUED 0ad72d09 (worktree psui, 7 commits, folds 781fc87f): Mass "not coplanar", UI scripts skip `js`, edge dblclick
-(midpoint none: edge-dbl-1211), Esc cancels a fresh Derived, Escape keeps Show dimensions, hover-gaps tests, 5015e150
-(the 70386059 pause taken back out: live2 psui-q-1211 says the ~290 ms was CDP polling; Measure with a pick lights 55-113 ms
-like an empty one; test a_picked_measures_hover_lights_as_quick_as_an_empty_ones), 77f266d5 (Rectangle/Circle on a sketch
-line show the coincident glyph = live's grey badge). When it lands: tell the lead (checkbox_labels can use Esc again).
-live2 psui-q-1211 answers, all closed: Line tool idle lights a line (ours does); grey element = the coincident snap glyph
-(ours at +30,+30, live +20..39/+24..39); Show dimensions shading shifts slightly in live too (DIMS_SHOWN_AMBIENT kept).
-Extrude field timing: live2 page-clock take pending (ours as the Part Studio).
-Field labels (field-labels-1211): all 10 rows are dialog state, no same-mode label differs. The source takes seed live's
-remembered (bd77 EDGES, lf115 THIN/SURFACE, ex220 SURFACE, bc82 POSITION/CURVATURE, ex467 individual files on); the
-fields-* retakes have no seed while live's account now remembers Tag FORM, Routing curve CSV, export Y-up on /
-individual off: they need `remembered` seeds (asked of the lead/live2). pl94/rev591/ex538 gapf clicks came from a
-leaked remembered state; their retakes should pass on defaults. Replay fields-*@main once live2's 6f732cec lands.
-interaction-feel.md hover-gaps rows: fill Ours once 4faccc81 + 82a5c5f1 are on main.
-REPLAYS (vibex9 slot queue; logs /root/psui-scratch/replay-<tag>.log, outputs ~/tmp/psui/d120-<tag>/ there):
-- cp227 debug (unit psui-cp227-dbg, built 02:49 in ~/agents/psui-handoff with DBG eprintlns, patch
-  /root/psui-scratch/cp227-debug.patch, reverted locally): read ~/tmp/psui/d120-cp227/cp227-drag-past-zero.json.stderr
-  for "DBG" lines around s30-s31 (keyboard_left setter line, blur, none-branch state).
-- dfm (unit psui-dfm-replay2): msa done 04:13 (6 diffs, see the log), dep1 then cp227 waiting for the slot.
-- After 0ad72d09 lands: rerun hd569, hd579 x4, dc574, hs543-dblclick-edge.
+## RESUME HERE 12-11 04:45 (Yekta thread; read narrowly with grep/tail/short scripts; hand off at 180k)
+QUEUED 0ad72d09 (worktree psui, 7 commits): Mass "not coplanar", UI scripts skip `js`, edge dblclick, Esc cancels a
+fresh Derived, Escape keeps Show dimensions, hover-gaps tests, 5015e150 (pause out again: live2 psui-q-1211, the ~290 ms
+was CDP polling; lead corrected DECISIONS), 77f266d5 (Rectangle/Circle coincident glyph test). On landing: tell the lead
+(checkbox_labels can use Esc again); rerun hd569, hd579 x4, dc574, hs543-dblclick-edge.
+IN WORKTREE psui (uncommitted, tests running on the Mac via /root/psui-scratch/msa-test.sh; then commit + land.sh):
+- msa436 fixes: assembly_behaviors.rs toggle_measure drops selected instances (keeps entity picks' owners);
+  os_menu.rs: a single-character key (no ctrl/alt/cmd, not a page menu) on an open menu dismisses it and re-dispatches
+  the key (live two-instance-rows: `[` over a row's menu opens Measure); assembly_ui_state.rs: a selected connector's
+  row is not related, its "Mate features" folder is (mate-connector-face/-vertex s10). Tests
+  measure_opens_over_a_rows_menu_and_drops_the_selected_instances, a_selected_connector_relates_its_folder_not_its_row.
+- hover_matrix_tests.rs: a_sketch_with_no_tool_lights_a_hover_as_quick_as_the_part_studio (lead 04:4x: row 126's
+  270-300 ms is CDP polling too; live page clock 65-157 ms; ours min(5x avg pick, 250) as the Part Studio). Run it
+  (hx3-test.sh filter `as_quick`), then fix interaction-feel.md:126 Live/Ours from psui-q-1211.
+msa436 left: cyl-cyl s7 / face-face-facing s7 = Max dist ties (live picks the least tied component; measure.rs max_row
+fits "faces: greatest" from msp372: two live sources disagree, ask before changing); edge-edge-parallel s3: our click
+at live's pixel (1291,720) on Part 2's edge (60,10,10) selects nothing (live JKt): needs a run with a pick log.
+Badge: ours draws the Coincident constraint icon in the 40%-white box; live —■— (REQUESTS 04:42 asks live2 for its pixel
+map); draw it once answered (sketch.rs ~6700 snap-glyphs, a new icon for snap "coincident").
+Field labels: all state (lead: live2 adds `remembered` seeds to 3 retakes); replay fields-*@main once 6f732cec lands.
+cp227 (done 04:40, 35/39; s31 focus live field / ours none): DBG shows `keyboard_left` already true in every
+update_focus none-branch from s28 on (aq entities then axis, dialog_focused=true) and no instrumented setter fired
+before; find the setter not in cp227-debug.patch (or the initial value) and clear it on the field click.
+REPLAYS: dep1 (unit psui-dfm-replay2) waits for the vibex9 slot; tick DEPTH-0625-VARIABLE-DIALOG-OK / -TABLE-CELLS.
 Open: skasm owns the sketch-hover takes (walk f5ec7353); core owns rv565-set-block s25 (MERGED-FACE-HISTORY row).
 
 ## RESUME HERE 12-09 12:30 (Yekta thread; land.sh --status once; fix forward from worktree psui, branch psui-dg)
