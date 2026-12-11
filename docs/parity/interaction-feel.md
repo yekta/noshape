@@ -872,6 +872,12 @@ lit) are not scored: a hand always arrives along a path, and every continuous pa
 paths"); scored with a stepped approach instead. Not scored: the model's edge lines (live ≈2 px #2A343A anti-aliased, ours 1 px
 black), as ours draws at 1× MSAA on a software rasteriser by design.
 
+Takes (live2 12-11 15:2x, lead: at least 3 per row): batches 1–5, the sketch entities in the Part Studio and in sketch edit, and the Line-tool
+inference cells have **3 takes** (11-21 + live/psui/hover-matrix-1211/ r2, r3). r2 and r3 are alike to the pixel, and both equal 11-21
+(highlight counts ±8 px, colours ±3), with two exceptions. Batch 1 was retaken on the `block` start (40×30×10), and in the assembly the
+selected + hovered blue ring needs a free instance: a fixed one shows no manipulator, and the hover only preselects. The rows below
+"Combined states" (hover-combined-1125, asm-hover-combined-1126, hover-list-1122, drag-feel-1122) still have 1 take.
+
 Part Studio, no tool (26 / 26 on 1118a1b6f, psui's 1e44717c):
 
 | Target / state | Live | Ours | Status |
@@ -1118,7 +1124,7 @@ arrives along a 6 px-step walk; ours not scored yet):
 | Sketch, `r` pressed with a line selected | the selection is cleared when the tool starts | = (`choosing_a_drawing_tool_clears_the_selection`) | = |
 | Sketch, Rectangle / Circle / Line tool (idle or drawing), line / model edge / line midpoint hovered | the entity lit, plus an inference badge that follows the pointer: a 20 × 15–16 px box, fill #A4B2BA, square corners, no border, at +19..+38 / +24..+39 px from the hotspot, drawn under the sketch line; inside, centred in x 3 px above its middle, a 14 × 4 px —■— (two 4 × 2 px bars #6C7377, 1 px gaps, a 4 × 4 square with a 2 × 2 #353536 core); on a line's endpoint the diagonal coincident mark instead; nothing over a bare face; the same pixels with every tool (live/psui/psui-q-1211 (2b)) | the coincident glyph on a line; now —■— on a line and its midpoint, the diagonal mark on an end (`rectangle_on_a_line_shows_lives_point_on_curve_badge`, `rectangle_at_a_lines_midpoint_shows_the_on_curve_badge`) | ≠ → = (fixed psui 12-11, queued) |
 
-Sketch mode, hover × selection (live2 12-11 05:33, live/psui/sketch-feel-1211/; Top sketch in a normal view: lines (10,10)–(40,10)–(40,30)
+Sketch mode, hover × selection (3 takes: live2 12-11 05:33 + 14:1x r2, r3, alike; live/psui/sketch-feel-1211/; Top sketch in a normal view: lines (10,10)–(40,10)–(40,30)
 cornered, a 3-point arc (50,10)–(70,10) through (60,16), a length dimension on the first line; each cell clears the selection
 (Space), makes its own selection, walks the pointer in 6 px steps from 40 px below and rests 1 s; colours from a 120 × 100 shot
 through the target; timings are live's page clock, last pointermove → the preselection's change; ours not scored yet):
