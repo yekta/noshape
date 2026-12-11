@@ -3683,6 +3683,18 @@ impl SketchEditor {
                     // pattern-click-1128: a line or a circle alone commits; two circles, an arc and a circle, a circle
                     // and a line stay, Linear and Circular alike).
                     None if matches!(self.tool, Tool::LinearPattern | Tool::CircularPattern) && self.selection.len() > 1 => {}
+                    // A paste's copy not moved yet: white space ends Transform, the copy staying (live
+                    // us201-copy-paste s66, sketch-paste-follows-pointer s12).
+                    None if self.tool == Tool::Transform
+                        && self.selection == self.pasted
+                        && !self.xf_center_pinned
+                        && self.xf_offset == DVec2::ZERO
+                        && self.xf_angle == 0.0
+                        && self.xf_scale == 1.0 =>
+                    {
+                        self.set_tool(Tool::Select);
+                        self.selection.clear();
+                    }
                     // White space leaves Transform on, its move pending for the check (live 299f8ee0/d6e2b478: 11 of 15
                     // takes; the other 4, the same drag repeated, ended it).
                     None if self.tool == Tool::Transform => {}
@@ -20651,6 +20663,23 @@ mod tests {
         click(&mut ed, &mut d, v(0.015, 0.02));
         assert_eq!((ed.tool, ed.selection.clone(), count(&d, EntityKind::Line)), (Tool::Transform, vec![copy], 2));
         assert!((mid(&d) - v(0.015, 0.02)).length() < 1e-9, "where it landed: {}", mid(&d));
+    }
+
+    /// Live us201-copy-paste s66, sketch-paste-follows-pointer s12: a white-space click after a paste ends Transform,
+    /// nothing selected, the copy where it was pasted.
+    #[test]
+    fn a_white_space_click_after_a_paste_ends_the_transform() {
+        let (mut ed, mut d) = editor(Tool::Select);
+        let l = d.sketch.add_line(v(0.0, 0.0), v(0.03, 0.0));
+        ed.selection = vec![l];
+        let clip = ed.copy_selection(&d).unwrap();
+        ed.pointer_move(&mut d, v(0.015, 0.02), false, false);
+        assert!(ed.paste_clipboard(&mut d, &clip));
+        let copy = ed.selection[0];
+        let before = d.sketch.curve(copy);
+        click(&mut ed, &mut d, v(0.015, -0.02));
+        assert_eq!((ed.tool, ed.selection.len(), count(&d, EntityKind::Line)), (Tool::Select, 0, 2));
+        assert_eq!(d.sketch.curve(copy), before);
     }
 
     /// qa4 round 5 v3 s6 with live's answers: Normal takes either pick
