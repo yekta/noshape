@@ -129,6 +129,7 @@
 #include <TopExp_Explorer.hxx>
 #include <gp_Ax3.hxx>
 #include <gp_Circ.hxx>
+#include <gp_Elips.hxx>
 #include <gp_Pln.hxx>
 
 #include <algorithm>
@@ -10784,6 +10785,89 @@ TopoDS_Shape run_on_past_curved_opening(const TopoDS_Face& p, const TopoDS_Face&
   return r.IsNull() ? s : r;
 }
 
+// Piece `p` of kept plane `f` (slab `s`) meeting a removed cylinder at a slant (a hole through a sloped wall): its
+// slab leans off the hole along the plane's normal and leaves a wedge of the wall out; the slab of the hole's own
+// section of the plane, less what lies inside the hole, fills it, so the rim is the hole's cylinder, as live's
+// (fuzz shell f815832c: 7 faces and 0.64 mm³ short of live's one band). `s` itself otherwise.
+TopoDS_Shape run_on_under_slanted_hole(const TopoDS_Face& p, const TopoDS_Face& f, const TopoDS_Shape& s, double d, const ShapeAncMap& ef,
+                                       const ShapeIMap& rm, SourceMap& sources)
+{
+  const BRepAdaptor_Surface ps(p, false);
+  if (ps.GetType() != GeomAbs_Plane)
+    return s;
+  const gp_Pln pl = ps.Plane();
+  gp_Dir       n  = pl.Axis().Direction();
+  if (p.Orientation() == TopAbs_REVERSED)
+    n.Reverse();
+  // The piece and each slanted hole's section of its plane, one face; then its slab, less what lies in each hole.
+  TopoDS_Shape                                joined = p;
+  std::vector<std::pair<gp_Cylinder, gp_Pnt>> holes;
+  std::vector<gp_Dir>                         outs;
+  ShapeIMap                                   seen;
+  for (TopExp_Explorer x(p, TopAbs_EDGE); x.More(); x.Next())
+  {
+    const int ei = ef.FindIndex(x.Current());
+    if (ei == 0)
+      continue;
+    for (ShapeList::Iterator it(ef(ei)); it.More(); it.Next())
+    {
+      if (it.Value().IsSame(f) || !rm.Contains(it.Value()) || seen.Contains(it.Value()))
+        continue;
+      seen.Add(it.Value());
+      const TopoDS_Face&        g = TopoDS::Face(it.Value());
+      const BRepAdaptor_Surface gs(g, false);
+      if (gs.GetType() != GeomAbs_Cylinder)
+        continue;
+      const gp_Cylinder cy = gs.Cylinder();
+      const gp_Dir      a  = cy.Axis().Direction();
+      const double      c  = std::abs(a.Dot(n));
+      if (c > 1 - 1e-9 || c < 0.05)
+        continue;
+      const gp_Vec lo(cy.Location(), pl.Location());
+      const gp_Pnt O = cy.Location().Translated(gp_Vec(a) * (lo.Dot(gp_Vec(n)) / a.Dot(n)));
+      const gp_Dir major(gp_Vec(a) - gp_Vec(n) * a.Dot(n));
+      const double rr = cy.Radius() + 0.1 * std::abs(d);
+      const TopoDS_Edge el   = BRepBuilderAPI_MakeEdge(gp_Elips(gp_Ax2(O, n, major), rr / c, rr)).Edge();
+      const TopoDS_Face disk = BRepBuilderAPI_MakeFace(gp_Pln(O, n), BRepBuilderAPI_MakeWire(el).Wire(), true).Face();
+      BRepAlgoAPI_Fuse  fu(joined, disk);
+      if (!fu.IsDone())
+        return s;
+      ShapeUpgrade_UnifySameDomain un(fu.Shape(), true, true, false);
+      un.Build();
+      TopoDS_Shape one;
+      int          faces = 0;
+      for (TopExp_Explorer y(un.Shape(), TopAbs_FACE); y.More(); y.Next(), ++faces)
+        one = y.Current();
+      if (faces != 1)
+        return s;
+      joined = one;
+      BRepAdaptor_Curve m(TopoDS::Edge(x.Current()));
+      const gp_Pnt      q = m.Value((m.FirstParameter() + m.LastParameter()) / 2);
+      holes.emplace_back(cy, q);
+      outs.push_back(normal_at(g, q).Reversed());
+    }
+  }
+  if (holes.empty())
+    return s;
+  TopoDS_Face jf = TopoDS::Face(joined);
+  {
+    gp_Pnt ip;
+    gp_Dir jn;
+    if (!inner_point(jf, ip, jn))
+      return s;
+    if (gp_Vec(jn).Dot(gp_Vec(n)) < 0)
+      jf.Reverse();
+  }
+  TopoDS_Shape r = slab(jf, d, f, sources);
+  for (size_t k = 0; k < holes.size() && !r.IsNull(); ++k)
+    r = in_front_of(r, holes[k].first, holes[k].second, outs[k], sources);
+  if (r.IsNull() || !valid_solid(r))
+    return s;
+  if (std::getenv("NOSHAPE_SHELL_DEBUG"))
+    std::fprintf(stderr, "slabs: run on under a slanted hole (%.6g -> %.6g)\n", volume_of(s), volume_of(r));
+  return r;
+}
+
 // Piece `p` of kept cylinder `f` (slab `s`) run on round past its edges along removed planes (`round_run_on`): the
 // slab of `p` grown by that angle there, less what lies past each such plane in the grown part; one surface, so the
 // wall stays one face. `s` itself where nothing runs on or that doesn't come out one solid.
@@ -11258,6 +11342,81 @@ static void narrow_new_vertices(const TopoDS_Shape& r, const TopoDS_Shape& part)
   }
 }
 
+// The result's own edges (none of `solid`'s) whose curve on a face strays past 1e-6 of the edge (a unified ellipse on a
+// hole's cylinder, 63 um off: OCCT's area and volume integrals follow those curves, fuzz shell f815832c's band
+// 25.406 mm2 for its 25.282 and the part 0.2 mm3 short) get that curve projected again; their tolerance follows.
+// Put back as they were when the result isn't a valid solid after it (seed 599's slabs).
+void refit_loose_pcurves(const TopoDS_Shape& r, const TopoDS_Shape& solid)
+{
+  struct Was
+  {
+    TopoDS_Edge e;
+    double tol;
+    bool same_parameter, same_range;
+    std::vector<std::tuple<TopoDS_Face, occ::handle<Geom2d_Curve>, double, double>> pcurves;
+    std::vector<std::pair<TopoDS_Shape, double>> vertices;
+  };
+  std::vector<Was> was;
+  ShapeIMap own;
+  TopExp::MapShapes(solid, TopAbs_EDGE, own);
+  ShapeAncMap ef;
+  TopExp::MapShapesAndAncestors(r, TopAbs_EDGE, TopAbs_FACE, ef);
+  for (int i = 1; i <= ef.Extent(); ++i)
+  {
+    const TopoDS_Edge& e = TopoDS::Edge(ef.FindKey(i));
+    if (own.Contains(e) || BRep_Tool::Degenerated(e) || BRep_Tool::Tolerance(e) < 1e-6)
+      continue;
+    std::vector<TopoDS_Face> loose;
+    bool closed = false;
+    for (ShapeList::Iterator it(ef(i)); it.More(); it.Next())
+    {
+      const TopoDS_Face& f = TopoDS::Face(it.Value());
+      closed = closed || BRep_Tool::IsClosed(e, f);
+      double dev = 0;
+      ShapeAnalysis_Edge().CheckSameParameter(e, f, dev);
+      if (dev >= 1e-6)
+        loose.push_back(f);
+    }
+    if (closed || loose.empty())
+      continue;
+    Was w{e, BRep_Tool::Tolerance(e), BRep_Tool::SameParameter(e), BRep_Tool::SameRange(e), {}, {}};
+    for (ShapeList::Iterator it(ef(i)); it.More(); it.Next())
+    {
+      const TopoDS_Face& f = TopoDS::Face(it.Value());
+      double a = 0, b = 0;
+      const occ::handle<Geom2d_Curve> c = BRep_Tool::CurveOnSurface(e, f, a, b);
+      w.pcurves.emplace_back(f, c, a, b);
+    }
+    for (TopExp_Explorer v(e, TopAbs_VERTEX); v.More(); v.Next())
+      w.vertices.emplace_back(v.Current(), BRep_Tool::Tolerance(TopoDS::Vertex(v.Current())));
+    was.push_back(w);
+    for (const TopoDS_Face& f : loose)
+    {
+      // (Taken off first: ShapeFix's own removal keeps a curve that lies within the edge's tolerance.)
+      BRep_Builder().UpdateEdge(e, occ::handle<Geom2d_Curve>(), f, BRep_Tool::Tolerance(e));
+      ShapeFix_Edge().FixAddPCurve(e, f, false, 1e-7);
+    }
+    BRep_Builder().SameParameter(e, false);
+    ShapeFix_Edge().FixSameParameter(e);
+  }
+  if (was.empty() || valid_solid(r))
+    return;
+  BRep_Builder bb;
+  for (const Was& w : was)
+  {
+    for (const auto& [f, c, a, b] : w.pcurves)
+    {
+      bb.UpdateEdge(w.e, c, f, w.tol);
+      bb.Range(w.e, f, a, b);
+    }
+    occ::down_cast<BRep_TEdge>(w.e.TShape())->Tolerance(w.tol);
+    bb.SameParameter(w.e, w.same_parameter);
+    bb.SameRange(w.e, w.same_range);
+    for (const auto& [v, t] : w.vertices)
+      occ::down_cast<BRep_TVertex>(v.TShape())->Tolerance(t);
+  }
+}
+
 bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t,
               double sign, Built& out)
 {
@@ -11360,6 +11519,8 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
         try
         {
           s = run_on_past_curved_opening(p, f, s, d, ef, rm, sources);
+          if (!std::getenv("NOSHAPE_SHELL_NO_SLANT_RUN"))
+            s = run_on_under_slanted_hole(p, f, s, d, ef, rm, sources);
           s = run_on_round(p, f, s, d, ef, rm, size, sources, ran_round);
         }
         catch (const Standard_Failure&)
@@ -12478,6 +12639,14 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
     std::fprintf(stderr, "slabs: result valid %d volume %.6g (solid %.6g)\n", (int)valid_solid(r), r.IsNull() ? 0.0 : volume_of(r), volume_of(solid));
   if (!r.IsNull())
     narrow_new_vertices(r, solid);
+  if (!std::getenv("NOSHAPE_SHELL_NO_PCURVE_REFIT"))
+    try
+    {
+      refit_loose_pcurves(r, solid);
+    }
+    catch (const Standard_Failure&)
+    {
+    }
   if (!valid_solid(r))
     return false;
   const double vr = volume_of(r), vs = volume_of(solid);

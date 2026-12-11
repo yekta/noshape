@@ -892,6 +892,25 @@ fn a_sunk_boss_keeps_its_wall_as_live() {
     assert_eq!(r.solids()[0].count(ShapeType::Shell), 3);
 }
 
+/// Fuzz shell f815832c (live 12-10, shell-gate-1210): a block's R6 hole, removed, runs out through a 45° slope and the
+/// floor below it, shelled 0.5 mm inward. The slope's wall reaches the hole's own cylinder: live's 16 faces, the hole's
+/// band one face of 25.282 mm² (its exact area; it was 7 faces, the slope's slab leaning off the hole, 0.64 mm³ short),
+/// and a volume OCCT reads as on live's part, 2720.0511 mm³ (Onshape shows 2720.10; a loose ellipse's curve on the band
+/// read 2719.86).
+#[test]
+fn a_hole_through_a_slope_keeps_its_cylinder_as_the_walls_rim() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell");
+    let s = read_brep(&dir.join("fuzz-f815832c-input.brep")).unwrap();
+    let is_cylinder = |f: &Shape| matches!(f.face_surface(), Ok(Surface::Cylinder { .. }));
+    let rm: Vec<Shape> = s.faces().into_iter().filter(|f| is_cylinder(f)).collect();
+    assert_eq!(rm.len(), 1);
+    let r = shell_solid(&s, &rm, 0.5e-3, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
+    assert_eq!(r.count(ShapeType::Face), 16);
+    assert!((vol(&r) * 1e9 - 2720.0511).abs() < 0.01, "{} mm³", vol(&r) * 1e9);
+    let bands: Vec<f64> = r.faces().iter().filter(|f| is_cylinder(f)).map(|f| surface_properties(f).unwrap().mass * 1e6).collect();
+    assert!(bands.iter().any(|a| (a - 25.2820).abs() < 1e-3), "{bands:?}");
+}
+
 /// A boss rising off a sloped opening (shell-hang Shell 5's bosses): its walls run on down to the opening's plane, as
 /// live's and OCCT's offset's do.
 #[test]
