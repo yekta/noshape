@@ -42,20 +42,24 @@ test_view (quick presses) for the 4 assembly test windows and the test waits for
 part-studio feel 54/54, assembly-ui 291/291. Check Windows CI after it lands; then remove worktree psui-p0 by exact name.
 
 ## RESUME HERE 12-11 22:17 (Yekta thread)
-- QUEUED 52eda465 (worktree psui-mid, 6 commits; folds 2f766dd3 = e5eed6d8 + cv50 s10): empty-query (feature_dialog
-  field_error: empty Sketch plane invalid; an active invalid field's caption pal.text_invalid; test
-  an_empty_field_the_error_asks_for_reads_as_an_error), loft-add-remove-intersect-tabs s3 (focus_new_empty_field keeps a
-  DRIVEN_QUERY array active), rp517-parts-pin s9 (assembly: a refused pattern pick sets keyboard_away), sel27 s8
-  (select_related gives the field the keyboard back), chk21-isolate s7 / -pick s9 (Isolate checkboxes set
-  panel_check_focus "" -> unlabelled field; cleared when Isolate opens). Mac: part-studio-ui 1158/1158, assembly-ui 293/293.
-  P0 454451a7 (psui-p0) queued too. Remove psui-p0 / psui-mid by exact name once landed.
-- FOUND sk28-transform-dimensioned s33: after Enter in a sketch dimension's value box (focus "other", text "16.8 mm" all
-  selected), a click on empty space gives live focus none; ours keeps the box ("other"). Look at the dim_input /
-  focused_value_box path in ui_script.rs (ui_state head) and the empty-click handler; cn195 s38 is likely the same.
-- NEXT focus rows: sk28 s33, cn195 s38 (live none / ours other), ap467 s27 (focus label), boundary-surface-new-edit-reedit
-  s4 (live none / ours field). Then related rows (der46 s11, ce438-fillet-edge-repick s26), folder-menu-unpack s4, sec386
-  s11, used22 s23, bs146 s3, maker-face-select-tangent s6, tf399 s34, bo128-* tooltip. Live json in
-  tests/ui-parity/live/<name>.json; ours vibex9 ~/tmp/psui/d120-uipa|uipb/<name>.json (pruned ~12 h: rerun if gone).
+- LANDED 52eda465 (22:45): empty-query, loft-tabs s3, rp517 s9, sel27 s8, chk21 x2. psui-p0 454451a7: check status.
+- IN FLIGHT (worktree psui-mid, UNCOMMITTED): ap467-feature-then-fillet s27. app-core os_select.rs: while the list
+  is open, the closed field's Tab stop is painted after the search box (div().size_0().track_focus), and the capture
+  key_down on Tab closes the list, then window.focus_next + stop_propagation (Shift+Tab unchanged). Test: the
+  dialogs_feel_tests row "keys / a dropdown's text matching nothing, then Tab" is now on Fillet's Control -> Radius,
+  all selected (passes on the Mac). A full part-studio-ui + app-core lib run was going on the Mac (output
+  /root/psui-scratch/pslib.out). If it's green: commit "psui: Tab from an open dropdown's search goes to the next
+  field (live ap467-feature-then-fillet s27)", then land.sh. Script /root/psui-scratch/ap467.sh runs the row.
+- NOT OURS (tell the lead):
+  - sk28-transform-dimensioned s33: live's Transform end click isn't repeatable (behaviours "Transform end click: not
+    repeatable", 4 takes ended Transform, 11 kept it). Ours keeps it on, the usual result.
+  - cn195-dim-then-equal s38: live placed no dimension, the same live failure as sf468-fillet-then-dims s44 (parked).
+    Ours places it.
+  - boundary-surface-new-edit-reedit s4: an 11-12 take. Four 12-01 takes (fb55-bnd-lines/-uv/-block-edges,
+    ahc68-bnd-u) give V profiles the keyboard after the second U pick, as ours does: ask for a retake.
+- NEXT: related rows (der46 s11, ce438-fillet-edge-repick s26), folder-menu-unpack s4, sec386 s11, used22 s23, bs146
+  s3, maker-face-select-tangent s6, tf399 s34, bo128-* tooltip. Live json in tests/ui-parity/live/<name>.json; ours
+  vibex9 ~/tmp/psui/d120-uipa|uipb/<name>.json (pruned ~12 h: rerun if gone).
   Helper /root/psui-scratch/steps.py <json> <from> <to> prints focus + query fields per step.
 
 ## RESUME HERE 12-11 16:55 (Yekta thread; read narrowly; hand off at 180k)
