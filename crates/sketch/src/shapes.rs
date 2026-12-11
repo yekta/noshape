@@ -2,7 +2,8 @@
 //! arcs and circles, built from primitive entities plus constraints.
 
 use crate::constraints::ConstraintKind;
-use crate::entities::Geometry;
+use crate::entities::{EntityKind, Geometry};
+use crate::solver::DragHandle;
 use crate::ids::{ConstraintId, EntityId};
 use crate::sketch::{Result, Sketch, SketchError};
 use glam::DVec2;
@@ -226,11 +227,9 @@ impl Sketch {
         Ok(())
     }
 
-    /// A polygon's centre `cp` dragged to `to`, as live places it (live2 pg164-centre-drag-1211, 9 takes and the 12-01
-    /// octagon): the centre at the pointer, the rotation kept, the circumradius the new centre's distance to the old
-    /// third vertex (the end of the first patterned side), whatever the path. Only a polygon held by nothing but its
-    /// own relations; the geometry it replaced, to put back.
-    pub fn place_polygon_about(&mut self, cp: EntityId, to: DVec2) -> Option<Vec<(EntityId, Geometry)>> {
+    /// The polygon about centre `cp` (the polygon tool's circular pattern and construction circle), if it is held by
+    /// nothing but its own relations, or (`pinned`) by those and its centre on an external point or Fixed.
+    fn polygon_parts(&self, cp: EntityId) -> Option<PolygonParts> {
         let links: Vec<(EntityId, EntityId, f64)> = self.constraints().filter_map(|c| match c.kind {
             ConstraintKind::CircularPatternLink { seed, inst, center, angle } if center == cp => Some((seed, inst, angle)),
             _ => None,
@@ -243,24 +242,39 @@ impl Sketch {
         let lines: Vec<EntityId> = self.entities().filter(|e| e.endpoints().is_some_and(|(a, b)| points.contains(&a) && points.contains(&b))).map(|e| e.id).collect();
         let seeds: HashSet<EntityId> = links.iter().map(|l| l.0).collect();
         let (v0, v1) = lines.iter().filter_map(|l| self.endpoints(*l)).find(|(a, b)| seeds.contains(a) && seeds.contains(b))?;
-        let v2 = links.iter().filter(|l| l.0 == v1).min_by(|a, b| a.2.total_cmp(&b.2)).and_then(|l| self.point(l.1))?;
-        points.extend(self.constraints().filter_map(|c| match c.kind {
+        let v2 = links.iter().filter(|l| l.0 == v1).min_by(|a, b| a.2.total_cmp(&b.2)).map(|l| l.1)?;
+        let middles: Vec<EntityId> = self.constraints().filter_map(|c| match c.kind {
             ConstraintKind::Midpoint { point, curve } if lines.contains(&curve) => Some(point),
             _ => None,
-        }));
+        }).collect();
+        points.extend(&middles);
         let own: HashSet<EntityId> = points.iter().chain(&lines).chain(&circles).copied().chain([cp]).collect();
-        let held = self.constraints().any(|c| {
+        let anchor = |e: &EntityId| self.entity(*e).is_some_and(|x| x.external && x.kind() == EntityKind::Point);
+        let mut pinned = false;
+        for c in self.constraints() {
             let es = c.kind.entities();
-            let mine = matches!(c.kind, ConstraintKind::CircularPatternLink { .. } | ConstraintKind::Coincident { .. } | ConstraintKind::Tangent { .. } | ConstraintKind::Midpoint { .. } | ConstraintKind::Horizontal { .. } | ConstraintKind::Vertical { .. });
-            es.iter().any(|e| own.contains(e)) && !(mine && es.iter().all(|e| own.contains(e)))
-        });
-        let (c, a) = (self.point(cp)?, self.point(v0)?);
-        let k = (v2 - to).length() / (a - c).length();
-        if held || !k.is_finite() || k < 1e-9 {
+            if !es.iter().any(|e| own.contains(e)) {
+                continue;
+            }
+            match c.kind {
+                ConstraintKind::Fix { entity } if entity == cp => pinned = true,
+                ConstraintKind::Coincident { a, b } if (a == cp && anchor(&b)) || (b == cp && anchor(&a)) => pinned = true,
+                ConstraintKind::CircularPatternLink { .. } | ConstraintKind::Coincident { .. } | ConstraintKind::Tangent { .. } | ConstraintKind::Midpoint { .. } | ConstraintKind::Horizontal { .. } | ConstraintKind::Vertical { .. }
+                    if es.iter().all(|e| own.contains(e)) => {}
+                _ => return None,
+            }
+        }
+        Some(PolygonParts { cp, points, lines, circles, middles, v0, v2, pinned })
+    }
+
+    /// The polygon scaled by `k` about its centre, the centre put at `to`; the geometry replaced, to put back.
+    fn place_polygon(&mut self, p: &PolygonParts, to: DVec2, k: f64) -> Option<Replaced> {
+        let c = self.point(p.cp)?;
+        if !k.is_finite() || k < 1e-9 {
             return None;
         }
         let mut before = Vec::new();
-        for id in points.iter().copied().chain(circles).chain([cp]) {
+        for id in p.points.iter().chain(&p.circles).copied().chain([p.cp]) {
             let Some(e) = self.entity_mut_silent(id) else { continue };
             before.push((id, e.geometry.clone()));
             match &mut e.geometry {
@@ -270,6 +284,48 @@ impl Sketch {
             }
         }
         Some(before)
+    }
+
+    /// A free polygon's centre `cp` dragged to `to`, as live places it (live2 pg164-centre-drag-1211, 9 takes and the
+    /// 12-01 octagon): the centre at the pointer, the rotation kept, the circumradius the new centre's distance to the
+    /// old third vertex (the end of the first patterned side), whatever the path. The geometry replaced, to put back.
+    pub fn place_polygon_about(&mut self, cp: EntityId, to: DVec2) -> Option<Replaced> {
+        let p = self.polygon_parts(cp).filter(|p| !p.pinned)?;
+        let (c, v0, v2) = (self.point(cp)?, self.point(p.v0)?, self.point(p.v2)?);
+        self.place_polygon(&p, to, (v2 - to).length() / (v0 - c).length())
+    }
+
+    /// A polygon pinned at its centre, dragged by a side (or the seed's middle point) to `to`: it grows about the
+    /// centre till that side goes through the pointer's level (live pg164-ipoly-drag-side 40.2033 -> 49.2904,
+    /// -drag-corner 10.1885 -> 15.1451). The handle and where the drag then holds it, and the geometry replaced.
+    pub fn place_polygon_by_side(&mut self, handle: DragHandle, to: DVec2) -> Option<((DragHandle, DVec2), Replaced)> {
+        let id = match handle {
+            DragHandle::Point(id) | DragHandle::Entity { id, .. } => id,
+        };
+        let centres: HashSet<EntityId> = self.constraints().filter_map(|c| match c.kind {
+            ConstraintKind::CircularPatternLink { center, .. } => Some(center),
+            _ => None,
+        }).collect();
+        let p = centres.into_iter().filter_map(|cp| self.polygon_parts(cp)).find(|p| match handle {
+            DragHandle::Point(_) => p.middles.contains(&id),
+            DragHandle::Entity { .. } => p.lines.contains(&id),
+        }).filter(|p| p.pinned)?;
+        let c = self.point(p.cp)?;
+        let foot = match handle {
+            DragHandle::Point(m) => self.point(m)?,
+            DragHandle::Entity { .. } => {
+                let (a, b) = self.endpoints(id).and_then(|(a, b)| Some((self.point(a)?, self.point(b)?)))?;
+                let d = (b - a).try_normalize()?;
+                a + d * (c - a).dot(d)
+            }
+        };
+        let n = (foot - c).try_normalize()?;
+        let k = (to - c).dot(n) / (foot - c).length();
+        let held = match handle {
+            DragHandle::Point(m) => (DragHandle::Point(m), c + (foot - c) * k),
+            DragHandle::Entity { grab, .. } => (DragHandle::Entity { id, grab: c + (grab - c) * k }, c + (grab - c) * k),
+        };
+        Some((held, self.place_polygon(&p, c, k)?))
     }
 
     /// A polygon's sides after its `seed`, `n` in all: the seed turned about centre point `cp` in equal steps, each
@@ -501,7 +557,6 @@ impl Sketch {
             }
             crate::entities::Geometry::FitSpline { .. } | crate::entities::Geometry::BSpline { .. } => {
                 // Live slot-on-spline: as on a line, the sides the spline's offsets, the caps on its ends.
-                use crate::entities::EntityKind;
                 let (start, end) = self.endpoints(id).ok_or(SketchError::InvalidGeometry("slots follow open curves".into()))?;
                 let curve = self.curve(id).ok_or(SketchError::UnknownEntity(id))?;
                 let (a, b) = curve.domain();
@@ -707,4 +762,20 @@ impl Sketch {
         Ok(self.add_ellipse(center, m, b))
     }
 
+}
+
+/// The geometry an edit replaced, to put back.
+pub type Replaced = Vec<(EntityId, Geometry)>;
+
+/// A polygon tool's polygon: its points (the corners and the seed's middle), sides, construction circles, the seed's
+/// start and the third corner; `pinned`: its centre held on an external point or Fixed.
+struct PolygonParts {
+    cp: EntityId,
+    points: HashSet<EntityId>,
+    lines: Vec<EntityId>,
+    circles: Vec<EntityId>,
+    middles: Vec<EntityId>,
+    v0: EntityId,
+    v2: EntityId,
+    pinned: bool,
 }

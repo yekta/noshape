@@ -2197,13 +2197,26 @@ impl Sketch {
             if report.drag_solved {
                 return report;
             }
-            for (id, g) in before {
-                if let Some(e) = self.entity_mut_silent(id) {
-                    e.geometry = g;
-                }
+            self.put_back(before);
+        }
+        if let [(h, to)] = *handles
+            && let Some((held, before)) = self.place_polygon_by_side(h, to)
+        {
+            let report = self.drag_from_here(&[held]);
+            if report.drag_solved {
+                return report;
             }
+            self.put_back(before);
         }
         self.drag_from_here(handles)
+    }
+
+    fn put_back(&mut self, geometry: crate::shapes::Replaced) {
+        for (id, g) in geometry {
+            if let Some(e) = self.entity_mut_silent(id) {
+                e.geometry = g;
+            }
+        }
     }
 
     fn drag_from_here(&mut self, handles: &[(DragHandle, DVec2)]) -> SolveReport {

@@ -213,3 +213,30 @@ fn a_polygons_dragged_centre_sizes_it_through_its_old_third_vertex() {
         assert!((radius * 1e3 - r).abs() < 2e-4 && (start - mm(v0.0, v0.1)).length() < 2e-7, "{to:?}: r {} start {}", radius * 1e3, start * 1e3);
     }
 }
+
+/// Live pg164-ipoly-drag-corner / -side: a hexagon centred on the Origin, its seed's middle point or the side itself
+/// dragged, grows till the side goes through the pointer's level (r 10.1885 -> 15.1451 and 40.2033 -> 49.2904).
+#[test]
+fn a_held_polygons_side_dragged_out_goes_through_the_pointer() {
+    let mm = |x: f64, y: f64| v(x, y) * 1e-3;
+    for (r, grab, to, want, point) in [(10.1885, (10.1885, 0.0), (15.1451, 4.9566), 15.1451, true), (40.2033, (40.2033, 16.0), (49.2904, 16.0), 49.2904, false)] {
+        let mut sk = Sketch::new();
+        let p = sk.polygon(mm(0.0, 0.0), mm(r, 0.0), 6, false).unwrap();
+        let (m, cp, circle, seed) = (p.points[0], *p.points.last().unwrap(), p.construction[0], p.curves[0]);
+        sk.add_constraint(ConstraintKind::Horizontal { a: cp, b: Some(m) }).unwrap();
+        let o = sk.use_external_point(DVec2::ZERO);
+        sk.add_constraint(ConstraintKind::Coincident { a: cp, b: o }).unwrap();
+        assert!(sk.solve().is_solved());
+        let handle = if point { DragHandle::Point(m) } else { DragHandle::Entity { id: seed, grab: mm(grab.0, grab.1) } };
+        let h = [(handle, mm(to.0, to.1))];
+        sk.begin_drag(&h);
+        // In four steps, each from the drag's start (as the app's).
+        let start = sk.clone();
+        for k in 1..=4 {
+            sk.restore_geometry(&start);
+            assert!(sk.drag(&[(handle, mm(grab.0, grab.1).lerp(mm(to.0, to.1), k as f64 / 4.0))]).drag_solved);
+        }
+        let Some(Geometry::Circle { radius, .. }) = sk.entity(circle).map(|e| &e.geometry) else { panic!() };
+        assert!((radius * 1e3 - want).abs() < 1e-4, "point {point}: r {} want {want}", radius * 1e3);
+    }
+}

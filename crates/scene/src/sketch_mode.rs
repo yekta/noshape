@@ -14314,6 +14314,23 @@ mod tests {
         assert_eq!(vertical, 2, "the rotation kept");
     }
 
+    /// Live pg164-ipoly-drag-corner / -side: a hexagon on the Origin, its seed's middle point or a side dragged out,
+    /// grows till the side goes through the pointer's level (live r 10.1885 -> 15.1451 for 4.9566 out, 40.2033 ->
+    /// 49.2904 for 9.0871).
+    #[test]
+    fn a_polygon_on_the_origin_dragged_by_its_side_goes_through_the_pointer() {
+        for (r, from, to) in [(0.01, v(0.01, 0.0), v(0.015, 0.005)), (0.04, v(0.04, 0.016), v(0.049, 0.016))] {
+            let (mut ed, mut data) = editor(Tool::Polygon);
+            click(&mut ed, &mut data, v(0.0, 0.0));
+            click(&mut ed, &mut data, v(r, 0.0));
+            assert!(ed.finish_polygon(&mut data).changed);
+            ed.set_tool(Tool::Select);
+            drag(&mut ed, &mut data, from, to);
+            let Some(Curve2::Circle { radius, .. }) = data.sketch.entities().find(|e| e.kind() == EntityKind::Circle).and_then(|e| data.sketch.curve(e.id)) else { panic!("the circle") };
+            assert!((radius - to.x).abs() < 1e-7, "r {r}: {radius}");
+        }
+    }
+
     /// Live pg164-cpoly-drag-corner: a circumscribed polygon's corner on the Origin's level dragged out and back to that
     /// level adds no HORIZONTAL (the corner is held there through the pattern).
     #[test]
