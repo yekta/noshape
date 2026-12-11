@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-11 02:45 UTC. Read docs/DECISIONS.md
+Updated 2026-12-11 03:40 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -8,6 +8,22 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
+- 12-11 03:40 RESUME HERE (newest; the 02:45 block below holds where this doesn't say).
+  - QUEUED e663bb51 (stack f1dec73e + b299e86f1e): cd458 fillet R label at the box place (scene after_fillet); tx161
+    s43: sketch.rs sketch_hover_pick, one of the sketch's own curves in reach beats a text's box line/letter (UI test
+    a_shift_click_on_a_line_along_a_texts_baseline_adds_the_line). Mac scene 382 + psui sketch_ui_tests etc 380 green.
+    TICKETS rows DEPTH-2234 + SKETCH-CONSTRUCTION-Q say FIXED, TO RESCORE.
+  - LANDED 7d992263e3: TICKETS EDGE-START-REACH parked (lead 03:2x: keep the 9 px start rule; live2 EDGE-WHICH 02:53:
+    the x=0 edge woke from lane 2's 10 px-step pass, not reach; too thin to model).
+  - vibex9: fresh `cargo build -p noshape` of b299e86f1e via rb.sh still compiling at 03:40 (target
+    ~/agents/skasm-mac/target; the 02:24 binary there lacks the tx161 fix). Slot queue (behind qa's T2 from 01:38):
+    rp9 (fillet takes + tx161; rp9.out), rp10 (sketch-hover-construction-states + sketch-hover-face; rp10.out), rp11
+    (rescore SKETCH-FILLET-CHAMFER-181-183 sc181/sc183 + DEPTH-1429 sh455/hs442-presel-trim; rp11.out); marker
+    '^score done' in vibex9:tmp/skasm/<rpN>.out, outputs ~/tmp/skasm/<rpN>/. If rp9 ran before the build finished,
+    rerun tx161 alone.
+  - NEXT: confirm cd458 / tx161 with rp9 (lead), GLYPH-ISO with rp10 (live2 glyph-margin-1210: ours already right; no
+    ticket row, note it in the handoff). Then rp11's first diffs -> fix the next sketch ticket (lead: sketching first,
+    then sheet metal). Reports <=5 lines.
 - 12-11 02:45 RESUME HERE (newest; the 02:30 block below holds where this doesn't say).
   - UNCOMMITTED in skasm-mac (scene sketch_mode.rs after_fillet): the committed fillet's R label now sits where its box
     opens (fillet_box_at, up-left of the arc), no longer centred on the arc's upper end (12c04c4cf8 read gt479's 20 px
