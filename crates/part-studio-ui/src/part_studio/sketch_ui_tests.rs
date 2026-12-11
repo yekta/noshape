@@ -7379,7 +7379,7 @@ fn an_edge_double_clicked_lights_its_rows_but_on_its_midpoint_none(cx: &mut Test
     at.set(at.get() + std::time::Duration::from_secs(2));
     click(cx, face);
     click(cx, face);
-    assert_eq!(related(cx), (lit, 0), "(related rows, selected) after the face");
+    assert_eq!(related(cx), (lit.clone(), 0), "(related rows, selected) after the face");
     double(cx, pick);
     assert_eq!(related(cx), (Default::default(), 0), "(related rows, selected) after the face, then the edge's midpoint");
     let (e, f, o) = (reference(cx, pick), reference(cx, face), reference(cx, other));
@@ -7392,7 +7392,30 @@ fn an_edge_double_clicked_lights_its_rows_but_on_its_midpoint_none(cx: &mut Test
     assert_eq!(cx.update(|cx| view.read(cx).selection.clone()), vec![e.clone()], "the selected edge off, then on");
     select(cx, vec![]);
     double(cx, other);
-    assert_eq!(cx.update(|cx| view.read(cx).selection.clone()), vec![e, o], "each press selects what is under it");
+    assert_eq!(cx.update(|cx| view.read(cx).selection.clone()), vec![e.clone(), o], "each press selects what is under it");
+    // Its midpoint hovered (the marker shown): two clicks, on then off or a selected one off then on, and what a face's
+    // double click lit goes out (live dc574 (c) s21, (d) s30).
+    let m = Reference::Implicit { on: Box::new(e), inference: noshape_model::reference::Inference::Midpoint };
+    let on_mid = |cx: &mut TestAppContext| cx.update(|cx| view.update(cx, |v, _| v.hover = Some(m.clone())));
+    for selected in [false, true] {
+        select(cx, vec![]);
+        cx.update(|cx| view.update(cx, |v, _| v.hover = None));
+        at.set(at.get() + std::time::Duration::from_secs(2));
+        click(cx, face);
+        click(cx, face);
+        assert_eq!(related(cx), (lit.clone(), 0), "(related rows, selected) after the face");
+        if selected {
+            select(cx, vec![m.clone()]);
+        }
+        at.set(at.get() + std::time::Duration::from_secs(2));
+        on_mid(cx);
+        click(cx, pick);
+        on_mid(cx);
+        click(cx, pick);
+        let sketch_lit = cx.update(|cx| view.read(cx).related_features(cx).iter().any(|f| lit.contains(f) && view.read(cx).studio(cx).and_then(|s| s.feature(*f)).is_some_and(|g| g.name == "Sketch 1")));
+        let want = if selected { vec![m.clone()] } else { Vec::new() };
+        assert_eq!((cx.update(|cx| view.read(cx).selection.clone()), sketch_lit), (want, false), "(selection, Sketch 1 lit) after the midpoint double-clicked, selected first: {selected}");
+    }
 }
 
 /// Live ed465-dblclick-graphics s6-s12 (block-fillet): the top face double-clicked draws Sketch 1 over the part; a double
@@ -7418,8 +7441,8 @@ fn a_double_click_on_a_shown_sketchs_line_ends_with_nothing_selected(cx: &mut Te
             (1..20_000).find(|i| b.picks.get(*i).is_some_and(|t| want(&t.reference, v, cx)))
         })
     };
-    let double = |cx: &mut TestAppContext, pick: Option<u32>| {
-        for _ in 0..2 {
+    let double = |cx: &mut TestAppContext, pick: Option<u32>, second: Option<u32>| {
+        for pick in [pick, second] {
             cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
                 let vp = v.viewport.clone();
                 v.on_viewport_event(&vp, &ViewportEvent::Click { pick, position: DVec2::new(575., 350.), modifiers: Modifiers::default() }, w, cx);
@@ -7431,13 +7454,18 @@ fn a_double_click_on_a_shown_sketchs_line_ends_with_nothing_selected(cx: &mut Te
         at.set(at.get() + std::time::Duration::from_millis(1000));
     };
     let face = find(cx, &|r, v, cx| matches!(r, Reference::Face(_)) && v.creating_feature(r, cx) == Some(extrude));
-    double(cx, face);
+    double(cx, face, face);
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
     let line = find(cx, &|r, _, _| matches!(r, Reference::SketchEntity { sketch: s, .. } if s == &sketch));
     assert!(line.is_some(), "Sketch 1 drawn after the face's double click");
-    double(cx, line);
+    double(cx, line, line);
     let lit = std::collections::HashSet::from([extrude, sketch]);
-    assert_eq!(cx.update(|cx| (view.read(cx).related_features(cx), view.read(cx).selection.len())), (lit, 0), "(related rows, selected)");
+    assert_eq!(cx.update(|cx| (view.read(cx).related_features(cx), view.read(cx).selection.len())), (lit.clone(), 0), "(related rows, selected)");
+    // The line picked, it is drawn in place: the second press reads the edge it lies under, and takes the line again
+    // (live ed465-dblclick-graphics s12).
+    let edge = find(cx, &|r, v, cx| matches!(r, Reference::Edge(_)) && v.creating_feature(r, cx) == Some(extrude));
+    double(cx, line, edge);
+    assert_eq!(cx.update(|cx| (view.read(cx).related_features(cx), view.read(cx).selection.len())), (lit, 0), "(related rows, selected) with the edge under the second press");
 }
 
 /// Live (analysis-deviation; behaviours "psui (Deviation analysis panel, in full)"): a face preselected opens Deviation

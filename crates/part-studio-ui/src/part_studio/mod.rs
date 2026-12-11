@@ -3272,6 +3272,18 @@ impl PartStudioView {
                     }
                     _ => target,
                 };
+                // A double click's second press after a curve the face's double click drew through the part: that curve
+                // again (live ed465-dblclick-graphics s12: on then off; picked, it is drawn in place, behind the edge there).
+                let target = match (&self.ui.last_click, &self.ui.dblclick_related) {
+                    (Some((prev @ Reference::SketchEntity { sketch, .. }, t)), Some((lit, _)))
+                        if lit.contains(sketch)
+                            && target.as_ref().is_some_and(|x| x.reference != *prev)
+                            && (self.ui.click_count >= 2 || self.viewport.read(cx).now().duration_since(*t) < Duration::from_millis(450)) =>
+                    {
+                        Some(scene_builder::PickTarget { reference: prev.clone(), kind: PickKind::SketchCurve, anchor: None })
+                    }
+                    _ => target,
+                };
                 let target = match target {
                     t if t.as_ref().is_none_or(|t| t.kind == PickKind::Face) => self.preview_region_under(*position, cx).or(t),
                     t => t,
@@ -3316,6 +3328,12 @@ impl PartStudioView {
                     // sketch lights nothing (live sel27-dbl-face-fillet-sides: a fillet face). A vertex as a face (live
                     // dc577 (a) / (b): selected or not, nothing selected after, both rows lit). An edge as a face, but on
                     // its midpoint it lights nothing and puts out what a face lit (live2 edge-dbl-1211: 3 midpoints, 4 not).
+                    // An edge's midpoint double-clicked: two clicks (on then off, a selected one off then on), and what a
+                    // face's double click lit goes out (live dc574 (c) s21, (d) s30).
+                    Some(t) if dbl && matches!(t.reference, Reference::Implicit { inference: noshape_model::reference::Inference::Midpoint, .. }) && !self.show_mass && self.sketch.is_none() => {
+                        self.ui.dblclick_related = None;
+                        self.pick(t, cx);
+                    }
                     Some(t) if dbl && matches!(t.kind, PickKind::Face | PickKind::Edge | PickKind::Vertex) && !self.show_mass && self.sketch.is_none() => {
                         let made = self.creating_feature(&t.reference, cx);
                         let sketch = made.and_then(|f| self.studio(cx).and_then(|s| s.feature(f).and_then(|g| noshape_model::interaction::source_sketch(&s.features, g))));
