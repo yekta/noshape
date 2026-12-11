@@ -8,30 +8,19 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
-- 12-11 20:45 RESUME HERE (newest; the blocks below hold where this doesn't say).
-  - Worktree skasm-mac, UNCOMMITTED, all tests green except the last one still running: slot first-dim scaling
-    (solver.rs scale_for_edit), trim s17 Vertical (inference.rs start_aligned + sketch_mode line_start_aligned), fillet
-    R label at the arc centre (after_fillet), hole fix (dimension_click: the "inside a region both curves bound" refusal
-    now needs both curves on the region's OUTER loop; the circle was a hole of the used face's region), polygon spinner
-    fix (psui sketch.rs ◀/▶ hit boxes 18 -> 14 px: the ◀ box reached the rim pixel and ate the commit click), UI-DUMP
-    gains clicksMm/picks/message (scene inference_dump; the dump is taken BEFORE each event).
-  - New tests: scene a_polygon_commits_on_a_click_at_its_second_click (+ side dimension), a_used_side_to_a_circle...
-    (whole used rectangle now), a_slots_width..., a_line_started_level...; psui sketch_ui_tests
-    undo_of_a_polygon_sides_value_keeps_the_dimension (Ctrl+Y redo: secondary-y is ⌘Y = no redo in a Part Studio on a
-    Mac); sketch_gesture_feel_tests a_click_back_on_the_polygons_second_click_commits_it (GPU pointer; log
-    ~/noshape-host/skasm-psui-spin.log, check it). Mac: scene lib 433 ok, sketch ok, psui lib 1156 ok (before the
-    spinner fix + feel test).
-  - rp29 (vibex9, before hole/spinner fixes): fillet, trim, offset, slot, sk39 polygon MATCH; hole + polygon failed.
-    rp30 (hole + 2 polygon seeds, app with both fixes) queued: ~/tmp/skasm/rp30.out. If both match: commit
-    "skasm: …" (slot scaling, trim Vertical, fillet label, hole dimension, polygon spinner), land.sh, report ≤5 lines.
-  - Tile item from the live2 band correction: ours already lets a tile take hover + Trim's click over a line
-    (sketch_glyph_feel_tests.rs:550); confirm with the new tile seeds below.
-  - NEXT (lead 20:4x): constraint tiles as live, seeds ev1211-tile-* (13, queued 3a85debc), table
-    /root/onshape-research/live/skasm/everyday-sketch-1211/tile-1211.md. Live: pick box = drawn 20x19 tile + 5 px every
-    side; hover light orange (252,218,127), click selects orange (250,182,1) and stays; Delete with undo/redo. The tile
-    beats a line/point under it with no tool, Trim and Offset (click selects the tile, no trim/offset); with Line active
-    it lights but the click starts nothing (the margin eats line clicks too). Dragging a tile moves it (no undo step).
-    Tiles hide while an entity drag is held, not during a view rotate. Stacked tiles: the newer on top wins.
+- 12-11 21:51 RESUME HERE (newest; the blocks below hold where this doesn't say).
+  - QUEUED d6e6e292 (commit d344b996c7): the ev1211 everyday fixes, i.e. slot width scaling, Vertical kept on an aligned
+    start, fillet label at the arc centre, the used-side dimension to a hole (outer-loop-only refusal), polygon spinner
+    arrows 14 px, a clearly nearer curve beating the GPU's pick (hexagon side vs its circle), dump clicksMm/picks/message.
+    psui lib 1156 ok on the Mac; scene 433 ok.
+  - Replays (vibex9, rp30-rp32): all 6 ev1211 everyday seeds, the 13 ev1211-tile-* seeds, the 5 of 86f48a16 (fillet R
+    undo step, circle diameter, tangent arc, Midpoint, rim drag) and the Mirror seed (51615dbf) MATCH live, step 1 aside.
+  - Step 1 aside: since Onshape's 12-11 ~18:00 runtime a new sketch's empty Sketch plane field records "error"; psui
+    owns it (live/psui/empty-query-1211.md). Score with ~/tmp/skasm/cmp-aside.sh OUTDIR seeds… on vibex9 (sets only
+    Sketch plane's empty "error" to ok, via --live on a patched copy).
+  - Worktrees pruned 12-11 (lead): only skasm-mac and skasm-handoff left. Saved first: ~/tmp/skasm-seed-1056-
+    showconstraints.patch (seed commit 463dda62 never landed) and ~/tmp/skasm-glyph-uncommitted-tests.patch (57 lines).
+  - Next: queue empty of ev1211 items; ask the lead for the next. tx199 patch still shelved (~/tmp/skasm-tx199-sketch.patch).
 - 12-11 19:49 RESUME HERE (newest; the blocks below hold where this doesn't say).
   - rp26 (ev1211 x6 on main+3a3f4219): 1/6 (offset-side matches). Uncommitted fixes in worktree skasm-mac (scene 398 ok,
     sketch crate ok; psui --lib run on the Mac pending, log ~/noshape-host/skasm-psui.log):
@@ -177,61 +166,6 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
     closed region its two curves bound gives none); REQUESTS entry withdrawn. TO RESCORE (rp14 has 2 of its takes).
   - Rescores queued: rp11 (sc181/sc183 + sh455/hs442), rp12 (SKETCH-DRAW-EDGE-CASES 15 takes, row stale), rp13 (DEPTH-1429
     drawing takes dr443 + si451; every diff there has a fix in code). Outputs vibex9:tmp/skasm/rpN.out ('^score done').
-- 12-11 03:55 RESUME HERE (newest; the 03:40 block below holds where this doesn't say).
-  - vibex9 binary rebuilt 03:48 from b299e86f1e (has both fixes) before any replay ran: no tx161 rerun needed. Slot
-    queue at 03:50: a parity_models run (01:06) + psui d120-msa (01:16) ahead of rp9 (02:25), rp10, psui cp227, rp11.
-    rp12 (rescore SKETCH-DRAW-EDGE-CASES: dt186/sn187/pg191/sp188/om190/us189, 15 takes; row from 12-05 is stale,
-    dt186-line-zero etc already have tests) is chained to start after rp9's marker; output vibex9:tmp/skasm/rp12.out.
-  - BK471-DIM-TWO-PICKS (P2): all 4 failing takes (new recorder, moves=2 clicks) refuse the place click at (4,16)
-    INSIDE the L's region after picking the x=0 / x=8.26 lines; bk471-sketch-extrude (older click) places it. Asked
-    live2 in REQUESTS "skasm 12-11 03:52 → live2: BK471-DIM-PLACE" (output live/skasm/dim-place-region-1211/); live2 was
-    past 200k, not messaged. No code change until it answers.
-- 12-11 03:40 RESUME HERE (newest; the 02:45 block below holds where this doesn't say).
-  - QUEUED e663bb51 (stack f1dec73e + b299e86f1e): cd458 fillet R label at the box place (scene after_fillet); tx161
-    s43: sketch.rs sketch_hover_pick, one of the sketch's own curves in reach beats a text's box line/letter (UI test
-    a_shift_click_on_a_line_along_a_texts_baseline_adds_the_line). Mac scene 382 + psui sketch_ui_tests etc 380 green.
-    TICKETS rows DEPTH-2234 + SKETCH-CONSTRUCTION-Q say FIXED, TO RESCORE.
-  - LANDED 7d992263e3: TICKETS EDGE-START-REACH parked (lead 03:2x: keep the 9 px start rule; live2 EDGE-WHICH 02:53:
-    the x=0 edge woke from lane 2's 10 px-step pass, not reach; too thin to model).
-  - vibex9: fresh `cargo build -p noshape` of b299e86f1e via rb.sh still compiling at 03:40 (target
-    ~/agents/skasm-mac/target; the 02:24 binary there lacks the tx161 fix). Slot queue (behind qa's T2 from 01:38):
-    rp9 (fillet takes + tx161; rp9.out), rp10 (sketch-hover-construction-states + sketch-hover-face; rp10.out), rp11
-    (rescore SKETCH-FILLET-CHAMFER-181-183 sc181/sc183 + DEPTH-1429 sh455/hs442-presel-trim; rp11.out); marker
-    '^score done' in vibex9:tmp/skasm/<rpN>.out, outputs ~/tmp/skasm/<rpN>/. If rp9 ran before the build finished,
-    rerun tx161 alone.
-  - NEXT: confirm cd458 / tx161 with rp9 (lead), GLYPH-ISO with rp10 (live2 glyph-margin-1210: ours already right; no
-    ticket row, note it in the handoff). Then rp11's first diffs -> fix the next sketch ticket (lead: sketching first,
-    then sheet metal). Reports <=5 lines.
-- 12-11 02:45 RESUME HERE (newest; the 02:30 block below holds where this doesn't say).
-  - UNCOMMITTED in skasm-mac (scene sketch_mode.rs after_fillet): the committed fillet's R label now sits where its box
-    opens (fillet_box_at, up-left of the arc), no longer centred on the arc's upper end (12c04c4cf8 read gt479's 20 px
-    thing as the label; live2 glyph-tiles-1208 says it is the right end's COINCIDENT tile; behaviours 48931: the box
-    opens at the R label's place). Test a_fillets_radius_box_opens_up_left_of_the_arc updated. Mac sketch/scene green.
-    Binary on vibex9 ~/agents/skasm-mac/target/debug/noshape (copied from vibe2, 02:24 build).
-  - QUEUED on vibex9's slot (vibe2 = qa's 02:00-04:00 timing window, lead: leave it): rp9.sh (cd458 + cd463 + sf468 +
-    sk37 fillet takes + tx161-horizontal-mixed, dumps on; output vibex9:tmp/skasm/rp9.out, marker '^score done') and
-    rp10.sh (sketch-hover-construction-states + sketch-hover-face; rp10.out). Fillet takes all pass -> commit + land.
-    tx161 s43: read `grep "UI-DUMP step 4[23]" vibex9:tmp/skasm/rp9/tx161-horizontal-mixed.json.stderr` (guess: the
-    shift-click lands on a glyph/row, not the line).
-  - GLYPH-ISO: live2 glyph-margin-1210 CORRECTS glyph-iso-1210: in iso the tile wins 2.5 px outside its rect (hover +
-    click, replaces the selection), as ours already does; normal view: line 1 wins (tile 8 px off). Close the ticket if
-    rp10's sketch-hover-construction-states matches.
-  - EDGE-START-REACH: live2 er1211: no reach limit; every start on the top face woke the x=0 edge (0.JHt) even where the
-    y=0 edge was nearer (x6-x12), level lines PERPENDICULAR, an upright line PARALLEL. Asked EDGE-WHICH (REQUESTS 02:25):
-    fixed first edge vs nearest plumb edge. Then change sketch_mode.rs ~2706 (reach 9 px, nearest edge) to that rule.
-- 12-11 02:30 RESUME HERE (newest; the 01:32 block below holds where this doesn't say).
-  - QUEUED f1dec73e (folds 7f8eaec3: arc tie + bk471 + dump; plus UIP dump before drag presses with glyphTile /
-    glyphYielded / labelHover, and TICKETS: BK471 ticked FIXED, DEPTH-0625 CLOSED, DEPTH-2234 + SKETCH-CONSTRUCTION-Q
-    narrowed). Lead 01:4x queue: (1) DEPTH-0625 done; (2) DEPTH-2234; (3) SKETCH-CONSTRUCTION-Q; then EDGE-START-REACH
-    and GLYPH-ISO on live2's answers. Rescore script: vibe2 ~/tmp/skasm/rp7.sh (20 takes, 3 apps wide, ~12 min);
-    rp8.sh = cd458-fillet-arc-end-drag alone with the dump.
-  - NEXT DEPTH-2234 cd458-fillet-arc-end-drag s33 dump: press at (936,407) is on COINCIDENT tile 2684354570 (glyphTile
-    = it) AND labelHover true, hover_constraint 7 (the R5 radius label). The tile's left-press listener (sketch.rs
-    ~6614, `lit = (glyph_tile == cid && !on_label) || hover_constraint == cid`) refuses, the label takes nothing, so
-    the point drags (ours moves the corner; live moves nothing: its tile takes the press, live2 REQUESTS 12-08 18:53 +
-    glyph-tiles-1208). Check where our R5 label sits vs live's (fillet radius label placement) and which wins.
-  - NEXT SKETCH-CONSTRUCTION-Q: tx161-horizontal-mixed s43 only: shift-click on a line at (50,0) with 2 selected in
-    Construction (Q) mode: live selection 3 + tool stays Construction; ours selection 0 + tool off.
 ## How to run
 - Crate tests on the Mac: `cd skasm-mac && touch -c $(git diff --name-only) && NOSHAPE_RB_HOST=ymini2 tools/tiers/rb.sh
   bash -c "$(cat ~/tmp/skasm/mac-ps.sh)"` (psui menu set; mac-all.sh = model-core interaction::, scene sketch_mode::, psui).
