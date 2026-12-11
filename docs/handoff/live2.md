@@ -4,7 +4,14 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NEXT (state 13:23 UTC 12-11; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
+## NEXT (state 15:0x UTC 12-11; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
+00000. lead 14:0x (state 15:0x): (a) DONE + bool/lead told: bool declines timed (live/bool/declines-1211/LIVE.md; kit
+   l24/dec1211, rtg.mjs with featureIds named from parity features.json). (b) interaction-feel hover x selection >= 3 takes:
+   batches 1-5 + sketch + inference + Dimension tool + sketch-feel DONE, landed 14289e0bf4, index live/psui/hover-matrix-1211
+   (kit l24/hm1211: hm.tpl + gen*.py; block start is 40x30x10). Running: hx1211-{sk,meas2,dlg}-r2 (lane 2) / -r3 (lane 4)
+   (crops hx1211-r2-*, -r3-*; compare with live/psui/hover-gaps-1211 an.py), then add their take count to the feel doc.
+   NEXT: rebuild kits for hover-combined-1125 (kit l24/kit hc1.b.js, DOCS.hm deleted), asm-hover-combined-1126,
+   asm/hover-list-1122, asm/drag-feel-1122 (scratch docs deleted) and take 2 more each.
 000000. QUEUE (lead 03:5x), state 04:42:
    (0) BK471-DIM-PLACE WITHDRAWN by skasm (fixed on main); units stopped; partial table live/skasm/dim-place-region-1211 + REQUESTS Done.
    (1) psui answers DONE + reported (live/psui/psui-q-1211). Seeds DONE: 41 fields-* remembered seeds committed 08a8bb6d7b, queued.
