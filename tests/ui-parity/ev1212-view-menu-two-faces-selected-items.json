@@ -1,0 +1,86 @@
+{
+ "name": "ev1212-view-menu-two-faces-selected-items",
+ "about": "overlap (Sketch 1, Extrude 1 = Part 1 40 x 30 x 10; Sketch 2, Extrude 2 = Part 2 20 x 10 x 15 over x 30..50, y 10..20): Part 1's top face (10,15,10) clicked, Part 2's top face (40,15,15) clicked (plain click); right-click Part 2's top face (the menu's items for two faces); Escape. Live: a plain click on Part 2's top face adds it to the selection (2 faces, Part 1 and Part 2). The right-click menu on Part 2's top face then lists, in order: Hide 2 parts, Curve/surface analysis\u2026, Isolate\u2026, Make transparent\u2026, Section view\u2026, Check interference\u2026, Copy 2 items, Export\u2026, Clear selection, Select, Select other\u2026, Add comment, Zoom to fit, Zoom to selection, View normal to, Delete 2 parts\u2026, Delete 2 features, Assign material for 2 parts\u2026, Edit appearance for 2 parts\u2026, Add appearance to 2 faces\u2026. Escape closes the menu; both faces stay selected.",
+ "area": "psui",
+ "start": "overlap",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     10,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     40,
+     15,
+     15
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "two"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "face": [
+     40,
+     15,
+     15
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b60/js/menu2.js"
+  },
+  {
+   "do": "shot",
+   "name": "menu"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "menu-closed"
+  }
+ ]
+}
