@@ -2258,7 +2258,7 @@ impl SketchEditor {
             exclude: Vec::new(),
             origin: true,
             woken: self.woken.iter().copied().filter(|w| Some(*w) != own_start).collect(),
-            woken_at: self.woken_edge.as_ref().map_or(Vec::new(), |(_, a, z)| vec![(WOKEN_EDGE_ENDS[0], *a), (WOKEN_EDGE_ENDS[1], *z)]).into_iter().chain(self.woken_point.as_ref().map(|(_, q)| (WOKEN_POINT, *q))).chain(self.woken_mid_points(sk)).chain(self.arc_centre_anchor()).collect(),
+            woken_at: self.woken_edge.as_ref().map_or(Vec::new(), |(_, a, z)| vec![(WOKEN_EDGE_ENDS[0], *a), (WOKEN_EDGE_ENDS[1], *z)]).into_iter().chain(self.woken_point.as_ref().map(|(_, q)| (WOKEN_POINT, *q))).chain(self.woken_mid_points(sk)).chain(self.woken_edge_mid.as_ref().filter(|w| self.cursor.is_none_or(|c| (c - w.1).length() > self.world_per_px * INFERENCE_PX)).map(|w| (WOKEN_EDGE_MID, w.1))).chain(self.arc_centre_anchor()).collect(),
             screen: self.screen_metric(),
             opened_below: self.opened_below,
             start_aligned: self.tool == Tool::Line && self.chain_end.is_none() && self.line_start_aligned(),
@@ -3064,6 +3064,14 @@ impl SketchEditor {
         }
         if let ExternalSnap::Vertex { reference, position } = &snap {
             self.woken_point = Some((reference.clone(), *position));
+        }
+        // A model edge's midpoint the pointer passes wakes for any click after (live
+        // ev1212-bool-subtract-cylinder-through s6: a circle's centre VERTICAL with the block's edge midpoint passed on
+        // the way, a point there with MIDPOINT).
+        if let ExternalSnap::Edge { position, reference, midpoint: true, .. } = &snap
+            && self.woken_edge_mid.as_ref().is_none_or(|w| w.0 != *reference)
+        {
+            self.woken_edge_mid = Some((reference.clone(), *position, None));
         }
         // A level already met on a curve (the used edge itself: live ue470 s102, HORIZONTAL and COINCIDENT) stays.
         let level_on_curve = |i: &Inference| {

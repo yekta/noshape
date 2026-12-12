@@ -11419,6 +11419,52 @@ fn a_level_line_onto_a_model_edges_midpoint_ends_where_the_level_meets_it(cx: &m
     assert!(aligned, "aligned with a point at the edge's midpoint");
 }
 
+/// Live ev1212-bool-subtract-cylinder-through s6: a model edge's midpoint the pointer passed wakes for a circle's centre:
+/// the centre clicked straight across from it is VERTICAL (or HORIZONTAL) with a point at the edge's midpoint, MIDPOINT
+/// on the edge's used curve.
+#[gpui::test]
+fn a_circle_centre_aligned_with_a_passed_model_edge_midpoint_takes_a_point_there(cx: &mut TestAppContext) {
+    let (window, view, _edge, pick, a, b) = sketch_on_top_face(cx, "circle-centre-edge-midpoint", Tool::Circle);
+    let along = (b - a).normalize();
+    let centre = block_centre(cx, &view);
+    let wpp = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().world_per_px);
+    let mid = (a + b) * 0.5;
+    // Straight across from the midpoint along the sketch axis nearest the edge's normal, into the block.
+    let n = along.perp();
+    let axis = if n.x.abs() > n.y.abs() { glam::DVec2::new(n.x.signum(), 0.0) } else { glam::DVec2::new(0.0, n.y.signum()) };
+    let axis = if (centre - mid).dot(axis) > 0.0 { axis } else { -axis };
+    let s0 = mid + axis * 60.0 * wpp;
+    let (target, p0) = (on_screen(cx, &view, mid), on_screen(cx, &view, s0));
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let vp = v.viewport.clone();
+            vp.update(cx, |vp, _| vp.place_pointer(target));
+            v.on_viewport_event(&vp, &ViewportEvent::PointerMove { position: target, modifiers: Modifiers::default() }, w, cx);
+            v.on_viewport_event(&vp, &ViewportEvent::Hover(Some(pick)), w, cx);
+            vp.update(cx, |vp, _| vp.place_pointer(p0));
+            v.on_viewport_event(&vp, &ViewportEvent::PointerMove { position: p0, modifiers: Modifiers::default() }, w, cx);
+            v.on_viewport_event(&vp, &ViewportEvent::Hover(None), w, cx);
+        })
+    })
+    .unwrap();
+    click(cx, window, &view, (p0.x, p0.y));
+    let rim = on_screen(cx, &view, s0 + axis.perp() * 20.0 * wpp);
+    click(cx, window, &view, (rim.x, rim.y));
+    let (circles, aligned) = cx.update(|cx| {
+        let data = view.read(cx).sketch_data(cx).unwrap();
+        let circles: Vec<_> = data.sketch.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Circle).map(|e| e.id).collect();
+        let centre = circles.first().and_then(|c| data.sketch.entity(*c)).and_then(|e| e.center());
+        let mids: Vec<_> = data.sketch.constraints().filter_map(|c| match c.kind { noshape_sketch::ConstraintKind::Midpoint { point, curve } if data.sketch.entity(curve).is_some_and(|e| e.external) => Some(point), _ => None }).collect();
+        let aligned = centre.is_some_and(|c| data.sketch.constraints().any(|k| match k.kind {
+            noshape_sketch::ConstraintKind::Vertical { a, b: Some(b) } | noshape_sketch::ConstraintKind::Horizontal { a, b: Some(b) } => (a == c && mids.contains(&b)) || (b == c && mids.contains(&a)),
+            _ => false,
+        }));
+        (circles.len(), aligned)
+    });
+    assert_eq!(circles, 1, "one circle drawn");
+    assert!(aligned, "the centre aligned with a point at the edge's midpoint");
+}
+
 /// User P0 11-14 (hat15, a chain on a face): the next segment square to the previous one, ending where that square
 /// crosses the lit model edge, takes both (Perpendicular to the previous segment, coincident with the edge's used
 /// curve) and shows both glyphs by the pointer, the direction's first (live: a compound shows each glyph). The
