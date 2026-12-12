@@ -13553,6 +13553,34 @@ static OpOut op_chamfer_unbudgeted(const OcShape& s, const OcShapeList& edges, c
   }
   catch (const std::runtime_error&)
   {
+    // OCCT's chamfer can fail or not by the edge it starts from (bool's sweep 3473: five edges round a boss, failing
+    // from either of two of its lines, built from its ellipse or the other lines): again from other starts, curved
+    // edges first, up to four.
+    if (checked && es.size() > 1)
+    {
+      std::vector<size_t> starts;
+      for (int pass = 0; pass < 2; ++pass)
+        for (size_t i = 1; i < es.size(); ++i)
+          if ((BRepAdaptor_Curve(es[i]).GetType() != GeomAbs_Line) == (pass == 0))
+            starts.push_back(i);
+      starts.resize(std::min<size_t>(starts.size(), 4));
+      const std::vector<TopoDS_Edge> es0 = es;
+      const std::vector<TopoDS_Face> fs0 = fs;
+      for (size_t k : starts)
+      {
+        std::rotate_copy(es0.begin(), es0.begin() + (long)k, es0.end(), es.begin());
+        std::rotate_copy(fs0.begin(), fs0.begin() + (long)k, fs0.end(), fs.begin());
+        try
+        {
+          return scaled_blend(in, checked, size, "chamfer", make);
+        }
+        catch (const std::runtime_error&)
+        {
+        }
+      }
+      es = es0;
+      fs = fs0;
+    }
     // Over the faces of a plain edge: the part cut by the chamfer's plane.
     if (checked)
       if (auto past = chamfer_as_cut(in, es, fs, mode, d1, d2))

@@ -176,6 +176,28 @@ fn a_valid_chamfers_necks_stay_and_its_mirror_adds_whole() {
     assert!((solids[0] - 32264.11).abs() < 0.5, "{} mm³ (0.4.55: 32,264.11)", solids[0]);
 }
 
+/// bool's sweep 3473: a 3.39 mm chamfer on five edges round a boss (tests/data its input). OCCT's chamfer fails started
+/// from either of two of its lines and builds started from its ellipse or the other lines: given in the order that
+/// failed, it is the same part as from the ellipse, 27,171.14 mm³.
+#[test]
+fn a_chamfer_is_the_same_from_any_edge() {
+    setup();
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/blend/sweep3473-chamfer-input.brep");
+    let s = read_brep(&path).unwrap();
+    let all = s.edges();
+    let d = ChamferSpec::Equal(3.3866666666666667 * MM);
+    let vols: Vec<f64> = [[4, 7, 18, 19, 38], [38, 7, 18, 19, 4]]
+        .iter()
+        .map(|order| {
+            let edges: Vec<Shape> = order.iter().map(|&i| all[i].clone()).collect();
+            let r = chamfer_checked(&s, &edges, d, &[]).unwrap_or_else(|e| panic!("{order:?}: {e}")).shape;
+            assert!(r.is_valid(), "{order:?}");
+            vol_mm3(&r)
+        })
+        .collect();
+    assert!(vols.iter().all(|v| (v - 27171.142).abs() < 0.01), "{vols:?} mm³");
+}
+
 /// Draft by wedges against OCCT's draft (where it works) and Onshape (D1).
 #[test]
 fn draft_wedges_like_onshape() {
