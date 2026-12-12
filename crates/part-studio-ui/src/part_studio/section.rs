@@ -328,7 +328,10 @@ impl PartStudioView {
                 return true;
             };
             let label = self.labeler(cx)(r);
-            if let Some(i) = self.ui.section.iter().position(|p| p.label == label) {
+            // The same pick again, not one of the same name (live chk21-section-two-planes: a block's top face then its
+            // front face, both "Face of Extrude 1", are two planes).
+            let same = |p: &SectionPlane| p.label == label && (p.origin - f.origin).length() < 1e-9 && p.normal.dot(f.normal) > 1.0 - 1e-9;
+            if let Some(i) = self.ui.section.iter().position(same) {
                 self.ui.section.remove(i);
             } else if self.ui.section.len() >= MAX_PLANES {
                 self.flash_info(crate::section_dialog::MAX_PLANES_REACHED.into(), cx);
@@ -535,6 +538,8 @@ impl PartStudioView {
                     d.items_active = items;
                     d.keyboard_left = false;
                 }
+                // The field takes the keyboard from the Selection type select (live fields-section-view-include-tab-3 s5).
+                w.focus(&self.focus, cx);
                 cx.notify();
             }
             Action::RemovePlane(i) => {

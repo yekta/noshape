@@ -4514,6 +4514,10 @@ fn the_section_views_selection_type_select_picks_include(cx: &mut TestAppContext
     assert_eq!(st["fields"][1]["text"], "Include");
     assert_eq!(st["fields"][2]["label"], "Items to include");
     cx.update_window(window, |_, w, cx| assert!(crate::section_dialog::select_focused(Some(&select), w, cx), "the select keeps the keyboard")).unwrap();
+    // A click on Items to include takes it (live fields-section-view-include-tab-3 s5: that field focused).
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.on_section_action(crate::section_dialog::Action::ItemsActive(true), w, cx))).unwrap();
+    cx.run_until_parked();
+    cx.update_window(window, |_, w, cx| assert!(!crate::section_dialog::select_focused(Some(&select), w, cx), "the field has the keyboard")).unwrap();
 }
 
 /// Live2 sv2 (12-12): the Intersection tab shows only the cut: the cut parts' faces and edges vanish (they only feed
@@ -4655,6 +4659,34 @@ fn section_planes_keep_their_numbers(cx: &mut TestAppContext) {
             assert!(v.section_pick(&Reference::Plane(DatumPlane::Top), w, cx));
             assert!(v.section_pick(&Reference::Plane(DatumPlane::Right), w, cx));
             assert_eq!(numbers(v), [2, 1, 3]);
+        })
+    })
+    .unwrap();
+}
+
+/// Live chk21-section-two-planes: a block's top face then its front face, both of Extrude 1, are two section planes
+/// (Section plane 1 (Top), Section plane 2 (Front)); the second pick doesn't take the first back.
+#[gpui::test]
+fn two_faces_of_one_extrude_are_two_section_planes(cx: &mut TestAppContext) {
+    let block = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "depth": "10 mm" } }
+    ] });
+    let (window, view) = part_studio_from(cx, "section-two-faces", Some(block));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let face = |cx: &mut TestAppContext, n: glam::DVec3| cx.update(|cx| {
+        let v = view.read(cx);
+        v.display.bodies.iter().flat_map(|b| b.face_refs.clone()).find(|r| v.frame_of_ref(r).is_some_and(|f| f.normal.dot(n) > 0.999)).expect("face")
+    });
+    let (top, front) = (face(cx, glam::DVec3::Z), face(cx, -glam::DVec3::Y));
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.open_section_dialog(w, cx);
+            assert!(v.section_pick(&top, w, cx));
+            assert!(v.section_pick(&front, w, cx));
+            assert_eq!(v.section_chips(), [(1, "Top".to_string()), (2, "Front".to_string())]);
+            assert!(v.section_pick(&front, w, cx), "the front face again takes it back");
+            assert_eq!(v.section_chips(), [(1, "Top".to_string())]);
         })
     })
     .unwrap();
