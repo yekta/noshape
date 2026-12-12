@@ -40,10 +40,13 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
    BATCH 6 (b26/gen26.py) QUEUED: sketch-edit-{add-circle,cancel-no-undo}, extrude-edit-undo-in-dialog, fillet-escape-no-undo,
    fl-insert-at-rollback. OPEN: ev1212-fl-copy-paste-feature (row click, mod+c/mod+v) pastes nothing, with CDP keys AND
    real X keys ({"do":"key","os":true}: run.mjs OS-key option, backup uip/run.mjs.bak-oskey; Chrome had X focus); no Copy
-   in the feature menu. Maybe clipboard permission of the lane profile; not landed.
+   in the feature menu. Lead retry 02:3x: clipboard permissions granted (b26/grant.js), real keys: still nothing; REQUESTS
+   "FEATURE-COPY-PASTE" written, closed.
    BATCH 7 (b27/gen27.py) QUEUED e6d150df: part-delete (opens a Delete part 1 dialog, ✓), extrude-depth-{expression,inch},
    extrude-enter-commits (Enter does NOT commit), extrude-edit-cancel-no-undo, fillet-radius-expression.
-   NEXT (told the lead): batch 8 everyday Part Studio seeds unless redirected.
+   BATCH 8 (b28/gen28.py) QUEUED afd1c9bb: fl-roll-to-here, fl-delete-sketch-with-dependents, fillet-edit-remove-edge (row x;
+   edge clicks in an edit hit the fillet face), extrude-new-part (a part-face region flips New -> Add), fl-edit-menu-escape.
+   Dropped: ev1212-sketch-dimension-edit (d + 2 clicks made no dimension). NEXT (told the lead): batch 9 unless redirected.
 000000. QUEUE (lead 03:5x), state 04:42:
    (0) BK471-DIM-PLACE WITHDRAWN by skasm (fixed on main); units stopped; partial table live/skasm/dim-place-region-1211 + REQUESTS Done.
    (1) psui answers DONE + reported (live/psui/psui-q-1211). Seeds DONE: 41 fields-* remembered seeds committed 08a8bb6d7b, queued.
