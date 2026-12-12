@@ -9,13 +9,11 @@ The live recorder (uip/run.mjs) mapped a face sketch's sketch_point at z 0 until
 ~8.7 mm off on the z 10 top face (psui: ev1212-extrude-new-part circle at (28.85,0) + COINCIDENT, scripted (20,15)). Fixed
 (SKZ = the face's z). Triage l24/tri/tri4.py (recorded camera): 310 face-sketch seeds were top-down/ortho (offset 0) and stay;
 these 34 were tilted (offset 8.66 mm) and get retaken, one retake batch per new batch, ev1212 first:
-  dc570: sketch
-  ev1212: ALL 13 RETAKEN (eb073183d0 new-part; ad67c968ae 4; 80f9e18a97 8): no longer artefacts once those land.
-  ex538 + fields-ex538: ALL 16 RETAKEN (8cec43f9).
-  un559: next-above-partial next-above-small-add next-above-small-offset next-above-small
-  batch 27's two-bosses: RETAKEN (ad67c968ae). Next retake batch: un559 + dc570 (with batch 30).
+  ALL 34 RETAKEN: ev1212 x13 (eb073183d0, ad67c968ae, 80f9e18a97), ex538+fields x16 (8cec43f9), un559 x4 + dc570 (da89dfb9).
+  un559 small/small-add/small-offset now commit ok (Up to next across the gap works with the profile fully under the disc);
+  docs/parity/extrude-up-to-next-gap-depth-live-1209.json corrected in da89dfb9. No artefacts left once these land.
 
-## NEXT (state 10:56 UTC 12-12; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
+## NEXT (state 11:44 UTC 12-12; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
 00000. lead 00:1x constraints + Boolean flows + psui retakes DONE (gens l24/sk19/gen19.py,gen19b.py, l24/bo20/gen20.py):
    B1-B3 of the sketch seeds + constraints e3753c528f + Booleans b95cae3205 LANDED. QUEUED b54f3ada: ev1212-collinear +
       psui retakes folder-menu-{unpack,collapse-all,collapse-then-expand-all,-selected}, folder-rclick-menu,
@@ -100,7 +98,9 @@ these 34 were tilted (offset 8.66 mm) and get retaken, one retake batch per new 
    Batch 29 QUEUED 8cec43f9: plane-offset-flip, chamfer-edit-two-distances (Two distances opens 5/5), shell-edit-add-face,
    extrude-add-draft-boss (3 deg), extrude-new-two-bosses-parts (3 parts), pocket-then-shell (Shell 1 error, no msg); redo 0 px all.
    + ex538 x13 / fields-ex538 x3 retaken: 14 SAME; thin + thin-repick now commit ok (notes reworded). gen l24/b54/gen54.py.
-   NEXT: batch 30 (~6 everyday seeds) + retakes un559 x4 + dc570-sketch (old live -> rt52/<n>.old.json first; cmp.py after).
+   Batch 30 QUEUED da89dfb9 (gen l24/b55/gen55.py): fillet-boss-top-edge, chamfer-pocket-circle-rim, shell-boss-top-face,
+   extrude-edit-remove-to-add ('no geometry change' msg), extrude-edit-add-second-region, bool-subtract-recess. Redo 0 px all.
+   Picking a region on a part turns New into Add: click the New tab AFTER the region. NEXT: batch 31+ (~6 everyday seeds).
 000000. QUEUE (lead 03:5x), state 04:42:
    (0) BK471-DIM-PLACE WITHDRAWN by skasm (fixed on main); units stopped; partial table live/skasm/dim-place-region-1211 + REQUESTS Done.
    (1) psui answers DONE + reported (live/psui/psui-q-1211). Seeds DONE: 41 fields-* remembered seeds committed 08a8bb6d7b, queued.
