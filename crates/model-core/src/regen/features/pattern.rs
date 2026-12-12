@@ -1764,8 +1764,9 @@ fn copies_fail(ev: &EvalCtx, f: FeatureId, tool: &Shape, targets: &[usize], inst
     tools.extend(instances.iter().filter_map(|inst| k::transform(tool, &inst.t, false).ok().map(|r| r.shape)));
     let size = tool.bounding_box(false).map(|b| b.diagonal()).unwrap_or(1.0);
     let boxes: Vec<Option<k::BoundingBox>> = tools.iter().map(|t| t.bounding_box(false).ok()).collect();
-    // Added copies overlapping the seed are made (ps79 circular-pattern-feature-boss-reapply-ok: bosses 20° apart).
-    for i in 0..if add { 0 } else { tools.len() } {
+    // Copies overlapping each other or the seed fail, added ones too: live's boss patterned 20° apart or 6 mm along is
+    // made only with Reapply (circular-pattern-feature-boss-reapply-ok, ev1211-linear-pattern-feature-undo-redo s10).
+    for i in 0..tools.len() {
         for j in i + 1..tools.len() {
             let (Some(a), Some(b)) = (&boxes[i], &boxes[j]) else { continue };
             // Copies side by side (boxes sharing a face) don't overlap.

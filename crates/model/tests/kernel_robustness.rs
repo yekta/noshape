@@ -3066,7 +3066,8 @@ fn feature_pattern_of_an_added_boss_off_the_plate_as_live() {
 
 /// psui FEATURE-PATTERN-BOSS-NOREAPPLY, as live (ps79, circular-pattern-feature-boss-reapply-ok): a Ø8 boss 20 high
 /// from the bottom of a 40 × 30 × 10 block, Circular Feature pattern about the block's corner edge, 20° apart. The
-/// copies overlap the seed boss above the block (chord 6.26 mm < 8); live makes them without and with Reapply.
+/// copies overlap the seed boss above the block (chord 6.26 mm < 8); live makes them only with Reapply (its title red
+/// until Reapply is ticked, as in ev1211-linear-pattern-feature-undo-redo's 6 mm linear pattern).
 #[test]
 fn circular_feature_pattern_of_a_boss_overlapping_it_as_live() {
     let mut t = T::new();
@@ -3084,6 +3085,10 @@ fn circular_feature_pattern_of_a_boss_overlapping_it_as_live() {
         let params = [("patternType", en("FEATURE")), ("instanceFunction", q(vec![Reference::Feature(boss)])), ("axis", q(corner.clone())), ("equalSpace", ParamValue::Bool(false)), ("angle", e("20 deg")), ("instanceCount", e(&count.to_string())), ("fullFeaturePattern", ParamValue::Bool(reapply))];
         let p = u.add("circularPattern", &params);
         let (st, msg, v) = status(&mut u, p);
+        if !reapply {
+            assert_eq!((st, msg.as_deref()), (FeatureStatus::Error, Some("Could not create all instances as entered. Try selecting \"Reapply features\" option.")), "×{count}");
+            continue;
+        }
         assert_eq!(st, FeatureStatus::Ok, "×{count} reapply {reapply}: {msg:?}");
         assert_eq!(u.regen().context.bodies.len(), 1, "×{count} reapply {reapply}: one part");
         if count == 2 {
@@ -3129,6 +3134,29 @@ fn feature_pattern_of_a_boss_touching_it_along_a_line_fails_as_live() {
                 assert_eq!(st, FeatureStatus::Ok, "{label}: {msg:?}");
                 assert!((v - (12000.0 + 320.0 * std::f64::consts::PI)).abs() < 1e-3, "{label}: two bosses, {v} mm³");
             }
+        }
+    }
+}
+
+/// qa EV1211-PS-B, as live (ev1211-linear-pattern-feature-undo-redo s10): the boss patterned 6 mm along the block's
+/// side overlaps its seed; live's pattern is red until Reapply features is ticked, then makes one part.
+#[test]
+fn feature_pattern_of_a_boss_overlapping_it_needs_reapply_as_live() {
+    let mut t = T::new();
+    t.block(40.0, 30.0, 10.0);
+    let (_, regions) = t.sketch(&[], &[((30.0, 15.0), 4.0)]);
+    let boss = t.add("extrude", &[("entities", q(regions)), ("depth", e("20 mm")), ("operationType", en("ADD")), ("defaultScope", ParamValue::Bool(true))]);
+    let side = t.edges_where(|i| (i.start.x - 0.04).abs() < 1e-9 && (i.end.x - 0.04).abs() < 1e-9 && i.start.z.abs() < 1e-9 && i.end.z.abs() < 1e-9);
+    assert_eq!(side.len(), 1);
+    for reapply in [false, true] {
+        let mut u = t.fork();
+        let p = u.add("linearPattern", &[("patternType", en("FEATURE")), ("instanceFunction", q(vec![Reference::Feature(boss)])), ("directionOne", q(side.clone())), ("distance", e("6 mm")), ("instanceCount", e("2")), ("fullFeaturePattern", ParamValue::Bool(reapply))]);
+        let (st, msg, _) = status(&mut u, p);
+        if reapply {
+            assert_eq!(st, FeatureStatus::Ok, "reapply: {msg:?}");
+            assert_eq!(u.regen().context.bodies.len(), 1, "reapply: one part");
+        } else {
+            assert_eq!((st, msg.as_deref()), (FeatureStatus::Error, Some("Could not create all instances as entered. Try selecting \"Reapply features\" option.")));
         }
     }
 }
