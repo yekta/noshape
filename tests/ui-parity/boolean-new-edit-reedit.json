@@ -1,8 +1,8 @@
 {
  "name": "boolean-new-edit-reedit",
- "about": "Union of the two overlapping parts, then Keep tools; ✓; edit it (double-click), change it, ✓; re-edit: the dialog shows the edited values; Esc",
+ "about": "Setup (account-sticky Keep tools reset: Boolean, Union, Keep tools off, both parts, \u2713, undo). Then: Union of the two overlapping parts, then Keep tools; \u2713; edit it (double-click), change it, \u2713; re-edit: the dialog shows the edited values; Esc Keep tools ticked explicitly after the reset (live had remembered it on). Live (retaken after the Keep tools reset): Union with Keep tools ticked keeps the tools (Part 1, Part 2, Part 3); editing Boolean 1 with Keep tools off leaves one part; re-editing reopens the dialog, Escape closes it with one part. Apart from the new setup shots, every step's dialog, rows and parts match the earlier take.",
  "area": "psui",
- "source": "psui coverage audit 2026-11-12 (lead: every toolbar dialog's open, fields, preview, ✓/✗, edit and re-edit)",
+ "source": "psui coverage audit 2026-11-12 (lead: every toolbar dialog's open, fields, preview, \u2713/\u2717, edit and re-edit)",
  "start": "overlap",
  "remembered": {
   "booleanBodies": {
@@ -21,6 +21,138 @@
   {
    "do": "wait",
    "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "setup-keep-open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Union"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Keep tools",
+    "set": false
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "setup-keep"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "setup-keep-undone"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Boolean"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Keep tools",
+    "set": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
   },
   {
    "do": "click",
@@ -69,7 +201,8 @@
   {
    "do": "click",
    "on": {
-    "checkbox": "Keep tools"
+    "checkbox": "Keep tools",
+    "set": false
    }
   },
   {
