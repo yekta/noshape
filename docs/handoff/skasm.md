@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-11 17:54 UTC. Read docs/DECISIONS.md
+Updated 2026-12-12 18:50 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -8,6 +8,23 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
+- 12-12 18:50 RESUME HERE (newest; the blocks below hold where this doesn't say).
+  - On main: 6ce267d0dc (model edge reach as drawn). QUEUED 40c774f9 (worktree skasm-mac): an offset's distance label
+    stays where its preview showed it, the preview's in-gap test on the gap as drawn (scene sketch_mode.rs
+    offset_value_label + commit_offset). qa's reopened EV1211-SKETCH-A ev1211-offset-side-dim-edit s17 (iso, 5 mm = 10 px
+    across; live's double-click 5 px outside the top edge opens the value box). GPUI test
+    an_offsets_dimension_in_a_narrow_iso_gap_opens_on_a_double_click_outside_the_edge (fails without); part-studio-ui
+    1174 + scene 437 pass, clippy clean. qa told; qa reruns when it lands. Live's label spot inferred from the click
+    (only old-take shots found).
+  - rp47 (vibex9, ~/tmp/skasm/rp47, binary = main + 6ce267d0dc): 8/14 match past s1. SKETCH-CONSTRUCTION-Q closed
+    (tx161-horizontal-mixed matches); SKETCH-TEXT left tx161-copy-paste (text paste: live tool Construction, selection
+    kept after the click; take asked) and tx199-font-pick s9 (ours opens a new text with Bold + Italic on, fresh config,
+    scenario remembers only the font; not found yet: check remembered_text_style / feature_settings in a replay of that
+    seed alone). The slot seed is ev1212-extrude-remove-slot-along-x-undo-redo (rp47 used the wrong name): replay it.
+  - pg164-ell-drag-rim (ellipse rim drag, live uniform x1.65636, ours through the pointer x1.65015 at live's exact
+    pixels) and ea167-drag-rim (arc, live 26.19 x 12.52, ours 25.87 x 12.78): no rule fits either; residual.
+  - REQUESTS (live2) 12-12 17:11: dt157 far-corner probes (3 takes), drw431-dim-frame-edge (dimension listed only after
+    Escape, 26 s reads so not lag); 18:48 tx161-copy-paste text paste.
 - 12-12 17:00 RESUME HERE (newest; the blocks below hold where this doesn't say).
   - On main: 44ec75b3 (= a33042d8c4, elliptical arc rim drag). QUEUED 6ce267d0dc (worktree skasm-mac): a model edge on
     the sketch plane reaches as drawn on screen (part_studio/sketch.rs edge_snap + drawn_distance; plane_edge_snap picks
