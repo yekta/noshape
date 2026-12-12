@@ -6,7 +6,7 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
 
 ## FACE-SKETCH RECORDER ARTEFACTS: all 34 tilted face-sketch seeds retaken and landed 12-12 (uip/run.mjs SKZ fix); none left.
 
-## NEXT (state 13:14 UTC 12-12; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
+## NEXT (state 14:2x UTC 12-12; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
 00000. lead 00:1x constraints + Boolean flows + psui retakes DONE (gens l24/sk19/gen19.py,gen19b.py, l24/bo20/gen20.py):
    B1-B3 of the sketch seeds + constraints e3753c528f + Booleans b95cae3205 LANDED. QUEUED b54f3ada: ev1212-collinear +
       psui retakes folder-menu-{unpack,collapse-all,collapse-then-expand-all,-selected}, folder-rclick-menu,
@@ -93,13 +93,19 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
    Batch 31 QUEUED b1032c1c (gen l24/b56/gen56.py): fillet-pocket-floor-edge, chamfer-boss-base-edge, extrude-edit-pocket-through-all,
    extrude-remove-hole-in-boss, boss-fillet-undo-twice-redo-twice, bool-intersect-keep-tools (3 parts) + core probe cp3535 (b56/gen3535.py,
    js step b56/js/faces.js = bodydetails dump; answered core: r4.7 rounds run on past the wall).
-   Batch 32 QUEUED 34e904b4 (gen l24/b57/gen57.py). qa's chamfer-tangent s19 (2 mm sticky) retaken with SETUP_CHAMFER_D5: a872f0f5.
-   SECTION VIEW CHANGED IN LIVE (12-07..12-12): tabs Standard | Intersection, Section planes, unlabelled dropdown Exclude|Include
-   (tooltip 'Selection type'), Items to exclude. Intersection: same fields; shaded faces vanish, thin dark lines remain (px only).
-   Probes l24/sv1212 (js/s6.js = dialog-scoped tooltip dump, dlg1/2.json); (a)+(b) sent to the lead for psui (psui >200k).
-   (c) ALL 20 sec384/sec386/chk21-section/asm-section RETAKEN, QUEUED 583df3ef: only diff = the new dropdown; sec386-include now picks
-   {dropdown:'Exclude',pick:'Include'}, chk21-section-exclude clicks {field:'Items to exclude'} (Part 2 now listed). Runner picks an
-   unlabelled dropdown by its current text. NEXT: batch 33+ (~6 everyday seeds), gen l24/b58x? NO: b58 is an old 11-30 dir, use b59+.
+   Batches 32 (34e904b4), 33 (089b618b), 34 x5 (45e184a6) QUEUED. qa chamfer-tangent retake (SETUP_CHAMFER_D5) a872f0f5.
+   SECTION VIEW CHANGED IN LIVE: tabs Standard | Intersection, unlabelled dropdown Exclude|Include ('Selection type'). All 20
+   sec384/sec386/chk21-section/asm-section retaken 583df3ef; psui's 3 Include-tab seeds retaken a64923e6 (step {dropdown:'Exclude',
+   pick:'Include'}). psui got the Intersection probe (l24/sv2: shots sv2-front-plane-/sv2-face-z10-intersection-*, ana.py, map.py):
+   Intersection keeps only faces in the plane, filled; unclipped halves vanish; tab stays after OK and on reopen.
+   RUNNING at 14:2x (wait on units, then an.py + px.py done vs *-redone1, notes, put, land LAND_BIG_DELETE=1, report lead):
+   - batch 35 (gen l24/c35/gen35.py; c35/l2.txt on L2 = l24-c35-2, c35/l4.txt on L4 = l24-c35-4 after l24-c34c-4).
+   - l24-c34c-4: ev1212-fillet-boss-top-and-base-edges base-first retry (gen c34/gen34b.py). Twice the 2nd edge pick added
+     nothing (hover empty). If 'dialog' still shows Entities to fillet=1: DROP the seed (don't put).
+   - l24-tx-2 (after c35-2): tx199-font-pick with SETUP_TEXT prepended (qa: Bold checked = sticky). Old live in rt52; its old
+     about's Live text (CDP-UNDER-LIST, Bebas Neue pick) was cut: rewrite the note from the new take; cmp.py tx199-font-pick.
+   qa answers sent via lead (qa >200k): fields-exp377-face-dxf-3 diffs are ours (focus at open, field lookups fail from s7,
+   live Escape keeps the dialog open). Then batch 36+ (~6 everyday seeds; dirs c36+, b58/b59 are old).
 000000. QUEUE (lead 03:5x), state 04:42:
    (0) BK471-DIM-PLACE WITHDRAWN by skasm (fixed on main); units stopped; partial table live/skasm/dim-place-region-1211 + REQUESTS Done.
    (1) psui answers DONE + reported (live/psui/psui-q-1211). Seeds DONE: 41 fields-* remembered seeds committed 08a8bb6d7b, queued.
