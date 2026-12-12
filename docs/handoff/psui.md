@@ -41,23 +41,31 @@ rest), called by the assembly's refresh_scene when its manipulator frame (ui.man
 test_view (quick presses) for the 4 assembly test windows and the test waits for triad then manip_hover. vibex9 Linux:
 part-studio feel 54/54, assembly-ui 291/291. Check Windows CI after it lands; then remove worktree psui-p0 by exact name.
 
-## RESUME HERE 12-12 01:0x (Yekta thread)
-- psui-p0 454451a7: check status.
-- QUEUED f23bb767 (psui-mid; folds 6311607c = ap467 Tab-from-search + related_features ce438/der46 + used22 s23):
-  - tf399-x-drag-4 s34: scene sketch_mode.rs `xf_release_snap`: a released X/Y arrow drag's centre within INFERENCE_PX
-    (7.5) of a point of the unmoved sketch (points, curve centres, circle quadrants, origin) lands on it along the arrow
-    (4 mm held 4.157 -> 4.957). Test a_transform_arrow_drag_released_near_a_point_lands_on_it. Other live releases
-    (tr165/tr171/tr185/tf203) keep their held value. scene lib 434 ok, ps-ui transform 9 ok (Mac).
-  - bo128-* s55 (lead (b), live2 NO-CLICK-POINTER): app ui_script.rs: a checkbox step already set makes no mouse call
-    (reverts a02fa01337's hover). live2: dialog checkbox tooltips are transient (null after 300 ms resting on it);
-    df144/df207's 15 no-click steps read "Delete fillet faces" from the runner's read, null 900 ms later: not ours.
-  - Remove worktree psui-mid by name once it lands.
-- live2 retakes queued b54f3ada (not on main at 01:0x): folder-menu-* (6, folder alone selected now),
-  sec386-add-plane (z 5: ADDS 'Section plane 2 (Front)'), bs146-presel. When on main: replay them on vibex9, re-score.
-- bs146-presel s3 OPEN: live2 probes: Sketch 2's line read depends on the click point: (5,-20,0) SKETCH_ENTITY/Sketch 2,
-  (20,-20,0) EDGE owner null, same id JIB. Ours reads SKETCH_ENTITY at both. Find what differs at (20,-20,0) (another
-  curve through it? the wire body's edge?) before changing anything.
-- boundary-surface-new-edit-reedit: 18/18 on e7ea8db85c.
+## RESUME HERE 12-12 01:4x (Yekta thread; compaction after this)
+- LANDED f23bb767 01:36 (tf399 release snap, bo128 no-click driver, used22, ap467, ce438/der46). psui-p0 landed 12-11
+  19:42 (main CI green on all OSes since; worktree psui-p0 removed). Remove worktree psui-mid by name (its 2 commits
+  landed; check `git log origin/main..HEAD` empty first) AFTER the replay below ends (it runs from psui-mid).
+- RUNNING (bg, from psui-mid rebased on bb2fdae1f5 + my 2 commits): replay of 19 scenarios on vibex9 via slot:
+  /root/psui-scratch/uip9.sh, out /home/ngyekta/tmp/psui/rt1212 (vibex9), local log /root/psui-scratch/rt1212.log
+  (grep ": (match|step)|^score"). Names /root/psui-scratch/retake-names.txt: live2's 8 retakes (bb2fdae1f5:
+  feature-row-new-folder, folder-menu-collapse-all/-collapse-then-expand-all/-selected, folder-menu-unpack,
+  folder-rclick-menu, sec386-add-plane at z 5 (live ADDS 'Section plane 2 (Front)'), bs146-presel) + tf399-x-drag-2/4/10,
+  bo128-cross-sub/-cross-union/-sphere-sub, used22-hover-select-held, ce438-fillet-edge-repick, der46-derived-edit-source,
+  ap467-feature-then-fillet, df144-presel. Re-score each, fix what's ours, report.
+- bs146-presel s3 OPEN: the click (20,-20,0) is the exact MIDPOINT of Sketch 2's line (-10..50 at y -20); live reads
+  EDGE owner null id JIB there (also s5: Sketch 3's line midpoint (20,0,20) -> EDGE JJB), SKETCH_ENTITY/Sketch 2 at
+  (5,-20,0) (live2 probe). Only bs146 has owner-null EDGEs in all live takes. Ours: SKETCH_ENTITY at both. Ask the lead
+  for a live probe of what a sketch curve's midpoint pick does (hover look, a dialog taking it, Delete) before changing.
+- TEMP-DIR CLEANUP (lead 01:2x, worktree /root/projects/noshape-wt/psui-tmpdir, branch psui-tmpdir, UNCOMMITTED):
+  ui-test-support lib.rs: `TestDir` guard (Drop removes), `test_dir(name)` under temp/noshape-ui-tests-<pid>/,
+  held in a thread-local till the test's thread ends; own_config_dir registers atexit(remove_own_dirs) removing the
+  config/documents dirs and the run root. 63 lines in *tests.rs of part-studio-ui, assembly-ui, drawing-ui,
+  feature-studio-ui, history-ui, release-ui, start-ui, variable-studio-ui, app moved onto test_dir; assembly
+  scratch_n and sketch_ui OPENED counter removed; docs/TESTS.md line. RUNNING (bg) on the Mac:
+  /root/psui-scratch/tmpchk.sh -> /root/psui-scratch/tmpchk.out: each crate's tests with its own empty TMPDIR, prints
+  "left in TMPDIR: N". If all green and 0 left: commit "psui: UI tests remove their scratch directories (a guard per
+  test, the binary's own at exit)", touch -c, land.sh, tell the lead. Not converted (few, mostly removed): app-core,
+  benches, merge_dialog, sketch_ui OwnExportPrefs, start_links_tests' fixed dir.
 
 ## RESUME HERE 12-11 16:55 (Yekta thread; read narrowly; hand off at 180k)
 QUEUED (lead reports results): cfae9e7d = psui-press LATE-RELEASE-LONG-PRESS requeued as is (the urdf e2e that failed
