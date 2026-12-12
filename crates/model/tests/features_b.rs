@@ -2528,47 +2528,60 @@ fn a_split_at_a_threaded_rods_end_merges_its_cut_with_the_end_face() {
     assert!((parts[0].1 - 2.261).abs() < 0.01 && (parts[1].1 - 1100.146).abs() < 0.1, "{parts:?}");
 }
 
-/// qa EV1212-CHAMFER-BESIDE-FILLET: a 40 x 30 x 10 block, its front right vertical edge filleted R4, then a 5 mm equal
-/// chamfer of its top front edge with tangent propagation, which carries it round the fillet's R4 top arc and on along
-/// the top right edge. Live builds it (at 2 mm too); ours failed "Entities to chamfer". What it takes off is the integral
-/// over the depth of the top's strip within d - depth of the chain (straight 36 + 26 mm, the arc's quarter ring, past
-/// 4 mm the whole quarter disc less the two straight strips' overlap): at 5 mm 775 + 32π/3 + 4π - 1/3 mm³, the straight
-/// chamfers meeting past the arc and its cone left below their corner; at 2 mm 124 + 10π/3. Ten faces each, the block's
-/// six, the fillet and the chamfer's plane, cone and plane.
+/// qa EV1212-CHAMFER-BESIDE-FILLET: a 40 x 30 x 10 block, its front right vertical edge filleted, then an equal chamfer of
+/// its top front edge with tangent propagation, carrying it round the fillet's top arc. Live (retake a872f0f5 s65-s79,
+/// live2's capture (a)) fails a chamfer wider than the arc's radius, R4 or R3 at 5 mm: "Distance of chamfer on face too
+/// large.", only the dialog's title red (the Entities field and its edge not blamed), nothing cut. At 2 mm round R4 it
+/// builds: the strip within d - depth of the chain (straight 36 + 26 mm and the arc's quarter ring) integrated over
+/// the depth, 124 + 10π/3 mm³, ten faces (the block's six, the fillet and the chamfer's plane, cone and plane).
 #[test]
-fn a_chamfer_propagated_round_a_smaller_fillets_arc_builds_as_live() {
+fn a_chamfer_propagated_round_a_smaller_fillets_arc_fails_as_live() {
     use std::f64::consts::PI;
-    for (d, off) in [("5 mm", 775.0 + 32.0 * PI / 3.0 + 4.0 * PI - 1.0 / 3.0), ("2 mm", 124.0 + 10.0 * PI / 3.0)] {
+    for (rr, d, off) in [(4.0, "5 mm", None), (3.0, "5 mm", None), (4.0, "2 mm", Some(124.0 + 10.0 * PI / 3.0))] {
+        let r = format!("{rr} mm");
         let mut s = Studio::new();
         let mut sk = noshape_sketch::Sketch::new();
         rect(&mut sk, 0.0, 0.0, 0.04, 0.03);
         let id = s.sketch(Reference::Plane(DatumPlane::Top), sk);
         s.extrude_largest(id, "10 mm");
-        let edge_at = |r: &RegenResult, p: DVec3| -> Reference {
-            let b = &r.context.bodies[0];
+        let edge_at = |res: &RegenResult, p: DVec3| -> Reference {
+            let b = &res.context.bodies[0];
             let i = b.shape.edges().iter().position(|e| e.edge_info().is_ok_and(|i| e.point_at(0.5 * (i.first_param + i.last_param)).is_ok_and(|m| (m - p).length() < 1e-6))).expect("edge");
             Reference::Edge((*b.edges[i]).clone())
         };
-        let r = s.ok();
-        let v = edge_at(&r, DVec3::new(0.04, 0.0, 0.005));
+        let res = s.ok();
+        let v = edge_at(&res, DVec3::new(0.04, 0.0, 0.005));
+        let radius = r.clone();
         s.add("fillet", move |p| {
             p.set("entities", ParamValue::Query(vec![v]));
-            p.set("radius", expr("4 mm"));
+            p.set("radius", expr(&radius));
         });
-        let r = s.ok();
-        let before = r.context.bodies[0].shape.volume().unwrap();
-        let top = edge_at(&r, DVec3::new(0.018, 0.0, 0.01));
+        let res = s.ok();
+        let before = res.context.bodies[0].shape.volume().unwrap();
+        // The top front edge, 40 mm less the fillet's setback.
+        let top = edge_at(&res, DVec3::new(0.5 * (0.04 - rr * 1e-3), 0.0, 0.01));
         let dist = d.to_string();
         s.add("chamfer", move |p| {
             p.set("entities", ParamValue::Query(vec![top]));
             p.set("width", expr(&dist));
             p.set("tangentPropagation", ParamValue::Bool(true));
         });
-        let r = s.ok();
-        let shape = &r.context.bodies[0].shape;
-        assert!(shape.is_valid(), "{d}");
+        let res = s.regen();
+        let st = res.display.features.last().unwrap();
+        let shape = &res.context.bodies[0].shape;
+        assert!(shape.is_valid(), "R{r} {d}");
         let removed = (before - shape.volume().unwrap()) * 1e9;
-        assert!((removed - off).abs() < 1e-3 && shape.faces().len() == 10, "{d}: {removed} mm³ off, {} faces", shape.faces().len());
+        match off {
+            None => {
+                assert_eq!((st.status, st.message.as_deref()), (FeatureStatus::Error, Some("Distance of chamfer on face too large.")), "R{r} {d}");
+                assert!(st.faulty.is_empty() && st.error_refs.is_empty(), "R{r} {d}: live blames no field or edge: {:?}, {} edges", st.faulty, st.error_refs.len());
+                assert!(removed.abs() < 1e-6, "R{r} {d}: {removed} mm³ cut");
+            }
+            Some(off) => {
+                assert_eq!(st.status, FeatureStatus::Ok, "R{r} {d}: {:?}", st.message);
+                assert!((removed - off).abs() < 1e-3 && shape.faces().len() == 10, "R{r} {d}: {removed} mm³ off, {} faces", shape.faces().len());
+            }
+        }
     }
 }
 
