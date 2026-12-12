@@ -90,7 +90,11 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
    of a top-face boss about an offset plane (x=20, the flip moves it): Mirror 1 errors with no message in 3 takes.
    Batch 19 QUEUED e474e18906: plane-three-point, revolve-sketch-rect, fillet-face, chamfer-face (gen l24/b43/gen43.py).
    UNCOMMITTED in 776dfea9: fillet-face note without '(its four edges filleted)': commit with the next seed batch.
-   NEXT: batch 20, more Boolean + everyday Part Studio seeds (~6), report to lead + psui, handoff.
+   BATCH 20 (not started, nothing running): planned ev1212-bool-subtract-two-targets-undo-redo on 'empty': Sketch Top
+   circles (-15,0) r5 + (15,0) r5, Extrude Solid both regions Depth 10 (2 parts); Sketch Front rect (-25,2)-(25,6),
+   Extrude Solid region (0,0,4), end Blind->Symmetric, Depth 4 (Part 3, a bar through both); Boolean, Subtract tab,
+   {"part":"Part 3"} as tool, field Targets, Part 1 + Part 2, ✓, UR. Plus ~3 more everyday seeds (new gen l24/b44/gen44.py,
+   copy helpers from b43/gen43.py; lanes as b43: systemd-run l24-b44a/b on lane.sh 2/4). Then report lead + psui, handoff.
 000000. QUEUE (lead 03:5x), state 04:42:
    (0) BK471-DIM-PLACE WITHDRAWN by skasm (fixed on main); units stopped; partial table live/skasm/dim-place-region-1211 + REQUESTS Done.
    (1) psui answers DONE + reported (live/psui/psui-q-1211). Seeds DONE: 41 fields-* remembered seeds committed 08a8bb6d7b, queued.
