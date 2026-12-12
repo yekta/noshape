@@ -1,0 +1,76 @@
+{
+ "name": "ev1212-view-named-views-not-undo-steps",
+ "about": "overlap (Sketch 1, Extrude 1 = Part 1 40 x 30 x 10; Sketch 2, Extrude 2 = Part 2 20 x 10 x 15 over x 30..50, y 10..20): shift+1 (Front), shift+5 (Top), shift+7 (Isometric); mod+z (does undo touch the view?). Live: shift+1, shift+5 and shift+7 each change the view (Front and Top shots differ) and none is an undo step: undo stays unavailable and mod+z leaves the isometric view unchanged (0 px).",
+ "area": "psui",
+ "start": "overlap",
+ "steps": [
+  {
+   "do": "key",
+   "key": "shift+1"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "front"
+  },
+  {
+   "do": "key",
+   "key": "shift+5"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "top"
+  },
+  {
+   "do": "key",
+   "key": "shift+7"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "iso"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "after-undo"
+  }
+ ]
+}
