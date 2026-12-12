@@ -41,7 +41,15 @@ rest), called by the assembly's refresh_scene when its manipulator frame (ui.man
 test_view (quick presses) for the 4 assembly test windows and the test waits for triad then manip_hover. vibex9 Linux:
 part-studio feel 54/54, assembly-ui 291/291. Check Windows CI after it lands; then remove worktree psui-p0 by exact name.
 
-## RESUME HERE 12-12 05:2x (Yekta thread)
+## RESUME HERE 12-12 07:40 (Yekta thread)
+- LANDED 32224ffb (planar-face CSA, folder scorer rule, Bold/Italic). Worktree psui-rt2 removed.
+- QUEUED cdfb6777 (worktree psui-facts): GPUI tests for live2's ev1212 facts (list_feel_tests
+  every_visibility_change_is_its_own_undo_step, a_part_rows_copy_here_and_delete_open_their_features; fields matrix
+  Tab row). Mac green. Every relayed fact (New->Add, visibility undo, Delete part 1, two-step Enter, expressions,
+  sticky Plane type/Thin, Isolate, Copy here = Transform 1) already matched; no code change. Remove psui-facts once landed.
+- ev1212 part a requeued (timeout 7000) still in vibex9's slot queue at 07:39; b, c after it (see below).
+
+## (older) 12-12 05:2x
 - LANDED 0631cee1 (UI test scratch dirs); 056399b4 landed as 2e5487218e (7 takes patched: empty active Sketch plane ->
   error; scorer skips the tooltip on "no click" steps).
 - QUEUED 32224ffb (worktree psui-rt2, branch psui-csa, 3 commits): planar-face Curve/surface analysis… (menus.rs face
