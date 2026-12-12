@@ -89,12 +89,14 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
    Also sticky: Plane type (seeds DD("*","Offset")), Extrude Thin tab (seeds click Solid). PARKED for good: feature mirror
    of a top-face boss about an offset plane (x=20, the flip moves it): Mirror 1 errors with no message in 3 takes.
    Batch 19 QUEUED e474e18906: plane-three-point, revolve-sketch-rect, fillet-face, chamfer-face (gen l24/b43/gen43.py).
-   UNCOMMITTED in 776dfea9: fillet-face note without '(its four edges filleted)': commit with the next seed batch.
-   BATCH 20 (not started, nothing running): planned ev1212-bool-subtract-two-targets-undo-redo on 'empty': Sketch Top
-   circles (-15,0) r5 + (15,0) r5, Extrude Solid both regions Depth 10 (2 parts); Sketch Front rect (-25,2)-(25,6),
-   Extrude Solid region (0,0,4), end Blind->Symmetric, Depth 4 (Part 3, a bar through both); Boolean, Subtract tab,
-   {"part":"Part 3"} as tool, field Targets, Part 1 + Part 2, ✓, UR. Plus ~3 more everyday seeds (new gen l24/b44/gen44.py,
-   copy helpers from b43/gen43.py; lanes as b43: systemd-run l24-b44a/b on lane.sh 2/4). Then report lead + psui, handoff.
+   Batch 20 QUEUED 33702724 (ef150e9f54, 06:2x 12-12): bool-subtract-two-targets, bool-union-three-parts (scene: 2 cylinders + a
+   Front bar, Symmetric = CHECKBOX under Depth, not an end type), extrude-remove-blind-pocket, shell-two-faces, extrude-intersect-
+   sketch (Depth 10 without Symmetric left no part twice; recorded at Symmetric 20); gen l24/b44/gen44.py; fillet-face note fix in it.
+   Same commit, for qa: ev1211 fillet-edit-from-list / chamfer-two-distances / hole-on-sketch-point retaken with setups
+   (cu/setup.py SETUP_FILLET_R5, SETUP_CHAMFER_D5 pin the lengths at 5 mm; SETUP_HOLE). Hole Blind depth NOT pinned (its field
+   has no label; live remembers 25 mm): told qa. gen l24/q11/gen.py.
+   BATCH 21 RUNNING (units l24-b45a/b, gen l24/b45/gen45.py): bool-intersect-bar-cylinder, linear-pattern-feature (Pattern
+   type dropdown by label), move-face-rotate (DD("*","Rotate")). Next: analyse (ex21/an.py + px.py), put, land, report.
 000000. QUEUE (lead 03:5x), state 04:42:
    (0) BK471-DIM-PLACE WITHDRAWN by skasm (fixed on main); units stopped; partial table live/skasm/dim-place-region-1211 + REQUESTS Done.
    (1) psui answers DONE + reported (live/psui/psui-q-1211). Seeds DONE: 41 fields-* remembered seeds committed 08a8bb6d7b, queued.
