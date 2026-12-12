@@ -8,6 +8,19 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
+- 12-12 17:00 RESUME HERE (newest; the blocks below hold where this doesn't say).
+  - On main: 44ec75b3 (= a33042d8c4, elliptical arc rim drag). QUEUED 6ce267d0dc (worktree skasm-mac): a model edge on
+    the sketch plane reaches as drawn on screen (part_studio/sketch.rs edge_snap + drawn_distance; plane_edge_snap picks
+    the nearest as drawn). Fixes ev1212-extrude-remove-slot-along-x s7 (live COINCIDENT with the block's edge on Right,
+    ours HORIZONTAL with the origin: iso, pointer 6.8 px across from the edge, 9 px from the in-plane foot). GPUI test
+    a_model_edge_on_the_plane_reaches_as_drawn_in_an_oblique_view (fails without the fix); part-studio-ui lib 1171 pass,
+    clippy clean. Confirm in a replay of that seed.
+  - rp45 (batches 26-27): bool-subtract-cylinder-through-undo-redo MATCHES (P0 done); the other first diffs are psui's.
+  - dt157-aligned-rect-drag (next, SKETCH-POLYGON-ELLIPSE-CONIC): live keeps the far corner by the held one (D) at
+    D0 projected on the new normal (width n.D0 = 15.22); ours least squares over C and D (18.14). Our hold_order
+    (drag_hold.rs) releases latest-first and then solves the plain least-change drag; live behaves as if C (on the
+    dragged corner's line) gives way and D is kept as near as it can be. One sample only: a rule needs probes (e.g.
+    the same drag with A free, and a plain rectangle turned by a corner drag) before changing the hold order.
 - 12-12 15:25 RESUME HERE (newest; the blocks below hold where this doesn't say).
   - On main: beefdb1b (perp, paste at pointer, edge-midpoint wake); 5e94bc0b (runner: plane click at live's own spot
     when it picks the plane alone). QUEUED 44ec75b3: elliptical arc rim drag (solver.rs drag target + body_drag_held).
