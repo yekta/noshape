@@ -110,7 +110,7 @@
        "kind": "query",
        "items": [],
        "active": true,
-       "state": "ok"
+       "state": "error"
       },
       {
        "label": "Disable imprinting",
@@ -240,7 +240,7 @@
        "kind": "query",
        "items": [],
        "active": true,
-       "state": "ok"
+       "state": "error"
       },
       {
        "label": "Disable imprinting",
@@ -7676,5 +7676,13 @@
    "te": 232777
   }
  ],
- "t0_epoch_ms": 1796563459108
+ "t0_epoch_ms": 1796563459108,
+ "patched": [
+  {
+   "at": "2026-12-12",
+   "by": "psui (lead 12-12)",
+   "what": "the empty active 'Sketch plane' field's state ok -> error at every step",
+   "why": "live's runtime of 12-11 19:2x reads an empty active Sketch plane as error (live/psui/empty-query-1211.md; all 35 ev1211-* takes from 12-11 19:30 on); this take is older, otherwise unchanged; no retake (lead)"
+  }
+ ]
 }

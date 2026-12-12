@@ -789,6 +789,9 @@ mmPerPixel. A whole-mm value on either side (a snapped or typed one) stays exact
 menus lose the rows of cloud features noshape leaves out ("Add comment", "Create task…"); a menu that lost one is a row shorter, so it
 may fit where live's had to move under the still pointer: its highlighted row isn't compared (face-rclick-menu).
 
+A checkbox step live's runner made no mouse call for (`"via": "already ticked: no click"`, its pointer left where it was)
+doesn't compare the tooltip: one read there is Chrome's hover under the resting pointer (df144-presel s13, lead 12-12).
+
 Focus (lead 11-08): a `focus` with no text field ("none", or "other" on a button, a row, a menu, or "field" on a
 feature dialog's button or link, or a checkbox: live's Chrome focuses a clicked button, ours' buttons take no focus)
 equals another such; a text field's focus (an input, a

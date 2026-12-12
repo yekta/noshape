@@ -2153,6 +2153,9 @@ def compare(live, ours, whole_document=True):
     steps = live.get("steps", [])
     loading = set()
     settled = lambda st: {k: v for k, v in (st or {}).items() if k not in ("list", "focus", "tooltip")}
+    # A checkbox step live's runner made no mouse call for ("already ticked: no click"): a tooltip it reads there is
+    # Chrome's hover under the resting pointer (df144-presel s13: Delete fillet faces), not compared (lead 12-12).
+    no_click = {f"step {s.get('step')}" for s in steps if "no click" in str(s.get("via") or "")}
     for i, s in enumerate(steps[:-1]):
         prev = steps[i - 1].get("state") if i > 0 else live.get("start")
         nxt, do = steps[i + 1].get("do") or {}, s.get("do") or {}
@@ -2444,6 +2447,8 @@ def compare(live, ours, whole_document=True):
         pick = ((step or {}).get("on") or {}).get("pick") if isinstance(step, dict) else None
         if isinstance(pick, str) and a.get("tooltip") == pick and b.get("tooltip") is None:
             b["tooltip"] = pick
+        if name in no_click:
+            b["tooltip"] = a.get("tooltip")
         # A left panel live's account left open in the document (Where used from the start, hist25-ver-create-restore):
         # ours opens none; not compared until live's panel changes.
         da, db = a.get("document"), b.get("document")

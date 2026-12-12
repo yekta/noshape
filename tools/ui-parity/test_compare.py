@@ -235,3 +235,10 @@ _l = {"recorded": "2026-12-09T22:07:00Z", "steps": [{"step": 1, "do": {"do": "wa
 assert run.compare(_l, {"steps": [{"step": 1, "state": {"message": None}}]})[2] is None
 _l["steps"].insert(0, {"step": 0, "do": {"do": "pick_files", "files": ["a.step"]}, "state": {"message": None}})
 assert run.compare(_l, {"steps": [{"step": 0, "state": {"message": None}}, {"step": 1, "state": {"message": None}}]})[2] is not None
+
+# A checkbox step live's runner made no mouse call for doesn't compare the tooltip (df144-presel s13); a clicked one does.
+_cb = {"do": "click", "on": {"checkbox": "Delete fillet faces", "set": True}}
+_l = {"steps": [{"step": 1, "do": _cb, "via": "already ticked: no click", "state": {"tooltip": "Delete fillet faces"}}]}
+assert run.compare(_l, {"steps": [{"step": 1, "state": {"tooltip": None}}]})[2] is None
+_l["steps"][0].pop("via")
+assert run.compare(_l, {"steps": [{"step": 1, "state": {"tooltip": None}}]})[2] is not None
