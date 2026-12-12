@@ -1,0 +1,44 @@
+{
+ "name": "ev1212-view-menu-edge-items",
+ "about": "overlap (Sketch 1, Extrude 1 = Part 1 40 x 30 x 10; Sketch 2, Extrude 2 = Part 2 20 x 10 x 15 over x 30..50, y 10..20): right-click Part 1's top front edge at (15,0,10) in the view (the menu's items); Escape. Live: the right-click menu on Part 1's top front edge in the view lists, in order: Edit Extrude 1\u2026, Edit Sketch 1\u2026, Show dimensions, Show dependencies of Extrude 1\u2026, Fillet\u2026, Chamfer\u2026, Hide Part 1, Hide other parts, Hide all parts, Curve/surface analysis\u2026, Isolate\u2026, Make transparent\u2026, Copy Part 1, Create Drawing of Part 1\u2026, Export\u2026, Where used for Part 1\u2026, Select, Select other\u2026, Add comment, Zoom to fit, Zoom to selection, Align view with vertical axis, Delete Part 1\u2026, Delete Extrude 1, Assign material for Part 1\u2026, Edit appearance for Part 1\u2026.",
+ "area": "psui",
+ "start": "overlap",
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "edge": [
+     15,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b60/js/menu2.js"
+  },
+  {
+   "do": "shot",
+   "name": "menu"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "menu-closed"
+  }
+ ]
+}
