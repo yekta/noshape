@@ -32,44 +32,7 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
    (fc22/gen22.py) 08bae94f; feature list 6 (fl23/gen23.py) + the 2 retakes queued 02:0x on top (one land job).
    Live facts: each rollback-bar drag is an undo step; suppress+unsuppress = 2 steps; suppressing a sketch errors its
    extrude; reorder/rename = 1 step; Escape on rename none; undo of a 2nd fillet leaves Undo+Redo both on.
-   BATCH 4 (rs24/gen24.py) QUEUED 244eb23a: revolve-partial-{90,flip}, shell-{thickness-outward,hollow}, hole-counterbore
-   (Hole type = {"tab":"Counterbore"}, not a dropdown), fl-delete-feature. Hollow needs a part click (Parts to hollow).
-   Account now remembers Counterbore.
-   BATCH 5 (b25/gen25.py) QUEUED cc5d734d: plane-offset, move-face-offset, draft-angle-flip, part-{rename,hide-undo,appearance}.
-   Hide on a part IS an undo step.
-   BATCH 6 (b26/gen26.py) QUEUED: sketch-edit-{add-circle,cancel-no-undo}, extrude-edit-undo-in-dialog, fillet-escape-no-undo,
-   fl-insert-at-rollback. OPEN: ev1212-fl-copy-paste-feature (row click, mod+c/mod+v) pastes nothing, with CDP keys AND
-   real X keys ({"do":"key","os":true}: run.mjs OS-key option, backup uip/run.mjs.bak-oskey; Chrome had X focus); no Copy
-   in the feature menu. Lead retry 02:3x: clipboard permissions granted (b26/grant.js), real keys: still nothing; REQUESTS
-   "FEATURE-COPY-PASTE" written, closed.
-   BATCH 7 (b27/gen27.py) QUEUED e6d150df: part-delete (opens a Delete part 1 dialog, ✓), extrude-depth-{expression,inch},
-   extrude-enter-commits (Enter does NOT commit), extrude-edit-cancel-no-undo, fillet-radius-expression.
-   BATCH 8 (b28/gen28.py) QUEUED afd1c9bb: fl-roll-to-here, fl-delete-sketch-with-dependents, fillet-edit-remove-edge (row x;
-   edge clicks in an edit hit the fillet face), extrude-new-part (a part-face region flips New -> Add), fl-edit-menu-escape.
-   Dropped: ev1212-sketch-dimension-edit (d + 2 clicks made no dimension).
-   BATCH 9 (b29/gen29.py) QUEUED 69660829 (+ text fix): chamfer-distance-angle (resets type to Equal distance at its end),
-   circular-pattern-part, extrude-surface, delete-face-fillet. Dropped extrude-thin (Thin tab kept/cleared the region
-   run to run).
-   BATCH 10 (b30/gen30.py) QUEUED: fl-sketch-show, part-hide-other-parts, plane-hide (visibility = undo steps),
-   plane-offset-from-menu, part-isolate-escape (Isolate panel, no step). Menus (zprobe-menus-b30): sketch row has
-   'Copy sketch', part row 'Copy Part 1' + 'Copy here…', plane row 'Offset plane…'/'Hide all planes'.
-   BATCH 11 (b31/gen31.py) QUEUED c75158156e: sketch-copy-paste-new-sketch (real ctrl+v pastes in a sketch: at the cursor,
-   selected, Transform tool on), part-copy-here (Transform 1, Copy part), part-hide-all-show-all, plane-hide-all-planes,
-   sketch-show-all-sketches, boolean-subtract-undo-redo. Lead 12-12: keep going, Part Studio + Boolean seeds, ~6 a batch.
-   BATCH 12 (b32/gen32.py) QUEUED ebf9820a34: boolean-union, boolean-intersect, linear-pattern-part, linear-pattern-count-3,
-   mirror-part (merges into Part 1). Dropped sketch-copy-paste-line-in-sketch: the line click selected nothing, yet ctrl+c/v
-   pasted a whole rectangle (sketch clipboard maybe account-wide); retake with a box select.
-   BATCH 13 (b33/gen33.py) QUEUED 54e762bd2b: split-part-by-plane, thicken-face-new (face pick flips New→Add),
-   thicken-mid-plane, hole-simple. Dropped transform-by-line (edge in 'Line or points' = 'Missing Edge point', commits
-   in error) and the box-select sketch copy retake (selection 0 again, yet ctrl+v pasted a whole rectangle: the sketch
-   clipboard persists, maybe account-wide; parked). Probe zprobe-dialogs-b33: Split/Thicken/Transform field labels.
-   BATCH 14 (b34/gen34.py) QUEUED de3d4a2fdb: revolve-full, extrude-up-to-face-plane, extrude-remove-up-to-next (Solid
-   tab clicked: Extrude had remembered Surface). Chamfer-two-distances held: retake with a Chamfer setup.
-   STICKY DIALOGS (lead 12-12): every seed opening Text/Fillet/Chamfer/Hole starts with a reset SETUP (defaults: Text Open
-   Sans, Bold/Italic off; Fillet Edge/Circular; Chamfer Equal distance; Hole Simple, default size), shot "setup". Only a ✓
-   changes the remembered value (Escape doesn't). l24/cu/setup.py has SETUP_TEXT (Text box, ✓, sketch cancelled); runner
-   patch (bak run.mjs.bak-texttoggle): {"checkbox":"Bold|Italic","set":b} works on the Text toggles. SETUP_CHAMFER,
-   SETUP_FILLET, SETUP_HOLE also in setup.py (each: values, an edge/point, ✓, mod+z, shot 'setup'; block / hole-sketch start).
+   Batches 4-14 (rs24, b25-b34 gens): all queued/landed; details in docs/handoff/archive/live2.md.
    RETAKEN with SETUP_TEXT, QUEUED c95845885b: tx466-font-width (Bold/Italic now really clicked), ev1211-text-edit.
    ANSWERED in REQUESTS 04:15 + told psui: PLANAR-ANALYSIS (CSA IS on planar faces 12-12), FOLDER-SUBMENU (no submenu).
    Runner patch 12-12 (bak run.mjs.bak-ddlabel, bak-ddlookup): {"dropdown":<row label>,"pick":…} finds a feature
@@ -106,7 +69,9 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
    Batch 23 QUEUED 60e72812: extrude-new-then-union, bool-subtract-cylinder-through, fillet-vertical-edge,
    extrude-remove-symmetric-slot; gen l24/b47/gen47.py. STICKY: Boolean Keep tools (bool seeds untick it; account now off).
    PARKED: plane-point-normal (vertex (40,0,10) + edge (20,0,10)): Plane 1 stays in error, Entities=2, no message.
-   NEXT: batch 24 (gen l24/b48/gen48.py, lanes l24-b48a/b), ~6 everyday Part Studio + Boolean seeds.
+   Batch 24 QUEUED bac26e42: bool-union-then-fillet, bool-subtract-two-tools, chamfer-vertical-edge, mirror-part-about-plane
+   (Plane Offset 10 off the x=40 face, Part mirror via DD("*",...)); gen l24/b48/gen48.py; all first-take OK.
+   NEXT: batch 25 (gen l24/b49/gen49.py, lanes l24-b49a/b), ~6 everyday Part Studio + Boolean seeds.
 000000. QUEUE (lead 03:5x), state 04:42:
    (0) BK471-DIM-PLACE WITHDRAWN by skasm (fixed on main); units stopped; partial table live/skasm/dim-place-region-1211 + REQUESTS Done.
    (1) psui answers DONE + reported (live/psui/psui-q-1211). Seeds DONE: 41 fields-* remembered seeds committed 08a8bb6d7b, queued.
