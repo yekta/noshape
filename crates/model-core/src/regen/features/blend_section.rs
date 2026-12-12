@@ -2251,7 +2251,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
             if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() {
                 eprintln!("section blend: run on: {n_running} tools, {} pieces kept, {} faces refaced, volumes {:?}", kept.len(), faces_on.len(), kept.iter().map(|t| t.shape.volume().unwrap_or(0.0) * 1e9).collect::<Vec<_>>());
             }
-            if on_free_form && !circular && adds.is_empty() && kept.len() == n_running {
+            if (on_free_form || std::env::var_os("NOSHAPE_TMPDBG_DIRECT_ALL").is_some()) && !circular && adds.is_empty() && kept.len() == n_running {
                 let mut part = shape.clone();
                 for (i, on) in &faces_on {
                     part = k::reface_on(&part, *i, on)?;
@@ -2259,11 +2259,32 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                 let edges: Vec<usize> = rims_trimmed.iter().chain(&rims_running).copied().collect();
                 let tools: Vec<Shape> = trimmed.iter().chain(&kept).map(|t| t.shape.clone()).collect();
                 let rims = edges.iter().map(|&e| part.sub_shape(ShapeType::Edge, e)).collect::<Result<Vec<_>, _>>()?;
+                if let Some(dir) = std::env::var_os("NOSHAPE_TMPDBG_DUMP") {
+                    static N: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+                    let n = N.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                    let dir = std::path::PathBuf::from(dir);
+                    let _ = std::fs::create_dir_all(&dir);
+                    let all: Vec<Shape> = std::iter::once(part.clone()).chain(tools.iter().cloned()).collect();
+                    let c = Shape::compound(&all);
+                    let _ = k::write_brep(&c, &dir.join(format!("bd{n}.brep")));
+                    let lines: Vec<String> = rims.iter().map(|r| format!("edge {}", c.index_of(r, ShapeType::Edge).unwrap_or(usize::MAX))).chain(std::iter::once("blend_direct".to_string())).collect();
+                    let _ = std::fs::write(dir.join(format!("bd{n}.txt")), lines.join("\n") + "\n");
+                    eprintln!("TMPDBG dumped run-on direct build bd{n}: {} tools, edges {edges:?}, refaced {:?}", tools.len(), faces_on.iter().map(|f| f.0).collect::<Vec<_>>());
+                }
                 match k::blend_direct(&part, &tools, &rims) {
                     Ok(res) if res.shape.count(ShapeType::Solid) == 1 => {
                         let names = body.shape_names();
                         let face_names = ev.name_result(&[&names], &res.history, &res.shape, &BTreeMap::new(), Some(&|n: &Name| Role::Blend(n.clone())));
-                        let (shape, face_names) = conic_contacts(ev, shape, &chain.iter().map(|c| c.shape.clone()).collect::<Vec<_>>(), &conics, res.shape, face_names, spec.r1)?;
+                        // (A face the run-on extended: its old edge and the new piece running on from it one edge, as
+                        // the Boolean way's join and live's: knifehandle's Fillet 3, the run-on face's edge on the blade's
+                        // side in two.)
+                        let corners: Vec<DVec3> = faces_on.iter().flat_map(|(i, _)| faces[*i].vertices()).filter_map(|v| v.vertex_point().ok()).collect();
+                        let un = k::join_edges_at(&res.shape, &corners, scale * 1e-7, 1e-4)?;
+                        let face_names = ev.name_result(&[&crate::regen::eval::names_for(&res.shape, face_names)], &un.history, &un.shape, &BTreeMap::new(), None);
+                        if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() {
+                            eprintln!("section blend: run-on direct build: {} edges, joined {}", res.shape.edges().len(), un.shape.edges().len());
+                        }
+                        let (shape, face_names) = conic_contacts(ev, shape, &chain.iter().map(|c| c.shape.clone()).collect::<Vec<_>>(), &conics, un.shape, face_names, spec.r1)?;
                         ev.replace_body(bi, shape, face_names);
                         return Ok(());
                     }
@@ -3384,6 +3405,9 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
         // (A section per 0.1 rad of turn: the knife's R3.5 tip within 1e-6 mm of its balls.)
         let n = ((turn / 0.1).ceil() as usize).clamp(8, 240);
         let (mut secs, mut starts, mut centres): (Vec<Shape>, Vec<DVec3>, Vec<DVec3>) = (Vec::new(), Vec::new(), Vec::new());
+        // Each centre's station on the edge: a centre may step as far as its station does (c2-surf-workshop-knifehandle's
+        // Fillet 1: the balls nearly stall, 0.05 mm per 1.9 mm of edge, then step on with the edge).
+        let mut along: Vec<DVec3> = Vec::new();
         // (A closed edge's first station is a quarter round from its start: the ball guessed there from the supports'
         // normals, not the edge's middle's (c2-rings-loft's Fillet 1 at 9.6 mm: a bore's ellipse, the guess on its axis).)
         let mut guess = match closed {
@@ -3570,10 +3594,12 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
             // (A jump, found as it happens: the rest of the balls not rolled for nothing.)
             if let [.., a, b] = centres.as_slice()
                 && (centre - *b).length() > 4.0 * (*b - *a).length() + scale * 1e-9
+                && along.last().is_none_or(|q| (centre - *b).length() > (p - *q).length())
             {
                 return Err(fail("the rolling balls jump along the edge"));
             }
             centres.push(centre);
+            along.push(p);
             let shared = if closed { None } else if k == 0 { ends[0].as_ref() } else if k == n { ends[1].as_ref() } else { None };
             let (face, start) = match shared {
                 Some(j) => ball_section_as(j, touch, &e.sup, r, kind)?,
@@ -3714,7 +3740,7 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
         };
         let steps: Vec<f64> = centres.windows(2).map(|w| (w[1] - w[0]).length()).collect();
         let step = median(steps.clone());
-        if steps.iter().any(|&d| d > 4.0 * step + scale * 1e-9) {
+        if steps.iter().zip(along.windows(2)).any(|(&d, w)| d > 4.0 * step + scale * 1e-9 && d > (w[1] - w[0]).length()) {
             return Err(fail("the rolling balls jump along the edge"));
         }
         // (The edge's own sections: a run-on's shrink to nothing where its ball leaves the faces.)

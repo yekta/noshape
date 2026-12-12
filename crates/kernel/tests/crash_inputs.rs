@@ -80,6 +80,21 @@ fn replay_as(name: &str, describe: bool) -> String {
         }
         "blend_direct" => {
             let parts = s.children();
+            if std::env::var_os("NOSHAPE_TMPDBG_TOOLS").is_some() {
+                for (k, t) in parts.iter().enumerate().skip(1) {
+                    let ef = t.edge_faces().unwrap_or_default();
+                    for (i, e) in t.edges().iter().enumerate() {
+                        if let Ok(info) = e.edge_info() {
+                            if info.start.x.min(info.end.x) < -0.2161 {
+                                eprintln!("TMPDBG tool {k} edge {i} {:?} {:.4?} -> {:.4?} len {:.4} faces {:?}", info.curve, info.start * 1e3, info.end * 1e3, info.length * 1e3, ef.get(i));
+                            }
+                        }
+                    }
+                    for (i, f) in t.faces().iter().enumerate() {
+                        eprintln!("TMPDBG tool {k} face {i} {} area {:.4}", f.face_surface().map(|s| format!("{s:?}")).unwrap_or_default().chars().take(70).collect::<String>(), f.area().unwrap_or(0.0) * 1e6);
+                    }
+                }
+            }
             blend_direct(&parts[0], &parts[1..], &subs)
         }
         "unify" => unify_same_domain(&s),
@@ -87,6 +102,26 @@ fn replay_as(name: &str, describe: bool) -> String {
         "offset" => offset_faces(&s, &subs, after(&p, "offset", 1)[0]),
         other => panic!("unknown op {other}"),
     };
+    if let (Ok(r), Ok(j)) = (&r, std::env::var("NOSHAPE_TMPDBG_JOIN")) {
+        let v: Vec<f64> = j.split_whitespace().map(|x| x.parse().unwrap()).collect();
+        let near: Vec<String> = s.vertices().iter().filter_map(|x| x.vertex_point().ok()).filter(|p| (*p - glam::DVec3::new(v[0], v[1], v[2])).length() < 1e-5).map(|p| format!("{:.9?}", p * 1e3)).collect();
+        eprintln!("TMPDBG input vertices near: {near:?}");
+        for turn in [1e-4, 1e-3, 5e-3, 2e-2] {
+            let jn = join_edges_at(&r.shape, &[glam::DVec3::new(v[0], v[1], v[2])], v[3], turn).map(|x| x.shape.edges().len());
+            eprintln!("TMPDBG join tol {} turn {turn}: {jn:?}", v[3]);
+        }
+    }
+    if let (Ok(r), Some(_)) = (&r, std::env::var_os("NOSHAPE_TMPDBG_EDGES")) {
+        let ef = r.shape.edge_faces().unwrap_or_default();
+        for (i, e) in r.shape.edges().iter().enumerate() {
+            if let Ok(info) = e.edge_info() {
+                eprintln!("TMPDBG edge {i} {:?} {:.4?} -> {:.4?} len {:.4} faces {:?}", info.curve, info.start * 1e3, info.end * 1e3, info.length * 1e3, ef.get(i));
+            }
+        }
+        for (i, f) in r.shape.faces().iter().enumerate() {
+            eprintln!("TMPDBG face {i} {} area {:.4}", f.face_surface().map(|s| format!("{s:?}")).unwrap_or_default().chars().take(90).collect::<String>(), f.area().unwrap_or(0.0) * 1e6);
+        }
+    }
     match r {
         Ok(_) if !describe => "ok".into(),
         Ok(r) => format!("ok valid {} volume {:.9e} faces {}", r.shape.is_valid(), r.shape.volume().unwrap_or(0.0), r.shape.faces().len()),

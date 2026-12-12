@@ -250,13 +250,14 @@ std::unique_ptr<GeomAPI_ProjectPointOnSurf> projector(const TopoDS_Face& f)
 }
 
 // Free-form face `t`'s points for lies_on, with its du x dv there: on a 12 x 12 grid of its parameters, inside it. None
-// when `t` isn't free-form. (Once a face: made again for every part face it was tried on, with that face's classifier,
-// they took 2 of the 20 ms of c2-hunting-knife's Fillet 5.)
+// unless `t` is free-form or extruded (a run-on round's side, extruded along its edge, on the B-spline wall
+// it rolls on: c2-surf-workshop-knifehandle's Fillet 3). (Once a face: made again for every part face it was tried on,
+// with that face's classifier, they took 2 of the 20 ms of c2-hunting-knife's Fillet 5.)
 std::vector<std::pair<gp_Pnt, gp_Vec>> lies_on_samples(const TopoDS_Face& t)
 {
   std::vector<std::pair<gp_Pnt, gp_Vec>> out;
   const GeomAbs_SurfaceType               k = BRepAdaptor_Surface(t, false).GetType();
-  if (k != GeomAbs_BSplineSurface && k != GeomAbs_BezierSurface)
+  if (k != GeomAbs_BSplineSurface && k != GeomAbs_BezierSurface && k != GeomAbs_SurfaceOfExtrusion)
     return out;
   const TopoDS_Face               tf = TopoDS::Face(t.Oriented(TopAbs_FORWARD));
   double                          u0, u1, v0, v1;
@@ -395,7 +396,11 @@ TopoDS_Edge cut_edge(const Cut& c, double t0, double t1, const TopoDS_Vertex& v0
 {
   BRepBuilderAPI_MakeEdge mk(c.c3, v0, v1, t0, t1);
   if (!mk.IsDone())
+  {
+    if (debug())
+      std::fprintf(stderr, "    TMPDBG cut_edge: MakeEdge error %d, t %.6g..%.6g of %.6g..%.6g, ends off %.3e %.3e mm (tol %.2e %.2e), v0 same v1 %d\n", (int)mk.Error(), t0, t1, c.f, c.l, c.c3->Value(t0).Distance(BRep_Tool::Pnt(v0)) * 1e3, c.c3->Value(t1).Distance(BRep_Tool::Pnt(v1)) * 1e3, BRep_Tool::Tolerance(v0) * 1e3, BRep_Tool::Tolerance(v1) * 1e3, (int)v0.IsSame(v1));
     return TopoDS_Edge();
+  }
   TopoDS_Edge  e = mk.Edge();
   BRep_Builder b;
   b.UpdateEdge(e, c.c2, face, tol);
@@ -405,7 +410,11 @@ TopoDS_Edge cut_edge(const Cut& c, double t0, double t1, const TopoDS_Vertex& v0
   b.SameParameter(e, false);
   BRepLib::SameParameter(e, tol);
   if (!BRep_Tool::SameParameter(e))
+  {
+    if (debug())
+      std::fprintf(stderr, "    TMPDBG cut_edge: not same parameter, t %.6g..%.6g of %.6g..%.6g\n", t0, t1, c.f, c.l);
     return TopoDS_Edge();
+  }
   if (c.tol > BRep_Tool::Tolerance(e))
     b.UpdateEdge(e, c.tol);
   return e;
@@ -519,7 +528,7 @@ std::vector<TopoDS_Face> split_face(const TopoDS_Face& face_in, const std::vecto
 {
   Domain d;
   if (!d.init(face_in, tol))
-    return {};
+    { if (debug()) std::fprintf(stderr, "    TMPDBG split fails: %s\n", "init"); return {}; }
   const TopoDS_Face&               face   = d.face;
   std::vector<Domain::Bound>&      bounds = d.bounds;
   std::vector<Cut>                 cuts   = cuts_in;
@@ -627,24 +636,59 @@ std::vector<TopoDS_Face> split_face(const TopoDS_Face& face_in, const std::vecto
           bd.at.push_back({pr.LowerDistanceParameter(), cut_at[i][(size_t)end].v});
       }
     }
+    // Whether the cut runs within `snap` of boundary curve `c` from t to its nearer end: a crossing there is that end
+    // (a round run on past a crease, tangent to the face past it: its side meets the crease tangentially, crossing
+    // it 0.2 mm short of the corner on c2-surf-workshop-knifehandle's Fillet 3, an extra kinked vertex).
+    auto along_to_end = [&](size_t i, double t, const occ::handle<Geom_Curve>& c, double f, double l) {
+      const double e = (t - cuts[i].f) < (cuts[i].l - t) ? cuts[i].f : cuts[i].l;
+      if (c.IsNull() || cuts[i].c3->Value(t).Distance(cuts[i].c3->Value(e)) > 0.25 * cuts[i].c3->Value(cuts[i].f).Distance(cuts[i].c3->Value(cuts[i].l)))
+        return false;
+      double worst = 0;
+      for (int k = 1; k <= 8; ++k)
+      {
+        GeomAPI_ProjectPointOnCurve pr(cuts[i].c3->Value(t + (e - t) * k / 8.0), c, f, l);
+        worst = std::max(worst, pr.NbPoints() == 0 ? 1e9 : pr.LowerDistance());
+      }
+      if (debug())
+        std::fprintf(stderr, "    TMPDBG crossing %.4f mm from cut %zu's end, %.3e mm off the boundary to it (snap %.3e)\n", cuts[i].c3->Value(t).Distance(cuts[i].c3->Value(e)) * 1e3, i, worst * 1e3, snap * 1e3);
+      return worst <= snap;
+    };
     std::vector<Split> extra;
     for (Domain::Bound& bd : bounds)
       if (!d.cross(cuts[i].c2, cuts[i].f, cuts[i].l, bd.c2, bd.f, bd.l, [&](double t, double s) {
             const gp_Pnt p = cuts[i].c3->Value(t);
             if (near_end(i, p) != nullptr)
               return;
+            double                        bf, bl;
+            const occ::handle<Geom_Curve> bc = BRep_Tool::Curve(bd.e, bf, bl);
+            if (along_to_end(i, t, bc, bf, bl))
+              return;
+            // (Only where both curves are there in 3D: a crossing of their curves in the face's parameters alone is
+            // the parameters', bool's sweep9 3558: a round's touch curves 9.5 mm apart crossing on its torus.)
+            if (!bc.IsNull() && bc->Value(s).Distance(p) > snap)
+            {
+              if (debug())
+                std::fprintf(stderr, "    TMPDBG cut %zu x boundary crossing %.3e mm apart in 3D: left out\n", i, bc->Value(s).Distance(p) * 1e3);
+              return;
+            }
             const TopoDS_Vertex v = vertex_at(p, snap, tol, vertices);
             extra.push_back({t, v});
             bd.at.push_back({s, v});
           }))
-        return {};
+        { if (debug()) std::fprintf(stderr, "    TMPDBG split fails: %s\n", "cut x bound cross"); return {}; }
     for (size_t j = i + 1; j < cuts.size(); ++j)
       if (!d.cross(cuts[i].c2, cuts[i].f, cuts[i].l, cuts[j].c2, cuts[j].f, cuts[j].l, [&](double t, double s) {
+            if (cuts[j].c3->Value(s).Distance(cuts[i].c3->Value(t)) > snap)
+            {
+              if (debug())
+                std::fprintf(stderr, "    TMPDBG cut %zu x cut %zu crossing %.3e mm apart in 3D: left out\n", i, j, cuts[j].c3->Value(s).Distance(cuts[i].c3->Value(t)) * 1e3);
+              return;
+            }
             const TopoDS_Vertex v = vertex_at(cuts[i].c3->Value(t), snap, tol, vertices);
             extra.push_back({t, v});
             cut_at[j].push_back({s, v});
           }))
-        return {};
+        { if (debug()) std::fprintf(stderr, "    TMPDBG split fails: %s\n", "cut x cut cross"); return {}; }
     cut_at[i].insert(cut_at[i].end(), extra.begin(), extra.end());
   }
   BRep_Builder         b;
@@ -656,7 +700,10 @@ std::vector<TopoDS_Face> split_face(const TopoDS_Face& face_in, const std::vecto
     for (size_t k = 0; k + 1 < cut_at[i].size(); ++k)
     {
       const double t0 = cut_at[i][k].t, t1 = cut_at[i][k + 1].t;
-      if (cut_at[i][k].v.IsSame(cut_at[i][k + 1].v) && (t1 - t0) < 1e-6 * (cuts[i].l - cuts[i].f))
+      // (Or shorter than the snap: a crossing of another cut a few nm short of this one's end, one vertex with it,
+      // bool's sweep9 3558: a 2 mm round's touch curves on a cylinder, their ends 0.014 mm apart.)
+      if (cut_at[i][k].v.IsSame(cut_at[i][k + 1].v) &&
+          ((t1 - t0) < 1e-6 * (cuts[i].l - cuts[i].f) || cuts[i].c3->Value(t0).Distance(cuts[i].c3->Value(t1)) < snap))
         continue;
       Cut                         c  = cuts[i];
       const std::optional<double> sh = d.inside(c.c2->Value(0.5 * (t0 + t1)));
@@ -666,7 +713,7 @@ std::vector<TopoDS_Face> split_face(const TopoDS_Face& face_in, const std::vecto
         c.c2 = occ::down_cast<Geom2d_Curve>(c.c2->Translated(gp_Vec2d(*sh, 0)));
       const TopoDS_Edge e = cut_edge(c, t0, t1, cut_at[i][k].v, cut_at[i][k + 1].v, face, tol);
       if (e.IsNull())
-        return {};
+        { if (debug()) std::fprintf(stderr, "    TMPDBG split fails: %s\n", "cut_edge null"); return {}; }
       edges.Append(e.Oriented(TopAbs_FORWARD));
       edges.Append(e.Oriented(TopAbs_REVERSED));
     }
@@ -703,6 +750,18 @@ std::vector<TopoDS_Face> split_face(const TopoDS_Face& face_in, const std::vecto
     // (The ends stay the edge's own.)
     at.front().v = vf;
     at.back().v  = vl;
+    if (debug() && std::getenv("NOSHAPE_TMPDBG_BOUND_SPLITS"))
+    {
+      double                        cf, cl;
+      const occ::handle<Geom_Curve> cc = BRep_Tool::Curve(TopoDS::Edge(bd.e), cf, cl);
+      std::fprintf(stderr, "    TMPDBG bound split (uses %zu, range %.6g..%.6g):", uses.size(), bd.f, bd.l);
+      for (const Split& a : at)
+      {
+        const gp_Pnt q = BRep_Tool::Pnt(a.v), c = cc.IsNull() ? q : cc->Value(a.t);
+        std::fprintf(stderr, " [t %.6g v (%.3f %.3f %.3f) curve (%.3f %.3f %.3f)]", a.t, q.X() * 1e3, q.Y() * 1e3, q.Z() * 1e3, c.X() * 1e3, c.Y() * 1e3, c.Z() * 1e3);
+      }
+      std::fprintf(stderr, "\n");
+    }
     for (size_t k = 0; k + 1 < at.size(); ++k)
     {
       TopoDS_Edge piece = TopoDS::Edge(bd.e.Oriented(TopAbs_FORWARD).EmptyCopied());
@@ -725,7 +784,7 @@ std::vector<TopoDS_Face> split_face(const TopoDS_Face& face_in, const std::vecto
   bf.SetContext(new IntTools_Context());
   bf.Perform();
   if (bf.HasErrors())
-    return {};
+    { if (debug()) std::fprintf(stderr, "    TMPDBG split fails: %s\n", "bf errors"); return {}; }
   std::vector<TopoDS_Face> out;
   for (ShapeList::Iterator it(bf.Areas()); it.More(); it.Next())
   {
@@ -1103,6 +1162,15 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
       const std::vector<Lies>& found = lies[i][fi++];
       if (internal.Contains(t))
         continue;
+      if (dbg)
+      {
+        GProp_GProps gp;
+        BRepGProp::SurfaceProperties(t, gp);
+        std::fprintf(stderr, "TMPDBG tool %zu face (%d) area %.6f mm2 on:", i, (int)BRepAdaptor_Surface(t).GetType(), gp.Mass() * 1e6);
+        for (const Lies& l : found)
+          std::fprintf(stderr, " %d%s", l.j, l.approx ? "~" : "");
+        std::fprintf(stderr, "\n");
+      }
       bool on = false;
       for (const Lies& l : found)
       {
@@ -1844,6 +1912,17 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
         continue;
       }
       ++kept;
+      if (dbg && std::getenv("NOSHAPE_TMPDBG_PIECE_EDGES"))
+        for (TopExp_Explorer x(piece, TopAbs_EDGE); x.More(); x.Next())
+        {
+          TopoDS_Vertex v0, v1;
+          TopExp::Vertices(TopoDS::Edge(x.Current()), v0, v1);
+          double f0, l0;
+          const occ::handle<Geom_Curve> c0 = BRep_Tool::Curve(TopoDS::Edge(x.Current()), f0, l0);
+          const gp_Pnt a = BRep_Tool::Pnt(v0), z = BRep_Tool::Pnt(v1);
+          const gp_Pnt ca = c0.IsNull() ? a : c0->Value(f0), cz = c0.IsNull() ? z : c0->Value(l0);
+          std::fprintf(stderr, "    TMPDBG piece edge v (%.4f %.4f %.4f) -> (%.4f %.4f %.4f) curve ends (%.4f %.4f %.4f) -> (%.4f %.4f %.4f) tol %.2e\n", a.X() * 1e3, a.Y() * 1e3, a.Z() * 1e3, z.X() * 1e3, z.Y() * 1e3, z.Z() * 1e3, ca.X() * 1e3, ca.Y() * 1e3, ca.Z() * 1e3, cz.X() * 1e3, cz.Y() * 1e3, cz.Z() * 1e3, BRep_Tool::Tolerance(TopoDS::Edge(x.Current())) * 1e3);
+        }
       sew.Add(piece);
       if (!piece.IsSame(g))
         made.push_back({g, piece});
@@ -1970,6 +2049,24 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
   BRepLib::OrientClosedSolid(solid);
   fit_vertex_tolerances(solid);
   BRepLib::UpdateTolerances(solid);
+  if (dbg)
+    for (TopExp_Explorer x(solid, TopAbs_VERTEX); x.More(); x.Next())
+      if (BRep_Tool::Tolerance(TopoDS::Vertex(x.Current())) > 1e-3 * size)
+      {
+        const gp_Pnt p = BRep_Tool::Pnt(TopoDS::Vertex(x.Current()));
+        std::fprintf(stderr, "TMPDBG loose vertex (%.4f %.4f %.4f) tol %.3e mm\n", p.X() * 1e3, p.Y() * 1e3, p.Z() * 1e3, BRep_Tool::Tolerance(TopoDS::Vertex(x.Current())) * 1e3);
+        for (TopExp_Explorer y(solid, TopAbs_EDGE); y.More(); y.Next())
+        {
+          TopoDS_Vertex v0, v1;
+          TopExp::Vertices(TopoDS::Edge(y.Current()), v0, v1);
+          if (!v0.IsSame(x.Current()) && !v1.IsSame(x.Current()))
+            continue;
+          double f, l;
+          const occ::handle<Geom_Curve> c = BRep_Tool::Curve(TopoDS::Edge(y.Current()), f, l);
+          if (!c.IsNull())
+            std::fprintf(stderr, "TMPDBG   edge (%.4f %.4f %.4f) -> (%.4f %.4f %.4f)\n", c->Value(f).X() * 1e3, c->Value(f).Y() * 1e3, c->Value(f).Z() * 1e3, c->Value(l).X() * 1e3, c->Value(l).Y() * 1e3, c->Value(l).Z() * 1e3);
+        }
+      }
   // (Smooth edges marked so: a blend's touch edges are G1, as OCCT's blends and Booleans mark them for later Shells.)
   BRepLib::EncodeRegularity(solid, 1e-4);
   bool valid = checked_after;
