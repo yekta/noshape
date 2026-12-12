@@ -1,6 +1,6 @@
 {
  "name": "bo552-offset-face-pick",
- "about": "overlap (Part 1 40 x 30 x 10, Part 2 20 x 10 x 15 over x 30..50, y 10..20): Boolean Subtract, Tools = Part 2, Targets = Part 1, Offset ticked: Faces to offset active; hover Part 2's side face (50,15,12), click it: chip, preview; \u2713. Live: Boolean Subtract, Tools = Part 2, Targets = Part 1, Offset ticked: 'Faces to offset' is active and empty (error). Hovering Part 2's side face (50,15,12) preselects it; clicking it adds 'Face of Extrude 2' (status ok) and selects it. Keep tools shows ticked in this dialog. \u2713 commits with no feature errors.",
+ "about": "Setup (account-sticky Keep tools reset: Boolean, Union, Keep tools off, both parts, \u2713, undo). Then: overlap (Part 1 40 x 30 x 10, Part 2 20 x 10 x 15 over x 30..50, y 10..20): Boolean Subtract, Tools = Part 2, Targets = Part 1, Offset ticked: Faces to offset active; hover Part 2's side face (50,15,12), click it: chip, preview; \u2713. Live (retake 12-12, after the Keep tools reset; the earlier take opened with Keep tools remembered on): the Boolean opens with Keep tools off; Subtract with Offset ticked shows the dialog in error with Faces to offset empty (0 entries); after picking Part 2's side face the dialog is ok, preview Part 1 only; \u2713 leaves Part 1 (the earlier take kept Part 2).",
  "area": "part-studio",
  "source": "live: Extrude Up to bounds, Boolean Offset, Remove scope, Extend diagnostics, batch 552, 2026-12-09",
  "start": "overlap",
@@ -12,6 +12,122 @@
   }
  },
  "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Boolean"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "setup-keep-open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Union"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Keep tools",
+    "set": false
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "setup-keep"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "setup-keep-undone"
+  },
   {
    "do": "click",
    "on": {

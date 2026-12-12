@@ -1,6 +1,6 @@
 {
  "name": "rv565-more-set-boolean",
- "about": "overlap: Boolean Union of Part 1 and Part 2 with Keep tools unticked, OK; reopen Boolean and read. Live: Boolean committed with Keep tools cleared; the next Boolean opens with Keep tools cleared (remembered).",
+ "about": "Setup (account-sticky Keep tools reset: Boolean, Union, Keep tools off, both parts, \u2713, undo). Then: overlap: Boolean Union of Part 1 and Part 2 with Keep tools unticked, OK; reopen Boolean and read. Keep tools set off explicitly (was a toggle of the remembered value). Live (retake 12-12, after the Keep tools reset; the earlier take opened with Keep tools remembered on): the Boolean opens with Keep tools off; Union of Part 1 and Part 2 leaves Part 1; the reopened Boolean shows Keep tools off.",
  "area": "features",
  "source": "live batch 565: remembered feature dialog values (lead 12-09 14:45), 2026-12-09",
  "start": "overlap",
@@ -71,6 +71,122 @@
  },
  "steps": [
   {
+   "do": "click",
+   "on": {
+    "tool": "Boolean"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "setup-keep-open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Union"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Keep tools",
+    "set": false
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "setup-keep"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "setup-keep-undone"
+  },
+  {
    "do": "key",
    "key": "f"
   },
@@ -134,7 +250,8 @@
   {
    "do": "click",
    "on": {
-    "checkbox": "Keep tools"
+    "checkbox": "Keep tools",
+    "set": false
    }
   },
   {
