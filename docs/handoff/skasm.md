@@ -8,7 +8,7 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
-- 12-12 07:3x RESUME HERE (newest; the blocks below hold where this doesn't say).
+- 12-12 07:17 RESUME HERE (newest; the blocks below hold where this doesn't say).
   - LANDED today: 86bf3c5a (hover per tool, label box, q, tangent side), de098ab369 (Coincident H line + free line),
     c28701c593 (Text style kept across sessions: app-core feature_settings.json key "sketchText", scene
     `keep_text_style_in` hook registered in psui part_studio_hooks::register; psui told, to share the store).
