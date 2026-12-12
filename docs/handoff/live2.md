@@ -4,7 +4,20 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NEXT (state 23:01 UTC 12-11; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
+## NEXT (state 00:08 UTC 12-12; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
+0000. lead 23:0x everyday sketch seeds DONE (gens l24/sk11/gen11-15,18 + inline; an.py prints shots' state):
+   B1 LANDED e7ea8db85c: ev1211-{dim-label-drag,dim-dblclick-edit,dim-driven,angle-dim-two-lines,trim-circle,
+      offset-one-side-of-triangle}-undo-redo + boundary-surface-new-edit-reedit retake (s4: V profiles focused).
+   B2 QUEUED 3f38aa60: ev1211-{offset-closed-loop,extend-to-line,split-line,use-edge,spline-interior-point-reedit-drag,
+      text-edit}-undo-redo. B3 QUEUED 4eee1655 (stacked on B2): ev1211-transform-{move,rotate}-undo-redo. qa told B1/B2.
+   Live facts: a dim label move is its own undo step; undo after a typed angle leaves the dim unvalued; Offset adds one
+      side per click (Enter = picks, default 5 mm; a typed 3 before Enter ignored); spline interior fit point drags ONLY
+      after ✓ + re-edit (same session: nothing, no handles); text reopens via right-click > Edit text (dblclick: nothing);
+      account Text remembers Tinos/Bold/Italic. Transform (n view, line (5,5)-..): triad at the line start px (1101,501),
+      y shaft (1101,462), scale handle ~(1166,436) (NOT rotation), ring on X axis 29.7 mm out px (1209,501); drags only
+      preview; the empty click / Enter don't apply in n view; the sketch ✓ does; Part Studio undo removes the new sketch.
+      Re-editing a sketch changes the view (zoom), so handle px from a fresh sketch don't hold there.
+   NEXT: more sketch seeds; new REQUESTS as they come.
 000. lead 22:5x TASKS DONE 23:01:
    1. Sketch patterns LANDED 769b4af13e: ev1211-sketch-{linear,circular}-pattern-count-undo-redo + spline end-point drag.
       The gesture: select, tool, then double-click a canvas label, type, Enter (still a preview); a click on empty canvas
@@ -16,14 +29,6 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
       needed: in iso the VERTICAL tile ate the (46,20)/(50,10) clicks); DIM-LABEL-BOX-ISO -> dim-label-box-iso-1211 (pixel
       hover scans l24/dl); LINE-THROUGH-ORIGIN -> line-through-origin-1211 (live draws it 3/3); TX466 retaken, queued.
    3. Spline through-point drag still unexplained (not retried this round). NEXT: more sketch seeds; new REQUESTS as they come.
-00. NEXT: more everyday-sketch seeds (not yet: sketch linear/circular pattern: the tool activates and takes the selection,
-   but no DOM panel and no pattern on Enter or drag (probes ev1211-zprobe-pattern-dom{,2}, l24/pat), so the gesture is
-   unknown; spline through-point drag: the drag at (15,15) changed nothing (seed dropped)). Gens l24/sk6/gen6/7/8.py; an.py.
-   DONE 21:53: ev1211-{equal-two-circles,construction-toggle,centre-point-arc,coincident-point-on-circle,tangent-line-circle,
-   perpendicular-two-lines}-undo-redo queued (lane runs 21:3x-22:0x). Earlier: 6 sketch seeds 86f48a16 + mirror 51615dbf.
-   lead 21:0x DONE: empty-query look -> live/psui/empty-query-1211.md (an invalid active field now has a red label, (170,37,45);
-   only Sketch plane newly invalid; Tools/Faces to remove/Extrude faces were "error" since 12-08 with no look change); lead told.
-   lead DONE: dc570-block/plate retaken (repo seeds had no js; live outs re-recorded) landed 2a725e8c98.
 0. lead 20:3x TILE TASK DONE 20:45: 13 seeds ev1211-tile-* queued 3a85debc (gen l24/tile/gen4.py+gen5.py, live.py = about texts);
    table live/skasm/everyday-sketch-1211/tile-1211.md. Pick box = drawn 20x19 tile + 5 px each side; tile beats line/point
    under it with no tool, Trim, Offset (click selects it, no trim/offset), Line (lights, click starts nothing); tile drag
@@ -212,23 +217,6 @@ Lead order 00:3x: don't wait. Use the UI or REST GET/POST (no FS) and ping every
   deviations); sketch geometry via GET /sketches?includeGeometry=true.
 - Seed builds: /root/live2-scratch/aud/seednofs.js (QC = qClosestTo picks, regions = qContainsPoint, frames from /sketches
   transformMatrix; SKETCH2), e.g. s897r.js.
-
-## Done 12-10 (REQUESTS ticked; told)
-- bool seeds 117 + 897 (bool told; live/bool/sweep-117-897-1209/index.md). 117: Shell 4278.1381/28 (ours' Remove direction).
-  897: Extrude 1-4 equal ours; Shell 1 45640.2075/18 (6 cylinders, 12 planes) vs ours 45673.45/33; live's Mirror PART defaults
-  to NEW (two bodies; ours merges); Shell 2 OK 66771.29; Fillet + Extrude 5 ERROR.
-- core 12-09 23:59 revolve edge dirs (live/core/revolve-edge-dirs-1209/): live's JGd runs top -> bottom like ours. Relayed via the
-  lead (core was over 200k).
-- core 12-10 00:0x approx poles (live/core/approx-poles-1210/): Edit curve 2 d3 6 poles (deviation 0.404 mm); cov2 Curve 5 d3 15 poles
-  (0.0124 mm); both at the pole cap.
-- skasm told s29 (tc583, d44ee0a1). B581/B582 done earlier (psui/skasm told).
-- skasm 12-06 16:04 thin sweep side (live/skasm/sweep-thin-side-1206/): +Y inside 2827.43, -Y outside 3455.75, matching ours'
-  rule; live's Thin sweep takes the region in wallShape. skasm told.
-- core 12-06 07:29 3D-path sweep surface (live/core/sweep-3dpath-surface-1206/, cpcurves Sweep 6): rational bicubic 7x30, v knots
-  doubled every 1/16 up to .75 then .875, v runs against the path. Relay to core via the lead (core over 200k).
-- B585 (queued 6b73f9643a): ks585-s-toolbar-pointer (psui told: S at pointer +10/-30 everywhere; with Fillet open one Esc
-  closes both) and sketch-insert-dxf-select-row (qa told: the row pick and ✓ insert 5 entities). scon.js read OFF.
-- B581/B582 REQUESTS rows got their Done lines (psui 22:15, skasm 22:27).
 
 ## Next
 - REQUESTS: every row is answered (scan 01:0x). Keep pinging FS; nothing waits on it now. Delete the scratch studio "bool sweep 897 asgiven"
