@@ -41,6 +41,18 @@ rest), called by the assembly's refresh_scene when its manipulator frame (ui.man
 test_view (quick presses) for the 4 assembly test windows and the test waits for triad then manip_hover. vibex9 Linux:
 part-studio feel 54/54, assembly-ui 291/291. Check Windows CI after it lands; then remove worktree psui-p0 by exact name.
 
+## UPDATE 12-12 14:40
+- Part c DONE 6/20 (vibex9 ~/tmp/psui/ev-c/run.log). Fixes in worktree psui-ev, branch psui-evc (uncommitted while Mac tests
+  run, script /root/psui-scratch/psevc.sh, out psevc.out):
+  - remembered seeds: chamfer-two-distances, fillet-conic, fillet-full-round, fillet-two-edges, sweep-face-along-edge,
+    extrude-thin (extrude THIN still to add if missing);
+  - app ui_script.rs: `dropdown:<label>` falls back to `field:<label>` (hole-countersink / drilled-through-all s10);
+  - os_menu.rs: a native list shows at most 20 rows (NATIVE_ROWS), scrolled to show the checked row last;
+    os_ui::select_field_rows, Text Font rows 26 px (tx199 s21); test the_font_list_shows_twenty_rows_down_to_the_current_font;
+  - Export DXF: modal focused at open, field:<label> marks, tests in history_tests.rs (Esc on Version list keeps modal).
+- Routed via lead: loft-rect-to-circle s32 + sketch-copy-paste-new-sketch s23 to skasm; Sweep Solid both-empty-red probe to live2.
+- Next: commit + land psui-evc, rerun the 9 fixed seeds, then Section replays, then part d.
+
 ## UPDATE 12-12 14:15
 
 - **Section view:** QUEUED 3b866a32. It folds aeeb1e2c, which a restart had cut short.
