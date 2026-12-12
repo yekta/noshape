@@ -48,8 +48,8 @@ part-studio feel 54/54, assembly-ui 291/291. Check Windows CI after it lands; th
   (os_menu::click_closed_menu; exp377 s11; test a_click_on_another_dxf_select_with_a_list_open_only_closes_it); Hole
   table levels marked field:<level> (Hole type, hole-countersink/drilled s10); seeds chamfer-two-distances width 2 mm,
   tx199 Bold/Italic dropped (live2 retook it with a reset).
-- OPEN (ask live2/lead): fillet-full-round s10: live shows Conic radius 5 mm, then Distance 3 mm on switching Control
-  (one param in ours); single case in all takes.
+- PARKED (lead 12-12 17:1x): fillet-full-round s10 (live Conic radius 5 mm, then Distance 3 mm on switching Control; one
+  param in ours). live2 is probing per-Control fillet values (switch, ✓, reopen) and reports to psui; act on that.
 - RUNNING: replay of 17 (rp45 9 + sweeps 2 + part c 6) from psui-ev (detached at 43d0f15b80) -> vibex9 ~/tmp/psui/ev-c3,
   local /root/psui-scratch/ev-c3.log. Then Section replays (20 + 3), then part d.
 
