@@ -4,7 +4,20 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NEXT (state 00:08 UTC 12-12; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
+## NEXT (state 00:51 UTC 12-12; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
+00000. lead 00:1x constraints + Boolean flows + psui retakes DONE (gens l24/sk19/gen19.py,gen19b.py, l24/bo20/gen20.py):
+   B1-B3 of the sketch seeds + constraints e3753c528f + Booleans b95cae3205 LANDED. QUEUED b54f3ada: ev1212-collinear +
+      psui retakes folder-menu-{unpack,collapse-all,collapse-then-expand-all,-selected}, folder-rclick-menu,
+      feature-row-new-folder (Enter = folder alone selected), sec386-add-plane (z 5: ADDS Section plane 2 (Front)),
+      bs146-presel (EDGE/null is click-point dependent: (5,-20,0) SKETCH_ENTITY, (20,-20,0) EDGE, same id). All told.
+   Live facts: live has NO Collinear tool (Coincident on 2 lines; moves BOTH lines); second pick moves (Concentric,
+      H/V between points; H shifts x too); Normal moves the circle; Fix on a horizontal line's end + vertical drag:
+      nothing, no undo step. Boolean: tab switches keep Tools picks; Intersect drops Targets, Subtract restores them;
+      Intersect of apart parts = no error, Parts (0); edit Union->Subtract is one undo step.
+   NO-CLICK-POINTER (REQUESTS, psui told): a checkbox set step already in state makes no mouse call; tooltips read at
+      hover/no-click steps vanish after every wait.
+   NEXT: skasm REQUESTS TX199-FONT-PICK-REAL-CLICK (xdotool click under Chrome's native select) and LINE-TANGENT-WHICH-SIDE
+      (ev1211-coincident-point-on-circle s14-15, second clicks (12,6..9),(11,10)); then more seeds.
 0000. lead 23:0x everyday sketch seeds DONE (gens l24/sk11/gen11-15,18 + inline; an.py prints shots' state):
    B1 LANDED e7ea8db85c: ev1211-{dim-label-drag,dim-dblclick-edit,dim-driven,angle-dim-two-lines,trim-circle,
       offset-one-side-of-triangle}-undo-redo + boundary-surface-new-edit-reedit retake (s4: V profiles focused).
