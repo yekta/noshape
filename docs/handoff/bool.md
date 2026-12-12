@@ -2,9 +2,9 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-12 09:30 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-12 08:56 UTC.
 
-## RESUME HERE (12-12 09:30 UTC): stack queued, core's gate running, unify fix's gate chained after it
+## RESUME HERE (12-12 08:56 UTC): stack queued, core's gate running, unify fix's gate chained after it
 - LANDED: 1420, 2115 (knurls PASS both); core's 1073 chamfer 3b766a22. QUEUED f0c5daf9 (08:44): the 2262/2294/1479
   stack (gate bc37683ec3 rc 3, knurls only; replays/suite unchanged). Worktree bool-bezjoin kept till it lands (then rm).
 - 1. CORE'S GATE f1b36e960c (crates/brep prism.rs, seeds 3275/3041): unit bool-gate-coretools running since 08:43 ->
