@@ -1,6 +1,6 @@
 {
  "name": "bo545-target-twice",
- "about": "overlap (Part 1 40 x 30 x 10, Part 2 20 x 10 x 15 over x 30..50, y 10..20): Boolean Subtract, Tools = Part 2, Targets active: Part 1 clicked (in), then clicked again (out?), then Part 2 clicked in Targets (moves out of Tools? refused?). Live: Subtract with Tools = Part 2. In Targets, Part 1 is clicked in, then clicked again on another face, which removes it (Targets empty). Clicking Part 2 in Targets puts Part 2 in Targets while it is still in Tools: both fields hold Part 2 and the status reads ok.",
+ "about": "overlap (Part 1 40 x 30 x 10, Part 2 20 x 10 x 15 over x 30..50, y 10..20): Boolean Subtract, Tools = Part 2, Targets active: Part 1 clicked (in), then clicked again (out?), then Part 2 clicked in Targets (moves out of Tools? refused?). Live: Subtract with Tools = Part 2. In Targets, Part 1 is clicked in, then clicked again on another face, which removes it (Targets empty). Clicking Part 2 in Targets puts Part 2 in Targets while it is still in Tools: both fields hold Part 2 and the status reads ok. Provenance (live2 12-12): live's Boolean opened with Keep tools ticked, remembered by the account from an earlier seed; this seed's result doesn't depend on it (no Boolean committed, or Keep tools set before the commit), so the take stays and only the Keep tools state before that is an artefact (list l24/kt39/verdicts.json).",
  "area": "part-studio",
  "source": "live: Extrude/Boolean dialogs x hover/select, batch 545, 2026-12-09",
  "start": "overlap",
