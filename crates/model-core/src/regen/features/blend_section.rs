@@ -4806,6 +4806,52 @@ fn off_part(shape: &Shape, q: DVec3, dir: DVec3, scale: f64) -> FResult<bool> {
     Ok(shape.classify_point(q, scale * 1e-9)? == k::PointClass::Outside)
 }
 
+/// [`planar_chamfer_cut`]'s tool for an arc where a plane meets a cylinder square to it (a fillet's arc on a block's
+/// top, between straight edges the chamfer runs on along): the chamfer's section revolved round the axis over the arc,
+/// cut off at the axis where the chamfer is wider than the arc's radius (qa's EV1212-CHAMFER-BESIDE-FILLET, live's 5 mm
+/// round an R4 fillet's arc: the straight edges' chamfers meet past it in a corner). None where the arc isn't such, is
+/// a whole circle, is concave, or its tool takes material away from it. (Live's 5 mm round an R3 corner of a top loop
+/// the chamfer runs all round fails; an open chain's builds: which it is that live tells by is a guess from those two.)
+#[allow(clippy::too_many_arguments)]
+fn arc_chamfer_tool(shape: &Shape, edge: &Shape, info: &k::EdgeInfo, ff: [&Shape; 2], center: DVec3, axis: DVec3, radius: f64, d: f64, scale: f64) -> FResult<Option<Shape>> {
+    let Some(pi) = (0..2).find(|&i| ff[i].is_planar()) else { return Ok(None) };
+    let ci = 1 - pi;
+    let Ok(k::Surface::Cylinder { origin, axis: ca, radius: cr, .. }) = ff[ci].face_surface() else { return Ok(None) };
+    let off = origin - center;
+    if ca.cross(axis).length() > 1e-9 || (cr - radius).abs() > scale * 1e-9 || (off - axis * off.dot(axis)).length() > scale * 1e-9 {
+        return Ok(None);
+    }
+    let (a, b) = (info.start, info.end);
+    if (b - a).length() < scale * 1e-7 || radius < scale * 1e-9 {
+        return Ok(None);
+    }
+    let mid = edge.point_at((info.first_param + info.last_param) / 2.0)?;
+    let tangent = axis.cross(mid - center).normalize();
+    let fr = frame_at(shape, ff, mid, tangent, scale)?;
+    // Convex, the plane's side running in toward the axis.
+    if fr.u[0].dot(fr.m[1]) <= 1e-9 || fr.u[1].dot(fr.m[0]) <= 1e-9 || fr.u[pi].dot(center - mid) <= 0.0 {
+        return Ok(None);
+    }
+    // In (radius, depth into the part) from the arc's start: the chamfer's line from the wall d down to the plane d in,
+    // then out past both faces (as the straight edges' prisms, which it meets end to end at the arc's tangent ends).
+    let x0 = (a - center).normalize();
+    let down = fr.m[pi];
+    let at = |rho: f64, h: f64| center + x0 * rho + down * h;
+    let inner = if radius < d { [at(0.0, d - radius), at(0.0, -d)] } else { [at(radius - d, 0.0), at(radius - d, -d)] };
+    let pts = [at(radius, d), inner[0], inner[1], at(radius + d, -d), at(radius + d, d)];
+    let lines: Vec<Shape> = (0..pts.len()).map(|i| k::make_line(pts[i], pts[(i + 1) % pts.len()])).collect::<Result<_, _>>()?;
+    let section = k::make_face_from_wire(&k::make_wire(&lines)?, true)?;
+    let sweep = info.length / radius;
+    let turns_to_b = |ax: DVec3| (glam::DQuat::from_axis_angle(ax, sweep) * x0 * radius + center - b).length() < scale * 1e-6;
+    let Some(ax) = [axis, -axis].into_iter().find(|&ax| turns_to_b(ax)) else { return Ok(None) };
+    let tool = k::revolve(&section, center, ax, sweep)?.shape;
+    let taken = k::common(shape, &tool)?.shape;
+    if taken.solids().iter().any(|piece| k::distance(piece, edge).map_or(true, |dd| dd.distance > scale * 1e-7)) {
+        return Ok(None);
+    }
+    Ok(Some(tool))
+}
+
 /// Whether any rim's plane is tilted to its cylinder's axis (the faces' angle varies along it: an equal-distance
 /// chamfer's setback then follows the angle, live 2441).
 pub fn rims_tilted(rims: &Rims) -> bool {
@@ -4831,13 +4877,29 @@ pub fn planar_chamfer_cut(ev: &mut EvalCtx, bi: usize, edges: &[usize], d: f64) 
     let scale = shape.bounding_box(false).map(|b| b.diagonal()).unwrap_or(1.0).max(1e-9);
     let faces = shape.faces();
     let ef = shape.edge_faces()?;
+    // (Arcs only on a chain with ends: one closed round a face fails as live's, qa F1's block whose four R3 corners a
+    // 5 mm chamfer of its top loop runs round, "Distance of chamfer on face too large.")
+    let ve = shape.vertex_edges()?;
+    let closed = !ve.iter().any(|es| es.iter().filter(|&&x| edges.contains(&(x as usize))).count() == 1);
     let mut tools = Vec::new();
     for &e in edges {
         let edge = shape.sub_shape(ShapeType::Edge, e)?;
         let info = edge.edge_info()?;
-        let k::Curve::Line { .. } = info.curve else { return Ok(false) };
         let Some(fs) = ef.get(e).filter(|f| f.len() == 2) else { return Ok(false) };
         let ff = [&faces[fs[0] as usize], &faces[fs[1] as usize]];
+        if let k::Curve::Circle { center, axis, radius, .. } = info.curve {
+            if closed {
+                return Ok(false);
+            }
+            let Some(tool) = arc_chamfer_tool(shape, &edge, &info, ff, center, axis, radius, d, scale)? else { return Ok(false) };
+            let ename = body.edges[e].clone();
+            let blend = Arc::new(TopoName::face(ev.feature, Role::Blend(ename.clone())));
+            let generated = Arc::new(TopoName::face(ev.feature, Role::Generated(ename)));
+            let names: Vec<Name> = tool.faces().iter().map(|f| if matches!(f.face_surface(), Ok(k::Surface::Cone { .. })) { blend.clone() } else { generated.clone() }).collect();
+            tools.push(NamedShape::new(tool, names));
+            continue;
+        }
+        let k::Curve::Line { .. } = info.curve else { return Ok(false) };
         if !ff.iter().all(|f| f.is_planar()) {
             return Ok(false);
         }

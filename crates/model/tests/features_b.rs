@@ -2528,6 +2528,50 @@ fn a_split_at_a_threaded_rods_end_merges_its_cut_with_the_end_face() {
     assert!((parts[0].1 - 2.261).abs() < 0.01 && (parts[1].1 - 1100.146).abs() < 0.1, "{parts:?}");
 }
 
+/// qa EV1212-CHAMFER-BESIDE-FILLET: a 40 x 30 x 10 block, its front right vertical edge filleted R4, then a 5 mm equal
+/// chamfer of its top front edge with tangent propagation, which carries it round the fillet's R4 top arc and on along
+/// the top right edge. Live builds it (at 2 mm too); ours failed "Entities to chamfer". What it takes off is the integral
+/// over the depth of the top's strip within d - depth of the chain (straight 36 + 26 mm, the arc's quarter ring, past
+/// 4 mm the whole quarter disc less the two straight strips' overlap): at 5 mm 775 + 32π/3 + 4π - 1/3 mm³, the straight
+/// chamfers meeting past the arc and its cone left below their corner; at 2 mm 124 + 10π/3. Ten faces each, the block's
+/// six, the fillet and the chamfer's plane, cone and plane.
+#[test]
+fn a_chamfer_propagated_round_a_smaller_fillets_arc_builds_as_live() {
+    use std::f64::consts::PI;
+    for (d, off) in [("5 mm", 775.0 + 32.0 * PI / 3.0 + 4.0 * PI - 1.0 / 3.0), ("2 mm", 124.0 + 10.0 * PI / 3.0)] {
+        let mut s = Studio::new();
+        let mut sk = noshape_sketch::Sketch::new();
+        rect(&mut sk, 0.0, 0.0, 0.04, 0.03);
+        let id = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+        s.extrude_largest(id, "10 mm");
+        let edge_at = |r: &RegenResult, p: DVec3| -> Reference {
+            let b = &r.context.bodies[0];
+            let i = b.shape.edges().iter().position(|e| e.edge_info().is_ok_and(|i| e.point_at(0.5 * (i.first_param + i.last_param)).is_ok_and(|m| (m - p).length() < 1e-6))).expect("edge");
+            Reference::Edge((*b.edges[i]).clone())
+        };
+        let r = s.ok();
+        let v = edge_at(&r, DVec3::new(0.04, 0.0, 0.005));
+        s.add("fillet", move |p| {
+            p.set("entities", ParamValue::Query(vec![v]));
+            p.set("radius", expr("4 mm"));
+        });
+        let r = s.ok();
+        let before = r.context.bodies[0].shape.volume().unwrap();
+        let top = edge_at(&r, DVec3::new(0.018, 0.0, 0.01));
+        let dist = d.to_string();
+        s.add("chamfer", move |p| {
+            p.set("entities", ParamValue::Query(vec![top]));
+            p.set("width", expr(&dist));
+            p.set("tangentPropagation", ParamValue::Bool(true));
+        });
+        let r = s.ok();
+        let shape = &r.context.bodies[0].shape;
+        assert!(shape.is_valid(), "{d}");
+        let removed = (before - shape.volume().unwrap()) * 1e9;
+        assert!((removed - off).abs() < 1e-3 && shape.faces().len() == 10, "{d}: {removed} mm³ off, {} faces", shape.faces().len());
+    }
+}
+
 /// Chamfer of a threaded rod's end where its thread starts (asm-hand-drill-pinslot's Chamfer 1, 0.2 mm: live 20/28/10 ->
 /// 23/36/15): the crest arc, the thread's start line and the root arc. OCCT fails on them together; split at the line's
 /// convex corner with the crest, they build as live's three faces: a plane on the line (normal (0, -0.707, -0.707)) and
