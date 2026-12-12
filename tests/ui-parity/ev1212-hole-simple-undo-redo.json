@@ -3,6 +3,29 @@
  "about": "hole-sketch: Hole, the Simple tab, the centre point of Sketch 2's circle (20,15,0), \u2713; undo, redo. Live: Hole opens on the remembered counterbore (\u00d8 5 mm \u21a7 12 mm | \u2334\u00d8 9.75 mm \u21a7 5 mm); the Simple tab gives the remembered tapped size, title M5x0.80 \u21a7 12 mm (5.5 / 4.2 / 12 / 7 mm), in error; the sketch point turns it ok with depth 10 mm (the block's height) and the note 'Fastener fit will not be applied if there are fewer than two parts per hole.'; \u2713 is one undo step; undo removes it, redo brings it back, pixel-equal.",
  "area": "psui",
  "start": "hole-sketch",
+ "remembered": {
+  "hole": {
+   "": {
+    "unitsSystem": "METRIC",
+    "styleV2": "C_BORE",
+    "isoHoleTableEx": [
+     "Tapped",
+     "Straight tap",
+     "M5",
+     "0.80 mm (Coarse)",
+     "Normal"
+    ],
+    "endStyleV2": "UP_TO_NEXT"
+   },
+   "length:Millimeter": {
+    "holeDiameterV3": "5 mm",
+    "tapDrillDiameterV3": "4.2 mm",
+    "tappedDepthV3": "7 mm",
+    "cBoreDiameterV3": "9.75 mm",
+    "cBoreDepthV3": "5 mm"
+   }
+  }
+ },
  "steps": [
   {
    "do": "click",
