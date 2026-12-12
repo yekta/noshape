@@ -4,33 +4,30 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-12 14:55 UTC.
 
-## RESUME HERE (12-12 14:55 UTC): P0 main CI red (macOS/Windows), the disc test is mine
-- P0 (lead 14:4x): CI 48974458624 (head 2d74e69f) red on macOS + Windows, Linux green. Green..red (4cd6e7ea..2d74e69f)
-  changes nothing in kernel/brep (11d7378200 is IN the green run): both failures are FLAKES with the same code.
-  - MINE: ops e2e::shell_of_a_disc_with_a_boss_and_a_block_fills_its_corners_on_both_booleans: faces OCCT-path then
-    ours: macOS [44, 28], Windows [44, 43], Linux [28, 28], volume equal everywhere. Not a time-out (Shell has no
-    time-based path switch; an expired budget fails the feature). SUSPECT: set_rust_boolean is thread-local
-    (brep_bridge.rs MODE); if regen evaluates features on other threads (eval.rs into_par_iter for regions,
-    display.rs par_iter...), the "OCCT" run mixes in our Boolean. REPRO RUNNING: unit bool-disc-mac (from bool-mt,
-    reset to origin/main 08c69cc779; its old probe edit saved as /root/bool-scratch/mt-probe-1212-saved.diff) runs
-    ymini2 ~/noshape-host/bool-keep/disc-mac.sh (4 runs with NOSHAPE_SHELL_DEBUG, then e2e::shell_ on 1 thread) ->
-    /root/bool-scratch/disc-mac.out. Then: find what differs run to run (which thread the Booleans run on; the Shell
-    path taken), make the test or the code deterministic, fix forward, land, tell the lead.
-  - CORE'S (lead): kernel shell::a_sunk_boss_keeps_its_wall_as_live "shell took too long": run_budgeted on
-    macOS/Windows is wall time (noshape_occt.hpp #else: steady_clock), Linux thread CPU. Clock fix = core.
-- LANDED: the unify fix (de71dcae2e as f717d51d; seeds 3336/3382), bezjoin stack (bc6a21629a), fuseguard, mt.
-- QUEUED 561e369a (worktree bool-det, branch bool-kept, test-only): brep_replay kept_relabelled (ours Kept where OCCT
-  Modified at the same place, + our args' Solid Deleted records = relabelled; unit test
-  brep_kept_where_occt_remakes_is_relabelled) and OCCT's summary/validity before its unify. LEAD RULING 12-12: Kept vs
-  Modified equivalent only if naming resolves alike: checked on parity56 6a55ae8fc0719d71 (probe diff
-  /root/bool-scratch/kept-naming-probe.diff, model-core eval.rs): 114/114 faces, 283/283 matched edges, 181/181
-  vertices same names. After it lands: rm bool-det + vibe2/vibex9 ~/agents/bool-det.
-- "FLAKY" parity56 6a55ae8fc0719d71 WAS NOT FLAKY: the replay unified OCCT's result before checking its validity, and
-  main's unify changed the shape in place (the bug de71dcae2e fixed), so OCCT's result read invalid and the case
-  passed as equivalent; with the fix: valid, "history differs" every run (OCCT runs serial in the gate). Remaining
-  REAL difference (next after the P0): after the model's unify ours 114 faces / 288 edges, OCCT's 114 / 286 (both
-  valid). Probe: worktree bool-u2 (scratch off main), brep_replay u2_unified_edges_apart, script vibe2
-  ~/agents/bool-keep/u2.sh <corpus>/<hash> (unit bool-u2 -> /root/bool-scratch/u2.out; may have finished).
+## RESUME HERE (12-12 16:45 UTC): P0 disc fix gating, then land
+- P0 ROOT CAUSE (MY 34ce1b7f5d, not a flake/race/budget): CI's scheduled Test jobs check out tag last-green, not the
+  run's head (green 48957567837 tested ff443c0f, red 48974458624 tested cfbe2780). 34ce1b7f5d always unframes when
+  the framed slab unify breaks; on macOS/Windows OCCT's 186 pieces (last bits apart from Linux; the OCCT-built part has
+  edge tol 1.5e-7, ours 1e-7) unify framed -> 33 faces (edge on 3 faces), unframed -> 45 (open shell), healed 44.
+  Reverting it on ymini2: 28/28. FIX ab06fa066a (worktree/branch bool-unframe): unframe only where the unframed
+  unify keeps the solid valid, else the framed one healed as before (seed 2294's gain kept). ymini2 + vibe2: disc 28/28,
+  e2e::shell_ and kernel shell:: 48/48 pass. GATE: unit bool-gate-unframe since 16:40 ->
+  /root/bool-scratch/gate-unframe.out ("GATE DONE rc N", rc 3 = pass). On pass: rebase, diff --stat, touch -c,
+  NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh; tell the lead; then rm bool-unframe + vibe2 ~/agents/bool-unframe.
+  Probes: /root/bool-scratch/disc-probe{2..5}.diff (never land). bool-mt reset clean (detached origin/main).
+- POOL FIX a10de11a35 (worktree/branch bool-pool, NEXT GATE): OCCT's pool workers (patch 0010 hooks,
+  noshape_pool_capture/enter/leave) and regen's rayon jobs (KernelLegacy) now carry the launcher's Boolean switches
+  (set_rust_boolean, march, strict, slab, no_tree, rust_blend, legacy_*; brep_thread_settings packed u32). Real bug
+  (by_quadrics_tried's tries on pool workers ran ours where OCCT's was set) but NOT the CI cause. Unit test
+  brep_bridge::tests::a_threads_switches_go_with_its_work passes; disc, e2e::shell_, kernel shell:: pass on vibe2.
+- CORE'S: kernel shell::a_sunk_boss_keeps_its_wall_as_live "shell took too long" = run_budgeted wall clock off Linux.
+- LANDED: kept rule (0b439bfc25), unify fix, bezjoin, fuseguard, mt. QUEUED: 3020 fix 9bbf3b260a (gate PASS rc 3:
+  replay 4900/83 unchanged, suite 157=157, shells 3->2; abf39e203b00b604 stays on SHELLS_KNOWN: timing-only). After it
+  lands: rm bool-slabsunify + vibe2 copies.
+- parity56 6a55ae8fc0719d71: u2 probe ON MAIN gives ours 288 / OCCT 288 edges after unify (the 288 vs 286 was with
+  the replay's cached OCCT facts?). Check the case in the next gate's differing list before digging.
+- 3558: core (16:1x) found the 10 mm vertex (spindle torus section, GeomProjLib spike); direct build now declines to
+  our glued 1864.207/9 (core-3558-wip a482b57788). If my march fit gives that round a non-spindle surface, tell core.
 - CORE 626e956261 GATE PASSED (rc 3), core told 13:5x. kh F3 02cfb4c545 comes for a gate after core's release A/B.
 - 3020 FIX 9bbf3b260a (bool-slabsunify): unit bool-gate-slabsunify running on vibe2 since ~13:52 ->
   /root/bool-scratch/gate-slabsunify.out. Review Shell diffs vs OCCT, then land.
