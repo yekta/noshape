@@ -41,7 +41,7 @@ rest), called by the assembly's refresh_scene when its manipulator frame (ui.man
 test_view (quick presses) for the 4 assembly test windows and the test waits for triad then manip_hover. vibex9 Linux:
 part-studio feel 54/54, assembly-ui 291/291. Check Windows CI after it lands; then remove worktree psui-p0 by exact name.
 
-## RESUME HERE 12-12 00:13 (Yekta thread)
+## RESUME HERE 12-12 00:21 (Yekta thread)
 - LANDED 52eda465 (22:45): empty-query, loft-tabs s3, rp517 s9, sel27 s8, chk21 x2. psui-p0 454451a7: check status.
 - QUEUED 09c4ed14 (12-11 23:04, from psui-mid): ap467-feature-then-fillet s27, Tab from an open dropdown's search
   goes to the next field (app-core os_select.rs: the closed field's Tab stop painted after the search box; Tab closes
@@ -53,10 +53,35 @@ part-studio feel 54/54, assembly-ui 291/291. Check Windows CI after it lands; th
   lights its own row (der46 s11, s46). Tests: feedback a_missing_edge_lights_nothing_but_a_good_edge_beside_it_lights_its_feature,
   sketch_ui a_derived_source_picked_in_the_panel_previews_before_the_check. ps-ui lib 1162 ok on the Mac.
   (Replays don't compare `dialogs` or non-Appearances `panels`: der46's chooser-as-panel diff isn't scored.)
-- Re-score boundary-surface-new-edit-reedit once live2's retake e467074e lands (s4 now V profiles, as ours).
-- Not ours (reported 12-11): sk28 s33 (live not repeatable), cn195 s38 (live failure, as sf468 s44).
-- NEXT: folder-menu-unpack s4, sec386 s11, used22 s23, bs146
-  s3, maker-face-select-tangent s6, tf399 s34, bo128-* tooltip. Live json in tests/ui-parity/live/<name>.json; ours
+- boundary-surface-new-edit-reedit re-scored on live2's retake (e7ea8db85c): 18/18.
+- IN FLIGHT (psui-mid, UNCOMMITTED, ps-ui lib run on the Mac -> /root/psui-scratch/pslib.out): used22-hover-select-held
+  s23: a used (external) line held in a drag keeps its Length readout. scene sketch_mode.rs `dragged_entity()`;
+  part_studio/sketch.rs `readout_dragged_away(ed, data)` (dragged entity not `external`) used by sketch_readout and
+  ui_script ui_sketch_measure. Test sketch_ui a_used_line_held_in_a_drag_keeps_its_readout (passes). If green: commit
+  "psui: a used line held in a drag keeps its readout (live used22-hover-select-held s23)", touch -c, land.sh.
+- To tell the lead (not ours / retakes), then report:
+  - folder-menu-unpack s4: stale. Takes 11-03..11-19 (Enter right after New folder) keep the 2 features selected, the
+    folder related; 11-28 fl-* and 12-06 fl364-* takes + behaviours 589-590 select the folder alone, as ours. Retake
+    folder-menu-unpack, folder-menu-collapse-all, -collapse-then-expand-all/-selected, folder-rclick-menu,
+    feature-row-new-folder.
+  - sec386-add-plane s11: the clicked point [20,0,10] lies exactly on the cut (z 10): coin toss. chk21-section-two-
+    planes s7 (11-29) adds a face's plane. behaviours 54070 "a click on a part face adds nothing" overgeneralises.
+    Retake with the face at z 5.
+  - bs146-presel s3: live reads the sketch line as EDGE owner null; pc61-preselect (12-01) and every other take read
+    SKETCH_ENTITY owner Sketch 2, as ours: recorder hiccup, retake.
+  - maker-face-select-tangent s6: same 8 faces, live's order is its internal ids ascending; not matchable.
+- OPEN, mine (next):
+  - bo128-* tooltip: after a checkbox click live never shows a tooltip (2016 of 2016 takes: next step tooltip None);
+    ours re-shows the label tooltip (feature_dialog.rs ~3667 `.tooltip(...)` on cbw-<path>). Suppress the row's tooltip
+    after a press until the pointer leaves. Then check why other checkbox-click rows didn't already fail (run.py may
+    skip tooltip there).
+  - tf399-x-drag-4 s34: live's Transform drag snaps on release: 2 mm -> 0 (back), 4 mm held 4.157 -> 4.957 (centre onto
+    the old rim point (25.06, 20.24)), 10 mm 9.957 both. Ours keeps 4.13. Release-time inference snap of the moved
+    centre onto sketch points (and back to start under a minimum).
+- NEXT after these: der/ce rows done; replay a fresh d120 set on vibex9 after the lands to find new first diffs.
+  Live json in tests/ui-parity/live/<name>.json; ours vibex9 ~/tmp/psui/d120-uipa|uipb/<name>.json (pruned ~12 h).
+  Scoring: python3 -c "import sys,json; sys.path.insert(0,'tools/ui-parity'); import run; print(run.compare(live, ours))".
+  Helpers /root/psui-scratch/steps.py <json> <from> <to>, sdiff.py <live> <ours> <step>.
   vibex9 ~/tmp/psui/d120-uipa|uipb/<name>.json (pruned ~12 h: rerun if gone).
   Helper /root/psui-scratch/steps.py <json> <from> <to> prints focus + query fields per step.
 
