@@ -41,10 +41,11 @@ rest), called by the assembly's refresh_scene when its manipulator frame (ui.man
 test_view (quick presses) for the 4 assembly test windows and the test waits for triad then manip_hover. vibex9 Linux:
 part-studio feel 54/54, assembly-ui 291/291. Check Windows CI after it lands; then remove worktree psui-p0 by exact name.
 
-## RESUME HERE 12-12 01:4x (Yekta thread; compaction after this)
-- LANDED f23bb767 01:36 (tf399 release snap, bo128 no-click driver, used22, ap467, ce438/der46). psui-p0 landed 12-11
-  19:42 (main CI green on all OSes since; worktree psui-p0 removed). Remove worktree psui-mid by name (its 2 commits
-  landed; check `git log origin/main..HEAD` empty first) AFTER the replay below ends (it runs from psui-mid).
+## RESUME HERE 12-12 02:5x (Yekta thread)
+- QUEUED 0631cee1 02:4x (worktree psui-tmpdir): UI tests remove their scratch dirs: `test_dir(name)` guard per test,
+  each UI test binary's TMPDIR/TMP/TEMP = its own root, removed at exit; fallback menu context on every OS (macOS/Windows
+  unused-fn warning). Mac: 10 UI crates green, 0 left. Remove worktree psui-tmpdir by name once landed.
+- LANDED f23bb767 01:36. Remove worktree psui-mid by name (check `git log origin/main..HEAD` empty) AFTER rt1212 ends.
 - RUNNING (bg, from psui-mid rebased on bb2fdae1f5 + my 2 commits): replay of 19 scenarios on vibex9 via slot:
   /root/psui-scratch/uip9.sh, out /home/ngyekta/tmp/psui/rt1212 (vibex9), local log /root/psui-scratch/rt1212.log
   (grep ": (match|step)|^score"). Names /root/psui-scratch/retake-names.txt: live2's 8 retakes (bb2fdae1f5:
@@ -52,20 +53,15 @@ part-studio feel 54/54, assembly-ui 291/291. Check Windows CI after it lands; th
   folder-rclick-menu, sec386-add-plane at z 5 (live ADDS 'Section plane 2 (Front)'), bs146-presel) + tf399-x-drag-2/4/10,
   bo128-cross-sub/-cross-union/-sphere-sub, used22-hover-select-held, ce438-fillet-edge-repick, der46-derived-edit-source,
   ap467-feature-then-fillet, df144-presel. Re-score each, fix what's ours, report.
+  Slot on vibex9 blocked since ~01:25 (queue 3, t2.sh 01:11). LEAD 02:5x: if still blocked, run it on vibe2 via
+  ~/bin/slot once qa's cut timing there ends (~04:30), whichever host frees first; kill the other ticket when one starts.
 - bs146-presel s3 OPEN: the click (20,-20,0) is the exact MIDPOINT of Sketch 2's line (-10..50 at y -20); live reads
   EDGE owner null id JIB there (also s5: Sketch 3's line midpoint (20,0,20) -> EDGE JJB), SKETCH_ENTITY/Sketch 2 at
   (5,-20,0) (live2 probe). Only bs146 has owner-null EDGEs in all live takes. Ours: SKETCH_ENTITY at both. Ask the lead
   for a live probe of what a sketch curve's midpoint pick does (hover look, a dialog taking it, Delete) before changing.
-- TEMP-DIR CLEANUP (lead 01:2x, worktree /root/projects/noshape-wt/psui-tmpdir, branch psui-tmpdir, UNCOMMITTED):
-  ui-test-support lib.rs: `TestDir` guard (Drop removes), `test_dir(name)` under temp/noshape-ui-tests-<pid>/,
-  held in a thread-local till the test's thread ends; own_config_dir registers atexit(remove_own_dirs) removing the
-  config/documents dirs and the run root. 63 lines in *tests.rs of part-studio-ui, assembly-ui, drawing-ui,
-  feature-studio-ui, history-ui, release-ui, start-ui, variable-studio-ui, app moved onto test_dir; assembly
-  scratch_n and sketch_ui OPENED counter removed; docs/TESTS.md line. RUNNING (bg) on the Mac:
-  /root/psui-scratch/tmpchk.sh -> /root/psui-scratch/tmpchk.out: each crate's tests with its own empty TMPDIR, prints
-  "left in TMPDIR: N". If all green and 0 left: commit "psui: UI tests remove their scratch directories (a guard per
-  test, the binary's own at exit)", touch -c, land.sh, tell the lead. Not converted (few, mostly removed): app-core,
-  benches, merge_dialog, sketch_ui OwnExportPrefs, start_links_tests' fixed dir.
+- NEXT: ev1212 Part Studio seeds (live2 batches 1-7 + FL + retakes tx199-font-pick, fields-exp377-face-dxf-3); names,
+  commits and the live facts to match: /root/psui-scratch/ev1212-queue.md. Replay each once on main, fix what differs,
+  report per land.
 
 ## RESUME HERE 12-11 16:55 (Yekta thread; read narrowly; hand off at 180k)
 QUEUED (lead reports results): cfae9e7d = psui-press LATE-RELEASE-LONG-PRESS requeued as is (the urdf e2e that failed
