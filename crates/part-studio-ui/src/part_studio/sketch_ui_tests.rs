@@ -8250,6 +8250,27 @@ fn commit_then_reopen_with(cx: &mut TestAppContext, name: &str, ty: &str, set: &
     f.params
 }
 
+/// Live (live2 fp1212-fillet-mode-values-probe): a Fillet keeps one size per mode, the Distance Radius, the Conic
+/// Radius and the Width; a Fillet committed as Conic remembers all three, but not its Rho (0.5 again).
+#[gpui::test]
+fn a_fillet_remembers_each_modes_size_but_not_rho(cx: &mut TestAppContext) {
+    let e = |t: &str| noshape_model::ParamValue::Expr(noshape_units::ExprValue::new(t));
+    let set = [
+        ("radius", e("2 mm")),
+        ("crossSection", noshape_model::ParamValue::Enum("CONIC".into())),
+        ("nonCircularRadius", e("4 mm")),
+        ("rho", e("0.3")),
+        ("width", e("6 mm")),
+    ];
+    let p = commit_then_reopen_with(cx, "remembered-fillet-modes", "fillet", &set);
+    let t = |id: &str| p.expr(id).map(|x| x.text.clone()).unwrap_or_default();
+    assert_eq!(
+        (p.enum_("crossSection"), t("nonCircularRadius"), t("rho"), t("radius"), t("width")),
+        ("CONIC", "4 mm".to_string(), "0.5".to_string(), "2 mm".to_string(), "6 mm".to_string()),
+        "(Control, Conic Radius, Rho, Distance Radius, Width) on the next Fillet"
+    );
+}
+
 /// Live (live2 field-defaults-1209, B561): Chamfer opens with the Distance last committed with ✓ (kept per user).
 #[gpui::test]
 fn a_chamfer_opens_with_the_last_committed_distance(cx: &mut TestAppContext) {
