@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-12 18:50 UTC. Read docs/DECISIONS.md
+Updated 2026-12-12 20:38 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -8,6 +8,22 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
+- 12-12 20:38 RESUME HERE (newest; the blocks below hold where this doesn't say).
+  - On main: 063a602d43 (offset label, qa's ev1211-offset-side-dim-edit; qa reruns). QUEUED ce23bb2ded (worktree
+    skasm-mac): a centre point arc's end clicked on the Origin off its circle goes on the circle at the Origin's level,
+    HORIZONTAL to it (scene sketch_mode.rs infer's CenterArc block + the end click's retain; test
+    a_centre_point_arc_end_on_the_origin_off_its_circle_is_level_with_it). Scene 438 pass, clippy clean.
+  - tx199-font-pick was a stale scenario on vibex9 (psui's 12:57 remembered bold/italic true; live2 retook it 14:28):
+    rp48 MATCH 66/66; ev1212-extrude-remove-slot-along-x-undo-redo MATCH 53/53. vibex9's ~/agents/skasm-mac/src tests
+    are synced only by rb.sh builds: copy changed scenarios before a replay with an old binary.
+  - rp49 (vibex9, ~/tmp/skasm/rp49, 92 seeds): TRIM-EXTEND-ARC and SKT-CPARC-END-VERTICAL closed. Use
+    ~/agents/skasm-keep/cmp2.py (cmp1 plus the empty Sketch plane field-state artefact at any step, e.g. us189 s37).
+  - NEXT: om190-offset-ellipse / -offset-spline (sketch tools.rs offset_chain: spline / ellipse copies get no
+    Distance + OffsetPair; the solver has no spline distance (equations.rs distance), so a DISTANCE there needs the copy
+    re-offset on edit; ui_script.rs counts the copy's open ends as 2 COINCIDENT, live none: exclude OffsetPair copies as
+    slot_sides). Then us189-fillet-corner s66 TANGENT/PROJECTED. Then the other P2 sketch tickets
+    (SKETCH-CONSTRAINT-PICKS-163-200 / -180, SKETCH-USE-PROJECT-162-197, SKETCH-FILLET-CHAMFER-181-183).
+  - Waiting on live2: dt157 probes, drw431 retake, tx161-copy-paste, ea167-trim.
 - 12-12 18:50 RESUME HERE (newest; the blocks below hold where this doesn't say).
   - On main: 6ce267d0dc (model edge reach as drawn). QUEUED 40c774f9 (worktree skasm-mac): an offset's distance label
     stays where its preview showed it, the preview's in-gap test on the gap as drawn (scene sketch_mode.rs
