@@ -425,6 +425,17 @@ fn locate(t: &Value, studio: &Studio, assembly: &Option<Entity<crate::assembly_v
     {
         return Ok(visible_center(b, noshape_app_core::ui_script::clip_of(&format!("feature:{p}"))));
     }
+    // In the graphics, live's own click spot when it picks that plane there too: where the pointer then rests decides
+    // what follows (live ev1212-sketch-copy-paste-new-sketch s21-23: Ctrl+V pastes at that spot).
+    if let (Some(p), Some(s), Some(at)) = (t.get("plane").and_then(Value::as_str), studio, live_at())
+        && live_in_graphics(s)
+        && {
+            let o = s.read(cx).viewport.read(cx).origin();
+            s.read(cx).plane_alone_at(p, glam::DVec2::new(f64::from(f32::from(at.x - o.x)), f64::from(f32::from(at.y - o.y))), cx)
+        }
+    {
+        return Ok(at);
+    }
     // Under a dialog too when live's click lies on the plane's row (live cp465-paste-other-sketch s51: Front's row in a
     // Top view, where Front is edge-on).
     if let (Some(p), Some(at)) = (t.get("plane").and_then(Value::as_str), live_at())

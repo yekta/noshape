@@ -1023,35 +1023,56 @@ impl PartStudioView {
         }
         let mut grid: Vec<(f64, f64)> = (-6..=6).flat_map(|i| (-6..=6).map(move |j| (i as f64 * 0.15, j as f64 * 0.15))).collect();
         grid.sort_by(|a, b| ((a.0 + 0.8).hypot(a.1 - 0.8)).total_cmp(&(b.0 + 0.8).hypot(b.1 - 0.8)));
-        grid.into_iter().map(|(u, v)| p.corner(u, v)).find(|w| {
-            let Some(at) = vp.project(*w) else { return false };
-            let (o, d) = vp.ray(at);
-            let depth = (*w - o).dot(d.normalize());
-            let plane_in_front = self.display.planes.iter().filter(|q| !q.hidden && q.reference != p.reference).any(|q| {
-                let f = &q.frame;
-                let denom = d.normalize().dot(f.normal);
-                if denom.abs() < 1e-9 {
-                    return false;
+        grid.into_iter().map(|(u, v)| p.corner(u, v)).find(|w| vp.project(*w).is_some_and(|at| self.plane_point_clear(p, *w, at, cx)))
+    }
+
+    /// Whether viewport point `at` lies on shown plane `name`'s rectangle with no other plane, plane outline or part
+    /// in front: a click there picks that plane (live's own click spot, when the take recorded one in the graphics).
+    pub fn plane_alone_at(&self, name: &str, at: DVec2, cx: &App) -> bool {
+        let Some(p) = self.display.planes.iter().find(|p| p.name == name && !p.hidden) else { return false };
+        let (o, d) = self.viewport.read(cx).ray(at);
+        let d = d.normalize();
+        let f = &p.frame;
+        let denom = d.dot(f.normal);
+        if denom.abs() < 1e-9 {
+            return false;
+        }
+        let t = (f.origin - o).dot(f.normal) / denom;
+        let w = o + d * t;
+        let local = f.to_local(w) - p.center;
+        t > 0.0 && local.x.abs() <= p.half_width && local.y.abs() <= p.half_height && self.plane_point_clear(p, w, at, cx)
+    }
+
+    /// Plane `p`'s point `w`, seen at viewport point `at`, is in front of every other shown plane and part and clear of
+    /// the other planes' outlines.
+    fn plane_point_clear(&self, p: &noshape_model::display::PlaneDisplay, w: DVec3, at: DVec2, cx: &App) -> bool {
+        let vp = self.viewport.read(cx);
+        let (o, d) = vp.ray(at);
+        let depth = (w - o).dot(d.normalize());
+        let plane_in_front = self.display.planes.iter().filter(|q| !q.hidden && q.reference != p.reference).any(|q| {
+            let f = &q.frame;
+            let denom = d.normalize().dot(f.normal);
+            if denom.abs() < 1e-9 {
+                return false;
+            }
+            let t = (f.origin - o).dot(f.normal) / denom;
+            let local = f.to_local(o + d.normalize() * t) - q.center;
+            // Level with this plane (where they cross) counts as covered: the pick can go either way there.
+            t > 0.0 && t < depth * (1.0 + 1e-6) && local.x.abs() <= q.half_width && local.y.abs() <= q.half_height
+        });
+        let part_in_front = noshape_model::interaction::entities_along_ray(&self.display, o, d, 0.0, &|_| false, 1).first().is_some_and(|h| h.depth < depth - 1e-9);
+        // Clear of the other planes' outlines too: the pick takes a line within its radius.
+        let near_outline = self.display.planes.iter().filter(|q| !q.hidden && q.reference != p.reference).any(|q| {
+            let c = [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)].map(|(u, v)| vp.project(q.corner(u, v)));
+            (0..4).any(|k| match (c[k], c[(k + 1) % 4]) {
+                (Some(a), Some(b)) => {
+                    let t = ((at - a).dot(b - a) / (b - a).length_squared().max(1e-9)).clamp(0.0, 1.0);
+                    (a + (b - a) * t).distance(at) < 15.0
                 }
-                let t = (f.origin - o).dot(f.normal) / denom;
-                let local = f.to_local(o + d.normalize() * t) - q.center;
-                // Level with this plane (where they cross) counts as covered: the pick can go either way there.
-                t > 0.0 && t < depth * (1.0 + 1e-6) && local.x.abs() <= q.half_width && local.y.abs() <= q.half_height
-            });
-            let part_in_front = noshape_model::interaction::entities_along_ray(&self.display, o, d, 0.0, &|_| false, 1).first().is_some_and(|h| h.depth < depth - 1e-9);
-            // Clear of the other planes' outlines too: the pick takes a line within its radius.
-            let near_outline = self.display.planes.iter().filter(|q| !q.hidden && q.reference != p.reference).any(|q| {
-                let c = [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)].map(|(u, v)| vp.project(q.corner(u, v)));
-                (0..4).any(|k| match (c[k], c[(k + 1) % 4]) {
-                    (Some(a), Some(b)) => {
-                        let t = ((at - a).dot(b - a) / (b - a).length_squared().max(1e-9)).clamp(0.0, 1.0);
-                        (a + (b - a) * t).distance(at) < 15.0
-                    }
-                    _ => false,
-                })
-            });
-            !plane_in_front && !part_in_front && !near_outline
-        })
+                _ => false,
+            })
+        });
+        !plane_in_front && !part_in_front && !near_outline
     }
 
     /// The focused rename or folder name input, if any.
