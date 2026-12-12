@@ -495,6 +495,35 @@ fn quadrants(c: &Curve2) -> Option<[(DVec2, bool); 4]> {
     Some([(*center + *major, true), (*center - *major, true), (*center + n, false), (*center - n, false)])
 }
 
+/// Where a released Transform arrow drag's centre lands: within [`INFERENCE_PX`] of a point of the sketch as it stands (a
+/// point, a curve's centre, a circle's quadrant, the origin) it moves onto it along the arrow (live tf399-x-drag-4: 4.157 mm
+/// held, 4.957 after the release, the circle's centre on its old rim point; 10 mm, 17 px from any, kept).
+fn xf_release_snap(sk: &Sketch, at: DVec2, radius: f64) -> Option<DVec2> {
+    let mut best = (radius, None);
+    let mut near = |q: DVec2| {
+        let d = (q - at).length();
+        if d < best.0 {
+            best = (d, Some(q));
+        }
+    };
+    near(DVec2::ZERO);
+    for e in sk.entities().filter(|e| !e.reference_only) {
+        if let Some(q) = sk.point(e.id) {
+            near(q);
+        }
+        match sk.curve(e.id) {
+            Some(Curve2::Circle { center, radius }) => {
+                for q in [center, center + DVec2::X * radius, center - DVec2::X * radius, center + DVec2::Y * radius, center - DVec2::Y * radius] {
+                    near(q);
+                }
+            }
+            Some(Curve2::Arc { center, .. } | Curve2::Ellipse { center, .. } | Curve2::EllipticalArc { center, .. }) => near(center),
+            _ => {}
+        }
+    }
+    best.1
+}
+
 /// Trim: crossings this close to a chain's corner don't count (live sktools-1118 ~1 px, recheck b5b664aa 0.6 px).
 const TRIM_CORNER_PX: f64 = 1.5;
 /// How far the pointer moves from a press, on screen, before the press is a drag (live sketch-drag-1125: none at 1-2 px,
@@ -6500,6 +6529,16 @@ impl SketchEditor {
             && (p - at).length() < XF_ARROW_MIN_DRAG_PX * self.world_per_px
         {
             self.xf_offset = from;
+        }
+        if let Some(DragState::Handle(h @ (PatternHandle::MoveX | PatternHandle::MoveY))) = &self.drag
+            && self.xf_grab.is_some_and(|(_, from)| from != self.xf_offset)
+        {
+            let (u, v) = self.xf_axes();
+            let a = if *h == PatternHandle::MoveX { u } else { v };
+            let at = self.pattern_center + self.xf_offset;
+            if let Some(q) = xf_release_snap(&data.sketch, at, INFERENCE_PX * self.world_per_px) {
+                self.xf_offset += a * (q - at).dot(a);
+            }
         }
         let out = match self.drag.take() {
             Some(DragState::Pending { entity, .. }) => {
@@ -13979,6 +14018,31 @@ mod tests {
             let shown = ed.pattern_value_labels(&d.sketch).into_iter().find(|x| x.0 == PatternHandle::MoveX).map(|x| x.2);
             assert_eq!(shown.is_some_and(|x| x.abs() > 1e-9), kept, "{travel} px released: {shown:?}");
             assert_eq!(ed.xf_offset.length() > 1e-9, kept, "{travel} px released: {:?}", ed.xf_offset);
+        }
+    }
+
+    #[test]
+    fn a_transform_arrow_drag_released_near_a_point_lands_on_it() {
+        // Live tf399-x-drag-4: 4.157 mm held, 4.957 after the release (the centre on the circle's old rim point);
+        // tf399-x-drag-10: 9.957 held and kept, 17 px from any point.
+        let r = 0.005;
+        for (k, lands) in [(-3.0, true), (12.0, false)] {
+            let (mut ed, mut d) = editor(Tool::Select);
+            let px = ed.world_per_px;
+            let travel = r / px + k;
+            let lands = lands.then_some(r);
+            let c = d.sketch.add_circle(v(0.02, 0.02), r);
+            ed.selection = vec![c];
+            ed.set_tool(Tool::Transform);
+            ed.apply_preselection(&mut d);
+            let head = ed.pattern_handles(&d.sketch).into_iter().find(|x| x.0 == PatternHandle::MoveX).unwrap().1;
+            ed.tool_down(&mut d, head, None, false, false);
+            for i in 1..=10 {
+                ed.tool_drag(&mut d, head + v(travel * f64::from(i) / 10.0, 0.0) * px);
+            }
+            ed.tool_up(&mut d, head + v(travel, 0.0) * px);
+            let want = lands.unwrap_or(travel * px);
+            assert!((ed.xf_offset.x - want).abs() < 0.6 * px && ed.xf_offset.y.abs() < 1e-12, "{travel} px: {:?}, want {want}", ed.xf_offset);
         }
     }
 
