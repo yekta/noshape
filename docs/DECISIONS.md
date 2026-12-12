@@ -282,3 +282,7 @@ each: date, ruling, reason. Newest at the bottom of its section. A ruling here w
 - 12-11 (lead; bool, Shell sliver 1211) A Shell whose removed face leaves only a sliver (72L-died, delete-gpf, fillet-hang) is an ERROR: live says "Could not shell part with selections." on all three (live/bool/shell-sliver-1211/LIVE.md).
 - 12-11 (lead; bool declines) Free-form face splitting (the "non-manifold result" OCCT declines) waits until live's time is measured on each case: worth multi-day work only where ours is ≥2× and ≥100 ms slower than live on a user action.
 - 12-12 (lead; skasm tx466/text-edit, live2 batches 1-13) Live remembers a dialog's last-used parameters per user (Text style, Fillet/Chamfer type, Hole type and size). Ours does the same, across sessions, through one shared mechanism. Seeds that open such a dialog start with a recorded reset to the defaults, so no take depends on an earlier one.
+- 12-12 (user, 18:05) Both Macs take real work, each through its one 6-job slot at nice 19 (rb.sh waits for it):
+  crate tests, T1s, clippy and non-gate builds go to ymini2 (psui, skasm) and ymini (core, bool), plus qa's macOS CLI
+  compat on each green (ymini). vibe2 keeps the land queue and bool's gates; vibex9 the watcher and Xvfb replays.
+  There is no "never idle" rule for the Macs; older Mac slot rulings are void.
