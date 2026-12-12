@@ -1,6 +1,6 @@
 {
  "scenario": "ev1211-hole-on-sketch-point-undo-redo",
- "recorded": "2026-12-12T06:20:49.685Z",
+ "recorded": "2026-12-12T17:07:05.518Z",
  "app": {
   "name": "live",
   "version": "web runtime 4c2d0459d25659e861f8",
@@ -12,12 +12,12 @@
   "recorder": "2026-11-14.2 d795b07b + live2 2026-12-08.10"
  },
  "live": {
-  "document": "644517511b64134f38edd2ae",
-  "workspace": "b3f761018dee07404eee9fb0",
-  "element": "8c6b3d517561037e31daa7a6",
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "96663039d748842f7c25efc6",
+  "element": "e204ae836295ee627b5c7d2f",
   "start": "hole-sketch",
-  "startElement": "b3ac1a8682017516d72643f4",
-  "runner": "live2 .nstate-uip-2.json"
+  "startElement": "97b215701d0fb30690204252",
+  "runner": "live2 .nstate-uip-4.json"
  },
  "start": {
   "focus": {
@@ -113,10 +113,10 @@
     }
    },
    "ok": true,
-   "ti": 29194,
-   "tmove": 29254,
+   "ti": 29654,
+   "tmove": 29715,
    "moves": 2,
-   "tdown": 30313,
+   "tdown": 30853,
    "at": [
     617,
     58
@@ -130,10 +130,10 @@
      "kind": "field",
      "tag": "div",
      "label": "Sketch points to place holes",
-     "dialog": "Ø 5 mm THRU | ⌵Ø 11.2 mm X 90°"
+     "dialog": "M5x0.80 ↧ 25 mm"
     },
     "dialog": {
-     "title": "Ø 5 mm THRU | ⌵Ø 11.2 mm X 90°",
+     "title": "M5x0.80 ↧ 25 mm",
      "titleState": "error",
      "kind": "feature",
      "tabs": [
@@ -147,7 +147,7 @@
       },
       {
        "label": "Simple",
-       "selected": false
+       "selected": true
       },
       {
        "label": "Counterbore",
@@ -155,7 +155,7 @@
       },
       {
        "label": "Countersink",
-       "selected": true
+       "selected": false
       }
      ],
      "fields": [
@@ -176,21 +176,48 @@
       {
        "label": "Hole type",
        "kind": "enum",
-       "text": "Drilled",
+       "text": "Tapped",
        "lookup": true,
        "state": "ok"
       },
       {
-       "label": "Drill size",
+       "label": "Tap type",
        "kind": "enum",
-       "text": "5",
+       "text": "Straight tap",
        "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Size",
+       "kind": "enum",
+       "text": "M5",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Pitch",
+       "kind": "enum",
+       "text": "0.80 mm (Coarse)",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Fastener fit",
+       "kind": "enum",
+       "text": "None",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Thread class",
+       "kind": "boolean",
+       "checked": false,
        "state": "ok"
       },
       {
        "label": "",
        "kind": "number",
-       "text": "5 mm",
+       "text": "4.2 mm",
        "focused": false,
        "state": "ok"
       },
@@ -203,7 +230,7 @@
       {
        "label": "Termination",
        "kind": "enum",
-       "text": "Through all",
+       "text": "Blind",
        "state": "ok"
       },
       {
@@ -215,14 +242,27 @@
       {
        "label": "",
        "kind": "number",
-       "text": "11.2 mm",
+       "text": "25 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "enum",
+       "text": "118 deg",
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "number",
+       "text": "7 mm",
        "focused": false,
        "state": "ok"
       },
       {
        "label": "",
        "kind": "number",
-       "text": "90 deg",
+       "text": "22.5",
        "focused": false,
        "state": "ok"
       }
@@ -232,7 +272,7 @@
     },
     "dialogs": [
      {
-      "title": "Ø 5 mm THRU | ⌵Ø 11.2 mm X 90°",
+      "title": "M5x0.80 ↧ 25 mm",
       "titleState": "error",
       "kind": "feature",
       "tabs": [
@@ -246,7 +286,7 @@
        },
        {
         "label": "Simple",
-        "selected": false
+        "selected": true
        },
        {
         "label": "Counterbore",
@@ -254,7 +294,7 @@
        },
        {
         "label": "Countersink",
-        "selected": true
+        "selected": false
        }
       ],
       "fields": [
@@ -275,21 +315,48 @@
        {
         "label": "Hole type",
         "kind": "enum",
-        "text": "Drilled",
+        "text": "Tapped",
         "lookup": true,
         "state": "ok"
        },
        {
-        "label": "Drill size",
+        "label": "Tap type",
         "kind": "enum",
-        "text": "5",
+        "text": "Straight tap",
         "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Size",
+        "kind": "enum",
+        "text": "M5",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Pitch",
+        "kind": "enum",
+        "text": "0.80 mm (Coarse)",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Fastener fit",
+        "kind": "enum",
+        "text": "None",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Thread class",
+        "kind": "boolean",
+        "checked": false,
         "state": "ok"
        },
        {
         "label": "",
         "kind": "number",
-        "text": "5 mm",
+        "text": "4.2 mm",
         "focused": false,
         "state": "ok"
        },
@@ -302,7 +369,7 @@
        {
         "label": "Termination",
         "kind": "enum",
-        "text": "Through all",
+        "text": "Blind",
         "state": "ok"
        },
        {
@@ -314,14 +381,27 @@
        {
         "label": "",
         "kind": "number",
-        "text": "11.2 mm",
+        "text": "25 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "enum",
+        "text": "118 deg",
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "number",
+        "text": "7 mm",
         "focused": false,
         "state": "ok"
        },
        {
         "label": "",
         "kind": "number",
-        "text": "90 deg",
+        "text": "22.5",
         "focused": false,
         "state": "ok"
        }
@@ -366,7 +446,7 @@
        "cls": ""
       },
       {
-       "name": "Ø 5 mm THRU | ⌵Ø 11.2 mm X 90°",
+       "name": "M5x0.80 ↧ 25 mm",
        "state": "error",
        "selected": true,
        "editing": true,
@@ -375,7 +455,7 @@
        "cls": "edited selected ns-list-item-error"
       }
      ],
-     "rollbackAfter": "Ø 5 mm THRU | ⌵Ø 11.2 mm X 90°"
+     "rollbackAfter": "M5x0.80 ↧ 25 mm"
     },
     "parts": [
      "Part 1"
@@ -417,8 +497,8 @@
     },
     "measure": null
    },
-   "t": 33484,
-   "te": 33485,
+   "t": 34457,
+   "te": 34458,
    "shot": "ev1211-hole-on-sketch-point-undo-redo-s01.png"
   },
   {
@@ -428,16 +508,16 @@
     "until": "dialog"
    },
    "ok": true,
-   "ti": 33823,
+   "ti": 34829,
    "state": {
     "focus": {
      "kind": "field",
      "tag": "div",
      "label": "Sketch points to place holes",
-     "dialog": "Ø 5 mm THRU | ⌵Ø 11.2 mm X 90°"
+     "dialog": "M5x0.80 ↧ 25 mm"
     },
     "dialog": {
-     "title": "Ø 5 mm THRU | ⌵Ø 11.2 mm X 90°",
+     "title": "M5x0.80 ↧ 25 mm",
      "titleState": "error",
      "kind": "feature",
      "tabs": [
@@ -451,7 +531,7 @@
       },
       {
        "label": "Simple",
-       "selected": false
+       "selected": true
       },
       {
        "label": "Counterbore",
@@ -459,7 +539,7 @@
       },
       {
        "label": "Countersink",
-       "selected": true
+       "selected": false
       }
      ],
      "fields": [
@@ -480,21 +560,48 @@
       {
        "label": "Hole type",
        "kind": "enum",
-       "text": "Drilled",
+       "text": "Tapped",
        "lookup": true,
        "state": "ok"
       },
       {
-       "label": "Drill size",
+       "label": "Tap type",
        "kind": "enum",
-       "text": "5",
+       "text": "Straight tap",
        "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Size",
+       "kind": "enum",
+       "text": "M5",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Pitch",
+       "kind": "enum",
+       "text": "0.80 mm (Coarse)",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Fastener fit",
+       "kind": "enum",
+       "text": "None",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Thread class",
+       "kind": "boolean",
+       "checked": false,
        "state": "ok"
       },
       {
        "label": "",
        "kind": "number",
-       "text": "5 mm",
+       "text": "4.2 mm",
        "focused": false,
        "state": "ok"
       },
@@ -507,7 +614,7 @@
       {
        "label": "Termination",
        "kind": "enum",
-       "text": "Through all",
+       "text": "Blind",
        "state": "ok"
       },
       {
@@ -519,14 +626,27 @@
       {
        "label": "",
        "kind": "number",
-       "text": "11.2 mm",
+       "text": "25 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "enum",
+       "text": "118 deg",
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "number",
+       "text": "7 mm",
        "focused": false,
        "state": "ok"
       },
       {
        "label": "",
        "kind": "number",
-       "text": "90 deg",
+       "text": "22.5",
        "focused": false,
        "state": "ok"
       }
@@ -536,7 +656,7 @@
     },
     "dialogs": [
      {
-      "title": "Ø 5 mm THRU | ⌵Ø 11.2 mm X 90°",
+      "title": "M5x0.80 ↧ 25 mm",
       "titleState": "error",
       "kind": "feature",
       "tabs": [
@@ -550,7 +670,7 @@
        },
        {
         "label": "Simple",
-        "selected": false
+        "selected": true
        },
        {
         "label": "Counterbore",
@@ -558,7 +678,7 @@
        },
        {
         "label": "Countersink",
-        "selected": true
+        "selected": false
        }
       ],
       "fields": [
@@ -579,21 +699,48 @@
        {
         "label": "Hole type",
         "kind": "enum",
-        "text": "Drilled",
+        "text": "Tapped",
         "lookup": true,
         "state": "ok"
        },
        {
-        "label": "Drill size",
+        "label": "Tap type",
         "kind": "enum",
-        "text": "5",
+        "text": "Straight tap",
         "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Size",
+        "kind": "enum",
+        "text": "M5",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Pitch",
+        "kind": "enum",
+        "text": "0.80 mm (Coarse)",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Fastener fit",
+        "kind": "enum",
+        "text": "None",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Thread class",
+        "kind": "boolean",
+        "checked": false,
         "state": "ok"
        },
        {
         "label": "",
         "kind": "number",
-        "text": "5 mm",
+        "text": "4.2 mm",
         "focused": false,
         "state": "ok"
        },
@@ -606,7 +753,7 @@
        {
         "label": "Termination",
         "kind": "enum",
-        "text": "Through all",
+        "text": "Blind",
         "state": "ok"
        },
        {
@@ -618,14 +765,27 @@
        {
         "label": "",
         "kind": "number",
-        "text": "11.2 mm",
+        "text": "25 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "enum",
+        "text": "118 deg",
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "number",
+        "text": "7 mm",
         "focused": false,
         "state": "ok"
        },
        {
         "label": "",
         "kind": "number",
-        "text": "90 deg",
+        "text": "22.5",
         "focused": false,
         "state": "ok"
        }
@@ -670,7 +830,7 @@
        "cls": ""
       },
       {
-       "name": "Ø 5 mm THRU | ⌵Ø 11.2 mm X 90°",
+       "name": "M5x0.80 ↧ 25 mm",
        "state": "error",
        "selected": true,
        "editing": true,
@@ -679,7 +839,7 @@
        "cls": "edited selected ns-list-item-error"
       }
      ],
-     "rollbackAfter": "Ø 5 mm THRU | ⌵Ø 11.2 mm X 90°"
+     "rollbackAfter": "M5x0.80 ↧ 25 mm"
     },
     "parts": [
      "Part 1"
@@ -721,8 +881,8 @@
     },
     "measure": null
    },
-   "t": 38215,
-   "te": 38215
+   "t": 39298,
+   "te": 39298
   },
   {
    "step": 3,
@@ -732,16 +892,16 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 38215,
+   "ti": 39298,
    "state": {
     "focus": {
      "kind": "field",
      "tag": "div",
      "label": "Sketch points to place holes",
-     "dialog": "Ø 5 mm THRU | ⌵Ø 11.2 mm X 90°"
+     "dialog": "M5x0.80 ↧ 25 mm"
     },
     "dialog": {
-     "title": "Ø 5 mm THRU | ⌵Ø 11.2 mm X 90°",
+     "title": "M5x0.80 ↧ 25 mm",
      "titleState": "error",
      "kind": "feature",
      "tabs": [
@@ -755,7 +915,7 @@
       },
       {
        "label": "Simple",
-       "selected": false
+       "selected": true
       },
       {
        "label": "Counterbore",
@@ -763,7 +923,7 @@
       },
       {
        "label": "Countersink",
-       "selected": true
+       "selected": false
       }
      ],
      "fields": [
@@ -784,21 +944,48 @@
       {
        "label": "Hole type",
        "kind": "enum",
-       "text": "Drilled",
+       "text": "Tapped",
        "lookup": true,
        "state": "ok"
       },
       {
-       "label": "Drill size",
+       "label": "Tap type",
        "kind": "enum",
-       "text": "5",
+       "text": "Straight tap",
        "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Size",
+       "kind": "enum",
+       "text": "M5",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Pitch",
+       "kind": "enum",
+       "text": "0.80 mm (Coarse)",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Fastener fit",
+       "kind": "enum",
+       "text": "None",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Thread class",
+       "kind": "boolean",
+       "checked": false,
        "state": "ok"
       },
       {
        "label": "",
        "kind": "number",
-       "text": "5 mm",
+       "text": "4.2 mm",
        "focused": false,
        "state": "ok"
       },
@@ -811,7 +998,7 @@
       {
        "label": "Termination",
        "kind": "enum",
-       "text": "Through all",
+       "text": "Blind",
        "state": "ok"
       },
       {
@@ -823,14 +1010,27 @@
       {
        "label": "",
        "kind": "number",
-       "text": "11.2 mm",
+       "text": "25 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "enum",
+       "text": "118 deg",
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "number",
+       "text": "7 mm",
        "focused": false,
        "state": "ok"
       },
       {
        "label": "",
        "kind": "number",
-       "text": "90 deg",
+       "text": "22.5",
        "focused": false,
        "state": "ok"
       }
@@ -840,7 +1040,7 @@
     },
     "dialogs": [
      {
-      "title": "Ø 5 mm THRU | ⌵Ø 11.2 mm X 90°",
+      "title": "M5x0.80 ↧ 25 mm",
       "titleState": "error",
       "kind": "feature",
       "tabs": [
@@ -854,7 +1054,7 @@
        },
        {
         "label": "Simple",
-        "selected": false
+        "selected": true
        },
        {
         "label": "Counterbore",
@@ -862,7 +1062,7 @@
        },
        {
         "label": "Countersink",
-        "selected": true
+        "selected": false
        }
       ],
       "fields": [
@@ -883,21 +1083,48 @@
        {
         "label": "Hole type",
         "kind": "enum",
-        "text": "Drilled",
+        "text": "Tapped",
         "lookup": true,
         "state": "ok"
        },
        {
-        "label": "Drill size",
+        "label": "Tap type",
         "kind": "enum",
-        "text": "5",
+        "text": "Straight tap",
         "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Size",
+        "kind": "enum",
+        "text": "M5",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Pitch",
+        "kind": "enum",
+        "text": "0.80 mm (Coarse)",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Fastener fit",
+        "kind": "enum",
+        "text": "None",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Thread class",
+        "kind": "boolean",
+        "checked": false,
         "state": "ok"
        },
        {
         "label": "",
         "kind": "number",
-        "text": "5 mm",
+        "text": "4.2 mm",
         "focused": false,
         "state": "ok"
        },
@@ -910,7 +1137,7 @@
        {
         "label": "Termination",
         "kind": "enum",
-        "text": "Through all",
+        "text": "Blind",
         "state": "ok"
        },
        {
@@ -922,14 +1149,27 @@
        {
         "label": "",
         "kind": "number",
-        "text": "11.2 mm",
+        "text": "25 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "enum",
+        "text": "118 deg",
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "number",
+        "text": "7 mm",
         "focused": false,
         "state": "ok"
        },
        {
         "label": "",
         "kind": "number",
-        "text": "90 deg",
+        "text": "22.5",
         "focused": false,
         "state": "ok"
        }
@@ -974,7 +1214,7 @@
        "cls": ""
       },
       {
-       "name": "Ø 5 mm THRU | ⌵Ø 11.2 mm X 90°",
+       "name": "M5x0.80 ↧ 25 mm",
        "state": "error",
        "selected": true,
        "editing": true,
@@ -983,7 +1223,7 @@
        "cls": "edited selected ns-list-item-error"
       }
      ],
-     "rollbackAfter": "Ø 5 mm THRU | ⌵Ø 11.2 mm X 90°"
+     "rollbackAfter": "M5x0.80 ↧ 25 mm"
     },
     "parts": [
      "Part 1"
@@ -1025,8 +1265,8 @@
     },
     "measure": null
    },
-   "t": 41279,
-   "te": 41279
+   "t": 42375,
+   "te": 42375
   },
   {
    "step": 4,
@@ -1037,10 +1277,10 @@
     }
    },
    "ok": true,
-   "ti": 41279,
-   "tmove": 41334,
+   "ti": 42375,
+   "tmove": 42439,
    "moves": 2,
-   "tdown": 42279,
+   "tdown": 43216,
    "at": [
     408,
     121
@@ -1054,7 +1294,7 @@
      "kind": "none"
     },
     "dialog": {
-     "title": "Ø 5 mm THRU | ⌵Ø 11.2 mm X 90°",
+     "title": "M5x0.80 ↧ 25 mm",
      "titleState": "error",
      "kind": "feature",
      "tabs": [
@@ -1068,7 +1308,7 @@
       },
       {
        "label": "Simple",
-       "selected": false
+       "selected": true
       },
       {
        "label": "Counterbore",
@@ -1076,7 +1316,7 @@
       },
       {
        "label": "Countersink",
-       "selected": true
+       "selected": false
       }
      ],
      "fields": [
@@ -1097,21 +1337,48 @@
       {
        "label": "Hole type",
        "kind": "enum",
-       "text": "Drilled",
+       "text": "Tapped",
        "lookup": true,
        "state": "ok"
       },
       {
-       "label": "Drill size",
+       "label": "Tap type",
        "kind": "enum",
-       "text": "5",
+       "text": "Straight tap",
        "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Size",
+       "kind": "enum",
+       "text": "M5",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Pitch",
+       "kind": "enum",
+       "text": "0.80 mm (Coarse)",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Fastener fit",
+       "kind": "enum",
+       "text": "None",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Thread class",
+       "kind": "boolean",
+       "checked": false,
        "state": "ok"
       },
       {
        "label": "",
        "kind": "number",
-       "text": "5 mm",
+       "text": "4.2 mm",
        "focused": false,
        "state": "ok"
       },
@@ -1124,7 +1391,7 @@
       {
        "label": "Termination",
        "kind": "enum",
-       "text": "Through all",
+       "text": "Blind",
        "state": "ok"
       },
       {
@@ -1136,14 +1403,27 @@
       {
        "label": "",
        "kind": "number",
-       "text": "11.2 mm",
+       "text": "25 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "enum",
+       "text": "118 deg",
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "number",
+       "text": "7 mm",
        "focused": false,
        "state": "ok"
       },
       {
        "label": "",
        "kind": "number",
-       "text": "90 deg",
+       "text": "22.5",
        "focused": false,
        "state": "ok"
       }
@@ -1153,7 +1433,7 @@
     },
     "dialogs": [
      {
-      "title": "Ø 5 mm THRU | ⌵Ø 11.2 mm X 90°",
+      "title": "M5x0.80 ↧ 25 mm",
       "titleState": "error",
       "kind": "feature",
       "tabs": [
@@ -1167,7 +1447,7 @@
        },
        {
         "label": "Simple",
-        "selected": false
+        "selected": true
        },
        {
         "label": "Counterbore",
@@ -1175,7 +1455,7 @@
        },
        {
         "label": "Countersink",
-        "selected": true
+        "selected": false
        }
       ],
       "fields": [
@@ -1196,21 +1476,48 @@
        {
         "label": "Hole type",
         "kind": "enum",
-        "text": "Drilled",
+        "text": "Tapped",
         "lookup": true,
         "state": "ok"
        },
        {
-        "label": "Drill size",
+        "label": "Tap type",
         "kind": "enum",
-        "text": "5",
+        "text": "Straight tap",
         "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Size",
+        "kind": "enum",
+        "text": "M5",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Pitch",
+        "kind": "enum",
+        "text": "0.80 mm (Coarse)",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Fastener fit",
+        "kind": "enum",
+        "text": "None",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Thread class",
+        "kind": "boolean",
+        "checked": false,
         "state": "ok"
        },
        {
         "label": "",
         "kind": "number",
-        "text": "5 mm",
+        "text": "4.2 mm",
         "focused": false,
         "state": "ok"
        },
@@ -1223,7 +1530,7 @@
        {
         "label": "Termination",
         "kind": "enum",
-        "text": "Through all",
+        "text": "Blind",
         "state": "ok"
        },
        {
@@ -1235,14 +1542,27 @@
        {
         "label": "",
         "kind": "number",
-        "text": "11.2 mm",
+        "text": "25 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "enum",
+        "text": "118 deg",
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "number",
+        "text": "7 mm",
         "focused": false,
         "state": "ok"
        },
        {
         "label": "",
         "kind": "number",
-        "text": "90 deg",
+        "text": "22.5",
         "focused": false,
         "state": "ok"
        }
@@ -1287,7 +1607,7 @@
        "cls": ""
       },
       {
-       "name": "Ø 5 mm THRU | ⌵Ø 11.2 mm X 90°",
+       "name": "M5x0.80 ↧ 25 mm",
        "state": "error",
        "selected": true,
        "editing": true,
@@ -1296,7 +1616,7 @@
        "cls": "edited selected ns-list-item-error"
       }
      ],
-     "rollbackAfter": "Ø 5 mm THRU | ⌵Ø 11.2 mm X 90°"
+     "rollbackAfter": "M5x0.80 ↧ 25 mm"
     },
     "parts": [
      "Part 1"
@@ -1338,8 +1658,8 @@
     },
     "measure": null
    },
-   "t": 45014,
-   "te": 45014,
+   "t": 45961,
+   "te": 45961,
    "shot": "ev1211-hole-on-sketch-point-undo-redo-s04.png"
   },
   {
@@ -1349,13 +1669,13 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 45300,
+   "ti": 46246,
    "state": {
     "focus": {
      "kind": "none"
     },
     "dialog": {
-     "title": "Ø 5 mm THRU | ⌵Ø 11.2 mm X 90°",
+     "title": "M5x0.80 ↧ 25 mm",
      "titleState": "error",
      "kind": "feature",
      "tabs": [
@@ -1369,7 +1689,7 @@
       },
       {
        "label": "Simple",
-       "selected": false
+       "selected": true
       },
       {
        "label": "Counterbore",
@@ -1377,7 +1697,7 @@
       },
       {
        "label": "Countersink",
-       "selected": true
+       "selected": false
       }
      ],
      "fields": [
@@ -1398,21 +1718,48 @@
       {
        "label": "Hole type",
        "kind": "enum",
-       "text": "Drilled",
+       "text": "Tapped",
        "lookup": true,
        "state": "ok"
       },
       {
-       "label": "Drill size",
+       "label": "Tap type",
        "kind": "enum",
-       "text": "5",
+       "text": "Straight tap",
        "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Size",
+       "kind": "enum",
+       "text": "M5",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Pitch",
+       "kind": "enum",
+       "text": "0.80 mm (Coarse)",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Fastener fit",
+       "kind": "enum",
+       "text": "None",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Thread class",
+       "kind": "boolean",
+       "checked": false,
        "state": "ok"
       },
       {
        "label": "",
        "kind": "number",
-       "text": "5 mm",
+       "text": "4.2 mm",
        "focused": false,
        "state": "ok"
       },
@@ -1425,7 +1772,7 @@
       {
        "label": "Termination",
        "kind": "enum",
-       "text": "Through all",
+       "text": "Blind",
        "state": "ok"
       },
       {
@@ -1437,14 +1784,27 @@
       {
        "label": "",
        "kind": "number",
-       "text": "11.2 mm",
+       "text": "25 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "enum",
+       "text": "118 deg",
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "number",
+       "text": "7 mm",
        "focused": false,
        "state": "ok"
       },
       {
        "label": "",
        "kind": "number",
-       "text": "90 deg",
+       "text": "22.5",
        "focused": false,
        "state": "ok"
       }
@@ -1454,7 +1814,7 @@
     },
     "dialogs": [
      {
-      "title": "Ø 5 mm THRU | ⌵Ø 11.2 mm X 90°",
+      "title": "M5x0.80 ↧ 25 mm",
       "titleState": "error",
       "kind": "feature",
       "tabs": [
@@ -1468,7 +1828,7 @@
        },
        {
         "label": "Simple",
-        "selected": false
+        "selected": true
        },
        {
         "label": "Counterbore",
@@ -1476,7 +1836,7 @@
        },
        {
         "label": "Countersink",
-        "selected": true
+        "selected": false
        }
       ],
       "fields": [
@@ -1497,21 +1857,48 @@
        {
         "label": "Hole type",
         "kind": "enum",
-        "text": "Drilled",
+        "text": "Tapped",
         "lookup": true,
         "state": "ok"
        },
        {
-        "label": "Drill size",
+        "label": "Tap type",
         "kind": "enum",
-        "text": "5",
+        "text": "Straight tap",
         "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Size",
+        "kind": "enum",
+        "text": "M5",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Pitch",
+        "kind": "enum",
+        "text": "0.80 mm (Coarse)",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Fastener fit",
+        "kind": "enum",
+        "text": "None",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Thread class",
+        "kind": "boolean",
+        "checked": false,
         "state": "ok"
        },
        {
         "label": "",
         "kind": "number",
-        "text": "5 mm",
+        "text": "4.2 mm",
         "focused": false,
         "state": "ok"
        },
@@ -1524,7 +1911,7 @@
        {
         "label": "Termination",
         "kind": "enum",
-        "text": "Through all",
+        "text": "Blind",
         "state": "ok"
        },
        {
@@ -1536,14 +1923,27 @@
        {
         "label": "",
         "kind": "number",
-        "text": "11.2 mm",
+        "text": "25 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "enum",
+        "text": "118 deg",
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "number",
+        "text": "7 mm",
         "focused": false,
         "state": "ok"
        },
        {
         "label": "",
         "kind": "number",
-        "text": "90 deg",
+        "text": "22.5",
         "focused": false,
         "state": "ok"
        }
@@ -1588,7 +1988,7 @@
        "cls": ""
       },
       {
-       "name": "Ø 5 mm THRU | ⌵Ø 11.2 mm X 90°",
+       "name": "M5x0.80 ↧ 25 mm",
        "state": "error",
        "selected": true,
        "editing": true,
@@ -1597,7 +1997,7 @@
        "cls": "edited selected ns-list-item-error"
       }
      ],
-     "rollbackAfter": "Ø 5 mm THRU | ⌵Ø 11.2 mm X 90°"
+     "rollbackAfter": "M5x0.80 ↧ 25 mm"
     },
     "parts": [
      "Part 1"
@@ -1639,8 +2039,8 @@
     },
     "measure": null
    },
-   "t": 49720,
-   "te": 49720
+   "t": 50691,
+   "te": 50691
   },
   {
    "step": 6,
@@ -1650,13 +2050,13 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 49720,
+   "ti": 50691,
    "state": {
     "focus": {
      "kind": "none"
     },
     "dialog": {
-     "title": "Ø 5 mm THRU | ⌵Ø 11.2 mm X 90°",
+     "title": "M5x0.80 ↧ 25 mm",
      "titleState": "error",
      "kind": "feature",
      "tabs": [
@@ -1670,7 +2070,7 @@
       },
       {
        "label": "Simple",
-       "selected": false
+       "selected": true
       },
       {
        "label": "Counterbore",
@@ -1678,7 +2078,7 @@
       },
       {
        "label": "Countersink",
-       "selected": true
+       "selected": false
       }
      ],
      "fields": [
@@ -1699,21 +2099,48 @@
       {
        "label": "Hole type",
        "kind": "enum",
-       "text": "Drilled",
+       "text": "Tapped",
        "lookup": true,
        "state": "ok"
       },
       {
-       "label": "Drill size",
+       "label": "Tap type",
        "kind": "enum",
-       "text": "5",
+       "text": "Straight tap",
        "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Size",
+       "kind": "enum",
+       "text": "M5",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Pitch",
+       "kind": "enum",
+       "text": "0.80 mm (Coarse)",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Fastener fit",
+       "kind": "enum",
+       "text": "None",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Thread class",
+       "kind": "boolean",
+       "checked": false,
        "state": "ok"
       },
       {
        "label": "",
        "kind": "number",
-       "text": "5 mm",
+       "text": "4.2 mm",
        "focused": false,
        "state": "ok"
       },
@@ -1726,7 +2153,7 @@
       {
        "label": "Termination",
        "kind": "enum",
-       "text": "Through all",
+       "text": "Blind",
        "state": "ok"
       },
       {
@@ -1738,14 +2165,27 @@
       {
        "label": "",
        "kind": "number",
-       "text": "11.2 mm",
+       "text": "25 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "enum",
+       "text": "118 deg",
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "number",
+       "text": "7 mm",
        "focused": false,
        "state": "ok"
       },
       {
        "label": "",
        "kind": "number",
-       "text": "90 deg",
+       "text": "22.5",
        "focused": false,
        "state": "ok"
       }
@@ -1755,7 +2195,7 @@
     },
     "dialogs": [
      {
-      "title": "Ø 5 mm THRU | ⌵Ø 11.2 mm X 90°",
+      "title": "M5x0.80 ↧ 25 mm",
       "titleState": "error",
       "kind": "feature",
       "tabs": [
@@ -1769,7 +2209,7 @@
        },
        {
         "label": "Simple",
-        "selected": false
+        "selected": true
        },
        {
         "label": "Counterbore",
@@ -1777,7 +2217,7 @@
        },
        {
         "label": "Countersink",
-        "selected": true
+        "selected": false
        }
       ],
       "fields": [
@@ -1798,21 +2238,48 @@
        {
         "label": "Hole type",
         "kind": "enum",
-        "text": "Drilled",
+        "text": "Tapped",
         "lookup": true,
         "state": "ok"
        },
        {
-        "label": "Drill size",
+        "label": "Tap type",
         "kind": "enum",
-        "text": "5",
+        "text": "Straight tap",
         "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Size",
+        "kind": "enum",
+        "text": "M5",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Pitch",
+        "kind": "enum",
+        "text": "0.80 mm (Coarse)",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Fastener fit",
+        "kind": "enum",
+        "text": "None",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Thread class",
+        "kind": "boolean",
+        "checked": false,
         "state": "ok"
        },
        {
         "label": "",
         "kind": "number",
-        "text": "5 mm",
+        "text": "4.2 mm",
         "focused": false,
         "state": "ok"
        },
@@ -1825,7 +2292,7 @@
        {
         "label": "Termination",
         "kind": "enum",
-        "text": "Through all",
+        "text": "Blind",
         "state": "ok"
        },
        {
@@ -1837,14 +2304,27 @@
        {
         "label": "",
         "kind": "number",
-        "text": "11.2 mm",
+        "text": "25 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "enum",
+        "text": "118 deg",
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "number",
+        "text": "7 mm",
         "focused": false,
         "state": "ok"
        },
        {
         "label": "",
         "kind": "number",
-        "text": "90 deg",
+        "text": "22.5",
         "focused": false,
         "state": "ok"
        }
@@ -1889,7 +2369,7 @@
        "cls": ""
       },
       {
-       "name": "Ø 5 mm THRU | ⌵Ø 11.2 mm X 90°",
+       "name": "M5x0.80 ↧ 25 mm",
        "state": "error",
        "selected": true,
        "editing": true,
@@ -1898,7 +2378,7 @@
        "cls": "edited selected ns-list-item-error"
       }
      ],
-     "rollbackAfter": "Ø 5 mm THRU | ⌵Ø 11.2 mm X 90°"
+     "rollbackAfter": "M5x0.80 ↧ 25 mm"
     },
     "parts": [
      "Part 1"
@@ -1940,8 +2420,8 @@
     },
     "measure": null
    },
-   "t": 52362,
-   "te": 52362
+   "t": 53306,
+   "te": 53306
   },
   {
    "step": 7,
@@ -1952,16 +2432,16 @@
     }
    },
    "ok": true,
-   "ti": 52362,
-   "tmove": 52420,
+   "ti": 53306,
+   "tmove": 53362,
    "moves": 2,
-   "tdown": 52955,
+   "tdown": 53923,
    "at": [
-    273,
+    274,
     149
    ],
    "atExact": [
-    272.8671875,
+    273.71875,
     149
    ],
    "state": {
@@ -1969,7 +2449,7 @@
      "kind": "none"
     },
     "dialog": {
-     "title": "Ø 5 mm THRU",
+     "title": "M5x0.80 ↧ 25 mm",
      "titleState": "error",
      "kind": "feature",
      "tabs": [
@@ -2012,21 +2492,48 @@
       {
        "label": "Hole type",
        "kind": "enum",
-       "text": "Drilled",
+       "text": "Tapped",
        "lookup": true,
        "state": "ok"
       },
       {
-       "label": "Drill size",
+       "label": "Tap type",
        "kind": "enum",
-       "text": "5",
+       "text": "Straight tap",
        "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Size",
+       "kind": "enum",
+       "text": "M5",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Pitch",
+       "kind": "enum",
+       "text": "0.80 mm (Coarse)",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Fastener fit",
+       "kind": "enum",
+       "text": "None",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Thread class",
+       "kind": "boolean",
+       "checked": false,
        "state": "ok"
       },
       {
        "label": "",
        "kind": "number",
-       "text": "5 mm",
+       "text": "4.2 mm",
        "focused": false,
        "state": "ok"
       },
@@ -2039,7 +2546,7 @@
       {
        "label": "Termination",
        "kind": "enum",
-       "text": "Through all",
+       "text": "Blind",
        "state": "ok"
       },
       {
@@ -2047,14 +2554,41 @@
        "kind": "toggle",
        "checked": false,
        "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "number",
+       "text": "25 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "enum",
+       "text": "118 deg",
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "number",
+       "text": "7 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "number",
+       "text": "22.5",
+       "focused": false,
+       "state": "ok"
       }
      ],
      "error": null,
-     "ok": "enabled"
+     "ok": "disabled"
     },
     "dialogs": [
      {
-      "title": "Ø 5 mm THRU",
+      "title": "M5x0.80 ↧ 25 mm",
       "titleState": "error",
       "kind": "feature",
       "tabs": [
@@ -2097,21 +2631,48 @@
        {
         "label": "Hole type",
         "kind": "enum",
-        "text": "Drilled",
+        "text": "Tapped",
         "lookup": true,
         "state": "ok"
        },
        {
-        "label": "Drill size",
+        "label": "Tap type",
         "kind": "enum",
-        "text": "5",
+        "text": "Straight tap",
         "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Size",
+        "kind": "enum",
+        "text": "M5",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Pitch",
+        "kind": "enum",
+        "text": "0.80 mm (Coarse)",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Fastener fit",
+        "kind": "enum",
+        "text": "None",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Thread class",
+        "kind": "boolean",
+        "checked": false,
         "state": "ok"
        },
        {
         "label": "",
         "kind": "number",
-        "text": "5 mm",
+        "text": "4.2 mm",
         "focused": false,
         "state": "ok"
        },
@@ -2124,7 +2685,7 @@
        {
         "label": "Termination",
         "kind": "enum",
-        "text": "Through all",
+        "text": "Blind",
         "state": "ok"
        },
        {
@@ -2132,10 +2693,37 @@
         "kind": "toggle",
         "checked": false,
         "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "number",
+        "text": "25 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "enum",
+        "text": "118 deg",
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "number",
+        "text": "7 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "number",
+        "text": "22.5",
+        "focused": false,
+        "state": "ok"
        }
       ],
       "error": null,
-      "ok": "enabled"
+      "ok": "disabled"
      }
     ],
     "panels": null,
@@ -2174,7 +2762,7 @@
        "cls": ""
       },
       {
-       "name": "Ø 5 mm THRU",
+       "name": "M5x0.80 ↧ 25 mm",
        "state": "error",
        "selected": true,
        "editing": true,
@@ -2183,14 +2771,14 @@
        "cls": "edited selected ns-list-item-error"
       }
      ],
-     "rollbackAfter": "Ø 5 mm THRU"
+     "rollbackAfter": "M5x0.80 ↧ 25 mm"
     },
     "parts": [
      "Part 1"
     ],
     "partsHeading": "Parts (1)",
     "undo": {
-     "undo": true,
+     "undo": false,
      "redo": false
     },
     "message": null,
@@ -2225,8 +2813,8 @@
     },
     "measure": null
    },
-   "t": 55713,
-   "te": 55713,
+   "t": 56672,
+   "te": 56672,
    "shot": "ev1211-hole-on-sketch-point-undo-redo-s07.png"
   },
   {
@@ -2236,13 +2824,13 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 56026,
+   "ti": 57009,
    "state": {
     "focus": {
      "kind": "none"
     },
     "dialog": {
-     "title": "Ø 5 mm THRU",
+     "title": "M5x0.80 ↧ 25 mm",
      "titleState": "error",
      "kind": "feature",
      "tabs": [
@@ -2285,21 +2873,48 @@
       {
        "label": "Hole type",
        "kind": "enum",
-       "text": "Drilled",
+       "text": "Tapped",
        "lookup": true,
        "state": "ok"
       },
       {
-       "label": "Drill size",
+       "label": "Tap type",
        "kind": "enum",
-       "text": "5",
+       "text": "Straight tap",
        "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Size",
+       "kind": "enum",
+       "text": "M5",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Pitch",
+       "kind": "enum",
+       "text": "0.80 mm (Coarse)",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Fastener fit",
+       "kind": "enum",
+       "text": "None",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Thread class",
+       "kind": "boolean",
+       "checked": false,
        "state": "ok"
       },
       {
        "label": "",
        "kind": "number",
-       "text": "5 mm",
+       "text": "4.2 mm",
        "focused": false,
        "state": "ok"
       },
@@ -2312,7 +2927,7 @@
       {
        "label": "Termination",
        "kind": "enum",
-       "text": "Through all",
+       "text": "Blind",
        "state": "ok"
       },
       {
@@ -2320,14 +2935,41 @@
        "kind": "toggle",
        "checked": false,
        "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "number",
+       "text": "25 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "enum",
+       "text": "118 deg",
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "number",
+       "text": "7 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "number",
+       "text": "22.5",
+       "focused": false,
+       "state": "ok"
       }
      ],
      "error": null,
-     "ok": "enabled"
+     "ok": "disabled"
     },
     "dialogs": [
      {
-      "title": "Ø 5 mm THRU",
+      "title": "M5x0.80 ↧ 25 mm",
       "titleState": "error",
       "kind": "feature",
       "tabs": [
@@ -2370,21 +3012,48 @@
        {
         "label": "Hole type",
         "kind": "enum",
-        "text": "Drilled",
+        "text": "Tapped",
         "lookup": true,
         "state": "ok"
        },
        {
-        "label": "Drill size",
+        "label": "Tap type",
         "kind": "enum",
-        "text": "5",
+        "text": "Straight tap",
         "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Size",
+        "kind": "enum",
+        "text": "M5",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Pitch",
+        "kind": "enum",
+        "text": "0.80 mm (Coarse)",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Fastener fit",
+        "kind": "enum",
+        "text": "None",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Thread class",
+        "kind": "boolean",
+        "checked": false,
         "state": "ok"
        },
        {
         "label": "",
         "kind": "number",
-        "text": "5 mm",
+        "text": "4.2 mm",
         "focused": false,
         "state": "ok"
        },
@@ -2397,7 +3066,7 @@
        {
         "label": "Termination",
         "kind": "enum",
-        "text": "Through all",
+        "text": "Blind",
         "state": "ok"
        },
        {
@@ -2405,10 +3074,37 @@
         "kind": "toggle",
         "checked": false,
         "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "number",
+        "text": "25 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "enum",
+        "text": "118 deg",
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "number",
+        "text": "7 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "number",
+        "text": "22.5",
+        "focused": false,
+        "state": "ok"
        }
       ],
       "error": null,
-      "ok": "enabled"
+      "ok": "disabled"
      }
     ],
     "panels": null,
@@ -2447,7 +3143,7 @@
        "cls": ""
       },
       {
-       "name": "Ø 5 mm THRU",
+       "name": "M5x0.80 ↧ 25 mm",
        "state": "error",
        "selected": true,
        "editing": true,
@@ -2456,14 +3152,14 @@
        "cls": "edited selected ns-list-item-error"
       }
      ],
-     "rollbackAfter": "Ø 5 mm THRU"
+     "rollbackAfter": "M5x0.80 ↧ 25 mm"
     },
     "parts": [
      "Part 1"
     ],
     "partsHeading": "Parts (1)",
     "undo": {
-     "undo": true,
+     "undo": false,
      "redo": false
     },
     "message": null,
@@ -2498,8 +3194,8 @@
     },
     "measure": null
    },
-   "t": 60512,
-   "te": 60512
+   "t": 61482,
+   "te": 61482
   },
   {
    "step": 9,
@@ -2509,13 +3205,13 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 60512,
+   "ti": 61482,
    "state": {
     "focus": {
      "kind": "none"
     },
     "dialog": {
-     "title": "Ø 5 mm THRU",
+     "title": "M5x0.80 ↧ 25 mm",
      "titleState": "error",
      "kind": "feature",
      "tabs": [
@@ -2558,21 +3254,48 @@
       {
        "label": "Hole type",
        "kind": "enum",
-       "text": "Drilled",
+       "text": "Tapped",
        "lookup": true,
        "state": "ok"
       },
       {
-       "label": "Drill size",
+       "label": "Tap type",
        "kind": "enum",
-       "text": "5",
+       "text": "Straight tap",
        "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Size",
+       "kind": "enum",
+       "text": "M5",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Pitch",
+       "kind": "enum",
+       "text": "0.80 mm (Coarse)",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Fastener fit",
+       "kind": "enum",
+       "text": "None",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Thread class",
+       "kind": "boolean",
+       "checked": false,
        "state": "ok"
       },
       {
        "label": "",
        "kind": "number",
-       "text": "5 mm",
+       "text": "4.2 mm",
        "focused": false,
        "state": "ok"
       },
@@ -2585,7 +3308,7 @@
       {
        "label": "Termination",
        "kind": "enum",
-       "text": "Through all",
+       "text": "Blind",
        "state": "ok"
       },
       {
@@ -2593,14 +3316,41 @@
        "kind": "toggle",
        "checked": false,
        "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "number",
+       "text": "25 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "enum",
+       "text": "118 deg",
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "number",
+       "text": "7 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "number",
+       "text": "22.5",
+       "focused": false,
+       "state": "ok"
       }
      ],
      "error": null,
-     "ok": "enabled"
+     "ok": "disabled"
     },
     "dialogs": [
      {
-      "title": "Ø 5 mm THRU",
+      "title": "M5x0.80 ↧ 25 mm",
       "titleState": "error",
       "kind": "feature",
       "tabs": [
@@ -2643,21 +3393,48 @@
        {
         "label": "Hole type",
         "kind": "enum",
-        "text": "Drilled",
+        "text": "Tapped",
         "lookup": true,
         "state": "ok"
        },
        {
-        "label": "Drill size",
+        "label": "Tap type",
         "kind": "enum",
-        "text": "5",
+        "text": "Straight tap",
         "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Size",
+        "kind": "enum",
+        "text": "M5",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Pitch",
+        "kind": "enum",
+        "text": "0.80 mm (Coarse)",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Fastener fit",
+        "kind": "enum",
+        "text": "None",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Thread class",
+        "kind": "boolean",
+        "checked": false,
         "state": "ok"
        },
        {
         "label": "",
         "kind": "number",
-        "text": "5 mm",
+        "text": "4.2 mm",
         "focused": false,
         "state": "ok"
        },
@@ -2670,7 +3447,7 @@
        {
         "label": "Termination",
         "kind": "enum",
-        "text": "Through all",
+        "text": "Blind",
         "state": "ok"
        },
        {
@@ -2678,10 +3455,37 @@
         "kind": "toggle",
         "checked": false,
         "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "number",
+        "text": "25 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "enum",
+        "text": "118 deg",
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "number",
+        "text": "7 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "number",
+        "text": "22.5",
+        "focused": false,
+        "state": "ok"
        }
       ],
       "error": null,
-      "ok": "enabled"
+      "ok": "disabled"
      }
     ],
     "panels": null,
@@ -2720,7 +3524,7 @@
        "cls": ""
       },
       {
-       "name": "Ø 5 mm THRU",
+       "name": "M5x0.80 ↧ 25 mm",
        "state": "error",
        "selected": true,
        "editing": true,
@@ -2729,14 +3533,14 @@
        "cls": "edited selected ns-list-item-error"
       }
      ],
-     "rollbackAfter": "Ø 5 mm THRU"
+     "rollbackAfter": "M5x0.80 ↧ 25 mm"
     },
     "parts": [
      "Part 1"
     ],
     "partsHeading": "Parts (1)",
     "undo": {
-     "undo": true,
+     "undo": false,
      "redo": false
     },
     "message": null,
@@ -2771,8 +3575,8 @@
     },
     "measure": null
    },
-   "t": 63071,
-   "te": 63071
+   "t": 64093,
+   "te": 64093
   },
   {
    "step": 10,
@@ -2784,10 +3588,10 @@
     }
    },
    "ok": true,
-   "ti": 63071,
-   "tmove": 63147,
+   "ti": 64093,
+   "tmove": 64166,
    "moves": 4,
-   "tdown": 63960,
+   "tdown": 65152,
    "at": [
     400,
     243
@@ -2801,7 +3605,7 @@
      "kind": "none"
     },
     "dialog": {
-     "title": "Ø 5 mm THRU",
+     "title": "Ø 5 mm ↧ 25 mm",
      "titleState": "error",
      "kind": "feature",
      "tabs": [
@@ -2871,13 +3675,26 @@
       {
        "label": "Termination",
        "kind": "enum",
-       "text": "Through all",
+       "text": "Blind",
        "state": "ok"
       },
       {
        "label": "icon:svg-icon-flip-direction-opposite",
        "kind": "toggle",
        "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "number",
+       "text": "25 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "enum",
+       "text": "118 deg",
        "state": "ok"
       }
      ],
@@ -2886,7 +3703,7 @@
     },
     "dialogs": [
      {
-      "title": "Ø 5 mm THRU",
+      "title": "Ø 5 mm ↧ 25 mm",
       "titleState": "error",
       "kind": "feature",
       "tabs": [
@@ -2956,13 +3773,26 @@
        {
         "label": "Termination",
         "kind": "enum",
-        "text": "Through all",
+        "text": "Blind",
         "state": "ok"
        },
        {
         "label": "icon:svg-icon-flip-direction-opposite",
         "kind": "toggle",
         "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "number",
+        "text": "25 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "enum",
+        "text": "118 deg",
         "state": "ok"
        }
       ],
@@ -3006,7 +3836,7 @@
        "cls": ""
       },
       {
-       "name": "Ø 5 mm THRU",
+       "name": "Ø 5 mm ↧ 25 mm",
        "state": "error",
        "selected": true,
        "editing": true,
@@ -3015,7 +3845,7 @@
        "cls": "edited selected ns-list-item-error"
       }
      ],
-     "rollbackAfter": "Ø 5 mm THRU"
+     "rollbackAfter": "Ø 5 mm ↧ 25 mm"
     },
     "parts": [
      "Part 1"
@@ -3057,8 +3887,8 @@
     },
     "measure": null
    },
-   "t": 67440,
-   "te": 67440,
+   "t": 68718,
+   "te": 68718,
    "shot": "ev1211-hole-on-sketch-point-undo-redo-s10.png"
   },
   {
@@ -3068,13 +3898,13 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 67718,
+   "ti": 69007,
    "state": {
     "focus": {
      "kind": "none"
     },
     "dialog": {
-     "title": "Ø 5 mm THRU",
+     "title": "Ø 5 mm ↧ 25 mm",
      "titleState": "error",
      "kind": "feature",
      "tabs": [
@@ -3144,13 +3974,26 @@
       {
        "label": "Termination",
        "kind": "enum",
-       "text": "Through all",
+       "text": "Blind",
        "state": "ok"
       },
       {
        "label": "icon:svg-icon-flip-direction-opposite",
        "kind": "toggle",
        "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "number",
+       "text": "25 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "enum",
+       "text": "118 deg",
        "state": "ok"
       }
      ],
@@ -3159,7 +4002,7 @@
     },
     "dialogs": [
      {
-      "title": "Ø 5 mm THRU",
+      "title": "Ø 5 mm ↧ 25 mm",
       "titleState": "error",
       "kind": "feature",
       "tabs": [
@@ -3229,13 +4072,26 @@
        {
         "label": "Termination",
         "kind": "enum",
-        "text": "Through all",
+        "text": "Blind",
         "state": "ok"
        },
        {
         "label": "icon:svg-icon-flip-direction-opposite",
         "kind": "toggle",
         "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "number",
+        "text": "25 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "enum",
+        "text": "118 deg",
         "state": "ok"
        }
       ],
@@ -3279,7 +4135,7 @@
        "cls": ""
       },
       {
-       "name": "Ø 5 mm THRU",
+       "name": "Ø 5 mm ↧ 25 mm",
        "state": "error",
        "selected": true,
        "editing": true,
@@ -3288,7 +4144,7 @@
        "cls": "edited selected ns-list-item-error"
       }
      ],
-     "rollbackAfter": "Ø 5 mm THRU"
+     "rollbackAfter": "Ø 5 mm ↧ 25 mm"
     },
     "parts": [
      "Part 1"
@@ -3330,8 +4186,8 @@
     },
     "measure": null
    },
-   "t": 72144,
-   "te": 72144
+   "t": 73436,
+   "te": 73436
   },
   {
    "step": 12,
@@ -3341,13 +4197,13 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 72144,
+   "ti": 73436,
    "state": {
     "focus": {
      "kind": "none"
     },
     "dialog": {
-     "title": "Ø 5 mm THRU",
+     "title": "Ø 5 mm ↧ 25 mm",
      "titleState": "error",
      "kind": "feature",
      "tabs": [
@@ -3417,13 +4273,26 @@
       {
        "label": "Termination",
        "kind": "enum",
-       "text": "Through all",
+       "text": "Blind",
        "state": "ok"
       },
       {
        "label": "icon:svg-icon-flip-direction-opposite",
        "kind": "toggle",
        "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "number",
+       "text": "25 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "enum",
+       "text": "118 deg",
        "state": "ok"
       }
      ],
@@ -3432,7 +4301,7 @@
     },
     "dialogs": [
      {
-      "title": "Ø 5 mm THRU",
+      "title": "Ø 5 mm ↧ 25 mm",
       "titleState": "error",
       "kind": "feature",
       "tabs": [
@@ -3502,13 +4371,26 @@
        {
         "label": "Termination",
         "kind": "enum",
-        "text": "Through all",
+        "text": "Blind",
         "state": "ok"
        },
        {
         "label": "icon:svg-icon-flip-direction-opposite",
         "kind": "toggle",
         "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "number",
+        "text": "25 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "enum",
+        "text": "118 deg",
         "state": "ok"
        }
       ],
@@ -3552,7 +4434,7 @@
        "cls": ""
       },
       {
-       "name": "Ø 5 mm THRU",
+       "name": "Ø 5 mm ↧ 25 mm",
        "state": "error",
        "selected": true,
        "editing": true,
@@ -3561,7 +4443,7 @@
        "cls": "edited selected ns-list-item-error"
       }
      ],
-     "rollbackAfter": "Ø 5 mm THRU"
+     "rollbackAfter": "Ø 5 mm ↧ 25 mm"
     },
     "parts": [
      "Part 1"
@@ -3603,8 +4485,8 @@
     },
     "measure": null
    },
-   "t": 74951,
-   "te": 74951
+   "t": 76180,
+   "te": 76180
   },
   {
    "step": 13,
@@ -3616,10 +4498,10 @@
     }
    },
    "ok": true,
-   "ti": 74951,
-   "tmove": 75022,
+   "ti": 76180,
+   "tmove": 76233,
    "moves": 4,
-   "tdown": 75304,
+   "tdown": 76523,
    "at": [
     400,
     266
@@ -3633,7 +4515,7 @@
      "kind": "none"
     },
     "dialog": {
-     "title": "Ø 5 mm THRU",
+     "title": "Ø 5 mm ↧ 25 mm",
      "titleState": "error",
      "kind": "feature",
      "tabs": [
@@ -3703,13 +4585,26 @@
       {
        "label": "Termination",
        "kind": "enum",
-       "text": "Through all",
+       "text": "Blind",
        "state": "ok"
       },
       {
        "label": "icon:svg-icon-flip-direction-opposite",
        "kind": "toggle",
        "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "number",
+       "text": "25 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "enum",
+       "text": "118 deg",
        "state": "ok"
       }
      ],
@@ -3718,7 +4613,7 @@
     },
     "dialogs": [
      {
-      "title": "Ø 5 mm THRU",
+      "title": "Ø 5 mm ↧ 25 mm",
       "titleState": "error",
       "kind": "feature",
       "tabs": [
@@ -3788,13 +4683,26 @@
        {
         "label": "Termination",
         "kind": "enum",
-        "text": "Through all",
+        "text": "Blind",
         "state": "ok"
        },
        {
         "label": "icon:svg-icon-flip-direction-opposite",
         "kind": "toggle",
         "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "number",
+        "text": "25 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "enum",
+        "text": "118 deg",
         "state": "ok"
        }
       ],
@@ -3838,7 +4746,7 @@
        "cls": ""
       },
       {
-       "name": "Ø 5 mm THRU",
+       "name": "Ø 5 mm ↧ 25 mm",
        "state": "error",
        "selected": true,
        "editing": true,
@@ -3847,7 +4755,7 @@
        "cls": "edited selected ns-list-item-error"
       }
      ],
-     "rollbackAfter": "Ø 5 mm THRU"
+     "rollbackAfter": "Ø 5 mm ↧ 25 mm"
     },
     "parts": [
      "Part 1"
@@ -3889,8 +4797,8 @@
     },
     "measure": null
    },
-   "t": 79210,
-   "te": 79210,
+   "t": 80419,
+   "te": 80419,
    "shot": "ev1211-hole-on-sketch-point-undo-redo-s13.png"
   },
   {
@@ -3900,13 +4808,13 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 79535,
+   "ti": 80734,
    "state": {
     "focus": {
      "kind": "none"
     },
     "dialog": {
-     "title": "Ø 5 mm THRU",
+     "title": "Ø 5 mm ↧ 25 mm",
      "titleState": "error",
      "kind": "feature",
      "tabs": [
@@ -3976,13 +4884,26 @@
       {
        "label": "Termination",
        "kind": "enum",
-       "text": "Through all",
+       "text": "Blind",
        "state": "ok"
       },
       {
        "label": "icon:svg-icon-flip-direction-opposite",
        "kind": "toggle",
        "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "number",
+       "text": "25 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "enum",
+       "text": "118 deg",
        "state": "ok"
       }
      ],
@@ -3991,7 +4912,7 @@
     },
     "dialogs": [
      {
-      "title": "Ø 5 mm THRU",
+      "title": "Ø 5 mm ↧ 25 mm",
       "titleState": "error",
       "kind": "feature",
       "tabs": [
@@ -4061,13 +4982,26 @@
        {
         "label": "Termination",
         "kind": "enum",
-        "text": "Through all",
+        "text": "Blind",
         "state": "ok"
        },
        {
         "label": "icon:svg-icon-flip-direction-opposite",
         "kind": "toggle",
         "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "number",
+        "text": "25 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "enum",
+        "text": "118 deg",
         "state": "ok"
        }
       ],
@@ -4111,7 +5045,7 @@
        "cls": ""
       },
       {
-       "name": "Ø 5 mm THRU",
+       "name": "Ø 5 mm ↧ 25 mm",
        "state": "error",
        "selected": true,
        "editing": true,
@@ -4120,7 +5054,7 @@
        "cls": "edited selected ns-list-item-error"
       }
      ],
-     "rollbackAfter": "Ø 5 mm THRU"
+     "rollbackAfter": "Ø 5 mm ↧ 25 mm"
     },
     "parts": [
      "Part 1"
@@ -4162,8 +5096,8 @@
     },
     "measure": null
    },
-   "t": 83919,
-   "te": 83919
+   "t": 85233,
+   "te": 85233
   },
   {
    "step": 15,
@@ -4173,13 +5107,13 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 83919,
+   "ti": 85233,
    "state": {
     "focus": {
      "kind": "none"
     },
     "dialog": {
-     "title": "Ø 5 mm THRU",
+     "title": "Ø 5 mm ↧ 25 mm",
      "titleState": "error",
      "kind": "feature",
      "tabs": [
@@ -4249,13 +5183,26 @@
       {
        "label": "Termination",
        "kind": "enum",
-       "text": "Through all",
+       "text": "Blind",
        "state": "ok"
       },
       {
        "label": "icon:svg-icon-flip-direction-opposite",
        "kind": "toggle",
        "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "number",
+       "text": "25 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "enum",
+       "text": "118 deg",
        "state": "ok"
       }
      ],
@@ -4264,7 +5211,7 @@
     },
     "dialogs": [
      {
-      "title": "Ø 5 mm THRU",
+      "title": "Ø 5 mm ↧ 25 mm",
       "titleState": "error",
       "kind": "feature",
       "tabs": [
@@ -4334,13 +5281,26 @@
        {
         "label": "Termination",
         "kind": "enum",
-        "text": "Through all",
+        "text": "Blind",
         "state": "ok"
        },
        {
         "label": "icon:svg-icon-flip-direction-opposite",
         "kind": "toggle",
         "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "number",
+        "text": "25 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "enum",
+        "text": "118 deg",
         "state": "ok"
        }
       ],
@@ -4384,7 +5344,7 @@
        "cls": ""
       },
       {
-       "name": "Ø 5 mm THRU",
+       "name": "Ø 5 mm ↧ 25 mm",
        "state": "error",
        "selected": true,
        "editing": true,
@@ -4393,7 +5353,7 @@
        "cls": "edited selected ns-list-item-error"
       }
      ],
-     "rollbackAfter": "Ø 5 mm THRU"
+     "rollbackAfter": "Ø 5 mm ↧ 25 mm"
     },
     "parts": [
      "Part 1"
@@ -4435,8 +5395,8 @@
     },
     "measure": null
    },
-   "t": 86696,
-   "te": 86696
+   "t": 88029,
+   "te": 88029
   },
   {
    "step": 16,
@@ -4448,10 +5408,10 @@
     }
    },
    "ok": true,
-   "ti": 86696,
-   "tmove": 86783,
+   "ti": 88029,
+   "tmove": 88093,
    "moves": 4,
-   "tdown": 87289,
+   "tdown": 88786,
    "at": [
     380,
     348
@@ -4756,8 +5716,8 @@
     },
     "measure": null
    },
-   "t": 90850,
-   "te": 90851,
+   "t": 92385,
+   "te": 92385,
    "shot": "ev1211-hole-on-sketch-point-undo-redo-s16.png"
   },
   {
@@ -4767,7 +5727,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 91117,
+   "ti": 92734,
    "state": {
     "focus": {
      "kind": "field",
@@ -5064,8 +6024,8 @@
     },
     "measure": null
    },
-   "t": 95511,
-   "te": 95511
+   "t": 97198,
+   "te": 97198
   },
   {
    "step": 18,
@@ -5075,7 +6035,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 95512,
+   "ti": 97198,
    "state": {
     "focus": {
      "kind": "field",
@@ -5372,11 +6332,2532 @@
     },
     "measure": null
    },
-   "t": 98299,
-   "te": 98299
+   "t": 99991,
+   "te": 99991
   },
   {
    "step": 19,
+   "do": {
+    "do": "click",
+    "on": {
+     "field": "",
+     "index": 1
+    }
+   },
+   "ok": true,
+   "ti": 99991,
+   "tmove": 100033,
+   "moves": 2,
+   "tdown": 100340,
+   "at": [
+    351,
+    377
+   ],
+   "atExact": [
+    351,
+    377.40625
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": null,
+     "text": "25 mm",
+     "selection": [
+      0,
+      5
+     ],
+     "all": true,
+     "dialog": "Ø 5 mm ↧ 25 mm"
+    },
+    "dialog": {
+     "title": "Ø 5 mm ↧ 25 mm",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Inch",
+       "selected": false
+      },
+      {
+       "label": "Metric",
+       "selected": true
+      },
+      {
+       "label": "Simple",
+       "selected": true
+      },
+      {
+       "label": "Counterbore",
+       "selected": false
+      },
+      {
+       "label": "Countersink",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Sketch points to place holes",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Merge scope",
+       "kind": "query",
+       "items": [],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Hole type",
+       "kind": "enum",
+       "text": "Drilled",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Drill size",
+       "kind": "enum",
+       "text": "5",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "number",
+       "text": "5 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Start plane",
+       "kind": "enum",
+       "text": "Start from part",
+       "state": "ok"
+      },
+      {
+       "label": "Termination",
+       "kind": "enum",
+       "text": "Blind",
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "number",
+       "text": "25 mm",
+       "focused": true,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "enum",
+       "text": "118 deg",
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Ø 5 mm ↧ 25 mm",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Inch",
+        "selected": false
+       },
+       {
+        "label": "Metric",
+        "selected": true
+       },
+       {
+        "label": "Simple",
+        "selected": true
+       },
+       {
+        "label": "Counterbore",
+        "selected": false
+       },
+       {
+        "label": "Countersink",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Sketch points to place holes",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Merge scope",
+        "kind": "query",
+        "items": [],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Hole type",
+        "kind": "enum",
+        "text": "Drilled",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Drill size",
+        "kind": "enum",
+        "text": "5",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "number",
+        "text": "5 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Start plane",
+        "kind": "enum",
+        "text": "Start from part",
+        "state": "ok"
+       },
+       {
+        "label": "Termination",
+        "kind": "enum",
+        "text": "Blind",
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "number",
+        "text": "25 mm",
+        "focused": true,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "enum",
+        "text": "118 deg",
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Ø 5 mm ↧ 25 mm",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Ø 5 mm ↧ 25 mm"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 102302,
+   "te": 102302,
+   "shot": "ev1211-hole-on-sketch-point-undo-redo-s19.png"
+  },
+  {
+   "step": 20,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 300
+   },
+   "ok": true,
+   "ti": 102610,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": null,
+     "text": "25 mm",
+     "selection": [
+      0,
+      5
+     ],
+     "all": true,
+     "dialog": "Ø 5 mm ↧ 25 mm"
+    },
+    "dialog": {
+     "title": "Ø 5 mm ↧ 25 mm",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Inch",
+       "selected": false
+      },
+      {
+       "label": "Metric",
+       "selected": true
+      },
+      {
+       "label": "Simple",
+       "selected": true
+      },
+      {
+       "label": "Counterbore",
+       "selected": false
+      },
+      {
+       "label": "Countersink",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Sketch points to place holes",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Merge scope",
+       "kind": "query",
+       "items": [],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Hole type",
+       "kind": "enum",
+       "text": "Drilled",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Drill size",
+       "kind": "enum",
+       "text": "5",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "number",
+       "text": "5 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Start plane",
+       "kind": "enum",
+       "text": "Start from part",
+       "state": "ok"
+      },
+      {
+       "label": "Termination",
+       "kind": "enum",
+       "text": "Blind",
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "number",
+       "text": "25 mm",
+       "focused": true,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "enum",
+       "text": "118 deg",
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Ø 5 mm ↧ 25 mm",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Inch",
+        "selected": false
+       },
+       {
+        "label": "Metric",
+        "selected": true
+       },
+       {
+        "label": "Simple",
+        "selected": true
+       },
+       {
+        "label": "Counterbore",
+        "selected": false
+       },
+       {
+        "label": "Countersink",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Sketch points to place holes",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Merge scope",
+        "kind": "query",
+        "items": [],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Hole type",
+        "kind": "enum",
+        "text": "Drilled",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Drill size",
+        "kind": "enum",
+        "text": "5",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "number",
+        "text": "5 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Start plane",
+        "kind": "enum",
+        "text": "Start from part",
+        "state": "ok"
+       },
+       {
+        "label": "Termination",
+        "kind": "enum",
+        "text": "Blind",
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "number",
+        "text": "25 mm",
+        "focused": true,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "enum",
+        "text": "118 deg",
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Ø 5 mm ↧ 25 mm",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Ø 5 mm ↧ 25 mm"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 104792,
+   "te": 104792
+  },
+  {
+   "step": 21,
+   "do": {
+    "do": "key",
+    "key": "mod+a"
+   },
+   "ok": true,
+   "ti": 104792,
+   "pointer": {
+    "at": [
+     351,
+     377
+    ],
+    "hover": [],
+    "element": "input.os-param-number.dropdown-source"
+   },
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": null,
+     "text": "25 mm",
+     "selection": [
+      0,
+      5
+     ],
+     "all": true,
+     "dialog": "Ø 5 mm ↧ 25 mm"
+    },
+    "dialog": {
+     "title": "Ø 5 mm ↧ 25 mm",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Inch",
+       "selected": false
+      },
+      {
+       "label": "Metric",
+       "selected": true
+      },
+      {
+       "label": "Simple",
+       "selected": true
+      },
+      {
+       "label": "Counterbore",
+       "selected": false
+      },
+      {
+       "label": "Countersink",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Sketch points to place holes",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Merge scope",
+       "kind": "query",
+       "items": [],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Hole type",
+       "kind": "enum",
+       "text": "Drilled",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Drill size",
+       "kind": "enum",
+       "text": "5",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "number",
+       "text": "5 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Start plane",
+       "kind": "enum",
+       "text": "Start from part",
+       "state": "ok"
+      },
+      {
+       "label": "Termination",
+       "kind": "enum",
+       "text": "Blind",
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "number",
+       "text": "25 mm",
+       "focused": true,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "enum",
+       "text": "118 deg",
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Ø 5 mm ↧ 25 mm",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Inch",
+        "selected": false
+       },
+       {
+        "label": "Metric",
+        "selected": true
+       },
+       {
+        "label": "Simple",
+        "selected": true
+       },
+       {
+        "label": "Counterbore",
+        "selected": false
+       },
+       {
+        "label": "Countersink",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Sketch points to place holes",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Merge scope",
+        "kind": "query",
+        "items": [],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Hole type",
+        "kind": "enum",
+        "text": "Drilled",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Drill size",
+        "kind": "enum",
+        "text": "5",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "number",
+        "text": "5 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Start plane",
+        "kind": "enum",
+        "text": "Start from part",
+        "state": "ok"
+       },
+       {
+        "label": "Termination",
+        "kind": "enum",
+        "text": "Blind",
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "number",
+        "text": "25 mm",
+        "focused": true,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "enum",
+        "text": "118 deg",
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Ø 5 mm ↧ 25 mm",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Ø 5 mm ↧ 25 mm"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 106722,
+   "te": 106722,
+   "shot": "ev1211-hole-on-sketch-point-undo-redo-s21.png"
+  },
+  {
+   "step": 22,
+   "do": {
+    "do": "type",
+    "text": "12 mm"
+   },
+   "ok": true,
+   "ti": 106968,
+   "tdown": 106968,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": null,
+     "text": "12 mm",
+     "selection": [
+      5,
+      5
+     ],
+     "all": false,
+     "dialog": "Ø 5 mm ↧ 25 mm"
+    },
+    "dialog": {
+     "title": "Ø 5 mm ↧ 25 mm",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Inch",
+       "selected": false
+      },
+      {
+       "label": "Metric",
+       "selected": true
+      },
+      {
+       "label": "Simple",
+       "selected": true
+      },
+      {
+       "label": "Counterbore",
+       "selected": false
+      },
+      {
+       "label": "Countersink",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Sketch points to place holes",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Merge scope",
+       "kind": "query",
+       "items": [],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Hole type",
+       "kind": "enum",
+       "text": "Drilled",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Drill size",
+       "kind": "enum",
+       "text": "5",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "number",
+       "text": "5 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Start plane",
+       "kind": "enum",
+       "text": "Start from part",
+       "state": "ok"
+      },
+      {
+       "label": "Termination",
+       "kind": "enum",
+       "text": "Blind",
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "number",
+       "text": "12 mm",
+       "focused": true,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "enum",
+       "text": "118 deg",
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Ø 5 mm ↧ 25 mm",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Inch",
+        "selected": false
+       },
+       {
+        "label": "Metric",
+        "selected": true
+       },
+       {
+        "label": "Simple",
+        "selected": true
+       },
+       {
+        "label": "Counterbore",
+        "selected": false
+       },
+       {
+        "label": "Countersink",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Sketch points to place holes",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Merge scope",
+        "kind": "query",
+        "items": [],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Hole type",
+        "kind": "enum",
+        "text": "Drilled",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Drill size",
+        "kind": "enum",
+        "text": "5",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "number",
+        "text": "5 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Start plane",
+        "kind": "enum",
+        "text": "Start from part",
+        "state": "ok"
+       },
+       {
+        "label": "Termination",
+        "kind": "enum",
+        "text": "Blind",
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "number",
+        "text": "12 mm",
+        "focused": true,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "enum",
+        "text": "118 deg",
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": {
+     "kind": "autocomplete",
+     "rows": [
+      "mm",
+      "max(",
+      "min("
+     ],
+     "detail": [
+      "mm",
+      "max( x , y )",
+      "min( x , y )"
+     ],
+     "highlighted": 0
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Ø 5 mm ↧ 25 mm",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Ø 5 mm ↧ 25 mm"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 109376,
+   "te": 109377,
+   "shot": "ev1211-hole-on-sketch-point-undo-redo-s22.png"
+  },
+  {
+   "step": 23,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 300
+   },
+   "ok": true,
+   "ti": 109662,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": null,
+     "text": "12 mm",
+     "selection": [
+      5,
+      5
+     ],
+     "all": false,
+     "dialog": "Ø 5 mm ↧ 25 mm"
+    },
+    "dialog": {
+     "title": "Ø 5 mm ↧ 25 mm",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Inch",
+       "selected": false
+      },
+      {
+       "label": "Metric",
+       "selected": true
+      },
+      {
+       "label": "Simple",
+       "selected": true
+      },
+      {
+       "label": "Counterbore",
+       "selected": false
+      },
+      {
+       "label": "Countersink",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Sketch points to place holes",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Merge scope",
+       "kind": "query",
+       "items": [],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Hole type",
+       "kind": "enum",
+       "text": "Drilled",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Drill size",
+       "kind": "enum",
+       "text": "5",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "number",
+       "text": "5 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Start plane",
+       "kind": "enum",
+       "text": "Start from part",
+       "state": "ok"
+      },
+      {
+       "label": "Termination",
+       "kind": "enum",
+       "text": "Blind",
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "number",
+       "text": "12 mm",
+       "focused": true,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "enum",
+       "text": "118 deg",
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Ø 5 mm ↧ 25 mm",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Inch",
+        "selected": false
+       },
+       {
+        "label": "Metric",
+        "selected": true
+       },
+       {
+        "label": "Simple",
+        "selected": true
+       },
+       {
+        "label": "Counterbore",
+        "selected": false
+       },
+       {
+        "label": "Countersink",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Sketch points to place holes",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Merge scope",
+        "kind": "query",
+        "items": [],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Hole type",
+        "kind": "enum",
+        "text": "Drilled",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Drill size",
+        "kind": "enum",
+        "text": "5",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "number",
+        "text": "5 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Start plane",
+        "kind": "enum",
+        "text": "Start from part",
+        "state": "ok"
+       },
+       {
+        "label": "Termination",
+        "kind": "enum",
+        "text": "Blind",
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "number",
+        "text": "12 mm",
+        "focused": true,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "enum",
+        "text": "118 deg",
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": {
+     "kind": "autocomplete",
+     "rows": [
+      "mm",
+      "max(",
+      "min("
+     ],
+     "detail": [
+      "mm",
+      "max( x , y )",
+      "min( x , y )"
+     ],
+     "highlighted": 0
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Ø 5 mm ↧ 25 mm",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Ø 5 mm ↧ 25 mm"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 111882,
+   "te": 111882
+  },
+  {
+   "step": 24,
+   "do": {
+    "do": "key",
+    "key": "Enter"
+   },
+   "ok": true,
+   "ti": 111882,
+   "pointer": {
+    "at": [
+     351,
+     377
+    ],
+    "hover": [],
+    "element": "input.os-param-number.dropdown-source"
+   },
+   "tdown": 111889,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": null,
+     "text": "12 mm",
+     "selection": [
+      0,
+      5
+     ],
+     "all": true,
+     "dialog": "Ø 5 mm ↧ 12 mm"
+    },
+    "dialog": {
+     "title": "Ø 5 mm ↧ 12 mm",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Inch",
+       "selected": false
+      },
+      {
+       "label": "Metric",
+       "selected": true
+      },
+      {
+       "label": "Simple",
+       "selected": true
+      },
+      {
+       "label": "Counterbore",
+       "selected": false
+      },
+      {
+       "label": "Countersink",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Sketch points to place holes",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Merge scope",
+       "kind": "query",
+       "items": [],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Hole type",
+       "kind": "enum",
+       "text": "Drilled",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Drill size",
+       "kind": "enum",
+       "text": "5",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "number",
+       "text": "5 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Start plane",
+       "kind": "enum",
+       "text": "Start from part",
+       "state": "ok"
+      },
+      {
+       "label": "Termination",
+       "kind": "enum",
+       "text": "Blind",
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "number",
+       "text": "12 mm",
+       "focused": true,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "enum",
+       "text": "118 deg",
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Ø 5 mm ↧ 12 mm",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Inch",
+        "selected": false
+       },
+       {
+        "label": "Metric",
+        "selected": true
+       },
+       {
+        "label": "Simple",
+        "selected": true
+       },
+       {
+        "label": "Counterbore",
+        "selected": false
+       },
+       {
+        "label": "Countersink",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Sketch points to place holes",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Merge scope",
+        "kind": "query",
+        "items": [],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Hole type",
+        "kind": "enum",
+        "text": "Drilled",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Drill size",
+        "kind": "enum",
+        "text": "5",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "number",
+        "text": "5 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Start plane",
+        "kind": "enum",
+        "text": "Start from part",
+        "state": "ok"
+       },
+       {
+        "label": "Termination",
+        "kind": "enum",
+        "text": "Blind",
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "number",
+        "text": "12 mm",
+        "focused": true,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "enum",
+        "text": "118 deg",
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Ø 5 mm ↧ 12 mm",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Ø 5 mm ↧ 12 mm"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 113899,
+   "te": 113899,
+   "shot": "ev1211-hole-on-sketch-point-undo-redo-s24.png"
+  },
+  {
+   "step": 25,
+   "do": {
+    "do": "wait",
+    "until": "regenerated"
+   },
+   "ok": true,
+   "ti": 114205,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": null,
+     "text": "12 mm",
+     "selection": [
+      0,
+      5
+     ],
+     "all": true,
+     "dialog": "Ø 5 mm ↧ 12 mm"
+    },
+    "dialog": {
+     "title": "Ø 5 mm ↧ 12 mm",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Inch",
+       "selected": false
+      },
+      {
+       "label": "Metric",
+       "selected": true
+      },
+      {
+       "label": "Simple",
+       "selected": true
+      },
+      {
+       "label": "Counterbore",
+       "selected": false
+      },
+      {
+       "label": "Countersink",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Sketch points to place holes",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Merge scope",
+       "kind": "query",
+       "items": [],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Hole type",
+       "kind": "enum",
+       "text": "Drilled",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Drill size",
+       "kind": "enum",
+       "text": "5",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "number",
+       "text": "5 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Start plane",
+       "kind": "enum",
+       "text": "Start from part",
+       "state": "ok"
+      },
+      {
+       "label": "Termination",
+       "kind": "enum",
+       "text": "Blind",
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "number",
+       "text": "12 mm",
+       "focused": true,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "enum",
+       "text": "118 deg",
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Ø 5 mm ↧ 12 mm",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Inch",
+        "selected": false
+       },
+       {
+        "label": "Metric",
+        "selected": true
+       },
+       {
+        "label": "Simple",
+        "selected": true
+       },
+       {
+        "label": "Counterbore",
+        "selected": false
+       },
+       {
+        "label": "Countersink",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Sketch points to place holes",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Merge scope",
+        "kind": "query",
+        "items": [],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Hole type",
+        "kind": "enum",
+        "text": "Drilled",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Drill size",
+        "kind": "enum",
+        "text": "5",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "number",
+        "text": "5 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Start plane",
+        "kind": "enum",
+        "text": "Start from part",
+        "state": "ok"
+       },
+       {
+        "label": "Termination",
+        "kind": "enum",
+        "text": "Blind",
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "number",
+        "text": "12 mm",
+        "focused": true,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "enum",
+        "text": "118 deg",
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Ø 5 mm ↧ 12 mm",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Ø 5 mm ↧ 12 mm"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 118732,
+   "te": 118732
+  },
+  {
+   "step": 26,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 118732,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": null,
+     "text": "12 mm",
+     "selection": [
+      0,
+      5
+     ],
+     "all": true,
+     "dialog": "Ø 5 mm ↧ 12 mm"
+    },
+    "dialog": {
+     "title": "Ø 5 mm ↧ 12 mm",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Inch",
+       "selected": false
+      },
+      {
+       "label": "Metric",
+       "selected": true
+      },
+      {
+       "label": "Simple",
+       "selected": true
+      },
+      {
+       "label": "Counterbore",
+       "selected": false
+      },
+      {
+       "label": "Countersink",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Sketch points to place holes",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Merge scope",
+       "kind": "query",
+       "items": [],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Hole type",
+       "kind": "enum",
+       "text": "Drilled",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "Drill size",
+       "kind": "enum",
+       "text": "5",
+       "lookup": true,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "number",
+       "text": "5 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Start plane",
+       "kind": "enum",
+       "text": "Start from part",
+       "state": "ok"
+      },
+      {
+       "label": "Termination",
+       "kind": "enum",
+       "text": "Blind",
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "number",
+       "text": "12 mm",
+       "focused": true,
+       "state": "ok"
+      },
+      {
+       "label": "",
+       "kind": "enum",
+       "text": "118 deg",
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Ø 5 mm ↧ 12 mm",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Inch",
+        "selected": false
+       },
+       {
+        "label": "Metric",
+        "selected": true
+       },
+       {
+        "label": "Simple",
+        "selected": true
+       },
+       {
+        "label": "Counterbore",
+        "selected": false
+       },
+       {
+        "label": "Countersink",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Sketch points to place holes",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Merge scope",
+        "kind": "query",
+        "items": [],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Hole type",
+        "kind": "enum",
+        "text": "Drilled",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "Drill size",
+        "kind": "enum",
+        "text": "5",
+        "lookup": true,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "number",
+        "text": "5 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Start plane",
+        "kind": "enum",
+        "text": "Start from part",
+        "state": "ok"
+       },
+       {
+        "label": "Termination",
+        "kind": "enum",
+        "text": "Blind",
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "number",
+        "text": "12 mm",
+        "focused": true,
+        "state": "ok"
+       },
+       {
+        "label": "",
+        "kind": "enum",
+        "text": "118 deg",
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Ø 5 mm ↧ 12 mm",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Ø 5 mm ↧ 12 mm"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 121560,
+   "te": 121560
+  },
+  {
+   "step": 27,
    "do": {
     "do": "click",
     "on": {
@@ -5388,13 +8869,13 @@
     }
    },
    "ok": true,
-   "ti": 98299,
-   "tmove": 98342,
+   "ti": 121560,
+   "tmove": 121648,
    "moves": 2,
    "hover": [
     "II"
    ],
-   "tdown": 101188,
+   "tdown": 124720,
    "at": [
     1173,
     514
@@ -5408,7 +8889,7 @@
      "kind": "none"
     },
     "dialog": {
-     "title": "Ø 5 mm ↧ 25 mm",
+     "title": "Ø 5 mm ↧ 12 mm",
      "titleState": "ok",
      "kind": "feature",
      "tabs": [
@@ -5494,7 +8975,7 @@
       {
        "label": "",
        "kind": "number",
-       "text": "25 mm",
+       "text": "12 mm",
        "focused": false,
        "state": "ok"
       },
@@ -5510,7 +8991,7 @@
     },
     "dialogs": [
      {
-      "title": "Ø 5 mm ↧ 25 mm",
+      "title": "Ø 5 mm ↧ 12 mm",
       "titleState": "ok",
       "kind": "feature",
       "tabs": [
@@ -5596,7 +9077,7 @@
        {
         "label": "",
         "kind": "number",
-        "text": "25 mm",
+        "text": "12 mm",
         "focused": false,
         "state": "ok"
        },
@@ -5653,7 +9134,7 @@
        "cls": "related-highlight"
       },
       {
-       "name": "Ø 5 mm ↧ 25 mm",
+       "name": "Ø 5 mm ↧ 12 mm",
        "state": "ok",
        "selected": true,
        "editing": true,
@@ -5662,7 +9143,7 @@
        "cls": "edited selected"
       }
      ],
-     "rollbackAfter": "Ø 5 mm ↧ 25 mm"
+     "rollbackAfter": "Ø 5 mm ↧ 12 mm"
     },
     "parts": [
      "Part 1"
@@ -5704,24 +9185,24 @@
     },
     "measure": null
    },
-   "t": 103493,
-   "te": 103493,
-   "shot": "ev1211-hole-on-sketch-point-undo-redo-s19.png"
+   "t": 127510,
+   "te": 127510,
+   "shot": "ev1211-hole-on-sketch-point-undo-redo-s27.png"
   },
   {
-   "step": 20,
+   "step": 28,
    "do": {
     "do": "wait",
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 103759,
+   "ti": 127793,
    "state": {
     "focus": {
      "kind": "none"
     },
     "dialog": {
-     "title": "Ø 5 mm ↧ 25 mm",
+     "title": "Ø 5 mm ↧ 12 mm",
      "titleState": "ok",
      "kind": "feature",
      "tabs": [
@@ -5807,7 +9288,7 @@
       {
        "label": "",
        "kind": "number",
-       "text": "25 mm",
+       "text": "12 mm",
        "focused": false,
        "state": "ok"
       },
@@ -5823,7 +9304,7 @@
     },
     "dialogs": [
      {
-      "title": "Ø 5 mm ↧ 25 mm",
+      "title": "Ø 5 mm ↧ 12 mm",
       "titleState": "ok",
       "kind": "feature",
       "tabs": [
@@ -5909,7 +9390,7 @@
        {
         "label": "",
         "kind": "number",
-        "text": "25 mm",
+        "text": "12 mm",
         "focused": false,
         "state": "ok"
        },
@@ -5966,7 +9447,7 @@
        "cls": "related-highlight"
       },
       {
-       "name": "Ø 5 mm ↧ 25 mm",
+       "name": "Ø 5 mm ↧ 12 mm",
        "state": "ok",
        "selected": true,
        "editing": true,
@@ -5975,7 +9456,7 @@
        "cls": "edited selected"
       }
      ],
-     "rollbackAfter": "Ø 5 mm ↧ 25 mm"
+     "rollbackAfter": "Ø 5 mm ↧ 12 mm"
     },
     "parts": [
      "Part 1"
@@ -6017,24 +9498,24 @@
     },
     "measure": null
    },
-   "t": 108155,
-   "te": 108155
+   "t": 132219,
+   "te": 132219
   },
   {
-   "step": 21,
+   "step": 29,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 900
    },
    "ok": true,
-   "ti": 108156,
+   "ti": 132219,
    "state": {
     "focus": {
      "kind": "none"
     },
     "dialog": {
-     "title": "Ø 5 mm ↧ 25 mm",
+     "title": "Ø 5 mm ↧ 12 mm",
      "titleState": "ok",
      "kind": "feature",
      "tabs": [
@@ -6120,7 +9601,7 @@
       {
        "label": "",
        "kind": "number",
-       "text": "25 mm",
+       "text": "12 mm",
        "focused": false,
        "state": "ok"
       },
@@ -6136,7 +9617,7 @@
     },
     "dialogs": [
      {
-      "title": "Ø 5 mm ↧ 25 mm",
+      "title": "Ø 5 mm ↧ 12 mm",
       "titleState": "ok",
       "kind": "feature",
       "tabs": [
@@ -6222,7 +9703,7 @@
        {
         "label": "",
         "kind": "number",
-        "text": "25 mm",
+        "text": "12 mm",
         "focused": false,
         "state": "ok"
        },
@@ -6279,7 +9760,7 @@
        "cls": "related-highlight"
       },
       {
-       "name": "Ø 5 mm ↧ 25 mm",
+       "name": "Ø 5 mm ↧ 12 mm",
        "state": "ok",
        "selected": true,
        "editing": true,
@@ -6288,7 +9769,7 @@
        "cls": "edited selected"
       }
      ],
-     "rollbackAfter": "Ø 5 mm ↧ 25 mm"
+     "rollbackAfter": "Ø 5 mm ↧ 12 mm"
     },
     "parts": [
      "Part 1"
@@ -6330,24 +9811,24 @@
     },
     "measure": null
    },
-   "t": 111002,
-   "te": 111002
+   "t": 134996,
+   "te": 134996
   },
   {
-   "step": 22,
+   "step": 30,
    "do": {
     "do": "shot",
     "name": "setup-hole"
    },
    "ok": true,
-   "ti": 111002,
+   "ti": 134996,
    "shot": "/root/live2-scratch/l24/ev/shots/ev1211-hole-on-sketch-point-undo-redo-setup-hole.png",
    "state": {
     "focus": {
      "kind": "none"
     },
     "dialog": {
-     "title": "Ø 5 mm ↧ 25 mm",
+     "title": "Ø 5 mm ↧ 12 mm",
      "titleState": "ok",
      "kind": "feature",
      "tabs": [
@@ -6433,7 +9914,7 @@
       {
        "label": "",
        "kind": "number",
-       "text": "25 mm",
+       "text": "12 mm",
        "focused": false,
        "state": "ok"
       },
@@ -6449,7 +9930,7 @@
     },
     "dialogs": [
      {
-      "title": "Ø 5 mm ↧ 25 mm",
+      "title": "Ø 5 mm ↧ 12 mm",
       "titleState": "ok",
       "kind": "feature",
       "tabs": [
@@ -6535,7 +10016,7 @@
        {
         "label": "",
         "kind": "number",
-        "text": "25 mm",
+        "text": "12 mm",
         "focused": false,
         "state": "ok"
        },
@@ -6592,7 +10073,7 @@
        "cls": "related-highlight"
       },
       {
-       "name": "Ø 5 mm ↧ 25 mm",
+       "name": "Ø 5 mm ↧ 12 mm",
        "state": "ok",
        "selected": true,
        "editing": true,
@@ -6601,7 +10082,7 @@
        "cls": "edited selected"
       }
      ],
-     "rollbackAfter": "Ø 5 mm ↧ 25 mm"
+     "rollbackAfter": "Ø 5 mm ↧ 12 mm"
     },
     "parts": [
      "Part 1"
@@ -6643,11 +10124,11 @@
     },
     "measure": null
    },
-   "t": 113100,
-   "te": 113100
+   "t": 137177,
+   "te": 137177
   },
   {
-   "step": 23,
+   "step": 31,
    "do": {
     "do": "click",
     "on": {
@@ -6655,10 +10136,10 @@
     }
    },
    "ok": true,
-   "ti": 113100,
-   "tmove": 113160,
+   "ti": 137178,
+   "tmove": 137239,
    "moves": 2,
-   "tdown": 115017,
+   "tdown": 139123,
    "at": [
     424,
     93
@@ -6709,7 +10190,7 @@
        "cls": "ns-list-item-hidden"
       },
       {
-       "name": "Ø 5 mm ↧ 25 mm",
+       "name": "Ø 5 mm ↧ 12 mm",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -6718,7 +10199,7 @@
        "cls": ""
       }
      ],
-     "rollbackAfter": "Ø 5 mm ↧ 25 mm"
+     "rollbackAfter": "Ø 5 mm ↧ 12 mm"
     },
     "parts": [
      "Part 1"
@@ -6760,18 +10241,18 @@
     },
     "measure": null
    },
-   "t": 117037,
-   "te": 117037,
-   "shot": "ev1211-hole-on-sketch-point-undo-redo-s23.png"
+   "t": 141288,
+   "te": 141288,
+   "shot": "ev1211-hole-on-sketch-point-undo-redo-s31.png"
   },
   {
-   "step": 24,
+   "step": 32,
    "do": {
     "do": "wait",
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 117281,
+   "ti": 141521,
    "state": {
     "focus": {
      "kind": "none"
@@ -6814,7 +10295,7 @@
        "cls": "ns-list-item-hidden"
       },
       {
-       "name": "Ø 5 mm ↧ 25 mm",
+       "name": "Ø 5 mm ↧ 12 mm",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -6823,7 +10304,7 @@
        "cls": ""
       }
      ],
-     "rollbackAfter": "Ø 5 mm ↧ 25 mm"
+     "rollbackAfter": "Ø 5 mm ↧ 12 mm"
     },
     "parts": [
      "Part 1"
@@ -6865,18 +10346,18 @@
     },
     "measure": null
    },
-   "t": 121673,
-   "te": 121673
+   "t": 145927,
+   "te": 145927
   },
   {
-   "step": 25,
+   "step": 33,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 1500
    },
    "ok": true,
-   "ti": 121673,
+   "ti": 145927,
    "state": {
     "focus": {
      "kind": "none"
@@ -6919,7 +10400,7 @@
        "cls": "ns-list-item-hidden"
       },
       {
-       "name": "Ø 5 mm ↧ 25 mm",
+       "name": "Ø 5 mm ↧ 12 mm",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -6928,7 +10409,7 @@
        "cls": ""
       }
      ],
-     "rollbackAfter": "Ø 5 mm ↧ 25 mm"
+     "rollbackAfter": "Ø 5 mm ↧ 12 mm"
     },
     "parts": [
      "Part 1"
@@ -6970,17 +10451,17 @@
     },
     "measure": null
    },
-   "t": 125008,
-   "te": 125008
+   "t": 149321,
+   "te": 149321
   },
   {
-   "step": 26,
+   "step": 34,
    "do": {
     "do": "key",
     "key": "mod+z"
    },
    "ok": true,
-   "ti": 125008,
+   "ti": 149321,
    "pointer": {
     "at": [
      424,
@@ -6989,7 +10470,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 125015,
+   "tdown": 149333,
    "state": {
     "focus": {
      "kind": "none"
@@ -7074,18 +10555,18 @@
     },
     "measure": null
    },
-   "t": 126942,
-   "te": 126942,
-   "shot": "ev1211-hole-on-sketch-point-undo-redo-s26.png"
+   "t": 151348,
+   "te": 151348,
+   "shot": "ev1211-hole-on-sketch-point-undo-redo-s34.png"
   },
   {
-   "step": 27,
+   "step": 35,
    "do": {
     "do": "wait",
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 127181,
+   "ti": 151699,
    "state": {
     "focus": {
      "kind": "none"
@@ -7170,18 +10651,18 @@
     },
     "measure": null
    },
-   "t": 131576,
-   "te": 131576
+   "t": 156124,
+   "te": 156124
   },
   {
-   "step": 28,
+   "step": 36,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 1500
    },
    "ok": true,
-   "ti": 131576,
+   "ti": 156124,
    "state": {
     "focus": {
      "kind": "none"
@@ -7266,17 +10747,17 @@
     },
     "measure": null
    },
-   "t": 134923,
-   "te": 134923
+   "t": 159482,
+   "te": 159482
   },
   {
-   "step": 29,
+   "step": 37,
    "do": {
     "do": "shot",
     "name": "setup"
    },
    "ok": true,
-   "ti": 134923,
+   "ti": 159482,
    "shot": "/root/live2-scratch/l24/ev/shots/ev1211-hole-on-sketch-point-undo-redo-setup.png",
    "state": {
     "focus": {
@@ -7362,11 +10843,11 @@
     },
     "measure": null
    },
-   "t": 136977,
-   "te": 136977
+   "t": 161565,
+   "te": 161565
   },
   {
-   "step": 30,
+   "step": 38,
    "do": {
     "do": "click",
     "on": {
@@ -7374,10 +10855,10 @@
     }
    },
    "ok": true,
-   "ti": 136977,
-   "tmove": 137018,
+   "ti": 161566,
+   "tmove": 161607,
    "moves": 2,
-   "tdown": 137693,
+   "tdown": 162314,
    "at": [
     617,
     58
@@ -7391,10 +10872,10 @@
      "kind": "field",
      "tag": "div",
      "label": "Sketch points to place holes",
-     "dialog": "Ø 5 mm ↧ 25 mm"
+     "dialog": "Ø 5 mm ↧ 12 mm"
     },
     "dialog": {
-     "title": "Ø 5 mm ↧ 25 mm",
+     "title": "Ø 5 mm ↧ 12 mm",
      "titleState": "error",
      "kind": "feature",
      "tabs": [
@@ -7476,7 +10957,7 @@
       {
        "label": "",
        "kind": "number",
-       "text": "25 mm",
+       "text": "12 mm",
        "focused": false,
        "state": "ok"
       },
@@ -7492,7 +10973,7 @@
     },
     "dialogs": [
      {
-      "title": "Ø 5 mm ↧ 25 mm",
+      "title": "Ø 5 mm ↧ 12 mm",
       "titleState": "error",
       "kind": "feature",
       "tabs": [
@@ -7574,7 +11055,7 @@
        {
         "label": "",
         "kind": "number",
-        "text": "25 mm",
+        "text": "12 mm",
         "focused": false,
         "state": "ok"
        },
@@ -7625,7 +11106,7 @@
        "cls": ""
       },
       {
-       "name": "Ø 5 mm ↧ 25 mm",
+       "name": "Ø 5 mm ↧ 12 mm",
        "state": "error",
        "selected": true,
        "editing": true,
@@ -7634,7 +11115,7 @@
        "cls": "edited selected ns-list-item-error"
       }
      ],
-     "rollbackAfter": "Ø 5 mm ↧ 25 mm"
+     "rollbackAfter": "Ø 5 mm ↧ 12 mm"
     },
     "parts": [
      "Part 1"
@@ -7676,27 +11157,27 @@
     },
     "measure": null
    },
-   "t": 139972,
-   "te": 139972,
-   "shot": "ev1211-hole-on-sketch-point-undo-redo-s30.png"
+   "t": 164610,
+   "te": 164610,
+   "shot": "ev1211-hole-on-sketch-point-undo-redo-s38.png"
   },
   {
-   "step": 31,
+   "step": 39,
    "do": {
     "do": "wait",
     "until": "dialog"
    },
    "ok": true,
-   "ti": 140235,
+   "ti": 164895,
    "state": {
     "focus": {
      "kind": "field",
      "tag": "div",
      "label": "Sketch points to place holes",
-     "dialog": "Ø 5 mm ↧ 25 mm"
+     "dialog": "Ø 5 mm ↧ 12 mm"
     },
     "dialog": {
-     "title": "Ø 5 mm ↧ 25 mm",
+     "title": "Ø 5 mm ↧ 12 mm",
      "titleState": "error",
      "kind": "feature",
      "tabs": [
@@ -7778,7 +11259,7 @@
       {
        "label": "",
        "kind": "number",
-       "text": "25 mm",
+       "text": "12 mm",
        "focused": false,
        "state": "ok"
       },
@@ -7794,7 +11275,7 @@
     },
     "dialogs": [
      {
-      "title": "Ø 5 mm ↧ 25 mm",
+      "title": "Ø 5 mm ↧ 12 mm",
       "titleState": "error",
       "kind": "feature",
       "tabs": [
@@ -7876,7 +11357,7 @@
        {
         "label": "",
         "kind": "number",
-        "text": "25 mm",
+        "text": "12 mm",
         "focused": false,
         "state": "ok"
        },
@@ -7927,7 +11408,7 @@
        "cls": ""
       },
       {
-       "name": "Ø 5 mm ↧ 25 mm",
+       "name": "Ø 5 mm ↧ 12 mm",
        "state": "error",
        "selected": true,
        "editing": true,
@@ -7936,7 +11417,7 @@
        "cls": "edited selected ns-list-item-error"
       }
      ],
-     "rollbackAfter": "Ø 5 mm ↧ 25 mm"
+     "rollbackAfter": "Ø 5 mm ↧ 12 mm"
     },
     "parts": [
      "Part 1"
@@ -7978,27 +11459,27 @@
     },
     "measure": null
    },
-   "t": 144678,
-   "te": 144678
+   "t": 169287,
+   "te": 169287
   },
   {
-   "step": 32,
+   "step": 40,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 800
    },
    "ok": true,
-   "ti": 144679,
+   "ti": 169287,
    "state": {
     "focus": {
      "kind": "field",
      "tag": "div",
      "label": "Sketch points to place holes",
-     "dialog": "Ø 5 mm ↧ 25 mm"
+     "dialog": "Ø 5 mm ↧ 12 mm"
     },
     "dialog": {
-     "title": "Ø 5 mm ↧ 25 mm",
+     "title": "Ø 5 mm ↧ 12 mm",
      "titleState": "error",
      "kind": "feature",
      "tabs": [
@@ -8080,7 +11561,7 @@
       {
        "label": "",
        "kind": "number",
-       "text": "25 mm",
+       "text": "12 mm",
        "focused": false,
        "state": "ok"
       },
@@ -8096,7 +11577,7 @@
     },
     "dialogs": [
      {
-      "title": "Ø 5 mm ↧ 25 mm",
+      "title": "Ø 5 mm ↧ 12 mm",
       "titleState": "error",
       "kind": "feature",
       "tabs": [
@@ -8178,7 +11659,7 @@
        {
         "label": "",
         "kind": "number",
-        "text": "25 mm",
+        "text": "12 mm",
         "focused": false,
         "state": "ok"
        },
@@ -8229,7 +11710,7 @@
        "cls": ""
       },
       {
-       "name": "Ø 5 mm ↧ 25 mm",
+       "name": "Ø 5 mm ↧ 12 mm",
        "state": "error",
        "selected": true,
        "editing": true,
@@ -8238,7 +11719,7 @@
        "cls": "edited selected ns-list-item-error"
       }
      ],
-     "rollbackAfter": "Ø 5 mm ↧ 25 mm"
+     "rollbackAfter": "Ø 5 mm ↧ 12 mm"
     },
     "parts": [
      "Part 1"
@@ -8280,11 +11761,11 @@
     },
     "measure": null
    },
-   "t": 147321,
-   "te": 147321
+   "t": 171935,
+   "te": 171935
   },
   {
-   "step": 33,
+   "step": 41,
    "do": {
     "do": "click",
     "on": {
@@ -8296,13 +11777,13 @@
     }
    },
    "ok": true,
-   "ti": 147321,
-   "tmove": 147369,
+   "ti": 171935,
+   "tmove": 171976,
    "moves": 2,
    "hover": [
     "II"
    ],
-   "tdown": 149872,
+   "tdown": 174475,
    "at": [
     1173,
     514
@@ -8316,7 +11797,7 @@
      "kind": "none"
     },
     "dialog": {
-     "title": "Ø 5 mm ↧ 25 mm",
+     "title": "Ø 5 mm ↧ 12 mm",
      "titleState": "ok",
      "kind": "feature",
      "tabs": [
@@ -8402,7 +11883,7 @@
       {
        "label": "",
        "kind": "number",
-       "text": "25 mm",
+       "text": "12 mm",
        "focused": false,
        "state": "ok"
       },
@@ -8418,7 +11899,7 @@
     },
     "dialogs": [
      {
-      "title": "Ø 5 mm ↧ 25 mm",
+      "title": "Ø 5 mm ↧ 12 mm",
       "titleState": "ok",
       "kind": "feature",
       "tabs": [
@@ -8504,7 +11985,7 @@
        {
         "label": "",
         "kind": "number",
-        "text": "25 mm",
+        "text": "12 mm",
         "focused": false,
         "state": "ok"
        },
@@ -8561,7 +12042,7 @@
        "cls": "related-highlight"
       },
       {
-       "name": "Ø 5 mm ↧ 25 mm",
+       "name": "Ø 5 mm ↧ 12 mm",
        "state": "ok",
        "selected": true,
        "editing": true,
@@ -8570,7 +12051,7 @@
        "cls": "edited selected"
       }
      ],
-     "rollbackAfter": "Ø 5 mm ↧ 25 mm"
+     "rollbackAfter": "Ø 5 mm ↧ 12 mm"
     },
     "parts": [
      "Part 1"
@@ -8612,24 +12093,24 @@
     },
     "measure": null
    },
-   "t": 151980,
-   "te": 151980,
-   "shot": "ev1211-hole-on-sketch-point-undo-redo-s33.png"
+   "t": 176661,
+   "te": 176661,
+   "shot": "ev1211-hole-on-sketch-point-undo-redo-s41.png"
   },
   {
-   "step": 34,
+   "step": 42,
    "do": {
     "do": "wait",
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 152245,
+   "ti": 176921,
    "state": {
     "focus": {
      "kind": "none"
     },
     "dialog": {
-     "title": "Ø 5 mm ↧ 25 mm",
+     "title": "Ø 5 mm ↧ 12 mm",
      "titleState": "ok",
      "kind": "feature",
      "tabs": [
@@ -8715,7 +12196,7 @@
       {
        "label": "",
        "kind": "number",
-       "text": "25 mm",
+       "text": "12 mm",
        "focused": false,
        "state": "ok"
       },
@@ -8731,7 +12212,7 @@
     },
     "dialogs": [
      {
-      "title": "Ø 5 mm ↧ 25 mm",
+      "title": "Ø 5 mm ↧ 12 mm",
       "titleState": "ok",
       "kind": "feature",
       "tabs": [
@@ -8817,7 +12298,7 @@
        {
         "label": "",
         "kind": "number",
-        "text": "25 mm",
+        "text": "12 mm",
         "focused": false,
         "state": "ok"
        },
@@ -8874,7 +12355,7 @@
        "cls": "related-highlight"
       },
       {
-       "name": "Ø 5 mm ↧ 25 mm",
+       "name": "Ø 5 mm ↧ 12 mm",
        "state": "ok",
        "selected": true,
        "editing": true,
@@ -8883,7 +12364,7 @@
        "cls": "edited selected"
       }
      ],
-     "rollbackAfter": "Ø 5 mm ↧ 25 mm"
+     "rollbackAfter": "Ø 5 mm ↧ 12 mm"
     },
     "parts": [
      "Part 1"
@@ -8925,24 +12406,24 @@
     },
     "measure": null
    },
-   "t": 156637,
-   "te": 156637
+   "t": 181433,
+   "te": 181433
   },
   {
-   "step": 35,
+   "step": 43,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 1200
    },
    "ok": true,
-   "ti": 156637,
+   "ti": 181433,
    "state": {
     "focus": {
      "kind": "none"
     },
     "dialog": {
-     "title": "Ø 5 mm ↧ 25 mm",
+     "title": "Ø 5 mm ↧ 12 mm",
      "titleState": "ok",
      "kind": "feature",
      "tabs": [
@@ -9028,7 +12509,7 @@
       {
        "label": "",
        "kind": "number",
-       "text": "25 mm",
+       "text": "12 mm",
        "focused": false,
        "state": "ok"
       },
@@ -9044,7 +12525,7 @@
     },
     "dialogs": [
      {
-      "title": "Ø 5 mm ↧ 25 mm",
+      "title": "Ø 5 mm ↧ 12 mm",
       "titleState": "ok",
       "kind": "feature",
       "tabs": [
@@ -9130,7 +12611,7 @@
        {
         "label": "",
         "kind": "number",
-        "text": "25 mm",
+        "text": "12 mm",
         "focused": false,
         "state": "ok"
        },
@@ -9187,7 +12668,7 @@
        "cls": "related-highlight"
       },
       {
-       "name": "Ø 5 mm ↧ 25 mm",
+       "name": "Ø 5 mm ↧ 12 mm",
        "state": "ok",
        "selected": true,
        "editing": true,
@@ -9196,7 +12677,7 @@
        "cls": "edited selected"
       }
      ],
-     "rollbackAfter": "Ø 5 mm ↧ 25 mm"
+     "rollbackAfter": "Ø 5 mm ↧ 12 mm"
     },
     "parts": [
      "Part 1"
@@ -9238,24 +12719,24 @@
     },
     "measure": null
    },
-   "t": 159703,
-   "te": 159703
+   "t": 184505,
+   "te": 184505
   },
   {
-   "step": 36,
+   "step": 44,
    "do": {
     "do": "shot",
     "name": "preview"
    },
    "ok": true,
-   "ti": 159703,
+   "ti": 184505,
    "shot": "/root/live2-scratch/l24/ev/shots/ev1211-hole-on-sketch-point-undo-redo-preview.png",
    "state": {
     "focus": {
      "kind": "none"
     },
     "dialog": {
-     "title": "Ø 5 mm ↧ 25 mm",
+     "title": "Ø 5 mm ↧ 12 mm",
      "titleState": "ok",
      "kind": "feature",
      "tabs": [
@@ -9341,7 +12822,7 @@
       {
        "label": "",
        "kind": "number",
-       "text": "25 mm",
+       "text": "12 mm",
        "focused": false,
        "state": "ok"
       },
@@ -9357,7 +12838,7 @@
     },
     "dialogs": [
      {
-      "title": "Ø 5 mm ↧ 25 mm",
+      "title": "Ø 5 mm ↧ 12 mm",
       "titleState": "ok",
       "kind": "feature",
       "tabs": [
@@ -9443,7 +12924,7 @@
        {
         "label": "",
         "kind": "number",
-        "text": "25 mm",
+        "text": "12 mm",
         "focused": false,
         "state": "ok"
        },
@@ -9500,7 +12981,7 @@
        "cls": "related-highlight"
       },
       {
-       "name": "Ø 5 mm ↧ 25 mm",
+       "name": "Ø 5 mm ↧ 12 mm",
        "state": "ok",
        "selected": true,
        "editing": true,
@@ -9509,7 +12990,7 @@
        "cls": "edited selected"
       }
      ],
-     "rollbackAfter": "Ø 5 mm ↧ 25 mm"
+     "rollbackAfter": "Ø 5 mm ↧ 12 mm"
     },
     "parts": [
      "Part 1"
@@ -9551,11 +13032,11 @@
     },
     "measure": null
    },
-   "t": 161813,
-   "te": 161813
+   "t": 186580,
+   "te": 186580
   },
   {
-   "step": 37,
+   "step": 45,
    "do": {
     "do": "click",
     "on": {
@@ -9563,10 +13044,10 @@
     }
    },
    "ok": true,
-   "ti": 161813,
-   "tmove": 161872,
+   "ti": 186580,
+   "tmove": 186625,
    "moves": 2,
-   "tdown": 163619,
+   "tdown": 188433,
    "at": [
     424,
     93
@@ -9617,7 +13098,7 @@
        "cls": "ns-list-item-hidden"
       },
       {
-       "name": "Ø 5 mm ↧ 25 mm",
+       "name": "Ø 5 mm ↧ 12 mm",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -9626,7 +13107,7 @@
        "cls": ""
       }
      ],
-     "rollbackAfter": "Ø 5 mm ↧ 25 mm"
+     "rollbackAfter": "Ø 5 mm ↧ 12 mm"
     },
     "parts": [
      "Part 1"
@@ -9668,18 +13149,18 @@
     },
     "measure": null
    },
-   "t": 165712,
-   "te": 165712,
-   "shot": "ev1211-hole-on-sketch-point-undo-redo-s37.png"
+   "t": 190627,
+   "te": 190627,
+   "shot": "ev1211-hole-on-sketch-point-undo-redo-s45.png"
   },
   {
-   "step": 38,
+   "step": 46,
    "do": {
     "do": "wait",
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 165975,
+   "ti": 190897,
    "state": {
     "focus": {
      "kind": "none"
@@ -9722,7 +13203,7 @@
        "cls": "ns-list-item-hidden"
       },
       {
-       "name": "Ø 5 mm ↧ 25 mm",
+       "name": "Ø 5 mm ↧ 12 mm",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -9731,7 +13212,7 @@
        "cls": ""
       }
      ],
-     "rollbackAfter": "Ø 5 mm ↧ 25 mm"
+     "rollbackAfter": "Ø 5 mm ↧ 12 mm"
     },
     "parts": [
      "Part 1"
@@ -9773,18 +13254,18 @@
     },
     "measure": null
    },
-   "t": 170335,
-   "te": 170335
+   "t": 195248,
+   "te": 195248
   },
   {
-   "step": 39,
+   "step": 47,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 800
    },
    "ok": true,
-   "ti": 170335,
+   "ti": 195248,
    "state": {
     "focus": {
      "kind": "none"
@@ -9827,7 +13308,7 @@
        "cls": "ns-list-item-hidden"
       },
       {
-       "name": "Ø 5 mm ↧ 25 mm",
+       "name": "Ø 5 mm ↧ 12 mm",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -9836,7 +13317,7 @@
        "cls": ""
       }
      ],
-     "rollbackAfter": "Ø 5 mm ↧ 25 mm"
+     "rollbackAfter": "Ø 5 mm ↧ 12 mm"
     },
     "parts": [
      "Part 1"
@@ -9878,17 +13359,17 @@
     },
     "measure": null
    },
-   "t": 172980,
-   "te": 172980
+   "t": 197933,
+   "te": 197933
   },
   {
-   "step": 40,
+   "step": 48,
    "do": {
     "do": "shot",
     "name": "hole"
    },
    "ok": true,
-   "ti": 172980,
+   "ti": 197933,
    "shot": "/root/live2-scratch/l24/ev/shots/ev1211-hole-on-sketch-point-undo-redo-hole.png",
    "state": {
     "focus": {
@@ -9932,7 +13413,7 @@
        "cls": "ns-list-item-hidden"
       },
       {
-       "name": "Ø 5 mm ↧ 25 mm",
+       "name": "Ø 5 mm ↧ 12 mm",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -9941,7 +13422,7 @@
        "cls": ""
       }
      ],
-     "rollbackAfter": "Ø 5 mm ↧ 25 mm"
+     "rollbackAfter": "Ø 5 mm ↧ 12 mm"
     },
     "parts": [
      "Part 1"
@@ -9983,17 +13464,17 @@
     },
     "measure": null
    },
-   "t": 175046,
-   "te": 175046
+   "t": 200038,
+   "te": 200038
   },
   {
-   "step": 41,
+   "step": 49,
    "do": {
     "do": "key",
     "key": "mod+z"
    },
    "ok": true,
-   "ti": 175046,
+   "ti": 200038,
    "pointer": {
     "at": [
      424,
@@ -10002,7 +13483,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 175054,
+   "tdown": 200048,
    "state": {
     "focus": {
      "kind": "none"
@@ -10087,18 +13568,18 @@
     },
     "measure": null
    },
-   "t": 176975,
-   "te": 176975,
-   "shot": "ev1211-hole-on-sketch-point-undo-redo-s41.png"
+   "t": 201958,
+   "te": 201958,
+   "shot": "ev1211-hole-on-sketch-point-undo-redo-s49.png"
   },
   {
-   "step": 42,
+   "step": 50,
    "do": {
     "do": "wait",
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 177193,
+   "ti": 202223,
    "state": {
     "focus": {
      "kind": "none"
@@ -10183,18 +13664,18 @@
     },
     "measure": null
    },
-   "t": 181700,
-   "te": 181700
+   "t": 206697,
+   "te": 206697
   },
   {
-   "step": 43,
+   "step": 51,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 1200
    },
    "ok": true,
-   "ti": 181700,
+   "ti": 206697,
    "state": {
     "focus": {
      "kind": "none"
@@ -10279,17 +13760,17 @@
     },
     "measure": null
    },
-   "t": 184741,
-   "te": 184741
+   "t": 209785,
+   "te": 209785
   },
   {
-   "step": 44,
+   "step": 52,
    "do": {
     "do": "shot",
     "name": "hole-undone"
    },
    "ok": true,
-   "ti": 184741,
+   "ti": 209785,
    "shot": "/root/live2-scratch/l24/ev/shots/ev1211-hole-on-sketch-point-undo-redo-hole-undone.png",
    "state": {
     "focus": {
@@ -10375,17 +13856,17 @@
     },
     "measure": null
    },
-   "t": 186768,
-   "te": 186768
+   "t": 211922,
+   "te": 211922
   },
   {
-   "step": 45,
+   "step": 53,
    "do": {
     "do": "key",
     "key": "mod+y"
    },
    "ok": true,
-   "ti": 186768,
+   "ti": 211922,
    "pointer": {
     "at": [
      424,
@@ -10394,7 +13875,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 186773,
+   "tdown": 211930,
    "state": {
     "focus": {
      "kind": "none"
@@ -10437,7 +13918,7 @@
        "cls": "ns-list-item-hidden"
       },
       {
-       "name": "Ø 5 mm ↧ 25 mm",
+       "name": "Ø 5 mm ↧ 12 mm",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -10446,7 +13927,7 @@
        "cls": ""
       }
      ],
-     "rollbackAfter": "Ø 5 mm ↧ 25 mm"
+     "rollbackAfter": "Ø 5 mm ↧ 12 mm"
     },
     "parts": [
      "Part 1"
@@ -10488,18 +13969,18 @@
     },
     "measure": null
    },
-   "t": 188657,
-   "te": 188657,
-   "shot": "ev1211-hole-on-sketch-point-undo-redo-s45.png"
+   "t": 213822,
+   "te": 213822,
+   "shot": "ev1211-hole-on-sketch-point-undo-redo-s53.png"
   },
   {
-   "step": 46,
+   "step": 54,
    "do": {
     "do": "wait",
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 188896,
+   "ti": 214084,
    "state": {
     "focus": {
      "kind": "none"
@@ -10542,7 +14023,7 @@
        "cls": "ns-list-item-hidden"
       },
       {
-       "name": "Ø 5 mm ↧ 25 mm",
+       "name": "Ø 5 mm ↧ 12 mm",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -10551,7 +14032,7 @@
        "cls": ""
       }
      ],
-     "rollbackAfter": "Ø 5 mm ↧ 25 mm"
+     "rollbackAfter": "Ø 5 mm ↧ 12 mm"
     },
     "parts": [
      "Part 1"
@@ -10593,18 +14074,18 @@
     },
     "measure": null
    },
-   "t": 193252,
-   "te": 193252
+   "t": 218504,
+   "te": 218504
   },
   {
-   "step": 47,
+   "step": 55,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 1200
    },
    "ok": true,
-   "ti": 193252,
+   "ti": 218504,
    "state": {
     "focus": {
      "kind": "none"
@@ -10647,7 +14128,7 @@
        "cls": "ns-list-item-hidden"
       },
       {
-       "name": "Ø 5 mm ↧ 25 mm",
+       "name": "Ø 5 mm ↧ 12 mm",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -10656,7 +14137,7 @@
        "cls": ""
       }
      ],
-     "rollbackAfter": "Ø 5 mm ↧ 25 mm"
+     "rollbackAfter": "Ø 5 mm ↧ 12 mm"
     },
     "parts": [
      "Part 1"
@@ -10698,17 +14179,17 @@
     },
     "measure": null
    },
-   "t": 196287,
-   "te": 196287
+   "t": 221598,
+   "te": 221598
   },
   {
-   "step": 48,
+   "step": 56,
    "do": {
     "do": "shot",
     "name": "hole-redone"
    },
    "ok": true,
-   "ti": 196287,
+   "ti": 221598,
    "shot": "/root/live2-scratch/l24/ev/shots/ev1211-hole-on-sketch-point-undo-redo-hole-redone.png",
    "state": {
     "focus": {
@@ -10752,7 +14233,7 @@
        "cls": "ns-list-item-hidden"
       },
       {
-       "name": "Ø 5 mm ↧ 25 mm",
+       "name": "Ø 5 mm ↧ 12 mm",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -10761,7 +14242,7 @@
        "cls": ""
       }
      ],
-     "rollbackAfter": "Ø 5 mm ↧ 25 mm"
+     "rollbackAfter": "Ø 5 mm ↧ 12 mm"
     },
     "parts": [
      "Part 1"
@@ -10803,9 +14284,9 @@
     },
     "measure": null
    },
-   "t": 198334,
-   "te": 198334
+   "t": 223671,
+   "te": 223671
   }
  ],
- "t0_epoch_ms": 1797056420597
+ "t0_epoch_ms": 1797095195960
 }
