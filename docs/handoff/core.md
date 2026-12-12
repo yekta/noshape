@@ -1,25 +1,27 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-12 03:33) ORDER (lead): (1) britatap F1 land, (2) seed 1073 chamfer fix land after bool's gate,
- (3) knifehandle F1 (parked fix, below), (4) knifehandle F3's round ends; time kh F1/F3 + britatap F1 in release
- before/after, (5) UE470 s151 edge names (qa: all 11 Hole takes first differ at s151, Hole item live "Edge of Extrude 2"
- vs ours "Edge of Extrude 1"; evidence qa-scratch/suites/uipv-ue470s121-1211{a,b}), (6) quintic Coons time-box,
- (7) singularities after Loft 3.
- BRITATAP F1: QUEUED c6dc1e9f (lead told). SEED 1073: COMMITTED aaf50c70a1 on it (core-tools); BOOL GATING since 02:04
- on vibe2 (covers both commits). On bool's PASS: from core-tools `git diff --name-only origin/main | xargs touch -c`,
- land.sh (tree clean; daemon folds the britatap job if still queued), report the lead. Bool's seeds 2516 chamfer-0 and
- 2546 chamfer-2 (same cause) are fixed by it too: replayed (.kc.sh, dumps vibex9 ~/tmp/core/d25{16,46}-chamfer) invalid
- without, valid at OCCT's volume with; bool told 03:2x. Test: blend::rust_chamfer_of_an_open_pockets_rim_is_occts.
- Corpus (NOSHAPE_BLEND_RUST=1, needed: without it "310 not tried") identical with/without; 3 pre-existing fillet diffs.
- KH F3 (item 4): one 4 mm straight convex edge (y line, x -218.12) between two faces EXTRUDED along it, rolls on at both
- ends. Its ball loft (11 identical sections) came out with invalid caps straight from ThruSections (every section a
- valid planar face alone), then the run-on path: 4 splits + reface + Rust Boolean, 1097-1185 ms (live 11). The support
- switch doesn't touch it. PATCH /root/core-scratch/kh3-prism.patch (parked, uncommitted): a line (length = chord)
- between planes or faces extruded along it takes the straight branch (one section extruded): valid tool, F3 436-535 ms,
- knifehandle still 31/32. Needs an A/B on the fillet docs (.ab3.sh: tools-A must be rebuilt from origin/main, deleted)
- before landing. The rest of live's speed: blend direct for run-on tools (F3 still splits + Boolean).
- TOOLS (core-tools): .pr3.sh <tag> <doc> (Fillet 3 profile + blend debug), .kc.sh (chamfer captures, ours vs OCCT),
- .pr.sh, .ab3.sh, .bt.sh (new test + corpus), .kr.sh. core-chamf removed (TMPDBG saved in core-scratch/wt-patches);
- vibex9 ~/agents copies of removed worktrees dropped 02:1x, old tools-* binaries deleted.
+RESUME HERE (12-12 06:22) ORDER (lead): (1) kh F3: direct build for its run-on tool, (2) bool's sweep9 seeds 3275 / 3041,
+ (3) knifehandle F1 (parked fix, below), (4) UE470 s151 edge names (qa: all 11 Hole takes first differ at s151, Hole
+ item live "Edge of Extrude 2" vs ours "Edge of Extrude 1"; qa-scratch/suites/uipv-ue470s121-1211{a,b}), (5) release
+ timings kh F1/F3 + britatap F1, (6) quintic Coons time-box, (7) singularities after Loft 3.
+ LANDED/QUEUED 12-12: britatap F1 33ca319559 (main). Seed 1073 chamfer fix LANDED 3b766a22 (06:10) (bool's gate PASS; also fixes
+ bool's 2516/2546 and sweep9 3068/3420/3471/3559). kh F3 prism tool QUEUED d1d367f2 (worktree core-kh3; A/B on 54 fillet
+ docs 0 feature diffs, F3 1172 -> 739 ms). EV1211-PS-B (qa): feature pattern of an ADD boss whose copies overlap the
+ seed fails without Reapply (copies_fail no longer skips Add seeds; live red until Reapply in both takes; new test
+ kernel_robustness::feature_pattern_of_a_boss_overlapping_it_needs_reapply_as_live): worktree core-pat, model tests
+ 61/61 green, land.sh STARTED 06:3x (check `git -C core-pat log origin/main` for "overlap their seed"; if not queued,
+ re-run touch -c + land.sh there); tell qa (ticket EV1211-PS-B) once landed.
+ KH F3 DIRECT (worktree core-kh3, uncommitted TMPDBG: env NOSHAPE_TMPDBG_DIRECT_ALL tries blend_direct on every conic
+ run-on, NOSHAPE_TMPDBG_DUMP=<dir> dumps bd<n>.brep/.txt for crash_inputs replay; C++ TMPDBG line in blend_direct.cpp
+ prints each tool face's part faces). Trying the direct build on all conic run-ons (A/B "C"): same scores, 5 declines
+ "an invalid solid", no gain. kh F3's: the run-on tool's two sides along the supports are not found lying on them
+ (blend direct: 3 blend faces; supports 0 curves), so the support faces are never cut along the contact lines; the
+ end caps are found (approx on the side faces 2/4) -> shell not closed. Next: replay bd0 (.rp.sh bd0 on vibex9; the 06:2x
+ run hit rb.sh's 3000 s timeout: rerun with a longer timeout) and see why lies_on / same_surface misses the supports (one plane, one B-spline extruded).
+ SWEEP9 (bool, dumps vibex9 ~/agents/bool-keep/sweep9/dv/<seed>/): replay (.kc2.sh in core-tools) with 3b766a22:
+ 3275 fillet-2 ours INVALID 15 faces / OCCT valid 16 (4 edges r 5.56; a concave slot edge 18 whose round nearly fills
+ its 6.29 mm floor); 3041 chamfer-3 ours INVALID / OCCT fails (edge 37, d 6.77). Both caught by NOSHAPE_BLEND_CHECK=1
+ (then declined; no status printed for 3275). Describe test: crash_inputs::tmpdbg_describe (core-tools, uncommitted,
+ .ds.sh <capture>).
  KNIFEHANDLE F1 (ERROR, live OK): false jump (centre nearly stalls 0.05 mm per 1.9 mm of edge). Fix written and PARKED
  (/root/core-scratch/kh-jump.txt): with it the 75-section loft builds, blend_direct "a tool with no blend face or none
  on the part" (no side found on a part face), then the Boolean takes 64 s and is invalid (OCCT Edge-Face 53 s): a slow
