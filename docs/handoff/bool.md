@@ -2,35 +2,36 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-12 03:18 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-12 04:00 UTC.
 
-## RESUME HERE (12-12 03:18 UTC): core's 1073 gate running, 2262 fix queued behind it, 2294 Shell open
-- LANDED: 1420 (9b01050093 + e2eb23b291 shell f815832c off SHELLS_KNOWN), knurls PASS; 2115 fuse guard 914338fa
-  (landed 02:03), knurls PASS (3 cases, k10-25 / k10-25-12 / k25-15; the other knurls are nightly). Lead told.
-- CORE 1073 GATE RUNNING: unit bool-gate-core1073 (worktree bool-core1073 = main, only for gate tools) gates core's
-  aaf50c70a1 (branch core-tools; on top of core's britatap c6dc1e9f71, not on main, so the verdict covers both) against
-  main 10c9d793e since 02:04 -> /root/bool-scratch/gate-core1073.out ("GATE DONE rc N"; rc 3 = knurls only is fine).
-  SEND THE VERDICT TO CORE (core lands it). Core confirmed it also fixes 2516 / 2546 (BLEND_RUST prism chamfer end edge
-  running off its face). 1073 cause (core): the first chamfer, noshape's own blend, not a Boolean or the fillet.
-  Afterwards: rm worktree bool-core1073 and vibe2 ~/agents/bool-core1073-gate (if made).
-- 2262 FIX QUEUED: 0736226d49 (worktree bool-bezjoin, from main 60c605b115): common.cpp shown_topology's piece join
-  takes Bezier pieces as B-splines (is_spline); a Shell section in 9 Bezier pieces now shows as one edge. T1
-  shell::a_shells_section_in_bezier_pieces_shows_as_one_edge (fixture sweep-2262-input.brep = ours' Shell input;
-  fails without (76/186/112), passes with (76/179/105)). Unit bool-gate-bezjoin waits for bool-gate-core1073, then
-  gate-v2.sh -> /root/bool-scratch/gate-bezjoin.out. Land from bool-bezjoin after it (touch -c, land.sh), report to lead.
-- 2294 SHELL OPEN (next): hollow Shell 0.5 mm outward of a 4/6/4 part: ours 48/113/70 vs OCCT 8/12/8, same 434.653
-  mm3. Kernel probe on dumps vibe2 ~/agents/bool-keep/sweep/d2294-shell/r1|r0/shell-0 (both 434.653 via slabs); a run of
-  s2294.sh (bool-sweep2 rb, NOSHAPE_BOOL_RUST 1/0 x input, shown counts + slabs trace -> d2294-shell/p-<in>-<b>.txt)
-  was in flight at compaction: read those files; if 48 faces only with our Boolean, it's the slab fuse's unify.
-- OTHER BIG SEEDS (sweep re-run, ~/agents/bool-keep/sweep/ss/<seed>-r1|r0.jsonl; /root/bool-scratch/bigseeds.out,
-  bigdump.out): picks differ (noise) 1574 1158 1787 1464. 2516 / 2546 = core's chamfer (fixed by aaf50c70a1).
-  18 fillet (2 edges r 3.175): kernel fillet differs by input, ours' 2524.196 vs OCCT's 2529.417, both valid: judge
-  which is right (dumps d18-fillet). 2294 fillet / 774 / 1435: the model path differs from kernel fillet_checked,
-  small (1e-4): low.
+## RESUME HERE (12-12 04:00 UTC): core's 1073 gate held for qa's 05:00 cut, then the 2262+2294+1479 gate
+- LANDED: 1420 (9b01050093 + e2eb23b291), knurls PASS; 2115 fuse guard 914338fa (02:03), knurls PASS (3 cases,
+  k10-25 / k10-25-12 / k25-15; the other knurls are nightly). Lead told.
+- CORE 1073 GATE: unit bool-gate-core1073 (worktree bool-core1073 = main, only for gate tools) gates core's aaf50c70a1
+  (branch core-tools, on core's britatap c6dc1e9f71, not on main: the verdict covers both) against main 10c9d793e ->
+  /root/bool-scratch/gate-core1073.out ("GATE DONE rc N"; rc 3 = knurls only is fine). Built 02:46; its suite ticket
+  is HELD for qa's 05:00-cut timing (lead 03:40): unit bool-hold-ticket moved vibe2 ~/.slot-q/1797043629982903101.565209
+  to ~/agents/bool-keep/held/ and puts it back as soon as qa's ticket (…814967) starts. If that unit died, put the file
+  back by hand (same name) once qa runs. SEND THE VERDICT TO CORE (core lands). Also tell core: seed 18 fillet is OCCT's
+  corner by edge order (below). Core confirmed aaf50c70a1 also fixes 2516 / 2546. Afterwards rm worktree bool-core1073.
+- BOOL STACK QUEUED (worktree bool-bezjoin, from main 60c605b115), unit bool-gate-bezjoin3 waits for core's gate, then
+  gate-v2.sh bool-bezjoin bc37683ec3 -> /root/bool-scratch/gate-bezjoin.out. Land after it (touch -c, land.sh), report.
+  - 0736226d49 2262: shown_topology joins Bezier pieces as B-splines (T1 a_shells_section_in_bezier_pieces_...).
+  - 86ed4b401e 2294: by_slabs' unify broke the framed cylinders (shell InvalidMultiConnexity, 3-face + free edges on
+    the outer cylinder's slivers) and the 53 split faces stayed; now unframed whole as on a throw: OCCT's 8/12/8.
+    Both inputs, both Booleans broke before. T1 a_hollow_shell_of_a_d_shaped_plate_keeps_eight_faces (r0 input).
+  - bc37683ec3 1479: by_offset rejects vertex tolerances > 0.1 t (OCCT's offset: 1 mm on a 0.8 mm wall, a 0.33 mm
+    slot's corners run together, 22/53/32, lines corner to corner); slabs give 22/54/36. Our own input already took
+    the slabs (offset failed there). T1 a_hollow_shell_keeps_a_narrow_slots_corners (r0 input).
+  The gate's shells check should show these as fewer OCCT differences; consider knurls after (as 1420 / 2115).
+- SEED 18 FILLET JUDGED: not a Boolean bug. OCCT's fillet (our blend declines it) of an arc + line meeting at a corner:
+  ours' input in pick order gives 2524.196, reversed 2529.417; OCCT's input gives 2529.417 both orders. OCCT corner
+  quirk by edge order; only live can say which corner is right. Low; tell core.
+- OTHER BIG SEEDS: picks differ (noise) 1574 1158 1787 1464. 2294 fillet / 774 / 1435: the model path differs from
+  kernel fillet_checked, small (1e-4): low.
 - SWEEP TOOLS NOW LASTING on vibe2 ~/agents/bool-keep/sweep: ops-sweep (built from bool-sweep2), ss/, d<seed>-<op>/.
   bool-sweep2 worktree has scratch probes (shell.rs sweep_* tests, shown-run print; common.cpp NOSHAPE_SHOWN_DEBUG
   trace): never land. Its vibe2 target is rebuilt by rb.sh as needed; drop ~/agents/bool-sweep2/target after use.
-- 1479 Shell topology (+1 edge +4 vertices) still unjudged.
 - JUDGED (first differing step; picks equal unless noted):
   - 1420 Shell: ours Error -> fixed (in gate).
   - 2115 Shell: OURS RIGHT. Same 15 slabs both sides; on OCCT's input (r0) the slab fuse drops a concave filler
@@ -40,8 +41,8 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-12 03:18 UT
     leaves the volume unchanged on both inputs (ours goes through a model-level path).
   - 1073 chamfer: core's (BLEND_RUST prism chamfer), fix aaf50c70a1 in bool's gate.
   - 942, 853, 575: picks differ (face-order class, DECISIONS ecc3f0feef).
-  - 1819, 1479, 617 Shell: same volume, topology only (1819 OCCT over-split 66 faces vs our 29; 1479 +1 edge
-    +4 vertices): cosmetic, low. 2262: fix 0736226d49 queued (see above).
+  - 1819, 617 Shell: same volume, topology only (1819 OCCT over-split 66 faces vs our 29): cosmetic, low. 1479:
+    ours right, OCCT's offset merged corners (fix queued above). 2262, 2294: fixes queued (above).
 - live2 12-11: 6 everyday ui-parity seeds ev1211-* (landed bcec7a32, live/bool/everyday-bool-1211): check their
   results in the next ui-parity run. kh F3 closed for bool (rest = core's round-end redesign). pdiff2: only held P3s.
 
