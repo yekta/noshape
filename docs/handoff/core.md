@@ -1,31 +1,26 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-12 09:00) NEXT ITEM (lead 09:00): while the kh F3 A/B waits in the slot, take core findings from psui's ev1212
- replays and qa's alerts first (check TICKETS core rows / psui ev1212 notes), then sweep seeds; report at the next land.
- Intersect Targets QUEUED dac53136 (lead told). Was: ORDER (lead): (1) kh F3: direct build for its run-on tool, (2) sweep9 3275/3041 fix through bool's
- gate, (3) knifehandle F1 (parked fix, below), (4) UE470 s151 edge names (qa: all 11 Hole takes first differ at s151, Hole
- item live "Edge of Extrude 2" vs ours "Edge of Extrude 1"; qa-scratch/suites/uipv-ue470s121-1211{a,b}), (5) release
- timings kh F1/F3 + britatap F1, (6) quintic Coons time-box, (7) singularities after Loft 3.
- LANDED 12-12: britatap F1 33ca319559; seed 1073 chamfer 3b766a22; kh F3 prism tool d1d367f2; EV1211-PS-B 8a47aee2ba (qa told).
- INTERSECT TARGETS (lead, psui's ev1212-bool-subtract-targets-then-intersect s18): Intersect ignores hidden Targets
- (basic.rs boolean; test engine::intersect_ignores_subtracts_targets): worktree core-pat, land.sh STARTED ~09:0x; report
- to lead once QUEUED (if not queued: touch -c + land.sh in core-pat).
- SWEEP9 FIX f1b36e960c (worktree core-tools): crates/brep prism.rs declines when another loop of a prism round's face or cap
- (a boss's rim) lies in what it takes; 3275 -> OCCT's valid 16 faces, 3041 fails as OCCT; test
- blend::rust_blend_under_a_boss_is_occts (fails without the check). IN BOOL'S GATE (chained after its Shell gate, ~2.5 h
- from 09:00); land.sh from core-tools on PASS. Debug patch: /root/core-scratch/tools-tmpdbg.patch (BRepCheck own-status +
- wire dump in rust_blend.cpp, tmpdbg_describe in crash_inputs.rs).
- KH F3 DIRECT (worktree core-kh3, uncommitted): CAUSE FOUND: the run-on tool's sides along the supports are
- SurfaceOfExtrusion; lies_on_samples only sampled B-spline/Bezier faces and same_surface has no extrusion-vs-plane/B-spline
- case, so the supports were never split. FIX (blend_direct.cpp lies_on_samples also takes GeomAbs_SurfaceOfExtrusion):
- bd0 replay now valid, 6 faces. Remaining TMPDBG in core-kh3: blend_section.rs (NOSHAPE_TMPDBG_DIRECT_ALL / _DUMP) and
- a blend_direct.cpp print after `found` (remove before commit). A/B RUNNING (rb.sh .ab4.sh in core-kh3, logs vibex9
- ~/tmp/core/ab4-{B,E,F}.log; B = old prism build, E = tools-D (fix) as is, F = tools-D + DIRECT_ALL), queued in vibex9's
- slot. Decide from F: if 0 feature diffs and declines gone/cheap, make the run-on direct build unconditional (drop
- `on_free_form` in blend_section.rs) so kh F3 skips the Boolean; land with the lies_on fix (crates/kernel only: no gate).
- KNIFEHANDLE F1 (ERROR, live OK): false jump (centre nearly stalls 0.05 mm per 1.9 mm of edge). Fix written and PARKED
- (/root/core-scratch/kh-jump.txt): with it the 75-section loft builds, blend_direct "a tool with no blend face or none
- on the part" (no side found on a part face), then the Boolean takes 64 s and is invalid (OCCT Edge-Face 53 s): a slow
- failure instead of a fast one. Needs the sides lying on the faces first.
+RESUME HERE (12-12 11:40) NEXT: (1) bool's gate FAILED f1b36e960c (2 Face blend docs worse: c2-variable-fillet-faceblend
+ 8/8 -> 7/8, c2-surfaces-lofts-projected 35/45 -> 10/45). Cause: the rimmed-loop check's box test (and edge_box taking an arc
+ as its whole circle) declined 6 of their 8 fillets (prism "another loop of a prism round's face within it"); OCCT's results
+ then broke the Face blends. FIX IN core-tools (uncommitted): the loop's edges sampled (curve_point, 17 points) and tested in
+ the round's section (va, t0, c, t1; chamfer va, t0, t1) swept va..vb, tol 20 margin. Verify run .vf.sh (brep tests, kernel
+ blend:: tests, replays of vibex9 ~/tmp/core/fb-<doc>/fillet-* (all must take prism: no "TMPDBG prism declined") and sweep9
+ dv/3275/fillet-2 (OCCT's valid 16 faces), dv/3041/chamfer-3 (chamfer failed)); log /root/core-scratch/vf.log. Then remove
+ TMPDBG (blend.rs NOSHAPE_TMPDBG_PRISM x2), amend/new commit in core-tools, ask bool for a re-gate (pass the sha), land on PASS.
+ (2) Report to lead (not sent yet): sweep9 rest = all Boolean-input differences, our blend = OCCT's blend on each input
+ (/root/core-scratch/sweep9-rest.txt: 3535, 3558, 3386, 3473, 3506) -> bool; ev1212/qa: nothing new for core
+ (ADDED-ARRAY-ITEM fixed 12-08 c52ccf696f, needs qa rerun; ENCLOSE s29 is psui's). bool was >200k: tell bool via lead/next.
+ (3) KH F3 (core-kh3, uncommitted): lies_on extrusion fix + TMPDBG + (new) unify_edges after the run-on direct build + the F1
+ jump fix (kh-jump.txt, applied). A/B over 54 fillet docs: E (fix, on_free_form gate) = B (41/54, 1061/1129); kh F3 still
+ the Boolean (680 ms). F (DIRECT_ALL) 1036/1129: only knifehandle changes: F3 direct (367 ms) but Blade 6/13/9 vs live
+ 6/12/8 (one extra edge+vertex; unify_edges joins nothing: not one curve's pieces), 25 later features lost. Direct-all
+ declines elsewhere only in genesis (1) / impeller (2). Next: find the extra edge (describe the bd0 result), likely needs
+ the Boolean path's post-steps (mark_kept_ends / merge_on_surfaces / join_edges_at) on the direct result. F1 with the jump
+ fix: 82.7 s (on an already-diverged doc): keep parked until sides lie on the faces.
+ LANDED 12-12: britatap F1 33ca319559; seed 1073 chamfer 3b766a22; kh F3 prism tool d1d367f2; EV1211-PS-B 8a47aee2ba.
+ QUEUED: Intersect Targets dac53136 (worktree core-pat; lead told).
+ LATER: UE470 s151 edge names (qa: Hole item live "Edge of Extrude 2" vs ours "Extrude 1"; qa-scratch/suites/uipv-ue470s121-1211{a,b}),
+ release timings kh F1/F3 + britatap F1, quintic Coons time-box, singularities after Loft 3.
  OLDER OPEN ITEMS (fill, loft-t2p, pipe probes, bridging gap, composite, waiting): archive/core.md, "Moved from the handoff 12-11 18:25".
 
 ## Waiting on others
