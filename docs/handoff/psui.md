@@ -41,6 +41,19 @@ rest), called by the assembly's refresh_scene when its manipulator frame (ui.man
 test_view (quick presses) for the 4 assembly test windows and the test waits for triad then manip_hover. vibex9 Linux:
 part-studio feel 54/54, assembly-ui 291/291. Check Windows CI after it lands; then remove worktree psui-p0 by exact name.
 
+## UPDATE 12-12 18:47
+- LANDED 9647ac2c39 (ev-c2 rescore fixes) and 2644679d4a (fillet-full-round s10: live2 fp1212 probe showed live keeps
+  Distance Radius / Conic Radius / Width apart and remembers all three on ✓, not Rho; ours already does (radius,
+  nonCircularRadius, width); seed radius 3 mm; test a_fillet_remembers_each_modes_size_but_not_rho).
+- ev-c3 (17 replayed at 43d0f15b80): 11/17, 1102/1175. QUEUED b70ad2fa (1 commit): a lookup level picked again as it
+  is skips set_lookup (✓ stays off; hole-countersink/drilled s10; test a_hole_type_picked_again_leaves_ok_off); a click
+  on the grayed DXF Units unticks Use workspace units (overlay fx-units-off; exp377 s14; test
+  a_click_on_the_grayed_dxf_units_unticks_workspace_units); bool-subtract-reversed-roles seed dropped (retaken 97850e9a15).
+- OPEN: fillet-then-chamfer-adjacent s102: Chamfer 5 mm on (40,15,10) next to Fillet r3 fails in both; live's Entities
+  field stays ok, ours red (chamfer() blames its edges on "Failed to chamfer selections."). Needs live's message
+  (asked the lead for a live2 probe) before changing the blame.
+- NEXT: Section replays (20 retakes 583df3ef + 3 from a64923e6), then part d. psui-ev worktree free again.
+
 ## UPDATE 12-12 17:2x
 - QUEUED 43d0f15b (psui-sw, 2 commits; folds 444b5ddd): Sweep both-red + 194 patched states + rp45 seeds, and the ev-c2
   rescore fixes (ev-c2: 3/10, 448/522): DXF File name click_places_caret (exp377 s7, test
