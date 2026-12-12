@@ -93,6 +93,15 @@ fn rows() -> Vec<Row> {
             }
             expect(got, vec!["15 mm".to_string(), "25.4 mm".into(), "10.123 mm".into()], "Depth blurred")
         } },
+        Row { id: "Tab: the typed expression applied, its value shown", live: "live2 ev1212-extrude-depth-expression / -inch: '10+5' + Tab -> '15 mm', '1 in' + Tab -> '25.4 mm'", gap: false, check: |cx| {
+            let (window, view, dialog) = edit_extrude(cx, "fl-tab");
+            let mut got = Vec::new();
+            for typed in ["10+5", "1 in"] {
+                type_in(cx, window, &dialog, "depth", typed, &["tab"]);
+                got.push(depth(cx, window, &view));
+            }
+            expect(got, vec!["15 mm".to_string(), "25.4 mm".into()], "Depth after Tab")
+        } },
         Row { id: "refocused: the expression again", live: "the field shows the typed expression ('(10+5) mm'): the value shown blurred is display only", gap: false, check: |cx| {
             let (window, view, dialog) = edit_extrude(cx, "fl-refocus");
             type_in(cx, window, &dialog, "depth", "10+5", &["enter"]);

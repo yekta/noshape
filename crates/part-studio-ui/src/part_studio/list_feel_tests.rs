@@ -2392,3 +2392,68 @@ fn a_fillet_with_a_missing_edge_beside_a_good_one_has_its_field_ok(cx: &mut Test
     let field = l.first_field(cx, "Fillet 1");
     assert_eq!((&field["items"], &field["redItems"], field["state"].as_str()), (&serde_json::json!(["Edge of Extrude 1", "Missing Edge"]), &serde_json::json!(["Missing Edge"]), Some("ok")), "{field}");
 }
+
+/// Live2 ev1212 (batches 10, 11: part-hide-other-parts, plane-hide, part-hide-all-show-all, plane-hide-all-planes,
+/// fl-sketch-show, sketch-show-all-sketches): every visibility change from a row's menu is its own undo step; each Undo
+/// takes back the last one only.
+#[gpui::test]
+fn every_visibility_change_is_its_own_undo_step(cx: &mut TestAppContext) {
+    let l = studio(cx, "fl-visibility-undo", 1.);
+    let shown = |cx: &mut TestAppContext| cx.update(|cx| {
+        let v = l.view.read(cx);
+        let mut s: Vec<String> = v.display.bodies.iter().filter(|b| !b.hidden).map(|b| b.name.clone()).collect();
+        s.extend(v.display.planes.iter().filter(|p| !p.hidden).map(|p| format!("{:?}", p.reference)));
+        s.extend(v.display.sketches.iter().filter(|k| !k.hidden).map(|k| format!("{:?}", k.feature)));
+        s
+    });
+    let steps = [
+        ("part:Part 1", "menu:Hide"),
+        ("part:Part 2", "menu:Hide other parts"),
+        ("part:Part 2", "menu:Hide all parts"),
+        ("part:Part 2", "menu:Show all parts"),
+        ("feature:Plane 1", "menu:Hide"),
+        ("feature:Top", "menu:Hide all planes"),
+        ("feature:Sketch 1", "menu:Show"),
+        ("feature:Sketch 2", "menu:Show all sketches"),
+    ];
+    let mut seen = vec![shown(cx)];
+    for (row, item) in steps {
+        l.keys(cx, "escape");
+        l.right_click(cx, row);
+        let at = l.bounds(cx, item).unwrap_or_else(|| panic!("no {item} on {row}: {:?}", l.menu(cx))).center();
+        l.press(cx, at, MouseButton::Left, NONE, 1);
+        wait_until(cx, l.window, |cx| !l.view.read(cx).ui_busy());
+        let now = shown(cx);
+        assert_ne!(Some(&now), seen.last(), "{row} › {item} changed nothing");
+        seen.push(now);
+    }
+    for (i, (row, item)) in steps.iter().enumerate().rev() {
+        l.undo(cx);
+        wait_until(cx, l.window, |cx| !l.view.read(cx).ui_busy());
+        assert_eq!(shown(cx), seen[i], "Undo of {row} › {item}");
+    }
+}
+
+/// Live2 ev1212-part-copy-here and -part-delete: a part row's Copy here… opens Transform 1 (Translate by XYZ, 0 mm,
+/// Copy part on) with Undo off; its Delete… opens "Delete part 1" with the part in Entities to delete.
+#[gpui::test]
+fn a_part_rows_copy_here_and_delete_open_their_features(cx: &mut TestAppContext) {
+    let l = studio(cx, "fl-copy-here-delete", 1.);
+    let open = |cx: &mut TestAppContext, item: &str| {
+        l.keys(cx, "escape");
+        l.right_click(cx, "part:Part 1");
+        let at = l.bounds(cx, item).unwrap_or_else(|| panic!("no {item}: {:?}", l.menu(cx))).center();
+        l.press(cx, at, MouseButton::Left, NONE, 1);
+        wait_until(cx, l.window, |cx| !l.view.read(cx).ui_busy());
+        draw(cx, l.window);
+        let s = cx.update_window(l.window, |_, w, cx| l.view.read(cx).ui_state(w, cx)).unwrap();
+        let d = &s["dialog"];
+        let field = |label: &str| d["fields"].as_array().and_then(|f| f.iter().find(|f| f["label"] == label).cloned()).unwrap_or_default();
+        (d["title"].as_str().map(str::to_string), field("Copy part")["checked"].clone(), field("Entities to delete")["items"].clone(), s["undo"]["undo"].clone())
+    };
+    let copy = open(cx, "menu:Copy here…");
+    assert_eq!((copy.0.as_deref(), &copy.1, &copy.3), (Some("Transform 1"), &serde_json::json!(true), &serde_json::json!(false)), "Copy here…: (title, Copy part, Undo)");
+    cx.update_window(l.window, |_, w, cx| l.view.update(cx, |v, cx| v.cancel_edit(w, cx))).unwrap();
+    let delete = open(cx, "menu:Delete…");
+    assert_eq!((delete.0.as_deref(), &delete.2), (Some("Delete part 1"), &serde_json::json!(["Part 1"])), "Delete…: (title, Entities to delete)");
+}
