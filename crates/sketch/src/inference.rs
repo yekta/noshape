@@ -633,13 +633,14 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                 {
                     let to_c = center - a;
                     let dist = to_c.length();
+                    // In reach of either, the one with the circle on the line's right (live2 LINE-TANGENT-WHICH-SIDE:
+                    // from (5,5) at clicks 7°-45° the 43° tangent, mirrored the -11° one).
                     if dist > radius * (1.0 + 1e-9) {
                         let (base, off) = (to_c.y.atan2(to_c.x), (radius / dist).asin());
-                        for t in [base + off, base - off] {
-                            let u = DVec2::new(t.cos(), t.sin());
-                            if d.dot(u) > 0.0 && near(ang, t) {
-                                push(&mut out, InferenceKind::Tangent, a + u * d.dot(u), Some(w), Some(a), vec![AutoConstraint::TangentTo(w)], 2);
-                            }
+                        let t = base + off;
+                        let u = DVec2::new(t.cos(), t.sin());
+                        if d.dot(u) > 0.0 && (near(ang, t) || near(ang, base - off)) {
+                            push(&mut out, InferenceKind::Tangent, a + u * d.dot(u), Some(w), Some(a), vec![AutoConstraint::TangentTo(w)], 2);
                         }
                     }
                     continue;
@@ -1156,6 +1157,25 @@ mod tests {
         let r = infer(&sk, v(-0.5, 1.51), &on);
         assert!(r.iter().any(|x| x.kind == InferenceKind::Perpendicular), "{r:?}");
         assert!(!infer(&sk, v(1.5, 1.51), &on).iter().any(|x| x.kind == InferenceKind::Parallel));
+    }
+
+    /// Live2 LINE-TANGENT-WHICH-SIDE (ev1211-coincident-point-on-circle s15): from a start beside a woken circle, the
+    /// tangent with the circle on the line's right, the pointer nearer the other one too; mirrored, the other side.
+    #[test]
+    fn a_woken_circles_tangent_puts_the_circle_on_the_lines_right() {
+        for flip in [1.0, -1.0] {
+            let mut sk = Sketch::new();
+            let c = sk.add_circle(v(24.87, 15.31 * flip), 6.19);
+            let ctx = InferenceContext { tool: SketchTool::Line, anchor: Some(v(5.0, 5.11 * flip)), snap_radius: 0.05, angle_tolerance: 12f64.to_radians(), woken: vec![c], ..Default::default() };
+            for y in [6.0, 8.0] {
+                let r = infer(&sk, v(12.0, y * flip), &ctx);
+                let t = r.iter().find(|x| x.kind == InferenceKind::Tangent).unwrap_or_else(|| panic!("{r:?}"));
+                let d = t.position - v(5.0, 5.11 * flip);
+                let deg = d.y.atan2(d.x).to_degrees();
+                let want = if flip > 0.0 { 43.3 } else { -11.1 };
+                assert!((deg - want).abs() < 0.5, "click y {y} flip {flip}: {deg:.1}°");
+            }
+        }
     }
 
     /// Live sketch-used-select-equal-circle s27: a line leaving an arc's end along its tangent, ending in line with the
