@@ -3,6 +3,7 @@
  "about": "Setup (account-sticky Chamfer values reset): Chamfer, Measurement Offset, Chamfer type Two distances, the top front edge (20,0,10), Distance 1 and Distance 2 5, Chamfer type Equal distance, Distance 5, \u2713, undo. Then: Chamfer, the three edges meeting at the corner (40,0,10): top front (20,0,10), top right (40,15,10), front right vertical (40,0,5), Distance 2, \u2713; undo, redo. Live: the three edges give Entities to chamfer=3, Distance 2 mm; \u2713 adds Chamfer 1; undo is pixel-equal to the setup view, redo to the done view.",
  "area": "psui",
  "start": "block",
+ "remembered": {"chamfer": {"length:Millimeter": {"width": "1 mm"}}},
  "steps": [
   {
    "do": "click",

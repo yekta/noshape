@@ -689,6 +689,11 @@ pub fn sweep(ev: &mut EvalCtx) -> FResult<()> {
     }
     let path_edges = resolve_curves(ev, ev.query("path"))?;
     if path_edges.is_empty() {
+        // Live since 12-12 (live2 sw1212-sweep-open): a Solid sweep with no profiles either marks both fields; Thin's
+        // wall is checked above, Surface's profiles below.
+        if body_type == "SOLID" && ev.query("profiles").is_empty() {
+            return crate::regen::eval::err_at(&["profiles", "path"], "Select entities for sweep path.");
+        }
         return crate::regen::eval::err_at(&["path"], "Select entities for sweep path.");
     }
     let path_edges = join_collinear_lines(path_edges)?;

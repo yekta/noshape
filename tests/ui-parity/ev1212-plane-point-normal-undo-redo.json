@@ -3,6 +3,7 @@
  "about": "Setup (account-sticky Plane type and Offset distance reset): Plane, type Offset, the top face, Offset distance 25, \u2713, undo. Then: Plane, type Point normal, the vertex (40,0,10), then the top front edge clicked off its midpoint (10,0,10) (a click at the midpoint picks the midpoint), \u2713 (a plane x = 40 through the vertex); undo, redo. Live: the edge clicked off its midpoint is taken as the edge (a click at the midpoint gives Edge point instead and the plane stays in error); with the vertex and the edge Entities=2 and Plane 1 is ok; \u2713 adds Plane 1; undo is pixel-equal to the setup view, redo to the done view.",
  "area": "psui",
  "start": "block",
+ "remembered": {"cPlane": {"": {"cplaneType": "LINE_ANGLE"}}},
  "steps": [
   {
    "do": "click",

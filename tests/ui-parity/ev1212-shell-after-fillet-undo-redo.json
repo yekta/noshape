@@ -3,6 +3,7 @@
  "about": "Setup (account-sticky Fillet values reset): Fillet, Edge tab, Measurement Radius, Control Distance (circular), the top front edge (20,0,10), Radius 5, \u2713, undo. Then: Fillet, the front right vertical edge (40,0,5), Radius 5, \u2713; Shell, Hollow unticked, the top face, Shell thickness 2, \u2713 (an open box with one rounded corner); undo, redo. Live: Shell opened with Shell thickness 2.5 mm; the top face gives Faces to remove=1, Shell thickness 2 mm; \u2713 adds Shell 1 after Fillet 1; undo leaves Fillet 1 (84 px differ, at the undo/redo toolbar button), redo is pixel-equal to the done view.",
  "area": "psui",
  "start": "block",
+ "remembered": {"fillet": {"length:Millimeter": {"radius": "2 mm"}}},
  "steps": [
   {
    "do": "click",

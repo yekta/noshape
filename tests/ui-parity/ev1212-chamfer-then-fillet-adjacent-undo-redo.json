@@ -3,6 +3,7 @@
  "about": "Setup (account-sticky Chamfer values reset): Chamfer, Measurement Offset, Chamfer type Two distances, the top front edge (20,0,10), Distance 1 and Distance 2 5, Chamfer type Equal distance, Distance 5, \u2713, undo. Then: Setup (account-sticky Fillet values reset): Fillet, Edge tab, Measurement Radius, Control Distance (circular), the top front edge (20,0,10), Radius 5, \u2713, undo. Then: Chamfer, the top front edge (20,0,10), Distance 2, \u2713; Fillet, the top right edge (40,15,10), Radius 2, \u2713 (meets the chamfer at the corner); undo, redo. Live: Chamfer 1 on the top front edge, then Fillet on the top right edge gives Entities to fillet=1, Radius 2 mm; \u2713 adds Fillet 1 after Chamfer 1; undo leaves Chamfer 1 (84 px differ, at the undo/redo toolbar button), redo is pixel-equal to the done view.",
  "area": "psui",
  "start": "block",
+ "remembered": {"fillet": {"length:Millimeter": {"radius": "3 mm"}}},
  "steps": [
   {
    "do": "click",
