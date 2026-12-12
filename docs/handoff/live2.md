@@ -32,7 +32,9 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
    (fc22/gen22.py) 08bae94f; feature list 6 (fl23/gen23.py) + the 2 retakes queued 02:0x on top (one land job).
    Live facts: each rollback-bar drag is an undo step; suppress+unsuppress = 2 steps; suppressing a sketch errors its
    extrude; reorder/rename = 1 step; Escape on rename none; undo of a 2nd fillet leaves Undo+Redo both on.
-   NEXT (told the lead): Revolve, Shell, Hole dialog seeds with undo/redo unless redirected.
+   BATCH 4 (rs24/gen24.py) QUEUED 244eb23a: revolve-partial-{90,flip}, shell-{thickness-outward,hollow}, hole-counterbore
+   (Hole type = {"tab":"Counterbore"}, not a dropdown), fl-delete-feature. Hollow needs a part click (Parts to hollow).
+   Account now remembers Counterbore. NEXT (told the lead): batch 5 (Plane offset, Mirror, pattern edit, Move face...).
 000000. QUEUE (lead 03:5x), state 04:42:
    (0) BK471-DIM-PLACE WITHDRAWN by skasm (fixed on main); units stopped; partial table live/skasm/dim-place-region-1211 + REQUESTS Done.
    (1) psui answers DONE + reported (live/psui/psui-q-1211). Seeds DONE: 41 fields-* remembered seeds committed 08a8bb6d7b, queued.
