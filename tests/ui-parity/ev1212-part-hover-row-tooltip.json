@@ -1,0 +1,27 @@
+{
+ "name": "ev1212-part-hover-row-tooltip",
+ "about": "overlap (Sketch 1, Extrude 1 = Part 1 40 x 30 x 10; Sketch 2, Extrude 2 = Part 2 20 x 10 x 15 over x 30..50, y 10..20): hover the Part 2 row in the parts list (tooltip text?). Live: hovering the Part 2 row in the parts list shows the tooltip 'Part 2'.",
+ "area": "psui",
+ "start": "overlap",
+ "steps": [
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b37/js/tip.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "part": "Part 2"
+   },
+   "ms": 1800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b37/js/tip.js"
+  },
+  {
+   "do": "shot",
+   "name": "hover"
+  }
+ ]
+}
