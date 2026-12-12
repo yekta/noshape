@@ -41,6 +41,12 @@ rest), called by the assembly's refresh_scene when its manipulator frame (ui.man
 test_view (quick presses) for the 4 assembly test windows and the test waits for triad then manip_hover. vibex9 Linux:
 part-studio feel 54/54, assembly-ui 291/291. Check Windows CI after it lands; then remove worktree psui-p0 by exact name.
 
+## UPDATE 12-12 21:55
+- Host routing (user via lead): crate tests, GPUI tests, clippy and non-replay builds on NOSHAPE_RB_HOST=ymini2 via rb.sh (6-job slot, nice 19, shared with skasm); app builds for Xvfb replays stay on vibex9.
+- Queued 43d84a26 (psui-sw, 2 commits): chamfer "Distance of chamfer on face too large." blames only picks one of whose own faces is narrower than the chamfer (model `too_wide_for_own_face`, UI skips failing_alone for that message; live2 fp1212-chamfer-blame-*); Section: 2nd face of one feature = 2nd plane, Items field click takes focus.
+- Section replay: part A 10/12 (both diffs fixed above); part B running (sec-b.log). Next: 25 array scenarios (psui-scratch/arr-names.txt, 2 tickets: arr-a, arr-b).
+- Open: live builds feat19 15 mm chamfer on a 10 mm block (core); boss 5 mm chamfer Ok in ours, error in live; then part d (ev-d + batches 24-26).
+
 ## UPDATE 12-12 18:47
 - LANDED 9647ac2c39 (ev-c2 rescore fixes) and 2644679d4a (fillet-full-round s10: live2 fp1212 probe showed live keeps
   Distance Radius / Conic Radius / Width apart and remembers all three on ✓, not Rho; ours already does (radius,
