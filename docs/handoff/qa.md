@@ -7,17 +7,17 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-12 02:3x UTC)
+## RESUME HERE (12-12 08:4x UTC)
 
-- v0.4.95 final GO sent 02:2x (RELSMOKE-DONE GO; OKERR 0 vs 0.4.94, 3 accepted; self-check 0; 3-OS Check + Restart 0.4.94->0.4.95,
-  evidence compat/rel-0.4.95-evidence/). Its release speed run did NOT time (vibex9 slot wait > 90 min behind my own parts):
-  lead 12-12: a cut verdict without timing = NO-GO for speed; the cut timing runs on vibe2 via ~/bin/slot (not vibex9).
-- 05:00 cut: CI split tests into "<OS> / Test 1..3" jobs; cut-auto/cut-verdict/compat-loop3 counted only "/ Test" and stuck on
-  7d992263 -> fixed 02:2x (count platforms whose Test jobs all have T1 success; baks *.bak-1212shard). speedtab.py: 0 non-advisory
-  timed docs = SPEED HOLD. Early check (unit qa-cutearly2) started 02:29 on b7444498f (newest 3-OS green, CI 48908379545); qa-cut-0345
-  /0450 timers follow; send the 04:50 verdict line from /tmp/lead/qa-alerts by 05:00.
+- v0.4.96 (cut 05:2x from b7444498f) final GO sent 08:4x: 12/12 release jobs, Restart x3 0.4.95->0.4.96, OKERR 0 vs 0.4.95,
+  self-check 0, timing 63 docs none slower (rel0496.sh: speed ssh waits up to 4 h for the vibex9 slot). Evidence compat/rel-0.4.96-*.
+- Cut scripts count sharded CI ("<OS> / Test 1..3", fixed 12-12); speedtab: 0 timed = SPEED HOLD; cut timing (private docs) only on
+  vibe2 via ~/bin/slot: start the check early if vibe2's queue is deep (lead 12-12: bool steps behind qa's cut ticket).
+- 1210-0627 full run stopped at part 22/46 (lead 12-12: stale); qa-suites loop not restarted. Slot: one ticket <= 90 min, FIFO.
+- Filed 12-12: EV1211-SKETCH-A (skasm, part a 7/7 differ), EV1211-PS-B (core, queued fix e19242d3; unit qa-v-patovl reruns it).
+  Remembered-value diffs (fillet/chamfer/hole/text font) go to live2, never filed; retakes: part o (33702724), g2 (0bd87194cf).
 - live2 everyday ui-parity seeds, scored via bin/uip-verify-d.sh parts (one flock, vibex9 slot, each <= 90 min; outputs
-  qa-scratch/suites/uipv-ev1211{a..h}, uipv-ev1212{i..n}): units qa-v-ev1211 (a sketch 7 / b psui 6 / c bool 6), qa-v-ev1211de (d 13
+  qa-scratch/suites/uipv-ev1211{a..h}, uipv-ev1212{i..o}, uipv-ev1211g2, uipv-patovl): units qa-v-ev1211 (a sketch 7 / b psui 6 / c bool 6), qa-v-ev1211de (d 13
   tiles / e 6 sketch), qa-v-ev1211f (batch 1: 6 dim/trim/offset + boundary-surface-new-edit-reedit), qa-v-ev1211g (batch 2: 6),
   qa-v-ev1211h (Transform move/rotate), qa-v-ev1212i (8 constraint seeds 1d7aa078), j (6 Boolean flows 933ee72d), k (collinear + psui's 8 retakes
   b54f3ada), l (6 extrude 4f2a64c4), m (6 fillet/chamfer 08bae94f), n (6 ev1212-fl-* de3fffca + tx199-font-pick, fields-exp377-face-dxf-3).
