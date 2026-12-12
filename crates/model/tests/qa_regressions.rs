@@ -53,8 +53,12 @@ impl T {
     }
     /// 40 x 20 x 10 mm block on Top; returns (sketch, extrude).
     fn block(&mut self) -> (FeatureId, FeatureId) {
+        self.block_of(0.02)
+    }
+    /// 40 x `depth` x 10 mm block on Top.
+    fn block_of(&mut self, depth: f64) -> (FeatureId, FeatureId) {
         let mut sk = noshape_sketch::Sketch::new();
-        let p = [DVec2::new(0.0, 0.0), DVec2::new(0.04, 0.0), DVec2::new(0.04, 0.02), DVec2::new(0.0, 0.02)];
+        let p = [DVec2::new(0.0, 0.0), DVec2::new(0.04, 0.0), DVec2::new(0.04, depth), DVec2::new(0.0, depth)];
         let pts: Vec<_> = p.iter().map(|q| sk.add_point(*q)).collect();
         for i in 0..4 {
             sk.add_line_between(pts[i], pts[(i + 1) % 4]).unwrap();
@@ -241,6 +245,61 @@ fn blend_over_smaller_fillets_is_valid_or_fails() {
         }
         assert!(r.context.bodies[0].shape.is_valid(), "{ty} {size}: invalid solid");
     }
+}
+
+/// Live (live2 fp1212-chamfer-next-to-fillet-error-probe, ev1212-fillet-then-chamfer-adjacent s102): a 5 mm chamfer of
+/// the top right edge beside a 3 mm fillet of the top front edge fails with "Distance of chamfer on face too large."
+/// (CHAMFER_FACE_RANGE_TOO_LARGE) and blames no field or pick: only the title and the row are red.
+#[test]
+fn a_chamfer_too_wide_beside_a_fillet_blames_nothing() {
+    let mut t = T::new();
+    t.block_of(0.03);
+    let r = t.regen();
+    let body = &r.context.bodies[0];
+    let at = |x: f64, y: f64, z: f64| {
+        let i = body.shape.edges().iter().position(|e| {
+            let i = e.edge_info().unwrap();
+            let m = (i.start + i.end) * 0.5;
+            matches!(i.curve, noshape_kernel::Curve::Line { .. }) && (m - glam::DVec3::new(x, y, z)).length() < 1e-6
+        });
+        Reference::Edge((*body.edges[i.expect("edge")]).clone())
+    };
+    let (front, right) = (at(0.02, 0.0, 0.01), at(0.04, 0.015, 0.01));
+    let fil = t.add("fillet", &[("entities", q(vec![front])), ("radius", e("3 mm"))]);
+    assert_eq!(t.status(fil).0, FeatureStatus::Ok);
+    let ch = t.add("chamfer", &[("entities", q(vec![right])), ("width", e("5 mm"))]);
+    let r = t.regen();
+    let s = r.display.features.iter().find(|s| s.id == ch).expect("chamfer state");
+    assert_eq!((s.status, s.message.as_deref()), (FeatureStatus::Error, Some("Distance of chamfer on face too large.")));
+    assert!(s.faulty.is_empty() && s.error_refs.is_empty(), "blamed: {:?} {:?}", s.faulty, s.error_refs);
+}
+
+/// Live fp1212-chamfer-blame (c): a 6 mm chamfer on a r5 boss's top edge and a 10 mm block's front edge fails, only
+/// the boss's edge (its top face too small) blamed.
+#[test]
+fn a_chamfer_too_wide_blames_the_pick_its_own_face_cant_hold() {
+    let mut t = T::new();
+    t.block_of(0.03);
+    let mut sk = noshape_sketch::Sketch::new();
+    sk.add_circle(DVec2::new(0.02, 0.015), 0.005);
+    let s = t.add("sketch", &[("sketchPlane", q(vec![Reference::Plane(DatumPlane::Top)])), ("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: sk, ..Default::default() })))]);
+    let r = t.regen();
+    let key = r.display.sketches.iter().find(|x| x.feature == s).unwrap().regions[0].key.clone();
+    let boss = t.add("extrude", &[("entities", q(vec![Reference::SketchRegion { sketch: s, key }])), ("depth", e("15 mm")), ("operationType", en("ADD")), ("defaultScope", ParamValue::Bool(true))]);
+    assert_eq!(t.status(boss).0, FeatureStatus::Ok);
+    let r = t.regen();
+    let body = &r.context.bodies[0];
+    let pick = |f: &dyn Fn(&noshape_kernel::EdgeInfo) -> bool| {
+        let i = body.shape.edges().iter().position(|e| f(&e.edge_info().unwrap())).expect("edge");
+        Reference::Edge((*body.edges[i]).clone())
+    };
+    let top = pick(&|i| i.start.z > 0.0149 && matches!(i.curve, noshape_kernel::Curve::Circle { .. }));
+    let front = pick(&|i| matches!(i.curve, noshape_kernel::Curve::Line { .. }) && ((i.start + i.end) * 0.5 - glam::DVec3::new(0.02, 0.0, 0.01)).length() < 1e-6);
+    let ch = t.add("chamfer", &[("entities", q(vec![top.clone(), front])), ("width", e("6 mm"))]);
+    let r = t.regen();
+    let s = r.display.features.iter().find(|s| s.id == ch).expect("chamfer state");
+    assert_eq!((s.status, s.message.as_deref()), (FeatureStatus::Error, Some("Distance of chamfer on face too large.")));
+    assert_eq!(s.error_refs, vec![top]);
 }
 
 /// QA3: Shell (top face removed) of a block with 3 mm corner fillets returned

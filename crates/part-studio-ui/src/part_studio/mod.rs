@@ -1104,9 +1104,12 @@ impl PartStudioView {
         let cap = self.ui.blame_cap;
         // (An error with no message is an input still missing, no pick's fault: live fv51-variable-point-on-edge s17, a point
         // added with no Edge, Entities to fillet stays black; nor one naming another field: fv51-partial-offset s30, a Start
-        // offset past the edge's end reds only Start offset.)
+        // offset past the edge's end reds only Start offset. Nor a chamfer too wide for a face: regeneration blames the
+        // picks too wide for their own faces, live fp1212-chamfer-blame, one beside a fillet's face reds none.)
         let failed_blend = self.display.feature_state(id).is_some_and(|s| {
-            s.status == FeatureStatus::Error && s.message.as_deref().is_some_and(|m| !m.is_empty()) && (s.faulty.is_empty() || s.faulty.iter().any(|f| f == "entities"))
+            s.status == FeatureStatus::Error
+                && s.message.as_deref().is_some_and(|m| !m.is_empty() && m != "Distance of chamfer on face too large.")
+                && (s.faulty.is_empty() || s.faulty.iter().any(|f| f == "entities"))
         });
         if !failed_blend {
             return Vec::new();

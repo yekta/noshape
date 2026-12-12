@@ -1775,7 +1775,51 @@ pub fn chamfer(ev: &mut EvalCtx) -> FResult<()> {
     if res.as_ref().is_err_and(|e| e.message == "Failed to chamfer selections.") {
         ev.error_refs = blamed_at_regen(ev.query("entities").to_vec());
     }
+    if res.as_ref().is_err_and(|e| e.message == "Distance of chamfer on face too large.") {
+        ev.error_refs = too_wide_for_own_face(ev);
+    }
     res
+}
+
+/// The picks of a too-wide chamfer that one of their own faces can't hold: live reds those only (fp1212-chamfer-blame:
+/// a boss's r5 top edge at 6 mm red, beside it a block's front edge not; a block's edge whose chamfer runs into a
+/// neighbouring fillet's face at 5 mm, no pick red).
+fn too_wide_for_own_face(ev: &EvalCtx) -> Vec<crate::reference::Reference> {
+    let width = match ev.enum_("chamferType") {
+        "TWO_OFFSETS" => ev.length("width1").ok().zip(ev.length("width2").ok()).map(|(a, b)| a.max(b)),
+        "OFFSET_ANGLE" => ev.length("width").ok().zip(ev.angle("angle").ok()).map(|(d, a)| d.max(d * a.tan().abs())),
+        _ => ev.length("width").ok(),
+    };
+    let Some(width) = width else { return Vec::new() };
+    let narrow = |bi: usize, ei: usize| -> bool {
+        let Some(body) = ev.ctx.bodies.get(bi) else { return false };
+        let (Ok(ef), Ok(edge)) = (body.shape.edge_faces(), body.shape.sub_shape(ShapeType::Edge, ei)) else { return false };
+        let faces = body.shape.faces();
+        ef.get(ei).is_some_and(|fs| fs.iter().filter_map(|&f| faces.get(f as usize)).any(|f| face_reach(f, &edge).is_some_and(|r| r < width * (1.0 - 1e-6))))
+    };
+    ev.query("entities").iter().filter(|r| ev.resolve_edges(std::slice::from_ref(*r)).iter().any(|&(bi, ei)| narrow(bi, ei))).cloned().collect()
+}
+
+/// How far a face reaches from one of its edges: the farthest of a grid of its points from the edge.
+fn face_reach(face: &Shape, edge: &Shape) -> Option<f64> {
+    const N: usize = 64;
+    const G: usize = 12;
+    let info = edge.edge_info().ok()?;
+    let along: Vec<DVec3> = (0..=N).filter_map(|i| edge.point_at(info.first_param + (info.last_param - info.first_param) * i as f64 / N as f64).ok()).collect();
+    let [u0, u1, v0, v1] = face.uv_bounds().ok()?;
+    let mut far = None::<f64>;
+    for i in 0..=G {
+        for j in 0..=G {
+            let (u, v) = (u0 + (u1 - u0) * i as f64 / G as f64, v0 + (v1 - v0) * j as f64 / G as f64);
+            let Ok(p) = face.point_at_uv(u, v) else { continue };
+            if !face.contains_point(p, 1e-6).unwrap_or(false) {
+                continue;
+            }
+            let d = along.iter().map(|q| (p - *q).length()).fold(f64::MAX, f64::min);
+            far = Some(far.map_or(d, |f: f64| f.max(d)));
+        }
+    }
+    far
 }
 
 fn chamfer_in(ev: &mut EvalCtx) -> FResult<()> {
