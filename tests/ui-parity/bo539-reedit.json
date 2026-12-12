@@ -1,6 +1,6 @@
 {
  "name": "bo539-reedit",
- "about": "overlap (Part 1 40 x 30 x 10, Part 2 20 x 10 x 15 over x 30..50, y 10..20): Boolean Subtract (Tools Part 2, Targets Part 1) \u2713, then double-click Boolean 1: which field is active, the chips, the preview; hover Part 2's former place; Esc. Live: Subtract (Tools = Part 2, Targets = Part 1) \u2713, then double-click Boolean 1: it opens on Subtract with the Tools field active and Part 2 selected; Offset is unticked and Keep tools shows. Hovering where Part 2 was preselects Part 2. Esc closes the dialog with the feature OK.",
+ "about": "Setup (account-sticky Keep tools reset: Boolean, Union, Keep tools off, both parts, \u2713, undo). Then: overlap (Part 1 40 x 30 x 10, Part 2 20 x 10 x 15 over x 30..50, y 10..20): Boolean Subtract (Tools Part 2, Targets Part 1) \u2713, then double-click Boolean 1: which field is active, the chips, the preview; hover Part 2's former place; Esc. Live (retake 12-12, after the Keep tools reset; the earlier take opened with Keep tools remembered on): the Boolean opens with Keep tools off; Subtract \u2713 leaves Part 1; re-editing Boolean 1, hovering Part 2's former place and Esc all show Part 1 only.",
  "area": "part-studio",
  "source": "live: Boolean dialogs, batch 539, 2026-12-09",
  "start": "overlap",
@@ -13,6 +13,122 @@
   }
  },
  "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Boolean"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "setup-keep-open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Union"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Keep tools",
+    "set": false
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "setup-keep"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "setup-keep-undone"
+  },
   {
    "do": "click",
    "on": {
