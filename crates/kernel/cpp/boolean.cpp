@@ -412,6 +412,10 @@ namespace {
 // The deadline's clock where it is the launching thread's CPU time: that clock and the steady clock when the job
 // started (`cpu0`, `wall0`), the job's time counted as the launcher's, which waits for it without using any CPU
 // (SECTIONS-AHEAD-HANG: OCCT's sections ahead ran on, the deadline never reached).
+// And the launcher's Boolean switches (noshape's Boolean or OCCT's, its sections, the Part Studio's settings:
+// brep_thread_settings), so a worker's part runs as the launcher's would: a Shell's two quadric tries, the first on
+// whichever thread took it, ran noshape's Boolean on a worker where the launcher had set OCCT's (44 faces against 28,
+// as the scheduler picked: macOS and Windows CI, 12-12).
 struct PoolContext
 {
   const std::atomic<bool>* cancel;
@@ -419,16 +423,18 @@ struct PoolContext
   std::atomic<bool>*       spent;
   double                   cpu0, wall0;
   const PoolContext*       clock;
+  uint32_t                 settings;
 };
-thread_local PoolContext        t_pool_context{nullptr, nullptr, nullptr, 0, 0, nullptr};
+thread_local PoolContext        t_pool_context{nullptr, nullptr, nullptr, 0, 0, nullptr, 0};
 thread_local const PoolContext* t_pool_clock = nullptr; // the job this thread is running a part of
 } // namespace
 
 extern "C" void* noshape_pool_capture()
 {
-  if (t_cancel == nullptr && t_deadline == nullptr && t_spent == nullptr)
+  const uint32_t settings = brep_thread_settings();
+  if (t_cancel == nullptr && t_deadline == nullptr && t_spent == nullptr && settings == 0)
     return nullptr;
-  t_pool_context = {t_cancel, t_deadline, t_spent, t_deadline != nullptr ? deadline_now(*t_deadline) : 0, steady_seconds(), nullptr};
+  t_pool_context = {t_cancel, t_deadline, t_spent, t_deadline != nullptr ? deadline_now(*t_deadline) : 0, steady_seconds(), nullptr, settings};
   return &t_pool_context;
 }
 
@@ -436,8 +442,8 @@ extern "C" void* noshape_pool_enter(void* context)
 {
   if (context == nullptr)
     return nullptr;
-  PoolContext* previous = new PoolContext{t_cancel, t_deadline, t_spent, 0, 0, t_pool_clock};
   const PoolContext* c  = static_cast<const PoolContext*>(context);
+  PoolContext* previous = new PoolContext{t_cancel, t_deadline, t_spent, 0, 0, t_pool_clock, set_brep_thread_settings(c->settings)};
   t_cancel              = c->cancel;
   t_deadline            = c->deadline;
   t_spent               = c->spent;
@@ -454,6 +460,7 @@ extern "C" void noshape_pool_leave(void* previous)
   t_deadline           = p->deadline;
   t_spent              = p->spent;
   t_pool_clock         = p->clock;
+  set_brep_thread_settings(p->settings);
   delete p;
 }
 

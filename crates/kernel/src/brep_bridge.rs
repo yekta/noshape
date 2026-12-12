@@ -96,6 +96,52 @@ pub fn set_rust_boolean(on: Option<bool>) {
     brep_decline("not tried (an earlier path took it)");
 }
 
+/// This thread's Boolean and blend switches ([`set_rust_boolean`], [`set_rust_boolean_only`], [`set_boolean_slab`],
+/// [`set_boolean_no_tree`], [`set_boolean_march`], [`set_rust_blend`]) and Part Studio settings (`set_legacy_*`),
+/// packed for a thread it hands work to and waits for (OCCT's pool, boolean.cpp's noshape_pool_capture; a
+/// regeneration's rayon jobs, [`crate::kernel_legacy`]). 0: all as a new thread has them. (A Shell's two quadric tries
+/// on OCCT's pool: the one a worker took ran noshape's Boolean where the caller had set OCCT's, the result as the
+/// scheduler picked: 44 faces against 28 on macOS and Windows CI, 12-12.)
+pub(crate) fn brep_thread_settings() -> u32 {
+    let tri = |o: Option<bool>| match o {
+        None => 0,
+        Some(false) => 1,
+        Some(true) => 2,
+    };
+    tri(MODE.with(|m| m.get()))
+        | tri(MARCH.with(|m| m.get())) << 2
+        | tri(BLEND_MODE.with(|m| m.get())) << 4
+        | (STRICT.with(|s| s.get()) as u32) << 6
+        | (SLAB.with(|s| s.get()) as u32) << 7
+        | (NO_TREE.with(|s| s.get()) as u32) << 8
+        | (crate::legacy_topology() as u32) << 9
+        | (crate::legacy_blend_finish() as u32) << 10
+        | (crate::legacy_rim_seams() as u32) << 11
+        | (crate::legacy_blend_pairs() as u32) << 12
+}
+
+/// Sets this thread's switches to `s` (a [`brep_thread_settings`] of the thread whose work this one runs); returns
+/// this thread's before.
+pub(crate) fn set_brep_thread_settings(s: u32) -> u32 {
+    let before = brep_thread_settings();
+    let tri = |b: u32| match b & 3 {
+        1 => Some(false),
+        2 => Some(true),
+        _ => None,
+    };
+    MODE.with(|m| m.set(tri(s)));
+    MARCH.with(|m| m.set(tri(s >> 2)));
+    BLEND_MODE.with(|m| m.set(tri(s >> 4)));
+    STRICT.with(|c| c.set(s >> 6 & 1 != 0));
+    SLAB.with(|c| c.set(s >> 7 & 1 != 0));
+    NO_TREE.with(|c| c.set(s >> 8 & 1 != 0));
+    crate::set_legacy_topology(s >> 9 & 1 != 0);
+    crate::set_legacy_blend_finish(s >> 10 & 1 != 0);
+    crate::set_legacy_rim_seams(s >> 11 & 1 != 0);
+    crate::set_legacy_blend_pairs(s >> 12 & 1 != 0);
+    before
+}
+
 /// This thread's setting of [`set_rust_boolean`].
 pub(crate) fn rust_boolean_mode() -> Option<bool> {
     MODE.with(|m| m.get())
@@ -636,11 +682,6 @@ pub fn set_rust_blend(on: Option<bool>) -> Option<bool> {
     BLEND_MODE.with(|m| m.replace(on))
 }
 
-/// This thread's [`set_rust_blend`] mode.
-pub(crate) fn rust_blend_mode() -> Option<bool> {
-    BLEND_MODE.with(|m| m.get())
-}
-
 pub(crate) fn brep_blend_enabled() -> bool {
     static ENV: OnceLock<bool> = OnceLock::new();
     BLEND_MODE.with(|m| m.get()).unwrap_or_else(|| *ENV.get_or_init(|| std::env::var("NOSHAPE_BLEND_RUST").as_deref() == Ok("1")))
@@ -710,4 +751,31 @@ pub(crate) fn brep_record_direct(op: u8, objects: &OcShapeList, tools: &OcShapeL
     let opts = BooleanOptions { parallel, ..Default::default() };
     let call = bool_corpus::Call { op, objects: &objects, tools: &tools, opts: &opts };
     bool_corpus::record_result(&dir, &call, &OpResult::from_ffi(out), ms, path);
+}
+
+#[cfg(test)]
+mod tests {
+    /// A thread's Boolean switches go with the work it hands another (OCCT's pool's hooks, through the same capture as
+    /// [`super::stop_state`]; a regeneration's rayon jobs, [`crate::kernel_legacy`]), the worker's own back after (a
+    /// Shell's quadric try on a pool worker ran noshape's Boolean where the caller had set OCCT's, 12-12).
+    #[test]
+    fn a_threads_switches_go_with_its_work() {
+        super::set_rust_boolean(Some(false));
+        super::set_boolean_march(Some(true));
+        crate::set_legacy_topology(true);
+        let (stop, legacy, want) = (super::stop_state(), crate::kernel_legacy(), super::brep_thread_settings());
+        super::set_rust_boolean(None);
+        super::set_boolean_march(None);
+        crate::set_legacy_topology(false);
+        assert_ne!(want, 0);
+        std::thread::scope(|s| {
+            s.spawn(move || {
+                assert_eq!(super::brep_thread_settings(), 0);
+                assert_eq!(super::with_stop_state(stop, || (super::brep_enabled(), crate::legacy_topology(), super::brep_thread_settings())), (false, true, want));
+                assert_eq!(super::brep_thread_settings(), 0);
+                assert_eq!(crate::with_kernel_legacy(legacy, super::brep_thread_settings), want);
+                assert_eq!(super::brep_thread_settings(), 0);
+            });
+        });
+    }
 }

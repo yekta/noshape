@@ -475,6 +475,11 @@ pub(crate) mod ffi {
         fn brep_last_decline() -> String;
         /// Whether op_boolean tries it ([`crate::set_rust_boolean`], else on unless NOSHAPE_BOOL_RUST=0).
         fn brep_enabled() -> bool;
+        /// This thread's Boolean and blend switches and Part Studio settings, packed (brep_bridge's), for OCCT's pool's
+        /// workers (boolean.cpp's noshape_pool_capture).
+        fn brep_thread_settings() -> u32;
+        /// Sets them on a worker; returns its own before.
+        fn set_brep_thread_settings(s: u32) -> u32;
         /// Whether a decline fails the Boolean ([`crate::set_rust_boolean_only`]).
         fn brep_strict() -> bool;
         /// Whether this thread's Booleans are a Shell's slab Boolean's ([`crate::set_boolean_slab`]).
@@ -1013,7 +1018,7 @@ pub(crate) mod ffi {
 
 use crate::mesh_bridge::{brep_mesh, brep_mesh_on};
 use crate::ops::{legacy_blend_finish, legacy_blend_pairs, legacy_rim_seams, legacy_topology};
-use crate::brep_bridge::{brep_blend, brep_blend_enabled, brep_boolean, brep_decline, brep_enabled, brep_last_decline, brep_no_fallback, brep_record_direct, brep_recording, brep_slab, brep_no_tree, brep_strict};
+use crate::brep_bridge::{brep_blend, brep_blend_enabled, brep_boolean, brep_decline, brep_enabled, brep_thread_settings, set_brep_thread_settings, brep_last_decline, brep_no_fallback, brep_record_direct, brep_recording, brep_slab, brep_no_tree, brep_strict};
 
 // SAFETY: OcShape wraps an immutable TopoDS_Shape (handles with atomic
 // reference counts); its lazily-built maps are guarded by std::call_once.

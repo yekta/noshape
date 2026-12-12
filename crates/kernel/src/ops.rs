@@ -542,38 +542,21 @@ pub fn with_budget_scope<T>(f: impl FnOnce() -> T) -> (T, bool) {
 }
 
 /// This thread's Part Studio settings ([`set_legacy_topology`], [`set_legacy_blend_finish`], [`set_legacy_rim_seams`],
-/// [`set_legacy_blend_pairs`], [`crate::set_rust_blend`]) and its budget scope, to hand to another.
+/// [`set_legacy_blend_pairs`], [`crate::set_rust_blend`]), its Boolean switches ([`crate::set_rust_boolean`] and the
+/// others of brep_bridge's `brep_thread_settings`) and its budget scope, to hand to another.
 #[derive(Clone, Debug)]
 pub struct KernelLegacy {
-    topology: bool,
-    blend_finish: bool,
-    rim_seams: bool,
-    blend_pairs: bool,
-    rust_blend: Option<bool>,
+    settings: u32,
     budget: Option<std::sync::Arc<std::sync::atomic::AtomicBool>>,
 }
 
 pub fn kernel_legacy() -> KernelLegacy {
-    KernelLegacy {
-        topology: legacy_topology(),
-        blend_finish: legacy_blend_finish(),
-        rim_seams: legacy_rim_seams(),
-        blend_pairs: legacy_blend_pairs(),
-        rust_blend: crate::brep_bridge::rust_blend_mode(),
-        budget: BUDGET_SCOPE.with(|c| c.borrow().clone()),
-    }
+    KernelLegacy { settings: crate::brep_bridge::brep_thread_settings(), budget: BUDGET_SCOPE.with(|c| c.borrow().clone()) }
 }
 
 /// Sets this thread's settings to `l` and returns them as they were.
 pub fn set_kernel_legacy(l: KernelLegacy) -> KernelLegacy {
-    KernelLegacy {
-        topology: set_legacy_topology(l.topology),
-        blend_finish: set_legacy_blend_finish(l.blend_finish),
-        rim_seams: set_legacy_rim_seams(l.rim_seams),
-        blend_pairs: set_legacy_blend_pairs(l.blend_pairs),
-        rust_blend: crate::set_rust_blend(l.rust_blend),
-        budget: set_budget_scope(l.budget),
-    }
+    KernelLegacy { settings: crate::brep_bridge::set_brep_thread_settings(l.settings), budget: set_budget_scope(l.budget) }
 }
 
 /// `f` with the settings `l` (work handed to another thread), the thread's own back after.
