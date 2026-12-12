@@ -166,3 +166,21 @@ fn a_cones_pieces_on_surfaces_with_origins_apart_merge_into_one_face_of_their_ar
         faces.reverse();
     }
 }
+
+/// A cut's result with a cylinder's two halves meeting along an edge (bool sweep seeds 3336, 3382: a hole cut by a
+/// feature pattern's copy) shares its edges with the part it cut. Merging the halves leaves that part as it was: OCCT's
+/// unify replaced the shared edge's pcurves in place, and the part before the cut turned invalid.
+#[test]
+fn a_cylinders_halves_merge_leaving_the_input_valid() {
+    let _ = set_working_scale(1000.0);
+    for (name, faces, mm3) in [("sweep-3336-unify", 7, 3052.937), ("sweep-3382-unify", 5, 13411.833)] {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("tests/data/seam/{name}.brep"));
+        let s = read_brep(&path).unwrap();
+        assert!(s.is_valid(), "{name}: the input");
+        let u = unify_same_domain(&s).unwrap().shape;
+        assert!(s.is_valid(), "{name}: the input after the merge");
+        assert!(u.is_valid(), "{name}: the merge");
+        assert_eq!(u.faces().len(), faces, "{name}");
+        assert!((u.volume().unwrap() * 1e9 - mm3).abs() < 0.01, "{name}: {} mm³", u.volume().unwrap() * 1e9);
+    }
+}

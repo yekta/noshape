@@ -1539,6 +1539,8 @@ TopoDS_Shape join_collinear_lines(const TopoDS_Shape& s, HHist& hist)
 // (skipped when it could change nothing; planar faces and straight edges
 // merged first by merge_planar).
 TopoDS_Shape unify_in(const TopoDS_Shape& s0, HHist& hist, const UnifyScope* sc, bool* clean);
+// The shape with the edges of its faces on closed surfaces copies of their own.
+TopoDS_Shape own_closed_surface_edges(const TopoDS_Shape& s, HHist& h);
 // unify_in, where it joined edges at one of `inputs` (a Boolean's inputs' vertices) that no face merge freed, again
 // keeping those: Parasolid's merge after a Boolean joins edges only at vertices the Boolean made or freed.
 TopoDS_Shape unify_keeping_inputs(const TopoDS_Shape& s0, HHist& hist, const UnifyScope* sc, bool* clean, const ShapeIMap* inputs);
@@ -7149,16 +7151,21 @@ TopoDS_Shape unify_faces_in(const TopoDS_Shape& s0, HHist& hist, const UnifyScop
       return u.Shape();
     }
     fail_if_cancelled();
-    ShapeUpgrade_UnifySameDomain u(s1, true, true, false);
-    keep_marked_edges(u, s1);
+    HHist                        own;
+    const TopoDS_Shape           s1o = own_closed_surface_edges(s1, own);
+    ShapeUpgrade_UnifySameDomain u(s1o, true, true, false);
+    keep_marked_edges(u, s1o);
     u.Build();
-    carry_kept_marks(s1, u);
+    carry_kept_marks(s1o, u);
     fail_if_cancelled();
-    if (!u.History().IsNull())
+    if (!own.IsNull() || !u.History().IsNull())
     {
       if (hist.IsNull())
         hist = new BRepTools_History();
-      hist->Merge(u.History());
+      if (!own.IsNull())
+        hist->Merge(own);
+      if (!u.History().IsNull())
+        hist->Merge(u.History());
     }
     return u.Shape();
   };
@@ -15027,6 +15034,47 @@ bool same_surface(const TopoDS_Face& a, const TopoDS_Face& b, bool periodic)
     default:
       return false;
   }
+}
+} // namespace
+
+namespace
+{
+// The shape with the edges of its faces on closed surfaces (cylinders, cones, ...) copies of their own: OCCT's unify
+// replaces such edges' pcurves in place, even on a face it leaves as it was, which left the part a Boolean cut (kept by
+// the regeneration, sharing its edges) invalid (bool sweep seeds 3336, 3382).
+TopoDS_Shape own_closed_surface_edges(const TopoDS_Shape& s, HHist& h)
+{
+  ShapeIMap edges;
+  for (TopExp_Explorer x(s, TopAbs_FACE); x.More(); x.Next())
+  {
+    // (By the surface's type: a cylinder face's surface can be a trimmed one, not closed itself.)
+    const TopoDS_Face&              f = TopoDS::Face(x.Current());
+    const occ::handle<Geom_Surface> g = BRep_Tool::Surface(f);
+    if (g.IsNull())
+      continue;
+    const GeomAbs_SurfaceType t = BRepAdaptor_Surface(f, false).GetType();
+    if (t == GeomAbs_Cylinder || t == GeomAbs_Cone || t == GeomAbs_Sphere || t == GeomAbs_Torus || g->IsUClosed() || g->IsVClosed())
+      TopExp::MapShapes(f, TopAbs_EDGE, edges);
+  }
+  if (edges.IsEmpty())
+    return s;
+  BRep_Builder                         b;
+  const occ::handle<BRepTools_ReShape> rs = new BRepTools_ReShape();
+  for (int i = 1; i <= edges.Extent(); ++i)
+  {
+    const TopoDS_Shape fw = edges(i).Oriented(TopAbs_FORWARD);
+    TopoDS_Shape       c  = fw.EmptyCopied();
+    for (TopoDS_Iterator v(fw); v.More(); v.Next())
+      b.Add(c, v.Value());
+    if (kept_edge(fw))
+      mark_kept_edge(c);
+    if (kept_ends(fw))
+      mark_kept_ends(c);
+    rs->Replace(fw, c);
+  }
+  const TopoDS_Shape r = rs->Apply(s);
+  h                    = rs->History();
+  return r;
 }
 } // namespace
 
