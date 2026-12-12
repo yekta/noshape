@@ -8,6 +8,17 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
+- 12-12 15:25 RESUME HERE (newest; the blocks below hold where this doesn't say).
+  - On main: beefdb1b (perp, paste at pointer, edge-midpoint wake); 5e94bc0b (runner: plane click at live's own spot
+    when it picks the plane alone). QUEUED 44ec75b3: elliptical arc rim drag (solver.rs drag target + body_drag_held).
+  - rp45 (batches 26-27 + bool-subtract-cylinder-through-undo-redo, binary with the midpoint fix) running on vibex9:
+    triage with `python3 ~/agents/skasm-keep/cmp1.py ~/tmp/skasm/rp45 <seeds>` (run in ~/agents/skasm-mac/src; sets
+    steps 1-2 field states to live's).
+  - SKETCH-POLYGON-ELLIPSE-CONIC: 12/16 match; next dt157-aligned-rect-drag (see ticket: live keeps the far corner by
+    the held one nearest, ours least-squares).
+  - REQUESTS today: 13:13 PERP-REACH-N, 13:19 dr454 OK click, 13:23 perp-c glyph margin, 14:37 loft offset-plane
+    sketch_point (recorder), 15:09 ea167-trim line not made.
+  - Lead's psui diffs: loft-rect-to-circle s32 = recorder artefact (14:37); copy-paste s23 = runner spot (5e94bc0b).
 - 12-12 13:25 RESUME HERE (newest; the blocks below hold where this doesn't say).
   - QUEUED beefdb1b = cfd173c7 (perp + paste) + 7a50605e32: a model edge midpoint the pointer passes wakes for any click
     (`woken_edge_mid` set in apply_external_snap; left out of woken_at while the pointer is within INFERENCE_PX of it;
