@@ -41,6 +41,19 @@ rest), called by the assembly's refresh_scene when its manipulator frame (ui.man
 test_view (quick presses) for the 4 assembly test windows and the test waits for triad then manip_hover. vibex9 Linux:
 part-studio feel 54/54, assembly-ui 291/291. Check Windows CI after it lands; then remove worktree psui-p0 by exact name.
 
+## UPDATE 12-12 16:32
+- LANDED: part c e24017af8d (a8320ae1), Section view Intersection 15962bf26b (3b866a32).
+- QUEUED 444b5ddd (worktree psui-sw, branch psui-sw): Sweep Solid with neither profiles nor path blames both (solid_a.rs
+  sweep(), model test an_empty_solid_sweep_marks_both_fields, GPUI a_new_sweep_reads_both_empty_fields_red); 194 older
+  states in 56 takes patched ("patched" note; script /root/psui-scratch/swpatch.py); Lock direction's 2 states and Thin
+  unchanged. Plus rp45 seeds (lead, skasm batches 26-27): fillet-then-chamfer (fillet 2, chamfer 3 mm), chamfer-then-fillet
+  (fillet 3), shell-then-fillet-outer-edge + shell-after-fillet (fillet 2), chamfer-three-edges-corner (chamfer 1),
+  plane-point-normal (LINE_ANGLE), plane-line-angle (LINE_POINT), bool-subtract-reversed-roles (keepTools true).
+  "dropdown:Measurement is not shown" (chamfer-then-fillet s4, fillet-three-edges s7) = skasm's build predated
+  e24017af8d's dropdown->field fallback.
+- NEXT: score ev-c2 (still in vibex9's slot queue); after 444b5ddd lands rerun the 9 rp45 seeds + sweep-circle-along-line;
+  then Section replays (20 + 3), then part d.
+
 ## UPDATE 12-12 14:40
 - Part c DONE 6/20 (vibex9 ~/tmp/psui/ev-c/run.log). Fixes in worktree psui-ev, branch psui-evc (uncommitted while Mac tests
   run, script /root/psui-scratch/psevc.sh, out psevc.out):
