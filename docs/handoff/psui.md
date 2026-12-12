@@ -41,6 +41,23 @@ rest), called by the assembly's refresh_scene when its manipulator frame (ui.man
 test_view (quick presses) for the 4 assembly test windows and the test waits for triad then manip_hover. vibex9 Linux:
 part-studio feel 54/54, assembly-ui 291/291. Check Windows CI after it lands; then remove worktree psui-p0 by exact name.
 
+## UPDATE 12-12 13:53
+
+- **Landing:** psui-evb QUEUED a0731652 (DXF checkbox focus fix, Hole and tx199 seeds).
+- **Landing:** Section view dialog QUEUED aeeb1e2c. Built in worktree psui-facts, branch psui-sec.
+  - Standard | Intersection tabs.
+  - Exclude | Include as an unlabelled select, with the tooltip "Selection type". The select is `section_dialog::selection_select`, using `OsSelect::set_on_pick` and `pick_item`.
+  - The focus after a pick is the select (field, label null, text "").
+  - It is in the Part Studio and the assembly. 18 section GPUI tests pass.
+- **Not done:** the Intersection graphics. I asked live2 for a Front/iso probe (cut face vs outline; do the halves vanish; does the plane stay; does the tab stick after ✓).
+- **Old seeds that still click the removed Include tab:** section-view-include-tab, section-view-include-tab-part, fields-section-view-include-tab-3. Told the lead.
+- **Replay:** ev1212 part c (13 seeds) plus 7 part b reruns run from psui-ev to vibex9 `~/tmp/psui/ev-c` (local log /root/psui-scratch/ev-c.log, task bxtnxpydj). It was waiting on the slot at 13:50.
+- **Next:**
+  1. Score part c.
+  2. Replay the 20 Section retakes (live2 583df3ef) once 583df3ef and aeeb1e2c are on main.
+  3. Then part d.
+- **Cleanup:** remove psui-facts after aeeb1e2c lands.
+
 ## RESUME HERE 12-12 13:10 (Yekta thread; compacted at 221k: read narrowly)
 - QUEUED (worktree psui-ev, branch psui-evb, 3 commits): a click on an Export as DXF/DWG checkbox takes the keyboard
   from File name (flat_export.rs body_focus + GPUI test a_dxf_export_checkbox_click_takes_the_keyboard_from_the_file_name,
