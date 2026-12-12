@@ -1,0 +1,86 @@
+{
+ "name": "ev1212-view-menu-face-and-edge-selected-items",
+ "about": "overlap (Sketch 1, Extrude 1 = Part 1 40 x 30 x 10; Sketch 2, Extrude 2 = Part 2 20 x 10 x 15 over x 30..50, y 10..20): Part 1's top face (10,15,10) clicked, then Part 1's top front edge (15,0,10) clicked; right-click the edge (the menu's items for a face and an edge); Escape. Live: Part 1's top face then its top front edge selected (a face and an edge). The right-click menu on the edge lists, in order: Edit Extrude 1\u2026, Edit Sketch 1\u2026, Show dimensions, Show dependencies of Extrude 1\u2026, Hide Part 1, Hide other parts, Hide all parts, Curve/surface analysis\u2026, Isolate\u2026, Make transparent\u2026, Section view\u2026, Copy Part 1, Create Drawing of Part 1\u2026, Export\u2026, Where used for Part 1\u2026, Clear selection, Select, Select other\u2026, Add comment, Zoom to fit, Zoom to selection, Delete Part 1\u2026, Delete Extrude 1, Assign material for Part 1\u2026, Edit appearance for Part 1\u2026, Add appearance to face\u2026. There is no Fillet\u2026 or Chamfer\u2026 item. Escape closes the menu.",
+ "area": "psui",
+ "start": "overlap",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     10,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     15,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "two"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "edge": [
+     15,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b60/js/menu2.js"
+  },
+  {
+   "do": "shot",
+   "name": "menu"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "menu-closed"
+  }
+ ]
+}
