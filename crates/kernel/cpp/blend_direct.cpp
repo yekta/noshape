@@ -250,13 +250,14 @@ std::unique_ptr<GeomAPI_ProjectPointOnSurf> projector(const TopoDS_Face& f)
 }
 
 // Free-form face `t`'s points for lies_on, with its du x dv there: on a 12 x 12 grid of its parameters, inside it. None
-// when `t` isn't free-form. (Once a face: made again for every part face it was tried on, with that face's classifier,
-// they took 2 of the 20 ms of c2-hunting-knife's Fillet 5.)
+// unless `t` is free-form or extruded (a run-on round's side, extruded along its edge, on the B-spline wall
+// it rolls on: c2-surf-workshop-knifehandle's Fillet 3). (Once a face: made again for every part face it was tried on,
+// with that face's classifier, they took 2 of the 20 ms of c2-hunting-knife's Fillet 5.)
 std::vector<std::pair<gp_Pnt, gp_Vec>> lies_on_samples(const TopoDS_Face& t)
 {
   std::vector<std::pair<gp_Pnt, gp_Vec>> out;
   const GeomAbs_SurfaceType               k = BRepAdaptor_Surface(t, false).GetType();
-  if (k != GeomAbs_BSplineSurface && k != GeomAbs_BezierSurface)
+  if (k != GeomAbs_BSplineSurface && k != GeomAbs_BezierSurface && k != GeomAbs_SurfaceOfExtrusion)
     return out;
   const TopoDS_Face               tf = TopoDS::Face(t.Oriented(TopAbs_FORWARD));
   double                          u0, u1, v0, v1;
@@ -627,11 +628,31 @@ std::vector<TopoDS_Face> split_face(const TopoDS_Face& face_in, const std::vecto
           bd.at.push_back({pr.LowerDistanceParameter(), cut_at[i][(size_t)end].v});
       }
     }
+    // Whether the cut runs within `snap` of boundary curve `c` from t to its nearer end: a crossing there is that end
+    // (a round run on past a crease, tangent to the face past it: its side meets the crease tangentially, crossing
+    // it 0.2 mm short of the corner on c2-surf-workshop-knifehandle's Fillet 3, an extra kinked vertex; on its input
+    // in features_c the side leaves the crease from its start, 12 um off it 0.89 mm on, 48 % of the cut's chord).
+    auto along_to_end = [&](size_t i, double t, const occ::handle<Geom_Curve>& c, double f, double l) {
+      const double e = (t - cuts[i].f) < (cuts[i].l - t) ? cuts[i].f : cuts[i].l;
+      if (c.IsNull() || cuts[i].c3->Value(t).Distance(cuts[i].c3->Value(e)) > 0.5 * cuts[i].c3->Value(cuts[i].f).Distance(cuts[i].c3->Value(cuts[i].l)))
+        return false;
+      double worst = 0;
+      for (int k = 1; k <= 8; ++k)
+      {
+        GeomAPI_ProjectPointOnCurve pr(cuts[i].c3->Value(t + (e - t) * k / 8.0), c, f, l);
+        worst = std::max(worst, pr.NbPoints() == 0 ? 1e9 : pr.LowerDistance());
+      }
+      return worst <= snap;
+    };
     std::vector<Split> extra;
     for (Domain::Bound& bd : bounds)
       if (!d.cross(cuts[i].c2, cuts[i].f, cuts[i].l, bd.c2, bd.f, bd.l, [&](double t, double s) {
             const gp_Pnt p = cuts[i].c3->Value(t);
             if (near_end(i, p) != nullptr)
+              return;
+            double                        bf, bl;
+            const occ::handle<Geom_Curve> bc = BRep_Tool::Curve(bd.e, bf, bl);
+            if (along_to_end(i, t, bc, bf, bl))
               return;
             const TopoDS_Vertex v = vertex_at(p, snap, tol, vertices);
             extra.push_back({t, v});

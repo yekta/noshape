@@ -866,7 +866,7 @@ struct RunOnTool {
 /// whole tool). An end whose first face doesn't span the tool runs into a corner: the rounds there lose only what is
 /// behind every face of the corner (that face and its neighbours along the rounds' faces), for all the rounds at
 /// once (the impeller's near end: two rounds meeting in a ridge end on the collar's two chamfer faces and its x 5 face).
-fn closed_run_on((body_faces, tight): (&[Shape], &[std::cell::OnceCell<Option<k::BoundingBox>>]), ef: &[Vec<u32>], tools: Vec<RunOnTool>, scale: f64) -> FResult<(RunOn, bool)> {
+fn closed_run_on((body_faces, tight): (&[Shape], &[std::cell::OnceCell<Option<k::BoundingBox>>]), ef: &[Vec<u32>], tools: Vec<RunOnTool>, scale: f64) -> FResult<RunOn> {
     let tol = scale * 1e-7;
     let corner_reach = |b: k::BoundingBox, q: DVec3, out: DVec3, far: bool| -> f64 {
         let cs = (0..8).map(|i| DVec3::new(if i & 1 == 0 { b.min.x } else { b.max.x }, if i & 2 == 0 { b.min.y } else { b.max.y }, if i & 4 == 0 { b.min.z } else { b.max.z }));
@@ -956,7 +956,6 @@ fn closed_run_on((body_faces, tight): (&[Shape], &[std::cell::OnceCell<Option<k:
     let mut pieces = Vec::new();
     // Each corner end: its tool, the end, its faces.
     let mut corners: Vec<(usize, Shape, DVec3, DVec3, Vec<usize>)> = Vec::new();
-    let mut on_free_form = false;
     for (ti, t) in tools.iter().enumerate() {
         let seed = middle(t)?;
         if t.tool.classify_point(seed, tol)? != k::PointClass::Inside {
@@ -995,7 +994,6 @@ fn closed_run_on((body_faces, tight): (&[Shape], &[std::cell::OnceCell<Option<k:
             // round carried ~1.3 mm on over the blade's tip, as live's.)
             let free_form_face = |i: usize| matches!(body_faces[i].face_surface(), Ok(k::Surface::BSpline { .. }));
             let over_free_form = t.supports.iter().any(|&i| free_form_face(i)) && (0..body_faces.len()).filter(|&i| !t.supports.contains(&i) && at_end(i)).all(free_form_face);
-            on_free_form |= over_free_form;
             let cut_by = |piece: &Shape, i: usize| -> FResult<(Shape, Vec<Shape>)> {
                 let f = &body_faces[i];
                 let free_form = matches!(f.face_surface()?, k::Surface::BSpline { .. });
@@ -1123,7 +1121,7 @@ fn closed_run_on((body_faces, tight): (&[Shape], &[std::cell::OnceCell<Option<k:
             kept.push(NamedShape::new(c, names));
         }
     }
-    Ok(((kept, refaced), on_free_form))
+    Ok((kept, refaced))
 }
 
 /// How far a face reaches from `p` along `u` (in it, perpendicular to the edge), up to `setback`: infinite where it
@@ -2241,17 +2239,17 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
         }
         let n_running = running.len();
         if !running.is_empty() {
-            let ((kept, faces_on), on_free_form) = closed_run_on((&faces, &tight_faces), &ef, running, scale)?;
+            let (kept, faces_on) = closed_run_on((&faces, &tight_faces), &ef, running, scale)?;
             if circular && kept.len() != n_running {
                 return Err(fail("a run-on round left in pieces"));
             }
-            // The direct build again by the tools run on where one ran over free-form faces (c2-surf-workshop-
-            // knifehandle's Fillet 2: the tip's small rounds, which the Boolean's builder failed on beside the long
-            // rounds' near-coincident sides; c2-surf-workshop-knifehandle's Fillet 3, closed by its faces, keeps the Boolean).
+            // The direct build again by the tools run on (c2-surf-workshop-knifehandle's Fillet 2: the tip's small rounds,
+            // which the Boolean's builder failed on beside the long rounds' near-coincident sides; its Fillet 3, the
+            // Blade's side cut by the run-on round's touch curve along its crease, as live's 12 edges).
             if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() {
                 eprintln!("section blend: run on: {n_running} tools, {} pieces kept, {} faces refaced, volumes {:?}", kept.len(), faces_on.len(), kept.iter().map(|t| t.shape.volume().unwrap_or(0.0) * 1e9).collect::<Vec<_>>());
             }
-            if on_free_form && !circular && adds.is_empty() && kept.len() == n_running {
+            if !circular && adds.is_empty() && kept.len() == n_running {
                 let mut part = shape.clone();
                 for (i, on) in &faces_on {
                     part = k::reface_on(&part, *i, on)?;
@@ -2263,7 +2261,16 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                     Ok(res) if res.shape.count(ShapeType::Solid) == 1 => {
                         let names = body.shape_names();
                         let face_names = ev.name_result(&[&names], &res.history, &res.shape, &BTreeMap::new(), Some(&|n: &Name| Role::Blend(n.clone())));
-                        let (shape, face_names) = conic_contacts(ev, shape, &chain.iter().map(|c| c.shape.clone()).collect::<Vec<_>>(), &conics, res.shape, face_names, spec.r1)?;
+                        // (A face the run-on extended: its old edge and the new piece running on from it one edge, as
+                        // the Boolean way's join and live's: knifehandle's Fillet 3, the run-on face's edge on the blade's
+                        // side in two.)
+                        let corners: Vec<DVec3> = faces_on.iter().flat_map(|(i, _)| faces[*i].vertices()).filter_map(|v| v.vertex_point().ok()).collect();
+                        let un = k::join_edges_at(&res.shape, &corners, scale * 1e-7, 1e-4)?;
+                        let face_names = ev.name_result(&[&crate::regen::eval::names_for(&res.shape, face_names)], &un.history, &un.shape, &BTreeMap::new(), None);
+                        if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() {
+                            eprintln!("section blend: run-on direct build: {} edges, joined {}", res.shape.edges().len(), un.shape.edges().len());
+                        }
+                        let (shape, face_names) = conic_contacts(ev, shape, &chain.iter().map(|c| c.shape.clone()).collect::<Vec<_>>(), &conics, un.shape, face_names, spec.r1)?;
                         ev.replace_body(bi, shape, face_names);
                         return Ok(());
                     }
