@@ -2,9 +2,9 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-12 08:56 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-12 09:53 UTC.
 
-## RESUME HERE (12-12 08:56 UTC): stack queued, core's gate running, unify fix's gate chained after it
+## RESUME HERE (12-12 09:53 UTC): stack queued, core's gate running, unify fix's gate chained after it
 - LANDED: 1420, 2115 (knurls PASS both); core's 1073 chamfer 3b766a22. QUEUED f0c5daf9 (08:44): the 2262/2294/1479
   stack (gate bc37683ec3 rc 3, knurls only; replays/suite unchanged). Worktree bool-bezjoin kept till it lands (then rm).
 - 1. CORE'S GATE f1b36e960c (crates/brep prism.rs, seeds 3275/3041): unit bool-gate-coretools running since 08:43 ->
@@ -22,18 +22,23 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-12 08:56 UT
 - 3. KNURLS: unit bool-kn-1212 (kn-1212.sh) waits for gate-unifyin's GATE DONE, runs knurls on vibe2: base (that gate's
   main) vs k-bez (stack binary kept in vibe2 ~/agents/bool-keep/kn) and vs unifyin -> /root/bool-scratch/kn-1212.out.
 - SWEEP 3000..3599 rest (vibex9; ~/agents/bool-keep/sweep9/{ours,occt}.jsonl, compare.txt, dv/<seed>/, d<seed>-*):
-  - 3020 Shell (36 vs 35 faces): NOT the Shell's input: on either run's input ours = OCCT. On ours' input the slabs
-    path's plain USD (shell.cpp ~12628, after cylinders_on_one_frame) leaves a hole wall in two pieces (26.4 + 67.4 mm2,
-    cylinder r 10.31 axis x, same frame); even the OCCT-Boolean retry does; our full unify (boolean.cpp unify(), anon
-    namespace) joins them AND a 38.56/10.04 mm2 pair OCCT keeps apart -> 34. Candidate: export unify() via internal.hpp,
-    run it in slabs when valid && unmerged_neighbours(r) after the retry; expect gate shells diffs vs OCCT (check live).
-  - 3091 Shell (11 vs 13): OCCT's shortfall (ours one 2015 mm2 cylinder face, OCCT's input two that even a full unify
-    keeps apart); same volume. No action.
-  - 3318 ADD up-to-surface (24/56/36 vs 25/58/37): d3318-prism_until/, not looked at yet.
-  - Probe: sp9.sh <d…/r1/shell-0> (rb.sh from bool-sweep2; NOSHAPE_SHELL_DEBUG=1 via the test binary directly).
-  - Others: volume fillet 3535 / 3558, shell 3445 (0.018 mm3), chamfer 3471; status 3274 / 3520 (ours Ok, OCCT "no
-    change": check ours' volume moved), 3473 ours Error / OCCT Ok, 3386 / 3506 ours Ok / OCCT Error; picks/naming noise
-    3116 3398 3539 3190 3304 3231 3256 3216 3052 3434 3493 3235 3521.
+  - 3020 FIX 9bbf3b260a (worktree bool-slabsunify, off main 42c55b9078): slabs path, after its fallbacks: valid &&
+    unmerged_neighbours(r) -> unify_shape (the kernel's whole unify), kept if valid with the volume (1e-9). Cause: OCCT's
+    plain USD left a hole wall in two pieces on one cylinder, after either Boolean; on OCCT's input too a full unify
+    gives 34 (OCCT's run 35 leaves a pair apart). T1 shell::a_hollow_shell_joins_a_holes_wall_left_in_two (34/85/53,
+    47226.990 mm3, fixture sweep-3020-input.brep). Kernel 698 pass. Gate: unit bool-gate-slabsunify waits for
+    coretools + unifyin + kn-1212 -> gate-slabsunify.out. Expect shells diffs vs OCCT where OCCT leaves neighbours apart:
+    look at each; live decides (REQUESTS) if any.
+  - 3091 Shell (11 vs 13), 3318 ADD (24 vs 25): OCCT's shortfalls (ours merges a face OCCT leaves in two; volumes
+    equal; 3318's unify inputs both give 26). No action.
+  - 3274 / 3520 (ours Ok, OCCT "no change"): OCCT's Boolean misses the overlap (common 0, its fuse 2 solids invalid);
+    ours common 188.1 / 157.9 mm3, point classification 197.8 (coarse) / 158.4. Ours right. No action.
+  - 3445 Shell 0.018 mm3 (1.3e-6): inside the slabs, OCCT's Boolean vs ours give two B-spline walls 0.0009 mm2 apart.
+    Low.
+  - Blends to core (r1 vs r0 differ): 3473 chamfer ours Error / OCCT Ok, 3386 fillet + 3506 chamfer ours Ok / OCCT
+    Error; volumes 3535 / 3558 fillet.
+  - Scratch (bool-sweep2): op_boolean dumps "boolean-N" under NOSHAPE_DUMP_OPS; probes shell::sweep_boolean_probe
+    (bp9.sh / bd9.sh), sweep_prism_until_probe (pu9.sh), sweep_shell_probe (sp9.sh).
 - bool-sweep2 (scratch, never land; base de01f8c6): probes in shell.rs (sweep_*_probe, unify probe prints input
   validity), bool_sweep.rs NOSHAPE_SWEEP_STEPVALID per-step "valid", pattern.rs VCHK + eval.rs VCHK-B + boolean.cpp
   VCHK-C/UCHK traces (NOSHAPE_PATTERN_TRACE / NOSHAPE_UCHK). Scripts bool-scratch sv9.sh, sv9b.sh, uin9.sh, kt9.sh
