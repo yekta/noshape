@@ -1,6 +1,6 @@
 {
  "name": "import24-step-boolean-subtract",
- "about": "imported STEP: the cylinder through it; Boolean Subtract: tool the cylinder, target the import: a hole, \u2713 timed. Live: the cylinder makes 'Part 2'; Boolean Subtract with the cylinder in Tools and the import in Targets (Offset off, Keep tools on, as remembered) leaves one part Blend block; \u2713 first 314 ms, settle 1049 ms.",
+ "about": "imported STEP: the cylinder through it; Boolean Subtract: tool the cylinder, target the import (Blend block clicked in the parts list; the face click at (20,10,10) landed on the cylinder): a hole, \u2713 timed. (Setup before the Boolean: account-sticky Keep tools reset, Boolean Union, Keep tools off, both parts, \u2713, undo.) Live (retaken after the Keep tools reset, the target picked from the parts list): the Subtract dialog shows Tools 1, Targets 1, Keep tools off; \u2713 leaves one part, Blend block, with the cylinder cut out. Apart from the new setup shots and Keep tools (on in the earlier take), every shot's rows and parts match the earlier take.",
  "area": "part-studio",
  "source": "live batch 24 (lead 11-29: editing imported parts)",
  "start": "empty",
@@ -251,6 +251,122 @@
   },
   {
    "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "setup-keep-open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Union"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Keep tools",
+    "set": false
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Blend block"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "setup-keep"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "setup-keep-undone"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Boolean"
+   }
+  },
+  {
+   "do": "wait",
    "until": "ms",
    "ms": 1500
   },
@@ -298,11 +414,7 @@
   {
    "do": "click",
    "on": {
-    "face": [
-     20,
-     10,
-     10
-    ]
+    "part": "Blend block"
    }
   },
   {
