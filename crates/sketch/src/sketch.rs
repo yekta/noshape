@@ -975,6 +975,7 @@ impl Sketch {
         }
         self.second_arc_onto_first(&kind);
         self.place_on_ellipse_or_mirror(&kind);
+        self.held_line_onto_free(&kind);
         let (hints, aux) = self.compute_hints(&kind);
         let driving = driving || !kind.is_dimension();
         let mut c = Constraint { id: ConstraintId(u32::MAX), kind, driving, hints, aux };
@@ -1033,6 +1034,31 @@ impl Sketch {
         }
         let (to, r) = if equal { (center, ar) } else { (ac, radius) };
         for (id, p) in [(c, to), (s, to + DVec2::from_angle(start_angle) * r), (e, to + DVec2::from_angle(end_angle) * r)] {
+            let _ = self.set_point(id, p);
+        }
+    }
+
+    /// Coincident on two lines, one held only by Horizontal or Vertical and the other free: the free one turns about its
+    /// midpoint to the held one's direction and the held one slides onto it, its midpoint keeping its place along the
+    /// free one (live ev1212-collinear-two-lines s29; two free lines: the solve, cn185).
+    fn held_line_onto_free(&mut self, kind: &ConstraintKind) {
+        let (ConstraintKind::Coincident { a, b } | ConstraintKind::Collinear { a, b }) = *kind else { return };
+        let ends_free = |sk: &Self, l: EntityId| sk.endpoints(l).is_some_and(|(s, e)| sk.constraints_on(s).is_empty() && sk.constraints_on(e).is_empty());
+        let held = |sk: &Self, l: EntityId| {
+            let on = sk.constraints_on(l);
+            !on.is_empty() && on.iter().all(|c| matches!(sk.constraint(*c).map(|c| &c.kind), Some(ConstraintKind::Horizontal { b: None, .. } | ConstraintKind::Vertical { b: None, .. })))
+        };
+        let (h, f) = if held(self, a) && self.constraints_on(b).is_empty() { (a, b) } else if held(self, b) && self.constraints_on(a).is_empty() { (b, a) } else { return };
+        if h == f || !ends_free(self, h) || !ends_free(self, f) || [h, f].iter().any(|id| self.entity(*id).is_none_or(|e| e.external)) {
+            return;
+        }
+        let (Some(Curve2::Line { a: h0, b: h1 }), Some(Curve2::Line { a: f0, b: f1 })) = (self.curve(h), self.curve(f)) else { return };
+        let (Some((hs, he)), Some((fs, fe))) = (self.endpoints(h), self.endpoints(f)) else { return };
+        let (Some(uf), Some(uh)) = ((f1 - f0).try_normalize(), (h1 - h0).try_normalize()) else { return };
+        let u = if uh.dot(uf) < 0.0 { -uh } else { uh };
+        let (m, half) = ((f0 + f1) * 0.5, (f1 - f0).length() * 0.5);
+        let shift = m + u * ((h0 + h1) * 0.5 - m).dot(uf) - (h0 + h1) * 0.5;
+        for (id, p) in [(fs, m - u * half), (fe, m + u * half), (hs, h0 + shift), (he, h1 + shift)] {
             let _ = self.set_point(id, p);
         }
     }

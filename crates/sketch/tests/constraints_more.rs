@@ -239,6 +239,24 @@ fn an_arc_picked_second_moves_for_concentric_and_keeps_its_centre_for_equal() {
     }
 }
 
+/// Live ev1212-collinear-two-lines s29: Coincident on a horizontal line and a slanted one turns the second about its
+/// midpoint to horizontal and slides the first onto it, its midpoint keeping its place along the second.
+#[test]
+fn coincident_lines_turn_the_second_about_its_midpoint_and_slide_the_first_onto_it() {
+    let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+    let mut sk = Sketch::new();
+    let first = sk.add_line(mm(5.2319, 5.0943), mm(20.1017, 5.0943));
+    let second = sk.add_line(mm(25.0582, 12.2538), mm(40.2033, 16.1089));
+    sk.add_constraint(ConstraintKind::Horizontal { a: first, b: None }).unwrap();
+    sk.add_constraint(ConstraintKind::Coincident { a: first, b: second }).unwrap();
+    solved(&mut sk);
+    let ends = |l| sk.endpoints(l).map(|(s, e)| [sk.point(s).unwrap(), sk.point(e).unwrap()]).unwrap();
+    let live = [mm(3.6073, 14.1813), mm(18.477, 14.1813), mm(24.8168, 14.1813), mm(40.4448, 14.1813)];
+    for (got, live) in ends(first).into_iter().chain(ends(second)).zip(live) {
+        assert!((got - live).length() < 2e-7, "{got} vs live {live}");
+    }
+}
+
 /// Live cc153: a point made coincident with an ellipse lands on its nearest point (coincident-point-ellipse s40); an
 /// ellipse made tangent to a line moves straight to it, the line staying (tangent-ellipse-line s44); Symmetric puts
 /// the second circle at the first's mirror image and radius (symmetric-circles s52).
