@@ -3021,9 +3021,25 @@ fn thin_sweep_checks_the_wall_first() {
     let mut s = block();
     s.add("sweep", |p| p.set("bodyType", en("THIN")));
     assert_eq!(s.last_status(), (FeatureStatus::Error, "Select faces or sketch regions to sweep.".to_string()));
+    let st = s.regen();
+    assert_eq!(st.display.features.last().unwrap().faulty, vec!["wallShape".to_string()]);
     let mut s = block();
     s.add("sweep", |_| {});
     assert_eq!(s.last_status(), (FeatureStatus::Error, "Select entities for sweep path.".to_string()));
+}
+
+/// Live since 12-12 (live2 sw1212-sweep-open, 5 cases): a Solid sweep with neither profiles nor path marks both
+/// fields; with profiles, the path alone.
+#[test]
+fn an_empty_solid_sweep_marks_both_fields() {
+    let mut s = block();
+    s.add("sweep", |_| {});
+    let r = s.regen();
+    assert_eq!(r.display.features.last().unwrap().faulty, vec!["profiles".to_string(), "path".to_string()]);
+    let mut s = block();
+    s.add("sweep", |p| p.set("bodyType", en("SURFACE")));
+    let r = s.regen();
+    assert!(!r.display.features.last().unwrap().faulty.contains(&"profiles".to_string()));
 }
 
 /// Live depth batch 3 (sweep-thin-edge-no-trim-ok, 11-26): a 40 x 30 x 10 block's front top edge swept Thin along its

@@ -1873,6 +1873,18 @@ fn a_blamed_empty_field_is_not_red_once_picked(cx: &mut TestAppContext) {
     assert!(cx.update(|cx| dialog.read(cx).field_error("entities").is_none()), "picked: not red, before any regeneration");
 }
 
+/// Live2 sw1212-sweep-open (12-12, 5 cases): a new Solid Sweep with nothing selected reads both its profiles and its
+/// path red, at open.
+#[gpui::test]
+fn a_new_sweep_reads_both_empty_fields_red(cx: &mut TestAppContext) {
+    let (window, view, _, _) = block_part(cx, "sweep-both-red");
+    view.update(cx, |v, _| v.selection.clear());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("sweep", w, cx))).unwrap();
+    let dialog = view.update(cx, |v, _| v.edit.as_ref().expect("the Sweep dialog").dialog.clone());
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && dialog.read(cx).field_error("path").is_some());
+    assert!(cx.update(|cx| dialog.read(cx).field_error("profiles").is_some()), "profiles red too");
+}
+
 /// Live2 feature-dialogs-1119 (rv.png): Revolve with its face picked and no axis yet fails asking for the axis, and the
 /// face stays drawn as picked, not in the failing red.
 /// qa ERR-SM-BAD-SELECTION-RED (live errors-1123 sheet-metal fl-joint2): a Flange on a joint edge of Flange 1's bend

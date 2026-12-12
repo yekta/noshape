@@ -3,6 +3,7 @@
  "about": "Setup (account-sticky Plane values reset): Plane, type Line angle, the top front edge off its midpoint (10,0,10), Angle 0, \u2713, undo; Plane, type Offset, the top face, Offset distance 25, \u2713, undo. Then: Plane, type Line angle, the top front edge clicked off its midpoint (10,0,10), Angle 30, \u2713; undo, redo. Live: Line angle opens with Angle 0 deg; with the edge Entities=1, Angle 30 deg, Plane 1 is ok and shows 'Select an additional point, plane, or axis to specify where the angle is measured from.'; \u2713 adds Plane 1; redo is pixel-equal to the done view.",
  "area": "psui",
  "start": "block",
+ "remembered": {"cPlane": {"": {"cplaneType": "LINE_POINT"}}},
  "steps": [
   {
    "do": "click",

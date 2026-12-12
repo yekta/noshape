@@ -3,6 +3,7 @@
  "about": "overlap: Boolean, Keep tools unticked (the account remembers it), Subtract, Part 1 as the tool, Targets Part 2, \u2713; undo, redo. (Setup before the Boolean, account-sticky Keep tools reset: Boolean, Union, Keep tools off, Part 1 and Part 2, \u2713, undo.) Live: after the reset the Boolean opens with Keep tools off; Subtract with Tools=1 (Part 1), Targets=1 (Part 2); \u2713 adds Boolean 1 and leaves one part; undo brings Part 2 back, redo is pixel-equal to the done view.",
  "area": "psui",
  "start": "overlap",
+ "remembered": {"booleanBodies": {"": {"keepTools": true}}},
  "steps": [
   {
    "do": "click",

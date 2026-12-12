@@ -399,7 +399,7 @@
        "kind": "query",
        "items": [],
        "active": true,
-       "state": "ok"
+       "state": "error"
       },
       {
        "label": "Sweep path",
@@ -483,7 +483,7 @@
         "kind": "query",
         "items": [],
         "active": true,
-        "state": "ok"
+        "state": "error"
        },
        {
         "label": "Sweep path",
@@ -681,7 +681,7 @@
        "kind": "query",
        "items": [],
        "active": true,
-       "state": "ok"
+       "state": "error"
       },
       {
        "label": "Sweep path",
@@ -765,7 +765,7 @@
         "kind": "query",
         "items": [],
         "active": true,
-        "state": "ok"
+        "state": "error"
        },
        {
         "label": "Sweep path",
@@ -964,7 +964,7 @@
        "kind": "query",
        "items": [],
        "active": true,
-       "state": "ok"
+       "state": "error"
       },
       {
        "label": "Sweep path",
@@ -1048,7 +1048,7 @@
         "kind": "query",
         "items": [],
         "active": true,
-        "state": "ok"
+        "state": "error"
        },
        {
         "label": "Sweep path",
@@ -6782,5 +6782,13 @@
    "te": 119020
   }
  ],
- "t0_epoch_ms": 1796474306547
+ "t0_epoch_ms": 1796474306547,
+ "patched": [
+  {
+   "at": "2026-12-12",
+   "by": "psui (lead 12-12)",
+   "what": "the empty 'Faces and sketch regions to sweep' field's state ok -> error on the Solid tab while Sweep path is empty too (with it red)",
+   "why": "live's runtime of 12-12 (changed between 12-11 01:18 and 12-12 04:33) reads both empty required fields of a Solid Sweep as error: at open, after the Solid click and on reopening after Escape (live2 probe sw1212-sweep-open, 5 cases); this take is older, otherwise unchanged; no retake (lead 12-12)"
+  }
+ ]
 }
