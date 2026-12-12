@@ -41,6 +41,18 @@ rest), called by the assembly's refresh_scene when its manipulator frame (ui.man
 test_view (quick presses) for the 4 assembly test windows and the test waits for triad then manip_hover. vibex9 Linux:
 part-studio feel 54/54, assembly-ui 291/291. Check Windows CI after it lands; then remove worktree psui-p0 by exact name.
 
+## UPDATE 12-12 14:15
+
+- **Section view:** QUEUED 3b866a32. It folds aeeb1e2c, which a restart had cut short.
+  - The Intersection graphics are built in the Part Studio: in scene builder `section_intersection`, cut parts' instances are `mask_only` (cap mask only, not drawn, not picked).
+  - `section_selected` is None in Intersection.
+  - The tab state is `ui.section_intersection`: kept after ✓ and on reopening; Cancel restores it.
+  - The assembly's Intersection tab is still dialog only.
+  - live draws the z10 fill at the z20 top face (unexplained); ours is drawn at the real cut.
+- **Section retakes:** the three old Include-tab seeds were retaken by live2 (a64923e6).
+- **ev1212 part c:** still running on vibex9 (remote pid 3919971, ~/tmp/psui/ev-c/run.log). Local wait task writes /root/psui-scratch/ev-c-result.txt.
+- **Next:** replay the 20 Section retakes plus the 3 from a64923e6 once 583df3ef, a64923e6 and 3b866a32 are on main. Then part d.
+
 ## UPDATE 12-12 13:53
 
 - **Landing:** psui-evb QUEUED a0731652 (DXF checkbox focus fix, Hole and tx199 seeds).
