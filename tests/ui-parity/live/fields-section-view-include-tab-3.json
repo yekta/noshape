@@ -1,9 +1,9 @@
 {
  "scenario": "fields-section-view-include-tab-3",
- "recorded": "2026-12-11T01:09:16.757Z",
+ "recorded": "2026-12-12T14:00:57.777Z",
  "app": {
   "name": "live",
-  "version": "web runtime 0adacf98979b8345c542",
+  "version": "web runtime 4c2d0459d25659e861f8",
   "platform": "linux (Chrome over CDP, software GL)",
   "viewport": [
    1919,
@@ -12,12 +12,12 @@
   "recorder": "2026-11-14.2 d795b07b + live2 2026-12-08.10"
  },
  "live": {
-  "document": "060c0461ca301a2c112f155e",
-  "workspace": "96663039d748842f7c25efc6",
-  "element": "376da4a05fb80e15bfc69469",
+  "document": "644517511b64134f38edd2ae",
+  "workspace": "b3f761018dee07404eee9fb0",
+  "element": "6d6496f834af33385876f772",
   "start": "block",
-  "startElement": "d0643b8ab31b96fd21acb45e",
-  "runner": "live2 .nstate-uip-4.json"
+  "startElement": "40a0ffc6dd06ae7f02cd1191",
+  "runner": "live2 .nstate-uip-2.json"
  },
  "start": {
   "focus": {
@@ -104,10 +104,10 @@
     }
    },
    "ok": true,
-   "ti": 30750,
+   "ti": 28969,
    "via": "view-cube menu",
-   "tdown": 30852,
-   "tmove": 30852,
+   "tdown": 29060,
+   "tmove": 29060,
    "moves": 3,
    "at": [
     1793,
@@ -129,11 +129,11 @@
      "kind": "feature",
      "tabs": [
       {
-       "label": "Exclude",
+       "label": "Standard",
        "selected": true
       },
       {
-       "label": "Include",
+       "label": "Intersection",
        "selected": false
       }
      ],
@@ -143,6 +143,12 @@
        "kind": "query",
        "items": [],
        "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
        "state": "ok"
       },
       {
@@ -163,11 +169,11 @@
       "kind": "feature",
       "tabs": [
        {
-        "label": "Exclude",
+        "label": "Standard",
         "selected": true
        },
        {
-        "label": "Include",
+        "label": "Intersection",
         "selected": false
        }
       ],
@@ -177,6 +183,12 @@
         "kind": "query",
         "items": [],
         "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
         "state": "ok"
        },
        {
@@ -260,8 +272,9 @@
     },
     "measure": null
    },
-   "t": 37509,
-   "te": 37509
+   "t": 35524,
+   "te": 35524,
+   "shot": "fields-section-view-include-tab-3-s01.png"
   },
   {
    "step": 2,
@@ -270,7 +283,7 @@
     "until": "dialog"
    },
    "ok": true,
-   "ti": 37509,
+   "ti": 35872,
    "state": {
     "focus": {
      "kind": "field",
@@ -283,11 +296,11 @@
      "kind": "feature",
      "tabs": [
       {
-       "label": "Exclude",
+       "label": "Standard",
        "selected": true
       },
       {
-       "label": "Include",
+       "label": "Intersection",
        "selected": false
       }
      ],
@@ -297,6 +310,12 @@
        "kind": "query",
        "items": [],
        "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
        "state": "ok"
       },
       {
@@ -317,11 +336,11 @@
       "kind": "feature",
       "tabs": [
        {
-        "label": "Exclude",
+        "label": "Standard",
         "selected": true
        },
        {
-        "label": "Include",
+        "label": "Intersection",
         "selected": false
        }
       ],
@@ -331,6 +350,12 @@
         "kind": "query",
         "items": [],
         "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
         "state": "ok"
        },
        {
@@ -414,33 +439,42 @@
     },
     "measure": null
    },
-   "t": 41994,
-   "te": 41994
+   "t": 40295,
+   "te": 40295
   },
   {
    "step": 3,
    "do": {
     "do": "click",
     "on": {
-     "tab": "Include"
+     "dropdown": "Exclude",
+     "pick": "Include"
     }
    },
    "ok": true,
-   "ti": 41994,
-   "tmove": 42052,
-   "moves": 2,
-   "tdown": 44472,
+   "ti": 40295,
+   "tmove": 40366,
+   "moves": 4,
+   "tdown": 43127,
    "at": [
-    562,
-    221
+    493,
+    285
    ],
    "atExact": [
-    562.3125,
-    221
+    493,
+    285.328125
    ],
    "state": {
     "focus": {
-     "kind": "none"
+     "kind": "field",
+     "tag": "input",
+     "label": null,
+     "text": "",
+     "selection": [
+      0,
+      0
+     ],
+     "all": false
     },
     "dialog": {
      "title": "Section view",
@@ -448,12 +482,12 @@
      "kind": "feature",
      "tabs": [
       {
-       "label": "Exclude",
-       "selected": false
+       "label": "Standard",
+       "selected": true
       },
       {
-       "label": "Include",
-       "selected": true
+       "label": "Intersection",
+       "selected": false
       }
      ],
      "fields": [
@@ -462,6 +496,12 @@
        "kind": "query",
        "items": [],
        "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Include",
        "state": "ok"
       },
       {
@@ -482,12 +522,12 @@
       "kind": "feature",
       "tabs": [
        {
-        "label": "Exclude",
-        "selected": false
+        "label": "Standard",
+        "selected": true
        },
        {
-        "label": "Include",
-        "selected": true
+        "label": "Intersection",
+        "selected": false
        }
       ],
       "fields": [
@@ -496,6 +536,12 @@
         "kind": "query",
         "items": [],
         "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Include",
         "state": "ok"
        },
        {
@@ -579,8 +625,9 @@
     },
     "measure": null
    },
-   "t": 47291,
-   "te": 47291
+   "t": 46715,
+   "te": 46715,
+   "shot": "fields-section-view-include-tab-3-s03.png"
   },
   {
    "step": 4,
@@ -590,10 +637,18 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 47291,
+   "ti": 46969,
    "state": {
     "focus": {
-     "kind": "none"
+     "kind": "field",
+     "tag": "input",
+     "label": null,
+     "text": "",
+     "selection": [
+      0,
+      0
+     ],
+     "all": false
     },
     "dialog": {
      "title": "Section view",
@@ -601,12 +656,12 @@
      "kind": "feature",
      "tabs": [
       {
-       "label": "Exclude",
-       "selected": false
+       "label": "Standard",
+       "selected": true
       },
       {
-       "label": "Include",
-       "selected": true
+       "label": "Intersection",
+       "selected": false
       }
      ],
      "fields": [
@@ -615,6 +670,12 @@
        "kind": "query",
        "items": [],
        "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Include",
        "state": "ok"
       },
       {
@@ -635,12 +696,12 @@
       "kind": "feature",
       "tabs": [
        {
-        "label": "Exclude",
-        "selected": false
+        "label": "Standard",
+        "selected": true
        },
        {
-        "label": "Include",
-        "selected": true
+        "label": "Intersection",
+        "selected": false
        }
       ],
       "fields": [
@@ -649,6 +710,12 @@
         "kind": "query",
         "items": [],
         "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Include",
         "state": "ok"
        },
        {
@@ -732,8 +799,8 @@
     },
     "measure": null
    },
-   "t": 50119,
-   "te": 50119
+   "t": 49695,
+   "te": 49695
   },
   {
    "step": 5,
@@ -744,17 +811,17 @@
     }
    },
    "ok": true,
-   "ti": 50119,
-   "tmove": 50145,
+   "ti": 49695,
+   "tmove": 49711,
    "moves": 2,
-   "tdown": 50843,
+   "tdown": 50084,
    "at": [
     506,
-    285
+    318
    ],
    "atExact": [
     506,
-    285.4921875
+    318.4921875
    ],
    "state": {
     "focus": {
@@ -768,12 +835,12 @@
      "kind": "feature",
      "tabs": [
       {
-       "label": "Exclude",
-       "selected": false
+       "label": "Standard",
+       "selected": true
       },
       {
-       "label": "Include",
-       "selected": true
+       "label": "Intersection",
+       "selected": false
       }
      ],
      "fields": [
@@ -782,6 +849,12 @@
        "kind": "query",
        "items": [],
        "active": false,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Include",
        "state": "ok"
       },
       {
@@ -802,12 +875,12 @@
       "kind": "feature",
       "tabs": [
        {
-        "label": "Exclude",
-        "selected": false
+        "label": "Standard",
+        "selected": true
        },
        {
-        "label": "Include",
-        "selected": true
+        "label": "Intersection",
+        "selected": false
        }
       ],
       "fields": [
@@ -816,6 +889,12 @@
         "kind": "query",
         "items": [],
         "active": false,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Include",
         "state": "ok"
        },
        {
@@ -899,8 +978,9 @@
     },
     "measure": null
    },
-   "t": 52805,
-   "te": 52805
+   "t": 52011,
+   "te": 52011,
+   "shot": "fields-section-view-include-tab-3-s05.png"
   },
   {
    "step": 6,
@@ -910,7 +990,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 52805,
+   "ti": 52263,
    "state": {
     "focus": {
      "kind": "field",
@@ -923,12 +1003,12 @@
      "kind": "feature",
      "tabs": [
       {
-       "label": "Exclude",
-       "selected": false
+       "label": "Standard",
+       "selected": true
       },
       {
-       "label": "Include",
-       "selected": true
+       "label": "Intersection",
+       "selected": false
       }
      ],
      "fields": [
@@ -937,6 +1017,12 @@
        "kind": "query",
        "items": [],
        "active": false,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Include",
        "state": "ok"
       },
       {
@@ -957,12 +1043,12 @@
       "kind": "feature",
       "tabs": [
        {
-        "label": "Exclude",
-        "selected": false
+        "label": "Standard",
+        "selected": true
        },
        {
-        "label": "Include",
-        "selected": true
+        "label": "Intersection",
+        "selected": false
        }
       ],
       "fields": [
@@ -971,6 +1057,12 @@
         "kind": "query",
         "items": [],
         "active": false,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Include",
         "state": "ok"
        },
        {
@@ -1054,8 +1146,8 @@
     },
     "measure": null
    },
-   "t": 55463,
-   "te": 55463
+   "t": 54927,
+   "te": 54927
   },
   {
    "step": 7,
@@ -1064,8 +1156,8 @@
     "name": "fields"
    },
    "ok": true,
-   "ti": 55463,
-   "shot": "/root/live-scratch/uipshots/gapf-section-view-include-tab-3-fields.png",
+   "ti": 54927,
+   "shot": "/root/live2-scratch/l24/ev/shots/fields-section-view-include-tab-3-fields.png",
    "state": {
     "focus": {
      "kind": "field",
@@ -1078,12 +1170,12 @@
      "kind": "feature",
      "tabs": [
       {
-       "label": "Exclude",
-       "selected": false
+       "label": "Standard",
+       "selected": true
       },
       {
-       "label": "Include",
-       "selected": true
+       "label": "Intersection",
+       "selected": false
       }
      ],
      "fields": [
@@ -1092,6 +1184,12 @@
        "kind": "query",
        "items": [],
        "active": false,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Include",
        "state": "ok"
       },
       {
@@ -1112,12 +1210,12 @@
       "kind": "feature",
       "tabs": [
        {
-        "label": "Exclude",
-        "selected": false
+        "label": "Standard",
+        "selected": true
        },
        {
-        "label": "Include",
-        "selected": true
+        "label": "Intersection",
+        "selected": false
        }
       ],
       "fields": [
@@ -1126,6 +1224,12 @@
         "kind": "query",
         "items": [],
         "active": false,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Include",
         "state": "ok"
        },
        {
@@ -1209,8 +1313,8 @@
     },
     "measure": null
    },
-   "t": 57633,
-   "te": 57633
+   "t": 57032,
+   "te": 57032
   },
   {
    "step": 8,
@@ -1219,16 +1323,16 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 57633,
+   "ti": 57032,
    "pointer": {
     "at": [
      506,
-     285
+     318
     ],
     "hover": [],
     "element": "label.os-param-query-list-label.os-grow"
    },
-   "tdown": 57645,
+   "tdown": 57039,
    "state": {
     "focus": {
      "kind": "none"
@@ -1304,8 +1408,9 @@
     },
     "measure": null
    },
-   "t": 61245,
-   "te": 61245
+   "t": 60456,
+   "te": 60456,
+   "shot": "fields-section-view-include-tab-3-s08.png"
   },
   {
    "step": 9,
@@ -1315,7 +1420,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 61245,
+   "ti": 60685,
    "state": {
     "focus": {
      "kind": "none"
@@ -1391,9 +1496,9 @@
     },
     "measure": null
    },
-   "t": 64009,
-   "te": 64009
+   "t": 63422,
+   "te": 63422
   }
  ],
- "t0_epoch_ms": 1796951326125
+ "t0_epoch_ms": 1797084028922
 }

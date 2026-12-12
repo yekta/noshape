@@ -1,6 +1,6 @@
 {
  "name": "section-view-include-tab",
- "about": "block: Section view, the Include tab, Escape",
+ "about": "block: Section view, Include picked from the Selection type dropdown (was a tab), Escape Live: Retaken 12-12 with Include picked from the unlabelled Selection type dropdown (the Include tab is gone; tabs now read Standard | Intersection); same fields and items as the old take apart from the dropdown.",
  "area": "psui",
  "source": "live coverage audit 2026-11-14 (panel and dialog controls no recorded scenario touched)",
  "start": "block",
@@ -18,7 +18,8 @@
   {
    "do": "click",
    "on": {
-    "tab": "Include"
+    "dropdown": "Exclude",
+    "pick": "Include"
    }
   },
   {

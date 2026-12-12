@@ -1,20 +1,20 @@
 {
  "scenario": "section-view-include-tab-part",
- "recorded": "2026-11-27T19:59:19.828Z",
+ "recorded": "2026-12-12T13:59:50.934Z",
  "app": {
   "name": "live",
-  "version": "web runtime 0adacf98979b8345c542",
+  "version": "web runtime 4c2d0459d25659e861f8",
   "platform": "linux (Chrome over CDP, software GL)",
   "viewport": [
    1919,
    992
   ],
-  "recorder": "2026-11-14.2 dd39e3cf + live2 2026-11-27.3"
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-08.10"
  },
  "live": {
   "document": "644517511b64134f38edd2ae",
   "workspace": "b3f761018dee07404eee9fb0",
-  "element": "2e6eb48f325c87746d2314d0",
+  "element": "1820fad353863f6e3859fcc6",
   "start": "overlap",
   "startElement": "29a3da3e4876644e12ad56c9",
   "runner": "live2 .nstate-uip-2.json"
@@ -123,13 +123,17 @@
     }
    },
    "ok": true,
-   "ti": 27018,
+   "ti": 28187,
    "via": "view-cube menu",
-   "tdown": 27137,
-   "tmove": 28433,
-   "moves": 1,
+   "tdown": 28273,
+   "tmove": 28273,
+   "moves": 3,
    "at": [
     1793,
+    596
+   ],
+   "atExact": [
+    1792.765625,
     596
    ],
    "state": {
@@ -144,11 +148,11 @@
      "kind": "feature",
      "tabs": [
       {
-       "label": "Exclude",
+       "label": "Standard",
        "selected": true
       },
       {
-       "label": "Include",
+       "label": "Intersection",
        "selected": false
       }
      ],
@@ -158,6 +162,12 @@
        "kind": "query",
        "items": [],
        "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
        "state": "ok"
       },
       {
@@ -178,11 +188,11 @@
       "kind": "feature",
       "tabs": [
        {
-        "label": "Exclude",
+        "label": "Standard",
         "selected": true
        },
        {
-        "label": "Include",
+        "label": "Intersection",
         "selected": false
        }
       ],
@@ -192,6 +202,12 @@
         "kind": "query",
         "items": [],
         "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
         "state": "ok"
        },
        {
@@ -262,7 +278,7 @@
      "undo": false,
      "redo": false
     },
-    "message": "Select a plane, planar face, cylinder, cone, or mate connector. \u00d7 Close",
+    "message": "Select a plane, planar face, cylinder, cone, or mate connector. × Close",
     "tooltip": null,
     "sketch": null,
     "drawing": null,
@@ -294,8 +310,9 @@
     },
     "measure": null
    },
-   "t": 30866,
-   "te": 30866
+   "t": 34580,
+   "te": 34580,
+   "shot": "section-view-include-tab-part-s01.png"
   },
   {
    "step": 2,
@@ -306,11 +323,15 @@
     }
    },
    "ok": true,
-   "ti": 30866,
-   "tmove": 31218,
-   "moves": 1,
-   "tdown": 31533,
+   "ti": 34911,
+   "tmove": 35271,
+   "moves": 2,
+   "tdown": 39160,
    "at": [
+    89,
+    235
+   ],
+   "atExact": [
     89,
     235
    ],
@@ -324,11 +345,11 @@
      "kind": "feature",
      "tabs": [
       {
-       "label": "Exclude",
+       "label": "Standard",
        "selected": true
       },
       {
-       "label": "Include",
+       "label": "Intersection",
        "selected": false
       }
      ],
@@ -340,6 +361,12 @@
         "Section plane 1 (Front)"
        ],
        "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
        "state": "ok"
       },
       {
@@ -360,11 +387,11 @@
       "kind": "feature",
       "tabs": [
        {
-        "label": "Exclude",
+        "label": "Standard",
         "selected": true
        },
        {
-        "label": "Include",
+        "label": "Intersection",
         "selected": false
        }
       ],
@@ -376,6 +403,12 @@
          "Section plane 1 (Front)"
         ],
         "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
         "state": "ok"
        },
        {
@@ -446,7 +479,7 @@
      "undo": false,
      "redo": false
     },
-    "message": "Select a plane, planar face, cylinder, cone, or mate connector. \u00d7 Close",
+    "message": null,
     "tooltip": null,
     "sketch": null,
     "drawing": null,
@@ -478,29 +511,43 @@
     },
     "measure": null
    },
-   "t": 33681,
-   "te": 33681
+   "t": 41207,
+   "te": 41207,
+   "shot": "section-view-include-tab-part-s02.png"
   },
   {
    "step": 3,
    "do": {
     "do": "click",
     "on": {
-     "tab": "Include"
+     "dropdown": "Exclude",
+     "pick": "Include"
     }
    },
    "ok": true,
-   "ti": 33681,
-   "tmove": 33721,
-   "moves": 1,
-   "tdown": 34025,
+   "ti": 41482,
+   "tmove": 41569,
+   "moves": 4,
+   "tdown": 43403,
    "at": [
-    562,
-    221
+    493,
+    301
+   ],
+   "atExact": [
+    493,
+    301.328125
    ],
    "state": {
     "focus": {
-     "kind": "none"
+     "kind": "field",
+     "tag": "input",
+     "label": null,
+     "text": "",
+     "selection": [
+      0,
+      0
+     ],
+     "all": false
     },
     "dialog": {
      "title": "Section view",
@@ -508,12 +555,12 @@
      "kind": "feature",
      "tabs": [
       {
-       "label": "Exclude",
-       "selected": false
+       "label": "Standard",
+       "selected": true
       },
       {
-       "label": "Include",
-       "selected": true
+       "label": "Intersection",
+       "selected": false
       }
      ],
      "fields": [
@@ -524,6 +571,12 @@
         "Section plane 1 (Front)"
        ],
        "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Include",
        "state": "ok"
       },
       {
@@ -544,12 +597,12 @@
       "kind": "feature",
       "tabs": [
        {
-        "label": "Exclude",
-        "selected": false
+        "label": "Standard",
+        "selected": true
        },
        {
-        "label": "Include",
-        "selected": true
+        "label": "Intersection",
+        "selected": false
        }
       ],
       "fields": [
@@ -560,6 +613,12 @@
          "Section plane 1 (Front)"
         ],
         "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Include",
         "state": "ok"
        },
        {
@@ -662,8 +721,9 @@
     },
     "measure": null
    },
-   "t": 35984,
-   "te": 35984
+   "t": 47016,
+   "te": 47016,
+   "shot": "section-view-include-tab-part-s03.png"
   },
   {
    "step": 4,
@@ -674,11 +734,15 @@
     }
    },
    "ok": true,
-   "ti": 35984,
-   "tmove": 36323,
-   "moves": 1,
-   "tdown": 36616,
+   "ti": 47271,
+   "tmove": 47622,
+   "moves": 2,
+   "tdown": 48788,
    "at": [
+    112,
+    690
+   ],
+   "atExact": [
     112,
     690
    ],
@@ -692,12 +756,12 @@
      "kind": "feature",
      "tabs": [
       {
-       "label": "Exclude",
-       "selected": false
+       "label": "Standard",
+       "selected": true
       },
       {
-       "label": "Include",
-       "selected": true
+       "label": "Intersection",
+       "selected": false
       }
      ],
      "fields": [
@@ -708,6 +772,12 @@
         "Section plane 1 (Front)"
        ],
        "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Include",
        "state": "ok"
       },
       {
@@ -728,12 +798,12 @@
       "kind": "feature",
       "tabs": [
        {
-        "label": "Exclude",
-        "selected": false
+        "label": "Standard",
+        "selected": true
        },
        {
-        "label": "Include",
-        "selected": true
+        "label": "Intersection",
+        "selected": false
        }
       ],
       "fields": [
@@ -744,6 +814,12 @@
          "Section plane 1 (Front)"
         ],
         "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Include",
         "state": "ok"
        },
        {
@@ -846,8 +922,9 @@
     },
     "measure": null
    },
-   "t": 38474,
-   "te": 38474
+   "t": 50732,
+   "te": 50732,
+   "shot": "section-view-include-tab-part-s04.png"
   },
   {
    "step": 5,
@@ -857,7 +934,7 @@
     "ms": 800
    },
    "ok": true,
-   "ti": 38474,
+   "ti": 50988,
    "state": {
     "focus": {
      "kind": "none"
@@ -868,12 +945,12 @@
      "kind": "feature",
      "tabs": [
       {
-       "label": "Exclude",
-       "selected": false
+       "label": "Standard",
+       "selected": true
       },
       {
-       "label": "Include",
-       "selected": true
+       "label": "Intersection",
+       "selected": false
       }
      ],
      "fields": [
@@ -884,6 +961,12 @@
         "Section plane 1 (Front)"
        ],
        "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Include",
        "state": "ok"
       },
       {
@@ -904,12 +987,12 @@
       "kind": "feature",
       "tabs": [
        {
-        "label": "Exclude",
-        "selected": false
+        "label": "Standard",
+        "selected": true
        },
        {
-        "label": "Include",
-        "selected": true
+        "label": "Intersection",
+        "selected": false
        }
       ],
       "fields": [
@@ -920,6 +1003,12 @@
          "Section plane 1 (Front)"
         ],
         "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Include",
         "state": "ok"
        },
        {
@@ -1022,8 +1111,8 @@
     },
     "measure": null
    },
-   "t": 41144,
-   "te": 41144
+   "t": 53673,
+   "te": 53673
   },
   {
    "step": 6,
@@ -1032,7 +1121,7 @@
     "key": "Enter"
    },
    "ok": true,
-   "ti": 41144,
+   "ti": 53674,
    "pointer": {
     "at": [
      112,
@@ -1041,7 +1130,7 @@
     "hover": [],
     "element": "span.os-part-list-name.os-list-item-name"
    },
-   "tdown": 41151,
+   "tdown": 53682,
    "state": {
     "focus": {
      "kind": "none"
@@ -1136,8 +1225,9 @@
     },
     "measure": null
    },
-   "t": 43209,
-   "te": 43209
+   "t": 55714,
+   "te": 55714,
+   "shot": "section-view-include-tab-part-s06.png"
   },
   {
    "step": 7,
@@ -1146,7 +1236,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 43209,
+   "ti": 55967,
    "state": {
     "focus": {
      "kind": "none"
@@ -1241,9 +1331,9 @@
     },
     "measure": null
    },
-   "t": 47680,
-   "te": 47680
+   "t": 60346,
+   "te": 60346
   }
  ],
- "t0_epoch_ms": 1795809539074
+ "t0_epoch_ms": 1797083962848
 }

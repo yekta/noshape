@@ -1,6 +1,6 @@
 {
  "name": "section-view-include-tab-part",
- "about": "overlap: Section view on Front, the Include tab, Items to include Part 1, \u2713",
+ "about": "overlap: Section view on Front, Include picked from the Selection type dropdown (was a tab), Items to include Part 1, \u2713 Live: Retaken 12-12 with Include picked from the unlabelled Selection type dropdown (the Include tab is gone; tabs now read Standard | Intersection); same fields and items as the old take apart from the dropdown.",
  "area": "part-studio",
  "source": "live depth batch 8 (after modelling: export, measure, mass properties, section view; lead 11-27)",
  "start": "overlap",
@@ -20,7 +20,8 @@
   {
    "do": "click",
    "on": {
-    "tab": "Include"
+    "dropdown": "Exclude",
+    "pick": "Include"
    }
   },
   {

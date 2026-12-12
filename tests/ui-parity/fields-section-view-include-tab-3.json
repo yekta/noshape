@@ -1,6 +1,6 @@
 {
  "name": "fields-section-view-include-tab-3",
- "about": "block: as section-view-include-tab to step 3 (Section view open), then click Items to include; Escape",
+ "about": "block: as section-view-include-tab to step 3 (Section view open), then click Items to include; Escape Live: Retaken 12-12 with Include picked from the unlabelled Selection type dropdown (the Include tab is gone; tabs now read Standard | Intersection); same fields and items as the old take apart from the dropdown.",
  "area": "part-studio",
  "source": "live2 12-10 coverage gaps: dialog fields (prefix from section-view-include-tab)",
  "start": "block",
@@ -18,7 +18,8 @@
   {
    "do": "click",
    "on": {
-    "tab": "Include"
+    "dropdown": "Exclude",
+    "pick": "Include"
    }
   },
   {
