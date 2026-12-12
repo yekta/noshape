@@ -41,6 +41,18 @@ rest), called by the assembly's refresh_scene when its manipulator frame (ui.man
 test_view (quick presses) for the 4 assembly test windows and the test waits for triad then manip_hover. vibex9 Linux:
 part-studio feel 54/54, assembly-ui 291/291. Check Windows CI after it lands; then remove worktree psui-p0 by exact name.
 
+## UPDATE 12-12 17:2x
+- QUEUED 43d0f15b (psui-sw, 2 commits; folds 444b5ddd): Sweep both-red + 194 patched states + rp45 seeds, and the ev-c2
+  rescore fixes (ev-c2: 3/10, 448/522): DXF File name click_places_caret (exp377 s7, test
+  a_click_in_the_dxf_file_name_places_the_caret); os_ui::select_field ignores a click whose press closed an open list
+  (os_menu::click_closed_menu; exp377 s11; test a_click_on_another_dxf_select_with_a_list_open_only_closes_it); Hole
+  table levels marked field:<level> (Hole type, hole-countersink/drilled s10); seeds chamfer-two-distances width 2 mm,
+  tx199 Bold/Italic dropped (live2 retook it with a reset).
+- OPEN (ask live2/lead): fillet-full-round s10: live shows Conic radius 5 mm, then Distance 3 mm on switching Control
+  (one param in ours); single case in all takes.
+- RUNNING: replay of 17 (rp45 9 + sweeps 2 + part c 6) from psui-ev (detached at 43d0f15b80) -> vibex9 ~/tmp/psui/ev-c3,
+  local /root/psui-scratch/ev-c3.log. Then Section replays (20 + 3), then part d.
+
 ## UPDATE 12-12 16:32
 - LANDED: part c e24017af8d (a8320ae1), Section view Intersection 15962bf26b (3b866a32).
 - QUEUED 444b5ddd (worktree psui-sw, branch psui-sw): Sweep Solid with neither profiles nor path blames both (solid_a.rs
