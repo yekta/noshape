@@ -2,55 +2,47 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-12 14:55 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-12 23:42 UTC.
 
-## RESUME HERE (12-12 16:45 UTC): P0 disc fix gating, then land
-- P0 ROOT CAUSE (MY 34ce1b7f5d, not a flake/race/budget): CI's scheduled Test jobs check out tag last-green, not the
-  run's head (green 48957567837 tested ff443c0f, red 48974458624 tested cfbe2780). 34ce1b7f5d always unframes when
-  the framed slab unify breaks; on macOS/Windows OCCT's 186 pieces (last bits apart from Linux; the OCCT-built part has
-  edge tol 1.5e-7, ours 1e-7) unify framed -> 33 faces (edge on 3 faces), unframed -> 45 (open shell), healed 44.
-  Reverting it on ymini2: 28/28. FIX ab06fa066a (worktree/branch bool-unframe): unframe only where the unframed
-  unify keeps the solid valid, else the framed one healed as before (seed 2294's gain kept). ymini2 + vibe2: disc 28/28,
-  e2e::shell_ and kernel shell:: 48/48 pass. GATE: unit bool-gate-unframe since 16:40 ->
-  /root/bool-scratch/gate-unframe.out ("GATE DONE rc N", rc 3 = pass). On pass: rebase, diff --stat, touch -c,
-  NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh; tell the lead; then rm bool-unframe + vibe2 ~/agents/bool-unframe.
-  Probes: /root/bool-scratch/disc-probe{2..5}.diff (never land). bool-mt reset clean (detached origin/main).
-- POOL FIX a10de11a35 (worktree/branch bool-pool, NEXT GATE): OCCT's pool workers (patch 0010 hooks,
-  noshape_pool_capture/enter/leave) and regen's rayon jobs (KernelLegacy) now carry the launcher's Boolean switches
-  (set_rust_boolean, march, strict, slab, no_tree, rust_blend, legacy_*; brep_thread_settings packed u32). Real bug
-  (by_quadrics_tried's tries on pool workers ran ours where OCCT's was set) but NOT the CI cause. Unit test
-  brep_bridge::tests::a_threads_switches_go_with_its_work passes; disc, e2e::shell_, kernel shell:: pass on vibe2.
-- CORE'S: kernel shell::a_sunk_boss_keeps_its_wall_as_live "shell took too long" = run_budgeted wall clock off Linux.
-- LANDED: kept rule (0b439bfc25), unify fix, bezjoin, fuseguard, mt. QUEUED: 3020 fix 9bbf3b260a (gate PASS rc 3:
-  replay 4900/83 unchanged, suite 157=157, shells 3->2; abf39e203b00b604 stays on SHELLS_KNOWN: timing-only). After it
-  lands: rm bool-slabsunify + vibe2 copies.
-- parity56 6a55ae8fc0719d71: u2 probe ON MAIN gives ours 288 / OCCT 288 edges after unify (the 288 vs 286 was with
-  the replay's cached OCCT facts?). Check the case in the next gate's differing list before digging.
-- 3558: core (16:1x) found the 10 mm vertex (spindle torus section, GeomProjLib spike); direct build now declines to
-  our glued 1864.207/9 (core-3558-wip a482b57788). If my march fit gives that round a non-spindle surface, tell core.
-- CORE 626e956261 GATE PASSED (rc 3), core told 13:5x. kh F3 02cfb4c545 comes for a gate after core's release A/B.
-- 3020 FIX 9bbf3b260a (bool-slabsunify): unit bool-gate-slabsunify running on vibe2 since ~13:52 ->
-  /root/bool-scratch/gate-slabsunify.out. Review Shell diffs vs OCCT, then land.
-- KNURLS kn-1212: both stacks PASS vs main (0 diffs on 3 cases).
-- 3558 SPLIT (core 14:3x): core owns blend_direct (split_face crossings, the sew's 10 mm vertex; core-kh3-wip); I own
-  the march fit (by_v fitted-first, scratch bool-sweep2). If my fit changes the touch curves, tell core to re-dump.
-- HOSTS (lead 14:2x): heavy bool builds/gates on vibe2, not vibex9 (load 55). Mac via bool-mt + rb-ymini.sh.
-- Blend seeds (sweep9, core's evidence /root/core-scratch/sweep9-rest.txt): 3473 not the Boolean (chamfer edge order),
-  3386/3506 ours better, 3535 core's/live's.
-- 3558 (see SPLIT above; core 14:2x: NOT unchanged: input 1893.647/9, ours 1864.207/9, OCCT's input 1850.047/15;
-    core's direct build declines on both inputs). Our step-2 Common wrote a torus/plane by_v section (rust_boolean.cpp torus_sections, the
-    interpolated() call after "A cylinder's fitted") as a cubic of 1027 poles; fitted() first there (scratch
-    bool-sweep2, + NOSHAPE_FIT_DEBUG prints) gives 5/69, but step 4 is still unchanged: not the cause. Next: what
-    else differs in that input (8 surfaces vs 9: two 2.16 mm2 planes share one; 16 curves vs 19).
-  - Scratch (bool-sweep2): op_boolean dumps "boolean-N" under NOSHAPE_DUMP_OPS; probes shell::sweep_boolean_probe
-    (bp9.sh / bd9.sh), sweep_prism_until_probe (pu9.sh), sweep_shell_probe (sp9.sh).
-- bool-sweep2 (scratch, never land; base de01f8c6): probes in shell.rs (sweep_*_probe, unify probe prints input
-  validity), bool_sweep.rs NOSHAPE_SWEEP_STEPVALID per-step "valid", pattern.rs VCHK + eval.rs VCHK-B + boolean.cpp
-  VCHK-C/UCHK traces (NOSHAPE_PATTERN_TRACE / NOSHAPE_UCHK). Scripts bool-scratch sv9.sh, sv9b.sh, uin9.sh, kt9.sh
-  (copies vibex9 ~/agents/bool-keep).
-- SEED 18 FILLET: OCCT corner by edge order; live2 request FILLET-CORNER-ORDER (04:06). Low.
-- JUDGED earlier: 2115 ours right (OCCT-input slab fuse drops a filler); 753 ours right; 1479 ours right; 942 853 575
-  picks; 1819 617 topology only (low). live2 ev1211-* seeds: check in the next ui-parity run.
+## RESUME HERE (12-12 23:42 UTC): pool gate running; live's shell-sweep fixes; non-manifold probe
+- LANDED: unframe fix a60da6de30 (P0 macOS/Windows disc test; gate PASS rc 3, knurls PASS vs ccf3b975b). CI CHECK
+  PENDING: last-green was ef51f6b2dd (21:09); once last-green includes a60da6de30, read the next scheduled ci.yml run's
+  macOS + Windows Test jobs for e2e::shell_of_a_disc_with_a_boss_and_a_block_fills_its_corners_on_both_booleans
+  ("HEAD is now at" line = commit tested). Worktrees bool-unframe, bool-slabsunify (+ vibe2 copies) removed.
+- POOL GATE: 68a904ef47 (bool-pool, a10de11a35 rebased; pool workers + rayon jobs carry the launcher's Boolean
+  switches) unit bool-gate-pool -> /root/bool-scratch/gate-pool.out (built 22:30). On PASS: rebase, diff --stat,
+  touch -c, land.sh; report to the lead WITH parity56 6a55ae8f's verdict: it changed run to run (13:51/15:27
+  "equivalent" (OCCT invalid), 17:02 "history differs", 18:37 "unified differently" ours 288 / OCCT 286 edges, 114
+  faces both, same on main and branch). Read it in ssh vibe2 ~/agents/bool-gate/runs/bool-pool-68a904ef4-*/
+  *-replay.tsv (grep 6a55ae8f, cols 4-5). Same verdict both sides = report; else the variation isn't the pool.
+- LIVE SHELL SWEEP (live2: /root/onshape-research/live/bool/shell-sweep-1212/LIVE.md + raw.json; my kit
+  /root/bool-scratch/live15/, dumps vibe2 ~/agents/bool-keep/sweep/live15/<seed>/r1|r0, sdump15.sh, live15kit.py,
+  STEP via Mac live15-step.sh). FIXES FOR US (live wins):
+  - 1663: live ERROR "Could not shell part with selections."; ours Ok (hollow 0.8467 mm inward, 21-face part).
+  - 2115: live 22780.1854; ours 22711.891, OCCT 22638.663: both off (my 12-11 "ours right" judgement was wrong).
+  - 599 (live 10633.0324) and 2729 (live 25340.8937): OCCT = live, ours off (2.3e-5 / 1.3e-6 relative).
+  - 1420: live OK 21824.2622, 12/16/8; kit's "ours Error" was the 12-08 sweep: check on main (9b01050093).
+  - 2732 + the other 9 status seeds (ours Ok, OCCT Error) match ours. Live imports 842/1813/1833 with 4 faces, not
+    5: check the kit's STEP (input.txt face lists vs probe; a seam face split?).
+- RANKING (lead NEXT 12-01, reported): real docs only (shfall = synthetic fuzz Shells, skipped per lead). Gate tables'
+  declines by OCCT s: "a non-manifold result" 32 s / 40 (bool-corpus 25, parity56 12), "an internal face" 25 s / 2
+  (72-tool fuses, corpus2/6), "two edges leave a vertex in one direction" 19 s / 10. Script vibe2
+  ~/agents/bool-keep/rank.py <replay.tsv>. Features blocked by Booleans = only the held P3s (fan-blade/gamma/wire-clip B2).
+- NON-MANIFOLD WORK (time-box: one gate cycle; if not converging, write why, take "an internal face"): 40 cases in
+  vibe2 ~/agents/bool-keep/nm (+ local /root/bool-scratch/nm, Mac ~/noshape-host/bool-keep/nm). Probe diff
+  /root/bool-scratch/nm-probe.diff (never land) APPLIED in bool-mt (detached origin/main): NOSHAPE_NM_PROBE prints
+  "NMPROBE A" (unbalanced edges + their pieces), "B" (4-user edge without across_material pairs), "C" (touching
+  inside two faces). Run: unit bool-nm-run2 = rb-ymini.sh nm-run.sh -> /root/bool-scratch/nm-run.out (NM-DONE).
+  First case 08507f7bd1628349 = C (faces [0,0,6,6]). Group the 40 by A/B/C, work the largest group (top case
+  269c9e2ec888c0ce 9.4 s). Bar: same result as OCCT/live on every gate case.
+- 3558: core's direct build goes through (sweep9 WIP f0d298e11a: 1850.104/13 vs OCCT-input fillet 1850.047/15; no
+  live reference, sweep9 is a seed corpus). Core gates its clean commit after mine. My march fit isn't needed there.
+- HOSTS (lead 12-12 21:1x, user ruling): gates on vibe2; crate tests, probes, A/B builds, repros on the Mac
+  NOSHAPE_RB_HOST=ymini via /root/bool-scratch/rb-ymini.sh from bool-mt (6-job slot, nice 19, shared with core).
+- DONE, no action: 1420 (9b01050093), 1073 (core aaf50c70a1), 942/853/575 picks only (DECISIONS ecc3f0feef).
+- bool-sweep2 (scratch, never land; base de01f8c6): sweep probes; vibe2 ~/agents/bool-keep/sweep/ops-sweep = lasting
+  sweep binary (NOSHAPE_DUMP_OPS / NOSHAPE_DUMP_ONLY / NOSHAPE_SWEEP_TRACE).
+- SEED 18 FILLET: OCCT corner by edge order; live2 request FILLET-CORNER-ORDER. Low. 1819 617 topology only (low).
 
 ## Earlier today (kh Fillet 3, landed 14691be12d)
 - THE FIX: Support::Extruded's feet (blend_section.rs foot()) by new Shape::surface_foot_near (geom.cpp
@@ -112,8 +104,7 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-12 14:55 UT
   steps (selections on defaults, operation, rest); e2e a_remove_given_a_direction_that_misses_keeps_the_merge_scope_
   of_the_add; ops e2e 379/379 (vibe2). Wider staging (any op) broke the collar-New and mirrored-disc tests. After it
   lands: rm local worktree bool-j + vibe2 ~/agents/bool-j.
-- NEXT: the shell sweep (44 seeds),
-  large fillet/chamfer seeds (942, 1073, 853, 575). Older detail: the archive's 12-11 section.
+- NEXT: done 12-12 (shell sweep sent to live, fixes in RESUME; big seeds judged). Now the lead's 12-01 NEXT ranking.
 - Pending docs: SCORE row from /root/lead-scratch/bool-share/<date>*.txt (every 2 days 03:10 UTC on vibe2).
 
 ## Parked (lead)
