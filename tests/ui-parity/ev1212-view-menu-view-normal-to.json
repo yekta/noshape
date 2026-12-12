@@ -1,0 +1,46 @@
+{
+ "name": "ev1212-view-menu-view-normal-to",
+ "about": "overlap (Sketch 1, Extrude 1 = Part 1 40 x 30 x 10; Sketch 2, Extrude 2 = Part 2 20 x 10 x 15 over x 30..50, y 10..20): right-click Part 1's top face (10,15,10) \u203a View normal to. Live: the face menu's View normal to on Part 1's top face turns the view to look at that face; no undo step.",
+ "area": "psui",
+ "start": "overlap",
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "face": [
+     10,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "normal-menu"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "View normal to"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "normal"
+  }
+ ]
+}
