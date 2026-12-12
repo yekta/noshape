@@ -7,8 +7,21 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-12 08:4x UTC)
+## RESUME HERE (12-12 14:2x UTC)
 
+- FIRST: re-arm the waiter (bash qa-scratch/bin/wait4.sh, background, timeout 7200000). 17:00 cut: check done 13:30 on 4cd6e7ea
+  (compat + timing SPEED OK 6 timed); one-off timer qa-cut-1620x gives the verdict at 16:20 -> send its line from /tmp/lead/qa-alerts
+  to the lead by ~16:30 (lead asked for ~16:30); qa-cut-1545/1650 still run.
+- Scored 12-12 (all on vibex9 via uip-verify-d): h 2/2, i 8/8, j 6/6, l 6/6 match; f 7/7; d 13/13, e 6/6. k 7/9 (psui: sec386-add-plane
+  tabs + bs146-presel EDGE: no rows, psui asking live2). m 5/6 (chamfer-tangent s19 sticky 2 mm: live2 retook, QUEUED a872f0f5 ->
+  rerun it). n 6/8: tx199-font-pick lacks SETUP_TEXT (live2 retaking on L2 -> rerun); fields-exp377-face-dxf-3 = APP diffs routed
+  to psui by lead (at open live focuses the dialog div, ours File name input; from s7 our {field:...} lookups fail: live labels
+  include link text "View export rules"; s22 Escape leaves live's dialog open, ours closes) -> no qa row unless psui asks.
+- Still queued units: qa-v-ev1211 (part c bool 6), qa-v-ev1212o (3 part-b retakes 33702724), qa-v-ev1211g2 (text-edit after
+  0bd87194cf), qa-v-patovl (core 8a47aee2ba: linear + circular pattern takes -> close/reopen EV1211-PS-B), qa-v-fv51 (12 fv51 in
+  two parts, core c52ccf696f, lead: rerun to close), qa-v-ev1211a2 (skasm's closed EV1211-SKETCH-A, waits for cfd173c7).
+  Before messaging live2 run agent_status (it was >200k twice today).
+- live2 face-sketch recorder artefacts (34 seeds, docs/handoff/live2.md): all retaken (da89dfb9) -> diffs on them are real now.
 - v0.4.96 (cut 05:2x from b7444498f) final GO sent 08:4x: 12/12 release jobs, Restart x3 0.4.95->0.4.96, OKERR 0 vs 0.4.95,
   self-check 0, timing 63 docs none slower (rel0496.sh: speed ssh waits up to 4 h for the vibex9 slot). Evidence compat/rel-0.4.96-*.
 - Cut scripts count sharded CI ("<OS> / Test 1..3", fixed 12-12); speedtab: 0 timed = SPEED HOLD; cut timing (private docs) only on
