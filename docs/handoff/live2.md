@@ -4,16 +4,9 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## FACE-SKETCH RECORDER ARTEFACTS (12-12, open until retaken; psui/qa: treat diffs on these as recorder artefacts)
-The live recorder (uip/run.mjs) mapped a face sketch's sketch_point at z 0 until 12-12 08:52: in a tilted view the click landed
-~8.7 mm off on the z 10 top face (psui: ev1212-extrude-new-part circle at (28.85,0) + COINCIDENT, scripted (20,15)). Fixed
-(SKZ = the face's z). Triage l24/tri/tri4.py (recorded camera): 310 face-sketch seeds were top-down/ortho (offset 0) and stay;
-these 34 were tilted (offset 8.66 mm) and get retaken, one retake batch per new batch, ev1212 first:
-  ALL 34 RETAKEN: ev1212 x13 (eb073183d0, ad67c968ae, 80f9e18a97), ex538+fields x16 (8cec43f9), un559 x4 + dc570 (da89dfb9).
-  un559 small/small-add/small-offset now commit ok (Up to next across the gap works with the profile fully under the disc);
-  docs/parity/extrude-up-to-next-gap-depth-live-1209.json corrected in da89dfb9. No artefacts left once these land.
+## FACE-SKETCH RECORDER ARTEFACTS: all 34 tilted face-sketch seeds retaken and landed 12-12 (uip/run.mjs SKZ fix); none left.
 
-## NEXT (state 12:35 UTC 12-12; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
+## NEXT (state 13:14 UTC 12-12; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
 00000. lead 00:1x constraints + Boolean flows + psui retakes DONE (gens l24/sk19/gen19.py,gen19b.py, l24/bo20/gen20.py):
    B1-B3 of the sketch seeds + constraints e3753c528f + Booleans b95cae3205 LANDED. QUEUED b54f3ada: ev1212-collinear +
       psui retakes folder-menu-{unpack,collapse-all,collapse-then-expand-all,-selected}, folder-rclick-menu,
@@ -100,13 +93,13 @@ these 34 were tilted (offset 8.66 mm) and get retaken, one retake batch per new 
    Batch 31 QUEUED b1032c1c (gen l24/b56/gen56.py): fillet-pocket-floor-edge, chamfer-boss-base-edge, extrude-edit-pocket-through-all,
    extrude-remove-hole-in-boss, boss-fillet-undo-twice-redo-twice, bool-intersect-keep-tools (3 parts) + core probe cp3535 (b56/gen3535.py,
    js step b56/js/faces.js = bodydetails dump; answered core: r4.7 rounds run on past the wall).
-   Batch 32 (gen l24/b57/gen57.py; lists b57/l2.txt, l4.txt): 5 done + notes in b57/live.json (redo 0 px); extrude-edit-boss-depth was
-   still running on L2 (unit l24-b57-2) at 12:40: when done an.py + px.py, add its note to b57/live.json, put, land, report lead.
-   SECTION VIEW CHANGED IN LIVE (between 12-07 and 12-12; confirmed by a fresh sec384-open-face take, rt/out, NOT put: its about
-   still says Exclude|Include tabs): tabs Standard | Intersection, Section planes, an unlabelled enum dropdown 'Exclude', Items to exclude.
-   Lead/psui 12:4x, NEXT in order: (a) list the dropdown's options; (b) record the Intersection tab: fields, what the view shows, title,
-   tooltips; report (a)+(b) to psui. (c) after batch 32 lands, retake EVERY sec384/sec386, chk21-section and asm-section seed
-   (old live -> rt52/<n>.old.json, cmp.py, reword abouts for the new tabs/dropdown). Then batch 33+ (~6 everyday seeds).
+   Batch 32 QUEUED 34e904b4 (gen l24/b57/gen57.py). qa's chamfer-tangent s19 (2 mm sticky) retaken with SETUP_CHAMFER_D5: a872f0f5.
+   SECTION VIEW CHANGED IN LIVE (12-07..12-12): tabs Standard | Intersection, Section planes, unlabelled dropdown Exclude|Include
+   (tooltip 'Selection type'), Items to exclude. Intersection: same fields; shaded faces vanish, thin dark lines remain (px only).
+   Probes l24/sv1212 (js/s6.js = dialog-scoped tooltip dump, dlg1/2.json); (a)+(b) sent to the lead for psui (psui >200k).
+   (c) ALL 20 sec384/sec386/chk21-section/asm-section RETAKEN, QUEUED 583df3ef: only diff = the new dropdown; sec386-include now picks
+   {dropdown:'Exclude',pick:'Include'}, chk21-section-exclude clicks {field:'Items to exclude'} (Part 2 now listed). Runner picks an
+   unlabelled dropdown by its current text. NEXT: batch 33+ (~6 everyday seeds), gen l24/b58x? NO: b58 is an old 11-30 dir, use b59+.
 000000. QUEUE (lead 03:5x), state 04:42:
    (0) BK471-DIM-PLACE WITHDRAWN by skasm (fixed on main); units stopped; partial table live/skasm/dim-place-region-1211 + REQUESTS Done.
    (1) psui answers DONE + reported (live/psui/psui-q-1211). Seeds DONE: 41 fields-* remembered seeds committed 08a8bb6d7b, queued.
