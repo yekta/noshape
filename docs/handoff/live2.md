@@ -6,21 +6,23 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
 
 ## FACE-SKETCH RECORDER ARTEFACTS: all 34 tilted face-sketch seeds retaken and landed 12-12 (uip/run.mjs SKZ fix); none left.
 
-## NOW (17:50 UTC 12-12) L4 unit l24-c38h-4 (chain4 c38/hole.txt, c38/l4.txt, kt39/chunk3.txt); lists in /root/live2-scratch/l24
-- L4 queue: batch 38 (c38/l4.txt: fp1212 probe DONE, then chamfer-distance-too-large, fillet-radius-zero, extrude-boss-depth-zero,
-  shell-thickness-too-large, bool-union-then-pocket-across-seam, bool-subtract-then-edit-depth-of-tool) -> chunk3.txt which now starts
-  with 3 fillet retakes (c39/fm.txt: fillet-conic, -full-round, -width; SETUP_FILLET_R5 now pins Conic 5 + Width 5) and 2 hole retakes
-  (drilled-through-all, tapped-blind; SETUP_HOLE depth 12 mm now committed with Tab, Enter closed the dialog early), then Keep tools chunk 3.
-  After each: an.py / rt52/cmp.py / px.py, Live notes (old notes were cut; old takes in rt52/*.old.json), put, land, tell qa.
-- Then batch 39 + kt39/chunk4 (boolean-new-edit-reedit), interleaved 1:1, all sticky on L4.
-- L2 (plain seeds only; ev/sticky.py refuses sticky ones): unit l24-c38e2-2 runs c38/l2e.txt (part delete two parts, suppress then
-  delete, rename then suppress, delete while rolled back, part rename then delete, hide all then show one; gen c38/genl2e.py).
-  Next L2 batches: more feature-list / part ops on overlap / spline-parts (gens c38/genl2*.py, GO/GS prefixes).
-- QUEUED today (lead reports): d834119c batch 37; b04188c2 + 37819fc3/f611f9ac Keep tools chunks 1-2; 2157e9e2 holes (on-sketch-point,
-  countersink, depth 12); 97e07169, a756e2dc, 520e5ffa 18 plain L2 seeds. qa told up to 2157e9e2; psui got the Fillet probe.
-- Live facts: Fillet keeps a size per mode (Distance radius, Conic radius, Width): held in the dialog, remembered per account, stored
-  in the feature; Rho not remembered. Fillet R6 on an r5 boss commits as an error row. Delete part opens a dialog (needs OK).
-  Suppress/delete of an extrude shows its sketch. Isolate is not an undo step; hide/show/appearance/rollback moves are.
+## NOW (19:40 UTC 12-12) lists/gens in /root/live2-scratch/l24
+- L4 unit l24-c39-4 runs chain4 c39/l4all.txt: [probe fp1212-chamfer-next-to-fillet-error DONE, sent to psui], chamfer-tangent
+  retake (now SETUP_FILLET_R5 + Chamfer reset, compare from s59; old take rt52/*.old.json), batch 39 (c39/gen39.py, 6 seeds), then
+  kt39/chunk4 (boolean-new-edit-reedit). Then unit l24-c39s-4: import24-step-boolean-subtract retake (Targets now the Blend block
+  list click; the face click hit the cylinder; take k3 in rt52/*.k3.json). After each: an.py, px.py, notes json, put, land, tell qa.
+- PENDING probe (lead 19:39, for psui, sticky -> L4, model on c39/genpr.py which uses b29/dlgv.js, b37/tip.js (tooltip = the new
+  items in tips), b61/errdump.js, b84/ferr.js (message key)): Chamfer 1 row tooltip + key + is the Entities chip red, for
+  (a) ev1212-chamfer-edit-distance-too-large (6 mm on the r5 boss top edge; live reds the pick), (b) feat19-chamfer-distance-typed
+  at Distance 15 (field OK in live), (c) two edges picked, only one too large. Report to psui 0f783f02 (lead too).
+- L2 unit l24-c38n-2 runs c38/l2n.txt (Delete key on two rows / part / rolled-back row / sketch with dependent, Escape then Delete,
+  long and unicode names; gen c38/genl2n.py). Next: more plain L2 batches (gens c38/genl2*.py; GO/GS prefixes, PMX, MENU, REN, RB).
+- QUEUED since 17:50: 852c1f1e, 58e3d2b5, 52768a48, 9821283b, 7d5c8c84, f24e60d6, bd34d4d4, f30f6c2e, ab638cbc (plain L2);
+  563d064f batch 38; 4e52a07e kt chunk 3 + fillet-mode + hole retakes. qa told up to 4e52a07e (not ab638cbc).
+- Live facts: chamfer beside a fillet: no field red, only the dialog title has-regen-error, no banner; row tooltip "Chamfer 1 did
+  not regenerate properly: Distance of chamfer on face too large." (CHAMFER_FACE_RANGE_TOO_LARGE). Fillet R0: ✓ leaves the dialog
+  open. 'f' changes nothing with a part hidden / rolled back / all hidden. Show all parts only on a hidden part's menu. Properties
+  modal ignores Escape. Delete key on a row deletes at once. Empty feature name adds an undo step, keeps the name; duplicates allowed.
 ## NEXT (state 14:2x UTC 12-12; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
 00000. lead 00:1x constraints + Boolean flows + psui retakes DONE (gens l24/sk19/gen19.py,gen19b.py, l24/bo20/gen20.py):
    B1-B3 of the sketch seeds + constraints e3753c528f + Booleans b95cae3205 LANDED. QUEUED b54f3ada: ev1212-collinear +
