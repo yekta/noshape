@@ -2,21 +2,22 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-12 12:47 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-12 12:58 UTC.
 
-## RESUME HERE (12-12 12:47 UTC): unify fix's gate FAILED on 1 replay case (checking), core's re-gate + slabs chained
+## RESUME HERE (12-12 12:58 UTC): unify fix landing (lead ruling), core's re-gate + slabs chained, flaky case next
 - LANDED: 1420, 2115; core's 1073 chamfer. QUEUED f0c5daf9 (08:44): the 2262/2294/1479 stack. Worktree bool-bezjoin
   kept till it lands (then rm).
-- CORE f1b36e960c FAILED (2 Face blend docs worse; core told). Core's amend 626e956261: unit bool-gate-coretools2
-  (worktree bool-coretools-gate) waits for unifyin + kn-1212 -> gate-coretools2.out. Verdict to core at once; rm the
+- UNIFY FIX de71dcae2e (seeds 3336/3382): gate rc 1 on one case only, parity56 6a55ae8fc0719d71 (Fuse, 7 tools, unify 0,
+  OCCT parallel): replayed alone it "history differs" on main without the fix too (b26c.sh, case copy vibex9
+  ~/tmp/bool/c6a55). LEAD 12:5x: land as is; land.sh started 12:55 from bool-unifyin (check its outcome in git log
+  origin/main; tell the lead "landed"). After it lands: rm worktree bool-unifyin + vibe2/vibex9 ~/agents/bool-unifyin*.
+- CORE 626e956261 (amends f1b36e960c, which failed on 2 Face blend docs): unit bool-gate-coretools2 (worktree
+  bool-coretools-gate) waits for kn-1212 -> /root/bool-scratch/gate-coretools2.out. Verdict to core at once; rm the
   worktree + vibe2 ~/agents/bool-coretools-gate* after.
-- UNIFY FIX de71dcae2e (worktree bool-unifyin): seeds 3336/3382. Fix: own_closed_surface_edges(s1) before
-  unify_faces_in's plain USD (OCCT's USD rewrites pcurves in place on closed-surface faces' edges). Gate rc 1 (12:30):
-  suite 157 = 157, all else equal, but parity56 6a55ae8fc0719d71 (Fuse, 7 tools, unify 0, parallel 1) "new: history
-  differs; OCCT's result invalid now, ours the recorded valid one's" (main: equivalent). Checking whether OCCT's fresh
-  result there flips by run (parallel) or by the fix: case copy vibex9 ~/tmp/bool/c6a55, b26c.sh <dir> <runs>
-  (brep_corpus_replay, NOSHAPE_BREP_VS_OCCT=1) from bool-unifyin vs bool-slabsunify. If a flake: re-gate or ask the lead
-  for an exception; else fix. Shells 3 vs main 2 (main was 3 in the last gate: noise).
+- NEXT (lead): the FLAKY CASE parity56 6a55ae8fc0719d71: OCCT's parallel run gives a different history run to run, so
+  the gate flips on it. Make the gate's comparison deterministic (stable history naming, or OCCT serial in the gate's
+  replay: tools/bool/gate-host.py brep_corpus_replay env, crates/kernel/tests/brep_replay.rs). A flaky case costs
+  every land.
 - KNURLS unit bool-kn-1212 running since 12:30 (main vs k-bez stack and vs k-uni) -> /root/bool-scratch/kn-1212.out.
 - 3020 FIX 9bbf3b260a (worktree bool-slabsunify): unit bool-gate-slabsunify waits for coretools2 too.
 - SWEEP 3000..3599 rest (vibex9; ~/agents/bool-keep/sweep9/{ours,occt}.jsonl, compare.txt, dv/<seed>/, d<seed>-*):
