@@ -3,6 +3,7 @@
  "about": "empty: Sketch on Top, circle (0,0) r10, \u2713; Extrude, Thin tab, the circle region, Thickness 1 = 2, Depth 15, \u2713 (a tube); undo, redo. Live: Extrude opens Solid, New (the seed clicks Thin); the Thin tab with the circle region shows Thickness 1 = 5 mm, Thickness 2 = 0 mm, Depth 25 mm (remembered); Thickness 1 = 2, Depth 15, \u2713 adds Extrude 1 as Part 1 (a tube); redo is pixel-equal to the done view.",
  "area": "psui",
  "start": "empty",
+ "remembered": {"extrude": {"": {"bodyType": "THIN"}}},
  "steps": [
   {
    "do": "click",

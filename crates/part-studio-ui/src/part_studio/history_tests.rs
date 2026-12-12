@@ -178,8 +178,9 @@ fn undoing_a_paste_sketch_drops_its_selected_lines(cx: &mut TestAppContext) {
     assert!(cx.update(|cx| view.read(cx).selection.is_empty()), "nothing selected");
 }
 
-/// Live2 fields-exp377-face-dxf-3 s5: Export as DXF/DWG opens with the File name focused; a click on a checkbox ticks it
-/// and takes the keyboard from the File name; Esc still closes the modal.
+/// Live2 fields-exp377-face-dxf-3 s3-s7: Export as DXF/DWG opens with the modal itself focused, not the File name; a
+/// click on the File name gives it the keyboard, a click on a checkbox ticks it and takes the keyboard back; Esc still
+/// closes the modal.
 #[gpui::test]
 fn a_dxf_export_checkbox_click_takes_the_keyboard_from_the_file_name(cx: &mut TestAppContext) {
     let (window, view) = block_fillet(cx, "hist-dxf-check-focus");
@@ -189,7 +190,13 @@ fn a_dxf_export_checkbox_click_takes_the_keyboard_from_the_file_name(cx: &mut Te
     let file_focused = |cx: &mut TestAppContext| {
         cx.update_window(window, |_, w, cx| view.read(cx).ui.cad_export_file.as_ref().and_then(|f| f.upgrade()).is_some_and(|f| f.read(cx).focus_handle(cx).is_focused(w))).unwrap()
     };
-    assert!(file_focused(cx), "the File name has the keyboard on opening");
+    assert!(!file_focused(cx), "the modal, not the File name, has the keyboard on opening");
+    let shown = cx.update_window(window, |_, w, cx| gpui_kit::component::WindowExt::has_active_dialog(w, cx)).unwrap();
+    assert!(shown, "the modal open");
+    let file = cx.update(|cx| view.read(cx).ui.cad_export_file.as_ref().and_then(|f| f.upgrade())).expect("the File name");
+    cx.update_window(window, |_, w, cx| file.update(cx, |f, cx| f.focus(w, cx))).unwrap();
+    draw(cx, window);
+    assert!(file_focused(cx), "the File name takes the keyboard");
     let b = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("fx-splines").expect("Export splines as polylines");
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(b.center(), Modifiers::default());
     draw(cx, window);
@@ -197,6 +204,23 @@ fn a_dxf_export_checkbox_click_takes_the_keyboard_from_the_file_name(cx: &mut Te
     keys(cx, window, &["escape"]);
     let shown = cx.update_window(window, |_, w, cx| gpui_kit::component::WindowExt::has_active_dialog(w, cx)).unwrap();
     assert!(!shown, "Esc closes the modal");
+}
+
+/// Live2 fields-exp377-face-dxf-3 s19-s23: Esc with Version's list open closes the list, the modal stays.
+#[gpui::test]
+fn esc_on_the_dxf_export_version_list_keeps_the_modal(cx: &mut TestAppContext) {
+    let (window, view) = block_fillet(cx, "hist-dxf-version-esc");
+    let sketch = feature(cx, &view, "Sketch 1");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_cad_export(crate::part_studio::flat_export::CadSource::Sketch(sketch), w, cx))).unwrap();
+    draw(cx, window);
+    let b = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("fx-version").expect("Version");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(b.center(), Modifiers::default());
+    draw(cx, window);
+    assert!(cx.update(|cx| crate::os_menu::is_open(cx)), "Version's list open");
+    keys(cx, window, &["escape"]);
+    assert!(!cx.update(|cx| crate::os_menu::is_open(cx)), "Esc closes the list");
+    let shown = cx.update_window(window, |_, w, cx| gpui_kit::component::WindowExt::has_active_dialog(w, cx)).unwrap();
+    assert!(shown, "the modal stays");
 }
 
 /// Live var45-ps-use-edit s54: Extrude 1 double-clicked while Sketch 1 is open closes the sketch (as ✓) and opens

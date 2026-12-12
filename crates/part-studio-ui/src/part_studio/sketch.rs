@@ -4018,7 +4018,7 @@ impl PartStudioView {
         let mut row = h_flex().child(
             crate::ui_script::mark(div().ml(px(1.)).w(px(218.)).flex_none().debug_selector(|| "sk-text-font".into()), || "dropdown:Font".into()).child(
                 // Live (sketch-text-font-typed-ok): the text box keeps the keyboard through a pick.
-                crate::os_ui::select_field("sk-text-font", SKETCH_FONTS.iter().map(|f| f.name.to_string()).collect(), at, move |i, window, cx| {
+                crate::os_ui::select_field_rows("sk-text-font", SKETCH_FONTS.iter().map(|f| f.name.to_string()).collect(), at, 26., move |i, window, cx| {
                     let Some(f) = SKETCH_FONTS.get(i) else { return };
                     view.update(cx, |this, cx| {
                         this.set_text_style(TextStyle::Font(f.name), cx);

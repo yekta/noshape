@@ -624,6 +624,12 @@ pub fn select_field(id: impl Into<ElementId>, options: Vec<String>, current: usi
     select_field_with(id, options, Vec::new(), current, on_select)
 }
 
+/// [`select_field`] whose list has `row` px rows (the sketch Text dialog's Font: 26 px, live tx199-font-pick
+/// "picked").
+pub fn select_field_rows(id: impl Into<ElementId>, options: Vec<String>, current: usize, row: f32, on_select: impl Fn(usize, &mut Window, &mut App) + 'static) -> Stateful<Div> {
+    select_field_inner(id, options, Vec::new(), current, FieldOpts { list_row: Some(row), ..FieldOpts::default() }, usize::MAX, on_select)
+}
+
 /// [`select_field`] with `disabled` options (greyed, not pickable: an
 /// `<option disabled>`).
 pub fn select_field_with(id: impl Into<ElementId>, options: Vec<String>, disabled: Vec<usize>, current: usize, on_select: impl Fn(usize, &mut Window, &mut App) + 'static) -> Stateful<Div> {
@@ -636,7 +642,7 @@ pub fn select_field_with(id: impl Into<ElementId>, options: Vec<String>, disable
 /// opens Chrome's native list like [`select_field`]. Options from
 /// `user_from` on are user content.
 pub fn select_field_flat(id: impl Into<ElementId>, options: Vec<String>, disabled: Vec<usize>, user_from: usize, current: usize, on_select: impl Fn(usize, &mut Window, &mut App) + 'static) -> Stateful<Div> {
-    select_field_inner(id, options, disabled, current, FieldOpts { focus: None, flat: true }, user_from, on_select)
+    select_field_inner(id, options, disabled, current, FieldOpts { focus: None, flat: true, list_row: None }, user_from, on_select)
 }
 
 /// [`select_field`] of user content (configuration options, parts, named
@@ -655,13 +661,13 @@ pub fn select_field_user_from(id: impl Into<ElementId>, options: Vec<String>, us
 /// with Space, Enter or ↓, as a `<select>` (live Change configuration: Tab
 /// walks Configuration, List input 1, d, ?).
 pub fn user_select_field_focusable(id: impl Into<ElementId>, options: Vec<String>, current: usize, focus: &FocusHandle, on_select: impl Fn(usize, &mut Window, &mut App) + 'static) -> Stateful<Div> {
-    select_field_inner(id, options, Vec::new(), current, FieldOpts { focus: Some(focus.clone()), flat: false }, 0, on_select)
+    select_field_inner(id, options, Vec::new(), current, FieldOpts { focus: Some(focus.clone()), flat: false, list_row: None }, 0, on_select)
 }
 
 /// [`select_field_flat`] of user content as a Tab stop (`focus`): live Change configuration's inputs (workflows-1123
 /// 06 s22: a 1 px `#d7d7d7` underline, no box).
 pub fn user_select_field_flat_focusable(id: impl Into<ElementId>, options: Vec<String>, current: usize, focus: &FocusHandle, on_select: impl Fn(usize, &mut Window, &mut App) + 'static) -> Stateful<Div> {
-    select_field_inner(id, options, Vec::new(), current, FieldOpts { focus: Some(focus.clone()), flat: true }, 0, on_select)
+    select_field_inner(id, options, Vec::new(), current, FieldOpts { focus: Some(focus.clone()), flat: true, list_row: None }, 0, on_select)
 }
 
 /// How a [`select_field`] looks: a Tab stop (`focus`), Onshape's flat list field.
@@ -669,6 +675,8 @@ pub fn user_select_field_flat_focusable(id: impl Into<ElementId>, options: Vec<S
 struct FieldOpts {
     focus: Option<FocusHandle>,
     flat: bool,
+    /// The list's row height, when not the account pages' 27 px.
+    list_row: Option<f32>,
 }
 
 fn select_field_inner(id: impl Into<ElementId>, options: Vec<String>, disabled: Vec<usize>, current: usize, opts: FieldOpts, user_from: usize, on_select: impl Fn(usize, &mut Window, &mut App) + 'static) -> Stateful<Div> {
@@ -679,11 +687,15 @@ fn select_field_inner(id: impl Into<ElementId>, options: Vec<String>, disabled: 
     // (`{"dropdown": <shown value>}` for the ui-parity driver.)
     let shown = label.clone();
     let probe = bounds.clone();
+    let list_row = opts.list_row;
     let open = Rc::new(move |window: &mut Window, cx: &mut App| {
         let (options, disabled, on_select, b) = (options.clone(), disabled.clone(), on_select.clone(), bounds.get());
         let width = f32::from(b.size.width);
         let menu = crate::os_menu::OsMenu::build(window, cx, move |mut m, _, _| {
             m = m.native_select(width).focus_ring(b);
+            if let Some(h) = list_row {
+                m = m.row_height(h);
+            }
             for (i, o) in options.iter().enumerate() {
                 let f = on_select.clone();
                 let item = crate::os_menu::OsMenuItem::new(o.clone());

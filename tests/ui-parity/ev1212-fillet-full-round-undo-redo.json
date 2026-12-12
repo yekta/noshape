@@ -3,6 +3,7 @@
  "about": "Setup (account-sticky Fillet values reset): Fillet, Edge tab, Measurement Radius, Control Distance (circular), the top front edge (20,0,10), \u2713, undo. Then: Fillet, Full round tab, First side face the front face (20,0,5), Second side face the back face (20,30,5), Faces to round the top (20,15,10), \u2713; undo, redo. Live: with all three faces picked, Fillet 1 stays in error (red in the list; the dialog shows no message); \u2713 still adds Fillet 1 in error; undo removes it (pixel-equal to the setup view), redo brings it back in error.",
  "area": "psui",
  "start": "block",
+ "remembered": {"fillet": {"": {"crossSection": "CONIC"}}},
  "steps": [
   {
    "do": "click",

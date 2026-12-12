@@ -13878,6 +13878,26 @@ fn the_text_dialog_is_laid_out_as_live(cx: &mut TestAppContext) {
     assert_eq!(count, Some(12), "\"Default text\": 12/250 characters");
 }
 
+/// Live tx199-font-pick "picked" / s21: Chrome's Font list shows 20 of the 32 fonts in 26 px rows, scrolled just far
+/// enough to show Open Sans last (Allerta Stencil first), so a click on the Text box under the open list picks Bebas
+/// Neue.
+#[gpui::test]
+fn the_font_list_shows_twenty_rows_down_to_the_current_font(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "text-font-list", Tool::Text);
+    click(cx, window, &view, (400., 300.));
+    click(cx, window, &view, (500., 340.));
+    let bounds = |cx: &mut TestAppContext, sel: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(sel).unwrap_or_else(|| panic!("{sel}"));
+    let (font, edit) = (bounds(cx, "sk-text-font"), bounds(cx, "sk-text-edit"));
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(font.center(), Modifiers::default());
+    draw(cx, window);
+    let list = cx.update(|cx| crate::os_menu::open_bounds(cx)).expect("the list open");
+    assert!((f32::from(list.size.height) - 20. * 26.).abs() <= 4., "20 rows of 26 px: {list:?}");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(edit.center(), Modifiers::default());
+    draw(cx, window);
+    let font = cx.update(|cx| view.read(cx).sketch.as_ref().map(|ed| ed.text_font.clone()));
+    assert_eq!(font.as_deref(), Some("Bebas Neue"));
+}
+
 /// Live text23-font-orbitron: Italic on, then Orbitron (no italic face) drops it; Open Sans after it keeps it off (s33).
 #[gpui::test]
 fn a_font_without_italic_drops_it_for_good(cx: &mut TestAppContext) {

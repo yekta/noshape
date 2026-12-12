@@ -19,6 +19,9 @@ use std::rc::Rc;
 
 /// Row height and text size (live).
 const ROW_H: f32 = 22.;
+/// Chrome's native `<select>` list shows at most 20 rows, then scrolls (live tx199-font-pick "picked": 20 of 32
+/// fonts, Open Sans the last one shown).
+const NATIVE_ROWS: usize = 20;
 const TEXT: f32 = 12.;
 /// Text inset from the menu's left edge, and the icon's.
 const TEXT_X: f32 = 36.;
@@ -196,6 +199,9 @@ pub struct OsMenu {
     tips: std::collections::HashMap<usize, (SharedString, SharedString)>,
     /// Rows that leave the menu open when picked ([`OsMenu::item_keep_open`]).
     keep_open: std::collections::HashSet<usize>,
+    /// A native list's scroll (past [`NATIVE_ROWS`] rows), set once to show the checked row.
+    scroll: ScrollHandle,
+    revealed: bool,
     focus: FocusHandle,
     hovered: Option<usize>,
     /// The row under a pointer that hasn't moved since the menu opened is found once, on the first paint.
@@ -297,7 +303,7 @@ impl Focusable for OsMenu {
 impl OsMenu {
     pub fn build(window: &mut Window, cx: &mut App, f: impl FnOnce(Self, &mut Window, &mut Context<Self>) -> Self) -> Entity<Self> {
         bind_keys(cx);
-        cx.new(|cx| f(Self { items: Vec::new(), focus: cx.focus_handle(), hovered: None, hover_checked: false, bounds: Rc::new(Cell::new(Bounds::default())), row_tops: Default::default(), _subs: Vec::new(), parent: None, return_focus: None, flip: None, plain: false, documents: false, snippets: false, max_height: None, select: None, native: false, toolbar: false, dropdown: false, min_width: None, row_height: None, sep_margin: 0., text_inset: None, text_px: None, camera: false, on_escape: None, after_escape: None, on_delete: None, on_arrow: None, page: false, action_focus: None, ring: None, truncate: false, active_checked: false, onshape_select: false, unread: false, moved: false, tips: Default::default(), keep_open: Default::default() }, window, cx))
+        cx.new(|cx| f(Self { items: Vec::new(), focus: cx.focus_handle(), hovered: None, hover_checked: false, bounds: Rc::new(Cell::new(Bounds::default())), row_tops: Default::default(), _subs: Vec::new(), parent: None, return_focus: None, flip: None, plain: false, documents: false, snippets: false, max_height: None, select: None, native: false, toolbar: false, dropdown: false, min_width: None, row_height: None, sep_margin: 0., text_inset: None, text_px: None, camera: false, on_escape: None, after_escape: None, on_delete: None, on_arrow: None, page: false, action_focus: None, ring: None, truncate: false, active_checked: false, onshape_select: false, unread: false, moved: false, tips: Default::default(), keep_open: Default::default(), scroll: ScrollHandle::new(), revealed: false }, window, cx))
     }
 
     /// Select-list style, `width` wide (the field's width).
@@ -743,6 +749,16 @@ impl Render for OsMenu {
             (ROW_H, ICON_X, ICON, if any_icon || any_check { TEXT_X } else { 17. }, TEXT)
         };
         let row_h = self.row_height.unwrap_or(row_h);
+        // A long native list opens scrolled just far enough to show its checked row, at the bottom (Chrome; live
+        // tx199-font-pick "picked": Allerta Stencil to Open Sans, so the Text box under it is Bebas Neue's row).
+        let native_rows = if native { self.items.len() } else { 0 };
+        let native_scroll = self.scroll.clone();
+        if native_rows > NATIVE_ROWS && !std::mem::replace(&mut self.revealed, true)
+            && let Some(at) = self.items.iter().position(|i| matches!(i, OsMenuItem::Item { checked: true, .. }))
+            && at >= NATIVE_ROWS
+        {
+            native_scroll.set_offset(point(px(0.), px(-((at + 1 - NATIVE_ROWS) as f32 * row_h))));
+        }
         let text_x = self.text_inset.unwrap_or(text_x);
         let text_sz = self.text_px.unwrap_or(text_sz);
         let plain_menu = !dropdown && !snippets && select.is_none() && !self.toolbar;
@@ -1013,6 +1029,7 @@ impl Render for OsMenu {
                 (true, _) => d.child(div().id("snippet-scroll").max_h(px(671.)).overflow_y_scroll().children(rows)),
                 // The list's whole height is `h`: its border, and a dropdown's 4 px padding above and below too.
                 (false, Some((h, _))) => d.child(div().id("menu-scroll").max_h(px(h - if dropdown { 10. } else { 2. })).overflow_y_scroll().children(rows)),
+                _ if native_rows > NATIVE_ROWS => d.child(div().id("menu-scroll").max_h(px(NATIVE_ROWS as f32 * row_h)).overflow_y_scroll().track_scroll(&native_scroll).children(rows)),
                 _ => d.children(rows),
             })
             .child(canvas(move |b, _, _| bounds.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())

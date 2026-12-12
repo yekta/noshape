@@ -480,6 +480,13 @@ fn locate(t: &Value, studio: &Studio, assembly: &Option<Entity<crate::assembly_v
         {
             name = format!("dropdown:{rest}");
         }
+        // And a dropdown by its label: Hole's "Hole type" showing "Drilled" (ev1212-hole-countersink s10).
+        if noshape_app_core::ui_script::bounds_of(&name).is_none()
+            && let Some(rest) = name.strip_prefix("dropdown:")
+            && noshape_app_core::ui_script::bounds_of(&format!("field:{rest}")).is_some()
+        {
+            name = format!("field:{rest}");
+        }
         // Live's runner finds a menu row by its text's start ("Configure suppression" is the row "Configure suppression
         // with Thick", config-checkbox-suppression): the one row that starts so.
         if name.starts_with("menu:")

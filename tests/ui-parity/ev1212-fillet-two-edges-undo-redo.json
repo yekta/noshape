@@ -3,6 +3,7 @@
  "about": "Setup (account-sticky Fillet values reset): Fillet, Edge tab, Measurement Radius, Control Distance (circular), the top front edge (20,0,10), \u2713, undo. Then: Fillet, the top front edge (20,0,10) and the top back edge (20,30,10), Radius 2, \u2713; undo, redo. Live: after the setup the Fillet opens on Edge with Radius 3 mm (remembered); both edges list as 2 entities; Radius 2, \u2713 adds Fillet 1; redo is pixel-equal to the done view.",
  "area": "psui",
  "start": "block",
+ "remembered": {"fillet": {"length:Millimeter": {"radius": "3 mm"}}},
  "steps": [
   {
    "do": "click",

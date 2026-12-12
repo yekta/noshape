@@ -3,6 +3,7 @@
  "about": "Setup (account-sticky Chamfer values reset): Chamfer, Measurement Offset, Chamfer type Equal distance, the top front edge (20,0,10), \u2713, undo. Then: Chamfer, the top front edge (20,0,10), type Two distances, Distance 1 = 2, Distance 2 = 4, \u2713; undo, redo. Live: the setup leaves an empty feature list after the undo (pixel-equal to the start). The Chamfer then opens on Equal distance; Two distances shows Distance 1 = 5 mm and Distance 2 = 5 mm (account-remembered), typed to 2 and 4; \u2713 adds Chamfer 1; undo is pixel-equal to the setup view, redo to the chamfered one.",
  "area": "psui",
  "start": "block",
+ "remembered": {"chamfer": {"": {"chamferType": "TWO_OFFSETS"}}},
  "steps": [
   {
    "do": "click",

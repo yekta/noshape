@@ -106,17 +106,20 @@ impl PartStudioView {
         let st = Rc::new(RefCell::new(Settings { dwg: false, version: DEFAULT_DXF, scope: 0, workspace_units: true, units: workspace, options: 0, checks }));
         let view = cx.entity();
         self.ui.cad_export_file = Some(file.downgrade());
-        let file_focus = file.clone();
-        // A checkbox clicked takes the keyboard from the File name, to the modal (live2 fields-exp377-face-dxf-3 s5).
+        // The modal itself has the keyboard on opening, and a checkbox clicked takes it back from the File name (live2
+        // fields-exp377-face-dxf-3 s3, s5).
         let body_focus = cx.focus_handle();
+        let open_focus = body_focus.clone();
         window.open_dialog(cx, move |dialog, _, cx| {
             let s = st.borrow().clone();
             let select = |id: &'static str, label: &'static str, opts: Vec<String>, cur: usize, set: fn(&mut Settings, usize)| {
                 let st = st.clone();
-                div().mt(px(4.)).child(crate::os_ui::field_label(label)).child(div().mt(px(5.)).child(crate::os_ui::select_field(id, opts, cur, move |i, w, _| {
+                // Live's runner finds each select by its label (fields-exp377-face-dxf-3 s9, s11, s19).
+                let field = crate::os_ui::select_field(id, opts, cur, move |i, w, _| {
                     set(&mut st.borrow_mut(), i);
                     w.refresh();
-                })))
+                });
+                div().mt(px(4.)).child(crate::os_ui::field_label(label)).child(crate::ui_script::mark(div().relative().mt(px(5.)).child(field), || format!("field:{label}")))
             };
             let check = |k: usize, on: bool, set: fn(&mut Settings, bool)| {
                 let (st, keys) = (st.clone(), body_focus.clone());
@@ -131,7 +134,8 @@ impl PartStudioView {
                 .track_focus(&body_focus)
                 .gap(px(0.))
                 .child(h_flex().gap(px(4.)).items_end().child(crate::os_ui::field_label("File name")).child(crate::part_studio_hooks::export_rules_link("fx-rules")))
-                .child(div().mt(px(2.)).child(Input::new(&file).h(px(34.)).text_size(px(14.))))
+                // Live's runner names the File name by its label row, the rules link's text with it (s7).
+                .child(crate::ui_script::mark(div().relative().mt(px(2.)).child(Input::new(&file).h(px(34.)).text_size(px(14.))), || "field:File name View export rules".into()))
                 .child(select("fx-format", "Format", strs(&FORMATS), s.dwg as usize, |s, i| {
                     s.dwg = i == 1;
                     s.version = if s.dwg { DEFAULT_DWG } else { DEFAULT_DXF };
@@ -161,7 +165,7 @@ impl PartStudioView {
                     .when(s.workspace_units, |d| d.child(div().absolute().inset_0().rounded(px(4.)).bg(gpui_kit::rgba(0x00000011)).occlude()))
             };
             body = body
-                .child(div().mt(px(4.)).child(crate::os_ui::field_label("Units")).child(div().mt(px(7.)).child(units_check)).child(units_select))
+                .child(div().mt(px(4.)).child(crate::os_ui::field_label("Units")).child(div().mt(px(7.)).child(units_check)).child(crate::ui_script::mark(units_select, || "field:Units".into())))
                 .child(select("fx-options", "Options", strs(&OPTIONS), s.options, |s, i| s.options = i));
             let setters: [fn(&mut Settings, bool); 8] = [|s, v| s.checks[0] = v, |s, v| s.checks[1] = v, |s, v| s.checks[2] = v, |s, v| s.checks[3] = v, |s, v| s.checks[4] = v, |s, v| s.checks[5] = v, |s, v| s.checks[6] = v, |s, v| s.checks[7] = v];
             // A sketch or face has the first two (live sketch-row-menu-export-dxf).
@@ -197,13 +201,8 @@ impl PartStudioView {
                     true
                 })
         });
-        // Live: the File name has the keyboard, its text selected.
-        window.defer(cx, move |window, cx| {
-            file_focus.update(cx, |f, cx| {
-                f.focus(window, cx);
-                f.select_all(window, cx);
-            })
-        });
+        // Live (fields-exp377-face-dxf-3 s3): the modal has the keyboard, not the File name.
+        window.defer(cx, move |window, cx| window.focus(&open_focus, cx));
     }
 
     /// Write what the modal exports, as it set it.

@@ -3,6 +3,7 @@
  "about": "Setup (account-sticky Fillet values reset): Fillet, Edge tab, Measurement Radius, Control Distance (circular), the top front edge (20,0,10), \u2713, undo. Then: Fillet, the top front edge (20,0,10), Radius 3, Control Conic, \u2713; undo, redo. Live: the setup's Fillet opens on the Edge tab, Radius, Control Distance; the seed's Fillet opens with Radius 4 mm (remembered), typed to 3 mm; switching Control to Conic replaces it with the conic's own Radius 5 mm and Rho 0.5 (the typed 3 mm is not kept); \u2713 adds Fillet 1; undo and redo are pixel-equal to the setup and done views.",
  "area": "psui",
  "start": "block",
+ "remembered": {"fillet": {"length:Millimeter": {"radius": "4 mm"}}},
  "steps": [
   {
    "do": "click",
