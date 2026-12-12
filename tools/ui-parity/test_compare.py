@@ -242,3 +242,11 @@ _l = {"steps": [{"step": 1, "do": _cb, "via": "already ticked: no click", "state
 assert run.compare(_l, {"steps": [{"step": 1, "state": {"tooltip": None}}]})[2] is None
 _l["steps"][0].pop("via")
 assert run.compare(_l, {"steps": [{"step": 1, "state": {"tooltip": None}}]})[2] is not None
+
+# A folder's Collapse hovered: live's menu stays (no submenu), ours' shows the submenu: accepted; another menu's isn't.
+_fm = {"kind": "context-menu", "rows": ["Rename", "Collapse", "Delete", "Unpack folder"], "highlighted": None, "disabled": []}
+_sub = {"kind": "context-menu", "rows": ["Collapse selected", "Collapse all"], "highlighted": None, "disabled": []}
+_l = {"steps": [{"step": 1, "do": {"do": "hover", "on": {"menu": "Collapse"}, "ms": 600}, "state": {"list": _fm}}]}
+assert run.compare(_l, {"steps": [{"step": 1, "state": {"list": _sub}}]})[2] is None
+_l["steps"][0]["state"]["list"] = {**_fm, "rows": ["Suppress", "Collapse", "Delete"]}
+assert run.compare(_l, {"steps": [{"step": 1, "state": {"list": _sub}}]})[2] is not None

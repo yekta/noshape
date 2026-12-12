@@ -791,6 +791,8 @@ may fit where live's had to move under the still pointer: its highlighted row is
 
 A checkbox step live's runner made no mouse call for (`"via": "already ticked: no click"`, its pointer left where it was)
 doesn't compare the tooltip: one read there is Chrome's hover under the resting pointer (df144-presel s13, lead 12-12).
+A folder's Collapse or Expand hovered opens no submenu in live (FOLDER-SUBMENU); ours' OS menu opens it: a hover there
+accepts ours' submenu rows for live's folder menu (folder-menu-collapse-*, lead 12-12).
 
 Focus (lead 11-08): a `focus` with no text field ("none", or "other" on a button, a row, a menu, or "field" on a
 feature dialog's button or link, or a checkbox: live's Chrome focuses a clicked button, ours' buttons take no focus)

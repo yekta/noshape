@@ -2449,6 +2449,12 @@ def compare(live, ours, whole_document=True):
             b["tooltip"] = pick
         if name in no_click:
             b["tooltip"] = a.get("tooltip")
+        # A folder's Collapse / Expand hovered: live's opens no submenu, its menu stays (live2 FOLDER-SUBMENU, 600 and
+        # 1500 ms shots alike); ours' OS menu opens the submenu on hover: accepted (lead 12-12, folder-menu-collapse-*).
+        hovered = ((step or {}).get("on") or {}).get("menu") if isinstance(step, dict) and step.get("do") == "hover" else None
+        la, lb = a.get("list"), b.get("list")
+        if hovered in ("Collapse", "Expand") and isinstance(la, dict) and isinstance(lb, dict) and "Unpack folder" in (la.get("rows") or []) and lb.get("rows") == [f"{hovered} selected", f"{hovered} all"]:
+            b["list"] = la
         # A left panel live's account left open in the document (Where used from the start, hist25-ver-create-restore):
         # ours opens none; not compared until live's panel changes.
         da, db = a.get("document"), b.get("document")
