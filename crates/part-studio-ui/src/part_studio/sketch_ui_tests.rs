@@ -16656,3 +16656,53 @@ fn select_from_the_context_menu_gives_the_field_the_keyboard(cx: &mut TestAppCon
     let f = focus(cx);
     assert_eq!((f["kind"].as_str(), f["label"].as_str()), (Some("field"), Some("Entities to fillet")), "{f}");
 }
+
+/// Live ev1211-offset-side-dim-edit s18: in the iso view a corner rectangle's top offset 5 mm into it (its gap ~10 px on
+/// screen), Enter, Escape; a double-click at (24.8, 27.5), 5 px outside the top edge, opens the offset's value box.
+#[gpui::test]
+fn an_offsets_dimension_in_a_narrow_iso_gap_opens_on_a_double_click_outside_the_edge(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "offset-side-dim-edit", Tool::Select);
+    cx.update_window(window, |_, _, cx| view.update(cx, |v, cx| {
+        v.with_sketch(cx, |_, d| { d.sketch.corner_rectangle(DVec2::new(4.998e-3, 5.1114e-3), DVec2::new(45.0075e-3, 25.0312e-3)); }).unwrap();
+        v.viewport.update(cx, |vp, cx| {
+            vp.camera.rotation = noshape_render::Camera::look_rotation(glam::DVec3::new(-0.433013, 0.75, -0.5), glam::DVec3::new(-0.25, 0.433013, 0.866025));
+            vp.camera.target = glam::DVec3::ZERO;
+            vp.camera.projection = noshape_render::Projection::Orthographic;
+            vp.camera.distance = 0.275365e-3 * vp.size().y / (2.0 * (vp.camera.fov_y * 0.5).tan());
+            vp.request_frame(cx);
+        });
+        v.set_tool(Tool::Offset, cx);
+    })).unwrap();
+    draw(cx, window);
+    let at = |cx: &mut TestAppContext, x: f64, y: f64| { let p = on_screen(cx, &view, DVec2::new(x * 1e-3, y * 1e-3)); (p.x, p.y) };
+    let send = |cx: &mut TestAppContext, ev: ViewportEvent| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| { let vp = v.viewport.clone(); v.on_viewport_event(&vp, &ev, w, cx); })).unwrap();
+        draw(cx, window);
+    };
+    let top = at(cx, 25.0, 25.0);
+    click(cx, window, &view, top);
+    let out = at(cx, 25.0, 29.0);
+    send(cx, ViewportEvent::PointerMove { position: DVec2::new(out.0, out.1), modifiers: Modifiers::default() });
+    keys(cx, window, &["enter"]);
+    draw(cx, window);
+    keys(cx, window, &["escape"]);
+    draw(cx, window);
+    let label = cx.update(|cx| view.read(cx).dimension_label_at("5", cx));
+    let target = at(cx, 24.8, 27.5);
+    // As a person's pointer: window events, so the label takes them.
+    let origin = cx.update(|cx| view.read(cx).viewport.read(cx).origin());
+    let position = gpui_kit::point(origin.x + px(target.0 as f32), origin.y + px(target.1 as f32));
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(position, None, Modifiers::default());
+    draw(cx, window);
+    let button = gpui_kit::MouseButton::Left;
+    for click_count in [1, 2] {
+        cx.update_window(window, |_, w, cx| {
+            w.dispatch_event(gpui_kit::PlatformInput::MouseDown(gpui_kit::MouseDownEvent { button, position, modifiers: Modifiers::default(), click_count, first_mouse: false }), cx);
+            w.dispatch_event(gpui_kit::PlatformInput::MouseUp(gpui_kit::MouseUpEvent { button, position, modifiers: Modifiers::default(), click_count }), cx);
+        })
+        .unwrap();
+        draw(cx, window);
+    }
+    let f = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)["focus"].clone()).unwrap();
+    assert_eq!(f["text"].as_str(), Some("5 mm"), "focus {f}; the label at {label:?}, the double-click at {target:?}");
+}

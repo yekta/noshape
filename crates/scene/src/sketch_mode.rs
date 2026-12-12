@@ -4475,7 +4475,9 @@ impl SketchEditor {
         if self.screen_len(dir * self.offset_distance) > OFFSET_LABEL_HIDDEN_PX {
             return None;
         }
-        let into_gap = if self.offset_distance >= self.world_per_px * OFFSET_LABEL_IN_GAP_PX { 0.5 } else { 0.0 };
+        // The gap as drawn (ev1211-offset-side-dim-edit, iso: 5 mm is 18 px on the plane but 10 px across on screen, and
+        // the label sits on the picked curve).
+        let into_gap = if self.screen_len(dir * self.offset_distance) >= OFFSET_LABEL_IN_GAP_PX { 0.5 } else { 0.0 };
         Some((mid + dir * self.offset_distance * into_gap, self.offset_distance))
     }
 
@@ -4492,6 +4494,9 @@ impl SketchEditor {
     /// Create the pending offset (Enter / click in space); the tool ends with it.
     pub fn commit_offset(&mut self, data: &mut SketchData) -> EditOutcome {
         let d = self.offset_signed();
+        // Its distance's label stays where the preview showed it (live ev1211-offset-side-dim-edit s18: in a narrow gap
+        // on screen, on the picked curve, where a double-click 5 px outside the edge opens it).
+        let label = self.offset_value_label(&data.sketch).map(|(at, _)| at);
         let Some(ids) = self.offset_pending.take() else { return EditOutcome::none() };
         self.selection.retain(|e| !ids.contains(e));
         match data.sketch.offset(&ids, d) {
@@ -4503,6 +4508,9 @@ impl SketchEditor {
                 // distance's value box, the value pre-selected.
                 let dist = r.constraints_added.iter().copied().find(|c| matches!(data.sketch.constraint(*c).map(|c| &c.kind), Some(ConstraintKind::Distance { .. })));
                 if let Some(cid) = dist {
+                    if let Some(at) = label {
+                        data.dimension_labels.insert(cid.0, [at.x, at.y]);
+                    }
                     self.open_value_box(data, cid);
                 }
                 EditOutcome::changed()
