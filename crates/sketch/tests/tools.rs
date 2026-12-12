@@ -606,6 +606,48 @@ fn a_spline_offset_is_lives_many_pole_copy() {
     assert!(end.distance(mm(60.0296, 0.0)) < 1e-9, "the source unmoved: {end}");
 }
 
+/// Live om190-offset-ellipse / -offset-spline: an ellipse's or a spline's copy gets one OFFSET and a DISTANCE 5 mm,
+/// which holds the copy at that offset: a new value moves it, and it follows its source.
+#[test]
+fn a_spline_or_ellipse_offset_keeps_an_editable_distance() {
+    let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+    // The copy's distance from its source, least and most, over its length.
+    let gap = |sk: &Sketch, src: EntityId, copy: EntityId| {
+        let (sc, cc) = (sk.curve(src).unwrap(), sk.curve(copy).unwrap());
+        let (u0, u1) = cc.domain();
+        (0..=200).map(|i| sc.closest(cc.point(u0 + (u1 - u0) * i as f64 / 200.0)).2).fold((f64::MAX, 0.0f64), |(lo, hi), d| (lo.min(d), hi.max(d)))
+    };
+    for ellipse in [true, false] {
+        let mut sk = Sketch::new();
+        let s = if ellipse { sk.add_ellipse(mm(20.1017, 15.0074), mm(15.1451, 0.0), 7.1595e-3) } else { sk.add_fit_spline(&[mm(0.0, 0.0), mm(30.0148, 20.2393), mm(60.0296, 0.0)]).unwrap() };
+        let res = sk.offset(&[s], -0.005).unwrap();
+        let copy = res.created.iter().copied().find(|e| matches!(sk.kind(*e), Some(EntityKind::BSpline | EntityKind::FitSpline))).expect("a spline copy");
+        let kinds: Vec<_> = res.constraints_added.iter().map(|c| sk.constraint(*c).unwrap().kind.clone()).collect();
+        assert!(matches!(kinds[..], [ConstraintKind::OffsetPair { .. }, ConstraintKind::Distance { value, .. }] if close(value, 0.005, 1e-12)), "{kinds:?}");
+        let dist = res.constraints_added[1];
+        assert!(close(sk.measure(dist).unwrap(), 0.005, 2e-5), "{:?}", sk.measure(dist));
+        let at = |sk: &Sketch| (0..=8).map(|i| sk.curve(s).unwrap().point(i as f64 / 8.0)).collect::<Vec<_>>();
+        let before = at(&sk);
+        assert!(sk.solve().is_solved());
+        // The source stays as it was (live: the ellipse's axes, the spline's ends to 1e-4 mm).
+        assert!(before.iter().zip(at(&sk)).all(|(a, b)| a.distance(b) < 1e-10), "ellipse {ellipse}: the source moved");
+        let (lo, hi) = gap(&sk, s, copy);
+        assert!(close(lo, 0.005, 5e-5) && close(hi, 0.005, 5e-5), "ellipse {ellipse}: {lo} {hi}");
+        sk.set_dimension_value(dist, 0.008).unwrap();
+        assert!(sk.solve().is_solved());
+        let (lo, hi) = gap(&sk, s, copy);
+        assert!(close(lo, 0.008, 5e-5) && close(hi, 0.008, 5e-5), "ellipse {ellipse} at 8: {lo} {hi}");
+        let moved = if ellipse { sk.entity(s).and_then(|e| e.center()).unwrap() } else {
+            let Some(Geometry::FitSpline { points, .. }) = sk.entity(s).map(|e| e.geometry.clone()) else { panic!() };
+            points[1]
+        };
+        sk.set_point(moved, sk.point(moved).unwrap() + mm(3.0, 2.0)).unwrap();
+        assert!(sk.solve().is_solved());
+        let (lo, hi) = gap(&sk, s, copy);
+        assert!(close(lo, 0.008, 5e-5) && close(hi, 0.008, 5e-5), "ellipse {ellipse} moved: {lo} {hi}");
+    }
+}
+
 #[test]
 fn fit_splines_are_centripetal_and_closed_ones_periodic() {
     let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);

@@ -244,9 +244,39 @@ pub(crate) enum EqKind {
     FlowNum { a: FlowSide, b: FlowSide, g3: bool, scale: f64 },
     /// A spline's offset (live's slot on a spline: its sides): component `comp` (x, y, or along the master's tangent)
     /// of copy(u) - (master(t) + side·r·n(t)), n the master's left normal, u and t fractions of the curves' domains (a
-    /// fit spline's domain follows its points); inputs r (a circle's radius, or an arc's centre and start when
-    /// `arc_rad`), the master's inputs, then the copy's (numeric gradient).
-    OffsetNum { comp: u8, master: SplineArg, copy: SplineArg, u: f64, t: f64, side: f64, arc_rad: bool },
+    /// fit spline's domain follows its points); inputs r as `rad` says (a circle's radius, an arc's centre and start,
+    /// or none for a dimension's value), the master's inputs, then the copy's (numeric gradient).
+    OffsetNum { comp: u8, master: SplineArg, copy: SplineArg, u: f64, t: f64, side: f64, rad: OffsetRad },
+}
+
+/// Where an [`EqKind::OffsetNum`]'s distance comes from.
+#[derive(Clone, Copy, Debug)]
+pub(crate) enum OffsetRad {
+    /// A circle's radius: one input.
+    Param,
+    /// An arc's radius: its centre and start, four inputs.
+    Arc,
+    /// A distance dimension's value: no input (the Offset tool's DISTANCE on a spline or ellipse copy).
+    Value(f64),
+}
+
+impl OffsetRad {
+    /// The distance and the inputs after it.
+    fn split(self, x: &[f64]) -> (f64, &[f64]) {
+        match self {
+            OffsetRad::Param => (x[0], &x[1..]),
+            OffsetRad::Arc => (glam::DVec2::new(x[2] - x[0], x[3] - x[1]).length(), &x[4..]),
+            OffsetRad::Value(v) => (v, x),
+        }
+    }
+
+    fn arity(self) -> usize {
+        match self {
+            OffsetRad::Param => 1,
+            OffsetRad::Arc => 4,
+            OffsetRad::Value(_) => 0,
+        }
+    }
 }
 
 /// A spline rebuilt from its inputs: a control-point curve's points, or a fit spline's points then its handles.
@@ -254,6 +284,10 @@ pub(crate) enum EqKind {
 pub(crate) enum SplineArg {
     Ctrl(Arc<Nurbs>),
     Fit { n: usize, ends: FitEnds },
+    /// An ellipse (an offset's master only): its centre, major axis and minor radius, as [`ellipse_eval`].
+    Ellipse,
+    /// A fit spline's point (an offset's copy only): the spline passes through it.
+    Point,
 }
 
 impl SplineArg {
@@ -261,7 +295,26 @@ impl SplineArg {
         match self {
             SplineArg::Ctrl(t) => 2 * t.ctrl.len(),
             SplineArg::Fit { n, ends } => 2 * n + ends.extra(),
+            SplineArg::Ellipse => 5,
+            SplineArg::Point => 2,
         }
+    }
+
+    /// The point and first derivative at fraction `f` of the domain.
+    fn eval(&self, x: &[f64], f: f64) -> Option<(glam::DVec2, glam::DVec2)> {
+        let f = f.clamp(0.0, 1.0);
+        match self {
+            SplineArg::Ellipse => {
+                let (p, d) = ellipse_eval(x, std::f64::consts::TAU * f);
+                return Some((glam::DVec2::new(p.x, p.y), glam::DVec2::new(d.x, d.y)));
+            }
+            SplineArg::Point => return Some((glam::DVec2::new(x[0], x[1]), glam::DVec2::ZERO)),
+            _ => {}
+        }
+        let c = self.curve(x)?;
+        let (a, b) = c.domain();
+        let [p, d1, _] = c.eval_ders(a + (b - a) * f);
+        Some((p, d1))
     }
 
     fn curve(&self, x: &[f64]) -> Option<Nurbs> {
@@ -274,6 +327,7 @@ impl SplineArg {
                 Some(c)
             }
             SplineArg::Fit { n, ends } => fit_curve(x, *n, *ends),
+            SplineArg::Ellipse | SplineArg::Point => None,
         }
     }
 }
@@ -393,25 +447,20 @@ impl Sketch {
 }
 
 fn offset_num(kind: &EqKind, x: &[f64]) -> f64 {
-    let EqKind::OffsetNum { comp, master, copy, u, t, side, arc_rad } = kind else { return 0.0 };
-    let (comp, u, t, side, arc_rad) = (*comp, *u, *t, *side, *arc_rad);
-    let (r, x) = if arc_rad { (glam::DVec2::new(x[2] - x[0], x[3] - x[1]).length(), &x[4..]) } else { (x[0], &x[1..]) };
+    let EqKind::OffsetNum { comp, master, copy, u, t, side, rad } = kind else { return 0.0 };
+    let (comp, u, t, side) = (*comp, *u, *t, *side);
+    let (r, x) = rad.split(x);
     let nm = master.arity();
-    let (Some(m), Some(c)) = (master.curve(&x[..nm]), copy.curve(&x[nm..])) else { return 0.0 };
-    let at = |c: &Nurbs, f: f64| {
-        let (a, b) = c.domain();
-        a + (b - a) * f.clamp(0.0, 1.0)
-    };
-    let [p, d1, _] = m.eval_ders(at(&m, t));
+    let (Some((p, d1)), Some((at, _))) = (master.eval(&x[..nm], t), copy.eval(&x[nm..], u)) else { return 0.0 };
     let dir = d1.normalize_or_zero();
-    let q = c.point(at(&c, u)) - (p + dir.perp() * (side * r));
+    let q = at - (p + dir.perp() * (side * r));
     [q.x, q.y, q.dot(dir)][comp as usize]
 }
 
 /// `offset_num` with its gradient: numeric in the radius and the master, exact in a polynomial copy's poles (the
 /// copy's point is linear in them, and only a span's four poles move it). None for a rational or fit copy.
 fn offset_num_grad(kind: &EqKind, x: &[f64], g: &mut [f64]) -> Option<f64> {
-    let EqKind::OffsetNum { comp, master, copy: SplineArg::Ctrl(tpl), u, t, arc_rad, .. } = kind else { return None };
+    let EqKind::OffsetNum { comp, master, copy: SplineArg::Ctrl(tpl), u, t, rad, .. } = kind else { return None };
     if tpl.weights.is_some() || tpl.degree != 3 {
         return None;
     }
@@ -429,10 +478,8 @@ fn offset_num_grad(kind: &EqKind, x: &[f64], g: &mut [f64]) -> Option<f64> {
         g[i] = (fp - fm) / (2.0 * h);
     }
     g[k..].iter_mut().for_each(|v| *v = 0.0);
-    let (r_len, nm) = (if *arc_rad { 4 } else { 1 }, master.arity());
-    let m = master.curve(&x[r_len..r_len + nm])?;
-    let (ma, mb) = m.domain();
-    let dir = m.eval_ders(ma + (mb - ma) * t.clamp(0.0, 1.0))[1].normalize_or_zero();
+    let (r_len, nm) = (rad.arity(), master.arity());
+    let dir = master.eval(&x[r_len..r_len + nm], *t)?.1.normalize_or_zero();
     let (a, b) = tpl.domain();
     let uu = a + (b - a) * u.clamp(0.0, 1.0);
     let span = tpl.find_span(uu);
@@ -1764,7 +1811,25 @@ impl<'a, L: Lookup> Builder<'a, L> {
     /// follow the master's offset points at the same parameter `by_param`, else as far along the offset;
     /// next to its ends only along it, the end directions being the slot caps' tangency.
     fn spline_offset(&mut self, d: Rad, reference: EntityId, curve: EntityId, master: EntityId, side: f64, by_param: bool) -> R {
+        let (rad, kind): (SmallVec<[u32; 4]>, OffsetRad) = match d {
+            Rad::Param(r) => (SmallVec::from_slice(&[r]), OffsetRad::Param),
+            Rad::Dist(c, s) => (SmallVec::from_slice(&[c[0], c[1], s[0], s[1]]), OffsetRad::Arc),
+        };
+        let r = match self.sk.curve(reference) {
+            Some(crate::Curve2::Arc { radius, .. } | crate::Curve2::Circle { radius, .. }) => radius,
+            _ => return Err(format!("{reference} is not a circle or arc")),
+        };
+        self.offset_eqs((&rad, kind, r), curve, master, side, by_param, true)
+    }
+
+    /// The equations holding spline `curve` at distance `r` (its inputs `rad` as `kind`) on `side` of `master`, a
+    /// spline or an ellipse. With `caps` (a slot's side) the points next to an open copy's ends are held only along
+    /// it, the end directions being the caps' tangency; a closed copy's last parameter is its first.
+    fn offset_eqs(&mut self, (rad, kind, r): (&[u32], OffsetRad, f64), curve: EntityId, master: EntityId, side: f64, by_param: bool, caps: bool) -> R {
         let arg = |b: &Self, id: EntityId| -> Result<(SplineArg, SmallVec<[u32; 8]>), String> {
+            if matches!(b.kind(id)?, EntityKind::Ellipse) {
+                return Ok((SplineArg::Ellipse, SmallVec::from_slice(&b.ell(id)?)));
+            }
             let pts = b.spline_points(id)?;
             let mut inp: SmallVec<[u32; 8]> = SmallVec::new();
             for p in &pts {
@@ -1781,28 +1846,53 @@ impl<'a, L: Lookup> Builder<'a, L> {
         };
         let ((ma, mi), (ca, ci)) = (arg(self, master)?, arg(self, curve)?);
         let (Some(mc), Some(cc)) = (self.sk.curve(master), self.sk.curve(curve)) else { return Err(format!("{curve} has no curve")) };
-        let (rad, arc_rad): (SmallVec<[u32; 4]>, bool) = match d {
-            Rad::Param(r) => (SmallVec::from_slice(&[r]), false),
-            Rad::Dist(c, s) => (SmallVec::from_slice(&[c[0], c[1], s[0], s[1]]), true),
-        };
         let inputs: SmallVec<[u32; 8]> = rad.iter().chain(&mi).chain(&ci).copied().collect();
         let (u0, u1) = cc.domain();
-        let params: Vec<f64> = match &ca {
+        let closed = cc.is_closed();
+        let mut params: Vec<f64> = match &ca {
             SplineArg::Ctrl(n) if n.degree > 0 => greville(n),
             _ => {
                 let m = (ca.arity() / 2).max(2);
                 (0..m).map(|i| u0 + (u1 - u0) * i as f64 / (m - 1) as f64).collect()
             }
         };
+        if closed {
+            params.pop();
+        }
         let m = params.len();
-        let r = match self.sk.curve(reference) {
-            Some(crate::Curve2::Arc { radius, .. } | crate::Curve2::Circle { radius, .. }) => radius,
-            _ => return Err(format!("{reference} is not a circle or arc")),
-        };
-        for (i, (u, t)) in offset_pairs(&mc, &cc, &params, side, r, by_param).into_iter().enumerate() {
-            let comps: &[u8] = if m > 3 && (i == 1 || i == m - 2) { &[2] } else { &[0, 1] };
-            for &comp in comps {
-                self.push(EqKind::OffsetNum { comp, master: ma.clone(), copy: ca.clone(), u, t, side, arc_rad }, inputs.clone());
+        if caps {
+            for (i, (u, t)) in offset_pairs(&mc, &cc, &params, side, r, by_param).into_iter().enumerate() {
+                let comps: &[u8] = if !closed && m > 3 && (i == 1 || i == m - 2) { &[2] } else { &[0, 1] };
+                for &comp in comps {
+                    self.push(EqKind::OffsetNum { comp, master: ma.clone(), copy: ca.clone(), u, t, side, rad: kind }, inputs.clone());
+                }
+            }
+            return Ok(());
+        }
+        // The Offset tool's copy: each of its points held off the master where it stands now, at its foot there (the
+        // copy on the offset is solved as it is, the source unmoved; live om190-offset-spline / -ellipse).
+        let (t0, t1) = mc.domain();
+        let foot = |q: glam::DVec2| (mc.closest(q).0 - t0) / (t1 - t0);
+        // A fit copy (an ellipse's offset) holds its points: numeric gradients through the spline's fit would cost
+        // its points cubed (95 points: 75 s a solve).
+        if let SplineArg::Fit { .. } = ca {
+            let mut pts = self.spline_points(curve)?;
+            if closed {
+                pts.pop();
+            }
+            for q in pts {
+                let t = foot(self.sk.point(q).ok_or_else(|| format!("{q} is not a point"))?);
+                let inputs: SmallVec<[u32; 8]> = rad.iter().chain(&mi).chain(&self.lk.point(q)).copied().collect();
+                for comp in 0..2u8 {
+                    self.push(EqKind::OffsetNum { comp, master: ma.clone(), copy: SplineArg::Point, u: 0.0, t, side, rad: kind }, inputs.clone());
+                }
+            }
+            return Ok(());
+        }
+        for u in params {
+            let t = foot(cc.point(u));
+            for comp in 0..2u8 {
+                self.push(EqKind::OffsetNum { comp, master: ma.clone(), copy: ca.clone(), u: (u - u0) / (u1 - u0), t, side, rad: kind }, inputs.clone());
             }
         }
         Ok(())
@@ -1977,6 +2067,9 @@ impl<'a, L: Lookup> Builder<'a, L> {
     }
 
     fn distance(&mut self, a: EntityId, b: EntityId, v: f64, mode: DistanceMode, c: &Constraint) -> R {
+        if let Some((source, copy, side)) = self.sk.spline_offset_pair(a, b) {
+            return self.offset_eqs((&[], OffsetRad::Value(v), v), copy, source, side, false, false);
+        }
         let (ka, kb) = (self.kind(a)?, self.kind(b)?);
         let (a, b, ka, kb) = if dist_rank(ka) <= dist_rank(kb) { (a, b, ka, kb) } else { (b, a, kb, ka) };
         let h = &c.hints;

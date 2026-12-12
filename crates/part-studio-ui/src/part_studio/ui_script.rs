@@ -840,16 +840,19 @@ impl PartStudioView {
                 continue;
             }
             constraints.push("PROJECTED".into());
+            // Only ends still on the model's vertices: a fillet's trimmed ends are its own (live us189-fillet-corner:
+            // 8 PROJECTED after a fillet at a used rectangle's corner, as before it).
             if let Some((a, b)) = e.endpoints().filter(|(a, b)| a != b) {
-                used_ends.extend([a, b]);
+                used_ends.extend([a, b].into_iter().filter(|p| sk.entity(*p).is_some_and(|q| q.external)));
             }
         }
         let joined = sk.constraints().filter(|c| matches!(c.kind, K::Coincident { a, b } if used_ends.contains(&a) && used_ends.contains(&b))).count();
         constraints.extend(std::iter::repeat_n("PROJECTED".to_string(), used_ends.len().saturating_sub(joined)));
         // Live's model holds an open spline's, Bezier's or conic's ends as points of their own, each Coincident with
         // it, and a Bezier's degree as a constraint (sketch-spline-menu-confirm, sketch-tool-bezier, sketch-tool-conic).
-        // A slot's offset side ends on its caps' points (sketch-slot-on-spline: 9 COINCIDENT).
-        let slot_sides: std::collections::HashSet<_> = sk.constraints().filter_map(|c| match c.kind { K::Offset { curve, .. } => Some(curve), _ => None }).collect();
+        // A slot's offset side ends on its caps' points (sketch-slot-on-spline: 9 COINCIDENT); an Offset tool's spline
+        // copy has no end points of its own (om190-offset-spline: the source's 3 COINCIDENT only).
+        let slot_sides: std::collections::HashSet<_> = sk.constraints().filter_map(|c| match c.kind { K::Offset { curve, .. } | K::OffsetPair { copy: curve, .. } => Some(curve), _ => None }).collect();
         for e in sk.entities().filter(|e| !e.external && e.handle_of.is_none() && matches!(e.kind(), EntityKind::BSpline | EntityKind::FitSpline | EntityKind::Conic)) {
             if e.endpoints().is_some_and(|(a, b)| a != b) && !slot_sides.contains(&e.id) {
                 constraints.extend(["COINCIDENT".to_string(), "COINCIDENT".to_string()]);

@@ -550,6 +550,28 @@ impl Sketch {
         self.entity(id).map(|e| e.kind())
     }
 
+    /// A spline or ellipse and its spline copy the Offset tool linked (an OFFSET on the pair alone), as (source, copy,
+    /// side): the copy on the source's left (+1) or right (-1). Their DISTANCE holds the copy at that offset (live
+    /// om190-offset-ellipse / -spline: OFFSET and LINEAR 5 on the copy).
+    pub fn spline_offset_pair(&self, a: EntityId, b: EntityId) -> Option<(EntityId, EntityId, f64)> {
+        let (source, copy) = self.constraints().find_map(|c| match c.kind {
+            ConstraintKind::OffsetPair { source, copy, master_source, master_copy, .. }
+                if (source, copy) == (master_source, master_copy) && ((source, copy) == (a, b) || (source, copy) == (b, a)) =>
+            {
+                Some((source, copy))
+            }
+            _ => None,
+        })?;
+        if !matches!(self.kind_of(source)?, EntityKind::BSpline | EntityKind::FitSpline | EntityKind::Ellipse) || !matches!(self.kind_of(copy)?, EntityKind::BSpline | EntityKind::FitSpline) {
+            return None;
+        }
+        let (sc, cc) = (self.curve(source)?, self.curve(copy)?);
+        let (u0, u1) = cc.domain();
+        let q = cc.point(0.5 * (u0 + u1));
+        let (t, p, _) = sc.closest(q);
+        Some((source, copy, if (q - p).dot(sc.tangent(t).perp()) >= 0.0 { 1.0 } else { -1.0 }))
+    }
+
     /// Radius of a circle/arc.
     pub(crate) fn radius_of(&self, id: EntityId) -> Option<f64> {
         match self.curve(id)? {
@@ -845,6 +867,12 @@ impl Sketch {
                             DistanceMode::Minimum => (d - r).abs(),
                             DistanceMode::Maximum | DistanceMode::NearFar => d + r,
                         })
+                    }
+                    (2, 2) if self.spline_offset_pair(a, b).is_some() => {
+                        let (source, copy, _) = self.spline_offset_pair(a, b)?;
+                        let (sc, cc) = (self.curve(source)?, self.curve(copy)?);
+                        let (u0, u1) = cc.domain();
+                        Some(sc.closest(cc.point(0.5 * (u0 + u1))).2)
                     }
                     (2, 2) => {
                         let d = (self.center_pos(a)? - self.center_pos(b)?).length();

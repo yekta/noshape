@@ -1397,6 +1397,8 @@ impl Sketch {
                         ids.push(ids[0]);
                         let nid = self.add_entity(Geometry::FitSpline { points: ids, handles: None }, false, false)?;
                         res.created.push(nid);
+                        // Live om190-offset-ellipse: the spline copy gets OFFSET and DISTANCE too.
+                        self.link_spline_offset(res, id, nid, d);
                     }
                 }
                 return Ok(());
@@ -1637,6 +1639,11 @@ impl Sketch {
         // other one an OFFSET constraint tied to that pair (a lone pair, one
         // OFFSET on itself), so the copy follows its source and the distance
         // stays editable.
+        if n == 1 && matches!(offs[0].1, Off::Spline { .. } | Off::Fit { .. }) {
+            // A lone spline (live om190-offset-spline): OFFSET and DISTANCE on it and its copy.
+            self.link_spline_offset(res, offs[0].0, new_ids[0], d);
+            return Ok(());
+        }
         let linked: Vec<usize> = (0..n).filter(|&k| matches!(offs[k].1, Off::Line { .. } | Off::Arc { .. })).collect();
         if let Some(&m) = linked.first() {
             let (ms, mc) = (offs[m].0, new_ids[m]);
@@ -1656,6 +1663,13 @@ impl Sketch {
             }
         }
         Ok(())
+    }
+
+    /// A spline or ellipse and its spline copy `d` from it: one OFFSET on the pair, then their DISTANCE, which holds the
+    /// copy at that offset (the solver's spline offset needs the OFFSET to find the pair).
+    fn link_spline_offset(&mut self, res: &mut EditResult, source: EntityId, copy: EntityId, d: f64) {
+        self.add_c(res, ConstraintKind::OffsetPair { source, copy, master_source: source, master_copy: copy, side: 1.0 });
+        self.add_c(res, ConstraintKind::Distance { a: source, b: copy, value: d.abs(), mode: crate::constraints::DistanceMode::Minimum });
     }
 
     /// An offset copy already in the sketch linked to its source as the Offset tool links its copies (a translated

@@ -10713,7 +10713,18 @@ fn linear_pair(sk: &Sketch, a: EntityId, b: EntityId) -> Option<(DVec2, DVec2)> 
             let q = rep_point(sk, a)?;
             Some((q, foot(q, lb.0, lb.1)))
         }
-        _ => Some((rep_point(sk, a)?, rep_point(sk, b)?)),
+        _ => {
+            // A spline's offset copy (live om190-offset-spline): across the gap, from the copy's middle to the source.
+            if let Some((source, copy, _)) = sk.spline_offset_pair(a, b)
+                && let (Some(cs), Some(cc)) = (sk.curve(source), sk.curve(copy))
+            {
+                let (u0, u1) = cc.domain();
+                let q = cc.point(0.5 * (u0 + u1));
+                let p = cs.closest(q).1;
+                return Some(if source == a { (p, q) } else { (q, p) });
+            }
+            Some((rep_point(sk, a)?, rep_point(sk, b)?))
+        }
     }
 }
 

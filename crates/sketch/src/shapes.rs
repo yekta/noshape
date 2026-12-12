@@ -570,6 +570,10 @@ impl Sketch {
                 let (n0, n1) = (normal(a)?, normal(b)?);
                 let mut side = |sk: &mut Self, d: f64| -> Result<EntityId> {
                     let r = sk.offset(&[id], d)?;
+                    // The slot holds its sides by its own OFFSETs, not the Offset tool's OFFSET and DISTANCE.
+                    for c in &r.constraints_added {
+                        sk.remove_constraint(*c)?;
+                    }
                     out.points.extend(r.created.iter().copied().filter(|e| sk.kind(*e) == Some(EntityKind::Point)));
                     r.created.into_iter().find(|e| sk.kind(*e).is_some_and(|k| k != EntityKind::Point)).ok_or(SketchError::InvalidGeometry("slot is wider than the spline allows".into()))
                 };
