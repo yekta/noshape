@@ -6,23 +6,25 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
 
 ## FACE-SKETCH RECORDER ARTEFACTS: all 34 tilted face-sketch seeds retaken and landed 12-12 (uip/run.mjs SKZ fix); none left.
 
-## NOW (19:40 UTC 12-12) lists/gens in /root/live2-scratch/l24
-- L4 unit l24-c39-4 runs chain4 c39/l4all.txt: [probe fp1212-chamfer-next-to-fillet-error DONE, sent to psui], chamfer-tangent
-  retake (now SETUP_FILLET_R5 + Chamfer reset, compare from s59; old take rt52/*.old.json), batch 39 (c39/gen39.py, 6 seeds), then
-  kt39/chunk4 (boolean-new-edit-reedit). Then unit l24-c39s-4: import24-step-boolean-subtract retake (Targets now the Blend block
-  list click; the face click hit the cylinder; take k3 in rt52/*.k3.json). After each: an.py, px.py, notes json, put, land, tell qa.
-- PENDING probe (lead 19:39, for psui, sticky -> L4, model on c39/genpr.py which uses b29/dlgv.js, b37/tip.js (tooltip = the new
-  items in tips), b61/errdump.js, b84/ferr.js (message key)): Chamfer 1 row tooltip + key + is the Entities chip red, for
-  (a) ev1212-chamfer-edit-distance-too-large (6 mm on the r5 boss top edge; live reds the pick), (b) feat19-chamfer-distance-typed
-  at Distance 15 (field OK in live), (c) two edges picked, only one too large. Report to psui 0f783f02 (lead too).
-- L2 unit l24-c38n-2 runs c38/l2n.txt (Delete key on two rows / part / rolled-back row / sketch with dependent, Escape then Delete,
-  long and unicode names; gen c38/genl2n.py). Next: more plain L2 batches (gens c38/genl2*.py; GO/GS prefixes, PMX, MENU, REN, RB).
-- QUEUED since 17:50: 852c1f1e, 58e3d2b5, 52768a48, 9821283b, 7d5c8c84, f24e60d6, bd34d4d4, f30f6c2e, ab638cbc (plain L2);
-  563d064f batch 38; 4e52a07e kt chunk 3 + fillet-mode + hole retakes. qa told up to 4e52a07e (not ab638cbc).
-- Live facts: chamfer beside a fillet: no field red, only the dialog title has-regen-error, no banner; row tooltip "Chamfer 1 did
-  not regenerate properly: Distance of chamfer on face too large." (CHAMFER_FACE_RANGE_TOO_LARGE). Fillet R0: ✓ leaves the dialog
-  open. 'f' changes nothing with a part hidden / rolled back / all hidden. Show all parts only on a hidden part's menu. Properties
-  modal ignores Escape. Delete key on a row deletes at once. Empty feature name adds an undo step, keeps the name; duplicates allowed.
+## NOW (22:18 UTC 12-12) lists/gens in /root/live2-scratch/l24
+- L4 unit l24-c40-4 runs c40/l4b.txt (gen c40/gen40.py): the closed-loop redo is DONE and landed; chamfer edit+suppress and rollback
+  are done; bool union->subtract and subtract->union edits are done; subtract-then-suppress and intersect->union are still running.
+  When it ends: an.py/px.py, notes c40/live.json, put, land, tell qa and the lead. Next L4: a new batch 41 (everyday Part Studio +
+  Boolean; SETUP_* / KEEPR from c37/gen37.py header). kt39 chunks 1-4 are all landed.
+- qa/core chamfer captures LANDED-QUEUED 6d325a65 (ev1212-chamfer-open-chain-round-r3-fillet-probe, ...-closed-loop-four-r4-corners
+  -probe; gen c40/genq.py). Both CHAMFER_FACE_RANGE_TOO_LARGE, volume unchanged (11980.686 / 11862.655), no chip red. Closed loop
+  on the 40x30 block (the 40x20 sketch block was off-size; the hidden back corner needs shift+left before the pick). Core + qa told.
+- psui blame probe DONE + sent (fp1212-chamfer-blame-*): the chip is red only for the edge whose own range is too large (boss
+  edge, alone or with a fine edge; whole feature fails); Distance 15 on the 10-tall block edge builds (8000 mm3, no error).
+- L2 unit l24-c38ab-2 runs c38/l2ab.txt (gen c38/genl2ab.py): view menus, two faces / Part 2 top face (40,15,15) / two edges /
+  Part 2 hidden; retakes of the 2 excluded batch-25 seeds ((50,15,12) hit an edge). Then notes c38/l2ab-live.json, put, land.
+  Next L2: more plain batches (gens c38/genl2*.py; RM menu helper uses b60/js/menu2.js, HV tooltip helper uses b37/js/tip.js).
+- QUEUED since 19:40: e5e7d908 f08f16d0 75e19db9 256d2a42 097c3977 1105262a 6a5700cc 33dc9020 5bf6722d 734a39d0 3e7a07e0
+  2ff16008 b29d220a cb0f2a60 d82af17c (L2 batches 12-25), bb783e95 (batch 39 + tangent/keep retakes), 6d325a65 (qa captures).
+  qa told up to 3e7a07e0 + 6d325a65; lead told up to 5bf6722d + blame probe.
+- Live facts: Delete key with several rows selected deletes only the first clicked; reorders that break dependencies are allowed
+  (error rows, one undo step); row tooltips 'Extrude 2 <- Sketch 2', '(Suppressed)', '(Hidden)', renamed 'Boss [Extrude] <- ...',
+  error-after-reorder rows show no tooltip; right-click menus per row/part/view state recorded (ev1212-*-menu-*).
 ## NEXT (state 14:2x UTC 12-12; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
 00000. lead 00:1x constraints + Boolean flows + psui retakes DONE (gens l24/sk19/gen19.py,gen19b.py, l24/bo20/gen20.py):
    B1-B3 of the sketch seeds + constraints e3753c528f + Booleans b95cae3205 LANDED. QUEUED b54f3ada: ev1212-collinear +
