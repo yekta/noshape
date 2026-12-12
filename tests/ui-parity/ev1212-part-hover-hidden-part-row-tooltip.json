@@ -1,0 +1,66 @@
+{
+ "name": "ev1212-part-hover-hidden-part-row-tooltip",
+ "about": "overlap (Sketch 1, Extrude 1 = Part 1 40 x 30 x 10; Sketch 2, Extrude 2 = Part 2 20 x 10 x 15 over x 30..50, y 10..20): right-click Part 2 \u203a Hide; hover the Part 2 row (tooltip text?). Live: after Hide on Part 2, hovering its row shows the tooltip 'Part 2 (Hidden)'.",
+ "area": "psui",
+ "start": "overlap",
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "part": "Part 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "hide-menu"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Hide"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "hidden"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b37/js/tip.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "part": "Part 2"
+   },
+   "ms": 1800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b37/js/tip.js"
+  },
+  {
+   "do": "shot",
+   "name": "hover"
+  }
+ ]
+}

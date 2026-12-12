@@ -1,0 +1,27 @@
+{
+ "name": "ev1212-fl-hover-fillet-row-tooltip",
+ "about": "spline-parts (Sketch 1, Extrude 1, Fillet 1, Fillet 2, Sketch 2, Extrude 2, Sketch 3, Extrude 3): hover the Fillet 1 row (tooltip text?). Live: hovering the Fillet 1 row shows the tooltip 'Fillet 1' (no '<-' part).",
+ "area": "psui",
+ "start": "spline-parts",
+ "steps": [
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b37/js/tip.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Fillet 1"
+   },
+   "ms": 1800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b37/js/tip.js"
+  },
+  {
+   "do": "shot",
+   "name": "hover"
+  }
+ ]
+}
