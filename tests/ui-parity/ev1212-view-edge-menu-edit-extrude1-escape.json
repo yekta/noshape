@@ -1,0 +1,59 @@
+{
+ "name": "ev1212-view-edge-menu-edit-extrude1-escape",
+ "about": "overlap (Sketch 1, Extrude 1 = Part 1 40 x 30 x 10; Sketch 2, Extrude 2 = Part 2 20 x 10 x 15 over x 30..50, y 10..20): right-click Part 1's top front edge (15,0,10) \u203a Edit Extrude 1\u2026; Escape. Live: the edge menu's Edit Extrude 1\u2026 opens the Extrude 1 dialog (1 region, Depth 10 mm) and rolls Sketch 2 and Extrude 2 back (one part shown, Part 1). Escape closes it: rows and both parts back, no undo step.",
+ "area": "psui",
+ "start": "overlap",
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "edge": [
+     15,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "dialog-menu"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Edit Extrude 1\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "dialog"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  }
+ ]
+}
