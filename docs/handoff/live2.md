@@ -98,14 +98,16 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
    sec384/sec386/chk21-section/asm-section retaken 583df3ef; psui's 3 Include-tab seeds retaken a64923e6 (step {dropdown:'Exclude',
    pick:'Include'}). psui got the Intersection probe (l24/sv2: shots sv2-front-plane-/sv2-face-z10-intersection-*, ana.py, map.py):
    Intersection keeps only faces in the plane, filled; unclipped halves vanish; tab stays after OK and on reopen.
-   RUNNING at 14:2x (wait on units, then an.py + px.py done vs *-redone1, notes, put, land LAND_BIG_DELETE=1, report lead):
-   - batch 35 (gen l24/c35/gen35.py; c35/l2.txt on L2 = l24-c35-2, c35/l4.txt on L4 = l24-c35-4 after l24-c34c-4).
-   - l24-c34c-4: ev1212-fillet-boss-top-and-base-edges base-first retry (gen c34/gen34b.py). Twice the 2nd edge pick added
-     nothing (hover empty). If 'dialog' still shows Entities to fillet=1: DROP the seed (don't put).
-   - l24-tx-2 (after c35-2): tx199-font-pick with SETUP_TEXT prepended (qa: Bold checked = sticky). Old live in rt52; its old
-     about's Live text (CDP-UNDER-LIST, Bebas Neue pick) was cut: rewrite the note from the new take; cmp.py tx199-font-pick.
-   qa answers sent via lead (qa >200k): fields-exp377-face-dxf-3 diffs are ours (focus at open, field lookups fail from s7,
-   live Escape keeps the dialog open). Then batch 36+ (~6 everyday seeds; dirs c36+, b58/b59 are old).
+   STICKY-LANE RULE (lead 12-12, general): sticky values are per ACCOUNT, so the other lane changes them mid-seed even
+   after a reset (batch 35: fillet top+base opened at 2 mm set by fillet-four on L2). Every seed opening a remembered
+   dialog runs on L4 ONLY; L2 takes plain seeds. l24/ev/sticky.py lists the tools/menus (Fillet Chamfer Hole Extrude
+   Boolean Plane Text Sweep Loft Mirror Helix External thread Shell Insert Revolve(assumed) Thicken(assumed), Export menus);
+   ev/lane.sh refuses a sticky seed on L2 ("REFUSED sticky" in run.log; bak lane.sh.bak-sticky). js-file steps not scanned.
+   Batch 35 QUEUED 95b45de724 (6, redo 0 px). RUNNING 14:2x on L4: l24-c36-4 (fillet top+base retake + gen c36/gen36.py
+   chamfer-edit-remove-edge, fillet-pocket-in-boss-rim), then l24-c36b-4 (c36/l4b.txt: 3 extrude edits moved off L2).
+   l24-tx-2 (tx199 + SETUP_TEXT, started on L2 before the rule; no Text seed ran on L4 meanwhile): rewrite its note
+   from the new take (old Live text cut; cmp.py tx199-font-pick). Then: an.py, px.py done vs *-redone1, notes, put, land
+   LAND_BIG_DELETE=1, report lead. Next: batch 37+ (dirs c37+); plain seeds (feature list/part/view ops on block starts) for L2.
 000000. QUEUE (lead 03:5x), state 04:42:
    (0) BK471-DIM-PLACE WITHDRAWN by skasm (fixed on main); units stopped; partial table live/skasm/dim-place-region-1211 + REQUESTS Done.
    (1) psui answers DONE + reported (live/psui/psui-q-1211). Seeds DONE: 41 fields-* remembered seeds committed 08a8bb6d7b, queued.
@@ -179,12 +181,6 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
      split button by its group, backup ~/tmp/live/run.mjs.bak6), then gapf-rest (48 not yet run). After it: python3 l24/cov1b/promf.py
      (now counts checkbox clicks too), commit, land with the stack below.
      Committed NOT landed: 0ef4cc2ab6 fields part 2 (57 dialogs). Coverage at 20:4x: PS universe 1271/1638 (77.6 %), sketch 147/156.
-   - (older) RUNNING on lane 4: unit live2-gapf (runf.sh: gapf-list00..09, 140 dialog-field scenarios from l24/cov1b/genf.py; prefix of
-     the live take the universe item came from, then click each field). 21 done at 18:4x; ~2 min each. After it: run
-     l24/cov1b/runf2.sh (gapf-redo, 10 checkbox reruns) as its own unit. Promote: python3 l24/cov1b/promf.py (drops failed field
-     clicks, promotes as fields-<src>; prefix failures are skipped). genf.py now clicks booleans/checkboxes as {"checkbox":..}
-     (coverage needs that); skipn.json = names not to regenerate. Bridging curve/Boundary prefixes fail: the toolbar split button
-     changed name in live (skip). Then commit + land, tell psui (fields) and the lead (numbers).
    - Tools: sc l24/rt/sc, takes l24/rt/out, lists l24/cov1b/list*, generators gen5..gen9.py, promote l24/cov1/promote.py.
      ONE unit on lane 4 at a time (systemctl is-active first). Rows missing from live's menu: drop that row from sc + take.
    - run.mjs (12-10): chooser rows by text, .set-config-button, Text toggles, osx-boolean-parameter checkboxes (indicator),
