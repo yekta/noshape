@@ -3,6 +3,7 @@
  "about": "block (40x30x10): Fillet, the top front edge (20,0,10) and the top right edge (40,15,10), Radius 3; the first row's x (only the right edge left), \u2713; undo, redo. Live: two edges give Entities to fillet=2 (Radius 3 mm); the row's x removes one (1 left, dialog stays open); \u2713 commits Fillet 1; undo removes Fillet 1 (rollback to Extrude 1), redo brings it back, pixel-equal to the committed shot.",
  "area": "psui",
  "start": "block",
+ "remembered": {"fillet": {"length:Millimeter": {"radius": "4 mm"}}},
  "steps": [
   {
    "do": "click",

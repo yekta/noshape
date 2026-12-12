@@ -3,6 +3,7 @@
  "about": "block (40x30x10): Fillet R4 on the front right vertical edge (40,0,5), \u2713; Chamfer, the top front edge (20,0,10), Distance 2, Tangent propagation off, \u2713; undo, redo. Live: on a filleted block, Chamfer's Tangent propagation off drops the propagated edges from the preview (shots differ); \u2713 commits Chamfer 1; undo leaves Fillet 1, redo brings Chamfer 1 back, pixel-equal to the committed shot.",
  "area": "psui",
  "start": "block",
+ "remembered": {"fillet": {"length:Millimeter": {"radius": "3 mm"}}},
  "steps": [
   {
    "do": "click",

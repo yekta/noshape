@@ -3,6 +3,7 @@
  "about": "block: Fillet the top front edge (20,0,10) at Radius 4 (Tab), \u2713; Delete face, the fillet face (20,1.17,8.83) (heal: the sharp edge back?), \u2713; undo, redo. Live: Delete face on the fillet face: Delete faces=1, Delete fillet faces on (default); \u2713 heals the sharp edge back (view changes); undo leaves Fillet 1 (Undo and Redo on), redo deletes the face again, pixel-equal.",
  "area": "psui",
  "start": "block",
+ "remembered": {"fillet": {"length:Millimeter": {"radius": "4 mm"}}},
  "steps": [
   {
    "do": "click",

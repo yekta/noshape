@@ -3,6 +3,7 @@
  "about": "block (40x30x10): Chamfer, edges (20,0,10), (40,15,10), (20,30,10), Distance 2; the second row's x, \u2713; undo, redo. Live: three edges give Entities to chamfer=3 (Equal distance, 2 mm); the row's x removes one (2 left); \u2713 commits Chamfer 1; undo removes it, redo brings it back, pixel-equal to the committed shot.",
  "area": "psui",
  "start": "block",
+ "remembered": {"chamfer": {"length:Millimeter": {"width": "2 mm"}}},
  "steps": [
   {
    "do": "click",

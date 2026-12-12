@@ -3,6 +3,7 @@
  "about": "block: Fillet, the top front edge (20,0,10), Radius '2*2' (Tab): shown as? \u2713; undo, redo. Live: Radius '2*2' (Tab) reads 4 mm; \u2713 commits Fillet 1; undo removes it, redo brings it back, pixel-equal to the committed shot.",
  "area": "psui",
  "start": "block",
+ "remembered": {"fillet": {"length:Millimeter": {"radius": "3 mm"}}},
  "steps": [
   {
    "do": "click",

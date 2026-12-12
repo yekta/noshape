@@ -3,6 +3,7 @@
  "about": "block (40x30x10): Fillet, the top front edge (20,0,10), Radius 3, Variable fillet ticked, vertices (0,0,10) and (40,0,10), the second vertex's Radius 6 (third Radius field), \u2713; undo, redo. Live: Variable fillet on adds a Vertices list; two vertices add one Radius row each at 3 mm; the second set to 6 mm; \u2713 commits Fillet 1; undo removes it, redo brings it back, pixel-equal to the committed shot.",
  "area": "psui",
  "start": "block",
+ "remembered": {"fillet": {"length:Millimeter": {"radius": "3 mm"}}},
  "steps": [
   {
    "do": "click",

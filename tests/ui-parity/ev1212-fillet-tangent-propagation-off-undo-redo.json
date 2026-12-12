@@ -3,6 +3,7 @@
  "about": "block (40x30x10): Fillet R4 on the front right vertical edge (40,0,5), \u2713; Fillet, the top front edge (20,0,10), Radius 2, Tangent propagation off (the fillet's top edge not taken), \u2713; undo, redo. Live: on a filleted block, a second Fillet's Tangent propagation off drops the propagated edges from the preview (shots differ); \u2713 commits Fillet 2; undo leaves Fillet 1 with both Undo and Redo enabled, redo brings Fillet 2 back, pixel-equal to the committed shot.",
  "area": "psui",
  "start": "block",
+ "remembered": {"fillet": {"length:Millimeter": {"radius": "3 mm"}}},
  "steps": [
   {
    "do": "click",

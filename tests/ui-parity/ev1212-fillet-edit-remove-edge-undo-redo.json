@@ -3,6 +3,7 @@
  "about": "block: Fillet, the top front (20,0,10) and top right (40,15,10) edges, \u2713; Fillet 1 double-clicked, the second edge row's x (an edge click in the edit hits the fillet face, not the edge), \u2713; undo (2 edges back), redo. Live: Fillet on two edges, \u2713; editing Fillet 1, the second row's x leaves Entities to fillet=1 (the dialog opens with Undo off); \u2713 commits the edit as one undo step; undo gives the two-edge fillet back (Fillet 1 kept, Undo and Redo on), redo the one-edge fillet, pixel-equal to the committed shot.",
  "area": "psui",
  "start": "block",
+ "remembered": {"fillet": {"length:Millimeter": {"radius": "4 mm"}}},
  "steps": [
   {
    "do": "click",

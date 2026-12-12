@@ -3,6 +3,7 @@
  "about": "Sketch on Top: corner rectangle (0,0)-(30,20), \u2713; Extrude, the region, the Surface tab (Sketch curves to extrude, empty: error), the rectangle's bottom line (15,0,0), \u2713; undo, redo. Live: the Surface tab swaps the region box for an empty Sketch curves to extrude (error, Depth 25 mm); the rectangle's bottom line fills it (ok); \u2713: parts list shows 'Surfaces (1)'; undo removes Extrude 1 (Undo and Redo on), redo brings it back, pixel-equal.",
  "area": "psui",
  "start": "empty",
+ "remembered": {"extrude": {"": {"bodyType": "THIN"}}},
  "steps": [
   {
    "do": "click",

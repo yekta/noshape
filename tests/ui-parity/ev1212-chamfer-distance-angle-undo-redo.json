@@ -3,6 +3,7 @@
  "about": "block: Chamfer, the top front edge (20,0,10), Chamfer type Equal distance -> Distance and angle (its fields?), \u2713; undo, redo; then the type set back to Equal distance in a new Chamfer, Escape (the account remembers the type). Live: Chamfer type Distance and angle adds Angle 45 deg next to Distance 2 mm (preview changes); \u2713; undo removes Chamfer 1, redo brings it back, pixel-equal to the committed shot. The tail sets the remembered type back to Equal distance (new Chamfer, Escape).",
  "area": "psui",
  "start": "block",
+ "remembered": {"chamfer": {"length:Millimeter": {"width": "2 mm"}}},
  "steps": [
   {
    "do": "click",
