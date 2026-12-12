@@ -4,56 +4,47 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-12 06:12 UTC.
 
-## RESUME HERE (12-12 06:12 UTC): bool stack in its gate, sweep 3000..3599 triage
-- LANDED: 1420, 2115 (knurls PASS both); core's 1073 chamfer 3b766a22 (06:10, on my gate PASS rc 3). Core told; core
-  has the blend seeds below. bool-core1073 worktrees + vibe2 copy removed.
-- BOOL STACK IN GATE: unit bool-gate-bezjoin3 since 05:50 -> /root/bool-scratch/gate-bezjoin.out ("GATE DONE rc N"; rc
-  3 = knurls only is fine; abf39 "as OCCT's" = timing noise, keep on SHELLS_KNOWN). Worktree bool-bezjoin (main
-  60c605b115) head bc37683ec3. Then: `git fetch -q origin && git diff --name-only origin/main HEAD | xargs touch -c &&
-  NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh`, report to lead (one line per land), knurls for it as 1420/2115
-  (kn*.sh in bool-scratch, free -g >= 15), rm worktree + vibe2 ~/agents/bool-bezjoin* after.
-  - 0736226d49 2262: shown_topology joins Bezier pieces as B-splines (T1 a_shells_section_in_bezier_pieces_...).
-  - 86ed4b401e 2294: by_slabs' unify broke the framed cylinders: unframed whole now (OCCT's 8/12/8). T1 a_hollow_
-    shell_of_a_d_shaped_plate_keeps_eight_faces.
-  - bc37683ec3 1479: by_offset rejects vertex tolerances > 0.1 t (OCCT's offset merged a 0.33 mm slot's corners at
-    1 mm tolerance); slabs give 22/54/36. T1 a_hollow_shell_keeps_a_narrow_slots_corners.
-- SWEEP 3000..3599 (lead 04:05: vibex9 via rb.sh, NOSHAPE_RB_HOST=vibex9; invalid-reported-Ok first, then face-count
-  gaps). Binary = bool-bezjoin (main 60c605 + stack): vibex9 ~/tmp/bool/sweep9/ops-sweep (pruned 12 h); lasting copies
-  ~/agents/bool-keep/sweep9/{ours,occt}.jsonl, compare.txt, dv/<seed>/ (all-op dumps). Script /root/bool-scratch/
-  sweep9.sh, out sweep9.out. 26 of 600 differ.
-  - Invalid at end (both Booleans): blends 3041 3068 3275 3420 3471 3559 = core's (sent 05:55 with dumps). 3336 (both)
-    and 3382 (ours only: split then Info vs OCCT Ok) are mine: their unify inputs unify VALID in a probe, so the bad
-    step is elsewhere. Per-step validity: bool-sweep2's bool_sweep.rs now records "valid" per step under
-    NOSHAPE_SWEEP_STEPVALID (scratch). Run sv9.sh 3382 3336 (bool-sweep2 rb vibex9 -> /root/bool-scratch/sv9.out,
-    per-step lines "<seed> r<b> <i> type ... [valid]") was in flight at compaction: read it, find the step.
-  - Face-count gaps: Shell 3020 step 6 (36/91/57 vs 35/88/55) and 3091 step 4 (11/25/17 vs 13/28/18): inputs differ by
+## RESUME HERE (12-12 07:50 UTC): stack in its gate, core's gate chained, unify-in-place fix building
+- LANDED: 1420, 2115 (knurls PASS both); core's 1073 chamfer 3b766a22 (06:10, on my gate).
+- 1. BOOL STACK IN GATE: unit bool-gate-bezjoin3 since 05:50 -> /root/bool-scratch/gate-bezjoin.out (07:36 in its
+  suite shards; "GATE DONE rc N"; rc 3 = knurls only is fine; abf39 "as OCCT's" = timing noise). Worktree bool-bezjoin
+  (main 60c605b115) head bc37683ec3 = 0736226d49 (2262 shown_topology Bezier pieces) + 86ed4b401e (2294 by_slabs
+  unframed unify) + bc37683ec3 (1479 by_offset tolerances > 0.1 t to slabs), each with a T1. On PASS: `git fetch -q
+  origin && git diff --name-only origin/main HEAD | xargs touch -c && NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh`,
+  one line to the lead, knurls as 1420/2115 (kn*.sh in bool-scratch), rm worktree + vibe2 ~/agents/bool-bezjoin*.
+- 2. CORE'S GATE f1b36e960c (core-tools, main 94a886aef8, crates/brep prism.rs: prism blend declines under a boss's
+  rim; seeds 3275/3041): unit bool-gate-coretools waits for gate-bezjoin's GATE DONE, then gate-v2.sh in worktree
+  bool-coretools-gate -> /root/bool-scratch/gate-coretools.out. Verdict to core (65f6ad8f…) at once; core knows it's
+  chained. rm bool-coretools-gate worktree + vibe2 copy after. (Core 07:0x: 3068 3420 3471 3559 valid on main now.)
+- 3. SEEDS 3336 / 3382 FOUND + FIX WRITTEN (worktree bool-unifyin, branch bool-unifyin off main 94a886aef8, uncommitted):
+  a failed feature pattern makes ops' fix_hint preview "Reapply features" (crates/ops/src/ops/feature.rs fix_hint);
+  its cut then boolean_into_with's k::unify_same_domain -> op_unify -> unify_in's plain USD (rest()) changes its INPUT
+  in place: OCCT TransformPCurves (USD.cxx ~1254-1274) puts a seam pcurve pair on an edge shared by the ref face and
+  the face merged into it on a cylinder (pcurves keyed by surface, which the input's face shares) -> the earlier part's
+  cylinder face NotClosed/UnorientableShape (BRepCheck 28/27). Reproduced alone on dumps 3336/unify-2, 3382/unify-1.
+  Fix (boolean.cpp): old unify_in renamed unify_in_owned; new unify_in (after same_surface) runs
+  own_closed_surface_edges first (edges between two faces on one closed surface, same_surface(.., true), not seams:
+  EmptyCopied + same vertices + kept marks, BRepTools_ReShape, its history first; scope faces mapped; nothing merged ->
+  the input returned). T1 seam::a_cylinders_halves_merge_leaving_the_input_valid, fixtures tests/data/seam/
+  sweep-3336-unify.brep, sweep-3382-unify.brep (7 faces 3052.937 / 5 faces 13411.833). In flight: kt9.sh seam:: on
+  vibex9 (bg task, -> /root/bool-scratch/kt9.out). Then: kt9.sh with bool:: boolean seam unify shell:: filters, commit
+  "bool: the unify leaves its input's faces as they were (bool sweep seeds 3336, 3382: ...)", gate after core's
+  (one gate at a time), land, re-run sv9 3336 3382 (expect valid end). Watch speed: ReShape rebuild only when such
+  edges exist (cylinders in halves).
+- SWEEP 3000..3599 rest (vibex9; lasting ~/agents/bool-keep/sweep9/{ours,occt}.jsonl, compare.txt, dv/<seed>/):
+  - Face-count gaps: Shell 3020 step 6 (36/91/57 vs 35/88/55), 3091 step 4 (11/25/17 vs 13/28/18): inputs differ by
     Boolean; dumps vibex9 ~/agents/bool-keep/sweep9/d<seed>-shell/r1|r0/shell-0. 3318 step 6 ADD up-to-surface
-    (24/56/36 vs 25/58/37): d3318-prism_until/ (the fuse needs an all-op dump). Probe them with sweep_shell_probe; the
-    scratch probes live in bool-sweep2 (base de01f8c6, WITHOUT the stack): rebase its scratch onto bc37683ec3 first
-    (stash by tag, checkout --detach, apply, touch the changed files) so probes match the sweep binary.
+    (24/56/36 vs 25/58/37): d3318-prism_until/. Probe with sweep_shell_probe (bool-sweep2 scratch).
   - Others: volume fillet 3535 / 3558, shell 3445 (0.018 mm3), chamfer 3471; status 3274 / 3520 (ours Ok, OCCT "no
-    change": check ours' volume moved), 3473 chamfer ours Error / OCCT Ok, 3386 / 3506 ours Ok / OCCT Error; picks
-    diverged 3116 3398 3539 3190 3304 3231 3256 3216 (noise); naming 3052 3434 3493 3235 3521 (part order, noise).
-- SEED 18 FILLET: OCCT's corner by edge order (ours' input in pick order 2524.196, reversed 2529.417; OCCT's input
-  2529.417 both). live2 request FILLET-CORNER-ORDER in live/REQUESTS.md (04:06). Low.
-- OTHER BIG SEEDS: picks differ (noise) 1574 1158 1787 1464. 2294 fillet / 774 / 1435: model path vs kernel
-  fillet_checked, 1e-4: low.
-- SWEEP TOOLS NOW LASTING on vibe2 ~/agents/bool-keep/sweep: ops-sweep (built from bool-sweep2), ss/, d<seed>-<op>/.
-  bool-sweep2 worktree has scratch probes (shell.rs sweep_* tests, shown-run print; common.cpp NOSHAPE_SHOWN_DEBUG
-  trace): never land. Its vibe2 target is rebuilt by rb.sh as needed; drop ~/agents/bool-sweep2/target after use.
-- JUDGED (first differing step; picks equal unless noted):
-  - 1420 Shell: ours Error -> fixed (in gate).
-  - 2115 Shell: OURS RIGHT. Same 15 slabs both sides; on OCCT's input (r0) the slab fuse drops a concave filler
-    (118.8 mm3 at x 19-22.5, y -3.3..-0.3) -> hole in the wall, 73 mm3 less; with either Boolean. Optional guard: after
-    the slab fuse, one interior point of each slab must classify inside the union, else fuse_tree_scaled.
-  - 753 fillet: OURS RIGHT (5209.438 = r 3.175 x 17.78 mm 90-degree edge, 38.4 mm3 off); kernel fillet_checked alone
-    leaves the volume unchanged on both inputs (ours goes through a model-level path).
-  - 1073 chamfer: core's (BLEND_RUST prism chamfer), fix aaf50c70a1 in bool's gate.
-  - 942, 853, 575: picks differ (face-order class, DECISIONS ecc3f0feef).
-  - 1819, 617 Shell: same volume, topology only (1819 OCCT over-split 66 faces vs our 29): cosmetic, low. 1479:
-    ours right, OCCT's offset merged corners (fix queued above). 2262, 2294: fixes queued (above).
-- live2 12-11: 6 everyday ui-parity seeds ev1211-* (landed bcec7a32, live/bool/everyday-bool-1211): check their
-  results in the next ui-parity run. kh F3 closed for bool (rest = core's round-end redesign). pdiff2: only held P3s.
+    change": check ours' volume moved), 3473 ours Error / OCCT Ok, 3386 / 3506 ours Ok / OCCT Error; picks/naming noise
+    3116 3398 3539 3190 3304 3231 3256 3216 3052 3434 3493 3235 3521.
+- bool-sweep2 (scratch, never land; base de01f8c6): probes in shell.rs (sweep_*_probe, unify probe prints input
+  validity), bool_sweep.rs NOSHAPE_SWEEP_STEPVALID per-step "valid", pattern.rs VCHK + eval.rs VCHK-B + boolean.cpp
+  VCHK-C/UCHK traces (NOSHAPE_PATTERN_TRACE / NOSHAPE_UCHK). Scripts bool-scratch sv9.sh, sv9b.sh, uin9.sh, kt9.sh
+  (copies vibex9 ~/agents/bool-keep).
+- SEED 18 FILLET: OCCT corner by edge order; live2 request FILLET-CORNER-ORDER (04:06). Low.
+- JUDGED earlier: 2115 ours right (OCCT-input slab fuse drops a filler); 753 ours right; 1479 ours right; 942 853 575
+  picks; 1819 617 topology only (low). live2 ev1211-* seeds: check in the next ui-parity run.
 
 ## Earlier today (kh Fillet 3, landed 14691be12d)
 - THE FIX: Support::Extruded's feet (blend_section.rs foot()) by new Shape::surface_foot_near (geom.cpp
