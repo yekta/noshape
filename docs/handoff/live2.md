@@ -11,12 +11,11 @@ The live recorder (uip/run.mjs) mapped a face sketch's sketch_point at z 0 until
 these 34 were tilted (offset 8.66 mm) and get retaken, one retake batch per new batch, ev1212 first:
   dc570: sketch
   ev1212: ALL 13 RETAKEN (eb073183d0 new-part; ad67c968ae 4; 80f9e18a97 8): no longer artefacts once those land.
-  ex538: add-merge-off depth-expression depth-zero draft endtype-keeps-depth enter-commits remove-symmetric remove-through-all second-end thin-repick thin up-to-face-own-top up-to-vertex-bottom
-  fields: fields-ex538-second-end-17 fields-ex538-up-to-face-own-top-23 fields-ex538-up-to-vertex-bottom-25
+  ex538 + fields-ex538: ALL 16 RETAKEN (8cec43f9).
   un559: next-above-partial next-above-small-add next-above-small-offset next-above-small
-  batch 27's two-bosses: RETAKEN (ad67c968ae). Next retake batch: ex538 + fields-ex538 (with batch 29), then un559 + dc570.
+  batch 27's two-bosses: RETAKEN (ad67c968ae). Next retake batch: un559 + dc570 (with batch 30).
 
-## NEXT (state 10:17 UTC 12-12; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
+## NEXT (state 10:56 UTC 12-12; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
 00000. lead 00:1x constraints + Boolean flows + psui retakes DONE (gens l24/sk19/gen19.py,gen19b.py, l24/bo20/gen20.py):
    B1-B3 of the sketch seeds + constraints e3753c528f + Booleans b95cae3205 LANDED. QUEUED b54f3ada: ev1212-collinear +
       psui retakes folder-menu-{unpack,collapse-all,collapse-then-expand-all,-selected}, folder-rclick-menu,
@@ -98,13 +97,10 @@ these 34 were tilted (offset 8.66 mm) and get retaken, one retake batch per new 
    edited from the list, mirror-part-about-face (merges: 1 part), + two-bosses, fillet-then-chamfer (gen l24/b52/gen52.py).
    skasm TEXT-DELETE-COUNT + PERP-SECOND-TOPVIEW answered in REQUESTS 10:15 (seeds ev1212-zprobe-*, 80f9e18a97; gen l24/b53/gen53q.py).
    Live signed lanes 2+4 out ~09:3x (runs fail in 1 s, 401): relogin2.sh <2|4> fixed it.
-   Batch 29 RUNNING (units l24-b54-2/-4, started 10:2x, gen l24/b54/gen54.py; lists b54/l2.txt, b54/l4.txt):
-   new plane-offset-flip, chamfer-edit-two-distances, shell-edit-add-face, extrude-add-draft-boss, extrude-new-two-bosses-parts,
-   pocket-then-shell (no Live notes yet) + RETAKES ex538 x13 (L4) and fields-ex538 x3 (L2): rt/sc copied from tests (notes kept),
-   old live in rt52/<n>.old.json. When done: an.py + px.py (redo) on the new 6; python3 rt52/cmp.py <retakes> (SAME = put with
-   '(kept)'; DIFF = old seeds have no sticky setups, so open-state Depth/Thin may differ: reword the note); put, land (LAND_BIG_DELETE=1
-   when only replaced live files delete), mark the artefact list, report lead + psui. Remaining retakes after: un559 x4 + dc570-sketch.
-   Then batch 30+ (~6 everyday Part Studio + Boolean seeds each).
+   Batch 29 QUEUED 8cec43f9: plane-offset-flip, chamfer-edit-two-distances (Two distances opens 5/5), shell-edit-add-face,
+   extrude-add-draft-boss (3 deg), extrude-new-two-bosses-parts (3 parts), pocket-then-shell (Shell 1 error, no msg); redo 0 px all.
+   + ex538 x13 / fields-ex538 x3 retaken: 14 SAME; thin + thin-repick now commit ok (notes reworded). gen l24/b54/gen54.py.
+   NEXT: batch 30 (~6 everyday seeds) + retakes un559 x4 + dc570-sketch (old live -> rt52/<n>.old.json first; cmp.py after).
 000000. QUEUE (lead 03:5x), state 04:42:
    (0) BK471-DIM-PLACE WITHDRAWN by skasm (fixed on main); units stopped; partial table live/skasm/dim-place-region-1211 + REQUESTS Done.
    (1) psui answers DONE + reported (live/psui/psui-q-1211). Seeds DONE: 41 fields-* remembered seeds committed 08a8bb6d7b, queued.
