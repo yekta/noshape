@@ -13,7 +13,7 @@ these 34 were tilted (offset 8.66 mm) and get retaken, one retake batch per new 
   un559 small/small-add/small-offset now commit ok (Up to next across the gap works with the profile fully under the disc);
   docs/parity/extrude-up-to-next-gap-depth-live-1209.json corrected in da89dfb9. No artefacts left once these land.
 
-## NEXT (state 12:17 UTC 12-12; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
+## NEXT (state 12:35 UTC 12-12; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
 00000. lead 00:1x constraints + Boolean flows + psui retakes DONE (gens l24/sk19/gen19.py,gen19b.py, l24/bo20/gen20.py):
    B1-B3 of the sketch seeds + constraints e3753c528f + Booleans b95cae3205 LANDED. QUEUED b54f3ada: ev1212-collinear +
       psui retakes folder-menu-{unpack,collapse-all,collapse-then-expand-all,-selected}, folder-rclick-menu,
@@ -99,7 +99,14 @@ these 34 were tilted (offset 8.66 mm) and get retaken, one retake batch per new 
    Picking a region on a part turns New into Add: click the New tab AFTER the region.
    Batch 31 QUEUED b1032c1c (gen l24/b56/gen56.py): fillet-pocket-floor-edge, chamfer-boss-base-edge, extrude-edit-pocket-through-all,
    extrude-remove-hole-in-boss, boss-fillet-undo-twice-redo-twice, bool-intersect-keep-tools (3 parts) + core probe cp3535 (b56/gen3535.py,
-   js step b56/js/faces.js = bodydetails dump; answered core: r4.7 rounds run on past the wall). NEXT: batch 32+ (~6 everyday seeds).
+   js step b56/js/faces.js = bodydetails dump; answered core: r4.7 rounds run on past the wall).
+   Batch 32 (gen l24/b57/gen57.py; lists b57/l2.txt, l4.txt): 5 done + notes in b57/live.json (redo 0 px); extrude-edit-boss-depth was
+   still running on L2 (unit l24-b57-2) at 12:40: when done an.py + px.py, add its note to b57/live.json, put, land, report lead.
+   SECTION VIEW CHANGED IN LIVE (between 12-07 and 12-12; confirmed by a fresh sec384-open-face take, rt/out, NOT put: its about
+   still says Exclude|Include tabs): tabs Standard | Intersection, Section planes, an unlabelled enum dropdown 'Exclude', Items to exclude.
+   Lead/psui 12:4x, NEXT in order: (a) list the dropdown's options; (b) record the Intersection tab: fields, what the view shows, title,
+   tooltips; report (a)+(b) to psui. (c) after batch 32 lands, retake EVERY sec384/sec386, chk21-section and asm-section seed
+   (old live -> rt52/<n>.old.json, cmp.py, reword abouts for the new tabs/dropdown). Then batch 33+ (~6 everyday seeds).
 000000. QUEUE (lead 03:5x), state 04:42:
    (0) BK471-DIM-PLACE WITHDRAWN by skasm (fixed on main); units stopped; partial table live/skasm/dim-place-region-1211 + REQUESTS Done.
    (1) psui answers DONE + reported (live/psui/psui-q-1211). Seeds DONE: 41 fields-* remembered seeds committed 08a8bb6d7b, queued.
