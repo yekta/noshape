@@ -41,23 +41,22 @@ rest), called by the assembly's refresh_scene when its manipulator frame (ui.man
 test_view (quick presses) for the 4 assembly test windows and the test waits for triad then manip_hover. vibex9 Linux:
 part-studio feel 54/54, assembly-ui 291/291. Check Windows CI after it lands; then remove worktree psui-p0 by exact name.
 
-## RESUME HERE 12-12 04:3x (Yekta thread)
-- LANDED 0631cee1 03:06 (UI tests remove their scratch dirs). vibe2: 19 GB of landed psui copies dropped.
-- rt1212 DONE on vibe2 (6/19, 556/596; outputs /root/psui-scratch/rt1212/*.json, vibe2 ~/tmp/psui/rt1212). Lead rulings:
-  1. QUEUED 056399b4 (worktree psui-rt2): tf399 x3, bo128 x3, used22 takes patched (empty active Sketch plane -> error,
-     top-level "patched" provenance note: live/psui/empty-query-1211.md + 35 ev1211 takes) -> full match; scorer skips
-     the tooltip on "already ticked: no click" steps (README Comparison, test_compare.py) -> df144-presel full match.
-  2. Curve/surface analysis… on a PLANAR face (live 12-12 sec386 + fields-exp377-face-dxf-3; <=12-10 takes: no):
-     PREPPED on branch psui-csa (worktree psui-rt2, menus.rs face menu: `!mixed || axial`), part-studio-ui Mac run in
-     flight. Land ONLY when live2 confirms (fresh doc, planar face, with/without Hide all parts); then patch older takes
-     differing only on that row (same provenance note), retake where more differs.
-  3. Folder menus (folder-menu-collapse-* x3, fl364): live lists the main menu rows while hovering Collapse/Expand;
-     lead asks live2 whether the submenu is visible; if yes the scorer accepts it (my item).
+## RESUME HERE 12-12 05:2x (Yekta thread)
+- LANDED 0631cee1 (UI test scratch dirs); 056399b4 landed as 2e5487218e (7 takes patched: empty active Sketch plane ->
+  error; scorer skips the tooltip on "no click" steps).
+- QUEUED 32224ffb (worktree psui-rt2, branch psui-csa, 3 commits): planar-face Curve/surface analysis… (menus.rs face
+  menu `!mixed || axial`; live2 PLANAR-ANALYSIS 12-12; 164 Part Studio takes patched with a provenance note, 14
+  assembly takes NOT, unconfirmed there: /root/psui-scratch/asm-patched.txt); folder Collapse/Expand scorer rule (live
+  opens no submenu, FOLDER-SUBMENU); ui_script {"checkbox":"Bold|Italic"} -> ours' "button:Bold|Italic". Mac
+  part-studio-ui 1163 green. Remove worktree psui-rt2 (and vibe2 ~/agents/psui-rt2) once landed.
+- Sticky dialogs (ruling 7c20a9ab62): already in place via app-core feature_settings + REMEMBER_PREVIOUS_VALUE, ✓-only
+  (Extrude bodyType, Chamfer type, Fillet Control/radius/width, Hole units/style/standard/size). Fillet type
+  (Edge/Full round) not remembered: no live fact; reported to the lead.
+- ev1212 replays (worktree psui-ev, detached origin/main): parts a (44) + b (43) waiting in vibex9's slot queue (task
+  logs /root/psui-scratch/ev-a.log, ev-b.log; outputs vibex9 ~/tmp/psui/ev-a, ev-b); part c (ev-c.txt, 12 seeds of
+  live2 batches 14-16) next, after updating psui-ev to main; ev1212-extrude-thin not on main yet. Names, commits, live
+  facts: /root/psui-scratch/ev1212-queue.md. Fix what differs, report per land.
 - bs146-presel s3 OPEN: midpoint of Sketch 2's line reads EDGE owner null in live; waits on a live probe via the lead.
-- skasm uses app-core feature_settings for Text (key "sketchText"): ruling 7c20a9ab62's shared mechanism = that store.
-- NEXT: ev1212 Part Studio seeds batches 1-13 + FL + retakes: names, commits, live facts in
-  /root/psui-scratch/ev1212-queue.md. Replay each once on main (vibex9 or vibe2 slot, whichever frees first), fix what
-  differs, report per land. Also check sticky Fillet/Chamfer TYPE (ruling 7c20a9ab62).
 
 ## RESUME HERE 12-11 16:55 (Yekta thread; read narrowly; hand off at 180k)
 QUEUED (lead reports results): cfae9e7d = psui-press LATE-RELEASE-LONG-PRESS requeued as is (the urdf e2e that failed
