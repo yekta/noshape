@@ -5,7 +5,8 @@
 //! `NOSHAPE_BOOL_CORPUS=/root/core-scratch/bool-corpus cargo test -p noshape-kernel --test all
 //! brep_replay::brep_corpus_replay -- --ignored --nocapture` (a result that differs from OCCT's only by OCCT's
 //! arbitrary choices is reported equivalent with its deltas (`equivalent`), one whose history differs only in shapes
-//! the arguments share remade where OCCT keeps them as relabelled (`shared_relabelled`), one whose unified result
+//! the arguments share remade where OCCT keeps them, or kept where OCCT remakes them, as relabelled (`shared_relabelled`,
+//! `kept_relabelled`), one whose unified result
 //! differs only in a closed face's seam as seam placement only (`seam_placement_only`), a Shell's slab union (recorded path
 //! `*_slab_union`) whose history differs only in vertex records Shell never reads as equivalent (`vertex_records_only`);
 //! NOSHAPE_BREP_EXACT=1: as differing;
@@ -152,6 +153,28 @@ fn shared_relabelled(c: &Case, ours: &[(String, [i64; 3])], occt: &[(String, [i6
         }
     }
     Some(mine.len())
+}
+
+/// Where the histories differ only in shapes ours keeps (the input's own, Kept) and OCCT remakes at the same place
+/// (Modified), and in our records of the arguments' solids Deleted: persistent naming reads Kept and Modified alike
+/// (model-core's hist_records, naming's name_faces part only Generated) and no solid records, so every later
+/// reference resolves the same (lead 12-12: parity56 6a55ae8fc0719d71, 740 records). How many.
+fn kept_relabelled(ours: &[Rec], occt: &[Rec]) -> Option<usize> {
+    let (mine, theirs) = apart(ours, occt);
+    let solid = |r: &&Rec| r.0.split(' ').nth(1).is_some_and(|w| w.starts_with("Solid")) && r.0.ends_with(" Deleted Unknown");
+    let (solids, mine): (Vec<&Rec>, Vec<&Rec>) = mine.into_iter().partition(solid);
+    if mine.is_empty() || mine.len() != theirs.len() {
+        return None;
+    }
+    let mut used = vec![false; theirs.len()];
+    for m in &mine {
+        let w: Vec<&str> = m.0.split(' ').collect();
+        let [arg, input, "Kept", out] = w[..] else { return None };
+        let want = format!("{arg} {input} Modified {out}");
+        let j = theirs.iter().enumerate().position(|(j, t)| !used[j] && t.0 == want && (0..3).all(|i| (m.1[i] - t.1[i]).abs() <= 2))?;
+        used[j] = true;
+    }
+    Some(mine.len() + solids.len())
 }
 
 /// Unified results apart only where the unify put a closed face's seam (it follows the faces' order): the same faces,
@@ -489,6 +512,10 @@ fn replay(dir: &Path) -> (usize, usize, Vec<String>, String) {
             t.load(&known);
             // (Worked out of the result as made, before it is kept: see occt_result.)
             if kept.is_some() {
+                // (Its summary and validity first: a unify that changed the shape it merges once left OCCT's result
+                // invalid here, so a case passed as equivalent to the recorded one (parity56 6a55ae8fc0719d71, 12-12).)
+                t.summary();
+                t.valid();
                 t.unified();
             }
         }
@@ -505,6 +532,12 @@ fn replay(dir: &Path) -> (usize, usize, Vec<String>, String) {
             && let Some(n) = theirs.as_ref().and_then(|t| shared_relabelled(&c, ours.records(), t.records()))
         {
             relabelled.push(format!("{name} ({:?}, {} tools): {n} shared shapes Modified where OCCT keeps them", c.op, c.tools.len()));
+            d.clear();
+        } else if d == ["history differs"]
+            && std::env::var_os("NOSHAPE_BREP_EXACT").is_none()
+            && let Some(n) = theirs.as_ref().and_then(|t| kept_relabelled(ours.records(), t.records()))
+        {
+            relabelled.push(format!("{name} ({:?}, {} tools): {n} shapes Kept where OCCT remakes them (or our solids' Deleted records)", c.op, c.tools.len()));
             d.clear();
         } else if d == ["history differs"]
             && std::env::var_os("NOSHAPE_BREP_EXACT").is_none()
@@ -1483,4 +1516,21 @@ fn free_sections_vs_occt() {
     for (t_occt, t_ours, at, fam, how) in slow.iter().take(25) {
         eprintln!("slowest for OCCT: {at} ({fam}): OCCT {t_occt:.1} ms, ours {t_ours:.1} ms, {how}");
     }
+}
+
+#[test]
+fn brep_kept_where_occt_remakes_is_relabelled() {
+    let r = |k: &str, p: [i64; 3]| (k.to_string(), p);
+    let same = r("arg1 Face3 Generated Face", [5, 5, 5]);
+    let ours = vec![r("arg0 Edge1 Kept Edge", [0, 0, -4500]), r("arg0 Face2 Kept Face", [10, 20, 30]), same.clone(), r("arg1 Solid0 Deleted Unknown", [0, 0, 0])];
+    let occt = vec![r("arg0 Edge1 Modified Edge", [1, 0, -4500]), r("arg0 Face2 Modified Face", [10, 21, 30]), same.clone()];
+    assert_eq!(kept_relabelled(&ours, &occt), Some(3));
+    // Elsewhere (3 µm off), the other way round (shared_relabelled's), or another record: differing.
+    let far = vec![r("arg0 Edge1 Modified Edge", [3, 0, -4500]), r("arg0 Face2 Modified Face", [10, 20, 30]), same.clone()];
+    assert_eq!(kept_relabelled(&ours, &far), None);
+    assert_eq!(kept_relabelled(&occt, &ours), None);
+    let other = vec![r("arg0 Edge1 Generated Edge", [0, 0, -4500]), r("arg0 Face2 Modified Face", [10, 20, 30]), same];
+    assert_eq!(kept_relabelled(&ours, &other), None);
+    // The same records: nothing to relabel.
+    assert_eq!(kept_relabelled(&occt, &occt), None);
 }
