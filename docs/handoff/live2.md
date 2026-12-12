@@ -20,19 +20,26 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
       (probes l24/lt); TX199: the Font list is in-page and covers s21's point; an OS (xdotool, :122, page y +87) click
       picks a font, a runner CDP click passes under it (runner artefact). No open → live2 REQUESTS at 01:09.
    NEXT: more everyday seeds unless the lead redirects.
-0000. lead 23:0x everyday sketch seeds DONE (gens l24/sk11/gen11-15,18 + inline; an.py prints shots' state):
-   B1 LANDED e7ea8db85c: ev1211-{dim-label-drag,dim-dblclick-edit,dim-driven,angle-dim-two-lines,trim-circle,
-      offset-one-side-of-triangle}-undo-redo + boundary-surface-new-edit-reedit retake (s4: V profiles focused).
-   B2 QUEUED 3f38aa60: ev1211-{offset-closed-loop,extend-to-line,split-line,use-edge,spline-interior-point-reedit-drag,
-      text-edit}-undo-redo. B3 QUEUED 4eee1655 (stacked on B2): ev1211-transform-{move,rotate}-undo-redo. qa told B1/B2.
-   Live facts: a dim label move is its own undo step; undo after a typed angle leaves the dim unvalued; Offset adds one
-      side per click (Enter = picks, default 5 mm; a typed 3 before Enter ignored); spline interior fit point drags ONLY
-      after ✓ + re-edit (same session: nothing, no handles); text reopens via right-click > Edit text (dblclick: nothing);
-      account Text remembers Tinos/Bold/Italic. Transform (n view, line (5,5)-..): triad at the line start px (1101,501),
-      y shaft (1101,462), scale handle ~(1166,436) (NOT rotation), ring on X axis 29.7 mm out px (1209,501); drags only
-      preview; the empty click / Enter don't apply in n view; the sketch ✓ does; Part Studio undo removes the new sketch.
-      Re-editing a sketch changes the view (zoom), so handle px from a fresh sketch don't hold there.
-   NEXT: more sketch seeds; new REQUESTS as they come.
+000000. lead 01:0x IN FLIGHT (state 01:47): 1) CDP-UNDER-LIST audit, 2) Part Studio seeds w/ undo/redo, batches of ~6.
+   AUDIT facts: only Chrome's NATIVE <select> list passes under CDP clicks (DOM menus/dropdowns/type-ahead are hit-tested
+   like OS clicks). Probe zprobe-cu-export-version (l24/cu): Version list = page x 672-1229 y 308-587; a real OS click
+   OUTSIDE an open native list only closes it (swallowed: Format not opened, Version keeps focus); a CDP click reaches
+   the page. Escape/keys after: same end state. Drawing selects are never opened (marked + selectOption), fine.
+   Affected seeds (no-pick native opens + a later click): tx199-font-pick s21 (covered: OS click picks Bebas Neue),
+   fields-exp377-face-dxf-3 s11 (OS click only closed Format list; values same as old take). Others only Escape/keys:
+   tx199-font-list, material-library-dropdown, ma512-library-dropdown, drw-export-formats (s8 selectOption, s14 Cancel),
+   docs-adv-*-list, prefs-units-frequency, fields-imp377-stl-inch-5, drw-create-drawing-custom-lists (Arrow+Enter).
+   run.mjs PATCHED (backup uip/run.mjs.bak-native): a CDP click on a select / no-pick dropdown sets __L2NATIVE; the next
+   click/dblclick/rclick goes through xdotool on $XD (via "OS click ..."); type/Escape/Enter/Tab clear it.
+   TODO: retake out rt/out/fields-exp377-face-dxf-3 OK (land it); tx199-font-pick: Font remembered is no longer
+   "Open Sans" (s18 target not found) -> unit l24-cu3 (after fl23a, L2) runs zprobe-font-reset ({"dropdown":"Font",
+   "pick":"Open Sans"}, caret.js reads) then tx199-font-pick. Then write live/REQUESTS.md "CDP-UNDER-LIST" (list above
+   + facts), land both retakes (cu/put.py <live.json> copies sc+out), tell psui/skasm/qa which changed.
+   SEEDS: Extrude batch (l24/ex21/gen21.py, 6 ev1212-extrude-*) QUEUED (land.sh 01:4x, branch live2-cov) - report it
+   to lead + qa + psui. Fillet/Chamfer (l24/fc22/gen22.py, 6): fillet ones ok; chamfer runs had remembered type "Two
+   distances" -> zprobe-chamfer-reset + chamfer-tangent rerun on L4 (fc22/listR); chamfer-add-remove-edge-x on L2 (check
+   it read "Distance"; rerun if failed). Feature list (l24/fl23/gen23.py, 6 ev1212-fl-*) running (fl23a L2; fl23b done).
+   Analyse: python3 l24/ex21/an.py <names>; pixels: l24/ex21/px.py <name> <shotA> <shotB>...
 000. lead 22:5x TASKS DONE 23:01:
    1. Sketch patterns LANDED 769b4af13e: ev1211-sketch-{linear,circular}-pattern-count-undo-redo + spline end-point drag.
       The gesture: select, tool, then double-click a canvas label, type, Enter (still a preview); a click on empty canvas
