@@ -1,0 +1,65 @@
+{
+ "name": "ev1212-fl-reorder-down-undo-redo",
+ "about": "spline-parts (Sketch 1, Extrude 1, Fillet 1, Fillet 2, Sketch 2, Extrude 2, Sketch 3, Extrude 3): Fillet 2 dragged below Extrude 2; undo, redo. Live: dragging Fillet 2 below Extrude 2 reorders it (one undo step); undo puts it back, redo reorders it again. Redo's shot differs from the take only in a small spot of the list panel (x 243-289, y 404-431).",
+ "area": "psui",
+ "start": "spline-parts",
+ "steps": [
+  {
+   "do": "drag",
+   "from": {
+    "feature": "Fillet 2"
+   },
+   "to": {
+    "feature": "Extrude 2",
+    "edge": "bottom"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "reordered"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "reorder-undone1"
+  },
+  {
+   "do": "key",
+   "key": "mod+y"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "reorder-redone1"
+  }
+ ]
+}
