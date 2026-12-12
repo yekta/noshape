@@ -12,7 +12,12 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   text as 2 entities (likely the text and its baseline); ours n=1 (part_studio/sketch.rs:7892). Every other state matches.
 
 ## skasm 12-12 06:14: live2's everyday sketch seeds part a (7 takes, 4c3bcd218): 7 of 7 differ; owner skasm
-- [x] closed (skasm 12-12 13:09: trim-held-drag fixed in cfd173c7 (second Perpendicular in a normal view, live2 zprobe-perp b/d), the other six matched on main) P2 **EV1211-SKETCH-A (skasm)** qa uip-verify, results qa-scratch/suites/uipv-ev1211a/ (uip.log, out/). First differences:
+- [ ] REOPENED qa 12-12 17:3x (rerun uipv-ev1211a2 on green e24017af, b5850df3f2 in: 382/405, was 242): trim-held-drag, fillet-radius-edit,
+  polygon-dims, slot-dims, use-face-locate-hole and slot-length-dim match past s1 (s1 .dialog.fields[0].state live "ok" / ours "error" in 6
+  takes = the old recording's artefact per skasm 09:15). STILL OPEN: ev1211-offset-side-dim-edit 21/39: s17 dblclick on the offset
+  dimension at sketch point (24.8, 27.5) opens live's inline editor (s18 focus input "5 mm", all selected) and nothing in ours (focus
+  none), so -8 Enter leaves ours at 5 mm (s22 dimensions[0] live -8 "-8 mm" / ours 5.0; then OFFSET / PARALLEL, geometry 25.03 / 20.03).
+  (was: closed skasm 12-12 13:09: trim-held-drag fixed in cfd173c7 (second Perpendicular in a normal view, live2 zprobe-perp b/d), the other six matched on main) P2 **EV1211-SKETCH-A (skasm)** qa uip-verify, results qa-scratch/suites/uipv-ev1211a/ (uip.log, out/). First differences:
   ev1211-fillet-radius-edit-undo-redo s29 .focus.kind live "other" / ours "none" (33/52); ev1211-trim-held-drag-undo-redo s25
   .sketch.constraints[2] live PERPENDICULAR / ours VERTICAL (29/59); ev1211-offset-side-dim-edit s13 geometry[2] y live 20.03 /
   ours 25.03 (17/39); ev1211-use-face-locate-hole s32 .focus.kind live "other" / ours "none" (36/77); ev1211-slot-dims-undo-redo
