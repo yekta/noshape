@@ -8,25 +8,23 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
-- 12-12 07:17 RESUME HERE (newest; the blocks below hold where this doesn't say).
-  - LANDED today: 86bf3c5a (hover per tool, label box, q, tangent side), de098ab369 (Coincident H line + free line),
-    c28701c593 (Text style kept across sessions: app-core feature_settings.json key "sketchText", scene
-    `keep_text_style_in` hook registered in psui part_studio_hooks::register; psui told, to share the store).
-  - QUEUED b01ea7a1: Offset's default side = right of the first picked curve (`offset_goes_in`; ev1211-offset-side-dim-edit
-    s13: a corner rectangle's top goes in; triangle/closed-loop/qa4 L fit). Scene test renamed
-    offset_side_right_of_the_first_curve_and_one_chain. If it fails: fix forward.
-  - Lead 12-12 queue: (1) interaction-feel.md sketch rows: none open (47 rows "="; Pattern labels placement "–" is psui's
-    to mark) -- done, reported. (2)+(3) regression replay of all ev1211/ev1212 sketch seeds + tx466 on main (binary built
-    from main after c28701c593, before b01ea7a1):
-    - rp39 done: 27/29 (polygon-dims, slot-dims only the step-1 Sketch plane "ok" artefact). offset-side-dim-edit -> b01ea7a1.
-      text-edit s54: live "Delete 2 sketch entities" on a one-text sketch, ours "Delete sketch entity": asked live2
-      TEXT-DELETE-COUNT (REQUESTS.md 12-12 07:10); fix when answered.
-    - rp40 (other 29 seeds) and rp41 (qa's ev1211-fillet-radius-edit-undo-redo s29 and ev1211-use-face-locate-hole s32,
-      focus.kind live "other" = the dim value box) queued in the vibex9 slot: `ssh vibex9 'grep -E "^score|: step"
-      ~/tmp/skasm/rp40.out ~/tmp/skasm/rp41.out'`. Set the step-1 artefact aside with
-      `cd ~/agents/skasm-mac/src && python3 ~/tmp/skasm/cmp1.py ~/tmp/skasm/rpNN <seeds>` (copy of run.compare).
-  - qa ticket EV1211-SKETCH-A (290df59919, TICKETS): run on green 4c3bcd218 (before d6e6e292); on main use-face dim,
-    polygon, slot dims fixed (scene a_used_side_to_a_circle_dimensions_to_its_near_side). Close it from rp40/rp41.
+- 12-12 09:16 RESUME HERE (newest; the blocks below hold where this doesn't say).
+  - LANDED today: 86bf3c5a, de098ab369 (Coincident H line + free line), c28701c593 (Text style kept across sessions:
+    app-core feature_settings.json "sketchText", scene `keep_text_style_in` registered in psui part_studio_hooks),
+    b5850df3f2 (Offset default side = right of the first picked curve).
+  - QUEUED (one batch): eb25c84d (Circle centre aligned with a woken midpoint makes its point with the circle:
+    `link_woken_mids` defers for Line|Circle, Circle arm links `start_mid_links`; ev1212-sketch-edit-cancel-no-undo /
+    add-circle s7 undo), 47507adea3 (Ctrl+V in a sketch pastes a Copy sketch clipboard: psui `copied_sketch_clip` ->
+    scene `clip_of_sketch`; ev1212-sketch-copy-paste-new-sketch s23). If it fails: fix forward.
+  - Lead 12-12 queue: (1) interaction-feel sketch rows: none open (done). (2)+(3) regression replay of all 58
+    ev1211/ev1212 sketch seeds + tx466 on main: rp39 27/29, rp40 25/29, rp41 2/2 (step-1 "ok" artefact set aside
+    with `cd ~/agents/skasm-mac/src && python3 ~/tmp/skasm/cmp1.py ~/tmp/skasm/rpNN <seeds>`; it also flips new
+    seeds' real step 1, ignore that). Remaining diffs:
+    - text-edit s54 "Delete 2 sketch entities": live2 TEXT-DELETE-COUNT (REQUESTS 07:10).
+    - trim-held-drag s25: live 3rd line PERPENDICULAR, ours VERTICAL (inference.rs `squared` rule from te150d, iso
+      view): live2 PERP-SECOND-TOPVIEW (REQUESTS 09:09). Fix the rule when answered.
+    - After the batch lands: replay the 3 ev1212 seeds (sketch-edit-*, copy-paste-new-sketch) to confirm.
+  - qa ticket EV1211-SKETCH-A: TICKETS row annotated 12-12 09:15; only trim-held-drag open.
   - Seed lists: groups in rp39.sh / rp40.sh on vibex9 (G3 never runs).
 - 12-11 22:33 RESUME HERE (newest; the blocks below hold where this doesn't say).
   - Lead's queue (12-11 21:5x): 1. tx199 DONE: patch dropped (font-pick s21: our open font list covers the Text box, the

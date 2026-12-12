@@ -11,6 +11,9 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   ours 25.03 (17/39); ev1211-use-face-locate-hole s32 .focus.kind live "other" / ours "none" (36/77); ev1211-slot-dims-undo-redo
   s32 geometry[0] x live 17.13 / ours 10.19 (39/51); ev1211-polygon-dims-undo-redo s16 .sketch.entities.length live 8 / ours 0
   (16/54); ev1211-slot-length-dim-undo-redo s1 .dialog.fields[0].state live "error" / ours "ok" (72/73).
+  skasm 12-12 09:15, replayed on main (step 1's field state is the old recording's artefact): fillet-radius-edit 52/52,
+  use-face-locate-hole 77/77, slot-dims 51/51, polygon-dims 54/54, slot-length-dim matches; offset-side-dim-edit fixed by
+  b5850df3f2. Open: trim-held-drag (live2 PERP-SECOND-TOPVIEW asked: top view keeps the second PERPENDICULAR, iso te150d not).
 
 ## core 12-12 06:14: live2's everyday Part Studio seeds part b (6 takes, uipv-ev1211b): Linear pattern of a boss overlapping its seed; owner core (psui 12-12: evaluator)
 - [ ] P2 **EV1211-PS-B (core)** ev1211-linear-pattern-feature-undo-redo s10 .dialog.titleState live "error" / ours "ok" (26/28),
