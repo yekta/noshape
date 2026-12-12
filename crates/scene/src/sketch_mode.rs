@@ -2297,10 +2297,31 @@ impl SketchEditor {
         // A centre point arc's end takes no point or curve, only alignments: it sets the sweep alone (live
         // cparc-end-1121: a point or a line's end, on its circle or off, gives VERTICAL to the centre, no COINCIDENT,
         // the radius kept). The Origin on the circle is the exception (live sl468-arc-center-2: the end on it is
-        // COINCIDENT); a pixel off it, the end stays on the circle (live ac476-arc-end-origin).
+        // COINCIDENT); off it, the end goes on the circle level with it (live ac476-arc-end-origin, below).
         if self.tool == Tool::CenterArc && self.clicks.len() == 2 {
             let (c, r) = (self.clicks[0].pos, self.clicks[0].pos.distance(self.clicks[1].pos));
             let on_circle = |i: &Inference| (i.position.distance(c) - r).abs() <= self.world_per_px * 1e-3;
+            // The Origin off the circle puts the end where the circle crosses its level, the crossing nearer the
+            // pointer, HORIZONTAL to it (live ac476-arc-end-origin-1..3: ends (0.28, 0), (4.13, 0), and (1.68, 0) off a
+            // centre at y 5.09, not on the line to the Origin).
+            for i in all.iter_mut().filter(|i| i.kind == InferenceKind::Endpoint && on_origin(i) && !on_circle(i)) {
+                let (o, dy) = (i.position, i.position.y - c.y);
+                let Some(origin) = i.constraints.iter().find_map(|a| match a {
+                    AutoConstraint::CoincidentPoint(e) => Some(*e),
+                    _ => None,
+                }) else {
+                    continue;
+                };
+                if dy.abs() > r {
+                    continue;
+                }
+                let dx = (r * r - dy * dy).sqrt();
+                let x = if (c.x - dx - p.x).abs() <= (c.x + dx - p.x).abs() { c.x - dx } else { c.x + dx };
+                i.kind = InferenceKind::AlignHorizontal;
+                i.reference = Some(o);
+                i.position = DVec2::new(x, o.y);
+                i.constraints = vec![AutoConstraint::HorizontalWith(origin)];
+            }
             all.retain(|i| (on_origin(i) && on_circle(i)) || !matches!(i.kind, InferenceKind::Endpoint | InferenceKind::Midpoint | InferenceKind::Center | InferenceKind::Quadrant | InferenceKind::OnCurve));
         }
         if self.no_point_snap {
@@ -5137,9 +5158,17 @@ impl SketchEditor {
                         AutoConstraint::CoincidentPoint(p) => Some(*p),
                         _ => None,
                     }));
+                    // The Origin clicked off the circle keeps its HORIZONTAL (the end on the Origin's level, see infer).
+                    let r = c[0].pos.distance(c[1].pos);
+                    let origin_level = c[2].inference.as_ref().is_some_and(|i| {
+                        i.kind == InferenceKind::AlignHorizontal
+                            && i.entity.is_some_and(|e| e == noshape_sketch::ORIGIN || is_origin(sk, e))
+                            && (i.position.distance(c[0].pos) - r).abs() <= self.world_per_px * 1e-3
+                    });
                     if let Some(inf) = c[2].inference.as_mut() {
                         inf.constraints.retain(|a| match a {
                             AutoConstraint::CoincidentPoint(_) | AutoConstraint::OnCurve(_) => true,
+                            AutoConstraint::HorizontalWith(_) if origin_level => true,
                             AutoConstraint::HorizontalWith(p) | AutoConstraint::VerticalWith(p) => Some(*p) == centre_on,
                             _ => false,
                         });
@@ -14505,6 +14534,28 @@ mod tests {
         let (a, b) = d.sketch.endpoints(arc).unwrap();
         let ends = [d.sketch.point(a).unwrap(), d.sketch.point(b).unwrap()];
         assert!(ends.iter().any(|e| e.distance(v(px, 0.0)) < 1e-9), "ends {ends:?}");
+    }
+
+    /// Live ac476-arc-end-origin-3: centre (10, 5), start (20, 5), the end clicked on the Origin: the end goes where the
+    /// circle crosses the Origin's level, (1.68, 0), not on the line to the Origin, with one HORIZONTAL (to the Origin).
+    #[test]
+    fn a_centre_point_arc_end_on_the_origin_off_its_circle_is_level_with_it() {
+        let (mut ed, mut d) = editor(Tool::CenterArc);
+        let (c, r) = (v(0.010, 0.005), 0.0099);
+        click(&mut ed, &mut d, c);
+        click(&mut ed, &mut d, c + v(r, 0.0));
+        for a in [0.6f64, 1.5, 2.6, 3.4] {
+            ed.pointer_move(&mut d, c + DVec2::from_angle(a) * r, false, false);
+        }
+        click(&mut ed, &mut d, v(0.0, 0.0));
+        let kinds = d.sketch.constraints().map(|c| c.kind.clone()).collect::<Vec<_>>();
+        assert_eq!(kinds.iter().filter(|k| matches!(k, ConstraintKind::Horizontal { b: Some(_), .. })).count(), 1, "{kinds:?}");
+        assert!(!kinds.iter().any(|k| matches!(k, ConstraintKind::Coincident { .. })), "{kinds:?}");
+        let arc = d.sketch.entities().find(|e| e.kind() == EntityKind::Arc).map(|e| e.id).unwrap();
+        let (a, b) = d.sketch.endpoints(arc).unwrap();
+        let ends = [d.sketch.point(a).unwrap(), d.sketch.point(b).unwrap()];
+        let x = c.x - (r * r - c.y * c.y).sqrt();
+        assert!(ends.iter().any(|e| e.distance(v(x, 0.0)) < 1e-7), "ends {ends:?}, want ({x}, 0)");
     }
 
     /// Live sl468-arc-center-2: the end clicked on the Origin (on the circle) is COINCIDENT with it, unlike a sketch
