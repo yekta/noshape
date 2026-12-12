@@ -2658,3 +2658,40 @@ fn a_face_double_clicked_over_its_selected_sketch_line_clears_both(cx: &mut Test
     pointer.settle(cx, &view);
     assert_eq!(sel(cx), Vec::<Reference>::new(), "s15: the face double-clicked, nothing selected");
 }
+
+/// Live2 (lead 12-12): in Plane's Point normal and Line angle a click at an edge's midpoint takes the midpoint ("Edge
+/// point"), a click on the edge 10 mm from it the edge.
+#[gpui::test]
+fn a_planes_click_at_an_edge_midpoint_takes_the_edge_point(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let mut got = Vec::new();
+    for ty in ["LINE_POINT", "LINE_ANGLE"] {
+        let (window, view) = part_studio_from(cx, &format!("plane-mid-{ty}"), Some(starts["block"].clone()));
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("cPlane", w, cx))).unwrap();
+        wait_until(cx, window, |cx| view.read(cx).edit.is_some() && !view.read(cx).ui_busy());
+        let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the Plane dialog").dialog.clone());
+        dialog.update(cx, |d, cx| d.set_value("cplaneType", noshape_model::ParamValue::Enum(ty.into()), cx));
+        let at = |cx: &mut TestAppContext, p: [f64; 3]| cx.update(|cx| view.read(cx).viewport.read(cx).project(glam::DVec3::from(p) * 1e-3)).expect("on screen");
+        let pointer = Pointer::new(cx, window, &view);
+        for p in [[20., 0., 10.], [30., 0., 10.]] {
+            let q = at(cx, p);
+            pointer.move_to(cx, &view, q + DVec2::new(0.0, 40.0));
+            pointer.move_to(cx, &view, q);
+            pointer.click(cx, &view, q);
+            wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+            draw(cx, window);
+        }
+        let picks = cx.update(|cx| dialog.read(cx).feature.params.query("entities").iter().map(|r| match r {
+            Reference::Implicit { inference: noshape_model::reference::Inference::Midpoint, .. } => "midpoint",
+            Reference::Edge(_) => "edge",
+            _ => "other",
+        }).collect::<Vec<_>>());
+        let first = cx.update(|cx| dialog.read(cx).chip_labels("entities").first().cloned());
+        got.push((ty, picks, first));
+    }
+    let want = |ty| (ty, vec!["midpoint", "edge"], Some("Edge point".to_string()));
+    assert_eq!(got, vec![want("LINE_POINT"), want("LINE_ANGLE")], "(type, Entities after a click at the midpoint then 10 mm along, the first chip)");
+}
