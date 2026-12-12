@@ -1723,6 +1723,27 @@ fn face_pattern_fails(body: &Body, faces: &[usize], instances: &[Instance], merg
         let (Ok(edge), Ok(other)) = (body.shape.sub_shape(ShapeType::Edge, e), body.shape.sub_shape(ShapeType::Face, o as usize)) else { continue };
         let Ok(info) = edge.edge_info() else { continue };
         let Ok(mid) = edge.point_at((info.first_param + info.last_param) * 0.5) else { continue };
+        // A boss's foot (a concave edge) clear of the other face's own edges must not land just touching them, inside
+        // the face: such a copy can't be placed (live's Ø8 boss patterned 6 mm along the block, its copy's foot tangent
+        // to the block's side: ev1211-linear-pattern-feature-undo-redo s10, red until Reapply). Clear of them (20° round
+        // about the corner, 0.27 mm: circular-pattern-feature-boss-reapply-ok) or hanging over (oracle_p1 LP2) it is.
+        if edge_convexity(body, e, s as usize, o as usize) == -1 {
+            let rims: Vec<Shape> = ef
+                .iter()
+                .enumerate()
+                .filter(|(i, gs)| *i != e && gs.contains(&o) && !gs.iter().any(|g| sel.contains(g)))
+                .filter_map(|(i, _)| body.shape.sub_shape(ShapeType::Edge, i).ok())
+                .collect();
+            let near = |a: &Shape| rims.iter().any(|r| k::distance(a, r).is_ok_and(|d| d.distance < tol));
+            let inside = |a: &Shape| {
+                a.edge_info().is_ok_and(|i| {
+                    (0..=16).all(|j| a.point_at(i.first_param + (i.last_param - i.first_param) * j as f64 / 16.0).is_ok_and(|p| k::make_vertex(p).and_then(|v| k::distance(&other, &v)).is_ok_and(|d| d.distance < tol)))
+                })
+            };
+            if !near(&edge) && [instances.first(), instances.last()].into_iter().flatten().any(|inst| k::transform(&edge, &inst.t, false).is_ok_and(|m| near(&m.shape) && inside(&m.shape))) {
+                return true;
+            }
+        }
         let on_part = |p: DVec3| {
             let others = faces_with_boxes.get_or_init(|| {
                 (0..body.faces.len()).filter(|i| !sel.contains(&(*i as u32))).filter_map(|i| body.shape.sub_shape(ShapeType::Face, i).ok()).filter_map(|f| Some((f.bounding_box(false).ok()?, f))).collect()
@@ -1764,9 +1785,9 @@ fn copies_fail(ev: &EvalCtx, f: FeatureId, tool: &Shape, targets: &[usize], inst
     tools.extend(instances.iter().filter_map(|inst| k::transform(tool, &inst.t, false).ok().map(|r| r.shape)));
     let size = tool.bounding_box(false).map(|b| b.diagonal()).unwrap_or(1.0);
     let boxes: Vec<Option<k::BoundingBox>> = tools.iter().map(|t| t.bounding_box(false).ok()).collect();
-    // Copies overlapping each other or the seed fail, added ones too: live's boss patterned 20° apart or 6 mm along is
-    // made only with Reapply (circular-pattern-feature-boss-reapply-ok, ev1211-linear-pattern-feature-undo-redo s10).
-    for i in 0..tools.len() {
+    // Added copies overlapping the seed are made (ps79 circular-pattern-feature-boss-reapply-ok: bosses 20° apart, live
+    // ok before Reapply; ev1211-linear-pattern-feature-undo-redo's 6 mm copy fails for its foot, face_pattern_fails).
+    for i in 0..if add { 0 } else { tools.len() } {
         for j in i + 1..tools.len() {
             let (Some(a), Some(b)) = (&boxes[i], &boxes[j]) else { continue };
             // Copies side by side (boxes sharing a face) don't overlap.
