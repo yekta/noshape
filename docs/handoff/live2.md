@@ -56,7 +56,10 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
    BATCH 11 (b31/gen31.py) QUEUED c75158156e: sketch-copy-paste-new-sketch (real ctrl+v pastes in a sketch: at the cursor,
    selected, Transform tool on), part-copy-here (Transform 1, Copy part), part-hide-all-show-all, plane-hide-all-planes,
    sketch-show-all-sketches, boolean-subtract-undo-redo. Lead 12-12: keep going, Part Studio + Boolean seeds, ~6 a batch.
-   NEXT (told the lead): batch 12: Boolean union/intersect undo, Keep tools, mod+c of selected sketch entities, Transform.
+   BATCH 12 (b32/gen32.py) QUEUED ebf9820a34: boolean-union, boolean-intersect, linear-pattern-part, linear-pattern-count-3,
+   mirror-part (merges into Part 1). Dropped sketch-copy-paste-line-in-sketch: the line click selected nothing, yet ctrl+c/v
+   pasted a whole rectangle (sketch clipboard maybe account-wide); retake with a box select.
+   NEXT (told the lead): batch 13: that retake, Transform translate, Split part, Thicken, Extrude up-to-face.
 000000. QUEUE (lead 03:5x), state 04:42:
    (0) BK471-DIM-PLACE WITHDRAWN by skasm (fixed on main); units stopped; partial table live/skasm/dim-place-region-1211 + REQUESTS Done.
    (1) psui answers DONE + reported (live/psui/psui-q-1211). Seeds DONE: 41 fields-* remembered seeds committed 08a8bb6d7b, queued.
