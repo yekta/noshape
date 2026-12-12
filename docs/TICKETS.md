@@ -39,6 +39,12 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   feature row live "ok" / ours "error" (18/24); with Reapply (s20+) it matches. Row stays open: the overlap check needs live's
   rule for the circular 20° copy too.
 
+## core 12-12 18:5x: a 5 mm Chamfer beside a 4 mm fillet errors in ours, is ok in live (uipv-ev1212p); owner core
+- [ ] P3 **EV1212-CHAMFER-BESIDE-FILLET (core)** ev1212-chamfer-tangent-propagation-off-undo-redo (green e24017af, retake a872f0f5,
+  qa-scratch/suites/uipv-ev1212p/): after the setup (s46), Fillet R4 on edge (40,0,5) matches; then Chamfer on edge (20,0,10) opens at
+  Distance 5 mm (Equal distance, Offset, Tangent propagation) and s69-s76 "Entities to chamfer" is live ok / ours error (8 states);
+  typing 2 mm (s77+) matches again. Also s48-s56: Fillet opens with live's remembered 1 mm / ours 3 mm (remembered value, live2).
+
 ## psui 12-11 12:41: a release handled late on a busy UI thread counts as a long press (the click is lost); owner psui (lead 12-11)
 - [ ] P1 **LATE-RELEASE-LONG-PRESS (psui)**: the viewport times a press from its press's handling to its release's
   (app-core viewport.rs `press_held`, the app's clock). A left press held ≥520 ms selects nothing (live longpress-1122)
