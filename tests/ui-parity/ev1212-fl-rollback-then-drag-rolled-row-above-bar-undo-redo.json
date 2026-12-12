@@ -1,0 +1,87 @@
+{
+ "name": "ev1212-fl-rollback-then-drag-rolled-row-above-bar-undo-redo",
+ "about": "overlap (Sketch 1, Extrude 1 = Part 1 40 x 30 x 10; Sketch 2, Extrude 2 = Part 2 20 x 10 x 15 over x 30..50, y 10..20): the rollback bar dragged below Extrude 1; the rolled-back Sketch 2 dragged above Extrude 1 (out of the rolled-back rows); undo, redo. Live: with the rollback bar below Extrude 1, the rolled-back Sketch 2 can be dragged above Extrude 1 (one undo step): it becomes active above the bar, Extrude 2 stays rolled back. Undo restores the order; redo moves it again. Redo's shot differs from the take only in the list panel (x 243-401, y 300-327, 4238 px).",
+ "area": "psui",
+ "start": "overlap",
+ "steps": [
+  {
+   "do": "drag",
+   "from": {
+    "rollback_bar": true
+   },
+   "to": {
+    "rollback_to": "Extrude 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "rolled-back"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "feature": "Sketch 2"
+   },
+   "to": {
+    "feature": "Extrude 1",
+    "edge": "top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "dragged"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "reorder-undone1"
+  },
+  {
+   "do": "key",
+   "key": "mod+y"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "reorder-redone1"
+  }
+ ]
+}
