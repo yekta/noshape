@@ -3367,8 +3367,10 @@ impl FeatureDialog {
     /// adds nothing here); the `?` link gets a ring.
     fn tab_stop_element(d: Stateful<Div>, h: &FocusHandle, look: Focus) -> Stateful<Div> {
         let blue: Hsla = gpui_kit::rgb(0x1651b0).into();
-        // Undo / Redo do nothing while a control has the keyboard (live 1990 1.13: a checkbox just clicked).
-        let d = d.track_focus(h).on_action(|_: &crate::actions::Undo, _, cx| cx.stop_propagation()).on_action(|_: &crate::actions::Redo, _, cx| cx.stop_propagation());
+        // Undo / Redo do nothing while a checkbox has the keyboard (live 1990 1.13: one just clicked); on a button they
+        // step the dialog (live2 ev1212-extrude-edit-undo-in-dialog: Tab from Depth onto its tolerance button).
+        let d = d.track_focus(h);
+        let d = if matches!(look, Focus::Box) { d.on_action(|_: &crate::actions::Undo, _, cx| cx.stop_propagation()).on_action(|_: &crate::actions::Redo, _, cx| cx.stop_propagation()) } else { d };
         match look {
             Focus::Underline => d.focus(move |s| s.shadow(vec![BoxShadow { color: blue, offset: point(px(0.), px(-2.)), blur_radius: px(0.), spread_radius: px(0.), inset: true }])),
             Focus::Ring => d.focus(move |s| s.shadow(vec![BoxShadow { color: blue, offset: point(px(0.), px(0.)), blur_radius: px(0.), spread_radius: px(1.5), inset: false }])),

@@ -102,6 +102,14 @@ fn rows() -> Vec<Row> {
             }
             expect(got, vec!["15 mm".to_string(), "25.4 mm".into()], "Depth after Tab")
         } },
+        Row { id: "Tab, then Ctrl+Z: the typed depth undone", live: "live2 ev1212-extrude-edit-undo-in-dialog s13-14: '20' + Tab onto Depth's tolerance button, Ctrl+Z -> '10 mm', Undo off, Redo on", gap: false, check: |cx| {
+            let (window, view, dialog) = edit_extrude(cx, "fl-tab-undo");
+            type_in(cx, window, &dialog, "depth", "20", &["tab"]);
+            let typed = depth(cx, window, &view);
+            let on = cx.update_window(window, |_, w, cx| dialog.read(cx).focused_control(w, cx)).unwrap();
+            keys(cx, window, &["secondary-z"]);
+            expect((typed, on, depth(cx, window, &view)), ("20 mm".to_string(), Some("tol:depth".to_string()), "10 mm".to_string()), "(Depth after Tab, the control with the keyboard, Depth after Ctrl+Z)")
+        } },
         Row { id: "refocused: the expression again", live: "the field shows the typed expression ('(10+5) mm'): the value shown blurred is display only", gap: false, check: |cx| {
             let (window, view, dialog) = edit_extrude(cx, "fl-refocus");
             type_in(cx, window, &dialog, "depth", "10+5", &["enter"]);
