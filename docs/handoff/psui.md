@@ -56,7 +56,15 @@ part-studio feel 54/54, assembly-ui 291/291. Check Windows CI after it lands; th
 - qa EV1211-TEXT-DELETE-COUNT = skasm's TEXT-DELETE-COUNT: asked qa to re-own it to skasm.
 - live2: 43 Boolean takes had Keep tools remembered ON (verdicts /root/live2-scratch/l24/kt39/verdicts.json): Keep tools /
   part-count diffs on them are artefacts until retaken. Sweep red-fields probe running (live2).
-- Next: score ev-c2, then Section replays (20 + 3), then part d.
+- NEXT FIRST (lead 12-12 ~15:2x, live2 Sweep probe, 5 cases): a new Sweep, Solid tab, nothing picked: BOTH required
+  fields are errors at open, after the Solid click and on reopening after Esc (Faces and sketch regions = active grey box
+  with red glyphs; Sweep path = 1 px red outline). Live changed between 12-11 01:18 and 12-12 04:33 (same window as
+  Section view). Fix: model-core solid_a.rs sweep(): with profiles and path both empty (non-THIN) blame both
+  (err_at(&["profiles","path"], ...)); check the Thin case stays wallShape-only (live 12-12 sweep-face-along-edge: path ok).
+  Then patch the 196 older Faces-OK states (Sweep Solid/Surface, both fields empty) with a provenance note, as with the
+  12-11 empty-query change; GPUI/model test. Shots /root/live2-scratch/l24/ev/shots/sw1212-sweep-open-*.png (pixels by
+  script). Fixes ev1212-sweep-circle-along-line s34.
+- Then: score ev-c2, then Section replays (20 + 3), then part d.
 
 ## UPDATE 12-12 14:15
 
