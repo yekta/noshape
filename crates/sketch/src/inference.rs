@@ -563,13 +563,19 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                         ConstraintKind::Perpendicular { a: p, b: q } => (p == w || q == w) && !excluded(sk, ctx, if p == w { q } else { p }),
                         _ => false,
                     });
-                    if squared && !starts_on(w) {
-                        return false;
-                    }
                     // Beside the segment (not past an end) the reach is a little longer (live te150-trim-middle: 24.0 px
                     // off it, Perpendicular; "Reach brackets" x3-s12: 24.2 px, Vertical).
                     let along = (a - la).dot(t);
                     let reach = if (0.0..=(lb - la).length()).contains(&along) { PERPENDICULAR_BESIDE_REACH_PX } else { PERPENDICULAR_LINE_REACH_PX };
+                    // In a view normal to the sketch a second one started within that reach is Perpendicular too (live
+                    // ev1212-zprobe-perp b, d: 18 px off; a: 36 px off, Vertical; c, iso: Vertical).
+                    let square_view = ctx.screen.is_none_or(|m| {
+                        let (x, y) = (m.0.x_axis, m.0.y_axis);
+                        (x.length() - y.length()).abs() <= 0.01 * x.length() && x.dot(y).abs() <= 0.01 * x.length_squared()
+                    });
+                    if squared && !starts_on(w) && !(square_view && seen(to_segment) / px <= reach) {
+                        return false;
+                    }
                     seen(to_segment) / px <= reach || seen(mid) / px <= PERPENDICULAR_MID_REACH_PX
                 })
             };
@@ -873,7 +879,16 @@ mod tests {
         assert_eq!(up(&sk), InferenceKind::Perpendicular, "after a Vertical side");
         let first = sk.add_line(v(30.0, -20.0), v(30.0, 70.0));
         sk.add_constraint(ConstraintKind::Perpendicular { a: first, b: held }).unwrap();
-        assert_eq!(up(&sk), InferenceKind::Vertical, "the second");
+        // (te150d is an iso view: the plane foreshortened along y.)
+        let iso = crate::geom::ScreenMetric(glam::DMat2::from_cols(v(0.9, 0.1), v(-0.3, 0.6)));
+        let in_view = |sk: &Sketch, screen: Option<crate::geom::ScreenMetric>, y: f64| {
+            let ctx = InferenceContext { tool: SketchTool::Line, anchor: Some(v(90.0, y)), snap_radius: 7.5, woken: vec![held], screen, ..Default::default() };
+            infer(sk, v(90.01, 70.0), &ctx).into_iter().next().unwrap().kind
+        };
+        assert_eq!(in_view(&sk, Some(iso), -20.0), InferenceKind::Vertical, "the second, iso");
+        // Live ev1212-zprobe-perp b, d (normal to the sketch): started 18 px off, Perpendicular; a: 36 px off, Vertical.
+        assert_eq!(in_view(&sk, None, -18.0), InferenceKind::Perpendicular, "the second, 18 px off, normal to it");
+        assert_eq!(in_view(&sk, None, -36.0), InferenceKind::Vertical, "the second, 36 px off, normal to it");
     }
 
     /// Live's "Reach brackets" (11-21): started within 22.5 px of a held line, or within 30 px of its midpoint, a line
