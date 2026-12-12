@@ -1,0 +1,65 @@
+{
+ "name": "ev1212-fl-reorder-fillet-to-top-undo-redo",
+ "about": "spline-parts (Sketch 1, Extrude 1, Fillet 1, Fillet 2, Sketch 2, Extrude 2, Sketch 3, Extrude 3): Fillet 1 dragged above Sketch 1 (before the part exists); undo, redo. Live: dragging Fillet 1 above Sketch 1 is allowed (one undo step): Fillet 1 becomes the first row, as an error row, and all three parts stay. Undo puts it back; redo reorders it again (2 px differ, x 322-323, y 50-53).",
+ "area": "psui",
+ "start": "spline-parts",
+ "steps": [
+  {
+   "do": "drag",
+   "from": {
+    "feature": "Fillet 1"
+   },
+   "to": {
+    "feature": "Sketch 1",
+    "edge": "top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "dragged"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "reorder-undone1"
+  },
+  {
+   "do": "key",
+   "key": "mod+y"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "reorder-redone1"
+  }
+ ]
+}

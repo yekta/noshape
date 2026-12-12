@@ -1,0 +1,65 @@
+{
+ "name": "ev1212-fl-reorder-sketch-below-its-extrude-undo-redo",
+ "about": "overlap (Sketch 1, Extrude 1 = Part 1 40 x 30 x 10; Sketch 2, Extrude 2 = Part 2 20 x 10 x 15 over x 30..50, y 10..20): Sketch 2 dragged below Extrude 2 (after the extrude that uses it); undo, redo. Live: dragging Sketch 2 below Extrude 2 is allowed (one undo step): Extrude 2 becomes an error row, Part 2 goes and the rollback bar ends at Sketch 2. Undo restores both; redo matches the view after the drag (0 px).",
+ "area": "psui",
+ "start": "overlap",
+ "steps": [
+  {
+   "do": "drag",
+   "from": {
+    "feature": "Sketch 2"
+   },
+   "to": {
+    "feature": "Extrude 2",
+    "edge": "bottom"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "dragged"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "reorder-undone1"
+  },
+  {
+   "do": "key",
+   "key": "mod+y"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "reorder-redone1"
+  }
+ ]
+}

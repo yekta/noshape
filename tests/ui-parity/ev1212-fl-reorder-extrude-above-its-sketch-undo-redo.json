@@ -1,0 +1,65 @@
+{
+ "name": "ev1212-fl-reorder-extrude-above-its-sketch-undo-redo",
+ "about": "spline-parts (Sketch 1, Extrude 1, Fillet 1, Fillet 2, Sketch 2, Extrude 2, Sketch 3, Extrude 3): Extrude 3 dragged above Sketch 3 (before the sketch it uses: refused? error row?); undo, redo. Live: dragging Extrude 3 above Sketch 3 is allowed (one undo step): Extrude 3 becomes an error row above Sketch 3, Part 3 goes and the rollback bar ends at Sketch 3. Undo puts it back with Part 3; redo reorders it again. Redo's shot differs from the take only in the list panel (x 243-643, y 412-475, 25136 px).",
+ "area": "psui",
+ "start": "spline-parts",
+ "steps": [
+  {
+   "do": "drag",
+   "from": {
+    "feature": "Extrude 3"
+   },
+   "to": {
+    "feature": "Sketch 3",
+    "edge": "top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "dragged"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "reorder-undone1"
+  },
+  {
+   "do": "key",
+   "key": "mod+y"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "reorder-redone1"
+  }
+ ]
+}
