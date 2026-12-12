@@ -42,7 +42,7 @@ fn dialog(cx: &mut TestAppContext, name: &str, mode: Mode, release_name: &str) -
 fn dialog_with(cx: &mut TestAppContext, name: &str, mode: Mode, release_name: &str, more: impl FnOnce(&mut noshape_ops::Ctx, &dyn Fn(&mut noshape_ops::Ctx, &str, serde_json::Value) -> serde_json::Value)) -> (AnyWindowHandle, Entity<ReleaseDialog>, TabId) {
     cx.update(gpui_kit::init);
     register_hooks();
-    let dir = std::env::temp_dir().join(format!("noshape-release-ui-{name}-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir(&format!("noshape-release-ui-{name}"));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("rel.noshape");
     for ext in ["", "-wal", "-shm"] {
@@ -119,7 +119,7 @@ impl Render for AddRoot {
 fn add_items_opens_with_the_parts_listed_and_a_row_click_picks_one(cx: &mut TestAppContext) {
     cx.update(gpui_kit::init);
     register_hooks();
-    let dir = std::env::temp_dir().join(format!("noshape-release-ui-add-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir("noshape-release-ui-add");
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("two.noshape");
     for ext in ["", "-wal", "-shm"] {

@@ -40,7 +40,7 @@ fn pause(cx: &mut TestAppContext, window: AnyWindowHandle, ms: u64) {
 #[gpui::test]
 fn a_typed_run_undoes_in_one_step(cx: &mut TestAppContext) {
     cx.update(gpui_kit::init);
-    let dir = std::env::temp_dir().join(format!("noshape-ui-fs-undo-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir("noshape-ui-fs-undo");
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("ui.noshape");
     let _ = std::fs::remove_file(&path);
@@ -105,7 +105,7 @@ fn a_typed_run_undoes_in_one_step(cx: &mut TestAppContext) {
 #[gpui::test]
 fn a_new_error_shows_800_ms_after_the_last_key_and_its_fix_clears_at_580_ms(cx: &mut TestAppContext) {
     cx.update(gpui_kit::init);
-    let dir = std::env::temp_dir().join(format!("noshape-ui-fs-check-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir("noshape-ui-fs-check");
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("ui.noshape");
     let _ = std::fs::remove_file(&path);
@@ -180,7 +180,7 @@ fn ace_line_keys_comment_move_duplicate_and_remove(cx: &mut TestAppContext) {
         gpui_kit::init(cx);
         super::bind_keys(cx);
     });
-    let dir = std::env::temp_dir().join(format!("noshape-ui-fs-lines-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir("noshape-ui-fs-lines");
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("ui.noshape");
     let _ = std::fs::remove_file(&path);
@@ -263,7 +263,7 @@ fn the_completion_list_shows_230_ms_after_the_key(cx: &mut TestAppContext) {
         gpui_kit::init(cx);
         super::bind_keys(cx);
     });
-    let dir = std::env::temp_dir().join(format!("noshape-ui-fs-ac-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir("noshape-ui-fs-ac");
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("ui.noshape");
     let _ = std::fs::remove_file(&path);
@@ -344,7 +344,7 @@ fn the_completion_list_shows_230_ms_after_the_key(cx: &mut TestAppContext) {
 fn ctrl_over_a_defined_identifier_shows_a_link_that_goes_to_it(cx: &mut TestAppContext) {
     use gpui_kit::{Modifiers, VisualTestContext};
     cx.update(gpui_kit::init);
-    let dir = std::env::temp_dir().join(format!("noshape-ui-fs-ctrl-link-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir("noshape-ui-fs-ctrl-link");
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("ui.noshape");
     let _ = std::fs::remove_file(&path);
@@ -413,7 +413,7 @@ fn ctrl_over_a_defined_identifier_shows_a_link_that_goes_to_it(cx: &mut TestAppC
 fn ace_feel_outdent_triple_click_bracket_boxes_and_wheel(cx: &mut TestAppContext) {
     use gpui_kit::{Modifiers, MouseButton, MouseDownEvent, MouseUpEvent, ScrollDelta, ScrollWheelEvent, VisualTestContext, point};
     cx.update(gpui_kit::init);
-    let dir = std::env::temp_dir().join(format!("noshape-ui-fs-ace-feel-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir("noshape-ui-fs-ace-feel");
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("ui.noshape");
     let _ = std::fs::remove_file(&path);
@@ -505,7 +505,7 @@ fn typing_pairs_nothing_and_enter_after_a_brace_indents_without_closing_it(cx: &
         gpui_kit::init(cx);
         super::bind_keys(cx);
     });
-    let dir = std::env::temp_dir().join(format!("noshape-ui-fs-pairs-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir("noshape-ui-fs-pairs");
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("ui.noshape");
     let _ = std::fs::remove_file(&path);
@@ -562,7 +562,7 @@ fn a_double_click_takes_the_word_and_a_triple_click_the_line(cx: &mut TestAppCon
         gpui_kit::init(cx);
         super::bind_keys(cx);
     });
-    let dir = std::env::temp_dir().join(format!("noshape-ui-fs-clicks-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir("noshape-ui-fs-clicks");
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("ui.noshape");
     let _ = std::fs::remove_file(&path);
@@ -618,7 +618,7 @@ fn a_double_click_takes_the_word_and_a_triple_click_the_line(cx: &mut TestAppCon
 #[gpui::test]
 fn new_feature_boxes_its_tab_stops(cx: &mut TestAppContext) {
     cx.update(gpui_kit::init);
-    let dir = std::env::temp_dir().join(format!("noshape-ui-fs-new-stops-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir("noshape-ui-fs-new-stops");
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("ui.noshape");
     let _ = std::fs::remove_file(&path);
@@ -693,7 +693,7 @@ fn new_feature_boxes_its_tab_stops(cx: &mut TestAppContext) {
 fn an_errors_tooltip_shows_under_its_line_only_over_the_underline(cx: &mut TestAppContext) {
     use gpui_kit::{Modifiers, VisualTestContext};
     cx.update(gpui_kit::init);
-    let dir = std::env::temp_dir().join(format!("noshape-ui-fs-squiggle-tip-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir("noshape-ui-fs-squiggle-tip");
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("ui.noshape");
     let _ = std::fs::remove_file(&path);
@@ -766,7 +766,7 @@ fn an_errors_tooltip_shows_under_its_line_only_over_the_underline(cx: &mut TestA
 fn the_commit_caret_is_18_px_and_the_right_group_ends_at_the_edge(cx: &mut TestAppContext) {
     use gpui_kit::VisualTestContext;
     cx.update(gpui_kit::init);
-    let dir = std::env::temp_dir().join(format!("noshape-ui-fs-commit-caret-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir("noshape-ui-fs-commit-caret");
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("ui.noshape");
     let _ = std::fs::remove_file(&path);
@@ -806,7 +806,7 @@ fn the_commit_caret_is_18_px_and_the_right_group_ends_at_the_edge(cx: &mut TestA
 #[gpui::test]
 fn the_editors_caret_is_2_px_wide(cx: &mut TestAppContext) {
     cx.update(gpui_kit::init);
-    let dir = std::env::temp_dir().join(format!("noshape-ui-fs-caret-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir("noshape-ui-fs-caret");
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("ui.noshape");
     let _ = std::fs::remove_file(&path);

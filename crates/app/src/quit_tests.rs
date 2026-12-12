@@ -7,7 +7,7 @@ use noshape_model::Document;
 
 #[gpui::test]
 fn quitting_commits_a_pending_edit(cx: &mut TestAppContext) {
-    let dir = std::env::temp_dir().join(format!("noshape-quit-commit-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir("noshape-quit-commit");
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("q.noshape");
     for ext in ["", "-wal", "-shm"] {
@@ -41,7 +41,7 @@ fn quitting_commits_a_pending_edit(cx: &mut TestAppContext) {
 /// A document open without an edit waiting closes on quit too: no -wal or -shm left beside it (lead P0 11-22).
 #[gpui::test]
 fn quitting_closes_an_open_document(cx: &mut TestAppContext) {
-    let dir = std::env::temp_dir().join(format!("noshape-quit-close-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir("noshape-quit-close");
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("c.noshape");
     for ext in ["", "-wal", "-shm"] {

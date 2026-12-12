@@ -165,7 +165,8 @@ worker on wgpu's no-op backend), keys through GPUI's dispatch. Example: part-stu
   ui_tests;`), with `#[gpui::test] fn …(cx: &mut TestAppContext)`, and import gpui_kit names one by one (a glob brings
   GPUI's `test` macro in, and `#[gpui::test]`'s own `#[test]` then recurses). Set up: `cx.update(gpui_kit::init)`,
   `cx.bind_keys(actions::default_key_bindings())` (the app's keys without the user's customizations),
-  `part_studio_hooks::register_for_tests()` (inert app hooks), a document from `Session::create` in a temp dir, the
+  `part_studio_hooks::register_for_tests()` (inert app hooks), a document from `Session::create` in
+  `noshape_ui_test_support::test_dir(name)` (never a bare temp dir: it is removed at the test's end and the binary's exit), the
   view inside a wrapper with `key_context("Workspace")` (the default bindings' context, e.g. Esc → Cancel) via
   `gpui_kit::open_window`, the view built with `Gpu::headless().unwrap()`, then `window.activate_window()`: focus
   events (an input's select-on-focus) only run in an active window, and without it a test passes where the app

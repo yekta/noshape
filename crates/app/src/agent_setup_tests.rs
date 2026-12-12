@@ -27,7 +27,7 @@ fn draw(cx: &mut TestAppContext, w: AnyWindowHandle) {
 
 /// A home with nothing but a `claude` that hangs (as one waiting on a login or the network would).
 fn slow_claude_env(name: &str) -> Env {
-    let home = std::env::temp_dir().join(format!("noshape-setup-{name}-{}", std::process::id()));
+    let home = noshape_ui_test_support::test_dir(&format!("noshape-setup-{name}"));
     let bin = home.join("bin");
     std::fs::create_dir_all(&bin).unwrap();
     let claude = bin.join(if cfg!(windows) { "claude.cmd" } else { "claude" });

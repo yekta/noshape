@@ -18,16 +18,76 @@ static OWN_CONFIG_DIR: extern "C" fn() = own_config_dir;
 
 extern "C" fn own_config_dir() {
     few_malloc_arenas();
+    // The process's temp directory is its own root too: what the app writes there (export stores, translations,
+    // merge files, print PDFs) goes with it at exit.
+    let root = run_root();
+    let _ = std::fs::create_dir_all(root);
+    for var in ["TMPDIR", "TMP", "TEMP"] {
+        // SAFETY: before `main`: no other thread exists to read the environment.
+        unsafe { std::env::set_var(var, root) };
+    }
+    OWN_DIRS.lock().unwrap_or_else(|e| e.into_inner()).push(root.to_path_buf());
     // (The documents page lists the documents folder: this binary's own, never the user's ~/Documents/noshape.)
     // A run's own directory (rb.sh, the tiers) holds one per binary: a binary's settings (release-ui's managed
     // workflows) never reach the next one.
     for (var, kind) in [("NOSHAPE_CONFIG_DIR", "config"), ("NOSHAPE_DOCUMENTS_DIR", "documents")] {
-        let base = std::env::var_os(var).map_or_else(std::env::temp_dir, std::path::PathBuf::from);
-        let dir = base.join(format!("noshape-ui-tests-{kind}-{}", std::process::id()));
+        let Some(base) = std::env::var_os(var) else {
+            let dir = root.join(kind);
+            let _ = std::fs::create_dir_all(&dir);
+            // SAFETY: as above.
+            unsafe { std::env::set_var(var, &dir) };
+            continue;
+        };
+        let dir = std::path::PathBuf::from(base).join(format!("noshape-ui-tests-{kind}-{}", std::process::id()));
         let _ = std::fs::create_dir_all(&dir);
-        // SAFETY: before `main`: no other thread exists to read the environment.
+        // SAFETY: as above.
         unsafe { std::env::set_var(var, &dir) };
+        OWN_DIRS.lock().unwrap_or_else(|e| e.into_inner()).push(dir);
     }
+    unsafe extern "C" {
+        fn atexit(f: extern "C" fn()) -> i32;
+    }
+    // SAFETY: the C runtime's atexit with a function that lives as long as the binary.
+    unsafe { atexit(remove_own_dirs) };
+}
+
+static ROOT: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
+
+/// The binary's own directories (its temp root with [`test_dir`]'s, settings, documents), removed at its exit: each run left them
+/// behind (vibe2's ~/tmp held 1.74 M test directories on 12-12).
+static OWN_DIRS: std::sync::Mutex<Vec<std::path::PathBuf>> = std::sync::Mutex::new(Vec::new());
+
+extern "C" fn remove_own_dirs() {
+    for dir in OWN_DIRS.lock().unwrap_or_else(|e| e.into_inner()).iter() {
+        let _ = std::fs::remove_dir_all(dir);
+    }
+}
+
+fn run_root() -> &'static std::path::Path {
+    ROOT.get_or_init(|| std::env::temp_dir().join(format!("noshape-ui-tests-{}", std::process::id())))
+}
+
+/// A test's scratch directory: removed when dropped, and with the binary's own root at its exit.
+pub struct TestDir(std::path::PathBuf);
+
+impl Drop for TestDir {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+thread_local! {
+    static HELD: std::cell::RefCell<Vec<TestDir>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// A new empty directory for the running test, named after `name`, kept till the test's thread ends (a test's windows
+/// hold their documents open till then) and then removed.
+pub fn test_dir(name: &str) -> std::path::PathBuf {
+    static N: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let dir = run_root().join(format!("{name}-{}", N.fetch_add(1, std::sync::atomic::Ordering::Relaxed)));
+    std::fs::create_dir_all(&dir).unwrap_or_else(|e| panic!("{}: {e}", dir.display()));
+    HELD.with(|h| h.borrow_mut().push(TestDir(dir.clone())));
+    dir
 }
 
 /// Two malloc arenas for the whole binary (glibc): each of the harness's test threads otherwise took one of its own and

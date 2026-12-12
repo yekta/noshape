@@ -355,7 +355,7 @@ fn rows() -> Vec<Row> {
             expect((dialog, aspect), (Some((Some("Insert an image"), true)), Some(2.0)), "the dialog's title and Libraries tab, the box's width / height")
         } },
         Row { id: "insert image / the user's images library", live: "behaviours dx (11-21 15:31): Library lists '‹name› images' above Onshape images, which stays the default; choosing it sets Type to its first entry and Image to that one's first image; Done takes it to the image box", gap: false, check: |cx| {
-            let dir = std::env::temp_dir().join(format!("noshape-st-imglib-{}", std::process::id()));
+            let dir = noshape_ui_test_support::test_dir("noshape-st-imglib");
             let _ = std::fs::remove_dir_all(&dir);
             std::fs::create_dir_all(dir.join("lib")).map_err(|e| e.to_string())?;
             let png = dir.join("img-A.png");

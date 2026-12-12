@@ -44,7 +44,7 @@ fn page(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<StartVi
     register_test_hooks();
     let gpu = crate::gpu::Gpu::headless().unwrap();
     cx.update(|cx| cx.set_global(crate::gpu::GpuGlobal(gpu)));
-    let dir = std::env::temp_dir().join(format!("noshape-start-feel-{name}-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir(&format!("noshape-start-feel-{name}"));
     let docs: Vec<DocEntry> = ["A", "B", "C", "D", "E"]
         .iter()
         .enumerate()
@@ -472,7 +472,7 @@ fn a_documents_name_tips_click_to_open_above_it(cx: &mut TestAppContext) {
 #[gpui::test]
 fn a_hovered_folder_tile_shows_its_trash_and_name_tip(cx: &mut TestAppContext) {
     let (w, view) = page(cx, "tile-hover");
-    let dir = std::env::temp_dir().join(format!("noshape-start-feel-tiles-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir("noshape-start-feel-tiles");
     cx.update(|cx| {
         view.update(cx, |v, cx| {
             (v.view, v.folders_open, v.outside) = (ViewMode::Grid, true, vec![dir.join("Parts"), dir.join("Tools")]);

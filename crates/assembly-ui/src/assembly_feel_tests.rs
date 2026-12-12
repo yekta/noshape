@@ -47,7 +47,7 @@ pub(super) fn gpu_pointer() -> Option<parking_lot::MutexGuard<'static, ()>> {
 fn document(cx: &mut TestAppContext, name: &str, make: impl FnOnce(&mut Ctx)) -> std::path::PathBuf {
     cx.update(gpui_kit::init);
     crate::assembly_hooks::register_for_tests();
-    let dir = std::env::temp_dir().join(format!("noshape-asm-feel-{name}-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir(&format!("noshape-asm-feel-{name}"));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("asm.noshape");
     for ext in ["", "-wal", "-shm"] {
@@ -2734,7 +2734,7 @@ fn live_speed_1125_assembly_rows(cx: &mut TestAppContext) {
     let Some(_gpu) = gpu_pointer() else { return };
     cx.update(gpui_kit::init);
     crate::assembly_hooks::register_for_tests();
-    let path = std::env::temp_dir().join(format!("noshape-speed-scissor-{}.noshape", std::process::id()));
+    let path = noshape_ui_test_support::test_dir("noshape-speed-scissor").join("noshape-speed-scissor.noshape");
     std::fs::copy(&src, &path).unwrap();
     let (window, view) = open_tab_from_top(cx, &path, "Sub 6ed9b2", false, |v| v.result.occurrences.len() >= 19);
     cx.update_window(window, |_, _, cx| view.update(cx, |v, cx| {

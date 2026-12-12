@@ -19,7 +19,7 @@ fn manager(cx: &mut TestAppContext, name: &str) -> (Entity<DocModel>, Entity<Tab
     cx.update(gpui_kit::init);
     let gpu = crate::gpu::Gpu::headless().unwrap();
     cx.update(|cx| cx.set_global(crate::gpu::GpuGlobal(gpu)));
-    let dir = std::env::temp_dir().join(format!("noshape-tab-manager-{name}-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir(&format!("noshape-tab-manager-{name}"));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("tabs.noshape");
     for ext in ["", "-wal", "-shm"] {

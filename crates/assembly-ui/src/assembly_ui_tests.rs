@@ -19,13 +19,6 @@ fn call(ctx: &mut Ctx, tool: &str, args: Value) -> Value {
 
 /// A block (Part 1 <1>), a pin (Part 2 <1>) and a Linear pattern 1 of the
 /// pin (its copy Part 2 <2>), in Assembly 1 of a test window.
-/// A number of its own for each scratch document (docs/TESTS.md): a test opening the same name twice finds the first
-/// still held open on Windows ("already exists", crossed_limits_leave_the_part_where_it_was).
-fn scratch_n() -> u64 {
-    static N: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
-    N.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
-}
-
 fn pattern_assembly(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<AssemblyView>) {
     let path = pattern_document(cx, name);
     open_assembly(cx, &path)
@@ -35,7 +28,7 @@ fn pattern_assembly(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, En
 fn pattern_document(cx: &mut TestAppContext, name: &str) -> std::path::PathBuf {
     cx.update(gpui_kit::init);
     crate::assembly_hooks::register_for_tests();
-    let dir = std::env::temp_dir().join(format!("noshape-asm-ui-{name}-{}-{}", std::process::id(), scratch_n()));
+    let dir = noshape_ui_test_support::test_dir(&format!("noshape-asm-ui-{name}"));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("asm.noshape");
     for ext in ["", "-wal", "-shm"] {
@@ -142,7 +135,7 @@ fn sub_assembly(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity
 fn sub_assembly_with(cx: &mut TestAppContext, name: &str, more: impl FnOnce(&mut Ctx)) -> (AnyWindowHandle, Entity<AssemblyView>) {
     cx.update(gpui_kit::init);
     crate::assembly_hooks::register_for_tests();
-    let dir = std::env::temp_dir().join(format!("noshape-asm-ui-{name}-{}-{}", std::process::id(), scratch_n()));
+    let dir = noshape_ui_test_support::test_dir(&format!("noshape-asm-ui-{name}"));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("asm.noshape");
     for ext in ["", "-wal", "-shm"] {
@@ -667,7 +660,7 @@ fn a_cached_assembly_stands_in_until_the_real_one_lands(cx: &mut TestAppContext)
         r.occurrences.iter().map(|o| (o.path.clone(), o.instance_name.clone(), o.mesh.positions.clone(), o.mesh.indices.clone(), o.transform)).collect()
     };
     let names = |r: &noshape_model::assembly::eval::AssemblyResult| -> Vec<String> { r.nodes.iter().map(|n| n.name.clone()).collect() };
-    let dir = std::env::temp_dir().join(format!("noshape-asm-cache-ui-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir("noshape-asm-cache-ui");
     let _ = std::fs::remove_dir_all(&dir);
     let cached = super::open::cache_round_trip(&real, &dir).expect("the cached evaluation");
     let _ = std::fs::remove_dir_all(&dir);
@@ -1009,7 +1002,7 @@ fn a_mate_connector_pick_is_selected_and_undone_in_the_dialog(cx: &mut TestAppCo
 fn selective_updates_version_graph_picks_and_ticks_the_row(cx: &mut TestAppContext) {
     cx.update(gpui_kit::init);
     crate::assembly_hooks::register_for_tests();
-    let dir = std::env::temp_dir().join(format!("noshape-asm-ui-version-graph-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir("noshape-asm-ui-version-graph");
     std::fs::create_dir_all(&dir).unwrap();
     let (src, top) = (dir.join("src.noshape"), dir.join("top.noshape"));
     for p in [&src, &top] {
@@ -1080,7 +1073,7 @@ fn selective_updates_version_graph_picks_and_ticks_the_row(cx: &mut TestAppConte
 fn a_pattern_fields_configure_takes_the_click(cx: &mut TestAppContext) {
     cx.update(gpui_kit::init);
     crate::assembly_hooks::register_for_tests();
-    let dir = std::env::temp_dir().join(format!("noshape-asm-ui-pattern-configure-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir("noshape-asm-ui-pattern-configure");
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("asm.noshape");
     for ext in ["", "-wal", "-shm"] {
@@ -1908,7 +1901,7 @@ fn assembly_center_of_mass_is_worked_out_off_the_click(cx: &mut TestAppContext) 
 fn another_documents_part_pins_its_reference(cx: &mut TestAppContext) {
     cx.update(gpui_kit::init);
     crate::assembly_hooks::register_for_tests();
-    let dir = std::env::temp_dir().join(format!("noshape-asm-ui-pin-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir("noshape-asm-ui-pin");
     std::fs::create_dir_all(&dir).unwrap();
     let (src, top) = (dir.join("src.noshape"), dir.join("top.noshape"));
     for p in [&src, &top] {
@@ -3911,7 +3904,7 @@ fn cancelling_an_insertion_offers_restore(cx: &mut TestAppContext) {
 fn a_snap_insert_onto_a_plain_face_takes_its_centroid_and_turns_about_x(cx: &mut TestAppContext) {
     cx.update(gpui_kit::init);
     crate::assembly_hooks::register_for_tests();
-    let dir = std::env::temp_dir().join(format!("noshape-asm-ui-snap-insert-face-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir("noshape-asm-ui-snap-insert-face");
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("asm.noshape");
     for ext in ["", "-wal", "-shm"] {
@@ -3964,7 +3957,7 @@ fn a_snap_insert_onto_a_plain_face_takes_its_centroid_and_turns_about_x(cx: &mut
 fn two_parts_document(cx: &mut TestAppContext, name: &str, make: impl FnOnce(&mut Ctx)) -> std::path::PathBuf {
     cx.update(gpui_kit::init);
     crate::assembly_hooks::register_for_tests();
-    let dir = std::env::temp_dir().join(format!("noshape-asm-ui-{name}-{}-{}", std::process::id(), scratch_n()));
+    let dir = noshape_ui_test_support::test_dir(&format!("noshape-asm-ui-{name}"));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("asm.noshape");
     for ext in ["", "-wal", "-shm"] {
@@ -4137,7 +4130,7 @@ fn an_edited_mate_down_to_one_connector_says_it_needs_two(cx: &mut TestAppContex
 fn pin_block_document(cx: &mut TestAppContext, name: &str) -> std::path::PathBuf {
     cx.update(gpui_kit::init);
     crate::assembly_hooks::register_for_tests();
-    let dir = std::env::temp_dir().join(format!("noshape-asm-ui-{name}-{}-{}", std::process::id(), scratch_n()));
+    let dir = noshape_ui_test_support::test_dir(&format!("noshape-asm-ui-{name}"));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("asm.noshape");
     for ext in ["", "-wal", "-shm"] {
@@ -4833,7 +4826,7 @@ fn a_hovered_connector_chip_lights_its_face(cx: &mut TestAppContext) {
 fn mirror_strategy_update_on_a_subassembly_makes_its_mirrored_assembly(cx: &mut TestAppContext) {
     cx.update(gpui_kit::init);
     crate::assembly_hooks::register_for_tests();
-    let dir = std::env::temp_dir().join(format!("noshape-asm-ui-derived-mirror-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir("noshape-asm-ui-derived-mirror");
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("asm.noshape");
     for ext in ["", "-wal", "-shm"] {
@@ -4919,7 +4912,7 @@ fn mirror_strategy_update_on_a_subassembly_makes_its_mirrored_assembly(cx: &mut 
 fn a_derived_mirror_nodes_menu_and_dialog(cx: &mut TestAppContext) {
     cx.update(gpui_kit::init);
     crate::assembly_hooks::register_for_tests();
-    let dir = std::env::temp_dir().join(format!("noshape-asm-ui-derived-node-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir("noshape-asm-ui-derived-node");
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("asm.noshape");
     for ext in ["", "-wal", "-shm"] {
@@ -5822,7 +5815,7 @@ fn an_empty_named_positions_panel_says_what_they_are_and_adds_the_first(cx: &mut
 fn a_version_shows_the_view_only_bar_in_place_of_the_toolbar(cx: &mut TestAppContext) {
     cx.update(gpui_kit::init);
     crate::assembly_hooks::register_for_tests();
-    let dir = std::env::temp_dir().join(format!("noshape-asm-ui-version-bar-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir("noshape-asm-ui-version-bar");
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("bar.noshape");
     for ext in ["", "-wal", "-shm"] {
@@ -5983,7 +5976,7 @@ fn a_picked_pattern_direction_previews_at_once(cx: &mut TestAppContext) {
 fn an_unresolved_mates_chips_say_missing_mate_connector_of_their_instance(cx: &mut TestAppContext) {
     cx.update(gpui_kit::init);
     crate::assembly_hooks::register_for_tests();
-    let dir = std::env::temp_dir().join(format!("noshape-asm-ui-unresolved-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir("noshape-asm-ui-unresolved");
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("asm.noshape");
     for ext in ["", "-wal", "-shm"] {
@@ -6039,7 +6032,7 @@ fn an_arc_edges_connector_is_its_centre_near_its_end(cx: &mut TestAppContext) {
     use noshape_scene::{asm_scene::AsmPickTarget, builder::PickKind};
     cx.update(gpui_kit::init);
     crate::assembly_hooks::register_for_tests();
-    let dir = std::env::temp_dir().join(format!("noshape-asm-ui-arc-centre-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir("noshape-asm-ui-arc-centre");
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("asm.noshape");
     for ext in ["", "-wal", "-shm"] {

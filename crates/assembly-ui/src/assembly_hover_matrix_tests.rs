@@ -61,7 +61,7 @@ fn matrix(cx: &mut TestAppContext, name: &str) -> Matrix {
 fn matrix_of(cx: &mut TestAppContext, name: &str, start: &serde_json::Value, camera: impl Fn(f64) -> noshape_render::Camera) -> Matrix {
     cx.update(gpui_kit::init);
     crate::assembly_hooks::register_for_tests();
-    let dir = std::env::temp_dir().join(format!("noshape-asm-matrix-{name}-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir(&format!("noshape-asm-matrix-{name}"));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("hm.noshape");
     for ext in ["", "-wal", "-shm"] {
@@ -802,7 +802,7 @@ fn live_1128(cx: &mut TestAppContext, name: &str) -> Matrix {
         "mates": [{ "type": "Fastened", "name": "Fastened 1", "a": { "instance": "Part 3 <1>", "face": [-30, 15, 5] }, "b": { "instance": "Part 1 <1>", "face": [20, 15, 10] } }] } });
     cx.update(gpui_kit::init);
     crate::assembly_hooks::register_for_tests();
-    let dir = std::env::temp_dir().join(format!("noshape-asm-matrix-{name}-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir(&format!("noshape-asm-matrix-{name}"));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("hm.noshape");
     for ext in ["", "-wal", "-shm"] {

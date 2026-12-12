@@ -36,7 +36,7 @@ thread_local! {
 fn drawing(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<DrawingEditor>) {
     cx.update(gpui_kit::init);
     crate::drawing_hooks::register_for_tests();
-    let dir = std::env::temp_dir().join(format!("noshape-drawing-ui-{name}-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir(&format!("noshape-drawing-ui-{name}"));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("drawing.noshape");
     for ext in ["", "-wal", "-shm"] {
@@ -198,7 +198,7 @@ fn a_cached_sheet_stands_in_until_the_real_one_is_complete(cx: &mut TestAppConte
     }
     let real = cx.update(|cx| editor.read(cx).built.clone()).expect("the sheet built");
     assert!(cx.update(|cx| editor.read(cx).real_sheet_in()) && real.placements.len() >= 3, "the suggested views computed");
-    let dir = std::env::temp_dir().join(format!("noshape-drawing-cache-ui-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir("noshape-drawing-cache-ui");
     let _ = std::fs::remove_dir_all(&dir);
     let shelf = crate::display_cache::Shelf::dir(&dir);
     crate::drawing_open::store_sheet(&shelf, "k", &real).unwrap();
@@ -1687,7 +1687,7 @@ fn drawing_context_menus_are_lives(cx: &mut TestAppContext) {
         run("drawing_hatch_region", json!({ "drawing": dw, "points": [[120, 255]] }));
         run("drawing_centerline", json!({ "drawing": dw, "kind": "two_point", "picks": [a, [a[0], a[1] + 8.0]] }));
         // A 1×1 PNG.
-        let png = std::env::temp_dir().join(format!("noshape-menu-dump-{}.png", std::process::id()));
+        let png = noshape_ui_test_support::test_dir("noshape-menu-dump").join("noshape-menu-dump.png");
         let bytes: &[u8] = &[0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0x0d, 0x49, 0x48, 0x44, 0x52, 0, 0, 0, 1, 0, 0, 0, 1, 8, 6, 0, 0, 0, 0x1f, 0x15, 0xc4, 0x89, 0, 0, 0, 0x0d, 0x49, 0x44, 0x41, 0x54, 0x78, 0xda, 0x63, 0xfc, 0xff, 0x9f, 0xa1, 0x1e, 0, 0x07, 0x82, 0x02, 0x7f, 0x3d, 0xc8, 0x48, 0xef, 0, 0, 0, 0, 0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82];
         if std::fs::write(&png, bytes).is_ok() {
             run("drawing_insert_image", json!({ "drawing": dw, "path": png.to_string_lossy(), "position": [200, 230], "to": [230, 260] }));

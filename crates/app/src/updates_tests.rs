@@ -60,7 +60,7 @@ fn the_card_shows_each_phase_until_closed(cx: &mut TestAppContext) {
 
 #[test]
 fn the_reopen_list_is_read_once() {
-    let dir = std::env::temp_dir().join(format!("noshape-reopen-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir("noshape-reopen");
     std::fs::create_dir_all(&dir).unwrap();
     let doc = dir.join("a.noshape");
     std::fs::write(&doc, "").unwrap();

@@ -38,7 +38,7 @@ fn panel_versions(cx: &mut TestAppContext, name: &str, edits: usize, versions: [
 /// [`panel_versions`] as the panel, or as the documents page's Versions and history page (`page`).
 fn history_view(cx: &mut TestAppContext, name: &str, edits: usize, versions: [&str; 2], page: bool) -> (AnyWindowHandle, Entity<HistoryPanel>, Entity<DocModel>) {
     cx.update(gpui_kit::init);
-    let dir = std::env::temp_dir().join(format!("noshape-history-feel-{name}-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir(&format!("noshape-history-feel-{name}"));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("versions.noshape");
     for ext in ["", "-wal", "-shm"] {
@@ -314,7 +314,7 @@ fn a_feature_only_in_the_base_reads_does_not_exist_in_target_beside_its_paramete
         open_workspace_window: |_, _, _| Ok(()),
         open_compare_window: |_, _, _, _| Ok(()),
     });
-    let dir = std::env::temp_dir().join(format!("noshape-history-feel-cmp-missing-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir("noshape-history-feel-cmp-missing");
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("versions.noshape");
     for ext in ["", "-wal", "-shm"] {
@@ -566,7 +566,7 @@ fn the_restore_dialog_ignores_enter_and_closes_on_esc(cx: &mut TestAppContext) {
 /// "Merge from B1" under "Merged" and B1's merged change on a lane of its own.
 #[test]
 fn a_deleted_merged_workspace_keeps_its_merge_rows() {
-    let dir = std::env::temp_dir().join(format!("noshape-history-deleted-merge-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir("noshape-history-deleted-merge");
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("merge.noshape");
     for ext in ["", "-wal", "-shm"] {

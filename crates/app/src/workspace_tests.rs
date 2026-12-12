@@ -47,7 +47,7 @@ fn app(cx: &mut TestAppContext) -> crate::gpu::Gpu {
 /// B the previous one).
 fn workspace(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<Workspace>, [TabId; 4]) {
     let gpu = app(cx);
-    let dir = std::env::temp_dir().join(format!("noshape-workspace-{name}-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir(&format!("noshape-workspace-{name}"));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("tabs.noshape");
     for ext in ["", "-wal", "-shm"] {
@@ -242,7 +242,7 @@ fn the_versions_flyouts_open_state_carries_over_to_the_next_document(cx: &mut Te
 #[gpui::test]
 fn an_import_translates_off_the_ui_thread_and_bubbles_as_live(cx: &mut TestAppContext) {
     let (w, ws, [_, _, _, c]) = workspace(cx, "import");
-    let dir = std::env::temp_dir().join(format!("noshape-workspace-import-files-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir("noshape-workspace-import-files");
     std::fs::create_dir_all(&dir).unwrap();
     let good = dir.join("block.step");
     {
@@ -326,7 +326,7 @@ fn an_import_translates_off_the_ui_thread_and_bubbles_as_live(cx: &mut TestAppCo
 #[gpui::test]
 fn a_file_tabs_import_opens_its_dialog_before_the_file_is_written(cx: &mut TestAppContext) {
     let (w, ws, _) = workspace(cx, "file-tab-import");
-    let dir = std::env::temp_dir().join(format!("noshape-workspace-file-tab-import-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir("noshape-workspace-file-tab-import");
     std::fs::create_dir_all(&dir).unwrap();
     let step = dir.join("block.step");
     {
@@ -341,7 +341,7 @@ fn a_file_tabs_import_opens_its_dialog_before_the_file_is_written(cx: &mut TestA
     let doc = cx.update(|cx| ws.read(cx).doc.clone());
     let bytes = std::fs::read(&step).unwrap();
     let file = doc.update(cx, |d, _| d.session.doc.add_tab("block.step", noshape_model::TabContent::File(noshape_model::file_tab::FileTab::new("block.step", &bytes, 0))));
-    let copy = std::env::temp_dir().join(format!("noshape-translate-{}-{file}", std::process::id())).join("block.step");
+    let copy = noshape_ui_test_support::test_dir(&format!("noshape-translate-{file}")).join("block.step");
     let _ = std::fs::remove_file(&copy);
     let d = dialog_window(cx);
     cx.update_window(d, |_, window, cx| ws.update(cx, |ws, cx| ws.translate_file(file, window, cx))).unwrap();
@@ -365,7 +365,7 @@ fn a_file_tabs_import_opens_its_dialog_before_the_file_is_written(cx: &mut TestA
 #[gpui::test]
 fn a_bare_assembly_is_uploaded_only_once_upload_only_is_ticked(cx: &mut TestAppContext) {
     let (w, ws, [_, _, _, c]) = workspace(cx, "upload-only");
-    let dir = std::env::temp_dir().join(format!("noshape-workspace-upload-only-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir("noshape-workspace-upload-only");
     std::fs::create_dir_all(&dir).unwrap();
     let probe = dir.join("probe.sldasm");
     std::fs::write(&probe, b"not translated").unwrap();
@@ -609,7 +609,7 @@ fn ctrl_or_shift_click_on_a_tab_opens_it_in_a_new_window(cx: &mut TestAppContext
 #[gpui::test]
 fn imported_plain_files_are_read_in_the_background_and_a_missing_one_says_so(cx: &mut TestAppContext) {
     let (w, ws, [_, _, _, c]) = workspace(cx, "import-plain");
-    let dir = std::env::temp_dir().join(format!("noshape-workspace-import-plain-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir("noshape-workspace-import-plain");
     std::fs::create_dir_all(&dir).unwrap();
     let png = dir.join("photo.png");
     std::fs::write(&png, b"\x89PNG\r\n\x1a\n").unwrap();
@@ -643,7 +643,7 @@ fn imported_plain_files_are_read_in_the_background_and_a_missing_one_says_so(cx:
 #[gpui::test]
 fn a_page_step_finds_the_graphics_of_a_document_the_page_opened(cx: &mut TestAppContext) {
     let gpu = app(cx);
-    let dir = std::env::temp_dir().join(format!("noshape-workspace-page-open-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir("noshape-workspace-page-open");
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("page-open.noshape");
     for ext in ["", "-wal", "-shm"] {
@@ -676,7 +676,7 @@ fn a_page_step_finds_the_graphics_of_a_document_the_page_opened(cx: &mut TestApp
 #[gpui::test]
 fn a_file_update_reimports_into_the_same_part_studio(cx: &mut TestAppContext) {
     let (w, ws, [_, _, _, c]) = workspace(cx, "file-update");
-    let dir = std::env::temp_dir().join(format!("noshape-workspace-file-update-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir("noshape-workspace-file-update");
     let step = |version: &str, parts: &[[f64; 4]]| {
         let d = dir.join(version);
         std::fs::create_dir_all(&d).unwrap();
@@ -725,7 +725,7 @@ fn a_file_update_reimports_into_the_same_part_studio(cx: &mut TestAppContext) {
 #[gpui::test]
 fn workspace_protection_is_ticked_then_unticked_under_its_bubble(cx: &mut TestAppContext) {
     let gpu = app(cx);
-    let dir = std::env::temp_dir().join(format!("noshape-ws-protect-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir("noshape-ws-protect");
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("protect.noshape");
     call(&mut Ctx::new(), "document_create", json!({ "path": path.to_str().unwrap() }));

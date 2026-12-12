@@ -67,12 +67,9 @@ fn part_studio_with(cx: &mut TestAppContext, name: &str, make: impl FnOnce(&std:
         cx.bind_keys(super::entry_key_bindings());
     });
     crate::part_studio_hooks::register_for_tests();
-    // A file of its own each time (docs/TESTS.md): on Windows an earlier window's session still holds the last one
-    // open, so it can't be removed and the start would refuse to build over it.
-    static OPENED: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
-    let n = OPENED.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-    let dir = std::env::temp_dir().join(format!("noshape-ui-{name}-{}-{n}", std::process::id()));
-    std::fs::create_dir_all(&dir).unwrap();
+    // A file of its own each time (docs/TESTS.md; `test_dir` numbers them): on Windows an earlier window's session still
+    // holds the last one open, so it can't be removed and the start would refuse to build over it.
+    let dir = noshape_ui_test_support::test_dir(&format!("noshape-ui-{name}"));
     let path = dir.join("ui.noshape");
     let _ = std::fs::remove_file(&path);
     let session = make(&path);
@@ -9661,7 +9658,7 @@ fn a_cached_display_stands_in_until_the_identical_real_one_lands(cx: &mut TestAp
         d.bodies.iter().map(|b| (b.name.clone(), b.mesh.positions.clone(), b.mesh.indices.clone(), b.mesh.face_ranges.clone(), b.mesh.edges.len())).collect()
     };
     assert!(!real.bodies.is_empty(), "the block's part");
-    let dir = std::env::temp_dir().join(format!("noshape-display-cache-ui-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir("noshape-display-cache-ui");
     let _ = std::fs::remove_dir_all(&dir);
     super::super::display_cache::store(&super::super::display_cache::Shelf::dir(&dir), "k", &real).unwrap();
     let cached = super::super::display_cache::load(&super::super::display_cache::Shelf::dir(&dir), "k").expect("the cached display");
@@ -9726,7 +9723,7 @@ fn the_swap_from_the_cached_display_to_the_real_one_changes_no_scene(cx: &mut Te
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
     assert!(!cx.update(|cx| view.read(cx).ui_busy()), "the block's regeneration finished");
     let real = cx.update(|cx| view.read(cx).display.clone());
-    let dir = std::env::temp_dir().join(format!("noshape-display-cache-scenes-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir("noshape-display-cache-scenes");
     let _ = std::fs::remove_dir_all(&dir);
     super::super::display_cache::store(&super::super::display_cache::Shelf::dir(&dir), "k", &real).unwrap();
     let cached = super::super::display_cache::load(&super::super::display_cache::Shelf::dir(&dir), "k").expect("the cached display");
@@ -9775,7 +9772,7 @@ fn the_swap_from_the_cached_display_to_the_real_one_changes_no_frame(cx: &mut Te
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
     assert!(!cx.update(|cx| view.read(cx).ui_busy()), "the block's regeneration finished");
     let real = cx.update(|cx| view.read(cx).display.clone());
-    let dir = std::env::temp_dir().join(format!("noshape-display-cache-frames-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir("noshape-display-cache-frames");
     let _ = std::fs::remove_dir_all(&dir);
     super::super::display_cache::store(&super::super::display_cache::Shelf::dir(&dir), "k", &real).unwrap();
     let cached = super::super::display_cache::load(&super::super::display_cache::Shelf::dir(&dir), "k").expect("the cached display");
@@ -10039,7 +10036,7 @@ fn linked_custom_features_offer_a_used_feature_not_on_the_toolbar(cx: &mut TestA
     let (window, view) = part_studio(cx, "custom-linked");
     noshape_model::custom::set_external_tab_loader(noshape_ops::derived::external_tab);
     // Another document with the feature, at its V1.
-    let dir = std::env::temp_dir().join(format!("noshape-ui-custom-linked-src-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir("noshape-ui-custom-linked-src");
     std::fs::create_dir_all(&dir).unwrap();
     let src_path = dir.join("probes.noshape");
     let _ = std::fs::remove_file(&src_path);
@@ -10253,7 +10250,7 @@ fn a_sketch_on_the_flat_is_drawn_in_the_flat_view(cx: &mut TestAppContext) {
     cx.update(|cx| cx.bind_keys(crate::actions::default_key_bindings()));
     cx.update(|cx| cx.bind_keys(super::entry_key_bindings()));
     crate::part_studio_hooks::register_for_tests();
-    let dir = std::env::temp_dir().join(format!("noshape-ui-flat-sketch-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir("noshape-ui-flat-sketch");
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("ui.noshape");
     let _ = std::fs::remove_file(&path);
@@ -10356,7 +10353,7 @@ fn a_sketch_on_the_flat_is_drawn_in_the_flat_view(cx: &mut TestAppContext) {
 fn extrude_on_a_flat_region_opens_the_flat_form(cx: &mut TestAppContext) {
     cx.update(gpui_kit::init);
     crate::part_studio_hooks::register_for_tests();
-    let dir = std::env::temp_dir().join(format!("noshape-ui-flat-extrude-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir("noshape-ui-flat-extrude");
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("ui.noshape");
     let _ = std::fs::remove_file(&path);
@@ -12818,7 +12815,7 @@ fn an_open_custom_feature_dialog_keeps_its_labels_after_a_commit(cx: &mut TestAp
 /// Open linked document.
 #[gpui::test]
 fn a_linked_feature_behind_a_newer_version_shows_the_update_indicator(cx: &mut TestAppContext) {
-    let dir = std::env::temp_dir().join(format!("noshape-ui-linked-lib-{}", std::process::id()));
+    let dir = noshape_ui_test_support::test_dir("noshape-ui-linked-lib");
     std::fs::create_dir_all(&dir).unwrap();
     let lib = dir.join("lib.noshape");
     for ext in ["", "-wal", "-shm"] {
