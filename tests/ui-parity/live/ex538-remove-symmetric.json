@@ -1,9 +1,9 @@
 {
  "scenario": "ex538-remove-symmetric",
- "recorded": "2026-12-09T05:58:36.397Z",
+ "recorded": "2026-12-12T10:34:39.214Z",
  "app": {
   "name": "live",
-  "version": "web runtime 0adacf98979b8345c542",
+  "version": "web runtime 4c2d0459d25659e861f8",
   "platform": "linux (Chrome over CDP, software GL)",
   "viewport": [
    1919,
@@ -12,12 +12,12 @@
   "recorder": "2026-11-14.2 d795b07b + live2 2026-12-08.10"
  },
  "live": {
-  "document": "644517511b64134f38edd2ae",
-  "workspace": "b3f761018dee07404eee9fb0",
-  "element": "8306b598212f47a64a2d9c97",
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "96663039d748842f7c25efc6",
+  "element": "61b12278997538bd048d3e5f",
   "start": "block",
-  "startElement": "40a0ffc6dd06ae7f02cd1191",
-  "runner": "live2 .nstate-uip-2.json"
+  "startElement": "d0643b8ab31b96fd21acb45e",
+  "runner": "live2 .nstate-uip-4.json"
  },
  "start": {
   "focus": {
@@ -104,10 +104,10 @@
     }
    },
    "ok": true,
-   "ti": 27303,
-   "tmove": 27383,
+   "ti": 30941,
+   "tmove": 31016,
    "moves": 3,
-   "tdown": 29654,
+   "tdown": 33756,
    "at": [
     155,
     58
@@ -131,7 +131,7 @@
        "kind": "query",
        "items": [],
        "active": true,
-       "state": "ok"
+       "state": "error"
       },
       {
        "label": "Disable imprinting",
@@ -155,7 +155,7 @@
         "kind": "query",
         "items": [],
         "active": true,
-        "state": "ok"
+        "state": "error"
        },
        {
         "label": "Disable imprinting",
@@ -214,7 +214,7 @@
      "undo": false,
      "redo": false
     },
-    "message": "Select a sketch plane \u00d7 Close",
+    "message": "Select a sketch plane × Close",
     "tooltip": null,
     "sketch": {
      "tool": null,
@@ -252,8 +252,9 @@
     },
     "measure": null
    },
-   "t": 36298,
-   "te": 36298
+   "t": 40630,
+   "te": 40630,
+   "shot": "ex538-remove-symmetric-s01.png"
   },
   {
    "step": 2,
@@ -263,8 +264,8 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 36298,
-   "tmove": 39576,
+   "ti": 40966,
+   "tmove": 44308,
    "moves": 1,
    "state": {
     "focus": {
@@ -281,7 +282,7 @@
        "kind": "query",
        "items": [],
        "active": true,
-       "state": "ok"
+       "state": "error"
       },
       {
        "label": "Disable imprinting",
@@ -305,7 +306,7 @@
         "kind": "query",
         "items": [],
         "active": true,
-        "state": "ok"
+        "state": "error"
        },
        {
         "label": "Disable imprinting",
@@ -364,7 +365,7 @@
      "undo": false,
      "redo": false
     },
-    "message": "Select a sketch plane \u00d7 Close",
+    "message": "Select a sketch plane × Close",
     "tooltip": null,
     "sketch": {
      "tool": null,
@@ -402,8 +403,8 @@
     },
     "measure": null
    },
-   "t": 40038,
-   "te": 40038
+   "t": 44815,
+   "te": 44815
   },
   {
    "step": 3,
@@ -418,13 +419,13 @@
     }
    },
    "ok": true,
-   "ti": 40038,
-   "tmove": 40079,
+   "ti": 44815,
+   "tmove": 44879,
    "moves": 2,
    "hover": [
     "JHK"
    ],
-   "tdown": 42857,
+   "tdown": 47842,
    "at": [
     1173,
     482
@@ -573,8 +574,9 @@
     },
     "measure": null
    },
-   "t": 44885,
-   "te": 44885
+   "t": 50336,
+   "te": 50336,
+   "shot": "ex538-remove-symmetric-s03.png"
   },
   {
    "step": 4,
@@ -584,7 +586,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 44885,
+   "ti": 50642,
    "state": {
     "focus": {
      "kind": "none"
@@ -725,8 +727,8 @@
     },
     "measure": null
    },
-   "t": 48232,
-   "te": 48232
+   "t": 54215,
+   "te": 54215
   },
   {
    "step": 5,
@@ -735,7 +737,7 @@
     "key": "c"
    },
    "ok": true,
-   "ti": 48232,
+   "ti": 54215,
    "pointer": {
     "at": [
      1172,
@@ -744,7 +746,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 48238,
+   "tdown": 54225,
    "state": {
     "focus": {
      "kind": "none"
@@ -885,8 +887,9 @@
     },
     "measure": null
    },
-   "t": 50167,
-   "te": 50167
+   "t": 56337,
+   "te": 56337,
+   "shot": "ex538-remove-symmetric-s05.png"
   },
   {
    "step": 6,
@@ -896,7 +899,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 50167,
+   "ti": 56656,
    "state": {
     "focus": {
      "kind": "none"
@@ -1037,8 +1040,8 @@
     },
     "measure": null
    },
-   "t": 52676,
-   "te": 52676
+   "t": 59341,
+   "te": 59341
   },
   {
    "step": 7,
@@ -1052,21 +1055,19 @@
     }
    },
    "ok": true,
-   "ti": 52676,
-   "tmove": 52718,
+   "ti": 59341,
+   "tmove": 59462,
    "moves": 2,
-   "hover": [
-    "JHV"
-   ],
-   "tdown": 55368,
-   "tup": 55488,
+   "hover": [],
+   "tdown": 63805,
+   "tup": 63918,
    "at": [
     1173,
-    514
+    482
    ],
    "atExact": [
     1173,
-    514
+    482
    ],
    "state": {
     "focus": {
@@ -1208,8 +1209,9 @@
     },
     "measure": null
    },
-   "t": 57485,
-   "te": 57485
+   "t": 65920,
+   "te": 65920,
+   "shot": "ex538-remove-symmetric-s07.png"
   },
   {
    "step": 8,
@@ -1219,7 +1221,7 @@
     "ms": 600
    },
    "ok": true,
-   "ti": 57485,
+   "ti": 66228,
    "state": {
     "focus": {
      "kind": "none"
@@ -1360,8 +1362,8 @@
     },
     "measure": null
    },
-   "t": 59905,
-   "te": 59905
+   "t": 68740,
+   "te": 68741
   },
   {
    "step": 9,
@@ -1375,19 +1377,19 @@
     }
    },
    "ok": true,
-   "ti": 59905,
-   "tmove": 59937,
+   "ti": 68741,
+   "tmove": 68794,
    "moves": 2,
    "hover": [],
-   "tdown": 64451,
-   "tup": 64550,
+   "tdown": 73582,
+   "tup": 73679,
    "at": [
     1188,
-    518
+    487
    ],
    "atExact": [
     1188,
-    518
+    487
    ],
    "state": {
     "focus": {
@@ -1498,20 +1500,18 @@
      "entities": [
       "circle"
      ],
-     "constraints": [
-      "COINCIDENT"
-     ],
+     "constraints": [],
      "dimensions": [],
      "geometry": [
       {
        "kind": "circle",
        "points": [
         [
-         28.8468,
-         0
+         20.0351,
+         15.4146
         ]
        ],
-       "radius": 4.6888
+       "radius": 4.9642
       }
      ]
     },
@@ -1544,8 +1544,9 @@
     },
     "measure": null
    },
-   "t": 66461,
-   "te": 66461
+   "t": 75721,
+   "te": 75721,
+   "shot": "ex538-remove-symmetric-s09.png"
   },
   {
    "step": 10,
@@ -1555,7 +1556,7 @@
     "ms": 600
    },
    "ok": true,
-   "ti": 66461,
+   "ti": 75986,
    "state": {
     "focus": {
      "kind": "none"
@@ -1665,20 +1666,18 @@
      "entities": [
       "circle"
      ],
-     "constraints": [
-      "COINCIDENT"
-     ],
+     "constraints": [],
      "dimensions": [],
      "geometry": [
       {
        "kind": "circle",
        "points": [
         [
-         28.8468,
-         0
+         20.0351,
+         15.4146
         ]
        ],
-       "radius": 4.6888
+       "radius": 4.9642
       }
      ]
     },
@@ -1711,8 +1710,8 @@
     },
     "measure": null
    },
-   "t": 68859,
-   "te": 68859
+   "t": 78492,
+   "te": 78492
   },
   {
    "step": 11,
@@ -1721,16 +1720,16 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 68859,
+   "ti": 78492,
    "pointer": {
     "at": [
      1188,
-     518
+     487
     ],
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 68864,
+   "tdown": 78504,
    "state": {
     "focus": {
      "kind": "none"
@@ -1840,20 +1839,18 @@
      "entities": [
       "circle"
      ],
-     "constraints": [
-      "COINCIDENT"
-     ],
+     "constraints": [],
      "dimensions": [],
      "geometry": [
       {
        "kind": "circle",
        "points": [
         [
-         28.8468,
-         0
+         20.0351,
+         15.4146
         ]
        ],
-       "radius": 4.6888
+       "radius": 4.9642
       }
      ]
     },
@@ -1886,8 +1883,9 @@
     },
     "measure": null
    },
-   "t": 72233,
-   "te": 72233
+   "t": 81982,
+   "te": 81982,
+   "shot": "ex538-remove-symmetric-s11.png"
   },
   {
    "step": 12,
@@ -1897,7 +1895,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 72233,
+   "ti": 82286,
    "state": {
     "focus": {
      "kind": "none"
@@ -2007,20 +2005,18 @@
      "entities": [
       "circle"
      ],
-     "constraints": [
-      "COINCIDENT"
-     ],
+     "constraints": [],
      "dimensions": [],
      "geometry": [
       {
        "kind": "circle",
        "points": [
         [
-         28.8468,
-         0
+         20.0351,
+         15.4146
         ]
        ],
-       "radius": 4.6888
+       "radius": 4.9642
       }
      ]
     },
@@ -2053,8 +2049,8 @@
     },
     "measure": null
    },
-   "t": 74752,
-   "te": 74752
+   "t": 84896,
+   "te": 84896
   },
   {
    "step": 13,
@@ -2063,16 +2059,16 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 74752,
+   "ti": 84896,
    "pointer": {
     "at": [
      1188,
-     518
+     487
     ],
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 74755,
+   "tdown": 84903,
    "state": {
     "focus": {
      "kind": "none"
@@ -2182,20 +2178,18 @@
      "entities": [
       "circle"
      ],
-     "constraints": [
-      "COINCIDENT"
-     ],
+     "constraints": [],
      "dimensions": [],
      "geometry": [
       {
        "kind": "circle",
        "points": [
         [
-         28.8468,
-         0
+         20.0351,
+         15.4146
         ]
        ],
-       "radius": 4.6888
+       "radius": 4.9642
       }
      ]
     },
@@ -2228,8 +2222,9 @@
     },
     "measure": null
    },
-   "t": 78100,
-   "te": 78100
+   "t": 88380,
+   "te": 88380,
+   "shot": "ex538-remove-symmetric-s13.png"
   },
   {
    "step": 14,
@@ -2239,7 +2234,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 78100,
+   "ti": 88708,
    "state": {
     "focus": {
      "kind": "none"
@@ -2349,20 +2344,18 @@
      "entities": [
       "circle"
      ],
-     "constraints": [
-      "COINCIDENT"
-     ],
+     "constraints": [],
      "dimensions": [],
      "geometry": [
       {
        "kind": "circle",
        "points": [
         [
-         28.8468,
-         0
+         20.0351,
+         15.4146
         ]
        ],
-       "radius": 4.6888
+       "radius": 4.9642
       }
      ]
     },
@@ -2395,8 +2388,8 @@
     },
     "measure": null
    },
-   "t": 80605,
-   "te": 80605
+   "t": 91272,
+   "te": 91272
   },
   {
    "step": 15,
@@ -2407,10 +2400,10 @@
     }
    },
    "ok": true,
-   "ti": 80605,
-   "tmove": 80650,
+   "ti": 91272,
+   "tmove": 91336,
    "moves": 2,
-   "tdown": 82911,
+   "tdown": 94123,
    "at": [
     424,
     93
@@ -2503,8 +2496,9 @@
     },
     "measure": null
    },
-   "t": 84912,
-   "te": 84912
+   "t": 96295,
+   "te": 96295,
+   "shot": "ex538-remove-symmetric-s15.png"
   },
   {
    "step": 16,
@@ -2514,7 +2508,7 @@
     "ms": 2500
    },
    "ok": true,
-   "ti": 84912,
+   "ti": 96529,
    "state": {
     "focus": {
      "kind": "none"
@@ -2599,8 +2593,8 @@
     },
     "measure": null
    },
-   "t": 89257,
-   "te": 89257
+   "t": 100939,
+   "te": 100939
   },
   {
    "step": 17,
@@ -2611,10 +2605,10 @@
     }
    },
    "ok": true,
-   "ti": 89257,
-   "tmove": 89301,
+   "ti": 100939,
+   "tmove": 100995,
    "moves": 2,
-   "tdown": 90071,
+   "tdown": 101714,
    "at": [
     219,
     58
@@ -2909,8 +2903,9 @@
     },
     "measure": null
    },
-   "t": 92105,
-   "te": 92105
+   "t": 104260,
+   "te": 104260,
+   "shot": "ex538-remove-symmetric-s17.png"
   },
   {
    "step": 18,
@@ -2920,7 +2915,7 @@
     "ms": 2000
    },
    "ok": true,
-   "ti": 92105,
+   "ti": 104515,
    "state": {
     "focus": {
      "kind": "field",
@@ -3207,8 +3202,8 @@
     },
     "measure": null
    },
-   "t": 95921,
-   "te": 95921
+   "t": 108421,
+   "te": 108421
   },
   {
    "step": 19,
@@ -3219,10 +3214,10 @@
     }
    },
    "ok": true,
-   "ti": 95921,
-   "tmove": 95956,
+   "ti": 108421,
+   "tmove": 108467,
    "moves": 2,
-   "tdown": 96410,
+   "tdown": 108956,
    "at": [
     281,
     121
@@ -3514,8 +3509,9 @@
     },
     "measure": null
    },
-   "t": 99063,
-   "te": 99063
+   "t": 111804,
+   "te": 111804,
+   "shot": "ex538-remove-symmetric-s19.png"
   },
   {
    "step": 20,
@@ -3525,7 +3521,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 99063,
+   "ti": 112140,
    "state": {
     "focus": {
      "kind": "none"
@@ -3809,8 +3805,8 @@
     },
     "measure": null
    },
-   "t": 102062,
-   "te": 102062
+   "t": 115397,
+   "te": 115397
   },
   {
    "step": 21,
@@ -3825,13 +3821,13 @@
     }
    },
    "ok": true,
-   "ti": 102062,
-   "tmove": 102092,
+   "ti": 115397,
+   "tmove": 115506,
    "moves": 2,
    "hover": [
-    "JJK"
+    "JJC"
    ],
-   "tdown": 105138,
+   "tdown": 118998,
    "at": [
     1173,
     482
@@ -4078,7 +4074,7 @@
       {
        "kind": "FACE",
        "owner": "Sketch 2",
-       "id": "JJK"
+       "id": "JJC"
       }
      ]
     },
@@ -4163,8 +4159,9 @@
     },
     "measure": null
    },
-   "t": 107363,
-   "te": 107363
+   "t": 121808,
+   "te": 121808,
+   "shot": "ex538-remove-symmetric-s21.png"
   },
   {
    "step": 22,
@@ -4174,7 +4171,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 107363,
+   "ti": 122075,
    "state": {
     "focus": {
      "kind": "none"
@@ -4413,7 +4410,7 @@
       {
        "kind": "FACE",
        "owner": "Sketch 2",
-       "id": "JJK"
+       "id": "JJC"
       }
      ]
     },
@@ -4498,8 +4495,8 @@
     },
     "measure": null
    },
-   "t": 110699,
-   "te": 110699
+   "t": 125521,
+   "te": 125521
   },
   {
    "step": 23,
@@ -4510,10 +4507,10 @@
     }
    },
    "ok": true,
-   "ti": 110699,
-   "tmove": 110734,
+   "ti": 125521,
+   "tmove": 125575,
    "moves": 2,
-   "tdown": 112978,
+   "tdown": 128019,
    "at": [
     366,
     149
@@ -4760,7 +4757,7 @@
       {
        "kind": "FACE",
        "owner": "Sketch 2",
-       "id": "JJK"
+       "id": "JJC"
       }
      ]
     },
@@ -4845,8 +4842,9 @@
     },
     "measure": null
    },
-   "t": 115722,
-   "te": 115722
+   "t": 130806,
+   "te": 130806,
+   "shot": "ex538-remove-symmetric-s23.png"
   },
   {
    "step": 24,
@@ -4856,7 +4854,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 115722,
+   "ti": 131152,
    "state": {
     "focus": {
      "kind": "none"
@@ -5095,7 +5093,7 @@
       {
        "kind": "FACE",
        "owner": "Sketch 2",
-       "id": "JJK"
+       "id": "JJC"
       }
      ]
     },
@@ -5180,8 +5178,8 @@
     },
     "measure": null
    },
-   "t": 118758,
-   "te": 118758
+   "t": 134261,
+   "te": 134261
   },
   {
    "step": 25,
@@ -5193,11 +5191,11 @@
     }
    },
    "ok": true,
-   "ti": 118758,
+   "ti": 134261,
    "checked_before": false,
-   "tmove": 118805,
+   "tmove": 134333,
    "moves": 2,
-   "tdown": 119883,
+   "tdown": 136016,
    "at": [
     300,
     339
@@ -5441,7 +5439,7 @@
       {
        "kind": "FACE",
        "owner": "Sketch 2",
-       "id": "JJK"
+       "id": "JJC"
       }
      ]
     },
@@ -5526,8 +5524,9 @@
     },
     "measure": null
    },
-   "t": 121808,
-   "te": 121808
+   "t": 138085,
+   "te": 138085,
+   "shot": "ex538-remove-symmetric-s25.png"
   },
   {
    "step": 26,
@@ -5537,7 +5536,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 121808,
+   "ti": 138403,
    "state": {
     "focus": {
      "kind": "field",
@@ -5773,7 +5772,7 @@
       {
        "kind": "FACE",
        "owner": "Sketch 2",
-       "id": "JJK"
+       "id": "JJC"
       }
      ]
     },
@@ -5858,8 +5857,8 @@
     },
     "measure": null
    },
-   "t": 124833,
-   "te": 124833
+   "t": 141478,
+   "te": 141478
   },
   {
    "step": 27,
@@ -5870,10 +5869,10 @@
     }
    },
    "ok": true,
-   "ti": 124833,
-   "tmove": 124870,
+   "ti": 141478,
+   "tmove": 141540,
    "moves": 2,
-   "tdown": 125497,
+   "tdown": 142254,
    "at": [
     359,
     257
@@ -6117,7 +6116,7 @@
       {
        "kind": "FACE",
        "owner": "Sketch 2",
-       "id": "JJK"
+       "id": "JJC"
       }
      ]
     },
@@ -6202,8 +6201,9 @@
     },
     "measure": null
    },
-   "t": 127417,
-   "te": 127417
+   "t": 144300,
+   "te": 144300,
+   "shot": "ex538-remove-symmetric-s27.png"
   },
   {
    "step": 28,
@@ -6213,7 +6213,7 @@
     "ms": 400
    },
    "ok": true,
-   "ti": 127417,
+   "ti": 144585,
    "state": {
     "focus": {
      "kind": "field",
@@ -6449,7 +6449,7 @@
       {
        "kind": "FACE",
        "owner": "Sketch 2",
-       "id": "JJK"
+       "id": "JJC"
       }
      ]
     },
@@ -6534,8 +6534,8 @@
     },
     "measure": null
    },
-   "t": 129676,
-   "te": 129676
+   "t": 147006,
+   "te": 147006
   },
   {
    "step": 29,
@@ -6544,7 +6544,7 @@
     "key": "mod+a"
    },
    "ok": true,
-   "ti": 129676,
+   "ti": 147006,
    "pointer": {
     "at": [
      358,
@@ -6788,7 +6788,7 @@
       {
        "kind": "FACE",
        "owner": "Sketch 2",
-       "id": "JJK"
+       "id": "JJC"
       }
      ]
     },
@@ -6873,8 +6873,9 @@
     },
     "measure": null
    },
-   "t": 131567,
-   "te": 131567
+   "t": 149072,
+   "te": 149072,
+   "shot": "ex538-remove-symmetric-s29.png"
   },
   {
    "step": 30,
@@ -6883,8 +6884,8 @@
     "text": "6"
    },
    "ok": true,
-   "ti": 131567,
-   "tdown": 131567,
+   "ti": 149365,
+   "tdown": 149365,
    "state": {
     "focus": {
      "kind": "field",
@@ -7120,7 +7121,7 @@
       {
        "kind": "FACE",
        "owner": "Sketch 2",
-       "id": "JJK"
+       "id": "JJC"
       }
      ]
     },
@@ -7205,8 +7206,9 @@
     },
     "measure": null
    },
-   "t": 133539,
-   "te": 133539
+   "t": 151428,
+   "te": 151428,
+   "shot": "ex538-remove-symmetric-s30.png"
   },
   {
    "step": 31,
@@ -7216,7 +7218,7 @@
     "ms": 300
    },
    "ok": true,
-   "ti": 133539,
+   "ti": 151714,
    "state": {
     "focus": {
      "kind": "field",
@@ -7452,7 +7454,7 @@
       {
        "kind": "FACE",
        "owner": "Sketch 2",
-       "id": "JJK"
+       "id": "JJC"
       }
      ]
     },
@@ -7537,8 +7539,8 @@
     },
     "measure": null
    },
-   "t": 135688,
-   "te": 135688
+   "t": 153934,
+   "te": 153934
   },
   {
    "step": 32,
@@ -7547,7 +7549,7 @@
     "key": "Tab"
    },
    "ok": true,
-   "ti": 135688,
+   "ti": 153934,
    "pointer": {
     "at": [
      358,
@@ -7556,7 +7558,7 @@
     "hover": [],
     "element": "input.os-param-number.dropdown-source"
    },
-   "tdown": 135693,
+   "tdown": 153942,
    "state": {
     "focus": {
      "kind": "field",
@@ -7786,7 +7788,7 @@
       {
        "kind": "FACE",
        "owner": "Sketch 2",
-       "id": "JJK"
+       "id": "JJC"
       }
      ]
     },
@@ -7871,8 +7873,9 @@
     },
     "measure": null
    },
-   "t": 137621,
-   "te": 137621
+   "t": 156013,
+   "te": 156013,
+   "shot": "ex538-remove-symmetric-s32.png"
   },
   {
    "step": 33,
@@ -7882,7 +7885,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 137621,
+   "ti": 156348,
    "state": {
     "focus": {
      "kind": "field",
@@ -8112,7 +8115,7 @@
       {
        "kind": "FACE",
        "owner": "Sketch 2",
-       "id": "JJK"
+       "id": "JJC"
       }
      ]
     },
@@ -8197,340 +8200,8 @@
     },
     "measure": null
    },
-   "t": 140963,
-   "te": 140963,
-   "liveRead": [
-    {
-     "read": "dlgdom",
-     "result": {
-      "text": "Extrude 2 Solid Surface Thin New Add Remove Intersect Faces and sketch regions to extrude Face of Sketch 2 \u00d7 Blind Depth Direction Starting offset Symmetric Draft Merge with all Merge scope Part 1 \u00d7",
-      "arr": [],
-      "items": [
-       [
-        "div",
-        "ns-dialog-title-container",
-        "Extrude 2"
-       ],
-       [
-        "span",
-        "ns-dialog-title",
-        "Extrude 2"
-       ],
-       [
-        "div",
-        "os-parameter-list-item os-param-fill-both-columns ng-star-inserted",
-        "Solid Surface Thin"
-       ],
-       [
-        "osx-enum-parameter",
-        "ng-star-inserted",
-        "Solid Surface Thin"
-       ],
-       [
-        "span",
-        "os-param-wrapper os-param-container ng-star-inserted",
-        "Solid Surface Thin"
-       ],
-       [
-        "div",
-        "option os-active os-param-form-item ng-star-inserted",
-        "Solid"
-       ],
-       [
-        "span",
-        "",
-        "Solid"
-       ],
-       [
-        "div",
-        "option os-param-form-item ng-star-inserted",
-        "Surface"
-       ],
-       [
-        "span",
-        "",
-        "Surface"
-       ],
-       [
-        "div",
-        "option os-param-form-item ng-star-inserted",
-        "Thin"
-       ],
-       [
-        "span",
-        "",
-        "Thin"
-       ],
-       [
-        "div",
-        "os-parameter-list-item os-param-fill-both-columns ng-star-inserted",
-        "New Add Remove Intersect"
-       ],
-       [
-        "osx-enum-parameter",
-        "ng-star-inserted",
-        "New Add Remove Intersect"
-       ],
-       [
-        "span",
-        "os-param-wrapper os-param-container ng-star-inserted",
-        "New Add Remove Intersect"
-       ],
-       [
-        "div",
-        "option os-param-form-item ng-star-inserted",
-        "New"
-       ],
-       [
-        "span",
-        "",
-        "New"
-       ],
-       [
-        "div",
-        "option os-param-form-item ng-star-inserted",
-        "Add"
-       ],
-       [
-        "span",
-        "",
-        "Add"
-       ],
-       [
-        "div",
-        "option os-param-form-item ng-star-inserted os-active",
-        "Remove"
-       ],
-       [
-        "span",
-        "",
-        "Remove"
-       ],
-       [
-        "div",
-        "option os-param-form-item ng-star-inserted",
-        "Intersect"
-       ],
-       [
-        "span",
-        "",
-        "Intersect"
-       ],
-       [
-        "div",
-        "os-parameter-list-item os-param-fill-both-columns os-param-requires-margin ng-st",
-        "Faces and sketch regions to extrude Face of Sketch 2 \u00d7"
-       ],
-       [
-        "osx-query-list-parameter",
-        "ng-star-inserted",
-        "Faces and sketch regions to extrude Face of Sketch 2 \u00d7"
-       ],
-       [
-        "div",
-        "os-param-wrapper os-param-query-list-container os-param-container ng-star-insert",
-        "Faces and sketch regions to extrude Face of Sketch 2 \u00d7"
-       ],
-       [
-        "div",
-        "os-row os-grow ng-star-inserted",
-        "Faces and sketch regions to extrude Face of Sketch 2 \u00d7"
-       ],
-       [
-        "div",
-        "os-param-query-list os-param-selection-list os-grow os-param-query-list-resize o",
-        "Faces and sketch regions to extrude Face of Sketch 2 \u00d7"
-       ],
-       [
-        "div",
-        "os-param-query-list-header",
-        "Faces and sketch regions to extrude"
-       ],
-       [
-        "label",
-        "os-param-query-list-label os-grow os-param-query-list-small-label",
-        "Faces and sketch regions to extrude"
-       ],
-       [
-        "ul",
-        "os-param-list-container",
-        "Face of Sketch 2 \u00d7"
-       ],
-       [
-        "li",
-        "os-param-selection-list-entry ng-star-inserted",
-        "Face of Sketch 2 \u00d7"
-       ],
-       [
-        "span",
-        "os-selection-item-line",
-        "Face of Sketch 2"
-       ],
-       [
-        "span",
-        "os-param-query-list-entry-text",
-        "Face of Sketch 2"
-       ],
-       [
-        "span",
-        "os-param-selection-list-entry-delete ng-star-inserted",
-        "\u00d7"
-       ],
-       [
-        "div",
-        "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
-        "Blind"
-       ],
-       [
-        "osx-enum-parameter",
-        "ng-star-inserted",
-        "Blind"
-       ],
-       [
-        "span",
-        "os-param-wrapper os-param-select ng-star-inserted",
-        "Blind"
-       ],
-       [
-        "div",
-        "select-container-wrapper",
-        "Blind"
-       ],
-       [
-        "osx-select",
-        "select-input",
-        "Blind"
-       ],
-       [
-        "div",
-        "osx-select-container os-select-container osx-select-bootstrap os-select-bootstra",
-        "Blind"
-       ],
-       [
-        "div",
-        "osx-select-match os-select-match",
-        "Blind"
-       ],
-       [
-        "span",
-        "btn btn-secondary form-control osx-select-toggle os-select-toggle",
-        "Blind"
-       ],
-       [
-        "span",
-        "os-select-match-text float-start ng-star-inserted",
-        "Blind"
-       ],
-       [
-        "span",
-        "",
-        "Blind"
-       ],
-       [
-        "div",
-        "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
-        "Depth"
-       ],
-       [
-        "osx-quantity-parameter",
-        "ng-star-inserted",
-        "Depth"
-       ],
-       [
-        "label",
-        "os-param-label ng-star-inserted",
-        "Depth"
-       ],
-       [
-        "span",
-        "",
-        "Depth"
-       ],
-       [
-        "osx-parameter-group",
-        "ng-star-inserted",
-        "Direction"
-       ],
-       [
-        "div",
-        "os-param-group-collapsible-container ng-star-inserted",
-        "Direction"
-       ],
-       [
-        "div",
-        "os-param-group-header",
-        "Direction"
-       ],
-       [
-        "div",
-        "os-param-group-driving-parameter os-parameter-list-item ng-star-inserted",
-        "Direction"
-       ],
-       [
-        "osx-boolean-parameter",
-        "ng-star-inserted",
-        "Direction"
-       ],
-       [
-        "div",
-        "os-param-wrapper os-param-container ng-star-inserted",
-        "Direction"
-       ],
-       [
-        "span",
-        "os-param-checkbox-label ng-star-inserted",
-        "Direction"
-       ],
-       [
-        "osx-parameter-group",
-        "ng-star-inserted",
-        "Starting offset"
-       ],
-       [
-        "div",
-        "os-param-group-collapsible-container ng-star-inserted",
-        "Starting offset"
-       ],
-       [
-        "div",
-        "os-param-group-header",
-        "Starting offset"
-       ],
-       [
-        "div",
-        "os-param-group-driving-parameter os-parameter-list-item ng-star-inserted",
-        "Starting offset"
-       ],
-       [
-        "osx-boolean-parameter",
-        "ng-star-inserted",
-        "Starting offset"
-       ]
-      ]
-     }
-    },
-    {
-     "read": "errdump",
-     "result": [
-      [
-       "svg",
-       "[object SVGAnimatedString]",
-       "",
-       "",
-       53,
-       286
-      ],
-      [
-       "svg",
-       "[object SVGAnimatedString]",
-       "",
-       "",
-       53,
-       338
-      ]
-     ]
-    }
-   ]
+   "t": 159766,
+   "te": 159766
   },
   {
    "step": 34,
@@ -8539,8 +8210,8 @@
     "name": "sym"
    },
    "ok": true,
-   "ti": 144655,
-   "shot": "/root/live-scratch/uipshots/ex538-remove-symmetric-sym.png",
+   "ti": 159766,
+   "shot": "/root/live2-scratch/l24/ev/shots/ex538-remove-symmetric-sym.png",
    "state": {
     "focus": {
      "kind": "field",
@@ -8770,7 +8441,7 @@
       {
        "kind": "FACE",
        "owner": "Sketch 2",
-       "id": "JJK"
+       "id": "JJC"
       }
      ]
     },
@@ -8855,8 +8526,8 @@
     },
     "measure": null
    },
-   "t": 146725,
-   "te": 146725
+   "t": 161952,
+   "te": 161952
   },
   {
    "step": 35,
@@ -8867,10 +8538,10 @@
     }
    },
    "ok": true,
-   "ti": 146725,
-   "tmove": 146790,
+   "ti": 161952,
+   "tmove": 162014,
    "moves": 2,
-   "tdown": 147768,
+   "tdown": 163322,
    "at": [
     424,
     93
@@ -8972,8 +8643,9 @@
     },
     "measure": null
    },
-   "t": 149826,
-   "te": 149826
+   "t": 165719,
+   "te": 165719,
+   "shot": "ex538-remove-symmetric-s35.png"
   },
   {
    "step": 36,
@@ -8983,7 +8655,7 @@
     "ms": 3000
    },
    "ok": true,
-   "ti": 149826,
+   "ti": 165999,
    "state": {
     "focus": {
      "kind": "none"
@@ -9077,125 +8749,8 @@
     },
     "measure": null
    },
-   "t": 154846,
-   "te": 154846,
-   "liveRead": [
-    {
-     "read": "geom",
-     "result": {
-      "parts": [
-       {
-        "id": "JHD",
-        "type": "SOLID",
-        "faces": 8,
-        "surfaces": {
-         "PLANE": 7,
-         "CYLINDER": 1
-        },
-        "edges": 18,
-        "vertices": 12,
-        "name": "Part 1",
-        "volume_mm3": 8503.6
-       }
-      ],
-      "partNames": [
-       "Part 1"
-      ],
-      "lastParams": {
-       "domain": "MODEL",
-       "bodyType": "SOLID",
-       "operationType": "REMOVE",
-       "surfaceOperationType": "NEW",
-       "flatOperationType": "REMOVE",
-       "entities": "q1",
-       "surfaceEntities": "q0",
-       "wallShape": "q0",
-       "midplane": false,
-       "thickness1": "5 mm",
-       "flipWall": false,
-       "thickness2": "0 mm",
-       "thickness": "5 mm",
-       "endBound": "BLIND",
-       "oppositeDirection": true,
-       "depth": "6 mm",
-       "endBoundEntityFace": "q0",
-       "endBoundEntityBody": "q0",
-       "endBoundEntityVertex": "q0",
-       "hasOffset": false,
-       "offsetDistance": "25 mm",
-       "offsetOppositeDirection": false,
-       "hasExtrudeDirection": false,
-       "extrudeDirection": "q0",
-       "startOffset": false,
-       "startOffsetBound": "BLIND",
-       "startOffsetDistance": "25 mm",
-       "startOffsetOppositeDirection": false,
-       "startOffsetEntity": "q0",
-       "symmetric": true,
-       "hasDraft": false,
-       "draftAngle": "3 deg",
-       "draftPullDirection": false,
-       "hasSecondDirection": false,
-       "secondDirectionBound": "BLIND",
-       "secondDirectionOppositeDirection": true,
-       "secondDirectionDepth": "25 mm",
-       "secondDirectionBoundEntityFace": "q0",
-       "secondDirectionBoundEntityBody": "q0",
-       "secondDirectionBoundEntityVertex": "q0",
-       "hasSecondDirectionOffset": false,
-       "secondDirectionOffsetDistance": "25 mm",
-       "secondDirectionOffsetOppositeDirection": false,
-       "hasSecondDirectionDraft": false,
-       "secondDirectionDraftAngle": "3 deg",
-       "secondDirectionDraftPullDirection": false,
-       "defaultScope": false,
-       "booleanScope": "q1",
-       "defaultSurfaceScope": true,
-       "booleanSurfaceScope": "q0"
-      },
-      "features": [
-       [
-        "Sketch 1",
-        "OK"
-       ],
-       [
-        "Extrude 1",
-        "OK"
-       ],
-       [
-        "Sketch 2",
-        "OK"
-       ],
-       [
-        "Extrude 2",
-        "OK"
-       ]
-      ],
-      "msgs": []
-     }
-    },
-    {
-     "read": "errdump",
-     "result": [
-      [
-       "svg",
-       "[object SVGAnimatedString]",
-       "",
-       "",
-       53,
-       286
-      ],
-      [
-       "svg",
-       "[object SVGAnimatedString]",
-       "",
-       "",
-       53,
-       338
-      ]
-     ]
-    }
-   ]
+   "t": 170944,
+   "te": 170944
   },
   {
    "step": 37,
@@ -9204,8 +8759,8 @@
     "name": "done"
    },
    "ok": true,
-   "ti": 159756,
-   "shot": "/root/live-scratch/uipshots/ex538-remove-symmetric-done.png",
+   "ti": 170944,
+   "shot": "/root/live2-scratch/l24/ev/shots/ex538-remove-symmetric-done.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -9299,9 +8854,9 @@
     },
     "measure": null
    },
-   "t": 161946,
-   "te": 161946
+   "t": 173259,
+   "te": 173259
   }
  ],
- "t0_epoch_ms": 1796795889194
+ "t0_epoch_ms": 1797071648441
 }

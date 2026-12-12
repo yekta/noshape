@@ -1,6 +1,6 @@
 {
  "name": "ex538-thin",
- "about": "block (top face z 10), Sketch on the top face: circle (20,15) r5, \u2713; Extrude, the circle region: Thin tab: the fields shown (thickness, side options); Depth 8, \u2713: a tube (volume, faces)?. Live: The Extrude opens on Solid/Add with the region picked. Switching to Thin clears the region field (red, empty) and the title turns red; Depth 8 and \u2713 commit Extrude 2 in error, so the block stays at 12000 mm\u00b3. Onshape then keeps Thin as the default body type for the next Extrude on the account (later Extrudes opened on Thin).",
+ "about": "block (top face z 10), Sketch on the top face: circle (20,15) r5, \u2713; Extrude, the circle region: Thin tab: the fields shown (thickness, side options); Depth 8, \u2713: a tube (volume, faces)?. Live: The Extrude opened with Thin already selected (left from the previous run on the account). Clicking the circle region adds it (one chip, title ok); clicking the Thin tab keeps the region; Depth 8 and \u2713 commit Extrude 2 ok (one part).",
  "area": "part-studio",
  "source": "live batch 538 (Extrude dialog depth)",
  "start": "block",

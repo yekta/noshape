@@ -1,9 +1,9 @@
 {
  "scenario": "ex538-thin",
- "recorded": "2026-12-09T05:20:40.841Z",
+ "recorded": "2026-12-12T10:46:45.227Z",
  "app": {
   "name": "live",
-  "version": "web runtime 0adacf98979b8345c542",
+  "version": "web runtime 4c2d0459d25659e861f8",
   "platform": "linux (Chrome over CDP, software GL)",
   "viewport": [
    1919,
@@ -12,12 +12,12 @@
   "recorder": "2026-11-14.2 d795b07b + live2 2026-12-08.10"
  },
  "live": {
-  "document": "644517511b64134f38edd2ae",
-  "workspace": "b3f761018dee07404eee9fb0",
-  "element": "14e8ca7f70df7186f77fd741",
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "96663039d748842f7c25efc6",
+  "element": "206b0237df09809cd8b210bf",
   "start": "block",
-  "startElement": "40a0ffc6dd06ae7f02cd1191",
-  "runner": "live2 .nstate-uip-2.json"
+  "startElement": "d0643b8ab31b96fd21acb45e",
+  "runner": "live2 .nstate-uip-4.json"
  },
  "start": {
   "focus": {
@@ -104,10 +104,10 @@
     }
    },
    "ok": true,
-   "ti": 29542,
-   "tmove": 29593,
+   "ti": 30407,
+   "tmove": 30467,
    "moves": 3,
-   "tdown": 31586,
+   "tdown": 32702,
    "at": [
     155,
     58
@@ -131,7 +131,7 @@
        "kind": "query",
        "items": [],
        "active": true,
-       "state": "ok"
+       "state": "error"
       },
       {
        "label": "Disable imprinting",
@@ -155,7 +155,7 @@
         "kind": "query",
         "items": [],
         "active": true,
-        "state": "ok"
+        "state": "error"
        },
        {
         "label": "Disable imprinting",
@@ -214,7 +214,7 @@
      "undo": false,
      "redo": false
     },
-    "message": "Select a sketch plane \u00d7 Close",
+    "message": "Select a sketch plane × Close",
     "tooltip": null,
     "sketch": {
      "tool": null,
@@ -252,8 +252,9 @@
     },
     "measure": null
    },
-   "t": 38197,
-   "te": 38198
+   "t": 39268,
+   "te": 39269,
+   "shot": "ex538-thin-s01.png"
   },
   {
    "step": 2,
@@ -263,8 +264,8 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 38198,
-   "tmove": 41595,
+   "ti": 39579,
+   "tmove": 42938,
    "moves": 1,
    "state": {
     "focus": {
@@ -281,7 +282,7 @@
        "kind": "query",
        "items": [],
        "active": true,
-       "state": "ok"
+       "state": "error"
       },
       {
        "label": "Disable imprinting",
@@ -305,7 +306,7 @@
         "kind": "query",
         "items": [],
         "active": true,
-        "state": "ok"
+        "state": "error"
        },
        {
         "label": "Disable imprinting",
@@ -364,7 +365,7 @@
      "undo": false,
      "redo": false
     },
-    "message": "Select a sketch plane \u00d7 Close",
+    "message": "Select a sketch plane × Close",
     "tooltip": null,
     "sketch": {
      "tool": null,
@@ -402,8 +403,8 @@
     },
     "measure": null
    },
-   "t": 42071,
-   "te": 42071
+   "t": 43433,
+   "te": 43433
   },
   {
    "step": 3,
@@ -418,13 +419,13 @@
     }
    },
    "ok": true,
-   "ti": 42071,
-   "tmove": 42111,
+   "ti": 43434,
+   "tmove": 43493,
    "moves": 2,
    "hover": [
     "JHK"
    ],
-   "tdown": 44976,
+   "tdown": 46345,
    "at": [
     1173,
     482
@@ -573,8 +574,9 @@
     },
     "measure": null
    },
-   "t": 47109,
-   "te": 47109
+   "t": 48434,
+   "te": 48434,
+   "shot": "ex538-thin-s03.png"
   },
   {
    "step": 4,
@@ -584,7 +586,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 47109,
+   "ti": 48673,
    "state": {
     "focus": {
      "kind": "none"
@@ -725,8 +727,8 @@
     },
     "measure": null
    },
-   "t": 50464,
-   "te": 50464
+   "t": 52029,
+   "te": 52029
   },
   {
    "step": 5,
@@ -735,7 +737,7 @@
     "key": "c"
    },
    "ok": true,
-   "ti": 50464,
+   "ti": 52029,
    "pointer": {
     "at": [
      1172,
@@ -744,7 +746,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 50470,
+   "tdown": 52036,
    "state": {
     "focus": {
      "kind": "none"
@@ -885,8 +887,9 @@
     },
     "measure": null
    },
-   "t": 52430,
-   "te": 52430
+   "t": 54031,
+   "te": 54031,
+   "shot": "ex538-thin-s05.png"
   },
   {
    "step": 6,
@@ -896,7 +899,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 52430,
+   "ti": 54316,
    "state": {
     "focus": {
      "kind": "none"
@@ -1037,8 +1040,8 @@
     },
     "measure": null
    },
-   "t": 54969,
-   "te": 54969
+   "t": 56902,
+   "te": 56902
   },
   {
    "step": 7,
@@ -1052,21 +1055,19 @@
     }
    },
    "ok": true,
-   "ti": 54969,
-   "tmove": 55006,
+   "ti": 56902,
+   "tmove": 56948,
    "moves": 2,
-   "hover": [
-    "JHV"
-   ],
-   "tdown": 57516,
-   "tup": 57626,
+   "hover": [],
+   "tdown": 61019,
+   "tup": 61129,
    "at": [
     1173,
-    514
+    482
    ],
    "atExact": [
     1173,
-    514
+    482
    ],
    "state": {
     "focus": {
@@ -1208,8 +1209,9 @@
     },
     "measure": null
    },
-   "t": 59575,
-   "te": 59575
+   "t": 63082,
+   "te": 63082,
+   "shot": "ex538-thin-s07.png"
   },
   {
    "step": 8,
@@ -1219,7 +1221,7 @@
     "ms": 600
    },
    "ok": true,
-   "ti": 59575,
+   "ti": 63337,
    "state": {
     "focus": {
      "kind": "none"
@@ -1360,8 +1362,8 @@
     },
     "measure": null
    },
-   "t": 62019,
-   "te": 62019
+   "t": 65779,
+   "te": 65779
   },
   {
    "step": 9,
@@ -1375,19 +1377,19 @@
     }
    },
    "ok": true,
-   "ti": 62020,
-   "tmove": 62056,
+   "ti": 65779,
+   "tmove": 65823,
    "moves": 2,
    "hover": [],
-   "tdown": 66549,
-   "tup": 66646,
+   "tdown": 70634,
+   "tup": 70733,
    "at": [
     1188,
-    518
+    487
    ],
    "atExact": [
     1188,
-    518
+    487
    ],
    "state": {
     "focus": {
@@ -1498,20 +1500,18 @@
      "entities": [
       "circle"
      ],
-     "constraints": [
-      "COINCIDENT"
-     ],
+     "constraints": [],
      "dimensions": [],
      "geometry": [
       {
        "kind": "circle",
        "points": [
         [
-         28.8468,
-         0
+         20.0351,
+         15.4146
         ]
        ],
-       "radius": 4.6888
+       "radius": 4.9642
       }
      ]
     },
@@ -1544,8 +1544,9 @@
     },
     "measure": null
    },
-   "t": 68536,
-   "te": 68536
+   "t": 72741,
+   "te": 72741,
+   "shot": "ex538-thin-s09.png"
   },
   {
    "step": 10,
@@ -1555,7 +1556,7 @@
     "ms": 600
    },
    "ok": true,
-   "ti": 68536,
+   "ti": 73000,
    "state": {
     "focus": {
      "kind": "none"
@@ -1665,20 +1666,18 @@
      "entities": [
       "circle"
      ],
-     "constraints": [
-      "COINCIDENT"
-     ],
+     "constraints": [],
      "dimensions": [],
      "geometry": [
       {
        "kind": "circle",
        "points": [
         [
-         28.8468,
-         0
+         20.0351,
+         15.4146
         ]
        ],
-       "radius": 4.6888
+       "radius": 4.9642
       }
      ]
     },
@@ -1711,8 +1710,8 @@
     },
     "measure": null
    },
-   "t": 70953,
-   "te": 70953
+   "t": 75489,
+   "te": 75489
   },
   {
    "step": 11,
@@ -1721,16 +1720,16 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 70953,
+   "ti": 75489,
    "pointer": {
     "at": [
      1188,
-     518
+     487
     ],
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 70960,
+   "tdown": 75495,
    "state": {
     "focus": {
      "kind": "none"
@@ -1840,20 +1839,18 @@
      "entities": [
       "circle"
      ],
-     "constraints": [
-      "COINCIDENT"
-     ],
+     "constraints": [],
      "dimensions": [],
      "geometry": [
       {
        "kind": "circle",
        "points": [
         [
-         28.8468,
-         0
+         20.0351,
+         15.4146
         ]
        ],
-       "radius": 4.6888
+       "radius": 4.9642
       }
      ]
     },
@@ -1886,8 +1883,9 @@
     },
     "measure": null
    },
-   "t": 74370,
-   "te": 74370
+   "t": 78930,
+   "te": 78930,
+   "shot": "ex538-thin-s11.png"
   },
   {
    "step": 12,
@@ -1897,7 +1895,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 74370,
+   "ti": 79189,
    "state": {
     "focus": {
      "kind": "none"
@@ -2007,20 +2005,18 @@
      "entities": [
       "circle"
      ],
-     "constraints": [
-      "COINCIDENT"
-     ],
+     "constraints": [],
      "dimensions": [],
      "geometry": [
       {
        "kind": "circle",
        "points": [
         [
-         28.8468,
-         0
+         20.0351,
+         15.4146
         ]
        ],
-       "radius": 4.6888
+       "radius": 4.9642
       }
      ]
     },
@@ -2053,8 +2049,8 @@
     },
     "measure": null
    },
-   "t": 76900,
-   "te": 76900
+   "t": 81775,
+   "te": 81775
   },
   {
    "step": 13,
@@ -2063,16 +2059,16 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 76900,
+   "ti": 81775,
    "pointer": {
     "at": [
      1188,
-     518
+     487
     ],
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 76905,
+   "tdown": 81781,
    "state": {
     "focus": {
      "kind": "none"
@@ -2182,20 +2178,18 @@
      "entities": [
       "circle"
      ],
-     "constraints": [
-      "COINCIDENT"
-     ],
+     "constraints": [],
      "dimensions": [],
      "geometry": [
       {
        "kind": "circle",
        "points": [
         [
-         28.8468,
-         0
+         20.0351,
+         15.4146
         ]
        ],
-       "radius": 4.6888
+       "radius": 4.9642
       }
      ]
     },
@@ -2228,8 +2222,9 @@
     },
     "measure": null
    },
-   "t": 80266,
-   "te": 80266
+   "t": 85190,
+   "te": 85190,
+   "shot": "ex538-thin-s13.png"
   },
   {
    "step": 14,
@@ -2239,7 +2234,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 80266,
+   "ti": 85447,
    "state": {
     "focus": {
      "kind": "none"
@@ -2349,20 +2344,18 @@
      "entities": [
       "circle"
      ],
-     "constraints": [
-      "COINCIDENT"
-     ],
+     "constraints": [],
      "dimensions": [],
      "geometry": [
       {
        "kind": "circle",
        "points": [
         [
-         28.8468,
-         0
+         20.0351,
+         15.4146
         ]
        ],
-       "radius": 4.6888
+       "radius": 4.9642
       }
      ]
     },
@@ -2395,8 +2388,8 @@
     },
     "measure": null
    },
-   "t": 82836,
-   "te": 82836
+   "t": 87985,
+   "te": 87985
   },
   {
    "step": 15,
@@ -2407,10 +2400,10 @@
     }
    },
    "ok": true,
-   "ti": 82836,
-   "tmove": 82893,
+   "ti": 87985,
+   "tmove": 88041,
    "moves": 2,
-   "tdown": 85319,
+   "tdown": 90883,
    "at": [
     424,
     93
@@ -2503,8 +2496,9 @@
     },
     "measure": null
    },
-   "t": 87515,
-   "te": 87515
+   "t": 92974,
+   "te": 92974,
+   "shot": "ex538-thin-s15.png"
   },
   {
    "step": 16,
@@ -2514,7 +2508,7 @@
     "ms": 2500
    },
    "ok": true,
-   "ti": 87515,
+   "ti": 93221,
    "state": {
     "focus": {
      "kind": "none"
@@ -2599,8 +2593,8 @@
     },
     "measure": null
    },
-   "t": 91892,
-   "te": 91892
+   "t": 97606,
+   "te": 97606
   },
   {
    "step": 17,
@@ -2611,10 +2605,10 @@
     }
    },
    "ok": true,
-   "ti": 91892,
-   "tmove": 91943,
+   "ti": 97606,
+   "tmove": 97649,
    "moves": 2,
-   "tdown": 92699,
+   "tdown": 98393,
    "at": [
     219,
     58
@@ -2637,7 +2631,7 @@
      "tabs": [
       {
        "label": "Solid",
-       "selected": true
+       "selected": false
       },
       {
        "label": "Surface",
@@ -2645,7 +2639,7 @@
       },
       {
        "label": "Thin",
-       "selected": false
+       "selected": true
       },
       {
        "label": "New",
@@ -2673,6 +2667,32 @@
        "state": "error"
       },
       {
+       "label": "Mid plane",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Thickness 1",
+       "kind": "number",
+       "text": "5 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Thickness 2",
+       "kind": "number",
+       "text": "0 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
        "label": null,
        "kind": "enum",
        "text": "Blind",
@@ -2689,12 +2709,6 @@
        "kind": "number",
        "text": "25 mm",
        "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Direction",
-       "kind": "boolean",
-       "checked": false,
        "state": "ok"
       },
       {
@@ -2733,7 +2747,7 @@
       "tabs": [
        {
         "label": "Solid",
-        "selected": true
+        "selected": false
        },
        {
         "label": "Surface",
@@ -2741,7 +2755,7 @@
        },
        {
         "label": "Thin",
-        "selected": false
+        "selected": true
        },
        {
         "label": "New",
@@ -2769,6 +2783,32 @@
         "state": "error"
        },
        {
+        "label": "Mid plane",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Thickness 1",
+        "kind": "number",
+        "text": "5 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Thickness 2",
+        "kind": "number",
+        "text": "0 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
         "label": null,
         "kind": "enum",
         "text": "Blind",
@@ -2785,12 +2825,6 @@
         "kind": "number",
         "text": "25 mm",
         "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "Direction",
-        "kind": "boolean",
-        "checked": false,
         "state": "ok"
        },
        {
@@ -2909,8 +2943,9 @@
     },
     "measure": null
    },
-   "t": 95022,
-   "te": 95022
+   "t": 100748,
+   "te": 100748,
+   "shot": "ex538-thin-s17.png"
   },
   {
    "step": 18,
@@ -2920,7 +2955,7 @@
     "ms": 2000
    },
    "ok": true,
-   "ti": 95022,
+   "ti": 100997,
    "state": {
     "focus": {
      "kind": "field",
@@ -2935,7 +2970,7 @@
      "tabs": [
       {
        "label": "Solid",
-       "selected": true
+       "selected": false
       },
       {
        "label": "Surface",
@@ -2943,7 +2978,7 @@
       },
       {
        "label": "Thin",
-       "selected": false
+       "selected": true
       },
       {
        "label": "New",
@@ -2971,6 +3006,32 @@
        "state": "error"
       },
       {
+       "label": "Mid plane",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Thickness 1",
+       "kind": "number",
+       "text": "5 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Thickness 2",
+       "kind": "number",
+       "text": "0 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
        "label": null,
        "kind": "enum",
        "text": "Blind",
@@ -2987,12 +3048,6 @@
        "kind": "number",
        "text": "25 mm",
        "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Direction",
-       "kind": "boolean",
-       "checked": false,
        "state": "ok"
       },
       {
@@ -3031,7 +3086,7 @@
       "tabs": [
        {
         "label": "Solid",
-        "selected": true
+        "selected": false
        },
        {
         "label": "Surface",
@@ -3039,7 +3094,7 @@
        },
        {
         "label": "Thin",
-        "selected": false
+        "selected": true
        },
        {
         "label": "New",
@@ -3067,6 +3122,32 @@
         "state": "error"
        },
        {
+        "label": "Mid plane",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Thickness 1",
+        "kind": "number",
+        "text": "5 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Thickness 2",
+        "kind": "number",
+        "text": "0 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
         "label": null,
         "kind": "enum",
         "text": "Blind",
@@ -3083,12 +3164,6 @@
         "kind": "number",
         "text": "25 mm",
         "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "Direction",
-        "kind": "boolean",
-        "checked": false,
         "state": "ok"
        },
        {
@@ -3207,8 +3282,8 @@
     },
     "measure": null
    },
-   "t": 98833,
-   "te": 98833
+   "t": 104918,
+   "te": 104918
   },
   {
    "step": 19,
@@ -3223,13 +3298,13 @@
     }
    },
    "ok": true,
-   "ti": 98833,
-   "tmove": 98866,
+   "ti": 104918,
+   "tmove": 104959,
    "moves": 2,
    "hover": [
-    "JJK"
+    "JJC"
    ],
-   "tdown": 102032,
+   "tdown": 108219,
    "at": [
     1173,
     482
@@ -3249,7 +3324,7 @@
      "tabs": [
       {
        "label": "Solid",
-       "selected": true
+       "selected": false
       },
       {
        "label": "Surface",
@@ -3257,7 +3332,7 @@
       },
       {
        "label": "Thin",
-       "selected": false
+       "selected": true
       },
       {
        "label": "New",
@@ -3287,6 +3362,32 @@
        "state": "ok"
       },
       {
+       "label": "Mid plane",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Thickness 1",
+       "kind": "number",
+       "text": "5 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Thickness 2",
+       "kind": "number",
+       "text": "0 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
        "label": null,
        "kind": "enum",
        "text": "Blind",
@@ -3303,12 +3404,6 @@
        "kind": "number",
        "text": "25 mm",
        "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Direction",
-       "kind": "boolean",
-       "checked": false,
        "state": "ok"
       },
       {
@@ -3362,7 +3457,7 @@
       "tabs": [
        {
         "label": "Solid",
-        "selected": true
+        "selected": false
        },
        {
         "label": "Surface",
@@ -3370,7 +3465,7 @@
        },
        {
         "label": "Thin",
-        "selected": false
+        "selected": true
        },
        {
         "label": "New",
@@ -3400,6 +3495,32 @@
         "state": "ok"
        },
        {
+        "label": "Mid plane",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Thickness 1",
+        "kind": "number",
+        "text": "5 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Thickness 2",
+        "kind": "number",
+        "text": "0 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
         "label": null,
         "kind": "enum",
         "text": "Blind",
@@ -3416,12 +3537,6 @@
         "kind": "number",
         "text": "25 mm",
         "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "Direction",
-        "kind": "boolean",
-        "checked": false,
         "state": "ok"
        },
        {
@@ -3476,7 +3591,7 @@
       {
        "kind": "FACE",
        "owner": "Sketch 2",
-       "id": "JJK"
+       "id": "JJC"
       }
      ]
     },
@@ -3561,8 +3676,9 @@
     },
     "measure": null
    },
-   "t": 104490,
-   "te": 104490
+   "t": 111015,
+   "te": 111015,
+   "shot": "ex538-thin-s19.png"
   },
   {
    "step": 20,
@@ -3572,7 +3688,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 104490,
+   "ti": 111313,
    "state": {
     "focus": {
      "kind": "none"
@@ -3584,7 +3700,7 @@
      "tabs": [
       {
        "label": "Solid",
-       "selected": true
+       "selected": false
       },
       {
        "label": "Surface",
@@ -3592,7 +3708,7 @@
       },
       {
        "label": "Thin",
-       "selected": false
+       "selected": true
       },
       {
        "label": "New",
@@ -3622,6 +3738,32 @@
        "state": "ok"
       },
       {
+       "label": "Mid plane",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Thickness 1",
+       "kind": "number",
+       "text": "5 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Thickness 2",
+       "kind": "number",
+       "text": "0 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
        "label": null,
        "kind": "enum",
        "text": "Blind",
@@ -3638,12 +3780,6 @@
        "kind": "number",
        "text": "25 mm",
        "focused": false,
-       "state": "ok"
-      },
-      {
-       "label": "Direction",
-       "kind": "boolean",
-       "checked": false,
        "state": "ok"
       },
       {
@@ -3697,7 +3833,7 @@
       "tabs": [
        {
         "label": "Solid",
-        "selected": true
+        "selected": false
        },
        {
         "label": "Surface",
@@ -3705,7 +3841,7 @@
        },
        {
         "label": "Thin",
-        "selected": false
+        "selected": true
        },
        {
         "label": "New",
@@ -3735,6 +3871,32 @@
         "state": "ok"
        },
        {
+        "label": "Mid plane",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Thickness 1",
+        "kind": "number",
+        "text": "5 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Thickness 2",
+        "kind": "number",
+        "text": "0 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
         "label": null,
         "kind": "enum",
         "text": "Blind",
@@ -3751,12 +3913,6 @@
         "kind": "number",
         "text": "25 mm",
         "focused": false,
-        "state": "ok"
-       },
-       {
-        "label": "Direction",
-        "kind": "boolean",
-        "checked": false,
         "state": "ok"
        },
        {
@@ -3811,7 +3967,7 @@
       {
        "kind": "FACE",
        "owner": "Sketch 2",
-       "id": "JJK"
+       "id": "JJC"
       }
      ]
     },
@@ -3896,8 +4052,8 @@
     },
     "measure": null
    },
-   "t": 107808,
-   "te": 107808
+   "t": 114733,
+   "te": 114733
   },
   {
    "step": 21,
@@ -3908,28 +4064,25 @@
     }
    },
    "ok": true,
-   "ti": 107808,
-   "tmove": 107844,
+   "ti": 114733,
+   "tmove": 114785,
    "moves": 2,
-   "tdown": 109709,
+   "tdown": 117020,
    "at": [
     433,
     121
    ],
    "atExact": [
-    433.0625,
+    432.6171875,
     121
    ],
    "state": {
     "focus": {
-     "kind": "field",
-     "tag": "div",
-     "label": "Faces and sketch regions to extrude",
-     "dialog": "Extrude 2"
+     "kind": "none"
     },
     "dialog": {
      "title": "Extrude 2",
-     "titleState": "error",
+     "titleState": "ok",
      "kind": "feature",
      "tabs": [
       {
@@ -3965,9 +4118,11 @@
       {
        "label": "Faces and sketch regions to extrude",
        "kind": "query",
-       "items": [],
+       "items": [
+        "Face of Sketch 2"
+       ],
        "active": true,
-       "state": "error"
+       "state": "ok"
       },
       {
        "label": "Mid plane",
@@ -4060,7 +4215,7 @@
     "dialogs": [
      {
       "title": "Extrude 2",
-      "titleState": "error",
+      "titleState": "ok",
       "kind": "feature",
       "tabs": [
        {
@@ -4096,9 +4251,11 @@
        {
         "label": "Faces and sketch regions to extrude",
         "kind": "query",
-        "items": [],
+        "items": [
+         "Face of Sketch 2"
+        ],
         "active": true,
-        "state": "error"
+        "state": "ok"
        },
        {
         "label": "Mid plane",
@@ -4192,8 +4349,14 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Sketch 2",
+       "id": "JJC"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -4220,18 +4383,18 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Extrude 2",
-       "state": "error",
+       "state": "ok",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected ns-list-item-error"
+       "cls": "edited selected"
       }
      ],
      "rollbackAfter": "Extrude 2"
@@ -4276,8 +4439,9 @@
     },
     "measure": null
    },
-   "t": 112584,
-   "te": 112584
+   "t": 119742,
+   "te": 119742,
+   "shot": "ex538-thin-s21.png"
   },
   {
    "step": 22,
@@ -4287,17 +4451,14 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 112584,
+   "ti": 120051,
    "state": {
     "focus": {
-     "kind": "field",
-     "tag": "div",
-     "label": "Faces and sketch regions to extrude",
-     "dialog": "Extrude 2"
+     "kind": "none"
     },
     "dialog": {
      "title": "Extrude 2",
-     "titleState": "error",
+     "titleState": "ok",
      "kind": "feature",
      "tabs": [
       {
@@ -4333,9 +4494,11 @@
       {
        "label": "Faces and sketch regions to extrude",
        "kind": "query",
-       "items": [],
+       "items": [
+        "Face of Sketch 2"
+       ],
        "active": true,
-       "state": "error"
+       "state": "ok"
       },
       {
        "label": "Mid plane",
@@ -4428,7 +4591,7 @@
     "dialogs": [
      {
       "title": "Extrude 2",
-      "titleState": "error",
+      "titleState": "ok",
       "kind": "feature",
       "tabs": [
        {
@@ -4464,9 +4627,11 @@
        {
         "label": "Faces and sketch regions to extrude",
         "kind": "query",
-        "items": [],
+        "items": [
+         "Face of Sketch 2"
+        ],
         "active": true,
-        "state": "error"
+        "state": "ok"
        },
        {
         "label": "Mid plane",
@@ -4560,8 +4725,14 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Sketch 2",
+       "id": "JJC"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -4588,18 +4759,18 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Extrude 2",
-       "state": "error",
+       "state": "ok",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected ns-list-item-error"
+       "cls": "edited selected"
       }
      ],
      "rollbackAfter": "Extrude 2"
@@ -4644,380 +4815,8 @@
     },
     "measure": null
    },
-   "t": 115970,
-   "te": 115970,
-   "liveRead": [
-    {
-     "read": "dlgdom",
-     "result": {
-      "text": "Extrude 2 Solid Surface Thin New Add Remove Intersect Faces and sketch regions to extrude Mid plane Thickness 1 Thickness 2 Blind Depth Starting offset Symmetric Draft Second end position Merge with all Merge scope Part 1 \u00d7",
-      "arr": [],
-      "items": [
-       [
-        "div",
-        "ns-dialog-title-container has-regen-error",
-        "Extrude 2"
-       ],
-       [
-        "span",
-        "ns-dialog-title has-regen-error",
-        "Extrude 2"
-       ],
-       [
-        "div",
-        "os-parameter-list-item os-param-fill-both-columns ng-star-inserted",
-        "Solid Surface Thin"
-       ],
-       [
-        "osx-enum-parameter",
-        "ng-star-inserted",
-        "Solid Surface Thin"
-       ],
-       [
-        "span",
-        "os-param-wrapper os-param-container ng-star-inserted",
-        "Solid Surface Thin"
-       ],
-       [
-        "div",
-        "option os-param-form-item ng-star-inserted",
-        "Solid"
-       ],
-       [
-        "span",
-        "",
-        "Solid"
-       ],
-       [
-        "div",
-        "option os-param-form-item ng-star-inserted",
-        "Surface"
-       ],
-       [
-        "span",
-        "",
-        "Surface"
-       ],
-       [
-        "div",
-        "option os-param-form-item ng-star-inserted os-active",
-        "Thin"
-       ],
-       [
-        "span",
-        "",
-        "Thin"
-       ],
-       [
-        "div",
-        "os-parameter-list-item os-param-fill-both-columns ng-star-inserted",
-        "New Add Remove Intersect"
-       ],
-       [
-        "osx-enum-parameter",
-        "ng-star-inserted",
-        "New Add Remove Intersect"
-       ],
-       [
-        "span",
-        "os-param-wrapper os-param-container ng-star-inserted",
-        "New Add Remove Intersect"
-       ],
-       [
-        "div",
-        "option os-param-form-item ng-star-inserted",
-        "New"
-       ],
-       [
-        "span",
-        "",
-        "New"
-       ],
-       [
-        "div",
-        "option os-param-form-item ng-star-inserted os-active",
-        "Add"
-       ],
-       [
-        "span",
-        "",
-        "Add"
-       ],
-       [
-        "div",
-        "option os-param-form-item ng-star-inserted",
-        "Remove"
-       ],
-       [
-        "span",
-        "",
-        "Remove"
-       ],
-       [
-        "div",
-        "option os-param-form-item ng-star-inserted",
-        "Intersect"
-       ],
-       [
-        "span",
-        "",
-        "Intersect"
-       ],
-       [
-        "div",
-        "os-parameter-list-item os-param-fill-both-columns os-param-requires-margin ng-st",
-        "Faces and sketch regions to extrude"
-       ],
-       [
-        "osx-query-list-parameter",
-        "ng-star-inserted",
-        "Faces and sketch regions to extrude"
-       ],
-       [
-        "div",
-        "os-param-wrapper os-param-query-list-container os-param-container ng-star-insert",
-        "Faces and sketch regions to extrude"
-       ],
-       [
-        "div",
-        "os-row os-grow ng-star-inserted",
-        "Faces and sketch regions to extrude"
-       ],
-       [
-        "div",
-        "os-param-query-list os-param-selection-list os-grow os-param-query-list-resize o",
-        "Faces and sketch regions to extrude"
-       ],
-       [
-        "div",
-        "os-param-query-list-header",
-        "Faces and sketch regions to extrude"
-       ],
-       [
-        "label",
-        "os-param-query-list-label os-grow",
-        "Faces and sketch regions to extrude"
-       ],
-       [
-        "div",
-        "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
-        "Mid plane"
-       ],
-       [
-        "osx-boolean-parameter",
-        "ng-star-inserted",
-        "Mid plane"
-       ],
-       [
-        "div",
-        "os-param-wrapper os-param-container ng-star-inserted",
-        "Mid plane"
-       ],
-       [
-        "span",
-        "os-param-checkbox-label ng-star-inserted",
-        "Mid plane"
-       ],
-       [
-        "div",
-        "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
-        "Thickness 1"
-       ],
-       [
-        "osx-quantity-parameter",
-        "ng-star-inserted",
-        "Thickness 1"
-       ],
-       [
-        "label",
-        "os-param-label ng-star-inserted",
-        "Thickness 1"
-       ],
-       [
-        "span",
-        "",
-        "Thickness 1"
-       ],
-       [
-        "div",
-        "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
-        "Thickness 2"
-       ],
-       [
-        "osx-quantity-parameter",
-        "ng-star-inserted",
-        "Thickness 2"
-       ],
-       [
-        "label",
-        "os-param-label ng-star-inserted",
-        "Thickness 2"
-       ],
-       [
-        "span",
-        "",
-        "Thickness 2"
-       ],
-       [
-        "div",
-        "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
-        "Blind"
-       ],
-       [
-        "osx-enum-parameter",
-        "ng-star-inserted",
-        "Blind"
-       ],
-       [
-        "span",
-        "os-param-wrapper os-param-select ng-star-inserted",
-        "Blind"
-       ],
-       [
-        "div",
-        "select-container-wrapper",
-        "Blind"
-       ],
-       [
-        "osx-select",
-        "select-input",
-        "Blind"
-       ],
-       [
-        "div",
-        "osx-select-container os-select-container osx-select-bootstrap os-select-bootstra",
-        "Blind"
-       ],
-       [
-        "div",
-        "osx-select-match os-select-match",
-        "Blind"
-       ],
-       [
-        "span",
-        "btn btn-secondary form-control osx-select-toggle os-select-toggle",
-        "Blind"
-       ],
-       [
-        "span",
-        "os-select-match-text float-start ng-star-inserted",
-        "Blind"
-       ],
-       [
-        "span",
-        "",
-        "Blind"
-       ],
-       [
-        "div",
-        "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
-        "Depth"
-       ],
-       [
-        "osx-quantity-parameter",
-        "ng-star-inserted",
-        "Depth"
-       ],
-       [
-        "label",
-        "os-param-label ng-star-inserted",
-        "Depth"
-       ],
-       [
-        "span",
-        "",
-        "Depth"
-       ],
-       [
-        "osx-parameter-group",
-        "ng-star-inserted",
-        "Starting offset"
-       ],
-       [
-        "div",
-        "os-param-group-collapsible-container ng-star-inserted",
-        "Starting offset"
-       ],
-       [
-        "div",
-        "os-param-group-header",
-        "Starting offset"
-       ],
-       [
-        "div",
-        "os-param-group-driving-parameter os-parameter-list-item ng-star-inserted",
-        "Starting offset"
-       ],
-       [
-        "osx-boolean-parameter",
-        "ng-star-inserted",
-        "Starting offset"
-       ]
-      ]
-     }
-    },
-    {
-     "read": "errdump",
-     "result": [
-      [
-       "svg",
-       "[object SVGAnimatedString]",
-       "",
-       "",
-       45,
-       121
-      ],
-      [
-       "svg",
-       "[object SVGAnimatedString]",
-       "",
-       "",
-       53,
-       286
-      ],
-      [
-       "svg",
-       "[object SVGAnimatedString]",
-       "",
-       "",
-       53,
-       338
-      ],
-      [
-       "div",
-       "os-list-item edited selected ns-list-item-error ns-user-feature",
-       "Extrude 2",
-       "",
-       40,
-       352
-      ],
-      [
-       "div",
-       "ns-dialog-title-container has-regen-error",
-       "Extrude 2",
-       "",
-       246,
-       79
-      ],
-      [
-       "span",
-       "ns-dialog-title has-regen-error",
-       "Extrude 2",
-       "",
-       246,
-       79
-      ],
-      [
-       "div",
-       "os-param-query-list os-param-selection-list os-grow os-param-query-list-resize os-param-qu",
-       "Faces and sketch regions to extrude",
-       "",
-       249,
-       169
-      ]
-     ]
-    }
-   ]
+   "t": 123436,
+   "te": 123436
   },
   {
    "step": 23,
@@ -5026,18 +4825,15 @@
     "name": "thin"
    },
    "ok": true,
-   "ti": 119669,
-   "shot": "/root/live-scratch/uipshots/ex538-thin-thin.png",
+   "ti": 123436,
+   "shot": "/root/live2-scratch/l24/ev/shots/ex538-thin-thin.png",
    "state": {
     "focus": {
-     "kind": "field",
-     "tag": "div",
-     "label": "Faces and sketch regions to extrude",
-     "dialog": "Extrude 2"
+     "kind": "none"
     },
     "dialog": {
      "title": "Extrude 2",
-     "titleState": "error",
+     "titleState": "ok",
      "kind": "feature",
      "tabs": [
       {
@@ -5073,9 +4869,11 @@
       {
        "label": "Faces and sketch regions to extrude",
        "kind": "query",
-       "items": [],
+       "items": [
+        "Face of Sketch 2"
+       ],
        "active": true,
-       "state": "error"
+       "state": "ok"
       },
       {
        "label": "Mid plane",
@@ -5168,7 +4966,7 @@
     "dialogs": [
      {
       "title": "Extrude 2",
-      "titleState": "error",
+      "titleState": "ok",
       "kind": "feature",
       "tabs": [
        {
@@ -5204,9 +5002,11 @@
        {
         "label": "Faces and sketch regions to extrude",
         "kind": "query",
-        "items": [],
+        "items": [
+         "Face of Sketch 2"
+        ],
         "active": true,
-        "state": "error"
+        "state": "ok"
        },
        {
         "label": "Mid plane",
@@ -5300,8 +5100,14 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Sketch 2",
+       "id": "JJC"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -5328,18 +5134,18 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Extrude 2",
-       "state": "error",
+       "state": "ok",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected ns-list-item-error"
+       "cls": "edited selected"
       }
      ],
      "rollbackAfter": "Extrude 2"
@@ -5384,8 +5190,8 @@
     },
     "measure": null
    },
-   "t": 121763,
-   "te": 121763
+   "t": 125510,
+   "te": 125510
   },
   {
    "step": 24,
@@ -5396,17 +5202,17 @@
     }
    },
    "ok": true,
-   "ti": 121763,
-   "tmove": 121793,
+   "ti": 125510,
+   "tmove": 125561,
    "moves": 2,
-   "tdown": 122727,
+   "tdown": 126836,
    "at": [
     359,
-    321
+    337
    ],
    "atExact": [
     358.8046875,
-    320.640625
+    336.640625
    ],
    "state": {
     "focus": {
@@ -5423,7 +5229,7 @@
     },
     "dialog": {
      "title": "Extrude 2",
-     "titleState": "error",
+     "titleState": "ok",
      "kind": "feature",
      "tabs": [
       {
@@ -5459,9 +5265,11 @@
       {
        "label": "Faces and sketch regions to extrude",
        "kind": "query",
-       "items": [],
+       "items": [
+        "Face of Sketch 2"
+       ],
        "active": true,
-       "state": "error"
+       "state": "ok"
       },
       {
        "label": "Mid plane",
@@ -5554,7 +5362,7 @@
     "dialogs": [
      {
       "title": "Extrude 2",
-      "titleState": "error",
+      "titleState": "ok",
       "kind": "feature",
       "tabs": [
        {
@@ -5590,9 +5398,11 @@
        {
         "label": "Faces and sketch regions to extrude",
         "kind": "query",
-        "items": [],
+        "items": [
+         "Face of Sketch 2"
+        ],
         "active": true,
-        "state": "error"
+        "state": "ok"
        },
        {
         "label": "Mid plane",
@@ -5686,8 +5496,14 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Sketch 2",
+       "id": "JJC"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -5714,18 +5530,18 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Extrude 2",
-       "state": "error",
+       "state": "ok",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected ns-list-item-error"
+       "cls": "edited selected"
       }
      ],
      "rollbackAfter": "Extrude 2"
@@ -5770,8 +5586,9 @@
     },
     "measure": null
    },
-   "t": 124620,
-   "te": 124620
+   "t": 128829,
+   "te": 128829,
+   "shot": "ex538-thin-s24.png"
   },
   {
    "step": 25,
@@ -5781,7 +5598,7 @@
     "ms": 400
    },
    "ok": true,
-   "ti": 124620,
+   "ti": 129094,
    "state": {
     "focus": {
      "kind": "field",
@@ -5797,7 +5614,7 @@
     },
     "dialog": {
      "title": "Extrude 2",
-     "titleState": "error",
+     "titleState": "ok",
      "kind": "feature",
      "tabs": [
       {
@@ -5833,9 +5650,11 @@
       {
        "label": "Faces and sketch regions to extrude",
        "kind": "query",
-       "items": [],
+       "items": [
+        "Face of Sketch 2"
+       ],
        "active": true,
-       "state": "error"
+       "state": "ok"
       },
       {
        "label": "Mid plane",
@@ -5928,7 +5747,7 @@
     "dialogs": [
      {
       "title": "Extrude 2",
-      "titleState": "error",
+      "titleState": "ok",
       "kind": "feature",
       "tabs": [
        {
@@ -5964,9 +5783,11 @@
        {
         "label": "Faces and sketch regions to extrude",
         "kind": "query",
-        "items": [],
+        "items": [
+         "Face of Sketch 2"
+        ],
         "active": true,
-        "state": "error"
+        "state": "ok"
        },
        {
         "label": "Mid plane",
@@ -6060,8 +5881,14 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Sketch 2",
+       "id": "JJC"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -6088,18 +5915,18 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Extrude 2",
-       "state": "error",
+       "state": "ok",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected ns-list-item-error"
+       "cls": "edited selected"
       }
      ],
      "rollbackAfter": "Extrude 2"
@@ -6144,8 +5971,8 @@
     },
     "measure": null
    },
-   "t": 126884,
-   "te": 126884
+   "t": 131368,
+   "te": 131368
   },
   {
    "step": 26,
@@ -6154,11 +5981,11 @@
     "key": "mod+a"
    },
    "ok": true,
-   "ti": 126884,
+   "ti": 131368,
    "pointer": {
     "at": [
      358,
-     320
+     336
     ],
     "hover": [],
     "element": "input.os-param-number.dropdown-source"
@@ -6178,7 +6005,7 @@
     },
     "dialog": {
      "title": "Extrude 2",
-     "titleState": "error",
+     "titleState": "ok",
      "kind": "feature",
      "tabs": [
       {
@@ -6214,9 +6041,11 @@
       {
        "label": "Faces and sketch regions to extrude",
        "kind": "query",
-       "items": [],
+       "items": [
+        "Face of Sketch 2"
+       ],
        "active": true,
-       "state": "error"
+       "state": "ok"
       },
       {
        "label": "Mid plane",
@@ -6309,7 +6138,7 @@
     "dialogs": [
      {
       "title": "Extrude 2",
-      "titleState": "error",
+      "titleState": "ok",
       "kind": "feature",
       "tabs": [
        {
@@ -6345,9 +6174,11 @@
        {
         "label": "Faces and sketch regions to extrude",
         "kind": "query",
-        "items": [],
+        "items": [
+         "Face of Sketch 2"
+        ],
         "active": true,
-        "state": "error"
+        "state": "ok"
        },
        {
         "label": "Mid plane",
@@ -6441,8 +6272,14 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Sketch 2",
+       "id": "JJC"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -6469,18 +6306,18 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Extrude 2",
-       "state": "error",
+       "state": "ok",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected ns-list-item-error"
+       "cls": "edited selected"
       }
      ],
      "rollbackAfter": "Extrude 2"
@@ -6525,8 +6362,9 @@
     },
     "measure": null
    },
-   "t": 128836,
-   "te": 128836
+   "t": 133317,
+   "te": 133317,
+   "shot": "ex538-thin-s26.png"
   },
   {
    "step": 27,
@@ -6535,8 +6373,8 @@
     "text": "8"
    },
    "ok": true,
-   "ti": 128836,
-   "tdown": 128836,
+   "ti": 133552,
+   "tdown": 133552,
    "state": {
     "focus": {
      "kind": "field",
@@ -6552,7 +6390,7 @@
     },
     "dialog": {
      "title": "Extrude 2",
-     "titleState": "error",
+     "titleState": "ok",
      "kind": "feature",
      "tabs": [
       {
@@ -6588,9 +6426,11 @@
       {
        "label": "Faces and sketch regions to extrude",
        "kind": "query",
-       "items": [],
+       "items": [
+        "Face of Sketch 2"
+       ],
        "active": true,
-       "state": "error"
+       "state": "ok"
       },
       {
        "label": "Mid plane",
@@ -6683,7 +6523,7 @@
     "dialogs": [
      {
       "title": "Extrude 2",
-      "titleState": "error",
+      "titleState": "ok",
       "kind": "feature",
       "tabs": [
        {
@@ -6719,9 +6559,11 @@
        {
         "label": "Faces and sketch regions to extrude",
         "kind": "query",
-        "items": [],
+        "items": [
+         "Face of Sketch 2"
+        ],
         "active": true,
-        "state": "error"
+        "state": "ok"
        },
        {
         "label": "Mid plane",
@@ -6815,8 +6657,14 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Sketch 2",
+       "id": "JJC"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -6843,18 +6691,18 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Extrude 2",
-       "state": "error",
+       "state": "ok",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected ns-list-item-error"
+       "cls": "edited selected"
       }
      ],
      "rollbackAfter": "Extrude 2"
@@ -6899,8 +6747,9 @@
     },
     "measure": null
    },
-   "t": 130846,
-   "te": 130846
+   "t": 135569,
+   "te": 135569,
+   "shot": "ex538-thin-s27.png"
   },
   {
    "step": 28,
@@ -6910,7 +6759,7 @@
     "ms": 300
    },
    "ok": true,
-   "ti": 130846,
+   "ti": 135819,
    "state": {
     "focus": {
      "kind": "field",
@@ -6926,7 +6775,7 @@
     },
     "dialog": {
      "title": "Extrude 2",
-     "titleState": "error",
+     "titleState": "ok",
      "kind": "feature",
      "tabs": [
       {
@@ -6962,9 +6811,11 @@
       {
        "label": "Faces and sketch regions to extrude",
        "kind": "query",
-       "items": [],
+       "items": [
+        "Face of Sketch 2"
+       ],
        "active": true,
-       "state": "error"
+       "state": "ok"
       },
       {
        "label": "Mid plane",
@@ -7057,7 +6908,7 @@
     "dialogs": [
      {
       "title": "Extrude 2",
-      "titleState": "error",
+      "titleState": "ok",
       "kind": "feature",
       "tabs": [
        {
@@ -7093,9 +6944,11 @@
        {
         "label": "Faces and sketch regions to extrude",
         "kind": "query",
-        "items": [],
+        "items": [
+         "Face of Sketch 2"
+        ],
         "active": true,
-        "state": "error"
+        "state": "ok"
        },
        {
         "label": "Mid plane",
@@ -7189,8 +7042,14 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Sketch 2",
+       "id": "JJC"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -7217,18 +7076,18 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Extrude 2",
-       "state": "error",
+       "state": "ok",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected ns-list-item-error"
+       "cls": "edited selected"
       }
      ],
      "rollbackAfter": "Extrude 2"
@@ -7273,8 +7132,8 @@
     },
     "measure": null
    },
-   "t": 132990,
-   "te": 132990
+   "t": 137968,
+   "te": 137968
   },
   {
    "step": 29,
@@ -7283,16 +7142,16 @@
     "key": "Tab"
    },
    "ok": true,
-   "ti": 132990,
+   "ti": 137968,
    "pointer": {
     "at": [
      358,
-     320
+     336
     ],
     "hover": [],
     "element": "input.os-param-number.dropdown-source"
    },
-   "tdown": 132995,
+   "tdown": 137975,
    "state": {
     "focus": {
      "kind": "field",
@@ -7302,7 +7161,7 @@
     },
     "dialog": {
      "title": "Extrude 2",
-     "titleState": "error",
+     "titleState": "ok",
      "kind": "feature",
      "tabs": [
       {
@@ -7338,9 +7197,11 @@
       {
        "label": "Faces and sketch regions to extrude",
        "kind": "query",
-       "items": [],
+       "items": [
+        "Face of Sketch 2"
+       ],
        "active": true,
-       "state": "error"
+       "state": "ok"
       },
       {
        "label": "Mid plane",
@@ -7433,7 +7294,7 @@
     "dialogs": [
      {
       "title": "Extrude 2",
-      "titleState": "error",
+      "titleState": "ok",
       "kind": "feature",
       "tabs": [
        {
@@ -7469,9 +7330,11 @@
        {
         "label": "Faces and sketch regions to extrude",
         "kind": "query",
-        "items": [],
+        "items": [
+         "Face of Sketch 2"
+        ],
         "active": true,
-        "state": "error"
+        "state": "ok"
        },
        {
         "label": "Mid plane",
@@ -7565,8 +7428,14 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Sketch 2",
+       "id": "JJC"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -7593,18 +7462,18 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Extrude 2",
-       "state": "error",
+       "state": "ok",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected ns-list-item-error"
+       "cls": "edited selected"
       }
      ],
      "rollbackAfter": "Extrude 2"
@@ -7649,8 +7518,9 @@
     },
     "measure": null
    },
-   "t": 134919,
-   "te": 134919
+   "t": 139964,
+   "te": 139964,
+   "shot": "ex538-thin-s29.png"
   },
   {
    "step": 30,
@@ -7660,7 +7530,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 134919,
+   "ti": 140259,
    "state": {
     "focus": {
      "kind": "field",
@@ -7670,7 +7540,7 @@
     },
     "dialog": {
      "title": "Extrude 2",
-     "titleState": "error",
+     "titleState": "ok",
      "kind": "feature",
      "tabs": [
       {
@@ -7706,9 +7576,11 @@
       {
        "label": "Faces and sketch regions to extrude",
        "kind": "query",
-       "items": [],
+       "items": [
+        "Face of Sketch 2"
+       ],
        "active": true,
-       "state": "error"
+       "state": "ok"
       },
       {
        "label": "Mid plane",
@@ -7801,7 +7673,7 @@
     "dialogs": [
      {
       "title": "Extrude 2",
-      "titleState": "error",
+      "titleState": "ok",
       "kind": "feature",
       "tabs": [
        {
@@ -7837,9 +7709,11 @@
        {
         "label": "Faces and sketch regions to extrude",
         "kind": "query",
-        "items": [],
+        "items": [
+         "Face of Sketch 2"
+        ],
         "active": true,
-        "state": "error"
+        "state": "ok"
        },
        {
         "label": "Mid plane",
@@ -7933,8 +7807,14 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Sketch 2",
+       "id": "JJC"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -7961,18 +7841,18 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       },
       {
        "name": "Extrude 2",
-       "state": "error",
+       "state": "ok",
        "selected": true,
        "editing": true,
        "related": false,
        "hidden": false,
-       "cls": "edited selected ns-list-item-error"
+       "cls": "edited selected"
       }
      ],
      "rollbackAfter": "Extrude 2"
@@ -8017,380 +7897,8 @@
     },
     "measure": null
    },
-   "t": 138384,
-   "te": 138384,
-   "liveRead": [
-    {
-     "read": "dlgdom",
-     "result": {
-      "text": "Extrude 2 Solid Surface Thin New Add Remove Intersect Faces and sketch regions to extrude Mid plane Thickness 1 Thickness 2 Blind Depth Starting offset Symmetric Draft Second end position Merge with all Merge scope Part 1 \u00d7",
-      "arr": [],
-      "items": [
-       [
-        "div",
-        "ns-dialog-title-container has-regen-error",
-        "Extrude 2"
-       ],
-       [
-        "span",
-        "ns-dialog-title has-regen-error",
-        "Extrude 2"
-       ],
-       [
-        "div",
-        "os-parameter-list-item os-param-fill-both-columns ng-star-inserted",
-        "Solid Surface Thin"
-       ],
-       [
-        "osx-enum-parameter",
-        "ng-star-inserted",
-        "Solid Surface Thin"
-       ],
-       [
-        "span",
-        "os-param-wrapper os-param-container ng-star-inserted",
-        "Solid Surface Thin"
-       ],
-       [
-        "div",
-        "option os-param-form-item ng-star-inserted",
-        "Solid"
-       ],
-       [
-        "span",
-        "",
-        "Solid"
-       ],
-       [
-        "div",
-        "option os-param-form-item ng-star-inserted",
-        "Surface"
-       ],
-       [
-        "span",
-        "",
-        "Surface"
-       ],
-       [
-        "div",
-        "option os-param-form-item ng-star-inserted os-active",
-        "Thin"
-       ],
-       [
-        "span",
-        "",
-        "Thin"
-       ],
-       [
-        "div",
-        "os-parameter-list-item os-param-fill-both-columns ng-star-inserted",
-        "New Add Remove Intersect"
-       ],
-       [
-        "osx-enum-parameter",
-        "ng-star-inserted",
-        "New Add Remove Intersect"
-       ],
-       [
-        "span",
-        "os-param-wrapper os-param-container ng-star-inserted",
-        "New Add Remove Intersect"
-       ],
-       [
-        "div",
-        "option os-param-form-item ng-star-inserted",
-        "New"
-       ],
-       [
-        "span",
-        "",
-        "New"
-       ],
-       [
-        "div",
-        "option os-param-form-item ng-star-inserted os-active",
-        "Add"
-       ],
-       [
-        "span",
-        "",
-        "Add"
-       ],
-       [
-        "div",
-        "option os-param-form-item ng-star-inserted",
-        "Remove"
-       ],
-       [
-        "span",
-        "",
-        "Remove"
-       ],
-       [
-        "div",
-        "option os-param-form-item ng-star-inserted",
-        "Intersect"
-       ],
-       [
-        "span",
-        "",
-        "Intersect"
-       ],
-       [
-        "div",
-        "os-parameter-list-item os-param-fill-both-columns os-param-requires-margin ng-st",
-        "Faces and sketch regions to extrude"
-       ],
-       [
-        "osx-query-list-parameter",
-        "ng-star-inserted",
-        "Faces and sketch regions to extrude"
-       ],
-       [
-        "div",
-        "os-param-wrapper os-param-query-list-container os-param-container ng-star-insert",
-        "Faces and sketch regions to extrude"
-       ],
-       [
-        "div",
-        "os-row os-grow ng-star-inserted",
-        "Faces and sketch regions to extrude"
-       ],
-       [
-        "div",
-        "os-param-query-list os-param-selection-list os-grow os-param-query-list-resize o",
-        "Faces and sketch regions to extrude"
-       ],
-       [
-        "div",
-        "os-param-query-list-header",
-        "Faces and sketch regions to extrude"
-       ],
-       [
-        "label",
-        "os-param-query-list-label os-grow",
-        "Faces and sketch regions to extrude"
-       ],
-       [
-        "div",
-        "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
-        "Mid plane"
-       ],
-       [
-        "osx-boolean-parameter",
-        "ng-star-inserted",
-        "Mid plane"
-       ],
-       [
-        "div",
-        "os-param-wrapper os-param-container ng-star-inserted",
-        "Mid plane"
-       ],
-       [
-        "span",
-        "os-param-checkbox-label ng-star-inserted",
-        "Mid plane"
-       ],
-       [
-        "div",
-        "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
-        "Thickness 1"
-       ],
-       [
-        "osx-quantity-parameter",
-        "ng-star-inserted",
-        "Thickness 1"
-       ],
-       [
-        "label",
-        "os-param-label ng-star-inserted",
-        "Thickness 1"
-       ],
-       [
-        "span",
-        "",
-        "Thickness 1"
-       ],
-       [
-        "div",
-        "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
-        "Thickness 2"
-       ],
-       [
-        "osx-quantity-parameter",
-        "ng-star-inserted",
-        "Thickness 2"
-       ],
-       [
-        "label",
-        "os-param-label ng-star-inserted",
-        "Thickness 2"
-       ],
-       [
-        "span",
-        "",
-        "Thickness 2"
-       ],
-       [
-        "div",
-        "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
-        "Blind"
-       ],
-       [
-        "osx-enum-parameter",
-        "ng-star-inserted",
-        "Blind"
-       ],
-       [
-        "span",
-        "os-param-wrapper os-param-select ng-star-inserted",
-        "Blind"
-       ],
-       [
-        "div",
-        "select-container-wrapper",
-        "Blind"
-       ],
-       [
-        "osx-select",
-        "select-input",
-        "Blind"
-       ],
-       [
-        "div",
-        "osx-select-container os-select-container osx-select-bootstrap os-select-bootstra",
-        "Blind"
-       ],
-       [
-        "div",
-        "osx-select-match os-select-match",
-        "Blind"
-       ],
-       [
-        "span",
-        "btn btn-secondary form-control osx-select-toggle os-select-toggle",
-        "Blind"
-       ],
-       [
-        "span",
-        "os-select-match-text float-start ng-star-inserted",
-        "Blind"
-       ],
-       [
-        "span",
-        "",
-        "Blind"
-       ],
-       [
-        "div",
-        "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
-        "Depth"
-       ],
-       [
-        "osx-quantity-parameter",
-        "ng-star-inserted",
-        "Depth"
-       ],
-       [
-        "label",
-        "os-param-label ng-star-inserted",
-        "Depth"
-       ],
-       [
-        "span",
-        "",
-        "Depth"
-       ],
-       [
-        "osx-parameter-group",
-        "ng-star-inserted",
-        "Starting offset"
-       ],
-       [
-        "div",
-        "os-param-group-collapsible-container ng-star-inserted",
-        "Starting offset"
-       ],
-       [
-        "div",
-        "os-param-group-header",
-        "Starting offset"
-       ],
-       [
-        "div",
-        "os-param-group-driving-parameter os-parameter-list-item ng-star-inserted",
-        "Starting offset"
-       ],
-       [
-        "osx-boolean-parameter",
-        "ng-star-inserted",
-        "Starting offset"
-       ]
-      ]
-     }
-    },
-    {
-     "read": "errdump",
-     "result": [
-      [
-       "svg",
-       "[object SVGAnimatedString]",
-       "",
-       "",
-       45,
-       121
-      ],
-      [
-       "svg",
-       "[object SVGAnimatedString]",
-       "",
-       "",
-       53,
-       286
-      ],
-      [
-       "svg",
-       "[object SVGAnimatedString]",
-       "",
-       "",
-       53,
-       338
-      ],
-      [
-       "div",
-       "os-list-item edited selected ns-list-item-error ns-user-feature",
-       "Extrude 2",
-       "",
-       40,
-       352
-      ],
-      [
-       "div",
-       "ns-dialog-title-container has-regen-error",
-       "Extrude 2",
-       "",
-       246,
-       79
-      ],
-      [
-       "span",
-       "ns-dialog-title has-regen-error",
-       "Extrude 2",
-       "",
-       246,
-       79
-      ],
-      [
-       "div",
-       "os-param-query-list os-param-selection-list os-grow os-param-query-list-resize os-param-qu",
-       "Faces and sketch regions to extrude",
-       "",
-       249,
-       169
-      ]
-     ]
-    }
-   ]
+   "t": 143643,
+   "te": 143643
   },
   {
    "step": 31,
@@ -8401,10 +7909,10 @@
     }
    },
    "ok": true,
-   "ti": 142247,
-   "tmove": 142304,
+   "ti": 143643,
+   "tmove": 143696,
    "moves": 2,
-   "tdown": 143499,
+   "tdown": 145124,
    "at": [
     424,
     93
@@ -8456,12 +7964,12 @@
       },
       {
        "name": "Extrude 2",
-       "state": "error",
+       "state": "ok",
        "selected": false,
        "editing": false,
        "related": false,
        "hidden": false,
-       "cls": "ns-list-item-error"
+       "cls": ""
       }
      ],
      "rollbackAfter": "Extrude 2"
@@ -8506,8 +8014,9 @@
     },
     "measure": null
    },
-   "t": 145590,
-   "te": 145590
+   "t": 147205,
+   "te": 147205,
+   "shot": "ex538-thin-s31.png"
   },
   {
    "step": 32,
@@ -8517,7 +8026,7 @@
     "ms": 3000
    },
    "ok": true,
-   "ti": 145590,
+   "ti": 147457,
    "state": {
     "focus": {
      "kind": "none"
@@ -8561,12 +8070,12 @@
       },
       {
        "name": "Extrude 2",
-       "state": "error",
+       "state": "ok",
        "selected": false,
        "editing": false,
        "related": false,
        "hidden": false,
-       "cls": "ns-list-item-error"
+       "cls": ""
       }
      ],
      "rollbackAfter": "Extrude 2"
@@ -8611,140 +8120,8 @@
     },
     "measure": null
    },
-   "t": 150416,
-   "te": 150416,
-   "liveRead": [
-    {
-     "read": "geom",
-     "result": {
-      "parts": [
-       {
-        "id": "JHD",
-        "type": "SOLID",
-        "faces": 6,
-        "surfaces": {
-         "PLANE": 6
-        },
-        "edges": 12,
-        "vertices": 8,
-        "name": "Part 1",
-        "volume_mm3": 12000
-       }
-      ],
-      "partNames": [
-       "Part 1"
-      ],
-      "lastParams": {
-       "domain": "MODEL",
-       "bodyType": "THIN",
-       "operationType": "ADD",
-       "surfaceOperationType": "NEW",
-       "flatOperationType": "REMOVE",
-       "entities": "q1",
-       "surfaceEntities": "q0",
-       "wallShape": "q0",
-       "midplane": false,
-       "thickness1": "5 mm",
-       "flipWall": false,
-       "thickness2": "0 mm",
-       "thickness": "5 mm",
-       "endBound": "BLIND",
-       "oppositeDirection": false,
-       "depth": "8 mm",
-       "endBoundEntityFace": "q0",
-       "endBoundEntityBody": "q0",
-       "endBoundEntityVertex": "q0",
-       "hasOffset": false,
-       "offsetDistance": "25 mm",
-       "offsetOppositeDirection": false,
-       "hasExtrudeDirection": false,
-       "extrudeDirection": "q0",
-       "startOffset": false,
-       "startOffsetBound": "BLIND",
-       "startOffsetDistance": "25 mm",
-       "startOffsetOppositeDirection": false,
-       "startOffsetEntity": "q0",
-       "symmetric": false,
-       "hasDraft": false,
-       "draftAngle": "3 deg",
-       "draftPullDirection": false,
-       "hasSecondDirection": false,
-       "secondDirectionBound": "BLIND",
-       "secondDirectionOppositeDirection": true,
-       "secondDirectionDepth": "25 mm",
-       "secondDirectionBoundEntityFace": "q0",
-       "secondDirectionBoundEntityBody": "q0",
-       "secondDirectionBoundEntityVertex": "q0",
-       "hasSecondDirectionOffset": false,
-       "secondDirectionOffsetDistance": "25 mm",
-       "secondDirectionOffsetOppositeDirection": false,
-       "hasSecondDirectionDraft": false,
-       "secondDirectionDraftAngle": "3 deg",
-       "secondDirectionDraftPullDirection": false,
-       "defaultScope": false,
-       "booleanScope": "q1",
-       "defaultSurfaceScope": true,
-       "booleanSurfaceScope": "q0"
-      },
-      "features": [
-       [
-        "Sketch 1",
-        "OK"
-       ],
-       [
-        "Extrude 1",
-        "OK"
-       ],
-       [
-        "Sketch 2",
-        "OK"
-       ],
-       [
-        "Extrude 2",
-        "ERROR"
-       ]
-      ],
-      "msgs": []
-     }
-    },
-    {
-     "read": "errdump",
-     "result": [
-      [
-       "svg",
-       "[object SVGAnimatedString]",
-       "",
-       "",
-       45,
-       121
-      ],
-      [
-       "svg",
-       "[object SVGAnimatedString]",
-       "",
-       "",
-       53,
-       286
-      ],
-      [
-       "svg",
-       "[object SVGAnimatedString]",
-       "",
-       "",
-       53,
-       338
-      ],
-      [
-       "div",
-       "os-list-item ns-list-item-error ns-user-feature",
-       "Extrude 2",
-       "",
-       40,
-       352
-      ]
-     ]
-    }
-   ]
+   "t": 152347,
+   "te": 152347
   },
   {
    "step": 33,
@@ -8753,8 +8130,8 @@
     "name": "done"
    },
    "ok": true,
-   "ti": 155009,
-   "shot": "/root/live-scratch/uipshots/ex538-thin-done.png",
+   "ti": 152347,
+   "shot": "/root/live2-scratch/l24/ev/shots/ex538-thin-done.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -8798,12 +8175,12 @@
       },
       {
        "name": "Extrude 2",
-       "state": "error",
+       "state": "ok",
        "selected": false,
        "editing": false,
        "related": false,
        "hidden": false,
-       "cls": "ns-list-item-error"
+       "cls": ""
       }
      ],
      "rollbackAfter": "Extrude 2"
@@ -8848,9 +8225,9 @@
     },
     "measure": null
    },
-   "t": 157014,
-   "te": 157014
+   "t": 154456,
+   "te": 154456
   }
  ],
- "t0_epoch_ms": 1796793611413
+ "t0_epoch_ms": 1797072374953
 }

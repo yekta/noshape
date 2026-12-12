@@ -1,9 +1,9 @@
 {
  "scenario": "ex538-enter-commits",
- "recorded": "2026-12-09T05:19:40.523Z",
+ "recorded": "2026-12-12T10:32:11.487Z",
  "app": {
   "name": "live",
-  "version": "web runtime 0adacf98979b8345c542",
+  "version": "web runtime 4c2d0459d25659e861f8",
   "platform": "linux (Chrome over CDP, software GL)",
   "viewport": [
    1919,
@@ -14,7 +14,7 @@
  "live": {
   "document": "060c0461ca301a2c112f155e",
   "workspace": "96663039d748842f7c25efc6",
-  "element": "46473c0fe871590103936741",
+  "element": "62c170ffaaab28ea8f10190c",
   "start": "block",
   "startElement": "d0643b8ab31b96fd21acb45e",
   "runner": "live2 .nstate-uip-4.json"
@@ -104,10 +104,10 @@
     }
    },
    "ok": true,
-   "ti": 29171,
-   "tmove": 29235,
+   "ti": 30669,
+   "tmove": 30737,
    "moves": 3,
-   "tdown": 31345,
+   "tdown": 33107,
    "at": [
     155,
     58
@@ -131,7 +131,7 @@
        "kind": "query",
        "items": [],
        "active": true,
-       "state": "ok"
+       "state": "error"
       },
       {
        "label": "Disable imprinting",
@@ -155,7 +155,7 @@
         "kind": "query",
         "items": [],
         "active": true,
-        "state": "ok"
+        "state": "error"
        },
        {
         "label": "Disable imprinting",
@@ -214,7 +214,7 @@
      "undo": false,
      "redo": false
     },
-    "message": "Select a sketch plane \u00d7 Close",
+    "message": "Select a sketch plane × Close",
     "tooltip": null,
     "sketch": {
      "tool": null,
@@ -252,8 +252,9 @@
     },
     "measure": null
    },
-   "t": 38056,
-   "te": 38056
+   "t": 40040,
+   "te": 40041,
+   "shot": "ex538-enter-commits-s01.png"
   },
   {
    "step": 2,
@@ -263,8 +264,8 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 38056,
-   "tmove": 41360,
+   "ti": 40402,
+   "tmove": 43776,
    "moves": 1,
    "state": {
     "focus": {
@@ -281,7 +282,7 @@
        "kind": "query",
        "items": [],
        "active": true,
-       "state": "ok"
+       "state": "error"
       },
       {
        "label": "Disable imprinting",
@@ -305,7 +306,7 @@
         "kind": "query",
         "items": [],
         "active": true,
-        "state": "ok"
+        "state": "error"
        },
        {
         "label": "Disable imprinting",
@@ -364,7 +365,7 @@
      "undo": false,
      "redo": false
     },
-    "message": "Select a sketch plane \u00d7 Close",
+    "message": "Select a sketch plane × Close",
     "tooltip": null,
     "sketch": {
      "tool": null,
@@ -402,8 +403,8 @@
     },
     "measure": null
    },
-   "t": 41830,
-   "te": 41830
+   "t": 44289,
+   "te": 44289
   },
   {
    "step": 3,
@@ -418,13 +419,13 @@
     }
    },
    "ok": true,
-   "ti": 41830,
-   "tmove": 41874,
+   "ti": 44289,
+   "tmove": 44363,
    "moves": 2,
    "hover": [
     "JHK"
    ],
-   "tdown": 44814,
+   "tdown": 47448,
    "at": [
     1173,
     482
@@ -573,8 +574,9 @@
     },
     "measure": null
    },
-   "t": 46826,
-   "te": 46826
+   "t": 49880,
+   "te": 49880,
+   "shot": "ex538-enter-commits-s03.png"
   },
   {
    "step": 4,
@@ -584,7 +586,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 46826,
+   "ti": 50218,
    "state": {
     "focus": {
      "kind": "none"
@@ -725,8 +727,8 @@
     },
     "measure": null
    },
-   "t": 50199,
-   "te": 50199
+   "t": 53731,
+   "te": 53731
   },
   {
    "step": 5,
@@ -735,7 +737,7 @@
     "key": "c"
    },
    "ok": true,
-   "ti": 50199,
+   "ti": 53731,
    "pointer": {
     "at": [
      1172,
@@ -744,7 +746,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 50207,
+   "tdown": 53742,
    "state": {
     "focus": {
      "kind": "none"
@@ -885,8 +887,9 @@
     },
     "measure": null
    },
-   "t": 52175,
-   "te": 52175
+   "t": 55925,
+   "te": 55925,
+   "shot": "ex538-enter-commits-s05.png"
   },
   {
    "step": 6,
@@ -896,7 +899,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 52175,
+   "ti": 56182,
    "state": {
     "focus": {
      "kind": "none"
@@ -1037,8 +1040,8 @@
     },
     "measure": null
    },
-   "t": 54718,
-   "te": 54718
+   "t": 58753,
+   "te": 58753
   },
   {
    "step": 7,
@@ -1052,21 +1055,19 @@
     }
    },
    "ok": true,
-   "ti": 54718,
-   "tmove": 54764,
+   "ti": 58753,
+   "tmove": 58805,
    "moves": 2,
-   "hover": [
-    "JHV"
-   ],
-   "tdown": 57224,
-   "tup": 57337,
+   "hover": [],
+   "tdown": 62895,
+   "tup": 63035,
    "at": [
     1173,
-    514
+    482
    ],
    "atExact": [
     1173,
-    514
+    482
    ],
    "state": {
     "focus": {
@@ -1208,8 +1209,9 @@
     },
     "measure": null
    },
-   "t": 59288,
-   "te": 59288
+   "t": 65056,
+   "te": 65056,
+   "shot": "ex538-enter-commits-s07.png"
   },
   {
    "step": 8,
@@ -1219,7 +1221,7 @@
     "ms": 600
    },
    "ok": true,
-   "ti": 59288,
+   "ti": 65357,
    "state": {
     "focus": {
      "kind": "none"
@@ -1360,8 +1362,8 @@
     },
     "measure": null
    },
-   "t": 61703,
-   "te": 61703
+   "t": 67846,
+   "te": 67846
   },
   {
    "step": 9,
@@ -1375,19 +1377,19 @@
     }
    },
    "ok": true,
-   "ti": 61703,
-   "tmove": 61737,
+   "ti": 67846,
+   "tmove": 67897,
    "moves": 2,
    "hover": [],
-   "tdown": 66658,
-   "tup": 66756,
+   "tdown": 73037,
+   "tup": 73139,
    "at": [
     1188,
-    518
+    487
    ],
    "atExact": [
     1188,
-    518
+    487
    ],
    "state": {
     "focus": {
@@ -1498,20 +1500,18 @@
      "entities": [
       "circle"
      ],
-     "constraints": [
-      "COINCIDENT"
-     ],
+     "constraints": [],
      "dimensions": [],
      "geometry": [
       {
        "kind": "circle",
        "points": [
         [
-         28.8468,
-         0
+         20.0351,
+         15.4146
         ]
        ],
-       "radius": 4.6888
+       "radius": 4.9642
       }
      ]
     },
@@ -1544,8 +1544,9 @@
     },
     "measure": null
    },
-   "t": 68822,
-   "te": 68822
+   "t": 75346,
+   "te": 75346,
+   "shot": "ex538-enter-commits-s09.png"
   },
   {
    "step": 10,
@@ -1555,7 +1556,7 @@
     "ms": 600
    },
    "ok": true,
-   "ti": 68822,
+   "ti": 75629,
    "state": {
     "focus": {
      "kind": "none"
@@ -1665,20 +1666,18 @@
      "entities": [
       "circle"
      ],
-     "constraints": [
-      "COINCIDENT"
-     ],
+     "constraints": [],
      "dimensions": [],
      "geometry": [
       {
        "kind": "circle",
        "points": [
         [
-         28.8468,
-         0
+         20.0351,
+         15.4146
         ]
        ],
-       "radius": 4.6888
+       "radius": 4.9642
       }
      ]
     },
@@ -1711,8 +1710,8 @@
     },
     "measure": null
    },
-   "t": 71355,
-   "te": 71355
+   "t": 78091,
+   "te": 78091
   },
   {
    "step": 11,
@@ -1721,16 +1720,16 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 71355,
+   "ti": 78091,
    "pointer": {
     "at": [
      1188,
-     518
+     487
     ],
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 71364,
+   "tdown": 78098,
    "state": {
     "focus": {
      "kind": "none"
@@ -1840,20 +1839,18 @@
      "entities": [
       "circle"
      ],
-     "constraints": [
-      "COINCIDENT"
-     ],
+     "constraints": [],
      "dimensions": [],
      "geometry": [
       {
        "kind": "circle",
        "points": [
         [
-         28.8468,
-         0
+         20.0351,
+         15.4146
         ]
        ],
-       "radius": 4.6888
+       "radius": 4.9642
       }
      ]
     },
@@ -1886,8 +1883,9 @@
     },
     "measure": null
    },
-   "t": 74815,
-   "te": 74815
+   "t": 81678,
+   "te": 81679,
+   "shot": "ex538-enter-commits-s11.png"
   },
   {
    "step": 12,
@@ -1897,7 +1895,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 74815,
+   "ti": 82013,
    "state": {
     "focus": {
      "kind": "none"
@@ -2007,20 +2005,18 @@
      "entities": [
       "circle"
      ],
-     "constraints": [
-      "COINCIDENT"
-     ],
+     "constraints": [],
      "dimensions": [],
      "geometry": [
       {
        "kind": "circle",
        "points": [
         [
-         28.8468,
-         0
+         20.0351,
+         15.4146
         ]
        ],
-       "radius": 4.6888
+       "radius": 4.9642
       }
      ]
     },
@@ -2053,8 +2049,8 @@
     },
     "measure": null
    },
-   "t": 77342,
-   "te": 77343
+   "t": 84647,
+   "te": 84647
   },
   {
    "step": 13,
@@ -2063,16 +2059,16 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 77343,
+   "ti": 84647,
    "pointer": {
     "at": [
      1188,
-     518
+     487
     ],
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 77346,
+   "tdown": 84654,
    "state": {
     "focus": {
      "kind": "none"
@@ -2182,20 +2178,18 @@
      "entities": [
       "circle"
      ],
-     "constraints": [
-      "COINCIDENT"
-     ],
+     "constraints": [],
      "dimensions": [],
      "geometry": [
       {
        "kind": "circle",
        "points": [
         [
-         28.8468,
-         0
+         20.0351,
+         15.4146
         ]
        ],
-       "radius": 4.6888
+       "radius": 4.9642
       }
      ]
     },
@@ -2228,8 +2222,9 @@
     },
     "measure": null
    },
-   "t": 80680,
-   "te": 80681
+   "t": 88074,
+   "te": 88074,
+   "shot": "ex538-enter-commits-s13.png"
   },
   {
    "step": 14,
@@ -2239,7 +2234,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 80681,
+   "ti": 88417,
    "state": {
     "focus": {
      "kind": "none"
@@ -2349,20 +2344,18 @@
      "entities": [
       "circle"
      ],
-     "constraints": [
-      "COINCIDENT"
-     ],
+     "constraints": [],
      "dimensions": [],
      "geometry": [
       {
        "kind": "circle",
        "points": [
         [
-         28.8468,
-         0
+         20.0351,
+         15.4146
         ]
        ],
-       "radius": 4.6888
+       "radius": 4.9642
       }
      ]
     },
@@ -2395,8 +2388,8 @@
     },
     "measure": null
    },
-   "t": 83200,
-   "te": 83200
+   "t": 91077,
+   "te": 91077
   },
   {
    "step": 15,
@@ -2407,10 +2400,10 @@
     }
    },
    "ok": true,
-   "ti": 83200,
-   "tmove": 83262,
+   "ti": 91077,
+   "tmove": 91166,
    "moves": 2,
-   "tdown": 85595,
+   "tdown": 93935,
    "at": [
     424,
     93
@@ -2503,8 +2496,9 @@
     },
     "measure": null
    },
-   "t": 87634,
-   "te": 87634
+   "t": 96159,
+   "te": 96159,
+   "shot": "ex538-enter-commits-s15.png"
   },
   {
    "step": 16,
@@ -2514,7 +2508,7 @@
     "ms": 2500
    },
    "ok": true,
-   "ti": 87635,
+   "ti": 96400,
    "state": {
     "focus": {
      "kind": "none"
@@ -2599,8 +2593,8 @@
     },
     "measure": null
    },
-   "t": 91969,
-   "te": 91969
+   "t": 100798,
+   "te": 100798
   },
   {
    "step": 17,
@@ -2611,10 +2605,10 @@
     }
    },
    "ok": true,
-   "ti": 91969,
-   "tmove": 92002,
+   "ti": 100798,
+   "tmove": 100843,
    "moves": 2,
-   "tdown": 92712,
+   "tdown": 101556,
    "at": [
     219,
     58
@@ -2909,8 +2903,9 @@
     },
     "measure": null
    },
-   "t": 94965,
-   "te": 94965
+   "t": 103994,
+   "te": 103994,
+   "shot": "ex538-enter-commits-s17.png"
   },
   {
    "step": 18,
@@ -2920,7 +2915,7 @@
     "ms": 2000
    },
    "ok": true,
-   "ti": 94965,
+   "ti": 104263,
    "state": {
     "focus": {
      "kind": "field",
@@ -3207,8 +3202,8 @@
     },
     "measure": null
    },
-   "t": 98803,
-   "te": 98803
+   "t": 108098,
+   "te": 108098
   },
   {
    "step": 19,
@@ -3223,13 +3218,13 @@
     }
    },
    "ok": true,
-   "ti": 98803,
-   "tmove": 98845,
+   "ti": 108098,
+   "tmove": 108159,
    "moves": 2,
    "hover": [
-    "JJK"
+    "JJC"
    ],
-   "tdown": 101959,
+   "tdown": 111468,
    "at": [
     1173,
     482
@@ -3476,7 +3471,7 @@
       {
        "kind": "FACE",
        "owner": "Sketch 2",
-       "id": "JJK"
+       "id": "JJC"
       }
      ]
     },
@@ -3561,8 +3556,9 @@
     },
     "measure": null
    },
-   "t": 104575,
-   "te": 104575
+   "t": 114089,
+   "te": 114089,
+   "shot": "ex538-enter-commits-s19.png"
   },
   {
    "step": 20,
@@ -3572,7 +3568,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 104575,
+   "ti": 114412,
    "state": {
     "focus": {
      "kind": "none"
@@ -3811,7 +3807,7 @@
       {
        "kind": "FACE",
        "owner": "Sketch 2",
-       "id": "JJK"
+       "id": "JJC"
       }
      ]
     },
@@ -3896,8 +3892,8 @@
     },
     "measure": null
    },
-   "t": 107962,
-   "te": 107962
+   "t": 117797,
+   "te": 117797
   },
   {
    "step": 21,
@@ -3908,10 +3904,10 @@
     }
    },
    "ok": true,
-   "ti": 107962,
-   "tmove": 108006,
+   "ti": 117797,
+   "tmove": 117856,
    "moves": 2,
-   "tdown": 110026,
+   "tdown": 120242,
    "at": [
     359,
     257
@@ -4167,7 +4163,7 @@
       {
        "kind": "FACE",
        "owner": "Sketch 2",
-       "id": "JJK"
+       "id": "JJC"
       }
      ]
     },
@@ -4252,8 +4248,9 @@
     },
     "measure": null
    },
-   "t": 111982,
-   "te": 111982
+   "t": 122188,
+   "te": 122188,
+   "shot": "ex538-enter-commits-s21.png"
   },
   {
    "step": 22,
@@ -4263,7 +4260,7 @@
     "ms": 400
    },
    "ok": true,
-   "ti": 111982,
+   "ti": 122464,
    "state": {
     "focus": {
      "kind": "field",
@@ -4511,7 +4508,7 @@
       {
        "kind": "FACE",
        "owner": "Sketch 2",
-       "id": "JJK"
+       "id": "JJC"
       }
      ]
     },
@@ -4596,8 +4593,8 @@
     },
     "measure": null
    },
-   "t": 114222,
-   "te": 114222
+   "t": 124768,
+   "te": 124768
   },
   {
    "step": 23,
@@ -4606,7 +4603,7 @@
     "key": "mod+a"
    },
    "ok": true,
-   "ti": 114222,
+   "ti": 124768,
    "pointer": {
     "at": [
      358,
@@ -4862,7 +4859,7 @@
       {
        "kind": "FACE",
        "owner": "Sketch 2",
-       "id": "JJK"
+       "id": "JJC"
       }
      ]
     },
@@ -4947,8 +4944,9 @@
     },
     "measure": null
    },
-   "t": 116163,
-   "te": 116163
+   "t": 126739,
+   "te": 126739,
+   "shot": "ex538-enter-commits-s23.png"
   },
   {
    "step": 24,
@@ -4957,8 +4955,8 @@
     "text": "12"
    },
    "ok": true,
-   "ti": 116163,
-   "tdown": 116163,
+   "ti": 126977,
+   "tdown": 126977,
    "state": {
     "focus": {
      "kind": "field",
@@ -5206,7 +5204,7 @@
       {
        "kind": "FACE",
        "owner": "Sketch 2",
-       "id": "JJK"
+       "id": "JJC"
       }
      ]
     },
@@ -5291,8 +5289,9 @@
     },
     "measure": null
    },
-   "t": 118225,
-   "te": 118225
+   "t": 129106,
+   "te": 129106,
+   "shot": "ex538-enter-commits-s24.png"
   },
   {
    "step": 25,
@@ -5302,7 +5301,7 @@
     "ms": 300
    },
    "ok": true,
-   "ti": 118225,
+   "ti": 129394,
    "state": {
     "focus": {
      "kind": "field",
@@ -5550,7 +5549,7 @@
       {
        "kind": "FACE",
        "owner": "Sketch 2",
-       "id": "JJK"
+       "id": "JJC"
       }
      ]
     },
@@ -5635,8 +5634,8 @@
     },
     "measure": null
    },
-   "t": 120370,
-   "te": 120370
+   "t": 131625,
+   "te": 131625
   },
   {
    "step": 26,
@@ -5645,7 +5644,7 @@
     "key": "Enter"
    },
    "ok": true,
-   "ti": 120370,
+   "ti": 131625,
    "pointer": {
     "at": [
      358,
@@ -5654,7 +5653,7 @@
     "hover": [],
     "element": "input.os-param-number.dropdown-source"
    },
-   "tdown": 120375,
+   "tdown": 131631,
    "state": {
     "focus": {
      "kind": "field",
@@ -5902,7 +5901,7 @@
       {
        "kind": "FACE",
        "owner": "Sketch 2",
-       "id": "JJK"
+       "id": "JJC"
       }
      ]
     },
@@ -5987,8 +5986,9 @@
     },
     "measure": null
    },
-   "t": 122316,
-   "te": 122316
+   "t": 133581,
+   "te": 133581,
+   "shot": "ex538-enter-commits-s26.png"
   },
   {
    "step": 27,
@@ -5998,7 +5998,7 @@
     "ms": 3000
    },
    "ok": true,
-   "ti": 122316,
+   "ti": 133832,
    "state": {
     "focus": {
      "kind": "field",
@@ -6246,7 +6246,7 @@
       {
        "kind": "FACE",
        "owner": "Sketch 2",
-       "id": "JJK"
+       "id": "JJC"
       }
      ]
     },
@@ -6331,381 +6331,8 @@
     },
     "measure": null
    },
-   "t": 127151,
-   "te": 127151,
-   "liveRead": [
-    {
-     "read": "dlgdom",
-     "result": {
-      "text": "Extrude 2 Solid Surface Thin New Add Remove Intersect Faces and sketch regions to extrude Face of Sketch 2 \u00d7 Blind Depth Direction Starting offset Symmetric Draft Second end position Merge with all Merge scope Part 1 \u00d7",
-      "arr": [],
-      "items": [
-       [
-        "div",
-        "ns-dialog-title-container",
-        "Extrude 2"
-       ],
-       [
-        "span",
-        "ns-dialog-title",
-        "Extrude 2"
-       ],
-       [
-        "div",
-        "os-parameter-list-item os-param-fill-both-columns ng-star-inserted",
-        "Solid Surface Thin"
-       ],
-       [
-        "osx-enum-parameter",
-        "ng-star-inserted",
-        "Solid Surface Thin"
-       ],
-       [
-        "span",
-        "os-param-wrapper os-param-container ng-star-inserted",
-        "Solid Surface Thin"
-       ],
-       [
-        "div",
-        "option os-active os-param-form-item ng-star-inserted",
-        "Solid"
-       ],
-       [
-        "span",
-        "",
-        "Solid"
-       ],
-       [
-        "div",
-        "option os-param-form-item ng-star-inserted",
-        "Surface"
-       ],
-       [
-        "span",
-        "",
-        "Surface"
-       ],
-       [
-        "div",
-        "option os-param-form-item ng-star-inserted",
-        "Thin"
-       ],
-       [
-        "span",
-        "",
-        "Thin"
-       ],
-       [
-        "div",
-        "os-parameter-list-item os-param-fill-both-columns ng-star-inserted",
-        "New Add Remove Intersect"
-       ],
-       [
-        "osx-enum-parameter",
-        "ng-star-inserted",
-        "New Add Remove Intersect"
-       ],
-       [
-        "span",
-        "os-param-wrapper os-param-container ng-star-inserted",
-        "New Add Remove Intersect"
-       ],
-       [
-        "div",
-        "option os-param-form-item ng-star-inserted",
-        "New"
-       ],
-       [
-        "span",
-        "",
-        "New"
-       ],
-       [
-        "div",
-        "option os-param-form-item ng-star-inserted os-active",
-        "Add"
-       ],
-       [
-        "span",
-        "",
-        "Add"
-       ],
-       [
-        "div",
-        "option os-param-form-item ng-star-inserted",
-        "Remove"
-       ],
-       [
-        "span",
-        "",
-        "Remove"
-       ],
-       [
-        "div",
-        "option os-param-form-item ng-star-inserted",
-        "Intersect"
-       ],
-       [
-        "span",
-        "",
-        "Intersect"
-       ],
-       [
-        "div",
-        "os-parameter-list-item os-param-fill-both-columns os-param-requires-margin ng-st",
-        "Faces and sketch regions to extrude Face of Sketch 2 \u00d7"
-       ],
-       [
-        "osx-query-list-parameter",
-        "ng-star-inserted",
-        "Faces and sketch regions to extrude Face of Sketch 2 \u00d7"
-       ],
-       [
-        "div",
-        "os-param-wrapper os-param-query-list-container os-param-container ng-star-insert",
-        "Faces and sketch regions to extrude Face of Sketch 2 \u00d7"
-       ],
-       [
-        "div",
-        "os-row os-grow ng-star-inserted",
-        "Faces and sketch regions to extrude Face of Sketch 2 \u00d7"
-       ],
-       [
-        "div",
-        "os-param-query-list os-param-selection-list os-grow os-param-query-list-resize o",
-        "Faces and sketch regions to extrude Face of Sketch 2 \u00d7"
-       ],
-       [
-        "div",
-        "os-param-query-list-header",
-        "Faces and sketch regions to extrude"
-       ],
-       [
-        "label",
-        "os-param-query-list-label os-grow os-param-query-list-small-label",
-        "Faces and sketch regions to extrude"
-       ],
-       [
-        "ul",
-        "os-param-list-container",
-        "Face of Sketch 2 \u00d7"
-       ],
-       [
-        "li",
-        "os-param-selection-list-entry ng-star-inserted",
-        "Face of Sketch 2 \u00d7"
-       ],
-       [
-        "span",
-        "os-selection-item-line",
-        "Face of Sketch 2"
-       ],
-       [
-        "span",
-        "os-param-query-list-entry-text",
-        "Face of Sketch 2"
-       ],
-       [
-        "span",
-        "os-param-selection-list-entry-delete ng-star-inserted",
-        "\u00d7"
-       ],
-       [
-        "div",
-        "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
-        "Blind"
-       ],
-       [
-        "osx-enum-parameter",
-        "ng-star-inserted",
-        "Blind"
-       ],
-       [
-        "span",
-        "os-param-wrapper os-param-select ng-star-inserted",
-        "Blind"
-       ],
-       [
-        "div",
-        "select-container-wrapper",
-        "Blind"
-       ],
-       [
-        "osx-select",
-        "select-input",
-        "Blind"
-       ],
-       [
-        "div",
-        "osx-select-container os-select-container osx-select-bootstrap os-select-bootstra",
-        "Blind"
-       ],
-       [
-        "div",
-        "osx-select-match os-select-match",
-        "Blind"
-       ],
-       [
-        "span",
-        "btn btn-secondary form-control osx-select-toggle os-select-toggle",
-        "Blind"
-       ],
-       [
-        "span",
-        "os-select-match-text float-start ng-star-inserted",
-        "Blind"
-       ],
-       [
-        "span",
-        "",
-        "Blind"
-       ],
-       [
-        "div",
-        "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
-        "Depth"
-       ],
-       [
-        "osx-quantity-parameter",
-        "ng-star-inserted",
-        "Depth"
-       ],
-       [
-        "label",
-        "os-param-label ng-star-inserted",
-        "Depth"
-       ],
-       [
-        "span",
-        "",
-        "Depth"
-       ],
-       [
-        "osx-parameter-group",
-        "ng-star-inserted",
-        "Direction"
-       ],
-       [
-        "div",
-        "os-param-group-collapsible-container ng-star-inserted",
-        "Direction"
-       ],
-       [
-        "div",
-        "os-param-group-header",
-        "Direction"
-       ],
-       [
-        "div",
-        "os-param-group-driving-parameter os-parameter-list-item ng-star-inserted",
-        "Direction"
-       ],
-       [
-        "osx-boolean-parameter",
-        "ng-star-inserted",
-        "Direction"
-       ],
-       [
-        "div",
-        "os-param-wrapper os-param-container ng-star-inserted",
-        "Direction"
-       ],
-       [
-        "span",
-        "os-param-checkbox-label ng-star-inserted",
-        "Direction"
-       ],
-       [
-        "osx-parameter-group",
-        "ng-star-inserted",
-        "Starting offset"
-       ],
-       [
-        "div",
-        "os-param-group-collapsible-container ng-star-inserted",
-        "Starting offset"
-       ],
-       [
-        "div",
-        "os-param-group-header",
-        "Starting offset"
-       ],
-       [
-        "div",
-        "os-param-group-driving-parameter os-parameter-list-item ng-star-inserted",
-        "Starting offset"
-       ],
-       [
-        "osx-boolean-parameter",
-        "ng-star-inserted",
-        "Starting offset"
-       ]
-      ]
-     }
-    },
-    {
-     "read": "errdump",
-     "result": [
-      [
-       "svg",
-       "[object SVGAnimatedString]",
-       "",
-       "",
-       53,
-       286
-      ],
-      [
-       "svg",
-       "[object SVGAnimatedString]",
-       "",
-       "",
-       53,
-       338
-      ]
-     ]
-    },
-    {
-     "read": "geom",
-     "result": {
-      "parts": [
-       {
-        "id": "JHD",
-        "type": "SOLID",
-        "faces": 6,
-        "surfaces": {
-         "PLANE": 6
-        },
-        "edges": 12,
-        "vertices": 8,
-        "name": "Part 1",
-        "volume_mm3": 12000
-       }
-      ],
-      "partNames": [
-       "Part 1"
-      ],
-      "lastParams": {
-       "sketchPlane": "q1",
-       "disableImprinting": false
-      },
-      "features": [
-       [
-        "Sketch 1",
-        "OK"
-       ],
-       [
-        "Extrude 1",
-        "OK"
-       ],
-       [
-        "Sketch 2",
-        "OK"
-       ]
-      ],
-      "msgs": []
-     }
-    }
-   ]
+   "t": 138721,
+   "te": 138721
   },
   {
    "step": 28,
@@ -6714,8 +6341,8 @@
     "name": "enter"
    },
    "ok": true,
-   "ti": 134644,
-   "shot": "/root/live-scratch/uipshots/ex538-enter-commits-enter.png",
+   "ti": 138721,
+   "shot": "/root/live2-scratch/l24/ev/shots/ex538-enter-commits-enter.png",
    "state": {
     "focus": {
      "kind": "field",
@@ -6963,7 +6590,7 @@
       {
        "kind": "FACE",
        "owner": "Sketch 2",
-       "id": "JJK"
+       "id": "JJC"
       }
      ]
     },
@@ -7048,9 +6675,9 @@
     },
     "measure": null
    },
-   "t": 136692,
-   "te": 136692
+   "t": 140974,
+   "te": 140974
   }
  ],
- "t0_epoch_ms": 1796793551489
+ "t0_epoch_ms": 1797071500938
 }

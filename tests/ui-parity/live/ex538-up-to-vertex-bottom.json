@@ -1,9 +1,9 @@
 {
  "scenario": "ex538-up-to-vertex-bottom",
- "recorded": "2026-12-09T06:03:51.431Z",
+ "recorded": "2026-12-12T10:52:04.546Z",
  "app": {
   "name": "live",
-  "version": "web runtime 0adacf98979b8345c542",
+  "version": "web runtime 4c2d0459d25659e861f8",
   "platform": "linux (Chrome over CDP, software GL)",
   "viewport": [
    1919,
@@ -14,7 +14,7 @@
  "live": {
   "document": "060c0461ca301a2c112f155e",
   "workspace": "96663039d748842f7c25efc6",
-  "element": "a7de2b4870fdfc35fb320dc0",
+  "element": "cbb4c5ec87f8f44fb1cbec26",
   "start": "block",
   "startElement": "d0643b8ab31b96fd21acb45e",
   "runner": "live2 .nstate-uip-4.json"
@@ -104,10 +104,10 @@
     }
    },
    "ok": true,
-   "ti": 28318,
-   "tmove": 28397,
+   "ti": 29928,
+   "tmove": 29994,
    "moves": 3,
-   "tdown": 30898,
+   "tdown": 32220,
    "at": [
     155,
     58
@@ -131,7 +131,7 @@
        "kind": "query",
        "items": [],
        "active": true,
-       "state": "ok"
+       "state": "error"
       },
       {
        "label": "Disable imprinting",
@@ -155,7 +155,7 @@
         "kind": "query",
         "items": [],
         "active": true,
-        "state": "ok"
+        "state": "error"
        },
        {
         "label": "Disable imprinting",
@@ -214,7 +214,7 @@
      "undo": false,
      "redo": false
     },
-    "message": "Select a sketch plane \u00d7 Close",
+    "message": "Select a sketch plane × Close",
     "tooltip": null,
     "sketch": {
      "tool": null,
@@ -252,8 +252,9 @@
     },
     "measure": null
    },
-   "t": 38072,
-   "te": 38073
+   "t": 38955,
+   "te": 38956,
+   "shot": "ex538-up-to-vertex-bottom-s01.png"
   },
   {
    "step": 2,
@@ -263,8 +264,8 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 38073,
-   "tmove": 41418,
+   "ti": 39289,
+   "tmove": 42644,
    "moves": 1,
    "state": {
     "focus": {
@@ -281,7 +282,7 @@
        "kind": "query",
        "items": [],
        "active": true,
-       "state": "ok"
+       "state": "error"
       },
       {
        "label": "Disable imprinting",
@@ -305,7 +306,7 @@
         "kind": "query",
         "items": [],
         "active": true,
-        "state": "ok"
+        "state": "error"
        },
        {
         "label": "Disable imprinting",
@@ -364,7 +365,7 @@
      "undo": false,
      "redo": false
     },
-    "message": "Select a sketch plane \u00d7 Close",
+    "message": "Select a sketch plane × Close",
     "tooltip": null,
     "sketch": {
      "tool": null,
@@ -402,8 +403,8 @@
     },
     "measure": null
    },
-   "t": 41901,
-   "te": 41901
+   "t": 43113,
+   "te": 43113
   },
   {
    "step": 3,
@@ -418,13 +419,13 @@
     }
    },
    "ok": true,
-   "ti": 41902,
-   "tmove": 41955,
+   "ti": 43113,
+   "tmove": 43157,
    "moves": 2,
    "hover": [
     "JHK"
    ],
-   "tdown": 44882,
+   "tdown": 45936,
    "at": [
     1173,
     482
@@ -573,8 +574,9 @@
     },
     "measure": null
    },
-   "t": 46996,
-   "te": 46996
+   "t": 48005,
+   "te": 48005,
+   "shot": "ex538-up-to-vertex-bottom-s03.png"
   },
   {
    "step": 4,
@@ -584,7 +586,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 46996,
+   "ti": 48244,
    "state": {
     "focus": {
      "kind": "none"
@@ -725,8 +727,8 @@
     },
     "measure": null
    },
-   "t": 50355,
-   "te": 50355
+   "t": 51615,
+   "te": 51615
   },
   {
    "step": 5,
@@ -735,7 +737,7 @@
     "key": "c"
    },
    "ok": true,
-   "ti": 50355,
+   "ti": 51615,
    "pointer": {
     "at": [
      1172,
@@ -744,7 +746,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 50361,
+   "tdown": 51622,
    "state": {
     "focus": {
      "kind": "none"
@@ -885,8 +887,9 @@
     },
     "measure": null
    },
-   "t": 52475,
-   "te": 52475
+   "t": 53645,
+   "te": 53645,
+   "shot": "ex538-up-to-vertex-bottom-s05.png"
   },
   {
    "step": 6,
@@ -896,7 +899,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 52475,
+   "ti": 53920,
    "state": {
     "focus": {
      "kind": "none"
@@ -1037,8 +1040,8 @@
     },
     "measure": null
    },
-   "t": 55009,
-   "te": 55009
+   "t": 56514,
+   "te": 56514
   },
   {
    "step": 7,
@@ -1052,21 +1055,19 @@
     }
    },
    "ok": true,
-   "ti": 55009,
-   "tmove": 55055,
+   "ti": 56514,
+   "tmove": 56564,
    "moves": 2,
-   "hover": [
-    "JHV"
-   ],
-   "tdown": 57852,
-   "tup": 57972,
+   "hover": [],
+   "tdown": 60695,
+   "tup": 60808,
    "at": [
     1173,
-    514
+    482
    ],
    "atExact": [
     1173,
-    514
+    482
    ],
    "state": {
     "focus": {
@@ -1208,8 +1209,9 @@
     },
     "measure": null
    },
-   "t": 60024,
-   "te": 60024
+   "t": 62793,
+   "te": 62793,
+   "shot": "ex538-up-to-vertex-bottom-s07.png"
   },
   {
    "step": 8,
@@ -1219,7 +1221,7 @@
     "ms": 600
    },
    "ok": true,
-   "ti": 60024,
+   "ti": 63042,
    "state": {
     "focus": {
      "kind": "none"
@@ -1360,8 +1362,8 @@
     },
     "measure": null
    },
-   "t": 62485,
-   "te": 62485
+   "t": 65543,
+   "te": 65543
   },
   {
    "step": 9,
@@ -1375,19 +1377,19 @@
     }
    },
    "ok": true,
-   "ti": 62485,
-   "tmove": 62540,
+   "ti": 65543,
+   "tmove": 65595,
    "moves": 2,
    "hover": [],
-   "tdown": 67474,
-   "tup": 67587,
+   "tdown": 70399,
+   "tup": 70497,
    "at": [
     1188,
-    518
+    487
    ],
    "atExact": [
     1188,
-    518
+    487
    ],
    "state": {
     "focus": {
@@ -1498,20 +1500,18 @@
      "entities": [
       "circle"
      ],
-     "constraints": [
-      "COINCIDENT"
-     ],
+     "constraints": [],
      "dimensions": [],
      "geometry": [
       {
        "kind": "circle",
        "points": [
         [
-         28.8468,
-         0
+         20.0351,
+         15.4146
         ]
        ],
-       "radius": 4.6888
+       "radius": 4.9642
       }
      ]
     },
@@ -1544,8 +1544,9 @@
     },
     "measure": null
    },
-   "t": 69818,
-   "te": 69818
+   "t": 72532,
+   "te": 72532,
+   "shot": "ex538-up-to-vertex-bottom-s09.png"
   },
   {
    "step": 10,
@@ -1555,7 +1556,7 @@
     "ms": 600
    },
    "ok": true,
-   "ti": 69818,
+   "ti": 72824,
    "state": {
     "focus": {
      "kind": "none"
@@ -1665,20 +1666,18 @@
      "entities": [
       "circle"
      ],
-     "constraints": [
-      "COINCIDENT"
-     ],
+     "constraints": [],
      "dimensions": [],
      "geometry": [
       {
        "kind": "circle",
        "points": [
         [
-         28.8468,
-         0
+         20.0351,
+         15.4146
         ]
        ],
-       "radius": 4.6888
+       "radius": 4.9642
       }
      ]
     },
@@ -1711,8 +1710,8 @@
     },
     "measure": null
    },
-   "t": 72269,
-   "te": 72270
+   "t": 75337,
+   "te": 75337
   },
   {
    "step": 11,
@@ -1721,16 +1720,16 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 72270,
+   "ti": 75337,
    "pointer": {
     "at": [
      1188,
-     518
+     487
     ],
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 72275,
+   "tdown": 75344,
    "state": {
     "focus": {
      "kind": "none"
@@ -1840,20 +1839,18 @@
      "entities": [
       "circle"
      ],
-     "constraints": [
-      "COINCIDENT"
-     ],
+     "constraints": [],
      "dimensions": [],
      "geometry": [
       {
        "kind": "circle",
        "points": [
         [
-         28.8468,
-         0
+         20.0351,
+         15.4146
         ]
        ],
-       "radius": 4.6888
+       "radius": 4.9642
       }
      ]
     },
@@ -1886,8 +1883,9 @@
     },
     "measure": null
    },
-   "t": 75695,
-   "te": 75695
+   "t": 78806,
+   "te": 78806,
+   "shot": "ex538-up-to-vertex-bottom-s11.png"
   },
   {
    "step": 12,
@@ -1897,7 +1895,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 75695,
+   "ti": 79073,
    "state": {
     "focus": {
      "kind": "none"
@@ -2007,20 +2005,18 @@
      "entities": [
       "circle"
      ],
-     "constraints": [
-      "COINCIDENT"
-     ],
+     "constraints": [],
      "dimensions": [],
      "geometry": [
       {
        "kind": "circle",
        "points": [
         [
-         28.8468,
-         0
+         20.0351,
+         15.4146
         ]
        ],
-       "radius": 4.6888
+       "radius": 4.9642
       }
      ]
     },
@@ -2053,8 +2049,8 @@
     },
     "measure": null
    },
-   "t": 78322,
-   "te": 78322
+   "t": 81665,
+   "te": 81665
   },
   {
    "step": 13,
@@ -2063,16 +2059,16 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 78322,
+   "ti": 81665,
    "pointer": {
     "at": [
      1188,
-     518
+     487
     ],
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 78328,
+   "tdown": 81677,
    "state": {
     "focus": {
      "kind": "none"
@@ -2182,20 +2178,18 @@
      "entities": [
       "circle"
      ],
-     "constraints": [
-      "COINCIDENT"
-     ],
+     "constraints": [],
      "dimensions": [],
      "geometry": [
       {
        "kind": "circle",
        "points": [
         [
-         28.8468,
-         0
+         20.0351,
+         15.4146
         ]
        ],
-       "radius": 4.6888
+       "radius": 4.9642
       }
      ]
     },
@@ -2228,8 +2222,9 @@
     },
     "measure": null
    },
-   "t": 81710,
-   "te": 81710
+   "t": 85176,
+   "te": 85176,
+   "shot": "ex538-up-to-vertex-bottom-s13.png"
   },
   {
    "step": 14,
@@ -2239,7 +2234,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 81710,
+   "ti": 85478,
    "state": {
     "focus": {
      "kind": "none"
@@ -2349,20 +2344,18 @@
      "entities": [
       "circle"
      ],
-     "constraints": [
-      "COINCIDENT"
-     ],
+     "constraints": [],
      "dimensions": [],
      "geometry": [
       {
        "kind": "circle",
        "points": [
         [
-         28.8468,
-         0
+         20.0351,
+         15.4146
         ]
        ],
-       "radius": 4.6888
+       "radius": 4.9642
       }
      ]
     },
@@ -2395,8 +2388,8 @@
     },
     "measure": null
    },
-   "t": 84289,
-   "te": 84289
+   "t": 88104,
+   "te": 88104
   },
   {
    "step": 15,
@@ -2407,10 +2400,10 @@
     }
    },
    "ok": true,
-   "ti": 84289,
-   "tmove": 84333,
+   "ti": 88104,
+   "tmove": 88171,
    "moves": 2,
-   "tdown": 86763,
+   "tdown": 91365,
    "at": [
     424,
     93
@@ -2503,8 +2496,9 @@
     },
     "measure": null
    },
-   "t": 88880,
-   "te": 88880
+   "t": 93463,
+   "te": 93463,
+   "shot": "ex538-up-to-vertex-bottom-s15.png"
   },
   {
    "step": 16,
@@ -2514,7 +2508,7 @@
     "ms": 2500
    },
    "ok": true,
-   "ti": 88880,
+   "ti": 93704,
    "state": {
     "focus": {
      "kind": "none"
@@ -2599,8 +2593,8 @@
     },
     "measure": null
    },
-   "t": 93232,
-   "te": 93232
+   "t": 98096,
+   "te": 98096
   },
   {
    "step": 17,
@@ -2611,10 +2605,10 @@
     }
    },
    "ok": true,
-   "ti": 93232,
-   "tmove": 93289,
+   "ti": 98096,
+   "tmove": 98152,
    "moves": 2,
-   "tdown": 94010,
+   "tdown": 98920,
    "at": [
     219,
     58
@@ -2909,8 +2903,9 @@
     },
     "measure": null
    },
-   "t": 96386,
-   "te": 96386
+   "t": 101307,
+   "te": 101307,
+   "shot": "ex538-up-to-vertex-bottom-s17.png"
   },
   {
    "step": 18,
@@ -2920,7 +2915,7 @@
     "ms": 2000
    },
    "ok": true,
-   "ti": 96386,
+   "ti": 101580,
    "state": {
     "focus": {
      "kind": "field",
@@ -3207,8 +3202,8 @@
     },
     "measure": null
    },
-   "t": 100366,
-   "te": 100366
+   "t": 105490,
+   "te": 105490
   },
   {
    "step": 19,
@@ -3219,10 +3214,10 @@
     }
    },
    "ok": true,
-   "ti": 100366,
-   "tmove": 100436,
+   "ti": 105490,
+   "tmove": 105555,
    "moves": 2,
-   "tdown": 100984,
+   "tdown": 106034,
    "at": [
     281,
     121
@@ -3514,8 +3509,9 @@
     },
     "measure": null
    },
-   "t": 103843,
-   "te": 103843
+   "t": 108778,
+   "te": 108778,
+   "shot": "ex538-up-to-vertex-bottom-s19.png"
   },
   {
    "step": 20,
@@ -3525,7 +3521,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 103843,
+   "ti": 109054,
    "state": {
     "focus": {
      "kind": "none"
@@ -3809,8 +3805,8 @@
     },
     "measure": null
    },
-   "t": 106940,
-   "te": 106940
+   "t": 112149,
+   "te": 112149
   },
   {
    "step": 21,
@@ -3825,13 +3821,13 @@
     }
    },
    "ok": true,
-   "ti": 106940,
-   "tmove": 106990,
+   "ti": 112149,
+   "tmove": 112199,
    "moves": 2,
    "hover": [
-    "JJK"
+    "JJC"
    ],
-   "tdown": 110525,
+   "tdown": 115319,
    "at": [
     1173,
     482
@@ -4078,7 +4074,7 @@
       {
        "kind": "FACE",
        "owner": "Sketch 2",
-       "id": "JJK"
+       "id": "JJC"
       }
      ]
     },
@@ -4163,8 +4159,9 @@
     },
     "measure": null
    },
-   "t": 113098,
-   "te": 113098
+   "t": 117874,
+   "te": 117874,
+   "shot": "ex538-up-to-vertex-bottom-s21.png"
   },
   {
    "step": 22,
@@ -4174,7 +4171,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 113098,
+   "ti": 118149,
    "state": {
     "focus": {
      "kind": "none"
@@ -4413,7 +4410,7 @@
       {
        "kind": "FACE",
        "owner": "Sketch 2",
-       "id": "JJK"
+       "id": "JJC"
       }
      ]
     },
@@ -4498,8 +4495,8 @@
     },
     "measure": null
    },
-   "t": 116570,
-   "te": 116570
+   "t": 121538,
+   "te": 121538
   },
   {
    "step": 23,
@@ -4510,10 +4507,10 @@
     }
    },
    "ok": true,
-   "ti": 116570,
-   "tmove": 116612,
+   "ti": 121538,
+   "tmove": 121592,
    "moves": 2,
-   "tdown": 119009,
+   "tdown": 124030,
    "at": [
     366,
     149
@@ -4760,7 +4757,7 @@
       {
        "kind": "FACE",
        "owner": "Sketch 2",
-       "id": "JJK"
+       "id": "JJC"
       }
      ]
     },
@@ -4845,8 +4842,9 @@
     },
     "measure": null
    },
-   "t": 121734,
-   "te": 121734
+   "t": 126786,
+   "te": 126786,
+   "shot": "ex538-up-to-vertex-bottom-s23.png"
   },
   {
    "step": 24,
@@ -4856,7 +4854,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 121734,
+   "ti": 127054,
    "state": {
     "focus": {
      "kind": "none"
@@ -5095,7 +5093,7 @@
       {
        "kind": "FACE",
        "owner": "Sketch 2",
-       "id": "JJK"
+       "id": "JJC"
       }
      ]
     },
@@ -5180,8 +5178,8 @@
     },
     "measure": null
    },
-   "t": 124823,
-   "te": 124823
+   "t": 130155,
+   "te": 130155
   },
   {
    "step": 25,
@@ -5193,10 +5191,10 @@
     }
    },
    "ok": true,
-   "ti": 124823,
-   "tmove": 124899,
+   "ti": 130155,
+   "tmove": 130220,
    "moves": 4,
-   "tdown": 125674,
+   "tdown": 131010,
    "at": [
     343,
     229
@@ -5525,8 +5523,9 @@
     },
     "measure": null
    },
-   "t": 129421,
-   "te": 129421
+   "t": 134752,
+   "te": 134752,
+   "shot": "ex538-up-to-vertex-bottom-s25.png"
   },
   {
    "step": 26,
@@ -5536,7 +5535,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 129421,
+   "ti": 134981,
    "state": {
     "focus": {
      "kind": "field",
@@ -5857,8 +5856,8 @@
     },
     "measure": null
    },
-   "t": 132797,
-   "te": 132797
+   "t": 138350,
+   "te": 138350
   },
   {
    "step": 27,
@@ -5873,13 +5872,13 @@
     }
    },
    "ok": true,
-   "ti": 132797,
-   "tmove": 132845,
+   "ti": 138350,
+   "tmove": 138395,
    "moves": 2,
    "hover": [
     "IB"
    ],
-   "tdown": 135398,
+   "tdown": 140912,
    "at": [
     1083,
     519
@@ -6218,8 +6217,9 @@
     },
     "measure": null
    },
-   "t": 137527,
-   "te": 137527
+   "t": 143019,
+   "te": 143020,
+   "shot": "ex538-up-to-vertex-bottom-s27.png"
   },
   {
    "step": 28,
@@ -6229,7 +6229,7 @@
     "ms": 2000
    },
    "ok": true,
-   "ti": 137527,
+   "ti": 143269,
    "state": {
     "focus": {
      "kind": "field",
@@ -6560,340 +6560,8 @@
     },
     "measure": null
    },
-   "t": 141406,
-   "te": 141406,
-   "liveRead": [
-    {
-     "read": "dlgdom",
-     "result": {
-      "text": "Extrude 2 Solid Surface Thin New Add Remove Intersect Faces and sketch regions to extrude Face of Sketch 2 \u00d7 Up to vertex Up to vertex or mate connector Vertex of Origin \u00d7 Offset distance Direction Starting offset Draft Second end position Merge with all Merge scope Part 1 \u00d7",
-      "arr": [],
-      "items": [
-       [
-        "div",
-        "ns-dialog-title-container",
-        "Extrude 2"
-       ],
-       [
-        "span",
-        "ns-dialog-title",
-        "Extrude 2"
-       ],
-       [
-        "div",
-        "os-parameter-list-item os-param-fill-both-columns ng-star-inserted",
-        "Solid Surface Thin"
-       ],
-       [
-        "osx-enum-parameter",
-        "ng-star-inserted",
-        "Solid Surface Thin"
-       ],
-       [
-        "span",
-        "os-param-wrapper os-param-container ng-star-inserted",
-        "Solid Surface Thin"
-       ],
-       [
-        "div",
-        "option os-active os-param-form-item ng-star-inserted",
-        "Solid"
-       ],
-       [
-        "span",
-        "",
-        "Solid"
-       ],
-       [
-        "div",
-        "option os-param-form-item ng-star-inserted",
-        "Surface"
-       ],
-       [
-        "span",
-        "",
-        "Surface"
-       ],
-       [
-        "div",
-        "option os-param-form-item ng-star-inserted",
-        "Thin"
-       ],
-       [
-        "span",
-        "",
-        "Thin"
-       ],
-       [
-        "div",
-        "os-parameter-list-item os-param-fill-both-columns ng-star-inserted",
-        "New Add Remove Intersect"
-       ],
-       [
-        "osx-enum-parameter",
-        "ng-star-inserted",
-        "New Add Remove Intersect"
-       ],
-       [
-        "span",
-        "os-param-wrapper os-param-container ng-star-inserted",
-        "New Add Remove Intersect"
-       ],
-       [
-        "div",
-        "option os-param-form-item ng-star-inserted",
-        "New"
-       ],
-       [
-        "span",
-        "",
-        "New"
-       ],
-       [
-        "div",
-        "option os-param-form-item ng-star-inserted",
-        "Add"
-       ],
-       [
-        "span",
-        "",
-        "Add"
-       ],
-       [
-        "div",
-        "option os-param-form-item ng-star-inserted os-active",
-        "Remove"
-       ],
-       [
-        "span",
-        "",
-        "Remove"
-       ],
-       [
-        "div",
-        "option os-param-form-item ng-star-inserted",
-        "Intersect"
-       ],
-       [
-        "span",
-        "",
-        "Intersect"
-       ],
-       [
-        "div",
-        "os-parameter-list-item os-param-fill-both-columns os-param-requires-margin ng-st",
-        "Faces and sketch regions to extrude Face of Sketch 2 \u00d7"
-       ],
-       [
-        "osx-query-list-parameter",
-        "ng-star-inserted",
-        "Faces and sketch regions to extrude Face of Sketch 2 \u00d7"
-       ],
-       [
-        "div",
-        "os-param-wrapper os-param-query-list-container os-param-container ng-star-insert",
-        "Faces and sketch regions to extrude Face of Sketch 2 \u00d7"
-       ],
-       [
-        "div",
-        "os-row os-grow ng-star-inserted",
-        "Faces and sketch regions to extrude Face of Sketch 2 \u00d7"
-       ],
-       [
-        "div",
-        "os-param-query-list os-param-selection-list os-grow os-param-query-list-resize",
-        "Faces and sketch regions to extrude Face of Sketch 2 \u00d7"
-       ],
-       [
-        "div",
-        "os-param-query-list-header",
-        "Faces and sketch regions to extrude"
-       ],
-       [
-        "label",
-        "os-param-query-list-label os-grow os-param-query-list-small-label",
-        "Faces and sketch regions to extrude"
-       ],
-       [
-        "ul",
-        "os-param-list-container",
-        "Face of Sketch 2 \u00d7"
-       ],
-       [
-        "li",
-        "os-param-selection-list-entry ng-star-inserted",
-        "Face of Sketch 2 \u00d7"
-       ],
-       [
-        "span",
-        "os-selection-item-line",
-        "Face of Sketch 2"
-       ],
-       [
-        "span",
-        "os-param-query-list-entry-text",
-        "Face of Sketch 2"
-       ],
-       [
-        "span",
-        "os-param-selection-list-entry-delete ng-star-inserted",
-        "\u00d7"
-       ],
-       [
-        "div",
-        "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
-        "Up to vertex"
-       ],
-       [
-        "osx-enum-parameter",
-        "ng-star-inserted",
-        "Up to vertex"
-       ],
-       [
-        "span",
-        "os-param-wrapper os-param-select ng-star-inserted",
-        "Up to vertex"
-       ],
-       [
-        "div",
-        "select-container-wrapper",
-        "Up to vertex"
-       ],
-       [
-        "osx-select",
-        "select-input",
-        "Up to vertex"
-       ],
-       [
-        "div",
-        "osx-select-container os-select-container osx-select-bootstrap os-select-bootstra",
-        "Up to vertex"
-       ],
-       [
-        "div",
-        "osx-select-match os-select-match",
-        "Up to vertex"
-       ],
-       [
-        "span",
-        "btn btn-secondary form-control osx-select-toggle os-select-toggle",
-        "Up to vertex"
-       ],
-       [
-        "span",
-        "os-select-match-text float-start ng-star-inserted",
-        "Up to vertex"
-       ],
-       [
-        "span",
-        "",
-        "Up to vertex"
-       ],
-       [
-        "div",
-        "os-parameter-list-item os-param-fill-both-columns os-param-requires-margin ng-st",
-        "Up to vertex or mate connector Vertex of Origin \u00d7"
-       ],
-       [
-        "osx-query-list-parameter",
-        "ng-star-inserted",
-        "Up to vertex or mate connector Vertex of Origin \u00d7"
-       ],
-       [
-        "div",
-        "os-param-wrapper os-param-query-list-container os-param-container ng-star-insert",
-        "Up to vertex or mate connector Vertex of Origin \u00d7"
-       ],
-       [
-        "div",
-        "os-row os-grow ng-star-inserted",
-        "Up to vertex or mate connector Vertex of Origin \u00d7"
-       ],
-       [
-        "div",
-        "os-param-query-list os-param-selection-list os-grow os-param-query-list-resize",
-        "Up to vertex or mate connector Vertex of Origin \u00d7"
-       ],
-       [
-        "div",
-        "os-param-query-list-header",
-        "Up to vertex or mate connector"
-       ],
-       [
-        "label",
-        "os-param-query-list-label os-grow os-param-query-list-small-label",
-        "Up to vertex or mate connector"
-       ],
-       [
-        "ul",
-        "os-param-list-container",
-        "Vertex of Origin \u00d7"
-       ],
-       [
-        "li",
-        "os-param-selection-list-entry ng-star-inserted",
-        "Vertex of Origin \u00d7"
-       ],
-       [
-        "span",
-        "os-selection-item-line",
-        "Vertex of Origin"
-       ],
-       [
-        "span",
-        "os-param-query-list-entry-text",
-        "Vertex of Origin"
-       ],
-       [
-        "span",
-        "os-param-selection-list-entry-delete ng-star-inserted",
-        "\u00d7"
-       ],
-       [
-        "osx-parameter-group",
-        "ng-star-inserted",
-        "Offset distance"
-       ],
-       [
-        "div",
-        "os-parameter-list-item os-param-display-short ng-star-inserted",
-        "Offset distance"
-       ],
-       [
-        "osx-boolean-parameter",
-        "ng-star-inserted",
-        "Offset distance"
-       ],
-       [
-        "div",
-        "os-param-wrapper os-param-container ng-star-inserted",
-        "Offset distance"
-       ]
-      ]
-     }
-    },
-    {
-     "read": "errdump",
-     "result": [
-      [
-       "svg",
-       "[object SVGAnimatedString]",
-       "",
-       "",
-       53,
-       286
-      ],
-      [
-       "svg",
-       "[object SVGAnimatedString]",
-       "",
-       "",
-       53,
-       338
-      ]
-     ]
-    }
-   ]
+   "t": 147150,
+   "te": 147150
   },
   {
    "step": 29,
@@ -6902,8 +6570,8 @@
     "name": "vtx"
    },
    "ok": true,
-   "ti": 145165,
-   "shot": "/root/live-scratch/uipshots/ex538-up-to-vertex-bottom-vtx.png",
+   "ti": 147150,
+   "shot": "/root/live2-scratch/l24/ev/shots/ex538-up-to-vertex-bottom-vtx.png",
    "state": {
     "focus": {
      "kind": "field",
@@ -7234,8 +6902,8 @@
     },
     "measure": null
    },
-   "t": 147239,
-   "te": 147239
+   "t": 149289,
+   "te": 149289
   },
   {
    "step": 30,
@@ -7246,10 +6914,10 @@
     }
    },
    "ok": true,
-   "ti": 147239,
-   "tmove": 147284,
+   "ti": 149289,
+   "tmove": 149359,
    "moves": 2,
-   "tdown": 148943,
+   "tdown": 151014,
    "at": [
     424,
     93
@@ -7351,8 +7019,9 @@
     },
     "measure": null
    },
-   "t": 150992,
-   "te": 150992
+   "t": 153096,
+   "te": 153096,
+   "shot": "ex538-up-to-vertex-bottom-s30.png"
   },
   {
    "step": 31,
@@ -7362,7 +7031,7 @@
     "ms": 3000
    },
    "ok": true,
-   "ti": 150992,
+   "ti": 153363,
    "state": {
     "focus": {
      "kind": "none"
@@ -7456,125 +7125,8 @@
     },
     "measure": null
    },
-   "t": 155814,
-   "te": 155814,
-   "liveRead": [
-    {
-     "read": "geom",
-     "result": {
-      "parts": [
-       {
-        "id": "JHD",
-        "type": "SOLID",
-        "faces": 4,
-        "surfaces": {
-         "PLANE": 3,
-         "CYLINDER": 1
-        },
-        "edges": 6,
-        "vertices": 4,
-        "name": "Part 1",
-        "volume_mm3": 345.34
-       }
-      ],
-      "partNames": [
-       "Part 1"
-      ],
-      "lastParams": {
-       "domain": "MODEL",
-       "bodyType": "SOLID",
-       "operationType": "REMOVE",
-       "surfaceOperationType": "NEW",
-       "flatOperationType": "REMOVE",
-       "entities": "q1",
-       "surfaceEntities": "q0",
-       "wallShape": "q0",
-       "midplane": false,
-       "thickness1": "5 mm",
-       "flipWall": false,
-       "thickness2": "0 mm",
-       "thickness": "5 mm",
-       "endBound": "UP_TO_VERTEX",
-       "oppositeDirection": true,
-       "depth": "25 mm",
-       "endBoundEntityFace": "q0",
-       "endBoundEntityBody": "q0",
-       "endBoundEntityVertex": "q1",
-       "hasOffset": false,
-       "offsetDistance": "25 mm",
-       "offsetOppositeDirection": false,
-       "hasExtrudeDirection": false,
-       "extrudeDirection": "q0",
-       "startOffset": false,
-       "startOffsetBound": "BLIND",
-       "startOffsetDistance": "25 mm",
-       "startOffsetOppositeDirection": false,
-       "startOffsetEntity": "q0",
-       "symmetric": false,
-       "hasDraft": false,
-       "draftAngle": "3 deg",
-       "draftPullDirection": false,
-       "hasSecondDirection": false,
-       "secondDirectionBound": "BLIND",
-       "secondDirectionOppositeDirection": true,
-       "secondDirectionDepth": "25 mm",
-       "secondDirectionBoundEntityFace": "q0",
-       "secondDirectionBoundEntityBody": "q0",
-       "secondDirectionBoundEntityVertex": "q0",
-       "hasSecondDirectionOffset": false,
-       "secondDirectionOffsetDistance": "25 mm",
-       "secondDirectionOffsetOppositeDirection": false,
-       "hasSecondDirectionDraft": false,
-       "secondDirectionDraftAngle": "3 deg",
-       "secondDirectionDraftPullDirection": false,
-       "defaultScope": false,
-       "booleanScope": "q1",
-       "defaultSurfaceScope": true,
-       "booleanSurfaceScope": "q0"
-      },
-      "features": [
-       [
-        "Sketch 1",
-        "OK"
-       ],
-       [
-        "Extrude 1",
-        "OK"
-       ],
-       [
-        "Sketch 2",
-        "OK"
-       ],
-       [
-        "Extrude 2",
-        "OK"
-       ]
-      ],
-      "msgs": []
-     }
-    },
-    {
-     "read": "errdump",
-     "result": [
-      [
-       "svg",
-       "[object SVGAnimatedString]",
-       "",
-       "",
-       53,
-       286
-      ],
-      [
-       "svg",
-       "[object SVGAnimatedString]",
-       "",
-       "",
-       53,
-       338
-      ]
-     ]
-    }
-   ]
+   "t": 158216,
+   "te": 158216
   },
   {
    "step": 32,
@@ -7583,8 +7135,8 @@
     "name": "done"
    },
    "ok": true,
-   "ti": 160576,
-   "shot": "/root/live-scratch/uipshots/ex538-up-to-vertex-bottom-done.png",
+   "ti": 158216,
+   "shot": "/root/live2-scratch/l24/ev/shots/ex538-up-to-vertex-bottom-done.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -7678,9 +7230,9 @@
     },
     "measure": null
    },
-   "t": 162756,
-   "te": 162756
+   "t": 160335,
+   "te": 160335
   }
  ],
- "t0_epoch_ms": 1796796203250
+ "t0_epoch_ms": 1797072694735
 }

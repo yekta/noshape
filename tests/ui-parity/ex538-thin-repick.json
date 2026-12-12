@@ -1,6 +1,6 @@
 {
  "name": "ex538-thin-repick",
- "about": "block (top face z 10), Sketch on the top face: circle (20,15) r5, \u2713; Extrude, the circle region: Thin tab (the region pick is dropped), click the circle region again: accepted?; the fields; Depth 8, \u2713: a tube (volume, faces)?. Live: After Thin clears the region, clicking the circle region again is accepted (one chip) but the title stays red; Depth 8 and \u2713 commit Extrude 2 in error.",
+ "about": "block (top face z 10), Sketch on the top face: circle (20,15) r5, \u2713; Extrude, the circle region: Thin tab (the region pick is dropped), click the circle region again: accepted?; the fields; Depth 8, \u2713: a tube (volume, faces)?. Live: The Extrude opens on Solid; clicking the region makes it Add. Switching to Thin clears the region field (empty) and the title turns red; clicking the circle region again is accepted (one chip) and the title turns ok; Depth 8 and \u2713 commit Extrude 2 ok (one part).",
  "area": "part-studio",
  "source": "live batch 538 (Extrude dialog depth)",
  "start": "block",
