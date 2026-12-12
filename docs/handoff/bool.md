@@ -2,44 +2,46 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-12 12:58 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-12 14:55 UTC.
 
-## RESUME HERE (12-12 12:58 UTC): unify fix landing (lead ruling), core's re-gate + slabs chained, flaky case next
-- LANDED: 1420, 2115; core's 1073 chamfer. QUEUED f0c5daf9 (08:44): the 2262/2294/1479 stack. Worktree bool-bezjoin
-  kept till it lands (then rm).
-- UNIFY FIX de71dcae2e (seeds 3336/3382): gate rc 1 on one case only, parity56 6a55ae8fc0719d71 (Fuse, 7 tools, unify 0,
-  OCCT parallel): replayed alone it "history differs" on main without the fix too (b26c.sh, case copy vibex9
-  ~/tmp/bool/c6a55). LEAD 12:5x: land as is; land.sh started 12:55 from bool-unifyin (check its outcome in git log
-  origin/main; tell the lead "landed"). After it lands: rm worktree bool-unifyin + vibe2/vibex9 ~/agents/bool-unifyin*.
-- CORE 626e956261 (amends f1b36e960c, which failed on 2 Face blend docs): unit bool-gate-coretools2 (worktree
-  bool-coretools-gate) waits for kn-1212 -> /root/bool-scratch/gate-coretools2.out. Verdict to core at once; rm the
-  worktree + vibe2 ~/agents/bool-coretools-gate* after.
-- NEXT (lead): the FLAKY CASE parity56 6a55ae8fc0719d71: OCCT's parallel run gives a different history run to run, so
-  the gate flips on it. Make the gate's comparison deterministic (stable history naming, or OCCT serial in the gate's
-  replay: tools/bool/gate-host.py brep_corpus_replay env, crates/kernel/tests/brep_replay.rs). A flaky case costs
-  every land.
-- KNURLS unit bool-kn-1212 running since 12:30 (main vs k-bez stack and vs k-uni) -> /root/bool-scratch/kn-1212.out.
-- 3020 FIX 9bbf3b260a (worktree bool-slabsunify): unit bool-gate-slabsunify waits for coretools2 too.
-- SWEEP 3000..3599 rest (vibex9; ~/agents/bool-keep/sweep9/{ours,occt}.jsonl, compare.txt, dv/<seed>/, d<seed>-*):
-  - 3020 FIX 9bbf3b260a (worktree bool-slabsunify, off main 42c55b9078): slabs path, after its fallbacks: valid &&
-    unmerged_neighbours(r) -> unify_shape (the kernel's whole unify), kept if valid with the volume (1e-9). Cause: OCCT's
-    plain USD left a hole wall in two pieces on one cylinder, after either Boolean; on OCCT's input too a full unify
-    gives 34 (OCCT's run 35 leaves a pair apart). T1 shell::a_hollow_shell_joins_a_holes_wall_left_in_two (34/85/53,
-    47226.990 mm3, fixture sweep-3020-input.brep). Kernel 698 pass. Gate: unit bool-gate-slabsunify waits for
-    coretools + unifyin + kn-1212 -> gate-slabsunify.out. Expect shells diffs vs OCCT where OCCT leaves neighbours apart:
-    look at each; live decides (REQUESTS) if any.
-  - 3091 Shell (11 vs 13), 3318 ADD (24 vs 25): OCCT's shortfalls (ours merges a face OCCT leaves in two; volumes
-    equal; 3318's unify inputs both give 26). No action.
-  - 3274 / 3520 (ours Ok, OCCT "no change"): OCCT's Boolean misses the overlap (common 0, its fuse 2 solids invalid);
-    ours common 188.1 / 157.9 mm3, point classification 197.8 (coarse) / 158.4. Ours right. No action.
-  - 3445 Shell 0.018 mm3 (1.3e-6): inside the slabs, OCCT's Boolean vs ours give two B-spline walls 0.0009 mm2 apart.
-    Low.
-  - Blend seeds (core: its blend = OCCT's on each run's input, so the inputs differ; probe shell::sweep_blend_input_probe,
-    bi9.sh <dump bases> both blends both orders, bi9p.sh with the kernel profile; core's dumps vibex9 ~/tmp/core/):
-    3473 NOT the Boolean: same faces + edges; the chamfer (both blends) fails by edge ORDER (core told). 3386 / 3506
-    ours Ok, OCCT fails (ours better). 3535 all lines/planes, r 4.7 on both edges of an 8.4 mm face: core's/live's.
-    3558 OPEN (mine): step-4 fillet on ours' input returns it unchanged (core's blend.direct splits once vs 6 on
-    OCCT's input). Our step-2 Common wrote a torus/plane by_v section (rust_boolean.cpp torus_sections, the
+## RESUME HERE (12-12 14:55 UTC): P0 main CI red (macOS/Windows), the disc test is mine
+- P0 (lead 14:4x): CI 48974458624 (head 2d74e69f) red on macOS + Windows, Linux green. Green..red (4cd6e7ea..2d74e69f)
+  changes nothing in kernel/brep (11d7378200 is IN the green run): both failures are FLAKES with the same code.
+  - MINE: ops e2e::shell_of_a_disc_with_a_boss_and_a_block_fills_its_corners_on_both_booleans: faces OCCT-path then
+    ours: macOS [44, 28], Windows [44, 43], Linux [28, 28], volume equal everywhere. Not a time-out (Shell has no
+    time-based path switch; an expired budget fails the feature). SUSPECT: set_rust_boolean is thread-local
+    (brep_bridge.rs MODE); if regen evaluates features on other threads (eval.rs into_par_iter for regions,
+    display.rs par_iter...), the "OCCT" run mixes in our Boolean. REPRO RUNNING: unit bool-disc-mac (from bool-mt,
+    reset to origin/main 08c69cc779; its old probe edit saved as /root/bool-scratch/mt-probe-1212-saved.diff) runs
+    ymini2 ~/noshape-host/bool-keep/disc-mac.sh (4 runs with NOSHAPE_SHELL_DEBUG, then e2e::shell_ on 1 thread) ->
+    /root/bool-scratch/disc-mac.out. Then: find what differs run to run (which thread the Booleans run on; the Shell
+    path taken), make the test or the code deterministic, fix forward, land, tell the lead.
+  - CORE'S (lead): kernel shell::a_sunk_boss_keeps_its_wall_as_live "shell took too long": run_budgeted on
+    macOS/Windows is wall time (noshape_occt.hpp #else: steady_clock), Linux thread CPU. Clock fix = core.
+- LANDED: the unify fix (de71dcae2e as f717d51d; seeds 3336/3382), bezjoin stack (bc6a21629a), fuseguard, mt.
+- QUEUED 561e369a (worktree bool-det, branch bool-kept, test-only): brep_replay kept_relabelled (ours Kept where OCCT
+  Modified at the same place, + our args' Solid Deleted records = relabelled; unit test
+  brep_kept_where_occt_remakes_is_relabelled) and OCCT's summary/validity before its unify. LEAD RULING 12-12: Kept vs
+  Modified equivalent only if naming resolves alike: checked on parity56 6a55ae8fc0719d71 (probe diff
+  /root/bool-scratch/kept-naming-probe.diff, model-core eval.rs): 114/114 faces, 283/283 matched edges, 181/181
+  vertices same names. After it lands: rm bool-det + vibe2/vibex9 ~/agents/bool-det.
+- "FLAKY" parity56 6a55ae8fc0719d71 WAS NOT FLAKY: the replay unified OCCT's result before checking its validity, and
+  main's unify changed the shape in place (the bug de71dcae2e fixed), so OCCT's result read invalid and the case
+  passed as equivalent; with the fix: valid, "history differs" every run (OCCT runs serial in the gate). Remaining
+  REAL difference (next after the P0): after the model's unify ours 114 faces / 288 edges, OCCT's 114 / 286 (both
+  valid). Probe: worktree bool-u2 (scratch off main), brep_replay u2_unified_edges_apart, script vibe2
+  ~/agents/bool-keep/u2.sh <corpus>/<hash> (unit bool-u2 -> /root/bool-scratch/u2.out; may have finished).
+- CORE 626e956261 GATE PASSED (rc 3), core told 13:5x. kh F3 02cfb4c545 comes for a gate after core's release A/B.
+- 3020 FIX 9bbf3b260a (bool-slabsunify): unit bool-gate-slabsunify running on vibe2 since ~13:52 ->
+  /root/bool-scratch/gate-slabsunify.out. Review Shell diffs vs OCCT, then land.
+- KNURLS kn-1212: both stacks PASS vs main (0 diffs on 3 cases).
+- 3558 SPLIT (core 14:3x): core owns blend_direct (split_face crossings, the sew's 10 mm vertex; core-kh3-wip); I own
+  the march fit (by_v fitted-first, scratch bool-sweep2). If my fit changes the touch curves, tell core to re-dump.
+- HOSTS (lead 14:2x): heavy bool builds/gates on vibe2, not vibex9 (load 55). Mac via bool-mt + rb-ymini.sh.
+- Blend seeds (sweep9, core's evidence /root/core-scratch/sweep9-rest.txt): 3473 not the Boolean (chamfer edge order),
+  3386/3506 ours better, 3535 core's/live's.
+- 3558 (see SPLIT above; core 14:2x: NOT unchanged: input 1893.647/9, ours 1864.207/9, OCCT's input 1850.047/15;
+    core's direct build declines on both inputs). Our step-2 Common wrote a torus/plane by_v section (rust_boolean.cpp torus_sections, the
     interpolated() call after "A cylinder's fitted") as a cubic of 1027 poles; fitted() first there (scratch
     bool-sweep2, + NOSHAPE_FIT_DEBUG prints) gives 5/69, but step 4 is still unchanged: not the cause. Next: what
     else differs in that input (8 surfaces vs 9: two 2.16 mm2 planes share one; 16 curves vs 19).
