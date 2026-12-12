@@ -7,26 +7,27 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-11 14:0x UTC)
-- 17:00 cut (lead): GO/NO-GO to the lead BY 16:50. Timers qa-cut-1545 (compat check on the newest 3-platform T1-green ci.yml commit,
-  ~50 min) and one-off qa-cut-1640-1211 (verdict; qa-cut-1650 repeats it). Read the newest "qa cut verdict" line in /tmp/lead/qa-alerts
-  (and compat/cut-auto.log) and send it to the lead.
-- v0.4.93 (d58c3c35) and v0.4.94 (3f368c90) published, both release smokes GO (compat/rel-0.4.9{3,4}-install.log; bin/rel0494.sh is the
-  template for the next release: change V, P and the self-check sha).
-- Accepted (lead 12-11): AppleWatchDock/dock missing-sel Warning -> Ok rows (accepted.txt); bool's 3 live-matching Shell Ok -> Error rows
-  (cli-72L-died Shell 3, cli-delete-gpf Shell 3, cli-fillet-hang Shell 1) in compat/okerr-accepted.txt (okerr.py prints ACCEPTED, not
-  counted; cut-verdict skips them) + accepted.txt. cut-verdict filters user-doc lines through accepted.txt too.
-- Verified 12-11: MISSING-SEL-5FE94220, SHELL-STACK-FILLET2-0493, MODIFY-FILLET-SPLINE-RADIUS, OFFSET-CURVE-LOOP-ONE-CURVE.
-- UE470 (28 takes) 0/28: s121 (11 takes) = seeds lacking the remembered Hole, core queued abd9220c; unit qa-v-ue470s121 rescores the
-  11 on the first green holding the first core: commit touching tests/ui-parity/ue470-width-30.json. s153 (17) = picking (psui);
-  live 17/17 alike there. Note on UE470-HOLE-DEPTH-FROM-VERTEX (193dad7e54). live2 asked (14:0x) to capture width-30 s115-s121: live
-  reads "M5x0.80 ↧ 12 mm" vs core's Up to next seed; tell core/lead what live2 finds.
-- Running: qa-v-skgap (skasm ab3cbec36f sketch menu/Select other, 7 takes: score, tick/notify; send live2 any doubtful live rows),
-  qa-v-ue470s121, qa-depq, qa-redo-bo463, qa-uip-rest (send live2 doubtful rows when scored), qa-compat-loop (vs 0.4.89).
-  Not landed: core 6e0af11e (fit spline; the compat loop covers it).
-- speed table qa-scratch/mac/live-regen.json: cf-spur-gear live 720 -> 2013 ms (live2 retime-spur-1211).
-- Waiter: qa-scratch/bin/wait4.sh (background, re-arm on every fire; lines 1-3 counters, line N = unit N-3 of its list, then
-  loop.log, UIPDEPQ, NETSTORE, main-status). Motile restarts kill it: re-arm after each restart.
+## RESUME HERE (12-12 00:4x UTC)
+
+- FIRST: give the lead the final v0.4.95 GO/NO-GO (<= 5 lines). Part 1 already sent 00:3x = GO: release run 48827865775 Check
+  macOS/Linux/Windows success; Restart into macOS/Linux/Windows success, each PREV 0.4.94 -> WANT 0.4.95 (update card + Restart);
+  Linux bundle app opens; CLI md5 d0d8175c on vibex9 + vibe2. In flight: unit qa-rel0495 (bin/rel0495.sh): relstatus (Ok->Error vs
+  v0.4.94, self-check vs 7d992263) then speed vs v0.4.94 on vibex9 (slot), then its step (4) saves run jobs + restart logs + shots in
+  qa-scratch/compat/rel-0.4.95-evidence/. Log: qa-scratch/compat/rel-0.4.95-install.log, last line "RELSMOKE-DONE GO|NO-GO ...";
+  speed table compat/rel-0.4.95-speed.txt, statuses compat/rel-0.4.95-status.{log,jsonl}.
+- 17:00 cut 12-11 was GO on 7d992263 -> v0.4.95. Next cut candidate (lead): 285a63dfc; timers qa-cut-0345 (check) / qa-cut-0450
+  (verdict) pick the newest CI 3-platform green themselves; send the 04:50 verdict line from /tmp/lead/qa-alerts by 05:00.
+- live2 everyday ui-parity seeds, scored via bin/uip-verify-d.sh parts (one flock, vibex9 slot, each <= 90 min; outputs
+  qa-scratch/suites/uipv-ev1211{a..h}, uipv-ev1212i): units qa-v-ev1211 (a sketch 7 / b psui 6 / c bool 6), qa-v-ev1211de (d 13
+  tiles / e 6 sketch), qa-v-ev1211f (batch 1: 6 dim/trim/offset + boundary-surface-new-edit-reedit), qa-v-ev1211g (batch 2: 6),
+  qa-v-ev1211h (Transform move/rotate), qa-v-ev1212i (8 constraint seeds 1d7aa078). Part a was running on green 4c3bcd218.
+  NOT YET ARMED: live2's Boolean flows 933ee72d (6 seeds; take names from its commit) -> copy bin/v-ev1212i.sh to a new part.
+  Scoring: per part, ≠ rows to TICKETS by owner (sketch skasm, part studio psui, Booleans bool), tell owners; doubtful live rows
+  to live2.
+- ue470 s121 VERIFIED in all 11 takes (core 672539b2e0); s151 "Edge of Extrude 2"/ours "Extrude 1" is in core's queue (evidence
+  on UE470-HOLE row, becce7f591). skasm skgap 5/7 filed (efb9a4ca15: SKGAP-REVOLVE-EDGE, SKGAP-ESC-KEEPS-SELECTION).
+- Disk trim done 19:00 (qa-scratch 9.6G -> 5.2G, trim1211.log). Slot rule: parts <= 90 min; let others' queue run between parts.
+- Waiter: bash qa-scratch/bin/wait4.sh in background (timeout 7200000), re-arm on every fire/restart.
 
 ## Earlier (12-10 02:52 UTC)
 - v0.4.92 re-cut on green a0a4a6f71 (v3 5d273877fc + Draft opt-out ffb982a761): NO-GO (lead agreed; 05:00 cut skipped). Speed GO (5 docs
