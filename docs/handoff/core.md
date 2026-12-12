@@ -1,32 +1,31 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-12 23:00) NEXT: (1) KH F3 QUEUED e5f8a926; knurls PASS (gate build vs main on vibe2, k10-25/k10-25-12/k25-15 0
-differing, 1.00x; ~/core-scratch/kn-kh3.out). After it lands: rm -rf vibex9 ~/agents/core-kh3 and ~/tmp/core/tools-{M1,L1,L2,
-L3}; remove worktree core-kh3. (2) EV1212 revert QUEUED 31275d21 (core-ev12). Its effect on qa's 190 docs vs green f08f16d05:
-cli-fillet-segv Chamfer 4/5, cli-fillet2-segv Chamfer 3/4 (+ Linear pattern 5 Error->Ok), cli-suppress-segv Chamfer 6 go back
-to Error as before 776388b3f0 (vs 227d9cb68 none differ). (3) 3558 (core-3558, on old base 91bd4c47c0): g++-13 CLEAN. After
-e5f8a926 lands: rebase onto main, bool's gate (systemd unit, pass the sha), land; then remove core-tools. (4) P2
-MAC-FILLET-HANG: live BUILDS Fillet 2 (live2 12-12, onshape-research/live/bool/shell-sliver-1211/fillet-r5-1212.json: R5,
-tangent on, 3 edges JFh (39.95,0,20) / KFFB (7.0004,20.1,20) / JF9 (42.9996,20.1,20) -> OK 38418.2401 mm³ 14/33/20 from
-38951.5742 9/22/14). Ours: checked_blend first build invalid, 3 retries fail, then the "input invalid" exit (valid_shape of the
-scaled input false; Shape::is_valid true, edge tol 1e-7) returns the invalid result Ok. core-ev12 UNCOMMITTED: that exit
-removed (fails "Failed to fillet selections.": NOT parity, don't land as is), kernel test crash_inputs::a_checked_fillet_over_
-slivers_gives_a_valid_solid_or_fails + data tests/data/crash/fillet-hang-fillet-2.{brep,txt} (keep; must end Ok + valid, 14 F
-like live), features_b::an_equal_chamfer_deeper_than_the_block_runs_out_through_its_face_as_live (feat19 10/15 mm: 2000/4000
-mm³, 6 F; passes; lands with this). The 7-edge chain: 40.1 line, R19.9 top arc, 0.2 mm edge (0,20,20), 31.26 arc on x=0, 0.1
-mm edge (0,40,0.05) + the 14.0 and 34.0 lines. Lead: make it build valid (or handle the input), never fail it. Lead: gate any
-change on the 190-doc regen (ymini: core-ev12 .t8.sh -> ~/noshape-host/core-keep/sig/ev12.jsonl, then qa-scratch/bin/
-macdiff.py <qa compat/mac/<green>-mac.jsonl> <ours>): Ok->failed flips must match live. Lead: angle: Fillet 1's faces from
-the direct build are splines (param mid off the arc mid) where live has analytic ones. (5) P3 impeller: macOS/Linux part at
-dumped op fillet-28 (third R2 checked fillet): the next unify input 55/142/90 Linux vs 55/141/89 macOS, fillet-28's input the
-same. Dumps vibex9 ~/tmp/core/imp/dump, ymini ~/noshape-host/core-keep/imp/dump (scripts core-scratch/bin/dump-run.sh,
-topo.py, dprobe.py). Next: replay fillet-28 on both, compare outputs. (6) qa EV1211-PS-B rerun (green f08f16d0): ev1211-linear-
-pattern-feature-undo-redo s10-11 live error, ours ok after f1631e70. In boss-block the 6 mm copy +x touches the side (x 20),
--x overlaps the seed (both overlap it). Probe (Studio, corner_rectangle block, removed again): the picked edge runs +x, ours Ok
-without and with Reapply, 12932.780 mm³; centroid x 1.20 mm (mass centroid would be 0.94 for +x, 0.51 for -x): print the
-copy's bbox to settle its side, then why face_pattern_fails' foot rule (f1631e70) doesn't fire as in kernel_robustness'
-16 mm case. (7) CI mac/win features_b::a_chamfer_of_a_threaded_rods_end (first scheduled run with ad3c15314f).
-Routing: crate tests/T1/clippy/non-gate builds ymini; vibe2 gates/land queue; vibex9 replays + g++-13. Worktrees: core-kh3,
-core-3558, core-ev12, core-hd2 (docs), core-tools.
+RESUME HERE (12-12 23:35) NEXT: (1) KH F3 QUEUED e5f8a926 (knurls PASS, ~/core-scratch/kn-kh3.out). After it lands: rm -rf
+vibex9 ~/agents/core-kh3 and ~/tmp/core/tools-{M1,L1,L2,L3}; remove worktree core-kh3. (2) EV1212 revert QUEUED 31275d21
+(core-ev12); qa scores qa-v-chbf once green. (3) EV1211 QUEUED ffb7fad2 (core-pat 884a10281d + 3c7a172f60 replay tool
+NOSHAPE_REPLAY_OUT): the touching-side rule's "inside" now counts points on the seed's foot (qa's boss 10 mm right, 6 mm copy
+overlaps it). Tell qa (rerun ev1211-linear-pattern-feature-undo-redo + circular-pattern-feature-boss-reapply-ok) once landed.
+(4) 3558 (core-3558, old base 91bd4c47c0, g++-13 CLEAN): after e5f8a926 lands rebase, bool's gate (systemd unit, sha), land;
+then remove core-tools. (5) IMPELLER (lead 23:2x: dump the op between split-30 and unify-31; a Boolean -> hand the dump to
+bool, then back to (6)): fillet-27/28 fail on BOTH platforms, fillet-26 ok on both (volume 7.106193699e-5 mac vs ...631e-5
+linux). core-pat UNCOMMITTED: Boolean dump hook (kernel boolean() -> ffi dump_op_named "boolean", params op/args/tools/fuzzy/
+unify; crash_inputs replay arm "boolean"). Running: .cli.sh release CLI + dump-run on vibex9 ~/tmp/core/imp2 (log
+core-scratch/imp2-lin.log) and ymini ~/noshape-host/core-keep/imp2 (imp2-mac.log); topo per op in <w>/topo.txt. Compare the
+first boolean whose input/output differs; send bool both dumps + replay line (crash_inputs::replay_one, NOSHAPE_REPLAY_OUT).
+Land the hook as a tool commit (T1 kernel on ymini first). (6) MAC-FILLET-HANG (live builds Fillet 2: R5, 38418.2401 mm³ 14/33/20,
+live2 capture shell-sliver-1211/fillet-r5-1212.json). Facts: Fillet 1 faces exact; the SHELL after it (dump shell-2) leaves 4
+arcs as rational deg-6 B-splines (exact circles, CurveToAnaCurve gap 1e-17) + 1 deg-8 curve. Chain edges (kernel test data
+fillet-hang-fillet-2, index: 0 0.1 mm (0,40,0.05); 1 x=0 arc; 2 0.2 mm (0,20,20); 3 40.1 line y=0; 4 top arc (B-spline); 5/6
+lines y=20.1 = SMOOTH edges (top plane tangent to the R19.9 cylinder)). Live 14 F = 9 + 5: smooth 5/6 add no face. Ours
+alone: 0,2,3,4 valid; 1,5,6 "fillet failed"; [3,4] together invalid (first build: tol 9.6 mm edges near (19.9,0,20) and
+(0,20,20), self-intersecting wires). Experiments (core-ev12 TMPDBG, NOSHAPE_TRY_ANA in op_fillet_unbudgeted; zz_ana_probe in
+crash_inputs; .zz.sh): analytic_blend_edges swap -> wires self-intersect; 3D-curve-only swap -> Geom_TrimmedCurve out of
+range (fix the swap: check each converted edge, maybe ConvertToAnalytical returns a trimmed curve). Next: get [3,4] valid
+with exact arcs; else why OCCT fails a line+arc tangent chain here; drop smooth edges from the set (as live). Remove TMPDBG +
+zz_ana_probe before committing; keep crash_inputs test (tighten to Ok + valid 14 F) + features_b feat19 test; gate on the
+190-doc regen (.t8.sh, macdiff vs qa compat/mac/<green>-mac.jsonl); g++-13 on vibex9. Fail-change stays uncommitted.
+(7) CI: main mac/win red on bool's e2e shell test, fix a60da6de30 landed 21:36 (lead knows).
+Routing: crate tests/T1/clippy/non-gate builds ymini; vibe2 gates/land queue; vibex9 replays + g++-13 (3 dirs there: core-3558,
+core-kh3, core-pat). Worktrees: core-kh3, core-3558, core-ev12, core-pat, core-hd2 (docs), core-tools.
 
 ## Waiting on others
 - c2-config-parts-standoffs Revolve 1 (13/32): Sketch 3 solved 4 x 22 mm, chamfers on the axis side; live 3 x 24 (Length),
