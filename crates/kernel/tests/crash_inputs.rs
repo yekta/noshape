@@ -97,6 +97,10 @@ fn replay_as(name: &str, describe: bool) -> String {
         "offset" => offset_faces(&s, &subs, after(&p, "offset", 1)[0]),
         other => panic!("unknown op {other}"),
     };
+    // NOSHAPE_REPLAY_OUT=<file>: the result written there as BRep (comparing platforms: c2-impeller-loft's fillet-28).
+    if let (Ok(r), Ok(out)) = (&r, std::env::var("NOSHAPE_REPLAY_OUT")) {
+        noshape_kernel::io::write_brep(&r.shape, Path::new(&out)).expect("write the result");
+    }
     match r {
         Ok(_) if !describe => "ok".into(),
         Ok(r) => format!("ok valid {} volume {:.9e} faces {}", r.shape.is_valid(), r.shape.volume().unwrap_or(0.0), r.shape.faces().len()),
