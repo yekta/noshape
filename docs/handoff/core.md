@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-12 11:40) NEXT: (1) bool's gate FAILED f1b36e960c (2 Face blend docs worse: c2-variable-fillet-faceblend
+RESUME HERE (12-12 11:13) NEXT: (1) bool's gate FAILED f1b36e960c (2 Face blend docs worse: c2-variable-fillet-faceblend
  8/8 -> 7/8, c2-surfaces-lofts-projected 35/45 -> 10/45). Cause: the rimmed-loop check's box test (and edge_box taking an arc
  as its whole circle) declined 6 of their 8 fillets (prism "another loop of a prism round's face within it"); OCCT's results
  then broke the Face blends. FIX IN core-tools (uncommitted): the loop's edges sampled (curve_point, 17 points) and tested in
