@@ -95,11 +95,7 @@ these 34 were tilted (offset 8.66 mm) and get retaken, one retake batch per new 
    edited from the list, mirror-part-about-face (merges: 1 part), + two-bosses, fillet-then-chamfer (gen l24/b52/gen52.py).
    skasm TEXT-DELETE-COUNT + PERP-SECOND-TOPVIEW answered in REQUESTS 10:15 (seeds ev1212-zprobe-*, 80f9e18a97; gen l24/b53/gen53q.py).
    Live signed lanes 2+4 out ~09:3x (runs fail in 1 s, 401): relogin2.sh <2|4> fixed it.
-   Batch 29 QUEUED 8cec43f9: plane-offset-flip, chamfer-edit-two-distances (Two distances opens 5/5), shell-edit-add-face,
-   extrude-add-draft-boss (3 deg), extrude-new-two-bosses-parts (3 parts), pocket-then-shell (Shell 1 error, no msg); redo 0 px all.
-   + ex538 x13 / fields-ex538 x3 retaken: 14 SAME; thin + thin-repick now commit ok (notes reworded). gen l24/b54/gen54.py.
-   Batch 30 QUEUED da89dfb9 (gen l24/b55/gen55.py): fillet-boss-top-edge, chamfer-pocket-circle-rim, shell-boss-top-face,
-   extrude-edit-remove-to-add ('no geometry change' msg), extrude-edit-add-second-region, bool-subtract-recess. Redo 0 px all.
+   Batches 29 (8cec43f9, gen b54) and 30 (da89dfb9, gen b55) queued; details in their seeds' Live notes.
    Picking a region on a part turns New into Add: click the New tab AFTER the region.
    Batch 31 QUEUED b1032c1c (gen l24/b56/gen56.py): fillet-pocket-floor-edge, chamfer-boss-base-edge, extrude-edit-pocket-through-all,
    extrude-remove-hole-in-boss, boss-fillet-undo-twice-redo-twice, bool-intersect-keep-tools (3 parts) + core probe cp3535 (b56/gen3535.py,
