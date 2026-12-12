@@ -1,0 +1,64 @@
+{
+ "name": "ev1212-view-arrows-rotate-then-isometric",
+ "about": "overlap (Sketch 1, Extrude 1 = Part 1 40 x 30 x 10; Sketch 2, Extrude 2 = Part 2 20 x 10 x 15 over x 30..50, y 10..20): left, left, up (small view turns?), then shift+7 (Isometric). Live: each plain arrow key (left, left, up) turns the view a step (30435, 32067, 34029 px); shift+7 then gives the isometric view, which differs from the start view of this document (33479 px, x 710-1862, y 130-873).",
+ "area": "psui",
+ "start": "overlap",
+ "steps": [
+  {
+   "do": "shot",
+   "name": "start"
+  },
+  {
+   "do": "key",
+   "key": "left"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "left1"
+  },
+  {
+   "do": "key",
+   "key": "left"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "left2"
+  },
+  {
+   "do": "key",
+   "key": "up"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "up1"
+  },
+  {
+   "do": "key",
+   "key": "shift+7"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "iso"
+  }
+ ]
+}

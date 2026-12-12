@@ -1,0 +1,55 @@
+{
+ "name": "ev1212-view-shift-arrows-rotate-not-undo-steps",
+ "about": "overlap (Sketch 1, Extrude 1 = Part 1 40 x 30 x 10; Sketch 2, Extrude 2 = Part 2 20 x 10 x 15 over x 30..50, y 10..20): shift+left, shift+up (90-degree view turns?), mod+z (does undo touch the view?). Live: shift+left and shift+up each turn the view (39634 and 35679 px change) and neither is an undo step: mod+z afterwards leaves the screen unchanged (0 px).",
+ "area": "psui",
+ "start": "overlap",
+ "steps": [
+  {
+   "do": "shot",
+   "name": "start"
+  },
+  {
+   "do": "key",
+   "key": "shift+left"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "left"
+  },
+  {
+   "do": "key",
+   "key": "shift+up"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "up"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "after-undo"
+  }
+ ]
+}

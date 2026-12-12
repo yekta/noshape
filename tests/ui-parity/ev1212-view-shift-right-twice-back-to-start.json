@@ -1,0 +1,64 @@
+{
+ "name": "ev1212-view-shift-right-twice-back-to-start",
+ "about": "overlap (Sketch 1, Extrude 1 = Part 1 40 x 30 x 10; Sketch 2, Extrude 2 = Part 2 20 x 10 x 15 over x 30..50, y 10..20): shift+right twice, shift+left twice (back to the start view?). Live: shift+right twice turns the view twice (41184 and 41390 px); shift+left twice returns to the start view exactly (0 px), and the first shift+left matches the view after one shift+right (0 px).",
+ "area": "psui",
+ "start": "overlap",
+ "steps": [
+  {
+   "do": "shot",
+   "name": "start"
+  },
+  {
+   "do": "key",
+   "key": "shift+right"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "r1"
+  },
+  {
+   "do": "key",
+   "key": "shift+right"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "r2"
+  },
+  {
+   "do": "key",
+   "key": "shift+left"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "l1"
+  },
+  {
+   "do": "key",
+   "key": "shift+left"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "l2"
+  }
+ ]
+}
