@@ -4,7 +4,7 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NEXT (state 01:09 UTC 12-12; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
+## NEXT (state 08:47 UTC 12-12; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
 00000. lead 00:1x constraints + Boolean flows + psui retakes DONE (gens l24/sk19/gen19.py,gen19b.py, l24/bo20/gen20.py):
    B1-B3 of the sketch seeds + constraints e3753c528f + Booleans b95cae3205 LANDED. QUEUED b54f3ada: ev1212-collinear +
       psui retakes folder-menu-{unpack,collapse-all,collapse-then-expand-all,-selected}, folder-rclick-menu,
@@ -68,17 +68,22 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
    Chamfer 1 stays in error, no message (cause unknown).
    Batch 23 QUEUED 60e72812: extrude-new-then-union, bool-subtract-cylinder-through, fillet-vertical-edge,
    extrude-remove-symmetric-slot; gen l24/b47/gen47.py. STICKY: Boolean Keep tools (bool seeds untick it; account now off).
-   PARKED: plane-point-normal (vertex (40,0,10) + edge (20,0,10)): Plane 1 stays in error, Entities=2, no message.
+   (plane-point-normal parked earlier: fixed in batch 26.)
    Batch 24 QUEUED bac26e42: bool-union-then-fillet, bool-subtract-two-tools, chamfer-vertical-edge, mirror-part-about-plane
    (Plane Offset 10 off the x=40 face, Part mirror via DD("*",...)); gen l24/b48/gen48.py; all first-take OK.
    Batch 25 QUEUED 47d7c4da: extrude-remove-two-holes-through (Sketch 2 from the list; two region clicks picked nothing),
    bool-intersect-crossed-cylinders, extrude-remove-rect-pocket, chamfer-rect-pocket-rim (straight rims chamfer fine: the parked
-   rim chamfer fails on circular rims only); gen l24/b49/gen49.py. PARKED: plane-line-angle (edge + Angle 30: error, no message).
+   rim chamfer fails on circular rims only); gen l24/b49/gen49.py.
    qa 12-12: ev1211-text-edit Tinos diff was a run on 3f38aa60 (pre-0bd87194cf); answered, no retake.
-   NEXT: batch 26 (gen l24/b50/gen50.py, lanes l24-b50a/b), ~6 everyday Part Studio + Boolean seeds.
-   ALSO (lead 12-12): check ONCE whether plane-point-normal / plane-line-angle errors come from the seed's picks
-   (selection order, which field is active: read rt/out dialog fields per step, try the other order / click the field first)
-   rather than live's behaviour; report the result.
+   EDGE PICKS: an edge clicked at its exact midpoint in a Plane query gives "Edge point" (the midpoint), not the edge:
+   click edges off-centre (10,0,10). That was the plane-point-normal / plane-line-angle error (seed, not live; lead told).
+   Fillet preview (R5) can hide an edge end: pick the vertical (40,0,5) before top edges. Shell opened 2.5 mm (12-12).
+   Batch 26 QUEUED 2850be91b2: plane-point-normal, plane-line-angle (retaken; reset setup Plane Line angle Angle 0 +
+   Offset 25), fillet/chamfer-three-edges-corner, shell-after-fillet, bool-union-disjoint-parts, bool-subtract-keep-tools
+   (Keep tools now ON on the account; BOOL unticks); gen l24/b50/gen50.py.
+   Batch 27 RUNNING (gen l24/b51/gen51.py, units l24-b51-2/-4): fillet-then-chamfer-adjacent, chamfer-then-fillet-adjacent,
+   shell-then-fillet-outer-edge, bool-subtract-reversed-roles, extrude-add-two-bosses, extrude-remove-slot-along-x.
+   NEXT: analyse/put/land batch 27, then batch 28 (~6 everyday Part Studio + Boolean seeds).
 000000. QUEUE (lead 03:5x), state 04:42:
    (0) BK471-DIM-PLACE WITHDRAWN by skasm (fixed on main); units stopped; partial table live/skasm/dim-place-region-1211 + REQUESTS Done.
    (1) psui answers DONE + reported (live/psui/psui-q-1211). Seeds DONE: 41 fields-* remembered seeds committed 08a8bb6d7b, queued.
