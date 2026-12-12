@@ -3,6 +3,22 @@
  "about": "Setup (account-sticky Hole values pinned, lead 12-12: Metric, Simple, Hole type Drilled, Drill size 5 (a Drilled hole has Drill size, not Size: the pinned M5 as \u00d8 5 mm), Termination Blind; not a fresh user's defaults): Hole, those values, the sketch point (20,15,0), \u2713, undo. Then: Hole, the sketch point (20,15,0), Termination Through all, \u2713; undo, redo. Live: after the setup the Hole opens on Metric, Simple, Drilled, Drill size 5, Blind (title '\u00d8 5 mm \u21a7 25 mm', the depth 25 mm remembered); Termination Through all retitles it '\u00d8 5 mm THRU'; \u2713 keeps that name in the list; undo and redo are pixel-equal to the setup and done views.",
  "area": "psui",
  "start": "hole-sketch",
+ "remembered": {
+  "hole": {
+   "": {
+    "unitsSystem": "METRIC",
+    "isoHoleTableEx": [
+     "Drilled",
+     "5"
+    ],
+    "endStyleV2": "THROUGH"
+   },
+   "length:Millimeter": {
+    "holeDiameterV3": "5 mm",
+    "holeDepthV3": "25 mm"
+   }
+  }
+ },
  "steps": [
   {
    "do": "click",
