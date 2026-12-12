@@ -1,6 +1,6 @@
 {
  "scenario": "ev1212-extrude-remove-rect-pocket-undo-redo",
- "recorded": "2026-12-12T08:06:16.867Z",
+ "recorded": "2026-12-12T09:31:11.341Z",
  "app": {
   "name": "live",
   "version": "web runtime 4c2d0459d25659e861f8",
@@ -12,12 +12,12 @@
   "recorder": "2026-11-14.2 d795b07b + live2 2026-12-08.10"
  },
  "live": {
-  "document": "644517511b64134f38edd2ae",
-  "workspace": "b3f761018dee07404eee9fb0",
-  "element": "eb6bfabe7595cfd54f8435c7",
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "96663039d748842f7c25efc6",
+  "element": "e140835731c2e7ab7c65b85b",
   "start": "block",
-  "startElement": "40a0ffc6dd06ae7f02cd1191",
-  "runner": "live2 .nstate-uip-2.json"
+  "startElement": "d0643b8ab31b96fd21acb45e",
+  "runner": "live2 .nstate-uip-4.json"
  },
  "start": {
   "focus": {
@@ -104,10 +104,10 @@
     }
    },
    "ok": true,
-   "ti": 28043,
-   "tmove": 28102,
+   "ti": 32535,
+   "tmove": 32610,
    "moves": 3,
-   "tdown": 30405,
+   "tdown": 35254,
    "at": [
     155,
     58
@@ -252,8 +252,8 @@
     },
     "measure": null
    },
-   "t": 37113,
-   "te": 37113,
+   "t": 43010,
+   "te": 43010,
    "shot": "ev1212-extrude-remove-rect-pocket-undo-redo-s01.png"
   },
   {
@@ -269,13 +269,13 @@
     }
    },
    "ok": true,
-   "ti": 37448,
-   "tmove": 37513,
+   "ti": 43473,
+   "tmove": 43578,
    "moves": 2,
    "hover": [
     "JHK"
    ],
-   "tdown": 40658,
+   "tdown": 46491,
    "at": [
     1173,
     482
@@ -424,8 +424,8 @@
     },
     "measure": null
    },
-   "t": 42870,
-   "te": 42870,
+   "t": 48785,
+   "te": 48785,
    "shot": "ev1212-extrude-remove-rect-pocket-undo-redo-s02.png"
   },
   {
@@ -436,7 +436,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 43150,
+   "ti": 49096,
    "state": {
     "focus": {
      "kind": "none"
@@ -577,8 +577,8 @@
     },
     "measure": null
    },
-   "t": 46594,
-   "te": 46594
+   "t": 52574,
+   "te": 52574
   },
   {
    "step": 4,
@@ -587,7 +587,7 @@
     "key": "g"
    },
    "ok": true,
-   "ti": 46594,
+   "ti": 52574,
    "pointer": {
     "at": [
      1172,
@@ -596,7 +596,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 46603,
+   "tdown": 52592,
    "state": {
     "focus": {
      "kind": "none"
@@ -737,8 +737,8 @@
     },
     "measure": null
    },
-   "t": 48630,
-   "te": 48630,
+   "t": 54736,
+   "te": 54736,
    "shot": "ev1212-extrude-remove-rect-pocket-undo-redo-s04.png"
   },
   {
@@ -749,7 +749,7 @@
     "ms": 300
    },
    "ok": true,
-   "ti": 48932,
+   "ti": 55113,
    "state": {
     "focus": {
      "kind": "none"
@@ -890,8 +890,8 @@
     },
     "measure": null
    },
-   "t": 51140,
-   "te": 51140
+   "t": 57357,
+   "te": 57357
   },
   {
    "step": 6,
@@ -905,19 +905,19 @@
     }
    },
    "ok": true,
-   "ti": 51140,
-   "tmove": 51185,
+   "ti": 57357,
+   "tmove": 57435,
    "moves": 2,
    "hover": [],
-   "tdown": 56340,
-   "tup": 56457,
+   "tdown": 61960,
+   "tup": 62076,
    "at": [
     1123,
-    520
+    489
    ],
    "atExact": [
     1123,
-    520
+    489
    ],
    "state": {
     "focus": {
@@ -1059,8 +1059,8 @@
     },
     "measure": null
    },
-   "t": 58381,
-   "te": 58381,
+   "t": 64151,
+   "te": 64151,
    "shot": "ev1212-extrude-remove-rect-pocket-undo-redo-s06.png"
   },
   {
@@ -1075,21 +1075,19 @@
     }
    },
    "ok": true,
-   "ti": 58651,
-   "tmove": 58697,
+   "ti": 64397,
+   "tmove": 64448,
    "moves": 2,
-   "hover": [
-    "JHd"
-   ],
-   "tdown": 61701,
-   "tup": 61806,
+   "hover": [],
+   "tdown": 70218,
+   "tup": 70342,
    "at": [
     1222,
-    507
+    475
    ],
    "atExact": [
     1222,
-    507
+    475
    ],
    "state": {
     "focus": {
@@ -1201,30 +1199,30 @@
       "line",
       "line",
       "line",
-      "line",
-      "point"
+      "line"
      ],
      "constraints": [
       "COINCIDENT",
       "COINCIDENT",
       "COINCIDENT",
       "COINCIDENT",
-      "COINCIDENT",
       "HORIZONTAL",
-      "MIDPOINT",
       "PARALLEL",
       "PARALLEL",
-      "PERPENDICULAR",
-      "VERTICAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
       {
-       "kind": "point",
+       "kind": "line",
        "points": [
         [
-         20,
-         0
+         10.039,
+         5.1919
+        ],
+        [
+         29.7928,
+         5.1919
         ]
        ]
       },
@@ -1232,12 +1230,12 @@
        "kind": "line",
        "points": [
         [
-         20,
-         -9.5935
+         10.039,
+         25.4997
         ],
         [
-         40,
-         -9.5935
+         29.7928,
+         25.4997
         ]
        ]
       },
@@ -1245,12 +1243,12 @@
        "kind": "line",
        "points": [
         [
-         20,
-         10.2374
+         10.039,
+         5.1919
         ],
         [
-         40,
-         10.2374
+         10.039,
+         25.4997
         ]
        ]
       },
@@ -1258,25 +1256,12 @@
        "kind": "line",
        "points": [
         [
-         20,
-         -9.5935
+         29.7928,
+         5.1919
         ],
         [
-         20,
-         10.2374
-        ]
-       ]
-      },
-      {
-       "kind": "line",
-       "points": [
-        [
-         40,
-         -9.5935
-        ],
-        [
-         40,
-         10.2374
+         29.7928,
+         25.4997
         ]
        ]
       }
@@ -1311,8 +1296,8 @@
     },
     "measure": null
    },
-   "t": 63816,
-   "te": 63816,
+   "t": 72586,
+   "te": 72586,
    "shot": "ev1212-extrude-remove-rect-pocket-undo-redo-s07.png"
   },
   {
@@ -1322,16 +1307,16 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 64083,
+   "ti": 72888,
    "pointer": {
     "at": [
      1222,
-     507
+     475
     ],
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 64091,
+   "tdown": 72896,
    "state": {
     "focus": {
      "kind": "none"
@@ -1442,30 +1427,30 @@
       "line",
       "line",
       "line",
-      "line",
-      "point"
+      "line"
      ],
      "constraints": [
       "COINCIDENT",
       "COINCIDENT",
       "COINCIDENT",
       "COINCIDENT",
-      "COINCIDENT",
       "HORIZONTAL",
-      "MIDPOINT",
       "PARALLEL",
       "PARALLEL",
-      "PERPENDICULAR",
-      "VERTICAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
       {
-       "kind": "point",
+       "kind": "line",
        "points": [
         [
-         20,
-         0
+         10.039,
+         5.1919
+        ],
+        [
+         29.7928,
+         5.1919
         ]
        ]
       },
@@ -1473,12 +1458,12 @@
        "kind": "line",
        "points": [
         [
-         20,
-         -9.5935
+         10.039,
+         25.4997
         ],
         [
-         40,
-         -9.5935
+         29.7928,
+         25.4997
         ]
        ]
       },
@@ -1486,12 +1471,12 @@
        "kind": "line",
        "points": [
         [
-         20,
-         10.2374
+         10.039,
+         5.1919
         ],
         [
-         40,
-         10.2374
+         10.039,
+         25.4997
         ]
        ]
       },
@@ -1499,25 +1484,12 @@
        "kind": "line",
        "points": [
         [
-         20,
-         -9.5935
+         29.7928,
+         5.1919
         ],
         [
-         20,
-         10.2374
-        ]
-       ]
-      },
-      {
-       "kind": "line",
-       "points": [
-        [
-         40,
-         -9.5935
-        ],
-        [
-         40,
-         10.2374
+         29.7928,
+         25.4997
         ]
        ]
       }
@@ -1552,8 +1524,8 @@
     },
     "measure": null
    },
-   "t": 67478,
-   "te": 67478,
+   "t": 76411,
+   "te": 76411,
    "shot": "ev1212-extrude-remove-rect-pocket-undo-redo-s08.png"
   },
   {
@@ -1564,7 +1536,7 @@
     "ms": 300
    },
    "ok": true,
-   "ti": 67723,
+   "ti": 76740,
    "state": {
     "focus": {
      "kind": "none"
@@ -1675,30 +1647,30 @@
       "line",
       "line",
       "line",
-      "line",
-      "point"
+      "line"
      ],
      "constraints": [
       "COINCIDENT",
       "COINCIDENT",
       "COINCIDENT",
       "COINCIDENT",
-      "COINCIDENT",
       "HORIZONTAL",
-      "MIDPOINT",
       "PARALLEL",
       "PARALLEL",
-      "PERPENDICULAR",
-      "VERTICAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
       {
-       "kind": "point",
+       "kind": "line",
        "points": [
         [
-         20,
-         0
+         10.039,
+         5.1919
+        ],
+        [
+         29.7928,
+         5.1919
         ]
        ]
       },
@@ -1706,12 +1678,12 @@
        "kind": "line",
        "points": [
         [
-         20,
-         -9.5935
+         10.039,
+         25.4997
         ],
         [
-         40,
-         -9.5935
+         29.7928,
+         25.4997
         ]
        ]
       },
@@ -1719,12 +1691,12 @@
        "kind": "line",
        "points": [
         [
-         20,
-         10.2374
+         10.039,
+         5.1919
         ],
         [
-         40,
-         10.2374
+         10.039,
+         25.4997
         ]
        ]
       },
@@ -1732,25 +1704,12 @@
        "kind": "line",
        "points": [
         [
-         20,
-         -9.5935
+         29.7928,
+         5.1919
         ],
         [
-         20,
-         10.2374
-        ]
-       ]
-      },
-      {
-       "kind": "line",
-       "points": [
-        [
-         40,
-         -9.5935
-        ],
-        [
-         40,
-         10.2374
+         29.7928,
+         25.4997
         ]
        ]
       }
@@ -1785,8 +1744,8 @@
     },
     "measure": null
    },
-   "t": 69866,
-   "te": 69866
+   "t": 79018,
+   "te": 79018
   },
   {
    "step": 10,
@@ -1795,16 +1754,16 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 69866,
+   "ti": 79018,
    "pointer": {
     "at": [
      1222,
-     507
+     475
     ],
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 69872,
+   "tdown": 79025,
    "state": {
     "focus": {
      "kind": "none"
@@ -1915,30 +1874,30 @@
       "line",
       "line",
       "line",
-      "line",
-      "point"
+      "line"
      ],
      "constraints": [
       "COINCIDENT",
       "COINCIDENT",
       "COINCIDENT",
       "COINCIDENT",
-      "COINCIDENT",
       "HORIZONTAL",
-      "MIDPOINT",
       "PARALLEL",
       "PARALLEL",
-      "PERPENDICULAR",
-      "VERTICAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
       {
-       "kind": "point",
+       "kind": "line",
        "points": [
         [
-         20,
-         0
+         10.039,
+         5.1919
+        ],
+        [
+         29.7928,
+         5.1919
         ]
        ]
       },
@@ -1946,12 +1905,12 @@
        "kind": "line",
        "points": [
         [
-         20,
-         -9.5935
+         10.039,
+         25.4997
         ],
         [
-         40,
-         -9.5935
+         29.7928,
+         25.4997
         ]
        ]
       },
@@ -1959,12 +1918,12 @@
        "kind": "line",
        "points": [
         [
-         20,
-         10.2374
+         10.039,
+         5.1919
         ],
         [
-         40,
-         10.2374
+         10.039,
+         25.4997
         ]
        ]
       },
@@ -1972,25 +1931,12 @@
        "kind": "line",
        "points": [
         [
-         20,
-         -9.5935
+         29.7928,
+         5.1919
         ],
         [
-         20,
-         10.2374
-        ]
-       ]
-      },
-      {
-       "kind": "line",
-       "points": [
-        [
-         40,
-         -9.5935
-        ],
-        [
-         40,
-         10.2374
+         29.7928,
+         25.4997
         ]
        ]
       }
@@ -2025,8 +1971,8 @@
     },
     "measure": null
    },
-   "t": 73258,
-   "te": 73258,
+   "t": 82503,
+   "te": 82503,
    "shot": "ev1212-extrude-remove-rect-pocket-undo-redo-s10.png"
   },
   {
@@ -2037,7 +1983,7 @@
     "ms": 300
    },
    "ok": true,
-   "ti": 73521,
+   "ti": 82834,
    "state": {
     "focus": {
      "kind": "none"
@@ -2148,30 +2094,30 @@
       "line",
       "line",
       "line",
-      "line",
-      "point"
+      "line"
      ],
      "constraints": [
       "COINCIDENT",
       "COINCIDENT",
       "COINCIDENT",
       "COINCIDENT",
-      "COINCIDENT",
       "HORIZONTAL",
-      "MIDPOINT",
       "PARALLEL",
       "PARALLEL",
-      "PERPENDICULAR",
-      "VERTICAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
       {
-       "kind": "point",
+       "kind": "line",
        "points": [
         [
-         20,
-         0
+         10.039,
+         5.1919
+        ],
+        [
+         29.7928,
+         5.1919
         ]
        ]
       },
@@ -2179,12 +2125,12 @@
        "kind": "line",
        "points": [
         [
-         20,
-         -9.5935
+         10.039,
+         25.4997
         ],
         [
-         40,
-         -9.5935
+         29.7928,
+         25.4997
         ]
        ]
       },
@@ -2192,12 +2138,12 @@
        "kind": "line",
        "points": [
         [
-         20,
-         10.2374
+         10.039,
+         5.1919
         ],
         [
-         40,
-         10.2374
+         10.039,
+         25.4997
         ]
        ]
       },
@@ -2205,25 +2151,12 @@
        "kind": "line",
        "points": [
         [
-         20,
-         -9.5935
+         29.7928,
+         5.1919
         ],
         [
-         20,
-         10.2374
-        ]
-       ]
-      },
-      {
-       "kind": "line",
-       "points": [
-        [
-         40,
-         -9.5935
-        ],
-        [
-         40,
-         10.2374
+         29.7928,
+         25.4997
         ]
        ]
       }
@@ -2258,8 +2191,8 @@
     },
     "measure": null
    },
-   "t": 75863,
-   "te": 75863
+   "t": 85098,
+   "te": 85098
   },
   {
    "step": 12,
@@ -2270,10 +2203,10 @@
     }
    },
    "ok": true,
-   "ti": 75863,
-   "tmove": 75924,
+   "ti": 85098,
+   "tmove": 85170,
    "moves": 2,
-   "tdown": 78179,
+   "tdown": 88192,
    "at": [
     424,
     93
@@ -2366,8 +2299,8 @@
     },
     "measure": null
    },
-   "t": 80333,
-   "te": 80333,
+   "t": 90571,
+   "te": 90571,
    "shot": "ev1212-extrude-remove-rect-pocket-undo-redo-s12.png"
   },
   {
@@ -2377,7 +2310,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 80561,
+   "ti": 90892,
    "state": {
     "focus": {
      "kind": "none"
@@ -2462,8 +2395,8 @@
     },
     "measure": null
    },
-   "t": 84987,
-   "te": 84987
+   "t": 95464,
+   "te": 95464
   },
   {
    "step": 14,
@@ -2473,7 +2406,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 84987,
+   "ti": 95464,
    "state": {
     "focus": {
      "kind": "none"
@@ -2558,8 +2491,8 @@
     },
     "measure": null
    },
-   "t": 88007,
-   "te": 88007
+   "t": 98560,
+   "te": 98560
   },
   {
    "step": 15,
@@ -2568,7 +2501,7 @@
     "name": "sketch"
    },
    "ok": true,
-   "ti": 88007,
+   "ti": 98560,
    "shot": "/root/live2-scratch/l24/ev/shots/ev1212-extrude-remove-rect-pocket-undo-redo-sketch.png",
    "state": {
     "focus": {
@@ -2654,8 +2587,8 @@
     },
     "measure": null
    },
-   "t": 90019,
-   "te": 90019
+   "t": 100645,
+   "te": 100645
   },
   {
    "step": 16,
@@ -2666,10 +2599,10 @@
     }
    },
    "ok": true,
-   "ti": 90019,
-   "tmove": 90063,
+   "ti": 100645,
+   "tmove": 100701,
    "moves": 2,
-   "tdown": 90807,
+   "tdown": 101427,
    "at": [
     219,
     58
@@ -2964,8 +2897,8 @@
     },
     "measure": null
    },
-   "t": 93173,
-   "te": 93174,
+   "t": 103901,
+   "te": 103901,
    "shot": "ev1212-extrude-remove-rect-pocket-undo-redo-s16.png"
   },
   {
@@ -2975,7 +2908,7 @@
     "until": "dialog"
    },
    "ok": true,
-   "ti": 93442,
+   "ti": 104140,
    "state": {
     "focus": {
      "kind": "field",
@@ -3262,8 +3195,8 @@
     },
     "measure": null
    },
-   "t": 98023,
-   "te": 98023
+   "t": 108520,
+   "te": 108520
   },
   {
    "step": 18,
@@ -3273,7 +3206,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 98023,
+   "ti": 108520,
    "state": {
     "focus": {
      "kind": "field",
@@ -3560,8 +3493,8 @@
     },
     "measure": null
    },
-   "t": 100882,
-   "te": 100882
+   "t": 111520,
+   "te": 111520
   },
   {
    "step": 19,
@@ -3570,7 +3503,7 @@
     "name": "open"
    },
    "ok": true,
-   "ti": 100882,
+   "ti": 111520,
    "shot": "/root/live2-scratch/l24/ev/shots/ev1212-extrude-remove-rect-pocket-undo-redo-open.png",
    "state": {
     "focus": {
@@ -3858,8 +3791,8 @@
     },
     "measure": null
    },
-   "t": 103046,
-   "te": 103046
+   "t": 113618,
+   "te": 113618
   },
   {
    "step": 20,
@@ -3870,10 +3803,10 @@
     }
    },
    "ok": true,
-   "ti": 103046,
-   "tmove": 103098,
+   "ti": 113618,
+   "tmove": 113671,
    "moves": 2,
-   "tdown": 103633,
+   "tdown": 114174,
    "at": [
     281,
     121
@@ -4165,8 +4098,8 @@
     },
     "measure": null
    },
-   "t": 106385,
-   "te": 106385,
+   "t": 116886,
+   "te": 116886,
    "shot": "ev1212-extrude-remove-rect-pocket-undo-redo-s20.png"
   },
   {
@@ -4176,7 +4109,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 106719,
+   "ti": 117141,
    "state": {
     "focus": {
      "kind": "none"
@@ -4460,8 +4393,8 @@
     },
     "measure": null
    },
-   "t": 111166,
-   "te": 111166
+   "t": 121543,
+   "te": 121543
   },
   {
    "step": 22,
@@ -4471,7 +4404,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 111166,
+   "ti": 121543,
    "state": {
     "focus": {
      "kind": "none"
@@ -4755,8 +4688,8 @@
     },
     "measure": null
    },
-   "t": 113954,
-   "te": 113954
+   "t": 124368,
+   "te": 124368
   },
   {
    "step": 23,
@@ -4767,10 +4700,10 @@
     }
    },
    "ok": true,
-   "ti": 113954,
-   "tmove": 114001,
+   "ti": 124368,
+   "tmove": 124432,
    "moves": 2,
-   "tdown": 114446,
+   "tdown": 124967,
    "at": [
     366,
     149
@@ -5088,8 +5021,8 @@
     },
     "measure": null
    },
-   "t": 117165,
-   "te": 117165,
+   "t": 127761,
+   "te": 127761,
    "shot": "ev1212-extrude-remove-rect-pocket-undo-redo-s23.png"
   },
   {
@@ -5099,7 +5032,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 117471,
+   "ti": 128029,
    "state": {
     "focus": {
      "kind": "none"
@@ -5409,8 +5342,8 @@
     },
     "measure": null
    },
-   "t": 121815,
-   "te": 121815
+   "t": 132420,
+   "te": 132420
   },
   {
    "step": 25,
@@ -5420,7 +5353,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 121815,
+   "ti": 132420,
    "state": {
     "focus": {
      "kind": "none"
@@ -5730,8 +5663,8 @@
     },
     "measure": null
    },
-   "t": 124564,
-   "te": 124564
+   "t": 135188,
+   "te": 135188
   },
   {
    "step": 26,
@@ -5746,13 +5679,13 @@
     }
    },
    "ok": true,
-   "ti": 124564,
-   "tmove": 124604,
+   "ti": 135188,
+   "tmove": 135234,
    "moves": 2,
    "hover": [
-    "JJG"
+    "JJC"
    ],
-   "tdown": 127502,
+   "tdown": 138117,
    "at": [
     1173,
     482
@@ -5999,7 +5932,7 @@
       {
        "kind": "FACE",
        "owner": "Sketch 2",
-       "id": "JJG"
+       "id": "JJC"
       }
      ]
     },
@@ -6084,8 +6017,8 @@
     },
     "measure": null
    },
-   "t": 130094,
-   "te": 130094,
+   "t": 140469,
+   "te": 140469,
    "shot": "ev1212-extrude-remove-rect-pocket-undo-redo-s26.png"
   },
   {
@@ -6095,7 +6028,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 130430,
+   "ti": 140716,
    "state": {
     "focus": {
      "kind": "none"
@@ -6334,7 +6267,7 @@
       {
        "kind": "FACE",
        "owner": "Sketch 2",
-       "id": "JJG"
+       "id": "JJC"
       }
      ]
     },
@@ -6419,8 +6352,8 @@
     },
     "measure": null
    },
-   "t": 135013,
-   "te": 135013
+   "t": 145141,
+   "te": 145141
   },
   {
    "step": 28,
@@ -6430,7 +6363,7 @@
     "ms": 800
    },
    "ok": true,
-   "ti": 135013,
+   "ti": 145141,
    "state": {
     "focus": {
      "kind": "none"
@@ -6669,7 +6602,7 @@
       {
        "kind": "FACE",
        "owner": "Sketch 2",
-       "id": "JJG"
+       "id": "JJC"
       }
      ]
     },
@@ -6754,8 +6687,8 @@
     },
     "measure": null
    },
-   "t": 137853,
-   "te": 137853
+   "t": 147831,
+   "te": 147831
   },
   {
    "step": 29,
@@ -6766,10 +6699,10 @@
     }
    },
    "ok": true,
-   "ti": 137853,
-   "tmove": 137940,
+   "ti": 147831,
+   "tmove": 147884,
    "moves": 2,
-   "tdown": 140120,
+   "tdown": 150033,
    "at": [
     359,
     257
@@ -7025,7 +6958,7 @@
       {
        "kind": "FACE",
        "owner": "Sketch 2",
-       "id": "JJG"
+       "id": "JJC"
       }
      ]
     },
@@ -7110,8 +7043,8 @@
     },
     "measure": null
    },
-   "t": 142184,
-   "te": 142184,
+   "t": 152001,
+   "te": 152001,
    "shot": "ev1212-extrude-remove-rect-pocket-undo-redo-s29.png"
   },
   {
@@ -7122,7 +7055,7 @@
     "ms": 300
    },
    "ok": true,
-   "ti": 142477,
+   "ti": 152295,
    "state": {
     "focus": {
      "kind": "field",
@@ -7370,7 +7303,7 @@
       {
        "kind": "FACE",
        "owner": "Sketch 2",
-       "id": "JJG"
+       "id": "JJC"
       }
      ]
     },
@@ -7455,8 +7388,8 @@
     },
     "measure": null
    },
-   "t": 144671,
-   "te": 144671
+   "t": 154434,
+   "te": 154434
   },
   {
    "step": 31,
@@ -7465,7 +7398,7 @@
     "key": "mod+a"
    },
    "ok": true,
-   "ti": 144671,
+   "ti": 154434,
    "pointer": {
     "at": [
      358,
@@ -7721,7 +7654,7 @@
       {
        "kind": "FACE",
        "owner": "Sketch 2",
-       "id": "JJG"
+       "id": "JJC"
       }
      ]
     },
@@ -7806,8 +7739,8 @@
     },
     "measure": null
    },
-   "t": 146632,
-   "te": 146632,
+   "t": 156377,
+   "te": 156377,
    "shot": "ev1212-extrude-remove-rect-pocket-undo-redo-s31.png"
   },
   {
@@ -7817,8 +7750,8 @@
     "text": "3"
    },
    "ok": true,
-   "ti": 146889,
-   "tdown": 146889,
+   "ti": 156635,
+   "tdown": 156635,
    "state": {
     "focus": {
      "kind": "field",
@@ -8066,7 +7999,7 @@
       {
        "kind": "FACE",
        "owner": "Sketch 2",
-       "id": "JJG"
+       "id": "JJC"
       }
      ]
     },
@@ -8151,8 +8084,8 @@
     },
     "measure": null
    },
-   "t": 148897,
-   "te": 148897,
+   "t": 158602,
+   "te": 158602,
    "shot": "ev1212-extrude-remove-rect-pocket-undo-redo-s32.png"
   },
   {
@@ -8163,7 +8096,7 @@
     "ms": 300
    },
    "ok": true,
-   "ti": 149128,
+   "ti": 158836,
    "state": {
     "focus": {
      "kind": "field",
@@ -8411,7 +8344,7 @@
       {
        "kind": "FACE",
        "owner": "Sketch 2",
-       "id": "JJG"
+       "id": "JJC"
       }
      ]
     },
@@ -8496,8 +8429,8 @@
     },
     "measure": null
    },
-   "t": 151310,
-   "te": 151311
+   "t": 161019,
+   "te": 161019
   },
   {
    "step": 34,
@@ -8506,7 +8439,7 @@
     "key": "Tab"
    },
    "ok": true,
-   "ti": 151311,
+   "ti": 161019,
    "pointer": {
     "at": [
      358,
@@ -8515,7 +8448,7 @@
     "hover": [],
     "element": "input.os-param-number.dropdown-source"
    },
-   "tdown": 151318,
+   "tdown": 161025,
    "state": {
     "focus": {
      "kind": "field",
@@ -8757,7 +8690,7 @@
       {
        "kind": "FACE",
        "owner": "Sketch 2",
-       "id": "JJG"
+       "id": "JJC"
       }
      ]
     },
@@ -8842,8 +8775,8 @@
     },
     "measure": null
    },
-   "t": 153472,
-   "te": 153472,
+   "t": 163017,
+   "te": 163017,
    "shot": "ev1212-extrude-remove-rect-pocket-undo-redo-s34.png"
   },
   {
@@ -8853,7 +8786,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 153791,
+   "ti": 163243,
    "state": {
     "focus": {
      "kind": "field",
@@ -9095,7 +9028,7 @@
       {
        "kind": "FACE",
        "owner": "Sketch 2",
-       "id": "JJG"
+       "id": "JJC"
       }
      ]
     },
@@ -9180,8 +9113,8 @@
     },
     "measure": null
    },
-   "t": 158229,
-   "te": 158229
+   "t": 167601,
+   "te": 167601
   },
   {
    "step": 36,
@@ -9191,7 +9124,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 158229,
+   "ti": 167601,
    "state": {
     "focus": {
      "kind": "field",
@@ -9433,7 +9366,7 @@
       {
        "kind": "FACE",
        "owner": "Sketch 2",
-       "id": "JJG"
+       "id": "JJC"
       }
      ]
     },
@@ -9518,8 +9451,8 @@
     },
     "measure": null
    },
-   "t": 161023,
-   "te": 161023
+   "t": 170347,
+   "te": 170347
   },
   {
    "step": 37,
@@ -9528,7 +9461,7 @@
     "name": "dialog"
    },
    "ok": true,
-   "ti": 161023,
+   "ti": 170347,
    "shot": "/root/live2-scratch/l24/ev/shots/ev1212-extrude-remove-rect-pocket-undo-redo-dialog.png",
    "state": {
     "focus": {
@@ -9771,7 +9704,7 @@
       {
        "kind": "FACE",
        "owner": "Sketch 2",
-       "id": "JJG"
+       "id": "JJC"
       }
      ]
     },
@@ -9856,8 +9789,8 @@
     },
     "measure": null
    },
-   "t": 163118,
-   "te": 163118
+   "t": 172464,
+   "te": 172464
   },
   {
    "step": 38,
@@ -9868,10 +9801,10 @@
     }
    },
    "ok": true,
-   "ti": 163118,
-   "tmove": 163176,
+   "ti": 172465,
+   "tmove": 172514,
    "moves": 2,
-   "tdown": 164146,
+   "tdown": 173485,
    "at": [
     424,
     93
@@ -9973,8 +9906,8 @@
     },
     "measure": null
    },
-   "t": 166306,
-   "te": 166306,
+   "t": 175548,
+   "te": 175548,
    "shot": "ev1212-extrude-remove-rect-pocket-undo-redo-s38.png"
   },
   {
@@ -9984,7 +9917,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 166570,
+   "ti": 175751,
    "state": {
     "focus": {
      "kind": "none"
@@ -10078,8 +10011,8 @@
     },
     "measure": null
    },
-   "t": 170998,
-   "te": 170998
+   "t": 180075,
+   "te": 180075
   },
   {
    "step": 40,
@@ -10089,7 +10022,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 170998,
+   "ti": 180075,
    "state": {
     "focus": {
      "kind": "none"
@@ -10183,8 +10116,8 @@
     },
     "measure": null
    },
-   "t": 174099,
-   "te": 174099
+   "t": 183090,
+   "te": 183090
   },
   {
    "step": 41,
@@ -10193,7 +10126,7 @@
     "name": "done"
    },
    "ok": true,
-   "ti": 174099,
+   "ti": 183090,
    "shot": "/root/live2-scratch/l24/ev/shots/ev1212-extrude-remove-rect-pocket-undo-redo-done.png",
    "state": {
     "focus": {
@@ -10288,8 +10221,8 @@
     },
     "measure": null
    },
-   "t": 176187,
-   "te": 176187
+   "t": 185093,
+   "te": 185093
   },
   {
    "step": 42,
@@ -10298,7 +10231,7 @@
     "key": "mod+z"
    },
    "ok": true,
-   "ti": 176187,
+   "ti": 185094,
    "pointer": {
     "at": [
      424,
@@ -10307,7 +10240,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 176194,
+   "tdown": 185099,
    "state": {
     "focus": {
      "kind": "none"
@@ -10392,8 +10325,8 @@
     },
     "measure": null
    },
-   "t": 178131,
-   "te": 178131,
+   "t": 186999,
+   "te": 186999,
    "shot": "ev1212-extrude-remove-rect-pocket-undo-redo-s42.png"
   },
   {
@@ -10403,7 +10336,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 178463,
+   "ti": 187237,
    "state": {
     "focus": {
      "kind": "none"
@@ -10488,8 +10421,8 @@
     },
     "measure": null
    },
-   "t": 182814,
-   "te": 182814
+   "t": 191611,
+   "te": 191611
   },
   {
    "step": 44,
@@ -10499,7 +10432,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 182814,
+   "ti": 191611,
    "state": {
     "focus": {
      "kind": "none"
@@ -10584,8 +10517,8 @@
     },
     "measure": null
    },
-   "t": 186155,
-   "te": 186155
+   "t": 194928,
+   "te": 194928
   },
   {
    "step": 45,
@@ -10594,7 +10527,7 @@
     "name": "extrude-undone1"
    },
    "ok": true,
-   "ti": 186155,
+   "ti": 194928,
    "shot": "/root/live2-scratch/l24/ev/shots/ev1212-extrude-remove-rect-pocket-undo-redo-extrude-undone1.png",
    "state": {
     "focus": {
@@ -10680,8 +10613,8 @@
     },
     "measure": null
    },
-   "t": 188210,
-   "te": 188210
+   "t": 196926,
+   "te": 196926
   },
   {
    "step": 46,
@@ -10690,7 +10623,7 @@
     "key": "mod+y"
    },
    "ok": true,
-   "ti": 188210,
+   "ti": 196926,
    "pointer": {
     "at": [
      424,
@@ -10699,7 +10632,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 188216,
+   "tdown": 196931,
    "state": {
     "focus": {
      "kind": "none"
@@ -10793,8 +10726,8 @@
     },
     "measure": null
    },
-   "t": 190223,
-   "te": 190223,
+   "t": 198812,
+   "te": 198812,
    "shot": "ev1212-extrude-remove-rect-pocket-undo-redo-s46.png"
   },
   {
@@ -10804,7 +10737,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 190508,
+   "ti": 199058,
    "state": {
     "focus": {
      "kind": "none"
@@ -10898,8 +10831,8 @@
     },
     "measure": null
    },
-   "t": 195087,
-   "te": 195087
+   "t": 203418,
+   "te": 203418
   },
   {
    "step": 48,
@@ -10909,7 +10842,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 195087,
+   "ti": 203418,
    "state": {
     "focus": {
      "kind": "none"
@@ -11003,8 +10936,8 @@
     },
     "measure": null
    },
-   "t": 198503,
-   "te": 198504
+   "t": 206721,
+   "te": 206721
   },
   {
    "step": 49,
@@ -11013,7 +10946,7 @@
     "name": "extrude-redone1"
    },
    "ok": true,
-   "ti": 198504,
+   "ti": 206722,
    "shot": "/root/live2-scratch/l24/ev/shots/ev1212-extrude-remove-rect-pocket-undo-redo-extrude-redone1.png",
    "state": {
     "focus": {
@@ -11108,9 +11041,9 @@
     },
     "measure": null
    },
-   "t": 200609,
-   "te": 200609
+   "t": 208705,
+   "te": 208705
   }
  ],
- "t0_epoch_ms": 1797062748923
+ "t0_epoch_ms": 1797067838958
 }

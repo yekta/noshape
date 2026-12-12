@@ -1,6 +1,6 @@
 {
  "name": "ev1212-extrude-new-then-union-undo-redo",
- "about": "block: Sketch on the top face, circle (20,15) r5, \u2713; Extrude, Solid, the circle region, New tab (the face pick selects Add), Depth 10, \u2713 (Part 2 on top); Boolean, Keep tools unticked (the account remembers it), Union, Part 1 and Part 2, \u2713 (one part); undo, redo. Live: the top-face circle with New makes Part 2 on top; Boolean opens in error with Keep tools off; the untick is a no-op here; Union with Part 1 and Part 2 gives Tools=2 and one part; \u2713 adds Boolean 1; undo brings Part 2 back, redo is pixel-equal to the done view.",
+ "about": "block: Sketch on the top face, circle (20,15) r5, \u2713; Extrude, Solid, the circle region, New tab (the face pick selects Add), Depth 10, \u2713 (Part 2 on top); Boolean, Keep tools unticked (the account remembers it), Union, Part 1 and Part 2, \u2713 (one part); undo, redo. Live: the top-face circle with New makes Part 2 on top; Boolean opens in error with Keep tools ticked (remembered) and the seed unticks it; Union with Part 1 and Part 2 gives Tools=2 and one part; \u2713 adds Boolean 1; undo brings Part 2 back, redo is pixel-equal to the done view.",
  "area": "psui",
  "start": "block",
  "steps": [
