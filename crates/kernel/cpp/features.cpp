@@ -13555,9 +13555,16 @@ static OpOut op_chamfer_unbudgeted(const OcShape& s, const OcShapeList& edges, c
   {
     // OCCT's chamfer can fail or not by the edge it starts from (bool's sweep 3473: five edges round a boss, failing
     // from either of two of its lines, built from its ellipse or the other lines): again from other starts, curved
-    // edges first, up to four.
+    // edges first, up to four. Each start tried once, without the retries at slightly smaller sizes: those cost the
+    // most (features_b's threaded rod end: 1.4 s of its 1.75 s, three sizes for each of three starts).
     if (checked && es.size() > 1)
     {
+      struct Retries
+      {
+        const bool was = blend_retries();
+        Retries() { set_blend_retries(false); }
+        ~Retries() { set_blend_retries(was); }
+      } const no_retries;
       std::vector<size_t> starts;
       for (int pass = 0; pass < 2; ++pass)
         for (size_t i = 1; i < es.size(); ++i)
