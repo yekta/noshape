@@ -107,6 +107,8 @@ impl PartStudioView {
         let view = cx.entity();
         self.ui.cad_export_file = Some(file.downgrade());
         let file_focus = file.clone();
+        // A checkbox clicked takes the keyboard from the File name, to the modal (live2 fields-exp377-face-dxf-3 s5).
+        let body_focus = cx.focus_handle();
         window.open_dialog(cx, move |dialog, _, cx| {
             let s = st.borrow().clone();
             let select = |id: &'static str, label: &'static str, opts: Vec<String>, cur: usize, set: fn(&mut Settings, usize)| {
@@ -117,14 +119,16 @@ impl PartStudioView {
                 })))
             };
             let check = |k: usize, on: bool, set: fn(&mut Settings, bool)| {
-                let st = st.clone();
-                modal_checkbox(CHECKS[k].0, CHECKS[k].1, on).on_click(move |_, w, _| {
+                let (st, keys) = (st.clone(), body_focus.clone());
+                modal_checkbox(CHECKS[k].0, CHECKS[k].1, on).on_click(move |_, w, cx| {
                     set(&mut st.borrow_mut(), !on);
+                    w.focus(&keys, cx);
                     w.refresh();
                 })
             };
             let strs = |a: &[&str]| a.iter().map(|x| x.to_string()).collect::<Vec<_>>();
             let mut body = crate::os_ui::modal_body()
+                .track_focus(&body_focus)
                 .gap(px(0.))
                 .child(h_flex().gap(px(4.)).items_end().child(crate::os_ui::field_label("File name")).child(crate::part_studio_hooks::export_rules_link("fx-rules")))
                 .child(div().mt(px(2.)).child(Input::new(&file).h(px(34.)).text_size(px(14.))))
@@ -135,10 +139,11 @@ impl PartStudioView {
                 .child(select("fx-version", "Version", CAD_VERSIONS.iter().map(|v| v.0.to_string()).collect(), s.version, |s, i| s.version = i))
                 .when(flat, |b| b.child(select("fx-scope", "Scope", strs(&SCOPES), s.scope, |s, i| s.scope = i)));
             let units_check = {
-                let st = st.clone();
+                let (st, keys) = (st.clone(), body_focus.clone());
                 let on = s.workspace_units;
-                modal_checkbox("fx-workspace-units", "Use workspace units", on).on_click(move |_, w, _| {
+                modal_checkbox("fx-workspace-units", "Use workspace units", on).on_click(move |_, w, cx| {
                     st.borrow_mut().workspace_units = !on;
+                    w.focus(&keys, cx);
                     w.refresh();
                 })
             };

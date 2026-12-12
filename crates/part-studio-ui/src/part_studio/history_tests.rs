@@ -178,6 +178,27 @@ fn undoing_a_paste_sketch_drops_its_selected_lines(cx: &mut TestAppContext) {
     assert!(cx.update(|cx| view.read(cx).selection.is_empty()), "nothing selected");
 }
 
+/// Live2 fields-exp377-face-dxf-3 s5: Export as DXF/DWG opens with the File name focused; a click on a checkbox ticks it
+/// and takes the keyboard from the File name; Esc still closes the modal.
+#[gpui::test]
+fn a_dxf_export_checkbox_click_takes_the_keyboard_from_the_file_name(cx: &mut TestAppContext) {
+    let (window, view) = block_fillet(cx, "hist-dxf-check-focus");
+    let sketch = feature(cx, &view, "Sketch 1");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_cad_export(crate::part_studio::flat_export::CadSource::Sketch(sketch), w, cx))).unwrap();
+    draw(cx, window);
+    let file_focused = |cx: &mut TestAppContext| {
+        cx.update_window(window, |_, w, cx| view.read(cx).ui.cad_export_file.as_ref().and_then(|f| f.upgrade()).is_some_and(|f| f.read(cx).focus_handle(cx).is_focused(w))).unwrap()
+    };
+    assert!(file_focused(cx), "the File name has the keyboard on opening");
+    let b = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("fx-splines").expect("Export splines as polylines");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(b.center(), Modifiers::default());
+    draw(cx, window);
+    assert!(!file_focused(cx), "the checkbox took the keyboard");
+    keys(cx, window, &["escape"]);
+    let shown = cx.update_window(window, |_, w, cx| gpui_kit::component::WindowExt::has_active_dialog(w, cx)).unwrap();
+    assert!(!shown, "Esc closes the modal");
+}
+
 /// Live var45-ps-use-edit s54: Extrude 1 double-clicked while Sketch 1 is open closes the sketch (as ✓) and opens
 /// Extrude 1.
 #[gpui::test]
