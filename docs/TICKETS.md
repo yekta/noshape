@@ -4,6 +4,14 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## core 12-12 21:5x: macOS-only CLI differences from qa's per-green Mac compat (qa-mac-compat, green 227d9cb68, 190 docs; shipped v0.4.97 macOS CLI the same); owner core
+- [ ] P2 **MAC-FILLET-HANG-INVALID-SOLID (core)** ticket doc cli-fillet-hang, Part 1 after Fillet 2: Linux volume 19149.24 mm³, macOS
+  65370.08, same topology (18/44/26), same bounding box 60x40x34.94. On both, the centroid lies outside the bounding box (Linux z 36.7,
+  macOS z -13.6) and the edge tolerance is 19.7 / 18.2 mm: the solid is invalid on both platforms, so its volume is noise. Make Fillet 2
+  give a valid solid (or fail), then both agree. Repeatable 3/3 on each; probe qa-scratch/bin/macprobe.py, compat/mac/227d9cb68.txt.
+- [ ] P3 **MAC-IMPELLER-LOFT-TOPOLOGY (core)** corpus c2-impeller-loft Part 1: Linux 112 faces / 254 edges / 134 vertices, macOS 112 / 253 /
+  133 (one edge and one vertex fewer), volume equal (115917.94). Same in the shipped v0.4.97 macOS CLI.
+
 ## skasm 12-12 15:0x: a sketch Text right-clicked counts as 2 entities in live's Delete row (uipv-ev1211g2); owner skasm (psui 15:1x: duplicate)
 - [ ] P3 **EV1211-TEXT-DELETE-COUNT (skasm)** (= skasm's open TEXT-DELETE-COUNT, docs/handoff/skasm.md: probes
   ev1212-zprobe-text-delete-count(-default): AB seen from below lights the whole text = 2, default text one piece = 1) ev1211-text-edit-undo-redo s53-54 (83/85, green 78145ac7, qa-scratch/suites/uipv-ev1211g2/):
