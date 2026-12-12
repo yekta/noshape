@@ -1,6 +1,6 @@
 {
  "name": "un559-next-above-small-add",
- "about": "up-to-next: a circle r5 at (20, 15) sketched on the block's top face (fully under the disc's footprint), then the circle on Plane 1 extruded 5 mm up (disc z 30..35); then Extrude of the r5 region, operation Add, Merge with all ticked, end type Up to next (up across the 20 mm gap): does it stop at the disc's underside (z 30)?, \u2713, the result. Live: As un559-next-above-small with operation Add: the Merge scope field appears empty and red (Merge with all unticked); ticking Merge with all turns the title ok (Blind). Up to next then turns it red again, and \u2713 commits Extrude 3 in error (ADD, Merge with all on): the merge scope does not change the outcome.",
+ "about": "up-to-next: a circle r5 at (20, 15) sketched on the block's top face (fully under the disc's footprint), then the circle on Plane 1 extruded 5 mm up (disc z 30..35); then Extrude of the r5 region, operation Add, Merge with all ticked, end type Up to next (up across the 20 mm gap): does it stop at the disc's underside (z 30)?, \u2713, the result. Live (retaken 12-12 after the face-sketch click fix; the 12-09 take ended in error): As un559-next-above-small with operation Add and Merge with all ticked: Up to next stays ok and \u2713 commits Extrude 3 ok; the Parts list then shows only Part 1. (kept)",
  "area": "part-studio",
  "source": "live batch 559: Up to next with a body fully above (gap), 2026-12-09",
  "start": "up-to-next",
