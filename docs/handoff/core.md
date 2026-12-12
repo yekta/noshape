@@ -1,27 +1,23 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-12 19:17) NEXT: (1) KH F3 (worktree core-kh3, commit 91bd4c47c0 on 21b26dcd73, not landed): split_face
-along_to_end (a crossing whose cut runs within snap of that boundary to its nearer HALF-chord end is that end; 0.25 ->
-0.5 fixed features_c::a_conic_round_beside_a_curved_face_lies_on_it_as_live, 13 -> 12 edges, which failed the first
-gate) + lies_on_samples takes SurfaceOfExtrusion + run-on direct build for every run-on (on_free_form gate removed;
-join_edges_at after it). The F1 `along` jump change is DROPPED (it made knifehandle Fillet 1 roll on into a 70 s failing
-Boolean; kept as ~/core-scratch/kh-f1-along.diff for later). T1s green (model 810, kernel 703), g++-13 clean. Running:
-bool's gate (unit core-gate-91bd -> /root/core-scratch/gate-91bd4c47c0.out, "GATE DONE rc N") and the release A/B
-(~/core-scratch/klab2.log, vibex9 ~/tmp/core/ab4-{m4,l4,m5,l5}.log, tools-M1 = main 21b26dcd73, tools-L3 = 91bd4c47c0;
-earlier run at load 45: 143/164 both, Fillet 1 3.2 vs 4.5 s = noise). Gate PASS + matches equal -> land
-(git diff --name-only origin/main | xargs touch -c; NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh), then delete
-vibex9 ~/tmp/core/tools-{M1,L1,L2,L3}. (2) qa EV1212-CHAMFER-BESIDE-FILLET (P3, TICKETS): 40x30x10 block, Fillet R4 on
-(40,0,5), Chamfer 5 mm equal + tangent propagation on (20,0,10) errors (live ok; 2 mm ok both): the chain runs round the
-R4 arc (5 > 4). Worktree core-cbf: new test features_b::a_chamfer_propagated_round_a_smaller_fillets_arc_builds_as_live
-(uncommitted), first run on vibex9 -> ~/core-scratch/cbf.log (.cbf.sh, blend debug). Send qa the fix subject.
-(3) 3558 (bool owns the march fit; I own blend_direct): branch core-3558-wip (a482b57788, TMPDBG, worktree core-tools):
-the 10 mm vertex was one section cut on a spindle torus near its axis (GeomProjLib 2D curve spikes, fake crossing,
-SameParameter 10 mm tol, sewing merged); now declines to the glued fallback 1864.207 / 9 faces. Next: u-continuous 2D
-curve near a torus axis (or split the cut where u is undefined); dump vibex9 ~/agents/core-keep/sd3558; core-tools/.r3558.sh.
-(4) Landed 12-12: 92507dcff6 (budgets on thread CPU time on macOS/Windows), ccf3b975bb (EV1211-PS-B), ad3c15314f (P0:
-chamfer start-edge retries once each, no size retries: features_b threaded rod 1.75 -> 0.92 s; CI mac/win had run out
-its wall budget). Check main CI 49010081418 (18:27; read "HEAD is now at") mac/win Test 1/2 for
-features_b::a_chamfer_of_a_threaded_rods_end... and Windows overall (GetThreadTimes path). Worktrees: core-kh3, core-tools,
-core-cbf (vibex9: 3 active).
+RESUME HERE (12-12 20:00) NEXT: (1) KH F3 (worktree core-kh3, 91bd4c47c0 on 21b26dcd73, NOT landed): split_face
+along_to_end limit 0.5 of the chord (fixed features_c conic round 13 -> 12 edges, the first gate's failure) + lies_on_samples
+takes SurfaceOfExtrusion + run-on direct build for every run-on (F1 `along` jump change dropped: ~/core-scratch/kh-f1-along.diff).
+T1s green (model 810, kernel 703), g++-13 clean, release A/B DONE: 143/164 both twice, knifehandle Fillet 1 fails fast
+(main 2.7/3.2 s, branch 3.6/1.9 s). Waiting only on bool's gate: unit core-gate-91bd -> /root/core-scratch/gate-91bd4c47c0.out
+("GATE DONE rc N"); it queued behind bool's gate-unframe on vibe2 (lock .bool-gate-vibe2.lock). PASS -> rebase, touch -c,
+land.sh; then delete vibex9 ~/tmp/core/tools-{M1,L1,L2,L3}. (2) EV1212-CHAMFER-BESIDE-FILLET QUEUED 2907f94d (worktree
+core-cbf; planar_chamfer_cut's arc case, arc_chamfer_tool: a cone wedge revolved round the fillet axis, clipped at the axis;
+open chains only, qa_regressions F1's closed loop stays "Distance of chamfer on face too large." as live). qa has rerun
+qa-v-chbf armed; live2 captures (a) one R3 corner open chain 5 mm, (b) four R4 corners closed loop 5 mm, and sends me the
+sha: if live disagrees with the open/closed rule, change the `closed` test in planar_chamfer_cut. (3) 3558 (with bool):
+WIP f0d298e11a on core-3558-wip (worktree core-tools, TMPDBG): curve_by_feet keeps each foot in the period nearest the last
+(a torus seam): the direct build succeeds, fillet-2 replay 1850.104 mm³ / 13 faces (main glued 1864.207 / 9). bool's proxy
+(so3558/fillet-2 on OCCT's Boolean input, f3558.log): 1850.047 / 15: volume fits; check 13 vs 15 faces (likely our input's
+8-vs-9 surfaces). Then a clean commit on main after kh F3 lands (WIP diff vs d1d367f225: ~/core-scratch/3558-wip.diff, has
+kh F3 parts and TMPDBG; the curve_by_feet pole handling is untried: drop it), T1s, g++-13, bool's gate after its unframe
+and pool gates. (4) CI 49010081418 tested 9603fdf7 (has 92507dcff6, not ad3c15314f): Windows Test 3 compiled GetThreadTimes;
+mac+win Test 3 red only on bool's e2e::shell_of_a_disc_with_a_boss_and_a_block. Check the next scheduled run (~21:2x) for
+features_b::a_chamfer_of_a_threaded_rods_end on mac/win. Worktrees: core-kh3, core-tools, core-cbf (vibex9: 3 active).
 
 ## Waiting on others
 - c2-config-parts-standoffs Revolve 1 (13/32): Sketch 3 solved 4 x 22 mm, chamfers on the axis side; live 3 x 24 (Length),
