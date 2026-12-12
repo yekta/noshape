@@ -51,7 +51,12 @@ part-studio feel 54/54, assembly-ui 291/291. Check Windows CI after it lands; th
     os_ui::select_field_rows, Text Font rows 26 px (tx199 s21); test the_font_list_shows_twenty_rows_down_to_the_current_font;
   - Export DXF: modal focused at open, field:<label> marks, tests in history_tests.rs (Esc on Version list keeps modal).
 - Routed via lead: loft-rect-to-circle s32 + sketch-copy-paste-new-sketch s23 to skasm; Sweep Solid both-empty-red probe to live2.
-- Next: commit + land psui-evc, rerun the 9 fixed seeds, then Section replays, then part d.
+- QUEUED a8320ae1 (psui-evc, 1 commit; Mac full part-studio-ui 1171 + app-core 129 ok). Rerun of the 10 fixed seeds
+  running on vibex9 ~/tmp/psui/ev-c2 (local log /root/psui-scratch/ev-c2.log).
+- qa EV1211-TEXT-DELETE-COUNT = skasm's TEXT-DELETE-COUNT: asked qa to re-own it to skasm.
+- live2: 43 Boolean takes had Keep tools remembered ON (verdicts /root/live2-scratch/l24/kt39/verdicts.json): Keep tools /
+  part-count diffs on them are artefacts until retaken. Sweep red-fields probe running (live2).
+- Next: score ev-c2, then Section replays (20 + 3), then part d.
 
 ## UPDATE 12-12 14:15
 
