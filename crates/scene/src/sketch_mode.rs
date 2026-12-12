@@ -1104,9 +1104,9 @@ fn curves_touch(sk: &Sketch, a: EntityId, b: EntityId) -> bool {
     [a0, a1].iter().any(|&p| at(p, b0) || at(p, b1))
 }
 
-/// Whether a positive offset of the chain `ids` goes, at its first curve,
-/// into a region that curve bounds and not out of another: live's default
-/// side is away from the region.
+/// Whether a positive offset of the chain `ids` goes, at its first curve, to the left of its direction: live's default
+/// side is to its right, whatever region it bounds (live workflows-1122 22 s16: a line drawn left to right, its copy
+/// below; ev1211-offset-side-dim-edit s13: a corner rectangle's top, into the rectangle; a circle, outward).
 fn offset_goes_in(sk: &Sketch, ids: &[EntityId]) -> bool {
     let Some(&first) = ids.first() else { return false };
     let Some(c) = sk.curve(first) else { return false };
@@ -1116,16 +1116,8 @@ fn offset_goes_in(sk: &Sketch, ids: &[EntityId]) -> bool {
     let eps = c.bbox().size().max_element().max(1e-9) * 1e-3;
     let Ok(r) = tmp.offset(ids, eps) else { return false };
     let Some(q) = r.created.iter().filter_map(|e| tmp.curve(*e)).map(|c| c.closest(mid).1).min_by(|x, y| (*x - mid).length().total_cmp(&(*y - mid).length())) else { return false };
-    let dir = q - mid;
-    let regions: Vec<_> = sk.regions().into_iter().filter(|r| r.entities().contains(&first)).collect();
-    // Bounding no region: to the right of the first curve's direction (live workflows-1122 22 s16: the line drawn
-    // left to right, its copy below).
-    if regions.is_empty() {
-        let t = c.tangent((t0 + t1) * 0.5);
-        return dir.dot(DVec2::new(t.y, -t.x)) < 0.0;
-    }
-    let inside = |p: DVec2| regions.iter().any(|r| r.contains(p));
-    inside(mid + dir) && !inside(mid - dir)
+    let t = c.tangent((t0 + t1) * 0.5);
+    (q - mid).dot(DVec2::new(t.y, -t.x)) < 0.0
 }
 
 fn is_point(sk: &Sketch, id: EntityId) -> bool {
@@ -17895,12 +17887,11 @@ mod tests {
         assert!(!ed.offset_label_hovered);
     }
 
-    /// Live (behaviours "qa4 round 5 s1 follow-up 2" (3)-(4), qa4 OFF-SIDE,
-    /// OFF-TOAST, OFF-BOX): the first side is away from the region (a
-    /// rectangle's top edge up, its bottom down, a circle out); a flip is not
-    /// remembered by the next offset; a curve off the chain only warns.
+    /// Live (behaviours "qa4 round 5 s1 follow-up 2" (3)-(4), OFF-TOAST, OFF-BOX; ev1211-offset-side-dim-edit s13): the
+    /// first side is to the right of the first curve (a corner rectangle's top, drawn left to right, into it; its bottom
+    /// down, out; a circle out); a flip is not remembered by the next offset; a curve off the chain only warns.
     #[test]
-    fn offset_side_away_from_the_region_and_one_chain() {
+    fn offset_side_right_of_the_first_curve_and_one_chain() {
         let (mut ed, mut d) = editor(Tool::Offset);
         d.sketch.corner_rectangle(v(0.0, 0.0), v(0.03, 0.02));
         let circle = d.sketch.add_circle(v(0.1, 0.0), 0.01);
@@ -17909,18 +17900,18 @@ mod tests {
             tmp.curve(created[0]).unwrap().start_point().y
         };
         click(&mut ed, &mut d, v(0.015, 0.02));
-        assert!(copy_y(&ed, &d) > 0.02, "top edge: up, out of the rectangle");
+        assert!(copy_y(&ed, &d) < 0.02, "top edge: down, into the rectangle");
         // A curve off the chain: warned, not added.
         click(&mut ed, &mut d, v(0.1, 0.01));
         assert_eq!(ed.toast.take().as_deref(), Some("Can only offset a single chain at once."));
         assert_eq!(ed.offset_pending.as_ref().map(Vec::len), Some(1));
-        // A connected edge joins the chain and the side stays out.
+        // A connected edge joins the chain and the side stays in.
         click(&mut ed, &mut d, v(0.03, 0.01));
         assert_eq!(ed.offset_pending.as_ref().map(Vec::len), Some(2));
         assert!(ed.toast.is_none());
         let (tmp, created) = ed.offset_result(&d.sketch).unwrap();
         let bb = created.iter().filter_map(|e| tmp.curve(*e)).fold(noshape_sketch::BBox::EMPTY, |b, c| b.union(&c.bbox()));
-        assert!((bb.max.y - 0.025).abs() < 1e-9 && (bb.max.x - 0.035).abs() < 1e-9, "outside the corner: {bb:?}");
+        assert!((bb.max.y - 0.015).abs() < 1e-9 && (bb.max.x - 0.025).abs() < 1e-9, "inside the corner: {bb:?}");
         ed.offset_flip = true;
         assert!(ed.cancel());
         ed.set_tool(Tool::Offset);
