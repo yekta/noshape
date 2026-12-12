@@ -3226,6 +3226,72 @@ fn a_model_edge_on_the_sketch_plane_snaps_unhovered(cx: &mut TestAppContext) {
     assert!((end.x - a.x).abs() < 1e-7 && coincident, "the end on the edge (x {}), coincident with it: {end:?}, {coincident}", a.x);
 }
 
+/// Live ev1212-extrude-remove-slot-along-x s6 (iso, Right through the block's side): the block's edge on the plane
+/// reaches as drawn on screen: a rectangle's first corner 7 px across the screen from it, over 10 px from the foot of
+/// the plane's square to it, is on it there (COINCIDENT with the edge used), not level with the origin.
+#[gpui::test]
+fn a_model_edge_on_the_plane_reaches_as_drawn_in_an_oblique_view(cx: &mut TestAppContext) {
+    let (window, view, _top, _bottom) = block_part(cx, "model-edge-reach-oblique");
+    sketch_in(cx, window, view.clone(), Tool::CornerRect);
+    cx.update(|cx| view.update(cx, |v, cx| v.viewport.update(cx, |vp, cx| {
+        // Low over the plane, along its diagonal: an edge's square in the plane runs well aslant of it on screen.
+        vp.camera.rotation = noshape_render::Camera::look_rotation(glam::DVec3::new(-0.7, 0.7, -0.3), glam::DVec3::Z);
+        vp.request_frame(cx);
+    })));
+    draw(cx, window);
+    // The edge whose square in the plane runs most aslant on screen (there the drawn edge is nearer the pointer than
+    // the square's foot), from outside the block, its foot clear of the origin's level and plumb (where one crosses the
+    // edge the crossing is taken) and of the edge's middle.
+    let centre = block_centre(cx, &view);
+    let pick = cx.update(|cx| {
+        let v = view.read(cx);
+        let ed = v.sketch.as_ref().unwrap();
+        let vp = v.viewport.read(cx);
+        let screen = |q: DVec2| vp.project(ed.frame.to_world(q)).unwrap();
+        let edges = super::model_straight_edges(&v.display, &ed.frame);
+        edges.into_iter().filter(|(_, a, z)| (*z - *a).length() > 1e-6).flat_map(|(_, a, z)| [(a, z), (z, a)]).filter_map(|(a, z)| {
+            let m = a * 0.3 + z * 0.7;
+            let n = (z - a).normalize().perp();
+            let n = if n.dot(m - centre) > 0.0 { n } else { -n };
+            if m.x.abs() < 3e-3 || m.y.abs() < 3e-3 {
+                return None;
+            }
+            let (sm, sn, sa, sz) = (screen(m), screen(m + n * 1e-3), screen(a), screen(z));
+            let (per_mm, u) = ((sn - sm).length() / 1e-3, (sz - sa).normalize());
+            let across = (sn - sm).normalize().perp_dot(u).abs();
+            (across > 0.1).then_some((a, z, n, per_mm, across))
+        }).min_by(|x, y| x.4.total_cmp(&y.4))
+    });
+    let (a, z, n, per_mm, across) = pick.expect("an edge on the plane");
+    let off_mm = 7.0 / (per_mm * across);
+    assert!(off_mm * per_mm > 10.0, "the foot farther than reach: {} px", off_mm * per_mm);
+    let foot = a * 0.3 + z * 0.7;
+    let q = foot + n * off_mm;
+    let qs = on_screen(cx, &view, q);
+    let m = Modifiers::default();
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        let vp = v.viewport.clone();
+        vp.update(cx, |vp, _| vp.place_pointer(qs));
+        v.on_viewport_event(&vp, &ViewportEvent::PointerMove { position: qs, modifiers: m }, w, cx);
+    }))
+    .unwrap();
+    draw(cx, window);
+    let before = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().inference.as_ref().map(|i| (i.kind, i.position)));
+    click(cx, window, &view, (qs.x, qs.y));
+    let far = on_screen(cx, &view, q + n * 40.0 / per_mm + (z - a).normalize() * 30.0 / per_mm);
+    click(cx, window, &view, (far.x, far.y));
+    let (on_edge, corner) = cx.update(|cx| {
+        let d = view.read(cx).sketch_data(cx).unwrap();
+        let s = &d.sketch;
+        let used: Vec<noshape_sketch::EntityId> = s.entities().filter(|e| e.external).map(|e| e.id).collect();
+        let near_foot = |e: &noshape_sketch::Entity| s.point(e.id).is_some_and(|x| (x - foot).length() < 1.5 / per_mm && (x - foot).dot(n).abs() < 1e-7);
+        let corners: Vec<_> = s.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Point && !e.external && near_foot(e)).map(|e| e.id).collect();
+        let on = s.constraints().any(|c| matches!(c.kind, noshape_sketch::ConstraintKind::Coincident { a, b } if (corners.contains(&a) && used.contains(&b)) || (corners.contains(&b) && used.contains(&a))));
+        (on, corners.len())
+    });
+    assert!(corner > 0 && on_edge, "the corner by the square's foot on the edge ({corner} there), coincident with it: {on_edge}; inference {before:?}, foot {foot:?}");
+}
+
 /// Live sketch-undo-in-line-tool s7: Ctrl+Z in the middle of a line chain takes the last line off and ends the tool.
 #[gpui::test]
 fn undo_in_a_line_chain_ends_the_tool(cx: &mut TestAppContext) {

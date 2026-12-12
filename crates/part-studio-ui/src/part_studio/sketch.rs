@@ -1068,11 +1068,12 @@ impl PartStudioView {
         let frame = ed.frame;
         let screen = |q: DVec2| vp.project(frame.to_world(q));
         let cursor_s = screen(cursor)?;
-        let seen = |snap: &ExternalSnap| match snap {
-            ExternalSnap::Edge { position, .. } => screen(*position).map_or(f64::MAX, |s| (s - cursor_s).length()),
-            _ => f64::MAX,
+        // The nearest as drawn (a midpoint by its own place).
+        let seen = |snap: &ExternalSnap, a: DVec2, z: DVec2| match snap {
+            ExternalSnap::Edge { position, midpoint: true, .. } => screen(*position).map_or(f64::MAX, |s| (s - cursor_s).length()),
+            _ => drawn_distance(&[a, z], cursor_s, &screen).unwrap_or(f64::MAX),
         };
-        ed.model_lines.get()?.iter().filter_map(|(r, a, z)| edge_snap(r, &[*a, *z], cursor, &screen)).min_by(|x, y| seen(x).total_cmp(&seen(y)))
+        ed.model_lines.get()?.iter().filter_map(|(r, a, z)| edge_snap(r, &[*a, *z], cursor, &screen).map(|s| (seen(&s, *a, *z), s))).min_by(|x, y| x.0.total_cmp(&y.0)).map(|x| x.1)
     }
 
     /// Whether sketch entity `e` is within live's pick reach of plane point `p`, on screen
@@ -8439,10 +8440,24 @@ fn edge_snap(r: &Reference, pts: &[DVec2], cursor: DVec2, screen: &dyn Fn(DVec2)
             return Some(ExternalSnap::Edge { position: m, tangent: (z - a).try_normalize().unwrap_or(DVec2::X), reference: r.clone(), midpoint: true });
         }
     }
-    let s = screen(q)?;
+    // Within reach of the edge as drawn, on screen, the end where the plane's square from the pointer meets it (live
+    // ev1212-extrude-remove-slot-along-x s6, iso: the block's edge on Right 6.8 px across the screen from the pointer,
+    // 9 px above it, takes the end 2.9 mm straight down the plane).
+    let across = drawn_distance(pts, cursor_s, screen)?;
     // (The edge's direction there: a direction inference meets the edge along it.)
     let tangent = d.try_normalize().unwrap_or(DVec2::X);
-    ((s - cursor_s).length() < half_px).then_some(ExternalSnap::Edge { position: q, tangent, reference: r.clone(), midpoint: false })
+    (across < half_px).then_some(ExternalSnap::Edge { position: q, tangent, reference: r.clone(), midpoint: false })
+}
+
+/// How far the polyline `pts` (plane points) is drawn from `cursor_s` on screen, px.
+fn drawn_distance(pts: &[DVec2], cursor_s: DVec2, screen: &dyn Fn(DVec2) -> Option<DVec2>) -> Option<f64> {
+    let drawn: Vec<DVec2> = pts.iter().map(|p| screen(*p)).collect::<Option<_>>()?;
+    let segments = drawn.windows(2).map(|w| {
+        let (a, d) = (w[0], w[1] - w[0]);
+        let t = if d.length_squared() < 1e-12 { 0.0 } else { ((cursor_s - a).dot(d) / d.length_squared()).clamp(0.0, 1.0) };
+        (a + d * t - cursor_s).length()
+    });
+    Some(segments.fold(f64::MAX, f64::min))
 }
 
 fn model_plane_vertices(display: &noshape_model::display::StudioDisplay, frame: &PlaneFrame) -> Vec<(Reference, DVec2)> {
