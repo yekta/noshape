@@ -1,9 +1,9 @@
 {
  "scenario": "asm-section-view-normal-plane",
- "recorded": "2026-12-10T14:56:49.822Z",
+ "recorded": "2026-12-12T12:51:22.912Z",
  "app": {
   "name": "live",
-  "version": "web runtime 0adacf98979b8345c542",
+  "version": "web runtime 4c2d0459d25659e861f8",
   "platform": "linux (Chrome over CDP, software GL)",
   "viewport": [
    1919,
@@ -12,12 +12,12 @@
   "recorder": "2026-11-14.2 d795b07b + live2 2026-12-08.10"
  },
  "live": {
-  "document": "060c0461ca301a2c112f155e",
-  "workspace": "96663039d748842f7c25efc6",
-  "element": "ee1d2347d4ca215c398feafb",
+  "document": "644517511b64134f38edd2ae",
+  "workspace": "b3f761018dee07404eee9fb0",
+  "element": "99698c0caa0740f34f127d4e",
   "start": "two-blocks",
-  "startElement": "1f16e3dd45213f2ab11c30e1",
-  "runner": "live2 .nstate-uip-4.json"
+  "startElement": "676edadd6e71f3ef597cc009",
+  "runner": "live2 .nstate-uip-2.json"
  },
  "start": {
   "focus": {
@@ -182,13 +182,13 @@
     }
    },
    "ok": true,
-   "ti": 33896,
-   "tmove": 33958,
+   "ti": 34636,
+   "tmove": 34706,
    "moves": 2,
    "hover": [
     "JKK"
    ],
-   "tdown": 36678,
+   "tdown": 37411,
    "at": [
     1407,
     702
@@ -219,7 +219,7 @@
       "Use best available tessellation",
       "Copy Part 2 <1>",
       "Create Drawing of Part 2…",
-      "Create Drawing of start two-blocks asm Copy 10…",
+      "Create Drawing of start two-blocks asm Copy 4…",
       "Export…",
       "Edit in context",
       "Find in instance list",
@@ -377,8 +377,9 @@
     },
     "measure": null
    },
-   "t": 38929,
-   "te": 38929
+   "t": 39599,
+   "te": 39600,
+   "shot": "asm-section-view-normal-plane-s01.png"
   },
   {
    "step": 2,
@@ -388,7 +389,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 38930,
+   "ti": 39940,
    "state": {
     "focus": {
      "kind": "none"
@@ -411,7 +412,7 @@
       "Use best available tessellation",
       "Copy Part 2 <1>",
       "Create Drawing of Part 2…",
-      "Create Drawing of start two-blocks asm Copy 10…",
+      "Create Drawing of start two-blocks asm Copy 4…",
       "Export…",
       "Edit in context",
       "Find in instance list",
@@ -569,8 +570,8 @@
     },
     "measure": null
    },
-   "t": 42160,
-   "te": 42160
+   "t": 43076,
+   "te": 43076
   },
   {
    "step": 3,
@@ -581,10 +582,10 @@
     }
    },
    "ok": true,
-   "ti": 42160,
-   "tmove": 42279,
+   "ti": 43076,
+   "tmove": 43150,
    "moves": 3,
-   "tdown": 46011,
+   "tdown": 46349,
    "at": [
     1531,
     250
@@ -605,11 +606,11 @@
      "kind": "feature",
      "tabs": [
       {
-       "label": "Exclude",
+       "label": "Standard",
        "selected": true
       },
       {
-       "label": "Include",
+       "label": "Intersection",
        "selected": false
       }
      ],
@@ -621,6 +622,12 @@
         "Section plane 1 (Top)"
        ],
        "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
        "state": "ok"
       },
       {
@@ -641,11 +648,11 @@
       "kind": "feature",
       "tabs": [
        {
-        "label": "Exclude",
+        "label": "Standard",
         "selected": true
        },
        {
-        "label": "Include",
+        "label": "Intersection",
         "selected": false
        }
       ],
@@ -657,6 +664,12 @@
          "Section plane 1 (Top)"
         ],
         "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
         "state": "ok"
        },
        {
@@ -813,8 +826,9 @@
     },
     "measure": null
    },
-   "t": 48333,
-   "te": 48333
+   "t": 48602,
+   "te": 48602,
+   "shot": "asm-section-view-normal-plane-s03.png"
   },
   {
    "step": 4,
@@ -823,7 +837,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 48333,
+   "ti": 48927,
    "state": {
     "focus": {
      "kind": "field",
@@ -836,11 +850,11 @@
      "kind": "feature",
      "tabs": [
       {
-       "label": "Exclude",
+       "label": "Standard",
        "selected": true
       },
       {
-       "label": "Include",
+       "label": "Intersection",
        "selected": false
       }
      ],
@@ -852,6 +866,12 @@
         "Section plane 1 (Top)"
        ],
        "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
        "state": "ok"
       },
       {
@@ -872,11 +892,11 @@
       "kind": "feature",
       "tabs": [
        {
-        "label": "Exclude",
+        "label": "Standard",
         "selected": true
        },
        {
-        "label": "Include",
+        "label": "Intersection",
         "selected": false
        }
       ],
@@ -888,6 +908,12 @@
          "Section plane 1 (Top)"
         ],
         "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
         "state": "ok"
        },
        {
@@ -1044,8 +1070,8 @@
     },
     "measure": null
    },
-   "t": 52835,
-   "te": 52835
+   "t": 53471,
+   "te": 53471
   },
   {
    "step": 5,
@@ -1055,7 +1081,7 @@
     "ms": 2000
    },
    "ok": true,
-   "ti": 52835,
+   "ti": 53471,
    "state": {
     "focus": {
      "kind": "field",
@@ -1068,11 +1094,11 @@
      "kind": "feature",
      "tabs": [
       {
-       "label": "Exclude",
+       "label": "Standard",
        "selected": true
       },
       {
-       "label": "Include",
+       "label": "Intersection",
        "selected": false
       }
      ],
@@ -1084,6 +1110,12 @@
         "Section plane 1 (Top)"
        ],
        "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
        "state": "ok"
       },
       {
@@ -1104,11 +1136,11 @@
       "kind": "feature",
       "tabs": [
        {
-        "label": "Exclude",
+        "label": "Standard",
         "selected": true
        },
        {
-        "label": "Include",
+        "label": "Intersection",
         "selected": false
        }
       ],
@@ -1120,6 +1152,12 @@
          "Section plane 1 (Top)"
         ],
         "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
         "state": "ok"
        },
        {
@@ -1276,8 +1314,8 @@
     },
     "measure": null
    },
-   "t": 56747,
-   "te": 56747
+   "t": 57392,
+   "te": 57392
   },
   {
    "step": 6,
@@ -1286,8 +1324,8 @@
     "name": "dialog"
    },
    "ok": true,
-   "ti": 56747,
-   "shot": "/root/live-scratch/uipshots/cov2-asm-section-view-normal-dialog.png",
+   "ti": 57392,
+   "shot": "/root/live2-scratch/l24/ev/shots/asm-section-view-normal-plane-dialog.png",
    "state": {
     "focus": {
      "kind": "field",
@@ -1300,11 +1338,11 @@
      "kind": "feature",
      "tabs": [
       {
-       "label": "Exclude",
+       "label": "Standard",
        "selected": true
       },
       {
-       "label": "Include",
+       "label": "Intersection",
        "selected": false
       }
      ],
@@ -1316,6 +1354,12 @@
         "Section plane 1 (Top)"
        ],
        "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
        "state": "ok"
       },
       {
@@ -1336,11 +1380,11 @@
       "kind": "feature",
       "tabs": [
        {
-        "label": "Exclude",
+        "label": "Standard",
         "selected": true
        },
        {
-        "label": "Include",
+        "label": "Intersection",
         "selected": false
        }
       ],
@@ -1352,6 +1396,12 @@
          "Section plane 1 (Top)"
         ],
         "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
         "state": "ok"
        },
        {
@@ -1508,8 +1558,8 @@
     },
     "measure": null
    },
-   "t": 58889,
-   "te": 58889
+   "t": 59495,
+   "te": 59495
   },
   {
    "step": 7,
@@ -1520,10 +1570,10 @@
     }
    },
    "ok": true,
-   "ti": 58889,
-   "tmove": 58944,
+   "ti": 59495,
+   "tmove": 59544,
    "moves": 2,
-   "tdown": 60859,
+   "tdown": 61417,
    "at": [
     574,
     193
@@ -1680,8 +1730,9 @@
     },
     "measure": null
    },
-   "t": 62998,
-   "te": 62998
+   "t": 63420,
+   "te": 63420,
+   "shot": "asm-section-view-normal-plane-s07.png"
   },
   {
    "step": 8,
@@ -1690,7 +1741,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 62998,
+   "ti": 63678,
    "state": {
     "focus": {
      "kind": "none"
@@ -1839,8 +1890,8 @@
     },
     "measure": null
    },
-   "t": 67464,
-   "te": 67464
+   "t": 68088,
+   "te": 68088
   },
   {
    "step": 9,
@@ -1850,7 +1901,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 67465,
+   "ti": 68088,
    "state": {
     "focus": {
      "kind": "none"
@@ -1999,8 +2050,8 @@
     },
     "measure": null
    },
-   "t": 70927,
-   "te": 70927
+   "t": 71480,
+   "te": 71480
   },
   {
    "step": 10,
@@ -2009,8 +2060,8 @@
     "name": "sectioned"
    },
    "ok": true,
-   "ti": 70927,
-   "shot": "/root/live-scratch/uipshots/cov2-asm-section-view-normal-sectioned.png",
+   "ti": 71481,
+   "shot": "/root/live2-scratch/l24/ev/shots/asm-section-view-normal-plane-sectioned.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -2159,8 +2210,8 @@
     },
     "measure": null
    },
-   "t": 73129,
-   "te": 73129
+   "t": 73615,
+   "te": 73615
   },
   {
    "step": 11,
@@ -2176,11 +2227,11 @@
     }
    },
    "ok": true,
-   "ti": 73129,
-   "tmove": 73196,
+   "ti": 73615,
+   "tmove": 73671,
    "moves": 2,
    "hover": [],
-   "tdown": 77238,
+   "tdown": 77732,
    "at": [
     815,
     308
@@ -2202,7 +2253,7 @@
       "Show all",
       "Edit section view…",
       "Turn off section view",
-      "Create Drawing of start two-blocks asm Copy 10…",
+      "Create Drawing of start two-blocks asm Copy 4…",
       "Zoom to fit",
       "Isometric",
       "View normal to section plane"
@@ -2350,8 +2401,9 @@
     },
     "measure": null
    },
-   "t": 79395,
-   "te": 79395
+   "t": 79841,
+   "te": 79841,
+   "shot": "asm-section-view-normal-plane-s11.png"
   },
   {
    "step": 12,
@@ -2361,7 +2413,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 79395,
+   "ti": 80114,
    "state": {
     "focus": {
      "kind": "none"
@@ -2375,7 +2427,7 @@
       "Show all",
       "Edit section view…",
       "Turn off section view",
-      "Create Drawing of start two-blocks asm Copy 10…",
+      "Create Drawing of start two-blocks asm Copy 4…",
       "Zoom to fit",
       "Isometric",
       "View normal to section plane"
@@ -2523,8 +2575,8 @@
     },
     "measure": null
    },
-   "t": 82606,
-   "te": 82606
+   "t": 83213,
+   "te": 83213
   },
   {
    "step": 13,
@@ -2535,10 +2587,10 @@
     }
    },
    "ok": true,
-   "ti": 82606,
-   "tmove": 82675,
+   "ti": 83213,
+   "tmove": 83272,
    "moves": 3,
-   "tdown": 84642,
+   "tdown": 85031,
    "at": [
     940,
     456
@@ -2695,8 +2747,9 @@
     },
     "measure": null
    },
-   "t": 86852,
-   "te": 86852
+   "t": 87011,
+   "te": 87011,
+   "shot": "asm-section-view-normal-plane-s13.png"
   },
   {
    "step": 14,
@@ -2706,7 +2759,7 @@
     "ms": 2000
    },
    "ok": true,
-   "ti": 86852,
+   "ti": 87246,
    "state": {
     "focus": {
      "kind": "none"
@@ -2855,8 +2908,8 @@
     },
     "measure": null
    },
-   "t": 90885,
-   "te": 90885
+   "t": 91097,
+   "te": 91097
   },
   {
    "step": 15,
@@ -2865,8 +2918,8 @@
     "name": "normal"
    },
    "ok": true,
-   "ti": 90885,
-   "shot": "/root/live-scratch/uipshots/cov2-asm-section-view-normal-normal.png",
+   "ti": 91097,
+   "shot": "/root/live2-scratch/l24/ev/shots/asm-section-view-normal-plane-normal.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -3015,9 +3068,9 @@
     },
     "measure": null
    },
-   "t": 93256,
-   "te": 93256
+   "t": 93165,
+   "te": 93165
   }
  ],
- "t0_epoch_ms": 1796914576298
+ "t0_epoch_ms": 1797079848648
 }

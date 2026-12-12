@@ -1,22 +1,22 @@
 {
  "scenario": "sec386-ok",
- "recorded": "2026-12-06T09:55:44.585Z",
+ "recorded": "2026-12-12T13:10:01.633Z",
  "app": {
   "name": "live",
-  "version": "web runtime 0adacf98979b8345c542",
+  "version": "web runtime 4c2d0459d25659e861f8",
   "platform": "linux (Chrome over CDP, software GL)",
   "viewport": [
    1919,
    992
   ],
-  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-03.2"
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-08.10"
  },
  "live": {
   "document": "644517511b64134f38edd2ae",
   "workspace": "b3f761018dee07404eee9fb0",
-  "element": "c1082d569cfbaf56ca679b3e",
+  "element": "26247c4f5bac392435c8ff00",
   "start": "two-blocks",
-  "startElement": "317e795226610383f0988709",
+  "startElement": "676edadd6e71f3ef597cc009",
   "runner": "live2 .nstate-uip-2.json"
  },
  "start": {
@@ -97,18 +97,18 @@
     0.866025
    ],
    "target_mm": [
-    36.83,
-    25.49,
-    6.34
+    2.031,
+    0.812,
+    -0.541
    ],
    "eye_mm": [
-    63.812,
-    -21.243,
-    37.495
+    70.758,
+    -118.227,
+    78.818
    ],
-   "width_mm": 108.335,
-   "height_mm": 57.373,
-   "mmPerPixel": 0.064755,
+   "width_mm": 463.164,
+   "height_mm": 245.286,
+   "mmPerPixel": 0.276847,
    "orthographic": true
   },
   "measure": null
@@ -122,7 +122,7 @@
     "ms": 600
    },
    "ok": true,
-   "ti": 25670,
+   "ti": 29833,
    "state": {
     "focus": {
      "kind": "none"
@@ -201,24 +201,24 @@
       0.866025
      ],
      "target_mm": [
-      36.83,
-      25.49,
-      6.34
+      2.031,
+      0.812,
+      -0.541
      ],
      "eye_mm": [
-      63.812,
-      -21.243,
-      37.495
+      70.758,
+      -118.227,
+      78.818
      ],
-     "width_mm": 108.335,
-     "height_mm": 57.373,
-     "mmPerPixel": 0.064755,
+     "width_mm": 463.164,
+     "height_mm": 245.286,
+     "mmPerPixel": 0.276847,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 28129,
-   "te": 28129
+   "t": 32379,
+   "te": 32380
   },
   {
    "step": 2,
@@ -227,8 +227,8 @@
     "name": "base"
    },
    "ok": true,
-   "ti": 28129,
-   "shot": "/root/live-scratch/uipshots/sec386-ok-base.png",
+   "ti": 32380,
+   "shot": "/root/live2-scratch/l24/ev/shots/sec386-ok-base.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -307,24 +307,24 @@
       0.866025
      ],
      "target_mm": [
-      36.83,
-      25.49,
-      6.34
+      2.031,
+      0.812,
+      -0.541
      ],
      "eye_mm": [
-      63.812,
-      -21.243,
-      37.495
+      70.758,
+      -118.227,
+      78.818
      ],
-     "width_mm": 108.335,
-     "height_mm": 57.373,
-     "mmPerPixel": 0.064755,
+     "width_mm": 463.164,
+     "height_mm": 245.286,
+     "mmPerPixel": 0.276847,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 30143,
-   "te": 30143
+   "t": 34570,
+   "te": 34570
   },
   {
    "step": 3,
@@ -339,20 +339,20 @@
     }
    },
    "ok": true,
-   "ti": 30143,
-   "tmove": 30192,
-   "moves": 1,
+   "ti": 34570,
+   "tmove": 34633,
+   "moves": 2,
    "hover": [
     "JKK"
    ],
-   "tdown": 31508,
+   "tdown": 37173,
    "at": [
-    1407,
-    702
+    1312,
+    533
    ],
    "atExact": [
-    1406.501426495966,
-    701.690117792916
+    1311.712629276671,
+    533.0316725877742
    ],
    "state": {
     "focus": {
@@ -364,39 +364,39 @@
     "list": {
      "kind": "context-menu",
      "rows": [
-      "Edit Extrude 2\u2026",
-      "Edit Sketch 2\u2026",
+      "Edit Extrude 2…",
+      "Edit Sketch 2…",
       "Show dimensions",
-      "Show dependencies of Extrude 2\u2026",
-      "New sketch\u2026",
-      "Offset plane\u2026",
-      "Extrude\u2026",
-      "Revolve\u2026",
+      "Show dependencies of Extrude 2…",
+      "New sketch…",
+      "Offset plane…",
+      "Extrude…",
+      "Revolve…",
       "Hide Part 2",
       "Hide other parts",
       "Hide all parts",
-      "Curve/surface analysis\u2026",
-      "Isolate\u2026",
-      "Make transparent\u2026",
-      "Section view\u2026",
+      "Curve/surface analysis…",
+      "Isolate…",
+      "Make transparent…",
+      "Section view…",
       "Copy Part 2",
-      "Create Drawing of Part 2\u2026",
-      "Export as DXF/DWG\u2026",
-      "Export\u2026",
-      "Where used for Part 2\u2026",
+      "Create Drawing of Part 2…",
+      "Export as DXF/DWG…",
+      "Export…",
+      "Where used for Part 2…",
       "Select",
-      "Select other\u2026",
+      "Select other…",
       "Add comment",
       "Zoom to fit",
       "Zoom to selection",
       "View normal to",
-      "Delete Part 2\u2026",
+      "Delete Part 2…",
       "Delete Extrude 2",
-      "Assign material for Part 2\u2026",
-      "Edit appearance for Part 2\u2026",
-      "Add appearance to face\u2026"
+      "Assign material for Part 2…",
+      "Edit appearance for Part 2…",
+      "Add appearance to face…"
      ],
-     "highlighted": 30,
+     "highlighted": 23,
      "disabled": []
     },
     "selection": {
@@ -469,24 +469,25 @@
       0.866025
      ],
      "target_mm": [
-      36.83,
-      25.49,
-      6.34
+      2.031,
+      0.812,
+      -0.541
      ],
      "eye_mm": [
-      63.812,
-      -21.243,
-      37.495
+      70.758,
+      -118.227,
+      78.818
      ],
-     "width_mm": 108.335,
-     "height_mm": 57.373,
-     "mmPerPixel": 0.064755,
+     "width_mm": 463.164,
+     "height_mm": 245.286,
+     "mmPerPixel": 0.276847,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 33604,
-   "te": 33604
+   "t": 39530,
+   "te": 39530,
+   "shot": "sec386-ok-s03.png"
   },
   {
    "step": 4,
@@ -496,7 +497,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 33604,
+   "ti": 39914,
    "state": {
     "focus": {
      "kind": "none"
@@ -507,39 +508,39 @@
     "list": {
      "kind": "context-menu",
      "rows": [
-      "Edit Extrude 2\u2026",
-      "Edit Sketch 2\u2026",
+      "Edit Extrude 2…",
+      "Edit Sketch 2…",
       "Show dimensions",
-      "Show dependencies of Extrude 2\u2026",
-      "New sketch\u2026",
-      "Offset plane\u2026",
-      "Extrude\u2026",
-      "Revolve\u2026",
+      "Show dependencies of Extrude 2…",
+      "New sketch…",
+      "Offset plane…",
+      "Extrude…",
+      "Revolve…",
       "Hide Part 2",
       "Hide other parts",
       "Hide all parts",
-      "Curve/surface analysis\u2026",
-      "Isolate\u2026",
-      "Make transparent\u2026",
-      "Section view\u2026",
+      "Curve/surface analysis…",
+      "Isolate…",
+      "Make transparent…",
+      "Section view…",
       "Copy Part 2",
-      "Create Drawing of Part 2\u2026",
-      "Export as DXF/DWG\u2026",
-      "Export\u2026",
-      "Where used for Part 2\u2026",
+      "Create Drawing of Part 2…",
+      "Export as DXF/DWG…",
+      "Export…",
+      "Where used for Part 2…",
       "Select",
-      "Select other\u2026",
+      "Select other…",
       "Add comment",
       "Zoom to fit",
       "Zoom to selection",
       "View normal to",
-      "Delete Part 2\u2026",
+      "Delete Part 2…",
       "Delete Extrude 2",
-      "Assign material for Part 2\u2026",
-      "Edit appearance for Part 2\u2026",
-      "Add appearance to face\u2026"
+      "Assign material for Part 2…",
+      "Edit appearance for Part 2…",
+      "Add appearance to face…"
      ],
-     "highlighted": 30,
+     "highlighted": 23,
      "disabled": []
     },
     "selection": {
@@ -612,70 +613,24 @@
       0.866025
      ],
      "target_mm": [
-      36.83,
-      25.49,
-      6.34
+      2.031,
+      0.812,
+      -0.541
      ],
      "eye_mm": [
-      63.812,
-      -21.243,
-      37.495
+      70.758,
+      -118.227,
+      78.818
      ],
-     "width_mm": 108.335,
-     "height_mm": 57.373,
-     "mmPerPixel": 0.064755,
+     "width_mm": 463.164,
+     "height_mm": 245.286,
+     "mmPerPixel": 0.276847,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 36630,
-   "te": 36630,
-   "liveRead": [
-    {
-     "read": "menu2",
-     "result": {
-      "cls": "context-menu-list contextmenu-list list-has-icons context-menu-root",
-      "rect": [
-       1406,
-       33,
-       226,
-       672
-      ],
-      "items": [
-       "Edit Extrude 2\u2026",
-       "Edit Sketch 2\u2026",
-       "Show dimensions",
-       "Show dependencies of Extrude 2\u2026",
-       "New sketch\u2026",
-       "Offset plane\u2026",
-       "Extrude\u2026",
-       "Revolve\u2026",
-       "Hide Part 2",
-       "Hide other parts",
-       "Hide all parts",
-       "Isolate\u2026",
-       "Make transparent\u2026",
-       "Section view\u2026",
-       "Copy Part 2",
-       "Create Drawing of Part 2\u2026",
-       "Export as DXF/DWG\u2026",
-       "Export\u2026",
-       "Where used for Part 2\u2026",
-       "Select",
-       "Select other\u2026",
-       "Add comment",
-       "Zoom to fit",
-       "Zoom to selection",
-       "View normal to",
-       "Delete Part 2\u2026",
-       "Delete Extrude 2",
-       "Assign material for Part 2\u2026",
-       "Edit appearance for Part 2\u2026",
-       "Add appearance to face\u2026"
-      ]
-     }
-    }
-   ]
+   "t": 42975,
+   "te": 42975
   },
   {
    "step": 5,
@@ -684,8 +639,8 @@
     "name": "menu"
    },
    "ok": true,
-   "ti": 38476,
-   "shot": "/root/live-scratch/uipshots/sec386-ok-menu.png",
+   "ti": 42975,
+   "shot": "/root/live2-scratch/l24/ev/shots/sec386-ok-menu.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -696,39 +651,39 @@
     "list": {
      "kind": "context-menu",
      "rows": [
-      "Edit Extrude 2\u2026",
-      "Edit Sketch 2\u2026",
+      "Edit Extrude 2…",
+      "Edit Sketch 2…",
       "Show dimensions",
-      "Show dependencies of Extrude 2\u2026",
-      "New sketch\u2026",
-      "Offset plane\u2026",
-      "Extrude\u2026",
-      "Revolve\u2026",
+      "Show dependencies of Extrude 2…",
+      "New sketch…",
+      "Offset plane…",
+      "Extrude…",
+      "Revolve…",
       "Hide Part 2",
       "Hide other parts",
       "Hide all parts",
-      "Curve/surface analysis\u2026",
-      "Isolate\u2026",
-      "Make transparent\u2026",
-      "Section view\u2026",
+      "Curve/surface analysis…",
+      "Isolate…",
+      "Make transparent…",
+      "Section view…",
       "Copy Part 2",
-      "Create Drawing of Part 2\u2026",
-      "Export as DXF/DWG\u2026",
-      "Export\u2026",
-      "Where used for Part 2\u2026",
+      "Create Drawing of Part 2…",
+      "Export as DXF/DWG…",
+      "Export…",
+      "Where used for Part 2…",
       "Select",
-      "Select other\u2026",
+      "Select other…",
       "Add comment",
       "Zoom to fit",
       "Zoom to selection",
       "View normal to",
-      "Delete Part 2\u2026",
+      "Delete Part 2…",
       "Delete Extrude 2",
-      "Assign material for Part 2\u2026",
-      "Edit appearance for Part 2\u2026",
-      "Add appearance to face\u2026"
+      "Assign material for Part 2…",
+      "Edit appearance for Part 2…",
+      "Add appearance to face…"
      ],
-     "highlighted": 30,
+     "highlighted": 23,
      "disabled": []
     },
     "selection": {
@@ -801,45 +756,45 @@
       0.866025
      ],
      "target_mm": [
-      36.83,
-      25.49,
-      6.34
+      2.031,
+      0.812,
+      -0.541
      ],
      "eye_mm": [
-      63.812,
-      -21.243,
-      37.495
+      70.758,
+      -118.227,
+      78.818
      ],
-     "width_mm": 108.335,
-     "height_mm": 57.373,
-     "mmPerPixel": 0.064755,
+     "width_mm": 463.164,
+     "height_mm": 245.286,
+     "mmPerPixel": 0.276847,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 40522,
-   "te": 40522
+   "t": 45094,
+   "te": 45094
   },
   {
    "step": 6,
    "do": {
     "do": "click",
     "on": {
-     "menu": "Section view\u2026"
+     "menu": "Section view…"
     }
    },
    "ok": true,
-   "ti": 40522,
-   "tmove": 40580,
-   "moves": 2,
-   "tdown": 41661,
+   "ti": 45094,
+   "tmove": 45176,
+   "moves": 3,
+   "tdown": 47007,
    "at": [
-    1519,
-    333
+    1424,
+    324
    ],
    "atExact": [
-    1519,
-    333
+    1424,
+    324
    ],
    "state": {
     "focus": {
@@ -853,11 +808,11 @@
      "kind": "feature",
      "tabs": [
       {
-       "label": "Exclude",
+       "label": "Standard",
        "selected": true
       },
       {
-       "label": "Include",
+       "label": "Intersection",
        "selected": false
       }
      ],
@@ -869,6 +824,12 @@
         "Section plane 1 (Top)"
        ],
        "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
        "state": "ok"
       },
       {
@@ -889,11 +850,11 @@
       "kind": "feature",
       "tabs": [
        {
-        "label": "Exclude",
+        "label": "Standard",
         "selected": true
        },
        {
-        "label": "Include",
+        "label": "Intersection",
         "selected": false
        }
       ],
@@ -905,6 +866,12 @@
          "Section plane 1 (Top)"
         ],
         "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
         "state": "ok"
        },
        {
@@ -991,24 +958,25 @@
       0.866025
      ],
      "target_mm": [
-      36.83,
-      25.49,
-      6.34
+      2.031,
+      0.812,
+      -0.541
      ],
      "eye_mm": [
-      63.812,
-      -21.243,
-      37.495
+      70.758,
+      -118.227,
+      78.818
      ],
-     "width_mm": 108.335,
-     "height_mm": 57.373,
-     "mmPerPixel": 0.064755,
+     "width_mm": 463.164,
+     "height_mm": 245.286,
+     "mmPerPixel": 0.276847,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 43758,
-   "te": 43758
+   "t": 49125,
+   "te": 49125,
+   "shot": "sec386-ok-s06.png"
   },
   {
    "step": 7,
@@ -1018,7 +986,7 @@
     "ms": 2500
    },
    "ok": true,
-   "ti": 43758,
+   "ti": 49390,
    "state": {
     "focus": {
      "kind": "field",
@@ -1031,11 +999,11 @@
      "kind": "feature",
      "tabs": [
       {
-       "label": "Exclude",
+       "label": "Standard",
        "selected": true
       },
       {
-       "label": "Include",
+       "label": "Intersection",
        "selected": false
       }
      ],
@@ -1047,6 +1015,12 @@
         "Section plane 1 (Top)"
        ],
        "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
        "state": "ok"
       },
       {
@@ -1067,11 +1041,11 @@
       "kind": "feature",
       "tabs": [
        {
-        "label": "Exclude",
+        "label": "Standard",
         "selected": true
        },
        {
-        "label": "Include",
+        "label": "Intersection",
         "selected": false
        }
       ],
@@ -1083,6 +1057,12 @@
          "Section plane 1 (Top)"
         ],
         "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
         "state": "ok"
        },
        {
@@ -1169,24 +1149,24 @@
       0.866025
      ],
      "target_mm": [
-      36.83,
-      25.49,
-      6.34
+      2.031,
+      0.812,
+      -0.541
      ],
      "eye_mm": [
-      63.812,
-      -21.243,
-      37.495
+      70.758,
+      -118.227,
+      78.818
      ],
-     "width_mm": 108.335,
-     "height_mm": 57.373,
-     "mmPerPixel": 0.064755,
+     "width_mm": 463.164,
+     "height_mm": 245.286,
+     "mmPerPixel": 0.276847,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 48116,
-   "te": 48116
+   "t": 53839,
+   "te": 53840
   },
   {
    "step": 8,
@@ -1196,7 +1176,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 48116,
+   "ti": 53840,
    "state": {
     "focus": {
      "kind": "field",
@@ -1209,11 +1189,11 @@
      "kind": "feature",
      "tabs": [
       {
-       "label": "Exclude",
+       "label": "Standard",
        "selected": true
       },
       {
-       "label": "Include",
+       "label": "Intersection",
        "selected": false
       }
      ],
@@ -1225,6 +1205,12 @@
         "Section plane 1 (Top)"
        ],
        "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
        "state": "ok"
       },
       {
@@ -1245,11 +1231,11 @@
       "kind": "feature",
       "tabs": [
        {
-        "label": "Exclude",
+        "label": "Standard",
         "selected": true
        },
        {
-        "label": "Include",
+        "label": "Intersection",
         "selected": false
        }
       ],
@@ -1261,6 +1247,12 @@
          "Section plane 1 (Top)"
         ],
         "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
         "state": "ok"
        },
        {
@@ -1347,114 +1339,24 @@
       0.866025
      ],
      "target_mm": [
-      36.83,
-      25.49,
-      6.34
+      2.031,
+      0.812,
+      -0.541
      ],
      "eye_mm": [
-      63.812,
-      -21.243,
-      37.495
+      70.758,
+      -118.227,
+      78.818
      ],
-     "width_mm": 108.335,
-     "height_mm": 57.373,
-     "mmPerPixel": 0.064755,
+     "width_mm": 463.164,
+     "height_mm": 245.286,
+     "mmPerPixel": 0.276847,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 50846,
-   "te": 50846,
-   "liveRead": [
-    {
-     "read": "lrows",
-     "result": {
-      "rows": [
-       {
-        "t": "Default geometry",
-        "cls": "ns-default-feature",
-        "y": 144,
-        "icons": []
-       },
-       {
-        "t": "Origin",
-        "cls": "ns-default-feature",
-        "y": 170,
-        "icons": []
-       },
-       {
-        "t": "Top",
-        "cls": "ns-default-feature ns-list-item-hidden",
-        "y": 196,
-        "icons": []
-       },
-       {
-        "t": "Front",
-        "cls": "ns-default-feature ns-list-item-hidden",
-        "y": 222,
-        "icons": []
-       },
-       {
-        "t": "Right",
-        "cls": "ns-default-feature ns-list-item-hidden",
-        "y": 248,
-        "icons": []
-       },
-       {
-        "t": "Sketch 1",
-        "cls": "ns-user-feature ns-list-item-hidden",
-        "y": 274,
-        "icons": []
-       },
-       {
-        "t": "Extrude 1",
-        "cls": "ns-user-feature",
-        "y": 300,
-        "icons": []
-       },
-       {
-        "t": "Sketch 2",
-        "cls": "ns-user-feature ns-list-item-hidden",
-        "y": 326,
-        "icons": []
-       },
-       {
-        "t": "Extrude 2",
-        "cls": "ns-user-feature",
-        "y": 352,
-        "icons": []
-       },
-       {
-        "t": "",
-        "cls": "ns-user-feature not-computed ns-rollbackbar-holder",
-        "y": 378,
-        "icons": []
-       },
-       {
-        "t": "Parts (2)",
-        "cls": "ns-list-item-not-selectable os-parts-headi",
-        "y": 652,
-        "icons": []
-       },
-       {
-        "t": "Part 1",
-        "cls": "",
-        "y": 678,
-        "icons": []
-       },
-       {
-        "t": "Part 2",
-        "cls": "",
-        "y": 704,
-        "icons": []
-       }
-      ],
-      "headers": [
-       "Features (8)"
-      ]
-     }
-    }
-   ]
+   "t": 56627,
+   "te": 56627
   },
   {
    "step": 9,
@@ -1463,8 +1365,8 @@
     "name": "open"
    },
    "ok": true,
-   "ti": 52693,
-   "shot": "/root/live-scratch/uipshots/sec386-ok-open.png",
+   "ti": 56627,
+   "shot": "/root/live2-scratch/l24/ev/shots/sec386-ok-open.png",
    "state": {
     "focus": {
      "kind": "field",
@@ -1477,11 +1379,11 @@
      "kind": "feature",
      "tabs": [
       {
-       "label": "Exclude",
+       "label": "Standard",
        "selected": true
       },
       {
-       "label": "Include",
+       "label": "Intersection",
        "selected": false
       }
      ],
@@ -1493,6 +1395,12 @@
         "Section plane 1 (Top)"
        ],
        "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
        "state": "ok"
       },
       {
@@ -1513,11 +1421,11 @@
       "kind": "feature",
       "tabs": [
        {
-        "label": "Exclude",
+        "label": "Standard",
         "selected": true
        },
        {
-        "label": "Include",
+        "label": "Intersection",
         "selected": false
        }
       ],
@@ -1529,6 +1437,12 @@
          "Section plane 1 (Top)"
         ],
         "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
         "state": "ok"
        },
        {
@@ -1615,63 +1529,24 @@
       0.866025
      ],
      "target_mm": [
-      36.83,
-      25.49,
-      6.34
+      2.031,
+      0.812,
+      -0.541
      ],
      "eye_mm": [
-      63.812,
-      -21.243,
-      37.495
+      70.758,
+      -118.227,
+      78.818
      ],
-     "width_mm": 108.335,
-     "height_mm": 57.373,
-     "mmPerPixel": 0.064755,
+     "width_mm": 463.164,
+     "height_mm": 245.286,
+     "mmPerPixel": 0.276847,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 54722,
-   "te": 54722,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "sectionview-dialog ns-dialog feature-dialog-resize",
-       "text": "Section view | Exclude | Include | Section planes | Section plane 1 (Top) | \u00d7 | Items to exclude",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    }
-   ]
+   "t": 58786,
+   "te": 58786
   },
   {
    "step": 10,
@@ -1682,10 +1557,10 @@
     }
    },
    "ok": true,
-   "ti": 56527,
-   "tmove": 56565,
-   "moves": 1,
-   "tdown": 56853,
+   "ti": 58786,
+   "tmove": 58850,
+   "moves": 2,
+   "tdown": 60594,
    "at": [
     574,
     193
@@ -1772,24 +1647,25 @@
       0.866025
      ],
      "target_mm": [
-      36.83,
-      25.49,
-      6.34
+      2.031,
+      0.812,
+      -0.541
      ],
      "eye_mm": [
-      63.812,
-      -21.243,
-      37.495
+      70.758,
+      -118.227,
+      78.818
      ],
-     "width_mm": 108.335,
-     "height_mm": 57.373,
-     "mmPerPixel": 0.064755,
+     "width_mm": 463.164,
+     "height_mm": 245.286,
+     "mmPerPixel": 0.276847,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 58783,
-   "te": 58783
+   "t": 62606,
+   "te": 62606,
+   "shot": "sec386-ok-s10.png"
   },
   {
    "step": 11,
@@ -1799,7 +1675,7 @@
     "ms": 2000
    },
    "ok": true,
-   "ti": 58783,
+   "ti": 62854,
    "state": {
     "focus": {
      "kind": "none"
@@ -1878,24 +1754,24 @@
       0.866025
      ],
      "target_mm": [
-      36.83,
-      25.49,
-      6.34
+      2.031,
+      0.812,
+      -0.541
      ],
      "eye_mm": [
-      63.812,
-      -21.243,
-      37.495
+      70.758,
+      -118.227,
+      78.818
      ],
-     "width_mm": 108.335,
-     "height_mm": 57.373,
-     "mmPerPixel": 0.064755,
+     "width_mm": 463.164,
+     "height_mm": 245.286,
+     "mmPerPixel": 0.276847,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 62610,
-   "te": 62610
+   "t": 66677,
+   "te": 66677
   },
   {
    "step": 12,
@@ -1905,7 +1781,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 62610,
+   "ti": 66677,
    "state": {
     "focus": {
      "kind": "none"
@@ -1984,114 +1860,24 @@
       0.866025
      ],
      "target_mm": [
-      36.83,
-      25.49,
-      6.34
+      2.031,
+      0.812,
+      -0.541
      ],
      "eye_mm": [
-      63.812,
-      -21.243,
-      37.495
+      70.758,
+      -118.227,
+      78.818
      ],
-     "width_mm": 108.335,
-     "height_mm": 57.373,
-     "mmPerPixel": 0.064755,
+     "width_mm": 463.164,
+     "height_mm": 245.286,
+     "mmPerPixel": 0.276847,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 65332,
-   "te": 65332,
-   "liveRead": [
-    {
-     "read": "lrows",
-     "result": {
-      "rows": [
-       {
-        "t": "Default geometry",
-        "cls": "ns-default-feature",
-        "y": 144,
-        "icons": []
-       },
-       {
-        "t": "Origin",
-        "cls": "ns-default-feature",
-        "y": 170,
-        "icons": []
-       },
-       {
-        "t": "Top",
-        "cls": "ns-default-feature ns-list-item-hidden",
-        "y": 196,
-        "icons": []
-       },
-       {
-        "t": "Front",
-        "cls": "ns-default-feature ns-list-item-hidden",
-        "y": 222,
-        "icons": []
-       },
-       {
-        "t": "Right",
-        "cls": "ns-default-feature ns-list-item-hidden",
-        "y": 248,
-        "icons": []
-       },
-       {
-        "t": "Sketch 1",
-        "cls": "ns-user-feature ns-list-item-hidden",
-        "y": 274,
-        "icons": []
-       },
-       {
-        "t": "Extrude 1",
-        "cls": "ns-user-feature",
-        "y": 300,
-        "icons": []
-       },
-       {
-        "t": "Sketch 2",
-        "cls": "ns-user-feature ns-list-item-hidden",
-        "y": 326,
-        "icons": []
-       },
-       {
-        "t": "Extrude 2",
-        "cls": "ns-user-feature",
-        "y": 352,
-        "icons": []
-       },
-       {
-        "t": "",
-        "cls": "ns-user-feature not-computed ns-rollbackbar-holder",
-        "y": 378,
-        "icons": []
-       },
-       {
-        "t": "Parts (2)",
-        "cls": "ns-list-item-not-selectable os-parts-headi",
-        "y": 652,
-        "icons": []
-       },
-       {
-        "t": "Part 1",
-        "cls": "",
-        "y": 678,
-        "icons": []
-       },
-       {
-        "t": "Part 2",
-        "cls": "",
-        "y": 704,
-        "icons": []
-       }
-      ],
-      "headers": [
-       "Features (8)"
-      ]
-     }
-    }
-   ]
+   "t": 69489,
+   "te": 69489
   },
   {
    "step": 13,
@@ -2100,8 +1886,8 @@
     "name": "ok"
    },
    "ok": true,
-   "ti": 67201,
-   "shot": "/root/live-scratch/uipshots/sec386-ok-ok.png",
+   "ti": 69489,
+   "shot": "/root/live2-scratch/l24/ev/shots/sec386-ok-ok.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -2180,57 +1966,24 @@
       0.866025
      ],
      "target_mm": [
-      36.83,
-      25.49,
-      6.34
+      2.031,
+      0.812,
+      -0.541
      ],
      "eye_mm": [
-      63.812,
-      -21.243,
-      37.495
+      70.758,
+      -118.227,
+      78.818
      ],
-     "width_mm": 108.335,
-     "height_mm": 57.373,
-     "mmPerPixel": 0.064755,
+     "width_mm": 463.164,
+     "height_mm": 245.286,
+     "mmPerPixel": 0.276847,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 69257,
-   "te": 69257,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    }
-   ]
+   "t": 71561,
+   "te": 71561
   },
   {
    "step": 14,
@@ -2241,10 +1994,10 @@
     }
    },
    "ok": true,
-   "ti": 71118,
-   "tmove": 71159,
-   "moves": 1,
-   "tdown": 71446,
+   "ti": 71561,
+   "tmove": 71597,
+   "moves": 2,
+   "tdown": 73925,
    "at": [
     1560,
     960
@@ -2264,7 +2017,7 @@
      "kind": "context-menu",
      "rows": [
       "Show all",
-      "Edit section view\u2026",
+      "Edit section view…",
       "Turn off section view",
       "Select",
       "Zoom to fit",
@@ -2343,24 +2096,25 @@
       0.866025
      ],
      "target_mm": [
-      36.83,
-      25.49,
-      6.34
+      2.031,
+      0.812,
+      -0.541
      ],
      "eye_mm": [
-      63.812,
-      -21.243,
-      37.495
+      70.758,
+      -118.227,
+      78.818
      ],
-     "width_mm": 108.335,
-     "height_mm": 57.373,
-     "mmPerPixel": 0.064755,
+     "width_mm": 463.164,
+     "height_mm": 245.286,
+     "mmPerPixel": 0.276847,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 73465,
-   "te": 73465
+   "t": 75946,
+   "te": 75946,
+   "shot": "sec386-ok-s14.png"
   },
   {
    "step": 15,
@@ -2370,7 +2124,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 73465,
+   "ti": 76189,
    "state": {
     "focus": {
      "kind": "none"
@@ -2382,7 +2136,7 @@
      "kind": "context-menu",
      "rows": [
       "Show all",
-      "Edit section view\u2026",
+      "Edit section view…",
       "Turn off section view",
       "Select",
       "Zoom to fit",
@@ -2461,46 +2215,24 @@
       0.866025
      ],
      "target_mm": [
-      36.83,
-      25.49,
-      6.34
+      2.031,
+      0.812,
+      -0.541
      ],
      "eye_mm": [
-      63.812,
-      -21.243,
-      37.495
+      70.758,
+      -118.227,
+      78.818
      ],
-     "width_mm": 108.335,
-     "height_mm": 57.373,
-     "mmPerPixel": 0.064755,
+     "width_mm": 463.164,
+     "height_mm": 245.286,
+     "mmPerPixel": 0.276847,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 76534,
-   "te": 76534,
-   "liveRead": [
-    {
-     "read": "menu2",
-     "result": {
-      "cls": "context-menu-list contextmenu-list list-has-icons context-menu-root",
-      "rect": [
-       1560,
-       828,
-       156,
-       136
-      ],
-      "items": [
-       "Show all",
-       "Edit section view\u2026",
-       "Turn off section view",
-       "Select",
-       "Zoom to fit",
-       "Isometric"
-      ]
-     }
-    }
-   ]
+   "t": 79247,
+   "te": 79247
   },
   {
    "step": 16,
@@ -2509,8 +2241,8 @@
     "name": "menu"
    },
    "ok": true,
-   "ti": 78426,
-   "shot": "/root/live-scratch/uipshots/sec386-ok-menu.png",
+   "ti": 79247,
+   "shot": "/root/live2-scratch/l24/ev/shots/sec386-ok-menu.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -2522,7 +2254,7 @@
      "kind": "context-menu",
      "rows": [
       "Show all",
-      "Edit section view\u2026",
+      "Edit section view…",
       "Turn off section view",
       "Select",
       "Zoom to fit",
@@ -2601,24 +2333,24 @@
       0.866025
      ],
      "target_mm": [
-      36.83,
-      25.49,
-      6.34
+      2.031,
+      0.812,
+      -0.541
      ],
      "eye_mm": [
-      63.812,
-      -21.243,
-      37.495
+      70.758,
+      -118.227,
+      78.818
      ],
-     "width_mm": 108.335,
-     "height_mm": 57.373,
-     "mmPerPixel": 0.064755,
+     "width_mm": 463.164,
+     "height_mm": 245.286,
+     "mmPerPixel": 0.276847,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 80513,
-   "te": 80513
+   "t": 81307,
+   "te": 81307
   },
   {
    "step": 17,
@@ -2627,7 +2359,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 80513,
+   "ti": 81307,
    "pointer": {
     "at": [
      1560,
@@ -2636,7 +2368,7 @@
     "hover": [],
     "element": "ul.context-menu-list.contextmenu-list"
    },
-   "tdown": 80518,
+   "tdown": 81314,
    "state": {
     "focus": {
      "kind": "none"
@@ -2715,24 +2447,25 @@
       0.866025
      ],
      "target_mm": [
-      36.83,
-      25.49,
-      6.34
+      2.031,
+      0.812,
+      -0.541
      ],
      "eye_mm": [
-      63.812,
-      -21.243,
-      37.495
+      70.758,
+      -118.227,
+      78.818
      ],
-     "width_mm": 108.335,
-     "height_mm": 57.373,
-     "mmPerPixel": 0.064755,
+     "width_mm": 463.164,
+     "height_mm": 245.286,
+     "mmPerPixel": 0.276847,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 83951,
-   "te": 83951
+   "t": 84746,
+   "te": 84746,
+   "shot": "sec386-ok-s17.png"
   },
   {
    "step": 18,
@@ -2742,7 +2475,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 83951,
+   "ti": 85003,
    "state": {
     "focus": {
      "kind": "none"
@@ -2821,24 +2554,24 @@
       0.866025
      ],
      "target_mm": [
-      36.83,
-      25.49,
-      6.34
+      2.031,
+      0.812,
+      -0.541
      ],
      "eye_mm": [
-      63.812,
-      -21.243,
-      37.495
+      70.758,
+      -118.227,
+      78.818
      ],
-     "width_mm": 108.335,
-     "height_mm": 57.373,
-     "mmPerPixel": 0.064755,
+     "width_mm": 463.164,
+     "height_mm": 245.286,
+     "mmPerPixel": 0.276847,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 86667,
-   "te": 86667
+   "t": 87816,
+   "te": 87816
   },
   {
    "step": 19,
@@ -2848,7 +2581,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 86667,
+   "ti": 87816,
    "state": {
     "focus": {
      "kind": "none"
@@ -2927,114 +2660,24 @@
       0.866025
      ],
      "target_mm": [
-      36.83,
-      25.49,
-      6.34
+      2.031,
+      0.812,
+      -0.541
      ],
      "eye_mm": [
-      63.812,
-      -21.243,
-      37.495
+      70.758,
+      -118.227,
+      78.818
      ],
-     "width_mm": 108.335,
-     "height_mm": 57.373,
-     "mmPerPixel": 0.064755,
+     "width_mm": 463.164,
+     "height_mm": 245.286,
+     "mmPerPixel": 0.276847,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 89455,
-   "te": 89455,
-   "liveRead": [
-    {
-     "read": "lrows",
-     "result": {
-      "rows": [
-       {
-        "t": "Default geometry",
-        "cls": "ns-default-feature",
-        "y": 144,
-        "icons": []
-       },
-       {
-        "t": "Origin",
-        "cls": "ns-default-feature",
-        "y": 170,
-        "icons": []
-       },
-       {
-        "t": "Top",
-        "cls": "ns-default-feature ns-list-item-hidden",
-        "y": 196,
-        "icons": []
-       },
-       {
-        "t": "Front",
-        "cls": "ns-default-feature ns-list-item-hidden",
-        "y": 222,
-        "icons": []
-       },
-       {
-        "t": "Right",
-        "cls": "ns-default-feature ns-list-item-hidden",
-        "y": 248,
-        "icons": []
-       },
-       {
-        "t": "Sketch 1",
-        "cls": "ns-user-feature ns-list-item-hidden",
-        "y": 274,
-        "icons": []
-       },
-       {
-        "t": "Extrude 1",
-        "cls": "ns-user-feature",
-        "y": 300,
-        "icons": []
-       },
-       {
-        "t": "Sketch 2",
-        "cls": "ns-user-feature ns-list-item-hidden",
-        "y": 326,
-        "icons": []
-       },
-       {
-        "t": "Extrude 2",
-        "cls": "ns-user-feature",
-        "y": 352,
-        "icons": []
-       },
-       {
-        "t": "",
-        "cls": "ns-user-feature not-computed ns-rollbackbar-holder",
-        "y": 378,
-        "icons": []
-       },
-       {
-        "t": "Parts (2)",
-        "cls": "ns-list-item-not-selectable os-parts-headi",
-        "y": 652,
-        "icons": []
-       },
-       {
-        "t": "Part 1",
-        "cls": "",
-        "y": 678,
-        "icons": []
-       },
-       {
-        "t": "Part 2",
-        "cls": "",
-        "y": 704,
-        "icons": []
-       }
-      ],
-      "headers": [
-       "Features (8)"
-      ]
-     }
-    }
-   ]
+   "t": 90663,
+   "te": 90663
   },
   {
    "step": 20,
@@ -3043,8 +2686,8 @@
     "name": "esc"
    },
    "ok": true,
-   "ti": 91347,
-   "shot": "/root/live-scratch/uipshots/sec386-ok-esc.png",
+   "ti": 90663,
+   "shot": "/root/live2-scratch/l24/ev/shots/sec386-ok-esc.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -3123,66 +2766,25 @@
       0.866025
      ],
      "target_mm": [
-      36.83,
-      25.49,
-      6.34
+      2.031,
+      0.812,
+      -0.541
      ],
      "eye_mm": [
-      63.812,
-      -21.243,
-      37.495
+      70.758,
+      -118.227,
+      78.818
      ],
-     "width_mm": 108.335,
-     "height_mm": 57.373,
-     "mmPerPixel": 0.064755,
+     "width_mm": 463.164,
+     "height_mm": 245.286,
+     "mmPerPixel": 0.276847,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 93459,
-   "te": 93460,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    }
-   ]
+   "t": 92815,
+   "te": 92815
   }
  ],
- "t0_epoch_ms": 1796550919007,
- "patched": [
-  {
-   "at": "2026-12-12",
-   "by": "psui (lead 12-12)",
-   "what": "'Curve/surface analysis\u2026' inserted before 'Isolate\u2026' in a planar face's context menu",
-   "why": "live's runtime of 12-11 offers it on planar faces (live2 PLANAR-ANALYSIS 12-12: a fresh block's top and front faces; sec386-add-plane, fields-exp377-face-dxf-3); this take is older, otherwise unchanged; no retake (lead)"
-  }
- ]
+ "t0_epoch_ms": 1797080971929
 }

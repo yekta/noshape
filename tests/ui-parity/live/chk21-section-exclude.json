@@ -1,23 +1,23 @@
 {
  "scenario": "chk21-section-exclude",
- "recorded": "2026-11-29T12:31:03.475Z",
+ "recorded": "2026-12-12T12:53:20.125Z",
  "app": {
   "name": "live",
-  "version": "web runtime 0adacf98979b8345c542",
+  "version": "web runtime 4c2d0459d25659e861f8",
   "platform": "linux (Chrome over CDP, software GL)",
   "viewport": [
    1919,
    992
   ],
-  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-11-29.1"
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-08.10"
  },
  "live": {
-  "document": "644517511b64134f38edd2ae",
-  "workspace": "b3f761018dee07404eee9fb0",
-  "element": "597f60cf3174562e86b8aed4",
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "96663039d748842f7c25efc6",
+  "element": "24e0e14b2346b7825dea0dc6",
   "start": "overlap",
-  "startElement": "29a3da3e4876644e12ad56c9",
-  "runner": "live2 .nstate-uip-2.json"
+  "startElement": "ddefe44746389d676d4ff3df",
+  "runner": "live2 .nstate-uip-4.json"
  },
  "start": {
   "focus": {
@@ -122,7 +122,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 32759,
+   "ti": 30958,
    "state": {
     "focus": {
      "kind": "none"
@@ -217,8 +217,8 @@
     },
     "measure": null
    },
-   "t": 36152,
-   "te": 36152
+   "t": 34335,
+   "te": 34335
   },
   {
    "step": 2,
@@ -229,13 +229,17 @@
     }
    },
    "ok": true,
-   "ti": 36153,
+   "ti": 34335,
    "via": "view-cube menu",
-   "tdown": 36252,
-   "tmove": 37539,
-   "moves": 1,
+   "tdown": 34432,
+   "tmove": 34432,
+   "moves": 3,
    "at": [
     1793,
+    596
+   ],
+   "atExact": [
+    1792.765625,
     596
    ],
    "state": {
@@ -250,11 +254,11 @@
      "kind": "feature",
      "tabs": [
       {
-       "label": "Exclude",
+       "label": "Standard",
        "selected": true
       },
       {
-       "label": "Include",
+       "label": "Intersection",
        "selected": false
       }
      ],
@@ -264,6 +268,12 @@
        "kind": "query",
        "items": [],
        "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
        "state": "ok"
       },
       {
@@ -284,11 +294,11 @@
       "kind": "feature",
       "tabs": [
        {
-        "label": "Exclude",
+        "label": "Standard",
         "selected": true
        },
        {
-        "label": "Include",
+        "label": "Intersection",
         "selected": false
        }
       ],
@@ -298,6 +308,12 @@
         "kind": "query",
         "items": [],
         "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
         "state": "ok"
        },
        {
@@ -368,7 +384,7 @@
      "undo": false,
      "redo": false
     },
-    "message": "Select a plane, planar face, cylinder, cone, or mate connector. \u00d7 Close",
+    "message": "Select a plane, planar face, cylinder, cone, or mate connector. × Close",
     "tooltip": null,
     "sketch": null,
     "drawing": null,
@@ -400,8 +416,9 @@
     },
     "measure": null
    },
-   "t": 40000,
-   "te": 40000
+   "t": 41219,
+   "te": 41219,
+   "shot": "chk21-section-exclude-s02.png"
   },
   {
    "step": 3,
@@ -411,7 +428,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 40001,
+   "ti": 41571,
    "state": {
     "focus": {
      "kind": "field",
@@ -424,11 +441,11 @@
      "kind": "feature",
      "tabs": [
       {
-       "label": "Exclude",
+       "label": "Standard",
        "selected": true
       },
       {
-       "label": "Include",
+       "label": "Intersection",
        "selected": false
       }
      ],
@@ -438,6 +455,12 @@
        "kind": "query",
        "items": [],
        "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
        "state": "ok"
       },
       {
@@ -458,11 +481,11 @@
       "kind": "feature",
       "tabs": [
        {
-        "label": "Exclude",
+        "label": "Standard",
         "selected": true
        },
        {
-        "label": "Include",
+        "label": "Intersection",
         "selected": false
        }
       ],
@@ -472,6 +495,12 @@
         "kind": "query",
         "items": [],
         "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
         "state": "ok"
        },
        {
@@ -574,8 +603,8 @@
     },
     "measure": null
    },
-   "t": 43120,
-   "te": 43120
+   "t": 45711,
+   "te": 45711
   },
   {
    "step": 4,
@@ -590,16 +619,20 @@
     }
    },
    "ok": true,
-   "ti": 43120,
-   "tmove": 43178,
-   "moves": 1,
+   "ti": 45711,
+   "tmove": 45791,
+   "moves": 2,
    "hover": [
     "JHK"
    ],
-   "tdown": 44620,
+   "tdown": 48207,
    "at": [
     1141,
     473
+   ],
+   "atExact": [
+    1141.1866387526932,
+    473.0412245906082
    ],
    "state": {
     "focus": {
@@ -611,11 +644,11 @@
      "kind": "feature",
      "tabs": [
       {
-       "label": "Exclude",
+       "label": "Standard",
        "selected": true
       },
       {
-       "label": "Include",
+       "label": "Intersection",
        "selected": false
       }
      ],
@@ -627,6 +660,12 @@
         "Section plane 1 (Top)"
        ],
        "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
        "state": "ok"
       },
       {
@@ -647,11 +686,11 @@
       "kind": "feature",
       "tabs": [
        {
-        "label": "Exclude",
+        "label": "Standard",
         "selected": true
        },
        {
-        "label": "Include",
+        "label": "Intersection",
         "selected": false
        }
       ],
@@ -663,6 +702,12 @@
          "Section plane 1 (Top)"
         ],
         "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
         "state": "ok"
        },
        {
@@ -765,8 +810,9 @@
     },
     "measure": null
    },
-   "t": 46870,
-   "te": 46870
+   "t": 50481,
+   "te": 50481,
+   "shot": "chk21-section-exclude-s04.png"
   },
   {
    "step": 5,
@@ -775,7 +821,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 46870,
+   "ti": 50830,
    "state": {
     "focus": {
      "kind": "none"
@@ -786,11 +832,11 @@
      "kind": "feature",
      "tabs": [
       {
-       "label": "Exclude",
+       "label": "Standard",
        "selected": true
       },
       {
-       "label": "Include",
+       "label": "Intersection",
        "selected": false
       }
      ],
@@ -802,6 +848,12 @@
         "Section plane 1 (Top)"
        ],
        "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
        "state": "ok"
       },
       {
@@ -822,11 +874,11 @@
       "kind": "feature",
       "tabs": [
        {
-        "label": "Exclude",
+        "label": "Standard",
         "selected": true
        },
        {
-        "label": "Include",
+        "label": "Intersection",
         "selected": false
        }
       ],
@@ -838,6 +890,12 @@
          "Section plane 1 (Top)"
         ],
         "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
         "state": "ok"
        },
        {
@@ -940,8 +998,8 @@
     },
     "measure": null
    },
-   "t": 51312,
-   "te": 51312
+   "t": 55418,
+   "te": 55418
   },
   {
    "step": 6,
@@ -951,7 +1009,7 @@
     "ms": 1000
    },
    "ok": true,
-   "ti": 51312,
+   "ti": 55418,
    "state": {
     "focus": {
      "kind": "none"
@@ -962,11 +1020,11 @@
      "kind": "feature",
      "tabs": [
       {
-       "label": "Exclude",
+       "label": "Standard",
        "selected": true
       },
       {
-       "label": "Include",
+       "label": "Intersection",
        "selected": false
       }
      ],
@@ -978,6 +1036,12 @@
         "Section plane 1 (Top)"
        ],
        "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
        "state": "ok"
       },
       {
@@ -998,11 +1062,11 @@
       "kind": "feature",
       "tabs": [
        {
-        "label": "Exclude",
+        "label": "Standard",
         "selected": true
        },
        {
-        "label": "Include",
+        "label": "Intersection",
         "selected": false
        }
       ],
@@ -1014,6 +1078,12 @@
          "Section plane 1 (Top)"
         ],
         "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
         "state": "ok"
        },
        {
@@ -1116,29 +1186,35 @@
     },
     "measure": null
    },
-   "t": 54219,
-   "te": 54219
+   "t": 58322,
+   "te": 58322
   },
   {
    "step": 7,
    "do": {
     "do": "click",
     "on": {
-     "tab": "Exclude"
+     "field": "Items to exclude"
     }
    },
    "ok": true,
-   "ti": 54219,
-   "tmove": 54277,
-   "moves": 1,
-   "tdown": 54880,
+   "ti": 58322,
+   "tmove": 58346,
+   "moves": 2,
+   "tdown": 61330,
    "at": [
-    452,
-    221
+    506,
+    334
+   ],
+   "atExact": [
+    506,
+    334.4921875
    ],
    "state": {
     "focus": {
-     "kind": "none"
+     "kind": "field",
+     "tag": "div",
+     "label": "Items to exclude"
     },
     "dialog": {
      "title": "Section view",
@@ -1146,11 +1222,11 @@
      "kind": "feature",
      "tabs": [
       {
-       "label": "Exclude",
+       "label": "Standard",
        "selected": true
       },
       {
-       "label": "Include",
+       "label": "Intersection",
        "selected": false
       }
      ],
@@ -1161,14 +1237,20 @@
        "items": [
         "Section plane 1 (Top)"
        ],
-       "active": true,
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
        "state": "ok"
       },
       {
        "label": "Items to exclude",
        "kind": "query",
        "items": [],
-       "active": false,
+       "active": true,
        "state": "ok"
       }
      ],
@@ -1182,11 +1264,11 @@
       "kind": "feature",
       "tabs": [
        {
-        "label": "Exclude",
+        "label": "Standard",
         "selected": true
        },
        {
-        "label": "Include",
+        "label": "Intersection",
         "selected": false
        }
       ],
@@ -1197,14 +1279,20 @@
         "items": [
          "Section plane 1 (Top)"
         ],
-        "active": true,
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
         "state": "ok"
        },
        {
         "label": "Items to exclude",
         "kind": "query",
         "items": [],
-        "active": false,
+        "active": true,
         "state": "ok"
        }
       ],
@@ -1300,8 +1388,9 @@
     },
     "measure": null
    },
-   "t": 56820,
-   "te": 56820
+   "t": 63320,
+   "te": 63320,
+   "shot": "chk21-section-exclude-s07.png"
   },
   {
    "step": 8,
@@ -1311,10 +1400,12 @@
     "ms": 600
    },
    "ok": true,
-   "ti": 56820,
+   "ti": 63596,
    "state": {
     "focus": {
-     "kind": "none"
+     "kind": "field",
+     "tag": "div",
+     "label": "Items to exclude"
     },
     "dialog": {
      "title": "Section view",
@@ -1322,11 +1413,11 @@
      "kind": "feature",
      "tabs": [
       {
-       "label": "Exclude",
+       "label": "Standard",
        "selected": true
       },
       {
-       "label": "Include",
+       "label": "Intersection",
        "selected": false
       }
      ],
@@ -1337,14 +1428,20 @@
        "items": [
         "Section plane 1 (Top)"
        ],
-       "active": true,
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
        "state": "ok"
       },
       {
        "label": "Items to exclude",
        "kind": "query",
        "items": [],
-       "active": false,
+       "active": true,
        "state": "ok"
       }
      ],
@@ -1358,11 +1455,11 @@
       "kind": "feature",
       "tabs": [
        {
-        "label": "Exclude",
+        "label": "Standard",
         "selected": true
        },
        {
-        "label": "Include",
+        "label": "Intersection",
         "selected": false
        }
       ],
@@ -1373,14 +1470,20 @@
         "items": [
          "Section plane 1 (Top)"
         ],
-        "active": true,
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
         "state": "ok"
        },
        {
         "label": "Items to exclude",
         "kind": "query",
         "items": [],
-        "active": false,
+        "active": true,
         "state": "ok"
        }
       ],
@@ -1476,8 +1579,8 @@
     },
     "measure": null
    },
-   "t": 59291,
-   "te": 59291
+   "t": 66084,
+   "te": 66084
   },
   {
    "step": 9,
@@ -1488,17 +1591,23 @@
     }
    },
    "ok": true,
-   "ti": 59291,
-   "tmove": 59644,
-   "moves": 1,
-   "tdown": 60040,
+   "ti": 66084,
+   "tmove": 66474,
+   "moves": 2,
+   "tdown": 68008,
    "at": [
+    112,
+    716
+   ],
+   "atExact": [
     112,
     716
    ],
    "state": {
     "focus": {
-     "kind": "none"
+     "kind": "field",
+     "tag": "div",
+     "label": "Items to exclude"
     },
     "dialog": {
      "title": "Section view",
@@ -1506,11 +1615,11 @@
      "kind": "feature",
      "tabs": [
       {
-       "label": "Exclude",
+       "label": "Standard",
        "selected": true
       },
       {
-       "label": "Include",
+       "label": "Intersection",
        "selected": false
       }
      ],
@@ -1521,14 +1630,22 @@
        "items": [
         "Section plane 1 (Top)"
        ],
-       "active": true,
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
        "state": "ok"
       },
       {
        "label": "Items to exclude",
        "kind": "query",
-       "items": [],
-       "active": false,
+       "items": [
+        "Part 2"
+       ],
+       "active": true,
        "state": "ok"
       }
      ],
@@ -1542,11 +1659,11 @@
       "kind": "feature",
       "tabs": [
        {
-        "label": "Exclude",
+        "label": "Standard",
         "selected": true
        },
        {
-        "label": "Include",
+        "label": "Intersection",
         "selected": false
        }
       ],
@@ -1557,14 +1674,22 @@
         "items": [
          "Section plane 1 (Top)"
         ],
-        "active": true,
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
         "state": "ok"
        },
        {
         "label": "Items to exclude",
         "kind": "query",
-        "items": [],
-        "active": false,
+        "items": [
+         "Part 2"
+        ],
+        "active": true,
         "state": "ok"
        }
       ],
@@ -1575,8 +1700,14 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 1,
+     "items": [
+      {
+       "kind": "BODY",
+       "owner": "Part 2",
+       "id": "JKD"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -1612,9 +1743,9 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       }
      ],
      "rollbackAfter": "Extrude 2"
@@ -1660,8 +1791,9 @@
     },
     "measure": null
    },
-   "t": 61954,
-   "te": 61954
+   "t": 70038,
+   "te": 70038,
+   "shot": "chk21-section-exclude-s09.png"
   },
   {
    "step": 10,
@@ -1670,10 +1802,12 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 61954,
+   "ti": 70334,
    "state": {
     "focus": {
-     "kind": "none"
+     "kind": "field",
+     "tag": "div",
+     "label": "Items to exclude"
     },
     "dialog": {
      "title": "Section view",
@@ -1681,11 +1815,11 @@
      "kind": "feature",
      "tabs": [
       {
-       "label": "Exclude",
+       "label": "Standard",
        "selected": true
       },
       {
-       "label": "Include",
+       "label": "Intersection",
        "selected": false
       }
      ],
@@ -1696,14 +1830,22 @@
        "items": [
         "Section plane 1 (Top)"
        ],
-       "active": true,
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
        "state": "ok"
       },
       {
        "label": "Items to exclude",
        "kind": "query",
-       "items": [],
-       "active": false,
+       "items": [
+        "Part 2"
+       ],
+       "active": true,
        "state": "ok"
       }
      ],
@@ -1717,11 +1859,11 @@
       "kind": "feature",
       "tabs": [
        {
-        "label": "Exclude",
+        "label": "Standard",
         "selected": true
        },
        {
-        "label": "Include",
+        "label": "Intersection",
         "selected": false
        }
       ],
@@ -1732,14 +1874,22 @@
         "items": [
          "Section plane 1 (Top)"
         ],
-        "active": true,
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
         "state": "ok"
        },
        {
         "label": "Items to exclude",
         "kind": "query",
-        "items": [],
-        "active": false,
+        "items": [
+         "Part 2"
+        ],
+        "active": true,
         "state": "ok"
        }
       ],
@@ -1750,8 +1900,14 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 1,
+     "items": [
+      {
+       "kind": "BODY",
+       "owner": "Part 2",
+       "id": "JKD"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -1787,9 +1943,9 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       }
      ],
      "rollbackAfter": "Extrude 2"
@@ -1835,8 +1991,8 @@
     },
     "measure": null
    },
-   "t": 66426,
-   "te": 66426
+   "t": 74861,
+   "te": 74861
   },
   {
    "step": 11,
@@ -1846,10 +2002,12 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 66426,
+   "ti": 74861,
    "state": {
     "focus": {
-     "kind": "none"
+     "kind": "field",
+     "tag": "div",
+     "label": "Items to exclude"
     },
     "dialog": {
      "title": "Section view",
@@ -1857,11 +2015,11 @@
      "kind": "feature",
      "tabs": [
       {
-       "label": "Exclude",
+       "label": "Standard",
        "selected": true
       },
       {
-       "label": "Include",
+       "label": "Intersection",
        "selected": false
       }
      ],
@@ -1872,14 +2030,22 @@
        "items": [
         "Section plane 1 (Top)"
        ],
-       "active": true,
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
        "state": "ok"
       },
       {
        "label": "Items to exclude",
        "kind": "query",
-       "items": [],
-       "active": false,
+       "items": [
+        "Part 2"
+       ],
+       "active": true,
        "state": "ok"
       }
      ],
@@ -1893,11 +2059,11 @@
       "kind": "feature",
       "tabs": [
        {
-        "label": "Exclude",
+        "label": "Standard",
         "selected": true
        },
        {
-        "label": "Include",
+        "label": "Intersection",
         "selected": false
        }
       ],
@@ -1908,14 +2074,22 @@
         "items": [
          "Section plane 1 (Top)"
         ],
-        "active": true,
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
         "state": "ok"
        },
        {
         "label": "Items to exclude",
         "kind": "query",
-        "items": [],
-        "active": false,
+        "items": [
+         "Part 2"
+        ],
+        "active": true,
         "state": "ok"
        }
       ],
@@ -1926,8 +2100,14 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 1,
+     "items": [
+      {
+       "kind": "BODY",
+       "owner": "Part 2",
+       "id": "JKD"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -1963,9 +2143,9 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       }
      ],
      "rollbackAfter": "Extrude 2"
@@ -2011,8 +2191,8 @@
     },
     "measure": null
    },
-   "t": 69802,
-   "te": 69802
+   "t": 78280,
+   "te": 78280
   },
   {
    "step": 12,
@@ -2021,11 +2201,13 @@
     "name": "excl"
    },
    "ok": true,
-   "ti": 69803,
-   "shot": "/root/live-scratch/uipshots/chk21-section-exclude-excl.png",
+   "ti": 78280,
+   "shot": "/root/live2-scratch/l24/ev/shots/chk21-section-exclude-excl.png",
    "state": {
     "focus": {
-     "kind": "none"
+     "kind": "field",
+     "tag": "div",
+     "label": "Items to exclude"
     },
     "dialog": {
      "title": "Section view",
@@ -2033,11 +2215,11 @@
      "kind": "feature",
      "tabs": [
       {
-       "label": "Exclude",
+       "label": "Standard",
        "selected": true
       },
       {
-       "label": "Include",
+       "label": "Intersection",
        "selected": false
       }
      ],
@@ -2048,14 +2230,22 @@
        "items": [
         "Section plane 1 (Top)"
        ],
-       "active": true,
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
        "state": "ok"
       },
       {
        "label": "Items to exclude",
        "kind": "query",
-       "items": [],
-       "active": false,
+       "items": [
+        "Part 2"
+       ],
+       "active": true,
        "state": "ok"
       }
      ],
@@ -2069,11 +2259,11 @@
       "kind": "feature",
       "tabs": [
        {
-        "label": "Exclude",
+        "label": "Standard",
         "selected": true
        },
        {
-        "label": "Include",
+        "label": "Intersection",
         "selected": false
        }
       ],
@@ -2084,14 +2274,22 @@
         "items": [
          "Section plane 1 (Top)"
         ],
-        "active": true,
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
         "state": "ok"
        },
        {
         "label": "Items to exclude",
         "kind": "query",
-        "items": [],
-        "active": false,
+        "items": [
+         "Part 2"
+        ],
+        "active": true,
         "state": "ok"
        }
       ],
@@ -2102,8 +2300,14 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 0,
-     "items": []
+     "count": 1,
+     "items": [
+      {
+       "kind": "BODY",
+       "owner": "Part 2",
+       "id": "JKD"
+      }
+     ]
     },
     "features": {
      "rows": [
@@ -2139,9 +2343,9 @@
        "state": "ok",
        "selected": false,
        "editing": false,
-       "related": false,
+       "related": true,
        "hidden": false,
-       "cls": ""
+       "cls": "related-highlight"
       }
      ],
      "rollbackAfter": "Extrude 2"
@@ -2187,47 +2391,8 @@
     },
     "measure": null
    },
-   "t": 71846,
-   "te": 71846,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "sectionview-dialog ns-dialog feature-dialog-resize",
-       "text": "Section view | Exclude | Include | Section planes | Section plane 1 (Top) | \u00d7 | Items to exclude",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    }
-   ]
+   "t": 80470,
+   "te": 80470
   },
   {
    "step": 13,
@@ -2236,16 +2401,18 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 73733,
+   "ti": 80470,
    "pointer": {
     "at": [
      112,
      716
     ],
-    "hover": [],
+    "hover": [
+     "JKD"
+    ],
     "element": "span.os-part-list-name.os-list-item-name"
    },
-   "tdown": 73741,
+   "tdown": 80479,
    "state": {
     "focus": {
      "kind": "none"
@@ -2340,8 +2507,9 @@
     },
     "measure": null
    },
-   "t": 77298,
-   "te": 77298
+   "t": 84151,
+   "te": 84151,
+   "shot": "chk21-section-exclude-s13.png"
   },
   {
    "step": 14,
@@ -2351,7 +2519,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 77298,
+   "ti": 84474,
    "state": {
     "focus": {
      "kind": "none"
@@ -2446,9 +2614,9 @@
     },
     "measure": null
    },
-   "t": 80400,
-   "te": 80400
+   "t": 87609,
+   "te": 87609
   }
  ],
- "t0_epoch_ms": 1795955436741
+ "t0_epoch_ms": 1797079969297
 }

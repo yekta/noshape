@@ -1,23 +1,23 @@
 {
  "scenario": "chk21-section-top",
- "recorded": "2026-11-29T12:49:41.378Z",
+ "recorded": "2026-12-12T12:55:17.561Z",
  "app": {
   "name": "live",
-  "version": "web runtime 0adacf98979b8345c542",
+  "version": "web runtime 4c2d0459d25659e861f8",
   "platform": "linux (Chrome over CDP, software GL)",
   "viewport": [
    1919,
    992
   ],
-  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-11-29.1"
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-08.10"
  },
  "live": {
-  "document": "060c0461ca301a2c112f155e",
-  "workspace": "96663039d748842f7c25efc6",
-  "element": "1218a62880f7ffafb51be52f",
+  "document": "644517511b64134f38edd2ae",
+  "workspace": "b3f761018dee07404eee9fb0",
+  "element": "3ec3345b19ac7efe2581923b",
   "start": "block",
-  "startElement": "d0643b8ab31b96fd21acb45e",
-  "runner": "live2 .nstate-uip-4.json"
+  "startElement": "40a0ffc6dd06ae7f02cd1191",
+  "runner": "live2 .nstate-uip-2.json"
  },
  "start": {
   "focus": {
@@ -87,7 +87,7 @@
     -116.913,
     77.942
    ],
-   "width_mm": 355.772,
+   "width_mm": 460.686,
    "height_mm": 243.974,
    "mmPerPixel": 0.275365,
    "orthographic": true
@@ -103,7 +103,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 23338,
+   "ti": 29826,
    "state": {
     "focus": {
      "kind": "none"
@@ -172,15 +172,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 460.686,
      "height_mm": 243.974,
      "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 26668,
-   "te": 26669
+   "t": 33233,
+   "te": 33234
   },
   {
    "step": 2,
@@ -191,13 +191,17 @@
     }
    },
    "ok": true,
-   "ti": 26669,
+   "ti": 33234,
    "via": "view-cube menu",
-   "tdown": 26740,
-   "tmove": 28018,
-   "moves": 1,
+   "tdown": 33336,
+   "tmove": 33336,
+   "moves": 3,
    "at": [
     1793,
+    596
+   ],
+   "atExact": [
+    1792.765625,
     596
    ],
    "state": {
@@ -212,11 +216,11 @@
      "kind": "feature",
      "tabs": [
       {
-       "label": "Exclude",
+       "label": "Standard",
        "selected": true
       },
       {
-       "label": "Include",
+       "label": "Intersection",
        "selected": false
       }
      ],
@@ -226,6 +230,12 @@
        "kind": "query",
        "items": [],
        "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
        "state": "ok"
       },
       {
@@ -246,11 +256,11 @@
       "kind": "feature",
       "tabs": [
        {
-        "label": "Exclude",
+        "label": "Standard",
         "selected": true
        },
        {
-        "label": "Include",
+        "label": "Intersection",
         "selected": false
        }
       ],
@@ -260,6 +270,12 @@
         "kind": "query",
         "items": [],
         "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
         "state": "ok"
        },
        {
@@ -311,7 +327,7 @@
      "undo": false,
      "redo": false
     },
-    "message": "Select a plane, planar face, cylinder, cone, or mate connector. \u00d7 Close",
+    "message": "Select a plane, planar face, cylinder, cone, or mate connector. × Close",
     "tooltip": null,
     "sketch": null,
     "drawing": null,
@@ -336,15 +352,16 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 460.686,
      "height_mm": 243.974,
      "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 30292,
-   "te": 30292
+   "t": 40065,
+   "te": 40065,
+   "shot": "chk21-section-top-s02.png"
   },
   {
    "step": 3,
@@ -354,7 +371,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 30292,
+   "ti": 40442,
    "state": {
     "focus": {
      "kind": "field",
@@ -367,11 +384,11 @@
      "kind": "feature",
      "tabs": [
       {
-       "label": "Exclude",
+       "label": "Standard",
        "selected": true
       },
       {
-       "label": "Include",
+       "label": "Intersection",
        "selected": false
       }
      ],
@@ -381,6 +398,12 @@
        "kind": "query",
        "items": [],
        "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
        "state": "ok"
       },
       {
@@ -401,11 +424,11 @@
       "kind": "feature",
       "tabs": [
        {
-        "label": "Exclude",
+        "label": "Standard",
         "selected": true
        },
        {
-        "label": "Include",
+        "label": "Intersection",
         "selected": false
        }
       ],
@@ -415,6 +438,12 @@
         "kind": "query",
         "items": [],
         "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
         "state": "ok"
        },
        {
@@ -466,7 +495,7 @@
      "undo": false,
      "redo": false
     },
-    "message": "Select a plane, planar face, cylinder, cone, or mate connector. \u00d7 Close",
+    "message": null,
     "tooltip": null,
     "sketch": null,
     "drawing": null,
@@ -491,54 +520,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 460.686,
      "height_mm": 243.974,
      "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 33286,
-   "te": 33286,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "sectionview-dialog ns-dialog feature-dialog-resize",
-       "text": "Section view | Exclude | Include | Section planes | Items to exclude",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    }
-   ]
+   "t": 44534,
+   "te": 44534
   },
   {
    "step": 4,
@@ -553,7 +543,21 @@
     }
    },
    "ok": true,
-   "ti": 35097,
+   "ti": 44534,
+   "tmove": 44595,
+   "moves": 2,
+   "hover": [
+    "JHK"
+   ],
+   "tdown": 46995,
+   "at": [
+    1173,
+    482
+   ],
+   "atExact": [
+    1172.6367136732551,
+    482.12007918094974
+   ],
    "state": {
     "focus": {
      "kind": "none"
@@ -564,11 +568,11 @@
      "kind": "feature",
      "tabs": [
       {
-       "label": "Exclude",
+       "label": "Standard",
        "selected": true
       },
       {
-       "label": "Include",
+       "label": "Intersection",
        "selected": false
       }
      ],
@@ -580,6 +584,12 @@
         "Section plane 1 (Top)"
        ],
        "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
        "state": "ok"
       },
       {
@@ -600,11 +610,11 @@
       "kind": "feature",
       "tabs": [
        {
-        "label": "Exclude",
+        "label": "Standard",
         "selected": true
        },
        {
-        "label": "Include",
+        "label": "Intersection",
         "selected": false
        }
       ],
@@ -616,6 +626,12 @@
          "Section plane 1 (Top)"
         ],
         "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
         "state": "ok"
        },
        {
@@ -692,25 +708,16 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 460.686,
      "height_mm": 243.974,
      "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 41530,
-   "te": 41530,
-   "liveTiming": {
-    "tag": "sec-pick",
-    "t0": 1795956599427,
-    "t1": 1795956599500,
-    "n": 5,
-    "at": [
-     1363,
-     482
-    ]
-   }
+   "t": 49121,
+   "te": 49121,
+   "shot": "chk21-section-top-s04.png"
   },
   {
    "step": 5,
@@ -719,7 +726,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 41530,
+   "ti": 49381,
    "state": {
     "focus": {
      "kind": "none"
@@ -730,11 +737,11 @@
      "kind": "feature",
      "tabs": [
       {
-       "label": "Exclude",
+       "label": "Standard",
        "selected": true
       },
       {
-       "label": "Include",
+       "label": "Intersection",
        "selected": false
       }
      ],
@@ -746,6 +753,12 @@
         "Section plane 1 (Top)"
        ],
        "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
        "state": "ok"
       },
       {
@@ -766,11 +779,11 @@
       "kind": "feature",
       "tabs": [
        {
-        "label": "Exclude",
+        "label": "Standard",
         "selected": true
        },
        {
-        "label": "Include",
+        "label": "Intersection",
         "selected": false
        }
       ],
@@ -782,6 +795,12 @@
          "Section plane 1 (Top)"
         ],
         "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
         "state": "ok"
        },
        {
@@ -858,15 +877,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 460.686,
      "height_mm": 243.974,
      "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 45870,
-   "te": 45871
+   "t": 53825,
+   "te": 53825
   },
   {
    "step": 6,
@@ -876,7 +895,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 45871,
+   "ti": 53825,
    "state": {
     "focus": {
      "kind": "none"
@@ -887,11 +906,11 @@
      "kind": "feature",
      "tabs": [
       {
-       "label": "Exclude",
+       "label": "Standard",
        "selected": true
       },
       {
-       "label": "Include",
+       "label": "Intersection",
        "selected": false
       }
      ],
@@ -903,6 +922,12 @@
         "Section plane 1 (Top)"
        ],
        "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
        "state": "ok"
       },
       {
@@ -923,11 +948,11 @@
       "kind": "feature",
       "tabs": [
        {
-        "label": "Exclude",
+        "label": "Standard",
         "selected": true
        },
        {
-        "label": "Include",
+        "label": "Intersection",
         "selected": false
        }
       ],
@@ -939,6 +964,12 @@
          "Section plane 1 (Top)"
         ],
         "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
         "state": "ok"
        },
        {
@@ -1015,15 +1046,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 460.686,
      "height_mm": 243.974,
      "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 48914,
-   "te": 48914
+   "t": 56861,
+   "te": 56861
   },
   {
    "step": 7,
@@ -1032,8 +1063,8 @@
     "name": "cut"
    },
    "ok": true,
-   "ti": 48914,
-   "shot": "/root/live-scratch/uipshots/chk21-section-top-cut.png",
+   "ti": 56861,
+   "shot": "/root/live2-scratch/l24/ev/shots/chk21-section-top-cut.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -1044,11 +1075,11 @@
      "kind": "feature",
      "tabs": [
       {
-       "label": "Exclude",
+       "label": "Standard",
        "selected": true
       },
       {
-       "label": "Include",
+       "label": "Intersection",
        "selected": false
       }
      ],
@@ -1060,6 +1091,12 @@
         "Section plane 1 (Top)"
        ],
        "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
        "state": "ok"
       },
       {
@@ -1080,11 +1117,11 @@
       "kind": "feature",
       "tabs": [
        {
-        "label": "Exclude",
+        "label": "Standard",
         "selected": true
        },
        {
-        "label": "Include",
+        "label": "Intersection",
         "selected": false
        }
       ],
@@ -1096,6 +1133,12 @@
          "Section plane 1 (Top)"
         ],
         "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
         "state": "ok"
        },
        {
@@ -1172,54 +1215,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 460.686,
      "height_mm": 243.974,
      "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 50929,
-   "te": 50929,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "sectionview-dialog ns-dialog feature-dialog-resize",
-       "text": "Section view | Exclude | Include | Section planes | Section plane 1 (Top) | \u00d7 | Items to exclude",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    }
-   ]
+   "t": 58898,
+   "te": 58898
   },
   {
    "step": 8,
@@ -1228,16 +1232,18 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 63584,
+   "ti": 58898,
    "pointer": {
     "at": [
-     1894,
-     231
+     1172,
+     482
     ],
-    "hover": [],
-    "element": "b.caret.os-dropdown-caret"
+    "hover": [
+     "JHK"
+    ],
+    "element": "canvas#canvas"
    },
-   "tdown": 63591,
+   "tdown": 58905,
    "state": {
     "focus": {
      "kind": "none"
@@ -1306,15 +1312,16 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 460.686,
      "height_mm": 243.974,
      "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 66921,
-   "te": 66921
+   "t": 62389,
+   "te": 62389,
+   "shot": "chk21-section-top-s08.png"
   },
   {
    "step": 9,
@@ -1324,7 +1331,7 @@
     "ms": 800
    },
    "ok": true,
-   "ti": 66922,
+   "ti": 62647,
    "state": {
     "focus": {
      "kind": "none"
@@ -1393,16 +1400,16 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 460.686,
      "height_mm": 243.974,
      "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 69521,
-   "te": 69521
+   "t": 65345,
+   "te": 65345
   }
  ],
- "t0_epoch_ms": 1795956563290
+ "t0_epoch_ms": 1797080087852
 }

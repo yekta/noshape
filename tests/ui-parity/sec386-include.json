@@ -1,6 +1,6 @@
 {
  "name": "sec386-include",
- "about": "two-blocks (Part 1 0..40 x 0..40 x 0..20, Part 2 60..80 x 0..20 x 0..10); Section view\u2026 from Part 2's top face (z 10, cuts Part 1 at mid height): the Include tab: which fields replace Items to exclude. Live: The Include tab replaces 'Items to exclude' with an empty 'Items to include' box, and the cut disappears from the graphics: only included items are cut, and there are none.",
+ "about": "two-blocks (Part 1 0..40 x 0..40 x 0..20, Part 2 60..80 x 0..20 x 0..10); Section view\u2026 from Part 2's top face (z 10, cuts Part 1 at mid height): the Selection type dropdown set to Include: which fields replace Items to exclude. Live: Retaken 12-12: Include picked from the Selection type dropdown (was a tab) replaces 'Items to exclude' with an empty 'Items to include' box, and the cut disappears from the graphics: only included items are cut, and there are none.",
  "area": "view",
  "source": "live: section view, batch 386, 2026-12-06",
  "start": "two-blocks",
@@ -57,7 +57,8 @@
   {
    "do": "click",
    "on": {
-    "tab": "Include"
+    "dropdown": "Exclude",
+    "pick": "Include"
    }
   },
   {

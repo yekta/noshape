@@ -1,6 +1,6 @@
 {
  "name": "chk21-section-exclude",
- "about": "overlap: Section view, Part 1 top face picked, Exclude tab: Part 2 added to Items to exclude: view + dialog; Escape. Live: opened empty it says \"Select a plane, planar face, cylinder, cone, or mate connector.\"; the face gives Section plane 1 (Top); the Part 2 row clicked on the Exclude tab left Items to exclude empty in the read: compare the shot.",
+ "about": "overlap: Section view, Part 1 top face picked, the Items to exclude box clicked: Part 2 added to Items to exclude: view + dialog; Escape. Live: Retaken 12-12 in the changed dialog (the Exclude tab is gone; Exclude is the dropdown's default): opened empty it says \"Select a plane, planar face, cylinder, cone, or mate connector.\"; the face gives Section plane 1 (Top); after a click on the Items to exclude box, the Part 2 row lists Part 2 in Items to exclude.",
  "area": "part-studio",
  "source": "live batch 21 (lead 11-29: checking a part as makers do)",
  "start": "overlap",
@@ -43,7 +43,7 @@
   {
    "do": "click",
    "on": {
-    "tab": "Exclude"
+    "field": "Items to exclude"
    }
   },
   {

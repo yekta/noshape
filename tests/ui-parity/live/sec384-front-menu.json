@@ -1,23 +1,23 @@
 {
  "scenario": "sec384-front-menu",
- "recorded": "2026-12-07T16:35:45.730Z",
+ "recorded": "2026-12-12T12:59:14.805Z",
  "app": {
   "name": "live",
-  "version": "web runtime 0adacf98979b8345c542",
+  "version": "web runtime 4c2d0459d25659e861f8",
   "platform": "linux (Chrome over CDP, software GL)",
   "viewport": [
    1919,
-   1079
+   992
   ],
-  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-03.2"
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-08.10"
  },
  "live": {
-  "document": "060c0461ca301a2c112f155e",
-  "workspace": "96663039d748842f7c25efc6",
-  "element": "f09d7cf0d3e97f5e79aa0ccc",
+  "document": "644517511b64134f38edd2ae",
+  "workspace": "b3f761018dee07404eee9fb0",
+  "element": "70d2edf12b09d035def00c8d",
   "start": "two-blocks",
-  "startElement": "1f16e3dd45213f2ab11c30e1",
-  "runner": "live2 .nstate-uip-4.json"
+  "startElement": "676edadd6e71f3ef597cc009",
+  "runner": "live2 .nstate-uip-2.json"
  },
  "start": {
   "focus": {
@@ -106,9 +106,9 @@
     -118.227,
     78.818
    ],
-   "width_mm": 421.751,
+   "width_mm": 463.164,
    "height_mm": 245.286,
-   "mmPerPixel": 0.252093,
+   "mmPerPixel": 0.276847,
    "orthographic": true
   },
   "measure": null
@@ -123,10 +123,10 @@
     }
    },
    "ok": true,
-   "ti": 32453,
-   "tmove": 32827,
-   "moves": 1,
-   "tdown": 33130,
+   "ti": 28911,
+   "tmove": 29278,
+   "moves": 2,
+   "tdown": 31810,
    "at": [
     89,
     235
@@ -146,17 +146,17 @@
      "kind": "context-menu",
      "rows": [
       "Rename",
-      "New sketch\u2026",
-      "Offset plane\u2026",
+      "New sketch…",
+      "Offset plane…",
       "Size to Part Studio",
       "Hide",
       "Hide other planes",
       "Hide all planes",
-      "Section view\u2026",
+      "Section view…",
       "Add comment",
       "Zoom to selection",
       "View normal to",
-      "Show dependencies\u2026"
+      "Show dependencies…"
      ],
      "highlighted": null,
      "disabled": []
@@ -240,15 +240,16 @@
       -118.227,
       78.818
      ],
-     "width_mm": 421.751,
+     "width_mm": 463.164,
      "height_mm": 245.286,
-     "mmPerPixel": 0.252093,
+     "mmPerPixel": 0.276847,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 35455,
-   "te": 35456
+   "t": 33926,
+   "te": 33926,
+   "shot": "sec384-front-menu-s01.png"
   },
   {
    "step": 2,
@@ -258,7 +259,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 35456,
+   "ti": 34248,
    "state": {
     "focus": {
      "kind": "none"
@@ -270,17 +271,17 @@
      "kind": "context-menu",
      "rows": [
       "Rename",
-      "New sketch\u2026",
-      "Offset plane\u2026",
+      "New sketch…",
+      "Offset plane…",
       "Size to Part Studio",
       "Hide",
       "Hide other planes",
       "Hide all planes",
-      "Section view\u2026",
+      "Section view…",
       "Add comment",
       "Zoom to selection",
       "View normal to",
-      "Show dependencies\u2026"
+      "Show dependencies…"
      ],
      "highlighted": null,
      "disabled": []
@@ -364,43 +365,15 @@
       -118.227,
       78.818
      ],
-     "width_mm": 421.751,
+     "width_mm": 463.164,
      "height_mm": 245.286,
-     "mmPerPixel": 0.252093,
+     "mmPerPixel": 0.276847,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 38744,
-   "te": 38744,
-   "liveRead": [
-    {
-     "read": "menu2",
-     "result": {
-      "cls": "context-menu-list contextmenu-list list-has-icons context-menu-root",
-      "rect": [
-       99,
-       247,
-       160,
-       272
-      ],
-      "items": [
-       "Rename",
-       "New sketch\u2026",
-       "Offset plane\u2026",
-       "Size to Part Studio",
-       "Hide",
-       "Hide other planes",
-       "Hide all planes",
-       "Section view\u2026",
-       "Add comment",
-       "Zoom to selection",
-       "View normal to",
-       "Show dependencies\u2026"
-      ]
-     }
-    }
-   ]
+   "t": 37345,
+   "te": 37345
   },
   {
    "step": 3,
@@ -409,8 +382,8 @@
     "name": "menu"
    },
    "ok": true,
-   "ti": 40834,
-   "shot": "/root/live-scratch/uipshots/sec384-front-menu-menu.png",
+   "ti": 37345,
+   "shot": "/root/live2-scratch/l24/ev/shots/sec384-front-menu-menu.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -422,17 +395,17 @@
      "kind": "context-menu",
      "rows": [
       "Rename",
-      "New sketch\u2026",
-      "Offset plane\u2026",
+      "New sketch…",
+      "Offset plane…",
       "Size to Part Studio",
       "Hide",
       "Hide other planes",
       "Hide all planes",
-      "Section view\u2026",
+      "Section view…",
       "Add comment",
       "Zoom to selection",
       "View normal to",
-      "Show dependencies\u2026"
+      "Show dependencies…"
      ],
      "highlighted": null,
      "disabled": []
@@ -516,29 +489,29 @@
       -118.227,
       78.818
      ],
-     "width_mm": 421.751,
+     "width_mm": 463.164,
      "height_mm": 245.286,
-     "mmPerPixel": 0.252093,
+     "mmPerPixel": 0.276847,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 43200,
-   "te": 43200
+   "t": 39485,
+   "te": 39485
   },
   {
    "step": 4,
    "do": {
     "do": "click",
     "on": {
-     "menu": "Section view\u2026"
+     "menu": "Section view…"
     }
    },
    "ok": true,
-   "ti": 43200,
-   "tmove": 43294,
-   "moves": 2,
-   "tdown": 44381,
+   "ti": 39485,
+   "tmove": 39560,
+   "moves": 3,
+   "tdown": 41014,
    "at": [
     179,
     416
@@ -559,11 +532,11 @@
      "kind": "feature",
      "tabs": [
       {
-       "label": "Exclude",
+       "label": "Standard",
        "selected": true
       },
       {
-       "label": "Include",
+       "label": "Intersection",
        "selected": false
       }
      ],
@@ -575,6 +548,12 @@
         "Section plane 1 (Front)"
        ],
        "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
        "state": "ok"
       },
       {
@@ -595,11 +574,11 @@
       "kind": "feature",
       "tabs": [
        {
-        "label": "Exclude",
+        "label": "Standard",
         "selected": true
        },
        {
-        "label": "Include",
+        "label": "Intersection",
         "selected": false
        }
       ],
@@ -611,6 +590,12 @@
          "Section plane 1 (Front)"
         ],
         "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
         "state": "ok"
        },
        {
@@ -706,15 +691,16 @@
       -118.227,
       78.818
      ],
-     "width_mm": 421.751,
+     "width_mm": 463.164,
      "height_mm": 245.286,
-     "mmPerPixel": 0.252093,
+     "mmPerPixel": 0.276847,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 47166,
-   "te": 47166
+   "t": 43174,
+   "te": 43174,
+   "shot": "sec384-front-menu-s04.png"
   },
   {
    "step": 5,
@@ -724,7 +710,7 @@
     "ms": 2500
    },
    "ok": true,
-   "ti": 47166,
+   "ti": 43423,
    "state": {
     "focus": {
      "kind": "field",
@@ -737,11 +723,11 @@
      "kind": "feature",
      "tabs": [
       {
-       "label": "Exclude",
+       "label": "Standard",
        "selected": true
       },
       {
-       "label": "Include",
+       "label": "Intersection",
        "selected": false
       }
      ],
@@ -753,6 +739,12 @@
         "Section plane 1 (Front)"
        ],
        "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
        "state": "ok"
       },
       {
@@ -773,11 +765,11 @@
       "kind": "feature",
       "tabs": [
        {
-        "label": "Exclude",
+        "label": "Standard",
         "selected": true
        },
        {
-        "label": "Include",
+        "label": "Intersection",
         "selected": false
        }
       ],
@@ -789,6 +781,12 @@
          "Section plane 1 (Front)"
         ],
         "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
         "state": "ok"
        },
        {
@@ -884,15 +882,15 @@
       -118.227,
       78.818
      ],
-     "width_mm": 421.751,
+     "width_mm": 463.164,
      "height_mm": 245.286,
-     "mmPerPixel": 0.252093,
+     "mmPerPixel": 0.276847,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 51962,
-   "te": 51962
+   "t": 47806,
+   "te": 47806
   },
   {
    "step": 6,
@@ -902,7 +900,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 51962,
+   "ti": 47806,
    "state": {
     "focus": {
      "kind": "field",
@@ -915,11 +913,11 @@
      "kind": "feature",
      "tabs": [
       {
-       "label": "Exclude",
+       "label": "Standard",
        "selected": true
       },
       {
-       "label": "Include",
+       "label": "Intersection",
        "selected": false
       }
      ],
@@ -931,6 +929,12 @@
         "Section plane 1 (Front)"
        ],
        "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
        "state": "ok"
       },
       {
@@ -951,11 +955,11 @@
       "kind": "feature",
       "tabs": [
        {
-        "label": "Exclude",
+        "label": "Standard",
         "selected": true
        },
        {
-        "label": "Include",
+        "label": "Intersection",
         "selected": false
        }
       ],
@@ -967,6 +971,12 @@
          "Section plane 1 (Front)"
         ],
         "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
         "state": "ok"
        },
        {
@@ -1062,105 +1072,15 @@
       -118.227,
       78.818
      ],
-     "width_mm": 421.751,
+     "width_mm": 463.164,
      "height_mm": 245.286,
-     "mmPerPixel": 0.252093,
+     "mmPerPixel": 0.276847,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 54939,
-   "te": 54939,
-   "liveRead": [
-    {
-     "read": "lrows",
-     "result": {
-      "rows": [
-       {
-        "t": "Default geometry",
-        "cls": "ns-default-feature",
-        "y": 144,
-        "icons": []
-       },
-       {
-        "t": "Origin",
-        "cls": "ns-default-feature",
-        "y": 170,
-        "icons": []
-       },
-       {
-        "t": "Top",
-        "cls": "ns-default-feature",
-        "y": 196,
-        "icons": []
-       },
-       {
-        "t": "Front",
-        "cls": "ns-default-feature",
-        "y": 222,
-        "icons": []
-       },
-       {
-        "t": "Right",
-        "cls": "ns-default-feature",
-        "y": 248,
-        "icons": []
-       },
-       {
-        "t": "Sketch 1",
-        "cls": "ns-user-feature ns-list-item-hidden",
-        "y": 274,
-        "icons": []
-       },
-       {
-        "t": "Extrude 1",
-        "cls": "ns-user-feature",
-        "y": 300,
-        "icons": []
-       },
-       {
-        "t": "Sketch 2",
-        "cls": "ns-user-feature ns-list-item-hidden",
-        "y": 326,
-        "icons": []
-       },
-       {
-        "t": "Extrude 2",
-        "cls": "ns-user-feature",
-        "y": 352,
-        "icons": []
-       },
-       {
-        "t": "",
-        "cls": "ns-user-feature not-computed ns-rollbackbar-holder",
-        "y": 378,
-        "icons": []
-       },
-       {
-        "t": "Parts (2)",
-        "cls": "ns-list-item-not-selectable os-parts-headi",
-        "y": 709,
-        "icons": []
-       },
-       {
-        "t": "Part 1",
-        "cls": "",
-        "y": 735,
-        "icons": []
-       },
-       {
-        "t": "Part 2",
-        "cls": "",
-        "y": 761,
-        "icons": []
-       }
-      ],
-      "headers": [
-       "Features (8)"
-      ]
-     }
-    }
-   ]
+   "t": 50598,
+   "te": 50598
   },
   {
    "step": 7,
@@ -1169,8 +1089,8 @@
     "name": "open"
    },
    "ok": true,
-   "ti": 57125,
-   "shot": "/root/live-scratch/uipshots/sec384-front-menu-open.png",
+   "ti": 50598,
+   "shot": "/root/live2-scratch/l24/ev/shots/sec384-front-menu-open.png",
    "state": {
     "focus": {
      "kind": "field",
@@ -1183,11 +1103,11 @@
      "kind": "feature",
      "tabs": [
       {
-       "label": "Exclude",
+       "label": "Standard",
        "selected": true
       },
       {
-       "label": "Include",
+       "label": "Intersection",
        "selected": false
       }
      ],
@@ -1199,6 +1119,12 @@
         "Section plane 1 (Front)"
        ],
        "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
        "state": "ok"
       },
       {
@@ -1219,11 +1145,11 @@
       "kind": "feature",
       "tabs": [
        {
-        "label": "Exclude",
+        "label": "Standard",
         "selected": true
        },
        {
-        "label": "Include",
+        "label": "Intersection",
         "selected": false
        }
       ],
@@ -1235,6 +1161,12 @@
          "Section plane 1 (Front)"
         ],
         "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
         "state": "ok"
        },
        {
@@ -1330,55 +1262,16 @@
       -118.227,
       78.818
      ],
-     "width_mm": 421.751,
+     "width_mm": 463.164,
      "height_mm": 245.286,
-     "mmPerPixel": 0.252093,
+     "mmPerPixel": 0.276847,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 59477,
-   "te": 59477,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "sectionview-dialog ns-dialog feature-dialog-resize",
-       "text": "Section view | Exclude | Include | Section planes | Section plane 1 (Front) | \u00d7 | Items to exclude",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    }
-   ]
+   "t": 52706,
+   "te": 52706
   }
  ],
- "t0_epoch_ms": 1796661313439
+ "t0_epoch_ms": 1797080326013
 }

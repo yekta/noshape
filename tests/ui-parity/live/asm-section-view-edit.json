@@ -1,23 +1,23 @@
 {
  "scenario": "asm-section-view-edit",
- "recorded": "2026-11-26T02:56:10.591Z",
+ "recorded": "2026-12-12T12:50:13.441Z",
  "app": {
   "name": "live",
-  "version": "web runtime 0adacf98979b8345c542",
+  "version": "web runtime 4c2d0459d25659e861f8",
   "platform": "linux (Chrome over CDP, software GL)",
   "viewport": [
    1919,
    992
   ],
-  "recorder": "2026-11-14.2 dd39e3cf + live2 2026-11-18.1"
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-08.10"
  },
  "live": {
-  "document": "060c0461ca301a2c112f155e",
-  "workspace": "96663039d748842f7c25efc6",
-  "element": "46c02ce4d65fdb2b62beef56",
+  "document": "644517511b64134f38edd2ae",
+  "workspace": "b3f761018dee07404eee9fb0",
+  "element": "48cac2e111669aa41ba8490b",
   "start": "two-blocks",
-  "startElement": "30e13e13ac6a0443bcc154be",
-  "runner": "live2 .nstate-uip-4.json"
+  "startElement": "676edadd6e71f3ef597cc009",
+  "runner": "live2 .nstate-uip-2.json"
  },
  "start": {
   "focus": {
@@ -182,16 +182,20 @@
     }
    },
    "ok": true,
-   "ti": 26552,
-   "tmove": 27023,
-   "moves": 1,
+   "ti": 35591,
+   "tmove": 35664,
+   "moves": 2,
    "hover": [
     "JKK"
    ],
-   "tdown": 28350,
+   "tdown": 38404,
    "at": [
     1407,
     702
+   ],
+   "atExact": [
+    1406.501426495966,
+    701.690117792916
    ],
    "state": {
     "focus": {
@@ -215,7 +219,7 @@
       "Use best available tessellation",
       "Copy Part 2 <1>",
       "Create Drawing of Part 2…",
-      "Create Drawing of start two-blocks asm Copy 1…",
+      "Create Drawing of start two-blocks asm Copy 4…",
       "Export…",
       "Edit in context",
       "Find in instance list",
@@ -373,8 +377,9 @@
     },
     "measure": null
    },
-   "t": 30800,
-   "te": 30800
+   "t": 40683,
+   "te": 40683,
+   "shot": "asm-section-view-edit-s01.png"
   },
   {
    "step": 2,
@@ -385,11 +390,15 @@
     }
    },
    "ok": true,
-   "ti": 30800,
-   "tmove": 30844,
-   "moves": 2,
-   "tdown": 31920,
+   "ti": 41073,
+   "tmove": 41156,
+   "moves": 3,
+   "tdown": 44361,
    "at": [
+    1531,
+    250
+   ],
+   "atExact": [
     1531,
     250
    ],
@@ -405,11 +414,11 @@
      "kind": "feature",
      "tabs": [
       {
-       "label": "Exclude",
+       "label": "Standard",
        "selected": true
       },
       {
-       "label": "Include",
+       "label": "Intersection",
        "selected": false
       }
      ],
@@ -421,6 +430,12 @@
         "Section plane 1 (Top)"
        ],
        "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
        "state": "ok"
       },
       {
@@ -441,11 +456,11 @@
       "kind": "feature",
       "tabs": [
        {
-        "label": "Exclude",
+        "label": "Standard",
         "selected": true
        },
        {
-        "label": "Include",
+        "label": "Intersection",
         "selected": false
        }
       ],
@@ -457,6 +472,12 @@
          "Section plane 1 (Top)"
         ],
         "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
         "state": "ok"
        },
        {
@@ -613,8 +634,9 @@
     },
     "measure": null
    },
-   "t": 34397,
-   "te": 34397
+   "t": 46523,
+   "te": 46523,
+   "shot": "asm-section-view-edit-s02.png"
   },
   {
    "step": 3,
@@ -625,11 +647,15 @@
     }
    },
    "ok": true,
-   "ti": 34397,
-   "tmove": 34434,
-   "moves": 1,
-   "tdown": 34729,
+   "ti": 46758,
+   "tmove": 46826,
+   "moves": 2,
+   "tdown": 48754,
    "at": [
+    574,
+    193
+   ],
+   "atExact": [
     574,
     193
    ],
@@ -781,8 +807,9 @@
     },
     "measure": null
    },
-   "t": 37080,
-   "te": 37080
+   "t": 50800,
+   "te": 50800,
+   "shot": "asm-section-view-edit-s03.png"
   },
   {
    "step": 4,
@@ -793,11 +820,15 @@
     }
    },
    "ok": true,
-   "ti": 37080,
-   "tmove": 37106,
-   "moves": 1,
-   "tdown": 37388,
+   "ti": 51075,
+   "tmove": 51126,
+   "moves": 2,
+   "tdown": 53465,
    "at": [
+    1560,
+    960
+   ],
+   "atExact": [
     1560,
     960
    ],
@@ -814,7 +845,7 @@
       "Show all",
       "Edit section view…",
       "Turn off section view",
-      "Create Drawing of start two-blocks asm Copy 1…",
+      "Create Drawing of start two-blocks asm Copy 4…",
       "Zoom to fit",
       "Isometric"
      ],
@@ -961,8 +992,9 @@
     },
     "measure": null
    },
-   "t": 39794,
-   "te": 39794
+   "t": 55664,
+   "te": 55664,
+   "shot": "asm-section-view-edit-s04.png"
   },
   {
    "step": 5,
@@ -973,11 +1005,15 @@
     }
    },
    "ok": true,
-   "ti": 39794,
-   "tmove": 39839,
-   "moves": 2,
-   "tdown": 41005,
+   "ti": 55987,
+   "tmove": 56069,
+   "moves": 3,
+   "tdown": 57896,
    "at": [
+    1685,
+    862
+   ],
+   "atExact": [
     1685,
     862
    ],
@@ -993,11 +1029,11 @@
      "kind": "feature",
      "tabs": [
       {
-       "label": "Exclude",
+       "label": "Standard",
        "selected": true
       },
       {
-       "label": "Include",
+       "label": "Intersection",
        "selected": false
       }
      ],
@@ -1009,6 +1045,12 @@
         "Section plane 1 (Top)"
        ],
        "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
        "state": "ok"
       },
       {
@@ -1029,11 +1071,11 @@
       "kind": "feature",
       "tabs": [
        {
-        "label": "Exclude",
+        "label": "Standard",
         "selected": true
        },
        {
-        "label": "Include",
+        "label": "Intersection",
         "selected": false
        }
       ],
@@ -1045,6 +1087,12 @@
          "Section plane 1 (Top)"
         ],
         "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
         "state": "ok"
        },
        {
@@ -1201,8 +1249,9 @@
     },
     "measure": null
    },
-   "t": 43381,
-   "te": 43381
+   "t": 60073,
+   "te": 60073,
+   "shot": "asm-section-view-edit-s05.png"
   },
   {
    "step": 6,
@@ -1211,7 +1260,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 43381,
+   "ti": 60334,
    "pointer": {
     "at": [
      1685,
@@ -1220,7 +1269,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 43387,
+   "tdown": 60344,
    "state": {
     "focus": {
      "kind": "none"
@@ -1369,9 +1418,10 @@
     },
     "measure": null
    },
-   "t": 47257,
-   "te": 47257
+   "t": 64134,
+   "te": 64134,
+   "shot": "asm-section-view-edit-s06.png"
   }
  ],
- "t0_epoch_ms": 1795661750032
+ "t0_epoch_ms": 1797079778238
 }
