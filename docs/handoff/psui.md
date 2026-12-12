@@ -41,20 +41,21 @@ rest), called by the assembly's refresh_scene when its manipulator frame (ui.man
 test_view (quick presses) for the 4 assembly test windows and the test waits for triad then manip_hover. vibex9 Linux:
 part-studio feel 54/54, assembly-ui 291/291. Check Windows CI after it lands; then remove worktree psui-p0 by exact name.
 
-## RESUME HERE 12-11 22:17 (Yekta thread)
+## RESUME HERE 12-12 00:13 (Yekta thread)
 - LANDED 52eda465 (22:45): empty-query, loft-tabs s3, rp517 s9, sel27 s8, chk21 x2. psui-p0 454451a7: check status.
 - QUEUED 09c4ed14 (12-11 23:04, from psui-mid): ap467-feature-then-fillet s27, Tab from an open dropdown's search
   goes to the next field (app-core os_select.rs: the closed field's Tab stop painted after the search box; Tab closes
   the list, then focus_next). part-studio-ui lib 1160 ok, app-core lib 128 ok on the Mac. Script
   /root/psui-scratch/ap467.sh runs the row. Remove worktree psui-mid by name once it lands.
-- NOT OURS (reported to the lead 12-11 23:05):
-  - sk28-transform-dimensioned s33: live's Transform end click isn't repeatable (behaviours "Transform end click: not
-    repeatable", 4 takes ended Transform, 11 kept it). Ours keeps it on, the usual result.
-  - cn195-dim-then-equal s38: live placed no dimension, the same live failure as sf468-fillet-then-dims s44 (parked).
-    Ours places it.
-  - boundary-surface-new-edit-reedit s4: an 11-12 take. Four 12-01 takes (fb55-bnd-lines/-uv/-block-edges,
-    ahc68-bnd-u) give V profiles the keyboard after the second U pick, as ours does: ask for a retake.
-- NEXT: related rows (der46 s11, ce438-fillet-edge-repick s26), folder-menu-unpack s4, sec386 s11, used22 s23, bs146
+- QUEUED 0bdb60dd (12-12 00:12, psui-mid, stacked on 09c4ed14): related_features: an unresolved dialog pick lights
+  nothing (skipped in the loop) instead of removing its feature after (a good pick of the same feature still lights
+  it, ce438-fillet-edge-repick s26); a FeaturePlane pick still unlights its row (de49); Derived with partStudio set
+  lights its own row (der46 s11, s46). Tests: feedback a_missing_edge_lights_nothing_but_a_good_edge_beside_it_lights_its_feature,
+  sketch_ui a_derived_source_picked_in_the_panel_previews_before_the_check. ps-ui lib 1162 ok on the Mac.
+  (Replays don't compare `dialogs` or non-Appearances `panels`: der46's chooser-as-panel diff isn't scored.)
+- Re-score boundary-surface-new-edit-reedit once live2's retake e467074e lands (s4 now V profiles, as ours).
+- Not ours (reported 12-11): sk28 s33 (live not repeatable), cn195 s38 (live failure, as sf468 s44).
+- NEXT: folder-menu-unpack s4, sec386 s11, used22 s23, bs146
   s3, maker-face-select-tangent s6, tf399 s34, bo128-* tooltip. Live json in tests/ui-parity/live/<name>.json; ours
   vibex9 ~/tmp/psui/d120-uipa|uipb/<name>.json (pruned ~12 h: rerun if gone).
   Helper /root/psui-scratch/steps.py <json> <from> <to> prints focus + query fields per step.
