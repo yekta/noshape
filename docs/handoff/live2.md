@@ -71,7 +71,11 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
    PARKED: plane-point-normal (vertex (40,0,10) + edge (20,0,10)): Plane 1 stays in error, Entities=2, no message.
    Batch 24 QUEUED bac26e42: bool-union-then-fillet, bool-subtract-two-tools, chamfer-vertical-edge, mirror-part-about-plane
    (Plane Offset 10 off the x=40 face, Part mirror via DD("*",...)); gen l24/b48/gen48.py; all first-take OK.
-   NEXT: batch 25 (gen l24/b49/gen49.py, lanes l24-b49a/b), ~6 everyday Part Studio + Boolean seeds.
+   Batch 25 QUEUED 47d7c4da: extrude-remove-two-holes-through (Sketch 2 from the list; two region clicks picked nothing),
+   bool-intersect-crossed-cylinders, extrude-remove-rect-pocket, chamfer-rect-pocket-rim (straight rims chamfer fine: the parked
+   rim chamfer fails on circular rims only); gen l24/b49/gen49.py. PARKED: plane-line-angle (edge + Angle 30: error, no message).
+   qa 12-12: ev1211-text-edit Tinos diff was a run on 3f38aa60 (pre-0bd87194cf); answered, no retake.
+   NEXT: batch 26 (gen l24/b50/gen50.py, lanes l24-b50a/b), ~6 everyday Part Studio + Boolean seeds.
 000000. QUEUE (lead 03:5x), state 04:42:
    (0) BK471-DIM-PLACE WITHDRAWN by skasm (fixed on main); units stopped; partial table live/skasm/dim-place-region-1211 + REQUESTS Done.
    (1) psui answers DONE + reported (live/psui/psui-q-1211). Seeds DONE: 41 fields-* remembered seeds committed 08a8bb6d7b, queued.
