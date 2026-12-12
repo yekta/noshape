@@ -8023,26 +8023,7 @@ impl SketchEditor {
     /// Copy sketch entities: the selection (with internal constraints) as
     /// clipboard JSON.
     pub fn copy_selection(&self, data: &SketchData) -> Option<String> {
-        let ids: Vec<EntityId> = self.selection.iter().copied().filter(|e| data.text_of_entity(*e).is_none() && noshape_sketch::text::glyph_text_id(*e).is_none()).collect();
-        // A text any of whose box is selected copies whole: its lower left corner, height and style (live
-        // tx161-copy-paste: two of its sides copied, a second text pasted).
-        let mut texts: Vec<serde_json::Value> = Vec::new();
-        for t in &data.texts {
-            if !self.selection.iter().any(|e| data.text_of_entity(*e) == Some(t.id)) {
-                continue;
-            }
-            let corner = |i: usize| t.box_points.get(i).and_then(|q| data.sketch.point(EntityId(*q)));
-            let (Some(lo), Some(right), Some(top)) = (corner(0), corner(1), corner(3)) else { continue };
-            texts.push(serde_json::json!({ "text": t.text, "font": t.font, "bold": t.bold, "italic": t.italic, "mirror_horizontal": t.mirror_horizontal,
-                "mirror_vertical": t.mirror_vertical, "origin": [lo.x, lo.y], "right": [right.x, right.y], "height": (top - lo).length() }));
-        }
-        if ids.is_empty() && texts.is_empty() {
-            return None;
-        }
-        let clip = data.sketch.extract(&ids);
-        // A copied dimension keeps its typed expression (live sk39-paste-dimensioned-line: "30 mm" on both).
-        let exprs: std::collections::BTreeMap<u32, ExprValue> = clip.constraints().filter_map(|c| Some((c.id.0, data.dimension_exprs.get(&c.id.0)?.clone()))).collect();
-        serde_json::to_string(&serde_json::json!({ "noshape_sketch_entities": clip, "dimension_exprs": exprs, "texts": texts })).ok()
+        clip_json(data, &self.selection)
     }
 
     /// Paste sketch entities from clipboard JSON; the pasted entities are
@@ -9644,6 +9625,38 @@ fn nearer_line_end(sk: &Sketch, id: EntityId, p: DVec2) -> Option<EntityId> {
     let Some(Curve2::Line { .. }) = sk.curve(id) else { return None };
     let (s, e) = sk.endpoints(id)?;
     Some(if sk.point(s)?.distance(p) <= sk.point(e)?.distance(p) { s } else { e })
+}
+
+/// A whole sketch as sketch-entity clipboard JSON: what Ctrl+V pastes into an open sketch after the feature menu's Copy
+/// sketch (live ev1212-sketch-copy-paste-new-sketch s23: its 4 lines and their constraints, at the pointer, selected).
+pub fn clip_of_sketch(data: &SketchData) -> Option<String> {
+    let sk = &data.sketch;
+    let ids: Vec<EntityId> = sk.entities().filter(|e| e.id != noshape_sketch::ORIGIN && !e.external && (sk.curve(e.id).is_some() || sk.users_of_point(e.id).is_empty())).map(|e| e.id).collect();
+    clip_json(data, &ids)
+}
+
+/// Sketch entities `selection` (with their internal constraints, texts whole) as clipboard JSON.
+fn clip_json(data: &SketchData, selection: &[EntityId]) -> Option<String> {
+    let ids: Vec<EntityId> = selection.iter().copied().filter(|e| data.text_of_entity(*e).is_none() && noshape_sketch::text::glyph_text_id(*e).is_none()).collect();
+    // A text any of whose box is selected copies whole: its lower left corner, height and style (live
+    // tx161-copy-paste: two of its sides copied, a second text pasted).
+    let mut texts: Vec<serde_json::Value> = Vec::new();
+    for t in &data.texts {
+        if !selection.iter().any(|e| data.text_of_entity(*e) == Some(t.id)) {
+            continue;
+        }
+        let corner = |i: usize| t.box_points.get(i).and_then(|q| data.sketch.point(EntityId(*q)));
+        let (Some(lo), Some(right), Some(top)) = (corner(0), corner(1), corner(3)) else { continue };
+        texts.push(serde_json::json!({ "text": t.text, "font": t.font, "bold": t.bold, "italic": t.italic, "mirror_horizontal": t.mirror_horizontal,
+            "mirror_vertical": t.mirror_vertical, "origin": [lo.x, lo.y], "right": [right.x, right.y], "height": (top - lo).length() }));
+    }
+    if ids.is_empty() && texts.is_empty() {
+        return None;
+    }
+    let clip = data.sketch.extract(&ids);
+    // A copied dimension keeps its typed expression (live sk39-paste-dimensioned-line: "30 mm" on both).
+    let exprs: std::collections::BTreeMap<u32, ExprValue> = clip.constraints().filter_map(|c| Some((c.id.0, data.dimension_exprs.get(&c.id.0)?.clone()))).collect();
+    serde_json::to_string(&serde_json::json!({ "noshape_sketch_entities": clip, "dimension_exprs": exprs, "texts": texts })).ok()
 }
 
 /// Apply a click's inferred constraints to a new point `pt` of `curve`.
@@ -17424,6 +17437,29 @@ mod tests {
         click(&mut ed, &mut d, v(40.0 * PX, 170.0 * PX));
         assert_eq!(mids(&d), 1, "the circle made: a point at the midpoint, MIDPOINT on the line");
         assert!(d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Vertical { b: Some(_), .. })), "the centre VERTICAL with it");
+    }
+
+    /// Live ev1212-sketch-copy-paste-new-sketch s23: a sketch copied whole (the feature menu's Copy sketch) pastes into
+    /// another its 4 lines (the selection) and their constraints, with the Transform tool.
+    #[test]
+    fn a_whole_copied_sketch_pastes_its_curves_selected() {
+        let (_, mut src) = editor(Tool::Line);
+        let p = [v(0.0, 0.0), v(0.04, 0.0), v(0.04, 0.03), v(0.0, 0.03)];
+        let ls: Vec<EntityId> = (0..4).map(|i| src.sketch.add_line(p[i], p[(i + 1) % 4])).collect();
+        for i in 0..4 {
+            let (Some((_, e)), Some((s, _))) = (src.sketch.endpoints(ls[i]), src.sketch.endpoints(ls[(i + 1) % 4])) else { panic!("ends") };
+            src.sketch.add_constraint(ConstraintKind::Coincident { a: e, b: s }).unwrap();
+        }
+        src.sketch.add_constraint(ConstraintKind::Horizontal { a: ls[0], b: None }).unwrap();
+        let clip = clip_of_sketch(&src).expect("copied");
+        let (mut ed, mut d) = editor(Tool::Line);
+        let (n, m) = (d.sketch.entities().count(), d.sketch.constraints().count());
+        assert!(ed.paste_clipboard(&mut d, &clip));
+        assert_eq!(ed.selection.len(), 4);
+        assert!(ed.selection.iter().all(|e| d.sketch.curve(*e).is_some()));
+        let own = src.sketch.entities().filter(|e| e.id != noshape_sketch::ORIGIN).count();
+        assert_eq!((d.sketch.entities().count() - n, d.sketch.constraints().count() - m), (own, src.sketch.constraints().count()));
+        assert_eq!(ed.tool, Tool::Transform);
     }
 
     /// Live sk36-trim-dimensioned-line s16: a line drawn up through a level line's midpoint, passing over it, ends

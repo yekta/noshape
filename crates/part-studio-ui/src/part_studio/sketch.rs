@@ -85,6 +85,17 @@ pub(super) fn text_letter_glyph(key: &[u32]) -> Option<noshape_sketch::EntityId>
     ents.iter().all(glyph).then(|| noshape_sketch::EntityId(ents[0] >> 1))
 }
 
+/// A sketch copied with the feature menu's Copy sketch, as the sketch-entity clipboard a Ctrl+V in an open sketch pastes
+/// (live ev1212-sketch-copy-paste-new-sketch s23: its curves at the pointer, selected, the Transform tool on).
+fn copied_sketch_clip(text: &str) -> Option<String> {
+    let mut v = serde_json::from_str::<serde_json::Value>(text).ok()?;
+    let features = serde_json::from_value::<Vec<noshape_model::partstudio::Feature>>(v.get_mut("noshape_features")?.take()).ok()?;
+    features.iter().find_map(|f| match f.params.get("sketch") {
+        Some(noshape_model::ParamValue::Sketch(d)) if f.type_id == "sketch" => noshape_scene::sketch_mode::clip_of_sketch(d),
+        _ => None,
+    })
+}
+
 /// An edit that took `before` past `max` characters, as a `maxlength` field takes it: only the start of the inserted
 /// text that fits, the caret (a byte offset) after it. None when it fits.
 fn cap_insert(before: &str, after: &str, max: usize) -> Option<(String, usize)> {
@@ -7282,6 +7293,7 @@ impl PartStudioView {
     /// uip sketch-entity-copy-paste: a click on it keeps the tool and the pick).
     fn paste_sketch_entities(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(text) = cx.read_from_clipboard().and_then(|c| c.text()) else { return };
+        let text = copied_sketch_clip(&text).unwrap_or(text);
         // Live cp465-paste-constraints s60: with the pointer off the graphics (over the feature list) the copy goes where
         // it last was over them.
         let vp = self.viewport.read(cx);
