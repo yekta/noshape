@@ -260,6 +260,24 @@ fn a_click_on_another_dxf_select_with_a_list_open_only_closes_it(cx: &mut TestAp
     assert!(cx.update(|cx| crate::os_menu::is_open(cx)), "the next click opens Options' list");
 }
 
+/// Live fields-exp377-face-dxf-3 s14: a click on the grayed Units unticks "Use workspace units" (no list opens); the
+/// next click opens Units' list.
+#[gpui::test]
+fn a_click_on_the_grayed_dxf_units_unticks_workspace_units(cx: &mut TestAppContext) {
+    let (window, view) = block_fillet(cx, "hist-dxf-units-off");
+    let sketch = feature(cx, &view, "Sketch 1");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_cad_export(crate::part_studio::flat_export::CadSource::Sketch(sketch), w, cx))).unwrap();
+    draw(cx, window);
+    let click = |cx: &mut TestAppContext| {
+        let b = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("fx-units").expect("fx-units");
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(b.center(), Modifiers::default());
+        draw(cx, window);
+        cx.update(|cx| crate::os_menu::is_open(cx))
+    };
+    assert!(!click(cx), "the grayed Units opens no list");
+    assert!(click(cx), "Units, now on, opens its list");
+}
+
 /// Live var45-ps-use-edit s54: Extrude 1 double-clicked while Sketch 1 is open closes the sketch (as ✓) and opens
 /// Extrude 1.
 #[gpui::test]

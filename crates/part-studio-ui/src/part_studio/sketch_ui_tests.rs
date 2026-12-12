@@ -7319,6 +7319,26 @@ fn a_mate_connector_field_makes_one_from_a_pick(cx: &mut TestAppContext) {
     assert_eq!((subs, chips), (1, serde_json::json!(["Mate connector"])));
 }
 
+/// Live ev1212-hole-countersink s10: a new Hole's Hole type picked again as it is (Drilled) is no edit, ✓ stays off
+/// (Chrome fires no change for the option already chosen).
+#[gpui::test]
+fn a_hole_type_picked_again_leaves_ok_off(cx: &mut TestAppContext) {
+    let (window, view, _, _) = block_part(cx, "hole-type-same-pick");
+    view.update(cx, |v, _| v.selection.clear());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("hole", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    draw(cx, window);
+    let dialog = view.update(cx, |v, _| v.edit.as_ref().expect("the Hole dialog").dialog.clone());
+    let (id, table) = cx.update(|cx| noshape_model::features::hole_tables::hole_table_param(&dialog.read(cx).feature.params));
+    let level = cx.update(|cx| dialog.read(cx).select(&format!("{id}#0"))).expect("the Hole type select");
+    let shown = cx.update(|cx| dialog.read(cx).feature.params.lookup(id).first().cloned());
+    let chosen = shown.or_else(|| noshape_model::features::hole_tables::table_level_default(table, &[])).expect("a Hole type");
+    assert!(cx.update(|cx| dialog.read(cx).ok_blocked()), "✓ off as the Hole opens");
+    cx.update_window(window, |_, w, cx| level.update(cx, |s, cx| s.pick_item(&chosen, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert!(cx.update(|cx| dialog.read(cx).ok_blocked()), "✓ still off after {chosen} picked again");
+}
+
 /// IN-FEATURE-MATE-CONNECTOR (live 1851): with "Sketch points to place holes"' mate connector button on, a face
 /// picked makes a mate connector inside the Hole: chip "Mate connector", the hole at it, no Mate connector feature.
 #[gpui::test]

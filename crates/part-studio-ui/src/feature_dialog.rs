@@ -4739,6 +4739,7 @@ impl FeatureDialog {
                     let lvl = level;
                     let ps2 = path_s.clone();
                     let base_path = prefix_path.clone();
+                    let was = chosen.clone();
                     let items = opts.iter().map(|o| (SharedString::from(o.0.to_string()), SharedString::from(o.1.to_string()))).collect();
                     let sel = self.os_select(
                         &format!("{path}#{level}"),
@@ -4752,7 +4753,11 @@ impl FeatureDialog {
                             // thread's Standard; et112-size-list s15, -tpi-list s15: Size, Threads/inch; hole17 M5 → M6).
                             this.keyboard_left = true;
                             this.blur_pending = true;
-                            this.set_lookup(&ps2, np, cx);
+                            // The level's own value picked again is no edit (Chrome fires no change): ✓ stays off and
+                            // the deeper levels keep theirs (live ev1212-hole-countersink s10: Hole type Drilled again).
+                            if *id != *was {
+                                this.set_lookup(&ps2, np, cx);
+                            }
                         },
                         cx,
                     );

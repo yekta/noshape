@@ -153,7 +153,7 @@ impl PartStudioView {
             };
             // Live (uip/2157-face-dxf-modal.png): the Units heading, the checkbox under it, then the units list.
             let units_select = {
-                let st = st.clone();
+                let (st, off, keys) = (st.clone(), st.clone(), body_focus.clone());
                 div()
                     .mt(px(7.))
                     .relative()
@@ -161,8 +161,16 @@ impl PartStudioView {
                         st.borrow_mut().units = i;
                         w.refresh();
                     }))
-                    // Live: Units is grayed while "Use workspace units" is on.
-                    .when(s.workspace_units, |d| d.child(div().absolute().inset_0().rounded(px(4.)).bg(gpui_kit::rgba(0x00000011)).occlude()))
+                    // Live: Units is grayed while "Use workspace units" is on. A click on it unticks the checkbox (its
+                    // label holds both; Chrome hands a disabled select's click to the label): no list opens (live
+                    // fields-exp377-face-dxf-3 s14).
+                    .when(s.workspace_units, |d| {
+                        d.child(div().id("fx-units-off").absolute().inset_0().rounded(px(4.)).bg(gpui_kit::rgba(0x00000011)).occlude().on_click(move |_, w, cx| {
+                            off.borrow_mut().workspace_units = false;
+                            w.focus(&keys, cx);
+                            w.refresh();
+                        }))
+                    })
             };
             body = body
                 .child(div().mt(px(4.)).child(crate::os_ui::field_label("Units")).child(div().mt(px(7.)).child(units_check)).child(crate::ui_script::mark(units_select, || "field:Units".into())))
