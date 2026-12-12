@@ -8,29 +8,19 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
-- 12-12 01:16 RESUME HERE (newest; the blocks below hold where this doesn't say).
-  - QUEUED 86bf3c5a (2 commits, skasm-mac): hover per tool from live2 sketch-hover-state-gaps-1211 (Trim: no light on a
-    constrained mid-span point or a lone curve, `Sketch::meets_nothing`; Offset takes the curve under a point; Trim/Offset
-    labels inert), in-plane label hit box 23 px centred 2 px below (dim-label-box-iso-1211: sketch-delete-key-dimensioned
-    s17 now matches; its step 1 is an old-recording Sketch plane "ok"), q with the selection it set dropped turns
-    Construction on (construction-toggle s30), woken circle tangent = circle on the line's right (LINE-TANGENT-WHICH-SIDE).
-  - Replays matched: patterns + spline end drag 3/3 (rp35), batch 1 (angle, dbl-click edit, driven, label drag, Offset
-    one side, Trim circle) 6/6 (rp36). TX199 closed: live's real click picks the font as ours; LINE-THROUGH-ORIGIN: live
-    draws it (seed steps lost the click).
-  - In flight: rp37 on vibex9 (bg; ~/tmp/skasm/rp37.out): construction-toggle, tx466, coincident-on-circle + batch 2
-    (Offset closed loop, Extend, Split, Use edge, Text edit, spline interior re-edit drag), batch 3 (Transform move/rotate),
-    constraints (ev1212 Collinear, Concentric, Fix-end drag, H/V two points, Normal, Parallel, Pierce, rect corner drag).
-    live2's notes: Concentric/H move the SECOND pick; Normal moves the circle; Fix then drag: nothing moves, no undo step;
-    Collinear = Coincident on two lines moving both; Transform in n view applies only on the sketch's check; spline fit
-    point drags only after re-editing; Text reopens via right-click Edit text, not a double-click. Fix what differs.
-- 12-11 22:5x RESUME HERE (newest; compaction at 221k).
-  - d6e6e292 (ev1211 fixes) LANDED 22:22; psui 52eda465 (Sketch plane "error") LANDED 22:45: score PLAIN from now on
-    (cmp-aside.sh no longer needed once the binary includes 52eda465).
-  - In flight: rp34 on vibex9 (bg task; ~/tmp/skasm/rp34.out, then an ASIDE compare) = the six seeds of d11535bc2b/2e42ff50
-    (centre-point arc, coincident on circle, construction toggle, Equal circles, perpendicular, tangent line-circle). Its
-    binary was built from main BEFORE 52eda465, so read the ASIDE score; rebuild before the next replay.
-  - Next: 1c54e852 Linear/Circular pattern seeds: replay (copy ~/tmp/skasm/rp30.sh, edit G1/G2) and fix what differs.
-  - Item 2 (hover × state × tool) waits on live2's SKETCH-HOVER-STATE-GAPS answer.
+- 12-12 05:07 RESUME HERE (newest; the blocks below hold where this doesn't say).
+  - LANDED: 86bf3c5a (hover per tool, in-plane label box, q fix, woken circle tangent on the line's right) and
+    de098ab369 (Coincident on an H-held line + a free line: the free one turns about its midpoint, the H line slides onto
+    it keeping its place along it; two free lines unchanged, cn185).
+  - QUEUED 7a16b059: sketch Text style (font, Bold, Italic) kept across sessions in app-core feature_settings.json, key
+    "sketchText" (scene `keep_text_style_in` hook, registered in psui part_studio_hooks::register). Lead 12-12: live keeps
+    it per user like Fillet/Chamfer/Hole; psui told to share the one store.
+  - Replays: rp37 (batches 2, 3, constraints, Collinear) 17/20 seeds; rp38 Collinear + Parallel/Concentric/Normal 4/4.
+    tx466 s15 and text-edit s9 differ only by live's remembered style (Bold/Italic, Tinos): lead had live2 reset the style
+    and retake both; replay them when the retakes land.
+  - Next: c75158156e (sketch copy + ctrl+v paste: at the pointer, selected, Transform; an unmoved click ends it; our code
+    matches) replay once it lands; the retaken text seeds. Replays: copy ~/tmp/skasm/rp38.sh on vibex9, edit G1/G2 (G3 is
+    never run).
 - 12-11 22:33 RESUME HERE (newest; the blocks below hold where this doesn't say).
   - Lead's queue (12-11 21:5x): 1. tx199 DONE: patch dropped (font-pick s21: our open font list covers the Text box, the
     click picks a font; live's CDP click passes under Chrome's popup; REQUESTS TX199-FONT-PICK-REAL-CLICK). 2. Sketch
