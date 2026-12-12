@@ -1,6 +1,6 @@
 {
  "name": "tx199-font-pick",
- "about": "Sketch on Top, n, Show constraints on: Text tool, box (0, 0)-(30, 10), the Font dropdown's third row picked, 'NOSHAPE', OK; sketch closed: the stored font. Live: no third font row was found to click, so the font stayed OpenSans-Regular.ttf: the font change was not exercised.",
+ "about": "Sketch on Top, n, Show constraints on: Text tool, box (0, 0)-(30, 10), the Font dropdown's third row picked, 'NOSHAPE', OK; sketch closed: the stored font. Live (retake 12-12, CDP-UNDER-LIST): s18 opens Chrome's native Font list (from Open Sans), which covers the Text box; s21's click there now goes as a real OS click and picks the row under it, Bebas Neue: the list closes, the Text box keeps focus with all text selected (0-12), so 'NOSHAPE' replaces Default text and the text is made in Bebas Neue. The earlier take's CDP click passed under the list (font unchanged, caret at 12).",
  "area": "sketch",
  "source": "live: depth batch 199 (sketch text, 4), 2026-12-05",
  "start": "empty",

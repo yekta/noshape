@@ -1,20 +1,20 @@
 {
  "scenario": "tx199-font-pick",
- "recorded": "2026-12-05T08:19:50.839Z",
+ "recorded": "2026-12-12T01:57:07.976Z",
  "app": {
   "name": "live",
-  "version": "web runtime 0adacf98979b8345c542",
+  "version": "web runtime 4c2d0459d25659e861f8",
   "platform": "linux (Chrome over CDP, software GL)",
   "viewport": [
    1919,
    992
   ],
-  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-03.2"
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-08.10"
  },
  "live": {
   "document": "644517511b64134f38edd2ae",
   "workspace": "b3f761018dee07404eee9fb0",
-  "element": "7fa69c5f5d85e9611d3979bd",
+  "element": "1de0310b286a7d0252645e79",
   "start": "empty",
   "startElement": "2490137255f656eeab93562a",
   "runner": "live2 .nstate-uip-2.json"
@@ -83,10 +83,10 @@
     }
    },
    "ok": true,
-   "ti": 21691,
-   "tmove": 21737,
-   "moves": 2,
-   "tdown": 22030,
+   "ti": 26530,
+   "tmove": 26581,
+   "moves": 3,
+   "tdown": 28649,
    "at": [
     155,
     58
@@ -110,7 +110,7 @@
        "kind": "query",
        "items": [],
        "active": true,
-       "state": "ok"
+       "state": "error"
       },
       {
        "label": "Disable imprinting",
@@ -134,7 +134,7 @@
         "kind": "query",
         "items": [],
         "active": true,
-        "state": "ok"
+        "state": "error"
        },
        {
         "label": "Disable imprinting",
@@ -173,7 +173,7 @@
      "undo": false,
      "redo": false
     },
-    "message": "Select a sketch plane \u00d7 Close",
+    "message": "Select a sketch plane × Close",
     "tooltip": null,
     "sketch": {
      "tool": null,
@@ -211,8 +211,9 @@
     },
     "measure": null
    },
-   "t": 24945,
-   "te": 24945
+   "t": 35268,
+   "te": 35268,
+   "shot": "tx199-font-pick-s01.png"
   },
   {
    "step": 2,
@@ -222,8 +223,8 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 24945,
-   "tmove": 28241,
+   "ti": 35574,
+   "tmove": 38888,
    "moves": 1,
    "state": {
     "focus": {
@@ -240,7 +241,7 @@
        "kind": "query",
        "items": [],
        "active": true,
-       "state": "ok"
+       "state": "error"
       },
       {
        "label": "Disable imprinting",
@@ -264,7 +265,7 @@
         "kind": "query",
         "items": [],
         "active": true,
-        "state": "ok"
+        "state": "error"
        },
        {
         "label": "Disable imprinting",
@@ -303,7 +304,7 @@
      "undo": false,
      "redo": false
     },
-    "message": "Select a sketch plane \u00d7 Close",
+    "message": "Select a sketch plane × Close",
     "tooltip": null,
     "sketch": {
      "tool": null,
@@ -341,8 +342,8 @@
     },
     "measure": null
    },
-   "t": 28695,
-   "te": 28695
+   "t": 39356,
+   "te": 39356
   },
   {
    "step": 3,
@@ -353,10 +354,10 @@
     }
    },
    "ok": true,
-   "ti": 28695,
-   "tmove": 28740,
-   "moves": 2,
-   "tdown": 29466,
+   "ti": 39356,
+   "tmove": 39393,
+   "moves": 3,
+   "tdown": 41521,
    "at": [
     1083,
     568
@@ -485,8 +486,9 @@
     },
     "measure": null
    },
-   "t": 31493,
-   "te": 31493
+   "t": 43486,
+   "te": 43486,
+   "shot": "tx199-font-pick-s03.png"
   },
   {
    "step": 4,
@@ -496,7 +498,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 31493,
+   "ti": 43715,
    "state": {
     "focus": {
      "kind": "none"
@@ -617,8 +619,8 @@
     },
     "measure": null
    },
-   "t": 34890,
-   "te": 34890
+   "t": 47040,
+   "te": 47040
   },
   {
    "step": 5,
@@ -627,7 +629,7 @@
     "key": "n"
    },
    "ok": true,
-   "ti": 34890,
+   "ti": 47040,
    "pointer": {
     "at": [
      1082,
@@ -636,7 +638,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 34898,
+   "tdown": 47047,
    "state": {
     "focus": {
      "kind": "none"
@@ -757,8 +759,9 @@
     },
     "measure": null
    },
-   "t": 36804,
-   "te": 36804
+   "t": 48948,
+   "te": 48948,
+   "shot": "tx199-font-pick-s05.png"
   },
   {
    "step": 6,
@@ -768,7 +771,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 36804,
+   "ti": 49145,
    "state": {
     "focus": {
      "kind": "none"
@@ -889,8 +892,8 @@
     },
     "measure": null
    },
-   "t": 39318,
-   "te": 39318
+   "t": 51671,
+   "te": 51671
   },
   {
    "step": 7,
@@ -902,7 +905,7 @@
     }
    },
    "ok": true,
-   "ti": 39318,
+   "ti": 51671,
    "checked_before": true,
    "via": "already ticked: no click",
    "state": {
@@ -1025,7 +1028,8 @@
     },
     "measure": null
    },
-   "te": 39402
+   "te": 51752,
+   "shot": "tx199-font-pick-s07.png"
   },
   {
    "step": 8,
@@ -1035,7 +1039,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 39402,
+   "ti": 51954,
    "state": {
     "focus": {
      "kind": "none"
@@ -1156,8 +1160,8 @@
     },
     "measure": null
    },
-   "t": 41936,
-   "te": 41936
+   "t": 54470,
+   "te": 54470
   },
   {
    "step": 9,
@@ -1168,10 +1172,10 @@
     }
    },
    "ok": true,
-   "ti": 41936,
-   "tmove": 41982,
-   "moves": 1,
-   "tdown": 42286,
+   "ti": 54470,
+   "tmove": 54502,
+   "moves": 2,
+   "tdown": 56107,
    "at": [
     548,
     58
@@ -1300,8 +1304,9 @@
     },
     "measure": null
    },
-   "t": 44225,
-   "te": 44225
+   "t": 58051,
+   "te": 58051,
+   "shot": "tx199-font-pick-s09.png"
   },
   {
    "step": 10,
@@ -1311,7 +1316,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 44225,
+   "ti": 58244,
    "state": {
     "focus": {
      "kind": "none"
@@ -1432,8 +1437,8 @@
     },
     "measure": null
    },
-   "t": 46961,
-   "te": 46961
+   "t": 61007,
+   "te": 61007
   },
   {
    "step": 11,
@@ -1448,8 +1453,8 @@
     "ms": 400
    },
    "ok": true,
-   "ti": 46961,
-   "tmove": 47012,
+   "ti": 61007,
+   "tmove": 61050,
    "moves": 1,
    "hover": [
     "IB"
@@ -1582,8 +1587,9 @@
     },
     "measure": null
    },
-   "t": 50380,
-   "te": 50380
+   "t": 68952,
+   "te": 68952,
+   "shot": "tx199-font-pick-s11.png"
   },
   {
    "step": 12,
@@ -1597,14 +1603,14 @@
     }
    },
    "ok": true,
-   "ti": 50380,
-   "tmove": 50420,
+   "ti": 69144,
+   "tmove": 69189,
    "moves": 2,
    "hover": [
     "IB"
    ],
-   "tdown": 52737,
-   "tup": 52851,
+   "tdown": 71492,
+   "tup": 71602,
    "at": [
     1083,
     519
@@ -1733,8 +1739,9 @@
     },
     "measure": null
    },
-   "t": 54711,
-   "te": 54711
+   "t": 73510,
+   "te": 73510,
+   "shot": "tx199-font-pick-s12.png"
   },
   {
    "step": 13,
@@ -1744,7 +1751,7 @@
     "ms": 600
    },
    "ok": true,
-   "ti": 54711,
+   "ti": 73722,
    "state": {
     "focus": {
      "kind": "none"
@@ -1865,8 +1872,8 @@
     },
     "measure": null
    },
-   "t": 57135,
-   "te": 57135
+   "t": 76156,
+   "te": 76156
   },
   {
    "step": 14,
@@ -1881,8 +1888,8 @@
     "ms": 400
    },
    "ok": true,
-   "ti": 57135,
-   "tmove": 57175,
+   "ti": 76156,
+   "tmove": 76194,
    "moves": 1,
    "hover": [],
    "at": [
@@ -2013,8 +2020,9 @@
     },
     "measure": null
    },
-   "t": 62820,
-   "te": 62820
+   "t": 82496,
+   "te": 82496,
+   "shot": "tx199-font-pick-s14.png"
   },
   {
    "step": 15,
@@ -2028,12 +2036,12 @@
     }
    },
    "ok": true,
-   "ti": 62820,
-   "tmove": 62864,
+   "ti": 82727,
+   "tmove": 82783,
    "moves": 2,
    "hover": [],
-   "tdown": 67361,
-   "tup": 67458,
+   "tdown": 87152,
+   "tup": 87250,
    "at": [
     1191,
     483
@@ -2066,12 +2074,12 @@
       {
        "label": "Bold",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Italic",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Flip horizontal",
@@ -2198,8 +2206,9 @@
     },
     "measure": null
    },
-   "t": 69387,
-   "te": 69387
+   "t": 89219,
+   "te": 89219,
+   "shot": "tx199-font-pick-s15.png"
   },
   {
    "step": 16,
@@ -2209,7 +2218,7 @@
     "ms": 600
    },
    "ok": true,
-   "ti": 69387,
+   "ti": 89430,
    "state": {
     "focus": {
      "kind": "field",
@@ -2234,12 +2243,12 @@
       {
        "label": "Bold",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Italic",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Flip horizontal",
@@ -2366,8 +2375,8 @@
     },
     "measure": null
    },
-   "t": 71830,
-   "te": 71830
+   "t": 91862,
+   "te": 91862
   },
   {
    "step": 17,
@@ -2377,7 +2386,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 71830,
+   "ti": 91862,
    "state": {
     "focus": {
      "kind": "field",
@@ -2402,12 +2411,12 @@
       {
        "label": "Bold",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Italic",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Flip horizontal",
@@ -2534,8 +2543,8 @@
     },
     "measure": null
    },
-   "t": 74548,
-   "te": 74548
+   "t": 94600,
+   "te": 94600
   },
   {
    "step": 18,
@@ -2546,8 +2555,8 @@
     }
    },
    "ok": true,
-   "ti": 74548,
-   "tmove": 74714,
+   "ti": 94600,
+   "tmove": 94702,
    "moves": 1,
    "at": [
     359,
@@ -2581,12 +2590,12 @@
       {
        "label": "Bold",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Italic",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Flip horizontal",
@@ -2713,8 +2722,9 @@
     },
     "measure": null
    },
-   "t": 76710,
-   "te": 76710
+   "t": 98199,
+   "te": 98199,
+   "shot": "tx199-font-pick-s18.png"
   },
   {
    "step": 19,
@@ -2724,7 +2734,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 76710,
+   "ti": 98436,
    "state": {
     "focus": {
      "kind": "field",
@@ -2749,12 +2759,12 @@
       {
        "label": "Bold",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Italic",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Flip horizontal",
@@ -2881,18 +2891,8 @@
     },
     "measure": null
    },
-   "t": 79771,
-   "te": 79771,
-   "liveRead": [
-    {
-     "read": "fontpick",
-     "result": {
-      "n": 0,
-      "rows": [],
-      "picked": null
-     }
-    }
-   ]
+   "t": 101459,
+   "te": 101459
   },
   {
    "step": 20,
@@ -2901,8 +2901,8 @@
     "name": "picked"
    },
    "ok": true,
-   "ti": 81630,
-   "shot": "/root/live-scratch/uipshots/tx199-font-pick-picked.png",
+   "ti": 101459,
+   "shot": "/root/live2-scratch/l24/ev/shots/tx199-font-pick-picked.png",
    "state": {
     "focus": {
      "kind": "field",
@@ -2927,12 +2927,12 @@
       {
        "label": "Bold",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Italic",
        "kind": "toggle",
-       "checked": false
+       "checked": true
       },
       {
        "label": "Flip horizontal",
@@ -3059,8 +3059,8 @@
     },
     "measure": null
    },
-   "t": 83651,
-   "te": 83651
+   "t": 103433,
+   "te": 103433
   },
   {
    "step": 21,
@@ -3068,13 +3068,12 @@
     "do": "click",
     "on": {
      "field": "Text"
-    }
+    },
+    "__os": true
    },
    "ok": true,
-   "ti": 83651,
-   "tmove": 83660,
-   "moves": 1,
-   "tdown": 83955,
+   "ti": 103433,
+   "via": "OS click (xdotool at screen 448,340): a native select list was open, which a CDP click passes under (live2 12-12 CDP-UNDER-LIST)",
    "at": [
     448,
     253
@@ -3090,10 +3089,10 @@
      "label": null,
      "text": "Default text",
      "selection": [
-      12,
+      0,
       12
      ],
-     "all": false
+     "all": true
     },
     "dialog": {
      "kind": "sketch-text",
@@ -3102,17 +3101,7 @@
       {
        "label": "Font",
        "kind": "select",
-       "value": "Open Sans"
-      },
-      {
-       "label": "Bold",
-       "kind": "toggle",
-       "checked": false
-      },
-      {
-       "label": "Italic",
-       "kind": "toggle",
-       "checked": false
+       "value": "Bebas Neue"
       },
       {
        "label": "Flip horizontal",
@@ -3163,7 +3152,7 @@
      {
       "id": "sketch-text-dialog",
       "title": "Text",
-      "text": "Text / Allerta / Allerta Stencil / Arimo / Balthazar / Baumans / Bebas Neue / Comic Neue / Courier Prime / Didact Gothic / Droid Sans Mono / Inconsolata / Inter / Michroma / MPLUSRounded1c / Noto Sans / Noto Sans Chinese Simplified / Noto Sans Chinese Traditional / Noto Sans Japanese / Noto Sans Korean / Noto Serif / Open Sans / Orbitron / Oswald / Poppins / PTSans / Rajdhani / Roboto / Roboto Slab / Ropa Sans / Sofia Sans / Source Sans Pro / Tinos / B / I / 12/250 characters",
+      "text": "Text / Allerta / Allerta Stencil / Arimo / Balthazar / Baumans / Bebas Neue / Comic Neue / Courier Prime / Didact Gothic / Droid Sans Mono / Inconsolata / Inter / Michroma / MPLUSRounded1c / Noto Sans / Noto Sans Chinese Simplified / Noto Sans Chinese Traditional / Noto Sans Japanese / Noto Sans Korean / Noto Serif / Open Sans / Orbitron / Oswald / Poppins / PTSans / Rajdhani / Roboto / Roboto Slab / Ropa Sans / Sofia Sans / Source Sans Pro / Tinos / 12/250 characters",
       "inputs": [
        {
         "placeholder": null,
@@ -3239,8 +3228,9 @@
     },
     "measure": null
    },
-   "t": 85907,
-   "te": 85907
+   "t": 105830,
+   "te": 105830,
+   "shot": "tx199-font-pick-s21.png"
   },
   {
    "step": 22,
@@ -3249,7 +3239,7 @@
     "key": "mod+a"
    },
    "ok": true,
-   "ti": 85907,
+   "ti": 106025,
    "pointer": {
     "at": [
      448,
@@ -3277,17 +3267,7 @@
       {
        "label": "Font",
        "kind": "select",
-       "value": "Open Sans"
-      },
-      {
-       "label": "Bold",
-       "kind": "toggle",
-       "checked": false
-      },
-      {
-       "label": "Italic",
-       "kind": "toggle",
-       "checked": false
+       "value": "Bebas Neue"
       },
       {
        "label": "Flip horizontal",
@@ -3338,7 +3318,7 @@
      {
       "id": "sketch-text-dialog",
       "title": "Text",
-      "text": "Text / Allerta / Allerta Stencil / Arimo / Balthazar / Baumans / Bebas Neue / Comic Neue / Courier Prime / Didact Gothic / Droid Sans Mono / Inconsolata / Inter / Michroma / MPLUSRounded1c / Noto Sans / Noto Sans Chinese Simplified / Noto Sans Chinese Traditional / Noto Sans Japanese / Noto Sans Korean / Noto Serif / Open Sans / Orbitron / Oswald / Poppins / PTSans / Rajdhani / Roboto / Roboto Slab / Ropa Sans / Sofia Sans / Source Sans Pro / Tinos / B / I / 12/250 characters",
+      "text": "Text / Allerta / Allerta Stencil / Arimo / Balthazar / Baumans / Bebas Neue / Comic Neue / Courier Prime / Didact Gothic / Droid Sans Mono / Inconsolata / Inter / Michroma / MPLUSRounded1c / Noto Sans / Noto Sans Chinese Simplified / Noto Sans Chinese Traditional / Noto Sans Japanese / Noto Sans Korean / Noto Serif / Open Sans / Orbitron / Oswald / Poppins / PTSans / Rajdhani / Roboto / Roboto Slab / Ropa Sans / Sofia Sans / Source Sans Pro / Tinos / 12/250 characters",
       "inputs": [
        {
         "placeholder": null,
@@ -3414,8 +3394,9 @@
     },
     "measure": null
    },
-   "t": 87755,
-   "te": 87755
+   "t": 107886,
+   "te": 107886,
+   "shot": "tx199-font-pick-s22.png"
   },
   {
    "step": 23,
@@ -3424,8 +3405,8 @@
     "text": "NOSHAPE"
    },
    "ok": true,
-   "ti": 87755,
-   "tdown": 87755,
+   "ti": 108093,
+   "tdown": 108093,
    "state": {
     "focus": {
      "kind": "field",
@@ -3445,17 +3426,7 @@
       {
        "label": "Font",
        "kind": "select",
-       "value": "Open Sans"
-      },
-      {
-       "label": "Bold",
-       "kind": "toggle",
-       "checked": false
-      },
-      {
-       "label": "Italic",
-       "kind": "toggle",
-       "checked": false
+       "value": "Bebas Neue"
       },
       {
        "label": "Flip horizontal",
@@ -3506,7 +3477,7 @@
      {
       "id": "sketch-text-dialog",
       "title": "Text",
-      "text": "Text / Allerta / Allerta Stencil / Arimo / Balthazar / Baumans / Bebas Neue / Comic Neue / Courier Prime / Didact Gothic / Droid Sans Mono / Inconsolata / Inter / Michroma / MPLUSRounded1c / Noto Sans / Noto Sans Chinese Simplified / Noto Sans Chinese Traditional / Noto Sans Japanese / Noto Sans Korean / Noto Serif / Open Sans / Orbitron / Oswald / Poppins / PTSans / Rajdhani / Roboto / Roboto Slab / Ropa Sans / Sofia Sans / Source Sans Pro / Tinos / B / I / 7/250 characters",
+      "text": "Text / Allerta / Allerta Stencil / Arimo / Balthazar / Baumans / Bebas Neue / Comic Neue / Courier Prime / Didact Gothic / Droid Sans Mono / Inconsolata / Inter / Michroma / MPLUSRounded1c / Noto Sans / Noto Sans Chinese Simplified / Noto Sans Chinese Traditional / Noto Sans Japanese / Noto Sans Korean / Noto Serif / Open Sans / Orbitron / Oswald / Poppins / PTSans / Rajdhani / Roboto / Roboto Slab / Ropa Sans / Sofia Sans / Source Sans Pro / Tinos / 7/250 characters",
       "inputs": [
        {
         "placeholder": null,
@@ -3582,8 +3553,9 @@
     },
     "measure": null
    },
-   "t": 90324,
-   "te": 90324
+   "t": 110650,
+   "te": 110650,
+   "shot": "tx199-font-pick-s23.png"
   },
   {
    "step": 24,
@@ -3593,7 +3565,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 90324,
+   "ti": 110829,
    "state": {
     "focus": {
      "kind": "field",
@@ -3613,17 +3585,7 @@
       {
        "label": "Font",
        "kind": "select",
-       "value": "Open Sans"
-      },
-      {
-       "label": "Bold",
-       "kind": "toggle",
-       "checked": false
-      },
-      {
-       "label": "Italic",
-       "kind": "toggle",
-       "checked": false
+       "value": "Bebas Neue"
       },
       {
        "label": "Flip horizontal",
@@ -3674,7 +3636,7 @@
      {
       "id": "sketch-text-dialog",
       "title": "Text",
-      "text": "Text / Allerta / Allerta Stencil / Arimo / Balthazar / Baumans / Bebas Neue / Comic Neue / Courier Prime / Didact Gothic / Droid Sans Mono / Inconsolata / Inter / Michroma / MPLUSRounded1c / Noto Sans / Noto Sans Chinese Simplified / Noto Sans Chinese Traditional / Noto Sans Japanese / Noto Sans Korean / Noto Serif / Open Sans / Orbitron / Oswald / Poppins / PTSans / Rajdhani / Roboto / Roboto Slab / Ropa Sans / Sofia Sans / Source Sans Pro / Tinos / B / I / 7/250 characters",
+      "text": "Text / Allerta / Allerta Stencil / Arimo / Balthazar / Baumans / Bebas Neue / Comic Neue / Courier Prime / Didact Gothic / Droid Sans Mono / Inconsolata / Inter / Michroma / MPLUSRounded1c / Noto Sans / Noto Sans Chinese Simplified / Noto Sans Chinese Traditional / Noto Sans Japanese / Noto Sans Korean / Noto Serif / Open Sans / Orbitron / Oswald / Poppins / PTSans / Rajdhani / Roboto / Roboto Slab / Ropa Sans / Sofia Sans / Source Sans Pro / Tinos / 7/250 characters",
       "inputs": [
        {
         "placeholder": null,
@@ -3750,8 +3712,8 @@
     },
     "measure": null
    },
-   "t": 93113,
-   "te": 93113
+   "t": 113570,
+   "te": 113570
   },
   {
    "step": 25,
@@ -3762,10 +3724,10 @@
     }
    },
    "ok": true,
-   "ti": 93113,
-   "tmove": 93124,
-   "moves": 1,
-   "tdown": 93438,
+   "ti": 113570,
+   "tmove": 113584,
+   "moves": 2,
+   "tdown": 114270,
    "at": [
     608,
     93
@@ -3904,8 +3866,9 @@
     },
     "measure": null
    },
-   "t": 95723,
-   "te": 95723
+   "t": 116306,
+   "te": 116306,
+   "shot": "tx199-font-pick-s25.png"
   },
   {
    "step": 26,
@@ -3915,7 +3878,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 95723,
+   "ti": 116500,
    "state": {
     "focus": {
      "kind": "none"
@@ -4046,8 +4009,8 @@
     },
     "measure": null
    },
-   "t": 99042,
-   "te": 99042
+   "t": 119849,
+   "te": 119849
   },
   {
    "step": 27,
@@ -4057,7 +4020,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 99042,
+   "ti": 119849,
    "state": {
     "focus": {
      "kind": "none"
@@ -4188,63 +4151,8 @@
     },
     "measure": null
    },
-   "t": 102080,
-   "te": 102080,
-   "liveRead": [
-    {
-     "read": "skall",
-     "result": {
-      "sid": "Fe3ixclImdOs7i3_0",
-      "ents": [
-       {
-        "id": "YbNJXYr4OzKC",
-        "start": null,
-        "end": null,
-        "c_isConstruction": false
-       }
-      ],
-      "cons": [
-       {
-        "name": "HORIZONTAL",
-        "id": "YbNJXYr4OzKC.horizontal",
-        "props": {
-         "constraintType": 4,
-         "direction": 0,
-         "id": "YbNJXYr4OzKC.horizontal",
-         "entityId": "YbNJXYr4OzKC.horizontal",
-         "name": "HORIZONTAL",
-         "value": null
-        }
-       },
-       {
-        "name": "COINCIDENT",
-        "id": "YbNJXYr4OzKC.firstSnap0",
-        "props": {
-         "constraintType": 1,
-         "direction": 0,
-         "id": "YbNJXYr4OzKC.firstSnap0",
-         "entityId": "YbNJXYr4OzKC.firstSnap0",
-         "name": "COINCIDENT",
-         "value": null
-        }
-       }
-      ]
-     }
-    },
-    {
-     "read": "errdump",
-     "result": [
-      [
-       "svg",
-       "[object SVGAnimatedString]",
-       "",
-       "",
-       53,
-       286
-      ]
-     ]
-    }
-   ]
+   "t": 122892,
+   "te": 122892
   },
   {
    "step": 28,
@@ -4253,8 +4161,8 @@
     "name": "text"
    },
    "ok": true,
-   "ti": 105749,
-   "shot": "/root/live-scratch/uipshots/tx199-font-pick-text.png",
+   "ti": 122892,
+   "shot": "/root/live2-scratch/l24/ev/shots/tx199-font-pick-text.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -4385,8 +4293,8 @@
     },
     "measure": null
    },
-   "t": 107809,
-   "te": 107809
+   "t": 124892,
+   "te": 124892
   },
   {
    "step": 29,
@@ -4395,7 +4303,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 107809,
+   "ti": 124892,
    "pointer": {
     "at": [
      608,
@@ -4404,7 +4312,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 107816,
+   "tdown": 124898,
    "state": {
     "focus": {
      "kind": "none"
@@ -4535,8 +4443,9 @@
     },
     "measure": null
    },
-   "t": 111154,
-   "te": 111154
+   "t": 128255,
+   "te": 128255,
+   "shot": "tx199-font-pick-s29.png"
   },
   {
    "step": 30,
@@ -4546,7 +4455,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 111154,
+   "ti": 128458,
    "state": {
     "focus": {
      "kind": "none"
@@ -4677,8 +4586,8 @@
     },
     "measure": null
    },
-   "t": 113685,
-   "te": 113685
+   "t": 130996,
+   "te": 130996
   },
   {
    "step": 31,
@@ -4687,7 +4596,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 113685,
+   "ti": 130996,
    "pointer": {
     "at": [
      608,
@@ -4696,7 +4605,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 113690,
+   "tdown": 131002,
    "state": {
     "focus": {
      "kind": "none"
@@ -4827,8 +4736,9 @@
     },
     "measure": null
    },
-   "t": 117029,
-   "te": 117029
+   "t": 134349,
+   "te": 134350,
+   "shot": "tx199-font-pick-s31.png"
   },
   {
    "step": 32,
@@ -4838,7 +4748,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 117029,
+   "ti": 134545,
    "state": {
     "focus": {
      "kind": "none"
@@ -4969,8 +4879,8 @@
     },
     "measure": null
    },
-   "t": 119597,
-   "te": 119597
+   "t": 137107,
+   "te": 137107
   },
   {
    "step": 33,
@@ -4981,10 +4891,10 @@
     }
    },
    "ok": true,
-   "ti": 119597,
-   "tmove": 119655,
-   "moves": 1,
-   "tdown": 119943,
+   "ti": 137107,
+   "tmove": 137165,
+   "moves": 2,
+   "tdown": 137763,
    "at": [
     424,
     93
@@ -5057,8 +4967,9 @@
     },
     "measure": null
    },
-   "t": 122033,
-   "te": 122033
+   "t": 139973,
+   "te": 139973,
+   "shot": "tx199-font-pick-s33.png"
   },
   {
    "step": 34,
@@ -5068,7 +4979,7 @@
     "ms": 2000
    },
    "ok": true,
-   "ti": 122033,
+   "ti": 140183,
    "state": {
     "focus": {
      "kind": "none"
@@ -5133,26 +5044,9 @@
     },
     "measure": null
    },
-   "t": 125837,
-   "te": 125837,
-   "liveRead": [
-    {
-     "read": "txread",
-     "result": [
-      {
-       "name": "Sketch 1",
-       "ents": [
-        "{\"T\":\"BTMSketchTextEntity\",\"baselineStartX\":0,\"baselineStartY\":0,\"baselineDirectionX\":0.06442523621586184,\"baselineDirectionY\":0,\"ascent\":0.010050834156572819,\"isConstruction\":false,\"parameters\":[{\"T\":\"BTMParameterString\",\"value\":\"OpenSans-Regular.ttf\",\"parameterId\":\"fontName\",\"libraryRelationType\":\"DEFAULT\",\"parameterName\":\"\"},{\"T\":\"BTMParameterString\",\"value\":\"NOSHAPE\",\"parameterId\":\"text\",\"libraryRelationType\":\"DEFAULT\",\"parameterName\":\"\"},{\"T\":\"BTMParameterBoolean\",\"value\":false,\"parameterId\":\"mirrorHorizontal\",\"libraryRelationType\":\"DEFAULT\",\"parameterName\":\"\"},{\"T\":\"BTMParameterBoolean\",\"value\":false,\"parameterId\":\"mirrorVertical\",\"libraryRelationType\":\"DEFAULT\",\"parameterName\":\"\"}],\"i"
-       ],
-       "cons": [
-        "HORIZONTAL localFirst=\"YbNJXYr4OzKC.sketch_text.baseline\"",
-        "COINCIDENT localFirst=\"YbNJXYr4OzKC.sketch_text.baseline.start\" externalSecond=[{\"T\":\"BTMIndividualQuery\",\"geometryIds\":[\"IB\"]}]"
-       ]
-      }
-     ]
-    }
-   ]
+   "t": 144001,
+   "te": 144001
   }
  ],
- "t0_epoch_ms": 1796458769268
+ "t0_epoch_ms": 1797040601536
 }
