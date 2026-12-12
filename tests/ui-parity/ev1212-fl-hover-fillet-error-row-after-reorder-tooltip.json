@@ -1,0 +1,50 @@
+{
+ "name": "ev1212-fl-hover-fillet-error-row-after-reorder-tooltip",
+ "about": "spline-parts (Sketch 1, Extrude 1, Fillet 1, Fillet 2, Sketch 2, Extrude 2, Sketch 3, Extrude 3): Fillet 1 dragged above Sketch 1 (an error row); hover the Fillet 1 row (tooltip text?). Live: after Fillet 1 is dragged above Sketch 1 (an error row), hovering the Fillet 1 row for 1.8 s shows no tooltip text in the page.",
+ "area": "psui",
+ "start": "spline-parts",
+ "steps": [
+  {
+   "do": "drag",
+   "from": {
+    "feature": "Fillet 1"
+   },
+   "to": {
+    "feature": "Sketch 1",
+    "edge": "top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "dragged"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b37/js/tip.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Fillet 1"
+   },
+   "ms": 1800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b37/js/tip.js"
+  },
+  {
+   "do": "shot",
+   "name": "hover"
+  }
+ ]
+}

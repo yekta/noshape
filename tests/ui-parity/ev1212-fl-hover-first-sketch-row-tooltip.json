@@ -1,0 +1,27 @@
+{
+ "name": "ev1212-fl-hover-first-sketch-row-tooltip",
+ "about": "overlap (Sketch 1, Extrude 1 = Part 1 40 x 30 x 10; Sketch 2, Extrude 2 = Part 2 20 x 10 x 15 over x 30..50, y 10..20): hover the Sketch 1 row (tooltip text?). Live: hovering the Sketch 1 row shows the tooltip 'Sketch 1 (Hidden) is not fully defined'.",
+ "area": "psui",
+ "start": "overlap",
+ "steps": [
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b37/js/tip.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Sketch 1"
+   },
+   "ms": 1800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b37/js/tip.js"
+  },
+  {
+   "do": "shot",
+   "name": "hover"
+  }
+ ]
+}
