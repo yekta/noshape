@@ -2646,6 +2646,14 @@ impl SketchEditor {
         matches!(self.drag, Some(DragState::TrimPath { .. }))
     }
 
+    /// The point or curve being dragged, if geometry is being dragged.
+    pub fn dragged_entity(&self) -> Option<EntityId> {
+        match self.drag {
+            Some(DragState::Geometry { handle: DragHandle::Point(id) | DragHandle::Entity { id, .. }, .. }) => Some(id),
+            _ => None,
+        }
+    }
+
     /// The point being dragged, if a point drag is in progress.
     pub fn dragged_point(&self) -> Option<EntityId> {
         match self.drag {

@@ -5559,7 +5559,7 @@ impl PartStudioView {
     /// sk38-*-count-typed s29: no measure until Enter).
     pub(super) fn sketch_readout(&self, ed: &SketchEditor, data: &SketchData, units: &noshape_units::UnitPrefs, cx: &App) -> Vec<(String, String)> {
         // (Hidden while geometry is dragged: live si451-drag-onto-selected s40.)
-        if self.pattern_box_open() || ed.geometry_dragging() || self.offset_face_pick().is_some() {
+        if self.pattern_box_open() || readout_dragged_away(ed, data) || self.offset_face_pick().is_some() {
             return Vec::new();
         }
         self.sketch_mixed_readout(cx).or_else(|| self.sketch_text_readout(cx)).unwrap_or_else(|| ed.selection_readout(data, units))
@@ -8489,4 +8489,10 @@ fn on_curve_badge() -> gpui_kit::Div {
     let bar = || div().w(px(4.)).h(px(2.)).bg(gpui_kit::rgb_static(0x6c7377));
     let square = div().size(px(4.)).flex().items_center().justify_center().bg(gpui_kit::rgb_static(0x5b5f61)).child(div().size(px(2.)).bg(gpui_kit::rgb_static(0x353536)));
     h_flex().debug_selector(|| "on-curve-glyph".into()).h(px(4.)).items_center().gap(px(1.)).child(bar()).child(square).child(bar())
+}
+
+/// Geometry is dragged and the readout hides till the release; a used curve held in a drag doesn't move, its readout
+/// stays (live used22-hover-select-held s23).
+pub(super) fn readout_dragged_away(ed: &SketchEditor, data: &SketchData) -> bool {
+    ed.dragged_entity().is_some_and(|e| !data.sketch.entity(e).is_some_and(|x| x.external))
 }

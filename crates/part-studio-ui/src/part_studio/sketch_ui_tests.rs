@@ -14312,6 +14312,50 @@ fn an_edge_used_twice_lies_on_its_first_copy_and_the_sketch_stays_fine(cx: &mut 
     assert_eq!(got, (Some("ok"), None, vec!["COINCIDENT", "COINCIDENT", "PROJECTED", "PROJECTED", "PROJECTED", "PROJECTED"]), "(title, message, constraints): {}", st["sketch"]);
 }
 
+/// Live used22-hover-select-held s23-s25: a selected used line held in a drag doesn't move, its Length readout stays
+/// (a drag of the sketch's own geometry hides it till the release, si451-drag-onto-selected s40).
+#[gpui::test]
+fn a_used_line_held_in_a_drag_keeps_its_readout(cx: &mut TestAppContext) {
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "10 mm", "operationType": "NEW" } },
+    ] });
+    let (window, view) = part_studio_from(cx, "used-held-readout", Some(start));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let (window, view) = sketch_in(cx, window, view, Tool::Select);
+    let edge = cx.update(|cx| {
+        let body = &view.read(cx).display.bodies[0];
+        body.edge_refs.iter().zip(&body.mesh.edges).find(|(_, pl)| pl.iter().all(|p| p[1].abs() < 1e-7 && (p[2] - 0.01).abs() < 1e-7)).expect("the top front edge").0.clone()
+    });
+    cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().model_selection = vec![edge]));
+    keys(cx, window, &["u"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let mid = cx.update(|cx| {
+        let d = view.read(cx).sketch_data(cx).expect("the sketch");
+        let line = d.sketch.entities().find(|e| e.external && e.kind() == noshape_sketch::EntityKind::Line).expect("the used line");
+        let (a, b) = line.endpoints().expect("its ends");
+        (d.sketch.point(a).unwrap() + d.sketch.point(b).unwrap()) / 2.0
+    });
+    let at = on_screen(cx, &view, mid);
+    let send = |cx: &mut TestAppContext, ev: ViewportEvent| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| { let vp = v.viewport.clone(); v.on_viewport_event(&vp, &ev, w, cx); })).unwrap();
+        draw(cx, window);
+    };
+    let at_px = |y: f64| DVec2::new(at.x, at.y - y);
+    send(cx, ViewportEvent::PointerMove { position: at_px(0.), modifiers: Modifiers::default() });
+    send(cx, ViewportEvent::ToolDown { position: at_px(0.), modifiers: Modifiers::default(), click_count: 1 });
+    send(cx, ViewportEvent::ToolUp { position: at_px(0.), modifiers: Modifiers::default() });
+    let measured = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)["measure"]["readout"][0]["name"].clone()).unwrap();
+    assert_eq!(measured(cx), serde_json::json!("Length"), "the used line selected");
+    send(cx, ViewportEvent::ToolDown { position: at_px(0.), modifiers: Modifiers::default(), click_count: 1 });
+    for k in 1..=4 {
+        send(cx, ViewportEvent::ToolDrag { position: at_px(10. * k as f64) });
+    }
+    let held = cx.update(|cx| view.read(cx).sketch.as_ref().is_some_and(|e| e.dragged_entity().is_some()));
+    assert_eq!((held, measured(cx)), (true, serde_json::json!("Length")), "(held in a drag, readout)");
+    send(cx, ViewportEvent::ToolUp { position: at_px(40.), modifiers: Modifiers::default() });
+}
+
 /// Live used22-line-from-used-end: a line from a used edge's end along the block's next top edge ends on that edge,
 /// COINCIDENT with it as with the used end (no VERTICAL / HORIZONTAL, no PROJECTED for the edge).
 #[gpui::test]
