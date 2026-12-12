@@ -1,0 +1,59 @@
+{
+ "name": "ev1212-view-menu-section-view-escape",
+ "about": "overlap (Sketch 1, Extrude 1 = Part 1 40 x 30 x 10; Sketch 2, Extrude 2 = Part 2 20 x 10 x 15 over x 30..50, y 10..20): right-click Part 2's top face (40,15,15) \u203a Section view\u2026; Escape. Live: the face menu's Section view\u2026 opens a Section view dialog (Section planes 1, the picked face) and the view shows the section; no undo step. Escape closes it and the view is back as before the menu (only the menu area differs).",
+ "area": "psui",
+ "start": "overlap",
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "face": [
+     40,
+     15,
+     15
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "section-menu"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Section view\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "section"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  }
+ ]
+}
