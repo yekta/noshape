@@ -8,6 +8,17 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
+- 12-12 13:25 RESUME HERE (newest; the blocks below hold where this doesn't say).
+  - QUEUED beefdb1b = cfd173c7 (perp + paste) + 7a50605e32: a model edge midpoint the pointer passes wakes for any click
+    (`woken_edge_mid` set in apply_external_snap; left out of woken_at while the pointer is within INFERENCE_PX of it;
+    GPUI test a_circle_centre_aligned_with_a_passed_model_edge_midpoint_takes_a_point_there). Confirm with a replay of
+    ev1212-bool-subtract-cylinder-through (rp46.sh on vibex9: + drw431-dim-frame-edge, zprobe-perp-c).
+  - rp45 (batches 26-27 + bool-subtract-cylinder, binary before the midpoint fix) running: triage its sketch diffs.
+  - REQUESTS: 13:13 PERP-REACH-N (TEXT-DELETE-COUNT + probes a/b), 13:19 dr454 seeds lack live's off-script OK click
+    (DEPTH-2021's hole-table diffs are that), 13:23 perp-c: our Line start click lands in line 2's lit glyph's held margin
+    (GLYPH_HOLD_MARGIN) and selects the constraint; live makes the line. Wait for live2's takes.
+  - DEPTH-0750 drw431-dim-frame-edge s10: live lists its 7.740 frame-length dimension only at s11 (after Escape);
+    check ours' text/position in rp46; likely live reader lag.
 - 12-12 13:09 RESUME HERE (newest; the blocks below hold where this doesn't say).
   - LANDED today: de098ab369, c28701c593 (Text style kept), b5850df3f2 (Offset side), e7edb3b85f (Circle centre's
     woken midpoint point made with the circle), d5e2881fd3 (Ctrl+V pastes a Copy sketch clipboard).
