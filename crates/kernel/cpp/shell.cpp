@@ -12634,7 +12634,7 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
     ShapeUpgrade_UnifySameDomain usd(r, true, true, false);
     usd.SetLinearTolerance(1e-7);
     usd.SetAngularTolerance(1e-10);
-    bool unframe = false;
+    bool unframe = false, threw = false;
     try
     {
       usd.Build();
@@ -12651,14 +12651,29 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
         throw;
       if (dbg)
         std::fprintf(stderr, "slabs: unify threw on the framed cylinders (%s): unframed\n", e.GetMessageString());
-      unframe = true;
+      unframe = threw = true;
     }
     if (unframe)
     {
-      framed = HHist();
-      r      = unframed;
-      usd.Initialize(r, true, true, false);
+      const TopoDS_Shape on_frames = r;
+      usd.Initialize(unframed, true, true, false);
       usd.Build();
+      // Unframed where that keeps the solid; where it breaks it too, the framed one (healed below): the disc with a
+      // boss and a block shelled on OCCT's Boolean, whose pieces' last bits differ on macOS and Windows, unify framed
+      // into 33 faces, an edge on three, and unframed into 45, a shell left open: unframed and healed, 44 faces, framed
+      // and healed, Linux's 28 (main CI 48974458624).
+      if (!threw && !valid_solid(single_solid(usd.Shape())))
+      {
+        if (dbg)
+          std::fprintf(stderr, "slabs: unify broke the unframed cylinders too: framed\n");
+        usd.Initialize(on_frames, true, true, false);
+        usd.Build();
+      }
+      else
+      {
+        framed = HHist();
+        r      = unframed;
+      }
     }
     hs = usd.History();
     if (!framed.IsNull())
