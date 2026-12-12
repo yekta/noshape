@@ -10,13 +10,13 @@ The live recorder (uip/run.mjs) mapped a face sketch's sketch_point at z 0 until
 (SKZ = the face's z). Triage l24/tri/tri4.py (recorded camera): 310 face-sketch seeds were top-down/ortho (offset 0) and stay;
 these 34 were tilted (offset 8.66 mm) and get retaken, one retake batch per new batch, ev1212 first:
   dc570: sketch
-  ev1212: bool-union-then-fillet-undo-redo chamfer-rect-pocket-rim-undo-redo extrude-add-boss-undo-redo extrude-new-part-undo-redo extrude-new-then-union-undo-redo extrude-remove-blind-pocket-undo-redo extrude-remove-rect-pocket-undo-redo extrude-remove-through-all-undo-redo extrude-remove-two-holes-through-undo-redo extrude-remove-up-to-next-undo-redo extrude-remove-up-to-vertex-undo-redo extrude-up-to-face-plane-undo-redo fillet-pocket-rim-undo-redo
+  ev1212: ALL 13 RETAKEN (eb073183d0 new-part; ad67c968ae 4; 80f9e18a97 8): no longer artefacts once those land.
   ex538: add-merge-off depth-expression depth-zero draft endtype-keeps-depth enter-commits remove-symmetric remove-through-all second-end thin-repick thin up-to-face-own-top up-to-vertex-bottom
   fields: fields-ex538-second-end-17 fields-ex538-up-to-face-own-top-23 fields-ex538-up-to-vertex-bottom-25
   un559: next-above-partial next-above-small-add next-above-small-offset next-above-small
-  Also batch 27's ev1212-extrude-add-two-bosses (recorded before the fix). Drop a line here when its retake lands.
+  batch 27's two-bosses: RETAKEN (ad67c968ae). Next retake batch: ex538 + fields-ex538 (with batch 29), then un559 + dc570.
 
-## NEXT (state 08:47 UTC 12-12; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
+## NEXT (state 10:16 UTC 12-12; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
 00000. lead 00:1x constraints + Boolean flows + psui retakes DONE (gens l24/sk19/gen19.py,gen19b.py, l24/bo20/gen20.py):
    B1-B3 of the sketch seeds + constraints e3753c528f + Booleans b95cae3205 LANDED. QUEUED b54f3ada: ev1212-collinear +
       psui retakes folder-menu-{unpack,collapse-all,collapse-then-expand-all,-selected}, folder-rclick-menu,
@@ -93,9 +93,13 @@ these 34 were tilted (offset 8.66 mm) and get retaken, one retake batch per new 
    Batch 26 QUEUED 2850be91b2: plane-point-normal, plane-line-angle (retaken; reset setup Plane Line angle Angle 0 +
    Offset 25), fillet/chamfer-three-edges-corner, shell-after-fillet, bool-union-disjoint-parts, bool-subtract-keep-tools
    (Keep tools now ON on the account; BOOL unticks); gen l24/b50/gen50.py.
-   Batch 27 RUNNING (gen l24/b51/gen51.py, units l24-b51-2/-4): fillet-then-chamfer-adjacent, chamfer-then-fillet-adjacent,
-   shell-then-fillet-outer-edge, bool-subtract-reversed-roles, extrude-add-two-bosses, extrude-remove-slot-along-x.
-   NEXT: analyse/put/land batch 27, then batch 28 (~6 everyday Part Studio + Boolean seeds).
+   Batch 27 QUEUED eb073183d0: chamfer-then-fillet-adjacent, shell-then-fillet-outer-edge, bool-subtract-reversed-roles,
+   extrude-remove-slot-along-x (gen l24/b51). Batch 28 QUEUED ad67c968ae: chamfer/shell/plane-offset/fillet-add-edge/bool-keep-tools
+   edited from the list, mirror-part-about-face (merges: 1 part), + two-bosses, fillet-then-chamfer (gen l24/b52/gen52.py).
+   skasm TEXT-DELETE-COUNT + PERP-SECOND-TOPVIEW answered in REQUESTS 10:15 (seeds ev1212-zprobe-*, 80f9e18a97; gen l24/b53/gen53q.py).
+   Live signed lanes 2+4 out ~09:3x (runs fail in 1 s, 401): relogin2.sh <2|4> fixed it.
+   NEXT: batch 29 (~6 everyday seeds) + retake batch ex538/fields-ex538 (rt/sc from tests/ui-parity; old live in rt52/*.old.json;
+   compare with rt52/cmp.py, keep notes when SAME).
 000000. QUEUE (lead 03:5x), state 04:42:
    (0) BK471-DIM-PLACE WITHDRAWN by skasm (fixed on main); units stopped; partial table live/skasm/dim-place-region-1211 + REQUESTS Done.
    (1) psui answers DONE + reported (live/psui/psui-q-1211). Seeds DONE: 41 fields-* remembered seeds committed 08a8bb6d7b, queued.
