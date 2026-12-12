@@ -8132,11 +8132,31 @@ fn a_sweep_opens_with_the_last_committed_type_and_profile_control(cx: &mut TestA
     assert!(got.is("bodyType", "SURFACE") && got.is("profileControl", "KEEP_ORIENTATION"), "{got:?}");
 }
 
-/// Live B565: Boolean opens with Keep tools as last committed.
+/// Live B565, live2 ev1212 batch 22: Boolean opens with Keep tools as last committed with ✓; one unticked, then Escaped,
+/// leaves it on.
 #[gpui::test]
 fn a_boolean_opens_with_the_last_committed_keep_tools(cx: &mut TestAppContext) {
-    let got = commit_then_reopen_with(cx, "remembered-boolean", "booleanBodies", &[("keepTools", noshape_model::ParamValue::Bool(true))]);
-    assert!(got.bool("keepTools"));
+    use noshape_model::ParamValue::Bool;
+    let (window, view) = part_studio(cx, "remembered-boolean");
+    let mm = noshape_units::UnitPrefs::default();
+    view.update(cx, |v, _| v.ui.remembered.clear());
+    let edit = |keep: bool, accept: bool, cx: &mut TestAppContext| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("booleanBodies", w, cx))).unwrap();
+        let dialog = cx.update(|cx| view.read(cx).edit.as_ref().map(|e| e.dialog.clone())).expect("the Boolean dialog");
+        dialog.update(cx, |d, cx| d.set_value("keepTools", Bool(keep), cx));
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| if accept { v.accept_edit(false, w, cx) } else { v.cancel_edit(w, cx) })).unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_none());
+    };
+    let opens = |cx: &mut TestAppContext| {
+        let mut f = cx.update(|cx| view.read(cx).studio(cx).unwrap().new_feature("booleanBodies", &mm).unwrap());
+        cx.update(|cx| view.read(cx).apply_remembered(&mut f, &mm));
+        f.params.bool("keepTools")
+    };
+    let default = opens(cx);
+    edit(true, true, cx);
+    let committed = opens(cx);
+    edit(false, false, cx);
+    assert_eq!((default, committed, opens(cx)), (false, true, true), "(Keep tools at first, after a ✓ with it on, after an Escape with it off)");
 }
 
 /// Live B565: Extrude's depth and Shell's thickness are not remembered (each opens with its default again); nor are Revolve,

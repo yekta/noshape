@@ -24,9 +24,14 @@ fn path() -> std::path::PathBuf {
     crate::paths::config_dir().join("feature_settings.json")
 }
 
+/// The values a session finds on disk (none when the file is missing or unreadable).
+fn read(path: &std::path::Path) -> BTreeMap<String, Groups> {
+    std::fs::read(path).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
+}
+
 fn with_store<R>(f: impl FnOnce(&mut BTreeMap<String, Groups>) -> R) -> R {
     let mut g = STORE.lock().unwrap_or_else(|e| e.into_inner());
-    let store = g.get_or_insert_with(|| std::fs::read(path()).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default());
+    let store = g.get_or_insert_with(|| read(&path()));
     f(store)
 }
 
@@ -55,4 +60,22 @@ pub fn put(key: &str, groups: &Groups) {
     std::thread::spawn(move || {
         let _ = std::fs::write(p, bytes);
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Live2 ev1212 batch 22: a ✓'d Boolean's Keep tools is there in the next session (written as `put` writes it, read
+    /// as a starting app reads it).
+    #[test]
+    fn a_committed_keep_tools_is_read_back_by_the_next_session() {
+        let groups: Groups = [(String::new(), [("keepTools".to_string(), ParamValue::Bool(true))].into_iter().collect())].into_iter().collect();
+        let store: BTreeMap<String, Groups> = [("booleanBodies".to_string(), groups)].into_iter().collect();
+        let file = std::env::temp_dir().join(format!("noshape-feature-settings-{}.json", std::process::id()));
+        std::fs::write(&file, serde_json::to_vec_pretty(&store).unwrap()).unwrap();
+        let back = read(&file);
+        let _ = std::fs::remove_file(&file);
+        assert_eq!(back.get("booleanBodies").and_then(|g| g.get("")).and_then(|v| v.get("keepTools")), Some(&ParamValue::Bool(true)));
+    }
 }
