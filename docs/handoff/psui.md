@@ -41,7 +41,31 @@ rest), called by the assembly's refresh_scene when its manipulator frame (ui.man
 test_view (quick presses) for the 4 assembly test windows and the test waits for triad then manip_hover. vibex9 Linux:
 part-studio feel 54/54, assembly-ui 291/291. Check Windows CI after it lands; then remove worktree psui-p0 by exact name.
 
-## RESUME HERE 12-12 09:55 (Yekta thread; compacted at 211k: read narrowly)
+## RESUME HERE 12-12 13:10 (Yekta thread; compacted at 221k: read narrowly)
+- QUEUED (worktree psui-ev, branch psui-evb, 3 commits): a click on an Export as DXF/DWG checkbox takes the keyboard
+  from File name (flat_export.rs body_focus + GPUI test a_dxf_export_checkbox_click_takes_the_keyboard_from_the_file_name,
+  Mac ok); "remembered" Hole seeds for ev1212 hole-counterbore / hole-simple / hole-countersink / hole-drilled-through-all
+  and Text Bold/Italic (sketchText) for tx199-font-pick. If land.sh failed: rebase by hand, re-run.
+- Earlier queue (psui-facts): af0ef714, f440693c: check they landed; then recheck the 11 seeded + extrude-edit-undo-in-
+  dialog, rerun fl-rename-escape-undo alone with NOSHAPE_UIP_LOGS=1; remove psui-facts by exact name.
+- ev1212 part b DONE 36/43 (vibex9 ~/tmp/psui/ev-b/run.log). skasm landed the circle-centre and Copy sketch + Ctrl+V
+  fixes on main first (d5e2881fd3): skasm owns the ev1211/ev1212 sketch seeds, don't fix those. Hole/tx199 seeded;
+  exp377 fixed (above). Rerun those 5 with part c.
+- NEXT: part c (ev-c.txt, 13) + the 5 part b reruns on vibex9 (uip9.sh from psui-ev), then part d (ev-d.txt + batches
+  24 bac26e42, 25 47d7c4da, 26 2850be91b2). un559 x4 + dc570-sketch + ex538 (16) retaken by live2 (8cec43f9, da89dfb9):
+  replay once on main; un559-next-above-small/-add/-offset now commit Extrude 3 ok in live (core checks evaluator;
+  no psui test encodes the old error, lead told). Face-sketch artefact list is EMPTY.
+- SECTION VIEW CHANGED IN LIVE (live2 confirmed 12-12; build it, app-core/src/section_dialog.rs shared with
+  assembly-ui assembly_behaviors.rs:6117, part-studio-ui part_studio/section.rs): tabs Standard | Intersection (no
+  tooltips); fields Section planes, an unlabelled enum dropdown "Exclude" (default) | "Include", tooltip "Selection
+  type", then Items to exclude/include. Intersection tab: same fields; view (iso, Front plane): the parts' shaded faces
+  vanish, only thin dark lines remain (the section's intersection outline), in a shifted area; back to Standard is
+  pixel-identical. Tips: "Section planes", "Items to exclude", "Select default plane" (side button), x "Delete Section
+  plane 1 (Front)"; help button. Evidence /root/live2-scratch/l24/sv1212/dlg1.json, dlg2.json and fresh
+  /root/live2-scratch/l24/rt/out/sec384-open-face.json. live2 is retaking 20 Section seeds: replay after.
+- qa (12-12): bs146-presel s3 waits on a live probe at our click point (EDGE vs SKETCH_ENTITY by click point).
+
+## (older) 12-12 09:55 (Yekta thread; compacted at 211k: read narrowly)
 - Worktree psui-facts (Mac target warm; stack folds by its name). QUEUED af0ef714 (Plane midpoint = Edge point GPU
   test) and f440693c (2 commits: Ctrl+Z on a dialog button steps the dialog, only Focus::Box swallows it + fields row
   "Tab, then Ctrl+Z"; 11 ev1212 scenarios get "remembered" seeds fillet 3/4 mm, chamfer 2 mm, extrude THIN). Mac
