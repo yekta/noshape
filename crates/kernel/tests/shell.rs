@@ -2074,3 +2074,17 @@ fn cli_shell_gpf_shell3_on_the_merged_cylinder() {
     assert!(r.is_valid());
     assert!((vol(&r) * 1e9 - 53629.125).abs() < 1e-2, "{} mm³", vol(&r) * 1e9);
 }
+
+/// Bool sweep seed 3020: a filleted bracket with holes shelled hollow 3.96 mm outward. OCCT's unify left a hole's wall
+/// in two pieces on one cylinder (36 faces, OCCT's run 35 with another pair apart); the kernel's unify joins them.
+#[test]
+fn a_hollow_shell_joins_a_holes_wall_left_in_two() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell");
+    let s = read_brep(&dir.join("sweep-3020-input.brep")).unwrap();
+    set_working_scale(1000.0).unwrap();
+    let r = shell_solid(&s, &[], 0.0039624, ShellSide::Outside, ShellMethod::Auto).expect("the shell").shape;
+    assert!(r.is_valid());
+    assert!((vol(&r) * 1e9 - 47226.990).abs() < 0.01, "{}", vol(&r) * 1e9);
+    let t = r.shown_topology().unwrap();
+    assert_eq!((t.face_count(), t.edge_count(), t.vertex_count()), (34, 85, 53));
+}

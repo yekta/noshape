@@ -12732,6 +12732,25 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       r = fixed;
     }
   }
+  // Faces on one plane or cylinder still meeting along an edge (OCCT's unify left a hole's wall in two pieces, after
+  // either Boolean: bool sweep seed 3020): the kernel's unify, kept where valid with the volume.
+  if (valid_solid(r) && unmerged_neighbours(r))
+  {
+    HHist              uh;
+    const TopoDS_Shape u  = single_solid(unify_shape(r, uh));
+    const double       v0 = volume_of(r);
+    if (!u.IsSame(r) && valid_solid(u) && std::abs(volume_of(u) - v0) <= 1e-9 * std::abs(v0))
+    {
+      if (!uh.IsNull())
+      {
+        if (hs.IsNull())
+          hs = uh;
+        else
+          hs->Merge(uh);
+      }
+      r = u;
+    }
+  }
   if (std::getenv("NOSHAPE_SHELL_DEBUG"))
     std::fprintf(stderr, "slabs: result valid %d volume %.6g (solid %.6g)\n", (int)valid_solid(r), r.IsNull() ? 0.0 : volume_of(r), volume_of(solid));
   if (!r.IsNull())
