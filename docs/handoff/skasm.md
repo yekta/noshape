@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-12 22:59 UTC. Read docs/DECISIONS.md
+Updated 2026-12-12 23:45 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -8,6 +8,20 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
+- 12-12 23:45 RESUME HERE (newest; the blocks below hold where this doesn't say).
+  - HOSTS (lead, user ruling): no rb.sh / ssh on ymini or ymini2 until 12-13 04:45 UTC; pass NOSHAPE_RB_HOST=vibex9 on
+    every rb.sh call until then.
+  - 01a6d2839e (spline / ellipse offset dims, us189 readout) QUEUED from skasm-mac at ~23:10; the lead reports it.
+  - rp52 (vibex9 ~/tmp/skasm/rp52, ac476-arc-end-origin-1..3 on the rp51 binary, which has ce23bb2ded) was still
+    running: read `python3 ~/agents/skasm-keep/cmp2.py ~/tmp/skasm/rp52 ac476-arc-end-origin-1 ac476-arc-end-origin-2
+    ac476-arc-end-origin-3` in ~/agents/skasm-mac/src; all match = close SKT-CPARC-END-ON-ORIGIN.
+  - sc181-cpat-drag-seed (seed circle at (20, 0), HORIZONTAL to the Origin, circular pattern of 3 about the Origin,
+    centre point dragged to (30, 0)): live's copies turn about a fixed centre; ours translate everything by 9.91 (the
+    pattern's centre point too). The sketch crate alone does it right: a probe (circular_pattern_linked_groups,
+    Horizontal to a use_external_point Origin, begin_drag + restore_geometry + drag in 4 steps) leaves the centre at 0
+    and the copies at (-15.05, ±26.07). So the cause is in the scene's drag (sketch_mode.rs drag_step / DragStep::solve
+    / tool_drag, or what runs after the drag); next: a scene test of the same flow (no tool, press on the centre at
+    (20, 0), drag to (30, 0)).
 - 12-12 22:59 RESUME HERE (newest; the blocks below hold where this doesn't say).
   - LANDED ce23bb2ded (ac476 arc end on the Origin). QUEUED 01a6d2839e (worktree skasm-mac): an Offset of a lone
     spline or ellipse gets OFFSET + DISTANCE (tools.rs link_spline_offset; slot_around drops them for its sides); the
