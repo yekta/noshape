@@ -59,7 +59,11 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
    BATCH 12 (b32/gen32.py) QUEUED ebf9820a34: boolean-union, boolean-intersect, linear-pattern-part, linear-pattern-count-3,
    mirror-part (merges into Part 1). Dropped sketch-copy-paste-line-in-sketch: the line click selected nothing, yet ctrl+c/v
    pasted a whole rectangle (sketch clipboard maybe account-wide); retake with a box select.
-   NEXT (told the lead): batch 13: that retake, Transform translate, Split part, Thicken, Extrude up-to-face.
+   BATCH 13 (b33/gen33.py) QUEUED 54e762bd2b: split-part-by-plane, thicken-face-new (face pick flips New→Add),
+   thicken-mid-plane, hole-simple. Dropped transform-by-line (edge in 'Line or points' = 'Missing Edge point', commits
+   in error) and the box-select sketch copy retake (selection 0 again, yet ctrl+v pasted a whole rectangle: the sketch
+   clipboard persists, maybe account-wide; parked). Probe zprobe-dialogs-b33: Split/Thicken/Transform field labels.
+   NEXT (told the lead): batch 14: Extrude up to face/part, Revolve full, Sweep, Loft, Boolean subtract Keep tools.
 000000. QUEUE (lead 03:5x), state 04:42:
    (0) BK471-DIM-PLACE WITHDRAWN by skasm (fixed on main); units stopped; partial table live/skasm/dim-place-region-1211 + REQUESTS Done.
    (1) psui answers DONE + reported (live/psui/psui-q-1211). Seeds DONE: 41 fields-* remembered seeds committed 08a8bb6d7b, queued.
