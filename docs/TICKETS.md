@@ -36,7 +36,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   b5850df3f2. Open: trim-held-drag (live2 PERP-SECOND-TOPVIEW asked: top view keeps the second PERPENDICULAR, iso te150d not).
 
 ## core 12-12 06:14: live2's everyday Part Studio seeds part b (6 takes, uipv-ev1211b): Linear pattern of a boss overlapping its seed; owner core (psui 12-12: evaluator)
-- [ ] P2 **EV1211-PS-B (core)** ev1211-linear-pattern-feature-undo-redo s10 .dialog.titleState live "error" / ours "ok" (26/28),
+- [ ] P2 **EV1211-PS-B (core)** STILL FAILS 12-12 22:2x on green f08f16d0 (core f1631e70, uipv-patovl2): circular-pattern-feature-boss-reapply-ok now matches, but the linear take fails again at s10-s11 (live error / ours ok, 26/28): the 05e1e7a3 rerun had it the other way round, so neither fix yet covers both takes. ev1211-linear-pattern-feature-undo-redo s10 .dialog.titleState live "error" / ours "ok" (26/28),
   qa-scratch/suites/uipv-ev1211b/. psui: boss-block's Ø8 boss at (10,0), patterned 6 mm without Reapply, overlaps the seed; live
   fails (red at 25 mm and 6 mm, ok only with Reapply); ours pattern.rs copies_fail skips the overlap check for Add seeds (core
   79040b957e, from ps79 circular-pattern-feature-boss-reapply-ok at 20°): reconcile both live takes in the evaluator. extrude-up-to-face and mirror-part match. The other three first differ on values live may
