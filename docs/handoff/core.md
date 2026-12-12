@@ -1,27 +1,32 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-12 21:56) NEXT: (1) KH F3 QUEUED e5f8a926 (gate CHECK only: knurls not run on vibe2's 32 GB; corpora,
-model suite unchanged; shells 3 vs 2 = SHELLS_KNOWN abf39e20 timing). After it lands: rm -rf vibex9 ~/agents/core-kh3 and
-~/tmp/core/tools-{M1,L1,L2,L3}; remove worktree core-kh3. (2) EV1212-CHAMFER-BESIDE-FILLET: 776388b3f0 was WRONG (live
-fails 5 mm round R4 and R3: take a872f0f5 s65-79, live2 probes 6d325a65 open R3 + closed four R4, "Distance of chamfer on
-face too large.", Entities not blamed, no cut). Revert + test features_b::a_chamfer_propagated_round_a_smaller_fillets_arc_
-fails_as_live QUEUED 31275d21 (worktree core-ev12); qa told to score qa-v-chbf s69-76 once green. (3) 3558: worktree
-core-3558, commit amended (on old kh3 91bd4c47c0): ONLY seam unwrap in curve_by_feet + untrimmed + two-pass crossing reproject
-+ 17-point stray check + short-piece rule (same vertex, chord AND midpoint < snap; the midpoint keeps closed rims). Dropped
-(broke 5 features_c tests or not needed): boundary/cut 3D crossing filters, along-a-boundary piece rule. Model 810 + kernel 697
-ok (ymini), replay 1850.104/13 valid. g++-13 running (~/core-scratch/3558-g13.log "G13-DONE"). Next: after e5f8a926 lands
-rebase onto main, bool's gate (systemd unit as before, pass the sha), land; then remove core-tools (vibex9 copy already gone).
-(4) P2 MAC-FILLET-HANG-INVALID-SOLID (lead: an invalid solid reported Ok is the bug; fail it or build valid): cli-fillet-hang
-Fillet 2 = op_fillet checked R5 on 7 edges (dump vibex9 ~/tmp/core/fhdump/fillet-3, input = Fillet 1's valid blend_direct
-result). Replay: ok but valid false, 44075 mm³; path scaled_blend -> checked_blend (first + 3 retries), returns an
-unvalidated shape (19.7 mm edge tol can't pass valid_shape). TMPDBG prints at each checked_blend return in core-ev12's
-features.cpp (UNCOMMITTED, strip before any land) -> ~/core-scratch/rfh.log (.rfh.sh, ktest5). Fix: validate that return
-(necks_cut / without_necks results aren't checked) or fail "fillet gave an invalid solid". (5) P3 MAC-IMPELLER-LOFT-TOPOLOGY:
-c2-impeller-loft Part 1 112/254/134 Linux vs 112/253/133 macOS, same volume; probe qa-scratch/bin/macprobe.py <cli> <doc>.
-(6) feat19-chamfer-distance-typed (lead via psui): live BUILDS the 15 mm chamfer on the 10 mm block's edge (20,0,10) (slope
-runs out through the front face); check ours builds it (if it errors, psui's blame rule reds the pick: model fix). (7) CI: check
-the scheduled main run for features_b::a_chamfer_of_a_threaded_rods_end on mac/win (first with ad3c15314f). Routing (user
-ruling 12-12): crate tests, T1s, clippy, non-gate builds on NOSHAPE_RB_HOST=ymini; vibe2 gates/land queue; vibex9 replays and
-g++-13. Worktrees: core-kh3, core-3558, core-ev12, core-tools (local only).
+RESUME HERE (12-12 23:00) NEXT: (1) KH F3 QUEUED e5f8a926; knurls PASS (gate build vs main on vibe2, k10-25/k10-25-12/k25-15 0
+differing, 1.00x; ~/core-scratch/kn-kh3.out). After it lands: rm -rf vibex9 ~/agents/core-kh3 and ~/tmp/core/tools-{M1,L1,L2,
+L3}; remove worktree core-kh3. (2) EV1212 revert QUEUED 31275d21 (core-ev12). Its effect on qa's 190 docs vs green f08f16d05:
+cli-fillet-segv Chamfer 4/5, cli-fillet2-segv Chamfer 3/4 (+ Linear pattern 5 Error->Ok), cli-suppress-segv Chamfer 6 go back
+to Error as before 776388b3f0 (vs 227d9cb68 none differ). (3) 3558 (core-3558, on old base 91bd4c47c0): g++-13 CLEAN. After
+e5f8a926 lands: rebase onto main, bool's gate (systemd unit, pass the sha), land; then remove core-tools. (4) P2
+MAC-FILLET-HANG: live BUILDS Fillet 2 (live2 12-12, onshape-research/live/bool/shell-sliver-1211/fillet-r5-1212.json: R5,
+tangent on, 3 edges JFh (39.95,0,20) / KFFB (7.0004,20.1,20) / JF9 (42.9996,20.1,20) -> OK 38418.2401 mm³ 14/33/20 from
+38951.5742 9/22/14). Ours: checked_blend first build invalid, 3 retries fail, then the "input invalid" exit (valid_shape of the
+scaled input false; Shape::is_valid true, edge tol 1e-7) returns the invalid result Ok. core-ev12 UNCOMMITTED: that exit
+removed (fails "Failed to fillet selections.": NOT parity, don't land as is), kernel test crash_inputs::a_checked_fillet_over_
+slivers_gives_a_valid_solid_or_fails + data tests/data/crash/fillet-hang-fillet-2.{brep,txt} (keep; must end Ok + valid, 14 F
+like live), features_b::an_equal_chamfer_deeper_than_the_block_runs_out_through_its_face_as_live (feat19 10/15 mm: 2000/4000
+mm³, 6 F; passes; lands with this). The 7-edge chain: 40.1 line, R19.9 top arc, 0.2 mm edge (0,20,20), 31.26 arc on x=0, 0.1
+mm edge (0,40,0.05) + the 14.0 and 34.0 lines. Lead: make it build valid (or handle the input), never fail it. Lead: gate any
+change on the 190-doc regen (ymini: core-ev12 .t8.sh -> ~/noshape-host/core-keep/sig/ev12.jsonl, then qa-scratch/bin/
+macdiff.py <qa compat/mac/<green>-mac.jsonl> <ours>): Ok->failed flips must match live. Lead: angle: Fillet 1's faces from
+the direct build are splines (param mid off the arc mid) where live has analytic ones. (5) P3 impeller: macOS/Linux part at
+dumped op fillet-28 (third R2 checked fillet): the next unify input 55/142/90 Linux vs 55/141/89 macOS, fillet-28's input the
+same. Dumps vibex9 ~/tmp/core/imp/dump, ymini ~/noshape-host/core-keep/imp/dump (scripts core-scratch/bin/dump-run.sh,
+topo.py, dprobe.py). Next: replay fillet-28 on both, compare outputs. (6) qa EV1211-PS-B rerun (green f08f16d0): ev1211-linear-
+pattern-feature-undo-redo s10-11 live error, ours ok after f1631e70. In boss-block the 6 mm copy +x touches the side (x 20),
+-x overlaps the seed (both overlap it). Probe (Studio, corner_rectangle block, removed again): the picked edge runs +x, ours Ok
+without and with Reapply, 12932.780 mm³; centroid x 1.20 mm (mass centroid would be 0.94 for +x, 0.51 for -x): print the
+copy's bbox to settle its side, then why face_pattern_fails' foot rule (f1631e70) doesn't fire as in kernel_robustness'
+16 mm case. (7) CI mac/win features_b::a_chamfer_of_a_threaded_rods_end (first scheduled run with ad3c15314f).
+Routing: crate tests/T1/clippy/non-gate builds ymini; vibe2 gates/land queue; vibex9 replays + g++-13. Worktrees: core-kh3,
+core-3558, core-ev12, core-hd2 (docs), core-tools.
 
 ## Waiting on others
 - c2-config-parts-standoffs Revolve 1 (13/32): Sketch 3 solved 4 x 22 mm, chamfers on the axis side; live 3 x 24 (Length),
