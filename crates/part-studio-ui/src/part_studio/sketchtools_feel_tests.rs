@@ -179,6 +179,44 @@ fn rows() -> Vec<Row> {
             let open = cx.update(|cx| view.read(cx).context_menu.is_some());
             expect((open, tool(cx, &view)), (true, Some(Tool::Select)), "after one Esc: menu open, tool")
         } },
+        Row { id: "trim / offset: hover over a mid-span point, a lone circle and a label", live: "sketch-hover-state-gaps-1211 cells 3, 4: Trim lights neither the point nor its line, nor a lone arc; Offset lights the line under the point; neither lights a dimension label, Fillet does", gap: false, check: |cx| {
+            let (window, view) = three_lines(cx, "st-hover-gaps", [(300., 600.), (400., 400.), (500., 500.)]);
+            for (t, at) in [(Tool::Point, [(450., 300.)]), (Tool::Circle, [(450., 500.)])] {
+                cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(t, w, cx))).unwrap();
+                click(cx, window, &view, at[0]);
+                if t == Tool::Circle {
+                    click(cx, window, &view, (480., 500.));
+                }
+                keys(cx, window, &["escape"]);
+            }
+            let (level, held) = cx.update(|cx| {
+                let data = view.read(cx).sketch_data(cx).unwrap();
+                let sk = &data.sketch;
+                let point = sk.entities().find(|e| e.kind() == noshape_sketch::EntityKind::Point && sk.users_of_point(e.id).is_empty()).map(|e| e.id);
+                let level = sk.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Line).max_by(|a, b| sk.curve(a.id).map(|c| c.length()).unwrap_or(0.).total_cmp(&sk.curve(b.id).map(|c| c.length()).unwrap_or(0.))).map(|e| e.id);
+                (level, point.is_some_and(|q| !sk.constraints_on(q).is_empty()))
+            });
+            let lit = |cx: &mut TestAppContext, t: Tool, at: (f64, f64)| {
+                cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(t, w, cx))).unwrap();
+                pointer(cx, window, &view, (at.0 + 20., at.1 + 20.));
+                pointer(cx, window, &view, at);
+                // (No GPU here: the pick buffer under the pointer gives nothing; the hover goes by reach.)
+                cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+                    let vp = v.viewport.clone();
+                    vp.update(cx, |vp, _| vp.place_pointer(glam::DVec2::new(at.0, at.1)));
+                    v.on_viewport_event(&vp, &ViewportEvent::Hover(None), w, cx);
+                }))
+                .unwrap();
+                cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().hover)
+            };
+            let trim = [lit(cx, Tool::Trim, (450., 300.)), lit(cx, Tool::Trim, (450., 470.)), lit(cx, Tool::Trim, (350., 300.))];
+            let offset = lit(cx, Tool::Offset, (450., 300.));
+            let inert = [Tool::Trim, Tool::Offset, Tool::Fillet].map(|t| {
+                cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(t, w, cx))).unwrap();
+                cx.update(|cx| view.read(cx).labels_inert())
+            });
+            expect((held, trim, offset, inert), (true, [None, None, level], level, [true, true, false]), "the point constrained; Trim on the point, the circle, the line; Offset on the point; labels inert in Trim, Offset, Fillet")
+        } },
         Row { id: "trim / a click removes the piece between the crossings", live: "H -100..0 crossed at -70 and -40: the middle piece goes", gap: false, check: |cx| {
             let (window, view) = sketch_with(cx, "st-trim", Tool::Line);
             for (a, b) in [((300., 300.), (600., 300.)), ((400., 200.), (400., 400.)), ((500., 200.), (500., 400.))] {

@@ -353,6 +353,12 @@ impl Sketch {
         Some((lo, hi))
     }
 
+    /// Whether no other curve meets curve `id`: Trim deletes it whole, and its hover lights nothing (live2
+    /// sketch-hover-state-gaps-1211 cell 3: a lone arc).
+    pub fn meets_nothing(&self, id: EntityId) -> bool {
+        self.cuts(id, 0.0).is_empty()
+    }
+
     /// Trim: removes the piece of `id` between the intersections around the
     /// picked point (deletes the whole entity if it has no intersections).
     pub fn trim(&mut self, id: EntityId, pick: DVec2) -> Result<EditResult> {

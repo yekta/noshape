@@ -1153,7 +1153,30 @@ impl PartStudioView {
     /// GPU's pick of a line is narrower than live's 3 mm hit in sketch-offset), so what lights is what a click acts on.
     fn sketch_hover_id(&self, id: Option<u32>, cx: &App) -> Option<u32> {
         let got = self.sketch_hover_pick(id, cx);
+        let got = self.offset_past_a_point(got, cx);
         self.acquired_end_past_its_curve(got, cx).or(got)
+    }
+
+    /// Offset passes over a point to the nearest curve in reach, else nothing (live2 sketch-hover-state-gaps-1211 cell 4:
+    /// on a point at a line's mid-span, the line).
+    fn offset_past_a_point(&self, got: Option<u32>, cx: &App) -> Option<u32> {
+        let Some(ed) = self.sketch.as_ref().filter(|ed| ed.tool == Tool::Offset) else { return got };
+        let Some(built) = self.built.as_ref() else { return got };
+        let Some(d) = self.sketch_data(cx) else { return got };
+        let Some(Reference::SketchEntity { sketch, entity }) = got.and_then(|i| built.picks.get(i)).map(|t| &t.reference) else { return got };
+        if *sketch != ed.feature || d.sketch.point(noshape_sketch::EntityId(*entity)).is_none() {
+            return got;
+        }
+        let vp = self.viewport.read(cx);
+        let (o, dir) = vp.ray(vp.pointer_position());
+        let Some(p) = ed.plane_point(o, dir) else { return got };
+        let dist = |e: noshape_sketch::EntityId| match ed.screen_metric() {
+            Some(m) => d.sketch.screen_distance_to(e, p, &m),
+            None => d.sketch.distance_to(e, p),
+        };
+        let curve = d.sketch.entities().map(|e| e.id).filter(|e| d.sketch.point(*e).is_none() && d.text_of_entity(*e).is_none() && self.in_sketch_reach(*e, p, cx));
+        let nearest = curve.filter_map(|e| Some((dist(e)?, e))).min_by(|a, b| a.0.total_cmp(&b.0))?.1;
+        built.picks.ids_for(&Reference::SketchEntity { sketch: ed.feature, entity: nearest.0 }).first().copied()
     }
 
     /// A drawing tool's acquired end in place of its curve lit past that end (live 587: walking out 8 px from a line's
@@ -1255,14 +1278,16 @@ impl PartStudioView {
         let screen = ed.screen_metric();
         let in_reach = sk.entities().filter(|e| d.text_of_entity(e.id).is_none() && self.in_sketch_reach(e.id, p, cx));
         let (points, curves): (Vec<_>, Vec<_>) = in_reach.map(|e| e.id).partition(|e| sk.point(*e).is_some());
+        // (A constrained one, on a line's mid-span, lights nothing, nor the line under it: live2 sketch-hover-state-gaps-1211
+        // cell 3.)
         if let Some(q) = points.into_iter().find(|q| sk.users_of_point(*q).is_empty()) {
-            return Some(q);
+            return sk.constraints_on(q).is_empty().then_some(q);
         }
         let dist = |e: noshape_sketch::EntityId| match &screen {
             Some(m) => sk.screen_distance_to(e, p, m),
             None => sk.distance_to(e, p),
         };
-        curves.into_iter().filter_map(|e| Some((dist(e)?, e))).min_by(|a, b| a.0.total_cmp(&b.0)).map(|x| x.1)
+        curves.into_iter().filter(|e| !sk.meets_nothing(*e)).filter_map(|e| Some((dist(e)?, e))).min_by(|a, b| a.0.total_cmp(&b.0)).map(|x| x.1)
     }
 
     /// Sketch Mirror before its line: a sketch entity of its own that is no line is no mirror line, the pick passes over
@@ -1551,9 +1576,9 @@ impl PartStudioView {
 
     /// The sketch's own geometry (a point or a curve) picked under the pointer, close enough to take it from a label.
     /// Live sk553-dim-hover-line-tool: with a drawing tool active a dimension's label neither lights on hover nor
-    /// takes a press (the tool draws there).
-    fn labels_inert(&self) -> bool {
-        self.sketch.as_ref().is_some_and(|ed| ed.tool.draws())
+    /// takes a press (the tool draws there); with Trim or Offset neither (live2 sketch-hover-state-gaps-1211 cells 3, 4).
+    pub(super) fn labels_inert(&self) -> bool {
+        self.sketch.as_ref().is_some_and(|ed| ed.tool.draws() || matches!(ed.tool, Tool::Trim | Tool::Offset))
     }
 
     /// Nothing under the pointer hovers until it moves (an entity just mirrored, a chain ended by Esc).
@@ -5449,18 +5474,19 @@ impl PartStudioView {
                 leaves,
                 text_size: 16.0,
                 // Live sketch/24 (SKETCH-GLYPH-LAYOUT-LOST, 74dc1f8c): the
-                // hover / selected box is 27 px high, centred on the value.
-                height: 27.0,
+                // hover / selected box is 27 px high, centred on the value. In the plane only this hit box is left: 23 px
+                // high, its centre 2 px below the value's (live2 dim-label-box-iso-1211: the line's band above it).
+                height: if in_plane { 23.0 } else { 27.0 },
                 pad_x: 4.0,
                 radius: 4.0,
                 background: bg.map(Into::into),
                 border: configured.then(|| rgb(0xffc20e).into()),
-                offset: [-est_w * 0.5, -13.5],
+                offset: [-est_w * 0.5, if in_plane { -9.5 } else { -13.5 }],
             };
             if let Some(mut l) = crate::overlay_labels::row_box(window, cx, &b, anchor, dim_label_hit(cid)) {
                 // With a drawing tool or Dimension on, a dimension doesn't hover or take a press: what is behind it does
                 // (live sk-hover-matrix-1123 TL / TD).
-                if ed.tool.draws() || ed.tool == Tool::Dimension {
+                if self.labels_inert() || ed.tool == Tool::Dimension {
                     l.hit = None;
                 }
                 // Drawn in the plane (`sketch_dimension_fills`): the screen box stays to hover and press.

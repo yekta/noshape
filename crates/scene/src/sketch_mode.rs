@@ -8213,7 +8213,9 @@ impl SketchEditor {
 
     pub fn toggle_construction(&mut self, data: &mut SketchData) -> bool {
         if self.selection.is_empty() {
-            self.construction = !self.construction;
+            // (A mode set by `q` on a selection since dropped isn't shown: `q` turns it on, live
+            // ev1211-construction-toggle-undo-redo s30.)
+            self.construction = self.construction_from_selection || !self.construction;
             self.construction_from_selection = false;
             return false;
         }
@@ -17438,6 +17440,22 @@ mod tests {
             let at = d.sketch.point(pt).unwrap();
             assert_eq!(((at - v(0.01, 0.01)).length() > 1e-9, ed.selection.contains(&pt)), (drags, !drags), "moved {moved} px");
         }
+    }
+
+    /// Live ev1211-construction-toggle-undo-redo s27-s30: a line made construction by `q`, a click drops it, `q`: the
+    /// Construction mode shows.
+    #[test]
+    fn q_after_the_selection_it_set_is_dropped_turns_the_mode_on() {
+        let (mut ed, mut d) = editor(Tool::Select);
+        let line = d.sketch.add_line(v(0.0, 0.0), v(0.04, 0.0));
+        ed.selection = vec![line];
+        ed.toggle_construction(&mut d);
+        ed.selection.clear();
+        let hidden = ed.construction_shown(&d);
+        ed.toggle_construction(&mut d);
+        let on = ed.construction_shown(&d);
+        ed.toggle_construction(&mut d);
+        assert_eq!((hidden, on, ed.construction_shown(&d)), (false, true, false), "dropped, q, q again");
     }
 
     #[test]
