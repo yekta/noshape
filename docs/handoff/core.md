@@ -1,34 +1,25 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-12 14:24) NEXT: (1) KH F3 (core-kh3; WIP commit 5874fd0836 = branch core-kh3-wip on origin, HAS TMPDBG):
- the extra Blade vertex was split_face (blend_direct.cpp) finding the run-on tool's touch curve crossing the blade crease
- 0.2 mm short of the corner (the round is tangent to the crease's other face there; the curves 1e-4 mm apart). Fix:
- along_to_end in split_face: a crossing whose cut stays within snap of that boundary to its nearer end (within 25% of
- the cut's chord) is that end. bd0 (vibex9 ~/tmp/core/khdump) now 12 edges. Knifehandle (tools-K, /root/core-scratch/
- khK2.log): with NOSHAPE_TMPDBG_DIRECT_ALL=1 31/32 (was 6/32: the 25-feature loss is GONE; run-on direct build 12
- edges); without it 31/32 as main. Next: decide whether the run-on direct build goes on for all (the DIRECT_ALL gate in
- blend_section; compare Fillet 3's time and faces with main), strip TMPDBG, crate tests (kernel blend::, crash_inputs),
- g++-13, land.
- TMPDBG to strip: blend_direct.cpp (tool face print, "TMPDBG split fails" x5, cut_edge prints, crossing prints,
- PIECE_EDGES, BOUND_SPLITS, loose-vertex print), crash_inputs.rs (TOOLS, EDGES, JOIN), blend_section.rs (DIRECT_ALL,
- DUMP, the "run-on direct build" print). Keep: along_to_end, the two 3558 fixes below, lies_on extrusion, F1 jump fix.
- (2) bool's 3558 (vibex9 ~/tmp/core/sd3558/fillet-2 = ours' input, so3558 = OCCT's): NOT a no-op (told bool): input
- 1893.647 mm3/9 faces -> ours 1864.207/9 (the glued Boolean, since our direct build declines), OCCT-input 1850.047/15,
- OCCT as-is fillet 1870.499/10. Input clean (all vertex tol 1e-4 mm). Fixed in core-kh3: a cut piece shorter than snap
- between one vertex (cut_edge failed SameParameter) is skipped; 2D-only crossings (3D points > snap apart: cut 0 x
- cut 1 on blend 0, 9.47 mm) left out. Left: the direct build now finishes (13 faces, 1878.66 mm3: MORE than the input,
- wrong) with a vertex at (-7.2122 14.0354 3.1346) mm carrying edges that end at z 1.7852 and ~13.197 (tol 10 mm).
- Boundary splits are all consistent (BOUND_SPLITS print), so the merge happens in sewing / fit_vertex_tolerances:
- trace the sew (BRepBuilderAPI_Sewing at sew_tol) on the pieces next. Which result is right is unknown: ask live2 for a
- live probe if ours and OCCT's still differ once the direct build works. .k6.sh replays it.
- (3) Gate fix 626e956261 PASSED bool's gate, QUEUED 6cb738ee (lead reports lands). 3473 chamfer retry a6a9fc4d queued.
- DONE 12-12 since 11:18: un559 already matches live (fully-under profile builds; partial refuses): ticket closed, test
- note fixed, f67c2a2e queued. Intersect landed 7b8d936ead. 3535: live2's probe (seed cp3535-bar-overhang-fillet-at-wall,
- b1032c1c): rounds RUN ON past the wall, notch the block top = ours' Boolean input's result; OCCT-Boolean input (a face
- split at the wall) stops them with caps: only with NOSHAPE_BOOL_RUST=0, not ours. 3386/3506 closed (ours ok, OCCT
- fails). 3558 bool's.
- LATER: UE470 s151 edge names (qa: Hole item live "Edge of Extrude 2" vs ours "Extrude 1"; qa-scratch/suites/uipv-ue470s121-1211{a,b}),
- release timings kh F1/F3 + britatap F1, quintic Coons time-box, singularities after Loft 3.
- OLDER OPEN ITEMS (fill, loft-t2p, pipe probes, bridging gap, composite, waiting): archive/core.md, "Moved from the handoff 12-11 18:25".
+RESUME HERE (12-12 15:51) NEXT: (1) KH F3 (core-kh3, commit 02cfb4c545 on core-kh3, TMPDBG stripped, rebased on
+21b26dcd73): split_face along_to_end (a crossing whose cut runs within snap of that boundary to its nearer end is that
+end) + lies_on_samples takes SurfaceOfExtrusion + blend_section's run-on direct build for every run-on (on_free_form
+gate removed; join_edges_at after it). Release A/B (vibex9, tools-M1/tools-L1, ~/tmp/core/ab4-{m1,l1,m2,l2}.log, 4 docs
+knifehandle/impeller-loft/rings-loft/hunting-knife): matches identical 143/164; Fillet 2/3 faster, BUT knifehandle's
+Fillet 1 (feature 31, ERROR in both) 78.6 s vs 4.3 s (direct build declined twice "invalid solid"). NOT landable as is:
+find what Fillet 1 spends (likely the run-on direct build / budget), gate it (e.g. keep the direct build only where
+it builds, or skip when the Boolean way already gave a solid), re-A/B, then bool's gate + g++-13, land. Lead: "land it
+if it's faster". (2) 3558 (bool owns the march fit; I own blend_direct): branch core-3558-wip (a482b57788, TMPDBG, in
+worktree core-tools as core-3558): the 10 mm vertex was ONE section cut on the round's torus (spindle torus, the line
+running toward its axis where u is ill-defined): GeomProjLib's 2D curve spikes to u 2.344 and back between the 17
+check points, a fake boundary crossing 9.6 mm off, SameParameter 10 mm tol, sewing merged all within it. Now section
+crossings are checked in 3D and a straying curve re-projected by feet (still wobbles near the axis) -> blend 0 won't
+split -> declines -> glued fallback 1864.207 / 9 faces (no longer the wrong 1878.66). Next: a 2D curve near a torus's
+axis built from u-continuous feet (or the cut split where u is undefined); keep the core-kh3-wip 3558 fixes
+(3D-checked split crossings, sub-snap piece skip) with it; dump at vibex9 ~/agents/core-keep/sd3558; replay script
+core-tools/.r3558.sh. (3) Queued 12-12: 2d960e11 (P0: budgets on macOS/Windows on thread CPU time, mach thread_info /
+GetThreadTimes in seh.cpp; Mac kernel tests pass on ymini2, Windows only via CI: check main CI's windows job after it
+lands), f1631e70 (qa EV1211-PS-B: overlapping added pattern copies made again; a copy's boss foot just touching its
+face's edge fails without Reapply; qa reruns both takes). Worktrees: core-kh3 (kh F3), core-tools (3558), core-pat
+(landing), core-mac (landing; Mac rb dir ~/noshape-host/core-mac).
 
 ## Waiting on others
 - c2-config-parts-standoffs Revolve 1 (13/32): Sketch 3 solved 4 x 22 mm, chamfers on the axis side; live 3 x 24 (Length),
