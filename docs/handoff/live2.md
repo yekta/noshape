@@ -6,6 +6,21 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
 
 ## FACE-SKETCH RECORDER ARTEFACTS: all 34 tilted face-sketch seeds retaken and landed 12-12 (uip/run.mjs SKZ fix); none left.
 
+## NOW (17:50 UTC 12-12) L4 unit l24-c38h-4 (chain4 c38/hole.txt, c38/l4.txt, kt39/chunk3.txt); lists in /root/live2-scratch/l24
+- L4 queue: batch 38 (c38/l4.txt: fp1212 probe DONE, then chamfer-distance-too-large, fillet-radius-zero, extrude-boss-depth-zero,
+  shell-thickness-too-large, bool-union-then-pocket-across-seam, bool-subtract-then-edit-depth-of-tool) -> chunk3.txt which now starts
+  with 3 fillet retakes (c39/fm.txt: fillet-conic, -full-round, -width; SETUP_FILLET_R5 now pins Conic 5 + Width 5) and 2 hole retakes
+  (drilled-through-all, tapped-blind; SETUP_HOLE depth 12 mm now committed with Tab, Enter closed the dialog early), then Keep tools chunk 3.
+  After each: an.py / rt52/cmp.py / px.py, Live notes (old notes were cut; old takes in rt52/*.old.json), put, land, tell qa.
+- Then batch 39 + kt39/chunk4 (boolean-new-edit-reedit), interleaved 1:1, all sticky on L4.
+- L2 (plain seeds only; ev/sticky.py refuses sticky ones): unit l24-c38e2-2 runs c38/l2e.txt (part delete two parts, suppress then
+  delete, rename then suppress, delete while rolled back, part rename then delete, hide all then show one; gen c38/genl2e.py).
+  Next L2 batches: more feature-list / part ops on overlap / spline-parts (gens c38/genl2*.py, GO/GS prefixes).
+- QUEUED today (lead reports): d834119c batch 37; b04188c2 + 37819fc3/f611f9ac Keep tools chunks 1-2; 2157e9e2 holes (on-sketch-point,
+  countersink, depth 12); 97e07169, a756e2dc, 520e5ffa 18 plain L2 seeds. qa told up to 2157e9e2; psui got the Fillet probe.
+- Live facts: Fillet keeps a size per mode (Distance radius, Conic radius, Width): held in the dialog, remembered per account, stored
+  in the feature; Rho not remembered. Fillet R6 on an r5 boss commits as an error row. Delete part opens a dialog (needs OK).
+  Suppress/delete of an extrude shows its sketch. Isolate is not an undo step; hide/show/appearance/rollback moves are.
 ## NEXT (state 14:2x UTC 12-12; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
 00000. lead 00:1x constraints + Boolean flows + psui retakes DONE (gens l24/sk19/gen19.py,gen19b.py, l24/bo20/gen20.py):
    B1-B3 of the sketch seeds + constraints e3753c528f + Booleans b95cae3205 LANDED. QUEUED b54f3ada: ev1212-collinear +
@@ -199,54 +214,6 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
    - DONE 17:57: bool fillet2-segv Shell 2/3 (live/bool/fillet2-segv-1210/RESULTS.md; bool + lead told; bool's STEP files are in
      km under a METRE unit; scratch doc deleted). Kit ~/tmp/live/f2s/ (body.js, msg2.js reads the error text in the UI).
    - Unit live2-lk4-2: fscap.mjs retries on lane 2; /featurescript still 429.
-## DONE (state 02:15 UTC; lead's queue empty, asked for the next task)
-1. DONE: core groups 3/4/6, bool group 5, core loft-direction (00:32) and Mirror dialog (01:11) requests; interaction-feel has no live gaps.
-2. DONE: psui top-3 batch 587 (5 takes) and skasm top-3 586/586b plus Mirror batch 588 (6 takes), queued to land 02:0x/02:1x.
-   Don't land the stale takes tc586-endpoint-vs-tangent and tc586-rim-offset-from-line (an earlier sketch's snaps spoiled them).
-3. Ruling 8e80335d71: build seeds and parity captures through the dialog, or set what its editing logic would (Remove flip, the
-   Mirror/Pattern boolean step). Older REST seeds are bannered: bool seed1703, seed1473, shell-2732, sweep-117-897.
-OCCT-on-STEP volumes are only a cross-check (30 mm³ off on Replace face 1, 0.17 on curve-pattern Part 8).
-Kit (FS-free, FS still 429 at 01:22):
-- /root/live2-scratch/aud/g3/cap.js CAPDOC([d,w,e,tag,[targets]]): copy, roll back, and capture the bars before/after
-  (globalThis.CAPBASE = output dir). Body = core1210/copykit.js + stepkit.js + cap.js + job; run with nrunpg on CDP 9344.
-- g3/py/summ.py <dir> <targets…>: summary.json/md (faces matched to STEP surfaces by box, new/gone faces).
-- g3/py/occvol.py: exact volumes = OCCT on live's STEP via `/root/green/noshape batch` (document_create, import_files,
-  tab_activate, query_mass_properties). g3/py/probe_summ.py and ldir.js: the loft-direction probe (edit a feature by REST POST).
-
-## /featurescript answers 429 for the account since 12-09 23:59 (still at 00:42). Ping: ~/tmp/live/fsping2.js via nrunpg (CDP 9344)
-Lead order 00:3x: don't wait. Use the UI or REST GET/POST (no FS) and ping every ~5 min. FS-free recipes:
-- Edge direction: tessellatededges?partId=<id> (per part from GET /api/parts/...). WRONG (12-10, core): point order is NOT the edge direction; use a Bridging curve's edge parameter (revdir.tpl.js). Old note: The point order IS evEdgeTangentLine's
-  direction (checked on hunting-knife's 6 edges). Rollback: copy the doc (POST /documents/<d>/workspaces/<w>/copy) and
-  delete the features after the bar. rollbackBarIndex is ignored by GET endpoints. Kit: /root/live2-scratch/aud/core1210/copykit.js
-  (COPYAT, TE).
-- B-spline poles and knots: STEP export via translations (core1210/stepkit.js, parser core1210/py/stepbs.py + dev.py for
-  deviations); sketch geometry via GET /sketches?includeGeometry=true.
-- Seed builds: /root/live2-scratch/aud/seednofs.js (QC = qClosestTo picks, regions = qContainsPoint, frames from /sketches
-  transformMatrix; SKETCH2), e.g. s897r.js.
-
-## Next
-- REQUESTS: every row is answered (scan 01:0x). Keep pinging FS; nothing waits on it now. Delete the scratch studio "bool sweep 897 asgiven"
-  and the 117 A/B studios in scratch doc 1d70931a6c3412ae5a4ec58a when bool needs nothing more from them.
-## Landed / queued since 752a6bf377
-- 4d4626f264 B578-B580 (11 takes, qa + psui told): Fillet keeps preselected faces/edges, drops vertices and edge points (the earlier
-  "edge dropped" was an Edge point); hover in dialogs = boundary lines #ffc685, field items change nothing, focus and Measure change
-  nothing (Measure closes when a dialog opens; [ doesn't reopen it); imports: one notice at a time (14.0 s, 18.9 s, gone 23.9 s).
-
-## Open REQUESTS (scan 22:0x)
-- Every row since 12-08 18:00 is ANSWERED (sf468 retake 12-08 15:25, bool seed 18 12-08 18:19, the handoff listed them by mistake).
-- qa 12-08 08:2x: all takes exist; the last three are the B578 items above.
-
-## Landed / queued this session (land.sh queue; the lead reports results)
-- 6db8cbf8 B574 dc574-dbl-selected-unselected (psui told): press 1 then the double-click: unselected face → selected → nothing;
-  selected face → deselected → nothing; unselected edge → selected → nothing; selected edge → deselected → selected again.
-- 6c7d30e5 B575 sk575-* (skasm 17:38): the line start snaps to the circle centre only on the centre's row/column on the far
-  side from the rim; a rim on the row is neither needed nor enough.
-- B573 constraint-glyph takes, runner steps only (kit l24/b573/gen.py: `real`, `z4lines`; scenes off the origin's row/column,
-  endpoints ≥2.5 mm apart, points in one Point tool run): cg573-place-{lines,curves,points}, cg573-act-{hover,click,shift,
-  delete,rclick} (aimed by live px + ours_on constraint_glyph), cg573-stack, cg573-lines-z4-collision (PAR/PERP tiles overlap).
-  A stack at z4 shows no collision (all glyphs on L1): dropped.
-- B576 Helix geometry: 13 hx496 takes retaken, notes + docs/parity/helix-depth-live-1202.json carry the REST curve.
-
 ## How to read live geometry while /featurescript answers 429
 - Wires (helix, curves): GET /api/parts/d/w/e?includeWireBodies=true lists them (bodyType wire); then
   /api/partstudios/d/w/e/tessellatededges?chordTolerance=0.000001&angleTolerance=0.01&partId=<id>. bodydetails and plain
