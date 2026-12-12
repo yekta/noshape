@@ -879,6 +879,8 @@ enum FaceKind {
 #[derive(Default)]
 struct DrawLists {
     opaque: Vec<usize>,
+    /// Section mask only: [`Instance::mask_only`] meshes.
+    mask_only: Vec<usize>,
     transparent: Vec<usize>,
     /// Pick pass only: invisible pick-only meshes (sketch regions, wireframe
     /// faces). Drawn after the opaque meshes and win depth ties against them.
@@ -1150,6 +1152,7 @@ impl DrawLists {
     /// Partition the scene's visible instances by pass, sorted by layer.
     fn build(&mut self, scene: &Scene, view_proj: &Mat4, (width, height, dpr): (u32, u32, f32), pick: bool, memory: &mut MeshLodMemory) {
         self.opaque.clear();
+        self.mask_only.clear();
         self.transparent.clear();
         self.pick_priority.clear();
         self.images.clear();
@@ -1259,6 +1262,12 @@ impl DrawLists {
                     continue;
                 }
             } else if inst.pick_only {
+                continue;
+            }
+            if inst.mask_only {
+                if !pick && matches!(&inst.drawable, Drawable::Mesh(m) if m.0.index_count > 0) {
+                    self.mask_only.push(i);
+                }
                 continue;
             }
             if pick && inst.hidden_only {
@@ -1371,8 +1380,8 @@ impl DrawLists {
         }
         self.order_solid(scene, pick);
         let inst = &scene.instances;
-        let Self { opaque, transparent, pick_priority, images, images_faded, reflective, over_transparent, over_lines, lines_over_points, points_over_lines, front_only, on_top, lines, silhouettes, back_silhouettes, points, lines_hidden, points_hidden, lines_hidden_self, slots, slot_of, .. } = self;
-        let all = [opaque, transparent, pick_priority, reflective, over_transparent, over_lines, lines_over_points, points_over_lines, front_only, on_top, images, images_faded, lines, silhouettes, back_silhouettes, points, lines_hidden, points_hidden, lines_hidden_self];
+        let Self { opaque, mask_only, transparent, pick_priority, images, images_faded, reflective, over_transparent, over_lines, lines_over_points, points_over_lines, front_only, on_top, lines, silhouettes, back_silhouettes, points, lines_hidden, points_hidden, lines_hidden_self, slots, slot_of, .. } = self;
+        let all = [opaque, mask_only, transparent, pick_priority, reflective, over_transparent, over_lines, lines_over_points, points_over_lines, front_only, on_top, images, images_faded, lines, silhouettes, back_silhouettes, points, lines_hidden, points_hidden, lines_hidden_self];
         slots.clear();
         slot_of.clear();
         slot_of.resize(inst.len(), u32::MAX);
@@ -1537,6 +1546,7 @@ fn draw_lists(pass: &mut wgpu::RenderPass, lists: &DrawLists, instances: &[Insta
     };
     if mask {
         draw(pass, &lists.opaque, &pipelines.section_mask);
+        draw(pass, &lists.mask_only, &pipelines.section_mask);
         return;
     }
     if hover_mask {

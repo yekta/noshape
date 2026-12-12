@@ -437,6 +437,8 @@ pub struct UiState {
     /// Another section plane's handle under the cursor (its index).
     pub section_hover_other: Option<(usize, super::section_manip::SectionHandle)>,
     pub section_parts: Option<(bool, Vec<BodyId>)>,
+    /// The Section view's Intersection tab: only the cut shows (kept after ✓ and on reopening, live2 sv2 12-12).
+    pub section_intersection: bool,
     /// The section plane whose caps are under the pointer (live 2255: all its caps pre-highlighted, kept when the
     /// pointer leaves the graphics, cleared by hovering anything else there).
     pub cap_hover: Option<usize>,
@@ -1062,6 +1064,7 @@ impl UiState {
             section_hover: None,
             section_hover_other: None,
             section_parts: None,
+            section_intersection: false,
             cap_hover: None,
             appearance_edit: None,
             show_code: None,

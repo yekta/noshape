@@ -57,8 +57,8 @@ pub fn encode(planes: &[SectionPlane]) -> Vec<[f64; 4]> {
 pub struct SectionDialog {
     /// Include picked in Selection type: only the listed parts are cut (Exclude: they aren't).
     pub include: bool,
-    /// The Intersection tab (else Standard).
-    pub intersection: bool,
+    /// The Intersection tab when the dialog opened (restored by Cancel).
+    saved_intersection: bool,
     /// The Selection type select (made on the first render).
     pub select: Option<Entity<crate::os_select::OsSelect>>,
     /// Parts listed in "Items to exclude/include".
@@ -136,7 +136,9 @@ impl PartStudioView {
         self.opts.section = self.ui.section.iter().map(|p| p.clip()).collect();
         // Live part-studio/72-73, cap-plane-1119: while the dialog is open a plane just picked has its cap drawn
         // selected (tan); after ✓ or reopened, in the part colour (74).
-        self.opts.section_selected = self.ui.section_dialog.as_ref().filter(|d| d.picked).map(|d| d.active);
+        // Intersection: the cut in the part colour, never tan (live2 sv2: no orange anywhere).
+        self.opts.section_selected = self.ui.section_dialog.as_ref().filter(|d| d.picked && !self.ui.section_intersection).map(|d| d.active);
+        self.opts.section_intersection = self.ui.section_intersection;
         self.opts.section_skip = match &self.ui.section_parts {
             Some((false, items)) => items.clone(),
             Some((true, items)) => self.display.bodies.iter().map(|b| b.id.clone()).filter(|b| !items.contains(b)).collect(),
@@ -191,7 +193,7 @@ impl PartStudioView {
         }
         let (include, items) = self.ui.section_parts.clone().unwrap_or((false, Vec::new()));
         let active = self.ui.section.len().saturating_sub(1);
-        self.ui.section_dialog = Some(SectionDialog { include, intersection: false, select: None, items, items_active: false, keyboard_left: false, active, picked, saved, popup: None, popup_plane: None });
+        self.ui.section_dialog = Some(SectionDialog { include, saved_intersection: self.ui.section_intersection, select: None, items, items_active: false, keyboard_left: false, active, picked, saved, popup: None, popup_plane: None });
         self.apply_section(window, cx);
     }
 
@@ -288,6 +290,7 @@ impl PartStudioView {
             self.ui.section_parts = (!d.items.is_empty()).then_some((d.include, d.items));
         } else {
             (self.ui.section, self.ui.section_parts) = d.saved;
+            self.ui.section_intersection = d.saved_intersection;
         }
         self.apply_section(window, cx);
     }
@@ -482,7 +485,7 @@ impl PartStudioView {
     pub(super) fn section_dialog_state(&self) -> Option<serde_json::Value> {
         let d = self.ui.section_dialog.as_ref()?;
         let items: Vec<String> = d.items.iter().map(|b| self.display.body(b).map(|x| x.name.clone()).unwrap_or_else(|| "Part".into())).collect();
-        Some(crate::section_dialog::state(&crate::section_dialog::Props { include: d.include, intersection: d.intersection, select: None, items_active: d.items_active, planes: self.section_chips(), active: d.active, items, popup: None }))
+        Some(crate::section_dialog::state(&crate::section_dialog::Props { include: d.include, intersection: self.ui.section_intersection, select: None, items_active: d.items_active, planes: self.section_chips(), active: d.active, items, popup: None }))
     }
 
     pub(super) fn render_section_panel(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
@@ -494,7 +497,7 @@ impl PartStudioView {
         let d = self.ui.section_dialog.as_ref()?;
         let planes = self.section_chips();
         let items = d.items.iter().map(|b| self.display.body(b).map(|x| x.name.clone()).unwrap_or_else(|| "Part".into())).collect();
-        let props = crate::section_dialog::Props { include: d.include, intersection: d.intersection, select: Some(select), items_active: d.items_active, planes, active: d.active, items, popup: d.popup };
+        let props = crate::section_dialog::Props { include: d.include, intersection: self.ui.section_intersection, select: Some(select), items_active: d.items_active, planes, active: d.active, items, popup: d.popup };
         Some(crate::section_dialog::render(props, "ps-section", &cx.entity(), Self::on_section_action, cx))
     }
 
@@ -523,8 +526,8 @@ impl PartStudioView {
                 if let Some(d) = &mut self.ui.section_dialog {
                     // A tab takes no keyboard focus (live section-view-include-tab: none focused after).
                     d.keyboard_left = true;
-                    d.intersection = on;
                 }
+                self.ui.section_intersection = on;
                 self.apply_section(w, cx);
             }
             Action::ItemsActive(items) => {

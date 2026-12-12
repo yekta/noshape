@@ -602,6 +602,9 @@ pub struct SceneOptions {
     pub tangent_edges: TangentEdges,
     /// Parts the section view leaves whole.
     pub section_skip: Vec<noshape_model::BodyId>,
+    /// The section view's Intersection tab: the cut parts show only their caps
+    /// (live2 sv2 12-12: their faces and edges vanish, the cut stays, flat).
+    pub section_intersection: bool,
     /// Feature preview bodies: shaded with the preview lighting.
     pub preview_bodies: Vec<noshape_model::BodyId>,
     /// The preview bodies keep the part lighting (an edited feature's: `Instance::preview_lit`).
@@ -983,13 +986,19 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
         // Onshape's lowest level of detail of the body: its bounding box.
         let body = bodies + 1;
         bodies = body;
+        // Intersection: a cut part feeds the caps only.
+        let only_cut = opts.section_intersection && !opts.section.is_empty() && !opts.section_skip.contains(&b.id);
         for i in &mut scene.instances[first_instance..] {
             i.body = body;
+            if only_cut && !i.ignore_clip {
+                i.mask_only = true;
+                i.pickable = false;
+            }
         }
         if let Some(bounds) = cached.mesh.bounds().filter(|_| b.kind != BodyKind::Wire) {
             let unit = cache.lod_box.get_or_insert_with(|| up.upload_mesh(&noshape_render::scene::lod_box_mesh())).clone();
             let lod = Instance::lod_box(unit, body, bounds, color);
-            scene.instances.push(if opts.section_skip.contains(&b.id) { lod.ignore_clip() } else { lod });
+            scene.instances.push(if opts.section_skip.contains(&b.id) { lod.ignore_clip() } else if only_cut { lod.mask_only() } else { lod });
         }
         if let Some(s) = shared {
             let placement = placement_matrix(&s.transform);
@@ -1070,7 +1079,7 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
         }
         let inst = Instance::new(Drawable::Image(up.upload_textured(&t))).with_color([1.0, 1.0, 1.0, b.color[3]]).unpickable().layer(9);
         decal_instances.push((scene.instances.len(), face, dec.feature));
-        scene.instances.push(if opts.section_skip.contains(&b.id) { inst.ignore_clip() } else { inst });
+        scene.instances.push(if opts.section_skip.contains(&b.id) { inst.ignore_clip() } else if opts.section_intersection && !opts.section.is_empty() { inst.mask_only() } else { inst });
     }
     if opts.body_layer != 0 {
         for i in &mut scene.instances[bodies_from..] {

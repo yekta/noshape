@@ -4436,9 +4436,50 @@ fn the_section_views_selection_type_select_picks_include(cx: &mut TestAppContext
     assert_eq!(st["fields"][1]["text"], "Include");
     assert_eq!(st["fields"][2]["label"], "Items to include");
     cx.update_window(window, |_, w, cx| assert!(crate::section_dialog::select_focused(Some(&select), w, cx), "the select keeps the keyboard")).unwrap();
-    // The Intersection tab.
-    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.on_section_action(crate::section_dialog::Action::Intersection(true), w, cx))).unwrap();
-    assert_eq!(state(cx)["tabs"][1]["selected"], true);
+}
+
+/// Live2 sv2 (12-12): the Intersection tab shows only the cut: the cut parts' faces and edges vanish (they only feed
+/// the caps, unpicked), the cap is never tan; the tab stays after ✓ and on reopening; Cancel puts Standard back.
+#[gpui::test]
+fn the_section_views_intersection_tab_shows_only_the_cut(cx: &mut TestAppContext) {
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "section-intersection", Some(starts["block"].clone()));
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+    let act = |cx: &mut TestAppContext, a: crate::section_dialog::Action| cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.on_section_action(a, w, cx))).unwrap();
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.selection.clear();
+            v.open_section_dialog(w, cx);
+            assert!(v.section_pick(&Reference::Plane(DatumPlane::Right), w, cx));
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    // The part's faces: drawn and picked (Standard), or only in the cap mask (Intersection).
+    let faces = |cx: &mut TestAppContext| {
+        cx.update(|cx| {
+            let v = view.read(cx);
+            let sc = v.viewport.read(cx).scene();
+            let parts: Vec<_> = sc.instances.iter().filter(|i| matches!(i.drawable, noshape_render::Drawable::Mesh(_)) && i.hatch_id >= 230 && !i.back_silhouette).collect();
+            (parts.len(), parts.iter().filter(|i| i.mask_only && !i.pickable).count(), v.opts.section_selected)
+        })
+    };
+    let (n, hidden, tan) = faces(cx);
+    assert!(n > 0 && hidden == 0, "Standard: the cut part is drawn ({n} meshes, {hidden} mask only)");
+    assert!(tan.is_some(), "Standard: the picked plane's cap is tan");
+    act(cx, crate::section_dialog::Action::Intersection(true));
+    draw(cx, window);
+    let (n, hidden, tan) = faces(cx);
+    assert!(n > 0 && hidden == n, "Intersection: only the caps ({hidden} of {n} meshes mask only)");
+    assert_eq!(tan, None, "Intersection: no tan cap");
+    act(cx, crate::section_dialog::Action::Accept);
+    assert!(cx.update(|cx| view.read(cx).opts.section_intersection), "kept after ✓");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_section_dialog(w, cx))).unwrap();
+    assert_eq!(cx.update(|cx| view.read(cx).section_dialog_state().unwrap())["tabs"][1]["selected"], true, "selected on reopening");
+    act(cx, crate::section_dialog::Action::Intersection(false));
+    act(cx, crate::section_dialog::Action::Cancel);
+    assert!(cx.update(|cx| view.read(cx).ui.section_intersection), "Cancel puts the tab back as it was");
 }
 
 /// Live mistake-section-view-pick-edge: Section planes asking, a click exactly on the block's front top edge takes the top

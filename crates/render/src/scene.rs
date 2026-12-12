@@ -380,6 +380,10 @@ pub struct Instance {
     /// Only rendered into the pick buffer (invisible but selectable), e.g.
     /// B-rep vertices and sketch regions; highlights are drawn separately.
     pub pick_only: bool,
+    /// Only rendered into the section cap mask (neither seen nor picked): a cut
+    /// part in the Intersection section view, which shows only the cut (live2
+    /// sv2 12-12: the parts' faces and edges vanish, the caps stay).
+    pub mask_only: bool,
     /// Left out of the pick pass: an overlay that never hides a pick under it (the mate inference dots and the
     /// chosen connector's glyph over a vertex).
     pub pick_through: bool,
@@ -519,6 +523,7 @@ impl Instance {
             closed: false,
             on_top: false,
             pick_only: false,
+            mask_only: false,
             pick_through: false,
             pick_behind: false,
             pick_over: false,
@@ -668,6 +673,12 @@ impl Instance {
     /// See [`Instance::depth_rank`]: `index` (a part's or an instance's place in the scene) wraps every 16.
     pub fn depth_rank(mut self, index: usize) -> Self {
         self.depth_rank = (index % 16) as u8;
+        self
+    }
+    /// See [`Instance::mask_only`].
+    pub fn mask_only(mut self) -> Self {
+        self.mask_only = true;
+        self.pickable = false;
         self
     }
     pub fn ignore_clip(mut self) -> Self {
@@ -1305,6 +1316,7 @@ impl Scene {
             format!("{:?}{:?}", i.color_mode, i.zebra).hash(&mut h);
             (i.pickable, i.ignore_clip, i.no_bounds, i.back_silhouette, i.unlit, i.preview, i.preview_lit, i.selected_only, i.unlit_only, i.decal_selected, i.layer).hash(&mut h);
             (i.hidden_only, i.over_transparent, i.region_tint, i.over_lines, i.part_edges, i.backed, i.front_only, i.closed, i.on_top, i.pick_only, i.pick_behind, i.pick_solid).hash(&mut h);
+            i.mask_only.hash(&mut h);
             (i.pick_base, i.hatch_id, i.reflection.is_some(), i.compare, i.body, i.mesh_lod, i.line_lod, i.lod_box, i.see_through_self, i.outline_through, i.pick_over).hash(&mut h);
         }
         self.states.hash(&mut h);
