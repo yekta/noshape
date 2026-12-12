@@ -1,35 +1,19 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-12 01:17) ORDER (lead): (1) britatap F1 land, (2) seed 1073 chamfer fix land after bool's gate,
+RESUME HERE (12-12 02:06) ORDER (lead): (1) britatap F1 land, (2) seed 1073 chamfer fix land after bool's gate,
  (3) knifehandle F1 (parked fix, below), (4) knifehandle F3's round ends with the switch; time kh F1/F3 + britatap F1
  in release before/after, (5) UE470 s151 edge names (qa: all 11 Hole takes first differ at s151, Hole item live "Edge of
  Extrude 2" vs ours "Edge of Extrude 1"; evidence qa-scratch/suites/uipv-ue470s121-1211{a,b}), (6) quintic Coons
  time-box, (7) singularities after Loft 3.
- BRITATAP F1: READY TO LAND, worktree core-tools, commit bc4a1582aa (support switch + one-tool merge of a run going on
- into the next chain edge, + the fix of a panic: support_runs read sec_on on edges without a switch -> skip when breaks
- empty; that panic was "Internal error" in knifehandle F3 / hunting-knife F3 / impeller F3 in the first A/B). A/B #2
- (54 fillet docs, ab4.out / vibex9 ~/tmp/core/ab3-{A,B}.log): 0 feature differences, score 1061/1129 both, britatap
- 22/22 both, times noise (slowest diffs Surface Pattern, not fillets). NEXT: in core-tools `git checkout
- crates/model-core/src/regen/features/detail.rs` (TMPDBG_CH probe, DROP), then land. The uncommitted brep fix + test
- (below) must be either committed as a 2nd commit (then land waits for bool's gate) or set aside: simplest = save
- `git diff crates/brep crates/kernel/tests/blend.rs > /root/core-scratch/1073-fix.patch`, checkout those two, touch -c,
- land.sh britatap alone, then re-apply the patch, commit, send bool the sha.
- SEED 1073 ROOT CAUSE (bool's sweep, "chamfer returns invalid solid as Ok"): the FIRST chamfer (0.847 mm, edges 21+28)
- is noshape's own blend (NOSHAPE_BLEND_RUST, on for new studios), crates/brep/src/blend/prism.rs's prism chamfer: its
- end points go along the cap's end edges (p + along_a * r); at an open pocket's rim the end edge on the outer face runs
- DOWN the opening, so the chamfer lands on the wrong side (36840.86 mm3, face 15 area -27.37). OCCT valid 36824.47. The
- fillet / chamfer after it just pass the invalid input on (checked_blend by design). C++ frame (rust_blend.cpp
- chamfer_frame) and body conversion verified correct. FIX (uncommitted in core-tools): prism.rs hoists the `outward`
- closure and declines "a prism chamfer's end edge running off its face" when along_a.dot(nb)*sigma >= 0 or
- along_b.dot(na)*sigma >= 0 (OCCT builds it). T1 test crates/kernel/tests/blend.rs
- rust_chamfer_of_an_open_pockets_rim_is_occts (block, pocket open through x=20, rim + back floor edge, 0.85: valid +
- Summary == OCCT). Check RUNNING: .bt.sh pre (prism.rs at HEAD) then post (fixed) -> /root/core-scratch/bt.out: the
- test should FAIL pre and PASS post; blend corpus replay (vibex9 ~/tmp/core/blend-corpus) must not get worse. If
- the post stage didn't run with the fix: the fixed file is /root/core-scratch/prism-fixed.rs. Then commit
- "core: BLEND-RUST: ..." and SEND BOOL THE SHA (bool gates crates/brep changes, DECISIONS 11-07; queued after the 2115
- gate, bool replies the verdict); land only on a pass. Bool already told the root cause (00:2x).
- core-chamf worktree: crash_inputs "chamfer" replay arm (KEEP, land later with the fix) + TMPDBG in features.cpp,
- rust_blend.cpp, brep_bridge.rs (DROP). Replay: .kr2.sh (NOSHAPE_BLEND_RUST=1 reproduces; NOSHAPE_BLEND_CHECK=1 makes
- the Rust result checked and declined).
+ BRITATAP F1: QUEUED c6dc1e9f (02:0x; worktree core-tools). First land.sh refused by clippy (large_enum_variant Ball,
+ type_complexity onto_beside): amended (Box<Ends>, aliases Ends/Onto). A/B #2: 0 feature diffs on 54 docs, britatap 22/22.
+ SEED 1073: COMMITTED aaf50c70a1 on top of it in core-tools, SHA SENT TO BOOL 02:05 for the gate (after 2115); land only
+ on bool's pass (land.sh from core-tools; the daemon folds the britatap job if still queued). Cause: prism.rs's prism
+ chamfer put its end points along the cap's end edges; at an open pocket's rim that edge runs down the opening, so the
+ chamfer went the wrong way (invalid, reported Ok). Fix declines "a prism chamfer's end edge running off its face" (OCCT
+ builds it). T1 blend::rust_chamfer_of_an_open_pockets_rim_is_occts fails without, passes with. Blend corpus with
+ NOSHAPE_BLEND_RUST=1 identical both ways (310 cases; same 3 fillet diffs 143d383a/8c9e8d00/99f8c063 both, pre-existing).
+ NB the corpus replay without NOSHAPE_BLEND_RUST=1 shows "310 not tried" (OCCT only). Commit also adds crash_inputs'
+ "chamfer" replay arm. core-chamf worktree: only TMPDBG left (features.cpp, rust_blend.cpp, brep_bridge.rs): remove it.
  KNIFEHANDLE F1 (ERROR, live OK): false jump (centre nearly stalls 0.05 mm per 1.9 mm of edge). Fix written and PARKED
  (/root/core-scratch/kh-jump.txt): with it the 75-section loft builds, blend_direct "a tool with no blend face or none
  on the part" (no side found on a part face), then the Boolean takes 64 s and is invalid (OCCT Edge-Face 53 s): a slow
