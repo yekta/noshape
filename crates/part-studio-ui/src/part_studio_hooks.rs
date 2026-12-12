@@ -99,6 +99,30 @@ static HOOKS: OnceLock<Hooks> = OnceLock::new();
 /// Install the app's side (once; later calls are ignored).
 pub fn register(hooks: Hooks) {
     let _ = HOOKS.set(hooks);
+    noshape_scene::sketch_mode::keep_text_style_in(remembered_text_style, remember_text_style);
+}
+
+/// The sketch Text dialog's font, Bold and Italic, remembered per user as a feature's settings (live tx199-bold-stored).
+const TEXT_STYLE_KEY: &str = "sketchText";
+
+fn remembered_text_style() -> Option<(String, bool, bool)> {
+    use noshape_model::params::ParamValue;
+    let groups = crate::feature_settings::get(TEXT_STYLE_KEY);
+    let v = groups.get("")?;
+    let Some(ParamValue::Text(font)) = v.get("font") else { return None };
+    let flag = |k: &str| matches!(v.get(k), Some(ParamValue::Bool(true)));
+    Some((font.clone(), flag("bold"), flag("italic")))
+}
+
+fn remember_text_style(font: &str, bold: bool, italic: bool) {
+    use noshape_model::params::ParamValue;
+    let mut groups = crate::feature_settings::Groups::new();
+    groups.entry(String::new()).or_default().extend([
+        ("font".to_string(), ParamValue::Text(font.to_string())),
+        ("bold".to_string(), ParamValue::Bool(bold)),
+        ("italic".to_string(), ParamValue::Bool(italic)),
+    ]);
+    crate::feature_settings::put(TEXT_STYLE_KEY, &groups);
 }
 
 fn hooks() -> &'static Hooks {

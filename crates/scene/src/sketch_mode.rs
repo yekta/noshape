@@ -1168,6 +1168,35 @@ thread_local! {
     static LAST_TEXT_STYLE: std::cell::RefCell<Option<(String, bool, bool)>> = const { std::cell::RefCell::new(None) };
 }
 
+/// Text style is kept by the user across sessions, as live (lead 12-12): the app's remembered settings load and save
+/// it ([`keep_text_style_in`]); unset (tests), it lasts the session.
+type TextStyle = (String, bool, bool);
+type TextStyleStore = (fn() -> Option<TextStyle>, fn(&str, bool, bool));
+static TEXT_STYLE_STORE: std::sync::OnceLock<TextStyleStore> = std::sync::OnceLock::new();
+
+pub fn keep_text_style_in(load: fn() -> Option<TextStyle>, save: fn(&str, bool, bool)) {
+    let _ = TEXT_STYLE_STORE.set((load, save));
+}
+
+fn last_text_style() -> Option<TextStyle> {
+    LAST_TEXT_STYLE.with_borrow_mut(|t| {
+        if t.is_none() {
+            *t = TEXT_STYLE_STORE.get().and_then(|(load, _)| load());
+        }
+        t.clone()
+    })
+}
+
+fn set_last_text_style(font: &str, bold: bool, italic: bool) {
+    if last_text_style().is_some_and(|(f, b, i)| f == font && b == bold && i == italic) {
+        return;
+    }
+    LAST_TEXT_STYLE.set(Some((font.to_string(), bold, italic)));
+    if let Some((_, save)) = TEXT_STYLE_STORE.get() {
+        save(font, bold, italic);
+    }
+}
+
 fn sketch_options_path() -> std::path::PathBuf {
     crate::config_dir().join("sketch-options.json")
 }
@@ -1832,9 +1861,9 @@ impl SketchEditor {
             conic_rho: 0.5,
             text_string: "Default text".into(),
             text_height: 0.01,
-            text_font: LAST_TEXT_STYLE.with_borrow(|t| t.as_ref().map_or_else(|| noshape_sketch::text::SKETCH_DEFAULT_FONT.into(), |t| t.0.clone())),
-            text_bold: LAST_TEXT_STYLE.with_borrow(|t| t.as_ref().is_some_and(|t| t.1)),
-            text_italic: LAST_TEXT_STYLE.with_borrow(|t| t.as_ref().is_some_and(|t| t.2)),
+            text_font: last_text_style().map_or_else(|| noshape_sketch::text::SKETCH_DEFAULT_FONT.into(), |t| t.0),
+            text_bold: last_text_style().is_some_and(|t| t.1),
+            text_italic: last_text_style().is_some_and(|t| t.2),
             text_flip_horizontal: false,
             text_flip_vertical: false,
             pending_text: None,
@@ -5616,7 +5645,7 @@ impl SketchEditor {
         let Some((origin, height)) = self.pending_text else { return EditOutcome::none() };
         match data.add_text(&self.text_string, &self.text_font, self.text_bold, self.text_italic, origin, height) {
             Ok(id) => {
-                LAST_TEXT_STYLE.set(Some((self.text_font.clone(), self.text_bold, self.text_italic)));
+                set_last_text_style(&self.text_font, self.text_bold, self.text_italic);
                 if let Some(t) = data.texts.iter_mut().find(|t| t.id == id) {
                     t.mirror_horizontal = self.text_flip_horizontal;
                     t.mirror_vertical = self.text_flip_vertical;
