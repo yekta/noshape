@@ -1,0 +1,90 @@
+{
+ "name": "ev1212-fl-menu-delete-part-row-items",
+ "about": "overlap (Sketch 1, Extrude 1 = Part 1 40 x 30 x 10; Sketch 2, Extrude 2 = Part 2 20 x 10 x 15 over x 30..50, y 10..20): right-click Part 2 \u203a Delete, \u2713; right-click the Delete part 1 row (the menu's items); Escape. Live: the right-click menu on the Delete part 1 row (the last feature) lists, in order: Rename, Edit\u2026, Add selection to folder\u2026, Suppress, Dynamic suppression, Add comment, Show dependencies\u2026, Delete.",
+ "area": "psui",
+ "start": "overlap",
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "part": "Part 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "delete-menu"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Delete"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "deleted"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Delete part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b60/js/menu2.js"
+  },
+  {
+   "do": "shot",
+   "name": "menu"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "menu-closed"
+  }
+ ]
+}
