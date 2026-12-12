@@ -1,27 +1,25 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-12 06:22) ORDER (lead): (1) kh F3: direct build for its run-on tool, (2) bool's sweep9 seeds 3275 / 3041,
- (3) knifehandle F1 (parked fix, below), (4) UE470 s151 edge names (qa: all 11 Hole takes first differ at s151, Hole
+RESUME HERE (12-12 08:59) ORDER (lead): (1) kh F3: direct build for its run-on tool, (2) sweep9 3275/3041 fix through bool's
+ gate, (3) knifehandle F1 (parked fix, below), (4) UE470 s151 edge names (qa: all 11 Hole takes first differ at s151, Hole
  item live "Edge of Extrude 2" vs ours "Edge of Extrude 1"; qa-scratch/suites/uipv-ue470s121-1211{a,b}), (5) release
  timings kh F1/F3 + britatap F1, (6) quintic Coons time-box, (7) singularities after Loft 3.
- LANDED/QUEUED 12-12: britatap F1 33ca319559 (main). Seed 1073 chamfer fix LANDED 3b766a22 (06:10) (bool's gate PASS; also fixes
- bool's 2516/2546 and sweep9 3068/3420/3471/3559). kh F3 prism tool QUEUED d1d367f2 (worktree core-kh3; A/B on 54 fillet
- docs 0 feature diffs, F3 1172 -> 739 ms). EV1211-PS-B (qa): feature pattern of an ADD boss whose copies overlap the
- seed fails without Reapply (copies_fail no longer skips Add seeds; live red until Reapply in both takes; new test
- kernel_robustness::feature_pattern_of_a_boss_overlapping_it_needs_reapply_as_live): worktree core-pat, model tests
- 61/61 green, land.sh STARTED 06:3x (check `git -C core-pat log origin/main` for "overlap their seed"; if not queued,
- re-run touch -c + land.sh there); tell qa (ticket EV1211-PS-B) once landed.
- KH F3 DIRECT (worktree core-kh3, uncommitted TMPDBG: env NOSHAPE_TMPDBG_DIRECT_ALL tries blend_direct on every conic
- run-on, NOSHAPE_TMPDBG_DUMP=<dir> dumps bd<n>.brep/.txt for crash_inputs replay; C++ TMPDBG line in blend_direct.cpp
- prints each tool face's part faces). Trying the direct build on all conic run-ons (A/B "C"): same scores, 5 declines
- "an invalid solid", no gain. kh F3's: the run-on tool's two sides along the supports are not found lying on them
- (blend direct: 3 blend faces; supports 0 curves), so the support faces are never cut along the contact lines; the
- end caps are found (approx on the side faces 2/4) -> shell not closed. Next: replay bd0 (.rp.sh bd0 on vibex9; the 06:2x
- run hit rb.sh's 3000 s timeout: rerun with a longer timeout) and see why lies_on / same_surface misses the supports (one plane, one B-spline extruded).
- SWEEP9 (bool, dumps vibex9 ~/agents/bool-keep/sweep9/dv/<seed>/): replay (.kc2.sh in core-tools) with 3b766a22:
- 3275 fillet-2 ours INVALID 15 faces / OCCT valid 16 (4 edges r 5.56; a concave slot edge 18 whose round nearly fills
- its 6.29 mm floor); 3041 chamfer-3 ours INVALID / OCCT fails (edge 37, d 6.77). Both caught by NOSHAPE_BLEND_CHECK=1
- (then declined; no status printed for 3275). Describe test: crash_inputs::tmpdbg_describe (core-tools, uncommitted,
- .ds.sh <capture>).
+ LANDED 12-12: britatap F1 33ca319559; seed 1073 chamfer 3b766a22; kh F3 prism tool d1d367f2; EV1211-PS-B 8a47aee2ba (qa told).
+ INTERSECT TARGETS (lead, psui's ev1212-bool-subtract-targets-then-intersect s18): Intersect ignores hidden Targets
+ (basic.rs boolean; test engine::intersect_ignores_subtracts_targets): worktree core-pat, land.sh STARTED ~09:0x; report
+ to lead once QUEUED (if not queued: touch -c + land.sh in core-pat).
+ SWEEP9 FIX f1b36e960c (worktree core-tools): crates/brep prism.rs declines when another loop of a prism round's face or cap
+ (a boss's rim) lies in what it takes; 3275 -> OCCT's valid 16 faces, 3041 fails as OCCT; test
+ blend::rust_blend_under_a_boss_is_occts (fails without the check). IN BOOL'S GATE (chained after its Shell gate, ~2.5 h
+ from 09:00); land.sh from core-tools on PASS. Debug patch: /root/core-scratch/tools-tmpdbg.patch (BRepCheck own-status +
+ wire dump in rust_blend.cpp, tmpdbg_describe in crash_inputs.rs).
+ KH F3 DIRECT (worktree core-kh3, uncommitted): CAUSE FOUND: the run-on tool's sides along the supports are
+ SurfaceOfExtrusion; lies_on_samples only sampled B-spline/Bezier faces and same_surface has no extrusion-vs-plane/B-spline
+ case, so the supports were never split. FIX (blend_direct.cpp lies_on_samples also takes GeomAbs_SurfaceOfExtrusion):
+ bd0 replay now valid, 6 faces. Remaining TMPDBG in core-kh3: blend_section.rs (NOSHAPE_TMPDBG_DIRECT_ALL / _DUMP) and
+ a blend_direct.cpp print after `found` (remove before commit). A/B RUNNING (rb.sh .ab4.sh in core-kh3, logs vibex9
+ ~/tmp/core/ab4-{B,E,F}.log; B = old prism build, E = tools-D (fix) as is, F = tools-D + DIRECT_ALL), queued in vibex9's
+ slot. Decide from F: if 0 feature diffs and declines gone/cheap, make the run-on direct build unconditional (drop
+ `on_free_form` in blend_section.rs) so kh F3 skips the Boolean; land with the lies_on fix (crates/kernel only: no gate).
  KNIFEHANDLE F1 (ERROR, live OK): false jump (centre nearly stalls 0.05 mm per 1.9 mm of edge). Fix written and PARKED
  (/root/core-scratch/kh-jump.txt): with it the 75-section loft builds, blend_direct "a tool with no blend face or none
  on the part" (no side found on a part face), then the Boolean takes 64 s and is invalid (OCCT Edge-Face 53 s): a slow
