@@ -12,9 +12,11 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   s32 geometry[0] x live 17.13 / ours 10.19 (39/51); ev1211-polygon-dims-undo-redo s16 .sketch.entities.length live 8 / ours 0
   (16/54); ev1211-slot-length-dim-undo-redo s1 .dialog.fields[0].state live "error" / ours "ok" (72/73).
 
-## psui 12-12 06:14: live2's everyday Part Studio seeds part b (6 takes, uipv-ev1211b): Linear pattern title state; owner psui
-- [ ] P2 **EV1211-PS-B (psui)** ev1211-linear-pattern-feature-undo-redo s10 .dialog.titleState live "error" / ours "ok" (26/28),
-  qa-scratch/suites/uipv-ev1211b/. extrude-up-to-face and mirror-part match. The other three first differ on values live may
+## core 12-12 06:14: live2's everyday Part Studio seeds part b (6 takes, uipv-ev1211b): Linear pattern of a boss overlapping its seed; owner core (psui 12-12: evaluator)
+- [ ] P2 **EV1211-PS-B (core)** ev1211-linear-pattern-feature-undo-redo s10 .dialog.titleState live "error" / ours "ok" (26/28),
+  qa-scratch/suites/uipv-ev1211b/. psui: boss-block's Ø8 boss at (10,0), patterned 6 mm without Reapply, overlaps the seed; live
+  fails (red at 25 mm and 6 mm, ok only with Reapply); ours pattern.rs copies_fail skips the overlap check for Add seeds (core
+  79040b957e, from ps79 circular-pattern-feature-boss-reapply-ok at 20°): reconcile both live takes in the evaluator. extrude-up-to-face and mirror-part match. The other three first differ on values live may
   remember per account (fillet-edit-from-list s1 field live "3 mm" / ours "5 mm"; chamfer-two-distances s2 "2 mm" / "5 mm";
   hole-on-sketch-point s1 title "M5x0.80 ↧ 12 mm" / "Ø 6.35 mm ↧ 12 mm"): sent to live2 to restate the values in the seeds.
 
