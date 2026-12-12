@@ -1,6 +1,6 @@
 {
  "name": "ev1212-fillet-width-undo-redo",
- "about": "Setup (account-sticky Fillet values reset): Fillet, Edge tab, Measurement Radius, Control Distance (circular), the top front edge (20,0,10), \u2713, undo. Then: Fillet, the top front edge (20,0,10), Measurement Width, Width 4, \u2713; undo, redo. Live: after the setup the Fillet opens on Edge, Radius, Distance, Radius 2 mm (remembered); Measurement Width replaces Radius with Width 5 mm; Width 4, \u2713 adds Fillet 1; redo is pixel-equal to the done view.",
+ "about": "Setup (account-sticky Fillet values reset; live remembers a size per mode): Fillet, Edge tab, Measurement Radius, Control Distance (circular), the top front edge (20,0,10), Radius 5; Control Conic, Radius 5; Control Distance; Measurement Width, Width 5; Measurement Radius; \u2713, undo. Then: Fillet, the top front edge (20,0,10), Measurement Width, Width 4, \u2713; undo, redo. Live (retake 12-12, setup now resets the Radius, Conic and Width sizes): Measurement Width opens at Width 5 mm (the reset value); Width 4, \u2713 commits Fillet 1. Undo goes back to Extrude 1, redo brings Fillet 1 back (pixel-identical).",
  "area": "psui",
  "start": "block",
  "steps": [
@@ -74,6 +74,181 @@
      0,
      10
     ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Radius"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "5"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Control",
+    "pick": "Conic"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Radius"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "5"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Control",
+    "pick": "Distance"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Measurement",
+    "pick": "Width"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Width"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "5"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Measurement",
+    "pick": "Radius"
    }
   },
   {

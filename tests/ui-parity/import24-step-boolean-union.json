@@ -1,6 +1,6 @@
 {
  "name": "import24-step-boolean-union",
- "about": "imported STEP: a cylinder (Top plane circle r5 at (20,10), Extrude New 15 mm) through it; Boolean Union cylinder + import: Parts (1), \u2713. Live: Boolean opens on Union with Keep tools on (remembered from Subtract); the cylinder and the import in Tools (2) make it ok, and with Keep tools on the parts list shows Blend block, Part 2 and the union Part 3; \u2713 ok.",
+ "about": "imported STEP: a cylinder (Top plane circle r5 at (20,10), Extrude New 15 mm) through it; Boolean Union cylinder + import: Parts (1), \u2713. (Setup before the Boolean: account-sticky Keep tools reset, Boolean Union, Keep tools off, both parts, \u2713, undo.) Live (retake 12-12, after the Keep tools reset; the earlier take opened with Keep tools remembered on): the Boolean opens on Union with Keep tools off; the cylinder and the import in Tools (2) make it ok and the parts list shows one part, Part 1 (the import's name Blend block is not kept); \u2713 ok, one part.",
  "area": "part-studio",
  "source": "live batch 24 (lead 11-29: editing imported parts)",
  "start": "empty",
@@ -242,6 +242,122 @@
   {
    "do": "shot",
    "name": "cyl"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Boolean"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "setup-keep-open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Union"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Keep tools",
+    "set": false
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Blend block"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "setup-keep"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "setup-keep-undone"
   },
   {
    "do": "click",

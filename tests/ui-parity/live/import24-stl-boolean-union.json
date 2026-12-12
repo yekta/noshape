@@ -1,23 +1,23 @@
 {
  "scenario": "import24-stl-boolean-union",
- "recorded": "2026-11-29T17:52:31.086Z",
+ "recorded": "2026-12-12T18:56:10.689Z",
  "app": {
   "name": "live",
-  "version": "web runtime 0adacf98979b8345c542",
+  "version": "web runtime 4c2d0459d25659e861f8",
   "platform": "linux (Chrome over CDP, software GL)",
   "viewport": [
    1919,
    992
   ],
-  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-11-29.1"
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-08.10"
  },
  "live": {
-  "document": "644517511b64134f38edd2ae",
-  "workspace": "b3f761018dee07404eee9fb0",
-  "element": "535de2cfd396c124cb23c270",
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "96663039d748842f7c25efc6",
+  "element": "9500680127c125a62047840b",
   "start": "empty",
-  "startElement": "2490137255f656eeab93562a",
-  "runner": "live2 .nstate-uip-2.json"
+  "startElement": "4eec9edd3fdbccf544498d1e",
+  "runner": "live2 .nstate-uip-4.json"
  },
  "start": {
   "focus": {
@@ -83,11 +83,15 @@
     }
    },
    "ok": true,
-   "ti": 23635,
-   "tmove": 23692,
-   "moves": 1,
-   "tdown": 23990,
+   "ti": 26520,
+   "tmove": 26633,
+   "moves": 2,
+   "tdown": 29329,
    "at": [
+    57,
+    977
+   ],
+   "atExact": [
     57,
     977
    ],
@@ -110,9 +114,9 @@
       "Create Part Studio",
       "Create Assembly",
       "Create Variable Studio",
-      "Create Drawing\u2026",
+      "Create Drawing…",
       "Create folder",
-      "Import\u2026"
+      "Import…"
      ],
      "highlighted": null,
      "disabled": []
@@ -163,8 +167,9 @@
     },
     "measure": null
    },
-   "t": 36293,
-   "te": 36293
+   "t": 41791,
+   "te": 41792,
+   "shot": "import24-stl-boolean-union-s01.png"
   },
   {
    "step": 2,
@@ -174,7 +179,7 @@
     "ms": 800
    },
    "ok": true,
-   "ti": 36294,
+   "ti": 42107,
    "state": {
     "focus": {
      "kind": "none"
@@ -194,9 +199,9 @@
       "Create Part Studio",
       "Create Assembly",
       "Create Variable Studio",
-      "Create Drawing\u2026",
+      "Create Drawing…",
       "Create folder",
-      "Import\u2026"
+      "Import…"
      ],
      "highlighted": null,
      "disabled": []
@@ -247,25 +252,29 @@
     },
     "measure": null
    },
-   "t": 49318,
-   "te": 49318
+   "t": 55367,
+   "te": 55367
   },
   {
    "step": 3,
    "do": {
     "do": "click",
     "on": {
-     "menu": "Import\u2026"
+     "menu": "Import…"
     }
    },
    "ok": true,
-   "ti": 49318,
-   "tmove": 49374,
-   "moves": 2,
-   "tdown": 50480,
+   "ti": 55367,
+   "tmove": 55452,
+   "moves": 3,
+   "tdown": 56731,
    "at": [
     144,
     943
+   ],
+   "atExact": [
+    143.9609375,
+    943.0859375
    ],
    "state": {
     "focus": {
@@ -321,8 +330,9 @@
     },
     "measure": null
    },
-   "t": 62822,
-   "te": 62822
+   "t": 69273,
+   "te": 69273,
+   "shot": "import24-stl-boolean-union-s03.png"
   },
   {
    "step": 4,
@@ -332,7 +342,7 @@
     "ms": 800
    },
    "ok": true,
-   "ti": 62822,
+   "ti": 69519,
    "state": {
     "focus": {
      "kind": "none"
@@ -387,8 +397,8 @@
     },
     "measure": null
    },
-   "t": 75830,
-   "te": 75830
+   "t": 82761,
+   "te": 82761
   },
   {
    "step": 5,
@@ -399,7 +409,7 @@
     ]
    },
    "ok": true,
-   "ti": 75830,
+   "ti": 82761,
    "via": "file chooser answered",
    "state": {
     "focus": {
@@ -476,8 +486,9 @@
     },
     "measure": null
    },
-   "t": 90611,
-   "te": 90611
+   "t": 97753,
+   "te": 97753,
+   "shot": "import24-stl-boolean-union-s05.png"
   },
   {
    "step": 6,
@@ -487,7 +498,7 @@
     "ms": 2500
    },
    "ok": true,
-   "ti": 90611,
+   "ti": 97983,
    "state": {
     "focus": {
      "kind": "other",
@@ -563,8 +574,8 @@
     },
     "measure": null
    },
-   "t": 105319,
-   "te": 105319
+   "t": 112938,
+   "te": 112938
   },
   {
    "step": 7,
@@ -573,8 +584,8 @@
     "name": "modal"
    },
    "ok": true,
-   "ti": 105319,
-   "shot": "/root/live-scratch/uipshots/import24-stl-boolean-union-modal.png",
+   "ti": 112938,
+   "shot": "/root/live2-scratch/l24/ev/shots/import24-stl-boolean-union-modal.png",
    "state": {
     "focus": {
      "kind": "other",
@@ -650,77 +661,8 @@
     },
     "measure": null
    },
-   "t": 117713,
-   "te": 117713,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "d-block import-dialog-container modal os-modal-window fade show",
-       "text": "Import to Onshape | Orient imported models with Y Axis Up | Create a composite part when importing multiple or non-solid bodies | Units | Centimeter | Foot | Inch | Meter | Millimeter | Yard | Import | Cancel",
-       "inputs": [
-        {
-         "l": "Orient imported models with Y Axis Up",
-         "t": "checkbox",
-         "v": false
-        },
-        {
-         "l": "Create a composite part when importing multiple or non-solid",
-         "t": "checkbox",
-         "v": false
-        },
-        {
-         "l": "Units Centimeter Foot Inch Meter Millimeter Yard",
-         "t": "select-one",
-         "v": "Millimeter",
-         "o": [
-          "Centimeter",
-          "Foot",
-          "Inch",
-          "Meter",
-          "Millimeter",
-          "Yard"
-         ]
-        }
-       ],
-       "buttons": [
-        "Close",
-        "Models built in an environment with Y-ax",
-        "Parts within a single Part Studio will b",
-        "Import",
-        "Cancel"
-       ]
-      }
-     ]
-    }
-   ]
+   "t": 125603,
+   "te": 125603
   },
   {
    "step": 8,
@@ -731,79 +673,19 @@
     }
    },
    "ok": true,
-   "ti": 129941,
-   "tmove": 129974,
-   "moves": 1,
-   "tdown": 130269,
+   "ti": 125603,
+   "tmove": 125641,
+   "moves": 2,
+   "tdown": 127755,
    "at": [
     1039,
     287
    ],
-   "state": {
-    "focus": {
-     "kind": "none"
-    },
-    "dialog": null,
-    "dialogs": [],
-    "panels": null,
-    "list": null,
-    "selection": {
-     "count": 0,
-     "items": []
-    },
-    "features": {
-     "rows": [],
-     "rollbackAfter": "Default geometry"
-    },
-    "parts": [],
-    "partsHeading": "Parts (0)",
-    "undo": {
-     "undo": false,
-     "redo": false
-    },
-    "message": "uip-box.stl has been imported. Open document \u00d7 Close",
-    "tooltip": null,
-    "sketch": null,
-    "drawing": null,
-    "camera": {
-     "direction": [
-      -0.433013,
-      0.75,
-      -0.5
-     ],
-     "up": [
-      -0.25,
-      0.433013,
-      0.866025
-     ],
-     "target_mm": [
-      0,
-      0,
-      0
-     ],
-     "eye_mm": [
-      67.5,
-      -116.913,
-      77.942
-     ],
-     "width_mm": 460.686,
-     "height_mm": 243.974,
-     "mmPerPixel": 0.275365,
-     "orthographic": true
-    },
-    "measure": null
-   },
-   "t": 143298,
-   "te": 143298
-  },
-  {
-   "step": 9,
-   "do": {
-    "do": "wait"
-   },
-   "ok": true,
-   "ti": 143298,
-   "waitedForImport": "1 s",
+   "atExact": [
+    1038.625,
+    287.25
+   ],
+   "settledForTab": "121 s (no tab)",
    "state": {
     "focus": {
      "kind": "none"
@@ -858,8 +740,74 @@
     },
     "measure": null
    },
-   "t": 157263,
-   "te": 157263
+   "t": 261443,
+   "te": 261443,
+   "shot": "import24-stl-boolean-union-s08.png"
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "wait"
+   },
+   "ok": true,
+   "ti": 261803,
+   "waitedForImport": "151 s (no toast)",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": "Default geometry"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 425056,
+   "te": 425056
   },
   {
    "step": 10,
@@ -869,7 +817,7 @@
     "ms": 4000
    },
    "ok": true,
-   "ti": 157263,
+   "ti": 425056,
    "state": {
     "focus": {
      "kind": "none"
@@ -924,8 +872,8 @@
     },
     "measure": null
    },
-   "t": 173522,
-   "te": 173522
+   "t": 441711,
+   "te": 441711
   },
   {
    "step": 11,
@@ -934,8 +882,8 @@
     "name": "imported"
    },
    "ok": true,
-   "ti": 173522,
-   "shot": "/root/live-scratch/uipshots/import24-stl-boolean-union-imported.png",
+   "ti": 441711,
+   "shot": "/root/live2-scratch/l24/ev/shots/import24-stl-boolean-union-imported.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -990,41 +938,8 @@
     },
     "measure": null
    },
-   "t": 185910,
-   "te": 185910,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    }
-   ]
+   "t": 454455,
+   "te": 454455
   },
   {
    "step": 12,
@@ -1035,13 +950,17 @@
     }
    },
    "ok": true,
-   "ti": 198116,
-   "tmove": 198142,
-   "moves": 1,
-   "tdown": 198435,
+   "ti": 454455,
+   "tmove": 454499,
+   "moves": 2,
+   "tdown": 456178,
    "at": [
-    517,
+    525,
     976
+   ],
+   "atExact": [
+    524.7421875,
+    975.5
    ],
    "state": {
     "focus": {
@@ -1109,8 +1028,9 @@
     },
     "measure": null
    },
-   "t": 202216,
-   "te": 202216
+   "t": 460826,
+   "te": 460826,
+   "shot": "import24-stl-boolean-union-s12.png"
   },
   {
    "step": 13,
@@ -1120,7 +1040,7 @@
     "ms": 5000
    },
    "ok": true,
-   "ti": 202216,
+   "ti": 461118,
    "state": {
     "focus": {
      "kind": "none"
@@ -1187,8 +1107,8 @@
     },
     "measure": null
    },
-   "t": 209027,
-   "te": 209027
+   "t": 468043,
+   "te": 468043
   },
   {
    "step": 14,
@@ -1197,8 +1117,8 @@
     "name": "tab"
    },
    "ok": true,
-   "ti": 209027,
-   "shot": "/root/live-scratch/uipshots/import24-stl-boolean-union-tab.png",
+   "ti": 468043,
+   "shot": "/root/live2-scratch/l24/ev/shots/import24-stl-boolean-union-tab.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -1265,61 +1185,8 @@
     },
     "measure": null
    },
-   "t": 211033,
-   "te": 211033,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    },
-    {
-     "read": "panel",
-     "result": {
-      "selects": [],
-      "panels": [
-       {
-        "cls": "left-content-pane-folder content-pane-folder panel-content-p",
-        "text": "Features (5) Default geometry Origin Top Front Right Import 1 Parts (1) Part 1"
-       },
-       {
-        "cls": "panel-content-pane os-row-splitter-container",
-        "text": "Features (5) Default geometry Origin Top Front Right Import 1 Parts (1) Part 1"
-       },
-       {
-        "cls": "left-panel-header",
-        "text": "Features (5)"
-       }
-      ]
-     }
-    }
-   ]
+   "t": 470170,
+   "te": 470170
   },
   {
    "step": 15,
@@ -1330,12 +1197,16 @@
     }
    },
    "ok": true,
-   "ti": 214654,
-   "tmove": 214696,
-   "moves": 2,
-   "tdown": 215005,
+   "ti": 470170,
+   "tmove": 470220,
+   "moves": 3,
+   "tdown": 472798,
    "at": [
     155,
+    58
+   ],
+   "atExact": [
+    155.2578125,
     58
    ],
    "state": {
@@ -1353,7 +1224,7 @@
        "kind": "query",
        "items": [],
        "active": true,
-       "state": "ok"
+       "state": "error"
       },
       {
        "label": "Disable imprinting",
@@ -1377,7 +1248,7 @@
         "kind": "query",
         "items": [],
         "active": true,
-        "state": "ok"
+        "state": "error"
        },
        {
         "label": "Disable imprinting",
@@ -1427,7 +1298,7 @@
      "undo": false,
      "redo": false
     },
-    "message": "Select a sketch plane \u00d7 Close",
+    "message": "Select a sketch plane × Close",
     "tooltip": null,
     "sketch": {
      "tool": null,
@@ -1465,8 +1336,9 @@
     },
     "measure": null
    },
-   "t": 217394,
-   "te": 217394
+   "t": 479294,
+   "te": 479294,
+   "shot": "import24-stl-boolean-union-s15.png"
   },
   {
    "step": 16,
@@ -1477,13 +1349,17 @@
     }
    },
    "ok": true,
-   "ti": 217394,
-   "tmove": 217425,
-   "moves": 2,
-   "tdown": 218194,
+   "ti": 479591,
+   "tmove": 479647,
+   "moves": 3,
+   "tdown": 481913,
    "at": [
     1083,
     568
+   ],
+   "atExact": [
+    1082.5,
+    568.2222222222222
    ],
    "state": {
     "focus": {
@@ -1616,8 +1492,9 @@
     },
     "measure": null
    },
-   "t": 220120,
-   "te": 220120
+   "t": 484105,
+   "te": 484105,
+   "shot": "import24-stl-boolean-union-s16.png"
   },
   {
    "step": 17,
@@ -1627,7 +1504,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 220120,
+   "ti": 484376,
    "state": {
     "focus": {
      "kind": "none"
@@ -1759,8 +1636,8 @@
     },
     "measure": null
    },
-   "t": 223483,
-   "te": 223483
+   "t": 487758,
+   "te": 487758
   },
   {
    "step": 18,
@@ -1769,7 +1646,7 @@
     "key": "c"
    },
    "ok": true,
-   "ti": 223483,
+   "ti": 487758,
    "pointer": {
     "at": [
      1082,
@@ -1778,7 +1655,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 223492,
+   "tdown": 487766,
    "state": {
     "focus": {
      "kind": "none"
@@ -1910,8 +1787,9 @@
     },
     "measure": null
    },
-   "t": 225393,
-   "te": 225393
+   "t": 489795,
+   "te": 489795,
+   "shot": "import24-stl-boolean-union-s18.png"
   },
   {
    "step": 19,
@@ -1921,7 +1799,7 @@
     "ms": 500
    },
    "ok": true,
-   "ti": 225393,
+   "ti": 490078,
    "state": {
     "focus": {
      "kind": "none"
@@ -2053,8 +1931,8 @@
     },
     "measure": null
    },
-   "t": 227729,
-   "te": 227729
+   "t": 492462,
+   "te": 492462
   },
   {
    "step": 20,
@@ -2068,13 +1946,17 @@
     }
    },
    "ok": true,
-   "ti": 227729,
-   "tmove": 227788,
+   "ti": 492462,
+   "tmove": 492507,
    "moves": 2,
    "hover": [],
-   "tdown": 231990,
-   "tup": 232101,
+   "tdown": 497170,
+   "tup": 497282,
    "at": [
+    1164,
+    521
+   ],
+   "atExact": [
     1164,
     521
    ],
@@ -2209,8 +2091,9 @@
     },
     "measure": null
    },
-   "t": 234025,
-   "te": 234025
+   "t": 499407,
+   "te": 499407,
+   "shot": "import24-stl-boolean-union-s20.png"
   },
   {
    "step": 21,
@@ -2220,7 +2103,7 @@
     "ms": 400
    },
    "ok": true,
-   "ti": 234025,
+   "ti": 499839,
    "state": {
     "focus": {
      "kind": "none"
@@ -2352,8 +2235,8 @@
     },
     "measure": null
    },
-   "t": 236233,
-   "te": 236233
+   "t": 502170,
+   "te": 502170
   },
   {
    "step": 22,
@@ -2367,13 +2250,17 @@
     }
    },
    "ok": true,
-   "ti": 236233,
-   "tmove": 236266,
+   "ti": 502170,
+   "tmove": 502220,
    "moves": 2,
    "hover": [],
-   "tdown": 241004,
-   "tup": 241101,
+   "tdown": 506800,
+   "tup": 506898,
    "at": [
+    1179,
+    526
+   ],
+   "atExact": [
     1179,
     526
    ],
@@ -2521,8 +2408,9 @@
     },
     "measure": null
    },
-   "t": 242996,
-   "te": 242996
+   "t": 508870,
+   "te": 508870,
+   "shot": "import24-stl-boolean-union-s22.png"
   },
   {
    "step": 23,
@@ -2532,7 +2420,7 @@
     "ms": 800
    },
    "ok": true,
-   "ti": 242996,
+   "ti": 509118,
    "state": {
     "focus": {
      "kind": "none"
@@ -2677,8 +2565,8 @@
     },
     "measure": null
    },
-   "t": 245607,
-   "te": 245607
+   "t": 511786,
+   "te": 511786
   },
   {
    "step": 24,
@@ -2687,7 +2575,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 245607,
+   "ti": 511786,
    "pointer": {
     "at": [
      1179,
@@ -2696,7 +2584,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 245611,
+   "tdown": 511793,
    "state": {
     "focus": {
      "kind": "none"
@@ -2841,8 +2729,9 @@
     },
     "measure": null
    },
-   "t": 248956,
-   "te": 248956
+   "t": 515247,
+   "te": 515247,
+   "shot": "import24-stl-boolean-union-s24.png"
   },
   {
    "step": 25,
@@ -2852,7 +2741,7 @@
     "ms": 400
    },
    "ok": true,
-   "ti": 248956,
+   "ti": 515507,
    "state": {
     "focus": {
      "kind": "none"
@@ -2997,8 +2886,8 @@
     },
     "measure": null
    },
-   "t": 251164,
-   "te": 251164
+   "t": 517788,
+   "te": 517788
   },
   {
    "step": 26,
@@ -3009,11 +2898,15 @@
     }
    },
    "ok": true,
-   "ti": 251164,
-   "tmove": 251206,
-   "moves": 1,
-   "tdown": 251666,
+   "ti": 517788,
+   "tmove": 517843,
+   "moves": 2,
+   "tdown": 520963,
    "at": [
+    424,
+    93
+   ],
+   "atExact": [
     424,
     93
    ],
@@ -3092,8 +2985,9 @@
     },
     "measure": null
    },
-   "t": 253670,
-   "te": 253670
+   "t": 523143,
+   "te": 523143,
+   "shot": "import24-stl-boolean-union-s26.png"
   },
   {
    "step": 27,
@@ -3102,7 +2996,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 253670,
+   "ti": 523423,
    "state": {
     "focus": {
      "kind": "none"
@@ -3178,8 +3072,8 @@
     },
     "measure": null
    },
-   "t": 258016,
-   "te": 258016
+   "t": 527939,
+   "te": 527939
   },
   {
    "step": 28,
@@ -3189,7 +3083,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 258016,
+   "ti": 527939,
    "state": {
     "focus": {
      "kind": "none"
@@ -3265,8 +3159,8 @@
     },
     "measure": null
    },
-   "t": 261376,
-   "te": 261376
+   "t": 531380,
+   "te": 531380
   },
   {
    "step": 29,
@@ -3277,11 +3171,15 @@
     }
    },
    "ok": true,
-   "ti": 261376,
-   "tmove": 261733,
-   "moves": 1,
-   "tdown": 262050,
+   "ti": 531380,
+   "tmove": 531750,
+   "moves": 2,
+   "tdown": 533719,
    "at": [
+    70,
+    313
+   ],
+   "atExact": [
     70,
     313
    ],
@@ -3299,7 +3197,7 @@
       {
        "kind": "FEATURE",
        "owner": null,
-       "id": "FGL9zxgCXQbbeev_54"
+       "id": "Flf7RaAd8J8CKjA_101"
       }
      ]
     },
@@ -3366,8 +3264,9 @@
     },
     "measure": null
    },
-   "t": 263913,
-   "te": 263913
+   "t": 535776,
+   "te": 535776,
+   "shot": "import24-stl-boolean-union-s29.png"
   },
   {
    "step": 30,
@@ -3377,7 +3276,7 @@
     "ms": 500
    },
    "ok": true,
-   "ti": 263913,
+   "ti": 536074,
    "state": {
     "focus": {
      "kind": "none"
@@ -3392,7 +3291,7 @@
       {
        "kind": "FEATURE",
        "owner": null,
-       "id": "FGL9zxgCXQbbeev_54"
+       "id": "Flf7RaAd8J8CKjA_101"
       }
      ]
     },
@@ -3459,8 +3358,8 @@
     },
     "measure": null
    },
-   "t": 266240,
-   "te": 266240
+   "t": 538448,
+   "te": 538448
   },
   {
    "step": 31,
@@ -3471,12 +3370,16 @@
     }
    },
    "ok": true,
-   "ti": 266240,
-   "tmove": 266274,
-   "moves": 1,
-   "tdown": 266625,
+   "ti": 538448,
+   "tmove": 538490,
+   "moves": 2,
+   "tdown": 539886,
    "at": [
     219,
+    58
+   ],
+   "atExact": [
+    218.515625,
     58
    ],
    "state": {
@@ -3796,8 +3699,9 @@
     },
     "measure": null
    },
-   "t": 269585,
-   "te": 269585
+   "t": 542777,
+   "te": 542777,
+   "shot": "import24-stl-boolean-union-s31.png"
   },
   {
    "step": 32,
@@ -3807,7 +3711,7 @@
     "ms": 2000
    },
    "ok": true,
-   "ti": 269585,
+   "ti": 543118,
    "state": {
     "focus": {
      "kind": "field",
@@ -4125,8 +4029,8 @@
     },
     "measure": null
    },
-   "t": 273660,
-   "te": 273660
+   "t": 547224,
+   "te": 547224
   },
   {
    "step": 33,
@@ -4137,12 +4041,16 @@
     }
    },
    "ok": true,
-   "ti": 273660,
-   "tmove": 273708,
-   "moves": 1,
-   "tdown": 274053,
+   "ti": 547224,
+   "tmove": 547276,
+   "moves": 2,
+   "tdown": 547801,
    "at": [
     268,
+    149
+   ],
+   "atExact": [
+    268.4453125,
     149
    ],
    "state": {
@@ -4430,8 +4338,9 @@
     },
     "measure": null
    },
-   "t": 276163,
-   "te": 276163
+   "t": 550944,
+   "te": 550944,
+   "shot": "import24-stl-boolean-union-s33.png"
   },
   {
    "step": 34,
@@ -4440,7 +4349,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 276163,
+   "ti": 551263,
    "state": {
     "focus": {
      "kind": "none"
@@ -4726,8 +4635,8 @@
     },
     "measure": null
    },
-   "t": 280810,
-   "te": 280810
+   "t": 555905,
+   "te": 555905
   },
   {
    "step": 35,
@@ -4737,7 +4646,7 @@
     "ms": 800
    },
    "ok": true,
-   "ti": 280810,
+   "ti": 555905,
    "state": {
     "focus": {
      "kind": "none"
@@ -5023,8 +4932,8 @@
     },
     "measure": null
    },
-   "t": 283623,
-   "te": 283623
+   "t": 558944,
+   "te": 558944
   },
   {
    "step": 36,
@@ -5035,13 +4944,17 @@
     }
    },
    "ok": true,
-   "ti": 283623,
-   "tmove": 283656,
-   "moves": 1,
-   "tdown": 284083,
+   "ti": 558944,
+   "tmove": 559017,
+   "moves": 2,
+   "tdown": 560445,
    "at": [
     359,
     257
+   ],
+   "atExact": [
+    358.8046875,
+    257.328125
    ],
    "state": {
     "focus": {
@@ -5337,8 +5250,9 @@
     },
     "measure": null
    },
-   "t": 286224,
-   "te": 286224
+   "t": 562746,
+   "te": 562746,
+   "shot": "import24-stl-boolean-union-s36.png"
   },
   {
    "step": 37,
@@ -5347,7 +5261,7 @@
     "key": "mod+a"
    },
    "ok": true,
-   "ti": 286224,
+   "ti": 563055,
    "pointer": {
     "at": [
      358,
@@ -5650,8 +5564,9 @@
     },
     "measure": null
    },
-   "t": 288333,
-   "te": 288333
+   "t": 565243,
+   "te": 565243,
+   "shot": "import24-stl-boolean-union-s37.png"
   },
   {
    "step": 38,
@@ -5660,8 +5575,8 @@
     "text": "15 mm"
    },
    "ok": true,
-   "ti": 288333,
-   "tdown": 288333,
+   "ti": 565483,
+   "tdown": 565483,
    "state": {
     "focus": {
      "kind": "field",
@@ -5969,8 +5884,9 @@
     },
     "measure": null
    },
-   "t": 291020,
-   "te": 291020
+   "t": 568176,
+   "te": 568176,
+   "shot": "import24-stl-boolean-union-s38.png"
   },
   {
    "step": 39,
@@ -5979,7 +5895,7 @@
     "key": "Enter"
    },
    "ok": true,
-   "ti": 291020,
+   "ti": 568408,
    "pointer": {
     "at": [
      358,
@@ -5988,7 +5904,7 @@
     "hover": [],
     "element": "input.os-param-number.dropdown-source"
    },
-   "tdown": 291027,
+   "tdown": 568415,
    "state": {
     "focus": {
      "kind": "field",
@@ -6283,8 +6199,9 @@
     },
     "measure": null
    },
-   "t": 293120,
-   "te": 293120
+   "t": 570635,
+   "te": 570635,
+   "shot": "import24-stl-boolean-union-s39.png"
   },
   {
    "step": 40,
@@ -6293,7 +6210,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 293120,
+   "ti": 570909,
    "state": {
     "focus": {
      "kind": "field",
@@ -6588,8 +6505,8 @@
     },
     "measure": null
    },
-   "t": 297647,
-   "te": 297647
+   "t": 575560,
+   "te": 575560
   },
   {
    "step": 41,
@@ -6599,7 +6516,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 297647,
+   "ti": 575560,
    "state": {
     "focus": {
      "kind": "field",
@@ -6894,8 +6811,8 @@
     },
     "measure": null
    },
-   "t": 301155,
-   "te": 301155
+   "t": 579259,
+   "te": 579259
   },
   {
    "step": 42,
@@ -6906,11 +6823,15 @@
     }
    },
    "ok": true,
-   "ti": 301155,
-   "tmove": 301206,
-   "moves": 1,
-   "tdown": 301620,
+   "ti": 579259,
+   "tmove": 579318,
+   "moves": 2,
+   "tdown": 580314,
    "at": [
+    424,
+    93
+   ],
+   "atExact": [
     424,
     93
    ],
@@ -6999,8 +6920,9 @@
     },
     "measure": null
    },
-   "t": 303613,
-   "te": 303613
+   "t": 582415,
+   "te": 582415,
+   "shot": "import24-stl-boolean-union-s42.png"
   },
   {
    "step": 43,
@@ -7009,7 +6931,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 303613,
+   "ti": 582669,
    "state": {
     "focus": {
      "kind": "none"
@@ -7095,8 +7017,8 @@
     },
     "measure": null
    },
-   "t": 307916,
-   "te": 307916
+   "t": 587066,
+   "te": 587066
   },
   {
    "step": 44,
@@ -7106,7 +7028,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 307916,
+   "ti": 587066,
    "state": {
     "focus": {
      "kind": "none"
@@ -7192,8 +7114,8 @@
     },
     "measure": null
    },
-   "t": 311192,
-   "te": 311192
+   "t": 590455,
+   "te": 590455
   },
   {
    "step": 45,
@@ -7202,8 +7124,8 @@
     "name": "cyl"
    },
    "ok": true,
-   "ti": 311192,
-   "shot": "/root/live-scratch/uipshots/import24-stl-boolean-union-cyl.png",
+   "ti": 590455,
+   "shot": "/root/live2-scratch/l24/ev/shots/import24-stl-boolean-union-cyl.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -7289,41 +7211,8 @@
     },
     "measure": null
    },
-   "t": 313172,
-   "te": 313172,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    }
-   ]
+   "t": 592531,
+   "te": 592531
   },
   {
    "step": 46,
@@ -7334,12 +7223,16 @@
     }
    },
    "ok": true,
-   "ti": 314985,
-   "tmove": 315021,
-   "moves": 1,
-   "tdown": 315334,
+   "ti": 592531,
+   "tmove": 592573,
+   "moves": 2,
+   "tdown": 593706,
    "at": [
     779,
+    58
+   ],
+   "atExact": [
+    778.515625,
     58
    ],
    "state": {
@@ -7378,7 +7271,7 @@
       {
        "label": "Keep tools",
        "kind": "boolean",
-       "checked": true,
+       "checked": false,
        "state": "ok"
       }
      ],
@@ -7415,7 +7308,7 @@
        {
         "label": "Keep tools",
         "kind": "boolean",
-        "checked": true,
+        "checked": false,
         "state": "ok"
        }
       ],
@@ -7511,18 +7404,18 @@
     },
     "measure": null
    },
-   "t": 317279,
-   "te": 317279
+   "t": 595695,
+   "te": 595695,
+   "shot": "import24-stl-boolean-union-s46.png"
   },
   {
    "step": 47,
    "do": {
     "do": "wait",
-    "until": "ms",
-    "ms": 1500
+    "until": "dialog"
    },
    "ok": true,
-   "ti": 317279,
+   "ti": 595939,
    "state": {
     "focus": {
      "kind": "field",
@@ -7559,7 +7452,7 @@
       {
        "label": "Keep tools",
        "kind": "boolean",
-       "checked": true,
+       "checked": false,
        "state": "ok"
       }
      ],
@@ -7596,7 +7489,7 @@
        {
         "label": "Keep tools",
         "kind": "boolean",
-        "checked": true,
+        "checked": false,
         "state": "ok"
        }
       ],
@@ -7692,11 +7585,3950 @@
     },
     "measure": null
    },
-   "t": 320597,
-   "te": 320597
+   "t": 600373,
+   "te": 600373
   },
   {
    "step": 48,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 600373,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Tools",
+     "dialog": "Boolean 1"
+    },
+    "dialog": {
+     "title": "Boolean 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Union",
+       "selected": true
+      },
+      {
+       "label": "Subtract",
+       "selected": false
+      },
+      {
+       "label": "Intersect",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Tools",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Keep tools",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Boolean 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Union",
+        "selected": true
+       },
+       {
+        "label": "Subtract",
+        "selected": false
+       },
+       {
+        "label": "Intersect",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Tools",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Keep tools",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Import 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Boolean 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Boolean 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 603147,
+   "te": 603147
+  },
+  {
+   "step": 49,
+   "do": {
+    "do": "shot",
+    "name": "setup-keep-open"
+   },
+   "ok": true,
+   "ti": 603147,
+   "shot": "/root/live2-scratch/l24/ev/shots/import24-stl-boolean-union-setup-keep-open.png",
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Tools",
+     "dialog": "Boolean 1"
+    },
+    "dialog": {
+     "title": "Boolean 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Union",
+       "selected": true
+      },
+      {
+       "label": "Subtract",
+       "selected": false
+      },
+      {
+       "label": "Intersect",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Tools",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Keep tools",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Boolean 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Union",
+        "selected": true
+       },
+       {
+        "label": "Subtract",
+        "selected": false
+       },
+       {
+        "label": "Intersect",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Tools",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Keep tools",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Import 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Boolean 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Boolean 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 605221,
+   "te": 605222
+  },
+  {
+   "step": 50,
+   "do": {
+    "do": "click",
+    "on": {
+     "tab": "Union"
+    }
+   },
+   "ok": true,
+   "ti": 605222,
+   "tmove": 605277,
+   "moves": 2,
+   "tdown": 606759,
+   "at": [
+    278,
+    121
+   ],
+   "atExact": [
+    277.765625,
+    121
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Boolean 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Union",
+       "selected": true
+      },
+      {
+       "label": "Subtract",
+       "selected": false
+      },
+      {
+       "label": "Intersect",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Tools",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Keep tools",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Boolean 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Union",
+        "selected": true
+       },
+       {
+        "label": "Subtract",
+        "selected": false
+       },
+       {
+        "label": "Intersect",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Tools",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Keep tools",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Import 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Boolean 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Boolean 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 609494,
+   "te": 609494,
+   "shot": "import24-stl-boolean-union-s50.png"
+  },
+  {
+   "step": 51,
+   "do": {
+    "do": "wait",
+    "until": "regenerated"
+   },
+   "ok": true,
+   "ti": 609733,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Boolean 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Union",
+       "selected": true
+      },
+      {
+       "label": "Subtract",
+       "selected": false
+      },
+      {
+       "label": "Intersect",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Tools",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Keep tools",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Boolean 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Union",
+        "selected": true
+       },
+       {
+        "label": "Subtract",
+        "selected": false
+       },
+       {
+        "label": "Intersect",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Tools",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Keep tools",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Import 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Boolean 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Boolean 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 614119,
+   "te": 614119
+  },
+  {
+   "step": 52,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 600
+   },
+   "ok": true,
+   "ti": 614119,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Boolean 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Union",
+       "selected": true
+      },
+      {
+       "label": "Subtract",
+       "selected": false
+      },
+      {
+       "label": "Intersect",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Tools",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Keep tools",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Boolean 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Union",
+        "selected": true
+       },
+       {
+        "label": "Subtract",
+        "selected": false
+       },
+       {
+        "label": "Intersect",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Tools",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Keep tools",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Import 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Boolean 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Boolean 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 616651,
+   "te": 616651
+  },
+  {
+   "step": 53,
+   "do": {
+    "do": "click",
+    "on": {
+     "checkbox": "Keep tools",
+     "set": false
+    }
+   },
+   "ok": true,
+   "ti": 616651,
+   "checked_before": false,
+   "via": "already unticked: no click",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Boolean 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Union",
+       "selected": true
+      },
+      {
+       "label": "Subtract",
+       "selected": false
+      },
+      {
+       "label": "Intersect",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Tools",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Keep tools",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Boolean 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Union",
+        "selected": true
+       },
+       {
+        "label": "Subtract",
+        "selected": false
+       },
+       {
+        "label": "Intersect",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Tools",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Keep tools",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Import 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Boolean 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Boolean 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "te": 616755,
+   "shot": "import24-stl-boolean-union-s53.png"
+  },
+  {
+   "step": 54,
+   "do": {
+    "do": "wait",
+    "until": "regenerated"
+   },
+   "ok": true,
+   "ti": 617026,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Boolean 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Union",
+       "selected": true
+      },
+      {
+       "label": "Subtract",
+       "selected": false
+      },
+      {
+       "label": "Intersect",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Tools",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Keep tools",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Boolean 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Union",
+        "selected": true
+       },
+       {
+        "label": "Subtract",
+        "selected": false
+       },
+       {
+        "label": "Intersect",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Tools",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Keep tools",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Import 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Boolean 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Boolean 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 621433,
+   "te": 621433
+  },
+  {
+   "step": 55,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700
+   },
+   "ok": true,
+   "ti": 621434,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Boolean 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Union",
+       "selected": true
+      },
+      {
+       "label": "Subtract",
+       "selected": false
+      },
+      {
+       "label": "Intersect",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Tools",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Keep tools",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Boolean 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Union",
+        "selected": true
+       },
+       {
+        "label": "Subtract",
+        "selected": false
+       },
+       {
+        "label": "Intersect",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Tools",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Keep tools",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Import 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Boolean 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Boolean 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 623983,
+   "te": 623983
+  },
+  {
+   "step": 56,
+   "do": {
+    "do": "click",
+    "on": {
+     "part": "Part 1"
+    }
+   },
+   "ok": true,
+   "ti": 623983,
+   "tmove": 624324,
+   "moves": 2,
+   "tdown": 626367,
+   "at": [
+    112,
+    690
+   ],
+   "atExact": [
+    112,
+    690
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Tools",
+     "dialog": "Boolean 1"
+    },
+    "dialog": {
+     "title": "Boolean 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Union",
+       "selected": true
+      },
+      {
+       "label": "Subtract",
+       "selected": false
+      },
+      {
+       "label": "Intersect",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Tools",
+       "kind": "query",
+       "items": [
+        "Part 1"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Keep tools",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Boolean 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Union",
+        "selected": true
+       },
+       {
+        "label": "Subtract",
+        "selected": false
+       },
+       {
+        "label": "Intersect",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Tools",
+        "kind": "query",
+        "items": [
+         "Part 1"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Keep tools",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": null,
+       "owner": "Part 1",
+       "id": "JFD",
+       "name": "Part 1"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Import 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Boolean 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Boolean 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 628399,
+   "te": 628399,
+   "shot": "import24-stl-boolean-union-s56.png"
+  },
+  {
+   "step": 57,
+   "do": {
+    "do": "wait",
+    "until": "regenerated"
+   },
+   "ok": true,
+   "ti": 628618,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Tools",
+     "dialog": "Boolean 1"
+    },
+    "dialog": {
+     "title": "Boolean 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Union",
+       "selected": true
+      },
+      {
+       "label": "Subtract",
+       "selected": false
+      },
+      {
+       "label": "Intersect",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Tools",
+       "kind": "query",
+       "items": [
+        "Part 1"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Keep tools",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Boolean 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Union",
+        "selected": true
+       },
+       {
+        "label": "Subtract",
+        "selected": false
+       },
+       {
+        "label": "Intersect",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Tools",
+        "kind": "query",
+        "items": [
+         "Part 1"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Keep tools",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": null,
+       "owner": "Part 1",
+       "id": "JFD",
+       "name": "Part 1"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Import 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Boolean 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Boolean 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 633026,
+   "te": 633026
+  },
+  {
+   "step": 58,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 600
+   },
+   "ok": true,
+   "ti": 633026,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Tools",
+     "dialog": "Boolean 1"
+    },
+    "dialog": {
+     "title": "Boolean 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Union",
+       "selected": true
+      },
+      {
+       "label": "Subtract",
+       "selected": false
+      },
+      {
+       "label": "Intersect",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Tools",
+       "kind": "query",
+       "items": [
+        "Part 1"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Keep tools",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Boolean 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Union",
+        "selected": true
+       },
+       {
+        "label": "Subtract",
+        "selected": false
+       },
+       {
+        "label": "Intersect",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Tools",
+        "kind": "query",
+        "items": [
+         "Part 1"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Keep tools",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": null,
+       "owner": "Part 1",
+       "id": "JFD",
+       "name": "Part 1"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Import 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Boolean 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Boolean 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 635495,
+   "te": 635495
+  },
+  {
+   "step": 59,
+   "do": {
+    "do": "click",
+    "on": {
+     "part": "Part 2"
+    }
+   },
+   "ok": true,
+   "ti": 635495,
+   "tmove": 635837,
+   "moves": 2,
+   "tdown": 636172,
+   "at": [
+    112,
+    716
+   ],
+   "atExact": [
+    112,
+    716
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Tools",
+     "dialog": "Boolean 1"
+    },
+    "dialog": {
+     "title": "Boolean 1",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Union",
+       "selected": true
+      },
+      {
+       "label": "Subtract",
+       "selected": false
+      },
+      {
+       "label": "Intersect",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Tools",
+       "kind": "query",
+       "items": [
+        "Part 1",
+        "Part 2"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Keep tools",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Boolean 1",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Union",
+        "selected": true
+       },
+       {
+        "label": "Subtract",
+        "selected": false
+       },
+       {
+        "label": "Intersect",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Tools",
+        "kind": "query",
+        "items": [
+         "Part 1",
+         "Part 2"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Keep tools",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 2,
+     "items": [
+      {
+       "kind": null,
+       "owner": "Part 1",
+       "id": "JFD",
+       "name": "Part 1"
+      },
+      {
+       "kind": null,
+       "owner": "Part 2",
+       "id": "JID",
+       "name": "Part 2"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Import 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Boolean 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Boolean 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 638264,
+   "te": 638264,
+   "shot": "import24-stl-boolean-union-s59.png"
+  },
+  {
+   "step": 60,
+   "do": {
+    "do": "wait",
+    "until": "regenerated"
+   },
+   "ok": true,
+   "ti": 638491,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Tools",
+     "dialog": "Boolean 1"
+    },
+    "dialog": {
+     "title": "Boolean 1",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Union",
+       "selected": true
+      },
+      {
+       "label": "Subtract",
+       "selected": false
+      },
+      {
+       "label": "Intersect",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Tools",
+       "kind": "query",
+       "items": [
+        "Part 1",
+        "Part 2"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Keep tools",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Boolean 1",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Union",
+        "selected": true
+       },
+       {
+        "label": "Subtract",
+        "selected": false
+       },
+       {
+        "label": "Intersect",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Tools",
+        "kind": "query",
+        "items": [
+         "Part 1",
+         "Part 2"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Keep tools",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 2,
+     "items": [
+      {
+       "kind": null,
+       "owner": "Part 1",
+       "id": "JFD",
+       "name": "Part 1"
+      },
+      {
+       "kind": null,
+       "owner": "Part 2",
+       "id": "JID",
+       "name": "Part 2"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Import 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Boolean 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Boolean 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 642922,
+   "te": 642922
+  },
+  {
+   "step": 61,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 600
+   },
+   "ok": true,
+   "ti": 642923,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Tools",
+     "dialog": "Boolean 1"
+    },
+    "dialog": {
+     "title": "Boolean 1",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Union",
+       "selected": true
+      },
+      {
+       "label": "Subtract",
+       "selected": false
+      },
+      {
+       "label": "Intersect",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Tools",
+       "kind": "query",
+       "items": [
+        "Part 1",
+        "Part 2"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Keep tools",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Boolean 1",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Union",
+        "selected": true
+       },
+       {
+        "label": "Subtract",
+        "selected": false
+       },
+       {
+        "label": "Intersect",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Tools",
+        "kind": "query",
+        "items": [
+         "Part 1",
+         "Part 2"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Keep tools",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 2,
+     "items": [
+      {
+       "kind": null,
+       "owner": "Part 1",
+       "id": "JFD",
+       "name": "Part 1"
+      },
+      {
+       "kind": null,
+       "owner": "Part 2",
+       "id": "JID",
+       "name": "Part 2"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Import 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Boolean 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Boolean 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 645395,
+   "te": 645395
+  },
+  {
+   "step": 62,
+   "do": {
+    "do": "shot",
+    "name": "setup-keep"
+   },
+   "ok": true,
+   "ti": 645395,
+   "shot": "/root/live2-scratch/l24/ev/shots/import24-stl-boolean-union-setup-keep.png",
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Tools",
+     "dialog": "Boolean 1"
+    },
+    "dialog": {
+     "title": "Boolean 1",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Union",
+       "selected": true
+      },
+      {
+       "label": "Subtract",
+       "selected": false
+      },
+      {
+       "label": "Intersect",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Tools",
+       "kind": "query",
+       "items": [
+        "Part 1",
+        "Part 2"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Keep tools",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Boolean 1",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Union",
+        "selected": true
+       },
+       {
+        "label": "Subtract",
+        "selected": false
+       },
+       {
+        "label": "Intersect",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Tools",
+        "kind": "query",
+        "items": [
+         "Part 1",
+         "Part 2"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Keep tools",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 2,
+     "items": [
+      {
+       "kind": null,
+       "owner": "Part 1",
+       "id": "JFD",
+       "name": "Part 1"
+      },
+      {
+       "kind": null,
+       "owner": "Part 2",
+       "id": "JID",
+       "name": "Part 2"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Import 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Boolean 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Boolean 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 647472,
+   "te": 647472
+  },
+  {
+   "step": 63,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "ok"
+    }
+   },
+   "ok": true,
+   "ti": 647472,
+   "tmove": 647524,
+   "moves": 2,
+   "tdown": 649765,
+   "at": [
+    424,
+    92
+   ],
+   "atExact": [
+    424,
+    92
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Import 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Boolean 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Boolean 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 651835,
+   "te": 651835,
+   "shot": "import24-stl-boolean-union-s63.png"
+  },
+  {
+   "step": 64,
+   "do": {
+    "do": "wait",
+    "until": "regenerated"
+   },
+   "ok": true,
+   "ti": 652084,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Import 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Boolean 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Boolean 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 656528,
+   "te": 656528
+  },
+  {
+   "step": 65,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1000
+   },
+   "ok": true,
+   "ti": 656528,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Import 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Boolean 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Boolean 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 659380,
+   "te": 659380
+  },
+  {
+   "step": 66,
+   "do": {
+    "do": "key",
+    "key": "mod+z"
+   },
+   "ok": true,
+   "ti": 659380,
+   "pointer": {
+    "at": [
+     424,
+     92
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 659385,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Import 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": true
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 661321,
+   "te": 661321,
+   "shot": "import24-stl-boolean-union-s66.png"
+  },
+  {
+   "step": 67,
+   "do": {
+    "do": "wait",
+    "until": "regenerated"
+   },
+   "ok": true,
+   "ti": 661555,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Import 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": true
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 665996,
+   "te": 665996
+  },
+  {
+   "step": 68,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500
+   },
+   "ok": true,
+   "ti": 665996,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Import 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": true
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 669348,
+   "te": 669348
+  },
+  {
+   "step": 69,
+   "do": {
+    "do": "shot",
+    "name": "setup-keep-undone"
+   },
+   "ok": true,
+   "ti": 669348,
+   "shot": "/root/live2-scratch/l24/ev/shots/import24-stl-boolean-union-setup-keep-undone.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Import 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": true
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 671447,
+   "te": 671447
+  },
+  {
+   "step": 70,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Boolean"
+    }
+   },
+   "ok": true,
+   "ti": 671447,
+   "tmove": 671490,
+   "moves": 2,
+   "tdown": 672658,
+   "at": [
+    779,
+    57
+   ],
+   "atExact": [
+    778.515625,
+    57
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Tools",
+     "dialog": "Boolean 1"
+    },
+    "dialog": {
+     "title": "Boolean 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Union",
+       "selected": true
+      },
+      {
+       "label": "Subtract",
+       "selected": false
+      },
+      {
+       "label": "Intersect",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Tools",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Keep tools",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Boolean 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Union",
+        "selected": true
+       },
+       {
+        "label": "Subtract",
+        "selected": false
+       },
+       {
+        "label": "Intersect",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Tools",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Keep tools",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Import 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Boolean 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Boolean 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 674668,
+   "te": 674668,
+   "shot": "import24-stl-boolean-union-s70.png"
+  },
+  {
+   "step": 71,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500
+   },
+   "ok": true,
+   "ti": 674919,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Tools",
+     "dialog": "Boolean 1"
+    },
+    "dialog": {
+     "title": "Boolean 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Union",
+       "selected": true
+      },
+      {
+       "label": "Subtract",
+       "selected": false
+      },
+      {
+       "label": "Intersect",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Tools",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Keep tools",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Boolean 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Union",
+        "selected": true
+       },
+       {
+        "label": "Subtract",
+        "selected": false
+       },
+       {
+        "label": "Intersect",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Tools",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Keep tools",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Import 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Boolean 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Boolean 1"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 678324,
+   "te": 678324
+  },
+  {
+   "step": 72,
    "do": {
     "do": "click",
     "on": {
@@ -7708,16 +11540,20 @@
     }
    },
    "ok": true,
-   "ti": 320597,
-   "tmove": 320636,
-   "moves": 1,
+   "ti": 678324,
+   "tmove": 678388,
+   "moves": 2,
    "hover": [
     "JID"
    ],
-   "tdown": 321955,
+   "tdown": 680660,
    "at": [
     1173,
-    474
+    473
+   ],
+   "atExact": [
+    1172.6367137343618,
+    473.25756060962317
    ],
    "state": {
     "focus": {
@@ -7754,7 +11590,7 @@
       {
        "label": "Keep tools",
        "kind": "boolean",
-       "checked": true,
+       "checked": false,
        "state": "ok"
       }
      ],
@@ -7793,7 +11629,7 @@
        {
         "label": "Keep tools",
         "kind": "boolean",
-        "checked": true,
+        "checked": false,
         "state": "ok"
        }
       ],
@@ -7896,18 +11732,19 @@
     },
     "measure": null
    },
-   "t": 323882,
-   "te": 323883
+   "t": 682795,
+   "te": 682795,
+   "shot": "import24-stl-boolean-union-s72.png"
   },
   {
-   "step": 49,
+   "step": 73,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 500
    },
    "ok": true,
-   "ti": 323883,
+   "ti": 683066,
    "state": {
     "focus": {
      "kind": "none"
@@ -7943,7 +11780,7 @@
       {
        "label": "Keep tools",
        "kind": "boolean",
-       "checked": true,
+       "checked": false,
        "state": "ok"
       }
      ],
@@ -7982,7 +11819,7 @@
        {
         "label": "Keep tools",
         "kind": "boolean",
-        "checked": true,
+        "checked": false,
         "state": "ok"
        }
       ],
@@ -8085,11 +11922,11 @@
     },
     "measure": null
    },
-   "t": 326198,
-   "te": 326198
+   "t": 685454,
+   "te": 685454
   },
   {
-   "step": 50,
+   "step": 74,
    "do": {
     "do": "click",
     "on": {
@@ -8101,16 +11938,20 @@
     }
    },
    "ok": true,
-   "ti": 326198,
-   "tmove": 326228,
-   "moves": 1,
+   "ti": 685454,
+   "tmove": 685499,
+   "moves": 2,
    "hover": [
     "JFD"
    ],
-   "tdown": 327518,
+   "tdown": 686840,
    "at": [
     1126,
-    479
+    478
+   ],
+   "atExact": [
+    1125.8177692393456,
+    478.08797224397824
    ],
    "state": {
     "focus": {
@@ -8148,7 +11989,7 @@
       {
        "label": "Keep tools",
        "kind": "boolean",
-       "checked": true,
+       "checked": false,
        "state": "ok"
       }
      ],
@@ -8188,7 +12029,7 @@
        {
         "label": "Keep tools",
         "kind": "boolean",
-        "checked": true,
+        "checked": false,
         "state": "ok"
        }
       ],
@@ -8257,11 +12098,9 @@
      "rollbackAfter": "Boolean 1"
     },
     "parts": [
-     "Part 1",
-     "Part 2",
-     "Part 3"
+     "Part 1"
     ],
-    "partsHeading": "Parts (3)",
+    "partsHeading": "Parts (1)",
     "undo": {
      "undo": true,
      "redo": false
@@ -8298,17 +12137,18 @@
     },
     "measure": null
    },
-   "t": 329735,
-   "te": 329735
+   "t": 688913,
+   "te": 688913,
+   "shot": "import24-stl-boolean-union-s74.png"
   },
   {
-   "step": 51,
+   "step": 75,
    "do": {
     "do": "wait",
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 329735,
+   "ti": 689176,
    "state": {
     "focus": {
      "kind": "none"
@@ -8345,7 +12185,7 @@
       {
        "label": "Keep tools",
        "kind": "boolean",
-       "checked": true,
+       "checked": false,
        "state": "ok"
       }
      ],
@@ -8385,7 +12225,7 @@
        {
         "label": "Keep tools",
         "kind": "boolean",
-        "checked": true,
+        "checked": false,
         "state": "ok"
        }
       ],
@@ -8454,11 +12294,9 @@
      "rollbackAfter": "Boolean 1"
     },
     "parts": [
-     "Part 1",
-     "Part 2",
-     "Part 3"
+     "Part 1"
     ],
-    "partsHeading": "Parts (3)",
+    "partsHeading": "Parts (1)",
     "undo": {
      "undo": true,
      "redo": false
@@ -8495,18 +12333,18 @@
     },
     "measure": null
    },
-   "t": 334050,
-   "te": 334050
+   "t": 693569,
+   "te": 693569
   },
   {
-   "step": 52,
+   "step": 76,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 1500
    },
    "ok": true,
-   "ti": 334050,
+   "ti": 693569,
    "state": {
     "focus": {
      "kind": "none"
@@ -8543,7 +12381,7 @@
       {
        "label": "Keep tools",
        "kind": "boolean",
-       "checked": true,
+       "checked": false,
        "state": "ok"
       }
      ],
@@ -8583,7 +12421,7 @@
        {
         "label": "Keep tools",
         "kind": "boolean",
-        "checked": true,
+        "checked": false,
         "state": "ok"
        }
       ],
@@ -8652,11 +12490,9 @@
      "rollbackAfter": "Boolean 1"
     },
     "parts": [
-     "Part 1",
-     "Part 2",
-     "Part 3"
+     "Part 1"
     ],
-    "partsHeading": "Parts (3)",
+    "partsHeading": "Parts (1)",
     "undo": {
      "undo": true,
      "redo": false
@@ -8693,18 +12529,18 @@
     },
     "measure": null
    },
-   "t": 337387,
-   "te": 337387
+   "t": 696959,
+   "te": 696959
   },
   {
-   "step": 53,
+   "step": 77,
    "do": {
     "do": "shot",
     "name": "preview"
    },
    "ok": true,
-   "ti": 337387,
-   "shot": "/root/live-scratch/uipshots/import24-stl-boolean-union-preview.png",
+   "ti": 696959,
+   "shot": "/root/live2-scratch/l24/ev/shots/import24-stl-boolean-union-preview.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -8741,7 +12577,7 @@
       {
        "label": "Keep tools",
        "kind": "boolean",
-       "checked": true,
+       "checked": false,
        "state": "ok"
       }
      ],
@@ -8781,7 +12617,7 @@
        {
         "label": "Keep tools",
         "kind": "boolean",
-        "checked": true,
+        "checked": false,
         "state": "ok"
        }
       ],
@@ -8850,11 +12686,9 @@
      "rollbackAfter": "Boolean 1"
     },
     "parts": [
-     "Part 1",
-     "Part 2",
-     "Part 3"
+     "Part 1"
     ],
-    "partsHeading": "Parts (3)",
+    "partsHeading": "Parts (1)",
     "undo": {
      "undo": true,
      "redo": false
@@ -8891,56 +12725,11 @@
     },
     "measure": null
    },
-   "t": 339410,
-   "te": 339410,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "feature-dialog-main ns-dialog-frame",
-       "text": "Boolean 1 | Union | Subtract | Intersect | Tools | Part 2 | \u00d7 | Part 1 | \u00d7 | Keep tools",
-       "inputs": [
-        {
-         "l": "Keep tools",
-         "t": "checkbox",
-         "v": true
-        }
-       ],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    }
-   ]
+   "t": 699012,
+   "te": 699012
   },
   {
-   "step": 54,
+   "step": 78,
    "do": {
     "do": "click",
     "on": {
@@ -8948,13 +12737,17 @@
     }
    },
    "ok": true,
-   "ti": 341238,
-   "tmove": 341279,
-   "moves": 1,
-   "tdown": 341582,
+   "ti": 699012,
+   "tmove": 699074,
+   "moves": 2,
+   "tdown": 700846,
    "at": [
     424,
-    93
+    92
+   ],
+   "atExact": [
+    424,
+    92
    ],
    "state": {
     "focus": {
@@ -9010,11 +12803,9 @@
      "rollbackAfter": "Boolean 1"
     },
     "parts": [
-     "Part 1",
-     "Part 2",
-     "Part 3"
+     "Part 1"
     ],
-    "partsHeading": "Parts (3)",
+    "partsHeading": "Parts (1)",
     "undo": {
      "undo": true,
      "redo": false
@@ -9051,17 +12842,18 @@
     },
     "measure": null
    },
-   "t": 343536,
-   "te": 343536
+   "t": 702945,
+   "te": 702945,
+   "shot": "import24-stl-boolean-union-s78.png"
   },
   {
-   "step": 55,
+   "step": 79,
    "do": {
     "do": "wait",
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 343536,
+   "ti": 703257,
    "state": {
     "focus": {
      "kind": "none"
@@ -9116,11 +12908,9 @@
      "rollbackAfter": "Boolean 1"
     },
     "parts": [
-     "Part 1",
-     "Part 2",
-     "Part 3"
+     "Part 1"
     ],
-    "partsHeading": "Parts (3)",
+    "partsHeading": "Parts (1)",
     "undo": {
      "undo": true,
      "redo": false
@@ -9157,18 +12947,18 @@
     },
     "measure": null
    },
-   "t": 347828,
-   "te": 347828
+   "t": 707644,
+   "te": 707644
   },
   {
-   "step": 56,
+   "step": 80,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 1500
    },
    "ok": true,
-   "ti": 347828,
+   "ti": 707644,
    "state": {
     "focus": {
      "kind": "none"
@@ -9223,11 +13013,9 @@
      "rollbackAfter": "Boolean 1"
     },
     "parts": [
-     "Part 1",
-     "Part 2",
-     "Part 3"
+     "Part 1"
     ],
-    "partsHeading": "Parts (3)",
+    "partsHeading": "Parts (1)",
     "undo": {
      "undo": true,
      "redo": false
@@ -9264,18 +13052,18 @@
     },
     "measure": null
    },
-   "t": 351173,
-   "te": 351173
+   "t": 711057,
+   "te": 711057
   },
   {
-   "step": 57,
+   "step": 81,
    "do": {
     "do": "shot",
     "name": "ok"
    },
    "ok": true,
-   "ti": 351173,
-   "shot": "/root/live-scratch/uipshots/import24-stl-boolean-union-ok.png",
+   "ti": 711057,
+   "shot": "/root/live2-scratch/l24/ev/shots/import24-stl-boolean-union-ok.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -9330,11 +13118,9 @@
      "rollbackAfter": "Boolean 1"
     },
     "parts": [
-     "Part 1",
-     "Part 2",
-     "Part 3"
+     "Part 1"
     ],
-    "partsHeading": "Parts (3)",
+    "partsHeading": "Parts (1)",
     "undo": {
      "undo": true,
      "redo": false
@@ -9371,59 +13157,26 @@
     },
     "measure": null
    },
-   "t": 353174,
-   "te": 353174,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    }
-   ]
+   "t": 713176,
+   "te": 713176
   },
   {
-   "step": 58,
+   "step": 82,
    "do": {
     "do": "key",
     "key": "Escape"
    },
    "ok": true,
-   "ti": 354979,
+   "ti": 713176,
    "pointer": {
     "at": [
      424,
-     93
+     92
     ],
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 354984,
+   "tdown": 713183,
    "state": {
     "focus": {
      "kind": "none"
@@ -9478,11 +13231,9 @@
      "rollbackAfter": "Boolean 1"
     },
     "parts": [
-     "Part 1",
-     "Part 2",
-     "Part 3"
+     "Part 1"
     ],
-    "partsHeading": "Parts (3)",
+    "partsHeading": "Parts (1)",
     "undo": {
      "undo": true,
      "redo": false
@@ -9519,18 +13270,19 @@
     },
     "measure": null
    },
-   "t": 358320,
-   "te": 358320
+   "t": 716607,
+   "te": 716607,
+   "shot": "import24-stl-boolean-union-s82.png"
   },
   {
-   "step": 59,
+   "step": 83,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 800
    },
    "ok": true,
-   "ti": 358320,
+   "ti": 716879,
    "state": {
     "focus": {
      "kind": "none"
@@ -9585,11 +13337,9 @@
      "rollbackAfter": "Boolean 1"
     },
     "parts": [
-     "Part 1",
-     "Part 2",
-     "Part 3"
+     "Part 1"
     ],
-    "partsHeading": "Parts (3)",
+    "partsHeading": "Parts (1)",
     "undo": {
      "undo": true,
      "redo": false
@@ -9626,9 +13376,9 @@
     },
     "measure": null
    },
-   "t": 360909,
-   "te": 360909
+   "t": 719545,
+   "te": 719545
   }
  ],
- "t0_epoch_ms": 1795974732902
+ "t0_epoch_ms": 1797101744324
 }

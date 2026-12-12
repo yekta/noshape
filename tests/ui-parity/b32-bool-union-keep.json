@@ -1,10 +1,16 @@
 {
  "name": "b32-bool-union-keep",
- "about": "overlap: Boolean Union of Part 1 and Part 2 with Keep tools: how many parts, volumes; \u2713",
+ "about": "Setup (account-sticky Keep tools reset: Boolean, Union, Keep tools off, both parts, \u2713, undo). Then: overlap: Boolean Union of Part 1 and Part 2 with Keep tools: how many parts, volumes; \u2713 Keep tools ticked explicitly after the reset (live had remembered it on). Live (retake 12-12, after the Keep tools reset): with Keep tools ticked the Union preview lists Part 1, Part 2 and the union Part 3; \u2713 keeps all three.",
  "area": "bool",
  "source": "live batch 32 (lead 11-30: Booleans as makers do them)",
  "start": "overlap",
- "remembered": {"booleanBodies": {"": {"keepTools": true}}},
+ "remembered": {
+  "booleanBodies": {
+   "": {
+    "keepTools": true
+   }
+  }
+ },
  "steps": [
   {
    "do": "click",
@@ -15,6 +21,138 @@
   {
    "do": "wait",
    "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "setup-keep-open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Union"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Keep tools",
+    "set": false
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "setup-keep"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "setup-keep-undone"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Boolean"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Keep tools",
+    "set": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
   },
   {
    "do": "wait",

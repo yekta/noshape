@@ -1,10 +1,126 @@
 {
  "name": "feat20-timings-boolean-mirror",
- "about": "overlap: Boolean then Mirror timing cells (live-only CDP inputs, frames saved): Boolean Part 1 click, Part 2 click \u2192 preview, Subtract tab \u2192 preview, \u2713 \u2192 committed; Mirror: the part click, the left face as plane \u2192 preview, \u2713",
+ "about": "Setup (account-sticky Keep tools reset: Boolean, Union, Keep tools off, both parts, \u2713, undo). Then: overlap: Boolean then Mirror timing cells (live-only CDP inputs, frames saved): Boolean Part 1 click, Part 2 click \u2192 preview, Subtract tab \u2192 preview, \u2713 \u2192 committed; Mirror: the part click, the left face as plane \u2192 preview, \u2713 Live (retake 12-12, after the Keep tools reset): the Boolean commits as an error row with Part 1 and Part 2 still listed (as in the earlier take); Mirror of the picked part about the left face then commits ok and adds Part 3.",
  "area": "part-studio",
  "source": "live batch 20 (lead 11-29: the next feature dialogs makers use)",
  "start": "overlap",
  "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Boolean"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "setup-keep-open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Union"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Keep tools",
+    "set": false
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "setup-keep"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "setup-keep-undone"
+  },
   {
    "do": "click",
    "on": {

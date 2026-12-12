@@ -1,10 +1,16 @@
 {
  "name": "b32-bool-intersect-touching",
- "about": "block: a rectangle on the top face extruded New 10 mm (touching), then Boolean Intersect of both (they only share a face): the message, \u2713, parts (the dialog opens with Keep tools ticked, remembered from the account; step 47 unticks it)",
+ "about": "block: a rectangle on the top face extruded New 10 mm (touching), then Boolean Intersect of both (they only share a face): the message, \u2713, parts (Setup before the Boolean: account-sticky Keep tools reset, Boolean Union, Keep tools off, both parts, \u2713, undo.) Keep tools set off explicitly (was a toggle of the remembered value). Live (retake 12-12, after the Keep tools reset): the two parts only share a face; the Intersect preview is ok but the parts list is empty, and after \u2713 Boolean 1 stays ok with no parts listed.",
  "area": "bool",
  "source": "live batch 32 (lead 11-30: Booleans as makers do them)",
  "start": "block",
- "remembered": {"booleanBodies": {"": {"keepTools": true}}},
+ "remembered": {
+  "booleanBodies": {
+   "": {
+    "keepTools": true
+   }
+  }
+ },
  "steps": [
   {
    "do": "click",
@@ -205,6 +211,122 @@
   {
    "do": "wait",
    "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "setup-keep-open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Union"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Keep tools",
+    "set": false
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "setup-keep"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "setup-keep-undone"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Boolean"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
    "ms": 600
   },
   {
@@ -252,7 +374,8 @@
   {
    "do": "click",
    "on": {
-    "checkbox": "Keep tools"
+    "checkbox": "Keep tools",
+    "set": false
    }
   },
   {
