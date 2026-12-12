@@ -2539,9 +2539,11 @@ impl SketchEditor {
                 Some((k, at, line?, None))
             })
             .collect();
-        // A Line's first click makes nothing yet: the point comes with the line (live sk547-trim-hover-selected: a start
-        // aligned with a woken midpoint, then Escape, leaves no point).
-        if self.tool == Tool::Line && !self.tangent_mode && self.clicks.is_empty() && self.chain_end.is_none() {
+        // A Line's or Circle's first click makes nothing yet: the point comes with the curve (live
+        // sk547-trim-hover-selected: a start aligned with a woken midpoint, then Escape, leaves no point;
+        // ev1212-sketch-edit-cancel-no-undo s7: a centre aligned with one leaves nothing to undo).
+        let first = matches!(self.tool, Tool::Line | Tool::Circle) && self.clicks.is_empty() && self.chain_end.is_none();
+        if first && !self.tangent_mode {
             self.start_mid_links = links;
             return Some(inf);
         }
@@ -4998,6 +5000,8 @@ impl SketchEditor {
                     return EditOutcome::redraw();
                 }
                 let c = self.clicks.remove(0);
+                let links = std::mem::take(&mut self.start_mid_links);
+                let c = Click { pos: c.pos, inference: c.inference.map(|i| Self::link_mids(sk, i, &links, None)) };
                 // The rim on a line at the foot of the centre's perpendicular (6 px): the circle tangent to the line
                 // (live sketch-circle-rim-on-line: TANGENT, not COINCIDENT with the origin lying there too).
                 let on_mid = click.inference.as_ref().is_some_and(|i| matches!(i.constraints.first(), Some(AutoConstraint::MidpointOf(_))));
@@ -17400,6 +17404,26 @@ mod tests {
             assert_eq!(mids(&d), 1, "the line made: a point at the midpoint, MIDPOINT on the line");
             assert!(d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Vertical { b: Some(_), .. })), "the start VERTICAL with it");
         }
+    }
+
+    /// Live ev1212-sketch-edit-cancel-no-undo s7: a circle's centre aligned with a woken midpoint makes nothing (nothing
+    /// to undo); the circle makes the point there, MIDPOINT on its line and the centre's alignment with it.
+    #[test]
+    fn a_circle_centre_aligned_with_a_woken_midpoint_makes_its_point_with_the_circle() {
+        let (mut ed, mut d) = editor(Tool::Circle);
+        let l = d.sketch.add_line(v(-100.0 * PX, 50.0 * PX), v(100.0 * PX, 50.0 * PX));
+        let n = d.sketch.entities().count();
+        ed.pointer_move(&mut d, v(0.0, 52.0 * PX), false, false);
+        assert_eq!(ed.inference.as_ref().map(|i| i.kind), Some(InferenceKind::Midpoint));
+        let at = v(0.0, 170.0 * PX);
+        ed.pointer_move(&mut d, at, false, false);
+        assert_eq!(ed.inference.as_ref().map(|i| i.kind), Some(InferenceKind::AlignVertical));
+        click(&mut ed, &mut d, at);
+        let mids = |d: &SketchData| d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Midpoint { curve, .. } if curve == l)).count();
+        assert_eq!((d.sketch.entities().count(), mids(&d)), (n, 0), "the centre makes nothing");
+        click(&mut ed, &mut d, v(40.0 * PX, 170.0 * PX));
+        assert_eq!(mids(&d), 1, "the circle made: a point at the midpoint, MIDPOINT on the line");
+        assert!(d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Vertical { b: Some(_), .. })), "the centre VERTICAL with it");
     }
 
     /// Live sk36-trim-dimensioned-line s16: a line drawn up through a level line's midpoint, passing over it, ends
