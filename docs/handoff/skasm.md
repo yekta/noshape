@@ -8,24 +8,24 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
-- 12-12 09:16 RESUME HERE (newest; the blocks below hold where this doesn't say).
-  - LANDED today: 86bf3c5a, de098ab369 (Coincident H line + free line), c28701c593 (Text style kept across sessions:
-    app-core feature_settings.json "sketchText", scene `keep_text_style_in` registered in psui part_studio_hooks),
-    b5850df3f2 (Offset default side = right of the first picked curve).
-  - QUEUED (one batch): eb25c84d (Circle centre aligned with a woken midpoint makes its point with the circle:
-    `link_woken_mids` defers for Line|Circle, Circle arm links `start_mid_links`; ev1212-sketch-edit-cancel-no-undo /
-    add-circle s7 undo), 47507adea3 (Ctrl+V in a sketch pastes a Copy sketch clipboard: psui `copied_sketch_clip` ->
-    scene `clip_of_sketch`; ev1212-sketch-copy-paste-new-sketch s23). If it fails: fix forward.
-  - Lead 12-12 queue: (1) interaction-feel sketch rows: none open (done). (2)+(3) regression replay of all 58
-    ev1211/ev1212 sketch seeds + tx466 on main: rp39 27/29, rp40 25/29, rp41 2/2 (step-1 "ok" artefact set aside
-    with `cd ~/agents/skasm-mac/src && python3 ~/tmp/skasm/cmp1.py ~/tmp/skasm/rpNN <seeds>`; it also flips new
-    seeds' real step 1, ignore that). Remaining diffs:
-    - text-edit s54 "Delete 2 sketch entities": live2 TEXT-DELETE-COUNT (REQUESTS 07:10).
-    - trim-held-drag s25: live 3rd line PERPENDICULAR, ours VERTICAL (inference.rs `squared` rule from te150d, iso
-      view): live2 PERP-SECOND-TOPVIEW (REQUESTS 09:09). Fix the rule when answered.
-    - After the batch lands: replay the 3 ev1212 seeds (sketch-edit-*, copy-paste-new-sketch) to confirm.
-  - qa ticket EV1211-SKETCH-A: TICKETS row annotated 12-12 09:15; only trim-held-drag open.
-  - Seed lists: groups in rp39.sh / rp40.sh on vibex9 (G3 never runs).
+- 12-12 13:09 RESUME HERE (newest; the blocks below hold where this doesn't say).
+  - LANDED today: de098ab369, c28701c593 (Text style kept), b5850df3f2 (Offset side), e7edb3b85f (Circle centre's
+    woken midpoint point made with the circle), d5e2881fd3 (Ctrl+V pastes a Copy sketch clipboard).
+  - QUEUED cfd173c7: inference.rs second square line Perpendicular in a normal view within the beside reach
+    (`square_view`; live2 ev1212-zprobe-perp b/d, trim-held-drag 59/59; test a_second_line_square_to_a_held_line_is_vertical
+    extended) + psui paste at the pointer when a fresh sketch has no cursor. If it fails: fix forward.
+  - EV1211-SKETCH-A closed (TICKETS) once cfd173c7 lands; qa told.
+  - Lead 12-12 queue: (1) done (sketch-edit seeds match). (2) batches 22-25 replayed (rp42/rp44 on vibex9; batches 26-27
+    not on main at 10:3x: replay them next). Sketch diffs left: copy-paste-new-sketch s23 paste spot (runner's Top-plane
+    click spot differs: artefact); bool-subtract-cylinder-through s8 (live's centre VERTICAL to a model edge midpoint
+    (20,0) woken on the way, ours not: path-dependent, open); plate-with-hole and revolve-remove-groove look wrong in live
+    (REQUESTS 12:18, asked live2). Other first diffs are remembered dialog values (psui sticky item) or old step-1/2
+    field artefacts (`~/tmp/skasm/cmpall.py <out> <seeds>` lists all diffs; cmp1.py the first past step 1).
+    (3) no open P1 sketch tickets; next the oldest open P2 skasm sketch tickets.
+  - TEXT-DELETE-COUNT open: two rules failed (fill: AB 1; letter hole: default text 2 and 9 old text seeds broke). Live:
+    AB at (12,10) in a view from below = 2 with the whole text lit, default text = 1 (one piece lit); tx466/tx178/... = 1.
+  - zprobe-perp a (first line 36 px off: live PERP, ours VERT), b (live adds HORIZONTAL start alignment), c (iso: our third
+    line not made) still differ: open, need more live evidence.
 - 12-11 22:33 RESUME HERE (newest; the blocks below hold where this doesn't say).
   - Lead's queue (12-11 21:5x): 1. tx199 DONE: patch dropped (font-pick s21: our open font list covers the Text box, the
     click picks a font; live's CDP click passes under Chrome's popup; REQUESTS TX199-FONT-PICK-REAL-CLICK). 2. Sketch

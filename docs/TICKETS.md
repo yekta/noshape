@@ -5,7 +5,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 (docs/TESTS.md).
 
 ## skasm 12-12 06:14: live2's everyday sketch seeds part a (7 takes, 4c3bcd218): 7 of 7 differ; owner skasm
-- [ ] P2 **EV1211-SKETCH-A (skasm)** qa uip-verify, results qa-scratch/suites/uipv-ev1211a/ (uip.log, out/). First differences:
+- [x] closed (skasm 12-12 13:09: trim-held-drag fixed in cfd173c7 (second Perpendicular in a normal view, live2 zprobe-perp b/d), the other six matched on main) P2 **EV1211-SKETCH-A (skasm)** qa uip-verify, results qa-scratch/suites/uipv-ev1211a/ (uip.log, out/). First differences:
   ev1211-fillet-radius-edit-undo-redo s29 .focus.kind live "other" / ours "none" (33/52); ev1211-trim-held-drag-undo-redo s25
   .sketch.constraints[2] live PERPENDICULAR / ours VERTICAL (29/59); ev1211-offset-side-dim-edit s13 geometry[2] y live 20.03 /
   ours 25.03 (17/39); ev1211-use-face-locate-hole s32 .focus.kind live "other" / ours "none" (36/77); ev1211-slot-dims-undo-redo
