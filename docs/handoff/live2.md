@@ -68,16 +68,20 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
    STICKY DIALOGS (lead 12-12): every seed opening Text/Fillet/Chamfer/Hole starts with a reset SETUP (defaults: Text Open
    Sans, Bold/Italic off; Fillet Edge/Circular; Chamfer Equal distance; Hole Simple, default size), shot "setup". Only a ✓
    changes the remembered value (Escape doesn't). l24/cu/setup.py has SETUP_TEXT (Text box, ✓, sketch cancelled); runner
-   patch (bak run.mjs.bak-texttoggle): {"checkbox":"Bold|Italic","set":b} works on the Text toggles. TODO: SETUP_CHAMFER
-   ({"dropdown":"*","pick":"Equal distance"}, edge, ✓, mod+z), SETUP_FILLET, SETUP_HOLE (probe the default size first).
+   patch (bak run.mjs.bak-texttoggle): {"checkbox":"Bold|Italic","set":b} works on the Text toggles. SETUP_CHAMFER,
+   SETUP_FILLET, SETUP_HOLE also in setup.py (each: values, an edge/point, ✓, mod+z, shot 'setup'; block / hole-sketch start).
    RETAKEN with SETUP_TEXT, QUEUED c95845885b: tx466-font-width (Bold/Italic now really clicked), ev1211-text-edit.
    ANSWERED in REQUESTS 04:15 + told psui: PLANAR-ANALYSIS (CSA IS on planar faces 12-12), FOLDER-SUBMENU (no submenu).
-   BATCH 15 (in flight): probes zprobe-sticky-dd (block: Fillet Measurement 'Radius' / Control 'Distance' dropdown
-   options, Chamfer '*' type options) and zprobe-sticky-hole (hole-sketch: Hole type 'Tapped', Size 'M5', Termination
-   'Up to next' options) ran as units l24-b37a/b (lists b37/pA, pB); read rt/out/zprobe-sticky-*.json (list rows per
-   shot) to write SETUP_FILLET / SETUP_CHAMFER / SETUP_HOLE into l24/cu/setup.py (✓ then mod+z; Hole default size
-   unknown: account-remembered, M5 tapped now; if no default is knowable, 'decision needed' to the lead). Then batch 15:
-   chamfer-two-distances retake with SETUP_CHAMFER, Sweep, Loft, more Boolean.
+   Runner patch 12-12 (bak run.mjs.bak-ddlabel, bak-ddlookup): {"dropdown":<row label>,"pick":…} finds a feature
+   dialog dropdown by its .os-param-label or lookup-table row label when no dropdown shows that text. Hole pinned by the
+   lead 12-12: Metric, Simple, Drilled, Drill size 5 (Drilled has 'Drill size', not 'Size'), Blind; fresh-user defaults
+   are psui's (std hole.fs). Also remembered by the account: Sweep tab (was Thin: seeds click Solid), Extrude Depth
+   (25 mm), Fillet Radius, Chamfer distances, Hole depth: seeds set what they test. Fillet seeds share one lane.
+   QUEUED 1060551c08, 27097b4f97, d7c3728586 (batches 15+16, all redo pixel-equal): chamfer-two-distances retake,
+   fillet-conic, fillet-full-round (stays in error), sweep-face-along-edge, loft-rect-to-circle (circle: Sketch 2 in
+   the list; a click at (0,0,25) misses), hole-drilled-through-all, extrude-add-boss, extrude-two-regions,
+   fillet-two-edges, sweep-circle-along-line (all ev1212-…-undo-redo). Gens l24/b38/gen38.py, b39/gen39.py, b40/gen40.py.
+   NEXT: batch 17, more Boolean + everyday Part Studio seeds (~6), report to lead + psui, handoff.
 000000. QUEUE (lead 03:5x), state 04:42:
    (0) BK471-DIM-PLACE WITHDRAWN by skasm (fixed on main); units stopped; partial table live/skasm/dim-place-region-1211 + REQUESTS Done.
    (1) psui answers DONE + reported (live/psui/psui-q-1211). Seeds DONE: 41 fields-* remembered seeds committed 08a8bb6d7b, queued.
