@@ -46,7 +46,10 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
    extrude-enter-commits (Enter does NOT commit), extrude-edit-cancel-no-undo, fillet-radius-expression.
    BATCH 8 (b28/gen28.py) QUEUED afd1c9bb: fl-roll-to-here, fl-delete-sketch-with-dependents, fillet-edit-remove-edge (row x;
    edge clicks in an edit hit the fillet face), extrude-new-part (a part-face region flips New -> Add), fl-edit-menu-escape.
-   Dropped: ev1212-sketch-dimension-edit (d + 2 clicks made no dimension). NEXT (told the lead): batch 9 unless redirected.
+   Dropped: ev1212-sketch-dimension-edit (d + 2 clicks made no dimension).
+   BATCH 9 (b29/gen29.py) QUEUED 69660829 (+ text fix): chamfer-distance-angle (resets type to Equal distance at its end),
+   circular-pattern-part, extrude-surface, delete-face-fillet. Dropped extrude-thin (Thin tab kept/cleared the region
+   run to run). NEXT (told the lead): batch 10 unless redirected.
 000000. QUEUE (lead 03:5x), state 04:42:
    (0) BK471-DIM-PLACE WITHDRAWN by skasm (fixed on main); units stopped; partial table live/skasm/dim-place-region-1211 + REQUESTS Done.
    (1) psui answers DONE + reported (live/psui/psui-q-1211). Seeds DONE: 41 fields-* remembered seeds committed 08a8bb6d7b, queued.
