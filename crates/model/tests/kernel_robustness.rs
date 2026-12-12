@@ -3137,25 +3137,32 @@ fn feature_pattern_of_a_boss_touching_it_along_a_line_fails_as_live() {
 /// qa EV1211-PS-B, as live (ev1211-linear-pattern-feature-undo-redo s10): the Ø8 boss patterned along the block until
 /// its copy's foot touches the block's side (there 6 mm from x 10 to 16, its foot at x 20 = the side): live's pattern is
 /// red until Reapply features is ticked, then makes one part. Clear of the side it is made without Reapply, overlapping
-/// its seed or not (as the 20° circular one). Here the boss in the middle, so either way along the edge.
+/// its seed or not (as the 20° circular one). The boss in the middle, so either way along the edge, and at qa's 10 mm
+/// right of it, its touching copy overlapping the seed (qa's rerun after f1631e70: ours ok, live red).
 #[test]
 fn feature_pattern_of_a_boss_whose_copy_touches_the_side_needs_reapply_as_live() {
+    for (x, cases) in [(20.0, [("16 mm", true), ("15 mm", false), ("5 mm", false)]), (30.0, [("6 mm", true), ("5 mm", false), ("2 mm", false)])] {
+        boss_copy_along_the_block(x, &cases);
+    }
+}
+
+fn boss_copy_along_the_block(x: f64, cases: &[(&str, bool)]) {
     let mut t = T::new();
     t.block(40.0, 30.0, 10.0);
-    let (_, regions) = t.sketch(&[], &[((20.0, 15.0), 4.0)]);
+    let (_, regions) = t.sketch(&[], &[((x, 15.0), 4.0)]);
     let boss = t.add("extrude", &[("entities", q(regions)), ("depth", e("20 mm")), ("operationType", en("ADD")), ("defaultScope", ParamValue::Bool(true))]);
     let front = t.edges_where(|i| i.start.y.abs() < 1e-9 && i.end.y.abs() < 1e-9 && i.start.z.abs() < 1e-9 && i.end.z.abs() < 1e-9);
     assert_eq!(front.len(), 1);
-    for (distance, touches) in [("16 mm", true), ("15 mm", false), ("5 mm", false)] {
+    for &(distance, touches) in cases {
         for reapply in [false, true] {
             let mut u = t.fork();
             let p = u.add("linearPattern", &[("patternType", en("FEATURE")), ("instanceFunction", q(vec![Reference::Feature(boss)])), ("directionOne", q(front.clone())), ("distance", e(distance)), ("instanceCount", e("2")), ("fullFeaturePattern", ParamValue::Bool(reapply))]);
             let (st, msg, _) = status(&mut u, p);
             if touches && !reapply {
-                assert_eq!((st, msg.as_deref()), (FeatureStatus::Error, Some("Could not create all instances as entered. Try selecting \"Reapply features\" option.")), "{distance}");
+                assert_eq!((st, msg.as_deref()), (FeatureStatus::Error, Some("Could not create all instances as entered. Try selecting \"Reapply features\" option.")), "x {x} {distance}");
             } else {
-                assert_eq!(st, FeatureStatus::Ok, "{distance} reapply {reapply}: {msg:?}");
-                assert_eq!(u.regen().context.bodies.len(), 1, "{distance} reapply {reapply}: one part");
+                assert_eq!(st, FeatureStatus::Ok, "x {x} {distance} reapply {reapply}: {msg:?}");
+                assert_eq!(u.regen().context.bodies.len(), 1, "x {x} {distance} reapply {reapply}: one part");
             }
         }
     }

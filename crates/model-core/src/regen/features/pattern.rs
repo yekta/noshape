@@ -1727,6 +1727,8 @@ fn face_pattern_fails(body: &Body, faces: &[usize], instances: &[Instance], merg
         // the face: such a copy can't be placed (live's Ø8 boss patterned 6 mm along the block, its copy's foot tangent
         // to the block's side: ev1211-linear-pattern-feature-undo-redo s10, red until Reapply). Clear of them (20° round
         // about the corner, 0.27 mm: circular-pattern-feature-boss-reapply-ok) or hanging over (oracle_p1 LP2) it is.
+        // Inside counts the seed's own foot too, under the part: the copy overlapping its seed (the boss 10 mm right of
+        // the block's middle, its copy 6 mm on at the side) lands partly where the seed stands.
         if edge_convexity(body, e, s as usize, o as usize) == -1 {
             let rims: Vec<Shape> = ef
                 .iter()
@@ -1737,7 +1739,12 @@ fn face_pattern_fails(body: &Body, faces: &[usize], instances: &[Instance], merg
             let near = |a: &Shape| rims.iter().any(|r| k::distance(a, r).is_ok_and(|d| d.distance < tol));
             let inside = |a: &Shape| {
                 a.edge_info().is_ok_and(|i| {
-                    (0..=16).all(|j| a.point_at(i.first_param + (i.last_param - i.first_param) * j as f64 / 16.0).is_ok_and(|p| k::make_vertex(p).and_then(|v| k::distance(&other, &v)).is_ok_and(|d| d.distance < tol)))
+                    (0..=16).all(|j| {
+                        a.point_at(i.first_param + (i.last_param - i.first_param) * j as f64 / 16.0).is_ok_and(|p| {
+                            k::make_vertex(p).and_then(|v| k::distance(&other, &v)).is_ok_and(|d| d.distance < tol)
+                                || (on_surface(&other, p, tol) && body.shape.classify_point(p, tol).is_ok_and(|c| c == k::PointClass::Inside))
+                        })
+                    })
                 })
             };
             if !near(&edge) && [instances.first(), instances.last()].into_iter().flatten().any(|inst| k::transform(&edge, &inst.t, false).is_ok_and(|m| near(&m.shape) && inside(&m.shape))) {
