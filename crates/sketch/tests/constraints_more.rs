@@ -955,3 +955,38 @@ fn a_circle_tangent_to_an_ellipse_touches_it() {
     let near = sk.curve(e).unwrap().closest(center).1;
     assert!(((near - center).length() - radius).abs() < 1e-9 && center.length() < 15e-3, "touches from within: {center:?} {radius}");
 }
+
+/// Live ea167-drag-rim s30: an elliptical arc's upper-left quarter (centre on the origin, axis HORIZONTAL, start VERTICAL
+/// and end HORIZONTAL with the centre) dragged by its rim from (-14.2, 5.74) to (-18, 9) grows both radii (26.19 and
+/// 12.52) through the pointer; the centre and the quarter span stay. (Before, the body drag tried to translate it and,
+/// its centre held, nothing moved.)
+#[test]
+fn an_elliptical_arcs_rim_drag_grows_it_through_the_pointer() {
+    let mut sk = Sketch::new();
+    let e = sk.add_elliptical_arc(v(0.0, 0.0), v(20.1017e-3, 0.0), 8.1233e-3, PI / 2.0, PI);
+    let Geometry::EllipticalArc { center, start, end, .. } = sk.entity(e).unwrap().geometry else { panic!() };
+    sk.add_constraint(ConstraintKind::Fix { entity: center }).unwrap();
+    sk.add_constraint(ConstraintKind::Horizontal { a: e, b: None }).unwrap();
+    sk.add_constraint(ConstraintKind::Horizontal { a: end, b: Some(center) }).unwrap();
+    sk.add_constraint(ConstraintKind::Vertical { a: start, b: Some(center) }).unwrap();
+    solved(&mut sk);
+    let (grab, to) = (v(-14.2e-3, 5.74e-3), v(-18e-3, 9e-3));
+    let h = |t| [(DragHandle::Entity { id: e, grab }, t)];
+    let origin = sk.begin_drag(&h(grab)).then(|| sk.clone());
+    let mut last = None;
+    for k in 1..=16 {
+        if let Some(o) = &origin {
+            sk.restore_geometry(o);
+        }
+        let r = sk.drag(&h(grab + (to - grab) * (k as f64 / 16.0)));
+        assert!(r.is_solved(), "step {k}");
+        last = Some(r);
+    }
+    let Geometry::EllipticalArc { major, minor, .. } = sk.entity(e).unwrap().geometry else { panic!() };
+    let (s, n) = (sk.point(start).unwrap(), sk.point(end).unwrap());
+    let on = (to.x / major.length()).powi(2) + (to.y / minor).powi(2);
+    assert!(last.is_some_and(|r| r.drag_solved) && (on - 1.0).abs() < 1e-3, "major {major} minor {minor}");
+    // (The grabbed point's place round it kept, 45 deg: 25.46 x 12.73; live's 26.19 x 12.52 came from its pixel press.)
+    assert!((major.length() - 25.459e-3).abs() < 1e-5 && (minor - 12.726e-3).abs() < 1e-5, "major {major} minor {minor}");
+    assert!(s.x.abs() < 1e-9 && (s.y - minor).abs() < 1e-9 && n.y.abs() < 1e-9 && (n.x + major.length()).abs() < 1e-9, "start {s} end {n}");
+}

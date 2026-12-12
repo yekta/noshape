@@ -2728,7 +2728,7 @@ impl Sketch {
     fn body_drag_held(&self, id: EntityId) -> bool {
         let Some(e) = self.entity(id) else { return false };
         // Splines bend instead (`spline_bend`).
-        if matches!(e.geometry, Geometry::Point { .. } | Geometry::Circle { .. } | Geometry::Arc { .. } | Geometry::Ellipse { .. } | Geometry::BSpline { .. } | Geometry::FitSpline { .. }) {
+        if matches!(e.geometry, Geometry::Point { .. } | Geometry::Circle { .. } | Geometry::Arc { .. } | Geometry::Ellipse { .. } | Geometry::EllipticalArc { .. } | Geometry::BSpline { .. } | Geometry::FitSpline { .. }) {
             return false;
         }
         e.point_refs().iter().any(|&p| self.point_pinned(p, id))
@@ -2918,6 +2918,28 @@ impl Sketch {
                                 push_pt(&mut out, *center, c);
                                 for (slot, value) in [major.x * k, major.y * k, minor * k].into_iter().enumerate() {
                                     out.push(DragTarget::Own { entity: id, slot: slot as u8, value });
+                                }
+                            }
+                        }
+                        // Live ea167-drag-rim s30: an elliptical arc's rim grows its radii about the centre so the
+                        // grabbed point (its place round the ellipse kept) goes through the pointer; the ends keep
+                        // theirs (the upper-left quarter (-14.2, 5.74) to (-18, 9): 20.1 x 8.12 to 26.19 x 12.52).
+                        Geometry::EllipticalArc { center, major, minor, start, end } => {
+                            let (Some(c), Some(u)) = (self.point(*center), major.try_normalize()) else { continue };
+                            let (a, b) = (major.length(), *minor);
+                            let angle = |q: DVec2| ((q - c).dot(u.perp()) / b).atan2((q - c).dot(u) / a);
+                            let t = angle(grab);
+                            let v = *target - c;
+                            let a2 = if t.cos().abs() > 0.1 { (v.dot(u) / t.cos()).abs() } else { a };
+                            let b2 = if t.sin().abs() > 0.1 { (v.dot(u.perp()) / t.sin()).abs() } else { b };
+                            push_pt(&mut out, *center, c);
+                            for (slot, value) in [u.x * a2, u.y * a2, b2].into_iter().enumerate() {
+                                out.push(DragTarget::Own { entity: id, slot: slot as u8, value });
+                            }
+                            for p in [*start, *end] {
+                                if let Some(q) = self.point(p) {
+                                    let k = angle(q);
+                                    push_pt(&mut out, p, c + u * (a2 * k.cos()) + u.perp() * (b2 * k.sin()));
                                 }
                             }
                         }
