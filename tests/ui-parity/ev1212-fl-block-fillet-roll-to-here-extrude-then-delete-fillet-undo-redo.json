@@ -1,0 +1,100 @@
+{
+ "name": "ev1212-fl-block-fillet-roll-to-here-extrude-then-delete-fillet-undo-redo",
+ "about": "block-fillet (Sketch 1, Extrude 1 = Part 1 40 x 30 x 10, Fillet 1 r 2 on the top front edge): right-click Extrude 1 \u203a Roll to here; the rolled-back Fillet 1 clicked, the Delete key; undo, redo. Live: after Roll to here on Extrude 1, the rolled-back Fillet 1 can be deleted with the Delete key (one undo step). Undo restores it, still rolled back; redo matches the view after the delete (0 px).",
+ "area": "psui",
+ "start": "block-fillet",
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Extrude 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Roll to here"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "rolled"
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Fillet 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "Delete"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "deleted"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "delete-undone1"
+  },
+  {
+   "do": "key",
+   "key": "mod+y"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "delete-redone1"
+  }
+ ]
+}

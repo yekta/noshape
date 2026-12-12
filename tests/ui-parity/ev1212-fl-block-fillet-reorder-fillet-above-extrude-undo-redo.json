@@ -1,0 +1,65 @@
+{
+ "name": "ev1212-fl-block-fillet-reorder-fillet-above-extrude-undo-redo",
+ "about": "block-fillet (Sketch 1, Extrude 1 = Part 1 40 x 30 x 10, Fillet 1 r 2 on the top front edge): Fillet 1 dragged above Extrude 1 (before its edge exists); undo, redo. Live: Fillet 1 can be dragged above Extrude 1 (one undo step); it becomes an error row and Part 1 stays, unfilleted rows below. Undo restores the order; redo matches the view after the drag (0 px).",
+ "area": "psui",
+ "start": "block-fillet",
+ "steps": [
+  {
+   "do": "drag",
+   "from": {
+    "feature": "Fillet 1"
+   },
+   "to": {
+    "feature": "Extrude 1",
+    "edge": "top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "dragged"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "reorder-undone1"
+  },
+  {
+   "do": "key",
+   "key": "mod+y"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "reorder-redone1"
+  }
+ ]
+}

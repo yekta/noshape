@@ -1,0 +1,70 @@
+{
+ "name": "ev1212-fl-block-fillet-delete-key-sketch-undo-redo",
+ "about": "block-fillet (Sketch 1, Extrude 1 = Part 1 40 x 30 x 10, Fillet 1 r 2 on the top front edge): Sketch 1 clicked, the Delete key (Extrude 1 and Fillet 1 depend on it); undo, redo. Live: the Delete key on Sketch 1 deletes it at once; Extrude 1 and Fillet 1 stay as error rows and no part is left. Undo restores all three rows and Part 1; redo matches the view after the delete (0 px).",
+ "area": "psui",
+ "start": "block-fillet",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "feature": "Sketch 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "Delete"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "deleted"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "delete-undone1"
+  },
+  {
+   "do": "key",
+   "key": "mod+y"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "delete-redone1"
+  }
+ ]
+}
