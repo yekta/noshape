@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-12 20:38 UTC. Read docs/DECISIONS.md
+Updated 2026-12-12 22:59 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -8,6 +8,19 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
+- 12-12 22:59 RESUME HERE (newest; the blocks below hold where this doesn't say).
+  - LANDED ce23bb2ded (ac476 arc end on the Origin). QUEUED 01a6d2839e (worktree skasm-mac): an Offset of a lone
+    spline or ellipse gets OFFSET + DISTANCE (tools.rs link_spline_offset; slot_around drops them for its sides); the
+    solver holds the copy by equations.rs offset_eqs (caps false: each copy point at its foot on the master, a fit
+    copy's points directly, OffsetRad::Value for the dimension; SplineArg::Ellipse / Point); measure and the scene's
+    linear_pair go across the gap (constraints.rs spline_offset_pair); ui_script.rs: OffsetPair copies have no end
+    COINCIDENTs, used ends count as PROJECTED vertices only when external (us189-fillet-corner). Sketch all pass,
+    scene 438, clippy clean. rp51: om190-offset-spline, us189-fillet-corner, slot seeds MATCH.
+  - rp50 (62 seeds): cn180 all match (ticket closed); sc181/183 12/14; new SKETCH-USED-RESCORE-1212 (3 used22 diffs,
+    not from this change). SKT-CPARC-END-ON-ORIGIN: replay ac476-arc-end-origin-1..3 on main to close.
+  - NEXT: om190-offset-ellipse's copy as live's periodic cubic (128 poles, Greville interpolation, halving where it
+    strays; ours a fit spline: needs a periodic B-spline geometry and offset_eqs on unique poles), sc181-cpat-drag-seed,
+    sc183-fillet-drag-arc, SKETCH-USED-RESCORE-1212, then SKETCH-CONSTRAINT-PICKS-163-200, SKETCH-USE-PROJECT-162-197.
 - 12-12 20:38 RESUME HERE (newest; the blocks below hold where this doesn't say).
   - On main: 063a602d43 (offset label, qa's ev1211-offset-side-dim-edit; qa reruns). QUEUED ce23bb2ded (worktree
     skasm-mac): a centre point arc's end clicked on the Origin off its circle goes on the circle at the Origin's level,
