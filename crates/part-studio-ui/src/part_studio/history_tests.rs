@@ -206,6 +206,22 @@ fn a_dxf_export_checkbox_click_takes_the_keyboard_from_the_file_name(cx: &mut Te
     assert!(!shown, "Esc closes the modal");
 }
 
+/// Live2 fields-exp377-face-dxf-3 s7: a click in the DXF export's File name, right of its text, puts the caret at the
+/// end (22 of "Part Studio 1 - Part 1"), as the Export dialog's: nothing selected.
+#[gpui::test]
+fn a_click_in_the_dxf_file_name_places_the_caret(cx: &mut TestAppContext) {
+    let (window, view) = block_fillet(cx, "hist-dxf-file-caret");
+    let sketch = feature(cx, &view, "Sketch 1");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_cad_export(crate::part_studio::flat_export::CadSource::Sketch(sketch), w, cx))).unwrap();
+    draw(cx, window);
+    let b = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("fx-file").expect("the File name");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(gpui_kit::point(b.right() - px(8.), b.center().y), Modifiers::default());
+    draw(cx, window);
+    let file = cx.update(|cx| view.read(cx).ui.cad_export_file.as_ref().and_then(|f| f.upgrade())).expect("the File name");
+    let (range, len) = cx.update(|cx| (file.read(cx).selected_range(), file.read(cx).value().len()));
+    assert_eq!(range, len..len, "the caret at the end, nothing selected");
+}
+
 /// Live2 fields-exp377-face-dxf-3 s19-s23: Esc with Version's list open closes the list, the modal stays.
 #[gpui::test]
 fn esc_on_the_dxf_export_version_list_keeps_the_modal(cx: &mut TestAppContext) {
@@ -221,6 +237,27 @@ fn esc_on_the_dxf_export_version_list_keeps_the_modal(cx: &mut TestAppContext) {
     assert!(!cx.update(|cx| crate::os_menu::is_open(cx)), "Esc closes the list");
     let shown = cx.update_window(window, |_, w, cx| gpui_kit::component::WindowExt::has_active_dialog(w, cx)).unwrap();
     assert!(shown, "the modal stays");
+}
+
+/// Live2 fields-exp377-face-dxf-3 s9-s11: Options clicked while Format's list is open only closes the list (Chrome
+/// swallows the click); the next click opens Options'.
+#[gpui::test]
+fn a_click_on_another_dxf_select_with_a_list_open_only_closes_it(cx: &mut TestAppContext) {
+    let (window, view) = block_fillet(cx, "hist-dxf-swallow");
+    let sketch = feature(cx, &view, "Sketch 1");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_cad_export(crate::part_studio::flat_export::CadSource::Sketch(sketch), w, cx))).unwrap();
+    draw(cx, window);
+    let click = |cx: &mut TestAppContext, id: &'static str| {
+        let b = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).expect(id);
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(b.center(), Modifiers::default());
+        draw(cx, window);
+    };
+    click(cx, "fx-format");
+    assert!(cx.update(|cx| crate::os_menu::is_open(cx)), "Format's list open");
+    click(cx, "fx-options");
+    assert!(!cx.update(|cx| crate::os_menu::is_open(cx)), "the click only closed Format's list");
+    click(cx, "fx-options");
+    assert!(cx.update(|cx| crate::os_menu::is_open(cx)), "the next click opens Options' list");
 }
 
 /// Live var45-ps-use-edit s54: Extrude 1 double-clicked while Sketch 1 is open closes the sketch (as ✓) and opens

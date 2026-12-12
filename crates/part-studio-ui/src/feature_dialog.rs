@@ -4762,7 +4762,12 @@ impl FeatureDialog {
                             .w_full()
                             .pr(px(4.))
                             .child(div().w(px(88.)).flex_none().pr(px(6.)).flex().justify_end().text_size(px(12.)).text_color(gpui_kit::rgb_static(0x999999)).truncate().child(name))
-                            .child(div().flex_1().min_w_0().child(sel)),
+                            // Named by its level too: live's runner takes Hole's "Hole type" by its label
+                            // (ev1212-hole-countersink s10).
+                            .child({
+                                let field = format!("field:{name}");
+                                crate::ui_script::mark(div().flex_1().min_w_0().child(sel), move || field)
+                            }),
                     );
                     prefix_path.push(chosen);
                     level += 1;

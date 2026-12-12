@@ -745,7 +745,13 @@ fn select_field_inner(id: impl Into<ElementId>, options: Vec<String>, disabled: 
         .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
         .child(div().flex_1().truncate().map(|d| if current >= user_from { d.child(crate::ui::user_text(label)) } else { d.child(label) }))
         .child(glyph(GLYPH_CARET, 8., gpui_kit::rgb_static(0x777777))) // live assembly/181-182: `#777` (also in dark, prefs/dk-904)
-        .on_click(move |_, window, cx| open(window, cx));
+        // A click whose press closed an open list (another select's) only closes it: Chrome swallows it (live2
+        // fields-exp377-face-dxf-3 s11, Options clicked with Format's list open).
+        .on_click(move |e, window, cx| {
+            if !crate::os_menu::click_closed_menu(e, cx) {
+                open(window, cx);
+            }
+        });
     crate::ui_script::mark_first(field, || format!("dropdown:{shown}"))
 }
 

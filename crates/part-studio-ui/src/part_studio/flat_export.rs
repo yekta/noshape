@@ -101,7 +101,7 @@ impl PartStudioView {
             noshape_units::LengthUnit::Yard => 5,
             _ => 4,
         };
-        let file = cx.new(|cx| InputState::new(window, cx).default_value(base));
+        let file = cx.new(|cx| InputState::new(window, cx).click_places_caret(true).default_value(base));
         let checks = if flat { LAST_CHECKS.with(|c| c.get()) } else { DEFAULT_CHECKS };
         let st = Rc::new(RefCell::new(Settings { dwg: false, version: DEFAULT_DXF, scope: 0, workspace_units: true, units: workspace, options: 0, checks }));
         let view = cx.entity();
@@ -135,7 +135,7 @@ impl PartStudioView {
                 .gap(px(0.))
                 .child(h_flex().gap(px(4.)).items_end().child(crate::os_ui::field_label("File name")).child(crate::part_studio_hooks::export_rules_link("fx-rules")))
                 // Live's runner names the File name by its label row, the rules link's text with it (s7).
-                .child(crate::ui_script::mark(div().relative().mt(px(2.)).child(Input::new(&file).h(px(34.)).text_size(px(14.))), || "field:File name View export rules".into()))
+                .child(crate::ui_script::mark(div().relative().mt(px(2.)).debug_selector(|| "fx-file".into()).child(Input::new(&file).h(px(34.)).text_size(px(14.))), || "field:File name View export rules".into()))
                 .child(select("fx-format", "Format", strs(&FORMATS), s.dwg as usize, |s, i| {
                     s.dwg = i == 1;
                     s.version = if s.dwg { DEFAULT_DWG } else { DEFAULT_DXF };
