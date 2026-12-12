@@ -455,24 +455,24 @@ pub(super) fn blend(body: &Body, edges: &[BlendEdge], uses: &EdgeUses, ve: &[Vec
                 }
             };
             let (Some(along_a), Some(along_b)) = (away(g[0]), away(g[1])) else { return no("a prism round's end edge not a line or an arc") };
+            // (A face's outward normal at the vertex: a profile's as it is, already outward.)
+            let outward = |f: &Face| -> Option<DVec3> {
+                if let Some(x) = Extruded::of(body, f, d) {
+                    return Some(x.normal(body, x.param(body, p)));
+                }
+                let n = match f.surface {
+                    Surface::Plane { normal, .. } => normal,
+                    Surface::Cylinder { origin, axis, .. } => {
+                        let a = axis.normalize();
+                        (p - origin - a * (p - origin).dot(a)).normalize()
+                    }
+                    _ => return None,
+                };
+                Some(n * if f.reversed { -1.0 } else { 1.0 })
+            };
             if sigma == 0.0 {
                 // Into A across the edge: its outward normal across the edge's way as A's loop runs it (the face is on
                 // its left looking against the normal; at a face's reflex corner its end edge runs the other way).
-                // (A face's outward normal at the vertex: a profile's as it is, already outward.)
-                let outward = |f: &Face| -> Option<DVec3> {
-                    if let Some(x) = Extruded::of(body, f, d) {
-                        return Some(x.normal(body, x.param(body, p)));
-                    }
-                    let n = match f.surface {
-                        Surface::Plane { normal, .. } => normal,
-                        Surface::Cylinder { origin, axis, .. } => {
-                            let a = axis.normalize();
-                            (p - origin - a * (p - origin).dot(a)).normalize()
-                        }
-                        _ => return None,
-                    };
-                    Some(n * if f.reversed { -1.0 } else { 1.0 })
-                };
                 let fa = &body.faces[fs[0] as usize];
                 let Some(na) = outward(fa) else { return no("a prism round's face not ruled along it") };
                 let Some(rev) = uses[be.edge as usize].iter().find(|x| x.0 == fs[0]).map(|x| x.3) else { return no("a prism round's edge not in its face") };
@@ -486,6 +486,12 @@ pub(super) fn blend(body: &Body, edges: &[BlendEdge], uses: &EdgeUses, ve: &[Vec
                 let line = |o: u32| body.edges[o as usize].curve == Curve::Line;
                 if corner.is_some() || !planar(fs[0]) || !planar(fs[1]) || !line(g[0]) || !line(g[1]) {
                     return no("a prism chamfer not between planes ending on caps");
+                }
+                // (Each end edge off the edge across the other face's side as the blend's: a cap meeting a face past
+                // its end, as a pocket's wall the rim of its opening, leaves it running the other way.)
+                let (Some(na), Some(nb)) = (outward(&body.faces[fs[0] as usize]), outward(&body.faces[fs[1] as usize])) else { return no("a prism round's face not ruled along it") };
+                if along_a.dot(nb) * sigma >= 0.0 || along_b.dot(na) * sigma >= 0.0 {
+                    return no("a prism chamfer's end edge running off its face");
                 }
                 (p, p + along_a * r, p + along_b * r)
             } else {

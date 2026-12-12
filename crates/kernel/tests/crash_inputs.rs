@@ -82,6 +82,16 @@ fn replay_as(name: &str, describe: bool) -> String {
             let parts = s.children();
             blend_direct(&parts[0], &parts[1..], &subs)
         }
+        "chamfer" => {
+            let (d1, d2) = (after(&p, "d1", 1)[0], after(&p, "d2", 1)[0]);
+            let spec = match after(&p, "mode", 1)[0] as u8 {
+                0 => ChamferSpec::Equal(d1),
+                1 => ChamferSpec::TwoDistances(d1, d2),
+                _ => ChamferSpec::DistanceAngle(d1, d2),
+            };
+            let (edges, faces) = subs.split_at(if matches!(spec, ChamferSpec::Equal(_)) { subs.len() } else { subs.len() / 2 });
+            if p[2] == "1" { chamfer_checked(&s, edges, spec, faces) } else { chamfer(&s, edges, spec, faces) }
+        }
         "unify" => unify_same_domain(&s),
         "defeature" => delete_faces(&s, &subs),
         "offset" => offset_faces(&s, &subs, after(&p, "offset", 1)[0]),

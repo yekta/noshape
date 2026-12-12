@@ -570,6 +570,29 @@ fn rust_blends_of_rims_are_occts() {
     }
 }
 
+/// noshape's own chamfer of a pocket's rim where the pocket opens through a side (bool sweep seed 1073): the end
+/// edges at the rim's ends run down the opening, off the face the chamfer cuts into. OCCT's result, valid.
+#[test]
+fn rust_chamfer_of_an_open_pockets_rim_is_occts() {
+    let block = make_box_corners(DVec3::new(0.0, -20.0, -20.0), DVec3::new(20.0, 20.0, 20.0)).unwrap();
+    let part = cut(&block, &make_box_corners(DVec3::new(12.0, -15.0, -3.0), DVec3::new(25.0, 5.0, 10.0)).unwrap()).unwrap().shape;
+    let along_y = |x: f64, z: f64| -> Vec<Shape> {
+        part.edges().into_iter().filter(|e| e.edge_info().is_ok_and(|i| [i.start, i.end].iter().all(|p| (p.x - x).abs() < 1e-9 && (p.z - z).abs() < 1e-9))).collect()
+    };
+    let edges: Vec<Shape> = along_y(20.0, 10.0).into_iter().chain(along_y(12.0, -3.0)).collect();
+    assert_eq!(edges.len(), 2);
+    let run = || chamfer(&part, &edges, ChamferSpec::Equal(0.85), &[]);
+    set_rust_blend(Some(false));
+    let occt = run().unwrap();
+    set_rust_blend(Some(true));
+    let ours = run();
+    set_rust_blend(None);
+    let ours = ours.unwrap();
+    assert!(ours.shape.is_valid());
+    let d = bool_corpus::Summary::of(&ours).differences(&bool_corpus::Summary::of(&occt));
+    assert!(d.is_empty(), "{}", d.join(", "));
+}
+
 /// noshape's own blends of straight edges ending on caps square to them: a block's four vertical edges
 /// (each its own chain, the top's and bottom's edges cut short by two of them), and a step's concave edge,
 /// filleted and chamfered: OCCT's result and history.
