@@ -98,5 +98,26 @@ unsigned long seh_call(void (*fn)(void*), void* ctx) noexcept
   terminate_jmp = outer;
   return code;
 }
+
+// The budgets' thread clock (noshape_occt.hpp Deadline): a handle of this thread any thread can read the CPU time of.
+uintptr_t win_this_thread()
+{
+  HANDLE h = nullptr;
+  return DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &h, THREAD_QUERY_LIMITED_INFORMATION, FALSE, 0) ? (uintptr_t)h : 0;
+}
+void win_close_thread(uintptr_t t)
+{
+  if (t != 0)
+    CloseHandle((HANDLE)t);
+}
+bool win_thread_cpu_seconds(uintptr_t t, double& out)
+{
+  FILETIME created, exited, kernel, user;
+  if (!GetThreadTimes((HANDLE)t, &created, &exited, &kernel, &user))
+    return false;
+  const auto ticks = [](const FILETIME& f) { return ((unsigned long long)f.dwHighDateTime << 32) | f.dwLowDateTime; };
+  out = (double)(ticks(kernel) + ticks(user)) * 1e-7;
+  return true;
+}
 } // namespace noshape
 #endif

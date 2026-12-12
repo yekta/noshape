@@ -77,6 +77,11 @@ namespace noshape {
 // __try / __except; 0, or the code of the structured exception (an access
 // violation, a division by zero, std::terminate...) that ended it.
 unsigned long seh_call(void (*fn)(void*), void* ctx) noexcept;
+// The budgets' thread clock (cpp/seh.cpp, apart from OCCT's headers): this thread's handle (0: none), closed after;
+// a thread's CPU seconds.
+uintptr_t win_this_thread();
+void      win_close_thread(uintptr_t t);
+bool      win_thread_cpu_seconds(uintptr_t t, double& out);
 template <class F>
 unsigned long seh_run(F& f) noexcept
 {
@@ -203,14 +208,26 @@ struct LockedSection
 // thread's CPU clock (`clock`), the budget's own measure, ahead of its timer's
 // jump. Captured by the indicator when it is made (its UserBreak may run on a
 // pool thread, which reads the owner's clock).
+// macOS's and Windows' (MSVC's: seh.cpp) budgets on a thread's CPU time, as Linux's.
+#if !defined(__linux__) && (defined(__APPLE__) || (defined(_WIN32) && defined(_MSC_VER)))
+#define NOSHAPE_THREAD_CLOCK 1
+#endif
 struct Deadline
 {
   double            at = 0;
   std::atomic<bool> hit{false};
 #ifdef __linux__
   clockid_t clock = CLOCK_MONOTONIC;
+#elif defined(NOSHAPE_THREAD_CLOCK)
+  // The budgeted thread whose CPU time `at` is on (none: wall time): a mach thread port, a thread handle.
+  uintptr_t thread = 0;
 #endif
 };
+#ifdef NOSHAPE_THREAD_CLOCK
+// `d` on this thread's CPU time (its `at` still to be set from deadline_now); release_thread_clock after.
+void use_thread_clock(Deadline& d);
+void release_thread_clock(Deadline& d);
+#endif
 extern thread_local Deadline* t_deadline;
 // The feature being regenerated's record that a time budget ran out in it (kernel::with_budget_scope). Once set,
 // every later stop check of the feature says stop and budgeted ops fail at once: the feature fails as without a
@@ -371,13 +388,25 @@ int run_budgeted(double cpu_seconds, F&& f)
     return 1;
   }
 #else
-  // Wall time here (the indicator's checks are cheap and portable); the
-  // earlier of this and an enclosing budget's.
+  // This thread's CPU time here too, as on Linux (macOS, Windows; the indicator's checks are cheap and portable): wall
+  // time made a loaded machine's result differ (main's CI on its macOS runner: shell::a_sunk_boss_keeps_its_wall_as_live,
+  // "shell took too long" with many tests at once, as quick as ever alone). The earlier of this and an enclosing
+  // budget's.
   Deadline        d;
   Deadline* const outer = t_deadline;
-  d.at                  = steady_seconds() + cpu_seconds;
-  if (outer != nullptr && outer->at < d.at)
-    d.at = outer->at;
+#ifdef NOSHAPE_THREAD_CLOCK
+  use_thread_clock(d);
+  struct Release
+  {
+    Deadline& d;
+    ~Release() { release_thread_clock(d); }
+  } release{d};
+#endif
+  d.at                    = deadline_now(d) + cpu_seconds;
+  const double outer_left = outer != nullptr ? outer->at - deadline_now(*outer) : cpu_seconds;
+  const bool   by_outer   = outer != nullptr && outer_left <= cpu_seconds;
+  if (by_outer)
+    d.at -= cpu_seconds - outer_left;
   t_deadline = &d;
   try
   {
@@ -388,7 +417,7 @@ int run_budgeted(double cpu_seconds, F&& f)
     t_deadline = outer;
     if (d.hit.load())
     {
-      if (outer != nullptr && outer->at <= d.at)
+      if (by_outer)
         outer->hit.store(true);
       mark_spent();
       return 1;

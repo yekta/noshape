@@ -24,6 +24,10 @@
 #include <dlfcn.h>
 #include <link.h>
 #endif
+#if defined(__APPLE__)
+#include <mach/mach.h>
+#include <pthread.h>
+#endif
 #if defined(__linux__) || defined(__APPLE__)
 #include <execinfo.h>
 #endif
@@ -119,9 +123,34 @@ double deadline_now(const Deadline& d)
   timespec ts{};
   if (d.clock != CLOCK_MONOTONIC && clock_gettime(d.clock, &ts) == 0)
     return (double)ts.tv_sec + (double)ts.tv_nsec * 1e-9;
+#elif defined(__APPLE__)
+  // (The budgeted thread's, read from any thread: pool workers check its deadline too.)
+  if (d.thread != 0)
+  {
+    thread_basic_info_data_t info{};
+    mach_msg_type_number_t   n = THREAD_BASIC_INFO_COUNT;
+    if (thread_info((thread_act_t)d.thread, THREAD_BASIC_INFO, (thread_info_t)&info, &n) == KERN_SUCCESS)
+      return (double)(info.user_time.seconds + info.system_time.seconds) + (double)(info.user_time.microseconds + info.system_time.microseconds) * 1e-6;
+  }
+#elif defined(NOSHAPE_THREAD_CLOCK)
+  double cpu = 0;
+  if (d.thread != 0 && win_thread_cpu_seconds(d.thread, cpu))
+    return cpu;
 #endif
   return steady_seconds();
 }
+
+#if defined(__APPLE__)
+void use_thread_clock(Deadline& d) { d.thread = (uintptr_t)pthread_mach_thread_np(pthread_self()); }
+void release_thread_clock(Deadline& d) { d.thread = 0; }
+#elif defined(NOSHAPE_THREAD_CLOCK)
+void use_thread_clock(Deadline& d) { d.thread = win_this_thread(); }
+void release_thread_clock(Deadline& d)
+{
+  win_close_thread(d.thread);
+  d.thread = 0;
+}
+#endif
 
 namespace {
 std::atomic<double> g_working_scale{1.0};
