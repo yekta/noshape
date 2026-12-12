@@ -6,6 +6,8 @@
 #include <Geom2d_BSplineCurve.hxx>
 #include <NCollection_HArray1.hxx>
 #include <Geom2dAPI_Interpolate.hxx>
+#include <tuple>
+#include <Geom_RectangularTrimmedSurface.hxx>
 #include <ShapeAnalysis_Surface.hxx>
 #include <ShapeAnalysis_Curve.hxx>
 #include <ShapeFix_Edge.hxx>
@@ -415,6 +417,18 @@ TopoDS_Edge cut_edge(const Cut& c, double t0, double t1, const TopoDS_Vertex& v0
       std::fprintf(stderr, "    TMPDBG cut_edge: not same parameter, t %.6g..%.6g of %.6g..%.6g\n", t0, t1, c.f, c.l);
     return TopoDS_Edge();
   }
+  if (debug() && BRep_Tool::Tolerance(e) > 100 * tol)
+  {
+    const gp_Pnt p0 = c.c3->Value(t0), p1 = c.c3->Value(t1);
+    const occ::handle<Geom_Surface> sg = BRep_Tool::Surface(face);
+    for (int q = 0; q <= 16; ++q)
+    {
+      const double   t  = t0 + (t1 - t0) * q / 16.0;
+      const gp_Pnt2d uv = c.c2->Value(t);
+      std::fprintf(stderr, "    TMPDBG   t %.6g uv (%.6g %.6g) off %.3e mm\n", t, uv.X(), uv.Y(), sg->Value(uv.X(), uv.Y()).Distance(c.c3->Value(t)) * 1e3);
+    }
+    std::fprintf(stderr, "    TMPDBG cut_edge: tolerance %.3e mm (tol %.3e), t %.6g..%.6g of %.6g..%.6g, (%.4f %.4f %.4f)->(%.4f %.4f %.4f), face type %d\n", BRep_Tool::Tolerance(e) * 1e3, tol * 1e3, t0, t1, c.f, c.l, p0.X() * 1e3, p0.Y() * 1e3, p0.Z() * 1e3, p1.X() * 1e3, p1.Y() * 1e3, p1.Z() * 1e3, (int)BRepAdaptor_Surface(face).GetType());
+  }
   if (c.tol > BRep_Tool::Tolerance(e))
     b.UpdateEdge(e, c.tol);
   return e;
@@ -705,6 +719,33 @@ std::vector<TopoDS_Face> split_face(const TopoDS_Face& face_in, const std::vecto
       if (cut_at[i][k].v.IsSame(cut_at[i][k + 1].v) &&
           ((t1 - t0) < 1e-6 * (cuts[i].l - cuts[i].f) || cuts[i].c3->Value(t0).Distance(cuts[i].c3->Value(t1)) < snap))
         continue;
+      // (Or along a boundary edge of the face all the way: that edge is there already, and a second one on it gives
+      // the face the stretch twice, bool's sweep9 3558: a round's touch curve along a plane's edge with a cylinder.)
+      {
+        bool along = false;
+        for (const Domain::Bound& bd : bounds)
+        {
+          double                        bf, bl;
+          const occ::handle<Geom_Curve> bc = BRep_Tool::Curve(bd.e, bf, bl);
+          if (bc.IsNull())
+            continue;
+          double worst = 0;
+          for (int q = 1; q < 8; ++q)
+          {
+            GeomAPI_ProjectPointOnCurve pr(cuts[i].c3->Value(t0 + (t1 - t0) * q / 8.0), bc, bf, bl);
+            worst = std::max(worst, pr.NbPoints() > 0 ? pr.LowerDistance() : 1e9);
+          }
+          if (debug() && worst < 1e-3)
+            std::fprintf(stderr, "    TMPDBG cut %zu piece %.6g..%.6g %.3e mm off a boundary edge (snap %.3e)\n", i, t0, t1, worst * 1e3, snap * 1e3);
+          along = worst <= snap;
+          if (along)
+            break;
+        }
+        if (debug() && along)
+          std::fprintf(stderr, "    TMPDBG cut %zu piece %.6g..%.6g along a boundary edge: left out\n", i, t0, t1);
+        if (along)
+          continue;
+      }
       Cut                         c  = cuts[i];
       const std::optional<double> sh = d.inside(c.c2->Value(0.5 * (t0 + t1)));
       if (!sh)
@@ -848,6 +889,16 @@ bool point_in(const TopoDS_Face& f, gp_Pnt& p, gp_Vec& n, const occ::handle<IntT
   return true;
 }
 
+// `face`'s surface without the trim a face's surface may carry: curves projected onto it run on past the trim (a trimmed
+// torus's projection clamped or jumped to the trim's far side where a curve crossed it, bool's sweep9 3558).
+occ::handle<Geom_Surface> untrimmed(const TopoDS_Face& face)
+{
+  occ::handle<Geom_Surface> s = BRep_Tool::Surface(face);
+  while (const occ::handle<Geom_RectangularTrimmedSurface> t = occ::down_cast<Geom_RectangularTrimmedSurface>(s))
+    s = t->BasisSurface();
+  return s;
+}
+
 // A curve's curve on `surf` from its points' feet, each from the last, interpolated at the curve's own parameters; null
 // where a foot is more than `gap` off (where GeomProjLib's projection fails).
 occ::handle<Geom2d_Curve> curve_by_feet(const occ::handle<Geom_Curve>& c3, double f, double l, const occ::handle<Geom_Surface>& surf, double gap)
@@ -893,7 +944,22 @@ bool cut_of(const TopoDS_Edge& e, const TopoDS_Face& face, Cut& c)
   double f2, l2;
   c.c2 = BRep_Tool::CurveOnSurface(e, face, f2, l2);
   if (!c.c2.IsNull() && std::abs(f2 - f) < 1e-9 && std::abs(l2 - l) < 1e-9)
+  {
+    if (debug())
+    {
+      const occ::handle<Geom_Surface> sg = BRep_Tool::Surface(face);
+      double                          worst = 0;
+      for (int k = 0; k <= 16; ++k)
+      {
+        const double   t  = f + (l - f) * k / 16.0;
+        const gp_Pnt2d uv = c.c2->Value(t);
+        worst             = std::max(worst, sg->Value(uv.X(), uv.Y()).Distance(c.c3->Value(t)));
+      }
+      if (worst > 1e3 * BRep_Tool::Tolerance(e))
+        std::fprintf(stderr, "    TMPDBG cut_of: the edge's own curve on the face %.3e mm off its 3D curve (edge tol %.3e), face type %d\n", worst * 1e3, BRep_Tool::Tolerance(e) * 1e3, (int)BRepAdaptor_Surface(face, false).GetType());
+    }
     return true;
+  }
   // A circle about a surface of revolution's own axis: a line of constant v there, its u the circle's angle (a projection
   // onto a revolved surface takes ~3 ms: cf-snap-hook's Fillet 5, 16 of them).
   const BRepAdaptor_Surface sf(face, false);
@@ -1525,8 +1591,8 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
         }
         if (longer)
         {
-          la = GeomProjLib::Curve2d(c3, c3->FirstParameter(), c3->LastParameter(), BRep_Tool::Surface(a));
-          lb = GeomProjLib::Curve2d(c3, c3->FirstParameter(), c3->LastParameter(), BRep_Tool::Surface(bface));
+          la = GeomProjLib::Curve2d(c3, c3->FirstParameter(), c3->LastParameter(), untrimmed(a));
+          lb = GeomProjLib::Curve2d(c3, c3->FirstParameter(), c3->LastParameter(), untrimmed(bface));
           if (la.IsNull() || lb.IsNull())
             return false;
         }
@@ -1579,8 +1645,8 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
         }
         if (longer)
         {
-          la = GeomProjLib::Curve2d(c3, c3->FirstParameter(), c3->LastParameter(), BRep_Tool::Surface(a));
-          lb = GeomProjLib::Curve2d(c3, c3->FirstParameter(), c3->LastParameter(), BRep_Tool::Surface(bface));
+          la = GeomProjLib::Curve2d(c3, c3->FirstParameter(), c3->LastParameter(), untrimmed(a));
+          lb = GeomProjLib::Curve2d(c3, c3->FirstParameter(), c3->LastParameter(), untrimmed(bface));
           // (Where it won't project, the section as it was.)
           if (la.IsNull() || lb.IsNull())
           {
@@ -1596,11 +1662,12 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
       // projection's own error (cf-snap-hook's Fillet 6: 1e-6 of the round's size off, its reprojection 320 ms of 430).
       for (occ::handle<Geom2d_Curve>* c2 : {&la, &lb})
       {
-        const occ::handle<Geom_Surface> sf  = BRep_Tool::Surface(c2 == &la ? a : bface);
+        const occ::handle<Geom_Surface> sf  = untrimmed(c2 == &la ? a : bface);
         bool                            off = false;
-        for (const double w : {0.25, 0.5, 0.75})
+        // (At 17 points: three missed a stretch 10 mm off, bool's sweep9 3558's torus.)
+        for (int q = 0; q <= 16; ++q)
         {
-          const double   t  = c3->FirstParameter() + w * (c3->LastParameter() - c3->FirstParameter());
+          const double   t  = c3->FirstParameter() + q / 16.0 * (c3->LastParameter() - c3->FirstParameter());
           const gp_Pnt2d uv = (*c2)->Value(t);
           off               = off || sf->Value(uv.X(), uv.Y()).Distance(c3->Value(t)) > 1e-3 * size;
         }
@@ -1615,17 +1682,51 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
           return false;
       }
       const double f = c3->FirstParameter(), l = c3->LastParameter();
-      const occ::handle<Geom2d_Curve> ca = da.into_period(la, f, l), cb = db.into_period(lb, f, l);
+      occ::handle<Geom2d_Curve> ca = da.into_period(la, f, l), cb = db.into_period(lb, f, l);
       // Its pieces inside both faces: split where it crosses either's boundary (the second's first: a blend's boundary
       // is crossed square, the part's face's may be touched).
-      std::vector<std::pair<double, int>> at{{f, 2}, {l, 2}};
+      std::vector<std::pair<double, int>> at;
       bool                                overlap = false;
-      for (const Domain::Bound& bd : db.bounds)
-        if (!db.cross(cb, f, l, bd.c2, bd.f, bd.l, [&](double t, double) { at.push_back({t, 0}); }))
-          overlap = true;
-      for (const Domain::Bound& bd : da.bounds)
-        if (!da.cross(ca, f, l, bd.c2, bd.f, bd.l, [&](double t, double) { at.push_back({t, 1}); }))
-          overlap = true;
+      // (A crossing off the line in 3D is its curve's on that face, which strays there: projected again by its points'
+      // feet, once (bool's sweep9 3558: GeomProjLib's curve on a torus jumping to the face's far side and back between
+      // two of the points above, a crossing 9.6 mm off).)
+      for (int pass = 0; pass < 2; ++pass)
+      {
+        at      = {{f, 2}, {l, 2}};
+        overlap = false;
+        bool strays_a = false, strays_b = false;
+        const auto crossings = [&](const Domain& dd, const occ::handle<Geom2d_Curve>& cc, const TopoDS_Face& ff, int side, bool& strays) {
+          const occ::handle<Geom_Surface> sf = BRep_Tool::Surface(ff);
+          for (const Domain::Bound& bd : dd.bounds)
+            if (!dd.cross(cc, f, l, bd.c2, bd.f, bd.l, [&](double t, double) {
+                  const gp_Pnt2d uv = cc->Value(t);
+                  strays = strays || sf->Value(uv.X(), uv.Y()).Distance(c3->Value(t)) > 1e-3 * size;
+                  at.push_back({t, side});
+                }))
+              overlap = true;
+        };
+        crossings(db, cb, bface, 0, strays_b);
+        crossings(da, ca, a, 1, strays_a);
+        if ((!strays_a && !strays_b) || pass == 1)
+          break;
+        if (dbg)
+          std::fprintf(stderr, "  line %d: a crossing of its curve on the %s face off the line: projected again\n", n, strays_b ? "blend's" : "part's");
+        for (auto [strays, c2, ff, dd] : {std::tuple{strays_a, &ca, a, &da}, std::tuple{strays_b, &cb, bface, &db}})
+        {
+          if (!strays)
+            continue;
+          const occ::handle<Geom2d_Curve> again = curve_by_feet(c3, f, l, untrimmed(ff), 1e-6 * size);
+          if (dbg)
+          {
+            double u0, u1, v0, v1;
+            untrimmed(ff)->Bounds(u0, u1, v0, v1);
+            std::fprintf(stderr, "  TMPDBG reproject onto %s (from %s) u %.6g..%.6g v %.6g..%.6g, u periodic %d\n", untrimmed(ff)->DynamicType()->Name(), BRep_Tool::Surface(ff)->DynamicType()->Name(), u0, u1, v0, v1, (int)untrimmed(ff)->IsUPeriodic());
+          }
+          if (again.IsNull())
+            return false;
+          *c2 = dd->into_period(again, f, l);
+        }
+      }
       // (A line along a face's own edge (a tool's end cap meeting a face its edge lies on): nothing to put on either.)
       if (overlap)
         continue;
@@ -1649,6 +1750,15 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
           continue;
         const occ::handle<Geom2d_Curve> pa = *sa == 0 ? ca : occ::down_cast<Geom2d_Curve>(ca->Translated(gp_Vec2d(*sa, 0)));
         const occ::handle<Geom2d_Curve> pb = *sb == 0 ? cb : occ::down_cast<Geom2d_Curve>(cb->Translated(gp_Vec2d(*sb, 0)));
+        if (dbg)
+        {
+          const occ::handle<Geom_Surface> sfb = BRep_Tool::Surface(bface);
+          for (const double t : {t0, tm, t1})
+          {
+            const gp_Pnt2d u1 = lb->Value(t), u2 = cb->Value(t), u3 = pb->Value(t);
+            std::fprintf(stderr, "  TMPDBG line %d on b at %.6g: lb (%.5g %.5g) off %.3e, cb (%.5g %.5g), pb (%.5g %.5g) off %.3e; c3 %.6g..%.6g, lb %s %.6g..%.6g\n", n, t, u1.X(), u1.Y(), sfb->Value(u1.X(), u1.Y()).Distance(c3->Value(t)) * 1e3, u2.X(), u2.Y(), u3.X(), u3.Y(), sfb->Value(u3.X(), u3.Y()).Distance(c3->Value(t)) * 1e3, c3->FirstParameter(), c3->LastParameter(), lb->DynamicType()->Name(), lb->FirstParameter(), lb->LastParameter());
+          }
+        }
         on_a.push_back(Cut{c3, pa, t0, t1, slack});
         on_b.push_back(Cut{c3, pb, t0, t1, slack});
       }
@@ -2022,7 +2132,44 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
   }
   {
     const KernelTimer t2("blend.direct.sew");
+    if (dbg && std::getenv("NOSHAPE_TMPDBG_SEW"))
+    {
+    for (const auto& fp : made)
+      for (TopExp_Explorer y(fp.second, TopAbs_VERTEX); y.More(); y.Next())
+        if (BRep_Tool::Tolerance(TopoDS::Vertex(y.Current())) > snap)
+        {
+          const gp_Pnt p = BRep_Tool::Pnt(TopoDS::Vertex(y.Current()));
+          std::fprintf(stderr, "TMPDBG piece vertex (%.4f %.4f %.4f) tol %.3e mm\n", p.X() * 1e3, p.Y() * 1e3, p.Z() * 1e3, BRep_Tool::Tolerance(TopoDS::Vertex(y.Current())) * 1e3);
+        }
+    for (const auto& fp : made)
+      for (TopExp_Explorer y(fp.second, TopAbs_EDGE); y.More(); y.Next())
+        if (BRep_Tool::Tolerance(TopoDS::Edge(y.Current())) > snap)
+          std::fprintf(stderr, "TMPDBG piece edge tol %.3e mm\n", BRep_Tool::Tolerance(TopoDS::Edge(y.Current())) * 1e3);
+    std::fprintf(stderr, "TMPDBG sew tol %.3e mm\n", sew_tol * 1e3);
+    }
     sew.Perform();
+  }
+  if (dbg && std::getenv("NOSHAPE_TMPDBG_SEW"))
+  {
+    const auto check = [&](const TopoDS_Shape& sh, const char* what) {
+      for (TopExp_Explorer y(sh, TopAbs_EDGE); y.More(); y.Next())
+      {
+        const TopoDS_Edge e = TopoDS::Edge(y.Current());
+        TopoDS_Vertex     a, b;
+        TopExp::Vertices(e, a, b);
+        double                        f, l;
+        const occ::handle<Geom_Curve> c = BRep_Tool::Curve(e, f, l);
+        if (c.IsNull() || a.IsNull() || b.IsNull())
+          continue;
+        const gp_Pnt pa = BRep_Tool::Pnt(a), pb = BRep_Tool::Pnt(b), cf = c->Value(f), cl = c->Value(l);
+        if (std::max(pa.Distance(cf), pb.Distance(cl)) > snap)
+          std::fprintf(stderr, "TMPDBG %s edge v (%.4f %.4f %.4f)->(%.4f %.4f %.4f) curve (%.4f %.4f %.4f)->(%.4f %.4f %.4f)\n", what, pa.X() * 1e3, pa.Y() * 1e3, pa.Z() * 1e3, pb.X() * 1e3, pb.Y() * 1e3, pb.Z() * 1e3, cf.X() * 1e3, cf.Y() * 1e3, cf.Z() * 1e3, cl.X() * 1e3, cl.Y() * 1e3, cl.Z() * 1e3);
+      }
+    };
+    for (const auto& fp : made)
+      check(fp.second, "piece");
+
+    check(sew.SewedShape(), "sewn");
   }
   if (dbg)
     for (int i = 1; i <= sew.NbFreeEdges(); ++i)
