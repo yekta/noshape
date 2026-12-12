@@ -1,25 +1,27 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-12 15:51) NEXT: (1) KH F3 (core-kh3, commit 02cfb4c545 on core-kh3, TMPDBG stripped, rebased on
-21b26dcd73): split_face along_to_end (a crossing whose cut runs within snap of that boundary to its nearer end is that
-end) + lies_on_samples takes SurfaceOfExtrusion + blend_section's run-on direct build for every run-on (on_free_form
-gate removed; join_edges_at after it). Release A/B (vibex9, tools-M1/tools-L1, ~/tmp/core/ab4-{m1,l1,m2,l2}.log, 4 docs
-knifehandle/impeller-loft/rings-loft/hunting-knife): matches identical 143/164; Fillet 2/3 faster, BUT knifehandle's
-Fillet 1 (feature 31, ERROR in both) 78.6 s vs 4.3 s (direct build declined twice "invalid solid"). NOT landable as is:
-find what Fillet 1 spends (likely the run-on direct build / budget), gate it (e.g. keep the direct build only where
-it builds, or skip when the Boolean way already gave a solid), re-A/B, then bool's gate + g++-13, land. Lead: "land it
-if it's faster". (2) 3558 (bool owns the march fit; I own blend_direct): branch core-3558-wip (a482b57788, TMPDBG, in
-worktree core-tools as core-3558): the 10 mm vertex was ONE section cut on the round's torus (spindle torus, the line
-running toward its axis where u is ill-defined): GeomProjLib's 2D curve spikes to u 2.344 and back between the 17
-check points, a fake boundary crossing 9.6 mm off, SameParameter 10 mm tol, sewing merged all within it. Now section
-crossings are checked in 3D and a straying curve re-projected by feet (still wobbles near the axis) -> blend 0 won't
-split -> declines -> glued fallback 1864.207 / 9 faces (no longer the wrong 1878.66). Next: a 2D curve near a torus's
-axis built from u-continuous feet (or the cut split where u is undefined); keep the core-kh3-wip 3558 fixes
-(3D-checked split crossings, sub-snap piece skip) with it; dump at vibex9 ~/agents/core-keep/sd3558; replay script
-core-tools/.r3558.sh. (3) Queued 12-12: 2d960e11 (P0: budgets on macOS/Windows on thread CPU time, mach thread_info /
-GetThreadTimes in seh.cpp; Mac kernel tests pass on ymini2, Windows only via CI: check main CI's windows job after it
-lands), f1631e70 (qa EV1211-PS-B: overlapping added pattern copies made again; a copy's boss foot just touching its
-face's edge fails without Reapply; qa reruns both takes). Worktrees: core-kh3 (kh F3), core-tools (3558), core-pat
-(landing), core-mac (landing; Mac rb dir ~/noshape-host/core-mac).
+RESUME HERE (12-12 19:17) NEXT: (1) KH F3 (worktree core-kh3, commit 91bd4c47c0 on 21b26dcd73, not landed): split_face
+along_to_end (a crossing whose cut runs within snap of that boundary to its nearer HALF-chord end is that end; 0.25 ->
+0.5 fixed features_c::a_conic_round_beside_a_curved_face_lies_on_it_as_live, 13 -> 12 edges, which failed the first
+gate) + lies_on_samples takes SurfaceOfExtrusion + run-on direct build for every run-on (on_free_form gate removed;
+join_edges_at after it). The F1 `along` jump change is DROPPED (it made knifehandle Fillet 1 roll on into a 70 s failing
+Boolean; kept as ~/core-scratch/kh-f1-along.diff for later). T1s green (model 810, kernel 703), g++-13 clean. Running:
+bool's gate (unit core-gate-91bd -> /root/core-scratch/gate-91bd4c47c0.out, "GATE DONE rc N") and the release A/B
+(~/core-scratch/klab2.log, vibex9 ~/tmp/core/ab4-{m4,l4,m5,l5}.log, tools-M1 = main 21b26dcd73, tools-L3 = 91bd4c47c0;
+earlier run at load 45: 143/164 both, Fillet 1 3.2 vs 4.5 s = noise). Gate PASS + matches equal -> land
+(git diff --name-only origin/main | xargs touch -c; NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh), then delete
+vibex9 ~/tmp/core/tools-{M1,L1,L2,L3}. (2) qa EV1212-CHAMFER-BESIDE-FILLET (P3, TICKETS): 40x30x10 block, Fillet R4 on
+(40,0,5), Chamfer 5 mm equal + tangent propagation on (20,0,10) errors (live ok; 2 mm ok both): the chain runs round the
+R4 arc (5 > 4). Worktree core-cbf: new test features_b::a_chamfer_propagated_round_a_smaller_fillets_arc_builds_as_live
+(uncommitted), first run on vibex9 -> ~/core-scratch/cbf.log (.cbf.sh, blend debug). Send qa the fix subject.
+(3) 3558 (bool owns the march fit; I own blend_direct): branch core-3558-wip (a482b57788, TMPDBG, worktree core-tools):
+the 10 mm vertex was one section cut on a spindle torus near its axis (GeomProjLib 2D curve spikes, fake crossing,
+SameParameter 10 mm tol, sewing merged); now declines to the glued fallback 1864.207 / 9 faces. Next: u-continuous 2D
+curve near a torus axis (or split the cut where u is undefined); dump vibex9 ~/agents/core-keep/sd3558; core-tools/.r3558.sh.
+(4) Landed 12-12: 92507dcff6 (budgets on thread CPU time on macOS/Windows), ccf3b975bb (EV1211-PS-B), ad3c15314f (P0:
+chamfer start-edge retries once each, no size retries: features_b threaded rod 1.75 -> 0.92 s; CI mac/win had run out
+its wall budget). Check main CI 49010081418 (18:27; read "HEAD is now at") mac/win Test 1/2 for
+features_b::a_chamfer_of_a_threaded_rods_end... and Windows overall (GetThreadTimes path). Worktrees: core-kh3, core-tools,
+core-cbf (vibex9: 3 active).
 
 ## Waiting on others
 - c2-config-parts-standoffs Revolve 1 (13/32): Sketch 3 solved 4 x 22 mm, chamfers on the axis side; live 3 x 24 (Length),
