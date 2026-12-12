@@ -1166,6 +1166,18 @@ fn a_shell_keeps_the_filler_at_a_pockets_corner() {
     assert!((v - 22711.891).abs() < 0.05, "{v} mm³");
 }
 
+/// Bool sweep seed 2262: a chamfered sliver shelled 0.5 mm outward. A wall's section comes in Bézier pieces, shown as
+/// one edge as its B-spline pieces are (76/179/105, as the same Shell of OCCT's copy of the part shows).
+#[test]
+fn a_shells_section_in_bezier_pieces_shows_as_one_edge() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell");
+    let s = read_brep(&dir.join("sweep-2262-input.brep")).unwrap();
+    set_working_scale(1000.0).unwrap();
+    let r = shell_solid(&s, &[s.faces()[0].clone()], 0.0005, ShellSide::Outside, ShellMethod::Auto).expect("the shell").shape;
+    let t = r.shown_topology().unwrap();
+    assert_eq!((t.face_count(), t.edge_count(), t.vertex_count()), (76, 179, 105));
+}
+
 /// shell-hang's Shell 5 (live 1795: OK in 0.3 s, 175040.1025 mm³, 52 faces, one body).
 #[test]
 #[ignore = "T2: probe"]

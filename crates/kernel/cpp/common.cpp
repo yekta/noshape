@@ -999,6 +999,12 @@ bool same_frame(const TopoDS_Face& a, const TopoDS_Face& b)
 
 } // namespace
 
+// A B-spline or a Bézier curve (one span of one).
+static bool is_spline(const GeomAbs_CurveType t)
+{
+  return t == GeomAbs_BSplineCurve || t == GeomAbs_BezierCurve;
+}
+
 rust::Vec<uint8_t> shown_topology(const OcShape& s)
 {
   const LockedSection locked_section_811;
@@ -1343,17 +1349,19 @@ rust::Vec<uint8_t> shown_topology(const OcShape& s)
       }
       // No seam through it: only B-spline or ellipse pieces the curve tests below find one curve, a seam a unify took
       // away with them left apart (c2-rings-loft's Extrude 5: 7 edges more than live), never a sketch's arcs or lines of
-      // one curve, which live keeps apart (c2-impeller-loft's Loft Gehäuse: 3 arcs round its end, 10 edges).
+      // one curve, which live keeps apart (c2-impeller-loft's Loft Gehäuse: 3 arcs round its end, 10 edges). A Bézier
+      // piece is a B-spline of one span (a Shell's offset section in pieces, bool sweep seed 2262: 7 edges more).
       bool sections = false;
       if (seams == 0 && !loop)
       {
         const GeomAbs_CurveType ta = BRepAdaptor_Curve(TopoDS::Edge(em(two[0]))).GetType(), tb = BRepAdaptor_Curve(TopoDS::Edge(em(two[1]))).GetType();
-        if (ta != tb || (ta != GeomAbs_BSplineCurve && ta != GeomAbs_Ellipse))
+        const bool              spline = is_spline(ta) && is_spline(tb);
+        if (!spline && (ta != tb || ta != GeomAbs_Ellipse))
           continue;
         // Two sections of the same two analytic faces (their intersection one algebraic curve: OCCT approximated it in
         // pieces, their ends a degree apart, where a unify took away the face edge that ended them): one edge in live
         // (infento's tyre: a tread's rounds on its torus, 23 vertices more than live).
-        if (ta == GeomAbs_BSplineCurve)
+        if (spline)
         {
           auto analytic = [&](int j) {
             for (uint32_t k = ef.first[(size_t)j - 1]; k < ef.first[(size_t)j]; ++k)
@@ -1438,7 +1446,7 @@ rust::Vec<uint8_t> shown_topology(const OcShape& s)
           // A section OCCT approximates on each side of the seam (two B-splines, one curve in live: Parasolid's
           // periodic faces have no seam; c2-rings-loft's slots through its rounds): their curvatures agree there, unlike
           // a profile's segments that only meet tangentially.
-          if (!one && xa.GetType() == GeomAbs_BSplineCurve && xb.GetType() == GeomAbs_BSplineCurve)
+          if (!one && is_spline(xa.GetType()) && is_spline(xb.GetType()))
           {
             auto curvature = [&](BRepAdaptor_Curve& c, int j) {
               BRepLProp_CLProps pr(c, BRep_Tool::Parameter(v, TopoDS::Edge(em(j))), 2, 1e-9);
