@@ -53,7 +53,10 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
    BATCH 10 (b30/gen30.py) QUEUED: fl-sketch-show, part-hide-other-parts, plane-hide (visibility = undo steps),
    plane-offset-from-menu, part-isolate-escape (Isolate panel, no step). Menus (zprobe-menus-b30): sketch row has
    'Copy sketch', part row 'Copy Part 1' + 'Copy here…', plane row 'Offset plane…'/'Hide all planes'.
-   NEXT (told the lead): batch 11: Copy sketch + paste in a new sketch (real keys {"os":true}), Copy here…, Hide all/Show all.
+   BATCH 11 (b31/gen31.py) QUEUED c75158156e: sketch-copy-paste-new-sketch (real ctrl+v pastes in a sketch: at the cursor,
+   selected, Transform tool on), part-copy-here (Transform 1, Copy part), part-hide-all-show-all, plane-hide-all-planes,
+   sketch-show-all-sketches, boolean-subtract-undo-redo. Lead 12-12: keep going, Part Studio + Boolean seeds, ~6 a batch.
+   NEXT (told the lead): batch 12: Boolean union/intersect undo, Keep tools, mod+c of selected sketch entities, Transform.
 000000. QUEUE (lead 03:5x), state 04:42:
    (0) BK471-DIM-PLACE WITHDRAWN by skasm (fixed on main); units stopped; partial table live/skasm/dim-place-region-1211 + REQUESTS Done.
    (1) psui answers DONE + reported (live/psui/psui-q-1211). Seeds DONE: 41 fields-* remembered seeds committed 08a8bb6d7b, queued.
