@@ -1,0 +1,55 @@
+{
+ "name": "ev1212-fl-menu-edit-sketch2-from-extrude-escape",
+ "about": "overlap (Sketch 1, Extrude 1 = Part 1 40 x 30 x 10; Sketch 2, Extrude 2 = Part 2 20 x 10 x 15 over x 30..50, y 10..20): right-click Extrude 2 \u203a Edit Sketch 2\u2026; Escape. Live: right-click Extrude 2 \u203a Edit Sketch 2\u2026 opens Sketch 2 for editing (Sketch plane 1 selection) with Extrude 2 rolled back and only Part 1 shown; Escape leaves the sketch open (pixel-identical); no undo step.",
+ "area": "psui",
+ "start": "overlap",
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Extrude 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "sketch-edit-menu"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Edit Sketch 2\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "sketch-edit"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  }
+ ]
+}
