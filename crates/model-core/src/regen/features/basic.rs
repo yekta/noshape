@@ -84,7 +84,9 @@ pub fn boolean(ev: &mut EvalCtx) -> FResult<()> {
             Ok(())
         }
         "SUBTRACTION" | "INTERSECTION" => {
-            let targets = ev.resolve_bodies(ev.query("targets"));
+            // Targets are Subtract's: Intersect ignores them, hidden from a Subtract before (live ev1212-bool-subtract-
+            // targets-then-intersect s18: one tool and Part 1 left in Targets fails).
+            let targets = if op == "SUBTRACTION" { ev.resolve_bodies(ev.query("targets")) } else { Vec::new() };
             if targets.is_empty() && op == "SUBTRACTION" {
                 // Live (qa5 boolean, Subtract with no Targets; errors-1123: the Targets box at fault).
                 return err_at(&["targets"], "Cannot resolve entities.");
@@ -161,11 +163,11 @@ pub fn boolean(ev: &mut EvalCtx) -> FResult<()> {
                 let names = ev.name_result(&[&names], &res.history, &res.shape, &std::collections::BTreeMap::new(), Some(&role));
                 tools.push(NamedShape::new(res.shape, names));
             }
-            if op == "INTERSECTION" && targets.is_empty() && tools_idx.len() < 2 {
+            if op == "INTERSECTION" && tools_idx.len() < 2 {
                 // Live (ui-parity boolean-intersect): one part fails, as Union's (opBoolean's input check).
                 return err("Need at least two parts or surfaces for a Boolean operation.");
             }
-            if op == "INTERSECTION" && targets.is_empty() {
+            if op == "INTERSECTION" {
                 // Intersect all tools with each other: keep the common volume in the first.
                 // Live ("qa5 booleans"): the common volume is a new part (new
                 // id and colour); the tools go.
@@ -215,11 +217,10 @@ pub fn boolean(ev: &mut EvalCtx) -> FResult<()> {
                 }
                 return Ok(());
             }
-            let bop = if op == "SUBTRACTION" { k::BooleanOp::Cut } else { k::BooleanOp::Common };
             let before: Vec<(crate::reference::BodyId, k::Shape)> = targets.iter().map(|&i| (ev.ctx.bodies[i].id.clone(), ev.ctx.bodies[i].shape.clone())).collect();
-            ev.boolean_into(&targets, tools, bop)?;
+            ev.boolean_into(&targets, tools, k::BooleanOp::Cut)?;
             // A subtraction that leaves every target as it was (live oracle_p1 B5).
-            if op == "SUBTRACTION" && before.iter().all(|(id, s)| ev.ctx.bodies.position_id(id).is_some_and(|i| crate::regen::eval::unchanged(s, &ev.ctx.bodies[i].shape))) {
+            if before.iter().all(|(id, s)| ev.ctx.bodies.position_id(id).is_some_and(|i| crate::regen::eval::unchanged(s, &ev.ctx.bodies[i].shape))) {
                 ev.infos.push(crate::regen::eval::TOOLS_MISS_TARGETS.into());
             }
             if !ev.bool("keepTools") {

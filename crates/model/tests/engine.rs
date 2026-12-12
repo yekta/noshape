@@ -2118,6 +2118,22 @@ fn boolean_results_and_names_as_live() {
     assert_ne!(color(&r, &new.0), c1, "with a new colour");
 }
 
+/// Intersect ignores Targets, left hidden from a Subtract before (live ev1212-bool-subtract-targets-then-intersect
+/// s18): one tool with Part 1 in Targets fails as one part does; the same with two tools intersects them.
+#[test]
+fn intersect_ignores_subtracts_targets() {
+    let (mut t, [p1, p2, _]) = qa5_bool();
+    let one = t.add("booleanBodies", &[("operationType", en("INTERSECTION")), ("tools", q(vec![Reference::Body(p2.clone())])), ("targets", q(vec![Reference::Body(p1.clone())]))]);
+    let r = t.regen();
+    let st = r.display.features.iter().find(|x| x.id == one).unwrap();
+    assert_eq!((st.status, st.message.as_deref()), (FeatureStatus::Error, Some("Need at least two parts or surfaces for a Boolean operation.")));
+    t.ps.features.retain(|f| f.id != one);
+    t.add("booleanBodies", &[("operationType", en("INTERSECTION")), ("tools", q(vec![Reference::Body(p1.clone()), Reference::Body(p2.clone())])), ("targets", q(vec![Reference::Body(p1.clone())]))]);
+    let ps = parts(&t.ok());
+    assert_eq!(ps.len(), 2, "{ps:?}");
+    assert!(ps.iter().any(|p| (p.2 - 392.699082).abs() < 1e-4), "{ps:?}");
+}
+
 /// Live appearance-1123 Q5 Subtract: the tool's faces left in the target are the Boolean's (the target's colour, not
 /// the tool's face or feature appearances); a studio saved before (ScopeRule < 20) keeps the tool's names.
 #[test]
