@@ -1,26 +1,29 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-12 02:06) ORDER (lead): (1) britatap F1 land, (2) seed 1073 chamfer fix land after bool's gate,
- (3) knifehandle F1 (parked fix, below), (4) knifehandle F3's round ends with the switch; time kh F1/F3 + britatap F1
- in release before/after, (5) UE470 s151 edge names (qa: all 11 Hole takes first differ at s151, Hole item live "Edge of
- Extrude 2" vs ours "Edge of Extrude 1"; evidence qa-scratch/suites/uipv-ue470s121-1211{a,b}), (6) quintic Coons
- time-box, (7) singularities after Loft 3.
- BRITATAP F1: QUEUED c6dc1e9f (02:0x; worktree core-tools). First land.sh refused by clippy (large_enum_variant Ball,
- type_complexity onto_beside): amended (Box<Ends>, aliases Ends/Onto). A/B #2: 0 feature diffs on 54 docs, britatap 22/22.
- SEED 1073: COMMITTED aaf50c70a1 on top of it in core-tools, SHA SENT TO BOOL 02:05 for the gate (after 2115); land only
- on bool's pass (land.sh from core-tools; the daemon folds the britatap job if still queued). Cause: prism.rs's prism
- chamfer put its end points along the cap's end edges; at an open pocket's rim that edge runs down the opening, so the
- chamfer went the wrong way (invalid, reported Ok). Fix declines "a prism chamfer's end edge running off its face" (OCCT
- builds it). T1 blend::rust_chamfer_of_an_open_pockets_rim_is_occts fails without, passes with. Blend corpus with
- NOSHAPE_BLEND_RUST=1 identical both ways (310 cases; same 3 fillet diffs 143d383a/8c9e8d00/99f8c063 both, pre-existing).
- NB the corpus replay without NOSHAPE_BLEND_RUST=1 shows "310 not tried" (OCCT only). Commit also adds crash_inputs'
- "chamfer" replay arm. core-chamf worktree: only TMPDBG left (features.cpp, rust_blend.cpp, brep_bridge.rs): remove it.
+RESUME HERE (12-12 03:33) ORDER (lead): (1) britatap F1 land, (2) seed 1073 chamfer fix land after bool's gate,
+ (3) knifehandle F1 (parked fix, below), (4) knifehandle F3's round ends; time kh F1/F3 + britatap F1 in release
+ before/after, (5) UE470 s151 edge names (qa: all 11 Hole takes first differ at s151, Hole item live "Edge of Extrude 2"
+ vs ours "Edge of Extrude 1"; evidence qa-scratch/suites/uipv-ue470s121-1211{a,b}), (6) quintic Coons time-box,
+ (7) singularities after Loft 3.
+ BRITATAP F1: QUEUED c6dc1e9f (lead told). SEED 1073: COMMITTED aaf50c70a1 on it (core-tools); BOOL GATING since 02:04
+ on vibe2 (covers both commits). On bool's PASS: from core-tools `git diff --name-only origin/main | xargs touch -c`,
+ land.sh (tree clean; daemon folds the britatap job if still queued), report the lead. Bool's seeds 2516 chamfer-0 and
+ 2546 chamfer-2 (same cause) are fixed by it too: replayed (.kc.sh, dumps vibex9 ~/tmp/core/d25{16,46}-chamfer) invalid
+ without, valid at OCCT's volume with; bool told 03:2x. Test: blend::rust_chamfer_of_an_open_pockets_rim_is_occts.
+ Corpus (NOSHAPE_BLEND_RUST=1, needed: without it "310 not tried") identical with/without; 3 pre-existing fillet diffs.
+ KH F3 (item 4): one 4 mm straight convex edge (y line, x -218.12) between two faces EXTRUDED along it, rolls on at both
+ ends. Its ball loft (11 identical sections) came out with invalid caps straight from ThruSections (every section a
+ valid planar face alone), then the run-on path: 4 splits + reface + Rust Boolean, 1097-1185 ms (live 11). The support
+ switch doesn't touch it. PATCH /root/core-scratch/kh3-prism.patch (parked, uncommitted): a line (length = chord)
+ between planes or faces extruded along it takes the straight branch (one section extruded): valid tool, F3 436-535 ms,
+ knifehandle still 31/32. Needs an A/B on the fillet docs (.ab3.sh: tools-A must be rebuilt from origin/main, deleted)
+ before landing. The rest of live's speed: blend direct for run-on tools (F3 still splits + Boolean).
+ TOOLS (core-tools): .pr3.sh <tag> <doc> (Fillet 3 profile + blend debug), .kc.sh (chamfer captures, ours vs OCCT),
+ .pr.sh, .ab3.sh, .bt.sh (new test + corpus), .kr.sh. core-chamf removed (TMPDBG saved in core-scratch/wt-patches);
+ vibex9 ~/agents copies of removed worktrees dropped 02:1x, old tools-* binaries deleted.
  KNIFEHANDLE F1 (ERROR, live OK): false jump (centre nearly stalls 0.05 mm per 1.9 mm of edge). Fix written and PARKED
  (/root/core-scratch/kh-jump.txt): with it the 75-section loft builds, blend_direct "a tool with no blend face or none
  on the part" (no side found on a part face), then the Boolean takes 64 s and is invalid (OCCT Edge-Face 53 s): a slow
  failure instead of a fast one. Needs the sides lying on the faces first.
- TOOLS (core-tools): .pr.sh, .ab3.sh, .bo.sh, .b.sh, .rr.sh, .dump.sh + .kr.sh (blend_direct capture/replay).
- CLEANUP: 12 landed worktrees removed 20:49 (probe diffs in /root/core-scratch/wt-patches); worktrees now core-tools,
- core-hd2, core-pipe, core-chamf; vibex9 ~/agents copies of the removed ones still to drop; old tools-s* binaries dropped.
  OLDER OPEN ITEMS (fill, loft-t2p, pipe probes, bridging gap, composite, waiting): archive/core.md, "Moved from the handoff 12-11 18:25".
 
 ## Waiting on others
