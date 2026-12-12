@@ -2,39 +2,35 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-12 06:12 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-12 09:30 UTC.
 
-## RESUME HERE (12-12 07:50 UTC): stack in its gate, core's gate chained, unify-in-place fix building
-- LANDED: 1420, 2115 (knurls PASS both); core's 1073 chamfer 3b766a22 (06:10, on my gate).
-- 1. BOOL STACK IN GATE: unit bool-gate-bezjoin3 since 05:50 -> /root/bool-scratch/gate-bezjoin.out (07:36 in its
-  suite shards; "GATE DONE rc N"; rc 3 = knurls only is fine; abf39 "as OCCT's" = timing noise). Worktree bool-bezjoin
-  (main 60c605b115) head bc37683ec3 = 0736226d49 (2262 shown_topology Bezier pieces) + 86ed4b401e (2294 by_slabs
-  unframed unify) + bc37683ec3 (1479 by_offset tolerances > 0.1 t to slabs), each with a T1. On PASS: `git fetch -q
-  origin && git diff --name-only origin/main HEAD | xargs touch -c && NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh`,
-  one line to the lead, knurls as 1420/2115 (kn*.sh in bool-scratch), rm worktree + vibe2 ~/agents/bool-bezjoin*.
-- 2. CORE'S GATE f1b36e960c (core-tools, main 94a886aef8, crates/brep prism.rs: prism blend declines under a boss's
-  rim; seeds 3275/3041): unit bool-gate-coretools waits for gate-bezjoin's GATE DONE, then gate-v2.sh in worktree
-  bool-coretools-gate -> /root/bool-scratch/gate-coretools.out. Verdict to core (65f6ad8f…) at once; core knows it's
-  chained. rm bool-coretools-gate worktree + vibe2 copy after. (Core 07:0x: 3068 3420 3471 3559 valid on main now.)
-- 3. SEEDS 3336 / 3382 FOUND + FIX WRITTEN (worktree bool-unifyin, branch bool-unifyin off main 94a886aef8, uncommitted):
-  a failed feature pattern makes ops' fix_hint preview "Reapply features" (crates/ops/src/ops/feature.rs fix_hint);
-  its cut then boolean_into_with's k::unify_same_domain -> op_unify -> unify_in's plain USD (rest()) changes its INPUT
-  in place: OCCT TransformPCurves (USD.cxx ~1254-1274) puts a seam pcurve pair on an edge shared by the ref face and
-  the face merged into it on a cylinder (pcurves keyed by surface, which the input's face shares) -> the earlier part's
-  cylinder face NotClosed/UnorientableShape (BRepCheck 28/27). Reproduced alone on dumps 3336/unify-2, 3382/unify-1.
-  Fix (boolean.cpp): old unify_in renamed unify_in_owned; new unify_in (after same_surface) runs
-  own_closed_surface_edges first (edges between two faces on one closed surface, same_surface(.., true), not seams:
-  EmptyCopied + same vertices + kept marks, BRepTools_ReShape, its history first; scope faces mapped; nothing merged ->
-  the input returned). T1 seam::a_cylinders_halves_merge_leaving_the_input_valid, fixtures tests/data/seam/
-  sweep-3336-unify.brep, sweep-3382-unify.brep (7 faces 3052.937 / 5 faces 13411.833). In flight: kt9.sh seam:: on
-  vibex9 (bg task, -> /root/bool-scratch/kt9.out). Then: kt9.sh with bool:: boolean seam unify shell:: filters, commit
-  "bool: the unify leaves its input's faces as they were (bool sweep seeds 3336, 3382: ...)", gate after core's
-  (one gate at a time), land, re-run sv9 3336 3382 (expect valid end). Watch speed: ReShape rebuild only when such
-  edges exist (cylinders in halves).
-- SWEEP 3000..3599 rest (vibex9; lasting ~/agents/bool-keep/sweep9/{ours,occt}.jsonl, compare.txt, dv/<seed>/):
-  - Face-count gaps: Shell 3020 step 6 (36/91/57 vs 35/88/55), 3091 step 4 (11/25/17 vs 13/28/18): inputs differ by
-    Boolean; dumps vibex9 ~/agents/bool-keep/sweep9/d<seed>-shell/r1|r0/shell-0. 3318 step 6 ADD up-to-surface
-    (24/56/36 vs 25/58/37): d3318-prism_until/. Probe with sweep_shell_probe (bool-sweep2 scratch).
+## RESUME HERE (12-12 09:30 UTC): stack queued, core's gate running, unify fix's gate chained after it
+- LANDED: 1420, 2115 (knurls PASS both); core's 1073 chamfer 3b766a22. QUEUED f0c5daf9 (08:44): the 2262/2294/1479
+  stack (gate bc37683ec3 rc 3, knurls only; replays/suite unchanged). Worktree bool-bezjoin kept till it lands (then rm).
+- 1. CORE'S GATE f1b36e960c (crates/brep prism.rs, seeds 3275/3041): unit bool-gate-coretools running since 08:43 ->
+  /root/bool-scratch/gate-coretools.out. Verdict to core (65f6ad8f…) at once. rm bool-coretools-gate worktree + vibe2
+  ~/agents/bool-coretools-gate* after.
+- 2. UNIFY FIX de71dcae2e (worktree bool-unifyin, off main 94a886aef8): seeds 3336/3382 (invalid-but-Ok). OCCT's USD
+  (unify_faces_in's rest(), the plain USD) replaces pcurves in place of edges of faces on closed surfaces, even a face
+  it keeps; those edges were shared with the part before a feature pattern's fix_hint preview cut -> that part invalid.
+  Fix: own_closed_surface_edges(s1) right before that USD: every edge of faces typed cylinder/cone/sphere/torus (by
+  BRepAdaptor type: trimmed cylinders) or closed copied (EmptyCopied, vertices via TopoDS_Iterator(fw) = cumulative
+  locations, else located edges' vertices move), ReShape history merged first. T1 seam::a_cylinders_halves_merge_
+  leaving_the_input_valid (+ fixtures). Kernel 698 pass; sv9 3336/3382 valid both ways (3382 ours = OCCT now). Gate:
+  unit bool-gate-unifyin waits for coretools -> gate-unifyin.out; on PASS land from bool-unifyin, tell the lead.
+  (sv9.sh read stale APPENDED jsonl before 08:47: fixed, rm -f first.)
+- 3. KNURLS: unit bool-kn-1212 (kn-1212.sh) waits for gate-unifyin's GATE DONE, runs knurls on vibe2: base (that gate's
+  main) vs k-bez (stack binary kept in vibe2 ~/agents/bool-keep/kn) and vs unifyin -> /root/bool-scratch/kn-1212.out.
+- SWEEP 3000..3599 rest (vibex9; ~/agents/bool-keep/sweep9/{ours,occt}.jsonl, compare.txt, dv/<seed>/, d<seed>-*):
+  - 3020 Shell (36 vs 35 faces): NOT the Shell's input: on either run's input ours = OCCT. On ours' input the slabs
+    path's plain USD (shell.cpp ~12628, after cylinders_on_one_frame) leaves a hole wall in two pieces (26.4 + 67.4 mm2,
+    cylinder r 10.31 axis x, same frame); even the OCCT-Boolean retry does; our full unify (boolean.cpp unify(), anon
+    namespace) joins them AND a 38.56/10.04 mm2 pair OCCT keeps apart -> 34. Candidate: export unify() via internal.hpp,
+    run it in slabs when valid && unmerged_neighbours(r) after the retry; expect gate shells diffs vs OCCT (check live).
+  - 3091 Shell (11 vs 13): OCCT's shortfall (ours one 2015 mm2 cylinder face, OCCT's input two that even a full unify
+    keeps apart); same volume. No action.
+  - 3318 ADD up-to-surface (24/56/36 vs 25/58/37): d3318-prism_until/, not looked at yet.
+  - Probe: sp9.sh <d…/r1/shell-0> (rb.sh from bool-sweep2; NOSHAPE_SHELL_DEBUG=1 via the test binary directly).
   - Others: volume fillet 3535 / 3558, shell 3445 (0.018 mm3), chamfer 3471; status 3274 / 3520 (ours Ok, OCCT "no
     change": check ours' volume moved), 3473 ours Error / OCCT Ok, 3386 / 3506 ours Ok / OCCT Error; picks/naming noise
     3116 3398 3539 3190 3304 3231 3256 3216 3052 3434 3493 3235 3521.
