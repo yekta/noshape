@@ -4,8 +4,9 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
-## psui 12-12 15:0x: a sketch Text right-clicked counts as 2 entities in live's Delete row (uipv-ev1211g2); owner psui
-- [ ] P3 **EV1211-TEXT-DELETE-COUNT (psui)** ev1211-text-edit-undo-redo s53-54 (83/85, green 78145ac7, qa-scratch/suites/uipv-ev1211g2/):
+## skasm 12-12 15:0x: a sketch Text right-clicked counts as 2 entities in live's Delete row (uipv-ev1211g2); owner skasm (psui 15:1x: duplicate)
+- [ ] P3 **EV1211-TEXT-DELETE-COUNT (skasm)** (= skasm's open TEXT-DELETE-COUNT, docs/handoff/skasm.md: probes
+  ev1212-zprobe-text-delete-count(-default): AB seen from below lights the whole text = 2, default text one piece = 1) ev1211-text-edit-undo-redo s53-54 (83/85, green 78145ac7, qa-scratch/suites/uipv-ev1211g2/):
   right-click on the text "AB" at sketch point (12,10) opens the same menu in both, but its last row reads live "Delete 2 sketch
   entities" / ours "Delete sketch entity" (selection 0 in both; the sketch holds the text and one HORIZONTAL). Live counts the
   text as 2 entities (likely the text and its baseline); ours n=1 (part_studio/sketch.rs:7892). Every other state matches.
