@@ -7,40 +7,26 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-12 14:2x UTC)
-
-- FIRST: re-arm the waiter (bash qa-scratch/bin/wait4.sh, background, timeout 7200000). 17:00 cut: check done 13:30 on 4cd6e7ea
-  (compat + timing SPEED OK 6 timed); one-off timer qa-cut-1620x gives the verdict at 16:20 -> send its line from /tmp/lead/qa-alerts
-  to the lead by ~16:30 (lead asked for ~16:30); qa-cut-1545/1650 still run.
-- Scored 12-12 (all on vibex9 via uip-verify-d): h 2/2, i 8/8, j 6/6, l 6/6 match; f 7/7; d 13/13, e 6/6. k 7/9 (psui: sec386-add-plane
-  tabs + bs146-presel EDGE: no rows, psui asking live2). m 5/6 (chamfer-tangent s19 sticky 2 mm: live2 retook, QUEUED a872f0f5 ->
-  rerun it). n 6/8: tx199-font-pick lacks SETUP_TEXT (live2 retaking on L2 -> rerun); fields-exp377-face-dxf-3 = APP diffs routed
-  to psui by lead (at open live focuses the dialog div, ours File name input; from s7 our {field:...} lookups fail: live labels
-  include link text "View export rules"; s22 Escape leaves live's dialog open, ours closes) -> no qa row unless psui asks.
-- Still queued units: qa-v-ev1211 (part c bool 6), qa-v-ev1212o (3 part-b retakes 33702724), qa-v-ev1211g2 (text-edit after
-  0bd87194cf), qa-v-patovl (core 8a47aee2ba: linear + circular pattern takes -> close/reopen EV1211-PS-B), qa-v-fv51 (12 fv51 in
-  two parts, core c52ccf696f, lead: rerun to close), qa-v-ev1211a2 (skasm's closed EV1211-SKETCH-A, waits for cfd173c7).
-  Before messaging live2 run agent_status (it was >200k twice today).
-- live2 face-sketch recorder artefacts (34 seeds, docs/handoff/live2.md): all retaken (da89dfb9) -> diffs on them are real now.
-- v0.4.96 (cut 05:2x from b7444498f) final GO sent 08:4x: 12/12 release jobs, Restart x3 0.4.95->0.4.96, OKERR 0 vs 0.4.95,
-  self-check 0, timing 63 docs none slower (rel0496.sh: speed ssh waits up to 4 h for the vibex9 slot). Evidence compat/rel-0.4.96-*.
-- Cut scripts count sharded CI ("<OS> / Test 1..3", fixed 12-12); speedtab: 0 timed = SPEED HOLD; cut timing (private docs) only on
-  vibe2 via ~/bin/slot: start the check early if vibe2's queue is deep (lead 12-12: bool steps behind qa's cut ticket).
-- 1210-0627 full run stopped at part 22/46 (lead 12-12: stale); qa-suites loop not restarted. Slot: one ticket <= 90 min, FIFO.
-- Filed 12-12: EV1211-SKETCH-A (skasm, part a 7/7 differ), EV1211-PS-B (core, queued fix e19242d3; unit qa-v-patovl reruns it).
-  Remembered-value diffs (fillet/chamfer/hole/text font) go to live2, never filed; retakes: part o (33702724), g2 (0bd87194cf).
-- live2 everyday ui-parity seeds, scored via bin/uip-verify-d.sh parts (one flock, vibex9 slot, each <= 90 min; outputs
-  qa-scratch/suites/uipv-ev1211{a..h}, uipv-ev1212{i..o}, uipv-ev1211g2, uipv-patovl): units qa-v-ev1211 (a sketch 7 / b psui 6 / c bool 6), qa-v-ev1211de (d 13
-  tiles / e 6 sketch), qa-v-ev1211f (batch 1: 6 dim/trim/offset + boundary-surface-new-edit-reedit), qa-v-ev1211g (batch 2: 6),
-  qa-v-ev1211h (Transform move/rotate), qa-v-ev1212i (8 constraint seeds 1d7aa078), j (6 Boolean flows 933ee72d), k (collinear + psui's 8 retakes
-  b54f3ada), l (6 extrude 4f2a64c4), m (6 fillet/chamfer 08bae94f), n (6 ev1212-fl-* de3fffca + tx199-font-pick, fields-exp377-face-dxf-3).
-  New part = copy bin/v-ev1212n.sh (sed names), add the unit to wait4.sh, restart the waiter.
-  Scoring: per part, ≠ rows to TICKETS by owner (sketch skasm, part studio psui, Booleans bool), tell owners; doubtful live rows
-  to live2.
-- ue470 s121 VERIFIED in all 11 takes (core 672539b2e0); s151 "Edge of Extrude 2"/ours "Extrude 1" is in core's queue (evidence
-  on UE470-HOLE row, becce7f591). skasm skgap 5/7 filed (efb9a4ca15: SKGAP-REVOLVE-EDGE, SKGAP-ESC-KEEPS-SELECTION).
-- Disk trim done 19:00 (qa-scratch 9.6G -> 5.2G, trim1211.log). Slot rule: parts <= 90 min; let others' queue run between parts.
-- Waiter: bash qa-scratch/bin/wait4.sh in background (timeout 7200000), re-arm on every fire/restart.
+## RESUME HERE (12-12 19:1x UTC)
+FIRST: re-arm the waiter: `bash /root/qa-scratch/bin/wait4.sh` (background, timeout 7200000); re-arm on every fire. Its unit list (newest
+first) maps output line N to unit N-3. Per-step diffs: `cd ~/projects/noshape-wt/qa && QA_STEPS=1 python3 /root/qa-scratch/uipcmp/run.py
+--compare-only --out <suite>/out <scenario> | grep STEPDIFF` (a qa-scratch copy of run.py that prints each state's first diff).
+- v0.4.97 (lead 16:4x: cut from ff443c0f, release/v0.4.97 046372ad39, release run 48999256988, branch CI 48999245595). Unit qa-rel0497
+  (bin/rel0497.sh) waits for the publish (macOS build cold cache), then: app opens, Ok->Error vs v0.4.96, self-check vs 4cd6e7ea, timing
+  of the v0.4.97 CLI vs v0.4.96 on vibex9, Restart jobs 0.4.96->0.4.97 x3, branch CI. Log compat/rel-0.4.97-install.log; RELSMOKE-DONE
+  line = final GO/NO-GO to the lead (<= 5 lines). All new ui-parity parts hold off while v0.4.97 is published and its speed hasn't run.
+- Cut scripts fixed 16:5x (lead): bin/tested-sha.sh <run> = the sha CI TESTED ("HEAD is now at", 3 OSes agree; scheduled runs test the
+  last-green tag, not headSha). cut-auto, cut-verdict (CUT_R), compat-loop3 use it (baks *.bak-1212tested); qa-compat-loop restarted.
+  17:34 verdict GO on ff443c0f measured directly (SPEED OK 6 timed). Next cut verdicts: timers qa-cut-0345/0450/1545/1650.
+- Rule (live2): remembered-value / Keep tools diffs are artefacts, never filed; compare retakes from the step after their "setup" shot.
+  Notes + pending retakes: /root/qa-scratch/keep-tools-artefacts.txt (Keep tools verdicts /root/live2-scratch/l24/kt39/verdicts.json).
+- Filed/changed today after 14:2x: EV1211-PS-B open (core fix 2 f1631e70 queued, unit qa-v-patovl2); EV1211-TEXT-DELETE-COUNT -> skasm
+  (dup of its TEXT-DELETE-COUNT); EV1211-SKETCH-A reopened 22da0ceb for offset-side-dim-edit (skasm fix 40c774f9 queued, qa-v-offdim);
+  EV1212-CHAMFER-BESIDE-FILLET (core, 3344767890). Scored: c 5/6 (bool-intersect Keep tools, retake qa-v-bint), g2 83/85 (text delete),
+  o: fillet/chamfer match after setup, hole depth -> hole2; p: tx199 matches after setup, chamfer-tangent retake pending (compare s59+);
+  a2 382/405; exp377 fixed by psui 9647ac2c39 (+ b70ad2fa queued, unit qa-v-exp377b).
+- Armed units (each waits for its commit on green, then uip-verify-d on vibex9): exp377b, ev1212y/z/aa, ev1212t-x, offdim, hole2, kt2,
+  ev1212s, ev1212q, kt1, ev1212r, patovl2, bint, fv51. Score each as it ends; diffs -> owners (TICKETS row docs-only + message).
 
 ## Earlier (12-10 02:52 UTC)
 - v0.4.92 re-cut on green a0a4a6f71 (v3 5d273877fc + Draft opt-out ffb982a761): NO-GO (lead agreed; 05:00 cut skipped). Speed GO (5 docs
