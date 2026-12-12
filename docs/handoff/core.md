@@ -1,5 +1,7 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-12 23:35) NEXT: (1) KH F3 QUEUED e5f8a926 (knurls PASS, ~/core-scratch/kn-kh3.out). After it lands: rm -rf
+RESUME HERE (12-12 23:50) MACS OFF (ymini, ymini2: no rb.sh, no ssh) until 04:45 UTC (user ruling via lead): builds + crate
+tests NOSHAPE_RB_HOST=vibe2 (vibex9 if vibe2 free -g < 15). Impeller Linux only till then; the ymini imp2 run was stopped.
+NEXT: (1) KH F3 QUEUED e5f8a926 (knurls PASS, ~/core-scratch/kn-kh3.out). After it lands: rm -rf
 vibex9 ~/agents/core-kh3 and ~/tmp/core/tools-{M1,L1,L2,L3}; remove worktree core-kh3. (2) EV1212 revert QUEUED 31275d21
 (core-ev12); qa scores qa-v-chbf once green. (3) EV1211 QUEUED ffb7fad2 (core-pat 884a10281d + 3c7a172f60 replay tool
 NOSHAPE_REPLAY_OUT): the touching-side rule's "inside" now counts points on the seed's foot (qa's boss 10 mm right, 6 mm copy
@@ -8,8 +10,8 @@ overlaps it). Tell qa (rerun ev1211-linear-pattern-feature-undo-redo + circular-
 then remove core-tools. (5) IMPELLER (lead 23:2x: dump the op between split-30 and unify-31; a Boolean -> hand the dump to
 bool, then back to (6)): fillet-27/28 fail on BOTH platforms, fillet-26 ok on both (volume 7.106193699e-5 mac vs ...631e-5
 linux). core-pat UNCOMMITTED: Boolean dump hook (kernel boolean() -> ffi dump_op_named "boolean", params op/args/tools/fuzzy/
-unify; crash_inputs replay arm "boolean"). Running: .cli.sh release CLI + dump-run on vibex9 ~/tmp/core/imp2 (log
-core-scratch/imp2-lin.log) and ymini ~/noshape-host/core-keep/imp2 (imp2-mac.log); topo per op in <w>/topo.txt. Compare the
+unify; crash_inputs replay arm "boolean"). Running (bg, may need a rerun after compaction): .cli.sh release CLI + dump-run on vibex9 ~/tmp/core/imp2 (log
+core-scratch/imp2-lin.log, CLI-DONE marker; topo per op in <w>/topo.txt). Mac half (ymini imp2) after 04:45. Compare the
 first boolean whose input/output differs; send bool both dumps + replay line (crash_inputs::replay_one, NOSHAPE_REPLAY_OUT).
 Land the hook as a tool commit (T1 kernel on ymini first). (6) MAC-FILLET-HANG (live builds Fillet 2: R5, 38418.2401 mm³ 14/33/20,
 live2 capture shell-sliver-1211/fillet-r5-1212.json). Facts: Fillet 1 faces exact; the SHELL after it (dump shell-2) leaves 4
