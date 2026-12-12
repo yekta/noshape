@@ -81,7 +81,11 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
    fillet-conic, fillet-full-round (stays in error), sweep-face-along-edge, loft-rect-to-circle (circle: Sketch 2 in
    the list; a click at (0,0,25) misses), hole-drilled-through-all, extrude-add-boss, extrude-two-regions,
    fillet-two-edges, sweep-circle-along-line (all ev1212-…-undo-redo). Gens l24/b38/gen38.py, b39/gen39.py, b40/gen40.py.
-   NEXT: batch 17, more Boolean + everyday Part Studio seeds (~6), report to lead + psui, handoff.
+   Batch 17 QUEUED 10398deb99, d050edfc39: hole-countersink, fillet-width, extrude-thin (empty start). Gen l24/b41/gen41.py.
+   PARKED: thin extrude on the block's top face (errors even at 1 mm, cause unknown); feature mirror about a Mid plane
+   between the x=0/x=40 faces (Mirror 1 errors, no message; the x=0 face is hidden in the iso view: pick it differently).
+   Plane type rows: Offset, Plane point, Line angle, Point normal, Three point, Mid plane, Curve point, Tangent.
+   NEXT: batch 18, more Boolean + everyday Part Studio seeds (~6), report to lead + psui, handoff.
 000000. QUEUE (lead 03:5x), state 04:42:
    (0) BK471-DIM-PLACE WITHDRAWN by skasm (fixed on main); units stopped; partial table live/skasm/dim-place-region-1211 + REQUESTS Done.
    (1) psui answers DONE + reported (live/psui/psui-q-1211). Seeds DONE: 41 fields-* remembered seeds committed 08a8bb6d7b, queued.
