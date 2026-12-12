@@ -1,10 +1,177 @@
 {
  "name": "tx466-font-width",
- "about": "Sketch on Top, n: Text tool: corners (0,0), (40,10); 'NOSHAPE' in Open Sans (shot), then the Font select picked by real steps (Roboto, then Tinos; Show constraints off) (shots: width?), Bold, Italic (shots), \u2713. Live: With the dialog open, switching the font Open Sans -> Roboto -> Tinos changes nothing in the view (0 px; no live preview); clicking the Bold / Italic spans left both toggles reading off (unverified: the toggle may need a click on its button, not the span). \u2713 draws the text in the chosen font; that font becomes the remembered one for the next Text (restored to Open Sans after the take).",
+ "about": "Setup (account-sticky Text values reset): Sketch on Top, Text box (-60,-40)-(-20,-30), Font Open Sans, Bold and Italic off, 'R', \u2713, the sketch cancelled. Then: Sketch on Top, n: Text tool: corners (0,0), (40,10); 'NOSHAPE' in Open Sans (shot), then the Font select picked by real steps (Roboto, then Tinos; Show constraints off) (shots: width?), Bold clicked, Italic clicked (shots), \u2713. Live: the setup's Text dialog opens on Font Open Sans, Bold and Italic off (no clicks needed), 'Default text'; \u2713 then the sketch's \u2717 leaves an empty feature list. In the seed, switching Open Sans -> Roboto -> Tinos and clicking Bold, then Italic, repaints only the dialog (no change in the view: no live preview), and the toggles read on (Bold, then Italic); \u2713 draws NOSHAPE in Tinos bold italic.",
  "area": "sketch",
  "source": "live: sketch tools in depth, batch 466, 2026-12-07 | live2 12-11 retake (skasm TX466-FONT-STEPS): fonts by recorded steps",
  "start": "empty",
  "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Text"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     -60,
+     -40
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     -20,
+     -30
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Font",
+    "pick": "Open Sans"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Bold",
+    "set": false
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Italic",
+    "set": false
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Text"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "R"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "setup-text"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "setup"
+  },
   {
    "do": "click",
    "on": {
@@ -183,6 +350,12 @@
    "name": "tinos"
   },
   {
+   "do": "click",
+   "on": {
+    "field": "Bold"
+   }
+  },
+  {
    "do": "wait",
    "until": "ms",
    "ms": 1500
@@ -195,6 +368,12 @@
   {
    "do": "shot",
    "name": "bold"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Italic"
+   }
   },
   {
    "do": "wait",
