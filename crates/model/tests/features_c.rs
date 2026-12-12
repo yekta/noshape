@@ -2863,9 +2863,9 @@ fn up_to_next_with_part_of_the_profile_meeting_no_part_refuses() {
     }
 }
 
-/// Up to next from the block's top toward a disc above a gap (live B559 up-to-next: live fails every way, "Up to next
-/// termination problem"; its failure isn't a target): a profile wholly under the disc reaches its underside, New, Add
-/// with Merge with all, or from a 1 mm starting offset; one partly outside it refuses (EXTRUDE_UPTO_NEXT_NO_DIVISION).
+/// Up to next from the block's top toward a disc above a gap (live B559 up-to-next, retaken 12-12): a profile wholly
+/// under the disc reaches its underside, New, Add with Merge with all, or from a 1 mm starting offset, as live's; one
+/// partly outside it refuses (EXTRUDE_UPTO_NEXT_NO_DIVISION), live's "Up to next termination problem".
 #[test]
 fn up_to_next_reaches_a_part_across_a_gap() {
     for (centre, op, start, ok) in [(50.0, "NEW", 0.0, true), (50.0, "ADD", 0.0, true), (50.0, "NEW", 1.0, true), (60.0, "NEW", 0.0, false)] {

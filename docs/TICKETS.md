@@ -195,12 +195,12 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   rolling-ball path runs.
 
 ## core 12-09 13:23: Up to next toward a body above a gap (live B559, c08860d7d0, docs/parity/extrude-up-to-next-gap-depth-live-1209.json); owner core
-- [ ] P2 **UPTO-NEXT-ACROSS-GAP (core)**: start up-to-next (block 40x30x10; Sketch 2 r12 at (20,15) on Plane 1 extruded 5 mm: a disc part z 30..35). Extrude of a
-  profile on the block's top face, Up to next: live fails every way ("Up to next termination problem, consider switching it
-  to up to part": profile fully under the disc, as New or Add + Merge with all, or with a 1 mm starting offset). Live's
-  failure is not a target (lead 12-09): extrude to the disc's underside (r5 at (20,15): z 10..30, 1570.80 mm³). Refusal
-  stays only where it is a defined rule: a profile partly outside the disc (un559-next-above-partial / -face) keeps
-  dc28c045ef's EXTRUDE_UPTO_NEXT_NO_DIVISION.
+- [x] P2 **UPTO-NEXT-ACROSS-GAP (core)**: start up-to-next (block 40x30x10; Sketch 2 r12 at (20,15) on Plane 1 extruded 5 mm: a disc part z 30..35). Extrude of a
+  profile on the block's top face, Up to next. Live retaken 12-12 (da89dfb93b; the 12-09 takes clicked the circle off its
+  point): a profile fully under the disc commits ok, as New, Add + Merge with all, or with a 1 mm starting offset; only a
+  profile partly outside it (un559-next-above-partial / -face) fails, "Up to next termination problem". Ours already
+  matches (cd2c214507, test up_to_next_reaches_a_part_across_a_gap: to the disc's underside, and dc28c045ef's
+  EXTRUDE_UPTO_NEXT_NO_DIVISION for the partial profile); no code change.
 
 ## bool 12-09 11:2x: Shell walls left in pieces or short of an opening (sweep seeds 1223, 2732); parked (lead 12-09)
 - [ ] P3 **UNIFY-OPPOSITE-CYLINDER-FRAMES (bool)** (PARKED, lead 12-09: changes face counts in both modes and the
