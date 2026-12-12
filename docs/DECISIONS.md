@@ -286,3 +286,7 @@ each: date, ruling, reason. Newest at the bottom of its section. A ruling here w
   crate tests, T1s, clippy and non-gate builds go to ymini2 (psui, skasm) and ymini (core, bool), plus qa's macOS CLI
   compat on each green (ymini). vibe2 keeps the land queue and bool's gates; vibex9 the watcher and Xvfb replays.
   There is no "never idle" rule for the Macs; older Mac slot rulings are void.
+- 12-13 (lead, 00:0x) Shell fuzz seed 1663: live fails it ("Could not shell part with selections."), ours builds it. Keep ours
+  (parity, not shortcomings) when the result is a valid solid with the asked wall thickness and no self-intersection;
+  otherwise fail as live. Fuzz seeds 842/1813/1833: our Boolean leaves 5 faces where live and OCCT merge to 4; merge as
+  they do (P3, user-visible faces).
