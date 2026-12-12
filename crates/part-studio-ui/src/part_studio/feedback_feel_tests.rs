@@ -816,3 +816,39 @@ fn a_feature_type_mirror_or_pattern_says_what_is_missing(cx: &mut TestAppContext
         }
     }
 }
+
+/// Live ce438-fillet-edge-repick s25-s26: a Fillet open with only a missing edge of Extrude 1 doesn't light Extrude 1
+/// (its row is selected instead); a good edge of Extrude 1 picked beside it lights it.
+#[gpui::test]
+fn a_missing_edge_lights_nothing_but_a_good_edge_beside_it_lights_its_feature(cx: &mut TestAppContext) {
+    let json = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "10 mm", "operationType": "NEW" } },
+        { "type": "fillet", "name": "Fillet 1", "params": { "entities": ["edge through [40, 15, 10]"], "radius": "1 mm" } },
+        { "type": "chamfer", "name": "Chamfer 1", "params": { "entities": ["edge through [0, 15, 10]"], "width": "2 mm" } },
+        { "type": "chamfer", "name": "Chamfer 2", "params": { "entities": ["edge through [20, 30, 10]"], "width": "1 mm" } },
+        { "op": "reorder", "feature": "Chamfer 1", "before": "Fillet 1" }
+    ] });
+    let (window, view) = start(cx, "fb-missing-beside-good", json);
+    let (id, extrude, chamfer) = (feature_id(cx, &view, "Fillet 1"), feature_id(cx, &view, "Extrude 1"), feature_id(cx, &view, "Chamfer 1"));
+    let query = |cx: &mut TestAppContext, name: &str| {
+        let f = feature_id(cx, &view, name);
+        cx.update(|cx| view.read(cx).studio(cx).and_then(|s| s.features.iter().find(|g| g.id == f)).map(|g| g.params.query("entities").to_vec())).expect(name)
+    };
+    let (edge, good) = (query(cx, "Fillet 1"), query(cx, "Chamfer 2"));
+    // Chamfer 1, now above Fillet 1, takes Fillet 1's edge.
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(chamfer, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let chamfer_dialog = cx.update(|cx| view.read(cx).edit.as_ref().map(|e| e.dialog.clone())).expect("the Chamfer dialog");
+    cx.update(|cx| chamfer_dialog.update(cx, |d, cx| d.set_value("entities", noshape_model::ParamValue::Query(edge.clone()), cx)));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.accept_open_dialog(w, cx))).unwrap();
+    wait_until(cx, window, |cx| { let v = view.read(cx); v.edit.is_none() && !v.ui_busy() });
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().map(|e| e.dialog.clone())).expect("the Fillet dialog");
+    let lit = |cx: &mut TestAppContext| cx.update(|cx| (dialog.read(cx).feature.params.query("entities").iter().map(|r| dialog.read(cx).ref_missing(r)).collect::<Vec<_>>(), view.read(cx).related_features(cx).contains(&extrude)));
+    assert_eq!(lit(cx), (vec![true], false), "(missing per pick, Extrude 1 lit): the missing edge alone lights nothing");
+    cx.update(|cx| dialog.update(cx, |d, cx| d.set_value("entities", noshape_model::ParamValue::Query(edge.iter().chain(&good).cloned().collect()), cx)));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert_eq!(lit(cx), (vec![true, false], true), "(missing per pick, Extrude 1 lit): the good edge lights it");
+}

@@ -1718,6 +1718,11 @@ impl PartStudioView {
         // Extrude 1 only, not Extrude 2 whose cut the preview shows on it).
         let display = self.edit.as_ref().and(self.ui.preview_before.as_deref()).unwrap_or(&self.display);
         for r in picked.as_ref().unwrap_or(&self.selection).iter().chain(&taken_from) {
+            // A dialog pick that no longer resolves lights nothing: it selects its feature's row instead (picked_features),
+            // a resolving pick of the same feature still lights it (live ce438-fillet-edge-repick s26).
+            if picked.is_some() && self.unresolved_pick_creator(r).is_some() {
+                continue;
+            }
             // A point on an edge (its midpoint, an end) stands for that edge (live ui-parity fillet-asymmetric-toggle:
             // an edge clicked at its midpoint lights up Extrude 1).
             let mut r = r;
@@ -1756,9 +1761,18 @@ impl PartStudioView {
                 }
             }
         }
-        // A pick that no longer resolves selects its feature's row instead.
-        for f in self.picked_features(cx) {
-            out.remove(&f);
+        // A Plane feature's plane picked selects its row instead (live de49-replaceface-follows-plane s34).
+        if let Some(e) = &self.edit {
+            let d = e.dialog.read(cx);
+            for r in d.active_refs() {
+                if let Reference::FeaturePlane(f) = r {
+                    out.remove(&f);
+                }
+            }
+            // A Derived with its Part Studio picked lights its own row (live der46-derived-edit-source s11, s46).
+            if d.feature.type_id == "importDerived" && !d.feature.params.text("partStudio").is_empty() {
+                out.insert(d.feature.id);
+            }
         }
         // A warning naming only empty selections lights the edited feature's own row (live tg110-form-add s10: Tag's
         // "Form origin mate connector is outside…" with that field empty, std then using a connector of its own).

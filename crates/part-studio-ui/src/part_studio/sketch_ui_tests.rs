@@ -9119,7 +9119,7 @@ fn enter_in_a_configured_field_writes_the_table_before_ok(cx: &mut TestAppContex
 }
 
 /// Live der46-derived-edit-source s10: the Part Studio picked in Derived's Select Part Studio panel previews at once,
-/// the new row OK while the panel is still open.
+/// the new row OK while the panel is still open, lit as related (s11).
 #[gpui::test]
 fn a_derived_source_picked_in_the_panel_previews_before_the_check(cx: &mut TestAppContext) {
     let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
@@ -9136,6 +9136,7 @@ fn a_derived_source_picked_in_the_panel_previews_before_the_check(cx: &mut TestA
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
     assert!(cx.update(|cx| view.read(cx).edit_title_red(cx)), "no source yet: the row in error");
     let dialog = cx.update(|cx| view.read(cx).edit.as_ref().map(|e| e.dialog.clone())).expect("the Derived dialog");
+    assert!(!cx.update(|cx| view.read(cx).related_features(cx).contains(&dialog.read(cx).feature.id)), "no source yet: Derived 1 not lit");
     let field = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("ref-partStudio").expect("the Part Studio field");
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(field.center(), Modifiers::default());
     draw(cx, window);
@@ -9146,6 +9147,8 @@ fn a_derived_source_picked_in_the_panel_previews_before_the_check(cx: &mut TestA
     assert!(open, "the panel stays open to pick parts");
     let why = cx.update(|cx| (dialog.read(cx).feature.params.text("partStudio").to_string(), source.clone(), dialog.read(cx).derived_sources.iter().map(|s| s.tab.clone()).collect::<Vec<_>>()));
     assert!(!red, "the picked studio previews: {status:?} (field, source, sources) {why:?}");
+    // Its own row lights as related once a Part Studio is picked (live der46-derived-edit-source s11).
+    assert!(cx.update(|cx| view.read(cx).related_features(cx).contains(&dialog.read(cx).feature.id)), "Derived 1 lit");
 }
 
 
