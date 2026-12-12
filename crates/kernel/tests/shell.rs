@@ -1192,6 +1192,20 @@ fn a_hollow_shell_of_a_d_shaped_plate_keeps_eight_faces() {
     assert_eq!((t.face_count(), t.edge_count(), t.vertex_count()), (8, 12, 8));
 }
 
+/// Bool sweep seed 1479: a plate with a slot shelled hollow 0.8 mm outward. OCCT's offset came out with 1 mm vertex
+/// tolerances, the 0.33 mm slot's corners run together (22/53/32); the slabs keep its 12 edges and 8 corners.
+#[test]
+fn a_hollow_shell_keeps_a_narrow_slots_corners() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell");
+    let s = read_brep(&dir.join("sweep-1479-input.brep")).unwrap();
+    set_working_scale(1000.0).unwrap();
+    let r = shell_solid(&s, &[], 0.0008, ShellSide::Outside, ShellMethod::Auto).expect("the shell").shape;
+    assert!(r.is_valid());
+    assert!((vol(&r) * 1e9 - 765.312).abs() < 0.01, "{}", vol(&r) * 1e9);
+    let t = r.shown_topology().unwrap();
+    assert_eq!((t.face_count(), t.edge_count(), t.vertex_count()), (22, 54, 36));
+}
+
 /// shell-hang's Shell 5 (live 1795: OK in 0.3 s, 175040.1025 mm³, 52 faces, one body).
 #[test]
 #[ignore = "T2: probe"]

@@ -603,6 +603,11 @@ bool by_offset(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remov
     }
   }
   lap("kept faces");
+  // Tolerances grown past a tenth of the wall merge the result's corners (bool sweep seed 1479: 1 mm on a 0.8 mm
+  // wall, a 0.33 mm slot's corners run together, 4 vertices fewer than the slabs' result).
+  for (TopExp_Explorer x(r, TopAbs_VERTEX); x.More(); x.Next())
+    if (BRep_Tool::Tolerance(TopoDS::Vertex(x.Current())) > 0.1 * t)
+      return no("tolerances past a tenth of the wall");
   // Offsets extended past a face's boundary come out as separate faces on
   // the same surface; merge them so the topology (and the names) match the
   // slab construction's.
