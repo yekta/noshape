@@ -3243,8 +3243,18 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
         if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() {
             eprintln!("ball edge {}: convex {} straight {} {:?} -> {:?} junctions {} {} rolls on {} {}", c.index, e.convex, e.straight, c.start * 1e3, c.end * 1e3, ends[0].is_some(), ends[1].is_some(), rolls_on(0), rolls_on(1));
         }
-        if e.straight {
-            let d = (c.end - c.start).normalize();
+        // (A line (its length its chord's) between faces extruded along it, as between planes: its ball's section the same all along, one
+        // section extruded; c2-surf-workshop-knifehandle's Fillet 3 lofted it, the loft's caps invalid.)
+        let along = (c.end - c.start).normalize();
+        let prism = e.straight
+            || ((c.length - (c.end - c.start).length()).abs() <= c.length * 1e-9
+                && e.sup.iter().all(|s| match s {
+                    Support::Plane { .. } => true,
+                    Support::Extruded { d, .. } => d.dot(along).abs() > 1.0 - 1e-9,
+                    _ => false,
+                }));
+        if prism {
+            let d = along;
             let ball = |q: DVec3| rolling_ball(q, d, &e.sup, r, q + e.inward * r);
             let section = |q: DVec3| -> FResult<(Shape, DVec3)> {
                 let (c, t) = ball(q)?;
