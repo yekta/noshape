@@ -1178,6 +1178,20 @@ fn a_shells_section_in_bezier_pieces_shows_as_one_edge() {
     assert_eq!((t.face_count(), t.edge_count(), t.vertex_count()), (76, 179, 105));
 }
 
+/// Bool sweep seed 2294: a thin D-shaped plate shelled hollow 0.5 mm outward. Unify broke the slabs' result with its
+/// cylinder faces put on one frame, and the 53 split faces stayed; unframed it gives OCCT's 8 (8/12/8, 434.653 mm³).
+#[test]
+fn a_hollow_shell_of_a_d_shaped_plate_keeps_eight_faces() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell");
+    let s = read_brep(&dir.join("sweep-2294-input.brep")).unwrap();
+    set_working_scale(1000.0).unwrap();
+    let r = shell_solid(&s, &[], 0.0005, ShellSide::Outside, ShellMethod::Auto).expect("the shell").shape;
+    assert!(r.is_valid());
+    assert!((vol(&r) * 1e9 - 434.653).abs() < 0.01, "{}", vol(&r) * 1e9);
+    let t = r.shown_topology().unwrap();
+    assert_eq!((t.face_count(), t.edge_count(), t.vertex_count()), (8, 12, 8));
+}
+
 /// shell-hang's Shell 5 (live 1795: OK in 0.3 s, 175040.1025 mm³, 52 faces, one body).
 #[test]
 #[ignore = "T2: probe"]

@@ -12629,9 +12629,15 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
     ShapeUpgrade_UnifySameDomain usd(r, true, true, false);
     usd.SetLinearTolerance(1e-7);
     usd.SetAngularTolerance(1e-10);
+    bool unframe = false;
     try
     {
       usd.Build();
+      // (Or broke the solid: sweep seed 2294's thin D-shaped plate shelled hollow kept its 53 split faces, where
+      // unframed unify gives OCCT's 8.)
+      unframe = !framed.IsNull() && !valid_solid(single_solid(usd.Shape()));
+      if (dbg && unframe)
+        std::fprintf(stderr, "slabs: unify broke the framed cylinders: unframed\n");
     }
     catch (const Standard_Failure& e)
     {
@@ -12640,6 +12646,10 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
         throw;
       if (dbg)
         std::fprintf(stderr, "slabs: unify threw on the framed cylinders (%s): unframed\n", e.GetMessageString());
+      unframe = true;
+    }
+    if (unframe)
+    {
       framed = HHist();
       r      = unframed;
       usd.Initialize(r, true, true, false);
