@@ -1,12 +1,14 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-12 11:13) NEXT: (1) bool's gate FAILED f1b36e960c (2 Face blend docs worse: c2-variable-fillet-faceblend
- 8/8 -> 7/8, c2-surfaces-lofts-projected 35/45 -> 10/45). Cause: the rimmed-loop check's box test (and edge_box taking an arc
- as its whole circle) declined 6 of their 8 fillets (prism "another loop of a prism round's face within it"); OCCT's results
- then broke the Face blends. FIX IN core-tools (uncommitted): the loop's edges sampled (curve_point, 17 points) and tested in
- the round's section (va, t0, c, t1; chamfer va, t0, t1) swept va..vb, tol 20 margin. Verify run .vf.sh (brep tests, kernel
- blend:: tests, replays of vibex9 ~/tmp/core/fb-<doc>/fillet-* (all must take prism: no "TMPDBG prism declined") and sweep9
- dv/3275/fillet-2 (OCCT's valid 16 faces), dv/3041/chamfer-3 (chamfer failed)); log /root/core-scratch/vf.log. Then remove
- TMPDBG (blend.rs NOSHAPE_TMPDBG_PRISM x2), amend/new commit in core-tools, ask bool for a re-gate (pass the sha), land on PASS.
+RESUME HERE (12-12 11:18) NEXT: (1) bool's gate FAILED f1b36e960c (Face blend docs: c2-variable-fillet-faceblend
+ 8/8 -> 7/8, c2-surfaces-lofts-projected 35/45 -> 10/45): the rimmed-loop check declined their fillets, OCCT's results broke the
+ Face blends. core-tools (uncommitted): check now samples loop edges (curve_point, 17 pts) in the round's section (va,t0,c,t1;
+ chamfer va,t0,t1) swept va..vb, tol 20 margin. .vf.sh: brep 74 ok, kernel blend:: 74 ok, lofts-projected's 6 fillets all
+ prism again (fixed), 3275/3041 still OCCT's. STILL DECLINED: faceblend fillet-0/1 (vibex9 ~/tmp/core/fb-c2-variable-fillet-
+ faceblend/): a separate loop on cap b (face 2, Line edge 9 at (-0.05, 0.0094, 0.015)) lies inside the section (kite v
+ (-0.028,0.010) t0 (-0.035,0.022) c (-0.059,0.013) t1 (-0.038,-0.0004), z 0.01..0.015, fs [6,8], caps 7/2), yet prism's result
+ = OCCT's there. Idea to check: apply the check only to convex rounds (material removed; 3275/3041 are), or skip loops whose
+ interior is outside the body. .vf2.sh prints "TMPDBG loop hit". Then strip TMPDBG (blend.rs NOSHAPE_TMPDBG_PRISM x2,
+ prism.rs loop-hit print), commit in core-tools, ask bool to re-gate (pass the sha), land on PASS. Lead told 11:1x.
  (2) Report to lead (not sent yet): sweep9 rest = all Boolean-input differences, our blend = OCCT's blend on each input
  (/root/core-scratch/sweep9-rest.txt: 3535, 3558, 3386, 3473, 3506) -> bool; ev1212/qa: nothing new for core
  (ADDED-ARRAY-ITEM fixed 12-08 c52ccf696f, needs qa rerun; ENCLOSE s29 is psui's). bool was >200k: tell bool via lead/next.
