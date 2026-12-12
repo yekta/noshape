@@ -41,27 +41,23 @@ rest), called by the assembly's refresh_scene when its manipulator frame (ui.man
 test_view (quick presses) for the 4 assembly test windows and the test waits for triad then manip_hover. vibex9 Linux:
 part-studio feel 54/54, assembly-ui 291/291. Check Windows CI after it lands; then remove worktree psui-p0 by exact name.
 
-## RESUME HERE 12-12 02:5x (Yekta thread)
-- QUEUED 0631cee1 02:4x (worktree psui-tmpdir): UI tests remove their scratch dirs: `test_dir(name)` guard per test,
-  each UI test binary's TMPDIR/TMP/TEMP = its own root, removed at exit; fallback menu context on every OS (macOS/Windows
-  unused-fn warning). Mac: 10 UI crates green, 0 left. Remove worktree psui-tmpdir by name once landed.
-- LANDED f23bb767 01:36. Remove worktree psui-mid by name (check `git log origin/main..HEAD` empty) AFTER rt1212 ends.
-- RUNNING (bg, from psui-mid rebased on bb2fdae1f5 + my 2 commits): replay of 19 scenarios on vibex9 via slot:
-  /root/psui-scratch/uip9.sh, out /home/ngyekta/tmp/psui/rt1212 (vibex9), local log /root/psui-scratch/rt1212.log
-  (grep ": (match|step)|^score"). Names /root/psui-scratch/retake-names.txt: live2's 8 retakes (bb2fdae1f5:
-  feature-row-new-folder, folder-menu-collapse-all/-collapse-then-expand-all/-selected, folder-menu-unpack,
-  folder-rclick-menu, sec386-add-plane at z 5 (live ADDS 'Section plane 2 (Front)'), bs146-presel) + tf399-x-drag-2/4/10,
-  bo128-cross-sub/-cross-union/-sphere-sub, used22-hover-select-held, ce438-fillet-edge-repick, der46-derived-edit-source,
-  ap467-feature-then-fillet, df144-presel. Re-score each, fix what's ours, report.
-  Slot on vibex9 blocked since ~01:25 (queue 3, t2.sh 01:11). LEAD 02:5x: if still blocked, run it on vibe2 via
-  ~/bin/slot once qa's cut timing there ends (~04:30), whichever host frees first; kill the other ticket when one starts.
-- bs146-presel s3 OPEN: the click (20,-20,0) is the exact MIDPOINT of Sketch 2's line (-10..50 at y -20); live reads
-  EDGE owner null id JIB there (also s5: Sketch 3's line midpoint (20,0,20) -> EDGE JJB), SKETCH_ENTITY/Sketch 2 at
-  (5,-20,0) (live2 probe). Only bs146 has owner-null EDGEs in all live takes. Ours: SKETCH_ENTITY at both. Ask the lead
-  for a live probe of what a sketch curve's midpoint pick does (hover look, a dialog taking it, Delete) before changing.
-- NEXT: ev1212 Part Studio seeds (live2 batches 1-7 + FL + retakes tx199-font-pick, fields-exp377-face-dxf-3); names,
-  commits and the live facts to match: /root/psui-scratch/ev1212-queue.md. Replay each once on main, fix what differs,
-  report per land.
+## RESUME HERE 12-12 04:3x (Yekta thread)
+- LANDED 0631cee1 03:06 (UI tests remove their scratch dirs). vibe2: 19 GB of landed psui copies dropped.
+- rt1212 DONE on vibe2 (6/19, 556/596; outputs /root/psui-scratch/rt1212/*.json, vibe2 ~/tmp/psui/rt1212). Lead rulings:
+  1. QUEUED 056399b4 (worktree psui-rt2): tf399 x3, bo128 x3, used22 takes patched (empty active Sketch plane -> error,
+     top-level "patched" provenance note: live/psui/empty-query-1211.md + 35 ev1211 takes) -> full match; scorer skips
+     the tooltip on "already ticked: no click" steps (README Comparison, test_compare.py) -> df144-presel full match.
+  2. Curve/surface analysis… on a PLANAR face (live 12-12 sec386 + fields-exp377-face-dxf-3; <=12-10 takes: no):
+     PREPPED on branch psui-csa (worktree psui-rt2, menus.rs face menu: `!mixed || axial`), part-studio-ui Mac run in
+     flight. Land ONLY when live2 confirms (fresh doc, planar face, with/without Hide all parts); then patch older takes
+     differing only on that row (same provenance note), retake where more differs.
+  3. Folder menus (folder-menu-collapse-* x3, fl364): live lists the main menu rows while hovering Collapse/Expand;
+     lead asks live2 whether the submenu is visible; if yes the scorer accepts it (my item).
+- bs146-presel s3 OPEN: midpoint of Sketch 2's line reads EDGE owner null in live; waits on a live probe via the lead.
+- skasm uses app-core feature_settings for Text (key "sketchText"): ruling 7c20a9ab62's shared mechanism = that store.
+- NEXT: ev1212 Part Studio seeds batches 1-13 + FL + retakes: names, commits, live facts in
+  /root/psui-scratch/ev1212-queue.md. Replay each once on main (vibex9 or vibe2 slot, whichever frees first), fix what
+  differs, report per land. Also check sticky Fillet/Chamfer TYPE (ruling 7c20a9ab62).
 
 ## RESUME HERE 12-11 16:55 (Yekta thread; read narrowly; hand off at 180k)
 QUEUED (lead reports results): cfae9e7d = psui-press LATE-RELEASE-LONG-PRESS requeued as is (the urdf e2e that failed
