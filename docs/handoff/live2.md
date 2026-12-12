@@ -34,7 +34,9 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
    extrude; reorder/rename = 1 step; Escape on rename none; undo of a 2nd fillet leaves Undo+Redo both on.
    BATCH 4 (rs24/gen24.py) QUEUED 244eb23a: revolve-partial-{90,flip}, shell-{thickness-outward,hollow}, hole-counterbore
    (Hole type = {"tab":"Counterbore"}, not a dropdown), fl-delete-feature. Hollow needs a part click (Parts to hollow).
-   Account now remembers Counterbore. NEXT (told the lead): batch 5 (Plane offset, Mirror, pattern edit, Move face...).
+   Account now remembers Counterbore.
+   BATCH 5 (b25/gen25.py) QUEUED cc5d734d: plane-offset, move-face-offset, draft-angle-flip, part-{rename,hide-undo,appearance}.
+   Hide on a part IS an undo step. NEXT (told the lead): batch 6 (sketch edit + dim edit from list, Up to face, Mirror...).
 000000. QUEUE (lead 03:5x), state 04:42:
    (0) BK471-DIM-PLACE WITHDRAWN by skasm (fixed on main); units stopped; partial table live/skasm/dim-place-region-1211 + REQUESTS Done.
    (1) psui answers DONE + reported (live/psui/psui-q-1211). Seeds DONE: 41 fields-* remembered seeds committed 08a8bb6d7b, queued.
