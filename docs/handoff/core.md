@@ -1,26 +1,27 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-12 11:18) NEXT: (1) bool's gate FAILED f1b36e960c (Face blend docs: c2-variable-fillet-faceblend
- 8/8 -> 7/8, c2-surfaces-lofts-projected 35/45 -> 10/45): the rimmed-loop check declined their fillets, OCCT's results broke the
- Face blends. core-tools (uncommitted): check now samples loop edges (curve_point, 17 pts) in the round's section (va,t0,c,t1;
- chamfer va,t0,t1) swept va..vb, tol 20 margin. .vf.sh: brep 74 ok, kernel blend:: 74 ok, lofts-projected's 6 fillets all
- prism again (fixed), 3275/3041 still OCCT's. STILL DECLINED: faceblend fillet-0/1 (vibex9 ~/tmp/core/fb-c2-variable-fillet-
- faceblend/): a separate loop on cap b (face 2, Line edge 9 at (-0.05, 0.0094, 0.015)) lies inside the section (kite v
- (-0.028,0.010) t0 (-0.035,0.022) c (-0.059,0.013) t1 (-0.038,-0.0004), z 0.01..0.015, fs [6,8], caps 7/2), yet prism's result
- = OCCT's there. Idea to check: apply the check only to convex rounds (material removed; 3275/3041 are), or skip loops whose
- interior is outside the body. .vf2.sh prints "TMPDBG loop hit". Then strip TMPDBG (blend.rs NOSHAPE_TMPDBG_PRISM x2,
- prism.rs loop-hit print), commit in core-tools, ask bool to re-gate (pass the sha), land on PASS. Lead told 11:1x.
- (2) Report to lead (not sent yet): sweep9 rest = all Boolean-input differences, our blend = OCCT's blend on each input
- (/root/core-scratch/sweep9-rest.txt: 3535, 3558, 3386, 3473, 3506) -> bool; ev1212/qa: nothing new for core
- (ADDED-ARRAY-ITEM fixed 12-08 c52ccf696f, needs qa rerun; ENCLOSE s29 is psui's). bool was >200k: tell bool via lead/next.
- (3) KH F3 (core-kh3, uncommitted): lies_on extrusion fix + TMPDBG + (new) unify_edges after the run-on direct build + the F1
- jump fix (kh-jump.txt, applied). A/B over 54 fillet docs: E (fix, on_free_form gate) = B (41/54, 1061/1129); kh F3 still
- the Boolean (680 ms). F (DIRECT_ALL) 1036/1129: only knifehandle changes: F3 direct (367 ms) but Blade 6/13/9 vs live
- 6/12/8 (one extra edge+vertex; unify_edges joins nothing: not one curve's pieces), 25 later features lost. Direct-all
- declines elsewhere only in genesis (1) / impeller (2). Next: find the extra edge (describe the bd0 result), likely needs
- the Boolean path's post-steps (mark_kept_ends / merge_on_surfaces / join_edges_at) on the direct result. F1 with the jump
- fix: 82.7 s (on an already-diverged doc): keep parked until sides lie on the faces.
- LANDED 12-12: britatap F1 33ca319559; seed 1073 chamfer 3b766a22; kh F3 prism tool d1d367f2; EV1211-PS-B 8a47aee2ba.
- QUEUED: Intersect Targets dac53136 (worktree core-pat; lead told).
+RESUME HERE (12-12 12:45) NEXT: (1) gate fix 626e956261 (core-tools; amends the failed f1b36e960c): rimmed-loop check
+ now only in what the round takes/adds (kite minus the round's disc; chamfer triangle), loop edges sampled. Replays:
+ faceblend fillet-0/1 + lofts-projected's 6 ours again, 3275/3041 still OCCT's; brep 74, kernel blend:: 74, clippy clean.
+ bool queued it (unit bool-gate-coretools2, vibe2, start ~14:00, verdict ~16:15). On PASS: touch -c + land.sh from
+ core-tools, report. On FAIL: read bool's log lines, fix in core-tools, re-gate (pass the sha).
+ (2) 3473 (core-pat, b98cd57c4d, not queued yet): checked chamfer that OCCT fails from its first edge is retried from
+ up to 4 other starts, curved first (features.cpp op_chamfer catch). Test a_chamfer_is_the_same_from_any_edge
+ (tests/data/blend/sweep3473-chamfer-input.brep). kernel blend:: 74 + crash_inputs ok; the 2 failing orders now 27171.14.
+ g++-13 build: /root/core-scratch/g13.log (rerun at 12:43; first run's filter cut the result line). If it has
+ "Finished" and no error: touch -c + land.sh from core-pat (stacks on queued f67c2a2e; folds).
+ (3) KH F3 (core-kh3, uncommitted, TMPDBG): direct build's extra Blade vertex is NOT a missing post-step: unify_edges,
+ unify_same_domain and join_edges_at (turn up to 0.02) all join nothing. bd0 (vibex9 ~/tmp/core/khdump/bd0 = F3's
+ direct build; /root/core-scratch/bd.log lists its result): run-on face 5 meets blade wall face 3 in edge 11 (new, 144
+ poles) + edge 9 (0.2 mm, the old face-3 edge's curve) with a kink at V* (-217.5675,-1.9395,40.7897) mm, not an input
+ vertex. +y side: one edge 6 straight to the corner. So the -y run-on tool's side on face 3 ends 0.2 mm off the corner
+ (tool geometry, side-matching). Next: compare the tools' -y and +y side curves at that end (bd0 tools = children 1..).
+ Code there now: join_edges_at after the direct build (harmless, keep or drop), F1 jump fix, lies_on extrusion fix.
+ Strip TMPDBG (blend_direct.cpp dbg print, blend_section DIRECT_ALL/DUMP, crash_inputs.rs EDGES/JOIN) before any commit.
+ DONE 12-12 since 11:18: un559 already matches live (fully-under profile builds; partial refuses): ticket closed, test
+ note fixed, f67c2a2e queued. Intersect landed 7b8d936ead. 3535: live2's probe (seed cp3535-bar-overhang-fillet-at-wall,
+ b1032c1c): rounds RUN ON past the wall, notch the block top = ours' Boolean input's result; OCCT-Boolean input (a face
+ split at the wall) stops them with caps: only with NOSHAPE_BOOL_RUST=0, not ours. 3386/3506 closed (ours ok, OCCT
+ fails). 3558 bool's.
  LATER: UE470 s151 edge names (qa: Hole item live "Edge of Extrude 2" vs ours "Extrude 1"; qa-scratch/suites/uipv-ue470s121-1211{a,b}),
  release timings kh F1/F3 + britatap F1, quintic Coons time-box, singularities after Loft 3.
  OLDER OPEN ITEMS (fill, loft-t2p, pipe probes, bridging gap, composite, waiting): archive/core.md, "Moved from the handoff 12-11 18:25".
