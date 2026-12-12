@@ -51,7 +51,12 @@ part-studio feel 54/54, assembly-ui 291/291. Check Windows CI after it lands; th
   - live draws the z10 fill at the z20 top face (unexplained); ours is drawn at the real cut.
 - **Section retakes:** the three old Include-tab seeds were retaken by live2 (a64923e6).
 - **ev1212 part c:** still running on vibex9 (remote pid 3919971, ~/tmp/psui/ev-c/run.log). Local wait task writes /root/psui-scratch/ev-c-result.txt.
-- **Next:** replay the 20 Section retakes plus the 3 from a64923e6 once 583df3ef, a64923e6 and 3b866a32 are on main. Then part d.
+- **Next, after scoring part c:** the Export DXF dialog. From the lead 14:20, per qa's fields-exp377-face-dxf-3 and a live2 probe.
+  - (a) At open, live focuses the dialog itself (no text field); ours focuses the File name input.
+  - (b) Live's field labels resolve for File name, Format, Options, Units and Version, and the File name label includes the link text "View export rules". From s7 our driver finds none of them ("not shown").
+  - (c) With focus on the Version select, Escape leaves live's dialog open; ours closes it.
+  - Fix all three, with GPUI tests. The code is in part-studio-ui flat_export.rs `open_cad_export`. My a0731652 test asserts File name is focused at open, so change it to match (a).
+- **Then:** replay the 20 Section retakes plus the 3 from a64923e6 once 583df3ef, a64923e6 and 3b866a32 are on main. Then part d.
 
 ## UPDATE 12-12 13:53
 
