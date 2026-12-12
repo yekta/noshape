@@ -41,16 +41,19 @@ rest), called by the assembly's refresh_scene when its manipulator frame (ui.man
 test_view (quick presses) for the 4 assembly test windows and the test waits for triad then manip_hover. vibex9 Linux:
 part-studio feel 54/54, assembly-ui 291/291. Check Windows CI after it lands; then remove worktree psui-p0 by exact name.
 
-## RESUME HERE 12-12 07:40 (Yekta thread)
-- LANDED 32224ffb (planar-face CSA, folder scorer rule, Bold/Italic). Worktree psui-rt2 removed.
-- QUEUED cdfb6777 (worktree psui-facts): GPUI tests for live2's ev1212 facts (list_feel_tests
-  every_visibility_change_is_its_own_undo_step, a_part_rows_copy_here_and_delete_open_their_features; fields matrix
-  Tab row). Mac green. Every relayed fact (New->Add, visibility undo, Delete part 1, two-step Enter, expressions,
-  sticky Plane type/Thin, Isolate, Copy here = Transform 1) already matched; no code change. Remove psui-facts once landed.
-- QUEUED on top (same worktree, folds cdfb6777): Boolean Keep tools sticky (live2 batch 22): test extended (✓ keeps,
-  Escape doesn't) + app-core feature_settings read() round-trip test. Ours already remembered it; no behaviour change.
-- ev1212 part d = batch 22 seeds (/root/psui-scratch/ev-d.txt); batch 23 seeds (60e72812) join once on main.
-- ev1212 part a requeued (timeout 7000) still in vibex9's slot queue at 07:39; b, c after it (see below).
+## RESUME HERE 12-12 08:45 (Yekta thread)
+- Worktree psui-facts (Mac target warm there; stack folds by its name). LANDED 32224ffb, 38eb10f9 (Keep tools sticky
+  tests), b5e0ce4f (facts tests). QUEUED af0ef714 (Plane Point normal / Line angle: midpoint click = Edge point, GPU
+  test feel_tests a_planes_click_at_an_edge_midpoint_takes_the_edge_point) and f440693c (2 commits: Ctrl+Z on a
+  dialog button steps the dialog, only Focus::Box swallows it, fields row "Tab, then Ctrl+Z"; 11 ev1212 scenarios
+  get "remembered" seeds: fillet 3/4 mm, chamfer 2 mm, extrude THIN). Mac part-studio-ui 1166/1166.
+- ev1212 part a DONE 28/44 (vibex9 ~/tmp/psui/ev-a/run.log). Routed: bool-subtract-targets-then-intersect (model-core
+  boolean() uses hidden Targets for INTERSECTION) to core via lead; extrude-new-part / remove-through-all circle
+  centre to live2. fl-rename-escape-undo: ours no recording (no panic): rerun alone with NOSHAPE_UIP_LOGS=1.
+  Recheck after f440693c lands: the 11 seeded + extrude-edit-undo-in-dialog + fl-rename-escape-undo.
+- Part b (ev-b.txt) queued on vibex9 (log /root/psui-scratch/ev-b.log; results ~/tmp/psui/ev-b/run.log even if the
+  local timeout fires: a local timeout leaves the remote run going). Then c, then d (ev-d.txt: batches 22-23; add
+  24-26 once on main). Notes: /root/psui-scratch/ev1212-queue.md.
 
 ## (older) 12-12 05:2x
 - LANDED 0631cee1 (UI test scratch dirs); 056399b4 landed as 2e5487218e (7 takes patched: empty active Sketch plane ->
