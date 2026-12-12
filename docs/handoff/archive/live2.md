@@ -53,3 +53,27 @@
       preview; the empty click / Enter don't apply in n view; the sketch ✓ does; Part Studio undo removes the new sketch.
       Re-editing a sketch changes the view (zoom), so handle px from a fresh sketch don't hold there.
    NEXT: more sketch seeds; new REQUESTS as they come.
+
+## moved from live2.md 12-12 02:0x
+000. lead 22:5x TASKS DONE 23:01:
+   1. Sketch patterns LANDED 769b4af13e: ev1211-sketch-{linear,circular}-pattern-count-undo-redo + spline end-point drag.
+      The gesture: select, tool, then double-click a canvas label, type, Enter (still a preview); a click on empty canvas
+      (px 700,250) commits. Linear: labels dir-1 count (1256,595), spacing (1130,558), dir-2 count (1149,396). Default 3 x 25 mm
+      along x; 5 = 5 circles + a construction line, 5 constraints. Circular: count label (1196,511), default 3 about the origin;
+      6 = 6 circles + a construction centre point. sc194: a click on the seed selects only the seed; an instance click adds
+      that instance alone. Escape didn't clear the sketch selection there. Gens l24/sk6/gen10.py, probes l24/pat2.
+   2. skasm REQUESTS all Done: SKETCH-HOVER-STATE-GAPS -> live/skasm/sketch-hover-state-gaps-1211 (kit l24/hg, normal view
+      needed: in iso the VERTICAL tile ate the (46,20)/(50,10) clicks); DIM-LABEL-BOX-ISO -> dim-label-box-iso-1211 (pixel
+      hover scans l24/dl); LINE-THROUGH-ORIGIN -> line-through-origin-1211 (live draws it 3/3); TX466 retaken, queued.
+   3. Spline through-point drag still unexplained (not retried this round). NEXT: more sketch seeds; new REQUESTS as they come.
+0. lead 20:3x TILE TASK DONE 20:45: 13 seeds ev1211-tile-* queued 3a85debc (gen l24/tile/gen4.py+gen5.py, live.py = about texts);
+   table live/skasm/everyday-sketch-1211/tile-1211.md. Pick box = drawn 20x19 tile + 5 px each side; tile beats line/point
+   under it with no tool, Trim, Offset (click selects it, no trim/offset), Line (lights, click starts nothing); tile drag
+   moves it (no undo step); entity drag hides tiles while held, view rotate does not. skasm was >200k: routed via lead.
+
+000. lead 19:4x TASK DONE 19:48: (1) 30 orphan Chromes stopped by exact pid (lane browsers kept: prof2 2483700 = 127.0.0.1:9342,
+   prof4 2483705 = :9344; their tabs = .tab2/.tab4). (2) "axis band" DISPROVED: no band (live/skasm/everyday-sketch-1211/band-1211.md);
+   dead spots are constraint tiles (~20 px) over a line in sketch edit only; numbers sent to skasm. (3) 6 Boolean/solid seeds
+   ev1211-{bool-union,bool-subtract-keep,bool-intersect,split-part-by-plane,shell-two-faces,extrude-remove-up-to-next}-undo-redo
+   queued bcec7a32 (gen /root/live2-scratch/l24/bool/gen3.py; shots live/bool/everyday-bool-1211); qa + bool told.
+

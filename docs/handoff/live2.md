@@ -20,48 +20,19 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
       (probes l24/lt); TX199: the Font list is in-page and covers s21's point; an OS (xdotool, :122, page y +87) click
       picks a font, a runner CDP click passes under it (runner artefact). No open → live2 REQUESTS at 01:09.
    NEXT: more everyday seeds unless the lead redirects.
-000000. lead 01:0x IN FLIGHT (state 01:47): 1) CDP-UNDER-LIST audit, 2) Part Studio seeds w/ undo/redo, batches of ~6.
-   AUDIT facts: only Chrome's NATIVE <select> list passes under CDP clicks (DOM menus/dropdowns/type-ahead are hit-tested
-   like OS clicks). Probe zprobe-cu-export-version (l24/cu): Version list = page x 672-1229 y 308-587; a real OS click
-   OUTSIDE an open native list only closes it (swallowed: Format not opened, Version keeps focus); a CDP click reaches
-   the page. Escape/keys after: same end state. Drawing selects are never opened (marked + selectOption), fine.
-   Affected seeds (no-pick native opens + a later click): tx199-font-pick s21 (covered: OS click picks Bebas Neue),
-   fields-exp377-face-dxf-3 s11 (OS click only closed Format list; values same as old take). Others only Escape/keys:
-   tx199-font-list, material-library-dropdown, ma512-library-dropdown, drw-export-formats (s8 selectOption, s14 Cancel),
-   docs-adv-*-list, prefs-units-frequency, fields-imp377-stl-inch-5, drw-create-drawing-custom-lists (Arrow+Enter).
-   run.mjs PATCHED (backup uip/run.mjs.bak-native): a CDP click on a select / no-pick dropdown sets __L2NATIVE; the next
-   click/dblclick/rclick goes through xdotool on $XD (via "OS click ..."); type/Escape/Enter/Tab clear it.
-   TODO: retake out rt/out/fields-exp377-face-dxf-3 OK (land it); tx199-font-pick: Font remembered is no longer
-   "Open Sans" (s18 target not found) -> unit l24-cu3 (after fl23a, L2) runs zprobe-font-reset ({"dropdown":"Font",
-   "pick":"Open Sans"}, caret.js reads) then tx199-font-pick. Then write live/REQUESTS.md "CDP-UNDER-LIST" (list above
-   + facts), land both retakes (cu/put.py <live.json> copies sc+out), tell psui/skasm/qa which changed.
-   SEEDS: Extrude batch (l24/ex21/gen21.py, 6 ev1212-extrude-*) QUEUED (land.sh 01:4x, branch live2-cov) - report it
-   to lead + qa + psui. Fillet/Chamfer (l24/fc22/gen22.py, 6): fillet ones ok; chamfer runs had remembered type "Two
-   distances" -> zprobe-chamfer-reset + chamfer-tangent rerun on L4 (fc22/listR); chamfer-add-remove-edge-x on L2 (check
-   it read "Distance"; rerun if failed). Feature list (l24/fl23/gen23.py, 6 ev1212-fl-*) running (fl23a L2; fl23b done).
-   Analyse: python3 l24/ex21/an.py <names>; pixels: l24/ex21/px.py <name> <shotA> <shotB>...
-000. lead 22:5x TASKS DONE 23:01:
-   1. Sketch patterns LANDED 769b4af13e: ev1211-sketch-{linear,circular}-pattern-count-undo-redo + spline end-point drag.
-      The gesture: select, tool, then double-click a canvas label, type, Enter (still a preview); a click on empty canvas
-      (px 700,250) commits. Linear: labels dir-1 count (1256,595), spacing (1130,558), dir-2 count (1149,396). Default 3 x 25 mm
-      along x; 5 = 5 circles + a construction line, 5 constraints. Circular: count label (1196,511), default 3 about the origin;
-      6 = 6 circles + a construction centre point. sc194: a click on the seed selects only the seed; an instance click adds
-      that instance alone. Escape didn't clear the sketch selection there. Gens l24/sk6/gen10.py, probes l24/pat2.
-   2. skasm REQUESTS all Done: SKETCH-HOVER-STATE-GAPS -> live/skasm/sketch-hover-state-gaps-1211 (kit l24/hg, normal view
-      needed: in iso the VERTICAL tile ate the (46,20)/(50,10) clicks); DIM-LABEL-BOX-ISO -> dim-label-box-iso-1211 (pixel
-      hover scans l24/dl); LINE-THROUGH-ORIGIN -> line-through-origin-1211 (live draws it 3/3); TX466 retaken, queued.
-   3. Spline through-point drag still unexplained (not retried this round). NEXT: more sketch seeds; new REQUESTS as they come.
-0. lead 20:3x TILE TASK DONE 20:45: 13 seeds ev1211-tile-* queued 3a85debc (gen l24/tile/gen4.py+gen5.py, live.py = about texts);
-   table live/skasm/everyday-sketch-1211/tile-1211.md. Pick box = drawn 20x19 tile + 5 px each side; tile beats line/point
-   under it with no tool, Trim, Offset (click selects it, no trim/offset), Line (lights, click starts nothing); tile drag
-   moves it (no undo step); entity drag hides tiles while held, view rotate does not. skasm was >200k: routed via lead.
-
-000. lead 19:4x TASK DONE 19:48: (1) 30 orphan Chromes stopped by exact pid (lane browsers kept: prof2 2483700 = 127.0.0.1:9342,
-   prof4 2483705 = :9344; their tabs = .tab2/.tab4). (2) "axis band" DISPROVED: no band (live/skasm/everyday-sketch-1211/band-1211.md);
-   dead spots are constraint tiles (~20 px) over a line in sketch edit only; numbers sent to skasm. (3) 6 Boolean/solid seeds
-   ev1211-{bool-union,bool-subtract-keep,bool-intersect,split-part-by-plane,shell-two-faces,extrude-remove-up-to-next}-undo-redo
-   queued bcec7a32 (gen /root/live2-scratch/l24/bool/gen3.py; shots live/bool/everyday-bool-1211); qa + bool told.
-
+000000. lead 01:0x TASK DONE (state 02:0x): CDP-UNDER-LIST audit + 3 Part Studio batches. All reported (lead, psui, skasm, qa).
+   AUDIT (live/REQUESTS.md "CDP-UNDER-LIST"): only Chrome's NATIVE <select> list passes under CDP clicks; a real click
+   outside it only closes it (swallowed). Retaken + QUEUED with batch 3: tx199-font-pick (s21 real click picks Bebas Neue,
+   'NOSHAPE' in Bebas Neue), fields-exp377-face-dxf-3 (s11 only closes the list, unchanged). 11 other native opens only
+   key afterwards: unchanged. run.mjs PATCHED (backup uip/run.mjs.bak-native): after a no-pick native open the next
+   click/dblclick/rclick is an xdotool click on $XD (via "OS click ..."); type/Escape/Enter/Tab clear it.
+   Account remembers Font, Fillet radius, Chamfer type: resets rt/sc/zprobe-font-reset (Open Sans, rerun 02:0x unit
+   l24-cu4) and zprobe-chamfer-reset (Equal distance). Seeds should state their values.
+   SEEDS (ev1212-*, all redo checked by l24/ex21/px.py): Extrude 6 (ex21/gen21.py) 4f2a64c466; Fillet/Chamfer 6
+   (fc22/gen22.py) 08bae94f; feature list 6 (fl23/gen23.py) + the 2 retakes queued 02:0x on top (one land job).
+   Live facts: each rollback-bar drag is an undo step; suppress+unsuppress = 2 steps; suppressing a sketch errors its
+   extrude; reorder/rename = 1 step; Escape on rename none; undo of a 2nd fillet leaves Undo+Redo both on.
+   NEXT (told the lead): Revolve, Shell, Hole dialog seeds with undo/redo unless redirected.
 000000. QUEUE (lead 03:5x), state 04:42:
    (0) BK471-DIM-PLACE WITHDRAWN by skasm (fixed on main); units stopped; partial table live/skasm/dim-place-region-1211 + REQUESTS Done.
    (1) psui answers DONE + reported (live/psui/psui-q-1211). Seeds DONE: 41 fields-* remembered seeds committed 08a8bb6d7b, queued.
