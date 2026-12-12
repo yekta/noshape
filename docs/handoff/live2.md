@@ -13,7 +13,7 @@ these 34 were tilted (offset 8.66 mm) and get retaken, one retake batch per new 
   un559 small/small-add/small-offset now commit ok (Up to next across the gap works with the profile fully under the disc);
   docs/parity/extrude-up-to-next-gap-depth-live-1209.json corrected in da89dfb9. No artefacts left once these land.
 
-## NEXT (state 11:44 UTC 12-12; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
+## NEXT (state 12:17 UTC 12-12; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
 00000. lead 00:1x constraints + Boolean flows + psui retakes DONE (gens l24/sk19/gen19.py,gen19b.py, l24/bo20/gen20.py):
    B1-B3 of the sketch seeds + constraints e3753c528f + Booleans b95cae3205 LANDED. QUEUED b54f3ada: ev1212-collinear +
       psui retakes folder-menu-{unpack,collapse-all,collapse-then-expand-all,-selected}, folder-rclick-menu,
@@ -100,7 +100,10 @@ these 34 were tilted (offset 8.66 mm) and get retaken, one retake batch per new 
    + ex538 x13 / fields-ex538 x3 retaken: 14 SAME; thin + thin-repick now commit ok (notes reworded). gen l24/b54/gen54.py.
    Batch 30 QUEUED da89dfb9 (gen l24/b55/gen55.py): fillet-boss-top-edge, chamfer-pocket-circle-rim, shell-boss-top-face,
    extrude-edit-remove-to-add ('no geometry change' msg), extrude-edit-add-second-region, bool-subtract-recess. Redo 0 px all.
-   Picking a region on a part turns New into Add: click the New tab AFTER the region. NEXT: batch 31+ (~6 everyday seeds).
+   Picking a region on a part turns New into Add: click the New tab AFTER the region.
+   Batch 31 QUEUED b1032c1c (gen l24/b56/gen56.py): fillet-pocket-floor-edge, chamfer-boss-base-edge, extrude-edit-pocket-through-all,
+   extrude-remove-hole-in-boss, boss-fillet-undo-twice-redo-twice, bool-intersect-keep-tools (3 parts) + core probe cp3535 (b56/gen3535.py,
+   js step b56/js/faces.js = bodydetails dump; answered core: r4.7 rounds run on past the wall). NEXT: batch 32+ (~6 everyday seeds).
 000000. QUEUE (lead 03:5x), state 04:42:
    (0) BK471-DIM-PLACE WITHDRAWN by skasm (fixed on main); units stopped; partial table live/skasm/dim-place-region-1211 + REQUESTS Done.
    (1) psui answers DONE + reported (live/psui/psui-q-1211). Seeds DONE: 41 fields-* remembered seeds committed 08a8bb6d7b, queued.
