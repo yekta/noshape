@@ -1,0 +1,40 @@
+{
+ "name": "ev1212-fl-menu-fillet-row-items",
+ "about": "spline-parts (Sketch 1, Extrude 1, Fillet 1, Fillet 2, Sketch 2, Extrude 2, Sketch 3, Extrude 3): right-click the Fillet 1 row (the menu's items); Escape. Live: the right-click menu on the Fillet 1 row lists, in order: Rename, Edit\u2026, Add selection to folder\u2026, Suppress, Dynamic suppression, Add comment, Zoom to selection, Show dependencies\u2026, Roll to here, Add appearance to feature\u2026, Delete.",
+ "area": "psui",
+ "start": "spline-parts",
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Fillet 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b60/js/menu2.js"
+  },
+  {
+   "do": "shot",
+   "name": "menu"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "menu-closed"
+  }
+ ]
+}

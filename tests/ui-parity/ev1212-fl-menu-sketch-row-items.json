@@ -1,0 +1,40 @@
+{
+ "name": "ev1212-fl-menu-sketch-row-items",
+ "about": "overlap (Sketch 1, Extrude 1 = Part 1 40 x 30 x 10; Sketch 2, Extrude 2 = Part 2 20 x 10 x 15 over x 30..50, y 10..20): right-click the Sketch 2 row (the menu's items); Escape. Live: the right-click menu on the Sketch 2 row lists, in order: Rename, Edit\u2026, Copy sketch, Show dimensions, Add selection to folder\u2026, Show, Show all sketches, Create Drawing of Sketch 2\u2026, Export as DXF/DWG\u2026, Section view\u2026, Suppress, Dynamic suppression, Add comment, Zoom to selection, View normal to, Show dependencies\u2026, Roll to here, Edit sketch appearance\u2026, Delete.",
+ "area": "psui",
+ "start": "overlap",
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Sketch 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b60/js/menu2.js"
+  },
+  {
+   "do": "shot",
+   "name": "menu"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "menu-closed"
+  }
+ ]
+}
