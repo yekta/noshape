@@ -90,6 +90,9 @@ impl PartStudioView {
             f["kind"] = "search-tools".into();
             f["label"] = Value::Null;
             f
+        } else if crate::section_dialog::select_focused(self.ui.section_dialog.as_ref().and_then(|sd| sd.select.as_ref()), window, cx) {
+            // The Section view's Selection type select, open or after a pick (live sec386-include s10: its empty focusser input).
+            json!({ "kind": "field", "label": null, "text": "", "selection": [0, 0], "all": false })
         } else if let Some(sd) = self.ui.section_dialog.as_ref().filter(|sd| !sd.keyboard_left) {
             // The Section view panel's active field (live reads it as the focused control).
             json!({ "kind": "field", "label": if sd.items_active { if sd.include { "Items to include" } else { "Items to exclude" } } else { "Section planes" }, "text": null, "selection": null, "all": false })

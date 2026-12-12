@@ -55,8 +55,12 @@ pub fn encode(planes: &[SectionPlane]) -> Vec<[f64; 4]> {
 
 /// The open Section view dialog.
 pub struct SectionDialog {
-    /// Include tab: only the listed parts are cut (Exclude: they aren't).
+    /// Include picked in Selection type: only the listed parts are cut (Exclude: they aren't).
     pub include: bool,
+    /// The Intersection tab (else Standard).
+    pub intersection: bool,
+    /// The Selection type select (made on the first render).
+    pub select: Option<Entity<crate::os_select::OsSelect>>,
     /// Parts listed in "Items to exclude/include".
     pub items: Vec<BodyId>,
     /// The "Items" field takes picks (else "Section planes").
@@ -187,7 +191,7 @@ impl PartStudioView {
         }
         let (include, items) = self.ui.section_parts.clone().unwrap_or((false, Vec::new()));
         let active = self.ui.section.len().saturating_sub(1);
-        self.ui.section_dialog = Some(SectionDialog { include, items, items_active: false, keyboard_left: false, active, picked, saved, popup: None, popup_plane: None });
+        self.ui.section_dialog = Some(SectionDialog { include, intersection: false, select: None, items, items_active: false, keyboard_left: false, active, picked, saved, popup: None, popup_plane: None });
         self.apply_section(window, cx);
     }
 
@@ -478,14 +482,19 @@ impl PartStudioView {
     pub(super) fn section_dialog_state(&self) -> Option<serde_json::Value> {
         let d = self.ui.section_dialog.as_ref()?;
         let items: Vec<String> = d.items.iter().map(|b| self.display.body(b).map(|x| x.name.clone()).unwrap_or_else(|| "Part".into())).collect();
-        Some(crate::section_dialog::state(&crate::section_dialog::Props { include: d.include, items_active: d.items_active, planes: self.section_chips(), active: d.active, items, popup: None }))
+        Some(crate::section_dialog::state(&crate::section_dialog::Props { include: d.include, intersection: d.intersection, select: None, items_active: d.items_active, planes: self.section_chips(), active: d.active, items, popup: None }))
     }
 
     pub(super) fn render_section_panel(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let view = cx.entity();
+        let d = self.ui.section_dialog.as_mut()?;
+        let select = d.select.get_or_insert_with(|| crate::section_dialog::selection_select(&view, Self::on_section_action, cx)).clone();
+        let include = d.include;
+        select.update(cx, |s, _| s.set_items(vec![("exclude".into(), "Exclude".into()), ("include".into(), "Include".into())], if include { "include" } else { "exclude" }));
         let d = self.ui.section_dialog.as_ref()?;
         let planes = self.section_chips();
         let items = d.items.iter().map(|b| self.display.body(b).map(|x| x.name.clone()).unwrap_or_else(|| "Part".into())).collect();
-        let props = crate::section_dialog::Props { include: d.include, items_active: d.items_active, planes, active: d.active, items, popup: d.popup };
+        let props = crate::section_dialog::Props { include: d.include, intersection: d.intersection, select: Some(select), items_active: d.items_active, planes, active: d.active, items, popup: d.popup };
         Some(crate::section_dialog::render(props, "ps-section", &cx.entity(), Self::on_section_action, cx))
     }
 
@@ -501,12 +510,20 @@ impl PartStudioView {
             Action::Cancel => self.end_section_dialog(false, w, cx),
             Action::Include(include) => {
                 if let Some(d) = &mut self.ui.section_dialog {
-                    // A tab takes no keyboard focus (live section-view-include-tab: none focused after).
+                    // The select keeps the keyboard (live sec386-include s10), the fields don't.
                     d.keyboard_left = true;
                     d.include = include;
                     if !d.items.is_empty() {
                         self.ui.section_parts = Some((include, d.items.clone()));
                     }
+                }
+                self.apply_section(w, cx);
+            }
+            Action::Intersection(on) => {
+                if let Some(d) = &mut self.ui.section_dialog {
+                    // A tab takes no keyboard focus (live section-view-include-tab: none focused after).
+                    d.keyboard_left = true;
+                    d.intersection = on;
                 }
                 self.apply_section(w, cx);
             }

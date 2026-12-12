@@ -209,6 +209,10 @@ pub struct AsmSectionDialog {
     /// The "Select default plane" popup and the plane it added.
     pub popup: Option<crate::section_dialog::PlanePopup>,
     pub popup_plane: Option<usize>,
+    /// The Intersection tab (else Standard).
+    pub intersection: bool,
+    /// The Selection type select (made on the first render).
+    pub select: Option<Entity<crate::os_select::OsSelect>>,
 }
 
 /// Most section planes the renderer cuts with.
@@ -5679,7 +5683,7 @@ impl AssemblyView {
             self.message = Some((false, SELECT_SECTION_PLANE.into()));
         }
         let active = planes.len().saturating_sub(1);
-        self.ui.section = Some(AsmSection { planes, include: false, items: Vec::new(), dialog: Some(AsmSectionDialog { items_active: false, active, chosen: true, saved, popup: None, popup_plane: None }) });
+        self.ui.section = Some(AsmSection { planes, include: false, items: Vec::new(), dialog: Some(AsmSectionDialog { items_active: false, active, chosen: true, saved, popup: None, popup_plane: None, intersection: false, select: None }) });
         self.rebuild_scene(false, cx);
         cx.notify();
     }
@@ -5689,7 +5693,7 @@ impl AssemblyView {
     /// not restore it, even with nothing changed).
     pub fn edit_section(&mut self, cx: &mut Context<Self>) {
         let Some(s) = self.ui.section.as_mut().filter(|s| s.dialog.is_none() && !s.planes.is_empty()) else { return };
-        s.dialog = Some(AsmSectionDialog { items_active: false, active: s.planes.len() - 1, chosen: false, saved: None, popup: None, popup_plane: None });
+        s.dialog = Some(AsmSectionDialog { items_active: false, active: s.planes.len() - 1, chosen: false, saved: None, popup: None, popup_plane: None, intersection: false, select: None });
         self.rebuild_scene(false, cx);
         cx.notify();
     }
@@ -6109,12 +6113,17 @@ impl AssemblyView {
         let d = s.dialog.as_ref()?;
         let asm = self.assembly(cx);
         let items = s.items.iter().map(|id| asm.and_then(|a| a.instance(*id).map(|i| i.name.clone())).unwrap_or_default()).collect();
-        Some(crate::section_dialog::Props { include: s.include, items_active: d.items_active, planes: s.planes.iter().map(|p| (p.number, p.direction_name().to_string())).collect(), active: if d.chosen { d.active } else { usize::MAX }, items, popup: d.popup })
+        Some(crate::section_dialog::Props { include: s.include, intersection: d.intersection, select: d.select.clone(), items_active: d.items_active, planes: s.planes.iter().map(|p| (p.number, p.direction_name().to_string())).collect(), active: if d.chosen { d.active } else { usize::MAX }, items, popup: d.popup })
     }
 
     pub(super) fn render_section(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let view = cx.entity();
+        let s = self.ui.section.as_mut()?;
+        let include = s.include;
+        let select = s.dialog.as_mut()?.select.get_or_insert_with(|| crate::section_dialog::selection_select(&view, Self::on_section_action, cx)).clone();
+        select.update(cx, |s, _| s.set_items(vec![("exclude".into(), "Exclude".into()), ("include".into(), "Include".into())], if include { "include" } else { "exclude" }));
         let props = self.section_props(cx)?;
-        Some(crate::section_dialog::render(props, "asm-section", &cx.entity(), Self::on_section_action, cx))
+        Some(crate::section_dialog::render(props, "asm-section", &view, Self::on_section_action, cx))
     }
 
     fn on_section_action(&mut self, a: crate::section_dialog::Action, w: &mut Window, cx: &mut Context<Self>) {
@@ -6125,6 +6134,11 @@ impl AssemblyView {
         let Some(s) = &mut self.ui.section else { return };
         match a {
             Action::Include(include) => s.include = include,
+            Action::Intersection(on) => {
+                if let Some(d) = &mut s.dialog {
+                    d.intersection = on;
+                }
+            }
             Action::ItemsActive(items) => {
                 if let Some(d) = &mut s.dialog {
                     d.items_active = items;

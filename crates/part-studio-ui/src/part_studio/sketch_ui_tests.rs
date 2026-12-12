@@ -4402,6 +4402,45 @@ fn the_section_plane_prompt_stays_until_the_next_click(cx: &mut TestAppContext) 
     cx.update(|cx| assert_eq!(view.read(cx).message, None, "gone by itself"));
 }
 
+/// Live sv1212 (12-12): the Section view's tabs are Standard | Intersection and Exclude | Include is an unlabelled select
+/// between the fields; a pick of Include there (live sec386-include s10) renames the Items field and leaves the
+/// keyboard on the select.
+#[gpui::test]
+fn the_section_views_selection_type_select_picks_include(cx: &mut TestAppContext) {
+    let (window, view) = part_studio(cx, "section-select");
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.selection.clear();
+            v.open_section_dialog(w, cx);
+            assert!(v.section_pick(&Reference::Plane(DatumPlane::Front), w, cx));
+        })
+    })
+    .unwrap();
+    cx.run_until_parked();
+    let state = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).section_dialog_state().unwrap());
+    let st = state(cx);
+    assert_eq!(st["tabs"], serde_json::json!([{ "label": "Standard", "selected": true }, { "label": "Intersection", "selected": false }]));
+    assert_eq!(st["fields"][1], serde_json::json!({ "label": null, "kind": "enum", "text": "Exclude", "state": "ok" }));
+    assert_eq!(st["fields"][2]["label"], "Items to exclude");
+    let select = cx.update(|cx| view.read(cx).ui.section_dialog.as_ref().and_then(|d| d.select.clone())).expect("the select is drawn");
+    cx.update_window(window, |_, w, cx| {
+        select.update(cx, |s, cx| {
+            let f = s.focus_handle(cx);
+            w.focus(&f, cx);
+            s.pick_item("include", w, cx);
+        })
+    })
+    .unwrap();
+    cx.run_until_parked();
+    let st = state(cx);
+    assert_eq!(st["fields"][1]["text"], "Include");
+    assert_eq!(st["fields"][2]["label"], "Items to include");
+    cx.update_window(window, |_, w, cx| assert!(crate::section_dialog::select_focused(Some(&select), w, cx), "the select keeps the keyboard")).unwrap();
+    // The Intersection tab.
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.on_section_action(crate::section_dialog::Action::Intersection(true), w, cx))).unwrap();
+    assert_eq!(state(cx)["tabs"][1]["selected"], true);
+}
+
 /// Live mistake-section-view-pick-edge: Section planes asking, a click exactly on the block's front top edge takes the top
 /// face beside it ("Section plane 1 (Top)"), not the front face below the edge.
 #[gpui::test]

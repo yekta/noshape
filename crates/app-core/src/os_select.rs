@@ -66,6 +66,9 @@ struct KeysBound;
 
 impl Global for KeysBound {}
 
+/// [`OsSelect::set_on_pick`]'s handler.
+type OnPick = Rc<dyn Fn(&SharedString, &mut Window, &mut App)>;
+
 pub enum OsSelectEvent {
     Picked(SharedString),
 }
@@ -107,6 +110,8 @@ pub struct OsSelect {
     scroll: ScrollHandle,
     /// A hovered field draws its underline blue (a dialog parameter's select).
     hover_underline: bool,
+    /// Runs after each pick with the window (a host whose handler needs it: the Section view's Selection type).
+    on_pick: Option<OnPick>,
     _subs: Vec<Subscription>,
 }
 
@@ -120,13 +125,18 @@ impl OsSelect {
     }
 
     pub fn new(id: impl Into<SharedString>) -> Self {
-        Self { id: id.into(), items: Vec::new(), pictures: Default::default(), translated: false, current: SharedString::default(), missing: None, height: FIELD_H, search: None, query: String::new(), highlight: 0, return_focus: None, focus: None, bounds: Default::default(), list_bounds: Default::default(), list_overflow: Default::default(), scroll: ScrollHandle::new(), hover_underline: true, _subs: Vec::new() }
+        Self { id: id.into(), items: Vec::new(), pictures: Default::default(), translated: false, current: SharedString::default(), missing: None, height: FIELD_H, search: None, query: String::new(), highlight: 0, return_focus: None, focus: None, bounds: Default::default(), list_bounds: Default::default(), list_overflow: Default::default(), scroll: ScrollHandle::new(), hover_underline: true, on_pick: None, _subs: Vec::new() }
     }
 
     /// Hovering changes nothing (the Insert dialog's configuration selects,
     /// live workflows-1123 07 s20); a dialog parameter's select underlines blue.
     pub fn set_hover_underline(&mut self, on: bool) {
         self.hover_underline = on;
+    }
+
+    /// `f` runs after each pick, with the window.
+    pub fn set_on_pick(&mut self, f: impl Fn(&SharedString, &mut Window, &mut App) + 'static) {
+        self.on_pick = Some(Rc::new(f));
     }
 
     /// A shorter field (Hole's lookup rows are 22 px).
@@ -241,10 +251,21 @@ impl OsSelect {
         cx.notify();
     }
 
+    /// Pick the item `id` as a click on its row does.
+    pub fn pick_item(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(i) = self.items.iter().position(|(k, _)| k.as_ref() == id) {
+            self.pick(i, window, cx);
+        }
+    }
+
     fn pick(&mut self, index: usize, window: &mut Window, cx: &mut Context<Self>) {
         let Some((id, _)) = self.items.get(index).cloned() else { return };
         self.close(window, cx);
         self.current = id.clone();
+        if let Some(f) = self.on_pick.clone() {
+            let id = id.clone();
+            cx.defer_in(window, move |_, window, cx| f(&id, window, cx));
+        }
         cx.emit(OsSelectEvent::Picked(id));
     }
 
