@@ -615,6 +615,39 @@ fn rust_chamfer_of_an_open_pockets_rim_is_occts() {
     assert!(d.is_empty(), "{}", d.join(", "));
 }
 
+/// noshape's own round and chamfer of a block's edge with a boss standing on its cap or its face, the boss's rim
+/// inside what the blend takes (bool sweep seeds 3275 and 3041): OCCT's result (ours were invalid).
+#[test]
+fn rust_blend_under_a_boss_is_occts() {
+    let block = make_box_corners(DVec3::new(0.0, -14.0, -20.0), DVec3::new(35.0, 14.0, 20.0)).unwrap();
+    let on_cap = fuse(&block, &make_box_corners(DVec3::new(0.7, -20.0, -18.7), DVec3::new(19.0, -14.0, -3.0)).unwrap()).unwrap().shape;
+    let on_face = fuse(&block, &make_box_corners(DVec3::new(2.0, -8.0, -24.0), DVec3::new(10.0, 8.0, -20.0)).unwrap()).unwrap().shape;
+    for (part, r) in [(on_cap, 5.5), (on_face, 3.0)] {
+        let edge: Vec<Shape> = part
+            .edges()
+            .into_iter()
+            .filter(|e| e.edge_info().is_ok_and(|i| [i.start, i.end].iter().all(|p| p.x.abs() < 1e-9 && (p.z + 20.0).abs() < 1e-9) && (i.start.y - i.end.y).abs() > 27.0))
+            .collect();
+        assert_eq!(edge.len(), 1);
+        for blend in [0, 1] {
+            let run = || if blend == 0 { fillet(&part, &edge, r) } else { chamfer(&part, &edge, ChamferSpec::Equal(r), &[]) };
+            set_rust_blend(Some(false));
+            let occt = run();
+            set_rust_blend(Some(true));
+            let ours = run();
+            set_rust_blend(None);
+            // (Where OCCT fails too, ours is no invalid part.)
+            let Ok(occt) = occt else {
+                assert!(ours.is_err(), "blend {blend} r {r}: OCCT failed, ours made a part");
+                continue;
+            };
+            let ours = ours.unwrap();
+            let d = bool_corpus::Summary::of(&ours).differences(&bool_corpus::Summary::of(&occt));
+            assert!(d.is_empty(), "blend {blend} r {r}: {}", d.join(", "));
+        }
+    }
+}
+
 /// noshape's own blends of straight edges ending on caps square to them: a block's four vertical edges
 /// (each its own chain, the top's and bottom's edges cut short by two of them), and a step's concave edge,
 /// filleted and chamfered: OCCT's result and history.

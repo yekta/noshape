@@ -652,6 +652,43 @@ pub(super) fn blend(body: &Body, edges: &[BlendEdge], uses: &EdgeUses, ve: &[Vec
                 return no("another face within a prism round");
             }
         }
+        // Nor another loop of its faces and caps in what it takes or adds: a boss standing on one, its walls clear of the
+        // region but its rim in it (bool's sweep 3275: a corner's R5.6 round under a boss 0.7 mm in from its cap's edge).
+        // Tested on points along each edge of the loop, in the round's section (between the edge, its tangent points and
+        // arc; a chamfer's triangle) swept between its ends: a box test also took loops well clear of a slanting round,
+        // and the section's whole kite to its centre a loop on its cap the round leaves (c2-variable-fillet-faceblend).
+        let mut rimmed = vec![fs[0], fs[1]];
+        rimmed.extend([&a, &b].iter().filter(|end| end.corner.is_none()).map(|end| end.cap));
+        let round_edges = [be.edge, a.g[0], a.g[1], b.g[0], b.g[1]];
+        let (va, vb) = (body.vertices[a.v as usize], body.vertices[b.v as usize]);
+        let (axis, len) = ((vb - va).normalize_or_zero(), (vb - va).length());
+        let section: Vec<DVec3> = if chamfer { vec![va, a.t[0], a.t[1]] } else { vec![va, a.t[0], a.c, a.t[1]] };
+        let turn = (section[1] - section[0]).cross(section[2] - section[0]).dot(axis).signum();
+        let tol = 20.0 * margin;
+        let within = |p: DVec3| {
+            let s = (p - va).dot(axis);
+            (-tol..=len + tol).contains(&s)
+                && (0..section.len()).all(|i| {
+                    let (p0, p1) = (section[i], section[(i + 1) % section.len()]);
+                    turn * (p1 - p0).cross(p - p0).dot(axis) >= -tol * (p1 - p0).length()
+                })
+                && (chamfer || {
+                    let d = p - a.c;
+                    (d - axis * d.dot(axis)).length() >= r - tol
+                })
+        };
+        for &fi in &rimmed {
+            let face = &body.faces[fi as usize];
+            for lp in face.loops.iter().filter(|lp| !lp.iter().any(|u| round_edges.contains(&u.edge))) {
+                for u in lp {
+                    let e = &body.edges[u.edge as usize];
+                    let mut pts = (0..=16).map(|i| curve_point(body, e, i as f64 / 16.0));
+                    if pts.any(|p| p.is_none_or(within)) {
+                        return no("another loop of a prism round's face within it");
+                    }
+                }
+            }
+        }
         plans.push(Plan { edge: be.edge, r, chamfer, fs, sigma, ends: [a, b] });
     }
     if (0..body.edges.len()).any(|i| absorbed[i] && !taken_m[i]) {
