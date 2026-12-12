@@ -1,0 +1,136 @@
+{
+ "name": "ev1212-fl-roll-to-here-then-suppress-active-row-undo-redo",
+ "about": "spline-parts (Sketch 1, Extrude 1, Fillet 1, Fillet 2, Sketch 2, Extrude 2, Sketch 3, Extrude 3): right-click Extrude 2 \u203a Roll to here; right-click Fillet 1 \u203a Suppress; undo twice, redo twice. Live: Roll to here on Extrude 2 rolls back Sketch 3 and Extrude 3 (two parts); Suppress on Fillet 1 above the bar is allowed. Undo twice unsuppresses Fillet 1, then returns the bar to the end (three parts); redo twice repeats both (view after redo matches).",
+ "area": "psui",
+ "start": "spline-parts",
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Extrude 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Roll to here"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "rolled"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Fillet 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Suppress"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "suppressed"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "step-undone1"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "step-undone2"
+  },
+  {
+   "do": "key",
+   "key": "mod+y"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "step-redone1"
+  },
+  {
+   "do": "key",
+   "key": "mod+y"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "step-redone2"
+  }
+ ]
+}
