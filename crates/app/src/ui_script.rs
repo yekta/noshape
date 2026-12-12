@@ -377,6 +377,8 @@ fn control_name(t: &Value) -> Option<String> {
             "Mass" => return Some("checkbox:Override".into()),
             "Center of mass" => return Some("checkbox:Override#1".into()),
             c if c.starts_with("Mass moments of inertia") => return Some("checkbox:Override#2".into()),
+            // Text's style toggles, ours' buttons (live2's 12-12 Text setups: tx466-font-width).
+            "Bold" | "Italic" => return Some(format!("button:{c}")),
             _ => {}
         }
     }
@@ -2054,6 +2056,7 @@ mod tests {
         assert_eq!(n(json!({"checkbox": "Mass moments of inertia (lb mm²)"})).as_deref(), Some("checkbox:Override#2"));
         assert_eq!(n(json!({"checkbox": "Override", "index": 1})).as_deref(), Some("checkbox:Override#1"));
         assert_eq!(n(json!({"checkbox": "Show calculation variance"})).as_deref(), Some("checkbox:Show calculation variance"));
+        assert_eq!(n(json!({"checkbox": "Bold", "set": false})).as_deref(), Some("button:Bold"));
     }
 
     /// A menu row named by part of its text, never by the start of a longer row, unless what follows is its shortcut
