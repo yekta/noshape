@@ -47,6 +47,9 @@ part-studio feel 54/54, assembly-ui 291/291. Check Windows CI after it lands; th
   every_visibility_change_is_its_own_undo_step, a_part_rows_copy_here_and_delete_open_their_features; fields matrix
   Tab row). Mac green. Every relayed fact (New->Add, visibility undo, Delete part 1, two-step Enter, expressions,
   sticky Plane type/Thin, Isolate, Copy here = Transform 1) already matched; no code change. Remove psui-facts once landed.
+- QUEUED on top (same worktree, folds cdfb6777): Boolean Keep tools sticky (live2 batch 22): test extended (✓ keeps,
+  Escape doesn't) + app-core feature_settings read() round-trip test. Ours already remembered it; no behaviour change.
+- ev1212 part d = batch 22 seeds (/root/psui-scratch/ev-d.txt); batch 23 seeds (60e72812) join once on main.
 - ev1212 part a requeued (timeout 7000) still in vibex9's slot queue at 07:39; b, c after it (see below).
 
 ## (older) 12-12 05:2x
