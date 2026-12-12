@@ -1,18 +1,23 @@
 {
  "scenario": "folder-menu-collapse-then-expand-selected",
- "recorded": "2026-11-06T14:39:16.601Z",
+ "recorded": "2026-12-12T00:33:37.543Z",
  "app": {
   "name": "live",
-  "version": "web runtime ca5abdc1f92d5fa41125",
+  "version": "web runtime 4c2d0459d25659e861f8",
   "platform": "linux (Chrome over CDP, software GL)",
-  "recorder": "2026-11-06.4 c2684ac9"
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-08.10"
  },
  "live": {
-  "document": "372245a4cbbdaa48cb0bdfdb",
-  "workspace": "4c74b00690b3ab194f1c78a9",
-  "element": "b8c531d943a5b3c227cdf75c",
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "96663039d748842f7c25efc6",
+  "element": "8da88bf0722580b77ee5e49b",
   "start": "block",
-  "startElement": "23614b0537e04a173a620e75"
+  "startElement": "d0643b8ab31b96fd21acb45e",
+  "runner": "live2 .nstate-uip-4.json"
  },
  "start": {
   "focus": {
@@ -20,6 +25,7 @@
   },
   "dialog": null,
   "dialogs": [],
+  "panels": null,
   "list": null,
   "selection": {
    "count": 0,
@@ -59,7 +65,34 @@
   "message": null,
   "tooltip": null,
   "sketch": null,
-  "drawing": null
+  "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    0,
+    0,
+    0
+   ],
+   "eye_mm": [
+    67.5,
+    -116.913,
+    77.942
+   ],
+   "width_mm": 460.686,
+   "height_mm": 243.974,
+   "mmPerPixel": 0.275365,
+   "orthographic": true
+  },
+  "measure": null
  },
  "steps": [
   {
@@ -71,7 +104,15 @@
     }
    },
    "ok": true,
+   "ti": 27929,
+   "tmove": 28293,
+   "moves": 2,
+   "tdown": 30905,
    "at": [
+    70,
+    287
+   ],
+   "atExact": [
     70,
     287
    ],
@@ -81,6 +122,7 @@
     },
     "dialog": null,
     "dialogs": [],
+    "panels": null,
     "list": null,
     "selection": {
      "count": 1,
@@ -126,9 +168,38 @@
     "message": null,
     "tooltip": null,
     "sketch": null,
-    "drawing": null
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 28004
+   "t": 32965,
+   "te": 32965,
+   "shot": "folder-menu-collapse-then-expand-selected-s01.png"
   },
   {
    "step": 2,
@@ -140,7 +211,15 @@
     "mods": "shift"
    },
    "ok": true,
+   "ti": 33274,
+   "tmove": 33633,
+   "moves": 2,
+   "tdown": 33953,
    "at": [
+    70,
+    313
+   ],
+   "atExact": [
     70,
     313
    ],
@@ -150,6 +229,7 @@
     },
     "dialog": null,
     "dialogs": [],
+    "panels": null,
     "list": null,
     "selection": {
      "count": 2,
@@ -200,9 +280,38 @@
     "message": null,
     "tooltip": null,
     "sketch": null,
-    "drawing": null
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 30645
+   "t": 35940,
+   "te": 35940,
+   "shot": "folder-menu-collapse-then-expand-selected-s02.png"
   },
   {
    "step": 3,
@@ -213,7 +322,15 @@
     }
    },
    "ok": true,
+   "ti": 36168,
+   "tmove": 36222,
+   "moves": 2,
+   "tdown": 37190,
    "at": [
+    155,
+    129
+   ],
+   "atExact": [
     155,
     129
    ],
@@ -229,8 +346,34 @@
      ],
      "all": true
     },
-    "dialog": null,
+    "dialog": {
+     "kind": "panel",
+     "title": "Folder name",
+     "text": [
+      "New folder"
+     ],
+     "fields": [
+      {
+       "label": "Folder name",
+       "kind": "input",
+       "value": "New folder"
+      }
+     ]
+    },
     "dialogs": [],
+    "panels": [
+     {
+      "id": "name-dialog",
+      "title": "Folder name",
+      "text": "Folder name",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": "New folder"
+       }
+      ]
+     }
+    ],
     "list": null,
     "selection": {
      "count": 2,
@@ -281,9 +424,38 @@
     "message": null,
     "tooltip": null,
     "sketch": null,
-    "drawing": null
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 32977
+   "t": 39266,
+   "te": 39266,
+   "shot": "folder-menu-collapse-then-expand-selected-s03.png"
   },
   {
    "step": 4,
@@ -292,25 +464,32 @@
     "key": "Enter"
    },
    "ok": true,
+   "ti": 39534,
+   "pointer": {
+    "at": [
+     155,
+     129
+    ],
+    "hover": [],
+    "element": "use"
+   },
+   "tdown": 39542,
    "state": {
     "focus": {
      "kind": "none"
     },
     "dialog": null,
     "dialogs": [],
+    "panels": null,
     "list": null,
     "selection": {
-     "count": 2,
+     "count": 1,
      "items": [
       {
-       "kind": "FEATURE",
-       "owner": "Sketch 1",
-       "id": "FAgvuZAayZRza3J_0"
-      },
-      {
-       "kind": "FEATURE",
-       "owner": "Extrude 1",
-       "id": "FOH5BjIXS9aThFr_0"
+       "kind": null,
+       "owner": null,
+       "id": "MJ3z2X70OGru/7j6M",
+       "name": null
       }
      ]
     },
@@ -319,11 +498,11 @@
       {
        "name": "New folder (2)",
        "state": "ok",
-       "selected": false,
+       "selected": true,
        "editing": false,
-       "related": true,
+       "related": false,
        "hidden": false,
-       "cls": "related-highlight"
+       "cls": "selected"
       }
      ],
      "rollbackAfter": "New folder (2)"
@@ -339,9 +518,38 @@
     "message": null,
     "tooltip": null,
     "sketch": null,
-    "drawing": null
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 35255
+   "t": 42176,
+   "te": 42176,
+   "shot": "folder-menu-collapse-then-expand-selected-s04.png"
   },
   {
    "step": 5,
@@ -352,7 +560,15 @@
     }
    },
    "ok": true,
+   "ti": 42437,
+   "tmove": 42793,
+   "moves": 2,
+   "tdown": 43526,
    "at": [
+    90,
+    287
+   ],
+   "atExact": [
     90,
     287
    ],
@@ -362,34 +578,31 @@
     },
     "dialog": null,
     "dialogs": [],
+    "panels": null,
     "list": {
      "kind": "context-menu",
      "rows": [
-      "Section view…",
+      "Rename",
+      "Add selection to folder…",
       "Suppress",
       "Dynamic suppression",
       "Clear selection",
       "Expand",
       "Collapse",
-      "Edit sketch appearance…",
-      "Add appearance to feature…",
-      "Delete"
+      "Delete",
+      "Unpack folder"
      ],
      "highlighted": null,
      "disabled": []
     },
     "selection": {
-     "count": 2,
+     "count": 1,
      "items": [
       {
-       "kind": "FEATURE",
-       "owner": "Sketch 1",
-       "id": "FAgvuZAayZRza3J_0"
-      },
-      {
-       "kind": "FEATURE",
-       "owner": "Extrude 1",
-       "id": "FOH5BjIXS9aThFr_0"
+       "kind": null,
+       "owner": null,
+       "id": "MJ3z2X70OGru/7j6M",
+       "name": null
       }
      ]
     },
@@ -398,11 +611,11 @@
       {
        "name": "New folder (2)",
        "state": "ok",
-       "selected": false,
+       "selected": true,
        "editing": false,
-       "related": true,
+       "related": false,
        "hidden": false,
-       "cls": "related-highlight  fake-hover context-menu-active"
+       "cls": "selected  fake-hover context-menu-active"
       }
      ],
      "rollbackAfter": "New folder (2)"
@@ -418,9 +631,38 @@
     "message": null,
     "tooltip": null,
     "sketch": null,
-    "drawing": null
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 37948
+   "t": 45617,
+   "te": 45617,
+   "shot": "folder-menu-collapse-then-expand-selected-s05.png"
   },
   {
    "step": 6,
@@ -432,9 +674,16 @@
     "ms": 600
    },
    "ok": true,
+   "ti": 45882,
+   "tmove": 45955,
+   "moves": 1,
    "at": [
-    198,
-    423
+    187,
+    447
+   ],
+   "atExact": [
+    187,
+    447
    ],
    "state": {
     "focus": {
@@ -442,54 +691,31 @@
     },
     "dialog": null,
     "dialogs": [],
+    "panels": null,
     "list": {
      "kind": "context-menu",
      "rows": [
-      "Collapse selected",
-      "Collapse all"
+      "Rename",
+      "Add selection to folder…",
+      "Suppress",
+      "Dynamic suppression",
+      "Clear selection",
+      "Expand",
+      "Collapse",
+      "Delete",
+      "Unpack folder"
      ],
-     "highlighted": null,
+     "highlighted": 6,
      "disabled": []
     },
-    "lists": [
-     {
-      "kind": "context-menu",
-      "rows": [
-       "Section view…",
-       "Suppress",
-       "Dynamic suppression",
-       "Clear selection",
-       "Expand",
-       "Collapse",
-       "Edit sketch appearance…",
-       "Add appearance to feature…",
-       "Delete"
-      ],
-      "highlighted": 5,
-      "disabled": []
-     },
-     {
-      "kind": "context-menu",
-      "rows": [
-       "Collapse selected",
-       "Collapse all"
-      ],
-      "highlighted": null,
-      "disabled": []
-     }
-    ],
     "selection": {
-     "count": 2,
+     "count": 1,
      "items": [
       {
-       "kind": "FEATURE",
-       "owner": "Sketch 1",
-       "id": "FAgvuZAayZRza3J_0"
-      },
-      {
-       "kind": "FEATURE",
-       "owner": "Extrude 1",
-       "id": "FOH5BjIXS9aThFr_0"
+       "kind": null,
+       "owner": null,
+       "id": "MJ3z2X70OGru/7j6M",
+       "name": null
       }
      ]
     },
@@ -498,11 +724,11 @@
       {
        "name": "New folder (2)",
        "state": "ok",
-       "selected": false,
+       "selected": true,
        "editing": false,
-       "related": true,
+       "related": false,
        "hidden": false,
-       "cls": "related-highlight  fake-hover context-menu-active"
+       "cls": "selected  fake-hover context-menu-active"
       }
      ],
      "rollbackAfter": "New folder (2)"
@@ -518,9 +744,38 @@
     "message": null,
     "tooltip": null,
     "sketch": null,
-    "drawing": null
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 40123
+   "t": 48569,
+   "te": 48569,
+   "shot": "folder-menu-collapse-then-expand-selected-s06.png"
   },
   {
    "step": 7,
@@ -531,9 +786,17 @@
     }
    },
    "ok": true,
+   "ti": 48793,
+   "tmove": 48889,
+   "moves": 3,
+   "tdown": 50163,
    "at": [
-    355,
-    424
+    334,
+    448
+   ],
+   "atExact": [
+    334,
+    448
    ],
    "state": {
     "focus": {
@@ -541,19 +804,16 @@
     },
     "dialog": null,
     "dialogs": [],
+    "panels": null,
     "list": null,
     "selection": {
-     "count": 2,
+     "count": 1,
      "items": [
       {
-       "kind": "FEATURE",
-       "owner": "Sketch 1",
-       "id": "FAgvuZAayZRza3J_0"
-      },
-      {
-       "kind": "FEATURE",
-       "owner": "Extrude 1",
-       "id": "FOH5BjIXS9aThFr_0"
+       "kind": null,
+       "owner": null,
+       "id": "MJ3z2X70OGru/7j6M",
+       "name": null
       }
      ]
     },
@@ -562,11 +822,11 @@
       {
        "name": "New folder (2)",
        "state": "ok",
-       "selected": false,
+       "selected": true,
        "editing": false,
-       "related": true,
+       "related": false,
        "hidden": false,
-       "cls": "related-highlight"
+       "cls": "selected"
       }
      ],
      "rollbackAfter": "New folder (2)"
@@ -582,9 +842,38 @@
     "message": null,
     "tooltip": null,
     "sketch": null,
-    "drawing": null
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 42197
+   "t": 52097,
+   "te": 52097,
+   "shot": "folder-menu-collapse-then-expand-selected-s07.png"
   },
   {
    "step": 8,
@@ -595,7 +884,15 @@
     }
    },
    "ok": true,
+   "ti": 52342,
+   "tmove": 52703,
+   "moves": 2,
+   "tdown": 53556,
    "at": [
+    90,
+    287
+   ],
+   "atExact": [
     90,
     287
    ],
@@ -605,34 +902,31 @@
     },
     "dialog": null,
     "dialogs": [],
+    "panels": null,
     "list": {
      "kind": "context-menu",
      "rows": [
-      "Section view…",
+      "Rename",
+      "Add selection to folder…",
       "Suppress",
       "Dynamic suppression",
       "Clear selection",
       "Expand",
       "Collapse",
-      "Edit sketch appearance…",
-      "Add appearance to feature…",
-      "Delete"
+      "Delete",
+      "Unpack folder"
      ],
      "highlighted": null,
      "disabled": []
     },
     "selection": {
-     "count": 2,
+     "count": 1,
      "items": [
       {
-       "kind": "FEATURE",
-       "owner": "Sketch 1",
-       "id": "FAgvuZAayZRza3J_0"
-      },
-      {
-       "kind": "FEATURE",
-       "owner": "Extrude 1",
-       "id": "FOH5BjIXS9aThFr_0"
+       "kind": null,
+       "owner": null,
+       "id": "MJ3z2X70OGru/7j6M",
+       "name": null
       }
      ]
     },
@@ -641,11 +935,11 @@
       {
        "name": "New folder (2)",
        "state": "ok",
-       "selected": false,
+       "selected": true,
        "editing": false,
-       "related": true,
+       "related": false,
        "hidden": false,
-       "cls": "related-highlight  fake-hover context-menu-active"
+       "cls": "selected  fake-hover context-menu-active"
       }
      ],
      "rollbackAfter": "New folder (2)"
@@ -661,9 +955,38 @@
     "message": null,
     "tooltip": null,
     "sketch": null,
-    "drawing": null
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 44651
+   "t": 55624,
+   "te": 55624,
+   "shot": "folder-menu-collapse-then-expand-selected-s08.png"
   },
   {
    "step": 9,
@@ -675,9 +998,16 @@
     "ms": 600
    },
    "ok": true,
+   "ti": 55874,
+   "tmove": 55929,
+   "moves": 1,
    "at": [
-    198,
-    401
+    187,
+    425
+   ],
+   "atExact": [
+    187,
+    425
    ],
    "state": {
     "focus": {
@@ -685,54 +1015,31 @@
     },
     "dialog": null,
     "dialogs": [],
+    "panels": null,
     "list": {
      "kind": "context-menu",
      "rows": [
-      "Expand selected",
-      "Expand all"
+      "Rename",
+      "Add selection to folder…",
+      "Suppress",
+      "Dynamic suppression",
+      "Clear selection",
+      "Expand",
+      "Collapse",
+      "Delete",
+      "Unpack folder"
      ],
-     "highlighted": null,
+     "highlighted": 5,
      "disabled": []
     },
-    "lists": [
-     {
-      "kind": "context-menu",
-      "rows": [
-       "Section view…",
-       "Suppress",
-       "Dynamic suppression",
-       "Clear selection",
-       "Expand",
-       "Collapse",
-       "Edit sketch appearance…",
-       "Add appearance to feature…",
-       "Delete"
-      ],
-      "highlighted": 4,
-      "disabled": []
-     },
-     {
-      "kind": "context-menu",
-      "rows": [
-       "Expand selected",
-       "Expand all"
-      ],
-      "highlighted": null,
-      "disabled": []
-     }
-    ],
     "selection": {
-     "count": 2,
+     "count": 1,
      "items": [
       {
-       "kind": "FEATURE",
-       "owner": "Sketch 1",
-       "id": "FAgvuZAayZRza3J_0"
-      },
-      {
-       "kind": "FEATURE",
-       "owner": "Extrude 1",
-       "id": "FOH5BjIXS9aThFr_0"
+       "kind": null,
+       "owner": null,
+       "id": "MJ3z2X70OGru/7j6M",
+       "name": null
       }
      ]
     },
@@ -741,11 +1048,11 @@
       {
        "name": "New folder (2)",
        "state": "ok",
-       "selected": false,
+       "selected": true,
        "editing": false,
-       "related": true,
+       "related": false,
        "hidden": false,
-       "cls": "related-highlight  fake-hover context-menu-active"
+       "cls": "selected  fake-hover context-menu-active"
       }
      ],
      "rollbackAfter": "New folder (2)"
@@ -761,9 +1068,38 @@
     "message": null,
     "tooltip": null,
     "sketch": null,
-    "drawing": null
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 46840
+   "t": 58463,
+   "te": 58463,
+   "shot": "folder-menu-collapse-then-expand-selected-s09.png"
   },
   {
    "step": 10,
@@ -774,9 +1110,17 @@
     }
    },
    "ok": true,
+   "ti": 58710,
+   "tmove": 58772,
+   "moves": 3,
+   "tdown": 60031,
    "at": [
-    355,
-    402
+    334,
+    426
+   ],
+   "atExact": [
+    333.5,
+    426
    ],
    "state": {
     "focus": {
@@ -784,19 +1128,16 @@
     },
     "dialog": null,
     "dialogs": [],
+    "panels": null,
     "list": null,
     "selection": {
-     "count": 2,
+     "count": 1,
      "items": [
       {
-       "kind": "FEATURE",
-       "owner": "Sketch 1",
-       "id": "FAgvuZAayZRza3J_0"
-      },
-      {
-       "kind": "FEATURE",
-       "owner": "Extrude 1",
-       "id": "FOH5BjIXS9aThFr_0"
+       "kind": null,
+       "owner": null,
+       "id": "MJ3z2X70OGru/7j6M",
+       "name": null
       }
      ]
     },
@@ -805,29 +1146,29 @@
       {
        "name": "New folder (2)",
        "state": "ok",
-       "selected": false,
+       "selected": true,
        "editing": false,
-       "related": true,
+       "related": false,
        "hidden": false,
-       "cls": "related-highlight"
+       "cls": "selected"
       },
       {
        "name": "Sketch 1",
        "state": "ok",
-       "selected": true,
+       "selected": false,
        "editing": false,
        "related": false,
        "hidden": true,
-       "cls": "selected ns-list-item-nested  ns-list-item-hidden"
+       "cls": "ns-list-item-nested  ns-list-item-hidden"
       },
       {
        "name": "Extrude 1",
        "state": "ok",
-       "selected": true,
+       "selected": false,
        "editing": false,
        "related": false,
        "hidden": false,
-       "cls": "selected ns-list-item-nested"
+       "cls": "ns-list-item-nested"
       }
      ],
      "rollbackAfter": "Extrude 1"
@@ -843,9 +1184,39 @@
     "message": null,
     "tooltip": null,
     "sketch": null,
-    "drawing": null
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 48906
+   "t": 61955,
+   "te": 61955,
+   "shot": "folder-menu-collapse-then-expand-selected-s10.png"
   }
- ]
+ ],
+ "t0_epoch_ms": 1797035589720
 }

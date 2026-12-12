@@ -1,23 +1,23 @@
 {
  "scenario": "folder-rclick-menu",
- "recorded": "2026-11-19T23:09:02.768Z",
+ "recorded": "2026-12-12T00:39:09.849Z",
  "app": {
   "name": "live",
-  "version": "web runtime 303901ce5388bd1d8370",
+  "version": "web runtime 4c2d0459d25659e861f8",
   "platform": "linux (Chrome over CDP, software GL)",
   "viewport": [
    1919,
-   1079
+   992
   ],
-  "recorder": "2026-11-14.2 9683cf28 + live2 2026-11-18.1"
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-08.10"
  },
  "live": {
-  "document": "a1e7207bcd206771836609af",
-  "workspace": "6d6324b30f07aa9904363635",
-  "element": "cbac2d9a3720e78e51ea8635",
+  "document": "644517511b64134f38edd2ae",
+  "workspace": "b3f761018dee07404eee9fb0",
+  "element": "3920ad93a3fce7d2c2a8e428",
   "start": "block",
-  "startElement": "fec75b9b8f06f7e2fe8fa56f",
-  "runner": "live2 .nstate-uip-1.json"
+  "startElement": "40a0ffc6dd06ae7f02cd1191",
+  "runner": "live2 .nstate-uip-2.json"
  },
  "start": {
   "focus": {
@@ -87,9 +87,9 @@
     -116.913,
     77.942
    ],
-   "width_mm": 419.494,
+   "width_mm": 460.686,
    "height_mm": 243.974,
-   "mmPerPixel": 0.250744,
+   "mmPerPixel": 0.275365,
    "orthographic": true
   },
   "measure": null
@@ -104,7 +104,15 @@
     }
    },
    "ok": true,
+   "ti": 27048,
+   "tmove": 27403,
+   "moves": 2,
+   "tdown": 29683,
    "at": [
+    70,
+    287
+   ],
+   "atExact": [
     70,
     287
    ],
@@ -182,14 +190,16 @@
       -116.913,
       77.942
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 29882
+   "t": 31615,
+   "te": 31616,
+   "shot": "folder-rclick-menu-s01.png"
   },
   {
    "step": 2,
@@ -201,7 +211,15 @@
     "mods": "shift"
    },
    "ok": true,
+   "ti": 31913,
+   "tmove": 32259,
+   "moves": 2,
+   "tdown": 32577,
    "at": [
+    70,
+    313
+   ],
+   "atExact": [
     70,
     313
    ],
@@ -284,14 +302,16 @@
       -116.913,
       77.942
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 32694
+   "t": 34536,
+   "te": 34536,
+   "shot": "folder-rclick-menu-s02.png"
   },
   {
    "step": 3,
@@ -302,7 +322,15 @@
     }
    },
    "ok": true,
+   "ti": 34749,
+   "tmove": 34797,
+   "moves": 2,
+   "tdown": 35866,
    "at": [
+    155,
+    129
+   ],
+   "atExact": [
     155,
     129
    ],
@@ -418,14 +446,16 @@
       -116.913,
       77.942
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 35045
+   "t": 37825,
+   "te": 37825,
+   "shot": "folder-rclick-menu-s03.png"
   },
   {
    "step": 4,
@@ -434,6 +464,7 @@
     "key": "Enter"
    },
    "ok": true,
+   "ti": 38058,
    "pointer": {
     "at": [
      155,
@@ -442,6 +473,7 @@
     "hover": [],
     "element": "use"
    },
+   "tdown": 38065,
    "state": {
     "focus": {
      "kind": "none"
@@ -451,17 +483,13 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 2,
+     "count": 1,
      "items": [
       {
-       "kind": "FEATURE",
-       "owner": "Sketch 1",
-       "id": "FAgvuZAayZRza3J_0"
-      },
-      {
-       "kind": "FEATURE",
-       "owner": "Extrude 1",
-       "id": "FOH5BjIXS9aThFr_0"
+       "kind": null,
+       "owner": null,
+       "id": "Mi54oppaRoLAhEwrn",
+       "name": null
       }
      ]
     },
@@ -470,11 +498,11 @@
       {
        "name": "New folder (2)",
        "state": "ok",
-       "selected": false,
+       "selected": true,
        "editing": false,
-       "related": true,
+       "related": false,
        "hidden": false,
-       "cls": "related-highlight"
+       "cls": "selected"
       }
      ],
      "rollbackAfter": "New folder (2)"
@@ -512,14 +540,16 @@
       -116.913,
       77.942
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 37442
+   "t": 40112,
+   "te": 40112,
+   "shot": "folder-rclick-menu-s04.png"
   },
   {
    "step": 5,
@@ -530,7 +560,15 @@
     }
    },
    "ok": true,
+   "ti": 40337,
+   "tmove": 40680,
+   "moves": 2,
+   "tdown": 41460,
    "at": [
+    90,
+    287
+   ],
+   "atExact": [
     90,
     287
    ],
@@ -544,31 +582,27 @@
     "list": {
      "kind": "context-menu",
      "rows": [
-      "Section view…",
+      "Rename",
+      "Add selection to folder…",
       "Suppress",
       "Dynamic suppression",
       "Clear selection",
       "Expand",
       "Collapse",
-      "Edit sketch appearance…",
-      "Add appearance to feature…",
-      "Delete"
+      "Delete",
+      "Unpack folder"
      ],
      "highlighted": null,
      "disabled": []
     },
     "selection": {
-     "count": 2,
+     "count": 1,
      "items": [
       {
-       "kind": "FEATURE",
-       "owner": "Sketch 1",
-       "id": "FAgvuZAayZRza3J_0"
-      },
-      {
-       "kind": "FEATURE",
-       "owner": "Extrude 1",
-       "id": "FOH5BjIXS9aThFr_0"
+       "kind": null,
+       "owner": null,
+       "id": "Mi54oppaRoLAhEwrn",
+       "name": null
       }
      ]
     },
@@ -577,11 +611,11 @@
       {
        "name": "New folder (2)",
        "state": "ok",
-       "selected": false,
+       "selected": true,
        "editing": false,
-       "related": true,
+       "related": false,
        "hidden": false,
-       "cls": "related-highlight  fake-hover context-menu-active"
+       "cls": "selected  fake-hover context-menu-active"
       }
      ],
      "rollbackAfter": "New folder (2)"
@@ -619,14 +653,16 @@
       -116.913,
       77.942
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 40105
+   "t": 43532,
+   "te": 43532,
+   "shot": "folder-rclick-menu-s05.png"
   },
   {
    "step": 6,
@@ -635,6 +671,7 @@
     "key": "Escape"
    },
    "ok": true,
+   "ti": 43839,
    "pointer": {
     "at": [
      90,
@@ -643,6 +680,7 @@
     "hover": [],
     "element": "div#context-menu-layer"
    },
+   "tdown": 43845,
    "state": {
     "focus": {
      "kind": "none"
@@ -652,17 +690,13 @@
     "panels": null,
     "list": null,
     "selection": {
-     "count": 2,
+     "count": 1,
      "items": [
       {
-       "kind": "FEATURE",
-       "owner": "Sketch 1",
-       "id": "FAgvuZAayZRza3J_0"
-      },
-      {
-       "kind": "FEATURE",
-       "owner": "Extrude 1",
-       "id": "FOH5BjIXS9aThFr_0"
+       "kind": null,
+       "owner": null,
+       "id": "Mi54oppaRoLAhEwrn",
+       "name": null
       }
      ]
     },
@@ -671,11 +705,11 @@
       {
        "name": "New folder (2)",
        "state": "ok",
-       "selected": false,
+       "selected": true,
        "editing": false,
-       "related": true,
+       "related": false,
        "hidden": false,
-       "cls": "related-highlight"
+       "cls": "selected"
       }
      ],
      "rollbackAfter": "New folder (2)"
@@ -713,14 +747,17 @@
       -116.913,
       77.942
      ],
-     "width_mm": 419.494,
+     "width_mm": 460.686,
      "height_mm": 243.974,
-     "mmPerPixel": 0.250744,
+     "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 43417
+   "t": 47231,
+   "te": 47231,
+   "shot": "folder-rclick-menu-s06.png"
   }
- ]
+ ],
+ "t0_epoch_ms": 1797035922907
 }
