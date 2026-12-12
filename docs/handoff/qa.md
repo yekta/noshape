@@ -7,21 +7,21 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-12 00:4x UTC)
+## RESUME HERE (12-12 02:3x UTC)
 
-- FIRST: give the lead the final v0.4.95 GO/NO-GO (<= 5 lines). Part 1 already sent 00:3x = GO: release run 48827865775 Check
-  macOS/Linux/Windows success; Restart into macOS/Linux/Windows success, each PREV 0.4.94 -> WANT 0.4.95 (update card + Restart);
-  Linux bundle app opens; CLI md5 d0d8175c on vibex9 + vibe2. In flight: unit qa-rel0495 (bin/rel0495.sh): relstatus (Ok->Error vs
-  v0.4.94, self-check vs 7d992263) then speed vs v0.4.94 on vibex9 (slot), then its step (4) saves run jobs + restart logs + shots in
-  qa-scratch/compat/rel-0.4.95-evidence/. Log: qa-scratch/compat/rel-0.4.95-install.log, last line "RELSMOKE-DONE GO|NO-GO ...";
-  speed table compat/rel-0.4.95-speed.txt, statuses compat/rel-0.4.95-status.{log,jsonl}.
-- 17:00 cut 12-11 was GO on 7d992263 -> v0.4.95. Next cut candidate (lead): 285a63dfc; timers qa-cut-0345 (check) / qa-cut-0450
-  (verdict) pick the newest CI 3-platform green themselves; send the 04:50 verdict line from /tmp/lead/qa-alerts by 05:00.
+- v0.4.95 final GO sent 02:2x (RELSMOKE-DONE GO; OKERR 0 vs 0.4.94, 3 accepted; self-check 0; 3-OS Check + Restart 0.4.94->0.4.95,
+  evidence compat/rel-0.4.95-evidence/). Its release speed run did NOT time (vibex9 slot wait > 90 min behind my own parts):
+  lead 12-12: a cut verdict without timing = NO-GO for speed; the cut timing runs on vibe2 via ~/bin/slot (not vibex9).
+- 05:00 cut: CI split tests into "<OS> / Test 1..3" jobs; cut-auto/cut-verdict/compat-loop3 counted only "/ Test" and stuck on
+  7d992263 -> fixed 02:2x (count platforms whose Test jobs all have T1 success; baks *.bak-1212shard). speedtab.py: 0 non-advisory
+  timed docs = SPEED HOLD. Early check (unit qa-cutearly2) started 02:29 on b7444498f (newest 3-OS green, CI 48908379545); qa-cut-0345
+  /0450 timers follow; send the 04:50 verdict line from /tmp/lead/qa-alerts by 05:00.
 - live2 everyday ui-parity seeds, scored via bin/uip-verify-d.sh parts (one flock, vibex9 slot, each <= 90 min; outputs
-  qa-scratch/suites/uipv-ev1211{a..h}, uipv-ev1212i): units qa-v-ev1211 (a sketch 7 / b psui 6 / c bool 6), qa-v-ev1211de (d 13
+  qa-scratch/suites/uipv-ev1211{a..h}, uipv-ev1212{i..n}): units qa-v-ev1211 (a sketch 7 / b psui 6 / c bool 6), qa-v-ev1211de (d 13
   tiles / e 6 sketch), qa-v-ev1211f (batch 1: 6 dim/trim/offset + boundary-surface-new-edit-reedit), qa-v-ev1211g (batch 2: 6),
-  qa-v-ev1211h (Transform move/rotate), qa-v-ev1212i (8 constraint seeds 1d7aa078). Part a was running on green 4c3bcd218.
-  NOT YET ARMED: live2's Boolean flows 933ee72d (6 seeds; take names from its commit) -> copy bin/v-ev1212i.sh to a new part.
+  qa-v-ev1211h (Transform move/rotate), qa-v-ev1212i (8 constraint seeds 1d7aa078), j (6 Boolean flows 933ee72d), k (collinear + psui's 8 retakes
+  b54f3ada), l (6 extrude 4f2a64c4), m (6 fillet/chamfer 08bae94f), n (6 ev1212-fl-* de3fffca + tx199-font-pick, fields-exp377-face-dxf-3).
+  New part = copy bin/v-ev1212n.sh (sed names), add the unit to wait4.sh, restart the waiter.
   Scoring: per part, ≠ rows to TICKETS by owner (sketch skasm, part studio psui, Booleans bool), tell owners; doubtful live rows
   to live2.
 - ue470 s121 VERIFIED in all 11 takes (core 672539b2e0); s151 "Edge of Extrude 2"/ours "Extrude 1" is in core's queue (evidence
