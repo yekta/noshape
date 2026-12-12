@@ -7296,8 +7296,10 @@ impl PartStudioView {
         let text = copied_sketch_clip(&text).unwrap_or(text);
         // Live cp465-paste-constraints s60: with the pointer off the graphics (over the feature list) the copy goes where
         // it last was over them.
+        // A sketch just opened has no cursor until the pointer moves: the copy goes where the pointer is (live
+        // ev1212-sketch-copy-paste-new-sketch s23: Ctrl+V right after picking the plane).
         let vp = self.viewport.read(cx);
-        if !vp.pointer_inside() {
+        if !vp.pointer_inside() || self.sketch.as_ref().is_some_and(|ed| ed.cursor.is_none()) {
             let (o, d) = vp.ray(pointer_pixel_point(vp.pointer_last_inside()));
             if let Some(ed) = &mut self.sketch
                 && let Some(q) = ed.plane_point(o, d)
