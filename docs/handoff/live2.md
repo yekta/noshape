@@ -4,6 +4,18 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
+## FACE-SKETCH RECORDER ARTEFACTS (12-12, open until retaken; psui/qa: treat diffs on these as recorder artefacts)
+The live recorder (uip/run.mjs) mapped a face sketch's sketch_point at z 0 until 12-12 08:52: in a tilted view the click landed
+~8.7 mm off on the z 10 top face (psui: ev1212-extrude-new-part circle at (28.85,0) + COINCIDENT, scripted (20,15)). Fixed
+(SKZ = the face's z). Triage l24/tri/tri4.py (recorded camera): 310 face-sketch seeds were top-down/ortho (offset 0) and stay;
+these 34 were tilted (offset 8.66 mm) and get retaken, one retake batch per new batch, ev1212 first:
+  dc570: sketch
+  ev1212: bool-union-then-fillet-undo-redo chamfer-rect-pocket-rim-undo-redo extrude-add-boss-undo-redo extrude-new-part-undo-redo extrude-new-then-union-undo-redo extrude-remove-blind-pocket-undo-redo extrude-remove-rect-pocket-undo-redo extrude-remove-through-all-undo-redo extrude-remove-two-holes-through-undo-redo extrude-remove-up-to-next-undo-redo extrude-remove-up-to-vertex-undo-redo extrude-up-to-face-plane-undo-redo fillet-pocket-rim-undo-redo
+  ex538: add-merge-off depth-expression depth-zero draft endtype-keeps-depth enter-commits remove-symmetric remove-through-all second-end thin-repick thin up-to-face-own-top up-to-vertex-bottom
+  fields: fields-ex538-second-end-17 fields-ex538-up-to-face-own-top-23 fields-ex538-up-to-vertex-bottom-25
+  un559: next-above-partial next-above-small-add next-above-small-offset next-above-small
+  Also batch 27's ev1212-extrude-add-two-bosses (recorded before the fix). Drop a line here when its retake lands.
+
 ## NEXT (state 08:47 UTC 12-12; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
 00000. lead 00:1x constraints + Boolean flows + psui retakes DONE (gens l24/sk19/gen19.py,gen19b.py, l24/bo20/gen20.py):
    B1-B3 of the sketch seeds + constraints e3753c528f + Booleans b95cae3205 LANDED. QUEUED b54f3ada: ev1212-collinear +
