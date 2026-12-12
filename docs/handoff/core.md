@@ -1,23 +1,20 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-12 20:00) NEXT: (1) KH F3 (worktree core-kh3, 91bd4c47c0 on 21b26dcd73, NOT landed): split_face
-along_to_end limit 0.5 of the chord (fixed features_c conic round 13 -> 12 edges, the first gate's failure) + lies_on_samples
-takes SurfaceOfExtrusion + run-on direct build for every run-on (F1 `along` jump change dropped: ~/core-scratch/kh-f1-along.diff).
-T1s green (model 810, kernel 703), g++-13 clean, release A/B DONE: 143/164 both twice, knifehandle Fillet 1 fails fast
-(main 2.7/3.2 s, branch 3.6/1.9 s). Waiting only on bool's gate: unit core-gate-91bd -> /root/core-scratch/gate-91bd4c47c0.out
-("GATE DONE rc N"); it queued behind bool's gate-unframe on vibe2 (lock .bool-gate-vibe2.lock). PASS -> rebase, touch -c,
-land.sh; then delete vibex9 ~/tmp/core/tools-{M1,L1,L2,L3}. (2) EV1212-CHAMFER-BESIDE-FILLET QUEUED 2907f94d (worktree
-core-cbf; planar_chamfer_cut's arc case, arc_chamfer_tool: a cone wedge revolved round the fillet axis, clipped at the axis;
-open chains only, qa_regressions F1's closed loop stays "Distance of chamfer on face too large." as live). qa has rerun
-qa-v-chbf armed; live2 captures (a) one R3 corner open chain 5 mm, (b) four R4 corners closed loop 5 mm, and sends me the
-sha: if live disagrees with the open/closed rule, change the `closed` test in planar_chamfer_cut. (3) 3558 (with bool):
-WIP f0d298e11a on core-3558-wip (worktree core-tools, TMPDBG): curve_by_feet keeps each foot in the period nearest the last
-(a torus seam): the direct build succeeds, fillet-2 replay 1850.104 mm³ / 13 faces (main glued 1864.207 / 9). bool's proxy
-(so3558/fillet-2 on OCCT's Boolean input, f3558.log): 1850.047 / 15: volume fits; check 13 vs 15 faces (likely our input's
-8-vs-9 surfaces). Then a clean commit on main after kh F3 lands (WIP diff vs d1d367f225: ~/core-scratch/3558-wip.diff, has
-kh F3 parts and TMPDBG; the curve_by_feet pole handling is untried: drop it), T1s, g++-13, bool's gate after its unframe
-and pool gates. (4) CI 49010081418 tested 9603fdf7 (has 92507dcff6, not ad3c15314f): Windows Test 3 compiled GetThreadTimes;
-mac+win Test 3 red only on bool's e2e::shell_of_a_disc_with_a_boss_and_a_block. Check the next scheduled run (~21:2x) for
-features_b::a_chamfer_of_a_threaded_rods_end on mac/win. Worktrees: core-kh3, core-tools, core-cbf (vibex9: 3 active).
+RESUME HERE (12-12 20:45) NEXT: (1) KH F3 (worktree core-kh3, 91bd4c47c0 on 21b26dcd73, NOT landed): T1s, g++-13, release
+A/B all done (143/164 both twice; knifehandle Fillet 1 fails fast). Waiting ONLY on bool's gate: systemd unit core-gate-91bd
+-> /root/core-scratch/gate-91bd4c47c0.out ("GATE DONE rc N"), queued behind bool's gate-unframe on vibe2 (flock
+.bool-gate-vibe2.lock). PASS -> rebase, touch -c, land.sh from core-kh3; then delete vibex9 ~/tmp/core/tools-{M1,L1,L2,L3}.
+FAIL -> read /root/core-kh3-scratch/gate-tests.log. (2) 3558: CLEAN commit fb86cf3de7 in worktree core-3558 (on 91bd4c47c0;
+blend_direct.cpp only: section curves checked at 17 points and crossings in 3D, a straying curve re-projected by feet on the
+untrimmed surface, each foot in the period nearest the last (the fix: a torus seam), crossings/pieces not there in 3D left
+out). Merged copy built 3558 fillet-2 directly: 1850.104 mm³ / 13 faces (main glued 1864.207 / 9 = unchanged; bool's OCCT
+proxy on OCCT's input 1850.047 / 15; inputs same topology, 51 TShapes, so 13 vs 15 is the build's). Running at handoff: .t1.sh
+(model + kernel + g++-13) then .r3558.sh -> ~/core-scratch/3558-t1.log, r3558c.log (vibex9 ~/tmp/core/r3558.log "ok valid").
+Green -> after kh F3 lands rebase core-3558 onto main, then bool's gate (after its unframe + pool gates), land. WIP branch
+core-3558-wip (core-tools) keeps the TMPDBG version (f0d298e11a); remove core-tools when 3558 lands. (3) EV1212-CHAMFER-
+BESIDE-FILLET LANDED 776388b3f0 (open chains only); live2 sends captures (a) one R3 corner open 5 mm, (b) four R4 corners
+closed 5 mm: if live disagrees, change `closed` in planar_chamfer_cut. qa's c52ccf696f fv51 rerun 12/12: ADDED-ARRAY-ITEM can
+close. (4) CI: check the next scheduled main run (~21:2x) for features_b::a_chamfer_of_a_threaded_rods_end on mac/win (first
+with ad3c15314f). Worktrees: core-kh3, core-tools, core-3558 (vibex9: 3 active).
 
 ## Waiting on others
 - c2-config-parts-standoffs Revolve 1 (13/32): Sketch 3 solved 4 x 22 mm, chamfers on the axis side; live 3 x 24 (Length),
