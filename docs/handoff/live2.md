@@ -63,7 +63,16 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
    thicken-mid-plane, hole-simple. Dropped transform-by-line (edge in 'Line or points' = 'Missing Edge point', commits
    in error) and the box-select sketch copy retake (selection 0 again, yet ctrl+v pasted a whole rectangle: the sketch
    clipboard persists, maybe account-wide; parked). Probe zprobe-dialogs-b33: Split/Thicken/Transform field labels.
-   NEXT (told the lead): batch 14: Extrude up to face/part, Revolve full, Sweep, Loft, Boolean subtract Keep tools.
+   BATCH 14 (b34/gen34.py) QUEUED de3d4a2fdb: revolve-full, extrude-up-to-face-plane, extrude-remove-up-to-next (Solid
+   tab clicked: Extrude had remembered Surface). Chamfer-two-distances held: retake with a Chamfer setup.
+   STICKY DIALOGS (lead 12-12): every seed opening Text/Fillet/Chamfer/Hole starts with a reset SETUP (defaults: Text Open
+   Sans, Bold/Italic off; Fillet Edge/Circular; Chamfer Equal distance; Hole Simple, default size), shot "setup". Only a ✓
+   changes the remembered value (Escape doesn't). l24/cu/setup.py has SETUP_TEXT (Text box, ✓, sketch cancelled); runner
+   patch (bak run.mjs.bak-texttoggle): {"checkbox":"Bold|Italic","set":b} works on the Text toggles. TODO: SETUP_CHAMFER
+   ({"dropdown":"*","pick":"Equal distance"}, edge, ✓, mod+z), SETUP_FILLET, SETUP_HOLE (probe the default size first).
+   RETAKEN with SETUP_TEXT, QUEUED c95845885b: tx466-font-width (Bold/Italic now really clicked), ev1211-text-edit.
+   ANSWERED in REQUESTS 04:15 + told psui: PLANAR-ANALYSIS (CSA IS on planar faces 12-12), FOLDER-SUBMENU (no submenu).
+   NEXT: batch 15: chamfer-two-distances with SETUP_CHAMFER, Sweep, Loft, more Boolean.
 000000. QUEUE (lead 03:5x), state 04:42:
    (0) BK471-DIM-PLACE WITHDRAWN by skasm (fixed on main); units stopped; partial table live/skasm/dim-place-region-1211 + REQUESTS Done.
    (1) psui answers DONE + reported (live/psui/psui-q-1211). Seeds DONE: 41 fields-* remembered seeds committed 08a8bb6d7b, queued.
