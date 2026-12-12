@@ -8,19 +8,26 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
-- 12-12 05:07 RESUME HERE (newest; the blocks below hold where this doesn't say).
-  - LANDED: 86bf3c5a (hover per tool, in-plane label box, q fix, woken circle tangent on the line's right) and
-    de098ab369 (Coincident on an H-held line + a free line: the free one turns about its midpoint, the H line slides onto
-    it keeping its place along it; two free lines unchanged, cn185).
-  - QUEUED 7a16b059: sketch Text style (font, Bold, Italic) kept across sessions in app-core feature_settings.json, key
-    "sketchText" (scene `keep_text_style_in` hook, registered in psui part_studio_hooks::register). Lead 12-12: live keeps
-    it per user like Fillet/Chamfer/Hole; psui told to share the one store.
-  - Replays: rp37 (batches 2, 3, constraints, Collinear) 17/20 seeds; rp38 Collinear + Parallel/Concentric/Normal 4/4.
-    tx466 s15 and text-edit s9 differ only by live's remembered style (Bold/Italic, Tinos): lead had live2 reset the style
-    and retake both; replay them when the retakes land.
-  - Next: c75158156e (sketch copy + ctrl+v paste: at the pointer, selected, Transform; an unmoved click ends it; our code
-    matches) replay once it lands; the retaken text seeds. Replays: copy ~/tmp/skasm/rp38.sh on vibex9, edit G1/G2 (G3 is
-    never run).
+- 12-12 07:3x RESUME HERE (newest; the blocks below hold where this doesn't say).
+  - LANDED today: 86bf3c5a (hover per tool, label box, q, tangent side), de098ab369 (Coincident H line + free line),
+    c28701c593 (Text style kept across sessions: app-core feature_settings.json key "sketchText", scene
+    `keep_text_style_in` hook registered in psui part_studio_hooks::register; psui told, to share the store).
+  - QUEUED b01ea7a1: Offset's default side = right of the first picked curve (`offset_goes_in`; ev1211-offset-side-dim-edit
+    s13: a corner rectangle's top goes in; triangle/closed-loop/qa4 L fit). Scene test renamed
+    offset_side_right_of_the_first_curve_and_one_chain. If it fails: fix forward.
+  - Lead 12-12 queue: (1) interaction-feel.md sketch rows: none open (47 rows "="; Pattern labels placement "–" is psui's
+    to mark) -- done, reported. (2)+(3) regression replay of all ev1211/ev1212 sketch seeds + tx466 on main (binary built
+    from main after c28701c593, before b01ea7a1):
+    - rp39 done: 27/29 (polygon-dims, slot-dims only the step-1 Sketch plane "ok" artefact). offset-side-dim-edit -> b01ea7a1.
+      text-edit s54: live "Delete 2 sketch entities" on a one-text sketch, ours "Delete sketch entity": asked live2
+      TEXT-DELETE-COUNT (REQUESTS.md 12-12 07:10); fix when answered.
+    - rp40 (other 29 seeds) and rp41 (qa's ev1211-fillet-radius-edit-undo-redo s29 and ev1211-use-face-locate-hole s32,
+      focus.kind live "other" = the dim value box) queued in the vibex9 slot: `ssh vibex9 'grep -E "^score|: step"
+      ~/tmp/skasm/rp40.out ~/tmp/skasm/rp41.out'`. Set the step-1 artefact aside with
+      `cd ~/agents/skasm-mac/src && python3 ~/tmp/skasm/cmp1.py ~/tmp/skasm/rpNN <seeds>` (copy of run.compare).
+  - qa ticket EV1211-SKETCH-A (290df59919, TICKETS): run on green 4c3bcd218 (before d6e6e292); on main use-face dim,
+    polygon, slot dims fixed (scene a_used_side_to_a_circle_dimensions_to_its_near_side). Close it from rp40/rp41.
+  - Seed lists: groups in rp39.sh / rp40.sh on vibex9 (G3 never runs).
 - 12-11 22:33 RESUME HERE (newest; the blocks below hold where this doesn't say).
   - Lead's queue (12-11 21:5x): 1. tx199 DONE: patch dropped (font-pick s21: our open font list covers the Text box, the
     click picks a font; live's CDP click passes under Chrome's popup; REQUESTS TX199-FONT-PICK-REAL-CLICK). 2. Sketch
