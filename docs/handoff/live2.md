@@ -6,25 +6,22 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
 
 ## FACE-SKETCH RECORDER ARTEFACTS: all 34 tilted face-sketch seeds retaken and landed 12-12 (uip/run.mjs SKZ fix); none left.
 
-## NOW (22:18 UTC 12-12) lists/gens in /root/live2-scratch/l24
-- L4 unit l24-c40-4 runs c40/l4b.txt (gen c40/gen40.py): the closed-loop redo is DONE and landed; chamfer edit+suppress and rollback
-  are done; bool union->subtract and subtract->union edits are done; subtract-then-suppress and intersect->union are still running.
-  When it ends: an.py/px.py, notes c40/live.json, put, land, tell qa and the lead. Next L4: a new batch 41 (everyday Part Studio +
-  Boolean; SETUP_* / KEEPR from c37/gen37.py header). kt39 chunks 1-4 are all landed.
-- qa/core chamfer captures LANDED-QUEUED 6d325a65 (ev1212-chamfer-open-chain-round-r3-fillet-probe, ...-closed-loop-four-r4-corners
-  -probe; gen c40/genq.py). Both CHAMFER_FACE_RANGE_TOO_LARGE, volume unchanged (11980.686 / 11862.655), no chip red. Closed loop
-  on the 40x30 block (the 40x20 sketch block was off-size; the hidden back corner needs shift+left before the pick). Core + qa told.
-- psui blame probe DONE + sent (fp1212-chamfer-blame-*): the chip is red only for the edge whose own range is too large (boss
-  edge, alone or with a fine edge; whole feature fails); Distance 15 on the 10-tall block edge builds (8000 mm3, no error).
-- L2 unit l24-c38ab-2 runs c38/l2ab.txt (gen c38/genl2ab.py): view menus, two faces / Part 2 top face (40,15,15) / two edges /
-  Part 2 hidden; retakes of the 2 excluded batch-25 seeds ((50,15,12) hit an edge). Then notes c38/l2ab-live.json, put, land.
-  Next L2: more plain batches (gens c38/genl2*.py; RM menu helper uses b60/js/menu2.js, HV tooltip helper uses b37/js/tip.js).
-- QUEUED since 19:40: e5e7d908 f08f16d0 75e19db9 256d2a42 097c3977 1105262a 6a5700cc 33dc9020 5bf6722d 734a39d0 3e7a07e0
-  2ff16008 b29d220a cb0f2a60 d82af17c (L2 batches 12-25), bb783e95 (batch 39 + tangent/keep retakes), 6d325a65 (qa captures).
-  qa told up to 3e7a07e0 + 6d325a65; lead told up to 5bf6722d + blame probe.
-- Live facts: Delete key with several rows selected deletes only the first clicked; reorders that break dependencies are allowed
-  (error rows, one undo step); row tooltips 'Extrude 2 <- Sketch 2', '(Suppressed)', '(Hidden)', renamed 'Boss [Extrude] <- ...',
-  error-after-reorder rows show no tooltip; right-click menus per row/part/view state recorded (ev1212-*-menu-*).
+## NOW (23:46 UTC 12-12) lists/gens in /root/live2-scratch/l24
+- L4 unit l24-c42-4 runs c42/l4.txt (gen c42/gen42.py): subtract then delete tool extrude, union then suppress Extrude 1, union
+  dragged above Extrude 2, fillet/chamfer then suppress Extrude 1, fillet dragged above Extrude 1. When it ends: an.py, notes
+  c42/live.json, put, land, tell qa+lead. Then L4 batch 43 (copy c42/gen42.py; SETUP_*/KEEPR, FIL/CHA/UN/SU helpers there).
+- L2 unit l24-c38ai-2 runs c38/l2ai.txt (gen c38/genl2ai.py): feature-row menu actions (Add selection to folder + Enter undo/redo,
+  Dynamic suppression, Zoom to selection, Show dependencies, Add appearance to feature, Show dimensions). Then notes
+  c38/l2ai-live.json, put, land; next plain L2 batch copies genl2ai.py (VM view-menu helper, RMX row-menu helper, CL click).
+- View mod-click adds nothing to the selection in our harness; use plain clicks (live view clicks add; a second click deselects;
+  Escape keeps the selection). Batches 26-33 all landed/queued.
+- Captures DONE: core MAC-FILLET-HANG (R5 3-edge fillet on cli-fillet-hang input builds OK 38418.2401 14/33/20;
+  onshape-research/live/bool/shell-sliver-1211/LIVE.md). bool shell-sweep-1212 (15 seeds, 14 OK, 1663 ERROR; 1420 OK;
+  onshape-research/live/bool/shell-sweep-1212/LIVE.md, kit there) sent via the lead (bool >200k).
+- QUEUED since the last handoff: a9b252c3 f3740f12 392ba45b 43f580b9 e801997f fc719291 9c354b76 22c46542 7dc43bab. qa told up to
+  f3740f12; lead told up to e801997f + both captures.
+- USER RULING: leave ymini and ymini2 completely alone until 04:45 UTC 12-13 (nothing of live2 uses them).
+
 ## NEXT (state 14:2x UTC 12-12; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
 00000. lead 00:1x constraints + Boolean flows + psui retakes DONE (gens l24/sk19/gen19.py,gen19b.py, l24/bo20/gen20.py):
    B1-B3 of the sketch seeds + constraints e3753c528f + Booleans b95cae3205 LANDED. QUEUED b54f3ada: ev1212-collinear +
