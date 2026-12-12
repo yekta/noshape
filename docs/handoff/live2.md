@@ -72,7 +72,12 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
    ({"dropdown":"*","pick":"Equal distance"}, edge, ✓, mod+z), SETUP_FILLET, SETUP_HOLE (probe the default size first).
    RETAKEN with SETUP_TEXT, QUEUED c95845885b: tx466-font-width (Bold/Italic now really clicked), ev1211-text-edit.
    ANSWERED in REQUESTS 04:15 + told psui: PLANAR-ANALYSIS (CSA IS on planar faces 12-12), FOLDER-SUBMENU (no submenu).
-   NEXT: batch 15: chamfer-two-distances with SETUP_CHAMFER, Sweep, Loft, more Boolean.
+   BATCH 15 (in flight): probes zprobe-sticky-dd (block: Fillet Measurement 'Radius' / Control 'Distance' dropdown
+   options, Chamfer '*' type options) and zprobe-sticky-hole (hole-sketch: Hole type 'Tapped', Size 'M5', Termination
+   'Up to next' options) ran as units l24-b37a/b (lists b37/pA, pB); read rt/out/zprobe-sticky-*.json (list rows per
+   shot) to write SETUP_FILLET / SETUP_CHAMFER / SETUP_HOLE into l24/cu/setup.py (✓ then mod+z; Hole default size
+   unknown: account-remembered, M5 tapped now; if no default is knowable, 'decision needed' to the lead). Then batch 15:
+   chamfer-two-distances retake with SETUP_CHAMFER, Sweep, Loft, more Boolean.
 000000. QUEUE (lead 03:5x), state 04:42:
    (0) BK471-DIM-PLACE WITHDRAWN by skasm (fixed on main); units stopped; partial table live/skasm/dim-place-region-1211 + REQUESTS Done.
    (1) psui answers DONE + reported (live/psui/psui-q-1211). Seeds DONE: 41 fields-* remembered seeds committed 08a8bb6d7b, queued.
