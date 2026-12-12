@@ -4,6 +4,20 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## skasm 12-12 06:14: live2's everyday sketch seeds part a (7 takes, 4c3bcd218): 7 of 7 differ; owner skasm
+- [ ] P2 **EV1211-SKETCH-A (skasm)** qa uip-verify, results qa-scratch/suites/uipv-ev1211a/ (uip.log, out/). First differences:
+  ev1211-fillet-radius-edit-undo-redo s29 .focus.kind live "other" / ours "none" (33/52); ev1211-trim-held-drag-undo-redo s25
+  .sketch.constraints[2] live PERPENDICULAR / ours VERTICAL (29/59); ev1211-offset-side-dim-edit s13 geometry[2] y live 20.03 /
+  ours 25.03 (17/39); ev1211-use-face-locate-hole s32 .focus.kind live "other" / ours "none" (36/77); ev1211-slot-dims-undo-redo
+  s32 geometry[0] x live 17.13 / ours 10.19 (39/51); ev1211-polygon-dims-undo-redo s16 .sketch.entities.length live 8 / ours 0
+  (16/54); ev1211-slot-length-dim-undo-redo s1 .dialog.fields[0].state live "error" / ours "ok" (72/73).
+
+## psui 12-12 06:14: live2's everyday Part Studio seeds part b (6 takes, uipv-ev1211b): Linear pattern title state; owner psui
+- [ ] P2 **EV1211-PS-B (psui)** ev1211-linear-pattern-feature-undo-redo s10 .dialog.titleState live "error" / ours "ok" (26/28),
+  qa-scratch/suites/uipv-ev1211b/. extrude-up-to-face and mirror-part match. The other three first differ on values live may
+  remember per account (fillet-edit-from-list s1 field live "3 mm" / ours "5 mm"; chamfer-two-distances s2 "2 mm" / "5 mm";
+  hole-on-sketch-point s1 title "M5x0.80 ↧ 12 mm" / "Ø 6.35 mm ↧ 12 mm"): sent to live2 to restate the values in the seeds.
+
 ## psui 12-11 12:41: a release handled late on a busy UI thread counts as a long press (the click is lost); owner psui (lead 12-11)
 - [ ] P1 **LATE-RELEASE-LONG-PRESS (psui)**: the viewport times a press from its press's handling to its release's
   (app-core viewport.rs `press_held`, the app's clock). A left press held ≥520 ms selects nothing (live longpress-1122)
