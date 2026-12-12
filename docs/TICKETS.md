@@ -22,6 +22,10 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   79040b957e, from ps79 circular-pattern-feature-boss-reapply-ok at 20°): reconcile both live takes in the evaluator. extrude-up-to-face and mirror-part match. The other three first differ on values live may
   remember per account (fillet-edit-from-list s1 field live "3 mm" / ours "5 mm"; chamfer-two-distances s2 "2 mm" / "5 mm";
   hole-on-sketch-point s1 title "M5x0.80 ↧ 12 mm" / "Ø 6.35 mm ↧ 12 mm"): sent to live2 to restate the values in the seeds.
+  qa 12-12 14:55 rerun on green f0424fb7 (fix 8a47aee2ba, uipv-patovl): linear-pattern now MATCHES (28/28), but
+  circular-pattern-feature-boss-reapply-ok regressed: s14-s19 (20°, 2 instances, before Reapply) .dialog.titleState and the
+  feature row live "ok" / ours "error" (18/24); with Reapply (s20+) it matches. Row stays open: the overlap check needs live's
+  rule for the circular 20° copy too.
 
 ## psui 12-11 12:41: a release handled late on a busy UI thread counts as a long press (the click is lost); owner psui (lead 12-11)
 - [ ] P1 **LATE-RELEASE-LONG-PRESS (psui)**: the viewport times a press from its press's handling to its release's
