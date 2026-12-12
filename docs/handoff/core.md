@@ -1,22 +1,26 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-12 12:45) NEXT: (1) gate fix 626e956261 (core-tools; amends the failed f1b36e960c): rimmed-loop check
- now only in what the round takes/adds (kite minus the round's disc; chamfer triangle), loop edges sampled. Replays:
- faceblend fillet-0/1 + lofts-projected's 6 ours again, 3275/3041 still OCCT's; brep 74, kernel blend:: 74, clippy clean.
- bool queued it (unit bool-gate-coretools2, vibe2, start ~14:00, verdict ~16:15). On PASS: touch -c + land.sh from
- core-tools, report. On FAIL: read bool's log lines, fix in core-tools, re-gate (pass the sha).
- (2) 3473 (core-pat, b98cd57c4d, not queued yet): checked chamfer that OCCT fails from its first edge is retried from
- up to 4 other starts, curved first (features.cpp op_chamfer catch). Test a_chamfer_is_the_same_from_any_edge
- (tests/data/blend/sweep3473-chamfer-input.brep). kernel blend:: 74 + crash_inputs ok; the 2 failing orders now 27171.14.
- g++-13 build: /root/core-scratch/g13.log (rerun at 12:43; first run's filter cut the result line). If it has
- "Finished" and no error: touch -c + land.sh from core-pat (stacks on queued f67c2a2e; folds).
- (3) KH F3 (core-kh3, uncommitted, TMPDBG): direct build's extra Blade vertex is NOT a missing post-step: unify_edges,
- unify_same_domain and join_edges_at (turn up to 0.02) all join nothing. bd0 (vibex9 ~/tmp/core/khdump/bd0 = F3's
- direct build; /root/core-scratch/bd.log lists its result): run-on face 5 meets blade wall face 3 in edge 11 (new, 144
- poles) + edge 9 (0.2 mm, the old face-3 edge's curve) with a kink at V* (-217.5675,-1.9395,40.7897) mm, not an input
- vertex. +y side: one edge 6 straight to the corner. So the -y run-on tool's side on face 3 ends 0.2 mm off the corner
- (tool geometry, side-matching). Next: compare the tools' -y and +y side curves at that end (bd0 tools = children 1..).
- Code there now: join_edges_at after the direct build (harmless, keep or drop), F1 jump fix, lies_on extrusion fix.
- Strip TMPDBG (blend_direct.cpp dbg print, blend_section DIRECT_ALL/DUMP, crash_inputs.rs EDGES/JOIN) before any commit.
+RESUME HERE (12-12 14:24) NEXT: (1) KH F3 (core-kh3; WIP commit 5874fd0836 = branch core-kh3-wip on origin, HAS TMPDBG):
+ the extra Blade vertex was split_face (blend_direct.cpp) finding the run-on tool's touch curve crossing the blade crease
+ 0.2 mm short of the corner (the round is tangent to the crease's other face there; the curves 1e-4 mm apart). Fix:
+ along_to_end in split_face: a crossing whose cut stays within snap of that boundary to its nearer end (within 25% of
+ the cut's chord) is that end. bd0 (vibex9 ~/tmp/core/khdump) now 12 edges. Knifehandle (tools-K, /root/core-scratch/
+ khK2.log): with NOSHAPE_TMPDBG_DIRECT_ALL=1 31/32 (was 6/32: the 25-feature loss is GONE; run-on direct build 12
+ edges); without it 31/32 as main. Next: decide whether the run-on direct build goes on for all (the DIRECT_ALL gate in
+ blend_section; compare Fillet 3's time and faces with main), strip TMPDBG, crate tests (kernel blend::, crash_inputs),
+ g++-13, land.
+ TMPDBG to strip: blend_direct.cpp (tool face print, "TMPDBG split fails" x5, cut_edge prints, crossing prints,
+ PIECE_EDGES, BOUND_SPLITS, loose-vertex print), crash_inputs.rs (TOOLS, EDGES, JOIN), blend_section.rs (DIRECT_ALL,
+ DUMP, the "run-on direct build" print). Keep: along_to_end, the two 3558 fixes below, lies_on extrusion, F1 jump fix.
+ (2) bool's 3558 (vibex9 ~/tmp/core/sd3558/fillet-2 = ours' input, so3558 = OCCT's): NOT a no-op (told bool): input
+ 1893.647 mm3/9 faces -> ours 1864.207/9 (the glued Boolean, since our direct build declines), OCCT-input 1850.047/15,
+ OCCT as-is fillet 1870.499/10. Input clean (all vertex tol 1e-4 mm). Fixed in core-kh3: a cut piece shorter than snap
+ between one vertex (cut_edge failed SameParameter) is skipped; 2D-only crossings (3D points > snap apart: cut 0 x
+ cut 1 on blend 0, 9.47 mm) left out. Left: the direct build now finishes (13 faces, 1878.66 mm3: MORE than the input,
+ wrong) with a vertex at (-7.2122 14.0354 3.1346) mm carrying edges that end at z 1.7852 and ~13.197 (tol 10 mm).
+ Boundary splits are all consistent (BOUND_SPLITS print), so the merge happens in sewing / fit_vertex_tolerances:
+ trace the sew (BRepBuilderAPI_Sewing at sew_tol) on the pieces next. Which result is right is unknown: ask live2 for a
+ live probe if ours and OCCT's still differ once the direct build works. .k6.sh replays it.
+ (3) Gate fix 626e956261 PASSED bool's gate, QUEUED 6cb738ee (lead reports lands). 3473 chamfer retry a6a9fc4d queued.
  DONE 12-12 since 11:18: un559 already matches live (fully-under profile builds; partial refuses): ticket closed, test
  note fixed, f67c2a2e queued. Intersect landed 7b8d936ead. 3535: live2's probe (seed cp3535-bar-overhang-fillet-at-wall,
  b1032c1c): rounds RUN ON past the wall, notch the block top = ours' Boolean input's result; OCCT-Boolean input (a face
