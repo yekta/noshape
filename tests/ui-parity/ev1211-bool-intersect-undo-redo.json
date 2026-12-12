@@ -1,10 +1,115 @@
 {
  "name": "ev1211-bool-intersect-undo-redo",
- "about": "overlap: Boolean, Intersect, Keep tools off, both top faces clicked (Part 1 at (15,15,10), Part 2 at (40,15,15)), \u2713 (the 10 x 10 x 10 overlap is left); undo, redo; from bo229-intersect's live steps",
+ "about": "Setup (account-sticky Keep tools reset): Boolean, Union, Keep tools off, both top faces, \u2713, undo. Then: overlap: Boolean, Intersect, Keep tools off, both top faces clicked (Part 1 at (15,15,10), Part 2 at (40,15,15)), \u2713 (the 10 x 10 x 10 overlap is left); undo, redo; from bo229-intersect's live steps Live: after the reset the Boolean opens with Keep tools off; Intersect of both parts previews one part and \u2713 commits Boolean 1 (Part 1 only, the overlap). Undo brings back Part 1 and Part 2 without Boolean 1, redo commits it again (the shot equals the committed one).",
  "area": "bool",
  "source": "live2 12-11, lead: everyday Boolean/solid flows with undo/redo",
  "start": "overlap",
  "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Boolean"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Union"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Keep tools",
+    "set": false
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     15,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     40,
+     15,
+     15
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "setup-bool"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "setup"
+  },
   {
    "do": "click",
    "on": {
