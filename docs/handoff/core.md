@@ -1,5 +1,7 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-12 08:59) ORDER (lead): (1) kh F3: direct build for its run-on tool, (2) sweep9 3275/3041 fix through bool's
+RESUME HERE (12-12 09:00) NEXT ITEM (lead 09:00): while the kh F3 A/B waits in the slot, take core findings from psui's ev1212
+ replays and qa's alerts first (check TICKETS core rows / psui ev1212 notes), then sweep seeds; report at the next land.
+ Intersect Targets QUEUED dac53136 (lead told). Was: ORDER (lead): (1) kh F3: direct build for its run-on tool, (2) sweep9 3275/3041 fix through bool's
  gate, (3) knifehandle F1 (parked fix, below), (4) UE470 s151 edge names (qa: all 11 Hole takes first differ at s151, Hole
  item live "Edge of Extrude 2" vs ours "Edge of Extrude 1"; qa-scratch/suites/uipv-ue470s121-1211{a,b}), (5) release
  timings kh F1/F3 + britatap F1, (6) quintic Coons time-box, (7) singularities after Loft 3.
