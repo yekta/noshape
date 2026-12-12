@@ -668,6 +668,7 @@
      "kind": "context-menu",
      "rows": [
       "Hide 2 parts",
+      "Curve/surface analysis…",
       "Isolate…",
       "Make transparent…",
       "Section view…",
@@ -814,6 +815,7 @@
      "kind": "context-menu",
      "rows": [
       "Hide 2 parts",
+      "Curve/surface analysis…",
       "Isolate…",
       "Make transparent…",
       "Section view…",
@@ -2444,6 +2446,7 @@
      "kind": "context-menu",
      "rows": [
       "Hide 2 parts",
+      "Curve/surface analysis…",
       "Isolate…",
       "Make transparent…",
       "Section view…",
@@ -2590,6 +2593,7 @@
      "kind": "context-menu",
      "rows": [
       "Hide 2 parts",
+      "Curve/surface analysis…",
       "Isolate…",
       "Make transparent…",
       "Section view…",
@@ -4145,6 +4149,7 @@
      "kind": "context-menu",
      "rows": [
       "Hide 2 parts",
+      "Curve/surface analysis…",
       "Isolate…",
       "Make transparent…",
       "Section view…",
@@ -4291,6 +4296,7 @@
      "kind": "context-menu",
      "rows": [
       "Hide 2 parts",
+      "Curve/surface analysis…",
       "Isolate…",
       "Make transparent…",
       "Section view…",
@@ -5814,6 +5820,7 @@
      "kind": "context-menu",
      "rows": [
       "Hide 2 parts",
+      "Curve/surface analysis…",
       "Isolate…",
       "Make transparent…",
       "Section view…",
@@ -5960,6 +5967,7 @@
      "kind": "context-menu",
      "rows": [
       "Hide 2 parts",
+      "Curve/surface analysis…",
       "Isolate…",
       "Make transparent…",
       "Section view…",
@@ -6857,5 +6865,13 @@
    "te": 301201
   }
  ],
- "t0_epoch_ms": 1796924159637
+ "t0_epoch_ms": 1796924159637,
+ "patched": [
+  {
+   "at": "2026-12-12",
+   "by": "psui (lead 12-12)",
+   "what": "'Curve/surface analysis…' inserted before 'Isolate…' in a planar face's context menu",
+   "why": "live's runtime of 12-11 offers it on planar faces (live2 PLANAR-ANALYSIS 12-12: a fresh block's top and front faces; sec386-add-plane, fields-exp377-face-dxf-3); this take is older, otherwise unchanged; no retake (lead)"
+  }
+ ]
 }

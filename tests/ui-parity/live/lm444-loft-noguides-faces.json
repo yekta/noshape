@@ -6228,6 +6228,7 @@
       "Extrude\u2026",
       "Revolve\u2026",
       "Hide Part 1",
+      "Curve/surface analysis\u2026",
       "Isolate\u2026",
       "Make transparent\u2026",
       "Section view\u2026",
@@ -6385,6 +6386,7 @@
       "Extrude\u2026",
       "Revolve\u2026",
       "Hide Part 1",
+      "Curve/surface analysis\u2026",
       "Isolate\u2026",
       "Make transparent\u2026",
       "Section view\u2026",
@@ -6586,6 +6588,7 @@
       "Extrude\u2026",
       "Revolve\u2026",
       "Hide Part 1",
+      "Curve/surface analysis\u2026",
       "Isolate\u2026",
       "Make transparent\u2026",
       "Section view\u2026",
@@ -6972,5 +6975,13 @@
    "te": 142472
   }
  ],
- "t0_epoch_ms": 1796627393073
+ "t0_epoch_ms": 1796627393073,
+ "patched": [
+  {
+   "at": "2026-12-12",
+   "by": "psui (lead 12-12)",
+   "what": "'Curve/surface analysis\u2026' inserted before 'Isolate\u2026' in a planar face's context menu",
+   "why": "live's runtime of 12-11 offers it on planar faces (live2 PLANAR-ANALYSIS 12-12: a fresh block's top and front faces; sec386-add-plane, fields-exp377-face-dxf-3); this take is older, otherwise unchanged; no retake (lead)"
+  }
+ ]
 }

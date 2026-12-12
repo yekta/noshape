@@ -692,13 +692,11 @@ impl PartStudioView {
                             let bm = b.clone();
                             m = m.item(icon_item(if com_shown { "Hide center of mass" } else { "Show center of mass" }, "com-indicator", Box::new(move |this, _, cx| this.toggle_center_of_mass(&bm, cx))));
                         }
-                        // A curved face too; a planar one has Section view… instead (live appearance-spline-face, its
-                        // spline face: Curve/surface analysis… after Hide all parts, no Section view…), as has a
-                        // selection of faces and edges (live ctx-menus-1117 face-and-edge).
-                        // A cylinder's face has both (live appearance-maker-plate-r8-face, a fillet's face), as has a
-                        // Loft's cone (msr391-loft-noguides).
+                        // A face too, after Hide all parts (live appearance-spline-face); a planar one since live's
+                        // runtime of 12-11 (sec386-add-plane, fields-exp377-face-dxf-3: beside its Section view…). Not
+                        // a selection of faces and edges (live ctx-menus-1117 face-and-edge), unless an axial face's.
                         let sectioned = k == PickKind::Face && (planar_target || mixed || axial);
-                        if k == PickKind::Edge || (k == PickKind::Face && (!sectioned || axial)) {
+                        if k == PickKind::Edge || (k == PickKind::Face && (!mixed || axial)) {
                             let re = r.clone();
                             m = m.item(item("Curve/surface analysis…", Box::new(move |this, w, cx| {
                                 this.selection = vec![re.clone()];

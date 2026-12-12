@@ -215,6 +215,7 @@
       "Hide Surface 2",
       "Hide other surfaces",
       "Hide all surfaces",
+      "Curve/surface analysis\u2026",
       "Isolate\u2026",
       "Make transparent\u2026",
       "Section view\u2026",
@@ -235,7 +236,7 @@
       "Edit appearance for Surface 2\u2026",
       "Add appearance to face\u2026"
      ],
-     "highlighted": 21,
+     "highlighted": 22,
      "disabled": []
     },
     "selection": {
@@ -3138,5 +3139,13 @@
    "te": 65719
   }
  ],
- "t0_epoch_ms": 1795814423224
+ "t0_epoch_ms": 1795814423224,
+ "patched": [
+  {
+   "at": "2026-12-12",
+   "by": "psui (lead 12-12)",
+   "what": "'Curve/surface analysis\u2026' inserted before 'Isolate\u2026' in a planar face's context menu",
+   "why": "live's runtime of 12-11 offers it on planar faces (live2 PLANAR-ANALYSIS 12-12: a fresh block's top and front faces; sec386-add-plane, fields-exp377-face-dxf-3); this take is older, otherwise unchanged; no retake (lead)"
+  }
+ ]
 }

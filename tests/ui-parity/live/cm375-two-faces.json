@@ -776,6 +776,7 @@
       "Show dimensions",
       "Show dependencies of Extrude 1\u2026",
       "Hide Part 1",
+      "Curve/surface analysis\u2026",
       "Isolate\u2026",
       "Make transparent\u2026",
       "Section view\u2026",
@@ -796,7 +797,7 @@
       "Edit appearance for Part 1\u2026",
       "Add appearance to 2 faces\u2026"
      ],
-     "highlighted": 21,
+     "highlighted": 22,
      "disabled": []
     },
     "selection": {
@@ -913,6 +914,7 @@
       "Show dimensions",
       "Show dependencies of Extrude 1\u2026",
       "Hide Part 1",
+      "Curve/surface analysis\u2026",
       "Isolate\u2026",
       "Make transparent\u2026",
       "Section view\u2026",
@@ -933,7 +935,7 @@
       "Edit appearance for Part 1\u2026",
       "Add appearance to 2 faces\u2026"
      ],
-     "highlighted": 21,
+     "highlighted": 22,
      "disabled": []
     },
     "selection": {
@@ -1100,6 +1102,7 @@
       "Show dimensions",
       "Show dependencies of Extrude 1\u2026",
       "Hide Part 1",
+      "Curve/surface analysis\u2026",
       "Isolate\u2026",
       "Make transparent\u2026",
       "Section view\u2026",
@@ -1120,7 +1123,7 @@
       "Edit appearance for Part 1\u2026",
       "Add appearance to 2 faces\u2026"
      ],
-     "highlighted": 21,
+     "highlighted": 22,
      "disabled": []
     },
     "selection": {
@@ -1767,5 +1770,13 @@
    "te": 70196
   }
  ],
- "t0_epoch_ms": 1796535526537
+ "t0_epoch_ms": 1796535526537,
+ "patched": [
+  {
+   "at": "2026-12-12",
+   "by": "psui (lead 12-12)",
+   "what": "'Curve/surface analysis\u2026' inserted before 'Isolate\u2026' in a planar face's context menu",
+   "why": "live's runtime of 12-11 offers it on planar faces (live2 PLANAR-ANALYSIS 12-12: a fresh block's top and front faces; sec386-add-plane, fields-exp377-face-dxf-3); this take is older, otherwise unchanged; no retake (lead)"
+  }
+ ]
 }
