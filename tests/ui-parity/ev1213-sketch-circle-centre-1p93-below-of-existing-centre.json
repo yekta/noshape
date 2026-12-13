@@ -1,0 +1,150 @@
+{
+ "name": "ev1213-sketch-circle-centre-1p93-below-of-existing-centre",
+ "about": "Sketch on Top, n: circle (20,15) r5, Escape; c, no hover, centre (20, 13.07) (1.93 below of the centre), rim (29,13.07), Escape (snaps?); undo, redo. Live: circle (20.1,15.01) r4.96. Circle tool, no hover, centre clicked at (20,13.07) (1.94 below): snaps onto the centre (20.1,15.01) with COINCIDENT; r 9.29. Undo removes it; redo restores it.",
+ "area": "psui",
+ "start": "empty",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "c"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     20,
+     15
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     25,
+     15
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "circle"
+  },
+  {
+   "do": "key",
+   "key": "c"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     20,
+     13.07
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     29,
+     13.07
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "circle2"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "undone"
+  },
+  {
+   "do": "key",
+   "key": "mod+y"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "redone"
+  }
+ ]
+}
