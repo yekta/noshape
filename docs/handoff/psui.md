@@ -41,6 +41,25 @@ rest), called by the assembly's refresh_scene when its manipulator frame (ui.man
 test_view (quick presses) for the 4 assembly test windows and the test waits for triad then manip_hover. vibex9 Linux:
 part-studio feel 54/54, assembly-ui 291/291. Check Windows CI after it lands; then remove worktree psui-p0 by exact name.
 
+## UPDATE 12-13 10:50
+- Landed: 9054e3434f (renamed part's owner), 2c7ee2fa74 (drop tooltip). QUEUED 5cd8f985: circle radius click never on its own
+  centre, suppressed sketch → no Edit Sketch…/Show dimensions in the row menu, full round failure blames all 3 fields (FIL3).
+- Worktree psui-v2 (branch psui-v2, on top of 5cd8f985): dd191cf550 undo rule + UNCOMMITTED feature_dialog.rs follow-up
+  (typed_over keeps the stored ParamValue and put_back restores it when the typed text equals it, so a cached evaluation
+  isn't a change) + UNCOMMITTED features_a.rs test an_extrude_of_a_circle_through_the_ui_parity_stl_box_touches_it.
+  Mac run of both: /root/psui-scratch/psstl.sh → psstl.log. If green: commit, touch -c, land from psui-v2.
+- Undo rule (live2 seeds 610d0bda/d75018982a/75481ada78/79b9e2308b/8c3e81eb, handoff 8031e18003 L4 72-77):
+  ✓ unchanged or Escape: no step. Any setting changed and put back before ✓: a step (mod.rs accept_edit `touched` =
+  dialog history non-empty → Undo::EvenUnchanged). Typed text: stored text retyped exactly = no step ("2 mm" over "2 mm"),
+  "2" over "2 mm" = a step (feature_dialog typed_over / stored_retyped on Blur and Enter). Check the L4 72-77 seeds too
+  (Revolve, Plane, Fillet, Chamfer, Keep tools, Centered, Equal spacing, mirror plane, Second end, Draft, Full revolve).
+- Replay with fixes (psui-ev, vibex9 ~/tmp/psui/fix, names in /root/psui-scratch/fixnames.txt): 24/27, all queued fixes
+  match live; diffs: distance-retyped-with-unit s34 (fixed by the uncommitted follow-up), fillet-full-round s10
+  (remembered Radius 3 mm, pinned in psui-ev's seed copy: commit it docs-only), import24-stl s31 (KT3-STL: still New).
+- KT3-STL: cause not found; the Mac test above with the real file says whether the regen touch probe or the UI path fails.
+- Report to the lead/qa after the next replay: EV1212-POCKET-SKETCH-AUTOHIDE, EV1212-DELETE-PART-RENAMED-OWNER, the two
+  tooltip rows, EV1212-SUPPRESSED-SKETCH-ROW-MENU all match live with the fixes (replay above).
+
 ## UPDATE 12-13 07:22
 - Landed: b63221c68a (was 5306304f: circle centre snap, drop-target tooltip hold, renamed owner, Edit-sketch row). QUEUED b67b52f9 (psui-sw: asm mate-preview hover d4b/d4e test = live, the last open interaction-feel cell; feel doc stale "open"/duplicate rows dropped; LATE-RELEASE-LONG-PRESS ticked). Land psui-seeds (worktree psui-seeds, log /root/psui-scratch/land-seeds.log): 508a9904 pins remembered Fillet 1 mm / Chamfer 1 mm / Plane Point normal (LINE_POINT) in 4 ev1212 seeds; 6ff862a2 live_defects from_step: plate-with-hole s13, revolve-groove s7 (DECISIONS 59d6f80b61: live's iso no-circle and zero-height rect are shortcomings; skasm's zero-size click rule stays).
 - Interaction feel: every row in interaction-feel.md is = now. Nothing open.
