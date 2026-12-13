@@ -4,7 +4,7 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-13 12:39 UTC.
 
-## RESUME HERE (12-13 13:15 UTC): 1663 stack queued; coax + tangent-march closed; next from the lead
+## RESUME HERE (12-13 13:2x UTC): 1663 stack queued (88ddf506); NOW Shell thin-wall ranking (NEXT below)
 - LANDED: f19e627a (599 + Windows heal) as 6a861201 10:45; volume switch 3a1d4b39 (df314786c2). Worktrees bool-winprobe/
   winfix/599/volume, branch bool-winprobe, host copies removed (winfix probe diff /root/bool-scratch/bool-winfix-probe.diff).
 - 1663 + 2115 + tolerance retry QUEUED 88ddf506 (12:28, bool-1663; lead: no re-gate). Gate PASS rc 3 (replay 4911->4910,
@@ -39,7 +39,13 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-13 12:39 UT
   lead rules for one pair. Case ymini ~/noshape-host/bool-keep/tan/one (5fc7ca84cdc683ec; its Boolean: ours 19/53 vs
   OCCT 15/43 unified, the app's path rust = live at that feature); vibe2 ~/tmp/bool/tan (rec/, delete when done).
   Probe scripts /root/bool-scratch/.probe-tan{,2,3}.sh, diff /root/bool-scratch/bool-mt-probe-tan.diff.
-- NEXT: ask the lead (queue empty after the two boxes).
+- TANGENT-SECTION-MARCH: lead 12-13 13:2x "keep it closed".
+- NEXT (lead 12-13 13:2x): Shell by_quadrics general trimming (SHELL-HANG thin walls), its condition now met. STEP 1,
+  report before coding: rank the Shell cases where ours hangs, times out (30 s budget) or falls back to OCCT on thin
+  walls, by user-visible time, over real documents (parity models), qa's 190 docs and my shell sweep. STEP 2: take the top
+  one, bar = live/OCCT, gate unchanged elsewhere, one-gate time box. Leads: TICKETS SHELL-HANG-SPEED (Shell 3 98 ms now
+  at the bar; Shell 2 "Could not shell part" 316 ms) and SHELL5-AFTER-SHELL3 (Shell 5 2.6 s: 195 slab cuts one at a time).
+  Live2's coaxial set was checked on the v0.4.97 CLI: = live (script /root/bool-scratch/cli/coaxset.py, CLI tarball there).
 - Recording a doc's Booleans: copy the gate's ops test binary (vibe2 ~/agents/<wt>-gate/target/release/deps/all-* that
   lists parity::parity_models), run NOSHAPE_PARITY_MODELS=/home/ngyekta/parity/models NOSHAPE_PARITY_ONLY=<doc>
   NOSHAPE_RECORD_BOOLEANS=<dir> <bin> parity::parity_models --exact --ignored --nocapture --test-threads=1; replay with
