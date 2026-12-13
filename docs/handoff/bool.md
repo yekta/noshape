@@ -2,9 +2,35 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-13 04:19 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-13 05:5x UTC.
 
-## RESUME HERE (12-13 04:19 UTC): 3 lands waiting (stack, 1663, volume); 2115 probe running
+## RESUME HERE (12-13 05:5x UTC): stack gate waiting; 1663 + 2115 gates next; volume switch queued to land
+- STACK 8d7e191bf2 (bool-599: 599 fix + Windows fix): Windows run 49061740364 SUCCESS, Linux ok. Unit bool-gate-stack
+  still "waiting for another gate on vibe2" (core-ev12 gate's parity suite) since 03:29. LAND on PASS (rc 3) from
+  bool-599: rebase, diff --stat, touch -c, land.sh. Path to the 17:00 cut. Then delete remote bool-winprobe, remove
+  worktrees bool-winprobe, bool-winfix, bool-599 (+ host copies).
+- 1663 fdf002e518 (bool-1663): unit bool-gate-1663 starts after bool-gate-stack -> /root/bool-scratch/gate-1663.out.
+- 2115 FIXED, UNCOMMITTED in worktree bool-2115 (from origin/main 05:3x): shell.cpp clip_behind_openings's concave
+  test now in_front_along() (points of the kept face just inside its shared edges with the removed face; centroid
+  only without a shared edge). Cause: the can's whole cylinder centroid (on its axis) was "in front" of the pocket's
+  side wall -> 68.3 mm³ of wall clipped. NOCLIP probe gave 22780.187 / 22 F = live 22780.185 / 22 F. Test:
+  shell::a_shell_keeps_the_filler_at_a_pockets_corner now loops OCCT's copy (sweep-2115-input.brep, faces 3,8) and
+  ours (NEW data seed2115-ours-input.brep, faces 8,9), want 22780.185 +-0.01 and 22 faces (it asserted our old
+  22711.891). Rerun: unit bool-2115-t2 -> /root/bool-scratch/t-2115b.out (first run: 49 ok, only that test failed as
+  expected). On all-ok: rm .t-2115.sh, commit, queue gate after bool-gate-1663 (one gate at a time), land on PASS.
+- VOLUME SWITCH (lead 04:1x / 05:0x): 26dff4edb9 (Measure, assembly mass props, CLI volumes) + 1138036905
+  (interference Part Studio + assembly, FS evVolume solids, evMassProperties/evApproximateCentroid) QUEUED as
+  3a1d4b39 (precheck passed). Timing (NIST MTC CRADA STEP, 36 solids, 77 commons, Mac release): volume() 232.3 ms vs
+  mass_properties 231.9 ms, check 77.7 s total -> no slowdown. After it lands remove worktree bool-volume.
+- 2729 CLOSED: geometry exact; only volume()'s adaptive 1e-7 misreads (lead: compares use mass_properties).
+- P3 NEW (lead 05:5x), after the above: SPLIT ROBUSTNESS. Impeller split-53 (Linux) and split-54 (Mac): inputs
+  0.014 nm apart give 14 vs 15 edges, deterministic per dump. Dumps vibex9 ~/agents/core-keep/{imp-bool,macfil}/
+  split-5{3,4}; replay arm /root/core-scratch/boolean-dump-hook-v2.patch (applies on main). core owns the ordering
+  cause; mine is only why the split is that sensitive.
+- Probe trees (never land): bool-winfix has uncommitted probe prints (tests/shell.rs out faces/volumes; shell.cpp
+  CLIPPROBE + NOSHAPE_SHELL_NOCLIP); bool-mt likewise. Macs usable (ymini one 6-job slot, nice 19); gates on vibe2.
+
+## PREVIOUS RESUME (12-13 04:19)
 - 04:19 STATE: Windows run 49061740364 = SUCCESS (disc e2e ok on Windows); Linux (vibex9) 49 kernel Shell + e2e ok.
   The stack 8d7e191bf2 lands on its gate's PASS alone now (unit bool-gate-stack, still waiting for core's gate).
 - 1663 COMMITTED fdf002e518 (bool-1663). T2 shell: 2 fails, both PRE-EXISTING on main (std_oracle::shell_regenerates_
