@@ -9,6 +9,26 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
 - 12-13 14:59 RESUME HERE (newest; the blocks below hold where this doesn't say).
+  - 20:20: fa4c4afb still QUEUED. 6th commit 019222ec9d LOCAL in skasm-mac (not queued): unwoken TANGENT for a
+    circle the line clears by <= NEAR_TANGENT_PX 2.5 (0.3 mm yes, 1 mm no: fb48cd75, bc5d877260 e); in_point a pixel
+    shorter to the pointer's right (1.93 right no, 2.03 left / 1.9 up/down yes: bc5d877260 d; sketch unit test
+    updated); last_line_end (set by Escape on Line, woken for the next drawing tool's FIRST click within
+    LAST_LINE_END_PX 15: 3 mm off -> HORIZONTAL, also for a circle centre; not an earlier line's: bc5d877260 a/c,
+    a059d07bdf); PARALLEL floor 1.07 deg; tests line_end_reach_as_live2_dfa656df68, snaps_one_and_a_half_off_a_line_end
+    (cac37bac66: rect corner + tangent 3pt arc, ours shares the end point, no COINCIDENT), snap_reach 1.93/2.48/left/up.
+    mt150 green (scene 456, sketch 56), clippy152 -D warnings clean. psui mt147 on vibex9 was STILL COMPILING (log
+    ~/tmp/skasm/mt147.log, started before the last test edits): rerun psui before queueing.
+  - NEXT (fix forward): PARALLEL REFUTED: 48000/len^3 and the floor are wrong. Live2 8241cc4ffd: 76 px ref 5 deg yes, 7/8
+    no (the 72 px 7 deg came from the WALK wake, 0464861b3e: different mechanism, keep its test); 250 px 1 / 1.5 deg
+    yes, 2 / 2.15 no. Fits len*tan(theta) <= ~7-8 px (constant end offset, maybe the 7.5 px box); whose length (ref vs
+    new line) from live2's clean 40 px retake (3/5/7/8/10/12 deg, running). Conflict: snaps matrix row
+    wake/sketch-line/parallel (150 px, 3 px no) must move to the live numbers. Then queue fa4c4afb+019222ec9d+fix from
+    skasm-mac (requeue folds fa4c4afb).
+  - OPEN: circle centre 2.2 right / 2 up of a centre (7.9/7.2 px) lands on the RIM in live, ours the centre via
+    square_point_snap (DRAW_POINT_SQUARE_PX 7.2 pixel square; sub-pixel); 4 mm-off line end gives nothing (ok).
+    New live2 seeds since 19:2x: dfa656df68, 18689faab5, 4bcb675fd2, bc5d877260, cac37bac66, 8241cc4ffd. Also cac37bac66:
+    selected line, tool off: hovering its own end 85 px, other line middle 345 / end 97 (renderer, with tool-on sizes).
+    rp62 replay still to run (app build; ymini2 back since 19:39, vibex9 for replays).
   - 19:29: 98a52e1f LANDED (main had it: land.sh skipped the 4 cherry-picks). 5th commit QUEUED fa4c4afb: woken_curves
     (a hovered LINE stays woken across set_tool, points don't, 06d42861cf); inference.rs PARALLEL to a woken line
     reaches PARALLEL_REACH_PX3=48000 / len_px^3 rad (cap 7.5 deg): 7 deg yes / 8 no at 72 px (0464861b3e), 2 px yes /
