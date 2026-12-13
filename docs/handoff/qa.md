@@ -7,26 +7,29 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-13 00:2x UTC)
+## RESUME HERE (12-13 06:2x UTC)
 FIRST: re-arm the waiter: `bash /root/qa-scratch/bin/wait4.sh` (background, timeout 7200000); re-arm on every fire. Output line N maps to
-unit N-4 of its `for u in` list (line 2 = Mac alerts+fails count). Per-step diffs: `cd ~/projects/noshape-wt/qa && QA_STEPS=1 python3
-/root/qa-scratch/uipcmp/run.py --compare-only --out <suite>/out <scenario> | grep STEPDIFF`.
-- 05:00 CUT (timers qa-cut-0345/0450 -> cut-auto -> cut-verdict): verdict ends with mn() = the green's Mac compat line; before 04:45 it says
-  "macOS CLI compat NOT RUN on <green>: Macs off by user ruling until 04:45 UTC" (lead: say so in the verdict). Send it to the lead.
-- USER RULING (lead 12-12 23:4x): NO ssh/rb.sh/compat on ymini or ymini2 until 12-13 04:45 UTC. qa-mac-compat stopped; one-shot
-  qa-mac-compat.timer restarts it 04:46 (check it ran: systemctl status qa-mac-compat).
-- Mac compat (lead 12-12, standing): bin/maccompat.sh, unit qa-mac-compat: each new watcher green -> release noshape-cli built from that sha
-  (worktree noshape-wt/qa-mac) on ymini (rb.sh slot) + vibex9, macsig.py regenerates 190 docs (tickets/corpus/compat-v0443; private docs
-  never on the Mac) on both, macdiff.py -> compat/mac/<sha>.txt; new macOS-only diffs -> /tmp/lead/qa-alerts "qa mac ALERT".
-  Known (compat/mac/known.jsonl, rows 28fffd3fdd, core): MAC-FILLET-HANG-INVALID-SOLID, MAC-IMPELLER-LOFT-TOPOLOGY. Volume tol 1e-5.
-  Mac copies in ymini ~/noshape-host/qa-keep (docs, rel/0.4.97 CLI). Runs so far: 227d9cb6 (3, 2 filed), f08f16d0, ef51f6b2: 0 new.
-- v0.4.97 FINAL GO sent 21:07 (all checks; log compat/rel-0.4.97-install.log). Cut scripts use bin/tested-sha.sh (CI's tested sha).
-- To score when their units end: patovl3 (core 2f60c28f24 EV1211-PS-B fix 3: both pattern takes; patovl2 had circular ok, linear s10-11
-  live error/ours ok, row 380fd6357f); chbf2 (core revert fac1655fe2, chamfer-tangent retake bb783e95: s69-76 should now error as live);
-  chprobe (live2 6d325a65 probes, live: both CHAMFER_FACE_RANGE_TOO_LARGE, volume unchanged; check green has fac1655fe2); chbf (3 batch-39);
-  kt3/fil3 (4e52a07e; Keep tools diffs on retaken kt39 seeds are REAL); live2 seed units ev1212s..ev1212bi, exp377b, offdim, hole2, kt1,
-  kt2, ev1212r. Rule: remembered-value / Keep tools diffs on un-retaken seeds are artefacts (notes /root/qa-scratch/keep-tools-artefacts.txt).
-- Scored since 19:1x (send live2 in one message): ev1212q 3/3 265/265, bint 1/1 46/46 (c now 6/6); fv51 12/12 (noted e01c13befb).
+unit N-4 of its `for u in` list (line 2 = Mac alerts+fails count); decode: L=$(grep -o 'for u in [^;]*' wait4.sh | head -1 | sed 's/for u
+in //'); set -- $L; echo ${!((n-4))}. Per-step diffs: `cd ~/projects/noshape-wt/qa && QA_STEPS=1 python3 /root/qa-scratch/uipcmp/run.py
+--compare-only --out <suite>/out <scenario> | grep STEPDIFF`. Notes/scores: /root/qa-scratch/scores-1212.txt, keep-tools-artefacts.txt.
+- 05:00 CUT SKIPPED (lead 03:5x): every T1 ci.yml run on main since 12-12 12:30 red (Windows e2e shell_of_a_disc_with_a_boss_and_a_block,
+  e2e.rs:14211); last T1-green ff443c0f is older than v0.4.97. bool's fix 3984512dd6 (stacked on the 599 fix). 04:50 auto-verdict named
+  ff443c0f: ignored. 17:00 CUT: verdict on the first sha CI tests 3-OS T1 green after bool's land, WITH Mac compat (timers 15:45/16:50
+  run cut-auto; cut-verdict's mn() adds the Mac line). T2 scheduled runs don't count.
+- Mac compat back since 04:46 (qa-mac-compat, restarted by Motile 06:07, still running): 177ee2fb6 and 8e577ba15 MACDIFF 0 (known 2).
+  Details: bin/maccompat.sh, macsig.py, macdiff.py, compat/mac/known.jsonl (MAC-FILLET-HANG-INVALID-SOLID, MAC-IMPELLER-LOFT-TOPOLOGY).
+- Motile restart 06:07 restarted the loops (compat-loop, mac-compat, depq, nightly, tabwatch, index-daily, redo-bo463: waits for a
+  bo463 retake); qa-v-* units kept running. qa-cut-rearm failed since 12-08 (stale, harmless).
+- Rows filed 12-13 (TICKETS): EV1212-UNION-EDGE-OWNER (core), EV1212-CIRCLE-AFTER-SECOND-CLICK (skasm), EV1212-POCKET-SKETCH-AUTOHIDE (psui),
+  EV1212-DELETE-PART-RENAMED-OWNER (psui), EV1212-COUNTERSINK-DEFAULT-DIAMETER (core: a scenario pin; a553d9fa81 pins 11.2 mm, unit qa-v-csink:
+  close the row if it matches). EV1211-SKETCH-A offset-side-dim-edit STILL FAILS (6d99e28c5e; skasm told).
+- Scored 12-13 (all sent): ev1212r 1/6 (5 retaken -> unit ev1212bq), ev1212x 3/6 (2 retaken 3d800e32 -> ev1212cm), ev1212v 4/5,
+  ev1212s/t/u/w/y/z all match; kt1 + kt2 6/6 after setup (all diffs inside the Keep tools reset, s1-10); hole2: sketch-point ok.
+- Units to score as they end (all armed; live2 seeds wait for green): chbf, chbf2 (core revert fac1655fe2: chamfer-tangent s69-76 error as
+  live), chprobe, patovl3 (core 2f60c28f24, EV1211-PS-B), kt3, fil3, csink, ev1212aa..bp, bq (ev1212r retakes), br..by, bz..cl, cm..cy
+  (no co: same as cl), cz, da, db, dc (fc4c4378 not on main yet). Rule: remembered-value / Keep tools diffs on un-retaken seeds and inside a
+  take's reset setup are artefacts; compare from after the setup. Real diffs -> TICKETS row (docs-only land) + tell the owner (agent_status
+  first; skip >200k, note pending in scores-1212.txt).
 
 ## Earlier (12-10 02:52 UTC)
 - v0.4.92 re-cut on green a0a4a6f71 (v3 5d273877fc + Draft opt-out ffb982a761): NO-GO (lead agreed; 05:00 cut skipped). Speed GO (5 docs
