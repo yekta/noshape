@@ -140,6 +140,7 @@ fn rows() -> Vec<Row> {
     let d = (H, H);
     vec![
         // Reach. A point is a 15 px square (catalogue: 7 px straight out, 9–10 diagonally, not 8 / 11).
+        // (With the pointer to its right a point or a circle's rim reaches 6 px: live2 bc5d877260, 2398c1a3, 33962d4c.)
         point_row("reach/line-end/straight", VERTICAL_LINE, S, C(0., 80.), (1., 0.), false, &["COINCIDENT"]),
         point_row("reach/line-end/diagonal", VERTICAL_LINE, S, C(0., 80.), d, true, &["COINCIDENT"]),
         // (Along (0.45, 0.89): 9 px snaps, 10 doesn't.)
@@ -148,20 +149,20 @@ fn rows() -> Vec<Row> {
         // A midpoint near a crossing (live sketch-gaps 1a): no intersection point; the midpoint wins wherever it is in
         // reach (6 px towards the crossing), then the crossing line's on-curve point (7 px on, 3 px from the crossing).
         Row { snaps: 6.0, not_from: Some(7.5), far: Far::Without, ..point_row("reach/line-midpoint/near-a-crossing", CROSSING, S, C(0., 0.), (0., 1.), false, &["MIDPOINT"]) },
-        point_row("reach/arc-end/straight", ARC, S, C(0., 0.), (1., 0.), false, &["COINCIDENT"]),
+        Row { snaps: 5.5, not_from: Some(6.5), ..point_row("reach/arc-end/straight", ARC, S, C(0., 0.), (1., 0.), false, &["COINCIDENT"]) },
         point_row("reach/arc-end/diagonal", ARC, S, C(0., 0.), (H, -H), true, &["COINCIDENT"]),
-        point_row("reach/arc-centre/straight", ARC, S, C(-60., -17.5), (1., 0.), false, &["COINCIDENT"]),
+        Row { snaps: 5.5, not_from: Some(6.5), ..point_row("reach/arc-centre/straight", ARC, S, C(-60., -17.5), (1., 0.), false, &["COINCIDENT"]) },
         point_row("reach/arc-centre/diagonal", ARC, S, C(-60., -17.5), d, true, &["COINCIDENT"]),
-        Row { far: Far::Without, ..point_row("reach/arc-midpoint", ARC, S, C(-60., 45.), (1., 0.), false, &["MIDPOINT"]) },
-        band_row("reach/circle-rim/outside", CIRCLE, S, C(130., 0.), (1., 0.), &["COINCIDENT"]),
+        Row { snaps: 5.5, not_from: Some(6.5), far: Far::Without, ..point_row("reach/arc-midpoint", ARC, S, C(-60., 45.), (1., 0.), false, &["MIDPOINT"]) },
+        Row { snaps: 5.5, not_from: Some(6.5), ..band_row("reach/circle-rim/outside", CIRCLE, S, C(130., 0.), (1., 0.), &["COINCIDENT"]) },
         band_row("reach/circle-rim/inside", CIRCLE, S, C(130., 0.), (-1., 0.), &["COINCIDENT"]),
-        Row { not: &["CONCENTRIC"], ..point_row("reach/circle-centre/straight", CIRCLE, S, C(80., 0.), (1., 0.), false, &["COINCIDENT"]) },
+        Row { snaps: 5.5, not_from: Some(6.5), not: &["CONCENTRIC"], ..point_row("reach/circle-centre/straight", CIRCLE, S, C(80., 0.), (1., 0.), false, &["COINCIDENT"]) },
         point_row("reach/circle-centre/diagonal", CIRCLE, S, C(80., 0.), d, true, &["COINCIDENT"]),
-        point_row("reach/point/straight", POINT_P, S, C(-60., 70.), (1., 0.), false, &["COINCIDENT"]),
+        Row { snaps: 5.5, not_from: Some(6.5), ..point_row("reach/point/straight", POINT_P, S, C(-60., 70.), (1., 0.), false, &["COINCIDENT"]) },
         // A spline's through-point (live2 sketch-snaps reachZoomA / B): 7 px along, then on the curve. Across, and its
         // curve between points, a straight spline reaches as a line does (live2 spline-reach 11-17: 8 up / 6 down; the
         // catalogue's 12 px was a bulging spline probed straight up where it ran at 45°).
-        point_row("reach/spline-through-point/along", SPLINE, S, C(-60., 20.), (1., 0.), false, &["COINCIDENT"]),
+        Row { snaps: 5.5, not_from: Some(6.5), ..point_row("reach/spline-through-point/along", SPLINE, S, C(-60., 20.), (1., 0.), false, &["COINCIDENT"]) },
         point_row("reach/spline-through-point/across", SPLINE, S, C(-60., 20.), (0., 1.), false, &["COINCIDENT"]),
         band_row("reach/spline-curve/across", SPLINE, S, C(-90., 20.), (0., 1.), &["COINCIDENT"]),
         point_row("reach/point/diagonal", POINT_P, S, C(-60., 70.), d, true, &["COINCIDENT"]),
@@ -190,9 +191,9 @@ fn rows() -> Vec<Row> {
         band_row("reach/vertical/left", &[], S, C(-170., 20.), (-1., 0.), &["VERTICAL"]),
         // Shift: no snapping (catalogue: 3 px off a line's end lands 3 px off, nothing made).
         Row { shift: true, not: &["COINCIDENT"], ..row("shift/line-end/none", Tool::Line, VERTICAL_LINE, Some(S), (C(0., 80.), (1., 0.)), (3., None), &[]) },
-        // Waking. A sketch line snapped onto gives PARALLEL through the start (and PERPENDICULAR): 150 px long, 2 px
-        // off parallel snaps, 3 doesn't.
-        Row { rest: &[C(20., 0.)], ..row("wake/sketch-line/parallel", Tool::Line, SLANTED_LINE, Some(C(-150., -100.)), (C(-150. + 150. * 0.2425, -100. + 150. * 0.9701), (0.9701, -0.2425)), (2., Some(3.)), &["PARALLEL"]) },
+        // Waking. A sketch line snapped onto gives PARALLEL through the start (and PERPENDICULAR): 150 px long, 7 px
+        // off parallel at the end snaps, 9 doesn't (live2 18212f97 and earlier: 7.6 px takes it, 8.7 doesn't).
+        Row { rest: &[C(20., 0.)], ..row("wake/sketch-line/parallel", Tool::Line, SLANTED_LINE, Some(C(-150., -100.)), (C(-150. + 150. * 0.2425, -100. + 150. * 0.9701), (0.9701, -0.2425)), (7., Some(9.)), &["PARALLEL"]) },
         // A model edge rested on 130 ms wakes (live sketch-gaps 1c: 60 ms): a line from a start then takes PERPENDICULAR
         // to it, a line zone 7–9 px either side (the triangle's hypotenuse, its
         // middle rested on; 150 px out from the start, across the zone both ways).
@@ -202,8 +203,10 @@ fn rows() -> Vec<Row> {
         Row { rest: &[Pt::SlantMid], rest_lit: Lit::Slant, ..row("wake/model-edge/perpendicular/other-side", Tool::Line, &[], Some(S), (Pt::SlantPerp(150.), (-1., 0.)), (6.5, Some(8.5)), &["PERPENDICULAR"]) },
         // A woken model edge gives no parallel (live2 wake-parallel: 0.2–3° off, woken or not), but its ends' alignments:
         // a line from the start ending level with or plumb below an end takes HORIZONTAL / VERTICAL with it.
+        // (The plumb line to the pointer's left reaches 6 px: live2 a3528b86c8, ebc93c7a0f; the harness's pointer sits half a
+        // px further right than asked, so 5 here is 5.5 px.)
         Row { rest: &[Pt::SlantMid], rest_lit: Lit::Slant, not: &["PARALLEL"], ..row("wake/model-edge/no-parallel", Tool::Line, &[], Some(S), (Pt::SlantAlong(150.), (1., 0.)), (2., None), &[]) },
-        Row { rest: &[Pt::SlantMid], rest_lit: Lit::Slant, ..row("wake/model-edge/end-alignment", Tool::Line, &[], Some(S), (Pt::SlantEndUp(90.), (1., 0.)), (6.5, Some(8.5)), &["VERTICAL"]) },
+        Row { rest: &[Pt::SlantMid], rest_lit: Lit::Slant, ..row("wake/model-edge/end-alignment", Tool::Line, &[], Some(S), (Pt::SlantEndUp(90.), (1., 0.)), (5., Some(6.5)), &["VERTICAL"]) },
         // A circle snapped onto gives the two tangent lines from the start (here 120 px along one, 2 px off it).
         Row { rest: &[C(130., 0.)], ..row("wake/circle/tangent-line", Tool::Line, CIRCLE, Some(C(-60., -120.)), (C(-60. + 120. * 0.5548, -120. + 120. * 0.8320), (0.8320, -0.5548)), (2., Some(6.)), &["TANGENT"]) },
         // Per tool: a circle's radius point takes coincident points and tangent points only: no midpoint, no curve.
@@ -217,9 +220,10 @@ fn rows() -> Vec<Row> {
         Row { clicks: &[C(-60., -100.)], not: &["COINCIDENT", "MIDPOINT"], ..row("tool/arc-third/no-curve", Tool::Arc3, VERTICAL_LINE, Some(C(-60., 60.)), (C(0., 50.), (1., 0.)), (3., None), &[]) },
         Row { clicks: &[C(-60., -100.)], ..row("tool/arc-third/point", Tool::Arc3, POINT_P, Some(C(-150., 60.)), (C(-60., 70.), (1., 0.)), (3., None), &["COINCIDENT"]) },
         // Drags (live2 "feel (sketch)" (2), the catalogue's "dragExistingPoint"): a free line end dragged onto a point
-        // (7–9 px), a midpoint (6, not 8), a circle's rim (≤ 6); no horizontal / vertical while dragging.
-        Row { drag_from: Some(C(-60., -40.)), far: Far::OffTarget, on_target: true, ..row("drag/onto-point", Tool::Select, &[Draw::Line(C(-150., -100.), C(-60., -40.)), Draw::Point(C(-60., 70.))], None, (C(-60., 70.), (1., 0.)), (6.5, Some(8.5)), &["COINCIDENT"]) },
-        Row { drag_from: Some(C(-60., -40.)), far: Far::OffTarget, on_target: true, ..row("drag/onto-point/diagonal", Tool::Select, &[Draw::Line(C(-150., -100.), C(-60., -40.)), Draw::Point(C(-60., 70.))], None, (C(-60., 70.), (H, H)), (9.5, Some(11.5)), &["COINCIDENT"]) },
+        // (7–9 px), a midpoint (6, not 8), a circle's rim (≤ 6); no horizontal / vertical while dragging. (With the
+        // pointer to the point's right 6 px: live2 614f16bf, 4c55fbd4, an end 2 mm diagonally off lands, 2.5 doesn't.)
+        Row { drag_from: Some(C(-60., -40.)), far: Far::OffTarget, on_target: true, ..row("drag/onto-point", Tool::Select, &[Draw::Line(C(-150., -100.), C(-60., -40.)), Draw::Point(C(-60., 70.))], None, (C(-60., 70.), (1., 0.)), (5.5, Some(6.5)), &["COINCIDENT"]) },
+        Row { drag_from: Some(C(-60., -40.)), far: Far::OffTarget, on_target: true, ..row("drag/onto-point/diagonal", Tool::Select, &[Draw::Line(C(-150., -100.), C(-60., -40.)), Draw::Point(C(-60., 70.))], None, (C(-60., 70.), (H, H)), (8., Some(9.5)), &["COINCIDENT"]) },
         Row { drag_from: Some(C(-60., -40.)), on_target: true, ..row("drag/onto-midpoint", Tool::Select, &[Draw::Line(C(-150., -100.), C(-60., -40.)), Draw::Line(C(0., -80.), C(0., 80.))], None, (C(0., 0.), (0., 1.)), (6., Some(8.5)), &["MIDPOINT"]) },
         Row { drag_from: Some(C(-60., -40.)), ..row("drag/onto-circle-rim", Tool::Select, &[Draw::Line(C(-150., -100.), C(-60., -40.)), Draw::Circle(C(80., 0.), 50.)], None, (C(30., 0.), (-1., 0.)), (6., Some(8.5)), &["COINCIDENT"]) },
         Row { drag_from: Some(C(-60., -40.)), not: &["HORIZONTAL", "VERTICAL"], ..row("drag/no-level", Tool::Select, &[Draw::Line(C(-150., -100.), C(-60., -40.))], None, (C(40., -97.), (0., 0.)), (0., None), &[]) },

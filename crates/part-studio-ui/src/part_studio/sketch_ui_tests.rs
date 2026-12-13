@@ -16877,3 +16877,23 @@ fn an_offsets_dimension_in_a_narrow_iso_gap_opens_on_a_double_click_outside_the_
     let f = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)["focus"].clone()).unwrap();
     assert_eq!(f["text"].as_str(), Some("5 mm"), "focus {f}; the label at {label:?}, the double-click at {target:?}");
 }
+
+/// qa EV1212-SKETCH-ESCAPE-AFTER-KEYS-CANCELS-SKETCH (ev1212-sketch-tool-keys-sequence-2 s47): in a new sketch, keys
+/// n h v i e p o y w k j b x u z, then Escape: live drops the tool and keeps the sketch open, Zoom to window's prompt up.
+#[gpui::test]
+fn escape_after_the_tool_keys_keeps_the_sketch(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "ev1212-keys-escape", Tool::Select);
+    for k in ["n", "h", "v", "i", "e", "p", "o", "y", "w", "k", "j", "b", "x", "u", "z"] {
+        keys(cx, window, &[k]);
+    }
+    let state = |cx: &mut TestAppContext| {
+        cx.update(|cx| {
+            let v = view.read(cx);
+            (v.sketch.as_ref().map(|s| s.tool), v.viewport.read(cx).zoom_window, v.message.as_ref().map(|m| m.1.clone()))
+        })
+    };
+    let prompt = Some(super::super::behaviors::ZOOM_WINDOW_PROMPT.to_string());
+    assert_eq!(state(cx), (Some(Tool::Use), true, prompt.clone()), "Use on, Zoom to window armed");
+    keys(cx, window, &["escape"]);
+    assert_eq!(state(cx), (Some(Tool::Select), true, prompt), "the tool dropped, the sketch and the zoom prompt kept");
+}

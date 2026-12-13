@@ -275,6 +275,10 @@ struct Click {
 /// live sketch-3pt-arc-reversed-sides: 7.8 in the iso view, yes).
 const ARC3_SEMICIRCLE_PX: f64 = 7.9;
 
+/// A drag's handle start and the selection's points moved along: each one's start and the coordinate (0 x, 1 y) a
+/// level or plumb side leaves free.
+type DragAlong = (DVec2, Vec<(EntityId, DVec2, Option<usize>)>);
+
 /// One solve of a geometry drag ([`SketchEditor::drag_step`]).
 #[derive(Clone, Debug)]
 pub struct DragStep {
@@ -454,6 +458,9 @@ pub struct GlyphInfo {
 /// vertical. Live draws its inferences 15 px wide (woolsthorpe INFERENCE_POINT_SIZE_PX / INFERENCE_LINE_WIDTH_PX) and
 /// picks the pointer's pixel (INFERENCE_PICK_RADIUS_PX 0).
 const INFERENCE_PX: f64 = 7.5;
+/// How near the last line's end a first click aligns with it, on screen ([`SketchEditor::last_line_end`]: 3 mm, 11 px,
+/// does, 10 mm doesn't).
+const LAST_LINE_END_PX: f64 = 15.0;
 /// How far from a curve, on screen, a sketch tool's pointer reaches it (live2 11-17 hover-p0: a line lights to 7 px, 8
 /// gives the region or plane).
 pub const CURVE_REACH_PX: f64 = 7.8;
@@ -750,6 +757,11 @@ pub struct SketchEditor {
     /// (live2 2c8f8ecd87, 1ccf3e4d40 ev1213-sketch-second-line-*; reversed, 1 px off, the start or the end alone, a
     /// stroke between, after the button, or turned 90 degrees (no HORIZONTAL): none).
     line_ends: Option<(EntityId, EntityId)>,
+    /// The end of the line an Escape ended last: the next drawing tool's first click near it aligns with it (live2
+    /// ev1213-sketch-line-start-3-off-line-end, -circle-centre-3-off-line-end: a Line start or a circle's centre 3 mm
+    /// off it, 2 mm off level, takes HORIZONTAL; -line-start-3-off-first-line-end-after-another-line: not an earlier
+    /// line's; -circle-centre-level-with-line-endpoint: not 10 mm away).
+    last_line_end: Option<EntityId>,
     pub cursor: Option<DVec2>,
     /// A draw tool started while the pointer rests: nothing is drawn at it until it moves (live shortcuts-sk-1118).
     pointer_rests: bool,
@@ -807,7 +819,7 @@ pub struct SketchEditor {
     drag_held: Vec<EntityId>,
     /// A drag pressed outside the selection moves the selection along (live si451-drag-onto-selected): where the
     /// dragged handle and each selected point were when it began.
-    drag_with: Option<(DVec2, Vec<(EntityId, DVec2)>)>,
+    drag_with: Option<DragAlong>,
     box_end: Option<DVec2>,
     /// Ctrl held during the box selection: it removes from the selection.
     pub box_remove: bool,
@@ -1802,6 +1814,7 @@ impl SketchEditor {
             clicks: Vec::new(),
             chain_end: None,
             line_ends: None,
+            last_line_end: None,
             cursor: None,
             inference: None,
             snap_target: std::cell::Cell::new(None),
@@ -2160,9 +2173,12 @@ impl SketchEditor {
         // Live Onshape: one Escape ends the Line chain and exits Line.
         // A double-click ends only the chain and leaves the tool active.
         if self.tool == Tool::Line {
-            let ends = self.line_ends.take();
+            let (ends, last) = (self.line_ends.take(), self.chain_end);
             self.set_tool(Tool::Select);
             self.line_ends = ends;
+            if last.is_some() {
+                self.last_line_end = last;
+            }
             return true;
         }
         let had_box = self.otf.take().is_some();
@@ -2280,7 +2296,7 @@ impl SketchEditor {
             align_radius: self.exact_inference.then_some(self.world_per_px * 1e-3),
             exclude: Vec::new(),
             origin: true,
-            woken: self.woken.iter().copied().filter(|w| Some(*w) != own_start).collect(),
+            woken: self.woken.iter().copied().filter(|w| Some(*w) != own_start).chain(self.near_last_line_end(sk, p)).collect(),
             woken_at: self.woken_edge.as_ref().map_or(Vec::new(), |(_, a, z)| vec![(WOKEN_EDGE_ENDS[0], *a), (WOKEN_EDGE_ENDS[1], *z)]).into_iter().chain(self.woken_point.as_ref().map(|(_, q)| (WOKEN_POINT, *q))).chain(self.woken_mid_points(sk)).chain(self.woken_edge_mid.as_ref().filter(|w| self.cursor.is_none_or(|c| (c - w.1).length() > self.world_per_px * INFERENCE_PX)).map(|w| (WOKEN_EDGE_MID, w.1))).chain(self.arc_centre_anchor()).collect(),
             screen: self.screen_metric(),
             opened_below: self.opened_below,
@@ -2555,6 +2571,14 @@ impl SketchEditor {
     /// snap shows by its square and glyph.
     pub fn mid_draw(&self) -> bool {
         self.tool.draws() && (!self.clicks.is_empty() || self.chain_end.is_some())
+    }
+
+    /// [`Self::last_line_end`] while it aligns: a drawing tool's first click within [`LAST_LINE_END_PX`] of it.
+    fn near_last_line_end(&self, sk: &Sketch, p: DVec2) -> Option<EntityId> {
+        let e = self.last_line_end.filter(|e| self.tool.draws() && self.clicks.is_empty() && !self.woken.contains(e))?;
+        let q = sk.point(e)?;
+        let seen = self.screen_metric().map_or((q - p).length(), |m| m.len(q - p));
+        (seen <= self.world_per_px * LAST_LINE_END_PX).then_some(e)
     }
 
     /// The woken lines' midpoints, by their stand-in ids.
@@ -2877,7 +2901,28 @@ impl SketchEditor {
             let reach = self.world_per_px * 9.0;
             let metric = self.screen_metric();
             let near = |e: EntityId| data.sketch.point(e).is_none_or(|q| metric.as_ref().map_or((q - p).length(), |m| m.len(q - p)) <= reach);
-            if let Some(h) = data.sketch.pick_on_screen(p, reach, metric.as_ref()).or(self.hover.filter(|h| near(*h))).filter(|h| !is_point(&data.sketch, *h)) {
+            // (A circle's or arc's rim to the pointer's left wakes only as near as it snaps: live2 2398c1a3
+            // -line-end-{1p75,2}-outside-circle-rim, a line ending 6.3 px right of the rim takes no TANGENT.)
+            let left_px = INFERENCE_PX - noshape_sketch::inference::POINTER_RIGHT_SHORT_PX;
+            let rim_ok = |h: EntityId| {
+                !matches!(data.sketch.curve(h), Some(Curve2::Circle { .. } | Curve2::Arc { .. }))
+                    || data.sketch.closest_point(h, p).is_none_or(|(q, _)| metric.as_ref().is_none_or(|m| (m.0 * (q - p)).x > -self.world_per_px * left_px))
+            };
+            // A line wakes from inside it: not at or past an end (live2 b598df894e, ev1214: an end rested on, then a move
+            // 3 mm straight off along it, gives no PARALLEL, 34 or 40 px long), nor at a short line's midpoint, which
+            // wakes the midpoint instead (733b98ab19, 7048979df9, ev1214).
+            let ends_or_middle = |h: EntityId, p: DVec2| match data.sketch.curve(h) {
+                Some(Curve2::Line { a, b }) => {
+                    let m = metric.unwrap_or(noshape_sketch::ScreenMetric(glam::DMat2::IDENTITY));
+                    let (q, box_px) = (m.closest_on_segment(a, b, p), self.world_per_px * INFERENCE_PX);
+                    let at_end = m.len(q - a).min(m.len(q - b)) < box_px;
+                    at_end || (m.len(b - a) < self.world_per_px * noshape_sketch::inference::SHORT_LINE_PX && m.box_len((a + b) * 0.5 - p) <= box_px)
+                }
+                _ => false,
+            };
+            // (The hover came from the last place.)
+            let picked = data.sketch.pick_on_screen(p, reach, metric.as_ref()).map(|h| (h, p)).or(self.hover.filter(|h| near(*h)).map(|h| (h, last.unwrap_or(p))));
+            if let Some(h) = picked.filter(|(h, at)| !is_point(&data.sketch, *h) && rim_ok(*h) && !ends_or_middle(*h, *at)).map(|(h, _)| h) {
                 self.wake(h);
                 self.woken_curves.retain(|x| *x != h);
                 self.woken_curves.insert(0, h);
@@ -4846,6 +4891,7 @@ impl SketchEditor {
 
     /// Place a click for the active drawing tool.
     fn place(&mut self, data: &mut SketchData, click: Click, double_click: bool) -> EditOutcome {
+        self.last_line_end = None;
         let sk = &mut data.sketch;
         match self.tool {
             Tool::Point => {
@@ -6406,19 +6452,27 @@ impl SketchEditor {
 
     /// The selection's points a drag pressed on `entity` moves along (none when the press is the whole selection):
     /// the handle's start and each point's.
-    fn selection_dragged_along(&self, sk: &Sketch, entity: EntityId, handle: DragHandle, press: DVec2) -> Option<(DVec2, Vec<(EntityId, DVec2)>)> {
+    fn selection_dragged_along(&self, sk: &Sketch, entity: EntityId, handle: DragHandle, press: DVec2) -> Option<DragAlong> {
         let own: Vec<EntityId> = match handle {
             DragHandle::Point(id) => vec![id],
             DragHandle::Entity { id, .. } => std::iter::once(id).chain(sk.entity(id).map(|e| e.point_refs()).unwrap_or_default()).collect(),
         };
-        let mut points: Vec<(EntityId, DVec2)> = Vec::new();
+        let mut points: Vec<(EntityId, DVec2, Option<usize>)> = Vec::new();
         for e in self.selection.iter().filter(|e| **e != entity) {
             let refs: Vec<EntityId> = if is_point(sk, *e) { vec![*e] } else { sk.entity(*e).map(|x| x.point_refs().to_vec()).unwrap_or_default() };
+            // A selected level or plumb side follows only across itself, its length free (live psui
+            // ev1213-sketch-rect-side-selected-drag-corner: a rectangle's selected bottom moves up with its dragged top
+            // corner, the left side stays).
+            let free = match sk.curve(*e) {
+                Some(Curve2::Line { a, b }) if (b - a).y.abs() <= 1e-9 * (b - a).length() => Some(0),
+                Some(Curve2::Line { a, b }) if (b - a).x.abs() <= 1e-9 * (b - a).length() => Some(1),
+                _ => None,
+            };
             for q in refs {
-                if !own.contains(&q) && !points.iter().any(|(r, _)| *r == q)
+                if !own.contains(&q) && !points.iter().any(|(r, ..)| *r == q)
                     && let Some(at) = sk.point(q)
                 {
-                    points.push((q, at));
+                    points.push((q, at, free));
                 }
             }
         }
@@ -6434,7 +6488,15 @@ impl SketchEditor {
 
     /// The selection's points moved along with a drag's handle at `p`.
     fn dragged_along(&self, p: DVec2) -> Vec<(DragHandle, DVec2)> {
-        self.drag_with.as_ref().map_or(Vec::new(), |(start, points)| points.iter().map(|(q, at)| (DragHandle::Point(*q), *at + (p - *start))).collect())
+        self.drag_with.as_ref().map_or(Vec::new(), |(start, points)| {
+            points.iter().map(|(q, at, free)| {
+                let mut to = *at + (p - *start);
+                if let Some(i) = free {
+                    to[*i] = f64::NAN;
+                }
+                (DragHandle::Point(*q), to)
+            }).collect()
+        })
     }
 
     /// Point or curve under a dragged point (coincident on release).
@@ -6449,8 +6511,11 @@ impl SketchEditor {
         let seen = |v: DVec2| metric.as_ref().map_or(v.length(), |m| m.len(v));
         // A point (or a midpoint) is live's 15 px square on screen (live/feel/sketch-snaps.json), its distance the
         // larger screen coordinate; without a view, a circle.
+        // (To the pointer's left 1.5 px less, as a drawn end's: live2 614f16bf, 4c55fbd4 an end dragged 2.5 mm
+        // diagonally up and right of another, 6.4 px, doesn't land on it.)
+        let left = r - self.world_per_px * noshape_sketch::inference::POINTER_RIGHT_SHORT_PX;
         let in_point = |v: DVec2, headless: f64| match &metric {
-            Some(m) => (m.box_len(v) < r).then(|| m.box_len(v)),
+            Some(m) => (m.box_len(v) < r && (m.0 * v).x > -left).then(|| m.box_len(v)),
             None => (v.length() <= headless).then(|| v.length()),
         };
         let users: Vec<EntityId> = sk.users_of_point(id);
@@ -6499,7 +6564,9 @@ impl SketchEditor {
                         _ => c.closest(at).1,
                     };
                     let d = seen(q - at);
-                    (d <= r).then_some((e.id, q, d))
+                    // (A rim to the pointer's left 1.5 px less: live2 4c55fbd4 an end dropped 2 mm right of a rim, 7.2 px.)
+                    let rim_left = matches!(c, Curve2::Circle { .. } | Curve2::Arc { .. }) && metric.as_ref().is_some_and(|m| (m.0 * (q - at)).x <= -left);
+                    (d <= r && !rim_left).then_some((e.id, q, d))
                 };
                 near(pos).or_else(|| near(pointer?))
             })
@@ -14024,8 +14091,7 @@ mod tests {
         let wpp = 1e-3 / 3.6;
         let (centre, end) = (mm(20.1, 15.01), mm(30.0148, 12.2531));
         let (ls, r) = (mm(10.1885, 5.0943), 4.96e-3);
-        // (The 45 deg line 0.3 outside tangency takes TANGENT in live with no hover; ours only from a woken circle: open.)
-        for case in ["end outside the rim", "start off the centre", "outside rim", "circle tangent to the line", "arc off the end"] {
+        for case in ["tangent line", "end outside the rim", "start off the centre", "outside rim", "circle tangent to the line", "arc off the end"] {
             let on_circle = !matches!(case, "circle tangent to the line" | "arc off the end");
             let tool = match case {
                 "outside rim" | "circle tangent to the line" => Tool::Circle,
@@ -14089,8 +14155,8 @@ mod tests {
     }
 
     /// Live2 8c9300b7b7 / 0c48828dc1 / dd2a178bab (Top, 3.6 px/mm, no hover; offsets as live read them): after a circle
-    /// (20.1, 15.01) r 4.96, a circle's centre clicked 0.78 or 1.43 mm right of its centre snaps onto it, 1.93 or 2.48 mm
-    /// right doesn't (no constraint); 4 mm right (1.06 inside the rim) it snaps onto the rim. After a line (10.19,
+    /// (20.1, 15.01) r 4.96, a circle's centre clicked 0.78 or 1.43 mm right of its centre snaps onto it, 1.93 or 2.48
+    /// mm right doesn't (no constraint), 2.03 left or 1.9 above or below does; 4 mm right (1.06 inside the rim) it snaps onto the rim. After a line (10.19,
     /// 5.09)-(30.01, 12.25), a line started 0.8 or 1.5 mm off its midpoint (off the line) starts there (MIDPOINT), 2.6
     /// mm off doesn't; started 1.43 mm right and above its end (2 mm off) it starts on the end.
     #[test]
@@ -14103,10 +14169,13 @@ mod tests {
         let cases = [
             ("centre", mm(0.78, 0.0), true),
             ("centre", mm(1.43, 0.0), true),
-            // (1.93 mm right, 6.95 px: live doesn't snap, ours does: open; live's point square may be -7..+6 px of the
-            // point, hover-pick-1120, where ours' inference square is ±7.5.)
-            // (2.48 mm right: live adds nothing, ours HORIZONTAL with the centre: open, as live's line start 3 mm off a
-            // line's end does take HORIZONTAL, a059d07bdf.)
+            // (A pixel less to the right: 1.93 mm, 6.95 px, right doesn't snap, 2.03 left, 1.92 above, 1.94 below do,
+            // bc5d877260.)
+            ("centre", mm(1.93, 0.0), false),
+            ("centre", mm(-2.03, 0.0), true),
+            ("centre", mm(0.0, 1.92), true),
+            ("centre", mm(0.0, -1.94), true),
+            ("centre", mm(2.48, 0.0), false),
             ("rim", mm(4.0, 0.0), true),
             ("midpoint", mm(-0.3, 0.8), true),
             ("midpoint", mm(-0.5, 1.5), true),
@@ -14150,12 +14219,129 @@ mod tests {
         }
     }
 
+    /// Live2 dfa656df68 / a059d07bdf / bc5d877260 (Top, 3.6 px/mm, no hover, Escape between shapes; live's
+    /// coordinates): after a circle (20.1, 15.01) r 4.96, a line from (35.25, 30.15) ended 1.8 mm outside the rim at 45
+    /// deg ends on the rim (COINCIDENT), 2.6 mm outside it doesn't. After a line (10.19, 5.09)-(30.01, 12.25): a vertical line
+    /// ended 1.5 mm above its interior ends on it (COINCIDENT + VERTICAL); a line started 3 mm off its end (2.2 right, 2
+    /// up) starts level with it (HORIZONTAL), and so does a circle's centre, but not after another line drawn between;
+    /// 4 mm off nothing; 2 mm off its midpoint starts there.
+    #[test]
+    fn line_end_reach_as_live2_dfa656df68() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let wpp = 1e-3 / 3.6;
+        let (centre, r) = (mm(20.1, 15.01), 4.96e-3);
+        let (ls, le) = (mm(10.1885, 5.0943), mm(30.0148, 12.2531));
+        /// A case: its name, what is drawn first, the new shape's tool and clicks, the constraints expected.
+        type ReachCase = (&'static str, &'static str, Tool, DVec2, DVec2, &'static [&'static str]);
+        let cases: [ReachCase; 8] = [
+            ("rim 1.8 out", "circle", Tool::Line, mm(35.25, 30.15), mm(24.85, 19.8), &["Coincident"]),
+            ("rim 2.6 out", "circle", Tool::Line, mm(35.25, 30.15), mm(25.33, 20.51), &[]),
+            // (A circle's centre clicked 2.2 right and 2 up of the centre, 7.9 / 7.2 px, lands on the rim in live; ours
+            // on the centre, its pick square's pixel lit: open, a sub-pixel edge of the 7.2 px square.)
+            ("interior 1.5 above", "line", Tool::Line, mm(15.15, 25.2), mm(15.15, 8.4), &["Coincident", "Vertical"]),
+            ("end 3 off", "line", Tool::Line, mm(32.22, 14.3), mm(40.2, 25.2), &["Horizontal"]),
+            ("end 3 off, a line between", "two lines", Tool::Line, mm(32.22, 14.3), mm(40.2, 25.2), &[]),
+            ("centre 3 off the end", "line", Tool::Circle, mm(32.22, 14.3), mm(41.22, 14.3), &["Horizontal"]),
+            ("end 4 off", "line", Tool::Line, mm(33.04, 15.01), mm(40.2, 25.2), &[]),
+            ("midpoint 2 off", "line", Tool::Line, mm(19.55, 10.6), mm(25.06, 25.2), &["Midpoint"]),
+        ];
+        for (case, first, tool, a, b, want) in cases {
+            let (mut ed, mut d) = editor(if first == "circle" { Tool::Circle } else { Tool::Line });
+            ed.world_per_px = wpp;
+            ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+            if first == "circle" {
+                click(&mut ed, &mut d, centre);
+                click(&mut ed, &mut d, centre + v(r, 0.0));
+            } else {
+                click(&mut ed, &mut d, ls);
+                click(&mut ed, &mut d, le);
+            }
+            ed.cancel();
+            if first == "two lines" {
+                ed.set_tool(Tool::Line);
+                click(&mut ed, &mut d, mm(40.2, 30.15));
+                click(&mut ed, &mut d, mm(50.3, 35.2));
+                ed.cancel();
+            }
+            ed.set_tool(tool);
+            ed.pointer_move(&mut d, mm(50.0, 45.0), false, false);
+            let before = d.sketch.constraints().count();
+            click(&mut ed, &mut d, a);
+            click(&mut ed, &mut d, b);
+            ed.cancel();
+            let mut kinds: Vec<String> = d.sketch.constraints().skip(before).map(|c| format!("{:?}", c.kind).split([' ', '{', '(']).next().unwrap_or_default().to_owned()).collect();
+            kinds.sort();
+            assert_eq!(kinds, want, "{case}");
+            let (s, e) = match tool {
+                Tool::Circle => {
+                    let c = d.sketch.entities().filter_map(|e| e.center()).filter_map(|c| d.sketch.point(c)).last().expect("the new centre");
+                    (c, c)
+                }
+                _ => d.sketch.entities().filter_map(|e| e.endpoints()).last().and_then(|(s, e)| Some((d.sketch.point(s)?, d.sketch.point(e)?))).expect("the new line"),
+            };
+            match case {
+                "rim 1.8 out" => assert!((e.distance(centre) - r).abs() < 1e-9, "{case}: the end on the rim {e:?}"),
+                "interior 1.5 above" => assert!((e.y - (ls.y + (le.y - ls.y) * (e.x - ls.x) / (le.x - ls.x))).abs() < 1e-9 && (e.x - s.x).abs() < 1e-9, "{case}: {s:?} {e:?}"),
+                "end 3 off" | "centre 3 off the end" => assert!((s.y - le.y).abs() < 1e-9 && s.distance(le) > 1e-3, "{case}: level with the end {s:?}"),
+                "midpoint 2 off" => assert!(s.distance((ls + le) * 0.5) < 1e-9, "{case}: {s:?}"),
+                _ => assert!(s.distance(a) < 1e-9, "{case}: where clicked {s:?}"),
+            }
+        }
+    }
+
+    /// Live2 cac37bac66 (ev1213-sketch-rect-corner-1p5-off-line-end, -arc-start-1p5-off-line-end; Top, 3.6 px/mm, no
+    /// hover): after a line (10.19, 5.09)-(30.01, 12.25), a rectangle's corner clicked 1.5 mm right of its end starts
+    /// there (COINCIDENT; ours shares the point); a 3 point arc started 1.5 mm right of it, ended (40.2, 25.2), its third click (39.2, 17.2)
+    /// 1.85 mm off the arc tangent to the line there: that arc (COINCIDENT + TANGENT, centre (24.73, 26.9), r 15.57).
+    #[test]
+    fn snaps_one_and_a_half_off_a_line_end_as_live2_cac37bac66() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let wpp = 1e-3 / 3.6;
+        let (ls, le) = (mm(10.1885, 5.0943), mm(30.0148, 12.2531));
+        for tool in [Tool::CornerRect, Tool::Arc3] {
+            let (mut ed, mut d) = editor(Tool::Line);
+            ed.world_per_px = wpp;
+            ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+            click(&mut ed, &mut d, ls);
+            click(&mut ed, &mut d, le);
+            ed.cancel();
+            ed.set_tool(tool);
+            ed.pointer_move(&mut d, mm(50.0, 45.0), false, false);
+            let before = d.sketch.constraints().count();
+            let end = mm(40.2, 25.2);
+            click(&mut ed, &mut d, le + mm(1.5, 0.0));
+            click(&mut ed, &mut d, end);
+            if tool == Tool::Arc3 {
+                click(&mut ed, &mut d, mm(39.2, 17.2));
+            }
+            ed.cancel();
+            let kinds: Vec<String> = d.sketch.constraints().skip(before).map(|c| format!("{:?}", c.kind).split([' ', '{', '(']).next().unwrap_or_default().to_owned()).collect();
+            let has = |n: &str| kinds.iter().any(|x| x == n);
+            // (Ours' rectangle corner and arc start take the end itself where live adds a COINCIDENT with it.)
+            let ends_there = d.sketch.entities().filter_map(|e| e.endpoints()).filter(|(a, b)| [a, b].iter().any(|p| d.sketch.point(**p).is_some_and(|q| q.distance(le) < 1e-9))).count();
+            assert!(ends_there >= 2, "{tool:?}: a corner / the start on the end {kinds:?}");
+            if tool == Tool::Arc3 {
+                assert!(has("Tangent"), "{tool:?}: {kinds:?}");
+                let arc = d.sketch.entities().find_map(|e| match d.sketch.curve(e.id) {
+                    Some(Curve2::Arc { center, radius, .. }) => Some((center, radius)),
+                    _ => None,
+                });
+                let (c, rr) = arc.expect("the arc");
+                let n = (le - ls).normalize().perp();
+                let n = if (end - le).dot(n) < 0.0 { -n } else { n };
+                let t = (end - le).length_squared() / (2.0 * (end - le).dot(n));
+                assert!(c.distance(le + n * t) < 1e-6 && (rr - t).abs() < 1e-6, "{tool:?}: the tangent arc, centre {c:?} r {rr} (want {:?} r {t}) {kinds:?}", le + n * t);
+            }
+        }
+    }
+
     /// Live2 0464861b3e (ev1213-sketch-second-line-*deg-off-parallel; Top, 3.6 px/mm): a line (10.19, 5.09)-(30.01,
     /// 12.25), Escape, l; the pointer goes from its end to (12, 20) (passing over the line by its end), then a line from
-    /// there 1, 3, 5, 6 or 7 deg steeper: PARALLEL, the end moved, the start kept; 8 deg: nothing. With the pointer
-    /// jumping there instead (never over the line): nothing (4ab24cfd81).
+    /// there 1, 3, 5, 6 or 7 deg steeper as seeded (from the start live took: 6.13 deg, 7.6 px off at the end, the
+    /// "7 deg" one): PARALLEL, the end moved, the start kept; "8 deg" (7.04, 8.7 px): nothing. With the pointer jumping
+    /// there instead (never over the line): nothing (4ab24cfd81).
     #[test]
-    fn a_line_passed_over_wakes_parallel_up_to_7_degrees() {
+    fn a_line_passed_over_wakes_parallel_up_to_8_px() {
         let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
         let wpp = 1e-3 / 3.6;
         let walk = |ed: &mut SketchEditor, d: &mut SketchData, a: DVec2, b: DVec2| {
@@ -14167,7 +14353,7 @@ mod tests {
         };
         let (s, e) = (mm(10.1885, 5.0943), mm(30.0148, 12.2531));
         let base = (e - s).y.atan2((e - s).x);
-        for (deg, walked, want) in [(1.0, true, true), (3.0, true, true), (5.0, true, true), (6.0, true, true), (7.0, true, true), (8.0, true, false), (3.0, false, false)] {
+        for (deg, walked, want) in [(1.0, true, true), (3.0, true, true), (5.0, true, true), (6.13, true, true), (7.04, true, false), (3.0, false, false)] {
             let (mut ed, mut d) = editor(Tool::Line);
             ed.world_per_px = wpp;
             ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
@@ -14189,6 +14375,376 @@ mod tests {
             click(&mut ed, &mut d, b);
             let parallel = d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Parallel { .. }));
             assert_eq!(parallel, want, "{deg} deg, walked {walked}");
+        }
+    }
+
+    /// Live2 33962d4c, 2398c1a3 (ev1213-sketch-circle-centre-*-of-circle-centre, -line-end-*-circle-rim,
+    /// -arc-start-1p5-outside-circle-rim; Top, 3.6 px/mm, no hover), a circle (20, 15) r 5: a second circle's centre 1,
+    /// 1.5, 1.6 right of its centre, 1.7 left, 1.7 above lands on it; a line from (35, 22) ending 1.5 outside or inside
+    /// the rim level with the centre ends on the rim, 1.75 or 2 outside doesn't (nor TANGENT); a 3-point arc started
+    /// 1.5 outside it, ended at (35, 15): its start on the rim, a half circle (MIDPOINT).
+    #[test]
+    fn rim_and_centre_reach_as_live2_2398c1a3() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let wpp = 1e-3 / 3.6;
+        let (c, rad) = (mm(20.0, 15.0), 5.0e-3);
+        let cases: [(&str, Tool, &[DVec2], bool); 11] = [
+            ("centre 1 right", Tool::Circle, &[mm(21.0, 15.0), mm(21.0, 17.0)], true),
+            ("centre 1.5 right", Tool::Circle, &[mm(21.5, 15.0), mm(21.5, 17.0)], true),
+            ("centre 1.6 right", Tool::Circle, &[mm(21.6, 15.0), mm(21.6, 17.0)], true),
+            ("centre 1.7 left", Tool::Circle, &[mm(18.3, 15.0), mm(18.3, 17.0)], true),
+            ("centre 1.7 above", Tool::Circle, &[mm(20.0, 16.7), mm(22.0, 16.7)], true),
+            ("end 1.5 out", Tool::Line, &[mm(35.0, 22.0), mm(26.5, 15.0)], true),
+            ("end 1.5 in", Tool::Line, &[mm(35.0, 22.0), mm(23.5, 15.0)], true),
+            ("end 1.75 out", Tool::Line, &[mm(35.0, 22.0), mm(26.75, 15.0)], false),
+            ("end 2 out", Tool::Line, &[mm(35.0, 22.0), mm(27.0, 15.0)], false),
+            ("arc start 1.5 out", Tool::Arc3, &[mm(26.5, 15.0), mm(35.0, 15.0), mm(30.8, 18.0)], true),
+            ("centre 2.5 right", Tool::Circle, &[mm(22.5, 15.0), mm(22.5, 17.0)], false),
+        ];
+        let kinds = |d: &SketchData| -> Vec<String> { d.sketch.constraints().map(|c| format!("{:?}", c.kind).split([' ', '{', '(']).next().unwrap_or_default().to_owned()).collect() };
+        for (name, tool, clicks, want) in cases {
+            let (mut ed, mut d) = editor(Tool::Circle);
+            ed.world_per_px = wpp;
+            ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+            click(&mut ed, &mut d, c);
+            click(&mut ed, &mut d, c + v(rad, 0.0));
+            ed.cancel();
+            ed.set_tool(tool);
+            let first: Vec<EntityId> = d.sketch.entities().map(|e| e.id).collect();
+            for p in clicks {
+                click(&mut ed, &mut d, *p);
+            }
+            let new = d.sketch.entities().filter(|e| !first.contains(&e.id)).filter_map(|e| d.sketch.curve(e.id)).next();
+            let k = kinds(&d);
+            let got = match (tool, &new) {
+                (Tool::Circle, Some(Curve2::Circle { center, .. })) => center.distance(c) < 1e-9,
+                (Tool::Line, Some(Curve2::Line { b, .. })) => (b.distance(c) - rad).abs() < 1e-9 || k.iter().any(|x| x == "Tangent"),
+                (Tool::Arc3, Some(Curve2::Arc { center, radius, .. })) => {
+                    assert!(center.distance(mm(30.0, 15.0)) < 2e-5 && (radius - 5.0e-3).abs() < 2e-5, "{name}: a half circle, {center:?} r {radius}");
+                    k.iter().any(|x| x.starts_with("Midpoint"))
+                }
+                _ => panic!("{name}: {new:?}"),
+            };
+            assert_eq!(got, want, "{name}: {k:?} {new:?}");
+        }
+    }
+
+    /// Live (psui ev1213-sketch-rect-side-selected-drag-corner s18): a corner rectangle (10.19, 5.09)-(30.01, 20.24)
+    /// with its bottom side selected, its top right corner dragged +5.2, +5: the bottom follows only up, the left side
+    /// stays at x 10.19 (live bottom y 10.05, right x 35.25).
+    #[test]
+    fn a_selected_side_follows_a_corner_drag_only_across_itself() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::CornerRect);
+        click(&mut ed, &mut d, mm(10.19, 5.09));
+        click(&mut ed, &mut d, mm(30.01, 20.24));
+        ed.cancel();
+        ed.set_tool(Tool::Select);
+        let lines: Vec<(EntityId, DVec2, DVec2)> = d.sketch.entities().filter_map(|e| match d.sketch.curve(e.id)? { Curve2::Line { a, b } => Some((e.id, a, b)), _ => None }).collect();
+        let bottom = lines.iter().find(|l| (l.1.y - 5.09e-3).abs() < 1e-9 && (l.2.y - 5.09e-3).abs() < 1e-9).expect("the bottom").0;
+        ed.selection = vec![bottom];
+        drag(&mut ed, &mut d, mm(30.01, 20.24), mm(35.21, 25.24));
+        let lines: Vec<(DVec2, DVec2)> = d.sketch.entities().filter_map(|e| match d.sketch.curve(e.id)? { Curve2::Line { a, b } => Some((a, b)), _ => None }).collect();
+        let xs: Vec<f64> = lines.iter().flat_map(|l| [l.0.x, l.1.x]).collect();
+        let ys: Vec<f64> = lines.iter().flat_map(|l| [l.0.y, l.1.y]).collect();
+        let near = |v: &[f64], w: f64| v.iter().any(|x| (x - w).abs() < 1e-7);
+        assert!(near(&xs, 10.19e-3) && near(&xs, 35.21e-3) && near(&ys, 10.09e-3) && near(&ys, 25.24e-3), "{lines:?}");
+        assert!(!near(&xs, 30.01e-3) && !near(&ys, 5.09e-3), "{lines:?}");
+    }
+
+    /// Live2 a3528b86c8, ebc93c7a0f (ev1213-sketch-hover-first-line-start-then-end-{1p75,2,2p5}-right-of-it,
+    /// -draw-far-line-then-end-above-it, -hover-line-start-then-{circle-centre,rect-corner}-above-it; Top, 3.6 px/mm):
+    /// the hovered start (10.19, 5.09) aligns an end clicked 1.5 right of its x (5.4 px), not 1.75 (6.3 px) or more;
+    /// a circle's centre or a rectangle's first corner 0.5 right of it too; a line drawn and Escape end the wake.
+    #[test]
+    fn hover_alignment_reach_as_live2_ebc93c7a0f() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let wpp = 1e-3 / 3.6;
+        let start = mm(10.19, 5.09);
+        let base = |tool: Tool| {
+            let (mut ed, mut d) = editor(Tool::Line);
+            ed.world_per_px = wpp;
+            ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+            click(&mut ed, &mut d, start);
+            click(&mut ed, &mut d, mm(30.01, 5.09));
+            ed.cancel();
+            ed.set_tool(Tool::Line);
+            click(&mut ed, &mut d, mm(40.0, 20.0));
+            click(&mut ed, &mut d, mm(45.0, 28.0));
+            ed.cancel();
+            ed.set_tool(tool);
+            ed.pointer_move(&mut d, mm(45.0, 28.0), false, false);
+            ed.pointer_move(&mut d, (mm(45.0, 28.0) + start) * 0.5, false, false);
+            ed.pointer_move(&mut d, start, false, false);
+            ed.hover = d.sketch.pick(start, wpp * 4.0);
+            (ed, d)
+        };
+        let xs = |d: &SketchData| -> Vec<f64> { d.sketch.entities().filter_map(|e| d.sketch.point(e.id)).filter(|q| q.y > 21e-3).map(|q| q.x).collect() };
+        for (off, want) in [(0.5, true), (1.5, true), (1.75, false), (2.0, false), (2.5, false)] {
+            let (mut ed, mut d) = base(Tool::Line);
+            click(&mut ed, &mut d, mm(-5.0, 32.0));
+            click(&mut ed, &mut d, mm(10.19 + off, 22.0));
+            ed.cancel();
+            assert_eq!(xs(&d).iter().any(|x| (x - 10.19e-3).abs() < 1e-9), want, "end {off} right: {:?}", xs(&d));
+        }
+        // A line drawn and Escape: the next line's end 0.5 right stays.
+        let (mut ed, mut d) = base(Tool::Line);
+        click(&mut ed, &mut d, mm(50.0, 35.0));
+        click(&mut ed, &mut d, mm(55.0, 40.0));
+        ed.cancel();
+        ed.set_tool(Tool::Line);
+        click(&mut ed, &mut d, mm(-5.0, 32.0));
+        click(&mut ed, &mut d, mm(10.7, 22.0));
+        ed.cancel();
+        assert!(!xs(&d).iter().any(|x| (x - 10.19e-3).abs() < 1e-9), "after another line: {:?}", xs(&d));
+        // A circle's centre, a rectangle's first corner.
+        for tool in [Tool::Circle, Tool::CornerRect] {
+            let (mut ed, mut d) = base(tool);
+            click(&mut ed, &mut d, mm(10.7, 22.0));
+            click(&mut ed, &mut d, if tool == Tool::Circle { mm(14.7, 22.0) } else { mm(-5.0, 32.0) });
+            ed.cancel();
+            assert!(xs(&d).iter().any(|x| (x - 10.19e-3).abs() < 1e-9), "{tool:?}: {:?}", xs(&d));
+        }
+    }
+
+    /// Live2 2abf6100 (ev1213-sketch-hover-first-line-start-then-end-above-it, -hover-circle-centre-then-end-level-with-it,
+    /// -no-hover-*; Top, 3.6 px/mm): after a line (40, 20)-(45, 28), a point hovered (the pointer gliding there from line
+    /// 2's end) aligns the next line's end clicked 0.5 off it: VERTICAL to the first line's start, HORIZONTAL to a circle's
+    /// centre; the start clicked 1.8 below line 2's end (woken by the glide) goes level with it. Without the hover (the
+    /// pointer jumping to the clicks) neither.
+    #[test]
+    fn a_hovered_point_aligns_the_next_end_as_live2_2abf6100() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let wpp = 1e-3 / 3.6;
+        for (circle, hover) in [(false, true), (false, false), (true, true), (true, false)] {
+            let (mut ed, mut d) = editor(if circle { Tool::Circle } else { Tool::Line });
+            ed.world_per_px = wpp;
+            ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+            let target = if circle { mm(20.1, 15.01) } else { mm(10.19, 5.09) };
+            if circle {
+                click(&mut ed, &mut d, target);
+                click(&mut ed, &mut d, mm(25.06, 15.01));
+            } else {
+                click(&mut ed, &mut d, target);
+                click(&mut ed, &mut d, mm(30.01, 5.09));
+            }
+            ed.cancel();
+            ed.set_tool(Tool::Line);
+            click(&mut ed, &mut d, mm(40.0, 20.0));
+            click(&mut ed, &mut d, mm(45.0, 28.0));
+            ed.cancel();
+            ed.set_tool(Tool::Line);
+            if hover {
+                ed.pointer_move(&mut d, mm(45.0, 28.0), false, false);
+                ed.pointer_move(&mut d, (mm(45.0, 28.0) + target) * 0.5, false, false);
+                ed.pointer_move(&mut d, target, false, false);
+                ed.hover = d.sketch.pick(target, wpp * 4.0);
+            }
+            let (a, b) = if circle { (mm(50.0, 0.0), mm(38.0, 15.5)) } else { (mm(-5.0, 30.0), mm(10.7, 22.0)) };
+            click(&mut ed, &mut d, a);
+            click(&mut ed, &mut d, b);
+            ed.cancel();
+            let line = d.sketch.entities().filter_map(|e| d.sketch.curve(e.id)).filter_map(|c| if let Curve2::Line { a, b } = c { Some((a, b)) } else { None }).last().expect("the new line");
+            let name = format!("circle {circle} hover {hover}: {line:?}");
+            if circle {
+                assert_eq!((line.1.y - 15.01e-3).abs() < 1e-9, hover, "{name}");
+            } else {
+                assert_eq!((line.1.x - 10.19e-3).abs() < 1e-9, hover, "{name}");
+                assert_eq!((line.0.y - 28e-3).abs() < 1e-9, hover, "{name}");
+            }
+        }
+    }
+
+    /// Live2 614f16bf, 4b35ac50 (ev1213-sketch-drag-sloped-line-end-*-off-line-end, -drag-circle-centre-1p5-off-line-end,
+    /// -line-end-1p5-off-rect-corner, -rect-corner-1p5-off-circle-centre; Top, 3.6 px/mm): a line (10, 5)-(30, 5), a
+    /// sloped line (12, 15)-(26, 17) whose end is dragged 1, 1.5 or 2 mm diagonally up and right off the first's end
+    /// lands on it, 2.5 (6.4 px right of it) doesn't; a circle's centre dragged 1.5 off the end lands there, radius
+    /// kept; a line ended 1.5 off a rectangle's corner, a rectangle's first corner 1.5 off a circle's centre land on them.
+    #[test]
+    fn drag_and_corner_reach_as_live2_614f16bf() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let wpp = 1e-3 / 3.6;
+        let setup = |tool: Tool| {
+            let (mut ed, d) = editor(tool);
+            ed.world_per_px = wpp;
+            ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+            (ed, d)
+        };
+        let end = mm(30.0, 5.0);
+        for (off, want) in [(1.0, true), (1.5, true), (2.0, true), (2.5, false)] {
+            let (mut ed, mut d) = setup(Tool::Line);
+            click(&mut ed, &mut d, mm(10.0, 5.0));
+            click(&mut ed, &mut d, end);
+            ed.cancel();
+            ed.set_tool(Tool::Line);
+            click(&mut ed, &mut d, mm(12.0, 15.0));
+            click(&mut ed, &mut d, mm(26.0, 17.0));
+            ed.cancel();
+            let to = end + v(1.0, 1.0) * (off * 1e-3 * std::f64::consts::FRAC_1_SQRT_2);
+            // (Wherever the end landed: it may take HORIZONTAL here.)
+            let from = d.sketch.entities().filter_map(|e| d.sketch.curve(e.id)).filter_map(|c| if let Curve2::Line { a, b } = c { ((a - mm(12.0, 15.0)).length() < 1e-9).then_some(b) } else { None }).next().expect("second line");
+            drag(&mut ed, &mut d, from, to);
+            let ends: Vec<DVec2> = d.sketch.entities().filter_map(|e| d.sketch.curve(e.id)).filter_map(|c| if let Curve2::Line { b, .. } = c { Some(b) } else { None }).collect();
+            assert_eq!(ends.len(), 2);
+            assert_eq!(ends[0].distance(ends[1]) < 1e-9, want, "dragged {off} off the end: ends {ends:?}");
+        }
+        let (mut ed, mut d) = setup(Tool::Line);
+        click(&mut ed, &mut d, mm(10.0, 5.0));
+        click(&mut ed, &mut d, end);
+        ed.cancel();
+        ed.set_tool(Tool::Circle);
+        click(&mut ed, &mut d, mm(20.0, 15.0));
+        click(&mut ed, &mut d, mm(25.0, 15.0));
+        ed.cancel();
+        drag(&mut ed, &mut d, mm(20.0, 15.0), mm(31.06, 6.06));
+        let circle = d.sketch.entities().filter_map(|e| d.sketch.curve(e.id)).find_map(|c| if let Curve2::Circle { center, radius } = c { Some((center, radius)) } else { None });
+        assert!(circle.is_some_and(|(c, r)| c.distance(end) < 1e-9 && (r - 5.0e-3).abs() < 1e-9), "the centre dragged 1.5 off the end: {circle:?}");
+        // (4c55fbd4, 046171e6: 2.5 off, 6.4 px right of it, the centre doesn't land on the end.)
+        let (mut ed, mut d) = setup(Tool::Line);
+        click(&mut ed, &mut d, mm(10.0, 5.0));
+        click(&mut ed, &mut d, end);
+        ed.cancel();
+        ed.set_tool(Tool::Circle);
+        click(&mut ed, &mut d, mm(20.0, 15.0));
+        click(&mut ed, &mut d, mm(25.0, 15.0));
+        ed.cancel();
+        drag(&mut ed, &mut d, mm(20.0, 15.0), mm(31.77, 6.77));
+        let circle = d.sketch.entities().filter_map(|e| d.sketch.curve(e.id)).find_map(|c| if let Curve2::Circle { center, .. } = c { Some(center) } else { None });
+        assert!(circle.is_some_and(|c| c.distance(end) > 1e-4), "the centre dragged 2.5 off the end: {circle:?}");
+        // (4c55fbd4, 046171e6 ev1213-sketch-drag-line-end-*: a free line's end dragged 2 mm diagonally off a line's middle
+        // lands on it (MIDPOINT), 2.5 on the line; 1.5 above its interior on the line; 1.5 outside a circle's rim level
+        // with its centre on the rim, 2 and 2.5 not; 2 diagonally off its centre on the centre.)
+        let line_end = |d: &SketchData, from: DVec2| d.sketch.entities().filter_map(|e| d.sketch.curve(e.id)).find_map(|c| match c { Curve2::Line { a, b } if a.distance(from) < 1e-9 => Some(b), _ => None });
+        let k = std::f64::consts::FRAC_1_SQRT_2;
+        type DragCase = (&'static str, bool, DVec2, fn(DVec2) -> bool);
+        let cases: [DragCase; 7] = [
+            ("middle 2", false, v(20.0 + 2.0 * k, 5.0 + 2.0 * k), |b| b.distance(v(20.0e-3, 5.0e-3)) < 1e-9),
+            ("middle 2.5", false, v(20.0 + 2.5 * k, 5.0 + 2.5 * k), |b| b.distance(v(20.0e-3, 5.0e-3)) > 1e-4 && (b.y - 5.0e-3).abs() < 1e-9),
+            ("interior 1.5", false, v(25.0, 6.5), |b| (b.y - 5.0e-3).abs() < 1e-9),
+            ("rim 1.5 out", true, v(26.5, 15.0), |b| (b.distance(v(20.0e-3, 15.0e-3)) - 5.0e-3).abs() < 1e-9),
+            ("rim 2 out", true, v(27.0, 15.0), |b| (b.distance(v(20.0e-3, 15.0e-3)) - 5.0e-3).abs() > 1e-4),
+            ("rim 2.5 out", true, v(27.5, 15.0), |b| (b.distance(v(20.0e-3, 15.0e-3)) - 5.0e-3).abs() > 1e-4),
+            ("centre 2", true, v(20.0 + 2.0 * k, 15.0 + 2.0 * k), |b| b.distance(v(20.0e-3, 15.0e-3)) < 1e-9),
+        ];
+        for (name, circle, to, ok) in cases {
+            let (mut ed, mut d) = setup(if circle { Tool::Circle } else { Tool::Line });
+            let (a, b) = if circle {
+                click(&mut ed, &mut d, mm(20.0, 15.0));
+                click(&mut ed, &mut d, mm(25.0, 15.0));
+                (mm(36.0, 28.0), mm(30.0, 22.0))
+            } else {
+                click(&mut ed, &mut d, mm(10.0, 5.0));
+                click(&mut ed, &mut d, end);
+                (mm(14.0, 22.0), mm(18.0, 14.0))
+            };
+            ed.cancel();
+            ed.set_tool(Tool::Line);
+            click(&mut ed, &mut d, a);
+            click(&mut ed, &mut d, b);
+            ed.cancel();
+            // (From wherever the end landed: it may take VERTICAL.)
+            let from = line_end(&d, a).unwrap_or(b);
+            drag(&mut ed, &mut d, from, to * 1e-3);
+            let got = line_end(&d, a);
+            assert!(got.is_some_and(ok), "{name}: the end at {got:?}");
+        }
+        let (mut ed, mut d) = setup(Tool::CornerRect);
+        click(&mut ed, &mut d, mm(10.0, 5.0));
+        click(&mut ed, &mut d, mm(30.0, 20.0));
+        ed.cancel();
+        ed.set_tool(Tool::Line);
+        click(&mut ed, &mut d, mm(36.0, 28.0));
+        click(&mut ed, &mut d, mm(31.06, 21.06));
+        let corner = d.sketch.entities().filter_map(|e| d.sketch.curve(e.id)).filter(|c| matches!(c, Curve2::Line { a, b } if a.distance(mm(30.0, 20.0)) < 1e-9 || b.distance(mm(30.0, 20.0)) < 1e-9)).count();
+        assert_eq!(corner, 3, "a line ended 1.5 off the rectangle's corner");
+        let (mut ed, mut d) = setup(Tool::Circle);
+        click(&mut ed, &mut d, mm(20.0, 15.0));
+        click(&mut ed, &mut d, mm(25.0, 15.0));
+        ed.cancel();
+        ed.set_tool(Tool::CornerRect);
+        click(&mut ed, &mut d, mm(21.16, 16.07));
+        click(&mut ed, &mut d, mm(32.0, 24.0));
+        let corner = d.sketch.entities().filter_map(|e| d.sketch.curve(e.id)).filter(|c| matches!(c, Curve2::Line { a, b } if a.distance(mm(20.0, 15.0)) < 1e-9 || b.distance(mm(20.0, 15.0)) < 1e-9)).count();
+        assert_eq!(corner, 2, "a rectangle's corner 1.5 off the circle's centre");
+    }
+
+    /// Live2 b598df894e, ev1214 (end rested 0.8 s, then 3 mm straight off along the line; Top, 3.6 px/mm): a 34 px or 40
+    /// px line at 20 deg, then a line as long about 5.9 deg steeper gets no PARALLEL, as with no hover.
+    #[test]
+    fn a_line_moved_off_past_its_end_doesnt_wake_as_live2_ev1214() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let wpp = 1e-3 / 3.6;
+        let base = 20f64.to_radians();
+        for len in [9.44, 11.1] {
+            let (mut ed, mut d) = editor(Tool::Line);
+            ed.world_per_px = wpp;
+            ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+            let (mid, dir) = (mm(0.0, -30.0), v(base.cos(), base.sin()));
+            let end = mid + dir * (len * 0.5e-3);
+            click(&mut ed, &mut d, mid - dir * (len * 0.5e-3));
+            click(&mut ed, &mut d, end);
+            ed.cancel();
+            ed.set_tool(Tool::Line);
+            for k in 0..=6 {
+                let p = end + dir * (k as f64 * 0.5e-3);
+                ed.pointer_move(&mut d, p, false, false);
+                ed.hover = d.sketch.pick(p, ed.world_per_px * 4.0);
+            }
+            ed.pointer_move(&mut d, mm(60.0, 60.0), false, false);
+            ed.hover = None;
+            let (a, t) = (mm(12.0, 16.0), base + 5.9f64.to_radians());
+            click(&mut ed, &mut d, a);
+            click(&mut ed, &mut d, a + v(t.cos(), t.sin()) * (len * 1e-3));
+            let parallel = d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Parallel { .. }));
+            assert!(!parallel, "{len} mm: no PARALLEL");
+        }
+    }
+
+    /// Live2 4bcb675fd2, 8241cc4ffd, 733b98ab19 (ev1213-sketch-{250,76,40}px-line-woken-then-*deg-off-parallel*; Top, 3.6
+    /// px/mm): a line at 20 deg, Escape, l, its middle hovered, then a line as long as it about 50 mm away, steeper by a
+    /// few degrees: 250 px long, PARALLEL at 1 and 1.5 deg, not 2 or 3; 76 px, at 5 deg, not 7 or 8; 40 px, never (3 to 12
+    /// deg). 18212f97: a 76 px line 4 deg off the 250 px one takes it (5.3 px); a 249 px line 0.26 deg off a 40 px one
+    /// doesn't. A short line's middle wakes only the midpoint (`SHORT_LINE_PX`).
+    #[test]
+    fn parallel_to_a_hovered_line_reaches_8_px_as_live2_733b98ab19() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let wpp = 1e-3 / 3.6;
+        // (Length in mm, the new line's start, its degrees off with PARALLEL or not.)
+        type Takes = (f64, DVec2, &'static [(f64, bool)]);
+        let cases: [Takes; 3] = [
+            (69.4, mm(-34.7, 10.0), &[(1.0, true), (1.5, true), (2.0, false), (3.0, false)]),
+            (21.1, mm(-4.55, 16.0), &[(5.0, true), (7.0, false), (8.0, false)]),
+            (11.1, mm(12.0, 16.0), &[(3.0, false), (5.0, false), (8.0, false), (12.0, false)]),
+        ];
+        // (Ref length, new length, start, degrees off, PARALLEL.)
+        let mixed: [(f64, f64, DVec2, f64, bool); 2] = [(69.4, 21.1, mm(-4.55, 16.0), 4.0, true), (11.1, 69.2, mm(-34.7, 10.0), 0.26, false)];
+        let base = 20f64.to_radians();
+        // 7048979df9, b598df894e: the 40 px line hovered a quarter along wakes its direction (the new line 40 px).
+        let along: [(f64, bool); 4] = [(3.99, true), (6.5, true), (10.0, true), (15.4, false)];
+        // ev1214: a 48 px (13.15 mm) or 45.5 px line's middle hovered, a line as long 5 deg steeper takes PARALLEL; 43.6 px
+        // 4.1 deg off and 41.1 px 5.65 deg off don't.
+        let runs = cases.iter().flat_map(|(len, a, angles)| angles.iter().map(move |(deg, want)| (*len, *len, *a, *deg, *want, 0.0))).chain(mixed.map(|(l, n, a, d, w)| (l, n, a, d, w, 0.0)));
+        let runs = runs.chain(along.iter().map(|(deg, want)| (11.1, 11.1, mm(12.0, 16.0), *deg, *want, 0.25))).chain([(13.15, 13.15, 5.0, true), (12.12, 12.12, 4.1, false), (12.63, 12.63, 5.0, true), (11.41, 11.41, 5.65, false)].map(|(l, n, deg, w)| (l, n, mm(12.0, 16.0), deg, w, 0.0)));
+        for (len, new_len, a, deg, want, at) in runs {
+            let (mut ed, mut d) = editor(Tool::Line);
+            ed.world_per_px = wpp;
+            ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+            let (mid, half) = (mm(0.0, -30.0), v(base.cos(), base.sin()) * (len * 0.5e-3));
+            click(&mut ed, &mut d, mid - half);
+            click(&mut ed, &mut d, mid + half);
+            ed.cancel();
+            ed.set_tool(Tool::Line);
+            let rest = mid + half * 2.0 * at;
+            ed.pointer_move(&mut d, rest, false, false);
+            ed.hover = d.sketch.pick(rest, ed.world_per_px * 4.0);
+            ed.pointer_move(&mut d, mm(60.0, 60.0), false, false);
+            // (The hover, a move late, goes once the pointer is off the line.)
+            ed.hover = None;
+            let t = base + deg.to_radians();
+            click(&mut ed, &mut d, a);
+            click(&mut ed, &mut d, a + v(t.cos(), t.sin()) * (new_len * 1e-3));
+            let parallel = d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Parallel { .. }));
+            assert_eq!(parallel, want, "{len} mm ref hovered {at} off its middle, {new_len} mm line, {deg} deg");
         }
     }
 

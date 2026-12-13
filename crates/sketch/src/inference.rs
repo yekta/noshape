@@ -286,12 +286,21 @@ pub const VERTICAL_REACH: f64 = 1.0;
 /// pointer: 6 px at 60 px long, 2.4 at 150, 1.2 at 300 (live2 "feel (sketch)" (1): from an arc's end 6 / 2–4 / 1–2 px
 /// at 60 / 100 / 200 px, square to a line 4 / 2–3 / 1–2 at 80 / 150 / 300), at most the snap radius.
 pub const DIRECTION_REACH_PX2: f64 = 360.0;
-/// Parallel to a woken line takes a line within this many px³ over its length² in px of its direction at the pointer,
-/// at most [`PARALLEL_REACH_DEG`]: 9.3 px at 72 px long (live2 0464861b3e: 7 deg off is 8.8 px and takes it, 8 deg 10
-/// px doesn't), 2.1 px at 150 (live: 2 px off takes it, 3 doesn't).
-const PARALLEL_REACH_PX3: f64 = 48_000.0;
-/// The most a line can be off a woken line's direction and take PARALLEL.
-const PARALLEL_REACH_DEG: f64 = 7.5;
+/// Parallel to a woken line takes a line whose end at the pointer is within this many px of its direction, whatever the
+/// woken line's length (live2, the new line's end off: 5.3, 6.5, 6.6, 7.6 px take it, 8.7, 9.4, 11 don't; 18212f97
+/// ev1213-sketch-250px-ref-woken-then-76px-line-4deg-off, 0464861b3e -second-line-{7,8}deg-off-parallel (6.1 / 7.0 deg
+/// as clicked, 71 px), ev1213-sketch-{250,76}px-line-woken-then-*).
+const PARALLEL_REACH_PX: f64 = 8.0;
+/// The most a line can be off a woken line's direction and take PARALLEL (a short line's reach: live2 7048979df9, a 40
+/// px line about 10 deg off a 40 px one takes it, 15.4 deg doesn't).
+const PARALLEL_REACH_DEG: f64 = 15.0;
+/// A line shorter than this on screen rested on at its midpoint wakes the midpoint, not its direction: no PARALLEL to
+/// it (live2 733b98ab19 ev1213-sketch-40px-line-woken-then-*: its middle hovered, a 40 px line nothing from 3 to 12
+/// deg; b598df894e, 7048979df9: hovered a quarter along, PARALLEL at 4, 6.5 and 10 deg; ev1214: 48, 58 and 68 px
+/// lines' middles hovered give it at 5 deg; 41.1 px 5.65 deg off and 43.6 px 4.1 deg off don't, 45.5 and 47.4 px do).
+pub const SHORT_LINE_PX: f64 = 44.5;
+/// How much less than the snap radius a point or a circle's rim reaches to the pointer's left, in px.
+pub const POINTER_RIGHT_SHORT_PX: f64 = 1.5;
 /// The snap radius `InferenceContext::snap_radius` stands for, in px (the editor's).
 const SNAP_RADIUS_PX: f64 = 7.5;
 /// A line started this near a held line square to it (px), or this near its midpoint, is Perpendicular to it (live
@@ -301,6 +310,10 @@ const SNAP_RADIUS_PX: f64 = 7.5;
 const PERPENDICULAR_LINE_REACH_PX: f64 = 22.5;
 const PERPENDICULAR_BESIDE_REACH_PX: f64 = 24.1;
 const PERPENDICULAR_MID_REACH_PX: f64 = 30.0;
+/// How far outside a circle's rim a line may pass to take TANGENT to it unwoken, on screen (live2
+/// ev1213-sketch-near-tangent-line-without-hover: 0.3 mm, 1 px, out takes it; -line-45deg-{1,2}mm-outside-tangency-no-hover:
+/// 3.6 px doesn't).
+const NEAR_TANGENT_PX: f64 = 2.5;
 
 /// Computes inference candidates, best first.
 pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inference> {
@@ -320,11 +333,22 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
         None => v.perp_dot(along).abs(),
     };
     let off_x = |v: DVec2| off(v, DVec2::Y);
+    // The vertical through a woken point to the pointer's left reaches as a point does there (live2 a3528b86c8,
+    // ebc93c7a0f ev1213-sketch-hover-first-line-start-then-end-*-right-of-it: 1.5 mm right of it, 5.4 px, aligns; 1.75,
+    // 6.3 px, doesn't).
+    let reach_v_of = |pos: DVec2| match ctx.screen {
+        Some(m) if (m.0 * (pos - cursor)).x < 0.0 => ra_v - POINTER_RIGHT_SHORT_PX * r / SNAP_RADIUS_PX,
+        _ => ra_v,
+    };
     let off_y = |v: DVec2| off(v, DVec2::X);
     // A point (an end, a centre, a midpoint, the origin) is a 15 px square on screen round it, the pointer's pixel in
     // it (live/feel/sketch-snaps.json: INFERENCE_POINT_SIZE_PX 15; 7 px straight out, 9–10 diagonally, not 8 / 11).
+    // (Less with the pointer to its right: a target reaches 6 px to the pointer's left, live2 bc5d877260, 33962d4c,
+    // 2398c1a3: a circle's centre 7.3 px left, 7 above, 7 below, 5.8 right of the pointer's snaps, 6.95 px right of it
+    // doesn't; a circle's rim 5.4 px left of the pointer snaps, 6.3 doesn't.)
+    let left_ok = |v: DVec2| ctx.screen.is_none_or(|m| (m.0 * v).x > -(r - POINTER_RIGHT_SHORT_PX * r / SNAP_RADIUS_PX));
     let in_point = |v: DVec2, headless: f64| match ctx.screen {
-        Some(m) => m.box_len(v) < r,
+        Some(m) => m.box_len(v) < r && left_ok(v),
         None => v.length() <= headless,
     };
     let mut out: Vec<Inference> = Vec::new();
@@ -359,7 +383,7 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                 }
                 let dx = off_x(cursor - *pos);
                 let dy = off_y(cursor - *pos);
-                if dx <= ra_v && !on_point && best_v.is_none_or(|b| dx < b.0) {
+                if dx <= reach_v_of(*pos) && !on_point && best_v.is_none_or(|b| dx < b.0) {
                     best_v = Some((dx, e.id, *pos));
                 }
                 if dy <= ra_h && !on_point && best_h.is_none_or(|b| dy < b.0) {
@@ -398,7 +422,7 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                     let (_, q, _) = c.closest(cursor);
                     let to_a = a - *center;
                     let dist = to_a.length();
-                    if seen(q - cursor) <= r && dist > *radius * (1.0 + 1e-9) {
+                    if seen(q - cursor) <= r && left_ok(q - cursor) && dist > *radius * (1.0 + 1e-9) {
                         let turn = (*radius / dist).acos();
                         let toward = to_a / dist * *radius;
                         let tangent_points = [DVec2::from_angle(turn).rotate(toward), DVec2::from_angle(-turn).rotate(toward)].map(|v| *center + v);
@@ -421,7 +445,7 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                     (Curve2::Line { a, b }, Some(m)) => m.closest_on_segment(*a, *b, cursor),
                     _ => c.closest(cursor).1,
                 };
-                if seen(q - cursor) <= r {
+                if seen(q - cursor) <= r && (!matches!(c, Curve2::Circle { .. } | Curve2::Arc { .. }) || left_ok(q - cursor)) {
                     push(&mut out, InferenceKind::OnCurve, q, Some(e.id), None, vec![AutoConstraint::OnCurve(e.id)], 3);
                 }
             }
@@ -432,7 +456,7 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
     let tie = |b: &(f64, EntityId, DVec2), reach: f64| if sk.entity(b.1).is_some() { reach * 1e-6 } else { 0.0 };
     for &(id, pos) in &ctx.woken_at {
         let (dx, dy) = (off_x(cursor - pos), off_y(cursor - pos));
-        if dx <= ra_v && best_v.is_none_or(|b| dx < b.0 - tie(&b, ra_v)) {
+        if dx <= reach_v_of(pos) && best_v.is_none_or(|b| dx < b.0 - tie(&b, ra_v)) {
             best_v = Some((dx, id, pos));
         }
         if dy <= ra_h && best_h.is_none_or(|b| dy < b.0 - tie(&b, ra_h)) {
@@ -501,14 +525,9 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                 diff.min(PI - diff) <= tol
             };
             let near = |x: f64, target: f64| near_within(x, target, tol);
-            // Parallel to a woken line: within PARALLEL_REACH_PX3 / length² px of it at the pointer, so 7 deg at 72 px
-            // long but not 8 (live2 0464861b3e ev1213-sketch-second-line-*deg-off-parallel), 2 px at 150 px but not 3
-            // (the snaps matrix's wake/sketch-line/parallel).
+            // Parallel to a woken line: the end within PARALLEL_REACH_PX of its direction.
             let parallel_tol = match ctx.screen {
-                Some(_) => {
-                    let len_px = (seen(d) / (r / SNAP_RADIUS_PX)).max(1.0);
-                    (PARALLEL_REACH_PX3 / (len_px * len_px * len_px)).min(PARALLEL_REACH_DEG.to_radians())
-                }
+                Some(_) => (PARALLEL_REACH_PX * r / SNAP_RADIUS_PX / seen(d)).min(1.0).asin().min(PARALLEL_REACH_DEG.to_radians()),
                 None => ctx.angle_tolerance,
             };
             // A woken line the new line starts on (its midpoint or a point inside it): live2 "feel (sketch)" (1)
@@ -692,6 +711,33 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                     // (Along the line it starts on, the end is on that line: no parallel to itself.)
                     let u = if d.dot(dir) < 0.0 { -dir } else { dir };
                     push(&mut out, InferenceKind::Parallel, proj_on(u), Some(w), Some(a), vec![AutoConstraint::ParallelTo(w)], 2);
+                }
+            }
+            // A circle the line passes close by takes TANGENT unwoken (live2 fb48cd75
+            // ev1213-sketch-near-tangent-line-without-hover: a 45 deg line 0.3 mm, 1 px, outside tangency, no hover:
+            // TANGENT, its end moved, as after a rim hover): the touch point between the start and the pointer, the
+            // line clear of the circle by NEAR_TANGENT_PX at most. (Crossing it, the end near the rim takes the tangent
+            // point only within its own reach, above.)
+            let len = d.length();
+            for e in sk.entities() {
+                if len < 1e-12 || ctx.woken.contains(&e.id) || excluded(sk, ctx, e.id) {
+                    continue;
+                }
+                let Some(Curve2::Circle { center, radius }) = sk.curve(e.id) else { continue };
+                let to_c = center - a;
+                let (dist, along) = (to_c.length(), to_c.dot(d / len));
+                let side = to_c - d / len * along;
+                if dist <= radius * (1.0 + 1e-9) || along <= 0.0 || along >= len || side.length() < radius {
+                    continue;
+                }
+                let gap = side * (1.0 - radius / side.length());
+                if seen(gap) <= NEAR_TANGENT_PX * r / SNAP_RADIUS_PX {
+                    let (base, off) = (to_c.y.atan2(to_c.x), (radius / dist).asin());
+                    // (The tangent on the line's side of the centre: the nearer of the two in angle.)
+                    let u = [base - off, base + off].map(|t| DVec2::new(t.cos(), t.sin())).into_iter().fold(DVec2::ZERO, |best, u| if u.dot(d) > best.dot(d) { u } else { best });
+                    if u.dot(d) > 0.0 {
+                        push(&mut out, InferenceKind::Tangent, a + u * d.dot(u), Some(e.id), Some(a), vec![AutoConstraint::TangentTo(e.id)], 2);
+                    }
                 }
             }
             if let Some(ap) = ctx.anchor_point {
@@ -1150,7 +1196,7 @@ mod tests {
 
     /// Live's inference zones (live/feel/sketch-snaps.json, measured 7–8 px each way): the horizontal / vertical
     /// through the start 15 px wide; a point a 15 px square on screen, so 7 px straight out and 10 diagonally take it,
-    /// 8 and 11 don't.
+    /// 8 and 11 don't (a pixel less to the pointer's right).
     #[test]
     fn lines_are_15_px_bands_and_points_15_px_squares() {
         let mut sk = Sketch::new();
@@ -1165,8 +1211,11 @@ mod tests {
         }
         let p = sk.add_point(v(100.0, 60.0));
         let on = |sk: &Sketch, d: DVec2| infer(sk, v(100.0, 60.0) + d, &ctx).first().is_some_and(|i| i.entity == Some(p));
-        assert!(on(&sk, v(7.0, 0.0)) && !on(&sk, v(8.0, 0.0)), "straight out: 7 px, not 8");
-        let diag = |d: f64| v(d, d) * std::f64::consts::FRAC_1_SQRT_2;
+        assert!(on(&sk, v(-7.0, 0.0)) && !on(&sk, v(-8.0, 0.0)), "straight out: 7 px, not 8");
+        assert!(on(&sk, v(0.0, 7.0)) && on(&sk, v(0.0, -7.0)) && !on(&sk, v(0.0, 8.0)), "up and down: 7 px, not 8");
+        // (Less to the right, 6 px: live2 bc5d877260, 2398c1a3, 5.8 px right yes, 6.95 no, 7.3 left yes.)
+        assert!(on(&sk, v(5.75, 0.0)) && !on(&sk, v(6.3, 0.0)), "to the right: 5.75 px, not 6.3");
+        let diag = |d: f64| v(-d, d) * std::f64::consts::FRAC_1_SQRT_2;
         assert!(on(&sk, diag(10.0)) && !on(&sk, diag(11.0)), "diagonally: 10 px, not 11");
     }
 

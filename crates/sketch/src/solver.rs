@@ -157,7 +157,8 @@ impl Default for SolveOptions {
 /// What is being dragged.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub enum DragHandle {
-    /// A point entity, moved to the target.
+    /// A point entity, moved to the target (a NaN coordinate of the target leaves that one free: a selected side
+    /// dragged along across itself only).
     Point(EntityId),
     /// A curve grabbed at `grab` (the cursor position of the previous drag
     /// step). Lines translate, splines bend, circles/arcs change radius.
@@ -2240,8 +2241,8 @@ impl Sketch {
     fn drag_from_here(&mut self, handles: &[(DragHandle, DVec2)]) -> SolveReport {
         // A far step of a spline's point: its offsets start on its offset with the point at the pointer.
         let dragged: Vec<(EntityId, DVec2, DVec2)> = handles.iter().filter_map(|(h, to)| match *h {
-            DragHandle::Point(id) => Some((id, self.point(id)?, *to)),
-            DragHandle::Entity { .. } => None,
+            DragHandle::Point(id) if to.is_finite() => Some((id, self.point(id)?, *to)),
+            DragHandle::Point(_) | DragHandle::Entity { .. } => None,
         }).collect();
         for (id, _, to) in &dragged {
             let _ = self.set_point(*id, *to);
@@ -2897,8 +2898,11 @@ impl Sketch {
     fn drag_targets(&self, handles: &[(DragHandle, DVec2)]) -> Vec<DragTarget> {
         let mut out = Vec::new();
         let push_pt = |out: &mut Vec<DragTarget>, id: EntityId, p: DVec2| {
-            out.push(DragTarget::Coord { point: id, comp: 0, value: p.x });
-            out.push(DragTarget::Coord { point: id, comp: 1, value: p.y });
+            for (comp, value) in [(0, p.x), (1, p.y)] {
+                if value.is_finite() {
+                    out.push(DragTarget::Coord { point: id, comp, value });
+                }
+            }
         };
         for (h, target) in handles {
             match *h {

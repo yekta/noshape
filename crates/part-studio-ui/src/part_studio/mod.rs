@@ -9313,7 +9313,10 @@ impl Render for PartStudioView {
                     cx.notify();
                     return;
                 }
-                if this.viewport.read(cx).zoom_window {
+                // A sketch tool goes before Zoom to window, which stays armed with its prompt (qa
+                // EV1212-SKETCH-ESCAPE-AFTER-KEYS-CANCELS-SKETCH, ev1212-sketch-tool-keys-sequence-2 s47: Use dropped).
+                let tool_on = this.sketch.as_ref().is_some_and(|ed| ed.tool != crate::sketch_mode::Tool::Select);
+                if this.viewport.read(cx).zoom_window && !tool_on {
                     this.viewport.update(cx, |vp, cx| {
                         vp.zoom_window = false;
                         cx.notify();
