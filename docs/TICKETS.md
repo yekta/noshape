@@ -13,13 +13,12 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   (qa 12-13 12:1x, green ac6138adf with 9054e3434f, suites/uipv-ev1212ap): Sketch 3 renamed "Profile", then its row clicked: the
   selection item's owner is "Sketch 3" in live (the name it was made with), ours "Profile". The feature twin of
   EV1212-DELETE-PART-RENAMED-OWNER (9054e3434f keeps a renamed part's owner as made). Everything after the Delete matches.
-  The row above's last line is loose: in (a) live's bar goes after Sketch 1, not under Extrude 1; the steps are exact.
 - [ ] P3 **EV1212-ROLLBACK-BAR-AFTER-REORDER (psui)** ev1212-fl-rollback-then-drag-active-row-below-bar-undo-redo s5-8 and
   ev1212-fl-rollback-then-drag-rolled-row-above-bar-undo-redo s5-8 (qa 12-13 11:4x, green ac6138adf, suites/uipv-ev1212am): the bar is
   rolled to after Extrude 1 (Sketch 1, Extrude 1 | Sketch 2, Extrude 2). (a) Extrude 1 dragged below Extrude 2: live
   puts the bar after Sketch 1 (Sketch 2 rolled back), ours after Sketch 2 (Sketch 2 ok). (b) Sketch 2 dragged above
   Extrude 1: live keeps the bar after Extrude 1 (Sketch 2, Extrude 1 ok, Sketch 1 hidden again), ours puts it after
-  Sketch 2 (Extrude 1 rolled back, Sketch 1 shown). Live keeps the bar under its feature; ours keeps its row index.
+  Sketch 2 (Extrude 1 rolled back, Sketch 1 shown).
   Undo/redo match.
 - [ ] P3 **EV1212-SUPPRESSED-SKETCH-ROW-MENU (psui)** ev1212-fl-suppress-sketch-then-delete-its-extrude-undo-redo s7-8 (qa 12-13
   08:3x, green d3a9d37a4, suites/uipv-ev1212af): with Sketch 3 suppressed (Extrude 3 fails), Extrude 3's row menu in live has
