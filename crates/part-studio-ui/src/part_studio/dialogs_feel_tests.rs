@@ -3915,6 +3915,32 @@ fn tab_after_retyping_the_stored_text_is_no_undo_step(cx: &mut TestAppContext) {
     assert_eq!(cx.update(|cx| view.read(cx).undo_redo_state(cx)), (true, false), "\"10\" over \"10 mm\", Tab");
 }
 
+/// Live2 ev1212-extrude-edit-depth-cleared-then-escape s8: in an edit, Depth cleared (select all, Backspace) and Tab goes
+/// back to 10 mm, no error and no undo step.
+#[gpui::test]
+fn tab_after_clearing_a_field_puts_its_value_back(cx: &mut TestAppContext) {
+    let (window, view) = block(cx, "dlg-depth-cleared");
+    let ex = cx.update(|cx| view.read(cx).studio(cx).and_then(|s| s.features.iter().find(|f| f.name == "Extrude 1").map(|f| f.id))).expect("Extrude 1");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(ex, w, cx))).unwrap();
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("Extrude 1's dialog").dialog.clone());
+    draw(cx, window);
+    cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| d.focus_field_selected("depth", w, cx))).unwrap();
+    draw(cx, window);
+    keys(cx, window, &["backspace"]);
+    draw(cx, window);
+    assert_eq!(dialog.update(cx, |d, cx| d.field_text("depth", cx)).as_deref(), Some(""));
+    keys(cx, window, &["tab"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    draw(cx, window);
+    assert_eq!(dialog.update(cx, |d, cx| d.field_text("depth", cx)).as_deref(), Some("10 mm"));
+    let depth = cx.update(|cx| match dialog.read(cx).feature.params.get("depth") {
+        Some(noshape_model::params::ParamValue::Expr(e)) => e.text.clone(),
+        other => format!("{other:?}"),
+    });
+    assert_eq!(depth, "10 mm", "its value back, no error");
+    assert_eq!(cx.update(|cx| view.read(cx).undo_redo_state(cx)), (false, false), "cleared, Tab");
+}
+
 /// Live rh439-helix-circle-edge s4: with Helix's "Conical or cylindrical face" active, a click on the pin's top circle
 /// fills the field with the pin's side face ("Face of Extrude 1"); a planar face isn't taken.
 #[gpui::test]

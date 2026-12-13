@@ -2129,6 +2129,14 @@ impl FeatureDialog {
                     // (live ec73-side-face s9: Offset "0" over "0 mm"). Typing not applied yet counts too: the app can
                     // draw the field unfocused, its baseline the typed text, before this Blur arrives.
                     let reverted = this.escape_reverted.take().is_some_and(|p| p == path_s);
+                    // A cleared field goes back to its value, which is then no change (live
+                    // ev1212-extrude-edit-depth-cleared-then-escape s8: Depth back to 10 mm, the edit's undo off).
+                    if state.read(cx).value().trim().is_empty()
+                        && let Some(ParamValue::Expr(e)) = this.typed_over.get(&path_s)
+                    {
+                        let text = e.text.clone();
+                        state.update(cx, |s, cx| s.set_value(text, window, cx));
+                    }
                     let same = this.stored_retyped(&path_s, &state.read(cx).value());
                     let retyped = !reverted && same.is_none() && (this.typed_pending || this.baselines.get(&path_s).is_some_and(|b| *b != state.read(cx).value().as_ref()));
                     this.commit_number(&path_s, state, window, cx);
