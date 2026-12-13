@@ -41,6 +41,29 @@ rest), called by the assembly's refresh_scene when its manipulator frame (ui.man
 test_view (quick presses) for the 4 assembly test windows and the test waits for triad then manip_hover. vibex9 Linux:
 part-studio feel 54/54, assembly-ui 291/291. Check Windows CI after it lands; then remove worktree psui-p0 by exact name.
 
+## UPDATE 12-13 14:56
+- LANDED since 10:50: undo stack (stored text retyped = no step incl. the cached-value case; change put back = a step), the
+  fillet-full-round pin (3 mm), renamed-feature owner (Feature::first_name / owner_name, set by Feature::rename), rollback bar
+  after a drag (ops::studio::reorder(ps, order, moving, below_bar): the bar stays among the unmoved rows), KT3-STL
+  (evCollision reads a mesh part as its facets; std booleanStepEditLogic decides the Extrude default, not auto_operation),
+  4 Fillet/Chamfer edit seeds pinned to live's remembered 2 mm.
+- QUEUED: row tooltips 1c121efc (hidden part "(Hidden)", rolled-back row = name alone, a drop at the very top shows no
+  tooltip: the dropped row holds it), cleared field e5fcc60f (Tab on an emptied field puts the pre-typing value back, no undo
+  step). Worktrees left: psui-tip2 (tooltips), psui-v2 (cleared fix, rebased on main): remove each by exact name once landed.
+- RUNNING at handoff: replay of 9 on vibex9 (task output /root/psui-scratch/rep2.log, out ~/tmp/psui/rep2; names
+  /root/psui-scratch/rep2names.txt): the 4 pinned Fillet/Chamfer seeds, extrude-edit-depth-cleared-then-escape, import24-stl,
+  fl-rename-sketch-then-delete-it, both fl-rollback-then-drag. Read it with grep -E ": (step|differs|match)|^score". Then
+  replay the 3 tooltip seeds (ev1212-part-hover-hidden-part-row-tooltip, ev1212-fl-hover-fillet-error-row-after-reorder-tooltip,
+  ev1212-fl-hover-rolled-back-row-tooltip) once 1c121efc lands.
+- Replay of live2 L4 72-77 undo seeds on main before these: 23/29 (names /root/psui-scratch/undo72names.txt); all diffs fixed
+  above. Reported to the lead 14:5x.
+- NEXT (lead 14:56, after the queue): live2 L4 c85 seeds ev1213-flush-pin-top-* (land 0cb1d3a1). A pin's top flush beside
+  the block's top in a Part Studio: a plain click ADDS (pin top then block top = 2, the same picture as shift-click);
+  shift-click on a selected face removes it; Escape keeps the selection; a double-click on the pin top leaves nothing
+  selected; a click on the pin top reports one item (owner Extrude 2, name Part 1). Replay them on main, fix what differs.
+- Ops e2e tests live in `--test all` (no e2e target); ops' own unit tests (studio.rs) call reorder too: build ops lib tests
+  before landing a signature change (the rollback land failed clippy once on that).
+
 ## UPDATE 12-13 10:50
 - Landed: 9054e3434f (renamed part's owner), 2c7ee2fa74 (drop tooltip). QUEUED 5cd8f985: circle radius click never on its own
   centre, suppressed sketch → no Edit Sketch…/Show dimensions in the row menu, full round failure blames all 3 fields (FIL3).
