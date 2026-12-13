@@ -296,3 +296,6 @@ each: date, ruling, reason. Newest at the bottom of its section. A ruling here w
   live draws no center-point circle on Top in the iso view at 0.275 mm/px (draws after normal-to), and keeps a
   zero-height rectangle when both corners snap onto one edge (Revolve then errors). Ours draws the circle, and ignores a
   rectangle's second click with zero width or height. Those seed steps are marked known live shortcomings, not scored.
+- 12-13 (lead, 08:0x) Correction to the 12-13 00:0x seeds 842/1813/1833 line: no merge. A plane split of an extruded
+  cylinder leaves the side in 2 kernel faces at the seam with OCCT's splitter and ours alike; users see 4 faces
+  (shown_topology joins them; a click selects the whole side, as live). Live's 4 came from STEP import without seams.
