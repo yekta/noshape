@@ -2344,8 +2344,12 @@ impl SketchEditor {
         }
         // A circle's radius point takes coincident points only (live/feel/sketch-snaps.json "toolNotes": coincident
         // points and tangent points; no midpoints, no curves, no horizontal / vertical).
+        // Never the circle's own centre (live ev1212-bool-union-then-pocket-across-seam s101: the radius click 6 px
+        // off it at 0.275 mm/px draws an r1.9 circle).
+        let own_centre = self.radius_point().then(|| self.clicks[0].pos);
+        let not_own_centre = |i: &Inference| own_centre.is_none_or(|c| i.position.distance(c) > 1e-9);
         if self.radius_point() {
-            all.retain(|i| matches!(i.kind, InferenceKind::Endpoint | InferenceKind::Center));
+            all.retain(|i| matches!(i.kind, InferenceKind::Endpoint | InferenceKind::Center) && not_own_centre(i));
             all.extend(self.circle_tangents(sk, p));
             all.sort_by(|x, y| x.priority.cmp(&y.priority).then(x.distance.total_cmp(&y.distance)));
         }
@@ -2353,7 +2357,7 @@ impl SketchEditor {
         // A point lit in its pick square is taken where the snap's circle misses it (live 587: a click 7 px above a
         // line's end, its pixel point 7.6 px off, lands on the end).
         if best.as_ref().is_none_or(|b| !matches!(b.kind, InferenceKind::Endpoint | InferenceKind::Center))
-            && let Some(i) = self.square_point_snap(sk, p, &ctx)
+            && let Some(i) = self.square_point_snap(sk, p, &ctx).filter(not_own_centre)
         {
             best = Some(i);
         }

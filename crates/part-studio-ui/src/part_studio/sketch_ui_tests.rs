@@ -1053,7 +1053,7 @@ fn a_circle_from_a_face_rims_centre_is_drawn(cx: &mut TestAppContext) {
     let (window, view) = sketch_in_tool(cx, window, view, Tool::Circle);
     let (frame, plane_z) = cx.update(|cx| { let f = view.read(cx).sketch.as_ref().unwrap().frame; (f, f.origin.z) });
     assert!((plane_z - 0.015).abs() < 1e-9, "on the top face: {frame:?}");
-    // The replay's isometric view at 0.275 mm/px: the 2 mm radius click is ~7 px from the rim's centre.
+    // The replay's isometric view at 0.275 mm/px.
     view.update(cx, |v, cx| {
         v.viewport.update(cx, |vp, cx| {
             let size = vp.size();
@@ -1065,11 +1065,13 @@ fn a_circle_from_a_face_rims_centre_is_drawn(cx: &mut TestAppContext) {
     });
     draw(cx, window);
     let px = |cx: &mut TestAppContext, w: glam::DVec3| cx.update(|cx| view.read(cx).viewport.read(cx).project(w).unwrap());
-    let (c, r) = (px(cx, glam::DVec3::new(0.02, 0.015, 0.015)), px(cx, glam::DVec3::new(0.022, 0.015, 0.015)));
+    // Live's pixels: the radius click (6, 2) px off the centre's, inside its point's pick square.
+    let c = px(cx, glam::DVec3::new(0.02, 0.015, 0.015));
     click(cx, window, &view, (c.x, c.y));
-    click(cx, window, &view, (r.x, r.y));
-    let circles = cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Circle).count());
-    assert_eq!(circles, 1, "the circle is drawn, not snapped onto its own centre");
+    click(cx, window, &view, (c.x + 6.0, c.y + 2.0));
+    // (Not the rim's woken reference circle.)
+    let circles = cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Circle && !e.external).map(|e| format!("{e:?}")).collect::<Vec<_>>());
+    assert_eq!(circles.len(), 1, "the circle is drawn, not snapped onto its own centre: {circles:?}");
 }
 
 /// Live (sketch-open feel, interaction-feel "A new sketch changes nothing on screen"): a new sketch on Top beside the
