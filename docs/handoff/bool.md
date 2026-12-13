@@ -2,22 +2,38 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-12 23:42 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-13 03:51 UTC.
 
-## RESUME HERE (12-13 00:19 UTC): pool gate running; Shell fixes 599/1663; check A not converging; impeller
-- MACS OFF LIMITS until 04:45 UTC (user ruling via lead 12-12 23:45): no rb.sh/ssh to ymini or ymini2. Probes and
-  builds now on vibe2: `NOSHAPE_RB_HOST=vibe2 tools/tiers/rb.sh bash ~/agents/bool-keep/<script>` from bool-mt,
-  as systemd units (bool-probe-*). bool-mt = detached origin/main 694e591f04 + probe diff (never land), saved in
-  /root/bool-scratch/bool-mt-probe-1213.diff: NMPROBE (with piece states), dumped_shell_probe extras
-  (NOSHAPE_SHELL_OUTFACES/EDGES/FACES: result faces + distance to input, validity, self-intersection),
-  edge_face_probe (NOSHAPE_EDGEFACE_CASE), NOSHAPE_SHELL_PIECE_PROBE (BRepCheck status of an invalid split piece),
-  and the WIP 599 resplit (shell.cpp split(2) retry, did NOT help) + 599 test tightened to live 10633.0324 +-0.005.
-- LANDED: unframe fix a60da6de30. CI CHECK PENDING: once last-green includes a60da6de30, read the next scheduled
-  ci.yml run's macOS + Windows Test jobs for e2e::shell_of_a_disc_with_a_boss_and_a_block_fills_its_corners_on_both_booleans.
-- POOL GATE: 68a904ef47 (bool-pool) unit bool-gate-pool -> /root/bool-scratch/gate-pool.out (replay shards done
-  00:10). On PASS: rebase, diff --stat, touch -c, land.sh; report WITH parity56 6a55ae8f's verdict from ssh vibe2
-  ~/agents/bool-gate/runs/bool-pool-68a904ef4-*/*-replay.tsv (grep 6a55ae8f; earlier runs flipped between
-  "equivalent", "history differs", "unified differently" 288/286 edges). Then remove bool-pool + vibe2 copy.
+## RESUME HERE (12-13 03:51 UTC): stacked gate 599 + Windows fix; 1663 check written; Macs free after 04:45
+- P0 WINDOWS CI (lead 12-13 03:2x): CI 49047991848 (694e591f) Windows Test 3 failed e2e::shell_of_a_disc_with_a_boss_
+  and_a_block_fills_its_corners_on_both_booleans: OCCT path 28 (a60da6de30 worked; macOS green), ours 43. CAUSE (probe
+  run 49058791716, branch bool-winprobe = probe prints + kernel-os.yml probe job, NEVER lands): ours falls back to
+  OCCT's Boolean (our pieces unify 43 faces left apart, both OSes); on Windows the fallback's unify breaks both
+  framings, and `back_to_kept()` restored our 43 before the heal (-> 29 -> unmerged unify -> 28). FIX 3984512dd6
+  (bool-winfix): heal OCCT's broken result first (heal_before_kept), ours only if the heal fails.
+- RULING (lead 03:4x): 05:00 cut skipped. ONE gate on the stack bool-599 = cab8e821aa (599) + 8d7e191bf2 (Windows fix
+  cherry-picked): unit bool-gate-stack -> /root/bool-scratch/gate-stack.out (waits for core's gate on vibe2). LAND on
+  PASS (rc 3) AND Windows run 49061740364 passing (unit bool-watch-win -> /root/bool-scratch/win-fix-run.out, ends
+  WATCH-DONE; want "success" + ours 28). Land from bool-599: rebase, diff --stat, touch -c, land.sh. Target 17:00 cut.
+  Then: delete remote branch bool-winprobe (git push origin --delete bool-winprobe); remove worktrees bool-winprobe,
+  bool-winfix, bool-599 (+ vibe2/vibex9 ~/agents copies). Linux check of the fix: unit bool-winfix-t (vibex9) ->
+  /root/bool-scratch/t-winfix.out (kernel shell:: + the e2e; want all ok, "OCCT's Boolean" then healed 28).
+- 599 FIX cab8e821aa: the invalid half of a split closed face gets BRepLib::SameParameter + UpdateTolerances on a
+  copy first, ShapeFix_Shape only as fallback: 10633.0347 (live 10633.0324); test tightened to +-0.005; 49 kernel
+  Shell tests ok. 2729 (25340.928 vs live 25340.8937) and 2115 (22711.891 vs 22780.185) NOT this bug (no invalid
+  piece): open, after 1663.
+- 1663 (worktree bool-1663, uncommitted): shell_part's new post-check walls_thinner_than_asked (detail.rs: a face not
+  on the part within (1e-3 t, 0.5 t) of the kept faces, box-prefiltered) + test kernel_robustness::
+  a_shell_with_a_wall_thinner_than_asked_fails_as_live (input crates/model/tests/data/shell-sweep-1663-input.brep).
+  12 model shell tests ok. T2 shell tests (live values) queued: unit bool-1663-t2 (vibex9) -> /root/bool-scratch/
+  t-1663b.out. Then commit, gate (after the stack's gate), land. Path was slabs (probe-1663.out).
+- POOL: 68a904ef47 PASSED, queued as ec64a557 (12-13 01:0x). After it lands remove worktree bool-pool + vibe2 copy.
+  6a55ae8f: "differ" every run (288 vs 286 edges).
+- IMPELLER 55-59 (reported to core 00:5x): Linux ours = OCCT on 55-58 exactly; 59 same 55F/142E, vol 0.9 ppm less
+  (7.106422915e-5 vs OCCT 7.106429396e-5). Asked core for Mac dumps if the Mac differs.
+- Macs usable again after 04:45 UTC (ruling 12-12 23:45). bool-mt = probe tree (diff /root/bool-scratch/
+  bool-mt-probe-1213.diff + core's dump-hook patch + replay prints; never land). Scripts must sit in the worktree
+  (.probe-*.sh) for rb.sh: tools/tiers/rb.sh.
 - RULINGS cbd46c4dda (lead 12-12 23:5x): (1) 1663 kept building only if valid with the right walls, else fail as
   live; (2) 842/1813/1833: merge the extra face (P3, after check A); (3) check A first, then 2115/599/2729.
 - LIVE SHELL SWEEP findings (live15in inputs vibe2 ~/agents/bool-keep/live15in/<seed>[r0]/input.brep|txt; r0 = the
