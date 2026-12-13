@@ -18,6 +18,9 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   suites/uipv-hole2; compared after the setup shot): switching a Ø 5 mm hole to Countersink, live's countersink diameter defaults to
   11.2 mm (title "Ø 5 mm ↧ 12 mm | ⌵Ø 11.2 mm X 90°"), ours 10 mm (2 x the hole). live hole-countersink-tab: Ø 6.35 mm -> ⌵Ø 13.44 mm.
   Not a fixed ratio (2.24 / 2.12): take live's table. ev1211-hole-on-sketch-point matches after setup.
+- [ ] P3 **EV1212-MATERIAL-VARIABLE-TAB (psui)** ev1212-view-menu-assign-material-escape s5-7 (qa 12-13 20:0x, green
+  69fcf1a4f): live's Material dialog (opened from the view menu's Assign material…) has 3 tabs Library / Custom / Variable;
+  ours has Library / Custom only. Other 5 scenarios of the take match (uipv-ev1212bh 5/6, 68/71).
 - [ ] P3 **EV1212-EDGE-MENU-WITH-FACE-SELECTED (psui)** ev1212-view-menu-edge-with-face-selected-items s4-7 (qa 12-13 18:5x, green
   9b62c3079, uipv-ev1212ay 2/3): Part 1's top face selected, right-click its top front edge: live's 26 rows include **Curve/surface
   analysis…** (after Hide all parts), **Add comment** (after Select other…), **Delete Part 1…** (before Delete Extrude 1), **Assign
