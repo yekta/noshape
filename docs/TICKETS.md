@@ -92,7 +92,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   rule for the circular 20° copy too.
 
 ## core 12-12 18:5x: a 5 mm Chamfer beside a 4 mm fillet errors in ours, is ok in live (uipv-ev1212p); owner core
-- [ ] P3 **EV1212-CHAMFER-BESIDE-FILLET (core)** ev1212-chamfer-tangent-propagation-off-undo-redo (green e24017af, retake a872f0f5,
+- [x] verified (qa 12-13 12:1x, green f6336bb16 with fac1655fe2, suites/uipv-chbf2: 150/156, the only diffs s38-43 are the remembered Width inside the reset (setup s59); s69-76 now as live) P3 **EV1212-CHAMFER-BESIDE-FILLET (core)** ev1212-chamfer-tangent-propagation-off-undo-redo (green e24017af, retake a872f0f5,
   qa-scratch/suites/uipv-ev1212p/): after the setup (s46), Fillet R4 on edge (40,0,5) matches; then Chamfer on edge (20,0,10) opens at
   Distance 5 mm (Equal distance, Offset, Tangent propagation) and s69-s76 "Entities to chamfer" is live ok / ours error (8 states);
   typing 2 mm (s77+) matches again. Also s48-s56: Fillet opens with live's remembered 1 mm / ours 3 mm (remembered value, live2).
