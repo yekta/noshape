@@ -1,0 +1,232 @@
+{
+ "name": "ev1213-sketch-mid-draw-hover-line-middle-and-end",
+ "about": "Sketch on Top, n: right-click Extrude 2 \u203a Add selection to folder\u2026, name F1, Enter; pointer away; l; click (5,25) (first point placed); hover the line's middle (20,8.5); hover its end (30,12); pointer away (5,32); Escape (nothing drawn?). Live: line (10.19,5.09)-(30.01,12.25), tool off, pointer away. l, first point at (5,25). Hovering the line's middle while drawing: 1185 px vs the started picture (rubber band + highlight, bbox 1052-1195 x 399-520); its end: 983 px. One Escape cancels the half-drawn line and turns the tool off (tool none); nothing added, the picture equals the plain one.",
+ "area": "psui",
+ "start": "empty",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     10,
+     5
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     30,
+     12
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "line"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     5,
+     32
+    ]
+   },
+   "ms": 1000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "plain"
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     5,
+     25
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     5,
+     32
+    ]
+   },
+   "ms": 1000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "started"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     20,
+     8.5
+    ]
+   },
+   "ms": 1000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "hv-mid"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     30,
+     12
+    ]
+   },
+   "ms": 1000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "hv-end"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     5,
+     32
+    ]
+   },
+   "ms": 1000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "away"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "esc1"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "off"
+  }
+ ]
+}
