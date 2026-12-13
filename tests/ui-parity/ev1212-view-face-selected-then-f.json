@@ -1,0 +1,44 @@
+{
+ "name": "ev1212-view-face-selected-then-f",
+ "about": "overlap (Sketch 1, Extrude 1 = Part 1 40 x 30 x 10; Sketch 2, Extrude 2 = Part 2 20 x 10 x 15 over x 30..50, y 10..20): click the Part 1 top face (10,15,10); f. Live: with the Part 1 top face selected, f leaves the view pixel-identical (the starting view is already fitted; f does not zoom to the selection) and the face stays selected.",
+ "area": "psui",
+ "start": "overlap",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     10,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "picked"
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "fit"
+  }
+ ]
+}

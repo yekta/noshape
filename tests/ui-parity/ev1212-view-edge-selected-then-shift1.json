@@ -1,0 +1,44 @@
+{
+ "name": "ev1212-view-edge-selected-then-shift1",
+ "about": "overlap (Sketch 1, Extrude 1 = Part 1 40 x 30 x 10; Sketch 2, Extrude 2 = Part 2 20 x 10 x 15 over x 30..50, y 10..20): click the front top edge (15,0,10); Shift+1. Live: with the front top edge selected, Shift+1 turns the view and the edge stays selected (1 item); no undo step.",
+ "area": "psui",
+ "start": "overlap",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     15,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "picked"
+  },
+  {
+   "do": "key",
+   "key": "shift+1"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "front"
+  }
+ ]
+}
