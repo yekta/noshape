@@ -5,6 +5,13 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 (docs/TESTS.md).
 
 ## core 12-12 21:5x: macOS-only CLI differences from qa's per-green Mac compat (qa-mac-compat, green 227d9cb68, 190 docs; shipped v0.4.97 macOS CLI the same); owner core
+- [ ] P2 **EV1212-CIRCLE-AFTER-SECOND-CLICK (skasm)** ev1212-bool-union-then-pocket-across-seam-undo-redo s101-106 and
+  ev1212-chamfer-pocket-in-boss-rim-undo-redo s101-106 (qa 12-13 02:4x, greens 454fbd6d3..5b80eda3e, suites/uipv-ev1212x, -r): in a sketch
+  on the top face, c, click (20, 15), click (22, 15): live has the circle in the sketch from the second click (1 entity, live2 rechecked
+  12-13), ours 0 entities until the sketch closes (through both Escapes); the pocket after it then matches.
+- [ ] P2 **EV1212-POCKET-SKETCH-AUTOHIDE (psui)** ev1212-bool-union-then-pocket-across-seam-undo-redo s137-148 (also
+  ev1212-chamfer-pocket-in-boss-rim s136+, rows[4]): after the pocket's Extrude OK on the union's top face, live hides the consumed
+  sketch's row (rows[5].hidden true), ours leaves it shown; same after redo; undo shows it on both.
 - [ ] P2 **EV1212-UNION-EDGE-OWNER (core)** ev1212-bool-union-then-chamfer-undo-redo s136-147 (qa 12-13 00:4x, green
   454fbd6d3/694e591f0, suites/uipv-ev1212r): after a Boolean union, Chamfer's edge pick at (25, 15, 10) is named "Edge of Boolean 1" in
   live, ours "Edge of Extrude 2". Live names an edge the union made after the Boolean. (The scenario's distance field, 0.5 mm in live /
