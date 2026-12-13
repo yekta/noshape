@@ -6,43 +6,32 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
 
 ## FACE-SKETCH RECORDER ARTEFACTS: all 34 tilted face-sketch seeds retaken and landed 12-12 (uip/run.mjs SKZ fix); none left.
 
-## NOW (11:2x UTC 12-13) lists/gens in /root/live2-scratch/l24
-- Running: L2 98 (c38/genl2cv.py, list c38/l2cv.txt: snapping near rim/endpoint/middle), L4 c78 (c78/gen78.py: Fillet/
-  Chamfer OK unchanged, Tangent propagation / edge overflow off->on). Analyse, put (live.json), commit, re-queue. Done
-  through L2 97 (genl2cu) / c77. Next L4: head -19 c48/gen48.py + seeds (ED, NUM, OK, UR, LP/CP/MI, NEWSYM/KEEPR/BOOL/TAB/PART/UN, FIL,
-  CHA; checkbox {"checkbox":X,"set":B}; prefix from an old seed: json.load(rt/sc/<n>.json)["steps"][:k]). Next L2: head -46
-  c38/genl2ca.py + seeds (SKT, LINE, CIR, RECT, ARC, CHAIN, TWOL, SP, K, W, S, ESC(), SUR, DIM(on,place,v,n), DRG). Check
-  a name is new first. L2 analysis: ~/tmp/live/an2.py <n> (tool/kinds/constraints/dims/selection/undo on change).
+## NOW (14:0x UTC 12-13) lists/gens in /root/live2-scratch/l24
+- Running: L2 dg (c38/genl2dg.py, l2dg.txt: chain point alignment, chain closing), L4 c83 (c83/gen83.py: hover with a
+  picked Extrude region / other region / preselected hole rim in Chamfer / chamfer face selected). Analyse, put, commit,
+  re-queue. Done through L2 df / c82. Gens: L2 = head -46 c38/genl2ca.py + seeds (SKT LINE CIR RECT ARC CHAIN TWOL SP K W
+  S ESC() SUR DIM DRG BOX); L4 = head -19 c48/gen48.py (ED NUM OK UR LP CP MI NEWSYM KEEPR BOOL TAB PART FIL CHA) or
+  sed -n '1,/^WALL=/p' c82/gen82.py (adds GEO=geom.js parts read, SKF, HOLE/HOLE_AB r~1.76 hole, H hover, HE, RIM, WALL).
+  Pixel offset click: {"sketch_point":[x,y],"dpx":[px,0]} (1 px = 0.27 mm on Top). Analysis: ~/tmp/live/an2s.py <n> (L2
+  shots: tool/sel/constraints/geometry), ~/tmp/live/an4g.py <n> (L4 shots + GEO faces/edges/vertices/volume), px.py.
+- LESSON: in Extrude pick the sketch REGION first, then the New/Remove tab (picking after the tab lets live choose the
+  operation: the boss merged). A region clicked inside a face's hole edge is bounded by that edge (not the sketch circle).
+- Land: stack QUEUED 5bdac4cb (9 commits); 7957bcac landed, qa told the shas 12:1x. Lead/skasm told all stroke findings.
 - Dimension placement: click the line at (15,5), place at (15,12) (NOT (20,0): that is on the X axis, no dimension).
   The Dimension tool stays on after a dimension is placed. Circle: click rim (25,15), place (30,22).
-- Land stack QUEUED 7957bcac (6 commits: L2 96-97, c76-77 ...); earlier ones landed. Generators overwrite rt/sc of an
-  existing name: restore it from git show origin/main:tests/ui-parity/<n>.json (near-vertical restored 11:1x). Lead told qa about 77-90 / 59-70.
-- L2 session lapsed (401) once at 09:3x: relogin2.sh 2 fixed it; rerun only the failed seeds (rc=0 in ~1-2 s = failed).
-- Live facts 91-95 / 71-75: tool key again mid-draw (l after 1st click, d with pending dim) = tool off, pending dropped;
-  c again after a circle keeps it; undo with rect/arc tool on (or a pending dim/rect/arc) removes the last shape AND ends
-  the tool; Backspace/Delete with a tool on remove nothing; Enter after a line's 1st click keeps it pending; Delete on an
-  arc endpoint removes nothing, clears the selection; q twice on a line = construction then regular (each an undo step).
-  Selection: shift-click adds/removes, Control-click (recorder "mod") does nothing, click a 2nd entity/endpoint adds,
-  double-click on a side = nothing selected. Sketch dim double-click edit: '30'/'30 mm' when stored '30 mm' = no step;
-  25, '3 cm', '15+15' (stored '(15+15) mm'), '30.0' = step (stored text changes); Escape keeps; Delete removes the dim.
-  Dialog toggles put back (Symmetric, flip x2, Through all->Blind, Remove->New, Keep tools, Centered, Equal spacing,
-  mirror plane, Second end, Draft) = step on OK; OK unchanged (Extrude, Boolean) / Escape = no step; Fillet/Chamfer
-  retyped '2 mm' = no step, '2' = step; cleared Depth + Tab reverts to 10 mm (no step). Same text rule on Plane offset
-  / Revolve angle / circle diameter dim; rim drag on a dimensioned circle moves it. Starting on geometry: line from a line
-  middle -> MIDPOINT+PERPENDICULAR; on endpoint/centre -> COINCIDENT; arc on both endpoints -> 2 COINCIDENT.
-- psui done 12-13: plate-with-hole / revolve-groove retakes = same as old; 7 diag takes (rt/out/ev1212-diag-*, not landed)
-  -> psui marked both live defects (9e58fe9c63). fl47-reorder-above-input retaken (landed 7b6e555d4b; tooltip at s18).
-- Live facts 12-13 (all landed or queued): feature-edit undo step = typed TEXT differs from stored text (count 3 / '25 mm'
-  / '360 deg' / '10 mm' / '2 mm' exact -> no step; '25', '25.0 mm', '2.5 cm', '10mm', '5+5', '2' -> step; any change
-  then back -> step; OK/Escape unchanged -> no step). Told lead for psui (psui >200k). Sketch: tool key twice = off (l c a
-  g d); q with nothing selected = construction mode (Escape keeps it, q again ends it, ends with the tool; applies to
-  line chain/circle/rect/arc); q on a selection converts it AND leaves the mode on; Delete on a point/centre removes
-  nothing (no undo step); mod+a selects nothing; Escape keeps a selection, empty click / 2nd click deselect; undo with a
-  tool on removes last entity + ends the tool; undo on an empty sketch -> plane selection. Patterns: Centered 3->5 parts,
-  circular Centered 4->7; Second direction adds Distance/count 1; mirror plane click on Right left the field empty (error).
+- Live facts 12-13 pm (landed/queued): sketch inference: line from a circle rim is made tangent (start moved round the
+  rim); circle rim on a line / line end -> TANGENT; rect side middle -> MIDPOINT+PERPENDICULAR; near origin / X axis
+  snaps; NO PARALLEL / COLLINEAR / EQUAL inferred; point H/V alignment only at the SAME pixel (1 px off = none). Escape
+  once already turns the Line tool off (Esc Esc same); toolbar Line button = off; a dragged stroke keeps the tool on.
+  Second line with both points over the first's, left to right, right after it: one VERTICAL (Esc once/twice, dragged);
+  none after the toolbar button, reversed, after another stroke, 1 px off, start or end alone; 90 deg version: none.
+  Drags: dragging either of two aligned lines moved both. Fillet/Chamfer OK unchanged = no step; checkbox off->on = step.
+  Coaxial (bool, closed by bool 12-13): re-cut of a hole from its own sketch = 'Selected tools and targets do not
+  intersect.', part unchanged (also with draft, under a touching tube); pin filling the hole: Union -> plain block
+  6/12/8 12000, Subtract no-op, Intersect leaves NO part; half pin Union -> blind hole 8 faces 11951.17; block with a
+  larger coaxial hole: Union 'no geometry change', Subtract -> tube 4/4/0 92.9. Hover: picked Chamfer edge 0 px, picked
+  hole rim in Fillet 292 px, pattern's picked part 0 px. Not doable in live UI: a04711's 0.02 rad tilted axis.
 - Re-login after a server restart: bash /root/live2-scratch/bin/relogin2.sh <2|4>.
-- Dropped: sketch-arc-and-line-select-then-key-t / line-and-arc (arc click at (20,12) misses once a line at y=20 exists),
-  sketch-tangent-line-circle, sketch-chain-dblclick-line.
 ## NEXT (state 14:2x UTC 12-12; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
 00000. lead 00:1x constraints + Boolean flows + psui retakes DONE (gens l24/sk19/gen19.py,gen19b.py, l24/bo20/gen20.py):
    B1-B3 of the sketch seeds + constraints e3753c528f + Booleans b95cae3205 LANDED. QUEUED b54f3ada: ev1212-collinear +
