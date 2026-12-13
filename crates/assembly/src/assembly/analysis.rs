@@ -90,7 +90,7 @@ pub fn interference(result: &AssemblyResult, tol: f64) -> Vec<Interference> {
             }
             let (Some(Some(si)), Some(Some(sj))) = (&shapes[i], &shapes[j]) else { continue };
             let Ok(c) = k::common(si, sj) else { continue };
-            let v = c.shape.volume().unwrap_or(0.0);
+            let v = k::mass_properties(&c.shape).map_or(0.0, |p| p.mass);
             if v > tol {
                 out.push(Interference { a: occ[i].path.clone(), a_body: occ[i].body.clone(), b: occ[j].path.clone(), b_body: occ[j].body.clone(), volume: v });
             }

@@ -29,7 +29,7 @@ pub fn interferences(shapes: &[Shape]) -> Vec<Interference> {
             }
             let Ok(common) = noshape_kernel::common(&shapes[a], &shapes[b]) else { continue };
             let shape = common.shape;
-            let Ok(volume) = shape.volume() else { continue };
+            let Ok(volume) = noshape_kernel::mass_properties(&shape).map(|p| p.mass) else { continue };
             let size = (ba.max - ba.min).length().min((bb.max - bb.min).length()).max(1e-12);
             if volume <= size.powi(3) * 1e-9 {
                 continue;

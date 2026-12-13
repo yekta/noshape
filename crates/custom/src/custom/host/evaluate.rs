@@ -324,8 +324,18 @@ fn ev_area(i: &mut Interp, a: Vec<Value>) -> R<Value> {
     Ok(area_value(sum_measure(i, &a, "faces", EType::Face)?))
 }
 
+// A solid's volume by the precise integral, as the Mass properties panel shows it (the plain one can read a cylinder
+// wall 1.35 ppm off by where its seam lies: shell sweep seed 2729); sheets and wires as measured.
 fn ev_volume(i: &mut Interp, a: Vec<Value>) -> R<Value> {
-    Ok(volume_value(sum_measure(i, &a, "bodies", EType::Body)?))
+    let cx = context_arg(i, &a)?;
+    let v = with_ents(i, &cx, &field(&a, "bodies"), |_, q, ents| {
+        Ok(ents
+            .iter()
+            .filter(|e| entity_type_of(e) == EType::Body && !k::thread_cancelled())
+            .filter_map(|e| if q.body_type(e) == "SOLID" { q.shape(e).and_then(|s| k::mass_properties(&s).ok()).map(|p| p.mass) } else { q.measure(e) })
+            .sum::<f64>())
+    })?;
+    Ok(volume_value(v))
 }
 
 fn ev_box(i: &mut Interp, a: Vec<Value>) -> R<Value> {
@@ -390,7 +400,7 @@ fn mass_props(q: &QueryCx, ents: &[Ent]) -> (u32, f64, DVec3, glam::DMat3, usize
     for e in ents.iter().filter(|e| dim(e) == top) {
         count += 1;
         let props = match (top, q.shape(e)) {
-            (3, Some(s)) => k::volume_properties(&s).ok(),
+            (3, Some(s)) => k::mass_properties(&s).ok(),
             (2, Some(s)) => k::surface_properties(&s).ok(),
             (1, Some(s)) => k::linear_properties(&s).ok(),
             _ => q.point(e).map(|p| k::MassProperties { mass: 1.0, center: p, inertia: glam::DMat3::ZERO }),
