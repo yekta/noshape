@@ -3,6 +3,7 @@
  "about": "block: Chamfer, the top front edge (20,0,10), Distance 2, \u2713; click the chamfer face (20,1,9) (selected); hover the top face, then the front face, then the chamfer face again; Escape. Live: Chamfer 2 mm, \u2713; the chamfer face clicked (count 1). Hovering the top face changes 1020 px, the front face 703 px, and the selected chamfer face itself 587 px vs the pointer away; after Escape the count still reads 1.",
  "area": "psui",
  "start": "block",
+ "remembered": {"chamfer": {"length:Millimeter": {"width": "2 mm"}}},
  "steps": [
   {
    "do": "click",

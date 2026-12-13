@@ -7798,7 +7798,14 @@ impl PartStudioView {
         let variable = f.type_id == "assignVariable";
         // Nor a Cut list's, which has no appearance either (live cl218-delete s15).
         let cut_list = f.type_id == "cutlist";
-        let no_zoom = variable || tag || cut_list || f.type_id == "deleteBodies";
+        // Nor a New solid feature whose parts a later Boolean consumed: it lights no geometry (live
+        // ev1213-subtract-consumed-extrude2-row-hover-and-menu; an Add extrude merged into Part 1 keeps the row).
+        let consumed = !makes_faces
+            && !errored
+            && matches!(f.type_id.as_str(), "extrude" | "revolve" | "sweep" | "loft")
+            && matches!(f.params.enum_("operationType"), "NEW" | "")
+            && self.display.feature_state(id).is_none_or(|x| matches!(x.status, FeatureStatus::Ok | FeatureStatus::Info | FeatureStatus::Warning));
+        let no_zoom = variable || tag || cut_list || consumed || f.type_id == "deleteBodies";
         // A Derived feature's source studio ("Switch to qa5 src", live "qa5
         // derived" (6)).
         let derived_source: Option<(TabId, String)> = (f.type_id == "importDerived")

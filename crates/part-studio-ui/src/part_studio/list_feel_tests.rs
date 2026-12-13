@@ -2515,3 +2515,31 @@ fn a_part_rows_copy_here_and_delete_open_their_features(cx: &mut TestAppContext)
     let delete = open(cx, "menu:Delete…");
     assert_eq!((delete.0.as_deref(), &delete.2), (Some("Delete part 1"), &serde_json::json!(["Part 1"])), "Delete…: (title, Entities to delete)");
 }
+
+/// Live ev1213-subtract-consumed-extrude2-row-hover-and-menu: the Extrude whose part a Subtract consumed has no Zoom to
+/// selection (nor Add appearance to feature…); an Add extrude merged into Part 1 keeps both
+/// (ev1213-extrude-add-row-menu-zoom-to-selection).
+#[gpui::test]
+fn a_consumed_tool_row_has_no_zoom_to_selection(cx: &mut TestAppContext) {
+    let sketch = |n: u32, shape: serde_json::Value| serde_json::json!({ "type": "newSketch", "name": format!("Sketch {n}"), "plane": "Top", "shapes": [shape] });
+    let extrude = |n: u32, depth: &str, op: &str| serde_json::json!({ "type": "extrude", "name": format!("Extrude {n}"), "params": { "entities": [format!("Sketch {n} region 0")], "endBound": "BLIND", "depth": depth, "operationType": op } });
+    let doc = serde_json::json!({ "units": "mm", "features": [
+        sketch(1, serde_json::json!({ "corner_rectangle": [[0.0, 0.0], [20.0, 20.0]] })), extrude(1, "10 mm", "NEW"),
+        sketch(2, serde_json::json!({ "circle": [[10.0, 10.0], [13.0, 10.0]] })), extrude(2, "20 mm", "NEW"),
+        sketch(3, serde_json::json!({ "corner_rectangle": [[0.0, 0.0], [5.0, 5.0]] })), extrude(3, "15 mm", "ADD"),
+        { "type": "booleanBodies", "name": "Boolean 1", "params": { "operationType": "SUBTRACTION", "targets": ["part 0"], "tools": ["part 1"] } },
+    ] });
+    let (window, view) = part_studio_from(cx, "fl-consumed-zoom", Some(doc));
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.bodies.len() == 1);
+    draw(cx, window);
+    let l = List { window, view };
+    let mut rows = Vec::new();
+    for row in ["feature:Extrude 2", "feature:Extrude 3"] {
+        l.right_click(cx, row);
+        let m = l.menu(cx);
+        rows.push((m.iter().any(|r| r == "Zoom to selection"), m.iter().any(|r| r == "Add appearance to feature…"), m.len()));
+        l.keys(cx, "escape");
+    }
+    assert_eq!(rows.iter().map(|r| (r.0, r.1)).collect::<Vec<_>>(), vec![(false, false), (true, true)], "(Zoom to selection, Add appearance) on Extrude 2, Extrude 3: {rows:?}");
+}

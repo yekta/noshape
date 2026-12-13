@@ -3,6 +3,7 @@
  "about": "block: Fillet, pick the front top edge (20,0,10); pointer away; hover its chip in Entities to fillet; hover the picked edge in the view; Escape. Live: Fillet with the front top edge picked (Entities to fillet: 'Edge of Extrude 1', selection 1). Hovering its chip changes 2991 px in the view (bbox x 445-1209, y 157-526) vs pointer away; pointer away 0 px; hovering the picked edge itself in the view changes only 221 px (a 24x22 px spot at x 1145-1169, y 505-527). Escape closes, selection 0.",
  "area": "psui",
  "start": "block",
+ "remembered": {"fillet": {"length:Millimeter": {"radius": "2 mm"}}},
  "steps": [
   {
    "do": "click",

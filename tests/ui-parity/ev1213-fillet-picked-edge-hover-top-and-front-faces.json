@@ -3,6 +3,7 @@
  "about": "block: Fillet, pick the front top edge (20,0,10); pointer away; hover the top face (20,15,10), then the front face (20,0,5) (faces next to the picked edge); Escape. Live: Fillet, front top edge picked (one chip, selection 1). Hovering the top face: 643 px vs picked; the front face: 195 px; pointer away 0 px; picks unchanged. Escape closes, selection 0.",
  "area": "psui",
  "start": "block",
+ "remembered": {"fillet": {"length:Millimeter": {"radius": "2 mm"}}},
  "steps": [
   {
    "do": "click",
