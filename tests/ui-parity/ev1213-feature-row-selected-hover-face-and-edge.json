@@ -1,0 +1,92 @@
+{
+ "name": "ev1213-feature-row-selected-hover-face-and-edge",
+ "about": "block (40 x 30 x 10, Part 1, feature Extrude 1): click the Extrude 1 row; hover the top face 0.8 s, the front top edge (28,0,10), empty; Escape. Live: clicking the Extrude 1 row selects it (selection 1). Hovering the top face changes only the row area (3293 px in 243-366, 300-327). The front top edge's hover changes 600 px, and moving to empty undoes it. Escape keeps the selection.",
+ "area": "psui",
+ "start": "block",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "feature": "Extrude 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "row"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "face-hover"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     28,
+     0,
+     10
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "edge-hover"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 1000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "away"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "closed"
+  }
+ ]
+}
