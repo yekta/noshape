@@ -2394,6 +2394,23 @@ fn a_feature_whose_sketch_moved_below_it_has_no_edit_sketch_row(cx: &mut TestApp
     assert_eq!(l.menu(cx), names(&["Rename", "Edit…", "Edit healthy moment of Extrude 2…", "Add selection to folder…", "Suppress", "Dynamic suppression", "Show dependencies…", "Roll to here", "Delete"]));
 }
 
+/// Live ev1212-fl-suppress-sketch-then-delete-its-extrude s7: Sketch 2 suppressed, Extrude 2's (error) row menu has no
+/// Edit Sketch 2… nor Show dimensions.
+#[gpui::test]
+fn a_feature_whose_sketch_is_suppressed_has_no_edit_sketch_row(cx: &mut TestAppContext) {
+    let rect = |n: u32, x: f64| serde_json::json!({ "type": "newSketch", "name": format!("Sketch {n}"), "plane": "Top", "shapes": [{ "corner_rectangle": [[x, 0.0], [x + 20.0, 20.0]] }] });
+    let extrude = |n: u32| serde_json::json!({ "type": "extrude", "name": format!("Extrude {n}"), "params": { "entities": [format!("Sketch {n} region 0")], "endBound": "BLIND", "depth": "10 mm", "operationType": "NEW" } });
+    let doc = serde_json::json!({ "units": "mm", "features": [rect(1, 0.0), extrude(1), rect(2, 40.0), extrude(2)] });
+    let l = cascade_studio(cx, "suppress-sketch-menu", doc, 2);
+    let sketch = l.feature(cx, "Sketch 2");
+    l.view.update(cx, |v, cx| v.set_suppressed(vec![sketch], true, cx));
+    wait_until(cx, l.window, |cx| !l.view.read(cx).ui_busy() && l.view.read(cx).display.bodies.len() == 1);
+    l.right_click(cx, "feature:Extrude 2");
+    let menu = l.menu(cx);
+    assert!(!menu.iter().any(|m| m.starts_with("Edit Sketch") || m == "Show dimensions"), "{menu:?}");
+    assert!(menu.iter().any(|m| m == "Delete"), "{menu:?}");
+}
+
 /// Live ce438-fillet-edge-repick s26: a Fillet with one missing edge and one that resolves has its field ok (the missing
 /// chip still red), the title ok.
 #[gpui::test]

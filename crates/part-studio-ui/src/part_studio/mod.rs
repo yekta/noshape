@@ -7773,8 +7773,12 @@ impl PartStudioView {
         // tg110-suppress s17).
         let tag = f.type_id == "tag";
         // Only its sketches above it (live ev1212-fl-reorder-error-then-suppress-error-row s5: Sketch 2 dragged below
-        // Extrude 2, Extrude 2's menu has no Edit Sketch 2… nor Show dimensions).
-        let above = |s: &noshape_model::partstudio::PartStudio, sid: FeatureId| s.index_of(sid).zip(s.index_of(f.id)).is_some_and(|(a, b)| a < b);
+        // Extrude 2, Extrude 2's menu has no Edit Sketch 2… nor Show dimensions), and not suppressed (live
+        // ev1212-fl-suppress-sketch-then-delete-its-extrude s7: Sketch 3 suppressed, Extrude 3's menu has neither).
+        let above = |s: &noshape_model::partstudio::PartStudio, sid: FeatureId| {
+            let suppressed = s.feature(sid).is_some_and(|g| g.suppressed) || self.display.feature_state(sid).is_some_and(|x| x.status == FeatureStatus::Suppressed);
+            !suppressed && s.index_of(sid).zip(s.index_of(f.id)).is_some_and(|(a, b)| a < b)
+        };
         let source_sketch = self.studio(cx).filter(|_| !tag).and_then(|s| {
             noshape_model::interaction::used_sketches(&s.features, f).into_iter().find(|sid| above(s, *sid)).and_then(|sid| s.feature(sid).map(|g| (sid, typed_name(g))))
         });
