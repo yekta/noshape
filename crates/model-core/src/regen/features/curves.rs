@@ -1151,8 +1151,15 @@ fn offset_edges(ev: &mut EvalCtx, found: &[(usize, usize)], edges: &[Shape], tar
         let Some(f) = offset_face(&ev.ctx.bodies[bi].shape, ei, &edges[0], flip)? else { return crate::regen::eval::err_at(&["edges"], "Offset only works on non-curve edges.") };
         f
     };
+    // Edges leaving the first one's face plane (a block's top edges round a corner, each down its own side): the plane's
+    // offset can't move them, each goes down its own face as a geodesic one (live
+    // c2-cov2-curves-project-bridge-fit-offset-helix's Offset curve euclidean round extend trim: 2 edges, 3 vertices).
+    let off_plane = face.face_plane()?.is_some_and(|pl| {
+        let (n, o) = (pl.unit_normal(), pl.origin);
+        edges.iter().filter_map(|e| e.endpoints().ok()).any(|(a, b)| n.dot(a - o).abs() > 1e-7 || n.dot(b - o).abs() > 1e-7)
+    });
     // Round gap fill too: offsets down a prism's sides meet at its corners, leaving no gaps (live oc125-p1-loop-round-out s43).
-    if targets.is_empty() && !extend && ev.is("offsetType", "GEODESIC") {
+    if targets.is_empty() && ((!extend && ev.is("offsetType", "GEODESIC")) || off_plane) {
         let mut picks = Vec::new();
         for (&(bi, ei), e) in found.iter().zip(edges) {
             let Some(f) = offset_face(&ev.ctx.bodies[bi].shape, ei, e, flip)? else { break };
