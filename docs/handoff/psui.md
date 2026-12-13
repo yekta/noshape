@@ -41,6 +41,13 @@ rest), called by the assembly's refresh_scene when its manipulator frame (ui.man
 test_view (quick presses) for the 4 assembly test windows and the test waits for triad then manip_hover. vibex9 Linux:
 part-studio feel 54/54, assembly-ui 291/291. Check Windows CI after it lands; then remove worktree psui-p0 by exact name.
 
+## UPDATE 12-13 07:22
+- Landed: b63221c68a (was 5306304f: circle centre snap, drop-target tooltip hold, renamed owner, Edit-sketch row). QUEUED b67b52f9 (psui-sw: asm mate-preview hover d4b/d4e test = live, the last open interaction-feel cell; feel doc stale "open"/duplicate rows dropped; LATE-RELEASE-LONG-PRESS ticked). Land psui-seeds (worktree psui-seeds, log /root/psui-scratch/land-seeds.log): 508a9904 pins remembered Fillet 1 mm / Chamfer 1 mm / Plane Point normal (LINE_POINT) in 4 ev1212 seeds; 6ff862a2 live_defects from_step: plate-with-hole s13, revolve-groove s7 (DECISIONS 59d6f80b61: live's iso no-circle and zero-height rect are shortcomings; skasm's zero-size click rule stays).
+- Interaction feel: every row in interaction-feel.md is = now. Nothing open.
+- Part d1 (12) on vibex9 5/12, 674/753 (now explained: 4 pins, 2 live defects, fillet-pocket-rim = face artefact). RUNNING: post-land replay (8: pocket x2, part-rename, 4 fl-reorder tooltip seeds, fl47) from psui-v2 -> vibex9 ~/tmp/psui/post-land (local /root/psui-scratch/post-land.log; 1st build killed at load 41, requeued); d2 (11, batches 25-26) from psui-ev -> vibe2 slot ~/tmp/psui/ev-d2 (/root/psui-scratch/ev-d2.log).
+- NEXT: score post-land; report qa outcomes (POCKET-SKETCH-AUTOHIDE, DELETE-PART-RENAMED-OWNER, tooltip seeds) via lead; score d2; rerun the 4 pinned seeds once 508a9904 lands. Remove worktrees psui-seeds (after land), psui-v2/psui-ev (after the replays) by exact name.
+- Open: feat19 15 mm chamfer (core); boss 5 mm chamfer Ok ours / error live (core, lead has it).
+
 ## UPDATE 12-13 05:16
 - Hosts: Mac pause over (04:45); builds and crate tests on NOSHAPE_RB_HOST=ymini2 again. Replays on vibex9; when its slot queue is ≥2 deep, on vibe2 via ~/bin/slot (≤3 apps, ~/tmp/psui, gates first, staged binary deleted; DECISIONS a30e443a71).
 - Landed: 8fc10e3c7f (chamfer blame), 4b3c7ef827 (Section 2nd face plane, Items focus), 5e5e52bd74 (Section arrow focus: sec386-arrow-drag/click 2/2). Queued 5306304fd8 (psui-sw): circle radius click ignores its own centre snap (qa EV1212-POCKET-SKETCH-AUTOHIDE root cause: r 0 at 0.275 mm/px), drop-target row tooltip hold (live2 c0eedca9 ev1212-fl-reorder-*-tooltip-*), renamed part's owner as made (qa EV1212-DELETE-PART-RENAMED-OWNER), no Edit-sketch row for a sketch below its feature.
