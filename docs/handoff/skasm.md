@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-13 16:04 UTC. Read docs/DECISIONS.md
+Updated 2026-12-13 16:29 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -9,6 +9,13 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
 - 12-13 14:59 RESUME HERE (newest; the blocks below hold where this doesn't say).
+  - 16:29: mt134 GREEN (vibex9: scene 447, psui 1208, clippy 0); 4th commit made and land.sh run from skasm-mac
+    (stack of 4; check `git -C .../skasm-mac log --oneline -5`). Live2 55afb12348 (seeds ev1213-sketch-hovered-*,
+    -line-started-on-line-2deg-off-perpendicular), check ours + a test each: (1) Line on, rim hovered 0.8 s, a line
+    0.3 outside tangency -> TANGENT (end moves); (2) a line's MIDPOINT hovered, new line started above it -> a sketch
+    point at the midpoint (MIDPOINT) + VERTICAL to the new start + PARALLEL; (3) no hover, a line started on another
+    line's interior 2 deg off perpendicular -> COINCIDENT + PERPENDICULAR; (4) never EQUAL (similar length after a
+    hover, or a 2nd circle after a rim hover), no COLLINEAR on an extension (live: HORIZONTAL to the end + PARALLEL).
   - 16:04 WAKE DETAILS (live2 06d42861cf, seeds ev1213-sketch-backwards-3deg-*, -third-line-after-hovering-first-
     then-second): a 0.2 s hover on a line's middle wakes it for PARALLEL; hovering a second line later doesn't cancel
     the first; a LINE's wake SURVIVES Escape and l again (ours' set_tool woken.clear() from the keeps-nothing rule
