@@ -456,6 +456,30 @@ fn material_variable_field_lists_the_variables(cx: &mut TestAppContext) {
     assert_eq!((open, closed, assigned), (true, true, false), "✓ leaves the panel open; Esc closes it; nothing assigned");
 }
 
+/// Live (ev1213-extrude-depth-focused-hover-regions s31, and every dialog field click): the press that focuses Depth
+/// selects all its text at once, before the next frame (psui vibe2 replay 12-13: under load the field read with the
+/// caret at the start until then); the release keeps it.
+#[gpui::test]
+fn a_press_on_an_unfocused_field_selects_all_at_once(cx: &mut TestAppContext) {
+    let (window, view, dialog) = edit_extrude(cx, "fl-press-selects");
+    blur(cx, window, &view);
+    let at = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("numf-depth").expect("the Depth field").center();
+    let st = cx.update(|cx| dialog.read(cx).field_state("depth")).expect("Depth's input");
+    let read = |cx: &mut TestAppContext| cx.update(|cx| (st.read(cx).value().len(), st.read(cx).selected_range()));
+    // The press and the read in one update: no frame, so no focus event, comes between them.
+    let pressed = cx.update_window(window, |_, w, cx| {
+        let down = gpui_kit::MouseDownEvent { button: gpui_kit::MouseButton::Left, position: at, modifiers: Default::default(), click_count: 1, first_mouse: false };
+        w.dispatch_event(gpui_kit::PlatformInput::MouseDown(down), cx);
+        st.read(cx).selected_range()
+    }).unwrap();
+    let (len, _) = read(cx);
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_up(at, gpui_kit::MouseButton::Left, gpui_kit::Modifiers::default());
+    draw(cx, window);
+    let (_, released) = read(cx);
+    assert!(len > 0, "Depth holds its value");
+    assert_eq!((pressed, released), (0..len, 0..len), "Depth's selection on the press (no frame yet) and after the release");
+}
+
 /// Live vf465-autocomplete s13: "#w" + Tab takes #wall_thickness as typed text, the caret after it in Depth, and Undo
 /// stays off.
 #[gpui::test]

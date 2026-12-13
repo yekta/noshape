@@ -2661,6 +2661,22 @@ impl<M: InputModeKind> InputBaseState<M> {
 
         self.selecting = true;
         self.pressed_unfocused = !self.focused_when_drawn.get();
+        // NOSHAPE PATCH: the press that focuses a field which selects all on focus selects it here, not only at the
+        // focus event the next frame delivers: on a loaded machine that frame came late and the field read meanwhile
+        // with its caret at the start (psui vibe2 replay 12-13, ev1213-extrude-depth-focused-hover-regions s31: [0, 0]
+        // for live's whole "25 mm"; the same steps matched in -click-outer-region).
+        if self.onshape_field()
+            && self.pressed_unfocused
+            && self.select_on_focus
+            && !self.click_places_caret
+            && event.button == MouseButton::Left
+            && event.click_count == 1
+            && !event.modifiers.shift
+        {
+            self.selecting = false;
+            self.select_all(window, cx);
+            return;
+        }
         let (offset, line_end_affinity, columns_past_line_end) =
             self.resolve_mouse_position(event.position);
 

@@ -2545,7 +2545,7 @@ impl FeatureDialog {
 
     /// A field's input: the dialog's own, or the outside one that opened
     /// the Create variable popup.
-    fn field_state(&self, path: &str) -> Option<Entity<InputState>> {
+    pub(crate) fn field_state(&self, path: &str) -> Option<Entity<InputState>> {
         self.inputs.get(path).cloned().or_else(|| self.external_field.as_ref().filter(|f| f.0 == path).map(|f| f.1.clone()))
     }
 
