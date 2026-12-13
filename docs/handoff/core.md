@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-13 08:45 UTC). Routing: crate tests/T1/clippy NOSHAPE_RB_HOST=ymini; gates + land queue vibe2; replays,
+RESUME HERE (12-13 08:18 UTC). Routing: crate tests/T1/clippy NOSHAPE_RB_HOST=ymini; gates + land queue vibe2; replays,
 release CLIs, g++-13 vibex9 (dirs core-3558, core-pat, core-ev12). LEAD owns my gates: core-gate-fh2 (ev12 a2b6ed3b95,
 after bool-gate-stack, still waiting at 08:09) then core-gate-3558b. Do NOT restart them. Output /root/bool-scratch/gate-core-fh.out
 (ends "== GATE DONE rc N"; its first line still the stopped 06:07 run until fh2 starts).
