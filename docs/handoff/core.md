@@ -1,32 +1,35 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-13 10:52 UTC). Routing: crate tests/T1/clippy NOSHAPE_RB_HOST=ymini; gates + land queue vibe2; replays,
-release CLIs, g++-13 vibex9 (dirs core-3558, core-pat, core-ev12). LEAD owns my gates (core-gate-3558b next; don't restart).
-DONE today: chain order re-landed as QUEUED 4f6f6e6c (worktree core-ord; 1 nm grid chain order + test ops overflow_fillets on
-fixture crates/ops/tests/fixtures/bop-pairs-gpf-5267.noshape). The earlier revert was withdrawn by the lead: Fillet 5's 120 deg
-edge is live's Allow edge overflow (on): trim angle 90 + asin(overflow / r), precedent FILLET-R12-BLOCK-OVERFLOW. The guard
-(ord3) is DROPPED: every case it caught (cli-fillet-hang Fillet 2, cli-shell-hang-pre Fillet 1, bop-pairs Shell 4) was the same
-overflow. Remove core-ord after 4f6f6e6c lands.
-NEXT: (1) FILLET 2 (MAC-FILLET-HANG) a2b6ed3b95 in core-ev12: gate fh2 rc 3 (crate tests/replay/suite clean, knurls skipped),
-knurls run by me 10:44 = VERDICT PASS (/root/core-scratch/kn-ev12.out). g++-13 rerun on vibex9 (.g13.sh) was going at 10:52;
-when clean: touch -c + land.sh from core-ev12. Its features_b.rs failchange is saved as /root/core-scratch/ev12-features_b-failchange.patch
-(dropped from the tree). Then 3558 (core-3558, 6e43be1c65) lands on its gate PASS; remove worktree core-tools after.
-(2) IMPELLER #31 (P2, worktree core-imp31 = main 11126f9757, untouched). Found: our x=0 face (Extrude 4's, live JdC) has the
-same 11 edges as live's. Our region (debug NOSHAPE_IMPRINT_DEBUG in core-pat sketch.rs) is right: annulus 584.337, outer = own
-circle in 4 arcs (split by the face's 4 coincident rim arcs), hole 4 pieces. But our #31 makes ONE r 32.5 cylinder (8168 mm2)
-+ ONE r 29.5 cylinder + the cap; live 4 outer faces JkC/JkO/JkS/JkW (2107 x3 + 1846) + ~14 inner EXTRUDED pieces + cap JkK.
-Cause 1: eval.rs region_profile_with's merge joins consecutive arcs of one circle (same entity, or join_arcs) even where an
-IMPRINTED face vertex split them. Fix idea: SketchResult keeps the imprint's face-edge vertices (local 2D, serde default);
-the merge keeps a joint lying on one. Cause 2: boolean_into's unify_same_domain after the union merges the tool's
-same-cylinder faces again; mark_kept_edges marks don't survive Booleans ("Marked after the Booleans"), so the seam edges
-through those vertices need marking between the Boolean and its unify (BooleanOptions has no kept list: add one, or mark in
-boolean_into from a list the tools carry). Expect 4 outer + 4 inner (live's inner pieces follow Parasolid's procedural curves:
-don't chase). Why it matters: Extrude 6 (#32) extrudes cap JkK (outer loop 4 edges in live) and Move face 1 (#33) names 4 of
-its outer faces (JmK/JmG/JmC/JmO). Check with the 190-doc regen (core-pat .g190.sh pattern, macsig) + impeller rbprobe.
-LEAD 10:5x on (2): limit it to imprint vertices live keeps (the 4 outer-cylinder faces), not every seam; 190-doc regen with
-EVERY flip checked against live; bool's gate if it touches crates/brep, kernel or the C++ unify.
+RESUME HERE (12-13 12:55 UTC). Routing: crate tests/T1/clippy NOSHAPE_RB_HOST=ymini; gates + land queue vibe2; replays,
+release CLIs, g++-13 vibex9 (dirs core-3558, core-pat, core-imp31; core-ev12 dir removed). LEAD owns my gates
+(core-gate-3558b next; don't restart).
+QUEUED: chain order 4f6f6e6c (worktree core-ord, remove after it lands); ev12 MAC-FILLET-HANG Fillet 2 as 9c883705
+(g++-13 vibex9 clean, 84 passed; knurls PASS; worktree core-ev12, remove after it lands). Then 3558 (core-3558, 6e43be1c65)
+lands on its gate PASS; remove worktree core-tools after. qa VERIFIED EV1212-CHAMFER-BESIDE-FILLET (3872e95dc0).
+NOW (1) IMPELLER #31 (worktree core-imp31 = main f6336bb168 + uncommitted diff, saved /root/core-scratch/imp31-v2.patch;
+v1 = imp31-v1.patch, dropped). Facts: #31's region is the sketch's OWN annulus from before imprinting (circle 2 r32.5 and
+circle 4 r29.5 in halves; SketchResult.split), so no joint lies on a face vertex. v2 = SketchResult.imprint_vertices (serde
+default) = ends of the imprinted face's ARCS that lie on one of the sketch's own circles (sketch.rs imprint()); eval.rs
+region_profile_with splits a region's arcs there (split_arc_at), Profile.kept_joints (world) = those joints between arcs
+of one circle (arc_joints_at); extrude.rs marks tool edges along lines through them kept (k::mark_kept_edges; not with
+drafts) so the unify leaves the faces apart. Results (vibex9 ~/tmp/core rb-{base1113,imp2}.jsonl, g190-{base1113,imp2}.jsonl):
+#31 48->50 faces (live 39->59; inner ~14 pieces are Parasolid's, don't chase), Extrude 6 Part 2 4->7 faces (live 21: outer
+loop now 4 edges as live), Move face 1 Part 2 volume unchanged 8494.87 (live 11762: its 4 named outer faces JmK/JmG/JmC/JmO
+not yet resolved: next step). 190 docs: only impeller + c2-fan-blade-sweep differ. fan-blade REGRESSES: Extrude 4 (#15)
+new part "base" 7/14/8 (= live) -> 8/17/10. Hypothesis: its face's arcs end at an OCCT seam vertex Parasolid doesn't have:
+keep only vertices where another real (non-seam) edge of the body meets. Debug run was going in core-pat (.impv.sh, task
+output lost at compaction: rerun `NOSHAPE_RB_HOST=vibex9 tools/tiers/rb.sh bash .impv.sh` from core-pat; it prints face
+edges for impeller rollback 32 and fan-blade rollback 17). Also: impeller index 28 (a fillet) volume +0.00055 mm3 vs base:
+find which earlier feature changed (rbprobe1.py starts at 1). Then rerun /root/core-scratch/g190i.sh <tag> from core-imp31
+(regen + impeller probe), every flip checked against ~/parity/models/<doc>/live.jsonl; T1 ymini (model-core 156, model 816
+passed on v1); no brep/kernel/C++ change so far (no bool gate unless that changes).
+(2) LEAD CHECK after #31 (from bool): CLI Remove extrude with no oppositeDirection, sketch on plane:top under a block sitting
+on Top (sketch = part's bottom face), cuts away from the part ("do not intersect"); oppositeDirection false cuts. Check the
+feature default matches live's UI default direction for a Remove from a face-coincident sketch; existing takes first, else
+ask live2 for a capture. A CLI that silently differs from the app default is a bug either way.
 (3) bool P3 (lead routes): split 14-vs-15 edges for inputs 0.014 nm apart: dumps vibex9 ~/agents/core-keep/imp-bool/split-5{3,4}
 (Linux) + ~/agents/core-keep/macfil/split-5{3,4} (Mac); hook /root/core-scratch/boolean-dump-hook-v2.patch.
-(4) core-pat (vibex9) is scratch: ord2 + guard + debug prints (F5GUARD, IMPRINT); probes ~/tmp/core/g190bin {gdbg,jdc,skr,f5probe,rbprobe}.py.
+(4) core-pat (vibex9) is scratch (now imp31-v2 + debug prints; old debug saved /root/core-scratch/core-pat-debug-1113.patch);
+probes ~/tmp/core/g190bin {gdbg,jdc,skr,f5probe,rbprobe,rbprobe1}.py.
 
 ## Waiting on others
 - c2-config-parts-standoffs Revolve 1 (13/32): Sketch 3 solved 4 x 22 mm, chamfers on the axis side; live 3 x 24 (Length),
