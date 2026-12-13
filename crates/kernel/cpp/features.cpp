@@ -12551,6 +12551,63 @@ static OpOut with_reseated_circles(const OcShape& s, const OcShapeList& edges, c
   });
 }
 
+// `s` with its B-spline edges between planes and cylinders that are circles (within 1e-9 of a metre: a Shell's
+// degree-elevated rational quarter circles) rebuilt exact (edge_on_curve), each in its place so the history's indices
+// stay the input's; `edges` (the input's) the same way. Null when there are none or the shape doesn't stay valid.
+static TopoDS_Shape with_exact_arcs(const TopoDS_Shape& s, const OcShapeList& edges, OcShapeList& exact_edges)
+{
+  ShapeAncMap ef;
+  TopExp::MapShapesAndAncestors(s, TopAbs_EDGE, TopAbs_FACE, ef);
+  occ::handle<BRepTools_ReShape> rs  = new BRepTools_ReShape();
+  bool                           any = false;
+  for (int i = 1; i <= ef.Extent(); ++i)
+  {
+    const TopoDS_Edge e = TopoDS::Edge(ef.FindKey(i).Oriented(TopAbs_FORWARD));
+    if (BRep_Tool::Degenerated(e) || ef(i).Extent() != 2 || BRepAdaptor_Curve(e).GetType() != GeomAbs_BSplineCurve)
+      continue;
+    bool elementary = true;
+    for (const TopoDS_Shape& f : ef(i))
+    {
+      const GeomAbs_SurfaceType t = BRepAdaptor_Surface(TopoDS::Face(f), false).GetType();
+      elementary = elementary && (t == GeomAbs_Plane || t == GeomAbs_Cylinder);
+    }
+    if (!elementary)
+      continue;
+    double                  f = 0, l = 0;
+    TopLoc_Location         loc;
+    occ::handle<Geom_Curve> c = BRep_Tool::Curve(e, loc, f, l);
+    if (c.IsNull())
+      continue;
+    if (!loc.IsIdentity())
+      c = occ::down_cast<Geom_Curve>(c->Transformed(loc.Transformation()));
+    GeomConvert_CurveToAnaCurve conv(c);
+    occ::handle<Geom_Curve>     ana;
+    double                      nf = 0, nl = 0;
+    const double                tol = 1e-9;
+    if (!conv.ConvertToAnalytical(tol, ana, f, l, nf, nl) || ana.IsNull() || conv.Gap() > tol || !ana->IsKind(STANDARD_TYPE(Geom_Circle)))
+      continue;
+    any = edge_on_curve(e, ana, ef(i), rs, tol) || any;
+  }
+  if (!any)
+    return {};
+  const TopoDS_Shape out = rs->Apply(s);
+  if (out.IsNull() || !BRepCheck_Analyzer(out).IsValid())
+    return {};
+  ShapeIMap before, after;
+  TopExp::MapShapes(s, TopAbs_EDGE, before);
+  TopExp::MapShapes(out, TopAbs_EDGE, after);
+  if (before.Extent() != after.Extent())
+    return {};
+  exact_edges.items.clear();
+  for (const TopoDS_Shape& e : edges.items)
+  {
+    const int i = before.FindIndex(e);
+    exact_edges.items.push_back(i > 0 ? after(i).Oriented(e.Orientation()) : e);
+  }
+  exact_edges.sources.assign(exact_edges.items.size(), nullptr);
+  return out;
+}
+
 OpOut op_fillet(const OcShape& s, const OcShapeList& edges, rust::Slice<const double> radii,
                 bool checked)
 {
@@ -12561,12 +12618,36 @@ OpOut op_fillet(const OcShape& s, const OcShapeList& edges, rust::Slice<const do
   // scope; robot-relations a4e419's Fillet 1 spent a third of its time remaking it). Out here: the budget's jump skips
   // destructors.
   const ChFi3d::SamplesScope samples;
-  int r = 0;
-  out   = with_reseated_circles(s, edges, [&](const OcShape& sa, const OcShapeList& ea) {
-    OpOut o;
-    r = run_budgeted(blend_budget_seconds(), [&] { o = op_fillet_unbudgeted(sa, ea, radii, checked); });
-    return o;
-  });
+  int  r   = 0;
+  auto run = [&](const OcShape& in, const OcShapeList& in_edges) {
+    return with_reseated_circles(in, in_edges, [&](const OcShape& sa, const OcShapeList& ea) {
+      OpOut o;
+      r = run_budgeted(blend_budget_seconds(), [&] { o = op_fillet_unbudgeted(sa, ea, radii, checked); });
+      return o;
+    });
+  };
+  // On the part's approximated arcs made exact first, as live's are (tickets/cli-fillet-hang's Fillet 2: along a
+  // Shell's rational quarter circles the blend came out invalid, 18 mm edges, where on exact ones it is valid, live's
+  // 14 faces); on the part as it is when that fails.
+  OcShapeList exact_edges;
+  if (const TopoDS_Shape exact = checked ? with_exact_arcs(s.shape, edges, exact_edges) : TopoDS_Shape(); !exact.IsNull())
+  {
+    try
+    {
+      out = run(OcShape(exact), exact_edges);
+      if (r == 0)
+        return out;
+    }
+    catch (const std::runtime_error& e)
+    {
+      if (std::strncmp(e.what(), "failed: ", 8) != 0)
+        throw;
+    }
+    if (r == 2)
+      fail_op("cancelled");
+    r = 0;
+  }
+  out = run(s, edges);
   if (r == 1)
     fail_op("fillet took too long");
   if (r == 2)

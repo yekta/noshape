@@ -163,6 +163,20 @@ fn a_checked_fillet_of_a_valid_part_never_gives_an_invalid_one() {
     }
 }
 
+/// qa's tickets/cli-fillet-hang Fillet 2 (MAC-FILLET-HANG-INVALID-SOLID): R5 on seven edges of the part Fillet 1
+/// (R19.9) and Shell 1 left beside a 20 mm wall, among them 0.1 and 0.2 mm slivers and two smooth edges. Along the
+/// Shell's arcs, rational B-splines that are quarter circles, the first build was invalid (18 faces, 18 mm edge
+/// tolerances) and came through Ok; on them made exact it is valid with live's 14 faces.
+#[test]
+fn a_fillet_along_a_shells_spline_quarter_circles_builds_on_exact_ones_as_live() {
+    let _ = set_working_scale(1000.0);
+    let (s, edges, p) = load("fillet-hang-fillet-2");
+    let radii = after(&p, "radii", 1);
+    let r = fillet_checked(&s, &edges, &radii).expect("live builds Fillet 2");
+    assert!(r.shape.is_valid() && r.shape.count(ShapeType::Solid) == 1, "an invalid part");
+    assert_eq!(r.shape.count(ShapeType::Face), 14, "live's faces");
+}
+
 /// qa's cli-draft-die Draft 5 (BLEND-RUST-DEFAULT-REGEN): a 0.1 mm chamfer face drafted 30° that OCCT's draft
 /// can't do, so the draft wedges do it. The same solid with OCCT's blends and with noshape's (another frame for
 /// the face's plane, other vertices at its 0.1 mm tolerance) gave no wedge on the first and +1.66 mm³ on the

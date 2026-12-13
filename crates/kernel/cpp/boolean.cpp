@@ -13941,11 +13941,16 @@ bool edge_on_curve(const TopoDS_Edge& e, occ::handle<Geom_Curve> g, const ShapeL
   if (p0.NbPoints() == 0 || p1.NbPoints() == 0)
     return false;
   double a = p0.LowerDistanceParameter(), b = p1.LowerDistanceParameter();
-  // Along the old curve.
+  // Along the old curve, compared at its middle (a degree-elevated rational arc's ends may have no tangent: the Shell's
+  // exact quarter circles, tickets/cli-fillet-hang's Fillet 2, came out the long way round).
+  const double              mid = 0.5 * (c.FirstParameter() + c.LastParameter());
+  GeomAPI_ProjectPointOnCurve pm(c.Value(mid), g);
+  if (pm.NbPoints() == 0)
+    return false;
   gp_Pnt q;
   gp_Vec d, d_old;
-  g->D1(a, q, d);
-  c.D1(c.FirstParameter(), q, d_old);
+  g->D1(pm.LowerDistanceParameter(), q, d);
+  c.D1(mid, q, d_old);
   if (d.Dot(d_old) < 0)
   {
     a = g->ReversedParameter(a);
