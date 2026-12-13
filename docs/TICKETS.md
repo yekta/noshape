@@ -2475,6 +2475,22 @@ and opt-mirror-pattern-ops rerun after a script error (results to follow).
   the along-edges class OCCT keeps or drops by its own marching. Taking the pair needs both lead rules changed for every
   corpus (tangent contact OCCT's, 11-15; along-edge sections OCCT's, 11-26) to save ~100 ms of one Boolean; not taken.
   Probe diff /root/bool-scratch/bool-mt-probe-tan.diff (NOSHAPE_TOUCH_SIN, NOSHAPE_STUBFIX, MARCHPROBE, FREEPROBE).
+- [ ] P3 **SHELL-SLAB-FAIL-CHAIN (bool; parked by the lead 12-13 14:0x)**: in fuzz documents only (real documents, qa's 127
+  corpus + 8 private, have no Shell hang or OCCT fallback), a Shell that ends "Could not shell part with selections." spends
+  17-30 s getting there (cli-draft-hang Shells 2-5 17/22/25/30 s, bop-pairs-cli-segv-152 Shells 1-3 23 s, cli-draft-segv
+  Shell 7 10 s; vibex9 under load). All of it is by_slabs: the direct paths decline in < 0.2 s, and OCCT-only Booleans
+  (NOSHAPE_BOOL_RUST=0) take as long. Over the 211-case Shell corpus + the dumped qa Shells (main c2fa9d2431, vibe2): 25 slab
+  failures (274 s) against 75 slab successes (200 s). Classes: ~12 die in the one fuse of 40-90 slabs (OCCT's general fuse
+  grinding 10-30 s, worst with faceted concave fillers of 24-32 bilinear B-spline patches: cli-draft-hang Shell 4's 51 fuse
+  fails in 17.2 s, without its 4 faceted fillers succeeds in 7.8 s), 5 fuse then their common comes back empty or inverted,
+  2 commons fail, the rest leave no cavity. No cheap predictor: an exact filler failing (3 of 25), the time and the direct
+  paths' decline reasons (collapsing fillet, tangent-edge corner, folding free-form, collapsing cone) all overlap the
+  successes. OCCT's parallel fuse gives the same outcomes 3-4x faster (17.2 -> 4.0 s failing, 7.8 -> 2.8 s ok, 16 cores)
+  but bop_parallel stays off (BOOL-THREAD-CRASH) and the 30 s budget is the thread's CPU clock. Sweep 0..3000 (1135
+  Shells): 271 slabs, 14 fail after the chain, 69 slab/fail >= 1 s, worst 32 s. Next (after the real-document speed work):
+  by_quadrics collapsing-fillet trimming, with live2 STEP captures of cli-draft-hang Shell 4 and cli-shell-gpf Shell 3 first.
+  Data: /root/bool-scratch/shellrank.txt, slabstat.txt; dumped inputs vibe2 ~/tmp/bool/shc (scripts slabstat.sh,
+  slabfail.sh, bin/fusepairs.cpp, fuseall.cpp).
 - [ ] P2 **SHELL5-AFTER-SHELL3 (bool)**: Shell 5 (Part 2, 3 mm inward, a Shell 3 face of 1475.653 mm2 and a Linear pattern 2
   face of 282.843 mm2 removed) fails in ours ("Could not shell part with selections.", 25.4 s); live OK in 20 ms, Part 2
   172908.326 mm3, 59 faces / 163 edges / 98 vertices. Ours before Shell 5 = live's (49 faces, 175798.2 mm3).
