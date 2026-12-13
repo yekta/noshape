@@ -994,6 +994,9 @@ pub struct SketchEditor {
     pub otf_typing: bool,
     /// Curves the cursor passed over while drawing, and points it rested on (wake-up inferences).
     pub woken: Vec<EntityId>,
+    /// The curves among [`Self::woken`]: a hovered line stays woken when the tool goes off and on (live2 06d42861cf
+    /// ev1213-sketch-backwards-3deg-hover-then-tool-off-and-on), its points don't.
+    woken_curves: Vec<EntityId>,
     /// The next click doesn't snap onto existing points (the agent API's `apart`: the parity translator draws an end live
     /// keeps apart from a point it lies on, only coincident with a curve).
     pub no_point_snap: bool,
@@ -1924,6 +1927,7 @@ impl SketchEditor {
             otf: None,
             otf_typing: false,
             woken: Vec::new(),
+            woken_curves: Vec::new(),
             woken_mids: Vec::new(),
             woken_quads: Vec::new(),
             start_mid_links: Vec::new(),
@@ -2049,8 +2053,10 @@ impl SketchEditor {
         }
         self.otf = None;
         self.otf_typing = false;
-        // (Ending a line keeps no woken point for the next: live2 ev1213-sketch-strokes-*, ae84c8d6db, e144ee5ae2.)
-        self.woken.clear();
+        // (Ending a line keeps no woken point for the next: live2 ev1213-sketch-strokes-*, ae84c8d6db, e144ee5ae2; a
+        // hovered line stays woken, 06d42861cf.)
+        let curves = &self.woken_curves;
+        self.woken.retain(|e| curves.contains(e));
         self.woken_mids.clear();
         self.woken_quads.clear();
         self.snapped_point = self.hover;
@@ -2873,6 +2879,9 @@ impl SketchEditor {
             let near = |e: EntityId| data.sketch.point(e).is_none_or(|q| metric.as_ref().map_or((q - p).length(), |m| m.len(q - p)) <= reach);
             if let Some(h) = data.sketch.pick_on_screen(p, reach, metric.as_ref()).or(self.hover.filter(|h| near(*h))).filter(|h| !is_point(&data.sketch, *h)) {
                 self.wake(h);
+                self.woken_curves.retain(|x| *x != h);
+                self.woken_curves.insert(0, h);
+                self.woken_curves.truncate(10);
             }
             // A plumb or level model edge within reach of a Line's start wakes with no rest (live2 edge-wake-pass-1210:
             // PERPENDICULAR to the block's x=0 edge from a start 7-9 px beside it in iso, the pointer never on the edge).
@@ -13840,6 +13849,407 @@ mod tests {
                     let point_pairs: Vec<_> = d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Vertical { b: Some(_), .. } | ConstraintKind::Horizontal { b: Some(_), .. })).map(|c| c.kind.clone()).collect();
                     assert!(point_pairs.is_empty(), "construction {construction}, {mode}, {off_px} px, above the end {above_end}: {point_pairs:?}");
                 }
+            }
+        }
+    }
+
+    /// Live2 06d42861cf (ev1213-sketch-backwards-3deg-*, -third-line-after-hovering-first-then-second; Top, 3.6 px/mm):
+    /// a line (10.19, 5.09)-(30.01, 12.25), Escape, l. Its middle hovered (0.8 s or 0.2 s), then a line (30.5, 27.6) ->
+    /// (12, 20) 3 deg off it, right to left: PARALLEL; also with Escape and l between the hover and the line, and with a
+    /// second line hovered after the first. Not hovered: nothing. Its END hovered instead: VERTICAL to that end, no
+    /// PARALLEL.
+    #[test]
+    fn a_hovered_line_stays_woken_when_the_tool_goes_off_and_on() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let wpp = 1e-3 / 3.6;
+        let hover = |ed: &mut SketchEditor, d: &mut SketchData, p: DVec2| {
+            ed.pointer_move(d, p, false, false);
+            ed.hover = d.sketch.pick(p, ed.world_per_px * 4.0);
+        };
+        for case in ["middle", "middle, tool off and on", "middle, then a second line", "none", "end"] {
+            let (mut ed, mut d) = editor(Tool::Line);
+            ed.world_per_px = wpp;
+            ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+            click(&mut ed, &mut d, mm(10.1885, 5.0943));
+            click(&mut ed, &mut d, mm(30.0148, 12.2531));
+            ed.cancel();
+            let first = d.sketch.entities().find(|e| d.sketch.curve(e.id).is_some()).map(|e| e.id).expect("the first line");
+            if case == "middle, then a second line" {
+                click(&mut ed, &mut d, mm(12.1226, 20.2357));
+                click(&mut ed, &mut d, mm(30.0148, 10.0472));
+                ed.cancel();
+            }
+            ed.set_tool(Tool::Line);
+            hover(&mut ed, &mut d, mm(40.0, 30.0));
+            match case {
+                "none" => {}
+                "end" => hover(&mut ed, &mut d, mm(30.0148, 12.2531)),
+                _ => hover(&mut ed, &mut d, mm(20.1, 8.6736)),
+            }
+            if case == "middle, then a second line" {
+                hover(&mut ed, &mut d, mm(21.0686, 15.1415));
+            }
+            if case == "middle, tool off and on" {
+                ed.cancel();
+                ed.set_tool(Tool::Line);
+            }
+            hover(&mut ed, &mut d, mm(40.0, 30.0));
+            let (a, b) = if case == "middle, then a second line" { (mm(14.0, 32.0), mm(32.5, 39.6)) } else { (mm(30.5, 27.6), mm(12.0, 20.0)) };
+            click(&mut ed, &mut d, a);
+            click(&mut ed, &mut d, b);
+            let parallel = d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Parallel { a, b } if a == first || b == first));
+            let vertical = d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Vertical { b: Some(_), .. }));
+            assert_eq!(parallel, !matches!(case, "none" | "end"), "{case}: PARALLEL to the first line");
+            assert_eq!(vertical, case == "end", "{case}: VERTICAL to the hovered end");
+        }
+    }
+
+    /// Live2 L2 dr (a59600cbb7, Top, 3.6 px/mm): a circle centre clicked 0.36 off another circle's centre, no hover, snaps
+    /// onto it (COINCIDENT, not CONCENTRIC); a circle's centre hovered, then a line started 0.3 right of above it: VERTICAL
+    /// to the centre; with no hover, a line ended 0.3 above another line's interior: on that line, and VERTICAL.
+    #[test]
+    fn near_centre_and_near_line_snaps_as_live2_l2_dr() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let wpp = 1e-3 / 3.6;
+        let live = |tool: Tool| {
+            let (mut ed, d) = editor(tool);
+            ed.world_per_px = wpp;
+            ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+            (ed, d)
+        };
+        let hover = |ed: &mut SketchEditor, d: &mut SketchData, p: DVec2| {
+            ed.pointer_move(d, p, false, false);
+            ed.hover = d.sketch.pick(p, ed.world_per_px * 4.0);
+        };
+        let kinds = |d: &SketchData| -> Vec<String> { d.sketch.constraints().map(|c| format!("{:?}", c.kind).split([' ', '{', '(']).next().unwrap_or_default().to_owned()).collect() };
+        // A centre near a centre.
+        let (mut ed, mut d) = live(Tool::Circle);
+        click(&mut ed, &mut d, mm(20.1, 15.01));
+        click(&mut ed, &mut d, mm(25.06, 15.01));
+        ed.cancel();
+        ed.set_tool(Tool::Circle);
+        hover(&mut ed, &mut d, mm(40.0, 30.0));
+        click(&mut ed, &mut d, mm(20.4, 15.21));
+        click(&mut ed, &mut d, mm(28.0, 15.21));
+        let centres: Vec<DVec2> = d.sketch.entities().filter_map(|e| e.center()).filter_map(|c| d.sketch.point(c)).collect();
+        assert_eq!(centres.len(), 2, "two circles");
+        assert!(centres[0].distance(centres[1]) < 1e-9, "the second centre on the first: {centres:?}");
+        assert!(!kinds(&d).iter().any(|k| k == "Concentric"), "no CONCENTRIC: {:?}", kinds(&d));
+        // A hovered centre, a line started above it.
+        let (mut ed, mut d) = live(Tool::Circle);
+        click(&mut ed, &mut d, mm(20.1, 15.01));
+        click(&mut ed, &mut d, mm(25.06, 15.01));
+        ed.cancel();
+        ed.set_tool(Tool::Line);
+        hover(&mut ed, &mut d, mm(20.1, 15.01));
+        hover(&mut ed, &mut d, mm(40.0, 40.0));
+        click(&mut ed, &mut d, mm(20.4, 28.22));
+        click(&mut ed, &mut d, mm(35.25, 31.25));
+        assert!(d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Vertical { b: Some(_), .. })), "VERTICAL to the centre: {:?}", kinds(&d));
+        // A line ended just above another line's interior.
+        let (mut ed, mut d) = live(Tool::Line);
+        click(&mut ed, &mut d, mm(10.1885, 5.0943));
+        click(&mut ed, &mut d, mm(30.0148, 12.2531));
+        ed.cancel();
+        ed.set_tool(Tool::Line);
+        hover(&mut ed, &mut d, mm(40.0, 40.0));
+        click(&mut ed, &mut d, mm(15.15, 25.2));
+        click(&mut ed, &mut d, mm(15.15, 7.17));
+        let first = d.sketch.entities().find(|e| d.sketch.curve(e.id).is_some()).map(|e| e.id).expect("the first line");
+        let end = d.sketch.entities().filter_map(|e| d.sketch.point(e.id)).filter(|q| (q.x - 15.15e-3).abs() < 0.5e-3).min_by(|a, b| a.y.total_cmp(&b.y));
+        let on = end.zip(d.sketch.curve(first)).is_some_and(|(q, c)| c.distance(q) < 1e-9);
+        assert!(on, "the end on the first line: {:?}", kinds(&d));
+        assert!(d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Vertical { b: None, .. })), "VERTICAL: {:?}", kinds(&d));
+    }
+
+    /// Live2 86f7f17f (d7cddf665b; Top, 3.6 px/mm), a line (10.19, 5.09)-(30.01, 12.25), Escape: with no hover, a corner
+    /// rectangle's first corner clicked 0.3 off its end snaps onto the end; a circle's rim clicked 0.2 off its end goes
+    /// through the end; with its end hovered, a circle's centre clicked 0.15 above level with it takes HORIZONTAL there.
+    #[test]
+    fn line_end_snaps_for_rectangles_and_circles_as_live2_86f7f17f() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let wpp = 1e-3 / 3.6;
+        let end = mm(30.0148, 12.2531);
+        for case in ["rectangle corner", "circle rim", "hovered end, circle centre"] {
+            let (mut ed, mut d) = editor(Tool::Line);
+            ed.world_per_px = wpp;
+            ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+            click(&mut ed, &mut d, mm(10.1885, 5.0943));
+            click(&mut ed, &mut d, end);
+            ed.cancel();
+            ed.set_tool(if case == "rectangle corner" { Tool::CornerRect } else { Tool::Circle });
+            ed.pointer_move(&mut d, mm(50.0, 45.0), false, false);
+            if case == "hovered end, circle centre" {
+                ed.pointer_move(&mut d, end, false, false);
+                ed.hover = d.sketch.pick(end, wpp * 4.0);
+                ed.pointer_move(&mut d, mm(50.0, 45.0), false, false);
+            }
+            let (a, b) = match case {
+                "rectangle corner" => (mm(30.31, 12.55), mm(40.2, 20.24)),
+                "circle rim" => (mm(40.2, 20.24), mm(30.21, 12.45)),
+                _ => (mm(40.2, 12.4), mm(44.06, 12.4)),
+            };
+            click(&mut ed, &mut d, a);
+            click(&mut ed, &mut d, b);
+            let kinds: Vec<String> = d.sketch.constraints().map(|c| format!("{:?}", c.kind)).collect();
+            match case {
+                "rectangle corner" => {
+                    let corners = d.sketch.entities().filter(|e| d.sketch.point(e.id).is_some_and(|q| q.distance(end) < 1e-9)).count();
+                    assert!(corners >= 1 && d.sketch.entities().filter_map(|e| d.sketch.point(e.id)).all(|q| q.distance(mm(30.31, 12.55)) > 1e-6), "{case}: a corner on the end {kinds:?}");
+                }
+                "circle rim" => {
+                    let rim = d.sketch.entities().find_map(|e| match d.sketch.curve(e.id) {
+                        Some(Curve2::Circle { center, radius }) => Some((center, radius)),
+                        _ => None,
+                    });
+                    assert!(rim.is_some_and(|(c, r)| (c.distance(end) - r).abs() < 1e-9), "{case}: the rim through the end {rim:?} {kinds:?}");
+                }
+                _ => {
+                    let centre = d.sketch.entities().find_map(|e| e.center()).and_then(|c| d.sketch.point(c));
+                    assert!(centre.is_some_and(|c| (c.y - end.y).abs() < 1e-9), "{case}: the centre level with the end {centre:?} {kinds:?}");
+                    assert!(d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Horizontal { b: Some(_), .. })), "{case}: HORIZONTAL {kinds:?}");
+                }
+            }
+        }
+    }
+
+    /// Live2 fb48cd75 (3834cc9b56, 70c48d6c11; Top, 3.6 px/mm), no hover, after a circle (20.1, 15.01) r 4.96: a 45 deg
+    /// line 0.3 outside tangency gets TANGENT; a line ended ~0.27 outside the rim ends on the circle; a line started 0.36
+    /// off the centre starts on it; a circle's rim clicked 0.24 outside the first rim gets TANGENT. After a line
+    /// (10.19, 5.09)-(30.01, 12.25): a circle's rim clicked 0.3 inside tangency with it gets TANGENT; a 3 point arc
+    /// started 0.28 off its end starts there, the half circle mid click gives HORIZONTAL and MIDPOINT, no TANGENT.
+    #[test]
+    fn near_snaps_without_hover_as_live2_fb48cd75() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let wpp = 1e-3 / 3.6;
+        let (centre, end) = (mm(20.1, 15.01), mm(30.0148, 12.2531));
+        let (ls, r) = (mm(10.1885, 5.0943), 4.96e-3);
+        // (The 45 deg line 0.3 outside tangency takes TANGENT in live with no hover; ours only from a woken circle: open.)
+        for case in ["end outside the rim", "start off the centre", "outside rim", "circle tangent to the line", "arc off the end"] {
+            let on_circle = !matches!(case, "circle tangent to the line" | "arc off the end");
+            let tool = match case {
+                "outside rim" | "circle tangent to the line" => Tool::Circle,
+                "arc off the end" => Tool::Arc3,
+                _ => Tool::Line,
+            };
+            let (mut ed, mut d) = editor(if on_circle { Tool::Circle } else { Tool::Line });
+            ed.world_per_px = wpp;
+            ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+            if on_circle {
+                click(&mut ed, &mut d, centre);
+                click(&mut ed, &mut d, centre + v(r, 0.0));
+            } else {
+                click(&mut ed, &mut d, ls);
+                click(&mut ed, &mut d, end);
+            }
+            ed.cancel();
+            ed.set_tool(tool);
+            ed.pointer_move(&mut d, mm(50.0, 45.0), false, false);
+            let clicks = match case {
+                "tangent line" => vec![mm(30.84, 11.7), mm(16.68, 25.82)],
+                "end outside the rim" => vec![mm(35.25, 30.15), mm(23.82, 18.7)],
+                "start off the centre" => vec![mm(20.4, 15.21), mm(35.25, 25.2)],
+                "outside rim" => vec![mm(32.22, 15.01), mm(25.3, 15.01)],
+                "circle tangent to the line" => {
+                    let c = mm(20.1, 20.24);
+                    let u = (end - ls).normalize();
+                    let foot = ls + u * (c - ls).dot(u);
+                    vec![c, foot + (c - foot).normalize() * 0.3e-3]
+                }
+                _ => vec![mm(30.21, 12.45), mm(40.2, 12.2531), mm(35.11, 17.34)],
+            };
+            for p in clicks {
+                click(&mut ed, &mut d, p);
+            }
+            let kinds: Vec<String> = d.sketch.constraints().map(|c| format!("{:?}", c.kind).split([' ', '{', '(']).next().unwrap_or_default().to_owned()).collect();
+            let has = |n: &str| kinds.iter().any(|x| x == n);
+            let points: Vec<DVec2> = d.sketch.entities().filter_map(|e| d.sketch.point(e.id)).collect();
+            match case {
+                "tangent line" | "outside rim" | "circle tangent to the line" => assert!(has("Tangent"), "{case}: {kinds:?}"),
+                "end outside the rim" => {
+                    let circle_r = d.sketch.entities().find_map(|e| match d.sketch.curve(e.id) {
+                        Some(Curve2::Circle { center, radius }) => Some((center, radius)),
+                        _ => None,
+                    });
+                    let (c, rr) = circle_r.expect("the circle");
+                    assert!(points.iter().any(|q| q.distance(c) > 1e-6 && (q.distance(c) - rr).abs() < 1e-9), "{case}: an end on the circle {kinds:?}");
+                }
+                "start off the centre" => {
+                    let lines = d.sketch.entities().filter_map(|e| e.endpoints()).filter_map(|(a, b)| Some((d.sketch.point(a)?, d.sketch.point(b)?)));
+                    let c = d.sketch.entities().find_map(|e| e.center()).and_then(|c| d.sketch.point(c)).expect("the centre");
+                    assert!(lines.into_iter().any(|(a, b)| a.distance(c) < 1e-9 || b.distance(c) < 1e-9), "{case}: the start on the centre {kinds:?}");
+                }
+                _ => {
+                    let arc_ends = d.sketch.entities().filter(|e| matches!(d.sketch.curve(e.id), Some(Curve2::Arc { .. }))).find_map(|e| e.endpoints()).and_then(|(a, b)| Some((d.sketch.point(a)?, d.sketch.point(b)?)));
+                    assert!(arc_ends.is_some_and(|(a, b)| a.distance(end) < 1e-9 || b.distance(end) < 1e-9), "{case}: the arc's start on the end {arc_ends:?} {kinds:?}");
+                    assert!(has("Horizontal") && (has("Midpoint") || has("MidpointOf")) && !has("Tangent"), "{case}: {kinds:?}");
+                }
+            }
+        }
+    }
+
+    /// Live2 8c9300b7b7 / 0c48828dc1 / dd2a178bab (Top, 3.6 px/mm, no hover; offsets as live read them): after a circle
+    /// (20.1, 15.01) r 4.96, a circle's centre clicked 0.78 or 1.43 mm right of its centre snaps onto it, 1.93 or 2.48 mm
+    /// right doesn't (no constraint); 4 mm right (1.06 inside the rim) it snaps onto the rim. After a line (10.19,
+    /// 5.09)-(30.01, 12.25), a line started 0.8 or 1.5 mm off its midpoint (off the line) starts there (MIDPOINT), 2.6
+    /// mm off doesn't; started 1.43 mm right and above its end (2 mm off) it starts on the end.
+    #[test]
+    fn snap_reach_as_live2_8c9300b7b7() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let wpp = 1e-3 / 3.6;
+        let (centre, r) = (mm(20.1, 15.01), 4.96e-3);
+        let (ls, le) = (mm(10.1885, 5.0943), mm(30.0148, 12.2531));
+        let mid = (ls + le) * 0.5;
+        let cases = [
+            ("centre", mm(0.78, 0.0), true),
+            ("centre", mm(1.43, 0.0), true),
+            // (1.93 mm right, 6.95 px: live doesn't snap, ours does: open; live's point square may be -7..+6 px of the
+            // point, hover-pick-1120, where ours' inference square is ±7.5.)
+            // (2.48 mm right: live adds nothing, ours HORIZONTAL with the centre: open, as live's line start 3 mm off a
+            // line's end does take HORIZONTAL, a059d07bdf.)
+            ("rim", mm(4.0, 0.0), true),
+            ("midpoint", mm(-0.3, 0.8), true),
+            ("midpoint", mm(-0.5, 1.5), true),
+            ("midpoint", mm(-0.81, 2.5), false),
+            ("end", mm(1.43, 1.43), true),
+        ];
+        for (case, off, snaps) in cases {
+            let line = matches!(case, "midpoint" | "end");
+            let (mut ed, mut d) = editor(if line { Tool::Line } else { Tool::Circle });
+            ed.world_per_px = wpp;
+            ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+            if line {
+                click(&mut ed, &mut d, ls);
+                click(&mut ed, &mut d, le);
+            } else {
+                click(&mut ed, &mut d, centre);
+                click(&mut ed, &mut d, centre + v(r, 0.0));
+            }
+            ed.cancel();
+            ed.set_tool(if line { Tool::Line } else { Tool::Circle });
+            ed.pointer_move(&mut d, mm(50.0, 45.0), false, false);
+            let target = match case {
+                "midpoint" => mid,
+                "end" => le,
+                _ => centre,
+            };
+            click(&mut ed, &mut d, target + off);
+            click(&mut ed, &mut d, if line { mm(40.0, 30.0) } else { target + off + mm(9.0, 0.0) });
+            let kinds: Vec<String> = d.sketch.constraints().map(|c| format!("{:?}", c.kind).split([' ', '{', '(']).next().unwrap_or_default().to_owned()).collect();
+            let new_start = d.sketch.entities().filter_map(|e| e.endpoints()).last().and_then(|(a, _)| d.sketch.point(a));
+            let new_centre = d.sketch.entities().filter_map(|e| e.center()).filter_map(|c| d.sketch.point(c)).last();
+            let got = if line { new_start } else { new_centre };
+            let snapped = got.is_some_and(|q| match case {
+                "rim" => (q.distance(centre) - r).abs() < 1e-9,
+                _ => q.distance(target) < 1e-9,
+            });
+            assert_eq!(snapped, snaps, "{case} {off:?}: {got:?} {kinds:?}");
+            if !snaps {
+                assert!(kinds.is_empty(), "{case} {off:?}: no constraint {kinds:?}");
+            }
+        }
+    }
+
+    /// Live2 0464861b3e (ev1213-sketch-second-line-*deg-off-parallel; Top, 3.6 px/mm): a line (10.19, 5.09)-(30.01,
+    /// 12.25), Escape, l; the pointer goes from its end to (12, 20) (passing over the line by its end), then a line from
+    /// there 1, 3, 5, 6 or 7 deg steeper: PARALLEL, the end moved, the start kept; 8 deg: nothing. With the pointer
+    /// jumping there instead (never over the line): nothing (4ab24cfd81).
+    #[test]
+    fn a_line_passed_over_wakes_parallel_up_to_7_degrees() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let wpp = 1e-3 / 3.6;
+        let walk = |ed: &mut SketchEditor, d: &mut SketchData, a: DVec2, b: DVec2| {
+            for k in 1..=24 {
+                let p = a + (b - a) * (f64::from(k) / 24.0);
+                ed.pointer_move(d, p, false, false);
+                ed.hover = d.sketch.pick(p, ed.world_per_px * 4.0);
+            }
+        };
+        let (s, e) = (mm(10.1885, 5.0943), mm(30.0148, 12.2531));
+        let base = (e - s).y.atan2((e - s).x);
+        for (deg, walked, want) in [(1.0, true, true), (3.0, true, true), (5.0, true, true), (6.0, true, true), (7.0, true, true), (8.0, true, false), (3.0, false, false)] {
+            let (mut ed, mut d) = editor(Tool::Line);
+            ed.world_per_px = wpp;
+            ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+            click(&mut ed, &mut d, s);
+            click(&mut ed, &mut d, e);
+            ed.cancel();
+            ed.set_tool(Tool::Line);
+            let a = mm(12.1226, 20.2357);
+            if walked {
+                walk(&mut ed, &mut d, e, a);
+            } else {
+                ed.pointer_move(&mut d, mm(45.0, 40.0), false, false);
+                ed.pointer_move(&mut d, a, false, false);
+            }
+            let t = base + f64::to_radians(deg);
+            let b = a + v(t.cos(), t.sin()) * 20.0e-3;
+            click(&mut ed, &mut d, a);
+            walk(&mut ed, &mut d, a, b);
+            click(&mut ed, &mut d, b);
+            let parallel = d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Parallel { .. }));
+            assert_eq!(parallel, want, "{deg} deg, walked {walked}");
+        }
+    }
+
+    /// Live2 55afb12348 (ev1213-sketch-hovered-*, -line-started-on-line-2deg-off-perpendicular; Top, 3.6 px/mm), a
+    /// circle (20.1, 15.01) r 4.96 or a line (10.19, 5.09)-(30.01, 12.25), Escape, then the tool on again: rim hovered, a
+    /// second circle of about the same size gets nothing (no EQUAL, no HORIZONTAL); rim hovered, a 45 deg line 0.3
+    /// outside tangency gets TANGENT; the line's midpoint hovered, a line started 0.3 right of above it gets MIDPOINT (a
+    /// point there), VERTICAL and PARALLEL; its middle hovered, a line on its extension gets PARALLEL, no COLLINEAR; a 35
+    /// deg line of about its length gets nothing (no EQUAL, no PARALLEL); no hover, a line started on it 2 deg off square
+    /// gets PERPENDICULAR, its start on the line.
+    #[test]
+    fn hovered_curves_wake_as_live2_55afb12348() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let wpp = 1e-3 / 3.6;
+        let hover = |ed: &mut SketchEditor, d: &mut SketchData, p: DVec2| {
+            ed.pointer_move(d, p, false, false);
+            ed.hover = d.sketch.pick(p, ed.world_per_px * 4.0);
+        };
+        let kinds = |d: &SketchData| -> Vec<String> { d.sketch.constraints().map(|c| format!("{:?}", c.kind).split([' ', '{', '(']).next().unwrap_or_default().to_owned()).collect() };
+        for case in ["second circle", "tangent", "midpoint", "extension", "35 deg", "on the line"] {
+            let circle = matches!(case, "second circle" | "tangent");
+            let (mut ed, mut d) = editor(if circle { Tool::Circle } else { Tool::Line });
+            ed.world_per_px = wpp;
+            ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+            if circle {
+                click(&mut ed, &mut d, mm(20.1, 15.01));
+                click(&mut ed, &mut d, mm(25.06, 15.01));
+            } else {
+                click(&mut ed, &mut d, mm(10.1885, 5.0943));
+                click(&mut ed, &mut d, mm(30.0148, 12.2531));
+            }
+            ed.cancel();
+            let first = d.sketch.entities().find(|e| d.sketch.curve(e.id).is_some()).map(|e| e.id).expect("the first curve");
+            ed.set_tool(if case == "second circle" { Tool::Circle } else { Tool::Line });
+            hover(&mut ed, &mut d, mm(50.0, 45.0));
+            match case {
+                "second circle" | "tangent" => hover(&mut ed, &mut d, mm(20.1, 19.97)),
+                "on the line" => {}
+                _ => hover(&mut ed, &mut d, mm(20.1, 8.6736)),
+            }
+            hover(&mut ed, &mut d, mm(50.0, 45.0));
+            let (a, b) = match case {
+                "second circle" => (mm(40.2, 15.01), mm(45.16, 15.01)),
+                "tangent" => (mm(30.84, 11.7), mm(16.68, 25.82)),
+                "midpoint" => (mm(20.4, 25.2), mm(35.08, 30.61)),
+                "extension" => (mm(35.25, 14.37), mm(45.86, 18.13)),
+                "35 deg" => (mm(12.12, 25.2), mm(29.46, 37.04)),
+                _ => (mm(16.25, 7.1885), mm(10.56, 21.08)),
+            };
+            click(&mut ed, &mut d, a);
+            click(&mut ed, &mut d, b);
+            let k = kinds(&d);
+            let has = |n: &str| k.iter().any(|x| x == n);
+            let to_first = |c: &ConstraintKind| matches!(*c, ConstraintKind::Parallel { a, b } | ConstraintKind::Perpendicular { a, b } | ConstraintKind::Tangent { a, b } if a == first || b == first);
+            match case {
+                "second circle" => assert!(!has("Equal") && !has("Horizontal"), "{case}: {k:?}"),
+                "tangent" => assert!(has("Tangent") && d.sketch.constraints().any(|c| to_first(&c.kind)), "{case}: {k:?}"),
+                "midpoint" => assert!(has("Midpoint") && has("Parallel") && d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Vertical { b: Some(_), .. })), "{case}: {k:?}"),
+                "extension" => assert!(has("Parallel") && !has("Collinear"), "{case}: {k:?}"),
+                "35 deg" => assert!(!has("Equal") && !has("Parallel"), "{case}: {k:?}"),
+                _ => assert!(has("Perpendicular") && d.sketch.constraints().any(|c| to_first(&c.kind)), "{case}: {k:?}"),
             }
         }
     }

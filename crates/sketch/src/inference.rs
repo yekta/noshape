@@ -286,6 +286,12 @@ pub const VERTICAL_REACH: f64 = 1.0;
 /// pointer: 6 px at 60 px long, 2.4 at 150, 1.2 at 300 (live2 "feel (sketch)" (1): from an arc's end 6 / 2–4 / 1–2 px
 /// at 60 / 100 / 200 px, square to a line 4 / 2–3 / 1–2 at 80 / 150 / 300), at most the snap radius.
 pub const DIRECTION_REACH_PX2: f64 = 360.0;
+/// Parallel to a woken line takes a line within this many px³ over its length² in px of its direction at the pointer,
+/// at most [`PARALLEL_REACH_DEG`]: 9.3 px at 72 px long (live2 0464861b3e: 7 deg off is 8.8 px and takes it, 8 deg 10
+/// px doesn't), 2.1 px at 150 (live: 2 px off takes it, 3 doesn't).
+const PARALLEL_REACH_PX3: f64 = 48_000.0;
+/// The most a line can be off a woken line's direction and take PARALLEL.
+const PARALLEL_REACH_DEG: f64 = 7.5;
 /// The snap radius `InferenceContext::snap_radius` stands for, in px (the editor's).
 const SNAP_RADIUS_PX: f64 = 7.5;
 /// A line started this near a held line square to it (px), or this near its midpoint, is Perpendicular to it (live
@@ -490,9 +496,20 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                 }
                 None => ctx.angle_tolerance,
             };
-            let near = |x: f64, target: f64| {
+            let near_within = |x: f64, target: f64, tol: f64| {
                 let diff = (x - target).rem_euclid(PI);
                 diff.min(PI - diff) <= tol
+            };
+            let near = |x: f64, target: f64| near_within(x, target, tol);
+            // Parallel to a woken line: within PARALLEL_REACH_PX3 / length² px of it at the pointer, so 7 deg at 72 px
+            // long but not 8 (live2 0464861b3e ev1213-sketch-second-line-*deg-off-parallel), 2 px at 150 px but not 3
+            // (the snaps matrix's wake/sketch-line/parallel).
+            let parallel_tol = match ctx.screen {
+                Some(_) => {
+                    let len_px = (seen(d) / (r / SNAP_RADIUS_PX)).max(1.0);
+                    (PARALLEL_REACH_PX3 / (len_px * len_px * len_px)).min(PARALLEL_REACH_DEG.to_radians())
+                }
+                None => ctx.angle_tolerance,
             };
             // A woken line the new line starts on (its midpoint or a point inside it): live2 "feel (sketch)" (1)
             // infers perpendicular only from a line the start is on, never to one elsewhere, and parallel never.
@@ -671,7 +688,7 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                 if near(ang, perp.y.atan2(perp.x)) {
                     let u = if d.dot(perp) < 0.0 { -perp } else { perp };
                     push(&mut out, InferenceKind::Perpendicular, proj_on(u), Some(w), Some(a), vec![AutoConstraint::PerpendicularTo(w)], 2);
-                } else if near(ang, dir.y.atan2(dir.x)) && !starts_on(w) {
+                } else if near_within(ang, dir.y.atan2(dir.x), parallel_tol) && !starts_on(w) {
                     // (Along the line it starts on, the end is on that line: no parallel to itself.)
                     let u = if d.dot(dir) < 0.0 { -dir } else { dir };
                     push(&mut out, InferenceKind::Parallel, proj_on(u), Some(w), Some(a), vec![AutoConstraint::ParallelTo(w)], 2);
