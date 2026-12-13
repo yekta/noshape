@@ -2297,7 +2297,7 @@ parts' uncoloured faces take the result's colour. The user's document: /root/lea
   Rerun 12-06 on 9b42aad871 (the families and intersector on), gamma and wire-clip alike: unchanged, still the documents' first
   difference, the volume 699569.00 mm³ against live's 699571.09 (-2.09, 3e-6). Held (lead 12-06): a 2.5 um merge, 25x the inputs'
   tolerance, would reach every corpus to save one edge and one vertex of 2405.
-  Un-held and rechecked 12-13 10:4x (lead): unchanged on main, gamma and wire-clip alike (one part, Boolean 2 = fuse 1+23,
+  Un-held and rechecked 12-13 10:35 (lead): unchanged on main, gamma and wire-clip alike (one part, Boolean 2 = fuse 1+23,
   case 317bec683037fff1). Ours = OCCT (884 F after unify, 699568.9996 vs 699568.9991 mm3). The volume gap is the same snap:
   2.09 mm3 / 414 mm plate = 2.5 um x ~2 mm, so live puts the lower round on the upper's surface along its whole length.
   Both STEP files declare GLOBAL_UNCERTAINTY 5e-6 m (2.5 um is inside it); our import tightens tolerances to 1e-7 by design.
