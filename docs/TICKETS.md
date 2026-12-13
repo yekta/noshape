@@ -22,6 +22,10 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   suites/uipv-hole2; compared after the setup shot): switching a Ø 5 mm hole to Countersink, live's countersink diameter defaults to
   11.2 mm (title "Ø 5 mm ↧ 12 mm | ⌵Ø 11.2 mm X 90°"), ours 10 mm (2 x the hole). live hole-countersink-tab: Ø 6.35 mm -> ⌵Ø 13.44 mm.
   Not a fixed ratio (2.24 / 2.12): take live's table. ev1211-hole-on-sketch-point matches after setup.
+- [ ] P2 **SPEED-0498-REGEN (core)** (qa 12-13 21:1x, v0.4.98 smoke, release CLIs, vibex9 same run, median of 5, re-timed twice alone):
+  v0.4.98 regenerates slower than v0.4.97: tickets/cli-suppress-segv 8.3 / 8.8 -> 11.4 / 12.2 s (1.38x, +3 s), slow1151-pre 2.1 ->
+  2.7-2.8 s, slow1151-before-extrude 2.2 -> 2.65 s (1.2-1.3x); results SAME. 0.4.97's smoke had 0 slower docs. Bisect v0.4.97..v0.4.98
+  (354 commits) on cli-suppress-segv. Timings: /root/qa-scratch/compat/rel-0.4.98-speed{,-rerun}.txt. Lead: not blocking (< 2x).
 - [ ] P3 **EV1212-CONSUMED-TOOL-ROW-MENU (psui)** ev1212-bool-subtract-then-delete-tool-extrude-undo-redo s96-97 (qa 12-13 21:0x,
   green 69fcf1a4f): after Boolean subtract consumed Extrude 2's part, right-click Extrude 2's feature row: live ... Dynamic suppression,
   **Add comment**, Show dependencies…; ours ... Dynamic suppression, **Zoom to selection**, Show dependencies… (rest same, 11 rows).
