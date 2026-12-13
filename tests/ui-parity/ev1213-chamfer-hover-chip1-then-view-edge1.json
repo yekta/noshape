@@ -3,6 +3,7 @@
  "about": "block: Chamfer, pick the front top edge (20,0,10) and the right top edge (40,15,10); pointer away; hover chip 1 (the right edge), then hover the right top edge itself in the view, then the unpicked back top edge (20,30,10); Escape. Live: Chamfer with the front top and right top edges picked (two 'Edge of Extrude 1' chips, selection 2). Hovering chip 1 changes 3022 px; hovering the picked right top edge itself in the view changes nothing (0 px vs the picked picture); hovering the unpicked back top edge (20,30,10) changes 557 px (bbox x 1137-1263, y 438-478). Escape closes, selection 0.",
  "area": "psui",
  "start": "block",
+ "remembered": {"chamfer": {"length:Millimeter": {"width": "2 mm"}}},
  "steps": [
   {
    "do": "click",

@@ -3,6 +3,7 @@
  "about": "block: Chamfer, the top front edge (20,0,10) picked; pointer away (picked); hover the picked edge elsewhere (8,0,10), then the top face: picked vs picked+hovered in the dialog; Escape. Live: Chamfer 1 with 'Edge of Extrude 1' picked (selection 1). Hovering the picked edge elsewhere changes no pixel vs the pointer away (0 px); hovering the top face highlights it (719 px changed); the pick stays 1 throughout; Escape closes the dialog, selection 0.",
  "area": "psui",
  "start": "block",
+ "remembered": {"chamfer": {"length:Millimeter": {"width": "2 mm"}}},
  "steps": [
   {
    "do": "click",

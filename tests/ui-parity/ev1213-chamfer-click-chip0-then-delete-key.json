@@ -3,6 +3,7 @@
  "about": "block: Chamfer, pick the front top edge (20,0,10) and the right top edge (40,15,10); pointer away; click chip 0; press Delete (chip removed?); pointer away; Escape. Live: Chamfer with the front top and right top edges picked (two chips, selection 2). Clicking chip 0 focuses the field (picks kept; 607 px vs picked with the pointer on the chip, bbox x 1082-1209, y 485-526). Delete then does nothing: both chips stay, count 2, the picture identical (0 px). Pointer away returns to the picked picture; Escape closes, selection 0.",
  "area": "psui",
  "start": "block",
+ "remembered": {"chamfer": {"length:Millimeter": {"width": "2 mm"}}},
  "steps": [
   {
    "do": "click",

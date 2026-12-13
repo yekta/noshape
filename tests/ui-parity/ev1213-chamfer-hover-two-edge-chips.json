@@ -3,6 +3,7 @@
  "about": "block: Chamfer, pick the front top edge (20,0,10) and the right top edge (40,15,10); pointer away; hover chip 0 twice; Escape. Live: Chamfer with the front top and right top edges picked (two 'Edge of Extrude 1' chips, selection 2). Hovering the first chip changes 2990 px in the view (bbox x 445-1209, y 129-526) vs pointer away; pointer away 0 px; Escape closes, selection 0. NOTE: the recorder resolves a chip hover to one point whatever the index (both hovers at the same point), so the seed hovers chip 0 twice.",
  "area": "psui",
  "start": "block",
+ "remembered": {"chamfer": {"length:Millimeter": {"width": "2 mm"}}},
  "steps": [
   {
    "do": "click",

@@ -3,6 +3,7 @@
  "about": "block: Sketch on the top face, circle (20,15) r1.6 (two clicks), \u2713; Extrude, Solid, Remove, the circle region, Through all, \u2713 (a hole through Part 1); click the hole's rim (21.76,15,10) (selected); Chamfer (the rim preselected?); hover the rim elsewhere (18.24,15,10), then the top face; Escape. Live: the hole's rim selected (count 1); Chamfer opens with it picked ('Edge of Extrude 2'). Hovering the rim elsewhere changes no pixel (0 px; Fillet with the same rim picked by click in the dialog: 292 px); hovering the top face changes 1062 px; Escape closes, selection 0.",
  "area": "psui",
  "start": "block",
+ "remembered": {"chamfer": {"length:Millimeter": {"width": "2 mm"}}},
  "steps": [
   {
    "do": "click",
