@@ -6,21 +6,22 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
 
 ## FACE-SKETCH RECORDER ARTEFACTS: all 34 tilted face-sketch seeds retaken and landed 12-12 (uip/run.mjs SKZ fix); none left.
 
-## NOW (02:5x UTC 12-13) lists/gens in /root/live2-scratch/l24
-- L4 unit l24-c46-4 runs c46/l4.txt (gen c46/gen46.py): Roll to here on Extrude 2/1 under subtract/union/chamfer, delete
-  Sketch 2 under intersect, suppress Sketch 2 under union, suppress Sketch 1 under chamfer. When it ends: an.py, notes
-  c46/live.json, put, land. Next L4 batch: copy c46/gen46.py (head has SETUP_*/KEEPR, FIL/CHA/UN/SU/IN, MENU, DR, ED, EDD).
-- L2 unit l24-c38bb-2 runs c38/l2bb.txt (gen c38/genl2bb.py): sketch dimensions (d, click line/circle, click place, type,
-  Enter; undo/redo; d then Escape). Then notes c38/l2bb-live.json, put, land. Next plain L2 batch copies genl2bb.py
-  (head: SKT sketch-on-Top, SP sketch_point click, LINE/CIR/RECT/ARC/CHAIN, DRG drag+undo/redo, SUR, L2 two-click line).
-  Read sketch state from rt/out/<n>.json steps[i].state.sketch (entities/constraints/geometry), not an.py.
-- qa ev1212r retakes DONE: QUEUED 21aa08ae (each seed after a zz-reset-fillet-r5/zz-reset-chamfer-d5 seed in the same
-  lane list, c45/l4.txt); step 1 now 5 mm. chamfer-pocket s101-106: live 1 circle (ours 0). qa told.
-- Dropped (not landed, about didn't happen): fl-folder-hover-tooltip (tip.js read doc tabs), fl-folder-expanded-child-*
-  (Extrude 2 not a row after Expand), sketch-tangent-arc-from-line-end (t made no arc).
-- QUEUED since 23:46: 1a32f250 4997eb8b 9920fe04 81362619 65ce1a9a e2aaf7e6 02fca084 081129cd 3547310e 5b80eda3 17f320a5
-  db6de672 8fcb253e 3a7694d7 8e459ef4 608d96dd 8eee1bcf b4b6c87a 21aa08ae 28026f87 c676209f 1cc50123 dc3b7b9f.
-  qa told up to b4b6c87a + 21aa08ae; lead told up to 1a32f250.
+## NOW (03:5x UTC 12-13) lists/gens in /root/live2-scratch/l24
+- L4 unit l24-c48-4 runs c48/l4.txt (gen c48/gen48.py): linear pattern (count 3) suppress / edit to 5, circular pattern
+  (count 4, axis edge (0,0,5)) delete / edit to 6, mirror part (Right plane) suppress / then Extrude 1 depth 20. When it
+  ends: an.py, notes c48/live.json, put, land. Next L4 batch copies c48/gen48.py (head: SETUP_*, KEEPR, FIL/CHA/UN/SU/IN,
+  MENU, DR, ED, EDD, LP/CP/MI, EDN).
+- L2 unit l24-c38bh-2 runs c38/l2bh.txt (gen c38/genl2bh.py): sketch keys h v i e p o y w k j b x u z (tool after each),
+  r center rectangle, t Tangent line+circle. Then notes c38/l2bh-live.json, put, land; next L2 batch copies genl2bh.py.
+  Read sketch state from rt/out/<n>.json steps[i].state.sketch (tool/entities/constraints/dimensions/geometry).
+- Live sketch facts: keys l Line, c circle, g corner rect, a 3pt arc, d Dimension, m Trim, t Tangent CONSTRAINT, r center
+  rect, q Construction. Dimension: d, click entity, click place, value box opens selected; placement clicks on/near the x
+  axis (y 0) made no dimension; rect side and vertical line dims made none either (unexplained; not landed). Trim works
+  on a circle cut by a line and a lone line, NOT by a plain click on a crossing line's overhang (not landed, twice).
+- Dropped (not landed): fl-folder-hover-tooltip, fl-folder-expanded-child-*, sketch-trim-crossing-*, sketch-rect-side- and
+  vertical-line-dimension.
+- QUEUED since 02:50 handoff: ddc4340f 9b4ef7ce d4e579b0 48d867e0 4c4dbba1 54127875 b4f3d607 d89c1f43. qa told up to
+  b4b6c87a + 21aa08ae (tell qa: 28026f87 onward); lead told up to the 02:50 handoff.
 - USER RULING: leave ymini and ymini2 completely alone until 04:45 UTC 12-13 (nothing of live2 uses them).
 
 ## NEXT (state 14:2x UTC 12-12; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
