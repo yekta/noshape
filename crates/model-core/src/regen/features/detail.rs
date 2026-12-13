@@ -912,7 +912,12 @@ fn attempted_round(ev: &mut EvalCtx) {
 
 fn fillet_in(ev: &mut EvalCtx) -> FResult<()> {
     if ev.is("filletType", "FULL_ROUND") {
-        return full_round(ev);
+        // A round that fails on its faces blames all three fields (live ev1212-fillet-full-round-undo-redo s80-83: the
+        // block's top face to round between its sides turns First side face, Second side face and Faces to round red).
+        return full_round(ev).map_err(|e| match e.faulty.is_empty() && !e.warning && !e.message.starts_with("Cannot use faces") {
+            true => crate::regen::eval::FeatureError { faulty: vec!["side1Face", "side2Face", "centerFaces"], ..e },
+            false => e,
+        });
     }
     let refs = ev.query("entities");
     if refs.is_empty() {

@@ -2059,6 +2059,37 @@ fn a_full_round_names_its_first_empty_selection() {
     }
 }
 
+/// Live ev1212-fillet-full-round-undo-redo s80-83: a full round that fails on its faces has its three fields at fault
+/// (here a block's front face to round between its front and back).
+#[test]
+fn a_full_round_that_fails_blames_its_three_fields() {
+    let mut s = Studio::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    polyline(&mut sk, &[(0.0, 0.0), (40.0, 0.0), (40.0, 30.0), (0.0, 30.0)], true);
+    let sid = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+    let region = s.region(sid);
+    s.add("extrude", move |p| {
+        p.set("entities", q(region));
+        p.set("depth", expr("10 mm"));
+    });
+    let r = s.ok();
+    let b = &r.context.bodies[0];
+    let pick = |want: DVec3| -> Reference {
+        let i = b.shape.faces().iter().position(|f| f.face_plane().ok().flatten().is_some_and(|p| p.normal.normalize().dot(want) > 0.999)).unwrap();
+        Reference::Face((*b.faces[i]).clone())
+    };
+    let (front, back, center) = (pick(DVec3::NEG_Y), pick(DVec3::Y), pick(DVec3::NEG_Y));
+    s.add("fillet", move |f| {
+        f.set("filletType", en("FULL_ROUND"));
+        f.set("side1Face", ParamValue::Query(vec![front]));
+        f.set("side2Face", ParamValue::Query(vec![back]));
+        f.set("centerFaces", ParamValue::Query(vec![center]));
+    });
+    let st = s.regen().display.features.last().unwrap().clone();
+    assert_eq!(st.status, FeatureStatus::Error, "{:?}", st.message);
+    assert_eq!(st.faulty, vec!["side1Face", "side2Face", "centerFaces"], "{:?}", st.message);
+}
+
 /// Live 2306 E: a full round on a rib tapering along its length (Top (0,−5) (40,−3) (40,3) (0,5), 20 up; sides the two
 /// slanted long faces, center the top) is one CONE, 6,119.2357 mm³ (the drafted rib above: 6,251.0565).
 #[test]
