@@ -9286,7 +9286,10 @@ impl Render for PartStudioView {
                     this.close_create_selection(cx);
                     return;
                 }
-                // The Library select's list first, then the panel (live material-library-dropdown).
+                // The Variable field's list, the Library select's list first, then the panel (live material-library-dropdown).
+                if this.ui.material_panel.is_some() && this.close_material_completion(cx) {
+                    return;
+                }
                 if let Some(m) = &mut this.ui.material_panel
                     && m.close_library_list()
                 {

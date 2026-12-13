@@ -149,6 +149,10 @@ impl PartStudioView {
                 let c = self.ui.cell_completion.as_ref()?;
                 let units = self.doc.read(cx).session.doc.settings.units;
                 // With each row's whole text where live reads it: Dynamic suppression's box, a configured cell (cfg45-list-checkbox).
+                if c.key == super::material_panel::MATERIAL_VAR_KEY {
+                    // The Material panel's Variable field (live2 ev1213-material-variable-tab-type-length-variable: "#width 30 mm").
+                    return Some(c.ui_state(Some((&self.scope_variables(None, cx), &units))));
+                }
                 Some(c.ui_state((c.key == super::behaviors::DYN_SUPPRESSION_KEY || c.key.starts_with("cp-")).then_some((&self.display.variables, &units))))
             })
             .or_else(|| self.ui_select_other_state(cx))

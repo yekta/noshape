@@ -943,6 +943,35 @@ fn rows() -> Vec<Row> {
             let picked = cx.update(|cx| view.read(cx).ui.material_panel.as_ref().and_then(|m| m.picked_name()));
             expect(((f32::from(panel.size.width).round(), f32::from(panel.size.height).round()), bottom, picked), ((280., 368.), 0., None), "size, bottom in the graphics, the material picked")
         } },
+        Row { id: "Material / the Variable tab", live: "live2 ev1213-material-variable-tab-no-variables: tabs Library | Custom | Variable, 93 px each; Variable shows one empty field 'Variable' ('#myMaterial'), no selects; ✓ disabled while it is empty: a click leaves the panel open on Variable; Esc closes it, nothing assigned", gap: false, check: |cx| {
+            let (window, view) = block(cx, "dlg-material-variable");
+            cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+                let b = v.display.bodies.first().map(|b| b.id.clone()).unwrap();
+                v.open_material_panel(vec![b], w, cx);
+            }))
+            .unwrap();
+            draw(cx, window);
+            let tab = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("mat-tab-var").ok_or("no Variable tab")?;
+            gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(tab.center(), Modifiers::default());
+            draw(cx, window);
+            let state = cx.update(|cx| view.read(cx).material_ui_state(cx)).ok_or("no panel")?;
+            let ok = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("mat-ok").ok_or("no ✓")?.center();
+            gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(ok, Modifiers::default());
+            draw(cx, window);
+            let after_ok = cx.update(|cx| view.read(cx).material_ui_state(cx)).map(|s| s["tabs"][2]["selected"].clone());
+            keys(cx, window, &["escape"]);
+            let (open, material) = cx.update(|cx| {
+                let v = view.read(cx);
+                let assigned = v.studio(cx).is_some_and(|s| s.part_properties.values().any(|p| p.material.is_some()));
+                (v.ui.material_panel.is_some(), assigned)
+            });
+            let tabs = state["tabs"].as_array().into_iter().flatten().map(|t| (t["label"].as_str().unwrap_or("").to_string(), t["selected"].as_bool() == Some(true))).collect::<Vec<_>>();
+            expect(
+                (f32::from(tab.size.width).round(), tabs, state["fields"].clone(), after_ok, open, material),
+                (93., vec![("Library".into(), false), ("Custom".into(), false), ("Variable".into(), true)], serde_json::json!([{ "label": "Variable", "kind": "input", "value": "", "readonly": false }]), Some(serde_json::json!(true)), false, false),
+                "the tab's width, the tabs, the fields on Variable, still on Variable after ✓, the panel after Esc, a material assigned",
+            )
+        } },
         Row { id: "Material / the search and Esc", live: "the list filters as you type ('steel' left 38 rows: live's read counted the highlighted first row twice), the first highlighted; Esc closes the list only, a second Esc the dialog", gap: false, check: |cx| {
             let (window, view) = block(cx, "dlg-material");
             cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {

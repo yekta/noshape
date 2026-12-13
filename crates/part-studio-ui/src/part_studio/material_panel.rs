@@ -1,11 +1,14 @@
 //! Parts list › Assign material…: Onshape's floating "Material" panel (live
 //! dialogs/assign-material-01…08, dom/dialog-assign-material*.txt): 280 px at
 //! the bottom left of the graphics area, ✓ (enabled once a material is
-//! picked) and ✕; tabs Library | Custom. Library: the library select
+//! picked) and ✕; tabs Library | Custom | Variable. Library: the library select
 //! ("Noshape Material Library" and the document's Material Library tabs)
 //! with "+" (Add material library…), a searchable picker ("- None -",
 //! two-line rows "Name" / "Density: 2.836e-1 lb/in³") and the picked
 //! material's read-only properties. Custom: the same fields, editable.
+//! Variable (live2 ev1213-material-variable-tab-*): one "Variable" field,
+//! "#myMaterial" with the variables' autofill above it, outlined red and ✓
+//! disabled while it names no material variable (a length one doesn't).
 
 use super::PartStudioView;
 use super::material_data::ONSHAPE_MATERIALS;
@@ -15,6 +18,9 @@ use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use noshape_model::reference::BodyId;
+
+/// The Variable field's autofill key (`UiState::cell_completion`).
+pub(super) const MATERIAL_VAR_KEY: &str = "material-variable";
 
 /// lb/in³ → kg/m³.
 const LB_IN3: f64 = 27_679.904_710_191;
@@ -39,6 +45,10 @@ pub struct MaterialPanel {
     /// instead of the parts' own material (live psb 10-20 q, 634).
     pub cp_cell: Option<(BodyId, usize)>,
     custom: bool,
+    /// The Variable tab is shown (then `custom` is false).
+    variable: bool,
+    /// The Variable tab's field.
+    pub(super) var_field: Entity<InputState>,
     /// 0 = Noshape Material Library, then the document's library tabs.
     library: usize,
     picked: Option<Entry>,
@@ -182,6 +192,23 @@ impl PartStudioView {
             .enumerate()
             .map(|(i, _)| cx.new(|cx| InputState::new(window, cx).default_value(if i == 1 { "1" } else { "" })))
             .collect();
+        let var_field = cx.new(|cx| InputState::new(window, cx).placeholder("#myMaterial"));
+        // Live2 ev1213-material-variable-tab-type-length-variable: `#` lists the variables (no "New variable…"), above
+        // the field; Tab closes it, keeping the text.
+        subs.push(cx.subscribe_in(&var_field, window, |this: &mut Self, st, ev: &InputEvent, _, cx| match ev {
+            InputEvent::Change => {
+                let vars = this.scope_variables(None, cx);
+                this.ui.cell_completion = crate::var_complete::VarCompletion::compute(MATERIAL_VAR_KEY, st.read(cx), &vars, None).map(|mut c| {
+                    c.new_variable = None;
+                    c
+                });
+                cx.notify();
+            }
+            InputEvent::Blur => {
+                this.close_material_completion(cx);
+            }
+            _ => {}
+        }));
         for f in &custom_fields {
             subs.push(cx.subscribe(f, |_, _, ev: &InputEvent, cx| {
                 if matches!(ev, InputEvent::Change) {
@@ -194,12 +221,27 @@ impl PartStudioView {
         let shared = materials.first().cloned().flatten().filter(|n| materials.iter().all(|m| m.as_ref() == Some(n)));
         let found = shared.and_then(|n| (0..self.material_sources(cx).len()).find_map(|l| self.material_entries(l, cx).into_iter().find(|e| e.name == n).map(|e| (l, e))));
         let (library, picked) = found.map_or((0, None), |(l, e)| (l, Some(e)));
-        self.ui.material_panel = Some(MaterialPanel { bodies, cp_cell: None, custom: false, library, picked, list_open: false, active: 0, lib_open: false, search, custom_fields, _subs: subs });
+        self.ui.material_panel = Some(MaterialPanel { bodies, cp_cell: None, custom: false, variable: false, var_field, library, picked, list_open: false, active: 0, lib_open: false, search, custom_fields, _subs: subs });
         cx.notify();
+    }
+
+    /// Closes the Variable field's list; whether it was open.
+    pub(super) fn close_material_completion(&mut self, cx: &mut Context<Self>) -> bool {
+        let open = self.ui.cell_completion.as_ref().is_some_and(|c| c.key == MATERIAL_VAR_KEY);
+        if open {
+            self.ui.cell_completion = None;
+            cx.notify();
+        }
+        open
     }
 
     /// ✓: assign the picked (or custom) material to the parts.
     fn apply_material(&mut self, cx: &mut Context<Self>) {
+        // The Variable tab: ✓ stays disabled while its field names no material variable (live2
+        // ev1213-material-variable-tab-no-variables, -type-length-variable: empty, "#width").
+        if self.ui.material_panel.as_ref().is_some_and(|m| m.variable) {
+            return;
+        }
         let Some(m) = self.ui.material_panel.take() else { return };
         let (name, density) = if m.custom {
             let name = m.custom_fields[0].read(cx).value().trim().to_string();
@@ -259,9 +301,11 @@ impl PartStudioView {
     pub(super) fn material_ui_state(&self, cx: &App) -> Option<serde_json::Value> {
         use serde_json::json;
         let m = self.ui.material_panel.as_ref()?;
-        let tabs = json!([{ "label": "Library", "selected": !m.custom }, { "label": "Custom", "selected": m.custom }]);
+        let tabs = json!([{ "label": "Library", "selected": !m.custom && !m.variable }, { "label": "Custom", "selected": m.custom }, { "label": "Variable", "selected": m.variable }]);
         let mut fields = Vec::new();
-        if m.custom {
+        if m.variable {
+            fields.push(json!({ "label": "Variable", "kind": "input", "value": m.var_field.read(cx).value().to_string(), "readonly": false }));
+        } else if m.custom {
             for (i, f) in FIELDS.iter().enumerate() {
                 fields.push(json!({ "label": f, "kind": "input", "value": m.custom_fields[i].read(cx).value().to_string(), "readonly": false }));
             }
@@ -304,17 +348,32 @@ impl PartStudioView {
         let pal = p();
         let libraries: Vec<String> = self.material_sources(cx).into_iter().map(|(_, n)| n).collect();
         let m = self.ui.material_panel.as_ref()?;
-        let (custom, library, list_open, lib_open) = (m.custom, m.library, m.list_open, m.lib_open);
+        let (custom, variable, library, list_open, lib_open) = (m.custom, m.variable, m.library, m.list_open, m.lib_open);
+        let var_field = m.var_field.clone();
+        let var_list = self.ui.cell_completion.as_ref().filter(|c| variable && c.key == MATERIAL_VAR_KEY).map(|c| {
+            let (view, st) = (cx.entity(), var_field.clone());
+            let units = self.doc.read(cx).session.doc.settings.units;
+            c.render_above(&self.scope_variables(None, cx), &units, move |i, window, cx| {
+                view.update(cx, |this, cx| {
+                    if let Some(c) = this.ui.cell_completion.take() {
+                        c.accept(Some(i), &st, window, cx);
+                    }
+                    cx.notify();
+                })
+            })
+        });
         let picked = m.picked.clone();
         let query = m.search.read(cx).value().trim().to_lowercase();
         let search = m.search.clone();
         let custom_fields = m.custom_fields.clone();
-        let can_apply = if custom { !custom_fields[0].read(cx).value().trim().is_empty() } else { picked.is_some() };
+        let can_apply = if variable { false } else if custom { !custom_fields[0].read(cx).value().trim().is_empty() } else { picked.is_some() };
         let label = |t: &str| div().flex_none().whitespace_nowrap().pl(px(5.)).pt(px(7.)).text_size(px(12.)).line_height(px(16.)).text_color(gpui_kit::rgb(0x666666)).child(t.to_string());
         // Live (assign-material-05): the name left, the numbers right-aligned.
         let ro_value = |v: String, right: bool| div().flex_1().h(px(26.)).pt(px(5.)).px(px(3.)).flex().when(right, |d| d.justify_end()).text_size(px(13.33)).text_color(gpui_kit::rgb(0x666666)).border_b_1().border_color(gpui_kit::rgb(0xd7d7d7)).child(v);
-        let tab = |id: &'static str, on: bool, to_custom: bool, cx: &mut Context<Self>| {
-            crate::ui_script::mark(div().id(id), move || format!("tab:{}", if to_custom { "Custom" } else { "Library" }))
+        // 0 Library, 1 Custom, 2 Variable (live: 93 x 32 each).
+        let tab = |id: &'static str, on: bool, which: u8, cx: &mut Context<Self>| {
+            let name = ["Library", "Custom", "Variable"][usize::from(which)];
+            crate::ui_script::mark(div().id(id).debug_selector(move || id.to_string()), move || format!("tab:{name}"))
                 .flex_1()
                 .h(px(32.))
                 .relative()
@@ -325,16 +384,21 @@ impl PartStudioView {
                 .cursor_pointer()
                 .when(on, |d| d.text_color(pal.accent).font_weight(FontWeight::MEDIUM).child(div().absolute().left_0().right_0().bottom_0().h(px(2.)).bg(pal.accent)))
                 .when(!on, |d| d.text_color(pal.text))
-                .child(if to_custom { "Custom" } else { "Library" })
+                .child(name)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(m) = &mut this.ui.material_panel {
-                        m.custom = to_custom;
+                        (m.custom, m.variable) = (which == 1, which == 2);
                     }
                     cx.notify();
                 }))
         };
         let mut body = v_flex();
-        if custom {
+        if variable {
+            // One field, 226 x 26, outlined red while it names no material variable: empty (live2
+            // ev1213-material-variable-tab-no-variables) or a length one (-type-length-variable); Noshape has none.
+            let input = crate::ui_script::mark(div().relative().flex_1().border_1().border_color(pal.error_outline), || "field:Variable".into()).children(var_list);
+            body = body.child(h_flex().pr(px(5.)).child(label("Variable")).child(gpui_kit::base::input::input_frame(input.child(Input::new(&var_field).text_size(px(13.33)).appearance(false)))));
+        } else if custom {
             for (i, f) in FIELDS.iter().enumerate() {
                 // (`{"field": "Name"}`, `{"field": "Density (lb/in³)"}`: live material-custom-name-density.)
                 let input = crate::ui_script::mark(div().flex_1().border_b_1().border_color(gpui_kit::rgb(0xd7d7d7)), move || format!("field:{f}"));
@@ -594,6 +658,7 @@ impl PartStudioView {
                         .child(
                             div()
                                 .id("mat-ok")
+                                .debug_selector(|| "mat-ok".into())
                                 .size(px(28.))
                                 .flex()
                                 .items_center()
@@ -619,7 +684,7 @@ impl PartStudioView {
                                 })),
                         ),
                 )
-                .child(h_flex().border_b_1().border_color(gpui_kit::rgb(0xeeeeee)).child(tab("mat-tab-lib", !custom, false, cx)).child(tab("mat-tab-custom", custom, true, cx)))
+                .child(h_flex().border_b_1().border_color(gpui_kit::rgb(0xeeeeee)).child(tab("mat-tab-lib", !custom && !variable, 0, cx)).child(tab("mat-tab-custom", custom, 1, cx)).child(tab("mat-tab-var", variable, 2, cx)))
                 .child(div().id("mat-body").flex_1().min_h_0().overflow_y_scroll().child(body))
                 // The dialog's help button at the bottom right (live 14 px, 4 px in).
                 .child(div().absolute().right(px(4.)).bottom(px(4.)).size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(11.)).font_weight(FontWeight::BOLD).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0xaaaaaa))))

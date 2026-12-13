@@ -407,6 +407,55 @@ fn create_variable_after_a_bad_value_takes_the_last_valid_one(cx: &mut TestAppCo
     assert_eq!(title, serde_json::json!("Create variable"), "the popup stays");
 }
 
+/// Live2 ev1213-material-variable-tab-type-length-variable (vars): Material › Variable, "#" lists the variables with
+/// their values (no "New variable…"), "wid" leaves "#width", Tab closes the list keeping the text; ✓ does nothing
+/// (a length variable is no material), Esc closes the panel, nothing assigned.
+#[gpui::test]
+fn material_variable_field_lists_the_variables(cx: &mut TestAppContext) {
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "mat-var-list", Some(starts["vars"].clone()));
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        let b = v.display.bodies.first().map(|b| b.id.clone()).unwrap();
+        v.open_material_panel(vec![b], w, cx);
+    }))
+    .unwrap();
+    draw(cx, window);
+    let tab = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("mat-tab-var").expect("the Variable tab").center();
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(tab, gpui_kit::Modifiers::default());
+    draw(cx, window);
+    let field = cx.update(|cx| view.read(cx).ui.material_panel.as_ref().unwrap().var_field.clone());
+    cx.update_window(window, |_, w, cx| field.update(cx, |s, cx| s.focus(w, cx))).unwrap();
+    draw(cx, window);
+    let list = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap()["list"].clone();
+    keys(cx, window, &["#"]);
+    draw(cx, window);
+    let hash = list(cx);
+    keys(cx, window, &["w", "i", "d"]);
+    draw(cx, window);
+    let wid = list(cx);
+    assert_eq!(
+        (hash["rows"].clone(), hash["detail"].clone(), wid["rows"].clone(), wid["detail"].clone()),
+        (serde_json::json!(["#wall_thickness", "#width"]), serde_json::json!(["#wall_thickness 2 mm", "#width 30 mm"]), serde_json::json!(["#width"]), serde_json::json!(["#width 30 mm"])),
+        "the list after # and after #wid"
+    );
+    keys(cx, window, &["t", "h", "tab"]);
+    draw(cx, window);
+    let text = cx.update(|cx| field.read(cx).value().to_string());
+    assert_eq!((list(cx), text.as_str()), (serde_json::Value::Null, "#width"), "Tab: the list closed, the text kept");
+    let ok = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("mat-ok").expect("✓").center();
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(ok, gpui_kit::Modifiers::default());
+    draw(cx, window);
+    let open = cx.update(|cx| view.read(cx).ui.material_panel.is_some());
+    keys(cx, window, &["escape"]);
+    let (closed, assigned) = cx.update(|cx| {
+        let v = view.read(cx);
+        (v.ui.material_panel.is_none(), v.studio(cx).is_some_and(|s| s.part_properties.values().any(|p| p.material.is_some())))
+    });
+    assert_eq!((open, closed, assigned), (true, true, false), "✓ leaves the panel open; Esc closes it; nothing assigned");
+}
+
 /// Live vf465-autocomplete s13: "#w" + Tab takes #wall_thickness as typed text, the caret after it in Depth, and Undo
 /// stays off.
 #[gpui::test]

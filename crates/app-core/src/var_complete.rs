@@ -339,6 +339,12 @@ impl VarCompletion {
         crate::ui::popup_anchor().child(self.list(variables, units, on_pick, Anchor::TopLeft)).into_any_element()
     }
 
+    /// The list above its field, left edges lined up (live2 ev1213-material-variable-tab-type-length-variable: the
+    /// Material panel's Variable field, at the bottom of the window).
+    pub fn render_above(&self, variables: &BTreeMap<String, noshape_units::Quantity>, units: &noshape_units::UnitPrefs, on_pick: impl Fn(usize, &mut Window, &mut App) + 'static) -> AnyElement {
+        div().absolute().left_0().right_0().top_0().h_0().child(self.list(variables, units, on_pick, Anchor::BottomLeft)).into_any_element()
+    }
+
     /// The list under its field, right edges lined up (live ac-menu: a dialog's number field, `dropdown-menu-end`).
     pub fn render_end(&self, variables: &BTreeMap<String, noshape_units::Quantity>, units: &noshape_units::UnitPrefs, on_pick: impl Fn(usize, &mut Window, &mut App) + 'static) -> AnyElement {
         let list = self.list(variables, units, on_pick, Anchor::TopRight);
