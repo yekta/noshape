@@ -191,6 +191,14 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   point are applied as Match tangent" (qa compat 6b5c58ec); live OK with no message (parity live.jsonl). Live honours
   curvature to a point (core/singularities-loft3-1129.json: MATCH_CURVATURE 3480.951 mm2, degree 5x5; MATCH_TANGENT
   3459.512). Real curvature-to-point support, no warning.
+  core 12-13 23:0x (parked): warning gone since a73facf540; ours 3471.03. Against live's surfaces (STEP export vs the
+  probe, ~/tmp/core/l3 scripts): DEFAULT exact, MATCH_TANGENT within 0.08 mm, MATCH_CURVATURE 0.44 mm off. Live's MC face
+  is not a fit like its MT/DEFAULT (cubic, knots 1/8, 1/16) but our formula's own quintic x quintic span with 0.01 strips
+  at every side (G2 to the start face inside the v strip only) and a C1 knot at v 0.25. Tried in a python copy of
+  loft_to_point: quintic smoothstep for guides + profile remainder (must share it) and quintic Hermite for the guide
+  condition: geo max 0.60 -> 0.28 mm, but area 3470-3476 (live 3480.8), under the 0.1% parity bar either way; no rule
+  found for the rest. Also: startMagnitude != 1 on this loft errors ("Could not create loft", falls back to the general
+  guided loft); needs live's MT/MC at magnitude 1.5 to know what the magnitude scales.
 
 ## core 12-10 22:43: cov2's Offset curve euclidean round extend trim fails where live is OK; owner core
 
