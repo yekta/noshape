@@ -11,6 +11,7 @@ use noshape_model::configuration::ConfigValues;
 use noshape_model::params::ParamValue;
 use noshape_model::partstudio::PartStudio;
 use noshape_model::reference::{DatumPlane, FeatureId, Reference};
+use noshape_model::regen::custom_features::{CompiledStudio, CustomFeatureProvider};
 use noshape_model::regen::{RegenOptions, RegenResult, Regenerator};
 use noshape_model::sketch_feature::SketchData;
 use noshape_units::{ExprValue, UnitPrefs};
@@ -27,6 +28,22 @@ fn en(s: &str) -> ParamValue {
 }
 fn b(v: bool) -> ParamValue {
     ParamValue::Bool(v)
+}
+
+/// The regenerations' options, with a fixed Feature Studio provider as the app passes its document's: without one the
+/// whole results' key reads the process's latest compiled document (its File tabs: `DocumentScripts::from_document`),
+/// which other tests of this binary set at any moment, and the state undo goes back to is then looked up under
+/// another key (land queue 12-13, twice: "undo to state 0: 1 features evaluated").
+fn opts(preview_meshes: bool) -> RegenOptions {
+    RegenOptions { preview_meshes, custom_features: Some(std::sync::Arc::new(NoScripts)), ..Default::default() }
+}
+
+#[derive(Debug)]
+struct NoScripts;
+impl CustomFeatureProvider for NoScripts {
+    fn studio(&self, _: &str) -> Option<std::sync::Arc<CompiledStudio>> {
+        None
+    }
 }
 
 fn rect(x0: f64, y0: f64, x1: f64, y1: f64) -> noshape_sketch::Sketch {
@@ -51,7 +68,7 @@ fn add(ps: &mut PartStudio, units: &UnitPrefs, ty: &str, params: &[(&str, ParamV
 
 fn sketch_region(ps: &mut PartStudio, units: &UnitPrefs, sk: noshape_sketch::Sketch) -> Reference {
     let s = add(ps, units, "sketch", &[("sketchPlane", q(vec![Reference::Plane(DatumPlane::Top)])), ("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: sk, ..Default::default() })))]);
-    let r = Regenerator::new().regenerate(ps, &ConfigValues::default(), units, &RegenOptions::default());
+    let r = Regenerator::new().regenerate(ps, &ConfigValues::default(), units, &opts(false));
     let d = r.display.sketches.iter().find(|x| x.feature == s).unwrap();
     Reference::SketchRegion { sketch: s, key: d.regions[0].key.clone() }
 }
@@ -80,11 +97,11 @@ fn change(regen: &mut Regenerator, ps: &PartStudio, what: &str) -> f64 {
     let units = UnitPrefs::default();
     let config = ConfigValues::default();
     let t = Instant::now();
-    let r: RegenResult = regen.regenerate(ps, &config, &units, &RegenOptions { preview_meshes: true, ..Default::default() });
+    let r: RegenResult = regen.regenerate(ps, &config, &units, &opts(true));
     let preview = t.elapsed().as_secs_f64();
     let refine = if r.needs_refine {
         let t = Instant::now();
-        regen.regenerate(ps, &config, &units, &RegenOptions::default());
+        regen.regenerate(ps, &config, &units, &opts(false));
         t.elapsed().as_secs_f64()
     } else {
         0.0
@@ -110,8 +127,8 @@ fn undoing_three_edits_back_evaluates_nothing() {
     let mut regen = Regenerator::new();
     // The app's passes: preview meshes, then refined.
     let mut app = |ps: &PartStudio| {
-        let r = regen.regenerate(ps, &config, &units, &RegenOptions { preview_meshes: true, ..Default::default() });
-        if r.needs_refine { regen.regenerate(ps, &config, &units, &RegenOptions::default()) } else { r }
+        let r = regen.regenerate(ps, &config, &units, &opts(true));
+        if r.needs_refine { regen.regenerate(ps, &config, &units, &opts(false)) } else { r }
     };
     let mut states = vec![ps.clone()];
     let mut shown = vec![app(&ps)];
@@ -141,8 +158,8 @@ fn undoing_three_typed_edits_back_evaluates_nothing() {
     let ex = add(&mut ps, &units, "extrude", &[("entities", q(vec![plate])), ("depth", e("10 mm")), ("operationType", en("NEW"))]);
     let mut regen = Regenerator::new();
     let mut app = |ps: &PartStudio| {
-        let r = regen.regenerate(ps, &config, &units, &RegenOptions { preview_meshes: true, ..Default::default() });
-        if r.needs_refine { regen.regenerate(ps, &config, &units, &RegenOptions::default()) } else { r }
+        let r = regen.regenerate(ps, &config, &units, &opts(true));
+        if r.needs_refine { regen.regenerate(ps, &config, &units, &opts(false)) } else { r }
     };
     let mut states = vec![ps.clone()];
     app(&ps);
@@ -154,6 +171,8 @@ fn undoing_three_typed_edits_back_evaluates_nothing() {
         }
         states.push(next);
     }
+    // Another document's Feature Studios compiled meanwhile, as the other tests of this binary do at any moment.
+    let _ = noshape_model::custom::DocumentScripts::from_document(&noshape_model::Document::new());
     for k in (0..3).rev() {
         let r = app(&states[k]);
         assert!(r.evaluated.is_empty(), "undo to state {k}: {} features evaluated", r.evaluated.len());
@@ -169,7 +188,7 @@ fn undoing_a_delete_reuses_the_deleted_feature() {
     let (ps, lp2) = model(3);
     let (units, config) = (UnitPrefs::default(), ConfigValues::default());
     let mut regen = Regenerator::new();
-    let mut result = |ps: &PartStudio| regen.regenerate(ps, &config, &units, &RegenOptions::default());
+    let mut result = |ps: &PartStudio| regen.regenerate(ps, &config, &units, &opts(false));
     let first = result(&ps);
     assert_eq!(first.evaluated.len(), ps.features.len());
     let mut deleted = ps.clone();
@@ -199,7 +218,7 @@ fn undoing_an_edit_reuses_the_previous_evaluation() {
     let (ps, _) = model(3);
     let (units, config) = (UnitPrefs::default(), ConfigValues::default());
     let mut regen = Regenerator::new();
-    let mut result = |ps: &PartStudio| regen.regenerate(ps, &config, &units, &RegenOptions::default());
+    let mut result = |ps: &PartStudio| regen.regenerate(ps, &config, &units, &opts(false));
     let first = result(&ps);
     let mut edited = ps.clone();
     let plate = edited.features.iter().position(|f| f.type_id == "extrude").unwrap();
@@ -220,8 +239,8 @@ fn undoing_an_edit_reuses_the_previous_evaluation() {
 fn planar_bodies_need_no_refine_pass() {
     let (ps, _) = model(3);
     let (units, config) = (UnitPrefs::default(), ConfigValues::default());
-    let preview = Regenerator::new().regenerate(&ps, &config, &units, &RegenOptions { preview_meshes: true, ..Default::default() });
-    let fine = Regenerator::new().regenerate(&ps, &config, &units, &RegenOptions::default());
+    let preview = Regenerator::new().regenerate(&ps, &config, &units, &opts(true));
+    let fine = Regenerator::new().regenerate(&ps, &config, &units, &opts(false));
     assert!(!preview.needs_refine);
     let (p, f) = (&preview.display.bodies[0].mesh, &fine.display.bodies[0].mesh);
     assert_eq!((p.positions.len(), p.indices.len()), (f.positions.len(), f.indices.len()));
@@ -235,7 +254,7 @@ fn fins_open_and_undo_cost_about_one_regeneration() {
     let (ps, lp2) = model(n);
     let units = UnitPrefs::default();
     let t = Instant::now();
-    Regenerator::new().regenerate(&ps, &ConfigValues::default(), &units, &RegenOptions::default());
+    Regenerator::new().regenerate(&ps, &ConfigValues::default(), &units, &opts(false));
     let one = t.elapsed().as_secs_f64();
     eprintln!("×{n}: one regeneration (cold, final meshes) {one:.2} s");
     let mut regen = Regenerator::new();
