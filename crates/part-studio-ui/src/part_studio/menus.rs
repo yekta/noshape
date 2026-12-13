@@ -84,7 +84,10 @@ impl PartStudioView {
         let sketch_swatch = creator.map(|id| self.sketch_swatch(id, cx));
         let source_sketch = creator.and_then(|id| studio.and_then(|s| s.feature(id).and_then(|f| noshape_model::interaction::source_sketch(&s.features, f)).and_then(|sid| s.feature(sid).map(|g| (sid, g.name.clone())))));
         let edit_sketches = creator.and_then(|id| studio.and_then(|s| s.feature(id).map(|f| super::edit_sketches(&s.features, f)))).unwrap_or_default();
-        let has_selection = !self.selection.is_empty() || !self.selected_features.is_empty();
+        // In a feature dialog the active field's picks count (live ev1213-bool-union-cylinder-mod-click-picked-part2 s67,
+        // ev1213-extrude-region-picked-mod-click-it s31: Clear selection; fillet-edge-menu-confirm, nothing picked: none).
+        let dialog_picks = self.edit.as_ref().is_some_and(|e| !e.dialog.read(cx).active_refs().is_empty());
+        let has_selection = !self.selection.is_empty() || !self.selected_features.is_empty() || dialog_picks;
         let target_selected = target_ref.as_ref().is_some_and(|r| self.selection.contains(r));
         let isolate = self.ui.isolate.as_ref().map(|i| i.mode);
         let parts_hidden = self.display.bodies.iter().any(|b| b.hidden);
@@ -361,12 +364,7 @@ impl PartStudioView {
                         .item(icon_item("Section view…", "menu-section-view", Box::new(move |this, w, cx| this.section_through(rs.clone(), w, cx))))
                         .separator();
                     if has_selection {
-                        m = m.item(item("Clear selection", Box::new(|this, _, cx| {
-                            this.selection.clear();
-                            this.selected_features.clear();
-                            this.refresh_scene(false, cx);
-                            cx.notify();
-                        })));
+                        m = m.item(item("Clear selection", Box::new(|this, _, cx| this.clear_selection_from_menu(cx))));
                     }
                     m = select_menu(m, &r, PickKind::Plane, window, cx).separator().item(zoom_fit()).item(zoom_sel(&r)).item(normal_to(&r));
                 }
@@ -585,12 +583,7 @@ impl PartStudioView {
                         .item(item("Export…", parts(|this, b, w, cx| this.open_export_dialog(b, w, cx))))
                         .separator();
                     if has_selection {
-                        m = m.item(item("Clear selection", Box::new(|this, _, cx| {
-                            this.selection.clear();
-                            this.selected_features.clear();
-                            this.refresh_scene(false, cx);
-                            cx.notify();
-                        })));
+                        m = m.item(item("Clear selection", Box::new(|this, _, cx| this.clear_selection_from_menu(cx))));
                     }
                     m = select_menu(m, &r, k, window, cx).separator().item(zoom_fit());
                     if k != PickKind::Vertex {
@@ -772,12 +765,7 @@ impl PartStudioView {
                     }
                     m = m.separator();
                     if has_selection {
-                        m = m.item(item("Clear selection", Box::new(|this, _, cx| {
-                            this.selection.clear();
-                            this.selected_features.clear();
-                            this.refresh_scene(false, cx);
-                            cx.notify();
-                        })));
+                        m = m.item(item("Clear selection", Box::new(|this, _, cx| this.clear_selection_from_menu(cx))));
                     }
                     m = select_menu(m, &r, k, window, cx).separator().item(zoom_fit());
                     // Live "ui (10-24 c)": a vertex has no Zoom to selection.
@@ -893,12 +881,7 @@ impl PartStudioView {
                         });
                     }
                     if has_selection {
-                        m = m.separator().item(item("Clear selection", Box::new(|this, _, cx| {
-                            this.selection.clear();
-                            this.selected_features.clear();
-                            this.refresh_scene(false, cx);
-                            cx.notify();
-                        })));
+                        m = m.separator().item(item("Clear selection", Box::new(|this, _, cx| this.clear_selection_from_menu(cx))));
                     }
                     m = m.separator().item(zoom_fit()).item(item("Isometric", Box::new(|this, _, cx| this.view(StandardView::Isometric, cx))));
                 }
@@ -2648,6 +2631,23 @@ impl PartStudioView {
                 .child(h_flex().h(px(22.)).px(px(4.)).justify_end().border_t_1().border_color(pal.border).bg(gpui_kit::rgb(0xeeeeee)).child(help())),
             self.ui.panels.get("ps-measure"),
         )]
+    }
+
+    /// The menus' Clear selection: the graphics selection, and in a feature dialog the active field's picks too (as
+    /// its chip's Clear all).
+    pub(super) fn clear_selection_from_menu(&mut self, cx: &mut Context<Self>) {
+        self.selection.clear();
+        self.selected_features.clear();
+        if let Some(d) = self.edit.as_ref().map(|e| e.dialog.clone()) {
+            d.update(cx, |d, cx| {
+                if let Some(path) = d.active_field().map(str::to_string).filter(|p| matches!(d.get_value(p), Some(noshape_model::params::ParamValue::Query(q)) if !q.is_empty())) {
+                    d.set_value(&path, noshape_model::params::ParamValue::Query(Vec::new()), cx);
+                    cx.emit(crate::feature_dialog::DialogEvent::HoverRef(None));
+                }
+            });
+        }
+        self.refresh_scene(false, cx);
+        cx.notify();
     }
 }
 

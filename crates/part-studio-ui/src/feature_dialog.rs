@@ -731,7 +731,7 @@ impl FeatureDialog {
         }
     }
 
-    fn get_value(&self, path: &str) -> Option<&ParamValue> {
+    pub(crate) fn get_value(&self, path: &str) -> Option<&ParamValue> {
         let parts: Vec<&str> = path.split('.').collect();
         match parts.as_slice() {
             [id] => self.feature.params.get(id),

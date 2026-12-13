@@ -377,6 +377,35 @@ fn the_empty_space_menu_leads_with_the_active_mode(cx: &mut TestAppContext) {
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
 
+/// Live ev1213-extrude-region-picked-mod-click-it s31, ev1213-bool-union-cylinder-mod-click-picked-part2 s67: in a
+/// feature dialog the active field's picks are a selection: the menu offers Clear selection (live fillet-edge-menu-confirm,
+/// nothing picked: none), and it empties the field.
+#[gpui::test]
+fn a_dialogs_picks_offer_clear_selection(cx: &mut TestAppContext) {
+    let (window, view, top, _) = block_part(cx, "audit-dialog-clear-selection");
+    cx.update(|cx| view.update(cx, |v, _| v.selection.clear()));
+    keys(cx, window, &["shift-e"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_some());
+    let d = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+    let menu = |cx: &mut TestAppContext| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_context_menu(None, gpui_kit::point(px(600.), px(400.)), w, cx))).unwrap();
+        draw(cx, window);
+        let has = cx.update(|cx| view.read(cx).context_menu.as_ref().is_some_and(|(_, m, _)| m.read(cx).labels().iter().any(|l| l == "Clear selection")));
+        if cx.update(|cx| crate::os_menu::is_open(cx)) {
+            keys(cx, window, &["escape"]);
+        }
+        has
+    };
+    let before = menu(cx);
+    cx.update(|cx| d.update(cx, |d, cx| { d.add_pick(top.clone(), cx); }));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let picked = menu(cx);
+    let still_open = cx.update(|cx| view.read(cx).edit.is_some());
+    cx.update(|cx| view.update(cx, |v, cx| v.clear_selection_from_menu(cx)));
+    let left = cx.update(|cx| d.read(cx).active_refs().len());
+    assert_eq!((before, picked, still_open, left), (false, true, true, 0), "(Clear selection with nothing picked, with the face picked, dialog open after the menu, picks left after it)");
+}
+
 /// Live 10-26 (psui loft entries): a Loft profile's › opens the item under its row and makes its own field the active
 /// one; a second item opens too (more than one stays open); its ⌄ closes it again.
 #[gpui::test]
