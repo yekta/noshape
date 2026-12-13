@@ -292,3 +292,7 @@ each: date, ruling, reason. Newest at the bottom of its section. A ruling here w
   they do (P3, user-visible faces).
 - 12-13 (lead, 03:0x) Replay overflow: when vibex9's slot queue is 2 or more deep, ui-parity replays may run on vibe2
   through its ~/bin/slot (at most 3 apps, ~/tmp/<agent>), after gates; staged binaries removed after use.
+- 12-13 (lead, 07:0x) Live shortcomings kept out of ours (parity, not shortcomings; live2 diag ev1212-diag-*.json):
+  live draws no center-point circle on Top in the iso view at 0.275 mm/px (draws after normal-to), and keeps a
+  zero-height rectangle when both corners snap onto one edge (Revolve then errors). Ours draws the circle, and ignores a
+  rectangle's second click with zero width or height. Those seed steps are marked known live shortcomings, not scored.
