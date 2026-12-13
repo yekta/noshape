@@ -2115,9 +2115,12 @@ impl PartStudioView {
             return None;
         }
         // Only a body of a kind the field takes (Split's "Entity to split with": sheets, not a solid's edge). A face the
-        // preview took away is the model before it's (live ms463-extrude-remove-scope s33: the Remove cuts Part 2 away).
-        let b = self.body_of(r).or_else(|| noshape_ops::studio::body_of(self.ui.preview_before.as_deref()?, r))?;
-        let kind = self.context.as_ref().and_then(|c| c.body(&b)).map(|b| b.kind);
+        // preview took away is the model before it's (live ms463-extrude-remove-scope s33: the Remove cuts Part 2 away), and
+        // so is one the preview merged into another part (live ev1213-bool-union-cylinder-shift-click-picked-part2 s66:
+        // the cylinder's top in Union's preview of Part 1 and Part 2 toggles Part 2).
+        let before = self.edit.as_ref().and(self.ui.preview_before.as_deref()).and_then(|d| noshape_ops::studio::body_of(d, r));
+        let b = before.or_else(|| self.body_of(r)).or_else(|| noshape_ops::studio::body_of(self.ui.preview_before.as_deref()?, r))?;
+        let kind = self.context.as_ref().and_then(|c| c.body(&b)).or_else(|| self.ui.before_context.as_ref()?.body(&b)).map(|b| b.kind);
         // A part's vertex on the Origin gives no part: the Origin is hit there (live ut460-vertex s33: Part 1's corner at
         // the Origin clicked in Merge scope adds nothing; hs363: a corner elsewhere gives Transform its part).
         if matches!(r, Reference::Vertex(_)) && kind != Some(noshape_model::display::BodyKind::Wire) && self.vertex_position(r).is_some_and(|p| p.length() < 1e-9) {

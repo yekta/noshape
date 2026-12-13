@@ -4088,3 +4088,60 @@ fn an_isolate_checkbox_clicked_has_the_keyboard(cx: &mut TestAppContext) {
         wait_until(cx, window, |cx| view.read(cx).ui.isolate.is_none());
     }
 }
+
+/// Live ev1213-bool-union-cylinder-shift-click-picked-part2 s66, s71: with Part 1 and Part 2 in Union's Tools, a
+/// (Shift-)click on the cylinder's top, a face of the merged preview, toggles Part 2 (the model before the Boolean's
+/// part there), not Part 1 whose id the preview's union carries.
+#[gpui::test]
+fn a_click_on_a_merged_preview_face_toggles_its_own_part(cx: &mut TestAppContext) {
+    let doc = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0.0, 0.0], [40.0, 30.0]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "10 mm", "operationType": "NEW" } },
+        { "type": "newSketch", "name": "Sketch 2", "plane": "Top", "shapes": [{ "circle": [[20.0, 15.0], [25.0, 15.0]] }] },
+        { "type": "extrude", "name": "Extrude 2", "params": { "entities": ["Sketch 2 region 0"], "endBound": "BLIND", "depth": "20 mm", "operationType": "NEW" } },
+    ] });
+    let (window, view) = part_studio_from(cx, "dlg-union-merged-face", Some(doc));
+    wait_until(cx, window, |cx| view.read(cx).display.bodies.len() == 2 && !view.read(cx).ui_busy());
+    // The parts, and the cylinder's flat top (its highest flat face).
+    let (parts, top) = cx.update(|cx| {
+        let v = view.read(cx);
+        let parts: Vec<Reference> = v.display.bodies.iter().map(|b| Reference::Body(b.id.clone())).collect();
+        let b = &v.display.bodies[1];
+        let top = b
+            .face_refs
+            .iter()
+            .enumerate()
+            .filter_map(|(i, r)| {
+                let &(first, count) = b.mesh.face_ranges.get(i)?;
+                let z: Vec<f32> = b.mesh.indices[first as usize..(first + count) as usize].iter().map(|&k| b.mesh.positions[k as usize][2]).collect();
+                let (lo, hi) = z.iter().fold((f32::MAX, f32::MIN), |(a, c), x| (a.min(*x), c.max(*x)));
+                ((hi - lo).abs() < 1e-7).then(|| (r.clone(), lo))
+            })
+            .max_by(|a, b| a.1.total_cmp(&b.1))
+            .expect("the cylinder's top")
+            .0;
+        (parts, top)
+    });
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("booleanBodies", w, cx))).unwrap();
+    wait_until(cx, window, |cx| view.read(cx).edit.is_some() && !view.read(cx).ui_busy());
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().unwrap().dialog.clone());
+    for p in &parts {
+        cx.update(|cx| dialog.update(cx, |d, cx| { d.add_pick(p.clone(), cx); }));
+    }
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).ui.preview_before.is_some() && view.read(cx).display.bodies.len() == 1);
+    draw(cx, window);
+    let shift = Modifiers { shift: true, ..Default::default() };
+    let mut got = Vec::new();
+    for _ in 0..2 {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+            let pick = v.built.as_ref().and_then(|b| b.picks.ids_for(&top).first().copied());
+            let vp = v.viewport.clone();
+            v.on_viewport_event(&vp, &ViewportEvent::Click { pick, position: glam::DVec2::new(500., 300.), modifiers: shift }, w, cx);
+        }))
+        .unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        draw(cx, window);
+        got.push(cx.update(|cx| dialog.read(cx).feature.params.query("tools").iter().map(|r| parts.iter().position(|p| p == r)).collect::<Vec<_>>()));
+    }
+    assert_eq!(got, vec![vec![Some(0)], vec![Some(0), Some(1)]], "Tools (as Part 1 = 0, Part 2 = 1) after each Shift-click on the cylinder's top");
+}
