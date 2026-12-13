@@ -1,8 +1,15 @@
 {
  "name": "ev1212-chamfer-rect-pocket-rim-undo-redo",
- "about": "Setup (account-sticky Chamfer values reset): Chamfer, Measurement Offset, Chamfer type Two distances, the top front edge (20,0,10), Distance 1 and Distance 2 5, Chamfer type Equal distance, Distance 5, \u2713, undo. Then: Sketch on the top face, corner rectangle (10,5)-(30,25), \u2713; Extrude, Solid, Remove, the rectangle region, Depth 3, \u2713; Chamfer, the pocket's front rim edge (20,5,10), Distance 1, \u2713; undo, redo. Live: after the setup and the 3 mm pocket, Chamfer opens at Distance 5 mm; the pocket's straight front rim gives Entities to chamfer=1; Distance 1; \u2713 adds Chamfer 1; redo is pixel-equal to the done view.",
+ "about": "Setup (account-sticky Chamfer values reset): Chamfer, Measurement Offset, Chamfer type Two distances, the top front edge (20,0,10), Distance 1 and Distance 2 5, Chamfer type Equal distance, Distance 5, \u2713, undo. Then: Sketch on the top face, corner rectangle (10,5)-(30,25), \u2713; Extrude, Solid, Remove, the rectangle region, Depth 3, \u2713; Chamfer, the pocket's front rim edge (20,5,10), Distance 1, \u2713; undo, redo. Live: after the setup and the 3 mm pocket, Chamfer opens at Distance 5 mm; the pocket's straight front rim gives Entities to chamfer=1; Distance 1; \u2713 adds Chamfer 1; redo is pixel-equal to the done view. Pinned (live's step 1): the account's remembered Chamfer distance 2 mm.",
  "area": "psui",
  "start": "block",
+ "remembered": {
+  "chamfer": {
+   "length:Millimeter": {
+    "width": "2 mm"
+   }
+  }
+ },
  "steps": [
   {
    "do": "click",
