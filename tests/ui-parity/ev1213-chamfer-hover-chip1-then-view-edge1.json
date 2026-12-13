@@ -1,0 +1,151 @@
+{
+ "name": "ev1213-chamfer-hover-chip1-then-view-edge1",
+ "about": "block: Chamfer, pick the front top edge (20,0,10) and the right top edge (40,15,10); pointer away; hover chip 1 (the right edge), then hover the right top edge itself in the view, then the unpicked back top edge (20,30,10); Escape. Live: Chamfer with the front top and right top edges picked (two 'Edge of Extrude 1' chips, selection 2). Hovering chip 1 changes 3022 px; hovering the picked right top edge itself in the view changes nothing (0 px vs the picked picture); hovering the unpicked back top edge (20,30,10) changes 557 px (bbox x 1137-1263, y 438-478). Escape closes, selection 0.",
+ "area": "psui",
+ "start": "block",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Chamfer"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     40,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 1000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "picked"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "chip": 1,
+    "field": "Entities to chamfer"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "hv-chip1"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     40,
+     15,
+     10
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "hv-edge1"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     20,
+     30,
+     10
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "hv-back"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "closed"
+  }
+ ]
+}
