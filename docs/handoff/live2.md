@@ -6,11 +6,17 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
 
 ## FACE-SKETCH RECORDER ARTEFACTS: all 34 tilted face-sketch seeds retaken and landed 12-12 (uip/run.mjs SKZ fix); none left.
 
-## NOW (19:1x UTC 12-13) lists/gens in /root/live2-scratch/l24
-- Running: L2 ec (c38/genl2ec.py: line end 1.5/2.5 mm outside a rim, 1.5 mm off a line interior), L4 c102
-  (c102/gen102.py: Union chip 0 x then re-click Part 1, chip 1 click + Delete, Intersect chip hovers). Analyse, put,
-  commit, re-queue; sketch to skasm, dialog/selection to psui (agent_status first).
-  Done through L2 eb / c101 (all committed; last QUEUED a059d07b). c93/c94 dropped (setup merged, see LESSON).
+## NOW (20:4x UTC 12-13) lists/gens in /root/live2-scratch/l24
+- Nothing running. Done through L2 eh / L4 c105 (all committed; last QUEUED 4b625ef5). Next: new L2 (c38/genl2ei.py)
+  and L4 (c106) batches in the focus order (sketch interaction, Boolean/Extrude dialogs, hover/select combined).
+  Analyse, put, commit, re-queue; sketch to skasm, dialog/selection to psui (agent_status first; >200k -> via lead).
+  Requests done 12-13: psui cm375-edge-face-sel retake (one-part block menu really lacks Delete Part/material/Add
+  comment rows; Curve/surface analysis now present); psui Material Variable tab (c105: #myMaterial field, '#'
+  autocomplete drop-up, length var stays invalid; js probes c105/*.js); skasm PARALLEL reach (ee/eg/eh: 250 px ref
+  1.5 yes 2.15 no; 76 px 5 yes 7 no; 40 px none even 2.7; a start near the hovered middle's x is pulled VERTICAL and
+  PARALLEL never joins it) and snap splits (ef: centre reach ~2 left/up/down vs 1.9 right none; HORIZONTAL only to
+  the LAST line's end; 45 deg line 1 mm off tangency no TANGENT).
+  Ctrl-click (mod) in Boolean/Extrude opens the dialog's view menu; shift-click toggles like a click.
   Snap reach so far (no hover): centre 1.5 yes / 2 no; midpoint 2 yes / 2.6 no; line end 2 yes / 3 HORIZONTAL only.
   L4 two-part setup: c97/gen97.py lines 1-49 (P2N = cylinder r5 on Part 1's top as a SEPARATE Part 2, region first,
   then New; B=P2N+BOOL, BA about text, CT/CS Part 2 top/side, END). L4 analysis: ~/tmp/live/an4c.py <n> (dialog
@@ -18,16 +24,10 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   Gens: L2 = head -46 c38/genl2ca.py + seeds (SKT LINE CIR RECT ARC CHAIN TWOL SP K W S ESC() SUR DIM DRG BOX; hover
   {"do":"hover","on":{"sketch_point":[x,y]},"ms":800}); L4 = first 43 lines of c85/gen85.py (OPEN SOLID P NUM OK TAB
   PART BOOL F FIL CHA GEO SKF HOLE/HOLE_AB ps,pa=flush pin, H hover+shot, HE pointer away, TOP PT BT) + CP chip helper.
-  Analysis: ~/tmp/live/an2s.py <n>; L4: a short script over rt/out/<n>.json shot steps (dialog fields/items, selection
-  count, focus) + PIL diff vs the 'picked' shot (see c86-c89 live.json for the wording).
 - uip/run.mjs 12-13: {"chip":i,"field":F} now hovers/clicks chip i's own row (was: the field centre = chip 0 picture,
   so c86 "chip 1" hovers were chip 0; seeds fixed to say so); {"button":"x","field":F,"index":i} = chip i's x.
 - LESSON (measured c95): picking a region on a part face AFTER New switches Extrude to Add by itself; pick the
   REGION first, then New. A preselected sketch + New + Symmetric overlapping the part also became Add (c93).
-- OLD LESSON: in Extrude pick the sketch REGION first, then the New/Remove tab. A region clicked inside a face's hole edge
-  is bounded by that edge.
-- skasm and psui told everything through dz / c99 (18:4x).
-- Dimension placement: click the line at (15,5), place at (15,12). Circle: click rim (25,15), place (30,22).
 - Live facts 12-13 (landed/queued): line from a circle rim made tangent; rim on a line/end -> TANGENT; rect side middle
   -> MIDPOINT+PERPENDICULAR; near origin/X axis snaps; point H/V alignment only at the SAME pixel; Escape once turns
   Line off; toolbar Line = off; dragged stroke keeps it on. Chains: no alignment to an EARLIER (non-previous) point;
