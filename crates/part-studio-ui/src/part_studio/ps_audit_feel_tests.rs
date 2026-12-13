@@ -1454,3 +1454,36 @@ fn an_empty_click_keeps_a_vertex_or_a_midpoint(cx: &mut TestAppContext) {
     let want = [vec![vec![vertex]; 2], vec![vec![midpoint]; 2], vec![vec![]; 2], vec![vec![]; 2], vec![vec![]; 2]];
     assert_eq!(got, want, "the selection after each of two empty clicks");
 }
+
+/// Live2 639ffcbf (ev1213-*-rclick-*-section-view-name): with a face of the block selected, an edge's Section view…
+/// cuts through that face: the top face selected gives "Section plane 1 (Top)", the front face "(Front)", and the
+/// viewport selection is used up.
+#[gpui::test]
+fn an_edges_section_view_cuts_through_the_selected_face(cx: &mut TestAppContext) {
+    let block = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "depth": "10 mm" } }
+    ] });
+    let mut got = Vec::new();
+    for (n, normal) in [("Top", glam::DVec3::Z), ("Front", -glam::DVec3::Y)] {
+        let (window, view) = part_studio_from(cx, &format!("audit-edge-section-{n}"), Some(block.clone()));
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+        draw(cx, window);
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+            let b = v.display.bodies.first().expect("the block");
+            let face = b.face_refs.iter().find(|r| v.frame_of_ref(r).is_some_and(|f| f.normal.dot(normal) > 0.999)).expect("the face").clone();
+            let (edge, _) = b.edge_refs.iter().zip(&b.mesh.edges).find(|(_, pl)| pl.iter().all(|q| q[1].abs() < 1e-6 && (q[2] - 0.01).abs() < 1e-6)).expect("the front top edge");
+            let pick = v.built.as_ref().and_then(|p| p.picks.ids_for(edge).first().copied()).expect("the edge's pick");
+            let at = v.viewport.read(cx).project(glam::DVec3::new(0.01, 0.0, 0.01)).expect("on screen");
+            let position = v.viewport.read(cx).origin() + gpui_kit::point(px(at.x as f32), px(at.y as f32));
+            v.selection = vec![face];
+            let vp = v.viewport.clone();
+            v.on_viewport_event(&vp, &ViewportEvent::ContextMenu { pick: Some(pick), position }, w, cx);
+        }))
+        .unwrap();
+        assert!(click_on(cx, window, "menu:Section view…"), "{n}: no Section view… row");
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        got.push(cx.update(|cx| (view.read(cx).section_chips(), view.read(cx).selection.len())));
+    }
+    assert_eq!(got, [(vec![(1, "Top".to_string())], 0), (vec![(1, "Front".to_string())], 0)], "(the section planes, the selection left)");
+}

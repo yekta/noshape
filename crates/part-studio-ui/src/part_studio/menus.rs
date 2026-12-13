@@ -724,8 +724,16 @@ impl PartStudioView {
                         } else if sectioned {
                             let rs = r.clone();
                             m = m.item(icon_item("Section view…", "menu-section-view", Box::new(move |this, w, cx| {
+                                // An edge or vertex right-clicked with a planar face selected: that face's plane (live2
+                                // ev1213 rclick section-view-name: the top face selected, the front top edge's menu gives
+                                // "Section plane 1 (Top)", the front face selected "(Front)"; the selection is used up).
+                                let selected_face = this.selection.iter().rev().find(|s| matches!(s, Reference::Face(_)) && this.frame_of_ref(s).is_some()).cloned();
                                 if this.frame_of_ref(&rs).is_some() || this.axial_section_face(&rs, cx) {
                                     this.section_through(rs.clone(), w, cx);
+                                } else if let Some(face) = selected_face.filter(|_| !matches!(rs, Reference::Face(_))) {
+                                    this.section_through(face, w, cx);
+                                    this.selection.clear();
+                                    this.refresh_scene(false, cx);
                                 } else {
                                     this.section_part(&b4, w, cx);
                                 }
