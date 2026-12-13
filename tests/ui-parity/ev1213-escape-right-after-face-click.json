@@ -1,0 +1,68 @@
+{
+ "name": "ev1213-escape-right-after-face-click",
+ "about": "block (40 x 30 x 10, Part 1, feature Extrude 1): click the top face, Escape at once (cursor still on the face); click empty; Escape. Live: clicking the top face selects it (selection 1). Escape at once, with the cursor still on the face, changes nothing (0 px, selection stays 1): in a Part Studio, Escape does not clear the selection. A click on empty clears it (selection 0), and Escape then changes nothing.",
+ "area": "psui",
+ "start": "block",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "top"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "empty-click"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "esc2"
+  }
+ ]
+}
