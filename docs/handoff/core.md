@@ -1,33 +1,28 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-12 23:50) MACS OFF (ymini, ymini2: no rb.sh, no ssh) until 04:45 UTC (user ruling via lead): builds + crate
-tests NOSHAPE_RB_HOST=vibe2 (vibex9 if vibe2 free -g < 15). Impeller Linux only till then; the ymini imp2 run was stopped.
-NEXT: (1) KH F3 QUEUED e5f8a926 (knurls PASS, ~/core-scratch/kn-kh3.out). After it lands: rm -rf
-vibex9 ~/agents/core-kh3 and ~/tmp/core/tools-{M1,L1,L2,L3}; remove worktree core-kh3. (2) EV1212 revert QUEUED 31275d21
-(core-ev12); qa scores qa-v-chbf once green. (3) EV1211 QUEUED ffb7fad2 (core-pat 884a10281d + 3c7a172f60 replay tool
-NOSHAPE_REPLAY_OUT): the touching-side rule's "inside" now counts points on the seed's foot (qa's boss 10 mm right, 6 mm copy
-overlaps it). Tell qa (rerun ev1211-linear-pattern-feature-undo-redo + circular-pattern-feature-boss-reapply-ok) once landed.
-(4) 3558 (core-3558, old base 91bd4c47c0, g++-13 CLEAN): after e5f8a926 lands rebase, bool's gate (systemd unit, sha), land;
-then remove core-tools. (5) IMPELLER (lead 23:2x: dump the op between split-30 and unify-31; a Boolean -> hand the dump to
-bool, then back to (6)): fillet-27/28 fail on BOTH platforms, fillet-26 ok on both (volume 7.106193699e-5 mac vs ...631e-5
-linux). core-pat UNCOMMITTED: Boolean dump hook (kernel boolean() -> ffi dump_op_named "boolean", params op/args/tools/fuzzy/
-unify; crash_inputs replay arm "boolean"). Running (bg, may need a rerun after compaction): .cli.sh release CLI + dump-run on vibex9 ~/tmp/core/imp2 (log
-core-scratch/imp2-lin.log, CLI-DONE marker; topo per op in <w>/topo.txt). Mac half (ymini imp2) after 04:45. Compare the
-first boolean whose input/output differs; send bool both dumps + replay line (crash_inputs::replay_one, NOSHAPE_REPLAY_OUT).
-Land the hook as a tool commit (T1 kernel on ymini first). (6) MAC-FILLET-HANG (live builds Fillet 2: R5, 38418.2401 mm³ 14/33/20,
-live2 capture shell-sliver-1211/fillet-r5-1212.json). Facts: Fillet 1 faces exact; the SHELL after it (dump shell-2) leaves 4
-arcs as rational deg-6 B-splines (exact circles, CurveToAnaCurve gap 1e-17) + 1 deg-8 curve. Chain edges (kernel test data
-fillet-hang-fillet-2, index: 0 0.1 mm (0,40,0.05); 1 x=0 arc; 2 0.2 mm (0,20,20); 3 40.1 line y=0; 4 top arc (B-spline); 5/6
-lines y=20.1 = SMOOTH edges (top plane tangent to the R19.9 cylinder)). Live 14 F = 9 + 5: smooth 5/6 add no face. Ours
-alone: 0,2,3,4 valid; 1,5,6 "fillet failed"; [3,4] together invalid (first build: tol 9.6 mm edges near (19.9,0,20) and
-(0,20,20), self-intersecting wires). Experiments (core-ev12 TMPDBG, NOSHAPE_TRY_ANA in op_fillet_unbudgeted; zz_ana_probe in
-crash_inputs; .zz.sh): analytic_blend_edges swap -> wires self-intersect; 3D-curve-only swap -> Geom_TrimmedCurve out of
-range (fix the swap: check each converted edge, maybe ConvertToAnalytical returns a trimmed curve). Next: get [3,4] valid
-with exact arcs; else why OCCT fails a line+arc tangent chain here; drop smooth edges from the set (as live). Remove TMPDBG +
-zz_ana_probe before committing; keep crash_inputs test (tighten to Ok + valid 14 F) + features_b feat19 test; gate on the
-190-doc regen (.t8.sh, macdiff vs qa compat/mac/<green>-mac.jsonl); g++-13 on vibex9. Fail-change stays uncommitted.
-(7) CI: main mac/win red on bool's e2e shell test, fix a60da6de30 landed 21:36 (lead knows).
-Routing: crate tests/T1/clippy/non-gate builds ymini; vibe2 gates/land queue; vibex9 replays + g++-13 (3 dirs there: core-3558,
-core-kh3, core-pat). Worktrees: core-kh3, core-3558, core-ev12, core-pat, core-hd2 (docs), core-tools.
+RESUME HERE (12-13 03:50 UTC) MACS OFF (ymini, ymini2: no rb.sh, no ssh) until 04:45 UTC (user ruling via lead): builds + crate
+tests NOSHAPE_RB_HOST=vibe2 (vibex9 if vibe2 free -g < 15). LANDED since last: EV1211 2f60c28f24, REPLAY_OUT 705a340192, EV1212
+revert fac1655fe2, kh F3 (core-kh3 + its vibex9 dirs removed); qa told (reruns armed qa-v-chbf2, qa-v-patovl3).
+NEXT: (1) MAC-FILLET-HANG FIX a2b6ed3b95 (core-ev12, on main 8136261992): edge_on_curve (boolean.cpp) took its sense from the
+old curve's START tangent, degenerate on the Shell's rational deg-6 quarter circles -> rebuilt the long way (wires
+self-intersecting); now compared mid-arc. op_fillet: checked fillets first run on the part with B-spline edges between
+planes/cylinders that are circles within 1e-9 m rebuilt exact (with_exact_arcs, index-preserving), fallback as is. Fillet 2 =
+valid 14 F 38418.1757 mm3 (live 14 F 38418.2401). Test crash_inputs a_fillet_along_a_shells_spline_quarter_circles_builds_on_
+exact_ones_as_live. DONE: kernel 706 pass; g++-13 clean (vibex9); 190-doc regen base vs fix on vibex9 (core-scratch/g190/
+{base,fh}.jsonl): ONE diff = cli-fillet-hang 18F/19149 -> 14F/38418. LEAD RULING: bool's gate before landing. RUNNING:
+unit core-gate-fh (waits bool-gate-pool, then bool-scratch/gate-v2.sh core-ev12 <sha> core-fh -> /root/bool-scratch/
+gate-core-fh.out). After a PASS: knurls (core-scratch/bin/kn-kh3.sh pattern, gate target agents/core-ev12-gate), then
+touch -c + land.sh from core-ev12. Uncommitted in core-ev12 (keep out): the fail-change (/root/core-scratch/failchange.patch,
+HELD) and features_b feat19 test. (2) 3558 rebased 6e43be1c65 (core-3558): unit core-gate-3558 waits for core-gate-fh, then
+gate-v2 core-3558 -> gate-core-3558.out; PASS -> land, remove core-tools. (3) EV1212-UNION-EDGE-OWNER (qa P2) committed
+core-ueo (union records edge_owners in Context; labeler reads them; test features_a a_unions_new_edges_are_the_booleans):
+clippy clean, features_a 175 / model-core 156 / part-studio-ui 1181 pass; full model suite was running (core-scratch/
+ueo-t2.log, T1-DONE marker) -> land.sh from core-ueo. (4) IMPELLER: ops between old split-30/unify-31 = boolean-55..59 (new
+numbering), dumps vibex9 ~/agents/core-keep/imp-bool; all ok on Linux; bool: 55-58 = OCCT exactly, 59 same topology, 0.9 ppm
+volume -> our Linux Boolean isn't the split. MAC HALF after 04:45: replay those 5 dumps on ymini (hook patch
+/root/core-scratch/boolean-dump-hook.patch, in core-pat as WIP commit b9703c156a + cherry-picked fix), compare, send bool Mac
+dumps if they differ. Land the hook as a tool commit later. core-pat now = 8136261992 + WIP hook + fh cherry-pick (scratch).
+Routing: after 04:45 crate tests/T1/clippy ymini; vibe2 gates/land queue; vibex9 replays + g++-13 (dirs: core-3558,
+core-pat, core-ev12). Worktrees: core-3558, core-ev12, core-pat, core-ueo, core-hd2 (docs), core-tools.
 
 ## Waiting on others
 - c2-config-parts-standoffs Revolve 1 (13/32): Sketch 3 solved 4 x 22 mm, chamfers on the axis side; live 3 x 24 (Length),
