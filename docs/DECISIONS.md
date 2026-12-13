@@ -299,3 +299,7 @@ each: date, ruling, reason. Newest at the bottom of its section. A ruling here w
 - 12-13 (lead, 08:0x) Correction to the 12-13 00:0x seeds 842/1813/1833 line: no merge. A plane split of an extruded
   cylinder leaves the side in 2 kernel faces at the seam with OCCT's splitter and ours alike; users see 4 faces
   (shown_topology joins them; a click selects the whole side, as live). Live's 4 came from STEP import without seams.
+- 12-13 (lead, 14:4x) IMPELLER-HALTER-F29-MITRE stays parked. Its only fix is native blend faces at a V corner
+  (NATIVE-BLEND-FACES), multi-day kernel work through bool's gate, for one document. core's next lead is SCORE's #2:
+  c2-surf-workshop-pipe "Boundary surface - Top" (17/33, no ticket), then OFFSET-CURVE-ROUND-EXTEND-TRIM (#3). Un-park
+  F29 only if a second corpus document shows the V-corner cut planes. core's v3 for #31 stays unlanded on core-imp31.
