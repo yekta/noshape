@@ -6,33 +6,36 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
 
 ## FACE-SKETCH RECORDER ARTEFACTS: all 34 tilted face-sketch seeds retaken and landed 12-12 (uip/run.mjs SKZ fix); none left.
 
-## NOW (15:5x UTC 12-13) lists/gens in /root/live2-scratch/l24
-- Running: L2 do (c38/genl2do.py: line "wake" by hover: 0.2 s hover, hover first then second line, hover then tool
-  off/on, hover the end point), L4 c89 (c89/gen89.py: Chamfer chip click + Delete, re-click a picked edge in the view,
-  chip click then hover an unpicked edge, Extrude re-click the picked region). Analyse, put, commit, re-queue.
-  Done through L2 dn / c88. Gens: L2 = head -46 c38/genl2ca.py + seeds (SKT LINE CIR RECT ARC CHAIN TWOL SP K W S ESC()
-  SUR DIM DRG BOX); L4 = first 43 lines of c85/gen85.py (OPEN SOLID P NUM OK TAB PART BOOL F FIL CHA GEO SKF HOLE/HOLE_AB
-  ps,pa=flush pin, H hover+shot, HE pointer away, TOP PT BT) + CP=lambda f,i:{"chip":i,"field":f} (c88/gen88.py).
-  Pixel offset click: {"sketch_point":[x,y],"dpx":[px,0]}. Analysis: ~/tmp/live/an2s.py <n>, ~/tmp/live/an4g.py <n>,
-  px.py; L4 shot states via a short script on rt/out/<n>.json steps (dialog fields/items, selection count).
+## NOW (16:1x UTC 12-13) lists/gens in /root/live2-scratch/l24
+- Running: L2 dp (c38/genl2dp.py: after hovering a line/circle: EQUAL length line, COLLINEAR line, EQUAL circle?),
+  L4 c90 (c90/gen90.py: Union re-click the picked pin top in the view, Tools chip 1 x, Subtract click the Tools chip
+  while Targets is active; ~8 min per seed). Analyse, put, commit, re-queue; sketch results to skasm, dialog/selection
+  ones to psui (agent_status first). Done through L2 do / c89.
+  Gens: L2 = head -46 c38/genl2ca.py + seeds (SKT LINE CIR RECT ARC CHAIN TWOL SP K W S ESC() SUR DIM DRG BOX; hover
+  {"do":"hover","on":{"sketch_point":[x,y]},"ms":800}); L4 = first 43 lines of c85/gen85.py (OPEN SOLID P NUM OK TAB
+  PART BOOL F FIL CHA GEO SKF HOLE/HOLE_AB ps,pa=flush pin, H hover+shot, HE pointer away, TOP PT BT) + CP chip helper.
+  Analysis: ~/tmp/live/an2s.py <n>; L4: a short script over rt/out/<n>.json shot steps (dialog fields/items, selection
+  count, focus) + PIL diff vs the 'picked' shot (see c86-c89 live.json for the wording).
 - uip/run.mjs 12-13: {"chip":i,"field":F} now hovers/clicks chip i's own row (was: the field centre = chip 0 picture,
   so c86 "chip 1" hovers were chip 0; seeds fixed to say so); {"button":"x","field":F,"index":i} = chip i's x.
 - LESSON: in Extrude pick the sketch REGION first, then the New/Remove tab. A region clicked inside a face's hole edge
   is bounded by that edge.
-- Land: QUEUED 8eb8a5df (L2 dn + c88); earlier ones landed. skasm told all sketch findings to dn; psui was >200k, lead forwarded c85.
+- Land: QUEUED 22878eb4 (L2 do + c89); earlier ones landed. skasm told all sketch findings through do; psui told the
+  selection/chip findings 16:0x.
 - Dimension placement: click the line at (15,5), place at (15,12). Circle: click rim (25,15), place (30,22).
 - Live facts 12-13 (landed/queued): line from a circle rim made tangent; rim on a line/end -> TANGENT; rect side middle
   -> MIDPOINT+PERPENDICULAR; near origin/X axis snaps; point H/V alignment only at the SAME pixel; Escape once turns
   Line off; toolbar Line = off; dragged stroke keeps it on. Chains: no alignment to an EARLIER (non-previous) point;
   near 90 -> PERPENDICULAR (end moved); a 5-point chain got PARALLEL. PARALLEL/PERPENDICULAR for a separate line come
   from a HOVERED (woken) line: without a hover, 3 deg off backwards / off the last line / 2 deg off perpendicular get
-  none; left-to-right 1-7 deg from the previous line's end gets PARALLEL, 8 deg none. Drags (tool off): rim/origin/line
+  none; left-to-right 1-7 deg from the previous line's end gets PARALLEL, 8 deg none. A 0.2 s hover wakes; it survives
+  hovering another line and tool off/on; hovering an END point wakes H/V alignment to it instead of PARALLEL. Drags (tool off): rim/origin/line
   end targets add COINCIDENT for a dragged start or centre; no HORIZONTAL from a level drag; drags onto a PARALLEL
   partner's end/middle rotate the partner, no COINCIDENT/MIDPOINT; rim drag only changes the radius. Part studio: a
   plain click ADDS to the selection; shift-click removes; Escape keeps it; double-click on the flush pin top = nothing
   selected. Dialog chips: hovering a chip highlights its pick in the view (Union Part 1 vs Part 2 differ); hovering a
   PICKED edge/region in the view changes nothing; clicking a chip focuses the field (picks kept); clicking a chip x
-  removes it. Coaxial Booleans: closed by bool 12-13 (see git log c79-c81). Not doable in live UI: a04711's tilted axis.
+  removes it; Delete after a chip click does nothing; re-clicking a picked edge/region in the view unpicks it. Coaxial Booleans: closed by bool 12-13 (see git log c79-c81). Not doable in live UI: a04711's tilted axis.
 - Re-login after a server restart: bash /root/live2-scratch/bin/relogin2.sh <2|4>.
 ## NEXT (state 14:2x UTC 12-12; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
 00000. lead 00:1x constraints + Boolean flows + psui retakes DONE (gens l24/sk19/gen19.py,gen19b.py, l24/bo20/gen20.py):
