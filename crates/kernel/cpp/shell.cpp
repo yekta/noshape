@@ -12488,6 +12488,8 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
     HHist        hb, hu, hs;
   };
   std::optional<Kept> kept;
+  // OCCT's Boolean after ours, its unify broken but its pieces valid: healed below first, ours only where that fails.
+  bool heal_before_kept = false;
   const auto          back_to_kept = [&] {
     if (!kept)
       return false;
@@ -12703,7 +12705,10 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
     // pieces of one wall apart: sweep seed 2732's outer cylinder, our Boolean's pieces on three frames of it (the slabs'
     // and two planar slabs' sides), 15 faces after unify where OCCT's union gave one.
     const bool valid = valid_solid(r);
-    if (which == QuickWhich::Occt && !valid)
+    // (Healed first where its pieces are valid: Windows' unify of the disc with a boss and a block on OCCT's pieces
+    // broke both framings, and our 43 faces, left apart, came back where the healed one is Linux's and live's 28.)
+    heal_before_kept = which == QuickWhich::Occt && !valid && kept && valid_solid(split);
+    if (which == QuickWhich::Occt && !valid && !heal_before_kept)
       back_to_kept();
     if (pocket || which == QuickWhich::Occt || !rust_boolean_on() || (valid ? !unmerged_neighbours(r) : !(valid_solid(split) || opposite)))
       break;
@@ -12739,6 +12744,8 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
     }
     if (dbg)
       std::fprintf(stderr, "slabs: unify broke the result: %s\n", r == split ? "the split one" : "healed and unified again");
+    if (heal_before_kept && r.IsSame(split))
+      back_to_kept();
   }
   // Still invalid (P1-16's chamfer corners: the volume is live's, the
   // check fails): healed, when that keeps the volume.
