@@ -41,6 +41,15 @@ rest), called by the assembly's refresh_scene when its manipulator frame (ui.man
 test_view (quick presses) for the 4 assembly test windows and the test waits for triad then manip_hover. vibex9 Linux:
 part-studio feel 54/54, assembly-ui 291/291. Check Windows CI after it lands; then remove worktree psui-p0 by exact name.
 
+## UPDATE 12-13 21:03
+
+- LANDING: c4e18166b8 (queued e001e4c8): open_undo_fins flake (lead P1). Cause: the whole results' key reads the process's latest compiled document (DocumentScripts::from_document), which other tests of the binary set; the tests pass a fixed provider now, and the typed one compiles a document before undoing (fails every run without the fix, Mac).
+- LANDING: b6ed99961b (queued 5f165cfd): Select other lists vertices within the pick distance (qa EV1212-SELECT-OTHER-VERTEX-ROW). Open: the corner faces' order among the Top/Right planes (ev1212-view-menu-select-other-escape s4) and the vertex-click order (vertex-menu-dialog-rows s19) differ from live; tests compare the rows as sets.
+- LANDING (psui-mat, precheck running): Material › Variable tab + its autofill above the field (qa EV1212-MATERIAL-VARIABLE-TAB, live2 ev1213-material-variable-tab-*), and the 11 ev1213-chamfer seeds pin remembered width 2 mm.
+- Queued earlier: da63654e (several-parts gating of the face+edge menu).
+- vibe2 replay v2r00/01 (out ~/tmp/psui/v2r0X on vibe2): chamfer 5 vs 2 mm (pinned, above); OPEN P0-feel: a click on Depth sometimes leaves the caret [0,0] instead of all selected [0,5] (ev1213-extrude-depth-focused-hover-regions s31 vs -click-outer-region s31: identical steps, different outcome; 6 bool/extrude seeds) — a race under load (vibe2 ~100); suspect focus→blur(set_selection 0,0)→refocus without select-all, or on_focus timing (vendor/gpui-base input state.rs on_focus/press). Repro not done.
+- Next replay list: /root/psui-scratch/next-mine.txt (22: Boolean shift/ctrl/side-face, Extrude ctrl/rim, cm375 retakes, chamfer re-check) from psui-mat after its land; the material seeds use js steps (not replayable).
+
 ## UPDATE 12-13 19:43
 
 Landed: 72a1aa421c vertex menu Hide other/all parts (qa EV1212-VERTEX-MENU-HIDE-ROWS); 1550557f62 cleared Depth put
