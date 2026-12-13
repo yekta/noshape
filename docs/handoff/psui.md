@@ -41,6 +41,30 @@ rest), called by the assembly's refresh_scene when its manipulator frame (ui.man
 test_view (quick presses) for the 4 assembly test windows and the test waits for triad then manip_hover. vibex9 Linux:
 part-studio feel 54/54, assembly-ui 291/291. Check Windows CI after it lands; then remove worktree psui-p0 by exact name.
 
+## UPDATE 12-13 19:43
+
+Landed: 72a1aa421c vertex menu Hide other/all parts (qa EV1212-VERTEX-MENU-HIDE-ROWS); 1550557f62 cleared Depth put
+back reruns the preview (not pink), a folded group stays folded on re-tick (fillet edge overflow), 3 Boolean seeds
+(b32-bool-union-keep, import24-step/stl-boolean-union) drop the stale Keep tools pin; d21da47de9 face-and-edge menu
+keeps Curve/surface analysis/Delete Part/material rows. QUEUED da63654e (worktree psui-tip2, branch psui-edge2): those
+part rows only with several parts (live2 cm375-edge-face-sel retake 12-13: the one-part block has none; queued
+588f0d2e). Add comment is cloud-only (run.py CLOUD_ONLY skips it).
+
+Replays: vibex9 queue >=2 deep -> vibe2 ~/bin/slot (DECISIONS a30e443a71). RUNNING (task from psui-v2, branch psui-rep
+at cbdaff7efc): 75 seeds in 3 tickets, lists /root/psui-scratch/v2part0{0,1,2}, logs /root/psui-scratch/v2r0{0,1,2}.log,
+out vibe2 ~/tmp/psui/v2r0{0,1,2}. Read with grep -E ": (step|differs|match)|^score". Seeds = live2 ev1213 selection,
+hover, chip, region, menu seeds (list in all2.txt). Earlier rep2 diffs are all fixed (above).
+
+Not yet replayed (landed after cbdaff7efc, notes in /root/psui-scratch/selglobs.txt): dfa656df68 Boolean chip0 x then
+re-click appends at END, chip click + Delete no-op, Intersect chip hovers; dd2a178bab / a059d07bdf Boolean tab switches
+(each tab keeps its fields; Subtract->Intersect drops Targets); cac37bac66 (queued 8d099bff) Boolean shift-click on a
+picked part unpicks / re-adds, click on any other face of a picked part unpicks the part, Ctrl-click opens the dialog
+view menu (Confirm Boolean 1, Cancel, Curve/surface analysis…, Isolate…, Make transparent…, Clear selection, Select,
+Select other…, Zoom to fit, Zoom to selection, View normal to); check how the seed maps Ctrl (secondary on Mac).
+
+Next: collect v2r0*, fix diffs (P0 feel first), replay the not-yet seeds, report to the lead (<=5 lines). Worktrees:
+psui-tip2 (edge2 queued), psui-v2 (replay running), psui-fp (free), psui-handoff.
+
 ## UPDATE 12-13 14:56
 - LANDED since 10:50: undo stack (stored text retyped = no step incl. the cached-value case; change put back = a step), the
   fillet-full-round pin (3 mm), renamed-feature owner (Feature::first_name / owner_name, set by Feature::rename), rollback bar
