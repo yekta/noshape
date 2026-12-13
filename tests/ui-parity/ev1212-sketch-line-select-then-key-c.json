@@ -1,6 +1,6 @@
 {
  "name": "ev1212-sketch-line-select-then-key-c",
- "about": "Sketch on Top, n: line (10,5)-(30,5), Escape; click the line at (20,5); c (selection and tool after); Escape. Live: with the line selected (1 item), c starts Center point circle and clears the selection (0 items); the line is unchanged; Escape leaves no tool active.",
+ "about": "Sketch on Top, n: line (10,5)-(30,5), Escape; click the line at (20,5); c (entities, selection and tool after); Escape; undo, redo. Live: line (10,5)-(30,5) (HORIZONTAL), Escape, click the line (1 selected), c: Center point circle starts and the selection clears (0), nothing else changes; Escape ends the tool; undo removes the line, redo brings it back.",
  "area": "psui",
  "start": "empty",
  "steps": [
@@ -100,7 +100,7 @@
   {
    "do": "wait",
    "until": "ms",
-   "ms": 800
+   "ms": 1200
   },
   {
    "do": "shot",
@@ -118,6 +118,32 @@
   {
    "do": "shot",
    "name": "esc"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "undone"
+  },
+  {
+   "do": "key",
+   "key": "mod+y"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "redone"
   }
  ]
 }
