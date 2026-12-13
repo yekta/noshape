@@ -1,8 +1,15 @@
 {
  "name": "ev1212-fillet-vertical-edge-undo-redo",
- "about": "Setup (account-sticky Fillet values reset): Fillet, Edge tab, Measurement Radius, Control Distance (circular), the top front edge (20,0,10), Radius 5, \u2713, undo. Then: Fillet, the front right vertical edge (40,0,5), Radius 3, \u2713; undo, redo. Live: after the setup Fillet opens at Radius 5 mm; the vertical edge gives Entities to fillet=1; Radius 3; \u2713 adds Fillet 1; undo is pixel-equal to the setup view, redo to the done view.",
+ "about": "Setup (account-sticky Fillet values reset): Fillet, Edge tab, Measurement Radius, Control Distance (circular), the top front edge (20,0,10), Radius 5, \u2713, undo. Then: Fillet, the front right vertical edge (40,0,5), Radius 3, \u2713; undo, redo. Live: after the setup Fillet opens at Radius 5 mm; the vertical edge gives Entities to fillet=1; Radius 3; \u2713 adds Fillet 1; undo is pixel-equal to the setup view, redo to the done view. Pinned (live's step 1): the account's remembered Fillet radius 1 mm.",
  "area": "psui",
  "start": "block",
+ "remembered": {
+  "fillet": {
+   "length:Millimeter": {
+    "radius": "1 mm"
+   }
+  }
+ },
  "steps": [
   {
    "do": "click",

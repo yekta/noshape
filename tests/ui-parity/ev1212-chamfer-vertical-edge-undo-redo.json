@@ -1,8 +1,15 @@
 {
  "name": "ev1212-chamfer-vertical-edge-undo-redo",
- "about": "Setup (account-sticky Chamfer values reset): Chamfer, Measurement Offset, Chamfer type Two distances, the top front edge (20,0,10), Distance 1 and Distance 2 5, Chamfer type Equal distance, Distance 5, \u2713, undo. Then: Chamfer, the front right vertical edge (40,0,5), Distance 2, \u2713; undo, redo. Live: after the setup Chamfer opens at Distance 5 mm; the vertical edge gives Entities to chamfer=1; Distance 2; \u2713 adds Chamfer 1; undo is pixel-equal to the setup view, redo to the done view.",
+ "about": "Setup (account-sticky Chamfer values reset): Chamfer, Measurement Offset, Chamfer type Two distances, the top front edge (20,0,10), Distance 1 and Distance 2 5, Chamfer type Equal distance, Distance 5, \u2713, undo. Then: Chamfer, the front right vertical edge (40,0,5), Distance 2, \u2713; undo, redo. Live: after the setup Chamfer opens at Distance 5 mm; the vertical edge gives Entities to chamfer=1; Distance 2; \u2713 adds Chamfer 1; undo is pixel-equal to the setup view, redo to the done view. Pinned (live's step 1): the account's remembered Chamfer distance 1 mm.",
  "area": "psui",
  "start": "block",
+ "remembered": {
+  "chamfer": {
+   "length:Millimeter": {
+    "width": "1 mm"
+   }
+  }
+ },
  "steps": [
   {
    "do": "click",

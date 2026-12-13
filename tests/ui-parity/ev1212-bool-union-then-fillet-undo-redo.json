@@ -1,8 +1,15 @@
 {
  "name": "ev1212-bool-union-then-fillet-undo-redo",
- "about": "Setup (account-sticky Fillet values reset): Fillet, Edge tab, Measurement Radius, Control Distance (circular), the top front edge (20,0,10), Radius 5, \u2713, undo. Then: Sketch on the top face, circle (20,15) r5, \u2713; Extrude, Solid, the circle region, New tab, Depth 10, \u2713 (Part 2); Boolean, Keep tools unticked (the account remembers it), Union, Part 1 and Part 2, \u2713; Fillet, the circular edge where the cylinder meets the top (25,15,10), Radius 1, \u2713; undo, redo. Live: after the setup, the New cylinder (Part 2) and the Union leave one part; Fillet opens at Radius 5 mm; the circular edge at the cylinder's foot gives Entities to fillet=1; Radius 1; \u2713 adds Fillet 1; undo differs from the union view only in the redo button; redo is pixel-equal to the done view.",
+ "about": "Setup (account-sticky Fillet values reset): Fillet, Edge tab, Measurement Radius, Control Distance (circular), the top front edge (20,0,10), Radius 5, \u2713, undo. Then: Sketch on the top face, circle (20,15) r5, \u2713; Extrude, Solid, the circle region, New tab, Depth 10, \u2713 (Part 2); Boolean, Keep tools unticked (the account remembers it), Union, Part 1 and Part 2, \u2713; Fillet, the circular edge where the cylinder meets the top (25,15,10), Radius 1, \u2713; undo, redo. Live: after the setup, the New cylinder (Part 2) and the Union leave one part; Fillet opens at Radius 5 mm; the circular edge at the cylinder's foot gives Entities to fillet=1; Radius 1; \u2713 adds Fillet 1; undo differs from the union view only in the redo button; redo is pixel-equal to the done view. Pinned (live's step 1): the account's remembered Fillet radius 1 mm.",
  "area": "psui",
  "start": "block",
+ "remembered": {
+  "fillet": {
+   "length:Millimeter": {
+    "radius": "1 mm"
+   }
+  }
+ },
  "steps": [
   {
    "do": "click",
