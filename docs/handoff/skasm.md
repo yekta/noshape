@@ -9,6 +9,23 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
 - 12-13 14:59 RESUME HERE (newest; the blocks below hold where this doesn't say).
+  - 23:20: skasm-mac = ONE local commit (amended; was e4a1400cc6) + uncommitted: hover-align left reach (reach_v_of:
+    vertical through a woken point to the pointer's left = ra_v - 1.5 px; a3528b86c8/ebc93c7a0f 1.5 yes / 1.75 no),
+    test hover_alignment_reach_as_live2_ebc93c7a0f, snaps matrix drag/onto-point (5.5, Some(6.5)) and /diagonal
+    (8., Some(9.5)) (Mac mt170 failed only those 2 rows). In the commit: PARALLEL 8 px / ref >= 58 px; left reach 6 px
+    for in_point, rim OnCurve, tangent-point snap, drag drops (point_drop_target in_point + rim) and the curve wake
+    (rim_ok: no wake of a circle whose rim is > 6 px to the pointer's left: replaces the reach-past-tangent idea, s15
+    unit test needs the old tangent); psui rect-side drag: a selected level/plumb side's points get a NaN target
+    coordinate along it (solver push_pt skips non-finite; drag_from_here skips NaN), test
+    a_selected_side_follows_a_corner_drag_only_across_itself; tests a_hovered_point_aligns_the_next_end_as_live2_2abf6100
+    (ours already matched eq), drag/rim/centre reach tests. sketch 56+241, scene 462 ok, clippy clean.
+    PENDING: mt176 (vibex9 psui lib, before the 2 row moves) -> rerun the snaps matrix, amend, queue from skasm-mac.
+    NEXT live2 L2 eu/ev (job 639ffcbf): no pointer motion = nothing woken (start 1.0 below line 2's end y stays);
+    moving away from a rested point wakes it AND its line's direction (line 3 PARALLEL to a 34 px line 2: conflicts
+    with PARALLEL_MIN_PX 58 from a hovered-middle 40 px ref; check how 733b98ab19 woke its ref); hovered end: start
+    1.78 below goes HORIZONTAL (H on a start caught at 1.78, V on an end missed at 1.75); H on an end 1.5 snaps;
+    hovering a middle 0.8 s wakes the midpoint: an end 0.5 off it lands on its x and live ADDS a point at the midpoint
+    (MIDPOINT + VERTICAL point-end). VERTICAL to x 0 in those seeds = origin.
   - 22:22: fa4c4afb LANDED as 8064006bc7 (cube law). skasm-mac = ONE local commit fdfa155ae2 (rebased on origin/main,
     replaces 019222ec9d) + UNCOMMITTED edits; nothing queued. Contents:
     PARALLEL: end offset at the new line's end <= PARALLEL_REACH_PX 8.0 (asin(8/len_new), cap 7.5 deg); no PARALLEL from a
