@@ -662,7 +662,7 @@ pub fn measure_shapes(shapes: &[Vec<Shape>]) -> Vec<(String, Measurement)> {
                     }
                 }
                 ShapeType::Solid | ShapeType::Compound | ShapeType::CompSolid => {
-                    if let Ok(v) = s.volume() {
+                    if let Ok(v) = k::mass_properties(s).map(|p| p.mass) {
                         out.push(("Volume".into(), Measurement::Volume(v)));
                     }
                 }

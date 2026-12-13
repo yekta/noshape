@@ -165,7 +165,7 @@ fn parts(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
                     }
                     let b = &bodies[t / 3];
                     match t % 3 {
-                        0 => _ = volumes[t / 3].set(matches!(b.kind, noshape_model::display::BodyKind::Solid).then(|| noshape_kernel::volume_properties(&b.shape).ok()).flatten()),
+                        0 => _ = volumes[t / 3].set(matches!(b.kind, noshape_model::display::BodyKind::Solid).then(|| noshape_kernel::mass_properties(&b.shape).ok()).flatten()),
                         1 => _ = areas[t / 3].set(b.shape.area().ok()),
                         _ => _ = boxes[t / 3].set(b.shape.bounding_box(true).ok()),
                     }
@@ -290,7 +290,7 @@ fn member_json(m: &noshape_kernel::Shape, name: &str, k: f64) -> Value {
     };
     let mut v = json!({ "name": name, "kind": kind, "faces": shown.face_count(), "edges": shown.edge_count(), "vertices": shown.vertex_count() });
     if kind == "Solid"
-        && let Ok(mp) = noshape_kernel::volume_properties(m)
+        && let Ok(mp) = noshape_kernel::mass_properties(m)
     {
         v["volume"] = json!(r6(mp.mass * k * k * k));
         v["centroid"] = pt(mp.center, k);

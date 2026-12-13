@@ -887,7 +887,7 @@ pub fn isolate_expansion(result: &AssemblyResult, asm: &Assembly, seeds: &[Insta
 pub fn part_densities(doc: &crate::document::Document, asm: &Assembly, result: &AssemblyResult) -> std::collections::HashMap<(InstancePath, BodyId), Option<f64>> {
     use crate::document::TabContent;
     use std::collections::HashMap;
-    let volume = |o: &PartOccurrence| o.context.bodies.iter().find(|b| b.id == o.body).and_then(|b| k::volume_properties(&b.shape).ok()).map_or(0.0, |p| p.mass);
+    let volume = |o: &PartOccurrence| o.context.bodies.iter().find(|b| b.id == o.body).and_then(|b| k::mass_properties(&b.shape).ok()).map_or(0.0, |p| p.mass);
     let own = |o: &PartOccurrence, v: f64| -> Option<f64> {
         let TabContent::PartStudio(ps) = &doc.tab(o.studio)?.content else { return None };
         let p = ps.part_properties.get(&o.body)?;
@@ -977,7 +977,7 @@ pub fn assembly_mass_properties_with(result: &AssemblyResult, tops: &[InstanceId
             continue;
         }
         let Some(body) = o.context.bodies.iter().find(|b| b.id == o.body) else { continue };
-        let (Ok(p), Ok(s)) = (k::volume_properties(&body.shape), k::surface_properties(&body.shape)) else { continue };
+        let (Ok(p), Ok(s)) = (k::mass_properties(&body.shape), k::surface_properties(&body.shape)) else { continue };
         let rho = density(o);
         if rho.is_none() {
             without_material.push(o.path.clone());
