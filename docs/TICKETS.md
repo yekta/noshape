@@ -197,8 +197,8 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   at every side (G2 to the start face inside the v strip only) and a C1 knot at v 0.25. Tried in a python copy of
   loft_to_point: quintic smoothstep for guides + profile remainder (must share it) and quintic Hermite for the guide
   condition: geo max 0.60 -> 0.28 mm, but area 3470-3476 (live 3480.8), under the 0.1% parity bar either way; no rule
-  found for the rest. Also: startMagnitude != 1 on this loft errors ("Could not create loft", falls back to the general
-  guided loft); needs live's MT/MC at magnitude 1.5 to know what the magnitude scales.
+  found for the rest. startMagnitude 1.5 errors in ours, and in live too (live2 12-13: MT and MC both
+  LOFT_START_OR_END_CONDITIONS_WITH_GUIDES_FAILED, no body): not a gap.
 
 ## core 12-10 22:43: cov2's Offset curve euclidean round extend trim fails where live is OK; owner core
 
