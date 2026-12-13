@@ -256,5 +256,11 @@
    "do": "shot",
    "name": "revolve-redone1"
   }
+ ],
+ "live_defects": [
+  {
+   "from_step": 7,
+   "why": "Both corners snap onto the block's front-top edge (z = 10), so live makes and keeps a zero-height rectangle (live2 diag 12-13, /root/live2-scratch/l24/rt/out/ev1212-diag-*.json); degenerate geometry that only makes Revolve error: a live shortcoming, ours ignores a zero-width or zero-height second click and waits for a real corner (lead ruling, DECISIONS 59d6f80b61)"
+  }
  ]
 }

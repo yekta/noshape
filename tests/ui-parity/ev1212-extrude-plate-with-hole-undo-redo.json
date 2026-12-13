@@ -289,5 +289,11 @@
    "do": "shot",
    "name": "extrude-redone1"
   }
+ ],
+ "live_defects": [
+  {
+   "from_step": 13,
+   "why": "Live draws no Center point circle on Top in this iso view at 0.275 mm/px (live2 diag 12-13: r4, r8, off-centre, press-drag all fail, the tool stays on; normal-to first, it draws; /root/live2-scratch/l24/rt/out/ev1212-diag-*.json): a live failure, ours draws the circle (lead ruling, DECISIONS 59d6f80b61)"
+  }
  ]
 }
