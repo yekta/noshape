@@ -6,11 +6,14 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
 
 ## FACE-SKETCH RECORDER ARTEFACTS: all 34 tilted face-sketch seeds retaken and landed 12-12 (uip/run.mjs SKZ fix); none left.
 
-## NOW (16:1x UTC 12-13) lists/gens in /root/live2-scratch/l24
-- Running: L2 dp (c38/genl2dp.py: after hovering a line/circle: EQUAL length line, COLLINEAR line, EQUAL circle?),
-  L4 c90 (c90/gen90.py: Union re-click the picked pin top in the view, Tools chip 1 x, Subtract click the Tools chip
-  while Targets is active; ~8 min per seed). Analyse, put, commit, re-queue; sketch results to skasm, dialog/selection
-  ones to psui (agent_status first). Done through L2 do / c89.
+## NOW (18:4x UTC 12-13) lists/gens in /root/live2-scratch/l24
+- Running: L2 ea (c38/genl2ea.py: centre snap 2 mm off, midpoint 2.6 off, line start 2 off a line end), L4 c100
+  (c100/gen100.py: Union->Subtract->Intersect tab switch with picks, Subtract->Union->Subtract, Extrude two regions
+  chip 0 x). Analyse, put, commit, re-queue; sketch to skasm, dialog/selection to psui (agent_status first).
+  Done through L2 dz / c99 (all committed; last QUEUED 0c48828d). c93/c94 dropped (setup merged, see LESSON).
+  L4 two-part setup: c97/gen97.py lines 1-49 (P2N = cylinder r5 on Part 1's top as a SEPARATE Part 2, region first,
+  then New; B=P2N+BOOL, BA about text, CT/CS Part 2 top/side, END). L4 analysis: ~/tmp/live/an4c.py <n> (dialog
+  fields/items, selection, focus, px vs 'picked'); px between shots: python3 -W ignore ex21/px.py <n> a b.
   Gens: L2 = head -46 c38/genl2ca.py + seeds (SKT LINE CIR RECT ARC CHAIN TWOL SP K W S ESC() SUR DIM DRG BOX; hover
   {"do":"hover","on":{"sketch_point":[x,y]},"ms":800}); L4 = first 43 lines of c85/gen85.py (OPEN SOLID P NUM OK TAB
   PART BOOL F FIL CHA GEO SKF HOLE/HOLE_AB ps,pa=flush pin, H hover+shot, HE pointer away, TOP PT BT) + CP chip helper.
@@ -18,10 +21,11 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   count, focus) + PIL diff vs the 'picked' shot (see c86-c89 live.json for the wording).
 - uip/run.mjs 12-13: {"chip":i,"field":F} now hovers/clicks chip i's own row (was: the field centre = chip 0 picture,
   so c86 "chip 1" hovers were chip 0; seeds fixed to say so); {"button":"x","field":F,"index":i} = chip i's x.
-- LESSON: in Extrude pick the sketch REGION first, then the New/Remove tab. A region clicked inside a face's hole edge
+- LESSON (measured c95): picking a region on a part face AFTER New switches Extrude to Add by itself; pick the
+  REGION first, then New. A preselected sketch + New + Symmetric overlapping the part also became Add (c93).
+- OLD LESSON: in Extrude pick the sketch REGION first, then the New/Remove tab. A region clicked inside a face's hole edge
   is bounded by that edge.
-- Land: QUEUED 22878eb4 (L2 do + c89); earlier ones landed. skasm told all sketch findings through do; psui told the
-  selection/chip findings 16:0x.
+- skasm and psui told everything through dz / c99 (18:4x).
 - Dimension placement: click the line at (15,5), place at (15,12). Circle: click rim (25,15), place (30,22).
 - Live facts 12-13 (landed/queued): line from a circle rim made tangent; rim on a line/end -> TANGENT; rect side middle
   -> MIDPOINT+PERPENDICULAR; near origin/X axis snaps; point H/V alignment only at the SAME pixel; Escape once turns
@@ -35,7 +39,11 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   plain click ADDS to the selection; shift-click removes; Escape keeps it; double-click on the flush pin top = nothing
   selected. Dialog chips: hovering a chip highlights its pick in the view (Union Part 1 vs Part 2 differ); hovering a
   PICKED edge/region in the view changes nothing; clicking a chip focuses the field (picks kept); clicking a chip x
-  removes it; Delete after a chip click does nothing; re-clicking a picked edge/region in the view unpicks it. Coaxial Booleans: closed by bool 12-13 (see git log c79-c81). Not doable in live UI: a04711's tilted axis.
+  removes it; Delete after a chip click does nothing; re-clicking a picked edge/region in the view unpicks it. Later (dp-dz, c90-c99): hover wakes TANGENT/midpoint VERTICAL but TANGENT also comes unhovered; no EQUAL/COLLINEAR
+  inference; near-snaps (no hover) to centres (reach 1.5 ok, 2.5 none), midpoints (1.5 ok), line ends, rims; Line tool
+  on enlarges hovers and clears a selection; selected sketch items show no hover change. Dialogs: re-clicking the
+  flush pin top unpicks PART 1; one part can sit in Tools and Targets; empty-view click keeps picks; whole parts
+  highlight in Boolean (top = side). Coaxial Booleans: closed by bool 12-13 (see git log c79-c81). Not doable in live UI: a04711's tilted axis.
 - Re-login after a server restart: bash /root/live2-scratch/bin/relogin2.sh <2|4>.
 ## NEXT (state 14:2x UTC 12-12; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
 00000. lead 00:1x constraints + Boolean flows + psui retakes DONE (gens l24/sk19/gen19.py,gen19b.py, l24/bo20/gen20.py):
