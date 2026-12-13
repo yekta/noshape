@@ -1,23 +1,23 @@
 {
  "scenario": "fl47-reorder-above-input",
- "recorded": "2026-11-30T22:37:01.681Z",
+ "recorded": "2026-12-13T07:35:39.876Z",
  "app": {
   "name": "live",
-  "version": "web runtime 0adacf98979b8345c542",
+  "version": "web runtime 4c2d0459d25659e861f8",
   "platform": "linux (Chrome over CDP, software GL)",
   "viewport": [
    1919,
    992
   ],
-  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-11-29.1"
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-08.10"
  },
  "live": {
-  "document": "060c0461ca301a2c112f155e",
-  "workspace": "96663039d748842f7c25efc6",
-  "element": "c76d0f15c3cf89db4273b88d",
+  "document": "644517511b64134f38edd2ae",
+  "workspace": "b3f761018dee07404eee9fb0",
+  "element": "575a8b10576307ed21993e04",
   "start": "boss-block",
-  "startElement": "05adbaa80819df3d011a24c3",
-  "runner": "live2 .nstate-uip-4.json"
+  "startElement": "4519ccc5638b06216f266a2d",
+  "runner": "live2 .nstate-uip-2.json"
  },
  "start": {
   "focus": {
@@ -111,14 +111,40 @@
    "orthographic": true
   },
   "measure": null,
-  "variables": {
-   "tables": [],
-   "configuration": null,
-   "insert_into_all": null,
-   "configuration_panel": false,
-   "help": null
-  },
-  "configurations": null
+  "featureTree": {
+   "rows": [
+    {
+     "name": "Sketch 1",
+     "depth": 0,
+     "folder": false,
+     "open": null
+    },
+    {
+     "name": "Extrude 1",
+     "depth": 0,
+     "folder": false,
+     "open": null
+    },
+    {
+     "name": "Sketch 2",
+     "depth": 0,
+     "folder": false,
+     "open": null
+    },
+    {
+     "name": "Extrude 2",
+     "depth": 0,
+     "folder": false,
+     "open": null
+    },
+    {
+     "name": "(rollback bar)",
+     "depth": 0,
+     "folder": false,
+     "open": null
+    }
+   ]
+  }
  },
  "steps": [
   {
@@ -134,7 +160,7 @@
     }
    },
    "ok": true,
-   "ti": 26457,
+   "ti": 28342,
    "dragPx": [
     [
      70,
@@ -145,10 +171,30 @@
      328
     ]
    ],
-   "tmove": 27156,
+   "tmove": 29039,
    "moves": 16,
-   "tdown": 27499,
-   "tup": 29564,
+   "tdown": 31662,
+   "tup": 33562,
+   "at": [
+    [
+     70,
+     365
+    ],
+    [
+     70,
+     328
+    ]
+   ],
+   "atExact": [
+    [
+     70,
+     365
+    ],
+    [
+     70,
+     328
+    ]
+   ],
    "state": {
     "focus": {
      "kind": "none"
@@ -241,17 +287,44 @@
      "orthographic": true
     },
     "measure": null,
-    "variables": {
-     "tables": [],
-     "configuration": null,
-     "insert_into_all": null,
-     "configuration_panel": false,
-     "help": null
-    },
-    "configurations": null
+    "featureTree": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Extrude 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Extrude 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Sketch 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "(rollback bar)",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      }
+     ]
+    }
    },
-   "t": 31964,
-   "te": 31965
+   "t": 35987,
+   "te": 35987,
+   "shot": "fl47-reorder-above-input-s01.png"
   },
   {
    "step": 2,
@@ -260,7 +333,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 31965,
+   "ti": 36326,
    "state": {
     "focus": {
      "kind": "none"
@@ -353,17 +426,43 @@
      "orthographic": true
     },
     "measure": null,
-    "variables": {
-     "tables": [],
-     "configuration": null,
-     "insert_into_all": null,
-     "configuration_panel": false,
-     "help": null
-    },
-    "configurations": null
+    "featureTree": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Extrude 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Extrude 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Sketch 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "(rollback bar)",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      }
+     ]
+    }
    },
-   "t": 36330,
-   "te": 36330
+   "t": 40728,
+   "te": 40728
   },
   {
    "step": 3,
@@ -373,7 +472,7 @@
     "ms": 2500
    },
    "ok": true,
-   "ti": 36330,
+   "ti": 40728,
    "state": {
     "focus": {
      "kind": "none"
@@ -466,17 +565,43 @@
      "orthographic": true
     },
     "measure": null,
-    "variables": {
-     "tables": [],
-     "configuration": null,
-     "insert_into_all": null,
-     "configuration_panel": false,
-     "help": null
-    },
-    "configurations": null
+    "featureTree": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Extrude 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Extrude 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Sketch 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "(rollback bar)",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      }
+     ]
+    }
    },
-   "t": 40690,
-   "te": 40690
+   "t": 45103,
+   "te": 45103
   },
   {
    "step": 4,
@@ -486,7 +611,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 40690,
+   "ti": 45103,
    "state": {
     "focus": {
      "kind": "none"
@@ -579,64 +704,43 @@
      "orthographic": true
     },
     "measure": null,
-    "variables": {
-     "tables": [],
-     "configuration": null,
-     "insert_into_all": null,
-     "configuration_panel": false,
-     "help": null
-    },
-    "configurations": null
-   },
-   "t": 43824,
-   "te": 43824,
-   "liveRead": [
-    {
-     "read": "errdump",
-     "result": [
-      [
-       "svg",
-       "[object SVGAnimatedString]",
-       "",
-       "",
-       45,
-       121
-      ],
-      [
-       "svg",
-       "[object SVGAnimatedString]",
-       "",
-       "",
-       53,
-       286
-      ],
-      [
-       "div",
-       "os-list-item ns-list-item-error ns-user-feature",
-       "Extrude 2",
-       "",
-       40,
-       326
-      ],
-      [
-       "svg",
-       "[object SVGAnimatedString]",
-       "",
-       "",
-       53,
-       338
-      ],
-      [
-       "svg",
-       "[object SVGAnimatedString]",
-       "",
-       "",
-       53,
-       364
-      ]
+    "featureTree": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Extrude 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Extrude 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Sketch 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "(rollback bar)",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      }
      ]
     }
-   ]
+   },
+   "t": 48104,
+   "te": 48104
   },
   {
    "step": 5,
@@ -648,10 +752,14 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 45707,
-   "tmove": 46049,
+   "ti": 48104,
+   "tmove": 48437,
    "moves": 1,
    "at": [
+    70,
+    365
+   ],
+   "atExact": [
     70,
     365
    ],
@@ -747,128 +855,44 @@
      "orthographic": true
     },
     "measure": null,
-    "variables": {
-     "tables": [],
-     "configuration": null,
-     "insert_into_all": null,
-     "configuration_panel": false,
-     "help": null
-    },
-    "configurations": null
-   },
-   "t": 48911,
-   "te": 48911,
-   "liveRead": [
-    {
-     "read": "tip",
-     "result": {
-      "tips": [
-       "Assembly 1",
-       "start empty",
-       "start empty Copy 1",
-       "start block",
-       "start block Copy 4",
-       "start block Copy 3",
-       "start block Copy 2",
-       "start block Copy 1",
-       "start vars",
-       "start block-broken",
-       "start live1866",
-       "start pin-block",
-       "start pin-block asm",
-       "start pin-block-apart asm",
-       "audit 1943 FS",
-       "audit 1943 parts",
-       "audit 1943 sub",
-       "audit 1943",
-       "start two-blocks",
-       "start config-blocks",
-       "start two-blocks asm",
-       "start two-blocks asm Copy 6",
-       "start two-blocks asm Copy 5",
-       "start two-blocks asm Copy 4",
-       "start two-blocks asm Copy 3",
-       "start two-blocks asm Copy 2",
-       "start two-blocks asm Copy 1",
-       "Sketch audit 1969",
-       "hole 1987 A",
-       "cyl probe 1989",
-       "audit 1990",
-       "frames 1989 c1",
-       "frames 1989 c2",
-       "frames 1989 c3",
-       "frames 1989 c4",
-       "frames 1989 c5",
-       "deleted creator 1993",
-       "block 1995",
-       "start sm-sketch",
-       "start plate (ui)",
-       "start plate",
-       "start hole-plate",
-       "start overlap",
-       "start config-blocks asm",
-       "live2 2233 case 1",
-       "live2 2233 case 2",
-       "live2 2233 case 3",
-       "live2 2233 case r6",
-       "live2 2233 case r10",
-       "live2 2233 case r50",
-       "Feature Studio 1",
-       "start frame-L",
-       "start frame-drawing",
-       "start pin",
-       "start hole-sketch",
-       "start surfaces",
-       "start curves",
-       "start frame-l",
-       "start sm-box",
-       "start bracket",
-       "start plate-bend",
-       "start boss-block",
-       "start boss-block Copy 1",
-       "Part Studio 1",
-       "start hole-types-plate",
-       "q flat ops",
-       "start chamfer-fillet-block-drawing",
-       "start cylinder-drawing",
-       "start wrap-cylinder",
-       "start loft-guides",
-       "start measure-ties",
-       "start ridge",
-       "start up-to-next",
-       "start pin-block-holes",
-       "start pin-block-holes asm",
-       "start maker-plate",
-       "start spline-fillet-asm",
-       "start spline-fillet-asm asm",
-       "CAD Imports",
-       "start block-fillet",
-       "Sketch 2 is not fully defined",
-       "Sketch 2 is not fully defined"
-      ],
-      "msgs": [],
-      "head": [],
-      "rows": [
-       [
-        "Sketch 1",
-        "",
-        "os-list-item ns-user-feature ns-list-item-hidden"
-       ],
-       [
-        "Extrude 2",
-        "",
-        "os-list-item ns-list-item-error ns-user-feature"
-       ],
-       [
-        "Sketch 2",
-        "",
-        "os-list-item ns-user-feature"
-       ]
-      ],
-      "bubbles": []
-     }
+    "featureTree": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Extrude 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Extrude 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Sketch 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "(rollback bar)",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      }
+     ]
     }
-   ]
+   },
+   "t": 51351,
+   "te": 51351,
+   "shot": "fl47-reorder-above-input-s05.png"
   },
   {
    "step": 6,
@@ -880,10 +904,14 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 50782,
-   "tmove": 51123,
+   "ti": 51627,
+   "tmove": 51979,
    "moves": 1,
    "at": [
+    70,
+    339
+   ],
+   "atExact": [
     70,
     339
    ],
@@ -979,128 +1007,44 @@
      "orthographic": true
     },
     "measure": null,
-    "variables": {
-     "tables": [],
-     "configuration": null,
-     "insert_into_all": null,
-     "configuration_panel": false,
-     "help": null
-    },
-    "configurations": null
-   },
-   "t": 53971,
-   "te": 53971,
-   "liveRead": [
-    {
-     "read": "tip",
-     "result": {
-      "tips": [
-       "Assembly 1",
-       "start empty",
-       "start empty Copy 1",
-       "start block",
-       "start block Copy 4",
-       "start block Copy 3",
-       "start block Copy 2",
-       "start block Copy 1",
-       "start vars",
-       "start block-broken",
-       "start live1866",
-       "start pin-block",
-       "start pin-block asm",
-       "start pin-block-apart asm",
-       "audit 1943 FS",
-       "audit 1943 parts",
-       "audit 1943 sub",
-       "audit 1943",
-       "start two-blocks",
-       "start config-blocks",
-       "start two-blocks asm",
-       "start two-blocks asm Copy 6",
-       "start two-blocks asm Copy 5",
-       "start two-blocks asm Copy 4",
-       "start two-blocks asm Copy 3",
-       "start two-blocks asm Copy 2",
-       "start two-blocks asm Copy 1",
-       "Sketch audit 1969",
-       "hole 1987 A",
-       "cyl probe 1989",
-       "audit 1990",
-       "frames 1989 c1",
-       "frames 1989 c2",
-       "frames 1989 c3",
-       "frames 1989 c4",
-       "frames 1989 c5",
-       "deleted creator 1993",
-       "block 1995",
-       "start sm-sketch",
-       "start plate (ui)",
-       "start plate",
-       "start hole-plate",
-       "start overlap",
-       "start config-blocks asm",
-       "live2 2233 case 1",
-       "live2 2233 case 2",
-       "live2 2233 case 3",
-       "live2 2233 case r6",
-       "live2 2233 case r10",
-       "live2 2233 case r50",
-       "Feature Studio 1",
-       "start frame-L",
-       "start frame-drawing",
-       "start pin",
-       "start hole-sketch",
-       "start surfaces",
-       "start curves",
-       "start frame-l",
-       "start sm-box",
-       "start bracket",
-       "start plate-bend",
-       "start boss-block",
-       "start boss-block Copy 1",
-       "Part Studio 1",
-       "start hole-types-plate",
-       "q flat ops",
-       "start chamfer-fillet-block-drawing",
-       "start cylinder-drawing",
-       "start wrap-cylinder",
-       "start loft-guides",
-       "start measure-ties",
-       "start ridge",
-       "start up-to-next",
-       "start pin-block-holes",
-       "start pin-block-holes asm",
-       "start maker-plate",
-       "start spline-fillet-asm",
-       "start spline-fillet-asm asm",
-       "CAD Imports",
-       "start block-fillet",
-       "Extrude 2 did not regenerate properly: Select face or sketch region to extrude. 1 missing selection",
-       "Extrude 2 did not regenerate properly: Select face or sketch region to extrude. 1 missing selection"
-      ],
-      "msgs": [],
-      "head": [],
-      "rows": [
-       [
-        "Sketch 1",
-        "",
-        "os-list-item ns-user-feature ns-list-item-hidden"
-       ],
-       [
-        "Extrude 2",
-        "",
-        "os-list-item ns-list-item-error ns-user-feature"
-       ],
-       [
-        "Sketch 2",
-        "",
-        "os-list-item ns-user-feature"
-       ]
-      ],
-      "bubbles": []
-     }
+    "featureTree": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Extrude 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Extrude 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Sketch 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "(rollback bar)",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      }
+     ]
     }
-   ]
+   },
+   "t": 54824,
+   "te": 54824,
+   "shot": "fl47-reorder-above-input-s06.png"
   },
   {
    "step": 7,
@@ -1110,7 +1054,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 55846,
+   "ti": 55075,
    "state": {
     "focus": {
      "kind": "none"
@@ -1203,396 +1147,43 @@
      "orthographic": true
     },
     "measure": null,
-    "variables": {
-     "tables": [],
-     "configuration": null,
-     "insert_into_all": null,
-     "configuration_panel": false,
-     "help": null
-    },
-    "configurations": null
-   },
-   "t": 59209,
-   "te": 59209,
-   "liveRead": [
-    {
-     "read": "ws",
-     "result": {
-      "url": {
-       "wvm": "w",
-       "id": "96663039d748842f7c25efc6",
-       "e": "c76d0f15c3cf89db4273b88d"
+    "featureTree": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
       },
-      "configuration": null,
-      "ui": {
-       "tabs": [
-        [
-         "Assembly 1",
-         ""
-        ],
-        [
-         "start empty",
-         ""
-        ],
-        [
-         "start empty Copy 1",
-         ""
-        ],
-        [
-         "start block",
-         ""
-        ],
-        [
-         "start block Copy 4",
-         ""
-        ],
-        [
-         "start block Copy 3",
-         ""
-        ],
-        [
-         "start block Copy 2",
-         ""
-        ],
-        [
-         "start block Copy 1",
-         ""
-        ],
-        [
-         "start vars",
-         ""
-        ],
-        [
-         "start block-broken",
-         ""
-        ],
-        [
-         "start live1866",
-         ""
-        ],
-        [
-         "start pin-block",
-         ""
-        ],
-        [
-         "start pin-block asm",
-         ""
-        ],
-        [
-         "start pin-block-apart asm",
-         ""
-        ],
-        [
-         "audit 1943 FS",
-         ""
-        ],
-        [
-         "audit 1943 parts",
-         ""
-        ],
-        [
-         "audit 1943 sub",
-         ""
-        ],
-        [
-         "audit 1943",
-         ""
-        ],
-        [
-         "start two-blocks",
-         ""
-        ],
-        [
-         "start config-blocks",
-         ""
-        ],
-        [
-         "start two-blocks asm",
-         ""
-        ],
-        [
-         "start two-blocks asm Copy 6",
-         ""
-        ],
-        [
-         "start two-blocks asm Copy 5",
-         ""
-        ],
-        [
-         "start two-blocks asm Copy 4",
-         ""
-        ],
-        [
-         "start two-blocks asm Copy 3",
-         ""
-        ],
-        [
-         "start two-blocks asm Copy 2",
-         ""
-        ],
-        [
-         "start two-blocks asm Copy 1",
-         ""
-        ],
-        [
-         "Sketch audit 1969",
-         ""
-        ],
-        [
-         "hole 1987 A",
-         ""
-        ],
-        [
-         "cyl probe 1989",
-         ""
-        ],
-        [
-         "audit 1990",
-         ""
-        ],
-        [
-         "frames 1989 c1",
-         ""
-        ],
-        [
-         "frames 1989 c2",
-         ""
-        ],
-        [
-         "frames 1989 c3",
-         ""
-        ],
-        [
-         "frames 1989 c4",
-         ""
-        ],
-        [
-         "frames 1989 c5",
-         ""
-        ],
-        [
-         "deleted creator 1993",
-         ""
-        ],
-        [
-         "block 1995",
-         ""
-        ],
-        [
-         "start sm-sketch",
-         ""
-        ],
-        [
-         "start plate (ui)",
-         ""
-        ],
-        [
-         "start plate",
-         ""
-        ],
-        [
-         "start hole-plate",
-         ""
-        ],
-        [
-         "start overlap",
-         ""
-        ],
-        [
-         "start config-blocks asm",
-         ""
-        ],
-        [
-         "live2 2233 case 1",
-         ""
-        ],
-        [
-         "live2 2233 case 2",
-         ""
-        ],
-        [
-         "live2 2233 case 3",
-         ""
-        ],
-        [
-         "live2 2233 case r6",
-         ""
-        ],
-        [
-         "live2 2233 case r10",
-         ""
-        ],
-        [
-         "live2 2233 case r50",
-         ""
-        ],
-        [
-         "Feature Studio 1",
-         ""
-        ],
-        [
-         "start frame-L",
-         ""
-        ],
-        [
-         "start frame-drawing",
-         ""
-        ],
-        [
-         "start pin",
-         ""
-        ],
-        [
-         "start hole-sketch",
-         ""
-        ],
-        [
-         "start surfaces",
-         ""
-        ],
-        [
-         "start curves",
-         ""
-        ],
-        [
-         "start frame-l",
-         ""
-        ],
-        [
-         "start sm-box",
-         ""
-        ],
-        [
-         "start bracket",
-         ""
-        ],
-        [
-         "start plate-bend",
-         ""
-        ],
-        [
-         "start boss-block",
-         ""
-        ],
-        [
-         "start boss-block Copy 1",
-         "active"
-        ],
-        [
-         "Part Studio 1",
-         ""
-        ],
-        [
-         "start hole-types-plate",
-         ""
-        ],
-        [
-         "q flat ops",
-         ""
-        ],
-        [
-         "start chamfer-fillet-block-drawing",
-         ""
-        ],
-        [
-         "start cylinder-drawing",
-         ""
-        ],
-        [
-         "start wrap-cylinder",
-         ""
-        ],
-        [
-         "start loft-guides",
-         ""
-        ],
-        [
-         "start measure-ties",
-         ""
-        ],
-        [
-         "start ridge",
-         ""
-        ],
-        [
-         "start up-to-next",
-         ""
-        ],
-        [
-         "start pin-block-holes",
-         ""
-        ],
-        [
-         "start pin-block-holes asm",
-         ""
-        ],
-        [
-         "start maker-plate",
-         ""
-        ],
-        [
-         "start spline-fillet-asm",
-         ""
-        ],
-        [
-         "start spline-fillet-asm asm",
-         ""
-        ],
-        [
-         "CAD Imports",
-         ""
-        ],
-        [
-         "start block-fillet",
-         ""
-        ]
-       ],
-       "nav": [
-        "noshape ui parity lane4-1115 Main 3 1 0",
-        "Main"
-       ],
-       "viewOnly": []
+      {
+       "name": "Extrude 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
       },
-      "elements": 94,
-      "studios": {
-       "start boss-block Copy 1": {
-        "volumes": [
-         12000
-        ],
-        "features": [
-         [
-          "Sketch 1",
-          "newSketch",
-          "",
-          ""
-         ],
-         [
-          "Extrude 1",
-          "extrude",
-          "",
-          ""
-         ],
-         [
-          "Extrude 2",
-          "extrude",
-          "",
-          ""
-         ],
-         [
-          "Sketch 2",
-          "newSketch",
-          "",
-          ""
-         ]
-        ],
-        "parts": [
-         "Part 1"
-        ]
-       }
+      {
+       "name": "Extrude 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Sketch 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "(rollback bar)",
+       "depth": 0,
+       "folder": false,
+       "open": null
       }
-     }
+     ]
     }
-   ]
+   },
+   "t": 58390,
+   "te": 58390
   },
   {
    "step": 8,
@@ -1601,8 +1192,8 @@
     "name": "e2-above-s2"
    },
    "ok": true,
-   "ti": 62238,
-   "shot": "/root/live-scratch/uipshots/fl47-reorder-above-input-e2-above-s2.png",
+   "ti": 58390,
+   "shot": "/root/live2-scratch/l24/ev/shots/fl47-reorder-above-input-e2-above-s2.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -1695,50 +1286,43 @@
      "orthographic": true
     },
     "measure": null,
-    "variables": {
-     "tables": [],
-     "configuration": null,
-     "insert_into_all": null,
-     "configuration_panel": false,
-     "help": null
-    },
-    "configurations": null
-   },
-   "t": 64274,
-   "te": 64274,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
+    "featureTree": {
+     "rows": [
       {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
+       "name": "Sketch 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
       },
       {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
+       "name": "Extrude 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
       },
       {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
+       "name": "Extrude 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
       },
       {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
+       "name": "Sketch 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "(rollback bar)",
+       "depth": 0,
+       "folder": false,
+       "open": null
       }
      ]
     }
-   ]
+   },
+   "t": 60432,
+   "te": 60432
   },
   {
    "step": 9,
@@ -1747,7 +1331,7 @@
     "key": "mod+z"
    },
    "ok": true,
-   "ti": 66135,
+   "ti": 60432,
    "pointer": {
     "at": [
      70,
@@ -1758,7 +1342,7 @@
     ],
     "element": "span.os-list-item-name"
    },
-   "tdown": 66141,
+   "tdown": 60439,
    "state": {
     "focus": {
      "kind": "none"
@@ -1851,17 +1435,44 @@
      "orthographic": true
     },
     "measure": null,
-    "variables": {
-     "tables": [],
-     "configuration": null,
-     "insert_into_all": null,
-     "configuration_panel": false,
-     "help": null
-    },
-    "configurations": null
+    "featureTree": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Extrude 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Sketch 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Extrude 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "(rollback bar)",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      }
+     ]
+    }
    },
-   "t": 68075,
-   "te": 68075
+   "t": 62305,
+   "te": 62305,
+   "shot": "fl47-reorder-above-input-s09.png"
   },
   {
    "step": 10,
@@ -1870,7 +1481,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 68075,
+   "ti": 62514,
    "state": {
     "focus": {
      "kind": "none"
@@ -1963,17 +1574,43 @@
      "orthographic": true
     },
     "measure": null,
-    "variables": {
-     "tables": [],
-     "configuration": null,
-     "insert_into_all": null,
-     "configuration_panel": false,
-     "help": null
-    },
-    "configurations": null
+    "featureTree": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Extrude 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Sketch 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Extrude 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "(rollback bar)",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      }
+     ]
+    }
    },
-   "t": 72411,
-   "te": 72411
+   "t": 66859,
+   "te": 66859
   },
   {
    "step": 11,
@@ -1983,7 +1620,7 @@
     "ms": 2000
    },
    "ok": true,
-   "ti": 72411,
+   "ti": 66860,
    "state": {
     "focus": {
      "kind": "none"
@@ -2076,17 +1713,43 @@
      "orthographic": true
     },
     "measure": null,
-    "variables": {
-     "tables": [],
-     "configuration": null,
-     "insert_into_all": null,
-     "configuration_panel": false,
-     "help": null
-    },
-    "configurations": null
+    "featureTree": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Extrude 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Sketch 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Extrude 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "(rollback bar)",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      }
+     ]
+    }
    },
-   "t": 76246,
-   "te": 76246
+   "t": 70699,
+   "te": 70699
   },
   {
    "step": 12,
@@ -2096,7 +1759,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 76246,
+   "ti": 70699,
    "state": {
     "focus": {
      "kind": "none"
@@ -2189,40 +1852,43 @@
      "orthographic": true
     },
     "measure": null,
-    "variables": {
-     "tables": [],
-     "configuration": null,
-     "insert_into_all": null,
-     "configuration_panel": false,
-     "help": null
-    },
-    "configurations": null
-   },
-   "t": 79343,
-   "te": 79343,
-   "liveRead": [
-    {
-     "read": "errdump",
-     "result": [
-      [
-       "svg",
-       "[object SVGAnimatedString]",
-       "",
-       "",
-       53,
-       286
-      ],
-      [
-       "svg",
-       "[object SVGAnimatedString]",
-       "",
-       "",
-       53,
-       338
-      ]
+    "featureTree": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Extrude 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Sketch 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Extrude 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "(rollback bar)",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      }
      ]
     }
-   ]
+   },
+   "t": 73743,
+   "te": 73743
   },
   {
    "step": 13,
@@ -2232,7 +1898,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 81220,
+   "ti": 73743,
    "state": {
     "focus": {
      "kind": "none"
@@ -2325,396 +1991,43 @@
      "orthographic": true
     },
     "measure": null,
-    "variables": {
-     "tables": [],
-     "configuration": null,
-     "insert_into_all": null,
-     "configuration_panel": false,
-     "help": null
-    },
-    "configurations": null
-   },
-   "t": 84604,
-   "te": 84604,
-   "liveRead": [
-    {
-     "read": "ws",
-     "result": {
-      "url": {
-       "wvm": "w",
-       "id": "96663039d748842f7c25efc6",
-       "e": "c76d0f15c3cf89db4273b88d"
+    "featureTree": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
       },
-      "configuration": null,
-      "ui": {
-       "tabs": [
-        [
-         "Assembly 1",
-         ""
-        ],
-        [
-         "start empty",
-         ""
-        ],
-        [
-         "start empty Copy 1",
-         ""
-        ],
-        [
-         "start block",
-         ""
-        ],
-        [
-         "start block Copy 4",
-         ""
-        ],
-        [
-         "start block Copy 3",
-         ""
-        ],
-        [
-         "start block Copy 2",
-         ""
-        ],
-        [
-         "start block Copy 1",
-         ""
-        ],
-        [
-         "start vars",
-         ""
-        ],
-        [
-         "start block-broken",
-         ""
-        ],
-        [
-         "start live1866",
-         ""
-        ],
-        [
-         "start pin-block",
-         ""
-        ],
-        [
-         "start pin-block asm",
-         ""
-        ],
-        [
-         "start pin-block-apart asm",
-         ""
-        ],
-        [
-         "audit 1943 FS",
-         ""
-        ],
-        [
-         "audit 1943 parts",
-         ""
-        ],
-        [
-         "audit 1943 sub",
-         ""
-        ],
-        [
-         "audit 1943",
-         ""
-        ],
-        [
-         "start two-blocks",
-         ""
-        ],
-        [
-         "start config-blocks",
-         ""
-        ],
-        [
-         "start two-blocks asm",
-         ""
-        ],
-        [
-         "start two-blocks asm Copy 6",
-         ""
-        ],
-        [
-         "start two-blocks asm Copy 5",
-         ""
-        ],
-        [
-         "start two-blocks asm Copy 4",
-         ""
-        ],
-        [
-         "start two-blocks asm Copy 3",
-         ""
-        ],
-        [
-         "start two-blocks asm Copy 2",
-         ""
-        ],
-        [
-         "start two-blocks asm Copy 1",
-         ""
-        ],
-        [
-         "Sketch audit 1969",
-         ""
-        ],
-        [
-         "hole 1987 A",
-         ""
-        ],
-        [
-         "cyl probe 1989",
-         ""
-        ],
-        [
-         "audit 1990",
-         ""
-        ],
-        [
-         "frames 1989 c1",
-         ""
-        ],
-        [
-         "frames 1989 c2",
-         ""
-        ],
-        [
-         "frames 1989 c3",
-         ""
-        ],
-        [
-         "frames 1989 c4",
-         ""
-        ],
-        [
-         "frames 1989 c5",
-         ""
-        ],
-        [
-         "deleted creator 1993",
-         ""
-        ],
-        [
-         "block 1995",
-         ""
-        ],
-        [
-         "start sm-sketch",
-         ""
-        ],
-        [
-         "start plate (ui)",
-         ""
-        ],
-        [
-         "start plate",
-         ""
-        ],
-        [
-         "start hole-plate",
-         ""
-        ],
-        [
-         "start overlap",
-         ""
-        ],
-        [
-         "start config-blocks asm",
-         ""
-        ],
-        [
-         "live2 2233 case 1",
-         ""
-        ],
-        [
-         "live2 2233 case 2",
-         ""
-        ],
-        [
-         "live2 2233 case 3",
-         ""
-        ],
-        [
-         "live2 2233 case r6",
-         ""
-        ],
-        [
-         "live2 2233 case r10",
-         ""
-        ],
-        [
-         "live2 2233 case r50",
-         ""
-        ],
-        [
-         "Feature Studio 1",
-         ""
-        ],
-        [
-         "start frame-L",
-         ""
-        ],
-        [
-         "start frame-drawing",
-         ""
-        ],
-        [
-         "start pin",
-         ""
-        ],
-        [
-         "start hole-sketch",
-         ""
-        ],
-        [
-         "start surfaces",
-         ""
-        ],
-        [
-         "start curves",
-         ""
-        ],
-        [
-         "start frame-l",
-         ""
-        ],
-        [
-         "start sm-box",
-         ""
-        ],
-        [
-         "start bracket",
-         ""
-        ],
-        [
-         "start plate-bend",
-         ""
-        ],
-        [
-         "start boss-block",
-         ""
-        ],
-        [
-         "start boss-block Copy 1",
-         "active"
-        ],
-        [
-         "Part Studio 1",
-         ""
-        ],
-        [
-         "start hole-types-plate",
-         ""
-        ],
-        [
-         "q flat ops",
-         ""
-        ],
-        [
-         "start chamfer-fillet-block-drawing",
-         ""
-        ],
-        [
-         "start cylinder-drawing",
-         ""
-        ],
-        [
-         "start wrap-cylinder",
-         ""
-        ],
-        [
-         "start loft-guides",
-         ""
-        ],
-        [
-         "start measure-ties",
-         ""
-        ],
-        [
-         "start ridge",
-         ""
-        ],
-        [
-         "start up-to-next",
-         ""
-        ],
-        [
-         "start pin-block-holes",
-         ""
-        ],
-        [
-         "start pin-block-holes asm",
-         ""
-        ],
-        [
-         "start maker-plate",
-         ""
-        ],
-        [
-         "start spline-fillet-asm",
-         ""
-        ],
-        [
-         "start spline-fillet-asm asm",
-         ""
-        ],
-        [
-         "CAD Imports",
-         ""
-        ],
-        [
-         "start block-fillet",
-         ""
-        ]
-       ],
-       "nav": [
-        "noshape ui parity lane4-1115 Main 3 1 0",
-        "Main"
-       ],
-       "viewOnly": []
+      {
+       "name": "Extrude 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
       },
-      "elements": 94,
-      "studios": {
-       "start boss-block Copy 1": {
-        "volumes": [
-         12502.655
-        ],
-        "features": [
-         [
-          "Sketch 1",
-          "newSketch",
-          "",
-          ""
-         ],
-         [
-          "Extrude 1",
-          "extrude",
-          "",
-          ""
-         ],
-         [
-          "Sketch 2",
-          "newSketch",
-          "",
-          ""
-         ],
-         [
-          "Extrude 2",
-          "extrude",
-          "",
-          ""
-         ]
-        ],
-        "parts": [
-         "Part 1"
-        ]
-       }
+      {
+       "name": "Sketch 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Extrude 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "(rollback bar)",
+       "depth": 0,
+       "folder": false,
+       "open": null
       }
-     }
+     ]
     }
-   ]
+   },
+   "t": 77029,
+   "te": 77029
   },
   {
    "step": 14,
@@ -2723,8 +2036,8 @@
     "name": "undo1"
    },
    "ok": true,
-   "ti": 87836,
-   "shot": "/root/live-scratch/uipshots/fl47-reorder-above-input-undo1.png",
+   "ti": 77029,
+   "shot": "/root/live2-scratch/l24/ev/shots/fl47-reorder-above-input-undo1.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -2817,50 +2130,43 @@
      "orthographic": true
     },
     "measure": null,
-    "variables": {
-     "tables": [],
-     "configuration": null,
-     "insert_into_all": null,
-     "configuration_panel": false,
-     "help": null
-    },
-    "configurations": null
-   },
-   "t": 89936,
-   "te": 89936,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
+    "featureTree": {
+     "rows": [
       {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
+       "name": "Sketch 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
       },
       {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
+       "name": "Extrude 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
       },
       {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
+       "name": "Sketch 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
       },
       {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
+       "name": "Extrude 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "(rollback bar)",
+       "depth": 0,
+       "folder": false,
+       "open": null
       }
      ]
     }
-   ]
+   },
+   "t": 79060,
+   "te": 79060
   },
   {
    "step": 15,
@@ -2875,7 +2181,7 @@
     }
    },
    "ok": true,
-   "ti": 91833,
+   "ti": 79060,
    "dragPx": [
     [
      70,
@@ -2886,10 +2192,30 @@
      302
     ]
    ],
-   "tmove": 92508,
+   "tmove": 79732,
    "moves": 16,
-   "tdown": 92832,
-   "tup": 94735,
+   "tdown": 80070,
+   "tup": 81923,
+   "at": [
+    [
+     70,
+     339
+    ],
+    [
+     70,
+     302
+    ]
+   ],
+   "atExact": [
+    [
+     70,
+     339
+    ],
+    [
+     70,
+     302
+    ]
+   ],
    "state": {
     "focus": {
      "kind": "none"
@@ -2982,17 +2308,44 @@
      "orthographic": true
     },
     "measure": null,
-    "variables": {
-     "tables": [],
-     "configuration": null,
-     "insert_into_all": null,
-     "configuration_panel": false,
-     "help": null
-    },
-    "configurations": null
+    "featureTree": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Sketch 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Extrude 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Extrude 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "(rollback bar)",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      }
+     ]
+    }
    },
-   "t": 96664,
-   "te": 96664
+   "t": 83781,
+   "te": 83781,
+   "shot": "fl47-reorder-above-input-s15.png"
   },
   {
    "step": 16,
@@ -3001,7 +2354,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 96664,
+   "ti": 84006,
    "state": {
     "focus": {
      "kind": "none"
@@ -3094,17 +2447,43 @@
      "orthographic": true
     },
     "measure": null,
-    "variables": {
-     "tables": [],
-     "configuration": null,
-     "insert_into_all": null,
-     "configuration_panel": false,
-     "help": null
-    },
-    "configurations": null
+    "featureTree": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Sketch 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Extrude 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Extrude 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "(rollback bar)",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      }
+     ]
+    }
    },
-   "t": 101052,
-   "te": 101052
+   "t": 88302,
+   "te": 88302
   },
   {
    "step": 17,
@@ -3114,7 +2493,7 @@
     "ms": 2500
    },
    "ok": true,
-   "ti": 101052,
+   "ti": 88302,
    "state": {
     "focus": {
      "kind": "none"
@@ -3207,17 +2586,43 @@
      "orthographic": true
     },
     "measure": null,
-    "variables": {
-     "tables": [],
-     "configuration": null,
-     "insert_into_all": null,
-     "configuration_panel": false,
-     "help": null
-    },
-    "configurations": null
+    "featureTree": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Sketch 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Extrude 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Extrude 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "(rollback bar)",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      }
+     ]
+    }
    },
-   "t": 105402,
-   "te": 105402
+   "t": 92590,
+   "te": 92590
   },
   {
    "step": 18,
@@ -3227,7 +2632,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 105402,
+   "ti": 92590,
    "state": {
     "focus": {
      "kind": "none"
@@ -3320,40 +2725,43 @@
      "orthographic": true
     },
     "measure": null,
-    "variables": {
-     "tables": [],
-     "configuration": null,
-     "insert_into_all": null,
-     "configuration_panel": false,
-     "help": null
-    },
-    "configurations": null
-   },
-   "t": 108435,
-   "te": 108435,
-   "liveRead": [
-    {
-     "read": "errdump",
-     "result": [
-      [
-       "svg",
-       "[object SVGAnimatedString]",
-       "",
-       "",
-       53,
-       286
-      ],
-      [
-       "svg",
-       "[object SVGAnimatedString]",
-       "",
-       "",
-       53,
-       312
-      ]
+    "featureTree": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Sketch 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Extrude 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Extrude 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "(rollback bar)",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      }
      ]
     }
-   ]
+   },
+   "t": 95604,
+   "te": 95604
   },
   {
    "step": 19,
@@ -3365,10 +2773,14 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 110268,
-   "tmove": 110603,
+   "ti": 95604,
+   "tmove": 95937,
    "moves": 1,
    "at": [
+    70,
+    313
+   ],
+   "atExact": [
     70,
     313
    ],
@@ -3434,7 +2846,7 @@
      "redo": false
     },
     "message": null,
-    "tooltip": null,
+    "tooltip": "Sketch 2 (Hidden) is not fully defined",
     "sketch": null,
     "drawing": null,
     "camera": {
@@ -3464,121 +2876,44 @@
      "orthographic": true
     },
     "measure": null,
-    "variables": {
-     "tables": [],
-     "configuration": null,
-     "insert_into_all": null,
-     "configuration_panel": false,
-     "help": null
-    },
-    "configurations": null
-   },
-   "t": 113455,
-   "te": 113455,
-   "liveRead": [
-    {
-     "read": "tip",
-     "result": {
-      "tips": [
-       "Assembly 1",
-       "start empty",
-       "start empty Copy 1",
-       "start block",
-       "start block Copy 4",
-       "start block Copy 3",
-       "start block Copy 2",
-       "start block Copy 1",
-       "start vars",
-       "start block-broken",
-       "start live1866",
-       "start pin-block",
-       "start pin-block asm",
-       "start pin-block-apart asm",
-       "audit 1943 FS",
-       "audit 1943 parts",
-       "audit 1943 sub",
-       "audit 1943",
-       "start two-blocks",
-       "start config-blocks",
-       "start two-blocks asm",
-       "start two-blocks asm Copy 6",
-       "start two-blocks asm Copy 5",
-       "start two-blocks asm Copy 4",
-       "start two-blocks asm Copy 3",
-       "start two-blocks asm Copy 2",
-       "start two-blocks asm Copy 1",
-       "Sketch audit 1969",
-       "hole 1987 A",
-       "cyl probe 1989",
-       "audit 1990",
-       "frames 1989 c1",
-       "frames 1989 c2",
-       "frames 1989 c3",
-       "frames 1989 c4",
-       "frames 1989 c5",
-       "deleted creator 1993",
-       "block 1995",
-       "start sm-sketch",
-       "start plate (ui)",
-       "start plate",
-       "start hole-plate",
-       "start overlap",
-       "start config-blocks asm",
-       "live2 2233 case 1",
-       "live2 2233 case 2",
-       "live2 2233 case 3",
-       "live2 2233 case r6",
-       "live2 2233 case r10",
-       "live2 2233 case r50",
-       "Feature Studio 1",
-       "start frame-L",
-       "start frame-drawing",
-       "start pin",
-       "start hole-sketch",
-       "start surfaces",
-       "start curves",
-       "start frame-l",
-       "start sm-box",
-       "start bracket",
-       "start plate-bend",
-       "start boss-block",
-       "start boss-block Copy 1",
-       "Part Studio 1",
-       "start hole-types-plate",
-       "q flat ops",
-       "start chamfer-fillet-block-drawing",
-       "start cylinder-drawing",
-       "start wrap-cylinder",
-       "start loft-guides",
-       "start measure-ties",
-       "start ridge",
-       "start up-to-next",
-       "start pin-block-holes",
-       "start pin-block-holes asm",
-       "start maker-plate",
-       "start spline-fillet-asm",
-       "start spline-fillet-asm asm",
-       "CAD Imports",
-       "start block-fillet"
-      ],
-      "msgs": [],
-      "head": [],
-      "rows": [
-       [
-        "Sketch 1",
-        "",
-        "os-list-item ns-user-feature ns-list-item-hidden"
-       ],
-       [
-        "Sketch 2",
-        "",
-        "os-list-item ns-user-feature ns-list-item-hidden"
-       ]
-      ],
-      "bubbles": []
-     }
+    "featureTree": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Sketch 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Extrude 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Extrude 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "(rollback bar)",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      }
+     ]
     }
-   ]
+   },
+   "t": 98741,
+   "te": 98741,
+   "shot": "fl47-reorder-above-input-s19.png"
   },
   {
    "step": 20,
@@ -3590,10 +2925,14 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 115327,
-   "tmove": 115676,
+   "ti": 98971,
+   "tmove": 99312,
    "moves": 1,
    "at": [
+    70,
+    339
+   ],
+   "atExact": [
     70,
     339
    ],
@@ -3689,123 +3028,44 @@
      "orthographic": true
     },
     "measure": null,
-    "variables": {
-     "tables": [],
-     "configuration": null,
-     "insert_into_all": null,
-     "configuration_panel": false,
-     "help": null
-    },
-    "configurations": null
-   },
-   "t": 118557,
-   "te": 118557,
-   "liveRead": [
-    {
-     "read": "tip",
-     "result": {
-      "tips": [
-       "Assembly 1",
-       "start empty",
-       "start empty Copy 1",
-       "start block",
-       "start block Copy 4",
-       "start block Copy 3",
-       "start block Copy 2",
-       "start block Copy 1",
-       "start vars",
-       "start block-broken",
-       "start live1866",
-       "start pin-block",
-       "start pin-block asm",
-       "start pin-block-apart asm",
-       "audit 1943 FS",
-       "audit 1943 parts",
-       "audit 1943 sub",
-       "audit 1943",
-       "start two-blocks",
-       "start config-blocks",
-       "start two-blocks asm",
-       "start two-blocks asm Copy 6",
-       "start two-blocks asm Copy 5",
-       "start two-blocks asm Copy 4",
-       "start two-blocks asm Copy 3",
-       "start two-blocks asm Copy 2",
-       "start two-blocks asm Copy 1",
-       "Sketch audit 1969",
-       "hole 1987 A",
-       "cyl probe 1989",
-       "audit 1990",
-       "frames 1989 c1",
-       "frames 1989 c2",
-       "frames 1989 c3",
-       "frames 1989 c4",
-       "frames 1989 c5",
-       "deleted creator 1993",
-       "block 1995",
-       "start sm-sketch",
-       "start plate (ui)",
-       "start plate",
-       "start hole-plate",
-       "start overlap",
-       "start config-blocks asm",
-       "live2 2233 case 1",
-       "live2 2233 case 2",
-       "live2 2233 case 3",
-       "live2 2233 case r6",
-       "live2 2233 case r10",
-       "live2 2233 case r50",
-       "Feature Studio 1",
-       "start frame-L",
-       "start frame-drawing",
-       "start pin",
-       "start hole-sketch",
-       "start surfaces",
-       "start curves",
-       "start frame-l",
-       "start sm-box",
-       "start bracket",
-       "start plate-bend",
-       "start boss-block",
-       "start boss-block Copy 1",
-       "Part Studio 1",
-       "start hole-types-plate",
-       "q flat ops",
-       "start chamfer-fillet-block-drawing",
-       "start cylinder-drawing",
-       "start wrap-cylinder",
-       "start loft-guides",
-       "start measure-ties",
-       "start ridge",
-       "start up-to-next",
-       "start pin-block-holes",
-       "start pin-block-holes asm",
-       "start maker-plate",
-       "start spline-fillet-asm",
-       "start spline-fillet-asm asm",
-       "CAD Imports",
-       "start block-fillet",
-       "Extrude 1 <- Sketch 1",
-       "Extrude 1 <- Sketch 1"
-      ],
-      "msgs": [],
-      "head": [],
-      "rows": [
-       [
-        "Sketch 1",
-        "",
-        "os-list-item ns-user-feature ns-list-item-hidden"
-       ],
-       [
-        "Sketch 2",
-        "",
-        "os-list-item ns-user-feature ns-list-item-hidden"
-       ]
-      ],
-      "bubbles": []
-     }
+    "featureTree": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Sketch 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Extrude 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Extrude 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "(rollback bar)",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      }
+     ]
     }
-   ]
+   },
+   "t": 102163,
+   "te": 102163,
+   "shot": "fl47-reorder-above-input-s20.png"
   },
   {
    "step": 21,
@@ -3817,10 +3077,14 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 120429,
-   "tmove": 120770,
+   "ti": 102423,
+   "tmove": 102779,
    "moves": 1,
    "at": [
+    70,
+    365
+   ],
+   "atExact": [
     70,
     365
    ],
@@ -3916,123 +3180,44 @@
      "orthographic": true
     },
     "measure": null,
-    "variables": {
-     "tables": [],
-     "configuration": null,
-     "insert_into_all": null,
-     "configuration_panel": false,
-     "help": null
-    },
-    "configurations": null
-   },
-   "t": 123614,
-   "te": 123614,
-   "liveRead": [
-    {
-     "read": "tip",
-     "result": {
-      "tips": [
-       "Assembly 1",
-       "start empty",
-       "start empty Copy 1",
-       "start block",
-       "start block Copy 4",
-       "start block Copy 3",
-       "start block Copy 2",
-       "start block Copy 1",
-       "start vars",
-       "start block-broken",
-       "start live1866",
-       "start pin-block",
-       "start pin-block asm",
-       "start pin-block-apart asm",
-       "audit 1943 FS",
-       "audit 1943 parts",
-       "audit 1943 sub",
-       "audit 1943",
-       "start two-blocks",
-       "start config-blocks",
-       "start two-blocks asm",
-       "start two-blocks asm Copy 6",
-       "start two-blocks asm Copy 5",
-       "start two-blocks asm Copy 4",
-       "start two-blocks asm Copy 3",
-       "start two-blocks asm Copy 2",
-       "start two-blocks asm Copy 1",
-       "Sketch audit 1969",
-       "hole 1987 A",
-       "cyl probe 1989",
-       "audit 1990",
-       "frames 1989 c1",
-       "frames 1989 c2",
-       "frames 1989 c3",
-       "frames 1989 c4",
-       "frames 1989 c5",
-       "deleted creator 1993",
-       "block 1995",
-       "start sm-sketch",
-       "start plate (ui)",
-       "start plate",
-       "start hole-plate",
-       "start overlap",
-       "start config-blocks asm",
-       "live2 2233 case 1",
-       "live2 2233 case 2",
-       "live2 2233 case 3",
-       "live2 2233 case r6",
-       "live2 2233 case r10",
-       "live2 2233 case r50",
-       "Feature Studio 1",
-       "start frame-L",
-       "start frame-drawing",
-       "start pin",
-       "start hole-sketch",
-       "start surfaces",
-       "start curves",
-       "start frame-l",
-       "start sm-box",
-       "start bracket",
-       "start plate-bend",
-       "start boss-block",
-       "start boss-block Copy 1",
-       "Part Studio 1",
-       "start hole-types-plate",
-       "q flat ops",
-       "start chamfer-fillet-block-drawing",
-       "start cylinder-drawing",
-       "start wrap-cylinder",
-       "start loft-guides",
-       "start measure-ties",
-       "start ridge",
-       "start up-to-next",
-       "start pin-block-holes",
-       "start pin-block-holes asm",
-       "start maker-plate",
-       "start spline-fillet-asm",
-       "start spline-fillet-asm asm",
-       "CAD Imports",
-       "start block-fillet",
-       "Extrude 2 <- Sketch 2",
-       "Extrude 2 <- Sketch 2"
-      ],
-      "msgs": [],
-      "head": [],
-      "rows": [
-       [
-        "Sketch 1",
-        "",
-        "os-list-item ns-user-feature ns-list-item-hidden"
-       ],
-       [
-        "Sketch 2",
-        "",
-        "os-list-item ns-user-feature ns-list-item-hidden"
-       ]
-      ],
-      "bubbles": []
-     }
+    "featureTree": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Sketch 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Extrude 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Extrude 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "(rollback bar)",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      }
+     ]
     }
-   ]
+   },
+   "t": 105671,
+   "te": 105671,
+   "shot": "fl47-reorder-above-input-s21.png"
   },
   {
    "step": 22,
@@ -4042,7 +3227,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 125491,
+   "ti": 105973,
    "state": {
     "focus": {
      "kind": "none"
@@ -4135,396 +3320,43 @@
      "orthographic": true
     },
     "measure": null,
-    "variables": {
-     "tables": [],
-     "configuration": null,
-     "insert_into_all": null,
-     "configuration_panel": false,
-     "help": null
-    },
-    "configurations": null
-   },
-   "t": 128963,
-   "te": 128963,
-   "liveRead": [
-    {
-     "read": "ws",
-     "result": {
-      "url": {
-       "wvm": "w",
-       "id": "96663039d748842f7c25efc6",
-       "e": "c76d0f15c3cf89db4273b88d"
+    "featureTree": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
       },
-      "configuration": null,
-      "ui": {
-       "tabs": [
-        [
-         "Assembly 1",
-         ""
-        ],
-        [
-         "start empty",
-         ""
-        ],
-        [
-         "start empty Copy 1",
-         ""
-        ],
-        [
-         "start block",
-         ""
-        ],
-        [
-         "start block Copy 4",
-         ""
-        ],
-        [
-         "start block Copy 3",
-         ""
-        ],
-        [
-         "start block Copy 2",
-         ""
-        ],
-        [
-         "start block Copy 1",
-         ""
-        ],
-        [
-         "start vars",
-         ""
-        ],
-        [
-         "start block-broken",
-         ""
-        ],
-        [
-         "start live1866",
-         ""
-        ],
-        [
-         "start pin-block",
-         ""
-        ],
-        [
-         "start pin-block asm",
-         ""
-        ],
-        [
-         "start pin-block-apart asm",
-         ""
-        ],
-        [
-         "audit 1943 FS",
-         ""
-        ],
-        [
-         "audit 1943 parts",
-         ""
-        ],
-        [
-         "audit 1943 sub",
-         ""
-        ],
-        [
-         "audit 1943",
-         ""
-        ],
-        [
-         "start two-blocks",
-         ""
-        ],
-        [
-         "start config-blocks",
-         ""
-        ],
-        [
-         "start two-blocks asm",
-         ""
-        ],
-        [
-         "start two-blocks asm Copy 6",
-         ""
-        ],
-        [
-         "start two-blocks asm Copy 5",
-         ""
-        ],
-        [
-         "start two-blocks asm Copy 4",
-         ""
-        ],
-        [
-         "start two-blocks asm Copy 3",
-         ""
-        ],
-        [
-         "start two-blocks asm Copy 2",
-         ""
-        ],
-        [
-         "start two-blocks asm Copy 1",
-         ""
-        ],
-        [
-         "Sketch audit 1969",
-         ""
-        ],
-        [
-         "hole 1987 A",
-         ""
-        ],
-        [
-         "cyl probe 1989",
-         ""
-        ],
-        [
-         "audit 1990",
-         ""
-        ],
-        [
-         "frames 1989 c1",
-         ""
-        ],
-        [
-         "frames 1989 c2",
-         ""
-        ],
-        [
-         "frames 1989 c3",
-         ""
-        ],
-        [
-         "frames 1989 c4",
-         ""
-        ],
-        [
-         "frames 1989 c5",
-         ""
-        ],
-        [
-         "deleted creator 1993",
-         ""
-        ],
-        [
-         "block 1995",
-         ""
-        ],
-        [
-         "start sm-sketch",
-         ""
-        ],
-        [
-         "start plate (ui)",
-         ""
-        ],
-        [
-         "start plate",
-         ""
-        ],
-        [
-         "start hole-plate",
-         ""
-        ],
-        [
-         "start overlap",
-         ""
-        ],
-        [
-         "start config-blocks asm",
-         ""
-        ],
-        [
-         "live2 2233 case 1",
-         ""
-        ],
-        [
-         "live2 2233 case 2",
-         ""
-        ],
-        [
-         "live2 2233 case 3",
-         ""
-        ],
-        [
-         "live2 2233 case r6",
-         ""
-        ],
-        [
-         "live2 2233 case r10",
-         ""
-        ],
-        [
-         "live2 2233 case r50",
-         ""
-        ],
-        [
-         "Feature Studio 1",
-         ""
-        ],
-        [
-         "start frame-L",
-         ""
-        ],
-        [
-         "start frame-drawing",
-         ""
-        ],
-        [
-         "start pin",
-         ""
-        ],
-        [
-         "start hole-sketch",
-         ""
-        ],
-        [
-         "start surfaces",
-         ""
-        ],
-        [
-         "start curves",
-         ""
-        ],
-        [
-         "start frame-l",
-         ""
-        ],
-        [
-         "start sm-box",
-         ""
-        ],
-        [
-         "start bracket",
-         ""
-        ],
-        [
-         "start plate-bend",
-         ""
-        ],
-        [
-         "start boss-block",
-         ""
-        ],
-        [
-         "start boss-block Copy 1",
-         "active"
-        ],
-        [
-         "Part Studio 1",
-         ""
-        ],
-        [
-         "start hole-types-plate",
-         ""
-        ],
-        [
-         "q flat ops",
-         ""
-        ],
-        [
-         "start chamfer-fillet-block-drawing",
-         ""
-        ],
-        [
-         "start cylinder-drawing",
-         ""
-        ],
-        [
-         "start wrap-cylinder",
-         ""
-        ],
-        [
-         "start loft-guides",
-         ""
-        ],
-        [
-         "start measure-ties",
-         ""
-        ],
-        [
-         "start ridge",
-         ""
-        ],
-        [
-         "start up-to-next",
-         ""
-        ],
-        [
-         "start pin-block-holes",
-         ""
-        ],
-        [
-         "start pin-block-holes asm",
-         ""
-        ],
-        [
-         "start maker-plate",
-         ""
-        ],
-        [
-         "start spline-fillet-asm",
-         ""
-        ],
-        [
-         "start spline-fillet-asm asm",
-         ""
-        ],
-        [
-         "CAD Imports",
-         ""
-        ],
-        [
-         "start block-fillet",
-         ""
-        ]
-       ],
-       "nav": [
-        "noshape ui parity lane4-1115 Main 3 1 0",
-        "Main"
-       ],
-       "viewOnly": []
+      {
+       "name": "Sketch 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
       },
-      "elements": 94,
-      "studios": {
-       "start boss-block Copy 1": {
-        "volumes": [
-         12502.655
-        ],
-        "features": [
-         [
-          "Sketch 1",
-          "newSketch",
-          "",
-          ""
-         ],
-         [
-          "Sketch 2",
-          "newSketch",
-          "",
-          ""
-         ],
-         [
-          "Extrude 1",
-          "extrude",
-          "",
-          ""
-         ],
-         [
-          "Extrude 2",
-          "extrude",
-          "",
-          ""
-         ]
-        ],
-        "parts": [
-         "Part 1"
-        ]
-       }
+      {
+       "name": "Extrude 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Extrude 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "(rollback bar)",
+       "depth": 0,
+       "folder": false,
+       "open": null
       }
-     }
+     ]
     }
-   ]
+   },
+   "t": 109313,
+   "te": 109313
   },
   {
    "step": 23,
@@ -4533,8 +3365,8 @@
     "name": "s2-above-e1"
    },
    "ok": true,
-   "ti": 132145,
-   "shot": "/root/live-scratch/uipshots/fl47-reorder-above-input-s2-above-e1.png",
+   "ti": 109313,
+   "shot": "/root/live2-scratch/l24/ev/shots/fl47-reorder-above-input-s2-above-e1.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -4627,50 +3459,43 @@
      "orthographic": true
     },
     "measure": null,
-    "variables": {
-     "tables": [],
-     "configuration": null,
-     "insert_into_all": null,
-     "configuration_panel": false,
-     "help": null
-    },
-    "configurations": null
-   },
-   "t": 134179,
-   "te": 134179,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
+    "featureTree": {
+     "rows": [
       {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
+       "name": "Sketch 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
       },
       {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
+       "name": "Sketch 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
       },
       {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
+       "name": "Extrude 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
       },
       {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
+       "name": "Extrude 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "(rollback bar)",
+       "depth": 0,
+       "folder": false,
+       "open": null
       }
      ]
     }
-   ]
+   },
+   "t": 111364,
+   "te": 111364
   },
   {
    "step": 24,
@@ -4679,7 +3504,7 @@
     "key": "mod+z"
    },
    "ok": true,
-   "ti": 136049,
+   "ti": 111364,
    "pointer": {
     "at": [
      70,
@@ -4690,7 +3515,7 @@
     ],
     "element": "span.os-list-item-name"
    },
-   "tdown": 136056,
+   "tdown": 111371,
    "state": {
     "focus": {
      "kind": "none"
@@ -4783,17 +3608,44 @@
      "orthographic": true
     },
     "measure": null,
-    "variables": {
-     "tables": [],
-     "configuration": null,
-     "insert_into_all": null,
-     "configuration_panel": false,
-     "help": null
-    },
-    "configurations": null
+    "featureTree": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Extrude 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Sketch 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Extrude 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "(rollback bar)",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      }
+     ]
+    }
    },
-   "t": 138017,
-   "te": 138017
+   "t": 113293,
+   "te": 113293,
+   "shot": "fl47-reorder-above-input-s24.png"
   },
   {
    "step": 25,
@@ -4802,7 +3654,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 138017,
+   "ti": 113519,
    "state": {
     "focus": {
      "kind": "none"
@@ -4895,17 +3747,43 @@
      "orthographic": true
     },
     "measure": null,
-    "variables": {
-     "tables": [],
-     "configuration": null,
-     "insert_into_all": null,
-     "configuration_panel": false,
-     "help": null
-    },
-    "configurations": null
+    "featureTree": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Extrude 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Sketch 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Extrude 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "(rollback bar)",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      }
+     ]
+    }
    },
-   "t": 142357,
-   "te": 142357
+   "t": 117827,
+   "te": 117827
   },
   {
    "step": 26,
@@ -4915,7 +3793,7 @@
     "ms": 2000
    },
    "ok": true,
-   "ti": 142357,
+   "ti": 117827,
    "state": {
     "focus": {
      "kind": "none"
@@ -5008,17 +3886,43 @@
      "orthographic": true
     },
     "measure": null,
-    "variables": {
-     "tables": [],
-     "configuration": null,
-     "insert_into_all": null,
-     "configuration_panel": false,
-     "help": null
-    },
-    "configurations": null
+    "featureTree": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Extrude 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Sketch 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Extrude 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "(rollback bar)",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      }
+     ]
+    }
    },
-   "t": 146177,
-   "te": 146177
+   "t": 121639,
+   "te": 121639
   },
   {
    "step": 27,
@@ -5028,7 +3932,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 146177,
+   "ti": 121639,
    "state": {
     "focus": {
      "kind": "none"
@@ -5121,40 +4025,43 @@
      "orthographic": true
     },
     "measure": null,
-    "variables": {
-     "tables": [],
-     "configuration": null,
-     "insert_into_all": null,
-     "configuration_panel": false,
-     "help": null
-    },
-    "configurations": null
-   },
-   "t": 149230,
-   "te": 149230,
-   "liveRead": [
-    {
-     "read": "errdump",
-     "result": [
-      [
-       "svg",
-       "[object SVGAnimatedString]",
-       "",
-       "",
-       53,
-       286
-      ],
-      [
-       "svg",
-       "[object SVGAnimatedString]",
-       "",
-       "",
-       53,
-       338
-      ]
+    "featureTree": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Extrude 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Sketch 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Extrude 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "(rollback bar)",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      }
      ]
     }
-   ]
+   },
+   "t": 124694,
+   "te": 124694
   },
   {
    "step": 28,
@@ -5164,7 +4071,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 151080,
+   "ti": 124694,
    "state": {
     "focus": {
      "kind": "none"
@@ -5257,396 +4164,43 @@
      "orthographic": true
     },
     "measure": null,
-    "variables": {
-     "tables": [],
-     "configuration": null,
-     "insert_into_all": null,
-     "configuration_panel": false,
-     "help": null
-    },
-    "configurations": null
-   },
-   "t": 154454,
-   "te": 154455,
-   "liveRead": [
-    {
-     "read": "ws",
-     "result": {
-      "url": {
-       "wvm": "w",
-       "id": "96663039d748842f7c25efc6",
-       "e": "c76d0f15c3cf89db4273b88d"
+    "featureTree": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
       },
-      "configuration": null,
-      "ui": {
-       "tabs": [
-        [
-         "Assembly 1",
-         ""
-        ],
-        [
-         "start empty",
-         ""
-        ],
-        [
-         "start empty Copy 1",
-         ""
-        ],
-        [
-         "start block",
-         ""
-        ],
-        [
-         "start block Copy 4",
-         ""
-        ],
-        [
-         "start block Copy 3",
-         ""
-        ],
-        [
-         "start block Copy 2",
-         ""
-        ],
-        [
-         "start block Copy 1",
-         ""
-        ],
-        [
-         "start vars",
-         ""
-        ],
-        [
-         "start block-broken",
-         ""
-        ],
-        [
-         "start live1866",
-         ""
-        ],
-        [
-         "start pin-block",
-         ""
-        ],
-        [
-         "start pin-block asm",
-         ""
-        ],
-        [
-         "start pin-block-apart asm",
-         ""
-        ],
-        [
-         "audit 1943 FS",
-         ""
-        ],
-        [
-         "audit 1943 parts",
-         ""
-        ],
-        [
-         "audit 1943 sub",
-         ""
-        ],
-        [
-         "audit 1943",
-         ""
-        ],
-        [
-         "start two-blocks",
-         ""
-        ],
-        [
-         "start config-blocks",
-         ""
-        ],
-        [
-         "start two-blocks asm",
-         ""
-        ],
-        [
-         "start two-blocks asm Copy 6",
-         ""
-        ],
-        [
-         "start two-blocks asm Copy 5",
-         ""
-        ],
-        [
-         "start two-blocks asm Copy 4",
-         ""
-        ],
-        [
-         "start two-blocks asm Copy 3",
-         ""
-        ],
-        [
-         "start two-blocks asm Copy 2",
-         ""
-        ],
-        [
-         "start two-blocks asm Copy 1",
-         ""
-        ],
-        [
-         "Sketch audit 1969",
-         ""
-        ],
-        [
-         "hole 1987 A",
-         ""
-        ],
-        [
-         "cyl probe 1989",
-         ""
-        ],
-        [
-         "audit 1990",
-         ""
-        ],
-        [
-         "frames 1989 c1",
-         ""
-        ],
-        [
-         "frames 1989 c2",
-         ""
-        ],
-        [
-         "frames 1989 c3",
-         ""
-        ],
-        [
-         "frames 1989 c4",
-         ""
-        ],
-        [
-         "frames 1989 c5",
-         ""
-        ],
-        [
-         "deleted creator 1993",
-         ""
-        ],
-        [
-         "block 1995",
-         ""
-        ],
-        [
-         "start sm-sketch",
-         ""
-        ],
-        [
-         "start plate (ui)",
-         ""
-        ],
-        [
-         "start plate",
-         ""
-        ],
-        [
-         "start hole-plate",
-         ""
-        ],
-        [
-         "start overlap",
-         ""
-        ],
-        [
-         "start config-blocks asm",
-         ""
-        ],
-        [
-         "live2 2233 case 1",
-         ""
-        ],
-        [
-         "live2 2233 case 2",
-         ""
-        ],
-        [
-         "live2 2233 case 3",
-         ""
-        ],
-        [
-         "live2 2233 case r6",
-         ""
-        ],
-        [
-         "live2 2233 case r10",
-         ""
-        ],
-        [
-         "live2 2233 case r50",
-         ""
-        ],
-        [
-         "Feature Studio 1",
-         ""
-        ],
-        [
-         "start frame-L",
-         ""
-        ],
-        [
-         "start frame-drawing",
-         ""
-        ],
-        [
-         "start pin",
-         ""
-        ],
-        [
-         "start hole-sketch",
-         ""
-        ],
-        [
-         "start surfaces",
-         ""
-        ],
-        [
-         "start curves",
-         ""
-        ],
-        [
-         "start frame-l",
-         ""
-        ],
-        [
-         "start sm-box",
-         ""
-        ],
-        [
-         "start bracket",
-         ""
-        ],
-        [
-         "start plate-bend",
-         ""
-        ],
-        [
-         "start boss-block",
-         ""
-        ],
-        [
-         "start boss-block Copy 1",
-         "active"
-        ],
-        [
-         "Part Studio 1",
-         ""
-        ],
-        [
-         "start hole-types-plate",
-         ""
-        ],
-        [
-         "q flat ops",
-         ""
-        ],
-        [
-         "start chamfer-fillet-block-drawing",
-         ""
-        ],
-        [
-         "start cylinder-drawing",
-         ""
-        ],
-        [
-         "start wrap-cylinder",
-         ""
-        ],
-        [
-         "start loft-guides",
-         ""
-        ],
-        [
-         "start measure-ties",
-         ""
-        ],
-        [
-         "start ridge",
-         ""
-        ],
-        [
-         "start up-to-next",
-         ""
-        ],
-        [
-         "start pin-block-holes",
-         ""
-        ],
-        [
-         "start pin-block-holes asm",
-         ""
-        ],
-        [
-         "start maker-plate",
-         ""
-        ],
-        [
-         "start spline-fillet-asm",
-         ""
-        ],
-        [
-         "start spline-fillet-asm asm",
-         ""
-        ],
-        [
-         "CAD Imports",
-         ""
-        ],
-        [
-         "start block-fillet",
-         ""
-        ]
-       ],
-       "nav": [
-        "noshape ui parity lane4-1115 Main 3 1 0",
-        "Main"
-       ],
-       "viewOnly": []
+      {
+       "name": "Extrude 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
       },
-      "elements": 94,
-      "studios": {
-       "start boss-block Copy 1": {
-        "volumes": [
-         12502.655
-        ],
-        "features": [
-         [
-          "Sketch 1",
-          "newSketch",
-          "",
-          ""
-         ],
-         [
-          "Extrude 1",
-          "extrude",
-          "",
-          ""
-         ],
-         [
-          "Sketch 2",
-          "newSketch",
-          "",
-          ""
-         ],
-         [
-          "Extrude 2",
-          "extrude",
-          "",
-          ""
-         ]
-        ],
-        "parts": [
-         "Part 1"
-        ]
-       }
+      {
+       "name": "Sketch 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "Extrude 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "(rollback bar)",
+       "depth": 0,
+       "folder": false,
+       "open": null
       }
-     }
+     ]
     }
-   ]
+   },
+   "t": 128030,
+   "te": 128030
   },
   {
    "step": 29,
@@ -5655,8 +4209,8 @@
     "name": "undo2"
    },
    "ok": true,
-   "ti": 157499,
-   "shot": "/root/live-scratch/uipshots/fl47-reorder-above-input-undo2.png",
+   "ti": 128030,
+   "shot": "/root/live2-scratch/l24/ev/shots/fl47-reorder-above-input-undo2.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -5749,51 +4303,88 @@
      "orthographic": true
     },
     "measure": null,
-    "variables": {
-     "tables": [],
-     "configuration": null,
-     "insert_into_all": null,
-     "configuration_panel": false,
-     "help": null
-    },
-    "configurations": null
-   },
-   "t": 159545,
-   "te": 159545,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
+    "featureTree": {
+     "rows": [
       {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
+       "name": "Sketch 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
       },
       {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
+       "name": "Extrude 1",
+       "depth": 0,
+       "folder": false,
+       "open": null
       },
       {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
+       "name": "Sketch 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
       },
       {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
+       "name": "Extrude 2",
+       "depth": 0,
+       "folder": false,
+       "open": null
+      },
+      {
+       "name": "(rollback bar)",
+       "depth": 0,
+       "folder": false,
+       "open": null
       }
      ]
     }
-   ]
+   },
+   "t": 130035,
+   "te": 130035
   }
  ],
- "t0_epoch_ms": 1796078195343
+ "t0_epoch_ms": 1797147311642,
+ "end_data": {
+  "features": [
+   {
+    "name": "Sketch 1",
+    "type": "newSketch",
+    "suppressed": false,
+    "status": "OK",
+    "inactive": false
+   },
+   {
+    "name": "Extrude 1",
+    "type": "extrude",
+    "suppressed": false,
+    "status": "OK",
+    "inactive": false
+   },
+   {
+    "name": "Sketch 2",
+    "type": "newSketch",
+    "suppressed": false,
+    "status": "OK",
+    "inactive": false
+   },
+   {
+    "name": "Extrude 2",
+    "type": "extrude",
+    "suppressed": false,
+    "status": "OK",
+    "inactive": false
+   }
+  ],
+  "rollbackIndex": 4,
+  "parts": [
+   "Part 1"
+  ],
+  "box": [
+   -20,
+   -15,
+   0,
+   20,
+   15,
+   20
+  ]
+ }
 }
