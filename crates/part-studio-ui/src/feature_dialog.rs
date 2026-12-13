@@ -487,7 +487,7 @@ impl FeatureDialog {
         fill_defaults(&ty.params, &mut feature.params, &units);
         let filled_at_open = ty.params.iter().filter(|s| matches!(s.kind, ParamKind::Query { .. }) && !feature.params.query(s.id).is_empty()).map(|s| s.id.to_string()).collect();
         // Live (dialogs/fillet-01): a group that is on by default starts folded
-        // ("› ☑ Allow edge overflow"); checking a group unfolds it.
+        // ("› ☑ Allow edge overflow").
         let collapsed_groups = ty
             .params
             .iter()
@@ -3053,11 +3053,14 @@ impl FeatureDialog {
         self.typed_over.remove(path).filter(|v| matches!(v, ParamValue::Expr(e) if e.text.trim() == typed.trim()))
     }
 
-    /// `v` back in the field at `path`.
+    /// `v` back in the field at `path`. A preview already run on the text it replaces (a cleared field's empty value,
+    /// regenerated before the Blur arrives) runs again: its error would stay on the field (live
+    /// ev1212-extrude-edit-depth-cleared-then-escape s8: Depth back to 10 mm, not pink).
     fn put_back(&mut self, path: &str, v: ParamValue) {
-        if let Some((vals, id)) = self.values_for_path_mut(path) {
-            vals.set(&id, v);
-        }
+        let Some((vals, id)) = self.values_for_path_mut(path) else { return };
+        let other = vals.get(&id) != Some(&v);
+        vals.set(&id, v);
+        self.typed_pending |= other;
     }
 
     fn set_text_value(&mut self, path: &str, text: String) -> bool {
@@ -3688,13 +3691,9 @@ impl FeatureDialog {
                     .child({
                         let view = cx.entity();
                         let p2 = path.to_string();
-                        let toggle = move |this: &mut Self, cx: &mut Context<Self>| {
-                            // Checking a group unfolds it.
-                            if header && !on {
-                                this.collapsed_groups.remove(&path_s);
-                            }
-                            this.set_value(&path_s, ParamValue::Bool(!on), cx)
-                        };
+                        // A group keeps its fold through unticking and ticking (live2
+                        // ev1212-fillet-edit-edge-overflow-off-then-on s28: "› ☑ Allow edge overflow" folded again).
+                        let toggle = move |this: &mut Self, cx: &mut Context<Self>| this.set_value(&path_s, ParamValue::Bool(!on), cx);
                         let focus = self.tab_stop(&format!("cb:{path}"), cx);
                         let bool_unconfigure = (prefix.is_none() && self.configured.contains(s.id)).then(|| s.id.to_string());
                         let cb = crate::ui::os_checkbox_focused(SharedString::from(format!("cb-{path}")), "", on, focus.is_focused(window))

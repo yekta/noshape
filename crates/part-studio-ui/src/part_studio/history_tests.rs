@@ -384,6 +384,26 @@ fn a_field_in_a_folded_group_is_active_unseen(cx: &mut TestAppContext) {
     assert_eq!((query.as_deref(), active, focus.as_deref()), (Some("entities"), vec!["Entities to fillet".to_string()], Some("Entities to fillet")), "Radius -> Width");
 }
 
+/// Live2 ev1212-fillet-edit-edge-overflow-off-then-on s24-28: "› ☑ Allow edge overflow" unticked and ticked again stays
+/// folded: Edges to keep isn't shown and the keyboard stays on the checkbox.
+#[gpui::test]
+fn a_folded_group_ticked_again_stays_folded(cx: &mut TestAppContext) {
+    let (window, view, d) = fillet_on_an_edge(cx, "hist-folded-retick");
+    let click = |cx: &mut TestAppContext| {
+        let cb = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("cbl-allowEdgeOverflow").expect("Allow edge overflow");
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(cb.center(), gpui_kit::Modifiers::default());
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        draw(cx, window);
+        let state = cx.update_window(window, |_, w, cx| d.read(cx).ui_state(w, cx)).unwrap();
+        let labels: Vec<String> = state["fields"].as_array().into_iter().flatten().filter_map(|f| f["label"].as_str().map(str::to_string)).collect();
+        let focus = cx.update_window(window, |_, w, cx| d.read(cx).ui_focus(w, cx)).unwrap().and_then(|f| f["label"].as_str().map(str::to_string));
+        (cx.update(|cx| d.read(cx).feature.params.bool("allowEdgeOverflow")), labels.contains(&"Edges to keep".to_string()), focus)
+    };
+    draw(cx, window);
+    assert_eq!(click(cx), (false, false, Some("Allow edge overflow".to_string())), "unticked");
+    assert_eq!(click(cx), (true, false, Some("Allow edge overflow".to_string())), "ticked again, still folded");
+}
+
 /// Live fv51-variable-point-on-edge s17: Add point on edge makes the new point's Edge active and gives it the keyboard.
 #[gpui::test]
 fn add_point_on_edge_focuses_the_new_edge_field(cx: &mut TestAppContext) {

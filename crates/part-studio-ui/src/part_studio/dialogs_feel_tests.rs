@@ -3938,6 +3938,7 @@ fn tab_after_clearing_a_field_puts_its_value_back(cx: &mut TestAppContext) {
         other => format!("{other:?}"),
     });
     assert_eq!(depth, "10 mm", "its value back, no error");
+    assert_eq!(dialog.read_with(cx, |d, _| d.field_error("depth")), None, "Depth not pink");
     assert_eq!(cx.update(|cx| view.read(cx).undo_redo_state(cx)), (false, false), "cleared, Tab");
 }
 
