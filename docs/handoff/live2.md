@@ -6,9 +6,11 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
 
 ## FACE-SKETCH RECORDER ARTEFACTS: all 34 tilted face-sketch seeds retaken and landed 12-12 (uip/run.mjs SKZ fix); none left.
 
-## NOW (20:4x UTC 12-13) lists/gens in /root/live2-scratch/l24
-- Nothing running. Done through L2 eh / L4 c105 (all committed; last QUEUED 4b625ef5). Next: new L2 (c38/genl2ei.py)
-  and L4 (c106) batches in the focus order (sketch interaction, Boolean/Extrude dialogs, hover/select combined).
+## NOW (20:5x UTC 12-13) lists/gens in /root/live2-scratch/l24
+- RUNNING (20:5x): L2 ei = lead's PARALLEL batch for skasm (c38/genl2ei.py, list c38/l2ei.txt): (a) 7.15 deg steeper
+  after hovering the first line's middle, jumped start (12,20); (b) 40 px ref woken, 250 px line 1 deg off; (c) 250 px
+  ref woken, 76 px line 4 deg off. On finish: an2s.py, c38/l2ei-live.json, put, commit, queue, results to skasm (or
+  via lead if >200k). Done through L2 eh / L4 c105 (last QUEUED 4b625ef5). Then new L2 ej / L4 c106 batches.
   Analyse, put, commit, re-queue; sketch to skasm, dialog/selection to psui (agent_status first; >200k -> via lead).
   Requests done 12-13: psui cm375-edge-face-sel retake (one-part block menu really lacks Delete Part/material/Add
   comment rows; Curve/surface analysis now present); psui Material Variable tab (c105: #myMaterial field, '#'
@@ -16,7 +18,6 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   1.5 yes 2.15 no; 76 px 5 yes 7 no; 40 px none even 2.7; a start near the hovered middle's x is pulled VERTICAL and
   PARALLEL never joins it) and snap splits (ef: centre reach ~2 left/up/down vs 1.9 right none; HORIZONTAL only to
   the LAST line's end; 45 deg line 1 mm off tangency no TANGENT).
-  Ctrl-click (mod) in Boolean/Extrude opens the dialog's view menu; shift-click toggles like a click.
   Snap reach so far (no hover): centre 1.5 yes / 2 no; midpoint 2 yes / 2.6 no; line end 2 yes / 3 HORIZONTAL only.
   L4 two-part setup: c97/gen97.py lines 1-49 (P2N = cylinder r5 on Part 1's top as a SEPARATE Part 2, region first,
   then New; B=P2N+BOOL, BA about text, CT/CS Part 2 top/side, END). L4 analysis: ~/tmp/live/an4c.py <n> (dialog
