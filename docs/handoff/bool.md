@@ -4,7 +4,7 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-13 12:39 UTC.
 
-## RESUME HERE (12-13 12:39 UTC): 1663 stack queued; NOW coaxial hole cut (probe mid-way)
+## RESUME HERE (12-13 12:51 UTC): 1663 stack queued; coax closed; NOW TANGENT-SECTION-MARCH
 - LANDED: f19e627a (599 + Windows heal) as 6a861201 10:45; volume switch 3a1d4b39 (df314786c2). Worktrees bool-winprobe/
   winfix/599/volume, branch bool-winprobe, host copies removed (winfix probe diff /root/bool-scratch/bool-winfix-probe.diff).
 - 1663 + 2115 + tolerance retry QUEUED 88ddf506 (12:28, bool-1663; lead: no re-gate). Gate PASS rc 3 (replay 4911->4910,
@@ -29,24 +29,12 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-13 12:39 UT
   inside the STEP's 5e-6 uncertainty) is Parasolid's tolerant merge; OCCT's fuzzy 5e-6 (+68 mm3) and unify linear tolerance
   (no change) don't give it (TICKETS row). Probe: /root/bool-scratch/bin/usdtol.cpp (link: g++ 15, --start-group libTK*.a);
   bool-mt brep_replay.rs SHOW_OCCT prints OCCT's unified counts; cases vibe2 ~/tmp/bool/gam/{one,fz}.
-- NOW (lead 12-13): BOOL-COAXIAL-HOLE-CUT (a04711 Extrude 4; live Part 3 9/22/15, 213.951 mm3). Bar: live's counts +
-  valid, gate unchanged elsewhere, ONE gate cycle. Re-recorded 12:2x as case 420243e7f5e157f5 (1 tool, 11 faces): vibe2
-  ~/tmp/bool/coax/one (+ rec/ = all asm-isaac-ball Booleans, ops binary coax/ops: delete when done), ymini
-  ~/noshape-host/bool-keep/coax/one. OCCT by platform: Mac 10/22/14 213.948, vibe2 11/25/15 (lead: a win = same on every OS).
-  GEOMETRY: tool = 25 mm prism along ~the tube axis (1.17 deg apart, axes cross at the end face centre). Tool plane
-  face 7 (arg1 f3) is tangent to the tube's r5 outer cylinder (face 0) at the end face (face 2): the cylinder pokes
-  through it <= 7.8 um over 6 mm (ellipse section 7x0, sides ~parallel); at the end face plane 7 cuts the rim only
-  0.03 um deep over 33.6 um. Tool edge 10 (faces 7/5) meets the rim there too: 4 surfaces within 3.5 um of one point.
-  STEP 1 (bool-mt probe, NOSHAPE_ARCMID + NOSHAPE_ARCMID_POINTS; diff /root/bool-scratch/bool-mt-probe-coax-arcmid.diff,
-  script /root/bool-scratch/probe-coax.sh): arc_mid_on_plane / arc_mid_in_face (edges_in_pair): a rim arc crossing a
-  plane twice within tolerance between -> in-face piece between the crossings, open ends resolved in in_face_from to
-  a face-edge vertex within 10 bands (v23, 1.38 um). Fixes "a face lost" (2x7 section was dropped in band; ellipse end
-  v27 was 35 um from edge 10). STEP 2 (open): now "a non-manifold result": face 7 gives ONE piece (17, the outer
-  region, dropped) whose loop runs 8>37, 64, 52, 3 (the rim arc), 23>9: the strip (edge 10 37..23 + 64/52/3) is not
-  emitted as its own region. Check regions() on face 7 (LOSTPROBE-style dump of all regions incl. beyond/in_bound),
-  then keep/flip of the strip. Log ymini ~/noshape-host/bool-keep/coax/probe-arcmid-nm.log (NMPIECE lines).
-  If not taken by ~15:00: close as Parasolid tolerant-tangency (write down why), TANGENT-SECTION-MARCH next.
-- THEN (lead): TANGENT-SECTION-MARCH P2 (impeller Flansch+Gehaeuse): can our Boolean take that section where OCCT's march
+- BOOL-COAXIAL-HOLE-CUT CLOSED 12-13 12:5x (box): four stacked near-tangent layers, each a ~2 um reach past ours (TICKETS
+  row has them). Linux OCCT leaves Part 3 whole at fuzzy 0..5e-6 (serial/OBB too), 9/21/14 at 1e-5; Mac right. Probe diff
+  /root/bool-scratch/bool-mt-probe-coax-layers.diff (ARCMID, ANAEE/ANAEE10 section-edge reach, DUMPFACE/CYCPROBE region
+  dump), script /root/bool-scratch/probe-coax.sh, OCCT probe /root/bool-scratch/bin/cutfz.cpp (fuzzy list; SERIAL/OBB/GLUE).
+  Cleanup: vibe2 ~/tmp/bool/coax (ops binary, rec/, one/, faces, cutfz), ymini ~/noshape-host/bool-keep/coax + shf.
+- NOW (lead): TANGENT-SECTION-MARCH P2 (impeller Flansch+Gehaeuse): can our Boolean take that section where OCCT's march
   fails; same box. If no rule of ours yields live's, write down why (as fan-blade/gamma).
 - Recording a doc's Booleans: copy the gate's ops test binary (vibe2 ~/agents/<wt>-gate/target/release/deps/all-* that
   lists parity::parity_models), run NOSHAPE_PARITY_MODELS=/home/ngyekta/parity/models NOSHAPE_PARITY_ONLY=<doc>

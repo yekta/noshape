@@ -1980,6 +1980,17 @@ Measure, Interference, Replicate's placement, Group (both parts move by the same
   fuzzy retry of the cut alone: 1e-5 213.945 mm3 at 9/21/14 (manifold), 3e-5 and 1e-4 213.957 at 8/18/12; after our
   unify 7/15/10, 237.95 mm2 (live 239.69). skasm's retry patch (eval.rs: a non-manifold cut removing under 0.1% retried
   at 1e-5, then 3e-5) is kept unlanded in /root/bool-scratch/skasm-e4-retry.patch: closer, not live's result.
+  Un-parked and closed again 12-13 12:5x (bool, lead's box): case now 420243e7f5e157f5. OCCT by platform: Mac 10/22/14
+  213.948 (right), Linux 11/24/14 422.987 = Part 3 left whole at every fuzzy up to 5e-6 and serial/OBB alike (glue 4/14/14);
+  Linux fuzzy 1e-5 9/21/14 213.941. Ours meets at least four stacked near-tangent layers, each a tolerance reach of
+  ~10 bands (2 um) past ours: (1) the tool's flat f3 grazes the r5 rim, 0.03 um deep over 34 um (needs the rim arc
+  as an in-face piece between its two crossings); (2) that flat's ellipse section and the tool edge f3/f1 run between
+  the same two vertices 3.5 um apart and cross 1 um off each other (needs a section/edge merge at 2 um, ours 0.4 um);
+  (3) the flat f1 is tangent to the hole where its section meets tool edge f0/f1: a 1.1 um edge piece whose direction
+  is 1.4e-3 rad off its edge's turns the walk round the vertex the wrong way; (4) the r1.6 round against the hole,
+  1.1 deg apart, leaves 13 curves used once. Probes (1) and (2) get face f3's strip as its own piece; (3) and (4) are
+  open. Four 2 um loosenings would reach every corpus for one case, and live's 9/22/15 is Parasolid's tolerant merge,
+  not OCCT's 10/22/14 that ours would give. Probe diff /root/bool-scratch/bool-mt-probe-coax-layers.diff.
 
 ## qa 11-25 12:4x: hobbyist phone stand (lead 11-25) vs live's reference (live/qa/hobbyist-1125/index.md "Phone stand"), ops rebuild qa-scratch/tmp/stand/t4.py on green 2a0eef330
 
