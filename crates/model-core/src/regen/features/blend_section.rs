@@ -266,14 +266,6 @@ fn chain_ordered(shape: &Shape, edges: &[usize], own_ends: bool) -> FResult<Vec<
     chain_from(shape, edges, own_ends, None)
 }
 
-/// `p` on a 1 nm grid, the key free ends order by (x, then y, then z, compared exactly: a total order): mirrored free
-/// ends' x agree only to rounding, which the platforms' maths libraries leave apart either way (c2-impeller-loft chained
-/// a fillet's two mirrored concave rounds from opposite ends on macOS and Linux: 253 edges on one, 254 on the other).
-fn grid_key(p: DVec3) -> (i64, i64, i64) {
-    let q = |v: f64| (v / 1e-9).round() as i64;
-    (q(p.x), q(p.y), q(p.z))
-}
-
 /// [`chain_ordered`] starting at `seed`'s free end where that edge ends the chain.
 fn chain_from(shape: &Shape, edges: &[usize], own_ends: bool, seed: Option<usize>) -> FResult<Vec<ChainEdge>> {
     let mut items = Vec::new();
@@ -282,8 +274,9 @@ fn chain_from(shape: &Shape, edges: &[usize], own_ends: bool, seed: Option<usize
         let info = e.edge_info()?;
         items.push((i, e, info.start, info.end, info.length));
     }
+    let key = |p: DVec3| (p.x, p.y, p.z);
+    let lt = |a: DVec3, b: DVec3| key(a).partial_cmp(&key(b)) == Some(std::cmp::Ordering::Less);
     let tol = 1e-9;
-    let lt = |a: DVec3, b: DVec3| grid_key(a) < grid_key(b);
     let near = |a: DVec3, b: DVec3| (a - b).length() < tol;
     // Free ends: points used by exactly one edge.
     let ends: Vec<DVec3> = items.iter().flat_map(|it| [it.2, it.3]).collect();
@@ -7105,18 +7098,9 @@ fn canal_corner(shape: &Shape, names: &[Name], r: f64, scale: f64) -> FResult<Op
 
 #[cfg(test)]
 mod tests {
-    use super::{Section, Support, ball_tools, chain, chain_ordered, grid_key, into_face, plane_cylinder_contacts, rolling_ball, settle, with_concave_balls};
+    use super::{Section, Support, ball_tools, chain, chain_ordered, into_face, plane_cylinder_contacts, rolling_ball, settle, with_concave_balls};
     use glam::DVec3;
     use noshape_kernel::{self as k, Shape, ShapeType};
-
-    /// Free ends whose x differ only by rounding order by y (the same on every platform), not by the rounding.
-    #[test]
-    fn free_ends_equal_but_for_rounding_order_by_the_next_coordinate() {
-        let (a, b) = (DVec3::new(0.005, 0.001, -0.044), DVec3::new(0.005 + 1e-17, -0.001, -0.044));
-        assert!(grid_key(b) < grid_key(a));
-        assert!(grid_key(DVec3::new(0.004, 0.0, 0.0)) < grid_key(DVec3::new(0.005, -1.0, 0.0)));
-        assert_eq!(grid_key(a), grid_key(DVec3::new(0.005 - 1e-17, 0.001, -0.044)));
-    }
 
     /// A point settling onto a support stops two steps after it stays put (not 20 projections each), and a point whose
     /// projection still moves takes all 20.
