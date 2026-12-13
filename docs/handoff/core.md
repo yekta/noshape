@@ -1,8 +1,19 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-13 14:36 UTC). Routing: crate tests/T1/clippy NOSHAPE_RB_HOST=ymini; gates + land queue vibe2; replays,
-release CLIs, g++-13 vibex9 (dirs core-3558, core-pat, core-imp31). LEAD owns my gates (core-gate-3558b next; don't restart).
-QUEUED: chain order 4f6f6e6c (worktree core-ord, remove after it lands); ev12 MAC-FILLET-HANG Fillet 2 as 9c883705
-(worktree core-ev12, remove after it lands). Then 3558 (core-3558, 6e43be1c65) lands on its gate PASS; remove core-tools after.
+RESUME HERE (12-13 22:4x UTC). Routing: crate tests/T1/clippy NOSHAPE_RB_HOST=ymini or vibex9; gates + land queue vibe2;
+replays, release CLIs, g++-13 vibex9 (dirs core-3558, core-pat, core-imp31). LEAD owns my gates.
+LANDED 12-13: pipe Boundary surface INFO (0a47f3e0a1) + offset round-extend-trim (f9bd3cdfc3). EV1211-PS-B VERIFIED (qa, closed).
+IN LAND QUEUE (22:4x, from core-imp31, branch core-oc-geo 457fedfc5c): offset-helix #21 "Offset curve split approximate": a
+geodesic offset split onto its face leaves a B-spline (live SPLINE); doc 29/29 to the end; T1 + 190-doc regen clean. After it
+lands: tick OFFSET-CURVE-ROUND-EXTEND-TRIM in TICKETS (doc matches to the end).
+SPEED-0498-REGEN (qa P2) FIX READY, NOT LANDED (core-pat, branch core-chamfer-speed, UNCOMMITTED features.cpp): all +3 s is
+cli-suppress-segv's Chamfer 6 (20 mm, Error "too large") 1.95 -> 5.2 s from my 74de5e5d90 start-edge retries; fix computes
+the too-wide checks first (lambda too_wide) and skips the retries when they fire. Chamfer 6 1.85 s, doc 8.3-9.6 s vs 0.4.98
+11.6-12.6 s, statuses same; model 818 ok, kernel blend 78 ok (sweep3473 incl.), clippy, g++-13 ok; 190-doc regen same as base.
+NEXT: commit it, ask the lead for bool's gate (kernel C++), land on PASS. Timing probe vibex9 ~/tmp/core/spd/ft.py <cli> <doc>.
+THEN: LOFT-CURVATURE-TO-POINT: warning already gone (a73facf540); left 3471.03 vs live 3480.95 mm2 (singularities Loft 3,
+first diff 8/15). Live surface in /root/onshape-research/live/core/singularities-loft3-1129.json: degree 5x5, knots 0.01/0.99
+triple, v 0.25 quadruple; its two profile-side boundaries both on z=0 (4-sided over a split profile?) -> compare poles.
+PARKED: pipe #18 Bottom area (ticket notes 2b23c403b2); live2's STEP of the patch in docs/parity (d69f2ae9) for later.
 DONE 12-13: (1) IMPELLER #31 CLOSED, v3 DROPPED (lead). The corpus doc was stale: its #31 names the pre-imprint own region
 and Move face 1 names the inner cylinder + a dead face. A fresh translation (core-imp31/.pm.sh <tag> <model>: parity_models
 NOSHAPE_PARITY_ONLY, doc kept in vibex9 ~/tmp/core/pm-<tag>, then rbprobe) gives base == v3 and Move face 1 11762.12 (live
