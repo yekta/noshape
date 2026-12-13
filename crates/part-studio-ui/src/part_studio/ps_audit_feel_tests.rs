@@ -1392,3 +1392,36 @@ fn a_plane_row_in_section_view_takes_the_keyboard_off_its_field(cx: &mut TestApp
     let (f, planes) = (focus_kind(cx, window, &view), cx.update(|cx| view.read(cx).ui.section.len()));
     assert_eq!((f["kind"].as_str(), planes), (Some("none"), 1), "{f}");
 }
+
+/// Live2 ev1213-selected-vertex-empty-click-twice (c119 for a midpoint) and ev1213-selected-face-empty-click: an empty
+/// click clears a selected face or edge, but a part's vertex or an edge's midpoint stays selected, through two clicks.
+#[gpui::test]
+fn an_empty_click_keeps_a_vertex_or_a_midpoint(cx: &mut TestAppContext) {
+    let block = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "depth": "10 mm" } }
+    ] });
+    let (window, view) = part_studio_from(cx, "audit-empty-click-vertex", Some(block));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+    let (vertex, edge, face) = cx.update(|cx| {
+        let b = &view.read(cx).display.bodies[0];
+        (b.vertex_refs[0].clone(), b.edge_refs[0].clone(), b.face_refs[0].clone())
+    });
+    let midpoint = Reference::Implicit { on: Box::new(edge.clone()), inference: noshape_model::reference::Inference::Midpoint };
+    let mut got = Vec::new();
+    for picked in [vec![vertex.clone()], vec![midpoint.clone()], vec![face.clone()], vec![edge.clone()], vec![face, vertex.clone(), edge]] {
+        let mut after = Vec::new();
+        cx.update(|cx| view.update(cx, |v, _| v.selection = picked));
+        for _ in 0..2 {
+            cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+                let vp = v.viewport.clone();
+                v.on_viewport_event(&vp, &ViewportEvent::Click { pick: None, position: glam::DVec2::new(40., 40.), modifiers: Modifiers::default() }, w, cx);
+            }))
+            .unwrap();
+            after.push(cx.update(|cx| view.read(cx).selection.clone()));
+        }
+        got.push(after);
+    }
+    let want = [vec![vec![vertex.clone()]; 2], vec![vec![midpoint]; 2], vec![vec![]; 2], vec![vec![]; 2], vec![vec![vertex]; 2]];
+    assert_eq!(got, want, "the selection after each of two empty clicks");
+}

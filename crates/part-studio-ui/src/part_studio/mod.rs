@@ -3382,9 +3382,11 @@ impl PartStudioView {
                     // dialog's chips (live qa5 pass 7: neither a feature
                     // dialog's fields nor Mass properties' "Parts to measure"
                     // or Measure's entities, which show the selection).
-                    // Shift+click on empty space keeps it (live "nav2 selection" (3)).
+                    // Shift+click on empty space keeps it (live "nav2 selection" (3)). A part's vertex or an edge's
+                    // midpoint stays through it (live2 ev1213-selected-vertex-empty-click-twice: two empty clicks; c119
+                    // a midpoint), a face or an edge goes (ev1213-selected-face-empty-click).
                     None if self.edit.is_none() && !self.show_mass && !self.ui.measure_pinned && !modifiers.shift => {
-                        self.selection.clear();
+                        self.selection.retain(|r| matches!(r, Reference::Vertex(_) | Reference::Implicit { inference: noshape_model::reference::Inference::Midpoint, .. }));
                         self.selected_features.clear();
                         self.refresh_scene(false, cx);
                     }
