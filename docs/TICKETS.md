@@ -9,6 +9,9 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   suites/uipv-hole2; compared after the setup shot): switching a Ø 5 mm hole to Countersink, live's countersink diameter defaults to
   11.2 mm (title "Ø 5 mm ↧ 12 mm | ⌵Ø 11.2 mm X 90°"), ours 10 mm (2 x the hole). live hole-countersink-tab: Ø 6.35 mm -> ⌵Ø 13.44 mm.
   Not a fixed ratio (2.24 / 2.12): take live's table. ev1211-hole-on-sketch-point matches after setup.
+- [ ] P3 **EV1212-ROLLED-BACK-ROW-TOOLTIP (psui)** ev1212-fl-hover-rolled-back-row-tooltip s6 (qa 12-13 12:2x, green f6336bb16,
+  suites/uipv-ev1212ar): bar rolled to after Extrude 1, hover on the rolled-back Extrude 2 row: live's tooltip is "Extrude 2",
+  ours "Extrude 2 <- Sketch 2" (the dependency tip of FEEL-ROW-DEPENDENCY-TIP is live's only for rows above the bar).
 - [ ] P3 **EV1212-RENAMED-FEATURE-SELECTION-OWNER (psui)** ev1212-fl-rename-sketch-then-delete-it-undo-twice-redo-twice s11-12
   (qa 12-13 12:1x, green ac6138adf with 9054e3434f, suites/uipv-ev1212ap): Sketch 3 renamed "Profile", then its row clicked: the
   selection item's owner is "Sketch 3" in live (the name it was made with), ours "Profile". The feature twin of
