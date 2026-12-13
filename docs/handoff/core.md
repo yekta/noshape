@@ -1,28 +1,32 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-13 03:50 UTC) MACS OFF (ymini, ymini2: no rb.sh, no ssh) until 04:45 UTC (user ruling via lead): builds + crate
-tests NOSHAPE_RB_HOST=vibe2 (vibex9 if vibe2 free -g < 15). LANDED since last: EV1211 2f60c28f24, REPLAY_OUT 705a340192, EV1212
-revert fac1655fe2, kh F3 (core-kh3 + its vibex9 dirs removed); qa told (reruns armed qa-v-chbf2, qa-v-patovl3).
-NEXT: (1) MAC-FILLET-HANG FIX a2b6ed3b95 (core-ev12, on main 8136261992): edge_on_curve (boolean.cpp) took its sense from the
-old curve's START tangent, degenerate on the Shell's rational deg-6 quarter circles -> rebuilt the long way (wires
-self-intersecting); now compared mid-arc. op_fillet: checked fillets first run on the part with B-spline edges between
-planes/cylinders that are circles within 1e-9 m rebuilt exact (with_exact_arcs, index-preserving), fallback as is. Fillet 2 =
-valid 14 F 38418.1757 mm3 (live 14 F 38418.2401). Test crash_inputs a_fillet_along_a_shells_spline_quarter_circles_builds_on_
-exact_ones_as_live. DONE: kernel 706 pass; g++-13 clean (vibex9); 190-doc regen base vs fix on vibex9 (core-scratch/g190/
-{base,fh}.jsonl): ONE diff = cli-fillet-hang 18F/19149 -> 14F/38418. LEAD RULING: bool's gate before landing. RUNNING:
-unit core-gate-fh (waits bool-gate-pool, then bool-scratch/gate-v2.sh core-ev12 <sha> core-fh -> /root/bool-scratch/
-gate-core-fh.out). After a PASS: knurls (core-scratch/bin/kn-kh3.sh pattern, gate target agents/core-ev12-gate), then
-touch -c + land.sh from core-ev12. Uncommitted in core-ev12 (keep out): the fail-change (/root/core-scratch/failchange.patch,
-HELD) and features_b feat19 test. (2) 3558 rebased 6e43be1c65 (core-3558): unit core-gate-3558 waits for core-gate-fh, then
-gate-v2 core-3558 -> gate-core-3558.out; PASS -> land, remove core-tools. (3) EV1212-UNION-EDGE-OWNER (qa P2) committed
-core-ueo (union records edge_owners in Context; labeler reads them; test features_a a_unions_new_edges_are_the_booleans):
-clippy clean, features_a 175 / model-core 156 / part-studio-ui 1181 pass; full model suite was running (core-scratch/
-ueo-t2.log, T1-DONE marker) -> land.sh from core-ueo. (4) IMPELLER: ops between old split-30/unify-31 = boolean-55..59 (new
-numbering), dumps vibex9 ~/agents/core-keep/imp-bool; all ok on Linux; bool: 55-58 = OCCT exactly, 59 same topology, 0.9 ppm
-volume -> our Linux Boolean isn't the split. MAC HALF after 04:45: replay those 5 dumps on ymini (hook patch
-/root/core-scratch/boolean-dump-hook.patch, in core-pat as WIP commit b9703c156a + cherry-picked fix), compare, send bool Mac
-dumps if they differ. Land the hook as a tool commit later. core-pat now = 8136261992 + WIP hook + fh cherry-pick (scratch).
-Routing: after 04:45 crate tests/T1/clippy ymini; vibe2 gates/land queue; vibex9 replays + g++-13 (dirs: core-3558,
-core-pat, core-ev12). Worktrees: core-3558, core-ev12, core-pat, core-ueo, core-hd2 (docs), core-tools.
+RESUME HERE (12-13 06:50 UTC). Routing: crate tests/T1/clippy NOSHAPE_RB_HOST=ymini; gates + land queue vibe2; replays,
+release CLIs, g++-13 vibex9 (dirs core-3558, core-pat, core-ev12). LANDED since 03:50: union edge owner 11e0f5fa0e (lead tells
+qa), countersink scenario pin a553d9fa81 (EV1212-COUNTERSINK-DEFAULT-DIAMETER: Drilled table has no csink sizes -> live keeps
+the account's remembered 11.2 mm; qa asked to rerun + close). Motile restart 06:07 killed units; LEAD owns my gates now:
+core-gate-fh2 (ev12 a2b6ed3b95, after bool-gate-stack) then core-gate-3558b. Do NOT restart them. Output
+/root/bool-scratch/gate-core-fh.out (ends "== GATE DONE rc N").
+NEXT: (1) MAC-IMPELLER-LOFT-TOPOLOGY FIX, worktree core-ord (uncommitted, branch core-ord off main 6a0673287c), P2 per lead:
+blend_section.rs chain_from chose the first free end by exact (x,y,z); mirrored concave rounds' ends tie in x to the last bit,
+macOS/glibc libm round it apart -> chain from opposite ends -> split 14 vs 15 edges -> Part 1 253 vs 254 E. Current fix:
+before_within(a,b,tol) per-coordinate within 1e-9 + unit test free_ends_equal_within_rounding_order_by_the_next_coordinate.
+LEAD CHECKS BEFORE LANDING: (a) replace with a real total order: quantise each coordinate (round(x/1e-9) as i64), compare the
+tuples exactly, keep first on ties (first_free is a fold, not a sort; still do it). (b) live's c2-impeller-loft Part 1
+F/E/V: find it (qa live captures / parity docs); ours with the fix 112/253/133 on BOTH vibex9 and ymini (before Linux
+254/134, Mac 253/133); must match live or not move away. (c) no bool gate (model-core). Running at handoff: T1 on ymini ->
+/root/core-scratch/ord-t1.log (T1-DONE); 190-doc regen vibex9 -> ~/tmp/core/g190-ord.jsonl (log
+/root/core-scratch/ord-g190.log, G190-DONE), compare with /root/core-scratch/g190/fh.jsonl (same main 8136261992 + fh fix;
+core-pat = that + dump hook + ord patch + TMPBT backtrace, both env-gated) via qa's macdiff; only impeller may change.
+Redo T1 after the quantise edit, then touch -c + land.sh from core-ord.
+(2) FILLET 2 (MAC-FILLET-HANG) a2b6ed3b95 in core-ev12: on gate PASS run knurls (/root/core-scratch/bin/kn-kh3.sh pattern,
+target agents/core-ev12-gate vs bool-gate-base), then touch -c + land.sh from core-ev12 (keep features_b.rs + failchange out).
+Then 3558 (core-3558, 6e43be1c65) lands on its gate PASS; remove worktree core-tools after.
+(3) IMPELLER rest: lead routes split 14-vs-15-edge sensitivity (inputs 0.014 nm apart) to bool as P3: dumps vibex9
+~/agents/core-keep/imp-bool/split-5{3,4} (Linux) + ~/agents/core-keep/macfil/split-5{3,4} (Mac; Mac 54 = Linux 53 mirrored);
+hook + split replay arm + NOSHAPE_REPLAY_VERTS: /root/core-scratch/boolean-dump-hook-v2.patch (applies on main). Booleans
+55-59 and fillet-27/28 are identical on both OSes (fillet-27/28 = OCCT first tries in Fillet Stevenrohr zum Halter's path;
+feature itself builds via the fallback; F29-MITRE 46 vs live 39 faces stays the open gap). core-pat is SCRATCH (TMPBT in
+kernel boolean.rs: never land). Land the hook as a tool commit later after a kernel T1.
+(4) Cleanup: vibex9 ~/tmp/core/{g190-*.jsonl,g190bin,g190w,fl,out6,out7}; ymini ~/noshape-host/core-keep/imp{3,/out5,/linfil,/linbool}.
 
 ## Waiting on others
 - c2-config-parts-standoffs Revolve 1 (13/32): Sketch 3 solved 4 x 22 mm, chamfers on the axis side; live 3 x 24 (Length),
