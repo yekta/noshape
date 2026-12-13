@@ -1,0 +1,63 @@
+{
+ "name": "ev1212-fl-reorder-above-input-tooltip-dwell-stay",
+ "about": "boss-block: Extrude 2 dragged onto the top edge of Sketch 2 (above its input), wait 3.7 s, read tooltips and the row under the pointer; hover Extrude 2 1.8 s, read; 3 s more, read. Live: after Extrude 2 is dragged onto the top edge of Sketch 2 (above its input) and 3.7 s pass, the pointer is on the Extrude 2 row and its tooltip 'Extrude 2 did not regenerate properly: \u2026' is shown; it stays through 1.8 s and 4.8 s of hover.",
+ "area": "psui",
+ "start": "boss-block",
+ "steps": [
+  {
+   "do": "drag",
+   "from": {
+    "feature": "Extrude 2"
+   },
+   "to": {
+    "feature": "Sketch 2",
+    "edge": "top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c52/js/tip3.js"
+  },
+  {
+   "do": "shot",
+   "name": "dropped"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Extrude 2"
+   },
+   "ms": 1800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c52/js/tip3.js"
+  },
+  {
+   "do": "shot",
+   "name": "hover1800"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c52/js/tip3.js"
+  },
+  {
+   "do": "shot",
+   "name": "hover4800"
+  }
+ ]
+}

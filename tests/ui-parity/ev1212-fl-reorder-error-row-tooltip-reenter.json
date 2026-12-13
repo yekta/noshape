@@ -1,0 +1,78 @@
+{
+ "name": "ev1212-fl-reorder-error-row-tooltip-reenter",
+ "about": "overlap: Sketch 2 dragged below Extrude 2 (Extrude 2 an error row), wait 3.7 s, read tooltips and the row under the pointer; hover Sketch 1 1.2 s (pointer leaves), read; hover Extrude 2 1.8 s, read; 3 s more, read. Live: after Sketch 2 is dragged below Extrude 2 and 3.7 s pass, the Sketch 2 row under the pointer shows 'Sketch 2 is not fully defined'; hovering Sketch 1 1.2 s shows 'Sketch 1 (Hidden) is not fully defined'; back on Extrude 2, after 1.8 s and 4.8 s the tooltip reads 'Extrude 2 did not regenerate properly: Select face or sketch region to extrude. 1 missing \u2026'.",
+ "area": "psui",
+ "start": "overlap",
+ "steps": [
+  {
+   "do": "drag",
+   "from": {
+    "feature": "Sketch 2"
+   },
+   "to": {
+    "feature": "Extrude 2",
+    "edge": "bottom"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c52/js/tip3.js"
+  },
+  {
+   "do": "shot",
+   "name": "dropped"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Sketch 1"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c52/js/tip3.js"
+  },
+  {
+   "do": "shot",
+   "name": "away"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Extrude 2"
+   },
+   "ms": 1800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c52/js/tip3.js"
+  },
+  {
+   "do": "shot",
+   "name": "back1800"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c52/js/tip3.js"
+  },
+  {
+   "do": "shot",
+   "name": "back4800"
+  }
+ ]
+}

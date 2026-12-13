@@ -1,0 +1,63 @@
+{
+ "name": "ev1212-fl-reorder-error-row-tooltip-dwell-stay",
+ "about": "overlap: Sketch 2 dragged below Extrude 2 (Extrude 2 an error row), wait 3.7 s, read tooltips and the row under the pointer; hover Extrude 2 (pointer moved straight to it) 1.8 s, read; 3 s more, read. Live: after Sketch 2 is dragged below Extrude 2 (Extrude 2 an error row) and 3.7 s pass, the pointer is on the Sketch 2 row with no tooltip; moving straight to the Extrude 2 row shows no tooltip after 1.8 s nor after 4.8 s (same as the original take, 3 runs of 3).",
+ "area": "psui",
+ "start": "overlap",
+ "steps": [
+  {
+   "do": "drag",
+   "from": {
+    "feature": "Sketch 2"
+   },
+   "to": {
+    "feature": "Extrude 2",
+    "edge": "bottom"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c52/js/tip3.js"
+  },
+  {
+   "do": "shot",
+   "name": "dropped"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Extrude 2"
+   },
+   "ms": 1800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c52/js/tip3.js"
+  },
+  {
+   "do": "shot",
+   "name": "hover1800"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c52/js/tip3.js"
+  },
+  {
+   "do": "shot",
+   "name": "hover4800"
+  }
+ ]
+}
