@@ -66,11 +66,11 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   Extrude 1: live keeps the bar after Extrude 1 (Sketch 2, Extrude 1 ok, Sketch 1 hidden again), ours puts it after
   Sketch 2 (Extrude 1 rolled back, Sketch 1 shown).
   Undo/redo match.
-- [ ] P3 **EV1212-SUPPRESSED-SKETCH-ROW-MENU (psui)** ev1212-fl-suppress-sketch-then-delete-its-extrude-undo-redo s7-8 (qa 12-13
+- [x] verified (qa 12-13 22:4x, green dcce77946, uipv-psuifix on vibe2: ev1212-fl-suppress-sketch-then-delete-its-extrude-undo-redo match) P3 **EV1212-SUPPRESSED-SKETCH-ROW-MENU (psui)** ev1212-fl-suppress-sketch-then-delete-its-extrude-undo-redo s7-8 (qa 12-13
   08:3x, green d3a9d37a4, suites/uipv-ev1212af): with Sketch 3 suppressed (Extrude 3 fails), Extrude 3's row menu in live has
   no "Edit Sketch 3…" and no "Show dimensions" (Rename, Edit…, Edit healthy moment…, Add selection to folder…,
   Suppress, …); ours still lists both. Everything after the Delete matches.
-- [ ] P3 **FIL3-FULL-ROUND-FAIL-FIELDS-RED (psui)** ev1212-fillet-full-round-undo-redo s80-83 (qa 12-13 08:2x, green d3a9d37a4,
+- [x] verified (qa 12-13 22:4x, green dcce77946, uipv-psuifix on vibe2: ev1212-fillet-full-round-undo-redo match) P3 **FIL3-FULL-ROUND-FAIL-FIELDS-RED (psui)** ev1212-fillet-full-round-undo-redo s80-83 (qa 12-13 08:2x, green d3a9d37a4,
   suites/uipv-fil3): Full round, side faces picked, then the middle face (20,15,10) in Faces to round: Fillet 1 fails in
   both, and live turns First side face, Second side face and Faces to round red; ours leaves all three fields ok.
   Everything after the OK matches.
@@ -78,14 +78,14 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   suites/uipv-kt3): after an STL import (Part 1) and a circle sketch on Top over it, Extrude opens on **Add** in live, ours
   on **New**; the scenario's New click is then a change in live (undo on) and none in ours (undo off). The STEP twin
   (import24-step-boolean-union) opens on Add in both, so ours doesn't count the STL-imported part (auto_operation).
-- [ ] P3 **EV1212-DELETE-PART-RENAMED-OWNER (psui)** ev1212-part-rename-then-delete-undo-redo s15-19 (qa 12-13 03:4x, green 608d96dd2,
+- [x] verified (qa 12-13 22:4x, green dcce77946, uipv-psuifix on vibe2: ev1212-part-rename-then-delete-undo-redo match) P3 **EV1212-DELETE-PART-RENAMED-OWNER (psui)** ev1212-part-rename-then-delete-undo-redo s15-19 (qa 12-13 03:4x, green 608d96dd2,
   suites/uipv-ev1212v): Part 2 renamed "Boss", then its row menu's Delete: the Delete part dialog's selection item names its owner
   "Part 2" in live (the part's original name), ours "Boss". Everything after the OK matches.
 - [ ] P2 **EV1212-CIRCLE-AFTER-SECOND-CLICK (skasm)** ev1212-bool-union-then-pocket-across-seam-undo-redo s101-106 and
   ev1212-chamfer-pocket-in-boss-rim-undo-redo s101-106 (qa 12-13 02:4x, greens 454fbd6d3..5b80eda3e, suites/uipv-ev1212x, -r): in a sketch
   on the top face, c, click (20, 15), click (22, 15): live has the circle in the sketch from the second click (1 entity, live2 rechecked
   12-13), ours 0 entities until the sketch closes (through both Escapes); the pocket after it then matches.
-- [ ] P2 **EV1212-POCKET-SKETCH-AUTOHIDE (psui)** ev1212-bool-union-then-pocket-across-seam-undo-redo s137-148 (also
+- [x] verified (qa 12-13 22:4x, green dcce77946, uipv-psuifix on vibe2: ev1212-bool-union-then-pocket-across-seam-undo-redo + ev1212-chamfer-pocket-in-boss-rim-undo-redo match) P2 **EV1212-POCKET-SKETCH-AUTOHIDE (psui)** ev1212-bool-union-then-pocket-across-seam-undo-redo s137-148 (also
   ev1212-chamfer-pocket-in-boss-rim s136+, rows[4]): after the pocket's Extrude OK on the union's top face, live hides the consumed
   sketch's row (rows[5].hidden true), ours leaves it shown; same after redo; undo shows it on both.
 - [ ] P2 **EV1212-UNION-EDGE-OWNER (core)** ev1212-bool-union-then-chamfer-undo-redo s136-147 (qa 12-13 00:4x, green
@@ -140,7 +140,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   Open: trim-held-drag (live2 PERP-SECOND-TOPVIEW asked: top view keeps the second PERPENDICULAR, iso te150d not).
 
 ## core 12-12 06:14: live2's everyday Part Studio seeds part b (6 takes, uipv-ev1211b): Linear pattern of a boss overlapping its seed; owner core (psui 12-12: evaluator)
-- [ ] P2 **EV1211-PS-B (core)** STILL FAILS 12-12 22:2x on green f08f16d0 (core f1631e70, uipv-patovl2): circular-pattern-feature-boss-reapply-ok now matches, but the linear take fails again at s10-s11 (live error / ours ok, 26/28): the 05e1e7a3 rerun had it the other way round, so neither fix yet covers both takes. ev1211-linear-pattern-feature-undo-redo s10 .dialog.titleState live "error" / ours "ok" (26/28),
+- [x] VERIFIED 12-13 21:12 on green dcce77946 (core 2f60c28f24, uipv-patovl3): ev1211-linear-pattern-feature-undo-redo and circular-pattern-feature-boss-reapply-ok both match, 2/2, 52/52 states. P2 **EV1211-PS-B (core)** was STILL FAILS 12-12 22:2x on green f08f16d0 (core f1631e70, uipv-patovl2): circular-pattern-feature-boss-reapply-ok now matches, but the linear take fails again at s10-s11 (live error / ours ok, 26/28): the 05e1e7a3 rerun had it the other way round, so neither fix yet covers both takes. ev1211-linear-pattern-feature-undo-redo s10 .dialog.titleState live "error" / ours "ok" (26/28),
   qa-scratch/suites/uipv-ev1211b/. psui: boss-block's Ø8 boss at (10,0), patterned 6 mm without Reapply, overlaps the seed; live
   fails (red at 25 mm and 6 mm, ok only with Reapply); ours pattern.rs copies_fail skips the overlap check for Add seeds (core
   79040b957e, from ps79 circular-pattern-feature-boss-reapply-ok at 20°): reconcile both live takes in the evaluator. extrude-up-to-face and mirror-part match. The other three first differ on values live may
