@@ -1,0 +1,134 @@
+{
+ "name": "ev1213-sketch-250px-line-woken-then-1deg-off-parallel",
+ "about": "Sketch on Top, n: (3.6 px/mm) l (-32.61, -41.87)-(32.61, -18.13) (~250 px at 20 deg, slanted so HORIZONTAL can't stand in for PARALLEL), Escape; l, hover its middle (0, -30) 0.8 s (wake it), then (-34.7, 10)-(30.09, 34.87) (~250 px, 1 deg off parallel, 40 mm away), Escape (PARALLEL?). Live: reference line (-32.49,-41.72)-(32.77,-18.04) (19.94 deg, ~250 px), its middle hovered 0.8 s with Line on. The 1 deg stroke gets PARALLEL: (-34.7,10.05)-(30.76,33.8), end moved onto the parallel.",
+ "area": "psui",
+ "start": "empty",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     -32.61,
+     -41.87
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     32.61,
+     -18.13
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "line2"
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     0,
+     -30
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     -34.7,
+     10
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     30.09,
+     34.87
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "line2"
+  }
+ ]
+}

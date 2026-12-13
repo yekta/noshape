@@ -1,0 +1,134 @@
+{
+ "name": "ev1213-sketch-40px-line-woken-then-12deg-off-parallel",
+ "about": "Sketch on Top, n: (3.6 px/mm) l (-5.22, -31.9)-(5.22, -28.1) (~40 px at 20 deg, slanted so HORIZONTAL can't stand in for PARALLEL), Escape; l, hover its middle (0, -30) 0.8 s (wake it), then (-5.55, 10)-(3.86, 15.88) (~40 px, 12 deg off parallel, 40 mm away), Escape (PARALLEL?). Live: reference line (-4.96,-31.8)-(5.23,-27.95) (20.69 deg, ~40 px), its middle hovered 0.8 s with Line on. No PARALLEL; the end is pulled level in x with the reference line's end (VERTICAL between the ends): (-5.51,10.05)-(5.23,16.11) (29.4 deg).",
+ "area": "psui",
+ "start": "empty",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     -5.22,
+     -31.9
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     5.22,
+     -28.1
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "line2"
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     0,
+     -30
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     -5.55,
+     10
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     3.86,
+     15.88
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "line2"
+  }
+ ]
+}
