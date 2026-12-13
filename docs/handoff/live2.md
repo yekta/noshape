@@ -6,11 +6,12 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
 
 ## FACE-SKETCH RECORDER ARTEFACTS: all 34 tilted face-sketch seeds retaken and landed 12-12 (uip/run.mjs SKZ fix); none left.
 
-## NOW (18:4x UTC 12-13) lists/gens in /root/live2-scratch/l24
-- Running: L2 ea (c38/genl2ea.py: centre snap 2 mm off, midpoint 2.6 off, line start 2 off a line end), L4 c100
-  (c100/gen100.py: Union->Subtract->Intersect tab switch with picks, Subtract->Union->Subtract, Extrude two regions
-  chip 0 x). Analyse, put, commit, re-queue; sketch to skasm, dialog/selection to psui (agent_status first).
-  Done through L2 dz / c99 (all committed; last QUEUED 0c48828d). c93/c94 dropped (setup merged, see LESSON).
+## NOW (19:1x UTC 12-13) lists/gens in /root/live2-scratch/l24
+- Running: L2 ec (c38/genl2ec.py: line end 1.5/2.5 mm outside a rim, 1.5 mm off a line interior), L4 c102
+  (c102/gen102.py: Union chip 0 x then re-click Part 1, chip 1 click + Delete, Intersect chip hovers). Analyse, put,
+  commit, re-queue; sketch to skasm, dialog/selection to psui (agent_status first).
+  Done through L2 eb / c101 (all committed; last QUEUED a059d07b). c93/c94 dropped (setup merged, see LESSON).
+  Snap reach so far (no hover): centre 1.5 yes / 2 no; midpoint 2 yes / 2.6 no; line end 2 yes / 3 HORIZONTAL only.
   L4 two-part setup: c97/gen97.py lines 1-49 (P2N = cylinder r5 on Part 1's top as a SEPARATE Part 2, region first,
   then New; B=P2N+BOOL, BA about text, CT/CS Part 2 top/side, END). L4 analysis: ~/tmp/live/an4c.py <n> (dialog
   fields/items, selection, focus, px vs 'picked'); px between shots: python3 -W ignore ex21/px.py <n> a b.
