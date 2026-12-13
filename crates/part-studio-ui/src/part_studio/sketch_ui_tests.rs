@@ -1030,6 +1030,48 @@ fn a_rectangle_drawn_on_a_face_is_solved_in_the_closing_clicks_frame(cx: &mut Te
     assert!(corners.1.iter().any(|p| p.distance(at) < 1.0), "a corner under the closing click: {:?}", corners.1);
 }
 
+/// Live ev1212-bool-union-then-pocket-across-seam s98-100: on a boss's top face, a circle from the rim's centre (its
+/// concentric point) out 2 mm is drawn, concentric with the rim.
+#[gpui::test]
+fn a_circle_from_a_face_rims_centre_is_drawn(cx: &mut TestAppContext) {
+    let boss = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "circle": [[20, 15], [25, 15]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "depth": "15 mm" } }
+    ] });
+    let (window, view) = part_studio_from(cx, "sk-rim-centre", Some(boss));
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let top = v.display.bodies[0].face_refs.iter().find(|r| v.frame_of_ref(r).is_some_and(|f| f.normal.z > 0.999 && f.origin.z > 0.0149)).cloned().expect("top face");
+            v.selection = vec![top];
+            v.start_feature("sketch", w, cx);
+        });
+    })
+    .unwrap();
+    wait_until(cx, window, |cx| view.read(cx).sketch.is_some());
+    let (window, view) = sketch_in_tool(cx, window, view, Tool::Circle);
+    let (frame, plane_z) = cx.update(|cx| { let f = view.read(cx).sketch.as_ref().unwrap().frame; (f, f.origin.z) });
+    assert!((plane_z - 0.015).abs() < 1e-9, "on the top face: {frame:?}");
+    // The replay's isometric view at 0.275 mm/px: the 2 mm radius click is ~7 px from the rim's centre.
+    view.update(cx, |v, cx| {
+        v.viewport.update(cx, |vp, cx| {
+            let size = vp.size();
+            vp.camera.rotation = noshape_render::Camera::look_rotation(glam::DVec3::new(-0.433013, 0.75, -0.5), glam::DVec3::new(-0.25, 0.433013, 0.866025));
+            vp.camera.distance = 0.275365e-3 * size.y / (2.0 * (vp.camera.fov_y * 0.5).tan());
+            vp.camera.target = glam::DVec3::ZERO;
+            vp.request_frame(cx);
+        })
+    });
+    draw(cx, window);
+    let px = |cx: &mut TestAppContext, w: glam::DVec3| cx.update(|cx| view.read(cx).viewport.read(cx).project(w).unwrap());
+    let (c, r) = (px(cx, glam::DVec3::new(0.02, 0.015, 0.015)), px(cx, glam::DVec3::new(0.022, 0.015, 0.015)));
+    click(cx, window, &view, (c.x, c.y));
+    click(cx, window, &view, (r.x, r.y));
+    let circles = cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Circle).count());
+    assert_eq!(circles, 1, "the circle is drawn, not snapped onto its own centre");
+}
+
 /// Live (sketch-open feel, interaction-feel "A new sketch changes nothing on screen"): a new sketch on Top beside the
 /// block hides, greys and isolates nothing, and the view stays where it was.
 #[gpui::test]

@@ -3075,6 +3075,9 @@ impl SketchEditor {
                 return;
             }
             ExternalSnap::Edge { .. } if self.radius_point() => return,
+            // Nor the centre it is drawn from (live ev1212-bool-union-then-pocket-across-seam s101: an r2 circle from
+            // the r5 rim's centre at 0.275 mm/px, the radius click 7 px off it).
+            ExternalSnap::Centre { position, .. } | ExternalSnap::Vertex { position, .. } if self.radius_point() && position.distance(self.clicks[0].pos) <= self.world_per_px * 2.0 => return,
             other => other,
         };
         if let ExternalSnap::Edge { reference, .. } = &snap {

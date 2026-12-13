@@ -321,6 +321,11 @@ pub struct UiState {
     /// A feature row double-clicked: no tooltip on it until the pointer leaves it (live row-tip-dblclick-1124). When
     /// the pointer came onto a feature row; the row last pressed before its tooltip showed.
     pub row_tip_held: Option<noshape_model::reference::FeatureId>,
+    /// The row a drop of dragged features landed on (beside the dropped one): no tooltip on it till the pointer moves
+    /// on another row or leaves it (live2 ev1212-fl-reorder-error-row-tooltip-dwell-stay: straight from the dropped
+    /// Sketch 2 onto Extrude 2, none in 4.8 s; -reenter and fl47-reorder-above-input s18-s19: shown after a move
+    /// elsewhere).
+    pub row_tip_target_held: Option<noshape_model::reference::FeatureId>,
     pub row_hover_since: Option<(noshape_model::reference::FeatureId, std::time::Instant)>,
     /// The hold's release, once the pointer has stayed off the held row `ROW_TIP_RELEASE`.
     pub row_tip_release: Option<Task<()>>,
@@ -1005,6 +1010,7 @@ impl UiState {
             rollback_tip_off: false,
             rollback_drop_row: None,
             row_tip_held: None,
+            row_tip_target_held: None,
             row_tip_release: None,
             row_hover_since: None,
             row_early_press: None,
@@ -5128,6 +5134,7 @@ impl PartStudioView {
         let Some(studio) = self.studio(cx) else { return };
         let moving = self.dragged_features(dragged, cx);
         let Some(order) = interaction::reordered_at(&studio.features, &moving, to, after) else { return };
+        self.ui.row_tip_target_held = studio.features.get(to).map(|f| f.id);
         let steps = self.ui.feature_drop_x.take().map_or(0, |(x0, x)| (x / LIST_LEVEL_PX).floor() as i32 - (x0 / LIST_LEVEL_PX).floor() as i32);
         let folder = drop_folder(studio, &moving, to, after, steps);
         let desc = noshape_ops::studio::move_description(studio, &moving);

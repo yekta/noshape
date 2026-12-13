@@ -2379,6 +2379,21 @@ fn a_sketch_that_lost_its_plane_has_lives_menu_and_a_missing_entity(cx: &mut Tes
     assert_eq!(crate::ui_script::shown_tooltip().as_deref(), Some("Sketch 2 did not regenerate properly: Select a sketch plane.\n1 missing selection"));
 }
 
+/// Live ev1212-fl-reorder-error-then-suppress-error-row s5: Sketch 2 dragged below Extrude 2, Extrude 2's menu has no
+/// Edit Sketch 2… nor Show dimensions (its sketch isn't above it).
+#[gpui::test]
+fn a_feature_whose_sketch_moved_below_it_has_no_edit_sketch_row(cx: &mut TestAppContext) {
+    let rect = |n: u32, x: f64| serde_json::json!({ "type": "newSketch", "name": format!("Sketch {n}"), "plane": "Top", "shapes": [{ "corner_rectangle": [[x, 0.0], [x + 20.0, 20.0]] }] });
+    let extrude = |n: u32| serde_json::json!({ "type": "extrude", "name": format!("Extrude {n}"), "params": { "entities": [format!("Sketch {n} region 0")], "endBound": "BLIND", "depth": "10 mm", "operationType": "NEW" } });
+    let doc = serde_json::json!({ "units": "mm", "features": [rect(1, 0.0), extrude(1), rect(2, 40.0), extrude(2)] });
+    let l = cascade_studio(cx, "reorder-sketch-below", doc, 2);
+    let sketch = l.feature(cx, "Sketch 2");
+    l.view.update(cx, |v, cx| v.drop_features(sketch, 3, true, cx));
+    wait_until(cx, l.window, |cx| !l.view.read(cx).ui_busy() && l.view.read(cx).display.bodies.len() == 1);
+    l.right_click(cx, "feature:Extrude 2");
+    assert_eq!(l.menu(cx), names(&["Rename", "Edit…", "Edit healthy moment of Extrude 2…", "Add selection to folder…", "Suppress", "Dynamic suppression", "Show dependencies…", "Roll to here", "Delete"]));
+}
+
 /// Live ce438-fillet-edge-repick s26: a Fillet with one missing edge and one that resolves has its field ok (the missing
 /// chip still red), the title ok.
 #[gpui::test]

@@ -716,3 +716,26 @@ fn a_closed_composites_edge_names_its_member(cx: &mut TestAppContext) {
     let item = st["selection"]["items"][0].clone();
     assert!(item["kind"] == "EDGE" && item["owner"].as_str().is_some_and(|o| o == "Part 1" || o == "Part 2"), "{item}");
 }
+
+/// Live ev1212-part-rename-then-delete s14, pp467-where-shows: a renamed part's pick is owned by the name it was made
+/// with ("Boss" by "Part 2", "Bracket" by "Part 1"), its faces too.
+#[gpui::test]
+fn a_renamed_parts_picks_name_it_as_made(cx: &mut TestAppContext) {
+    let block = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "depth": "10 mm" } }
+    ] });
+    let (window, view) = part_studio_from(cx, "renamed-owner", Some(block));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let body = cx.update(|cx| view.read(cx).display.bodies[0].id.clone());
+    let (doc, tab) = cx.update(|cx| (view.read(cx).doc.clone(), view.read(cx).tab));
+    doc.update(cx, |d, cx| d.edit_studio(tab, &noshape_ops::studio::rename_part_description("Bracket"), cx, |ps| noshape_ops::studio::rename_part(ps, &body, "Bracket")));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.bodies[0].name == "Bracket");
+    let face = cx.update(|cx| view.read(cx).display.bodies[0].face_refs[0].clone());
+    for pick in [Reference::Body(body.clone()), face] {
+        view.update(cx, |v, _| v.selection = vec![pick]);
+        draw(cx, window);
+        let st = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+        assert_eq!(st["selection"]["items"][0]["owner"], "Part 1", "{}", st["selection"]);
+    }
+}

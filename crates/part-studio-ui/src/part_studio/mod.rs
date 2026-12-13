@@ -5383,6 +5383,12 @@ impl PartStudioView {
             .track_scroll(&self.ui.list_scroll)
             .size_full()
             .overflow_y_scroll()
+            // Off the list, a dropped-on row's hold goes too.
+            .on_hover(cx.listener(|this, h: &bool, _, _| {
+                if !*h {
+                    this.ui.row_tip_target_held = None;
+                }
+            }))
             // Autoscroll (live: the bar and rows alike, also with the pointer
             // beside the panel; only its height counts).
             .on_drag_move(cx.listener(|this, e: &DragMoveEvent<RollbackDrag>, _, cx| this.list_autoscroll(e.event.position.y, e.bounds, cx)))
@@ -7514,12 +7520,21 @@ impl PartStudioView {
                 )
             })
 
+            .on_mouse_move(cx.listener(move |this, _: &MouseMoveEvent, _, cx| {
+                if this.ui.row_tip_target_held.is_some_and(|t| t != id) {
+                    this.ui.row_tip_target_held = None;
+                    cx.notify();
+                }
+            }))
             .on_hover(cx.listener(move |this, h: &bool, _, cx| {
                 // Hovering a feature highlights its geometry 100 ms later, and leaving clears it 100 ms later (live
                 // feel/featurelist.json: featureHoverIn / Out debounced): sweeping across rows doesn't flash the model.
                 // Leaving a row only counts while it is the one hovered (going row to row the next row's enter may
                 // come first).
                 let new = if *h { Some(id) } else { None };
+                if !*h && this.ui.row_tip_target_held == Some(id) {
+                    this.ui.row_tip_target_held = None;
+                }
                 if !*h && this.ui.rollback_drop_row == Some(id) {
                     this.ui.rollback_drop_row = None;
                     cx.notify();
@@ -7740,7 +7755,7 @@ impl PartStudioView {
         // No row tooltips while a row is dragged: one scheduled over a row the
         // drag passed showed after the drop over the moved row, naming the
         // other (REORDER-MISSING-MSG's stale tooltip).
-        let row = if cx.has_active_drag() || self.ui.rollback_drop_row == Some(id) || self.ui.row_tip_held == Some(id) { row } else { crate::ui::with_lazy_side_tooltip(row, self.row_anchor(slot), tip) };
+        let row = if cx.has_active_drag() || self.ui.rollback_drop_row == Some(id) || self.ui.row_tip_held == Some(id) || self.ui.row_tip_target_held == Some(id) { row } else { crate::ui::with_lazy_side_tooltip(row, self.row_anchor(slot), tip) };
         let name_tip = self.ui.row_name_tip.as_ref().filter(|(r, _)| *r == id && self.edit.is_some()).map(|(_, v)| v.clone());
         let row = row.when_some(name_tip, |d, v| d.child(deferred(v).with_priority(1)));
         let view = cx.entity();
@@ -7751,8 +7766,13 @@ impl PartStudioView {
         // A Tag names its sketch but builds nothing of it: no Edit Sketch, Show dimensions nor Zoom to selection (live
         // tg110-suppress s17).
         let tag = f.type_id == "tag";
-        let source_sketch = self.studio(cx).filter(|_| !tag).and_then(|s| noshape_model::interaction::source_sketch(&s.features, f).and_then(|sid| s.feature(sid).map(|g| (sid, typed_name(g)))));
-        let used_sketches: Vec<(FeatureId, String)> = self.studio(cx).filter(|_| !tag).map(|s| edit_sketches(&s.features, f)).unwrap_or_default();
+        // Only its sketches above it (live ev1212-fl-reorder-error-then-suppress-error-row s5: Sketch 2 dragged below
+        // Extrude 2, Extrude 2's menu has no Edit Sketch 2… nor Show dimensions).
+        let above = |s: &noshape_model::partstudio::PartStudio, sid: FeatureId| s.index_of(sid).zip(s.index_of(f.id)).is_some_and(|(a, b)| a < b);
+        let source_sketch = self.studio(cx).filter(|_| !tag).and_then(|s| {
+            noshape_model::interaction::used_sketches(&s.features, f).into_iter().find(|sid| above(s, *sid)).and_then(|sid| s.feature(sid).map(|g| (sid, typed_name(g))))
+        });
+        let used_sketches: Vec<(FeatureId, String)> = self.studio(cx).filter(|_| !tag).map(|s| edit_sketches(&s.features, f).into_iter().filter(|(sid, _)| above(s, *sid)).collect()).unwrap_or_default();
         let linked_doc = noshape_ops::workspace_update::linked_feature(&f.type_id).map(|(x, _)| x.path);
         let linked_outdated = self.ui.outdated_linked.contains(&id);
         let library_link = library_link(f);
