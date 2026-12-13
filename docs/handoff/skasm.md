@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-12 23:45 UTC. Read docs/DECISIONS.md
+Updated 2026-12-13 03:49 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -8,6 +8,28 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
+- 12-13 03:49 RESUME HERE (newest; the blocks below hold where this doesn't say).
+  - HOSTS (lead): until 12-13 04:45 no ymini/ymini2; builds + crate tests NOSHAPE_RB_HOST=vibe2 (vibex9 overloaded),
+    Xvfb replays on vibex9 (app built on vibe2, `scp -3 vibe2:agents/skasm-mac/target/debug/noshape vibex9:...`).
+  - LANDED 01a6d2839e (offset dims) and docs 54fb50f7ba (SKT-CPARC-END-ON-ORIGIN closed: rp52 3/3 match).
+  - QUEUED 94ea150a4c (worktree skasm-mac): sc181-cpat-drag-seed. Cause: the replay's pointer is 0.36 mm off the
+    seed's Horizontal, the drag misses its target and solver.rs follow_one_axis held the other points' y, so the
+    pattern translated. Fix: follow_one_axis also runs the drag itself (drag_leaving_axis, axis=false) to the
+    pointer's place on the axis and takes it where it moves the sketch less. Scene test
+    dragging_a_circular_patterns_seed_turns_the_copies_about_its_centre. rp53 (38 drag seeds): 36/38, the two left
+    pre-existing (sc183-fillet-drag-arc s37, used22-equal-to-used s16). Also adds "wokenEdgeMm" to the UI dump.
+  - UNCOMMITTED in skasm-mac (also ~/tmp/skasm/camera-still.patch): used22-equal-to-used s16 PERPENDICULAR vs live
+    HORIZONTAL. Cause: after `n`, `f` the parked pointer is over the block's edge x=40; the app's late hover
+    (snap_to_hover) started its wake timer with no move, and the next line got PerpendicularTo(WOKEN_EDGE). Fix: the
+    editor's `camera_still` (set on ViewportEvent::CameraChanged in part-studio-ui sketch.rs, cleared by a pointer
+    move) makes apply_external_snap start no edge wake. Scene test an_edge_the_view_brings_under_a_still_pointer_
+    wakes_nothing. mt104 (scene lib + part-studio-ui lib + clippy, vibe2, log ~/noshape-host/skasm-mt104.log) was
+    running at handoff: if green, commit, replay used22-* + the sketch-gaps / ue470 / edge-wake seeds, then land.
+  - sc183-fillet-drag-arc s37 (open): rect 75.03x40.07 on the Origin, corner fillet r20, the arc grabbed at
+    (69.14, 34.24) dragged to (48, 28). Live arc centre (59.48, 15.24): the pointer ends 17.2 mm from the centre,
+    not on the arc; ours (61.04, 12.90) puts the pointer on the arc. Needs more live drags of a fillet arc to model.
+  - NEXT after those: SKETCH-USED-RESCORE-1212 (used22-dim-used-alone s16 value box, used22-upstream-follow s54),
+    om190-offset-ellipse periodic copy, SKETCH-CONSTRAINT-PICKS-163-200, SKETCH-USE-PROJECT-162-197.
 - 12-12 23:45 RESUME HERE (newest; the blocks below hold where this doesn't say).
   - HOSTS (lead, user ruling): no rb.sh / ssh on ymini or ymini2 until 12-13 04:45 UTC; pass NOSHAPE_RB_HOST=vibex9 on
     every rb.sh call until then.
