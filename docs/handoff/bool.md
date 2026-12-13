@@ -2,9 +2,9 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-13 08:4x UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-13 09:0x UTC.
 
-## RESUME HERE (12-13 08:4x UTC): stack gate finishing; then land it; 1663+2115+tolerance gate next; two-edges decline
+## RESUME HERE (12-13 09:0x UTC): stack gate finishing; then land it; 1663+2115+tolerance gate next; 767d dig
 - STACK 8d7e191bf2 (bool-599: 599 fix + Windows fix): unit bool-gate-stack has vibe2 since 06:09 (lead put it
   first), shards done ~08:1x, finishing -> /root/bool-scratch/gate-stack.out. LAND AT ONCE on PASS (rc 3) from
   bool-599: rebase, diff --stat, touch -c, land.sh (17:00 path). A background waiter (until-loop on "GATE DONE",
@@ -23,13 +23,19 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-13 08:4x UT
   and prints "tolerance retries: <role> N (K kept)" (gate.sh filter passes it).
 - 842/1813/1833 CLOSED (lead 08:1x, correcting DECISIONS): OCCT's splitter and ours both leave a split cylinder's
   side in 2 faces at the old seam; users see 4 via shown_topology; live's 4 = Parasolid import of our STEP.
-- NOW (lead 12-13 08:4x): "TWO EDGES LEAVE A VERTEX IN ONE DIRECTION" (19 s, real docs only, result = OCCT/live on every
-  gate case, one gate cycle). 12 cases in the gate TSVs (vibe2 ~/agents/bool-gate/cache/*-replay-*.tsv): bool-corpus
-  711ad742 fcc67670 11cc9211 767df955 (fuse 101 tools, 11.3 s) dbc28f46; corpus2-5 1ba3f24a + corpus6 f516559d (fuse 40,
-  OCCT invalid); shfall 760a83ca (fuse 25, 9.4 s) ce16a730 (fuse 42, 3.8 s); parity56 93930979 32069af5 2e097bff.
-  Copies: local /root/bool-scratch/two (24 newest files; older files there are 11-02's) + ymini ~/noshape-host/bool-keep/two.
-  Probe: bool-mt arrange.rs/boolean.rs TWOPROBE prints (NOSHAPE_TWOPROBE), .probe-two.sh on ymini -> /root/bool-scratch/
-  probe-two.out. Decline = arrange.rs regions(): two half-edges at a point tie in direction, turn and offset.
+- NOW (lead 12-13 09:0x): DIG 767df955 ALONE (bool-corpus, fuse 1 + 101 tools, path direct_slab_union, OCCT 11.3 s,
+  OCCT valid, 350 F) within ONE gate cycle; bar = result equal to OCCT/live. If the sliver layer doesn't fall in the
+  box, close it too and write down why. The rest of "two edges" CLOSED as left to OCCT (table below).
+  Found: section 1072 (exact ruling x=0.013 on cylinder face 21) runs along input edge [46,61] (args 3,4; tolerant,
+  4.5 um slanted); new vertex v420 (tol 0) splits the edge 4.47 um off the section, not the section -> they overlap
+  then part. Probe fix NOSHAPE_TWOFIX (split_params: !at_ends -> reach max(band); band 8.4e-6) clears it, then
+  "a non-manifold result": at 4 symmetric corners a 0.5 mm triangle: section piece v416->v35 (0.52 mm) vs tool edges
+  v35->v47 (0.5 mm, args 5) + v47->v416 (0.144 mm) — each side's face uses a different path. Next: why the cylinder
+  face's section and the tool's edges differ there (which tool faces, whether OCCT's section follows the tool
+  edges), then a narrow fix (TWOFIX is global: gate risk). ce16 with TWOFIX -> "a point near two vertices".
+  Probe: bool-mt (diff saved /root/bool-scratch/bool-mt-probe-twoedges.diff: TWOPROBE in arrange.rs + regions caller,
+  NMPROBE at the first non-manifold check, TWOFIX), .probe-two.sh on ymini (NOSHAPE_RB_HOST=ymini rb.sh), cases in
+  ymini ~/noshape-host/bool-keep/two (+ local /root/bool-scratch/two, 24 newest files).
 - VOLUME SWITCH 26dff4edb9 + 1138036905 queued as 3a1d4b39 (12-13 05:xx); after it lands remove worktree
   bool-volume.
 - Probe tree bool-mt (never land): main + core's dump-hook patch + crash_inputs probes (NOSHAPE_REPLAY_DESCRIBE /
@@ -198,6 +204,18 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-13 08:4x UT
 - Ball 9 (a) and Ex14/Ex15 of a04711 (isaac 127/129 > live's 126).
 - Short section from a corner (parity56, 30 cases of one doc's pattern cuts, OCCT 250-500 ms): OCCT's stub C->P
   6-18 um; a join needs rust_boolean.cpp's edge_section to rebuild section edges by more than OCCT's curve id.
+- "two edges leave a vertex in one direction" CLOSED as left to OCCT (lead 12-13 09:0x) except 767d (NOW above). 12 gate
+  cases (gate TSVs), each a micrometre misfit, no common fix:
+  | cases | cause | OCCT |
+  | 11cc9211, dbc28f46 (bool-corpus fuse 1+4) | collinear input edges unsplit: a tol 8.7e-6 vertex 2.6 um off the chord | 0.57 s |
+  | 2e097bff, 93930979 (parity56 fuse 1+1) | vertices 14 um apart unmerged, one tol 5.2e-5 | 3 ms |
+  | 767df955 (fuse 1+101) | section vs tolerant edge (NOW) | 11.3 s |
+  | ce16a730 (shfall fuse 1+42) | two sections ending 3.9 um apart; next "a point near two vertices" | 3.8 s |
+  | 760a83ca (shfall fuse 1+25) | degenerate-edge pieces at a B-spline pole | 9.4 s |
+  | 1ba3f24a, f516559d (fuse 1+40) | vertex tol 1e-4; OCCT invalid | 2.5/3.9 s |
+  | 32069af5 (parity56 cut) | 1 um arc vs a long arc on a cylinder | 27 ms |
+  | 711ad742 (cut) | section arc 1.6 um off an input arc's end | 23 ms |
+  | fcc67670 (cut) | B-spline faces 2+3 (not probed) | 0.79 s |
 - "an internal face" CLOSED (lead 12-13 08:4x): its 2 cases (corpus6 addb9a14, corpus2 b2511301, one fuse of 72 tools,
   internal faces in tools 10 + 22) decline next on "a tolerant input" (vertices to 2.1 mm) with them stripped; OCCT's
   result invalid in both.
