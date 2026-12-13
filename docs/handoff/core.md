@@ -22,6 +22,8 @@ through those vertices need marking between the Boolean and its unify (BooleanOp
 boolean_into from a list the tools carry). Expect 4 outer + 4 inner (live's inner pieces follow Parasolid's procedural curves:
 don't chase). Why it matters: Extrude 6 (#32) extrudes cap JkK (outer loop 4 edges in live) and Move face 1 (#33) names 4 of
 its outer faces (JmK/JmG/JmC/JmO). Check with the 190-doc regen (core-pat .g190.sh pattern, macsig) + impeller rbprobe.
+LEAD 10:5x on (2): limit it to imprint vertices live keeps (the 4 outer-cylinder faces), not every seam; 190-doc regen with
+EVERY flip checked against live; bool's gate if it touches crates/brep, kernel or the C++ unify.
 (3) bool P3 (lead routes): split 14-vs-15 edges for inputs 0.014 nm apart: dumps vibex9 ~/agents/core-keep/imp-bool/split-5{3,4}
 (Linux) + ~/agents/core-keep/macfil/split-5{3,4} (Mac); hook /root/core-scratch/boolean-dump-hook-v2.patch.
 (4) core-pat (vibex9) is scratch: ord2 + guard + debug prints (F5GUARD, IMPRINT); probes ~/tmp/core/g190bin {gdbg,jdc,skr,f5probe,rbprobe}.py.
