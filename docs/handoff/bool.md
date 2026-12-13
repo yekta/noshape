@@ -2,9 +2,26 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-13 03:51 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-13 04:19 UTC.
 
-## RESUME HERE (12-13 03:51 UTC): stacked gate 599 + Windows fix; 1663 check written; Macs free after 04:45
+## RESUME HERE (12-13 04:19 UTC): 3 lands waiting (stack, 1663, volume); 2115 probe running
+- 04:19 STATE: Windows run 49061740364 = SUCCESS (disc e2e ok on Windows); Linux (vibex9) 49 kernel Shell + e2e ok.
+  The stack 8d7e191bf2 lands on its gate's PASS alone now (unit bool-gate-stack, still waiting for core's gate).
+- 1663 COMMITTED fdf002e518 (bool-1663). T2 shell: 2 fails, both PRE-EXISTING on main (std_oracle::shell_regenerates_
+  as_std "too thick" highlight ["entities"] vs std [], and the known-ignored shell_after_chamfer_patch). Gate queued:
+  unit bool-gate-1663 (starts after bool-gate-stack) -> /root/bool-scratch/gate-1663.out; land on PASS.
+- 2729 CLOSED (lead accepted 04:1x): not a Shell bug. Same faces as OCCT-input; exact 25340.89369575 (analytic);
+  mass_properties exact, only volume() (adaptive 1e-7) reads 25340.928. Sweeps/compares use mass_properties; volume()
+  stays. Lead's condition: user-facing reads -> mass_properties in a small commit: DONE 26dff4edb9 (worktree
+  bool-volume: Measure volume measure.rs:665, assembly mass props analysis.rs:890/980, CLI parts/member_json query.rs
+  168/293). Tests: unit bool-vol-t -> /root/bool-scratch/t-vol.out; on ok rebase + land.sh (no gate: no brep/shell
+  code). Not switched (internal / FS): interference volume (analysis.rs:93), custom evaluate.rs evVolume/props.
+- 2115 (real: precise volume 22711.891 too; live 22780.185, 22 F vs ours 25): slabs: 15 tools, union 22761.6 (<live!),
+  common 22711.9 valid 0, unify broke framed+unframed, result valid via heal. Probe running: unit bool-probe-2115
+  (vibex9, after bool-vol-t) -> /root/bool-scratch/probe-2115b.out (our vs OCCT Boolean in the slab path). Faces dump:
+  /root/bool-scratch/probe-2115-1213.out.
+- bool-winfix has an UNCOMMITTED probe print in kernel tests/shell.rs (dumped_shell_probe out faces/volumes): never
+  commit; tree goes after the stack lands.
 - P0 WINDOWS CI (lead 12-13 03:2x): CI 49047991848 (694e591f) Windows Test 3 failed e2e::shell_of_a_disc_with_a_boss_
   and_a_block_fills_its_corners_on_both_booleans: OCCT path 28 (a60da6de30 worked; macOS green), ours 43. CAUSE (probe
   run 49058791716, branch bool-winprobe = probe prints + kernel-os.yml probe job, NEVER lands): ours falls back to
