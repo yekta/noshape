@@ -1,0 +1,118 @@
+{
+ "name": "ev1213-selected-vertex-hover-it-its-edge-and-face",
+ "about": "block (40 x 30 x 10, Part 1, feature Extrude 1): no tool: click the front-left top corner (0,0,10) (shot); hover (1.2 s each, shot after each) the same corner, the front top edge (20,0,10), the top face; hover empty; click empty. Live: the corner click selects a VERTEX. Hovering it again changes 0 px (a selected vertex shows no hover). Hovering the front top edge at its middle changes only an 11 px box (98 px at 1140-1151,500-511), the edge's midpoint mark rather than the edge. The top face lights 1031 px. The final click on empty left the vertex selected (sel 1).",
+ "area": "psui",
+ "start": "block",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "vertex": [
+     0,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "selected"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "vertex": [
+     0,
+     0,
+     10
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "hov-it"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "hov-edge"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "hov-top"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 1000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "away"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "cleared"
+  }
+ ]
+}
