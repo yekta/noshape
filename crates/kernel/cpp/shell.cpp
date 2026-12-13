@@ -11010,6 +11010,59 @@ TopoDS_Shape run_on_round(const TopoDS_Face& p, const TopoDS_Face& f, const Topo
   return r;
 }
 
+// Whether face `f`, just inside its edges shared with face `rf`, lies in front of the plane through `p` with normal `n`
+// (a concave edge between them); nullopt without a shared edge to look along. A face's centroid is no guide where the
+// face wraps round: sweep seed 2115's whole cylinder has its centroid on its axis, in front of a notch's wall it meets
+// along a convex edge, and live keeps the cylinder's wall behind that wall.
+std::optional<bool> in_front_along(const TopoDS_Face& f, const TopoDS_Face& rf, const gp_Pnt& p, const gp_Dir& n)
+{
+  BRepAdaptor_Surface s(f);
+  const double        du = s.LastUParameter() - s.FirstUParameter(), dv = s.LastVParameter() - s.FirstVParameter();
+  if (!(du > 0) || !(dv > 0))
+    return std::nullopt;
+  std::optional<bool> front;
+  for (TopExp_Explorer e(f, TopAbs_EDGE); e.More(); e.Next())
+  {
+    const TopoDS_Edge& ed     = TopoDS::Edge(e.Current());
+    bool               shared = false;
+    for (TopExp_Explorer re(rf, TopAbs_EDGE); re.More() && !shared; re.Next())
+      shared = re.Current().IsSame(ed);
+    if (!shared || BRep_Tool::Degenerated(ed))
+      continue;
+    double                          a, b;
+    const occ::handle<Geom2d_Curve> c2 = BRep_Tool::CurveOnSurface(ed, f, a, b);
+    if (c2.IsNull())
+      continue;
+    for (const double q : {0.25, 0.5, 0.75})
+    {
+      gp_Pnt2d uv;
+      gp_Vec2d d;
+      c2->D1(a + (b - a) * q, uv, d);
+      // Across the edge in the face's parameters, a thousandth of its range.
+      gp_Vec2d     side(-d.Y() * du, d.X() * dv);
+      const double len = std::hypot(side.X() / du, side.Y() / dv);
+      if (!(len > 1e-12))
+        continue;
+      side *= 1e-3 / len;
+      for (const double sign : {1.0, -1.0})
+      {
+        const gp_Pnt2d in(uv.X() + sign * side.X(), uv.Y() + sign * side.Y());
+        if (BRepClass_FaceClassifier(f, in, 1e-9).State() != TopAbs_IN)
+          continue;
+        const gp_Pnt on = s.Value(uv.X(), uv.Y()), at = s.Value(in.X(), in.Y());
+        const double step = on.Distance(at), ahead = gp_Vec(p, at).Dot(gp_Vec(n)) - gp_Vec(p, on).Dot(gp_Vec(n));
+        if (!(step > 0))
+          continue;
+        if (ahead > 0.05 * step)
+          return true;
+        front = false;
+        break;
+      }
+    }
+  }
+  return front;
+}
+
 // Parasolid bounds an opening's cavity by the removed face's own plane, extended past its edges: a kept face meeting a
 // removed planar face along a concave edge keeps no wall behind that plane (live shell-hang Shell 5: the pocket
 // behind its 45° opening runs on over the face beside it, up to the top's wall, and a wall's thickness past the
@@ -11041,8 +11094,9 @@ TopoDS_Shape clip_behind_openings(const TopoDS_Shape& slab, const TopoDS_Face& f
       gp_Dir n  = pl.Axis().Direction();
       if (rf.Orientation() == TopAbs_REVERSED)
         n.Reverse();
-      // Concave: the kept face lies in front of the removed face's plane.
-      if (gp_Vec(pl.Location(), c).Dot(gp_Vec(n)) <= 1e-7 * size)
+      // Concave: the kept face lies in front of the removed face's plane, along their edge (else its centroid does).
+      const std::optional<bool> along = in_front_along(f, rf, pl.Location(), n);
+      if (along ? !*along : gp_Vec(pl.Location(), c).Dot(gp_Vec(n)) <= 1e-7 * size)
         continue;
       // A filler whose edge lies behind the opening's plane keeps what lies there.
       if (front && gp_Vec(pl.Location(), *front).Dot(gp_Vec(n)) < -1e-7 * size)

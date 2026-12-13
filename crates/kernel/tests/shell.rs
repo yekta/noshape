@@ -1152,18 +1152,24 @@ fn an_opening_with_nothing_behind_it_fails_as_live() {
     assert!(shell_solid(&s, &rm, 3.0, ShellSide::Outside, ShellMethod::Auto).is_ok(), "outward");
 }
 
-/// Bool sweep seed 2115 (OCCT's copy of the part): a pocket near the wall, its floor and one side removed, 2.54 mm
-/// inward. The slabs' one fuse dropped the filler at the pocket's concave corner (a hole in the wall, 73 mm³ less).
+/// Bool sweep seed 2115 (a can with a pocket in its side; OCCT's copy of the part and ours, which orders its faces
+/// differently): the pocket's floor and one side removed, 2.54 mm inward. The slabs' one fuse dropped the filler at the
+/// pocket's concave corner (a hole in the wall, 73 mm³ less). Then the clip that keeps a kept face's wall out of an
+/// opening took the can's whole cylinder for concave to the pocket's side (the cylinder's centroid, on its axis, in
+/// front of it) and cut 68.3 mm³ of the can's wall behind it; they meet along a convex edge. Live (shell sweep 12-12):
+/// 22780.185 mm³ in 22 faces.
 #[test]
 fn a_shell_keeps_the_filler_at_a_pockets_corner() {
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell");
-    let s = read_brep(&dir.join("sweep-2115-input.brep")).unwrap();
     set_working_scale(1000.0).unwrap();
-    let fs = s.faces();
-    let r = shell_solid(&s, &[fs[3].clone(), fs[8].clone()], 0.00254, ShellSide::Inside, ShellMethod::Auto).expect("the shell").shape;
-    assert!(r.is_valid());
-    let v = vol(&r) * 1e9;
-    assert!((v - 22711.891).abs() < 0.05, "{v} mm³");
+    for (input, picks) in [("sweep-2115-input.brep", [3, 8]), ("seed2115-ours-input.brep", [8, 9])] {
+        let s = read_brep(&dir.join(input)).unwrap();
+        let fs = s.faces();
+        let r = shell_solid(&s, &[fs[picks[0]].clone(), fs[picks[1]].clone()], 0.00254, ShellSide::Inside, ShellMethod::Auto).expect("the shell").shape;
+        assert!(r.is_valid(), "{input}");
+        let v = vol(&r) * 1e9;
+        assert!((v - 22780.185).abs() < 0.01 && r.count(ShapeType::Face) == 22, "{input}: {v} mm³, {} faces", r.count(ShapeType::Face));
+    }
 }
 
 /// Bool sweep seed 2262: a chamfered sliver shelled 0.5 mm outward. A wall's section comes in Bézier pieces, shown as
