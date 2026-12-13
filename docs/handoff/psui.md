@@ -41,6 +41,33 @@ rest), called by the assembly's refresh_scene when its manipulator frame (ui.man
 test_view (quick presses) for the 4 assembly test windows and the test waits for triad then manip_hover. vibex9 Linux:
 part-studio feel 54/54, assembly-ui 291/291. Check Windows CI after it lands; then remove worktree psui-p0 by exact name.
 
+## UPDATE 12-13 22:47
+- Queued: dd4fb3fe (Depth-caret race: a press on an unfocused select-all field selects on the press; test fails without),
+  68479382 (consumed New extrude/revolve/sweep/loft row: no Zoom to selection, live2 c115; 5 ev1213 fillet/chamfer seeds
+  pin remembered 2 mm). Sent skasm ev1213-sketch-rect-side-selected-drag-corner (selected side follows a corner drag only
+  perpendicular in live; ours drags its points fully: scene sketch_mode selection_dragged_along).
+- vibe2 v2r02: 19/25, rest = remembered values (pinned) + the skasm drag. vibex9 x9r0 8/12, open (psui):
+  - ev1213-bool-union-cylinder-mod-click-picked-part2 s67 and ev1213-extrude-region-picked-mod-click-it s31: Ctrl-click
+    menu in a dialog lacks "Clear selection" (menus.rs has_selection reads self.selection only, not the dialog's picks);
+    in Extrude live's menu is the picked sketch REGION's (Hide, Hide other sketches, Hide all sketches, Curve/surface
+    analysis…, Clear selection, Select, Select other…, Zoom…), ours the face's (Isolate…, Make transparent…).
+  - ev1213-bool-union-cylinder-shift-click-picked-part2 s67: Shift-click on Part 2's top (20,15,20) with both picked:
+    live removes Part 2 (items [Part 1]), ours removes Part 1 (items [Part 2]). Not found yet (no shift path in the
+    viewport Click handler, mod.rs ~3245-3386).
+  - cm375-edge-face-sel-4 s8: top face selected, right-click front-top edge, Section view…: live "Section plane 1 (Top)",
+    ours "Section plane 1" (menus.rs ~733: an edge has no frame → section_part). Either the selection's planar face or the
+    face above the edge (as the Section planes field's edge pick, sketch_ui_tests a_section_pick_on_an_edge…) gives Top;
+    ask live2 for the edge menu with nothing selected before choosing.
+- Running: x9r1 (vibex9, 12 seeds), l2r0 (vibe2, live2 c110-c113 16 seeds from worktree psui-l2 = main + seeds +
+  click patch), l3r0 (vibex9, c114/c115 5 seeds from psui-l3 = psui-zoom + seeds + click patch), pstip (Mac):
+  repro test a_dropped_extrude_above_its_sketch_shows_its_error in worktree psui-tip for qa's
+  ev1212-fl-reorder-above-input-tooltip-dwell-stay s6 (live error tooltip, ours "Extrude 2").
+- live2 c114 (to check in l3r0): no focused field + typing 15 does nothing, Enter confirms 25 mm; Depth abc + Enter:
+  dialog stays, field + title error, OK off, abc selected, Esc reverts, 2nd Esc cancels; Tab after a pick leaves the
+  dialog (a bottom-right button), 2nd Tab nothing focused. c113: Enter confirms Extrude/Boolean; empty click and Delete
+  keep an Extrude pick.
+- Worktrees: psui-click (old, replays done → remove), psui-click2 / psui-zoom (queued), psui-l2, psui-l3, psui-tip.
+
 ## UPDATE 12-13 21:41
 
 - Depth-caret race (P0 feel), worktree psui-click (branch psui-click, from main, uncommitted): vendor/gpui-base input state.rs `press` now selects all on a left single press of an unfocused select-on-focus field (not only at the next frame's on_focus; under load the field read [0,0] meanwhile); `FeatureDialog::field_state` pub(crate); test fields_feel_tests a_press_on_an_unfocused_field_selects_all_at_once passes (Mac). RUNNING: /root/psui-scratch/psclick2.log = full part-studio-ui + app-core with the fix, then the test with the fix reverted (must FAIL). If green: commit + land from psui-click.
