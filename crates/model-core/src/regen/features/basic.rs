@@ -31,6 +31,36 @@ fn one_touching_group(shapes: &[k::Shape]) -> bool {
     group.iter().all(|&g| g)
 }
 
+/// The edges the union of `inputs` made, recorded as this feature's ([`crate::regen::context::Context::edge_owners`]):
+/// a united part's edges between faces of two different inputs that lie on none of the inputs' edges (an old edge
+/// whose face a coplanar one merged into keeps its feature: it is on one).
+fn union_edge_owners(ev: &mut EvalCtx, inputs: &[std::sync::Arc<crate::regen::context::Body>]) {
+    use crate::reference::{Reference, TopoName};
+    let mut part_of: std::collections::HashMap<&TopoName, usize> = std::collections::HashMap::new();
+    for (i, b) in inputs.iter().enumerate() {
+        for f in &b.faces {
+            part_of.entry(f.root()).or_insert(i);
+        }
+    }
+    let old_edges = k::Shape::compound(&inputs.iter().flat_map(|b| b.shape.edges()).collect::<Vec<_>>());
+    let mut made = Vec::new();
+    for b in ev.ctx.bodies.iter().filter(|b| !inputs.iter().any(|i| std::sync::Arc::ptr_eq(i, b))) {
+        let shapes = b.shape.edges();
+        for (name, e) in b.edges.iter().zip(&shapes) {
+            let TopoName::Edge { faces, .. } = &**name else { continue };
+            let (Some(a), Some(c)) = (part_of.get(faces[0].root()), part_of.get(faces[1].root())) else { continue };
+            if a == c {
+                continue;
+            }
+            let on_old = e.edge_info().and_then(|i| e.point_at(0.5 * (i.first_param + i.last_param))).and_then(k::make_vertex).and_then(|v| k::distance(&old_edges, &v)).is_ok_and(|d| d.distance < 1e-7);
+            if !on_old {
+                made.push((Reference::Edge((**name).clone()), ev.feature));
+            }
+        }
+    }
+    ev.ctx.edge_owners.extend(made);
+}
+
 pub fn boolean(ev: &mut EvalCtx) -> FResult<()> {
     let tools_idx = ev.resolve_bodies(ev.query("tools"));
     if tools_idx.is_empty() {
@@ -58,6 +88,7 @@ pub fn boolean(ev: &mut EvalCtx) -> FResult<()> {
             // studio 9fbc05: three parts after it, the union 3605.4 mm³ and both gears unchanged; as Intersect's).
             let kept = ev.bool("keepTools").then(|| ev.ctx.bodies.clone());
             let surfaces: Vec<_> = picked.iter().filter_map(|&i| ev.ctx.bodies.get(i)).filter(|b| b.kind == crate::display::BodyKind::Surface).map(|b| b.id.clone()).collect();
+            let inputs: Vec<std::sync::Arc<crate::regen::context::Body>> = picked.iter().filter_map(|&i| ev.ctx.bodies.get(i).cloned()).collect();
             ev.fuse_targets(&picked, Vec::new(), &k::BooleanOptions::default())?;
             // Surfaces united: a solid where they close, as std's makeSolid (c2-surf-workshop-knifehandle's Boolean 1: the
             // Handle and its end cap one solid part, as live).
@@ -75,6 +106,7 @@ pub fn boolean(ev: &mut EvalCtx) -> FResult<()> {
                 }
                 return Ok(());
             }
+            union_edge_owners(ev, &inputs);
             // Live (qa5 BOOL1, union-apart-1208 K O): parts apart stay as they were, INFO "no geometry change"; parts
             // touching only along an edge or at a point stay apart too, with no note when they all touch as one group
             // (live 1760's pair) and the note when a part is left apart from the rest (live O).

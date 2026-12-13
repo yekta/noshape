@@ -2154,6 +2154,9 @@ impl PartStudioView {
         // model 1" on re-edit).
         let edited_from = self.ui.before_context.as_ref().filter(|_| self.edit.is_some());
         let sm_owners: std::collections::HashMap<Reference, FeatureId> = self.context.iter().chain(edited_from).flat_map(|c| c.sheet_metal.values().flat_map(|d| d.label_owners.iter().cloned())).collect();
+        // An edge a Boolean's union made reads that Boolean (live ev1212-bool-union-then-chamfer-undo-redo s136: "Edge of
+        // Boolean 1", not the latest of its faces' features).
+        let edge_owners: std::collections::HashMap<Reference, FeatureId> = self.context.iter().chain(edited_from).flat_map(|c| c.edge_owners.iter().cloned()).collect();
         Arc::new(move |r: &Reference| {
             let owner = |id: Option<FeatureId>| match id {
                 Some(i) if names.iter().any(|(x, _)| *x == i) || noshape_model::in_context::context_of(i).is_some() => Some(i),
@@ -2197,7 +2200,10 @@ impl PartStudioView {
                         format!("Face of {}", owner(root.creator()).map(fname).unwrap_or_else(|| "part".into()))
                     }
                 },
-                Reference::Edge(n) => format!("Edge of {}", owner(noshape_ops::studio::edge_creator_by(n, |f| names.iter().position(|(i, _)| *i == f))).map(fname).unwrap_or_else(|| "part".into())),
+                Reference::Edge(n) => format!(
+                    "Edge of {}",
+                    owner(edge_owners.get(r).copied().or_else(|| noshape_ops::studio::edge_creator_by(n, |f| names.iter().position(|(i, _)| *i == f)))).map(fname).unwrap_or_else(|| "part".into())
+                ),
                 // A vertex reads "Vertex of <feature>", named by the latest
                 // feature among its faces' creators (live "qa5 sm" (7): the
                 // inner bend corner of two flanges is "Vertex of Flange 1").

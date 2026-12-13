@@ -523,6 +523,35 @@ fn a_two_direction_surface_extrude_runs_its_side_edges_from_the_second_end() {
     assert_eq!(sides, 2);
 }
 
+/// Live ev1212-bool-union-then-chamfer-undo-redo s136: after a Boolean union of two overlapping blocks, an edge the
+/// union made (Extrude 2's side across Extrude 1's top) is "Edge of Boolean 1", not Extrude 2's: the Boolean records
+/// the edges between faces of the two parts that lie on none of their edges, and no edge either part had already
+/// (the coplanar bottoms merge: their outline stays each block's).
+#[test]
+fn a_unions_new_edges_are_the_booleans() {
+    let mut t = T::new();
+    let (_, a) = t.block(0.0, 0.0, 0.03, 0.02, "10 mm");
+    let (_, b) = t.block(0.02, 0.01, 0.04, 0.03, "20 mm");
+    let u = t.add("booleanBodies", &[("operationType", en("UNION")), ("tools", q(vec![body_ref(&BodyId { feature: a, index: 0 }), body_ref(&BodyId { feature: b, index: 0 })]))]);
+    let res = t.ok();
+    assert_eq!(res.context.bodies.len(), 1, "one part");
+    let body = &res.context.bodies[0];
+    let made: Vec<_> = res.context.edge_owners.iter().filter(|(_, f)| *f == u).map(|(r, _)| r.clone()).collect();
+    let shapes = body.shape.edges();
+    let mut mids = Vec::new();
+    for (name, e) in body.edges.iter().zip(&shapes) {
+        let info = e.edge_info().unwrap();
+        let m = e.point_at(0.5 * (info.first_param + info.last_param)).unwrap() * 1e3;
+        if made.contains(&Reference::Edge((**name).clone())) {
+            mids.push((m.x.round() as i64, m.y.round() as i64, m.z.round() as i64));
+        }
+    }
+    mids.sort();
+    // Extrude 2's sides across Extrude 1's top (z 10), and where the blocks' sides meet below it.
+    assert_eq!(mids, vec![(20, 15, 10), (20, 20, 5), (25, 10, 10), (30, 10, 5)], "the union's edges");
+    assert_eq!(made.len(), res.context.edge_owners.len(), "only Boolean 1's");
+}
+
 /// std boolean.fs: a Union of surfaces makes a solid where they close (makeSolid; live c2-surf-workshop-knifehandle's
 /// Boolean 1): two hemispheres revolved apart are one solid sphere.
 #[test]

@@ -802,6 +802,11 @@ pub struct Context {
     /// Mate connectors' owner parts: a connector moves with its owner
     /// (mateConnector.fs "Owner entity"; a Transform of the part).
     pub connector_owners: Vec<(Reference, BodyId)>,
+    /// Edges a Boolean's union made (between faces of different parts, on none of their edges): that Boolean's in
+    /// their labels, live's "Edge of Boolean 1" where the faces' latest creator would say Extrude 2 (live
+    /// ev1212-bool-union-then-chamfer-undo-redo s136).
+    #[serde(default)]
+    pub edge_owners: Vec<(Reference, FeatureId)>,
     pub points: Vec<PointEntity>,
     pub variables: BTreeMap<String, Quantity>,
     /// Query variables by name (Query variable feature), as persistent references.
@@ -1014,6 +1019,7 @@ impl Context {
             planes,
             connectors,
             connector_owners,
+            edge_owners,
             points,
             variables,
             query_variables,
@@ -1064,6 +1070,7 @@ impl Context {
             && *planes == o.planes
             && *connectors == o.connectors
             && *connector_owners == o.connector_owners
+            && *edge_owners == o.edge_owners
             && *points == o.points
             && *variables == o.variables
             && *query_variables == o.query_variables
