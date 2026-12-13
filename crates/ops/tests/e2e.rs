@@ -13593,6 +13593,25 @@ fn a_part_mirror_adds_when_its_copy_overlaps_or_touches_and_stays_new_when_clear
     }
 }
 
+/// psui KT3-STL-EXTRUDE-DEFAULT-ADD (live import24-stl-boolean-union s31): a circle on Top over an imported STL part,
+/// extruded through it, opens on Add into that part, as over a STEP part.
+#[test]
+fn an_extrude_through_an_imported_stl_part_adds_into_it() {
+    let mut ctx = Ctx::new();
+    call(&mut ctx, "document_create", json!({ "path": format!("{}.noshape", scratch("stl_add").display()) }));
+    let stl = scratch("stl_add.stl");
+    std::fs::copy(concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/ui-parity/files/uip-box.stl"), &stl).unwrap();
+    let r = call(&mut ctx, "import_files", json!({ "files": [stl.to_str().unwrap()], "keep_files": false }));
+    let ps = r["tabs"].as_array().unwrap().iter().find(|t| t["kind"] == "Part Studio").unwrap()["name"].as_str().unwrap().to_string();
+    let sk = call(&mut ctx, "sketch_create", json!({ "tab": ps, "plane": "plane:top" }))["sketch"].as_str().unwrap().to_string();
+    call(&mut ctx, "sketch_draw", json!({ "tab": ps, "sketch": sk, "tool": "circle", "points": [[20, 10], [25, 10]] }));
+    let region = call(&mut ctx, "sketch_get", json!({ "tab": ps, "sketch": sk }))["regions"][0]["id"].clone();
+    let x = call(&mut ctx, "feature_add", json!({ "tab": ps, "type": "extrude", "params": { "entities": [region], "depth": "15 mm" } }));
+    let p = &call(&mut ctx, "feature_get", json!({ "tab": ps, "feature": x["feature"].clone() }))["params"];
+    let parts = call(&mut ctx, "query_parts", json!({ "tab": ps }));
+    assert_eq!(p["operationType"], "ADD", "{x} {p} {parts}");
+}
+
 /// A New block on Top from `a` to `b`, `depth` high; returns its part id.
 fn top_block(ctx: &mut Ctx, a: [f64; 2], b: [f64; 2], depth: &str) -> Value {
     let sk = call(ctx, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].clone();

@@ -1290,11 +1290,16 @@ fn ev_collision_detection(i: &mut Interp, a: Vec<Value>) -> R<Value> {
                             continue;
                         }
                         let body = &st.ctx.bodies[b];
+                        // A mesh part (one face without a surface) as its facets, each read as that face: the distances
+                        // need surfaces (live import24-stl-boolean-union s31: an Extrude through an STL part opens on Add).
+                        let faceted = if body.shape.is_mesh() { body.shape.faceted().ok() } else { None };
+                        let shape = faceted.as_ref().unwrap_or(&body.shape);
                         if solid(b) {
-                            solids.push((r.clone(), body.shape.clone()));
+                            solids.push((r.clone(), shape.clone()));
                         }
-                        for (fi, f) in body.shape.faces().into_iter().enumerate() {
-                            out.push((q.to_ref(&Ent::Face(b, fi)), Some(r.clone()), f, solid(b).then(|| body.shape.clone())));
+                        for (fi, f) in shape.faces().into_iter().enumerate() {
+                            let fi = if faceted.is_some() { 0 } else { fi };
+                            out.push((q.to_ref(&Ent::Face(b, fi)), Some(r.clone()), f, solid(b).then(|| shape.clone())));
                         }
                         // A wire body: its edges (std Fill pattern finds the instances crossing the border so).
                         if body.kind == crate::display::BodyKind::Wire {
@@ -1386,7 +1391,8 @@ fn ev_collision_detection(i: &mut Interp, a: Vec<Value>) -> R<Value> {
         let (lo, hi) = corners.map(side).fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), d| (lo.min(d), hi.max(d)));
         lo > BOX_GAP || hi < -BOX_GAP
     };
-    let mut out = Vec::new();
+    let mut out: Vec<(&str, Vec<(&str, Value)>)> = Vec::new();
+    let mut pairs: std::collections::HashMap<(crate::reference::Reference, crate::reference::Reference), usize> = std::collections::HashMap::new();
     let mut touched = std::collections::HashSet::new();
     for (((tr, tb, t, ts_solid), tx), tp) in ts.iter().zip(&tbox).zip(&tplane) {
         for (((gr, gb, g, gs_solid), gx), gp) in gs.iter().zip(&gbox).zip(&gplane) {
@@ -1419,6 +1425,18 @@ fn ev_collision_detection(i: &mut Interp, a: Vec<Value>) -> R<Value> {
                 }
             };
             touched.insert((tb.clone(), gb.clone()));
+            // A mesh's facets are one face: one entry for it, interfering where any facet does.
+            match pairs.entry((tr.clone(), gr.clone())) {
+                std::collections::hash_map::Entry::Occupied(e) => {
+                    if kind == "INTERFERE" {
+                        out[*e.get()].0 = kind;
+                    }
+                    continue;
+                }
+                std::collections::hash_map::Entry::Vacant(e) => {
+                    e.insert(out.len());
+                }
+            }
             let mut m = vec![("type", clash(kind)), ("tool", one(tr)), ("target", one(gr))];
             if let Some(b) = tb {
                 m.push(("toolBody", one(b)));
@@ -1426,9 +1444,16 @@ fn ev_collision_detection(i: &mut Interp, a: Vec<Value>) -> R<Value> {
             if let Some(b) = gb {
                 m.push(("targetBody", one(b)));
             }
-            out.push(Value::map_from(m));
+            out.push((kind, m));
         }
     }
+    let mut out: Vec<Value> = out
+        .into_iter()
+        .map(|(kind, mut m)| {
+            m[0].1 = clash(kind);
+            Value::map_from(m)
+        })
+        .collect();
     // One touching nothing: one entry for the two bodies (live (2), (3)).
     for (tb, gb, tool_inner) in inside {
         if touched.contains(&(Some(tb.clone()), Some(gb.clone()))) {

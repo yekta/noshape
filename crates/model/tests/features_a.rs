@@ -4549,6 +4549,14 @@ fn an_extrude_of_a_circle_through_the_ui_parity_stl_box_touches_it() {
     let bb = b.shape.bounding_box(false).unwrap();
     let st = res.display.features.iter().find(|f| f.id == ex).unwrap();
     assert_eq!(st.touched.iter().map(|b| b.feature).collect::<Vec<_>>(), vec![imp], "{bb:?} {:?}", b.kind);
+    // The dialog then turns to Add into it: that preview builds and still touches it (else the dialog went back to New).
+    let part = st.touched[0].clone();
+    t.set(ex, "operationType", en("ADD"));
+    t.set(ex, "defaultScope", ParamValue::Bool(false));
+    t.set(ex, "booleanScope", q(vec![Reference::Body(part.clone())]));
+    let res = t.reg.regenerate(&t.ps, &ConfigValues::default(), &t.units, &opts);
+    let st = res.display.features.iter().find(|f| f.id == ex).unwrap();
+    assert_eq!((st.status, st.faulty.clone(), st.touched.clone()), (noshape_model::display::FeatureStatus::Ok, Vec::<String>::new(), vec![part]), "{:?}", st.message);
 }
 
 /// A block's front face swept along its own edge fills the block: the probe reports the block (live
