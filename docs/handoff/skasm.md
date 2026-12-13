@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-13 11:50 UTC. Read docs/DECISIONS.md
+Updated 2026-12-13 13:40 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -8,7 +8,28 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
-- 12-13 11:50 RESUME HERE (newest; the blocks below hold where this doesn't say).
+- 12-13 13:40 RESUME HERE (newest; the blocks below hold where this doesn't say).
+  - Queued stack 2f9022fc06/75b368d1e0/00844c8da6 (not on main at 13:15). A 4th commit goes on it in skasm-mac once
+    mt128 (~/noshape-host/skasm-mt128.log: scene, psui, clippy) is green; if this block is all you have, check
+    `git -C /root/projects/noshape-wt/skasm-mac status` (uncommitted = mt128 not yet green or not yet committed):
+    1. s27: Dimension tool on, a press dragged past the click slop takes its pick back (dim_press in sketch_mode.rs).
+    2. LEAD RULING 12-13 13:2x (live2 ae84c8d6db + e144ee5ae2, a565ccec77): ENDING A LINE KEEPS NO WOKEN POINT
+       (Escape once, twice, or the toolbar). escaped_woken from 00844c8da6 removed; set_tool clears woken. Tests
+       ending_a_line_keeps_no_woken_point + line_strokes_after_a_line_match_live2_takes (6 takes). The 2 tests
+       on the old rule deleted.
+    3. L2 92-97 key-list UI tests in sketch_keys_feel_tests.rs (drag with Dimension on, undo half-placed shape,
+       Backspace/Delete with Line, Enter after 1st click, shift/control click, retyped dimension steps, shapes on
+       sketch points). Near-end start case lives in the scene test (UI harness doesn't hover the point).
+  - NEXT: rp62 = replay the 39 once the stack lands: ~/tmp/skasm/rp62.sh (out ~/tmp/skasm/rp62, displays 5921-5923),
+    app built on vibex9 (NOSHAPE_RB_HOST=vibex9 tools/tiers/rb.sh, via ~/bin/slot). Expect s16/s19
+    (two-selected-click-one-again, construction-mode-two-lines-l-again) to differ again: live has 3 constraints, ours 2;
+    live's extra single VERTICAL (both second-line points at the first's pixel x) can't be tied to a pair: accepted
+    as unexplained (live2). Then tell qa about the EV1211-SKETCH-A / EV1212-CIRCLE-AFTER-SECOND-CLICK rows.
+  - Open: Command-click on the Mac adds to the selection (secondary_key); does live's Mac do the same?
+  - Older queue unchanged (see the 10:50 block): used22-dim-used-alone s17, used22-upstream-follow s54,
+    sketch-hover-face s25, sc183-fillet-drag-arc s37, SKETCH-USED-RESCORE-1212, om190, SKETCH-CONSTRAINT-PICKS-163-200,
+    SKETCH-USE-PROJECT-162-197.
+- 12-13 11:50 RESUME HERE (older).
   - skasm-mac (agent/skasm-mac) REBASED on main 11:2x: 0b72ec2a30 (offset copy; main already had its own rim
     no-own-centre fix, took main's side) + batch-91 keys + the 3 fixes below: QUEUED 12-13 ~12:40 as 2f9022fc06/75b368d1e0/00844c8da6
     (mt117/mt119 green: scene 444, psui 1197, clippy clean; old strokes test now set_tool(Select) after each cancel). Re-replay rp61 next.
