@@ -2362,7 +2362,7 @@ fn single_chain(shape: &k::Shape, es: &[usize]) -> bool {
 pub fn shell_part(part: &k::Shape, removed: &[k::Shape], t: f64, side: k::ShellSide) -> Result<k::OpResult, crate::regen::eval::FeatureError> {
     let failed = || crate::regen::eval::FeatureError::new("Could not shell part with selections.");
     let res = k::shell_solid(part, removed, t, side, k::ShellMethod::Auto).map_err(|e| blend_failed("Could not shell part with selections.", e))?;
-    if res.shape.count(ShapeType::Solid) > part.count(ShapeType::Solid).max(1) || !shell_is_whole(part, removed, &res.shape, t) {
+    if res.shape.count(ShapeType::Solid) > part.count(ShapeType::Solid).max(1) || !shell_is_whole(part, removed, &res.shape, t) || walls_thinner_than_asked(part, removed, &res.shape, t) {
         return Err(failed());
     }
     // (Opened where a removed face's own point is off the result: no volumes integrated, 80-170 ms each on a swept
@@ -2412,6 +2412,32 @@ fn shell_is_whole(part: &k::Shape, removed: &[k::Shape], result: &k::Shape, t: f
     part.faces().iter().filter(|f| !removed.iter().any(|r| r.is_same(f))).all(|f| {
         let Some(p) = super::helpers_a::inner_point(f) else { return true };
         on_faces(result, p, t * 1e-3)
+    })
+}
+
+/// Whether a face the shell made (not on the part) comes nearer a face the shell keeps than half the wall without
+/// touching it: a wall thinner than asked. Live fails those (shell sweep seed 1663, 0.8467 mm hollow: our slabs left a
+/// 0.028 mm² plane 0.040 mm inside the part, among its tiny faces); a made face is either an offset, the wall away
+/// from the faces it keeps, or a side touching them. Only the kept faces whose boxes come that near are measured.
+fn walls_thinner_than_asked(part: &k::Shape, removed: &[k::Shape], result: &k::Shape, t: f64) -> bool {
+    let kept: Vec<(k::Shape, k::BoundingBox)> = part
+        .faces()
+        .into_iter()
+        .filter(|f| !removed.iter().any(|r| r.is_same(f)))
+        .filter_map(|f| f.bounding_box(false).ok().map(|b| (f, b)))
+        .collect();
+    let near = glam::DVec3::splat(0.5 * t);
+    result.faces().iter().any(|f| {
+        let Some(p) = super::helpers_a::inner_point(f) else { return false };
+        if on_faces(part, p, t * 1e-3) {
+            return false;
+        }
+        let Ok(b) = f.bounding_box(false) else { return false };
+        let close: Vec<k::Shape> = kept.iter().filter(|(_, kb)| (b.min - near).cmple(kb.max).all() && kb.min.cmple(b.max + near).all()).map(|(k, _)| k.clone()).collect();
+        if close.is_empty() {
+            return false;
+        }
+        k::distance(f, &k::Shape::compound(&close)).is_ok_and(|d| d.distance > t * 1e-3 && d.distance < 0.5 * t)
     })
 }
 

@@ -4344,6 +4344,20 @@ fn shells_that_only_shave_slivers_fail_as_live() {
     }
 }
 
+/// Shell sweep seed 1663 (live2 shell-sweep-1212), hollowed 0.8467 mm: live fails it. Our slabs built a valid part
+/// whose wall, among the input's tiny faces near (-10.2, -0.4, 16.4) mm, was a 0.028 mm² plane 0.040 mm thick
+/// (lead ruling cbd46c4dda: build it only with the walls asked, else fail as live).
+#[test]
+fn a_shell_with_a_wall_thinner_than_asked_fails_as_live() {
+    let _ = noshape_kernel::set_working_scale(1000.0);
+    use noshape_kernel::{read_brep, ShellSide};
+    use noshape_model::regen::features::detail::shell_part;
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data");
+    let part = read_brep(&dir.join("shell-sweep-1663-input.brep")).unwrap();
+    let got = shell_part(&part, &[], 0.0008466666666666667, ShellSide::Inside).map(|r| noshape_kernel::volume_properties(&r.shape).unwrap().mass * 1e9);
+    assert!(got.as_ref().is_err_and(|e| e.message == "Could not shell part with selections."), "{:?}", got.map_err(|e| e.message));
+}
+
 /// A 40 mm cube shelled with walls near and past half its size (live 1765): inward with the top removed, 20 mm and
 /// more fail ("Could not shell part with selections.", the cube unchanged), 19.9 mm leaves a 0.2 mm pocket; outward
 /// has no limit; Hollow doesn't fail (inward past half: the inverted offset, a 10 mm void at 25 mm).
