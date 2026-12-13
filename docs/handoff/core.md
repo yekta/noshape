@@ -1,31 +1,20 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-13 12:55 UTC). Routing: crate tests/T1/clippy NOSHAPE_RB_HOST=ymini; gates + land queue vibe2; replays,
-release CLIs, g++-13 vibex9 (dirs core-3558, core-pat, core-imp31; core-ev12 dir removed). LEAD owns my gates
-(core-gate-3558b next; don't restart).
+RESUME HERE (12-13 14:36 UTC). Routing: crate tests/T1/clippy NOSHAPE_RB_HOST=ymini; gates + land queue vibe2; replays,
+release CLIs, g++-13 vibex9 (dirs core-3558, core-pat, core-imp31). LEAD owns my gates (core-gate-3558b next; don't restart).
 QUEUED: chain order 4f6f6e6c (worktree core-ord, remove after it lands); ev12 MAC-FILLET-HANG Fillet 2 as 9c883705
-(g++-13 vibex9 clean, 84 passed; knurls PASS; worktree core-ev12, remove after it lands). Then 3558 (core-3558, 6e43be1c65)
-lands on its gate PASS; remove worktree core-tools after. qa VERIFIED EV1212-CHAMFER-BESIDE-FILLET (3872e95dc0).
-NOW (1) IMPELLER #31 (worktree core-imp31 = main f6336bb168 + uncommitted diff, saved /root/core-scratch/imp31-v2.patch;
-v1 = imp31-v1.patch, dropped). Facts: #31's region is the sketch's OWN annulus from before imprinting (circle 2 r32.5 and
-circle 4 r29.5 in halves; SketchResult.split), so no joint lies on a face vertex. v2 = SketchResult.imprint_vertices (serde
-default) = ends of the imprinted face's ARCS that lie on one of the sketch's own circles (sketch.rs imprint()); eval.rs
-region_profile_with splits a region's arcs there (split_arc_at), Profile.kept_joints (world) = those joints between arcs
-of one circle (arc_joints_at); extrude.rs marks tool edges along lines through them kept (k::mark_kept_edges; not with
-drafts) so the unify leaves the faces apart. Results (vibex9 ~/tmp/core rb-{base1113,imp2}.jsonl, g190-{base1113,imp2}.jsonl):
-#31 48->50 faces (live 39->59; inner ~14 pieces are Parasolid's, don't chase), Extrude 6 Part 2 4->7 faces (live 21: outer
-loop now 4 edges as live), Move face 1 Part 2 volume unchanged 8494.87 (live 11762: its 4 named outer faces JmK/JmG/JmC/JmO
-not yet resolved: next step). 190 docs: only impeller + c2-fan-blade-sweep differ. fan-blade REGRESSES: Extrude 4 (#15)
-new part "base" 7/14/8 (= live) -> 8/17/10. Hypothesis: its face's arcs end at an OCCT seam vertex Parasolid doesn't have:
-keep only vertices where another real (non-seam) edge of the body meets. Debug run was going in core-pat (.impv.sh, task
-output lost at compaction: rerun `NOSHAPE_RB_HOST=vibex9 tools/tiers/rb.sh bash .impv.sh` from core-pat; it prints face
-edges for impeller rollback 32 and fan-blade rollback 17). Also: impeller index 28 (a fillet) volume +0.00055 mm3 vs base:
-find which earlier feature changed (rbprobe1.py starts at 1). Then rerun /root/core-scratch/g190i.sh <tag> from core-imp31
-(regen + impeller probe), every flip checked against ~/parity/models/<doc>/live.jsonl; T1 ymini (model-core 156, model 816
-passed on v1); no brep/kernel/C++ change so far (no bool gate unless that changes).
-(2) LEAD CHECK after #31 (from bool): CLI Remove extrude with no oppositeDirection, sketch on plane:top under a block sitting
-on Top (sketch = part's bottom face), cuts away from the part ("do not intersect"); oppositeDirection false cuts. Check the
-feature default matches live's UI default direction for a Remove from a face-coincident sketch; existing takes first, else
-ask live2 for a capture. A CLI that silently differs from the app default is a bug either way.
+(worktree core-ev12, remove after it lands). Then 3558 (core-3558, 6e43be1c65) lands on its gate PASS; remove core-tools after.
+DONE 12-13: (1) IMPELLER #31 CLOSED, v3 DROPPED (lead). The corpus doc was stale: its #31 names the pre-imprint own region
+and Move face 1 names the inner cylinder + a dead face. A fresh translation (core-imp31/.pm.sh <tag> <model>: parity_models
+NOSHAPE_PARITY_ONLY, doc kept in vibex9 ~/tmp/core/pm-<tag>, then rbprobe) gives base == v3 and Move face 1 11762.12 (live
+11762.30). core-keep's impeller re-translated (old .old1205); qa re-baselines its corpus copy. Note in MAC-IMPELLER-LOFT-
+TOPOLOGY (3200025064). v3 stays unlanded on branch core-imp31 e87330ac83 (worktree removable).
+(2) Remove-direction check: NO BUG. Live frontcut-1208 G: std flips every new Remove (canSetBooleanFlip), "do not intersect";
+CLI dialog_logic runs the same staged edit logic + fix_hint names oppositeDirection; e2e covers it. Lead noted.
+NOW: impeller's first difference is #29 = parked IMPELLER-HALTER-F29-MITRE (unchanged: 45 vs 39 faces; extras = V-corner
+cut planes 0.20 + 0.39 mm2 per side from blend_section.rs V wedge/LEAN cut, and Fillet 3's face sliver 0.02 mm2 per side at
+the free end; needs native blend faces). Asked lead: un-park F29 or next task. Probes vibex9 ~/tmp/core/g190bin
+{fdiff,edg,rb1,f29,mf1,mf2,mf3}.py (fdiff <cli> <doc> <i>: Part 1 faces gone/new across feature i; rb1 + NSCLI_ERR +
+NOSHAPE_BLEND_DEBUG=1 for blend logs).
 (3) bool P3 (lead routes): split 14-vs-15 edges for inputs 0.014 nm apart: dumps vibex9 ~/agents/core-keep/imp-bool/split-5{3,4}
 (Linux) + ~/agents/core-keep/macfil/split-5{3,4} (Mac); hook /root/core-scratch/boolean-dump-hook-v2.patch.
 (4) core-pat (vibex9) is scratch (now imp31-v2 + debug prints; old debug saved /root/core-scratch/core-pat-debug-1113.patch);
