@@ -9,6 +9,25 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
 - 12-13 14:59 RESUME HERE (newest; the blocks below hold where this doesn't say).
+  - 22:22: fa4c4afb LANDED as 8064006bc7 (cube law). skasm-mac = ONE local commit fdfa155ae2 (rebased on origin/main,
+    replaces 019222ec9d) + UNCOMMITTED edits; nothing queued. Contents:
+    PARALLEL: end offset at the new line's end <= PARALLEL_REACH_PX 8.0 (asin(8/len_new), cap 7.5 deg); no PARALLEL from a
+    woken line under PARALLEL_MIN_PX 58 on screen (fits ALL live2 takes: yes 5.3/6.5/6.6/7.6 px, no 8.7/9.4/11; 40 px ref
+    never, 18212f97). Walked test now 6.13 yes / 7.04 no (the seeds' real angles); new test
+    parallel_to_a_hovered_line_reaches_8_px_as_live2_733b98ab19; snaps matrix wake/sketch-line/parallel (7., Some(9.)).
+    Uncommitted: left_ok = target may sit <= 6 px to the pointer's LEFT (POINTER_RIGHT_SHORT_PX 1.5; 7.5 elsewhere) for
+    in_point, circle/arc OnCurve and the tangent-point snap (centre 1.6 right yes / 1.93 no, rim 1.5 yes / 1.75 no:
+    2398c1a3, 33962d4c; drags 4c55fbd4/046171e6 fit too); 7 snaps-matrix rows probed (1,0) -> snaps 5.5 not_from 6.5
+    (arc-centre, arc-midpoint, circle-rim/outside, circle-centre, point, spline-through-point, arc-end); woken-circle
+    TANGENT only when the line reaches past the tangent point (line-end-1p75/2-outside-circle-rim). Tests added:
+    rim_and_centre_reach_as_live2_2398c1a3, drag_and_corner_reach_as_live2_614f16bf (drag ends compared to each other).
+    mt163 (vibex9: sketch + scene) was RUNNING at handoff: read ~/tmp/skasm/mt163.log. Then clippy -D warnings
+    (Linux, vibex9) + psui lib on ymini2, amend into fdfa155ae2, queue from skasm-mac. Last full psui (mt156): only
+    the snaps matrix failed (5 rows, fixed since; mt159 snaps 9/9 ok).
+    NEXT after that: live2 L2 eq 2abf6100 (ev1213-sketch-*hover*-end-*): a hovered point (0.8 s) aligns a line end
+    clicked 0.5 off it (VERTICAL to a line start, HORIZONTAL to a circle centre); no hover none; with hover the START
+    also went level with line 2's end 1.8 below. Face-sketch seeds 1e70f6dc/844cbf3e (corner 2.0 yes / 2.5 no, edge
+    MIDPOINT 1.0, Dimension line+model edge = LENGTH, Use projects loop, rim click 1 off an edge TANGENT). rp62 replay.
   - 20:20: fa4c4afb still QUEUED. 6th commit 019222ec9d LOCAL in skasm-mac (not queued): unwoken TANGENT for a
     circle the line clears by <= NEAR_TANGENT_PX 2.5 (0.3 mm yes, 1 mm no: fb48cd75, bc5d877260 e); in_point a pixel
     shorter to the pointer's right (1.93 right no, 2.03 left / 1.9 up/down yes: bc5d877260 d; sketch unit test
