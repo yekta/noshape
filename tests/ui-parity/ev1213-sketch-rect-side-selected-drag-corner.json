@@ -1,0 +1,159 @@
+{
+ "name": "ev1213-sketch-rect-side-selected-drag-corner",
+ "about": "Sketch on Top, n: rect (10,5)-(30,20), Escape; click the bottom side (20,5) (selected); drag the corner (30,20) to (35,25); undo, redo. Live: rect (10.2,5.1)-(30.0,20.2); the bottom side selected (count 1); dragging the corner (30,20) to (35,25) gives (10.2,10.1)-(35.2,25.2): wider by 5.2 and moved up 5.0 with its height kept; the selection stays 1. Undo puts the geometry back with the selection kept, redo moves it again.",
+ "area": "psui",
+ "start": "empty",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "g"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     10,
+     5
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     30,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "rect"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     20,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "sel1"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     30,
+     20
+    ]
+   },
+   "ms": 500
+  },
+  {
+   "do": "drag",
+   "from": {
+    "sketch_point": [
+     30,
+     20
+    ]
+   },
+   "to": {
+    "sketch_point": [
+     35,
+     25
+    ]
+   },
+   "moves": 25,
+   "interval_ms": 50
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "dragged"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "undone"
+  },
+  {
+   "do": "key",
+   "key": "mod+y"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "redone"
+  }
+ ]
+}
