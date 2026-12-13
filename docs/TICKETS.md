@@ -22,6 +22,10 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   suites/uipv-hole2; compared after the setup shot): switching a Ø 5 mm hole to Countersink, live's countersink diameter defaults to
   11.2 mm (title "Ø 5 mm ↧ 12 mm | ⌵Ø 11.2 mm X 90°"), ours 10 mm (2 x the hole). live hole-countersink-tab: Ø 6.35 mm -> ⌵Ø 13.44 mm.
   Not a fixed ratio (2.24 / 2.12): take live's table. ev1211-hole-on-sketch-point matches after setup.
+- [ ] P3 **EV1212-CONSUMED-TOOL-ROW-MENU (psui)** ev1212-bool-subtract-then-delete-tool-extrude-undo-redo s96-97 (qa 12-13 21:0x,
+  green 69fcf1a4f): after Boolean subtract consumed Extrude 2's part, right-click Extrude 2's feature row: live ... Dynamic suppression,
+  **Add comment**, Show dependencies…; ours ... Dynamic suppression, **Zoom to selection**, Show dependencies… (rest same, 11 rows).
+  Other 5 scenarios of the ev1212bi take match after remembered dialog values (fillet/chamfer 2 mm vs 5 mm).
 - [ ] P3 **EV1212-SELECT-OTHER-VERTEX-ROW (psui)** ev1212-view-menu-select-other-escape s4-7 (qa 12-13 20:0x, green 69fcf1a4f):
   the view menu's Select other… lists 11 rows, live 12. Rows 1-7 match (Front plane, Face of Extrude 1, Part 1, Edge x3, Face);
   then live: Face of Extrude 1, Top plane, Right plane, **Vertex of Extrude 1**, Face of Extrude 1; ours: Top plane, Face, Face,
