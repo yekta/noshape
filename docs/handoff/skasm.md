@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-13 10:50 UTC. Read docs/DECISIONS.md
+Updated 2026-12-13 11:50 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -8,7 +8,28 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
-- 12-13 10:50 RESUME HERE (newest; the blocks below hold where this doesn't say).
+- 12-13 11:50 RESUME HERE (newest; the blocks below hold where this doesn't say).
+  - skasm-mac (agent/skasm-mac) REBASED on main 11:2x: 0b72ec2a30 (offset copy; main already had its own rim
+    no-own-centre fix, took main's side) + 8cb3a5048d (batch-91 keys, rim test fix dropped: main had it). NOT queued yet.
+    Uncommitted on top (backup ~/tmp/skasm/wip-1300.patch, 270 lines), full run mt117 (~/noshape-host/skasm-mt117.log):
+    1. Dimension tool on: a label takes a press (click selects, dblclick opens its box, Delete removes it) but still no
+       hover light (sketch.rs label hit / LabelHover / on_hover; label_feel test now expects (true,false) for Dimension).
+       Tests: a_click_on_a_label_with_dimension_on_selects_it_for_delete, a_double_click_on_a_label_with_dimension_on_opens_its_box.
+    2. escaped_woken (sketch_mode.rs): a Line ended by ONE Escape keeps its woken points + chain end for the next drawing
+       tool; a 2nd Escape forgets (fits two-selected-click-one-again s16, two-lines-l-again s19, mirror-undo-midway s15,
+       revolve-dialog-axis). Old line_inference_matches_live_strokes helper now cancels twice. Test
+       a_line_after_one_escape_aligns_with_the_last_lines_end.
+    3. Arc3 third click: link_woken_mids returns early (no woken-midpoint point + MIDPOINT; live arc-ends-on-line-endpoints
+       s18). Test an_arcs_third_click_over_a_woken_midpoint_leaves_no_point.
+    If mt117 green: commit the 3 as one commit, land.sh the 3-commit stack (folds df2986d6's failed job), tell qa
+    EV1211-SKETCH-A / EV1212-CIRCLE-AFTER-SECOND-CLICK rows.
+  - rp61 (vibex9 ~/tmp/skasm/rp61, list ~/tmp/skasm/rp61.list, 39 live2 sketch scenarios incl. L2 92-97): 30/39 before
+    the fixes above. Fixed by them: dimension-dblclick-* x4 (s26 focus), dimension-select-delete s29, two-selected s16,
+    two-lines-l-again s19, arc-ends-on-line-endpoints s18 (re-replay to confirm). construction-mode-then-click-line passes.
+    STILL OPEN: dimensioned-line-drag-endpoint s27: Dimension tool still on, an endpoint dragged (10,5)->(5,10): live
+    selects nothing; ours selects the line (measure Length 30). Look at the Dimension tool's tool_up after a point drag.
+  - Tools: ~/tmp/skasm/sdiff.py <outdir> <scenario> <steps,1-based> (on vibex9 tmp/skasm too) prints live/ours state diffs.
+- 12-13 10:50 RESUME HERE (older).
   - df2986d6 (offset copy distance + circle rim no centre snap) FAILED land tests 09:31: psui's
     a_circle_from_a_face_rims_centre_is_drawn counted the used rim circle too (ours = live: drawn circle + CONCENTRIC to
     the used rim). Fixed the test to count `!e.external`. UNCOMMITTED in skasm-mac on top of df2986d699, to land as ONE
