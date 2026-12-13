@@ -5,6 +5,10 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 (docs/TESTS.md).
 
 ## core 12-12 21:5x: macOS-only CLI differences from qa's per-green Mac compat (qa-mac-compat, green 227d9cb68, 190 docs; shipped v0.4.97 macOS CLI the same); owner core
+- [ ] P2 **EV1212-UNION-EDGE-OWNER (core)** ev1212-bool-union-then-chamfer-undo-redo s136-147 (qa 12-13 00:4x, green
+  454fbd6d3/694e591f0, suites/uipv-ev1212r): after a Boolean union, Chamfer's edge pick at (25, 15, 10) is named "Edge of Boolean 1" in
+  live, ours "Edge of Extrude 2". Live names an edge the union made after the Boolean. (The scenario's distance field, 0.5 mm in live /
+  ours 5 mm, is a remembered value on an un-retaken seed: not this row.)
 - [ ] P2 **MAC-FILLET-HANG-INVALID-SOLID (core)** ticket doc cli-fillet-hang, Part 1 after Fillet 2: Linux volume 19149.24 mm³, macOS
   65370.08, same topology (18/44/26), same bounding box 60x40x34.94. On both, the centroid lies outside the bounding box (Linux z 36.7,
   macOS z -13.6) and the edge tolerance is 19.7 / 18.2 mm: the solid is invalid on both platforms, so its volume is noise. Make Fillet 2
