@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-13 15:42 UTC. Read docs/DECISIONS.md
+Updated 2026-12-13 15:52 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -9,6 +9,15 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
 - 12-13 14:59 RESUME HERE (newest; the blocks below hold where this doesn't say).
+  - 15:52 CORRECTION (live2 4ab24cfd81, seeds ev1213-sketch-*-after-hovering-*): separate-line PARALLEL /
+    PERPENDICULAR come from a HOVERED (woken) line, NOT the last drawn line. Line tool on, hover the first line's
+    middle 0.8 s, then draw: 3 deg off after an unrelated line -> PARALLEL; 3 deg off right-to-left -> PARALLEL (END
+    moves, start kept); 2 deg off perpendicular, not touching -> PERPENDICULAR. No hover: nothing (also nothing
+    against the last drawn unhovered line). The earlier left-to-right 1-7 deg PARALLELs: the pointer started at the
+    first line's END (the previous click), which seems to wake that line. So: ours' ctx.woken already does
+    hover-woken PARALLEL/PERP (inference.rs ~640-680); check the 0.8 s rest wakes a line in ours, that a pointer
+    resting on a line's end (its last click) wakes the line, the 7/8 deg bound, and that unwoken separate lines give
+    nothing. The next item's "only the LAST line" reading is superseded.
   - 15:42 NEXT after the mt134 commit (live2 0464861b3e + 2a883c2200; seeds ev1213-sketch-second-line-*,
     -third-line-*, -drag-free-end-*): PARALLEL for SEPARATE lines: first (10,5)-(30,12); a second line from (12,20)
     drawn the SAME direction 1/3/5/6/7 deg steeper gets PARALLEL (end moved, start kept), 8 deg none; drawn
