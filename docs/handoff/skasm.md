@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-13 13:40 UTC. Read docs/DECISIONS.md
+Updated 2026-12-13 14:59 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -8,7 +8,29 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
-- 12-13 13:40 RESUME HERE (newest; the blocks below hold where this doesn't say).
+- 12-13 14:59 RESUME HERE (newest; the blocks below hold where this doesn't say).
+  - skasm-mac UNCOMMITTED (4th commit for the queued stack) grew; full run mt133 (~/noshape-host/skasm-mt133.log,
+    scene + full psui + clippy). If green: commit (yekta), `git diff --stat` (2 files: sketch_mode.rs,
+    sketch_keys_feel_tests.rs), land.sh from skasm-mac. mt129 was green before the last 3 items below.
+    On top of the 13:40 list:
+    a. LEAD/LIVE2 2c8f8ecd87 + 1ccf3e4d40: the next stroke drawn the SAME WAY with both points within 0.5 px of the
+       last line's points' x takes ONE point VERTICAL (put on the starts; live hides the pair). line_ends field: kept
+       by Escape (cancel_step restores it after set_tool) and by the tool staying on; dropped by the Line button /
+       another drawing tool (set_tool). Test a_line_drawn_the_same_way_over_the_last_ones_points_takes_one_vertical
+       (11 takes). This should fix rp62 s16/s19 (two-selected-click-one-again, construction-mode-two-lines-l-again).
+    b. Chains (live2 0d7bf4d745, e6ca3bf75b): UI tests a_line_chain_takes_no_point_alignment_within_it (7 cases),
+       a_chain_closed_on_its_first_point_keeps_the_tool. Fix: the point a Line chain just placed under the pointer
+       isn't woken (snapped-wake in pointer_move skips chain_end), so no later chain point aligns with it. Scene test
+       a_five_point_chain_ends_parallel_not_aligned (live: PARALLEL only) — NEW in mt133, may fail on the PARALLEL
+       (ours gave PERPENDICULAR+VERTICAL before the wake fix; parallel to a non-adjacent chain segment may be missing).
+    c. Drags (live2 e6ca3bf75b): scene drags_onto_points_as_live2_e6ca3bf75b (level-with-start no H; centre onto a
+       line end; H,H,V lines: end onto the other's end adds nothing). OPEN: onto the other line's MIDDLE live adds no
+       MIDPOINT (both lines read 10.19..20.1); ours adds MIDPOINT. Wait for live2's free-end drags (end, middle,
+       interior, origin, rim onto a line start) and fit both together.
+    d. Arc case in shapes_started_on_sketch_points_take_live_constraints: third point (20,25) (the harness zoom put
+       (20,12)/(20,6) inside the semicircle / middle snaps).
+  - Then: rp62 after the land; qa note; older queue (13:40 block).
+- 12-13 13:40 RESUME HERE (older).
   - Queued stack 2f9022fc06/75b368d1e0/00844c8da6 (not on main at 13:15). A 4th commit goes on it in skasm-mac once
     mt128 (~/noshape-host/skasm-mt128.log: scene, psui, clippy) is green; if this block is all you have, check
     `git -C /root/projects/noshape-wt/skasm-mac status` (uncommitted = mt128 not yet green or not yet committed):
