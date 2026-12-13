@@ -10839,6 +10839,35 @@ fn select_other_by_a_near_edge_lists_a_face_first(cx: &mut TestAppContext) {
     }
 }
 
+/// Live ev1212-view-menu-select-other-escape s4 (qa EV1212-SELECT-OTHER-VERTEX-ROW): Select other… on Part 1's top
+/// face where the ray leaves by the block's back bottom left corner lists that corner's vertex, 4 px off the ray,
+/// after the Top and Right planes; live2 vertex-menu-dialog-rows s19: on a vertex the vertex comes first.
+#[gpui::test]
+fn select_other_lists_a_vertex_by_the_ray(cx: &mut TestAppContext) {
+    let live = ["Front plane", "Face of Extrude 1", "Part 1", "Edge of Extrude 1", "Edge of Extrude 1", "Edge of Extrude 1", "Face of Extrude 1", "Face of Extrude 1", "Top plane", "Right plane", "Vertex of Extrude 1", "Face of Extrude 1"];
+    // (The same rows; where the three faces of the corner fall among them isn't matched yet: ours has one of the two
+    // before the Top plane after it, and the third before the vertex.)
+    let mut want: Vec<&str> = live.to_vec();
+    want.sort();
+    for rows in select_other_rows_at_live_zoom(cx, "overlap", [10.0, 15.0, 10.0], &[0.0]) {
+        let at = |name: &str| rows.iter().position(|r| r == name);
+        assert!(at("Right plane") < at("Vertex of Extrude 1"), "the vertex after the Right plane: {rows:?}");
+        let mut got: Vec<&str> = rows.iter().map(String::as_str).collect();
+        got.sort();
+        assert_eq!(got, want, "overlap top face by the corner: {rows:?}");
+    }
+    let live = ["Vertex of Extrude 1", "Edge of Extrude 1", "Face of Extrude 1", "Front plane", "Part 1", "Edge of Extrude 1", "Edge of Extrude 1", "Face of Sketch 1", "Face of Extrude 1", "Face of Extrude 1", "Top plane", "Face of Extrude 1", "Right plane"];
+    // (Live's "Face of Sketch 1", the sketch's region under the block, isn't in ours: its sketch hidden.)
+    let mut want: Vec<&str> = live.iter().copied().filter(|r| *r != "Face of Sketch 1").collect();
+    want.sort();
+    for rows in select_other_rows_at_live_zoom(cx, "block", [40.0, 0.0, 10.0], &[0.0]) {
+        assert_eq!(rows.first().map(String::as_str), Some("Vertex of Extrude 1"), "block vertex: {rows:?}");
+        let mut got: Vec<&str> = rows.iter().map(String::as_str).collect();
+        got.sort();
+        assert_eq!(got, want, "block vertex: {rows:?}");
+    }
+}
+
 /// Live sel27-other-rclick-overlap: Select other… on Part 2's top reaches its two top edges 10.1 px away (and their
 /// side face) but not Part 1's edge 11.9 px away.
 #[gpui::test]

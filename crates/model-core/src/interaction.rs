@@ -398,7 +398,7 @@ pub struct RayHit {
     pub depth: f64,
 }
 
-/// Faces and edges of visible parts under a ray, nearest first (Onshape's
+/// Faces, edges and vertices of visible parts under a ray, nearest first (Onshape's
 /// Select other list: "all faces and edges, working from the one already
 /// highlighted and into the part"). `edge_tol` is the pick distance for
 /// edges in world units. At most `limit` entries.
@@ -456,6 +456,22 @@ pub fn entities_along_ray(display: &StudioDisplay, origin: DVec3, dir: DVec3, ed
                 });
                 hits.push(RayHit { reference: f, depth: crossing.unwrap_or(depth + edge_tol * 0.5) });
             }
+        }
+    }
+    // Vertices within the pick distance of the ray: one at the pointer leads its edges (live vertex-menu-dialog-rows:
+    // "Vertex of Extrude 1" first); one behind the nearest face follows what the ray crosses there, the planes too
+    // (live ev1212-view-menu-select-other-escape: through the block's bottom back edge by its corner, the vertex after
+    // the Top and Right planes).
+    // (Not for a pick distance of 0: the callers after the face under a point.)
+    for b in bodies.iter().filter(|_| edge_tol > 0.0) {
+        for (v, r) in b.mesh.vertices.iter().zip(&b.vertex_refs) {
+            let at = p(*v) - origin;
+            let depth = at.dot(dir);
+            if depth < 0.0 || (at - dir * depth).length() > edge_tol {
+                continue;
+            }
+            let hidden = depth > front + edge_tol;
+            hits.push(RayHit { reference: r.clone(), depth: if hidden { depth + edge_tol } else { depth - edge_tol * 2e-4 } });
         }
     }
     hits.sort_by(|a, b| a.depth.total_cmp(&b.depth));
