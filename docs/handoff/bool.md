@@ -4,14 +4,14 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-13 10:22 UTC.
 
-## RESUME HERE (12-13 10:22 UTC): stack queued; 1663+2115+tolerance gate waiting on vibe2; 767d closed
+## RESUME HERE (12-13 10:35 UTC): stack queued; 1663 gate running on vibe2 since 10:25; NOW coaxial hole cut
 - STACK LANDING: gate PASS (rc 3, 09:51; replay 4911 +0 -0, suite 157 = main, crates ok; shells 3 vs main 2 = abf39,
   timing only). Queued f19e627a (b77e8f86c6 599 fix + f19e627a96 Windows unify-heal) from bool-599. abf39 checked
   alone (lead): main 25.5/25.5/24.7/26.4 s vs stack 25.0/24.0/25.5/25.7 s, same NOSHAPE_SHELL_DEBUG paths (599/heal
   never run there), same history. AFTER IT LANDS: git push origin --delete bool-winprobe; remove worktrees
   bool-winprobe, bool-winfix, bool-599 (+ vibe2/vibex9 ~/agents copies).
 - ONE GATE for 1663 + 2115 + tolerance retry: unit bool-gate-1663 gates 7442a45758 (bool-1663: fdf002e518 1663 ->
-  b486665f21 2115 -> 7442a45758 retry) -> /root/bool-scratch/gate-1663.out; started 09:51, waiting for another gate on
+  b486665f21 2115 -> 7442a45758 retry) -> /root/bool-scratch/gate-1663.out; running since 10:25 (~3.5 h; waiter b5l80qxhq ends ~11:52: RE-ARM) on
   vibe2. Keep a background waiter armed (until-loop on "GATE DONE", 2 h limit; re-arm after expiry). Land on PASS.
   2115: 22780.187/22 F = live. Retry: impeller split-53/54 sheet grazing (TICKETS MAC-IMPELLER-LOFT-TOPOLOGY note);
   boolean.rs keep_tolerances, geom.cpp vertex_tolerance_growth, test tolerance_growth, gate prints "tolerance retries".
@@ -33,7 +33,19 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-13 10:22 UT
   inside the STEP's 5e-6 uncertainty) is Parasolid's tolerant merge; OCCT's fuzzy 5e-6 (+68 mm3) and unify linear tolerance
   (no change) don't give it (TICKETS row). Probe: /root/bool-scratch/bin/usdtol.cpp (link: g++ 15, --start-group libTK*.a);
   bool-mt brep_replay.rs SHOW_OCCT prints OCCT's unified counts; cases vibe2 ~/tmp/bool/gam/{one,fz}.
-- NEXT: asked lead.
+- NOW (lead 12-13 10:3x): BOOL-COAXIAL-HOLE-CUT (TICKETS row: a04711 Extrude 4, case 11c64c77735c621c; OCCT leaves
+  Part 3 whole + non-manifold 11/24/14; live 9/22/15, 213.951 mm3, valid). Bar: live's 9/22/15 + a valid solid, gate
+  unchanged elsewhere, ONE gate cycle. Ours declines "a non-manifold result" (tool face 2 pieces, rim arcs used once;
+  the rim lies on the tool 0-0.32 um, band 0.2 um, over part of its length). Start: record the case (or find it in the
+  corpora: grep 11c64c77735c621c on vibe2 ~/agents/bool-corpora), NMPROBE/NMPIECE probes as for 767d
+  (/root/bool-scratch/bool-mt-probe-767d-lens.diff). Kept: skasm's fuzzy-retry patch /root/bool-scratch/skasm-e4-retry.patch
+  (closer, not live's), section-end fix /root/bool-scratch/tanv-fixA-B-boolean.rs.
+- THEN (lead): TANGENT-SECTION-MARCH P2 (impeller Flansch+Gehaeuse): can our Boolean take that section where OCCT's march
+  fails; same box. If no rule of ours yields live's, write down why (as fan-blade/gamma).
+- Recording a doc's Booleans: copy the gate's ops test binary (vibe2 ~/agents/<wt>-gate/target/release/deps/all-* that
+  lists parity::parity_models), run NOSHAPE_PARITY_MODELS=/home/ngyekta/parity/models NOSHAPE_PARITY_ONLY=<doc>
+  NOSHAPE_RECORD_BOOLEANS=<dir> <bin> parity::parity_models --exact --ignored --nocapture --test-threads=1; replay with
+  the kernel all-* (brep_replay::brep_corpus_replay, NOSHAPE_BOOL_CORPUS=<dir>). Delete the copied binaries after.
 - 842/1813/1833, "an internal face", "two edges" CLOSED (tables under Parked).
 - Probe tree bool-mt (never land): main + core's dump-hook patch + crash_inputs probes + the 767d probe; older diffs
   /root/bool-scratch/bool-mt-probe-{1663-2729,twoedges}.diff. Crate tests on ymini (lead); gates on vibe2.
