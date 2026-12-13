@@ -6497,6 +6497,11 @@ impl SketchEditor {
     pub fn tool_up(&mut self, data: &mut SketchData, p: DVec2) -> EditOutcome {
         let out = self.tool_up_inner(data, p);
         self.follow_transform_selection(&data.sketch);
+        // Construction mode set by `q` with nothing selected ends with a pick (live2 ev1212-sketch-construction-mode-
+        // then-click-line s17-s23: a line clicked, Construction off, and still off once undo took the line away).
+        if self.tool == Tool::Select && self.construction && !self.construction_from_selection && !self.selection.is_empty() && self.selection != self.construction_picked {
+            self.construction = false;
+        }
         out
     }
 
@@ -8276,6 +8281,7 @@ impl SketchEditor {
             // ev1211-construction-toggle-undo-redo s30.)
             self.construction = self.construction_from_selection || !self.construction;
             self.construction_from_selection = false;
+            self.construction_picked.clear();
             return false;
         }
         // A text picked alone by a press inside its letters: the mode toggles, the text kept (live tx161-click-q s33;
@@ -8286,6 +8292,7 @@ impl SketchEditor {
         if by_letters {
             self.construction = !self.construction;
             self.construction_from_selection = false;
+            self.construction_picked = self.selection.clone();
             return true;
         }
         if self.selection.iter().any(|id| data.text_of_entity(*id).is_some()) {
@@ -8300,6 +8307,7 @@ impl SketchEditor {
         if curves.is_empty() {
             self.construction = !self.construction;
             self.construction_from_selection = false;
+            self.construction_picked = self.selection.clone();
             return true;
         }
         // Live sketch-construction-mixed-selection: any solid curve in the selection turns all of it construction.
@@ -8328,9 +8336,17 @@ impl SketchEditor {
         // (Set by `q` on a selection, it shows while something stays selected, undone too: live cq159-q-undo.)
         // (Only while that selection stays: another click adds a solid line or picks another, live cq173-mixed-q,
         // cq197-construction-equal; a plane picked with it, sketch-hover-construction-states s20.)
+        // (Set by `q` on nothing or on points alone, another pick after it hides it: live2 ev1212-sketch-construction-
+        // mode-then-click-line s17, a line clicked; cq159-point-q, the points kept, shows.)
         let picked = !self.selection.is_empty() && self.selection == self.construction_picked && self.model_selection.is_empty();
-        if self.construction && (!self.construction_from_selection || picked) && (self.tool == Tool::Select || self.tool.draws()) {
+        let kept = (self.selection.is_empty() || self.selection == self.construction_picked) && self.model_selection.is_empty();
+        if self.construction && (if self.construction_from_selection { picked } else { kept }) && (self.tool == Tool::Select || self.tool.draws()) {
             return true;
+        }
+        // (Turned off by `q` on a selection, it stays off while that selection does, undone too: live2
+        // ev1212-sketch-construction-line-q-again s25, q twice on a line, Escape, undo: the construction line selected, off.)
+        if !self.construction && self.construction_from_selection && picked {
+            return false;
         }
         // (Not with Offset or a Transform / pattern, a construction curve selected: live om204-offset-construction,
         // tf203-construction-direct.)
@@ -13615,6 +13631,31 @@ mod tests {
         for a in d.sketch.entities().filter(|x| x.kind() == EntityKind::Arc).map(|x| x.id).collect::<Vec<_>>() {
             let Some(Curve2::Arc { radius, .. }) = d.sketch.curve(a) else { panic!("assertion: an arc") };
             assert!((radius - 0.003).abs() < 1e-6, "{radius}");
+        }
+    }
+
+    /// Live2 ev1212-sketch-construction-mode-two-lines-l-again s19: a construction line drawn in construction mode, its
+    /// end woken, a regular line from above its start to above its end: HORIZONTAL and VERTICAL to that end.
+    #[test]
+    fn a_lines_end_above_a_woken_construction_end_is_vertical_to_it() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        for construction in [false, true] {
+            let (mut ed, mut d) = editor(Tool::Line);
+            ed.world_per_px = 2.75e-4;
+            ed.construction = construction;
+            click(&mut ed, &mut d, mm(10.1885, 5.0943));
+            click(&mut ed, &mut d, mm(30.0148, 5.0943));
+            while ed.tool != Tool::Select {
+                ed.cancel();
+            }
+            ed.set_tool(Tool::Line);
+            let line = d.sketch.entities().find(|e| e.kind() == EntityKind::Line).unwrap().id;
+            let (_, end) = d.sketch.endpoints(line).unwrap();
+            ed.wake(end);
+            click(&mut ed, &mut d, mm(10.1885, 15.0074));
+            click(&mut ed, &mut d, mm(30.0148, 15.0074));
+            let kinds: Vec<_> = d.sketch.constraints().map(|c| c.kind.clone()).collect();
+            assert_eq!(kinds.iter().filter(|k| matches!(k, ConstraintKind::Vertical { .. })).count(), 1, "construction {construction}: {kinds:?}");
         }
     }
 
@@ -19734,7 +19775,7 @@ mod tests {
         ed.model_selection = vec![noshape_model::reference::Reference::Origin];
         assert!(!ed.construction_shown(&d), "a model pick added to the q selection drops it");
         ed.model_selection.clear();
-        ed.construction = false;
+        (ed.construction, ed.construction_from_selection) = (false, false);
         assert!(ed.construction_shown(&d), "a construction line selected alone");
         // (Live mistake-sketch-dimension-construction: q on it, Escape, d: Dimension shown, the mode kept for a curve.)
         ed.construction = true;

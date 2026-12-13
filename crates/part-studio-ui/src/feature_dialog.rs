@@ -1870,16 +1870,25 @@ impl FeatureDialog {
     /// Replace the whole draft (dialog-local undo/redo) and rebuild the
     /// value fields from it.
     /// An undo that emptied the Sketch dialog's plane gives that field the keyboard (live ud365-undo-in-sketch-after-ok-feature
-    /// s30: focused, and two Escapes keep it).
-    pub fn focus_emptied_plane(&mut self, was_empty: bool, window: &mut Window, cx: &mut Context<Self>) {
+    /// s30: focused, and two Escapes keep it); a redo that fills it again lets the field go: true then, the keyboard
+    /// to go back to the page.
+    pub fn focus_emptied_plane(&mut self, was_empty: bool, window: &mut Window, cx: &mut Context<Self>) -> bool {
         let path = "sketchPlane";
-        if self.feature.type_id != "sketch" || was_empty || !self.selection_empty(path) {
-            return;
+        if self.feature.type_id != "sketch" || was_empty == self.selection_empty(path) {
+            return false;
+        }
+        // Redone back in, the plane lets the field go as when picked (live2 ev1212-sketch-line-first-click-then-l-again
+        // s23: undo to the plane-less dialog, redo: the field inactive, nothing focused).
+        if was_empty {
+            self.active_query = None;
+            self.plane_shows_focus = false;
+            return true;
         }
         self.user_focus_query(path);
         self.keyboard_left = false;
         self.plane_shows_focus = true;
         window.focus(&self.tab_stop(&format!("q:{path}"), cx), cx);
+        false
     }
 
     pub fn restore_draft(&mut self, feature: Feature, cx: &mut Context<Self>) {

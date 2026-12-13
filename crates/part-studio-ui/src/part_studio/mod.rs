@@ -2992,11 +2992,14 @@ impl PartStudioView {
         let dialog = e.dialog.clone();
         let restored = if redo { e.history.redo() } else { e.history.undo(&dialog.read(cx).feature) };
         let Some(f) = restored else { return };
-        dialog.update(cx, |d, cx| {
+        let refilled = dialog.update(cx, |d, cx| {
             let was_empty = d.selection_empty("sketchPlane");
             d.restore_draft(f, cx);
-            d.focus_emptied_plane(was_empty, window, cx);
+            d.focus_emptied_plane(was_empty, window, cx)
         });
+        if refilled {
+            window.focus(&self.focus, cx);
+        }
         let restored = self.sketch_data(cx);
         if let Some(ed) = &mut self.sketch {
             use crate::sketch_mode::Tool;

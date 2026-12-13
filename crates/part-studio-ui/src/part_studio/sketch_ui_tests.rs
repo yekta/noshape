@@ -10927,6 +10927,8 @@ mod sketch_glyph;
 mod sketch_box;
 #[path = "sketch_gesture_feel_tests.rs"]
 mod sketch_gesture;
+#[path = "sketch_keys_feel_tests.rs"]
+mod sketch_keys;
 #[path = "export_feel_tests.rs"]
 mod export_feel;
 #[path = "ps_audit_feel_tests.rs"]
