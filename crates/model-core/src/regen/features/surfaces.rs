@@ -1024,6 +1024,24 @@ fn profile_normal(ev: &EvalCtx, refs: &[Reference], edges: &[Shape]) -> Option<D
 
 /// The face an edge sweeps along `d` on the side away from `centre` (a patch held tangent to it leaves the edge along
 /// `d`, towards `centre`).
+/// Live's INFO where a boundary surface's conditions can't all hold (c2-surf-workshop-pipe).
+const BSURF_RELAXED: &str = "Boundary condition tolerances had to be relaxed to construct a surface.";
+
+/// Whether two held sides of a boundary surface meet at a corner where their supports' normals are more than 2e-5 rad
+/// (~0.0011°) apart (a support without a normal there, as on a cone's apex, holds nothing to disagree with).
+fn held_corners_disagree(held: &[k::FillEdge]) -> bool {
+    held.iter().enumerate().any(|(i, a)| {
+        held[i + 1..].iter().any(|b| {
+            let (Some(fa), Some(fb)) = (&a.support, &b.support) else { return false };
+            let (Ok((a0, a1)), Ok((b0, b1))) = (a.edge.endpoints(), b.edge.endpoints()) else { return false };
+            [a0, a1].into_iter().filter(|p| [b0, b1].iter().any(|q| q.distance(*p) < 1e-6)).any(|p| match (fa.normal_at_point(p), fb.normal_at_point(p)) {
+                (Ok(na), Ok(nb)) => na.dot(nb).abs().min(1.0).acos() > 2e-5,
+                _ => false,
+            })
+        })
+    })
+}
+
 fn swept_behind(e: &Shape, d: DVec3, centre: DVec3) -> FResult<Shape> {
     let mid = edge_mid(e).unwrap_or(centre);
     let away = if d.dot(centre - mid) > 0.0 { -d } else { d };
@@ -1236,6 +1254,13 @@ pub fn boundary_surface(ev: &mut EvalCtx) -> FResult<()> {
     }
     if (cu || cv) && !u.is_empty() && !v.is_empty() && unheld {
         ev.warnings.push("Boundary conditions are not applied yet; profiles are matched by position".into());
+    }
+    // Live (c2-surf-workshop-pipe's Boundary surfaces - Top / - Bottom, INFO): two held sides meeting at a corner where
+    // their supports' tangent planes differ can't both hold there; live relaxes its tolerances and says so. Those
+    // corners are 0.0013-0.021° apart, the held corners of every OK boundary surface in the corpus within 0.00025°
+    // (britatap's Bridge patches, singularities').
+    if held_corners_disagree(&held) {
+        ev.infos.push(BSURF_RELAXED.into());
     }
     let shape = if !u.is_empty() && !v.is_empty() {
         // Four-sided (or three-sided) patch through all boundary curves. Live
@@ -1840,3 +1865,23 @@ fn side_groups(faces: &[Shape], cut: &Shape) -> Vec<Vec<usize>> {
     out
 }
 
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Held sides meeting where their supports' planes differ disagree (live's INFO); on one support they don't.
+    #[test]
+    fn held_corners_disagree_where_their_supports_tilt_apart() {
+        let cube = k::make_box_corners(DVec3::ZERO, DVec3::ONE).unwrap();
+        let face = |n: DVec3, at: DVec3| cube.faces().into_iter().find(|f| f.project_point(at).is_ok_and(|p| p.distance < 1e-9) && f.normal_at_point(at).is_ok_and(|m| m.dot(n) > 0.99)).unwrap();
+        let (top, front) = (face(DVec3::Z, DVec3::new(0.5, 0.5, 1.0)), face(-DVec3::Y, DVec3::new(0.5, 0.0, 0.5)));
+        let side = |a: DVec3, b: DVec3, support: &Shape| k::FillEdge { edge: k::make_line(a, b).unwrap(), support: Some(support.clone()), continuity: k::Continuity::Curvature };
+        let corner = DVec3::new(0.0, 0.0, 1.0);
+        let along_x = side(corner, DVec3::new(1.0, 0.0, 1.0), &top);
+        assert!(held_corners_disagree(&[along_x.clone(), side(corner, DVec3::new(0.0, 1.0, 1.0), &front)]));
+        assert!(!held_corners_disagree(&[along_x.clone(), side(corner, DVec3::new(0.0, 1.0, 1.0), &top)]));
+        // Sides apart (no shared corner): nothing to disagree.
+        assert!(!held_corners_disagree(&[along_x, side(DVec3::new(0.0, 1.0, 1.0), DVec3::ONE, &front)]));
+    }
+}
