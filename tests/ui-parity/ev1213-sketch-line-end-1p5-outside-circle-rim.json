@@ -1,6 +1,6 @@
 {
  "name": "ev1213-sketch-line-end-1p5-outside-circle-rim",
- "about": "Sketch on Top, n: circle (20,15) r5, Escape; l, no hover, (35,30)-(24.6,19.6) (end ~1.5 outside the rim at 45 deg), Escape (COINCIDENT?); undo, redo. Live: circle (20.1,15.01) r4.96. Line tool, no hover: an end clicked ~1.5 outside the rim snaps onto it: (35.25,30.15)-(23.82,18.28) with COINCIDENT (end on the rim). Undo removes it; redo restores it.",
+ "about": "Sketch on Top, n: circle (20,15) r5, Escape (actual centre (20.1,15.01) r4.96, rim right (25.06,15.01)); l (35,22)-(26.56,15.01) (end 1.5 outside the rim, not horizontal), Escape (end on the circle?); undo, redo. Live: a line end 1.5 outside the rim snaps onto the circle at (25.06,14.95), its right point: line (35.25,22.17)-(25.06,14.95), COINCIDENT.",
  "area": "psui",
  "start": "empty",
  "steps": [
@@ -89,7 +89,7 @@
    "on": {
     "sketch_point": [
      35,
-     30
+     22
     ]
    }
   },
@@ -97,8 +97,8 @@
    "do": "click",
    "on": {
     "sketch_point": [
-     24.6,
-     19.6
+     26.56,
+     15.01
     ]
    }
   },

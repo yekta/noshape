@@ -1,0 +1,150 @@
+{
+ "name": "ev1213-face-sketch-line-tool-hover-model-corner-edges-face",
+ "about": "block: Sketch, the top face (sketch plane z 10, sketch x,y = world x,y; block corner (40,30) and edges y=0, x=40 are the face's rim); Line (l); hover 800 ms: the corner (40,30), the front edge middle (20,0), the right edge middle (40,15), the face interior (20,15); Escape; \u2713. Live: with Line on in the top-face sketch, hovering 0.8 s changes the view from the opening shot by: the corner (40,30) 309 px, the front edge's middle (20,0) 1152 px, the right edge's middle (40,15) 531 px, the face interior (20,15) 1521 px. No sketch entity is created and nothing is selected; Escape leaves the tool, \u2713 closes an empty Sketch 2.",
+ "area": "psui",
+ "start": "block",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "sketch"
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     40,
+     30
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "corner"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     20,
+     0
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "front-mid"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     40,
+     15
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "right-mid"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     20,
+     15
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "face"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "done"
+  }
+ ]
+}
