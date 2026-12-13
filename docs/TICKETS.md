@@ -18,6 +18,9 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   live's): parked, kernel work for a 1.6% area; needs live surface samples (points / isocurves) before a fix.
 
 ## core 12-12 21:5x: macOS-only CLI differences from qa's per-green Mac compat (qa-mac-compat, green 227d9cb68, 190 docs; shipped v0.4.97 macOS CLI the same); owner core
+  core 12-13 23:1x: vs live2's STEP (d69f2ae9): sides within 0.06 mm, Top within 0.2 mm, Bottom bulges +1.0 mm mid. On
+  Bottom's side shared with Top live's cross derivative leans along the edge (45 deg mid, along part peaking 11 mm/unit),
+  ours is perpendicular (support's across direction): that lean is the missing rule.
 - [ ] P3 **EV1212-COUNTERSINK-DEFAULT-DIAMETER (core)** ev1212-hole-countersink-undo-redo s42-53 (qa 12-13 05:1x, green 8e577ba15,
   suites/uipv-hole2; compared after the setup shot): switching a Ø 5 mm hole to Countersink, live's countersink diameter defaults to
   11.2 mm (title "Ø 5 mm ↧ 12 mm | ⌵Ø 11.2 mm X 90°"), ours 10 mm (2 x the hole). live hole-countersink-tab: Ø 6.35 mm -> ⌵Ø 13.44 mm.

@@ -1,19 +1,24 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-13 22:4x UTC). Routing: crate tests/T1/clippy NOSHAPE_RB_HOST=ymini or vibex9; gates + land queue vibe2;
+RESUME HERE (12-13 23:1x UTC). Routing: crate tests/T1/clippy NOSHAPE_RB_HOST=ymini or vibex9; gates + land queue vibe2;
 replays, release CLIs, g++-13 vibex9 (dirs core-3558, core-pat, core-imp31). LEAD owns my gates.
 LANDED 12-13: pipe Boundary surface INFO (0a47f3e0a1) + offset round-extend-trim (f9bd3cdfc3). EV1211-PS-B VERIFIED (qa, closed).
-IN LAND QUEUE (22:4x, from core-imp31, branch core-oc-geo 457fedfc5c): offset-helix #21 "Offset curve split approximate": a
-geodesic offset split onto its face leaves a B-spline (live SPLINE); doc 29/29 to the end; T1 + 190-doc regen clean. After it
-lands: tick OFFSET-CURVE-ROUND-EXTEND-TRIM in TICKETS (doc matches to the end).
-SPEED-0498-REGEN (qa P2) FIX READY, NOT LANDED (core-pat, branch core-chamfer-speed, UNCOMMITTED features.cpp): all +3 s is
-cli-suppress-segv's Chamfer 6 (20 mm, Error "too large") 1.95 -> 5.2 s from my 74de5e5d90 start-edge retries; fix computes
-the too-wide checks first (lambda too_wide) and skips the retries when they fire. Chamfer 6 1.85 s, doc 8.3-9.6 s vs 0.4.98
-11.6-12.6 s, statuses same; model 818 ok, kernel blend 78 ok (sweep3473 incl.), clippy, g++-13 ok; 190-doc regen same as base.
-NEXT: commit it, ask the lead for bool's gate (kernel C++), land on PASS. Timing probe vibex9 ~/tmp/core/spd/ft.py <cli> <doc>.
-THEN: LOFT-CURVATURE-TO-POINT: warning already gone (a73facf540); left 3471.03 vs live 3480.95 mm2 (singularities Loft 3,
-first diff 8/15). Live surface in /root/onshape-research/live/core/singularities-loft3-1129.json: degree 5x5, knots 0.01/0.99
-triple, v 0.25 quadruple; its two profile-side boundaries both on z=0 (4-sided over a split profile?) -> compare poles.
-PARKED: pipe #18 Bottom area (ticket notes 2b23c403b2); live2's STEP of the patch in docs/parity (d69f2ae9) for later.
+IN LAND QUEUE: offset-helix #21 (b940e677, core-imp31 branch core-oc-geo): geodesic offset split leaves a B-spline; doc 29/29.
+After it lands: tick OFFSET-CURVE-ROUND-EXTEND-TRIM in TICKETS (doc matches to the end).
+SPEED-0498-REGEN fix COMMITTED ffa9b9debd (core-pat, branch core-chamfer-speed): too-wide chamfer skips the start retries
+(cli-suppress-segv 11.6-12.6 -> 8.3-9.6 s). bool's gate running since 22:46 as unit core-gate-speed (log
+/root/bool-scratch/gate-core-speed.out, first line names ffa9b9debd). On PASS: land from core-pat (touch -c, land.sh).
+LOFT-CURVATURE-TO-POINT PARKED (TICKETS 8c11560f62 + e49bbea4a2): DEFAULT exact, MT 0.08 mm, MC 0.44 mm; live MC is an exact
+quintic of our formula with 0.01 strips + C1 knot v 0.25; quintic blends (W5 guides+profile, quintic Hermite side) halve the
+shape gap but area stays under the 0.1% bar. Startmagnitude 1.5 errors in live too (live2): not a gap. Scripts local
+~/tmp/core/l3 (bs.py STEP B-spline reader, form.py python copy of loft_to_point, cmp/cmp2/dec/res/srch*.py); vibex9
+~/tmp/core/l3/ex.py (delete features after Loft 3 on a copy, edit params, export STEP), ex2.py + run2.sh (FEAT env).
+PIPE #18 Bottom (in progress, ticket WORKSHOP-PIPE-BSURF-RELAXED): vs live2's STEP (d69f2ae9) with ours exported from the
+saved parity doc vibex9 ~/tmp/core/pm-bs2/c2-surf-workshop-pipe.noshape (the qa corpus copy is different geometry):
+all 4 sides within 0.06 mm, Top patch within 0.2 mm, Bottom bulges up to +1.0 mm mid (area 627.6 vs 617.6). Cause found:
+on Bottom's u0 side (shared with Top) live's cross derivative is NOT perpendicular to the edge: along part 0,2.0,4.4,7.1,9.4,
+10.7,11.0,10.2,7.9,3.5,0 and across 7.7..20.4 (ours across only, 90 deg; live 45 deg mid). Not Top's own dS/du there, not the
+projected chord. Next: find live's rule for that along part (op_coons_held E/F, features.cpp ~16990), e.g. fade of the
+corners' V-side derivatives without the across/along frame, or the support's isoparametric direction. Scripts pcmp.py, xder.py.
 DONE 12-13: (1) IMPELLER #31 CLOSED, v3 DROPPED (lead). The corpus doc was stale: its #31 names the pre-imprint own region
 and Move face 1 names the inner cylinder + a dead face. A fresh translation (core-imp31/.pm.sh <tag> <model>: parity_models
 NOSHAPE_PARITY_ONLY, doc kept in vibex9 ~/tmp/core/pm-<tag>, then rbprobe) gives base == v3 and Move face 1 11762.12 (live
