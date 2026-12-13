@@ -7340,7 +7340,9 @@ impl PartStudioView {
         let hideable = matches!(f.type_id.as_str(), "sketch" | "cPlane" | "mateConnector" | "tag") || rc.sketches.contains(&id) || rc.planes.contains(&id);
         let first_config_input = rc.first_config_input.clone();
         let dyn_expr = f.suppression_expr.clone();
-        let makes_faces = rc.makes_faces.contains(&id);
+        // A Union or Intersect Boolean owns no faces of its own in live: its row offers no appearance; a Subtract's
+        // does (live ev1212-bool-{union,intersect,subtract}-then-delete/suppress-boolean-undo-redo).
+        let makes_faces = rc.makes_faces.contains(&id) && (f.type_id != "booleanBodies" || f.params.enum_("operationType") == "SUBTRACTION");
         let has_appearance = rc.appearances.contains(&id);
         let is_sketch = rc.sketches.contains(&id);
         let sketch_feature = f.type_id == "sketch";

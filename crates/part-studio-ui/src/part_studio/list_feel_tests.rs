@@ -2543,3 +2543,33 @@ fn a_consumed_tool_row_has_no_zoom_to_selection(cx: &mut TestAppContext) {
     }
     assert_eq!(rows.iter().map(|r| (r.0, r.1)).collect::<Vec<_>>(), vec![(false, false), (true, true)], "(Zoom to selection, Add appearance) on Extrude 2, Extrude 3: {rows:?}");
 }
+
+/// Live ev1212-bool-{union,intersect,subtract}-then-delete/suppress-boolean-undo-redo: a Boolean's row menu offers
+/// "Add appearance to feature…" only for a Subtract.
+#[gpui::test]
+fn only_a_subtract_boolean_row_offers_an_appearance(cx: &mut TestAppContext) {
+    let mut got = Vec::new();
+    for (i, op) in ["UNION", "INTERSECTION", "SUBTRACTION"].into_iter().enumerate() {
+        let doc = serde_json::json!({ "units": "mm", "features": [
+            { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0.0, 0.0], [20.0, 20.0]] }] },
+            { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "10 mm", "operationType": "NEW" } },
+            { "type": "newSketch", "name": "Sketch 2", "plane": "Top", "shapes": [{ "circle": [[20.0, 15.0], [25.0, 15.0]] }] },
+            { "type": "extrude", "name": "Extrude 2", "params": { "entities": ["Sketch 2 region 0"], "endBound": "BLIND", "depth": "20 mm", "operationType": "NEW" } },
+            // (Union and Intersect take every part in Tools; Subtract cuts Tools from Targets.)
+            if op == "SUBTRACTION" {
+                serde_json::json!({ "type": "booleanBodies", "name": "Boolean 1", "params": { "operationType": op, "targets": ["part 0"], "tools": ["part 1"] } })
+            } else {
+                serde_json::json!({ "type": "booleanBodies", "name": "Boolean 1", "params": { "operationType": op, "tools": ["part 0", "part 1"] } })
+            },
+        ] });
+        let (window, view) = part_studio_from(cx, &format!("fl-bool-appearance-{i}"), Some(doc));
+        cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.bodies.len() == 1);
+        draw(cx, window);
+        let l = List { window, view };
+        l.right_click(cx, "feature:Boolean 1");
+        got.push((op, l.menu(cx).iter().any(|r| r == "Add appearance to feature…")));
+        l.keys(cx, "escape");
+    }
+    assert_eq!(got, vec![("UNION", false), ("INTERSECTION", false), ("SUBTRACTION", true)]);
+}
