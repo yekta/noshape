@@ -1,0 +1,165 @@
+{
+ "name": "ev1213-material-variable-tab-type-length-variable",
+ "about": "vars (#wall_thickness = 2 mm, #width = 30 mm, Sketch 1, Extrude 1): right-click Part 1 in the Parts list \u203a Assign material\u2026; Variable tab; click into the Variable field; type # (autocomplete list?), then wid, th (#width, a length variable); Tab; \u2713 (accepted or error?); Escape. Live: Variable tab, field focused (empty, red invalid outline, \u2713 disabled, no list). Typing '#' opens an autocomplete list ABOVE the field (a drop-up, 173 x 64 at 339,588) listing every variable with its value: '#wall_thickness 2 mm', '#width 30 mm', none highlighted. '#wid' narrows it to '#width 30 mm' (154 x 33); '#width' keeps that row. Tab closes the list and keeps '#width'. The field stays red (invalid) and \u2713 stays disabled: a length variable is not accepted as a material; clicking \u2713 does nothing. Escape closes the panel; no material is assigned.",
+ "area": "psui",
+ "start": "vars",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Assign material\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c105/vartabclick.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c105/ac.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c105/focusvar.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c105/ac.js"
+  },
+  {
+   "do": "shot",
+   "name": "focused"
+  },
+  {
+   "do": "type",
+   "text": "#"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c105/ac.js"
+  },
+  {
+   "do": "shot",
+   "name": "hash"
+  },
+  {
+   "do": "type",
+   "text": "wid"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c105/ac.js"
+  },
+  {
+   "do": "shot",
+   "name": "wid"
+  },
+  {
+   "do": "type",
+   "text": "th"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c105/ac.js"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c105/ac.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c105/matdump.js"
+  },
+  {
+   "do": "shot",
+   "name": "typed"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c105/ac.js"
+  },
+  {
+   "do": "shot",
+   "name": "ok"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c105/ac.js"
+  }
+ ]
+}
