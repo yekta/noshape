@@ -1,0 +1,134 @@
+{
+ "name": "ev1213-sketch-40px-line-woken-then-10deg-off-parallel-start-x12",
+ "about": "Sketch on Top, n: (3.6 px/mm) l (-5.22, -31.9)-(5.22, -28.1) (~40 px at 20 deg, slanted so HORIZONTAL can't stand in for PARALLEL), Escape; l, hover its middle (0, -30) 0.8 s (wake it), then (12, 16)-(21.61, 21.55) (~40 px, 10 deg off parallel, 40 mm away, start at x 12 so neither end lines up in x or y with the reference ends or its hovered middle), Escape (PARALLEL?). Live: reference (-4.96,-31.8)-(5.23,-27.95) (20.70 deg, ~40 px), middle hovered 0.8 s with Line on; the new stroke starts at (12.12,16.11), clear of every reference point in x and y. Stroke to (21.75, 21.62) (9.1 deg off as drawn): no constraint, no PARALLEL.",
+ "area": "psui",
+ "start": "empty",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     -5.22,
+     -31.9
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     5.22,
+     -28.1
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "line2"
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     0,
+     -30
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     12,
+     16
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     21.61,
+     21.55
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "line2"
+  }
+ ]
+}
