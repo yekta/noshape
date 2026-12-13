@@ -41,6 +41,13 @@ rest), called by the assembly's refresh_scene when its manipulator frame (ui.man
 test_view (quick presses) for the 4 assembly test windows and the test waits for triad then manip_hover. vibex9 Linux:
 part-studio feel 54/54, assembly-ui 291/291. Check Windows CI after it lands; then remove worktree psui-p0 by exact name.
 
+## UPDATE 12-13 21:41
+
+- Depth-caret race (P0 feel), worktree psui-click (branch psui-click, from main, uncommitted): vendor/gpui-base input state.rs `press` now selects all on a left single press of an unfocused select-on-focus field (not only at the next frame's on_focus; under load the field read [0,0] meanwhile); `FeatureDialog::field_state` pub(crate); test fields_feel_tests a_press_on_an_unfocused_field_selects_all_at_once passes (Mac). RUNNING: /root/psui-scratch/psclick2.log = full part-studio-ui + app-core with the fix, then the test with the fix reverted (must FAIL). If green: commit + land from psui-click.
+- RUNNING replays: vibe2 ticket v2r02 (25 seeds, from psui-click, log /root/psui-scratch/v2r02.log); vibex9 x9r0/x9r1 (24 seeds: live2 Boolean shift/ctrl/side-face, Extrude ctrl/rim, cm375 retakes, chamfer re-check, 2 race seeds; from psui-mat; logs /root/psui-scratch/x9r*.log). v2r00/01 done (diffs: chamfer pinned, edge menu fixed on main, the race).
+- Queued lands: e001e4c8 (undo flake), 5f165cfd (Select other vertices), bc84d914 (Material Variable tab + chamfer pins), da63654e.
+- NEW live2 L4 c110 (queued 0edf1516), combined states, to check/port: a second face click adds (no modifier); face selected + hover the Extrude 1 row lights its geometry (~3.9k px), hover the Part 1 row changes the whole window (~39k px); with a row or part selected, hovering a face changes only that row while edges still hover; a shift-added edge looks the same hovered or not; Escape kept every selection (c111 checks whether that is keyboard focus). Replay those seeds once 0edf1516 lands.
+
 ## UPDATE 12-13 21:03
 
 - LANDING: c4e18166b8 (queued e001e4c8): open_undo_fins flake (lead P1). Cause: the whole results' key reads the process's latest compiled document (DocumentScripts::from_document), which other tests of the binary set; the tests pass a fixed provider now, and the typed one compiles a document before undoing (fails every run without the fix, Mac).
