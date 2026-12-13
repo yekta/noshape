@@ -7,29 +7,33 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-13 06:2x UTC)
+## RESUME HERE (12-13 12-13 13:50 UTC)
 FIRST: re-arm the waiter: `bash /root/qa-scratch/bin/wait4.sh` (background, timeout 7200000); re-arm on every fire. Output line N maps to
 unit N-4 of its `for u in` list (line 2 = Mac alerts+fails count); decode: L=$(grep -o 'for u in [^;]*' wait4.sh | head -1 | sed 's/for u
-in //'); set -- $L; echo ${!((n-4))}. Per-step diffs: `cd ~/projects/noshape-wt/qa && QA_STEPS=1 python3 /root/qa-scratch/uipcmp/run.py
---compare-only --out <suite>/out <scenario> | grep STEPDIFF`. Notes/scores: /root/qa-scratch/scores-1212.txt, keep-tools-artefacts.txt.
-- 05:00 CUT SKIPPED (lead 03:5x): every T1 ci.yml run on main since 12-12 12:30 red (Windows e2e shell_of_a_disc_with_a_boss_and_a_block,
-  e2e.rs:14211); last T1-green ff443c0f is older than v0.4.97. bool's fix 3984512dd6 (stacked on the 599 fix). 04:50 auto-verdict named
-  ff443c0f: ignored. 17:00 CUT: verdict on the first sha CI tests 3-OS T1 green after bool's land, WITH Mac compat (timers 15:45/16:50
-  run cut-auto; cut-verdict's mn() adds the Mac line). T2 scheduled runs don't count.
-- Mac compat back since 04:46 (qa-mac-compat, restarted by Motile 06:07, still running): 177ee2fb6 and 8e577ba15 MACDIFF 0 (known 2).
-  Details: bin/maccompat.sh, macsig.py, macdiff.py, compat/mac/known.jsonl (MAC-FILLET-HANG-INVALID-SOLID, MAC-IMPELLER-LOFT-TOPOLOGY).
-- Motile restart 06:07 restarted the loops (compat-loop, mac-compat, depq, nightly, tabwatch, index-daily, redo-bo463: waits for a
-  bo463 retake); qa-v-* units kept running. qa-cut-rearm failed since 12-08 (stale, harmless).
-- Rows filed 12-13 (TICKETS): EV1212-UNION-EDGE-OWNER (core), EV1212-CIRCLE-AFTER-SECOND-CLICK (skasm), EV1212-POCKET-SKETCH-AUTOHIDE (psui),
-  EV1212-DELETE-PART-RENAMED-OWNER (psui), EV1212-COUNTERSINK-DEFAULT-DIAMETER (core: a scenario pin; a553d9fa81 pins 11.2 mm, unit qa-v-csink:
-  close the row if it matches). EV1211-SKETCH-A offset-side-dim-edit STILL FAILS (6d99e28c5e; skasm told).
-- Scored 12-13 (all sent): ev1212r 1/6 (5 retaken -> unit ev1212bq), ev1212x 3/6 (2 retaken 3d800e32 -> ev1212cm), ev1212v 4/5,
-  ev1212s/t/u/w/y/z all match; kt1 + kt2 6/6 after setup (all diffs inside the Keep tools reset, s1-10); hole2: sketch-point ok.
-- Units to score as they end (all armed; live2 seeds wait for green): chbf, chbf2 (core revert fac1655fe2: chamfer-tangent s69-76 error as
-  live), chprobe, patovl3 (core 2f60c28f24, EV1211-PS-B), kt3, fil3, csink, ev1212aa..bp, bq (ev1212r retakes), br..by, bz..cl, cm..cy
-  (no co: same as cl), cz, da, db, dc (fc4c4378 not on main yet). Rule: remembered-value / Keep tools diffs on un-retaken seeds and inside a
-  take's reset setup are artefacts; compare from after the setup. Real diffs -> TICKETS row (docs-only land) + tell the owner (agent_status
-  first; skip >200k, note pending in scores-1212.txt).
+in //'); set -- $L; i=$((n-4)); echo ${!i}. Per-step diffs: `cd ~/projects/noshape-wt/qa && QA_STEPS=1 python3 /root/qa-scratch/uipcmp/run.py
+--compare-only --out <suite>/out <scenario> | grep STEPDIFF`. Notes/scores: /root/qa-scratch/scores-1212.txt (its tail = latest state).
+- 17:00 CUT (lead): verdict on the first sha CI tests 3-OS T1 green that contains BOTH bool's Windows fix 6a86120110 (heal OCCT's unify) AND
+  the impeller revert 5e1fee2054 (a2df8530 reverted; 69bd07c7 was only the queue branch). Candidate: CI 49109843276 on 52382a670f (started
+  12:31, in progress at 13:47; contains both). First watcher green with both: f6336bb16 (12:04); now e85251b0c. Timers 15:45 (check) and
+  16:50 (verdict) run cut-auto (log compat/cut-auto.log); check the sha it names contains both commits, add the Mac compat line, send the
+  lead <=5 lines. CI 49092549352 (8fb45ce6d6, pre-fix) failed only Windows Test 3 = the disc test. T2 scheduled runs don't count.
+- Mac compat (qa-mac-compat) running; last MACDIFF 0 (known 2: MAC-FILLET-HANG-INVALID-SOLID, MAC-IMPELLER-LOFT-TOPOLOGY).
+- Verify units (close rows on a match, docs-only land, tell owner):
+  qa-v-psuifix (waits 7eaf4347cc, in green): POCKET-SKETCH-AUTOHIDE, DELETE-PART-RENAMED-OWNER, the 4 fl-reorder tooltip seeds (psui 2c7ee2fa74),
+  SUPPRESSED-SKETCH-ROW-MENU, FIL3-FULL-ROUND-FAIL-FIELDS-RED. Also skasm's CIRCLE-AFTER-SECOND-CLICK (same pocket takes).
+  qa-v-psuifix2 (waits for psui fe1363f8, 61335a78, ed2431b4, 1c121efc + pins 838edffa on green): RENAMED-FEATURE-SELECTION-OWNER,
+  ROLLBACK-BAR-AFTER-REORDER, KT3-STL-EXTRUDE-DEFAULT-ADD, HIDDEN-PART / ROLLED-BACK / TOP-DROP ROW-TOOLTIP, 4 pinned Fillet/Chamfer takes.
+  qa-v-ev1212bq: UNION-EDGE-OWNER (core 11e0f5fa0e, in green) via ev1212-bool-union-then-chamfer s136-147. qa-v-csink: COUNTERSINK pin.
+- Seed rescores: qa-v-l2b77a..d (140: L2 77-90 + L4 59-70), qa-v-l2b91a/b (72: L2 91-97 + L4 71-77, in green). live2's next stack 08424723
+  (L2 98-100) not landed yet: arm like v-l2b91?.sh (scenarios from git show --stat minus seeds/*.txt; <=40 per unit).
+- Still armed: ev1212bj..bp, bq..by, bz..cl, cm..cy, cz..dc, chprobe (running 13:47), patovl3. All run one at a time on uipv.lock (vibex9,
+  heavily loaded today: 3-scenario runs took up to 78 min).
+- Filed + landed today 12:xx (psui): ROLLBACK-BAR-AFTER-REORDER b8f19c9dc5 (summary fixed 1debbfff94), RENAMED-FEATURE-SELECTION-OWNER
+  2f77d07036, ROLLED-BACK-ROW-TOOLTIP 27ca0fd0a9, TOP-DROP-ROW-TOOLTIP 52382a670f, HIDDEN-PART-ROW-TOOLTIP 94d8d4b6b6; earlier KT3-STL 746a07bc4c,
+  FIL3 73888d2b27, SUPPRESSED-SKETCH-ROW-MENU 072a35ca9b. VERIFIED: EV1212-CHAMFER-BESIDE-FILLET 3872e95dc0 (core told).
+  PENDING message to psui (>200k): the three tooltip rows (now superseded by psui's own 1c121efc; send only if still useful).
+- Matched today: ev1212aa ab ac ad ae ai aj ak al an aq (all), exp377b; after setup: kt1 kt2 kt3(4/5) fil3(4/5) ag ao chbf.
+  Rule: remembered-value / Keep tools diffs inside a take's reset setup are artefacts; compare from after the setup shot.
 
 ## Earlier (12-10 02:52 UTC)
 - v0.4.92 re-cut on green a0a4a6f71 (v3 5d273877fc + Draft opt-out ffb982a761): NO-GO (lead agreed; 05:00 cut skipped). Speed GO (5 docs
