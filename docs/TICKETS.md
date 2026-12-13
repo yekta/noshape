@@ -45,11 +45,11 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 - [ ] P3 **EV1212-MATERIAL-VARIABLE-TAB (psui)** ev1212-view-menu-assign-material-escape s5-7 (qa 12-13 20:0x, green
   69fcf1a4f): live's Material dialog (opened from the view menu's Assign material…) has 3 tabs Library / Custom / Variable;
   ours has Library / Custom only. Other 5 scenarios of the take match (uipv-ev1212bh 5/6, 68/71).
-- [ ] P3 **EV1212-EDGE-MENU-WITH-FACE-SELECTED (psui)** ev1212-view-menu-edge-with-face-selected-items s4-7 (qa 12-13 18:5x, green
+- [x] verified (qa 12-13 23:4x, green dcce77946, uipv-edgeface on vibe2 4/4; psui dd7a2c207a: ev1212-view-menu-edge-with-face-selected-items matches; rechecked after 0d115e521a in uipv-edgeface2) P3 **EV1212-EDGE-MENU-WITH-FACE-SELECTED (psui)** ev1212-view-menu-edge-with-face-selected-items s4-7 (qa 12-13 18:5x, green
   9b62c3079, uipv-ev1212ay 2/3): Part 1's top face selected, right-click its top front edge: live's 26 rows include **Curve/surface
   analysis…** (after Hide all parts), **Add comment** (after Select other…), **Delete Part 1…** (before Delete Extrude 1), **Assign
   material for Part 1…, Edit appearance for Part 1…** (before Add appearance to face…); ours (21 rows) has none of these five.
-- [ ] P3 **EV1212-VERTEX-MENU-HIDE-ROWS (psui)** ev1212-view-menu-vertex-items s1-4 (qa 12-13 15:2x, green e85251b0c, uipv-ev1212ax 5/6):
+- [x] verified (qa 12-13 23:4x, green dcce77946, uipv-edgeface on vibe2 4/4; psui 72a1aa421c: ev1212-view-menu-vertex-items, -face-items, -edge-items match) P3 **EV1212-VERTEX-MENU-HIDE-ROWS (psui)** ev1212-view-menu-vertex-items s1-4 (qa 12-13 15:2x, green e85251b0c, uipv-ev1212ax 5/6):
   right-click Part 1's corner (0,0,10) in the view: live lists Hide Part 1, **Hide other parts, Hide all parts**, Isolate… and Select other…,
   **Add comment**, Zoom to fit (21 rows); ours has no Hide other parts / Hide all parts / Add comment (18 rows). (Add comment: left-out cloud row, DECISIONS 11-16; psui 72a1aa421c adds the Hide rows, qa-v-edgeface verifies.) The face and edge menus
   of the same run match live (ev1212-view-menu-face-items, -edge-items).
