@@ -1,0 +1,64 @@
+{
+ "name": "ev1213-hover-part-row-nothing-selected-timing",
+ "about": "block (40 x 30 x 10, Part 1, feature Extrude 1): hover the Part 1 row in the parts list: shots at 300 ms and 1500 ms; hover the Extrude 1 row 300 ms / 1500 ms; hover empty. Live: hovering the Part 1 row (nothing selected) changes 35880 px against the no-hover shot, across the whole window (40-1919, 44-992). The 300 ms and 1500 ms shots are identical, so there is no hover delay. Hovering the Extrude 1 row changes 4453 px over the row and the viewport (243-1264, 300-556), and is also identical at 300 and 1500 ms.",
+ "area": "psui",
+ "start": "block",
+ "steps": [
+  {
+   "do": "hover",
+   "on": {
+    "part": "Part 1"
+   },
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "part-300"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "part-1500"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Extrude 1"
+   },
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "row-300"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "row-1500"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 1000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "away"
+  }
+ ]
+}
