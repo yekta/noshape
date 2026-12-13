@@ -6,20 +6,21 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
 
 ## FACE-SKETCH RECORDER ARTEFACTS: all 34 tilted face-sketch seeds retaken and landed 12-12 (uip/run.mjs SKZ fix); none left.
 
-## NOW (23:46 UTC 12-12) lists/gens in /root/live2-scratch/l24
-- L4 unit l24-c42-4 runs c42/l4.txt (gen c42/gen42.py): subtract then delete tool extrude, union then suppress Extrude 1, union
-  dragged above Extrude 2, fillet/chamfer then suppress Extrude 1, fillet dragged above Extrude 1. When it ends: an.py, notes
-  c42/live.json, put, land, tell qa+lead. Then L4 batch 43 (copy c42/gen42.py; SETUP_*/KEEPR, FIL/CHA/UN/SU helpers there).
-- L2 unit l24-c38ai-2 runs c38/l2ai.txt (gen c38/genl2ai.py): feature-row menu actions (Add selection to folder + Enter undo/redo,
-  Dynamic suppression, Zoom to selection, Show dependencies, Add appearance to feature, Show dimensions). Then notes
-  c38/l2ai-live.json, put, land; next plain L2 batch copies genl2ai.py (VM view-menu helper, RMX row-menu helper, CL click).
-- View mod-click adds nothing to the selection in our harness; use plain clicks (live view clicks add; a second click deselects;
-  Escape keeps the selection). Batches 26-33 all landed/queued.
-- Captures DONE: core MAC-FILLET-HANG (R5 3-edge fillet on cli-fillet-hang input builds OK 38418.2401 14/33/20;
-  onshape-research/live/bool/shell-sliver-1211/LIVE.md). bool shell-sweep-1212 (15 seeds, 14 OK, 1663 ERROR; 1420 OK;
-  onshape-research/live/bool/shell-sweep-1212/LIVE.md, kit there) sent via the lead (bool >200k).
-- QUEUED since the last handoff: a9b252c3 f3740f12 392ba45b 43f580b9 e801997f fc719291 9c354b76 22c46542 7dc43bab. qa told up to
-  f3740f12; lead told up to e801997f + both captures.
+## NOW (02:5x UTC 12-13) lists/gens in /root/live2-scratch/l24
+- L4 unit l24-c46-4 runs c46/l4.txt (gen c46/gen46.py): Roll to here on Extrude 2/1 under subtract/union/chamfer, delete
+  Sketch 2 under intersect, suppress Sketch 2 under union, suppress Sketch 1 under chamfer. When it ends: an.py, notes
+  c46/live.json, put, land. Next L4 batch: copy c46/gen46.py (head has SETUP_*/KEEPR, FIL/CHA/UN/SU/IN, MENU, DR, ED, EDD).
+- L2 unit l24-c38bb-2 runs c38/l2bb.txt (gen c38/genl2bb.py): sketch dimensions (d, click line/circle, click place, type,
+  Enter; undo/redo; d then Escape). Then notes c38/l2bb-live.json, put, land. Next plain L2 batch copies genl2bb.py
+  (head: SKT sketch-on-Top, SP sketch_point click, LINE/CIR/RECT/ARC/CHAIN, DRG drag+undo/redo, SUR, L2 two-click line).
+  Read sketch state from rt/out/<n>.json steps[i].state.sketch (entities/constraints/geometry), not an.py.
+- qa ev1212r retakes DONE: QUEUED 21aa08ae (each seed after a zz-reset-fillet-r5/zz-reset-chamfer-d5 seed in the same
+  lane list, c45/l4.txt); step 1 now 5 mm. chamfer-pocket s101-106: live 1 circle (ours 0). qa told.
+- Dropped (not landed, about didn't happen): fl-folder-hover-tooltip (tip.js read doc tabs), fl-folder-expanded-child-*
+  (Extrude 2 not a row after Expand), sketch-tangent-arc-from-line-end (t made no arc).
+- QUEUED since 23:46: 1a32f250 4997eb8b 9920fe04 81362619 65ce1a9a e2aaf7e6 02fca084 081129cd 3547310e 5b80eda3 17f320a5
+  db6de672 8fcb253e 3a7694d7 8e459ef4 608d96dd 8eee1bcf b4b6c87a 21aa08ae 28026f87 c676209f 1cc50123 dc3b7b9f.
+  qa told up to b4b6c87a + 21aa08ae; lead told up to 1a32f250.
 - USER RULING: leave ymini and ymini2 completely alone until 04:45 UTC 12-13 (nothing of live2 uses them).
 
 ## NEXT (state 14:2x UTC 12-12; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
