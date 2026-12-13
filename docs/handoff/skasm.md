@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-13 15:06 UTC. Read docs/DECISIONS.md
+Updated 2026-12-13 15:42 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -9,6 +9,17 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
 - 12-13 14:59 RESUME HERE (newest; the blocks below hold where this doesn't say).
+  - 15:42 NEXT after the mt134 commit (live2 0464861b3e + 2a883c2200; seeds ev1213-sketch-second-line-*,
+    -third-line-*, -drag-free-end-*): PARALLEL for SEPARATE lines: first (10,5)-(30,12); a second line from (12,20)
+    drawn the SAME direction 1/3/5/6/7 deg steeper gets PARALLEL (end moved, start kept), 8 deg none; drawn
+    right-to-left none; a third line 3 deg off the FIRST after an unrelated 2nd line: none (only the LAST line, like
+    the VERTICAL rule: extend line_ends to a parallel candidate, angle < 7.5 deg). Separate lines 0.5 or 2 deg off
+    perpendicular: NO PERPENDICULAR. Fit with the chain cases (5-point chain: last segment PARALLEL to segment 2,
+    ~/tmp/skasm/five-point-test.rs; -fourth-point-at-second-y: only PERPENDICULAR x2). Drags: with that PARALLEL,
+    line 2's end dropped on line 1's end / middle / a point along it rotates line 1, adds NO COINCIDENT/MIDPOINT
+    (matches the open H,H,V middle case: a dragged point whose line is tied to the target line takes no merge);
+    a free line start onto the origin adds COINCIDENT; a circle rim dragged to a line start only changes the radius
+    (no constraint). Tests per seed, then a full run, a 5th commit (or fold into the 4th if not yet queued).
   - 15:06: mt133 scene 447 green except the five-point test; the Mac link dropped in psui. The five-point test is
     set aside in ~/tmp/skasm/five-point-test.rs (ours now gives NOTHING there: the wake fix removed VERTICAL and
     PERPENDICULAR, but no PARALLEL to the non-adjacent 2nd segment: chain segments aren't woken lines for
