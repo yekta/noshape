@@ -1,0 +1,26 @@
+{
+ "model": "c2-surf-workshop-singularities",
+ "feature": "Loft 3 (FVNnXrTkWeTyLji_1, index 8)",
+ "method": "REST on a throwaway copy of doc 2fef3a91f55c570a794547bc (copies deleted after, HTTP 200); rolled to just after Loft 3 (rollbackIndex 9); area/faces/edges by FeatureScript eval of qCreatedBy(Loft 3, BODY)",
+ "captured": "2026-12-13",
+ "baseline (as in the doc: start Match curvature, startMagnitude 1)": {
+  "status": "OK",
+  "bodies": 1,
+  "faces": 1,
+  "edges": 3,
+  "area_mm2": 3480.9508059456793,
+  "step": "c2-surf-workshop-singularities-loft3-mag1-curvature-live-1213.step"
+ },
+ "Match tangent, startMagnitude 1.5": {
+  "status": "ERROR",
+  "error": "LOFT_START_OR_END_CONDITIONS_WITH_GUIDES_FAILED",
+  "bodies": 0,
+  "step": null
+ },
+ "Match curvature, startMagnitude 1.5": {
+  "status": "ERROR",
+  "error": "LOFT_START_OR_END_CONDITIONS_WITH_GUIDES_FAILED",
+  "bodies": 0,
+  "step": null
+ }
+}
