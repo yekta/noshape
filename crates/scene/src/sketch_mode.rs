@@ -12932,6 +12932,36 @@ mod tests {
         assert!(ed.message.is_none(), "no error");
     }
 
+    /// Live ev1211-offset-side-dim-edit s21: a rectangle's top offset 5 mm in, its distance typed -8: the copy goes 8 mm
+    /// out, past the top edge, which stays with the rest of the rectangle. Ours moved the top edge to 8 mm under the copy.
+    #[test]
+    fn an_offset_of_a_rectangles_side_takes_its_new_distance_on_the_copy() {
+        let (mut ed, mut d) = editor(Tool::Select);
+        let rect = d.sketch.corner_rectangle(v(0.005, 0.005), v(0.045, 0.025));
+        let top = rect.curves[2];
+        let ys = |d: &SketchData, e| d.sketch.endpoints(e).map(|(a, b)| (d.sketch.point(a).unwrap().y, d.sketch.point(b).unwrap().y)).unwrap();
+        let r = [0.005, -0.005].into_iter().find_map(|o| {
+            let mut s = d.sketch.clone();
+            let r = s.offset(&[top], o).ok()?;
+            let copy = r.created.iter().copied().find(|e| s.kind(*e) == Some(EntityKind::Line))?;
+            (s.endpoints(copy).and_then(|(a, _)| s.point(a))?.y < 0.025).then(|| {
+                d.sketch = s;
+                r
+            })
+        });
+        let r = r.expect("an offset inside");
+        assert!(d.sketch.solve().is_solved());
+        let copy = r.created.iter().copied().find(|e| d.sketch.kind(*e) == Some(EntityKind::Line)).expect("the copy");
+        let dist = r.constraints_added.iter().copied().find(|c| matches!(d.sketch.constraint(*c).map(|c| &c.kind), Some(ConstraintKind::Distance { .. }))).expect("its distance");
+        let before: Vec<_> = rect.curves.iter().map(|e| ys(&d, *e)).collect();
+        assert!((ys(&d, copy).0 - 0.020).abs() < 1e-9, "5 mm in: {:?}", ys(&d, copy));
+        ed.apply_dimension(&mut d, dist, "-8", &UnitPrefs::default(), &noshape_units::EmptyScope).unwrap();
+        let after: Vec<_> = rect.curves.iter().map(|e| ys(&d, *e)).collect();
+        assert_eq!(after, before, "the rectangle stays");
+        let (a, b) = ys(&d, copy);
+        assert!((a - 0.033).abs() < 1e-9 && (b - 0.033).abs() < 1e-9, "the copy 8 mm out: {a} {b}");
+    }
+
     /// Live (qa sellat-1118): a horizontal line off the origin with only its length, 40 -> 50 typed in the editor,
     /// moves both ends equally (start -5, end +5 mm); the label stays where it was, on the unchanged midpoint.
     #[test]
@@ -21887,6 +21917,35 @@ mod tests {
             let i = ed.inference.clone().expect("an inference");
             let want = if perpendicular { (InferenceKind::Perpendicular, vec![AutoConstraint::PerpendicularTo(WOKEN_EDGE)]) } else { (InferenceKind::Horizontal, vec![AutoConstraint::HorizontalLine]) };
             assert_eq!((i.kind, i.constraints), want, "from {start}");
+        }
+    }
+
+    /// Live ev1212-chamfer-pocket-in-boss-rim s99-s101: `c`, the centre on a model arc's centre (CONCENTRIC), the rim
+    /// clicked 6 px away, still in that centre's snap: a circle of the rim's radius. Ours snapped the rim back onto the
+    /// centre, radius 0, no circle.
+    #[test]
+    fn a_circles_rim_near_the_model_centre_it_took_is_no_snap() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let arc = noshape_model::reference::Reference::SketchEntity { sketch: FeatureId(9), entity: 4 };
+        let centre = mm(20.0351, 15.4146);
+        for point in [false, true] {
+            let (mut ed, mut d) = editor(Tool::Circle);
+            ed.world_per_px = 0.33e-3;
+            let dot = point.then(|| d.sketch.add_point(centre));
+            ed.pointer_move(&mut d, mm(20.0, 15.0), false, false);
+            ed.apply_external_snap(ExternalSnap::Centre { position: centre, reference: arc.clone() });
+            ed.tool_down(&mut d, mm(20.0, 15.0), None, false, false);
+            ed.tool_up(&mut d, mm(20.0, 15.0));
+            ed.pointer_move(&mut d, mm(22.0, 15.0), false, false);
+            ed.apply_external_snap(ExternalSnap::Centre { position: centre, reference: arc.clone() });
+            ed.tool_down(&mut d, mm(22.0, 15.0), None, false, false);
+            ed.tool_up(&mut d, mm(22.0, 15.0));
+            let circles: Vec<_> = d.sketch.entities().filter_map(|e| match d.sketch.curve(e.id) {
+                Some(Curve2::Circle { center, radius }) => Some((center, radius)),
+                _ => None,
+            }).collect();
+            assert_eq!(circles.len(), 1, "a sketch point there {dot:?}: {circles:?}");
+            assert!((circles[0].0 - centre).length() < 1e-6 && (circles[0].1 - (mm(22.0, 15.0) - centre).length()).abs() < 1e-6, "{dot:?} {circles:?}");
         }
     }
 

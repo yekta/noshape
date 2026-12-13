@@ -1544,13 +1544,24 @@ impl Sketch {
     pub fn dimension_edit_options(&self, cid: ConstraintId) -> SolveOptions {
         let mut opts = SolveOptions { allow_collapse: true, constructive: true, ..Default::default() };
         let Some(c) = self.constraint(cid) else { return opts };
-        // An offset's distance: its sources take the change, the copies stay (live psb 10-24 j (c): 5 -> 3 on a free
-        // r5 circle's copy, the copy keeps r10, the source grows to r7).
+        // An offset's distance: free sources take the change, the copies stay (live psb 10-24 j (c): 5 -> 3 on a free
+        // r5 circle's copy, the copy keeps r10, the source grows to r7). A source joined to other geometry stays and its
+        // copy moves (live ev1211-offset-side-dim-edit s21: a rectangle's top offset 5 mm in, typed -8: the copy goes
+        // 8 mm out, the rectangle stays).
         if let ConstraintKind::Distance { a, b, .. } = c.kind {
+            let joined = |s: EntityId| {
+                self.endpoints(s).is_some_and(|(p, q)| {
+                    let ends = [p, q];
+                    self.entities().any(|e| e.id != s && self.endpoints(e.id).is_some_and(|(x, y)| ends.contains(&x) || ends.contains(&y)))
+                        || self.constraints().any(|k| matches!(k.kind, ConstraintKind::Coincident { a, b } if ends.contains(&a) != ends.contains(&b)))
+                })
+            };
             let sources: Vec<EntityId> = self
                 .constraints()
                 .filter_map(|o| match o.kind {
-                    ConstraintKind::OffsetPair { source, master_source, master_copy, .. } if (master_source, master_copy) == (a, b) || (master_source, master_copy) == (b, a) => Some(source),
+                    ConstraintKind::OffsetPair { source, copy, master_source, master_copy, .. } if (master_source, master_copy) == (a, b) || (master_source, master_copy) == (b, a) => {
+                        Some(if joined(source) { copy } else { source })
+                    }
                     _ => None,
                 })
                 .collect();
