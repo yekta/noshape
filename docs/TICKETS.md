@@ -5,6 +5,10 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 (docs/TESTS.md).
 
 ## core 12-12 21:5x: macOS-only CLI differences from qa's per-green Mac compat (qa-mac-compat, green 227d9cb68, 190 docs; shipped v0.4.97 macOS CLI the same); owner core
+- [ ] P3 **EV1212-COUNTERSINK-DEFAULT-DIAMETER (core)** ev1212-hole-countersink-undo-redo s42-53 (qa 12-13 05:1x, green 8e577ba15,
+  suites/uipv-hole2; compared after the setup shot): switching a Ø 5 mm hole to Countersink, live's countersink diameter defaults to
+  11.2 mm (title "Ø 5 mm ↧ 12 mm | ⌵Ø 11.2 mm X 90°"), ours 10 mm (2 x the hole). live hole-countersink-tab: Ø 6.35 mm -> ⌵Ø 13.44 mm.
+  Not a fixed ratio (2.24 / 2.12): take live's table. ev1211-hole-on-sketch-point matches after setup.
 - [ ] P3 **EV1212-DELETE-PART-RENAMED-OWNER (psui)** ev1212-part-rename-then-delete-undo-redo s15-19 (qa 12-13 03:4x, green 608d96dd2,
   suites/uipv-ev1212v): Part 2 renamed "Boss", then its row menu's Delete: the Delete part dialog's selection item names its owner
   "Part 2" in live (the part's original name), ours "Boss". Everything after the OK matches.
