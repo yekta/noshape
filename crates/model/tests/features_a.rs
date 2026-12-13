@@ -4531,6 +4531,26 @@ fn an_extrude_through_a_mesh_part_touches_it() {
     assert_eq!(st.touched.iter().map(|b| b.feature).collect::<Vec<_>>(), vec![imp]);
 }
 
+/// import24-stl-boolean-union's own file (uip-box.stl, 30 x 20 x 10 mm, read in mm) and its circle (20,10) r5 on Top:
+/// the Extrude's probe touches the mesh part (live s31: the dialog opens on Add).
+#[test]
+fn an_extrude_of_a_circle_through_the_ui_parity_stl_box_touches_it() {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/ui-parity/files/uip-box.stl");
+    let mesh = noshape_kernel::read_mesh_bodies(&path, noshape_kernel::LengthUnit::Millimeter).unwrap();
+    let brep = String::from_utf8(mesh.to_brep_bytes().unwrap()).unwrap();
+    let mut t = T::new();
+    let imp = t.add("importForeign", &[("blobData", ParamValue::Text(brep))]);
+    let s = t.sketch(Reference::Plane(DatumPlane::Top), circle(DVec2::new(0.02, 0.01), 0.005));
+    let r = t.regions(s)[0].clone();
+    let ex = t.extrude(r, "25 mm", "NEW");
+    let opts = RegenOptions { touch_probe: Some(ex), ..RegenOptions::default() };
+    let res = t.reg.regenerate(&t.ps, &ConfigValues::default(), &t.units, &opts);
+    let b = res.context.bodies.iter().find(|b| b.shape.is_mesh()).expect("the import is a mesh part");
+    let bb = b.shape.bounding_box(false).unwrap();
+    let st = res.display.features.iter().find(|f| f.id == ex).unwrap();
+    assert_eq!(st.touched.iter().map(|b| b.feature).collect::<Vec<_>>(), vec![imp], "{bb:?} {:?}", b.kind);
+}
+
 /// A block's front face swept along its own edge fills the block: the probe reports the block (live
 /// mistake-sweep-add-no-change: the dialog turns to Add).
 #[test]
