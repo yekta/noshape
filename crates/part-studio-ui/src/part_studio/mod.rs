@@ -2592,7 +2592,10 @@ impl PartStudioView {
         // connector's handle dragged and released, live ch224-angle-drag s21, mc232-drag-x s15.)
         // A plain click on a handle (no drag) does take it, at the release (live walk6-4c fillet-arrow-click).
         let on_triad = matches!(ev, ViewportEvent::ToolDown { position, .. } if self.current_triad(cx).is_some_and(|t| self.triad_handle_at(&t, *position, cx).is_some()));
-        let on_manip = matches!(ev, ViewportEvent::ToolDown { position, .. } if !on_triad && self.sketch.is_none() && self.edit.is_some() && self.viewport.read(cx).manipulator_index_at(*position).is_some());
+        let on_manip = matches!(ev, ViewportEvent::ToolDown { position, .. } if !on_triad && self.sketch.is_none() && self.edit.is_some() && self.viewport.read(cx).manipulator_index_at(*position).is_some())
+            // The Section view's arrow pressed for a drag keeps Section planes' keyboard (live sec386-arrow-drag s11); a
+            // plain click on it takes it (sec386-arrow-click s9).
+            || matches!(ev, ViewportEvent::ToolDown { position, .. } if self.ui.section_dialog.is_some() && self.section_manip().is_some_and(|s| self.section_handle_at(&s, *position, cx).is_some()));
         let manip_click = matches!(ev, ViewportEvent::ToolUp { .. }) && self.sketch.is_none() && self.manip_drag.is_some() && self.ui.arrow_press.is_some() && self.current_triad(cx).is_none();
         let press = (!on_triad && !on_manip && matches!(ev, ViewportEvent::Click { .. } | ViewportEvent::ContextMenu { .. } | ViewportEvent::ToolDown { .. } | ViewportEvent::BoxSelect { .. })) || manip_click;
         if matches!(ev, ViewportEvent::Click { .. }) {

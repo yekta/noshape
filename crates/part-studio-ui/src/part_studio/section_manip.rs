@@ -314,6 +314,13 @@ impl PartStudioView {
                     // base goes back to its place (live).
                     self.viewport.update(cx, |v, _| v.tool_hover = false);
                     let snap = self.ui.section_snap.take();
+                    // A click on it (no move) takes Section planes' keyboard, a drag keeps it (live sec386-arrow-click
+                    // s9, -arrow-drag s11).
+                    if self.ui.section_snap_pos.is_none()
+                        && let Some(d) = &mut self.ui.section_dialog
+                    {
+                        d.keyboard_left = true;
+                    }
                     self.ui.section_base = None;
                     self.ui.section_snap_pos = None;
                     self.hover = None;
@@ -334,6 +341,9 @@ impl PartStudioView {
                     // "Section plane 1 (Top)" becomes "(Bottom)").
                     if self.manip_drag.is_some() && self.ui.arrow_press.take().is_some() {
                         self.manip_drag = None;
+                        if let Some(d) = &mut self.ui.section_dialog {
+                            d.keyboard_left = true;
+                        }
                         if let Some(i) = self.ui.section_dialog.as_ref().map(|d| d.active)
                             && let Some(pl) = self.ui.section.get_mut(i)
                         {
