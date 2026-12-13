@@ -2373,10 +2373,18 @@ pub fn shell_part(part: &k::Shape, removed: &[k::Shape], t: f64, side: k::ShellS
         })
     };
     let volume = |s: &k::Shape| k::volume_properties(s).map_or(0.0, |p| p.mass);
-    if side == k::ShellSide::Inside && !removed.is_empty() && !opened() && volume(&res.shape) >= volume(part) * (1.0 - 1e-9) {
+    // (Both checks need the result within 1% of the part. The exact volumes integrate every offset B-spline face,
+    // 0.75 s of the impeller loft's Shell Gehäuse's 0.9 s on the Mac (live 29 ms); OCCT's plain Gauss estimates, a
+    // few ms, tell a result well under the part (under 90%) without them.)
+    let estimate = |s: &k::Shape| k::volume_estimate(s).ok().filter(|v| v.is_finite() && *v > 0.0);
+    let well_under = || matches!((estimate(&res.shape), estimate(part)), (Some(r), Some(p)) if r < 0.9 * p);
+    if side != k::ShellSide::Inside || removed.is_empty() || well_under() {
+        return Ok(res);
+    }
+    if !opened() && volume(&res.shape) >= volume(part) * (1.0 - 1e-9) {
         return Err(failed());
     }
-    if side == k::ShellSide::Inside && !removed.is_empty() && volume(&res.shape) > volume(part) * 0.99 && !removes_a_cavity(part, removed, &res.shape, t) {
+    if volume(&res.shape) > volume(part) * 0.99 && !removes_a_cavity(part, removed, &res.shape, t) {
         return Err(failed());
     }
     Ok(res)
