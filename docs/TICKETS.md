@@ -75,7 +75,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   typing 2 mm (s77+) matches again. Also s48-s56: Fillet opens with live's remembered 1 mm / ours 3 mm (remembered value, live2).
 
 ## psui 12-11 12:41: a release handled late on a busy UI thread counts as a long press (the click is lost); owner psui (lead 12-11)
-- [ ] P1 **LATE-RELEASE-LONG-PRESS (psui)**: the viewport times a press from its press's handling to its release's
+- [x] P1 **LATE-RELEASE-LONG-PRESS (psui)** (landed 66069bb8bd: the hold timed by the OS event times): the viewport times a press from its press's handling to its release's
   (app-core viewport.rs `press_held`, the app's clock). A left press held ≥520 ms selects nothing (live longpress-1122)
   and a right press held past `RIGHT_MENU_HOLD` opens no menu, so a quick click whose release waits behind a slow frame
   or handler does nothing. Seen in tests on Windows CI's loaded WARP runner (5 tests; test windows now count releases as

@@ -1086,9 +1086,9 @@ combined states"):
 | an instance selected by its row, a face of it hovered | the amber fill #f3b648 kept, that face's boundary a solid #ffc368 (live asm-hover-combined-1126 (1) d1a); a grey arrow (#babec2 / #dee0e2, ~24×74 px) at its top face centre, shaded blue #638abf / #84a3d0 / #4d6d8f when hovered | fill and boundary as live (`a_selected_instances_hovered_face_lights_its_boundary`); our triad's arrow at the centre turns flat #3e94ff hovered | = look; arrow hover fixed, to verify (psui 11-26: a shaded blue stroke, flanks #5278a8 round a #90acd6 centre, live asm-triad-hover-1126; a_hovered_triad_handle_is_a_shaded_blue_tube; TICKETS ASM-SELECTED-HOVER-LOOK) |
 | an instance selected, a face of another instance hovered | that part's silhouette #f0d090, the selection unchanged; viewport hover never lights list rows (live asm-hover-combined-1126 (1)) | that face lit alone, the selected instance unchanged (same test) | = |
 | mate dialog, a face already in its Mate connectors field hovered again | after pick 1: only the centroid connector (32×25 px), no outline; after pick 2: its amber fill goes (plain colour + #f0d090 edges) (live asm-hover-combined-1126 (2)) | after pick 1: the glyph alone over its yellow, no outline or dots (`a_mate_dialogs_dots_are_white_and_the_first_pick_outlines_its_instance`); after pick 2: plain, its boundary lit (`a_re_hovered_second_pick_shows_plain`) | = |
-| mate dialog open, an existing mate connector (feature) hovered | the connector lights (white → #f0f090) with its part's outline; no inference triad (live asm-hover-combined-1126 (3)) | the connector's glyph takes the hover from its corner's inference dot (`combined_hover_mate_connector_in_a_mate_dialog`) | = (part outline to check) |
+| mate dialog open, an existing mate connector (feature) hovered | the connector lights (white → #f0f090) with its part's outline; no inference triad (live asm-hover-combined-1126 (3)) | the connector's glyph takes the hover from its corner's inference dot (`combined_hover_mate_connector_in_a_mate_dialog`) | = (its part's outline: `mate_connector_hovered_in_a_mate_field`) |
 | an instance being dragged, any face under the pointer | the hover look goes; nothing lights till the release (asm/drag-feel-1122) | the same (`a_dragged_part_shows_no_hover_until_released`) | = |
-| a mate's preview shown, the moved part's coplanar face / the ghost's place / the part under it hovered | 0 px / 0 px / Part 1's face hover-darkens #4e6876 → #14374c (live asm-hover-combined-1126 (4)) | the moved part, beside or flush on Part 1's top, changes nothing under an arriving pointer (`a_re_hovered_second_pick_shows_plain`); the ghost's place is empty; the other part's darkening not checked | = moved part, ghost; ? the part under it |
+| a mate's preview shown, the moved part's coplanar face / the ghost's place / the part under it hovered | 0 px / 0 px / Part 1's face hover-darkens #4e6876 → #14374c (live asm-hover-combined-1126 (4)) | the moved part, beside or flush on Part 1's top, changes nothing under an arriving pointer (`a_re_hovered_second_pick_shows_plain`); the ghost's place is empty; Part 1's front face / Part 2's side hovered: the hovered face's outline and its part's edges light #f0d090 (d4b 234 px #d0b070 > #f0d090, live 293) with the connector's triad, Part 2's outline tan (`a_mate_previews_other_faces_hover_as_live`; live's darker parked pick fill #dbad20 vs its hovered #e5b826 is a shade ours keeps at #e5b826) | = (12-13) |
 | Isolate: a faded instance hovered | nothing: faded instances take no hover unless "Select transparent geometry" (behaviours "Shift+I (Isolate)"; Part Studio isolate: hover goes through to the part behind) | faded instances pick only with Select transparent geometry; the instance behind lights through (`combined_hover_through_faded_and_hidden_instances`) | = |
 | Isolate, Alt held over a faded instance (Select transparent geometry off) | nothing, as without Alt (live asm-hover-combined-1126 (5)) | the same (`combined_hover_through_faded_and_hidden_instances`; Alt no longer picks ghosts) | = |
 | an instance made transparent (Make transparent…), hovered; Alt over it | never hovers, with or without Alt (live asm-hover-combined-1126 (5)) | the same (same test) | = |
@@ -1099,28 +1099,18 @@ Measure open, Extrude's field, sketch tools (3 takes: live2 12-11 03:0x + 15:1x 
 three cells: "Measure, edge midpoint hovered" gave the point disc in take 1 and the edge band + dark marker (centre #FFD3A0) in takes 2 and 3,
 the same edge id JHV preselected each time; "Sketch, no tool, model edge hovered" gave the band + marker in takes 1 and 3 and the midpoint's
 disc in take 2; "Sketch, no tool, a selected line hovered" kept the selected band in takes 1 and 3, take 2 tinted it; live/psui/hover-gaps-1211/; block 40×30×10; lit = after the pointer
-arrives along a 6 px-step walk; ours not scored yet):
+arrives along a 6 px-step walk; ours scored 12-11):
 
 | Cell | Live | Ours | Status |
 |---|---|---|---|
 | Measure, edge hovered (off its midpoint) | edge band #FFC685 within a frame, as in the Part Studio | = (`measure_open_hovers_an_edges_midpoint_as_a_point`: off the midpoint the edge) | = |
-| Measure, face hovered | face boundary #FFC685, no fill | not scored | open |
-| Measure, vertex hovered | 11×12 light-orange disc | not scored | open |
 | Measure, edge midpoint hovered | an 11×11 point disc (centre #FFD8AC), no edge band | = (`measure_open_hovers_an_edges_midpoint_as_a_point`) | = |
-| Measure, picked edge hovered | = picked | not scored | open |
 | Measure, face / edge / vertex hovered, an edge picked | face boundary / edge band #FFC685 / disc; the pick stays #FCAC24. Face / edge / vertex light 55–113 ms after the last pointermove (3 takes each; an empty Measure 51–62 ms) (live/psui/psui-q-1211) | = on the test clock, the GPU's readback off it (`a_picked_measures_hover_lights_as_quick_as_an_empty_ones`: within the pause live takes, 5 average picks) | = |
 | Extrude field, edge hovered | the edge's face lights (boundary #FFC685), no edge band | = (`extrudes_field_hovers_an_edges_face_not_the_edge`) | = |
 | Extrude field, vertex hovered | a face of the vertex lights (boundary) | = (`extrudes_field_hovers_an_edges_face_not_the_edge`) | = |
-| Extrude field, picked face hovered | = picked | not scored | open |
-| Extrude field, another face / an edge hovered, the top face picked | that face's boundary #FFC685 (an edge: its face); the pick stays #FFA90A | not scored | open |
-| Extrude field, any hover | lit 48–111 ms after the last move once warm, field empty or a face picked; the first hovers after the dialog opens take 157–223 ms; an edge hover lights its face (page clock, live/psui/extrude-field-timing-1211; the ~290–310 ms of 12-11 was CDP polling) | not scored | open |
 | Measure, face hovered | face boundary #FFC685, no fill | = (`measure_open_hovers_faces_vertices_and_its_pick_as_live`) | = |
 | Measure, vertex hovered | 11×12 light-orange disc | = (`measure_open_hovers_faces_vertices_and_its_pick_as_live`) | = |
-| Measure, edge midpoint hovered | an 11×11 point disc (centre #FFD8AC), no edge band | = (`measure_open_hovers_an_edges_midpoint_as_a_point`) | = |
 | Measure, picked edge hovered | = picked, but for the midpoint marker (50 px, the 9 px ring under the band) | = (`measure_open_hovers_faces_vertices_and_its_pick_as_live`: only pixels within 8 px of the midpoint change) | = |
-| Measure, face / edge / vertex hovered, an edge picked | face boundary / edge band #FFC685 / disc; the pick stays #FCAC24. Face / edge / vertex light 55–113 ms after the last pointermove (3 takes each; an empty Measure 51–62 ms) (live/psui/psui-q-1211) | = on the test clock, the GPU's readback off it (`a_picked_measures_hover_lights_as_quick_as_an_empty_ones`: within the pause live takes, 5 average picks) | = |
-| Extrude field, edge hovered | the edge's face lights (boundary #FFC685), no edge band | = (`extrudes_field_hovers_an_edges_face_not_the_edge`) | = |
-| Extrude field, vertex hovered | a face of the vertex lights (boundary) | = (`extrudes_field_hovers_an_edges_face_not_the_edge`) | = |
 | Extrude field, picked face hovered | = picked | = (`extrudes_field_hovers_over_and_beside_its_pick_as_live`) | = |
 | Extrude field, another face / an edge hovered, the top face picked | that face's boundary #FFC685 (an edge: its face); the pick stays #FFA90A | = (`extrudes_field_hovers_over_and_beside_its_pick_as_live`: the front face's boundary lit, the pick's crop unchanged but for it; an edge: `extrudes_field_hovers_an_edges_face_not_the_edge`) | = |
 | Extrude field, any hover | lit 48–111 ms after the last move once warm, field empty or a face picked; the first hovers after the dialog opens take 157–223 ms; an edge hover lights its face (page clock, live/psui/extrude-field-timing-1211; the ~290–310 ms of 12-11 was CDP polling) | = on the test clock (`extrudes_field_lights_a_hover_as_quick_as_the_part_studio`: warm, empty, a face picked and an edge each within the pause live takes, 5 average picks; the edge lights its face) | = |
@@ -1133,7 +1123,7 @@ arrives along a 6 px-step walk; ours not scored yet):
 Sketch mode, hover × selection (3 takes: live2 12-11 05:33 + 14:1x r2, r3, alike; live/psui/sketch-feel-1211/; Top sketch in a normal view: lines (10,10)–(40,10)–(40,30)
 cornered, a 3-point arc (50,10)–(70,10) through (60,16), a length dimension on the first line; each cell clears the selection
 (Space), makes its own selection, walks the pointer in 6 px steps from 40 px below and rests 1 s; colours from a 120 × 100 shot
-through the target; timings are live's page clock, last pointermove → the preselection's change; ours not scored yet):
+through the target; timings are live's page clock, last pointermove → the preselection's change; ours scored 12-11):
 
 | Cell | Live | Ours | Status |
 |---|---|---|---|

@@ -850,3 +850,45 @@ fn a_holes_rim_clicked_picks_its_edge(cx: &mut TestAppContext) {
         }
     }
 }
+
+/// Live asm-hover-combined-1126 (4) d4b / d4e (live's three parts): Fastened with both picks in and the preview shown
+/// (Part 3 moved onto Part 1's top), Part 1's front face hovered: Part 1's edges light (#f0d010 > #f0d070) beside the
+/// face's outline and its connector; Part 2's side hovered: its outline lights tan (#505050 > #d0b070).
+#[gpui::test]
+fn a_mate_previews_other_faces_hover_as_live(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let block = |name: &str, lo: [i32; 2], hi: [i32; 2], depth: &str, n: usize| {
+        [
+            serde_json::json!({ "type": "newSketch", "name": format!("Sketch {n}"), "plane": "Top", "shapes": [{ "corner_rectangle": [lo, hi] }] }),
+            serde_json::json!({ "type": "extrude", "name": name, "params": { "entities": [format!("Sketch {n} region 0")], "endBound": "BLIND", "depth": depth, "operationType": "NEW" } }),
+        ]
+    };
+    let mut features: Vec<serde_json::Value> = block("Extrude 1", [0, 0], [40, 30], "10 mm", 1).into();
+    features.push(serde_json::json!({ "type": "newSketch", "name": "Sketch 2", "plane": "Top", "shapes": [{ "circle": [[70, 15], [78, 15]] }] }));
+    features.push(serde_json::json!({ "type": "extrude", "name": "Extrude 2", "params": { "entities": ["Sketch 2 region 0"], "endBound": "BLIND", "depth": "20 mm", "operationType": "NEW" } }));
+    features.extend(block("Extrude 3", [-40, 5], [-20, 25], "5 mm", 3));
+    let start = serde_json::json!({ "units": "mm", "features": features,
+        "assembly": { "instances": [{ "part": "Part 1" }, { "part": "Part 2" }, { "part": "Part 3" }] } });
+    let m = matrix_of(cx, "preview-hovers", &start, |h| take_camera([19., 15., 8.], 0.13, h));
+    cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.start_mate(noshape_model::assembly::MateType::Fastened, w, cx))).unwrap();
+    settle(cx, m.window, &m.view);
+    for mm in [[-30., 15., 5.], [4., 4., 10.]] {
+        let p = m.screen(cx, mm);
+        m.hover(cx, p);
+        wait_until(cx, m.window, &m.view, |v, _| v.infer.is_some());
+        m.click_at(cx, p);
+    }
+    assert!(cx.update(|cx| m.view.read(cx).mate.as_ref().is_some_and(|mt| mt.dialog.read(cx).connectors_complete())), "both connectors picked");
+    // Ours 12-13: d4b 234 px #d0b070 > #f0d090 (live 293) among ~700 lit; d4e ~1100 lit, the triad's blue at its centroid.
+    for (cell, mm, occ, least) in [("d4b Part 1 front", [20., 0., 5.], 0, 300), ("d4e Part 2 side", [74., 8.07, 10.], 1, 600)] {
+        m.park(cx);
+        let (_, _, parked) = m.frame(cx);
+        let p = m.screen(cx, mm);
+        m.hover(cx, p);
+        let hovered = cx.update(|cx| m.view.read(cx).hover.as_ref().map(|h| (h.kind, h.occ)));
+        assert_eq!(hovered, Some((PickKind::Face, occ)), "{cell}: its face hovered");
+        let (_, _, on) = m.frame(cx);
+        let lit = parked.iter().zip(&on).filter(|(a, b)| !close(**a, 0xf0d090, 40) && close(**b, 0xf0d090, 40)).count();
+        assert!(lit >= least, "{cell}: {lit} px turned tan #f0d090 (its outline lit as live's)");
+    }
+}
