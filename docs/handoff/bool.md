@@ -2,9 +2,9 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-13 08:2x UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-13 08:4x UTC.
 
-## RESUME HERE (12-13 08:2x UTC): stack gate finishing; then land it; 1663+2115+tolerance gate next; internal face
+## RESUME HERE (12-13 08:4x UTC): stack gate finishing; then land it; 1663+2115+tolerance gate next; two-edges decline
 - STACK 8d7e191bf2 (bool-599: 599 fix + Windows fix): unit bool-gate-stack has vibe2 since 06:09 (lead put it
   first), shards done ~08:1x, finishing -> /root/bool-scratch/gate-stack.out. LAND AT ONCE on PASS (rc 3) from
   bool-599: rebase, diff --stat, touch -c, land.sh (17:00 path). A background waiter (until-loop on "GATE DONE",
@@ -23,12 +23,13 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-13 08:2x UT
   and prints "tolerance retries: <role> N (K kept)" (gate.sh filter passes it).
 - 842/1813/1833 CLOSED (lead 08:1x, correcting DECISIONS): OCCT's splitter and ours both leave a split cylinder's
   side in 2 faces at the old seam; users see 4 via shown_topology; live's 4 = Parasolid import of our STEP.
-- NOW: "AN INTERNAL FACE" decline (time-box one gate cycle). Cases (vibe2 ~/agents/bool-corpora): corpus6/
-  addb9a14c37868ab (fuse 1 object + 72 tools, OCCT 13.8 s, OCCT result valid 0, 339 F) and corpus2/
-  b25113011a6accb1 (fuse 1 + 72, 11.5 s, valid 0, 112 F). Decline raised in rust_boolean.cpp ~715: an input face
-  whose orientation is INTERNAL. Next: find which input (object or tool) carries the INTERNAL face (BRep 'i'
-  references), whether OCCT keeps it, and handle it (e.g. leave internal faces out of the conversion and re-add /
-  or decline only if it intersects); compare with OCCT (whose result is invalid anyway) and live if needed.
+- NOW (lead 12-13 08:4x): "TWO EDGES LEAVE A VERTEX IN ONE DIRECTION" (19 s, real docs only, result = OCCT/live on every
+  gate case, one gate cycle). 12 cases in the gate TSVs (vibe2 ~/agents/bool-gate/cache/*-replay-*.tsv): bool-corpus
+  711ad742 fcc67670 11cc9211 767df955 (fuse 101 tools, 11.3 s) dbc28f46; corpus2-5 1ba3f24a + corpus6 f516559d (fuse 40,
+  OCCT invalid); shfall 760a83ca (fuse 25, 9.4 s) ce16a730 (fuse 42, 3.8 s); parity56 93930979 32069af5 2e097bff.
+  Copies: local /root/bool-scratch/two (24 newest files; older files there are 11-02's) + ymini ~/noshape-host/bool-keep/two.
+  Probe: bool-mt arrange.rs/boolean.rs TWOPROBE prints (NOSHAPE_TWOPROBE), .probe-two.sh on ymini -> /root/bool-scratch/
+  probe-two.out. Decline = arrange.rs regions(): two half-edges at a point tie in direction, turn and offset.
 - VOLUME SWITCH 26dff4edb9 + 1138036905 queued as 3a1d4b39 (12-13 05:xx); after it lands remove worktree
   bool-volume.
 - Probe tree bool-mt (never land): main + core's dump-hook patch + crash_inputs probes (NOSHAPE_REPLAY_DESCRIBE /
@@ -197,6 +198,9 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-13 08:2x UT
 - Ball 9 (a) and Ex14/Ex15 of a04711 (isaac 127/129 > live's 126).
 - Short section from a corner (parity56, 30 cases of one doc's pattern cuts, OCCT 250-500 ms): OCCT's stub C->P
   6-18 um; a join needs rust_boolean.cpp's edge_section to rebuild section edges by more than OCCT's curve id.
+- "an internal face" CLOSED (lead 12-13 08:4x): its 2 cases (corpus6 addb9a14, corpus2 b2511301, one fuse of 72 tools,
+  internal faces in tools 10 + 22) decline next on "a tolerant input" (vertices to 2.1 mm) with them stripped; OCCT's
+  result invalid in both.
 - "a piece's point on another solid's face" (shfall: hex prisms 2.4-4.8 um off each other's planes), 0599 "a cylinder
   face without curved edges", 1234 "no point inside a face piece": left to OCCT.
 - TANGENT-SECTION-MARCH P2 (impeller Flansch+Gehaeuse: extrusion touching an offset B-spline face; OCCT's by design).
