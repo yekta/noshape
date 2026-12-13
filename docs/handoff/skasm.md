@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-13 16:41 UTC. Read docs/DECISIONS.md
+Updated 2026-12-13 19:09 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -9,6 +9,23 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
 - 12-13 14:59 RESUME HERE (newest; the blocks below hold where this doesn't say).
+  - 19:09 QUEUED 98a52e1f (stack of 4: s27 + keeps-nothing + same-way VERTICAL + chain rules; the 16:41 precheck
+    failure was clippy type_complexity in sketch_keys_feel_tests.rs, fixed with `type ChainCase`). UNCOMMITTED in
+    skasm-mac on top (5th commit to make): (a) woken_curves: a hovered LINE stays woken across set_tool (Escape, l),
+    points don't (06d42861cf); (b) inference.rs PARALLEL to a woken line reaches PARALLEL_REACH_PX3/len_px^3 rad (cap
+    7.5 deg): 7 deg yes / 8 no at 72 px (0464861b3e), 2 px yes / 3 no at 150 px (snaps matrix
+    wake/sketch-line/parallel); (c) scene tests a_hovered_line_stays_woken..., near_centre_and_near_line_snaps_as_live2_
+    l2_dr, hovered_curves_wake_as_live2_55afb12348, line_end_snaps_for_rectangles_and_circles_as_live2_86f7f17f,
+    near_snaps_without_hover_as_live2_fb48cd75, snap_reach_as_live2_8c9300b7b7, a_line_passed_over_wakes_parallel_up_
+    to_7_degrees. mt137: scene 452 + sketch ok, psui 1146/1147 (snaps matrix row, fixed by (b)?); mt139 running
+    (~/tmp/skasm/mt139.log). Then: clippy -D warnings (scene, sketch, psui), commit, land.sh.
+  - OPEN from live2 (each needs a fix + its case back in the tests): (1) a 45 deg line 0.3 outside tangency takes
+    TANGENT with NO hover (fb48cd75 3834cc9b56; ours only from a woken circle); (2) a circle centre 2.48 mm right of
+    a centre: live nothing, ours HORIZONTAL (but a line start 3 mm off a line END takes HORIZONTAL in live, 4 mm
+    nothing; a059d07b); (3) live2 035d6163 + 2c82727a: with Line or Circle tool on, hovers draw bigger (line middle
+    448 px vs 349 tool off, end 209 vs 97, rim 487, centre 260; Dimension = tool off): renderer change, seeds
+    ev1213-sketch-line-tool-on-hover-*, -dimension-tool-hover-*; (4) live2 still running: line end 1.5/2.5 mm outside
+    a rim, 1.5 mm off a line interior. Then rp62 (replay the 39 live2 scenarios, ~/tmp/skasm/rp62.sh).
   - 16:41 LAND FAILED at precheck clippy: after land.sh's rebase (skasm-mac now 0418431b4b on main, ahead 4) the
     psui lib TESTS don't compile (1 error, likely a main change to a helper my sketch_keys_feel_tests.rs uses).
     Error being fetched: background clippy (task output only; rerun if lost): `tools/tiers/rb.sh bash -c 'cargo
