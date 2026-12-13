@@ -6,24 +6,25 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
 
 ## FACE-SKETCH RECORDER ARTEFACTS: all 34 tilted face-sketch seeds retaken and landed 12-12 (uip/run.mjs SKZ fix); none left.
 
-## NOW (03:5x UTC 12-13) lists/gens in /root/live2-scratch/l24
-- L4 unit l24-c48-4 runs c48/l4.txt (gen c48/gen48.py): linear pattern (count 3) suppress / edit to 5, circular pattern
-  (count 4, axis edge (0,0,5)) delete / edit to 6, mirror part (Right plane) suppress / then Extrude 1 depth 20. When it
-  ends: an.py, notes c48/live.json, put, land. Next L4 batch copies c48/gen48.py (head: SETUP_*, KEEPR, FIL/CHA/UN/SU/IN,
-  MENU, DR, ED, EDD, LP/CP/MI, EDN).
-- L2 unit l24-c38bh-2 runs c38/l2bh.txt (gen c38/genl2bh.py): sketch keys h v i e p o y w k j b x u z (tool after each),
-  r center rectangle, t Tangent line+circle. Then notes c38/l2bh-live.json, put, land; next L2 batch copies genl2bh.py.
-  Read sketch state from rt/out/<n>.json steps[i].state.sketch (tool/entities/constraints/dimensions/geometry).
-- Live sketch facts: keys l Line, c circle, g corner rect, a 3pt arc, d Dimension, m Trim, t Tangent CONSTRAINT, r center
-  rect, q Construction. Dimension: d, click entity, click place, value box opens selected; placement clicks on/near the x
-  axis (y 0) made no dimension; rect side and vertical line dims made none either (unexplained; not landed). Trim works
-  on a circle cut by a line and a lone line, NOT by a plain click on a crossing line's overhang (not landed, twice).
-- Dropped (not landed): fl-folder-hover-tooltip, fl-folder-expanded-child-*, sketch-trim-crossing-*, sketch-rect-side- and
-  vertical-line-dimension.
-- QUEUED since 02:50 handoff: ddc4340f 9b4ef7ce d4e579b0 48d867e0 4c4dbba1 54127875 b4f3d607 d89c1f43. qa told up to
-  b4b6c87a + 21aa08ae (tell qa: 28026f87 onward); lead told up to the 02:50 handoff.
-- USER RULING: leave ymini and ymini2 completely alone until 04:45 UTC 12-13 (nothing of live2 uses them).
-
+## NOW (05:1x UTC 12-13) lists/gens in /root/live2-scratch/l24
+- L4 unit l24-c54-4 runs c54/l4.txt (gen c54/gen54.py, head copied from c48/gen48.py lines 1-19): linear pattern / mirror
+  dragged above Extrude 1, Delete key on pattern/mirror rows. When it ends: an.py, notes c54/live.json, put, land. Next L4
+  batch copies head -19 c48/gen48.py (SETUP_*, FIL/CHA, MENU, DR, ED, EDD, LP/CP/MI + LPA/CPA/MIA, EDN). Sticky fillet/
+  chamfer seeds put SETUP_FILLET_R5 / SETUP_CHAMFER_D5 (+ _ABOUT) at the start of their steps.
+- L2 unit l24-c38br-2 runs c38/l2br.txt (gen c38/genl2br.py = head -45 genl2bh.py + seeds): h/v on a selected slanted line
+  (+undo/redo), d/m with a selected line. Then notes c38/l2br-live.json, put, land; next L2 batch: head -45 genl2bh.py.
+  Read sketch state from rt/out/<n>.json steps[i].state.sketch (tool/entities/constraints).
+- Live facts 12-13: a tool key pressed twice turns the tool off (l c g a r d m q; mid-line too); undo while a draw tool is
+  active removes the last entity AND ends the tool; a new entity clears redo; Escape after 1-2 clicks drops the started
+  shape; tool keys with a selection clear it; mod+a in a sketch selects nothing; Enter in a sketch does nothing. Mirror of
+  the block on Right merges (Merge with all) = 1 part. Deleting Extrude 1 under a pattern errors it, 0 parts.
+- psui tooltip retake done (c0eedca9, psui told): no blanket suppression after a drop; dragged row's own tooltip is
+  timing (2/4); straight move dropped Sketch 2 -> Extrude 2 never showed (3/3); leave via Sketch 1 and re-enter shows.
+  Probe: c52/js/tip3.js (tooltips with rect + hovered row; old tip.js lists doc-tab names first).
+- qa ev1212x retakes landed-queued 3d800e32 (reset seed first; qa told). qa told seeds up to 74f3ce5c.
+- QUEUED since, not yet told to qa: c0eedca9 349b8d1b 49321758. Dropped: sketch-tangent-line-circle (no Tangent made),
+  sketch-chain-dblclick-line (no pixel change).
+- Macs: the 04:45 hands-off ruling has passed; live2 never uses them anyway.
 ## NEXT (state 14:2x UTC 12-12; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
 00000. lead 00:1x constraints + Boolean flows + psui retakes DONE (gens l24/sk19/gen19.py,gen19b.py, l24/bo20/gen20.py):
    B1-B3 of the sketch seeds + constraints e3753c528f + Booleans b95cae3205 LANDED. QUEUED b54f3ada: ev1212-collinear +
