@@ -1003,6 +1003,10 @@ pub struct SketchEditor {
     /// arrives on it, not while it stays (live ui-parity revolve-dialog-axis, sketch-mirror-undo-midway: the corner the
     /// pointer rests on when Line starts gives no alignment).
     snapped_point: Option<EntityId>,
+    /// The points a Line ended by one Escape had woken, its last end with them: they stay woken for the next drawing
+    /// tool (live2 ev1212-sketch-two-selected-click-one-again s16: Escape, l, the next line's end straight above the
+    /// first's is VERTICAL to it); a second Escape forgets them (live sketch-mirror-undo-midway s15: no alignment).
+    escaped_woken: Vec<EntityId>,
     /// The straight model edge the pointer is on while drawing, and since when ([`EDGE_WAKE_REST`]); the edge snapped
     /// since the last move.
     edge_acquiring: Option<(noshape_model::reference::Reference, std::time::Instant)>,
@@ -1918,6 +1922,7 @@ impl SketchEditor {
             start_mid_links: Vec::new(),
             opened_below: None,
             snapped_point: None,
+            escaped_woken: Vec::new(),
             no_point_snap: false,
             edge_acquiring: None,
             edge_seen: None,
@@ -2036,6 +2041,10 @@ impl SketchEditor {
         self.otf = None;
         self.otf_typing = false;
         self.woken.clear();
+        let kept = std::mem::take(&mut self.escaped_woken);
+        if self.tool.draws() {
+            self.woken = kept;
+        }
         self.woken_mids.clear();
         self.woken_quads.clear();
         self.snapped_point = self.hover;
@@ -2103,6 +2112,9 @@ impl SketchEditor {
     /// Cancel the in-progress operation (Esc). Returns true if something was cancelled.
     pub fn cancel(&mut self) -> bool {
         let tool = self.tool;
+        if tool == Tool::Select {
+            self.escaped_woken.clear();
+        }
         let out = self.cancel_step();
         // Live 1853 addendum: Escape out of a tool ends construction mode.
         if tool != Tool::Select && self.tool == Tool::Select {
@@ -2139,7 +2151,9 @@ impl SketchEditor {
         // Live Onshape: one Escape ends the Line chain and exits Line.
         // A double-click ends only the chain and leaves the tool active.
         if self.tool == Tool::Line {
+            let kept = self.woken.iter().copied().chain(self.chain_end).collect();
             self.set_tool(Tool::Select);
+            self.escaped_woken = kept;
             return true;
         }
         let had_box = self.otf.take().is_some();
@@ -2547,6 +2561,11 @@ impl SketchEditor {
     /// align-mid-1118: `<new line>.endSnap0`, MIDPOINT, HORIZONTAL from the new end to it; it follows the line).
     fn link_woken_mids(&mut self, sk: &mut Sketch, inference: Option<Inference>) -> Option<Inference> {
         let inf = inference?;
+        // A 3 point arc's third click only bends it: level or plumb with a woken midpoint it stores nothing and leaves
+        // no point there (live2 ev1212-sketch-arc-ends-on-line-endpoints s18: two COINCIDENTs, the line's HORIZONTAL).
+        if self.tool == Tool::Arc3 && self.clicks.len() == 2 {
+            return Some(inf);
+        }
         let mut mids: Vec<(EntityId, DVec2)> = self.woken_mid_points(sk).collect();
         // (A model edge's midpoint: its used curve's, live lenbox-1122 E.)
         mids.extend(self.woken_edge_mid.as_ref().filter(|w| w.2.is_some()).map(|w| (WOKEN_EDGE_MID, w.1)));
@@ -13639,9 +13658,12 @@ mod tests {
     #[test]
     fn a_lines_end_above_a_woken_construction_end_is_vertical_to_it() {
         let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
-        for construction in [false, true] {
+        for (construction, on_screen) in [(false, false), (true, false), (false, true), (true, true)] {
             let (mut ed, mut d) = editor(Tool::Line);
             ed.world_per_px = 2.75e-4;
+            if on_screen {
+                ed.screen_map = Some((DVec2::ZERO, v(2.75e-4, 0.0), v(0.0, -2.75e-4)));
+            }
             ed.construction = construction;
             click(&mut ed, &mut d, mm(10.1885, 5.0943));
             click(&mut ed, &mut d, mm(30.0148, 5.0943));
@@ -13655,8 +13677,53 @@ mod tests {
             click(&mut ed, &mut d, mm(10.1885, 15.0074));
             click(&mut ed, &mut d, mm(30.0148, 15.0074));
             let kinds: Vec<_> = d.sketch.constraints().map(|c| c.kind.clone()).collect();
-            assert_eq!(kinds.iter().filter(|k| matches!(k, ConstraintKind::Vertical { .. })).count(), 1, "construction {construction}: {kinds:?}");
+            assert_eq!(kinds.iter().filter(|k| matches!(k, ConstraintKind::Vertical { .. })).count(), 1, "construction {construction}, on screen {on_screen}: {kinds:?}");
         }
+    }
+
+    /// Live2 ev1212-sketch-two-selected-click-one-again s16: a line, one Escape, l, then a line from above the first's
+    /// start to above its end: HORIZONTAL and VERTICAL to the first's end (the pointer last on it). Two Escapes forget
+    /// it (live sketch-mirror-undo-midway s15).
+    #[test]
+    fn a_line_after_one_escape_aligns_with_the_last_lines_end() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        for escapes in [1, 2] {
+            let (mut ed, mut d) = editor(Tool::Line);
+            ed.world_per_px = 2.75e-4;
+            ed.screen_map = Some((DVec2::ZERO, v(2.75e-4, 0.0), v(0.0, -2.75e-4)));
+            click(&mut ed, &mut d, mm(10.1885, 5.0943));
+            click(&mut ed, &mut d, mm(30.0148, 5.0943));
+            for _ in 0..escapes {
+                ed.cancel();
+            }
+            assert_eq!(ed.tool, Tool::Select);
+            ed.set_tool(Tool::Line);
+            click(&mut ed, &mut d, mm(10.1885, 15.0074));
+            click(&mut ed, &mut d, mm(30.0148, 15.0074));
+            let verticals = d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Vertical { .. })).count();
+            assert_eq!(verticals, usize::from(escapes == 1), "{escapes} Escape(s)");
+        }
+    }
+
+    /// Live2 ev1212-sketch-arc-ends-on-line-endpoints s18: a 3 point arc from a line's start to its end (its midpoint
+    /// woken on the way), the third click plumb over that midpoint: two COINCIDENTs, no point at the midpoint.
+    #[test]
+    fn an_arcs_third_click_over_a_woken_midpoint_leaves_no_point() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::Arc3);
+        ed.world_per_px = 2.75e-4;
+        ed.screen_map = Some((DVec2::ZERO, v(2.75e-4, 0.0), v(0.0, -2.75e-4)));
+        let line = d.sketch.add_line(mm(10.1885, 5.0943), mm(30.0148, 5.0943));
+        click(&mut ed, &mut d, mm(10.1885, 5.0943));
+        ed.pointer_move(&mut d, mm(20.1017, 5.0943), false, false);
+        assert_eq!(ed.woken_mids, vec![line], "the midpoint woken");
+        click(&mut ed, &mut d, mm(30.0148, 5.0943));
+        click(&mut ed, &mut d, mm(20.1017, 12.0));
+        let mid = mm(20.1017, 5.0943);
+        let kinds: Vec<_> = d.sketch.constraints().map(|c| c.kind.clone()).collect();
+        let at_mid = d.sketch.entities().filter(|e| e.kind() == EntityKind::Point).any(|e| d.sketch.point(e.id).is_some_and(|q| q.distance(mid) < 1e-6));
+        assert!(!at_mid, "no point at the line's midpoint: {kinds:?}");
+        assert!(!kinds.iter().any(|k| matches!(k, ConstraintKind::Midpoint { .. })), "{kinds:?}");
     }
 
     /// Live ev1211-trim-held-drag-undo-redo s17 (3.64 px/mm): a line from (15.15, 0), level with the origin, up across
@@ -15430,7 +15497,9 @@ mod tests {
                 ed.tool_down(d, p, hv, false, false);
                 ed.tool_up(d, p);
             }
+            // (Each stroke a fresh Line: the last line's end doesn't stay woken for the next, as one Escape would keep it.)
             ed.cancel();
+            ed.set_tool(Tool::Select);
             d.sketch.entities().filter(|e| e.kind() == EntityKind::Line).last().unwrap().id
         };
         let kinds = |d: &SketchData, l: EntityId| -> Vec<String> {
@@ -15461,6 +15530,7 @@ mod tests {
             }
         }
         ed.cancel();
+        ed.set_tool(Tool::Select);
         let lw = d.sketch.entities().filter(|e| e.kind() == EntityKind::Line).last().unwrap().id;
         assert!((at(&d, lw).1.x - 20.0).abs() < 1e-6, "{:?}", at(&d, lw));
         assert!(d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Vertical { b: Some(b), .. } if b == pt) || matches!(c.kind, ConstraintKind::Vertical { a, .. } if a == pt)), "vertical with the point");

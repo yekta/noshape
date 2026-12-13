@@ -210,3 +210,61 @@ fn redo_back_to_the_plane_leaves_its_field_inactive(cx: &mut TestAppContext) {
     wait_until(cx, window, |cx| view.read(cx).sketch.is_some());
     assert_eq!(field(cx), (1, None, serde_json::json!(0)), "redo: Top back, the field inactive, nothing selected");
 }
+
+/// A line's length placed with the Dimension tool, its box closed with Enter and the tool still on: the dimension and
+/// where its label is on screen.
+fn dimensioned_line(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<PartStudioView>, noshape_sketch::ConstraintId, DVec2) {
+    let (window, view) = line(cx, name);
+    keys(cx, window, &["d"]);
+    for (x, y) in [(15., 5.), (15., 12.)] {
+        let p = sk(cx, &view, x, y);
+        click(cx, window, &view, p);
+    }
+    keys(cx, window, &["enter"]);
+    let (cid, at) = cx.update(|cx| {
+        let v = view.read(cx);
+        let data = v.sketch_data(cx).expect("sketch data");
+        let d = v.placed_dimension_labels(&data, cx).into_iter().next().expect("the length's label");
+        (d.cid, DVec2::new(f64::from(d.at.0), f64::from(d.at.1)))
+    });
+    assert_eq!(state(cx, &view).0, Tool::Dimension, "the tool stays on");
+    (window, view, cid, at)
+}
+
+/// A press on the dimension's label as the viewport gives it: the label's own event, then the tool's.
+fn press_label(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>, cid: noshape_sketch::ConstraintId, at: DVec2, click_count: usize) {
+    let event = |cx: &mut TestAppContext, ev: ViewportEvent| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+            let vp = v.viewport.clone();
+            vp.update(cx, |vp, _| vp.place_pointer(at));
+            v.on_viewport_event(&vp, &ev, w, cx);
+        })).unwrap();
+        draw(cx, window);
+    };
+    event(cx, ViewportEvent::LabelDown { id: super::super::dim_label_hit(cid), button: gpui_kit::MouseButton::Left, click_count, modifiers: Modifiers::default() });
+    event(cx, ViewportEvent::ToolDown { position: at, modifiers: Modifiers::default(), click_count });
+    event(cx, ViewportEvent::ToolUp { position: at, modifiers: Modifiers::default() });
+}
+
+/// Live2 ev1212-sketch-dimension-select-delete: with the Dimension tool still on after a length is typed, a click on
+/// its label selects it and Delete removes it.
+#[gpui::test]
+fn a_click_on_a_label_with_dimension_on_selects_it_for_delete(cx: &mut TestAppContext) {
+    let (window, view, cid, at) = dimensioned_line(cx, "dim-on-label-click");
+    press_label(cx, window, &view, cid, at, 1);
+    let picked = cx.update(|cx| view.read(cx).sketch.as_ref().map(|ed| (ed.tool, ed.selection.len(), ed.selected_constraints.clone())).unwrap());
+    assert_eq!(picked, (Tool::Dimension, 0, vec![cid]), "the dimension selected, the tool on");
+    keys(cx, window, &["delete"]);
+    assert!(dimensions(cx, &view).is_empty(), "Delete removes it: {:?}", dimensions(cx, &view));
+}
+
+/// Live2 ev1212-sketch-dimension-dblclick-edit-value: with the Dimension tool on, a double-click on a label opens its
+/// value box.
+#[gpui::test]
+fn a_double_click_on_a_label_with_dimension_on_opens_its_box(cx: &mut TestAppContext) {
+    let (window, view, cid, at) = dimensioned_line(cx, "dim-on-label-dblclick");
+    assert!(cx.update(|cx| view.read(cx).dim_input.is_none()), "the box closed");
+    press_label(cx, window, &view, cid, at, 1);
+    press_label(cx, window, &view, cid, at, 2);
+    assert!(cx.update(|cx| view.read(cx).dim_input.as_ref().is_some_and(|(c, _, _)| *c == cid)), "its box opens");
+}

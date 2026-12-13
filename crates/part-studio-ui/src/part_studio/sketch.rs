@@ -1821,7 +1821,7 @@ impl PartStudioView {
             // A dimension label in the frame (`sketch_dimension_overlay`):
             // what its GPUI element did on hover and press.
             ViewportEvent::LabelHover(id) => {
-                let new = id.and_then(dim_label_of).filter(|_| !self.labels_inert());
+                let new = id.and_then(dim_label_of).filter(|_| !self.labels_inert() && self.sketch.as_ref().is_none_or(|ed| ed.tool != Tool::Dimension));
                 let prev = self.ui_mut().and_then(|u| std::mem::replace(&mut u.label_hover, new));
                 if let Some(ed) = &mut self.sketch {
                     let hover = match new {
@@ -5496,9 +5496,10 @@ impl PartStudioView {
                 offset: [-est_w * 0.5, if in_plane { -9.5 } else { -13.5 }],
             };
             if let Some(mut l) = crate::overlay_labels::row_box(window, cx, &b, anchor, dim_label_hit(cid)) {
-                // With a drawing tool or Dimension on, a dimension doesn't hover or take a press: what is behind it does
-                // (live sk-hover-matrix-1123 TL / TD).
-                if self.labels_inert() || ed.tool == Tool::Dimension {
+                // With a drawing tool on, a dimension doesn't hover or take a press: what is behind it does (live
+                // sk-hover-matrix-1123 TL). With Dimension on it doesn't light (TD) but a click selects it and a
+                // double-click opens its box (live2 ev1212-sketch-dimension-select-delete, -dblclick-edit-value).
+                if self.labels_inert() {
                     l.hit = None;
                 }
                 // Drawn in the plane (`sketch_dimension_fills`): the screen box stays to hover and press.
@@ -6210,7 +6211,7 @@ impl PartStudioView {
                     .whitespace_nowrap()
                     .children(dim_label_parts(text))
                     .on_hover(cx.listener(move |this, h: &bool, _, cx| {
-                        let h = *h && !this.labels_inert();
+                        let h = *h && !this.labels_inert() && this.sketch.as_ref().is_none_or(|ed| ed.tool != Tool::Dimension);
                         if let Some(u) = this.ui_mut() {
                             u.label_hover = if h { Some(cid) } else { u.label_hover.filter(|c| *c != cid) };
                         }

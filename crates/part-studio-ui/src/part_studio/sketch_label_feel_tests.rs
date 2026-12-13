@@ -105,7 +105,8 @@ fn a_dimension_label_hovers_tan_selects_on_a_click_and_opens_on_a_double_click(c
 }
 
 /// Live sk-hover-matrix-1123 (TL / TD columns): with the Line or Dimension tool on a dimension doesn't light under the
-/// pointer (what is behind it does); with no tool it does.
+/// pointer (what is behind it does); with no tool it does. With Dimension on it still takes a press (live2
+/// ev1212-sketch-dimension-select-delete).
 #[gpui::test]
 fn a_dimension_label_takes_no_hover_with_line_or_dimension_on(cx: &mut TestAppContext) {
     let Some(_gpu) = gpu_pointer() else { return };
@@ -126,7 +127,7 @@ fn a_dimension_label_takes_no_hover_with_line_or_dimension_on(cx: &mut TestAppCo
         let lit = cx.update(|cx| (view.read(cx).viewport.read(cx).label_at(at).is_some(), view.read(cx).sketch.as_ref().is_some_and(|ed| ed.hover_constraint.is_some())));
         got.push((tool, lit));
     }
-    assert_eq!(got, vec![(Tool::Select, (true, true)), (Tool::Line, (false, false)), (Tool::Dimension, (false, false))], "tool, (label hit, dimension lit)");
+    assert_eq!(got, vec![(Tool::Select, (true, true)), (Tool::Line, (false, false)), (Tool::Dimension, (true, false))], "tool, (label hit, dimension lit)");
 }
 
 /// Live behaviours "cursors" (sketch, no tool): a dimension's value hovered shows `move`, also while it is dragged; a
