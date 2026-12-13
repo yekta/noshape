@@ -1,0 +1,42 @@
+{
+ "name": "ev1213-selected-face-empty-click",
+ "about": "block (40 x 30 x 10, Part 1, feature Extrude 1): no tool: click the top face; click empty (shot) (control: a face clears?). Live: control: an empty click clears a selected top face (sel 0).",
+ "area": "psui",
+ "start": "block",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "selected"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "empty1"
+  }
+ ]
+}

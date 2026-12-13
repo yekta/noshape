@@ -1,0 +1,42 @@
+{
+ "name": "ev1213-edge-click-off-middle-then-empty-click",
+ "about": "block (40 x 30 x 10, Part 1, feature Extrude 1): no tool: click the front top edge at (30,0,10) (off its middle: EDGE or POINT?); click empty (shot) (cleared?). Live: a click on the front top edge at (30,0,10), away from its middle, selects the EDGE (kind EDGE), not a point. An empty click clears it (sel 0, 1731 px change).",
+ "area": "psui",
+ "start": "block",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     30,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "selected"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "empty1"
+  }
+ ]
+}

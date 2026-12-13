@@ -1,0 +1,57 @@
+{
+ "name": "ev1213-selected-vertex-empty-click-twice",
+ "about": "block (40 x 30 x 10, Part 1, feature Extrude 1): no tool: click the front-left top corner (0,0,10); click empty (shot), click empty again (shot) (does an empty click clear a vertex?). Live: an empty click does NOT clear a selected vertex. After two empty clicks the corner VERTEX is still selected (sel 1), with 0 px change. (In c119 a selected edge midpoint POINT also survived an empty click.)",
+ "area": "psui",
+ "start": "block",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "vertex": [
+     0,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "selected"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "empty1"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "empty2"
+  }
+ ]
+}
