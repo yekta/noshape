@@ -6,14 +6,26 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
 
 ## FACE-SKETCH RECORDER ARTEFACTS: all 34 tilted face-sketch seeds retaken and landed 12-12 (uip/run.mjs SKZ fix); none left.
 
-## NOW (08:5x UTC 12-13) lists/gens in /root/live2-scratch/l24
-- Lanes IDLE at 08:51. Last L4 batch c70 (gen c70/gen70.py), last L2 batch 90 (c38/genl2cn.py). Next L4: head -19
-  c48/gen48.py + seeds (ED, NUM, OK, UR, LP/CP/MI + LPA/CPA/MIA; checkbox {"checkbox":X,"set":B}); next L2: head -46
-  c38/genl2ca.py + seeds (SKT, LINE, CIR, RECT, ARC, TWOL, SP, K, W, S, T(key), ESC(), SUR). Check a name is new
-  (ls tests/ui-parity/<n>.json) before running. Analyse L2 by a python loop over rt/out/<n>.json steps[i].state.sketch.
-- Land stack QUEUED 0c2a319a (8 commits: c69, L2 89-90, c70 ...). Main had up to ab2d8b077d (L2 86) at 08:4x.
-  Re-queue only after a batch, not every 10 min (folding restarts the checks). qa not told since 05:2x: tell qa (via lead
-  while qa >200k) the landed shas once 0c2a319a lands.
+## NOW (10:4x UTC 12-13) lists/gens in /root/live2-scratch/l24
+- Running/last: L4 c76 (c76/gen76.py: plane offset / revolve angle retyped), L2 96 (c38/genl2ct.py: circle diameter
+  dim retyped). Next L4: head -19 c48/gen48.py + seeds (ED, NUM, OK, UR, LP/CP/MI, NEWSYM/KEEPR/BOOL/TAB/PART/UN, FIL,
+  CHA; checkbox {"checkbox":X,"set":B}; prefix from an old seed: json.load(rt/sc/<n>.json)["steps"][:k]). Next L2: head -46
+  c38/genl2ca.py + seeds (SKT, LINE, CIR, RECT, ARC, CHAIN, TWOL, SP, K, W, S, ESC(), SUR, DIM(on,place,v,n), DRG). Check
+  a name is new first. L2 analysis: ~/tmp/live/an2.py <n> (tool/kinds/constraints/dims/selection/undo on change).
+- Dimension placement: click the line at (15,5), place at (15,12) (NOT (20,0): that is on the X axis, no dimension).
+  The Dimension tool stays on after a dimension is placed. Circle: click rim (25,15), place (30,22).
+- Land stack QUEUED 9f193326 (6 commits: L2 94-95, c74-75 ...); earlier ones landed. Lead told qa about 77-90 / 59-70.
+- L2 session lapsed (401) once at 09:3x: relogin2.sh 2 fixed it; rerun only the failed seeds (rc=0 in ~1-2 s = failed).
+- Live facts 91-95 / 71-75: tool key again mid-draw (l after 1st click, d with pending dim) = tool off, pending dropped;
+  c again after a circle keeps it; undo with rect/arc tool on (or a pending dim/rect/arc) removes the last shape AND ends
+  the tool; Backspace/Delete with a tool on remove nothing; Enter after a line's 1st click keeps it pending; Delete on an
+  arc endpoint removes nothing, clears the selection; q twice on a line = construction then regular (each an undo step).
+  Selection: shift-click adds/removes, Control-click (recorder "mod") does nothing, click a 2nd entity/endpoint adds,
+  double-click on a side = nothing selected. Sketch dim double-click edit: '30'/'30 mm' when stored '30 mm' = no step;
+  25, '3 cm', '15+15' (stored '(15+15) mm'), '30.0' = step (stored text changes); Escape keeps; Delete removes the dim.
+  Dialog toggles put back (Symmetric, flip x2, Through all->Blind, Remove->New, Keep tools, Centered, Equal spacing,
+  mirror plane, Second end, Draft) = step on OK; OK unchanged (Extrude, Boolean) / Escape = no step; Fillet/Chamfer
+  retyped '2 mm' = no step, '2' = step; cleared Depth + Tab reverts to 10 mm (no step).
 - psui done 12-13: plate-with-hole / revolve-groove retakes = same as old; 7 diag takes (rt/out/ev1212-diag-*, not landed)
   -> psui marked both live defects (9e58fe9c63). fl47-reorder-above-input retaken (landed 7b6e555d4b; tooltip at s18).
 - Live facts 12-13 (all landed or queued): feature-edit undo step = typed TEXT differs from stored text (count 3 / '25 mm'
