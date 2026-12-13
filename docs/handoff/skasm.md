@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-13 16:29 UTC. Read docs/DECISIONS.md
+Updated 2026-12-13 16:41 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -9,6 +9,15 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
 - 12-13 14:59 RESUME HERE (newest; the blocks below hold where this doesn't say).
+  - 16:41 LAND FAILED at precheck clippy: after land.sh's rebase (skasm-mac now 0418431b4b on main, ahead 4) the
+    psui lib TESTS don't compile (1 error, likely a main change to a helper my sketch_keys_feel_tests.rs uses).
+    Error being fetched: background clippy (task output only; rerun if lost): `tools/tiers/rb.sh bash -c 'cargo
+    clippy -q -p noshape-part-studio-ui --all-targets 2>&1 | grep -A12 "^error"'`. Fix, amend the top commit,
+    psui sketch_keys + clippy, land.sh again. MACS OFFLINE since ~15:05 (lead): rb.sh falls back to vibex9 itself
+    ("ymini2 unreachable"); else NOSHAPE_RB_HOST=vibex9 (vibe2 if vibex9's queue >= 2).
+  - Live2 L2 dr (land a59600cb), check ours + test each: a circle centre clicked 0.36 off an existing centre snaps
+    COINCIDENT (not CONCENTRIC); hovering a circle centre wakes VERTICAL for a line start above it; a line end 0.3
+    off another line's interior gets COINCIDENT with no hover.
   - 16:29: mt134 GREEN (vibex9: scene 447, psui 1208, clippy 0); 4th commit made and land.sh run from skasm-mac
     (stack of 4; check `git -C .../skasm-mac log --oneline -5`). Live2 55afb12348 (seeds ev1213-sketch-hovered-*,
     -line-started-on-line-2deg-off-perpendicular), check ours + a test each: (1) Line on, rim hovered 0.8 s, a line
