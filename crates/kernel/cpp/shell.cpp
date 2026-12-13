@@ -11560,16 +11560,30 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       {
         if (std::getenv("NOSHAPE_SHELL_DEBUG"))
           std::fprintf(stderr, "slabs: an invalid piece of a closed face fixed\n");
+        // First its edges' parameters and tolerances only, on a copy: ShapeFix_Shape rebuilds the edges as 1e-5
+        // approximations (sweep seed 599: its cylinder's rim half a degree-6 B-spline, the wall 0.25 mm³ off live's).
         try
         {
-          ShapeFix_Shape fx(p);
-          fx.Perform();
-          if (fx.Shape().ShapeType() == TopAbs_FACE && BRepCheck_Analyzer(fx.Shape()).IsValid())
-            s = slab(TopoDS::Face(fx.Shape()), d, f, sources);
+          TopoDS_Shape c = BRepBuilderAPI_Copy(p).Shape();
+          BRepLib::SameParameter(c, 1e-7, true);
+          BRepLib::UpdateTolerances(c);
+          if (BRepCheck_Analyzer(c).IsValid())
+            s = slab(TopoDS::Face(c), d, f, sources);
         }
         catch (const Standard_Failure&)
         {
         }
+        if (s.IsNull())
+          try
+          {
+            ShapeFix_Shape fx(p);
+            fx.Perform();
+            if (fx.Shape().ShapeType() == TopAbs_FACE && BRepCheck_Analyzer(fx.Shape()).IsValid())
+              s = slab(TopoDS::Face(fx.Shape()), d, f, sources);
+          }
+          catch (const Standard_Failure&)
+          {
+          }
       }
       if (!s.IsNull() && sign < 0)
         try

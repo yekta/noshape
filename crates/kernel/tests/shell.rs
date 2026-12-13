@@ -2013,18 +2013,20 @@ fn coplanar_faces_keep_the_direct_shell() {
 /// Sweep seeds 599 and 1930: the same part from our Boolean and from OCCT's (only the order of its faces and its
 /// cylinder's seam differ), shelled. One order split the cylinder into an invalid half that the piece fix never saw
 /// (the slab's simple offset had widened its edges' tolerances first): no slab, a wall missing (599 ours 7099.0 mm³,
-/// 1930 OCCT's 14091.8). Now both orders give the same shell.
+/// 1930 OCCT's 14091.8). Now both orders give the same shell, and 599's is live's, 10633.0324 mm³ (shell-sweep-1212):
+/// the half was fixed by ShapeFix_Shape, its rim rebuilt as a 1e-5 approximation and its wall 0.25 mm³ off; now only
+/// its edges' parameters and tolerances are fixed.
 #[test]
 fn a_closed_faces_invalid_half_keeps_its_wall_in_either_face_order() {
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell");
-    for (seed, picks, t, want) in [("599", [1, 1], 2.5e-3, 10633.0), ("1930", [3, 4], 3.7846e-3, 18249.7)] {
+    for (seed, picks, t, want, within) in [("599", [1, 1], 2.5e-3, 10633.0324, 0.005), ("1930", [3, 4], 3.7846e-3, 18249.7, 0.5)] {
         for (input, pick) in ["ours", "occt"].into_iter().zip(picks) {
             let s = read_brep(&dir.join(format!("seed{seed}-{input}-input.brep"))).unwrap();
             let f = s.faces()[pick].clone();
             let r = shell_solid(&s, &[f], t, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
             assert!(r.is_valid(), "{seed} {input}");
             let v = vol(&r) * 1e9;
-            assert!((v - want).abs() < 0.5, "{seed} {input}: {v} mm³, want {want}");
+            assert!((v - want).abs() < within, "{seed} {input}: {v} mm³, want {want}");
         }
     }
 }
