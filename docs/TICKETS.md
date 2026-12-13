@@ -2297,6 +2297,13 @@ parts' uncoloured faces take the result's colour. The user's document: /root/lea
   Rerun 12-06 on 9b42aad871 (the families and intersector on), gamma and wire-clip alike: unchanged, still the documents' first
   difference, the volume 699569.00 mm³ against live's 699571.09 (-2.09, 3e-6). Held (lead 12-06): a 2.5 um merge, 25x the inputs'
   tolerance, would reach every corpus to save one edge and one vertex of 2405.
+  Un-held and rechecked 12-13 10:4x (lead): unchanged on main, gamma and wire-clip alike (one part, Boolean 2 = fuse 1+23,
+  case 317bec683037fff1). Ours = OCCT (884 F after unify, 699568.9996 vs 699568.9991 mm3). The volume gap is the same snap:
+  2.09 mm3 / 414 mm plate = 2.5 um x ~2 mm, so live puts the lower round on the upper's surface along its whole length.
+  Both STEP files declare GLOBAL_UNCERTAINTY 5e-6 m (2.5 um is inside it); our import tightens tolerances to 1e-7 by design.
+  OCCT's knobs don't give live's: its Boolean at fuzzy 5e-6 -> 881 F, 699638.9 mm3 (+68 off live); UnifySameDomain at
+  linear tolerance 5e-6 merges nothing more than at 1e-7. A rule yielding live's means carrying the file's uncertainty and
+  snapping near-coincident faces of different bodies in a fuse: a new import-wide behaviour, not one gate box. Closed (lead).
 
 ## bool, 2026-11-22 (c2-gamma-imported's Boolean 1; lead 06:2x: per-pair tolerances P1, staged, after the in-flight stack)
 - [x] Fixed (asm 11-22 16:3x: the Origin row hovered draws an 18 px light orange disc under the origin ring, the ring in the hover's orange). P0 **FEEL-ASM-ORIGIN-ROW-HOVER (asm)** (qa 11-22 15:5x, green 049f4e313, cell hl-a03): hovering the instance list's Origin row lights the origin glyph in live (an orange disc ~#F6C58A over the point, live hover-list-1122 a03_f-vp; a01 shows it black); ours keeps it black (our glyph also reads as a broken ring, live a ring with a centre dot). tickets/asm-origin-row-hover-049f.png (live a03, live a01, ours a03). The feel doc's "Origin row hovered: nothing lit" contradicts live's own picture.

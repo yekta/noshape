@@ -29,7 +29,11 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-13 10:22 UT
 - FAN-OFFSET-SLIVER CLOSED again 12-13 10:26 (lead's box): live's 4 extra 0.7 um edges are Parasolid's placement
   of a near-tangent meeting, 46 deg round the R4 circle from ours and OCCT's; no rule yields it (TICKETS row). Case:
   vibe2 ~/tmp/bool/fan/one (recorded with NOSHAPE_RECORD_BOOLEANS on a parity run, NOSHAPE_PARITY_ONLY).
-- NOW (lead 12-13 10:2x): BOOL-GAMMA-2UM-ROUND-SNAP (c2-gamma-imported + wire-clip Boolean 2), one-gate box, bar = live.
+- GAMMA-2UM-ROUND-SNAP CLOSED 12-13 10:4x (lead's box): live's snap of the lower round onto the upper's surface (2.5 um,
+  inside the STEP's 5e-6 uncertainty) is Parasolid's tolerant merge; OCCT's fuzzy 5e-6 (+68 mm3) and unify linear tolerance
+  (no change) don't give it (TICKETS row). Probe: /root/bool-scratch/bin/usdtol.cpp (link: g++ 15, --start-group libTK*.a);
+  bool-mt brep_replay.rs SHOW_OCCT prints OCCT's unified counts; cases vibe2 ~/tmp/bool/gam/{one,fz}.
+- NEXT: asked lead.
 - 842/1813/1833, "an internal face", "two edges" CLOSED (tables under Parked).
 - Probe tree bool-mt (never land): main + core's dump-hook patch + crash_inputs probes + the 767d probe; older diffs
   /root/bool-scratch/bool-mt-probe-{1663-2729,twoedges}.diff. Crate tests on ymini (lead); gates on vibe2.
