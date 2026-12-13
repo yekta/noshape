@@ -1660,6 +1660,17 @@ fn finish_offset(ev: &mut EvalCtx, face: &Shape, mut new_edges: Vec<Shape>, exte
         extend_to_face_boundary(&mut new_edges, face, ev.model_extent())?;
     }
     if split {
+        // A geodesic offset split onto its face leaves a spline there, straight as it is (live
+        // c2-cov2-curves-project-bridge-fit-offset-helix's Offset curve split approximate: the top's 60 mm edge at y 32 a
+        // SPLINE; the Euclidean one before it LINEs).
+        if ev.is("offsetType", "GEODESIC") {
+            for e in new_edges.iter_mut() {
+                if let Ok(k::Curve::Line { .. }) = e.edge_curve() {
+                    let (a, b) = e.endpoints()?;
+                    *e = k::make_bspline(&[a, a.lerp(b, 1.0 / 3.0), a.lerp(b, 2.0 / 3.0), b], None, &[0.0, 1.0], &[4, 4], 3, false)?;
+                }
+            }
+        }
         split_by_offset(ev, face, &new_edges)?;
         return Ok(Vec::new());
     }
