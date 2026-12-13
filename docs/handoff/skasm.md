@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-13 19:55 UTC. Read docs/DECISIONS.md
+Updated 2026-12-13 19:29 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -9,7 +9,7 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
 - 12-13 14:59 RESUME HERE (newest; the blocks below hold where this doesn't say).
-  - 19:5x: 98a52e1f LANDED (main had it: land.sh skipped the 4 cherry-picks). 5th commit QUEUED fa4c4afb: woken_curves
+  - 19:29: 98a52e1f LANDED (main had it: land.sh skipped the 4 cherry-picks). 5th commit QUEUED fa4c4afb: woken_curves
     (a hovered LINE stays woken across set_tool, points don't, 06d42861cf); inference.rs PARALLEL to a woken line
     reaches PARALLEL_REACH_PX3=48000 / len_px^3 rad (cap 7.5 deg): 7 deg yes / 8 no at 72 px (0464861b3e), 2 px yes /
     3 no at 150 px (snaps matrix wake/sketch-line/parallel, green); scene tests for L2 dr, 55afb12348, 86f7f17f,
