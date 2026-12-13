@@ -6,30 +6,27 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
 
 ## FACE-SKETCH RECORDER ARTEFACTS: all 34 tilted face-sketch seeds retaken and landed 12-12 (uip/run.mjs SKZ fix); none left.
 
-## NOW (06:4x UTC 12-13) lists/gens in /root/live2-scratch/l24
-- TODO FIRST (lead 06:4x, for psui 0f783f02): retake 2 seeds, report to psui. Seeds are in the repo:
-  tests/ui-parity/ev1212-extrude-plate-with-hole-undo-redo.json and ev1212-revolve-remove-groove-undo-redo.json (not in
-  rt/sc: copy there). Both are Extrude/Revolve = STICKY -> L4 (lane.sh refuses them on L2). (1) plate-with-hole s13: old
-  live take never draws the hole circle, ours does. (2) revolve-remove-groove s7: Front rect clicks (18,8)-(22,10) gave a
-  zero-height rect (20,10)-(22.26,10). Likely pre-12-12 08:52 click-fix artefacts; save old outs, retake, compare, land.
-- L4 unit l24-c59-4 runs c59/l4.txt (gen c59/gen59.py): circular Equal spacing off (+angle 90), mirror plane -> Front,
-  linear Direction -> vertical edge. Then an.py, notes c59/live.json, put, land. Next L4 batch: head -19 c48/gen48.py
-  (SETUP_*, FIL/CHA, MENU, DR, ED, EDD, LP/CP/MI + LPA/CPA/MIA, EDN, NUM, OK; checkbox step {"checkbox":X,"set":False}).
-- L2 unit l24-c38ca-2 runs c38/l2ca.txt (gen c38/genl2ca.py = head -45 genl2bh.py + seeds): q on a selected circle / arc /
-  rect side, d on a selected circle. Then notes c38/l2ca-live.json, put, land. Read rt/out/<n>.json steps[i].state.sketch.
-- Re-login after a server restart: bash /root/live2-scratch/bin/relogin2.sh <2|4> (lane 4 was signed out ~06:0x).
-- Live facts 12-13: tool key twice = tool off; undo with a draw tool active removes last entity + ends tool; Escape after
-  1-2 clicks drops the shape. With a selection: l c g a r d x start the tool and clear it; m (Trim), o (Offset), t with
-  ONE entity (Tangent tool), q (construction toggle, tool reads Construction, Escape keeps the selection) keep it.
-  Constraint keys on 2 items: e EQUAL, b PARALLEL (lines), i COINCIDENT, h/v, t TANGENT (line+circle, circles, arc+circle;
-  nothing on 2 lines); u does nothing. Pattern edits: count 0 / distance -25 -> dialog stays in error, undo/redo inert;
-  Escape restores, adds no undo step; count 1/2/10, distance 0, angle 0/-90/720 accepted. Pattern/mirror dragged above
-  Extrude 1 -> error row, 1 part.
-- Land stack QUEUED 0cd92b5c (7 commits since c58). Landed on main up to 6a0673287c (batches 54-56, L2 68-71).
-  qa NOT yet told: c0eedca9 349b8d1b 49321758 told at 05:2x; tell qa (via lead while qa >200k) the rest after they land.
-  kt1 chunk 1 was already retaken (a51a921c3e, in qa green 8e577ba15): told lead to relay re-score.
-- Dropped: sketch-arc-and-line-select-then-key-t / line-and-arc (3 tries: arc click at (20,12) misses once the line at
-  y=20 exists), sketch-tangent-line-circle, sketch-chain-dblclick-line.
+## NOW (08:5x UTC 12-13) lists/gens in /root/live2-scratch/l24
+- Lanes IDLE at 08:51. Last L4 batch c70 (gen c70/gen70.py), last L2 batch 90 (c38/genl2cn.py). Next L4: head -19
+  c48/gen48.py + seeds (ED, NUM, OK, UR, LP/CP/MI + LPA/CPA/MIA; checkbox {"checkbox":X,"set":B}); next L2: head -46
+  c38/genl2ca.py + seeds (SKT, LINE, CIR, RECT, ARC, TWOL, SP, K, W, S, T(key), ESC(), SUR). Check a name is new
+  (ls tests/ui-parity/<n>.json) before running. Analyse L2 by a python loop over rt/out/<n>.json steps[i].state.sketch.
+- Land stack QUEUED 0c2a319a (8 commits: c69, L2 89-90, c70 ...). Main had up to ab2d8b077d (L2 86) at 08:4x.
+  Re-queue only after a batch, not every 10 min (folding restarts the checks). qa not told since 05:2x: tell qa (via lead
+  while qa >200k) the landed shas once 0c2a319a lands.
+- psui done 12-13: plate-with-hole / revolve-groove retakes = same as old; 7 diag takes (rt/out/ev1212-diag-*, not landed)
+  -> psui marked both live defects (9e58fe9c63). fl47-reorder-above-input retaken (landed 7b6e555d4b; tooltip at s18).
+- Live facts 12-13 (all landed or queued): feature-edit undo step = typed TEXT differs from stored text (count 3 / '25 mm'
+  / '360 deg' / '10 mm' / '2 mm' exact -> no step; '25', '25.0 mm', '2.5 cm', '10mm', '5+5', '2' -> step; any change
+  then back -> step; OK/Escape unchanged -> no step). Told lead for psui (psui >200k). Sketch: tool key twice = off (l c a
+  g d); q with nothing selected = construction mode (Escape keeps it, q again ends it, ends with the tool; applies to
+  line chain/circle/rect/arc); q on a selection converts it AND leaves the mode on; Delete on a point/centre removes
+  nothing (no undo step); mod+a selects nothing; Escape keeps a selection, empty click / 2nd click deselect; undo with a
+  tool on removes last entity + ends the tool; undo on an empty sketch -> plane selection. Patterns: Centered 3->5 parts,
+  circular Centered 4->7; Second direction adds Distance/count 1; mirror plane click on Right left the field empty (error).
+- Re-login after a server restart: bash /root/live2-scratch/bin/relogin2.sh <2|4>.
+- Dropped: sketch-arc-and-line-select-then-key-t / line-and-arc (arc click at (20,12) misses once a line at y=20 exists),
+  sketch-tangent-line-circle, sketch-chain-dblclick-line.
 ## NEXT (state 14:2x UTC 12-12; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
 00000. lead 00:1x constraints + Boolean flows + psui retakes DONE (gens l24/sk19/gen19.py,gen19b.py, l24/bo20/gen20.py):
    B1-B3 of the sketch seeds + constraints e3753c528f + Booleans b95cae3205 LANDED. QUEUED b54f3ada: ev1212-collinear +
