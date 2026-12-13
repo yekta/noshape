@@ -7,16 +7,16 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
 ## FACE-SKETCH RECORDER ARTEFACTS: all 34 tilted face-sketch seeds retaken and landed 12-12 (uip/run.mjs SKZ fix); none left.
 
 ## NOW (14:0x UTC 12-13) lists/gens in /root/live2-scratch/l24
-- Running: L2 dg (c38/genl2dg.py, l2dg.txt: chain point alignment, chain closing), L4 c83 (c83/gen83.py: hover with a
-  picked Extrude region / other region / preselected hole rim in Chamfer / chamfer face selected). Analyse, put, commit,
-  re-queue. Done through L2 df / c82. Gens: L2 = head -46 c38/genl2ca.py + seeds (SKT LINE CIR RECT ARC CHAIN TWOL SP K W
+- Running: L2 dh (c38/genl2dh.py, l2dh.txt: chain turn inference: near-perpendicular, near-straight, parallel, acute),
+  L4 c84 (c84/gen84.py: hover on a flush pin top vs block top, in Boolean Union picked / Subtract Targets). Analyse, put, commit,
+  re-queue. Done through L2 dg / c83. Gens: L2 = head -46 c38/genl2ca.py + seeds (SKT LINE CIR RECT ARC CHAIN TWOL SP K W
   S ESC() SUR DIM DRG BOX); L4 = head -19 c48/gen48.py (ED NUM OK UR LP CP MI NEWSYM KEEPR BOOL TAB PART FIL CHA) or
   sed -n '1,/^WALL=/p' c82/gen82.py (adds GEO=geom.js parts read, SKF, HOLE/HOLE_AB r~1.76 hole, H hover, HE, RIM, WALL).
   Pixel offset click: {"sketch_point":[x,y],"dpx":[px,0]} (1 px = 0.27 mm on Top). Analysis: ~/tmp/live/an2s.py <n> (L2
   shots: tool/sel/constraints/geometry), ~/tmp/live/an4g.py <n> (L4 shots + GEO faces/edges/vertices/volume), px.py.
 - LESSON: in Extrude pick the sketch REGION first, then the New/Remove tab (picking after the tab lets live choose the
   operation: the boss merged). A region clicked inside a face's hole edge is bounded by that edge (not the sketch circle).
-- Land: stack QUEUED 5bdac4cb (9 commits); 7957bcac landed, qa told the shas 12:1x. Lead/skasm told all stroke findings.
+- Land: QUEUED f1dfb6e5 (2: L2 dg, c83); 5bdac4cb landed; 7957bcac landed, qa told the shas 12:1x. Lead/skasm told all stroke findings.
 - Dimension placement: click the line at (15,5), place at (15,12) (NOT (20,0): that is on the X axis, no dimension).
   The Dimension tool stays on after a dimension is placed. Circle: click rim (25,15), place (30,22).
 - Live facts 12-13 pm (landed/queued): sketch inference: line from a circle rim is made tangent (start moved round the
@@ -30,7 +30,8 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   intersect.', part unchanged (also with draft, under a touching tube); pin filling the hole: Union -> plain block
   6/12/8 12000, Subtract no-op, Intersect leaves NO part; half pin Union -> blind hole 8 faces 11951.17; block with a
   larger coaxial hole: Union 'no geometry change', Subtract -> tube 4/4/0 92.9. Hover: picked Chamfer edge 0 px, picked
-  hole rim in Fillet 292 px, pattern's picked part 0 px. Not doable in live UI: a04711's 0.02 rad tilted axis.
+  hole rim in Fillet 292 px, preselected rim in Chamfer 0 px, pattern's picked part 0 px. Chains: no point alignment
+  inside one chain; a 90 deg turn gets PERPENDICULAR; closing on the first point keeps the tool on. Not doable in live UI: a04711's 0.02 rad tilted axis.
 - Re-login after a server restart: bash /root/live2-scratch/bin/relogin2.sh <2|4>.
 ## NEXT (state 14:2x UTC 12-12; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
 00000. lead 00:1x constraints + Boolean flows + psui retakes DONE (gens l24/sk19/gen19.py,gen19b.py, l24/bo20/gen20.py):
