@@ -718,7 +718,7 @@ fn a_closed_composites_edge_names_its_member(cx: &mut TestAppContext) {
 }
 
 /// Live ev1212-part-rename-then-delete s14, pp467-where-shows: a renamed part's pick is owned by the name it was made
-/// with ("Boss" by "Part 2", "Bracket" by "Part 1"), its faces too.
+/// with ("Boss" by "Part 2", "Bracket" by "Part 1"), its faces too, also while its Delete part dialog previews it gone.
 #[gpui::test]
 fn a_renamed_parts_picks_name_it_as_made(cx: &mut TestAppContext) {
     let block = serde_json::json!({ "units": "mm", "features": [
@@ -738,4 +738,17 @@ fn a_renamed_parts_picks_name_it_as_made(cx: &mut TestAppContext) {
         let st = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
         assert_eq!(st["selection"]["items"][0]["owner"], "Part 1", "{}", st["selection"]);
     }
+    // Its Delete part dialog open, the preview without it (live ev1212-part-rename-then-delete s15: still "Part 2").
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.selection = vec![Reference::Body(body.clone())];
+            v.start_feature("deleteBodies", w, cx);
+        })
+    })
+    .unwrap();
+    wait_until(cx, window, |cx| view.read(cx).edit.is_some() && !view.read(cx).ui_busy() && view.read(cx).display.bodies.iter().all(|b| b.id != body));
+    view.update(cx, |v, _| v.selection = vec![Reference::Body(body.clone())]);
+    draw(cx, window);
+    let st = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+    assert_eq!(st["selection"]["items"][0]["owner"], "Part 1", "{}", st["selection"]);
 }

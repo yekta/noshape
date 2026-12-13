@@ -952,7 +952,11 @@ impl PartStudioView {
             let shown = before.into_iter().chain(std::iter::once(&*self.display)).find_map(|d| noshape_ops::studio::body_of(d, r).and_then(|b| d.body(&b)));
             // A renamed part's picks name it as it was made (live ev1212-part-rename-then-delete s14: "Boss" owned by
             // "Part 2"; pp467-where-shows: "Bracket" by "Part 1"); an import's keep the file's names.
-            let made = |b: &noshape_model::display::BodyDisplay| self.context.as_ref().and_then(|c| c.bodies.iter().find(|x| x.id == b.id)).map_or_else(|| b.name.clone(), |x| x.name.clone());
+            // A dialog's preview may lack it (live s15: Delete part's): the committed result's then.
+            let made = |b: &noshape_model::display::BodyDisplay| {
+                let committed = self.last_done.as_ref().and_then(|d| d.context.as_ref());
+                self.context.iter().chain(committed).find_map(|c| c.bodies.iter().find(|x| x.id == b.id)).map_or_else(|| b.name.clone(), |x| x.name.clone())
+            };
             match (shown, r) {
                 (Some(b), Reference::Face(n) | Reference::Edge(n) | Reference::Vertex(n)) if b.composite.is_some() => {
                     b.composite_member_name(r).map(str::to_string).or_else(|| member(n)).unwrap_or_else(|| made(b))
