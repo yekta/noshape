@@ -1,0 +1,11 @@
+{
+ "model": "c2-surf-workshop-pipe",
+ "document": "2fef3a91f55c570a794547bc",
+ "element": "f0d6716616697807d086d976",
+ "exported": "2026-12-13 live (main account), Part Studio rolled back via the features/rollback API then restored to 33; translation STEP AP242, all bodies at the rollback (sheet body 'Pipe' JGD + wires Curve 1-3)",
+ "files": {
+  "c2-surf-workshop-pipe-bsurf-bottom-live-1213.step": "rollbackIndex 19: after feature #18 'Boundary surface - Bottom' (FXe1BZoHBHBa0GC_1); sheet 'Pipe' has 6 faces (live area of the Bottom patch 617.6 mm2)",
+  "c2-surf-workshop-pipe-bsurf-before-bottom-live-1213.step": "rollbackIndex 18: after #17 'Boundary surface - Top', 5 faces; the face missing here is the Bottom patch"
+ },
+ "for": "core: compare the Bottom patch's B-spline poles with ours (627.6 mm2), TICKETS WORKSHOP-PIPE-BSURF-RELAXED"
+}
