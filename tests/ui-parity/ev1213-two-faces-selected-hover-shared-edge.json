@@ -1,0 +1,95 @@
+{
+ "name": "ev1213-two-faces-selected-hover-shared-edge",
+ "about": "block (40 x 30 x 10, Part 1, feature Extrude 1): click the top face (20,15,10), click the front face (20,0,5) (both selected); hover their shared edge (28,0,10) 0.8 s, hover empty; Escape. Live: the top face is clicked (selection 1), then the front face (selection 2: the click adds, no modifier needed); 4884 px change. Hovering their shared edge (28,0,10) changes 335 px in (1082-1208, 486-526), and moving to empty undoes exactly that. Escape changes nothing and the selection stays 2 (whether keyboard focus was on the canvas was not checked).",
+ "area": "psui",
+ "start": "block",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "top"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     0,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "two"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     28,
+     0,
+     10
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "edge-hover"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 1000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "away"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "closed"
+  }
+ ]
+}
