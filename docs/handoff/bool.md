@@ -2,20 +2,16 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-13 10:22 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-13 12:39 UTC.
 
-## RESUME HERE (12-13 10:35 UTC): stack queued; 1663 gate running on vibe2 since 10:25; NOW coaxial hole cut
-- STACK LANDING: gate PASS (rc 3, 09:51; replay 4911 +0 -0, suite 157 = main, crates ok; shells 3 vs main 2 = abf39,
-  timing only). Queued f19e627a (b77e8f86c6 599 fix + f19e627a96 Windows unify-heal) from bool-599. abf39 checked
-  alone (lead): main 25.5/25.5/24.7/26.4 s vs stack 25.0/24.0/25.5/25.7 s, same NOSHAPE_SHELL_DEBUG paths (599/heal
-  never run there), same history. AFTER IT LANDS: git push origin --delete bool-winprobe; remove worktrees
-  bool-winprobe, bool-winfix, bool-599 (+ vibe2/vibex9 ~/agents copies).
-- ONE GATE for 1663 + 2115 + tolerance retry: unit bool-gate-1663 gates 7442a45758 (bool-1663: fdf002e518 1663 ->
-  b486665f21 2115 -> 7442a45758 retry) -> /root/bool-scratch/gate-1663.out; running since 10:25 (~3.5 h; waiter b5l80qxhq ends ~11:52: RE-ARM) on
-  vibe2. Keep a background waiter armed (until-loop on "GATE DONE", 2 h limit; re-arm after expiry). Land on PASS.
-  2115: 22780.187/22 F = live. Retry: impeller split-53/54 sheet grazing (TICKETS MAC-IMPELLER-LOFT-TOPOLOGY note);
-  boolean.rs keep_tolerances, geom.cpp vertex_tolerance_growth, test tolerance_growth, gate prints "tolerance retries".
-- VOLUME SWITCH 26dff4edb9 + 1138036905 queued as 3a1d4b39 (12-13 05:xx); after it lands remove worktree bool-volume.
+## RESUME HERE (12-13 12:39 UTC): 1663 stack queued; NOW coaxial hole cut (probe mid-way)
+- LANDED: f19e627a (599 + Windows heal) as 6a861201 10:45; volume switch 3a1d4b39 (df314786c2). Worktrees bool-winprobe/
+  winfix/599/volume, branch bool-winprobe, host copies removed (winfix probe diff /root/bool-scratch/bool-winfix-probe.diff).
+- 1663 + 2115 + tolerance retry QUEUED 88ddf506 (12:28, bool-1663; lead: no re-gate). Gate PASS rc 3 (replay 4911->4910,
+  models 157 = main, shells 2 vs main 3: abf39 now = OCCT). The -1 (shfall 7c92b1d0) = the retry re-running OUR Boolean at
+  fuzzy 5e-7: ours declined there, last path read "declined" (in the app: OCCT fuzzy replaced ours). Fixed: keep_tolerances
+  only when last_boolean_path() != "rust" (Mac: case taken again, T1 tolerance_growth ok); + clippy literal in kernel_robustness.
+  AFTER IT LANDS: remove worktree bool-1663 + vibe2 ~/agents/bool-1663-gate; vibe2 ~/tmp/bool/shf (case + binary k) delete.
 - 767df955 CLOSED (box, 10:22): three stacked layers, the third not ours to derive. (1) section 1072 vs input edge
   [46,61] 4.47 um apart (TWOFIX: section split reach max(band)). (2) then non-manifold: at each corner arg 3's cylinder
   face 21 and arg 5's B-spline face 36 (NOT one surface: 0.25 mm apart elsewhere) bound the same triangle (pieces
@@ -33,13 +29,23 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-13 10:22 UT
   inside the STEP's 5e-6 uncertainty) is Parasolid's tolerant merge; OCCT's fuzzy 5e-6 (+68 mm3) and unify linear tolerance
   (no change) don't give it (TICKETS row). Probe: /root/bool-scratch/bin/usdtol.cpp (link: g++ 15, --start-group libTK*.a);
   bool-mt brep_replay.rs SHOW_OCCT prints OCCT's unified counts; cases vibe2 ~/tmp/bool/gam/{one,fz}.
-- NOW (lead 12-13 10:3x): BOOL-COAXIAL-HOLE-CUT (TICKETS row: a04711 Extrude 4, case 11c64c77735c621c; OCCT leaves
-  Part 3 whole + non-manifold 11/24/14; live 9/22/15, 213.951 mm3, valid). Bar: live's 9/22/15 + a valid solid, gate
-  unchanged elsewhere, ONE gate cycle. Ours declines "a non-manifold result" (tool face 2 pieces, rim arcs used once;
-  the rim lies on the tool 0-0.32 um, band 0.2 um, over part of its length). Start: record the case (or find it in the
-  corpora: grep 11c64c77735c621c on vibe2 ~/agents/bool-corpora), NMPROBE/NMPIECE probes as for 767d
-  (/root/bool-scratch/bool-mt-probe-767d-lens.diff). Kept: skasm's fuzzy-retry patch /root/bool-scratch/skasm-e4-retry.patch
-  (closer, not live's), section-end fix /root/bool-scratch/tanv-fixA-B-boolean.rs.
+- NOW (lead 12-13): BOOL-COAXIAL-HOLE-CUT (a04711 Extrude 4; live Part 3 9/22/15, 213.951 mm3). Bar: live's counts +
+  valid, gate unchanged elsewhere, ONE gate cycle. Re-recorded 12:2x as case 420243e7f5e157f5 (1 tool, 11 faces): vibe2
+  ~/tmp/bool/coax/one (+ rec/ = all asm-isaac-ball Booleans, ops binary coax/ops: delete when done), ymini
+  ~/noshape-host/bool-keep/coax/one. OCCT by platform: Mac 10/22/14 213.948, vibe2 11/25/15 (lead: a win = same on every OS).
+  GEOMETRY: tool = 25 mm prism along ~the tube axis (1.17 deg apart, axes cross at the end face centre). Tool plane
+  face 7 (arg1 f3) is tangent to the tube's r5 outer cylinder (face 0) at the end face (face 2): the cylinder pokes
+  through it <= 7.8 um over 6 mm (ellipse section 7x0, sides ~parallel); at the end face plane 7 cuts the rim only
+  0.03 um deep over 33.6 um. Tool edge 10 (faces 7/5) meets the rim there too: 4 surfaces within 3.5 um of one point.
+  STEP 1 (bool-mt probe, NOSHAPE_ARCMID + NOSHAPE_ARCMID_POINTS; diff /root/bool-scratch/bool-mt-probe-coax-arcmid.diff,
+  script /root/bool-scratch/probe-coax.sh): arc_mid_on_plane / arc_mid_in_face (edges_in_pair): a rim arc crossing a
+  plane twice within tolerance between -> in-face piece between the crossings, open ends resolved in in_face_from to
+  a face-edge vertex within 10 bands (v23, 1.38 um). Fixes "a face lost" (2x7 section was dropped in band; ellipse end
+  v27 was 35 um from edge 10). STEP 2 (open): now "a non-manifold result": face 7 gives ONE piece (17, the outer
+  region, dropped) whose loop runs 8>37, 64, 52, 3 (the rim arc), 23>9: the strip (edge 10 37..23 + 64/52/3) is not
+  emitted as its own region. Check regions() on face 7 (LOSTPROBE-style dump of all regions incl. beyond/in_bound),
+  then keep/flip of the strip. Log ymini ~/noshape-host/bool-keep/coax/probe-arcmid-nm.log (NMPIECE lines).
+  If not taken by ~15:00: close as Parasolid tolerant-tangency (write down why), TANGENT-SECTION-MARCH next.
 - THEN (lead): TANGENT-SECTION-MARCH P2 (impeller Flansch+Gehaeuse): can our Boolean take that section where OCCT's march
   fails; same box. If no rule of ours yields live's, write down why (as fan-blade/gamma).
 - Recording a doc's Booleans: copy the gate's ops test binary (vibe2 ~/agents/<wt>-gate/target/release/deps/all-* that
