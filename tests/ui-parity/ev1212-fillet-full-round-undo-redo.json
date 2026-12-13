@@ -1,12 +1,15 @@
 {
  "name": "ev1212-fillet-full-round-undo-redo",
- "about": "Setup (account-sticky Fillet values reset; live remembers a size per mode): Fillet, Edge tab, Measurement Radius, Control Distance (circular), the top front edge (20,0,10), Radius 5; Control Conic, Radius 5; Control Distance; Measurement Width, Width 5; Measurement Radius; \u2713, undo. Then: Fillet, Full round tab, First side face the front face (20,0,5), Second side face the back face (20,30,5), Faces to round the top (20,15,10), \u2713; undo, redo. Live (retake 12-12, setup now resets the Radius, Conic and Width sizes): the Full round tab shows only Tangent propagation until the faces are picked; with First side face, Second side face and Faces to round (1 each) the dialog stays in error and \u2713 commits Fillet 1 as an error row. Undo removes it, redo brings the error row back (pixel-identical).",
+ "about": "Setup (account-sticky Fillet values reset; live remembers a size per mode): Fillet, Edge tab, Measurement Radius, Control Distance (circular), the top front edge (20,0,10), Radius 5; Control Conic, Radius 5; Control Distance; Measurement Width, Width 5; Measurement Radius; \u2713, undo. Then: Fillet, Full round tab, First side face the front face (20,0,5), Second side face the back face (20,30,5), Faces to round the top (20,15,10), \u2713; undo, redo. Live (retake 12-12, setup now resets the Radius, Conic and Width sizes): the Full round tab shows only Tangent propagation until the faces are picked; with First side face, Second side face and Faces to round (1 each) the dialog stays in error and \u2713 commits Fillet 1 as an error row. Undo removes it, redo brings the error row back (pixel-identical). (The recording account remembered Radius 3 mm for Distance: live's step 10.)",
  "area": "psui",
  "start": "block",
  "remembered": {
   "fillet": {
    "": {
     "crossSection": "CONIC"
+   },
+   "length:Millimeter": {
+    "radius": "3 mm"
    }
   }
  },
