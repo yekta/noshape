@@ -542,7 +542,7 @@ mod tests {
         params.set("sketch", ParamValue::Sketch(std::sync::Arc::new(data)));
         params.set("instances", ParamValue::Array(vec![item]));
         let id = FeatureId::new_random();
-        ps.features.push(crate::partstudio::Feature { id, type_id: "newSketch".into(), name: "Sketch 1".into(), suppressed: false, params, folder: None, custom_name: false, hidden: false, suppression_expr: None, sub_features: Vec::new() });
+        ps.features.push(crate::partstudio::Feature { id, type_id: "newSketch".into(), name: "Sketch 1".into(), suppressed: false, params, folder: None, custom_name: false, hidden: false, suppression_expr: None, sub_features: Vec::new(), first_name: None });
         rename(&mut ps, a, "width").unwrap();
         let f = ps.feature(id).unwrap();
         let Some(ParamValue::Sketch(d)) = f.params.get("sketch") else { panic!("sketch") };

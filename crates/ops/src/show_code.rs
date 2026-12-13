@@ -531,7 +531,7 @@ mod tests {
         let mut ps = PartStudio::default();
         let mut params = ParamValues::default();
         params.set("radius", ParamValue::Expr(noshape_units::ExprValue::new("3 mm")));
-        ps.features.push(Feature { id: FeatureId(7), type_id: "fillet".into(), name: "Fillet 1".into(), suppressed: false, params, folder: None, custom_name: false, hidden: false, suppression_expr: None, sub_features: Vec::new() });
+        ps.features.push(Feature { id: FeatureId(7), type_id: "fillet".into(), name: "Fillet 1".into(), suppressed: false, params, folder: None, custom_name: false, hidden: false, suppression_expr: None, sub_features: Vec::new(), first_name: None });
         let code = part_studio_code(&ps, &UnitPrefs::default());
         let v = noshape_featurescript::STD_VERSION;
         assert!(code.starts_with(&format!("FeatureScript {v};\nimport(path : \"onshape/std/geometry.fs\", version : \"{v}.0\");\n\nannotation {{ \"Default Units\" : [")), "{code}");

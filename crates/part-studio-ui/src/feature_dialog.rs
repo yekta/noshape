@@ -458,8 +458,8 @@ impl FeatureDialog {
         let sub = cx.subscribe_in(&st, window, |this: &mut Self, st, ev: &InputEvent, window, cx| {
             if matches!(ev, InputEvent::PressEnter { .. } | InputEvent::Blur) {
                 let v = st.read(cx).value().trim().to_string();
-                if !v.is_empty() {
-                    this.feature.name = v;
+                if !v.is_empty() && v != this.feature.name {
+                    this.feature.rename(&v);
                 }
                 // Enter leaves the keyboard with the dialog (its keys and the sketch's still work).
                 if matches!(ev, InputEvent::PressEnter { .. }) {
@@ -5973,7 +5973,7 @@ mod angle_text_tests {
         params.set("name", ParamValue::Text("wall_thickness".into()));
         params.set("variableType", ParamValue::Enum("ANGLE".into()));
         params.set("angleValue", ParamValue::Expr(noshape_units::ExprValue::new("30 deg")));
-        let f = Feature { id: FeatureId(1), type_id: "assignVariable".into(), name: "Variable 1".into(), suppressed: false, params, folder: None, custom_name: false, hidden: false, suppression_expr: None, sub_features: Vec::new() };
+        let f = Feature { id: FeatureId(1), type_id: "assignVariable".into(), name: "Variable 1".into(), suppressed: false, params, folder: None, custom_name: false, hidden: false, suppression_expr: None, sub_features: Vec::new(), first_name: None };
         let units = super::UnitPrefs::default();
         let name = noshape_model::interaction::display_name_computed(&f, &|k| super::shown_length(&f, k, &units, &Default::default()));
         assert_eq!(name, "#wall_thickness = 30 deg");

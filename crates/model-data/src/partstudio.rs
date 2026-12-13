@@ -37,6 +37,26 @@ pub struct Feature {
     /// `Reference::MateConnector { feature: sub.id, .. }`, gone after it (not in the feature or parts lists).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub sub_features: Vec<Feature>,
+    /// The name it had before its first rename ([`Feature::rename`]); live's selection names a renamed feature's
+    /// row and entities by it (ev1212-fl-rename-sketch-then-delete-it s11: "Sketch 3" for a sketch renamed "Profile").
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub first_name: Option<String>,
+}
+
+impl Feature {
+    /// Renamed by the user: the default name it had is kept as [`Feature::first_name`].
+    pub fn rename(&mut self, name: &str) {
+        if !self.custom_name && self.first_name.is_none() && !self.name.is_empty() {
+            self.first_name = Some(std::mem::take(&mut self.name));
+        }
+        self.name = name.to_string();
+        self.custom_name = true;
+    }
+
+    /// The name live's selection gives it as an owner: the one it had before a rename.
+    pub fn owner_name(&self) -> &str {
+        self.first_name.as_deref().filter(|_| self.custom_name).unwrap_or(&self.name)
+    }
 }
 
 /// A mate connector's origin as its feature stores it: Onshape's `originQuery`, `entityInferenceType` and
@@ -117,6 +137,7 @@ impl Feature {
             hidden: false,
             suppression_expr: None,
             sub_features: Vec::new(),
+            first_name: None,
         })
     }
 
@@ -137,6 +158,7 @@ impl Feature {
             hidden: false,
             suppression_expr: None,
             sub_features: Vec::new(),
+            first_name: None,
         })
     }
 
@@ -779,6 +801,7 @@ impl PartStudio {
             hidden: false,
             suppression_expr: None,
             sub_features: Vec::new(),
+            first_name: None,
         })
     }
 

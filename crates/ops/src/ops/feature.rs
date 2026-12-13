@@ -775,8 +775,9 @@ fn add(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     }
     if let Some(n) = a.opt_str("name")? {
         // The default name given is no custom one (a paste names the copy as a new feature).
-        feature.custom_name = n.trim() != feature.name;
-        feature.name = n.trim().to_string();
+        if n.trim() != feature.name {
+            feature.rename(n.trim());
+        }
     }
     let ps = doc::studio(od.doc(), tab)?;
     let index = match a.opt_u64("index")? {
@@ -910,8 +911,7 @@ fn edit(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         click_button(od, tab, &mut feature, index, button, &old, false)?;
     }
     if let Some(n) = a.opt_str("name")? {
-        feature.name = n.trim().to_string();
-        feature.custom_name = true;
+        feature.rename(n.trim());
     }
     let name = feature.name.clone();
     edit_studio(od, tab, &studio::edit_description(&name), |ps| {

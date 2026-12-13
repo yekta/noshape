@@ -717,6 +717,41 @@ fn a_closed_composites_edge_names_its_member(cx: &mut TestAppContext) {
     assert!(item["kind"] == "EDGE" && item["owner"].as_str().is_some_and(|o| o == "Part 1" || o == "Part 2"), "{item}");
 }
 
+/// Live ev1212-fl-rename-sketch-then-delete-it s11-12: a renamed sketch's row and its regions are owned by the name it
+/// had ("Profile" by "Sketch 1"); renamed back to nothing it has its default name again.
+#[gpui::test]
+fn a_renamed_features_row_names_it_as_made(cx: &mut TestAppContext) {
+    let block = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] }
+    ] });
+    let (window, view) = part_studio_from(cx, "renamed-feature-owner", Some(block));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let (doc, tab) = cx.update(|cx| (view.read(cx).doc.clone(), view.read(cx).tab));
+    let sketch = cx.update(|cx| view.read(cx).studio(cx).unwrap().features[0].id);
+    let owner = |cx: &mut TestAppContext| {
+        draw(cx, window);
+        let st = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+        st["selection"]["items"][0]["owner"].as_str().unwrap_or_default().to_string()
+    };
+    for (name, want) in [("Profile", "Sketch 1"), ("Outline", "Sketch 1"), ("", "Sketch 1")] {
+        doc.update(cx, |d, cx| d.edit_studio(tab, &noshape_ops::studio::rename_description(name), cx, |ps| noshape_ops::studio::rename_feature(ps, sketch, name)));
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        view.update(cx, |v, _| {
+            v.selection.clear();
+            v.selected_features = vec![sketch];
+        });
+        assert_eq!(owner(cx), want, "{name}: its row");
+        let region = cx.update(|cx| view.read(cx).display.sketches.iter().find(|s| s.feature == sketch).and_then(|s| s.regions.first()).map(|r| Reference::SketchRegion { sketch, key: r.key.clone() }));
+        if let Some(region) = region {
+            view.update(cx, |v, _| {
+                v.selected_features.clear();
+                v.selection = vec![region];
+            });
+            assert_eq!(owner(cx), want, "{name}: its region");
+        }
+    }
+}
+
 /// Live ev1212-part-rename-then-delete s14, pp467-where-shows: a renamed part's pick is owned by the name it was made
 /// with ("Boss" by "Part 2", "Bracket" by "Part 1"), its faces too, also while its Delete part dialog previews it gone.
 #[gpui::test]

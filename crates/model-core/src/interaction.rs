@@ -1209,7 +1209,7 @@ mod tests {
     use noshape_units::{Dim, EmptyScope, UnitPrefs};
 
     fn feat(id: u64, ty: &str, name: &str, params: ParamValues) -> Feature {
-        Feature { id: FeatureId(id), type_id: ty.into(), name: name.into(), suppressed: false, params, folder: None, custom_name: false, hidden: false, suppression_expr: None, sub_features: Vec::new() }
+        Feature { id: FeatureId(id), type_id: ty.into(), name: name.into(), suppressed: false, params, folder: None, custom_name: false, hidden: false, suppression_expr: None, sub_features: Vec::new(), first_name: None }
     }
 
     fn studio() -> PartStudio {

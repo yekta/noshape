@@ -184,8 +184,7 @@ pub fn rename_feature(ps: &mut PartStudio, id: FeatureId, name: &str) {
         return;
     }
     if let Some(f) = ps.feature_mut(id) {
-        f.name = name.to_string();
-        f.custom_name = true;
+        f.rename(name);
     }
 }
 

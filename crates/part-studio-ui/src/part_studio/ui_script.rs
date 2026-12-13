@@ -154,7 +154,8 @@ impl PartStudioView {
             .or_else(|| self.ui_select_other_state(cx))
             .or_else(|| self.ui_mini_toolbar_state())
             .or_else(crate::ui_script::open_list);
-        let feature_name = |id: FeatureId| self.studio(cx).and_then(|s| s.features.iter().find(|f| f.id == id).map(|f| f.name.clone())).unwrap_or_default();
+        // A renamed feature by the name it had (live ev1212-fl-rename-sketch-then-delete-it s11: "Sketch 3", renamed "Profile").
+        let feature_name = |id: FeatureId| self.studio(cx).and_then(|s| s.features.iter().find(|f| f.id == id).map(|f| f.owner_name().to_string())).unwrap_or_default();
         // In a sketch the selection is its own, with what the Dimension tool picked (drawn selected); in a feature
         // dialog what its active field picked (live). The Sketch dialog's plane field clicked, its plane (live
         // sh419-edit-plane-front s4: PLANE Top until a pick).
@@ -934,7 +935,7 @@ impl PartStudioView {
     }
 
     fn selection_kind_owner(&self, r: &Reference, cx: &App) -> (&'static str, String) {
-        let feature_name = |id: FeatureId| self.studio(cx).and_then(|s| s.feature(id).map(|f| f.name.clone())).or_else(|| self.ui.feature_names.get(&id).cloned()).unwrap_or_default();
+        let feature_name = |id: FeatureId| self.studio(cx).and_then(|s| s.feature(id).map(|f| f.owner_name().to_string())).or_else(|| self.ui.feature_names.get(&id).cloned()).unwrap_or_default();
         // A dialog picks from the model before the edited feature: its part owns the pick, also when the preview
         // consumed it or named a piece after it (a Split's pieces after the tool face: live split-part-front-face-ok).
         let body = |r: &Reference| {
