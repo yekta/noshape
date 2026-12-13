@@ -1,0 +1,128 @@
+{
+ "name": "ev1213-fillet-hover-edge-chip-and-picked-edge",
+ "about": "block: Fillet, pick the front top edge (20,0,10); pointer away; hover its chip in Entities to fillet; hover the picked edge in the view; Escape. Live: Fillet with the front top edge picked (Entities to fillet: 'Edge of Extrude 1', selection 1). Hovering its chip changes 2991 px in the view (bbox x 445-1209, y 157-526) vs pointer away; pointer away 0 px; hovering the picked edge itself in the view changes only 221 px (a 24x22 px spot at x 1145-1169, y 505-527). Escape closes, selection 0.",
+ "area": "psui",
+ "start": "block",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fillet"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 1000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "picked"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "chip": 0,
+    "field": "Entities to fillet"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "hv-chip"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 1000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "away2"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "hv-edge"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "closed"
+  }
+ ]
+}
