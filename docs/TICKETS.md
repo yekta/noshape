@@ -47,7 +47,10 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   (16/54); ev1211-slot-length-dim-undo-redo s1 .dialog.fields[0].state live "error" / ours "ok" (72/73).
   skasm 12-12 09:15, replayed on main (step 1's field state is the old recording's artefact): fillet-radius-edit 52/52,
   use-face-locate-hole 77/77, slot-dims 51/51, polygon-dims 54/54, slot-length-dim matches; offset-side-dim-edit fixed by
-  b5850df3f2. Open: trim-held-drag (live2 PERP-SECOND-TOPVIEW asked: top view keeps the second PERPENDICULAR, iso te150d not).
+  b5850df3f2. qa 12-13 04:2x offset-side-dim-edit STILL FAILS on green ae11d5488 (063a602d43 in; suites/uipv-offdim, 28/39, was 17/39):
+  the double-click now opens the offset's value; typing -8 moves the offset line to y 33.03 in live (through to the other side of
+  the top edge at 25.03, which stays), ours keeps the offset at 20.03 and moves the rectangle's top edge to 12.03 (s22-34).
+  Open: trim-held-drag (live2 PERP-SECOND-TOPVIEW asked: top view keeps the second PERPENDICULAR, iso te150d not).
 
 ## core 12-12 06:14: live2's everyday Part Studio seeds part b (6 takes, uipv-ev1211b): Linear pattern of a boss overlapping its seed; owner core (psui 12-12: evaluator)
 - [ ] P2 **EV1211-PS-B (core)** STILL FAILS 12-12 22:2x on green f08f16d0 (core f1631e70, uipv-patovl2): circular-pattern-feature-boss-reapply-ok now matches, but the linear take fails again at s10-s11 (live error / ours ok, 26/28): the 05e1e7a3 rerun had it the other way round, so neither fix yet covers both takes. ev1211-linear-pattern-feature-undo-redo s10 .dialog.titleState live "error" / ours "ok" (26/28),
