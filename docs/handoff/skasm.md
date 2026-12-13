@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-13 08:52 UTC. Read docs/DECISIONS.md
+Updated 2026-12-13 10:50 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -8,7 +8,37 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
-- 12-13 08:52 RESUME HERE (newest; the blocks below hold where this doesn't say).
+- 12-13 10:50 RESUME HERE (newest; the blocks below hold where this doesn't say).
+  - df2986d6 (offset copy distance + circle rim no centre snap) FAILED land tests 09:31: psui's
+    a_circle_from_a_face_rims_centre_is_drawn counted the used rim circle too (ours = live: drawn circle + CONCENTRIC to
+    the used rim). Fixed the test to count `!e.external`. UNCOMMITTED in skasm-mac on top of df2986d699, to land as ONE
+    stack from skasm-mac (land.sh folds the failed job): that test fix + the live2 sketch-key fixes below.
+  - Live2 sketch-key fixes (uncommitted, same tree): scene `construction_shown` (q on nothing/points: shown only while
+    the selection is empty or q's own; q turning a selection off stays off while it stays, undo too), `toggle_construction`
+    records construction_picked in every branch, `tool_up` ends q's empty-selection mode on a pick (Select tool);
+    psui feature_dialog `focus_emptied_plane` returns true when a redo refills the plane (field inactive) and
+    draft_undo then focuses the studio (the plane tab stop's focus re-activated the field in render). Tests: new
+    crates/part-studio-ui/src/part_studio/sketch_keys_feel_tests.rs (10 tests, mod sketch_keys in sketch_ui_tests.rs),
+    scene a_lines_end_above_a_woken_construction_end_is_vertical_to_it (passes). mt113 (full scene+psui+clippy) ran
+    BEFORE the tool_up change: rerun psui lib + scene + clippy, then commit + land.sh.
+  - Replays rp60 (vibex9, 18 live2 ev1212-sketch-* scenarios; scenario files copied by hand into vibex9's src, not yet
+    on main for b80842d991/e4876bf2a0/ce7644e726 = live2-cov branch): 16/18. Left: construction-mode-then-click-line s23
+    (fixed by the tool_up change, re-replay), construction-mode-two-lines-l-again s19 (live adds VERTICAL from the 2nd
+    line's end to the construction line's woken end; ours woken [2] but inference "Horizontal" only; the scene unit test
+    makes the VERTICAL, so app-path difference: trace snap_to_hover/ctx.woken_at at that click).
+  - Lead's "c again after a circle keeps the tool" was wrong: live has tool null (turns it off); ours matches live.
+  - Runner A/B (rp58a vs rp58b, 37 seeds): identical 29/37, 2129/2428; used22-equal-to-used still fails: runner change
+    DROPPED (no decision needed). camera_still + runner WIP saved in ~/tmp/skasm/all-1013.patch (full diff incl. other
+    work) / wake-runner.patch + sm-wake.patch + wake-behaviors.patch; not in the tree.
+  - NEW live2 findings (lead 10:4x, L2 92-97, live2 handoff 8031e18003), check ours (replay their scenarios):
+    (1) c right after a circle: tool off, circle kept (matches). (2) undo with any tool on or a shape half-placed removes
+    the last finished shape and ends the tool (rect/arc match). (3) Backspace/Delete with a drawing tool on removes
+    nothing, the tool stays. (4) Enter after a line's first click keeps it pending; the next click completes it.
+    (5) sketch dimension double-click edits follow the typed-TEXT undo rule: '30 mm' stored, '30' or '30 mm' no step;
+    '3 cm', '15+15', '30.0' one step each; same for a circle's diameter. (6) Shift-click toggles an entity in the
+    selection; Control-click does nothing. (7) a line started on another line's middle: MIDPOINT + PERPENDICULAR; on an
+    endpoint or circle centre: COINCIDENT; an arc on both ends of a line: two COINCIDENTs.
+- 12-13 08:52 RESUME HERE (older).
   - Hosts (lead 04:45+): builds/crate tests rb-hosts default (ymini2, no override); app builds for replays on vibex9
     (rb.sh NOSHAPE_RB_HOST=vibex9); replays on vibex9 ~/bin/slot, or vibe2's slot when vibex9's queue is >=2 (DECISIONS
     a30e443a71): scp -q -3 the binary to vibe2:agents/skasm-mac/target/debug/noshape, scripts ~/tmp/skasm/rpNN.sh there
