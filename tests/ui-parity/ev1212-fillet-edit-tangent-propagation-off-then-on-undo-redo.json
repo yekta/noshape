@@ -3,6 +3,13 @@
  "about": "block: Fillet the front top edge (20,0,10), Radius 2, \u2713; double-click Fillet 1, Tangent propagation unticked then ticked (dialog after each), \u2713 (a step?); undo, redo. Live: unticking Tangent propagation enables undo in the dialog; ticked again and \u2713, the first undo keeps Fillet 1 (the edit is an undo step), redo restores it.",
  "area": "psui",
  "start": "block",
+ "remembered": {
+  "fillet": {
+   "length:Millimeter": {
+    "radius": "2 mm"
+   }
+  }
+ },
  "steps": [
   {
    "do": "click",

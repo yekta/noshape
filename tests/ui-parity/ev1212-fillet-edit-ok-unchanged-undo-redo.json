@@ -3,6 +3,13 @@
  "about": "block: Fillet the front top edge (20,0,10), Radius 2, \u2713; double-click Fillet 1, \u2713 with nothing changed (a step?); undo, redo. Live: the edit opens with Radius 2 mm, Tangent propagation and Allow edge overflow ticked; \u2713 unchanged adds no undo step: the first undo removes Fillet 1 itself, redo brings it back.",
  "area": "psui",
  "start": "block",
+ "remembered": {
+  "fillet": {
+   "length:Millimeter": {
+    "radius": "2 mm"
+   }
+  }
+ },
  "steps": [
   {
    "do": "click",
