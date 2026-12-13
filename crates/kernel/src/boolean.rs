@@ -290,6 +290,9 @@ fn boolean_once(op: BooleanOp, objects: &[Shape], tools: &[Shape], opts: &Boolea
         Some(dir) => crate::bool_corpus::record(&dir, op, objects, tools, opts, run),
         None => run(),
     }?;
+    // (OCCT's result only: ours is judged against OCCT's by the gate, and a retry of ours that declines would replace
+    // it with OCCT's fuzzy one.)
+    let res = if crate::last_boolean_path() == "rust" { res } else { keep_tolerances(res, objects, tools, opts, |o| ck(ffi::op_boolean(code, &a, &t, &o.ffi())).map(OpResult::from_ffi)) };
     // A cut OCCT got wrong, leaving a solid of no volume or a copy of a tool (c2-impeller-loft's Fillet 47: its cutters'
     // torus grazing the floor of a 2 mm wide boss, the part left with tool-shaped voids and the tools beside it):
     // again with a fuzzy tolerance, up to 50 um and only here, the first right result kept.
@@ -324,6 +327,28 @@ fn boolean_once(op: BooleanOp, objects: &[Shape], tools: &[Shape], opts: &Boolea
         }
     }
     Ok(res)
+}
+
+/// A Boolean or split without a fuzzy tolerance whose result grew a vertex's tolerance past 100x its own in the inputs:
+/// once more at a fuzzy 0.5 um, kept when valid and grown no more. (c2-impeller-loft's split-54 on the Mac: a sheet
+/// grazing an edge, 1.93e-7 off it for 0.21 mm against 2e-7 of tolerance; the crossing at the far end merged into the
+/// vertex at the near one, 1e-7 to 2.1e-4, where Linux's order of the same input kept it apart.) Each retry is a line
+/// on stderr with NOSHAPE_TOLERANCE_RETRY_LOG set (the gate counts them).
+fn keep_tolerances(res: OpResult, objects: &[Shape], tools: &[Shape], opts: &BooleanOptions, again: impl FnOnce(&BooleanOptions) -> Result<OpResult>) -> OpResult {
+    if opts.fuzzy != 0.0 {
+        return res;
+    }
+    let inputs = vec_to_list(&[objects, tools].concat());
+    let growth = |r: &OpResult| ffi::vertex_tolerance_growth(r.shape.raw(), &inputs).unwrap_or(1.0);
+    let grew = growth(&res);
+    if grew <= 100.0 {
+        return res;
+    }
+    let retry = again(&BooleanOptions { fuzzy: 5e-7, ..*opts }).ok().filter(|r| r.shape.is_valid() && growth(r) <= 100.0);
+    if std::env::var_os("NOSHAPE_TOLERANCE_RETRY_LOG").is_some() {
+        eprintln!("tolerance retry: a vertex grown {grew:.0}x, {}", if retry.is_some() { "kept" } else { "dropped" });
+    }
+    retry.unwrap_or(res)
 }
 
 /// Whether a cut's result has more solids than its objects and one of them is nothing (a sliver of no volume) or a
@@ -553,7 +578,8 @@ pub fn split(objects: &[Shape], tools: &[Shape], opts: &BooleanOptions) -> Resul
     let a = vec_to_list(objects);
     let t = vec_to_list(tools);
     occt_bop_settings();
-    Ok(OpResult::from_ffi(ck(ffi::op_split(&a, &t, &opts.ffi()))?))
+    let res = OpResult::from_ffi(ck(ffi::op_split(&a, &t, &opts.ffi()))?);
+    Ok(keep_tolerances(res, objects, tools, opts, |o| ck(ffi::op_split(&a, &t, &o.ffi())).map(OpResult::from_ffi)))
 }
 
 /// Split a shape by an (unbounded) plane. History args: 0 = shape, 1 = the

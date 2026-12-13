@@ -927,6 +927,7 @@ double                   props_area_estimate(const OcShape& s);
 double                   volume_change(const OcShape& a, const OcShape& b);
 double                   volume_change_estimate(const OcShape& a, const OcShape& b);
 double                   max_edge_tolerance(const OcShape& s);
+double                   vertex_tolerance_growth(const OcShape& out, const OcShapeList& inputs);
 PropsF                   props_surface(const OcShape& s);
 double                   area_fast(const OcShape& s);
 PropsF                   props_linear(const OcShape& s);

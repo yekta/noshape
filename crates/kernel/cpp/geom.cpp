@@ -1693,6 +1693,44 @@ double max_edge_tolerance(const OcShape& s)
   return tol;
 }
 
+// How far a Boolean or split grew its result's vertex tolerances: the largest ratio of a result vertex's tolerance to
+// its own in the inputs (an input vertex it covers), or to the inputs' largest where it covers none. 1 or less: none
+// grew. (Only vertices above 100x the inputs' smallest are looked at, so the common result costs one pass.)
+double vertex_tolerance_growth(const OcShape& out, const OcShapeList& inputs)
+{
+  require_non_null(out.shape, "shape");
+  std::vector<std::pair<gp_Pnt, double>> in;
+  double lo = std::numeric_limits<double>::max(), hi = 0.0;
+  for (const TopoDS_Shape& s : inputs.items)
+    for (TopExp_Explorer e(s, TopAbs_VERTEX); e.More(); e.Next())
+    {
+      const TopoDS_Vertex& v = TopoDS::Vertex(e.Current());
+      const double tol = BRep_Tool::Tolerance(v);
+      in.emplace_back(BRep_Tool::Pnt(v), tol);
+      lo = std::min(lo, tol);
+      hi = std::max(hi, tol);
+    }
+  if (in.empty())
+    return 1.0;
+  double growth = 1.0;
+  TopTools_IndexedMapOfShape vs;
+  TopExp::MapShapes(out.shape, TopAbs_VERTEX, vs);
+  for (int i = 1; i <= vs.Extent(); ++i)
+  {
+    const TopoDS_Vertex& v = TopoDS::Vertex(vs(i));
+    const double tol = BRep_Tool::Tolerance(v);
+    if (tol <= 100.0 * lo)
+      continue;
+    const gp_Pnt p = BRep_Tool::Pnt(v);
+    double own = 0.0;
+    for (const auto& [q, t] : in)
+      if (p.Distance(q) <= t)
+        own = std::max(own, t);
+    growth = std::max(growth, tol / (own > 0.0 ? own : hi));
+  }
+  return growth;
+}
+
 // A solid's centre by OCCT's plain Gauss integration: within a hair of the exact one, milliseconds where the exact
 // integral takes a second on a free-form face (c2-parting-line-draft-parting-line's Split 3: 0.9 s); for placing a
 // piece (its side of a tool, its order), not for its mass properties.

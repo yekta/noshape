@@ -31,3 +31,4 @@ mod seam;
 mod shell;
 mod surfacing;
 mod thread;
+mod tolerance_growth;

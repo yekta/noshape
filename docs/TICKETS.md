@@ -62,6 +62,13 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   give a valid solid (or fail), then both agree. Repeatable 3/3 on each; probe qa-scratch/bin/macprobe.py, compat/mac/227d9cb68.txt.
 - [ ] P3 **MAC-IMPELLER-LOFT-TOPOLOGY (core)** corpus c2-impeller-loft Part 1: Linux 112 faces / 254 edges / 134 vertices, macOS 112 / 253 /
   133 (one edge and one vertex fewer), volume equal (115917.94). Same in the shipped v0.4.97 macOS CLI.
+  bool 12-13 06:52, why the split is that sensitive (core keeps the ordering cause): split-53 (Linux) / split-54 (Mac) is a 5 mm
+  piece cut by a sheet that grazes one of its edges, touching it at a vertex and crossing it 0.21 mm on, 1.93e-7 off it between
+  them against 2e-7 of tolerance (3.4 % margin, the same geometry in both dumps). Linux's edge order keeps the crossing as a
+  vertex (15 edges); the Mac's merges it into the vertex, whose tolerance grows 1e-7 to 2.1e-4 (14 edges). Our Boolean and OCCT's
+  alike; fuzzy >= 5e-7 gives 15 on all four dumps. Lead ruling 12-13: a fuzzy-0 Boolean or split whose result grows a vertex's
+  tolerance > 100x its own in the inputs is retried once at 5e-7, kept if valid and grown no more (boolean.rs keep_tolerances,
+  test tolerance_growth; the gate prints "tolerance retries").
 
 ## skasm 12-12 15:0x: a sketch Text right-clicked counts as 2 entities in live's Delete row (uipv-ev1211g2); owner skasm (psui 15:1x: duplicate)
 - [ ] P3 **EV1211-TEXT-DELETE-COUNT (skasm)** (= skasm's open TEXT-DELETE-COUNT, docs/handoff/skasm.md: probes

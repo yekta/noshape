@@ -582,6 +582,7 @@ pub(crate) mod ffi {
         fn volume_change(a: &OcShape, b: &OcShape) -> Result<f64>;
         fn volume_change_estimate(a: &OcShape, b: &OcShape) -> Result<f64>;
         fn max_edge_tolerance(s: &OcShape) -> Result<f64>;
+        fn vertex_tolerance_growth(out: &OcShape, inputs: &OcShapeList) -> Result<f64>;
         fn props_surface(s: &OcShape) -> Result<PropsF>;
         fn area_fast(s: &OcShape) -> Result<f64>;
         fn props_linear(s: &OcShape) -> Result<PropsF>;

@@ -324,7 +324,9 @@ def run_task(t, out, threads):
     tmp = os.path.join(out, t["role"], "tmp", f"{t['kind']}-{t['id']}")
     os.makedirs(os.path.dirname(log), exist_ok=True)
     os.makedirs(tmp, exist_ok=True)
-    env = dict(os.environ, RAYON_NUM_THREADS=str(threads), TMPDIR=tmp, **t["env"])
+    # (NOSHAPE_TOLERANCE_RETRY_LOG: each Boolean's or split's retry for a grown vertex tolerance a line, counted at
+    # the verdict.)
+    env = dict(os.environ, RAYON_NUM_THREADS=str(threads), TMPDIR=tmp, NOSHAPE_TOLERANCE_RETRY_LOG="1", **t["env"])
     # (On a smaller host (vibe5: 29 GB) a share of it; never more than 10 minutes' wait.)
     need = min({"solo": 36, "heavy": 16}.get(t.get("heavy") or "", 4), 0.3 * total_gb())
     waited = time.time()
@@ -727,6 +729,12 @@ def main():
                 why.append(f"{len(worse)} shells differ from OCCT's alone that didn't on main: {' '.join(worse)}")
             if (worse or count == 0) and verdict != "FAIL":
                 verdict = "FAIL"
+        for role in sorted(os.listdir(a.out)) if os.path.isdir(a.out) else []:
+            logs = os.path.join(a.out, role, "logs")
+            if role == "speed" or not os.path.isdir(logs):
+                continue
+            got = [l for f in sorted(os.listdir(logs)) for l in read_lines(os.path.join(logs, f)) if l.startswith("tolerance retry: ")]
+            info.append(f"tolerance retries: {role} {len(got)} ({sum(l.endswith(', kept') for l in got)} kept)")
         for l in info:
             print(l)
         if small:

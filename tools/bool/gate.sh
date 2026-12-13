@@ -112,7 +112,7 @@ cached() { ssh -o BatchMode=yes "$host" "test -s ~/agents/bool-gate/cache/$1-$2.
 part() {
   local wt=$1 p=$2; shift 2
   local slot="\$([ -x bin/slot ] && echo bin/slot)"; [ "$p" = verdict ] && slot=
-  (cd "$wt" && NOSHAPE_RB_HOST=$host tools/tiers/rb.sh bash -c "cd ~ && $models $slot python3 agents/bool-gate/bin/gate-host.py run --part $p $(printf '%q ' "$@")") 2>&1 | tee -a "$log" | grep -E '^(gate-host|VERDICT|replay|model suite|speed|shells)' >&2
+  (cd "$wt" && NOSHAPE_RB_HOST=$host tools/tiers/rb.sh bash -c "cd ~ && $models $slot python3 agents/bool-gate/bin/gate-host.py run --part $p $(printf '%q ' "$@")") 2>&1 | tee -a "$log" | grep -E '^(gate-host|VERDICT|replay|model suite|speed|tolerance retries|shells)' >&2
 }
 # sides <worktree> <out> <role>...: each role's replay groups and suite not cached yet (role NAME:RKEY:SKEY:...:OBIN)
 sides() {
