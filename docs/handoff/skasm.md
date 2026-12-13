@@ -10,7 +10,8 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
 - 12-13 11:50 RESUME HERE (newest; the blocks below hold where this doesn't say).
   - skasm-mac (agent/skasm-mac) REBASED on main 11:2x: 0b72ec2a30 (offset copy; main already had its own rim
-    no-own-centre fix, took main's side) + 8cb3a5048d (batch-91 keys, rim test fix dropped: main had it). NOT queued yet.
+    no-own-centre fix, took main's side) + batch-91 keys + the 3 fixes below: QUEUED 12-13 ~12:40 as 2f9022fc06/75b368d1e0/00844c8da6
+    (mt117/mt119 green: scene 444, psui 1197, clippy clean; old strokes test now set_tool(Select) after each cancel). Re-replay rp61 next.
     Uncommitted on top (backup ~/tmp/skasm/wip-1300.patch, 270 lines), full run mt117 (~/noshape-host/skasm-mt117.log):
     1. Dimension tool on: a label takes a press (click selects, dblclick opens its box, Delete removes it) but still no
        hover light (sketch.rs label hit / LabelHover / on_hover; label_feel test now expects (true,false) for Dimension).
