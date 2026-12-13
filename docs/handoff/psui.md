@@ -41,6 +41,34 @@ rest), called by the assembly's refresh_scene when its manipulator frame (ui.man
 test_view (quick presses) for the 4 assembly test windows and the test waits for triad then manip_hover. vibex9 Linux:
 part-studio feel 54/54, assembly-ui 291/291. Check Windows CI after it lands; then remove worktree psui-p0 by exact name.
 
+## UPDATE 12-13 23:20
+
+Four fixes in their own worktrees, each with a test (scripts /root/psui-scratch/ps<name>.sh, logs ps<name>.log; the first
+runs' "with the fix" lines were lost to a grep of ^warning, so rerun the with-fix half, then land each with land.sh):
+- psui-bapp (on 6847938285): Boolean row "Add appearance to feature…" only for SUBTRACTION (qa EV1212-BOOLEAN-ROW-APPEARANCE-ITEM;
+  live: union/intersect none, subtract has it). Test only_a_subtract_boolean_row_offers_an_appearance; rerun bv7jfu33a.
+- psui-ctx: menus count a dialog's active-field picks for Clear selection (live: 10/10 non-sketch dialog menus), and Clear
+  selection empties that field (clear_selection_from_menu). Test a_dialogs_picks_offer_clear_selection; run b1zyn6q5d.
+- psui-bsh: part_for_field prefers the body in preview_before (Union preview merges Part 2 into Part 1's id; Shift-click
+  on the cylinder toggled Part 1). Test a_click_on_a_merged_preview_face_toggles_its_own_part FAILS without the fix
+  ([[P2],[]]); with-fix run b5s3zkc0k.
+- psui-rmenu: ContextMenu target uses preview_region_under (Extrude: Ctrl-click on a picked region gives the region's
+  menu). Test a_menu_under_the_preview_is_the_regions; run bhvvfoe57.
+- psui-secname (uncommitted, no test yet): edge/vertex menu's Section view… with a planar face selected sections through
+  that face (live2 639ffcbf: top face selected → "Section plane 1 (Top)", front → "(Front)"; nothing or only the edge
+  selected → no Section view…, ours already). Seeds ev1213-*-rclick-*-section-view-name, ev1213-*-menu-no-section-view.
+  Test to write next to a_section_pick_on_an_edge_takes_the_face_above_it (sketch_ui_tests.rs).
+Tooltip (qa ev1212-fl-reorder-above-input-tooltip-dwell-stay s6): the feedback test passes, so it misses the replay path;
+replay tipr0 on vibe2 (byi134zx7, ~/tmp/psui/tipr0) to read our per-step tooltip.
+x9r1 (vibex9 ~/tmp/psui/x9r1/run.log) still running remotely; its second ticket (tail -n +13 of /root/psui-scratch/x9all.txt)
+never started. l2r0 (vibe2), l3r0 (vibex9) running.
+New from live2 via lead (c116-c120, queued 639ffcbf), to check against ours: in Extrude/Boolean/Fillet/Chamfer a picked
+face/part/edge shows no hover, vertices don't hover; no tool: a click at an edge's middle selects its MIDPOINT (POINT of
+EDGE), elsewhere the EDGE; an empty click clears a face or edge but NOT a vertex or midpoint (survive 2 empty clicks); a
+selected vertex shows no hover; vertex/midpoint hover is an 11 px mark.
+qa: EV1212-CONSUMED-TOOL-ROW-MENU is fixed by queued 68479382 (tell qa via the lead). Old worktrees to remove by exact
+name: psui-click, psui-vtx2, psui-flaky, psui-click2/psui-zoom once landed.
+
 ## UPDATE 12-13 22:47
 - Queued: dd4fb3fe (Depth-caret race: a press on an unfocused select-all field selects on the press; test fails without),
   68479382 (consumed New extrude/revolve/sweep/loft row: no Zoom to selection, live2 c115; 5 ev1213 fillet/chamfer seeds
