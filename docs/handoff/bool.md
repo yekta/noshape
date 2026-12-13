@@ -2,33 +2,38 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-13 05:5x UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-13 08:2x UTC.
 
-## RESUME HERE (12-13 05:5x UTC): stack gate waiting; 1663 + 2115 gates next; volume switch queued to land
-- STACK 8d7e191bf2 (bool-599: 599 fix + Windows fix): Windows run 49061740364 SUCCESS, Linux ok. Unit bool-gate-stack
-  still "waiting for another gate on vibe2" (core-ev12 gate's parity suite) since 03:29. LAND on PASS (rc 3) from
-  bool-599: rebase, diff --stat, touch -c, land.sh. Path to the 17:00 cut. Then delete remote bool-winprobe, remove
+## RESUME HERE (12-13 08:2x UTC): stack gate finishing; then land it; 1663+2115+tolerance gate next; internal face
+- STACK 8d7e191bf2 (bool-599: 599 fix + Windows fix): unit bool-gate-stack has vibe2 since 06:09 (lead put it
+  first), shards done ~08:1x, finishing -> /root/bool-scratch/gate-stack.out. LAND AT ONCE on PASS (rc 3) from
+  bool-599: rebase, diff --stat, touch -c, land.sh (17:00 path). A background waiter (until-loop on "GATE DONE",
+  2 h limit) must always be armed: re-arm after any restart/expiry. Then delete remote bool-winprobe, remove
   worktrees bool-winprobe, bool-winfix, bool-599 (+ host copies).
-- 1663 fdf002e518 (bool-1663): unit bool-gate-1663 starts after bool-gate-stack -> /root/bool-scratch/gate-1663.out.
-- 2115 FIXED, UNCOMMITTED in worktree bool-2115 (from origin/main 05:3x): shell.cpp clip_behind_openings's concave
-  test now in_front_along() (points of the kept face just inside its shared edges with the removed face; centroid
-  only without a shared edge). Cause: the can's whole cylinder centroid (on its axis) was "in front" of the pocket's
-  side wall -> 68.3 mm³ of wall clipped. NOCLIP probe gave 22780.187 / 22 F = live 22780.185 / 22 F. Test:
-  shell::a_shell_keeps_the_filler_at_a_pockets_corner now loops OCCT's copy (sweep-2115-input.brep, faces 3,8) and
-  ours (NEW data seed2115-ours-input.brep, faces 8,9), want 22780.185 +-0.01 and 22 faces (it asserted our old
-  22711.891). Rerun: unit bool-2115-t2 -> /root/bool-scratch/t-2115b.out (first run: 49 ok, only that test failed as
-  expected). On all-ok: rm .t-2115.sh, commit, queue gate after bool-gate-1663 (one gate at a time), land on PASS.
-- VOLUME SWITCH (lead 04:1x / 05:0x): 26dff4edb9 (Measure, assembly mass props, CLI volumes) + 1138036905
-  (interference Part Studio + assembly, FS evVolume solids, evMassProperties/evApproximateCentroid) QUEUED as
-  3a1d4b39 (precheck passed). Timing (NIST MTC CRADA STEP, 36 solids, 77 commons, Mac release): volume() 232.3 ms vs
-  mass_properties 231.9 ms, check 77.7 s total -> no slowdown. After it lands remove worktree bool-volume.
-- 2729 CLOSED: geometry exact; only volume()'s adaptive 1e-7 misreads (lead: compares use mass_properties).
-- P3 NEW (lead 05:5x), after the above: SPLIT ROBUSTNESS. Impeller split-53 (Linux) and split-54 (Mac): inputs
-  0.014 nm apart give 14 vs 15 edges, deterministic per dump. Dumps vibex9 ~/agents/core-keep/{imp-bool,macfil}/
-  split-5{3,4}; replay arm /root/core-scratch/boolean-dump-hook-v2.patch (applies on main). core owns the ordering
-  cause; mine is only why the split is that sensitive.
-- Probe trees (never land): bool-winfix has uncommitted probe prints (tests/shell.rs out faces/volumes; shell.cpp
-  CLIPPROBE + NOSHAPE_SHELL_NOCLIP); bool-mt likewise. Macs usable (ymini one 6-job slot, nice 19); gates on vibe2.
+- ONE GATE for 1663 + 2115 + tolerance retry (lead): bool-1663 stack fdf002e518 (1663) -> b486665f21 (2115, was
+  a3911abff8; worktree bool-2115 removed) -> 7442a45758 (tolerance retry). Unit bool-gate-1663 gates 7442a45758
+  once bool-gate-stack ends (races core-gate-fh2 for the lock; either order fine) -> /root/bool-scratch/
+  gate-1663.out. Land on PASS. 2115: 22780.187/22 F = live; kernel shell:: 49 ok. Retry: kernel --test all 706 ok.
+- TOLERANCE RETRY (lead ruling 12-13 06:5x, P3; TICKETS MAC-IMPELLER-LOFT-TOPOLOGY note in 7442a45758): impeller
+  split-53/54 = a sheet grazing an edge (touch at a vertex, cross 0.21 mm on, 1.931e-7 off between vs 2e-7 tol);
+  Mac order merges the crossing into the vertex (tol 1e-7 -> 2.1e-4). boolean.rs keep_tolerances: fuzzy-0 Boolean/
+  split whose result vertex tol > 100x ITS OWN input vertex's (inputs' max if none; told lead: inputs'-max alone =
+  42x here) -> once at fuzzy 5e-7, kept if valid and grown <= 100x. geom.cpp vertex_tolerance_growth; test
+  tolerance_growth (data booleans/split-graze-impeller.brep = Mac dump); gate-host sets NOSHAPE_TOLERANCE_RETRY_LOG
+  and prints "tolerance retries: <role> N (K kept)" (gate.sh filter passes it).
+- 842/1813/1833 CLOSED (lead 08:1x, correcting DECISIONS): OCCT's splitter and ours both leave a split cylinder's
+  side in 2 faces at the old seam; users see 4 via shown_topology; live's 4 = Parasolid import of our STEP.
+- NOW: "AN INTERNAL FACE" decline (time-box one gate cycle). Cases (vibe2 ~/agents/bool-corpora): corpus6/
+  addb9a14c37868ab (fuse 1 object + 72 tools, OCCT 13.8 s, OCCT result valid 0, 339 F) and corpus2/
+  b25113011a6accb1 (fuse 1 + 72, 11.5 s, valid 0, 112 F). Decline raised in rust_boolean.cpp ~715: an input face
+  whose orientation is INTERNAL. Next: find which input (object or tool) carries the INTERNAL face (BRep 'i'
+  references), whether OCCT keeps it, and handle it (e.g. leave internal faces out of the conversion and re-add /
+  or decline only if it intersects); compare with OCCT (whose result is invalid anyway) and live if needed.
+- VOLUME SWITCH 26dff4edb9 + 1138036905 queued as 3a1d4b39 (12-13 05:xx); after it lands remove worktree
+  bool-volume.
+- Probe tree bool-mt (never land): main + core's dump-hook patch + crash_inputs probes (NOSHAPE_REPLAY_DESCRIBE /
+  GRAZE, seam_split_probe); old 1663/2729 probe diff saved in /root/bool-scratch/bool-mt-probe-1663-2729.diff.
+  bool-winfix: old probe prints. Crate tests on ymini (lead); gates on vibe2.
 
 ## PREVIOUS RESUME (12-13 04:19)
 - 04:19 STATE: Windows run 49061740364 = SUCCESS (disc e2e ok on Windows); Linux (vibex9) 49 kernel Shell + e2e ok.
