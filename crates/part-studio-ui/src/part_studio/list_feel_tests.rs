@@ -2394,6 +2394,32 @@ fn a_feature_whose_sketch_moved_below_it_has_no_edit_sketch_row(cx: &mut TestApp
     assert_eq!(l.menu(cx), names(&["Rename", "Edit…", "Edit healthy moment of Extrude 2…", "Add selection to folder…", "Suppress", "Dynamic suppression", "Show dependencies…", "Roll to here", "Delete"]));
 }
 
+/// Live ev1212-fl-rollback-then-drag-{active-row-below,rolled-row-above}-bar s5-8: the bar after Extrude 1 keeps its
+/// place among the rows that stay. Extrude 1 dragged below Extrude 2 rolls back with it (the bar after Sketch 1);
+/// Sketch 2 dragged above Extrude 1 shows (the bar still after Extrude 1). Undo puts both back.
+#[gpui::test]
+fn a_drag_across_the_rollback_bar_keeps_the_bar_among_the_rows_that_stay(cx: &mut TestAppContext) {
+    let rect = |n: u32, x: f64| serde_json::json!({ "type": "newSketch", "name": format!("Sketch {n}"), "plane": "Top", "shapes": [{ "corner_rectangle": [[x, 0.0], [x + 20.0, 20.0]] }] });
+    let extrude = |n: u32| serde_json::json!({ "type": "extrude", "name": format!("Extrude {n}"), "params": { "entities": [format!("Sketch {n} region 0")], "endBound": "BLIND", "depth": "10 mm", "operationType": "NEW" } });
+    let doc = serde_json::json!({ "units": "mm", "features": [rect(1, 0.0), extrude(1), rect(2, 40.0), extrude(2)] });
+    for (case, dragged, to, after, order, rolled) in [
+        ("active row below", "Extrude 1", 3, true, ["Sketch 1", "Sketch 2", "Extrude 2", "Extrude 1"], "Sketch 1"),
+        ("rolled row above", "Sketch 2", 1, false, ["Sketch 1", "Sketch 2", "Extrude 1", "Extrude 2"], "Extrude 1"),
+    ] {
+        let l = cascade_studio(cx, &format!("rollback-drag-{}", case.replace(' ', "-")), doc.clone(), 2);
+        l.view.update(cx, |v, cx| v.set_rollback(Some(2), cx));
+        wait_until(cx, l.window, |cx| !l.view.read(cx).ui_busy());
+        assert_eq!(l.rolled_to(cx).as_deref(), Some("Extrude 1"), "{case}");
+        let f = l.feature(cx, dragged);
+        l.view.update(cx, |v, cx| v.drop_features(f, to, after, cx));
+        wait_until(cx, l.window, |cx| !l.view.read(cx).ui_busy());
+        assert_eq!((l.order(cx), l.rolled_to(cx).as_deref()), (names(&order), Some(rolled)), "{case}");
+        l.undo(cx);
+        wait_until(cx, l.window, |cx| !l.view.read(cx).ui_busy());
+        assert_eq!((l.order(cx), l.rolled_to(cx).as_deref()), (names(&["Sketch 1", "Extrude 1", "Sketch 2", "Extrude 2"]), Some("Extrude 1")), "{case}: undo");
+    }
+}
+
 /// Live ev1212-fl-suppress-sketch-then-delete-its-extrude s7: Sketch 2 suppressed, Extrude 2's (error) row menu has no
 /// Edit Sketch 2… nor Show dimensions.
 #[gpui::test]

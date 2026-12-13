@@ -140,9 +140,21 @@ pub fn rename_folder(ps: &mut PartStudio, folder: u32, name: &str) {
     }
 }
 
-/// Put the features in `order` (a list drag's or the agent API's move); a sketch whose consumer moved above it shows.
-pub fn reorder(ps: &mut PartStudio, order: &[FeatureId]) {
+/// Put the features in `order` (a list drag's or the agent API's move of `moving`); a sketch whose consumer moved above
+/// it shows. The rollback bar keeps its place among the features that stay (live2 ev1212-fl-rollback-then-drag: Extrude 1
+/// dragged below the bar's rolled-back rows rolls back with them, the bar after Sketch 1; a rolled-back Sketch 2 dragged
+/// above Extrude 1 shows, the bar still after Extrude 1). Moved features dropped right at the bar go above it, or below
+/// it with `below_bar` (a drop before the bar's first rolled-back row).
+pub fn reorder(ps: &mut PartStudio, order: &[FeatureId], moving: &[FeatureId], below_bar: bool) {
+    let old: Vec<FeatureId> = ps.features.iter().map(|f| f.id).collect();
     noshape_model::interaction::apply_order(ps, order);
+    if let Some(r) = ps.rollback {
+        let stays = |id: &&FeatureId| !moving.contains(id);
+        let index = |id: &FeatureId| ps.index_of(*id);
+        let lo = old[..r.min(old.len())].iter().rev().find(stays).and_then(index).map_or(0, |i| i + 1);
+        let hi = old[r.min(old.len())..].iter().find(stays).and_then(index).unwrap_or(ps.features.len());
+        ps.rollback = Some(if below_bar { lo } else { hi.max(lo) }).filter(|i| *i < ps.features.len());
+    }
     sync_sketch_visibility(ps);
 }
 
@@ -829,9 +841,9 @@ mod sketch_visibility_tests {
         set_suppressed(&mut ps, &[sid], false);
         assert!(hidden(&ps), "(f2) unsuppressed: hidden");
         // Live fl-mistake-reorder-extrude-above-its-sketch s0: its consumers moved above it, it shows.
-        reorder(&mut ps, &[id1, id2, sid]);
+        reorder(&mut ps, &[id1, id2, sid], &[sid], false);
         assert!(!hidden(&ps), "(g1) consumers above it: shown");
-        reorder(&mut ps, &[sid, id1, id2]);
+        reorder(&mut ps, &[sid, id1, id2], &[sid], false);
         assert!(hidden(&ps), "(g2) back below: hidden");
         // (c) shown by hand: sticky.
         let t = VisibilityTargets { features: vec![sid], ..Default::default() };

@@ -5085,7 +5085,7 @@ impl PartStudioView {
         let desc = noshape_ops::studio::move_description(studio, &moving);
         self.doc.update(cx, |doc, cx| {
             doc.edit_studio(self.tab, &desc, cx, |ps| {
-                noshape_ops::studio::reorder(ps, &order);
+                noshape_ops::studio::reorder(ps, &order, &moving, false);
                 for id in &moving {
                     if let Some(f) = ps.feature_mut(*id) {
                         f.folder = Some(folder);
@@ -5111,10 +5111,11 @@ impl PartStudioView {
         let parent = studio.folder(folder).and_then(|f| f.parent);
         let Some(to) = studio.index_of(edge) else { return };
         let Some(order) = interaction::reordered_at(&studio.features, &moving, to, below) else { return };
+        let below_bar = !below && studio.rollback == Some(to);
         let desc = noshape_ops::studio::move_description(studio, &moving);
         self.doc.update(cx, |doc, cx| {
             doc.edit_studio(self.tab, &desc, cx, |ps| {
-                noshape_ops::studio::reorder(ps, &order);
+                noshape_ops::studio::reorder(ps, &order, &moving, below_bar);
                 for id in &moving {
                     if let Some(f) = ps.feature_mut(*id) {
                         f.folder = parent;
@@ -5136,6 +5137,8 @@ impl PartStudioView {
         self.ui.row_tip_target_held = before.and_then(|b| studio.features.get(b)).filter(|f| !moving.contains(&f.id)).map(|f| (f.id, moving.clone()));
         let steps = self.ui.feature_drop_x.take().map_or(0, |(x0, x)| (x / LIST_LEVEL_PX).floor() as i32 - (x0 / LIST_LEVEL_PX).floor() as i32);
         let folder = drop_folder(studio, &moving, to, after, steps);
+        // Before the bar's first rolled-back row: below the bar.
+        let below_bar = !after && studio.rollback == Some(to);
         let desc = noshape_ops::studio::move_description(studio, &moving);
         self.doc.update(cx, |doc, cx| {
             doc.edit_studio(self.tab, &desc, cx, |ps| {
@@ -5145,7 +5148,7 @@ impl PartStudioView {
                         f.folder = folder;
                     }
                 }
-                noshape_ops::studio::reorder(ps, &order);
+                noshape_ops::studio::reorder(ps, &order, &moving, below_bar);
             });
         });
     }
@@ -5160,11 +5163,12 @@ impl PartStudioView {
         }
         let moving = studio.folder_features(folder);
         let order = to.and_then(|(to, after)| interaction::reordered_at(&studio.features, &moving, to, after));
+        let below_bar = to.is_some_and(|(to, after)| !after && studio.rollback == Some(to));
         let desc = noshape_ops::studio::move_description(studio, &moving);
         self.doc.update(cx, |doc, cx| {
             doc.edit_studio(self.tab, &desc, cx, |ps| {
                 if let Some(order) = &order {
-                    noshape_ops::studio::reorder(ps, order);
+                    noshape_ops::studio::reorder(ps, order, &moving, below_bar);
                 }
                 if let Some(f) = ps.folder_mut(folder) {
                     f.parent = parent;
