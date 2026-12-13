@@ -2459,6 +2459,15 @@ and opt-mirror-pattern-ops rerun after a script error (results to follow).
   z ~ 0 (normals' sine ~7e-5; OCCT 4 edges through the point). The marcher leaves tangent pairs to OCCT (lead 11-15);
   taking it needs marching through a singular point (days). Parked by the lead 11-29 21:3x, to revisit with by_quadrics
   general trimming. Case: Mac ~/noshape-host/bool-keep/imprec/0c55d3c437a35827 (pair 0.3 x 1.2).
+  Rechecked 12-13 13:1x (bool, lead's box): case re-recorded as 5fc7ca84cdc683ec (ymini ~/noshape-host/bool-keep/tan/one,
+  vibe2 ~/tmp/bool/tan/rec). The pair is a3 x b2 (extrusion x nurbs): OCCT 4 curves in 103 ms, ours "Tangent" in 3.6 ms
+  (Mac release, brep_replay::free_sections_vs_occt). No singular point to march through: the 4 curves (5.6 mm each, from
+  z -4.04 mm up to the top rim at z ~ 0) are separate, their least normals' sine 2.3e-3; ours stops at the gate TOUCH_SIN
+  1e-2 (a seed at z -0.44 mm, sine 8e-3). With the gate at 1e-4 ours traces all four, then still declines the pair: a
+  45 um stub above z 0 (sine 1.5e-4) and a 4 mm section along the housing's top edge (z 0..2 um, OCCT drops it) =
+  the along-edges class OCCT keeps or drops by its own marching. Taking the pair needs both lead rules changed for every
+  corpus (tangent contact OCCT's, 11-15; along-edge sections OCCT's, 11-26) to save ~100 ms of one Boolean; not taken.
+  Probe diff /root/bool-scratch/bool-mt-probe-tan.diff (NOSHAPE_TOUCH_SIN, NOSHAPE_STUBFIX, MARCHPROBE, FREEPROBE).
 - [ ] P2 **SHELL5-AFTER-SHELL3 (bool)**: Shell 5 (Part 2, 3 mm inward, a Shell 3 face of 1475.653 mm2 and a Linear pattern 2
   face of 282.843 mm2 removed) fails in ours ("Could not shell part with selections.", 25.4 s); live OK in 20 ms, Part 2
   172908.326 mm3, 59 faces / 163 edges / 98 vertices. Ours before Shell 5 = live's (49 faces, 175798.2 mm3).
