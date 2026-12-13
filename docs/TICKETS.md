@@ -4,6 +4,15 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## core 12-13 16:45: c2-surf-workshop-pipe's Boundary surfaces Top / Bottom are INFO in live, OK in ours (SCORE #2, 17/33); owner core
+- [ ] P2 **WORKSHOP-PIPE-BSURF-RELAXED (core)**: on main 9b96809ee1 the first difference is feature 17 "Boundary surface - Top"
+  (and 18 "- Bottom"): live INFO "Boundary condition tolerances had to be relaxed to construct a surface.", ours OK; faces /
+  edges / vertices match (5/17/13, 6/18/13), areas within the band at 17, 18's 4317.12 mm² vs live 4303.46. Only these two of
+  the corpus's 16 boundary surfaces are INFO in live: each holds a curvature side and a tangent-direction side meeting at a
+  corner whose supports' normals are 0.0013-0.021° apart (every OK one's held corners within 0.00025°: britatap,
+  singularities). Fix (core-pat): INFO where held sides' supports disagree by > 2e-5 rad at a shared corner. Next
+  difference after it: 20 Fill end 10/18/10, 27551.49 mm³ vs live 10/18/11, 27337.38 (18's Bottom patch 1.6% larger).
+
 ## core 12-12 21:5x: macOS-only CLI differences from qa's per-green Mac compat (qa-mac-compat, green 227d9cb68, 190 docs; shipped v0.4.97 macOS CLI the same); owner core
 - [ ] P3 **EV1212-COUNTERSINK-DEFAULT-DIAMETER (core)** ev1212-hole-countersink-undo-redo s42-53 (qa 12-13 05:1x, green 8e577ba15,
   suites/uipv-hole2; compared after the setup shot): switching a Ø 5 mm hole to Countersink, live's countersink diameter defaults to
