@@ -5773,7 +5773,7 @@ impl PartStudioView {
         let i = s.features.iter().position(|f| f.id == id)?;
         let f = &s.features[i];
         let mut h = std::hash::DefaultHasher::new();
-        (i, slot.0, slot.1.to_bits()).hash(&mut h);
+        (i, slot.0, slot.1.to_bits(), self.ui.row_tip_target_held.as_ref().is_some_and(|(t, _)| *t == id)).hash(&mut h);
         // What the row shows of the regenerated display (not the display itself: a dialog's preview regenerates
         // without changing most rows).
         if let Some(st) = self.display.feature_state(id) {
@@ -7527,7 +7527,7 @@ impl PartStudioView {
             })
 
             .on_mouse_move(cx.listener(move |this, _: &MouseMoveEvent, _, cx| {
-                if this.ui.row_tip_target_held.is_some_and(|t| t != id) {
+                if this.ui.row_tip_target_held.as_ref().is_some_and(|(t, moved)| *t != id && !moved.contains(&id)) {
                     this.ui.row_tip_target_held = None;
                     cx.notify();
                 }
@@ -7538,7 +7538,7 @@ impl PartStudioView {
                 // Leaving a row only counts while it is the one hovered (going row to row the next row's enter may
                 // come first).
                 let new = if *h { Some(id) } else { None };
-                if !*h && this.ui.row_tip_target_held == Some(id) {
+                if !*h && this.ui.row_tip_target_held.as_ref().is_some_and(|(t, _)| *t == id) {
                     this.ui.row_tip_target_held = None;
                 }
                 if !*h && this.ui.rollback_drop_row == Some(id) {
@@ -7761,7 +7761,7 @@ impl PartStudioView {
         // No row tooltips while a row is dragged: one scheduled over a row the
         // drag passed showed after the drop over the moved row, naming the
         // other (REORDER-MISSING-MSG's stale tooltip).
-        let row = if cx.has_active_drag() || self.ui.rollback_drop_row == Some(id) || self.ui.row_tip_held == Some(id) || self.ui.row_tip_target_held == Some(id) { row } else { crate::ui::with_lazy_side_tooltip(row, self.row_anchor(slot), tip) };
+        let row = if cx.has_active_drag() || self.ui.rollback_drop_row == Some(id) || self.ui.row_tip_held == Some(id) || self.ui.row_tip_target_held.as_ref().is_some_and(|(t, _)| *t == id) { row } else { crate::ui::with_lazy_side_tooltip(row, self.row_anchor(slot), tip) };
         let name_tip = self.ui.row_name_tip.as_ref().filter(|(r, _)| *r == id && self.edit.is_some()).map(|(_, v)| v.clone());
         let row = row.when_some(name_tip, |d, v| d.child(deferred(v).with_priority(1)));
         let view = cx.entity();

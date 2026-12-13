@@ -321,11 +321,12 @@ pub struct UiState {
     /// A feature row double-clicked: no tooltip on it until the pointer leaves it (live row-tip-dblclick-1124). When
     /// the pointer came onto a feature row; the row last pressed before its tooltip showed.
     pub row_tip_held: Option<noshape_model::reference::FeatureId>,
-    /// The row a drop of dragged features landed on (beside the dropped one): no tooltip on it till the pointer moves
-    /// on another row or leaves it (live2 ev1212-fl-reorder-error-row-tooltip-dwell-stay: straight from the dropped
-    /// Sketch 2 onto Extrude 2, none in 4.8 s; -reenter and fl47-reorder-above-input s18-s19: shown after a move
-    /// elsewhere).
-    pub row_tip_target_held: Option<noshape_model::reference::FeatureId>,
+    /// After a drop of dragged features, the row they went in after (the one the drop line was under) and the moved
+    /// rows: no tooltip on that row till the pointer moves on a row neither it nor a moved one, or leaves the list.
+    /// The moved rows show theirs at once (live2 ev1212-fl-reorder-error-row-tooltip-dwell-stay: Sketch 2 dropped
+    /// below Extrude 2, straight on to Extrude 2 none in 4.8 s; -above-input-tooltip-dwell-stay and the fl47 retake
+    /// 08f2977e s18: the dropped row under the pointer shows its own; -reenter: after a move elsewhere, shown).
+    pub row_tip_target_held: Option<(noshape_model::reference::FeatureId, Vec<noshape_model::reference::FeatureId>)>,
     pub row_hover_since: Option<(noshape_model::reference::FeatureId, std::time::Instant)>,
     /// The hold's release, once the pointer has stayed off the held row `ROW_TIP_RELEASE`.
     pub row_tip_release: Option<Task<()>>,
@@ -5128,13 +5129,11 @@ impl PartStudioView {
     /// a move above a feature's dependencies is done all the same; the
     /// feature then fails on its missing selection.
     pub(super) fn drop_features(&mut self, dragged: FeatureId, to: usize, after: bool, cx: &mut Context<Self>) {
-        // The dropped row, under the pointer, shows no tooltip until the pointer leaves it (live fl47-reorder-above-input
-        // s15-s19).
-        self.ui.row_tip_held = Some(dragged);
         let Some(studio) = self.studio(cx) else { return };
         let moving = self.dragged_features(dragged, cx);
         let Some(order) = interaction::reordered_at(&studio.features, &moving, to, after) else { return };
-        self.ui.row_tip_target_held = studio.features.get(to).map(|f| f.id);
+        let before = if after { Some(to) } else { to.checked_sub(1) };
+        self.ui.row_tip_target_held = before.and_then(|b| studio.features.get(b)).filter(|f| !moving.contains(&f.id)).map(|f| (f.id, moving.clone()));
         let steps = self.ui.feature_drop_x.take().map_or(0, |(x0, x)| (x / LIST_LEVEL_PX).floor() as i32 - (x0 / LIST_LEVEL_PX).floor() as i32);
         let folder = drop_folder(studio, &moving, to, after, steps);
         let desc = noshape_ops::studio::move_description(studio, &moving);
