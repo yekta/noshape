@@ -125,8 +125,9 @@ impl PartStudioView {
         });
         let linear_edge = target_ref.as_ref().is_some_and(|r| self.linear_edge_direction(r).is_some());
         // Live ctx-menus-1117 (face-and-edge): on a selection of a part's faces and edges or vertices the menu is the
-        // faces' without the one face's or the edge's own rows (no creation tools, Fillet, analysis, View normal to,
-        // Delete Part 1… or the part's material and appearance).
+        // faces' without the one face's or the edge's own rows (no creation tools, Fillet or View normal to). Since
+        // live's runtime of 12-11 it keeps Curve/surface analysis…, Delete Part 1… and the part's material and
+        // appearance (live2 ev1212-view-menu-face-and-edge-selected-items, -edge-with-face-selected-items).
         // The subject is the selection plus the right-clicked entity, selected or not (live cm375-edge-face-sel).
         let subject = || self.selection.iter().chain(target_ref.as_ref().filter(|_| !target_selected));
         // (An edge's midpoint counts as a vertex: live's take right-clicked the edge there.)
@@ -694,10 +695,10 @@ impl PartStudioView {
                             m = m.item(icon_item(if com_shown { "Hide center of mass" } else { "Show center of mass" }, "com-indicator", Box::new(move |this, _, cx| this.toggle_center_of_mass(&bm, cx))));
                         }
                         // A face too, after Hide all parts (live appearance-spline-face); a planar one since live's
-                        // runtime of 12-11 (sec386-add-plane, fields-exp377-face-dxf-3: beside its Section view…). Not
-                        // a selection of faces and edges (live ctx-menus-1117 face-and-edge), unless an axial face's.
+                        // runtime of 12-11 (sec386-add-plane, fields-exp377-face-dxf-3: beside its Section view…), and
+                        // a selection of faces and edges since then too (live2 ev1212-view-menu-face-and-edge-selected-items).
                         let sectioned = k == PickKind::Face && (planar_target || mixed || axial);
-                        if k == PickKind::Edge || (k == PickKind::Face && (!mixed || axial)) {
+                        if k == PickKind::Edge || k == PickKind::Face {
                             let re = r.clone();
                             m = m.item(item("Curve/surface analysis…", Box::new(move |this, w, cx| {
                                 this.selection = vec![re.clone()];
@@ -797,20 +798,18 @@ impl PartStudioView {
                     }
                     if let Some(b) = body.clone().filter(|_| !point) {
                         m = m.separator();
-                        if !mixed {
-                            let bd = b.clone();
-                            m = m.item(icon_item(&format!("Delete {body_name}…"), "menu-delete", Box::new(move |this, w, cx| {
-                                // Live (qa5 DEL2): the Delete part dialog, the part prefilled.
-                                this.selection = vec![Reference::Body(bd.clone())];
-                                this.start_feature("deleteBodies", w, cx);
-                            })));
-                        }
+                        let bd = b.clone();
+                        m = m.item(icon_item(&format!("Delete {body_name}…"), "menu-delete", Box::new(move |this, w, cx| {
+                            // Live (qa5 DEL2): the Delete part dialog, the part prefilled.
+                            this.selection = vec![Reference::Body(bd.clone())];
+                            this.start_feature("deleteBodies", w, cx);
+                        })));
                         if let (Some(id), Some(name)) = (creator, creator_name.clone()) {
                             m = m.item(icon_item(&format!("Delete {name}"), "menu-delete", Box::new(move |this, _, cx| this.delete_features(vec![id], cx))));
                         }
                         m = m.separator();
                     }
-                    if let Some(b) = body.clone().filter(|_| !point && !mixed) {
+                    if let Some(b) = body.clone().filter(|_| !point) {
                         let (b1, b2, rm) = (b.clone(), b.clone(), r.clone());
                         m = m
                             // Live: "Edit material for …" once one is assigned; the clicked entity is selected while the
