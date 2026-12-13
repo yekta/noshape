@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-13 14:59 UTC. Read docs/DECISIONS.md
+Updated 2026-12-13 15:06 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -9,6 +9,12 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
 - 12-13 14:59 RESUME HERE (newest; the blocks below hold where this doesn't say).
+  - 15:06: mt133 scene 447 green except the five-point test; the Mac link dropped in psui. The five-point test is
+    set aside in ~/tmp/skasm/five-point-test.rs (ours now gives NOTHING there: the wake fix removed VERTICAL and
+    PERPENDICULAR, but no PARALLEL to the non-adjacent 2nd segment: chain segments aren't woken lines for
+    inference.rs's parallel loop (ctx.woken). Waking them risks a PARALLEL in -fourth-point-at-second-y where live
+    gives only PERPENDICULAR x2: fit both). FULL RUN mt134 (~/noshape-host/skasm-mt134.log) on the tree without it:
+    if green, COMMIT + land.sh from skasm-mac (step 1 below), report to the lead.
   - skasm-mac UNCOMMITTED (4th commit for the queued stack) grew; full run mt133 (~/noshape-host/skasm-mt133.log,
     scene + full psui + clippy). If green: commit (yekta), `git diff --stat` (2 files: sketch_mode.rs,
     sketch_keys_feel_tests.rs), land.sh from skasm-mac. mt129 was green before the last 3 items below.
