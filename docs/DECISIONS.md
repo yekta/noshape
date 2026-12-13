@@ -290,3 +290,5 @@ each: date, ruling, reason. Newest at the bottom of its section. A ruling here w
   (parity, not shortcomings) when the result is a valid solid with the asked wall thickness and no self-intersection;
   otherwise fail as live. Fuzz seeds 842/1813/1833: our Boolean leaves 5 faces where live and OCCT merge to 4; merge as
   they do (P3, user-visible faces).
+- 12-13 (lead, 03:0x) Replay overflow: when vibex9's slot queue is 2 or more deep, ui-parity replays may run on vibe2
+  through its ~/bin/slot (at most 3 apps, ~/tmp/<agent>), after gates; staged binaries removed after use.
