@@ -69,6 +69,13 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   alike; fuzzy >= 5e-7 gives 15 on all four dumps. Lead ruling 12-13: a fuzzy-0 Boolean or split whose result grows a vertex's
   tolerance > 100x its own in the inputs is retried once at 5e-7, kept if valid and grown no more (boolean.rs keep_tolerances,
   test tolerance_growth; the gate prints "tolerance retries").
+  core 12-13 14:2x, the corpus copy is stale from #31 on: its Extrude impellerraum names the sketch's pre-imprint own region
+  (region:…:0,5,8) and its Move face 1 names the inner r29.5 cylinder plus a face that no longer exists, so its #31-#33 can't
+  match live (Move face 1's Part 2 8494.87 mm³, live 11762.30). A fresh translation (parity_models, NOSHAPE_PARITY_ONLY) picks
+  the imprinted sub-regions and names Part 2's four outer faces: Move face 1 11762.12, Boolean 3 106199.8 (live 106199.0),
+  Fillet 4 105931.3 (live 105929.0) on main f6336bb168 unchanged. Don't chase #31 from the stored doc: qa re-translates and
+  re-baselines it (lead 12-13); core-keep's copy is re-translated. The translation's first difference is #29 Fillet Stevenrohr
+  zum Halter (45/123/79, live 39/107/69), core's next.
 
 ## skasm 12-12 15:0x: a sketch Text right-clicked counts as 2 entities in live's Delete row (uipv-ev1211g2); owner skasm (psui 15:1x: duplicate)
 - [ ] P3 **EV1211-TEXT-DELETE-COUNT (skasm)** (= skasm's open TEXT-DELETE-COUNT, docs/handoff/skasm.md: probes
