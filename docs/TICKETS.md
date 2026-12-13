@@ -2270,6 +2270,13 @@ parts' uncoloured faces take the result's colour. The user's document: /root/lea
   user-visible difference turns up there.
   Rerun 12-06 on 9b42aad871 (the families and intersector on): unchanged, still the document's first difference. Held (lead 12-06):
   merging at 0.7 um would reach every corpus to save 4 edges.
+  Un-held and rechecked 12-13 10:26 (lead: it blocks 5 later features). Still 56/139/84 vs live 56/143/88 (raw cut
+  e2e4f6090c11a60b, 66 faces, same as OCCT's). The 5 later differences are base's 4 edges carried forward: Extrude 11-13
+  change other parts. On the R4 end circle (plane x 60.1, centre y -73 z 13) our vertices are at (-69.46, 11.13) and
+  (-76.75, 11.61), live's at (-69.21, 14.27) and (-76.79, 14.27): 46 deg (3.2 mm) round. The slot's walls run along
+  the circle within microns, so the meeting can fall anywhere on a 3 mm arc. Two walls that share an edge meet the circle at
+  one point (ours, OCCT's); live's 0.7 um split is Parasolid's placement. No rule of ours yields it: closed (lead).
+  Volume 87773.867 vs live 87773.636 mm3 (2.6 ppm, within parity's tolerance; the offset walls' approximation).
 
 - [ ] P3 **BOOL-SURFACE-PATTERN-GRAZING-SLIVERS (bool)** (cf-surface-pattern #36 Surface Pattern 3, a custom
   feature: 85 spheres cut into the thickened loft): ours 129/386/259 faces/edges/vertices, live 131/387/258. The 85-sphere cut
