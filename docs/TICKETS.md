@@ -9,6 +9,10 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   suites/uipv-hole2; compared after the setup shot): switching a Ø 5 mm hole to Countersink, live's countersink diameter defaults to
   11.2 mm (title "Ø 5 mm ↧ 12 mm | ⌵Ø 11.2 mm X 90°"), ours 10 mm (2 x the hole). live hole-countersink-tab: Ø 6.35 mm -> ⌵Ø 13.44 mm.
   Not a fixed ratio (2.24 / 2.12): take live's table. ev1211-hole-on-sketch-point matches after setup.
+- [ ] P3 **KT3-STL-EXTRUDE-DEFAULT-ADD (psui)** import24-stl-boolean-union s31-38 (qa 12-13 07:4x, green 948480c67,
+  suites/uipv-kt3): after an STL import (Part 1) and a circle sketch on Top over it, Extrude opens on **Add** in live, ours
+  on **New**; the scenario's New click is then a change in live (undo on) and none in ours (undo off). The STEP twin
+  (import24-step-boolean-union) opens on Add in both, so ours doesn't count the STL-imported part (auto_operation).
 - [ ] P3 **EV1212-DELETE-PART-RENAMED-OWNER (psui)** ev1212-part-rename-then-delete-undo-redo s15-19 (qa 12-13 03:4x, green 608d96dd2,
   suites/uipv-ev1212v): Part 2 renamed "Boss", then its row menu's Delete: the Delete part dialog's selection item names its owner
   "Part 2" in live (the part's original name), ours "Boss". Everything after the OK matches.
