@@ -41,6 +41,13 @@ rest), called by the assembly's refresh_scene when its manipulator frame (ui.man
 test_view (quick presses) for the 4 assembly test windows and the test waits for triad then manip_hover. vibex9 Linux:
 part-studio feel 54/54, assembly-ui 291/291. Check Windows CI after it lands; then remove worktree psui-p0 by exact name.
 
+## UPDATE 12-13 05:16
+- Hosts: Mac pause over (04:45); builds and crate tests on NOSHAPE_RB_HOST=ymini2 again. Replays on vibex9; when its slot queue is ≥2 deep, on vibe2 via ~/bin/slot (≤3 apps, ~/tmp/psui, gates first, staged binary deleted; DECISIONS a30e443a71).
+- Landed: 8fc10e3c7f (chamfer blame), 4b3c7ef827 (Section 2nd face plane, Items focus), 5e5e52bd74 (Section arrow focus: sec386-arrow-drag/click 2/2). Queued 5306304fd8 (psui-sw): circle radius click ignores its own centre snap (qa EV1212-POCKET-SKETCH-AUTOHIDE root cause: r 0 at 0.275 mm/px), drop-target row tooltip hold (live2 c0eedca9 ev1212-fl-reorder-*-tooltip-*), renamed part's owner as made (qa EV1212-DELETE-PART-RENAMED-OWNER), no Edit-sketch row for a sketch below its feature.
+- After it lands: replay ev1212-bool-union-then-pocket-across-seam-undo-redo, ev1212-chamfer-pocket-in-boss-rim-undo-redo, ev1212-part-rename-then-delete-undo-redo, the 4 live2 ev1212-fl-reorder-*-tooltip-* seeds and fl47-reorder-above-input; report the qa outcomes via the lead.
+- Done: arrays 25/25; reorder 27 scenarios (A 12/16, B 13/13); Section part A 10/12, part B 10/11 (both fixed).
+- Open: feat19 15 mm chamfer live builds (core); boss 5 mm chamfer Ok in ours, error in live; part d (ev-d + batches 24-26). Worktrees psui-v2 and psui-ev to remove by exact name when idle.
+
 ## UPDATE 12-12 21:55
 - Host routing (user via lead): crate tests, GPUI tests, clippy and non-replay builds on NOSHAPE_RB_HOST=ymini2 via rb.sh (6-job slot, nice 19, shared with skasm); app builds for Xvfb replays stay on vibex9.
 - Queued 43d84a26 (psui-sw, 2 commits): chamfer "Distance of chamfer on face too large." blames only picks one of whose own faces is narrower than the chamfer (model `too_wide_for_own_face`, UI skips failing_alone for that message; live2 fp1212-chamfer-blame-*); Section: 2nd face of one feature = 2nd plane, Items field click takes focus.
