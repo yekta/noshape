@@ -4021,6 +4021,7 @@ impl PartStudioView {
         let type_id = feature.type_id.clone();
         let name = feature.name.clone();
         let (index, is_new) = (e.index, e.is_new);
+        let touched = !is_new && !e.history.undo.is_empty();
         let units = self.doc.read(cx).session.doc.settings.units;
         self.remember_values(&feature, &units);
         let config_values = self.config_values.clone();
@@ -4028,7 +4029,9 @@ impl PartStudioView {
             let desc = if is_new { noshape_ops::studio::insert_description(&name) } else { noshape_ops::studio::edit_description(&name) };
             // A sketch closed with ✓ is an undo step even with no change (live behaviours: "Closing a sketch with OK and
             // no change still enables undo"; tm460-sketch-edit).
-            let undo = if was_sketch { noshape_ops::session::Undo::EvenUnchanged } else { noshape_ops::session::Undo::Yes };
+            // So is an edit the dialog changed anything in, though changed back (live2 ev1212 pattern edits: count 3→5→3,
+            // a flip twice, Symmetric on then off); a retyped stored text is no change, nor is ✓ or Escape alone.
+            let undo = if was_sketch || touched { noshape_ops::session::Undo::EvenUnchanged } else { noshape_ops::session::Undo::Yes };
             doc.edit_studio_as(self.tab, &desc, undo, cx, |ps| {
                 if is_new {
                     noshape_ops::studio::insert_feature(ps, feature, index);

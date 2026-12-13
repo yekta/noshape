@@ -3890,6 +3890,31 @@ fn tab_after_retyping_a_value_is_an_undo_step(cx: &mut TestAppContext) {
     assert_eq!(cx.update(|cx| view.read(cx).undo_redo_state(cx)), (true, false), "after Tab");
 }
 
+/// Live2 ev1212-linear-pattern-edit-distance-retyped-with-unit: in an edit, the field's stored text typed again ("10 mm"
+/// over "10 mm") and Tab is no undo step (live compares the text: "0" over "0 mm" is one, above).
+#[gpui::test]
+fn tab_after_retyping_the_stored_text_is_no_undo_step(cx: &mut TestAppContext) {
+    let (window, view) = block(cx, "dlg-depth-retype-same");
+    let ex = cx.update(|cx| view.read(cx).studio(cx).and_then(|s| s.features.iter().find(|f| f.name == "Extrude 1").map(|f| f.id))).expect("Extrude 1");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(ex, w, cx))).unwrap();
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("Extrude 1's dialog").dialog.clone());
+    draw(cx, window);
+    assert_eq!(dialog.update(cx, |d, cx| d.field_text("depth", cx)).as_deref(), Some("10 mm"));
+    cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| d.focus_field_selected("depth", w, cx))).unwrap();
+    draw(cx, window);
+    keys(cx, window, &["1", "0", "space", "m", "m"]);
+    draw(cx, window);
+    keys(cx, window, &["tab"]);
+    draw(cx, window);
+    assert_eq!(cx.update(|cx| view.read(cx).undo_redo_state(cx)), (false, false), "\"10 mm\" over \"10 mm\", Tab");
+    // "10" over "10 mm" is one.
+    cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| d.focus_field_selected("depth", w, cx))).unwrap();
+    draw(cx, window);
+    keys(cx, window, &["1", "0", "tab"]);
+    draw(cx, window);
+    assert_eq!(cx.update(|cx| view.read(cx).undo_redo_state(cx)), (true, false), "\"10\" over \"10 mm\", Tab");
+}
+
 /// Live rh439-helix-circle-edge s4: with Helix's "Conical or cylindrical face" active, a click on the pin's top circle
 /// fills the field with the pin's side face ("Face of Extrude 1"); a planar face isn't taken.
 #[gpui::test]

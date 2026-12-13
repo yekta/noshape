@@ -45,6 +45,37 @@ fn commit_depth(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<
     wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_none());
 }
 
+/// Live2 ev1212 pattern edits (count 3→5→3, a flip twice, Symmetric on then off): ✓ on an edit changed and changed back
+/// is an undo step; ✓ with nothing changed is none.
+#[gpui::test]
+fn an_edit_changed_and_changed_back_is_an_undo_step(cx: &mut TestAppContext) {
+    let (window, view) = block_fillet(cx, "hist-changed-back");
+    let ex = feature(cx, &view, "Extrude 1");
+    let stored = cx.update(|cx| view.read(cx).studio(cx).and_then(|s| s.feature(ex).and_then(|f| f.params.get("depth").cloned()))).expect("Depth");
+    let before = cx.update(|cx| view.read(cx).undo_redo_state(cx));
+    let edit = |cx: &mut TestAppContext, values: &[noshape_model::ParamValue]| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(ex, w, cx))).unwrap();
+        draw(cx, window);
+        let dialog = cx.update(|cx| view.read(cx).edit.as_ref().map(|e| e.dialog.clone())).expect("Extrude 1's dialog");
+        for value in values {
+            cx.update(|cx| dialog.update(cx, |d, cx| d.set_value("depth", value.clone(), cx)));
+            wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        }
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.accept_edit(false, w, cx))).unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_none());
+        cx.update(|cx| view.read(cx).undo_redo_state(cx))
+    };
+    assert_eq!(edit(cx, &[]), before, "✓ with no change");
+    let other = noshape_model::ParamValue::Expr(noshape_units::ExprValue::new("20 mm"));
+    assert_eq!(edit(cx, &[other, stored.clone()]), (true, false), "20 mm and back, ✓");
+    let now = cx.update(|cx| view.read(cx).studio(cx).and_then(|s| s.feature(ex).and_then(|f| f.params.get("depth").cloned())));
+    assert_eq!(now, Some(stored), "the Depth as stored");
+    // Its undo turns Redo on: a step of its own.
+    cx.update_window(window, |_, w, cx| w.dispatch_action(Box::new(crate::actions::Undo), cx)).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert_eq!(cx.update(|cx| view.read(cx).undo_redo_state(cx)), (before.0, true), "undone");
+}
+
 /// Live hist25-dlg-undo-button-state: with Fillet 1's edit dialog open and nothing changed, the toolbar's Undo and Redo
 /// are off and Undo does nothing (the committed Depth edit stays); after ✗ Undo is on again.
 #[gpui::test]

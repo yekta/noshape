@@ -276,6 +276,9 @@ pub struct FeatureDialog {
     /// Enter applied typed text: a dialog undo step even when the value is unchanged (live external-thread-new-edit-
     /// reedit, move-face-tool: "5" over "5 mm" turns Undo on).
     pub applied_typed: bool,
+    /// Each number field's stored text when typing into it began, till its commit: the same text typed again applies
+    /// no undo step (live2 ev1212-*-retyped-same: count 3 over 3, "25 mm" over "25 mm"; "25" over "25 mm" is one).
+    typed_over: HashMap<String, String>,
     /// The field Esc just reverted: the blur that follows commits no retyped value (live vs418-angle-in-length-field s26).
     escape_reverted: Option<String>,
     /// When Enter last applied typed text: an Enter in the same instant is dropped (live2 feature-dialogs-1119: two
@@ -574,6 +577,7 @@ impl FeatureDialog {
             focus_dialog_pending: false,
             entry_query_pending: None,
             applied_typed: false,
+            typed_over: HashMap::new(),
             escape_reverted: None,
             enter_applied_at: None,
             auto_activated: None,
@@ -2074,9 +2078,11 @@ impl FeatureDialog {
                 // text stays selected); the next Enter commits the feature.
                 // Shift+Enter with typed text only applies it too (live ui-parity shortcut-plane-shift-enter).
                 let now = cx.background_executor().now();
+                let typed = state.read(cx).value().to_string();
                 if this.apply_on_enter(&path_s, state, window, cx) {
                     // (A value that doesn't parse changes nothing: no undo step, live number-field-invalid.)
-                    this.applied_typed = !this.parse_errors.contains_key(&path_s);
+                    let same = this.typed_over.remove(&path_s).is_some_and(|old| old.trim() == typed.trim());
+                    this.applied_typed = !same && !this.parse_errors.contains_key(&path_s);
                     this.flush_typed(cx);
                     this.enter_applied_at = Some(now);
                 } else if this.enter_applied_at.take().is_some_and(|t| now.saturating_duration_since(t) < std::time::Duration::from_millis(100)) {
@@ -2119,7 +2125,8 @@ impl FeatureDialog {
                     // (live ec73-side-face s9: Offset "0" over "0 mm"). Typing not applied yet counts too: the app can
                     // draw the field unfocused, its baseline the typed text, before this Blur arrives.
                     let reverted = this.escape_reverted.take().is_some_and(|p| p == path_s);
-                    let retyped = !reverted && (this.typed_pending || this.baselines.get(&path_s).is_some_and(|b| *b != state.read(cx).value().as_ref()));
+                    let same = this.typed_over.remove(&path_s).is_some_and(|old| old.trim() == state.read(cx).value().trim());
+                    let retyped = !reverted && !same && (this.typed_pending || this.baselines.get(&path_s).is_some_and(|b| *b != state.read(cx).value().as_ref()));
                     this.commit_number(&path_s, state, window, cx);
                     this.applied_typed |= retyped && !this.parse_errors.contains_key(&path_s);
                     this.baselines.insert(path_s.clone(), state.read(cx).value().to_string());
@@ -3036,7 +3043,17 @@ impl FeatureDialog {
             _ => return false,
         };
         if let Some((vals, id)) = self.values_for_path_mut(path) {
-            vals.set(&id, v);
+            let old = match vals.get(&id) {
+                Some(ParamValue::Expr(e)) => Some(e.text.clone()),
+                _ => None,
+            };
+            // (The stored text typed again keeps the stored value, its evaluation too: no change.)
+            if !matches!((&v, &old), (ParamValue::Expr(e), Some(o)) if e.text == *o) {
+                vals.set(&id, v);
+            }
+            if let Some(old) = old {
+                self.typed_over.entry(path.to_string()).or_insert(old);
+            }
         }
         // A Hole size the user types is theirs, the schema's 5 mm too: off the Standard's it reads "Parameters have
         // been overridden" (as the ops' hole_standard).
