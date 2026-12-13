@@ -26,9 +26,14 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   v0.4.98 regenerates slower than v0.4.97: tickets/cli-suppress-segv 8.3 / 8.8 -> 11.4 / 12.2 s (1.38x, +3 s), slow1151-pre 2.1 ->
   2.7-2.8 s, slow1151-before-extrude 2.2 -> 2.65 s (1.2-1.3x); results SAME. 0.4.97's smoke had 0 slower docs. Bisect v0.4.97..v0.4.98
   (354 commits) on cli-suppress-segv. Timings: /root/qa-scratch/compat/rel-0.4.98-speed{,-rerun}.txt. Lead: not blocking (< 2x).
+- [ ] P3 **EV1212-BOOLEAN-ROW-APPEARANCE-ITEM (psui)** ev1212-bool-intersect-then-suppress-boolean-undo-redo s94-95 (qa 12-13 22:5x,
+  green dcce77946, uipv-ev1212bg): right-click Boolean 1 (intersect) in the feature list: live Rename, Edit…, Add selection to folder…,
+  Suppress, Dynamic suppression, [Add comment], Zoom to selection, Show dependencies…, Delete; ours has the same plus **Add appearance to
+  feature…** before Delete (Add comment is a left-out cloud row). Other 5 scenarios of the take match after remembered dialog values.
 - [ ] P3 **EV1212-CONSUMED-TOOL-ROW-MENU (psui)** ev1212-bool-subtract-then-delete-tool-extrude-undo-redo s96-97 (qa 12-13 21:0x,
   green 69fcf1a4f): after Boolean subtract consumed Extrude 2's part, right-click Extrude 2's feature row: live ... Dynamic suppression,
   **Add comment**, Show dependencies…; ours ... Dynamic suppression, **Zoom to selection**, Show dependencies… (rest same, 11 rows).
+  Add comment is a left-out cloud row (DECISIONS 11-16); the diff is ours offering Zoom to selection on a consumed tool's row (live: none).
   Other 5 scenarios of the ev1212bi take match after remembered dialog values (fillet/chamfer 2 mm vs 5 mm).
 - [ ] P3 **EV1212-SELECT-OTHER-VERTEX-ROW (psui)** ev1212-view-menu-select-other-escape s4-7 (qa 12-13 20:0x, green 69fcf1a4f):
   the view menu's Select other… lists 11 rows, live 12. Rows 1-7 match (Front plane, Face of Extrude 1, Part 1, Edge x3, Face);
@@ -43,7 +48,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   material for Part 1…, Edit appearance for Part 1…** (before Add appearance to face…); ours (21 rows) has none of these five.
 - [ ] P3 **EV1212-VERTEX-MENU-HIDE-ROWS (psui)** ev1212-view-menu-vertex-items s1-4 (qa 12-13 15:2x, green e85251b0c, uipv-ev1212ax 5/6):
   right-click Part 1's corner (0,0,10) in the view: live lists Hide Part 1, **Hide other parts, Hide all parts**, Isolate… and Select other…,
-  **Add comment**, Zoom to fit (21 rows); ours has no Hide other parts / Hide all parts / Add comment (18 rows). The face and edge menus
+  **Add comment**, Zoom to fit (21 rows); ours has no Hide other parts / Hide all parts / Add comment (18 rows). (Add comment: left-out cloud row, DECISIONS 11-16; psui 72a1aa421c adds the Hide rows, qa-v-edgeface verifies.) The face and edge menus
   of the same run match live (ev1212-view-menu-face-items, -edge-items).
 - [ ] P3 **EV1212-HIDDEN-PART-ROW-TOOLTIP (psui)** ev1212-part-hover-hidden-part-row-tooltip s10 (qa 12-13 12:3x, green f6336bb16,
   suites/uipv-ev1212as): Part 2 hidden from its row menu, then a 1.8 s hover on its Parts row: live's tooltip "Part 2 (Hidden)",
