@@ -745,6 +745,11 @@ pub struct SketchEditor {
     clicks: Vec<Click>,
     /// End point of the previous line (chaining).
     chain_end: Option<EntityId>,
+    /// The last line segment's start and end points, kept by Escape and by the tool staying on, dropped by the Line
+    /// toolbar button: the next stroke drawn the same way with both points at their pixel x gets one point VERTICAL
+    /// (live2 2c8f8ecd87, 1ccf3e4d40 ev1213-sketch-second-line-*; reversed, 1 px off, the start or the end alone, a
+    /// stroke between, after the button, or turned 90 degrees (no HORIZONTAL): none).
+    line_ends: Option<(EntityId, EntityId)>,
     pub cursor: Option<DVec2>,
     /// A draw tool started while the pointer rests: nothing is drawn at it until it moves (live shortcuts-sk-1118).
     pointer_rests: bool,
@@ -819,6 +824,10 @@ pub struct SketchEditor {
     /// A pick the pointer hasn't moved off yet: no dimension preview (live workflows-1122 01 s15: no value at the
     /// pointer right after the first pick).
     dim_pick_rests: bool,
+    /// Where the press that made the Dimension tool's last pick went down, while it's held: dragged past the click slop,
+    /// the pick is taken back (live2 ev1212-sketch-dimensioned-line-drag-endpoint s27: a dimensioned line pressed and
+    /// dragged with Dimension on picks nothing).
+    dim_press: Option<DVec2>,
     pub dim_edit: Option<DimEdit>,
     /// The value box to open after `dim_edit` is accepted (a chamfer's
     /// second distance; live: Enter goes from distance 1 to distance 2).
@@ -1003,10 +1012,6 @@ pub struct SketchEditor {
     /// arrives on it, not while it stays (live ui-parity revolve-dialog-axis, sketch-mirror-undo-midway: the corner the
     /// pointer rests on when Line starts gives no alignment).
     snapped_point: Option<EntityId>,
-    /// The points a Line ended by one Escape had woken, its last end with them: they stay woken for the next drawing
-    /// tool (live2 ev1212-sketch-two-selected-click-one-again s16: Escape, l, the next line's end straight above the
-    /// first's is VERTICAL to it); a second Escape forgets them (live sketch-mirror-undo-midway s15: no alignment).
-    escaped_woken: Vec<EntityId>,
     /// The straight model edge the pointer is on while drawing, and since when ([`EDGE_WAKE_REST`]); the edge snapped
     /// since the last move.
     edge_acquiring: Option<(noshape_model::reference::Reference, std::time::Instant)>,
@@ -1793,6 +1798,7 @@ impl SketchEditor {
             last_tool: None,
             clicks: Vec::new(),
             chain_end: None,
+            line_ends: None,
             cursor: None,
             inference: None,
             snap_target: std::cell::Cell::new(None),
@@ -1828,6 +1834,7 @@ impl SketchEditor {
             picks: Vec::new(),
             picks_placed: Vec::new(),
             dim_pick_rests: false,
+            dim_press: None,
             dim_edit: None,
             value_box_next: None,
             construction: false,
@@ -1922,7 +1929,6 @@ impl SketchEditor {
             start_mid_links: Vec::new(),
             opened_below: None,
             snapped_point: None,
-            escaped_woken: Vec::new(),
             no_point_snap: false,
             edge_acquiring: None,
             edge_seen: None,
@@ -1973,6 +1979,9 @@ impl SketchEditor {
         let previous = self.tool;
         self.polygon_readout = None;
         self.tool = if self.tool == tool && tool != Tool::Select { Tool::Select } else { tool };
+        if (previous == Tool::Line || self.tool.draws()) && self.tool != Tool::Line {
+            self.line_ends = None;
+        }
         if self.tool != Tool::Select {
             self.last_tool = Some(self.tool);
         }
@@ -2040,11 +2049,8 @@ impl SketchEditor {
         }
         self.otf = None;
         self.otf_typing = false;
+        // (Ending a line keeps no woken point for the next: live2 ev1213-sketch-strokes-*, ae84c8d6db, e144ee5ae2.)
         self.woken.clear();
-        let kept = std::mem::take(&mut self.escaped_woken);
-        if self.tool.draws() {
-            self.woken = kept;
-        }
         self.woken_mids.clear();
         self.woken_quads.clear();
         self.snapped_point = self.hover;
@@ -2112,9 +2118,6 @@ impl SketchEditor {
     /// Cancel the in-progress operation (Esc). Returns true if something was cancelled.
     pub fn cancel(&mut self) -> bool {
         let tool = self.tool;
-        if tool == Tool::Select {
-            self.escaped_woken.clear();
-        }
         let out = self.cancel_step();
         // Live 1853 addendum: Escape out of a tool ends construction mode.
         if tool != Tool::Select && self.tool == Tool::Select {
@@ -2151,9 +2154,9 @@ impl SketchEditor {
         // Live Onshape: one Escape ends the Line chain and exits Line.
         // A double-click ends only the chain and leaves the tool active.
         if self.tool == Tool::Line {
-            let kept = self.woken.iter().copied().chain(self.chain_end).collect();
+            let ends = self.line_ends.take();
             self.set_tool(Tool::Select);
-            self.escaped_woken = kept;
+            self.line_ends = ends;
             return true;
         }
         let had_box = self.otf.take().is_some();
@@ -2924,7 +2927,9 @@ impl SketchEditor {
             // Live (feel retaken 11-18): a point wakes for alignment as soon as a snap lands on it (its
             // wakeupInferenceSource, no rest time: a 10 ms rest or a slow pass wakes it) and stays woken for the line.
             let snapped = self.inference.as_ref().filter(|i| matches!(i.kind, InferenceKind::Endpoint | InferenceKind::Center)).and_then(|i| i.entity).filter(|e| is_point(&data.sketch, *e));
-            if let Some(e) = snapped.filter(|e| self.snapped_point != Some(*e)) {
+            // (Not the point a Line chain just placed under the pointer: inside one chain no point aligns with an
+            // earlier one, live2 0d7bf4d745, e6ca3bf75b ev1213-sketch-chain-*.)
+            if let Some(e) = snapped.filter(|e| self.snapped_point != Some(*e) && !(self.tool == Tool::Line && self.chain_end == Some(*e))) {
                 self.wake(e);
             }
             self.snapped_point = snapped;
@@ -3915,7 +3920,12 @@ impl SketchEditor {
                 }
                 EditOutcome::redraw()
             }
-            Tool::Dimension => self.dimension_click(data, p, hovered),
+            Tool::Dimension => {
+                let had = self.picks.len();
+                let out = self.dimension_click(data, p, hovered);
+                self.dim_press = (self.picks.len() > had).then_some(p);
+                out
+            }
             Tool::Constraint(c) => {
                 // A click off the sketch drops the picks (live sketch-key-t-after-line s10).
                 let Some(e) = hovered else {
@@ -4878,6 +4888,7 @@ impl SketchEditor {
                 if (start_pos - click.pos).length() < 1e-9 {
                     return EditOutcome::none();
                 }
+                let fresh = self.chain_end.is_none();
                 let (a, autos_a) = match self.chain_end {
                     Some(e) => (e, Vec::new()),
                     None => {
@@ -4890,6 +4901,18 @@ impl SketchEditor {
                 let Ok(line) = sk.add_line_between(a, b) else { return EditOutcome::none() };
                 Self::apply_auto(sk, a, Some(line), &autos_a);
                 Self::apply_auto(sk, b, Some(line), &autos_b);
+                // Live2 2c8f8ecd87, 1ccf3e4d40: both points at the last line's points' pixel x take one VERTICAL
+                // (which pair live holds doesn't show; the starts here).
+                if let (true, Some((p, q))) = (fresh, self.line_ends)
+                    && let (Some(pp), Some(pq), Some(pa), Some(pb)) = (sk.point(p), sk.point(q), sk.point(a), sk.point(b))
+                    && a != p
+                    && b != q
+                    && (pa.x - pp.x).abs() < self.world_per_px * 0.5
+                    && (pb.x - pq.x).abs() < self.world_per_px * 0.5
+                {
+                    let _ = sk.add_constraint(ConstraintKind::Vertical { a: p, b: Some(a) });
+                }
+                self.line_ends = Some((a, b));
                 // Closing onto an existing point ends the chain (Onshape); the Origin doesn't (live walk3-1121 (2)).
                 let closed = click.inference.as_ref().is_some_and(|i| i.kind == InferenceKind::Endpoint && !i.entity.is_some_and(|e| e == noshape_sketch::ORIGIN || is_origin(sk, e)));
                 self.finish_create(data, &[line]);
@@ -6121,6 +6144,13 @@ impl SketchEditor {
 
     pub fn tool_drag(&mut self, data: &mut SketchData, p: DVec2) -> EditOutcome {
         self.cursor = Some(p);
+        if let Some(start) = self.dim_press
+            && !self.below_drag_start(p - start)
+        {
+            self.dim_press = None;
+            self.picks.pop();
+            return EditOutcome::redraw();
+        }
         // A press on a corner dragged past the click slop: the radius / distances follow the pointer as its arrow's
         // (live sketch-tools-1123: the preview follows the drag).
         if self.drag.is_none()
@@ -6514,6 +6544,7 @@ impl SketchEditor {
     }
 
     pub fn tool_up(&mut self, data: &mut SketchData, p: DVec2) -> EditOutcome {
+        self.dim_press = None;
         let out = self.tool_up_inner(data, p);
         self.follow_transform_selection(&data.sketch);
         // Construction mode set by `q` with nothing selected ends with a pick (live2 ev1212-sketch-construction-mode-
@@ -12636,6 +12667,49 @@ mod tests {
         assert!(d.sketch.clone().solve().is_solved());
     }
 
+    /// Live2 e6ca3bf75b ev1213-sketch-drag-*: a free line's end dragged level with its own start takes no HORIZONTAL; a
+    /// circle's centre dropped on a line's end goes there (COINCIDENT), radius kept; two HORIZONTAL lines with their
+    /// starts VERTICAL: the second's end dropped on the first's end takes the line along and adds nothing.
+    #[test]
+    fn drags_onto_points_as_live2_e6ca3bf75b() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let near = |p: DVec2, q: DVec2| p.distance(q) < 1e-7;
+        let (mut ed, mut d) = editor(Tool::Select);
+        let l = d.sketch.add_line(mm(10.19, 5.09), mm(30.01, 12.25));
+        drag(&mut ed, &mut d, mm(30.01, 12.25), mm(30.01, 5.09));
+        assert_eq!(d.sketch.constraints().count(), 0, "level with its start: no HORIZONTAL");
+        assert!(near(d.sketch.point(d.sketch.endpoints(l).unwrap().1).unwrap(), mm(30.01, 5.09)));
+
+        let (mut ed, mut d) = editor(Tool::Select);
+        let l = d.sketch.add_line(mm(10.19, 5.09), mm(30.01, 5.09));
+        let _ = d.sketch.add_constraint(ConstraintKind::Horizontal { a: l, b: None });
+        let c = d.sketch.add_circle(mm(20.1, 15.01), 4.96e-3);
+        drag(&mut ed, &mut d, mm(20.1, 15.01), mm(30.01, 5.09));
+        let centre = d.sketch.entity(c).unwrap().center().unwrap();
+        let end = d.sketch.endpoints(l).unwrap().1;
+        assert!(centre == end || d.sketch.constraints().any(|k| matches!(k.kind, ConstraintKind::Coincident { a, b } if (a, b) == (centre, end) || (a, b) == (end, centre))), "the centre on the end");
+        assert!(near(d.sketch.point(centre).unwrap(), mm(30.01, 5.09)), "centre {}", d.sketch.point(centre).unwrap());
+
+        // (Onto the first line's middle live adds no MIDPOINT either and both lines read (10.19..20.1); ours adds the
+        // MIDPOINT: open until live2's free-end drags settle it.)
+        {
+            let (to, what) = ((30.01, 5.09), "end");
+            let (mut ed, mut d) = editor(Tool::Select);
+            let l1 = d.sketch.add_line(mm(10.19, 5.09), mm(30.01, 5.09));
+            let l2 = d.sketch.add_line(mm(10.19, 15.01), mm(30.01, 15.01));
+            let (s1, s2) = (d.sketch.endpoints(l1).unwrap().0, d.sketch.endpoints(l2).unwrap().0);
+            for l in [l1, l2] {
+                let _ = d.sketch.add_constraint(ConstraintKind::Horizontal { a: l, b: None });
+            }
+            let _ = d.sketch.add_constraint(ConstraintKind::Vertical { a: s1, b: Some(s2) });
+            drag(&mut ed, &mut d, mm(30.01, 15.01), mm(to.0, to.1));
+            let kinds: Vec<_> = d.sketch.constraints().map(|k| k.kind.clone()).collect();
+            assert_eq!(kinds.len(), 3, "onto the first line's {what}: nothing added: {kinds:?}");
+            let (a2, b2) = d.sketch.endpoints(l2).unwrap();
+            assert!(near(d.sketch.point(b2).unwrap(), mm(to.0, to.1)) && (d.sketch.point(a2).unwrap().y - 5.09e-3).abs() < 1e-7, "{what}: the second line taken along");
+        }
+    }
+
     /// Live (skasm spline-image-1125 (3)-(5)): a spline's handle swung near plumb snaps exactly vertical with a
     /// VERTICAL; its end dropped on its start (on the origin) takes no constraint; a Bezier control point dragged level
     /// with the origin takes HORIZONTAL.
@@ -13653,55 +13727,189 @@ mod tests {
         }
     }
 
-    /// Live2 ev1212-sketch-construction-mode-two-lines-l-again s19: a construction line drawn in construction mode, its
-    /// end woken, a regular line from above its start to above its end: HORIZONTAL and VERTICAL to that end.
+    /// Live2 2c8f8ecd87, 1ccf3e4d40 (Top, 3.6 px/mm): a line (10.19, 5.09)-(30.01, 5.09), then Escape once or twice
+    /// and l, or the next stroke dragged with the tool on: a line drawn the same way with both points at the first's
+    /// pixel x takes one point VERTICAL. None after the Line button, drawn the other way, 1 px off, only the start or
+    /// only the end there, slanted, or with a stroke between; vertical lines (5,5)-(5,25), (15,5)-(15,25) get no
+    /// HORIZONTAL.
     #[test]
-    fn a_lines_end_above_a_woken_construction_end_is_vertical_to_it() {
+    fn a_line_drawn_the_same_way_over_the_last_ones_points_takes_one_vertical() {
         let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
-        for (construction, on_screen) in [(false, false), (true, false), (false, true), (true, true)] {
+        let wpp = 1e-3 / 3.6;
+        let stroke = |ed: &mut SketchEditor, d: &mut SketchData, a: DVec2, b: DVec2, dragged: bool| {
+            ed.pointer_move(d, a, false, false);
+            let h = d.sketch.pick(a, ed.world_per_px * 4.0);
+            ed.hover = h;
+            ed.tool_down(d, a, h, false, false);
+            if dragged {
+                for k in 1..=20 {
+                    ed.tool_drag(d, a + (b - a) * (f64::from(k) / 20.0));
+                }
+            } else {
+                ed.tool_up(d, a);
+                ed.pointer_move(d, b, false, false);
+                let h = d.sketch.pick(b, ed.world_per_px * 4.0);
+                ed.hover = h;
+                ed.tool_down(d, b, h, false, false);
+            }
+            ed.tool_up(d, b);
+        };
+        type Seg = ((f64, f64), (f64, f64));
+        let (first, level): (Seg, Seg) = (((10.1885, 5.0943), (30.0148, 5.0943)), ((10.1885, 15.0074), (30.0148, 15.0074)));
+        let px = 1.0 / 3.6;
+        let cases: [(&str, Seg, Seg, Option<Seg>, usize); 11] = [
+            ("once", first, level, None, 1),
+            ("twice", first, level, None, 1),
+            ("dragged", first, level, None, 1),
+            ("button", first, level, None, 0),
+            ("once", first, (level.1, level.0), None, 0),
+            ("once", first, ((level.0.0 + px, level.0.1), (level.1.0 + px, level.1.1)), None, 0),
+            ("once", first, (level.0, (25.1, 15.0074)), None, 0),
+            ("once", first, ((14.0, 15.0074), level.1), None, 0),
+            ("once", first, ((20.1, 25.2), level.1), None, 0),
+            ("once", first, level, Some(((10.1885, 25.0), (5.0, 35.0))), 0),
+            ("once", ((5.0, 5.0), (5.0, 25.0)), ((15.0, 5.0), (15.0, 25.0)), None, 0),
+        ];
+        for (mode, (a1, b1), (a2, b2), between, verticals) in cases {
             let (mut ed, mut d) = editor(Tool::Line);
-            ed.world_per_px = 2.75e-4;
-            if on_screen {
-                ed.screen_map = Some((DVec2::ZERO, v(2.75e-4, 0.0), v(0.0, -2.75e-4)));
+            ed.world_per_px = wpp;
+            ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+            let dragged = mode == "dragged";
+            let at = |p: (f64, f64)| mm(p.0, p.1);
+            stroke(&mut ed, &mut d, at(a1), at(b1), dragged);
+            match mode {
+                "once" => _ = ed.cancel(),
+                "twice" => {
+                    ed.cancel();
+                    ed.cancel();
+                }
+                "button" => ed.set_tool(Tool::Line),
+                _ => {}
             }
-            ed.construction = construction;
-            click(&mut ed, &mut d, mm(10.1885, 5.0943));
-            click(&mut ed, &mut d, mm(30.0148, 5.0943));
-            while ed.tool != Tool::Select {
+            if !dragged {
+                assert_eq!(ed.tool, Tool::Select, "{mode}: the tool off");
+                ed.set_tool(Tool::Line);
+            }
+            if let Some((a, b)) = between {
+                stroke(&mut ed, &mut d, at(a), at(b), dragged);
                 ed.cancel();
+                ed.set_tool(Tool::Line);
             }
-            ed.set_tool(Tool::Line);
-            let line = d.sketch.entities().find(|e| e.kind() == EntityKind::Line).unwrap().id;
-            let (_, end) = d.sketch.endpoints(line).unwrap();
-            ed.wake(end);
-            click(&mut ed, &mut d, mm(10.1885, 15.0074));
-            click(&mut ed, &mut d, mm(30.0148, 15.0074));
-            let kinds: Vec<_> = d.sketch.constraints().map(|c| c.kind.clone()).collect();
-            assert_eq!(kinds.iter().filter(|k| matches!(k, ConstraintKind::Vertical { .. })).count(), 1, "construction {construction}, on screen {on_screen}: {kinds:?}");
+            stroke(&mut ed, &mut d, at(a2), at(b2), dragged);
+            let what = format!("{mode} {a1:?}-{b1:?} then {a2:?}-{b2:?}, between {between:?}");
+            let pairs = d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Vertical { b: Some(_), .. })).count();
+            assert_eq!(pairs, verticals, "{what}");
+            let level_pairs = d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Horizontal { b: Some(_), .. })).count();
+            assert_eq!(level_pairs, 0, "{what}: no point HORIZONTAL");
         }
     }
 
-    /// Live2 ev1212-sketch-two-selected-click-one-again s16: a line, one Escape, l, then a line from above the first's
-    /// start to above its end: HORIZONTAL and VERTICAL to the first's end (the pointer last on it). Two Escapes forget
-    /// it (live sketch-mirror-undo-midway s15).
+    /// Live2 ae84c8d6db, e144ee5ae2 (Top, 3.6 px/mm): a line (10.19, 5.09)-(30.01, 5.09), regular or construction,
+    /// then Escape once, Escape twice or the Line button again, and l: a second line started 0, 1, 2 or 4 px right of
+    /// the first's start gets no VERTICAL with it, and one ended 1 px above the first's end gets no HORIZONTAL with it.
+    /// Ending a line keeps no woken point.
     #[test]
-    fn a_line_after_one_escape_aligns_with_the_last_lines_end() {
+    fn ending_a_line_keeps_no_woken_point() {
         let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
-        for escapes in [1, 2] {
-            let (mut ed, mut d) = editor(Tool::Line);
-            ed.world_per_px = 2.75e-4;
-            ed.screen_map = Some((DVec2::ZERO, v(2.75e-4, 0.0), v(0.0, -2.75e-4)));
-            click(&mut ed, &mut d, mm(10.1885, 5.0943));
-            click(&mut ed, &mut d, mm(30.0148, 5.0943));
-            for _ in 0..escapes {
-                ed.cancel();
+        let wpp = 1e-3 / 3.6;
+        for construction in [false, true] {
+            for mode in ["once", "twice", "button"] {
+                for (off_px, above_end) in [(0.0, false), (1.0, false), (2.0, false), (4.0, false), (0.0, true)] {
+                    let (mut ed, mut d) = editor(Tool::Line);
+                    ed.world_per_px = wpp;
+                    ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+                    ed.construction = construction;
+                    click(&mut ed, &mut d, mm(10.1885, 5.0943));
+                    // (The walk on from the start, as the replay's.)
+                    ed.pointer_move(&mut d, mm(10.1885, 5.0943), false, false);
+                    click(&mut ed, &mut d, mm(30.0148, 5.0943));
+                    match mode {
+                        "once" => _ = ed.cancel(),
+                        "twice" => {
+                            ed.cancel();
+                            ed.cancel();
+                        }
+                        _ => ed.set_tool(Tool::Line),
+                    }
+                    assert_eq!(ed.tool, Tool::Select, "{mode}: the tool off");
+                    ed.construction = false;
+                    ed.set_tool(Tool::Line);
+                    let (a, b) = if above_end { (mm(45.0, 25.0), mm(35.0, 5.0943 + 1.0 / 3.6)) } else { (mm(10.1885 + off_px / 3.6, 15.0074), mm(25.0, 25.0)) };
+                    click(&mut ed, &mut d, a);
+                    click(&mut ed, &mut d, b);
+                    let point_pairs: Vec<_> = d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Vertical { b: Some(_), .. } | ConstraintKind::Horizontal { b: Some(_), .. })).map(|c| c.kind.clone()).collect();
+                    assert!(point_pairs.is_empty(), "construction {construction}, {mode}, {off_px} px, above the end {above_end}: {point_pairs:?}");
+                }
             }
-            assert_eq!(ed.tool, Tool::Select);
-            ed.set_tool(Tool::Line);
-            click(&mut ed, &mut d, mm(10.1885, 15.0074));
-            click(&mut ed, &mut d, mm(30.0148, 15.0074));
-            let verticals = d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Vertical { .. })).count();
-            assert_eq!(verticals, usize::from(escapes == 1), "{escapes} Escape(s)");
+        }
+    }
+
+    /// Live2 ev1213-sketch-strokes-* (a565ccec77, Top, 3.6 px/mm): a line (10.19, 5.09)-(30.01, 5.09), then Escape
+    /// once, Escape twice, the Line button again, or no Escape at all (dragged strokes, the tool on). A second line
+    /// pressed 2 px right and 1 px above the end, ended at (30.3, 20): COINCIDENT on the end, VERTICAL, its end at
+    /// (30.01, 20.24), every way. A second line (40.2, 20.24) -> (30.57, 12.25), its end 2 px right of the first's end:
+    /// no alignment, nothing added (after Escape once and dragged).
+    #[test]
+    fn line_strokes_after_a_line_match_live2_takes() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        // (The hover picks within 4 px, at this zoom.)
+        let press = |ed: &mut SketchEditor, d: &mut SketchData, p: DVec2| {
+            ed.pointer_move(d, p, false, false);
+            let h = d.sketch.pick(p, ed.world_per_px * 4.0);
+            ed.hover = h;
+            ed.tool_down(d, p, h, false, false);
+        };
+        let stroke = |ed: &mut SketchEditor, d: &mut SketchData, a: DVec2, b: DVec2, dragged: bool| {
+            press(ed, d, a);
+            if dragged {
+                for k in 1..=20 {
+                    ed.tool_drag(d, a + (b - a) * (f64::from(k) / 20.0));
+                }
+            } else {
+                ed.tool_up(d, a);
+                press(ed, d, b);
+            }
+            ed.tool_up(d, b);
+        };
+        for (mode, near) in [("once", true), ("twice", true), ("button", true), ("dragged", true), ("once", false), ("dragged", false)] {
+            let (mut ed, mut d) = editor(Tool::Line);
+            ed.world_per_px = 1e-3 / 3.6;
+            ed.screen_map = Some((DVec2::ZERO, v(1e-3 / 3.6, 0.0), v(0.0, -1e-3 / 3.6)));
+            let dragged = mode == "dragged";
+            stroke(&mut ed, &mut d, mm(10.1885, 5.0943), mm(30.0148, 5.0943), dragged);
+            match mode {
+                "once" => _ = ed.cancel(),
+                "twice" => {
+                    ed.cancel();
+                    ed.cancel();
+                }
+                "button" => ed.set_tool(Tool::Line),
+                _ => {}
+            }
+            if !dragged {
+                assert_eq!(ed.tool, Tool::Select, "{mode}: the tool off");
+                ed.set_tool(Tool::Line);
+            }
+            let (a, b) = if near { (mm(30.0148 + 2.0 / 3.6, 5.0943 + 1.0 / 3.6), mm(30.3, 20.0)) } else { (mm(40.2033, 20.2393), mm(30.5655, 12.2538)) };
+            stroke(&mut ed, &mut d, a, b, dragged);
+            let mut kinds: Vec<String> = d.sketch.constraints().map(|c| format!("{:?}", c.kind).split([' ', '{']).next().unwrap_or_default().to_string()).collect();
+            // (A point the two lines share is live's COINCIDENT, as the state dump counts it.)
+            let lines: Vec<EntityId> = d.sketch.entities().filter(|e| e.kind() == EntityKind::Line).map(|e| e.id).collect();
+            let ends = |l: EntityId| d.sketch.endpoints(l).map(|(a, b)| vec![a, b]).unwrap_or_default();
+            if let [l1, l2] = lines[..] {
+                kinds.extend(ends(l1).into_iter().filter(|p| ends(l2).contains(p)).map(|_| "Coincident".to_string()));
+            }
+            kinds.sort();
+            let last = d.sketch.entities().filter(|e| e.kind() == EntityKind::Line).last().unwrap().id;
+            let (s0, e0) = d.sketch.endpoints(last).unwrap();
+            let (s0, e0) = (d.sketch.point(s0).unwrap() * 1e3, d.sketch.point(e0).unwrap() * 1e3);
+            if near {
+                assert_eq!(kinds, ["Coincident", "Horizontal", "Vertical"], "{mode} near the end: {s0} {e0}");
+                assert!((s0 - DVec2::new(30.0148, 5.0943)).length() < 1e-6 && (e0.x - 30.0148).abs() < 1e-6, "{mode}: {s0} {e0}");
+            } else {
+                assert_eq!(kinds, ["Horizontal"], "{mode} above the end: {s0} {e0}");
+                assert!((e0.x - 30.5655).abs() < 0.05, "{mode}: no snap to the end's x: {e0}");
+            }
         }
     }
 
@@ -15497,9 +15705,7 @@ mod tests {
                 ed.tool_down(d, p, hv, false, false);
                 ed.tool_up(d, p);
             }
-            // (Each stroke a fresh Line: the last line's end doesn't stay woken for the next, as one Escape would keep it.)
             ed.cancel();
-            ed.set_tool(Tool::Select);
             d.sketch.entities().filter(|e| e.kind() == EntityKind::Line).last().unwrap().id
         };
         let kinds = |d: &SketchData, l: EntityId| -> Vec<String> {
@@ -19709,6 +19915,32 @@ mod tests {
             assert_eq!(d.sketch.constraints().count(), 0, "construction {construction}: no dimension");
             assert!(ed.picks.is_empty() && ed.toast.is_none());
         }
+    }
+
+    /// Live2 ev1212-sketch-dimensioned-line-drag-endpoint s27: with Dimension on, a line pressed and dragged picks
+    /// nothing (selection 0, no Length readout); a press released in place still picks it.
+    #[test]
+    fn a_press_dragged_with_dimension_on_picks_nothing() {
+        let (mut ed, mut d) = editor(Tool::Dimension);
+        let l = d.sketch.add_line(v(0.01, 0.01), v(0.03, 0.01));
+        let p = v(0.015, 0.01);
+        ed.pointer_move(&mut d, p, false, false);
+        let h = d.sketch.pick(p, PX * 4.0);
+        assert_eq!(h, Some(l));
+        ed.tool_down(&mut d, p, h, false, false);
+        assert_eq!(ed.tool_picks(), vec![l], "the press picks the line");
+        for k in 1..=10 {
+            ed.tool_drag(&mut d, p + v(-0.0005, 0.0005) * k as f64);
+        }
+        ed.tool_up(&mut d, p + v(-0.005, 0.005));
+        assert!(ed.tool_picks().is_empty(), "the drag takes the pick back");
+        assert_eq!(ed.tool, Tool::Dimension);
+        // A wobble under the click slop still picks.
+        ed.pointer_move(&mut d, p, false, false);
+        ed.tool_down(&mut d, p, h, false, false);
+        ed.tool_drag(&mut d, p + v(PX, 0.0));
+        ed.tool_up(&mut d, p + v(PX, 0.0));
+        assert_eq!(ed.tool_picks(), vec![l]);
     }
 
     #[test]

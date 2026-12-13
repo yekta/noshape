@@ -268,3 +268,268 @@ fn a_double_click_on_a_label_with_dimension_on_opens_its_box(cx: &mut TestAppCon
     press_label(cx, window, &view, cid, at, 2);
     assert!(cx.update(|cx| view.read(cx).dim_input.as_ref().is_some_and(|(c, _, _)| *c == cid)), "its box opens");
 }
+
+/// Live2 ev1212-sketch-dimensioned-line-drag-endpoint s27: with the Dimension tool still on, the dimensioned line
+/// pressed and dragged picks nothing (no selection, no Length readout) and moves nothing.
+#[gpui::test]
+fn a_drag_on_a_line_with_dimension_on_picks_nothing(cx: &mut TestAppContext) {
+    let (window, view, _, _) = dimensioned_line(cx, "dim-on-line-drag");
+    let before = dimensions(cx, &view);
+    let (from, to) = (sk(cx, &view, 15., 5.), sk(cx, &view, 10., 10.));
+    drag(cx, window, &view, from, to, 25);
+    let picks = cx.update(|cx| view.read(cx).sketch.as_ref().map(|ed| (ed.tool, ed.tool_picks(), ed.selection.len())).unwrap());
+    assert_eq!(picks, (Tool::Dimension, vec![], 0), "nothing picked, the tool on");
+    assert_eq!(dimensions(cx, &view), before, "the length kept");
+}
+
+/// A click carrying `modifiers`.
+fn click_with(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>, at: (f64, f64), modifiers: Modifiers) {
+    let at = DVec2::new(at.0, at.1);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        let vp = v.viewport.clone();
+        vp.update(cx, |vp, _| vp.place_pointer(at));
+        for ev in [
+            ViewportEvent::PointerMove { position: at, modifiers },
+            ViewportEvent::ToolDown { position: at, modifiers, click_count: 1 },
+            ViewportEvent::ToolUp { position: at, modifiers },
+        ] {
+            v.on_viewport_event(&vp, &ev, w, cx);
+        }
+    })).unwrap();
+    draw(cx, window);
+}
+
+/// Live2 ev1212-sketch-rect-first-click-then-undo, -arc-two-clicks-then-undo: undo with a rectangle or an arc only
+/// partly placed takes the last finished shape (the line) off and ends the tool; redo brings the line back.
+#[gpui::test]
+fn undo_with_a_shape_half_placed_takes_the_last_shape_off(cx: &mut TestAppContext) {
+    for (key, pts) in [("g", vec![(10., 10.)]), ("a", vec![(10., 10.), (30., 10.)])] {
+        let (window, view) = line(cx, &format!("undo-half-{key}"));
+        keys(cx, window, &[key]);
+        for (x, y) in pts {
+            let p = sk(cx, &view, x, y);
+            click(cx, window, &view, p);
+        }
+        assert_eq!(state(cx, &view).1, 1, "{key}: only the line so far");
+        keys(cx, window, &["secondary-z"]);
+        assert_eq!(state(cx, &view), (Tool::Select, 0, 0), "{key}: undo takes the line off and ends the tool");
+        redo(cx, window, &view);
+        assert_eq!(state(cx, &view), (Tool::Select, 1, 0), "{key}: redo brings the line back");
+    }
+}
+
+/// Live2 ev1212-sketch-chain-tool-on-backspace, -line-tool-on-delete-nothing-selected: Backspace or Delete with Line
+/// on (nothing selected) removes nothing, adds no undo step, and the tool stays.
+#[gpui::test]
+fn backspace_or_delete_with_line_on_removes_nothing(cx: &mut TestAppContext) {
+    for key in ["backspace", "delete"] {
+        let (window, view) = sketch_with(cx, &format!("line-on-{key}"), Tool::Line);
+        for (x, y) in [(10., 5.), (30., 5.), (30., 20.)] {
+            let p = sk(cx, &view, x, y);
+            click(cx, window, &view, p);
+        }
+        assert_eq!(state(cx, &view), (Tool::Line, 2, 0), "two lines, Line on");
+        keys(cx, window, &[key]);
+        assert_eq!(state(cx, &view), (Tool::Line, 2, 0), "{key}: nothing removed, the tool stays");
+        keys(cx, window, &["escape", "escape", "secondary-z"]);
+        assert_eq!(state(cx, &view), (Tool::Select, 1, 0), "{key}: undo takes the second line off: {key} was no step");
+    }
+}
+
+/// Live2 ev1212-sketch-line-first-click-then-enter: Enter after a line's first click keeps it pending (Line on); the
+/// next click completes the line.
+#[gpui::test]
+fn enter_after_a_lines_first_click_keeps_it_pending(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "line-enter-pending", Tool::Line);
+    let p = sk(cx, &view, 10., 5.);
+    click(cx, window, &view, p);
+    keys(cx, window, &["enter"]);
+    assert_eq!(state(cx, &view), (Tool::Line, 0, 0), "still pending, Line on");
+    let p = sk(cx, &view, 30., 5.);
+    click(cx, window, &view, p);
+    assert_eq!(state(cx, &view), (Tool::Line, 1, 0), "the next click completes the line");
+}
+
+/// Live2 ev1212-sketch-line-click-then-shift-click-circle-and-line, -mod-click-: with the line selected, Shift-click
+/// adds the circle and Shift-click on the line takes it out; Control-click changes nothing (live's "mod" there is
+/// Control: it opens the context menu, as a right-click).
+#[gpui::test]
+fn shift_click_toggles_and_control_click_does_nothing(cx: &mut TestAppContext) {
+    for (name, mods, counts) in [("shift", Modifiers::shift(), [2, 1]), ("control", Modifiers { control: true, ..Modifiers::default() }, [1, 1])] {
+        let (window, view) = line(cx, &format!("{name}-click-toggle"));
+        keys(cx, window, &["c"]);
+        for (x, y) in [(20., 15.), (25., 15.)] {
+            let p = sk(cx, &view, x, y);
+            click(cx, window, &view, p);
+        }
+        keys(cx, window, &["escape"]);
+        let line_at = sk(cx, &view, 20., 5.);
+        click(cx, window, &view, line_at);
+        assert_eq!(state(cx, &view), (Tool::Select, 2, 1), "{name}: the line selected");
+        let rim = sk(cx, &view, 25., 15.);
+        click_with(cx, window, &view, rim, mods);
+        assert_eq!(state(cx, &view).2, counts[0], "{name}-click on the circle");
+        click_with(cx, window, &view, line_at, mods);
+        assert_eq!(state(cx, &view).2, counts[1], "{name}-click on the line");
+    }
+}
+
+/// The keys that type `text` (a space as "space").
+fn type_text(cx: &mut TestAppContext, window: AnyWindowHandle, text: &str) {
+    let ks: Vec<String> = text.chars().map(|c| if c == ' ' { "space".to_string() } else { c.to_string() }).collect();
+    keys(cx, window, &ks.iter().map(String::as_str).collect::<Vec<_>>());
+}
+
+/// The sketch's one dimension and its stored text.
+fn the_dimension(cx: &mut TestAppContext, view: &Entity<PartStudioView>) -> Option<(noshape_sketch::ConstraintId, String)> {
+    cx.update(|cx| {
+        let d = view.read(cx).sketch_data(cx).expect("sketch data");
+        let c = d.sketch.constraints().find(|c| c.value().is_some())?.id;
+        Some((c, d.dimension_exprs.get(&c.0).map(|e| e.text.clone()).unwrap_or_default()))
+    })
+}
+
+/// Live2 ev1212-sketch-dimension-dblclick-retyped-*, -circle-dimension-dblclick-retyped-*: a sketch dimension's box
+/// follows the typed-text undo rule. "30 mm" stored: "30" or "30 mm" typed again is no undo step (the next undo goes past
+/// the value); "3 cm", an expression or "30.0" is one step each (the next undo gives "30 mm" back). The same for a
+/// circle's diameter.
+#[gpui::test]
+fn a_dimension_retyped_makes_a_step_only_for_new_text(cx: &mut TestAppContext) {
+    let line_cases = [("30", false), ("30 mm", false), ("3 cm", true), ("60/2", true), ("30.0", true)];
+    let circle_cases = [("10", false), ("10 mm", false), ("1 cm", true)];
+    for (circle, cases) in [(false, &line_cases[..]), (true, &circle_cases[..])] {
+        for (k, (typed, step)) in cases.iter().enumerate() {
+            let (window, view) = if circle {
+                let (window, view) = sketch_with(cx, &format!("retype-circle-{k}"), Tool::Circle);
+                for (x, y) in [(20., 15.), (25., 15.)] {
+                    let p = sk(cx, &view, x, y);
+                    click(cx, window, &view, p);
+                }
+                keys(cx, window, &["escape", "escape", "d"]);
+                for (x, y) in [(25., 15.), (32., 22.)] {
+                    let p = sk(cx, &view, x, y);
+                    click(cx, window, &view, p);
+                }
+                (window, view)
+            } else {
+                let (window, view) = line(cx, &format!("retype-line-{k}"));
+                keys(cx, window, &["d"]);
+                for (x, y) in [(15., 5.), (15., 12.)] {
+                    let p = sk(cx, &view, x, y);
+                    click(cx, window, &view, p);
+                }
+                (window, view)
+            };
+            let stored = if circle { "10 mm" } else { "30 mm" };
+            type_text(cx, window, stored.trim_end_matches(" mm"));
+            keys(cx, window, &["enter", "escape"]);
+            let (cid, text) = the_dimension(cx, &view).expect("the dimension");
+            assert_eq!(text, stored, "circle {circle}: the typed value stored with its unit");
+            cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_dim_edit(cid, w, cx))).unwrap();
+            draw(cx, window);
+            type_text(cx, window, typed);
+            keys(cx, window, &["enter"]);
+            assert!(cx.update(|cx| view.read(cx).dim_input.is_none()), "{typed:?}: Enter closes the box");
+            keys(cx, window, &["secondary-z"]);
+            let back = the_dimension(cx, &view).map(|(_, t)| t);
+            assert_eq!(back.as_deref() == Some(stored), *step, "{typed:?} over {stored:?}: one undo gives {back:?}");
+        }
+    }
+}
+
+/// The sketch's constraint kinds, upper case and sorted (live's names).
+fn kinds(cx: &mut TestAppContext, view: &Entity<PartStudioView>) -> Vec<String> {
+    cx.update(|cx| {
+        let d = view.read(cx).sketch_data(cx).expect("sketch data");
+        let mut k: Vec<String> = d.sketch.constraints().map(|c| format!("{:?}", c.kind).split([' ', '{', '(']).next().unwrap_or_default().to_uppercase()).collect();
+        k.sort();
+        k
+    })
+}
+
+/// Live2 ev1212-sketch-line-starts-on-line-middle, -line-from-circle-centre, -arc-ends-on-line-endpoints: a line started
+/// on another line's middle is MIDPOINT + PERPENDICULAR to it; on a circle's centre, COINCIDENT; a 3 point arc on both
+/// ends of a line, two COINCIDENTs (shared points here). (A start a few px from a line's end: scene line_strokes_after_a_line_match_live2_takes.)
+#[gpui::test]
+fn shapes_started_on_sketch_points_take_live_constraints(cx: &mut TestAppContext) {
+    type Case = (&'static str, Tool, Vec<(f64, f64)>, &'static str, Vec<(f64, f64)>, Vec<&'static str>);
+    let line_first = vec![(10., 5.), (30., 5.)];
+    let cases: Vec<Case> = vec![
+        ("middle", Tool::Line, line_first.clone(), "l", vec![(20., 5.), (20., 15.)], vec!["HORIZONTAL", "MIDPOINT", "PERPENDICULAR"]),
+        ("centre", Tool::Circle, vec![(20., 15.), (25., 15.)], "l", vec![(20., 15.), (35., 15.)], vec!["COINCIDENT", "HORIZONTAL"]),
+        // (The third point well off the semicircle and the middle at this zoom, as live's (20,12) at 3.6 px/mm; the ends shared are
+        // live's 2 COINCIDENT.)
+        ("arc", Tool::Line, line_first, "a", vec![(10., 5.), (30., 5.), (20., 25.)], vec!["HORIZONTAL"]),
+    ];
+    for (name, first, pts, key, then, want) in cases {
+        let (window, view) = sketch_with(cx, &format!("starts-{name}"), first);
+        for (x, y) in pts {
+            let p = sk(cx, &view, x, y);
+            click(cx, window, &view, p);
+        }
+        keys(cx, window, &["escape", key]);
+        for (x, y) in then {
+            let p = sk(cx, &view, x, y);
+            click(cx, window, &view, p);
+        }
+        assert_eq!(kinds(cx, &view), want, "{name}");
+    }
+}
+
+/// A chain case: name, clicks, the last click's x offset in px, the constraints expected.
+type ChainCase = (&'static str, Vec<(f64, f64)>, f64, Vec<&'static str>);
+
+/// Live2 0d7bf4d745 ev1213-sketch-chain-*: inside one Line chain no point aligns with an earlier one: (10,5), (30,5),
+/// (30,20), then (10,20) over the first point or 1 px off it: only the segments' own 2 HORIZONTAL + 1 VERTICAL (the
+/// 2 COINCIDENT are shared points here); a slanted last segment ending over the first point: 1 HORIZONTAL; (10,5),
+/// (20,15), (30,5): no HORIZONTAL, the second segment PERPENDICULAR. Each undo takes the last segment only.
+#[gpui::test]
+fn a_line_chain_takes_no_point_alignment_within_it(cx: &mut TestAppContext) {
+    let cases: [ChainCase; 7] = [
+        ("over", vec![(10., 5.), (30., 5.), (30., 20.), (10., 20.)], 0.0, vec!["HORIZONTAL", "HORIZONTAL", "VERTICAL"]),
+        // Live2 e6ca3bf75b ev1213-sketch-chain-third-point-at-first-x, -fourth-point-at-second-x-no-right-angles (the
+        // right angle as drawn; the last point at y 0 level with the origin), -fourth-point-at-second-y (both turns
+        // snap square).
+        ("third-at-first-x", vec![(10., 5.), (25., 15.), (10., 25.)], 0.0, vec![]),
+        ("fourth-at-second-x", vec![(10., 5.), (20., 20.), (35., 10.), (20., 0.)], 0.0, vec!["HORIZONTAL", "PERPENDICULAR"]),
+        ("fourth-at-second-y", vec![(10., 10.), (20., 20.), (30., 12.), (40., 20.)], 0.0, vec!["PERPENDICULAR", "PERPENDICULAR"]),
+        ("1px", vec![(10., 5.), (30., 5.), (30., 20.), (10., 20.)], 1.0, vec!["HORIZONTAL", "HORIZONTAL", "VERTICAL"]),
+        ("slanted", vec![(10., 5.), (30., 5.), (20., 20.), (10., 25.)], 0.0, vec!["HORIZONTAL"]),
+        ("level", vec![(10., 5.), (20., 15.), (30., 5.)], 0.0, vec!["PERPENDICULAR"]),
+    ];
+    for (name, pts, nudge, want) in cases {
+        let (window, view) = sketch_with(cx, &format!("chain-{name}"), Tool::Line);
+        let last = pts.len() - 1;
+        for (i, (x, y)) in pts.into_iter().enumerate() {
+            let p = sk(cx, &view, x, y);
+            click(cx, window, &view, if i == last { (p.0 + nudge, p.1) } else { p });
+        }
+        assert_eq!(kinds(cx, &view), want, "{name}");
+        let segs = last;
+        keys(cx, window, &["escape", "secondary-z"]);
+        assert_eq!(state(cx, &view), (Tool::Select, segs - 1, 0), "{name}: undo takes the last segment only");
+    }
+}
+
+/// Live2 0d7bf4d745 ev1213-sketch-chain-closes-on-first-point: (10,5), (30,5), (30,20), back on (10,5): the triangle
+/// closes on 3 shared points (live's 3 COINCIDENT), HORIZONTAL, VERTICAL; the tool stays on and the next click adds
+/// nothing; Escape, then undo takes the closing segment only and redo brings it back.
+#[gpui::test]
+fn a_chain_closed_on_its_first_point_keeps_the_tool(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "chain-closes", Tool::Line);
+    for (x, y) in [(10., 5.), (30., 5.), (30., 20.), (10., 5.)] {
+        let p = sk(cx, &view, x, y);
+        click(cx, window, &view, p);
+    }
+    let points = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).sketch_data(cx).expect("sketch data").sketch.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Point).count());
+    assert_eq!(state(cx, &view), (Tool::Line, 3, 0), "closed, the tool on");
+    assert_eq!(points(cx), 3, "the corners shared");
+    assert_eq!(kinds(cx, &view), ["HORIZONTAL", "VERTICAL"]);
+    let p = sk(cx, &view, 20., 30.);
+    click(cx, window, &view, p);
+    assert_eq!(state(cx, &view), (Tool::Line, 3, 0), "the next click adds nothing");
+    keys(cx, window, &["escape", "secondary-z"]);
+    assert_eq!(state(cx, &view), (Tool::Select, 2, 0), "undo takes the closing segment only");
+    redo(cx, window, &view);
+    assert_eq!(state(cx, &view).1, 3, "redo brings it back");
+}
