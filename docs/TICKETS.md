@@ -9,6 +9,9 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   suites/uipv-hole2; compared after the setup shot): switching a Ø 5 mm hole to Countersink, live's countersink diameter defaults to
   11.2 mm (title "Ø 5 mm ↧ 12 mm | ⌵Ø 11.2 mm X 90°"), ours 10 mm (2 x the hole). live hole-countersink-tab: Ø 6.35 mm -> ⌵Ø 13.44 mm.
   Not a fixed ratio (2.24 / 2.12): take live's table. ev1211-hole-on-sketch-point matches after setup.
+- [ ] P3 **EV1212-HIDDEN-PART-ROW-TOOLTIP (psui)** ev1212-part-hover-hidden-part-row-tooltip s10 (qa 12-13 12:3x, green f6336bb16,
+  suites/uipv-ev1212as): Part 2 hidden from its row menu, then a 1.8 s hover on its Parts row: live's tooltip "Part 2 (Hidden)",
+  ours "Part 2". The Part Studio twin of ASM-HIDDEN-ROW-TOOLTIP (assembly instance rows, verified 11-26).
 - [ ] P3 **EV1212-TOP-DROP-ROW-TOOLTIP (psui)** ev1212-fl-hover-fillet-error-row-after-reorder-tooltip s5-7 (qa 12-13 12:3x, green
   f6336bb16 with 2c7ee2fa74, suites/uipv-ev1212at): Fillet 1 dragged to the top (above Sketch 1, it fails), then a 1.8 s hover on
   its row: live shows no tooltip at all (null from the drop through the hover), ours "Fillet 1" from right after the
