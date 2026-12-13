@@ -669,8 +669,9 @@ impl PartStudioView {
                         // an edge): Hide other parts and Hide all parts follow,
                         // as in the parts list.
                         // A surface's face: Hide other surfaces / Hide all surfaces, of the surfaces (live
-                        // mistake-surface-assign-material, Surface 2 of Part 1 + 2 surfaces).
-                        if matches!(k, PickKind::Face | PickKind::Edge) && ((several_parts && solid_body) || other_surfaces) {
+                        // mistake-surface-assign-material, Surface 2 of Part 1 + 2 surfaces). A vertex too (live2
+                        // ev1212-view-menu-vertex-items: Part 1's corner).
+                        if matches!(k, PickKind::Face | PickKind::Edge | PickKind::Vertex) && ((several_parts && solid_body) || other_surfaces) {
                             let keep = b.clone();
                             let (label, only) = if solid_body { ("parts", None) } else { ("surfaces", Some("surfaces")) };
                             let of = move |d: &noshape_model::display::BodyDisplay| only.is_none_or(|o| super::part_section(d) == o);

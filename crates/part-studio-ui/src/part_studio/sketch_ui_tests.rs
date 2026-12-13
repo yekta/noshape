@@ -6901,6 +6901,30 @@ fn an_edge_midpoint_has_the_points_menu(cx: &mut TestAppContext) {
     assert!(of_point.iter().any(|l| l == "Delete Extrude 1") && of_point.iter().any(|l| l == "Edit Extrude 1…"), "{of_point:?}");
 }
 
+/// Live2 ev1212-view-menu-vertex-items s1-4 (qa EV1212-VERTEX-MENU-HIDE-ROWS): with two parts, Part 1's corner
+/// right-clicked in the view has Hide Part 1, Hide other parts, Hide all parts, Isolate… in that order, as a face's.
+#[gpui::test]
+fn a_vertex_menu_hides_other_and_all_parts(cx: &mut TestAppContext) {
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "10 mm", "operationType": "NEW" } },
+        { "type": "newSketch", "name": "Sketch 2", "plane": "Top", "shapes": [{ "corner_rectangle": [[60, 0], [80, 20]] }] },
+        { "type": "extrude", "name": "Extrude 2", "params": { "entities": ["Sketch 2 region 0"], "endBound": "BLIND", "depth": "15 mm", "operationType": "NEW" } }
+    ] });
+    let (window, view) = part_studio_from(cx, "vertex-menu-hide", Some(start));
+    wait_until(cx, window, |cx| view.read(cx).display.bodies.iter().filter(|b| b.kind == noshape_model::display::BodyKind::Solid).count() == 2);
+    let (name, vertex) = cx.update(|cx| {
+        let v = view.read(cx);
+        let b = v.display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).expect("Part 1");
+        (b.name.clone(), b.vertex_refs[0].clone())
+    });
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_context_menu(Some(noshape_scene::builder::PickTarget { reference: vertex, kind: noshape_scene::builder::PickKind::Vertex, anchor: None }), gpui_kit::point(px(600.), px(400.)), w, cx))).unwrap();
+    draw(cx, window);
+    let labels = cx.update(|cx| view.read(cx).context_menu.as_ref().map(|(_, m, _)| m.read(cx).labels()).unwrap_or_default());
+    let at = labels.iter().position(|l| *l == format!("Hide {name}")).unwrap_or_else(|| panic!("Hide {name}: {labels:?}"));
+    assert_eq!(labels[at..at + 4], [format!("Hide {name}"), "Hide other parts".into(), "Hide all parts".into(), "Isolate…".into()], "{labels:?}");
+}
+
 /// Live multi-part-menu-1122 (qa FEEL-PS-MULTI-PART-MENU): the tops of two parts selected, the menu on either top is the
 /// two parts' (live's 26 rows less the cloud's Add comment and its separator), none greyed; on Part 1's unselected front
 /// face only the face count grows.
