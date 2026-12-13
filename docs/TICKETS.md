@@ -9,6 +9,11 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   suites/uipv-hole2; compared after the setup shot): switching a Ø 5 mm hole to Countersink, live's countersink diameter defaults to
   11.2 mm (title "Ø 5 mm ↧ 12 mm | ⌵Ø 11.2 mm X 90°"), ours 10 mm (2 x the hole). live hole-countersink-tab: Ø 6.35 mm -> ⌵Ø 13.44 mm.
   Not a fixed ratio (2.24 / 2.12): take live's table. ev1211-hole-on-sketch-point matches after setup.
+- [ ] P3 **EV1212-RENAMED-FEATURE-SELECTION-OWNER (psui)** ev1212-fl-rename-sketch-then-delete-it-undo-twice-redo-twice s11-12
+  (qa 12-13 12:1x, green ac6138adf with 9054e3434f, suites/uipv-ev1212ap): Sketch 3 renamed "Profile", then its row clicked: the
+  selection item's owner is "Sketch 3" in live (the name it was made with), ours "Profile". The feature twin of
+  EV1212-DELETE-PART-RENAMED-OWNER (9054e3434f keeps a renamed part's owner as made). Everything after the Delete matches.
+  The row above's last line is loose: in (a) live's bar goes after Sketch 1, not under Extrude 1; the steps are exact.
 - [ ] P3 **EV1212-ROLLBACK-BAR-AFTER-REORDER (psui)** ev1212-fl-rollback-then-drag-active-row-below-bar-undo-redo s5-8 and
   ev1212-fl-rollback-then-drag-rolled-row-above-bar-undo-redo s5-8 (qa 12-13 11:4x, green ac6138adf, suites/uipv-ev1212am): the bar is
   rolled to after Extrude 1 (Sketch 1, Extrude 1 | Sketch 2, Extrude 2). (a) Extrude 1 dragged below Extrude 2: live
