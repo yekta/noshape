@@ -4,34 +4,26 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## FACE-SKETCH RECORDER ARTEFACTS: all 34 tilted face-sketch seeds retaken and landed 12-12 (uip/run.mjs SKZ fix); none left.
-
-## NOW (22:10 UTC 12-13) lists/gens in /root/live2-scratch/l24
-- RUNNING: L2 eq (c38/genl2eq.py: H/V alignment to a HOVERED point vs no hover), L4 c114 (c114/gen114.py: Extrude type
-  15 unfocused, Depth abc Enter, Tab x2), then chained L4 c115 = psui EV1212-CONSUMED-TOOL-ROW-MENU (c115/gen115.py:
-  (a) after Subtract consumes Extrude 2's part, does hovering the Extrude 2 row highlight geometry? (b) an Add extrude:
-  does its row menu still offer Zoom to selection? menus via b60/js/menu2.js) -> results to psui DIRECT (~70k).
-  Each: an2s.py / an4c.py + ex21/px.py, write <dir>/live.json (c38/l2eq-live.json), put.py, commit, queue. Last QUEUED
-  54bfba79 (c113). skasm ~192k: its findings via lead. Done 12-13 late: ei..ep, c106..c113, pipe STEP for core
-  (docs/parity/c2-surf-workshop-pipe-bsurf-*-live-1213.*, bin/pipeexp.mjs = rollback+STEP via page fetch, XSRF header).
-  Key facts: PARALLEL reach = new line's END offset ~6.5-9.4 px (any ref > 40 px; 40 px ref never). Click reach: rim
-  1.5 yes/1.75 no; centre >=1.7 all sides; MIDPOINT 2.0; model corner 2.0 yes/2.5 no. Drag reach: end/centre 2.0 yes
-  2.5 no; rim 1.5 yes/2.0 no. Part Studio Escape never clears a selection (empty click does); Enter confirms
-  Extrude/Boolean; feature-row hover in a dialog = row only.
-  Analyse, put, commit, re-queue; sketch to skasm, dialog/selection to psui (agent_status first; >200k -> via lead).
-  Requests done 12-13: psui cm375-edge-face-sel retake (one-part block menu really lacks Delete Part/material/Add
-  comment rows; Curve/surface analysis now present); psui Material Variable tab (c105: #myMaterial field, '#'
-  autocomplete drop-up, length var stays invalid; js probes c105/*.js); skasm PARALLEL reach (ee/eg/eh: 250 px ref
-  1.5 yes 2.15 no; 76 px 5 yes 7 no; 40 px none even 2.7; a start near the hovered middle's x is pulled VERTICAL and
-  PARALLEL never joins it) and snap splits (ef: centre reach ~2 left/up/down vs 1.9 right none; HORIZONTAL only to
-  the LAST line's end; 45 deg line 1 mm off tangency no TANGENT).
-  Snap reach so far (no hover): centre 1.5 yes / 2 no; midpoint 2 yes / 2.6 no; line end 2 yes / 3 HORIZONTAL only.
-  L4 two-part setup: c97/gen97.py lines 1-49 (P2N = cylinder r5 on Part 1's top as a SEPARATE Part 2, region first,
-  then New; B=P2N+BOOL, BA about text, CT/CS Part 2 top/side, END). L4 analysis: ~/tmp/live/an4c.py <n> (dialog
-  fields/items, selection, focus, px vs 'picked'); px between shots: python3 -W ignore ex21/px.py <n> a b.
-  Gens: L2 = head -46 c38/genl2ca.py + seeds (SKT LINE CIR RECT ARC CHAIN TWOL SP K W S ESC() SUR DIM DRG BOX; hover
-  {"do":"hover","on":{"sketch_point":[x,y]},"ms":800}); L4 = first 43 lines of c85/gen85.py (OPEN SOLID P NUM OK TAB
-  PART BOOL F FIL CHA GEO SKF HOLE/HOLE_AB ps,pa=flush pin, H hover+shot, HE pointer away, TOP PT BT) + CP chip helper.
+## NOW (23:20 UTC 12-13) lists/gens in /root/live2-scratch/l24
+- Nothing running. Everything collected and queued: last QUEUED 639ffcbf (27 commits, live2-cov, ui-parity + docs/parity
+  only). 22:46 job failures (face-sketch file conflict) are superseded: lead OK'd ebc93c7a and later as the one stack.
+  Done 12-13 late: L2 eq..ev (c38/genl2e?.py), L4 c114..c123 (c1NN/gen1NN.py); c121/c122 NOT committed (a Section-view
+  menu click failed: the item is absent), c123 replaces them. Core Loft 3 mag 1.5 done (both conditions ERROR
+  LOFT_START_OR_END_CONDITIONS_WITH_GUIDES_FAILED; bin/loftcap.mjs = throwaway doc copy + REST + FS eval + STEP +
+  delete copy; docs/parity/c2-surf-workshop-singularities-loft3-*). Results already sent to skasm, psui and core.
+- NEXT: new L2 (sketch) + L4 (hover/select combined states, Boolean/Extrude dialogs) batches. Open ideas: why START
+  alignment reach (1.78 yes) > END reach (1.75 no); vertex/midpoint selections survive an empty click: what clears
+  them (Escape? another click?); a vertical edge click at (0,0,3) selected a POINT (midpoint reach in px?).
+- Key facts 12-13: hover-woken alignment: reach 1.5 yes / 1.75 no (end), several points stay woken, >=5 s, ends with
+  the next line; works for circle centre / rect corner; a hovered middle adds a MIDPOINT point; pointer moving off a
+  point wakes it (+ its line's PARALLEL); no motion = nothing woken. Part Studio: edge-middle click = MIDPOINT POINT;
+  empty click clears face/edge, not vertex/point; picked face/part/edge shows no hover in Extrude/Boolean/Fillet/
+  Chamfer; vertices don't hover in Fillet/Chamfer; Section view on an edge only with a face selected, name follows
+  the face ("Section plane 1 (Top)"/"(Front)"); a Subtract-consumed extrude row: row-only hover, no Zoom to selection.
+- Workflow: L2 gen = head of c38/genl2eu.py (to the first sc[) + seeds; L4 gen = exec first 51 lines of
+  c100/gen100.py (+ H, HE, PART, B/BA, TOP, CS); menus {"do":"js","file":".../b60/js/menu2.js"} -> step['js']['items'];
+  analysis ~/tmp/live/an2s.py / an4c.py, px ex21/px.py <n> a b; put cu/put.py (asserts every step ok); units
+  systemd-run l24-<x>-<lane> ... ev/lane.sh <2|4> <list> (test -s the list first).
 - uip/run.mjs 12-13: {"chip":i,"field":F} now hovers/clicks chip i's own row (was: the field centre = chip 0 picture,
   so c86 "chip 1" hovers were chip 0; seeds fixed to say so); {"button":"x","field":F,"index":i} = chip i's x.
 - LESSON (measured c95): picking a region on a part face AFTER New switches Extrude to Add by itself; pick the
