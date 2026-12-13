@@ -1,20 +1,20 @@
 {
  "scenario": "cm375-edge-face-sel",
- "recorded": "2026-12-06T05:34:30.228Z",
+ "recorded": "2026-12-13T19:24:29.803Z",
  "app": {
   "name": "live",
-  "version": "web runtime 0adacf98979b8345c542",
+  "version": "web runtime 4c2d0459d25659e861f8",
   "platform": "linux (Chrome over CDP, software GL)",
   "viewport": [
    1919,
    992
   ],
-  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-03.2"
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-08.10"
  },
  "live": {
   "document": "060c0461ca301a2c112f155e",
   "workspace": "96663039d748842f7c25efc6",
-  "element": "e7da830f0a1aa745c126276a",
+  "element": "f852f168755dbde87c56d2a3",
   "start": "block",
   "startElement": "d0643b8ab31b96fd21acb45e",
   "runner": "live2 .nstate-uip-4.json"
@@ -102,7 +102,7 @@
     "key": "f"
    },
    "ok": true,
-   "ti": 27977,
+   "ti": 31009,
    "pointer": {
     "at": [
      1000,
@@ -111,7 +111,7 @@
     "hover": [],
     "element": "div.navbar-document-and-workspace-names.os-row"
    },
-   "tdown": 27984,
+   "tdown": 31018,
    "state": {
     "focus": {
      "kind": "none"
@@ -187,8 +187,9 @@
     },
     "measure": null
    },
-   "t": 29924,
-   "te": 29924
+   "t": 33043,
+   "te": 33044,
+   "shot": "cm375-edge-face-sel-s01.png"
   },
   {
    "step": 2,
@@ -198,7 +199,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 29924,
+   "ti": 33504,
    "state": {
     "focus": {
      "kind": "none"
@@ -274,8 +275,8 @@
     },
     "measure": null
    },
-   "t": 33287,
-   "te": 33287
+   "t": 36905,
+   "te": 36905
   },
   {
    "step": 3,
@@ -290,13 +291,13 @@
     }
    },
    "ok": true,
-   "ti": 33287,
-   "tmove": 33359,
-   "moves": 1,
+   "ti": 36905,
+   "tmove": 36969,
+   "moves": 2,
    "hover": [
     "JHK"
    ],
-   "tdown": 34656,
+   "tdown": 39247,
    "at": [
     1173,
     482
@@ -395,8 +396,9 @@
      "panel": null
     }
    },
-   "t": 36658,
-   "te": 36658
+   "t": 41292,
+   "te": 41292,
+   "shot": "cm375-edge-face-sel-s03.png"
   },
   {
    "step": 4,
@@ -406,7 +408,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 36658,
+   "ti": 41526,
    "state": {
     "focus": {
      "kind": "none"
@@ -497,8 +499,8 @@
      "panel": null
     }
    },
-   "t": 39418,
-   "te": 39418
+   "t": 44335,
+   "te": 44335
   },
   {
    "step": 5,
@@ -513,13 +515,13 @@
     }
    },
    "ok": true,
-   "ti": 39418,
-   "tmove": 39462,
-   "moves": 1,
+   "ti": 44336,
+   "tmove": 44379,
+   "moves": 2,
    "hover": [
     "JHV"
    ],
-   "tdown": 40793,
+   "tdown": 45741,
    "at": [
     1145,
     506
@@ -543,6 +545,7 @@
       "Show dimensions",
       "Show dependencies of Extrude 1\u2026",
       "Hide Part 1",
+      "Curve/surface analysis\u2026",
       "Isolate\u2026",
       "Make transparent\u2026",
       "Section view\u2026",
@@ -643,8 +646,9 @@
      "panel": null
     }
    },
-   "t": 42907,
-   "te": 42907
+   "t": 48033,
+   "te": 48033,
+   "shot": "cm375-edge-face-sel-s05.png"
   },
   {
    "step": 6,
@@ -654,7 +658,7 @@
     "ms": 1300
    },
    "ok": true,
-   "ti": 42907,
+   "ti": 48280,
    "state": {
     "focus": {
      "kind": "none"
@@ -670,6 +674,7 @@
       "Show dimensions",
       "Show dependencies of Extrude 1\u2026",
       "Hide Part 1",
+      "Curve/surface analysis\u2026",
       "Isolate\u2026",
       "Make transparent\u2026",
       "Section view\u2026",
@@ -770,52 +775,8 @@
      "panel": null
     }
    },
-   "t": 46067,
-   "te": 46067,
-   "liveRead": [
-    {
-     "read": "menus",
-     "result": [
-      {
-       "rect": [
-        1145,
-        507,
-        226,
-        428
-       ],
-       "rows": [
-        "Edit Extrude 1\u2026",
-        "Edit Sketch 1\u2026",
-        "Show dimensions",
-        "Show dependencies of Extrude 1\u2026",
-        "---",
-        "Hide Part 1",
-        "Isolate\u2026",
-        "Make transparent\u2026",
-        "Section view\u2026",
-        "---",
-        "Copy Part 1",
-        "---",
-        "Create Drawing of Part 1\u2026",
-        "Export\u2026",
-        "---",
-        "Where used for Part 1\u2026",
-        "---",
-        "Clear selection",
-        "Select \u25b8",
-        "Select other\u2026",
-        "---",
-        "Zoom to fit",
-        "Zoom to selection",
-        "---",
-        "Delete Extrude 1",
-        "---",
-        "Add appearance to face\u2026"
-       ]
-      }
-     ]
-    }
-   ]
+   "t": 51490,
+   "te": 51490
   },
   {
    "step": 7,
@@ -824,8 +785,8 @@
     "name": "menu"
    },
    "ok": true,
-   "ti": 47924,
-   "shot": "/root/live-scratch/uipshots/cm375-edge-face-sel-menu.png",
+   "ti": 53709,
+   "shot": "/root/live2-scratch/l24/ev/shots/cm375-edge-face-sel-menu.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -841,6 +802,7 @@
       "Show dimensions",
       "Show dependencies of Extrude 1\u2026",
       "Hide Part 1",
+      "Curve/surface analysis\u2026",
       "Isolate\u2026",
       "Make transparent\u2026",
       "Section view\u2026",
@@ -941,8 +903,8 @@
      "panel": null
     }
    },
-   "t": 50033,
-   "te": 50033
+   "t": 55815,
+   "te": 55815
   },
   {
    "step": 8,
@@ -951,7 +913,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 50033,
+   "ti": 55815,
    "pointer": {
     "at": [
      1145,
@@ -962,7 +924,7 @@
     ],
     "element": "div#context-menu-layer"
    },
-   "tdown": 50037,
+   "tdown": 55820,
    "state": {
     "focus": {
      "kind": "none"
@@ -1053,8 +1015,9 @@
      "panel": null
     }
    },
-   "t": 53459,
-   "te": 53459
+   "t": 59256,
+   "te": 59256,
+   "shot": "cm375-edge-face-sel-s09.png"
   },
   {
    "step": 9,
@@ -1064,7 +1027,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 53459,
+   "ti": 59510,
    "state": {
     "focus": {
      "kind": "none"
@@ -1155,8 +1118,8 @@
      "panel": null
     }
    },
-   "t": 56202,
-   "te": 56202
+   "t": 62359,
+   "te": 62359
   },
   {
    "step": 10,
@@ -1165,8 +1128,8 @@
     "name": "after"
    },
    "ok": true,
-   "ti": 56202,
-   "shot": "/root/live-scratch/uipshots/cm375-edge-face-sel-after.png",
+   "ti": 62359,
+   "shot": "/root/live2-scratch/l24/ev/shots/cm375-edge-face-sel-after.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -1257,8 +1220,8 @@
      "panel": null
     }
    },
-   "t": 58252,
-   "te": 58252
+   "t": 64679,
+   "te": 64679
   },
   {
    "step": 11,
@@ -1267,7 +1230,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 58252,
+   "ti": 64679,
    "pointer": {
     "at": [
      1145,
@@ -1276,7 +1239,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 58257,
+   "tdown": 64690,
    "state": {
     "focus": {
      "kind": "none"
@@ -1367,8 +1330,9 @@
      "panel": null
     }
    },
-   "t": 61746,
-   "te": 61746
+   "t": 68165,
+   "te": 68165,
+   "shot": "cm375-edge-face-sel-s12.png"
   },
   {
    "step": 12,
@@ -1378,7 +1342,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 61746,
+   "ti": 68453,
    "state": {
     "focus": {
      "kind": "none"
@@ -1469,9 +1433,9 @@
      "panel": null
     }
    },
-   "t": 64670,
-   "te": 64670
+   "t": 71321,
+   "te": 71321
   }
  ],
- "t0_epoch_ms": 1796535242395
+ "t0_epoch_ms": 1797189838915
 }
