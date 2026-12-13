@@ -1,0 +1,113 @@
+{
+ "name": "ev1213-material-variable-tab-no-variables",
+ "about": "block (40 x 30 x 10, no variables): right-click Part 1 in the Parts list \u203a Assign material\u2026; the Material panel's Library tab dumped; click the Variable tab; its fields, placeholders, selects (native options, ui-selects opened one by one) and panel rect dumped; \u2713; dumped; Escape. Live: the Material panel is 280 x 368 px (at 285,591), tabs Library | Custom | Variable (93 x 32 each, Library active at open). Library tab: a native select 'Onshape Material Library' (its only option) and a ui-select showing '- None -'; 'No material assigned'. Clicking Variable makes it active and the body becomes one text field labelled 'Variable' (226 x 26 at 339,652), placeholder '#myMaterial', empty, with a red invalid outline while empty. It is an autocomplete source (quantity-autocomplete dropdown holder, no list shown before typing). No selects on this tab. \u2713 is disabled while the field is empty; clicking it does nothing (panel stays open on Variable). Escape closes the panel; no material is assigned.",
+ "area": "psui",
+ "start": "block",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Assign material\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c105/matdump.js"
+  },
+  {
+   "do": "shot",
+   "name": "library"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c105/vartabclick.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c105/matdump.js"
+  },
+  {
+   "do": "shot",
+   "name": "variable"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c105/openuis.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c105/matdump.js"
+  },
+  {
+   "do": "shot",
+   "name": "lists"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c105/matdump.js"
+  },
+  {
+   "do": "shot",
+   "name": "ok"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c105/matdump.js"
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  }
+ ]
+}

@@ -1,0 +1,134 @@
+{
+ "name": "ev1213-sketch-76px-line-woken-then-7deg-off-parallel-ends-unaligned",
+ "about": "Sketch on Top, n: (3.6 px/mm) l (-9.91, -33.61)-(9.91, -26.39) (~76 px at 20 deg, slanted so HORIZONTAL can't stand in for PARALLEL), Escape; l, hover its middle (0, -30) 0.8 s (wake it), then (-4.55, 16)-(14.25, 25.58) (~76 px, 7 deg off parallel, 40 mm away, shifted 6 mm in x and y so no end lines up with the reference ends), Escape (PARALLEL?). Live: reference (-9.64,-33.46)-(9.91,-26.3) (20.12 deg, ~76 px), middle hovered 0.8 s with Line on. The 7 deg stroke gets nothing: (-4.41,16.11)-(14.32,25.75) (27.23 deg, 7.1 off).",
+ "area": "psui",
+ "start": "empty",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     -9.91,
+     -33.61
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     9.91,
+     -26.39
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "line2"
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     0,
+     -30
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     -4.55,
+     16
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     14.25,
+     25.58
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "line2"
+  }
+ ]
+}
