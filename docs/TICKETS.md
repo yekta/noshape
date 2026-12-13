@@ -5,6 +5,9 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 (docs/TESTS.md).
 
 ## core 12-12 21:5x: macOS-only CLI differences from qa's per-green Mac compat (qa-mac-compat, green 227d9cb68, 190 docs; shipped v0.4.97 macOS CLI the same); owner core
+- [ ] P3 **EV1212-DELETE-PART-RENAMED-OWNER (psui)** ev1212-part-rename-then-delete-undo-redo s15-19 (qa 12-13 03:4x, green 608d96dd2,
+  suites/uipv-ev1212v): Part 2 renamed "Boss", then its row menu's Delete: the Delete part dialog's selection item names its owner
+  "Part 2" in live (the part's original name), ours "Boss". Everything after the OK matches.
 - [ ] P2 **EV1212-CIRCLE-AFTER-SECOND-CLICK (skasm)** ev1212-bool-union-then-pocket-across-seam-undo-redo s101-106 and
   ev1212-chamfer-pocket-in-boss-rim-undo-redo s101-106 (qa 12-13 02:4x, greens 454fbd6d3..5b80eda3e, suites/uipv-ev1212x, -r): in a sketch
   on the top face, c, click (20, 15), click (22, 15): live has the circle in the sketch from the second click (1 entity, live2 rechecked
