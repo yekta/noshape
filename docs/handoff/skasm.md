@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-13 15:52 UTC. Read docs/DECISIONS.md
+Updated 2026-12-13 16:04 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -9,6 +9,12 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
 - 12-13 14:59 RESUME HERE (newest; the blocks below hold where this doesn't say).
+  - 16:04 WAKE DETAILS (live2 06d42861cf, seeds ev1213-sketch-backwards-3deg-*, -third-line-after-hovering-first-
+    then-second): a 0.2 s hover on a line's middle wakes it for PARALLEL; hovering a second line later doesn't cancel
+    the first; a LINE's wake SURVIVES Escape and l again (ours' set_tool woken.clear() from the keeps-nothing rule
+    clears lines too: keep woken LINES across Escape, drop only points? check the seeds' order: hover before or
+    after the Escape); hovering a line's END wakes the point, not the direction: the new line gets VERTICAL to that
+    end (start x 30.57 -> 30.01), not PARALLEL. Reconcile with ae84c8d6db (no woken point survives a line's end).
   - 15:52 CORRECTION (live2 4ab24cfd81, seeds ev1213-sketch-*-after-hovering-*): separate-line PARALLEL /
     PERPENDICULAR come from a HOVERED (woken) line, NOT the last drawn line. Line tool on, hover the first line's
     middle 0.8 s, then draw: 3 deg off after an unrelated line -> PARALLEL; 3 deg off right-to-left -> PARALLEL (END
