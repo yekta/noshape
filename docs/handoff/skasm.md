@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-13 03:49 UTC. Read docs/DECISIONS.md
+Updated 2026-12-13 08:52 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -8,6 +8,35 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
+- 12-13 08:52 RESUME HERE (newest; the blocks below hold where this doesn't say).
+  - Hosts (lead 04:45+): builds/crate tests rb-hosts default (ymini2, no override); app builds for replays on vibex9
+    (rb.sh NOSHAPE_RB_HOST=vibex9); replays on vibex9 ~/bin/slot, or vibe2's slot when vibex9's queue is >=2 (DECISIONS
+    a30e443a71): scp -q -3 the binary to vibe2:agents/skasm-mac/target/debug/noshape, scripts ~/tmp/skasm/rpNN.sh there
+    (copy of rp53.sh), compare with python3 ~/tmp/skasm/cmp2.py ~/tmp/skasm/rpNN <seeds> in ~/agents/skasm-mac/src.
+  - LANDED 04:34 ba6e9f89c3 (sc181-cpat-drag-seed). QUEUED df2986d699: offset distance edit moves the copy when the
+    source is joined (ev1211-offset-side-dim-edit, qa EV1211-SKETCH-A) + circle rim drops sketch points at its own
+    centre (qa EV1212-CIRCLE-AFTER-SECOND-CLICK; psui's b63221c68a did the model-centre half). rp56: both match.
+    When it lands: tell qa both rows (TICKETS 6d99e28c5e / ae11d5488c).
+  - used22-equal-to-used s16 (edge wake), UNCOMMITTED in skasm-mac, also ~/tmp/skasm/wake-runner.patch (git apply
+    on df2986d699): SketchEditor::camera_still (set on CameraChanged; app clears it when the pointer moves >0.5 px on
+    screen, ui.sketch_camera_still_at) + scene test; tests mt107 green (scene 442, psui sketch 1117, clippy). Trace
+    (rp57) showed the real cause is the RUNNER: ui_script jumps the pointer to live's parked spot only at the next
+    click's approach, after n/f, onto the far edge -> rest -> wake. Patch also has a runner change in
+    crates/app/src/ui_script.rs "key" arm: before n/f the pointer goes to live_from() when >3 px away. Up to 555 seeds
+    use n/f with a different rest (list ~/tmp/skasm/nf-hit.txt). A/B on 37 (35 sampled ~/tmp/skasm/nf-sample.txt
+    + 2 used22): rp58a (old binary on vibe2, running at handoff) then rp58b (new binary vibex9:~/tmp/skasm/noshape-b,
+    scp to vibe2, run ~/tmp/skasm/rp58b.sh). Then "decision needed" to the lead (runner change affects every n/f seed);
+    delete vibex9 ~/tmp/skasm/noshape-b after.
+  - used22-dim-used-alone s17 (no value box) and used22-upstream-follow s54 still differ; sketch-hover-face s25
+    (20.35 live / 14.65 ours) differs; ue470-* s151 "Edge of Extrude 2/1" look pre-existing (core's Hole tickets).
+  - NEW from lead 08:5x (live2 L2 batches 77-90; main up to ab2d8b077d, rest in land job 0c2a319a), check ours:
+    (1) a tool key (l, c, a, g, d) pressed again turns that tool off; (2) q with nothing selected turns construction
+    mode on until the tool ends, Escape doesn't end it, a second q does; (3) q with a selection converts it AND leaves
+    construction mode on (next line construction); (4) Delete on a point / circle centre removes nothing, mod+a
+    selects nothing [context per the L2 takes]; (5) undo with a drawing tool on removes the last shape and ends the
+    tool; on an empty sketch undo goes back to plane selection.
+  - Next after those: sc183-fillet-drag-arc s37 (needs live captures), SKETCH-USED-RESCORE-1212 rest, om190 periodic
+    copy, SKETCH-CONSTRAINT-PICKS-163-200, SKETCH-USE-PROJECT-162-197.
 - 12-13 03:49 RESUME HERE (newest; the blocks below hold where this doesn't say).
   - HOSTS (lead): until 12-13 04:45 no ymini/ymini2; builds + crate tests NOSHAPE_RB_HOST=vibe2 (vibex9 overloaded),
     Xvfb replays on vibex9 (app built on vibe2, `scp -3 vibe2:agents/skasm-mac/target/debug/noshape vibex9:...`).
