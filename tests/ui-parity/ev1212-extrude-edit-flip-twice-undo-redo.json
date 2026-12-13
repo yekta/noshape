@@ -1,0 +1,120 @@
+{
+ "name": "ev1212-extrude-edit-flip-twice-undo-redo",
+ "about": "block: double-click Extrude 1 (Depth 10 mm, Blind), Opposite direction clicked twice (dialog and undo after each), \u2713 (a step?); undo, redo. Live: Extrude 1 double-clicked, Opposite direction clicked twice (edit undo on after the first); \u2713 adds an undo step: undo keeps Extrude 1 (redo on), redo the same.",
+ "area": "psui",
+ "start": "block",
+ "steps": [
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Extrude 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "edit"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Opposite direction",
+    "index": 0
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "flip1"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Opposite direction",
+    "index": 0
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "flip2"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "edited"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "edit-undone1"
+  },
+  {
+   "do": "key",
+   "key": "mod+y"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "edit-redone1"
+  }
+ ]
+}
