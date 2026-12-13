@@ -8057,6 +8057,7 @@ impl SketchEditor {
             "woken": self.woken.iter().map(|e| e.0).collect::<Vec<_>>(),
             "wokenMids": self.woken_mids.iter().map(|e| e.0).collect::<Vec<_>>(),
             "wokenEdgeMid": self.woken_edge_mid.as_ref().map(|w| format!("{:?} {:?}", w.1, w.2)),
+            "wokenEdgeMm": self.woken_edge.as_ref().map(|w| [w.1.x * 1e3, w.1.y * 1e3, w.2.x * 1e3, w.2.y * 1e3]),
             "clicksMm": self.clicks.iter().map(|c| [c.pos.x * 1e3, c.pos.y * 1e3]).collect::<Vec<_>>(),
             "picks": self.tool_picks().iter().map(|e| e.0).collect::<Vec<_>>(),
             "message": self.message,
@@ -13913,6 +13914,40 @@ mod tests {
         assert!(h == PatternHandle::CircularAngle && (shown - PI).abs() < 1e-12, "shown as 180°");
         assert!((at - DVec2::from_angle(a0 - PI * 0.64) * r * 1.4).length() < 1e-9, "{at:?}");
         let _ = &mut d;
+    }
+
+    /// Live sc181-cpat-drag-seed: a circle at (20.1, 0) Horizontal to the Origin, patterned 3x about the Origin; its
+    /// centre dragged to (30, 0) (the pointer 0.36 mm off its line, as the replay's pixels) turns the copies about the
+    /// pattern's centre, which stays at the Origin: copies at (-15.01, ±25.99).
+    #[test]
+    fn dragging_a_circular_patterns_seed_turns_the_copies_about_its_centre() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::Circle);
+        click(&mut ed, &mut d, mm(20.1017, 0.0));
+        click(&mut ed, &mut d, mm(25.06, 0.0));
+        let circle = d.sketch.entities().find(|e| e.kind() == EntityKind::Circle).map(|e| e.id).unwrap();
+        ed.set_tool(Tool::CircularPattern);
+        ed.selection = vec![circle];
+        ed.pattern_center = v(0.0, 0.0);
+        assert!(ed.apply_pattern(&mut d).changed);
+        ed.set_tool(Tool::Select);
+        ed.selection.clear();
+        ed.world_per_px = 2.75365e-4;
+        let (a, z) = (mm(20.1017, 0.0), mm(30.0148, 0.356));
+        let seed = d.sketch.entity(circle).and_then(|e| e.center());
+        ed.pointer_move(&mut d, a, false, false);
+        ed.hover = seed;
+        ed.tool_down(&mut d, a, seed, false, false);
+        for k in 1..=36 {
+            ed.tool_drag(&mut d, a.lerp(z, k as f64 / 36.0));
+        }
+        ed.tool_up(&mut d, z);
+        let mut centres: Vec<DVec2> = d.sketch.entities().filter(|e| e.kind() == EntityKind::Circle).filter_map(|e| d.sketch.point(e.center()?)).map(|p| p * 1e3).collect();
+        centres.sort_by(|p, q| p.y.total_cmp(&q.y));
+        let want = [v(-15.0074, -25.9936), v(30.0148, 0.0), v(-15.0074, 25.9936)];
+        assert!(centres.iter().zip(want).all(|(p, w)| (*p - w).length() < 1e-3), "{centres:?}");
+        let construction: Vec<DVec2> = d.sketch.entities().filter(|e| e.kind() == EntityKind::Point && e.construction).filter_map(|e| d.sketch.point(e.id)).collect();
+        assert!(construction.iter().all(|p| p.length() < 1e-12), "the pattern's centre stays at the Origin: {construction:?}");
     }
 
     /// Live tr171-ring-x: a horizontal line turned 45 deg about its start by the ring keeps its length and loses its

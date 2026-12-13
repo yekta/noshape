@@ -2434,6 +2434,12 @@ impl Sketch {
     }
 
     fn drag_leaving(&mut self, handles: &[(DragHandle, DVec2)], unheld: Vec<ConstraintId>) -> SolveReport {
+        self.drag_leaving_axis(handles, unheld, true)
+    }
+
+    /// [`Self::drag_leaving`]; `axis`: a target the drag can't meet may be followed along one axis
+    /// ([`Self::follow_one_axis`]).
+    fn drag_leaving_axis(&mut self, handles: &[(DragHandle, DVec2)], unheld: Vec<ConstraintId>, axis: bool) -> SolveReport {
         let lives = self.lives_drag(handles);
         let handles = lives.as_deref().unwrap_or(handles);
         // Well-posed drag steps converge in a few iterations; a step that
@@ -2485,6 +2491,7 @@ impl Sketch {
         if let [(DragHandle::Point(p), t)] = handles
             && report.drag_solved
             && let Some(at) = self.point(*p).filter(|_| !self.targets_met(&targets))
+            && axis
             && let Some((s, r)) = Self::follow_one_axis(&start, handles, &opts)
             && s.point(*p).is_some_and(|q| (q - *t).length() <= (at - *t).length() + 1e-9)
         {
@@ -2564,7 +2571,7 @@ impl Sketch {
         if let Some(r) = best {
             return r;
         }
-        if let Some((s, r)) = Self::follow_one_axis(&start, handles, &opts) {
+        if axis && let Some((s, r)) = Self::follow_one_axis(&start, handles, &opts) {
             *self = s;
             return r;
         }
@@ -2600,7 +2607,21 @@ impl Sketch {
             let at = s.point(*p)?;
             Some((s, r, (at - *t).length()))
         });
-        follow.min_by(|a, b| a.2.total_cmp(&b.2)).map(|(s, r, _)| (s, r))
+        let follow = follow.min_by(|a, b| a.2.total_cmp(&b.2))?;
+        // The drag itself to the pointer's place on the axis, where that moves the sketch less (live
+        // sc181-cpat-drag-seed: a circular pattern's seed slid along its Horizontal, the pointer a little off the line,
+        // turns the copies about the pattern's centre; holding their heights moved the whole pattern).
+        let from = start.point(*p)?;
+        let moved = |m: &Sketch| start.entities().filter_map(|e| Some((m.point(e.id)? - start.point(e.id)?).length_squared())).sum::<f64>();
+        let projected = [DVec2::new(t.x, from.y), DVec2::new(from.x, t.y)].into_iter().filter_map(|q| {
+            let mut s = start.clone();
+            let r = s.drag_leaving_axis(&[(DragHandle::Point(*p), q)], opts.unheld.clone(), false);
+            let at = s.point(*p).filter(|a| r.drag_solved && (*a - q).length() < 1e-9)?;
+            Some((s, r, (at - *t).length()))
+        });
+        let best = projected.min_by(|a, b| a.2.total_cmp(&b.2)).filter(|j| j.2 <= follow.2 + 1e-9 && moved(&j.0) < moved(&follow.0) * (1.0 - 1e-6));
+        let (s, r, _) = best.unwrap_or(follow);
+        Some((s, r))
     }
 
     /// A point drag as live places the curve it belongs to (live2 sketch-drags 11-17), as more handles: an arc's end
