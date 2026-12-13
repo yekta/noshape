@@ -12,6 +12,10 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   corner whose supports' normals are 0.0013-0.021° apart (every OK one's held corners within 0.00025°: britatap,
   singularities). Fix (core-pat): INFO where held sides' supports disagree by > 2e-5 rad at a shared corner. Next
   difference after it: 20 Fill end 10/18/10, 27551.49 mm³ vs live 10/18/11, 27337.38 (18's Bottom patch 1.6% larger).
+  Bottom/Top patch areas (core 12-13): ours 627.60 / 538.20 mm², live 617.6 / 535.0 (bodies). Not the magnitude (×0.6-1.25 moves
+  the part 3 mm²), nor one condition: each side released in turn gives 623.4-637.3 / 537.2-543.6, curvature held as
+  tangent 633.7 / 540.2. Live's patch is tighter by its construction as a whole (Coons-Hermite in ops.rs op_coons_held vs
+  live's): parked, kernel work for a 1.6% area; needs live surface samples (points / isocurves) before a fix.
 
 ## core 12-12 21:5x: macOS-only CLI differences from qa's per-green Mac compat (qa-mac-compat, green 227d9cb68, 190 docs; shipped v0.4.97 macOS CLI the same); owner core
 - [ ] P3 **EV1212-COUNTERSINK-DEFAULT-DIAMETER (core)** ev1212-hole-countersink-undo-redo s42-53 (qa 12-13 05:1x, green 8e577ba15,
