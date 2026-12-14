@@ -344,3 +344,8 @@ each: date, ruling, reason. Newest at the bottom of its section. A ruling here w
   spline; conic path declines, rolling balls fail -> ERROR, live 57 faces): core counts the features failing only for this
   across parity models + user corpus first; >= 3 features or any user document -> conic corner blends at T-junctions,
   2-day time box, staged lands; else next SCORE cause and 1.5 becomes a P2 ticket.
+- 12-14 (lead) Open-submenu state in seeds (psui, qa P3 EV1212 (2)): behaviour already matches live (click opens the
+  submenu, top menu stays lit, both contexts). Recorder format differs by version (<= 11-28: open submenu as `list`; since
+  12-03.2/12-08.10: top menu with the row lit). Option (b): ours reports both (top menu + `submenu` field); live2's recorder
+  adds the open submenu as its own field from now; the comparator picks by seed recorder version. No re-recording of the 63
+  older steps.
