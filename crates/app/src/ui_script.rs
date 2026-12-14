@@ -289,8 +289,11 @@ fn keystroke_for(key: &str, mac: bool) -> Option<Keystroke> {
 
 /// A step as ours runs it: its `ours_on` / `ours_from` / `ours_to` targets in place of `on` / `from` / `to` (a live
 /// take that aims at a screen point, `px`, where ours has the control by name or the spot as a model point:
-/// tests/ui-parity/README.md).
+/// tests/ui-parity/README.md); a whole `ours` step in place of one live's runner did by script (a `js` box drag).
 fn ours_step(mut step: Value) -> Value {
+    if let Some(ours) = step.get("ours").filter(|o| o.is_object()) {
+        return ours.clone();
+    }
     for (ours, key) in [("ours_on", "on"), ("ours_from", "from"), ("ours_to", "to")] {
         if let Some(t) = step.get(ours).cloned() {
             step[key] = t;
@@ -1261,8 +1264,8 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                         pointer = Some(at);
                         let ticks = -(step["dy"].as_f64().unwrap_or(120.0) / 120.0) as f32;
                         // Timed from the last notch (live batch 30: one notch's first frame, a spin's settle after it); notches
-                        // `interval_ms` apart (50; live's spins 16).
-                        let times = step["times"].as_u64().unwrap_or(1).clamp(1, 100);
+                        // `interval_ms` apart (50; live's spins 16), up to 400 (live2 ev1214-view-wheel-zoom-limits: 200 notches in).
+                        let times = step["times"].as_u64().unwrap_or(1).clamp(1, 400);
                         let interval = step["interval_ms"].as_u64().unwrap_or(50);
                         for k in 1..=times {
                             sleep(cx, interval).await;

@@ -43,7 +43,8 @@
   },
   {
    "do": "js",
-   "file": "/root/live2-scratch/l24/c166/js/cube-front.js"
+   "file": "/root/live2-scratch/l24/c166/js/cube-front.js",
+   "ours": {"do": "click", "on": {"px": [1808, 172]}}
   },
   {
    "do": "wait",
@@ -52,34 +53,8 @@
   },
   {
    "do": "js",
-   "file": "/root/live2-scratch/l24/c166/js/iso.js"
-  },
-  {
-   "do": "wait",
-   "until": "ms",
-   "ms": 400
-  },
-  {
-   "do": "key",
-   "key": "shift+7"
-  },
-  {
-   "do": "wait",
-   "until": "ms",
-   "ms": 1500
-  },
-  {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/c166/js/cube-front.js"
-  },
-  {
-   "do": "wait",
-   "until": "ms",
-   "ms": 400
-  },
-  {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/c166/js/iso.js"
+   "file": "/root/live2-scratch/l24/c166/js/iso.js",
+   "ours": {"do": "key", "key": "shift+7"}
   },
   {
    "do": "wait",
@@ -97,7 +72,8 @@
   },
   {
    "do": "js",
-   "file": "/root/live2-scratch/l24/c166/js/cube-front.js"
+   "file": "/root/live2-scratch/l24/c166/js/cube-front.js",
+   "ours": {"do": "click", "on": {"px": [1808, 172]}}
   },
   {
    "do": "wait",
@@ -106,7 +82,8 @@
   },
   {
    "do": "js",
-   "file": "/root/live2-scratch/l24/c166/js/iso.js"
+   "file": "/root/live2-scratch/l24/c166/js/iso.js",
+   "ours": {"do": "key", "key": "shift+7"}
   },
   {
    "do": "wait",
@@ -114,25 +91,18 @@
    "ms": 400
   },
   {
-   "do": "wheel",
-   "on": {
-    "world": [
-     20,
-     15,
-     10
-    ]
-   },
-   "dy": -120,
-   "times": 4
+   "do": "key",
+   "key": "shift+7"
   },
   {
    "do": "wait",
    "until": "ms",
-   "ms": 900
+   "ms": 1500
   },
   {
    "do": "js",
-   "file": "/root/live2-scratch/l24/c166/js/fit.js"
+   "file": "/root/live2-scratch/l24/c166/js/cube-front.js",
+   "ours": {"do": "click", "on": {"px": [1808, 172]}}
   },
   {
    "do": "wait",
@@ -140,25 +110,9 @@
    "ms": 400
   },
   {
-   "do": "wheel",
-   "on": {
-    "world": [
-     20,
-     15,
-     10
-    ]
-   },
-   "dy": -120,
-   "times": 4
-  },
-  {
-   "do": "wait",
-   "until": "ms",
-   "ms": 900
-  },
-  {
    "do": "js",
-   "file": "/root/live2-scratch/l24/c166/js/fit.js"
+   "file": "/root/live2-scratch/l24/c166/js/iso.js",
+   "ours": {"do": "key", "key": "shift+7"}
   },
   {
    "do": "wait",
@@ -184,7 +138,62 @@
   },
   {
    "do": "js",
-   "file": "/root/live2-scratch/l24/c166/js/fit.js"
+   "file": "/root/live2-scratch/l24/c166/js/fit.js",
+   "ours": {"do": "key", "key": "f"}
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "world": [
+     20,
+     15,
+     10
+    ]
+   },
+   "dy": -120,
+   "times": 4
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c166/js/fit.js",
+   "ours": {"do": "key", "key": "f"}
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "world": [
+     20,
+     15,
+     10
+    ]
+   },
+   "dy": -120,
+   "times": 4
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c166/js/fit.js",
+   "ours": {"do": "key", "key": "f"}
   },
   {
    "do": "wait",
@@ -283,7 +292,8 @@
   },
   {
    "do": "js",
-   "file": "/root/live2-scratch/l24/c166/js/dlg-Extrude.js"
+   "file": "/root/live2-scratch/l24/c166/js/dlg-Extrude.js",
+   "ours": {"do": "click", "on": {"tool": "Extrude"}}
   },
   {
    "do": "wait",
@@ -301,7 +311,8 @@
   },
   {
    "do": "js",
-   "file": "/root/live2-scratch/l24/c166/js/dlg-Fillet.js"
+   "file": "/root/live2-scratch/l24/c166/js/dlg-Fillet.js",
+   "ours": {"do": "click", "on": {"tool": "Fillet"}}
   },
   {
    "do": "wait",
@@ -319,7 +330,8 @@
   },
   {
    "do": "js",
-   "file": "/root/live2-scratch/l24/c166/js/dlg-Extrude.js"
+   "file": "/root/live2-scratch/l24/c166/js/dlg-Extrude.js",
+   "ours": {"do": "click", "on": {"tool": "Extrude"}}
   },
   {
    "do": "wait",
@@ -337,7 +349,8 @@
   },
   {
    "do": "js",
-   "file": "/root/live2-scratch/l24/c166/js/dlg-Sketch.js"
+   "file": "/root/live2-scratch/l24/c166/js/dlg-Sketch.js",
+   "ours": {"do": "click", "on": {"tool": "Sketch"}}
   },
   {
    "do": "wait",
@@ -381,7 +394,8 @@
   },
   {
    "do": "js",
-   "file": "/root/live2-scratch/l24/c166/js/iso.js"
+   "file": "/root/live2-scratch/l24/c166/js/iso.js",
+   "ours": {"do": "key", "key": "shift+7"}
   },
   {
    "do": "wait",
@@ -390,7 +404,8 @@
   },
   {
    "do": "js",
-   "file": "/root/live2-scratch/l24/c166/js/normal.js"
+   "file": "/root/live2-scratch/l24/c166/js/normal.js",
+   "ours": {"do": "key", "key": "n"}
   },
   {
    "do": "wait",
@@ -399,7 +414,8 @@
   },
   {
    "do": "js",
-   "file": "/root/live2-scratch/l24/c166/js/iso.js"
+   "file": "/root/live2-scratch/l24/c166/js/iso.js",
+   "ours": {"do": "key", "key": "shift+7"}
   },
   {
    "do": "wait",
@@ -408,7 +424,8 @@
   },
   {
    "do": "js",
-   "file": "/root/live2-scratch/l24/c166/js/normal.js"
+   "file": "/root/live2-scratch/l24/c166/js/normal.js",
+   "ours": {"do": "key", "key": "n"}
   },
   {
    "do": "wait",
@@ -417,7 +434,8 @@
   },
   {
    "do": "js",
-   "file": "/root/live2-scratch/l24/c166/js/iso.js"
+   "file": "/root/live2-scratch/l24/c166/js/iso.js",
+   "ours": {"do": "key", "key": "shift+7"}
   },
   {
    "do": "wait",
@@ -426,7 +444,8 @@
   },
   {
    "do": "js",
-   "file": "/root/live2-scratch/l24/c166/js/normal.js"
+   "file": "/root/live2-scratch/l24/c166/js/normal.js",
+   "ours": {"do": "key", "key": "n"}
   },
   {
    "do": "wait",
@@ -475,7 +494,8 @@
   },
   {
    "do": "js",
-   "file": "/root/live2-scratch/l24/c166/js/section-ok.js"
+   "file": "/root/live2-scratch/l24/c166/js/section-ok.js",
+   "ours": {"do": "click", "on": {"button": "ok"}}
   },
   {
    "do": "wait",
@@ -515,7 +535,8 @@
   },
   {
    "do": "js",
-   "file": "/root/live2-scratch/l24/c166/js/section-ok.js"
+   "file": "/root/live2-scratch/l24/c166/js/section-ok.js",
+   "ours": {"do": "click", "on": {"button": "ok"}}
   },
   {
    "do": "wait",

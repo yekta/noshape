@@ -149,6 +149,12 @@ A drag aimed at window pixels of live's graphics area takes `ours_from` / `ours_
 `{"world": [x, y, z]}` model point on live's view, from the take's camera (psui 11-29, drag16 box selects and Transform
 arrows: live's graphics area starts at x 627, ours at 246, so the same window pixel is another spot of the model).
 
+A step live's runner did by script (`{"do": "js", "file": ...}`, which ours skips) carries the same action for ours as a
+whole step in `ours`, run in its place (psui 12-14: live2's c147 box drags as ours' drag steps, the moves and interval
+the script's):
+
+    {"do": "js", "file": "/root/live2-scratch/l24/c147/box-rtl.js", "ours": {"do": "drag", "from": {"px": [1288, 580]}, "to": {"px": [1058, 415]}, "moves": 12, "interval_ms": 60}}
+
 ### steps
 - `{"do": "click" | "dblclick" | "rclick" | "hover", "on": TARGET}`; `hover` waits `ms` (default 1500); a click may
   carry `"mods": "shift" | "mod" | "alt"`, held during the click. A hover with `"tip_now": true` (live 12-07, tt444):
