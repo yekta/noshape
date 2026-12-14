@@ -1,9 +1,8 @@
 {
  "name": "ev1214-ps-fillet-box-select-right-to-left",
- "about": "block 40x30x10: Fillet open; drag a box right-to-left around the whole block (crossing); query contents? Escape. Live: Fillet open, a right-to-left (crossing) box around the whole block puts the same 12 edges in Entities to fillet (selection 12 EDGE); Escape closes, nothing selected.",
+ "about": "block 40x30x10: Fillet open; drag a box right-to-left around the whole block (crossing); query contents? Escape. Box as a drag step from px [1288, 580] to px [1058, 415] (12 moves, 60 ms apart; the corners the c147 js box resolved: 25 px outside the block's projected corners in this start view). Live: the crossing box drag gives the same result: the 12 edges in Entities to fillet, no faces or vertices.",
  "area": "psui",
  "start": "block",
- "remembered": {"fillet": {"length:Millimeter": {"radius": "2 mm"}}},
  "steps": [
   {
    "do": "click",
@@ -25,8 +24,21 @@
    "name": "open"
   },
   {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/c147/box-rtl.js"
+   "do": "drag",
+   "from": {
+    "px": [
+     1288,
+     580
+    ]
+   },
+   "to": {
+    "px": [
+     1058,
+     415
+    ]
+   },
+   "moves": 12,
+   "interval_ms": 60
   },
   {
    "do": "shot",

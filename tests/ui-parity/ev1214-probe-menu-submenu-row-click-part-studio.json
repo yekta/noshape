@@ -1,0 +1,183 @@
+{
+ "name": "ev1214-probe-menu-submenu-row-click-part-studio",
+ "area": "psui",
+ "start": "overlap",
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Extrude 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "folder-menu"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Add selection to folder\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "folder"
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "F1"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "named"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "F1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c178/ps-dyn.js"
+  },
+  {
+   "do": "shot",
+   "name": "ps-dyn"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "F1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c178/ps-expand.js"
+  },
+  {
+   "do": "shot",
+   "name": "ps-expand"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Extrude 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c178/ps-confsup.js"
+  },
+  {
+   "do": "shot",
+   "name": "ps-confsup"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  }
+ ],
+ "about": "Does a click (no hover first) on a context-menu row that has a submenu open the submenu? Overlap start; Extrude 2 into folder F1 (steps as ev1212-fl-folder-row-menu-items). Right-click F1, then c178/ps-dyn.js moves the pointer onto 'Dynamic suppression' in one move and clicks at once, dumping every visible menu (rows, :hover, classes) before and 150 / 1000 / 2000 ms after; Escape x2. The same for F1 \u203a Expand and Extrude 1 \u203a Configure suppression (absent rows are reported as 'no row'). Live: a click on a submenu row leaves the top menu open with the row lit (.hover) and opens its submenu beside it: Dynamic suppression > Add expression...; Expand > Expand selected, Expand all; unchanged at 150, 1000 and 2000 ms; nothing runs. The pointer reaches the row just before the press, so hover alone may already open it. The Extrude 1 row menu has no Configure suppression (doc not configured): that click is skipped (no row)."
+}

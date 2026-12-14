@@ -1,9 +1,8 @@
 {
  "name": "ev1214-ps-fillet-box-select-left-to-right",
- "about": "block 40x30x10: Fillet open; drag a box left-to-right around the whole block (window); which edges/faces land in the Fillet query? Escape. Live: Fillet open, a left-to-right (window) box around the whole block (1058,415)-(1288,580) puts all 12 edges in Entities to fillet (12 x 'Edge of Extrude 1'), no faces; Escape closes the dialog, nothing selected.",
+ "about": "block 40x30x10: Fillet open; drag a box left-to-right around the whole block (window); which edges/faces land in the Fillet query? Escape. Box as a drag step from px [1058, 415] to px [1288, 580] (12 moves, 60 ms apart; the corners the c147 js box resolved: 25 px outside the block's projected corners in this start view). Live: the box drag (window) puts exactly the block's 12 edges in Entities to fillet (12 x 'Edge of Extrude 1', no faces, no vertices); the field stays active, the Fillet preview is ok.",
  "area": "psui",
  "start": "block",
- "remembered": {"fillet": {"length:Millimeter": {"radius": "2 mm"}}},
  "steps": [
   {
    "do": "click",
@@ -25,8 +24,21 @@
    "name": "open"
   },
   {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/c147/box-ltr.js"
+   "do": "drag",
+   "from": {
+    "px": [
+     1058,
+     415
+    ]
+   },
+   "to": {
+    "px": [
+     1288,
+     580
+    ]
+   },
+   "moves": 12,
+   "interval_ms": 60
   },
   {
    "do": "shot",

@@ -1,6 +1,6 @@
 {
  "scenario": "ev1214-ps-fillet-box-select-left-to-right",
- "recorded": "2026-12-14T05:27:52.663Z",
+ "recorded": "2026-12-14T13:14:41.199Z",
  "app": {
   "name": "live",
   "version": "web runtime 4c2d0459d25659e861f8",
@@ -14,7 +14,7 @@
  "live": {
   "document": "060c0461ca301a2c112f155e",
   "workspace": "96663039d748842f7c25efc6",
-  "element": "ad252b2e130dedbb94fd9255",
+  "element": "1e7cb35d6fb13800ea913bdd",
   "start": "block",
   "startElement": "d0643b8ab31b96fd21acb45e",
   "runner": "live2 .nstate-uip-4.json"
@@ -104,10 +104,10 @@
     }
    },
    "ok": true,
-   "ti": 27953,
-   "tmove": 28009,
+   "ti": 43043,
+   "tmove": 43247,
    "moves": 2,
-   "tdown": 29598,
+   "tdown": 46131,
    "at": [
     411,
     58
@@ -166,7 +166,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "2 mm",
+       "text": "1 mm",
        "focused": false,
        "state": "ok"
       },
@@ -248,7 +248,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "2 mm",
+        "text": "1 mm",
         "focused": false,
         "state": "ok"
        },
@@ -365,8 +365,8 @@
     },
     "measure": null
    },
-   "t": 32351,
-   "te": 32351,
+   "t": 50625,
+   "te": 50626,
    "shot": "ev1214-ps-fillet-box-select-left-to-right-s01.png"
   },
   {
@@ -376,7 +376,7 @@
     "until": "dialog"
    },
    "ok": true,
-   "ti": 32671,
+   "ti": 51150,
    "state": {
     "focus": {
      "kind": "field",
@@ -427,7 +427,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "2 mm",
+       "text": "1 mm",
        "focused": false,
        "state": "ok"
       },
@@ -509,7 +509,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "2 mm",
+        "text": "1 mm",
         "focused": false,
         "state": "ok"
        },
@@ -626,8 +626,8 @@
     },
     "measure": null
    },
-   "t": 37050,
-   "te": 37050
+   "t": 55981,
+   "te": 55981
   },
   {
    "step": 3,
@@ -637,7 +637,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 37050,
+   "ti": 55981,
    "state": {
     "focus": {
      "kind": "field",
@@ -688,7 +688,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "2 mm",
+       "text": "1 mm",
        "focused": false,
        "state": "ok"
       },
@@ -770,7 +770,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "2 mm",
+        "text": "1 mm",
         "focused": false,
         "state": "ok"
        },
@@ -887,8 +887,8 @@
     },
     "measure": null
    },
-   "t": 40077,
-   "te": 40077
+   "t": 59314,
+   "te": 59314
   },
   {
    "step": 4,
@@ -897,7 +897,7 @@
     "name": "open"
    },
    "ok": true,
-   "ti": 40077,
+   "ti": 59314,
    "shot": "/root/live2-scratch/l24/ev/shots/ev1214-ps-fillet-box-select-left-to-right-open.png",
    "state": {
     "focus": {
@@ -949,7 +949,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "2 mm",
+       "text": "1 mm",
        "focused": false,
        "state": "ok"
       },
@@ -1031,7 +1031,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "2 mm",
+        "text": "1 mm",
         "focused": false,
         "state": "ok"
        },
@@ -1148,31 +1148,64 @@
     },
     "measure": null
    },
-   "t": 42099,
-   "te": 42099
+   "t": 62202,
+   "te": 62202
   },
   {
    "step": 5,
    "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/c147/box-ltr.js"
+    "do": "drag",
+    "from": {
+     "px": [
+      1058,
+      415
+     ]
+    },
+    "to": {
+     "px": [
+      1288,
+      580
+     ]
+    },
+    "moves": 12,
+    "interval_ms": 60
    },
    "ok": true,
-   "ti": 42099,
-   "tmove": 42379,
-   "moves": 13,
-   "tdown": 43978,
-   "tup": 45922,
-   "js": {
-    "from": [
+   "ti": 62202,
+   "dragPx": [
+    [
      1058,
      415
     ],
-    "to": [
+    [
      1288,
      580
     ]
-   },
+   ],
+   "tmove": 62435,
+   "moves": 13,
+   "tdown": 65436,
+   "tup": 69880,
+   "at": [
+    [
+     1058,
+     415
+    ],
+    [
+     1288,
+     580
+    ]
+   ],
+   "atExact": [
+    [
+     1058,
+     415
+    ],
+    [
+     1288,
+     580
+    ]
+   ],
    "state": {
     "focus": {
      "kind": "field",
@@ -1236,7 +1269,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "2 mm",
+       "text": "1 mm",
        "focused": false,
        "state": "ok"
       },
@@ -1331,7 +1364,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "2 mm",
+        "text": "1 mm",
         "focused": false,
         "state": "ok"
        },
@@ -1393,11 +1426,6 @@
       {
        "kind": "EDGE",
        "owner": "Part 1",
-       "id": "JHR"
-      },
-      {
-       "kind": "EDGE",
-       "owner": "Part 1",
        "id": "JHV"
       },
       {
@@ -1424,6 +1452,11 @@
        "kind": "EDGE",
        "owner": "Part 1",
        "id": "JHN"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHR"
       },
       {
        "kind": "EDGE",
@@ -1509,8 +1542,8 @@
     },
     "measure": null
    },
-   "t": 49524,
-   "te": 49524,
+   "t": 77679,
+   "te": 77679,
    "shot": "ev1214-ps-fillet-box-select-left-to-right-s05.png"
   },
   {
@@ -1520,7 +1553,7 @@
     "name": "boxed"
    },
    "ok": true,
-   "ti": 49766,
+   "ti": 78170,
    "shot": "/root/live2-scratch/l24/ev/shots/ev1214-ps-fillet-box-select-left-to-right-boxed.png",
    "state": {
     "focus": {
@@ -1585,7 +1618,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "2 mm",
+       "text": "1 mm",
        "focused": false,
        "state": "ok"
       },
@@ -1680,7 +1713,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "2 mm",
+        "text": "1 mm",
         "focused": false,
         "state": "ok"
        },
@@ -1742,11 +1775,6 @@
       {
        "kind": "EDGE",
        "owner": "Part 1",
-       "id": "JHR"
-      },
-      {
-       "kind": "EDGE",
-       "owner": "Part 1",
        "id": "JHV"
       },
       {
@@ -1773,6 +1801,11 @@
        "kind": "EDGE",
        "owner": "Part 1",
        "id": "JHN"
+      },
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "JHR"
       },
       {
        "kind": "EDGE",
@@ -1858,8 +1891,8 @@
     },
     "measure": null
    },
-   "t": 51802,
-   "te": 51802
+   "t": 80879,
+   "te": 80879
   },
   {
    "step": 7,
@@ -1868,16 +1901,16 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 51802,
+   "ti": 80879,
    "pointer": {
     "at": [
-     1287,
+     1288,
      580
     ],
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 51808,
+   "tdown": 80907,
    "state": {
     "focus": {
      "kind": "none"
@@ -1953,8 +1986,8 @@
     },
     "measure": null
    },
-   "t": 55268,
-   "te": 55268,
+   "t": 84949,
+   "te": 84949,
    "shot": "ev1214-ps-fillet-box-select-left-to-right-s07.png"
   },
   {
@@ -1965,7 +1998,7 @@
     "ms": 1000
    },
    "ok": true,
-   "ti": 55455,
+   "ti": 85379,
    "state": {
     "focus": {
      "kind": "none"
@@ -2041,8 +2074,8 @@
     },
     "measure": null
    },
-   "t": 58259,
-   "te": 58259
+   "t": 88544,
+   "te": 88544
   },
   {
    "step": 9,
@@ -2051,7 +2084,7 @@
     "name": "closed"
    },
    "ok": true,
-   "ti": 58259,
+   "ti": 88544,
    "shot": "/root/live2-scratch/l24/ev/shots/ev1214-ps-fillet-box-select-left-to-right-closed.png",
    "state": {
     "focus": {
@@ -2128,9 +2161,9 @@
     },
     "measure": null
    },
-   "t": 60226,
-   "te": 60226
+   "t": 91080,
+   "te": 91080
   }
  ],
- "t0_epoch_ms": 1797226044807
+ "t0_epoch_ms": 1797254038420
 }
