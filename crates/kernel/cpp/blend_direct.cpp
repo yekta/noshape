@@ -12,6 +12,7 @@
 
 #include <chrono>
 #include <exception>
+#include <array>
 #include <optional>
 #include <set>
 
@@ -24,6 +25,7 @@
 #include <BRepAdaptor_Curve.hxx>
 #include <BRepAdaptor_Surface.hxx>
 #include <GeomAdaptor_Surface.hxx>
+#include <Extrema_GenLocateExtPS.hxx>
 #include <GeomInt_IntSS.hxx>
 #include <BRepBndLib.hxx>
 #include <BRepBuilderAPI_Copy.hxx>
@@ -230,7 +232,7 @@ bool same_surface(const TopoDS_Face& a, const TopoDS_Face& b, double tol)
 // A projector onto face `f`'s surface made once (its search grid takes ms on a dense or an offset surface, and a
 // loop projected hundreds of points: c2-impeller-loft's flange round, 2.3 s), over the surface's own bounds (the
 // face's, a span past them, where those are infinite).
-std::unique_ptr<GeomAPI_ProjectPointOnSurf> projector(const TopoDS_Face& f)
+std::array<double, 4> projector_bounds(const TopoDS_Face& f)
 {
   const occ::handle<Geom_Surface> s = BRep_Tool::Surface(f);
   double                          a0, a1, b0, b1, u0, u1, v0, v1;
@@ -244,8 +246,14 @@ std::unique_ptr<GeomAPI_ProjectPointOnSurf> projector(const TopoDS_Face& f)
     b0 = v0 - (v1 - v0);
   if (Precision::IsInfinite(b1))
     b1 = v1 + (v1 - v0);
-  auto p = std::make_unique<GeomAPI_ProjectPointOnSurf>();
-  p->Init(s, a0, a1, b0, b1);
+  return {a0, a1, b0, b1};
+}
+
+std::unique_ptr<GeomAPI_ProjectPointOnSurf> projector(const TopoDS_Face& f)
+{
+  const auto [a0, a1, b0, b1] = projector_bounds(f);
+  auto p                      = std::make_unique<GeomAPI_ProjectPointOnSurf>();
+  p->Init(BRep_Tool::Surface(f), a0, a1, b0, b1);
   return p;
 }
 
@@ -1222,11 +1230,35 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
           constexpr int                   M  = 400;
           double                          from = 0;
           bool                            open = false;
+          // (Each point's foot searched from the last one's first, over the projector's bounds: a foot that near is
+          // nearer than the threshold wherever the nearest one is; else the projector's search. Its global search for all
+          // 401 points was 154 of c2-surf-workshop-knifehandle's Fillet 2's 191 ms of tools.)
+          const double            reach = 5e-3 * size;
+          const auto [a0, a1, b0, b1]  = projector_bounds(g);
+          const GeomAdaptor_Surface ga(sg, a0, a1, b0, b1);
+          Extrema_GenLocateExtPS  loc(ga, 1e-12, 1e-12);
+          bool                    seeded = false;
+          double                  su = 0, sv = 0;
           for (int m = 0; m <= M; ++m)
           {
             const double t = c.f + (c.l - c.f) * m / M;
-            pr->Perform(c.c3->Value(t));
-            const bool close = pr->IsDone() && pr->NbPoints() > 0 && pr->LowerDistance() < 5e-3 * size;
+            const gp_Pnt q = c.c3->Value(t);
+            bool         close = false;
+            if (seeded)
+            {
+              loc.Perform(q, su, sv, true);
+              close = loc.IsDone() && loc.SquareDistance() < reach * reach;
+              if (close)
+                loc.Point().Parameter(su, sv);
+            }
+            if (!close)
+            {
+              pr->Perform(q);
+              close  = pr->IsDone() && pr->NbPoints() > 0 && pr->LowerDistance() < reach;
+              seeded = pr->IsDone() && pr->NbPoints() > 0;
+              if (seeded)
+                pr->LowerDistanceParameters(su, sv);
+            }
             if (close && !open)
               from = m == 0 ? c.f : c.f + (c.l - c.f) * (m - 1) / M;
             if ((!close || m == M) && open)
