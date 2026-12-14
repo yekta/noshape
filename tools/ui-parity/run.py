@@ -528,6 +528,26 @@ def recorder_version(live):
     return tuple(int(x) for x in m.groups()) if m else (0,)
 
 
+# Live's recorders up to 2026-11-28 read an open submenu as the list; from live2 11-29 on (12-03 the first take with
+# one) they read the menu it hangs from, its row lit (DECISIONS e67545864e). Ours gives both: the menu as `list`, the
+# open submenu as its `submenu`.
+TOP_MENU_SINCE = (2026, 11, 29, 0)
+
+
+def submenu_as_read(a, b, top_menu):
+    """Ours' list as the take's recorder read it: the open submenu for an older take, else the menu (its `submenu` kept
+    only where live's list has one too)."""
+    bl = (b or {}).get("list")
+    if not isinstance(bl, dict) or "submenu" not in bl:
+        return b
+    b = dict(b)
+    if not top_menu:
+        b["list"] = bl["submenu"]
+    elif not (isinstance((a or {}).get("list"), dict) and "submenu" in a["list"]):
+        b["list"] = {k: v for k, v in bl.items() if k != "submenu"}
+    return b
+
+
 def transforms_as_read(live, ours):
     """Ours' instance transforms as the take's recorder read them."""
     page = recorder_version(live) >= PAGE_TRANSFORMS_SINCE
@@ -2192,6 +2212,7 @@ def compare(live, ours, whole_document=True):
     start_name = scenario_start(live.get("scenario")) if isinstance(live.get("scenario"), str) else None
     free_plan = str(live.get("recorded") or "9") < LIVE_PROFESSIONAL_FROM
     picker_read = str(live.get("recorded") or "9") >= PICKER_READ_SINCE
+    top_menu = recorder_version(live) >= TOP_MENU_SINCE
     # Each step's next live message, for toasts live shows a step late.
     late_message = {}
     # Each step's next live annotation texts, for drawing data live writes a step late (a palette's edit, written
@@ -2343,6 +2364,7 @@ def compare(live, ours, whole_document=True):
         if free_plan:
             a, b = without_free_plan_rows(a), without_free_plan_rows(b)
         b = picker_as_read(b, picker_read)
+        b = submenu_as_read(a, b, top_menu)
         b = mass_within_variance(a, b)
         b = old_reader_variables(a, b)
         b = assembly_read_as_part_studio(a, b)

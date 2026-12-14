@@ -648,6 +648,15 @@ fn rows() -> Vec<Row> {
             let with = cx.update(|cx| l.view.read(cx).studio(cx).and_then(|s| s.configuration.configured.iter().find(|c| c.feature == fid && c.param == noshape_model::configuration::SUPPRESSED_PARAM).map(|c| c.input.clone())));
             expect((first_row, with), (true, Some(second)), "(the first input's submenu row, Extrude 2's suppression configured with)")
         } },
+        Row { id: "menu / a click on a submenu row opens it and keeps the menu", live: "Extrude 2's row menu, a click on Dynamic suppression: its submenu (Add expression…) opens beside the row and the menu stays open with the row lit; nothing runs (live2 12-14 probe ev1214-probe-menu-submenu-row-click-part-studio; DECISIONS e67545864e: the state gives the menu as the list, the submenu as its own field)", gap: false, check: |l, cx| {
+            l.right_click(cx, "feature:Extrude 2");
+            let at = l.bounds(cx, "menu:Dynamic suppression").ok_or("no Dynamic suppression row")?.center();
+            l.press(cx, at, MouseButton::Left, NONE, 1);
+            draw(cx, l.window);
+            let list = cx.update_window(l.window, |_, w, cx| l.view.read(cx).ui_state(w, cx)["list"].clone()).unwrap();
+            let lit = list["highlighted"].as_u64().and_then(|i| list["rows"].get(i as usize)).cloned();
+            expect((lit, list["submenu"]["rows"].clone()), (Some(serde_json::json!("Dynamic suppression")), serde_json::json!(["Add expression…"])), "(the menu's lit row, the submenu's rows)")
+        } },
         Row { id: "configuration / a suppression column reads Unsuppressed", live: "Configure suppression on Extrude 2 in a list configuration: column \"Extrude 2 › Unsuppressed\", its box ticked while the feature is on (config-suppression-list s5-8)", gap: false, check: |l, cx| {
             let column = |l: &List, cx: &mut TestAppContext| {
                 let s = cx.update_window(l.window, |_, w, cx| l.view.read(cx).ui_state(w, cx)).unwrap();

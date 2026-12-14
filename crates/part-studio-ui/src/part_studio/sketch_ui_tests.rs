@@ -9809,7 +9809,7 @@ fn a_points_select_submenu_has_only_create_selection(cx: &mut TestAppContext) {
         while y < height && got.is_empty() {
             cx.update(|cx| menu.update(cx, |m, _| m.hover_at(px(y))));
             let state = cx.update(|cx| crate::os_menu::menu_state(&menu, cx)).unwrap_or_default();
-            let labels: Vec<String> = state["rows"].as_array().into_iter().flatten().filter_map(|r| r.as_str().map(String::from)).collect();
+            let labels: Vec<String> = state["submenu"]["rows"].as_array().into_iter().flatten().filter_map(|r| r.as_str().map(String::from)).collect();
             if labels.iter().any(|l| l == "Create selection…") {
                 got = labels;
             }

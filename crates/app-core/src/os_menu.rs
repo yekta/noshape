@@ -1149,14 +1149,26 @@ pub fn root_ui_state(cx: &App) -> Option<serde_json::Value> {
 }
 
 /// `in_camera`: a submenu of the view cube's menu (live's recorder: "camera-submenu", with each row's check); `deepest`:
-/// an open submenu stands for its menu.
+/// an open submenu is read too, as the menu's `submenu`.
 fn state_of(menu: &Entity<OsMenu>, in_camera: bool, deepest: bool, cx: &App) -> Option<serde_json::Value> {
+    let mut state = menu_rows_state(menu, in_camera, cx)?;
     let m = menu.read(cx);
-    // An open submenu is the list (live's recorder reads the deepest one: ui-parity folder-menu-collapse-all), but
-    // not a page dropdown's (in-context-follow-position: Follow position ▸ open, the list its menu).
+    // The deepest open submenu as `submenu`, beside the menu it hangs from with its row lit (live2 12-14 probe: a click
+    // on Dynamic suppression or Expand opens the submenu and keeps the menu, in a Part Studio and an Assembly). Live's
+    // recorders up to 11-28 read the submenu as the list, later ones the menu: the runner takes the one the take read
+    // (DECISIONS e67545864e). Not a page dropdown's (in-context-follow-position: Follow position ▸ open, the list its
+    // menu).
     if let Some(sub) = m.open_submenu().filter(|s| !m.page && deepest && !s.read(cx).unread) {
-        return state_of(sub, in_camera || m.camera, true, cx);
+        let mut inner = state_of(sub, in_camera || m.camera, true, cx);
+        let deeper = inner.as_mut().and_then(|i| i.as_object_mut()?.remove("submenu"));
+        state["submenu"] = deeper.or(inner).unwrap_or(serde_json::Value::Null);
     }
+    Some(state)
+}
+
+/// [`state_of`] of the menu itself: its rows (separators left out), the hovered one and the disabled ones.
+fn menu_rows_state(menu: &Entity<OsMenu>, in_camera: bool, cx: &App) -> Option<serde_json::Value> {
+    let m = menu.read(cx);
     let mut rows = Vec::new();
     let (mut highlighted, mut disabled, mut flags, mut checks) = (None, Vec::new(), Vec::new(), Vec::new());
     // A row's badge apart from its name (live2's recorder: a row's first line is its name, `badges` the rest).
