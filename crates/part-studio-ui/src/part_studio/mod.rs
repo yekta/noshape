@@ -3432,6 +3432,16 @@ impl PartStudioView {
                     }
                     (_, t) => t,
                 };
+                // Under a dialog's preview, the shown sketch region as a click takes it (live
+                // ev1213-extrude-region-picked-mod-click-it s31: the picked region's menu, Hide other sketches…).
+                let target = match target {
+                    t if t.as_ref().is_none_or(|t| t.kind == PickKind::Face) => {
+                        let o = self.viewport.read(cx).origin();
+                        let at = glam::DVec2::new(f64::from(f32::from(position.x - o.x)), f64::from(f32::from(position.y - o.y)));
+                        self.preview_region_under(at, cx).or(t)
+                    }
+                    t => t,
+                };
                 // Empty space with a part's face, edge or vertex selected: the selection's menu (live cm375-empty-face-sel).
                 let target = target.or_else(|| {
                     if self.edit.is_some() || self.sketch.is_some() {

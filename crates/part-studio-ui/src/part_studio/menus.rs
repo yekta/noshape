@@ -329,8 +329,35 @@ impl PartStudioView {
                             })))
                             .separator();
                     }
+                    // A sketch region (live ev1213-extrude-region-picked-mod-click-it s31, Extrude): Hide · Hide other
+                    // sketches · Hide all sketches · Curve/surface analysis… · Clear selection · Select ▸ · Select
+                    // other… · (Add comment, cloud) · Zoom to fit · Zoom to selection; no View normal to.
+                    let region = body.is_none() && k == PickKind::SketchRegion;
+                    if region {
+                        let (rh, rc) = (r.clone(), r.clone());
+                        m = m.item(icon_item("Hide", "eye-off", Box::new(move |this, _, cx| {
+                            this.set_visibility(std::slice::from_ref(&rh), true, cx);
+                            this.hover = None;
+                        })));
+                        if other_sketches {
+                            m = m
+                                .item(item("Hide other sketches", Box::new(move |this, _, cx| this.hide_sketches(creator, cx))))
+                                .item(item("Hide all sketches", Box::new(|this, _, cx| this.hide_sketches(None, cx))));
+                        }
+                        m = m.item(item("Curve/surface analysis…", Box::new(move |this, w, cx| {
+                            this.selection = vec![rc.clone()];
+                            this.ui.analysis_tool = None;
+                            this.ui.analysis_menu_target = true;
+                            this.toggle_analysis_tool(super::analysis_tools::ToolKind::CurveSurface, w, cx);
+                        })));
+                    }
+                    // The dialog's picks or a selection: Clear selection (live ev1213-bool-union-cylinder-mod-click-picked-part2
+                    // s67 on a part, the region above).
+                    if has_selection {
+                        m = m.item(item("Clear selection", Box::new(|this, _, cx| this.clear_selection_from_menu(cx))));
+                    }
                     m = select_menu(m, &r, k, window, cx).separator().item(zoom_fit()).item(zoom_sel(&r));
-                    if planar {
+                    if planar && !region {
                         m = m.item(normal_to(&r));
                     } else if linear_edge {
                         let ra = r.clone();

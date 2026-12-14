@@ -4145,3 +4145,55 @@ fn a_click_on_a_merged_preview_face_toggles_its_own_part(cx: &mut TestAppContext
     }
     assert_eq!(got, vec![vec![Some(0)], vec![Some(0), Some(1)]], "Tools (as Part 1 = 0, Part 2 = 1) after each Shift-click on the cylinder's top");
 }
+
+/// Live ev1213-extrude-region-picked-mod-click-it s31: in Extrude, the picked region on a part's top right-clicked (or
+/// Ctrl-clicked) under the preview opens the region's menu (Hide other sketches…), as a click there takes the region,
+/// not the part face's under it (Isolate…, Make transparent…).
+#[gpui::test]
+fn a_menu_under_the_preview_is_the_regions(cx: &mut TestAppContext) {
+    let doc = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "10 mm", "operationType": "NEW" } },
+        { "type": "newSketch", "name": "Sketch 2", "plane": "face through [20, 15, 10]", "shapes": [{ "circle": [[20, 15], [25, 15]] }] },
+    ] });
+    let (window, view) = part_studio_from(cx, "dlg-region-menu-under-preview", Some(doc));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.sketches.iter().any(|s| s.name == "Sketch 2" && !s.regions.is_empty()) && !view.read(cx).display.bodies.is_empty());
+    // The block's top face (its highest flat face).
+    let top = cx.update(|cx| {
+        let v = view.read(cx);
+        let b = &v.display.bodies[0];
+        b.face_refs
+            .iter()
+            .enumerate()
+            .filter_map(|(i, r)| {
+                let &(first, count) = b.mesh.face_ranges.get(i)?;
+                let z: Vec<f32> = b.mesh.indices[first as usize..(first + count) as usize].iter().map(|&k| b.mesh.positions[k as usize][2]).collect();
+                let (lo, hi) = z.iter().fold((f32::MAX, f32::MIN), |(a, c), x| (a.min(*x), c.max(*x)));
+                ((hi - lo).abs() < 1e-7).then(|| (r.clone(), lo))
+            })
+            .max_by(|a, b| a.1.total_cmp(&b.1))
+            .expect("the block's top")
+            .0
+    });
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        let s = v.display.sketches.iter().find(|s| s.name == "Sketch 2").expect("Sketch 2");
+        v.selection = vec![Reference::SketchRegion { sketch: s.feature, key: s.regions[0].key.clone() }];
+        v.start_feature("extrude", w, cx);
+    }))
+    .unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).ui.preview_before.is_some() && view.read(cx).edit.as_ref().is_some_and(|e| !e.dialog.read(cx).active_refs().is_empty()));
+    draw(cx, window);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        let at = v.viewport.read(cx).project(glam::DVec3::new(20., 15., 10.) * 0.001).expect("on screen");
+        let position = v.viewport.read(cx).origin() + gpui_kit::point(px(at.x as f32), px(at.y as f32));
+        let pick = v.built.as_ref().and_then(|b| b.picks.ids_for(&top).first().copied());
+        let vp = v.viewport.clone();
+        v.on_viewport_event(&vp, &ViewportEvent::ContextMenu { pick, position }, w, cx);
+    }))
+    .unwrap();
+    draw(cx, window);
+    let labels: Vec<String> = cx.update(|cx| view.read(cx).context_menu.as_ref().map(|(_, m, _)| m.read(cx).labels()).unwrap_or_default());
+    let rows: Vec<&str> = labels.iter().map(String::as_str).filter(|l| *l != "———").collect();
+    let live = ["Confirm Extrude 2", "Cancel", "Hide", "Hide other sketches", "Hide all sketches", "Curve/surface analysis…", "Clear selection", "Select", "Select other…", "Zoom to fit", "Zoom to selection"];
+    assert_eq!(rows, live, "the menu over the picked region under the preview (live's but Add comment, cloud)");
+}
