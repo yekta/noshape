@@ -1,0 +1,323 @@
+{
+ "name": "ev1214-sketch-trim-circle-top-arc-cut-by-line",
+ "about": "Sketch on Top, n: circle centre (20,5) radius 6 ('c', click centre, click (26,5)), Escape, Escape; line (10,5)-(30,5), Escape, Escape; Trim tool; pointer from (16,15) to the circle's top (20,11) in 8 small hovers, rest 0.8 s, click; Escape; undo, redo. Live: hover [] on the path until near the circle, then ['1','2'] at (20,11) (0.8 s rest). The click trims the circle's top between the line crossings: the circle becomes an arc centre (20.1,5.09) r 6.06 from (14.04,5.09) to (26.16,5.09) (the lower half stays), +2 COINCIDENT, the line unchanged; one undo step.",
+ "area": "psui",
+ "start": "empty",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "c"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     20,
+     5
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     26,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "circle"
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     10,
+     5
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     30,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "line"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Trim"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "trim"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     16,
+     15
+    ]
+   },
+   "ms": 300
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     16.5,
+     14.5
+    ]
+   },
+   "ms": 120
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     17.0,
+     14.0
+    ]
+   },
+   "ms": 120
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     17.5,
+     13.5
+    ]
+   },
+   "ms": 120
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     18.0,
+     13.0
+    ]
+   },
+   "ms": 120
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     18.5,
+     12.5
+    ]
+   },
+   "ms": 120
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     19.0,
+     12.0
+    ]
+   },
+   "ms": 120
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     19.5,
+     11.5
+    ]
+   },
+   "ms": 120
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     20.0,
+     11.0
+    ]
+   },
+   "ms": 120
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     20,
+     11
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "hov"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     20,
+     11
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "trimmed"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "escaped"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "undone"
+  },
+  {
+   "do": "key",
+   "key": "mod+y"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "redone"
+  }
+ ]
+}

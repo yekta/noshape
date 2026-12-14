@@ -1,0 +1,89 @@
+{
+ "name": "ev1214-asm-drag-part2-held-over-part1",
+ "about": "two-blocks assembly (Part 1 <1> 40x40x20 at the origin, Part 2 <1> x 60..80, y 0..20, z 0..10): press on Part 2's top face (70,10,10) and drag (held, 30 moves) onto Part 1's top face (20,20,20); hold 0.8 s (shot: what lights under the pointer while dragging); release (shot); hover Part 1's top face 1.2 s (shot); undo. Live: pressing Part 2's top and dragging (held) onto Part 1's top moves Part 2 with the pointer; held vs released differ by 4396 px; after release nothing is selected and the hover under the pointer is Part 2's top face (JKK), already lit at release (hover-top1 shot equals released). Undo puts Part 2 back.",
+ "area": "psui",
+ "start": "two-blocks",
+ "steps": [
+  {
+   "do": "drag",
+   "from": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "to": {
+    "face": [
+     20,
+     20,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   },
+   "hold": true,
+   "moves": 30,
+   "interval_ms": 60
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "shot",
+   "name": "held-over-part1"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "released"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     20,
+     20,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "hov-top1"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "undone"
+  }
+ ]
+}
