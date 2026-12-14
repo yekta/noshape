@@ -1,40 +1,31 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-14 16:01 UTC). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=ymini2, one slot, often a long
-wait: use timeout >= 7000 s); vibex9 overloaded (load 35); gates + land queue vibe2; timing via vibe2 ~/bin/slot.
-blend_section/model-core-only changes need NO gate (T1 + land.sh); kernel/brep/C++ need bool's gate + g++-13 vibex9.
-Fillet SPEED is bool's (DECISIONS 2d0091671f); core keeps fillet topology/correctness. 1.5 filed P2 (4eb6312d4f).
-QUEUE (lead 12-14 ~15:30), in order:
-1. FILL (DECISIONS 917fe68915 + c8ff6fa401): (1) parity area band 1e-3 relative for EVERY Fill (plate) face, any
-   continuity (reason: live's adaptive plate, cite live/core/fill-plate-scale-1210 in the comment); status, edge kinds,
-   face counts stay exact. (2) fix Fill 5 (lofts-projected): status INFO (Add joining nothing = BOOLEAN_UNION_NO_OP) and
-   edge kinds (live: plate trimmed by curves on it -> all edges OTHER). (3) re-count fill features differing only by
-   shape (bdn Fillet 2 corner JSi = live's Fill 1 G2 fill, 121.9466 vs ours 121.214, 0.6 %): >= 10 -> un-shelve Fill (a)
-   (2-day box, staged); fewer -> P2 rows. Rule found: live gives a trimmed plate (OTHER edges) for any boundary not 4
-   edges, not planar/analytic (fill-algo-1210); 4-edge = exact Coons keeps edge kinds (lofts-projected Fill 1-3 planar).
-   WIP core-s6 (uncommitted): surfaces.rs fill_result (INFO on a no-op Add) + trimmed_by_curves_on_it (uv cubic
-   pcurves through 33 feet, make_bspline_surface, area check 1e-6, flip to the fill's facing); T1 features_b
-   a_plate_fill_is_trimmed_by_curves_on_it_and_an_add_meeting_nothing_is_info. Band (1) NOT written yet
-   (crates/ops/src/parity.rs ~9040 area_band: needs to know a part's face came from a Fill: maybe a LIVE_* table entry
-   per doc/feature, or the feature type of the part's creating step).
+RESUME HERE (12-14 20:13 UTC). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=ymini2, one slot, often a long
+wait: use timeout >= 7000 s); gates + land queue vibe2; timing via vibe2 ~/bin/slot.
+model-core-only changes need NO gate (T1 + land.sh); kernel/brep/C++ need bool's gate + g++-13 vibex9.
+Fillet SPEED is bool's (DECISIONS 2d0091671f); core keeps fillet topology/correctness.
+DONE 12-14: Fill INFO + 1e-3 Fill area band (parity.rs fill_area, LIVE_FILL_AREA_BAND) + boss rim "Radius of fillet on
+face too large." (detail.rs round_too_large_on_face; covers error-recovery s67) queued d5358b4d from core-s6 (remove
+core-s6 by exact name once landed and clean). TICKETS 988bed7bca: P2 FILL-PLATE-EDGE-KINDS (24.7 um vs 0.3 um, plate
+rebuild diff /root/tmp/core/s6-with-trim.diff) + FILL-SHAPE-AREA; recount 5 < 10, Fill (a) stays shelved.
+QUEUE (lead 12-14), in order:
+1. LOFT core-loft-tn 43b67b91b3 (kernel loft "Normal to direction" at a curved section). Mac A/B done: 3 rounds, medians
+   main 47.8 s / loft 46.1 s, 0 features >= 100 ms and 2x (/root/tmp/core/ab, cmp.py). Retries 10 -> 60 explained
+   (cached replay side has no logs). Gate rerun: log /root/bool-scratch/gate-core-loft3.out (queued behind bool-fillet
+   at 20:06; first rerun died at the 2 h task limit while waiting). LAND ON PASS (knurls-only = PASS, dd162da3d6):
+   cd core-loft-tn; git diff --name-only origin/main | xargs touch -c; NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh.
+   Then remove core-loft-tn-gate / core-loft-tn by exact name; delete Mac ~/noshape-host/tmp/core-ab/{main,loft}.bin.
 2. User-docs TMPTAG3 count (core-f15 tagged build, never land) on vibe2 via slot AFTER the loft gate; private docs as
    mode-700 copies in ~/tmp/core only, never off vibe2. Any hit -> T-junction work (DECISIONS 9eac39bfd8).
-3. LOFT gate core-gate-loft on 43b67b91b3 (log /root/bool-scratch/gate-core-loft.out; at 15:50 all replays done, no
-   verdict). LAND ON PASS: cd core-loft-tn; git diff --name-only origin/main | xargs touch -c;
-   NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh. Then remove core-loft-tn-gate / core-loft-tn by exact name.
-4. EDGE NAMING (psui; live2 ev1214-session-enclosure s132-133; also qa ue470 s151, 11 takes): live names an edge
-   CHANGED by a later feature after that feature: enclosure's front-right vertical edge lengthened by Extrude 2's
-   flush lip (Add) = "Edge of Extrude 2"; ue470's back-right vertical edge shortened by Extrude 2 Remove = "Edge of
-   Extrude 2". Ours: ops/src/studio.rs edge_creator_by = latest creator of the edge's two faces (TopoName::Edge has
-   no history). Fix needs per-edge creator tracking in regen (Body edges; an edge whose name existed before with the
-   same ends keeps its creator, else the current feature). Not started; look for a counter-example seed first.
-5. Lead item A (live2 917bbff2): ours ACCEPTS block 10 mm-edge R15 (6 faces, 10125.10 mm3) / R50 (5 faces, 1268.91) as
-   live. WIP core-s6 detail.rs round_too_large_on_face: a round on a circular edge bigger than the circle onto the planar
-   disc face -> "Radius of fillet on face too large." (live's text; ours had none). TMPPROBE features_c
-   tmpprobe_block_and_boss_fillets (never land; boss setup panicked in ok() on the first run: message pending).
-   Script core-s6/.t1.sh (probe + fill T1s + clippy) -> /root/tmp/core/s6-t1.out. Check trunk-hanger "0.75" (live
-   "Radius of fillet on face too large.") after it.
-6. Impeller "Fillet Stevenrohr" 45 vs 39 faces = parked F29 (needs native blend faces at the V corners); bool's fillet
-   speed waits on it: lead wants it moved up if tractable (it isn't quickly: see TICKETS IMPELLER-HALTER-F29-MITRE).
+3. EDGE NAMING (enclosure s132 (60,0,6) "Edge of Extrude 2", ours Extrude 1): PARKED until live2's 4-pick probe
+   arrives (lead 12-14 20:1x: live2 sends the chips to core). "Ends changed -> later feature" is WRONG: cp3535 s134 a top
+   edge split by Extrude 2's Add bar stays "Edge of Extrude 1"; bk471 s266 an edge shortened by Fillet 1 stays Extrude 1.
+   The enclosure edge is MERGED from Extrude 1 + Extrude 2 pieces. ue470 s151/153 murky (camera from below; even the
+   far back-left edge reads Extrude 2). Probe: enclosure after Extrude 2: bottom-front edge (30,0,0), front face
+   (30,0,6), merged edge (60,0,6); ue470 back-left (-30,20,7.5) from iso. Ours: ops/src/studio.rs edge_creator_by
+   (latest creator of the edge's faces). Scan scripts /root/tmp/core/en/scan{,2,3}.py over tests/ui-parity/live.
+4. trunk-hanger "0.75": ours "Failed to fillet selections.", live "Radius of fillet on face too large." (not the rim rule).
+5. Impeller "Fillet Stevenrohr" 45 vs 39 faces = parked F29 (needs native blend faces at the V corners; TICKETS
+   IMPELLER-HALTER-F29-MITRE).
 SCORE note: lofts-projected after Fill 5 differs at Loft 2/3 ("Surface 4/5" 1/4/4 vs live 1/3/3) and Boundary surface
 1 (569.81 vs 590.55, edges 4 other vs 2 line 2 other): separate causes.
 TODO: TICKETS note WORKSHOP-PIPE-BSURF-RELAXED (lean landed; rest PARKED: shared edge 18 deg off, Bottom u1 29 deg).
