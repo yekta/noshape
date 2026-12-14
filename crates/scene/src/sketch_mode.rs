@@ -3834,13 +3834,15 @@ impl SketchEditor {
                 let ids: Vec<EntityId> = if self.selection.is_empty() || self.offset_pending.is_some() { hovered.and_then(curve_at).into_iter().collect() } else { std::mem::take(&mut self.selection) };
                 if ids.is_empty() {
                     // Live (workflows-1122 22 s18, ui-parity sketch-offset-key): a click away from the curves places
-                    // the offset as previewed (a line's whatever the click's side and distance, a circle's at the
-                    // click) and opens its distance box.
+                    // the offset as previewed, whatever the click's side and distance, and opens its distance box; a
+                    // circle's too (live2 ev1214-sketch-offset-circle-pointer-inside/-outside: a click at rest 3 mm
+                    // inside or 4 mm outside an r6 circle, hover [], placed 5 mm out; sketch-offset-circle-inward's
+                    // click at its inside distance came with the circle still in live's hover list, the pointer
+                    // jumped there).
                     if self.offset_pending.is_none() {
                         return EditOutcome::none();
                     }
                     // (Placed by a click the tool ends: live's tool is none after it.)
-                    self.offset_follow(&data.sketch, p);
                     let out = self.commit_offset(data);
                     return out;
                 }
@@ -4365,21 +4367,6 @@ impl SketchEditor {
         self.offset_out = offset_goes_in(sk, &ids);
         self.offset_pending = Some(ids);
         self.offset_face = None;
-    }
-
-    /// A click away from the curves places a pending circle's offset at the click, either side (live
-    /// sketch-offset-circle-inward: a click 3 mm inside an r10 circle placed "2.96563 mm"; a line's stays as previewed,
-    /// workflows-1122 22 s18: 9 mm above gave 5 mm). Hovering doesn't move it (live offset-circle-hover-1130).
-    fn offset_follow(&mut self, sk: &Sketch, p: DVec2) {
-        let Some([id]) = self.offset_pending.as_deref() else { return };
-        let Some(noshape_sketch::Curve2::Circle { center, radius }) = sk.curve(*id) else { return };
-        let r = (p - center).length();
-        if (r - radius).abs() <= self.world_per_px {
-            return;
-        }
-        self.offset_distance = (r - radius).abs();
-        // A lone circle's positive offset goes in.
-        self.offset_flip = (r < radius) == self.offset_out;
     }
 
     /// Offset tool on a model face (live: accepted, its outer loop offset as one chain): `ids` the loop's reference
@@ -13116,6 +13103,69 @@ mod tests {
         assert!(ends.len() == 1 && [ends[0].0, ends[0].1].iter().any(|p| near(*p, mm(10.0, 5.0))) && [ends[0].0, ends[0].1].iter().any(|p| (p.x - 20e-3).abs() < 1e-6 && p.y > 10e-3), "the left part to the crossing: {cs:?}");
     }
 
+    /// Live2 479565c6 (ev1214-sketch-trim-line-through-rectangle-top-stub, -trim-rectangle-top-side-cut-by-line,
+    /// -offset-rectangle-side-pointer-outside; Top, 3.6 px/mm): a centre-point rectangle (10, 0) to (30, 12) and a
+    /// vertical line (20, 18)-(20, -6). Trim on its stub above the top takes the stub to the top, one COINCIDENT more;
+    /// on the top side right of the line it takes 20..30 of the top, the right side staying, its end on the top; Offset
+    /// of the top side alone, a click in space above it, copies just that side 5 mm up.
+    #[test]
+    fn trim_and_offset_on_a_rectangles_top_as_live2_479565c6() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let wpp = 1e-3 / 3.6;
+        let near = |a: DVec2, b: DVec2| (a - b).length() < 1e-6;
+        let setup = |line: bool| {
+            let (mut ed, mut d) = editor(Tool::CenterRect);
+            ed.world_per_px = wpp;
+            ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+            click(&mut ed, &mut d, mm(10.0, 0.0));
+            click(&mut ed, &mut d, mm(30.0, 12.0));
+            ed.cancel();
+            if line {
+                ed.set_tool(Tool::Line);
+                click(&mut ed, &mut d, mm(20.0, 18.0));
+                click(&mut ed, &mut d, mm(20.0, -6.0));
+                ed.cancel();
+            }
+            (ed, d)
+        };
+        let segs = |d: &SketchData| -> Vec<(DVec2, DVec2)> {
+            d.sketch.entities().filter(|e| !e.construction).filter_map(|e| match d.sketch.curve(e.id) { Some(Curve2::Line { a, b }) => Some(if (a.x, a.y) <= (b.x, b.y) { (a, b) } else { (b, a) }), _ => None }).collect()
+        };
+        let has = |s: &[(DVec2, DVec2)], p: DVec2, q: DVec2| s.iter().any(|(a, b)| near(*a, p) && near(*b, q));
+        let coincident = |d: &SketchData| d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Coincident { .. })).count();
+        let trim = |ed: &mut SketchEditor, d: &mut SketchData, at: DVec2| {
+            ed.set_tool(Tool::Trim);
+            ed.pointer_move(d, at + mm(1.0, 3.0), false, false);
+            ed.pointer_move(d, at, false, false);
+            click(ed, d, at);
+        };
+        // The stub above the top.
+        let (mut ed, mut d) = setup(true);
+        let c0 = coincident(&d);
+        trim(&mut ed, &mut d, mm(20.0, 15.0));
+        let s = segs(&d);
+        assert!(s.len() == 5 && has(&s, mm(20.0, -6.0), mm(20.0, 12.0)) && has(&s, mm(-10.0, 12.0), mm(30.0, 12.0)), "the stub: {s:?}");
+        assert_eq!(coincident(&d) - c0, 1, "its new end on the top");
+        // The top side right of the line.
+        let (mut ed, mut d) = setup(true);
+        let c0 = coincident(&d);
+        trim(&mut ed, &mut d, mm(26.0, 12.0));
+        let s = segs(&d);
+        assert!(s.len() == 5 && has(&s, mm(-10.0, 12.0), mm(20.0, 12.0)) && has(&s, mm(30.0, -12.0), mm(30.0, 12.0)) && has(&s, mm(20.0, -6.0), mm(20.0, 18.0)), "the top's right part: {s:?}");
+        // (Live's corners are 4 COINCIDENT, ours shared points: its top-right one goes and the right side's end stays on
+        // the top, 5 COINCIDENT after; ours the same 2.)
+        assert_eq!(coincident(&d) - c0, 2, "the top's new end on the line, the right side's on the top");
+        // Offset of the top side alone.
+        let (mut ed, mut d) = setup(false);
+        ed.set_tool(Tool::Offset);
+        ed.pointer_move(&mut d, mm(20.0, 12.0), false, false);
+        click(&mut ed, &mut d, mm(20.0, 12.0));
+        ed.pointer_move(&mut d, mm(20.0, 16.0), false, false);
+        click(&mut ed, &mut d, mm(20.0, 16.0));
+        let s = segs(&d);
+        assert!(s.len() == 5 && has(&s, mm(-10.0, 17.0), mm(30.0, 17.0)), "the top's copy 5 mm up: {s:?}");
+    }
+
     /// Live sketch-dim-arc-angle s9-s10: Dimension, an arc clicked twice: the second click unpicks it and no dimension
     /// is made (ours opened a radius box).
     #[test]
@@ -19517,11 +19567,11 @@ mod tests {
         assert_eq!(count(&d, EntityKind::Line), 3);
     }
 
-    /// Live sketch-offset-circle-inward: a click places a circle's offset at the click (3 mm inside an r10 circle:
-    /// "2.96563 mm", inward); workflows-1122 22 s18: a line's stays as previewed (a click 9 mm above: 5 mm). Live
+    /// Live2 ev1214-sketch-offset-circle-pointer-inside/-outside: a click in space places a circle's offset as previewed,
+    /// 5 mm out, inside or outside it; workflows-1122 22 s18: a line's too (a click 9 mm above: 5 mm). Live
     /// offset-circle-hover-1130: hovering doesn't move the preview, and Enter after a hover inside or outside places 5 mm out.
     #[test]
-    fn a_circles_offset_goes_to_the_click_not_the_hover_a_lines_stays() {
+    fn a_click_in_space_places_a_circles_or_a_lines_offset_as_previewed() {
         let picked = || {
             let (mut ed, mut d) = editor(Tool::Offset);
             let center = d.sketch.add_point(DVec2::ZERO);
@@ -19539,10 +19589,12 @@ mod tests {
         ed.pointer_move(&mut d, v(0.007, 0.0), false, false);
         assert!(ed.commit_offset(&mut d).changed);
         assert!(radii(&d).iter().any(|r| (r - 0.015).abs() < 1e-9), "Enter: 5 mm out {:?}", radii(&d));
-        let (mut ed, mut d) = picked();
-        ed.pointer_move(&mut d, v(0.007, 0.0), false, false);
-        click(&mut ed, &mut d, v(0.007, 0.0));
-        assert!(radii(&d).iter().any(|r| (r - 0.007).abs() < 1e-9), "{:?}", radii(&d));
+        for x in [0.007, 0.014] {
+            let (mut ed, mut d) = picked();
+            ed.pointer_move(&mut d, v(x, 0.0), false, false);
+            click(&mut ed, &mut d, v(x, 0.0));
+            assert!(radii(&d).iter().any(|r| (r - 0.015).abs() < 1e-9) && radii(&d).len() == 2, "a click at {x}: {:?}", radii(&d));
+        }
         let (mut ed, mut d) = editor(Tool::Offset);
         d.sketch.add_line(v(0.0, 0.005), v(0.03, 0.005));
         click(&mut ed, &mut d, v(0.018, 0.005));
@@ -22676,7 +22728,7 @@ mod tests {
         click(&mut ed, &mut d, mm(-19.8263, -29.8771));
         click(&mut ed, &mut d, mm(20.1017, -9.7755));
         ed.set_tool(Tool::Select);
-        let points = |d: &SketchData| d.sketch.entities().filter(|e| e.kind() == EntityKind::Point && d.sketch.users_of_point(e.id).is_empty()).count();
+        let points = |d: &SketchData| d.sketch.entities().filter(|e| e.kind() == EntityKind::Point).count();
         let (before, points_before) = (d.sketch.constraints().count(), points(&d));
         ed.set_tool(Tool::Line);
         click(&mut ed, &mut d, mm(0.1377, 10.0508));
