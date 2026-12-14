@@ -1,0 +1,186 @@
+{
+ "name": "ev1213-sketch-drag-free-end-2p5-straight-left-of-line-end",
+ "about": "Sketch on Top, n: l (10,30)-(18,36), Escape; l (40,20)-(40,45) (vertical), Escape; drag the first line's free end (18,36) to (37.5,20) (2.5 straight LEFT of the vertical line's start (40,20); pointer left of the target) (lands COINCIDENT?); undo, redo. Live: dropped 2.5 straight left: no COINCIDENT; the end stays at (37.73,20.24).",
+ "area": "psui",
+ "start": "empty",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     10,
+     30
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     18,
+     36
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "lineC"
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     40,
+     20
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     40,
+     45
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "lineB"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     18,
+     36
+    ]
+   },
+   "ms": 500
+  },
+  {
+   "do": "drag",
+   "from": {
+    "sketch_point": [
+     18,
+     36
+    ]
+   },
+   "to": {
+    "sketch_point": [
+     37.5,
+     20
+    ]
+   },
+   "moves": 25,
+   "interval_ms": 50
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "dragged"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "undone"
+  },
+  {
+   "do": "key",
+   "key": "mod+y"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "redone"
+  }
+ ]
+}

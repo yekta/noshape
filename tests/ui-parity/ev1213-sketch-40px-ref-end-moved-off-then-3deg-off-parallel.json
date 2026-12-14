@@ -1,0 +1,160 @@
+{
+ "name": "ev1213-sketch-40px-ref-end-moved-off-then-3deg-off-parallel",
+ "about": "Sketch on Top, n: (3.6 px/mm) l (-5.22,-31.9)-(5.22,-28.1) (the 40 px 20.7 deg reference of 733b98ab19; pointer rests on its end), Escape; l: hover an empty spot (-30,10) 0.8 s (the pointer moves off the reference end, no middle hover), then (12,16)-(22.28, 20.57) (~40 px, 3 deg off parallel, clear of its points in x and y), Escape (PARALLEL? end pull?); undo, redo. Live: reference (-4.96,-31.8)-(5.23,-27.95) (20.70 deg). After the pointer moves off its end to an empty spot (-30,10) for 0.8 s, the new line (12.12,16.11)-(22.3,20.79) (3.99 deg off as drawn) gets no constraint: no PARALLEL, no end pull, the same as the no-hover control. Undo removes it, redo restores it.",
+ "area": "psui",
+ "start": "empty",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     -5.22,
+     -31.9
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     5.22,
+     -28.1
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "ref"
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -30,
+     10
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     12,
+     16
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     22.28,
+     20.57
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "line3"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "undone"
+  },
+  {
+   "do": "key",
+   "key": "mod+y"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "redone"
+  }
+ ]
+}
