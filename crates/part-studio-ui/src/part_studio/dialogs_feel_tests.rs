@@ -1178,6 +1178,22 @@ fn rows() -> Vec<Row> {
             }
             expect(got, want, "(feature, the focus after each Tab from its first number field)")
         } },
+        Row { id: "keys / Tab after a press in the graphics walks the page, not the dialog", live: "a face picked with Extrude open: the first Tab focuses a bottom-right button, the next and later ones nothing (live ev1213-extrude-face-picked-tab-twice s9-14, ev1214-hole-tab-walk-after-point-pick s29-38)", gap: false, check: |cx| {
+            let (window, view, _dialog) = edit_extrude(cx, "dlg-tab-after-pick");
+            cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+                let vp = v.viewport.clone();
+                v.on_viewport_event(&vp, &ViewportEvent::Click { pick: None, position: glam::DVec2::new(40., 40.), modifiers: Modifiers::default() }, w, cx);
+            }))
+            .unwrap();
+            draw(cx, window);
+            let kind = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap()["focus"]["kind"].as_str().unwrap_or_default().to_string();
+            let mut walk = vec![kind(cx)];
+            for _ in 0..3 {
+                keys(cx, window, &["tab"]);
+                walk.push(kind(cx));
+            }
+            expect(walk, ["none", "other", "none", "none"].map(String::from).to_vec(), "focus kind: picked, then after each Tab")
+        } },
         Row { id: "keys / Esc after Tab has left the dialog does nothing", live: "Tab past the help link takes the keyboard out of the dialog (the page, then its header): Esc twice leaves the dialog open; a click on empty graphics, then Esc, cancels it (live dialogs-1118 batch 3)", gap: false, check: |cx| {
             let (window, view, dialog) = edit_extrude(cx, "dlg-esc-tab-out");
             cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| d.focus_field_selected("depth", w, cx))).unwrap();

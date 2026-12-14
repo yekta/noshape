@@ -3835,6 +3835,14 @@ impl PartStudioView {
                     window.focus(&this.focus, cx);
                 }
             }
+            // Live ev1213-extrude-face-picked-tab-twice s9, ev1214-hole-tab-walk-after-point-pick s29: from the page
+            // (<body>) the first Tab lands on the bottom-right Mass properties button, the next leaves the window.
+            DialogEvent::TabFromPage => {
+                let stops = this.eval_stops(cx);
+                if let Some(last) = stops.last() {
+                    window.focus(last, cx);
+                }
+            }
             DialogEvent::CreateSelection(field) => this.open_create_selection_for_field(field.clone(), cx),
             DialogEvent::CreateVariable(v) => this.create_variable_from_field(v, cx),
             DialogEvent::ImportReference { param, file } => this.import_reference_file(param.clone(), file.clone(), cx),

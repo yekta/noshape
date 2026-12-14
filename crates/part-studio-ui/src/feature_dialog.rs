@@ -53,6 +53,9 @@ pub enum DialogEvent {
     /// Tab past the last control (`forward`) or Shift+Tab before the first
     /// one: the focus leaves the dialog (live: to the navbar / to <body>).
     LeaveFocus { forward: bool },
+    /// Tab while the keyboard is on the page, not in the dialog (a press in the graphics, Esc out of a field): it
+    /// walks the page's controls, not the dialog's (live ev1213-extrude-face-picked-tab-twice s9).
+    TabFromPage,
     /// The "Create variable" popup's ✓ (live part-studio/153): a Variable
     /// feature (or, `configuration`, a configuration variable) named `name`.
     CreateVariable(NewVariable),
@@ -5497,6 +5500,10 @@ impl Render for FeatureDialog {
                     && !Self::create_var_inputs(c).into_iter().any(|(_, st, _)| st.read(cx).focus_handle(cx).is_focused(window))
                     && this.inputs.values().any(|st| st.read(cx).focus_handle(cx).is_focused(window))
                 {
+                    return;
+                }
+                if this.keyboard_left && this.feature.type_id != "sketch" && this.focus.is_focused(window) {
+                    cx.emit(DialogEvent::TabFromPage);
                     return;
                 }
                 window.focus_next(cx);

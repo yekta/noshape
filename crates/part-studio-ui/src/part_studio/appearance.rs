@@ -380,8 +380,10 @@ impl PartStudioView {
             _ => {}
         }
         // Live 173: the hex field has the focus, its text selected; faces and a feature's face appearance leave it
-        // on the body, in their "Faces or features" field (request 1663, ui-parity face-menu-add-appearance-to-face).
-        if matches!(&target, EditTarget::Faces(..)) || matches!(&target, EditTarget::Feature(f, _) if studio.as_ref().and_then(|s| s.feature(*f)).is_some_and(|x| x.type_id != "sketch")) {
+        // on the body, in their "Faces or features" field (request 1663, ui-parity face-menu-add-appearance-to-face), as
+        // do two features from the list (live ev1212-fl-menu-two-rows-add-appearance-escape s9).
+        let solid_feature = |f: &FeatureId| studio.as_ref().and_then(|s| s.feature(*f)).is_some_and(|x| x.type_id != "sketch");
+        if matches!(&target, EditTarget::Faces(..)) || matches!(&target, EditTarget::Feature(f, _) if solid_feature(f)) || matches!(&target, EditTarget::Features(fs) if fs.iter().any(solid_feature)) {
             window.focus(&self.focus, cx);
         } else {
             hex.update(cx, |s, cx| {

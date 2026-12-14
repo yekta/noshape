@@ -113,9 +113,10 @@ impl PartStudioView {
             let mut f = crate::feature_dialog::field_focus("Filter by name or type", st);
             f["kind"] = "filter".into();
             f
-        } else if let Some(e) = self.ui.appearance_edit.as_ref().filter(|e| self.appearance_heading(&e.target, cx).1.is_some() && self.focus.is_focused(window)) {
+        } else if let Some(e) = self.ui.appearance_edit.as_ref().filter(|e| (self.appearance_heading(&e.target, cx).1.is_some() || matches!(e.target, super::appearance::EditTarget::Features(_))) && self.focus.is_focused(window)) {
             // The appearance editor's "Faces or features" field has the keyboard (live face-menu-add-appearance-to-face)
-            // till a press in the graphics (nothing has it) or on a tab (that tab, a div: live fa113-mixer s8).
+            // till a press in the graphics (nothing has it) or on a tab (that tab, a div: live fa113-mixer s8). Two
+            // features' editor shows no such field, yet live reports it focused (ev1212-fl-menu-two-rows-add-appearance-escape s9).
             match e.faces_left {
                 None => json!({ "kind": "field", "label": "Faces or features", "text": null, "selection": null, "all": false }),
                 Some(super::appearance::FacesLeft::Tab) => json!({ "kind": "field", "label": null, "text": null, "selection": null, "all": false }),
@@ -137,6 +138,9 @@ impl PartStudioView {
             json!({ "kind": "other", "label": null, "text": null, "selection": null, "all": false })
         } else if let Some(f) = crate::ui_script::noted_focus() {
             f
+        } else if self.ui.eval_stops.iter().any(|h| h.is_focused(window)) {
+            // A bottom-right button Tabbed to (live ev1213-extrude-face-picked-tab-twice s9: a button, "other").
+            json!({ "kind": "other", "label": null, "text": null, "selection": null, "all": false })
         } else {
             json!({ "kind": "none", "label": null, "text": null, "selection": null, "all": false })
         };

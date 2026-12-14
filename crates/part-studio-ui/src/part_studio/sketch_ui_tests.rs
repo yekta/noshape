@@ -7346,6 +7346,24 @@ fn the_appearance_faces_field_gives_the_keyboard_to_a_tab_or_the_graphics(cx: &m
     assert_eq!(focus(cx), ("none".into(), None), "a face clicked");
 }
 
+/// Live ev1212-fl-menu-two-rows-add-appearance-escape s9: "Add appearance to 2 features…" gives the keyboard to the
+/// (unshown) "Faces or features" field, not the hex box; a sketch's own editor keeps it on the hex box.
+#[gpui::test]
+fn two_features_appearance_gives_the_keyboard_to_the_faces_field(cx: &mut TestAppContext) {
+    let (window, view, _, _) = block_part(cx, "appearance-two-features-focus");
+    let ids = cx.update(|cx| view.read(cx).studio(cx).unwrap().features.iter().filter(|f| f.name == "Sketch 1" || f.name == "Extrude 1").map(|f| f.id).collect::<Vec<_>>());
+    assert_eq!(ids.len(), 2, "Sketch 1 and Extrude 1");
+    let focus = |cx: &mut TestAppContext, target: super::super::appearance::EditTarget| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_appearance(target, w, cx))).unwrap();
+        draw(cx, window);
+        let f = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap()["focus"].clone();
+        keys(cx, window, &["escape"]);
+        (f["kind"].as_str().unwrap_or_default().to_string(), f["label"].as_str().map(str::to_string))
+    };
+    assert_eq!(focus(cx, super::super::appearance::EditTarget::Features(ids.clone())), ("field".into(), Some("Faces or features".into())), "two features");
+    assert_ne!(focus(cx, super::super::appearance::EditTarget::Features(vec![ids[0]])).1, Some("Faces or features".into()), "the sketch alone");
+}
+
 /// Live ap467-feature-colour s5 (doc-pin-block): the block's top face › Add appearance to face…, then the pin's Extrude 2
 /// row clicked: the Faces or features field keeps the keyboard.
 #[gpui::test]
