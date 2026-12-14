@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-14 04:27 UTC. Read docs/DECISIONS.md
+Updated 2026-12-14 04:50 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -9,6 +9,24 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
 - 12-13 14:59 RESUME HERE (newest; the blocks below hold where this doesn't say).
+  - 12-14 04:50 (context cap, NEWEST): 88e3df3482 QUEUED (lead reports). skasm-mac local, NOT queued: afa428c847 test
+    ellipse far-part Trim (live2 15900c7f; passes) + UNCOMMITTED corner drag snap (psui sketch.rs drag move:
+    plane_vertex_snap before model_edge_at; release takes ExternalSnap::Vertex too; scene set_drag_external accepts
+    Vertex, drop_onto_external Vertex -> Drop::Merge). App build b204 on vibex9 was running (~/tmp/skasm/b204.log);
+    then `ssh vibex9 bash -s < ~/tmp/skasm/rpface.sh` (9 face seeds). Needs: drag-line-end-near-model-corner -> (40,30)
+    COINCIDENT; then scene/psui tests (a test for the corner drop), clippy, commit, land.
+    rp62 (vibex9, 04:4x): all 39 match; face seeds 5/9. Open face diffs: (a) line-start-2p5-off-model-corner: live takes
+    the TOP edge (3.55 px on screen) and ours the RIGHT edge (4.88 px): the hovered model edge is chosen by depth/order,
+    not screen distance (face map fit: screen = x*(3.157,0.910) + y*(1.811,-1.568) + (1082.2,487.4)); corner reach
+    already right (2.0 = 7.0 px box in, 2.5 = 8.8 out). (b) dimension-circle-centre-to-model-edge s25 radius live
+    3.73 / ours 4.96; (c) dimension-line-to-model-edge s18 selection live 0 / ours 2. live2 answered: 'r' is always
+    Centre point rect, 'g' Corner (= ours); stepped/jump circle Offset takes confirm 88e3df3482.
+    NEXT after that: live2 sketch FILLET seeds (be0c2190, 26a2360f; 12 seeds, lead relay): corner fillet r 5 + RADIUS
+    dimension, a point kept at the old corner; 2 sides or 2 separate lines fillet (trimmed/extended); radius typed
+    before Enter ignored, after Enter applies as its own undo step; preselection/box selection dropped when the tool
+    opens; 2 clicked corners + Enter fillets only the first; Escape before Enter keeps nothing; tangent line-arc joint
+    no fillet. CHECK the seeds' key timing before porting "typed before Enter ignored" and "only the first corner"
+    (may be recorder timing or live shortcomings).
   - 12-14 04:27: 56db0680 LANDED (as 6934833161; bed4b28189 as eba0004937). QUEUED 88e3df3482 from skasm-mac (scene
     only; scene lib 468 + clippy green on vibex9): (1) tests, ours already matched: woken midpoint's point reused;
     hovered point's level line reaches 7 px above and below, not 8 (live2 7799c1fec6 line2-end-then-start-*-its-y,
