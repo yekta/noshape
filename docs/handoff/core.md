@@ -1,31 +1,34 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-14 20:13 UTC). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=ymini2, one slot, often a long
-wait: use timeout >= 7000 s); gates + land queue vibe2; timing via vibe2 ~/bin/slot.
-model-core-only changes need NO gate (T1 + land.sh); kernel/brep/C++ need bool's gate + g++-13 vibex9.
-Fillet SPEED is bool's (DECISIONS 2d0091671f); core keeps fillet topology/correctness.
-DONE 12-14: Fill INFO + 1e-3 Fill area band (parity.rs fill_area, LIVE_FILL_AREA_BAND) + boss rim "Radius of fillet on
-face too large." (detail.rs round_too_large_on_face; covers error-recovery s67) queued d5358b4d from core-s6 (remove
-core-s6 by exact name once landed and clean). TICKETS 988bed7bca: P2 FILL-PLATE-EDGE-KINDS (24.7 um vs 0.3 um, plate
-rebuild diff /root/tmp/core/s6-with-trim.diff) + FILL-SHAPE-AREA; recount 5 < 10, Fill (a) stays shelved.
-QUEUE (lead 12-14), in order:
-1. LOFT core-loft-tn 43b67b91b3 (kernel loft "Normal to direction" at a curved section). Mac A/B done: 3 rounds, medians
-   main 47.8 s / loft 46.1 s, 0 features >= 100 ms and 2x (/root/tmp/core/ab, cmp.py). Retries 10 -> 60 explained
-   (cached replay side has no logs). Gate rerun: log /root/bool-scratch/gate-core-loft3.out (queued behind bool-fillet
-   at 20:06; first rerun died at the 2 h task limit while waiting). LAND ON PASS (knurls-only = PASS, dd162da3d6):
-   cd core-loft-tn; git diff --name-only origin/main | xargs touch -c; NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh.
-   Then remove core-loft-tn-gate / core-loft-tn by exact name; delete Mac ~/noshape-host/tmp/core-ab/{main,loft}.bin.
-2. User-docs TMPTAG3 count (core-f15 tagged build, never land) on vibe2 via slot AFTER the loft gate; private docs as
-   mode-700 copies in ~/tmp/core only, never off vibe2. Any hit -> T-junction work (DECISIONS 9eac39bfd8).
-3. EDGE NAMING (enclosure s132 (60,0,6) "Edge of Extrude 2", ours Extrude 1): PARKED until live2's 4-pick probe
-   arrives (lead 12-14 20:1x: live2 sends the chips to core). "Ends changed -> later feature" is WRONG: cp3535 s134 a top
-   edge split by Extrude 2's Add bar stays "Edge of Extrude 1"; bk471 s266 an edge shortened by Fillet 1 stays Extrude 1.
-   The enclosure edge is MERGED from Extrude 1 + Extrude 2 pieces. ue470 s151/153 murky (camera from below; even the
-   far back-left edge reads Extrude 2). Probe: enclosure after Extrude 2: bottom-front edge (30,0,0), front face
-   (30,0,6), merged edge (60,0,6); ue470 back-left (-30,20,7.5) from iso. Ours: ops/src/studio.rs edge_creator_by
-   (latest creator of the edge's faces). Scan scripts /root/tmp/core/en/scan{,2,3}.py over tests/ui-parity/live.
-4. trunk-hanger "0.75": ours "Failed to fillet selections.", live "Radius of fillet on face too large." (not the rim rule).
-5. Impeller "Fillet Stevenrohr" 45 vs 39 faces = parked F29 (needs native blend faces at the V corners; TICKETS
-   IMPELLER-HALTER-F29-MITRE).
+RESUME HERE (12-14 23:0x UTC; ruling a1fea508b1). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=ymini2, one
+slot, long waits: timeout >= 7000 s); gates + land queue vibe2. model-core-only changes: T1 + land.sh, no gate;
+kernel/brep/C++: bool's gate + g++-13 vibex9. Fillet SPEED is bool's (2d0091671f); core keeps fillet topology.
+QUEUE (lead a1fea508b1), in order:
+1. REQUEUE core-s6 (d5358b4d Fill INFO + 1e-3 Fill band + boss rim "too large") after the Mac run passes. It FAILED
+   land 1214-210731-2371846 (3 T1s: qa_regressions move_face_beside_tangent_fillets..., blend_over_smaller_fillets...,
+   features_c a_plates_outline_round_ending_under_a_tubes_rim...: the rim rule fired on a plate outline's corner arcs).
+   Fix UNCOMMITTED in core-s6 detail.rs round_too_large_on_face: the circle must be the planar face's whole boundary
+   (all the face's edges on that circle). Mac run (full noshape-model --test all + clippy model-core): output
+   /root/tmp/core/s6-fix.out (script core-s6/.fix.sh). On pass: amend/commit (git -c user.name=yekta -c
+   user.email=ngyekta@gmail.com commit --amend), git diff --name-only origin/main | xargs touch -c,
+   NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh from core-s6 (vibe2 target was removed: cold build).
+2. FLANGE BOOLEAN (live2 8c42968d): T1 features_b a_subtract_keeps_its_tools_when_their_pattern_grows in worktree
+   core-imp (uncommitted; 6-pin part pattern subtracted from a plate, pattern -> 8: expect plate + 2 new pins, Boolean
+   ok, 6 holes). Mac run output /root/tmp/core/imp-t1b.out (.t1b.sh). Passes -> commit as a T1 and land; fails -> port.
+3. F29 NATIVE BLEND CORNERS (c2-impeller-loft "Fillet Stevenrohr zum Halter", ours 45/123/79 vs live 39/107/69):
+   staged lands, each behind bool's gate. Ours makes 8 faces (4 bspline rounds 8.58/2.31 mm2 x2 + 4 planes 0.20/0.39
+   mm2 = V-corner wall planes) + 2 free-end slivers; live 4 faces. Listing /root/tmp/core/imp-q29.out (core-imp/.q29.sh,
+   saved doc Mac ~/noshape-host/tmp/core-imp). History + failed tool approaches: TICKETS IMPELLER-HALTER-F29-MITRE.
+   A SCORE cause covering >= 3 docs goes ahead of this.
+4. LOFT core-loft-tn 43b67b91b3: A/B clean (3 rounds, medians main 47.8 / loft 46.1 s, 0 features >= 100 ms and 2x).
+   Gate runs as systemd unit core-loft-gate4 (log /root/bool-scratch/gate-core-loft4.out; queued behind bool-fillet
+   since 22:06). Check with in-turn waits. LAND ON PASS (knurls-only = PASS): cd core-loft-tn; git diff --name-only
+   origin/main | xargs touch -c; NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh. Then remove core-loft-tn-gate /
+   core-loft-tn by exact name; delete Mac ~/noshape-host/tmp/core-ab/{main,loft}.bin.
+5. User-docs TMPTAG3 count after the loft gate: script core-f15/.udocs.sh (vibe2 only; mode-700 copies in ~/tmp/core/ud;
+   run via NOSHAPE_RB_HOST=vibe2 rb.sh from core-f15). Any hit -> T-junction work (DECISIONS 9eac39bfd8).
+DONE 12-14: TICKETS 988bed7bca (FILL-PLATE-EDGE-KINDS, FILL-SHAPE-AREA; recount 5 < 10, Fill (a) shelved). EDGE
+NAMING closed for core: live2 probes show ours names as live; enclosure s133 / ue470 s151 are end-on edge picks in ortho
+views (psui). trunk-hanger "0.75" message is downstream of "1.5" (P2). Impeller Stevenrohr is item 3.
 SCORE note: lofts-projected after Fill 5 differs at Loft 2/3 ("Surface 4/5" 1/4/4 vs live 1/3/3) and Boundary surface
 1 (569.81 vs 590.55, edges 4 other vs 2 line 2 other): separate causes.
 TODO: TICKETS note WORKSHOP-PIPE-BSURF-RELAXED (lean landed; rest PARKED: shared edge 18 deg off, Bottom u1 29 deg).
