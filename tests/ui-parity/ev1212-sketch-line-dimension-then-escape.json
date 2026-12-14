@@ -1,6 +1,6 @@
 {
  "name": "ev1212-sketch-line-dimension-then-escape",
- "about": "Sketch on Top, n: line (10,5)-(30,5), Escape; d, click the line at (20,5), click (20,0); Escape. Live: line (10,5)-(30,5); d, a click on the line at (20,5) and a click at (20,0) add no dimension yet (no dimension in the sketch); Escape leaves the line and its Horizontal constraint, no dimension.",
+ "about": "Sketch on Top, n: line (10,5)-(30,5), Escape; d, click the line at (20,5), click (20,-13); Escape. Live: the click at (20,-13), 18 mm off the line, places a LINEAR dimension at once (19.83 mm, the value box open with the text selected); Escape closes the box and keeps the dimension at 19.83 mm (1 dimension, the line and its Horizontal stay). (Re-recorded 12-14: the earlier take clicked 5 mm off and placed nothing; that is a recorder artefact, not live behaviour.)",
  "area": "psui",
  "start": "empty",
  "steps": [
@@ -103,7 +103,7 @@
    "on": {
     "sketch_point": [
      20,
-     0
+     -13
     ]
    }
   },
