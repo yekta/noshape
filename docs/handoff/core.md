@@ -1,46 +1,44 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-14 12:33 UTC). Routing TODAY (lead 12-14 ~11:00): vibex9 at load 40 + watcher stuck -> NO builds/parity
-on vibex9 until main-status catches up; builds on the Macs (NOSHAPE_RB_HOST=ymini2, idle), timing through a vibe2 slot.
-Normally: crate tests/T1/clippy ymini or vibex9; gates + land queue vibe2; replays/release CLIs/g++-13 vibex9. LEAD owns
-gates; blend_section-only (no kernel/brep/C++) changes need NO gate (lead 12-14): T1 + land.sh.
-LANDS QUEUED 12-14 (the lead reports lands; never poll): ffa9b9debd chamfer speed (job 98118863); edd43ca1de pipe lean
-(ede17cc2); 2ca1f21afa 3.7 (core-th37b, see below). TODO: TICKETS note on WORKSHOP-PIPE-BSURF-RELAXED (lean landed; rest
-PARKED: shared edge 18 deg off, Bottom u1 29 deg).
-GATE: unit core-gate-loft on 43b67b91b3 (core-loft-tn), waiting behind another gate on vibe2; log
-/root/bool-scratch/gate-core-loft.out. LAND ON PASS (knurls-only CHECK = PASS): cd core-loft-tn; git diff --name-only
-origin/main | xargs touch -c; NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh.
-LOFT (SCORE #4, 43b67b91b3): live's end field at a curved section = thirds natural spline (features.cpp `thirds`) through
-the in-plane normals x |projected chord|; cov2-loft 116/116. T1 features a_loft_normal_to_a_direction_at_a_circle_...
-3.7 DONE (2ca1f21afa, queued): zone pieces run on 2r, each cut by the other's other-face plane, the SECOND piece at a
-corner keeping the first's run-on (cut = half_space - first ext); kept-ends on the floor edge. trunk-hanger 62 -> 63/73,
-3.7 = live 69/179/112. Speed Mac release same host: main 199 ms, ours 246 (as a separate common tool 630; fused 293).
-T1 features_c conic_rounds_at_an_inside_corner_cut_each_other_by_the_walls (needs the ellipse in the chain: only line
-chains take the non-general path). TICKETS row closed with the numbers.
-NOW (lead 12-14): (a) trunk-hanger "1.5" fillet ERROR "Failed to fillet selections." (ALSO an error on main: DIFF run).
-1.5 = CONIC fillet, 12 picks (refs.jsonl, feature "1.5": lines SZClH/SZCpH/RWCt/RWC1/SZC9H/SZCRI + splines), tangent
-propagation; live +57 faces (69 -> 126/300/176). Debug (Mac, ymini2 ~/noshape-host/tmp/core-pm37/dbg.log lines 59-73;
-script core-th37b/.dbg15.sh = parity with NOSHAPE_BLEND_DEBUG): chain 268 mm "rounds meeting three at a corner" ->
-rolling balls failed -> "faces at the edge are tangent"; then a 16.6 mm chain: "the rounds' Booleans left the part open",
-ball edge 99 run-on (1 tool, 53.3 mm3) "direct build by the run-on tools declined: invalid solid", open again -> ERROR.
-CORRECTION (12:19 UTC): the 16.6 mm edge-99 chain is the NEXT feature (5.5, body 5). 1.5 itself: all 12 picks on body 9
-resolve right (TMPDBG in worktree core-f15 = main + 2ca1f21afa cherry-picked, debug prints uncommitted); tangent network
-268 mm; it has T-junctions where two collinear groove lines meet a branching spline (edges 50/51 + 122 at (-22.04, +-10.25,
-24.58) mm): section path declines "rounds meeting three at a corner" (blend_section ~3245: only 3 straight convex edges
-between 3 planes are taken), rolling balls fail, third try "faces at the edge are tangent" -> ERROR. Live +57 faces: needs
-conic corner blends at T-junctions (big). Probe: core-f15/.dbg15.sh on ymini2 (log ~/noshape-host/tmp/core-pm37/dbg.log).
-COUNT (lead rule, 12:33 UTC): TMPTAG3 tag in core-f15 (blend_section CORNER3 counter at every "rounds meeting three at a
-corner" decline; detail.rs fillet wraps fillet_body and prints "TMPTAG3 <feature> ERROR|ok"; uncommitted, never land).
-190 parity models on Mac release (.count3.sh): only trunk-hanger 1.5 (+ 0.75, which live errors too, other message) -> 1.
-TODO NEXT (lead): (1) file 1.5 as a P2 TICKETS row with this count + diagnosis (0.75 noted as a live error too); (2) take
-the next SCORE cause; (3) USER DOCS COUNT: run the tagged core-f15 build on vibe2 through ~/bin/slot AFTER the loft gate,
-against the private user documents (~/lead-private only as mode-700 copies in ~/tmp/core, never in place, never off
-vibe2); report the count; if ANY user document hits the decline, start conic corner blends at T-junctions (2 days
-time-boxed, staged: two collinear lines + one branch first, tests + parity each stage). Same vibe2 window: Fillet re-time. (b) Fillet speed (lead): impeller, knifehandle,
-trunk-hanger Fillets 4-7 s vs live 50-400 ms (vibex9 at load 40 then): re-time ALONE through a vibe2 slot with no gate
-running (load ~1, median of 5), then perf the biggest gap. Mac release numbers so far (trunk-hanger, main+loft):
-"3" 624 ms (live 330), Boolean 1 448, 1.5 309 (live 295); speed-list-1214.txt has only Boolean/Shell rows.
-Mac scripts: core-th37b/.mac.sh (variants), .fin.sh (model tests + clippy + parity x3), core-loft-tn/.mac.sh (main x5),
-.diff.sh (NOSHAPE_PARITY_DIFFERING=1). Mac parity models ~/noshape-host/parity/models.
+RESUME HERE (12-14 16:01 UTC). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=ymini2, one slot, often a long
+wait: use timeout >= 7000 s); vibex9 overloaded (load 35); gates + land queue vibe2; timing via vibe2 ~/bin/slot.
+blend_section/model-core-only changes need NO gate (T1 + land.sh); kernel/brep/C++ need bool's gate + g++-13 vibex9.
+Fillet SPEED is bool's (DECISIONS 2d0091671f); core keeps fillet topology/correctness. 1.5 filed P2 (4eb6312d4f).
+QUEUE (lead 12-14 ~15:30), in order:
+1. FILL (DECISIONS 917fe68915 + c8ff6fa401): (1) parity area band 1e-3 relative for EVERY Fill (plate) face, any
+   continuity (reason: live's adaptive plate, cite live/core/fill-plate-scale-1210 in the comment); status, edge kinds,
+   face counts stay exact. (2) fix Fill 5 (lofts-projected): status INFO (Add joining nothing = BOOLEAN_UNION_NO_OP) and
+   edge kinds (live: plate trimmed by curves on it -> all edges OTHER). (3) re-count fill features differing only by
+   shape (bdn Fillet 2 corner JSi = live's Fill 1 G2 fill, 121.9466 vs ours 121.214, 0.6 %): >= 10 -> un-shelve Fill (a)
+   (2-day box, staged); fewer -> P2 rows. Rule found: live gives a trimmed plate (OTHER edges) for any boundary not 4
+   edges, not planar/analytic (fill-algo-1210); 4-edge = exact Coons keeps edge kinds (lofts-projected Fill 1-3 planar).
+   WIP core-s6 (uncommitted): surfaces.rs fill_result (INFO on a no-op Add) + trimmed_by_curves_on_it (uv cubic
+   pcurves through 33 feet, make_bspline_surface, area check 1e-6, flip to the fill's facing); T1 features_b
+   a_plate_fill_is_trimmed_by_curves_on_it_and_an_add_meeting_nothing_is_info. Band (1) NOT written yet
+   (crates/ops/src/parity.rs ~9040 area_band: needs to know a part's face came from a Fill: maybe a LIVE_* table entry
+   per doc/feature, or the feature type of the part's creating step).
+2. User-docs TMPTAG3 count (core-f15 tagged build, never land) on vibe2 via slot AFTER the loft gate; private docs as
+   mode-700 copies in ~/tmp/core only, never off vibe2. Any hit -> T-junction work (DECISIONS 9eac39bfd8).
+3. LOFT gate core-gate-loft on 43b67b91b3 (log /root/bool-scratch/gate-core-loft.out; at 15:50 all replays done, no
+   verdict). LAND ON PASS: cd core-loft-tn; git diff --name-only origin/main | xargs touch -c;
+   NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh. Then remove core-loft-tn-gate / core-loft-tn by exact name.
+4. EDGE NAMING (psui; live2 ev1214-session-enclosure s132-133; also qa ue470 s151, 11 takes): live names an edge
+   CHANGED by a later feature after that feature: enclosure's front-right vertical edge lengthened by Extrude 2's
+   flush lip (Add) = "Edge of Extrude 2"; ue470's back-right vertical edge shortened by Extrude 2 Remove = "Edge of
+   Extrude 2". Ours: ops/src/studio.rs edge_creator_by = latest creator of the edge's two faces (TopoName::Edge has
+   no history). Fix needs per-edge creator tracking in regen (Body edges; an edge whose name existed before with the
+   same ends keeps its creator, else the current feature). Not started; look for a counter-example seed first.
+5. Lead item A (live2 917bbff2): ours ACCEPTS block 10 mm-edge R15 (6 faces, 10125.10 mm3) / R50 (5 faces, 1268.91) as
+   live. WIP core-s6 detail.rs round_too_large_on_face: a round on a circular edge bigger than the circle onto the planar
+   disc face -> "Radius of fillet on face too large." (live's text; ours had none). TMPPROBE features_c
+   tmpprobe_block_and_boss_fillets (never land; boss setup panicked in ok() on the first run: message pending).
+   Script core-s6/.t1.sh (probe + fill T1s + clippy) -> /root/tmp/core/s6-t1.out. Check trunk-hanger "0.75" (live
+   "Radius of fillet on face too large.") after it.
+6. Impeller "Fillet Stevenrohr" 45 vs 39 faces = parked F29 (needs native blend faces at the V corners); bool's fillet
+   speed waits on it: lead wants it moved up if tractable (it isn't quickly: see TICKETS IMPELLER-HALTER-F29-MITRE).
+SCORE note: lofts-projected after Fill 5 differs at Loft 2/3 ("Surface 4/5" 1/4/4 vs live 1/3/3) and Boundary surface
+1 (569.81 vs 590.55, edges 4 other vs 2 line 2 other): separate causes.
+TODO: TICKETS note WORKSHOP-PIPE-BSURF-RELAXED (lean landed; rest PARKED: shared edge 18 deg off, Bottom u1 29 deg).
+Cleanup later: vibex9 ~/tmp/core cli-*/pm-*, ~/agents/core-pipe/target; Mac ~/noshape-host/tmp/core-pm37{,m}, core-c3.
 DONE 12-13: (1) IMPELLER #31 CLOSED, v3 DROPPED (lead). The corpus doc was stale: its #31 names the pre-imprint own region
 and Move face 1 names the inner cylinder + a dead face. A fresh translation (core-imp31/.pm.sh <tag> <model>: parity_models
 NOSHAPE_PARITY_ONLY, doc kept in vibex9 ~/tmp/core/pm-<tag>, then rbprobe) gives base == v3 and Move face 1 11762.12 (live
