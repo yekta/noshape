@@ -4,7 +4,8 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (09:1x UTC 12-14) lists/gens in /root/live2-scratch/l24 (c141 = c141-c143 gens/js/live*.json)
+## NOW (09:3x UTC 12-14) lists/gens in /root/live2-scratch/l24 (c141 = c141-c143 gens/js/live*.json)
+- RUNNING c158 (lead 12-14 list 2): sessions (e) sketch-heavy (f) boolean (g) hover-on-selected, gen c158/gen.py, unit l24-c158-l4 (lane-long), base c158/base; then an153.py check, c158/live.json, put, land, report.
 - DONE 12-14: c153 4 sessions (gen c153/gen.py, DIM helper places 18 mm clear; chained dims via DIM2, no 2nd d) queued 8d9a33fa ->
   folded into 2dc55ec9 (+ c156 placement-distance seed r1, 6/6 consistent: click <=29 px from the picked line clears the pick,
   >=44 px places with box focused) -> folded into 5953ad20 (+ c157 psui retake asm-drag-part2-held-over-empty s20 -> vertex (60,20,10)).
@@ -51,21 +52,7 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   highlight in Boolean (top = side). Coaxial Booleans: closed by bool 12-13 (see git log c79-c81). Not doable in live UI: a04711's tilted axis.
 - Re-login after a server restart: bash /root/live2-scratch/bin/relogin2.sh <2|4>.
 ## NEXT (state 14:2x UTC 12-12; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
-00000. lead 00:1x constraints + Boolean flows + psui retakes DONE (gens l24/sk19/gen19.py,gen19b.py, l24/bo20/gen20.py):
-   B1-B3 of the sketch seeds + constraints e3753c528f + Booleans b95cae3205 LANDED. QUEUED b54f3ada: ev1212-collinear +
-      psui retakes folder-menu-{unpack,collapse-all,collapse-then-expand-all,-selected}, folder-rclick-menu,
-      feature-row-new-folder (Enter = folder alone selected), sec386-add-plane (z 5: ADDS Section plane 2 (Front)),
-      bs146-presel (EDGE/null is click-point dependent: (5,-20,0) SKETCH_ENTITY, (20,-20,0) EDGE, same id). All told.
-   Live facts: live has NO Collinear tool (Coincident on 2 lines; moves BOTH lines); second pick moves (Concentric,
-      H/V between points; H shifts x too); Normal moves the circle; Fix on a horizontal line's end + vertical drag:
-      nothing, no undo step. Boolean: tab switches keep Tools picks; Intersect drops Targets, Subtract restores them;
-      Intersect of apart parts = no error, Parts (0); edit Union->Subtract is one undo step.
-   NO-CLICK-POINTER (REQUESTS, psui told): a checkbox set step already in state makes no mouse call; tooltips read at
-      hover/no-click steps vanish after every wait.
-   skasm REQUESTS DONE (Done lines): LINE-TANGENT-WHICH-SIDE = the tangent with the circle on the line's right, any pointer
-      (probes l24/lt); TX199: the Font list is in-page and covers s21's point; an OS (xdotool, :122, page y +87) click
-      picks a font, a runner CDP click passes under it (runner artefact). No open → live2 REQUESTS at 01:09.
-   NEXT: more everyday seeds unless the lead redirects.
+00000. 12-12 00:1x constraints/Booleans/psui retakes DONE + landed (detail in docs/handoff/live2-archive.md).
 000000. lead 01:0x TASK DONE (state 02:0x): CDP-UNDER-LIST audit + 3 Part Studio batches. All reported (lead, psui, skasm, qa).
    AUDIT (live/REQUESTS.md "CDP-UNDER-LIST"): only Chrome's NATIVE <select> list passes under CDP clicks; a real click
    outside it only closes it (swallowed). Retaken + QUEUED with batch 3: tx199-font-pick (s21 real click picks Bebas Neue,
