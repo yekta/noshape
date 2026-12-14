@@ -1,5 +1,4 @@
 ## Part Studios
-- Fill pattern places the same instances as before again (no "non-manifold geometry" failure on dense patterns).
 - A chamfer too wide for its faces gives up faster (one test document 5.2 s → 1.85 s).
 - Boundary surfaces with held sides lean along their sides as in Onshape, and say so (Info) where the sides' supports disagree at a corner.
 - Offset curve follows faces round a block's corner and keeps a geodesic offset straight on its face.
