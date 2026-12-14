@@ -698,7 +698,28 @@ impl Sketch {
         if users.len() != 2 {
             return Err(SketchError::OperationFailed("corner must join exactly two curves".into()));
         }
+        if self.smooth_corner(point) {
+            return Err(SketchError::OperationFailed("the curves run on smoothly there".into()));
+        }
         self.fillet(users[0], users[1], radius)
+    }
+
+    /// Whether the two curves ending on `point` run on smoothly there (tangent, turning back neither way): no corner
+    /// to round (live ev1214-sketch-fillet-line-arc-corner: a line into a half circle tangent to it, Enter makes nothing).
+    pub fn smooth_corner(&self, point: EntityId) -> bool {
+        let away: Vec<DVec2> = self
+            .entities()
+            .filter_map(|e| {
+                let (s, en) = e.endpoints()?;
+                if s != point && en != point {
+                    return None;
+                }
+                let c = self.curve(e.id)?;
+                let (t0, t1) = c.domain();
+                if s == point { c.tangent(t0) } else { -c.tangent(t1) }.try_normalize()
+            })
+            .collect();
+        away.len() == 2 && away[0].perp_dot(away[1]).abs() < 1e-6 && away[0].dot(away[1]) < 0.0
     }
 
     /// Sketch chamfer between two lines sharing a corner: both lines are cut
@@ -709,7 +730,11 @@ impl Sketch {
         if d1 <= 0.0 || d2 <= 0.0 {
             return Err(SketchError::OperationFailed("chamfer distances must be positive".into()));
         }
-        if self.kind(a) != Some(EntityKind::Line) || self.kind(b) != Some(EntityKind::Line) {
+        // Two lines, or a line and an arc (live ev1214-sketch-chamfer-line-arc-right-angle: the arc's end 5 mm from the
+        // corner, measured straight).
+        let line = |e: EntityId| self.kind(e) == Some(EntityKind::Line);
+        let arc = |e: EntityId| self.kind(e) == Some(EntityKind::Arc);
+        if !(line(a) && line(b) || line(a) && arc(b) || arc(a) && line(b)) {
             return Err(SketchError::OperationFailed("sketch chamfer needs two lines".into()));
         }
         // The chamfer line and its legs run from the line stored first to the other, each distance kept on its line
@@ -723,17 +748,36 @@ impl Sketch {
         let far_a = if sa == corner { fa } else { sa };
         let far_b = if sb == corner { fb } else { sb };
         let v = self.point(corner).unwrap();
-        let (qa, qb) = (self.point(far_a).unwrap(), self.point(far_b).unwrap());
-        let (ua, ub) = ((qa - v).normalize_or_zero(), (qb - v).normalize_or_zero());
+        // The chamfer's end on a curve `d` from the corner: along a line; on an arc, the point of it that far straight
+        // from the corner, toward its other end.
+        let too_large = || SketchError::OperationFailed("chamfer is too large for the corner".into());
+        let end_on = |id: EntityId, far: EntityId, d: f64| -> Result<DVec2> {
+            let q = self.point(far).unwrap();
+            match self.curve(id) {
+                Some(Curve2::Arc { center, radius, start_angle, end_angle }) => {
+                    if d >= 2.0 * radius {
+                        return Err(too_large());
+                    }
+                    let turn = 2.0 * (d / (2.0 * radius)).asin();
+                    if turn >= ccw_sweep(start_angle, end_angle) - 1e-12 {
+                        return Err(too_large());
+                    }
+                    let from_start = self.endpoints(id).is_some_and(|(s, _)| s != far);
+                    let at = (v - center).to_angle() + if from_start { turn } else { -turn };
+                    Ok(center + DVec2::from_angle(at) * radius)
+                }
+                _ if d >= (q - v).length() - 1e-12 => Err(too_large()),
+                _ => Ok(v + (q - v).normalize_or_zero() * d),
+            }
+        };
+        let (ea, eb) = (end_on(a, far_a, d1)?, end_on(b, far_b, d2)?);
+        let (ua, ub) = ((ea - v).normalize_or_zero(), (eb - v).normalize_or_zero());
         if ua.perp_dot(ub).abs() < 1e-9 {
             return Err(SketchError::OperationFailed("cannot chamfer parallel lines".into()));
         }
-        if d1 >= (qa - v).length() - 1e-12 || d2 >= (qb - v).length() - 1e-12 {
-            return Err(SketchError::OperationFailed("chamfer is too large for the corner".into()));
-        }
         let mut res = EditResult::default();
-        let pa = self.add_point(v + ua * d1);
-        let pb = self.add_point(v + ub * d2);
+        let pa = self.add_point(ea);
+        let pb = self.add_point(eb);
         res.created.extend([pa, pb]);
         for (id, new) in [(a, pa), (b, pb)] {
             if let Some(ent) = self.entity_mut(id) {

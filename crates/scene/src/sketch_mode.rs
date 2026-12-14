@@ -949,6 +949,8 @@ pub struct SketchEditor {
     pending_corner_pid: Option<EntityId>,
     /// Every corner point previewed (live sketch-tools-1123: a second corner adds its preview).
     pending_corners: Vec<EntityId>,
+    /// A corner added to the pending fillets that can't take the radius (live ev1214-sketch-fillet-two-corners-then-enter).
+    pending_refused: bool,
     /// Where the press that made the pending fillet / chamfer was: dragged from there, the radius / distances follow
     /// the pointer, and the release makes it (live sketch-tools-1123 fillet.md, chamfer.md).
     corner_pressed: Option<DVec2>,
@@ -1706,6 +1708,8 @@ pub const INTERSECT_MISSES: &str = "Could not intersect the selected face.";
 /// Sketch fillet's and chamfer's refusals of a picked point: they stay after Escape ends the tool, till an undo (live
 /// sk28-fillet-line-circle s28-s31).
 pub const FILLET_REFUSED: &str = "Cannot add sketch fillet.";
+/// Live's message when Enter makes fillets one of whose corners can't take the radius.
+pub const FILLET_INVALID: &str = "The current fillet radius produces invalid geometry.";
 pub const CHAMFER_REFUSED: &str = "Cannot chamfer selected point.";
 
 /// The sketch Mirror's prompts (live's i18n), shown as Onshape's tool prompt at the top of the graphics area.
@@ -1915,6 +1919,7 @@ impl SketchEditor {
             pending_corner: None,
             pending_corner_pid: None,
             pending_corners: Vec::new(),
+            pending_refused: false,
             corner_pressed: None,
             fillet_grab: DVec2::ZERO,
             chamfer_session: None,
@@ -2088,7 +2093,7 @@ impl SketchEditor {
             Tool::Mirror => Some(MIRROR_LINE_PROMPT.into()),
             // Live sketch-slot-on-circle s10: Esc leaves the slot refusal's toast up; a fillet's, chamfer's or 3 point circle's too,
             // and an Intersection's miss (pi160-int-parallel).
-            _ => self.message.take().filter(|m| [USE_FACE_PARTLY, USE_NOT_PROJECTED, SLOT_REFUSED, FILLET_REFUSED, CHAMFER_REFUSED, CIRCLE_REFUSED, INTERSECT_MISSES].contains(&m.as_str())),
+            _ => self.message.take().filter(|m| [USE_FACE_PARTLY, USE_NOT_PROJECTED, SLOT_REFUSED, FILLET_REFUSED, FILLET_INVALID, CHAMFER_REFUSED, CIRCLE_REFUSED, INTERSECT_MISSES].contains(&m.as_str())),
         };
     }
 
@@ -4120,6 +4125,15 @@ impl SketchEditor {
         }
         // Another corner replaces a red preview.
         self.invalid_corner = None;
+        // A smooth joint (a line running on into an arc tangent to it) is picked and nothing previews; Enter makes
+        // nothing, Escape ends the tool (live ev1214-sketch-fillet-line-arc-corner s29-s35).
+        if let Some(pid) = corner.filter(|pid| !chamfer && data.sketch.smooth_corner(*pid)) {
+            self.picks.clear();
+            self.invalid_corner = Some(pid);
+            self.selection = vec![pid];
+            self.message = None;
+            return EditOutcome::redraw();
+        }
         // The corner point, or the two curves.
         let mut first_at = p;
         let target = if let Some(pid) = corner {
@@ -4153,6 +4167,7 @@ impl SketchEditor {
                 self.corner_pressed = Some(p);
                 self.pending_corner_pid = target.1.is_none().then_some(target.0);
                 self.pending_corners = self.pending_corner_pid.into_iter().collect();
+                self.pending_refused = false;
                 // Live (ui-parity sketch-fillet-corner): the clicked corner
                 // stays selected until the fillet is confirmed.
                 // Two picked curves both stay selected (live sketch-tools-1123: amber).
@@ -4192,7 +4207,18 @@ impl SketchEditor {
         let mut next = preview.clone();
         let made = if chamfer { next.sketch.chamfer_corner(pid, da, db) } else { next.sketch.fillet_corner(pid, r) };
         let Ok(res) = made else {
-            self.message = Some(if chamfer { CHAMFER_REFUSED } else { FILLET_REFUSED }.to_string());
+            // A fillet corner that can't take the radius (the side between two R5 corners 10 mm long) is selected
+            // with no word; Enter makes the others and says so (live ev1214-sketch-fillet-two-corners-then-enter s22).
+            if !chamfer {
+                self.pending_corners.push(pid);
+                self.pending_refused = true;
+                if !self.selection.contains(&pid) {
+                    self.selection.push(pid);
+                }
+                self.message = None;
+                return EditOutcome::redraw();
+            }
+            self.message = Some(CHAMFER_REFUSED.to_string());
             return EditOutcome::redraw();
         };
         *preview = next;
@@ -4241,6 +4267,12 @@ impl SketchEditor {
             self.after_fillet(data, &result);
         }
         self.message = None;
+        // With a corner that couldn't take it: the message, no radius box (live ev1214-sketch-fillet-two-corners-then-enter
+        // s25: "The current fillet radius produces invalid geometry.", focus none, the first Escape ends the tool).
+        if std::mem::take(&mut self.pending_refused) && self.tool == Tool::Fillet {
+            self.dim_edit = None;
+            self.message = Some(FILLET_INVALID.to_string());
+        }
         data.sketch.solve();
         EditOutcome::changed()
     }
@@ -6354,6 +6386,7 @@ impl SketchEditor {
                     self.pending_corner = Some(made);
                     self.pending_corner_pid = Some(pid);
                     self.pending_corners = vec![pid];
+                    self.pending_refused = false;
                     self.invalid_corner = None;
                     self.drag = Some(DragState::FilletRadius { arc });
                 }
@@ -18476,6 +18509,68 @@ mod tests {
         assert_eq!((count(&d, EntityKind::Arc), ed.selection.len(), ed.corner_pending()), (0, 2, true), "(arcs made, corners selected, pending)");
         assert!(ed.commit_corner(&mut d).changed);
         assert_eq!((count(&d, EntityKind::Arc), ed.selection.len()), (2, 0), "(arcs made, corners selected) after Enter");
+    }
+
+    /// Live ev1214-sketch-fillet-two-corners-then-enter: on a 20 x 9.9 mm rectangle two R5 corners at the ends of its short
+    /// side: the second is selected with no word; Enter fillets the first, says the radius makes invalid geometry and
+    /// opens no box; the message stays over both Escapes, the first of which ends the tool.
+    #[test]
+    fn a_second_corner_that_cant_take_the_radius_is_selected_and_enter_makes_the_first() {
+        let (mut ed, mut d) = editor(Tool::CornerRect);
+        ed.apply_unit_defaults(noshape_units::LengthUnit::Millimeter);
+        click(&mut ed, &mut d, v(0.005, 0.005));
+        click(&mut ed, &mut d, v(0.025, 0.0149));
+        ed.set_tool(Tool::Fillet);
+        click(&mut ed, &mut d, v(0.025, 0.0149));
+        click(&mut ed, &mut d, v(0.025, 0.005));
+        assert_eq!((ed.selection.len(), ed.message.as_deref(), count(&d, EntityKind::Arc)), (2, None, 0), "(selected, message, arcs)");
+        assert!(ed.commit_corner(&mut d).changed);
+        assert_eq!(count(&d, EntityKind::Arc), 1, "the first corner's fillet");
+        assert!(ed.dim_edit.is_none(), "no radius box");
+        assert_eq!(ed.message.as_deref(), Some(FILLET_INVALID));
+        ed.cancel();
+        assert_eq!((ed.tool, ed.message.as_deref()), (Tool::Select, Some(FILLET_INVALID)), "the first Escape ends the tool");
+    }
+
+    /// Live ev1214-sketch-chamfer-line-arc-right-angle: a line into a half circle square to it: the corner clicked is
+    /// picked, Enter cuts the line 5 mm back and the arc where it is 5 mm straight from the corner, joins them, and keeps
+    /// the corner with two construction legs, a 5 mm length each.
+    #[test]
+    fn a_line_and_an_arc_square_to_it_chamfer() {
+        let (mut ed, mut d) = editor(Tool::Chamfer);
+        let a = d.sketch.add_point(v(0.005, 0.005));
+        let b = d.sketch.add_point(v(0.015, 0.005));
+        d.sketch.add_line_between(a, b).unwrap();
+        let (c, s) = (d.sketch.add_point(v(0.02, 0.005)), d.sketch.add_point(v(0.025, 0.005)));
+        let arc = d.sketch.add_arc_between(c, s, b).unwrap();
+        click(&mut ed, &mut d, v(0.015, 0.005));
+        assert_eq!((ed.selection.len(), ed.message.as_deref()), (1, None), "(picked, message)");
+        assert!(ed.commit_corner(&mut d).changed);
+        let Some(Curve2::Arc { center, radius, end_angle, .. }) = d.sketch.curve(arc) else { panic!("the arc") };
+        let end = center + DVec2::from_angle(end_angle) * radius;
+        assert!(((end - v(0.015, 0.005)).length() - 0.005).abs() < 1e-9, "the arc's end 5 mm from the corner: {end:?}");
+        let legs = d.sketch.entities().filter(|e| e.construction && d.sketch.kind(e.id) == Some(EntityKind::Line)).count();
+        let lengths = d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Length { value, .. } if (value - 0.005).abs() < 1e-12)).count();
+        assert_eq!((legs, lengths, count(&d, EntityKind::Line) - legs), (2, 2, 2), "(legs, 5 mm lengths, lines)");
+    }
+
+    /// Live ev1214-sketch-fillet-line-arc-corner: a line running into a half circle tangent to it: the joint clicked is
+    /// picked with no preview or word, Enter makes nothing, the first Escape ends the tool with nothing selected.
+    #[test]
+    fn a_smooth_joint_is_picked_and_enter_makes_nothing() {
+        let (mut ed, mut d) = editor(Tool::Fillet);
+        let a = d.sketch.add_point(v(0.005, 0.005));
+        let b = d.sketch.add_point(v(0.02, 0.005));
+        d.sketch.add_line_between(a, b).unwrap();
+        let (c, e) = (d.sketch.add_point(v(0.02, 0.01)), d.sketch.add_point(v(0.02, 0.015)));
+        d.sketch.add_arc_between(c, b, e).unwrap();
+        assert!(d.sketch.smooth_corner(b), "the joint runs on smoothly");
+        click(&mut ed, &mut d, v(0.02, 0.005));
+        assert_eq!((ed.selection.clone(), ed.message.as_deref()), (vec![b], None), "(picked, message)");
+        assert!(!ed.commit_corner(&mut d).changed, "Enter makes nothing");
+        assert_eq!(count(&d, EntityKind::Arc), 1);
+        ed.cancel();
+        assert_eq!((ed.tool, ed.selection.len()), (Tool::Select, 0));
     }
 
     /// Live sketch-tools-1123 fillet.md: the committed fillet's radius box opens where its R label was, up-left of the
