@@ -554,6 +554,47 @@ fn mass_hides_the_summary_keeps_its_parts_on_an_empty_click_and_esc_keeps_the_se
     assert_eq!((open, clicked, (closed.0, closed.1)), ((true, 2, 0), (true, 2, 0), (false, 2)), "(Mass open, selected, summary rows) when opened, after an empty click; (open, selected) after Esc");
 }
 
+/// live2 probe-escape-viewport-face-edge (DECISIONS 275c218e16): with no tool or dialog open, Esc once or twice keeps
+/// the selection (a face, an edge, both); Esc on an Extrude opened with a face selected cancels it and drops that face.
+#[gpui::test]
+fn esc_keeps_the_selection_but_a_cancelled_extrude_drops_the_one_it_opened_with(cx: &mut TestAppContext) {
+    let b = Bench::open(cx, "esc-selection", 1.0);
+    let top = b.reference(cx, TOP).unwrap();
+    let edge = b.reference(cx, FRONT_EDGE).unwrap();
+    let esc = |cx: &mut TestAppContext| {
+        let focus = cx.update(|cx| b.view.read(cx).focus.clone());
+        cx.update_window(b.window, |_, w, cx| w.focus(&focus, cx)).unwrap();
+        gpui_kit::VisualTestContext::from_window(b.window, cx).simulate_keystrokes("escape");
+        draw(cx, b.window);
+    };
+    let mut kept = Vec::new();
+    for sel in [vec![top.clone()], vec![edge.clone()], vec![top.clone(), edge.clone()]] {
+        cx.update(|cx| b.view.update(cx, |v, cx| {
+            v.selection = sel.clone();
+            v.refresh_scene(false, cx);
+        }));
+        draw(cx, b.window);
+        esc(cx);
+        let once = cx.update(|cx| b.view.read(cx).selection.len());
+        esc(cx);
+        kept.push((once, cx.update(|cx| b.view.read(cx).selection.len())));
+    }
+    assert_eq!(kept, vec![(1, 1), (1, 1), (2, 2)], "(selected after one Esc, after two) for a face, an edge, both");
+    cx.update(|cx| b.view.update(cx, |v, cx| {
+        v.selection = vec![top.clone()];
+        v.refresh_scene(false, cx);
+    }));
+    cx.update_window(b.window, |_, w, cx| b.view.update(cx, |v, cx| v.start_feature("extrude", w, cx))).unwrap();
+    draw(cx, b.window);
+    let opened = cx.update(|cx| b.view.read(cx).edit.is_some());
+    esc(cx);
+    let after = cx.update(|cx| {
+        let v = b.view.read(cx);
+        (v.edit.is_some(), v.selection.len(), v.selected_features.len())
+    });
+    assert_eq!((opened, after), (true, (false, 0, 0)), "Extrude opened; after Esc (open, selected, selected features)");
+}
+
 /// Live2 mass-appear-1118: a part added to Mass properties keeps the old totals shown until the new ones come (no
 /// blank, no spinner), then the sum.
 #[gpui::test]
