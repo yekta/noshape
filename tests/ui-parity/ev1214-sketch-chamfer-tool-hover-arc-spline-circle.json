@@ -1,6 +1,6 @@
 {
  "name": "ev1214-sketch-chamfer-tool-hover-arc-spline-circle",
- "about": "Same sketch as the fillet hover seed; Sketch fillet menu > Chamfer; same hovers + x 24 scan. Hover ids per state. Live, Sketch chamfer on: identical hover ids to Sketch fillet: arc top JFB, arc end IF, spline through point [] (dead), spline end JFc, circle rim JFR, centre JFw, empty []; x 24 scan hits the spline at y 7.25 (JFN).",
+ "about": "Same sketch as the fillet hover seed; Sketch fillet menu > Chamfer; same hovers + x 24 scan. Hover ids per state. Live, Sketch chamfer on: identical hover ids to Sketch fillet: arc top JFB, arc end IF, spline through point [] (dead), spline end JFc, circle rim JFR, centre JFw, empty []; x 24 scan hits the spline at y 7.25 (JFN). Re-recorded 12-14 as plain action steps (DECISIONS 42ca3ca1fe; c188/gen.py), js steps only read. Live: check: c188 retake (scan as hover steps): same, the 6th hover (y 7.25) is the first hit, JFN.",
  "area": "psui",
  "start": "empty",
  "steps": [
@@ -298,8 +298,88 @@
    "ms": 700
   },
   {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     24,
+     6
+    ]
+   },
+   "ms": 350
+  },
+  {
    "do": "js",
-   "file": "/root/live2-scratch/l24/c146/scan24hov.js"
+   "file": "/root/live2-scratch/l24/c188/js/hov-ids.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     24,
+     6.25
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/hov-ids.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     24,
+     6.5
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/hov-ids.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     24,
+     6.75
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/hov-ids.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     24,
+     7
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/hov-ids.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     24,
+     7.25
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/hov-ids.js"
   },
   {
    "do": "shot",

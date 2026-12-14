@@ -1,6 +1,6 @@
 {
  "name": "ev1214-view-wheel-150ms-into-front-animation",
- "about": "block at iso: pointer at the canvas middle; Shift+1 (Front), one wheel notch in 150 ms later, 1.5 s: is the notch applied (scale \u00d72^(1/12) vs the control) or dropped? Live: a wheel notch 150 ms into the Shift+1 animation is dropped: the end view is the control's exactly (Front, 0.177765 mm/px).",
+ "about": "block at iso: pointer at the canvas middle; Shift+1 (Front), one wheel notch in 150 ms later, 1.5 s: is the notch applied (scale \u00d72^(1/12) vs the control) or dropped? Re-recorded 12-14 as plain action steps (DECISIONS 42ca3ca1fe; c188/gen.py), js steps only read. Live: a wheel notch 150 ms into the Shift+1 animation is dropped: the end view is the control's exactly (Front, 0.177765 mm/px). Live check: c192 retake (plain timed steps, recorder 2026-12-14.4: Shift+1, 150 ms wait, then the wheel step, whose notch reached the page 160-640 ms after the key because playwright's wheel dispatch waits during the animation): the notch was APPLIED, twice (c189 and c192): end Front at 0.167788 mm/px, target (-0.269,0,0.234) (zoom about the pointer) instead of the control's 0.177765. The earlier in-page js take dropped it; which one holds depends on whether the notch lands before the animation ends; the seed records the applied case.",
  "area": "psui",
  "start": "block",
  "steps": [
@@ -14,8 +14,43 @@
    "name": "iso"
   },
   {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/c151/animwheel.js"
+   "do": "hover",
+   "on": {
+    "px": [
+     1055,
+     496
+    ]
+   },
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Shift+Digit1",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 150,
+   "quick": true
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "px": [
+     1055,
+     496
+    ]
+   },
+   "dy": -100,
+   "pre_ms": 0,
+   "after_ms": 0,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
   },
   {
    "do": "shot",

@@ -1,6 +1,6 @@
 {
  "name": "ev1214-sketch-trim-spline-left-part",
- "about": "Sketch on Top, n: spline (5,10),(20,14),(35,10), Enter; line (24,4)-(24,20); Trim: scan x 12 y 9..14 for the spline's hover, click its left part where it registers; Escape; undo. Live: a spline (5.23,10.05),(20.1,14.18),(35.25,10.05) cut by the line x 24.23; in Trim the left part registers at (12,10.75) (hover 1+2, the trim preview); clicking it removes the left part: the spline now runs (24.23,13.77)-(35.25,10.05), +2 COINCIDENT; one undo restores.",
+ "about": "Sketch on Top, n: spline (5,10),(20,14),(35,10), Enter; line (24,4)-(24,20); Trim: scan x 12 y 9..14 for the spline's hover, click its left part where it registers; Escape; undo. Re-recorded 12-14 as plain action steps (DECISIONS 42ca3ca1fe; c188/gen.py), js steps only read. Live: a spline (5.23,10.05),(20.1,14.18),(35.25,10.05) cut by the line x 24.23; in Trim the left part registers at (12,10.75) (hover 1+2, the trim preview); clicking it removes the left part: the spline now runs (24.23,13.77)-(35.25,10.05), +2 COINCIDENT; one undo restores. Live check: c188 retake (scan as hover steps + click): same: hover 1+2 at (12,10.75), the spline then runs (24.23,13.77)-(35.25,10.05), undo restores the 3-point spline.",
  "area": "psui",
  "start": "empty",
  "steps": [
@@ -166,8 +166,139 @@
    "ms": 1000
   },
   {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     12,
+     9
+    ]
+   },
+   "ms": 350
+  },
+  {
    "do": "js",
-   "file": "/root/live2-scratch/l24/c146/scan12click.js"
+   "file": "/root/live2-scratch/l24/c188/js/hov-ids.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     12,
+     9.25
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/hov-ids.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     12,
+     9.5
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/hov-ids.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     12,
+     9.75
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/hov-ids.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     12,
+     10
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/hov-ids.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     12,
+     10.25
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/hov-ids.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     12,
+     10.5
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/hov-ids.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     12,
+     10.75
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/hov-ids.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     12,
+     10.75
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/hov-ids.js"
   },
   {
    "do": "shot",

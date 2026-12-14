@@ -1,6 +1,6 @@
 {
  "scenario": "ev1213-material-variable-tab-type-length-variable",
- "recorded": "2026-12-13T20:32:22.928Z",
+ "recorded": "2026-12-14T15:54:13.584Z",
  "app": {
   "name": "live",
   "version": "web runtime 4c2d0459d25659e861f8",
@@ -9,12 +9,12 @@
    1919,
    992
   ],
-  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-08.10"
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-14.2"
  },
  "live": {
   "document": "060c0461ca301a2c112f155e",
   "workspace": "96663039d748842f7c25efc6",
-  "element": "03fc9d9a277e2553a981f754",
+  "element": "bfd20acbfcdc9ba95f138890",
   "start": "vars",
   "startElement": "27a2b3a66add8840c0ef5b25",
   "runner": "live2 .nstate-uip-4.json"
@@ -121,7 +121,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 29983,
+   "ti": 33427,
    "state": {
     "focus": {
      "kind": "none"
@@ -215,8 +215,8 @@
     },
     "measure": null
    },
-   "t": 33361,
-   "te": 33361
+   "t": 36856,
+   "te": 36856
   },
   {
    "step": 2,
@@ -227,10 +227,10 @@
     }
    },
    "ok": true,
-   "ti": 33361,
-   "tmove": 33721,
+   "ti": 36857,
+   "tmove": 37223,
    "moves": 2,
-   "tdown": 36203,
+   "tdown": 39699,
    "at": [
     112,
     690
@@ -354,8 +354,8 @@
     },
     "measure": null
    },
-   "t": 38261,
-   "te": 38261,
+   "t": 41910,
+   "te": 41911,
    "shot": "ev1213-material-variable-tab-type-length-variable-s02.png"
   },
   {
@@ -366,7 +366,7 @@
     "ms": 800
    },
    "ok": true,
-   "ti": 38593,
+   "ti": 42296,
    "state": {
     "focus": {
      "kind": "none"
@@ -482,8 +482,8 @@
     },
     "measure": null
    },
-   "t": 41277,
-   "te": 41277
+   "t": 45077,
+   "te": 45077
   },
   {
    "step": 4,
@@ -494,10 +494,10 @@
     }
    },
    "ok": true,
-   "ti": 41277,
-   "tmove": 41348,
+   "ti": 45077,
+   "tmove": 45176,
    "moves": 3,
-   "tdown": 42967,
+   "tdown": 46931,
    "at": [
     214,
     380
@@ -612,8 +612,8 @@
     },
     "measure": null
    },
-   "t": 45012,
-   "te": 45012,
+   "t": 49165,
+   "te": 49165,
    "shot": "ev1213-material-variable-tab-type-length-variable-s04.png"
   },
   {
@@ -624,7 +624,7 @@
     "ms": 2500
    },
    "ok": true,
-   "ti": 45302,
+   "ti": 49524,
    "state": {
     "focus": {
      "kind": "none"
@@ -761,26 +761,34 @@
     },
     "measure": null
    },
-   "t": 49700,
-   "te": 49700
+   "t": 53967,
+   "te": 53967
   },
   {
    "step": 6,
    "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/c105/vartabclick.js"
+    "do": "click",
+    "on": {
+     "px": [
+      518,
+      636
+     ]
+    }
    },
    "ok": true,
-   "ti": 49700,
-   "js": {
-    "clicked": true,
-    "at": [
-     518.3359375,
-     635.796875
-    ],
-    "tag": "DIV",
-    "cls": "os-dialog-tab active-tab"
-   },
+   "ti": 53967,
+   "tmove": 54016,
+   "moves": 2,
+   "tdown": 55336,
+   "tup": 55447,
+   "at": [
+    518,
+    636
+   ],
+   "atExact": [
+    518,
+    636
+   ],
    "state": {
     "focus": {
      "kind": "none"
@@ -912,8 +920,8 @@
     },
     "measure": null
    },
-   "t": 51659,
-   "te": 51659,
+   "t": 57621,
+   "te": 57621,
    "shot": "ev1213-material-variable-tab-type-length-variable-s06.png"
   },
   {
@@ -924,7 +932,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 51905,
+   "ti": 57974,
    "state": {
     "focus": {
      "kind": "none"
@@ -1056,8 +1064,8 @@
     },
     "measure": null
    },
-   "t": 55265,
-   "te": 55265
+   "t": 61525,
+   "te": 61525
   },
   {
    "step": 8,
@@ -1066,7 +1074,7 @@
     "file": "/root/live2-scratch/l24/c105/ac.js"
    },
    "ok": true,
-   "ti": 55265,
+   "ti": 61525,
    "js": {
     "input": {
      "value": "",
@@ -1214,21 +1222,31 @@
     },
     "measure": null
    },
-   "t": 57126,
-   "te": 57126,
+   "t": 63636,
+   "te": 63636,
    "shot": "ev1213-material-variable-tab-type-length-variable-s08.png"
   },
   {
    "step": 9,
    "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/c105/focusvar.js"
+    "do": "click",
+    "on": {
+     "field": "Variable"
+    }
    },
    "ok": true,
-   "ti": 57391,
-   "js": {
-    "focused": true
-   },
+   "ti": 64122,
+   "tmove": 64187,
+   "moves": 2,
+   "tdown": 64656,
+   "at": [
+    452,
+    665
+   ],
+   "atExact": [
+    451.7734375,
+    664.59375
+   ],
    "state": {
     "focus": {
      "kind": "field",
@@ -1368,8 +1386,8 @@
     },
     "measure": null
    },
-   "t": 59314,
-   "te": 59314,
+   "t": 66722,
+   "te": 66722,
    "shot": "ev1213-material-variable-tab-type-length-variable-s09.png"
   },
   {
@@ -1380,7 +1398,7 @@
     "ms": 800
    },
    "ok": true,
-   "ti": 59549,
+   "ti": 67039,
    "state": {
     "focus": {
      "kind": "field",
@@ -1520,8 +1538,8 @@
     },
     "measure": null
    },
-   "t": 62228,
-   "te": 62228
+   "t": 69870,
+   "te": 69870
   },
   {
    "step": 11,
@@ -1530,7 +1548,7 @@
     "file": "/root/live2-scratch/l24/c105/ac.js"
    },
    "ok": true,
-   "ti": 62228,
+   "ti": 69870,
    "js": {
     "input": {
      "value": "",
@@ -1686,8 +1704,8 @@
     },
     "measure": null
    },
-   "t": 64138,
-   "te": 64138,
+   "t": 71868,
+   "te": 71868,
    "shot": "ev1213-material-variable-tab-type-length-variable-s11.png"
   },
   {
@@ -1697,7 +1715,7 @@
     "name": "focused"
    },
    "ok": true,
-   "ti": 64387,
+   "ti": 72279,
    "shot": "/root/live2-scratch/l24/ev/shots/ev1213-material-variable-tab-type-length-variable-focused.png",
    "state": {
     "focus": {
@@ -1838,8 +1856,8 @@
     },
     "measure": null
    },
-   "t": 66511,
-   "te": 66511
+   "t": 74511,
+   "te": 74511
   },
   {
    "step": 13,
@@ -1848,8 +1866,8 @@
     "text": "#"
    },
    "ok": true,
-   "ti": 66511,
-   "tdown": 66512,
+   "ti": 74511,
+   "tdown": 74511,
    "state": {
     "focus": {
      "kind": "field",
@@ -2000,8 +2018,8 @@
     },
     "measure": null
    },
-   "t": 68677,
-   "te": 68677,
+   "t": 76727,
+   "te": 76727,
    "shot": "ev1213-material-variable-tab-type-length-variable-s13.png"
   },
   {
@@ -2012,7 +2030,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 68934,
+   "ti": 77032,
    "state": {
     "focus": {
      "kind": "field",
@@ -2163,8 +2181,8 @@
     },
     "measure": null
    },
-   "t": 72310,
-   "te": 72310
+   "t": 80536,
+   "te": 80536
   },
   {
    "step": 15,
@@ -2173,7 +2191,7 @@
     "file": "/root/live2-scratch/l24/c105/ac.js"
    },
    "ok": true,
-   "ti": 72310,
+   "ti": 80536,
    "js": {
     "input": {
      "value": "#",
@@ -2360,8 +2378,8 @@
     },
     "measure": null
    },
-   "t": 74193,
-   "te": 74193,
+   "t": 82617,
+   "te": 82617,
    "shot": "ev1213-material-variable-tab-type-length-variable-s15.png"
   },
   {
@@ -2371,7 +2389,7 @@
     "name": "hash"
    },
    "ok": true,
-   "ti": 74436,
+   "ti": 83009,
    "shot": "/root/live2-scratch/l24/ev/shots/ev1213-material-variable-tab-type-length-variable-hash.png",
    "state": {
     "focus": {
@@ -2523,8 +2541,8 @@
     },
     "measure": null
    },
-   "t": 76526,
-   "te": 76526
+   "t": 85422,
+   "te": 85422
   },
   {
    "step": 17,
@@ -2533,8 +2551,8 @@
     "text": "wid"
    },
    "ok": true,
-   "ti": 76526,
-   "tdown": 76526,
+   "ti": 85422,
+   "tdown": 85422,
    "state": {
     "focus": {
      "kind": "field",
@@ -2683,8 +2701,8 @@
     },
     "measure": null
    },
-   "t": 78948,
-   "te": 78948,
+   "t": 88228,
+   "te": 88228,
    "shot": "ev1213-material-variable-tab-type-length-variable-s17.png"
   },
   {
@@ -2695,7 +2713,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 79245,
+   "ti": 88522,
    "state": {
     "focus": {
      "kind": "field",
@@ -2844,8 +2862,8 @@
     },
     "measure": null
    },
-   "t": 82627,
-   "te": 82628
+   "t": 91964,
+   "te": 91964
   },
   {
    "step": 19,
@@ -2854,7 +2872,7 @@
     "file": "/root/live2-scratch/l24/c105/ac.js"
    },
    "ok": true,
-   "ti": 82628,
+   "ti": 91964,
    "js": {
     "input": {
      "value": "#wid",
@@ -3035,8 +3053,8 @@
     },
     "measure": null
    },
-   "t": 84517,
-   "te": 84517,
+   "t": 93866,
+   "te": 93866,
    "shot": "ev1213-material-variable-tab-type-length-variable-s19.png"
   },
   {
@@ -3046,7 +3064,7 @@
     "name": "wid"
    },
    "ok": true,
-   "ti": 84780,
+   "ti": 94164,
    "shot": "/root/live2-scratch/l24/ev/shots/ev1213-material-variable-tab-type-length-variable-wid.png",
    "state": {
     "focus": {
@@ -3196,8 +3214,8 @@
     },
     "measure": null
    },
-   "t": 86834,
-   "te": 86834
+   "t": 96341,
+   "te": 96341
   },
   {
    "step": 21,
@@ -3206,8 +3224,8 @@
     "text": "th"
    },
    "ok": true,
-   "ti": 86834,
-   "tdown": 86834,
+   "ti": 96341,
+   "tdown": 96341,
    "state": {
     "focus": {
      "kind": "field",
@@ -3356,8 +3374,8 @@
     },
     "measure": null
    },
-   "t": 89042,
-   "te": 89042,
+   "t": 98626,
+   "te": 98626,
    "shot": "ev1213-material-variable-tab-type-length-variable-s21.png"
   },
   {
@@ -3368,7 +3386,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 89286,
+   "ti": 98941,
    "state": {
     "focus": {
      "kind": "field",
@@ -3517,8 +3535,8 @@
     },
     "measure": null
    },
-   "t": 92390,
-   "te": 92390
+   "t": 102111,
+   "te": 102112
   },
   {
    "step": 23,
@@ -3527,7 +3545,7 @@
     "file": "/root/live2-scratch/l24/c105/ac.js"
    },
    "ok": true,
-   "ti": 92390,
+   "ti": 102112,
    "js": {
     "input": {
      "value": "#width",
@@ -3708,8 +3726,8 @@
     },
     "measure": null
    },
-   "t": 94254,
-   "te": 94254,
+   "t": 104086,
+   "te": 104086,
    "shot": "ev1213-material-variable-tab-type-length-variable-s23.png"
   },
   {
@@ -3719,16 +3737,16 @@
     "key": "Tab"
    },
    "ok": true,
-   "ti": 94486,
+   "ti": 104360,
    "pointer": {
     "at": [
-     214,
-     380
+     451,
+     664
     ],
     "hover": [],
-    "element": "div.os-list-item-label"
+    "element": "input#material-variable-expression.os-param-text.os-param-form-item"
    },
-   "tdown": 94494,
+   "tdown": 104369,
    "state": {
     "focus": {
      "kind": "field",
@@ -3862,8 +3880,8 @@
     },
     "measure": null
    },
-   "t": 96503,
-   "te": 96503,
+   "t": 106482,
+   "te": 106482,
    "shot": "ev1213-material-variable-tab-type-length-variable-s24.png"
   },
   {
@@ -3874,7 +3892,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 96746,
+   "ti": 106806,
    "state": {
     "focus": {
      "kind": "field",
@@ -4008,8 +4026,8 @@
     },
     "measure": null
    },
-   "t": 99824,
-   "te": 99824
+   "t": 109981,
+   "te": 109981
   },
   {
    "step": 26,
@@ -4018,7 +4036,7 @@
     "file": "/root/live2-scratch/l24/c105/ac.js"
    },
    "ok": true,
-   "ti": 99824,
+   "ti": 109981,
    "js": {
     "input": {
      "value": "#width",
@@ -4168,8 +4186,8 @@
     },
     "measure": null
    },
-   "t": 101748,
-   "te": 101748,
+   "t": 111990,
+   "te": 111990,
    "shot": "ev1213-material-variable-tab-type-length-variable-s26.png"
   },
   {
@@ -4179,7 +4197,7 @@
     "file": "/root/live2-scratch/l24/c105/matdump.js"
    },
    "ok": true,
-   "ti": 101995,
+   "ti": 112289,
    "js": {
     "rect": [
      285,
@@ -4425,8 +4443,8 @@
     },
     "measure": null
    },
-   "t": 103910,
-   "te": 103911,
+   "t": 114231,
+   "te": 114231,
    "shot": "ev1213-material-variable-tab-type-length-variable-s27.png"
   },
   {
@@ -4436,7 +4454,7 @@
     "name": "typed"
    },
    "ok": true,
-   "ti": 104159,
+   "ti": 114475,
    "shot": "/root/live2-scratch/l24/ev/shots/ev1213-material-variable-tab-type-length-variable-typed.png",
    "state": {
     "focus": {
@@ -4571,8 +4589,8 @@
     },
     "measure": null
    },
-   "t": 106279,
-   "te": 106279
+   "t": 116657,
+   "te": 116657
   },
   {
    "step": 29,
@@ -4583,10 +4601,10 @@
     }
    },
    "ok": true,
-   "ti": 106279,
-   "tmove": 106295,
+   "ti": 116657,
+   "tmove": 116677,
    "moves": 2,
-   "tdown": 107308,
+   "tdown": 117183,
    "at": [
     523,
     605
@@ -4726,8 +4744,8 @@
     },
     "measure": null
    },
-   "t": 109258,
-   "te": 109258,
+   "t": 119183,
+   "te": 119183,
    "shot": "ev1213-material-variable-tab-type-length-variable-s29.png"
   },
   {
@@ -4738,7 +4756,7 @@
     "ms": 2500
    },
    "ok": true,
-   "ti": 109518,
+   "ti": 119509,
    "state": {
     "focus": {
      "kind": "none"
@@ -4870,8 +4888,8 @@
     },
     "measure": null
    },
-   "t": 113904,
-   "te": 113904
+   "t": 123920,
+   "te": 123920
   },
   {
    "step": 31,
@@ -4880,7 +4898,7 @@
     "file": "/root/live2-scratch/l24/c105/ac.js"
    },
    "ok": true,
-   "ti": 113904,
+   "ti": 123920,
    "js": {
     "input": {
      "value": "#width",
@@ -5028,8 +5046,8 @@
     },
     "measure": null
    },
-   "t": 115802,
-   "te": 115802,
+   "t": 125873,
+   "te": 125873,
    "shot": "ev1213-material-variable-tab-type-length-variable-s31.png"
   },
   {
@@ -5039,7 +5057,7 @@
     "name": "ok"
    },
    "ok": true,
-   "ti": 116081,
+   "ti": 126208,
    "shot": "/root/live2-scratch/l24/ev/shots/ev1213-material-variable-tab-type-length-variable-ok.png",
    "state": {
     "focus": {
@@ -5172,8 +5190,8 @@
     },
     "measure": null
    },
-   "t": 118213,
-   "te": 118213
+   "t": 128350,
+   "te": 128350
   },
   {
    "step": 33,
@@ -5182,7 +5200,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 118213,
+   "ti": 128350,
    "pointer": {
     "at": [
      523,
@@ -5191,7 +5209,7 @@
     "hover": [],
     "element": "svg"
    },
-   "tdown": 118220,
+   "tdown": 128358,
    "state": {
     "focus": {
      "kind": "none"
@@ -5285,8 +5303,8 @@
     },
     "measure": null
    },
-   "t": 121720,
-   "te": 121720,
+   "t": 131978,
+   "te": 131978,
    "shot": "ev1213-material-variable-tab-type-length-variable-s33.png"
   },
   {
@@ -5297,7 +5315,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 121986,
+   "ti": 132287,
    "state": {
     "focus": {
      "kind": "none"
@@ -5391,8 +5409,8 @@
     },
     "measure": null
    },
-   "t": 124776,
-   "te": 124776
+   "t": 135104,
+   "te": 135104
   },
   {
    "step": 35,
@@ -5401,7 +5419,7 @@
     "file": "/root/live2-scratch/l24/c105/ac.js"
    },
    "ok": true,
-   "ti": 124776,
+   "ti": 135104,
    "js": {
     "input": null,
     "menus": [],
@@ -5503,10 +5521,10 @@
     },
     "measure": null
    },
-   "t": 126676,
-   "te": 126676,
+   "t": 137029,
+   "te": 137029,
    "shot": "ev1213-material-variable-tab-type-length-variable-s35.png"
   }
  ],
- "t0_epoch_ms": 1797193913051
+ "t0_epoch_ms": 1797263620283
 }

@@ -1,6 +1,6 @@
 {
  "name": "ev1214-view-front-key-40ms-after-wheel",
- "about": "block at iso: pointer at the canvas middle; one wheel notch in, Shift+1 40 ms later, 1.5 s: does the view still animate to Front, scale kept? Live: a wheel notch then Shift+1 40 ms later: the end view is the control's (Front, fitted 0.177765 mm/px); the notch is undone by the fit.",
+ "about": "block at iso: pointer at the canvas middle; one wheel notch in, Shift+1 40 ms later, 1.5 s: does the view still animate to Front, scale kept? Re-recorded 12-14 as plain action steps (DECISIONS 42ca3ca1fe; c188/gen.py), js steps only read. Live: a wheel notch then Shift+1 40 ms later: the end view is the control's (Front, fitted 0.177765 mm/px); the notch is undone by the fit. Live check: c192 retake (plain timed steps, recorder 2026-12-14.4: wheel ends, 48 ms wait, Shift+1 within ~130 ms of the notch): same, the end view is the control's (Front, 0.177765 mm/px, target (0,0,0)).",
  "area": "psui",
  "start": "block",
  "steps": [
@@ -14,8 +14,43 @@
    "name": "iso"
   },
   {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/c151/wheelanim.js"
+   "do": "hover",
+   "on": {
+    "px": [
+     1055,
+     496
+    ]
+   },
+   "ms": 300
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "px": [
+     1055,
+     496
+    ]
+   },
+   "dy": -100,
+   "pre_ms": 0,
+   "after_ms": 0,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 40,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Shift+Digit1",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
   },
   {
    "do": "shot",

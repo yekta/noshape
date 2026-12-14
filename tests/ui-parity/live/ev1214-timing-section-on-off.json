@@ -1,6 +1,6 @@
 {
  "scenario": "ev1214-timing-section-on-off",
- "recorded": "2026-12-14T12:30:20.183Z",
+ "recorded": "2026-12-14T17:19:42.289Z",
  "app": {
   "name": "live",
   "version": "web runtime 4c2d0459d25659e861f8",
@@ -9,15 +9,15 @@
    1919,
    992
   ],
-  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-08.10"
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-14.3"
  },
  "live": {
-  "document": "644517511b64134f38edd2ae",
-  "workspace": "b3f761018dee07404eee9fb0",
-  "element": "093928fbcbff6b91eb9ecafe",
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "96663039d748842f7c25efc6",
+  "element": "d140b619c744afcc071b00b9",
   "start": "block",
-  "startElement": "40a0ffc6dd06ae7f02cd1191",
-  "runner": "live2 .nstate-uip-2.json"
+  "startElement": "d0643b8ab31b96fd21acb45e",
+  "runner": "live2 .nstate-uip-4.json"
  },
  "start": {
   "focus": {
@@ -103,7 +103,7 @@
     "ms": 2000
    },
    "ok": true,
-   "ti": 35727,
+   "ti": 30112,
    "state": {
     "focus": {
      "kind": "none"
@@ -179,8 +179,8 @@
     },
     "measure": null
    },
-   "t": 39736,
-   "te": 39736
+   "t": 34240,
+   "te": 34240
   },
   {
    "step": 2,
@@ -191,10 +191,10 @@
     }
    },
    "ok": true,
-   "ti": 39736,
-   "tmove": 39835,
+   "ti": 34240,
+   "tmove": 34308,
    "moves": 2,
-   "tdown": 44395,
+   "tdown": 36482,
    "at": [
     1560,
     960
@@ -278,8 +278,8 @@
     },
     "measure": null
    },
-   "t": 46746,
-   "te": 46747,
+   "t": 38425,
+   "te": 38425,
    "shot": "ev1214-timing-section-on-off-s02.png"
   },
   {
@@ -290,7 +290,7 @@
     "ms": 600
    },
    "ok": true,
-   "ti": 47391,
+   "ti": 38709,
    "state": {
     "focus": {
      "kind": "none"
@@ -366,8 +366,8 @@
     },
     "measure": null
    },
-   "t": 49952,
-   "te": 49952
+   "t": 41122,
+   "te": 41122
   },
   {
    "step": 4,
@@ -376,7 +376,7 @@
     "key": "shift+7"
    },
    "ok": true,
-   "ti": 49952,
+   "ti": 41122,
    "pointer": {
     "at": [
      1560,
@@ -385,7 +385,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 49964,
+   "tdown": 41127,
    "state": {
     "focus": {
      "kind": "none"
@@ -461,8 +461,8 @@
     },
     "measure": null
    },
-   "t": 52098,
-   "te": 52098,
+   "t": 43059,
+   "te": 43059,
    "shot": "ev1214-timing-section-on-off-s04.png"
   },
   {
@@ -473,7 +473,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 52404,
+   "ti": 43261,
    "state": {
     "focus": {
      "kind": "none"
@@ -549,8 +549,8 @@
     },
     "measure": null
    },
-   "t": 55886,
-   "te": 55886
+   "t": 46599,
+   "te": 46599
   },
   {
    "step": 6,
@@ -559,7 +559,7 @@
     "name": "start"
    },
    "ok": true,
-   "ti": 55886,
+   "ti": 46599,
    "shot": "/root/live2-scratch/l24/ev/shots/ev1214-timing-section-on-off-start.png",
    "state": {
     "focus": {
@@ -636,8 +636,8 @@
     },
     "measure": null
    },
-   "t": 58154,
-   "te": 58154
+   "t": 48667,
+   "te": 48667
   },
   {
    "step": 7,
@@ -648,10 +648,10 @@
     }
    },
    "ok": true,
-   "ti": 58154,
+   "ti": 48667,
    "via": "view-cube menu",
-   "tdown": 58245,
-   "tmove": 58245,
+   "tdown": 48736,
+   "tmove": 48736,
    "moves": 3,
    "at": [
     1793,
@@ -816,8 +816,8 @@
     },
     "measure": null
    },
-   "t": 64754,
-   "te": 64754,
+   "t": 54729,
+   "te": 54729,
    "shot": "ev1214-timing-section-on-off-s07.png"
   },
   {
@@ -828,7 +828,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 65047,
+   "ti": 54960,
    "state": {
     "focus": {
      "kind": "field",
@@ -984,24 +984,273 @@
     },
     "measure": null
    },
-   "t": 69206,
-   "te": 69206
+   "t": 58993,
+   "te": 58993
   },
   {
    "step": 9,
    "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/c169/js/sec-on.js"
+    "do": "hover",
+    "on": {
+     "feature": "Right"
+    },
+    "ms": 300
    },
    "ok": true,
-   "ti": 69206,
-   "tmove": 69561,
+   "ti": 58993,
+   "tmove": 59337,
+   "moves": 1,
+   "at": [
+    89,
+    261
+   ],
+   "atExact": [
+    89,
+    261
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Section planes"
+    },
+    "dialog": {
+     "title": "Section view",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Standard",
+       "selected": true
+      },
+      {
+       "label": "Intersection",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Section planes",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
+       "state": "ok"
+      },
+      {
+       "label": "Items to exclude",
+       "kind": "query",
+       "items": [],
+       "active": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Section view",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Standard",
+        "selected": true
+       },
+       {
+        "label": "Intersection",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Section planes",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
+        "state": "ok"
+       },
+       {
+        "label": "Items to exclude",
+        "kind": "query",
+        "items": [],
+        "active": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": "Right",
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 64696,
+   "te": 64696,
+   "shot": "ev1214-timing-section-on-off-s09.png"
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c188/js/tl0.js",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 64940,
+   "js": true,
+   "state": null,
+   "quick": true,
+   "t": 64956,
+   "te": 64956
+  },
+  {
+   "step": 11,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 250,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 64956,
+   "state": null,
+   "quick": true,
+   "t": 65216,
+   "te": 65216
+  },
+  {
+   "step": 12,
+   "do": {
+    "do": "click",
+    "on": {
+     "feature": "Right"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 65217,
+   "tmove": 65608,
    "moves": 2,
-   "tdown": 74378,
+   "tdown": 65913,
+   "at": [
+    89,
+    261
+   ],
+   "atExact": [
+    89,
+    261
+   ],
+   "state": null,
+   "quick": true,
+   "t": 66060,
+   "te": 66060
+  },
+  {
+   "step": 13,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 66061,
+   "state": null,
+   "quick": true,
+   "t": 68570,
+   "te": 68570
+  },
+  {
+   "step": 14,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c188/js/tl1.js"
+   },
+   "ok": true,
+   "ti": 68570,
    "js": {
     "tl": [
      [
-      5,
+      12.9,
       0,
       [
        -0.5774,
@@ -1017,19 +1266,15 @@
       1
      ],
      [
-      15.6,
+      28.2,
       0
      ],
      [
-      27.6,
+      44.8,
       0
      ],
      [
-      44.5,
-      0
-     ],
-     [
-      60.9,
+      61.6,
       0
      ],
      [
@@ -1037,15 +1282,15 @@
       0
      ],
      [
-      95.1,
+      94.4,
       0
      ],
      [
-      111.7,
+      111.6,
       0
      ],
      [
-      127.6,
+      128,
       0
      ],
      [
@@ -1053,23 +1298,23 @@
       0
      ],
      [
-      161.6,
+      161.5,
       0
      ],
      [
-      178.2,
+      178.6,
       0
      ],
      [
-      194.6,
+      194.5,
       0
      ],
      [
-      210.7,
+      211.8,
       0
      ],
      [
-      227.6,
+      228.5,
       0
      ],
      [
@@ -1077,295 +1322,355 @@
       0
      ],
      [
-      263.4,
+      261.2,
       0
      ],
      [
-      349.7,
+      277.9,
       0
      ],
      [
-      431.5,
+      294.4,
+      0
+     ],
+     [
+      311.9,
+      0
+     ],
+     [
+      328.4,
+      0
+     ],
+     [
+      345.3,
+      0
+     ],
+     [
+      361.3,
+      0
+     ],
+     [
+      378.2,
+      0
+     ],
+     [
+      395.2,
+      0
+     ],
+     [
+      411.6,
+      0
+     ],
+     [
+      428.1,
+      0
+     ],
+     [
+      445.2,
+      0
+     ],
+     [
+      461.7,
+      0
+     ],
+     [
+      478.4,
+      0
+     ],
+     [
+      494.9,
+      0
+     ],
+     [
+      511.6,
+      0
+     ],
+     [
+      528,
+      0
+     ],
+     [
+      545.1,
+      0
+     ],
+     [
+      561.6,
+      0
+     ],
+     [
+      578.1,
+      0
+     ],
+     [
+      595.1,
+      0
+     ],
+     [
+      631.9,
+      0
+     ],
+     [
+      641.2,
+      0
+     ],
+     [
+      652.7,
+      0
+     ],
+     [
+      662.1,
+      0
+     ],
+     [
+      679.5,
+      0
+     ],
+     [
+      695.3,
+      0
+     ],
+     [
+      712.1,
+      0
+     ],
+     [
+      728.1,
+      0
+     ],
+     [
+      745,
+      0
+     ],
+     [
+      761.1,
+      0
+     ],
+     [
+      777.7,
+      0
+     ],
+     [
+      794.3,
+      0
+     ],
+     [
+      811.3,
+      0
+     ],
+     [
+      828.3,
+      0
+     ],
+     [
+      844.9,
+      0
+     ],
+     [
+      861.1,
+      0
+     ],
+     [
+      878.3,
+      0
+     ],
+     [
+      895,
+      0
+     ],
+     [
+      911.4,
+      0
+     ],
+     [
+      928.2,
+      0
+     ],
+     [
+      945.3,
+      0
+     ],
+     [
+      961.9,
+      0
+     ],
+     [
+      980.2,
+      0
+     ],
+     [
+      1046.6,
+      0
+     ],
+     [
+      1114.2,
       67
      ],
      [
-      480.1,
+      1144.9,
       0
      ],
      [
-      582.6,
+      1233.2,
       0
      ],
      [
-      1050.1,
+      1578.5,
       71
      ],
      [
-      1236.6,
+      1610.7,
+      0
+     ],
+     [
+      1620.1,
+      0
+     ],
+     [
+      1628.2,
+      0
+     ],
+     [
+      1644.6,
+      0
+     ],
+     [
+      1661.6,
+      0
+     ],
+     [
+      1777.8,
       66
      ],
      [
-      1268.3,
+      1805.6,
       0
      ],
      [
-      1315,
+      1845.4,
       0
      ],
      [
-      1327.6,
+      1864.9,
       0
      ],
      [
-      1344.6,
+      1877,
       0
      ],
      [
-      1361,
+      1890.4,
       0
      ],
      [
-      1377.8,
+      1898.6,
       0
      ],
      [
-      1394.2,
+      1912,
       0
      ],
      [
-      1411.4,
+      1930,
       0
      ],
      [
-      1427.5,
+      1945.1,
       0
      ],
      [
-      1444.6,
+      1961.1,
       0
      ],
      [
-      1461.1,
+      1978.3,
       0
      ],
      [
-      1477.7,
+      1994.8,
       0
      ],
      [
-      1494.7,
+      2011.7,
       0
      ],
      [
-      1511.3,
+      2082.8,
       0
      ],
      [
-      1528,
+      2092.5,
       0
      ],
      [
-      1544.6,
+      2100,
       0
      ],
      [
-      1562.7,
+      2112.3,
       0
      ],
      [
-      1577.9,
+      2135.1,
       0
      ],
      [
-      1594.3,
+      2144.7,
       0
      ],
      [
-      1613.1,
+      2161.4,
       0
      ],
      [
-      1629.4,
+      2177.8,
       0
      ],
      [
-      1644.2,
+      2194.5,
       0
      ],
      [
-      1661.7,
+      2211.5,
       0
      ],
      [
-      1679.8,
+      2227.8,
       0
      ],
      [
-      1696.5,
+      2244.4,
       0
      ],
      [
-      1711.3,
+      2261.5,
       0
      ],
      [
-      1729.2,
+      2278.1,
       0
      ],
      [
-      1746.9,
+      2294.8,
       0
      ],
      [
-      1763,
+      2311.4,
       0
      ],
      [
-      1778.9,
+      2327.9,
       0
      ],
      [
-      1797.1,
+      2344.9,
       0
      ],
      [
-      1817.1,
+      2361.2,
       0
      ],
      [
-      1835.6,
-      0
-     ],
-     [
-      1851.1,
-      0
-     ],
-     [
-      1863.3,
-      0
-     ],
-     [
-      1881.5,
-      0
-     ],
-     [
-      1898.2,
-      0
-     ],
-     [
-      1910.8,
-      0
-     ],
-     [
-      1928.4,
-      0
-     ],
-     [
-      1946.3,
-      0
-     ],
-     [
-      1977.2,
-      0
-     ],
-     [
-      1986.8,
-      0
-     ],
-     [
-      1995,
-      0
-     ],
-     [
-      2011.1,
-      0
-     ],
-     [
-      2027.4,
-      0
-     ],
-     [
-      2044.7,
-      0
-     ],
-     [
-      2066.3,
-      0
-     ],
-     [
-      2077,
-      0
-     ],
-     [
-      2094.4,
-      0
-     ],
-     [
-      2111.3,
-      0
-     ],
-     [
-      2127.6,
-      0
-     ],
-     [
-      2144.5,
-      0
-     ],
-     [
-      2162.4,
-      0
-     ],
-     [
-      2179.7,
-      0
-     ],
-     [
-      2195.2,
-      0
-     ],
-     [
-      2213,
-      0
-     ],
-     [
-      2227.9,
-      0
-     ],
-     [
-      2244.2,
-      0
-     ],
-     [
-      2265.8,
-      0
-     ],
-     [
-      2277.8,
-      0
-     ],
-     [
-      2294.3,
-      0
-     ],
-     [
-      2311.1,
-      0
-     ],
-     [
-      2330.5,
-      0
-     ],
-     [
-      2343.9,
-      0
-     ],
-     [
-      2363.5,
-      0
-     ],
-     [
-      2379.2,
+      2379.7,
       0
      ],
      [
@@ -1373,133 +1678,332 @@
       0
      ],
      [
-      2411.4,
+      2411.7,
       0
      ],
      [
-      2427.9,
+      2427.7,
       0
      ],
      [
-      2444.7,
+      2445,
       0
      ],
      [
-      2462,
+      2461.3,
       0
      ],
      [
-      2478.8,
+      2477.7,
       0
      ],
      [
-      2494.7,
+      2494.4,
       0
      ],
      [
-      2511.4,
+      2511.3,
       0
      ],
      [
-      2527.5,
+      2528.2,
       0
      ],
      [
-      2544.7,
+      2544.9,
       0
      ],
      [
-      2561.1,
+      2561.2,
       0
      ],
      [
-      2577.7,
+      2578.1,
       0
      ],
      [
-      2596.4,
+      2594.8,
       0
      ],
      [
-      2613.6,
+      2611.5,
       0
      ],
      [
-      2628.4,
+      2628.3,
       0
      ],
      [
-      2645.6,
+      2644.9,
       0
      ],
      [
-      2661.2,
+      2661.7,
       0
      ],
      [
-      2682.4,
+      2677.7,
       0
      ],
      [
-      2700.2,
+      2694.7,
       0
      ],
      [
-      2718.9,
+      2712,
       0
      ],
      [
-      2736.2,
+      2729.5,
       0
      ],
      [
-      2750.7,
+      2744.6,
       0
      ],
      [
-      2769.9,
+      2761.3,
       0
      ],
      [
-      2783.6,
+      2778,
       0
      ],
      [
-      2798.5,
+      2794.9,
       0
      ],
      [
-      2812.2,
+      2811.2,
       0
      ],
      [
-      2828.5,
+      2827.9,
       0
      ],
      [
-      2844.7,
+      2844.5,
+      0
+     ],
+     [
+      2861.1,
+      0
+     ],
+     [
+      2877.9,
+      0
+     ],
+     [
+      2894.8,
+      0
+     ],
+     [
+      2911.3,
+      0
+     ],
+     [
+      2927.6,
+      0
+     ],
+     [
+      2944.9,
+      0
+     ],
+     [
+      2961,
+      0
+     ],
+     [
+      2978.2,
+      0
+     ],
+     [
+      2994.4,
+      0
+     ],
+     [
+      3011,
+      0
+     ],
+     [
+      3028.3,
+      0
+     ],
+     [
+      3044.8,
+      0
+     ],
+     [
+      3061.2,
+      0
+     ],
+     [
+      3078,
+      0
+     ],
+     [
+      3095.1,
+      0
+     ],
+     [
+      3111.7,
+      0
+     ],
+     [
+      3128.3,
+      0
+     ],
+     [
+      3144.7,
+      0
+     ],
+     [
+      3161.7,
+      0
+     ],
+     [
+      3178,
+      0
+     ],
+     [
+      3194.6,
+      0
+     ],
+     [
+      3211.5,
+      0
+     ],
+     [
+      3228.3,
+      0
+     ],
+     [
+      3245.1,
+      0
+     ],
+     [
+      3261.4,
+      0
+     ],
+     [
+      3278,
+      0
+     ],
+     [
+      3294.4,
+      0
+     ],
+     [
+      3311,
+      0
+     ],
+     [
+      3327.9,
+      0
+     ],
+     [
+      3344.9,
+      0
+     ],
+     [
+      3361.9,
+      0
+     ],
+     [
+      3377.7,
+      0
+     ],
+     [
+      3394.4,
+      0
+     ],
+     [
+      3410.9,
+      0
+     ],
+     [
+      3428,
+      0
+     ],
+     [
+      3444.7,
+      0
+     ],
+     [
+      3461.3,
+      0
+     ],
+     [
+      3477.5,
+      0
+     ],
+     [
+      3494.7,
+      0
+     ],
+     [
+      3511.4,
+      0
+     ],
+     [
+      3527.9,
+      0
+     ],
+     [
+      3545.2,
+      0
+     ],
+     [
+      3561.7,
+      0
+     ],
+     [
+      3577.8,
+      0
+     ],
+     [
+      3594.5,
+      0
+     ],
+     [
+      3611.7,
       0
      ]
     ],
     "ev": [
      [
       "pointermove",
-      255.7,
+      664.5,
       "89,261"
      ],
      [
       "pointermove",
-      267.4,
+      686.6,
+      "89,261"
+     ],
+     [
+      "pointermove",
+      702.3,
+      "89,261"
+     ],
+     [
+      "pointermove",
+      969.9,
+      "89,261"
+     ],
+     [
+      "pointermove",
+      982.7,
       "89,261"
      ],
      [
       "pointerdown",
-      267.6,
+      983.1,
       "89,261"
      ],
      [
       "pointerup",
-      268.4,
+      983.6,
       "89,261"
      ]
     ]
@@ -1661,19 +2165,19 @@
     },
     "measure": null
    },
-   "t": 79167,
-   "te": 79167,
-   "shot": "ev1214-timing-section-on-off-s09.png"
+   "t": 70418,
+   "te": 70418,
+   "shot": "ev1214-timing-section-on-off-s14.png"
   },
   {
-   "step": 10,
+   "step": 15,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 400
    },
    "ok": true,
-   "ti": 79637,
+   "ti": 70628,
    "state": {
     "focus": {
      "kind": "none"
@@ -1831,11 +2335,11 @@
     },
     "measure": null
    },
-   "t": 82111,
-   "te": 82111
+   "t": 72860,
+   "te": 72860
   },
   {
-   "step": 11,
+   "step": 16,
    "do": {
     "do": "click",
     "on": {
@@ -1843,10 +2347,10 @@
     }
    },
    "ok": true,
-   "ti": 82111,
-   "tmove": 82206,
+   "ti": 72860,
+   "tmove": 72928,
    "moves": 2,
-   "tdown": 84320,
+   "tdown": 74365,
    "at": [
     574,
     193
@@ -1930,19 +2434,19 @@
     },
     "measure": null
    },
-   "t": 86545,
-   "te": 86545,
-   "shot": "ev1214-timing-section-on-off-s11.png"
+   "t": 76341,
+   "te": 76341,
+   "shot": "ev1214-timing-section-on-off-s16.png"
   },
   {
-   "step": 12,
+   "step": 17,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 1200
    },
    "ok": true,
-   "ti": 87057,
+   "ti": 76565,
    "state": {
     "focus": {
      "kind": "none"
@@ -2018,17 +2522,17 @@
     },
     "measure": null
    },
-   "t": 90165,
-   "te": 90165
+   "t": 79613,
+   "te": 79613
   },
   {
-   "step": 13,
+   "step": 18,
    "do": {
     "do": "shot",
     "name": "on0"
    },
    "ok": true,
-   "ti": 90165,
+   "ti": 79613,
    "shot": "/root/live2-scratch/l24/ev/shots/ev1214-timing-section-on-off-on0.png",
    "state": {
     "focus": {
@@ -2105,24 +2609,571 @@
     },
     "measure": null
    },
-   "t": 92315,
-   "te": 92315
+   "t": 81657,
+   "te": 81657
   },
   {
-   "step": 14,
+   "step": 19,
    "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/c169/js/sec-off.js"
+    "do": "click",
+    "on": {
+     "px": [
+      1894,
+      231
+     ]
+    }
    },
    "ok": true,
-   "ti": 92315,
-   "tmove": 92328,
-   "moves": 4,
-   "tdown": 95139,
+   "ti": 81657,
+   "tmove": 81700,
+   "moves": 2,
+   "tdown": 84562,
+   "tup": 84660,
+   "at": [
+    1894,
+    231
+   ],
+   "atExact": [
+    1894,
+    231
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "camera-menu",
+     "rows": [
+      "Isometric",
+      "Dimetric",
+      "Trimetric",
+      "Graphics preferences…",
+      "Named views…",
+      "Previous view",
+      "Zoom to fit",
+      "Zoom to window",
+      "Perspective view",
+      "Orient normal to sketch on edit",
+      "Shaded with edges",
+      "Hidden edges removed",
+      "Tangent edges visible",
+      "View in high quality",
+      "Highlight boundary edges",
+      "Edit section view…",
+      "Turn off section view"
+     ],
+     "checked": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+     ],
+     "disabled": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "highlighted": null
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 86620,
+   "te": 86620,
+   "shot": "ev1214-timing-section-on-off-s19.png"
+  },
+  {
+   "step": 20,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200
+   },
+   "ok": true,
+   "ti": 86876,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "camera-menu",
+     "rows": [
+      "Isometric",
+      "Dimetric",
+      "Trimetric",
+      "Graphics preferences…",
+      "Named views…",
+      "Previous view",
+      "Zoom to fit",
+      "Zoom to window",
+      "Perspective view",
+      "Orient normal to sketch on edit",
+      "Shaded with edges",
+      "Hidden edges removed",
+      "Tangent edges visible",
+      "View in high quality",
+      "Highlight boundary edges",
+      "Edit section view…",
+      "Turn off section view"
+     ],
+     "checked": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+     ],
+     "disabled": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "highlighted": null
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 90010,
+   "te": 90010
+  },
+  {
+   "step": 21,
+   "do": {
+    "do": "hover",
+    "on": {
+     "px": [
+      1793,
+      618
+     ]
+    },
+    "ms": 300
+   },
+   "ok": true,
+   "ti": 90010,
+   "tmove": 90056,
+   "moves": 1,
+   "at": [
+    1793,
+    618
+   ],
+   "atExact": [
+    1793,
+    618
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "camera-menu",
+     "rows": [
+      "Isometric",
+      "Dimetric",
+      "Trimetric",
+      "Graphics preferences…",
+      "Named views…",
+      "Previous view",
+      "Zoom to fit",
+      "Zoom to window",
+      "Perspective view",
+      "Orient normal to sketch on edit",
+      "Shaded with edges",
+      "Hidden edges removed",
+      "Tangent edges visible",
+      "View in high quality",
+      "Highlight boundary edges",
+      "Edit section view…",
+      "Turn off section view"
+     ],
+     "checked": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+     ],
+     "disabled": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "highlighted": 16
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 93001,
+   "te": 93001,
+   "shot": "ev1214-timing-section-on-off-s21.png"
+  },
+  {
+   "step": 22,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c188/js/tl0.js",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 93274,
+   "js": true,
+   "state": null,
+   "quick": true,
+   "t": 93291,
+   "te": 93291
+  },
+  {
+   "step": 23,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 250,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 93291,
+   "state": null,
+   "quick": true,
+   "t": 93550,
+   "te": 93550
+  },
+  {
+   "step": 24,
+   "do": {
+    "do": "click",
+    "on": {
+     "px": [
+      1793,
+      618
+     ]
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 93550,
+   "tmove": 93603,
+   "moves": 2,
+   "tdown": 94179,
+   "tup": 94279,
+   "at": [
+    1793,
+    618
+   ],
+   "atExact": [
+    1793,
+    618
+   ],
+   "state": null,
+   "quick": true,
+   "t": 94375,
+   "te": 94375
+  },
+  {
+   "step": 25,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 94375,
+   "state": null,
+   "quick": true,
+   "t": 96883,
+   "te": 96883
+  },
+  {
+   "step": 26,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c188/js/tl1.js"
+   },
+   "ok": true,
+   "ti": 96883,
    "js": {
     "tl": [
      [
-      1.2,
+      10.9,
       0,
       [
        -0.5774,
@@ -2138,608 +3189,892 @@
       0
      ],
      [
-      18.2,
+      27.9,
       0
      ],
      [
-      35.1,
+      44,
       0
      ],
      [
-      53.8,
+      60.6,
       0
      ],
      [
-      69.7,
+      77.8,
       0
      ],
      [
-      85.2,
+      94.2,
       0
      ],
      [
-      102.5,
+      110.7,
       0
      ],
      [
-      118.7,
+      127.2,
       0
      ],
      [
-      136.4,
+      144.5,
       0
      ],
      [
-      151.7,
+      161.3,
       0
      ],
      [
-      170.3,
+      177.7,
       0
      ],
      [
-      185,
+      194.2,
       0
      ],
      [
-      204.2,
+      210.7,
       0
      ],
      [
-      219.4,
+      227.4,
       0
      ],
      [
-      235.3,
+      244.3,
       0
      ],
      [
-      255.4,
+      261.4,
       0
      ],
      [
-      270.9,
+      277.2,
       0
      ],
      [
-      352.6,
+      294.1,
       0
      ],
      [
-      423.7,
+      313.3,
+      0
+     ],
+     [
+      327.9,
+      0
+     ],
+     [
+      344.3,
+      0
+     ],
+     [
+      361.6,
+      0
+     ],
+     [
+      377.8,
+      0
+     ],
+     [
+      393.8,
+      0
+     ],
+     [
+      410.5,
+      0
+     ],
+     [
+      427.7,
+      0
+     ],
+     [
+      444.1,
+      0
+     ],
+     [
+      460.6,
+      0
+     ],
+     [
+      477.7,
+      0
+     ],
+     [
+      494.2,
+      0
+     ],
+     [
+      510.9,
+      0
+     ],
+     [
+      527.6,
+      0
+     ],
+     [
+      544,
+      0
+     ],
+     [
+      560.4,
+      0
+     ],
+     [
+      577.5,
+      0
+     ],
+     [
+      594.5,
+      0
+     ],
+     [
+      610.8,
+      0
+     ],
+     [
+      627.9,
+      0
+     ],
+     [
+      644.5,
+      0
+     ],
+     [
+      661,
+      0
+     ],
+     [
+      678.1,
+      0
+     ],
+     [
+      695,
+      0
+     ],
+     [
+      711.2,
+      0
+     ],
+     [
+      727.9,
+      0
+     ],
+     [
+      745.3,
+      0
+     ],
+     [
+      760.6,
+      0
+     ],
+     [
+      777.7,
+      0
+     ],
+     [
+      794.7,
+      0
+     ],
+     [
+      810.9,
+      0
+     ],
+     [
+      827.7,
+      0
+     ],
+     [
+      844.4,
+      0
+     ],
+     [
+      861.4,
+      0
+     ],
+     [
+      877.4,
+      0
+     ],
+     [
+      894.8,
+      0
+     ],
+     [
+      910.9,
+      0
+     ],
+     [
+      927.8,
+      0
+     ],
+     [
+      944,
+      0
+     ],
+     [
+      960.8,
+      0
+     ],
+     [
+      977.2,
+      0
+     ],
+     [
+      994.2,
+      0
+     ],
+     [
+      1043.8,
+      0
+     ],
+     [
+      1094.3,
       53
      ],
      [
-      434.6,
+      1110.8,
       0
      ],
      [
-      776,
+      1232.8,
       0
      ],
      [
-      785.4,
+      1244.2,
       0
      ],
      [
-      801.9,
+      1260.9,
       0
      ],
      [
-      818.6,
+      1277.2,
       0
      ],
      [
-      835,
+      1294.4,
       0
      ],
      [
-      851.8,
+      1310.8,
       0
      ],
      [
-      872.3,
+      1327.1,
       0
      ],
      [
-      885.4,
+      1344.8,
       0
      ],
      [
-      903.3,
+      1361.1,
       0
      ],
      [
-      917.8,
+      1377.7,
       0
      ],
      [
-      935.3,
+      1394.5,
       0
      ],
      [
-      953.1,
+      1411.4,
       0
      ],
      [
-      968.4,
+      1427.2,
       0
      ],
      [
-      985.1,
+      1444.3,
       0
      ],
      [
-      1002.9,
+      1460.8,
       0
      ],
      [
-      1019.1,
+      1477.6,
       0
      ],
      [
-      1035.1,
+      1494.3,
       0
      ],
      [
-      1053.2,
+      1510.7,
       0
      ],
      [
-      1068.4,
+      1528,
       0
      ],
      [
-      1084.8,
+      1544.5,
       0
      ],
      [
-      1101.7,
+      1561.2,
       0
      ],
      [
-      1118.3,
+      1577.7,
       0
      ],
      [
-      1135,
+      1594.1,
       0
      ],
      [
-      1151.8,
+      1611,
       0
      ],
      [
-      1168.3,
+      1627.5,
       0
      ],
      [
-      1184.9,
+      1644.2,
       0
      ],
      [
-      1202.4,
+      1660.5,
       0
      ],
      [
-      1220,
+      1677.1,
       0
      ],
      [
-      1234.6,
+      1694,
       0
      ],
      [
-      1253,
+      1711.1,
       0
      ],
      [
-      1268.6,
+      1727.4,
       0
      ],
      [
-      1285.3,
+      1744.1,
       0
      ],
      [
-      1302.1,
+      1760.5,
       0
      ],
      [
-      1319.5,
+      1777.2,
       0
      ],
      [
-      1334.8,
+      1794.6,
       0
      ],
      [
-      1353,
+      1811,
       0
      ],
      [
-      1371.4,
+      1827.2,
       0
      ],
      [
-      1385.1,
+      1844.4,
       0
      ],
      [
-      1401.9,
+      1860.9,
       0
      ],
      [
-      1418.5,
+      1877.4,
       0
      ],
      [
-      1436.6,
+      1894,
       0
      ],
      [
-      1452.5,
+      1910.6,
       0
      ],
      [
-      1470.1,
+      1927.7,
       0
      ],
      [
-      1485.2,
+      1944.3,
       0
      ],
      [
-      1501.6,
+      1960.7,
       0
      ],
      [
-      1519.2,
+      1977.2,
       0
      ],
      [
-      1538,
+      1994.1,
       0
      ],
      [
-      1552.3,
+      2010.6,
       0
      ],
      [
-      1568.4,
+      2028.2,
       0
      ],
      [
-      1589.8,
+      2044,
       0
      ],
      [
-      1602.7,
+      2060.8,
       0
      ],
      [
-      1620.1,
+      2077.7,
       0
      ],
      [
-      1634.4,
+      2093.9,
       0
      ],
      [
-      1652,
+      2110.8,
       0
      ],
      [
-      1668.5,
+      2127.9,
       0
      ],
      [
-      1685.2,
+      2144.7,
       0
      ],
      [
-      1701.7,
+      2160.9,
       0
      ],
      [
-      1723.1,
+      2177.8,
       0
      ],
      [
-      1735.7,
+      2194.2,
       0
      ],
      [
-      1751.6,
+      2210.9,
       0
      ],
      [
-      1768.2,
+      2229.6,
       0
      ],
      [
-      1785,
+      2244,
       0
      ],
      [
-      1801.2,
+      2261,
       0
      ],
      [
-      1817.8,
+      2283.1,
       0
      ],
      [
-      1835.8,
+      2294.1,
       0
      ],
      [
-      1852,
+      2311,
       0
      ],
      [
-      1868.3,
+      2327.5,
       0
      ],
      [
-      1884.5,
+      2344.1,
       0
      ],
      [
-      1902,
+      2360.7,
       0
      ],
      [
-      1918.4,
+      2377.4,
       0
      ],
      [
-      1935.3,
+      2393.9,
       0
      ],
      [
-      1951.6,
+      2411.3,
       0
      ],
      [
-      1968.2,
+      2427.3,
       0
      ],
      [
-      1984.6,
+      2444.1,
       0
      ],
      [
-      2001.8,
+      2461.2,
       0
      ],
      [
-      2018.2,
+      2477.5,
       0
      ],
      [
-      2034.8,
+      2494.2,
       0
      ],
      [
-      2052,
+      2510.6,
       0
      ],
      [
-      2068.2,
+      2527.4,
       0
      ],
      [
-      2084.7,
+      2544.5,
       0
      ],
      [
-      2101.4,
+      2560.6,
       0
      ],
      [
-      2118.2,
+      2577.4,
       0
      ],
      [
-      2134.7,
+      2594.6,
       0
      ],
      [
-      2151.6,
+      2611,
       0
      ],
      [
-      2169.2,
+      2627.4,
       0
      ],
      [
-      2185.2,
+      2644,
       0
      ],
      [
-      2201.5,
+      2661.1,
       0
      ],
      [
-      2218,
+      2677.7,
       0
      ],
      [
-      2236.1,
+      2694.2,
       0
      ],
      [
-      2251.3,
+      2710.7,
       0
      ],
      [
-      2268.7,
+      2727.2,
       0
      ],
      [
-      2285,
+      2744.4,
       0
      ],
      [
-      2301.6,
+      2760.3,
       0
      ],
      [
-      2318.1,
+      2777.5,
       0
      ],
      [
-      2334.5,
+      2794.3,
       0
      ],
      [
-      2353.5,
+      2810.9,
       0
      ],
      [
-      2368.3,
+      2827.5,
       0
      ],
      [
-      2385.3,
+      2844.4,
       0
      ],
      [
-      2403,
+      2860.7,
       0
      ],
      [
-      2419.8,
+      2877.4,
       0
      ],
      [
-      2435.5,
+      2893.6,
       0
      ],
      [
-      2451.9,
+      2911.3,
       0
      ],
      [
-      2468.3,
+      2928,
       0
      ],
      [
-      2484.9,
+      2944.4,
       0
      ],
      [
-      2502.5,
+      2960.5,
       0
      ],
      [
-      2518.1,
+      2977.6,
       0
      ],
      [
-      2535.3,
+      2994.2,
       0
      ],
      [
-      2552.1,
+      3010.8,
       0
      ],
      [
-      2569,
+      3027.4,
       0
      ],
      [
-      2584.2,
+      3044.5,
       0
      ],
      [
-      2601.3,
+      3060.8,
       0
      ],
      [
-      2618.5,
+      3077.8,
       0
      ],
      [
-      2635.4,
+      3094.4,
       0
      ],
      [
-      2650.8,
+      3110.7,
       0
      ],
      [
-      2669.8,
+      3127.8,
       0
      ],
      [
-      2684.7,
+      3144,
       0
      ],
      [
-      2701.8,
+      3160.8,
       0
      ],
      [
-      2718.4,
+      3177.7,
       0
      ],
      [
-      2734.6,
+      3194.1,
       0
      ],
      [
-      2751.6,
+      3210.7,
       0
      ],
      [
-      2768.9,
+      3227.8,
       0
      ],
      [
-      2785.3,
+      3244.1,
       0
      ],
      [
-      2802.1,
+      3261.4,
       0
      ],
      [
-      2818,
+      3279.2,
       0
      ],
      [
-      2835.2,
+      3294.4,
+      0
+     ],
+     [
+      3311.2,
+      0
+     ],
+     [
+      3328,
+      0
+     ],
+     [
+      3343.7,
+      0
+     ],
+     [
+      3360.8,
+      0
+     ],
+     [
+      3377.5,
+      0
+     ],
+     [
+      3393.9,
+      0
+     ],
+     [
+      3410.9,
+      0
+     ],
+     [
+      3427.4,
+      0
+     ],
+     [
+      3444.5,
+      0
+     ],
+     [
+      3461.3,
+      0
+     ],
+     [
+      3477.3,
+      0
+     ],
+     [
+      3494.3,
+      0
+     ],
+     [
+      3510.3,
+      0
+     ],
+     [
+      3527.9,
+      0
+     ],
+     [
+      3544.1,
+      0
+     ],
+     [
+      3561,
+      0
+     ],
+     [
+      3577.7,
+      0
+     ],
+     [
+      3593.9,
       0
      ]
     ],
     "ev": [
      [
       "pointermove",
-      264.4,
+      326.5,
       "1793,618"
      ],
      [
       "pointermove",
-      277.7,
+      334.9,
+      "1793,618"
+     ],
+     [
+      "pointermove",
+      351.1,
+      "1793,618"
+     ],
+     [
+      "pointermove",
+      618.9,
+      "1793,618"
+     ],
+     [
+      "pointermove",
+      634.6,
+      "1793,618"
+     ],
+     [
+      "pointermove",
+      651.4,
+      "1793,618"
+     ],
+     [
+      "pointermove",
+      668.1,
+      "1793,618"
+     ],
+     [
+      "pointermove",
+      685,
+      "1793,618"
+     ],
+     [
+      "pointermove",
+      701.8,
+      "1793,618"
+     ],
+     [
+      "pointermove",
+      718.1,
+      "1793,618"
+     ],
+     [
+      "pointermove",
+      734.8,
       "1793,618"
      ],
      [
       "pointerdown",
-      278.1,
+      902.8,
       "1793,618"
      ],
      [
       "pointerup",
-      278.3,
+      1002.8,
       "1793,618"
      ]
-    ],
-    "item": [
-     "Turn off section view",
-     1793,
-     618
     ]
    },
    "state": {
@@ -2817,19 +4152,19 @@
     },
     "measure": null
    },
-   "t": 103057,
-   "te": 103057,
-   "shot": "ev1214-timing-section-on-off-s14.png"
+   "t": 98795,
+   "te": 98795,
+   "shot": "ev1214-timing-section-on-off-s26.png"
   },
   {
-   "step": 15,
+   "step": 27,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 800
    },
    "ok": true,
-   "ti": 103388,
+   "ti": 99061,
    "state": {
     "focus": {
      "kind": "none"
@@ -2905,17 +4240,17 @@
     },
     "measure": null
    },
-   "t": 106363,
-   "te": 106363
+   "t": 101716,
+   "te": 101716
   },
   {
-   "step": 16,
+   "step": 28,
    "do": {
     "do": "shot",
     "name": "off0"
    },
    "ok": true,
-   "ti": 106363,
+   "ti": 101716,
    "shot": "/root/live2-scratch/l24/ev/shots/ev1214-timing-section-on-off-off0.png",
    "state": {
     "focus": {
@@ -2992,11 +4327,11 @@
     },
     "measure": null
    },
-   "t": 108709,
-   "te": 108709
+   "t": 103774,
+   "te": 103774
   },
   {
-   "step": 17,
+   "step": 29,
    "do": {
     "do": "click",
     "on": {
@@ -3004,10 +4339,10 @@
     }
    },
    "ok": true,
-   "ti": 108709,
+   "ti": 103774,
    "via": "view-cube menu",
-   "tdown": 108847,
-   "tmove": 108847,
+   "tdown": 103850,
+   "tmove": 103850,
    "moves": 3,
    "at": [
     1793,
@@ -3176,19 +4511,19 @@
     },
     "measure": null
    },
-   "t": 114869,
-   "te": 114869,
-   "shot": "ev1214-timing-section-on-off-s17.png"
+   "t": 109116,
+   "te": 109116,
+   "shot": "ev1214-timing-section-on-off-s29.png"
   },
   {
-   "step": 18,
+   "step": 30,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 1200
    },
    "ok": true,
-   "ti": 115279,
+   "ti": 109358,
    "state": {
     "focus": {
      "kind": "field",
@@ -3348,24 +4683,277 @@
     },
     "measure": null
    },
-   "t": 118432,
-   "te": 118432
+   "t": 112431,
+   "te": 112431
   },
   {
-   "step": 19,
+   "step": 31,
    "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/c169/js/sec-on.js"
+    "do": "hover",
+    "on": {
+     "feature": "Right"
+    },
+    "ms": 300
    },
    "ok": true,
-   "ti": 118432,
-   "tmove": 118780,
+   "ti": 112431,
+   "tmove": 112777,
+   "moves": 1,
+   "at": [
+    89,
+    261
+   ],
+   "atExact": [
+    89,
+    261
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Section planes"
+    },
+    "dialog": {
+     "title": "Section view",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Standard",
+       "selected": true
+      },
+      {
+       "label": "Intersection",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Section planes",
+       "kind": "query",
+       "items": [
+        "Section plane 1 (Right)"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
+       "state": "ok"
+      },
+      {
+       "label": "Items to exclude",
+       "kind": "query",
+       "items": [],
+       "active": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Section view",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Standard",
+        "selected": true
+       },
+       {
+        "label": "Intersection",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Section planes",
+        "kind": "query",
+        "items": [
+         "Section plane 1 (Right)"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
+        "state": "ok"
+       },
+       {
+        "label": "Items to exclude",
+        "kind": "query",
+        "items": [],
+        "active": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": "Right",
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 118078,
+   "te": 118078,
+   "shot": "ev1214-timing-section-on-off-s31.png"
+  },
+  {
+   "step": 32,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c188/js/tl0.js",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 118309,
+   "js": true,
+   "state": null,
+   "quick": true,
+   "t": 118323,
+   "te": 118323
+  },
+  {
+   "step": 33,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 250,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 118323,
+   "state": null,
+   "quick": true,
+   "t": 118578,
+   "te": 118578
+  },
+  {
+   "step": 34,
+   "do": {
+    "do": "click",
+    "on": {
+     "feature": "Right"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 118578,
+   "tmove": 118936,
    "moves": 2,
-   "tdown": 123654,
+   "tdown": 119227,
+   "at": [
+    89,
+    261
+   ],
+   "atExact": [
+    89,
+    261
+   ],
+   "state": null,
+   "quick": true,
+   "t": 119356,
+   "te": 119356
+  },
+  {
+   "step": 35,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 119356,
+   "state": null,
+   "quick": true,
+   "t": 121866,
+   "te": 121866
+  },
+  {
+   "step": 36,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c188/js/tl1.js"
+   },
+   "ok": true,
+   "ti": 121866,
    "js": {
     "tl": [
      [
-      1.2,
+      9.9,
       0,
       [
        -0.5774,
@@ -3381,553 +4969,828 @@
       1
      ],
      [
-      16.7,
+      25.5,
       0
      ],
      [
-      33.5,
+      42.1,
       0
      ],
      [
-      49.7,
+      59.4,
       0
      ],
      [
-      66.8,
+      76,
       0
      ],
      [
-      86.2,
+      92.3,
       0
      ],
      [
-      104.7,
+      109.1,
       0
      ],
      [
-      116.7,
+      126,
       0
      ],
      [
-      133.6,
+      142.9,
       0
      ],
      [
-      151,
+      159.2,
       0
      ],
      [
-      167.1,
+      176.2,
       0
      ],
      [
-      183.3,
+      193.1,
       0
      ],
      [
-      200.6,
+      208.9,
       0
      ],
      [
-      216.7,
+      225.4,
       0
      ],
      [
-      233.3,
+      242.4,
       0
      ],
      [
-      251.5,
+      258.8,
       0
      ],
      [
-      267,
+      275.8,
       0
      ],
      [
-      360.4,
+      292.5,
       0
      ],
      [
-      439.1,
+      309.1,
+      0
+     ],
+     [
+      326.3,
+      0
+     ],
+     [
+      343.1,
+      0
+     ],
+     [
+      359.2,
+      0
+     ],
+     [
+      375.9,
+      0
+     ],
+     [
+      392.8,
+      0
+     ],
+     [
+      409.6,
+      0
+     ],
+     [
+      426.4,
+      0
+     ],
+     [
+      442.3,
+      0
+     ],
+     [
+      459.1,
+      0
+     ],
+     [
+      475.9,
+      0
+     ],
+     [
+      492.6,
+      0
+     ],
+     [
+      509.5,
+      0
+     ],
+     [
+      525.9,
+      0
+     ],
+     [
+      542.9,
+      0
+     ],
+     [
+      559.8,
+      0
+     ],
+     [
+      575.8,
+      0
+     ],
+     [
+      592.7,
+      0
+     ],
+     [
+      609.5,
+      0
+     ],
+     [
+      626.2,
+      0
+     ],
+     [
+      643.2,
+      0
+     ],
+     [
+      659.7,
+      0
+     ],
+     [
+      675.8,
+      0
+     ],
+     [
+      692.1,
+      0
+     ],
+     [
+      708.9,
+      0
+     ],
+     [
+      726.2,
+      0
+     ],
+     [
+      742.7,
+      0
+     ],
+     [
+      759.2,
+      0
+     ],
+     [
+      776.2,
+      0
+     ],
+     [
+      792.7,
+      0
+     ],
+     [
+      808.9,
+      0
+     ],
+     [
+      825.5,
+      0
+     ],
+     [
+      842.3,
+      0
+     ],
+     [
+      859.1,
+      0
+     ],
+     [
+      876.3,
+      0
+     ],
+     [
+      892.7,
+      0
+     ],
+     [
+      909.5,
+      0
+     ],
+     [
+      928.3,
+      0
+     ],
+     [
+      987.7,
+      0
+     ],
+     [
+      1034.3,
       81
      ],
      [
-      475.5,
+      1073.7,
       0
      ],
      [
-      676.9,
+      1146.9,
       0
      ],
      [
-      803.6,
+      1175.1,
       81
      ],
      [
-      819,
+      1192.9,
       0
      ],
      [
-      967.9,
+      1290.5,
       0
      ],
      [
-      976.5,
+      1296.5,
       0
      ],
      [
-      984,
+      1309,
       0
      ],
      [
-      1020.2,
+      1326.2,
       0
      ],
      [
-      1028.8,
+      1342.4,
       0
      ],
      [
-      1036.5,
+      1359.7,
       0
      ],
      [
-      1049.9,
+      1388.2,
       0
      ],
      [
-      1067,
+      1394,
       0
      ],
      [
-      1082.8,
+      1409.1,
       0
      ],
      [
-      1101.2,
+      1426.2,
       0
      ],
      [
-      1116.8,
+      1442.8,
       0
      ],
      [
-      1132.8,
+      1459.4,
       0
      ],
      [
-      1220.3,
+      1476.2,
+      0
+     ],
+     [
+      1492.5,
+      0
+     ],
+     [
+      1509.3,
+      0
+     ],
+     [
+      1525.4,
+      0
+     ],
+     [
+      1542.2,
+      0
+     ],
+     [
+      1559.3,
+      0
+     ],
+     [
+      1575.9,
+      0
+     ],
+     [
+      1623.3,
       67
      ],
      [
-      1252.5,
+      1643.6,
       0
      ],
      [
-      1260.4,
+      1648.6,
       0
      ],
      [
-      1268,
+      1659.4,
       0
      ],
      [
-      1283.4,
+      1675.8,
       0
      ],
      [
-      1300.2,
+      1692.5,
       0
      ],
      [
-      1316.8,
+      1708.8,
       0
      ],
      [
-      1333.2,
+      1725.7,
       0
      ],
      [
-      1349.4,
+      1742.8,
       0
      ],
      [
-      1366.1,
+      1758.5,
       0
      ],
      [
-      1383.4,
+      1775.7,
       0
      ],
      [
-      1399.6,
+      1792.6,
       0
      ],
      [
-      1416.6,
+      1809,
       0
      ],
      [
-      1436,
+      1825.7,
       0
      ],
      [
-      1450.1,
+      1842.5,
       0
      ],
      [
-      1466.7,
+      1859,
       0
      ],
      [
-      1483.1,
+      1875.5,
       0
      ],
      [
-      1499.7,
+      1892.5,
       0
      ],
      [
-      1517.8,
+      1908.6,
       0
      ],
      [
-      1533.2,
+      1925.5,
       0
      ],
      [
-      1550.8,
+      1942.8,
       0
      ],
      [
-      1566.3,
+      1959.1,
       0
      ],
      [
-      1582.8,
+      1975.4,
       0
      ],
      [
-      1599.9,
+      1992.4,
       0
      ],
      [
-      1616,
+      2009,
       0
      ],
      [
-      1632.7,
+      2025.3,
       0
      ],
      [
-      1649.6,
+      2042.2,
       0
      ],
      [
-      1666.5,
+      2059.5,
       0
      ],
      [
-      1682.6,
+      2076.2,
       0
      ],
      [
-      1700,
+      2092.8,
       0
      ],
      [
-      1716.5,
+      2108.9,
       0
      ],
      [
-      1733.1,
+      2125.9,
       0
      ],
      [
-      1749.4,
+      2142.3,
       0
      ],
      [
-      1766.1,
+      2159,
       0
      ],
      [
-      1782.8,
+      2175.3,
       0
      ],
      [
-      1799.6,
+      2194.6,
       0
      ],
      [
-      1816.9,
+      2208.8,
       0
      ],
      [
-      1833.4,
+      2225.5,
       0
      ],
      [
-      1849.4,
+      2251.8,
       0
      ],
      [
-      1867.6,
+      2259.3,
       0
      ],
      [
-      1883.6,
+      2275.9,
       0
      ],
      [
-      1899.6,
+      2292.1,
       0
      ],
      [
-      1917.2,
+      2309,
       0
      ],
      [
-      1932.7,
+      2326,
       0
      ],
      [
-      1949.9,
+      2342.1,
       0
      ],
      [
-      1967,
+      2359,
       0
      ],
      [
-      1983.2,
+      2375.7,
       0
      ],
      [
-      1999.6,
+      2392.5,
       0
      ],
      [
-      2018.3,
+      2409,
       0
      ],
      [
-      2035.7,
+      2425.5,
       0
      ],
      [
-      2050.4,
+      2442.3,
       0
      ],
      [
-      2066.9,
+      2458.8,
       0
      ],
      [
-      2085.3,
+      2476,
       0
      ],
      [
-      2100.8,
+      2492,
       0
      ],
      [
-      2116.6,
+      2508.7,
       0
      ],
      [
-      2133.5,
+      2525.9,
       0
      ],
      [
-      2150.3,
+      2542.1,
       0
      ],
      [
-      2166.4,
+      2559.1,
       0
      ],
      [
-      2183.5,
+      2575.5,
       0
      ],
      [
-      2200.8,
+      2592.5,
       0
      ],
      [
-      2217.2,
+      2609,
       0
      ],
      [
-      2233.7,
+      2626,
       0
      ],
      [
-      2250.9,
+      2642.1,
       0
      ],
      [
-      2267.5,
+      2659.5,
       0
      ],
      [
-      2284.4,
+      2675.4,
       0
      ],
      [
-      2300.3,
+      2692.4,
       0
      ],
      [
-      2317.5,
+      2709.9,
       0
      ],
      [
-      2334.7,
+      2725.5,
       0
      ],
      [
-      2350.3,
+      2742.6,
       0
      ],
      [
-      2367,
+      2759.1,
       0
      ],
      [
-      2383,
+      2776.1,
       0
      ],
      [
-      2401.1,
+      2792,
       0
      ],
      [
-      2416.7,
+      2809.4,
       0
      ],
      [
-      2434.7,
+      2825.4,
       0
      ],
      [
-      2449.8,
+      2842.6,
       0
      ],
      [
-      2466.5,
+      2859,
       0
      ],
      [
-      2485,
+      2875.9,
       0
      ],
      [
-      2500.1,
+      2892.8,
       0
      ],
      [
-      2518,
+      2909.1,
       0
      ],
      [
-      2535.5,
+      2925.5,
       0
      ],
      [
-      2559.7,
+      2942.7,
       0
      ],
      [
-      2580.7,
+      2958.8,
       0
      ],
      [
-      2602.4,
+      2975.4,
       0
      ],
      [
-      2619.6,
+      2992.9,
       0
      ],
      [
-      2635.1,
+      3009.1,
       0
      ],
      [
-      2650.1,
+      3025.4,
       0
      ],
      [
-      2685.5,
+      3042.5,
       0
      ],
      [
-      2697.8,
+      3058.8,
       0
      ],
      [
-      2708.1,
+      3076.1,
       0
      ],
      [
-      2716.8,
+      3092.7,
       0
      ],
      [
-      2733.1,
+      3108.7,
       0
      ],
      [
-      2750.2,
+      3126.1,
       0
      ],
      [
-      2767,
+      3142.7,
       0
      ],
      [
-      2784.2,
+      3159.2,
       0
      ],
      [
-      2800.4,
+      3176,
       0
      ],
      [
-      2817.8,
+      3193,
       0
      ],
      [
-      2833.1,
+      3209.6,
       0
      ],
      [
-      2851.3,
+      3225.8,
+      0
+     ],
+     [
+      3242.4,
+      0
+     ],
+     [
+      3259.2,
+      0
+     ],
+     [
+      3275.6,
+      0
+     ],
+     [
+      3292.6,
+      0
+     ],
+     [
+      3309,
+      0
+     ],
+     [
+      3325.9,
+      0
+     ],
+     [
+      3342.2,
+      0
+     ],
+     [
+      3359.3,
+      0
+     ],
+     [
+      3375.7,
+      0
+     ],
+     [
+      3392.7,
+      0
+     ],
+     [
+      3409.1,
+      0
+     ],
+     [
+      3425.5,
+      0
+     ],
+     [
+      3442.7,
+      0
+     ],
+     [
+      3460.6,
+      0
+     ],
+     [
+      3476,
+      0
+     ],
+     [
+      3492.7,
+      0
+     ],
+     [
+      3509.1,
+      0
+     ],
+     [
+      3525.9,
+      0
+     ],
+     [
+      3542.8,
       0
      ]
     ],
     "ev": [
      [
       "pointermove",
-      257.5,
+      625.2,
       "89,261"
      ],
      [
       "pointermove",
-      277.5,
+      632.2,
+      "89,261"
+     ],
+     [
+      "pointermove",
+      649.8,
+      "89,261"
+     ],
+     [
+      "pointermove",
+      916.8,
+      "89,261"
+     ],
+     [
+      "pointermove",
+      930.8,
       "89,261"
      ],
      [
       "pointerdown",
-      277.6,
+      930.9,
       "89,261"
      ],
      [
       "pointerup",
-      278.2,
+      931.6,
       "89,261"
      ]
     ]
@@ -4091,19 +5954,19 @@
     },
     "measure": null
    },
-   "t": 128359,
-   "te": 128359,
-   "shot": "ev1214-timing-section-on-off-s19.png"
+   "t": 123722,
+   "te": 123722,
+   "shot": "ev1214-timing-section-on-off-s36.png"
   },
   {
-   "step": 20,
+   "step": 37,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 400
    },
    "ok": true,
-   "ti": 128760,
+   "ti": 123982,
    "state": {
     "focus": {
      "kind": "none"
@@ -4263,11 +6126,11 @@
     },
     "measure": null
    },
-   "t": 131296,
-   "te": 131296
+   "t": 126217,
+   "te": 126217
   },
   {
-   "step": 21,
+   "step": 38,
    "do": {
     "do": "click",
     "on": {
@@ -4275,10 +6138,10 @@
     }
    },
    "ok": true,
-   "ti": 131296,
-   "tmove": 131394,
+   "ti": 126217,
+   "tmove": 126260,
    "moves": 2,
-   "tdown": 134195,
+   "tdown": 127696,
    "at": [
     574,
     193
@@ -4362,19 +6225,19 @@
     },
     "measure": null
    },
-   "t": 136611,
-   "te": 136611,
-   "shot": "ev1214-timing-section-on-off-s21.png"
+   "t": 129683,
+   "te": 129683,
+   "shot": "ev1214-timing-section-on-off-s38.png"
   },
   {
-   "step": 22,
+   "step": 39,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 1200
    },
    "ok": true,
-   "ti": 137028,
+   "ti": 129951,
    "state": {
     "focus": {
      "kind": "none"
@@ -4450,17 +6313,17 @@
     },
     "measure": null
    },
-   "t": 140253,
-   "te": 140253
+   "t": 132986,
+   "te": 132986
   },
   {
-   "step": 23,
+   "step": 40,
    "do": {
     "do": "shot",
     "name": "on1"
    },
    "ok": true,
-   "ti": 140254,
+   "ti": 132986,
    "shot": "/root/live2-scratch/l24/ev/shots/ev1214-timing-section-on-off-on1.png",
    "state": {
     "focus": {
@@ -4537,24 +6400,571 @@
     },
     "measure": null
    },
-   "t": 142504,
-   "te": 142504
+   "t": 135036,
+   "te": 135036
   },
   {
-   "step": 24,
+   "step": 41,
    "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/c169/js/sec-off.js"
+    "do": "click",
+    "on": {
+     "px": [
+      1894,
+      231
+     ]
+    }
    },
    "ok": true,
-   "ti": 142504,
-   "tmove": 142518,
-   "moves": 4,
-   "tdown": 145142,
+   "ti": 135036,
+   "tmove": 135071,
+   "moves": 2,
+   "tdown": 137910,
+   "tup": 138009,
+   "at": [
+    1894,
+    231
+   ],
+   "atExact": [
+    1894,
+    231
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "camera-menu",
+     "rows": [
+      "Isometric",
+      "Dimetric",
+      "Trimetric",
+      "Graphics preferences…",
+      "Named views…",
+      "Previous view",
+      "Zoom to fit",
+      "Zoom to window",
+      "Perspective view",
+      "Orient normal to sketch on edit",
+      "Shaded with edges",
+      "Hidden edges removed",
+      "Tangent edges visible",
+      "View in high quality",
+      "Highlight boundary edges",
+      "Edit section view…",
+      "Turn off section view"
+     ],
+     "checked": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+     ],
+     "disabled": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "highlighted": null
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 139956,
+   "te": 139956,
+   "shot": "ev1214-timing-section-on-off-s41.png"
+  },
+  {
+   "step": 42,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200
+   },
+   "ok": true,
+   "ti": 140200,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "camera-menu",
+     "rows": [
+      "Isometric",
+      "Dimetric",
+      "Trimetric",
+      "Graphics preferences…",
+      "Named views…",
+      "Previous view",
+      "Zoom to fit",
+      "Zoom to window",
+      "Perspective view",
+      "Orient normal to sketch on edit",
+      "Shaded with edges",
+      "Hidden edges removed",
+      "Tangent edges visible",
+      "View in high quality",
+      "Highlight boundary edges",
+      "Edit section view…",
+      "Turn off section view"
+     ],
+     "checked": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+     ],
+     "disabled": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "highlighted": null
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 143281,
+   "te": 143281
+  },
+  {
+   "step": 43,
+   "do": {
+    "do": "hover",
+    "on": {
+     "px": [
+      1793,
+      618
+     ]
+    },
+    "ms": 300
+   },
+   "ok": true,
+   "ti": 143281,
+   "tmove": 143316,
+   "moves": 1,
+   "at": [
+    1793,
+    618
+   ],
+   "atExact": [
+    1793,
+    618
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "camera-menu",
+     "rows": [
+      "Isometric",
+      "Dimetric",
+      "Trimetric",
+      "Graphics preferences…",
+      "Named views…",
+      "Previous view",
+      "Zoom to fit",
+      "Zoom to window",
+      "Perspective view",
+      "Orient normal to sketch on edit",
+      "Shaded with edges",
+      "Hidden edges removed",
+      "Tangent edges visible",
+      "View in high quality",
+      "Highlight boundary edges",
+      "Edit section view…",
+      "Turn off section view"
+     ],
+     "checked": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+     ],
+     "disabled": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "highlighted": 16
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 146232,
+   "te": 146232,
+   "shot": "ev1214-timing-section-on-off-s43.png"
+  },
+  {
+   "step": 44,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c188/js/tl0.js",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 146479,
+   "js": true,
+   "state": null,
+   "quick": true,
+   "t": 146488,
+   "te": 146488
+  },
+  {
+   "step": 45,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 250,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 146488,
+   "state": null,
+   "quick": true,
+   "t": 146747,
+   "te": 146747
+  },
+  {
+   "step": 46,
+   "do": {
+    "do": "click",
+    "on": {
+     "px": [
+      1793,
+      618
+     ]
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 146748,
+   "tmove": 146815,
+   "moves": 2,
+   "tdown": 147393,
+   "tup": 147490,
+   "at": [
+    1793,
+    618
+   ],
+   "atExact": [
+    1793,
+    618
+   ],
+   "state": null,
+   "quick": true,
+   "t": 147592,
+   "te": 147592
+  },
+  {
+   "step": 47,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 147592,
+   "state": null,
+   "quick": true,
+   "t": 150099,
+   "te": 150099
+  },
+  {
+   "step": 48,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c188/js/tl1.js"
+   },
+   "ok": true,
+   "ti": 150099,
    "js": {
     "tl": [
      [
-      1.6,
+      5.4,
       0,
       [
        -0.5774,
@@ -4570,644 +6980,896 @@
       0
      ],
      [
-      10.7,
+      22.8,
       0
      ],
      [
-      28.3,
+      39.1,
       0
      ],
      [
-      44.9,
+      55.2,
       0
      ],
      [
-      61.5,
+      72.6,
       0
      ],
      [
-      77.8,
+      88.5,
       0
      ],
      [
-      94.6,
+      105.6,
       0
      ],
      [
-      111.4,
+      122.2,
       0
      ],
      [
-      128.2,
+      140,
       0
      ],
      [
-      144.3,
+      157,
       0
      ],
      [
-      161.6,
+      172.5,
       0
      ],
      [
-      178.2,
+      189.7,
       0
      ],
      [
-      194.8,
+      206.3,
       0
      ],
      [
-      211.6,
+      222.2,
       0
      ],
      [
-      228,
+      240.8,
       0
      ],
      [
-      247.2,
+      255.3,
       0
      ],
      [
-      263.5,
+      274.7,
       0
      ],
      [
-      326.6,
+      290.7,
       0
      ],
      [
-      388.1,
+      306.7,
+      0
+     ],
+     [
+      322.3,
+      0
+     ],
+     [
+      339,
+      0
+     ],
+     [
+      355.9,
+      0
+     ],
+     [
+      372.7,
+      0
+     ],
+     [
+      389.3,
+      0
+     ],
+     [
+      406,
+      0
+     ],
+     [
+      422.3,
+      0
+     ],
+     [
+      438.8,
+      0
+     ],
+     [
+      455.5,
+      0
+     ],
+     [
+      472.2,
+      0
+     ],
+     [
+      488.9,
+      0
+     ],
+     [
+      505.7,
+      0
+     ],
+     [
+      522.4,
+      0
+     ],
+     [
+      539.4,
+      0
+     ],
+     [
+      555.6,
+      0
+     ],
+     [
+      572.3,
+      0
+     ],
+     [
+      589,
+      0
+     ],
+     [
+      605.6,
+      0
+     ],
+     [
+      622.3,
+      0
+     ],
+     [
+      639.8,
+      0
+     ],
+     [
+      655.8,
+      0
+     ],
+     [
+      672.7,
+      0
+     ],
+     [
+      689.9,
+      0
+     ],
+     [
+      705.8,
+      0
+     ],
+     [
+      722.5,
+      0
+     ],
+     [
+      739.3,
+      0
+     ],
+     [
+      755.8,
+      0
+     ],
+     [
+      772.2,
+      0
+     ],
+     [
+      788.8,
+      0
+     ],
+     [
+      805.7,
+      0
+     ],
+     [
+      822.5,
+      0
+     ],
+     [
+      838.5,
+      0
+     ],
+     [
+      855.7,
+      0
+     ],
+     [
+      872,
+      0
+     ],
+     [
+      889.2,
+      0
+     ],
+     [
+      905.2,
+      0
+     ],
+     [
+      922.4,
+      0
+     ],
+     [
+      938.5,
+      0
+     ],
+     [
+      955.6,
+      0
+     ],
+     [
+      972.2,
+      0
+     ],
+     [
+      989,
+      0
+     ],
+     [
+      1005.8,
+      0
+     ],
+     [
+      1053.2,
+      0
+     ],
+     [
+      1107,
       53
      ],
      [
-      396.5,
+      1122,
       0
      ],
      [
-      605.8,
+      1247.9,
       0
      ],
      [
-      614.1,
+      1255,
       0
      ],
      [
-      628,
+      1272.1,
       0
      ],
      [
-      644.9,
+      1288.6,
       0
      ],
      [
-      661.5,
+      1305.2,
       0
      ],
      [
-      678.3,
+      1322,
       0
      ],
      [
-      694.3,
+      1338.9,
       0
      ],
      [
-      711.3,
+      1355.7,
       0
      ],
      [
-      727.7,
+      1372.2,
       0
      ],
      [
-      745,
+      1388.8,
       0
      ],
      [
-      761.3,
+      1405.6,
       0
      ],
      [
-      779.6,
+      1422.5,
       0
      ],
      [
-      795.9,
+      1439.5,
       0
      ],
      [
-      812.1,
+      1455.8,
       0
      ],
      [
-      828.1,
+      1472.7,
       0
      ],
      [
-      844.2,
+      1489.7,
       0
      ],
      [
-      861.5,
+      1505.4,
       0
      ],
      [
-      878,
+      1522.6,
       0
      ],
      [
-      895.1,
+      1539.1,
       0
      ],
      [
-      911.7,
+      1556,
       0
      ],
      [
-      927.9,
+      1572.6,
       0
      ],
      [
-      944.5,
+      1589.2,
       0
      ],
      [
-      961.5,
+      1605.8,
       0
      ],
      [
-      978.1,
+      1622.3,
       0
      ],
      [
-      994.8,
+      1638.9,
       0
      ],
      [
-      1011.7,
+      1655.4,
       0
      ],
      [
-      1028.3,
+      1672.1,
       0
      ],
      [
-      1045.2,
+      1688.7,
       0
      ],
      [
-      1061.3,
+      1705.4,
       0
      ],
      [
-      1077.8,
+      1721.9,
       0
      ],
      [
-      1094.6,
+      1739,
       0
      ],
      [
-      1110.8,
+      1755.5,
       0
      ],
      [
-      1128,
+      1771.9,
       0
      ],
      [
-      1145.1,
+      1789,
       0
      ],
      [
-      1163.2,
+      1805.5,
       0
      ],
      [
-      1178.5,
+      1821.9,
       0
      ],
      [
-      1195.2,
+      1838.6,
       0
      ],
      [
-      1211.8,
+      1855.4,
       0
      ],
      [
-      1227.9,
+      1872.3,
       0
      ],
      [
-      1249.9,
+      1888.5,
       0
      ],
      [
-      1260.4,
+      1905.9,
       0
      ],
      [
-      1278.2,
+      1922.6,
       0
      ],
      [
-      1295.2,
+      1938.6,
       0
      ],
      [
-      1311.8,
+      1955.5,
       0
      ],
      [
-      1328.1,
+      1972.7,
       0
      ],
      [
-      1346.8,
+      1989.4,
       0
      ],
      [
-      1361.4,
+      2005.4,
       0
      ],
      [
-      1378.5,
+      2021.9,
       0
      ],
      [
-      1395.2,
+      2038.6,
       0
      ],
      [
-      1411.6,
+      2055.4,
       0
      ],
      [
-      1428.1,
+      2072.2,
       0
      ],
      [
-      1444.5,
+      2088.9,
       0
      ],
      [
-      1461.6,
+      2105.2,
       0
      ],
      [
-      1480.9,
+      2121.9,
       0
      ],
      [
-      1494.6,
+      2139,
       0
      ],
      [
-      1511.4,
+      2155.9,
       0
      ],
      [
-      1527.9,
+      2172.2,
       0
      ],
      [
-      1544.4,
+      2188.9,
       0
      ],
      [
-      1562.3,
+      2205.4,
       0
      ],
      [
-      1577.9,
+      2221.9,
       0
      ],
      [
-      1594.6,
+      2239.2,
       0
      ],
      [
-      1611.3,
+      2255,
       0
      ],
      [
-      1628.7,
+      2272.1,
       0
      ],
      [
-      1644.5,
+      2289.5,
       0
      ],
      [
-      1661,
+      2305.7,
       0
      ],
      [
-      1678.4,
+      2322.4,
       0
      ],
      [
-      1695.4,
+      2339.2,
       0
      ],
      [
-      1711.5,
+      2355.7,
       0
      ],
      [
-      1727.7,
+      2371.9,
       0
      ],
      [
-      1744.3,
+      2388.4,
       0
      ],
      [
-      1761.5,
+      2405.1,
       0
      ],
      [
-      1779.6,
+      2422.2,
       0
      ],
      [
-      1796.2,
+      2439,
       0
      ],
      [
-      1811.7,
+      2455.8,
       0
      ],
      [
-      1828.2,
+      2472.1,
       0
      ],
      [
-      1845.2,
+      2488.2,
       0
      ],
      [
-      1861.4,
+      2506.6,
       0
      ],
      [
-      1878.3,
+      2522.3,
       0
      ],
      [
-      1894.7,
+      2538.5,
       0
      ],
      [
-      1911.8,
+      2555.2,
       0
      ],
      [
-      1927.7,
+      2573.3,
       0
      ],
      [
-      1944.5,
+      2588.9,
       0
      ],
      [
-      1961.5,
+      2605.9,
       0
      ],
      [
-      1978.1,
+      2622.9,
       0
      ],
      [
-      1994.5,
+      2641.6,
       0
      ],
      [
-      2011.5,
+      2656.8,
       0
      ],
      [
-      2028.7,
+      2672.6,
       0
      ],
      [
-      2046.4,
+      2689.8,
       0
      ],
      [
-      2069.5,
+      2705.3,
       0
      ],
      [
-      2077.6,
+      2722.3,
       0
      ],
      [
-      2094.7,
+      2739.1,
       0
      ],
      [
-      2111.1,
+      2755.9,
       0
      ],
      [
-      2127.8,
+      2772,
       0
      ],
      [
-      2144.5,
+      2789,
       0
      ],
      [
-      2160.8,
+      2805.7,
       0
      ],
      [
-      2178.3,
+      2822,
       0
      ],
      [
-      2194.8,
+      2838.8,
       0
      ],
      [
-      2212.4,
+      2855.2,
       0
      ],
      [
-      2227.9,
+      2872.2,
       0
      ],
      [
-      2244.8,
+      2888.6,
       0
      ],
      [
-      2261,
+      2905.6,
       0
      ],
      [
-      2277.5,
+      2922.3,
       0
      ],
      [
-      2294.8,
+      2938.9,
       0
      ],
      [
-      2311.4,
+      2955.5,
       0
      ],
      [
-      2327.8,
+      2972.5,
       0
      ],
      [
-      2344.8,
+      2988.8,
       0
      ],
      [
-      2361.1,
+      3005.6,
       0
      ],
      [
-      2378.3,
+      3021.7,
       0
      ],
      [
-      2394.4,
+      3038.3,
       0
      ],
      [
-      2410.9,
+      3055.8,
       0
      ],
      [
-      2428.2,
+      3072.3,
       0
      ],
      [
-      2444.3,
+      3089.3,
       0
      ],
      [
-      2460.8,
+      3105.8,
       0
      ],
      [
-      2478.4,
+      3122.5,
       0
      ],
      [
-      2495,
+      3138.9,
       0
      ],
      [
-      2511.4,
+      3155.2,
       0
      ],
      [
-      2527.5,
+      3172,
       0
      ],
      [
-      2544.6,
+      3188.7,
       0
      ],
      [
-      2561.2,
+      3205.4,
       0
      ],
      [
-      2578,
+      3222.3,
       0
      ],
      [
-      2594.4,
+      3238.8,
       0
      ],
      [
-      2613.4,
+      3255.4,
       0
      ],
      [
-      2627.7,
+      3272.1,
       0
      ],
      [
-      2644.4,
+      3288.5,
       0
      ],
      [
-      2661.5,
+      3305.5,
       0
      ],
      [
-      2678,
+      3322.3,
       0
      ],
      [
-      2694.4,
+      3339.2,
       0
      ],
      [
-      2711.3,
+      3355.5,
       0
      ],
      [
-      2728.2,
+      3372.5,
       0
      ],
      [
-      2746.2,
+      3389,
       0
      ],
      [
-      2761.2,
+      3405.2,
       0
      ],
      [
-      2778,
+      3422.1,
       0
      ],
      [
-      2794.6,
+      3438.7,
       0
      ],
      [
-      2812.4,
+      3455.8,
+      0
+     ],
+     [
+      3472.2,
+      0
+     ],
+     [
+      3488.4,
+      0
+     ],
+     [
+      3505.3,
+      0
+     ],
+     [
+      3522.7,
+      0
+     ],
+     [
+      3538.7,
+      0
+     ],
+     [
+      3555.7,
+      0
+     ],
+     [
+      3573.1,
+      0
+     ],
+     [
+      3588.4,
+      0
+     ],
+     [
+      3605.5,
       0
      ]
     ],
     "ev": [
      [
       "pointermove",
-      257.4,
+      335.7,
       "1793,618"
      ],
      [
       "pointermove",
-      268.2,
+      346.1,
+      "1793,618"
+     ],
+     [
+      "pointermove",
+      363.4,
+      "1793,618"
+     ],
+     [
+      "pointermove",
+      630.8,
+      "1793,618"
+     ],
+     [
+      "pointermove",
+      646.7,
+      "1793,618"
+     ],
+     [
+      "pointermove",
+      662.4,
+      "1793,618"
+     ],
+     [
+      "pointermove",
+      681.7,
+      "1793,618"
+     ],
+     [
+      "pointermove",
+      696.8,
+      "1793,618"
+     ],
+     [
+      "pointermove",
+      712.7,
+      "1793,618"
+     ],
+     [
+      "pointermove",
+      729.2,
+      "1793,618"
+     ],
+     [
+      "pointermove",
+      744.7,
       "1793,618"
      ],
      [
       "pointerdown",
-      268.6,
+      913.2,
       "1793,618"
      ],
      [
       "pointerup",
-      268.9,
+      1010.9,
       "1793,618"
      ]
-    ],
-    "item": [
-     "Turn off section view",
-     1793,
-     618
     ]
    },
    "state": {
@@ -5285,19 +7947,19 @@
     },
     "measure": null
    },
-   "t": 152646,
-   "te": 152646,
-   "shot": "ev1214-timing-section-on-off-s24.png"
+   "t": 151942,
+   "te": 151942,
+   "shot": "ev1214-timing-section-on-off-s48.png"
   },
   {
-   "step": 25,
+   "step": 49,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 800
    },
    "ok": true,
-   "ti": 152945,
+   "ti": 152192,
    "state": {
     "focus": {
      "kind": "none"
@@ -5373,17 +8035,17 @@
     },
     "measure": null
    },
-   "t": 155669,
-   "te": 155669
+   "t": 154874,
+   "te": 154874
   },
   {
-   "step": 26,
+   "step": 50,
    "do": {
     "do": "shot",
     "name": "off1"
    },
    "ok": true,
-   "ti": 155669,
+   "ti": 154874,
    "shot": "/root/live2-scratch/l24/ev/shots/ev1214-timing-section-on-off-off1.png",
    "state": {
     "focus": {
@@ -5460,11 +8122,11 @@
     },
     "measure": null
    },
-   "t": 157821,
-   "te": 157821
+   "t": 156934,
+   "te": 156934
   },
   {
-   "step": 27,
+   "step": 51,
    "do": {
     "do": "click",
     "on": {
@@ -5472,10 +8134,10 @@
     }
    },
    "ok": true,
-   "ti": 157821,
+   "ti": 156934,
    "via": "view-cube menu",
-   "tdown": 157906,
-   "tmove": 157906,
+   "tdown": 157003,
+   "tmove": 157003,
    "moves": 3,
    "at": [
     1793,
@@ -5646,19 +8308,19 @@
     },
     "measure": null
    },
-   "t": 163579,
-   "te": 163579,
-   "shot": "ev1214-timing-section-on-off-s27.png"
+   "t": 162248,
+   "te": 162248,
+   "shot": "ev1214-timing-section-on-off-s51.png"
   },
   {
-   "step": 28,
+   "step": 52,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 1200
    },
    "ok": true,
-   "ti": 164015,
+   "ti": 162495,
    "state": {
     "focus": {
      "kind": "field",
@@ -5820,24 +8482,279 @@
     },
     "measure": null
    },
-   "t": 167330,
-   "te": 167330
+   "t": 165549,
+   "te": 165549
   },
   {
-   "step": 29,
+   "step": 53,
    "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/c169/js/sec-on.js"
+    "do": "hover",
+    "on": {
+     "feature": "Right"
+    },
+    "ms": 300
    },
    "ok": true,
-   "ti": 167330,
-   "tmove": 167709,
+   "ti": 165549,
+   "tmove": 165885,
+   "moves": 1,
+   "at": [
+    89,
+    261
+   ],
+   "atExact": [
+    89,
+    261
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Section planes"
+    },
+    "dialog": {
+     "title": "Section view",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Standard",
+       "selected": true
+      },
+      {
+       "label": "Intersection",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Section planes",
+       "kind": "query",
+       "items": [
+        "Section plane 1 (Right)",
+        "Section plane 2 (Right)"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
+       "state": "ok"
+      },
+      {
+       "label": "Items to exclude",
+       "kind": "query",
+       "items": [],
+       "active": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Section view",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Standard",
+        "selected": true
+       },
+       {
+        "label": "Intersection",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Section planes",
+        "kind": "query",
+        "items": [
+         "Section plane 1 (Right)",
+         "Section plane 2 (Right)"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
+        "state": "ok"
+       },
+       {
+        "label": "Items to exclude",
+        "kind": "query",
+        "items": [],
+        "active": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": "Right",
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 171693,
+   "te": 171693,
+   "shot": "ev1214-timing-section-on-off-s53.png"
+  },
+  {
+   "step": 54,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c188/js/tl0.js",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 171977,
+   "js": true,
+   "state": null,
+   "quick": true,
+   "t": 171999,
+   "te": 171999
+  },
+  {
+   "step": 55,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 250,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 172000,
+   "state": null,
+   "quick": true,
+   "t": 172263,
+   "te": 172263
+  },
+  {
+   "step": 56,
+   "do": {
+    "do": "click",
+    "on": {
+     "feature": "Right"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 172263,
+   "tmove": 172764,
    "moves": 2,
-   "tdown": 173752,
+   "tdown": 173061,
+   "at": [
+    89,
+    261
+   ],
+   "atExact": [
+    89,
+    261
+   ],
+   "state": null,
+   "quick": true,
+   "t": 173227,
+   "te": 173227
+  },
+  {
+   "step": 57,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 173227,
+   "state": null,
+   "quick": true,
+   "t": 175735,
+   "te": 175735
+  },
+  {
+   "step": 58,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c188/js/tl1.js"
+   },
+   "ok": true,
+   "ti": 175735,
    "js": {
     "tl": [
      [
-      3.3,
+      3.9,
       0,
       [
        -0.5774,
@@ -5853,27 +8770,27 @@
       1
      ],
      [
-      20.3,
+      32.1,
       0
      ],
      [
-      36.4,
+      40.4,
       0
      ],
      [
-      53.3,
+      55,
       0
      ],
      [
-      70.1,
+      73.3,
       0
      ],
      [
-      87.1,
+      86.7,
       0
      ],
      [
-      103.6,
+      104.2,
       0
      ],
      [
@@ -5881,23 +8798,23 @@
       0
      ],
      [
-      137.6,
+      136.9,
       0
      ],
      [
-      154,
+      154.1,
       0
      ],
      [
-      171,
+      170.5,
       0
      ],
      [
-      187.6,
+      187.5,
       0
      ],
      [
-      205.5,
+      204.5,
       0
      ],
      [
@@ -5905,323 +8822,383 @@
       0
      ],
      [
-      237.8,
+      237.5,
       0
      ],
      [
-      254.6,
+      253.5,
       0
      ],
      [
-      272.1,
+      270.3,
       0
      ],
      [
-      354.4,
+      286.9,
       0
      ],
      [
-      414,
+      303.3,
+      0
+     ],
+     [
+      320.5,
+      0
+     ],
+     [
+      336.8,
+      0
+     ],
+     [
+      353.6,
+      0
+     ],
+     [
+      370.5,
+      0
+     ],
+     [
+      386.9,
+      0
+     ],
+     [
+      403.6,
+      0
+     ],
+     [
+      420.5,
+      0
+     ],
+     [
+      437.1,
+      0
+     ],
+     [
+      456.1,
+      0
+     ],
+     [
+      472,
+      0
+     ],
+     [
+      487.2,
+      0
+     ],
+     [
+      504.2,
+      0
+     ],
+     [
+      520.2,
+      0
+     ],
+     [
+      536.9,
+      0
+     ],
+     [
+      554.3,
+      0
+     ],
+     [
+      570.6,
+      0
+     ],
+     [
+      743.8,
+      0
+     ],
+     [
+      757.9,
+      0
+     ],
+     [
+      773.8,
+      0
+     ],
+     [
+      792.5,
+      0
+     ],
+     [
+      804.9,
+      0
+     ],
+     [
+      822.9,
+      0
+     ],
+     [
+      841.4,
+      0
+     ],
+     [
+      858.7,
+      0
+     ],
+     [
+      875.3,
+      0
+     ],
+     [
+      887.1,
+      0
+     ],
+     [
+      903.9,
+      0
+     ],
+     [
+      920.1,
+      0
+     ],
+     [
+      936.7,
+      0
+     ],
+     [
+      953.8,
+      0
+     ],
+     [
+      971,
+      0
+     ],
+     [
+      987.3,
+      0
+     ],
+     [
+      1003.5,
+      0
+     ],
+     [
+      1020.4,
+      0
+     ],
+     [
+      1037.6,
+      0
+     ],
+     [
+      1054.5,
+      0
+     ],
+     [
+      1070.5,
+      0
+     ],
+     [
+      1088.3,
+      0
+     ],
+     [
+      1163.5,
+      0
+     ],
+     [
+      1239.4,
       91
      ],
      [
-      446.6,
+      1279.6,
       0
      ],
      [
-      634.7,
+      1384.9,
       0
      ],
      [
-      675.4,
+      1420.5,
       91
      ],
      [
-      689.8,
+      1437.3,
       0
      ],
      [
-      704.8,
+      1578.5,
       0
      ],
      [
-      1191.1,
+      1586.8,
+      0
+     ],
+     [
+      1604,
+      0
+     ],
+     [
+      1620.1,
+      0
+     ],
+     [
+      1651.7,
+      0
+     ],
+     [
+      1659.7,
+      0
+     ],
+     [
+      1670.8,
+      0
+     ],
+     [
+      1687.2,
+      0
+     ],
+     [
+      1703.9,
+      0
+     ],
+     [
+      1720.2,
+      0
+     ],
+     [
+      1736.8,
+      0
+     ],
+     [
+      1754,
+      0
+     ],
+     [
+      1770.5,
+      0
+     ],
+     [
+      1787.2,
+      0
+     ],
+     [
+      1803.8,
+      0
+     ],
+     [
+      1862.5,
       68
      ],
      [
-      1234.8,
+      1894.4,
       0
      ],
      [
-      1244,
+      1901.3,
       0
      ],
      [
-      1253.3,
+      1908,
       0
      ],
      [
-      1270.9,
+      1920,
       0
      ],
      [
-      1287.2,
+      1937,
       0
      ],
      [
-      1303.6,
+      1954.2,
       0
      ],
      [
-      1320.6,
+      1970.3,
       0
      ],
      [
-      1337.4,
+      1987.2,
       0
      ],
      [
-      1354.5,
+      2004,
       0
      ],
      [
-      1370,
+      2020.3,
       0
      ],
      [
-      1392.1,
+      2037.5,
       0
      ],
      [
-      1404.1,
+      2054.1,
       0
      ],
      [
-      1421.6,
+      2070.5,
       0
      ],
      [
-      1436.9,
+      2087,
       0
      ],
      [
-      1453.9,
+      2104,
       0
      ],
      [
-      1469.9,
+      2120.3,
       0
      ],
      [
-      1487.1,
+      2137.1,
       0
      ],
      [
-      1504.3,
+      2154,
       0
      ],
      [
-      1521.4,
+      2170.8,
       0
      ],
      [
-      1537.7,
+      2187.1,
       0
      ],
      [
-      1554.3,
+      2204.1,
       0
      ],
      [
-      1570.4,
+      2220.7,
       0
      ],
      [
-      1588.2,
+      2237,
       0
      ],
      [
-      1603.8,
+      2254,
       0
      ],
      [
-      1620.6,
+      2270.5,
       0
      ],
      [
-      1638.4,
+      2287.2,
       0
      ],
      [
-      1653.8,
+      2304.2,
       0
      ],
      [
-      1670.6,
+      2320,
       0
      ],
      [
-      1687,
+      2337.5,
       0
      ],
      [
-      1703.5,
-      0
-     ],
-     [
-      1721.2,
-      0
-     ],
-     [
-      1739.9,
-      0
-     ],
-     [
-      1754.1,
-      0
-     ],
-     [
-      1771.5,
-      0
-     ],
-     [
-      1788,
-      0
-     ],
-     [
-      1806,
-      0
-     ],
-     [
-      1820.3,
-      0
-     ],
-     [
-      1836.7,
-      0
-     ],
-     [
-      1853.7,
-      0
-     ],
-     [
-      1870.7,
-      0
-     ],
-     [
-      1888.1,
-      0
-     ],
-     [
-      1903.7,
-      0
-     ],
-     [
-      1921.2,
-      0
-     ],
-     [
-      1949.6,
-      0
-     ],
-     [
-      1968.8,
-      0
-     ],
-     [
-      1983.6,
-      0
-     ],
-     [
-      1993.9,
-      0
-     ],
-     [
-      2004.5,
-      0
-     ],
-     [
-      2019.5,
-      0
-     ],
-     [
-      2038.3,
-      0
-     ],
-     [
-      2054.7,
-      0
-     ],
-     [
-      2070.3,
-      0
-     ],
-     [
-      2086.8,
-      0
-     ],
-     [
-      2105.2,
-      0
-     ],
-     [
-      2120.4,
-      0
-     ],
-     [
-      2136.6,
-      0
-     ],
-     [
-      2154.1,
-      0
-     ],
-     [
-      2170.9,
-      0
-     ],
-     [
-      2189.3,
-      0
-     ],
-     [
-      2203.6,
-      0
-     ],
-     [
-      2222.7,
-      0
-     ],
-     [
-      2240.7,
-      0
-     ],
-     [
-      2259.9,
-      0
-     ],
-     [
-      2270.3,
-      0
-     ],
-     [
-      2287.4,
-      0
-     ],
-     [
-      2303.7,
-      0
-     ],
-     [
-      2320.3,
-      0
-     ],
-     [
-      2337.3,
-      0
-     ],
-     [
-      2353.7,
+      2353.9,
       0
      ],
      [
@@ -6229,23 +9206,23 @@
       0
      ],
      [
-      2387.8,
+      2387.4,
       0
      ],
      [
-      2404.2,
+      2403.8,
       0
      ],
      [
-      2420.2,
+      2420.7,
       0
      ],
      [
-      2438.5,
+      2437.2,
       0
      ],
      [
-      2454.7,
+      2453.9,
       0
      ],
      [
@@ -6253,51 +9230,51 @@
       0
      ],
      [
-      2486.9,
+      2487.1,
       0
      ],
      [
-      2504.1,
+      2503.6,
       0
      ],
      [
-      2521.4,
+      2520.3,
       0
      ],
      [
-      2536.9,
+      2536.7,
       0
      ],
      [
-      2554.1,
+      2554,
       0
      ],
      [
-      2572.4,
+      2570.3,
       0
      ],
      [
-      2586.9,
+      2587.2,
       0
      ],
      [
-      2606.5,
+      2604,
       0
      ],
      [
-      2622.4,
+      2620,
       0
      ],
      [
-      2640.4,
+      2636.8,
       0
      ],
      [
-      2652.9,
+      2653.5,
       0
      ],
      [
-      2670.9,
+      2670.4,
       0
      ],
      [
@@ -6305,65 +9282,296 @@
       0
      ],
      [
-      2704.1,
+      2703.9,
       0
      ],
      [
-      2722.4,
+      2722,
       0
      ],
      [
-      2736.9,
+      2737.9,
       0
      ],
      [
-      2754.1,
+      2757,
       0
      ],
      [
-      2770.4,
+      2772.3,
       0
      ],
      [
-      2788.4,
+      2787.5,
       0
      ],
      [
-      2805.2,
+      2804.2,
       0
      ],
      [
-      2820.9,
+      2820.6,
       0
      ],
      [
-      2836.7,
+      2837,
       0
      ],
      [
-      2853.5,
+      2854,
+      0
+     ],
+     [
+      2870.3,
+      0
+     ],
+     [
+      2886.9,
+      0
+     ],
+     [
+      2906.7,
+      0
+     ],
+     [
+      2920.4,
+      0
+     ],
+     [
+      2937.4,
+      0
+     ],
+     [
+      2953.5,
+      0
+     ],
+     [
+      2970.1,
+      0
+     ],
+     [
+      2987,
+      0
+     ],
+     [
+      3003.7,
+      0
+     ],
+     [
+      3020.3,
+      0
+     ],
+     [
+      3037.4,
+      0
+     ],
+     [
+      3053.3,
+      0
+     ],
+     [
+      3070.1,
+      0
+     ],
+     [
+      3086.9,
+      0
+     ],
+     [
+      3104.3,
+      0
+     ],
+     [
+      3120.1,
+      0
+     ],
+     [
+      3137,
+      0
+     ],
+     [
+      3153.7,
+      0
+     ],
+     [
+      3170.7,
+      0
+     ],
+     [
+      3187.3,
+      0
+     ],
+     [
+      3204.1,
+      0
+     ],
+     [
+      3220.4,
+      0
+     ],
+     [
+      3236.8,
+      0
+     ],
+     [
+      3253.7,
+      0
+     ],
+     [
+      3270,
+      0
+     ],
+     [
+      3286.6,
+      0
+     ],
+     [
+      3303.9,
+      0
+     ],
+     [
+      3320.3,
+      0
+     ],
+     [
+      3336.9,
+      0
+     ],
+     [
+      3353.6,
+      0
+     ],
+     [
+      3370.2,
+      0
+     ],
+     [
+      3387,
+      0
+     ],
+     [
+      3403.5,
+      0
+     ],
+     [
+      3420.4,
+      0
+     ],
+     [
+      3436.8,
+      0
+     ],
+     [
+      3453.3,
+      0
+     ],
+     [
+      3470.3,
+      0
+     ],
+     [
+      3487.3,
+      0
+     ],
+     [
+      3503.5,
+      0
+     ],
+     [
+      3520.3,
+      0
+     ],
+     [
+      3536.6,
+      0
+     ],
+     [
+      3553.4,
+      0
+     ],
+     [
+      3570.4,
+      0
+     ],
+     [
+      3586.5,
+      0
+     ],
+     [
+      3603.8,
+      0
+     ],
+     [
+      3620.3,
+      0
+     ],
+     [
+      3637.2,
+      0
+     ],
+     [
+      3653.9,
+      0
+     ],
+     [
+      3670.5,
+      0
+     ],
+     [
+      3687,
+      0
+     ],
+     [
+      3703.5,
+      0
+     ],
+     [
+      3720.2,
+      0
+     ],
+     [
+      3736.9,
+      0
+     ],
+     [
+      3753.4,
       0
      ]
     ],
     "ev": [
      [
       "pointermove",
-      259.5,
+      783.7,
       "89,261"
      ],
      [
       "pointermove",
-      276,
+      799,
+      "89,261"
+     ],
+     [
+      "pointermove",
+      812,
+      "89,261"
+     ],
+     [
+      "pointermove",
+      1082.1,
+      "89,261"
+     ],
+     [
+      "pointermove",
+      1092.7,
       "89,261"
      ],
      [
       "pointerdown",
-      276.3,
+      1093.5,
       "89,261"
      ],
      [
       "pointerup",
-      277.1,
+      1094.4,
       "89,261"
      ]
     ]
@@ -6529,19 +9737,19 @@
     },
     "measure": null
    },
-   "t": 178475,
-   "te": 178476,
-   "shot": "ev1214-timing-section-on-off-s29.png"
+   "t": 177652,
+   "te": 177652,
+   "shot": "ev1214-timing-section-on-off-s58.png"
   },
   {
-   "step": 30,
+   "step": 59,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 400
    },
    "ok": true,
-   "ti": 178881,
+   "ti": 177872,
    "state": {
     "focus": {
      "kind": "none"
@@ -6703,11 +9911,11 @@
     },
     "measure": null
    },
-   "t": 181699,
-   "te": 181699
+   "t": 180126,
+   "te": 180126
   },
   {
-   "step": 31,
+   "step": 60,
    "do": {
     "do": "click",
     "on": {
@@ -6715,10 +9923,10 @@
     }
    },
    "ok": true,
-   "ti": 181699,
-   "tmove": 181812,
+   "ti": 180126,
+   "tmove": 180190,
    "moves": 2,
-   "tdown": 184231,
+   "tdown": 181695,
    "at": [
     574,
     193
@@ -6802,19 +10010,19 @@
     },
     "measure": null
    },
-   "t": 186632,
-   "te": 186632,
-   "shot": "ev1214-timing-section-on-off-s31.png"
+   "t": 183691,
+   "te": 183691,
+   "shot": "ev1214-timing-section-on-off-s60.png"
   },
   {
-   "step": 32,
+   "step": 61,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 1200
    },
    "ok": true,
-   "ti": 187269,
+   "ti": 183951,
    "state": {
     "focus": {
      "kind": "none"
@@ -6890,17 +10098,17 @@
     },
     "measure": null
    },
-   "t": 190509,
-   "te": 190509
+   "t": 186999,
+   "te": 186999
   },
   {
-   "step": 33,
+   "step": 62,
    "do": {
     "do": "shot",
     "name": "on2"
    },
    "ok": true,
-   "ti": 190509,
+   "ti": 186999,
    "shot": "/root/live2-scratch/l24/ev/shots/ev1214-timing-section-on-off-on2.png",
    "state": {
     "focus": {
@@ -6977,24 +10185,571 @@
     },
     "measure": null
    },
-   "t": 193018,
-   "te": 193019
+   "t": 189047,
+   "te": 189047
   },
   {
-   "step": 34,
+   "step": 63,
    "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/c169/js/sec-off.js"
+    "do": "click",
+    "on": {
+     "px": [
+      1894,
+      231
+     ]
+    }
    },
    "ok": true,
-   "ti": 193019,
-   "tmove": 193036,
-   "moves": 4,
-   "tdown": 196261,
+   "ti": 189047,
+   "tmove": 189090,
+   "moves": 2,
+   "tdown": 191925,
+   "tup": 192024,
+   "at": [
+    1894,
+    231
+   ],
+   "atExact": [
+    1894,
+    231
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "camera-menu",
+     "rows": [
+      "Isometric",
+      "Dimetric",
+      "Trimetric",
+      "Graphics preferences…",
+      "Named views…",
+      "Previous view",
+      "Zoom to fit",
+      "Zoom to window",
+      "Perspective view",
+      "Orient normal to sketch on edit",
+      "Shaded with edges",
+      "Hidden edges removed",
+      "Tangent edges visible",
+      "View in high quality",
+      "Highlight boundary edges",
+      "Edit section view…",
+      "Turn off section view"
+     ],
+     "checked": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+     ],
+     "disabled": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "highlighted": null
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 193965,
+   "te": 193965,
+   "shot": "ev1214-timing-section-on-off-s63.png"
+  },
+  {
+   "step": 64,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200
+   },
+   "ok": true,
+   "ti": 194191,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "camera-menu",
+     "rows": [
+      "Isometric",
+      "Dimetric",
+      "Trimetric",
+      "Graphics preferences…",
+      "Named views…",
+      "Previous view",
+      "Zoom to fit",
+      "Zoom to window",
+      "Perspective view",
+      "Orient normal to sketch on edit",
+      "Shaded with edges",
+      "Hidden edges removed",
+      "Tangent edges visible",
+      "View in high quality",
+      "Highlight boundary edges",
+      "Edit section view…",
+      "Turn off section view"
+     ],
+     "checked": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+     ],
+     "disabled": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "highlighted": null
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 197254,
+   "te": 197254
+  },
+  {
+   "step": 65,
+   "do": {
+    "do": "hover",
+    "on": {
+     "px": [
+      1793,
+      618
+     ]
+    },
+    "ms": 300
+   },
+   "ok": true,
+   "ti": 197254,
+   "tmove": 197307,
+   "moves": 1,
+   "at": [
+    1793,
+    618
+   ],
+   "atExact": [
+    1793,
+    618
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "camera-menu",
+     "rows": [
+      "Isometric",
+      "Dimetric",
+      "Trimetric",
+      "Graphics preferences…",
+      "Named views…",
+      "Previous view",
+      "Zoom to fit",
+      "Zoom to window",
+      "Perspective view",
+      "Orient normal to sketch on edit",
+      "Shaded with edges",
+      "Hidden edges removed",
+      "Tangent edges visible",
+      "View in high quality",
+      "Highlight boundary edges",
+      "Edit section view…",
+      "Turn off section view"
+     ],
+     "checked": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+     ],
+     "disabled": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "highlighted": 16
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 200193,
+   "te": 200193,
+   "shot": "ev1214-timing-section-on-off-s65.png"
+  },
+  {
+   "step": 66,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c188/js/tl0.js",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 200435,
+   "js": true,
+   "state": null,
+   "quick": true,
+   "t": 200444,
+   "te": 200444
+  },
+  {
+   "step": 67,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 250,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 200444,
+   "state": null,
+   "quick": true,
+   "t": 200699,
+   "te": 200699
+  },
+  {
+   "step": 68,
+   "do": {
+    "do": "click",
+    "on": {
+     "px": [
+      1793,
+      618
+     ]
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 200699,
+   "tmove": 200761,
+   "moves": 2,
+   "tdown": 201342,
+   "tup": 201439,
+   "at": [
+    1793,
+    618
+   ],
+   "atExact": [
+    1793,
+    618
+   ],
+   "state": null,
+   "quick": true,
+   "t": 201547,
+   "te": 201547
+  },
+  {
+   "step": 69,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 201547,
+   "state": null,
+   "quick": true,
+   "t": 204059,
+   "te": 204059
+  },
+  {
+   "step": 70,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c188/js/tl1.js"
+   },
+   "ok": true,
+   "ti": 204059,
    "js": {
     "tl": [
      [
-      3.9,
+      14.5,
       0,
       [
        -0.5774,
@@ -7010,359 +10765,583 @@
       0
      ],
      [
-      14.8,
+      31,
       0
      ],
      [
-      27.2,
+      47.5,
       0
      ],
      [
-      44.2,
+      64.2,
       0
      ],
      [
-      67.4,
+      81.1,
       0
      ],
      [
-      89.8,
+      97.3,
       0
      ],
      [
-      101.7,
+      114.4,
       0
      ],
      [
-      120.5,
+      131,
       0
      ],
      [
-      135.1,
+      147.9,
       0
      ],
      [
-      158.4,
+      164.5,
       0
      ],
      [
-      180.7,
+      180.6,
       0
      ],
      [
-      197.2,
+      197.8,
       0
      ],
      [
-      214.4,
+      213.7,
       0
      ],
      [
-      226.5,
+      230.7,
       0
      ],
      [
-      242.9,
+      247.2,
       0
      ],
      [
-      264.9,
+      264.3,
       0
      ],
      [
-      275.5,
+      280.8,
       0
      ],
      [
-      357.7,
+      297.1,
       0
      ],
      [
-      439.7,
+      314.2,
+      0
+     ],
+     [
+      330.7,
+      0
+     ],
+     [
+      347.7,
+      0
+     ],
+     [
+      364,
+      0
+     ],
+     [
+      381,
+      0
+     ],
+     [
+      397.3,
+      0
+     ],
+     [
+      413.7,
+      0
+     ],
+     [
+      430.8,
+      0
+     ],
+     [
+      447.1,
+      0
+     ],
+     [
+      464.1,
+      0
+     ],
+     [
+      481.1,
+      0
+     ],
+     [
+      497.2,
+      0
+     ],
+     [
+      514,
+      0
+     ],
+     [
+      530.9,
+      0
+     ],
+     [
+      547.3,
+      0
+     ],
+     [
+      563.8,
+      0
+     ],
+     [
+      580.9,
+      0
+     ],
+     [
+      597.3,
+      0
+     ],
+     [
+      614.1,
+      0
+     ],
+     [
+      631.3,
+      0
+     ],
+     [
+      648.6,
+      0
+     ],
+     [
+      665.1,
+      0
+     ],
+     [
+      681.7,
+      0
+     ],
+     [
+      698.3,
+      0
+     ],
+     [
+      714.4,
+      0
+     ],
+     [
+      731.9,
+      0
+     ],
+     [
+      748.3,
+      0
+     ],
+     [
+      764.1,
+      0
+     ],
+     [
+      780.8,
+      0
+     ],
+     [
+      797.3,
+      0
+     ],
+     [
+      814.5,
+      0
+     ],
+     [
+      831.2,
+      0
+     ],
+     [
+      847.8,
+      0
+     ],
+     [
+      864.5,
+      0
+     ],
+     [
+      881,
+      0
+     ],
+     [
+      897.3,
+      0
+     ],
+     [
+      914.2,
+      0
+     ],
+     [
+      930.8,
+      0
+     ],
+     [
+      947.7,
+      0
+     ],
+     [
+      964.1,
+      0
+     ],
+     [
+      980.7,
+      0
+     ],
+     [
+      997.2,
+      0
+     ],
+     [
+      1049,
+      0
+     ],
+     [
+      1104.8,
       53
      ],
      [
-      472.1,
+      1114.9,
       0
      ],
      [
-      1498,
+      1307.6,
       0
      ],
      [
-      1524.5,
+      1314.4,
       0
      ],
      [
-      1535.3,
+      1331.2,
       0
      ],
      [
-      1544.2,
+      1347.2,
       0
      ],
      [
-      1567,
+      1363.9,
       0
      ],
      [
-      1581.5,
+      1381.1,
       0
      ],
      [
-      1596.4,
+      1397.3,
       0
      ],
      [
-      1611.8,
+      1414,
       0
      ],
      [
-      1624.4,
+      1430.4,
       0
      ],
      [
-      1642.9,
+      1447.7,
       0
      ],
      [
-      1658.5,
+      1464,
       0
      ],
      [
-      1676,
+      1480.9,
       0
      ],
      [
-      1692.9,
+      1497.3,
       0
      ],
      [
-      1708.5,
+      1514.4,
       0
      ],
      [
-      1725.7,
+      1531.1,
       0
      ],
      [
-      1751.1,
+      1547,
       0
      ],
      [
-      1774.8,
+      1563.7,
       0
      ],
      [
-      1784.2,
+      1580.5,
       0
      ],
      [
-      1792.8,
+      1597.4,
       0
      ],
      [
-      1813.6,
+      1614.4,
       0
      ],
      [
-      1826.6,
+      1630.7,
       0
      ],
      [
-      1842.4,
+      1647.6,
       0
      ],
      [
-      1862,
+      1664,
       0
      ],
      [
-      1881.1,
+      1680.5,
       0
      ],
      [
-      1897.6,
+      1697.4,
       0
      ],
      [
-      1913.3,
+      1713.9,
       0
      ],
      [
-      1925.6,
+      1730.5,
       0
      ],
      [
-      1941.9,
+      1747.9,
       0
      ],
      [
-      1967.1,
+      1765.4,
       0
      ],
      [
-      1981.1,
+      1781,
       0
      ],
      [
-      2000.6,
+      1797.3,
       0
      ],
      [
-      2010.1,
+      1813.7,
       0
      ],
      [
-      2028.8,
+      1831.7,
       0
      ],
      [
-      2041.4,
+      1847,
       0
      ],
      [
-      2061,
+      1863.6,
       0
      ],
      [
-      2083.1,
+      1881,
       0
      ],
      [
-      2101.8,
+      1897.1,
       0
      ],
      [
-      2113.9,
+      1914.3,
       0
      ],
      [
-      2126.3,
+      1930.7,
       0
      ],
      [
-      2141.7,
+      1947.8,
       0
      ],
      [
-      2159.7,
+      1963.8,
       0
      ],
      [
-      2176.1,
+      1980.8,
       0
      ],
      [
-      2193,
+      1997.2,
       0
      ],
      [
-      2218.3,
+      2014,
       0
      ],
      [
-      2230.3,
+      2031,
       0
      ],
      [
-      2241.1,
+      2047.2,
       0
      ],
      [
-      2259.5,
+      2063.9,
       0
      ],
      [
-      2275.8,
+      2080.5,
       0
      ],
      [
-      2293,
+      2097.2,
       0
      ],
      [
-      2310.2,
+      2113.8,
       0
      ],
      [
-      2326.5,
+      2130.7,
       0
      ],
      [
-      2345.7,
+      2147,
       0
      ],
      [
-      2358.6,
+      2164.2,
       0
      ],
      [
-      2377.3,
+      2180.8,
       0
      ],
      [
-      2401.8,
+      2197.5,
       0
      ],
      [
-      2409.8,
+      2213.9,
       0
      ],
      [
-      2429.6,
+      2231.1,
       0
      ],
      [
-      2455.4,
+      2247.3,
       0
      ],
      [
-      2472.9,
+      2264.2,
       0
      ],
      [
-      2493.9,
+      2280.6,
       0
      ],
      [
-      2509.1,
+      2297.3,
       0
      ],
      [
-      2528.5,
+      2313.8,
       0
      ],
      [
-      2541.9,
+      2330.6,
       0
      ],
      [
-      2566.9,
+      2347.4,
       0
      ],
      [
-      2578.3,
+      2364,
       0
      ],
      [
-      2601.3,
+      2380.6,
       0
      ],
      [
-      2614.2,
+      2397.3,
       0
      ],
      [
-      2628.4,
+      2414.1,
       0
      ],
      [
-      2641.5,
+      2430.7,
       0
      ],
      [
-      2658.1,
+      2447.1,
+      0
+     ],
+     [
+      2463.8,
+      0
+     ],
+     [
+      2480.8,
+      0
+     ],
+     [
+      2497.7,
+      0
+     ],
+     [
+      2514.1,
+      0
+     ],
+     [
+      2531.1,
+      0
+     ],
+     [
+      2547.6,
+      0
+     ],
+     [
+      2564.3,
+      0
+     ],
+     [
+      2580.8,
+      0
+     ],
+     [
+      2597.8,
+      0
+     ],
+     [
+      2614.1,
+      0
+     ],
+     [
+      2630.6,
+      0
+     ],
+     [
+      2648.9,
+      0
+     ],
+     [
+      2664.2,
       0
      ],
      [
@@ -7370,72 +11349,296 @@
       0
      ],
      [
-      2697.8,
+      2697.2,
       0
      ],
      [
-      2717.1,
+      2713.8,
       0
      ],
      [
-      2731.8,
+      2731.1,
       0
      ],
      [
-      2742,
+      2747.9,
       0
      ],
      [
-      2759.4,
+      2764.1,
       0
      ],
      [
-      2775.2,
+      2780.7,
       0
      ],
      [
-      2791.9,
+      2797.7,
       0
      ],
      [
-      2822,
+      2813.8,
       0
      ],
      [
-      2829.6,
+      2830.5,
       0
      ],
      [
-      2846.1,
+      2846.8,
+      0
+     ],
+     [
+      2864.2,
+      0
+     ],
+     [
+      2880.6,
+      0
+     ],
+     [
+      2897.7,
+      0
+     ],
+     [
+      2913.6,
+      0
+     ],
+     [
+      2930.9,
+      0
+     ],
+     [
+      2947.1,
+      0
+     ],
+     [
+      2963.8,
+      0
+     ],
+     [
+      2980.6,
+      0
+     ],
+     [
+      2997.1,
+      0
+     ],
+     [
+      3014.4,
+      0
+     ],
+     [
+      3030.5,
+      0
+     ],
+     [
+      3047.2,
+      0
+     ],
+     [
+      3064.2,
+      0
+     ],
+     [
+      3080.8,
+      0
+     ],
+     [
+      3097.3,
+      0
+     ],
+     [
+      3113.9,
+      0
+     ],
+     [
+      3130.3,
+      0
+     ],
+     [
+      3147.7,
+      0
+     ],
+     [
+      3164.3,
+      0
+     ],
+     [
+      3180.4,
+      0
+     ],
+     [
+      3197.7,
+      0
+     ],
+     [
+      3214.5,
+      0
+     ],
+     [
+      3230.7,
+      0
+     ],
+     [
+      3247.3,
+      0
+     ],
+     [
+      3263.7,
+      0
+     ],
+     [
+      3280.7,
+      0
+     ],
+     [
+      3297.3,
+      0
+     ],
+     [
+      3314.3,
+      0
+     ],
+     [
+      3331,
+      0
+     ],
+     [
+      3347.3,
+      0
+     ],
+     [
+      3363.9,
+      0
+     ],
+     [
+      3381,
+      0
+     ],
+     [
+      3397.1,
+      0
+     ],
+     [
+      3413.6,
+      0
+     ],
+     [
+      3430.6,
+      0
+     ],
+     [
+      3447.1,
+      0
+     ],
+     [
+      3464.7,
+      0
+     ],
+     [
+      3481,
+      0
+     ],
+     [
+      3497.4,
+      0
+     ],
+     [
+      3514.4,
+      0
+     ],
+     [
+      3530.5,
+      0
+     ],
+     [
+      3547.3,
+      0
+     ],
+     [
+      3564,
+      0
+     ],
+     [
+      3580.7,
+      0
+     ],
+     [
+      3597.6,
+      0
+     ],
+     [
+      3613.9,
       0
      ]
     ],
     "ev": [
      [
       "pointermove",
-      260.2,
+      325.1,
       "1793,618"
      ],
      [
       "pointermove",
-      275.4,
+      338.4,
+      "1793,618"
+     ],
+     [
+      "pointermove",
+      354.7,
+      "1793,618"
+     ],
+     [
+      "pointermove",
+      621.7,
+      "1793,618"
+     ],
+     [
+      "pointermove",
+      638.3,
+      "1793,618"
+     ],
+     [
+      "pointermove",
+      655.8,
+      "1793,618"
+     ],
+     [
+      "pointermove",
+      672.2,
+      "1793,618"
+     ],
+     [
+      "pointermove",
+      688.9,
+      "1793,618"
+     ],
+     [
+      "pointermove",
+      704.8,
+      "1793,618"
+     ],
+     [
+      "pointermove",
+      721.6,
+      "1793,618"
+     ],
+     [
+      "pointermove",
+      739.2,
       "1793,618"
      ],
      [
       "pointerdown",
-      275.6,
+      906,
       "1793,618"
      ],
      [
       "pointerup",
-      275.9,
+      1003.8,
       "1793,618"
      ]
-    ],
-    "item": [
-     "Turn off section view",
-     1793,
-     618
     ]
    },
    "state": {
@@ -7513,19 +11716,19 @@
     },
     "measure": null
    },
-   "t": 205544,
-   "te": 205544,
-   "shot": "ev1214-timing-section-on-off-s34.png"
+   "t": 205914,
+   "te": 205914,
+   "shot": "ev1214-timing-section-on-off-s70.png"
   },
   {
-   "step": 35,
+   "step": 71,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 800
    },
    "ok": true,
-   "ti": 205984,
+   "ti": 206136,
    "state": {
     "focus": {
      "kind": "none"
@@ -7601,17 +11804,17 @@
     },
     "measure": null
    },
-   "t": 208893,
-   "te": 208893
+   "t": 208809,
+   "te": 208809
   },
   {
-   "step": 36,
+   "step": 72,
    "do": {
     "do": "shot",
     "name": "off2"
    },
    "ok": true,
-   "ti": 208893,
+   "ti": 208809,
    "shot": "/root/live2-scratch/l24/ev/shots/ev1214-timing-section-on-off-off2.png",
    "state": {
     "focus": {
@@ -7688,9 +11891,9 @@
     },
     "measure": null
    },
-   "t": 211223,
-   "te": 211223
+   "t": 210832,
+   "te": 210832
   }
  ],
- "t0_epoch_ms": 1797251384675
+ "t0_epoch_ms": 1797268752293
 }

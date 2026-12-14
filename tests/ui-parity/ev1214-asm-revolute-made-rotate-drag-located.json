@@ -1,6 +1,6 @@
 {
  "name": "ev1214-asm-revolute-made-rotate-drag-located",
- "about": "two-blocks assembly: Revolute mate (Part 2's top, Part 1's top, Enter); read the occurrence transforms (REST); press on Part 2's up-facing face off its centre (point from its transform), drag 240 px right in 10 px moves, held (shot), release (shot); transforms again (rotation angle); undo. Live: the Revolute mate (no flip) only translates Part 2 by (-50,10,10) mm: it sits inside Part 1 (x 10..30, y 10..30, z 10..20), its top flush with Part 1's top. Hover at (27,13,20) gives JHK; pressing there and dragging 240 px right moves nothing: both transforms unchanged, no undo step (one undo removes the mate).",
+ "about": "two-blocks assembly: Revolute mate (Part 2's top, Part 1's top, Enter); read the occurrence transforms (REST); press on Part 2's up-facing face off its centre (point from its transform), drag 240 px right in 10 px moves, held (shot), release (shot); transforms again (rotation angle); undo. Re-recorded 12-14 as plain action steps (DECISIONS 42ca3ca1fe; c188/gen.py), js steps only read. Live: the Revolute mate (no flip) only translates Part 2 by (-50,10,10) mm: it sits inside Part 1 (x 10..30, y 10..30, z 10..20), its top flush with Part 1's top. Hover at (27,13,20) gives JHK; pressing there and dragging 240 px right moves nothing: both transforms unchanged, no undo step (one undo removes the mate). Live check: c188 retake (held drag): same, both transforms unchanged by the drag; one undo removes the mate.",
  "area": "psui",
  "start": "two-blocks",
  "steps": [
@@ -82,8 +82,64 @@
    "name": "mated"
   },
   {
+   "do": "hover",
+   "on": {
+    "world": [
+     27,
+     13,
+     20
+    ]
+   },
+   "ms": 1200
+  },
+  {
    "do": "js",
-   "file": "/root/live2-scratch/l24/c141/rev1.js"
+   "file": "/root/live2-scratch/l24/c188/js/hov-ids.js"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "world": [
+     27,
+     13,
+     20
+    ]
+   },
+   "to": {
+    "rel_px": [
+     60,
+     0
+    ]
+   },
+   "moves": 6,
+   "interval_ms": 60,
+   "hold": true
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    120,
+    0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    180,
+    0
+   ]
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    240,
+    0
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
   },
   {
    "do": "shot",

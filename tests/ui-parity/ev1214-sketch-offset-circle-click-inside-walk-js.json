@@ -1,6 +1,6 @@
 {
  "name": "ev1214-sketch-offset-circle-click-inside-walk-js",
- "about": "Sketch on Top, n: circle centre (20,5) r 6; Offset; click the rim (26,5); in one js step walk the pointer to (25,5), (24,5), (23,5) (about 120 ms each, hover read at each) and press/release at once; Escape; undo. Copy radius? Live (one js step, real timing): after the rim pick, hover at (25,5) 208 ms, (24,5) 423 ms, (23,5) 609 ms reads [] each time (the circle leaves the hover list at once); the press/release at 765 ms places the copy 5 mm OUTSIDE (r 11.06), OFFSET; one undo removes it.",
+ "about": "Sketch on Top, n: circle centre (20,5) r 6; Offset; click the rim (26,5); in one js step walk the pointer to (25,5), (24,5), (23,5) (about 120 ms each, hover read at each) and press/release at once; Escape; undo. Copy radius? Live (one js step, real timing): after the rim pick, hover at (25,5) 208 ms, (24,5) 423 ms, (23,5) 609 ms reads [] each time (the circle leaves the hover list at once); the press/release at 765 ms places the copy 5 mm OUTSIDE (r 11.06), OFFSET; one undo removes it. The three walk hovers and the click are px targets (c190: sketch_point resolution took 3.8 s per hover). Re-recorded 12-14 as plain action steps (DECISIONS 42ca3ca1fe; c188/gen.py), js steps only read. Live: check: c192 retake (px hover steps + click, recorder 2026-12-14.4): hovers about 470-600 ms apart and the press about 1.6 s after the first hover (slower than the earlier js walk's 208/423/609/765 ms), hover [] after; same result: the copy is placed OUTSIDE (r 11.058 around r 6.058), OFFSET, one undo removes it.",
  "area": "psui",
  "start": "empty",
  "steps": [
@@ -118,8 +118,56 @@
    "name": "picked"
   },
   {
+   "do": "hover",
+   "on": {
+    "px": [
+     1173,
+     501
+    ]
+   },
+   "ms": 100,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1170,
+     501
+    ]
+   },
+   "ms": 100,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1166,
+     501
+    ]
+   },
+   "ms": 100,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1166,
+     501
+    ]
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
    "do": "js",
-   "file": "/root/live2-scratch/l24/c141/walk.js"
+   "file": "/root/live2-scratch/l24/c188/js/hov-ids.js"
   },
   {
    "do": "shot",

@@ -1,6 +1,6 @@
 {
  "scenario": "ev1214-view-front-key-40ms-after-wheel",
- "recorded": "2026-12-14T06:40:16.566Z",
+ "recorded": "2026-12-14T17:46:04.355Z",
  "app": {
   "name": "live",
   "version": "web runtime 4c2d0459d25659e861f8",
@@ -9,15 +9,15 @@
    1919,
    992
   ],
-  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-08.10"
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-14.4"
  },
  "live": {
-  "document": "644517511b64134f38edd2ae",
-  "workspace": "b3f761018dee07404eee9fb0",
-  "element": "fd168ebf91775990b75ee8ec",
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "96663039d748842f7c25efc6",
+  "element": "bb12e28cfb72607a8b347ed4",
   "start": "block",
-  "startElement": "40a0ffc6dd06ae7f02cd1191",
-  "runner": "live2 .nstate-uip-2.json"
+  "startElement": "d0643b8ab31b96fd21acb45e",
+  "runner": "live2 .nstate-uip-4.json"
  },
  "start": {
   "focus": {
@@ -103,7 +103,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 28657,
+   "ti": 28568,
    "state": {
     "focus": {
      "kind": "none"
@@ -179,8 +179,8 @@
     },
     "measure": null
    },
-   "t": 32005,
-   "te": 32005
+   "t": 31906,
+   "te": 31906
   },
   {
    "step": 2,
@@ -189,7 +189,7 @@
     "name": "iso"
    },
    "ok": true,
-   "ti": 32006,
+   "ti": 31906,
    "shot": "/root/live2-scratch/l24/ev/shots/ev1214-view-front-key-40ms-after-wheel-iso.png",
    "state": {
     "focus": {
@@ -266,24 +266,179 @@
     },
     "measure": null
    },
-   "t": 34076,
-   "te": 34077
+   "t": 33940,
+   "te": 33940
   },
   {
    "step": 3,
    "do": {
-    "do": "js",
-    "file": "/root/live2-scratch/l24/c151/wheelanim.js"
+    "do": "hover",
+    "on": {
+     "px": [
+      1055,
+      496
+     ]
+    },
+    "ms": 300
    },
    "ok": true,
-   "ti": 34077,
-   "tmove": 34081,
-   "moves": 2,
-   "tdown": 35298,
-   "js": [
+   "ti": 33940,
+   "tmove": 33998,
+   "moves": 1,
+   "at": [
     1055,
     496
    ],
+   "atExact": [
+    1055,
+    496
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 36819,
+   "te": 36819,
+   "shot": "ev1214-view-front-key-40ms-after-wheel-s03.png"
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "wheel",
+    "on": {
+     "px": [
+      1055,
+      496
+     ]
+    },
+    "dy": -100,
+    "pre_ms": 0,
+    "after_ms": 0,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 37113,
+   "tmove": 37156,
+   "moves": 2,
+   "wheelAt": [
+    1055,
+    496
+   ],
+   "state": null,
+   "quick": true,
+   "t": 37285,
+   "te": 37285
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 40,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 37285,
+   "state": null,
+   "quick": true,
+   "t": 37333,
+   "te": 37333
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "key",
+    "key": "Shift+Digit1",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 37333,
+   "tdown": 37334,
+   "state": null,
+   "quick": true,
+   "t": 37413,
+   "te": 37413
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500
+   },
+   "ok": true,
+   "ti": 37413,
    "state": {
     "focus": {
      "kind": "none"
@@ -359,18 +514,17 @@
     },
     "measure": null
    },
-   "t": 38778,
-   "te": 38778,
-   "shot": "ev1214-view-front-key-40ms-after-wheel-s03.png"
+   "t": 40782,
+   "te": 40782
   },
   {
-   "step": 4,
+   "step": 8,
    "do": {
     "do": "shot",
     "name": "front"
    },
    "ok": true,
-   "ti": 39062,
+   "ti": 40782,
    "shot": "/root/live2-scratch/l24/ev/shots/ev1214-view-front-key-40ms-after-wheel-front.png",
    "state": {
     "focus": {
@@ -447,9 +601,9 @@
     },
     "measure": null
    },
-   "t": 41131,
-   "te": 41131
+   "t": 42764,
+   "te": 42764
   }
  ],
- "t0_epoch_ms": 1797230388064
+ "t0_epoch_ms": 1797270335888
 }

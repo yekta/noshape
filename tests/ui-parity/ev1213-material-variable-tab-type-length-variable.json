@@ -1,6 +1,6 @@
 {
  "name": "ev1213-material-variable-tab-type-length-variable",
- "about": "vars (#wall_thickness = 2 mm, #width = 30 mm, Sketch 1, Extrude 1): right-click Part 1 in the Parts list \u203a Assign material\u2026; Variable tab; click into the Variable field; type # (autocomplete list?), then wid, th (#width, a length variable); Tab; \u2713 (accepted or error?); Escape. Live: Variable tab, field focused (empty, red invalid outline, \u2713 disabled, no list). Typing '#' opens an autocomplete list ABOVE the field (a drop-up, 173 x 64 at 339,588) listing every variable with its value: '#wall_thickness 2 mm', '#width 30 mm', none highlighted. '#wid' narrows it to '#width 30 mm' (154 x 33); '#width' keeps that row. Tab closes the list and keeps '#width'. The field stays red (invalid) and \u2713 stays disabled: a length variable is not accepted as a material; clicking \u2713 does nothing. Escape closes the panel; no material is assigned.",
+ "about": "vars (#wall_thickness = 2 mm, #width = 30 mm, Sketch 1, Extrude 1): right-click Part 1 in the Parts list \u203a Assign material\u2026; Variable tab; click into the Variable field; type # (autocomplete list?), then wid, th (#width, a length variable); Tab; \u2713 (accepted or error?); Escape. Re-recorded 12-14 as plain action steps (DECISIONS 42ca3ca1fe; c188/gen.py), js steps only read. Live: Variable tab, field focused (empty, red invalid outline, \u2713 disabled, no list). Typing '#' opens an autocomplete list ABOVE the field (a drop-up, 173 x 64 at 339,588) listing every variable with its value: '#wall_thickness 2 mm', '#width 30 mm', none highlighted. '#wid' narrows it to '#width 30 mm' (154 x 33); '#width' keeps that row. Tab closes the list and keeps '#width'. The field stays red (invalid) and \u2713 stays disabled: a length variable is not accepted as a material; clicking \u2713 does nothing. Escape closes the panel; no material is assigned. Live check: c188 retake: same (drop-up list 173 x 64 at 339,588 with #wall_thickness 2 mm / #width 30 mm, narrowed to #width 30 mm, \u2713 disabled throughout, nothing assigned).",
  "area": "psui",
  "start": "vars",
  "steps": [
@@ -32,9 +32,13 @@
    "ms": 2500
   },
   {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/c105/vartabclick.js",
-   "ours": {"do": "click", "on": {"px": [518.3359375, 635.796875]}}
+   "do": "click",
+   "on": {
+    "px": [
+     518,
+     636
+    ]
+   }
   },
   {
    "do": "wait",
@@ -46,8 +50,10 @@
    "file": "/root/live2-scratch/l24/c105/ac.js"
   },
   {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/c105/focusvar.js"
+   "do": "click",
+   "on": {
+    "field": "Variable"
+   }
   },
   {
    "do": "wait",

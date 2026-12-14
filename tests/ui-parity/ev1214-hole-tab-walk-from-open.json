@@ -1,9 +1,31 @@
 {
  "name": "ev1214-hole-tab-walk-from-open",
- "about": "block: Sketch on the top face, points (20,15), (30,8), OK; Hole (nothing picked): Tab 16 times from the opening focus, the active element after each (js); Escape. Live: Hole opens with 'Sketch points to place holes' focused; Tab: Merge scope, Hole type, Tap type, Size, Pitch, Fastener fit (dropdowns), Thread class checkbox, 4.2 mm, its \u00b1 toggle, Start plane, Termination, the flip icon, 12 mm, \u00b1, 118 deg (dropdown), 7 mm.",
+ "about": "block: Sketch on the top face, points (20,15), (30,8), OK; Hole (nothing picked): Tab 16 times from the opening focus, the active element after each (js); Escape. Re-recorded 12-14 as plain action steps (DECISIONS 42ca3ca1fe; c188/gen.py), js steps only read. Live: Hole opens with 'Sketch points to place holes' focused; Tab: Merge scope, Hole type, Tap type, Size, Pitch, Fastener fit (dropdowns), Thread class checkbox, 4.2 mm, its \u00b1 toggle, Start plane, Termination, the flip icon, 12 mm, \u00b1, 118 deg (dropdown), 7 mm. Live check: c188 retake (16 Tab key steps): same order.",
  "area": "psui",
  "start": "block",
- "remembered": {"hole": {"": {"unitsSystem": "METRIC", "styleV2": "SIMPLE", "isoHoleTableEx": ["Tapped", "Straight tap", "M5", "0.80 mm (Coarse)", "None"], "endStyleV2": "BLIND", "showTappedDepth": true}, "length:Millimeter": {"holeDiameterV3": "4.2 mm", "holeDepthV3": "12 mm", "tapDrillDiameterV3": "4.2 mm", "tappedDepthV3": "7 mm"}}},
+ "remembered": {
+  "hole": {
+   "": {
+    "unitsSystem": "METRIC",
+    "styleV2": "SIMPLE",
+    "isoHoleTableEx": [
+     "Tapped",
+     "Straight tap",
+     "M5",
+     "0.80 mm (Coarse)",
+     "None"
+    ],
+    "endStyleV2": "BLIND",
+    "showTappedDepth": true
+   },
+   "length:Millimeter": {
+    "holeDiameterV3": "4.2 mm",
+    "holeDepthV3": "12 mm",
+    "tapDrillDiameterV3": "4.2 mm",
+    "tappedDepthV3": "7 mm"
+   }
+  }
+ },
  "steps": [
   {
    "do": "click",
@@ -133,7 +155,215 @@
   },
   {
    "do": "js",
-   "file": "/root/live2-scratch/l24/c150/tab.js"
+   "file": "/root/live2-scratch/l24/c188/js/focus.js"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/focus.js"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/focus.js"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/focus.js"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/focus.js"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/focus.js"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/focus.js"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/focus.js"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/focus.js"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/focus.js"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/focus.js"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/focus.js"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/focus.js"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/focus.js"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/focus.js"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/focus.js"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/focus.js"
   },
   {
    "do": "shot",

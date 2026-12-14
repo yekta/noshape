@@ -1,6 +1,6 @@
 {
  "name": "ev1214-measure-details-open-hover-rows",
- "about": "block: click the top face, then the front face; [ (measure details); DOM; hover each row (viewport hover, cursor, title); [ again; Escape. Live: two faces + [ opens the Measure dialog (title cursor grab): 'Select entities to measure' with Face of Extrude 1 x2 (each x cursor pointer), Measure type Show all, items Perp planes angle 90.000 deg, Area 1600.000 mm2, Max dist...; hovering its rows lights nothing in the viewport; [ again closes it back to the one-row readout.",
+ "about": "block: click the top face, then the front face; [ (measure details); DOM; hover each row (viewport hover, cursor, title); [ again; Escape. Re-recorded 12-14 as plain action steps (DECISIONS 42ca3ca1fe; c188/gen.py), js steps only read. Live: two faces + [ opens the Measure dialog (title cursor grab): 'Select entities to measure' with Face of Extrude 1 x2 (each x cursor pointer), Measure type Show all, items Perp planes angle 90.000 deg, Area 1600.000 mm2, Max dist...; hovering its rows lights nothing in the viewport; [ again closes it back to the one-row readout. Live check: c188 retake (hover steps per row + pointer read): same: hover [] on every row, cursors grab / default / pointer (x) / auto.",
  "area": "psui",
  "start": "block",
  "steps": [
@@ -57,8 +57,144 @@
    "file": "/root/live2-scratch/l24/c149/mpanel.js"
   },
   {
+   "do": "hover",
+   "on": {
+    "px": [
+     1334,
+     551
+    ]
+   },
+   "ms": 900
+  },
+  {
    "do": "js",
-   "file": "/root/live2-scratch/l24/c149/mhover.js"
+   "file": "/root/live2-scratch/l24/c188/js/ptr-el.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1399,
+     581
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/ptr-el.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1408,
+     600
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/ptr-el.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1506,
+     600
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/ptr-el.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1408,
+     624
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/ptr-el.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1506,
+     624
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/ptr-el.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1347,
+     654
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/ptr-el.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1341,
+     680
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/ptr-el.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1338,
+     706
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/ptr-el.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1412,
+     734
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/ptr-el.js"
   },
   {
    "do": "shot",
