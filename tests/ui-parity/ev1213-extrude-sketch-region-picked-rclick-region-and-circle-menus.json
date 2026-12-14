@@ -1,0 +1,239 @@
+{
+ "name": "ev1213-extrude-sketch-region-picked-rclick-region-and-circle-menus",
+ "about": "block (40 x 30 x 10, Part 1, feature Extrude 1): Sketch on the top face, circle (20,15) r5, \u2713 (Sketch 2; Sketch 1 is hidden after Extrude 1, so Sketch 2 is the only sketch shown); Extrude, pick the circle's region (23,15,10); right-click the region, menu read at 3 s (Hide other sketches offered with no other sketch shown?); Escape; right-click the circle (25,15,10), menu read; Escape; Escape. Live: Extrude 2 with the region picked (Face of Sketch 2). The menu on the region: Confirm Extrude 2, Cancel, Copy sketch entities, Hide, Hide other sketches, Hide all sketches, Curve/surface analysis\u2026, Clear selection, Select, Select other\u2026, Add comment, Zoom to fit, Zoom to selection (Hide other sketches is offered though no other sketch is shown). One Escape closes the menu and the dialog. The circle's menu is then outside the dialog: Edit Sketch 2\u2026, Copy sketch entities, Show dimensions, Show dependencies of Sketch 2\u2026, Hide, Hide other sketches, Hide all sketches, Curve/surface analysis\u2026, Create Drawing of Sketch 2\u2026, Select, Select other\u2026, Add comment, Zoom to fit, Zoom to selection, Delete Sketch 2, Edit sketch appearance\u2026.",
+ "area": "psui",
+ "start": "block",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "c"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     20,
+     15
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     25,
+     15
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "sketch2"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Extrude"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     23,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "picked"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "face": [
+     23,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b60/js/menu2.js"
+  },
+  {
+   "do": "shot",
+   "name": "menu-region"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "r-closed"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "edge": [
+     25,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b60/js/menu2.js"
+  },
+  {
+   "do": "shot",
+   "name": "menu-circle"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "c-closed"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "closed"
+  }
+ ]
+}

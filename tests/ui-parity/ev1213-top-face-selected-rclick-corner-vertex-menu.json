@@ -1,0 +1,63 @@
+{
+ "name": "ev1213-top-face-selected-rclick-corner-vertex-menu",
+ "about": "block (40 x 30 x 10, Part 1, feature Extrude 1): no tool: click the top face; right-click the front-right top corner (40,0,10), menu read at 3 s (Section view\u2026 offered?); Escape (selection after?). Live: with the top face selected, the corner vertex's menu: Edit Extrude 1\u2026, Edit Sketch 1\u2026, Show dimensions, Show dependencies of Extrude 1\u2026, Hide Part 1, Curve/surface analysis\u2026, Isolate\u2026, Make transparent\u2026, Section view\u2026, Copy Part 1, Create Drawing of Part 1\u2026, Export\u2026, Where used for Part 1\u2026, Clear selection, Select, Select other\u2026, Add comment, Zoom to fit, Zoom to selection, Delete Part 1\u2026, Delete Extrude 1, Assign material for Part 1\u2026, Edit appearance for Part 1\u2026, Add appearance to face\u2026. Section view\u2026 is offered. The selection stays the top face (FACE) with the menu open and after Escape.",
+ "area": "psui",
+ "start": "block",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "face"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "vertex": [
+     40,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b60/js/menu2.js"
+  },
+  {
+   "do": "shot",
+   "name": "menu"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "closed"
+  }
+ ]
+}

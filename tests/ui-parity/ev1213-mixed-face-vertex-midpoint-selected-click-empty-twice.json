@@ -1,0 +1,97 @@
+{
+ "name": "ev1213-mixed-face-vertex-midpoint-selected-click-empty-twice",
+ "about": "block (40 x 30 x 10, Part 1, feature Extrude 1): no tool: click the top face; shift-click the front-left top corner (0,0,10) (VERTEX); shift-click the front top edge's middle (20,0,10) (its MIDPOINT); click empty (shot, selection read), click empty again (shot): which items stay each time? Live: selection FACE, then FACE + VERTEX, then FACE + VERTEX + POINT (the midpoint). The first empty click clears all three (selection 0), even the vertex and the point (alone they survive an empty click); the second empty click leaves 0.",
+ "area": "psui",
+ "start": "block",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "face"
+  },
+  {
+   "do": "click",
+   "on": {
+    "vertex": [
+     0,
+     0,
+     10
+    ]
+   },
+   "mods": "shift"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "vertex"
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ]
+   },
+   "mods": "shift"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "midpoint"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "empty1"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "empty2"
+  }
+ ]
+}
