@@ -1,0 +1,113 @@
+{
+ "name": "ev1213-fillet-open-hover-part-row-and-feature-row",
+ "about": "block (40 x 30 x 10, Part 1, feature Extrude 1): Fillet (nothing picked); hover the Part 1 row in the parts list, the Extrude 1 row, the Sketch 1 row (view highlights?); hover empty; Escape. Live: in Fillet with nothing picked, hovering the Part 1 row changes 43401 px over the whole window (40-1919 x 41-992), the Extrude 1 row 3116 px (the row only, 244-366 x 300-327), the Sketch 1 row 5381 px (the row only, 212-449 x 274-301). The field stays empty and focused.",
+ "area": "psui",
+ "start": "block",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fillet"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "part": "Part 1"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "hov-part-row"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Extrude 1"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "hov-ext-row"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Sketch 1"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "hov-sketch-row"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 1000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "away"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "closed"
+  }
+ ]
+}

@@ -1,0 +1,80 @@
+{
+ "name": "ev1213-context-menu-open-hover-view-behind",
+ "about": "block (40 x 30 x 10, Part 1, feature Extrude 1): right-click the top face (menu open); hover the front face (20,0,5) and the front vertical edge (0,0,5) beside the menu (does view hover update under an open menu?); Escape. Live: with the top face's context menu open, hovering the front face and then the front vertical edge beside the menu gives identical shots: neither lights. Both differ from the menu shot by the same 518 px over the top face's area (1082-1172,440-515), so the right-clicked face's hover clears and no new hover shows while the menu is open. Escape closes the menu.",
+ "area": "psui",
+ "start": "block",
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "menu"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     20,
+     0,
+     5
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "hov-front"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     0,
+     0,
+     5
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "hov-vedge"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "closed"
+  }
+ ]
+}
