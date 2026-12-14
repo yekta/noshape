@@ -1,0 +1,684 @@
+{
+ "name": "ev1214-session-feature-list-parts",
+ "start": "overlap",
+ "about": "overlap (Part 1 the 40 x 30 x 10 block, Part 2 the 20 x 10 x 15 block x 30..50 y 10..20): hover each feature row and each part row (700 ms, shots for pixel diffs); the eye on Part 2 off (hover it hidden), on; the eye on Extrude 1 off, on; Part 2 menu Hide, its menu again, Show; Part 1 Hide other parts, Part 1's menu (c187: no Show all parts there), Escape, Part 2's (hidden) menu, Show all parts; Hide all parts, menu, Show all parts; Part 2 Isolate..., Escape; Part 1 Rename 'Body A' Enter; double-click Part 2's row, Escape; Part 2 Edit appearance... #2060C0 Tab, Enter; Part 2's menu at the end. Live (c189 retake; every pixel number equal to c187's take): HOVER A FEATURE ROW (700 ms): the row tints (204,217,226 sketches, 210,225,234 extrudes) and the viewport draws that feature's geometry in the orange hover colour: Sketch 1 (hidden) shows its lines (247,195,135, ~1900 px), Extrude 1 / Extrude 2 light their part's EDGES only (254,198,133, ~1160 / ~650 px, faces unchanged). HOVER A PART ROW: same as its extrude: Part 1 / Part 2's edges orange, row tint (214,231,240). The parts list's hidden state is not in the recorder's state (names only): read by pixels. EYE on Part 2: Part 2 disappears; hovering its row while hidden lights nothing in the viewport (0 px), only the row/eye; the eye again restores it exactly. Extrude 1 has no eye: the click at its eye spot selects the feature (row selected, the part highlighted), a second click deselects. CONTEXT MENU (part): Rename, Properties\u2026, Assign material\u2026, Edit appearance\u2026, Copy here\u2026, Copy Part 1, Create Drawing of Part 1\u2026, Export\u2026, Where used\u2026, Create task\u2026, Hide, Hide other parts, Hide all parts, Isolate\u2026, Make transparent\u2026, Add comment, Zoom to selection, Delete\u2026. Hide on Part 2 = the eye (name greys); the hidden part's menu has Show (and Show all parts). Hide other parts on Part 1 hides Part 2 and Part 1's menu then STILL reads Hide / Hide other parts / Hide all parts, no Show all parts (c187 s60 found no row); the hidden Part 2's menu has Show, Show all parts (no Hide rows), and Show all parts restores the view pixel-exactly. Hide all parts: both gone; Part 1's menu then has Show, Show all parts (no Hide other parts). Isolate\u2026 opens an 'Isolate' dialog and greys the viewport; Escape restores it pixel-exactly. RENAME: an inline input in the row with 'Part 1' all selected; typing + Enter renames to 'Body A'. Double-click on a part row: no editor, no selection, only the hover highlight. APPEARANCE: Edit appearance\u2026 opens 'Appearance' (A 1.00, # A5A5A5, R/G/B 165, Tessellation), the # field focused all selected; typing 2060C0 updates R 32 G 96 B 192 live; Tab moves to R; Enter in # closes it and Part 2 shades blue (56,92,144).",
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "base"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Sketch 1"
+   },
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "hov-sketch1"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Extrude 1"
+   },
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "hov-extrude1"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Sketch 2"
+   },
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "hov-sketch2"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Extrude 2"
+   },
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "hov-extrude2"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "part": "Part 1"
+   },
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "hov-part1"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "part": "Part 2"
+   },
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "hov-part2"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "base2"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "eye",
+    "part": "Part 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "eye-p2-off"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "part": "Part 2"
+   },
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "eye-p2-off-hover"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "eye",
+    "part": "Part 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "eye-p2-on"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "eye",
+    "feature": "Extrude 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "eye-e1-off"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "eye",
+    "feature": "Extrude 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "eye-e1-on"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "part": "Part 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "p2-menu"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Hide"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "p2-hidden"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "part": "Part 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "p2-hidden-menu"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Show"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Hide other parts"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "hide-others"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "hide-others-menu"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "part": "Part 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "hide-others-p2-menu"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Show all parts"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "show-all"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Hide all parts"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "hide-all"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "hide-all-menu"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Show all parts"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "part": "Part 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Isolate\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "isolate"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "isolate-esc"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Rename"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "rename-open"
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "Body A"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "renamed"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "part": "Part 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "dbl-part"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "part": "Part 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Edit appearance\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "appearance-open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "#"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "2060C0"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "appearance-typed"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "#"
+   }
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "appearance-done"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "part": "Part 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "final-menu"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "done"
+  }
+ ]
+}

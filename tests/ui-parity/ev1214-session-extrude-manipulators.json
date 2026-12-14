@@ -1,0 +1,744 @@
+{
+ "name": "ev1214-session-extrude-manipulators",
+ "start": "block",
+ "about": "block (40 x 30 x 10): Extrude, the top face (Depth as the account remembers, 25 mm in earlier takes). c187/js/tl-start.js (read-only rAF sampler: pointer events, Depth input text per frame, WebGL draw frames) then the depth arrow pressed at world (20,15,40), held, moved up to -80 px and down to +260 px from the press in 700 ms steps (past zero), released; tl-read.js. Depth 10: Add up, Opposite direction (down into the block) with Add / Remove / New / Intersect / Add, up again Remove / New (preview colours); Symmetric, Second end position, Draft each on then off; a plain arrow drag 40 px up from (20,15,25); Up to face picking the Top plane, then flipped; Up to vertex (40,0,0); Cancel. Live: Extrude on the block's top face opens at Depth 25 mm, Add. ARROW DRAG (s12-s41, held): Depth follows the pointer 1:1 along the arrow's screen axis, 10 px = 3.2 mm (0.317 mm/px at mmPerPixel 0.275, the axis foreshortened by the 60 deg tilt), no step or snap (26.9, 27.5, 28.2, 31.4, 34.5 ... 50.4 mm; back to the press point gives 25 mm again). Latency (tl-start/tl-read rAF sampler): the Depth field changes 150-500 ms after a pointermove (median ~200 ms) and skips intermediate values on fast moves (15.5 never shown); the first canvas frame after the change comes ~100-250 ms later; draw frames ~165 ms apart while dragging. PAST ZERO: at +80 px Depth reads 0.4 mm, at +90 px 3.6 mm and further down 13.2, 25.9, 38.6, 57.7 mm: the depth is the distance and the direction flips; the Opposite-direction toggle's icon changes (pixel-read; the recorder's 'checked' reads false for this icon toggle throughout, a recorder gap), and with Add into the block live shows 'Boolean resulted in no geometry change. The parts either do not intersect or are totally contained.' and keeps it after release and after typing Depth 10 + Enter. SHOT NAMES: after the past-zero drag the extrude points DOWN, so add-up = flipped (down, no change), the Opposite click (s56) flips it back UP: add-down/down-* shots are UP, the second Opposite click (s76) makes up-* shots DOWN. Tabs: up+Remove 'Selected tools and targets do not intersect.', up+Intersect 'The parts either do not intersect or are totally contained.', up+New and up+Add fine; down+Remove fine, down+Add 'no geometry change'. New hides Merge with all/Merge scope. PREVIEW COLOUR (changed pixels vs the cancelled end shot, viewport): Add up mean (145,150,137) green-grey tint; New (147,141,122) yellow-grey; failing Remove/Add (no intersection / no change) red-orange (137,86,68)/(137,102,85); succeeding Remove (down) pale (179,175,157); Intersect (failing) pale (187,186,175). OPTIONS: Symmetric on hides Second end position; Second end position on adds a second end group (Blind, flip, Depth 25 mm, Draft); Draft on adds '3 deg' + its own flip toggle; each off restores the list. A plain drag from (20,15,25) 40 px (s111) only selected the face (Depth stays 10 mm: missed the arrow). UP TO: End type 'Up to face' makes the Up to face field active and red (error) and the feature row error; a click on the Top plane (s118, planes hidden in this document) picked nothing, the field stays error, flip keeps error. 'Up to vertex' leaves the Faces field active (Up to vertex or mate connector field not active, red), so the vertex click at (40,0,0) added a second 'Face of Extrude 1' to the faces list. Cancel closes.",
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Extrude"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c187/js/tl-start.js"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "world": [
+     20,
+     15,
+     40
+    ]
+   },
+   "to": {
+    "rel_px": [
+     0,
+     -10
+    ]
+   },
+   "moves": 5,
+   "interval_ms": 40,
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0,
+    -20
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0,
+    -30
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0,
+    -40
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0,
+    -60
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0,
+    -80
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0,
+    -40
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0,
+    0
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0,
+    40
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0,
+    80
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0,
+    120
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0,
+    160
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0,
+    200
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0,
+    260
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "held-past-zero"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "released"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c187/js/tl-read.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Depth"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "10"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "add-up"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     20,
+     15,
+     15
+    ]
+   },
+   "ms": 200
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     20,
+     15,
+     5
+    ]
+   },
+   "ms": 200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Opposite direction",
+    "index": 0
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "add-down"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Remove"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "down-remove"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "New"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "down-new"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Intersect"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "down-intersect"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Add"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "down-add"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Opposite direction",
+    "index": 0
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Remove"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "up-remove"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "New"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "up-new"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Add"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Symmetric",
+    "set": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "symmetric-on"
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Symmetric",
+    "set": false
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Second end position",
+    "set": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "second-on"
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Second end position",
+    "set": false
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Draft",
+    "set": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "draft-on"
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Draft",
+    "set": false
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "drag",
+   "from": {
+    "world": [
+     20,
+     15,
+     25
+    ]
+   },
+   "to": {
+    "rel_px": [
+     0,
+     -40
+    ]
+   },
+   "moves": 8,
+   "interval_ms": 60
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "arrow-at-10-drag"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Blind",
+    "pick": "Up to face"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "upto-face-open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "upto-top-plane"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Opposite direction",
+    "index": 0
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "upto-top-plane-flip"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Up to face",
+    "pick": "Up to vertex"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "vertex": [
+     40,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "upto-vertex"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "done"
+  }
+ ]
+}
