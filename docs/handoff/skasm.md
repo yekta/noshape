@@ -9,6 +9,12 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
 - 12-13 14:59 RESUME HERE (newest; the blocks below hold where this doesn't say).
+  - 12-14 00:26: live2 7048979df9: 40 px ref hovered 1/4 along: PARALLEL at ~10 deg (end -> (22.46,20.02), ~1.9 mm
+    pull), NOT at 15.4 deg; 1/10 along (-3.94,-31.42) also wakes it. So an on-line hover anywhere but the middle wakes
+    direction even for a 40 px ref: PARALLEL_MIN_PX 58 is wrong as a length rule; likely "a middle hover wakes the
+    midpoint, not the direction" + reach in degrees/px still to fit (10 deg yes, 15.4 no; 3.99/6.5 yes). VERTICAL with
+    the end LEFT of a hovered start (target right): 2.0 yes, 2.5/3/4 no = 7.5 px fits. Reach summary: target left
+    5.4 yes / 6.3 no; right 7.2 yes / 9 no; below the pointer 6.4 yes / 7.2 no; above >= 7.2.
   - 12-14 00:24: mt177 (full psui, ymini2): 1213 pass, 1 fail = snaps matrix row wake/model-edge/end-alignment
     (probe (1,0) at 6.5 px, now outside the 6 px left cut of reach_v_of). Moved it UNCOMMITTED to (5.5, Some(6.5)) but
     it still fails: "scale 1, 5.5 px: created [], landed 6.02 px from the target" (no VERTICAL at 5.5 either). Debug:
