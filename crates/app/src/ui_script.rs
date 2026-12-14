@@ -962,10 +962,13 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                 Some((label, on)) if what == "click" => checkbox_checked(&read(cx).await, label) == Some(on),
                 _ => false,
             };
+            // A `move` by `"rel_px": [dx, dy]` goes that far from where the pointer is, a held drag's button still down
+            // (live2 ev1214-session-extrude-manipulators s14: the Depth arrow walked in steps while held).
+            let rel_move = if what == "move" { rel_px(&step) } else { None };
             // Live's `move` is a timed pointer move: a hover here (hs442-dim-tool-glyph s51).
             let what = if what == "move" { "hover" } else { what };
             // The pointer's target, before the match (a click, double click, right click or hover).
-            let found = if !already && matches!(what, "click" | "dblclick" | "rclick" | "hover") {
+            let found = if !already && rel_move.is_none() && matches!(what, "click" | "dblclick" | "rclick" | "hover") {
                 let mut found = cx.update(|_, cx| fsv.as_ref().and_then(|v| v.read(cx).ui_target_point(&target, cx)).unwrap_or_else(|| locate(&target, &ps, &asm, &drw, cx))).unwrap_or_else(|e| Err(e.to_string()));
                 // A row out of its list's drawn rows is wheeled into view, down then up, as live's runner scrolls to
                 // it (qa RUNNER-ROW-SCROLL-INTO-VIEW: the 27-row measure-matrix start); the feature list, then the Parts
@@ -1000,6 +1003,19 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
             };
             let result: Result<(), String> = match what {
                 _ if already => Ok(()),
+                _ if rel_move.is_some() => match (pointer, rel_move) {
+                    (Some(from), Some(d)) => {
+                        let to = from + d;
+                        let pressed_button = held.as_ref().map(|h| h.0);
+                        let _ = cx.update(|window, cx| window.dispatch_event(PlatformInput::MouseMove(MouseMoveEvent { position: to, pressed_button, modifiers: mods }), cx));
+                        pointer = Some(to);
+                        if let Some(h) = held.as_mut() {
+                            h.1 = to;
+                        }
+                        Ok(())
+                    }
+                    _ => Err("no pointer to move from".to_string()),
+                },
                 "click" | "dblclick" | "rclick" | "hover" => match found {
                     Ok(mut at) => {
                         // A control below its list's fold is wheeled into view first, as a browser's click scrolls to

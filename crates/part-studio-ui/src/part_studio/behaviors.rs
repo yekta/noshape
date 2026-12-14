@@ -2243,6 +2243,10 @@ impl PartStudioView {
                 }
             }
         } else {
+            // The box's edges join the selection before its faces (live2 ev1214-session-ps-selection-modifiers s107: 12
+            // edges, then 6 faces).
+            let mut targets = targets;
+            targets.sort_by_key(|t| matches!(t.kind, PickKind::Face));
             for t in targets.iter().filter(|t| !matches!(t.kind, PickKind::Vertex | PickKind::SketchRegion)) {
                 let pos = self.selection.iter().position(|r| *r == t.reference);
                 match (pos, deselect) {
@@ -4067,7 +4071,10 @@ impl PartStudioView {
         };
         let mut found = interaction::entities_along_ray(&self.display, origin, dir, tol, &skip, SELECT_OTHER_MAX);
         // The planes the pointer is over join them by depth (live face-menu-select-other: "Front plane" first).
-        found.extend(interaction::planes_along_ray(&self.display, origin, dir, tol));
+        // A plane through a face comes after it (live2 ev1214-session-ps-selection-modifiers s80: the front face's
+        // Select other reads "Face of Extrude 1", then "Front plane"; face-menu-select-other: the bottom face, then Top
+        // plane), so its depth gives way by a hundredth of the pick reach.
+        found.extend(interaction::planes_along_ray(&self.display, origin, dir, tol).into_iter().map(|h| interaction::RayHit { depth: h.depth + tol * 0.01, ..h }));
         let mut hits = self.sketch_select_other(origin, dir, tol, &mut found, cx);
         found.sort_by(|a, b| a.depth.total_cmp(&b.depth));
         found.truncate(SELECT_OTHER_MAX);

@@ -5981,6 +5981,8 @@ impl PartStudioView {
             Some(c) => format!("{} ({}) ({} parts)", b.name, if c.closed { "closed" } else { "open" }, c.members.len()),
             None => b.name.clone(),
         };
+        // A hidden part's adds "(Hidden)", as a feature row's (live2 ev1214-session-feature-list-parts s24: "Part 2 (Hidden)").
+        let tip = if hidden { format!("{tip} (Hidden)") } else { tip };
         crate::ui::with_list_row_tooltip(crate::ui::tree_row(SharedString::from(format!("part-{}", b.id)), selected || renaming), tip)
             .h(px(24.))
             .my(px(1.))

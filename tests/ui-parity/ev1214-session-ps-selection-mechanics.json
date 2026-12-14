@@ -363,7 +363,12 @@
      5
     ]
    },
-   "mods": "shift"
+   "mods": "shift",
+   "ours": {
+    "do": "key",
+    "key": "Escape",
+    "why": "live's Shift-click landed on the face menu's Add comment (row 21, a cloud item ours leaves out): the menu closed, nothing else; ours' rows below it sit a row higher (View normal to)"
+   }
   },
   {
    "do": "wait",
@@ -1026,5 +1031,12 @@
    "do": "shot",
    "name": "done"
   }
- ]
+ ],
+ "remembered": {
+  "fillet": {
+   "length:Millimeter": {
+    "radius": "2 mm"
+   }
+  }
+ }
 }
