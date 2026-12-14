@@ -11997,6 +11997,44 @@ fn a_line_end_dragged_near_a_model_corner_lands_on_it(cx: &mut TestAppContext) {
     assert!(held, "held at the corner by the model's point");
 }
 
+/// The same with the line along the edge, level (live's HORIZONTAL line (10,15)-(30,15), its end dragged to 1.1 off
+/// the corner: the end on the corner, HORIZONTAL kept), in a sketch slow to solve: the drag's steps solve off the UI
+/// thread (the replay's took the edge beside the corner, 39.167, the corner measured from the lagging cursor).
+#[gpui::test]
+fn a_level_line_end_dragged_near_a_model_corner_lands_on_it(cx: &mut TestAppContext) {
+    let (window, view, _edge, _pick, a, b) = sketch_on_top_face(cx, "drag-level-onto-model-corner", Tool::Line);
+    let along = (b - a).normalize();
+    let inward = {
+        let n = along.perp();
+        if (block_centre(cx, &view) - a).dot(n) > 0.0 { n } else { -n }
+    };
+    let wpp = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().world_per_px);
+    let start = a + along * 80.0 * wpp + inward * 40.0 * wpp;
+    let end = a + along * 25.0 * wpp + inward * 40.0 * wpp;
+    for p in [start, end] {
+        let s = on_screen(cx, &view, p);
+        click(cx, window, &view, (s.x, s.y));
+    }
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Select, w, cx))).unwrap();
+    // (Slow to solve, as the replay's: the drag solves off the UI thread, its cursor behind the pointer.)
+    view.update(cx, |v, _| v.ui.slow_sketch = true);
+    draw(cx, window);
+    let (s, to) = (on_screen(cx, &view, end), on_screen(cx, &view, a + along * 3.0 * wpp + inward * 3.0 * wpp));
+    drag(cx, window, &view, (s.x, s.y), (to.x, to.y), 8);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let (off, held) = cx.update(|cx| {
+        let data = view.read(cx).sketch_data(cx).unwrap();
+        let line = data.sketch.entities().find(|e| e.kind() == noshape_sketch::EntityKind::Line && !e.external).unwrap().id;
+        let (p0, p1) = data.sketch.endpoints(line).unwrap();
+        let pt = if data.sketch.point(p0).unwrap().distance(start) < data.sketch.point(p1).unwrap().distance(start) { p1 } else { p0 };
+        let external = |e: noshape_sketch::EntityId| data.sketch.entity(e).is_some_and(|e| e.external);
+        let held = external(pt) || data.sketch.constraints().any(|c| matches!(c.kind, noshape_sketch::ConstraintKind::Coincident { a: x, b: y } if (x == pt && external(y)) || (y == pt && external(x))));
+        (data.sketch.point(pt).unwrap().distance(a), held)
+    });
+    assert!(off < 1e-6, "on the corner: {off} m off");
+    assert!(held, "held at the corner by the model's point");
+}
+
 /// Live ev1213-face-sketch-line-start-2p5-off-model-corner: near a model corner of the sketch's face the edge taken is
 /// the one nearer on screen (live: the top edge 3.6 px away, not the side 4.9 px away), whichever runs more across.
 #[gpui::test]

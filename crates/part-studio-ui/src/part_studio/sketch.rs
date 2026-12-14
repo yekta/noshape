@@ -1021,7 +1021,24 @@ impl PartStudioView {
         if own || matches!(hovered, Some(ExternalSnap::Vertex { .. })) {
             return hovered;
         }
-        self.plane_point_snap(cursor, vp).or_else(|| self.plane_vertex_snap(cursor, vp)).or(hovered).or_else(|| self.plane_edge_snap(cursor, vp))
+        // (Of the hovered edge and another on the plane, the nearer on screen: live ev1213-face-sketch-line-start-2p5-off-
+        // model-corner, the top edge 3.6 px away, not the side 4.9 px away the GPU lit.)
+        let nearer = |h: Option<ExternalSnap>| {
+            let Some((at, lit)) = h.as_ref().and_then(|s| match s {
+                ExternalSnap::Edge { position, reference, midpoint: false, .. } => Some((*position, reference.clone())),
+                _ => None,
+            }) else {
+                return h;
+            };
+            let Some(frame) = self.sketch.as_ref().map(|ed| ed.frame) else { return h };
+            let Some(cursor_s) = vp.project(frame.to_world(cursor)) else { return h };
+            let seen = |q: DVec2| vp.project(frame.to_world(q)).map_or(f64::MAX, |s| (s - cursor_s).length());
+            match self.plane_edge_snap(cursor, vp) {
+                Some(ExternalSnap::Edge { position, reference, midpoint: false, tangent }) if reference != lit && seen(position) + 1.0 < seen(at) => Some(ExternalSnap::Edge { position, reference, midpoint: false, tangent }),
+                _ => h,
+            }
+        };
+        self.plane_point_snap(cursor, vp).or_else(|| self.plane_vertex_snap(cursor, vp)).or_else(|| nearer(hovered)).or_else(|| self.plane_edge_snap(cursor, vp))
     }
 
     /// The nearest model vertex on this sketch's plane within the 15 px square round the pointer, seen or behind a part
