@@ -1,0 +1,584 @@
+{
+ "name": "ev1214-session-pattern-types",
+ "start": "boss-block",
+ "about": "boss-block (block x -20..20, y -15..15, z 0..10, Extrude 2 a r4 boss at (10,0) z 10..20): Linear pattern: dialog read on open; Feature pattern, Extrude 2, Direction the front bottom edge (0,-15,0), Distance 12, Instance count 3 (+Tab, read each); hover ids along the pattern direction at (24..46,0,20) (a count/distance manipulator?); hover + click an instance's top (22,0,20) in the preview (skip?); Reapply features on; Face pattern with the boss side (10,-4,15) and top (10,0,20); Part pattern with Part 1; Cancel. Circular pattern: Feature pattern Extrude 2 about the front right vertical edge (20,-15,5), count 4; Cancel. c194/js/dlg.js reads the dialog text and red items. Live: Linear pattern opens as Part pattern, 'Entities to pattern' empty, active, red, OK disabled (Distance 25 mm, count 2). Feature pattern: 'Features to pattern' red; Extrude 2 from the list fills it and turns Direction red (the next empty required field). Direction field + the front bottom edge -> 'Edge of Extrude 1'; title ok after Distance 12 + Tab; count 3 + Tab draws one more instance (the only pixels that change: no count arrow seen). Hovering along the direction gives face ids; a click on an instance's top face in the preview does nothing (Skip instances off). Reapply features on. Face pattern: 'Faces to pattern' red; the boss side alone leaves the title error, side + top ok. Part pattern: Part 1 -> ok. Circular pattern: Part pattern, Angle 360 deg, count 4, Equal spacing on; Feature pattern of Extrude 2 about the edge (20,-15,5): title stays error. Cancel.",
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "base"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Linear pattern"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "lp-open"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/dlg.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Part pattern",
+    "pick": "Feature pattern"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Extrude 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Direction"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     0,
+     -15,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "lp-feature"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/dlg.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Distance"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "12"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "lp-12"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/dlg.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Instance count"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "3"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "lp-count3"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/dlg.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     24,
+     0,
+     20
+    ]
+   },
+   "ms": 500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/hov-ids.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     30,
+     0,
+     20
+    ]
+   },
+   "ms": 500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/hov-ids.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     36,
+     0,
+     20
+    ]
+   },
+   "ms": 500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/hov-ids.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     20
+    ]
+   },
+   "ms": 500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/hov-ids.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     46,
+     0,
+     20
+    ]
+   },
+   "ms": 500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/hov-ids.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     22,
+     0,
+     20
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     22,
+     0,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "lp-click-instance"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/dlg.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Reapply features",
+    "set": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "lp-reapply"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/dlg.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Feature pattern",
+    "pick": "Face pattern"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "lp-face-type"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/dlg.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     10,
+     -4,
+     15
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     10,
+     0,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "lp-faces"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/dlg.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Face pattern",
+    "pick": "Part pattern"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "lp-part"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/dlg.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Circular pattern"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "cp-open"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/dlg.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Part pattern",
+    "pick": "Feature pattern"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Extrude 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Axis of pattern"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     -15,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "cp-feature"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/dlg.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Instance count"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "4"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "cp-count4"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/dlg.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "done"
+  }
+ ]
+}

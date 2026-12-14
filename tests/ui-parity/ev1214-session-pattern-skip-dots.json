@@ -1,0 +1,310 @@
+{
+ "name": "ev1214-session-pattern-skip-dots",
+ "start": "boss-block",
+ "about": "boss-block: Linear pattern, Feature pattern of Extrude 2 along the front bottom edge (0,-15,0), Distance 13, count 3 (as pattern-skip-arrows left it). Skip instances on: the preview draws small dots at the instances (c195's skip-on shot: px (1155,492) and (1195,504); its clicks on the instances' top faces did nothing). Hover (hover ids) + click each dot (read Instances to skip after each), then the first dot again (unskip?); Cancel. Live: Linear feature pattern of Extrude 2, Distance 13, count 3, Skip instances on: an 'Instances to skip' box and small dots at the instances. Hovering a dot turns it dark blue ~(61,108,162) (no hover id). Clicking the first dot: the box lists '(1, 0) \u00d7' with a CLEAR link, that instance leaves the preview (the row turns error for this one). Clicking the second dot: '(1, 0) \u00d7 (2, 0) \u00d7', row ok. Clicking the first dot again unskips it: '(2, 0) \u00d7' only, the instance is back. Cancel.",
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Linear pattern"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Part pattern",
+    "pick": "Feature pattern"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Extrude 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Direction"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     0,
+     -15,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Distance"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "13"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Instance count"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "3"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Skip instances",
+    "set": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "skip-on"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1155,
+     492
+    ]
+   },
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/hov-ids.js"
+  },
+  {
+   "do": "shot",
+   "name": "dot2-hover"
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1155,
+     492
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "dot2-click"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1195,
+     504
+    ]
+   },
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/hov-ids.js"
+  },
+  {
+   "do": "shot",
+   "name": "dot3-hover"
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1195,
+     504
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "dot3-click"
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1155,
+     492
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "dot2-again"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "done"
+  }
+ ]
+}

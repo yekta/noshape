@@ -1,0 +1,326 @@
+{
+ "name": "ev1214-session-measure-off-mid",
+ "start": "block",
+ "about": "block 40 x 30 x 10, the edge picks away from the midpoints (c194's (20,0,10) / (20,0,0) / (40,15,10) all picked the edges' midpoint POINTS): one edge (10,0,10), + the edge (40,22,10), + the face (40,15,5) (3 entities; [ details); clear; two parallel edges (10,0,10) + (30,30,0) with [ details, Max distance, Min distance, Show all; clear; vertex (40,30,10) + bottom face (20,15,0); clear; one face, the top (20,15,10). c194/js/mread.js reads the readout rows, the details text and selects. Live: one edge (10,0,10): Length 40.000 mm. + the right top edge (40,22,10): 'Perp lines angle 90.000 deg' only. + the right face (3 entities): the bar is empty; [ details: Area 300.000 mm2 and Length 70.000 mm (the two edges summed). Edge + the right top edge's midpoint (the click at (30,30,0) landed there): Min dist 15.000 (X 0 / Y 15 / Z 0); details: Max dist 42.720 (40 / 15 / 0), Length 40; Max distance alone and Min distance alone each show their row. Vertex (40,30,10) + an edge (the bottom-face click hit an edge): Min dist 30.000. One face (top): Area 1200.000 mm2.",
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     10,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "m1-edge"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/mread.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     40,
+     22,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "m2-edges"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/mread.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     40,
+     15,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "m3-plus-face"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/mread.js"
+  },
+  {
+   "do": "key",
+   "key": "["
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "m3-details"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/mread.js"
+  },
+  {
+   "do": "key",
+   "key": "["
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     10,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     30,
+     30,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "par-edges"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/mread.js"
+  },
+  {
+   "do": "key",
+   "key": "["
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "par-details"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/mread.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Show all",
+    "pick": "Max distance"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "par-max"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/mread.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Max distance",
+    "pick": "Min distance"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "par-min"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/mread.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Min distance",
+    "pick": "Show all"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "key",
+   "key": "["
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "vertex": [
+     40,
+     30,
+     10
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "vertex-face"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/mread.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "face1"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/mread.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "done"
+  }
+ ]
+}

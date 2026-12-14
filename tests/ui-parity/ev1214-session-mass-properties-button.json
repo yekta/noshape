@@ -1,0 +1,227 @@
+{
+ "name": "ev1214-session-mass-properties-button",
+ "start": "overlap",
+ "about": "overlap (Part 1 block 0..40 x 0..30 x 0..10, Part 2 20 x 10 x 15 at x 30..50 y 10..20): the Mass properties button at the bottom right (px 1899,946; the toolbar 'tool' route opened the command search instead, c195): hover it, click it with nothing selected, Part 1 row, + Part 2 row, hover the top face, hover the panel area, Part 1 row again (Part 2 only), the top face, click empty, the button again (closes?), Escape. c194/js/mp2.js reads the outermost visible elements with 'mass' in the class (text), the hovered element, tooltips. Live: the bottom-right button (tooltip 'Display mass and section properties') opens 'Mass and section properties' as a dialog on the left (x 214, 440 px wide): Part / Face tabs, 'Parts to measure', Mate connector for reference frame, Show calculation variance, Mass (Override), Volume, Surface area, Center of mass (Override), Mass moments of inertia (lb mm\u00b2) Lxx..Lzz; the button stays lit. Part 1 row -> 'Part 1 \u00d7'; Part 2 row -> both listed; hovering the top face or the panel changes nothing; Part 1 row again removes it (Part 2 only); a click on Part 1's top face adds 'Part 1' back (a face pick picks its part on the Part tab); click empty keeps both; the button again keeps it open; Escape closes it. (The value texts are inputs the read does not include.)",
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1899,
+     946
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "btn-hover"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/mp2.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1899,
+     946
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "open-empty"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/mp2.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "part1"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/mp2.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "parts12"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/mp2.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "hover-face"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/mp2.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1700,
+     700
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "hover-panel"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/mp2.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "part2-only"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/mp2.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "a-face"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/mp2.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "cleared"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/mp2.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1899,
+     946
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "btn-again"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/mp2.js"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "done"
+  }
+ ]
+}

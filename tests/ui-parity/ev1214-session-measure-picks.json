@@ -1,0 +1,365 @@
+{
+ "name": "ev1214-session-measure-picks",
+ "start": "block",
+ "about": "block 40 x 30 x 10: select one edge (20,0,10), + the vertex (40,30,10), + the face (40,15,5): readout rows after each (c194/js/mread.js: rows name/value/units, the details panel text, its selects, toasts); clear; two edges front-bottom (20,0,0) + right-top (40,15,10); [ opens details: Measure type Show all -> Min distance -> Max distance -> Show all; Length unit Millimeter -> Inch; Angle unit Degree -> Radian; back; [ closes; hover the readout value (1761,947), click it (clipboard read c194/js/clip.js), right-click it. Live: the edge picks at (20,0,10) / (20,0,0) / (40,15,10) are the edges' MIDPOINTS: selection POINT of EDGE, readout 'Point' X 20 Y 0 Z 10. + vertex (40,30,10): Min dist 36.056 mm. + the face (40,15,5) (3 entities): no readout at all, the measure lines go. Two midpoints: Min dist 26.926; [ opens details (Measure type Show all / Position / Center position / Min distance / Max distance / Length / Diameter / Radius / Angle / Face tangent angle / Curvature deviation / Surface area; Length unit; Angle unit): Min dist 26.926 with X 20 / Y 15 / Z 10. Max distance: 'No measurements of this type available for current selection.' Inch: 1.060 in, 0.787 / 0.591 / 0.394. Radian changes nothing here. [ closes. Hovering, clicking (clipboard stays empty) or right-clicking the value: nothing on screen changes.",
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "m1-edge"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/mread.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "vertex": [
+     40,
+     30,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "m2-edge-vertex"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/mread.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     40,
+     15,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "m3-plus-face"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/mread.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     40,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "m2-edges"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/mread.js"
+  },
+  {
+   "do": "key",
+   "key": "["
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "details"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/mread.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Show all",
+    "pick": "Min distance"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "min"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/mread.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Min distance",
+    "pick": "Max distance"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "max"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/mread.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Max distance",
+    "pick": "Show all"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Millimeter",
+    "pick": "Inch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "inch"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/mread.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Degree",
+    "pick": "Radian"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "radian"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/mread.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Inch",
+    "pick": "Millimeter"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Radian",
+    "pick": "Degree"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "key",
+   "key": "["
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "closed"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/mread.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1761,
+     947
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/mread.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1761,
+     947
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "value-click"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/mread.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/clip.js"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "px": [
+     1761,
+     947
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "value-rclick"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/mread.js"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "done"
+  }
+ ]
+}
