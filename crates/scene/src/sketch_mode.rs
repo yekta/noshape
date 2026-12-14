@@ -2932,7 +2932,10 @@ impl SketchEditor {
             };
             // (The hover came from the last place.)
             let picked = data.sketch.pick_on_screen(p, reach, metric.as_ref()).map(|h| (h, p)).or(self.hover.filter(|h| near(*h)).map(|h| (h, last.unwrap_or(p))));
-            if let Some(h) = picked.filter(|(h, at)| !is_point(&data.sketch, *h) && rim_ok(*h) && !ends_or_middle(*h, *at)).map(|(h, _)| h) {
+            // Nor from its end point the last move was on (live2 0bcd9163c0 ev1213-sketch-hover-first-line-start-*: off
+            // the last line's end, 4 px beside it 9 px along, no PARALLEL or PERPENDICULAR to it after).
+            let left_end = |h: EntityId| self.snapped_point.is_some_and(|sp| data.sketch.entity(h).and_then(|e| e.endpoints()).is_some_and(|(s, e)| s == sp || e == sp));
+            if let Some(h) = picked.filter(|(h, at)| !is_point(&data.sketch, *h) && rim_ok(*h) && !ends_or_middle(*h, *at) && !left_end(*h)).map(|(h, _)| h) {
                 self.wake(h);
                 self.woken_curves.retain(|x| *x != h);
                 self.woken_curves.insert(0, h);
@@ -14973,6 +14976,39 @@ mod tests {
             let parallel = d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Parallel { .. }));
             assert!(!parallel, "{len} mm: no PARALLEL");
         }
+    }
+
+    /// Live2 0bcd9163c0 ev1213-sketch-hover-first-line-start-then-end-1p75-right-of-it (Top, 3.63 px/mm): the pointer
+    /// leaves the last line's end, 4 px beside that line 9 px along it, on its way to the first line's start; the next
+    /// line, 88.5 deg to the last one, gets no PERPENDICULAR (and draw-far-line-then-end-above-it: no PARALLEL).
+    #[test]
+    fn a_line_left_from_its_end_doesnt_wake_as_live2_0bcd9163c0() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let wpp = 1e-3 / 3.6307;
+        let (mut ed, mut d) = editor(Tool::Line);
+        ed.world_per_px = wpp;
+        ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+        click(&mut ed, &mut d, mm(10.1885, 5.0943));
+        click(&mut ed, &mut d, mm(30.0148, 5.0943));
+        ed.cancel();
+        ed.set_tool(Tool::Line);
+        click(&mut ed, &mut d, mm(40.2033, 20.2393));
+        let end = mm(45.1599, 28.2249);
+        click(&mut ed, &mut d, end);
+        ed.cancel();
+        ed.hover = d.sketch.pick(end, wpp * 4.0);
+        ed.set_tool(Tool::Line);
+        let to = mm(10.1885, 5.0943);
+        let steps = ((to - end).length() / (10.0 * wpp)).ceil() as usize;
+        for k in 1..=steps {
+            let p = end + (to - end) * (k as f64 / steps as f64);
+            ed.pointer_move(&mut d, p, false, false);
+            ed.hover = d.sketch.pick(p, wpp * 4.0);
+        }
+        click(&mut ed, &mut d, mm(-4.9566, 32.08));
+        click(&mut ed, &mut d, mm(11.95, 22.0));
+        let square = d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Perpendicular { .. } | ConstraintKind::Parallel { .. }));
+        assert!(!square, "no PERPENDICULAR: {:?}", d.sketch.constraints().map(|c| c.kind.clone()).collect::<Vec<_>>());
     }
 
     /// Live2 4bcb675fd2, 8241cc4ffd, 733b98ab19 (ev1213-sketch-{250,76,40}px-line-woken-then-*deg-off-parallel*; Top, 3.6
