@@ -26,7 +26,12 @@ impl PartStudioView {
 
     pub(super) fn dissolve_folder(&mut self, folder: u32, cx: &mut Context<Self>) {
         self.doc.update(cx, |doc, cx| {
-            doc.edit_studio(self.tab, noshape_ops::studio::UNPACK_FOLDER_DESCRIPTION, cx, |ps| ps.dissolve_folder(folder));
+            // Its features unsuppressed hide the sketches they use again (live2 ev1212-fl-folder-suppress-then-unpack-undo-redo
+            // s25: Sketch 2 hidden).
+            doc.edit_studio(self.tab, noshape_ops::studio::UNPACK_FOLDER_DESCRIPTION, cx, |ps| {
+                ps.dissolve_folder(folder);
+                noshape_ops::studio::sync_sketch_visibility(ps);
+            });
         });
     }
 

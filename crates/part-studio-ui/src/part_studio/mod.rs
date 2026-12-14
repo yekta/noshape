@@ -366,6 +366,14 @@ impl DraftHistory {
         Some(prev)
     }
 
+    /// Undo of the recorded steps only: a refused value isn't one (live ev1212-fillet-edit-radius-zero-undo-redo s68:
+    /// Radius 0 mm stays, in error, and Redo stays off).
+    pub fn undo_recorded(&mut self) -> Option<Feature> {
+        let prev = self.undo.pop()?;
+        self.redo.push(std::mem::replace(&mut self.last, prev.clone()));
+        Some(prev)
+    }
+
     pub fn redo(&mut self) -> Option<Feature> {
         let next = self.redo.pop()?;
         self.undo.push(std::mem::replace(&mut self.last, next.clone()));
@@ -2990,7 +2998,16 @@ impl PartStudioView {
         let Some(e) = &mut self.edit else { return };
         e.history.dragging = false;
         let dialog = e.dialog.clone();
-        let restored = if redo { e.history.redo() } else { e.history.undo(&dialog.read(cx).feature) };
+        // (A value the dialog refuses, out of its range or of the wrong type, isn't a step: Undo takes back the step
+        // before it, if any.)
+        let refused = dialog.read(cx).has_invalid_value() || dialog.read(cx).range_error().is_some();
+        let restored = if redo {
+            e.history.redo()
+        } else if refused {
+            e.history.undo_recorded()
+        } else {
+            e.history.undo(&dialog.read(cx).feature)
+        };
         let Some(f) = restored else { return };
         let refilled = dialog.update(cx, |d, cx| {
             let was_empty = d.selection_empty("sketchPlane");
@@ -4315,6 +4332,16 @@ impl PartStudioView {
 
     fn set_rollback(&mut self, index: Option<usize>, cx: &mut Context<Self>) {
         self.ui.rollback_folder_top = None;
+        // A selected folder the bar leaves wholly below it is deselected (live2 ev1212-fl-folder-rollback-above-folder-undo-redo
+        // s15); one the bar goes into stays (live fl-folder-rollback-into-folder s11).
+        if let (Some(folder), Some(at)) = (self.ui.selected_folder, index)
+            && self.studio(cx).is_some_and(|s| {
+                let ids = s.folder_features(folder);
+                !ids.is_empty() && ids.iter().all(|id| s.index_of(*id).is_some_and(|i| i >= at))
+            })
+        {
+            self.ui.selected_folder = None;
+        }
         self.doc.update(cx, |doc, cx| {
             doc.edit_studio(self.tab, noshape_ops::studio::ROLLBACK_DESCRIPTION, cx, |ps| noshape_ops::studio::set_rollback(ps, index));
         });
@@ -6647,7 +6674,17 @@ impl PartStudioView {
                             this.selected_features = t.clone();
                             this.refresh_scene(false, cx);
                         }
-                        this.open_folder_prompt(t.clone(), window, cx)
+                        // A selected folder goes in with them, and what lies between (live2
+                        // ev1212-fl-folder-second-folder-undo-redo s18-25: F2 (3)).
+                        let mut t = t.clone();
+                        if let Some(f) = this.ui.selected_folder {
+                            for x in this.folder_features(f, cx) {
+                                if !t.contains(&x) {
+                                    t.push(x);
+                                }
+                            }
+                        }
+                        this.open_folder_prompt(t, window, cx)
                     }),
                 ))
                 .separator();
@@ -7918,7 +7955,11 @@ impl PartStudioView {
                 }
                 t
             };
-            let multi = targets(view.read(cx)).len() > 1;
+            // A selected folder the row isn't in makes it a selection's menu too (live2 ev1212-fl-folder-second-folder-undo-redo
+            // s15: F1 selected, Extrude 1's row: Add selection to folder…, Suppress, Dynamic suppression, Clear selection,
+            // Add appearance to feature…, Delete).
+            let other_folder = view.read(cx).ui.selected_folder.is_some_and(|f| !view.read(cx).folder_features(f, cx).contains(&id));
+            let multi = targets(view.read(cx)).len() > 1 || other_folder;
             // Live (assembly/142): once an expression is set the row offers
             // "Unsuppress" (drops the expression) and "Edit dynamic
             // suppression" in place of Suppress and the submenu.

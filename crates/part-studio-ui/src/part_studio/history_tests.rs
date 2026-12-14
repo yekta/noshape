@@ -120,6 +120,37 @@ fn undo_in_a_focused_dialog_field_leaves_it(cx: &mut TestAppContext) {
     assert_eq!(text(cx).as_deref(), Some("25 mm"), "the field stays 25 mm");
 }
 
+/// Live ev1212-fillet-edit-radius-zero-undo-redo (qa EV1212-FILLET-DIALOG-UNDO-KEEPS-ERRORED-FIELD): Fillet 1 edited to
+/// Radius 0 mm, ✓ refused; mod+z then mod+y leave the dialog as it was (Radius 0 mm in error, Undo and Redo off).
+#[gpui::test]
+fn undo_leaves_a_refused_value_in_an_edit_dialog(cx: &mut TestAppContext) {
+    let (window, view) = block_fillet(cx, "hist-dlg-undo-refused");
+    let fillet = feature(cx, &view, "Fillet 1");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(fillet, w, cx))).unwrap();
+    draw(cx, window);
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().map(|e| e.dialog.clone())).expect("Fillet 1's dialog");
+    cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| d.focus_field_selected("radius", w, cx))).unwrap();
+    draw(cx, window);
+    keys(cx, window, &["0", "tab"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.accept_edit(false, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert!(cx.update(|cx| view.read(cx).edit.is_some()), "✓ refused");
+    cx.update_window(window, |_, w, cx| {
+        let focus = view.read(cx).focus.clone();
+        w.focus(&focus, cx);
+    })
+    .unwrap();
+    let text = |cx: &mut TestAppContext| cx.update(|cx| dialog.read(cx).input_text("radius", cx).map(|t| t.0));
+    for key in ["secondary-z", "secondary-y"] {
+        keys(cx, window, &[key]);
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        assert!(cx.update(|cx| view.read(cx).edit.is_some()), "{key}: the dialog stays");
+        assert_eq!(text(cx).as_deref(), Some("0 mm"), "{key}: Radius stays 0 mm");
+        assert_eq!(cx.update(|cx| view.read(cx).draft_history_state()), (false, false), "{key}: nothing to undo or redo");
+    }
+}
+
 /// Live hist25-dlg-undo-pick: in a new Fillet with the back top edge picked, mod+z undoes the pick (Entities to fillet
 /// empty, Undo off, Redo on) and the dialog stays.
 #[gpui::test]
