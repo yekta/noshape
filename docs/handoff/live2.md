@@ -4,8 +4,8 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (04:54 UTC 12-14) lists/gens in /root/live2-scratch/l24 (c141 = c141-c143 gens/js/live*.json)
-- Nothing running. Queued c141-c149 (last 10b6eccf c146, 606b0ff5 c147, 25e3696d c148, 8486d741 c149). Ruling DECISIONS 4a21e974ae: cells where live hover never registers are dropped (NOT a recorder bug, c138 checks).
+## NOW (07:4x UTC 12-14) lists/gens in /root/live2-scratch/l24 (c141 = c141-c143 gens/js/live*.json)
+- RUNNING: c153 = 4 end-to-end session seeds (ev1214-session-*) on unit l24-c153b-l4 via ev/lane-long.sh (per-seed timeout 3300 s; ~7 s per runner step). Then put c153 (write c153/live.json), land, report. Queued c141-c152 (c150 09bd4a5f, c151 dcef57b0, c152 364d0f99).
 - Parity captures: bin/featexp.mjs <lane> <did> <wid> <eid> <feature> <part> <outPrefix> <sketch>... (rollback after a feature, STEP + mass props + sketches, restores). core IS in roster.md: message it directly.
 - 12-14 facts: Trim circle/arc/line-in-circle (centre point = boundary; outside end leaves a POINT; lone circle deleted);
   ellipse far part trims to the near arc (+2 COINCIDENT); near ellipse part, spline right part: hover dead -> dropped.
@@ -16,10 +16,10 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   nothing); flipped (c141/flip.js) Part 2 stands on Part 1 and a 240 px drag rotates it -14.25 deg about the mate axis,
   one undo step. Transforms via c141/revtf.js (REST occurrences); c141/rev1.js presses a part's up face from them.
 - Sketch fillet (c144/c145): r 5 + RADIUS, corner kept; typed before Enter ignored; 2 corners -> first only.
-- Lead areas 1-4 DONE (c146-c149). NEXT (lead; check coverage first): (1) viewport: wheel zoom/tick (to pointer?),
-  orbit deg/px, pan, view cube hover/click/arrows, Shift+arrows, dblclick/fit timing; (2) pick+hover: Revolve axis, Sweep
-  path chain, Plane types+preview, Mate connector inference pts; (3) Hole on face vs sketch pts, Hole Tab order;
-  (4) sketch constraint/dim right-click menus, constraint toolbar hover/enable with 1/2/3 selected. Findings direct.
+- Lead lists DONE: c150 (constraint toolbar 1-3 sel, rclick menus, Revolve axis/Sweep path/Plane/Hole), c151 (view anim+wheel, zoom limits),
+  c152 (field step keys, Ctrl+Z edge cases, keys w/wo selection). Glyph rclick dropped (no glyph hover found). state.camera has mmPerPixel.
+  NOW (lead): 4 sessions (a) L-bracket (b) enclosure (c) turned part (d) flange edit history; c153/gen.py. Findings direct; short reports.
+  Lane 4 401 -> bash /root/live2-scratch/bin/relogin2.sh 4.
 - Workflow: L2 gen = head of c38/genl2eu.py (to the first sc[) + seeds; L4 gen = exec first 51 lines of
   c100/gen100.py (+ H, HE, PART, B/BA, TOP, CS); menus {"do":"js","file":".../b60/js/menu2.js"} -> step['js']['items'];
   analysis ~/tmp/live/an2s.py / an4c.py, px ex21/px.py <n> a b; put cu/put.py (asserts every step ok); units
