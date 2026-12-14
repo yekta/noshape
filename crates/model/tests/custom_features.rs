@@ -1692,6 +1692,50 @@ export const containmentProbe = defineFeature(function(context is Context, id is
     assert_ok(&r);
 }
 
+/// evCollision of a wire's patterned instances against a border wire (qa CUT1214-FILL-PATTERN-NONMANIFOLD, cf-fill-pattern's
+/// Fill pattern: its test pattern's wire bodies against the border's, each crossing instance a toolBody): every instance's
+/// own entry, as one by one (the instances' copies of an edge share its reference: the de-dup meant for a mesh part's
+/// facets merged them, 1800 instances kept, not 1736).
+#[test]
+fn collision_of_pattern_instances_keeps_each_instance() {
+    let src = studio(
+        r#"
+annotation { "Feature Type Name" : "Pattern collision probe" }
+export const patternCollisionProbe = defineFeature(function(context is Context, id is Id, definition is map)
+    precondition {}
+    {
+        opFitSpline(context, id + "seed", { "points" : [vector(0, 0, 0) * millimeter, vector(5, 0.5, 0) * millimeter, vector(10, 0, 0) * millimeter] });
+        opPattern(context, id + "pattern", { "entities" : qCreatedBy(id + "seed", EntityType.BODY),
+                "transforms" : [transform(vector(0, 2, 0) * millimeter), transform(vector(0, 4, 0) * millimeter), transform(vector(0, 6, 0) * millimeter)],
+                "instanceNames" : ["1", "2", "3"] });
+        opFitSpline(context, id + "border", { "points" : [vector(5, -1, 0) * millimeter, vector(5.5, 4, 0) * millimeter, vector(5, 9, 0) * millimeter] });
+        const border = qCreatedBy(id + "border", EntityType.BODY);
+        const instances = evaluateQuery(context, qCreatedBy(id + "pattern", EntityType.BODY));
+        const all = evCollision(context, { "tools" : qCreatedBy(id + "pattern", EntityType.BODY), "targets" : border });
+        var each = 0;
+        for (var instance in instances)
+        {
+            each += size(evCollision(context, { "tools" : instance, "targets" : border }));
+            var found = false;
+            for (var clash in all)
+                found = found || areQueriesEquivalent(context, clash.toolBody, instance);
+            if (!found)
+                throw regenError("an instance missing from " ~ size(all) ~ " collisions");
+        }
+        if (size(instances) != 3 || each < 3 || size(all) != each)
+            throw regenError("collisions: " ~ size(all) ~ " together, " ~ each ~ " one by one, " ~ size(instances) ~ " instances");
+    });
+"#,
+    );
+    let fx = Fixture::new(&src);
+    let mut ps = PartStudio::new();
+    let f = ps.new_feature(&fx.ty("patternCollisionProbe"), &fx.units).unwrap();
+    ps.features.push(f);
+    let mut reg = Regenerator::new();
+    let r = fx.regen(&mut reg, &ps);
+    assert_ok(&r);
+}
+
 /// Reported statuses replace the message but faulty parameters accumulate,
 /// newest first, also through a bare enum thrown afterwards (live "fs (10-25
 /// e)": std Hole's HOLE_NO_HITS keeps opHole's mapped Merge scope red).

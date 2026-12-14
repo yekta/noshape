@@ -1271,12 +1271,15 @@ fn ev_collision_detection(i: &mut Interp, a: Vec<Value>) -> R<Value> {
     type Hit = (crate::reference::Reference, Option<crate::reference::Reference>, k::Shape, Option<k::Shape>);
     // The solid bodies among the inputs (for containment).
     type Solids = Vec<(crate::reference::Reference, k::Shape)>;
-    let shapes = |refs: &[crate::reference::Reference]| -> (Vec<Hit>, Solids) {
+    // The faces standing for a mesh part's facets (each facet read as its one face).
+    type Meshes = std::collections::HashSet<crate::reference::Reference>;
+    let shapes = |refs: &[crate::reference::Reference]| -> (Vec<Hit>, Solids, Meshes) {
         let st = cx.state.lock();
         let q = QueryCx::new(&st);
         let solid = |b: usize| st.ctx.bodies[b].kind == crate::display::BodyKind::Solid;
         let mut out = Vec::new();
         let mut solids = Vec::new();
+        let mut meshes = Meshes::new();
         let mut seen = std::collections::HashSet::new();
         for r in refs {
             for e in q.from_ref(r) {
@@ -1296,6 +1299,9 @@ fn ev_collision_detection(i: &mut Interp, a: Vec<Value>) -> R<Value> {
                         let shape = faceted.as_ref().unwrap_or(&body.shape);
                         if solid(b) {
                             solids.push((r.clone(), shape.clone()));
+                        }
+                        if faceted.is_some() {
+                            meshes.insert(q.to_ref(&Ent::Face(b, 0)));
                         }
                         for (fi, f) in shape.faces().into_iter().enumerate() {
                             let fi = if faceted.is_some() { 0 } else { fi };
@@ -1321,9 +1327,9 @@ fn ev_collision_detection(i: &mut Interp, a: Vec<Value>) -> R<Value> {
                 }
             }
         }
-        (out, solids)
+        (out, solids, meshes)
     };
-    let ((ts, tool_solids), (gs, target_solids)) = (shapes(&tools), shapes(&targets));
+    let ((ts, tool_solids, tool_meshes), (gs, target_solids, target_meshes)) = (shapes(&tools), shapes(&targets));
     // Shapes whose boxes are apart never touch: only pairs whose boxes meet
     // need the kernel's distance (most of a Part Studio's pairs).
     let bbox = |s: &k::Shape| s.bounding_box(false).ok();
@@ -1425,16 +1431,20 @@ fn ev_collision_detection(i: &mut Interp, a: Vec<Value>) -> R<Value> {
                 }
             };
             touched.insert((tb.clone(), gb.clone()));
-            // A mesh's facets are one face: one entry for it, interfering where any facet does.
-            match pairs.entry((tr.clone(), gr.clone())) {
-                std::collections::hash_map::Entry::Occupied(e) => {
-                    if kind == "INTERFERE" {
-                        out[*e.get()].0 = kind;
+            // A mesh's facets are one face: one entry for it, interfering where any facet does. Only a mesh's: the
+            // entries of other faces, edges and owners stay one per pair of shapes, as before (std Fill pattern
+            // counts them: qa CUT1214-FILL-PATTERN-NONMANIFOLD, cf-fill-pattern 1736 instances, not 1800 and an error).
+            if tool_meshes.contains(tr) || target_meshes.contains(gr) {
+                match pairs.entry((tr.clone(), gr.clone())) {
+                    std::collections::hash_map::Entry::Occupied(e) => {
+                        if kind == "INTERFERE" {
+                            out[*e.get()].0 = kind;
+                        }
+                        continue;
                     }
-                    continue;
-                }
-                std::collections::hash_map::Entry::Vacant(e) => {
-                    e.insert(out.len());
+                    std::collections::hash_map::Entry::Vacant(e) => {
+                        e.insert(out.len());
+                    }
                 }
             }
             let mut m = vec![("type", clash(kind)), ("tool", one(tr)), ("target", one(gr))];
