@@ -4,8 +4,9 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (07:4x UTC 12-14) lists/gens in /root/live2-scratch/l24 (c141 = c141-c143 gens/js/live*.json)
-- RUNNING: c153 = 4 end-to-end session seeds (ev1214-session-*) on unit l24-c153b-l4 via ev/lane-long.sh (per-seed timeout 3300 s; ~7 s per runner step). Then put c153 (write c153/live.json), land, report. Queued c141-c152 (c150 09bd4a5f, c151 dcef57b0, c152 364d0f99).
+## NOW (08:5x UTC 12-14) lists/gens in /root/live2-scratch/l24 (c141 = c141-c143 gens/js/live*.json)
+- c153 sessions (c153/gen.py; lane ev/lane-long.sh = 3300 s timeout): l-bracket + enclosure DONE ok (rt/out, not yet put/landed); turned-part RERUNNING (unit l24-c153c-l4, added a 3 s start wait: 1st take failed "tool Sketch not found" at step 1); flange PARKED (lead: record (d) ONLY after Dimension recording is fixed). Then write c153/live.json (a,b,c), put, land, report. Analyzer ~/tmp/live/an153.py.
+- DIMENSION BUG (ours, lead 12-14: live works for users; port nothing from it): d + line pick (hover JFB) + placement click -> 0 dims, line unchanged, typed value lost; with/without n, hover path, raw down/up (c154/dimdbg.js: after the pick hover clears, no input box). Old sketch-dim-rclick-menu got LINEAR at placement. Next: find why (pick/placement events, CDP vs mouse, placement distance), fix, then (d) flange, then LIST earlier seeds that depend on a dimension (grep "\"d\"" key + dims in live outs) for re-recording. c152 ev1214-sketch-dimension-box-typed-mod-z claim VOID (skasm told). Queued c150 09bd4a5f, c151 dcef57b0, c152 364d0f99.
 - Parity captures: bin/featexp.mjs <lane> <did> <wid> <eid> <feature> <part> <outPrefix> <sketch>... (rollback after a feature, STEP + mass props + sketches, restores). core IS in roster.md: message it directly.
 - 12-14 facts: Trim circle/arc/line-in-circle (centre point = boundary; outside end leaves a POINT; lone circle deleted);
   ellipse far part trims to the near arc (+2 COINCIDENT); near ellipse part, spline right part: hover dead -> dropped.
