@@ -4,14 +4,14 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (18:3x UTC 12-14) lists/gens in /root/live2-scratch/l24 (c141 = c141-c143 gens/js/live*.json)
-- DONE 18:3x (queue empty, lead told): lead (v)(w)(x) queued 1575788a, 11 seeds (c194 gen + js dlg/mread/clip/mp2, c195, c196; live texts
-  c196/live_a.py; helpers c194/fs.py field red states, c194/tla.py tl pointerdown->redraws). Gaps: toolbar tool "Mass properties" opens the
-  command search (use px 1899,946 button); mass values are inputs (not read); no revolve angle / pattern count arrow found in shots.
-- DONE 17:5x: lead (s)(t)(u) 3cc0a9cd, (t2) 7ecbff3c (Extrude sticky L4); psui re-records ef92a386 (c188-c192; recorder 12-14.4 quick steps; timed walks use px).
-- DONE 12-14 15:4x: lead (p)(q)(r) queued 8abd6fb0 (5 ev1214-session-* seeds, c182-c186; lead told; queue empty). DECISIONS
-  42ca3ca1fe: EVERY action is a plain step (drag/key/wheel/click; long press = drag {rel_px:[0,0], moves:1, hold:true} ...
-  release); js ONLY reads. psui may send a re-record list (old seeds with js actions). Lint: grep -l "mouse\.\|keyboard\." on js.
+## NOW (19:4x UTC 12-14) lists/gens in /root/live2-scratch/l24 (c141 = c141-c143 gens/js/live*.json)
+- DONE 19:4x (queue empty, lead told): lead (x)(y)(z)(aa) landed 735ef8b523 (7) + queued 304f5317 (4 incl. psui probe missing-sketch-chips:
+  'Missing Face' when one region was picked, 'Missing Faces' when the sketch row was picked). c197-c200 gens + live_a.py; c197/fv.py per-step values,
+  c197/pd.py shot diff clusters, c197/msg.py message/parts; js c194/js/ddl.js reads an open dropdown's options. Recorder 12-14.5: Mass properties
+  = bottom-right button. Not landed (failed steps): delete-move-face(-2/-3), delete-face-modes ({dropdown:'Heal'} flaky after the side pick);
+  Delete face modes are Heal/Cap/Leave open. Flip with equal chamfer values shows no change: use unequal values.
+- DONE 18:3x: (v)(w)(x) 1575788a (11 seeds, c194-c196). DONE 17:5x: (s)(t)(u) 3cc0a9cd, (t2) 7ecbff3c; psui re-records ef92a386.
+- DONE 12-14 15:4x: (p)(q)(r) 8abd6fb0. DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
 - DONE 12-14 14:3x: (m) c179 hover matrix (c176 lost its selection: shift-click on a dim drops geometry selection; q toggle ends
   with the tool), (n) c177 nav timing (wheel = page.mouse.wheel(0, dy)), (o) c175 Boolean failures, c180 submenu retake: queued
   1af38a2f; psui c178 box drags + submenu probes landed cd32d505 (DROPPED main's 2 mm Fillet pin: put.py now refuses when main's
