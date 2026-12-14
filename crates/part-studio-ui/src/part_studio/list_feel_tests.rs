@@ -648,9 +648,11 @@ fn rows() -> Vec<Row> {
             let with = cx.update(|cx| l.view.read(cx).studio(cx).and_then(|s| s.configuration.configured.iter().find(|c| c.feature == fid && c.param == noshape_model::configuration::SUPPRESSED_PARAM).map(|c| c.input.clone())));
             expect((first_row, with), (true, Some(second)), "(the first input's submenu row, Extrude 2's suppression configured with)")
         } },
-        Row { id: "menu / a click on a submenu row opens it and keeps the menu", live: "Extrude 2's row menu, a click on Dynamic suppression: its submenu (Add expression…) opens beside the row and the menu stays open with the row lit; nothing runs (live2 12-14 probe ev1214-probe-menu-submenu-row-click-part-studio; DECISIONS e67545864e: the state gives the menu as the list, the submenu as its own field)", gap: false, check: |l, cx| {
+        Row { id: "menu / a hover opens a submenu, a click on its row changes nothing", live: "Extrude 2's row menu, the pointer onto Dynamic suppression and a click: its submenu (Add expression…) opens beside the row on the hover and the menu stays open with the row lit; the click (a second one too) neither runs anything nor closes it (live2 12-14 probe ev1214-probe-menu-submenu-row-click-part-studio; DECISIONS e67545864e: the state gives the menu as the list, the submenu as its own field; DECISIONS 8d39eb5ee9: hover only)", gap: false, check: |l, cx| {
             l.right_click(cx, "feature:Extrude 2");
             let at = l.bounds(cx, "menu:Dynamic suppression").ok_or("no Dynamic suppression row")?.center();
+            l.press(cx, at, MouseButton::Left, NONE, 1);
+            draw(cx, l.window);
             l.press(cx, at, MouseButton::Left, NONE, 1);
             draw(cx, l.window);
             let list = cx.update_window(l.window, |_, w, cx| l.view.read(cx).ui_state(w, cx)["list"].clone()).unwrap();
@@ -1691,6 +1693,41 @@ fn rows() -> Vec<Row> {
             let first: Vec<String> = l.menu(cx).into_iter().take(1).collect();
             l.keys(cx, "escape");
             expect((selected, first), ((true, Vec::new()), names(&["Rename"])), "((folder selected, features selected), menu's first row)")
+        } },
+        Row { id: "folders / a row menu's Add selection to folder… selects the row", live: "nothing selected, Extrude 2's row menu › Add selection to folder…: Extrude 2 selected while the name prompt is open; \"Alpha\", Enter: the folder holds it (live2 ev1212-fl-menu-add-selection-to-folder-undo-redo s4-11)", gap: false, check: |l, cx| {
+            l.right_click(cx, "feature:Extrude 2");
+            let at = l.bounds(cx, "menu:Add selection to folder…").ok_or("no Add selection to folder…")?.center();
+            l.press(cx, at, MouseButton::Left, NONE, 1);
+            let open = l.selected(cx);
+            gpui_kit::VisualTestContext::from_window(l.window, cx).simulate_input("Alpha");
+            l.keys(cx, "enter");
+            let alpha = l.folders(cx).into_iter().find(|f| f.0 == "Alpha").map(|f| f.1);
+            expect((open, alpha), (names(&["Extrude 2"]), Some(names(&["Extrude 2"]))), "(selected with the prompt open, Alpha's features)")
+        } },
+        Row { id: "folders / a selected folder goes into a row menu's new folder", live: "folder Alpha (Extrude 2) selected, Extrude 1's row menu › Add selection to folder…, \"Beta\", Enter: Beta holds Extrude 1, what lies between and Alpha (live2 ev1212-fl-folder-second-folder-undo-redo s15-25: F2 (3))", gap: false, check: |l, cx| {
+            l.right_click(cx, "feature:Extrude 2");
+            let at = l.bounds(cx, "menu:Add selection to folder…").ok_or("no Add selection to folder…")?.center();
+            l.press(cx, at, MouseButton::Left, NONE, 1);
+            gpui_kit::VisualTestContext::from_window(l.window, cx).simulate_input("Alpha");
+            l.keys(cx, "enter");
+            l.right_click(cx, "feature:Extrude 1");
+            let at = l.bounds(cx, "menu:Add selection to folder…").ok_or("no Add selection to folder…")?.center();
+            l.press(cx, at, MouseButton::Left, NONE, 1);
+            gpui_kit::VisualTestContext::from_window(l.window, cx).simulate_input("Beta");
+            l.keys(cx, "enter");
+            let parents = l.parents(cx);
+            expect(parents.iter().find(|p| p.0 == "Alpha").and_then(|p| p.1.clone()), Some("Beta".to_string()), "Alpha's parent")
+        } },
+        Row { id: "rollback bar / onto a folder row's top half: before the folder", live: "Extrude 2 in folder Alpha, the bar dropped just below the row above it (on Alpha's top half): rolled back to that row, Alpha rolled back (live2 ev1212-fl-folder-rollback-above-folder-undo-redo s15)", gap: false, check: |l, cx| {
+            l.click(cx, "feature:Extrude 2", NONE);
+            l.new_folder(cx, false);
+            gpui_kit::VisualTestContext::from_window(l.window, cx).simulate_input("Alpha");
+            l.keys(cx, "enter");
+            let order = l.order(cx);
+            let above = order.iter().position(|f| f == "Extrude 2").and_then(|i| i.checked_sub(1)).map(|i| order[i].clone());
+            let (from, to) = (l.at(cx, "rollback"), l.at_y(cx, "folder:Alpha", 4.));
+            l.drag(cx, from, to, true);
+            expect(l.rolled_to(cx), above, "rolled to")
         } },
         Row { id: "folders / a click on the selected folder deselects it", live: "Sketch 1 + Extrude 1, New folder, \"Boss\" typed, Enter: the folder selected alone; a click on its row: nothing selected (live fl47-folders s17, count 0)", gap: false, check: |l, cx| {
             l.click(cx, "feature:Sketch 1", NONE);

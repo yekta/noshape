@@ -6827,6 +6827,33 @@ impl PartStudioView {
                     _ => s.bg(gpui_kit::rgb(0xe0f0fb)).border_1().border_color(p().accent),
                 }
             })
+            // The rollback bar dropped on a folder row: its top half before the folder (live2
+            // ev1212-fl-folder-rollback-above-folder-undo-redo s15: the bar below Sketch 2, F1 rolled back); a collapsed
+            // folder's bottom half after its last feature, an expanded one's inside at its top (as a feature's drop).
+            .on_drag_move(cx.listener(move |this, e: &DragMoveEvent<RollbackDrag>, _, cx| {
+                if !e.bounds.contains(&e.event.position) {
+                    return;
+                }
+                let zone = if e.event.position.y >= e.bounds.center().y { 2 } else { 0 };
+                if this.ui.feature_drop.take().is_some() {
+                    cx.notify();
+                }
+                if this.ui.folder_drop.get() != Some((id, zone)) {
+                    this.ui.folder_drop.set(Some((id, zone)));
+                    cx.notify();
+                }
+            }))
+            .drag_over::<RollbackDrag>({
+                let drop = self.ui.folder_drop.clone();
+                move |s, _, _, _| if drop.get() == Some((id, 2)) { s.border_b_2().border_color(p().accent) } else { s.border_t_2().border_color(p().accent) }
+            })
+            .on_drop(cx.listener(move |this, _: &RollbackDrag, _, cx| {
+                let below = this.ui.folder_drop.take().is_some_and(|(f, z)| f == id && z == 2);
+                let Some(s) = this.studio(cx) else { return };
+                let at: Vec<usize> = s.folder_features(id).iter().filter_map(|f| s.index_of(*f)).collect();
+                let (Some(first), Some(last)) = (at.iter().min().copied(), at.iter().max().copied()) else { return };
+                this.drop_rollback(Some(if below && collapsed { last + 1 } else { first }), cx)
+            }))
             .on_drop(cx.listener(move |this, d: &FeatureDrag, _, cx| {
                 let zone = this.ui.folder_drop.take().filter(|(f, _)| *f == id).map(|(_, z)| z).unwrap_or(1);
                 if let Some(f) = d.folder {
@@ -7936,6 +7963,23 @@ impl PartStudioView {
             .icon_name("menu-delete");
             let folder = item("Add selection to folder…", Box::new(move |this, window, cx| {
                 let t = targets(this);
+                // The clicked row joins the selection while the name prompt is open (live2
+                // ev1212-fl-menu-add-selection-to-folder-undo-redo s4-7: Extrude 2 selected, count 1).
+                if !this.selected_features.contains(&id) {
+                    this.selected_features = t.clone();
+                    this.ui.anchor = Some(id);
+                    this.refresh_scene(false, cx);
+                }
+                // A selected folder goes in with them, and what lies between (live2
+                // ev1212-fl-folder-second-folder-undo-redo s18-25: F1 selected, Extrude 1's row: F2 (3)).
+                let mut t = t;
+                if let Some(f) = this.ui.selected_folder {
+                    for x in this.folder_features(f, cx) {
+                        if !t.contains(&x) {
+                            t.push(x);
+                        }
+                    }
+                }
                 this.open_folder_prompt(t, window, cx);
             }));
             // Live (feel/featurelist.json "feature_and_plane_on_feature"): with a default plane selected too, the

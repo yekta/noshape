@@ -904,13 +904,10 @@ impl Render for OsMenu {
                     OsMenuItem::Submenu { label, icon, menu, disabled } => row(ix)
                         .text_color(if *disabled { pal.text_faint } else { pal.text })
                         .when(hovered && !*disabled, |d| d.bg(hover_bg))
-                        // A click keeps the menu and opens the submenu (live asm-menu-edit-dynamic-suppression).
-                        .when(!*disabled, |d| {
-                            d.on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation()).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                                this.hovered = Some(ix);
-                                cx.notify();
-                            }))
-                        })
+                        // Only the hover opens the submenu; a click on the row keeps the menu and changes nothing, neither
+                        // opening a closed submenu nor closing an open one (DECISIONS 8d39eb5ee9; live2 pixel diffs of
+                        // ev1212-fl-menu-dynamic-suppression-escape and ev1212-fl-folder-expand-then-collapse).
+                        .when(!*disabled, |d| d.on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation()).on_click(|_, _, cx| cx.stop_propagation()))
                         .when_some(icon_el(icon, cx), |d, i| d.child(div().absolute().left(px(icon_x)).top(px((row_h - icon_sz) * 0.5)).size(px(icon_sz)).child(i)))
                         .child(div().flex_1().when(wraps || truncate, |d| d.min_w_0()).child(label_el(label, false)))
                         .child({
@@ -1153,8 +1150,8 @@ pub fn root_ui_state(cx: &App) -> Option<serde_json::Value> {
 fn state_of(menu: &Entity<OsMenu>, in_camera: bool, deepest: bool, cx: &App) -> Option<serde_json::Value> {
     let mut state = menu_rows_state(menu, in_camera, cx)?;
     let m = menu.read(cx);
-    // The deepest open submenu as `submenu`, beside the menu it hangs from with its row lit (live2 12-14 probe: a click
-    // on Dynamic suppression or Expand opens the submenu and keeps the menu, in a Part Studio and an Assembly). Live's
+    // The deepest open submenu as `submenu`, beside the menu it hangs from with its row lit (live2 12-14 probe: a
+    // hover on Dynamic suppression or Expand opens the submenu and keeps the menu, in a Part Studio and an Assembly). Live's
     // recorders up to 11-28 read the submenu as the list, later ones the menu: the runner takes the one the take read
     // (DECISIONS e67545864e). Not a page dropdown's (in-context-follow-position: Follow position ▸ open, the list its
     // menu).

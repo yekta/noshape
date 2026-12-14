@@ -2153,7 +2153,12 @@ impl FeatureDialog {
                         this.put_back(&path_s, v);
                     }
                     this.applied_typed |= retyped && !this.parse_errors.contains_key(&path_s);
-                    this.baselines.insert(path_s.clone(), state.read(cx).value().to_string());
+                    // Typed out of the field's range (Radius 0 mm, a count of 0) it is no undo step, as on Enter; a value
+                    // in range the feature fails with ("too large") is one (live2 ev1212-*-edit-*-undo-redo: Fillet
+                    // Radius 0 mm + Tab leaves Undo off, Shell's too-large Thickness turns it on).
+                    let text = state.read(cx).value().to_string();
+                    this.no_undo_step |= this.typed_pending && retyped && this.out_of_range(&path_s, &text);
+                    this.baselines.insert(path_s.clone(), text);
                     this.flush_typed(cx);
                     if matches!(this.spec_for_path(&path_s).map(|s| &s.kind), Some(ParamKind::Num(n)) if n.kind == noshape_model::params::NumKind::Real)
                         && let Some(short) = blurred_real(&state.read(cx).value())
@@ -2185,8 +2190,9 @@ impl FeatureDialog {
         self.baselines.insert(path.to_string(), text);
         self.just_applied = Some(path.to_string());
         state.update(cx, |s, cx| s.select_all(window, cx));
-        // A value that doesn't evaluate is no undo step (live ui-parity number-field-invalid).
-        self.no_undo_step |= self.typed_pending && self.value_errors().any(|(id, _)| id == path);
+        // A value that doesn't evaluate, or one out of its field's range, is no undo step (live ui-parity
+        // number-field-invalid; live2 ev1212-fillet-edit-radius-zero-undo-redo).
+        self.no_undo_step |= self.typed_pending && (self.value_errors().any(|(id, _)| id == path) || self.out_of_range(path, &state.read(cx).value()));
         cx.notify();
         true
     }

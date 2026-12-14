@@ -1003,8 +1003,16 @@ impl PartStudio {
         self.folders.iter().filter(|fd| fd.after == after && self.folder_count(fd.id) == 0 && !self.folders.iter().any(|c| c.parent == Some(fd.id))).collect()
     }
 
-    /// Remove a folder (its features stay in place).
+    /// Remove a folder (its features stay in place). A suppressed folder (every feature in it suppressed) takes its
+    /// suppression with it: unpacked, its features are unsuppressed (live2 ev1212-fl-folder-suppress-then-unpack-undo-redo
+    /// s25: Extrude 2 back, 2 parts).
     pub fn dissolve_folder(&mut self, folder: u32) {
+        let inside = self.folder_features(folder);
+        if !inside.is_empty() && self.features.iter().filter(|f| inside.contains(&f.id)).all(|f| f.suppressed) {
+            for f in self.features.iter_mut().filter(|f| inside.contains(&f.id)) {
+                f.suppressed = false;
+            }
+        }
         // Contents (features and sub-folders) move up to the parent folder.
         let parent = self.folder(folder).and_then(|f| f.parent);
         self.folders.retain(|f| f.id != folder);
@@ -1069,5 +1077,40 @@ mod body_map {
 
     pub fn deserialize<'de, V: Deserialize<'de>, D: Deserializer<'de>>(d: D) -> Result<BTreeMap<BodyId, V>, D::Error> {
         Ok(Vec::<(BodyId, V)>::deserialize(d)?.into_iter().collect())
+    }
+}
+
+#[cfg(test)]
+mod folder_tests {
+    use super::*;
+
+    /// Live2 ev1212-fl-folder-suppress-then-unpack-undo-redo s25: a suppressed folder unpacked leaves its features
+    /// unsuppressed; a folder with one feature still on keeps the suppressed one as it is.
+    #[test]
+    fn unpacking_a_suppressed_folder_unsuppresses_its_features() {
+        let units = UnitPrefs::default();
+        let mut ps = PartStudio::default();
+        let ids: Vec<FeatureId> = (0..2)
+            .map(|_| {
+                let f = ps.new_feature("assignVariable", &units).expect("a feature");
+                let id = f.id;
+                ps.insert_at_rollback(f);
+                id
+            })
+            .collect();
+        let suppress = |ps: &mut PartStudio, which: &[FeatureId]| {
+            for f in ps.features.iter_mut() {
+                f.suppressed = which.contains(&f.id);
+            }
+        };
+        let off = |ps: &PartStudio| ps.features.iter().filter(|f| f.suppressed).map(|f| f.id).collect::<Vec<_>>();
+        let folder = ps.new_folder(&ids, Some("F1".into()));
+        suppress(&mut ps, &ids);
+        ps.dissolve_folder(folder);
+        assert_eq!(off(&ps), Vec::<FeatureId>::new(), "the suppressed folder unpacked");
+        let folder = ps.new_folder(&ids, Some("F2".into()));
+        suppress(&mut ps, &ids[..1]);
+        ps.dissolve_folder(folder);
+        assert_eq!(off(&ps), ids[..1].to_vec(), "only part of it suppressed");
     }
 }

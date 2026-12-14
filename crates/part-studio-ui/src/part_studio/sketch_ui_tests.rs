@@ -5146,6 +5146,35 @@ fn an_escaped_folder_rename_records_nothing(cx: &mut TestAppContext) {
     assert_eq!(undo, undo_before, "no rename recorded");
 }
 
+/// Live2 ev1212-fl-folder-rename-empty-enter s23-25: a folder's name emptied in its Rename shows "Name is required."
+/// at once, as a part's; Enter drops it and keeps the name.
+#[gpui::test]
+fn an_emptied_folder_name_says_name_is_required(cx: &mut TestAppContext) {
+    let (window, view) = part_studio(cx, "folder-rename-empty");
+    let folder = cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            let tab = v.tab;
+            v.doc.update(cx, |doc, cx| {
+                doc.edit_studio(tab, "Add folder", cx, |ps| {
+                    noshape_ops::studio::add_folder(ps, &[], "F1");
+                })
+            });
+            v.studio(cx).and_then(|s| s.folders.first().map(|f| f.id)).expect("a folder")
+        })
+    });
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_folder_rename(folder, w, cx))).unwrap();
+    draw(cx, window);
+    let message = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).message.as_ref().map(|(_, m)| m.to_string()));
+    keys(cx, window, &["backspace"]);
+    draw(cx, window);
+    assert_eq!(message(cx).as_deref(), Some("Name is required."), "emptied");
+    keys(cx, window, &["enter"]);
+    draw(cx, window);
+    assert_eq!(message(cx), None, "after Enter");
+    let name = cx.update(|cx| view.read(cx).studio(cx).and_then(|s| s.folder(folder).map(|f| f.name.clone())));
+    assert_eq!(name.as_deref(), Some("F1"));
+}
+
 /// Live 11-02 (qa4's "Plane z10"): p hides every plane, a Plane feature's with the default ones, then shows them all.
 #[gpui::test]
 fn p_toggles_every_plane(cx: &mut TestAppContext) {

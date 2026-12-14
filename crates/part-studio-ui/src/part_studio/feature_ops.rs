@@ -127,11 +127,25 @@ impl PartStudioView {
         let name = self.studio(cx).and_then(|s| s.folder(folder)).map(|f| f.name.clone()).unwrap_or_default();
         let st = cx.new(|cx| InputState::new(window, cx).default_value(name));
         let sub = cx.subscribe_in(&st, window, move |this: &mut Self, st, ev: &InputEvent, _, cx| {
+            // An emptied name shows "Name is required." at once, as a part's (live2 ev1212-fl-folder-rename-empty-enter
+            // s23); Enter then drops it and keeps the name.
+            let required = |this: &Self| this.message.as_ref().is_some_and(|(_, m)| m == super::behaviors::NAME_REQUIRED);
+            if matches!(ev, InputEvent::Change) {
+                if st.read(cx).value().trim().is_empty() {
+                    this.message = Some((noshape_model::display::FeatureStatus::Error, super::behaviors::NAME_REQUIRED.into()));
+                } else if required(this) {
+                    this.message = None;
+                }
+                cx.notify();
+            }
             if matches!(ev, InputEvent::PressEnter { .. } | InputEvent::Blur) {
                 // Once, and only a change (as the default geometry's rename: the late blur after Esc recorded the
                 // unchanged name and ate the next menu click; core-workflow 8.5.2).
                 if this.folder_renaming.take().is_none() {
                     return;
+                }
+                if required(this) {
+                    this.message = None;
                 }
                 let v = st.read(cx).value().trim().to_string();
                 let old = this.studio(cx).and_then(|s| s.folder(folder)).map(|f| f.name.clone()).unwrap_or_default();

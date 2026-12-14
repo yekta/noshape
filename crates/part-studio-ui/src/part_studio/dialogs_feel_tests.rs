@@ -4299,3 +4299,33 @@ fn a_fillets_edge_menus_and_their_escape(cx: &mut TestAppContext) {
         "(B's menu, after Esc: menu and picks; A's menu, after a click away)"
     );
 }
+
+/// Live2 ev1212-fillet-edit-radius-zero-undo-redo s60-69 (and the pattern-count-0 edits): in an edit, a value typed out
+/// of its field's range is no undo step, by Tab or by Enter; Ctrl+Z then leaves the dialog as it is. A value in range is
+/// one.
+#[gpui::test]
+fn a_value_typed_out_of_range_is_no_undo_step(cx: &mut TestAppContext) {
+    let (window, view) = block(cx, "dlg-depth-out-of-range");
+    let ex = cx.update(|cx| view.read(cx).studio(cx).and_then(|s| s.features.iter().find(|f| f.name == "Extrude 1").map(|f| f.id))).expect("Extrude 1");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(ex, w, cx))).unwrap();
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("Extrude 1's dialog").dialog.clone());
+    draw(cx, window);
+    for (how, key, digit) in [("Tab", "tab", "6"), ("Enter", "enter", "7")] {
+        cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| d.focus_field_selected("depth", w, cx))).unwrap();
+        draw(cx, window);
+        keys(cx, window, &[digit, "0", "0", "space", "m", key]);
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        draw(cx, window);
+        assert_eq!(dialog.update(cx, |d, cx| d.field_text("depth", cx)), Some(format!("{digit}00 m")), "{how}");
+        assert_eq!(cx.update(|cx| view.read(cx).undo_redo_state(cx)), (false, false), "\"{digit}00 m\" (above 500 m), {how}");
+    }
+    keys(cx, window, &["secondary-z"]);
+    draw(cx, window);
+    assert_eq!(dialog.update(cx, |d, cx| d.field_text("depth", cx)).as_deref(), Some("700 m"), "Ctrl+Z leaves it");
+    cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| d.focus_field_selected("depth", w, cx))).unwrap();
+    draw(cx, window);
+    keys(cx, window, &["2", "0", "tab"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    draw(cx, window);
+    assert_eq!(cx.update(|cx| view.read(cx).undo_redo_state(cx)), (true, false), "\"20\" in range, Tab");
+}

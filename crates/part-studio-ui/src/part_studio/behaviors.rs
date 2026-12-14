@@ -1314,7 +1314,7 @@ impl UiState {
 /// The info toast while a Remove / Intersect tool misses the parts (live 234).
 pub(super) const NO_INTERSECTION: &str = "Selected tools and targets do not intersect.";
 /// The toast of a part rename emptied (live mistake-rename-blank).
-const NAME_REQUIRED: &str = "Name is required.";
+pub(super) const NAME_REQUIRED: &str = "Name is required.";
 
 /// Marks a Transform ghost's body id (scene only).
 const GHOST_INDEX_BIT: u32 = 1 << 31;
