@@ -1,26 +1,30 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-14 00:3x UTC). Routing: crate tests/T1/clippy NOSHAPE_RB_HOST=ymini or vibex9; gates + land queue vibe2;
-replays, release CLIs, g++-13 vibex9. LEAD owns my gates. Worktrees left: core-pat (gate), core-pipe (pipe #18, 4 modified
-files = old experiments, check before use), core-hd2 (docs). Removed 12-14: kh3-gate, tools, imp31, ord, ev12, ueo, 3558
-(scripts in /root/tmp/core/keep-*). LANDED: #21 (badf7ce24f), OFFSET ticket ticked (cefdb7601f). 3558 PARKED (lead 12-14):
-TICKETS SWEEP9-3558-TORUS-SEAM, branch core-3558-clean 6e43be1c65.
-SPEED-0498-REGEN fix COMMITTED ffa9b9debd (core-pat, branch core-chamfer-speed): too-wide chamfer skips the start retries
-(cli-suppress-segv 11.6-12.6 -> 8.3-9.6 s). gate 1 died on infra (vibe2 OOM); RE-ARMED 23:35 as unit core-gate-speed2 (waits for 15 GB; log
-/root/bool-scratch/gate-core-speed.out). Tell the lead if it dies on infra again. On PASS: land from core-pat (touch -c, land.sh).
-LOFT-CURVATURE-TO-POINT PARKED (TICKETS 8c11560f62 + e49bbea4a2): DEFAULT exact, MT 0.08 mm, MC 0.44 mm; live MC is an exact
-quintic of our formula with 0.01 strips + C1 knot v 0.25; quintic blends (W5 guides+profile, quintic Hermite side) halve the
-shape gap but area stays under the 0.1% bar. Startmagnitude 1.5 errors in live too (live2): not a gap. Scripts local
-~/tmp/core/l3 (bs.py STEP B-spline reader, form.py python copy of loft_to_point, cmp/cmp2/dec/res/srch*.py); vibex9
-~/tmp/core/l3/ex.py (delete features after Loft 3 on a copy, edit params, export STEP), ex2.py + run2.sh (FEAT env).
-PIPE #18 Bottom (in progress, ticket WORKSHOP-PIPE-BSURF-RELAXED): vs live2's STEP (d69f2ae9) with ours exported from the
-saved parity doc vibex9 ~/tmp/core/pm-bs2/c2-surf-workshop-pipe.noshape (the qa corpus copy is different geometry):
-all 4 sides within 0.06 mm, Top patch within 0.2 mm, Bottom bulges up to +1.0 mm mid (area 627.6 vs 617.6). Cause found:
-on Bottom's u0 side (shared with Top) live's cross derivative is NOT perpendicular to the edge: along part 0,2.0,4.4,7.1,9.4,
-10.7,11.0,10.2,7.9,3.5,0 and across 7.7..20.4 (ours across only, 90 deg; live 45 deg mid). Not Top's own dS/du there, not the
-projected chord. 12-14: linear xyz interpolation of the two corner cross
-derivatives projected on the tangent plane fits Bottom u0 in shape (along 9.3 vs 11) but NOT other sides (Top u0, Bottom u1),
-and Bottom's lean isn't Top's dS/du continued (same edge params, ratios differ): rule still unknown (scripts lean*.py). Next: find live's rule for that along part (op_coons_held E/F, features.cpp ~16990), e.g. fade of the
-corners' V-side derivatives without the across/along frame, or the support's isoparametric direction. Scripts pcmp.py, xder.py.
+RESUME HERE (12-14 04:3x UTC). Routing: crate tests/T1/clippy NOSHAPE_RB_HOST=ymini or vibex9; gates + land queue vibe2;
+replays, release CLIs, g++-13 vibex9. LEAD owns my gates. Worktrees left: core-pat (gate speed), core-pipe (branch
+core-pipe-lean, gate pipe; old experiments saved /root/tmp/core/keep-core-pipe), core-hd2 (docs). Removed 12-14: kh3-gate,
+tools, imp31, ord, ev12, ueo, 3558 (scripts /root/tmp/core/keep-*). 3558 PARKED: TICKETS SWEEP9-3558-TORUS-SEAM, branch core-3558-clean.
+GATES (lead armed; LAND EACH ON PASS, tell the lead on infra death; never poll land.sh --status):
+ (a) unit core-gate-speed2 on ffa9b9debd (SPEED-0498-REGEN chamfer, core-pat), log /root/bool-scratch/gate-core-speed.out;
+     running since 23:36, build + replay rounds done by 04:3x. Land: cd core-pat; git diff --name-only origin/main | xargs touch -c;
+     NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh.
+ (b) unit core-gate-pipe on edd43ca1de (core-pipe) starts after core-gate-speed2 + bool-gate-sh1663b. Same land steps from core-pipe.
+PIPE #18 (WORKSHOP-PIPE-BSURF-RELAXED): edd43ca1de = a held side's cross derivative is the plain Coons patch's put in the
+support's tangent plane (fits live's lean on all 8 sides within ~10%): Bottom 1.0 -> 0.32 mm off live (612.39 vs 616.74 mm²),
+Top 538.20 -> 539.46 (live 536.16), parity pipe 17 -> 20/33 (first diff Fill end). T1s/clippy (ymini), g++-13 (vibex9) OK.
+Probe (no arc length on the curvature-held side) was worse (Bottom 0.85-1.25 mm). Rest PARKED: shared edge still 18 deg off,
+Bottom u1 29 deg. Add a TICKETS note when landing. Scripts local ~/tmp/core/l3 lean4.py (Coons-direction test), pcmp.py, xder.py.
+NOW: SCORE #4 c2-cov2-transform-curvepattern-split-moveface-draft-loft: "Loft thin midplane" fixed on main (110/116);
+first diff feature 110 "Loft tangent to profile normal direction" (20 mm square on Top -> circle R 8 at z 30, start
+TANGENT_TO_PROFILE, end NORMAL_DIRECTION dir Top): Part 43 volume 8852.70 vs live 8877.94 (-0.28%). Live capture
+docs/parity/c2-cov2-loft-tangent-normal-live-1214.{step,json} (live2; copy local ~/tmp/core/l3/loft-tn-live.step, ours
+loft-tn-ours.step, compare lcmp.py: faces live 89/88/87/86 = ours 5005/5006/5007/5008, ours inside by up to 0.035 mm).
+Found: live face domain v [0,1] (B-spline extends to 1.006); z profile, correspondence and start tangents T0 match ours
+exactly (the "thirds" rule, features.cpp ~3740). ONLY the end tangent T1 at the circle (curved section, thirds1 false)
+differs: ours = projected chord; live ~radial to the circle (tangential part <= 0.3) with radial magnitude 6.142, 4.451,
+3.143, 2.436, 2.232 at u 0, .125, .25, .375, .5 (ours chord.radial 6.142, 4.480, 3.152, 2.296, 2.000). Rule for the magnitude
+still to find (not the thirds natural spline of |pc| or chord.radial). Then emulate in the loft's end field (features.cpp
+~3778-3900, `steps`/`thirds`), gate (kernel C++). vibex9: parity docs ~/tmp/core/pm-lean/ (12 h prune!), cli ~/tmp/core/cli-lean,
+~/tmp/core/l3/{ex2,fg,fl,fs}.py (export after FEAT / feature_get / list lofts / sketch params).
 DONE 12-13: (1) IMPELLER #31 CLOSED, v3 DROPPED (lead). The corpus doc was stale: its #31 names the pre-imprint own region
 and Move face 1 names the inner cylinder + a dead face. A fresh translation (core-imp31/.pm.sh <tag> <model>: parity_models
 NOSHAPE_PARITY_ONLY, doc kept in vibex9 ~/tmp/core/pm-<tag>, then rbprobe) gives base == v3 and Move face 1 11762.12 (live
