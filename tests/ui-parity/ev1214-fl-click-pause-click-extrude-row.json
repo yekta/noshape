@@ -1,0 +1,73 @@
+{
+ "name": "ev1214-fl-click-pause-click-extrude-row",
+ "about": "block-fillet: click the Extrude 1 row, wait 1.2 s, click it again: inline rename? (DOM: active element); Escape; undo. Live: click the Extrude 1 row, 1.2 s, click again: no inline rename (focus stays on BODY), nothing changes; Escape; no undo step.",
+ "area": "psui",
+ "start": "block-fillet",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Extrude 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Extrude 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "second"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c148/fldom.js"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "escaped"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c148/fldom.js"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "undone"
+  }
+ ]
+}

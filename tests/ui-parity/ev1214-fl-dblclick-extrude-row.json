@@ -1,0 +1,62 @@
+{
+ "name": "ev1214-fl-dblclick-extrude-row",
+ "about": "block-fillet (Sketch 1, Extrude 1, Fillet 1): double-click the Extrude 1 row: edit dialog or inline rename? (DOM: active element); Escape; undo. Live: double-clicking the Extrude 1 row opens its EDIT dialog (no inline rename): the row is selected+editing, Fillet 1 shows rolled-back, focus goes to the dialog's selection list; Escape closes it, all ok, no undo step.",
+ "area": "psui",
+ "start": "block-fillet",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Extrude 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "dbl"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c148/fldom.js"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "escaped"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c148/fldom.js"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "undone"
+  }
+ ]
+}

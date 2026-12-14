@@ -1,0 +1,80 @@
+{
+ "name": "ev1214-fl-f2-on-selected-extrude-row",
+ "about": "block-fillet: click the Extrude 1 row, press F2: inline rename? type Boss, Enter (name?); undo. Live: with the Extrude 1 row selected F2 does nothing (focus BODY); typing Boss + Enter changes nothing (name kept, no undo step).",
+ "area": "psui",
+ "start": "block-fillet",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Extrude 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "key",
+   "key": "F2"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "f2"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c148/fldom.js"
+  },
+  {
+   "do": "type",
+   "text": "Boss"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "entered"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c148/fldom.js"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "undone"
+  }
+ ]
+}

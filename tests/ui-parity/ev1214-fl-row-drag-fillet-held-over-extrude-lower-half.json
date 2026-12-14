@@ -1,0 +1,71 @@
+{
+ "name": "ev1214-fl-row-drag-fillet-held-over-extrude-lower-half",
+ "about": "block-fillet: press the Fillet 1 row and drag (held) onto the lower half of the Extrude 1 row (dy 7 px): shot + DOM (insert indicator) while held; release: new order? undo. Live: the Fillet 1 row held over the LOWER half of Extrude 1 = its own place: release changes nothing, no undo step.",
+ "area": "psui",
+ "start": "block-fillet",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "drag",
+   "from": {
+    "feature": "Fillet 1"
+   },
+   "to": {
+    "feature": "Extrude 1",
+    "dpx": [
+     0,
+     7
+    ]
+   },
+   "moves": 12,
+   "interval_ms": 60,
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "held"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c148/fldom.js"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "released"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c148/fldom.js"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "undone"
+  }
+ ]
+}
