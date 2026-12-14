@@ -306,3 +306,8 @@ each: date, ruling, reason. Newest at the bottom of its section. A ruling here w
 - 12-14 (lead, 00:4x) A Tab that live sends to a browser control outside Onshape's page (ev1213-extrude-face-picked-tab-twice:
   the second Tab after a pick lands on a browser corner button) is browser chrome, not app behaviour: that seed step is
   marked a known live/browser difference and not scored. Ours keeps Tab inside the dialog's fields.
+- 12-14 (lead, 00:5x) Shell seed 1663 (kernel_robustness a_shell_with_a_wall_thinner_than_asked_fails_as_live): Linux's
+  "0.040 mm wall" is an internal face left by OCCT's fuse; the Mac's 37-face result is the sound shell. Per the 12-13
+  00:0x ruling (keep ours when valid with the asked walls) the expected end is Ok on every OS: bool drops internal faces
+  after the slab fuse, checks walls >= t, and the test asserts that shell (renamed). Until that lands, the old test is
+  #[ignore]d on all OSes (it asserts a wrong result everywhere), test-only change, no gate, so CI's macOS signal returns.
