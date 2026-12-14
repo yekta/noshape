@@ -4,9 +4,9 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (01:16 UTC 12-14) lists/gens in /root/live2-scratch/l24
-- Running: L2 fa (c38/genl2fa.py: dimension hover with Line tool / two dims / open value box / circle dim), L4 c132
-  (Extrude Remove/New/Up-to-face hovers). Queued 2d3c16c1 + 41688575 (ew..ez, c124..c131). Uncommitted until done.
+## NOW (01:27 UTC 12-14) lists/gens in /root/live2-scratch/l24
+- Nothing running. All collected and queued: 2d3c16c1, 41688575, 40a41131 (last: fa + c132). Results sent
+  (skasm direct; psui via lead). fa: Line-on labels don't hover; a 2nd dimension (line 2) did not take.
 - Done 12-14: skasm 6 blocking takes (ew/ex): an on-line hover AWAY from the middle wakes PARALLEL (3.99/6.5/~10 deg
   yes, 15.4 no); moving off a 40 px line's end does not; VERTICAL reach left 2.0 yes/2.5 no (right 1.5/1.75);
   HORIZONTAL below 2.0 yes, above 2.0 no (ev "1.78 below" was really ABOVE); drag snap straight left 2.0 yes/2.5 no;
