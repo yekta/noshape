@@ -315,3 +315,8 @@ each: date, ruling, reason. Newest at the bottom of its section. A ruling here w
   internal one (bool's first probe never crossed it). The result is roundoff-decided across OSes; which end is right
   waits on bool's slab classification of the cavity corner. The old test stays #[ignore]d on all OSes meanwhile, reason
   "roundoff-decided across OSes".
+- 12-14 (lead, 02:5x) Trim/Offset takes where live's hover list stays [] (ev1214 L2: the left/bottom part of a
+  vertical-first cross never trims; Offset's copy lands on the far side with no hover at any step) are not ported: in
+  every take where the hover registered, live trimmed the hovered part. Ours trims the hovered part on any side and
+  places an Offset copy on the pointer's side. Revisit only with a take whose hover list names the part and still
+  shows the live result.
