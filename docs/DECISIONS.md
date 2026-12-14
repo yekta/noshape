@@ -329,3 +329,6 @@ each: date, ruling, reason. Newest at the bottom of its section. A ruling here w
   Every other CHECK reason still needs an explanation before landing. Knurls come back when a host with >= 64 GB does.
 - 12-14 (lead, 07:0x) Sketch redo: live's Ctrl+Shift+Z does nothing inside a sketch (live2 c152); a shortcoming, not
   copied. Ours keeps secondary-shift-z as redo in sketches as everywhere else; Ctrl+Y matches live.
+- 12-14 (lead) Dimension placement distance (live2 ev1214-sketch-dimension-placement-distance-r1, 6/6): a placement click
+  within ~29 px of the picked line makes no dimension and clears the pick, as an empty-space click; from ~44 px it places.
+  Ported as live's placement threshold (consistent, deliberate), not treated as a shortcoming.
