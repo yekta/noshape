@@ -7,12 +7,18 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-14 18:3x UTC)
+## RESUME HERE (12-14 22:4x UTC)
 FIRST: re-arm the waiter: `bash /root/qa-scratch/bin/wait4.sh` (background, timeout 7200000); re-arm on every fire. Output line N maps to
 unit N-4 of its `for u in` list (line 2 = Mac alerts+fails, 3 = cut-auto compat lines, 4 = "qa cut" alerts, last = GREEN); decode:
 L=$(grep -o 'for u in [^;]*' wait4.sh | head -1 | sed 's/for u in //'); set -- $L; i=$((n-4)); echo ${!i}. Per-step diffs: `cd
 ~/projects/noshape-wt/qa && QA_STEPS=1 python3 /root/qa-scratch/uipcmp/run.py --compare-only --out <suite>/out <scenario> | grep STEPDIFF |
 grep -vE 'fields\[[0-9]+\]\.text|focus\.text'` (remembered dialog values are artefacts). Notes: /root/qa-scratch/scores-1212.txt (tail = state).
+- v0.4.99 GO sent 21:0x (lead accepted, hat15b speed flag waived for this cut): re-tagged at dcc9276415, release run 49391026814. Units:
+  qa-rel0499 (RUN=49391026814; self-check vs the saved dcc92764 CLI vibe2 ~/qa-rel/cand-0.4.99) + qa-mac0499 wait for the publish ->
+  send the lead GO/NO-GO with evidence (compat/rel-0.4.99-install.log, rel-0.4.99-mac.log). Timer qa-quiet0499 (02:00 UTC 12-15, vibe2 slot,
+  compat/quiet0499.txt, QUIET-DONE): hat15b + hat15 ab5 0.4.89/0.4.98/0.4.99; >=20 % and >=0.1 s slower vs 0.4.89 -> file P0 with its RANGE line.
+- qa-v-l2ee: rescore of live2 (ee) re-recorded 11-03 seeds; the 5 oblique-Dimension seeds count only from live2 15fab1b9 live_defects marks
+  (DECISIONS 1461f45de5). PENDING: psui (b40595fdaf), live2 (58be68fc8e); psui 73e7693a27 partly fixed (rows have sub-lines 7e04dfd125).
 - v0.4.99 HELD (lead 18:2x): cut from 81a50ec9 (release/v0.4.99 98f04f21a0); my 16:12 GO used only the 6 listed docs, the full compat
   (compat/cut-1214-1815.txt) then found bop-pairs-gpf-5267 Shell 4 Ok->Error vs v0.4.98 (P1 CUT1214-SHELL4-BOP-GPF, bool; suspects e4518bae96,
   99297415dd). Lead cancelled release run 49349761542. Unit qa-relfix0499 (bin/relfix0499.sh -> compat/relfix0499.txt, ends RELFIX-DONE) waits
