@@ -311,3 +311,7 @@ each: date, ruling, reason. Newest at the bottom of its section. A ruling here w
   00:0x ruling (keep ours when valid with the asked walls) the expected end is Ok on every OS: bool drops internal faces
   after the slab fuse, checks walls >= t, and the test asserts that shell (renamed). Until that lands, the old test is
   #[ignore]d on all OSes (it asserts a wrong result everywhere), test-only change, no gate, so CI's macOS signal returns.
+- 12-14 (lead, 01:0x) Correction to the 00:5x seed 1663 line: the 0.04 mm face on Linux is a real cavity face, not an
+  internal one (bool's first probe never crossed it). The result is roundoff-decided across OSes; which end is right
+  waits on bool's slab classification of the cavity corner. The old test stays #[ignore]d on all OSes meanwhile, reason
+  "roundoff-decided across OSes".
