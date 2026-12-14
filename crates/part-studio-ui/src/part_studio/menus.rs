@@ -29,7 +29,15 @@ impl PartStudioView {
         match r {
             Reference::Body(b) => Some(b.clone()),
             Reference::Implicit { on, .. } => self.owning_body(on),
-            _ => self.display.bodies.iter().find(|b| b.face_refs.contains(r) || b.edge_refs.contains(r) || b.vertex_refs.contains(r)).map(|b| b.id.clone()),
+            // (Or the display before a dialog's preview: Fillet's picked edge is gone from the filleted preview, its
+            // menu still the part's, live2 0c4773f94e ev1213-fillet-edge-picked-rclick-it-menu.)
+            _ => self
+                .display
+                .bodies
+                .iter()
+                .find(|b| b.face_refs.contains(r) || b.edge_refs.contains(r) || b.vertex_refs.contains(r))
+                .map(|b| b.id.clone())
+                .or_else(|| noshape_ops::studio::body_of(self.ui.preview_before.as_deref()?, r)),
         }
     }
 
@@ -89,6 +97,11 @@ impl PartStudioView {
         let dialog_picks = self.edit.as_ref().is_some_and(|e| !e.dialog.read(cx).active_refs().is_empty());
         let has_selection = !self.selection.is_empty() || !self.selected_features.is_empty() || dialog_picks;
         let target_selected = target_ref.as_ref().is_some_and(|r| self.selection.contains(r));
+        // Nothing but the right-clicked entity is selected or picked in the open dialog (live2 0c4773f94e: Fillet with
+        // edge A picked, A's menu ends in Align view with vertical axis, another edge's has none).
+        let target_alone = target_ref.as_ref().is_some_and(|r| {
+            self.selection.iter().all(|s| s == r) && self.edit.as_ref().is_none_or(|e| e.dialog.read(cx).active_refs().iter().all(|p| p == r))
+        });
         let isolate = self.ui.isolate.as_ref().map(|i| i.mode);
         let parts_hidden = self.display.bodies.iter().any(|b| b.hidden);
         let section = !self.ui.section.is_empty();
@@ -285,6 +298,10 @@ impl PartStudioView {
                 // cloud) · Zoom to fit · Zoom to selection · Align view with vertical axis.
                 (Some(r), Some(k)) if editing => {
                     exits_first = true;
+                    // One Esc closes the menu and the dialog (live2 2d3c16c1fe: Fillet, Boolean, Extrude); a click away
+                    // only the menu.
+                    let ve = v.clone();
+                    m = m.after_escape(move |w, cx| ve.update(cx, |this, cx| this.cancel_edit(w, cx)));
                     if let Some(name) = editing_name.clone().filter(|_| editing_tool.is_some()) {
                         m = m
                             .item(item(&format!("Confirm {name}"), Box::new(|this, w, cx| this.accept_edit(false, w, cx))))
@@ -329,11 +346,24 @@ impl PartStudioView {
                             })))
                             .separator();
                     }
-                    // A sketch region (live ev1213-extrude-region-picked-mod-click-it s31, Extrude): Hide · Hide other
-                    // sketches · Hide all sketches · Curve/surface analysis… · Clear selection · Select ▸ · Select
-                    // other… · (Add comment, cloud) · Zoom to fit · Zoom to selection; no View normal to.
-                    let region = body.is_none() && k == PickKind::SketchRegion;
+                    // A sketch region or curve (live ev1213-extrude-region-picked-mod-click-it s31, Extrude; live2
+                    // 2d3c16c1fe/0c4773f94e the region and its circle with the region picked): Copy sketch entities · Hide
+                    // · Hide other sketches · Hide all sketches · Curve/surface analysis… · Clear selection · Select ▸ ·
+                    // Select other… · (Add comment, cloud) · Zoom to fit · Zoom to selection; no View normal to.
+                    let region = body.is_none() && matches!(k, PickKind::SketchRegion | PickKind::SketchCurve);
                     if region {
+                        let copied = match &r {
+                            Reference::SketchEntity { sketch, entity } => Some((*sketch, vec![*entity])),
+                            Reference::SketchRegion { sketch, key } => {
+                                let mut entities: Vec<u32> = key.iter().skip(1).map(|k| k >> 1).collect();
+                                entities.dedup();
+                                Some((*sketch, entities))
+                            }
+                            _ => None,
+                        };
+                        if let Some((sketch, entities)) = copied {
+                            m = m.item(item("Copy sketch entities", Box::new(move |this, _, cx| this.copy_sketch_entities(sketch, &entities, cx))));
+                        }
                         let (rh, rc) = (r.clone(), r.clone());
                         m = m.item(icon_item("Hide", "eye-off", Box::new(move |this, _, cx| {
                             this.set_visibility(std::slice::from_ref(&rh), true, cx);
@@ -359,7 +389,7 @@ impl PartStudioView {
                     m = select_menu(m, &r, k, window, cx).separator().item(zoom_fit()).item(zoom_sel(&r));
                     if planar && !region {
                         m = m.item(normal_to(&r));
-                    } else if linear_edge {
+                    } else if linear_edge && target_alone {
                         let ra = r.clone();
                         m = m.item(item("Align view with vertical axis", Box::new(move |this, _, cx| this.align_view_vertical(&ra, cx))));
                     }
@@ -402,7 +432,7 @@ impl PartStudioView {
                         // Curves: Copy sketch entities (live order).
                         if let (PickKind::SketchCurve, Reference::SketchEntity { entity, .. }, false) = (k, &r, at_midpoint) {
                             let entity = *entity;
-                            m = m.item(item("Copy sketch entities", Box::new(move |this, _, cx| this.copy_sketch_entities(id, entity, cx))));
+                            m = m.item(item("Copy sketch entities", Box::new(move |this, _, cx| this.copy_sketch_entities(id, &[entity], cx))));
                         }
                         m = m
                             .item(item("Show dimensions", Box::new(move |this, w, cx| this.show_dimensions(id, None, w, cx))))

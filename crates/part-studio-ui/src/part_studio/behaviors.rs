@@ -2304,7 +2304,7 @@ impl PartStudioView {
     /// Sketch curve menu "Copy sketch entities": the selected curves of the
     /// sketch (with the clicked one) to the clipboard, the way sketch mode
     /// copies them, ready to paste into a sketch.
-    pub(super) fn copy_sketch_entities(&mut self, sketch: FeatureId, clicked: u32, cx: &mut Context<Self>) {
+    pub(super) fn copy_sketch_entities(&mut self, sketch: FeatureId, clicked: &[u32], cx: &mut Context<Self>) {
         let mut ids: Vec<noshape_sketch::EntityId> = self
             .selection
             .iter()
@@ -2313,8 +2313,10 @@ impl PartStudioView {
                 _ => None,
             })
             .collect();
-        if !ids.contains(&noshape_sketch::EntityId(clicked)) {
-            ids.push(noshape_sketch::EntityId(clicked));
+        for &c in clicked {
+            if !ids.contains(&noshape_sketch::EntityId(c)) {
+                ids.push(noshape_sketch::EntityId(c));
+            }
         }
         let Some(f) = self.studio(cx).and_then(|s| s.feature(sketch)) else { return };
         let Some(ParamValue::Sketch(data)) = f.params.get("sketch") else { return };
@@ -4509,7 +4511,7 @@ impl PartStudioView {
 
     /// Direction of a straight part edge.
     pub(super) fn linear_edge_direction(&self, r: &Reference) -> Option<glam::DVec3> {
-        noshape_scene::camera_ops::linear_edge_direction(&self.display, r)
+        noshape_scene::camera_ops::linear_edge_direction(&self.display, r).or_else(|| noshape_scene::camera_ops::linear_edge_direction(self.ui.preview_before.as_deref()?, r))
     }
 
     /// Edge menu "Align view with vertical axis": roll the view (keeping

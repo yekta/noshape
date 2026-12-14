@@ -4194,6 +4194,79 @@ fn a_menu_under_the_preview_is_the_regions(cx: &mut TestAppContext) {
     draw(cx, window);
     let labels: Vec<String> = cx.update(|cx| view.read(cx).context_menu.as_ref().map(|(_, m, _)| m.read(cx).labels()).unwrap_or_default());
     let rows: Vec<&str> = labels.iter().map(String::as_str).filter(|l| *l != "———").collect();
-    let live = ["Confirm Extrude 2", "Cancel", "Hide", "Hide other sketches", "Hide all sketches", "Curve/surface analysis…", "Clear selection", "Select", "Select other…", "Zoom to fit", "Zoom to selection"];
+    let live = ["Confirm Extrude 2", "Cancel", "Copy sketch entities", "Hide", "Hide other sketches", "Hide all sketches", "Curve/surface analysis…", "Clear selection", "Select", "Select other…", "Zoom to fit", "Zoom to selection"];
     assert_eq!(rows, live, "the menu over the picked region under the preview (live's but Add comment, cloud)");
+}
+
+/// Live2 2d3c16c1fe/0c4773f94e (ev1213-fillet-edge-picked-rclick-other-edge-then-picked-edge-menus, -rclick-it-menu,
+/// -rclick-other-edge-dismiss-by-click-away): in Fillet with the block's front top edge A picked, the right top edge B's
+/// menu is Confirm Fillet 1 · Cancel · Curve/surface analysis… · Isolate… · Make transparent… · Clear selection · Select ·
+/// Select other… · Zoom to fit · Zoom to selection; A's adds Align view with vertical axis. One Esc closes the menu and
+/// the dialog; a click away closes only the menu, the dialog keeping A.
+#[gpui::test]
+fn a_fillets_edge_menus_and_their_escape(cx: &mut TestAppContext) {
+    let doc = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "10 mm", "operationType": "NEW" } }
+    ] });
+    let (window, view) = part_studio_from(cx, "dlg-fillet-edge-menus", Some(doc));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+    draw(cx, window);
+    // The top edge through `at` (mm).
+    let edge = |cx: &mut TestAppContext, at: [f32; 3]| {
+        cx.update(|cx| {
+            let v = view.read(cx);
+            let b = &v.display.bodies[0];
+            let near = |q: &[f32; 3]| (0..3).filter(|&i| (q[i] - at[i] * 0.001).abs() < 1e-6).count();
+            b.edge_refs.iter().zip(&b.mesh.edges).find(|(_, pl)| pl.iter().all(|q| near(q) >= 2) && pl.iter().all(|q| (q[2] - 0.01).abs() < 1e-6)).expect("the edge").0.clone()
+        })
+    };
+    let (a, b) = (edge(cx, [30., 0., 10.]), edge(cx, [40., 22., 10.]));
+    let open = |cx: &mut TestAppContext| {
+        let a = a.clone();
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+            v.selection = vec![a];
+            v.start_feature("fillet", w, cx);
+        }))
+        .unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.as_ref().is_some_and(|e| !e.dialog.read(cx).active_refs().is_empty()));
+        draw(cx, window);
+    };
+    let menu_on = |cx: &mut TestAppContext, r: &Reference, at: [f64; 3]| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+            let p = v.viewport.read(cx).project(glam::DVec3::from(at) * 0.001).expect("on screen");
+            let position = v.viewport.read(cx).origin() + gpui_kit::point(px(p.x as f32), px(p.y as f32));
+            let pick = v.built.as_ref().and_then(|bt| bt.picks.ids_for(r).first().copied());
+            let vp = v.viewport.clone();
+            v.on_viewport_event(&vp, &ViewportEvent::ContextMenu { pick, position }, w, cx);
+        }))
+        .unwrap();
+        draw(cx, window);
+        let labels: Vec<String> = cx.update(|cx| view.read(cx).context_menu.as_ref().map(|(_, m, _)| m.read(cx).labels()).unwrap_or_default());
+        labels.into_iter().filter(|l| l != "———").collect::<Vec<_>>()
+    };
+    let state = |cx: &mut TestAppContext| cx.update(|cx| (view.read(cx).context_menu.is_some(), view.read(cx).edit.as_ref().map(|e| e.dialog.read(cx).active_refs())));
+    open(cx);
+    let on_b = menu_on(cx, &b, [40., 22., 10.]);
+    keys(cx, window, &["escape"]);
+    draw(cx, window);
+    let after_esc = state(cx);
+    open(cx);
+    let on_a = menu_on(cx, &a, [30., 0., 10.]);
+    let away = cx.update(|cx| {
+        let v = view.read(cx);
+        let p = v.viewport.read(cx).project(glam::DVec3::new(0.02, 0.015, 0.06)).expect("on screen");
+        v.viewport.read(cx).origin() + gpui_kit::point(px(p.x as f32), px(p.y as f32))
+    });
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(away, gpui_kit::Modifiers::default());
+    draw(cx, window);
+    let after_click = state(cx);
+    let rows = ["Confirm Fillet 1", "Cancel", "Curve/surface analysis…", "Isolate…", "Make transparent…", "Clear selection", "Select", "Select other…", "Zoom to fit", "Zoom to selection"];
+    let mut with_align: Vec<&str> = rows.to_vec();
+    with_align.push("Align view with vertical axis");
+    assert_eq!(
+        (on_b, after_esc, on_a, after_click),
+        (rows.map(String::from).to_vec(), (false, None), with_align.into_iter().map(String::from).collect(), (false, Some(vec![a.clone()]))),
+        "(B's menu, after Esc: menu and picks; A's menu, after a click away)"
+    );
 }
