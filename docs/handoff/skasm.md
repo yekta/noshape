@@ -17,11 +17,14 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
     4a21e974ae); Offset keeps live's previewed side + flip arrow (0efb106ad5: pointer-side patch NOT applied, leave
     a_click_in_space_places_the_offset_as_previewed). Checked, no change: 40a41131 seed's first Escape keeps the
     dimension (= ours); re-edit of the only dimension scales about the bbox centre (= ours, live 2022; ev1214 x1.25).
-    NEXT: 68f6007c53 pixel facts (live2 shots /root/live2-scratch/l24/ev/shots): selected line hovered keeps its
-    selected orange (245,172,42); selected label lights its line light orange (245,197,148), hovering that line changes
-    nothing; selected line's label lights on hover (213,189,158). Check ours draws the same (hover on selected).
-    Still open: target-BELOW reach shortfall (6.4 yes / 7.2 no), midpoint wake ADDS a point (MIDPOINT + VERTICAL, 1 undo
-    step, reused), face-sketch seeds (1e70f6dc, 844cbf3e), rp62.
+    Checked since, no change: 68f6007c53 hover on a selected line keeps the selected look (= hover_matrix
+    sketch_line_selected_hovered); midpoint wake adds a point + reuse (= ours). UNCOMMITTED in skasm-mac: test
+    a_woken_midpoints_point_is_reused_by_the_next_line (sketch_mode.rs, passes on vibex9): ride it with the next stack.
+    NEXT: target-BELOW reach (f3a62abeed, live2 7048979df9 summary): a hovered point's level line with the target
+    below the pointer: 6.4 px yes / 7.2 no (ours ra_h 7.5 everywhere; left already 6 via reach_v_of /
+    POINTER_RIGHT_SHORT_PX in crates/sketch/src/inference.rs ~l.336). Read the seed's takes before fitting; mind the
+    screen-y sign of m.0 and the harness's +0.5 px pointer; add snaps-matrix rows. Then face-sketch seeds (1e70f6dc,
+    844cbf3e), rp62.
   - 22:22: fa4c4afb LANDED as 8064006bc7 (cube law). skasm-mac = ONE local commit fdfa155ae2 (rebased on origin/main,
     replaces 019222ec9d) + UNCOMMITTED edits; nothing queued. Contents:
     PARALLEL: end offset at the new line's end <= PARALLEL_REACH_PX 8.0 (asin(8/len_new), cap 7.5 deg); no PARALLEL from a
