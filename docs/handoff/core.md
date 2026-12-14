@@ -1,30 +1,34 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-14 04:3x UTC). Routing: crate tests/T1/clippy NOSHAPE_RB_HOST=ymini or vibex9; gates + land queue vibe2;
-replays, release CLIs, g++-13 vibex9. LEAD owns my gates. Worktrees left: core-pat (gate speed), core-pipe (branch
-core-pipe-lean, gate pipe; old experiments saved /root/tmp/core/keep-core-pipe), core-hd2 (docs). Removed 12-14: kh3-gate,
-tools, imp31, ord, ev12, ueo, 3558 (scripts /root/tmp/core/keep-*). 3558 PARKED: TICKETS SWEEP9-3558-TORUS-SEAM, branch core-3558-clean.
-GATES (lead armed; LAND EACH ON PASS, tell the lead on infra death; never poll land.sh --status):
- (a) unit core-gate-speed2 on ffa9b9debd (SPEED-0498-REGEN chamfer, core-pat), log /root/bool-scratch/gate-core-speed.out;
-     running since 23:36, build + replay rounds done by 04:3x. Land: cd core-pat; git diff --name-only origin/main | xargs touch -c;
-     NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh.
- (b) unit core-gate-pipe on edd43ca1de (core-pipe) starts after core-gate-speed2 + bool-gate-sh1663b. Same land steps from core-pipe.
-PIPE #18 (WORKSHOP-PIPE-BSURF-RELAXED): edd43ca1de = a held side's cross derivative is the plain Coons patch's put in the
-support's tangent plane (fits live's lean on all 8 sides within ~10%): Bottom 1.0 -> 0.32 mm off live (612.39 vs 616.74 mm²),
-Top 538.20 -> 539.46 (live 536.16), parity pipe 17 -> 20/33 (first diff Fill end). T1s/clippy (ymini), g++-13 (vibex9) OK.
-Probe (no arc length on the curvature-held side) was worse (Bottom 0.85-1.25 mm). Rest PARKED: shared edge still 18 deg off,
-Bottom u1 29 deg. Add a TICKETS note when landing. Scripts local ~/tmp/core/l3 lean4.py (Coons-direction test), pcmp.py, xder.py.
-NOW: SCORE #4 c2-cov2-transform-curvepattern-split-moveface-draft-loft: "Loft thin midplane" fixed on main (110/116);
-first diff feature 110 "Loft tangent to profile normal direction" (20 mm square on Top -> circle R 8 at z 30, start
-TANGENT_TO_PROFILE, end NORMAL_DIRECTION dir Top): Part 43 volume 8852.70 vs live 8877.94 (-0.28%). Live capture
-docs/parity/c2-cov2-loft-tangent-normal-live-1214.{step,json} (live2; copy local ~/tmp/core/l3/loft-tn-live.step, ours
-loft-tn-ours.step, compare lcmp.py: faces live 89/88/87/86 = ours 5005/5006/5007/5008, ours inside by up to 0.035 mm).
-Found: live face domain v [0,1] (B-spline extends to 1.006); z profile, correspondence and start tangents T0 match ours
-exactly (the "thirds" rule, features.cpp ~3740). ONLY the end tangent T1 at the circle (curved section, thirds1 false)
-differs: ours = projected chord; live ~radial to the circle (tangential part <= 0.3) with radial magnitude 6.142, 4.451,
-3.143, 2.436, 2.232 at u 0, .125, .25, .375, .5 (ours chord.radial 6.142, 4.480, 3.152, 2.296, 2.000). Rule for the magnitude
-still to find (not the thirds natural spline of |pc| or chord.radial). Then emulate in the loft's end field (features.cpp
-~3778-3900, `steps`/`thirds`), gate (kernel C++). vibex9: parity docs ~/tmp/core/pm-lean/ (12 h prune!), cli ~/tmp/core/cli-lean,
-~/tmp/core/l3/{ex2,fg,fl,fs}.py (export after FEAT / feature_get / list lofts / sketch params).
+RESUME HERE (12-14 09:31 UTC). Routing: crate tests/T1/clippy NOSHAPE_RB_HOST=ymini or vibex9; gates + land queue vibe2;
+replays, release CLIs, g++-13 vibex9. LEAD owns my gates. CLI helpers (sig.py, ex2.py) now in vibex9 ~/agents/core-keep/bin
+(~/tmp is pruned at 12 h; ~/tmp/core/l3/ex2.py points there).
+LANDS QUEUED 12-14: ffa9b9debd chamfer speed (core-pat, job 98118863; knurls-only CHECK = PASS, DECISIONS dd162da3d6);
+edd43ca1de pipe lean (core-pipe; CHECK = PASS, DECISIONS 1427ea33e4: bridging + intro-fill areas closer to live). TODO: a
+TICKETS note on WORKSHOP-PIPE-BSURF-RELAXED (lean landed; rest PARKED: shared edge 18 deg off, Bottom u1 29 deg).
+GATE (lead armed): unit core-gate-loft on 43b67b91b3 (core-loft-tn; g++-13 clean on vibex9; log /root/core-loft-scratch/
+gate-43b67b91b*.log). LAND ON PASS: cd core-loft-tn; git diff --name-only origin/main | xargs touch -c;
+NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh. Never poll land.sh --status.
+LOFT (SCORE #4, 43b67b91b3): at a curved section with Normal to direction / Tangent to profile, live's end field is the thirds
+natural spline (features.cpp `thirds`) through the section's in-plane normals x |projected chord| (2.236496 vs live 2.236495;
+chord 2.0); cov2-loft 110 -> 116/116, face on live's to 0 except the rim (11-18 um, live's fit). T1 features
+a_loft_normal_to_a_direction_at_a_circle_leaves_square_to_it_as_live.
+SCORE re-check 12-14 on main+loft: #3 helix model already 29/29; #1 parked; #5 = 3.7 below.
+NOW 3.7-JOINT-SLIVERS (UNPARKED by lead 12-14; note the unpark in its TICKETS row when landing): worktree core-th37b (branch
+core-th37b off main, NOT committed). Per-zone rule at a sharp joint (two lines' convex rounds on a shared plane, their other
+faces meeting concave): each piece runs on 2r and is cut by the other piece's other face's plane (keeps the part off it),
+plus the run-ons' common (A ext n B ext); the round's edges on those planes keep their vertex where the other plane crosses
+(mark_kept_ends before the unify; live's 0.052 + 3.75 + 0.052 mm floor edge). Parity c2-genesis-trunk-hanger: 3.7 now
+69/179/112 = live (was 75/193/120), volume/area in tolerance; edge kinds 66 line/109 other vs live 56/119 = conic round
+lines read OTHER -> LIVE_LINES_AS_OTHER entry added in crates/ops/tests/parity.rs (lead OK, cites the conic case).
+LAND CONDITION (lead): 3.7 regen must be back to <= ~1294 ms (main) in release; now ~3521-4113 ms. Profile: the joint trims
++ commons are ~130 ms; the 3.3 s is after them (TMPT markers "at past/held/ballrun/kept/again/booleans/zones" added; run
+.both.sh = .prof.sh (CLI regen with NOSHAPE_BLEND_DEBUG, timestamped) + .run.sh (parity) via rb.sh vibex9; results
+/root/tmp/core/th37-both2.out). Suspects: the past_faces pairwise distance+commons over the extra cut tools, the body
+Boolean with touching coplanar tools (A clipped / common / B clipped touch on the wall/floor planes: try fusing them into one
+tool first, or limit the zone cut to a small box at the joint). If it can't get cheap: run the rule only where needed, else
+"decision needed" with numbers to the lead. Before landing: remove TMPT prints, T1 (features_c), clippy, g++-13 not needed
+(Rust only), gate request to the lead. Live capture /root/onshape-research/live/core/trunk-hanger-37-ends-1209 (th37.json);
+compare scripts local ~/tmp/core/l3 stepfaces.py / stepedges.py (export via ex2.py FEAT=3.7, .exp.sh).
 DONE 12-13: (1) IMPELLER #31 CLOSED, v3 DROPPED (lead). The corpus doc was stale: its #31 names the pre-imprint own region
 and Move face 1 names the inner cylinder + a dead face. A fresh translation (core-imp31/.pm.sh <tag> <model>: parity_models
 NOSHAPE_PARITY_ONLY, doc kept in vibex9 ~/tmp/core/pm-<tag>, then rbprobe) gives base == v3 and Move face 1 11762.12 (live
