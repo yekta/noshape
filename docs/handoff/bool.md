@@ -2,36 +2,40 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-14 15:26 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-14 18:03 UTC.
 
-## RESUME HERE (12-14 15:26 UTC): fillet speed (lead, DECISIONS 2d0091671f)
-- NOW: fillets are bool's for SPEED (core keeps fillet topology). Order: c2-impeller-loft Fillet 3 (Mac 2688 vs live 100
-  ms), Fillet Stevenrohr zum Halter (1982 vs 54), Fillet Flansch zum Stroemungskanal (1970 vs 65); then Chamfer Stevenrohr
-  Halterung (370 vs 15), Delete face 2 (240 vs 11); then knifehandle + trunk-hanger fillets. Method: Mac release same-run
-  A/B, gate if kernel/C++, old-vs-new 0 differences over parity models + user corpus (vibe2 slot, mode-700 copies in
-  ~/tmp/bool). Lead's lead: Geom_OffsetSurface UIso/VIso approximations (AdvApprox) under op_fillet / meshing.
-  First data (ymini2 sample of the whole impeller run, /root/bool-scratch/{chain,anchor,kids}.py on ~/noshape-host/
-  tmp/bool-ab/samp-imp.txt): offset-surface isos mostly in BRepMesh (NURBSRangeSplitter) called by touch_mesh
-  (blend_section.rs touches(), closed_run_on: Fillet 3's run-on tools) and ShapeAnalysis_Surface::ComputeBoundIsos in
-  occt_sections. Per-feature kernel profile: unit bool-impkp -> ymini2 bool-ab/kp-imp.log (NOSHAPE_KERNEL_PROFILE).
-  Binaries: ymini2 ~/noshape-host/tmp/bool-ab/all-{base,fix} (release ops tests, base 9eac39bfd8; fix = union owners).
-- HELD (lead): Shell Gehaeuse -20 ms step (run self-interference alongside volumes + runs) -> fold into the next kernel
-  gate. Mac: 134/193/150/266/135 ms (load 6-17) vs live 29; tangent try alone is the wall time (first try fails "short"
-  in ~14 ms): self-interference 35-49 (offset-face meshing 21), faces 25, edges 16-23, runs 15, volumes 6.
-- QUEUED: union-owners cc581d1183 as f2ab3fb3 (model-core: padded fast boxes for union_edge_owners; parity 5824 + vibe2
-  user corpus 2253 edges 0 diff; Mac wire-clip/gamma Boolean 2 641->340 ms, trunk-hanger Boolean 1 447->54-64). After it
-  lands: remove worktree bool-unionown (rm .ab.sh .ab2.sh .samp.sh .chk.sh .uochk.sh .uochk.py .basic-*.rs .sig.py
-  .nscli.py first), vibe2 ~/agents/bool-unionown, ymini2 ~/noshape-host/agents/bool-unionown (keep bool-ab binaries
-  while fillet A/Bs use them), vibe2 ~/tmp/bool/uo.
-- QUEUED: Boolean-failure test 88231972 (bool-boolfail): all 4 of live2's b64e589876 cases already match (Union apart
-  info, Subtract miss info + tool consumed, Intersect none + both gone, Split miss info); remove worktree after it lands.
-- LANDED: 035ff877f0 as e4518bae96 (bool-sh1663 removed, vibe2 copy removed); CUT1214 fix 60acd65c42.
-- Speed list: /root/bool-scratch/speed-list-1214.txt (vibex9 loaded). Next Boolean cost after union owners: op_unify ~20%.
-  trunk-hanger merge-ribs-and-snaps 487-546 vs 172 ms (not addressed). Quiet re-time unit bool-quiet (vibe2 slot).
-- Hosts: no builds/runs on vibex9 until main-status moves past 60acd65c42 (lead); builds on the Macs, timing via a vibe2
-  slot. gate-v2.sh: 6 h limit starts at the "cache:" line.
-- Cleanup left: bool-cut1214 worktree + copies (vibex9, vibe2, ymini); vibe2 ~/tmp/bool; vibex9 ~/tmp/bool; ymini
-  ~/noshape-host/tmp/{bool-sh,bool-prof}.
+## RESUME HERE (12-14 18:03 UTC): fillet speed (lead, DECISIONS 2d0091671f)
+- GATE RUNNING: fillet1, worktree bool-fillet 9a08158d7e (2 kernel commits on e22843bc1f), unit bool-gate-fillet1, log
+  /root/bool-scratch/gate-fillet1.out (lock 17:50, replay + suite cache misses: hours). (1) acaf1bb962 blend_direct: touch
+  curves on a face a tool's side only approximates, each point's foot seeded from the last (global search as fallback,
+  same answers): knifehandle Fillet 2 718-802 -> 589 ms (single-thread 1261 -> 864), Fillet 3 124-160 -> 95. (2)
+  9a08158d7e the held Shell step: crossing check beside volumes/thin check/runs, verdicts in the old order: Gehaeuse
+  115-122 -> 95. On PASS: rebase, touch -c, land.sh (unit, NOSHAPE_LAND_QUEUE_HOST=vibe2).
+- impeller: Flansch, Delete face 2, Bohrungssitz run AFTER the first difference (feature 29 Stevenrohr: 45 faces vs live
+  39, core's topology); Flansch's queries partly untranslated, so those times are on a different model. Done first: Fillet
+  3 (matches). Fillet 3 ~1.4 s by phase (probe .bs-probe2.rs, NOSHAPE_BLEND_TIME): run-on trim (closed_run_on) 570
+  (corner splits+cuts 219, 4 run-on cuts ~270, boxes 37), direct build by run-on tools 66 + 368 = INVALID (split pieces
+  of faces 3/4: BRepCheck_InvalidPointOnCurve; tools stage 258 = "lies" 225 on the offset faces), Boolean route 343.
+- CENSUS of run-on direct builds (NOSHAPE_RUNON_CENSUS, .bs-census.rs): parity (Mac bool-ab/census-parity.log): only 3
+  docs: impeller NO 375 ms (supports CE, refaced OOBB), trunk-hanger NO 30 ms (PP, none refaced), knifehandle OK (EE/BE,
+  refaced BB). User corpus (vibe2 /root/bool-scratch/cen.out): none. Too few to trust a skip predicate; asked lead.
+  Alternatives: speed the "lies" stage (225 ms of impeller's, kernel) or run the direct try beside the Boolean route
+  (rayon::in_place_scope; no single-core gain, costs CPU where direct succeeds).
+- Next: knifehandle Fillet 1 ERRORs (1 s; core's); trunk-hanger (quiet Mac) "3.7" 351 vs 85 (29 lofts + Boolean route),
+  Fillet 1 333 vs 116; trunk-hanger Boolean 1 already 54 ms with union owners 6da34cf086. Chamfer Stevenrohr 142 vs 15:
+  quick OCCT fails, OCCT with retries fails, rim_chamfer_cut makes it (~90). Notes: /root/bool-scratch/fillet-notes.txt.
+- Mac (ymini2 ~/noshape-host/tmp/bool-ab): fil-base (main e22843bc1f), fil-probe2, fil-ks, fil-census, fil-ap,
+  fil-probe(3); scripts .ab.sh <tag> <doc>.. (3 rounds + single-thread NOSHAPE_OCCT_THREADS=1 RAYON_NUM_THREADS=1),
+  bt-mac.sh <doc>, kpdoc-mac.sh <bin> <doc>... Rebuild base after a rebase. Delete the fil-* binaries when done.
+- vibe2 corpora (12-14 17:55): the lead's cleanup removed ~/agents/bool-corpora; restored from vibex9 ~/agents/bool-keep/
+  corpora as ~/agents/bool-corpora-keep (511 MB, mtimes kept), ~/agents/bool-corpora a link to it; gate-v2.sh remakes the
+  link. Missing there and on vibex9: valve2, knurls (k10-*, k25-*), gears.
+- LANDED: union owners 6da34cf086, Boolean-failure test 84cc76e615. Cleanup: worktrees bool-unionown (rm its dotfiles
+  first), bool-boolfail; vibe2 ~/agents/bool-unionown, ~/tmp/bool/uo, ~/tmp/bool/cen; ymini2 ~/noshape-host/agents/
+  bool-unionown (bool-ab scripts imp*-mac.sh cd there: switch them to bool-fillet), ymini ~/noshape-host/agents/bool-boolfail.
+- Earlier handoff said "15:26" for a 15:22 write. Speed list: /root/bool-scratch/speed-list-1214.txt. Hosts: no builds on
+  vibex9 until main-status moves past 60acd65c42. Cleanup left: bool-cut1214 worktree + copies (vibex9, vibe2, ymini);
+  vibex9 ~/tmp/bool; ymini ~/noshape-host/tmp/{bool-sh,bool-prof}.
 
 ## Earlier (12-13 14:0x UTC): 1663 stack LANDED
 - LANDED: f19e627a (599 + Windows heal) as 6a861201 10:45; volume switch 3a1d4b39 (df314786c2). Worktrees bool-winprobe/
