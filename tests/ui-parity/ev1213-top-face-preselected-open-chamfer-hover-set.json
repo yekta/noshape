@@ -3,6 +3,7 @@
  "about": "block (40 x 30 x 10, Part 1, feature Extrude 1): click the top face (no tool); Chamfer (face taken?); hover (1.2 s each, shot after each) the front top edge off its middle (30,0,10), the right top edge off its middle (40,22,10), the front vertical edge (0,0,5), the top face, the front face (20,0,5), the front-left top corner (0,0,10); hover empty; Escape (selection kept?); click empty. Live: Chamfer takes the preselected top face (Entities to chamfer: Face of Extrude 1, ok). Hovers: front top edge middle 311 (the edge, 1082-1208,486-526), right top edge 157, front vertical edge 132, top face 0, front face 447, corner vertex 311 (the same as the front top edge).",
  "area": "psui",
  "start": "block",
+ "remembered": {"chamfer": {"length:Millimeter": {"width": "2 mm"}}},
  "steps": [
   {
    "do": "click",

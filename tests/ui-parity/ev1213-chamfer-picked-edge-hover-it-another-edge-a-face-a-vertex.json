@@ -3,6 +3,7 @@
  "about": "block (40 x 30 x 10, Part 1, feature Extrude 1): Chamfer, pick the front top edge (20,0,10); hover (1.2 s each, shot after each) the picked edge at (10,0,10), the front vertical edge (0,0,5), the top face, the corner vertex (0,0,10); hover empty; Escape. Live, Chamfer with the front top edge picked, each compared with hovering empty: the picked edge hovered at (10,0,10) changes 0 px. The front vertical edge lights as a thin line (131 px at 1080-1085,488-519), the top face lights (719 px at 1082-1263,440-525), and the corner vertex changes 0 px. These are the same rules as Fillet.",
  "area": "psui",
  "start": "block",
+ "remembered": {"chamfer": {"length:Millimeter": {"width": "2 mm"}}},
  "steps": [
   {
    "do": "click",

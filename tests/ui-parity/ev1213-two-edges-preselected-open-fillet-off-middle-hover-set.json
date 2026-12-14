@@ -3,6 +3,7 @@
  "about": "block (40 x 30 x 10, Part 1, feature Extrude 1): click the front top edge, shift-click the right top edge off its middle (40,22,10); Fillet; hover (1.2 s each, shot after each) the front top edge off its middle (30,0,10), the right top edge off its middle (40,22,10), the front vertical edge (0,0,5), the top face, the front face (20,0,5), the front-left top corner (0,0,10); hover empty; Escape (selection kept?); click empty. Live: Fillet takes both preselected edges (two chips, ok). Hovers: both picked edges 0 px, front vertical edge 129, top face 521, front face 447, vertex 0.",
  "area": "psui",
  "start": "block",
+ "remembered": {"fillet": {"length:Millimeter": {"radius": "2 mm"}}},
  "steps": [
   {
    "do": "click",

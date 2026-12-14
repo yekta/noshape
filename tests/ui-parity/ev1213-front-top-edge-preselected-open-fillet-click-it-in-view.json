@@ -3,6 +3,7 @@
  "about": "block (40 x 30 x 10, Part 1, feature Extrude 1): click the front top edge off its middle (30,0,10); Fillet; click the same edge in view (removed from the list?), hover it, hover empty; Escape. Live: with the preselected edge in Fillet, clicking the same edge in view at (30,0,10) keeps it (still one chip, Edge of Extrude 1, ok) and focus leaves the field (none). Hovering it after: 221 px in the small box. Escape closes, selection 0.",
  "area": "psui",
  "start": "block",
+ "remembered": {"fillet": {"length:Millimeter": {"radius": "2 mm"}}},
  "steps": [
   {
    "do": "click",

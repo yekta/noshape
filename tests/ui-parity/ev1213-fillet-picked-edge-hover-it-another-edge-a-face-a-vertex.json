@@ -3,6 +3,7 @@
  "about": "block (40 x 30 x 10, Part 1, feature Extrude 1): Fillet, pick the front top edge (20,0,10); hover (1.2 s each, shot after each) the picked edge, the front vertical edge (0,0,5), the top face (20,15,10), the front face (20,0,5), the front-left top corner (0,0,10); hover empty; Escape. Live, Fillet with the front top edge picked, each compared with hovering empty: hovering the picked edge's middle changes 221 px, all in one small box (1145-1169,505-527), and hovering the front face (20,0,5) changes the very same box (a hotspot at the picked edge, not the edge's whole length). The front vertical edge lights as a thin line (129 px at 1080-1085,488-519). The top face lights (722 px at 1082-1263,440-525). The corner vertex changes 0 px (vertices don't hover in Fillet).",
  "area": "psui",
  "start": "block",
+ "remembered": {"fillet": {"length:Millimeter": {"radius": "2 mm"}}},
  "steps": [
   {
    "do": "click",

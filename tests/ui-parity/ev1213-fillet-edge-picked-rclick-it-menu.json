@@ -3,6 +3,7 @@
  "about": "block (40 x 30 x 10, Part 1, feature Extrude 1): Fillet, pick the front top edge off its middle (30,0,10) (edge A); right-click edge A, menu read at 3 s; Escape (shot: menu and dialog?); Escape. Live: in Fillet, right-clicking the picked edge A: Confirm Fillet 1, Cancel, Curve/surface analysis\u2026, Isolate\u2026, Make transparent\u2026, Clear selection, Select, Select other\u2026, Add comment, Zoom to fit, Zoom to selection, Align view with vertical axis (the other-edge menu plus Align view with vertical axis). The pick stays (EDGE, one chip). One Escape closes the menu and the dialog.",
  "area": "psui",
  "start": "block",
+ "remembered": {"fillet": {"length:Millimeter": {"radius": "2 mm"}}},
  "steps": [
   {
    "do": "click",

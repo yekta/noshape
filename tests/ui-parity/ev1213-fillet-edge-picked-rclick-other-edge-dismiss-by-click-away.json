@@ -3,6 +3,7 @@
  "about": "block (40 x 30 x 10, Part 1, feature Extrude 1): Fillet, pick edge A (30,0,10); right-click the right top edge (40,22,10), menu read; dismiss it by clicking empty space (dialog stays? edge B added?); Escape. Live: the menu on edge B as before (no Align view row). Dismissing it by an empty click keeps the Fillet dialog open with only edge A (B is not added by the right-click), selection EDGE; Escape then closes the dialog.",
  "area": "psui",
  "start": "block",
+ "remembered": {"fillet": {"length:Millimeter": {"radius": "2 mm"}}},
  "steps": [
   {
    "do": "click",

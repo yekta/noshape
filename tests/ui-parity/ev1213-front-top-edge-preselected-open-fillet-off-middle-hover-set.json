@@ -3,6 +3,7 @@
  "about": "block (40 x 30 x 10, Part 1, feature Extrude 1): click the front top edge off its middle (30,0,10) (EDGE) (no tool); Fillet (does it take the edge?); hover (1.2 s each, shot after each) the front top edge off its middle (30,0,10), the right top edge off its middle (40,22,10), the front vertical edge (0,0,5), the top face, the front face (20,0,5), the front-left top corner (0,0,10); hover empty; Escape (selection kept?); click empty. Live: an off-middle click selects the EDGE. Fillet takes it (Entities to fillet: Edge of Extrude 1; ok; selection stays 1). Hovers vs empty: the picked edge (30,0,10) 221 px in a small box (1145-1169,505-527), the right top edge (40,22,10) 325, the front vertical edge 129, top face 722, front face 221 in the same small box, vertex 0. Escape closes, selection cleared.",
  "area": "psui",
  "start": "block",
+ "remembered": {"fillet": {"length:Millimeter": {"radius": "2 mm"}}},
  "steps": [
   {
    "do": "click",

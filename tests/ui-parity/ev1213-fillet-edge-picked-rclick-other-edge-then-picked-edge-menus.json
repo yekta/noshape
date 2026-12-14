@@ -3,6 +3,7 @@
  "about": "block (40 x 30 x 10, Part 1, feature Extrude 1): Fillet, pick the front top edge off its middle (30,0,10) (edge A); right-click the right top edge (40,22,10) (edge B), menu read at 3 s; Escape; right-click edge A, menu read; Escape (does the dialog stay?); Escape. Live: in Fillet with edge A picked, the menu on edge B is: Confirm Fillet 1, Cancel, Curve/surface analysis\u2026, Isolate\u2026, Make transparent\u2026, Clear selection, Select, Select other\u2026, Add comment, Zoom to fit, Zoom to selection (no Fillet\u2026/Edit rows). One Escape closes the menu AND the Fillet dialog (no dialog, selection 0). So the 2nd right-click (edge A) is outside the dialog: Edit Extrude 1\u2026, Edit Sketch 1\u2026, Show dimensions, Show dependencies of Extrude 1\u2026, Fillet\u2026, Chamfer\u2026, Hide Part 1, Curve/surface analysis\u2026, Isolate\u2026, Make transparent\u2026, Copy Part 1, Create Drawing of Part 1\u2026, Export\u2026, Where used for Part 1\u2026, Select, Select other\u2026, Add comment, Zoom to fit, Zoom to selection, Align view with vertical axis, Delete Part 1\u2026, Delete Extrude 1, Assign material for Part 1\u2026, Edit appearance for Part 1\u2026 (no Clear selection, nothing selected).",
  "area": "psui",
  "start": "block",
+ "remembered": {"fillet": {"length:Millimeter": {"radius": "2 mm"}}},
  "steps": [
   {
    "do": "click",

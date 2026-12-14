@@ -3,6 +3,7 @@
  "about": "block (40 x 30 x 10, Part 1, feature Extrude 1): Fillet, pick the front top edge (20,0,10), then click the top face (shot: face added? its edges?); hover the top's back edge (20,30,10) and the front top edge (20,0,10) (1.2 s each); hover empty; Escape. Live: clicking the top face after the edge adds it (Entities: Edge of Extrude 1, Face of Extrude 1; 13412 px change). The edges of the picked face still hover: the back top edge lights 236 px (1138-1263,438-479), and the front top edge gives the same 220 px box as before (1145-1169,505-527).",
  "area": "psui",
  "start": "block",
+ "remembered": {"fillet": {"length:Millimeter": {"radius": "2 mm"}}},
  "steps": [
   {
    "do": "click",
