@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-14 02:51 UTC. Read docs/DECISIONS.md
+Updated 2026-12-14 03:36 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -9,39 +9,19 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
 - 12-13 14:59 RESUME HERE (newest; the blocks below hold where this doesn't say).
-  - 12-14 02:51 (compacting at 215k): skasm-mac = db785970 (QUEUED) + UNCOMMITTED qa P3 fix:
-    sketch.rs dimension_skips_plane `edge_on()` + fn plane_seen_edge_on (a plane seen edge on is never the
-    dimension's second pick) + test the_dimensions_second_click_on_an_edge_on_plane_places_it (camera set to Top;
-    fails without the fix: picks line + Front, passes with it). Clippy clean (vibex9). Full psui on ymini2 RUNNING
-    (~/tmp/skasm/t192.log). Green -> git commit (new commit on top, message "skasm: an edge-on plane is never the
-    Dimension tool's second pick (qa EV1212-DIMENSION-SECOND-CLICK-PICKS-PLANE, ev1212-sketch-line-dimension-then-escape
-    s17)"), check diff --stat, land.sh from skasm-mac (folds db785970 if still queued). Report to lead (<=5 lines).
-    Lead 02:5x on live2 e9c95694: Trim on a cross: hover then click trims right/top parts to the crossing (+COINCIDENT,
-    1 step), left/bottom never trimmed in 5 takes, no-hover click does nothing; Offset: line clicked, click 5 mm above
-    -> copy 5 mm BELOW (far side), OFFSET, 1 step. Lead: left/bottom and far-side look like automation artefacts or
-    live quirks: check the seeds' pointer paths and ask live2 for one confirming take if unclear before porting
-    (never copy live shortcomings). Editing the only dimension scales the whole sketch (check our re-edit path).
-  - 12-14 02:35: QUEUED db785970 (skasm-mac, 1 commit, 6 files; Mac green: sketch 56, scene 463, psui 1215; clippy
-    clean on vibex9). In it: PARALLEL 8 px at the end, cap 15 deg (7048979df9: 10 yes, 15.4 no); line wake gate
-    (sketch_mode pointer_move `ends_or_middle`): a line under SHORT_LINE_PX 44.5 rested on at its midpoint box wakes
-    only the midpoint (ev1214: 43.6 px no, 45.5 yes), and no line wakes from at/past its ends (ev1214: end rested then 3 mm
-    straight off, 34/40 px: no PARALLEL); left reach 6 px for points/rims/drops/curve wake/hover alignment
-    (reach_v_of); rect side drag (psui ev1213-...-side-selected-drag-corner); Escape drops a sketch tool before Zoom to
-    window (qa P2 EV1212-SKETCH-ESCAPE-AFTER-KEYS fixed; test escape_after_the_tool_keys_keeps_the_sketch). Snaps matrix
-    note: the harness's pointer sits +0.5 px in x (wake/model-edge/end-alignment row now (5., Some(6.5))).
-    Uncommitted in skasm-mac: repro test the_dimensions_second_click_on_front_places_it (qa P3
-    EV1212-DIMENSION-SECOND-CLICK-PICKS-PLANE, 49b76db662: Front sketch, line (0,5)-(30,5), d, line, empty (20,0): live
-    places; ours picks PLANE Front). Copy at ~/tmp/skasm/dimtest.rs. Code: sketch.rs dimension_skips_plane.
-    NEXT after it: live2 L2 41688575 / 68f6007c53 dimension hover (a selected point/line/label never hovers; a selected
-    label stops its line hovering; with a line selected its label lights; "Dimension tool lights label and line" vs
-    our 03595b2a15 "never lights with Dimension": read seeds ev1213-sketch-dimension-*); 40a41131: Line tool labels
-    don't light (ours already: labels_inert), first Escape on an open dimension box drops the dimension, keeps the tool
-    (contradicts our dimension_box_escape_as_live: read the seed); 63591c06 ev1214: editing the ONLY dimension scales
-    the whole sketch about its bbox centre (solver.rs:1694 has it for placement; check re-edit), box open: other lines
-    hover, dimensioned line + label don't; typed + Escape reverts, typed + empty click commits; Trim: hover+click on a
-    cross's free-end segment trims to the crossing (+COINCIDENT, 1 step), no-hover click / drag across trims nothing;
-    Offset on: line/rim light, centre not. Still open: target-BELOW reach shortfall (6.4 yes / 7.2 no), midpoint wake
-    ADDS a point (MIDPOINT + VERTICAL, 1 undo step, reused), face-sketch seeds (1e70f6dc, 844cbf3e), rp62.
+  - 12-14 03:36: db785970 LANDED. QUEUED from skasm-mac: bed4b28189 (edge-on plane never the Dimension tool's second
+    pick, qa EV1212-DIMENSION-SECOND-CLICK-PICKS-PLANE) + 56db0680c3 (Dimension-tool labels light with their line, live2
+    ev1213-sketch-dimension-tool-hover-label-and-line s44 by pixels, reverses 1123 TD; box-open dimensioned line
+    doesn't hover, ev1213-...-value-box-open-hover-other-line s35; test trim_trims_the_hovered_part_of_a_cross_on_any_side).
+    Green: psui 1227 (ymini2), scene, clippy (vibex9). Rulings: Trim trims the hovered part on any side (DECISIONS
+    4a21e974ae); Offset keeps live's previewed side + flip arrow (0efb106ad5: pointer-side patch NOT applied, leave
+    a_click_in_space_places_the_offset_as_previewed). Checked, no change: 40a41131 seed's first Escape keeps the
+    dimension (= ours); re-edit of the only dimension scales about the bbox centre (= ours, live 2022; ev1214 x1.25).
+    NEXT: 68f6007c53 pixel facts (live2 shots /root/live2-scratch/l24/ev/shots): selected line hovered keeps its
+    selected orange (245,172,42); selected label lights its line light orange (245,197,148), hovering that line changes
+    nothing; selected line's label lights on hover (213,189,158). Check ours draws the same (hover on selected).
+    Still open: target-BELOW reach shortfall (6.4 yes / 7.2 no), midpoint wake ADDS a point (MIDPOINT + VERTICAL, 1 undo
+    step, reused), face-sketch seeds (1e70f6dc, 844cbf3e), rp62.
   - 22:22: fa4c4afb LANDED as 8064006bc7 (cube law). skasm-mac = ONE local commit fdfa155ae2 (rebased on origin/main,
     replaces 019222ec9d) + UNCOMMITTED edits; nothing queued. Contents:
     PARALLEL: end offset at the new line's end <= PARALLEL_REACH_PX 8.0 (asin(8/len_new), cap 7.5 deg); no PARALLEL from a
