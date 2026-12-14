@@ -3924,7 +3924,11 @@ impl PartStudioView {
                 }
                 let records = d.ty.params.iter().any(|s| s.id == grouped);
                 let kept: Vec<FeatureId> = if records { d.feature.params.text(grouped).split_whitespace().filter_map(|t| t.parse().ok()).map(FeatureId).collect() } else { Vec::new() };
-                picked_regions.into_iter().filter(|(id, n)| (if records { kept.contains(id) } else { *n >= 2 }) && row_regions_open.get(id).map(Vec::len) == Some(*n)).map(|(id, _)| id).collect()
+                let mut whole: std::collections::HashSet<FeatureId> = picked_regions.into_iter().filter(|(id, n)| (if records { kept.contains(id) } else { *n >= 2 }) && row_regions_open.get(id).map(Vec::len) == Some(*n)).map(|(id, _)| id).collect();
+                // A deleted sketch picked from its row stays whole: its regions read as one "Missing Faces" chip (live2
+                // ev1214-probe-missing-sketch-chips: two circles or one alike).
+                whole.extend(kept.iter().copied().filter(|id| !row_regions_open.contains_key(id) && picked.iter().any(|r| matches!(r, Reference::SketchRegion { sketch, .. } if sketch == id))));
+                whole
             };
             d.width = crate::part_studio_hooks::feature_dialog_width(&d.feature.type_id).map(|w| px(w as f32));
             d.variables = vars;
@@ -6461,6 +6465,8 @@ impl PartStudioView {
         let selected = self.selection.contains(&r);
         let name = pl.name.clone();
         let tip = if hidden { format!("{name} (Hidden)") } else { name.clone() };
+        // Its eye's own, as a part's (live2 ev1214-timing-view-tooltip-hover-dialog s129: "Hide Top").
+        let eye_tip = format!("{} {name}", if hidden { "Show" } else { "Hide" });
         let key = noshape_ops::refs::to_id(&r);
         let view = cx.entity();
         let (r_hover, r_click, r_eye) = (r.clone(), r.clone(), r.clone());
@@ -6486,6 +6492,7 @@ impl PartStudioView {
                 let eye = div()
                     .id(SharedString::from(format!("cpl-eye-{key}")))
                     .cursor_pointer()
+                    .tooltip(crate::ui::tooltip(eye_tip))
                     .child(crate::assets::icon(if hidden { "eye-off" } else { "eye" }, 16., cx))
                     .on_click(move |_, _, cx| {
                         cx.stop_propagation();

@@ -2335,6 +2335,19 @@ impl FeatureDialog {
                 rows.push(((self.labeler)(e), vec![k], r.clone()));
                 continue;
             }
+            // A deleted sketch picked from its row reads as one "Missing Faces" chip; a region picked as a face keeps
+            // "Missing Face" (live2 ev1214-probe-missing-sketch-chips).
+            if let Reference::SketchRegion { sketch, .. } = r
+                && self.whole_sketches.contains(sketch)
+                && (self.sketch_row_regions)(*sketch).is_empty()
+                && self.ref_missing(r)
+            {
+                let all: Vec<usize> = refs.iter().enumerate().filter(|(_, x)| matches!(x, Reference::SketchRegion { sketch: s2, .. } if s2 == sketch)).map(|(i, _)| i).collect();
+                if all[0] == k {
+                    rows.push(("Missing Faces".to_string(), all, Reference::Sketch(*sketch)));
+                }
+                continue;
+            }
             if let Reference::SketchRegion { sketch, .. } = r {
                 // Regions clicked besides the row's (a hole's inside) keep a chip each: live b33-reg-rect-in-rect-unpick-inner
                 // reads "Faces of Sketch 2", "Face of Sketch 2".

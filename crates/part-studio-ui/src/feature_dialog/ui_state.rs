@@ -52,8 +52,10 @@ impl FeatureDialog {
         let Some(path) = self.inputs.keys().find(|p| self.input_of(p, window, cx).is_some_and(|i| i.0)) else {
             // No control has the keyboard: the active selection field has the focus (live), unless the keyboard
             // left the dialog (a press in the graphics, Esc out of a field: live ui-parity extrude-escape-cancels).
-            // The Sketch dialog doesn't take the focus at all (live: its plane field isn't focused).
-            if self.keyboard_left || self.feature.type_id == "sketch" {
+            // The Sketch dialog doesn't take the focus at all (live: its plane field isn't focused). Tab past the help
+            // link leaves it too (live2 ev1214-session-dialog-field-feel s92, s191: nothing focused).
+            let tabbed_out = self.tabbed_out && !self.focus.contains_focused(window, cx);
+            if self.keyboard_left || tabbed_out || self.feature.type_id == "sketch" {
                 return None;
             }
             let q = self.active_query.as_deref()?;

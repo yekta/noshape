@@ -569,6 +569,8 @@ pub struct UiState {
     pub measure_panel_state: Option<(serde_json::Value, serde_json::Value)>,
     /// The measured parts the no-material notice last looked at (it looks again only when they change).
     pub material_checked: Vec<BodyId>,
+    /// The Mass properties tab not shown's picks (Part, Face), back when it is (live2 ev1214-session-mass-properties-tool).
+    pub mass_tab_picks: [Vec<Reference>; 2],
     /// The bottom-right Measure readout as live's recorder reads it (`measure.readout`: name, value, units).
     pub measure_readout: Vec<serde_json::Value>,
     /// The summary's last answered line, shown while a changed selection is measured (live measure-mass-1118).
@@ -1140,6 +1142,7 @@ impl UiState {
             mass_state: None,
             measure_panel_state: None,
             material_checked: Vec::new(),
+            mass_tab_picks: Default::default(),
             measure_last_line: None,
             sketch_mixed_measure: None,
             sketch_panel_measure: None,

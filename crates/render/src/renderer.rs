@@ -480,17 +480,20 @@ impl PickBuffer {
             let distance = if half_diagonal > 0.0 { f64::from(h.3).sqrt() / half_diagonal } else { 0.0 };
             (1.0 + distance) * (1.0 - coverage)
         };
-        let best = hits.iter().enumerate().max_by(|(_, a), (_, b)| a.1.cmp(&b.1).then_with(|| score(b).total_cmp(&score(a))).then_with(|| b.0.cmp(&a.0)))?;
-        // An edge seen end-on, its dot as near as the edge taken, is taken over the edges through its end (live UE470
-        // s153: in Bottom view a block's upright at the corner, not the bottom edge through it).
-        let end_on = |h: &&(u32, i32, u32, i32)| far(h.0) && h.1 == best.1.1 && measured(h.0).is_some_and(|m| m.1 < 1.0);
-        let as_near = |h: &&(u32, i32, u32, i32)| match (exact_of(h.0), exact_of(best.1.0)) {
-            (Some(d), Some(b)) => d <= b + 1.0,
-            _ => h.3 <= best.1.3,
-        };
-        if far(best.1.0) && let Some(dot) = hits.iter().filter(end_on).filter(as_near).min_by_key(|h| h.3) {
-            return Some(dot.0);
+        // An edge seen end-on (its line under a pixel on screen) gives way to any other edge hit as high: live never takes
+        // it (live2 ev1214-probe-ue470-bottom-corner: in Bottom view a Fillet click at a block's corner takes the edge
+        // along Y, the upright through it a dot; enclosure s133 from Top: the lip's corner edge).
+        let end_on = |id: u32| far(id) && measured(id).is_some_and(|m| m.1 < 1.0);
+        let drops: Vec<bool> = hits.iter().map(|h| end_on(h.0) && hits.iter().any(|o| far(o.0) && o.1 >= h.1 && !end_on(o.0))).collect();
+        if drops.contains(&true) {
+            fn keep<T>(v: &mut Vec<T>, drops: &[bool]) {
+                let mut d = drops.iter();
+                v.retain(|_| d.next() != Some(&true));
+            }
+            keep(&mut hits, &drops);
+            keep(&mut spans, &drops);
         }
+        let best = hits.iter().enumerate().max_by(|(_, a), (_, b)| a.1.cmp(&b.1).then_with(|| score(b).total_cmp(&score(a))).then_with(|| b.0.cmp(&a.0)))?;
         // An edge drawn under the pointer is taken (live gu78-rect s7: the floored pointer 0.66 px off the upright, its
         // pixel, and 0.11 px off Part 2's edge along -y leaving the corner, 1 px off).
         if !far(best.1.0) || best.1.3 > 10 || best.1.3 == 0 {
@@ -4880,10 +4883,11 @@ mod tests {
         assert_eq!(on_upright, Some(154), "gu78-rect s7: the upright's pixel under the pointer, the other line nearer");
     }
 
-    /// Live UE470 s153 (Bottom view): at a block's corner, where the upright is seen end-on as a dot, the upright is taken,
-    /// not the bottom edge running through its end; the dot a pixel off that edge's line still is; 3 px off it isn't.
+    /// live2 ev1214-probe-ue470-bottom-corner (Bottom view): at a block's corner, where the upright is seen end-on as a dot,
+    /// the edge through its end is taken, never the dot, even with the dot under the pointer; seen at a slant the upright
+    /// is a line like any other.
     #[test]
-    fn an_edge_seen_end_on_beats_the_edges_through_its_end() {
+    fn an_edge_seen_end_on_gives_way_to_the_edges_through_its_end() {
         let (w, h) = (15u32, 15u32);
         let mut ids = vec![3u32; (w * h) as usize];
         for x in 0..w {
@@ -4898,9 +4902,8 @@ mod tests {
         let class = |id: u32| if id == 3 { PickClass::Face } else { PickClass::Edge };
         let prio = |id: u32| if id == 3 { i32::MIN } else { 1 };
         let pick = |b: &PickBuffer, d154: f64, len154: f64| b.pick_reaching_exact((7, 7), (5, 7.0, f64::INFINITY, f64::INFINITY, 0), class, |_| 1, prio, |id| Some(if id == 154 { (d154, len154) } else { (0.1, 15.0) }));
-        assert_eq!(pick(&with_dot((7, 7)), 0.1, 0.0), Some(154), "the dot under the pointer");
-        assert_eq!(pick(&with_dot((7, 8)), 0.9, 0.0), Some(154), "the dot a pixel below the line");
-        assert_eq!(pick(&with_dot((7, 10)), 3.1, 0.0), Some(225), "the dot 3 px off");
+        assert_eq!(pick(&with_dot((7, 7)), 0.1, 0.0), Some(225), "the dot under the pointer");
+        assert_eq!(pick(&with_dot((7, 8)), 0.9, 0.0), Some(225), "the dot a pixel below the line");
         assert_eq!(pick(&with_dot((7, 8)), 0.9, 12.0), Some(225), "an upright seen at a slant: the line through the pointer");
     }
 

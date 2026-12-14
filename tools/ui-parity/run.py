@@ -2193,6 +2193,10 @@ def compare(live, ours, whole_document=True):
         # null state, ev1214-sketch-hover-state-matrix s86): nothing to compare.
         if s.get("state") is None:
             continue
+        # A "quick" step live read nothing at (a null state: live2's timing takes, ev1214-view-front-key-40ms-after-wheel
+        # s4-s6, where a read would have delayed the next key): nothing to compare.
+        if s.get("quick") and not s.get("state"):
+            continue
         # Live's page died before the read ("Error: page.evaluate: Target crashed", asm-cylindrical-limits): nothing read.
         if str((s.get("state") or {}).get("error") or "").startswith("Error: page.evaluate"):
             continue

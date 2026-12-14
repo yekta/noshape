@@ -2055,10 +2055,10 @@ fn a_vertex_under_the_origin_yields_to_its_edge(cx: &mut TestAppContext) {
     assert!(matches!(hover, Some(Reference::Vertex(_))), "the far corner: its vertex, got {hover:?}");
 }
 
-/// Live UE470 s153 (Fillet open, Bottom view): the pointer on a block's corner, where the upright is seen end-on, takes
-/// the upright, not the bottom edge running through its end.
+/// live2 ev1214-probe-ue470-bottom-corner (Fillet open, Bottom view): the pointer on a block's corner, where the upright
+/// is seen end-on, takes an edge through the corner on screen, never the upright (a dot there).
 #[gpui::test]
-fn an_edge_seen_end_on_is_taken_at_its_corner(cx: &mut TestAppContext) {
+fn an_edge_seen_end_on_gives_way_at_its_corner(cx: &mut TestAppContext) {
     let Some(_gpu) = gpu_pointer() else { return };
     RENDERING.set(true);
     let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
@@ -2077,7 +2077,7 @@ fn an_edge_seen_end_on_is_taken_at_its_corner(cx: &mut TestAppContext) {
     pointer.move_to(cx, &view, corner);
     let hover = cx.update(|cx| view.read(cx).hover.clone()).expect("a hover at the corner");
     let along = cx.update(|cx| view.read(cx).edge_midpoint_along(&hover)).map(|(_, d)| d);
-    assert!(along.is_some_and(|d| d.z.abs() > 0.99), "the upright, got {hover:?} along {along:?}");
+    assert!(along.is_some_and(|d| d.z.abs() < 0.01), "an edge across the screen, not the upright: got {hover:?} along {along:?}");
 }
 
 /// Live B357 dov357-origin-first (psui REQUESTS DIM-ORIGIN-VERTEX): in a sketch on the block's top face, the Dimension

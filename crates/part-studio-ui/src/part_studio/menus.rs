@@ -1470,7 +1470,7 @@ impl PartStudioView {
         let units = self.doc.read(cx).session.doc.settings.units;
         // A value clicked: its 5 decimals, its unit kept ("20.00000 mm").
         let five = |label: &str, text: String, si: Option<(f64, Dim)>| match si.filter(|_| precise.contains(label)) {
-            Some((x, d)) => format!("{} {}", noshape_units::to_fixed(x / units.si_factor(d), 5), text.split_once(' ').map(|(_, u)| u).unwrap_or_default()),
+            Some((x, d)) => format!("{} {}", noshape_units::to_fixed(x / units.si_factor(d), precise_places(d)), text.split_once(' ').map(|(_, u)| u).unwrap_or_default()),
             None => text,
         };
         let pal = p();
@@ -1577,7 +1577,7 @@ impl PartStudioView {
                             let (l1, l2, l3) = (label.clone(), label.clone(), label.clone());
                             let hover = super::behaviors::MeasureHover { label: label.clone(), legs: false, bar: true };
                             // The number each way: a click also selects the one it shows, for Ctrl+C (live "value_click").
-                            let numbers = (text.split_once(' ').map(|(n, _)| n.to_string()).unwrap_or_else(|| text.clone()), noshape_units::to_fixed(x / units.si_factor(d), 5));
+                            let numbers = (text.split_once(' ').map(|(n, _)| n.to_string()).unwrap_or_else(|| text.clone()), noshape_units::to_fixed(x / units.si_factor(d), precise_places(d)));
                             let v = div()
                                 .id(SharedString::from(format!("readout-{label}")))
                                 .debug_selector(move || format!("measure_value:{l1}"))
@@ -2077,7 +2077,7 @@ impl PartStudioView {
                     _ => None,
                 };
                 // Clicked, a value shows 5 decimals (live workflow 36: Min dist 39.05125).
-                let five = |x: f64, d: Dim| Some(noshape_units::to_fixed(x / units.si_factor(d), 5));
+                let five = |x: f64, d: Dim| Some(noshape_units::to_fixed(x / units.si_factor(d), precise_places(d)));
                 let precise = match m {
                     Measurement::Length(x) | Measurement::Radius(x) | Measurement::Diameter(x) | Measurement::Distance { distance: x, .. } => five(x, Dim::LENGTH),
                     Measurement::Area(x) => five(x, Dim { length: 2, angle: 0 }),
@@ -2238,9 +2238,12 @@ impl PartStudioView {
                     .child(label)
                     .map(|d| crate::ui_script::mark(d, || format!("tab:{label}")))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                        // Live: the other tab starts empty.
+                        // Live: the other tab starts empty, then keeps its picks (live2 ev1214-session-mass-properties-tool
+                        // s34: back on Part, Part 2 again, with the notice again).
                         if this.ui.mass_faces != faces {
-                            this.selection.clear();
+                            let kept = std::mem::take(&mut this.ui.mass_tab_picks[usize::from(faces)]);
+                            this.ui.mass_tab_picks[usize::from(!faces)] = std::mem::replace(&mut this.selection, kept);
+                            this.ui.material_checked.clear();
                             this.refresh_scene(false, cx);
                         }
                         this.ui.mass_faces = faces;
@@ -3033,10 +3036,6 @@ fn measure_fmt_in(q: Quantity, units: &noshape_units::UnitPrefs) -> String {
 /// properties without material + the material-not-defined notice").
 const NO_MATERIAL: &str = "One or more parts do not have a material defined.";
 
-/// Live shows the notice once per page load for each set of measured parts (reopening on the same parts: none;
-/// adding a part while open: again, mass-properties-add-part s4-s5): once per app session here.
-static NO_MATERIAL_SHOWN: std::sync::Mutex<Vec<Vec<BodyId>>> = std::sync::Mutex::new(Vec::new());
-
 impl PartStudioView {
     /// Open or close the Mass properties panel. A part without a material
     /// has a red chip and blank mass, centre of mass and inertia; Onshape's
@@ -3223,6 +3222,7 @@ impl PartStudioView {
         self.ui.mass_variance = false;
         self.ui.mass_ref_active = false;
         self.ui.mass_keyboard_left = false;
+        self.ui.mass_tab_picks = Default::default();
         self.ui.mass_reference = None;
         self.ui.mass_override_edit = None;
         self.ui.mass_override_input = None;
@@ -3238,15 +3238,11 @@ impl PartStudioView {
     /// later; with nothing measured there is none (behaviours "qa5 (10-26
     /// p4)", qa4 toast follow-up; qa5 P1-17). Once per session and set of measured parts.
     fn note_unmaterialed_parts(&mut self, measured: &[BodyId], cx: &mut Context<Self>) {
-        if self.ui.material_checked == measured {
+        if !measured_set_changed(&mut self.ui.material_checked, measured) {
             return;
         }
-        self.ui.material_checked = measured.to_vec();
         let props = self.studio(cx).map(|s| s.part_properties.clone()).unwrap_or_default();
         if !no_material_notice_due(measured, |b| props.get(b).and_then(|p| p.density)) {
-            return;
-        }
-        if !NO_MATERIAL_SHOWN.lock().is_ok_and(|mut shown| first_notice_for(&mut shown, measured)) {
             return;
         }
         self.ui.material_notice_pending = true;
@@ -3261,14 +3257,16 @@ impl PartStudioView {
     }
 }
 
-/// Whether `measured` is a set of parts the notice hasn't been shown for (in any order); notes it.
-fn first_notice_for(shown: &mut Vec<Vec<BodyId>>, measured: &[BodyId]) -> bool {
+/// Whether `measured` is another set of parts than the one measured last (in any order); notes it. Live shows the
+/// notice each time the measured parts change, back to a set it had too (live2 ev1214-session-mass-properties-button
+/// s28: Part 1 picked again), not on reopening on the same parts (mass-properties-add-part).
+fn measured_set_changed(last: &mut Vec<BodyId>, measured: &[BodyId]) -> bool {
     let mut set = measured.to_vec();
     set.sort();
-    if shown.contains(&set) {
+    if *last == set {
         return false;
     }
-    shown.push(set);
+    *last = set;
     true
 }
 
@@ -3377,7 +3375,7 @@ fn mass_parts(display: &noshape_model::display::StudioDisplay, owners: impl Iter
 
 #[cfg(test)]
 mod no_material_tests {
-    use super::{first_notice_for, no_material_notice_due};
+    use super::{measured_set_changed, no_material_notice_due};
     use noshape_model::reference::{BodyId, FeatureId};
 
     /// Live (qa5 10-26 p4, qa4 toast follow-up): no notice while nothing is
@@ -3393,16 +3391,19 @@ mod no_material_tests {
     }
 
     /// Live: reopening Mass properties on the same parts shows no notice again (behaviours "once per page load"); a
-    /// part added while it is open shows it again (mass-properties-add-part s4-s5).
+    /// part added while it is open shows it again (mass-properties-add-part s4-s5), so does one taken off and picked
+    /// again (live2 ev1214-session-mass-properties-button s24-s28).
     #[::core::prelude::v1::test]
-    fn no_material_notice_once_per_measured_set() {
+    fn no_material_notice_on_each_change_of_the_measured_parts() {
         let a = BodyId { feature: FeatureId(1), index: 0 };
         let b = BodyId { feature: FeatureId(1), index: 1 };
-        let mut shown = Vec::new();
-        assert!(first_notice_for(&mut shown, std::slice::from_ref(&a)));
-        assert!(!first_notice_for(&mut shown, std::slice::from_ref(&a)));
-        assert!(first_notice_for(&mut shown, &[a.clone(), b.clone()]));
-        assert!(!first_notice_for(&mut shown, &[b, a]));
+        let mut last = Vec::new();
+        assert!(measured_set_changed(&mut last, std::slice::from_ref(&a)));
+        assert!(!measured_set_changed(&mut last, std::slice::from_ref(&a)));
+        assert!(measured_set_changed(&mut last, &[a.clone(), b.clone()]));
+        assert!(!measured_set_changed(&mut last, &[b.clone(), a.clone()]));
+        assert!(measured_set_changed(&mut last, std::slice::from_ref(&b)));
+        assert!(measured_set_changed(&mut last, &[b, a]));
     }
 }
 
@@ -3457,6 +3458,12 @@ mod mass_parts_tests {
 /// ("-3.307e-4"); float noise next to the largest value (`scale`) is "0".
 /// The mass moments of inertia's names, row by row.
 const MOMENT_NAMES: [[&str; 3]; 3] = [["Lxx", "Lxy", "Lxz"], ["Lyx", "Lyy", "Lyz"], ["Lzx", "Lzy", "Lzz"]];
+
+/// A measured value's decimals when hovered or clicked: 5, an angle's 6 (live2 ev1214-measure-two-faces-hover-readout-rows
+/// s10: "90.000000").
+fn precise_places(d: Dim) -> u8 {
+    if d == Dim::ANGLE { 6 } else { 5 }
+}
 
 /// The account's highest display precision for a length (live `unitsMaximumDisplayPrecision`).
 fn max_precision(unit: noshape_units::LengthUnit) -> u8 {

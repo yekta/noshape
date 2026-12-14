@@ -198,7 +198,23 @@ impl PartStudioView {
         // (A field's own picks: an edge point it resolves reads as a VERTEX, live pl94-curve-point s11, cv50 s10; one it
         // doesn't, "Missing Edge point", as a POINT, live tr96-line s15.)
         let resolved_in = dialog.filter(|_| in_sketch.is_none() && cs_seeds.is_none()).map(|d| d.missing.clone());
-        let picked = in_sketch.or(cs_seeds).or_else(|| dialog.map(|d| d.active_refs().iter().flat_map(curves_of).collect()));
+        // A sketch picked from its row whose regions are all gone is the sketch in live's selection (live2
+        // ev1214-probe-missing-sketch-chips s82: "Missing Faces" selects FEATURE "Sketch 2" once).
+        let gone_sketch = |r: Reference| match &r {
+            Reference::SketchRegion { sketch, .. } if dialog.is_some_and(|d| d.whole_sketches.contains(sketch) && (d.sketch_row_regions)(*sketch).is_empty()) => Reference::Sketch(*sketch),
+            _ => r,
+        };
+        let picked = in_sketch.or(cs_seeds).or_else(|| {
+            dialog.map(|d| {
+                let mut v: Vec<Reference> = Vec::new();
+                for r in d.active_refs().iter().flat_map(curves_of).map(gone_sketch) {
+                    if !v.contains(&r) {
+                        v.push(r);
+                    }
+                }
+                v
+            })
+        });
         let mut items: Vec<Value> = picked
             .as_ref()
             .unwrap_or(&self.selection)

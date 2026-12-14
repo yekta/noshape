@@ -1186,6 +1186,9 @@ fn rows() -> Vec<Row> {
                 keys(cx, window, &["tab"]);
             }
             let out = cx.update_window(window, |_, w, cx| dialog.read(cx).focused_control(w, cx)).unwrap();
+            // The state reads nothing focused, not the active selection field (live2 ev1214-session-dialog-field-feel s92).
+            let state = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+            let out = out.or_else(|| state["focus"]["label"].as_str().map(|l| format!("state: {l}")));
             keys(cx, window, &["escape"]);
             keys(cx, window, &["escape"]);
             let open = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).edit.is_some());
@@ -2872,6 +2875,52 @@ fn a_reopened_extrude_reads_a_row_picked_sketch_as_its_faces(cx: &mut TestAppCon
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.accept_edit(false, w, cx))).unwrap();
     wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_none());
     assert_eq!(reopened(cx, "Extrude 2"), vec!["Faces of Sketch B".to_string()], "the sketch picked from its row");
+}
+
+/// live2 ev1214-probe-missing-sketch-chips: once its sketch is deleted, a reopened Extrude whose sketch was picked from
+/// its row reads ONE "Missing Faces" chip (two regions or one); a region picked on its own reads "Missing Face".
+#[gpui::test]
+fn a_deleted_row_picked_sketch_reads_as_one_missing_faces_chip(cx: &mut TestAppContext) {
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch A", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch A region 0"], "endBound": "BLIND", "depth": "10 mm", "operationType": "NEW" } },
+        { "type": "newSketch", "name": "Sketch B", "plane": "Top", "shapes": [{ "corner_rectangle": [[60, 0], [70, 10]] }, { "corner_rectangle": [[80, 0], [90, 10]] }] }
+    ] });
+    let (window, view) = part_studio_from(cx, "dlg-missing-row-sketch", Some(start));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.sketches.len() == 2);
+    let feature = |cx: &mut TestAppContext, name: &str| cx.update(|cx| view.read(cx).studio(cx).unwrap().features.iter().find(|f| f.name == name).expect(name).id);
+    let reopened = |cx: &mut TestAppContext, name: &str| {
+        let id = feature(cx, name);
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_some());
+        let labels = cx.update(|cx| view.read(cx).edit.as_ref().map(|e| e.dialog.read(cx).chip_labels("entities")).unwrap_or_default());
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.cancel_edit(w, cx))).unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_none());
+        labels
+    };
+    let sketch = cx.update(|cx| view.read(cx).display.sketches.iter().find(|s| s.name == "Sketch B").expect("Sketch B").feature);
+    view.update(cx, |v, _| v.selected_features = vec![sketch]);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("extrude", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_some());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.accept_edit(false, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_none());
+    assert_eq!(reopened(cx, "Extrude 2"), vec!["Faces of Sketch B".to_string()], "the sketch picked from its row");
+    for name in ["Sketch B", "Sketch A"] {
+        let id = feature(cx, name);
+        cx.update(|cx| view.update(cx, |v, cx| v.delete_features(vec![id], cx)));
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    }
+    assert_eq!(
+        (reopened(cx, "Extrude 2"), reopened(cx, "Extrude 1")),
+        (vec!["Missing Faces".to_string()], vec!["Missing Face".to_string()]),
+        "(the row-picked sketch's one chip, the region picked on its own)"
+    );
+    // (Its selection is the sketch, once: live s82, FEATURE "Sketch 2".)
+    let id = feature(cx, "Extrude 2");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_some());
+    let s = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+    assert_eq!(s["selection"]["items"], serde_json::json!([{ "kind": "FEATURE", "owner": "Sketch B" }]));
 }
 
 /// Live fo77r (face-of-chips-1130): every region of a sketch clicked one by one stays a "Face of Sketch N" chip each, made
