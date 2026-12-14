@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-14 16:5x UTC. Read docs/DECISIONS.md
+Updated 2026-12-14 22:20 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -9,7 +9,27 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
 - 12-13 14:59 RESUME HERE (newest; the blocks below hold where this doesn't say).
-  - 12-14 16:5x (NEWEST): skasm-mac local, NOT queued: + 6a33ea47bc (left_end only on a walk <= 15 px: the snaps
+  - 12-14 22:20 (NEWEST, context cap): skasm-mac stack of 10 QUEUED with land.sh (fold of the WIPs; js_scans_as_live
+    dropped per DECISIONS 42ca3ca1fe; rmenu.js -> rclick (10,13) overrides in the two rclick seeds). Green at the rebased
+    stack: clippy, scene 481, sketch 57+241, psui 1241 (Mac t23). Replays rp3b (vibe2 ~/tmp/skasm/rp3): drag 1p5/2p5,
+    circle-centre-to-model-edge, arc-dimension-type-enter, hover-state-matrix 367/367 match. Open: trim-spline s47
+    (geometry/derivatives exact; live 4 COINCIDENT vs ours 3, which one unknown: no guess); line-to-model-edge s18
+    (live's edge click picks nothing); above-it s26 (midpoint wake on walk); session-hover-on-selected s35;
+    session-boolean s60; session-sketch-2 s97: live Construction on a spline click (13 other seeds: None; one-off,
+    report to lead, needs a probe) and s125 Offset picks JF1 in live (a selection id; what it is unknown, probe).
+    Pending runs (vibe2 slot, behind a bool gate): rp4 (~/tmp/skasm/rp4.sh, the rp2 43-seed set: check the toolbar
+    seeds after the ends' VERTICAL), rp5 (bracket-variables, now on main as 6fc4252c18: check '#hole' typed as
+    shortcuts -> Equal -> Enter "A constraint must involve something from the sketch."), rp6 (sessions p+s: over-
+    constrained, driven-dimension, dimension-angle-radius, -distance-edit).
+    NEXT (qa P3 EV1212-SKETCH-KEYS-WITH-SELECTION, traced, not coded): (1) equal_mover for two circles: the FIRST
+    pick kept unless its centre is held (Origin/fixed) and the other's isn't (fits sk35, ev1211, cn180, cn195,
+    cc206, key-e); lines keep bigger-changes. (2) apply_preselection Offset: curves not one chain -> toast "Can only
+    offset a single chain at once.", selection kept, no pending (two-lines-select-then-key-o). (3) tool_down: a press
+    outside the Line tool clears line_ends (q-then-new-line; toolbar-off none; escape-twice keeps). Then qa P2
+    CIRCLE-SNAP-REACH drag 1p5 outside rim, sessions (p)/(s) from rp6, (k). live2's 8c42968d converts the 3 js seeds
+    to plain steps (relay live2-c153-0750.md "added 22:0x"): replay them. HELD: "Dimension ignores a clicked line in
+    the oblique view" drift (lead: don't port yet).
+  - 12-14 16:5x: skasm-mac local, NOT queued: + 6a33ea47bc (left_end only on a walk <= 15 px: the snaps
     matrix jumps from the setup line's end to its middle; trim_at reach 6.5 px; sketch inference band edge slack 1e-9:
     live takes HORIZONTAL at exactly 7.5 px, EV1212 two-crossing s9 + session-hover-on-selected s29) + e0ae1f5fbb (qa P3
     ARC-RADIUS-DIM-SOLVE-SHIFT: scale_for_edit's box leaves arc/circle centres out, takes curve extents). Sketch 241 +
