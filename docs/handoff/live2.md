@@ -4,9 +4,12 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (08:5x UTC 12-14) lists/gens in /root/live2-scratch/l24 (c141 = c141-c143 gens/js/live*.json)
-- c153 sessions (c153/gen.py; lane ev/lane-long.sh = 3300 s timeout): l-bracket + enclosure DONE ok (rt/out, not yet put/landed); turned-part RERUNNING (unit l24-c153c-l4, added a 3 s start wait: 1st take failed "tool Sketch not found" at step 1); flange PARKED (lead: record (d) ONLY after Dimension recording is fixed). Then write c153/live.json (a,b,c), put, land, report. Analyzer ~/tmp/live/an153.py.
-- DIMENSION BUG (ours, lead 12-14: live works for users; port nothing from it): d + line pick (hover JFB) + placement click -> 0 dims, line unchanged, typed value lost; with/without n, hover path, raw down/up (c154/dimdbg.js: after the pick hover clears, no input box). Old sketch-dim-rclick-menu got LINEAR at placement. Next: find why (pick/placement events, CDP vs mouse, placement distance), fix, then (d) flange, then LIST earlier seeds that depend on a dimension (grep "\"d\"" key + dims in live outs) for re-recording. c152 ev1214-sketch-dimension-box-typed-mod-z claim VOID (skasm told). Queued c150 09bd4a5f, c151 dcef57b0, c152 364d0f99.
+## NOW (09:1x UTC 12-14) lists/gens in /root/live2-scratch/l24 (c141 = c141-c143 gens/js/live*.json)
+- DONE 12-14: c153 4 sessions (gen c153/gen.py, DIM helper places 18 mm clear; chained dims via DIM2, no 2nd d) queued 8d9a33fa ->
+  folded into 2dc55ec9 (+ c156 placement-distance seed r1, 6/6 consistent: click <=29 px from the picked line clears the pick,
+  >=44 px places with box focused) -> folded into 5953ad20 (+ c157 psui retake asm-drag-part2-held-over-empty s20 -> vertex (60,20,10)).
+  c155: re-recorded 2 dim seeds (landed fbccbbf3). Lead + skasm/psui told (both >200k -> via lead). Queue empty after that land.
+  Flange facts: Fillet above Circular pattern -> pattern error; each rollback-bar move = own undo step; undo disabled in sketch edit.
 - Parity captures: bin/featexp.mjs <lane> <did> <wid> <eid> <feature> <part> <outPrefix> <sketch>... (rollback after a feature, STEP + mass props + sketches, restores). core IS in roster.md: message it directly.
 - 12-14 facts: Trim circle/arc/line-in-circle (centre point = boundary; outside end leaves a POINT; lone circle deleted);
   ellipse far part trims to the near arc (+2 COINCIDENT); near ellipse part, spline right part: hover dead -> dropped.
