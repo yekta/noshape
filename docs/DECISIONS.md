@@ -332,3 +332,6 @@ each: date, ruling, reason. Newest at the bottom of its section. A ruling here w
 - 12-14 (lead) Dimension placement distance (live2 ev1214-sketch-dimension-placement-distance-r1, 6/6): a placement click
   within ~29 px of the picked line makes no dimension and clears the pick, as an empty-space click; from ~44 px it places.
   Ported as live's placement threshold (consistent, deliberate), not treated as a shortcoming.
+- 12-14 (lead) core-gate-pipe edd43ca1de CHECK -> PASS: knurls not run (dd162da3d6) plus 2 outcome changes, both closer to
+  live with no first-difference feature change (workshop-bridging Boundary surface 1 area 17467.21 -> 17551.67, live 17559.14;
+  intro-fill Fill 1 82305.006 -> 82305.142, live 82343.63). Outcome changes toward live count as PASS (live over OCCT).
