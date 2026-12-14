@@ -9,7 +9,25 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
 - 12-13 14:59 RESUME HERE (newest; the blocks below hold where this doesn't say).
-  - 12-14 09:52 (context cap, NEWEST): skasm-mac rebased on origin/main (09:4x), local, NOT queued, in order:
+  - 12-14 13:36 (context cap, NEWEST): skasm-mac local stack grows: 36fed9c589 + f3e4be972d (WIP, fold before landing):
+    left_end (a line isn't woken by a walk off its own end, only while clicks are empty; also when the last cursor was on
+    the end: the app's Escape leaves no hover); same-way VERTICAL skipped when either new point already has a point
+    VERTICAL (rpcons toolbar 11 seeds + placement-distance setup); constraint_glyphs empty in Tool::Fillet (d551dcb6b5);
+    circle centre alone + Delete keeps the circle (qa P2 DELETE-CIRCLE-CENTER); u with only own non-used curves selected
+    -> USE_NOT_PROJECTED, selection cleared, no tool (qa P3 KEY-U-OWN); tests for each. A "was_on" point-wake block was
+    tried and dropped (broke 2abf6100 + 7799c1fec6: live wakes the end point on the glide, not the line).
+    Test run t3 (~/tmp/skasm/t3.log) in flight: earlier run had scene 476/477 (new trim_takes_a_splines_part... panics,
+    see backtrace in t3) and snaps matrix line/from-a-line/perpendicular/150,300 moved (fixed by clicks.is_empty()).
+    Two scene tests to drive open diffs: a_plumb_end_7p4_px_off_the_origins_level (EV1212 two-crossing s9, ours 7.4 px
+    no HORIZONTAL) and the spline trim (ours no hover/trim at 6.05 px; check meets_nothing / psui trim_pick_at).
+    NEXT: t3 green -> app build (Mac) -> 39-seed replay via vibe2 slot -> land stack (fold WIPs, reword e16fcc02d4,
+    3698cca994) + TICKETS (2 qa P2 + 2 new qa rows). Then: rpnext diffs left (1p5-above: live's start levels with line 2's
+    end woken by the hover glide 236 px away; circle rim tangent to model edge = new inference; 2p1 needs live2 sweep),
+    psui r11 p2 relays (session-boolean s59 circle dragged (0,0)->(8,0) live +TANGENT; session-hover-on-selected s29 line
+    on Front (50,2)-(70,2) live +HORIZONTAL, likely same as EV1212 missing HORIZONTAL), then session (k) 917bbff2
+    ev1214-session-sketch-2 (Slot needs a curve, split buttons rename to last tool, Offset pick+Enter 5 mm / click clears,
+    spline still selected: Construction active, c draws construction circle).
+  - 12-14 09:52 (context cap): skasm-mac rebased on origin/main (09:4x), local, NOT queued, in order:
     644e5151b3 ellipse Trim test; a4f15bb0b2 corner drag snap; 02043669de model_edge_at nearest; f19ccafe22 Perpendicular
     reach past a line's end 20.2 px (fillet-separate-lines s18); 3d30c3268a run.py js_scans_as_live (a js step with
     js.hit.p -> click/hover at that px; test_compare); 60b891eca5 fillet/chamfer (second corner that can't take R:
