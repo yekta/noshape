@@ -1,0 +1,181 @@
+{
+ "name": "ev1214-timing-section-on-off",
+ "area": "psui",
+ "start": "block",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "shift+7"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "start"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Section view"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c169/js/sec-on.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "on0"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c169/js/sec-off.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "off0"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Section view"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c169/js/sec-on.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "on1"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c169/js/sec-off.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "off1"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Section view"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c169/js/sec-on.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "on2"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c169/js/sec-off.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "off2"
+  }
+ ],
+ "about": "timing probe on block (40 x 30 x 10), same requestAnimationFrame sampler as ev1214-timing-view-tooltip-hover-dialog (camera, hover ids, tooltips, dialogs, WebGL draw calls per frame; the page's pointerdown as t=0). 3x from Shift+7 iso: Section view, pick the Right plane in the feature list (timed: the cut appears), \u2713, then the view-cube menu's Turn off section view (timed: the cut goes). Live: no animation either way, camera unchanged. Picking the Right plane in the Section view dialog: the cut is drawn in the first redraw 138-164 ms after pointerdown, then 1-2 more redraws at 400-970 ms with the same view. Turn off section view (view-cube menu): one redraw 120-164 ms after pointerdown, the full part back in it, nothing after (3 of 3 each)."
+}

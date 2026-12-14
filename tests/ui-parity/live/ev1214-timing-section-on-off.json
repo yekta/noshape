@@ -1,0 +1,7696 @@
+{
+ "scenario": "ev1214-timing-section-on-off",
+ "recorded": "2026-12-14T12:30:20.183Z",
+ "app": {
+  "name": "live",
+  "version": "web runtime 4c2d0459d25659e861f8",
+  "platform": "linux (Chrome over CDP, software GL)",
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-08.10"
+ },
+ "live": {
+  "document": "644517511b64134f38edd2ae",
+  "workspace": "b3f761018dee07404eee9fb0",
+  "element": "093928fbcbff6b91eb9ecafe",
+  "start": "block",
+  "startElement": "40a0ffc6dd06ae7f02cd1191",
+  "runner": "live2 .nstate-uip-2.json"
+ },
+ "start": {
+  "focus": {
+   "kind": "none"
+  },
+  "dialog": null,
+  "dialogs": [],
+  "panels": null,
+  "list": null,
+  "selection": {
+   "count": 0,
+   "items": []
+  },
+  "features": {
+   "rows": [
+    {
+     "name": "Sketch 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": true,
+     "cls": "ns-list-item-hidden"
+    },
+    {
+     "name": "Extrude 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    }
+   ],
+   "rollbackAfter": "Extrude 1"
+  },
+  "parts": [
+   "Part 1"
+  ],
+  "partsHeading": "Parts (1)",
+  "undo": {
+   "undo": false,
+   "redo": false
+  },
+  "message": null,
+  "tooltip": null,
+  "sketch": null,
+  "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    0,
+    0,
+    0
+   ],
+   "eye_mm": [
+    67.5,
+    -116.913,
+    77.942
+   ],
+   "width_mm": 460.686,
+   "height_mm": 243.974,
+   "mmPerPixel": 0.275365,
+   "orthographic": true
+  },
+  "measure": null
+ },
+ "steps": [
+  {
+   "step": 1,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2000
+   },
+   "ok": true,
+   "ti": 35727,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 39736,
+   "te": 39736
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "click",
+    "on": {
+     "empty": true
+    }
+   },
+   "ok": true,
+   "ti": 39736,
+   "tmove": 39835,
+   "moves": 2,
+   "tdown": 44395,
+   "at": [
+    1560,
+    960
+   ],
+   "atExact": [
+    1560,
+    960
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 46746,
+   "te": 46747,
+   "shot": "ev1214-timing-section-on-off-s02.png"
+  },
+  {
+   "step": 3,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 600
+   },
+   "ok": true,
+   "ti": 47391,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 49952,
+   "te": 49952
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "key",
+    "key": "shift+7"
+   },
+   "ok": true,
+   "ti": 49952,
+   "pointer": {
+    "at": [
+     1560,
+     960
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 49964,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 52098,
+   "te": 52098,
+   "shot": "ev1214-timing-section-on-off-s04.png"
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500
+   },
+   "ok": true,
+   "ti": 52404,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 55886,
+   "te": 55886
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "shot",
+    "name": "start"
+   },
+   "ok": true,
+   "ti": 55886,
+   "shot": "/root/live2-scratch/l24/ev/shots/ev1214-timing-section-on-off-start.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 58154,
+   "te": 58154
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "Section view"
+    }
+   },
+   "ok": true,
+   "ti": 58154,
+   "via": "view-cube menu",
+   "tdown": 58245,
+   "tmove": 58245,
+   "moves": 3,
+   "at": [
+    1793,
+    596
+   ],
+   "atExact": [
+    1792.765625,
+    596
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Section planes"
+    },
+    "dialog": {
+     "title": "Section view",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Standard",
+       "selected": true
+      },
+      {
+       "label": "Intersection",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Section planes",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
+       "state": "ok"
+      },
+      {
+       "label": "Items to exclude",
+       "kind": "query",
+       "items": [],
+       "active": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Section view",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Standard",
+        "selected": true
+       },
+       {
+        "label": "Intersection",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Section planes",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
+        "state": "ok"
+       },
+       {
+        "label": "Items to exclude",
+        "kind": "query",
+        "items": [],
+        "active": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "Select a plane, planar face, cylinder, cone, or mate connector. × Close",
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 64754,
+   "te": 64754,
+   "shot": "ev1214-timing-section-on-off-s07.png"
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200
+   },
+   "ok": true,
+   "ti": 65047,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Section planes"
+    },
+    "dialog": {
+     "title": "Section view",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Standard",
+       "selected": true
+      },
+      {
+       "label": "Intersection",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Section planes",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
+       "state": "ok"
+      },
+      {
+       "label": "Items to exclude",
+       "kind": "query",
+       "items": [],
+       "active": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Section view",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Standard",
+        "selected": true
+       },
+       {
+        "label": "Intersection",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Section planes",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
+        "state": "ok"
+       },
+       {
+        "label": "Items to exclude",
+        "kind": "query",
+        "items": [],
+        "active": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 69206,
+   "te": 69206
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c169/js/sec-on.js"
+   },
+   "ok": true,
+   "ti": 69206,
+   "tmove": 69561,
+   "moves": 2,
+   "tdown": 74378,
+   "js": {
+    "tl": [
+     [
+      5,
+      0,
+      [
+       -0.5774,
+       0.5774,
+       -0.5774,
+       90,
+       -90,
+       90,
+       485.6542
+      ],
+      "JEC",
+      "Right",
+      1
+     ],
+     [
+      15.6,
+      0
+     ],
+     [
+      27.6,
+      0
+     ],
+     [
+      44.5,
+      0
+     ],
+     [
+      60.9,
+      0
+     ],
+     [
+      77.9,
+      0
+     ],
+     [
+      95.1,
+      0
+     ],
+     [
+      111.7,
+      0
+     ],
+     [
+      127.6,
+      0
+     ],
+     [
+      144.7,
+      0
+     ],
+     [
+      161.6,
+      0
+     ],
+     [
+      178.2,
+      0
+     ],
+     [
+      194.6,
+      0
+     ],
+     [
+      210.7,
+      0
+     ],
+     [
+      227.6,
+      0
+     ],
+     [
+      244.8,
+      0
+     ],
+     [
+      263.4,
+      0
+     ],
+     [
+      349.7,
+      0
+     ],
+     [
+      431.5,
+      67
+     ],
+     [
+      480.1,
+      0
+     ],
+     [
+      582.6,
+      0
+     ],
+     [
+      1050.1,
+      71
+     ],
+     [
+      1236.6,
+      66
+     ],
+     [
+      1268.3,
+      0
+     ],
+     [
+      1315,
+      0
+     ],
+     [
+      1327.6,
+      0
+     ],
+     [
+      1344.6,
+      0
+     ],
+     [
+      1361,
+      0
+     ],
+     [
+      1377.8,
+      0
+     ],
+     [
+      1394.2,
+      0
+     ],
+     [
+      1411.4,
+      0
+     ],
+     [
+      1427.5,
+      0
+     ],
+     [
+      1444.6,
+      0
+     ],
+     [
+      1461.1,
+      0
+     ],
+     [
+      1477.7,
+      0
+     ],
+     [
+      1494.7,
+      0
+     ],
+     [
+      1511.3,
+      0
+     ],
+     [
+      1528,
+      0
+     ],
+     [
+      1544.6,
+      0
+     ],
+     [
+      1562.7,
+      0
+     ],
+     [
+      1577.9,
+      0
+     ],
+     [
+      1594.3,
+      0
+     ],
+     [
+      1613.1,
+      0
+     ],
+     [
+      1629.4,
+      0
+     ],
+     [
+      1644.2,
+      0
+     ],
+     [
+      1661.7,
+      0
+     ],
+     [
+      1679.8,
+      0
+     ],
+     [
+      1696.5,
+      0
+     ],
+     [
+      1711.3,
+      0
+     ],
+     [
+      1729.2,
+      0
+     ],
+     [
+      1746.9,
+      0
+     ],
+     [
+      1763,
+      0
+     ],
+     [
+      1778.9,
+      0
+     ],
+     [
+      1797.1,
+      0
+     ],
+     [
+      1817.1,
+      0
+     ],
+     [
+      1835.6,
+      0
+     ],
+     [
+      1851.1,
+      0
+     ],
+     [
+      1863.3,
+      0
+     ],
+     [
+      1881.5,
+      0
+     ],
+     [
+      1898.2,
+      0
+     ],
+     [
+      1910.8,
+      0
+     ],
+     [
+      1928.4,
+      0
+     ],
+     [
+      1946.3,
+      0
+     ],
+     [
+      1977.2,
+      0
+     ],
+     [
+      1986.8,
+      0
+     ],
+     [
+      1995,
+      0
+     ],
+     [
+      2011.1,
+      0
+     ],
+     [
+      2027.4,
+      0
+     ],
+     [
+      2044.7,
+      0
+     ],
+     [
+      2066.3,
+      0
+     ],
+     [
+      2077,
+      0
+     ],
+     [
+      2094.4,
+      0
+     ],
+     [
+      2111.3,
+      0
+     ],
+     [
+      2127.6,
+      0
+     ],
+     [
+      2144.5,
+      0
+     ],
+     [
+      2162.4,
+      0
+     ],
+     [
+      2179.7,
+      0
+     ],
+     [
+      2195.2,
+      0
+     ],
+     [
+      2213,
+      0
+     ],
+     [
+      2227.9,
+      0
+     ],
+     [
+      2244.2,
+      0
+     ],
+     [
+      2265.8,
+      0
+     ],
+     [
+      2277.8,
+      0
+     ],
+     [
+      2294.3,
+      0
+     ],
+     [
+      2311.1,
+      0
+     ],
+     [
+      2330.5,
+      0
+     ],
+     [
+      2343.9,
+      0
+     ],
+     [
+      2363.5,
+      0
+     ],
+     [
+      2379.2,
+      0
+     ],
+     [
+      2394.6,
+      0
+     ],
+     [
+      2411.4,
+      0
+     ],
+     [
+      2427.9,
+      0
+     ],
+     [
+      2444.7,
+      0
+     ],
+     [
+      2462,
+      0
+     ],
+     [
+      2478.8,
+      0
+     ],
+     [
+      2494.7,
+      0
+     ],
+     [
+      2511.4,
+      0
+     ],
+     [
+      2527.5,
+      0
+     ],
+     [
+      2544.7,
+      0
+     ],
+     [
+      2561.1,
+      0
+     ],
+     [
+      2577.7,
+      0
+     ],
+     [
+      2596.4,
+      0
+     ],
+     [
+      2613.6,
+      0
+     ],
+     [
+      2628.4,
+      0
+     ],
+     [
+      2645.6,
+      0
+     ],
+     [
+      2661.2,
+      0
+     ],
+     [
+      2682.4,
+      0
+     ],
+     [
+      2700.2,
+      0
+     ],
+     [
+      2718.9,
+      0
+     ],
+     [
+      2736.2,
+      0
+     ],
+     [
+      2750.7,
+      0
+     ],
+     [
+      2769.9,
+      0
+     ],
+     [
+      2783.6,
+      0
+     ],
+     [
+      2798.5,
+      0
+     ],
+     [
+      2812.2,
+      0
+     ],
+     [
+      2828.5,
+      0
+     ],
+     [
+      2844.7,
+      0
+     ]
+    ],
+    "ev": [
+     [
+      "pointermove",
+      255.7,
+      "89,261"
+     ],
+     [
+      "pointermove",
+      267.4,
+      "89,261"
+     ],
+     [
+      "pointerdown",
+      267.6,
+      "89,261"
+     ],
+     [
+      "pointerup",
+      268.4,
+      "89,261"
+     ]
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Section view",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Standard",
+       "selected": true
+      },
+      {
+       "label": "Intersection",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Section planes",
+       "kind": "query",
+       "items": [
+        "Section plane 1 (Right)"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
+       "state": "ok"
+      },
+      {
+       "label": "Items to exclude",
+       "kind": "query",
+       "items": [],
+       "active": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Section view",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Standard",
+        "selected": true
+       },
+       {
+        "label": "Intersection",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Section planes",
+        "kind": "query",
+        "items": [
+         "Section plane 1 (Right)"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
+        "state": "ok"
+       },
+       {
+        "label": "Items to exclude",
+        "kind": "query",
+        "items": [],
+        "active": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 79167,
+   "te": 79167,
+   "shot": "ev1214-timing-section-on-off-s09.png"
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 400
+   },
+   "ok": true,
+   "ti": 79637,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Section view",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Standard",
+       "selected": true
+      },
+      {
+       "label": "Intersection",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Section planes",
+       "kind": "query",
+       "items": [
+        "Section plane 1 (Right)"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
+       "state": "ok"
+      },
+      {
+       "label": "Items to exclude",
+       "kind": "query",
+       "items": [],
+       "active": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Section view",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Standard",
+        "selected": true
+       },
+       {
+        "label": "Intersection",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Section planes",
+        "kind": "query",
+        "items": [
+         "Section plane 1 (Right)"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
+        "state": "ok"
+       },
+       {
+        "label": "Items to exclude",
+        "kind": "query",
+        "items": [],
+        "active": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 82111,
+   "te": 82111
+  },
+  {
+   "step": 11,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "ok"
+    }
+   },
+   "ok": true,
+   "ti": 82111,
+   "tmove": 82206,
+   "moves": 2,
+   "tdown": 84320,
+   "at": [
+    574,
+    193
+   ],
+   "atExact": [
+    574,
+    193
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 86545,
+   "te": 86545,
+   "shot": "ev1214-timing-section-on-off-s11.png"
+  },
+  {
+   "step": 12,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200
+   },
+   "ok": true,
+   "ti": 87057,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 90165,
+   "te": 90165
+  },
+  {
+   "step": 13,
+   "do": {
+    "do": "shot",
+    "name": "on0"
+   },
+   "ok": true,
+   "ti": 90165,
+   "shot": "/root/live2-scratch/l24/ev/shots/ev1214-timing-section-on-off-on0.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 92315,
+   "te": 92315
+  },
+  {
+   "step": 14,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c169/js/sec-off.js"
+   },
+   "ok": true,
+   "ti": 92315,
+   "tmove": 92328,
+   "moves": 4,
+   "tdown": 95139,
+   "js": {
+    "tl": [
+     [
+      1.2,
+      0,
+      [
+       -0.5774,
+       0.5774,
+       -0.5774,
+       90,
+       -90,
+       90,
+       485.6542
+      ],
+      "",
+      "",
+      0
+     ],
+     [
+      18.2,
+      0
+     ],
+     [
+      35.1,
+      0
+     ],
+     [
+      53.8,
+      0
+     ],
+     [
+      69.7,
+      0
+     ],
+     [
+      85.2,
+      0
+     ],
+     [
+      102.5,
+      0
+     ],
+     [
+      118.7,
+      0
+     ],
+     [
+      136.4,
+      0
+     ],
+     [
+      151.7,
+      0
+     ],
+     [
+      170.3,
+      0
+     ],
+     [
+      185,
+      0
+     ],
+     [
+      204.2,
+      0
+     ],
+     [
+      219.4,
+      0
+     ],
+     [
+      235.3,
+      0
+     ],
+     [
+      255.4,
+      0
+     ],
+     [
+      270.9,
+      0
+     ],
+     [
+      352.6,
+      0
+     ],
+     [
+      423.7,
+      53
+     ],
+     [
+      434.6,
+      0
+     ],
+     [
+      776,
+      0
+     ],
+     [
+      785.4,
+      0
+     ],
+     [
+      801.9,
+      0
+     ],
+     [
+      818.6,
+      0
+     ],
+     [
+      835,
+      0
+     ],
+     [
+      851.8,
+      0
+     ],
+     [
+      872.3,
+      0
+     ],
+     [
+      885.4,
+      0
+     ],
+     [
+      903.3,
+      0
+     ],
+     [
+      917.8,
+      0
+     ],
+     [
+      935.3,
+      0
+     ],
+     [
+      953.1,
+      0
+     ],
+     [
+      968.4,
+      0
+     ],
+     [
+      985.1,
+      0
+     ],
+     [
+      1002.9,
+      0
+     ],
+     [
+      1019.1,
+      0
+     ],
+     [
+      1035.1,
+      0
+     ],
+     [
+      1053.2,
+      0
+     ],
+     [
+      1068.4,
+      0
+     ],
+     [
+      1084.8,
+      0
+     ],
+     [
+      1101.7,
+      0
+     ],
+     [
+      1118.3,
+      0
+     ],
+     [
+      1135,
+      0
+     ],
+     [
+      1151.8,
+      0
+     ],
+     [
+      1168.3,
+      0
+     ],
+     [
+      1184.9,
+      0
+     ],
+     [
+      1202.4,
+      0
+     ],
+     [
+      1220,
+      0
+     ],
+     [
+      1234.6,
+      0
+     ],
+     [
+      1253,
+      0
+     ],
+     [
+      1268.6,
+      0
+     ],
+     [
+      1285.3,
+      0
+     ],
+     [
+      1302.1,
+      0
+     ],
+     [
+      1319.5,
+      0
+     ],
+     [
+      1334.8,
+      0
+     ],
+     [
+      1353,
+      0
+     ],
+     [
+      1371.4,
+      0
+     ],
+     [
+      1385.1,
+      0
+     ],
+     [
+      1401.9,
+      0
+     ],
+     [
+      1418.5,
+      0
+     ],
+     [
+      1436.6,
+      0
+     ],
+     [
+      1452.5,
+      0
+     ],
+     [
+      1470.1,
+      0
+     ],
+     [
+      1485.2,
+      0
+     ],
+     [
+      1501.6,
+      0
+     ],
+     [
+      1519.2,
+      0
+     ],
+     [
+      1538,
+      0
+     ],
+     [
+      1552.3,
+      0
+     ],
+     [
+      1568.4,
+      0
+     ],
+     [
+      1589.8,
+      0
+     ],
+     [
+      1602.7,
+      0
+     ],
+     [
+      1620.1,
+      0
+     ],
+     [
+      1634.4,
+      0
+     ],
+     [
+      1652,
+      0
+     ],
+     [
+      1668.5,
+      0
+     ],
+     [
+      1685.2,
+      0
+     ],
+     [
+      1701.7,
+      0
+     ],
+     [
+      1723.1,
+      0
+     ],
+     [
+      1735.7,
+      0
+     ],
+     [
+      1751.6,
+      0
+     ],
+     [
+      1768.2,
+      0
+     ],
+     [
+      1785,
+      0
+     ],
+     [
+      1801.2,
+      0
+     ],
+     [
+      1817.8,
+      0
+     ],
+     [
+      1835.8,
+      0
+     ],
+     [
+      1852,
+      0
+     ],
+     [
+      1868.3,
+      0
+     ],
+     [
+      1884.5,
+      0
+     ],
+     [
+      1902,
+      0
+     ],
+     [
+      1918.4,
+      0
+     ],
+     [
+      1935.3,
+      0
+     ],
+     [
+      1951.6,
+      0
+     ],
+     [
+      1968.2,
+      0
+     ],
+     [
+      1984.6,
+      0
+     ],
+     [
+      2001.8,
+      0
+     ],
+     [
+      2018.2,
+      0
+     ],
+     [
+      2034.8,
+      0
+     ],
+     [
+      2052,
+      0
+     ],
+     [
+      2068.2,
+      0
+     ],
+     [
+      2084.7,
+      0
+     ],
+     [
+      2101.4,
+      0
+     ],
+     [
+      2118.2,
+      0
+     ],
+     [
+      2134.7,
+      0
+     ],
+     [
+      2151.6,
+      0
+     ],
+     [
+      2169.2,
+      0
+     ],
+     [
+      2185.2,
+      0
+     ],
+     [
+      2201.5,
+      0
+     ],
+     [
+      2218,
+      0
+     ],
+     [
+      2236.1,
+      0
+     ],
+     [
+      2251.3,
+      0
+     ],
+     [
+      2268.7,
+      0
+     ],
+     [
+      2285,
+      0
+     ],
+     [
+      2301.6,
+      0
+     ],
+     [
+      2318.1,
+      0
+     ],
+     [
+      2334.5,
+      0
+     ],
+     [
+      2353.5,
+      0
+     ],
+     [
+      2368.3,
+      0
+     ],
+     [
+      2385.3,
+      0
+     ],
+     [
+      2403,
+      0
+     ],
+     [
+      2419.8,
+      0
+     ],
+     [
+      2435.5,
+      0
+     ],
+     [
+      2451.9,
+      0
+     ],
+     [
+      2468.3,
+      0
+     ],
+     [
+      2484.9,
+      0
+     ],
+     [
+      2502.5,
+      0
+     ],
+     [
+      2518.1,
+      0
+     ],
+     [
+      2535.3,
+      0
+     ],
+     [
+      2552.1,
+      0
+     ],
+     [
+      2569,
+      0
+     ],
+     [
+      2584.2,
+      0
+     ],
+     [
+      2601.3,
+      0
+     ],
+     [
+      2618.5,
+      0
+     ],
+     [
+      2635.4,
+      0
+     ],
+     [
+      2650.8,
+      0
+     ],
+     [
+      2669.8,
+      0
+     ],
+     [
+      2684.7,
+      0
+     ],
+     [
+      2701.8,
+      0
+     ],
+     [
+      2718.4,
+      0
+     ],
+     [
+      2734.6,
+      0
+     ],
+     [
+      2751.6,
+      0
+     ],
+     [
+      2768.9,
+      0
+     ],
+     [
+      2785.3,
+      0
+     ],
+     [
+      2802.1,
+      0
+     ],
+     [
+      2818,
+      0
+     ],
+     [
+      2835.2,
+      0
+     ]
+    ],
+    "ev": [
+     [
+      "pointermove",
+      264.4,
+      "1793,618"
+     ],
+     [
+      "pointermove",
+      277.7,
+      "1793,618"
+     ],
+     [
+      "pointerdown",
+      278.1,
+      "1793,618"
+     ],
+     [
+      "pointerup",
+      278.3,
+      "1793,618"
+     ]
+    ],
+    "item": [
+     "Turn off section view",
+     1793,
+     618
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 103057,
+   "te": 103057,
+   "shot": "ev1214-timing-section-on-off-s14.png"
+  },
+  {
+   "step": 15,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 800
+   },
+   "ok": true,
+   "ti": 103388,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 106363,
+   "te": 106363
+  },
+  {
+   "step": 16,
+   "do": {
+    "do": "shot",
+    "name": "off0"
+   },
+   "ok": true,
+   "ti": 106363,
+   "shot": "/root/live2-scratch/l24/ev/shots/ev1214-timing-section-on-off-off0.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 108709,
+   "te": 108709
+  },
+  {
+   "step": 17,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "Section view"
+    }
+   },
+   "ok": true,
+   "ti": 108709,
+   "via": "view-cube menu",
+   "tdown": 108847,
+   "tmove": 108847,
+   "moves": 3,
+   "at": [
+    1793,
+    596
+   ],
+   "atExact": [
+    1792.765625,
+    596
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Section planes"
+    },
+    "dialog": {
+     "title": "Section view",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Standard",
+       "selected": true
+      },
+      {
+       "label": "Intersection",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Section planes",
+       "kind": "query",
+       "items": [
+        "Section plane 1 (Right)"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
+       "state": "ok"
+      },
+      {
+       "label": "Items to exclude",
+       "kind": "query",
+       "items": [],
+       "active": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Section view",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Standard",
+        "selected": true
+       },
+       {
+        "label": "Intersection",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Section planes",
+        "kind": "query",
+        "items": [
+         "Section plane 1 (Right)"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
+        "state": "ok"
+       },
+       {
+        "label": "Items to exclude",
+        "kind": "query",
+        "items": [],
+        "active": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 114869,
+   "te": 114869,
+   "shot": "ev1214-timing-section-on-off-s17.png"
+  },
+  {
+   "step": 18,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200
+   },
+   "ok": true,
+   "ti": 115279,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Section planes"
+    },
+    "dialog": {
+     "title": "Section view",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Standard",
+       "selected": true
+      },
+      {
+       "label": "Intersection",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Section planes",
+       "kind": "query",
+       "items": [
+        "Section plane 1 (Right)"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
+       "state": "ok"
+      },
+      {
+       "label": "Items to exclude",
+       "kind": "query",
+       "items": [],
+       "active": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Section view",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Standard",
+        "selected": true
+       },
+       {
+        "label": "Intersection",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Section planes",
+        "kind": "query",
+        "items": [
+         "Section plane 1 (Right)"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
+        "state": "ok"
+       },
+       {
+        "label": "Items to exclude",
+        "kind": "query",
+        "items": [],
+        "active": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 118432,
+   "te": 118432
+  },
+  {
+   "step": 19,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c169/js/sec-on.js"
+   },
+   "ok": true,
+   "ti": 118432,
+   "tmove": 118780,
+   "moves": 2,
+   "tdown": 123654,
+   "js": {
+    "tl": [
+     [
+      1.2,
+      0,
+      [
+       -0.5774,
+       0.5774,
+       -0.5774,
+       90,
+       -90,
+       90,
+       485.6542
+      ],
+      "JEC",
+      "Right",
+      1
+     ],
+     [
+      16.7,
+      0
+     ],
+     [
+      33.5,
+      0
+     ],
+     [
+      49.7,
+      0
+     ],
+     [
+      66.8,
+      0
+     ],
+     [
+      86.2,
+      0
+     ],
+     [
+      104.7,
+      0
+     ],
+     [
+      116.7,
+      0
+     ],
+     [
+      133.6,
+      0
+     ],
+     [
+      151,
+      0
+     ],
+     [
+      167.1,
+      0
+     ],
+     [
+      183.3,
+      0
+     ],
+     [
+      200.6,
+      0
+     ],
+     [
+      216.7,
+      0
+     ],
+     [
+      233.3,
+      0
+     ],
+     [
+      251.5,
+      0
+     ],
+     [
+      267,
+      0
+     ],
+     [
+      360.4,
+      0
+     ],
+     [
+      439.1,
+      81
+     ],
+     [
+      475.5,
+      0
+     ],
+     [
+      676.9,
+      0
+     ],
+     [
+      803.6,
+      81
+     ],
+     [
+      819,
+      0
+     ],
+     [
+      967.9,
+      0
+     ],
+     [
+      976.5,
+      0
+     ],
+     [
+      984,
+      0
+     ],
+     [
+      1020.2,
+      0
+     ],
+     [
+      1028.8,
+      0
+     ],
+     [
+      1036.5,
+      0
+     ],
+     [
+      1049.9,
+      0
+     ],
+     [
+      1067,
+      0
+     ],
+     [
+      1082.8,
+      0
+     ],
+     [
+      1101.2,
+      0
+     ],
+     [
+      1116.8,
+      0
+     ],
+     [
+      1132.8,
+      0
+     ],
+     [
+      1220.3,
+      67
+     ],
+     [
+      1252.5,
+      0
+     ],
+     [
+      1260.4,
+      0
+     ],
+     [
+      1268,
+      0
+     ],
+     [
+      1283.4,
+      0
+     ],
+     [
+      1300.2,
+      0
+     ],
+     [
+      1316.8,
+      0
+     ],
+     [
+      1333.2,
+      0
+     ],
+     [
+      1349.4,
+      0
+     ],
+     [
+      1366.1,
+      0
+     ],
+     [
+      1383.4,
+      0
+     ],
+     [
+      1399.6,
+      0
+     ],
+     [
+      1416.6,
+      0
+     ],
+     [
+      1436,
+      0
+     ],
+     [
+      1450.1,
+      0
+     ],
+     [
+      1466.7,
+      0
+     ],
+     [
+      1483.1,
+      0
+     ],
+     [
+      1499.7,
+      0
+     ],
+     [
+      1517.8,
+      0
+     ],
+     [
+      1533.2,
+      0
+     ],
+     [
+      1550.8,
+      0
+     ],
+     [
+      1566.3,
+      0
+     ],
+     [
+      1582.8,
+      0
+     ],
+     [
+      1599.9,
+      0
+     ],
+     [
+      1616,
+      0
+     ],
+     [
+      1632.7,
+      0
+     ],
+     [
+      1649.6,
+      0
+     ],
+     [
+      1666.5,
+      0
+     ],
+     [
+      1682.6,
+      0
+     ],
+     [
+      1700,
+      0
+     ],
+     [
+      1716.5,
+      0
+     ],
+     [
+      1733.1,
+      0
+     ],
+     [
+      1749.4,
+      0
+     ],
+     [
+      1766.1,
+      0
+     ],
+     [
+      1782.8,
+      0
+     ],
+     [
+      1799.6,
+      0
+     ],
+     [
+      1816.9,
+      0
+     ],
+     [
+      1833.4,
+      0
+     ],
+     [
+      1849.4,
+      0
+     ],
+     [
+      1867.6,
+      0
+     ],
+     [
+      1883.6,
+      0
+     ],
+     [
+      1899.6,
+      0
+     ],
+     [
+      1917.2,
+      0
+     ],
+     [
+      1932.7,
+      0
+     ],
+     [
+      1949.9,
+      0
+     ],
+     [
+      1967,
+      0
+     ],
+     [
+      1983.2,
+      0
+     ],
+     [
+      1999.6,
+      0
+     ],
+     [
+      2018.3,
+      0
+     ],
+     [
+      2035.7,
+      0
+     ],
+     [
+      2050.4,
+      0
+     ],
+     [
+      2066.9,
+      0
+     ],
+     [
+      2085.3,
+      0
+     ],
+     [
+      2100.8,
+      0
+     ],
+     [
+      2116.6,
+      0
+     ],
+     [
+      2133.5,
+      0
+     ],
+     [
+      2150.3,
+      0
+     ],
+     [
+      2166.4,
+      0
+     ],
+     [
+      2183.5,
+      0
+     ],
+     [
+      2200.8,
+      0
+     ],
+     [
+      2217.2,
+      0
+     ],
+     [
+      2233.7,
+      0
+     ],
+     [
+      2250.9,
+      0
+     ],
+     [
+      2267.5,
+      0
+     ],
+     [
+      2284.4,
+      0
+     ],
+     [
+      2300.3,
+      0
+     ],
+     [
+      2317.5,
+      0
+     ],
+     [
+      2334.7,
+      0
+     ],
+     [
+      2350.3,
+      0
+     ],
+     [
+      2367,
+      0
+     ],
+     [
+      2383,
+      0
+     ],
+     [
+      2401.1,
+      0
+     ],
+     [
+      2416.7,
+      0
+     ],
+     [
+      2434.7,
+      0
+     ],
+     [
+      2449.8,
+      0
+     ],
+     [
+      2466.5,
+      0
+     ],
+     [
+      2485,
+      0
+     ],
+     [
+      2500.1,
+      0
+     ],
+     [
+      2518,
+      0
+     ],
+     [
+      2535.5,
+      0
+     ],
+     [
+      2559.7,
+      0
+     ],
+     [
+      2580.7,
+      0
+     ],
+     [
+      2602.4,
+      0
+     ],
+     [
+      2619.6,
+      0
+     ],
+     [
+      2635.1,
+      0
+     ],
+     [
+      2650.1,
+      0
+     ],
+     [
+      2685.5,
+      0
+     ],
+     [
+      2697.8,
+      0
+     ],
+     [
+      2708.1,
+      0
+     ],
+     [
+      2716.8,
+      0
+     ],
+     [
+      2733.1,
+      0
+     ],
+     [
+      2750.2,
+      0
+     ],
+     [
+      2767,
+      0
+     ],
+     [
+      2784.2,
+      0
+     ],
+     [
+      2800.4,
+      0
+     ],
+     [
+      2817.8,
+      0
+     ],
+     [
+      2833.1,
+      0
+     ],
+     [
+      2851.3,
+      0
+     ]
+    ],
+    "ev": [
+     [
+      "pointermove",
+      257.5,
+      "89,261"
+     ],
+     [
+      "pointermove",
+      277.5,
+      "89,261"
+     ],
+     [
+      "pointerdown",
+      277.6,
+      "89,261"
+     ],
+     [
+      "pointerup",
+      278.2,
+      "89,261"
+     ]
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Section view",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Standard",
+       "selected": true
+      },
+      {
+       "label": "Intersection",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Section planes",
+       "kind": "query",
+       "items": [
+        "Section plane 1 (Right)",
+        "Section plane 2 (Right)"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
+       "state": "ok"
+      },
+      {
+       "label": "Items to exclude",
+       "kind": "query",
+       "items": [],
+       "active": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Section view",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Standard",
+        "selected": true
+       },
+       {
+        "label": "Intersection",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Section planes",
+        "kind": "query",
+        "items": [
+         "Section plane 1 (Right)",
+         "Section plane 2 (Right)"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
+        "state": "ok"
+       },
+       {
+        "label": "Items to exclude",
+        "kind": "query",
+        "items": [],
+        "active": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 128359,
+   "te": 128359,
+   "shot": "ev1214-timing-section-on-off-s19.png"
+  },
+  {
+   "step": 20,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 400
+   },
+   "ok": true,
+   "ti": 128760,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Section view",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Standard",
+       "selected": true
+      },
+      {
+       "label": "Intersection",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Section planes",
+       "kind": "query",
+       "items": [
+        "Section plane 1 (Right)",
+        "Section plane 2 (Right)"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
+       "state": "ok"
+      },
+      {
+       "label": "Items to exclude",
+       "kind": "query",
+       "items": [],
+       "active": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Section view",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Standard",
+        "selected": true
+       },
+       {
+        "label": "Intersection",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Section planes",
+        "kind": "query",
+        "items": [
+         "Section plane 1 (Right)",
+         "Section plane 2 (Right)"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
+        "state": "ok"
+       },
+       {
+        "label": "Items to exclude",
+        "kind": "query",
+        "items": [],
+        "active": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 131296,
+   "te": 131296
+  },
+  {
+   "step": 21,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "ok"
+    }
+   },
+   "ok": true,
+   "ti": 131296,
+   "tmove": 131394,
+   "moves": 2,
+   "tdown": 134195,
+   "at": [
+    574,
+    193
+   ],
+   "atExact": [
+    574,
+    193
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 136611,
+   "te": 136611,
+   "shot": "ev1214-timing-section-on-off-s21.png"
+  },
+  {
+   "step": 22,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200
+   },
+   "ok": true,
+   "ti": 137028,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 140253,
+   "te": 140253
+  },
+  {
+   "step": 23,
+   "do": {
+    "do": "shot",
+    "name": "on1"
+   },
+   "ok": true,
+   "ti": 140254,
+   "shot": "/root/live2-scratch/l24/ev/shots/ev1214-timing-section-on-off-on1.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 142504,
+   "te": 142504
+  },
+  {
+   "step": 24,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c169/js/sec-off.js"
+   },
+   "ok": true,
+   "ti": 142504,
+   "tmove": 142518,
+   "moves": 4,
+   "tdown": 145142,
+   "js": {
+    "tl": [
+     [
+      1.6,
+      0,
+      [
+       -0.5774,
+       0.5774,
+       -0.5774,
+       90,
+       -90,
+       90,
+       485.6542
+      ],
+      "",
+      "",
+      0
+     ],
+     [
+      10.7,
+      0
+     ],
+     [
+      28.3,
+      0
+     ],
+     [
+      44.9,
+      0
+     ],
+     [
+      61.5,
+      0
+     ],
+     [
+      77.8,
+      0
+     ],
+     [
+      94.6,
+      0
+     ],
+     [
+      111.4,
+      0
+     ],
+     [
+      128.2,
+      0
+     ],
+     [
+      144.3,
+      0
+     ],
+     [
+      161.6,
+      0
+     ],
+     [
+      178.2,
+      0
+     ],
+     [
+      194.8,
+      0
+     ],
+     [
+      211.6,
+      0
+     ],
+     [
+      228,
+      0
+     ],
+     [
+      247.2,
+      0
+     ],
+     [
+      263.5,
+      0
+     ],
+     [
+      326.6,
+      0
+     ],
+     [
+      388.1,
+      53
+     ],
+     [
+      396.5,
+      0
+     ],
+     [
+      605.8,
+      0
+     ],
+     [
+      614.1,
+      0
+     ],
+     [
+      628,
+      0
+     ],
+     [
+      644.9,
+      0
+     ],
+     [
+      661.5,
+      0
+     ],
+     [
+      678.3,
+      0
+     ],
+     [
+      694.3,
+      0
+     ],
+     [
+      711.3,
+      0
+     ],
+     [
+      727.7,
+      0
+     ],
+     [
+      745,
+      0
+     ],
+     [
+      761.3,
+      0
+     ],
+     [
+      779.6,
+      0
+     ],
+     [
+      795.9,
+      0
+     ],
+     [
+      812.1,
+      0
+     ],
+     [
+      828.1,
+      0
+     ],
+     [
+      844.2,
+      0
+     ],
+     [
+      861.5,
+      0
+     ],
+     [
+      878,
+      0
+     ],
+     [
+      895.1,
+      0
+     ],
+     [
+      911.7,
+      0
+     ],
+     [
+      927.9,
+      0
+     ],
+     [
+      944.5,
+      0
+     ],
+     [
+      961.5,
+      0
+     ],
+     [
+      978.1,
+      0
+     ],
+     [
+      994.8,
+      0
+     ],
+     [
+      1011.7,
+      0
+     ],
+     [
+      1028.3,
+      0
+     ],
+     [
+      1045.2,
+      0
+     ],
+     [
+      1061.3,
+      0
+     ],
+     [
+      1077.8,
+      0
+     ],
+     [
+      1094.6,
+      0
+     ],
+     [
+      1110.8,
+      0
+     ],
+     [
+      1128,
+      0
+     ],
+     [
+      1145.1,
+      0
+     ],
+     [
+      1163.2,
+      0
+     ],
+     [
+      1178.5,
+      0
+     ],
+     [
+      1195.2,
+      0
+     ],
+     [
+      1211.8,
+      0
+     ],
+     [
+      1227.9,
+      0
+     ],
+     [
+      1249.9,
+      0
+     ],
+     [
+      1260.4,
+      0
+     ],
+     [
+      1278.2,
+      0
+     ],
+     [
+      1295.2,
+      0
+     ],
+     [
+      1311.8,
+      0
+     ],
+     [
+      1328.1,
+      0
+     ],
+     [
+      1346.8,
+      0
+     ],
+     [
+      1361.4,
+      0
+     ],
+     [
+      1378.5,
+      0
+     ],
+     [
+      1395.2,
+      0
+     ],
+     [
+      1411.6,
+      0
+     ],
+     [
+      1428.1,
+      0
+     ],
+     [
+      1444.5,
+      0
+     ],
+     [
+      1461.6,
+      0
+     ],
+     [
+      1480.9,
+      0
+     ],
+     [
+      1494.6,
+      0
+     ],
+     [
+      1511.4,
+      0
+     ],
+     [
+      1527.9,
+      0
+     ],
+     [
+      1544.4,
+      0
+     ],
+     [
+      1562.3,
+      0
+     ],
+     [
+      1577.9,
+      0
+     ],
+     [
+      1594.6,
+      0
+     ],
+     [
+      1611.3,
+      0
+     ],
+     [
+      1628.7,
+      0
+     ],
+     [
+      1644.5,
+      0
+     ],
+     [
+      1661,
+      0
+     ],
+     [
+      1678.4,
+      0
+     ],
+     [
+      1695.4,
+      0
+     ],
+     [
+      1711.5,
+      0
+     ],
+     [
+      1727.7,
+      0
+     ],
+     [
+      1744.3,
+      0
+     ],
+     [
+      1761.5,
+      0
+     ],
+     [
+      1779.6,
+      0
+     ],
+     [
+      1796.2,
+      0
+     ],
+     [
+      1811.7,
+      0
+     ],
+     [
+      1828.2,
+      0
+     ],
+     [
+      1845.2,
+      0
+     ],
+     [
+      1861.4,
+      0
+     ],
+     [
+      1878.3,
+      0
+     ],
+     [
+      1894.7,
+      0
+     ],
+     [
+      1911.8,
+      0
+     ],
+     [
+      1927.7,
+      0
+     ],
+     [
+      1944.5,
+      0
+     ],
+     [
+      1961.5,
+      0
+     ],
+     [
+      1978.1,
+      0
+     ],
+     [
+      1994.5,
+      0
+     ],
+     [
+      2011.5,
+      0
+     ],
+     [
+      2028.7,
+      0
+     ],
+     [
+      2046.4,
+      0
+     ],
+     [
+      2069.5,
+      0
+     ],
+     [
+      2077.6,
+      0
+     ],
+     [
+      2094.7,
+      0
+     ],
+     [
+      2111.1,
+      0
+     ],
+     [
+      2127.8,
+      0
+     ],
+     [
+      2144.5,
+      0
+     ],
+     [
+      2160.8,
+      0
+     ],
+     [
+      2178.3,
+      0
+     ],
+     [
+      2194.8,
+      0
+     ],
+     [
+      2212.4,
+      0
+     ],
+     [
+      2227.9,
+      0
+     ],
+     [
+      2244.8,
+      0
+     ],
+     [
+      2261,
+      0
+     ],
+     [
+      2277.5,
+      0
+     ],
+     [
+      2294.8,
+      0
+     ],
+     [
+      2311.4,
+      0
+     ],
+     [
+      2327.8,
+      0
+     ],
+     [
+      2344.8,
+      0
+     ],
+     [
+      2361.1,
+      0
+     ],
+     [
+      2378.3,
+      0
+     ],
+     [
+      2394.4,
+      0
+     ],
+     [
+      2410.9,
+      0
+     ],
+     [
+      2428.2,
+      0
+     ],
+     [
+      2444.3,
+      0
+     ],
+     [
+      2460.8,
+      0
+     ],
+     [
+      2478.4,
+      0
+     ],
+     [
+      2495,
+      0
+     ],
+     [
+      2511.4,
+      0
+     ],
+     [
+      2527.5,
+      0
+     ],
+     [
+      2544.6,
+      0
+     ],
+     [
+      2561.2,
+      0
+     ],
+     [
+      2578,
+      0
+     ],
+     [
+      2594.4,
+      0
+     ],
+     [
+      2613.4,
+      0
+     ],
+     [
+      2627.7,
+      0
+     ],
+     [
+      2644.4,
+      0
+     ],
+     [
+      2661.5,
+      0
+     ],
+     [
+      2678,
+      0
+     ],
+     [
+      2694.4,
+      0
+     ],
+     [
+      2711.3,
+      0
+     ],
+     [
+      2728.2,
+      0
+     ],
+     [
+      2746.2,
+      0
+     ],
+     [
+      2761.2,
+      0
+     ],
+     [
+      2778,
+      0
+     ],
+     [
+      2794.6,
+      0
+     ],
+     [
+      2812.4,
+      0
+     ]
+    ],
+    "ev": [
+     [
+      "pointermove",
+      257.4,
+      "1793,618"
+     ],
+     [
+      "pointermove",
+      268.2,
+      "1793,618"
+     ],
+     [
+      "pointerdown",
+      268.6,
+      "1793,618"
+     ],
+     [
+      "pointerup",
+      268.9,
+      "1793,618"
+     ]
+    ],
+    "item": [
+     "Turn off section view",
+     1793,
+     618
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 152646,
+   "te": 152646,
+   "shot": "ev1214-timing-section-on-off-s24.png"
+  },
+  {
+   "step": 25,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 800
+   },
+   "ok": true,
+   "ti": 152945,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 155669,
+   "te": 155669
+  },
+  {
+   "step": 26,
+   "do": {
+    "do": "shot",
+    "name": "off1"
+   },
+   "ok": true,
+   "ti": 155669,
+   "shot": "/root/live2-scratch/l24/ev/shots/ev1214-timing-section-on-off-off1.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 157821,
+   "te": 157821
+  },
+  {
+   "step": 27,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "Section view"
+    }
+   },
+   "ok": true,
+   "ti": 157821,
+   "via": "view-cube menu",
+   "tdown": 157906,
+   "tmove": 157906,
+   "moves": 3,
+   "at": [
+    1793,
+    596
+   ],
+   "atExact": [
+    1792.765625,
+    596
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Section planes"
+    },
+    "dialog": {
+     "title": "Section view",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Standard",
+       "selected": true
+      },
+      {
+       "label": "Intersection",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Section planes",
+       "kind": "query",
+       "items": [
+        "Section plane 1 (Right)",
+        "Section plane 2 (Right)"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
+       "state": "ok"
+      },
+      {
+       "label": "Items to exclude",
+       "kind": "query",
+       "items": [],
+       "active": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Section view",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Standard",
+        "selected": true
+       },
+       {
+        "label": "Intersection",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Section planes",
+        "kind": "query",
+        "items": [
+         "Section plane 1 (Right)",
+         "Section plane 2 (Right)"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
+        "state": "ok"
+       },
+       {
+        "label": "Items to exclude",
+        "kind": "query",
+        "items": [],
+        "active": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 163579,
+   "te": 163579,
+   "shot": "ev1214-timing-section-on-off-s27.png"
+  },
+  {
+   "step": 28,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200
+   },
+   "ok": true,
+   "ti": 164015,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Section planes"
+    },
+    "dialog": {
+     "title": "Section view",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Standard",
+       "selected": true
+      },
+      {
+       "label": "Intersection",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Section planes",
+       "kind": "query",
+       "items": [
+        "Section plane 1 (Right)",
+        "Section plane 2 (Right)"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
+       "state": "ok"
+      },
+      {
+       "label": "Items to exclude",
+       "kind": "query",
+       "items": [],
+       "active": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Section view",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Standard",
+        "selected": true
+       },
+       {
+        "label": "Intersection",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Section planes",
+        "kind": "query",
+        "items": [
+         "Section plane 1 (Right)",
+         "Section plane 2 (Right)"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
+        "state": "ok"
+       },
+       {
+        "label": "Items to exclude",
+        "kind": "query",
+        "items": [],
+        "active": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 167330,
+   "te": 167330
+  },
+  {
+   "step": 29,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c169/js/sec-on.js"
+   },
+   "ok": true,
+   "ti": 167330,
+   "tmove": 167709,
+   "moves": 2,
+   "tdown": 173752,
+   "js": {
+    "tl": [
+     [
+      3.3,
+      0,
+      [
+       -0.5774,
+       0.5774,
+       -0.5774,
+       90,
+       -90,
+       90,
+       485.6542
+      ],
+      "JEC",
+      "Right",
+      1
+     ],
+     [
+      20.3,
+      0
+     ],
+     [
+      36.4,
+      0
+     ],
+     [
+      53.3,
+      0
+     ],
+     [
+      70.1,
+      0
+     ],
+     [
+      87.1,
+      0
+     ],
+     [
+      103.6,
+      0
+     ],
+     [
+      120.2,
+      0
+     ],
+     [
+      137.6,
+      0
+     ],
+     [
+      154,
+      0
+     ],
+     [
+      171,
+      0
+     ],
+     [
+      187.6,
+      0
+     ],
+     [
+      205.5,
+      0
+     ],
+     [
+      220.9,
+      0
+     ],
+     [
+      237.8,
+      0
+     ],
+     [
+      254.6,
+      0
+     ],
+     [
+      272.1,
+      0
+     ],
+     [
+      354.4,
+      0
+     ],
+     [
+      414,
+      91
+     ],
+     [
+      446.6,
+      0
+     ],
+     [
+      634.7,
+      0
+     ],
+     [
+      675.4,
+      91
+     ],
+     [
+      689.8,
+      0
+     ],
+     [
+      704.8,
+      0
+     ],
+     [
+      1191.1,
+      68
+     ],
+     [
+      1234.8,
+      0
+     ],
+     [
+      1244,
+      0
+     ],
+     [
+      1253.3,
+      0
+     ],
+     [
+      1270.9,
+      0
+     ],
+     [
+      1287.2,
+      0
+     ],
+     [
+      1303.6,
+      0
+     ],
+     [
+      1320.6,
+      0
+     ],
+     [
+      1337.4,
+      0
+     ],
+     [
+      1354.5,
+      0
+     ],
+     [
+      1370,
+      0
+     ],
+     [
+      1392.1,
+      0
+     ],
+     [
+      1404.1,
+      0
+     ],
+     [
+      1421.6,
+      0
+     ],
+     [
+      1436.9,
+      0
+     ],
+     [
+      1453.9,
+      0
+     ],
+     [
+      1469.9,
+      0
+     ],
+     [
+      1487.1,
+      0
+     ],
+     [
+      1504.3,
+      0
+     ],
+     [
+      1521.4,
+      0
+     ],
+     [
+      1537.7,
+      0
+     ],
+     [
+      1554.3,
+      0
+     ],
+     [
+      1570.4,
+      0
+     ],
+     [
+      1588.2,
+      0
+     ],
+     [
+      1603.8,
+      0
+     ],
+     [
+      1620.6,
+      0
+     ],
+     [
+      1638.4,
+      0
+     ],
+     [
+      1653.8,
+      0
+     ],
+     [
+      1670.6,
+      0
+     ],
+     [
+      1687,
+      0
+     ],
+     [
+      1703.5,
+      0
+     ],
+     [
+      1721.2,
+      0
+     ],
+     [
+      1739.9,
+      0
+     ],
+     [
+      1754.1,
+      0
+     ],
+     [
+      1771.5,
+      0
+     ],
+     [
+      1788,
+      0
+     ],
+     [
+      1806,
+      0
+     ],
+     [
+      1820.3,
+      0
+     ],
+     [
+      1836.7,
+      0
+     ],
+     [
+      1853.7,
+      0
+     ],
+     [
+      1870.7,
+      0
+     ],
+     [
+      1888.1,
+      0
+     ],
+     [
+      1903.7,
+      0
+     ],
+     [
+      1921.2,
+      0
+     ],
+     [
+      1949.6,
+      0
+     ],
+     [
+      1968.8,
+      0
+     ],
+     [
+      1983.6,
+      0
+     ],
+     [
+      1993.9,
+      0
+     ],
+     [
+      2004.5,
+      0
+     ],
+     [
+      2019.5,
+      0
+     ],
+     [
+      2038.3,
+      0
+     ],
+     [
+      2054.7,
+      0
+     ],
+     [
+      2070.3,
+      0
+     ],
+     [
+      2086.8,
+      0
+     ],
+     [
+      2105.2,
+      0
+     ],
+     [
+      2120.4,
+      0
+     ],
+     [
+      2136.6,
+      0
+     ],
+     [
+      2154.1,
+      0
+     ],
+     [
+      2170.9,
+      0
+     ],
+     [
+      2189.3,
+      0
+     ],
+     [
+      2203.6,
+      0
+     ],
+     [
+      2222.7,
+      0
+     ],
+     [
+      2240.7,
+      0
+     ],
+     [
+      2259.9,
+      0
+     ],
+     [
+      2270.3,
+      0
+     ],
+     [
+      2287.4,
+      0
+     ],
+     [
+      2303.7,
+      0
+     ],
+     [
+      2320.3,
+      0
+     ],
+     [
+      2337.3,
+      0
+     ],
+     [
+      2353.7,
+      0
+     ],
+     [
+      2370.4,
+      0
+     ],
+     [
+      2387.8,
+      0
+     ],
+     [
+      2404.2,
+      0
+     ],
+     [
+      2420.2,
+      0
+     ],
+     [
+      2438.5,
+      0
+     ],
+     [
+      2454.7,
+      0
+     ],
+     [
+      2470.2,
+      0
+     ],
+     [
+      2486.9,
+      0
+     ],
+     [
+      2504.1,
+      0
+     ],
+     [
+      2521.4,
+      0
+     ],
+     [
+      2536.9,
+      0
+     ],
+     [
+      2554.1,
+      0
+     ],
+     [
+      2572.4,
+      0
+     ],
+     [
+      2586.9,
+      0
+     ],
+     [
+      2606.5,
+      0
+     ],
+     [
+      2622.4,
+      0
+     ],
+     [
+      2640.4,
+      0
+     ],
+     [
+      2652.9,
+      0
+     ],
+     [
+      2670.9,
+      0
+     ],
+     [
+      2687.1,
+      0
+     ],
+     [
+      2704.1,
+      0
+     ],
+     [
+      2722.4,
+      0
+     ],
+     [
+      2736.9,
+      0
+     ],
+     [
+      2754.1,
+      0
+     ],
+     [
+      2770.4,
+      0
+     ],
+     [
+      2788.4,
+      0
+     ],
+     [
+      2805.2,
+      0
+     ],
+     [
+      2820.9,
+      0
+     ],
+     [
+      2836.7,
+      0
+     ],
+     [
+      2853.5,
+      0
+     ]
+    ],
+    "ev": [
+     [
+      "pointermove",
+      259.5,
+      "89,261"
+     ],
+     [
+      "pointermove",
+      276,
+      "89,261"
+     ],
+     [
+      "pointerdown",
+      276.3,
+      "89,261"
+     ],
+     [
+      "pointerup",
+      277.1,
+      "89,261"
+     ]
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Section view",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Standard",
+       "selected": true
+      },
+      {
+       "label": "Intersection",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Section planes",
+       "kind": "query",
+       "items": [
+        "Section plane 1 (Right)",
+        "Section plane 2 (Right)",
+        "Section plane 3 (Right)"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
+       "state": "ok"
+      },
+      {
+       "label": "Items to exclude",
+       "kind": "query",
+       "items": [],
+       "active": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Section view",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Standard",
+        "selected": true
+       },
+       {
+        "label": "Intersection",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Section planes",
+        "kind": "query",
+        "items": [
+         "Section plane 1 (Right)",
+         "Section plane 2 (Right)",
+         "Section plane 3 (Right)"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
+        "state": "ok"
+       },
+       {
+        "label": "Items to exclude",
+        "kind": "query",
+        "items": [],
+        "active": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 178475,
+   "te": 178476,
+   "shot": "ev1214-timing-section-on-off-s29.png"
+  },
+  {
+   "step": 30,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 400
+   },
+   "ok": true,
+   "ti": 178881,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Section view",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Standard",
+       "selected": true
+      },
+      {
+       "label": "Intersection",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Section planes",
+       "kind": "query",
+       "items": [
+        "Section plane 1 (Right)",
+        "Section plane 2 (Right)",
+        "Section plane 3 (Right)"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Exclude",
+       "state": "ok"
+      },
+      {
+       "label": "Items to exclude",
+       "kind": "query",
+       "items": [],
+       "active": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Section view",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Standard",
+        "selected": true
+       },
+       {
+        "label": "Intersection",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Section planes",
+        "kind": "query",
+        "items": [
+         "Section plane 1 (Right)",
+         "Section plane 2 (Right)",
+         "Section plane 3 (Right)"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Exclude",
+        "state": "ok"
+       },
+       {
+        "label": "Items to exclude",
+        "kind": "query",
+        "items": [],
+        "active": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 181699,
+   "te": 181699
+  },
+  {
+   "step": 31,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "ok"
+    }
+   },
+   "ok": true,
+   "ti": 181699,
+   "tmove": 181812,
+   "moves": 2,
+   "tdown": 184231,
+   "at": [
+    574,
+    193
+   ],
+   "atExact": [
+    574,
+    193
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 186632,
+   "te": 186632,
+   "shot": "ev1214-timing-section-on-off-s31.png"
+  },
+  {
+   "step": 32,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200
+   },
+   "ok": true,
+   "ti": 187269,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 190509,
+   "te": 190509
+  },
+  {
+   "step": 33,
+   "do": {
+    "do": "shot",
+    "name": "on2"
+   },
+   "ok": true,
+   "ti": 190509,
+   "shot": "/root/live2-scratch/l24/ev/shots/ev1214-timing-section-on-off-on2.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 193018,
+   "te": 193019
+  },
+  {
+   "step": 34,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c169/js/sec-off.js"
+   },
+   "ok": true,
+   "ti": 193019,
+   "tmove": 193036,
+   "moves": 4,
+   "tdown": 196261,
+   "js": {
+    "tl": [
+     [
+      3.9,
+      0,
+      [
+       -0.5774,
+       0.5774,
+       -0.5774,
+       90,
+       -90,
+       90,
+       485.6542
+      ],
+      "",
+      "",
+      0
+     ],
+     [
+      14.8,
+      0
+     ],
+     [
+      27.2,
+      0
+     ],
+     [
+      44.2,
+      0
+     ],
+     [
+      67.4,
+      0
+     ],
+     [
+      89.8,
+      0
+     ],
+     [
+      101.7,
+      0
+     ],
+     [
+      120.5,
+      0
+     ],
+     [
+      135.1,
+      0
+     ],
+     [
+      158.4,
+      0
+     ],
+     [
+      180.7,
+      0
+     ],
+     [
+      197.2,
+      0
+     ],
+     [
+      214.4,
+      0
+     ],
+     [
+      226.5,
+      0
+     ],
+     [
+      242.9,
+      0
+     ],
+     [
+      264.9,
+      0
+     ],
+     [
+      275.5,
+      0
+     ],
+     [
+      357.7,
+      0
+     ],
+     [
+      439.7,
+      53
+     ],
+     [
+      472.1,
+      0
+     ],
+     [
+      1498,
+      0
+     ],
+     [
+      1524.5,
+      0
+     ],
+     [
+      1535.3,
+      0
+     ],
+     [
+      1544.2,
+      0
+     ],
+     [
+      1567,
+      0
+     ],
+     [
+      1581.5,
+      0
+     ],
+     [
+      1596.4,
+      0
+     ],
+     [
+      1611.8,
+      0
+     ],
+     [
+      1624.4,
+      0
+     ],
+     [
+      1642.9,
+      0
+     ],
+     [
+      1658.5,
+      0
+     ],
+     [
+      1676,
+      0
+     ],
+     [
+      1692.9,
+      0
+     ],
+     [
+      1708.5,
+      0
+     ],
+     [
+      1725.7,
+      0
+     ],
+     [
+      1751.1,
+      0
+     ],
+     [
+      1774.8,
+      0
+     ],
+     [
+      1784.2,
+      0
+     ],
+     [
+      1792.8,
+      0
+     ],
+     [
+      1813.6,
+      0
+     ],
+     [
+      1826.6,
+      0
+     ],
+     [
+      1842.4,
+      0
+     ],
+     [
+      1862,
+      0
+     ],
+     [
+      1881.1,
+      0
+     ],
+     [
+      1897.6,
+      0
+     ],
+     [
+      1913.3,
+      0
+     ],
+     [
+      1925.6,
+      0
+     ],
+     [
+      1941.9,
+      0
+     ],
+     [
+      1967.1,
+      0
+     ],
+     [
+      1981.1,
+      0
+     ],
+     [
+      2000.6,
+      0
+     ],
+     [
+      2010.1,
+      0
+     ],
+     [
+      2028.8,
+      0
+     ],
+     [
+      2041.4,
+      0
+     ],
+     [
+      2061,
+      0
+     ],
+     [
+      2083.1,
+      0
+     ],
+     [
+      2101.8,
+      0
+     ],
+     [
+      2113.9,
+      0
+     ],
+     [
+      2126.3,
+      0
+     ],
+     [
+      2141.7,
+      0
+     ],
+     [
+      2159.7,
+      0
+     ],
+     [
+      2176.1,
+      0
+     ],
+     [
+      2193,
+      0
+     ],
+     [
+      2218.3,
+      0
+     ],
+     [
+      2230.3,
+      0
+     ],
+     [
+      2241.1,
+      0
+     ],
+     [
+      2259.5,
+      0
+     ],
+     [
+      2275.8,
+      0
+     ],
+     [
+      2293,
+      0
+     ],
+     [
+      2310.2,
+      0
+     ],
+     [
+      2326.5,
+      0
+     ],
+     [
+      2345.7,
+      0
+     ],
+     [
+      2358.6,
+      0
+     ],
+     [
+      2377.3,
+      0
+     ],
+     [
+      2401.8,
+      0
+     ],
+     [
+      2409.8,
+      0
+     ],
+     [
+      2429.6,
+      0
+     ],
+     [
+      2455.4,
+      0
+     ],
+     [
+      2472.9,
+      0
+     ],
+     [
+      2493.9,
+      0
+     ],
+     [
+      2509.1,
+      0
+     ],
+     [
+      2528.5,
+      0
+     ],
+     [
+      2541.9,
+      0
+     ],
+     [
+      2566.9,
+      0
+     ],
+     [
+      2578.3,
+      0
+     ],
+     [
+      2601.3,
+      0
+     ],
+     [
+      2614.2,
+      0
+     ],
+     [
+      2628.4,
+      0
+     ],
+     [
+      2641.5,
+      0
+     ],
+     [
+      2658.1,
+      0
+     ],
+     [
+      2680.9,
+      0
+     ],
+     [
+      2697.8,
+      0
+     ],
+     [
+      2717.1,
+      0
+     ],
+     [
+      2731.8,
+      0
+     ],
+     [
+      2742,
+      0
+     ],
+     [
+      2759.4,
+      0
+     ],
+     [
+      2775.2,
+      0
+     ],
+     [
+      2791.9,
+      0
+     ],
+     [
+      2822,
+      0
+     ],
+     [
+      2829.6,
+      0
+     ],
+     [
+      2846.1,
+      0
+     ]
+    ],
+    "ev": [
+     [
+      "pointermove",
+      260.2,
+      "1793,618"
+     ],
+     [
+      "pointermove",
+      275.4,
+      "1793,618"
+     ],
+     [
+      "pointerdown",
+      275.6,
+      "1793,618"
+     ],
+     [
+      "pointerup",
+      275.9,
+      "1793,618"
+     ]
+    ],
+    "item": [
+     "Turn off section view",
+     1793,
+     618
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 205544,
+   "te": 205544,
+   "shot": "ev1214-timing-section-on-off-s34.png"
+  },
+  {
+   "step": 35,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 800
+   },
+   "ok": true,
+   "ti": 205984,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 208893,
+   "te": 208893
+  },
+  {
+   "step": 36,
+   "do": {
+    "do": "shot",
+    "name": "off2"
+   },
+   "ok": true,
+   "ti": 208893,
+   "shot": "/root/live2-scratch/l24/ev/shots/ev1214-timing-section-on-off-off2.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 211223,
+   "te": 211223
+  }
+ ],
+ "t0_epoch_ms": 1797251384675
+}
