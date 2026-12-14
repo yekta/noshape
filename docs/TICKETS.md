@@ -207,6 +207,14 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   found for the rest. startMagnitude 1.5 errors in ours, and in live too (live2 12-13: MT and MC both
   LOFT_START_OR_END_CONDITIONS_WITH_GUIDES_FAILED, no body): not a gap.
 
+## core 12-14: bool's sweep9 seed 3558 fillet glued over a torus seam; owner core (parked, lead 12-14)
+
+- [ ] P3 **SWEEP9-3558-TORUS-SEAM (core)**: parked 12-14, knurls need a >32 GB host. bool's random sweep seed 3558 (march-fit
+  Boolean input, no user doc): a round's section over its torus's seam met it early (fake crossing), the fillet glued and
+  unchanged. Fix on branch core-3558-clean 6e43be1c65 (section curves checked along their length, straying ones projected
+  again by feet nearest the last period; direct build 1850.104 mm3 vs OCCT 1850.047). Gate 12-13: crate tests pass,
+  VERDICT CHECK (knurls not run here). WIP debug commits on branch core-3558.
+
 ## core 12-10 22:43: cov2's Offset curve euclidean round extend trim fails where live is OK; owner core
 
 - [x] P2 **OFFSET-CURVE-ROUND-EXTEND-TRIM (core)**: c2-cov2-curves-project-bridge-fit-offset-helix feature 20 "Offset curve
