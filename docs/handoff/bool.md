@@ -2,32 +2,36 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-14 05:51 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-14 15:26 UTC.
 
-## RESUME HERE (12-14 09:4x UTC): land 035ff877f0 on its gate; Boolean/Shell speed vs live
-- LAND 035ff877f0 on PASS or a CHECK whose only reason is the knurls (DECISIONS dd162da3d6): gate rerun unit
-  bool-gate-sh1663c (from cache; lock held 09:30), log /root/bool-scratch/gate-sh1663.out. First run (sh1663b) was cut by
-  the wrapper's 6 h timeout after all shards (3.8 h of it queued). gate-v2.sh FIXED (lead 09:3x): the 6 h limit starts at
-  the gate's "cache:" line (after the lock wait), the run in its own process group (setsid). Worktree bool-sh1663: rm
-  .t1.sh .swab.sh, rebase on origin/main, diff --stat, touch -c, land.sh unit (NOSHAPE_LAND_QUEUE_HOST=vibe2); after:
-  remove worktree (vibex9 copy already moved to bool-cut1214).
-- DONE CUT1214-SHELL-OK-TO-ERROR (qa P1, 05:00 cut NO-GO): bisect CLI (env switch per suspect + CUTPROBE prints, worktree
-  bool-cut1214, /root/bool-scratch/cutbis.{sh,py}) blamed only 06ef6465e5's walls_thinner_than_asked; dropped, LANDED
-  60acd65c42. qa's unit qa-cut-shell re-checks the 4 docs on the first green with it and closes the row.
-  035ff877f0 changes none of the 6 Shells. No live capture of a thin-wall failure beyond seed 1663 (ruled Ok): if one
-  turns up, file a ticket; never bring the check back blind (lead).
-- Speed effect (same release binary vibex9, check on/off): rings Shell 1 6446/6331 -> 1907/1649 ms, Shell 2 218/158 ->
-  128/131, Gehaeuse 975/759/969 -> 657/423/594. bool-shwall (meshes_apart) moot: DROPPED, diff kept in
-  /root/bool-scratch/bool-shwall-meshes-apart.diff.
-- NEXT (lead 09:3x): Boolean/Shell speed at human scale: from a release parity timing list every Boolean/Shell feature
-  >= 100 ms AND >= 2x slower than live (report the list first, <= 5 lines), rings Shell 1 first (get live's time: no
-  capture), perf the top 3 on vibex9 (perf_event_paranoid 1), fix in order; each fix with a sweep A/B; gate only if it
-  touches kernel/brep/C++. Timing run: unit bool-ftimes (bool-cut1214 + an FT print in parity.rs under
-  NOSHAPE_PARITY_FEATURE_TIMES, NOSHAPE_CUT_NOTHIN=1 = main), out vibex9 ~/tmp/bool/ft-all.out, /root/bool-scratch/ftimes.out.
-  bool-cut1214 is a probe tree (toggles, prints): never land it; remove it + vibex9 ~/agents/bool-cut1214 after.
-- Cleanup left: vibe2 ~/tmp/bool/{ops-base,ops-fix,bld-*.log,ptime}, vibex9 ~/tmp/bool (perf 1 GB, sw-*.jsonl, cb/,
-  ptime/, cli-cut), ~/.debug/.build-id/bb hardlink, ymini ~/noshape-host/tmp/bool-sh. bool-sweep2 = local WIP
-  af1d0d1c25.
+## RESUME HERE (12-14 15:26 UTC): fillet speed (lead, DECISIONS 2d0091671f)
+- NOW: fillets are bool's for SPEED (core keeps fillet topology). Order: c2-impeller-loft Fillet 3 (Mac 2688 vs live 100
+  ms), Fillet Stevenrohr zum Halter (1982 vs 54), Fillet Flansch zum Stroemungskanal (1970 vs 65); then Chamfer Stevenrohr
+  Halterung (370 vs 15), Delete face 2 (240 vs 11); then knifehandle + trunk-hanger fillets. Method: Mac release same-run
+  A/B, gate if kernel/C++, old-vs-new 0 differences over parity models + user corpus (vibe2 slot, mode-700 copies in
+  ~/tmp/bool). Lead's lead: Geom_OffsetSurface UIso/VIso approximations (AdvApprox) under op_fillet / meshing.
+  First data (ymini2 sample of the whole impeller run, /root/bool-scratch/{chain,anchor,kids}.py on ~/noshape-host/
+  tmp/bool-ab/samp-imp.txt): offset-surface isos mostly in BRepMesh (NURBSRangeSplitter) called by touch_mesh
+  (blend_section.rs touches(), closed_run_on: Fillet 3's run-on tools) and ShapeAnalysis_Surface::ComputeBoundIsos in
+  occt_sections. Per-feature kernel profile: unit bool-impkp -> ymini2 bool-ab/kp-imp.log (NOSHAPE_KERNEL_PROFILE).
+  Binaries: ymini2 ~/noshape-host/tmp/bool-ab/all-{base,fix} (release ops tests, base 9eac39bfd8; fix = union owners).
+- HELD (lead): Shell Gehaeuse -20 ms step (run self-interference alongside volumes + runs) -> fold into the next kernel
+  gate. Mac: 134/193/150/266/135 ms (load 6-17) vs live 29; tangent try alone is the wall time (first try fails "short"
+  in ~14 ms): self-interference 35-49 (offset-face meshing 21), faces 25, edges 16-23, runs 15, volumes 6.
+- QUEUED: union-owners cc581d1183 as f2ab3fb3 (model-core: padded fast boxes for union_edge_owners; parity 5824 + vibe2
+  user corpus 2253 edges 0 diff; Mac wire-clip/gamma Boolean 2 641->340 ms, trunk-hanger Boolean 1 447->54-64). After it
+  lands: remove worktree bool-unionown (rm .ab.sh .ab2.sh .samp.sh .chk.sh .uochk.sh .uochk.py .basic-*.rs .sig.py
+  .nscli.py first), vibe2 ~/agents/bool-unionown, ymini2 ~/noshape-host/agents/bool-unionown (keep bool-ab binaries
+  while fillet A/Bs use them), vibe2 ~/tmp/bool/uo.
+- QUEUED: Boolean-failure test 88231972 (bool-boolfail): all 4 of live2's b64e589876 cases already match (Union apart
+  info, Subtract miss info + tool consumed, Intersect none + both gone, Split miss info); remove worktree after it lands.
+- LANDED: 035ff877f0 as e4518bae96 (bool-sh1663 removed, vibe2 copy removed); CUT1214 fix 60acd65c42.
+- Speed list: /root/bool-scratch/speed-list-1214.txt (vibex9 loaded). Next Boolean cost after union owners: op_unify ~20%.
+  trunk-hanger merge-ribs-and-snaps 487-546 vs 172 ms (not addressed). Quiet re-time unit bool-quiet (vibe2 slot).
+- Hosts: no builds/runs on vibex9 until main-status moves past 60acd65c42 (lead); builds on the Macs, timing via a vibe2
+  slot. gate-v2.sh: 6 h limit starts at the "cache:" line.
+- Cleanup left: bool-cut1214 worktree + copies (vibex9, vibe2, ymini); vibe2 ~/tmp/bool; vibex9 ~/tmp/bool; ymini
+  ~/noshape-host/tmp/{bool-sh,bool-prof}.
 
 ## Earlier (12-13 14:0x UTC): 1663 stack LANDED
 - LANDED: f19e627a (599 + Windows heal) as 6a861201 10:45; volume switch 3a1d4b39 (df314786c2). Worktrees bool-winprobe/
