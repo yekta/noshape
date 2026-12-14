@@ -7,20 +7,19 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-14 11:3x UTC)
+## RESUME HERE (12-14 18:3x UTC)
 FIRST: re-arm the waiter: `bash /root/qa-scratch/bin/wait4.sh` (background, timeout 7200000); re-arm on every fire. Output line N maps to
 unit N-4 of its `for u in` list (line 2 = Mac alerts+fails, 3 = cut-auto compat lines, 4 = "qa cut" alerts, last = GREEN); decode:
 L=$(grep -o 'for u in [^;]*' wait4.sh | head -1 | sed 's/for u in //'); set -- $L; i=$((n-4)); echo ${!i}. Per-step diffs: `cd
 ~/projects/noshape-wt/qa && QA_STEPS=1 python3 /root/qa-scratch/uipcmp/run.py --compare-only --out <suite>/out <scenario> | grep STEPDIFF |
 grep -vE 'fields\[[0-9]+\]\.text|focus\.text'` (remembered dialog values are artefacts). Notes: /root/qa-scratch/scores-1212.txt (tail = state).
-- 17:00 CUT (lead 07:4x/10:4x/11:3x): unit qa-cut-shell (bin/cut-shell.sh -> compat/cut-shell.txt, ends CUTSHELL-DONE) waits for a green with BOTH
-  bool 60acd65c42 (Shell thin-wall post-check dropped, CUT1214-SHELL-OK-TO-ERROR) and psui 8de261cb's landed commit (subject 'evCollision: one entry per
-  (tool, target) pair only for a mesh', CUT1214-FILL-PATTERN-NONMANIFOLD); none by 14:00 -> origin/main tip (say the sha). vibex9 loaded -> CLI build +
-  all docs on vibe2 (bin/compat-check2.sh: own remote file names, sequential on one host; ~/qa/tickets + corpus cf-fill-pattern/c2-impeller-loft
-  copied to vibe2). Then corpus check of those 2 vs v0.4.98, CI wait to 16:35, cut-verdict. Send GO/NO-GO (<=5 lines) to the lead before 16:50; close
-  both P1 rows if their docs match v0.4.98, tell bool + psui. 05:00 cut was NO-GO (Shell); its speed HOLD cleared (compat/retime-ddd.txt).
-  PENDING skasm (>200k): EV1213-SKETCH-CIRCLE-SNAP-REACH told; EV1213-SKETCH-HOVER-WOKEN-START-INFERENCE + EV1212-SKETCH-FIRST-LINE-MISSING-HORIZONTAL not.
-  NOTE git log --since='YYYY-MM-DD' means that date at the current time of day: use -500 + grep (cut-shell.sh does).
+- v0.4.99 HELD (lead 18:2x): cut from 81a50ec9 (release/v0.4.99 98f04f21a0); my 16:12 GO used only the 6 listed docs, the full compat
+  (compat/cut-1214-1815.txt) then found bop-pairs-gpf-5267 Shell 4 Ok->Error vs v0.4.98 (P1 CUT1214-SHELL4-BOP-GPF, bool; suspects e4518bae96,
+  99297415dd). Lead cancelled release run 49349761542. Unit qa-relfix0499 (bin/relfix0499.sh -> compat/relfix0499.txt, ends RELFIX-DONE) waits
+  for bool's pick on release/v0.4.99, then full compat + corpus + bop-pairs vs v0.4.98 + branch CI + cut-verdict: send a fresh GO/NO-GO.
+  Then re-arm the smoke: bin/rel0499.sh + bin/mac0499.sh (units qa-rel0499/qa-mac0499; set RUN= to the new release run id first).
+  CUT1214-SHELL-OK-TO-ERROR + CUT1214-FILL-PATTERN-NONMANIFOLD closed verified (79346f4575). PENDING: tell bool (was 279k) about that close;
+  live2 (216k) about P2 EV1214-SKETCH-PARALLEL-5DEG-OFF-WAKES (58be68fc8e).
 - v0.4.98: GO sent 12-13 21:1x, lead accepted. Self-check 2 = c2-impeller-loft stale copy (both Error->Ok on the new translation);
   speed -> P2 SPEED-0498-REGEN (core, 237caca415; core has a fix ready). c2-impeller-loft re-translated on f6336bb168 (md5 395ae37a…),
   installed vibex9 ~/qa/corpus + ymini qa-keep/docs/corpus (old *.bak-1128); 0.4.97 statuses refreshed (rel-0.4.97-status.jsonl).
@@ -118,6 +117,8 @@ grep -vE 'fields\[[0-9]+\]\.text|focus\.text'` (remembered dialog values are art
   `python3 bin/uipdiff.py <old>/uip.log <new>/uip.log` (uip.log paths, not dirs).
 
 ## Rules that bite
+- GO needs the FULL compat (all 67 ticket + authored docs and the private docs, OKERR vs the last release), never only the listed
+  docs (lead 12-14 18:2x, after v0.4.99: a 6-doc fast GO missed a Shell Ok->Error). No full compat by the deadline = no GO: say what is missing.
 - A killed ui-parity run leaves its Xvfb :<display>0-2 on vibex9 holding ~/qa-speed/qa-slot.lock (inherited fd): the next run
   waits forever on flock. After stopping a unit, `fuser` the lock on vibex9 and kill those exact Xvfb pids (09:1x: a 40-min stall).
 - Before restarting any qa unit, read its run.log / output: a "waiting" rerun may already be running (08:29 I killed the
