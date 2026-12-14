@@ -12594,14 +12594,50 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
         }
         return false;
       };
-      if (solid_count(fu_out) == 0 || volume_of(fu_out) < biggest * (1 - 1e-6) || drops_a_slab(fu_out))
+      // (Or without a piece of one: on Linux's fuse of sweep seed 1663's 34 slabs, a sliver of a slab by the input's
+      // tiny steps, its cavity 0.04 mm from the part where the macOS build's fuse, its slabs differing in the last
+      // bits, kept it. Just past a face of the union, out of it, must be out of every slab.)
+      std::vector<Bnd_Box> tool_boxes;
+      for (const TopoDS_Shape& x : tools)
+      {
+        tool_boxes.emplace_back();
+        BRepBndLib::Add(x, tool_boxes.back());
+      }
+      const auto uncovers_a_slab = [&](const TopoDS_Shape& u) {
+        BRepClass3d_SolidClassifier in_union(u);
+        for (TopExp_Explorer e(u, TopAbs_FACE); e.More(); e.Next())
+        {
+          gp_Pnt p;
+          gp_Dir n;
+          if (!inner_point(TopoDS::Face(e.Current()), p, n))
+            continue;
+          const gp_Pnt q = p.Translated(gp_Vec(n) * 1e-2 * t);
+          bool in_slab = false;
+          size_t k = 0;
+          for (const TopoDS_Shape& x : tools)
+          {
+            if (!tool_boxes[k++].IsOut(q) && BRepClass3d_SolidClassifier(x, q, 1e-7).State() == TopAbs_IN)
+            {
+              in_slab = true;
+              break;
+            }
+          }
+          if (!in_slab)
+            continue;
+          in_union.Perform(q, 1e-7);
+          if (in_union.State() == TopAbs_OUT)
+            return true;
+        }
+        return false;
+      };
+      if (solid_count(fu_out) == 0 || volume_of(fu_out) < biggest * (1 - 1e-6) || drops_a_slab(fu_out) || uncovers_a_slab(fu_out))
       {
         std::vector<TopoDS_Shape> all;
         for (const TopoDS_Shape& x : tools)
           all.push_back(x);
         const bool tree = fuse_tree_scaled(all, bop_parallel(), fu_out, fu_hist);
         if (dbg)
-          std::fprintf(stderr, "slabs: the fuse came back empty, too small or without a slab; two at a time: %s\n", tree ? "done" : "failed");
+          std::fprintf(stderr, "slabs: the fuse came back empty, too small or without (a piece of) a slab; two at a time: %s\n", tree ? "done" : "failed");
         if (!tree)
         {
           if (back_to_kept())
