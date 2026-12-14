@@ -5,15 +5,12 @@ Markers go to rt/run.log; wait on them with until-loops. Background chains die a
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
 ## NOW (19:4x UTC 12-14) lists/gens in /root/live2-scratch/l24 (c141 = c141-c143 gens/js/live*.json)
-- PENDING 20:4x (compaction): (bb)(cc)(dd) takes done in rt/out, NOT landed: ev1214-session-variables, -variables-unknown (c202),
-  -copy-paste, -bracket-variables (c201), -phone-stand (l24-c203b-l4, analyse), probes ev1214-probe-enclosure-chip-names + -ue470-chip-name
-  (c203; chips sent to core). Write Live texts (c201/live_a.py, new), put, land one batch, report to lead. Facts: Tab on unknown '#nosuch'
-  takes the list's only entry New variable… -> 'Create variable' dialog (Name prefilled, Value = previous expression), OK inserts it above
-  the feature; '#nosuch + 1 mm' + Tab = field red, title error, OK disabled; Depth shows the value, focus shows the expression; #t = 0.25 in
-  row reads 6.35 mm; feature Ctrl+C/V pastes nothing, row menu has no Copy; Ctrl+A in sketch keeps 1 line; pasted line centres on the pointer;
-  bracket: dims keep #leg/#t, #width 80 / #t 8 update all rows ok (circle dims missed: 'A constraint must involve something from the sketch.').
-  NEXT lead follow-up (before (cc)): ue470 s151 in BOTTOM ortho (camera 0,0,1): replay the corner pick (edge geometry + chip); iso pick of
-  the front-left vertical edge (-30,-20,7.5); send to psui + core (roster ids). (4) in iso hit a FACE (far side).
+- DONE 21:08 (queue empty, lead asked for next): (bb)(cc)(dd) + core probes queued 1db4f5dc (8 seeds; Live texts c204/live.json):
+  variables, -variables-unknown, -copy-paste, -bracket-variables, -phone-stand, probe-enclosure-chip-names, -ue470-chip-name, -ue470-bottom-corner
+  (c204/gen.py). ue470: live was Bottom ortho (0,0,1) from s146; s151's Fillet pick = 'Edge of Extrude 2' (JNJ), a 40 mm edge along Y
+  at X=30 (hover diff), not the vertical edge; plain click = VERTEX (bar 30,20,5); iso (-30,-20,7.5) = 'Edge of Extrude 1' (JNh). Sent to psui+core.
+  Facts: Tab on lone '#nosuch' -> Create variable (OK inserts above the feature); '#nosuch + 1 mm' = field red; #t 0.25 in reads 6.35 mm;
+  feature Ctrl+C/V pastes nothing, no Copy in row menu; bracket hole dims to part edges fail ('A constraint must involve something from the sketch.').
 - DONE 19:4x (queue empty, lead told): lead (x)(y)(z)(aa) landed 735ef8b523 (7) + queued 304f5317 (4 incl. psui probe missing-sketch-chips:
   'Missing Face' when one region was picked, 'Missing Faces' when the sketch row was picked). c197-c200 gens + live_a.py; c197/fv.py per-step values,
   c197/pd.py shot diff clusters, c197/msg.py message/parts; js c194/js/ddl.js reads an open dropdown's options. Recorder 12-14.5: Mass properties
