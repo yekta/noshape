@@ -7377,9 +7377,9 @@ fn a_face_clicked_with_the_appearance_dialog_open_changes_its_faces(cx: &mut Tes
 /// Live ctx-menus-1117 (face-selected, two-faces, face-and-edge; Add comment left out, cloud): with the face clicked
 /// selected the menu gains Clear selection above Select; two faces count in "Add appearance to 2 faces…" and drop the
 /// one planar face's sketch / plane / Extrude / Revolve rows and Export as DXF/DWG; a face and an edge drop View normal
-/// to, Delete Part 1… and the part's material / appearance rows (Curve/surface analysis… back since live's runtime of
-/// 12-11: live2 cm375-edge-face-sel retaken 12-13; with several parts the part rows stay, see
-/// a_vertex_menu_hides_other_and_all_parts).
+/// to (Curve/surface analysis… back since live's runtime of 12-11: live2 cm375-edge-face-sel retaken 12-13; Delete
+/// Part 1… and the part's material / appearance rows too, on one part as on several: live2
+/// ev1213-top-face-selected-rclick-corner-vertex-menu, qa EV1213-VERTEX-MENU-WITH-FACE-SELECTED).
 /// Faces alone have Curve/surface analysis… since live's runtime of 12-11 (live2 PLANAR-ANALYSIS 12-12).
 #[gpui::test]
 fn graphics_menus_over_a_selection_as_live(cx: &mut TestAppContext) {
@@ -7400,10 +7400,14 @@ fn graphics_menus_over_a_selection_as_live(cx: &mut TestAppContext) {
     let two = menu(cx, vec![top.clone(), bottom.clone()], bottom.clone(), noshape_scene::builder::PickKind::Face);
     assert_eq!(two, live(&format!("Edit Extrude 1… · Edit Sketch 1… · Show dimensions · Show dependencies of Extrude 1… · Hide Part 1 · Curve/surface analysis… · Isolate… · Make transparent… · Section view… · {tail} · View normal to · Delete Part 1… · Delete Extrude 1 · Assign material for Part 1… · Edit appearance for Part 1… · Add appearance to 2 faces…")), "two faces");
     let mixed = menu(cx, vec![top.clone(), edge.clone()], edge, noshape_scene::builder::PickKind::Edge);
-    assert_eq!(mixed, live(&format!("Edit Extrude 1… · Edit Sketch 1… · Show dimensions · Show dependencies of Extrude 1… · Hide Part 1 · Curve/surface analysis… · Isolate… · Make transparent… · Section view… · {tail} · Delete Extrude 1 · Add appearance to face…")), "a face and an edge");
+    assert_eq!(mixed, live(&format!("Edit Extrude 1… · Edit Sketch 1… · Show dimensions · Show dependencies of Extrude 1… · Hide Part 1 · Curve/surface analysis… · Isolate… · Make transparent… · Section view… · {tail} · Delete Part 1… · Delete Extrude 1 · Assign material for Part 1… · Edit appearance for Part 1… · Add appearance to face…")), "a face and an edge");
     // An edge right-clicked with the face selected: the same (live2 cm375-edge-face-sel, retaken 12-13).
     let edge2 = cx.update(|cx| view.read(cx).display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).and_then(|b| b.edge_refs.first().cloned())).expect("an edge");
     assert_eq!(menu(cx, vec![top.clone()], edge2, noshape_scene::builder::PickKind::Edge), mixed, "an edge with the face selected");
+    // A corner vertex right-clicked with the top face selected: the same rows (live2
+    // ev1213-top-face-selected-rclick-corner-vertex-menu s4-7, qa EV1213-VERTEX-MENU-WITH-FACE-SELECTED).
+    let vertex2 = cx.update(|cx| view.read(cx).display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).and_then(|b| b.vertex_refs.first().cloned())).expect("a vertex");
+    assert_eq!(menu(cx, vec![top.clone()], vertex2, noshape_scene::builder::PickKind::Vertex), mixed, "a vertex with the face selected");
     // part-selected-graphics: Part 1's row selected, its top face right-clicked: no creation tools, no DXF.
     let body = cx.update(|cx| view.read(cx).display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).map(|b| Reference::Body(b.id.clone()))).expect("the part");
     let part = menu(cx, vec![body], top.clone(), noshape_scene::builder::PickKind::Face);

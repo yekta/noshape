@@ -142,9 +142,10 @@ impl PartStudioView {
         let linear_edge = target_ref.as_ref().is_some_and(|r| self.linear_edge_direction(r).is_some());
         // Live ctx-menus-1117 (face-and-edge): on a selection of a part's faces and edges or vertices the menu is the
         // faces' without the one face's or the edge's own rows (no creation tools, Fillet or View normal to). Since
-        // live's runtime of 12-11 it keeps Curve/surface analysis… (live2 cm375-edge-face-sel retake 12-13), and in a
-        // Part Studio of several parts Delete Part 1… and the part's material and appearance too (live2
-        // ev1212-view-menu-face-and-edge-selected-items, -edge-with-face-selected-items; the one-part block has none).
+        // live's runtime of 12-11 it keeps Curve/surface analysis… (live2 cm375-edge-face-sel retake 12-13), and Delete
+        // Part 1… and the part's material and appearance too (live2 ev1212-view-menu-face-and-edge-selected-items,
+        // -edge-with-face-selected-items; on the one-part block as well since 12-13: ev1213-top-face-selected-rclick-corner-
+        // vertex-menu, -front-top-edge-section-view-name, qa EV1213-VERTEX-MENU-WITH-FACE-SELECTED).
         // The subject is the selection plus the right-clicked entity, selected or not (live cm375-edge-face-sel).
         let subject = || self.selection.iter().chain(target_ref.as_ref().filter(|_| !target_selected));
         // (An edge's midpoint counts as a vertex: live's take right-clicked the edge there.)
@@ -156,7 +157,6 @@ impl PartStudioView {
         let cylinder = !mixed && target_ref.as_ref().is_some_and(|r| self.cylinder_face(r));
         let axial = !mixed && target_ref.as_ref().is_some_and(|r| self.axial_section_face(r, cx));
         let (planar, linear_edge) = (planar && !mixed, linear_edge && !mixed);
-        let part_rows = !mixed || several_parts;
         // A face's own rows (New sketch… … Revolve…, Export as DXF/DWG…) only while nothing else is selected (live
         // ctx-menus-1117 part-selected-graphics: Part 1's row selected, its face right-clicked, has neither).
         let lone = self.selection.iter().all(|r| Some(r) == target_ref.as_ref());
@@ -853,20 +853,18 @@ impl PartStudioView {
                     }
                     if let Some(b) = body.clone().filter(|_| !point) {
                         m = m.separator();
-                        if part_rows {
-                            let bd = b.clone();
-                            m = m.item(icon_item(&format!("Delete {body_name}…"), "menu-delete", Box::new(move |this, w, cx| {
-                                // Live (qa5 DEL2): the Delete part dialog, the part prefilled.
-                                this.selection = vec![Reference::Body(bd.clone())];
-                                this.start_feature("deleteBodies", w, cx);
-                            })));
-                        }
+                        let bd = b.clone();
+                        m = m.item(icon_item(&format!("Delete {body_name}…"), "menu-delete", Box::new(move |this, w, cx| {
+                            // Live (qa5 DEL2): the Delete part dialog, the part prefilled.
+                            this.selection = vec![Reference::Body(bd.clone())];
+                            this.start_feature("deleteBodies", w, cx);
+                        })));
                         if let (Some(id), Some(name)) = (creator, creator_name.clone()) {
                             m = m.item(icon_item(&format!("Delete {name}"), "menu-delete", Box::new(move |this, _, cx| this.delete_features(vec![id], cx))));
                         }
                         m = m.separator();
                     }
-                    if let Some(b) = body.clone().filter(|_| !point && part_rows) {
+                    if let Some(b) = body.clone().filter(|_| !point) {
                         let (b1, b2, rm) = (b.clone(), b.clone(), r.clone());
                         m = m
                             // Live: "Edit material for …" once one is assigned; the clicked entity is selected while the
