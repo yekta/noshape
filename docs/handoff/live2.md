@@ -5,7 +5,7 @@ Markers go to rt/run.log; wait on them with until-loops. Background chains die a
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
 ## NOW (04:54 UTC 12-14) lists/gens in /root/live2-scratch/l24 (c141 = c141-c143 gens/js/live*.json)
-- Nothing running. Queued 15900c7f (c141/c142), 46279460 (c143); skasm told. Ruling DECISIONS 4a21e974ae: cells where live hover never registers are dropped (NOT a recorder bug, c138 checks).
+- Nothing running. Queued 15900c7f (c141/c142), 46279460 (c143), be0c2190 (c144), 26a2360f (c145); skasm told c141. Ruling DECISIONS 4a21e974ae: cells where live hover never registers are dropped (NOT a recorder bug, c138 checks).
 - Parity captures: bin/featexp.mjs <lane> <did> <wid> <eid> <feature> <part> <outPrefix> <sketch>... (rollback after
   a feature, STEP + mass props + sketches, restores). core IS in roster.md: message it directly.
 - 12-14 facts: Trim circle/arc/line-in-circle (centre point = boundary; outside end leaves a POINT; lone circle deleted);
@@ -17,8 +17,8 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   nothing); flipped (c141/flip.js) Part 2 stands on Part 1 and a 240 px drag rotates it -14.25 deg about the mate axis,
   one undo step. Transforms via c141/revtf.js (REST occurrences); c141/rev1.js presses a part's up face from them.
 - LESSON: separate hover steps rest ~5 s each (state capture): timing-sensitive walks go in ONE js step (c141/walk.js).
-- NEXT: Offset dimension label still not found (c141/dimfind2.js 1 mm grid x 8..36, y -4..6: lines only); drop unless
-  asked. Then more everyday seeds: mate limits/slider drag, Trim drag-across (stroke) mode, sketch fillet on a corner.
+- Sketch fillet (c144/c145): r 5 + RADIUS, corner point kept; typed before Enter ignored; 2 corners -> first only.
+- NEXT: more everyday seeds (sketch Mirror/pattern edge cases; Slider limits covered by asm26/40/433).
 - LESSON: dimension label placed BELOW line 1 at (20,-3) never created the dimension; (15,12) above works.
 - Workflow: L2 gen = head of c38/genl2eu.py (to the first sc[) + seeds; L4 gen = exec first 51 lines of
   c100/gen100.py (+ H, HE, PART, B/BA, TOP, CS); menus {"do":"js","file":".../b60/js/menu2.js"} -> step['js']['items'];
