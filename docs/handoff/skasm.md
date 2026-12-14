@@ -9,7 +9,7 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
 - 12-13 14:59 RESUME HERE (newest; the blocks below hold where this doesn't say).
-  - 12-14 00:5x: mt177 (full psui, ymini2): 1213 pass, 1 fail = snaps matrix row wake/model-edge/end-alignment
+  - 12-14 00:24: mt177 (full psui, ymini2): 1213 pass, 1 fail = snaps matrix row wake/model-edge/end-alignment
     (probe (1,0) at 6.5 px, now outside the 6 px left cut of reach_v_of). Moved it UNCOMMITTED to (5.5, Some(6.5)) but
     it still fails: "scale 1, 5.5 px: created [], landed 6.02 px from the target" (no VERTICAL at 5.5 either). Debug:
     the model-edge end alignment path (woken_edge / woken_at for model edge ends) vs reach_v_of; maybe the edge end
