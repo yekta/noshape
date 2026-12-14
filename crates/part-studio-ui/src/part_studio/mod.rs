@@ -6628,7 +6628,20 @@ impl PartStudioView {
         let mut m = menu;
         if folder.is_none() {
             let t = targets.clone();
-            m = m.item(item("Add selection to folder…", Box::new(move |this, window, cx| this.open_folder_prompt(t.clone(), window, cx)))).separator();
+            // The row the menu came from is selected while the name prompt is open (live
+            // ev1212-fl-menu-add-selection-to-folder-undo-redo s4: Extrude 2 selected, the prompt's field focused).
+            m = m
+                .item(item(
+                    "Add selection to folder…",
+                    Box::new(move |this, window, cx| {
+                        if !t.is_empty() && this.selected_features != t {
+                            this.selected_features = t.clone();
+                            this.refresh_scene(false, cx);
+                        }
+                        this.open_folder_prompt(t.clone(), window, cx)
+                    }),
+                ))
+                .separator();
         }
         if !sketches.is_empty() && others.is_empty() {
             // Sketches alone: Hide them, or Show them and Show all sketches (live feel/featurelist.json "two_sketches").
