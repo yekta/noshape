@@ -4125,6 +4125,37 @@ fn an_edited_mate_down_to_one_connector_says_it_needs_two(cx: &mut TestAppContex
     });
 }
 
+/// Live2 ev1214-asm-mate-edit-click-other-face s24: editing a Fastened, a click on a face of Part 1 replaces the first
+/// connector, both now on Part 1; the flip keeps its icon (ours turned it as a new mate's same-instance picks do).
+#[gpui::test]
+fn an_edited_mate_with_both_connectors_on_one_part_keeps_its_flip_icon(cx: &mut TestAppContext) {
+    let path = two_parts_document(cx, "mate-edit-same-instance", |ctx| {
+        let top = |ctx: &mut Ctx, i: &str| call(ctx, "assembly_entities", json!({ "instance": i, "kind": "faces", "normal": [0, 0, 1] }))["faces"][0]["id"].clone();
+        let (a, b) = (top(ctx, "Part 1 <1>"), top(ctx, "Part 2 <1>"));
+        call(ctx, "assembly_mate", json!({ "type": "fastened", "a": { "instance": "Part 2 <1>", "entity": b }, "b": { "instance": "Part 1 <1>", "entity": a } }));
+    });
+    let (window, view) = open_assembly(cx, &path);
+    draw(cx, window);
+    let id = cx.update(|cx| view.read(cx).assembly(cx).unwrap().mates[0].id);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_mate(id, w, cx))).unwrap();
+    cx.run_until_parked();
+    let flip = |v: &AssemblyView, cx: &gpui_kit::App| v.mate.as_ref().unwrap().dialog.read(cx).ui_fields(cx).iter().find(|f| f["kind"] == "toggle").map(|f| f["checked"].clone());
+    let before = cx.update(|cx| flip(view.read(cx), cx));
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let c = face_connector(v, "Part 1 <1>", false, cx);
+            v.deliver_connector(c, w, cx);
+        })
+    })
+    .unwrap();
+    cx.run_until_parked();
+    let (same, after) = cx.update(|cx| {
+        let v = view.read(cx);
+        (v.mate.as_ref().unwrap().dialog.read(cx).same_instance(), flip(v, cx))
+    });
+    assert_eq!((same, before, after), (true, Some(json!(false)), Some(json!(false))), "(both on Part 1, the flip before, after)");
+}
+
 /// qa's pin-block (err/c build.py): a 40 mm block with a Ø10 hole, fixed, and a Ø10 × 30 pin, Revolute 1 holding the
 /// pin in the hole.
 fn pin_block_document(cx: &mut TestAppContext, name: &str) -> std::path::PathBuf {

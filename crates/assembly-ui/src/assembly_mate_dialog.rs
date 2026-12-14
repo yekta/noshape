@@ -474,12 +474,14 @@ impl MateDialog {
     /// asm-fastened-two-faces: two top faces, nothing turned). Both on one
     /// instance aligns nothing: as before the picks (live
     /// mistake-asm-fastened-same-instance). An edited mate keeps its icon
-    /// when a connector is removed (live mistake-asm-mate-one-connector).
+    /// when a connector is removed (live mistake-asm-mate-one-connector) or
+    /// replaced by one on the other connector's instance (live2
+    /// ev1214-asm-mate-edit-click-other-face s24).
     /// Tangent shows its flag alone.
     fn flip_icon_on(&self) -> bool {
         match self.mate_type {
             MateType::Tangent => self.flip_primary,
-            _ => (self.is_new && (self.a.is_none() || self.b.is_none())) || self.same_instance() || !self.flip_primary,
+            _ => (self.is_new && (self.a.is_none() || self.b.is_none() || self.same_instance())) || !self.flip_primary,
         }
     }
 
