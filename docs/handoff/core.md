@@ -1,34 +1,33 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-14 09:31 UTC). Routing: crate tests/T1/clippy NOSHAPE_RB_HOST=ymini or vibex9; gates + land queue vibe2;
-replays, release CLIs, g++-13 vibex9. LEAD owns my gates. CLI helpers (sig.py, ex2.py) now in vibex9 ~/agents/core-keep/bin
-(~/tmp is pruned at 12 h; ~/tmp/core/l3/ex2.py points there).
-LANDS QUEUED 12-14: ffa9b9debd chamfer speed (core-pat, job 98118863; knurls-only CHECK = PASS, DECISIONS dd162da3d6);
-edd43ca1de pipe lean (core-pipe; CHECK = PASS, DECISIONS 1427ea33e4: bridging + intro-fill areas closer to live). TODO: a
-TICKETS note on WORKSHOP-PIPE-BSURF-RELAXED (lean landed; rest PARKED: shared edge 18 deg off, Bottom u1 29 deg).
-GATE (lead armed): unit core-gate-loft on 43b67b91b3 (core-loft-tn; g++-13 clean on vibex9; log /root/core-loft-scratch/
-gate-43b67b91b*.log). LAND ON PASS: cd core-loft-tn; git diff --name-only origin/main | xargs touch -c;
-NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh. Never poll land.sh --status.
-LOFT (SCORE #4, 43b67b91b3): at a curved section with Normal to direction / Tangent to profile, live's end field is the thirds
-natural spline (features.cpp `thirds`) through the section's in-plane normals x |projected chord| (2.236496 vs live 2.236495;
-chord 2.0); cov2-loft 110 -> 116/116, face on live's to 0 except the rim (11-18 um, live's fit). T1 features
-a_loft_normal_to_a_direction_at_a_circle_leaves_square_to_it_as_live.
-SCORE re-check 12-14 on main+loft: #3 helix model already 29/29; #1 parked; #5 = 3.7 below.
-NOW 3.7-JOINT-SLIVERS (UNPARKED by lead 12-14; note the unpark in its TICKETS row when landing): worktree core-th37b (branch
-core-th37b off main, NOT committed). Per-zone rule at a sharp joint (two lines' convex rounds on a shared plane, their other
-faces meeting concave): each piece runs on 2r and is cut by the other piece's other face's plane (keeps the part off it),
-plus the run-ons' common (A ext n B ext); the round's edges on those planes keep their vertex where the other plane crosses
-(mark_kept_ends before the unify; live's 0.052 + 3.75 + 0.052 mm floor edge). Parity c2-genesis-trunk-hanger: 3.7 now
-69/179/112 = live (was 75/193/120), volume/area in tolerance; edge kinds 66 line/109 other vs live 56/119 = conic round
-lines read OTHER -> LIVE_LINES_AS_OTHER entry added in crates/ops/tests/parity.rs (lead OK, cites the conic case).
-LAND CONDITION (lead): 3.7 regen must be back to <= ~1294 ms (main) in release; now ~3521-4113 ms. Profile: the joint trims
-+ commons are ~130 ms; the 3.3 s is after them (TMPT markers "at past/held/ballrun/kept/again/booleans/zones" added; run
-.both.sh = .prof.sh (CLI regen with NOSHAPE_BLEND_DEBUG, timestamped) + .run.sh (parity) via rb.sh vibex9; results
-/root/tmp/core/th37-both2.out). Suspects: the past_faces pairwise distance+commons over the extra cut tools, the body
-Boolean with touching coplanar tools (A clipped / common / B clipped touch on the wall/floor planes: try fusing them into one
-tool first, or limit the zone cut to a small box at the joint). If it can't get cheap: run the rule only where needed, else
-"decision needed" with numbers to the lead. Before landing: remove TMPT prints, T1 (features_c), clippy, g++-13 not needed
-(Rust only), gate request to the lead. Live capture /root/onshape-research/live/core/trunk-hanger-37-ends-1209 (th37.json);
-compare scripts local ~/tmp/core/l3 stepfaces.py / stepedges.py (export via ex2.py FEAT=3.7, .exp.sh).
+RESUME HERE (12-14 12:1x UTC). Routing TODAY (lead 12-14 ~11:00): vibex9 at load 40 + watcher stuck -> NO builds/parity
+on vibex9 until main-status catches up; builds on the Macs (NOSHAPE_RB_HOST=ymini2, idle), timing through a vibe2 slot.
+Normally: crate tests/T1/clippy ymini or vibex9; gates + land queue vibe2; replays/release CLIs/g++-13 vibex9. LEAD owns
+gates; blend_section-only (no kernel/brep/C++) changes need NO gate (lead 12-14): T1 + land.sh.
+LANDS QUEUED 12-14 (the lead reports lands; never poll): ffa9b9debd chamfer speed (job 98118863); edd43ca1de pipe lean
+(ede17cc2); 2ca1f21afa 3.7 (core-th37b, see below). TODO: TICKETS note on WORKSHOP-PIPE-BSURF-RELAXED (lean landed; rest
+PARKED: shared edge 18 deg off, Bottom u1 29 deg).
+GATE: unit core-gate-loft on 43b67b91b3 (core-loft-tn), waiting behind another gate on vibe2; log
+/root/bool-scratch/gate-core-loft.out. LAND ON PASS (knurls-only CHECK = PASS): cd core-loft-tn; git diff --name-only
+origin/main | xargs touch -c; NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh.
+LOFT (SCORE #4, 43b67b91b3): live's end field at a curved section = thirds natural spline (features.cpp `thirds`) through
+the in-plane normals x |projected chord|; cov2-loft 116/116. T1 features a_loft_normal_to_a_direction_at_a_circle_...
+3.7 DONE (2ca1f21afa, queued): zone pieces run on 2r, each cut by the other's other-face plane, the SECOND piece at a
+corner keeping the first's run-on (cut = half_space - first ext); kept-ends on the floor edge. trunk-hanger 62 -> 63/73,
+3.7 = live 69/179/112. Speed Mac release same host: main 199 ms, ours 246 (as a separate common tool 630; fused 293).
+T1 features_c conic_rounds_at_an_inside_corner_cut_each_other_by_the_walls (needs the ellipse in the chain: only line
+chains take the non-general path). TICKETS row closed with the numbers.
+NOW (lead 12-14): (a) trunk-hanger "1.5" fillet ERROR "Failed to fillet selections." (ALSO an error on main: DIFF run).
+1.5 = CONIC fillet, 12 picks (refs.jsonl, feature "1.5": lines SZClH/SZCpH/RWCt/RWC1/SZC9H/SZCRI + splines), tangent
+propagation; live +57 faces (69 -> 126/300/176). Debug (Mac, ymini2 ~/noshape-host/tmp/core-pm37/dbg.log lines 59-73;
+script core-th37b/.dbg15.sh = parity with NOSHAPE_BLEND_DEBUG): chain 268 mm "rounds meeting three at a corner" ->
+rolling balls failed -> "faces at the edge are tangent"; then a 16.6 mm chain: "the rounds' Booleans left the part open",
+ball edge 99 run-on (1 tool, 53.3 mm3) "direct build by the run-on tools declined: invalid solid", open again -> ERROR.
+Next: find the 16.6 mm chain's edges and why the cut opens the part. (b) Fillet speed (lead): impeller, knifehandle,
+trunk-hanger Fillets 4-7 s vs live 50-400 ms (vibex9 at load 40 then): re-time ALONE through a vibe2 slot with no gate
+running (load ~1, median of 5), then perf the biggest gap. Mac release numbers so far (trunk-hanger, main+loft):
+"3" 624 ms (live 330), Boolean 1 448, 1.5 309 (live 295); speed-list-1214.txt has only Boolean/Shell rows.
+Mac scripts: core-th37b/.mac.sh (variants), .fin.sh (model tests + clippy + parity x3), core-loft-tn/.mac.sh (main x5),
+.diff.sh (NOSHAPE_PARITY_DIFFERING=1). Mac parity models ~/noshape-host/parity/models.
 DONE 12-13: (1) IMPELLER #31 CLOSED, v3 DROPPED (lead). The corpus doc was stale: its #31 names the pre-imprint own region
 and Move face 1 names the inner cylinder + a dead face. A fresh translation (core-imp31/.pm.sh <tag> <model>: parity_models
 NOSHAPE_PARITY_ONLY, doc kept in vibex9 ~/tmp/core/pm-<tag>, then rbprobe) gives base == v3 and Move face 1 11762.12 (live
