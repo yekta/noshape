@@ -1137,6 +1137,25 @@ through the target; timings are live's page clock, last pointermove → the pres
 | Sketch, Line tool on, a dimension label hovered | nothing: no tan box, the text black on the background | = (`a_glyph_tile_and_a_dimension_label_hover_alike_under_a_selection_or_a_tool`) | = |
 | Sketch, Line tool on, a constraint tile hovered | yellow #FCDA7F, as with no tool | = (`a_glyph_tile_and_a_dimension_label_hover_alike_under_a_selection_or_a_tool`) | = |
 
+## Timing (live2 (j), 917bbff2: ev1214-timing-view-tooltip-hover-dialog, ev1214-timing-section-on-off; psui 12-14)
+
+Live's numbers come from a per-frame sampler on the page (camera, hover ids, tooltips, dialogs, draw calls; the page's own
+input events as t = 0). During camera moves live drew only every 60-130 ms on this Xvfb, so its "0.6-0.7 s" settle times
+include the start delay and the last frame gap. psui refitted the camera moves on the 10 % and 90 % crossings of each
+take's samples (cubic ease: 0.536 of the move apart).
+
+| What | Live | Ours | Gap |
+|---|---|---|---|
+| View cube face, Shift+7, n (in a sketch): duration | 450-587 ms fitted (median about 490; 11 takes); starts 0-100 ms after the input | 500 ms (`CAMERA_LONG_ANIMATION`), from the next frame | none |
+| F (zoom to fit) after 4 wheel notches: duration | 437-702 ms fitted (3 takes, 7-9 samples each) | 500 ms | none (live's spread is its frame gaps) |
+| Camera ease | cubic ease-in-out fits best: progress 0.05-0.10 / 0.35-0.65 / 0.80-0.96 at 25 / 50 / 75 % of the time | smootherstep: 0.10 / 0.50 / 0.90 | none (inside live's spread) |
+| Edge / face hover highlight | 108-231 ms after the pointer's last move (median about 140); also updates mid-motion | picked on each pointer move, drawn the next frame | ours sooner: kept (parity, not slowness) |
+| Toolbar tooltip title | 50-115 ms after the pointer's last move onto the button (90-185 ms after entering the toolbar row) | 20 ms (`TOOLBAR_TIP_DELAY`), 150 ms fade | under 100 ms |
+| Toolbar tooltip description | joins the same tooltip 2.09-2.15 s after the title (about 2.2 s after the last move) | was 1.80 s after the title; now 2.15 s (`TOOLTIP_EXPAND_DELAY`) | **P1, fixed with this entry** (was 290-350 ms early) |
+| Dialog open after a toolbar click | Extrude 450 / 743 ms, Fillet 779 ms, Sketch 530 ms (pointerdown to shown); the button's tooltip goes 90-390 ms after the click | opens on the click, no deliberate delay | ours sooner: kept |
+| Section view on (Right plane picked in its dialog) | no animation; the cut in the first redraw 138-164 ms after pointerdown, 1-2 more redraws at 400-970 ms, same view | no animation; the cut in the next frame | ours sooner: kept |
+| Turn off section view (view-cube menu) | no animation; one redraw 120-164 ms after pointerdown, nothing after | no animation; one redraw | ours sooner: kept |
+
 ## Captures 11-17 / 11-18 (audit: one row per feel finding)
 
 Every feel finding recorded in onshape-research/live/behaviours.md on 11-17 and 11-18 for the Part Studio, with the

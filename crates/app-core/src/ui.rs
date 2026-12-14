@@ -623,9 +623,10 @@ pub struct PlacedTooltip {
 /// lit (live recheck 11-18).
 /// A menu row's side tooltip unfolds sooner (live fs-ps-ws-feature-tooltip: unfolded within a 1.5 s hover).
 const SIDE_TIP_EXPAND_DELAY: std::time::Duration = std::time::Duration::from_millis(1500);
-/// A toolbar tooltip's longer help unfolds this long after it shows (live drift-1120: 1.77-1.90 s after the pointer
-/// arrives; 11-13's 2000 ms after showing was the old 400 ms tooltip delay).
-pub const TOOLTIP_EXPAND_DELAY: std::time::Duration = std::time::Duration::from_millis(1800);
+/// A toolbar tooltip's longer help unfolds this long after it shows (live2 ev1214-timing-view-tooltip-hover-dialog, a
+/// per-frame sampler: 2.09-2.15 s after the title, about 2.2 s after the pointer's last move; drift-1120's 1.77-1.90 s
+/// after arriving was read off screenshots).
+pub const TOOLTIP_EXPAND_DELAY: std::time::Duration = std::time::Duration::from_millis(2150);
 /// A toolbar tooltip shows as the pointer arrives, cold or warm (live drift-1120: 15-45 ms, was 400 ms on 11-13).
 pub const TOOLBAR_TIP_DELAY: std::time::Duration = std::time::Duration::from_millis(20);
 pub const ROW_TIP_DELAY: std::time::Duration = std::time::Duration::from_millis(80);

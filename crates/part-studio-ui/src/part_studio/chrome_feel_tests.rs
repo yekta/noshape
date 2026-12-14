@@ -198,9 +198,9 @@ fn rows() -> Vec<Row> {
             behaviors::reset_feature_dialog_pos();
             expect(((moved.0 - before.0).round(), (moved.1 - before.1).round(), other == moved), (120., 37., true), "moved by, the other tab's dialog at the same place")
         } },
-        Row { id: "tooltip / longer help after 1.8 s", live: "the description 1.77-1.90 s after the pointer arrives (drift-1120; 2.25-2.5 s on 11-13)", gap: false, check: |_, _| {
-            let at = (crate::ui::TOOLBAR_TIP_DELAY + crate::ui::TOOLTIP_EXPAND_DELAY).as_millis() as f32;
-            if (1770. ..=1900.).contains(&at) { Ok(()) } else { Err(format!("ours {at} ms after arriving, live 1770-1900")) }
+        Row { id: "tooltip / longer help after 2.15 s", live: "the description 2.09-2.15 s after the title, about 2.2 s after the pointer's last move (live2 ev1214-timing-view-tooltip-hover-dialog, per-frame; drift-1120 1.77-1.90 s, 11-13 2.25-2.5 s)", gap: false, check: |_, _| {
+            let (title, at) = (crate::ui::TOOLTIP_EXPAND_DELAY.as_millis() as f32, (crate::ui::TOOLBAR_TIP_DELAY + crate::ui::TOOLTIP_EXPAND_DELAY).as_millis() as f32);
+            if (2090. ..=2150.).contains(&title) && (2100. ..=2300.).contains(&at) { Ok(()) } else { Err(format!("ours {title} ms after the title, {at} after arriving; live 2090-2150, about 2200")) }
         } },
         Row { id: "tooltip / under its tool, centred; 400 px expanded; stays while hovered", live: "Extrude's 3 px under the button, centred on it; expanded 400 px wide, centred, same top, clamped at the page edge only if needed; still shown after 12 s (live2 tooltips-1118)", gap: false, check: |c, cx| {
             let (window, _view) = part_studio_from(cx, "chrome-tool-tips", None);
