@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-14 23:0x UTC; ruling a1fea508b1). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=ymini2, one
+RESUME HERE (12-14 22:51 UTC; ruling a1fea508b1). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=ymini2, one
 slot, long waits: timeout >= 7000 s); gates + land queue vibe2. model-core-only changes: T1 + land.sh, no gate;
 kernel/brep/C++: bool's gate + g++-13 vibex9. Fillet SPEED is bool's (2d0091671f); core keeps fillet topology.
 QUEUE (lead a1fea508b1), in order:
