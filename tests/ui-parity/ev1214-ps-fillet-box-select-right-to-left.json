@@ -1,0 +1,48 @@
+{
+ "name": "ev1214-ps-fillet-box-select-right-to-left",
+ "about": "block 40x30x10: Fillet open; drag a box right-to-left around the whole block (crossing); query contents? Escape. Live: Fillet open, a right-to-left (crossing) box around the whole block puts the same 12 edges in Entities to fillet (selection 12 EDGE); Escape closes, nothing selected.",
+ "area": "psui",
+ "start": "block",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fillet"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c147/box-rtl.js"
+  },
+  {
+   "do": "shot",
+   "name": "boxed"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "closed"
+  }
+ ]
+}

@@ -1,0 +1,48 @@
+{
+ "name": "ev1214-ps-fillet-box-select-front-top-edge-crossing",
+ "about": "block 40x30x10: Fillet open; right-to-left box around the middle of the front top edge (15..25,0,10) +-12 px: picks that edge (crossing) or nothing? Escape. Live: Fillet open, a right-to-left box (1173,522)-(1118,489) across the middle of the front top edge picks just that edge (1 x 'Edge of Extrude 1'); Escape closes.",
+ "area": "psui",
+ "start": "block",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fillet"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c147/box-front.js"
+  },
+  {
+   "do": "shot",
+   "name": "boxed"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "closed"
+  }
+ ]
+}

@@ -1,0 +1,50 @@
+{
+ "name": "ev1214-ps-select-other-overlap-part2-top",
+ "about": "overlap (Part 1 40x30x10; Part 2 20x10x15 over x 30..50, y 10..20): hover Part 2's top (40,15,15), press `: list rows and order (both parts?); Escape. Live: overlap, hover Part 2's top (40,15,15) (JKK), `: rows Front plane, Edge of Extrude 2, Face of Extrude 2 x3, Part 2, Edge of Extrude 2, Face of Extrude 1, Part 1, Face of Extrude 1, Top plane; Escape closes.",
+ "area": "psui",
+ "start": "overlap",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     40,
+     15,
+     15
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "key",
+   "key": "`"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "list"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "closed"
+  }
+ ]
+}

@@ -1,0 +1,34 @@
+{
+ "name": "ev1214-ps-no-tool-box-select-right-to-left",
+ "about": "block 40x30x10, no tool: right-to-left box around the whole block: what is selected (parts/faces/edges)? Escape. Live: no tool, a right-to-left box around the whole block selects 14: 10 EDGE + 4 FACE (the faces fully in view, not all 12 edges); one Escape does NOT clear it (still 14).",
+ "area": "psui",
+ "start": "block",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c147/box-rtl.js"
+  },
+  {
+   "do": "shot",
+   "name": "boxed"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "cleared"
+  }
+ ]
+}

@@ -1,0 +1,50 @@
+{
+ "name": "ev1214-ps-select-other-on-vertex",
+ "about": "block 40x30x10, no tool: hover the vertex (40,0,10), press `: list rows and order; Escape. Live: no tool, hover the vertex (40,0,10) (JHM), `: 'Select other' lists 12 rows: Vertex of Extrude 1, Edge of Extrude 1, Face of Extrude 1, Front plane, Part 1, Edge of Extrude 1, Edge of Extrude 1, Face of Extrude 1, Face of Extrude 1, Top plane, Face of Extrude 1, Right plane; Escape closes.",
+ "area": "psui",
+ "start": "block",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "vertex": [
+     40,
+     0,
+     10
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "key",
+   "key": "`"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "list"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "closed"
+  }
+ ]
+}

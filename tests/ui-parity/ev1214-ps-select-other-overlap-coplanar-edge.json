@@ -1,0 +1,50 @@
+{
+ "name": "ev1214-ps-select-other-overlap-coplanar-edge",
+ "about": "overlap: hover Part 1's top edge at x 40 where Part 2 pierces (40,12,10)? press `: list rows and order; Escape. Live: overlap, hover (40,12,10) (JHd), `: rows Front plane, Edge of Extrude 1, Face of Extrude 2, Face of Extrude 1 x2, Part 1, Part 2, Face of Extrude 2, Face of Extrude 1, Top plane, Edge of Extrude 1, Face of Extrude 1; Escape closes.",
+ "area": "psui",
+ "start": "overlap",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     40,
+     12,
+     10
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "key",
+   "key": "`"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "list"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "closed"
+  }
+ ]
+}
