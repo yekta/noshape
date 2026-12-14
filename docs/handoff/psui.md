@@ -41,6 +41,13 @@ rest), called by the assembly's refresh_scene when its manipulator frame (ui.man
 test_view (quick presses) for the 4 assembly test windows and the test waits for triad then manip_hover. vibex9 Linux:
 part-studio feel 54/54, assembly-ui 291/291. Check Windows CI after it lands; then remove worktree psui-p0 by exact name.
 
+## UPDATE 12-14 09:00
+- On main since 01:16: tooltip live text (af9e343cd0), Material Variable Esc (b27b2388ab), click2 (44518bdfa6), Fillet/Chamfer 2 mm seed pins (fbf4157675), in-dialog menus (060e5b248a), Section view (9a81b402b1).
+- Queued: vertex/edge+face part rows on one part 7d425e0e (qa EV1213-VERTEX-MENU-WITH-FACE-SELECTED); edited-mate flip icon 03d8af70.
+- Replays (vibex9): r6 25/25 (items 11-14), r7 25/29 (4 Hole = remembered pin), r8 asm 18/20 (flip fixed; drag s20 retake queued at live2).
+- Running: r5b (r5part01 + 4 Hole seeds) from worktree psui-r6, out ~/tmp/psui/r5b on vibex9. psui-r6 has UNCOMMITTED seed pins: 4 Hole (pin_hole.py, incl. showTappedDepth) + 4 ev1214-ps-fillet Fillet 2 mm (pin_remembered.py); psui-pin2 has the Hole pins (needs showTappedDepth, already added). Commit pins from psui-pin2 once r5b confirms.
+- Next: r9 (/root/psui-scratch/r9ps.txt, 34 seeds, take files from live2 queue branches), r10 keys (r10keys.txt, 15); relay /root/lead-scratch/relay/live2-c153-0750.md.
+
 ## UPDATE 12-14 01:16
 - Relay /root/lead-scratch/relay/psui-1214-0032.md: items 1-10 done (below); NEW items 11-13 (Boolean part hover incl. inactive-field picks, row-selected face hover off, nothing hovers under an open menu) still to do.
 - QUEUED: de492aee (psui-empty: a mixed selection clears on an empty click), a3e4a5c9 (psui-secname: vertex Section view test, rebased), 6444152a (psui-rmenu: in-dialog Copy sketch entities, picked edge keeps part rows under Fillet's preview + Align only when it's the only pick, Esc closes menu+dialog, click-away keeps dialog). Landed: bapp, bsh, empty#1, ctx.
