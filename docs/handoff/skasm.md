@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-14 04:50 UTC. Read docs/DECISIONS.md
+Updated 2026-12-14 09:2x UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -9,7 +9,29 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
 - 12-13 14:59 RESUME HERE (newest; the blocks below hold where this doesn't say).
-  - 12-14 04:50 (context cap, NEWEST): 88e3df3482 QUEUED (lead reports). skasm-mac local, NOT queued: afa428c847 test
+  - 12-14 09:2x (context cap, NEWEST): 88e3df3482 LANDED. skasm-mac rebased on main, local NOT queued:
+    24815d49ba ellipse Trim test; 13e24cb242 corner drag snap + psui test a_line_end_dragged_near_a_model_corner
+    (fails without; scene 468 + psui 1231 pass, clippy clean); 39c22ce5a5 model_edge_at nearest on screen + test.
+    UNCOMMITTED (diagnosis): psui sketch.rs unhovered_snap `nearer` (hovered GPU edge vs plane_edge_snap: the plane one
+    if a different edge >1 px nearer on screen: the APP path of face 2p5, model_edge_at isn't used there); test
+    a_level_line_end_dragged... (slow_sketch); TEMP debug prints DRAG-SNAP/DRAG-UP + cursor_dbg/drag_snap_dbg (REMOVE
+    before commit). rp62 with 13e24cb242+39c22ce5a5 in the app: still drag-corner 39.167 and 2p5 40.0 (tests pass,
+    app doesn't). Debug build b207 + `~/tmp/skasm/rpdbg.sh` (2 seeds, output ~/tmp/skasm/rpdbg-run.log, task log
+    vibex9 ~/tmp/skasm/rpdbg) queued: read DRAG-SNAP lines to see why the corner isn't taken.
+    Queued on vibex9 (chain ~/tmp/skasm/chain207.log): rpfillet.sh (17 fillet/chamfer/trim seeds incl. 10b6eccf) then
+    rpcirc.sh (qa P2 EV1213-SKETCH-CIRCLE-SNAP-REACH 74dbf4e4b5, 7 seeds). Circle analysis: line-end rim TANGENT
+    diffs were fixed by c852e58abf after qa's green; 1p7-right: live doesn't snap the centre at 6.7 px with it LEFT of
+    the pointer (our 6 px left reach should hold: why ours snaps = check dump); 2p1-left: live makes NO circle with the
+    rim 4.1 px from the centre, makes one at 5.1 px (1p7-left): min radius between, needs a live2 sweep before
+    porting; face rim-1-off-model-edge: live lights the edge (2 px) and pulls r to tangency, ours no snap.
+    Fillet key timing checked: typed "2" 1.5 s after the click, no field focused in live (no box before Enter: port
+    as is); 2 corners + Enter fillets only the first in live (clicks 2 s apart: not timing; conflicts with
+    sketch-tools-1123 "another corner adds its own": treat as live shortcoming unless the lead rules otherwise).
+    After: ~/tmp/skasm/rpcons.sh (16 seeds: 09bd4a5f constraint toolbar/rclick, 364d0f99 undo, fbccbbf3 dimension
+    box: run once both on main). Lead ruling: Ctrl+Shift+Z stays redo in sketches. Read
+    /root/lead-scratch/relay/live2-c153-0750.md (c152 dim-box claim void -> fbccbbf3; undo disabled in sketch edit
+    in the flange session; the no-hover Dimension pick not ported).
+  - 12-14 04:50 (context cap,): 88e3df3482 QUEUED (lead reports). skasm-mac local, NOT queued: afa428c847 test
     ellipse far-part Trim (live2 15900c7f; passes) + UNCOMMITTED corner drag snap (psui sketch.rs drag move:
     plane_vertex_snap before model_edge_at; release takes ExternalSnap::Vertex too; scene set_drag_external accepts
     Vertex, drop_onto_external Vertex -> Drop::Merge). App build b204 on vibex9 was running (~/tmp/skasm/b204.log);
