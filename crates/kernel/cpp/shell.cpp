@@ -12630,15 +12630,29 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
         }
         return false;
       };
-      if (solid_count(fu_out) == 0 || volume_of(fu_out) < biggest * (1 - 1e-6) || drops_a_slab(fu_out) || uncovers_a_slab(fu_out))
+      const auto broken = [&](const TopoDS_Shape& u) { return solid_count(u) == 0 || volume_of(u) < biggest * (1 - 1e-6) || drops_a_slab(u); };
+      const bool one_broken = broken(fu_out);
+      if (one_broken || uncovers_a_slab(fu_out))
       {
         std::vector<TopoDS_Shape> all;
         for (const TopoDS_Shape& x : tools)
           all.push_back(x);
-        const bool tree = fuse_tree_scaled(all, bop_parallel(), fu_out, fu_hist);
+        TopoDS_Shape tr_out;
+        HHist        tr_hist;
+        const bool   tree = fuse_tree_scaled(all, bop_parallel(), tr_out, tr_hist);
+        // (A fuse short only of a piece of a slab is kept unless the one two at a time is whole: on qa's
+        // bop-pairs-gpf-5267's Shell 4 the one fuse was flagged and the 17 slabs two at a time came back as one, its
+        // Shell failed.)
+        const bool better = tree && (one_broken || (!broken(tr_out) && !uncovers_a_slab(tr_out)));
         if (dbg)
-          std::fprintf(stderr, "slabs: the fuse came back empty, too small or without (a piece of) a slab; two at a time: %s\n", tree ? "done" : "failed");
-        if (!tree)
+          std::fprintf(stderr, "slabs: the fuse came back empty, too small or without (a piece of) a slab; two at a time: %s%s\n",
+                       tree ? "done" : "failed", better ? "" : one_broken ? "" : " (not whole: the one fuse kept)");
+        if (better)
+        {
+          fu_out  = tr_out;
+          fu_hist = tr_hist;
+        }
+        else if (one_broken)
         {
           if (back_to_kept())
             break;

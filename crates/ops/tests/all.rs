@@ -26,6 +26,7 @@ mod regen_determinism;
 mod regen_profile;
 mod result_keys;
 mod saved_references;
+mod shell_tickets;
 mod sketch_open_perf;
 mod sketch_recursion;
 mod sketch_variable_edit;
