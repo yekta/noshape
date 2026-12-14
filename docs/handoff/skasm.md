@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-14 09:52 UTC. Read docs/DECISIONS.md
+Updated 2026-12-14 16:5x UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -9,7 +9,20 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
 - 12-13 14:59 RESUME HERE (newest; the blocks below hold where this doesn't say).
-  - 12-14 13:36 (context cap, NEWEST): skasm-mac local stack grows: 36fed9c589 + f3e4be972d (WIP, fold before landing):
+  - 12-14 16:5x (NEWEST): skasm-mac local, NOT queued: + 6a33ea47bc (left_end only on a walk <= 15 px: the snaps
+    matrix jumps from the setup line's end to its middle; trim_at reach 6.5 px; sketch inference band edge slack 1e-9:
+    live takes HORIZONTAL at exactly 7.5 px, EV1212 two-crossing s9 + session-hover-on-selected s29) + e0ae1f5fbb (qa P3
+    ARC-RADIUS-DIM-SOLVE-SHIFT: scale_for_edit's box leaves arc/circle centres out, takes curve extents). Sketch 241 +
+    scene 478 + psui 1234 green at e0ae (Mac t5-t7). Replay rp2 (vibe2 ~/tmp/skasm/rp2, ~/tmp/skasm/rp2-cmp.txt):
+    25/39 (was 18); two-crossing matches. Open: rpcons toolbar solve geometry at s39/40 (6 seeds), rclick-menu seeds (js),
+    trim-spline (seed s29 is a js scan12click; ours trims with an extra cut -> 2 bad pieces; scene test now draws the
+    spline with the Spline tool, uncommitted, running), hover 1p75 L/R (ours wakes line 2's short-line midpoint passing
+    7.2 px from it on the walk; live doesn't: harness path or mid square?), 1p5-above, circle rim/model edge, 2p1,
+    placement-distance s50 focus. Not yet replayed: then-end-above-it (qa l2c04), session-hover-on-selected,
+    session-boolean, session-sketch-2, qa P2 DRAG-END-AND-MODEL-EDGE-DIM (4 seeds e22843bc1f). Queue after: (m)
+    ev1214-sketch-hover-state-matrix (landed), (p) over-constrained 8abd6fb0, js-step seeds -> ours overrides
+    (DECISIONS 42ca3ca1fe; drop 3d30c3268a js_scans_as_live then; non-mapping list to live2), P3 arc done.
+  - 12-14 13:36 (context cap): skasm-mac local stack grows: 36fed9c589 + f3e4be972d (WIP, fold before landing):
     left_end (a line isn't woken by a walk off its own end, only while clicks are empty; also when the last cursor was on
     the end: the app's Escape leaves no hover); same-way VERTICAL skipped when either new point already has a point
     VERTICAL (rpcons toolbar 11 seeds + placement-distance setup); constraint_glyphs empty in Tool::Fillet (d551dcb6b5);
