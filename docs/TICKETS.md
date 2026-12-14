@@ -29,6 +29,10 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   v0.4.98 regenerates slower than v0.4.97: tickets/cli-suppress-segv 8.3 / 8.8 -> 11.4 / 12.2 s (1.38x, +3 s), slow1151-pre 2.1 ->
   2.7-2.8 s, slow1151-before-extrude 2.2 -> 2.65 s (1.2-1.3x); results SAME. 0.4.97's smoke had 0 slower docs. Bisect v0.4.97..v0.4.98
   (354 commits) on cli-suppress-segv. Timings: /root/qa-scratch/compat/rel-0.4.98-speed{,-rerun}.txt. Lead: not blocking (< 2x).
+- [ ] P2 **EV1212-SKETCH-ESCAPE-AFTER-KEYS-CANCELS-SKETCH (skasm)** ev1212-sketch-tool-keys-sequence-2 s47-48 (qa 12-14 00:1x, green
+  dcce77946, uipv-ev1212cl 1/2, 62/65): in a new Sketch 1 on Top, keys n h v i e p o y w k j b x u z, then Escape: live drops the active
+  tool (Use, from u) and keeps Sketch 1 open, the "Drag to create zoom bounding box." prompt (from w) still up; ours cancels the sketch
+  ("Sketch 1 has been canceled. Restore", dialog gone). Our states carry no .sketch.tool, so which key leaves ours with no tool is unmeasured.
 - [ ] P3 **EV1212-BOOLEAN-ROW-APPEARANCE-ITEM (psui)** ev1212-bool-intersect-then-suppress-boolean-undo-redo s94-95 (qa 12-13 22:5x,
   green dcce77946, uipv-ev1212bg): right-click Boolean 1 (intersect) in the feature list: live Rename, Edit…, Add selection to folder…,
   Suppress, Dynamic suppression, [Add comment], Zoom to selection, Show dependencies…, Delete; ours has the same plus **Add appearance to
