@@ -552,6 +552,38 @@ fn a_unions_new_edges_are_the_booleans() {
     assert_eq!(made.len(), res.context.edge_owners.len(), "only Boolean 1's");
 }
 
+/// A union edge that is only part of a long edge a part had (Extrude 2's 40 mm top edge, of which x 30-60 mm stays,
+/// its midpoint at x 45, not the old edge's 40) is no edge the union made: the old-edge check measures each new edge
+/// only against the old edges whose boxes hold its midpoint, and a point on an old edge is always in that edge's box.
+/// Every edge of the union is checked against the full answer (the distance to all of the parts' edges).
+#[test]
+fn a_unions_edge_on_part_of_a_long_old_edge_is_not_the_booleans() {
+    let mut t = T::new();
+    let (_, a) = t.block(0.0, 0.0, 0.03, 0.02, "10 mm");
+    let (_, b) = t.block(0.02, 0.005, 0.06, 0.015, "10 mm");
+    let before = t.ok();
+    let old = noshape_kernel::Shape::compound(&before.context.bodies.iter().flat_map(|b| b.shape.edges()).collect::<Vec<_>>());
+    let u = t.add("booleanBodies", &[("operationType", en("UNION")), ("tools", q(vec![body_ref(&BodyId { feature: a, index: 0 }), body_ref(&BodyId { feature: b, index: 0 })]))]);
+    let res = t.ok();
+    assert_eq!(res.context.bodies.len(), 1, "one part");
+    let body = &res.context.bodies[0];
+    let made: Vec<_> = res.context.edge_owners.iter().filter(|(_, f)| *f == u).map(|(r, _)| r.clone()).collect();
+    let mut partial = 0;
+    for (name, e) in body.edges.iter().zip(&body.shape.edges()) {
+        let info = e.edge_info().unwrap();
+        let m = e.point_at(0.5 * (info.first_param + info.last_param)).unwrap();
+        let on_old = noshape_kernel::distance(&old, &noshape_kernel::make_vertex(m).unwrap()).unwrap().distance < 1e-7;
+        let is_made = made.contains(&Reference::Edge((**name).clone()));
+        assert!(!(on_old && is_made), "an edge on an old edge is the union's: mid {:?} mm", m * 1e3);
+        let mm = m * 1e3;
+        if (mm.x - 45.0).abs() < 1e-6 && (mm.z - 10.0).abs() < 1e-6 && ((mm.y - 5.0).abs() < 1e-6 || (mm.y - 15.0).abs() < 1e-6) {
+            assert!(on_old && !is_made, "Extrude 2's top edge past Extrude 1 (mid {mm:?} mm) stays Extrude 2's");
+            partial += 1;
+        }
+    }
+    assert_eq!(partial, 2, "both of Extrude 2's long top edges keep a part past Extrude 1");
+}
+
 /// std boolean.fs: a Union of surfaces makes a solid where they close (makeSolid; live c2-surf-workshop-knifehandle's
 /// Boolean 1): two hemispheres revolved apart are one solid sphere.
 #[test]

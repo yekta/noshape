@@ -42,7 +42,23 @@ fn union_edge_owners(ev: &mut EvalCtx, inputs: &[std::sync::Arc<crate::regen::co
             part_of.entry(f.root()).or_insert(i);
         }
     }
-    let old_edges = k::Shape::compound(&inputs.iter().flat_map(|b| b.shape.edges()).collect::<Vec<_>>());
+    // Each old edge's box once: a new edge's midpoint is measured only against the old edges whose box holds it
+    // (one distance to a compound of every old edge per new edge cost c2-wire-clip-imported's Boolean 2 two thirds
+    // of its 1 s on the Mac, live 287 ms). The fast box, grown by a quarter of its diagonal: it follows the edge's
+    // polygon when it has one, which a curve leaves by its deflection (an exact box per edge cost as much as the
+    // distances). An edge without a box is always measured.
+    // Made on the first edge between two parts.
+    let old_edges: std::cell::OnceCell<Vec<(k::Shape, Option<k::BoundingBox>)>> = std::cell::OnceCell::new();
+    let near = |p: glam::DVec3| -> Vec<k::Shape> {
+        let old = old_edges.get_or_init(|| inputs.iter().flat_map(|b| b.shape.edges()).map(|e| {
+            let bb = e.bounding_box(false).ok().map(|b| {
+                let pad = 0.25 * b.size().length() + 1e-6;
+                k::BoundingBox { min: b.min - glam::DVec3::splat(pad), max: b.max + glam::DVec3::splat(pad) }
+            });
+            (e, bb)
+        }).collect());
+        old.iter().filter(|(_, bb)| bb.as_ref().is_none_or(|b| (0..3).all(|i| p[i] >= b.min[i] && p[i] <= b.max[i]))).map(|(e, _)| e.clone()).collect()
+    };
     let mut made = Vec::new();
     for b in ev.ctx.bodies.iter().filter(|b| !inputs.iter().any(|i| std::sync::Arc::ptr_eq(i, b))) {
         let shapes = b.shape.edges();
@@ -52,7 +68,10 @@ fn union_edge_owners(ev: &mut EvalCtx, inputs: &[std::sync::Arc<crate::regen::co
             if a == c {
                 continue;
             }
-            let on_old = e.edge_info().and_then(|i| e.point_at(0.5 * (i.first_param + i.last_param))).and_then(k::make_vertex).and_then(|v| k::distance(&old_edges, &v)).is_ok_and(|d| d.distance < 1e-7);
+            let on_old = e.edge_info().and_then(|i| e.point_at(0.5 * (i.first_param + i.last_param))).is_ok_and(|p| {
+                let cands = near(p);
+                !cands.is_empty() && k::make_vertex(p).and_then(|v| k::distance(&k::Shape::compound(&cands), &v)).is_ok_and(|d| d.distance < 1e-7)
+            });
             if !on_old {
                 made.push((Reference::Edge((**name).clone()), ev.feature));
             }
