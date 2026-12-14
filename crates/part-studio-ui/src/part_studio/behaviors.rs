@@ -4837,16 +4837,16 @@ impl PartStudioView {
             }
             self.ui.pointer = Some(rel);
         }
-        self.toggle_mini_toolbar(cx);
+        self.open_mini_toolbar(cx);
     }
 
-    pub(super) fn toggle_mini_toolbar(&mut self, cx: &mut Context<Self>) {
+    /// S opens the toolbar at the pointer; a second S keeps it open (live2 ev1214-fl-f2-on-selected-extrude-row: "Boss"
+    /// typed over the feature list, its two s 40 ms apart, leaves it open).
+    pub(super) fn open_mini_toolbar(&mut self, cx: &mut Context<Self>) {
         // Its tools may have changed in Preferences › Shortcut toolbars.
         self.ui.toolbar = super::toolbar_prefs::ToolbarPrefs::load();
         let at = self.ui.pointer.unwrap_or_else(|| self.viewport.read(cx).size() * 0.5);
-        if self.sketch.is_some() || self.ui.mini_toolbar.take().is_none() {
-            self.ui.mini_toolbar = Some(at);
-        }
+        self.ui.mini_toolbar = Some(at);
         cx.notify();
     }
 

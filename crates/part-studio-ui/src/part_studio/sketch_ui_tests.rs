@@ -13860,7 +13860,7 @@ fn the_s_toolbar_is_175_by_62_at_the_pointer(cx: &mut TestAppContext) {
     let (window, view) = sketch_with(cx, "s-toolbar", Tool::Select);
     view.update(cx, |v, cx| {
         v.ui.pointer = Some(DVec2::new(300.0, 200.0));
-        v.toggle_mini_toolbar(cx);
+        v.open_mini_toolbar(cx);
     });
     draw(cx, window);
     let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);

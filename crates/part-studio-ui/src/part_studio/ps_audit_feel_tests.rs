@@ -1232,6 +1232,9 @@ fn s_opens_the_shortcut_toolbar_over_the_lists_and_in_the_material_dialog(cx: &m
     assert_eq!(above, (None, false), "S over the toolbar above the graphics");
     let (bar, _) = key(cx, gpui_kit::point(origin.x - px(60.), origin.y + px(300.)), Box::new(crate::actions::ShortcutToolbar));
     assert!(bar.is_some_and(|at| at.x < 0. && (at.y - 300.).abs() < 1.), "S over the list opens it at the pointer: {bar:?}");
+    // Live2 ev1214-fl-f2-on-selected-extrude-row: "Boss" typed over the list, its second s keeps the toolbar open.
+    let (again, _) = key(cx, gpui_kit::point(origin.x - px(60.), origin.y + px(300.)), Box::new(crate::actions::ShortcutToolbar));
+    assert_eq!(again, bar, "a second S keeps the toolbar open where it was");
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
         v.ui.mini_toolbar = None;
         let body = v.display.bodies[0].id.clone();
