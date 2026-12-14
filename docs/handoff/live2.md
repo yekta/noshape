@@ -4,11 +4,15 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (15:4x UTC 12-14) lists/gens in /root/live2-scratch/l24 (c141 = c141-c143 gens/js/live*.json)
+## NOW (16:1x UTC 12-14) lists/gens in /root/live2-scratch/l24 (c141 = c141-c143 gens/js/live*.json)
+- RUNNING 16:1x: lead (s)(t)(u) = c187/gen.py (ev1214-session-sketch-dimension-types + -feature-list-parts L2, -extrude-manipulators
+  L4; tl-start/tl-read.js = read-only rAF sampler). psui re-record list (17 seeds, acting js) = c188/gen.py from MAIN seeds + old
+  live outs (positions); queued after c187 (units l24-c188-l2/l4). Recorder 2026-12-14.2: step "quick" (no settle/state) + wheel
+  pre_ms/after_ms for timed plain steps. Then: compare each re-take with its Live text, put with PUT_OVERWRITE=1 (main seed was the
+  base), land, tell psui (c187 findings to the lead).
 - DONE 12-14 15:4x: lead (p)(q)(r) queued 8abd6fb0 (5 ev1214-session-* seeds, c182-c186; lead told; queue empty). DECISIONS
   42ca3ca1fe: EVERY action is a plain step (drag/key/wheel/click; long press = drag {rel_px:[0,0], moves:1, hold:true} ...
   release); js ONLY reads. psui may send a re-record list (old seeds with js actions). Lint: grep -l "mouse\.\|keyboard\." on js.
-  Facts: Ctrl+click = context menu (Linux runner); plain click adds; dblclick selects nothing; Escape keeps the selection.
 - DONE 12-14 14:3x: (m) c179 hover matrix (c176 lost its selection: shift-click on a dim drops geometry selection; q toggle ends
   with the tool), (n) c177 nav timing (wheel = page.mouse.wheel(0, dy)), (o) c175 Boolean failures, c180 submenu retake: queued
   1af38a2f; psui c178 box drags + submenu probes landed cd32d505 (DROPPED main's 2 mm Fillet pin: put.py now refuses when main's
