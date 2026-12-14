@@ -303,3 +303,6 @@ each: date, ruling, reason. Newest at the bottom of its section. A ruling here w
   (NATIVE-BLEND-FACES), multi-day kernel work through bool's gate, for one document. core's next lead is SCORE's #2:
   c2-surf-workshop-pipe "Boundary surface - Top" (17/33, no ticket), then OFFSET-CURVE-ROUND-EXTEND-TRIM (#3). Un-park
   F29 only if a second corpus document shows the V-corner cut planes. core's v3 for #31 stays unlanded on core-imp31.
+- 12-14 (lead, 00:4x) A Tab that live sends to a browser control outside Onshape's page (ev1213-extrude-face-picked-tab-twice:
+  the second Tab after a pick lands on a browser corner button) is browser chrome, not app behaviour: that seed step is
+  marked a known live/browser difference and not scored. Ours keeps Tab inside the dialog's fields.
