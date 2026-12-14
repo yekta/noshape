@@ -1,6 +1,6 @@
 {
  "name": "ev1214-asm-drag-part2-held-over-empty",
- "about": "two-blocks assembly (Part 1 <1> 40x40x20 at the origin, Part 2 <1> x 60..80, y 0..20, z 0..10): press on Part 2's top face (70,10,10) and drag (held, 30 moves) to an empty spot; hold 0.8 s (shot); release (shot); hover (1.2 s each, shot after each) Part 1's top face (20,20,20), its front top edge (20,0,20), its front face (20,0,10), Part 2's top face (70,10,10), its front-left top vertex (60,0,10), its right face (80,10,5); hover empty; undo. Live: dragging Part 2 (held) to an empty spot: held vs released 1407 px; nothing selected after release. Hovers then: Part 1 top JHK 9951 px, edge JHV 10012, front JHC 9336 (whole-instance size, as with no selection), Part 2 top JKK 0 px change vs away, vertex [] 27815, right face [] 1325. Undo returns Part 2 (124116 px).",
+ "about": "two-blocks assembly (Part 1 <1> 40x40x20 at the origin, Part 2 <1> x 60..80, y 0..20, z 0..10): press on Part 2's top face (70,10,10) and drag (held, 30 moves) to an empty spot; hold 0.8 s (shot); release (shot); hover (1.2 s each, shot after each) Part 1's top face (20,20,20), its front top edge (20,0,20), its front face (20,0,10), Part 2's top face (70,10,10), its back-left top vertex (60,20,10), its right face (80,10,5); hover empty; undo. Live: dragging Part 2 (held) to an empty spot: held vs released 1407 px; nothing selected after release. Hovers then: Part 1 top JHK 9951 px, edge JHV 10012, front JHC 9336 (whole-instance size, as with no selection), Part 2 top JKK 0 px change vs away, vertex [60,20,10] JKc (retake 12-14, at (1504,855)), right face [] 1325. Undo returns Part 2 (124116 px).",
  "area": "psui",
  "start": "two-blocks",
  "steps": [
@@ -135,7 +135,7 @@
    "on": {
     "vertex": [
      60,
-     0,
+     20,
      10
     ],
     "instance": "Part 2 <1>"
