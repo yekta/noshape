@@ -5879,6 +5879,9 @@ fn toggle<T: PartialEq>(list: &mut Vec<T>, x: T) {
 pub(super) fn select_other_fits(r: &Reference, filter: QueryFilter) -> bool {
     let kind = match r {
         Reference::Body(_) => return filter.intersects(QueryFilter::BODY),
+        // A plane only where the field takes planes (live2 ev1214-ps-fillet-select-other-on-edge: Fillet's list has
+        // no Front plane).
+        Reference::Plane(_) | Reference::FeaturePlane(_) => PickKind::Plane,
         Reference::Edge(_) => PickKind::Edge,
         Reference::Vertex(_) => PickKind::Vertex,
         _ => PickKind::Face,
@@ -6201,6 +6204,11 @@ mod box_take_tests {
         let fillet = fillet.expect("Fillet's Entities to fillet");
         assert!(!select_other_fits(&Reference::Body(noshape_model::BodyId { feature: noshape_model::reference::FeatureId(1), index: 0 }), fillet));
         assert!(select_other_fits(&Reference::Body(noshape_model::BodyId { feature: noshape_model::reference::FeatureId(1), index: 0 }), QueryFilter::BODY));
+        // Nor a plane (live2 ev1214-ps-fillet-select-other-on-edge: Face, Edge, Face, Face; no Front plane), which a
+        // plane field keeps.
+        let front = Reference::Plane(noshape_model::reference::DatumPlane::Front);
+        assert!(!select_other_fits(&front, fillet), "Fillet lists no plane");
+        assert!(select_other_fits(&front, QueryFilter::PLANE), "a plane field lists it");
     }
 
     #[test]
