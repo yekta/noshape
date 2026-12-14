@@ -4,20 +4,19 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (13:0x UTC 12-14) lists/gens in /root/live2-scratch/l24 (c141 = c141-c143 gens/js/live*.json)
+## NOW (14:3x UTC 12-14) lists/gens in /root/live2-scratch/l24 (c141 = c141-c143 gens/js/live*.json)
+- DONE 12-14 14:3x: (m) c179 hover matrix (c176 lost its selection: shift-click on a dim drops geometry selection; q toggle ends
+  with the tool), (n) c177 nav timing (wheel = page.mouse.wheel(0, dy)), (o) c175 Boolean failures, c180 submenu retake: queued
+  1af38a2f; psui c178 box drags + submenu probes landed cd32d505 (DROPPED main's 2 mm Fillet pin: put.py now refuses when main's
+  seed differs from rt/sc; PUT_OVERWRITE=1 to force). Recorder 2026-12-14.1: list.submenu (psui key/shape, DECISIONS e67545864e).
+  Lead told; asked for the next list. Chains: wait on count > base, where base = count BEFORE the predecessor (c180 hung on >).
 - DONE c166-c174 queued 917bbff2 (7 seeds; lead told; queue empty). (j) timing sampler = c166/js/*.js (rAF: camera, hover ids, tooltips,
   dialogs, WebGL draws; page pointerdown/keydown as t0) + analyser ~/tmp/live/tl.py <out> <res>. Camera moves: cubic ease-in-out
   ~0.6-0.7 s (Xvfb draws 10-15 fps in a move: fit on time). Section on/off = c169 (no animation). (k) c170: Slot needs an existing
   line; split buttons take the last tool's name (Aligned rect via "Center point rectangle", Offset via "Slot"). Sketch Offset =
   pick + Enter (5 mm), click clears (c174). (l) c173: block-edge fillet R15/R50 ACCEPTED in live; fails on the r4 boss top edge.
-- DONE c160-c165 queued 9a589f3e: (e) retaken (c162; constraints MOVE geometry, picks follow the solved sketch). (h) offset plane
-  (c161; Plane type dropdown Offset, field "Offset distance"); (i) view_cube points = iso-cube pixels: Shift+7 first; section off
-  = c161/vcmenu.js. Escape never clears a selection in live (controls in ev1214-probe-escape-controls). Construction: 2nd toolbar
-  click turns it off; Escape does not. Key logger c164/klog-*.js. systemd-run units need ABSOLUTE script paths (c169 died 127).
-- DONE 12-14: c153 4 sessions (gen c153/gen.py, DIM helper places 18 mm clear; chained dims via DIM2, no 2nd d) queued 8d9a33fa ->
-  folded into 2dc55ec9 (+ c156 placement-distance seed r1, 6/6 consistent: click <=29 px from the picked line clears the pick,
-  >=44 px places with box focused) -> folded into 5953ad20 (+ c157 psui retake asm-drag-part2-held-over-empty s20 -> vertex (60,20,10)).
-  c155: re-recorded 2 dim seeds (landed fbccbbf3). Lead + skasm/psui told (both >200k -> via lead). Queue empty after that land.
+- DONE c160-c165 9a589f3e: constraints MOVE geometry; offset plane field "Offset distance"; view_cube pts need Shift+7; Escape
+  never clears a selection; 2nd Construction click turns it off. c153 sessions (gen.py, DIM helper) + c155/c156/c157 landed.
   Flange facts: Fillet above Circular pattern -> pattern error; each rollback-bar move = own undo step; undo disabled in sketch edit.
 - Parity captures: bin/featexp.mjs <lane> <did> <wid> <eid> <feature> <part> <outPrefix> <sketch>... (rollback after a feature, STEP + mass props + sketches, restores). core IS in roster.md: message it directly.
 - 12-14 facts: Trim circle/arc/line-in-circle (centre point = boundary; outside end leaves a POINT; lone circle deleted);
