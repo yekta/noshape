@@ -862,3 +862,43 @@ fn a_typed_depth_moves_the_tap_clearance_only_on_enter(cx: &mut TestAppContext) 
     let full = cx.update(|cx| dialog.read(cx).feature.params.expr("tapClearance").map(|e| e.text.clone()));
     assert_eq!(clearance(cx), full, "Tap clearance focused");
 }
+
+/// Live 1987 (lead 12-14, the ev1213/ev1214 Hole seeds: live's account opened every new Hole as its last one, M5x0.80
+/// tapped, Diameter 4.2 mm): a committed tapped Hole's settings open the next new Hole with the same rows and values,
+/// the rows its table brings (Thread class, Tapped depth) as well.
+#[gpui::test]
+fn a_committed_tapped_hole_opens_the_next_hole_as_it_was(cx: &mut TestAppContext) {
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "fields-hole-remembered", Some(starts["hole-sketch"].clone()));
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+    let open = |cx: &mut TestAppContext| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("hole", w, cx))).unwrap();
+        draw(cx, window);
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        cx.update(|cx| view.read(cx).edit.as_ref().expect("the Hole dialog").dialog.clone())
+    };
+    let rows = |cx: &mut TestAppContext, dialog: &Entity<crate::feature_dialog::FeatureDialog>| {
+        draw(cx, window);
+        cx.update_window(window, |_, w, cx| {
+            let state = dialog.read(cx).ui_state(w, cx);
+            state["fields"].as_array().into_iter().flatten().map(|f| format!("{} {} {} {}", f["label"], f["kind"], f["text"], f["checked"])).collect::<Vec<_>>()
+        })
+        .unwrap()
+    };
+    let first = open(cx);
+    cx.update(|cx| first.update(cx, |d, cx| d.set_value("unitsSystem", noshape_model::ParamValue::Enum("METRIC".into()), cx)));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    cx.update(|cx| first.update(cx, |d, cx| d.set_lookup("isoHoleTableEx", vec!["Tapped".into(), "Straight tap".into(), "M5".into()], cx)));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let made = rows(cx, &first);
+    let units = cx.update(|cx| view.read(cx).doc.read(cx).session.doc.settings.units);
+    let feature = cx.update(|cx| first.read(cx).feature.clone());
+    cx.update(|cx| view.update(cx, |v, _| v.remember_values(&feature, &units)));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.cancel_edit(w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_none());
+    let next = open(cx);
+    let reopened = rows(cx, &next);
+    assert!(made.iter().any(|r| r.contains("\"M5\"")) && made.iter().any(|r| r.contains("\"4.2 mm\"")), "the M5 tapped Hole's rows: {made:?}");
+    assert_eq!(reopened, made, "the next new Hole opens as the committed one");
+}
