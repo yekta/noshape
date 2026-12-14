@@ -41,7 +41,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   green dcce77946, uipv-ev1212bg): right-click Boolean 1 (intersect) in the feature list: live Rename, Edit…, Add selection to folder…,
   Suppress, Dynamic suppression, [Add comment], Zoom to selection, Show dependencies…, Delete; ours has the same plus **Add appearance to
   feature…** before Delete (Add comment is a left-out cloud row). Other 5 scenarios of the take match after remembered dialog values.
-- [ ] P3 **EV1212-CONSUMED-TOOL-ROW-MENU (psui)** ev1212-bool-subtract-then-delete-tool-extrude-undo-redo s96-97 (qa 12-13 21:0x,
+- [x] verified (qa 12-14 03:3x, green 574acc60e, psui 0cde72a474, uipv-consumed: ev1212-bool-subtract-then-delete-tool-extrude-undo-redo 1/1, 110/110) P3 **EV1212-CONSUMED-TOOL-ROW-MENU (psui)** ev1212-bool-subtract-then-delete-tool-extrude-undo-redo s96-97 (qa 12-13 21:0x,
   green 69fcf1a4f): after Boolean subtract consumed Extrude 2's part, right-click Extrude 2's feature row: live ... Dynamic suppression,
   **Add comment**, Show dependencies…; ours ... Dynamic suppression, **Zoom to selection**, Show dependencies… (rest same, 11 rows).
   Add comment is a left-out cloud row (DECISIONS 11-16); the diff is ours offering Zoom to selection on a consumed tool's row (live: none).
