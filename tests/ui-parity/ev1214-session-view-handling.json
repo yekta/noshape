@@ -1,0 +1,415 @@
+{
+ "name": "ev1214-session-view-handling",
+ "about": "A user session for view handling with real timing: block 40x30x20 centred on the origin; view cube Front, Top, Right (each clicked on the iso cube after Shift+7); wheel zoom in on the top face centre, F (zoom to fit); Shift+7 isometric, wheel zoom out, F; Sketch on the top face, n (normal to), a circle, F inside the sketch, \u2713; Section view button, Right plane picked in the feature list, \u2713 (section on), view cube Front, Shift+7; the view-cube menu, Turn off section view (menu items logged) (off), F. Shot after each. Live (retake 12-14, every step ok; camera from the state reader, direction/width in mm). Default after the extrude: dir (0,0,-1), width 460.7. The runner's cube points are iso-cube pixels, so each cube click follows Shift+7: Front gives dir (0,1,0), Top (0,0,-1), Right (-1,0,0), each at width 297.4 (a cube click also fits). 4 wheel notches in on the top face centre: 297.4\u2192236.0 (target shifts 0.018 mm), F back to 297.4. Shift+7: iso dir (-0.577,0.577,-0.577), width 485.7; 4 notches out at (20,15,20): 611.9 with the target moving to (-3.0,-6.1,-3.1), F back to 485.7 at the origin. Sketch on the top face keeps the iso view (no auto normal-to); n: dir (0,0,-1) at width 485.7; F in the sketch: 297.4. Section view button opens the Section view dialog (Section planes empty); the Right plane from the list gives 'Section plane 1 (Left)'; \u2713 keeps the view. With a section on, the view-cube menu ends with 'Edit section view\u2026' and 'Turn off section view' (the first take clicked Edit, which reopened the dialog); Turn off section view clears it. Step pacing is real time (~2 s per view action); animation durations are not measured.",
+ "area": "psui",
+ "start": "empty",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "key",
+   "key": "g"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     -20,
+     -15
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     20,
+     15
+    ]
+   }
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Extrude"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Solid"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Sketch 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Depth"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "20"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "shot",
+   "name": "block-default"
+  },
+  {
+   "do": "key",
+   "key": "shift+7"
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_cube": "Front"
+   }
+  },
+  {
+   "do": "shot",
+   "name": "cube-front"
+  },
+  {
+   "do": "key",
+   "key": "shift+7"
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_cube": "Top"
+   }
+  },
+  {
+   "do": "shot",
+   "name": "cube-top"
+  },
+  {
+   "do": "key",
+   "key": "shift+7"
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_cube": "Right"
+   }
+  },
+  {
+   "do": "shot",
+   "name": "cube-right"
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "world": [
+     0,
+     0,
+     20
+    ]
+   },
+   "dy": -120,
+   "times": 4
+  },
+  {
+   "do": "shot",
+   "name": "zoomed-in"
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "shot",
+   "name": "fit"
+  },
+  {
+   "do": "key",
+   "key": "shift+7"
+  },
+  {
+   "do": "shot",
+   "name": "iso"
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "world": [
+     20,
+     15,
+     20
+    ]
+   },
+   "dy": 120,
+   "times": 4
+  },
+  {
+   "do": "shot",
+   "name": "zoomed-out"
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "shot",
+   "name": "fit2"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     0,
+     0,
+     20
+    ]
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     0,
+     0,
+     20
+    ]
+   }
+  },
+  {
+   "do": "shot",
+   "name": "sketch-entered"
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "shot",
+   "name": "normal-to"
+  },
+  {
+   "do": "key",
+   "key": "c"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     0,
+     0,
+     20
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     0,
+     0,
+     20
+    ]
+   }
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     5,
+     0,
+     20
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     5,
+     0,
+     20
+    ]
+   }
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "shot",
+   "name": "sketch-fit"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "shot",
+   "name": "sketch-done"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Section view"
+   }
+  },
+  {
+   "do": "shot",
+   "name": "section-tool"
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Right"
+   }
+  },
+  {
+   "do": "shot",
+   "name": "section-preview"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "shot",
+   "name": "section-on"
+  },
+  {
+   "do": "key",
+   "key": "shift+7"
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_cube": "Front"
+   }
+  },
+  {
+   "do": "shot",
+   "name": "section-front"
+  },
+  {
+   "do": "key",
+   "key": "shift+7"
+  },
+  {
+   "do": "shot",
+   "name": "section-iso"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c161/vcmenu.js"
+  },
+  {
+   "do": "shot",
+   "name": "section-off"
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "shot",
+   "name": "done"
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 {
  "name": "ev1214-session-sketch-heavy",
- "about": "A user session, sketch-heavy, on Top: line (0,0)-(30,0), Tangent arc from (30,0) to (30,20), lines (30,20)-(0,20)-(0,0) (inference); circle r 4 at (15,10); Construction toggled on (toolbar), line (0,-8)-(30,-8), Construction toggled off; extras: line (40,2)-(55,6), line (20,-5)-(20,5); toolbar Coincident (40,2)+bottom line, Horizontal on the (40,2) line, Equal bottom+top lines, Tangent circle (picked at (15,14))+top line; Sketch fillet at (0,20) + Enter; Trim (20,-3); Mirror about the construction line (picked at (24,-8)) of the (20,y) line (picked at (20,2)); dimension the bottom line 30 (placed at (8,-28)), double-click edit 35 then 40; drag the free vertex (20,5) to (26,11) (held shot, released shot); \u2713. Live: every step ok. Line + Tangent arc (from (30,0) to (30,20), r 10.12) + lines back to the origin chain with 10 constraints, no dimensions. Circle r 4.75 at (15.15,10.05). Construction clicked with nothing selected switches Construction MODE on (tool = Construction): the next line (0,-8)-(30,-8) is construction; a second Construction click + Escape does NOT switch it off: the following line (40,2)-(55,6) is construction too. Toolbar constraints each add one: Coincident (line end (40,2) + bottom line), Horizontal (that line), Equal (bottom + top), Tangent (circle picked at (15,14) + top line). Sketch fillet at (0,20) + Enter: r 5 (one RADIUS dimension), +2 entities, +4 constraints. Trim at (20,-3) and Mirror (mirror line picked at (24,-8), entity at (20,2)): every hover below the profile reads [] and nothing is trimmed, picked or mirrored (dropped, not ported). Dimension on the bottom line: created at the placement (8,-28) with 32.1 shown, typed 30; double-click on the label opens its box \u2192 35, again \u2192 40 (each Enter applies). Dragging the free vertex (20,5) to (26,11): no hover id during the hold; entity/constraint counts unchanged. \u2713 closes the sketch.",
+ "about": "A user session, sketch-heavy, on Top: line (0,0)-(30,0), Tangent arc from (30,0) to (30,20), lines (30,20)-(0,20)-(0,0) (inference); circle r 4 at (15,10); Construction toggled on (toolbar), line (0,-8)-(30,-8), Construction toggled off; extras: line (40,2)-(55,6), line (20,-5)-(20,5); toolbar Coincident (40,2)+bottom line, Horizontal on the (40,2) line, Equal bottom+top lines, Tangent circle (picked at (15,14))+top line; Sketch fillet at (0,20) + Enter; Trim the extra line at (22.17,-4) (where the constraints moved it); Mirror about the construction line (picked at (10,-7.85), after a hover at (24,-7.85)) of the right arc (42.22,10.12) and the circle (13.48,15.49); dimension the bottom line 30 (placed at (8,-28)), double-click edit 35 then 40; drag the construction line's free end (30.01,-7.85) to (36,-2) (held shot, released shot); \u2713. Live (retake 2, 12-14, every step ok). The profile, circle, construction mode, toolbar Coincident/Horizontal/Equal/Tangent and the sketch fillet R5 behave as in the first take; the constraints MOVE the extra (20,y) line to x 22.2 ((22.23,-7.92)-(22.12,0)), so later picks follow the solved geometry. Trim tool: hovering the line at (22.17,-4) reads hover ids '1'+'2' (Trim's own preview, not JF ids); the click removes the piece between the construction line and the bottom line, leaving a stub (22.23,-7.92)-(22.23,-7.85) and a point at (22.12,0) (11 \u2192 12 entities). Mirror ('Select a mirror line.'): after the Trim the construction line hovers at x 10 (JFV) but not at x 24; a click at (10,-7.85) \u2192 'Select entities to be mirrored.'; the right arc (hover JFF) mirrors to centre (32.1,-25.8), the circle (JFR) to (18.2,-31.2) (14 entities). Dimension on the bottom line 30 placed at (8,-28), double-click edits 35 then 40 (the bottom line becomes 0..40). Dragging at the construction line's end (30.01,-7.85) (hover JFw) grabs the trim stub's end and moves the stub to (36.1,0)-(44.7,-7.8). \u2713.",
  "area": "psui",
  "start": "empty",
  "steps": [
@@ -529,6 +529,10 @@
    "key": "Escape"
   },
   {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
    "do": "click",
    "on": {
     "tool": "Trim"
@@ -538,20 +542,28 @@
    "do": "hover",
    "on": {
     "sketch_point": [
-     20,
-     -3
+     22.17,
+     -4
     ]
    },
    "ms": 600
   },
   {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c156/cur.js"
+  },
+  {
    "do": "click",
    "on": {
     "sketch_point": [
-     20,
-     -3
+     22.17,
+     -4
     ]
    }
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
   },
   {
    "do": "shot",
@@ -576,17 +588,35 @@
    "on": {
     "sketch_point": [
      24,
-     -8
+     -7.85
     ]
    },
    "ms": 600
   },
   {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c156/cur.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     10,
+     -7.85
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c156/cur.js"
+  },
+  {
    "do": "click",
    "on": {
     "sketch_point": [
-     24,
-     -8
+     10,
+     -7.85
     ]
    }
   },
@@ -594,8 +624,31 @@
    "do": "hover",
    "on": {
     "sketch_point": [
-     20,
-     2
+     42.22,
+     10.12
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c156/cur.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     42.22,
+     10.12
+    ]
+   }
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     13.48,
+     15.49
     ]
    },
    "ms": 800
@@ -604,10 +657,14 @@
    "do": "click",
    "on": {
     "sketch_point": [
-     20,
-     2
+     13.48,
+     15.49
     ]
    }
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
   },
   {
    "do": "shot",
@@ -733,8 +790,8 @@
    "do": "hover",
    "on": {
     "sketch_point": [
-     20,
-     5
+     30.01,
+     -7.85
     ]
    },
    "ms": 600
@@ -743,14 +800,14 @@
    "do": "drag",
    "from": {
     "sketch_point": [
-     20,
-     5
+     30.01,
+     -7.85
     ]
    },
    "to": {
     "sketch_point": [
-     26,
-     11
+     36,
+     -2
     ]
    },
    "moves": 25,

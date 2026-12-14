@@ -1,0 +1,573 @@
+{
+ "name": "ev1214-session-sketch-on-face-offset-plane",
+ "about": "A user session: block 40x30x20 (rectangle (-20,-15)-(20,15) on Top, Extrude 20); Shift+7; Sketch on the top face (0,0,20), n; Use on two top edges (front (0,-15,20), right (20,0,20)); circle r 6 at the face centre; \u2713. Plane, type Offset, the top face picked at (12,8,20) (clear of the circle's centre point), Offset distance 15 \u2713 \u2192 Plane 1; Sketch on Plane 1 (picked in the feature list), n, circle r 5 at (-8,0,35); \u2713. Double-click Plane 1, Offset distance 25 \u2713 (the sketch on it follows); Ctrl+Z, Ctrl+Y. State after each. Live (retake 12-14, every step ok): Sketch on the top face (0,0,20) gives Sketch plane 'Face of Extrude 1'; n turns the view normal (camera dir 0,0,-1). Use on the two top edges adds 1 then 2 entities (hover JHV, JHt on the edges in the Use tool). Circle r6 at the face centre (centre hover IB = origin). Plane: picking the top face at (12,8,20) while Sketch 2 shows gives Entities 'Face of Sketch 2' (a sketch region of the face sketch, not the part face); type Offset, Offset distance 15, the dialog and Plane 1 go ok, \u2713 adds Plane 1. Sketch on Plane 1 picked in the feature list: plane 'Plane 1', circle r5 at (-8,0,35). Double-click Plane 1: Sketch 3 (built on it) shows error while the edit is open, and undo/redo are both disabled in the dialog; Offset distance 25 \u2713: Sketch 3 back to ok. Ctrl+Z: undo + redo enabled, rows unchanged (the plane edit is undone in place); Ctrl+Y: redo off. (First take: the face pick at (0,0,20) hit the circle's centre point, giving 'Vertex of Sketch 2' and an error plane; the field is 'Offset distance', and the type has to be picked because the account remembers it.)",
+ "area": "psui",
+ "start": "empty",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "key",
+   "key": "g"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     -20,
+     -15
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     20,
+     15
+    ]
+   }
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Extrude"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Solid"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Sketch 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Depth"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "20"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "key",
+   "key": "shift+7"
+  },
+  {
+   "do": "shot",
+   "name": "block"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     0,
+     0,
+     20
+    ]
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     0,
+     0,
+     20
+    ]
+   }
+  },
+  {
+   "do": "shot",
+   "name": "face-sketch"
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "shot",
+   "name": "face-normal"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Use"
+   }
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     0,
+     -15,
+     20
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     0,
+     -15,
+     20
+    ]
+   }
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     20,
+     0,
+     20
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     20,
+     0,
+     20
+    ]
+   }
+  },
+  {
+   "do": "shot",
+   "name": "used-2-edges"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "key",
+   "key": "c"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     0,
+     0,
+     20
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     0,
+     0,
+     20
+    ]
+   }
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     6,
+     0,
+     20
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     6,
+     0,
+     20
+    ]
+   }
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "shot",
+   "name": "face-circle"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "shot",
+   "name": "face-sketch-done"
+  },
+  {
+   "do": "key",
+   "key": "shift+7"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Plane"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "*",
+    "pick": "Offset"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     12,
+     8,
+     20
+    ]
+   },
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     12,
+     8,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Offset distance"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "15"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "shot",
+   "name": "plane-preview"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "shot",
+   "name": "plane1"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Plane 1"
+   }
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "key",
+   "key": "c"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -8,
+     0,
+     35
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     -8,
+     0,
+     35
+    ]
+   }
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -3,
+     0,
+     35
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     -3,
+     0,
+     35
+    ]
+   }
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "shot",
+   "name": "plane-sketch"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "shot",
+   "name": "plane-sketch-done"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Plane 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "shot",
+   "name": "plane-edit"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Offset distance"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "25"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "shot",
+   "name": "plane-edit-25"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "key",
+   "key": "shift+7"
+  },
+  {
+   "do": "shot",
+   "name": "plane-edited"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "shot",
+   "name": "plane-edit-undone"
+  },
+  {
+   "do": "key",
+   "key": "mod+y"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "shot",
+   "name": "done"
+  }
+ ]
+}

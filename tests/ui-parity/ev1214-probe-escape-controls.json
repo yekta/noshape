@@ -1,0 +1,650 @@
+{
+ "name": "ev1214-probe-escape-controls",
+ "area": "psui",
+ "start": "block",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c164/klog-install.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c156/cur.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   },
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     40,
+     8,
+     10
+    ]
+   },
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     40,
+     8,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c156/cur.js"
+  },
+  {
+   "do": "shot",
+   "name": "sel2"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c164/klog-dump.js"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c156/cur.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c164/klog-dump.js"
+  },
+  {
+   "do": "shot",
+   "name": "ps-cdp-esc1"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c156/cur.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c164/klog-dump.js"
+  },
+  {
+   "do": "shot",
+   "name": "ps-cdp-esc2"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   },
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     40,
+     8,
+     10
+    ]
+   },
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     40,
+     8,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c156/cur.js"
+  },
+  {
+   "do": "shot",
+   "name": "sel2b"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c164/klog-dump.js"
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "os": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c156/cur.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c164/klog-dump.js"
+  },
+  {
+   "do": "shot",
+   "name": "ps-xdo-esc1"
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "os": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c156/cur.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c164/klog-dump.js"
+  },
+  {
+   "do": "shot",
+   "name": "ps-xdo-esc2"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   },
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     5,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     15,
+     10
+    ]
+   },
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "line-rubber"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c164/klog-dump.js"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c156/cur.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c164/klog-dump.js"
+  },
+  {
+   "do": "shot",
+   "name": "line-esc1"
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c164/klog-dump.js"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c164/klog-dump.js"
+  },
+  {
+   "do": "shot",
+   "name": "line-idle-esc"
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     5,
+     5
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     25,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     15,
+     5
+    ]
+   },
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     15,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c156/cur.js"
+  },
+  {
+   "do": "shot",
+   "name": "skline-sel"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c164/klog-dump.js"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c156/cur.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c164/klog-dump.js"
+  },
+  {
+   "do": "shot",
+   "name": "sk-esc1"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c156/cur.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c164/klog-dump.js"
+  },
+  {
+   "do": "shot",
+   "name": "sk-esc2"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Extrude"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "shot",
+   "name": "extrude-open"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c164/klog-dump.js"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c156/cur.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c164/klog-dump.js"
+  },
+  {
+   "do": "shot",
+   "name": "extrude-esc"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Extrude"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c164/klog-dump.js"
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "os": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c164/klog-dump.js"
+  },
+  {
+   "do": "shot",
+   "name": "extrude-esc-xdo"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "shot",
+   "name": "done"
+  }
+ ],
+ "about": "probe on block (40 x 30 x 10), Escape controls in one take, with a window key logger (klog-install.js: capture + bubble keydown/keyup on window: key, code, keyCode, isTrusted, defaultPrevented, target, activeElement; dumped by klog-dump.js before/after each Escape). A: top face + edge (40,8,10) picked in the viewport, Escape, Escape through the page keyboard (puppeteer page.keyboard.press = CDP Input.dispatchKeyEvent on the page target, key Escape, code Escape, windowsVirtualKeyCode 27, rawKeyDown/keyUp). B: same, Escape as a real X11 key (xdotool key Escape). C (control): Sketch on the top face, Line from (5,5) rubber-banding to (15,10), Escape; Line idle, Escape; a line (5,5)-(25,5) drawn, picked, Escape \u00d72; \u2713. D (control): Extrude opened, Escape (page keyboard); opened again, Escape (xdotool). Live, one take: every Escape reaches the canvas's page (top frame, canvas#canvas in it). The window logger sees keydown + keyup with key Escape, code Escape, keyCode 27, isTrusted true, target BODY, identically for the page keyboard (CDP Input.dispatchKeyEvent rawKeyDown/keyUp, windowsVirtualKeyCode 27) and a real X11 key (xdotool). Onshape consumes the keydown (it never reaches window's bubble phase). Controls work: Escape mid-line ends the Line tool (tool None, no line); Escape with Line idle ends it; Escape in an open Extrude cancels it (dialog gone) through both paths, and that cancel also cleared the 1 selection it was opened with. Selection does NOT clear: face + edge in the Part Studio stay 2 after Escape \u00d72 (page keyboard and xdotool alike); a picked sketch line stays selected after Escape \u00d72. A click on empty clears."
+}
