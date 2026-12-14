@@ -3,6 +3,7 @@
  "about": "block 40x30x10: Fillet open; drag a box left-to-right around the whole block (window); which edges/faces land in the Fillet query? Escape. Box as a drag step from px [1058, 415] to px [1288, 580] (12 moves, 60 ms apart; the corners the c147 js box resolved: 25 px outside the block's projected corners in this start view). Live: the box drag (window) puts exactly the block's 12 edges in Entities to fillet (12 x 'Edge of Extrude 1', no faces, no vertices); the field stays active, the Fillet preview is ok.",
  "area": "psui",
  "start": "block",
+ "remembered": {"fillet": {"length:Millimeter": {"radius": "1 mm"}}},
  "steps": [
   {
    "do": "click",
