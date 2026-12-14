@@ -1,0 +1,764 @@
+{
+ "name": "ev1214-session-ps-selection-modifiers",
+ "start": "block",
+ "about": "Part Studio selection with no feature dialog open: Shift+click add then on the same face again, Escape; Ctrl+click (Linux runner) and Alt+click; a double-click with one face selected and on an edge from empty; click then click again 400 ms later; Select other... from an edge's and a face's context menu (pop-*.js dumps popups); a plain box after a box (replace or add), a Shift box over the first again, a Ctrl box; one click after a box. Live: Shift+click adds (1 -> 2 faces) and Shift+click on a selected face removes it (2 -> 1); Escape does NOT clear the selection (2 stays; a click on empty space clears). Ctrl+click opens the context menu (Linux runner), twice, selection unchanged. Alt+click adds like a plain click. A double-click on a face while another face is selected CLEARS everything (1 -> 0); on an edge from empty: 0. A click on the right face's top edge at its midpoint selects a POINT (the edge's midpoint), a second click removes it. Select other... from an edge's context menu opens a 'Select other' dialog (select-other ns-dialog) listing what lies under the cursor: Front plane, Edge of Extrude 1, Face of Extrude 1 x2, Part 1, Edge of Extrude 1, Face of Extrude 1, Top plane, Face of Extrude 1; from a face with one face selected: Face of Extrude 1, Front plane, Part 1, Top plane, Face of Extrude 1, Right plane; the selection is unchanged while it is open, Escape closes it. Boxes: a plain box after a box ADDS (5 -> 10); a Shift box over the first again keeps 10; a Ctrl box adds nothing (5 stays); window box over most of the block 18 (12 edges, 6 faces), then a click on a box-selected face removes it (17).",
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     40,
+     15,
+     5
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     40,
+     15,
+     5
+    ]
+   },
+   "mods": "shift"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "shift-add"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     40,
+     15,
+     5
+    ]
+   },
+   "mods": "shift"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "shift-again"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     0,
+     5
+    ]
+   },
+   "mods": "shift"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "escape"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     40,
+     15,
+     5
+    ]
+   },
+   "mods": "ctrl"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "ctrl-click"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c184/js/pop-ctrl.js"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     40,
+     15,
+     5
+    ]
+   },
+   "mods": "ctrl"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     40,
+     15,
+     5
+    ]
+   },
+   "mods": "alt"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "alt-click"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     40,
+     15,
+     5
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "face": [
+     40,
+     15,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "dbl-with-sel"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     40,
+     15,
+     10
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "edge": [
+     40,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "dbl-edge"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     40,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     40,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     40,
+     15,
+     10
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "edge": [
+     40,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Select other\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "select-other"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c184/js/pop-selother.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c184/js/pop-selother2.js"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "face": [
+     20,
+     0,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Select other\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "select-other-face"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c184/js/pop-selother3.js"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "drag",
+   "from": {
+    "px": [
+     1180,
+     400
+    ]
+   },
+   "to": {
+    "px": [
+     1300,
+     600
+    ]
+   },
+   "moves": 12,
+   "interval_ms": 60
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "drag",
+   "from": {
+    "px": [
+     1050,
+     405
+    ]
+   },
+   "to": {
+    "px": [
+     1150,
+     590
+    ]
+   },
+   "moves": 12,
+   "interval_ms": 60
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "box-then-box"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "px": [
+     1180,
+     400
+    ]
+   },
+   "to": {
+    "px": [
+     1300,
+     600
+    ]
+   },
+   "moves": 12,
+   "interval_ms": 60,
+   "mods": "shift"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "box-shift-again"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "drag",
+   "from": {
+    "px": [
+     1180,
+     400
+    ]
+   },
+   "to": {
+    "px": [
+     1300,
+     600
+    ]
+   },
+   "moves": 12,
+   "interval_ms": 60
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "drag",
+   "from": {
+    "px": [
+     1050,
+     405
+    ]
+   },
+   "to": {
+    "px": [
+     1150,
+     590
+    ]
+   },
+   "moves": 12,
+   "interval_ms": 60,
+   "mods": "ctrl"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "box-ctrl"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "drag",
+   "from": {
+    "px": [
+     1050,
+     405
+    ]
+   },
+   "to": {
+    "px": [
+     1300,
+     600
+    ]
+   },
+   "moves": 12,
+   "interval_ms": 60
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "click-after-box"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "done"
+  }
+ ]
+}
