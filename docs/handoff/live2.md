@@ -17,9 +17,10 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   one undo step. Transforms via c141/revtf.js (REST occurrences); c141/rev1.js presses a part's up face from them.
 - LESSON: separate hover steps rest ~5 s each (state capture): timing-sensitive walks go in ONE js step.
 - Sketch fillet (c144/c145): r 5 + RADIUS, corner kept; typed before Enter ignored; 2 corners -> first only.
-- Lead 12-14 areas DONE: (1) fillet/chamfer/Trim hover c146, (2) PS box select/Select other c147, (3) feature list
-  c148 (dblclick = edit, no rename by F2/click-pause), (4) Measure hover c149 (no hover preview). NEXT: ask the lead.
-- LESSON: dimension label placed BELOW line 1 at (20,-3) never created the dimension; (15,12) above works.
+- Lead areas 1-4 DONE (c146-c149). NEXT (lead; check coverage first): (1) viewport: wheel zoom/tick (to pointer?),
+  orbit deg/px, pan, view cube hover/click/arrows, Shift+arrows, dblclick/fit timing; (2) pick+hover: Revolve axis, Sweep
+  path chain, Plane types+preview, Mate connector inference pts; (3) Hole on face vs sketch pts, Hole Tab order;
+  (4) sketch constraint/dim right-click menus, constraint toolbar hover/enable with 1/2/3 selected. Findings direct.
 - Workflow: L2 gen = head of c38/genl2eu.py (to the first sc[) + seeds; L4 gen = exec first 51 lines of
   c100/gen100.py (+ H, HE, PART, B/BA, TOP, CS); menus {"do":"js","file":".../b60/js/menu2.js"} -> step['js']['items'];
   analysis ~/tmp/live/an2s.py / an4c.py, px ex21/px.py <n> a b; put cu/put.py (asserts every step ok); units
