@@ -6696,6 +6696,20 @@ fn area_allows_lives_short_reading_of_blend_faces() {
     assert!(!differences(&live, &[part(206.34e-6, Some(12.5e-6))]).is_empty(), "under live's band: not widened");
 }
 
+/// A Fill's plate face may be 1e-3 of its own area either way from live's (live's adaptive plate: DECISIONS 917fe68915,
+/// c2-surfaces-lofts-projected's Fill 5 at 1525.70 against 1525.86 mm²); the rest of the part stays exact, and a part
+/// without Fill faces too (body-draft-naming's Fillet 2 corner patch, 0.6 % off).
+#[test]
+fn area_allows_lives_plate_fit_of_fill_faces() {
+    let part = |area: f64, fill: Option<f64>| PartState { name: "Surface 6".into(), body_type: "sheet".into(), faces: 1, edges: 6, vertices: 6, area: Some(area * 1e-6), fill_area: fill.map(|a| a * 1e-6), ..Default::default() };
+    let live = [part(1525.856345, None)];
+    assert!(differences(&live, &[part(1525.70, Some(1525.70))]).is_empty());
+    assert!(differences(&live, &[part(1527.3, Some(1525.70))]).is_empty(), "above by under 1e-3");
+    assert!(!differences(&live, &[part(1525.70, None)]).is_empty(), "no Fill face: exact");
+    assert!(!differences(&live, &[part(1524.0, Some(1525.70))]).is_empty(), "past 1e-3 of the plate");
+    assert!(!differences(&live, &[part(1525.70, Some(100.0))]).is_empty(), "only the Fill faces' share");
+}
+
 /// Standard content of an assembly corpus whose Part Studio live didn't fetch is found by its part name.
 #[test]
 fn standard_content_is_found_by_its_part_name() {

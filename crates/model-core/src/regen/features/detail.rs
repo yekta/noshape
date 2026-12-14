@@ -284,6 +284,32 @@ fn overflows(shape: &Shape, edges: &[usize], r: f64) -> bool {
     })
 }
 
+/// Whether a round of `r` on a circular edge rests on a planar face inside the circle smaller than the round: its contact
+/// circle there would shrink past the centre (live ev1214-session-error-recovery: R15 on a 4 mm boss's top edge fails
+/// "Radius of fillet on face too large."; a straight edge's overflow onto the next faces builds, R15 / R50 on a 10 mm
+/// block edge).
+fn round_too_large_on_face(shape: &Shape, edges: &[usize], r: f64) -> bool {
+    let (Ok(ef), faces, all) = (shape.edge_faces(), shape.faces(), shape.edges()) else { return false };
+    edges.iter().any(|&e| {
+        let (Some(edge), Some(fs)) = (all.get(e), ef.get(e)) else { return false };
+        let Ok(k::EdgeInfo { curve: k::Curve::Circle { center, radius, .. }, start, .. }) = edge.edge_info() else { return false };
+        if r <= radius * (1.0 + 1e-9) {
+            return false;
+        }
+        // The face holds a point just inside the circle (the disc side) and the circle is all its boundary: a boss's
+        // top, not a plate whose outline rounds a corner with this arc (the round runs on along the outline there).
+        let inside = start + (center - start) * 1e-3;
+        let on_circle = |g: usize| {
+            matches!(all.get(g).map(|s| s.edge_info()), Some(Ok(k::EdgeInfo { curve: k::Curve::Circle { center: c, radius: q, .. }, .. }))
+                if c.distance(center) <= radius * 1e-6 && (q - radius).abs() <= radius * 1e-6)
+        };
+        fs.iter().any(|&f| {
+            faces.get(f as usize).is_some_and(|fc| matches!(fc.face_surface(), Ok(k::Surface::Plane(_))) && fc.contains_point(inside, radius * 1e-6).unwrap_or(false))
+                && ef.iter().enumerate().all(|(g, gf)| !gf.contains(&f) || on_circle(g))
+        })
+    })
+}
+
 /// A selected edge's setback on each of its two planar faces: (face, the
 /// direction into it across the edge, the setback).
 type Setbacks = [(u32, DVec3, f64); 2];
@@ -1006,6 +1032,10 @@ fn fillet_in(ev: &mut EvalCtx) -> FResult<()> {
         let unpropagated = |r: f64| super::blend_section::BlendSpec { section: super::blend_section::Section::Circular, r1: r, r2: r, width: None, partial: None, run_on: true, cliff: false, sides: None, overflow: false, reference: None, over_rounds: false };
         if stops && curved_edge_left_open(&body.shape, &chain, true) {
             return err("Adjoining edge not filleted.");
+        }
+        let biggest = special.as_ref().map_or(radius, |s| s.r1.max(s.r2));
+        if round_too_large_on_face(&body.shape, &chain, biggest) {
+            return err("Radius of fillet on face too large.");
         }
         if let Some(spec) = &special {
             let partial = spec.partial.map(|p| super::blend_section::Partial { from_edge: edges.first().copied(), ..p });

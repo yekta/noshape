@@ -1892,6 +1892,45 @@ fn a_fill_of_a_two_sketch_curve_is_the_cylinder_it_lies_on() {
     assert!((area - 5072.2167).abs() < 1e-3, "{area}");
 }
 
+/// A plate fill (live fill-algo-1210 C2: an arc on Front and two lines on Top) added where it meets no surface is a sheet
+/// of its own with live's INFO (BOOLEAN_UNION_NO_OP; live fill5-info-1207: c2-surfaces-lofts-projected's Fill 5).
+#[test]
+fn a_fill_added_where_it_meets_no_surface_is_info() {
+    let mut s = Studio::new();
+    let mut far = noshape_sketch::Sketch::new();
+    let square = rect(&mut far, 0.2, 0.0, 0.04, 0.03);
+    let sf = s.sketch(Reference::Plane(DatumPlane::Top), far);
+    let mut front = noshape_sketch::Sketch::new();
+    // Through (0, 0), (50, 30) and (100, 0) mm: centre (50, -26.667), R 56.667.
+    let (c, r) = (DVec2::new(0.05, -0.08 / 3.0), 0.17 / 3.0);
+    let arc = front.add_arc_angles(c, r, (0.08f64 / 3.0).atan2(0.05), (0.08f64 / 3.0).atan2(-0.05));
+    let sa = s.sketch(Reference::Plane(DatumPlane::Front), front);
+    let mut top = noshape_sketch::Sketch::new();
+    let pts: Vec<_> = [DVec2::new(0.1, 0.0), DVec2::new(0.0, 0.1), DVec2::ZERO].iter().map(|&q| top.add_point(q)).collect();
+    let lines = [top.add_line_between(pts[0], pts[1]).unwrap().0, top.add_line_between(pts[1], pts[2]).unwrap().0];
+    let st = s.sketch(Reference::Plane(DatumPlane::Top), top);
+    let fill = |s: &mut Studio, refs: Vec<Reference>, add: bool| {
+        s.add("fill", move |p| {
+            let mut row = ParamValues::default();
+            row.set("entities", ParamValue::Query(refs));
+            row.set("continuity", ParamValue::Enum("G0".into()));
+            p.set("edges", ParamValue::Array(vec![row]));
+            p.set("surfaceOperationType", ParamValue::Enum(if add { "ADD" } else { "NEW" }.into()));
+        })
+    };
+    fill(&mut s, square.iter().map(|&e| Reference::SketchEntity { sketch: sf, entity: e }).collect(), false);
+    let mut refs = vec![Reference::SketchEntity { sketch: sa, entity: arc.0 }];
+    refs.extend(lines.iter().map(|&e| Reference::SketchEntity { sketch: st, entity: e }));
+    let f = fill(&mut s, refs, true);
+    let r = s.ok();
+    let state = r.display.features.iter().find(|x| x.id == f).unwrap();
+    assert_eq!(state.status, FeatureStatus::Info, "{:?}", state.message);
+    let sheets: Vec<_> = r.context.bodies.iter().filter(|b| b.kind == BodyKind::Surface).collect();
+    assert_eq!(sheets.len(), 2, "a sheet of its own");
+    let plate = &sheets.iter().find(|b| b.shape.faces().iter().all(|f| !f.is_planar())).expect("the plate").shape;
+    assert!(matches!(plate.faces()[0].face_surface(), Ok(noshape_kernel::Surface::BSpline { .. })), "{:?}", plate.faces()[0].face_surface());
+}
+
 /// Boundary surface's Match tangent meets the row's Faces (live bs101-match-faces: a 40 × 30 × 10 block's top back
 /// and bottom front edges, the first Match tangent to the top face: ok, 1272.7712 mm²), not ignored with a warning
 /// (a flat ruled surface, 1264.9 mm²).

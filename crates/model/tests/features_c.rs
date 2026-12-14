@@ -7992,3 +7992,54 @@ fn conic_rounds_at_an_inside_corner_cut_each_other_by_the_walls() {
     let off = (v0 - volume(&r, 0)) * 1e9;
     assert!(near(off, 119.153152, 1e-3), "{off} mm³ off");
 }
+
+/// A round bigger than a circular edge's radius on the face inside it fails as live does, "Radius of fillet on face too
+/// large." (live2 917bbff2, error-recovery s67: a 40×30×10 block with an r4 boss 6 mm up, its top rim R15), R4 and R1
+/// build; the block's own 10 mm top front edge stays Ok at R15 and R50 (live accepts both, rolling past the front face).
+#[test]
+fn a_round_bigger_than_a_boss_rim_on_its_top_face_is_too_large() {
+    let mk = |boss: bool| {
+        let mut s = Studio::new();
+        let mut sk = noshape_sketch::Sketch::new();
+        polyline(&mut sk, &[(0.0, 0.0), (40.0, 0.0), (40.0, 30.0), (0.0, 30.0)], true);
+        let sid = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+        let region = s.region(sid);
+        s.add("extrude", move |p| {
+            p.set("entities", q(region));
+            p.set("depth", expr("10 mm"));
+        });
+        if boss {
+            let mut sk = noshape_sketch::Sketch::new();
+            sk.add_circle(DVec2::new(mm(30.0), mm(22.0)), mm(4.0));
+            let c = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+            let rc = s.region(c);
+            s.add("extrude", move |p| {
+                p.set("entities", q(rc));
+                p.set("depth", expr("16 mm"));
+                p.set("operationType", en("ADD"));
+                p.set("defaultScope", ParamValue::Bool(true));
+            });
+        }
+        s
+    };
+    let front = DVec3::new(mm(20.0), 0.0, mm(10.0));
+    let rim = DVec3::new(mm(34.0), mm(22.0), mm(16.0));
+    for (boss, at, r, fails) in [(false, front, 15.0, false), (false, front, 50.0, false), (true, rim, 15.0, true), (true, rim, 4.0, false), (true, rim, 1.0, false)] {
+        let mut s = mk(boss);
+        let res = s.ok();
+        let b = &res.context.bodies[0];
+        let v = noshape_kernel::make_vertex(at).unwrap();
+        let k = b.shape.edges().iter().position(|e| noshape_kernel::distance(&v, e).is_ok_and(|d| d.distance < 1e-7)).expect("edge");
+        let pick = Reference::Edge((*b.edges[k]).clone());
+        s.add("fillet", move |p| {
+            p.set("entities", q(pick));
+            p.set("radius", expr(&format!("{r} mm")));
+        });
+        let (st, msg) = s.last_status();
+        if fails {
+            assert_eq!((st, msg.as_str()), (FeatureStatus::Error, "Radius of fillet on face too large."), "boss {boss} R{r}");
+        } else {
+            assert_eq!(st, FeatureStatus::Ok, "boss {boss} R{r}: {msg:?}");
+        }
+    }
+}

@@ -426,7 +426,7 @@ pub fn fill(ev: &mut EvalCtx) -> FResult<()> {
         let face = k::make_face_from_wire(w, true).ok().or_else(|| k::make_face_from_wire(w, false).ok().filter(|f| analytic(f) && f.is_valid() && f.area().is_ok_and(|a| a > 0.0)));
         if let Some(face) = face {
             let names = new_face_names(ev, &face);
-            return surface_result(ev, NamedShape::new(face, names));
+            return fill_result(ev, NamedShape::new(face, names));
         }
     }
     if tangency_breaks_at_a_corner(&boundary)? && !ev.warnings.iter().any(|w| w == FILL_TANGENCY) {
@@ -456,7 +456,19 @@ pub fn fill(ev: &mut EvalCtx) -> FResult<()> {
         Err(_) => return Err(fail()),
     };
     let names = new_face_names(ev, &res.shape);
-    surface_result(ev, NamedShape::new(res.shape, names))
+    fill_result(ev, NamedShape::new(res.shape, names))
+}
+
+/// The fill's sheet, New or Add; an Add that joins no surface is a sheet of its own with live's INFO (BOOLEAN_UNION_NO_OP;
+/// live fill5-info-1207: c2-surfaces-lofts-projected's Fill 5, no message shown).
+fn fill_result(ev: &mut EvalCtx, tool: NamedShape) -> FResult<()> {
+    let before = ev.ctx.bodies.clone();
+    surface_result(ev, tool)?;
+    let kept = before.iter().all(|b| ev.ctx.bodies.iter().any(|a| std::sync::Arc::ptr_eq(a, b)));
+    if ev.is("surfaceOperationType", "ADD") && kept && ev.ctx.bodies.len() == before.len() + 1 && ev.infos.is_empty() {
+        ev.infos.push(crate::regen::eval::NO_GEOMETRY_CHANGE.into());
+    }
+    Ok(())
 }
 
 /// Whether a tangent or curvature edge meets a boundary edge leaving its face's tangent plane: the fill's tangent plane

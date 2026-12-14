@@ -8816,6 +8816,8 @@ pub struct PartState {
     /// Ours: the area of the part's faces on other surfaces (blends' procedural surfaces, B-splines), m², whose area
     /// live measures up to 0.22 % low (docs/PARITY-SUITES.md, "Area of procedural blend faces").
     pub freeform_area: Option<f64>,
+    /// Ours: the area of the part's faces a Fill made (m²), each held to [`LIVE_FILL_AREA_BAND`] of live's.
+    pub fill_area: Option<f64>,
     /// Ours: the largest edge tolerance (m) and the edges' total length (m) (`query_parts`).
     pub edge_tolerance: Option<f64>,
     pub edge_length: Option<f64>,
@@ -8848,6 +8850,12 @@ pub fn within_edge_tolerance(parts: &[PartState], tol: f64) -> Vec<PartState> {
 /// How low live measures the area of procedural (OTHER) blend faces: c2-extension-spring's Curvature rounds read
 /// 0.8113 / 2.4341 mm² in live where the exact arc length of live's own section (its G11 poles) gives 0.8131 / 2.4393.
 pub const LIVE_FREEFORM_AREA_SHORT: f64 = 0.0022;
+
+/// How far either way (relative) a Fill's plate face may be from live's in area, whatever its continuity: live fits
+/// a 3x3-degree plate refined adaptively, not invariant under scale (onshape-research live/core/fill-plate-scale-1210:
+/// the same boundary at twice the size bulges 1.987 times as far mid-plate), which no other fit reproduces (DECISIONS
+/// 917fe68915, c8ff6fa401). Its status, edge kinds and face counts stay exact.
+pub const LIVE_FILL_AREA_BAND: f64 = 1e-3;
 
 /// How far either way live's evArea of a sheet may be from its exact area (relative): see [`live_parts`].
 pub const LIVE_EVAREA_SHEET_BAND: f64 = 3e-4;
@@ -9055,6 +9063,7 @@ pub fn live_parts(line: &Value) -> Vec<PartState> {
             face_types: types(p, "faces", "surface"),
             edge_types: types(p, "edges", "curve"),
             freeform_area: None,
+            fill_area: None,
             edge_tolerance: None,
             edge_length: None,
             check: None,
@@ -9080,13 +9089,27 @@ pub fn our_parts(t: &mut Translator, composites: bool) -> Result<Vec<PartState>,
         out
     };
     let (faces, edges) = (types("faces", "surface"), types("edges", "curve"));
-    // The area of each part's faces on other surfaces.
-    let mut freeform: HashMap<String, f64> = HashMap::new();
+    // The Fills, by name.
+    let fills: Vec<String> = t
+        .call("feature_list", json!({}))
+        .ok()
+        .and_then(|l| l["features"].as_array().cloned())
+        .into_iter()
+        .flatten()
+        .filter(|f| f["type"] == "fill")
+        .filter_map(|f| f["name"].as_str().map(str::to_string))
+        .collect();
+    // The area of each part's faces on other surfaces, and of those a Fill made.
+    let (mut freeform, mut filled): (HashMap<String, f64>, HashMap<String, f64>) = Default::default();
     if let Ok(e) = t.call("query_entities", json!({ "kind": "faces", "limit": 100000 })) {
         let k = per_unit(&e["units"]);
         for x in e["faces"].as_array().into_iter().flatten() {
+            let (part, area) = (x["part"].as_str().unwrap_or("").to_string(), x["area"].as_f64().unwrap_or(0.0) * k * k);
+            if x["created_by"].as_str().is_some_and(|c| fills.iter().any(|f| f == c)) {
+                *filled.entry(part.clone()).or_default() += area;
+            }
             if geometry_kind(x["surface"].as_str().unwrap_or("")) == "other" {
-                *freeform.entry(x["part"].as_str().unwrap_or("").to_string()).or_default() += x["area"].as_f64().unwrap_or(0.0) * k * k;
+                *freeform.entry(part).or_default() += area;
             }
         }
     }
@@ -9103,6 +9126,7 @@ pub fn our_parts(t: &mut Translator, composites: bool) -> Result<Vec<PartState>,
             s.face_types = p["id"].as_str().map(|id| faces.get(id).cloned().unwrap_or_default());
             s.edge_types = p["id"].as_str().map(|id| edges.get(id).cloned().unwrap_or_default());
             s.freeform_area = p["id"].as_str().map(|id| freeform.get(id).copied().unwrap_or(0.0));
+            s.fill_area = p["id"].as_str().and_then(|id| filled.get(id).copied());
             vec![s]
         })
         .collect())
@@ -9143,6 +9167,7 @@ pub fn parts_from_query(r: &Value) -> Vec<PartState> {
             face_types: None,
             edge_types: None,
             freeform_area: None,
+            fill_area: None,
             edge_tolerance: p["edge_tolerance"].as_f64().map(|t| t * k),
             edge_length: p["edge_length"].as_f64().map(|l| l * k),
             check: p["check"].as_str().map(str::to_string),
@@ -9180,6 +9205,7 @@ pub fn parts_from_live_import(v: &Value, mesh: bool) -> Vec<PartState> {
             face_types: None,
             edge_types: None,
             freeform_area: None,
+            fill_area: None,
             edge_tolerance: None,
             edge_length: None,
             check: None,
@@ -9296,9 +9322,11 @@ pub fn differences(live: &[PartState], ours: &[PartState]) -> Vec<String> {
             out.push(format!("{who}: volume {:.6} mm³, live {:.6}", o.volume.unwrap_or(f64::NAN) * 1e9, v * 1e9));
         }
         // (Widened above by how low live measures our faces on other surfaces: PARITY-SUITES.md.)
+        // (And either way by live's plate fit of Fill faces: [`LIVE_FILL_AREA_BAND`].)
         let short = o.freeform_area.unwrap_or(0.0) * LIVE_FREEFORM_AREA_SHORT;
+        let plate = o.fill_area.unwrap_or(0.0) * LIVE_FILL_AREA_BAND;
         if let Some(a) = l.area
-            && !within(o.area, a, Some(l.area_band.unwrap_or([a, a])).map(|[lo, hi]| [lo, hi + short]))
+            && !within(o.area, a, Some(l.area_band.unwrap_or([a, a])).map(|[lo, hi]| [lo - plate, hi + short + plate]))
         {
             out.push(format!("{who}: area {:.6} mm², live {:.6}", o.area.unwrap_or(f64::NAN) * 1e6, a * 1e6));
         }
