@@ -1,0 +1,79 @@
+{
+ "name": "ev1214-measure-edge-hover-readout-then-face-hover",
+ "about": "block: click the front top edge (20,0,10): readout (DOM); hover the top face 1.2 s, then the far top edge (20,30,10) 1.2 s: readout changes while hovering? Escape. Live: clicking the front top edge at its middle (20,0,10) (hover JHV) reads 'Point: 20.000 / 0.000 / 10.000 mm' (the edge's midpoint); hovering the top face, then the far top edge (JHl), leaves the readout unchanged (no hover preview).",
+ "area": "psui",
+ "start": "block",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "edge"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c149/mpanel.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c149/mpanel.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     20,
+     30,
+     10
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "hovfar"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c149/mpanel.js"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  }
+ ]
+}

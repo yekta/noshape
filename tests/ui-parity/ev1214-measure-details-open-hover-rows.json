@@ -1,0 +1,94 @@
+{
+ "name": "ev1214-measure-details-open-hover-rows",
+ "about": "block: click the top face, then the front face; [ (measure details); DOM; hover each row (viewport hover, cursor, title); [ again; Escape. Live: two faces + [ opens the Measure dialog (title cursor grab): 'Select entities to measure' with Face of Extrude 1 x2 (each x cursor pointer), Measure type Show all, items Perp planes angle 90.000 deg, Area 1600.000 mm2, Max dist...; hovering its rows lights nothing in the viewport; [ again closes it back to the one-row readout.",
+ "area": "psui",
+ "start": "block",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     0,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "["
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "details"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c149/mpanel.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c149/mhover.js"
+  },
+  {
+   "do": "shot",
+   "name": "rows"
+  },
+  {
+   "do": "key",
+   "key": "["
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "closed"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c149/mpanel.js"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  }
+ ]
+}

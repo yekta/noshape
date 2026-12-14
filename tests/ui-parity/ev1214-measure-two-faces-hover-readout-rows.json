@@ -1,0 +1,76 @@
+{
+ "name": "ev1214-measure-two-faces-hover-readout-rows",
+ "about": "block 40x30x10: click the top face (20,15,10), then the front face (20,0,5): measure readout (DOM); hover each readout row 0.9 s (viewport hover, cursor, title per row); Escape. Live: top face (JHK) then front face (JHC): the readout shows one row 'Perp planes angle: 90.000 deg'; hovering its name/value/units lights nothing in the viewport (hover []), cursor auto on name/units, text on the value, no title; one Escape leaves the readout (selection kept).",
+ "area": "psui",
+ "start": "block",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     0,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "two"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c149/mpanel.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c149/mhover.js"
+  },
+  {
+   "do": "shot",
+   "name": "rows"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "escaped"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c149/mpanel.js"
+  }
+ ]
+}

@@ -1,0 +1,102 @@
+{
+ "name": "ev1214-measure-vertex-hover-other-vertex",
+ "about": "block: click the vertex (40,0,10); hover the vertex (0,0,10) 1.2 s: readout preview? (DOM); click it: readout; hover the edge (20,0,10): readout?; Escape. Live: the vertex (40,0,10) (JHM) reads 'Point: 40.000 / 0.000 / 10.000 mm'; hovering (0,0,10) (JHE) does not preview; clicking it gives 'Min dist: 40.000 mm'; hovering the front top edge (JHV) keeps that readout.",
+ "area": "psui",
+ "start": "block",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "vertex": [
+     40,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c149/mpanel.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "vertex": [
+     0,
+     0,
+     10
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "hov2"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c149/mpanel.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "vertex": [
+     0,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "two"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c149/mpanel.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "hovedge"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c149/mpanel.js"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  }
+ ]
+}

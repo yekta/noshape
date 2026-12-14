@@ -1,0 +1,90 @@
+{
+ "name": "ev1214-measure-two-faces-hover-third-face",
+ "about": "block: click the top face, then the bottom face (20,15,0)? (hidden: use the front face (20,0,5)); hover the right face (40,15,5) 1.2 s: does the readout preview the third? (DOM before/during); move away; Escape. Live: with top + front faces measured, hovering the right face (JHO) does not preview anything: the readout stays 'Perp planes angle: 90.000 deg' while hovering and after moving away.",
+ "area": "psui",
+ "start": "block",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     0,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c149/mpanel.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     40,
+     15,
+     5
+    ]
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "hov3"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c149/mpanel.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "away"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c149/mpanel.js"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  }
+ ]
+}
