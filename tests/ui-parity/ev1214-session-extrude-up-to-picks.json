@@ -1,0 +1,242 @@
+{
+ "name": "ev1214-session-extrude-up-to-picks",
+ "start": "overlap",
+ "about": "overlap (Part 1 block 0..40 x 0..30 x 0..10, Part 2 20 x 10 x 15 at x 30..50 y 10..20): Extrude Part 1's top face at (10,8,10); End type Up to face, hover + click Part 2's top face (40,15,15); Up to vertex, hover + click the vertex (50,10,15) without touching the field first; then click the Up to vertex or mate connector field and the vertex (50,20,15); Cancel. Follows c187's extrude take, whose Top-plane click (planes hidden) and vertex click (faces field still active) picked nothing. (Up to part dropped: c189 hung there until the 1500 s timeout.) Live: Extrude 3 on Part 1's top face (Depth 25 mm). End type Up to face: the Up to face field opens empty, ACTIVE and red, the feature row error, selection cleared; hovering Part 2's top face and clicking it fills 'Face of Extrude 2', field ok, row ok. Switching to Up to vertex clears the end field: 'Up to vertex or mate connector' opens empty, active, red, row error; a vertex click (50,10,15) fills 'Vertex of Extrude 2' at once (no need to click the field first), row ok. Clicking the field and then another vertex (50,20,15) keeps one item ('Vertex of Extrude 2'): a single-pick field. So c187's extrude take (Up to vertex left the Faces field active and the vertex went in as a face) came from its order: Up to face left EMPTY, then Opposite direction, then Up to vertex. Up to part was dropped (c189 hung at that dropdown until the 1500 s timeout). Cancel closes.",
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Extrude"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     10,
+     8,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Blind",
+    "pick": "Up to face"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "upto-face"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     40,
+     15,
+     15
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "upto-face-hover"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     40,
+     15,
+     15
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "upto-face-picked"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Up to face",
+    "pick": "Up to vertex"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "upto-vertex"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "vertex": [
+     50,
+     10,
+     15
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "vertex": [
+     50,
+     10,
+     15
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "upto-vertex-picked"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Up to vertex or mate connector"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "upto-vertex-field"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "vertex": [
+     50,
+     20,
+     15
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "vertex": [
+     50,
+     20,
+     15
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "upto-vertex-field-picked"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "done"
+  }
+ ]
+}
