@@ -5,6 +5,15 @@ Markers go to rt/run.log; wait on them with until-loops. Background chains die a
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
 ## NOW (19:4x UTC 12-14) lists/gens in /root/live2-scratch/l24 (c141 = c141-c143 gens/js/live*.json)
+- PENDING 20:4x (compaction): (bb)(cc)(dd) takes done in rt/out, NOT landed: ev1214-session-variables, -variables-unknown (c202),
+  -copy-paste, -bracket-variables (c201), -phone-stand (l24-c203b-l4, analyse), probes ev1214-probe-enclosure-chip-names + -ue470-chip-name
+  (c203; chips sent to core). Write Live texts (c201/live_a.py, new), put, land one batch, report to lead. Facts: Tab on unknown '#nosuch'
+  takes the list's only entry New variable… -> 'Create variable' dialog (Name prefilled, Value = previous expression), OK inserts it above
+  the feature; '#nosuch + 1 mm' + Tab = field red, title error, OK disabled; Depth shows the value, focus shows the expression; #t = 0.25 in
+  row reads 6.35 mm; feature Ctrl+C/V pastes nothing, row menu has no Copy; Ctrl+A in sketch keeps 1 line; pasted line centres on the pointer;
+  bracket: dims keep #leg/#t, #width 80 / #t 8 update all rows ok (circle dims missed: 'A constraint must involve something from the sketch.').
+  NEXT lead follow-up (before (cc)): ue470 s151 in BOTTOM ortho (camera 0,0,1): replay the corner pick (edge geometry + chip); iso pick of
+  the front-left vertical edge (-30,-20,7.5); send to psui + core (roster ids). (4) in iso hit a FACE (far side).
 - DONE 19:4x (queue empty, lead told): lead (x)(y)(z)(aa) landed 735ef8b523 (7) + queued 304f5317 (4 incl. psui probe missing-sketch-chips:
   'Missing Face' when one region was picked, 'Missing Faces' when the sketch row was picked). c197-c200 gens + live_a.py; c197/fv.py per-step values,
   c197/pd.py shot diff clusters, c197/msg.py message/parts; js c194/js/ddl.js reads an open dropdown's options. Recorder 12-14.5: Mass properties
@@ -12,15 +21,10 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   Delete face modes are Heal/Cap/Leave open. Flip with equal chamfer values shows no change: use unequal values.
 - DONE 18:3x: (v)(w)(x) 1575788a (11 seeds, c194-c196). DONE 17:5x: (s)(t)(u) 3cc0a9cd, (t2) 7ecbff3c; psui re-records ef92a386.
 - DONE 12-14 15:4x: (p)(q)(r) 8abd6fb0. DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
-- DONE 12-14 14:3x: (m) c179 hover matrix (c176 lost its selection: shift-click on a dim drops geometry selection; q toggle ends
-  with the tool), (n) c177 nav timing (wheel = page.mouse.wheel(0, dy)), (o) c175 Boolean failures, c180 submenu retake: queued
-  1af38a2f; psui c178 box drags + submenu probes landed cd32d505 (DROPPED main's 2 mm Fillet pin: put.py now refuses when main's
-  seed differs from rt/sc; PUT_OVERWRITE=1 to force). Recorder 2026-12-14.1: list.submenu (psui key/shape, DECISIONS e67545864e).
-  Lead told; asked for the next list. Chains: wait on count > base, where base = count BEFORE the predecessor (c180 hung on >).
-- DONE c166-c174 917bbff2: timing sampler c166/js/*.js + ~/tmp/live/tl.py; camera ease ~0.6-0.7 s; Slot needs a line; split
-  buttons take the last tool name; Sketch Offset = pick + Enter (5 mm); block-edge fillet R15/R50 accepted in live (c173).
-- DONE c160-c165 9a589f3e: constraints MOVE geometry; offset plane field "Offset distance"; view_cube pts need Shift+7; Escape
-  never clears a selection; 2nd Construction click turns it off. c153 sessions (gen.py, DIM helper) + c155/c156/c157 landed. Flange facts: Fillet above Circular pattern -> pattern error; each rollback-bar move = own undo step; undo disabled in sketch edit.
+- DONE 12-14 14:3x 1af38a2f (c175-c180) + psui cd32d505; c166-c174 917bbff2; c160-c165 9a589f3e. put.py refuses when main's seed differs
+  (PUT_OVERWRITE=1). Chains: wait on count > base (base = count BEFORE the predecessor). Recorder 12-14.1 list.submenu (DECISIONS e67545864e).
+  Facts: shift-click on a dim drops geometry selection; wheel = page.mouse.wheel(0,dy); camera ease ~0.6-0.7 s; Sketch Offset = pick + Enter;
+  constraints MOVE geometry; view_cube pts need Shift+7; Escape never clears a selection; c153 sessions gen.py = DIM helper.
 - Parity captures: bin/featexp.mjs <lane> <did> <wid> <eid> <feature> <part> <outPrefix> <sketch>... (rollback after a feature, STEP + mass props + sketches, restores). core IS in roster.md: message it directly.
 - 12-14 facts: Trim circle/arc/line-in-circle (centre point = boundary; outside end leaves a POINT; lone circle deleted);
   ellipse far part trims to the near arc (+2 COINCIDENT); near ellipse part, spline right part: hover dead -> dropped.
@@ -30,11 +34,7 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   gap (both on Part 1 -> error, Enter keeps the error row). Revolute w/o flip only translates (Part 2 buried, drag moves
   nothing); flipped (c141/flip.js) Part 2 stands on Part 1 and a 240 px drag rotates it -14.25 deg about the mate axis,
   one undo step. Transforms via c141/revtf.js (REST occurrences); c141/rev1.js presses a part's up face from them.
-- Sketch fillet (c144/c145): r 5 + RADIUS, corner kept; typed before Enter ignored; 2 corners -> first only.
-- Lead lists DONE: c150 (constraint toolbar 1-3 sel, rclick menus, Revolve axis/Sweep path/Plane/Hole), c151 (view anim+wheel, zoom limits),
-  c152 (field step keys, Ctrl+Z edge cases, keys w/wo selection). Glyph rclick dropped (no glyph hover found). state.camera has mmPerPixel.
-  NOW (lead): 4 sessions (a) L-bracket (b) enclosure (c) turned part (d) flange edit history; c153/gen.py. Findings direct; short reports.
-  Lane 4 401 -> bash /root/live2-scratch/bin/relogin2.sh 4.
+- Lead lists DONE c150-c153 (rclick menus, view anim, field keys, 4 sessions). state.camera has mmPerPixel. Lane 4 401 -> bash /root/live2-scratch/bin/relogin2.sh 4.
 - Workflow: L2 gen = head of c38/genl2eu.py (to the first sc[) + seeds; L4 gen = exec first 51 lines of
   c100/gen100.py (+ H, HE, PART, B/BA, TOP, CS); menus {"do":"js","file":".../b60/js/menu2.js"} -> step['js']['items'];
   analysis ~/tmp/live/an2s.py / an4c.py, px ex21/px.py <n> a b; put cu/put.py (asserts every step ok); units
