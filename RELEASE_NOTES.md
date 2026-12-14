@@ -1,5 +1,4 @@
 ## Part Studios
-- Shell no longer fails on parts it built in v0.4.98 ("Could not shell part with selections"), and Shells on ring-like parts regenerate several times faster.
 - Fill pattern places the same instances as before again (no "non-manifold geometry" failure on dense patterns).
 - A chamfer too wide for its faces gives up faster (one test document 5.2 s → 1.85 s).
 - Boundary surfaces with held sides lean along their sides as in Onshape, and say so (Info) where the sides' supports disagree at a corner.
