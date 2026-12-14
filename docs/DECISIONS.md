@@ -335,3 +335,8 @@ each: date, ruling, reason. Newest at the bottom of its section. A ruling here w
 - 12-14 (lead) core-gate-pipe edd43ca1de CHECK -> PASS: knurls not run (dd162da3d6) plus 2 outcome changes, both closer to
   live with no first-difference feature change (workshop-bridging Boundary surface 1 area 17467.21 -> 17551.67, live 17559.14;
   intro-fill Fill 1 82305.006 -> 82305.142, live 82343.63). Outcome changes toward live count as PASS (live over OCCT).
+- 12-14 (lead) Escape and the Part Studio selection (live2 ev1214-probe-escape-viewport-face-edge, controls in the same take:
+  Escape ends Line and cancels Extrude, so the key reaches live): Escape x1/x2 with no tool or dialog open does NOT clear a
+  viewport or sketch selection; a click on empty space does; Escape on an Extrude dialog cancels it and drops the selection it
+  opened with. Ported: a deliberate design (Escape leaves tools without losing the selection), unlike a5abc11725 where live's
+  key did nothing at all.
