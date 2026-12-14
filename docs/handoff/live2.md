@@ -5,7 +5,7 @@ Markers go to rt/run.log; wait on them with until-loops. Background chains die a
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
 ## NOW (17:5x UTC 12-14) lists/gens in /root/live2-scratch/l24 (c141 = c141-c143 gens/js/live*.json)
-- DONE 17:5x: lead (s)(t)(u) queued 3cc0a9cd (c187+c189: dimension angle-radius / distance-edit split after a 1500 s timeout,
+- DONE 17:5x (next: lead (v) Revolve/Sweep/Loft, (w) Pattern/Mirror, (x) Measure/Mass, c194+): lead (s)(t)(u) queued 3cc0a9cd (c187+c189: dimension angle-radius / distance-edit split after a 1500 s timeout,
   extrude-manipulators, feature-list-parts), (t2) up-to-picks 7ecbff3c (Extrude = sticky L4); psui re-records ef92a386 (c188-c192,
   notes c188/notes.json, overwrote psui ours of 59a4afbb43; psui told). Recorder 12-14.4: quick skips settle/autoshot/key pointer read;
   sketch_point resolve ~4 s per step: timed walks use px. Lead told; queue empty, asked for the next list.
@@ -20,8 +20,7 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
 - DONE c166-c174 917bbff2: timing sampler c166/js/*.js + ~/tmp/live/tl.py; camera ease ~0.6-0.7 s; Slot needs a line; split
   buttons take the last tool name; Sketch Offset = pick + Enter (5 mm); block-edge fillet R15/R50 accepted in live (c173).
 - DONE c160-c165 9a589f3e: constraints MOVE geometry; offset plane field "Offset distance"; view_cube pts need Shift+7; Escape
-  never clears a selection; 2nd Construction click turns it off. c153 sessions (gen.py, DIM helper) + c155/c156/c157 landed.
-  Flange facts: Fillet above Circular pattern -> pattern error; each rollback-bar move = own undo step; undo disabled in sketch edit.
+  never clears a selection; 2nd Construction click turns it off. c153 sessions (gen.py, DIM helper) + c155/c156/c157 landed. Flange facts: Fillet above Circular pattern -> pattern error; each rollback-bar move = own undo step; undo disabled in sketch edit.
 - Parity captures: bin/featexp.mjs <lane> <did> <wid> <eid> <feature> <part> <outPrefix> <sketch>... (rollback after a feature, STEP + mass props + sketches, restores). core IS in roster.md: message it directly.
 - 12-14 facts: Trim circle/arc/line-in-circle (centre point = boundary; outside end leaves a POINT; lone circle deleted);
   ellipse far part trims to the near arc (+2 COINCIDENT); near ellipse part, spline right part: hover dead -> dropped.
