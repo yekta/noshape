@@ -10181,204 +10181,248 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     return no("the wall is invalid");
   }
   lap("check");
-  {
-    // Only where an offset takes part: the part's own shapes can touch within their tolerances (Shell 4's two
-    // vertices 0.1 mm apart, one 0.1 mm loose), and checking them took Shell 4 0.5 s.
-    ShapeIMap in;
-    TopExp::MapShapes(so, in);
-    // (A kept face's long edges (past 20 walls) against its own offset, measured: farther apart than a tenth of the
-    // wall, no crossing. A short edge's intersection is quicker than its distance.)
-    quad::EdgeFace own_offset;
-    for (TopExp_Explorer xf(wall, TopAbs_FACE); xf.More(); xf.Next())
-      if (const Source* src = sources.Seek(xf.Current()); src != nullptr && !src->face.IsNull())
-        for (TopExp_Explorer xe(src->face, TopAbs_EDGE); xe.More(); xe.Next())
-        {
-          const TopoDS_Edge& E = TopoDS::Edge(xe.Current());
-          if (BRep_Tool::Degenerated(E))
-            continue;
-          BRepAdaptor_Curve c(E);
-          if (GCPnts_AbscissaPoint::Length(c) > 20 * thickness)
-            own_offset.insert({E.TShape().get(), xf.Current().TShape().get()});
-        }
-    quad::NewPairsCheckerSI checker(in, 0.1 * thickness, own_offset);
-    // (The wall's shells, not its solid: no solid takes part up to edges against faces, and boxing one classified
-    // a point in it, a fifth of the check's setup.)
-    NCollection_List<TopoDS_Shape> args;
-    BRep_Builder                   bb;
-    TopoDS_Compound                shells;
-    bb.MakeCompound(shells);
-    for (TopExp_Explorer xs(wall, TopAbs_SHELL); xs.More(); xs.Next())
-      bb.Add(shells, xs.Current());
-    args.Append(shells);
-    checker.SetArguments(args);
-    checker.SetNonDestructive(true);
-    checker.SetRunParallel(true);
-    // (Up to edges against faces: an offset crossing another shows as the one's edge through the other; the faces'
-    // own intersections, B-spline offsets', were most of the check: c2-rings-loft's 0.7 s.)
-    checker.SetLevelOfCheck(4);
-    checker.Perform();
-    const BOPDS_DS& ds       = *checker.PDS();
-    bool            crossing = false;
-    for (NCollection_Map<BOPDS_Pair>::Iterator it(ds.Interferences()); it.More(); it.Next())
+  // The offsets' crossings checked beside the wall's volume, its thin check and its runs' edges joined, which only read
+  // the wall (the check was 35-49 of c2-impeller-loft's Shell Gehaeuse's ~120 ms, the others ~25); their verdicts then
+  // in that order, the joined wall taken past them.
+  bool               crossing = false, thin = false;
+  double             vw = 0, vs = 0;
+  TopoDS_Shape       joined_wall;
+  HHist              hu;
+  SourceMap          moved;
+  int                reached = 0; // the steps beside the check begun: 1 volumes, 2 thin check, 3 runs
+  std::exception_ptr failed[2];
+  OSD_Parallel::For(0, 2, [&](int part) {
+    try
     {
-      int n1, n2;
-      it.Value().Indices(n1, n2);
-      if (ds.IsNewShape(n1) || ds.IsNewShape(n2) || (in.Contains(ds.Shape(n1)) && in.Contains(ds.Shape(n2))))
-        continue;
-      crossing = true;
-      if (dbg)
-        for (const int n : {n1, n2})
+      if (part == 0)
+      {
         {
-          Bnd_Box bb;
-          BRepBndLib::Add(ds.Shape(n), bb);
-          const gp_Pnt c = bb.IsVoid() ? gp_Pnt() : gp_Pnt((bb.CornerMin().XYZ() + bb.CornerMax().XYZ()) / 2);
-          std::fprintf(stderr, "quadrics: interference [type %d at %.3f %.3f %.3f]\n", (int)ds.Shape(n).ShapeType(), c.X() * 1e3, c.Y() * 1e3, c.Z() * 1e3);
+          // Only where an offset takes part: the part's own shapes can touch within their tolerances (Shell 4's two
+          // vertices 0.1 mm apart, one 0.1 mm loose), and checking them took Shell 4 0.5 s.
+          ShapeIMap in;
+          TopExp::MapShapes(so, in);
+          // (A kept face's long edges (past 20 walls) against its own offset, measured: farther apart than a tenth of the
+          // wall, no crossing. A short edge's intersection is quicker than its distance.)
+          quad::EdgeFace own_offset;
+          for (TopExp_Explorer xf(wall, TopAbs_FACE); xf.More(); xf.Next())
+            if (const Source* src = sources.Seek(xf.Current()); src != nullptr && !src->face.IsNull())
+              for (TopExp_Explorer xe(src->face, TopAbs_EDGE); xe.More(); xe.Next())
+              {
+                const TopoDS_Edge& E = TopoDS::Edge(xe.Current());
+                if (BRep_Tool::Degenerated(E))
+                  continue;
+                BRepAdaptor_Curve c(E);
+                if (GCPnts_AbscissaPoint::Length(c) > 20 * thickness)
+                  own_offset.insert({E.TShape().get(), xf.Current().TShape().get()});
+              }
+          quad::NewPairsCheckerSI checker(in, 0.1 * thickness, own_offset);
+          // (The wall's shells, not its solid: no solid takes part up to edges against faces, and boxing one classified
+          // a point in it, a fifth of the check's setup.)
+          NCollection_List<TopoDS_Shape> args;
+          BRep_Builder                   bb;
+          TopoDS_Compound                shells;
+          bb.MakeCompound(shells);
+          for (TopExp_Explorer xs(wall, TopAbs_SHELL); xs.More(); xs.Next())
+            bb.Add(shells, xs.Current());
+          args.Append(shells);
+          checker.SetArguments(args);
+          checker.SetNonDestructive(true);
+          checker.SetRunParallel(true);
+          // (Up to edges against faces: an offset crossing another shows as the one's edge through the other; the faces'
+          // own intersections, B-spline offsets', were most of the check: c2-rings-loft's 0.7 s.)
+          checker.SetLevelOfCheck(4);
+          checker.Perform();
+          const BOPDS_DS& ds       = *checker.PDS();
+          for (NCollection_Map<BOPDS_Pair>::Iterator it(ds.Interferences()); it.More(); it.Next())
+          {
+            int n1, n2;
+            it.Value().Indices(n1, n2);
+            if (ds.IsNewShape(n1) || ds.IsNewShape(n2) || (in.Contains(ds.Shape(n1)) && in.Contains(ds.Shape(n2))))
+              continue;
+            crossing = true;
+            if (dbg)
+              for (const int n : {n1, n2})
+              {
+                Bnd_Box bb;
+                BRepBndLib::Add(ds.Shape(n), bb);
+                const gp_Pnt c = bb.IsVoid() ? gp_Pnt() : gp_Pnt((bb.CornerMin().XYZ() + bb.CornerMax().XYZ()) / 2);
+                std::fprintf(stderr, "quadrics: interference [type %d at %.3f %.3f %.3f]\n", (int)ds.Shape(n).ShapeType(), c.X() * 1e3, c.Y() * 1e3, c.Z() * 1e3);
+              }
+          }
         }
+        return;
+      }
+      reached = 1;
+      vw = rough_volume_by_faces(wall);
+      vs = rough_volume_by_faces(so);
+      if (!(vw > 0) || !(outward || vw <= vs * (1 + 1e-3)))
+        return;
+      reached = 2;
+      // A repaired wall no thinner than it should be: a point half a wall in from each kept face, where it is in the part,
+      // is in the wall (core's review: a piece the repair dropped wrongly leaves a valid wall too small).
+      if (!h2.IsNull())
+      {
+        BRepClass3d_SolidClassifier in_part(so), in_wall(wall);
+        for (int i = 1; i <= nf; ++i)
+        {
+          if (!kept[(size_t)i])
+            continue;
+          const TopoDS_Face& f = TopoDS::Face(faces(i));
+          gp_Pnt             q;
+          gp_Pnt2d           uv;
+          if (BOPTools_AlgoTools3D::PointInFace(f, q, uv, new IntTools_Context()) != 0)
+            continue;
+          const gp_XYZ p = q.XYZ() - normal_at(f, q).XYZ() * (0.5 * thickness);
+          in_part.Perform(gp_Pnt(p), 1e3 * tol);
+          if (in_part.State() != TopAbs_IN)
+            continue;
+          in_wall.Perform(gp_Pnt(p), 1e3 * tol);
+          if (in_wall.State() == TopAbs_OUT)
+          {
+            if (dbg)
+              std::fprintf(stderr, "quadrics: half a wall in from face %d, at %.4f %.4f %.4f, not in the wall\n", i, p.X() * 1e3, p.Y() * 1e3, p.Z() * 1e3);
+            thin = true;
+            break;
+          }
+        }
+      }
+      if (thin)
+        return;
+      reached = 3;
+      // (One edge for each run of offset edges between the same two faces, as live (the impeller loft's offset circle
+      // and D: live's JKN and JKB): the run's curves joined end to end, its curves on the two faces projected again.)
+      if (!run_corners.empty())
+      {
+        ShapeAncMap vedges, efaces;
+        TopExp::MapShapesAndUniqueAncestors(wall, TopAbs_VERTEX, TopAbs_EDGE, vedges);
+        TopExp::MapShapesAndUniqueAncestors(wall, TopAbs_EDGE, TopAbs_FACE, efaces);
+        ShapeIMap inner;
+        for (const int i : run_corners)
+          if (vedges.Contains(vx[(size_t)i]) && vedges.FindFromKey(vx[(size_t)i]).Extent() == 2)
+            inner.Add(vx[(size_t)i]);
+        const occ::handle<BRepTools_ReShape> rs = new BRepTools_ReShape();
+        ShapeIMap                            done;
+        bool                                 joined = false;
+        for (int k = 1; k <= vedges.Extent(); ++k)
+        {
+          // From each end of a run (a vertex not within one, an edge to a corner within one) to its other end.
+          const TopoDS_Vertex& v0 = TopoDS::Vertex(vedges.FindKey(k));
+          if (inner.Contains(v0))
+            continue;
+          for (ShapeList::Iterator it(vedges(k)); it.More(); it.Next())
+          {
+            TopoDS_Edge e = TopoDS::Edge(it.Value());
+            if (done.Contains(e) || (!inner.Contains(TopExp::FirstVertex(e)) && !inner.Contains(TopExp::LastVertex(e))))
+              continue;
+            std::vector<TopoDS_Edge> run;
+            std::vector<bool>        fwd;
+            TopoDS_Vertex            at = v0;
+            while (true)
+            {
+              run.push_back(e);
+              fwd.push_back(TopExp::FirstVertex(e).IsSame(at));
+              done.Add(e);
+              at = fwd.back() ? TopExp::LastVertex(e) : TopExp::FirstVertex(e);
+              if (!inner.Contains(at))
+                break;
+              const ShapeList& two = vedges.FindFromKey(at);
+              e                    = TopoDS::Edge(two.First().IsSame(e) ? two.Last() : two.First());
+              if (done.Contains(e))
+                break;
+            }
+            const ShapeList& fs = efaces.FindFromKey(run[0]);
+            bool             ok = run.size() >= 2 && fs.Extent() == 2 && !at.IsSame(v0);
+            for (size_t j = 1; j < run.size() && ok; ++j)
+            {
+              const ShapeList& fj = efaces.FindFromKey(run[j]);
+              ok = fj.Extent() == 2 && ((fj.First().IsSame(fs.First()) && fj.Last().IsSame(fs.Last())) || (fj.First().IsSame(fs.Last()) && fj.Last().IsSame(fs.First())));
+            }
+            if (!ok)
+              continue;
+            GeomConvert_CompCurveToBSplineCurve cat;
+            double                              etol = 0;
+            for (size_t j = 0; j < run.size() && ok; ++j)
+            {
+              double                        f0, f1;
+              const occ::handle<Geom_Curve> c = BRep_Tool::Curve(run[j], f0, f1);
+              if (c.IsNull())
+              {
+                ok = false;
+                break;
+              }
+              occ::handle<Geom_BSplineCurve> b = GeomConvert::CurveToBSplineCurve(new Geom_TrimmedCurve(c, f0, f1));
+              if (!fwd[j])
+                b->Reverse();
+              ok   = j == 0 ? cat.Add(b, 1e3 * tol) : cat.Add(b, 1e3 * tol, true);
+              etol = std::max(etol, BRep_Tool::Tolerance(run[j]));
+            }
+            if (!ok)
+              continue;
+            const occ::handle<Geom_BSplineCurve> jc = cat.BSplineCurve();
+            BRepBuilderAPI_MakeEdge              mk(jc, v0, at, jc->FirstParameter(), jc->LastParameter());
+            if (!mk.IsDone())
+              continue;
+            const TopoDS_Edge ne = mk.Edge();
+            BRep_Builder().UpdateEdge(ne, etol);
+            for (ShapeList::Iterator ft(fs); ft.More() && ok; ft.Next())
+              ok = quad::add_pcurve(ne, TopoDS::Face(ft.Value()), run[0], TopoDS::Face(ft.Value()), false, 1e3 * tol);
+            if (!ok)
+              continue;
+            BRep_Builder().SameParameter(ne, false);
+            BRepLib::SameParameter(ne, 1e3 * tol);
+            rs->Replace(run[0].Oriented(TopAbs_FORWARD), fwd[0] ? ne : TopoDS::Edge(ne.Reversed()));
+            for (size_t j = 1; j < run.size(); ++j)
+              rs->Remove(run[j]);
+            joined = true;
+          }
+        }
+        if (joined)
+        {
+          const TopoDS_Shape w2 = rs->Apply(wall);
+          if (BRepCheck_Analyzer(w2).IsValid())
+          {
+            hu = rs->History();
+            for (SourceMap::Iterator it(sources); it.More(); it.Next())
+              for (const TopoDS_Shape& m : images_of(hu, it.Key()))
+                moved.Bind(m, it.Value());
+            joined_wall = w2;
+          }
+          else if (dbg)
+            std::fprintf(stderr, "quadrics: a run's offset edges joined made the wall invalid\n");
+        }
+      }
     }
-    if (crossing)
-      return no("the offsets cross each other or the part");
-  }
+    catch (...)
+    {
+      failed[part] = std::current_exception();
+    }
+  });
+  if (failed[0])
+    std::rethrow_exception(failed[0]);
+  if (crossing)
+    return no("the offsets cross each other or the part");
   lap("self-interference");
-  const double vw = rough_volume_by_faces(wall), vs = rough_volume_by_faces(so);
+  if (failed[1] && reached == 1)
+    std::rethrow_exception(failed[1]);
   lap("volumes");
   if (dbg)
     std::fprintf(stderr, "quadrics: wall volume %.17g solid %.17g\n", vw, vs);
   if (!(vw > 0) || !(outward || vw <= vs * (1 + 1e-3)))
     return no("the wall's volume is off");
-  // A repaired wall no thinner than it should be: a point half a wall in from each kept face, where it is in the part,
-  // is in the wall (core's review: a piece the repair dropped wrongly leaves a valid wall too small).
-  if (!h2.IsNull())
-  {
-    BRepClass3d_SolidClassifier in_part(so), in_wall(wall);
-    for (int i = 1; i <= nf; ++i)
-    {
-      if (!kept[(size_t)i])
-        continue;
-      const TopoDS_Face& f = TopoDS::Face(faces(i));
-      gp_Pnt             q;
-      gp_Pnt2d           uv;
-      if (BOPTools_AlgoTools3D::PointInFace(f, q, uv, new IntTools_Context()) != 0)
-        continue;
-      const gp_XYZ p = q.XYZ() - normal_at(f, q).XYZ() * (0.5 * thickness);
-      in_part.Perform(gp_Pnt(p), 1e3 * tol);
-      if (in_part.State() != TopAbs_IN)
-        continue;
-      in_wall.Perform(gp_Pnt(p), 1e3 * tol);
-      if (in_wall.State() == TopAbs_OUT)
-      {
-        if (dbg)
-          std::fprintf(stderr, "quadrics: half a wall in from face %d, at %.4f %.4f %.4f, not in the wall\n", i, p.X() * 1e3, p.Y() * 1e3, p.Z() * 1e3);
-        return no("a repaired wall thinner than the wall");
-      }
-    }
-  }
+  if (failed[1] && reached == 2)
+    std::rethrow_exception(failed[1]);
+  if (thin)
+    return no("a repaired wall thinner than the wall");
   lap("thin check");
-  // (One edge for each run of offset edges between the same two faces, as live (the impeller loft's offset circle
-  // and D: live's JKN and JKB): the run's curves joined end to end, its curves on the two faces projected again.)
-  HHist hu;
-  if (!run_corners.empty())
+  if (failed[1])
+    std::rethrow_exception(failed[1]);
+  if (!joined_wall.IsNull())
   {
-    ShapeAncMap vedges, efaces;
-    TopExp::MapShapesAndUniqueAncestors(wall, TopAbs_VERTEX, TopAbs_EDGE, vedges);
-    TopExp::MapShapesAndUniqueAncestors(wall, TopAbs_EDGE, TopAbs_FACE, efaces);
-    ShapeIMap inner;
-    for (const int i : run_corners)
-      if (vedges.Contains(vx[(size_t)i]) && vedges.FindFromKey(vx[(size_t)i]).Extent() == 2)
-        inner.Add(vx[(size_t)i]);
-    const occ::handle<BRepTools_ReShape> rs = new BRepTools_ReShape();
-    ShapeIMap                            done;
-    bool                                 joined = false;
-    for (int k = 1; k <= vedges.Extent(); ++k)
-    {
-      // From each end of a run (a vertex not within one, an edge to a corner within one) to its other end.
-      const TopoDS_Vertex& v0 = TopoDS::Vertex(vedges.FindKey(k));
-      if (inner.Contains(v0))
-        continue;
-      for (ShapeList::Iterator it(vedges(k)); it.More(); it.Next())
-      {
-        TopoDS_Edge e = TopoDS::Edge(it.Value());
-        if (done.Contains(e) || (!inner.Contains(TopExp::FirstVertex(e)) && !inner.Contains(TopExp::LastVertex(e))))
-          continue;
-        std::vector<TopoDS_Edge> run;
-        std::vector<bool>        fwd;
-        TopoDS_Vertex            at = v0;
-        while (true)
-        {
-          run.push_back(e);
-          fwd.push_back(TopExp::FirstVertex(e).IsSame(at));
-          done.Add(e);
-          at = fwd.back() ? TopExp::LastVertex(e) : TopExp::FirstVertex(e);
-          if (!inner.Contains(at))
-            break;
-          const ShapeList& two = vedges.FindFromKey(at);
-          e                    = TopoDS::Edge(two.First().IsSame(e) ? two.Last() : two.First());
-          if (done.Contains(e))
-            break;
-        }
-        const ShapeList& fs = efaces.FindFromKey(run[0]);
-        bool             ok = run.size() >= 2 && fs.Extent() == 2 && !at.IsSame(v0);
-        for (size_t j = 1; j < run.size() && ok; ++j)
-        {
-          const ShapeList& fj = efaces.FindFromKey(run[j]);
-          ok = fj.Extent() == 2 && ((fj.First().IsSame(fs.First()) && fj.Last().IsSame(fs.Last())) || (fj.First().IsSame(fs.Last()) && fj.Last().IsSame(fs.First())));
-        }
-        if (!ok)
-          continue;
-        GeomConvert_CompCurveToBSplineCurve cat;
-        double                              etol = 0;
-        for (size_t j = 0; j < run.size() && ok; ++j)
-        {
-          double                        f0, f1;
-          const occ::handle<Geom_Curve> c = BRep_Tool::Curve(run[j], f0, f1);
-          if (c.IsNull())
-          {
-            ok = false;
-            break;
-          }
-          occ::handle<Geom_BSplineCurve> b = GeomConvert::CurveToBSplineCurve(new Geom_TrimmedCurve(c, f0, f1));
-          if (!fwd[j])
-            b->Reverse();
-          ok   = j == 0 ? cat.Add(b, 1e3 * tol) : cat.Add(b, 1e3 * tol, true);
-          etol = std::max(etol, BRep_Tool::Tolerance(run[j]));
-        }
-        if (!ok)
-          continue;
-        const occ::handle<Geom_BSplineCurve> jc = cat.BSplineCurve();
-        BRepBuilderAPI_MakeEdge              mk(jc, v0, at, jc->FirstParameter(), jc->LastParameter());
-        if (!mk.IsDone())
-          continue;
-        const TopoDS_Edge ne = mk.Edge();
-        BRep_Builder().UpdateEdge(ne, etol);
-        for (ShapeList::Iterator ft(fs); ft.More() && ok; ft.Next())
-          ok = quad::add_pcurve(ne, TopoDS::Face(ft.Value()), run[0], TopoDS::Face(ft.Value()), false, 1e3 * tol);
-        if (!ok)
-          continue;
-        BRep_Builder().SameParameter(ne, false);
-        BRepLib::SameParameter(ne, 1e3 * tol);
-        rs->Replace(run[0].Oriented(TopAbs_FORWARD), fwd[0] ? ne : TopoDS::Edge(ne.Reversed()));
-        for (size_t j = 1; j < run.size(); ++j)
-          rs->Remove(run[j]);
-        joined = true;
-      }
-    }
-    if (joined)
-    {
-      const TopoDS_Shape w2 = rs->Apply(wall);
-      if (BRepCheck_Analyzer(w2).IsValid())
-      {
-        hu = rs->History();
-        SourceMap moved;
-        for (SourceMap::Iterator it(sources); it.More(); it.Next())
-          for (const TopoDS_Shape& m : images_of(hu, it.Key()))
-            moved.Bind(m, it.Value());
-        sources = moved;
-        wall    = w2;
-      }
-      else if (dbg)
-        std::fprintf(stderr, "quadrics: a run's offset edges joined made the wall invalid\n");
-    }
-    lap("runs");
+    sources = moved;
+    wall    = joined_wall;
   }
+  if (!run_corners.empty())
+    lap("runs");
   out.result  = wall;
   out.history = shell_history(solid, wall, {h, h2, hu}, {}, sources, removed);
   lap("history");
