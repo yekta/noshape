@@ -42,7 +42,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   **Add comment**, Show dependencies…; ours ... Dynamic suppression, **Zoom to selection**, Show dependencies… (rest same, 11 rows).
   Add comment is a left-out cloud row (DECISIONS 11-16); the diff is ours offering Zoom to selection on a consumed tool's row (live: none).
   Other 5 scenarios of the ev1212bi take match after remembered dialog values (fillet/chamfer 2 mm vs 5 mm).
-- [ ] P3 **EV1212-SELECT-OTHER-VERTEX-ROW (psui)** ev1212-view-menu-select-other-escape s4-7 (qa 12-13 20:0x, green 69fcf1a4f):
+- [x] verified (qa 12-14 00:5x, green c5369afca, psui bb4ce1a8a1, uipv-selother: ev1212-view-menu-select-other-escape 1/1, 11/11) P3 **EV1212-SELECT-OTHER-VERTEX-ROW (psui)** ev1212-view-menu-select-other-escape s4-7 (qa 12-13 20:0x, green 69fcf1a4f):
   the view menu's Select other… lists 11 rows, live 12. Rows 1-7 match (Front plane, Face of Extrude 1, Part 1, Edge x3, Face);
   then live: Face of Extrude 1, Top plane, Right plane, **Vertex of Extrude 1**, Face of Extrude 1; ours: Top plane, Face, Face,
   Right plane (no vertex row, Top plane one row early). Rest of the ev1212bf take matches (5/6, 82/86).
