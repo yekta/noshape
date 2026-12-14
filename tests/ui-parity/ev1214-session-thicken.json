@@ -1,0 +1,276 @@
+{
+ "name": "ev1214-session-thicken",
+ "start": "block",
+ "about": "block 40 x 30 x 10: Thicken: open (red states), the top face (20,15,10) inside the tl sampler (preview latency, tint), the flip, Thickness 1 = 0 (failure), 4, the New tab, OK (parts), undo. Field names attempted; each read (c194/js/dlg.js + state) and shot. Live: Thicken opens with Faces and surfaces to thicken red and active, Mid plane off, Thickness 1 5 mm, a flip icon, Thickness 2 0 mm, Keep tools off. The top face (pointerdown -> first redraw ~248 ms, heavier ~1263 ms): the tab switches to Add with Merge with all and Merge scope Part 1. The flip moves the preview to the other side. Thickness 1 0 + Tab: the field stays ok (not red), the title and the feature row turn error, OK stays enabled, no message. 4 + Tab: ok. The New tab drops the Merge rows; OK makes Part 2; undo.",
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Thicken"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/dlg.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/tl0.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 250,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/tl1.js"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "top"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/dlg.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Opposite direction",
+    "index": 0
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "flip"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/dlg.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Thickness 1"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "0"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "zero"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/dlg.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Thickness 1"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "4"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "four"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/dlg.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "New"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "new"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/dlg.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "ok"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/dlg.js"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "done"
+  }
+ ]
+}

@@ -1,0 +1,212 @@
+{
+ "name": "ev1214-session-mass-properties-tool",
+ "start": "overlap",
+ "about": "overlap (Part 1 block 0..40 x 0..30 x 0..10 = 12000 mm3, Part 2 20 x 10 x 15 at x 30..50 y 10..20 = 3000 mm3), no material: the Mass properties tool step (recorder 12-14.5 clicks the bottom-right Mass properties button, as a user opens it). c194/js/mp3.js reads the dialog's inputs (label, value, placeholder, title, disabled) and whether the button is lit. Nothing selected; Part 1 row; + Part 2 (sum?); hover the top face; Part 1 row again (Part 2 only); Face tab, the top face (20,15,10), + Part 2's right face (50,15,8); Part tab again; Escape. Live: the Mass properties tool step clicks the bottom-right Mass properties button (recorder 12-14.5); a left dialog opens with Part/Face tabs, Parts to measure empty and active (not red), title ok, Mass / Center of mass / Mass moments rows disabled (no material). Part 1: Volume 12000 mm\u00b3, Surface area 3800 mm\u00b2 (read from the state's dialog inputs). + Part 2: 15000 mm\u00b3 and 5100 mm\u00b2, the plain sum of the overlapping parts (no union). Hovering a face changes nothing. Clicking Part 1 again removes it: Part 2 only, 3000 mm\u00b3 / 1300 mm\u00b2. Face tab: Faces to measure empty; the top face: Surface area 1200 mm\u00b2, Perimeter 140 mm, Lxx 90000, Lxy 0. + Part 2's right face (not coplanar): the field and title turn red and every value empties. The Part tab keeps Part 2. Escape closes.",
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Mass properties"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "shot",
+   "name": "open-empty"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/mp3.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "part1"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/mp3.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "parts12"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/mp3.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "hover-face"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/mp3.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "part2-only"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/mp3.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Face"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "face-tab"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/mp3.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "face-top"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/mp3.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     50,
+     15,
+     8
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "shot",
+   "name": "face-two"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/mp3.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Part"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "part-tab-back"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/mp3.js"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "done"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c194/js/mp3.js"
+  }
+ ]
+}
