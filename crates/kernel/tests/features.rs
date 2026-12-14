@@ -738,6 +738,23 @@ fn impeller_loft(mm: f64) -> Shape {
     loft(&[circle, profile], &LoftOptions { solid: true, start: LoftEnd::Normal(1.0), squared_start_rule: true, ..Default::default() }).unwrap().shape
 }
 
+/// c2-cov2-transform-curvepattern-split-moveface-draft-loft's "Loft tangent to profile normal direction" (live
+/// 1214): a 20 mm square tangent to its plane lofted to a circle of 8 at 30 mm, normal to Top there. Across the circle
+/// live's field is the thirds spline of its own normals times the projected chord: mid-face, half way up, the side sits
+/// at 9.02426 mm from the axis as live's (the projected chord put it at 8.9947 mm, 0.03 inside).
+#[test]
+fn a_loft_normal_to_a_direction_at_a_circle_leaves_square_to_it_as_live() {
+    let mm = 1e-3;
+    let r = rect_face(&Plane::xy(), 20.0 * mm, 20.0 * mm);
+    let c = make_wire_2d(&Plane::xy().offset(30.0 * mm), &[Segment2d::Circle { center: DVec2::ZERO, radius: 8.0 * mm }]).unwrap();
+    let opts = LoftOptions { solid: true, start: LoftEnd::Tangent(1.0), end: LoftEnd::AcrossDirection(1.0, DVec3::Z), ..Default::default() };
+    let l = loft(&[r, c], &opts).unwrap();
+    assert!(l.shape.is_valid());
+    let at = DVec3::new(0.0, -9.0, 15.0) * mm;
+    let q = l.shape.faces().into_iter().filter(|f| !f.is_planar()).filter_map(|f| f.project_point(at).ok()).min_by(|a, b| a.point.distance(at).total_cmp(&b.point.distance(at))).unwrap();
+    assert!((q.point.y / mm + 9.02426).abs() < 2e-3, "mid-face half way up at y {:.5} mm, live -9.02426", q.point.y / mm);
+}
+
 /// c2-impeller-loft's Loft (live: its ends' rims the sketches' 4 circles and 3 lines): a loft's edges on its sections
 /// keep the sections' curves, not ThruSections' B-spline copies; a square to a circle with Normal to profile, its 4
 /// lines and the circle's 4 arcs, valid.

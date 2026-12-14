@@ -3737,8 +3737,9 @@ static bool natural_loft(const TopoDS_Shape& loft, std::vector<TopoDS_Wire> wire
     };
     // Normal to direction from a straight section: its field (`thirds` below) is a spline with knots at the thirds,
     // which the rows take, as live's faces do.
-    const bool thirds0 = ends.start == 2 && !periodic && !rows[0]->IsRational() && rows[0]->Degree() == 3 && straight(rows[0]);
-    const bool thirds1 = ends.end == 2 && !periodic && !rows[0]->IsRational() && rows[0]->Degree() == 3 && straight(rows[n - 1]);
+    // From a curved one too, through the section's own normals in the plane square to the direction (`thirds`).
+    const bool cubic   = !periodic && !rows[0]->IsRational() && rows[0]->Degree() == 3;
+    const bool thirds0 = ends.start == 2 && cubic, thirds1 = ends.end == 2 && cubic;
     if (thirds0 || thirds1)
     {
       NCollection_Array1<double> k(1, 2);
@@ -3844,7 +3845,10 @@ static bool natural_loft(const TopoDS_Shape& loft, std::vector<TopoDS_Wire> wire
     // Normal to direction from a straight section: live's field along it is a natural cubic spline in u through its
     // values at the ends and the thirds, each the projected chord's length along the corners' unit directions blended
     // by the smoothstep (c2-opt-loft-continuity Loft 3: every face to 2e-6 mm; the projected chord was up to 4.9 mm
-    // off mid-face). Its poles on the rows' knots, through it at their Greville parameters.
+    // off mid-face). From a curved section the directions are its own normals in the plane square to the direction
+    // (c2-cov2-transform-curvepattern-split-moveface-draft-loft's "Loft tangent to profile normal direction", a square
+    // to a circle: 2.236496 mid-face as live's 2.236495, the projected chord 2.0). Its poles on the rows' knots,
+    // through it at their Greville parameters.
     auto thirds = [&](int a, int b, const gp_Vec& nrm) {
       std::vector<gp_Vec> out;
       auto                pc = [&](double u) {
@@ -3854,15 +3858,26 @@ static bool natural_loft(const TopoDS_Shape& loft, std::vector<TopoDS_Wire> wire
       const gp_Vec c0 = pc(u0), c1 = pc(u1);
       if (c0.Magnitude() < 1e-12 || c1.Magnitude() < 1e-12)
         return out;
+      const bool   line = straight(rows[a]);
       const gp_Vec e0 = c0.Normalized(), e1 = c1.Normalized();
       gp_Vec       V[4];
       for (int k = 0; k < 4; ++k)
       {
-        const double x = k / 3.0, h = x * x * (3 - 2 * x);
-        const gp_Vec d = e0 * (1 - h) + e1 * h;
+        const double x = k / 3.0, h = x * x * (3 - 2 * x), u = u0 + (u1 - u0) * x;
+        const gp_Vec c = pc(u);
+        gp_Vec       d = e0 * (1 - h) + e1 * h;
+        if (!line)
+        {
+          gp_Pnt p;
+          gp_Vec t;
+          rows[a]->D1(u, p, t);
+          d = nrm.Crossed(t);
+          if (d.Dot(c) < 0)
+            d.Reverse();
+        }
         if (d.Magnitude() < 1e-9)
           return out;
-        V[k] = d.Normalized() * pc(u0 + (u1 - u0) * x).Magnitude();
+        V[k] = d.Normalized() * c.Magnitude();
       }
       // Natural ends: the second derivatives (times the span squared) at the thirds, the end slopes (times the span).
       const gp_Vec A = (V[0] - V[1] * 2 + V[2]) * 6, B = (V[1] - V[2] * 2 + V[3]) * 6;
