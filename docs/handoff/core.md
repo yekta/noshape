@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-14 12:19 UTC). Routing TODAY (lead 12-14 ~11:00): vibex9 at load 40 + watcher stuck -> NO builds/parity
+RESUME HERE (12-14 12:33 UTC). Routing TODAY (lead 12-14 ~11:00): vibex9 at load 40 + watcher stuck -> NO builds/parity
 on vibex9 until main-status catches up; builds on the Macs (NOSHAPE_RB_HOST=ymini2, idle), timing through a vibe2 slot.
 Normally: crate tests/T1/clippy ymini or vibex9; gates + land queue vibe2; replays/release CLIs/g++-13 vibex9. LEAD owns
 gates; blend_section-only (no kernel/brep/C++) changes need NO gate (lead 12-14): T1 + land.sh.
@@ -27,7 +27,15 @@ resolve right (TMPDBG in worktree core-f15 = main + 2ca1f21afa cherry-picked, de
 268 mm; it has T-junctions where two collinear groove lines meet a branching spline (edges 50/51 + 122 at (-22.04, +-10.25,
 24.58) mm): section path declines "rounds meeting three at a corner" (blend_section ~3245: only 3 straight convex edges
 between 3 planes are taken), rolling balls fail, third try "faces at the edge are tangent" -> ERROR. Live +57 faces: needs
-conic corner blends at T-junctions (big). Probe: core-f15/.dbg15.sh on ymini2 (log ~/noshape-host/tmp/core-pm37/dbg.log). (b) Fillet speed (lead): impeller, knifehandle,
+conic corner blends at T-junctions (big). Probe: core-f15/.dbg15.sh on ymini2 (log ~/noshape-host/tmp/core-pm37/dbg.log).
+COUNT (lead rule, 12:33 UTC): TMPTAG3 tag in core-f15 (blend_section CORNER3 counter at every "rounds meeting three at a
+corner" decline; detail.rs fillet wraps fillet_body and prints "TMPTAG3 <feature> ERROR|ok"; uncommitted, never land).
+190 parity models on Mac release (.count3.sh): only trunk-hanger 1.5 (+ 0.75, which live errors too, other message) -> 1.
+TODO NEXT (lead): (1) file 1.5 as a P2 TICKETS row with this count + diagnosis (0.75 noted as a live error too); (2) take
+the next SCORE cause; (3) USER DOCS COUNT: run the tagged core-f15 build on vibe2 through ~/bin/slot AFTER the loft gate,
+against the private user documents (~/lead-private only as mode-700 copies in ~/tmp/core, never in place, never off
+vibe2); report the count; if ANY user document hits the decline, start conic corner blends at T-junctions (2 days
+time-boxed, staged: two collinear lines + one branch first, tests + parity each stage). Same vibe2 window: Fillet re-time. (b) Fillet speed (lead): impeller, knifehandle,
 trunk-hanger Fillets 4-7 s vs live 50-400 ms (vibex9 at load 40 then): re-time ALONE through a vibe2 slot with no gate
 running (load ~1, median of 5), then perf the biggest gap. Mac release numbers so far (trunk-hanger, main+loft):
 "3" 624 ms (live 330), Boolean 1 448, 1.5 309 (live 295); speed-list-1214.txt has only Boolean/Shell rows.
