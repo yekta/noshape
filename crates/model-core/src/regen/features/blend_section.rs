@@ -876,7 +876,7 @@ struct RunOnTool {
 /// whole tool). An end whose first face doesn't span the tool runs into a corner: the rounds there lose only what is
 /// behind every face of the corner (that face and its neighbours along the rounds' faces), for all the rounds at
 /// once (the impeller's near end: two rounds meeting in a ridge end on the collar's two chamfer faces and its x 5 face).
-fn closed_run_on((body_faces, tight): (&[Shape], &[std::cell::OnceCell<Option<k::BoundingBox>>]), ef: &[Vec<u32>], tools: Vec<RunOnTool>, scale: f64) -> FResult<RunOn> {
+fn closed_run_on((body_faces, tight): (&[Shape], &[std::sync::OnceLock<Option<k::BoundingBox>>]), ef: &[Vec<u32>], tools: Vec<RunOnTool>, scale: f64) -> FResult<RunOn> {
     let tol = scale * 1e-7;
     let corner_reach = |b: k::BoundingBox, q: DVec3, out: DVec3, far: bool| -> f64 {
         let cs = (0..8).map(|i| DVec3::new(if i & 1 == 0 { b.min.x } else { b.max.x }, if i & 2 == 0 { b.min.y } else { b.max.y }, if i & 4 == 0 { b.min.z } else { b.max.z }));
@@ -962,117 +962,133 @@ fn closed_run_on((body_faces, tight): (&[Shape], &[std::cell::OnceCell<Option<k:
             .flat_map(|(e, i)| (0..=16).filter_map(move |k| e.point_at(i.first_param + (i.last_param - i.first_param) * k as f64 / 16.0).ok()))
             .collect()
     };
+    // Each tool's run-ons cut back on their own: its piece, its corner ends (the tool, the run-on, the end, the way out,
+    // its faces) and the faces refaced. (The tools side by side: c2-impeller-loft's Fillet 3's two, 170 and 115 ms one
+    // after another.)
+    type Corner = (usize, Shape, DVec3, DVec3, Vec<usize>);
+    let one = |ti: usize, t: &RunOnTool| -> FResult<(Shape, Vec<Corner>, Vec<(usize, Shape)>)> {
+        let mut refaced = Vec::new();
+        let mut corners: Vec<Corner> = Vec::new();
+            let seed = middle(t)?;
+            if t.tool.classify_point(seed, tol)? != k::PointClass::Inside {
+                return Err(fail("a run-on round's tool with its centroid outside it"));
+            }
+            let mut piece = t.tool.clone();
+            // (The piece's tight box once until a wall cuts it: lofted pieces' boxes, 264 ms of c2-impeller-loft's Fillet 3.)
+            let mut piece_box = piece.bounding_box(true).ok();
+            let piece_reach = |b: Option<k::BoundingBox>, q: DVec3, out: DVec3| b.map_or(0.0, |b| corner_reach(b, q, out, true));
+            // (Boxes are loose: the middle reaches the tip until a wall takes a thousandth of the edge off it.)
+            let margin = (1e-3 * t.len).max(10.0 * tol);
+            for (run, q, out) in &t.run_on {
+                let tip = piece_reach(piece_box, *q, *out).min(reach(run, *q, *out)) - margin;
+                let rb = run.bounding_box(false)?;
+                let rt = run.bounding_box(true).ok();
+                let met: Vec<(f64, usize)> = body_faces
+                    .iter()
+                    .enumerate()
+                    .filter(|(i, _)| !t.supports.contains(i) && loose[*i].is_some_and(|b| (b.min - DVec3::splat(tol)).cmple(rb.max).all() && rb.min.cmple(b.max + DVec3::splat(tol)).all()))
+                    // (Tight boxes before the distances: 268 of them were a tenth of c2-impeller-loft's Fillet 3.)
+                    .filter(|(i, _)| rt.is_none_or(|r| tight_of(*i).is_some_and(|b| (b.min - DVec3::splat(tol)).cmple(r.max).all() && r.min.cmple(b.max + DVec3::splat(tol)).all())))
+                    .map(|(i, _)| (tight_of(i).map_or(f64::MAX, |b| corner_reach(b, *q, *out, false)), i))
+                    .collect();
+                // (Each face's distance to the run-on on its own thread: B-spline faces against a lofted run, 280-390 ms of
+                // c2-impeller-loft's Fillet 3 one after another.)
+                let legacy = k::kernel_legacy();
+                let touching: Vec<bool> = std::thread::scope(|sc| {
+                    let hs: Vec<_> = met.iter().map(|&(_, i)| { let (f, b, m, l) = (&body_faces[i], tight_of(i), &meshes[i], legacy.clone()); sc.spawn(move || k::with_kernel_legacy(l, || touches(f, b, m, run, tol))) }).collect();
+                    hs.into_iter().map(|h| h.join().unwrap_or(false)).collect()
+                });
+                let mut met: Vec<(f64, usize)> = met.into_iter().zip(touching).filter_map(|(m, t)| t.then_some(m)).collect();
+                met.sort_by(|a, b| a.0.total_cmp(&b.0));
+                let points = points_of(run);
+                let at_end = |i: usize| body_faces[i].vertices().iter().any(|v| v.vertex_point().is_ok_and(|p| (p - *q).length() <= scale * 1e-6));
+                // (A run-on over free-form faces only, toward free-form faces: c2-surf-workshop-knifehandle's Fillet 2, the
+                // round carried ~1.3 mm on over the blade's tip, as live's.)
+                let free_form_face = |i: usize| matches!(body_faces[i].face_surface(), Ok(k::Surface::BSpline { .. }));
+                let over_free_form = t.supports.iter().any(|&i| free_form_face(i)) && (0..body_faces.len()).filter(|&i| !t.supports.contains(&i) && at_end(i)).all(free_form_face);
+                let cut_by = |piece: &Shape, i: usize| -> FResult<(Shape, Vec<Shape>)> {
+                    let f = &body_faces[i];
+                    let free_form = matches!(f.face_surface()?, k::Surface::BSpline { .. });
+                    // (Over free-form faces toward free-form faces its whole surface: the face's own part doesn't reach across
+                    // the run-on past the knife's tip faces, and splitting by it first took 4 s of its Fillet 2.)
+                    let wall = match free_form {
+                        true if over_free_form => k::extend_face_over(f, &points, 0.05 * t.len)?,
+                        true => k::extend_face_part_over(f, &points, 0.05 * t.len)?,
+                        false => k::extend_face(f, 2.0 * t.len)?,
+                    };
+                    let cells = k::split(std::slice::from_ref(piece), std::slice::from_ref(&wall), &k::BooleanOptions::default())?.shape.solids();
+                    Ok((wall, cells))
+                };
+                // (Of the faces met first, reaching exactly as far and each cutting the piece across, one at the edge's end
+                // first: the shell's outer face, as wide as its inner one, cut c2-impeller-loft's Fillet 3 rounds through the
+                // wall to it; live's end on the inner one. Welding Fillet 5's tube rim, met 0.1 um before the plate's side at the
+                // end, stays first.)
+                let ties = met.iter().take_while(|m| m.0 - met[0].0 <= scale * 1e-9).count();
+                // (The tie at the edge's end cut first, and first if it cuts across: the other ties' cuts were c2-impeller-loft's
+                // Fillet 3's far ends' second split of each round.)
+                let mut tie_cuts: Vec<(usize, (Shape, Vec<Shape>))> = Vec::new();
+                if ties > 1 && let Some(e) = met[..ties].iter().position(|m| at_end(m.1)) {
+                    let cut = cut_by(&piece, met[e].1)?;
+                    let across = cut.1.len() > 1;
+                    tie_cuts.push((met[e].1, cut));
+                    if across {
+                        met[..=e].rotate_right(1);
+                    }
+                }
+                for (n, &(_, i)) in met.iter().enumerate() {
+                    if piece_reach(piece_box, *q, *out) < tip {
+                        break;
+                    }
+                    let f = &body_faces[i];
+                    let free_form = !matches!(f.face_surface()?, k::Surface::Plane(_) | k::Surface::Cylinder { .. } | k::Surface::Cone { .. } | k::Surface::Sphere { .. } | k::Surface::Torus { .. });
+                    let (wall, cells) = match tie_cuts.iter().position(|c| c.0 == i) {
+                        Some(k) => tie_cuts.swap_remove(k).1,
+                        None => cut_by(&piece, i)?,
+                    };
+                    tie_cuts.clear();
+                    if n == 0 && cells.len() == 1 && !over_free_form {
+                        // A face its run-on meets first that doesn't cut it across: a corner, with that face's neighbours
+                        // that border a support.
+                        let mut faces = vec![i];
+                        faces.extend(neighbours(i).into_iter().filter(|&g| !t.supports.contains(&g) && neighbours(g).iter().any(|s| t.supports.contains(s))));
+                        corners.push((ti, run.clone(), *q, *out, faces));
+                        break;
+                    }
+                    let cells_n = cells.len();
+                    let Some(p) = cells.into_iter().find(|p| p.classify_point(seed, tol).is_ok_and(|c| c == k::PointClass::Inside)) else {
+                        return Err(fail("a run-on round's middle lost to the faces past its end"));
+                    };
+                    // (A free-form wall that cut is the face the round ends on: the body's face rebuilt on its extension.)
+                    // (It cut where it split the piece: two volume integrals of lofted pieces took 240 ms of c2-impeller-loft's
+                    // Fillet 3.)
+                    if free_form && cells_n > 1 {
+                        refaced.push((i, wall.clone()));
+                    }
+                    piece = p;
+                    piece_box = piece.bounding_box(true).ok();
+                }
+                if corners.last().is_some_and(|c| c.0 == ti && c.2 == *q) {
+                    continue;
+                }
+                if piece_reach(piece_box, *q, *out) >= tip {
+                    return Err(fail("a run-on round not closed by the faces past its end"));
+                }
+            }
+        Ok((piece, corners, refaced))
+    };
+    let legacy = k::kernel_legacy();
+    // (Rayon's, not threads joined here: this may run on a rayon worker and the Booleans use rayon.)
+    use rayon::prelude::*;
+    let each: Vec<FResult<(Shape, Vec<Corner>, Vec<(usize, Shape)>)>> = tools.par_iter().enumerate().map(|(ti, t)| k::with_kernel_legacy(legacy.clone(), || one(ti, t))).collect();
+    // (In the tools' order: the first tool's failure as one after another.)
     let mut refaced = Vec::new();
     let mut pieces = Vec::new();
-    // Each corner end: its tool, the end, its faces.
-    let mut corners: Vec<(usize, Shape, DVec3, DVec3, Vec<usize>)> = Vec::new();
-    for (ti, t) in tools.iter().enumerate() {
-        let seed = middle(t)?;
-        if t.tool.classify_point(seed, tol)? != k::PointClass::Inside {
-            return Err(fail("a run-on round's tool with its centroid outside it"));
-        }
-        let mut piece = t.tool.clone();
-        // (The piece's tight box once until a wall cuts it: lofted pieces' boxes, 264 ms of c2-impeller-loft's Fillet 3.)
-        let mut piece_box = piece.bounding_box(true).ok();
-        let piece_reach = |b: Option<k::BoundingBox>, q: DVec3, out: DVec3| b.map_or(0.0, |b| corner_reach(b, q, out, true));
-        // (Boxes are loose: the middle reaches the tip until a wall takes a thousandth of the edge off it.)
-        let margin = (1e-3 * t.len).max(10.0 * tol);
-        for (run, q, out) in &t.run_on {
-            let tip = piece_reach(piece_box, *q, *out).min(reach(run, *q, *out)) - margin;
-            let rb = run.bounding_box(false)?;
-            let rt = run.bounding_box(true).ok();
-            let met: Vec<(f64, usize)> = body_faces
-                .iter()
-                .enumerate()
-                .filter(|(i, _)| !t.supports.contains(i) && loose[*i].is_some_and(|b| (b.min - DVec3::splat(tol)).cmple(rb.max).all() && rb.min.cmple(b.max + DVec3::splat(tol)).all()))
-                // (Tight boxes before the distances: 268 of them were a tenth of c2-impeller-loft's Fillet 3.)
-                .filter(|(i, _)| rt.is_none_or(|r| tight_of(*i).is_some_and(|b| (b.min - DVec3::splat(tol)).cmple(r.max).all() && r.min.cmple(b.max + DVec3::splat(tol)).all())))
-                .map(|(i, _)| (tight_of(i).map_or(f64::MAX, |b| corner_reach(b, *q, *out, false)), i))
-                .collect();
-            // (Each face's distance to the run-on on its own thread: B-spline faces against a lofted run, 280-390 ms of
-            // c2-impeller-loft's Fillet 3 one after another.)
-            let legacy = k::kernel_legacy();
-            let touching: Vec<bool> = std::thread::scope(|sc| {
-                let hs: Vec<_> = met.iter().map(|&(_, i)| { let (f, b, m, l) = (&body_faces[i], tight_of(i), &meshes[i], legacy.clone()); sc.spawn(move || k::with_kernel_legacy(l, || touches(f, b, m, run, tol))) }).collect();
-                hs.into_iter().map(|h| h.join().unwrap_or(false)).collect()
-            });
-            let mut met: Vec<(f64, usize)> = met.into_iter().zip(touching).filter_map(|(m, t)| t.then_some(m)).collect();
-            met.sort_by(|a, b| a.0.total_cmp(&b.0));
-            let points = points_of(run);
-            let at_end = |i: usize| body_faces[i].vertices().iter().any(|v| v.vertex_point().is_ok_and(|p| (p - *q).length() <= scale * 1e-6));
-            // (A run-on over free-form faces only, toward free-form faces: c2-surf-workshop-knifehandle's Fillet 2, the
-            // round carried ~1.3 mm on over the blade's tip, as live's.)
-            let free_form_face = |i: usize| matches!(body_faces[i].face_surface(), Ok(k::Surface::BSpline { .. }));
-            let over_free_form = t.supports.iter().any(|&i| free_form_face(i)) && (0..body_faces.len()).filter(|&i| !t.supports.contains(&i) && at_end(i)).all(free_form_face);
-            let cut_by = |piece: &Shape, i: usize| -> FResult<(Shape, Vec<Shape>)> {
-                let f = &body_faces[i];
-                let free_form = matches!(f.face_surface()?, k::Surface::BSpline { .. });
-                // (Over free-form faces toward free-form faces its whole surface: the face's own part doesn't reach across
-                // the run-on past the knife's tip faces, and splitting by it first took 4 s of its Fillet 2.)
-                let wall = match free_form {
-                    true if over_free_form => k::extend_face_over(f, &points, 0.05 * t.len)?,
-                    true => k::extend_face_part_over(f, &points, 0.05 * t.len)?,
-                    false => k::extend_face(f, 2.0 * t.len)?,
-                };
-                let cells = k::split(std::slice::from_ref(piece), std::slice::from_ref(&wall), &k::BooleanOptions::default())?.shape.solids();
-                Ok((wall, cells))
-            };
-            // (Of the faces met first, reaching exactly as far and each cutting the piece across, one at the edge's end
-            // first: the shell's outer face, as wide as its inner one, cut c2-impeller-loft's Fillet 3 rounds through the
-            // wall to it; live's end on the inner one. Welding Fillet 5's tube rim, met 0.1 um before the plate's side at the
-            // end, stays first.)
-            let ties = met.iter().take_while(|m| m.0 - met[0].0 <= scale * 1e-9).count();
-            // (The tie at the edge's end cut first, and first if it cuts across: the other ties' cuts were c2-impeller-loft's
-            // Fillet 3's far ends' second split of each round.)
-            let mut tie_cuts: Vec<(usize, (Shape, Vec<Shape>))> = Vec::new();
-            if ties > 1 && let Some(e) = met[..ties].iter().position(|m| at_end(m.1)) {
-                let cut = cut_by(&piece, met[e].1)?;
-                let across = cut.1.len() > 1;
-                tie_cuts.push((met[e].1, cut));
-                if across {
-                    met[..=e].rotate_right(1);
-                }
-            }
-            for (n, &(_, i)) in met.iter().enumerate() {
-                if piece_reach(piece_box, *q, *out) < tip {
-                    break;
-                }
-                let f = &body_faces[i];
-                let free_form = !matches!(f.face_surface()?, k::Surface::Plane(_) | k::Surface::Cylinder { .. } | k::Surface::Cone { .. } | k::Surface::Sphere { .. } | k::Surface::Torus { .. });
-                let (wall, cells) = match tie_cuts.iter().position(|c| c.0 == i) {
-                    Some(k) => tie_cuts.swap_remove(k).1,
-                    None => cut_by(&piece, i)?,
-                };
-                tie_cuts.clear();
-                if n == 0 && cells.len() == 1 && !over_free_form {
-                    // A face its run-on meets first that doesn't cut it across: a corner, with that face's neighbours
-                    // that border a support.
-                    let mut faces = vec![i];
-                    faces.extend(neighbours(i).into_iter().filter(|&g| !t.supports.contains(&g) && neighbours(g).iter().any(|s| t.supports.contains(s))));
-                    corners.push((ti, run.clone(), *q, *out, faces));
-                    break;
-                }
-                let cells_n = cells.len();
-                let Some(p) = cells.into_iter().find(|p| p.classify_point(seed, tol).is_ok_and(|c| c == k::PointClass::Inside)) else {
-                    return Err(fail("a run-on round's middle lost to the faces past its end"));
-                };
-                // (A free-form wall that cut is the face the round ends on: the body's face rebuilt on its extension.)
-                // (It cut where it split the piece: two volume integrals of lofted pieces took 240 ms of c2-impeller-loft's
-                // Fillet 3.)
-                if free_form && cells_n > 1 {
-                    refaced.push((i, wall.clone()));
-                }
-                piece = p;
-                piece_box = piece.bounding_box(true).ok();
-            }
-            if corners.last().is_some_and(|c| c.0 == ti && c.2 == *q) {
-                continue;
-            }
-            if piece_reach(piece_box, *q, *out) >= tip {
-                return Err(fail("a run-on round not closed by the faces past its end"));
-            }
-        }
+    let mut corners: Vec<Corner> = Vec::new();
+    for r in each {
+        let (piece, c, f) = r?;
         pieces.push(vec![piece]);
+        corners.extend(c);
+        refaced.extend(f);
     }
     if !corners.is_empty() {
         let mut faces: Vec<usize> = corners.iter().flat_map(|c| c.4.iter().copied()).collect();
@@ -1092,10 +1108,8 @@ fn closed_run_on((body_faces, tight): (&[Shape], &[std::cell::OnceCell<Option<k:
             }
         }
         let behind = |w: &Shape, q: DVec3| w.project_point(q).is_ok_and(|pr| w.normal_at_point(pr.point).is_ok_and(|n| (q - pr.point).dot(n) < 0.0));
-        for (ti, cells) in pieces.iter_mut().enumerate() {
-            if !corners.iter().any(|c| c.0 == ti) {
-                continue;
-            }
+        // (The rounds at the corner side by side: c2-impeller-loft's Fillet 3's two, 170 ms one after another.)
+        let trim = |cells: &[Shape]| -> FResult<Vec<Shape>> {
             // (The round less the cells behind every wall, not the cells left: those split its faces at each wall.)
             let mut whole = Vec::new();
             for piece in cells.iter() {
@@ -1109,7 +1123,12 @@ fn closed_run_on((body_faces, tight): (&[Shape], &[std::cell::OnceCell<Option<k:
                     _ => whole.extend(kept),
                 }
             }
-            *cells = whole;
+            Ok(whole)
+        };
+        let at: Vec<usize> = (0..pieces.len()).filter(|&ti| corners.iter().any(|c| c.0 == ti)).collect();
+        let trimmed: Vec<FResult<Vec<Shape>>> = at.par_iter().map(|&ti| k::with_kernel_legacy(legacy.clone(), || trim(&pieces[ti]))).collect();
+        for (&ti, whole) in at.iter().zip(trimmed) {
+            pieces[ti] = whole?;
         }
         for (ti, run, q, out) in corners.iter().map(|c| (c.0, &c.1, c.2, c.3)) {
             let margin = (1e-3 * tools[ti].len).max(10.0 * tol);
@@ -1394,7 +1413,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
     let shape = &body.shape;
     let faces = shape.faces();
     // (The faces' tight boxes once, for the run-ons and the edges kept along the rounds.)
-    let tight_faces: Vec<std::cell::OnceCell<Option<k::BoundingBox>>> = faces.iter().map(|_| std::cell::OnceCell::new()).collect();
+    let tight_faces: Vec<std::sync::OnceLock<Option<k::BoundingBox>>> = faces.iter().map(|_| std::sync::OnceLock::new()).collect();
     let ef = shape.edge_faces()?;
     let scale = shape.bounding_box(false).map(|b| b.diagonal()).unwrap_or(1.0).max(1e-9);
     let chain = chain_from(shape, edges, ball, spec.partial.and_then(|p| p.from_edge))?;
