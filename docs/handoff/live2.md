@@ -15,7 +15,6 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   gap (both on Part 1 -> error, Enter keeps the error row). Revolute w/o flip only translates (Part 2 buried, drag moves
   nothing); flipped (c141/flip.js) Part 2 stands on Part 1 and a 240 px drag rotates it -14.25 deg about the mate axis,
   one undo step. Transforms via c141/revtf.js (REST occurrences); c141/rev1.js presses a part's up face from them.
-- LESSON: separate hover steps rest ~5 s each (state capture): timing-sensitive walks go in ONE js step.
 - Sketch fillet (c144/c145): r 5 + RADIUS, corner kept; typed before Enter ignored; 2 corners -> first only.
 - Lead areas 1-4 DONE (c146-c149). NEXT (lead; check coverage first): (1) viewport: wheel zoom/tick (to pointer?),
   orbit deg/px, pan, view cube hover/click/arrows, Shift+arrows, dblclick/fit timing; (2) pick+hover: Revolve axis, Sweep
