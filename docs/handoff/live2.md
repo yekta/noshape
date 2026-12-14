@@ -10,8 +10,7 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   Recorder check (c138 probe/scan/native js): NOT a recorder bug: vertical-first cross left/bottom parts hover [] even
   outside Trim, with CDP and native xdotool moves alike; a lone line hovers its whole length (+-6 px band, mapping ok).
 - Parity captures: bin/featexp.mjs <lane> <did> <wid> <eid> <feature> <part> <outPrefix> <sketch>... rolls back right
-  after a feature, exports the part STEP + mass props + sketches (REST), restores; ids from tests/parity-models/index.json.
-  core's request is routed via the lead (core not in roster.md).
+  after a feature, exports the part STEP + mass props + sketches (REST), restores; ids from tests/parity-models/index.json. core IS in roster.md: message it directly.
 - 12-14 facts: Trim circle top -> lower arc; line in circle: centre point is a trim boundary; outside end leaves a POINT;
   lone circle deleted; arc right part trims (left dead, dropped). Offset ignores typed distance (Enter = 5 mm, LINEAR 5);
   circle copy always 5 mm OUTSIDE; one rectangle side copies alone, outward. 'r' = centre-point rectangle in live.
