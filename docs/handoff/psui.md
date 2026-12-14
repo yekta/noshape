@@ -41,6 +41,13 @@ rest), called by the assembly's refresh_scene when its manipulator frame (ui.man
 test_view (quick presses) for the 4 assembly test windows and the test waits for triad then manip_hover. vibex9 Linux:
 part-studio feel 54/54, assembly-ui 291/291. Check Windows CI after it lands; then remove worktree psui-p0 by exact name.
 
+## UPDATE 12-14 01:16
+- Relay /root/lead-scratch/relay/psui-1214-0032.md: items 1-10 done (below); NEW items 11-13 (Boolean part hover incl. inactive-field picks, row-selected face hover off, nothing hovers under an open menu) still to do.
+- QUEUED: de492aee (psui-empty: a mixed selection clears on an empty click), a3e4a5c9 (psui-secname: vertex Section view test, rebased), 6444152a (psui-rmenu: in-dialog Copy sketch entities, picked edge keeps part rows under Fillet's preview + Align only when it's the only pick, Esc closes menu+dialog, click-away keeps dialog). Landed: bapp, bsh, empty#1, ctx.
+- Replay r5 (vibex9, worktree psui-r5 = main + all of the above + the tip diff + live2 0c4773f94e seeds): seeds in /root/psui-scratch/r5part00/01, logs r5p0.log/r5p1.log; read with grep -hE ": (step|differs|match)|^score|no recording". Item 5 (preselection into dialogs): check its 23 seeds there.
+- Tooltip (psui-tip, UNCOMMITTED; diff in /root/psui-scratch/tip.diff): PlacedTooltip `live` re-reads a row tip's text each frame. Likely cause: a tip built before the drag shows again after the drop. Tests (incl. the real-drag a_row_dragged_above_its_input_drops_its_old_tip) pass without the fix too; r5 tells whether the fix changes the replay.
+- l2r0 (vibe2, psui-l2) still running; hovr0/x9r2 timed out in slot queues (r5 covers the hover seeds; x9 second ticket still to rerun).
+
 ## UPDATE 12-14 00:32
 
 FIRST: read /root/lead-scratch/relay/psui-1214-0032.md (live2's answers to my 4 retakes + preselection-into-dialog findings) and check the guesses below against it.
