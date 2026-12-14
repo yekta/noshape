@@ -104,11 +104,11 @@ fn a_dimension_label_hovers_tan_selects_on_a_click_and_opens_on_a_double_click(c
     assert!(lit, "the box has the keyboard, its value selected");
 }
 
-/// Live sk-hover-matrix-1123 (TL / TD columns): with the Line or Dimension tool on a dimension doesn't light under the
-/// pointer (what is behind it does); with no tool it does. With Dimension on it still takes a press (live2
-/// ev1212-sketch-dimension-select-delete).
+/// Live sk-hover-matrix-1123 (TL column): with the Line tool on a dimension doesn't light under the pointer (what is
+/// behind it does); with no tool it does, and with Dimension on too (live2 ev1213-sketch-dimension-tool-hover-label-and-line
+/// s44: a fresh Dimension tool, the label and its line lit), which also takes a press (ev1212-sketch-dimension-select-delete).
 #[gpui::test]
-fn a_dimension_label_takes_no_hover_with_line_or_dimension_on(cx: &mut TestAppContext) {
+fn a_dimension_label_takes_no_hover_with_line_on(cx: &mut TestAppContext) {
     let Some(_gpu) = gpu_pointer() else { return };
     RENDERING.set(true);
     let (window, view) = line_then_dimension_tool(cx, "label-tools");
@@ -127,7 +127,7 @@ fn a_dimension_label_takes_no_hover_with_line_or_dimension_on(cx: &mut TestAppCo
         let lit = cx.update(|cx| (view.read(cx).viewport.read(cx).label_at(at).is_some(), view.read(cx).sketch.as_ref().is_some_and(|ed| ed.hover_constraint.is_some())));
         got.push((tool, lit));
     }
-    assert_eq!(got, vec![(Tool::Select, (true, true)), (Tool::Line, (false, false)), (Tool::Dimension, (true, false))], "tool, (label hit, dimension lit)");
+    assert_eq!(got, vec![(Tool::Select, (true, true)), (Tool::Line, (false, false)), (Tool::Dimension, (true, true))], "tool, (label hit, dimension lit)");
 }
 
 /// Live behaviours "cursors" (sketch, no tool): a dimension's value hovered shows `move`, also while it is dragged; a
@@ -324,6 +324,14 @@ fn with_a_value_box_open_lines_hover_and_a_click_selects_one(cx: &mut TestAppCon
     pointer_at(cx, window, &view, spots.top);
     let lit = hover(cx);
     assert!(lit.is_some_and(|e| lines.contains(&e)), "the top line lit under the pointer: {lit:?}");
+    // The line the box's dimension measures doesn't light (live2 ev1213-sketch-dimension-value-box-open-hover-other-line s35).
+    let measured = cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.constraint(cid).unwrap().kind.entities().to_vec());
+    assert!(measured.iter().any(|e| lines.contains(e)), "the width measures a line: {measured:?}");
+    pointer_at(cx, window, &view, spots.bottom);
+    let lit = hover(cx);
+    assert!(lit.is_none_or(|e| !measured.contains(&e)), "the measured line unlit: {lit:?}");
+    pointer_at(cx, window, &view, spots.top);
+    assert!(hover(cx).is_some_and(|e| lines.contains(&e)), "the top line lit again");
     click(cx, window, &view, (spots.left.x, spots.left.y));
     let selected = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().selection.clone());
     assert!(selected.len() == 1 && lines.contains(&selected[0]), "the left line selected: {selected:?}");

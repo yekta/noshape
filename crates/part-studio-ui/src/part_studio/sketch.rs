@@ -1166,7 +1166,17 @@ impl PartStudioView {
     fn sketch_hover_id(&self, id: Option<u32>, cx: &App) -> Option<u32> {
         let got = self.sketch_hover_pick(id, cx);
         let got = self.offset_past_a_point(got, cx);
-        self.acquired_end_past_its_curve(got, cx).or(got)
+        let got = self.acquired_end_past_its_curve(got, cx).or(got);
+        got.filter(|i| !self.under_open_value_box(*i, cx))
+    }
+
+    /// Whether pick `i` is what the dimension whose value box is open measures: it doesn't light while the box is open
+    /// (live2 ev1213-sketch-dimension-value-box-open-hover-other-line s35: the dimensioned line gave no hover, the other
+    /// line did, s32).
+    fn under_open_value_box(&self, i: u32, cx: &App) -> bool {
+        let (Some((cid, ..)), Some(ed), Some(built)) = (self.dim_input.as_ref(), self.sketch.as_ref(), self.built.as_ref()) else { return false };
+        let Some(Reference::SketchEntity { sketch, entity }) = built.picks.get(i).map(|t| &t.reference) else { return false };
+        *sketch == ed.feature && self.sketch_data(cx).and_then(|d| d.sketch.constraint(*cid).map(|c| c.kind.entities().contains(&noshape_sketch::EntityId(*entity)))).unwrap_or(false)
     }
 
     /// Offset passes over a point to the nearest curve in reach, else nothing (live2 sketch-hover-state-gaps-1211 cell 4:
@@ -1821,7 +1831,7 @@ impl PartStudioView {
             // A dimension label in the frame (`sketch_dimension_overlay`):
             // what its GPUI element did on hover and press.
             ViewportEvent::LabelHover(id) => {
-                let new = id.and_then(dim_label_of).filter(|_| !self.labels_inert() && self.sketch.as_ref().is_none_or(|ed| ed.tool != Tool::Dimension));
+                let new = id.and_then(dim_label_of).filter(|_| !self.labels_inert());
                 let prev = self.ui_mut().and_then(|u| std::mem::replace(&mut u.label_hover, new));
                 if let Some(ed) = &mut self.sketch {
                     let hover = match new {
@@ -5503,8 +5513,8 @@ impl PartStudioView {
             };
             if let Some(mut l) = crate::overlay_labels::row_box(window, cx, &b, anchor, dim_label_hit(cid)) {
                 // With a drawing tool on, a dimension doesn't hover or take a press: what is behind it does (live
-                // sk-hover-matrix-1123 TL). With Dimension on it doesn't light (TD) but a click selects it and a
-                // double-click opens its box (live2 ev1212-sketch-dimension-select-delete, -dblclick-edit-value).
+                // sk-hover-matrix-1123 TL). With Dimension on it lights with its line (live2 ev1213-sketch-dimension-
+                // tool-hover-label-and-line s44), a click selects it and a double-click opens its box (live2 ev1212-sketch-dimension-select-delete, -dblclick-edit-value).
                 if self.labels_inert() {
                     l.hit = None;
                 }
@@ -6217,7 +6227,7 @@ impl PartStudioView {
                     .whitespace_nowrap()
                     .children(dim_label_parts(text))
                     .on_hover(cx.listener(move |this, h: &bool, _, cx| {
-                        let h = *h && !this.labels_inert() && this.sketch.as_ref().is_none_or(|ed| ed.tool != Tool::Dimension);
+                        let h = *h && !this.labels_inert();
                         if let Some(u) = this.ui_mut() {
                             u.label_hover = if h { Some(cid) } else { u.label_hover.filter(|c| *c != cid) };
                         }

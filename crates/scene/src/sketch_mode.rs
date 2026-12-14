@@ -13007,6 +13007,34 @@ mod tests {
         assert!(corner_on_bottom, "the corner (0,0) on the bottom edge: {kinds:?}");
     }
 
+    /// Trim trims the hovered part of a cross on any side, down to the crossing (DECISIONS 4a21e974ae: live2 ev1214
+    /// trimmed the right and top parts, and the left too wherever its hover registered, -trim-hovered-right-part-27,
+    /// 370d97b4; its left and bottom takes without a hover trimmed nothing, not ported).
+    #[test]
+    fn trim_trims_the_hovered_part_of_a_cross_on_any_side() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        for (at, gone, kept) in [
+            (mm(13.0, 5.0), (mm(10.0, 5.0), mm(20.0, 5.0)), (mm(20.0, 5.0), mm(30.0, 5.0))),
+            (mm(27.0, 5.0), (mm(20.0, 5.0), mm(30.0, 5.0)), (mm(10.0, 5.0), mm(20.0, 5.0))),
+            (mm(20.0, -4.0), (mm(20.0, -8.0), mm(20.0, 5.0)), (mm(20.0, 5.0), mm(20.0, 18.0))),
+            (mm(20.0, 12.0), (mm(20.0, 5.0), mm(20.0, 18.0)), (mm(20.0, -8.0), mm(20.0, 5.0))),
+        ] {
+            let (mut ed, mut d) = editor(Tool::Line);
+            click(&mut ed, &mut d, mm(20.0, 18.0));
+            click(&mut ed, &mut d, mm(20.0, -8.0));
+            ed.set_tool(Tool::Select);
+            ed.set_tool(Tool::Line);
+            click(&mut ed, &mut d, mm(10.0, 5.0));
+            click(&mut ed, &mut d, mm(30.0, 5.0));
+            ed.set_tool(Tool::Trim);
+            ed.pointer_move(&mut d, at, false, false);
+            click(&mut ed, &mut d, at);
+            let segs: Vec<(DVec2, DVec2)> = d.sketch.entities().filter_map(|e| match d.sketch.curve(e.id) { Some(Curve2::Line { a, b }) => Some((a, b)), _ => None }).collect();
+            let has = |(p, q): (DVec2, DVec2)| segs.iter().any(|(a, b)| ((*a - p).length() < 1e-6 && (*b - q).length() < 1e-6) || ((*a - q).length() < 1e-6 && (*b - p).length() < 1e-6));
+            assert!(has(kept) && !has(gone) && segs.len() == 2, "a click at {at:?}: {segs:?}");
+        }
+    }
+
     /// Live sketch-dim-arc-angle s9-s10: Dimension, an arc clicked twice: the second click unpicks it and no dimension
     /// is made (ours opened a radius box).
     #[test]
