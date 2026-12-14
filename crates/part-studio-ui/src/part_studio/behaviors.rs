@@ -917,6 +917,9 @@ pub struct UiState {
     pub analysis_tool: Option<super::analysis_tools::AnalysisTool>,
     /// The next Curve/surface analysis opens on the right-clicked entity (a context menu set the selection to it).
     pub analysis_menu_target: bool,
+    /// The next Curve/surface analysis comes from Shift+C, which takes a preselection (live2 ev1214-key-shift-c-top-face-selected;
+    /// the toolbar's drops it).
+    pub analysis_by_key: bool,
     /// Show isocurves / ruled lines of the open dialog's feature, kept while
     /// the preview is the same.
     pub isocurves: std::cell::RefCell<Option<super::analysis_tools::IsocurveCache>>,
@@ -1301,6 +1304,7 @@ impl UiState {
             draft: None,
             analysis_tool: None,
             analysis_menu_target: false,
+            analysis_by_key: false,
             isocurves: Default::default(),
             tool_memory: Default::default(),
         }

@@ -179,9 +179,11 @@ impl PartStudioView {
         // the dialog opens empty and asks for a plane.
         let mut picked = picked;
         if self.ui.section.is_empty() && !self.selection.is_empty() {
-            let refs = self.selection.clone();
+            let refs = std::mem::take(&mut self.selection);
             picked = refs.iter().any(|r| self.section_frame(r).is_some());
             self.ui.section = self.planes_for(&refs, cx);
+            // The planes take the preselection: nothing stays selected (live2 ev1214-key-shift-x-top-face-selected).
+            self.refresh_scene(false, cx);
         }
         // Live (live2 view-tools-1118): turned off, then Shift+X with nothing selected: the last plane and its offset.
         if self.ui.section.is_empty() && self.selection.is_empty() {

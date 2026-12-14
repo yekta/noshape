@@ -9425,7 +9425,10 @@ impl Render for PartStudioView {
             }))
             .on_action(cx.listener(|this, _: &ToggleMateConnectors, _, cx| this.toggle_mate_connectors(cx)))
             // Onshape: Shift+C Curve/surface analysis, Shift+D Dihedral analysis.
-            .on_action(cx.listener(|this, _: &CurveSurfaceAnalysis, window, cx| this.toggle_analysis_tool(analysis_tools::ToolKind::CurveSurface, window, cx)))
+            .on_action(cx.listener(|this, _: &CurveSurfaceAnalysis, window, cx| {
+                this.ui.analysis_by_key = true;
+                this.toggle_analysis_tool(analysis_tools::ToolKind::CurveSurface, window, cx);
+            }))
             .on_action(cx.listener(|this, _: &DihedralAnalysis, window, cx| this.toggle_analysis_tool(analysis_tools::ToolKind::Dihedral, window, cx)))
             .on_action(cx.listener(|this, _: &ViewHighQuality, window, cx| this.toggle_high_quality(window, cx)))
             .on_action(cx.listener(|this, _: &PanLeft, _, cx| this.pan_by(-150.0, 0.0, cx)))

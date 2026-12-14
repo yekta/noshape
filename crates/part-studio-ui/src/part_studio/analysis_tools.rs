@@ -234,6 +234,7 @@ fn continuity_edge_color(c: Continuity) -> [u8; 4] {
 impl PartStudioView {
     /// Open a tool (or close it when it is the open one, like Shift+C/D).
     pub(super) fn toggle_analysis_tool(&mut self, kind: ToolKind, window: &mut Window, cx: &mut Context<Self>) {
+        let by_key = std::mem::take(&mut self.ui.analysis_by_key);
         if self.ui.analysis_tool.as_ref().is_some_and(|t| t.kind == kind) {
             self.close_analysis_tool(cx);
             return;
@@ -244,10 +245,11 @@ impl PartStudioView {
         // (Deviation takes preselected faces only, into the Surface tab: live doesn't take edges.)
         let takes = |r: &Reference| if kind == ToolKind::Deviation { matches!(r, Reference::Face(_)) } else { self.analysis_accepts(kind, r) };
         let pre: Vec<Reference> = self.selection.iter().filter(|r| takes(r)).filter_map(|r| self.tool_entity(kind, r)).collect();
-        // Curve/surface from the toolbar or Shift+C drops a preselection: its field opens empty, nothing selected (live
-        // analysis-curve-surface, live2 11-15); a context menu's opens on the right-clicked entity (edge-menu-curve-analysis).
+        // Curve/surface from the toolbar drops a preselection: its field opens empty, nothing selected (live
+        // analysis-curve-surface, live2 11-15); Shift+C takes it and keeps it selected (live2 ev1214-key-shift-c-top-face-
+        // selected: "Face of Extrude 1"); a context menu's opens on the right-clicked entity (edge-menu-curve-analysis).
         let from_menu = std::mem::take(&mut self.ui.analysis_menu_target);
-        let dropped = kind == ToolKind::CurveSurface && !from_menu && self.sketch.is_none() && !pre.is_empty();
+        let dropped = kind == ToolKind::CurveSurface && !from_menu && !by_key && self.sketch.is_none() && !pre.is_empty();
         let pre = if dropped { Vec::new() } else { pre };
         // A bend line selected in the flat view (live request 1622: Shift+C
         // opens the panel with "Edge").

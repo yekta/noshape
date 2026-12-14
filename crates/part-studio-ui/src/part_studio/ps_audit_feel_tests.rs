@@ -1534,3 +1534,29 @@ fn a_vertexs_section_view_needs_a_selected_face(cx: &mut TestAppContext) {
         "(Section view…, Curve/surface analysis…, Clear selection, Zoom to selection; the row after Make transparent…; the section planes)"
     );
 }
+
+/// Live2 ev1214-key-shift-c/x-top-face-selected: a face selected, Shift+C opens Curve/surface analysis with the face in
+/// its field and kept selected (the toolbar's drops it, analysis-curve-surface); Shift+X takes it as the section plane
+/// and nothing stays selected.
+#[gpui::test]
+fn shift_c_takes_a_selected_face_and_shift_x_clears_it(cx: &mut TestAppContext) {
+    let (window, view, _, _) = block_part(cx, "audit-shift-c-x-face");
+    let face = cx.update(|cx| view.read(cx).display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).expect("the part").face_refs[0].clone());
+    view.update(cx, |v, _| v.selection = vec![face.clone()]);
+    keys(cx, window, &["shift-c"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let c = cx.update(|cx| {
+        let v = view.read(cx);
+        (v.ui.analysis_tool.as_ref().map(|t| t.selection.len()), v.selection.len())
+    });
+    assert_eq!(c, (Some(1), 1), "Shift+C: (the field's picks, selected)");
+    keys(cx, window, &["escape"]);
+    view.update(cx, |v, _| v.selection = vec![face.clone()]);
+    keys(cx, window, &["shift-x"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let x = cx.update(|cx| {
+        let v = view.read(cx);
+        (v.ui.section_dialog.is_some(), v.ui.section.len(), v.selection.len())
+    });
+    assert_eq!(x, (true, 1, 0), "Shift+X: (Section view open, its planes, selected)");
+}
