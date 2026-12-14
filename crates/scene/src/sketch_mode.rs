@@ -13101,6 +13101,36 @@ mod tests {
         let cs = curves(&d);
         let ends: Vec<(DVec2, DVec2)> = cs.iter().filter(|c| matches!(c, Curve2::Arc { .. })).map(|c| (c.start_point(), c.end_point())).collect();
         assert!(ends.len() == 1 && [ends[0].0, ends[0].1].iter().any(|p| near(*p, mm(10.0, 5.0))) && [ends[0].0, ends[0].1].iter().any(|p| (p.x - 20e-3).abs() < 1e-6 && p.y > 10e-3), "the left part to the crossing: {cs:?}");
+        // Live2 15900c7f ev1214-sketch-trim-ellipse-left-part: an ellipse (20, 10) 12 x 6 cut by a vertical line x = 26,
+        // its far (left) part clicked: the small right arc (26, 4.8)-(26, 15.2) through (32, 10) stays, 2 COINCIDENT.
+        let (mut ed, mut d) = editor(Tool::Ellipse);
+        ed.world_per_px = wpp;
+        ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+        for p in [mm(20.0, 10.0), mm(32.0, 10.0), mm(20.0, 16.0)] {
+            click(&mut ed, &mut d, p);
+        }
+        ed.cancel();
+        ed.cancel();
+        ed.set_tool(Tool::Line);
+        click(&mut ed, &mut d, mm(26.0, 0.0));
+        click(&mut ed, &mut d, mm(26.0, 20.0));
+        ed.cancel();
+        let c0 = coincident(&d);
+        let y = 10.0 + 6.0 * (1.0 - (11.28f64 / 12.0).powi(2)).sqrt();
+        trim(&mut ed, &mut d, mm(8.72, y));
+        let cs = curves(&d);
+        let arcs: Vec<(DVec2, DVec2, DVec2)> = cs.iter().filter_map(|c| match *c {
+            Curve2::EllipticalArc { center, major, minor, start_param, end_param } => {
+                let at = |t: f64| center + major * t.cos() + major.perp().normalize() * minor * t.sin();
+                Some((at(start_param), at(end_param), at((start_param + end_param) / 2.0)))
+            }
+            _ => None,
+        }).collect();
+        let dy = 6.0 * (1.0 - 0.25f64).sqrt();
+        assert!(arcs.len() == 1 && !cs.iter().any(|c| matches!(c, Curve2::Ellipse { .. })), "one elliptical arc: {cs:?}");
+        let (s0, e0, m0) = arcs[0];
+        assert!(near(s0, mm(26.0, 10.0 - dy)) && near(e0, mm(26.0, 10.0 + dy)) && m0.x > 30e-3, "the right arc through (32, 10): {arcs:?}");
+        assert_eq!(coincident(&d) - c0, 2, "its ends on the line");
     }
 
     /// Live2 479565c6 (ev1214-sketch-trim-line-through-rectangle-top-stub, -trim-rectangle-top-side-cut-by-line,
