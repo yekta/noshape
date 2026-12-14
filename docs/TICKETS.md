@@ -37,7 +37,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   dcce77946, uipv-ev1212cl 1/2, 62/65): in a new Sketch 1 on Top, keys n h v i e p o y w k j b x u z, then Escape: live drops the active
   tool (Use, from u) and keeps Sketch 1 open, the "Drag to create zoom bounding box." prompt (from w) still up; ours cancels the sketch
   ("Sketch 1 has been canceled. Restore", dialog gone). Our states carry no .sketch.tool, so which key leaves ours with no tool is unmeasured.
-- [ ] P3 **EV1212-BOOLEAN-ROW-APPEARANCE-ITEM (psui)** ev1212-bool-intersect-then-suppress-boolean-undo-redo s94-95 (qa 12-13 22:5x,
+- [x] verified (qa 12-14 04:51, green ddd719298, fix 4eee49fe41, suite: vibex9 1/1, 108/108 states) P3 **EV1212-BOOLEAN-ROW-APPEARANCE-ITEM (psui)** ev1212-bool-intersect-then-suppress-boolean-undo-redo s94-95 (qa 12-13 22:5x,
   green dcce77946, uipv-ev1212bg): right-click Boolean 1 (intersect) in the feature list: live Rename, Edit…, Add selection to folder…,
   Suppress, Dynamic suppression, [Add comment], Zoom to selection, Show dependencies…, Delete; ours has the same plus **Add appearance to
   feature…** before Delete (Add comment is a left-out cloud row). Other 5 scenarios of the take match after remembered dialog values.
