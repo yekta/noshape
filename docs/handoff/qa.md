@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-11 14:0x)
+# QA handoff (agent qa; current state only, updated 2026-12-14 04:2x)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,33 +7,33 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-13 12-13 13:50 UTC)
+## RESUME HERE (12-14 04:2x UTC)
 FIRST: re-arm the waiter: `bash /root/qa-scratch/bin/wait4.sh` (background, timeout 7200000); re-arm on every fire. Output line N maps to
-unit N-4 of its `for u in` list (line 2 = Mac alerts+fails count); decode: L=$(grep -o 'for u in [^;]*' wait4.sh | head -1 | sed 's/for u
-in //'); set -- $L; i=$((n-4)); echo ${!i}. Per-step diffs: `cd ~/projects/noshape-wt/qa && QA_STEPS=1 python3 /root/qa-scratch/uipcmp/run.py
---compare-only --out <suite>/out <scenario> | grep STEPDIFF`. Notes/scores: /root/qa-scratch/scores-1212.txt (its tail = latest state).
-- 17:00 CUT (lead): verdict on the first sha CI tests 3-OS T1 green that contains BOTH bool's Windows fix 6a86120110 (heal OCCT's unify) AND
-  the impeller revert 5e1fee2054 (a2df8530 reverted; 69bd07c7 was only the queue branch). Candidate: CI 49109843276 on 52382a670f (started
-  12:31, in progress at 13:47; contains both). First watcher green with both: f6336bb16 (12:04); now e85251b0c. Timers 15:45 (check) and
-  16:50 (verdict) run cut-auto (log compat/cut-auto.log); check the sha it names contains both commits, add the Mac compat line, send the
-  lead <=5 lines. CI 49092549352 (8fb45ce6d6, pre-fix) failed only Windows Test 3 = the disc test. T2 scheduled runs don't count.
-- Mac compat (qa-mac-compat) running; last MACDIFF 0 (known 2: MAC-FILLET-HANG-INVALID-SOLID, MAC-IMPELLER-LOFT-TOPOLOGY).
-- Verify units (close rows on a match, docs-only land, tell owner):
-  qa-v-psuifix (waits 7eaf4347cc, in green): POCKET-SKETCH-AUTOHIDE, DELETE-PART-RENAMED-OWNER, the 4 fl-reorder tooltip seeds (psui 2c7ee2fa74),
-  SUPPRESSED-SKETCH-ROW-MENU, FIL3-FULL-ROUND-FAIL-FIELDS-RED. Also skasm's CIRCLE-AFTER-SECOND-CLICK (same pocket takes).
-  qa-v-psuifix2 (waits for psui fe1363f8, 61335a78, ed2431b4, 1c121efc + pins 838edffa on green): RENAMED-FEATURE-SELECTION-OWNER,
-  ROLLBACK-BAR-AFTER-REORDER, KT3-STL-EXTRUDE-DEFAULT-ADD, HIDDEN-PART / ROLLED-BACK / TOP-DROP ROW-TOOLTIP, 4 pinned Fillet/Chamfer takes.
-  qa-v-ev1212bq: UNION-EDGE-OWNER (core 11e0f5fa0e, in green) via ev1212-bool-union-then-chamfer s136-147. qa-v-csink: COUNTERSINK pin.
-- Seed rescores: qa-v-l2b77a..d (140: L2 77-90 + L4 59-70), qa-v-l2b91a/b (72: L2 91-97 + L4 71-77, in green). live2's next stack 08424723
-  (L2 98-100) not landed yet: arm like v-l2b91?.sh (scenarios from git show --stat minus seeds/*.txt; <=40 per unit).
-- Still armed: ev1212bj..bp, bq..by, bz..cl, cm..cy, cz..dc, chprobe (running 13:47), patovl3. All run one at a time on uipv.lock (vibex9,
-  heavily loaded today: 3-scenario runs took up to 78 min).
-- Filed + landed today 12:xx (psui): ROLLBACK-BAR-AFTER-REORDER b8f19c9dc5 (summary fixed 1debbfff94), RENAMED-FEATURE-SELECTION-OWNER
-  2f77d07036, ROLLED-BACK-ROW-TOOLTIP 27ca0fd0a9, TOP-DROP-ROW-TOOLTIP 52382a670f, HIDDEN-PART-ROW-TOOLTIP 94d8d4b6b6; earlier KT3-STL 746a07bc4c,
-  FIL3 73888d2b27, SUPPRESSED-SKETCH-ROW-MENU 072a35ca9b. VERIFIED: EV1212-CHAMFER-BESIDE-FILLET 3872e95dc0 (core told).
-  PENDING message to psui (>200k): the three tooltip rows (now superseded by psui's own 1c121efc; send only if still useful).
-- Matched today: ev1212aa ab ac ad ae ai aj ak al an aq (all), exp377b; after setup: kt1 kt2 kt3(4/5) fil3(4/5) ag ao chbf.
-  Rule: remembered-value / Keep tools diffs inside a take's reset setup are artefacts; compare from after the setup shot.
+unit N-4 of its `for u in` list (line 2 = Mac alerts+fails, 3 = cut-auto compat lines, 4 = "qa cut" alerts, last = GREEN); decode:
+L=$(grep -o 'for u in [^;]*' wait4.sh | head -1 | sed 's/for u in //'); set -- $L; i=$((n-4)); echo ${!i}. Per-step diffs: `cd
+~/projects/noshape-wt/qa && QA_STEPS=1 python3 /root/qa-scratch/uipcmp/run.py --compare-only --out <suite>/out <scenario> | grep STEPDIFF |
+grep -vE 'fields\[[0-9]+\]\.text|focus\.text'` (remembered dialog values are artefacts). Notes: /root/qa-scratch/scores-1212.txt (tail = state).
+- 05:00 CUT (lead 04:1x): GO/NO-GO for green ddd719298 once CI 49206149434 (03:33, scheduled, tests the last-green tag) finishes: macOS
+  Test 2 passed (bool's 1663 ignore in). Run cut-verdict (bin/cut-verdict.sh; cut-auto 04:50 timer does it) -> <=5 lines to the lead.
+  The three runs before failed only macOS Test 2 kernel_robustness::a_shell_with_a_wall_thinner_than_asked_fails_as_live (seed 1663).
+- v0.4.98: GO sent 12-13 21:1x, lead accepted. Self-check 2 = c2-impeller-loft stale copy (both Error->Ok on the new translation);
+  speed -> P2 SPEED-0498-REGEN (core, 237caca415; core has a fix ready). c2-impeller-loft re-translated on f6336bb168 (md5 395ae37a…),
+  installed vibex9 ~/qa/corpus + ymini qa-keep/docs/corpus (old *.bak-1128); 0.4.97 statuses refreshed (rel-0.4.97-status.jsonl).
+- Mac compat (qa-mac-compat; skips while ymini is unreachable, no vibex9 fallback): 69fcf1a4f MACDIFF 0, known 0 -> compat/mac/known.jsonl
+  emptied (bak known.jsonl.bak-1213b): any macOS diff now is new.
+- Verify queue (lead 12-13 21:2x): bin/uip-verify-e.sh, two lanes: A vibex9 :478 (uipv.lock, qaslot), B vibe2 :479 (uipv-b.lock, ~/bin/slot,
+  only free avail >= 15 GB and no bool gate). Fix verifies (agent != live2) first via uipv-prio/<label> marks. New live2 take commits:
+  `u=$(bash bin/arm-l2.sh <from-green> <to-green> <next index>)` (units qa-v-l2cNN, ~12 scenarios each; next index 15), prepend $u to wait4.sh.
+  Queued fix verifies: qa-v-boolapp (EV1212-BOOLEAN-ROW-APPEARANCE-ITEM, psui 4eee49fe41), qa-v-matvar (EV1212-MATERIAL-VARIABLE-TAB, psui
+  fec719f699), qa-v-psuifix2 (psui 5 subjects incl. 1c121efc), qa-v-csink (core COUNTERSINK pin). Close rows on a match, tell the owner.
+  Score queue: ~52 live2 ev1212 units + qa-v-l2c01..14 (ev1213 takes). Most ev1212 misses are remembered values (5 mm vs 2 mm).
+- Open rows filed 12-13/14 (owner told): psui EV1212-BOOLEAN-ROW-APPEARANCE-ITEM, EV1212-MATERIAL-VARIABLE-TAB (fix in, verify queued);
+  skasm EV1212-SKETCH-ESCAPE-AFTER-KEYS-CANCELS-SKETCH (P2), EV1212-DIMENSION-SECOND-CLICK-PICKS-PLANE; core SPEED-0498-REGEN.
+  psui tooltip seed ev1212-fl-reorder-above-input-tooltip-dwell-stay s6 still differs (no row; psui told).
+  Add comment rows are left-out cloud rows (DECISIONS 11-16): never count them.
+- Closed 12-13/14: EV1211-PS-B (core, 2f60c28f24), POCKET-SKETCH-AUTOHIDE, DELETE-PART-RENAMED-OWNER, SUPPRESSED-SKETCH-ROW-MENU, FIL3,
+  VERTEX-MENU-HIDE-ROWS, EDGE-MENU-WITH-FACE-SELECTED (rechecked after 0d115e521a 4/4), SELECT-OTHER-VERTEX-ROW, CONSUMED-TOOL-ROW-MENU.
+- PENDING: core (was 240k) not told EV1211-PS-B verified; the lead was asked to relay.
 
 ## Earlier (12-10 02:52 UTC)
 - v0.4.92 re-cut on green a0a4a6f71 (v3 5d273877fc + Draft opt-out ffb982a761): NO-GO (lead agreed; 05:00 cut skipped). Speed GO (5 docs
