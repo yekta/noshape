@@ -356,3 +356,8 @@ each: date, ruling, reason. Newest at the bottom of its section. A ruling here w
 - 12-14 (lead) Seed actions inside `js` steps (psui: 33 seeds, 28 PS, never replay in ours): from now live2 records every
   action as a plain drag/key/wheel/click step; `js` only for reads. Existing seeds: the owner converts a `js` action to an
   `"ours"` override when it maps 1:1 (same coordinates/keys/timing); any that don't map go to live2 for a re-record.
+- 12-14 (lead) Fill faces (core; 24 features: lofts-projected 10, examples 8, body-draft-naming 6): live's plate refines
+  adaptively (fill-plate-scale-1210: 0.6 % off at 2x scale), so exact area is not a target. (1) Parity area band 1e-3
+  relative for G1/G2 fill faces only; status, edge kinds and face counts stay exact. (2) Fix the real differences first
+  (Fill 5: live INFO for an Add no-op; edge kinds). (3) Re-count; if >= 10 features still differ only by fill shape
+  (e.g. bdn Fillet 2 corner patch 121.214 vs 121.9466, 0.6 %), un-shelve Fill (a), 2-day time box, staged.
