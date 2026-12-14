@@ -3,6 +3,7 @@
  "about": "A user session: a turned part. Sketch on Top, a stepped half-profile (0,0)-(40,0)-(40,8)-(25,8)-(25,12)-(0,12) with 40 / 12 dimensions; Revolve (full) about its bottom line; a groove rectangle (10,10)-(14,14) on Top, Revolve Remove about the cylindrical face; Chamfer 1 on the x 40 end and the step edge; Shift+7 isometric, a sketch on the x 40 end face (n: normal to), a circle r 2 centred 4.5 mm off the axis, Extrude Remove Through all; Circular pattern (Feature pattern) of that cut about the cylinder, 6; F. Live: every step ok. Profile on Top: the 40 dimension is created at the placement click (measured 40.20, box open), Enter \u2192 40; the 12 dimension's pick on the left line at (0,6), 2 s after that Enter, shows no hover and selects nothing, so the sketch closes with 1 dimension (the pick is dropped, not ported). Revolve 1 axis = Edge of Sketch 1; Revolve 2 (Remove) axis = Face of Revolve 1, merge scope Part 1; Chamfer 1 ok; Sketch 3 on Face of Revolve 1 (x 40 end) holds 1 circle; Extrude 1 Remove of Faces of Sketch 3; Circular pattern 1 of Extrude 1 takes the axis as Edge of Chamfer 1 (the click on the cylinder lands on the chamfer's edge). Feature list ends Sketch 1, Revolve 1, Sketch 2, Revolve 2, Chamfer 1, Sketch 3, Extrude 1, Circular pattern 1, all ok, one Part 1.",
  "area": "psui",
  "start": "empty",
+ "remembered": {"chamfer": {"length:Millimeter": {"width": "1 mm"}}},
  "steps": [
   {
    "do": "wait",

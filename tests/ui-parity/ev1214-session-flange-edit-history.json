@@ -3,6 +3,7 @@
  "about": "A user session: a flange edited after the fact. Built: circles r 30 / r 10 on Top (\u00d8 60 dimension), the ring extruded 8; a bolt hole (r 3 at (20,0)) cut Through all; Circular pattern \u00d74; Fillet r 1 on the outer top edge. Then: Sketch 1's \u00d8 60 double-clicked \u2192 70, \u2713; Fillet 1 dragged above Circular pattern 1; Circular pattern 1 suppressed, unsuppressed; Roll to here at Extrude 2, a Chamfer 1 on the bore's top edge added mid-history, Roll to end; Ctrl+Z \u00d73, Ctrl+Y \u00d73. State after each. Live: every step ok. \u00d8 dimension created at the placement click (measured 60.03), Enter \u2192 60. Editing Sketch 1 rolls the bar to it (every later feature shown rolled back) and the undo button goes disabled inside the sketch; dblclick on the \u00d8 opens its box, 70 + Enter \u2192 70, \u2713 regenerates all 6 features ok. Dragging Fillet 1 above Circular pattern 1 puts Circular pattern 1 in error; suppress shows it suppressed, unsuppress brings the error back. Roll to here at Extrude 2 \u2192 Fillet 1 and the pattern rolled back; Chamfer 1 is inserted after Extrude 2; Roll to end \u2192 pattern in error again. Ctrl+Z \u00d73 undoes, in order, Roll to end, the Chamfer 1 insert, Roll to here (each bar move is its own undo step); Ctrl+Y \u00d73 redoes them back in the same order.",
  "area": "psui",
  "start": "empty",
+ "remembered": {"fillet": {"length:Millimeter": {"radius": "3 mm"}}, "chamfer": {"length:Millimeter": {"width": "1 mm"}}},
  "steps": [
   {
    "do": "click",

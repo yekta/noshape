@@ -3,6 +3,7 @@
  "about": "block 40x30x10: Fillet open; drag a box right-to-left around the whole block (crossing); query contents? Escape. Live: Fillet open, a right-to-left (crossing) box around the whole block puts the same 12 edges in Entities to fillet (selection 12 EDGE); Escape closes, nothing selected.",
  "area": "psui",
  "start": "block",
+ "remembered": {"fillet": {"length:Millimeter": {"radius": "2 mm"}}},
  "steps": [
   {
    "do": "click",

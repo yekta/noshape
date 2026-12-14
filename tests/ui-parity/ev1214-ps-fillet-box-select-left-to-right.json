@@ -3,6 +3,7 @@
  "about": "block 40x30x10: Fillet open; drag a box left-to-right around the whole block (window); which edges/faces land in the Fillet query? Escape. Live: Fillet open, a left-to-right (window) box around the whole block (1058,415)-(1288,580) puts all 12 edges in Entities to fillet (12 x 'Edge of Extrude 1'), no faces; Escape closes the dialog, nothing selected.",
  "area": "psui",
  "start": "block",
+ "remembered": {"fillet": {"length:Millimeter": {"radius": "2 mm"}}},
  "steps": [
   {
    "do": "click",
