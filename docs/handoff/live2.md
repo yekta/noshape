@@ -4,10 +4,11 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (16:1x UTC 12-14) lists/gens in /root/live2-scratch/l24 (c141 = c141-c143 gens/js/live*.json)
-- RUNNING 16:1x: lead (s)(t)(u) = c187/gen.py (L2 dimension-types + feature-list-parts, L4 extrude-manipulators); psui re-records
-  (17 seeds) = c188/gen.py from MAIN seeds + old live outs, queued after c187; recorder 12-14.2: step "quick" (no settle/state),
-  wheel pre_ms/after_ms. Then compare each with its Live text, put PUT_OVERWRITE=1, land, tell psui; c187 findings to the lead.
+## NOW (17:5x UTC 12-14) lists/gens in /root/live2-scratch/l24 (c141 = c141-c143 gens/js/live*.json)
+- DONE 17:5x: lead (s)(t)(u) queued 3cc0a9cd (c187+c189: dimension angle-radius / distance-edit split after a 1500 s timeout,
+  extrude-manipulators, feature-list-parts), (t2) up-to-picks 7ecbff3c (Extrude = sticky L4); psui re-records ef92a386 (c188-c192,
+  notes c188/notes.json, overwrote psui ours of 59a4afbb43; psui told). Recorder 12-14.4: quick skips settle/autoshot/key pointer read;
+  sketch_point resolve ~4 s per step: timed walks use px. Lead told; queue empty, asked for the next list.
 - DONE 12-14 15:4x: lead (p)(q)(r) queued 8abd6fb0 (5 ev1214-session-* seeds, c182-c186; lead told; queue empty). DECISIONS
   42ca3ca1fe: EVERY action is a plain step (drag/key/wheel/click; long press = drag {rel_px:[0,0], moves:1, hold:true} ...
   release); js ONLY reads. psui may send a re-record list (old seeds with js actions). Lint: grep -l "mouse\.\|keyboard\." on js.
