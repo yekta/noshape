@@ -320,3 +320,7 @@ each: date, ruling, reason. Newest at the bottom of its section. A ruling here w
   every take where the hover registered, live trimmed the hovered part. Ours trims the hovered part on any side and
   places an Offset copy on the pointer's side. Revisit only with a take whose hover list names the part and still
   shows the live result.
+- 12-14 (lead, 03:0x) Correction to the 02:5x Offset half: Offset follows live, not the pointer. Three live sessions
+  (workflows-1122 s16-18 with a preview, ev1214 L2 twice) place the copy where the preview shows it (right of the line's
+  direction) and the flip arrow sets the side; that is design, not a hover artefact. Ours keeps the previewed side; the
+  Trim half (trim the hovered part on any side) stands.
