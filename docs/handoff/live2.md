@@ -4,8 +4,13 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (09:3x UTC 12-14) lists/gens in /root/live2-scratch/l24 (c141 = c141-c143 gens/js/live*.json)
-- DONE c158 (e) sketch-heavy (f) boolean (g) hover-on-selected + c159 fillet glyph seed: queued b43a2fa5; rings live regen times for bool in dec1211/out/c2-rings-loft.json. Below-profile sketch hovers read [] in (e) (trim/mirror dropped): unexplained, probe if asked.
+## NOW (12:1x UTC 12-14) lists/gens in /root/live2-scratch/l24 (c141 = c141-c143 gens/js/live*.json)
+- DONE c160-c165 queued 9a589f3e (10 seeds): (e) retaken (c162/gen.py; the constraints MOVE geometry, so picks follow the solved
+  sketch: Trim at (22.17,-4) hover ids '1'+'2'; the construction line hovers at x 10, not x 24, after the Trim). (h) face/offset plane (c161;
+  Plane type via dropdown pick Offset, field "Offset distance"); (i) view handling (runner view_cube points = iso-cube pixels:
+  Shift+7 first; section off = view-cube menu "Turn off section view", c161/vcmenu.js). Escape: never clears a selection in live
+  (controls in ev1214-probe-escape-controls: ends Line, cancels Extrude; CDP and xdotool give identical trusted keydown/keyup 27).
+  Construction: 2nd toolbar click turns the mode off; Escape does not. Key logger c164/klog-*.js. Queue empty; lead told.
 - DONE 12-14: c153 4 sessions (gen c153/gen.py, DIM helper places 18 mm clear; chained dims via DIM2, no 2nd d) queued 8d9a33fa ->
   folded into 2dc55ec9 (+ c156 placement-distance seed r1, 6/6 consistent: click <=29 px from the picked line clears the pick,
   >=44 px places with box focused) -> folded into 5953ad20 (+ c157 psui retake asm-drag-part2-held-over-empty s20 -> vertex (60,20,10)).
