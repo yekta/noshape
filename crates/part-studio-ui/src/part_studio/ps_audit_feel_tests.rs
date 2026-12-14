@@ -1487,3 +1487,50 @@ fn an_edges_section_view_cuts_through_the_selected_face(cx: &mut TestAppContext)
     }
     assert_eq!(got, [(vec![(1, "Top".to_string())], 0), (vec![(1, "Front".to_string())], 0)], "(the section planes, the selection left)");
 }
+
+/// Live2 025282271e/0c4773f94e (relay 12-14 items 2, 8): the block's front top corner right-clicked with nothing selected
+/// has no Section view…, Curve/surface analysis…, Clear selection or Zoom to selection; with the top face selected it
+/// offers Section view… right after Make transparent…, which cuts "Section plane 1 (Top)".
+#[gpui::test]
+fn a_vertexs_section_view_needs_a_selected_face(cx: &mut TestAppContext) {
+    let block = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "depth": "10 mm" } }
+    ] });
+    let mut got = Vec::new();
+    for selected in [false, true] {
+        let (window, view) = part_studio_from(cx, &format!("audit-vertex-section-{selected}"), Some(block.clone()));
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+        draw(cx, window);
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+            let b = v.display.bodies.first().expect("the block");
+            let face = b.face_refs.iter().find(|r| v.frame_of_ref(r).is_some_and(|f| f.normal.dot(glam::DVec3::Z) > 0.999)).expect("the top face").clone();
+            let (vertex, _) = b.vertex_refs.iter().zip(&b.mesh.vertices).find(|(_, q)| q[0].abs() < 1e-6 && q[1].abs() < 1e-6 && (q[2] - 0.01).abs() < 1e-6).expect("the corner");
+            let pick = v.built.as_ref().and_then(|p| p.picks.ids_for(vertex).first().copied()).expect("the vertex's pick");
+            let at = v.viewport.read(cx).project(glam::DVec3::new(0.0, 0.0, 0.01)).expect("on screen");
+            let position = v.viewport.read(cx).origin() + gpui_kit::point(px(at.x as f32), px(at.y as f32));
+            v.selection = if selected { vec![face] } else { vec![] };
+            let vp = v.viewport.clone();
+            v.on_viewport_event(&vp, &ViewportEvent::ContextMenu { pick: Some(pick), position }, w, cx);
+        }))
+        .unwrap();
+        let labels = cx.update(|cx| view.read(cx).context_menu.as_ref().map(|(_, m, _)| m.read(cx).labels()).unwrap_or_default());
+        let rows: Vec<bool> = ["Section view…", "Curve/surface analysis…", "Clear selection", "Zoom to selection"].iter().map(|l| labels.iter().any(|m| m == l)).collect();
+        let after = labels.iter().position(|l| l == "Make transparent…").and_then(|i| labels.get(i + 1)).cloned().unwrap_or_default();
+        let mut chips = Vec::new();
+        if selected {
+            assert!(click_on(cx, window, "menu:Section view…"), "no Section view… row: {labels:?}");
+            wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+            chips = cx.update(|cx| view.read(cx).section_chips());
+        }
+        got.push((rows, after, chips));
+    }
+    assert_eq!(
+        got,
+        [
+            (vec![false; 4], "———".to_string(), vec![]),
+            (vec![true, true, true, true], "Section view…".to_string(), vec![(1, "Top".to_string())])
+        ],
+        "(Section view…, Curve/surface analysis…, Clear selection, Zoom to selection; the row after Make transparent…; the section planes)"
+    );
+}
