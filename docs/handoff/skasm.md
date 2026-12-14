@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-14 09:00 UTC. Read docs/DECISIONS.md
+Updated 2026-12-14 09:52 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -9,7 +9,32 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
 - 12-13 14:59 RESUME HERE (newest; the blocks below hold where this doesn't say).
-  - 12-14 09:00 (context cap, NEWEST): 88e3df3482 LANDED. skasm-mac rebased on main, local NOT queued:
+  - 12-14 09:52 (context cap, NEWEST): skasm-mac rebased on origin/main (09:4x), local, NOT queued, in order:
+    644e5151b3 ellipse Trim test; a4f15bb0b2 corner drag snap; 02043669de model_edge_at nearest; f19ccafe22 Perpendicular
+    reach past a line's end 20.2 px (fillet-separate-lines s18); 3d30c3268a run.py js_scans_as_live (a js step with
+    js.hit.p -> click/hover at that px; test_compare); 60b891eca5 fillet/chamfer (second corner that can't take R:
+    selected silently, Enter makes the rest + FILLET_INVALID message, no box; smooth line-arc joint: picked, Enter
+    nothing (Sketch::smooth_corner); line+arc chamfer, arc end at chord d); e16fcc02d4 "WIP nearer model edge
+    (unverified)" = psui unhovered_snap `nearer` + test (debug prints REMOVED): reword/fold once the replay confirms;
+    bf1008d50a a line isn't woken by a move off its own end point (qa P2 EV1213-SKETCH-HOVER-WOKEN-START-INFERENCE
+    1p75-right + draw-far; test fails without). Scene 472 + psui 1233 + sketch pass, clippy clean (Mac, before bf10).
+    UNCOMMITTED: inference.rs test a_plumb_end_7p5_px_off_the_origins_level_takes_it (passes w/o change: qa P2
+    EV1212-SKETCH-FIRST-LINE-MISSING-HORIZONTAL two-crossing-lines s9 live end snaps to the origin level 7.5 px away,
+    ours 2.0652; the sketch crate does it, so the app's ctx differs: read the replay's UI-DUMP step 9).
+    RUNNING (local task, log ~/tmp/skasm/rpnext-run.log): waits for rpdbg (~/tmp/skasm/rpdbg-run.log, DRAG-SNAP lines
+    from the old debug binary b207 for the 2 corner seeds), then builds b208 on vibex9 and runs ~/tmp/skasm/rpnext.sh
+    (39 seeds: rpcons 16 + placement-distance + 4 hover-first-line-start + 6 fillet diffs + 2 js hover seeds +
+    two-crossing-lines + 2 corner + 7 circle seeds; output vibex9 ~/tmp/skasm/rpnext). rpcirc's own run was dropped
+    (folded in). Fillet replay 11/17 before these fixes.
+    TODO: (1) live2 glyph answer (relay file): in the Fillet tool live draws NO constraint glyph tiles: hide glyphs
+    and their hold margin while Fillet is on (two-sides-click s22; seed ev1214-sketch-fillet-glyph-tile-r1, lands with
+    live2's batch); picked line band +-4 px, 11 px nearest a corner go to the point. (2) hover 1p5-above-its-y: live's
+    start aligns with the LAST line's end 236 px away (7 px off level) - LAST_LINE_END_PX 15 limit is refuted there,
+    but unlimited breaks 4 scene tests (2abf6100, tool-off-on, strokes, 8c9300b7b7): find what differs (dump).
+    (3) flange session: live's Undo button is off whenever ANY dialog opens (sketch edit, Extrude, Pattern, Fillet,
+    Chamfer) until its first change; ours = doc can_undo (app-core doc_model / ui_script "undo"): cross-dialog, tell
+    the lead who owns it. (4) then land the stack (squash WIP), TICKETS rows for the two qa P2s.
+  - 12-14 09:00 (context cap): 88e3df3482 LANDED. skasm-mac rebased on main, local NOT queued:
     24815d49ba ellipse Trim test; 13e24cb242 corner drag snap + psui test a_line_end_dragged_near_a_model_corner
     (fails without; scene 468 + psui 1231 pass, clippy clean); 39c22ce5a5 model_edge_at nearest on screen + test.
     UNCOMMITTED (diagnosis): psui sketch.rs unhovered_snap `nearer` (hovered GPU edge vs plane_edge_snap: the plane one
