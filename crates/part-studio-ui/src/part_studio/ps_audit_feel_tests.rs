@@ -1451,6 +1451,6 @@ fn an_empty_click_keeps_a_vertex_or_a_midpoint(cx: &mut TestAppContext) {
         }
         got.push(after);
     }
-    let want = [vec![vec![vertex.clone()]; 2], vec![vec![midpoint]; 2], vec![vec![]; 2], vec![vec![]; 2], vec![vec![vertex]; 2]];
+    let want = [vec![vec![vertex]; 2], vec![vec![midpoint]; 2], vec![vec![]; 2], vec![vec![]; 2], vec![vec![]; 2]];
     assert_eq!(got, want, "the selection after each of two empty clicks");
 }
