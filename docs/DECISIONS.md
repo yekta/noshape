@@ -367,3 +367,7 @@ each: date, ruling, reason. Newest at the bottom of its section. A ruling here w
   lights the row and draws no submenu; hover opens it. The 12-14 probe's "click opens" fits a hover before the click. Ours:
   submenus open on hover only; a click on a submenu row changes nothing (doesn't open a closed one, doesn't close an open
   one). The recorded-state comparison of e67545864e stands.
+- 12-14 (lead) Drift check (live2 8c42968d): on 5 of qa's 11-03 sketch seeds live now leaves the selection empty when the
+  Dimension tool clicks a line in the default oblique view (no value box; hover still lights it). Treated as a live
+  failure (parity, not shortcomings): the 11-03 behaviour stays our target; those 5 seeds are excluded from scoring until
+  live2 retakes them in a top view (and rules out the recorder). The 2 view-distance drifts score as recorded.
