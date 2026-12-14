@@ -1,0 +1,318 @@
+{
+ "name": "ev1214-probe-drag-line-end-to-line-middle",
+ "start": "empty",
+ "about": "skasm probe (mm) (lead 12-14): Sketch on Top, n; line 2 (0,0)-(20,0), line 1 (25,10)-(40,22); drag line 1's end (25,10) onto line 2's middle (10,0) (15 moves x 60 ms), held there 50 / 90 / 300 ms before release (the shot during the hold shows the inference glyphs), then the sketch read (does live add MIDPOINT and/or HORIZONTAL?), undo after each. Live: line 1 (25.06,10.05)-(40.2,22.17) end dragged onto line 2's middle and released after a 50 / 90 / 300 ms hold: every time live adds MIDPOINT only (line 1 now (10.05,0)-(40.2,22.17)), no HORIZONTAL; undo restores. The held shots show the drag state before release.",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     20,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     25,
+     10
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     40,
+     22
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "shot",
+   "name": "mm-lines"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "sketch_point": [
+     25,
+     10
+    ]
+   },
+   "to": {
+    "sketch_point": [
+     10,
+     0
+    ]
+   },
+   "moves": 15,
+   "interval_ms": 60,
+   "hold": true,
+   "end_ms": 50
+  },
+  {
+   "do": "shot",
+   "name": "mm-50-held"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/hov-ids.js"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "shot",
+   "name": "mm-50-dropped"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "sketch_point": [
+     25,
+     10
+    ]
+   },
+   "to": {
+    "sketch_point": [
+     10,
+     0
+    ]
+   },
+   "moves": 15,
+   "interval_ms": 60,
+   "hold": true,
+   "end_ms": 90
+  },
+  {
+   "do": "shot",
+   "name": "mm-90-held"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/hov-ids.js"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "shot",
+   "name": "mm-90-dropped"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "sketch_point": [
+     25,
+     10
+    ]
+   },
+   "to": {
+    "sketch_point": [
+     10,
+     0
+    ]
+   },
+   "moves": 15,
+   "interval_ms": 60,
+   "hold": true,
+   "end_ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "mm-300-held"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/hov-ids.js"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "shot",
+   "name": "mm-300-dropped"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "shot",
+   "name": "done"
+  }
+ ]
+}
