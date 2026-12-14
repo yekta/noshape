@@ -385,9 +385,14 @@ impl PartStudioView {
                 .when(on, |d| d.text_color(pal.accent).font_weight(FontWeight::MEDIUM).child(div().absolute().left_0().right_0().bottom_0().h(px(2.)).bg(pal.accent)))
                 .when(!on, |d| d.text_color(pal.text))
                 .child(name)
-                .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                     if let Some(m) = &mut this.ui.material_panel {
                         (m.custom, m.variable) = (which == 1, which == 2);
+                    }
+                    // The Variable tab leaves no field focused (live2 ev1213-material-variable-tab-no-variables: focus
+                    // none), so Esc reaches the panel and closes it; the Library search it held isn't drawn there.
+                    if which == 2 {
+                        window.focus(&this.focus, cx);
                     }
                     cx.notify();
                 }))
