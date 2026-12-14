@@ -1,18 +1,23 @@
 {
  "scenario": "sketch-drag-dimensioned-rectangle",
- "recorded": "2026-11-03T21:23:43.052Z",
+ "recorded": "2026-12-14T21:31:22.910Z",
  "app": {
   "name": "live",
-  "version": "web runtime ca5abdc1f92d5fa41125",
+  "version": "web runtime 4c2d0459d25659e861f8",
   "platform": "linux (Chrome over CDP, software GL)",
-  "recorder": "2026-11-05.0 backfilled"
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-14.5"
  },
  "live": {
-  "document": "372245a4cbbdaa48cb0bdfdb",
-  "workspace": "4c74b00690b3ab194f1c78a9",
-  "element": "af761e5d79d4fa44b6a3fc85",
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "96663039d748842f7c25efc6",
+  "element": "0d9ff0bfd16645896824e439",
   "start": "empty",
-  "startElement": "16c3ef729d456774c1da81b8"
+  "startElement": "4eec9edd3fdbccf544498d1e",
+  "runner": "live2 .nstate-uip-4.json"
  },
  "start": {
   "focus": {
@@ -20,6 +25,7 @@
   },
   "dialog": null,
   "dialogs": [],
+  "panels": null,
   "list": null,
   "selection": {
    "count": 0,
@@ -37,7 +43,35 @@
   },
   "message": null,
   "tooltip": null,
-  "sketch": null
+  "sketch": null,
+  "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    0,
+    0,
+    0
+   ],
+   "eye_mm": [
+    67.5,
+    -116.913,
+    77.942
+   ],
+   "width_mm": 460.686,
+   "height_mm": 243.974,
+   "mmPerPixel": 0.275365,
+   "orthographic": true
+  },
+  "measure": null
  },
  "steps": [
   {
@@ -49,8 +83,16 @@
     }
    },
    "ok": true,
+   "ti": 28719,
+   "tmove": 28786,
+   "moves": 3,
+   "tdown": 31307,
    "at": [
     155,
+    58
+   ],
+   "atExact": [
+    155.2578125,
     58
    ],
    "state": {
@@ -68,7 +110,7 @@
        "kind": "query",
        "items": [],
        "active": true,
-       "state": "ok"
+       "state": "error"
       },
       {
        "label": "Disable imprinting",
@@ -92,7 +134,7 @@
         "kind": "query",
         "items": [],
         "active": true,
-        "state": "ok"
+        "state": "error"
        },
        {
         "label": "Disable imprinting",
@@ -105,6 +147,7 @@
       "ok": "disabled"
      }
     ],
+    "panels": null,
     "list": null,
     "selection": {
      "count": 0,
@@ -138,9 +181,39 @@
      "constraints": null,
      "dimensions": null,
      "error": "sketch model not reached"
-    }
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 54188
+   "t": 38594,
+   "te": 38594,
+   "shot": "sketch-drag-dimensioned-rectangle-s01.png"
   },
   {
    "step": 2,
@@ -151,9 +224,17 @@
     }
    },
    "ok": true,
+   "ti": 38937,
+   "tmove": 38999,
+   "moves": 3,
+   "tdown": 41418,
    "at": [
     1083,
     568
+   ],
+   "atExact": [
+    1082.5,
+    568.2222222222222
    ],
    "state": {
     "focus": {
@@ -211,6 +292,7 @@
       "ok": "enabled"
      }
     ],
+    "panels": null,
     "list": null,
     "selection": {
      "count": 0,
@@ -240,13 +322,43 @@
     "tooltip": null,
     "sketch": {
      "tool": null,
-     "entities": null,
-     "constraints": null,
-     "dimensions": null,
-     "error": "sketch model not reached"
-    }
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      98.537,
+      -170.671,
+      113.781
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 64136
+   "t": 43538,
+   "te": 43538,
+   "shot": "sketch-drag-dimensioned-rectangle-s02.png"
   },
   {
    "step": 3,
@@ -255,6 +367,16 @@
     "key": "g"
    },
    "ok": true,
+   "ti": 43780,
+   "pointer": {
+    "at": [
+     1082,
+     568
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 43789,
    "state": {
     "focus": {
      "kind": "none"
@@ -311,6 +433,7 @@
       "ok": "enabled"
      }
     ],
+    "panels": null,
     "list": null,
     "selection": {
      "count": 0,
@@ -340,13 +463,43 @@
     "tooltip": null,
     "sketch": {
      "tool": "Corner rectangle",
-     "entities": null,
-     "constraints": null,
-     "dimensions": null,
-     "error": "sketch model not reached"
-    }
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      98.537,
+      -170.671,
+      113.781
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 67511
+   "t": 45782,
+   "te": 45782,
+   "shot": "sketch-drag-dimensioned-rectangle-s03.png"
   },
   {
    "step": 4,
@@ -360,11 +513,20 @@
     }
    },
    "ok": true,
+   "ti": 46046,
+   "tmove": 46098,
+   "moves": 2,
    "hover": [
     "IB"
    ],
+   "tdown": 48996,
+   "tup": 49122,
    "at": [
-    1082,
+    1083,
+    519
+   ],
+   "atExact": [
+    1083,
     519
    ],
    "state": {
@@ -423,6 +585,7 @@
       "ok": "enabled"
      }
     ],
+    "panels": null,
     "list": null,
     "selection": {
      "count": 0,
@@ -454,10 +617,41 @@
      "tool": "Corner rectangle",
      "entities": [],
      "constraints": [],
-     "dimensions": []
-    }
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      98.537,
+      -170.671,
+      113.781
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 75519
+   "t": 51200,
+   "te": 51200,
+   "shot": "sketch-drag-dimensioned-rectangle-s04.png"
   },
   {
    "step": 5,
@@ -471,9 +665,18 @@
     }
    },
    "ok": true,
+   "ti": 51580,
+   "tmove": 51678,
+   "moves": 2,
    "hover": [],
+   "tdown": 57937,
+   "tup": 58034,
    "at": [
-    1206,
+    1213,
+    515
+   ],
+   "atExact": [
+    1213,
     515
    ],
    "state": {
@@ -532,6 +735,7 @@
       "ok": "enabled"
      }
     ],
+    "panels": null,
     "list": null,
     "selection": {
      "count": 0,
@@ -578,10 +782,94 @@
       "PARALLEL",
       "PERPENDICULAR"
      ],
-     "dimensions": []
-    }
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         30.0008,
+         0
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         20.1827
+        ],
+        [
+         30.0008,
+         20.1827
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         20.1827
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         30.0008,
+         0
+        ],
+        [
+         30.0008,
+         20.1827
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      98.537,
+      -170.671,
+      113.781
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 85468
+   "t": 60074,
+   "te": 60074,
+   "shot": "sketch-drag-dimensioned-rectangle-s05.png"
   },
   {
    "step": 6,
@@ -590,6 +878,16 @@
     "key": "Escape"
    },
    "ok": true,
+   "ti": 60305,
+   "pointer": {
+    "at": [
+     1213,
+     515
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 60311,
    "state": {
     "focus": {
      "kind": "none"
@@ -646,6 +944,7 @@
       "ok": "enabled"
      }
     ],
+    "panels": null,
     "list": null,
     "selection": {
      "count": 0,
@@ -692,10 +991,94 @@
       "PARALLEL",
       "PERPENDICULAR"
      ],
-     "dimensions": []
-    }
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         30.0008,
+         0
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         20.1827
+        ],
+        [
+         30.0008,
+         20.1827
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         20.1827
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         30.0008,
+         0
+        ],
+        [
+         30.0008,
+         20.1827
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      98.537,
+      -170.671,
+      113.781
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 87457
+   "t": 63746,
+   "te": 63746,
+   "shot": "sketch-drag-dimensioned-rectangle-s06.png"
   },
   {
    "step": 7,
@@ -704,6 +1087,16 @@
     "key": "d"
    },
    "ok": true,
+   "ti": 64008,
+   "pointer": {
+    "at": [
+     1213,
+     515
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 64019,
    "state": {
     "focus": {
      "kind": "none"
@@ -760,6 +1153,7 @@
       "ok": "enabled"
      }
     ],
+    "panels": null,
     "list": null,
     "selection": {
      "count": 0,
@@ -806,10 +1200,94 @@
       "PARALLEL",
       "PERPENDICULAR"
      ],
-     "dimensions": []
-    }
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         30.0008,
+         0
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         20.1827
+        ],
+        [
+         30.0008,
+         20.1827
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         20.1827
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         30.0008,
+         0
+        ],
+        [
+         30.0008,
+         20.1827
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      98.537,
+      -170.671,
+      113.781
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 89759
+   "t": 66032,
+   "te": 66032,
+   "shot": "sketch-drag-dimensioned-rectangle-s07.png"
   },
   {
    "step": 8,
@@ -823,12 +1301,19 @@
     }
    },
    "ok": true,
-   "hover": [
-    "JFB"
-   ],
+   "ti": 66302,
+   "tmove": 66360,
+   "moves": 2,
+   "hover": [],
+   "tdown": 71457,
+   "tup": 71557,
    "at": [
-    1127,
-    532
+    1130,
+    533
+   ],
+   "atExact": [
+    1130,
+    533
    ],
    "state": {
     "focus": {
@@ -886,16 +1371,11 @@
       "ok": "enabled"
      }
     ],
+    "panels": null,
     "list": null,
     "selection": {
-     "count": 1,
-     "items": [
-      {
-       "kind": "SKETCH_ENTITY",
-       "owner": null,
-       "id": "JFB"
-      }
-     ]
+     "count": 0,
+     "items": []
     },
     "features": {
      "rows": [
@@ -904,9 +1384,9 @@
        "state": "ok",
        "selected": true,
        "editing": true,
-       "related": true,
+       "related": false,
        "hidden": false,
-       "cls": "related-highlight edited selected"
+       "cls": "edited selected"
       }
      ],
      "rollbackAfter": "Sketch 1"
@@ -938,10 +1418,94 @@
       "PARALLEL",
       "PERPENDICULAR"
      ],
-     "dimensions": []
-    }
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         30.0008,
+         0
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         20.1827
+        ],
+        [
+         30.0008,
+         20.1827
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         20.1827
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         30.0008,
+         0
+        ],
+        [
+         30.0008,
+         20.1827
+        ]
+       ]
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      98.537,
+      -170.671,
+      113.781
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 97045
+   "t": 73614,
+   "te": 73614,
+   "shot": "sketch-drag-dimensioned-rectangle-s08.png"
   },
   {
    "step": 9,
@@ -955,21 +1519,23 @@
     }
    },
    "ok": true,
+   "ti": 73925,
+   "tmove": 74013,
+   "moves": 2,
    "hover": [],
+   "tdown": 78515,
+   "tup": 78614,
    "at": [
-    1113,
-    544
+    1115,
+    545
+   ],
+   "atExact": [
+    1115,
+    545
    ],
    "state": {
     "focus": {
-     "kind": "other",
-     "tag": "input",
-     "text": "29.48001 mm",
-     "selection": [
-      0,
-      11
-     ],
-     "all": true
+     "kind": "none"
     },
     "dialog": {
      "title": "Sketch 1",
@@ -1023,6 +1589,7 @@
       "ok": "enabled"
      }
     ],
+    "panels": null,
     "list": null,
     "selection": {
      "count": 0,
@@ -1069,16 +1636,94 @@
       "PARALLEL",
       "PERPENDICULAR"
      ],
-     "dimensions": [
+     "dimensions": [],
+     "geometry": [
       {
-       "kind": "LINEAR",
-       "value": 29.480009,
-       "expression": null
+       "kind": "line",
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         30.0008,
+         0
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         20.1827
+        ],
+        [
+         30.0008,
+         20.1827
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         20.1827
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         30.0008,
+         0
+        ],
+        [
+         30.0008,
+         20.1827
+        ]
+       ]
       }
      ]
-    }
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      98.537,
+      -170.671,
+      113.781
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 106506
+   "t": 80709,
+   "te": 80709,
+   "shot": "sketch-drag-dimensioned-rectangle-s09.png"
   },
   {
    "step": 10,
@@ -1087,16 +1732,11 @@
     "text": "40"
    },
    "ok": true,
+   "ti": 81007,
+   "tdown": 81008,
    "state": {
     "focus": {
-     "kind": "other",
-     "tag": "input",
-     "text": "40",
-     "selection": [
-      2,
-      2
-     ],
-     "all": false
+     "kind": "none"
     },
     "dialog": {
      "title": "Sketch 1",
@@ -1150,6 +1790,7 @@
       "ok": "enabled"
      }
     ],
+    "panels": null,
     "list": null,
     "selection": {
      "count": 0,
@@ -1196,16 +1837,94 @@
       "PARALLEL",
       "PERPENDICULAR"
      ],
-     "dimensions": [
+     "dimensions": [],
+     "geometry": [
       {
-       "kind": "LINEAR",
-       "value": 29.480009,
-       "expression": null
+       "kind": "line",
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         30.0008,
+         0
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         20.1827
+        ],
+        [
+         30.0008,
+         20.1827
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         20.1827
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         30.0008,
+         0
+        ],
+        [
+         30.0008,
+         20.1827
+        ]
+       ]
       }
      ]
-    }
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      98.537,
+      -170.671,
+      113.781
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 108483
+   "t": 83150,
+   "te": 83150,
+   "shot": "sketch-drag-dimensioned-rectangle-s10.png"
   },
   {
    "step": 11,
@@ -1214,6 +1933,16 @@
     "key": "Enter"
    },
    "ok": true,
+   "ti": 83465,
+   "pointer": {
+    "at": [
+     1115,
+     545
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 83473,
    "state": {
     "focus": {
      "kind": "none"
@@ -1270,6 +1999,7 @@
       "ok": "enabled"
      }
     ],
+    "panels": null,
     "list": null,
     "selection": {
      "count": 0,
@@ -1316,16 +2046,94 @@
       "PARALLEL",
       "PERPENDICULAR"
      ],
-     "dimensions": [
+     "dimensions": [],
+     "geometry": [
       {
-       "kind": "LINEAR",
-       "value": 40,
-       "expression": "40 mm"
+       "kind": "line",
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         30.0008,
+         0
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         20.1827
+        ],
+        [
+         30.0008,
+         20.1827
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         20.1827
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         30.0008,
+         0
+        ],
+        [
+         30.0008,
+         20.1827
+        ]
+       ]
       }
      ]
-    }
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      98.537,
+      -170.671,
+      113.781
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 111816
+   "t": 85383,
+   "te": 85384,
+   "shot": "sketch-drag-dimensioned-rectangle-s11.png"
   },
   {
    "step": 12,
@@ -1334,6 +2142,16 @@
     "key": "Escape"
    },
    "ok": true,
+   "ti": 85644,
+   "pointer": {
+    "at": [
+     1115,
+     545
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 85654,
    "state": {
     "focus": {
      "kind": "none"
@@ -1390,6 +2208,7 @@
       "ok": "enabled"
      }
     ],
+    "panels": null,
     "list": null,
     "selection": {
      "count": 0,
@@ -1436,16 +2255,94 @@
       "PARALLEL",
       "PERPENDICULAR"
      ],
-     "dimensions": [
+     "dimensions": [],
+     "geometry": [
       {
-       "kind": "LINEAR",
-       "value": 40,
-       "expression": "40 mm"
+       "kind": "line",
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         30.0008,
+         0
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         20.1827
+        ],
+        [
+         30.0008,
+         20.1827
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         20.1827
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         30.0008,
+         0
+        ],
+        [
+         30.0008,
+         20.1827
+        ]
+       ]
       }
      ]
-    }
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      98.537,
+      -170.671,
+      113.781
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 115243
+   "t": 89100,
+   "te": 89100,
+   "shot": "sketch-drag-dimensioned-rectangle-s12.png"
   },
   {
    "step": 13,
@@ -1465,14 +2362,41 @@
     }
    },
    "ok": true,
+   "ti": 89394,
+   "dragPx": [
+    [
+     1245,
+     524,
+     "canvas"
+    ],
+    [
+     1263,
+     508,
+     "canvas"
+    ]
+   ],
+   "tmove": 89499,
+   "moves": 16,
+   "tdown": 90035,
+   "tup": 92124,
    "at": [
     [
-     1236,
+     1245,
      524
     ],
     [
-     1253,
-     509
+     1263,
+     508
+    ]
+   ],
+   "atExact": [
+    [
+     1245,
+     524
+    ],
+    [
+     1263,
+     508
     ]
    ],
    "state": {
@@ -1531,6 +2455,7 @@
       "ok": "enabled"
      }
     ],
+    "panels": null,
     "list": null,
     "selection": {
      "count": 0,
@@ -1577,16 +2502,95 @@
       "PARALLEL",
       "PERPENDICULAR"
      ],
-     "dimensions": [
+     "dimensions": [],
+     "geometry": [
       {
-       "kind": "LINEAR",
-       "value": 40,
-       "expression": "40 mm"
+       "kind": "line",
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         30.0008,
+         0
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         20.1827
+        ],
+        [
+         30.0008,
+         20.1827
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         20.1827
+        ]
+       ]
+      },
+      {
+       "kind": "line",
+       "points": [
+        [
+         30.0008,
+         0
+        ],
+        [
+         30.0008,
+         20.1827
+        ]
+       ]
       }
      ]
-    }
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      98.537,
+      -170.671,
+      113.781
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 132033
+   "t": 94191,
+   "te": 94191,
+   "shot": "sketch-drag-dimensioned-rectangle-s13.png"
   }
- ]
+ ],
+ "t0_epoch_ms": 1797283854303
 }

@@ -2,7 +2,7 @@
  "name": "ev1214-sketch-fillet-glyph-tile-r1",
  "start": "empty",
  "area": "skasm",
- "about": "Sketch on Top, n: corner rectangle (g) (5,5)-(25,15); Sketch fillet; click the top side (15,15) (one line picked). Probe (js): hover the sides/corners, then scan \u00b145 px around the rectangle for hover ids that are not the sides/corners (constraint glyph tiles), take the tile nearest the right side, find its edges at 1 px, hover its centre and 4 px outside each edge (1 s), then click 4 px past the edge facing the right side; state after; Escape \u00d72. Live (2 of 2 takes identical; r3 lost to a lane login error): with Sketch fillet on and the top side picked, live draws NO constraint glyph tiles for it (shot diff vs before the pick: only the line's own highlight changes in the canvas; a \u00b145 px hover scan around the rectangle finds no ids other than the sides and corners). The picked line's hover band is y \u00b14 px of the line, x 1112-1164 (the 11 px nearest each corner yield to the corner points); at the exact midpoint, after a 500 ms dwell, the hover is empty. Hovering 4 px above/below the band: empty; 4 px past either end: the corner point (JFI left, JFM right). A click 4 px past the band's right end (1168,464), 5 px from the corner, picks the corner point JFM: selection = top line + corner point, no fillet preview.",
+ "about": "Sketch on Top, n: corner rectangle (g) (5,5)-(25,15); Sketch fillet; click the top side (15,15) (one line picked). Probe (js): hover the sides/corners, then scan \u00b145 px around the rectangle for hover ids that are not the sides/corners (constraint glyph tiles), take the tile nearest the right side, find its edges at 1 px, hover its centre and 4 px outside each edge (1 s), then click 4 px past the edge facing the right side; state after; Escape \u00d72. Live (2 of 2 takes identical; r3 lost to a lane login error): with Sketch fillet on and the top side picked, live draws NO constraint glyph tiles for it (shot diff vs before the pick: only the line's own highlight changes in the canvas; a \u00b145 px hover scan around the rectangle finds no ids other than the sides and corners). The picked line's hover band is y \u00b14 px of the line, x 1112-1164 (the 11 px nearest each corner yield to the corner points); at the exact midpoint, after a 500 ms dwell, the hover is empty. Hovering 4 px above/below the band: empty; 4 px past either end: the corner point (JFI left, JFM right). A click 4 px past the band's right end (1168,464), 5 px from the corner, picks the corner point JFM: selection = top line + corner point, no fillet preview. Re-recorded 12-14 (DECISIONS 42ca3ca1fe): s22's c159/gly.js tile search is now plain steps from its recorded result: hover the tile centre (1138,464), then hover + click 4 px past the tile's right edge (1168,464). Live: the plain-step retake (hover the tile centre (1138,464), hover + click (1168,464)) adds a second sketch entity to the selection (2 picked, Sketch fillet still on), as the js take's click did.",
  "steps": [
   {
    "do": "click",
@@ -119,8 +119,33 @@
    "name": "side1"
   },
   {
-   "do": "js",
-   "file": "/root/live2-scratch/l24/c159/gly.js"
+   "do": "hover",
+   "on": {
+    "px": [
+     1138,
+     464
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1168,
+     464
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1168,
+     464
+    ]
+   }
   },
   {
    "do": "wait",

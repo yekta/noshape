@@ -1,18 +1,23 @@
 {
  "scenario": "sketch-arc-radius-dimension",
- "recorded": "2026-11-03T20:43:53.812Z",
+ "recorded": "2026-12-14T21:30:09.182Z",
  "app": {
   "name": "live",
-  "version": "web runtime ca5abdc1f92d5fa41125",
+  "version": "web runtime 4c2d0459d25659e861f8",
   "platform": "linux (Chrome over CDP, software GL)",
-  "recorder": "2026-11-05.0 backfilled"
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-14.5"
  },
  "live": {
-  "document": "372245a4cbbdaa48cb0bdfdb",
-  "workspace": "4c74b00690b3ab194f1c78a9",
-  "element": "499e26d06a6faeec3f845a65",
+  "document": "644517511b64134f38edd2ae",
+  "workspace": "b3f761018dee07404eee9fb0",
+  "element": "be892042196d30a5eee411f1",
   "start": "empty",
-  "startElement": "16c3ef729d456774c1da81b8"
+  "startElement": "2490137255f656eeab93562a",
+  "runner": "live2 .nstate-uip-2.json"
  },
  "start": {
   "focus": {
@@ -20,6 +25,7 @@
   },
   "dialog": null,
   "dialogs": [],
+  "panels": null,
   "list": null,
   "selection": {
    "count": 0,
@@ -37,7 +43,35 @@
   },
   "message": null,
   "tooltip": null,
-  "sketch": null
+  "sketch": null,
+  "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    0,
+    0,
+    0
+   ],
+   "eye_mm": [
+    67.5,
+    -116.913,
+    77.942
+   ],
+   "width_mm": 460.686,
+   "height_mm": 243.974,
+   "mmPerPixel": 0.275365,
+   "orthographic": true
+  },
+  "measure": null
  },
  "steps": [
   {
@@ -49,8 +83,16 @@
     }
    },
    "ok": true,
+   "ti": 28135,
+   "tmove": 28225,
+   "moves": 3,
+   "tdown": 30528,
    "at": [
     155,
+    58
+   ],
+   "atExact": [
+    155.2578125,
     58
    ],
    "state": {
@@ -68,7 +110,7 @@
        "kind": "query",
        "items": [],
        "active": true,
-       "state": "ok"
+       "state": "error"
       },
       {
        "label": "Disable imprinting",
@@ -92,7 +134,7 @@
         "kind": "query",
         "items": [],
         "active": true,
-        "state": "ok"
+        "state": "error"
        },
        {
         "label": "Disable imprinting",
@@ -105,6 +147,7 @@
       "ok": "disabled"
      }
     ],
+    "panels": null,
     "list": null,
     "selection": {
      "count": 0,
@@ -138,9 +181,39 @@
      "constraints": null,
      "dimensions": null,
      "error": "sketch model not reached"
-    }
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 68907
+   "t": 37420,
+   "te": 37421,
+   "shot": "sketch-arc-radius-dimension-s01.png"
   },
   {
    "step": 2,
@@ -151,9 +224,17 @@
     }
    },
    "ok": true,
+   "ti": 37759,
+   "tmove": 37820,
+   "moves": 3,
+   "tdown": 40096,
    "at": [
     1083,
     568
+   ],
+   "atExact": [
+    1082.5,
+    568.2222222222222
    ],
    "state": {
     "focus": {
@@ -211,6 +292,7 @@
       "ok": "enabled"
      }
     ],
+    "panels": null,
     "list": null,
     "selection": {
      "count": 0,
@@ -240,13 +322,43 @@
     "tooltip": null,
     "sketch": {
      "tool": null,
-     "entities": null,
-     "constraints": null,
-     "dimensions": null,
-     "error": "sketch model not reached"
-    }
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      98.537,
+      -170.671,
+      113.781
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 81794
+   "t": 42182,
+   "te": 42182,
+   "shot": "sketch-arc-radius-dimension-s02.png"
   },
   {
    "step": 3,
@@ -255,6 +367,16 @@
     "key": "a"
    },
    "ok": true,
+   "ti": 42475,
+   "pointer": {
+    "at": [
+     1082,
+     568
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 42488,
    "state": {
     "focus": {
      "kind": "none"
@@ -311,6 +433,7 @@
       "ok": "enabled"
      }
     ],
+    "panels": null,
     "list": null,
     "selection": {
      "count": 0,
@@ -340,13 +463,43 @@
     "tooltip": null,
     "sketch": {
      "tool": "3 point arc",
-     "entities": null,
-     "constraints": null,
-     "dimensions": null,
-     "error": "sketch model not reached"
-    }
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      98.537,
+      -170.671,
+      113.781
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 85179
+   "t": 44482,
+   "te": 44482,
+   "shot": "sketch-arc-radius-dimension-s03.png"
   },
   {
    "step": 4,
@@ -360,11 +513,20 @@
     }
    },
    "ok": true,
+   "ti": 44718,
+   "tmove": 44763,
+   "moves": 2,
    "hover": [
     "IB"
    ],
+   "tdown": 47537,
+   "tup": 47653,
    "at": [
-    1082,
+    1083,
+    519
+   ],
+   "atExact": [
+    1083,
     519
    ],
    "state": {
@@ -423,6 +585,7 @@
       "ok": "enabled"
      }
     ],
+    "panels": null,
     "list": null,
     "selection": {
      "count": 0,
@@ -454,10 +617,41 @@
      "tool": "3 point arc",
      "entities": [],
      "constraints": [],
-     "dimensions": []
-    }
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      98.537,
+      -170.671,
+      113.781
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 98759
+   "t": 49604,
+   "te": 49604,
+   "shot": "sketch-arc-radius-dimension-s04.png"
   },
   {
    "step": 5,
@@ -471,12 +665,21 @@
     }
    },
    "ok": true,
+   "ti": 49871,
+   "tmove": 49922,
+   "moves": 2,
    "hover": [
     "IB"
    ],
+   "tdown": 53591,
+   "tup": 53717,
    "at": [
-    1201,
-    553
+    1208,
+    555
+   ],
+   "atExact": [
+    1208,
+    555
    ],
    "state": {
     "focus": {
@@ -534,6 +737,7 @@
       "ok": "enabled"
      }
     ],
+    "panels": null,
     "list": null,
     "selection": {
      "count": 0,
@@ -565,10 +769,41 @@
      "tool": "3 point arc",
      "entities": [],
      "constraints": [],
-     "dimensions": []
-    }
+     "dimensions": [],
+     "geometry": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      98.537,
+      -170.671,
+      113.781
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 106479
+   "t": 55698,
+   "te": 55698,
+   "shot": "sketch-arc-radius-dimension-s05.png"
   },
   {
    "step": 6,
@@ -582,9 +817,18 @@
     }
    },
    "ok": true,
+   "ti": 55972,
+   "tmove": 56048,
+   "moves": 2,
    "hover": [],
+   "tdown": 61225,
+   "tup": 61326,
    "at": [
-    1162,
+    1167,
+    518
+   ],
+   "atExact": [
+    1167,
     518
    ],
    "state": {
@@ -643,6 +887,7 @@
       "ok": "enabled"
      }
     ],
+    "panels": null,
     "list": null,
     "selection": {
      "count": 0,
@@ -679,10 +924,60 @@
       "COINCIDENT",
       "HORIZONTAL"
      ],
-     "dimensions": []
-    }
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "arc",
+       "points": [
+        [
+         19.9115,
+         -9.7536
+        ],
+        [
+         39.8231,
+         0
+        ],
+        [
+         0,
+         0
+        ]
+       ],
+       "radius": 22.1721
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      98.537,
+      -170.671,
+      113.781
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 116194
+   "t": 63388,
+   "te": 63388,
+   "shot": "sketch-arc-radius-dimension-s06.png"
   },
   {
    "step": 7,
@@ -691,6 +986,16 @@
     "key": "Escape"
    },
    "ok": true,
+   "ti": 63726,
+   "pointer": {
+    "at": [
+     1167,
+     518
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 63750,
    "state": {
     "focus": {
      "kind": "none"
@@ -747,6 +1052,7 @@
       "ok": "enabled"
      }
     ],
+    "panels": null,
     "list": null,
     "selection": {
      "count": 0,
@@ -783,10 +1089,60 @@
       "COINCIDENT",
       "HORIZONTAL"
      ],
-     "dimensions": []
-    }
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "arc",
+       "points": [
+        [
+         19.9115,
+         -9.7536
+        ],
+        [
+         39.8231,
+         0
+        ],
+        [
+         0,
+         0
+        ]
+       ],
+       "radius": 22.1721
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      98.537,
+      -170.671,
+      113.781
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 118294
+   "t": 67099,
+   "te": 67099,
+   "shot": "sketch-arc-radius-dimension-s07.png"
   },
   {
    "step": 8,
@@ -795,6 +1151,16 @@
     "key": "d"
    },
    "ok": true,
+   "ti": 67361,
+   "pointer": {
+    "at": [
+     1167,
+     518
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 67368,
    "state": {
     "focus": {
      "kind": "none"
@@ -851,6 +1217,7 @@
       "ok": "enabled"
      }
     ],
+    "panels": null,
     "list": null,
     "selection": {
      "count": 0,
@@ -887,10 +1254,60 @@
       "COINCIDENT",
       "HORIZONTAL"
      ],
-     "dimensions": []
-    }
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "arc",
+       "points": [
+        [
+         19.9115,
+         -9.7536
+        ],
+        [
+         39.8231,
+         0
+        ],
+        [
+         0,
+         0
+        ]
+       ],
+       "radius": 22.1721
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      98.537,
+      -170.671,
+      113.781
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 120248
+   "t": 69322,
+   "te": 69322,
+   "shot": "sketch-arc-radius-dimension-s08.png"
   },
   {
    "step": 9,
@@ -904,11 +1321,20 @@
     }
    },
    "ok": true,
+   "ti": 69577,
+   "tmove": 69645,
+   "moves": 2,
    "hover": [
     "JFB"
    ],
+   "tdown": 71516,
+   "tup": 71613,
    "at": [
-    1162,
+    1167,
+    518
+   ],
+   "atExact": [
+    1167,
     518
    ],
    "state": {
@@ -967,6 +1393,7 @@
       "ok": "enabled"
      }
     ],
+    "panels": null,
     "list": null,
     "selection": {
      "count": 1,
@@ -1009,10 +1436,69 @@
       "COINCIDENT",
       "HORIZONTAL"
      ],
-     "dimensions": []
+     "dimensions": [],
+     "geometry": [
+      {
+       "kind": "arc",
+       "points": [
+        [
+         19.9115,
+         -9.7536
+        ],
+        [
+         39.8231,
+         0
+        ],
+        [
+         0,
+         0
+        ]
+       ],
+       "radius": 22.1721
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      98.537,
+      -170.671,
+      113.781
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Radius",
+       "value": "22.172",
+       "units": "mm"
+      }
+     ],
+     "panel": null
     }
    },
-   "t": 130764
+   "t": 73903,
+   "te": 73903,
+   "shot": "sketch-arc-radius-dimension-s09.png"
   },
   {
    "step": 10,
@@ -1026,16 +1512,25 @@
     }
    },
    "ok": true,
+   "ti": 74161,
+   "tmove": 74206,
+   "moves": 2,
    "hover": [],
+   "tdown": 79363,
+   "tup": 79469,
    "at": [
-    1190,
-    495
+    1196,
+    493
+   ],
+   "atExact": [
+    1196,
+    493
    ],
    "state": {
     "focus": {
      "kind": "other",
      "tag": "input",
-     "text": "22.19518 mm",
+     "text": "22.17211 mm",
      "selection": [
       0,
       11
@@ -1094,6 +1589,7 @@
       "ok": "enabled"
      }
     ],
+    "panels": null,
     "list": null,
     "selection": {
      "count": 0,
@@ -1133,13 +1629,63 @@
      "dimensions": [
       {
        "kind": "RADIUS",
-       "value": 22.195178,
+       "value": 22.172106,
        "expression": null
       }
+     ],
+     "geometry": [
+      {
+       "kind": "arc",
+       "points": [
+        [
+         19.9115,
+         -9.7536
+        ],
+        [
+         39.8231,
+         0
+        ],
+        [
+         0,
+         0
+        ]
+       ],
+       "radius": 22.1721
+      }
      ]
-    }
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      98.537,
+      -170.671,
+      113.781
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 144166
+   "t": 82017,
+   "te": 82017,
+   "shot": "sketch-arc-radius-dimension-s10.png"
   },
   {
    "step": 11,
@@ -1148,6 +1694,8 @@
     "text": "25"
    },
    "ok": true,
+   "ti": 82331,
+   "tdown": 82331,
    "state": {
     "focus": {
      "kind": "other",
@@ -1211,6 +1759,7 @@
       "ok": "enabled"
      }
     ],
+    "panels": null,
     "list": null,
     "selection": {
      "count": 0,
@@ -1250,13 +1799,63 @@
      "dimensions": [
       {
        "kind": "RADIUS",
-       "value": 22.195178,
+       "value": 22.172106,
        "expression": null
       }
+     ],
+     "geometry": [
+      {
+       "kind": "arc",
+       "points": [
+        [
+         19.9115,
+         -9.7536
+        ],
+        [
+         39.8231,
+         0
+        ],
+        [
+         0,
+         0
+        ]
+       ],
+       "radius": 22.1721
+      }
      ]
-    }
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      98.537,
+      -170.671,
+      113.781
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 146170
+   "t": 84560,
+   "te": 84560,
+   "shot": "sketch-arc-radius-dimension-s11.png"
   },
   {
    "step": 12,
@@ -1265,6 +1864,16 @@
     "key": "Enter"
    },
    "ok": true,
+   "ti": 84913,
+   "pointer": {
+    "at": [
+     1196,
+     493
+    ],
+    "hover": [],
+    "element": "input.os-param-number.dropdown-source"
+   },
+   "tdown": 84929,
    "state": {
     "focus": {
      "kind": "none"
@@ -1321,6 +1930,7 @@
       "ok": "enabled"
      }
     ],
+    "panels": null,
     "list": null,
     "selection": {
      "count": 0,
@@ -1363,10 +1973,61 @@
        "value": 25,
        "expression": "25 mm"
       }
+     ],
+     "geometry": [
+      {
+       "kind": "arc",
+       "points": [
+        [
+         22.4511,
+         -10.9976
+        ],
+        [
+         44.9022,
+         0
+        ],
+        [
+         0,
+         0
+        ]
+       ],
+       "radius": 25
+      }
      ]
-    }
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      98.537,
+      -170.671,
+      113.781
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
    },
-   "t": 150805
+   "t": 87034,
+   "te": 87034,
+   "shot": "sketch-arc-radius-dimension-s12.png"
   }
- ]
+ ],
+ "t0_epoch_ms": 1797283781181
 }
