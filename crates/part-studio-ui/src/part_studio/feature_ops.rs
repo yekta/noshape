@@ -87,7 +87,12 @@ impl PartStudioView {
         let desc = self.studio(cx).map(|s| noshape_ops::studio::delete_description(s, &ids)).unwrap_or_else(|| noshape_ops::studio::delete_description(&Default::default(), &ids));
         self.ui.selected_folder = None;
         self.doc.update(cx, |doc, cx| {
-            doc.edit_studio(self.tab, &desc, cx, |ps| ps.delete_folder_tree(folder));
+            // Its features gone, a sketch they consumed shows again (qa EV1212-FOLDER-DELETE-SHOWS-SKETCH, live
+            // ev1212-fl-folder-delete-undo-redo s18-21).
+            doc.edit_studio(self.tab, &desc, cx, |ps| {
+                ps.delete_folder_tree(folder);
+                noshape_ops::studio::sync_sketch_visibility(ps);
+            });
         });
     }
 

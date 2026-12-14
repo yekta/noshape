@@ -1749,6 +1749,23 @@ fn rows() -> Vec<Row> {
             }
             expect(got, vec![Some(false), Some(true)], "Sketch 2 hidden (suppressed, unpacked)")
         } },
+        Row { id: "folders / Delete on a folder shows the sketch its feature used", live: "Extrude 2 in folder F1, the folder deleted: Sketch 2 shows; Undo hides it, Redo shows it (qa EV1212-FOLDER-DELETE-SHOWS-SKETCH, live ev1212-fl-folder-delete-undo-redo s18-29)", gap: false, check: |l, cx| {
+            l.click(cx, "feature:Extrude 2", NONE);
+            l.new_folder(cx, false);
+            gpui_kit::VisualTestContext::from_window(l.window, cx).simulate_input("F1");
+            l.keys(cx, "enter");
+            let hidden = |cx: &mut TestAppContext| cx.update(|cx| l.view.read(cx).studio(cx).and_then(|s| s.features.iter().find(|f| f.name == "Sketch 2").map(|f| f.hidden)));
+            let mut got = vec![hidden(cx)];
+            l.right_click(cx, "folder:F1");
+            let at = l.bounds(cx, "menu:Delete").ok_or("no Delete")?.center();
+            l.press(cx, at, MouseButton::Left, NONE, 1);
+            got.push(hidden(cx));
+            l.undo(cx);
+            got.push(hidden(cx));
+            l.redo(cx);
+            got.push(hidden(cx));
+            expect(got, vec![Some(true), Some(false), Some(true), Some(false)], "Sketch 2 hidden (in the folder, deleted, undone, redone)")
+        } },
         Row { id: "folders / a click on the selected folder deselects it", live: "Sketch 1 + Extrude 1, New folder, \"Boss\" typed, Enter: the folder selected alone; a click on its row: nothing selected (live fl47-folders s17, count 0)", gap: false, check: |l, cx| {
             l.click(cx, "feature:Sketch 1", NONE);
             l.click(cx, "feature:Extrude 1", SHIFT);
