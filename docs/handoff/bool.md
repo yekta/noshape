@@ -4,31 +4,30 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-14 05:51 UTC.
 
-## RESUME HERE (12-14 05:51 UTC): land 035ff877f0 (Shell 1663) on its gate, then bool-shwall
-- (3) LAND 035ff877f0 when its gate passes: unit bool-gate-sh1663b (`gate-v2.sh bool-sh1663 035ff877f0 sh1663`),
-  log /root/bool-scratch/gate-sh1663.out (started 05:20 after core's). A CHECK whose only reason is "knurls not run" =
-  PASS (DECISIONS dd162da3d6). Worktree /root/projects/noshape-wt/bool-sh1663 (branch bool-sh1663, untracked .t1.sh and
-  .swab.sh: delete before land.sh). Land: rebase on origin/main (its parent, ignore 982b0dcc, LANDED as c465e21fa6),
-  diff --stat, touch -c, NOSHAPE_LAND_QUEUE_HOST=vibe2 land.sh as a unit. After: rm vibex9 ~/agents/bool-sh1663 (13 GB).
-- What 035ff877f0 is (P0 macOS red, DECISIONS a116ffa4f6): Linux's OCCT fuse of seed 1663's 34 slabs dropped a sliver
-  of slab 8 by the input's tiny steps (cavity faces with points just past them inside slab 8 but OUT of the union; the
-  Mac's fuse kept it). Fix in shell.cpp by_slabs: uncovers_a_slab(u) (a point 1e-2 t past each union face, out of the
-  union, inside a slab = dropped) joins drops_a_slab -> fuse_tree_scaled. Both OSes: 37 faces, 4844.221994 mm3. Test
-  renamed a_shell_among_tiny_steps_keeps_every_slab_on_every_os (asserts Ok + volume within 1e-3). T1 vibex9 + ymini ok
-  (kernel 60 / model 12 / ops 6 Shell tests). Bool sweep 0..3000 A/B release (/root/bool-scratch/swab.sh + swcmp.py,
-  vibex9 ~/tmp/bool/sw-{base,fix}-*.jsonl): 1 diff, seed 618 step 4 Shell Error -> Ok (14 faces, 1562.657 mm3), reported.
-  Both OSes also share one both-sides (internal) face at (-9.25,-0.30,5.07) mm in that result: not chased.
-- (2) NEXT (lead 05:4x): rebase bool-shwall on main (bool-shvol landed as 02cb236185; drop its PROBE eprintlns), T1,
-  same-run A/B (rings Shell 1 / 2, Gehaeuse: ops release builds base vs fix on one host, /root/bool-scratch/bldops.sh;
-  vibe2 ~/tmp/bool/ops-base is stale: rebuild), sweep 0..3000 (swab.sh + swcmp.py on vibex9), queue its gate after
-  sh1663. bool-shwall = kernel meshes_apart (own triangle-triangle distance over BRepExtrema_TriangleSet BVHs,
-  geom.cpp; ShapeProximity's prism tolerance was no bound) used by walls_thinner_than_asked: vibe2 probe rings Shell 1
-  1468 ms (base ~5 s), Gehaeuse 799 (meshing 137-157 ms: check it).
-- (1) DONE: bool-kall-nightly unit stopped (vibex8 gone; no host can run kall).
-- Cleanup done 12-14: worktrees bool-pool, bool-pool-gate, bool-unframe-gate, bool-shvol, bool-macshell, bool-ign1663
-  removed; bool-sweep2's changes kept as local WIP commit af1d0d1c25 (branch bool-sweep2). Host copies removed on
-  vibex9/vibe2/ymini. Left: vibe2 ~/tmp/bool/{ops-base,ops-fix,bld-*.log,ptime}, vibex9 ~/tmp/bool (ops-fix, perf 1 GB,
-  ~/.debug/.build-id/bb hardlink, sw-*.jsonl), ymini ~/noshape-host/tmp/bool-sh.
+## RESUME HERE (12-14 09:4x UTC): land 035ff877f0 on its gate; Boolean/Shell speed vs live
+- LAND 035ff877f0 on PASS or a CHECK whose only reason is the knurls (DECISIONS dd162da3d6): gate rerun unit
+  bool-gate-sh1663c (from cache; lock held 09:30), log /root/bool-scratch/gate-sh1663.out. First run (sh1663b) was cut by
+  the wrapper's 6 h timeout after all shards (3.8 h of it queued). gate-v2.sh FIXED (lead 09:3x): the 6 h limit starts at
+  the gate's "cache:" line (after the lock wait), the run in its own process group (setsid). Worktree bool-sh1663: rm
+  .t1.sh .swab.sh, rebase on origin/main, diff --stat, touch -c, land.sh unit (NOSHAPE_LAND_QUEUE_HOST=vibe2); after:
+  remove worktree (vibex9 copy already moved to bool-cut1214).
+- DONE CUT1214-SHELL-OK-TO-ERROR (qa P1, 05:00 cut NO-GO): bisect CLI (env switch per suspect + CUTPROBE prints, worktree
+  bool-cut1214, /root/bool-scratch/cutbis.{sh,py}) blamed only 06ef6465e5's walls_thinner_than_asked; dropped, LANDED
+  60acd65c42. qa's unit qa-cut-shell re-checks the 4 docs on the first green with it and closes the row.
+  035ff877f0 changes none of the 6 Shells. No live capture of a thin-wall failure beyond seed 1663 (ruled Ok): if one
+  turns up, file a ticket; never bring the check back blind (lead).
+- Speed effect (same release binary vibex9, check on/off): rings Shell 1 6446/6331 -> 1907/1649 ms, Shell 2 218/158 ->
+  128/131, Gehaeuse 975/759/969 -> 657/423/594. bool-shwall (meshes_apart) moot: DROPPED, diff kept in
+  /root/bool-scratch/bool-shwall-meshes-apart.diff.
+- NEXT (lead 09:3x): Boolean/Shell speed at human scale: from a release parity timing list every Boolean/Shell feature
+  >= 100 ms AND >= 2x slower than live (report the list first, <= 5 lines), rings Shell 1 first (get live's time: no
+  capture), perf the top 3 on vibex9 (perf_event_paranoid 1), fix in order; each fix with a sweep A/B; gate only if it
+  touches kernel/brep/C++. Timing run: unit bool-ftimes (bool-cut1214 + an FT print in parity.rs under
+  NOSHAPE_PARITY_FEATURE_TIMES, NOSHAPE_CUT_NOTHIN=1 = main), out vibex9 ~/tmp/bool/ft-all.out, /root/bool-scratch/ftimes.out.
+  bool-cut1214 is a probe tree (toggles, prints): never land it; remove it + vibex9 ~/agents/bool-cut1214 after.
+- Cleanup left: vibe2 ~/tmp/bool/{ops-base,ops-fix,bld-*.log,ptime}, vibex9 ~/tmp/bool (perf 1 GB, sw-*.jsonl, cb/,
+  ptime/, cli-cut), ~/.debug/.build-id/bb hardlink, ymini ~/noshape-host/tmp/bool-sh. bool-sweep2 = local WIP
+  af1d0d1c25.
 
 ## Earlier (12-13 14:0x UTC): 1663 stack LANDED
 - LANDED: f19e627a (599 + Windows heal) as 6a861201 10:45; volume switch 3a1d4b39 (df314786c2). Worktrees bool-winprobe/
