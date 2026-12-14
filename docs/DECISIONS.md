@@ -327,3 +327,5 @@ each: date, ruling, reason. Newest at the bottom of its section. A ruling here w
 - 12-14 (lead, 06:0x) bool's gate: no host left can run the knurls (a knurl's OCCT cut takes 35-50 GB; vibe2 has 32 GB,
   vibex9 29 GB, both Macs 16 GB; vibex8 is gone). A gate whose ONLY reason for CHECK is "knurls not run" counts as PASS.
   Every other CHECK reason still needs an explanation before landing. Knurls come back when a host with >= 64 GB does.
+- 12-14 (lead, 07:0x) Sketch redo: live's Ctrl+Shift+Z does nothing inside a sketch (live2 c152); a shortcoming, not
+  copied. Ours keeps secondary-shift-z as redo in sketches as everywhere else; Ctrl+Y matches live.
