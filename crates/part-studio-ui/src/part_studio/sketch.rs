@@ -3577,20 +3577,30 @@ impl PartStudioView {
         let tol = vp.camera.world_per_pixel(vp.size().y) * 6.0;
         let hits = noshape_model::interaction::entities_along_ray(&self.display, o, d, tol, &|_| false, 8);
         let first = hits.first()?.depth;
-        // Of the edges meeting there, the one running most nearly across the screen (live sketch-tools-1123 use-convert:
-        // on the origin's corner the edge along x; the upright edge, seen end on, drew nothing: qa SKT-USE-HOVER).
-        let across = |r: &Reference| -> f64 {
-            let Some(pl) = self.display.bodies.iter().find_map(|b| b.edge_refs.iter().position(|e| e == r).and_then(|i| b.mesh.edges.get(i))) else { return 0.0 };
+        // Of the edges there, the nearest on screen (live ev1213-face-sketch-line-start-2p5-off-model-corner: the top
+        // edge 3.6 px away, not the side 4.9 px away); of edges as near (meeting at a corner), the one running most
+        // nearly across the screen (live sketch-tools-1123 use-convert: on the origin's corner the edge along x; the
+        // upright edge, seen end on, drew nothing: qa SKT-USE-HOVER).
+        let measure = |r: &Reference| -> Option<(f64, f64)> {
+            let pl = self.display.bodies.iter().find_map(|b| b.edge_refs.iter().position(|e| e == r).and_then(|i| b.mesh.edges.get(i)))?;
             let pts: Vec<DVec2> = pl.iter().filter_map(|q| vp.project(DVec3::new(f64::from(q[0]), f64::from(q[1]), f64::from(q[2])))).collect();
-            let (Some(lo), Some(hi)) = (pts.iter().copied().reduce(DVec2::min), pts.iter().copied().reduce(DVec2::max)) else { return 0.0 };
+            let (lo, hi) = (pts.iter().copied().reduce(DVec2::min)?, pts.iter().copied().reduce(DVec2::max)?);
             let d = hi - lo;
-            if d.length() < 2.0 { 0.0 } else { d.x / (d.x + d.y) }
+            if d.length() < 2.0 || d.x <= 0.0 {
+                return None;
+            }
+            let seg = |a: DVec2, b: DVec2| {
+                let ab = b - a;
+                let t = if ab.length_squared() > 0.0 { ((position - a).dot(ab) / ab.length_squared()).clamp(0.0, 1.0) } else { 0.0 };
+                position.distance(a + ab * t)
+            };
+            let near = pts.windows(2).map(|w| seg(w[0], w[1])).fold(f64::INFINITY, f64::min);
+            Some((near, d.x / (d.x + d.y)))
         };
         hits.into_iter()
             .filter(|h| h.depth <= first + tol * 2.0 && matches!(h.reference, Reference::Edge(_)))
-            .map(|h| (across(&h.reference), h.reference))
-            .filter(|(a, _)| *a > 0.0)
-            .reduce(|best, c| if c.0 > best.0 { c } else { best })
+            .filter_map(|h| Some((measure(&h.reference)?, h.reference)))
+            .reduce(|best, c| if c.0.0 < best.0.0 - 1.0 || (c.0.0 <= best.0.0 + 1.0 && c.0.1 > best.0.1) { c } else { best })
             .map(|(_, r)| r)
     }
 

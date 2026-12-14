@@ -11997,6 +11997,26 @@ fn a_line_end_dragged_near_a_model_corner_lands_on_it(cx: &mut TestAppContext) {
     assert!(held, "held at the corner by the model's point");
 }
 
+/// Live ev1213-face-sketch-line-start-2p5-off-model-corner: near a model corner of the sketch's face the edge taken is
+/// the one nearer on screen (live: the top edge 3.6 px away, not the side 4.9 px away), whichever runs more across.
+#[gpui::test]
+fn near_a_model_corner_the_nearer_edge_on_screen_is_taken(cx: &mut TestAppContext) {
+    let (_window, view, edge, _pick, a, b) = sketch_on_top_face(cx, "nearer-model-edge", Tool::Line);
+    let along = (b - a).normalize();
+    let inward = {
+        let n = along.perp();
+        if (block_centre(cx, &view) - a).dot(n) > 0.0 { n } else { -n }
+    };
+    let wpp = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().world_per_px);
+    let at = |cx: &mut TestAppContext, u: f64, v: f64| {
+        let s = on_screen(cx, &view, a + along * u * wpp + inward * v * wpp);
+        cx.update(|cx| view.read(cx).model_edge_at(s, cx))
+    };
+    assert_eq!(at(cx, 5.0, 1.5), Some(edge.clone()), "1.5 px from the edge, 5 px from the side");
+    let side = at(cx, 1.5, 5.0);
+    assert!(side.is_some() && side != Some(edge), "1.5 px from the side, 5 px from the edge: {side:?}");
+}
+
 /// Live config-depth-configure (retake 11-29): Depth › Configure, then ✓: the info toast "Extrude 1 Depth added to
 /// Configuration" stays after the dialog closes.
 #[gpui::test]
