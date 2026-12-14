@@ -4,11 +4,11 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (17:5x UTC 12-14) lists/gens in /root/live2-scratch/l24 (c141 = c141-c143 gens/js/live*.json)
-- DONE 17:5x (next: lead (v) Revolve/Sweep/Loft, (w) Pattern/Mirror, (x) Measure/Mass, c194+): lead (s)(t)(u) queued 3cc0a9cd (c187+c189: dimension angle-radius / distance-edit split after a 1500 s timeout,
-  extrude-manipulators, feature-list-parts), (t2) up-to-picks 7ecbff3c (Extrude = sticky L4); psui re-records ef92a386 (c188-c192,
-  notes c188/notes.json, overwrote psui ours of 59a4afbb43; psui told). Recorder 12-14.4: quick skips settle/autoshot/key pointer read;
-  sketch_point resolve ~4 s per step: timed walks use px. Lead told; queue empty, asked for the next list.
+## NOW (18:3x UTC 12-14) lists/gens in /root/live2-scratch/l24 (c141 = c141-c143 gens/js/live*.json)
+- DONE 18:3x (queue empty, lead told): lead (v)(w)(x) queued 1575788a, 11 seeds (c194 gen + js dlg/mread/clip/mp2, c195, c196; live texts
+  c196/live_a.py; helpers c194/fs.py field red states, c194/tla.py tl pointerdown->redraws). Gaps: toolbar tool "Mass properties" opens the
+  command search (use px 1899,946 button); mass values are inputs (not read); no revolve angle / pattern count arrow found in shots.
+- DONE 17:5x: lead (s)(t)(u) 3cc0a9cd, (t2) 7ecbff3c (Extrude sticky L4); psui re-records ef92a386 (c188-c192; recorder 12-14.4 quick steps; timed walks use px).
 - DONE 12-14 15:4x: lead (p)(q)(r) queued 8abd6fb0 (5 ev1214-session-* seeds, c182-c186; lead told; queue empty). DECISIONS
   42ca3ca1fe: EVERY action is a plain step (drag/key/wheel/click; long press = drag {rel_px:[0,0], moves:1, hold:true} ...
   release); js ONLY reads. psui may send a re-record list (old seeds with js actions). Lint: grep -l "mouse\.\|keyboard\." on js.
