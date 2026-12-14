@@ -409,7 +409,14 @@ fn menu_row_matches(name: &str, row: &str) -> bool {
     row.contains(name)
 }
 
+/// Where target `t` shows now, `"dpx": [dx, dy]` pixels off it as live's runner takes it (live2
+/// ev1214-session-flange-edit-history s106: Fillet 1 dropped 6 px above Circular pattern 1's row middle).
 fn locate(t: &Value, studio: &Studio, assembly: &Option<Entity<crate::assembly_view::AssemblyView>>, drawing: &Option<Entity<crate::drawing_view::DrawingEditor>>, cx: &App) -> Result<Point<Pixels>, String> {
+    let d = t.get("dpx").and_then(Value::as_array).map(|a| [0, 1].map(|k| a.get(k).and_then(Value::as_f64).unwrap_or(0.) as f32));
+    locate_target(t, studio, assembly, drawing, cx).map(|p| d.map_or(p, |[x, y]| p + point(px(x), px(y))))
+}
+
+fn locate_target(t: &Value, studio: &Studio, assembly: &Option<Entity<crate::assembly_view::AssemblyView>>, drawing: &Option<Entity<crate::drawing_view::DrawingEditor>>, cx: &App) -> Result<Point<Pixels>, String> {
     // Live's older runner clicked a default plane in the graphics only under a feature dialog, otherwise its row in the
     // list (live mi54-preselect s3: Shift on Right's row selects from the list's top); where live's click lies in the
     // graphics, there (live2's re-takes: plane-menu-new-sketch-top's right-click, section-view-front's pick).
