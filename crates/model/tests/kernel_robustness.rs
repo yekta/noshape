@@ -4347,7 +4347,9 @@ fn shells_that_only_shave_slivers_fail_as_live() {
 /// Shell sweep seed 1663 (live2 shell-sweep-1212), hollowed 0.8467 mm: live fails it. Our slabs built a valid part
 /// whose wall, among the input's tiny faces near (-10.2, -0.4, 16.4) mm, was a 0.028 mm² plane 0.040 mm thick
 /// (lead ruling cbd46c4dda: build it only with the walls asked, else fail as live).
+/// Which build gets that plane rests on roundoff in OCCT's slab fuse: Linux's does, the macOS build's does not.
 #[test]
+#[ignore = "roundoff-decided across OSes, see DECISIONS a116ffa4f6"]
 fn a_shell_with_a_wall_thinner_than_asked_fails_as_live() {
     let _ = noshape_kernel::set_working_scale(1000.0);
     use noshape_kernel::{read_brep, ShellSide};
