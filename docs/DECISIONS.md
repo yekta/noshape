@@ -340,3 +340,7 @@ each: date, ruling, reason. Newest at the bottom of its section. A ruling here w
   viewport or sketch selection; a click on empty space does; Escape on an Extrude dialog cancels it and drops the selection it
   opened with. Ported: a deliberate design (Escape leaves tools without losing the selection), unlike a5abc11725 where live's
   key did nothing at all.
+- 12-14 (lead) Fillet T-junction corners (core, trunk-hanger "1.5": tangent network with collinear lines + a branching
+  spline; conic path declines, rolling balls fail -> ERROR, live 57 faces): core counts the features failing only for this
+  across parity models + user corpus first; >= 3 features or any user document -> conic corner blends at T-junctions,
+  2-day time box, staged lands; else next SCORE cause and 1.5 becomes a P2 ticket.
