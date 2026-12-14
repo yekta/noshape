@@ -4,22 +4,21 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (23:20 UTC 12-13) lists/gens in /root/live2-scratch/l24
-- Nothing running. Everything collected and queued: last QUEUED 639ffcbf (27 commits, live2-cov, ui-parity + docs/parity
-  only). 22:46 job failures (face-sketch file conflict) are superseded: lead OK'd ebc93c7a and later as the one stack.
-  Done 12-13 late: L2 eq..ev (c38/genl2e?.py), L4 c114..c123 (c1NN/gen1NN.py); c121/c122 NOT committed (a Section-view
-  menu click failed: the item is absent), c123 replaces them. Core Loft 3 mag 1.5 done (both conditions ERROR
-  LOFT_START_OR_END_CONDITIONS_WITH_GUIDES_FAILED; bin/loftcap.mjs = throwaway doc copy + REST + FS eval + STEP +
-  delete copy; docs/parity/c2-surf-workshop-singularities-loft3-*). Results already sent to skasm, psui and core.
-- NEXT: new L2 (sketch) + L4 (hover/select combined states, Boolean/Extrude dialogs) batches. Open ideas: why START
-  alignment reach (1.78 yes) > END reach (1.75 no); vertex/midpoint selections survive an empty click: what clears
-  them (Escape? another click?); a vertical edge click at (0,0,3) selected a POINT (midpoint reach in px?).
-- Key facts 12-13: hover-woken alignment: reach 1.5 yes / 1.75 no (end), several points stay woken, >=5 s, ends with
-  the next line; works for circle centre / rect corner; a hovered middle adds a MIDPOINT point; pointer moving off a
-  point wakes it (+ its line's PARALLEL); no motion = nothing woken. Part Studio: edge-middle click = MIDPOINT POINT;
-  empty click clears face/edge, not vertex/point; picked face/part/edge shows no hover in Extrude/Boolean/Fillet/
-  Chamfer; vertices don't hover in Fillet/Chamfer; Section view on an edge only with a face selected, name follows
-  the face ("Section plane 1 (Top)"/"(Front)"); a Subtract-consumed extrude row: row-only hover, no Zoom to selection.
+## NOW (01:16 UTC 12-14) lists/gens in /root/live2-scratch/l24
+- Running: L2 fa (c38/genl2fa.py: dimension hover with Line tool / two dims / open value box / circle dim), L4 c132
+  (Extrude Remove/New/Up-to-face hovers). Queued 2d3c16c1 + 41688575 (ew..ez, c124..c131). Uncommitted until done.
+- Done 12-14: skasm 6 blocking takes (ew/ex): an on-line hover AWAY from the middle wakes PARALLEL (3.99/6.5/~10 deg
+  yes, 15.4 no); moving off a 40 px line's end does not; VERTICAL reach left 2.0 yes/2.5 no (right 1.5/1.75);
+  HORIZONTAL below 2.0 yes, above 2.0 no (ev "1.78 below" was really ABOVE); drag snap straight left 2.0 yes/2.5 no;
+  midpoint-wake point + line = one undo step, a 2nd line reuses the point. psui retakes (c127-c129): empty click
+  clears a mixed face+vertex+point selection; Escape with an in-dialog menu closes menu AND dialog; an empty click
+  dismisses it keeping the dialog; vertex Section view only with a face selected. Preselection (c124-c126): an
+  edge-middle click = MIDPOINT (dropped by every dialog); Fillet/Chamfer take edges+faces, Shell/Extrude faces only,
+  Hole takes nothing on the block and lights nothing. Hover (c130/c131, ey/ez): Boolean lights whole parts; picked
+  parts/sketch items/labels never hover; a feature/part row selection stops face hover; no hover under an open menu.
+- LESSON: dimension label placed BELOW line 1 at (20,-3) never created the dimension; (15,12) above works.
+- NEXT: ask skasm/psui (agent_status first; psui >200k via lead) for blocking retakes; then Shell/Hole with sketch
+  points, sketch hover with Trim/Offset tools, Boolean hover after Offset; open: what is Fillet's 221 px box.
 - Workflow: L2 gen = head of c38/genl2eu.py (to the first sc[) + seeds; L4 gen = exec first 51 lines of
   c100/gen100.py (+ H, HE, PART, B/BA, TOP, CS); menus {"do":"js","file":".../b60/js/menu2.js"} -> step['js']['items'];
   analysis ~/tmp/live/an2s.py / an4c.py, px ex21/px.py <n> a b; put cu/put.py (asserts every step ok); units
