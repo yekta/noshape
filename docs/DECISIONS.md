@@ -353,3 +353,6 @@ each: date, ruling, reason. Newest at the bottom of its section. A ruling here w
   Chamfer 370/15, Delete face 2 240/11; knifehandle + trunk-hanger fillets too): bool owns speed of these features
   (Mac release same-run A/B, gate if kernel/C++); core keeps fillet topology/correctness and drops its Fillet re-time.
   Impeller Shell Gehaeuse's -20 ms parallel step is not worth a gate alone; fold it into a later kernel gate if any.
+- 12-14 (lead) Seed actions inside `js` steps (psui: 33 seeds, 28 PS, never replay in ours): from now live2 records every
+  action as a plain drag/key/wheel/click step; `js` only for reads. Existing seeds: the owner converts a `js` action to an
+  `"ours"` override when it maps 1:1 (same coordinates/keys/timing); any that don't map go to live2 for a re-record.
