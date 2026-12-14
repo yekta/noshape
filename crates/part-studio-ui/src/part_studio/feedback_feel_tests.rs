@@ -421,6 +421,120 @@ fn a_dropped_row_under_the_pointer_shows_its_tooltip(cx: &mut TestAppContext) {
     assert_eq!(crate::ui_script::shown_tooltip().as_deref(), Some("Sketch 2 is not fully defined"), "on the dropped row");
 }
 
+/// Live2 ev1212-fl-reorder-above-input-tooltip-dwell-stay s6 (qa uipv 12-13): Extrude 2 dropped above its Sketch 2, the
+/// pointer on the drop line, then 1.8 s on Extrude 2: its error, not its name.
+#[gpui::test]
+fn a_dropped_extrude_above_its_sketch_shows_its_error(cx: &mut TestAppContext) {
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = start(cx, "fb-drop-error-tip", starts["boss-block"].clone());
+    let (e2, to) = cx.update(|cx| {
+        let f = &view.read(cx).studio(cx).unwrap().features;
+        (f.iter().find(|f| f.name == "Extrude 2").unwrap().id, f.iter().position(|f| f.name == "Sketch 2").unwrap())
+    });
+    let b = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("feature:Sketch 2").expect("Sketch 2's row");
+    let at = point(b.origin.x + px(40.), b.origin.y + px(2.));
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_event(MouseMoveEvent { position: at, pressed_button: None, modifiers: NONE });
+    cx.update(|cx| view.update(cx, |v, cx| v.drop_features(e2, to, false, cx)));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    for _ in 0..370 {
+        cx.executor().advance_clock(std::time::Duration::from_millis(10));
+        draw(cx, window);
+    }
+    let before = crate::ui_script::shown_tooltip();
+    crate::ui_script::clear_tooltip();
+    let on = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("feature:Extrude 2").expect("Extrude 2's row");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_event(MouseMoveEvent { position: on.center(), pressed_button: None, modifiers: NONE });
+    for _ in 0..180 {
+        cx.executor().advance_clock(std::time::Duration::from_millis(10));
+        draw(cx, window);
+    }
+    let tip = crate::ui_script::shown_tooltip();
+    assert!(tip.as_deref().is_some_and(|t| t.starts_with("Extrude 2 did not regenerate properly: Select face or sketch region")), "on Extrude 2: {tip:?} (before the move: {before:?}, pointer on Extrude 2 at the drop: {})", on.contains(&at));
+}
+
+/// Live2 ev1212-fl-reorder-above-input-tooltip-dwell-stay (vibe2 replay tipr0: ours read "Extrude 2" from the drop on,
+/// live the error): Extrude 2's tip shown, the row dragged with the pointer above Sketch 2 and dropped there, the tip
+/// over the dropped row is its error, not the name it had before the drag, after 3.7 s and on a hover of 1.8 s.
+#[gpui::test]
+fn a_row_dragged_above_its_input_drops_its_old_tip(cx: &mut TestAppContext) {
+    use gpui_kit::{MouseButton, MouseDownEvent, MouseUpEvent};
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = start(cx, "fb-drag-error-tip", starts["boss-block"].clone());
+    let bounds = |cx: &mut TestAppContext, row: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(row).expect("the row");
+    let dwell = |cx: &mut TestAppContext, ms: u64| {
+        for _ in 0..ms / 10 {
+            cx.executor().advance_clock(std::time::Duration::from_millis(10));
+            draw(cx, window);
+        }
+    };
+    let from = bounds(cx, "feature:Extrude 2").center();
+    let s2 = bounds(cx, "feature:Sketch 2");
+    let to = point(from.x, s2.origin.y + px(2.));
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_event(MouseMoveEvent { position: from, pressed_button: None, modifiers: NONE });
+    dwell(cx, 600);
+    let shown = crate::ui_script::shown_tooltip();
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_event(MouseDownEvent { button: MouseButton::Left, position: from, modifiers: NONE, click_count: 1, first_mouse: false });
+    let steps = (f32::from((to.y - from.y).abs()) / 2.).ceil().max(1.) as usize;
+    for k in 1..=steps {
+        let p = point(from.x, from.y + (to.y - from.y) * (k as f32 / steps as f32));
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_event(MouseMoveEvent { position: p, pressed_button: Some(MouseButton::Left), modifiers: NONE });
+        draw(cx, window);
+    }
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_event(MouseUpEvent { button: MouseButton::Left, position: to, modifiers: NONE, click_count: 1 });
+    draw(cx, window);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let rows: Vec<String> = cx.update(|cx| view.read(cx).studio(cx).unwrap().features.iter().map(|f| f.name.clone()).collect());
+    dwell(cx, 3700);
+    crate::ui_script::clear_tooltip();
+    draw(cx, window);
+    let dropped = crate::ui_script::shown_tooltip();
+    let on = bounds(cx, "feature:Extrude 2").center();
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_event(MouseMoveEvent { position: on, pressed_button: None, modifiers: NONE });
+    dwell(cx, 1800);
+    crate::ui_script::clear_tooltip();
+    draw(cx, window);
+    let hovered = crate::ui_script::shown_tooltip();
+    let error = |t: &Option<String>| t.as_deref().map(|t| t.starts_with("Extrude 2 did not regenerate properly"));
+    assert_eq!(
+        (shown.as_deref().map(|t| t.starts_with("Extrude 2")), rows.iter().position(|n| n == "Extrude 2") < rows.iter().position(|n| n == "Sketch 2"), dropped.as_deref() == Some("Extrude 2"), error(&hovered)),
+        (Some(true), true, false, Some(true)),
+        "(the tip before the drag, dropped above Sketch 2, the old name's tip after the drop, the error on the hover): {shown:?} {rows:?} {dropped:?} {hovered:?}"
+    );
+}
+
+/// Live2 ev1212-fl-reorder-above-input-tooltip-dwell-stay (vibe2 replay tipr0 s6: ours kept "Extrude 2" where live's
+/// tip on the dropped row read its error): a row's tip already shown follows its feature, the pointer not moving
+/// (here Extrude 1 loses its region and fails: its error replaces "Extrude 1 <- Sketch 1").
+#[gpui::test]
+fn a_shown_row_tip_follows_its_feature(cx: &mut TestAppContext) {
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = start(cx, "fb-row-tip-live", starts["boss-block"].clone());
+    let e1 = cx.update(|cx| view.read(cx).studio(cx).unwrap().features.iter().find(|f| f.name == "Extrude 1").unwrap().id);
+    let b = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("feature:Extrude 1").expect("Extrude 1's row");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_event(MouseMoveEvent { position: b.center(), pressed_button: None, modifiers: NONE });
+    for _ in 0..40 {
+        cx.executor().advance_clock(std::time::Duration::from_millis(10));
+        draw(cx, window);
+    }
+    let before = crate::ui_script::shown_tooltip();
+    cx.update(|cx| view.update(cx, |v, cx| {
+        let tab = v.tab;
+        v.doc.clone().update(cx, |doc, cx| {
+            doc.edit_studio(tab, "Edit Extrude 1", cx, |ps| {
+                if let Some(f) = ps.feature_mut(e1) {
+                    f.params.set("entities", noshape_model::ParamValue::Query(Vec::new()));
+                }
+            })
+        });
+    }));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    draw(cx, window);
+    crate::ui_script::clear_tooltip();
+    draw(cx, window);
+    let after = crate::ui_script::shown_tooltip();
+    assert_eq!((before.as_deref().map(|t| t.starts_with("Extrude 1")), after.as_deref().map(|t| t.starts_with("Extrude 1 did not regenerate properly"))), (Some(true), Some(true)), "the tip before and after: {before:?}, {after:?}");
+}
+
 /// Live2 ev1212-fl-reorder-error-row-tooltip-dwell-stay / -reenter: the row a drop went in after, reached from the
 /// dropped row (the pointer passing over it on the way), shows no tooltip in 4.8 s; after a move on another row, back on
 /// it, it does.
