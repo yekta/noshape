@@ -1,0 +1,297 @@
+{
+ "name": "ev1214-sketch-offset-pointer-moved-up-to-17-in-10-steps",
+ "about": "Sketch on Top, n: line (10,5)-(30,5), Escape, Escape; Offset tool; click the line (25,5), move up to (25,17) in 10 hovers (120 ms each), rest 0.8 s (shot), click (25,17); Escape; undo, redo. Live: after picking the line, 10 hovers up to (25,17) and the click all record hover []; the copy lands at (10.19,0.09)-(30.01,0.09): y=0.09, 5 mm BELOW, the far side from the pointer, again. OFFSET, one undo step.",
+ "area": "psui",
+ "start": "empty",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     10,
+     5
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     30,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "line"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Offset"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "offset"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     25,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "picked"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     25.0,
+     6.2
+    ]
+   },
+   "ms": 120
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     25.0,
+     7.4
+    ]
+   },
+   "ms": 120
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     25.0,
+     8.6
+    ]
+   },
+   "ms": 120
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     25.0,
+     9.8
+    ]
+   },
+   "ms": 120
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     25.0,
+     11.0
+    ]
+   },
+   "ms": 120
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     25.0,
+     12.2
+    ]
+   },
+   "ms": 120
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     25.0,
+     13.4
+    ]
+   },
+   "ms": 120
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     25.0,
+     14.6
+    ]
+   },
+   "ms": 120
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     25.0,
+     15.8
+    ]
+   },
+   "ms": 120
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     25.0,
+     17.0
+    ]
+   },
+   "ms": 120
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     25,
+     17
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "moved"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     25,
+     17
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "placed"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "escaped"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "undone"
+  },
+  {
+   "do": "key",
+   "key": "mod+y"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "redone"
+  }
+ ]
+}

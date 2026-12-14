@@ -1,0 +1,128 @@
+{
+ "name": "ev1214-asm-fastened-open-hover-part2-edge-and-vertex",
+ "about": "two-blocks assembly (Part 1 <1> 40x40x20 at the origin, Part 2 <1> x 60..80, y 0..20, z 0..10): Fastened mate; hover Part 2's front top edge (70,0,10), its vertex (60,0,10), its top face centre (70,10,10), 2 s each (connector glyphs?); Escape. Live: in Fastened mate, Part 2's front top edge lights 1645 px (1192-1466 x 724-813: edge plus its connector glyphs), its vertex a 13x12 mark (91 px), its top face 3110.",
+ "area": "psui",
+ "start": "two-blocks",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fastened mate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     70,
+     0,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "ms": 2000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "hov-edge2"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "vertex": [
+     60,
+     0,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "ms": 2000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "hov-vertex2"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "ms": 2000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "hov-top2"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 1000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "away"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "closed"
+  }
+ ]
+}
