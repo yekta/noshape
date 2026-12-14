@@ -363,3 +363,7 @@ each: date, ruling, reason. Newest at the bottom of its section. A ruling here w
   (e.g. bdn Fillet 2 corner patch 121.214 vs 121.9466, 0.6 %), un-shelve Fill (a), 2-day time box, staged.
 - 12-14 (lead) Correction to 917fe68915: the 1e-3 area band covers every Fill (plate) face, G0 included; the reason
   (live's adaptive plate) doesn't depend on continuity. Status, edge kinds and face counts stay exact.
+- 12-14 (lead) Amends e67545864e (behaviour part): live2's pixel diff of the ev1212 takes shows a click on a submenu row only
+  lights the row and draws no submenu; hover opens it. The 12-14 probe's "click opens" fits a hover before the click. Ours:
+  submenus open on hover only; a click on a submenu row changes nothing (doesn't open a closed one, doesn't close an open
+  one). The recorded-state comparison of e67545864e stands.
