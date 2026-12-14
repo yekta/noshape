@@ -13035,6 +13035,87 @@ mod tests {
         }
     }
 
+    /// Live2 f5e3c128 (ev1214-sketch-trim-circle-top-arc-cut-by-line, -line-inside-circle, -line-outside-circle,
+    /// -lone-circle, -arc-right-part-cut-by-line; Top, 3.6 px/mm): a circle (20, 5) r6 and a line (10, 5)-(30, 5) started
+    /// level with its centre. Trim at the top leaves the lower arc 14..26, its ends on the line; on the line inside the
+    /// circle it takes 14..20, the centre on the line a boundary; outside it takes 10..14 and the line's start, held by
+    /// its alignment, stays a point; a lone circle goes; an arc's right part cut by a vertical line goes to the crossing.
+    #[test]
+    fn trim_on_circles_and_arcs_as_live2_f5e3c128() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let wpp = 1e-3 / 3.6;
+        let near = |a: DVec2, b: DVec2| (a - b).length() < 1e-6;
+        let setup = |circle: bool| {
+            let (mut ed, mut d) = editor(Tool::Circle);
+            ed.world_per_px = wpp;
+            ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+            click(&mut ed, &mut d, mm(20.0, 5.0));
+            click(&mut ed, &mut d, mm(26.0, 5.0));
+            ed.cancel();
+            if circle {
+                ed.set_tool(Tool::Line);
+                ed.pointer_move(&mut d, mm(10.0, 5.0), false, false);
+                click(&mut ed, &mut d, mm(10.0, 5.0));
+                click(&mut ed, &mut d, mm(30.0, 5.0));
+                ed.cancel();
+            }
+            (ed, d)
+        };
+        let trim = |ed: &mut SketchEditor, d: &mut SketchData, at: DVec2| {
+            ed.set_tool(Tool::Trim);
+            ed.pointer_move(d, at + mm(0.0, 1.0), false, false);
+            ed.pointer_move(d, at, false, false);
+            click(ed, d, at);
+        };
+        let curves = |d: &SketchData| -> Vec<Curve2> { d.sketch.entities().filter_map(|e| d.sketch.curve(e.id)).collect() };
+        let segs = |d: &SketchData| -> Vec<(DVec2, DVec2)> { curves(d).into_iter().filter_map(|c| match c { Curve2::Line { a, b } => Some(if a.x <= b.x { (a, b) } else { (b, a) }), _ => None }).collect() };
+        let coincident = |d: &SketchData| d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Coincident { .. })).count();
+        // The circle's top: the lower arc 14..26 stays, 2 ends on the line.
+        let (mut ed, mut d) = setup(true);
+        let c0 = coincident(&d);
+        trim(&mut ed, &mut d, mm(20.0, 11.0));
+        let cs = curves(&d);
+        let arc = cs.iter().find_map(|c| match *c { Curve2::Arc { center, radius, start_angle, end_angle } => Some((center, radius, start_angle, end_angle)), _ => None });
+        let (center, radius, s, e) = arc.unwrap_or_else(|| panic!("an arc: {cs:?}"));
+        let mid = center + radius * DVec2::new(((s + e) / 2.0).cos(), ((s + e) / 2.0).sin());
+        assert!(!cs.iter().any(|c| matches!(c, Curve2::Circle { .. })) && near(center, mm(20.0, 5.0)) && mid.y < 0.0, "the lower arc: {cs:?}");
+        assert_eq!(coincident(&d) - c0, 2, "its ends on the line");
+        assert_eq!(segs(&d).len(), 1, "the line stays whole: {:?}", segs(&d));
+        // On the line inside the circle: 14..20 goes.
+        let (mut ed, mut d) = setup(true);
+        trim(&mut ed, &mut d, mm(17.0, 5.0));
+        let s = segs(&d);
+        assert!(s.len() == 2 && s.iter().any(|(a, b)| near(*a, mm(10.0, 5.0)) && near(*b, mm(14.0, 5.0))) && s.iter().any(|(a, b)| near(*a, mm(20.0, 5.0)) && near(*b, mm(30.0, 5.0))), "inside: {s:?}");
+        // Outside: 10..14 goes, the start stays a point.
+        let (mut ed, mut d) = setup(true);
+        let start = d.sketch.entities().find(|e| is_point(&d.sketch, e.id) && d.sketch.point(e.id).is_some_and(|q| near(q, mm(10.0, 5.0)))).map(|e| e.id).expect("the line's start");
+        assert!(d.sketch.constraints().any(|c| c.kind.entities().contains(&start) && matches!(c.kind, ConstraintKind::Horizontal { b: Some(_), .. })), "the start level with the centre");
+        trim(&mut ed, &mut d, mm(12.0, 5.0));
+        let s = segs(&d);
+        assert!(s.len() == 1 && near(s[0].0, mm(14.0, 5.0)) && near(s[0].1, mm(30.0, 5.0)), "outside: {s:?}");
+        assert!(d.sketch.point(start).is_some_and(|q| near(q, mm(10.0, 5.0))) && d.sketch.users_of_point(start).is_empty(), "a lone point at the start");
+        // A lone circle goes whole, one undo step.
+        let (mut ed, mut d) = setup(false);
+        trim(&mut ed, &mut d, mm(26.0, 5.0));
+        assert!(curves(&d).is_empty(), "{:?}", curves(&d));
+        // An arc (10, 5)-(30, 5) through (20, 12), a vertical line (20, 18)-(20, -2): its right part goes.
+        let (mut ed, mut d) = editor(Tool::Arc3);
+        ed.world_per_px = wpp;
+        ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+        click(&mut ed, &mut d, mm(10.0, 5.0));
+        click(&mut ed, &mut d, mm(30.0, 5.0));
+        click(&mut ed, &mut d, mm(20.0, 12.0));
+        ed.cancel();
+        ed.set_tool(Tool::Line);
+        click(&mut ed, &mut d, mm(20.0, 18.0));
+        click(&mut ed, &mut d, mm(20.0, -2.0));
+        ed.cancel();
+        trim(&mut ed, &mut d, mm(27.0, 9.63));
+        let cs = curves(&d);
+        let ends: Vec<(DVec2, DVec2)> = cs.iter().filter(|c| matches!(c, Curve2::Arc { .. })).map(|c| (c.start_point(), c.end_point())).collect();
+        assert!(ends.len() == 1 && [ends[0].0, ends[0].1].iter().any(|p| near(*p, mm(10.0, 5.0))) && [ends[0].0, ends[0].1].iter().any(|p| (p.x - 20e-3).abs() < 1e-6 && p.y > 10e-3), "the left part to the crossing: {cs:?}");
+    }
+
     /// Live sketch-dim-arc-angle s9-s10: Dimension, an arc clicked twice: the second click unpicks it and no dimension
     /// is made (ours opened a radius box).
     #[test]
@@ -14532,6 +14613,54 @@ mod tests {
             click(&mut ed, &mut d, if tool == Tool::Circle { mm(14.7, 22.0) } else { mm(-5.0, 32.0) });
             ed.cancel();
             assert!(xs(&d).iter().any(|x| (x - 10.19e-3).abs() < 1e-9), "{tool:?}: {:?}", xs(&d));
+        }
+    }
+
+    /// Live2 7799c1fec6 (ev1213-sketch-hover-line2-end-then-start-{1p78,1p8,2}-below-its-y, -{2,2p25}-above-its-y,
+    /// -first-line-start-then-end-{1p75,2}-below-its-y; Top, 3.6 px/mm, in whole pixels as live clicked them): a hovered
+    /// point's level line takes a click 7 px above it, not 8 or 9, and 6 or 7 px below it, as 7.5 px every way.
+    #[test]
+    fn hovered_points_level_line_reaches_7_px_above_and_below_as_live2_7799c1fec6() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let wpp = 1e-3 / 3.6;
+        let base = |hovered: DVec2| {
+            let (mut ed, mut d) = editor(Tool::Line);
+            ed.world_per_px = wpp;
+            ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+            click(&mut ed, &mut d, mm(10.19, 5.09));
+            click(&mut ed, &mut d, mm(30.01, 5.09));
+            ed.cancel();
+            ed.set_tool(Tool::Line);
+            click(&mut ed, &mut d, mm(40.0, 20.0));
+            click(&mut ed, &mut d, mm(45.0, 28.0));
+            ed.cancel();
+            ed.set_tool(Tool::Line);
+            ed.pointer_move(&mut d, mm(45.0, 28.0), false, false);
+            ed.pointer_move(&mut d, (mm(45.0, 28.0) + hovered) * 0.5, false, false);
+            ed.pointer_move(&mut d, hovered, false, false);
+            ed.hover = d.sketch.pick(hovered, wpp * 4.0);
+            (ed, d)
+        };
+        let ys_near = |d: &SketchData, x: f64| -> Vec<f64> {
+            d.sketch.entities().filter_map(|e| d.sketch.point(e.id)).filter(|q| (q.x - x * 1e-3).abs() < 1.5e-3).map(|q| q.y).collect()
+        };
+        // Line 2's end hovered, the next line started off its level (px up from it), live line2-end-then-start.
+        for (px, want) in [(7.0, true), (8.0, false), (9.0, false), (-6.0, true), (-7.0, true)] {
+            let (mut ed, mut d) = base(mm(45.0, 28.0));
+            click(&mut ed, &mut d, mm(-5.0, 28.0 + px / 3.6));
+            click(&mut ed, &mut d, mm(-20.0, 45.0));
+            ed.cancel();
+            let ys = ys_near(&d, -5.0);
+            assert_eq!(ys.iter().any(|y| (y - 28e-3).abs() < 1e-9), want, "start {px} px up: {ys:?}");
+        }
+        // The first line's start hovered, the next line's end 6 / 7 px below its level, live first-line-start-then-end.
+        for px in [6.0, 7.0] {
+            let (mut ed, mut d) = base(mm(10.19, 5.09));
+            click(&mut ed, &mut d, mm(-20.0, 30.0));
+            click(&mut ed, &mut d, mm(-10.0, 5.09 - px / 3.6));
+            ed.cancel();
+            let ys = ys_near(&d, -10.0);
+            assert!(ys.iter().any(|y| (y - 5.09e-3).abs() < 1e-9), "end {px} px below: {ys:?}");
         }
     }
 
@@ -18853,6 +18982,35 @@ mod tests {
         }
     }
 
+    /// Live2 ev1213-sketch-midpoint-wake-added-point-undo-steps: a line ending plumb below-right of a woken midpoint adds
+    /// a point there (MIDPOINT on the line, VERTICAL with the new end); -second-line-reuses-point: a second line ending
+    /// plumb under it takes VERTICAL with that point, no new one.
+    #[test]
+    fn a_woken_midpoints_point_is_reused_by_the_next_line() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::Line);
+        let l = d.sketch.add_line(mm(10.0, 5.0), mm(30.0, 5.0));
+        let points = |d: &SketchData| d.sketch.entities().filter(|e| e.kind() == EntityKind::Point && d.sketch.users_of_point(e.id).is_empty()).count();
+        let before = points(&d);
+        let mut q = None;
+        for (start, end) in [(mm(-5.0, 32.0), mm(20.4, 22.0)), (mm(35.0, -20.0), mm(20.4, -10.0))] {
+            ed.pointer_move(&mut d, mm(20.0, 5.0), false, false);
+            click(&mut ed, &mut d, start);
+            ed.pointer_move(&mut d, end, false, false);
+            click(&mut ed, &mut d, end);
+            ed.set_tool(Tool::Select);
+            ed.set_tool(Tool::Line);
+            let mid = d.sketch.constraints().find_map(|c| match c.kind {
+                ConstraintKind::Midpoint { point, curve } if curve == l => Some(point),
+                _ => None,
+            });
+            let mid = mid.expect("a point at the midpoint, MIDPOINT on the line");
+            assert_eq!(*q.get_or_insert(mid), mid, "the same point");
+            let plumb = d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Vertical { a, b: Some(b) } if a == mid || b == mid)).count();
+            assert_eq!((points(&d) - before, plumb), (1, if start.x < 0.0 { 1 } else { 2 }), "one point, a VERTICAL with it per line");
+        }
+    }
+
     /// Live sk547-trim-hover-selected: a Line start aligned with a woken midpoint makes nothing until the line is made;
     /// Escape then leaves no point. Ended, the line's start gets the point at the midpoint and the alignment with it.
     #[test]
@@ -22518,7 +22676,7 @@ mod tests {
         click(&mut ed, &mut d, mm(-19.8263, -29.8771));
         click(&mut ed, &mut d, mm(20.1017, -9.7755));
         ed.set_tool(Tool::Select);
-        let points = |d: &SketchData| d.sketch.entities().filter(|e| e.kind() == EntityKind::Point).count();
+        let points = |d: &SketchData| d.sketch.entities().filter(|e| e.kind() == EntityKind::Point && d.sketch.users_of_point(e.id).is_empty()).count();
         let (before, points_before) = (d.sketch.constraints().count(), points(&d));
         ed.set_tool(Tool::Line);
         click(&mut ed, &mut d, mm(0.1377, 10.0508));
