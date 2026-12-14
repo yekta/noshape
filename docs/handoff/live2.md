@@ -4,18 +4,22 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (04:16 UTC 12-14) lists/gens in /root/live2-scratch/l24
-- Nothing running. Queued f5e3c128 (c138), 479565c6 (c139); earlier 57a4668c..370d97b4. All results sent (skasm, psui).
+## NOW (04:24 UTC 12-14) lists/gens in /root/live2-scratch/l24
+- Nothing running. Queued f5e3c128 (c138), 479565c6 (c139), d0f16173 (core capture), dc8cc93a (c140). All sent.
 - Lead ruling DECISIONS 4a21e974ae: Trim left/bottom + Offset far-side takes not ported (hover never registered).
   Recorder check (c138 probe/scan/native js): NOT a recorder bug: vertical-first cross left/bottom parts hover [] even
   outside Trim, with CDP and native xdotool moves alike; a lone line hovers its whole length (+-6 px band, mapping ok).
+- Parity captures: bin/featexp.mjs <lane> <did> <wid> <eid> <feature> <part> <outPrefix> <sketch>... rolls back right
+  after a feature, exports the part STEP + mass props + sketches (REST), restores; ids from tests/parity-models/index.json.
+  core's request is routed via the lead (core not in roster.md).
 - 12-14 facts: Trim circle top -> lower arc; line in circle: centre point is a trim boundary; outside end leaves a POINT;
   lone circle deleted; arc right part trims (left dead, dropped). Offset ignores typed distance (Enter = 5 mm, LINEAR 5);
   circle copy always 5 mm OUTSIDE; one rectangle side copies alone, outward. 'r' = centre-point rectangle in live.
-  Assembly: mate edit (dblclick row) hover = connectors only; mate row selected -> single entities on both instances;
-  row hover lights the mate; after drag/mate hover is whole-instance size; Fastened = Revolute hover.
-- NEXT: Offset dimension edit (needs the label px: probe it), mate connector re-pick in mate edit, Revolute rotate-drag
-  hover, spline/ellipse Trim; gens c138/c139 (python heredocs in the turn; helpers from c38/genl2fi.py / c137/gen137.py).
+  Assembly: mate edit (dblclick row) hover = connectors only; a face click in the edit replaces the FIRST connector;
+  mate row selected -> single entities; row hover lights the mate; Fastened = Revolute hover after mating.
+- NEXT: Offset dimension edit: the label wasn't found by the c140/dimfind.js scan (y 0.5..4.5 hit only the lines); try
+  y -1..-4 (below the copy) or x 30..34. Revolute rotate-drag (c140 take moved 343 px: press on a visible Part 2 face);
+  spline/ellipse Trim.
 - LESSON: dimension label placed BELOW line 1 at (20,-3) never created the dimension; (15,12) above works.
 - Workflow: L2 gen = head of c38/genl2eu.py (to the first sc[) + seeds; L4 gen = exec first 51 lines of
   c100/gen100.py (+ H, HE, PART, B/BA, TOP, CS); menus {"do":"js","file":".../b60/js/menu2.js"} -> step['js']['items'];
