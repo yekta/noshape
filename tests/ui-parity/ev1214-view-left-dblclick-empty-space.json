@@ -1,0 +1,36 @@
+{
+ "name": "ev1214-view-left-dblclick-empty-space",
+ "about": "block at iso: one notch in at the canvas middle; left double-click empty space (upper left of the canvas): camera change (fit?) or nothing; selection. Live: a left double-click on empty space changes nothing (camera kept at 0.25991 mm/px, nothing selected).",
+ "area": "psui",
+ "start": "block",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c151/in1.js"
+  },
+  {
+   "do": "shot",
+   "name": "in1"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "dbl"
+  }
+ ]
+}

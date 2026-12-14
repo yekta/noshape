@@ -1,0 +1,25 @@
+{
+ "name": "ev1214-view-front-key-40ms-after-wheel",
+ "about": "block at iso: pointer at the canvas middle; one wheel notch in, Shift+1 40 ms later, 1.5 s: does the view still animate to Front, scale kept? Live: a wheel notch then Shift+1 40 ms later: the end view is the control's (Front, fitted 0.177765 mm/px); the notch is undone by the fit.",
+ "area": "psui",
+ "start": "block",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "iso"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c151/wheelanim.js"
+  },
+  {
+   "do": "shot",
+   "name": "front"
+  }
+ ]
+}

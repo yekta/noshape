@@ -1,0 +1,25 @@
+{
+ "name": "ev1214-view-wheel-150ms-into-front-animation",
+ "about": "block at iso: pointer at the canvas middle; Shift+1 (Front), one wheel notch in 150 ms later, 1.5 s: is the notch applied (scale \u00d72^(1/12) vs the control) or dropped? Live: a wheel notch 150 ms into the Shift+1 animation is dropped: the end view is the control's exactly (Front, 0.177765 mm/px).",
+ "area": "psui",
+ "start": "block",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "iso"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c151/animwheel.js"
+  },
+  {
+   "do": "shot",
+   "name": "front"
+  }
+ ]
+}

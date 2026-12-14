@@ -1,0 +1,54 @@
+{
+ "name": "ev1214-view-wheel-zoom-limits",
+ "about": "block at iso: pointer at the canvas middle; one notch in (scale); 90 notches out (60 ms apart): scale (a limit?); 200 notches in: scale (a limit?); F. Live: one notch in 0.275365 \u2192 0.25991 mm/px (\u00d72^(-1/12)) about the pointer; 90 notches out stop at 2.472695 mm/px (\u2248 9\u00d7 the fitted scale, ~38 notches); 200 notches in stop at 6e-05 mm/px; F back to 0.275365, target (0,0,0).",
+ "area": "psui",
+ "start": "block",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "iso"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c151/in1.js"
+  },
+  {
+   "do": "shot",
+   "name": "in1"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c151/out90.js"
+  },
+  {
+   "do": "shot",
+   "name": "out90"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c151/in200.js"
+  },
+  {
+   "do": "shot",
+   "name": "in200"
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "fit"
+  }
+ ]
+}

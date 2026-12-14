@@ -1,0 +1,25 @@
+{
+ "name": "ev1214-view-front-key-animation-alone",
+ "about": "block at iso: pointer at the canvas middle; Shift+1 (Front), 1.5 s: camera after (control for the wheel-mid-animation seed). Live: Shift+1 turns to Front (0,1,0) and fits: 0.275365 \u2192 0.177765 mm/px, target (0,0,0).",
+ "area": "psui",
+ "start": "block",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "iso"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c151/anim0.js"
+  },
+  {
+   "do": "shot",
+   "name": "front"
+  }
+ ]
+}
