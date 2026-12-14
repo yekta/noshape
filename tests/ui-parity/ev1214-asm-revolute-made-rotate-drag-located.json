@@ -1,0 +1,126 @@
+{
+ "name": "ev1214-asm-revolute-made-rotate-drag-located",
+ "about": "two-blocks assembly: Revolute mate (Part 2's top, Part 1's top, Enter); read the occurrence transforms (REST); press on Part 2's up-facing face off its centre (point from its transform), drag 240 px right in 10 px moves, held (shot), release (shot); transforms again (rotation angle); undo. Live: the Revolute mate (no flip) only translates Part 2 by (-50,10,10) mm: it sits inside Part 1 (x 10..30, y 10..30, z 10..20), its top flush with Part 1's top. Hover at (27,13,20) gives JHK; pressing there and dragging 240 px right moves nothing: both transforms unchanged, no undo step (one undo removes the mate).",
+ "area": "psui",
+ "start": "two-blocks",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Revolute mate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     20,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "mated"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c141/rev1.js"
+  },
+  {
+   "do": "shot",
+   "name": "held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "released"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c141/revtf.js"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "undone"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c141/revtf.js"
+  }
+ ]
+}
