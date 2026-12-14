@@ -219,3 +219,14 @@ Lead order 00:3x: don't wait. Use the UI or REST GET/POST (no FS) and ping every
   A stack at z4 shows no collision (all glyphs on L1): dropped.
 - B576 Helix geometry: 13 hx496 takes retaken, notes + docs/parity/helix-depth-live-1202.json carry the REST curve.
 
+
+### live2 12-14 01:27 Done (moved from handoff)
+- Done 12-14: skasm 6 blocking takes (ew/ex): an on-line hover AWAY from the middle wakes PARALLEL (3.99/6.5/~10 deg
+  yes, 15.4 no); moving off a 40 px line's end does not; VERTICAL reach left 2.0 yes/2.5 no (right 1.5/1.75);
+  HORIZONTAL below 2.0 yes, above 2.0 no (ev "1.78 below" was really ABOVE); drag snap straight left 2.0 yes/2.5 no;
+  midpoint-wake point + line = one undo step, a 2nd line reuses the point. psui retakes (c127-c129): empty click
+  clears a mixed face+vertex+point selection; Escape with an in-dialog menu closes menu AND dialog; an empty click
+  dismisses it keeping the dialog; vertex Section view only with a face selected. Preselection (c124-c126): an
+  edge-middle click = MIDPOINT (dropped by every dialog); Fillet/Chamfer take edges+faces, Shell/Extrude faces only,
+  Hole takes nothing on the block and lights nothing. Hover (c130/c131, ey/ez): Boolean lights whole parts; picked
+  parts/sketch items/labels never hover; a feature/part row selection stops face hover; no hover under an open menu.

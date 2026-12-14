@@ -4,21 +4,17 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (01:27 UTC 12-14) lists/gens in /root/live2-scratch/l24
-- Nothing running. All collected and queued: 2d3c16c1, 41688575, 40a41131 (last: fa + c132). Results sent
-  (skasm direct; psui via lead). fa: Line-on labels don't hover; a 2nd dimension (line 2) did not take.
-- Done 12-14: skasm 6 blocking takes (ew/ex): an on-line hover AWAY from the middle wakes PARALLEL (3.99/6.5/~10 deg
-  yes, 15.4 no); moving off a 40 px line's end does not; VERTICAL reach left 2.0 yes/2.5 no (right 1.5/1.75);
-  HORIZONTAL below 2.0 yes, above 2.0 no (ev "1.78 below" was really ABOVE); drag snap straight left 2.0 yes/2.5 no;
-  midpoint-wake point + line = one undo step, a 2nd line reuses the point. psui retakes (c127-c129): empty click
-  clears a mixed face+vertex+point selection; Escape with an in-dialog menu closes menu AND dialog; an empty click
-  dismisses it keeping the dialog; vertex Section view only with a face selected. Preselection (c124-c126): an
-  edge-middle click = MIDPOINT (dropped by every dialog); Fillet/Chamfer take edges+faces, Shell/Extrude faces only,
-  Hole takes nothing on the block and lights nothing. Hover (c130/c131, ey/ez): Boolean lights whole parts; picked
-  parts/sketch items/labels never hover; a feature/part row selection stops face hover; no hover under an open menu.
+## NOW (02:5x UTC 12-14) lists/gens in /root/live2-scratch/l24
+- Nothing running. Queued 57a4668c (fb/fc/c133), 63591c06 (fd/fe/ff/c134/c135). Results sent to skasm + psui direct.
+- Done 12-14 late: skasm PARALLEL middle-hover threshold 43.6 no / 45.5 px yes (ref length); end rest+move-off: none.
+  Dimension edit: the only dimension scales the WHOLE sketch about its bbox centre; Escape reverts, empty click commits.
+  Trim: hover+click removes a free-end segment to the crossing (+COINCIDENT); horizontal left part, no-hover click,
+  drag: nothing (OPEN: why). Hole lights/takes only sketch points; Fillet 221 px box = radius manipulator. Mirror/
+  pattern Part type lights whole parts; Axis field edges only. Assembly: whole-instance hover unless a face/row of that
+  instance is selected; mates light single entities. Sketch dialog (new sketch, block): 0 px on every hover twice (OPEN).
+- NEXT: probe the trim left-part miss and the Sketch-dialog 0 px; then mate hover with 2 connectors, Tangent/Slot mates,
+  assembly hover under a context menu; sketch hover in Offset with a picked entity.
 - LESSON: dimension label placed BELOW line 1 at (20,-3) never created the dimension; (15,12) above works.
-- NEXT: ask skasm/psui (agent_status first; psui >200k via lead) for blocking retakes; then Shell/Hole with sketch
-  points, sketch hover with Trim/Offset tools, Boolean hover after Offset; open: what is Fillet's 221 px box.
 - Workflow: L2 gen = head of c38/genl2eu.py (to the first sc[) + seeds; L4 gen = exec first 51 lines of
   c100/gen100.py (+ H, HE, PART, B/BA, TOP, CS); menus {"do":"js","file":".../b60/js/menu2.js"} -> step['js']['items'];
   analysis ~/tmp/live/an2s.py / an4c.py, px ex21/px.py <n> a b; put cu/put.py (asserts every step ok); units
