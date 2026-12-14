@@ -4,14 +4,11 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (19:4x UTC 12-14) lists/gens in /root/live2-scratch/l24 (c141 = c141-c143 gens/js/live*.json)
-- PENDING (lead (gg)(hh) 12-14): (hh) drift 2 = 40 oldest dialog/feature-list seeds (c212/all.txt; units l24-c212-l2 (39) / -l4 (1));
-  diff with c205/dr.py <names> (recorded vs rt/out); re-record only real drifts (put.py PUT_OVERWRITE=1 after checking main == rt/sc),
-  tell owners (git log --diff-filter=A subject prefix), report one list. (gg) timings: c211/gen.py -> ev1214-timing-{phone-stand,flange,
-  enclosure,bracket} on L4 (unit l24-c211b-l4, TAKE_TIMEOUT=3000, after hh's L4); read with c211/tm.py -> table ms per edit (accept
-  Enter or sketch check mark -> last frame with draws; preview/solve too); 1st Enter in a field = preview only, 2nd accepts (probe
-  ev1214-probe-enter-commits). Runner 2026-12-14.6: click hold_ms. Oblique-view line pick = live failure: 5 qa seeds live_defects
-  from step 8, queued 15fab1b9 (probe ev1214-probe-dim-line-oblique; after N the line picks but the Dimension placement made none: open).
+## NOW (23:58 UTC 12-14) lists/gens in /root/live2-scratch/l24 (c141 = c141-c143 gens/js/live*.json)
+- DONE 23:58 (gg)(hh)(ii-mm), queue empty. (hh) c212: 40/40 ok; 2 re-recorded, queued 1028eae4 (roll-to-here: no 'Paste into sketch' when the clipboard is empty;
+  show-dependencies-click-away: the panel stays open); rest recorder-only / sticky Fillet radius; qa told. (gg) c211/tm.txt: medians 0.84-1.32 s,
+  nothing under ~0.76 s (ev1214-timing-*). Skasm (ii-mm) c213 probes, queued 2529220e (live.json has the answers; c213/js/sel.js CLEARS the selection,
+  don't reuse). Runner 2026-12-14.7: drag end_ms (pause before release/hold), click hold_ms. Oddity: normal-view placement 29 px = no-dim zone.
 - DONE 22:19 (ee)(ff)+skasm retakes queued 8c42968d (15 seeds; c205 drift: all.txt, dr.py = per-step state diff recorded vs rt/out, live.json;
   c206 flange; c207 skasm fix.py; c208/c209 probes). Oldest replayed seeds are 11-03 (dates: ~/tmp/live/rec-dates.tsv). Drift: Dimension tool
   in the default oblique view no longer takes a clicked line (no value box) -> 5 qa seeds; empty start ~5% closer -> 4 value seeds (2 qa,
