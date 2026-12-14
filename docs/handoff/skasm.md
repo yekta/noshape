@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-14 02:35 UTC. Read docs/DECISIONS.md
+Updated 2026-12-14 02:51 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -9,6 +9,18 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
 - 12-13 14:59 RESUME HERE (newest; the blocks below hold where this doesn't say).
+  - 12-14 02:51 (compacting at 215k): skasm-mac = db785970 (QUEUED) + UNCOMMITTED qa P3 fix:
+    sketch.rs dimension_skips_plane `edge_on()` + fn plane_seen_edge_on (a plane seen edge on is never the
+    dimension's second pick) + test the_dimensions_second_click_on_an_edge_on_plane_places_it (camera set to Top;
+    fails without the fix: picks line + Front, passes with it). Clippy clean (vibex9). Full psui on ymini2 RUNNING
+    (~/tmp/skasm/t192.log). Green -> git commit (new commit on top, message "skasm: an edge-on plane is never the
+    Dimension tool's second pick (qa EV1212-DIMENSION-SECOND-CLICK-PICKS-PLANE, ev1212-sketch-line-dimension-then-escape
+    s17)"), check diff --stat, land.sh from skasm-mac (folds db785970 if still queued). Report to lead (<=5 lines).
+    Lead 02:5x on live2 e9c95694: Trim on a cross: hover then click trims right/top parts to the crossing (+COINCIDENT,
+    1 step), left/bottom never trimmed in 5 takes, no-hover click does nothing; Offset: line clicked, click 5 mm above
+    -> copy 5 mm BELOW (far side), OFFSET, 1 step. Lead: left/bottom and far-side look like automation artefacts or
+    live quirks: check the seeds' pointer paths and ask live2 for one confirming take if unclear before porting
+    (never copy live shortcomings). Editing the only dimension scales the whole sketch (check our re-edit path).
   - 12-14 02:35: QUEUED db785970 (skasm-mac, 1 commit, 6 files; Mac green: sketch 56, scene 463, psui 1215; clippy
     clean on vibex9). In it: PARALLEL 8 px at the end, cap 15 deg (7048979df9: 10 yes, 15.4 no); line wake gate
     (sketch_mode pointer_move `ends_or_middle`): a line under SHORT_LINE_PX 44.5 rested on at its midpoint box wakes
