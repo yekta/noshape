@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-13 19:29 UTC. Read docs/DECISIONS.md
+Updated 2026-12-14 02:35 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -9,52 +9,27 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
 - 12-13 14:59 RESUME HERE (newest; the blocks below hold where this doesn't say).
-  - 12-14 00:26: live2 7048979df9: 40 px ref hovered 1/4 along: PARALLEL at ~10 deg (end -> (22.46,20.02), ~1.9 mm
-    pull), NOT at 15.4 deg; 1/10 along (-3.94,-31.42) also wakes it. So an on-line hover anywhere but the middle wakes
-    direction even for a 40 px ref: PARALLEL_MIN_PX 58 is wrong as a length rule; likely "a middle hover wakes the
-    midpoint, not the direction" + reach in degrees/px still to fit (10 deg yes, 15.4 no; 3.99/6.5 yes). VERTICAL with
-    the end LEFT of a hovered start (target right): 2.0 yes, 2.5/3/4 no = 7.5 px fits. Reach summary: target left
-    5.4 yes / 6.3 no; right 7.2 yes / 9 no; below the pointer 6.4 yes / 7.2 no; above >= 7.2.
-  - 12-14 00:24: mt177 (full psui, ymini2): 1213 pass, 1 fail = snaps matrix row wake/model-edge/end-alignment
-    (probe (1,0) at 6.5 px, now outside the 6 px left cut of reach_v_of). Moved it UNCOMMITTED to (5.5, Some(6.5)) but
-    it still fails: "scale 1, 5.5 px: created [], landed 6.02 px from the target" (no VERTICAL at 5.5 either). Debug:
-    the model-edge end alignment path (woken_edge / woken_at for model edge ends) vs reach_v_of; maybe the edge end
-    isn't in woken_at and another path applies the cut, or the probe lands elsewhere. Run: rb.sh 'cargo test -p
-    noshape-part-studio-ui --lib the_sketch_snaps_matrix -- --nocapture | grep end-alignment'. Then amend + queue.
-  - 12-14 00:12: mt176 (vibex9 psui) hit the 1 h bg limit, no output; mt177 = full psui lib on ymini2 RUNNING
-    (~/tmp/skasm/mt177.log, includes hover reach + 2 moved rows). Green -> git commit --amend (all 4 files), check
-    diff --stat, queue from skasm-mac.
-    live2 b598df894e (my 6 takes, Top 3.6 px/mm): (3) VERTICAL to a woken point, end LEFT of it: 1.5/1.75/2.0 yes (right:
-    1.5 yes / 1.75 no) = my fit (target-left 6 px, else 7.5); 2.5/3/4 left pending. (4) HORIZONTAL: start ABOVE a woken
-    end (target below pointer) 1.78 yes, 2.0/2.25 no; below 1.78/2.0 yes; end below a woken y 1.75/2.0 yes => target
-    BELOW the pointer reaches 6.4..7.2 px (new: a down shortfall ~0.75 px, check point boxes + snaps matrix (0,1) rows).
-    (5) drag end straight left of a line start (target right): 1.5/2.0 yes, 2.5 no (7.2 yes, 9 no: fits 7.5). (6) midpoint
-    wake: line + added point + MIDPOINT + VERTICAL = ONE undo step; a 2nd line (middle re-hovered) reuses the point.
-    (1/2) PARALLEL from the 40 px 20.7 deg ref: woken by moving off its END: NO at 3.99/6.5 deg; hovered ON it 1/4 along
-    0.8 s: YES at both (end pulled 0.77 / 1.29 mm); middle hover (733b98ab19): NO. So not length alone: an on-line
-    non-middle hover wakes direction, a middle (midpoint) hover doesn't; eu's 34 px yes after an end move-off is
-    unexplained (line 2 just drawn?). Pending from live2: 1/4 hover at 10/15 deg, 1/10 along. Revisit PARALLEL_MIN_PX
-    58 once those land (it fits the middle-hover takes only).
-    qa P2 EV1212-SKETCH-ESCAPE-AFTER-KEYS-CANCELS-SKETCH (6725a7e339, ev1212-sketch-tool-keys-sequence-2 s47): keys n h v
-    i e p o y w k j b x u z then Escape: live drops the tool (Use) and keeps Sketch 1 open (w's zoom-box prompt); ours
-    cancels the sketch. Find which key leaves ours tool-less (Escape with no tool = cancel sketch).
-  - 23:20: skasm-mac = ONE local commit (amended; was e4a1400cc6) + uncommitted: hover-align left reach (reach_v_of:
-    vertical through a woken point to the pointer's left = ra_v - 1.5 px; a3528b86c8/ebc93c7a0f 1.5 yes / 1.75 no),
-    test hover_alignment_reach_as_live2_ebc93c7a0f, snaps matrix drag/onto-point (5.5, Some(6.5)) and /diagonal
-    (8., Some(9.5)) (Mac mt170 failed only those 2 rows). In the commit: PARALLEL 8 px / ref >= 58 px; left reach 6 px
-    for in_point, rim OnCurve, tangent-point snap, drag drops (point_drop_target in_point + rim) and the curve wake
-    (rim_ok: no wake of a circle whose rim is > 6 px to the pointer's left: replaces the reach-past-tangent idea, s15
-    unit test needs the old tangent); psui rect-side drag: a selected level/plumb side's points get a NaN target
-    coordinate along it (solver push_pt skips non-finite; drag_from_here skips NaN), test
-    a_selected_side_follows_a_corner_drag_only_across_itself; tests a_hovered_point_aligns_the_next_end_as_live2_2abf6100
-    (ours already matched eq), drag/rim/centre reach tests. sketch 56+241, scene 462 ok, clippy clean.
-    PENDING: mt176 (vibex9 psui lib, before the 2 row moves) -> rerun the snaps matrix, amend, queue from skasm-mac.
-    NEXT live2 L2 eu/ev (job 639ffcbf): no pointer motion = nothing woken (start 1.0 below line 2's end y stays);
-    moving away from a rested point wakes it AND its line's direction (line 3 PARALLEL to a 34 px line 2: conflicts
-    with PARALLEL_MIN_PX 58 from a hovered-middle 40 px ref; check how 733b98ab19 woke its ref); hovered end: start
-    1.78 below goes HORIZONTAL (H on a start caught at 1.78, V on an end missed at 1.75); H on an end 1.5 snaps;
-    hovering a middle 0.8 s wakes the midpoint: an end 0.5 off it lands on its x and live ADDS a point at the midpoint
-    (MIDPOINT + VERTICAL point-end). VERTICAL to x 0 in those seeds = origin.
+  - 12-14 02:35: QUEUED db785970 (skasm-mac, 1 commit, 6 files; Mac green: sketch 56, scene 463, psui 1215; clippy
+    clean on vibex9). In it: PARALLEL 8 px at the end, cap 15 deg (7048979df9: 10 yes, 15.4 no); line wake gate
+    (sketch_mode pointer_move `ends_or_middle`): a line under SHORT_LINE_PX 44.5 rested on at its midpoint box wakes
+    only the midpoint (ev1214: 43.6 px no, 45.5 yes), and no line wakes from at/past its ends (ev1214: end rested then 3 mm
+    straight off, 34/40 px: no PARALLEL); left reach 6 px for points/rims/drops/curve wake/hover alignment
+    (reach_v_of); rect side drag (psui ev1213-...-side-selected-drag-corner); Escape drops a sketch tool before Zoom to
+    window (qa P2 EV1212-SKETCH-ESCAPE-AFTER-KEYS fixed; test escape_after_the_tool_keys_keeps_the_sketch). Snaps matrix
+    note: the harness's pointer sits +0.5 px in x (wake/model-edge/end-alignment row now (5., Some(6.5))).
+    Uncommitted in skasm-mac: repro test the_dimensions_second_click_on_front_places_it (qa P3
+    EV1212-DIMENSION-SECOND-CLICK-PICKS-PLANE, 49b76db662: Front sketch, line (0,5)-(30,5), d, line, empty (20,0): live
+    places; ours picks PLANE Front). Copy at ~/tmp/skasm/dimtest.rs. Code: sketch.rs dimension_skips_plane.
+    NEXT after it: live2 L2 41688575 / 68f6007c53 dimension hover (a selected point/line/label never hovers; a selected
+    label stops its line hovering; with a line selected its label lights; "Dimension tool lights label and line" vs
+    our 03595b2a15 "never lights with Dimension": read seeds ev1213-sketch-dimension-*); 40a41131: Line tool labels
+    don't light (ours already: labels_inert), first Escape on an open dimension box drops the dimension, keeps the tool
+    (contradicts our dimension_box_escape_as_live: read the seed); 63591c06 ev1214: editing the ONLY dimension scales
+    the whole sketch about its bbox centre (solver.rs:1694 has it for placement; check re-edit), box open: other lines
+    hover, dimensioned line + label don't; typed + Escape reverts, typed + empty click commits; Trim: hover+click on a
+    cross's free-end segment trims to the crossing (+COINCIDENT, 1 step), no-hover click / drag across trims nothing;
+    Offset on: line/rim light, centre not. Still open: target-BELOW reach shortfall (6.4 yes / 7.2 no), midpoint wake
+    ADDS a point (MIDPOINT + VERTICAL, 1 undo step, reused), face-sketch seeds (1e70f6dc, 844cbf3e), rp62.
   - 22:22: fa4c4afb LANDED as 8064006bc7 (cube law). skasm-mac = ONE local commit fdfa155ae2 (rebased on origin/main,
     replaces 019222ec9d) + UNCOMMITTED edits; nothing queued. Contents:
     PARALLEL: end offset at the new line's end <= PARALLEL_REACH_PX 8.0 (asin(8/len_new), cap 7.5 deg); no PARALLEL from a
