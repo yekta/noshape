@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-14 09:2x UTC. Read docs/DECISIONS.md
+Updated 2026-12-14 09:00 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -9,7 +9,7 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
 - 12-13 14:59 RESUME HERE (newest; the blocks below hold where this doesn't say).
-  - 12-14 09:2x (context cap, NEWEST): 88e3df3482 LANDED. skasm-mac rebased on main, local NOT queued:
+  - 12-14 09:00 (context cap, NEWEST): 88e3df3482 LANDED. skasm-mac rebased on main, local NOT queued:
     24815d49ba ellipse Trim test; 13e24cb242 corner drag snap + psui test a_line_end_dragged_near_a_model_corner
     (fails without; scene 468 + psui 1231 pass, clippy clean); 39c22ce5a5 model_edge_at nearest on screen + test.
     UNCOMMITTED (diagnosis): psui sketch.rs unhovered_snap `nearer` (hovered GPU edge vs plane_edge_snap: the plane one
