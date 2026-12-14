@@ -16897,3 +16897,47 @@ fn escape_after_the_tool_keys_keeps_the_sketch(cx: &mut TestAppContext) {
     keys(cx, window, &["escape"]);
     assert_eq!(state(cx), (Some(Tool::Select), true, prompt), "the tool dropped, the sketch and the zoom prompt kept");
 }
+
+/// qa EV1212-DIMENSION-SECOND-CLICK-PICKS-PLANE (ev1212-sketch-line-dimension-then-escape s17): Sketch 1 on Top seen
+/// normal to it, a line (10, 5)-(30, 5), Escape, d, the line clicked at (20, 5), then (20, 0) on the Front plane's trace:
+/// live places the dimension and the selection empties; the plane, seen edge on, isn't the second pick.
+#[gpui::test]
+fn the_dimensions_second_click_on_an_edge_on_plane_places_it(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "dim-edge-on-place", Tool::Line);
+    // Normal to Top, as n leaves it: the Front plane edge on along y = 0.
+    cx.update(|cx| view.read(cx).viewport.clone()).update(cx, |vp, cx| {
+        vp.camera.set_view(noshape_render::StandardView::Top);
+        vp.request_frame(cx);
+    });
+    draw(cx, window);
+    let at = |cx: &mut TestAppContext, x: f64, y: f64| { let p = on_screen(cx, &view, DVec2::new(x * 1e-3, y * 1e-3)); (p.x, p.y) };
+    let (a, b) = (at(cx, 10.0, 5.0), at(cx, 30.0, 5.0));
+    click(cx, window, &view, a);
+    click(cx, window, &view, b);
+    keys(cx, window, &["escape"]);
+    keys(cx, window, &["d"]);
+    draw(cx, window);
+    let line = at(cx, 20.0, 5.0);
+    click(cx, window, &view, line);
+    let place = at(cx, 20.0, 0.0);
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let (vp, at) = (v.viewport.clone(), DVec2::new(place.0, place.1));
+            v.on_viewport_event(&vp, &ViewportEvent::PointerMove { position: at, modifiers: Modifiers::default() }, w, cx);
+            v.hover = Some(Reference::Plane(DatumPlane::Front));
+            let q = v.display.planes.iter().find(|q| q.reference == Reference::Plane(DatumPlane::Front)).expect("Front shown");
+            let trace = super::plane_outline_px(q, at, v.viewport.read(cx));
+            assert!(trace < 2.5, "the click on Front's trace: {trace:.1} px off");
+            v.on_viewport_event(&vp, &ViewportEvent::ToolDown { position: at, modifiers: Modifiers::default(), click_count: 1 }, w, cx);
+            v.on_viewport_event(&vp, &ViewportEvent::ToolUp { position: at, modifiers: Modifiers::default() }, w, cx);
+        });
+    })
+    .unwrap();
+    draw(cx, window);
+    let (dims, selection) = cx.update(|cx| {
+        let v = view.read(cx);
+        let ed = v.sketch.as_ref().unwrap();
+        (v.sketch_data(cx).unwrap().sketch.constraints().filter(|c| c.kind.is_dimension()).count(), (v.selection.clone(), ed.selection.len(), ed.tool_picks().len()))
+    });
+    assert_eq!((dims, selection), (1, (vec![], 0, 0)), "placed, nothing selected or picked");
+}

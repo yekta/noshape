@@ -2731,7 +2731,13 @@ impl PartStudioView {
             let vp = self.viewport.read(cx);
             self.display.planes.iter().find(|q| q.reference == *r).is_none_or(|q| plane_outline_px(q, at, vp) > reach)
         };
-        round_pick || self.is_own_sketch_plane(r, cx) || self.plane_holds_lines(r, &picks, cx) || off_outline()
+        // A plane seen edge on is never the second pick (qa EV1212-DIMENSION-SECOND-CLICK-PICKS-PLANE,
+        // ev1212-sketch-line-dimension-then-escape s17: normal to the sketch, a click on the plane's trace places).
+        let edge_on = || {
+            let vp = self.viewport.read(cx);
+            self.display.planes.iter().find(|q| q.reference == *r).is_some_and(|q| plane_seen_edge_on(q, vp))
+        };
+        round_pick || self.is_own_sketch_plane(r, cx) || self.plane_holds_lines(r, &picks, cx) || edge_on() || off_outline()
     }
 
     /// With entities picked for a dimension, the reach in px of a plane's outline: ~2 px (live dimplane-1122), 6 px
@@ -8524,6 +8530,15 @@ fn plane_outline_px(q: &noshape_model::display::PlaneDisplay, at: DVec2, vp: &Vi
             Some((a + (b - a) * t).distance(at))
         })
         .fold(f64::INFINITY, f64::min)
+}
+
+/// Whether plane `q` shows as a line: its outline's area on screen next to nothing.
+fn plane_seen_edge_on(q: &noshape_model::display::PlaneDisplay, vp: &Viewport) -> bool {
+    let c = [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)].map(|(u, v)| vp.project(q.corner(u, v)));
+    let [Some(a), Some(b), Some(c), Some(d)] = c else { return false };
+    let area = 0.5 * ((c - a).perp_dot(d - b)).abs();
+    let span = (c - a).length().max((d - b).length());
+    area <= span * 1.0
 }
 
 /// A typed dimension value taken: the box closes. Onshape (bundle: the dimension tool's commit ends in
