@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-14 03:36 UTC. Read docs/DECISIONS.md
+Updated 2026-12-14 04:27 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -9,22 +9,22 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
 - 12-13 14:59 RESUME HERE (newest; the blocks below hold where this doesn't say).
-  - 12-14 03:36: db785970 LANDED. QUEUED from skasm-mac: bed4b28189 (edge-on plane never the Dimension tool's second
-    pick, qa EV1212-DIMENSION-SECOND-CLICK-PICKS-PLANE) + 56db0680c3 (Dimension-tool labels light with their line, live2
-    ev1213-sketch-dimension-tool-hover-label-and-line s44 by pixels, reverses 1123 TD; box-open dimensioned line
-    doesn't hover, ev1213-...-value-box-open-hover-other-line s35; test trim_trims_the_hovered_part_of_a_cross_on_any_side).
-    Green: psui 1227 (ymini2), scene, clippy (vibex9). Rulings: Trim trims the hovered part on any side (DECISIONS
-    4a21e974ae); Offset keeps live's previewed side + flip arrow (0efb106ad5: pointer-side patch NOT applied, leave
-    a_click_in_space_places_the_offset_as_previewed). Checked, no change: 40a41131 seed's first Escape keeps the
-    dimension (= ours); re-edit of the only dimension scales about the bbox centre (= ours, live 2022; ev1214 x1.25).
-    Checked since, no change: 68f6007c53 hover on a selected line keeps the selected look (= hover_matrix
-    sketch_line_selected_hovered); midpoint wake adds a point + reuse (= ours). UNCOMMITTED in skasm-mac: test
-    a_woken_midpoints_point_is_reused_by_the_next_line (sketch_mode.rs, passes on vibex9): ride it with the next stack.
-    NEXT: target-BELOW reach (f3a62abeed, live2 7048979df9 summary): a hovered point's level line with the target
-    below the pointer: 6.4 px yes / 7.2 no (ours ra_h 7.5 everywhere; left already 6 via reach_v_of /
-    POINTER_RIGHT_SHORT_PX in crates/sketch/src/inference.rs ~l.336). Read the seed's takes before fitting; mind the
-    screen-y sign of m.0 and the harness's +0.5 px pointer; add snaps-matrix rows. Then face-sketch seeds (1e70f6dc,
-    844cbf3e), rp62.
+  - 12-14 04:27: 56db0680 LANDED (as 6934833161; bed4b28189 as eba0004937). QUEUED 88e3df3482 from skasm-mac (scene
+    only; scene lib 468 + clippy green on vibex9): (1) tests, ours already matched: woken midpoint's point reused;
+    hovered point's level line reaches 7 px above and below, not 8 (live2 7799c1fec6 line2-end-then-start-*-its-y,
+    first-line-start-then-end-*-below-its-y: the "6.4/7.2 px" were mm x 3.6, live clicks whole pixels: no fit needed);
+    Trim on a circle's top / a line inside (centre on the line a boundary) or outside a circle (aligned start kept as a
+    point) / lone circle / arc right part (f5e3c128); Trim of a rectangle's top stub and top right part, Offset of one
+    rectangle side (479565c6; live's corners are COINCIDENTs, ours shared points: counts differ, structure same).
+    Offset Enter: copy 5 mm + LINEAR 5 + box focused (= commit_offset); typed "3" ignored (otf None in Offset).
+    (2) CHANGE: a click in space places a CIRCLE's offset as previewed, 5 mm out (offset_follow removed; live2 ev1214-
+    sketch-offset-circle-pointer-inside/-outside at rest, hover []). The old sketch-offset-circle-inward (copy at the
+    click) had the circle still in live's hover list after a jump: its replay now mismatches. Asked live2 for a
+    stepped no-rest take (ev1214-sketch-offset-circle-click-inside-stepped) and whether 'r' = last-used rectangle
+    (live2's 'r' gave Centre point; ours Corner) - read their answer before porting anything.
+    NEXT: face-sketch seeds (1e70f6dc, 844cbf3e: isometric face; best compared by replay), rp62 (~/tmp/skasm/rp62.sh,
+    add the 9 ev1213-face-sketch-* as G4; needs an app build on vibex9). Then live2's coming Offset dimension edit,
+    spline/ellipse Trim.
   - 22:22: fa4c4afb LANDED as 8064006bc7 (cube law). skasm-mac = ONE local commit fdfa155ae2 (rebased on origin/main,
     replaces 019222ec9d) + UNCOMMITTED edits; nothing queued. Contents:
     PARALLEL: end offset at the new line's end <= PARALLEL_REACH_PX 8.0 (asin(8/len_new), cap 7.5 deg); no PARALLEL from a
