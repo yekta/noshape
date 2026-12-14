@@ -5,6 +5,11 @@ Markers go to rt/run.log; wait on them with until-loops. Background chains die a
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
 ## NOW (19:4x UTC 12-14) lists/gens in /root/live2-scratch/l24 (c141 = c141-c143 gens/js/live*.json)
+- DONE 22:19 (ee)(ff)+skasm retakes queued 8c42968d (15 seeds; c205 drift: all.txt, dr.py = per-step state diff recorded vs rt/out, live.json;
+  c206 flange; c207 skasm fix.py; c208/c209 probes). Oldest replayed seeds are 11-03 (dates: ~/tmp/live/rec-dates.tsv). Drift: Dimension tool
+  in the default oblique view no longer takes a clicked line (no value box) -> 5 qa seeds; empty start ~5% closer -> 4 value seeds (2 qa,
+  2 skasm: delete-dimension, arc-radius). 31 others: recorder-only (Sketch plane field 'ok' at step 1 was backfilled; live red).
+  Flange: Extrude face pick switches New->Add (pick the sketch row, then New); pattern 6->8 leaves 2 new instances as parts. Told qa + lead.
 - DONE 21:08 (queue empty, lead asked for next): (bb)(cc)(dd) + core probes queued 1db4f5dc (8 seeds; Live texts c204/live.json):
   variables, -variables-unknown, -copy-paste, -bracket-variables, -phone-stand, probe-enclosure-chip-names, -ue470-chip-name, -ue470-bottom-corner
   (c204/gen.py). ue470: live was Bottom ortho (0,0,1) from s146; s151's Fillet pick = 'Edge of Extrude 2' (JNJ), a 40 mm edge along Y
@@ -14,9 +19,7 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
 - DONE 19:4x (queue empty, lead told): lead (x)(y)(z)(aa) landed 735ef8b523 (7) + queued 304f5317 (4 incl. psui probe missing-sketch-chips:
   'Missing Face' when one region was picked, 'Missing Faces' when the sketch row was picked). c197-c200 gens + live_a.py; c197/fv.py per-step values,
   c197/pd.py shot diff clusters, c197/msg.py message/parts; js c194/js/ddl.js reads an open dropdown's options. Recorder 12-14.5: Mass properties
-  = bottom-right button. Not landed (failed steps): delete-move-face(-2/-3), delete-face-modes ({dropdown:'Heal'} flaky after the side pick);
-  Delete face modes are Heal/Cap/Leave open. Flip with equal chamfer values shows no change: use unequal values.
-- DONE 18:3x: (v)(w)(x) 1575788a (11 seeds, c194-c196). DONE 17:5x: (s)(t)(u) 3cc0a9cd, (t2) 7ecbff3c; psui re-records ef92a386.
+- DONE 18:3x: (v)(w)(x) 1575788a; (s)(t)(u) 3cc0a9cd, (t2) 7ecbff3c; psui re-records ef92a386.
 - DONE 12-14 15:4x: (p)(q)(r) 8abd6fb0. DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
 - DONE 12-14 14:3x 1af38a2f (c175-c180) + psui cd32d505; c166-c174 917bbff2; c160-c165 9a589f3e. put.py refuses when main's seed differs
   (PUT_OVERWRITE=1). Chains: wait on count > base (base = count BEFORE the predecessor). Recorder 12-14.1 list.submenu (DECISIONS e67545864e).
