@@ -41,6 +41,20 @@ rest), called by the assembly's refresh_scene when its manipulator frame (ui.man
 test_view (quick presses) for the 4 assembly test windows and the test waits for triad then manip_hover. vibex9 Linux:
 part-studio feel 54/54, assembly-ui 291/291. Check Windows CI after it lands; then remove worktree psui-p0 by exact name.
 
+## UPDATE 12-14 00:32
+
+FIRST: read /root/lead-scratch/relay/psui-1214-0032.md (live2's answers to my 4 retakes + preselection-into-dialog findings) and check the guesses below against it.
+
+Queued (each test fails without its fix): 1ee3e427 Boolean row Add appearance only on Subtract; 258f3b86 Boolean merged-preview shift-click toggles its own part; 84de6f5d empty click keeps vertex/midpoint (guess: in a mixed selection the vertex stays: retake 1); a8a51f52 dialog menus' Clear selection with picks; 95e56c38 edge/vertex Section view… through the selected face, selection used up (guess: vertex too: retake 2); f8a0cd31 (psui-rmenu, stacked on a8a51f52's commit) region under preview opens the region's menu with live's rows, picked-target menus in dialogs get Clear selection (retakes 3/4: check Fillet/Boolean target rows, and region/line rows with no other sketch).
+
+Open:
+- Tooltip (psui-tip, uncommitted: app-core ui.rs PlacedTooltip `live` text re-read each render for with_lazy_side_tooltip + test a_shown_row_tip_follows_its_feature). Replay tipr0 (vibe2): ev1212-fl-reorder-above-input-tooltip-dwell-stay s6 live "Extrude 2 did not regenerate properly: …" / ours "Extrude 2" from s0 on. BOTH my tests pass WITHOUT the fix (not reproduced): find what notes "Extrude 2" after a real drag (not drop_features directly) before landing; verify by replaying tipr0 with the fix.
+- l3r0: 4/5; ev1213-extrude-face-picked-tab-twice: live's first Tab goes to a browser corner button: proposed skip (tell the lead).
+- x9r1 12/12 397/397. Running: hovr0 (vibex9, psui-hov worktree holds live2's 11 unlanded hover/empty-click seeds copied in), x9r2 (vibe2, psui-x9b), l2r0 (vibe2, psui-l2, 7100 s timeout).
+- Lead 12-14: no builds on vibe2 except uip9 replays via ~/bin/slot when vibex9's queue >=2.
+- Mac rb.sh: rustc ICE/incremental-dir vanishing twice on fresh builds: just rerun.
+- Worktrees to remove by exact name once landed: psui-bapp psui-bsh psui-ctx psui-empty psui-secname psui-rmenu (+ older psui-click psui-vtx2 psui-flaky psui-click2 psui-zoom).
+
 ## UPDATE 12-13 23:20
 
 Four fixes in their own worktrees, each with a test (scripts /root/psui-scratch/ps<name>.sh, logs ps<name>.log; the first
