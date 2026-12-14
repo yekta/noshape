@@ -1,0 +1,58 @@
+{
+ "name": "ev1214-key-shift-d-front-top-edge-selected",
+ "about": "block: the front top edge selected, Shift+D (Dihedral analysis): the edge in its field, a readout?; Escape. Live: edge selected, Shift+D opens Dihedral analysis (Degrees, Max, Min empty, Enable threshold off), the edge kept selected; Escape closes it and clears the selection.",
+ "area": "psui",
+ "start": "block",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "selected"
+  },
+  {
+   "do": "key",
+   "key": "Shift+D"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "key"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  }
+ ]
+}

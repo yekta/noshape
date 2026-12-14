@@ -1,0 +1,58 @@
+{
+ "name": "ev1214-key-shift-c-top-face-selected",
+ "about": "block: the top face selected, Shift+C (Curve/surface analysis): the face in its field?; Escape. Live: top face selected, Shift+C opens Curve/surface analysis (Curvature comb, Show U curves, U curves 8, Show V curves) with the face kept selected; Escape closes it and clears the selection.",
+ "area": "psui",
+ "start": "block",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "selected"
+  },
+  {
+   "do": "key",
+   "key": "Shift+C"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "key"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  }
+ ]
+}

@@ -1,0 +1,39 @@
+{
+ "name": "ev1214-key-shift-i-nothing-selected",
+ "about": "block, nothing selected: Shift+I (Make isolate): dialog or nothing?; Escape. Live: Shift+I with nothing selected does nothing (no dialog).",
+ "area": "psui",
+ "start": "block",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "Shift+I"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "key"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  }
+ ]
+}
