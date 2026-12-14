@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-14 12:1x UTC). Routing TODAY (lead 12-14 ~11:00): vibex9 at load 40 + watcher stuck -> NO builds/parity
+RESUME HERE (12-14 12:19 UTC). Routing TODAY (lead 12-14 ~11:00): vibex9 at load 40 + watcher stuck -> NO builds/parity
 on vibex9 until main-status catches up; builds on the Macs (NOSHAPE_RB_HOST=ymini2, idle), timing through a vibe2 slot.
 Normally: crate tests/T1/clippy ymini or vibex9; gates + land queue vibe2; replays/release CLIs/g++-13 vibex9. LEAD owns
 gates; blend_section-only (no kernel/brep/C++) changes need NO gate (lead 12-14): T1 + land.sh.
@@ -22,7 +22,12 @@ propagation; live +57 faces (69 -> 126/300/176). Debug (Mac, ymini2 ~/noshape-ho
 script core-th37b/.dbg15.sh = parity with NOSHAPE_BLEND_DEBUG): chain 268 mm "rounds meeting three at a corner" ->
 rolling balls failed -> "faces at the edge are tangent"; then a 16.6 mm chain: "the rounds' Booleans left the part open",
 ball edge 99 run-on (1 tool, 53.3 mm3) "direct build by the run-on tools declined: invalid solid", open again -> ERROR.
-Next: find the 16.6 mm chain's edges and why the cut opens the part. (b) Fillet speed (lead): impeller, knifehandle,
+CORRECTION (12:19 UTC): the 16.6 mm edge-99 chain is the NEXT feature (5.5, body 5). 1.5 itself: all 12 picks on body 9
+resolve right (TMPDBG in worktree core-f15 = main + 2ca1f21afa cherry-picked, debug prints uncommitted); tangent network
+268 mm; it has T-junctions where two collinear groove lines meet a branching spline (edges 50/51 + 122 at (-22.04, +-10.25,
+24.58) mm): section path declines "rounds meeting three at a corner" (blend_section ~3245: only 3 straight convex edges
+between 3 planes are taken), rolling balls fail, third try "faces at the edge are tangent" -> ERROR. Live +57 faces: needs
+conic corner blends at T-junctions (big). Probe: core-f15/.dbg15.sh on ymini2 (log ~/noshape-host/tmp/core-pm37/dbg.log). (b) Fillet speed (lead): impeller, knifehandle,
 trunk-hanger Fillets 4-7 s vs live 50-400 ms (vibex9 at load 40 then): re-time ALONE through a vibe2 slot with no gate
 running (load ~1, median of 5), then perf the biggest gap. Mac release numbers so far (trunk-hanger, main+loft):
 "3" 624 ms (live 330), Boolean 1 448, 1.5 309 (live 295); speed-list-1214.txt has only Boolean/Shell rows.
