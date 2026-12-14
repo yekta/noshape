@@ -2,38 +2,33 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-13 23:49 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-14 05:51 UTC.
 
-## RESUME HERE (12-13 23:49 UTC): P0 main macOS red on a_shell_with_a_wall_thinner_than_asked_fails_as_live
-- P0 (lead 23:3x): kernel_robustness.rs:4358 gets Ok(4844.221994) on macOS arm64 (CI red since 15:24, 7849d7e7). NOT a
-  regression: the test came in with 06ef6465e5 (04:15) and never passed on macOS; b3562394cf / c2fa9d2431 not involved
-  (hollow = no removed faces; NOSHAPE_TOLERANCE_RETRY_LOG shows no retry). Reproduced on ymini (rb.sh NOSHAPE_RB_HOST=ymini,
-  worktree bool-macshell = origin/main 14c0a177c6 + PROBE eprintlns in shell_part / walls_thinner_than_asked, never land;
-  script .macshell.sh in it). Both OSes: regions/smooth/quadrics/planes fail, slabs builds it from the same 34 tools
-  (union volume 4.84793e-06 both). Linux: 44 faces, 4844.218950 mm3, shell_is_whole false + thin true (a 0.0280 mm2 made
-  face, inner point (-10.229, -0.407, 16.383) mm, 0.0404 mm from the kept faces) -> fails = test ok. Mac: 37 faces,
-  4844.221994, whole true, thin false (faces near (-10.2,-0.5,16.2) all "on part"). Tool dumps (NOSHAPE_SHELL_DEBUG=1 +
-  NOSHAPE_SHELL_DUMP_TOOLS=<dir>, run the built test binary directly): /root/bool-scratch/tl/{lin,mac}/toolN.brep; tools
-  10/12/24/29/30 differ in the last digits only (libm). OCCT's fuse of the near-degenerate pieces leaves a 0.04 mm void on
-  Linux and covers it on Mac: the failure rests on roundoff.
-- PLAN (lead 23:4x agreed: "make the decision rest on the classification", don't loosen the test): classify points of
-  Linux's void (the thin face's inner point moved 0.02 mm toward its closest kept face) against each of the 34 tools
-  (Shape::classify_point, crates/kernel/src/geom.rs:537), Linux and Mac sets: inside a tool = Linux's union dropped it
-  (Mac right; then find live's real reason to fail, e.g. a slab reaching through the part's 0.5 mm thin region near y
-  -0.5..0, t 0.8467) / in none = Mac's union wrongly filled it (make the slab union honour it). Fix must give the same
-  answer on both OSes; T1 on ymini + vibe2 (vibe2's slot may be held by core's gate: run the built test binary directly).
-  Lead timing: in the 05:00 cut only if landed and last-green before the 03:17 scheduled CI (~02:30); else skipped, no rush.
-- PARKED until the P0 lands (lead): worktree bool-shwall (stacked on bool-shvol) = kernel meshes_apart (own
-  triangle-triangle distance over BRepExtrema_TriangleSet BVHs, geom.cpp; BRepExtrema_ShapeProximity's prism tolerance
-  was no bound) used by walls_thinner_than_asked: vibe2 release probe rings Shell 1 1468 ms (base ~5 s: 72 walls apart,
-  0 exact distances), Gehäuse 799 (meshing 137-157 ms: check). Has PROBE eprintlns to drop. Then: same-run A/B (vibe2
-  ~/tmp/bool/ptime.sh, ops-base = bool-shvol build, bldops.sh), sweep 0..3000 (sweepab.sh + sweepcmp.py), gate (geom.cpp).
-- bool-shvol 451d4e2a (Shell volume estimate) RE-QUEUED 20:1x after FAILED tests 17:20 on the flaky
-  open_undo_fins::undoing_three_typed_edits_back_evaluates_nothing (also failed skasm-mac 00844c8d 13:21). Mac release:
-  Gehäuse 185-320 ms (was 778), rings Shell 1 1.8-2.8 s, Shell 2 56-111. Mac sample of rings: 77% in
-  walls_thinner_than_asked's BRepExtrema (-> bool-shwall). Cleanup after: vibe2 ~/tmp/bool/{ops-base,ops-fix,bld-*.log,
-  ptime,swbase,swfix,tl}, vibex9 ~/tmp/bool (ops-fix, perf 1 GB, ~/.debug/.build-id/bb hardlink), ymini
-  ~/noshape-host/tmp/{bool-sh,bool-tl}, ymini ~/noshape-host/agents/bool-macshell, worktrees bool-shvol/bool-macshell.
+## RESUME HERE (12-14 05:51 UTC): land 035ff877f0 (Shell 1663) on its gate, then bool-shwall
+- (3) LAND 035ff877f0 when its gate passes: unit bool-gate-sh1663b (`gate-v2.sh bool-sh1663 035ff877f0 sh1663`),
+  log /root/bool-scratch/gate-sh1663.out (started 05:20 after core's). A CHECK whose only reason is "knurls not run" =
+  PASS (DECISIONS dd162da3d6). Worktree /root/projects/noshape-wt/bool-sh1663 (branch bool-sh1663, untracked .t1.sh and
+  .swab.sh: delete before land.sh). Land: rebase on origin/main (its parent, ignore 982b0dcc, LANDED as c465e21fa6),
+  diff --stat, touch -c, NOSHAPE_LAND_QUEUE_HOST=vibe2 land.sh as a unit. After: rm vibex9 ~/agents/bool-sh1663 (13 GB).
+- What 035ff877f0 is (P0 macOS red, DECISIONS a116ffa4f6): Linux's OCCT fuse of seed 1663's 34 slabs dropped a sliver
+  of slab 8 by the input's tiny steps (cavity faces with points just past them inside slab 8 but OUT of the union; the
+  Mac's fuse kept it). Fix in shell.cpp by_slabs: uncovers_a_slab(u) (a point 1e-2 t past each union face, out of the
+  union, inside a slab = dropped) joins drops_a_slab -> fuse_tree_scaled. Both OSes: 37 faces, 4844.221994 mm3. Test
+  renamed a_shell_among_tiny_steps_keeps_every_slab_on_every_os (asserts Ok + volume within 1e-3). T1 vibex9 + ymini ok
+  (kernel 60 / model 12 / ops 6 Shell tests). Bool sweep 0..3000 A/B release (/root/bool-scratch/swab.sh + swcmp.py,
+  vibex9 ~/tmp/bool/sw-{base,fix}-*.jsonl): 1 diff, seed 618 step 4 Shell Error -> Ok (14 faces, 1562.657 mm3), reported.
+  Both OSes also share one both-sides (internal) face at (-9.25,-0.30,5.07) mm in that result: not chased.
+- (2) NEXT (lead 05:4x): rebase bool-shwall on main (bool-shvol landed as 02cb236185; drop its PROBE eprintlns), T1,
+  same-run A/B (rings Shell 1 / 2, Gehaeuse: ops release builds base vs fix on one host, /root/bool-scratch/bldops.sh;
+  vibe2 ~/tmp/bool/ops-base is stale: rebuild), sweep 0..3000 (swab.sh + swcmp.py on vibex9), queue its gate after
+  sh1663. bool-shwall = kernel meshes_apart (own triangle-triangle distance over BRepExtrema_TriangleSet BVHs,
+  geom.cpp; ShapeProximity's prism tolerance was no bound) used by walls_thinner_than_asked: vibe2 probe rings Shell 1
+  1468 ms (base ~5 s), Gehaeuse 799 (meshing 137-157 ms: check it).
+- (1) DONE: bool-kall-nightly unit stopped (vibex8 gone; no host can run kall).
+- Cleanup done 12-14: worktrees bool-pool, bool-pool-gate, bool-unframe-gate, bool-shvol, bool-macshell, bool-ign1663
+  removed; bool-sweep2's changes kept as local WIP commit af1d0d1c25 (branch bool-sweep2). Host copies removed on
+  vibex9/vibe2/ymini. Left: vibe2 ~/tmp/bool/{ops-base,ops-fix,bld-*.log,ptime}, vibex9 ~/tmp/bool (ops-fix, perf 1 GB,
+  ~/.debug/.build-id/bb hardlink, sw-*.jsonl), ymini ~/noshape-host/tmp/bool-sh.
 
 ## Earlier (12-13 14:0x UTC): 1663 stack LANDED
 - LANDED: f19e627a (599 + Windows heal) as 6a861201 10:45; volume switch 3a1d4b39 (df314786c2). Worktrees bool-winprobe/
