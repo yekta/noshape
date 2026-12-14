@@ -324,3 +324,6 @@ each: date, ruling, reason. Newest at the bottom of its section. A ruling here w
   (workflows-1122 s16-18 with a preview, ev1214 L2 twice) place the copy where the preview shows it (right of the line's
   direction) and the flip arrow sets the side; that is design, not a hover artefact. Ours keeps the previewed side; the
   Trim half (trim the hovered part on any side) stands.
+- 12-14 (lead, 06:0x) bool's gate: no host left can run the knurls (a knurl's OCCT cut takes 35-50 GB; vibe2 has 32 GB,
+  vibex9 29 GB, both Macs 16 GB; vibex8 is gone). A gate whose ONLY reason for CHECK is "knurls not run" counts as PASS.
+  Every other CHECK reason still needs an explanation before landing. Knurls come back when a host with >= 64 GB does.
