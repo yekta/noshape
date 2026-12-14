@@ -1,0 +1,141 @@
+{
+ "name": "ev1214-asm-part2-instance-face-selected-hover-part1",
+ "about": "two-blocks assembly (Part 1 <1> 40x40x20 at the origin, Part 2 <1> x 60..80, y 0..20, z 0..10): click Part 2's top face (selected); hover Part 2's right face, its vertex, Part 1's top face, its edge (Part 1 whole or single?); Escape. Live: with Part 2's top face selected, Part 2 lights single entities (right face 262 px, vertex 78) while Part 1 lights whole (top 8626, edge 8687), mirroring the Part 1 case. Escape keeps the face selected.",
+ "area": "psui",
+ "start": "two-blocks",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "sel"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     80,
+     10,
+     5
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "hov-right2"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "vertex": [
+     60,
+     0,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "hov-vertex2"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     20,
+     20,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "hov-top1"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     20,
+     0,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "hov-edge1"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 1000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "away"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "closed"
+  }
+ ]
+}

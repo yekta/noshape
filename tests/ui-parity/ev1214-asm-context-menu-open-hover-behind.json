@@ -1,0 +1,87 @@
+{
+ "name": "ev1214-asm-context-menu-open-hover-behind",
+ "about": "two-blocks assembly (Part 1 <1> 40x40x20 at the origin, Part 2 <1> x 60..80, y 0..20, z 0..10): right-click Part 1's top face (menu, rows); hover Part 2's top face, Part 1's front face (behind the menu?) (shots); Escape. Live: right-click on Part 1's top face opens the instance menu (Hide, Hide other instances, Hide all instances, Show center of mass, Isolate\u2026, Make transparent\u2026, Section view\u2026, Suppress Part 1 <1>, Unfix, Use best available tessellation, Copy Part 1 <1>, Create Drawing of Part 1\u2026, \u2026). While it is open, hovering Part 2's top face or Part 1's front face lights nothing (0 px).",
+ "area": "psui",
+ "start": "two-blocks",
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "face": [
+     20,
+     20,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b60/js/menu2.js"
+  },
+  {
+   "do": "shot",
+   "name": "menu"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "hov-top2"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     20,
+     0,
+     10
+    ],
+    "instance": "Part 1 <1>"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "hov-front1"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "closed"
+  }
+ ]
+}
