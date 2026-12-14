@@ -4,18 +4,18 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (03:5x UTC 12-14) lists/gens in /root/live2-scratch/l24
-- Nothing running. Queued 57a4668c, 63591c06, e9c95694, 370d97b4 (last: fh/fi/c137). All results sent (skasm, psui direct).
-- 12-14 facts: PARALLEL middle-hover threshold 43.6 no/45.5 px yes (ref length); end rest+move-off none. Only dimension
-  edit scales the whole sketch (bbox centre); Escape reverts, empty click commits. Trim (live hover list in out 'hover'):
-  trims a part only when live's hover registers on it; vertical-first cross: left/bottom parts hover [] even with 8-step
-  paths -> no trim; horizontal-first: left trims. Rectangle side trims. Offset: copy always 5 mm on the FAR side (y 0.09)
-  with single jumps and 10-step moves, hover [] (skasm told). Hole: only sketch points hover/pick. Fillet 221 px = radius
-  manipulator. Mirror/pattern Part type lights whole parts. Empty Sketch dialog: no hover (3 takes). Assembly: whole-
-  instance hover unless that instance has a selected face/row; all mates (Fastened/Revolute/Slider/Planar/Cylindrical)
-  hover alike and the 2nd-face hover previews the mate; no hover under the instance menu.
-- NEXT: ask skasm/psui for retakes; then Offset with the Offset distance typed / flip, Trim on arcs/circles, assembly
-  drag hover, mate edit (double-click a mate) hover; gens c38/genl2fi.py (path() helper for stepped hovers), c137/gen137.py.
+## NOW (04:16 UTC 12-14) lists/gens in /root/live2-scratch/l24
+- Nothing running. Queued f5e3c128 (c138), 479565c6 (c139); earlier 57a4668c..370d97b4. All results sent (skasm, psui).
+- Lead ruling DECISIONS 4a21e974ae: Trim left/bottom + Offset far-side takes not ported (hover never registered).
+  Recorder check (c138 probe/scan/native js): NOT a recorder bug: vertical-first cross left/bottom parts hover [] even
+  outside Trim, with CDP and native xdotool moves alike; a lone line hovers its whole length (+-6 px band, mapping ok).
+- 12-14 facts: Trim circle top -> lower arc; line in circle: centre point is a trim boundary; outside end leaves a POINT;
+  lone circle deleted; arc right part trims (left dead, dropped). Offset ignores typed distance (Enter = 5 mm, LINEAR 5);
+  circle copy always 5 mm OUTSIDE; one rectangle side copies alone, outward. 'r' = centre-point rectangle in live.
+  Assembly: mate edit (dblclick row) hover = connectors only; mate row selected -> single entities on both instances;
+  row hover lights the mate; after drag/mate hover is whole-instance size; Fastened = Revolute hover.
+- NEXT: Offset dimension edit (needs the label px: probe it), mate connector re-pick in mate edit, Revolute rotate-drag
+  hover, spline/ellipse Trim; gens c138/c139 (python heredocs in the turn; helpers from c38/genl2fi.py / c137/gen137.py).
 - LESSON: dimension label placed BELOW line 1 at (20,-3) never created the dimension; (15,12) above works.
 - Workflow: L2 gen = head of c38/genl2eu.py (to the first sc[) + seeds; L4 gen = exec first 51 lines of
   c100/gen100.py (+ H, HE, PART, B/BA, TOP, CS); menus {"do":"js","file":".../b60/js/menu2.js"} -> step['js']['items'];
