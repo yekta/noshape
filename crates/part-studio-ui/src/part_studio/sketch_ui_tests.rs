@@ -10864,7 +10864,8 @@ fn select_other_lists_a_vertex_by_the_ray(cx: &mut TestAppContext) {
     // (Live's "Face of Sketch 1", the sketch's region under the block, isn't in ours: its sketch hidden.)
     let mut want: Vec<&str> = live.iter().copied().filter(|r| *r != "Face of Sketch 1").collect();
     want.sort();
-    for rows in select_other_rows_at_live_zoom(cx, "block", [40.0, 0.0, 10.0], &[0.0]) {
+    // Live2 ev1214-ps-select-other-on-vertex: the same with the pointer a fraction of a pixel off the corner.
+    for rows in select_other_rows_at_live_zoom(cx, "block", [40.0, 0.0, 10.0], &[-0.7, -0.3, 0.0, 0.3, 0.7]) {
         assert_eq!(rows.first().map(String::as_str), Some("Vertex of Extrude 1"), "block vertex: {rows:?}");
         let mut got: Vec<&str> = rows.iter().map(String::as_str).collect();
         got.sort();

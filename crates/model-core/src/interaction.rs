@@ -398,6 +398,9 @@ pub struct RayHit {
     pub depth: f64,
 }
 
+/// How near the ray a vertex counts as the one at the pointer, as a share of Select other's pick distance (4 of 11 px).
+const VERTEX_AT_POINTER: f64 = 0.35;
+
 /// Faces, edges and vertices of visible parts under a ray, nearest first (Onshape's
 /// Select other list: "all faces and edges, working from the one already
 /// highlighted and into the part"). `edge_tol` is the pick distance for
@@ -462,16 +465,20 @@ pub fn entities_along_ray(display: &StudioDisplay, origin: DVec3, dir: DVec3, ed
     // "Vertex of Extrude 1" first); one behind the nearest face follows what the ray crosses there, the planes too
     // (live ev1212-view-menu-select-other-escape: through the block's bottom back edge by its corner, the vertex after
     // the Top and Right planes).
+    // One within a few pixels of the pointer leads by a whole pick distance: a pointer a fraction of a pixel off the
+    // corner meets a face there nearer than the vertex (live2 ev1214-ps-select-other-on-vertex, hovered from a key).
     // (Not for a pick distance of 0: the callers after the face under a point.)
     for b in bodies.iter().filter(|_| edge_tol > 0.0) {
         for (v, r) in b.mesh.vertices.iter().zip(&b.vertex_refs) {
             let at = p(*v) - origin;
             let depth = at.dot(dir);
-            if depth < 0.0 || (at - dir * depth).length() > edge_tol {
+            let off = (at - dir * depth).length();
+            if depth < 0.0 || off > edge_tol {
                 continue;
             }
             let hidden = depth > front + edge_tol;
-            hits.push(RayHit { reference: r.clone(), depth: if hidden { depth + edge_tol } else { depth - edge_tol * 2e-4 } });
+            let lead = if off <= edge_tol * VERTEX_AT_POINTER { edge_tol } else { edge_tol * 2e-4 };
+            hits.push(RayHit { reference: r.clone(), depth: if hidden { depth + edge_tol } else { depth - lead } });
         }
     }
     hits.sort_by(|a, b| a.depth.total_cmp(&b.depth));
