@@ -349,3 +349,7 @@ each: date, ruling, reason. Newest at the bottom of its section. A ruling here w
   12-03.2/12-08.10: top menu with the row lit). Option (b): ours reports both (top menu + `submenu` field); live2's recorder
   adds the open submenu as its own field from now; the comparator picks by seed recorder version. No re-recording of the 63
   older steps.
+- 12-14 (lead) Fillet speed goes to bool (impeller Fillet 3 2688 vs live 100 ms, Stevenrohr 1982/54, Flansch 1970/65,
+  Chamfer 370/15, Delete face 2 240/11; knifehandle + trunk-hanger fillets too): bool owns speed of these features
+  (Mac release same-run A/B, gate if kernel/C++); core keeps fillet topology/correctness and drops its Fillet re-time.
+  Impeller Shell Gehaeuse's -20 ms parallel step is not worth a gate alone; fold it into a later kernel gate if any.
