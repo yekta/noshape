@@ -534,16 +534,16 @@ Alt+right drags, view keys, animations, double middle click, acted out with real
 | Pick ranking and reach (live's client code, behaviours "pick and snap tolerances", 11-18) | the square round(5·dpr) px each side of the pointer's pixel; priority first, then (1 + distance)·(1 − coverage) | nearest pixel after priority, the radius truncated (7 at 1.5×); now live's ranking and rounding (render `picks_rank_by_priority_then_distance_and_coverage_as_live`) | = (fixed) |
 | Device-px thresholds (live's unsuffixed constants) | drag start > 2 device px after 50 ms; the right-press menu cancelled past 4 device px of summed move path; hover picks at once below 0.15 device px/ms | CSS px, and the menu used the straight distance; now device px and the summed path (app-core viewport press tests) | = (fixed) |
 | Dragged angle snap (live W@480991) | within 0.4·(1 + level/3) steps: 2° at the 5° level; whole 1° and 0.1° steps finer | ÷ instead of × at the finer levels (free in between); now always rounded there | = (fixed) |
-| Wheel notch in / out | the view scale × 2^(∓1/12) on Linux and Mac, 2^(∓1/4) on Windows (×3 there) | the same | = |
+| Wheel notch in / out | the view scale × 2^(∓1/12) on Linux and Mac, 2^(∓1/4) on Windows (×3 there): live2 c181 ×0.9439 in, ×1.0595 out, 5 notches ×0.7492, about the pointer exactly; each notch one change 22–50 ms after its event, no easing, nothing after | the same | = |
 | Wheel toward the pointer | the point under the pointer stays (≤ 1 px), zooming out too | the same | = |
 | Sideways wheel | ignored | the same | = |
-| Right drag | 3 turns per canvas diagonal (0.57049 °/px on 1673 × 886), about the part's point under the press (≤ 0.4 px), no world-up lock | the same; a drag released before the GPU's depth sample came lost its moves (now applied when it comes, or after 250 ms about the fallback centre) | = (fixed) |
+| Right drag | 3 turns per canvas diagonal (0.57049 °/px on 1673 × 886; live2 c181: 200 px 114.1°, 120 px 68.5°), about the part's point under the press (≤ 0.4 px), no world-up lock; no turn after the release (107 ms after the last move, under 20 fps: no inertia) | the same; a drag released before the GPU's depth sample came lost its moves (now applied when it comes, or after 250 ms about the fallback centre) | = (fixed) |
 | Right drag, diagonal (live vw388 s2, pref434 s31) | each move turns about the view's up by its x, then about the turned right by its y (0.0° over 15 moves) | the same (12-10, `a_diagonal_drag_turns_each_move_about_up_then_right`; was one turn about the axis across the move, 1° off) | = (fixed) |
-| Right drag from empty space | about the view centre (its point moved 2 px) | the same: the visible depths' average, else the model's centre (≤ 2 px) | = |
+| Right drag from empty space | about the view centre (its point moved 2 px; live2 c181 solved from the cameras: 4.5 mm, 16 px, off it), not the point under the pointer | the same: the visible depths' average, else the model's centre (≤ 2 px) | = |
 | Shift + right drag | rotates as a plain right drag | the same | = |
 | Alt + right drag | turntable: an upright view's direction keeps its z | the same | = |
 | Ctrl pressed / released mid-drag | pan while held (1:1), rotate again after | the same | = |
-| Middle drag, Ctrl + right drag | pan 1:1 | the same | = |
+| Middle drag, Ctrl + right drag | pan 1:1 (live2 c181: 215 px = 62.5 mm at 0.2903 mm/px), on a part or empty space alike | the same | = |
 | Arrows / Shift / Ctrl | 15° / 90° / 5° in 250 ms, every key repeat turns (Ctrl stays Control on a Mac) | the same | = |
 | Ctrl+Shift+arrows | pan 150 px in 250 ms | the same | = |
 | Shift+1 / 5 / 7, F | 500 ms, zoom to fit | the same | = |

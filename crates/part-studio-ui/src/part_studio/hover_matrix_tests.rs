@@ -871,6 +871,29 @@ fn b3_origin_selected(cx: &mut TestAppContext) {
     assert!(runs_along(&c, x, 0xffa90a) && !runs_along(&c, z, 0xffa90a));
 }
 
+/// A selected entity hovered changes no pixel of its crop, while an unselected neighbour still lights (the
+/// `*_hovered_other_selected` cells): live2 c181 ev1214-sketch-hover-state-matrix, the same rule in the Part Studio
+/// (lead 12-14, P0 feel).
+#[gpui::test]
+fn a_selected_entity_hovered_changes_no_pixel(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    // (An edge or a sketch line hovered shows its midpoint marker, selected too: live hover-matrix-1121
+        // ps/edge-selected-hovered, sketch-line-selected-hovered; the marker's own cells compare it.)
+        let targets = [("vertex", VERTEX), ("face", FACE), ("sketch point", SK_POINT), ("line end", SK_LINEEND), ("region", SK_CENTRE)];
+    let mut changed = Vec::new();
+    for (name, target) in targets {
+        let selected = cell(cx, target, State::Selected);
+        let hovered = cell(cx, target, State::SelectedHovered);
+        let n = selected.iter().zip(&hovered).filter(|(a, b)| a.iter().zip(b.iter()).any(|(x, y)| x.abs_diff(*y) > 6)).count();
+        if n > 0 {
+            dump(&format!("cell-selhov-{}-selected", name.replace(' ', "-")), &selected);
+            dump(&format!("cell-selhov-{}-hovered", name.replace(' ', "-")), &hovered);
+            changed.push((name, n));
+        }
+    }
+    assert!(changed.is_empty(), "px the hover changed of the selected look: {changed:?}");
+}
+
 #[gpui::test]
 fn b3_origin_selected_hovered(cx: &mut TestAppContext) {
     let Some(_gpu) = gpu_pointer() else { return };

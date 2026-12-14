@@ -4669,9 +4669,11 @@ impl PartStudioView {
                 }
             }
             // A shown sketch's point outside sketch mode: a ~10 px light orange disc (live2 11-18 hover-p0 pt.png; at
-            // rest a corner isn't drawn). A standalone point or a centre, drawn at rest, lights itself (fs_point).
+            // rest a corner isn't drawn). A standalone point or a centre, drawn at rest, lights itself (fs_point). A
+            // selected one keeps its selected look (live2 ev1214-sketch-hover-state-matrix, lead 12-14: no hover change).
             Some(r @ Reference::SketchEntity { sketch, entity })
                 if self.sketch.is_none()
+                    && !self.selection.contains(r)
                     && self.ui.select_other.is_none()
                     && self.ui.hover_pick.as_ref().is_some_and(|t| t.kind == PickKind::SketchPoint && t.reference == *r)
                     && !self.display.sketches.iter().filter(|s| s.feature == *sketch).flat_map(|s| &s.points).any(|p| p.entity == *entity && (p.standalone || p.center)) =>
