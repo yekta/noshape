@@ -29,6 +29,10 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   v0.4.98 regenerates slower than v0.4.97: tickets/cli-suppress-segv 8.3 / 8.8 -> 11.4 / 12.2 s (1.38x, +3 s), slow1151-pre 2.1 ->
   2.7-2.8 s, slow1151-before-extrude 2.2 -> 2.65 s (1.2-1.3x); results SAME. 0.4.97's smoke had 0 slower docs. Bisect v0.4.97..v0.4.98
   (354 commits) on cli-suppress-segv. Timings: /root/qa-scratch/compat/rel-0.4.98-speed{,-rerun}.txt. Lead: not blocking (< 2x).
+- [ ] P3 **EV1212-DIMENSION-SECOND-CLICK-PICKS-PLANE (skasm)** ev1212-sketch-line-dimension-then-escape s17-20 (qa 12-14 02:3x, green
+  574acc60e, uipv-ev1212bw 4/5, 107/110): Sketch 1 on Front, a line (0,5)-(30,5), Escape, d (Dimension), click the line at (20,5), then
+  click empty sketch at (20,0): live's selection empties (count 0, the click places the dimension); ours keeps the line and adds the
+  Front plane (count 2: SKETCH_ENTITY + PLANE Front), i.e. the empty click picks the sketch plane as a second reference.
 - [ ] P2 **EV1212-SKETCH-ESCAPE-AFTER-KEYS-CANCELS-SKETCH (skasm)** ev1212-sketch-tool-keys-sequence-2 s47-48 (qa 12-14 00:1x, green
   dcce77946, uipv-ev1212cl 1/2, 62/65): in a new Sketch 1 on Top, keys n h v i e p o y w k j b x u z, then Escape: live drops the active
   tool (Use, from u) and keeps Sketch 1 open, the "Drag to create zoom bounding box." prompt (from w) still up; ours cancels the sketch
