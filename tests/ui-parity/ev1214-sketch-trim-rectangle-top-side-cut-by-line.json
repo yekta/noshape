@@ -1,0 +1,323 @@
+{
+ "name": "ev1214-sketch-trim-rectangle-top-side-cut-by-line",
+ "about": "Sketch on Top, n: corner rectangle (10,0)-(30,12) ('r'), Escape, Escape; line (20,18)-(20,-6), Escape, Escape; Trim tool; pointer from (27,15) to the top side (26,12) in 8 hovers, rest 0.8 s, click; Escape; undo, redo. Live: same set-up; Trim hover ['1','2'] on the top side at (26,12); the click removes the top side's right part: top side (20.1,12.25)-(-9.64,12.25), the right side stays, +1 COINCIDENT; one undo step.",
+ "area": "psui",
+ "start": "empty",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "r"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     10,
+     0
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     30,
+     12
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "rect"
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     20,
+     18
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     20,
+     -6
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "vline"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Trim"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "trim"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     27,
+     15
+    ]
+   },
+   "ms": 300
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     26.88,
+     14.62
+    ]
+   },
+   "ms": 120
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     26.75,
+     14.25
+    ]
+   },
+   "ms": 120
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     26.62,
+     13.88
+    ]
+   },
+   "ms": 120
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     26.5,
+     13.5
+    ]
+   },
+   "ms": 120
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     26.38,
+     13.12
+    ]
+   },
+   "ms": 120
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     26.25,
+     12.75
+    ]
+   },
+   "ms": 120
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     26.12,
+     12.38
+    ]
+   },
+   "ms": 120
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     26.0,
+     12.0
+    ]
+   },
+   "ms": 120
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     26,
+     12
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "hov"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     26,
+     12
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "trimmed"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "escaped"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "undone"
+  },
+  {
+   "do": "key",
+   "key": "mod+y"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "redone"
+  }
+ ]
+}
