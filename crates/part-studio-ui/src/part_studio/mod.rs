@@ -8761,7 +8761,9 @@ fn preselect(ty: &FeatureType, feature: &mut Feature, selection: &[Reference], p
         }
         if let ParamKind::Query { filter, max_picks } = s.kind {
             let mut fits: Vec<Reference> = selection.iter().filter(|r| takes(r, filter)).cloned().collect();
-            if fits.is_empty() {
+            // A merge scope takes no part through a picked vertex, edge or face: Hole's stays empty on a part vertex,
+            // whose locations take nothing, so ✓ stays off (live2 ev1213-vertex-preselected-open-hole-hover-set s4).
+            if fits.is_empty() && !matches!(s.id, "scope" | "booleanScope") {
                 fits = parts.iter().filter(|r| takes(r, filter)).cloned().collect();
             }
             if !fits.is_empty() {

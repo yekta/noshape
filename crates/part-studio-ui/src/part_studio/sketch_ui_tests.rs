@@ -7492,6 +7492,23 @@ fn a_hole_type_picked_again_leaves_ok_off(cx: &mut TestAppContext) {
     assert!(cx.update(|cx| dialog.read(cx).ok_blocked()), "✓ still off after {chosen} picked again");
 }
 
+/// Live2 ev1213-vertex-preselected-open-hole-hover-set (qa EV1213-HOLE-OK-ENABLED-WITHOUT-POINTS): a Hole opened on a
+/// preselected part vertex drops it; "Sketch points to place holes" and Merge scope stay empty and ✓ is off.
+#[gpui::test]
+fn a_hole_opened_on_a_part_vertex_keeps_ok_off(cx: &mut TestAppContext) {
+    let (window, view, _, _) = block_part(cx, "hole-presel-vertex");
+    let vertex = cx.update(|cx| view.read(cx).built.as_ref().and_then(|b| (1..20_000).find_map(|i| b.picks.get(i).filter(|t| matches!(t.reference, Reference::Vertex(_))).map(|t| t.reference.clone()))));
+    view.update(cx, |v, _| v.selection = vec![vertex.expect("a part vertex")]);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("hole", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let dialog = view.update(cx, |v, _| v.edit.as_ref().expect("the Hole dialog").dialog.clone());
+    let (locations, scope, blocked) = cx.update(|cx| {
+        let d = dialog.read(cx);
+        (d.feature.params.query("locations").len(), d.feature.params.query("scope").len(), d.ok_blocked())
+    });
+    assert_eq!((locations, scope, blocked), (0, 0, true), "locations, merge scope, ✓ off");
+}
+
 /// IN-FEATURE-MATE-CONNECTOR (live 1851): with "Sketch points to place holes"' mate connector button on, a face
 /// picked makes a mate connector inside the Hole: chip "Mate connector", the hole at it, no Mate connector feature.
 #[gpui::test]
