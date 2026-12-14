@@ -7,15 +7,17 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-14 04:2x UTC)
+## RESUME HERE (12-14 06:0x UTC)
 FIRST: re-arm the waiter: `bash /root/qa-scratch/bin/wait4.sh` (background, timeout 7200000); re-arm on every fire. Output line N maps to
 unit N-4 of its `for u in` list (line 2 = Mac alerts+fails, 3 = cut-auto compat lines, 4 = "qa cut" alerts, last = GREEN); decode:
 L=$(grep -o 'for u in [^;]*' wait4.sh | head -1 | sed 's/for u in //'); set -- $L; i=$((n-4)); echo ${!i}. Per-step diffs: `cd
 ~/projects/noshape-wt/qa && QA_STEPS=1 python3 /root/qa-scratch/uipcmp/run.py --compare-only --out <suite>/out <scenario> | grep STEPDIFF |
 grep -vE 'fields\[[0-9]+\]\.text|focus\.text'` (remembered dialog values are artefacts). Notes: /root/qa-scratch/scores-1212.txt (tail = state).
-- 05:00 CUT (lead 04:1x): GO/NO-GO for green ddd719298 once CI 49206149434 (03:33, scheduled, tests the last-green tag) finishes: macOS
-  Test 2 passed (bool's 1663 ignore in). Run cut-verdict (bin/cut-verdict.sh; cut-auto 04:50 timer does it) -> <=5 lines to the lead.
-  The three runs before failed only macOS Test 2 kernel_robustness::a_shell_with_a_wall_thinner_than_asked_fails_as_live (seed 1663).
+- 05:00 CUT DONE 05:56 (compat/cut-1214-0555.txt): NO-GO on ddd71929, sent to the lead. OKERR 10 vs v0.4.98: six Shells Ok -> 'Could not shell'
+  (cli-chamfer-hang-pre, qa-1026-main/-ps2-shell/-ps3-shell-hole) + 4 knock-on Sketch/Draft: P1 CUT1214-SHELL-OK-TO-ERROR (bool, 16f6810a60;
+  suspects 06ef6465e5, b3562394cf, 02cb236185). SPEED HOLD hat15 1.25x was timed under a bool gate on vibe2: unit qa-retime-ddd
+  (bin/retime-ddd.sh -> compat/retime-ddd.txt, waits for quiet vibe2, holds qa-compat.lock) re-times hat15+hat8 0.4.98 vs ddd71929 -> lead.
+  Cut on bool's fix: bin/cut-ddd.sh pattern (wait CI, cut-auto.sh check, then verdict; a bare 04:50 verdict reuses the stale cut-pick).
 - v0.4.98: GO sent 12-13 21:1x, lead accepted. Self-check 2 = c2-impeller-loft stale copy (both Error->Ok on the new translation);
   speed -> P2 SPEED-0498-REGEN (core, 237caca415; core has a fix ready). c2-impeller-loft re-translated on f6336bb168 (md5 395ae37a…),
   installed vibex9 ~/qa/corpus + ymini qa-keep/docs/corpus (old *.bak-1128); 0.4.97 statuses refreshed (rel-0.4.97-status.jsonl).
