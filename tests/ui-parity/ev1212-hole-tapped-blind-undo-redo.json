@@ -3,6 +3,22 @@
  "about": "Setup (account-sticky Hole values pinned, lead 12-12: Metric, Simple, Hole type Drilled, Drill size 5 (a Drilled hole has Drill size, not Size: the pinned M5 as \u00d8 5 mm), Termination Blind, Hole depth 12 mm; not a fresh user's defaults): Hole, those values, the sketch point (20,15,0), \u2713, undo. Then: Hole, Hole type Tapped, the sketch point (20,15,0), \u2713; undo, redo. Live (retake 12-12, setup with Hole depth pinned to 12 mm): the Hole opens '\u00d8 5 mm \u21a7 12 mm'; Hole type Tapped gives 'M5x0.80 \u21a7 12 mm' with tap drill 4.2 mm; the point placed, \u2713 commits a row of that name. Undo goes back to Sketch 2, redo brings the hole back (pixel-identical).",
  "area": "psui",
  "start": "hole-sketch",
+ "remembered": {
+  "hole": {
+   "": {
+    "unitsSystem": "METRIC",
+    "styleV2": "SIMPLE",
+    "isoHoleTableEx": [
+     "Drilled",
+     "5"
+    ],
+    "endStyleV2": "THROUGH"
+   },
+   "length:Millimeter": {
+    "holeDiameterV3": "5 mm"
+   }
+  }
+ },
  "steps": [
   {
    "do": "click",
