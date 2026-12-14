@@ -367,7 +367,12 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   the over-ellipse piece where live does. Probe: core-mac .fb3.sh (ymini ~/noshape-host/tmp/core/fb3.log).
 
 ## core 12-09 22:15: trunk-hanger 3.7 sharp-joint slivers (parked, lead 12-09); owner core
-- [ ] P3 **3.7-JOINT-SLIVERS (core)**: c2-genesis-trunk-hanger "3.7" after 37bf141b: 75 faces vs live 69
+- [x] P3 **3.7-JOINT-SLIVERS (core)**: c2-genesis-trunk-hanger "3.7" after 37bf141b: 75 faces vs live 69
+  UNPARKED by the lead 12-14 (per-zone rule) and DONE: each zone piece runs on 2r and is cut by the other's other face's
+  plane, the second piece at a corner keeping the first's run-on; the floor's edge keeps its vertices under the walls.
+  3.7 now 69/179/112 = live (edge kinds: the conic rounds' straight edges read OTHER in live, LIVE_LINES_AS_OTHER);
+  trunk-hanger 62 -> 63/73, next cause "1.5" Failed to fillet selections (an error on main too). Mac release 3.7: main 199 ms,
+  ours 242 ms (as a separate common tool 630 ms). T1 features_c conic_rounds_at_an_inside_corner_cut_each_other_by_the_walls.
   (live/core/trunk-hanger-37-ends-1209). The 6 extra are small planes (0.5746 / 1.0157 / 1.6342 mm2, x2, x -18.65..-20.8,
   y +-1.6..2.3, z ~27): wedge gaps where the groove's convex rounds on edges 34/33/32 meet at sharp joints on the slanted
   end face 5. Their other faces (walls 18/17, floor 19) meet at concave edges that aren't picked. concave_first pass 2, general loft

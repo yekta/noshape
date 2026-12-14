@@ -1583,6 +1583,8 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
     // Each cut's chain edge (its rim, for the direct build).
     let mut cut_edges: Vec<usize> = Vec::new();
     let mut refaced: Vec<(usize, Shape)> = Vec::new();
+    // (Sharp corners whose pieces cut by zones: each piece's other face's plane and the other piece's (point, normal).)
+    let mut zones: Vec<[(DVec3, DVec3); 2]> = Vec::new();
     let mut conics = Vec::new();
     // (The direct build by the ball tools, made with them.)
     let mut direct = None;
@@ -1761,6 +1763,26 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
         let last_piece = pieces.len() - 1;
         // A round's sections as wires (its bare loft reads only those); a chamfer's as faces (its loft's history).
         let section = if spec.reference.is_some() { section_face } else { section_wire };
+        // Where chain lines `ci` and `cj` meet at `p` at a sharp corner on one plane they share, their other faces meeting
+        // concave: the part under `cj`'s other face, which `ci`'s round leaves to `cj`'s (or to both: their run-ons'
+        // common), as the plane bounding it (point, normal into it).
+        let beyond_own = |ci: usize, cj: usize, p: DVec3| -> FResult<Option<[(DVec3, DVec3); 2]>> {
+            let line = |c: usize| matches!(chain[c].shape.edge_curve(), Ok(k::Curve::Line { .. }));
+            let own = ef.get(chain[ci].index).cloned().unwrap_or_default();
+            let theirs = ef.get(chain[cj].index).cloned().unwrap_or_default();
+            let shared: Vec<u32> = theirs.iter().copied().filter(|f| own.contains(f)).collect();
+            let mine: Vec<u32> = own.iter().copied().filter(|f| !theirs.contains(f)).collect();
+            let other: Vec<u32> = theirs.iter().copied().filter(|f| !own.contains(f)).collect();
+            let ([sf], [mf], [of]) = (&shared[..], &mine[..], &other[..]) else { return Ok(None) };
+            if !line(ci) || !line(cj) || [sf, mf, of].iter().any(|f| !faces[**f as usize].is_planar()) {
+                return Ok(None);
+            }
+            let plane = |f: u32| -> FResult<(DVec3, DVec3)> {
+                let on = faces[f as usize].project_point(p)?.point;
+                Ok((on, faces[f as usize].normal_at_point(on)?.normalize()))
+            };
+            Ok(Some([plane(*mf)?, plane(*of)?]))
+        };
         let mut jobs = Vec::new();
         for (pi, &(plo, phi, ci)) in pieces.iter().enumerate() {
             // (A chamfer as sections: a ruled face, fewer sections; its cut took most of its time. At 24 a long curved
@@ -1803,6 +1825,8 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
             let (sharp_start, sharp_end) = (pi > 0 && joint(ci), pi < last_piece && joint(pieces[pi + 1].2));
             let mut secs = Vec::new();
             let mut starts = Vec::new();
+            let mut beyond: Vec<(DVec3, DVec3)> = Vec::new();
+            let mut corners: Vec<DVec3> = Vec::new();
             let mut convex = false;
             let count = if closed { n } else { n + 1 };
             for k in 0..count {
@@ -1849,7 +1873,19 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                         let out = if k == 0 { -tangent } else { tangent };
                         let e = 2.0 * here.r1.max(here.r2);
                         let probe = p + out * e + (fr.u[0] + fr.u[1]) * (0.1 * e);
-                        (shape.classify_point(probe, scale * 1e-9)? == k::PointClass::Outside).then_some(out * e)
+                        match shape.classify_point(probe, scale * 1e-9)? == k::PointClass::Outside {
+                            true => Some(out * e),
+                            // Into the part: two lines' rounds on a plane they share, their other faces meeting concave,
+                            // each runs on and cuts only off the part under the other's other face; under both faces
+                            // what both run-ons would cut (c2-genesis-trunk-hanger's 3.7: the groove's rounds into the
+                            // end plane, square-capped, left slivers of the three faces there).
+                            false => beyond_own(ci, if k == 0 { ci - 1 } else { pieces[pi + 1].2 }, p)?.map(|[own, (oo, on)]| {
+                                corners.push(p);
+                                beyond.push((oo, -on));
+                                zones.push([own, (oo, on)]);
+                                out * e
+                            }),
+                        }
                     }
                     // A round's line ending free (no other chain edge there) on a face not square to it runs on while that's
                     // off the part, as a line's round alone does: that face trims it (c2-genesis-trunk-hanger's 3.7 rounds into
@@ -1929,7 +1965,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                     }
                 }
             }
-            jobs.push((pi, ci, secs, starts, convex));
+            jobs.push((pi, ci, secs, starts, convex, (corners, beyond)));
         }
         // The lofts in parallel (c2-variable-fillet-faceblend's eight took 425 ms one after another); a round's bare (a
         // chamfer's sides as the Loft feature makes them: c2-hunting-knife's Chamfer 1 needs them).
@@ -1939,14 +1975,16 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
         let lofts = jobs
             .par_iter()
             // Every section starts at its corner: a curvature section's B-spline wires twisted otherwise.
-            .map(|(_, _, secs, starts, _)| {
+            .map(|(_, _, secs, starts, _, _)| {
                 k::with_kernel_legacy(legacy.clone(), || match chamfer {
                     true => k::loft(secs, &k::LoftOptions { solid: true, closed, start_points: Some(starts.clone()), ..Default::default() }),
                     false => k::loft_tool(secs, closed, starts),
                 })
             })
             .collect::<Result<Vec<_>, _>>()?;
-        for ((pi, ci, secs, _, convex), tool) in jobs.into_iter().zip(lofts) {
+        // (Run-on tools past a sharp corner into the part, whole, for the second piece there: (corners, tool).)
+        let mut run_past: Vec<(Vec<DVec3>, NamedShape)> = Vec::new();
+        for ((pi, ci, secs, _, convex, (corners, beyond)), tool) in jobs.into_iter().zip(lofts) {
             if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() {
                 eprintln!("section blend: loft of {} sections (closed {closed}, chain {} edges): valid {} volume {:?} faces {}", secs.len(), chain.len(), tool.shape.is_valid(), tool.shape.volume(), tool.shape.count(ShapeType::Face));
             }
@@ -1966,17 +2004,49 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                 .map(|s| if s.shape_type() == ShapeType::Face { Ok(s.clone()) } else { k::make_face_from_wire(s, true) })
                 .collect::<Result<Vec<_>, _>>()?;
             // (A point on each face found once: per section it was ~1,000 projections in c2-variable-fillet-faceblend.)
-            let names: Vec<Name> = tool
-                .shape
-                .faces()
-                .iter()
-                .map(|f| {
-                    let Some(q) = super::helpers_a::point_on_face(f) else { return blend.clone() };
-                    let on = |s: &Shape| s.contains_point(q, scale * 1e-6).unwrap_or(false);
-                    if (f.is_planar() && ends.iter().any(on)) || supports.iter().any(|s| on(s)) { generated.clone() } else { blend.clone() }
-                })
-                .collect();
-            let named = NamedShape::new(tool.shape, names);
+            let name_faces = |shape: &Shape| -> Vec<Name> {
+                shape
+                    .faces()
+                    .iter()
+                    .map(|f| {
+                        let Some(q) = super::helpers_a::point_on_face(f) else { return blend.clone() };
+                        let on = |s: &Shape| s.contains_point(q, scale * 1e-6).unwrap_or(false);
+                        if (f.is_planar() && ends.iter().any(on)) || supports.iter().any(|s| on(s)) { generated.clone() } else { blend.clone() }
+                    })
+                    .collect()
+            };
+            let mut shape = tool.shape;
+            let r = spec.r1.max(spec.r2);
+            // (A zone piece is cut by the other piece's other face's plane, but not where the other piece's run-on is: the
+            // second piece at a corner keeps the first's run-on, so the run-ons' common is cut once. As the common added
+            // as a tool of its own, coinciding with both pieces, the part's cut took 630 ms of trunk-hanger's 3.7, now 240.)
+            let ext = (!beyond.is_empty()).then(|| shape.clone());
+            let mut firsts = Vec::new();
+            for (q, w) in corners.iter().zip(&beyond) {
+                let mut wall = half_space(*w, r)?;
+                if let Some(i) = run_past.iter().position(|(qs, _)| qs.iter().any(|p| (*p - *q).length() <= scale * 1e-7)) {
+                    wall = k::cut(&wall, &run_past[i].1.shape)?.shape;
+                    firsts.push(i);
+                }
+                shape = k::cut(&shape, &wall)?.shape;
+            }
+            let mut names = name_faces(&shape);
+            // (Its faces on the first's run-on named as the first's.)
+            for (f, n) in shape.faces().iter().zip(names.iter_mut()) {
+                let Some(q) = super::helpers_a::point_on_face(f) else { continue };
+                let on_first = |i: &usize| {
+                    let t = &run_past[*i].1;
+                    t.shape.faces().iter().zip(&t.names.faces).find(|(g, _)| g.contains_point(q, scale * 1e-6).unwrap_or(false)).map(|(_, m)| m.clone())
+                };
+                if let Some(m) = firsts.iter().find_map(on_first) {
+                    *n = m;
+                }
+            }
+            if let Some(ext) = ext {
+                let names = name_faces(&ext);
+                run_past.push((corners, NamedShape::new(ext, names)));
+            }
+            let named = NamedShape::new(shape, names);
             if convex {
                 cuts.push(named);
                 cut_edges.push(chain[ci].index);
@@ -2406,6 +2476,35 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
         let meets: Vec<Shape> = named.shape.edges().into_iter().zip(named.shape.edge_faces()?).filter(|(_, fs)| between(fs)).map(|(e, _)| e).collect();
         if !meets.is_empty() {
             k::mark_kept_ends(&named.shape, &meets)?;
+        }
+    }
+    // (At a sharp corner cut by zones, a round's edge on one of the two other faces keeps its vertex where the other's
+    // plane crosses it, between the zones: live's (c2-genesis-trunk-hanger's 3.7: the floor's edge with the round
+    // across the groove is 0.052 + 3.75 + 0.052 mm, split under the walls).)
+    if !zones.is_empty() {
+        let tol = scale * 1e-7;
+        let on = |(o, n): (DVec3, DVec3), q: DVec3| (q - o).dot(n).abs() <= tol;
+        let tool = |n: &Name| {
+            let mut n: &TopoName = n;
+            while let TopoName::Split { parent, .. } = n {
+                n = parent;
+            }
+            matches!(n, TopoName::Face { feature: f, .. } if *f == feature)
+        };
+        let names = &named.names.faces;
+        let mut split = Vec::new();
+        for (e, fs) in named.shape.edges().into_iter().zip(named.shape.edge_faces()?) {
+            let Ok(i) = e.edge_info() else { continue };
+            if fs.len() != 2 || !fs.iter().any(|f| names.get(*f as usize).is_some_and(tool)) {
+                continue;
+            }
+            let mid = (i.start + i.end) * 0.5;
+            if zones.iter().any(|&[a, b]| [(a, b), (b, a)].iter().any(|&(x, y)| on(x, i.start) && on(x, i.end) && on(x, mid) && (on(y, i.start) || on(y, i.end)))) {
+                split.push(e);
+            }
+        }
+        if !split.is_empty() {
+            k::mark_kept_ends(&named.shape, &split)?;
         }
     }
     // A hold line is the user's split of its face: it stays (live 2233: the top's strip beyond an r 6 round).
@@ -2932,14 +3031,18 @@ fn keep_by_face(tool: &Shape, face: &Shape, toward: Option<DVec3>, same: bool, r
 }
 
 fn trim_by_walls<'a>(mut tool: Shape, walls: impl Iterator<Item = &'a (DVec3, DVec3)>, r: f64) -> FResult<Shape> {
-    for &(q, n) in walls {
-        let x = n.any_orthonormal_vector();
-        let y = n.cross(x);
-        let l = 40.0 * r;
-        let beyond = k::make_box(&k::Plane::new(q - x * (l / 2.0) - y * (l / 2.0), n, x), l, l, l)?;
-        tool = k::cut(&tool, &beyond)?.shape;
+    for &w in walls {
+        tool = k::cut(&tool, &half_space(w, r)?)?.shape;
     }
     Ok(tool)
+}
+
+/// A box 40 radii wide beyond the plane through `q` square to `n` (the side `n` points to).
+fn half_space((q, n): (DVec3, DVec3), r: f64) -> FResult<Shape> {
+    let x = n.any_orthonormal_vector();
+    let y = n.cross(x);
+    let l = 40.0 * r;
+    Ok(k::make_box(&k::Plane::new(q - x * (l / 2.0) - y * (l / 2.0), n, x), l, l, l)?)
 }
 
 /// `f` with concave edges' balls rolled too (in the air, each support's side flipped), their tools added to the part:

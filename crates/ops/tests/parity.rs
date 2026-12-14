@@ -187,6 +187,10 @@ struct LiveLineAsOther {
     part: &'static str,
 }
 const LIVE_LINES_AS_OTHER: &[LiveLineAsOther] = &[
+    // core 12-14: 3.7's conic (rho 0.35) rounds are B-spline faces in live (live core/trunk-hanger-37-ends-1209): their
+    // straight contact edges along the groove read OTHER (body: 56 line / 119 other, ours 66 / 109; faces, edges,
+    // vertices and volume as live).
+    LiveLineAsOther { doc: "c2-genesis-trunk-hanger", from_feature: "3.7", part: "body" },
     // bool 11-15: Flansch verbreitern (Move face › Offset of Extrude Flansch's swept faces) turns live's 4 straight edges
     // of the moved faces OTHER (12 line / 6 other, live 8 / 10), the volume equal; live's evCurveDefinition and Measure
     // still call such an edge a Line (live core/q-moveface): only the fetch's polyline rule reads it OTHER.

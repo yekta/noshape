@@ -7953,3 +7953,42 @@ fn a_concave_round_ending_in_a_slanted_face_runs_into_it() {
         assert!(near(da, expected, expected * 1e-4), "lean {lean}: the end face grew {:.6} mm², not {:.6}", da * 1e6, expected * 1e6);
     }
 }
+
+/// Two lines' conic rounds on one face, their other faces meeting concave (an L block's top edges at its inside corner,
+/// as c2-genesis-trunk-hanger's "3.7" rounds the groove's wall and floor edges on the end plane): each round runs on
+/// past the corner and is cut only by the other's wall, under both walls what both would cut, no caps or slivers left
+/// in the three faces there (trunk-hanger's 3.7 to live's 69/179/112, live trunk-hanger-37-ends-1209).
+#[test]
+fn conic_rounds_at_an_inside_corner_cut_each_other_by_the_walls() {
+    let mut s = Studio::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    // (The inside corner's wall x 8 running on into a quarter ellipse: a chain the rounds' sections loft along.)
+    polyline(&mut sk, &[(8.0, 25.0), (8.0, 10.0), (20.0, 10.0), (20.0, 0.0), (0.0, 0.0), (0.0, 31.0)], false);
+    sk.add_elliptical_arc(DVec2::new(0.0, mm(25.0)), DVec2::new(mm(8.0), 0.0), mm(6.0), 0.0, PI / 2.0);
+    let sid = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+    let region = s.region(sid);
+    s.add("extrude", move |p| {
+        p.set("entities", q(region));
+        p.set("depth", expr("10 mm"));
+    });
+    let r = s.ok();
+    let v0 = volume(&r, 0);
+    let edges: Vec<Reference> = [(14.0, 10.0, 10.0), (8.0, 17.5, 10.0), (5.656854, 29.242641, 10.0)].iter().map(|&(x, y, z)| edge_near(&r, 0, DVec3::new(mm(x), mm(y), mm(z)))).collect();
+    s.add("fillet", move |p| {
+        p.set("entities", ParamValue::Query(edges));
+        p.set("crossSection", en("CONIC"));
+        p.set("radius", expr("3.5 mm"));
+        p.set("nonCircularRadius", expr("3.5 mm"));
+        p.set("rho", expr("0.35"));
+    });
+    let r = s.ok();
+    let shape = &r.context.bodies[0].shape;
+    let areas: Vec<(bool, f64)> = shape.faces().iter().map(|f| (f.is_planar(), f.area().unwrap() * 1e6)).collect();
+    assert!(shape.is_valid() && shape.count(noshape_kernel::ShapeType::Solid) == 1);
+    // The block's 8 faces and the 3 rounds; without the rule the two rounds ended square at the corner, a 3.1019 mm² cap
+    // each in the walls' planes (13 faces, 113.927 mm³ off).
+    let caps: Vec<f64> = areas.iter().filter(|(p, a)| *p && (a - 3.1019).abs() < 1e-3).map(|(_, a)| *a).collect();
+    assert!(shape.faces().len() == 11 && caps.is_empty(), "{areas:?}");
+    let off = (v0 - volume(&r, 0)) * 1e9;
+    assert!(near(off, 119.153152, 1e-3), "{off} mm³ off");
+}
