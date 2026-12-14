@@ -4,6 +4,18 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## core 12-14 12:4x: trunk-hanger "1.5" conic fillet ERROR at T-junctions (lead 12-14: P2 by the count); owner core
+- [ ] P2 **TRUNKHANGER-15-TJUNCTION-CONIC (core)**: c2-genesis-trunk-hanger "1.5" (CONIC fillet, 12 picks, tangent
+  propagation) is ERROR "Failed to fillet selections." in ours (main too), OK in live (+57 faces, 69 -> 126/300/176). All 12
+  picks resolve on body 9 into one 268 mm tangent network with T-junctions: collinear groove lines (edges 50/51) meet a
+  branching spline (edge 122) at (-22.04, +-10.25, 24.58) mm. The section path declines "rounds meeting three at a corner"
+  (blend_section ~3245: only 3 straight convex edges between 3 planes are taken), rolling balls fail, the third try stops at
+  "the faces at the edge are tangent" -> ERROR. Fix: conic corner blends at T-junctions (staged: two collinear lines + one
+  branch first). Count (lead rule, 12-14): a debug tag on every such decline (worktree core-f15, never landed) over the 190
+  parity models on Mac release hits only this feature, plus "0.75" in the same doc, which live errors on too ("Radius of
+  fillet on face too large." vs ours "Failed to fillet selections.") -> 1 feature, under the 3-feature bar. User-document
+  count on vibe2 pending; any hit there starts the work (DECISIONS 9eac39bfd8).
+
 ## core 12-13 16:45: c2-surf-workshop-pipe's Boundary surfaces Top / Bottom are INFO in live, OK in ours (SCORE #2, 17/33); owner core
 - [ ] P1 **CUT1214-SHELL-OK-TO-ERROR (bool)** (qa 12-14 05:57, 05:00 cut NO-GO, compat/cut-1214-0555.txt): on green ddd71929 six Shells that are Ok in v0.4.98 (f6336bb1) fail 'Could not shell part with selections.': cli-chamfer-hang-pre Shell 3 (its Sketch 5/8/10 and Draft 5 then lose their plane), qa-1026-main PS3 Shell 1, qa-1026-ps2-shell PS2+PS3 Shell 1, qa-1026-ps3-shell-hole PS2+PS3 Shell 1. f6336bb1..ddd71929 Shell commits: 06ef6465e5 (thin wall fails, seed 1663), b3562394cf (slab clip at concave edges), 02cb236185 (exact volume check). Fix: these Shells Ok again (or a live capture showing live fails them), cut compat on a green with the fix.
 - [ ] P2 **EV1213-SKETCH-CIRCLE-SNAP-REACH (skasm)** (qa 12-14 06:54, live2 805bf1302b, green 34cb95bab, vibex9 10/15, suites/uipv-l2c01): circle snap reach differs from live in 5 recordings. ev1213-sketch-line-end-2-outside-circle-rim and -1p75-outside-circle-rim s17: live no constraint, ours 1 (we snap to the rim from further out). ev1213-face-sketch-circle-rim-1-off-model-edge s9: live 1 constraint, ours 0. ev1213-sketch-circle-centre-1p7-right-of-circle-centre s17: live TANGENT, ours COINCIDENT (centre wins over the rim in ours). ev1213-sketch-circle-centre-2p1-left-of-actual-centre s17: live 1 entity, ours 2. The other 10 snap recordings in the batch match.
