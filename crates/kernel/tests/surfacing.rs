@@ -657,6 +657,32 @@ fn a_coons_side_runs_by_its_own_parameter_unless_held_in_curvature() {
     assert!((area(&patch) * 1e6 - 1600.0).abs() < 1e-3, "{}", area(&patch) * 1e6);
 }
 
+/// A held Boundary surface side's cross derivative is the plain Coons patch's put in the support's tangent plane, so it
+/// leans along the side where that one does (live's pipe "Boundary surface - Bottom": up to 47° off square, ours square
+/// bulged 1.0 mm, 627.59 mm² vs live 616.74; leaning 0.32 mm, 612.39): a patch rising from a box's top face, held tangent
+/// to it with sides leaving it level, whose far side's parameter runs unevenly (half way at 9.5 of 40 mm) leans mid-side by that chord's lean,
+/// -10.5 / 40 along per across. T1.
+#[test]
+fn a_held_coons_side_leans_as_the_plain_coons_patch() {
+    let mm = |x: f64, y: f64, z: f64| DVec3::new(x, y, z) * 1e-3;
+    let block = make_box_corners(mm(0.0, 0.0, 0.0), mm(40.0, 40.0, 10.0)).unwrap();
+    let top = block.faces().into_iter().find(|f| f.is_planar() && f.project_point(mm(20.0, 20.0, 10.0)).is_ok_and(|p| p.point.distance(mm(20.0, 20.0, 10.0)) < 1e-9)).unwrap();
+    let edge = top.edges().into_iter().find(|e| e.endpoints().is_ok_and(|(a, b)| (a.y - 0.04).abs() < 1e-9 && (b.y - 0.04).abs() < 1e-9)).unwrap();
+    let uneven = make_bspline(&[mm(0.0, 80.0, 30.0), mm(4.0, 80.0, 30.0), mm(8.0, 80.0, 30.0), mm(40.0, 80.0, 30.0)], None, &[0.0, 1.0], &[4, 4], 3, false).unwrap();
+    let free = |e: Shape| FillEdge { edge: e, support: None, continuity: Continuity::Position };
+    let held = FillEdge { edge, support: Some(top), continuity: Continuity::Tangent };
+    // The other sides leave the top face level (so the patch can stay tangent to it at the corners).
+    let rise = |x: f64| make_bspline(&[mm(x, 40.0, 10.0), mm(x, 160.0 / 3.0, 10.0), mm(x, 200.0 / 3.0, 30.0), mm(x, 80.0, 30.0)], None, &[0.0, 1.0], &[4, 4], 3, false).unwrap();
+    let sides = [vec![held], vec![free(uneven)], vec![free(rise(0.0))], vec![free(rise(40.0))]];
+    let f = coons_surface_held(&sides, [1.0; 4]).unwrap().shape.faces()[0].clone();
+    let q = f.project_point(mm(20.0, 40.0, 10.0)).unwrap();
+    let [su, sv, ..] = f.d2_at_uvs(&[DVec2::new(q.u, q.v)]).unwrap()[0];
+    let d = if su.y.abs() > sv.y.abs() { su } else { sv };
+    assert!(d.z.abs() < 1e-6 * d.length(), "the cross derivative leaves the support's plane: {d}");
+    let lean = d.x / d.y;
+    assert!((lean + 10.5 / 40.0).abs() < 0.01, "along per across {lean}, the plain Coons patch's {}", -10.5 / 40.0);
+}
+
 /// A four-sided G0 fill with two opposite straight sides is its Coons patch, the ruled surface between the other two, as
 /// live's (live/core/fill-algo-1210): A, a twisted quad of lines, the bilinear z = 40 uv (10514.989 mm²); B, its y 0 side
 /// an arc through (50, 0, 30), ruled from the arc to the opposite line (11112.281 mm², live's arc a 16-span cubic). T1.

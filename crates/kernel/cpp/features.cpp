@@ -16981,15 +16981,28 @@ OpOut op_coons_held(const OcShapeList& edges, rust::Slice<const uint32_t> counts
     fail_op("held Coons patch: the sides don't meet at four corners");
   const bool hv = c0.held || c1.held, hu = g0.held || g1.held;
   // Cross derivatives: dS/dv along v = 0, 1 (E) and dS/du along u = 0, 1 (F); an unheld side's the chord across.
+  // A held side's is the plain Coons patch's cross derivative put in the support's tangent plane, its part across the
+  // side times the row's magnitude: live's leans along the side as that one does (pipe Bottom up to 47 deg off square).
+  auto in_plane = [&](const HeldSide& s, double x, const gp_Vec& d, double mag) {
+    const gp_Vec a = s.across(x), t = s.d1(x);
+    const gp_Vec l = t.Magnitude() > 1e-12 ? t.Normalized() : t;
+    return a * (mag * d.Dot(a)) + l * d.Dot(l);
+  };
   auto E = [&](int j, double u) {
     const gp_Vec    chord(c0.at(u), c1.at(u));
     const HeldSide& s = j == 0 ? c0 : c1;
-    return s.held ? s.across(u) * ((j == 0 ? 1 : -1) * magnitudes[(size_t)j] * chord.Magnitude()) : chord;
+    if (!s.held)
+      return chord;
+    const gp_Vec d = chord + g0.d1(j) * (1 - u) + g1.d1(j) * u - gp_Vec(g0.at(0), g0.at(1)) * (1 - u) - gp_Vec(g1.at(0), g1.at(1)) * u;
+    return in_plane(s, u, d, magnitudes[(size_t)j]);
   };
   auto F = [&](int i, double v) {
     const gp_Vec    chord(g0.at(v), g1.at(v));
     const HeldSide& s = i == 0 ? g0 : g1;
-    return s.held ? s.across(v) * ((i == 0 ? 1 : -1) * magnitudes[2 + (size_t)i] * chord.Magnitude()) : chord;
+    if (!s.held)
+      return chord;
+    const gp_Vec d = chord + c0.d1(i) * (1 - v) + c1.d1(i) * v - gp_Vec(c0.at(0), c0.at(1)) * (1 - v) - gp_Vec(c1.at(0), c1.at(1)) * v;
+    return in_plane(s, v, d, magnitudes[2 + (size_t)i]);
   };
   // The u data meet the U sides' own derivatives at the corners (else the patch would leave those sides there), and the
   // v data the V sides' where both directions are Hermite: the differences faded linearly along the side, on a held
