@@ -2641,6 +2641,16 @@ impl PartStudioView {
     /// False when nothing was preselected.
     fn use_preselection(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
         let face = self.imprinted_selection_face(cx);
+        // The sketch's own curves (none used) can't be projected into it: the error, the selection cleared, no tool
+        // (qa EV1212-SKETCH-KEY-U-OWN-ENTITIES-NO-PROJECT-ERROR, live: a line and a circle selected + u).
+        let used: Vec<noshape_sketch::EntityId> = self.sketch_data(cx).map(|d| d.external_refs.keys().map(|k| noshape_sketch::EntityId(*k)).collect()).unwrap_or_default();
+        if let Some(ed) = self.sketch.as_mut().filter(|ed| ed.model_selection.is_empty() && face.is_none() && !ed.selection.is_empty() && ed.selection.iter().all(|e| !used.contains(e))) {
+            ed.selection.clear();
+            ed.message = Some(noshape_ops::sketch_use::USE_NOT_PROJECTED.into());
+            self.refresh_scene(false, cx);
+            cx.notify();
+            return true;
+        }
         let Some(ed) = self.sketch.as_mut().filter(|ed| !ed.model_selection.is_empty() || face.is_some()) else { return false };
         let mut refs = std::mem::take(&mut ed.model_selection);
         if face.is_some() {

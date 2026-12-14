@@ -1765,23 +1765,36 @@ impl Sketch {
         }
         // The dimension's own outside point (the origin a point is dimensioned to).
         let own: Vec<EntityId> = c.kind.entities().into_iter().filter(|e| self.entity(*e).is_some_and(|x| x.external)).collect();
-        if own.iter().any(|e| self.kind(*e) != Some(EntityKind::Point)) || own.len() > 1 || external.first().is_some_and(|e| own.first().is_some_and(|o| o != e)) {
+        // (Or its own outside line, a model edge: live2 ev1213-face-sketch-dimension-circle-centre-to-model-edge, a free
+        // circle's centre 19.96 from the block's x=40 edge set to 15 scales it ×0.751 about the edge, r 4.96 -> 3.73.)
+        let own_line = match own[..] {
+            [l] if self.kind(l) == Some(EntityKind::Line) && external.is_empty() => self.line_pts(l),
+            _ => None,
+        };
+        if own_line.is_none() && (own.iter().any(|e| self.kind(*e) != Some(EntityKind::Point)) || own.len() > 1 || external.first().is_some_and(|e| own.first().is_some_and(|o| o != e))) {
             return false;
         }
+        // An arc's or a circle's centre isn't in the box, its extent is (live2 ev1212-sketch-arc-dimension-type-enter s23:
+        // a free 3-point arc r10.44 -> 15 scales about the middle of its chord-to-top extent, y 5.09..12.25, its centre
+        // going from 1.81 to -1.18).
+        let centres: HashSet<EntityId> = set.iter().filter_map(|e| match self.entity(*e)?.geometry {
+            Geometry::Arc { center, .. } | Geometry::Circle { center, .. } => Some(center),
+            _ => None,
+        }).collect();
         let pts: Vec<EntityId> = set.iter().copied().filter(|e| self.kind(*e) == Some(EntityKind::Point) && !external.contains(e)).collect();
         let (mut lo, mut hi) = (DVec2::splat(f64::INFINITY), DVec2::splat(f64::NEG_INFINITY));
-        for p in pts.iter().filter_map(|p| self.point(*p)) {
+        for p in pts.iter().filter(|p| !centres.contains(p)).filter_map(|p| self.point(*p)) {
             lo = lo.min(p);
             hi = hi.max(p);
         }
         // A circle's box is its extent, not its centre (live b33-dim-circle-grows-into-other: r5 and r4 circles scale
         // about the middle of x 65..94, not of their centres).
         for x in set.iter().filter_map(|e| self.entity(*e)) {
-            if let Geometry::Circle { center, radius } = x.geometry
-                && let Some(c) = self.point(center)
+            if matches!(x.geometry, Geometry::Circle { .. } | Geometry::Arc { .. })
+                && let Some(b) = self.curve(x.id).map(|c| c.bbox())
             {
-                lo = lo.min(c - DVec2::splat(radius));
-                hi = hi.max(c + DVec2::splat(radius));
+                lo = lo.min(b.min);
+                hi = hi.max(b.max);
             }
         }
         if !lo.is_finite() {
@@ -1794,7 +1807,9 @@ impl Sketch {
         if fixed.is_some() && !(external.is_empty() && own.is_empty()) {
             return false;
         }
-        let pivot = match (external.first().or(fixed.as_ref()).and_then(|e| self.point(*e)), own.first().and_then(|e| self.point(*e))) {
+        // (To an outside line, along its normal about it, along it about the box's centre, as to an outside point.)
+        let on_line = own_line.map(|(s, t)| (t - s).try_normalize().map_or(s, |d| s + d * (centre - s).dot(d)));
+        let pivot = match (external.first().or(fixed.as_ref()).and_then(|e| self.point(*e)).or(on_line), own.first().and_then(|e| self.point(*e))) {
             (Some(p), _) => p,
             (None, Some(o)) => match c.kind {
                 ConstraintKind::HorizontalDistance { .. } => DVec2::new(o.x, centre.y),

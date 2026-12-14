@@ -110,7 +110,8 @@ impl Sketch {
         let bb = c.bbox().expanded(tol);
         let mut out: Vec<Cut> = Vec::new();
         for other in self.curve_ids() {
-            if other == id {
+            // (Nor a spline's handle arms: live2 ev1214-sketch-trim-spline s30 trims a spline whose start arm touches it.)
+            if other == id || self.entity(other).is_some_and(|e| e.handle_of.is_some()) {
                 continue;
             }
             let Some(oc) = self.curve(other) else { continue };
@@ -230,6 +231,28 @@ impl Sketch {
                 res.created.push(ctrl);
                 Geometry::Conic { start: p0, control: ctrl, end: p1, rho: wn / (1.0 + wn) }
             }
+            // A fit spline with end handles stays one, through its piece's ends and the fit points between, its handles
+            // giving it the piece's end tangents (live2 ev1214-sketch-trim-spline s30: a spline from the cut to its old
+            // end, its derivatives the piece's).
+            Geometry::FitSpline { points, handles: Some(_) } => {
+                let Curve2::Nurbs(n) = &curve else { unreachable!() };
+                let old: Vec<DVec2> = points.iter().map(|p| self.point(*p).ok_or(SketchError::UnknownEntity(*p))).collect::<Result<_>>()?;
+                let (ub, _) = crate::nurbs::fit_params(&old);
+                let eps = 1e-9;
+                let inner: Vec<(EntityId, f64)> = points.iter().zip(&ub).filter(|(_, u)| **u > t0 + eps && **u < t1 - eps).map(|(p, u)| (*p, *u)).collect();
+                let ids: Vec<EntityId> = std::iter::once(p0).chain(inner.iter().map(|(p, _)| *p)).chain(std::iter::once(p1)).collect();
+                let pts: Vec<DVec2> = std::iter::once(n.point(t0)).chain(inner.iter().map(|(p, _)| self.point(*p).unwrap_or_default())).chain(std::iter::once(n.point(t1))).collect();
+                let ts: Vec<f64> = std::iter::once(t0).chain(inner.iter().map(|(_, u)| *u)).chain(std::iter::once(t1)).collect();
+                // (Per unit of the new 0-1 parameter: the old one's run over an end span against the new one's.)
+                let (nu, _) = crate::nurbs::fit_params(&pts);
+                let k = pts.len() - 1;
+                let d0 = n.eval_ders(t0)[1] * ((ts[1] - ts[0]) / nu[1].max(1e-12));
+                let d1 = n.eval_ders(t1)[1] * ((ts[k] - ts[k - 1]) / (1.0 - nu[k - 1]).max(1e-12));
+                let (hp0, hp1) = crate::nurbs::handles_for_ends(&pts, d0, d1);
+                let (h0, h1) = (self.add_point(hp0), self.add_point(hp1));
+                res.created.extend([h0, h1]);
+                Geometry::FitSpline { points: ids, handles: Some((h0, h1)) }
+            }
             Geometry::BSpline { .. } | Geometry::FitSpline { .. } => {
                 let Curve2::Nurbs(n) = &curve else { unreachable!() };
                 let sub = n.sub_curve(t0, t1);
@@ -253,6 +276,14 @@ impl Sketch {
         let g = self.piece_geometry(id, t0, t1, p0, p1, res)?;
         self.replace_geometry(id, g);
         res.modified.push(id);
+        // The piece's handles are new: the old arms go with the old handles (left, they held the old end and handle
+        // tips onto the piece and pulled it and the cutting line off: live2 ev1214-sketch-trim-spline s30).
+        let arms = self.release_handle_arms(id);
+        if !arms.is_empty() {
+            let removed = self.remove_entities(&arms);
+            res.merge_removed(removed);
+            self.add_handle_arms(id);
+        }
         self.drop_shape_constraints(id, res);
         let kept = self.hand_over_trimmed_ends(&old_refs, id, res);
         let gone: Vec<EntityId> = old_refs.into_iter().filter(|p| !kept.contains(p)).collect();

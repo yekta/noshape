@@ -230,6 +230,9 @@ assert run.compare(_l, _o(50.0, (10.0, 20.0)))[2] is None, run.compare(_l, _o(50
 assert run.compare(_l, _o(60.0, (10.0, 20.0)))[2] is not None
 assert run.compare(_l, _o(50.0, (20.0, 10.0)))[2] is not None
 
+# A quick hover live's recorder read nothing at (its state null) isn't compared (ev1214-sketch-hover-state-matrix s86).
+_l = {"steps": [{"step": 1, "do": {"do": "hover", "on": {"px": [1029, 582]}, "quick": True}, "state": None}]}
+assert run.compare(_l, {"steps": [{"step": 1, "state": {"dialog": {"title": "Sketch 1"}}}]})[2] is None
 # Live's start import toast in a take that imports nothing isn't compared (hd579-extrude-field s12); after a pick it is.
 _l = {"recorded": "2026-12-09T22:07:00Z", "steps": [{"step": 1, "do": {"do": "wait", "until": "dialog"}, "state": {"message": "uip-hole-block.step has been imported. Open document × Close"}}]}
 assert run.compare(_l, {"steps": [{"step": 1, "state": {"message": None}}]})[2] is None

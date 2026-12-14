@@ -320,10 +320,14 @@ const NEAR_TANGENT_PX: f64 = 2.5;
 pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inference> {
     let r = ctx.snap_radius.max(1e-15);
     let (r_point, r_mid) = (r * POINT_REACH, r * MIDPOINT_REACH);
+    // (Exactly at the band's edge counts: live2 ev1212-sketch-two-crossing-lines s9 and ev1214-session-hover-on-selected
+    // s29 click a whole pixel row 7.5 px off the Origin's half-pixel level and take HORIZONTAL; ours measured 7.5 plus
+    // rounding.)
     let (ra_h, ra_v) = match ctx.align_radius {
         Some(a) => (a, a),
         None => (r * HORIZONTAL_REACH, r * VERTICAL_REACH),
     };
+    let (ra_h, ra_v) = (ra_h * (1.0 + 1e-9), ra_v * (1.0 + 1e-9));
     // Lengths on screen when the view is known: live draws each inference (a point, the horizontal or vertical
     // through one) into a pick pass and picks the pointer's pixel, so its reach is the pointer's distance on screen to
     // what is drawn (ui-parity sketch-horizontal-key / -vertical-key on Top: Horizontal 5.7 px off level, no Vertical
@@ -1195,6 +1199,18 @@ mod tests {
         let r = infer(&sk2, v(0.03, -0.04), &ctx);
         assert_eq!(r[0].constraints, vec![AutoConstraint::CoincidentPoint(p)]);
         assert_eq!(r.iter().filter(|x| x.kind == InferenceKind::Endpoint).count(), 1);
+    }
+
+    /// Live2 ev1212-sketch-two-crossing-lines s9: a Line's end clicked plumb below its start 7.5 px above the origin's
+    /// level lands on that level, Vertical and Horizontal with the origin. 1 px = 1 unit here.
+    #[test]
+    fn a_plumb_end_7p5_px_off_the_origins_level_takes_it() {
+        let sk = Sketch::new();
+        let ctx = InferenceContext { tool: SketchTool::Line, anchor: Some(v(73.0, 54.5)), snap_radius: 7.5, origin: true, screen: Some(crate::geom::ScreenMetric(glam::DMat2::IDENTITY)), ..Default::default() };
+        let r = infer(&sk, v(73.0, 7.4998), &ctx);
+        let first = r.first().expect("an inference");
+        assert!((first.position - v(73.0, 0.0)).length() < 1e-9, "{r:?}");
+        assert!(first.constraints.contains(&AutoConstraint::HorizontalWith(ORIGIN)), "{:?}", first.constraints);
     }
 
     /// Live's inference zones (live/feel/sketch-snaps.json, measured 7–8 px each way): the horizontal / vertical

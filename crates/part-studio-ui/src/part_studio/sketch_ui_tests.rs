@@ -17085,3 +17085,27 @@ fn the_dimensions_second_click_on_an_edge_on_plane_places_it(cx: &mut TestAppCon
     });
     assert_eq!((dims, selection), (1, (vec![], 0, 0)), "placed, nothing selected or picked");
 }
+
+/// qa EV1212-SKETCH-KEY-U-OWN-ENTITIES-NO-PROJECT-ERROR (live): the sketch's own line selected + u shows "Could not
+/// project the selected entities into the current sketch.", clears the selection and leaves no tool on.
+#[gpui::test]
+fn use_on_the_sketchs_own_curves_is_refused(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "use-own-curves", Tool::Select);
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.with_sketch(cx, |ed, data| {
+                let line = data.sketch.add_line(DVec2::new(5., 10.) * 1e-3, DVec2::new(25., 10.) * 1e-3);
+                ed.selection = vec![line];
+            });
+            v.activate_tool(Tool::Use, w, cx);
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    let (tool, selected, message) = cx.update(|cx| {
+        let ed = view.read(cx).sketch.as_ref().unwrap();
+        (ed.tool, ed.selection.len(), ed.message.clone())
+    });
+    assert_eq!((tool, selected), (Tool::Select, 0));
+    assert_eq!(message.as_deref(), Some(noshape_ops::sketch_use::USE_NOT_PROJECTED));
+}

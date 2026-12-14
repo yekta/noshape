@@ -778,6 +778,17 @@ impl Sketch {
     // ------------------------------------------------------------------
     // removal
 
+    /// Detaches `curve`'s handle arms (they become plain construction lines [`Self::remove_entities`] takes alone);
+    /// their ids.
+    pub(crate) fn release_handle_arms(&mut self, curve: EntityId) -> Vec<EntityId> {
+        let mut out = Vec::new();
+        for e in self.entities.values_mut().filter(|e| e.handle_of == Some(curve)) {
+            e.handle_of = None;
+            out.push(e.id);
+        }
+        out
+    }
+
     /// Removes entities. Curves using removed points are removed too; defining
     /// points of removed curves are removed if no other curve uses them.
     /// Constraints that reference removed entities are removed. Returns all

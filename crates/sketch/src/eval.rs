@@ -122,7 +122,12 @@ impl Sketch {
             let pri = if e.kind() == EntityKind::Point {
                 u8::from(report.is_some_and(|r| r.state(e.id) == Some(ConstraintState::FullyConstrained)))
             } else { 2 };
-            if best.is_none_or(|b| (pri, d) < (b.0, b.1)) {
+            // (At the same distance a real curve wins over a construction one under it: live2
+            // ev1214-sketch-hover-state-matrix s377, a line lying on a construction line, the click on both takes the line.)
+            let tie = |b: &(u8, f64, EntityId)| (d - b.1).abs() <= radius * 1e-6;
+            let real_over = |b: &(u8, f64, EntityId)| pri == b.0 && tie(b) && !e.construction && self.entity(b.2).is_some_and(|x| x.construction);
+            let nearer = |b: &(u8, f64, EntityId)| (pri, d) < (b.0, b.1) && !(pri == b.0 && tie(b) && e.construction && self.entity(b.2).is_some_and(|x| !x.construction));
+            if best.is_none_or(|b| nearer(&b) || real_over(&b)) {
                 best = Some((pri, d, e.id));
             }
         }
