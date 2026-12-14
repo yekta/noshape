@@ -26,6 +26,7 @@
 #include <BRepAdaptor_Surface.hxx>
 #include <GeomAdaptor_Surface.hxx>
 #include <Extrema_GenLocateExtPS.hxx>
+#include <Geom_OffsetSurface.hxx>
 #include <GeomInt_IntSS.hxx>
 #include <BRepBndLib.hxx>
 #include <BRepBuilderAPI_Copy.hxx>
@@ -301,6 +302,10 @@ bool lies_on(const std::vector<std::pair<gp_Pnt, gp_Vec>>& ts, const TopoDS_Face
 {
   const TopoDS_Face               gf = TopoDS::Face(g.Oriented(TopAbs_FORWARD));
   const occ::handle<Geom_Surface> sg = BRep_Tool::Surface(gf);
+  // (An offset face's points projected onto its basis surface, the offset's at that foot: its normals are the basis's,
+  // so the nearest point is at the same parameters (c2-impeller-loft's housing, 131 of a run-on round's points: the
+  // same distances to 1e-16 in 31 ms, not 95 ms through the offset's own evaluations).)
+  const occ::handle<Geom_OffsetSurface> off = occ::down_cast<Geom_OffsetSurface>(sg);
   Bnd_Box                         near_g = gbox;
   near_g.Enlarge(50 * atol);
   std::vector<size_t> on;
@@ -312,13 +317,20 @@ bool lies_on(const std::vector<std::pair<gp_Pnt, gp_Vec>>& ts, const TopoDS_Face
     if (taken[k] || near_g.IsOut(q))
       continue;
     if (!pg)
-      pg = projector(gf);
+    {
+      const auto [a0, a1, b0, b1] = projector_bounds(gf);
+      pg = std::make_unique<GeomAPI_ProjectPointOnSurf>();
+      pg->Init(off ? off->BasisSurface() : sg, a0, a1, b0, b1);
+    }
     GeomAPI_ProjectPointOnSurf& pr = *pg;
     pr.Perform(q);
-    if (!pr.IsDone() || pr.NbPoints() == 0 || pr.LowerDistance() > 50 * atol)
+    if (!pr.IsDone() || pr.NbPoints() == 0)
       continue;
     double ug, vg;
     pr.LowerDistanceParameters(ug, vg);
+    const double d = off ? q.Distance(sg->Value(ug, vg)) : pr.LowerDistance();
+    if (d > 50 * atol)
+      continue;
     if (!in_g)
       in_g = std::make_unique<BRepTopAdaptor_FClass2d>(gf, 1e-9);
     if (in_g->Perform(gp_Pnt2d(ug, vg), true) != TopAbs_IN)
@@ -327,9 +339,9 @@ bool lies_on(const std::vector<std::pair<gp_Pnt, gp_Vec>>& ts, const TopoDS_Face
     gp_Vec dug, dvg;
     sg->D1(ug, vg, qg, dug, dvg);
     const gp_Vec ng = dug.Crossed(dvg);
-    if (pr.LowerDistance() > atol || nt.Magnitude() < 1e-300 || ng.Magnitude() < 1e-300 || !gp_Dir(nt).IsParallel(gp_Dir(ng), 0.05))
+    if (d > atol || nt.Magnitude() < 1e-300 || ng.Magnitude() < 1e-300 || !gp_Dir(nt).IsParallel(gp_Dir(ng), 0.05))
       return false;
-    dev = std::max(dev, pr.LowerDistance());
+    dev = std::max(dev, d);
     on.push_back(k);
   }
   if (on.size() < 3)
