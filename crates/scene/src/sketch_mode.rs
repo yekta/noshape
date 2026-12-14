@@ -2797,19 +2797,24 @@ impl SketchEditor {
         let reach = |q: DVec2| self.cursor.is_some_and(|c| self.screen_metric().map_or((q - c).length(), |m| m.len(q - c)) <= self.world_per_px * INFERENCE_PX);
         // (A curve beats an alignment: the edge wins over a level / plumb snap.)
         let aligned = |snap: &Option<(EntityId, DVec2, Drop)>| snap.is_none_or(|(_, _, d)| matches!(d, Drop::Level(_)));
-        self.drag_external = snap.filter(|s| aligned(&self.drag_snap) && !self.shift_held && self.drag_with.is_none() && matches!(s, ExternalSnap::Edge { position, .. } if reach(*position)));
+        self.drag_external = snap.filter(|s| aligned(&self.drag_snap) && !self.shift_held && self.drag_with.is_none() && matches!(s, ExternalSnap::Edge { position, .. } | ExternalSnap::Vertex { position, .. } if reach(*position)));
         if self.drag_external.is_some() {
             self.drag_snap = None;
         }
     }
 
-    /// The release of a point dragged onto a model edge: `id` the edge's linked (used) curve; the point lands on it,
-    /// coincident, or at its midpoint (live2: MIDPOINT on release).
+    /// The release of a point dragged onto a model edge or corner: `id` the edge's linked (used) curve or the corner's
+    /// point; the point lands on the edge, coincident, or at its midpoint (live2: MIDPOINT on release), or on the corner
+    /// (live2 ev1213-face-sketch-drag-line-end-near-model-corner: an end let go 4 px from the block's corner, COINCIDENT
+    /// there).
     pub fn drop_onto_external(&mut self, id: EntityId) {
-        if let Some(ExternalSnap::Edge { position, midpoint, .. }) = self.drag_external.take()
-            && self.drag_snap.is_none_or(|(_, _, d)| matches!(d, Drop::Level(_)))
-        {
-            self.drag_snap = Some((id, position, if midpoint { Drop::Midpoint } else { Drop::OnCurve }));
+        let drop = match self.drag_external.take() {
+            Some(ExternalSnap::Edge { position, midpoint, .. }) => (position, if midpoint { Drop::Midpoint } else { Drop::OnCurve }),
+            Some(ExternalSnap::Vertex { position, .. }) => (position, Drop::Merge),
+            _ => return,
+        };
+        if self.drag_snap.is_none_or(|(_, _, d)| matches!(d, Drop::Level(_))) {
+            self.drag_snap = Some((id, drop.0, drop.1));
         }
     }
 

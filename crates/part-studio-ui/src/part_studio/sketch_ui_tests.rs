@@ -11962,6 +11962,41 @@ fn a_point_dragged_onto_a_model_edge_lands_on_it(cx: &mut TestAppContext) {
     assert!(off < 1e-6, "on the edge: {off} m off");
 }
 
+/// Live ev1213-face-sketch-drag-line-end-near-model-corner: a line's end dragged to 3 px along and 3 px in from a
+/// model corner of the sketch's face lands on the corner (live (40,30), COINCIDENT with it), not on the edge beside
+/// it (ours took the edge: 39.167).
+#[gpui::test]
+fn a_line_end_dragged_near_a_model_corner_lands_on_it(cx: &mut TestAppContext) {
+    let (window, view, _edge, _pick, a, b) = sketch_on_top_face(cx, "drag-onto-model-corner", Tool::Line);
+    let along = (b - a).normalize();
+    let inward = {
+        let n = along.perp();
+        if (block_centre(cx, &view) - a).dot(n) > 0.0 { n } else { -n }
+    };
+    let wpp = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().world_per_px);
+    let start = a + along * 60.0 * wpp + inward * 60.0 * wpp;
+    let end = a + along * 25.0 * wpp + inward * 25.0 * wpp;
+    for p in [start, end] {
+        let s = on_screen(cx, &view, p);
+        click(cx, window, &view, (s.x, s.y));
+    }
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Select, w, cx))).unwrap();
+    draw(cx, window);
+    let (s, to) = (on_screen(cx, &view, end), on_screen(cx, &view, a + along * 3.0 * wpp + inward * 3.0 * wpp));
+    drag(cx, window, &view, (s.x, s.y), (to.x, to.y), 8);
+    let (off, held) = cx.update(|cx| {
+        let data = view.read(cx).sketch_data(cx).unwrap();
+        let line = data.sketch.entities().find(|e| e.kind() == noshape_sketch::EntityKind::Line && !e.external).unwrap().id;
+        let (p0, p1) = data.sketch.endpoints(line).unwrap();
+        let pt = if data.sketch.point(p0).unwrap().distance(start) < data.sketch.point(p1).unwrap().distance(start) { p1 } else { p0 };
+        let external = |e: noshape_sketch::EntityId| data.sketch.entity(e).is_some_and(|e| e.external);
+        let held = external(pt) || data.sketch.constraints().any(|c| matches!(c.kind, noshape_sketch::ConstraintKind::Coincident { a: x, b: y } if (x == pt && external(y)) || (y == pt && external(x))));
+        (data.sketch.point(pt).unwrap().distance(a), held)
+    });
+    assert!(off < 1e-6, "on the corner: {off} m off");
+    assert!(held, "held at the corner by the model's point");
+}
+
 /// Live config-depth-configure (retake 11-29): Depth › Configure, then ✓: the info toast "Extrude 1 Depth added to
 /// Configuration" stays after the dialog closes.
 #[gpui::test]

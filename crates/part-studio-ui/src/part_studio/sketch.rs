@@ -2296,9 +2296,10 @@ impl PartStudioView {
                     self.show_xf_value(h, window, cx);
                 }
                 // A dragged point over a model edge lands on it (the GPU's pick under the pointer is the point itself:
-                // the edge by its geometry).
+                // the edge by its geometry); a corner in its 15 px square first (live2 ev1213-face-sketch-drag-line-end-
+                // near-model-corner: let go 4 px from it, the end on the corner).
                 if self.sketch.as_ref().is_some_and(|ed| ed.dragged_point().is_some()) {
-                    let snap = self.model_edge_at(*position, cx).and_then(|r| self.model_snap_of(&r, p, self.viewport.read(cx)));
+                    let snap = self.plane_vertex_snap(p, self.viewport.read(cx)).or_else(|| self.model_edge_at(*position, cx).and_then(|r| self.model_snap_of(&r, p, self.viewport.read(cx))));
                     if let Some(ed) = &mut self.sketch {
                         ed.set_drag_external(snap);
                     }
@@ -2326,8 +2327,8 @@ impl PartStudioView {
                 if let Some(ed) = &mut self.sketch {
                     ed.box_remove = modifiers.control || modifiers.platform;
                 }
-                // A point dropped on a model edge: the edge is used in the sketch, the point coincident with it.
-                if let Some(ExternalSnap::Edge { reference, .. }) = self.sketch.as_ref().and_then(|ed| ed.drag_external.clone())
+                // A point dropped on a model edge or corner: it is used in the sketch, the point coincident with it.
+                if let Some(ExternalSnap::Edge { reference, .. } | ExternalSnap::Vertex { reference, .. }) = self.sketch.as_ref().and_then(|ed| ed.drag_external.clone())
                     && let Some(id) = self.external_entity(&reference, false, true, cx)
                     && let Some(ed) = &mut self.sketch
                 {
