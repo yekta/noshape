@@ -5,6 +5,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 (docs/TESTS.md).
 
 ## core 12-13 16:45: c2-surf-workshop-pipe's Boundary surfaces Top / Bottom are INFO in live, OK in ours (SCORE #2, 17/33); owner core
+- [ ] P1 **CUT1214-SHELL-OK-TO-ERROR (bool)** (qa 12-14 05:57, 05:00 cut NO-GO, compat/cut-1214-0555.txt): on green ddd71929 six Shells that are Ok in v0.4.98 (f6336bb1) fail 'Could not shell part with selections.': cli-chamfer-hang-pre Shell 3 (its Sketch 5/8/10 and Draft 5 then lose their plane), qa-1026-main PS3 Shell 1, qa-1026-ps2-shell PS2+PS3 Shell 1, qa-1026-ps3-shell-hole PS2+PS3 Shell 1. f6336bb1..ddd71929 Shell commits: 06ef6465e5 (thin wall fails, seed 1663), b3562394cf (slab clip at concave edges), 02cb236185 (exact volume check). Fix: these Shells Ok again (or a live capture showing live fails them), cut compat on a green with the fix.
 - [ ] P2 **WORKSHOP-PIPE-BSURF-RELAXED (core)**: on main 9b96809ee1 the first difference is feature 17 "Boundary surface - Top"
   (and 18 "- Bottom"): live INFO "Boundary condition tolerances had to be relaxed to construct a surface.", ours OK; faces /
   edges / vertices match (5/17/13, 6/18/13), areas within the band at 17, 18's 4317.12 mm² vs live 4303.46. Only these two of
