@@ -209,10 +209,11 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 
 ## core 12-10 22:43: cov2's Offset curve euclidean round extend trim fails where live is OK; owner core
 
-- [ ] P2 **OFFSET-CURVE-ROUND-EXTEND-TRIM (core)**: c2-cov2-curves-project-bridge-fit-offset-helix feature 20 "Offset curve
+- [x] P2 **OFFSET-CURVE-ROUND-EXTEND-TRIM (core)**: c2-cov2-curves-project-bridge-fit-offset-helix feature 20 "Offset curve
   euclidean round extend trim" (offsetCurveOnFace) is ERROR "Geometry operation failed: invalid input: arc through 3 points
   failed (collinear points?)", live OK (8 parts, live 9). Already so before core's Fit spline fix (same error with the old
   spline through edges); the doc's next difference once Fit spline edges approximate matches (20/29).
+  core 12-14: DONE: f9bd3cdfc3 (round extend trim) + badf7ce24f (#21 split approximate): the doc matches live 29/29 to the end.
 
 ## bool 12-10 20:44: the Shell stack's disc-with-a-boss Shell is 177 faces on CI's macOS / Windows, 28 on Linux and ymini; owner bool (lead 12-10)
 - [x] P1 **SHELL-DISC-BOSS-CI-MAC-WIN (bool)** (closed 12-11 01:5x: landed as 4c3b64ebb4): e2e shell_of_a_disc_with_a_boss_and_a_block_fills_its_corners_on_both_booleans
