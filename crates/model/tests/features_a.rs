@@ -5379,3 +5379,39 @@ fn a_revolve_about_an_axis_normal_to_its_face_stays_new() {
         assert_eq!(op, ParamValue::Enum(want.into()), "axis at {axis}: {changed:?}");
     }
 }
+
+/// Live ev1214-session-boolean-failures (live2): a Boolean or Split that does nothing never turns red: the row is OK
+/// (Info, or no message) and the message shows in the dialog. Part 1 and Part 2 apart, 10 mm high: Union keeps both
+/// ("no geometry change"), Subtract consumes the tool ("tools and targets do not intersect"), Intersect leaves no part
+/// and no message, Split by a plane that misses keeps the part ("does not split selected parts").
+#[test]
+fn a_boolean_or_split_that_misses_is_never_an_error() {
+    let parts = |t: &mut T| {
+        let (_, a) = t.block(0.01, 0.0, 0.03, 0.02, "10 mm");
+        let (_, b) = t.block(0.06, 0.0, 0.08, 0.02, "10 mm");
+        (body_ref(&BodyId { feature: a, index: 0 }), body_ref(&BodyId { feature: b, index: 0 }))
+    };
+    let check = |t: &mut T, f: FeatureId, msg: Option<&str>, n: usize, what: &str| {
+        let r = t.regen();
+        let st = r.display.features.iter().find(|x| x.id == f).unwrap();
+        assert_ne!(st.status, FeatureStatus::Error, "{what}: {:?}", st.message);
+        assert_eq!(st.message.as_deref(), msg, "{what}");
+        assert_eq!(r.context.bodies.len(), n, "{what}: parts after it");
+    };
+    let mut t = T::new();
+    let (p1, p2) = parts(&mut t);
+    let f = t.add("booleanBodies", &[("operationType", en("UNION")), ("tools", q(vec![p1, p2]))]);
+    check(&mut t, f, Some("Boolean resulted in no geometry change. The parts either do not intersect or are totally contained."), 2, "Union apart");
+    let mut t = T::new();
+    let (p1, p2) = parts(&mut t);
+    let f = t.add("booleanBodies", &[("operationType", en("SUBTRACTION")), ("tools", q(vec![p2])), ("targets", q(vec![p1]))]);
+    check(&mut t, f, Some("Selected tools and targets do not intersect."), 1, "Subtract miss");
+    let mut t = T::new();
+    let (p1, p2) = parts(&mut t);
+    let f = t.add("booleanBodies", &[("operationType", en("INTERSECTION")), ("tools", q(vec![p1, p2]))]);
+    check(&mut t, f, None, 0, "Intersect apart");
+    let mut t = T::new();
+    let (p1, p2) = parts(&mut t);
+    let f = t.add("splitPart", &[("targets", q(vec![p1, p2])), ("tool", q(vec![Reference::Plane(DatumPlane::Right)]))]);
+    check(&mut t, f, Some("Selected entity does not split selected parts."), 2, "Split by a plane that misses");
+}
