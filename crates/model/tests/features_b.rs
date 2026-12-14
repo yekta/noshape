@@ -2702,6 +2702,54 @@ fn a_subtract_leaves_no_crescent_between_holes_um_apart() {
     assert!((parts[0].1 - 1000.0).abs() < 1e-3 && parts[0].0 == 6, "{parts:?}");
 }
 
+/// A subtract keeps the tools it was made with (live2 8c42968d, flange session): a pin's circular part pattern of 6, all
+/// six subtracted from a plate; the pattern raised to 8 adds two pins that stay parts of their own, the subtract still ok
+/// with its six holes (its tool query doesn't widen to the new instances).
+#[test]
+fn a_subtract_keeps_its_tools_when_their_pattern_grows() {
+    use noshape_kernel as k;
+    let plate = k::make_box_corners(DVec3::new(-0.03, -0.03, 0.0), DVec3::new(0.03, 0.03, 0.01)).unwrap();
+    let pin = k::make_cylinder(&k::Plane::new(DVec3::new(0.02, 0.0, -0.001), DVec3::Z, DVec3::X), 0.002, 0.012, std::f64::consts::TAU).unwrap();
+    let mut s = Studio::new();
+    for b in [plate, pin] {
+        let brep = String::from_utf8(b.to_brep_bytes().unwrap()).unwrap();
+        s.add("importForeign", move |p| p.set("blobData", ParamValue::Text(brep)));
+    }
+    let r = s.ok();
+    let pin_id = r.context.bodies[1].id.clone();
+    let mut ax = noshape_sketch::Sketch::new();
+    let axis = ax.add_line(DVec2::ZERO, DVec2::new(0.0, 0.01));
+    let axis_sketch = s.sketch(Reference::Plane(DatumPlane::Front), ax);
+    let pattern = s.ps.features.len();
+    s.add("circularPattern", move |p| {
+        p.set("patternType", ParamValue::Enum("PART".into()));
+        p.set("entities", ParamValue::Query(vec![Reference::Body(pin_id)]));
+        p.set("axis", ParamValue::Query(vec![Reference::SketchEntity { sketch: axis_sketch, entity: axis.0 }]));
+        p.set("instanceCount", expr("6"));
+        p.set("angle", expr("360 deg"));
+        p.set("equalSpace", ParamValue::Bool(true));
+    });
+    let r = s.ok();
+    assert_eq!(r.context.bodies.len(), 7);
+    let plate_id = r.context.bodies[0].id.clone();
+    let pins: Vec<Reference> = r.context.bodies.iter().skip(1).map(|b| Reference::Body(b.id.clone())).collect();
+    s.add("booleanBodies", move |p| {
+        p.set("operationType", ParamValue::Enum("SUBTRACTION".into()));
+        p.set("targets", ParamValue::Query(vec![Reference::Body(plate_id)]));
+        p.set("tools", ParamValue::Query(pins));
+    });
+    let hole = PI * 4.0 * 10.0;
+    let r = s.ok();
+    assert_eq!(r.context.bodies.len(), 1);
+    assert!(near(r.context.bodies[0].shape.volume().unwrap() * 1e9, 36000.0 - 6.0 * hole, 1e-6));
+    s.ps.features[pattern].params.set("instanceCount", expr("8"));
+    let r = s.ok();
+    let parts: Vec<(usize, f64)> = r.context.bodies.iter().map(|b| (b.shape.faces().len(), b.shape.volume().unwrap() * 1e9)).collect();
+    assert_eq!(parts.len(), 3, "the plate and the two new pins: {parts:?}");
+    assert!(near(parts[0].1, 36000.0 - 6.0 * hole, 1e-6), "six holes: {parts:?}");
+    assert!(parts[1..].iter().all(|&(f, v)| f == 3 && near(v, PI * 4.0 * 12.0, 1e-6)), "{parts:?}");
+}
+
 /// Subtract with a tool also among the targets (live boolean-same-1207, qa bo229-subtract-same): the whole feature fails,
 /// no field marked, and nothing is subtracted, whether the tool is the only target or one of two.
 #[test]
