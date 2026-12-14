@@ -4,6 +4,24 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## core 12-14 18:46: plate Fill edges read LINE / CIRCLE in ours, OTHER in live (lead 12-14: P2); owner core
+- [ ] P2 **FILL-PLATE-EDGE-KINDS (core)**: c2-surfaces-lofts-projected "Fill 5" (five lines and a spline, G0, Add):
+  live's 6 edges are all OTHER, ours 5 line + 1 other. Live's plate (any boundary but four edges, not planar or analytic:
+  live/core/fill-algo-1210) is trimmed by curves on it, ending 0.3 um off the inputs (live/core/fill5-info-1207); ours
+  (MakeFilling unguided, Tol3d 1e-4) keeps the input lines / arcs as edges toleranced to the plate, which lies up to
+  24.7 um off them (T1 case: an arc on Front + two lines on Top, 100 mm). Rebuilding the face from curves on our plate
+  in model-core would move edges by that much and break joins with neighbours (tried in core-s6, kept as
+  /root/tmp/core/s6-with-trim.diff: foot check, 2D cubics through 33 feet, make_bspline_surface). Fix: the plate fitted
+  to ~2e-6 × size like guided fills (kernel: bool's gate + g++-13), then the curve-on-plate rebuild. Only as part of
+  Fill (a) if the 12-14 fill recount un-shelves it (DECISIONS 917fe68915); Fill 5's status INFO and the 1e-3 Fill area
+  band landed separately.
+- [ ] P2 **FILL-SHAPE-AREA (core)**: the 12-14 recount found 5 Fill features in the parity models whose shape differs
+  from live by more than the 1e-3 plate band (under 10, so Fill (a) stays shelved, DECISIONS 917fe68915):
+  c2-surf-bdn "Fill 1" Surface 1 121.214 vs live 121.947 mm² (0.6%); c2-surf-intro-examples "Fill 1" 22911 vs 23827
+  (4%); c2-surf-workshop-fill "Fill 1" 5606.5 vs 5910.9 (5%); c2-surf-intro-fill "Fill 1" Surface 1 82305.14 vs
+  82343.63 (38.5 mm² over a 318 mm² Fill face and a 383 mm² Boundary surface face, far past the band's 0.3 mm²);
+  c2-surf-workshop-pipe "Fill end" 10 vertices vs live 11 (topology). Fix with Fill (a): live's plate (fill-algo-1210).
+
 ## core 12-14 12:4x: trunk-hanger "1.5" conic fillet ERROR at T-junctions (lead 12-14: P2 by the count); owner core
 - [ ] P2 **TRUNKHANGER-15-TJUNCTION-CONIC (core)**: c2-genesis-trunk-hanger "1.5" (CONIC fillet, 12 picks, tangent
   propagation) is ERROR "Failed to fillet selections." in ours (main too), OK in live (+57 faces, 69 -> 126/300/176). All 12
