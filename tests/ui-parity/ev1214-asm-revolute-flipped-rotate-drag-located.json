@@ -1,0 +1,143 @@
+{
+ "name": "ev1214-asm-revolute-flipped-rotate-drag-located",
+ "area": "psui",
+ "start": "two-blocks",
+ "about": "two-blocks assembly: Revolute mate (Part 2's top, Part 1's top), click the dialog's flip toggle, Enter (Part 2 should stand on Part 1); occurrence transforms (REST); press on Part 2's up-facing face off its centre (point from its transform), drag 240 px right in 10 px moves, held (shot), release (shot); transforms again (rotation about z?); undo. Live: with the dialog's flip toggle, the Revolute mate turns Part 2 180 deg about x so it stands on Part 1 (x 10..30, y 10..30, z 20..30; transform x (1,0,0) y (0,-1,0) z (0,0,-1), offset (-50,30,30) mm). Pressing its up face at (27,27,30) (hover JKG) and dragging 240 px right in 10 px moves ROTATES it about the mate axis through (20,20): -14.25 deg about z (x axis (0.969,-0.246)), the connector stays at (20,20,20); the drag is one undo step (undo restores the flipped pose, redo available).",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Revolute mate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     20,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c141/flip.js"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "flipped"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "shot",
+   "name": "mated"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c141/rev1.js"
+  },
+  {
+   "do": "shot",
+   "name": "held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "released"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c141/revtf.js"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "undone"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c141/revtf.js"
+  }
+ ]
+}
