@@ -74,5 +74,11 @@
   {
    "live": "behaviours 'Keys in sketch mode' table: Esc closes the box; a new dimension is still created, measured value"
   }
+ ],
+ "live_defects": [
+  {
+   "from_step": 8,
+   "why": "Onshape (12-14, live2 probes ev1214-probe-dim-line-oblique / -dim-line-midpoint / -empty-rect-geometry, 3 takes): in the default oblique view a sketch line drawn at the clicked pixel gives no hover id and no pick, with no tool or Dimension, held 50/90/300 ms (11-03: picked, the value box opened); DECISIONS 1461f45de5 keeps the 11-03 behaviour as ours"
+  }
  ]
 }
