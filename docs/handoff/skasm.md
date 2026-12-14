@@ -9,6 +9,23 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
 - 12-13 14:59 RESUME HERE (newest; the blocks below hold where this doesn't say).
+  - 12-14 00:3x: mt176 (vibex9 psui) hit the 1 h bg limit, no output; mt177 = full psui lib on ymini2 RUNNING
+    (~/tmp/skasm/mt177.log, includes hover reach + 2 moved rows). Green -> git commit --amend (all 4 files), check
+    diff --stat, queue from skasm-mac.
+    live2 b598df894e (my 6 takes, Top 3.6 px/mm): (3) VERTICAL to a woken point, end LEFT of it: 1.5/1.75/2.0 yes (right:
+    1.5 yes / 1.75 no) = my fit (target-left 6 px, else 7.5); 2.5/3/4 left pending. (4) HORIZONTAL: start ABOVE a woken
+    end (target below pointer) 1.78 yes, 2.0/2.25 no; below 1.78/2.0 yes; end below a woken y 1.75/2.0 yes => target
+    BELOW the pointer reaches 6.4..7.2 px (new: a down shortfall ~0.75 px, check point boxes + snaps matrix (0,1) rows).
+    (5) drag end straight left of a line start (target right): 1.5/2.0 yes, 2.5 no (7.2 yes, 9 no: fits 7.5). (6) midpoint
+    wake: line + added point + MIDPOINT + VERTICAL = ONE undo step; a 2nd line (middle re-hovered) reuses the point.
+    (1/2) PARALLEL from the 40 px 20.7 deg ref: woken by moving off its END: NO at 3.99/6.5 deg; hovered ON it 1/4 along
+    0.8 s: YES at both (end pulled 0.77 / 1.29 mm); middle hover (733b98ab19): NO. So not length alone: an on-line
+    non-middle hover wakes direction, a middle (midpoint) hover doesn't; eu's 34 px yes after an end move-off is
+    unexplained (line 2 just drawn?). Pending from live2: 1/4 hover at 10/15 deg, 1/10 along. Revisit PARALLEL_MIN_PX
+    58 once those land (it fits the middle-hover takes only).
+    qa P2 EV1212-SKETCH-ESCAPE-AFTER-KEYS-CANCELS-SKETCH (6725a7e339, ev1212-sketch-tool-keys-sequence-2 s47): keys n h v
+    i e p o y w k j b x u z then Escape: live drops the tool (Use) and keeps Sketch 1 open (w's zoom-box prompt); ours
+    cancels the sketch. Find which key leaves ours tool-less (Escape with no tool = cancel sketch).
   - 23:20: skasm-mac = ONE local commit (amended; was e4a1400cc6) + uncommitted: hover-align left reach (reach_v_of:
     vertical through a woken point to the pointer's left = ra_v - 1.5 px; a3528b86c8/ebc93c7a0f 1.5 yes / 1.75 no),
     test hover_alignment_reach_as_live2_ebc93c7a0f, snaps matrix drag/onto-point (5.5, Some(6.5)) and /diagonal
