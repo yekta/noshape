@@ -3,7 +3,7 @@
  "about": "A user session: an L-bracket. Sketch on Top, a 6-line L (legs 10 thick: (0,0)-(10,0)-(10,30)-(50,30)-(50,40)-(0,40)) with 4 dimensions (10, 40, 50, 10); \u2713; Extrude 20; points (25,35), (40,35) on the top face; Hole on both points; Fillet r 5 on the inner bend edge (10,30,z); Chamfer 1 on two end edges; Mirror the part about the Front plane; F. Hovers before every click, natural pointer paths, state after each stage. Live: every step ok. The L profile (6 lines, 13 constraints) takes all 4 dimensions (10, 40, 50, 10), each created at its placement click with the box open, chained without pressing d again. Extrude 1 \u2192 Part 1; Sketch 2 with the two points; Hole feature named 'M5x0.80 \u21a7 12 mm' with Sketch points = 2 \u00d7 Vertex of Sketch 2, merge scope Part 1; Fillet 1 on Edge of Extrude 1; Chamfer 1 on Edge of Extrude 1 + Edge of Fillet 1; Mirror 1 of Part 1 about Front plane with merge scope Part 1 stays one part. Every feature ok.",
  "area": "psui",
  "start": "empty",
- "remembered": {"fillet": {"length:Millimeter": {"radius": "3 mm"}}, "chamfer": {"length:Millimeter": {"width": "1 mm"}}},
+ "remembered": {"fillet": {"length:Millimeter": {"radius": "3 mm"}}, "chamfer": {"length:Millimeter": {"width": "1 mm"}}, "hole": {"": {"unitsSystem": "METRIC", "styleV2": "SIMPLE", "isoHoleTableEx": ["Tapped", "Straight tap", "M5", "0.80 mm (Coarse)", "None"], "endStyleV2": "BLIND", "showTappedDepth": true}, "length:Millimeter": {"holeDiameterV3": "4.2 mm", "holeDepthV3": "12 mm", "tapDrillDiameterV3": "4.2 mm", "tappedDepthV3": "7 mm"}}},
  "steps": [
   {
    "do": "click",
