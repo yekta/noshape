@@ -306,8 +306,9 @@ const SNAP_RADIUS_PX: f64 = 7.5;
 /// A line started this near a held line square to it (px), or this near its midpoint, is Perpendicular to it (live
 /// behaviours "Reach brackets", 11-21: Perpendicular at 20.1 px from the line, Vertical at 24.2 px; at 28.8 px from
 /// the midpoint, Vertical at 31.2 px). Beside the segment, not past an end, the line's reach is 24.1 px (live
-/// te150-trim-middle: Perpendicular at 24.0 px).
-const PERPENDICULAR_LINE_REACH_PX: f64 = 22.5;
+/// te150-trim-middle: Perpendicular at 24.0 px); past an end it is shorter (live sketch-coincident-constraint: 19.2 px
+/// from the end, Perpendicular; ev1214-sketch-fillet-separate-lines s18: 21.1 px from it, 11 px off the line, Vertical).
+const PERPENDICULAR_LINE_REACH_PX: f64 = 20.2;
 const PERPENDICULAR_BESIDE_REACH_PX: f64 = 24.1;
 const PERPENDICULAR_MID_REACH_PX: f64 = 30.0;
 /// How far outside a circle's rim a line may pass to take TANGENT to it unwoken, on screen (live2
@@ -977,6 +978,8 @@ mod tests {
             // Live sketch-coincident-constraint: 12 px off the line but 25 px past its end.
             ("past-end 12/23.3", 140.0, -12.0, InferenceKind::Vertical),
             ("past-end 12/19.2", 135.0, -12.0, InferenceKind::Perpendicular),
+            // Live ev1214-sketch-fillet-separate-lines s18: 11 px off the line, 21.1 px past its end.
+            ("past-end 11/21.1", 138.0, -11.0, InferenceKind::Vertical),
             // Live te150-trim-middle: beside it, 24.0 px off.
             ("beside 24.0/55.5", 10.0, -24.0, InferenceKind::Perpendicular),
         ] {
