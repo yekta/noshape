@@ -4,18 +4,18 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (02:5x UTC 12-14) lists/gens in /root/live2-scratch/l24
-- Nothing running. Queued 57a4668c (fb/fc/c133), 63591c06 (fd/fe/ff/c134/c135), e9c95694 (fg/c136). skasm >200k: via lead.
-- Done 12-14 late: skasm PARALLEL middle-hover threshold 43.6 no / 45.5 px yes (ref length); end rest+move-off: none.
-  Dimension edit: the only dimension scales the WHOLE sketch about its bbox centre; Escape reverts, empty click commits.
-  Trim: hover+click removes a free-end segment to the crossing (+COINCIDENT); horizontal left part, no-hover click,
-  drag: nothing (OPEN: why). Hole lights/takes only sketch points; Fillet 221 px box = radius manipulator. Mirror/
-  pattern Part type lights whole parts; Axis field edges only. Assembly: whole-instance hover unless a face/row of that
-  instance is selected; mates light single entities. Sketch dialog (new sketch, block): 0 px on every hover twice (OPEN).
-- fg/c136: Trim trims only right/top parts of a cross (left/bottom never, 5 takes; OPEN); Offset places on the FAR side;
-  empty Sketch dialog: no hover (3 takes); Fastened: hover on the 2nd face PREVIEWS the mate; no hover under asm menu.
-- NEXT: other mate types (Slider/Planar/Cylindrical) hover + preview, mate connector tool hover, Trim on a T and on a
-  rectangle side; Offset with a pointer below; assembly drag hover.
+## NOW (03:5x UTC 12-14) lists/gens in /root/live2-scratch/l24
+- Nothing running. Queued 57a4668c, 63591c06, e9c95694, 370d97b4 (last: fh/fi/c137). All results sent (skasm, psui direct).
+- 12-14 facts: PARALLEL middle-hover threshold 43.6 no/45.5 px yes (ref length); end rest+move-off none. Only dimension
+  edit scales the whole sketch (bbox centre); Escape reverts, empty click commits. Trim (live hover list in out 'hover'):
+  trims a part only when live's hover registers on it; vertical-first cross: left/bottom parts hover [] even with 8-step
+  paths -> no trim; horizontal-first: left trims. Rectangle side trims. Offset: copy always 5 mm on the FAR side (y 0.09)
+  with single jumps and 10-step moves, hover [] (skasm told). Hole: only sketch points hover/pick. Fillet 221 px = radius
+  manipulator. Mirror/pattern Part type lights whole parts. Empty Sketch dialog: no hover (3 takes). Assembly: whole-
+  instance hover unless that instance has a selected face/row; all mates (Fastened/Revolute/Slider/Planar/Cylindrical)
+  hover alike and the 2nd-face hover previews the mate; no hover under the instance menu.
+- NEXT: ask skasm/psui for retakes; then Offset with the Offset distance typed / flip, Trim on arcs/circles, assembly
+  drag hover, mate edit (double-click a mate) hover; gens c38/genl2fi.py (path() helper for stepped hovers), c137/gen137.py.
 - LESSON: dimension label placed BELOW line 1 at (20,-3) never created the dimension; (15,12) above works.
 - Workflow: L2 gen = head of c38/genl2eu.py (to the first sc[) + seeds; L4 gen = exec first 51 lines of
   c100/gen100.py (+ H, HE, PART, B/BA, TOP, CS); menus {"do":"js","file":".../b60/js/menu2.js"} -> step['js']['items'];
