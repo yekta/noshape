@@ -5,11 +5,9 @@ Markers go to rt/run.log; wait on them with until-loops. Background chains die a
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
 ## NOW (16:1x UTC 12-14) lists/gens in /root/live2-scratch/l24 (c141 = c141-c143 gens/js/live*.json)
-- RUNNING 16:1x: lead (s)(t)(u) = c187/gen.py (ev1214-session-sketch-dimension-types + -feature-list-parts L2, -extrude-manipulators
-  L4; tl-start/tl-read.js = read-only rAF sampler). psui re-record list (17 seeds, acting js) = c188/gen.py from MAIN seeds + old
-  live outs (positions); queued after c187 (units l24-c188-l2/l4). Recorder 2026-12-14.2: step "quick" (no settle/state) + wheel
-  pre_ms/after_ms for timed plain steps. Then: compare each re-take with its Live text, put with PUT_OVERWRITE=1 (main seed was the
-  base), land, tell psui (c187 findings to the lead).
+- RUNNING 16:1x: lead (s)(t)(u) = c187/gen.py (L2 dimension-types + feature-list-parts, L4 extrude-manipulators); psui re-records
+  (17 seeds) = c188/gen.py from MAIN seeds + old live outs, queued after c187; recorder 12-14.2: step "quick" (no settle/state),
+  wheel pre_ms/after_ms. Then compare each with its Live text, put PUT_OVERWRITE=1, land, tell psui; c187 findings to the lead.
 - DONE 12-14 15:4x: lead (p)(q)(r) queued 8abd6fb0 (5 ev1214-session-* seeds, c182-c186; lead told; queue empty). DECISIONS
   42ca3ca1fe: EVERY action is a plain step (drag/key/wheel/click; long press = drag {rel_px:[0,0], moves:1, hold:true} ...
   release); js ONLY reads. psui may send a re-record list (old seeds with js actions). Lint: grep -l "mouse\.\|keyboard\." on js.
