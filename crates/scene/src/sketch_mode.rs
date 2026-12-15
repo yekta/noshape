@@ -3588,7 +3588,10 @@ impl SketchEditor {
         if self.tool.draws() {
             self.pressed_label = None;
         }
-        if (self.tool == Tool::Dimension && !self.picks.is_empty()) || (self.tool.draws() && !lit) || (self.tool == Tool::Mirror && self.mirror_axis.is_some() && !lit) {
+        // A dimension's placement passes over its picks' own glyphs, but not over the tiles Show constraints draws: a
+        // press on one is a tile press, no dimension, the picks dropped (live2 ev1214-probe-dim-cutoff-showcons-t1..t3:
+        // off, it places 10-44 px from the line; on, none at 10-29 px, over the line's tiles; DECISIONS d31007f52e).
+        if (self.tool == Tool::Dimension && !self.picks.is_empty() && !self.show_constraints) || (self.tool.draws() && !lit) || (self.tool == Tool::Mirror && self.mirror_axis.is_some() && !lit) {
             self.pressed_label = None;
             self.pressed_glyph = None;
             self.pressed_glyph_at = None;
@@ -3610,6 +3613,9 @@ impl SketchEditor {
             // transform-glyph-press-1201 b2; with nothing selected the tile moves as with no tool, tg72-b).
             if self.tool == Tool::Transform && !self.selection.is_empty() {
                 return EditOutcome::none();
+            }
+            if self.tool == Tool::Dimension {
+                self.picks.clear();
             }
             // A used curve's own use glyph (on its middle) selects the curve (live sketch-used-click-line: SKETCH_ENTITY).
             if use_glyph_entity(cid) == Some(entity) && self.tool == Tool::Select {
@@ -9783,6 +9789,11 @@ impl SketchEditor {
         let (o, h) = image_box(a, c, *aspect);
         let w = h * aspect;
         (h > 0.0).then(|| [o, o + DVec2::X * w, o + DVec2::new(w, h), o + DVec2::Y * h])
+    }
+
+    /// The Dimension tool has its entities picked: the next press places the dimension.
+    pub fn placing_dimension(&self) -> bool {
+        self.tool == Tool::Dimension && !self.picks.is_empty()
     }
 
     /// Entities the active tool has picked so far (e.g. the Dimension
@@ -22025,6 +22036,22 @@ mod tests {
         click(&mut ed, &mut d, v(0.015, -0.008));
         let e = ed.dim_edit.as_ref().expect("placement opens the value box");
         assert_eq!(e.text, "30.25692 mm");
+    }
+
+    /// Live2 ev1214-probe-dim-cutoff-showcons-t1..t3 (DECISIONS d31007f52e): with Show constraints on, a placement press
+    /// on the picked line's tile is a tile press: no dimension, the pick dropped. Off, the same press places it.
+    #[test]
+    fn a_dimension_placed_over_a_tile_with_show_constraints_on_hits_the_tile() {
+        for on in [false, true] {
+            let (mut ed, mut d) = editor(Tool::Dimension);
+            ed.show_constraints = on;
+            let l = d.sketch.add_line(v(0.0, 0.0), v(0.03, 0.0));
+            let h = d.sketch.add_constraint(ConstraintKind::Horizontal { a: l, b: None }).unwrap();
+            click(&mut ed, &mut d, v(0.015, 0.0));
+            ed.pressed_glyph = Some((h, l, false));
+            click(&mut ed, &mut d, v(0.015, -0.003));
+            assert_eq!((ed.dim_edit.is_some(), d.sketch.constraints().count(), ed.picks.is_empty()), (!on, if on { 1 } else { 2 }, true), "show constraints {on}");
+        }
     }
 
     #[test]

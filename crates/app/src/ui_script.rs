@@ -1078,7 +1078,10 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                         let walk = |step: f32| (f32::from(at.x) - f32::from(from.x)).hypot(f32::from(at.y) - f32::from(from.y)) / step;
                         let moves = if target.get("menu").is_some() && live_jump() { 1 } else { path_step_px().map_or(3, |s| (walk(s).ceil() as usize).max(3)) };
                         for k in 1..=moves {
-                            let p = from + (at - from) * (k as f32 / moves as f32);
+                            // The moves on the way at whole pixels, as Chrome truncates the runner's fractional ones (as
+                            // `drag_move`): ev1213-sketch-hover-first-line-start-then-end-above-it s24 passes line 2's
+                            // middle 7.25 px off at the fraction, 7.5 at the pixel, and live doesn't wake it.
+                            let p = if k < moves { drag_move(from, at, k, moves) } else { at };
                             let mv = PlatformInput::MouseMove(MouseMoveEvent { position: p, pressed_button: None, modifiers: Modifiers::default() });
                             let _ = cx.update(|window, cx| {
                                 if k == moves && what == "hover" {

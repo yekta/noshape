@@ -171,6 +171,10 @@ pub(crate) struct Analysis {
     pub dof: usize,
     pub states: IndexMap<EntityId, ConstraintState>,
     pub redundant: Vec<ConstraintId>,
+    /// The solve's over-defining constraints when it was analysed (a redundant driving dimension's set): a later solve
+    /// that reuses this analysis reports them too (live2 ev1214-session-sketch-over-constrained s84: a drag of an
+    /// over-defined sketch keeps "Sketch could not be solved.").
+    pub over: Vec<ConstraintId>,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -1188,10 +1192,11 @@ fn run_weighted(sk: &mut Sketch, opts: &SolveOptions, drag: &[DragTarget], allow
             drag_solved: drag_ok,
         };
         if analyse {
-            let a = match analysis {
+            let mut a = match analysis {
                 Some(a) if conflicting.is_empty() => a,
                 _ => analyze(sk, &mut sys, &out, &conflicting),
             };
+            a.over = report.conflicting().to_vec();
             sk.cache.analysis = Some((sk.cache.revision, a.clone()));
             report.dof = Some(a.dof);
             report.entity_states = a.states;
@@ -1201,6 +1206,9 @@ fn run_weighted(sk: &mut Sketch, opts: &SolveOptions, drag: &[DragTarget], allow
                 report.dof = Some(a.dof);
                 report.entity_states = a.states.clone();
                 report.redundant = a.redundant.clone();
+                if !is_drag && report.is_solved() && !a.over.is_empty() {
+                    report.status = SolveStatus::Overconstrained { conflicting: a.over.clone() };
+                }
             }
         return report;
     }
@@ -1402,7 +1410,7 @@ fn analyze(sk: &Sketch, sys: &mut System, out: &Outcome, conflicting: &[Constrai
         };
         states.insert(e.id, st);
     }
-    Analysis { dof, states, redundant: dedup_sorted(redundant) }
+    Analysis { dof, states, redundant: dedup_sorted(redundant), over: Vec::new() }
 }
 
 /// Per component: (curve, a query of a motion that moves it).
@@ -1938,6 +1946,9 @@ impl Sketch {
             rep.dof = Some(a.dof);
             rep.entity_states = a.states.clone();
             rep.redundant = a.redundant.clone();
+            if rep.is_solved() && !a.over.is_empty() {
+                rep.status = SolveStatus::Overconstrained { conflicting: a.over.clone() };
+            }
             self.cache.analysis = Some((self.cache.revision, a));
         }
         // Live (qa4 round 5 v3 s6, CON-HV-COLLAPSE): constraints that

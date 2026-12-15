@@ -274,6 +274,8 @@ fn excluded(sk: &Sketch, ctx: &InferenceContext, id: EntityId) -> bool {
 /// [`InferenceContext::snap_radius`]. On screen a point is live's square instead (see [`infer`]).
 pub const POINT_REACH: f64 = 8.5 / 7.5;
 pub const MIDPOINT_REACH: f64 = 6.0 / 7.5;
+/// On screen, a midpoint's square next to a point's: 7.2 px of 7.5 (as a drawing tool's point pick, live 587 / 590).
+const MIDPOINT_SQUARE: f64 = 7.2 / 7.5;
 /// On screen the Origin takes a point within 5 px, not 6 (live te152-origin: a Line start 5 px right of it lands on it,
 /// 6 px off takes Vertical or Horizontal with it), in the default view and normal to the sketch alike.
 pub const ORIGIN_SCREEN_REACH: f64 = 5.5 / 7.5;
@@ -356,6 +358,12 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
         Some(m) => m.box_len(v) < r && left_ok(v),
         None => v.length() <= headless,
     };
+    // A curve's middle reaches a little less on screen (live2 ev1213-sketch-hover-first-line-start-then-end-above-it
+    // s24: a walk passing line 2's middle 7.5 px off doesn't wake it; sk28-trim-drag-through-undo s23: 5.9 px off does).
+    let in_mid = |v: DVec2| match ctx.screen {
+        Some(m) => m.box_len(v) < r * MIDPOINT_SQUARE && left_ok(v),
+        None => v.length() <= r_mid,
+    };
     let mut out: Vec<Inference> = Vec::new();
     let push = |out: &mut Vec<Inference>, kind, position: DVec2, entity, reference, constraints: Vec<AutoConstraint>, priority| {
         out.push(Inference { kind, position, entity, reference, constraints, distance: seen(position - cursor), priority });
@@ -404,13 +412,13 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                 match &c {
                     Curve2::Line { a, b } => {
                         let m = (*a + *b) * 0.5;
-                        if in_point(m - cursor, r_mid) {
+                        if in_mid(m - cursor) {
                             push(&mut out, InferenceKind::Midpoint, m, Some(e.id), None, vec![AutoConstraint::MidpointOf(e.id)], 1);
                         }
                     }
                     Curve2::Arc { start_angle, end_angle, .. } => {
                         let m = c.point(0.5 * (start_angle + end_angle));
-                        if in_point(m - cursor, r_mid) {
+                        if in_mid(m - cursor) {
                             push(&mut out, InferenceKind::Midpoint, m, Some(e.id), None, vec![AutoConstraint::MidpointOf(e.id)], 1);
                         }
                     }
@@ -1176,6 +1184,17 @@ mod tests {
         let got = |x: f64| infer(&sk, v(x, 0.0), &ctx).first().map(|i| i.constraints.clone());
         assert_eq!(got(5.0), Some(vec![AutoConstraint::CoincidentPoint(ORIGIN)]));
         assert_eq!(got(6.0), Some(vec![AutoConstraint::HorizontalWith(ORIGIN)]));
+    }
+
+    /// Live2 ev1213-sketch-hover-first-line-start-then-end-above-it s24 (a walk 7.5 px left of line 2's middle: none) and
+    /// sk28-trim-drag-through-undo s23 (5.9 px below it: woken): a line's middle reaches 7.2 px on screen.
+    #[test]
+    fn a_lines_middle_reaches_7p2_px_on_screen() {
+        let mut sk = Sketch::new();
+        let l = sk.add_line(v(-100.0, 50.0), v(100.0, 50.0));
+        let ctx = InferenceContext { tool: SketchTool::Line, snap_radius: 7.5, origin: false, screen: Some(crate::geom::ScreenMetric(glam::DMat2::IDENTITY)), ..Default::default() };
+        let mid = |x: f64, y: f64| infer(&sk, v(x, y), &ctx).iter().any(|i| i.kind == InferenceKind::Midpoint && i.entity == Some(l));
+        assert_eq!((mid(-7.5, 54.0), mid(0.0, 44.1), mid(-7.0, 50.0)), (false, true, true));
     }
 
     #[test]

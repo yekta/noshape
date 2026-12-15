@@ -6687,7 +6687,10 @@ impl PartStudioView {
                     .on_mouse_down(MouseButton::Left, cx.listener(move |this, ev: &MouseDownEvent, _, _| {
                         // Drag to move the glyph, click to select its constraint (unless its margin gave the entity under it the hover).
                         let on_label = this.ui_ref().is_some_and(|u| u.label_hover.is_some());
-                        let lit = (this.ui.glyph_tile == Some(cid) && !on_label) || this.sketch.as_ref().is_some_and(|ed| ed.hover_constraint == Some(cid));
+                        // A dimension being placed takes only the tile itself, not its margin (live2
+                        // ev1214-probe-dim-cutoff-showcons-t1: Show constraints on, placed 35 px off the line, 5 px under its tile).
+                        let placing = this.sketch.as_ref().is_some_and(|ed| ed.placing_dimension());
+                        let lit = (this.ui.glyph_tile == Some(cid) && !on_label) || (!placing && this.sketch.as_ref().is_some_and(|ed| ed.hover_constraint == Some(cid)));
                         if this.ui.glyph_yielded == Some(cid) || !lit {
                             return;
                         }

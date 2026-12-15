@@ -1,6 +1,14 @@
 {
  "name": "ev1214-sketch-dimension-placement-distance-r1",
- "about": "Sketch on Top, n: four lines (10,y)-(40,y) at y 60 / 30 / 0 / -30 (separate chains). For each: d, hover then click the line at (25,y), hover the placement point (cursor, hover read), click it at 4 / 8 / 12 / 16 mm below the line respectively, state after (selection, dimensions, value box, cursor); Escape twice. Live (6 of 6 takes identical): with Dimension on and a horizontal line picked (selection 1, hover = the line at the pick), hovering the placement point 4 / 8 / 12 / 16 mm below it (15 / 29 / 44 / 58 px at this zoom, 3.6 px/mm) shows no hover (the line does not highlight) and the cursor stays the crosshair. Clicking at 4 mm or 8 mm creates no dimension and clears the selection (1 \u2192 0), focus stays on the page body. Clicking at 12 mm or 16 mm creates the dimension at once (selection 0, the value box INPUT focused). The cutoff lies between 29 and 44 px; a near click is consumed as a pick on nothing, not a placement. Escape \u00d72 keeps a placed dimension.",
+ "config_files": {
+  "sketch-options.json": {
+   "show_constraints": true,
+   "show_expressions": false,
+   "show_errors": true,
+   "auto_normal_view": false
+  }
+ },
+ "about": "Recorded with Show constraints on (config_files; DECISIONS d31007f52e): the 15 / 29 px placements hit the line's constraint tiles. Sketch on Top, n: four lines (10,y)-(40,y) at y 60 / 30 / 0 / -30 (separate chains). For each: d, hover then click the line at (25,y), hover the placement point (cursor, hover read), click it at 4 / 8 / 12 / 16 mm below the line respectively, state after (selection, dimensions, value box, cursor); Escape twice. Live (6 of 6 takes identical): with Dimension on and a horizontal line picked (selection 1, hover = the line at the pick), hovering the placement point 4 / 8 / 12 / 16 mm below it (15 / 29 / 44 / 58 px at this zoom, 3.6 px/mm) shows no hover (the line does not highlight) and the cursor stays the crosshair. Clicking at 4 mm or 8 mm creates no dimension and clears the selection (1 \u2192 0), focus stays on the page body. Clicking at 12 mm or 16 mm creates the dimension at once (selection 0, the value box INPUT focused). The cutoff lies between 29 and 44 px; a near click is consumed as a pick on nothing, not a placement. Escape \u00d72 keeps a placed dimension.",
  "area": "psui",
  "start": "empty",
  "steps": [

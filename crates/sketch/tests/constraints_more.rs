@@ -457,6 +457,22 @@ fn conflicts_and_fixed_fixed() {
     assert!((sk.constraint(dia).unwrap().value().unwrap() - 2.0).abs() < 1e-12);
 }
 
+/// Live2 ev1214-session-sketch-over-constrained s84: a drag of an over-defined sketch (a dimension the rest already
+/// fixes) keeps it over-defined: the regeneration after the drag, which reuses the drag-kept analysis, still reports
+/// the redundant dimension ("Sketch could not be solved." stays).
+#[test]
+fn a_drag_keeps_a_redundant_dimension_over_defining() {
+    let mut sk = Sketch::new();
+    let circ = sk.add_circle(v(0.0, 0.0), 1.0);
+    sk.add_constraint(ConstraintKind::Radius { curve: circ, value: 1.0 }).unwrap();
+    let dia = sk.add_constraint(ConstraintKind::Diameter { curve: circ, value: 2.0 }).unwrap();
+    assert_eq!(sk.solve().conflicting(), &[dia]);
+    sk.drag(&[(DragHandle::Entity { id: circ, grab: v(1.0, 0.0) }, v(3.0, 0.0))]);
+    assert!(sk.analysis_current());
+    let r = sk.solve_with(&SolveOptions { analyze: false, constructive: true, ..Default::default() });
+    assert_eq!(r.conflicting(), &[dia], "{r:?}");
+}
+
 #[test]
 fn circle_drag_changes_radius_and_drag_respects_dims() {
     let mut sk = Sketch::new();
