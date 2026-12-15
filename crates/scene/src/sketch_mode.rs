@@ -2261,8 +2261,12 @@ impl SketchEditor {
             return true;
         }
         if !self.clicks.is_empty() || !self.picks.is_empty() || self.chain_end.is_some() || self.mirror_axis.is_some() || self.tangent_mode {
+            // A fillet's picked curve goes with the points clicked after it (live ev1214-sketch-fillet-glyph-tile-r1 s27).
+            if matches!(self.tool, Tool::Fillet | Tool::Chamfer) {
+                self.selection.clear();
+            }
             // Live 2270: a constraint tool's picks (Midpoint started on two points) go with it.
-            if matches!(self.tool, Tool::Constraint(_) | Tool::Fillet | Tool::Chamfer) {
+            if matches!(self.tool, Tool::Constraint(_)) {
                 let picks: Vec<EntityId> = self.picks.iter().map(|x| x.0).collect();
                 self.selection.retain(|e| !picks.contains(e));
             }
@@ -18819,6 +18823,9 @@ mod tests {
         ed.tool_down(&mut d, at, Some(corner), false, false);
         ed.tool_up(&mut d, at);
         assert_eq!((ed.selection.clone(), ed.fillet_preview(&d.sketch).is_none()), (vec![top, corner], true));
+        // s27: Escape ends the tool and both go (the point too).
+        assert!(ed.cancel());
+        assert_eq!((ed.tool, ed.selection.is_empty()), (Tool::Select, true));
     }
 
     /// The arc's middle at `r` for the corner `pid` (where the arrow drags it).
