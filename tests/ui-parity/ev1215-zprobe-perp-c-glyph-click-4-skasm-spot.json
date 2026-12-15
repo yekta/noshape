@@ -1,0 +1,428 @@
+{
+ "area": "sketch",
+ "source": "live2 12-15 (skasm 12-12 13:23)",
+ "start": "empty",
+ "name": "ev1215-zprobe-perp-c-glyph-click-4-skasm-spot",
+ "about": "skasm 12-12 13:23 zprobe-perp-c: perp-c's start (empty, Top, iso, Show constraints on, lines (5,15)-(45,15) and (20,10)-(20,35)), l, hover (1240,560); line 2's glyph tile is page (1192..1211, 510..529) and lights (with line 2) with the pointer within ~5 px of it (ev1215-zprobe-perp-c-glyph-scan). (4) the replay's spot: from the tile centre in 15 steps to (1211,535) (6 px under the tile), click; then sel.js + shot, a second click at (1250,620) and skall.js (did the first click start a line?), Escape Escape, skall.js. Live: from the tile centre in 15 steps to (1211,535), 6 px under the tile: the glyph is unlit before the click; the click starts line 3 at (35.03,10.37) and the second click at (1250,620) ends it at (67.74,-24.80) (3 lines). So 535 is outside live's ~5 px reach.",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Show constraints",
+    "set": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     5,
+     15
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     45,
+     15
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "l1"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     20,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     20,
+     35
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "l2"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1240,
+     560
+    ]
+   },
+   "ms": 300
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1202,
+     520
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "shot",
+   "name": "on-tile"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1203,
+     521
+    ]
+   },
+   "ms": 60
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1203,
+     522
+    ]
+   },
+   "ms": 60
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1204,
+     523
+    ]
+   },
+   "ms": 60
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1204,
+     524
+    ]
+   },
+   "ms": 60
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1205,
+     525
+    ]
+   },
+   "ms": 60
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1206,
+     526
+    ]
+   },
+   "ms": 60
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1206,
+     527
+    ]
+   },
+   "ms": 60
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1207,
+     528
+    ]
+   },
+   "ms": 60
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1207,
+     529
+    ]
+   },
+   "ms": 60
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1208,
+     530
+    ]
+   },
+   "ms": 60
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1209,
+     531
+    ]
+   },
+   "ms": 60
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1209,
+     532
+    ]
+   },
+   "ms": 60
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1210,
+     533
+    ]
+   },
+   "ms": 60
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1210,
+     534
+    ]
+   },
+   "ms": 60
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1211,
+     535
+    ]
+   },
+   "ms": 60
+  },
+  {
+   "do": "shot",
+   "name": "before-click"
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1211,
+     535
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c213/js/sel.js"
+  },
+  {
+   "do": "shot",
+   "name": "clicked"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1250,
+     620
+    ]
+   },
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "moved"
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1250,
+     620
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "shot",
+   "name": "second"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  }
+ ]
+}
