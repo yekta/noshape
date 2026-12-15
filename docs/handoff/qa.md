@@ -7,43 +7,41 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-15 10:2x UTC)
+## RESUME HERE (12-15 13:4x UTC)
 FIRST: re-arm the waiter: `bash /root/qa-scratch/bin/wait4.sh` (background, timeout 7200000); re-arm on every fire. Output line N maps to
-unit N-4 of its `for u in` list (line 2 = Mac alerts+fails, 3 = cut-auto compat lines, 4 = "qa cut" alerts, last = GREEN); decode:
-L=$(grep -o 'for u in [^;]*' wait4.sh | head -1 | sed 's/for u in //'); echo "$L" | tr ' ' '\n' | grep -n . | tail. Notes: /root/qa-scratch/
-scores-1212.txt (tail = state). Per-step diffs: `QA_STEPS=1 python3 /root/qa-scratch/uipcmp/run.py --compare-only --out <suite>/out <scen>`.
-- Speed rulings (DECISIONS): 511a4fd09f (a slowdown >= 20 % and >= 0.1 s vs the LAST release, alternating median of 5, holds the cut),
-  a9bf7cccce + dc32afc83f (vs v0.4.89: per FEATURE Ok in both, feature_list median of 5, >= 20 % and >= 0.1 s = P0 with owner + bisected
-  commit, not cut-blocking; newly Ok features vs live only where a live time exists). Implemented: speedtab.py CONFIRM rows -> cut-verdict.sh
-  ab5 vs v$LR (blocking) + EXIT-trap crab(): bin/featcmp.py per CONFIRM doc vs v$CR (0.4.89), one non-blocking "qa cut speed vs v0.4.89:
-  FEATURES SLOWER ..." alert (backups cut-verdict.sh.bak-1215, -1215b, -1215c). First live use of crab(): the 16:50 verdict: check it.
-- 17:00 cut (lead): carries bool's shell4c if landed by 16:30, else the revert 4fb2f73b5a again (main still has bop-pairs Shell 4 Error).
-- P0 filed: SPEED-SHELL-STACK-SUPPRESS (bool, 8227d31c2e): suppress-segv Shell 2 (106bf80d06 + ea9cc87a73), suppress-stall Shell 7
-  (106bf80d06). bool + lead told. P2 SPEED-DELETE-CRASH-SHELL2 (bool, 3f82bf6ab8; newly Ok, cli-* docs have no live record).
-- qa-bis-f4b (bin/bis-f4b.sh -> compat/bis-f4b.txt, BIS-DONE): cli-fillet-segv Fillet 4 time-to-FAIL 1.83 -> 3.48 s (Error in both, so P1
-  per lead, not P0). Not b2058f0844/7202353f27 (qa-bis-f4 flat). In 06ef6465e5..8064006bc7 (suspect c2fa9d2431 fuzzy retry). NEXT: file P1
-  "SPEED-FILLET4-TIME-TO-FAIL" for the named commit's owner, note "live: doc not in live"; tell owner + lead.
-- qa-bis-ch4 (bin/bisfeat.sh ch4 0.4.97 0.4.98 qa-bisect -> compat/bisfeat-ch4.txt): cli-delete-crash Chamfer 4 731 -> 1032 ms (1.41x vs
-  0.4.89), stepped v0.4.97 911 -> v0.4.98 1204. Slow at 776388b3f0 (index 16 of 35). NEXT: on FIRST SLOW, check for a two-step rise (the
-  midpoint rule mislabels them: sh2 did; bin/check1.sh builds extra shas), file P0 for its owner, tell owner + lead.
-- bisfeat/check1/relwalk/featcmp tools: bin/relwalk.py <doc> '<feature>' <runs> tag=cli...; bin/featcmp.py <doc> tA cliA tB cliB [5].
-  Worktree qa-bisect2 (+ vibex9 ~/agents/qa-bisect2, 11 GB) is idle: remove both by exact name when the bisects end.
-- v0.4.100 (published ~06:20): Mac GO (Gatekeeper notarized, bundle 0.4.100, open OK, MACDIFF 0/190). qa-rel0100 (bin/rel0100.sh ->
-  compat/rel-0.4.100-install.log, RELSMOKE-DONE): so far OKERR 0 vs 0.4.99 (194), self-check vs ee965eb1 0/49, USERDOCS ALL-SAME; then
-  BUILD-AB + install/in-app update 3 OSes. Send the lead GO/NO-GO when it ends.
-- 7 slow ticket docs per feature (compat/feat6.txt): P0 features only the 3 above; Fillet 4 Error in both; fillet2-segv, crash957, 72L none.
-- Per-edit timing vs live (tm0499): ours faster on all 45; 4 under 2x noted in SCORE (bd3f11d2d0). Speed P0 = ours slower than live by >=
-  100 ms and >= 2x (lead); tm-cmp.py flag fixed.
-- skasm FYI (lead 10:2x): since e0f0ac6e01 (12-11) replays of seeds recorded before 12-11 19:2x stopped at step 1 (fields[0].state
-  live ok/ours error), masking scores. skasm's run.py fix (EMPTY_QUERY_ERROR_SINCE) lands alone: once on main (git log -S
-  EMPTY_QUERY_ERROR_SINCE origin/main), rescore the interaction suites (bin/qa-suites.sh, the ui-parity part; slot tickets <= 90 min).
-- Stray: one untracked wait4.sh started 07:52 ended by itself (<= 115 min).
-- psui reruns: qa-v-psuiaa (bin/v-psuiaa.sh 212e4e69f8: psuifix3 seven + LP -25 + extrude tab, add appearance, folder delete -> uipv-psuiaa)
-  and qa-v-psuiab (bin/v-psuiab.sh 24fdc369d6: 7 ev1214 seeds -> uipv-psuiab); both wait for their sha in /root/green/SHA. Score, close rows,
-  tell psui.
-- live2 d5a5e45f: 86 seeds got remembered blocks, 25 sketch seeds show_constraints true: score moves expected (l24/c216/aud2.json).
-- qa-v-l2ee: rescore of live2 (ee) re-recorded 11-03 seeds; the 5 oblique-Dimension seeds count only from live2 15fab1b9 live_defects marks
-  (DECISIONS 1461f45de5). PENDING: psui (b40595fdaf), live2 (58be68fc8e); psui 73e7693a27 partly fixed (rows have sub-lines 7e04dfd125).
+unit N-4 of its `for u in` list (line 2 = Mac alerts+fails, 3 = cut-auto compat lines, 4 = "qa cut" alerts; after the units: loop.log,
+uipdepq, NETSTORE count, then GREEN); decode: L=$(grep -o 'for u in [^;]*' wait4.sh | head -1 | sed 's/for u in //'); echo "$L" | tr ' '
+'\n' | grep -n . | tail. Notes: /root/qa-scratch/scores-1212.txt (tail = state).
+- 16:50 VERDICT (17:00 cut; timer qa-cut-1650 runs bin/cut-verdict.sh by itself). Cut rule (lead): carries bool's shell4c if landed by
+  16:30, else the revert 4fb2f73b5a again (bop-pairs-gpf-5267 Shell 4 Ok->Error still on main). Check compat/cut-<date>-1650*.txt and
+  /tmp/lead/qa-alerts: (a) ab5 lines vs v0.4.100 (LAST release; >= 20 % and >= 0.1 s, alternating median of 5 = holds the cut, ruling
+  511a4fd09f); (b) crab()'s first live run: one "HH:MM qa cut speed vs v0.4.89 (gsh): ..." alert with FEATURES SLOWER / NEWLY OK lines
+  (bin/featcmp.py per CONFIRM doc; non-blocking, rulings a9bf7cccce + dc32afc83f). If crab wrote nothing, run featcmp by hand on vibex9.
+  Already filed (don't refile): Shell 2/Shell 7 (SPEED-SHELL-STACK-SUPPRESS), Chamfer 4 (SPEED-CHAMFER4-RETRY), Fillet 4 time-to-fail.
+  Accepted (ruling da69d11dd5): cli-suppress-segv Shell 2 Ok->Error under ea9cc87a73's sliver rule (compat/accepted.txt +
+  okerr-accepted.txt; the okerr entry assumes 'Could not shell part with selections.': fix it if the text differs). On 9cee5626 it read
+  Warning '1 missing selection' (triaged EXPECTED 13:38 with 13 other missing-selection rows): recheck on the next main green.
+  Send the lead GO/NO-GO (<= 5 lines) with the evidence.
+- Bisects ALL DONE, filed, owners + lead told: P1 SPEED-FILLET4-TIME-TO-FAIL (bool, c2fa9d2431, f36acae174); P0 SPEED-CHAMFER4-RETRY (core,
+  74de5e5d90; ad3c15314f took most back; b59f27173a + 4f22a3e88a); P0 SPEED-SHELL-STACK-SUPPRESS (bool, 8227d31c2e + ruling note b59707e1be).
+- Lead 12:3x: bisect builds + timings on ymini (NOSHAPE_RB_HOST=ymini, its 6-job slot), vibex9 (load ~48) only for Linux-only work (uipv,
+  replays, cut A/Bs). Tool: bin/bismac.sh <tag> <doc in walk/> '<feature>' <sha>... (worktree qa-bisect2, ymini ~/noshape-host/agents/
+  qa-bisect2/{cli,walk}; relwalk median 5 inside the slot) -> compat/bismac-<tag>.txt, BISMAC-DONE. Copy the doc to walk/ first. ~12 min
+  first build, ~4 min after. vibex9 ~/agents/qa-bisect2 removed; keep the local worktree + ymini copy. Linux: bin/bisfeat.sh, bin/check1.sh.
+- v0.4.100 smoke DONE: GO sent 10:5x (Mac GO; OKERR 0/194 vs 0.4.99; self-check 0/49; speed 0/63 slower; update 0.4.99->0.4.100 OK on 3 OSes).
+- Interaction rescore (skasm 296ec557a6 on main): unit qa-uip-emptyq (bin/uip-emptyq.sh) reruns the 4449 scenarios with pre-12-11-19:20
+  recordings and an empty selection field (suites/emptyq-list.txt), green 296ec557a, 30 parts x 150 on vibex9 via qaslot, no part started
+  15:50-17:30; then one compare -> suites/1215-1233-296ec557-emptyq/{run.log,uip/score.log,summary.txt} "EMPTYQ-DONE ... m of 4449 match".
+  Report the count to the lead; route big failure clusters to owners. ~24 h.
+- Verify fix: bin/uip-verify-e.sh now unpacks into ~/agents/qa-keep/uipv(2) (vibex9 ~/tmp was pruned under an 8h52 slot wait: psuiaa failed
+  11:57, kept as suites/uipv-psuiaa.fail1157). qa-v-psuiaa restarted (212e4e69f8, 11 scen): score, tell psui.
+- Scored today: uipv-psuiab 2/7 (psui told: ue470 Hole seed still Drilled vs Tapped M5 s121; enclosure s103; phone-stand s15; variables
+  s154 = psui-ac). uipv-l2ee 6/10 -> P2 EV1214-SKETCH-DRIFT-L2EE (skasm, 9588c68278). skasm 13:4x: dim-line-midpoint = live defect
+  (1461f45de5, live_defects from s8), below-profile-hover + fillet-glyph-tile-r1 fixed in 4223f8f7 (queued): unit qa-v-skasm4223
+  (bin/v-skasm4223.sh -> uipv-skasm4223) scores the 3 once on green; close those sub-lines; session-sketch-2 s97 waits on live2 (live's
+  click took a point at (40.09,-25.48), not the spline).
+- Compat 7f25c80e/fdce033a/9cee5626 alerts: all known (fillet wording 7525043671, workshop-pipe relaxed = core row, bop-pairs Shell 4,
+  suppress-stall Mirror 10, missing-selection rows triaged 13:38). NETSTORE 7/7.
 - v0.4.99 HELD (lead 18:2x): cut from 81a50ec9 (release/v0.4.99 98f04f21a0); my 16:12 GO used only the 6 listed docs, the full compat
   (compat/cut-1214-1815.txt) then found bop-pairs-gpf-5267 Shell 4 Ok->Error vs v0.4.98 (P1 CUT1214-SHELL4-BOP-GPF, bool; suspects e4518bae96,
   99297415dd). Lead cancelled release run 49349761542. Unit qa-relfix0499 (bin/relfix0499.sh -> compat/relfix0499.txt, ends RELFIX-DONE) waits
