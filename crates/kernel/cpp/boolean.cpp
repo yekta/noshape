@@ -4405,6 +4405,9 @@ NOSHAPE_THREAD_SCOPE(t_precise_cylinder_merge);
 // changed it.
 thread_local bool t_unify_input_valid = false;
 NOSHAPE_THREAD_SCOPE(t_unify_input_valid);
+// op_unify's record of the faces and edges own_closed_surface_edges made (copies, the shape's own as they were) on
+// this thread, which its check of the faces the unify changed passes over; none on a pool's worker (its faces checked).
+thread_local ShapeIMap* t_unify_copies = nullptr;
 
 // Faces on one cylinder whose frames differ (seams apart, either hand: a hole through a boss in a mirrored plate,
 // the plate's two half walls and the boss's), or any such faces with `any_frame` (after USD: those it left apart),
@@ -15086,6 +15089,12 @@ TopoDS_Shape own_closed_surface_edges(const TopoDS_Shape& s, HHist& h)
   }
   const TopoDS_Shape r = rs->Apply(s);
   h                    = rs->History();
+  if (t_unify_copies != nullptr)
+  {
+    TopExp::MapShapes(r, TopAbs_FACE, *t_unify_copies);
+    for (int i = 1; i <= edges.Extent(); ++i)
+      t_unify_copies->Add(rs->Value(edges(i).Oriented(TopAbs_FORWARD)));
+  }
   return r;
 }
 } // namespace
@@ -15606,13 +15615,22 @@ OpOut op_unify(const OcShape& s)
   HHist        hist;
   bool         clean = false;
   TopoDS_Shape res;
+  ShapeIMap    copies;
   try
   {
     struct InputValid
     {
-      explicit InputValid(bool v) { t_unify_input_valid = v; }
-      ~InputValid() { t_unify_input_valid = false; }
-    } const input_valid(s.myCheckedValid);
+      explicit InputValid(bool v, ShapeIMap* c)
+      {
+        t_unify_input_valid = v;
+        t_unify_copies      = c;
+      }
+      ~InputValid()
+      {
+        t_unify_input_valid = false;
+        t_unify_copies      = nullptr;
+      }
+    } const input_valid(s.myCheckedValid, &copies);
     res = unify_keeping_inputs(s.shape, hist, sc, &clean, s.myInputVertices.get());
   }
   catch (const Standard_Failure& f)
@@ -15627,19 +15645,21 @@ OpOut op_unify(const OcShape& s)
   }
   // A face the unify made or re-bounded (new, or with an edge new to the shape) that isn't valid on its own: nothing
   // merged, the shape as it came (c2-lora-enclosure-ribs' Battery Remove: a plane of 28 edges invalid, the cut valid).
-  // An invalid shape merges as USD does (an_invalid_fuse_result_unifies_as_usd).
+  // An invalid shape merges as USD does (an_invalid_fuse_result_unifies_as_usd). (Faces and edges only copied by
+  // own_closed_surface_edges are the shape's own: checked, they were 295 ms of hat15's Mac mini union, 0.4.97's 0.)
   if (!res.IsSame(s.shape))
   {
     const KernelTimer check("unify.check");
     ShapeIMap         had_f, had_e;
     TopExp::MapShapes(s.shape, TopAbs_FACE, had_f);
     TopExp::MapShapes(s.shape, TopAbs_EDGE, had_e);
+    const auto had = [&](const ShapeIMap& m, const TopoDS_Shape& x) { return m.Contains(x) || copies.Contains(x); };
     std::vector<TopoDS_Shape> changed;
     for (TopExp_Explorer x(res, TopAbs_FACE); x.More(); x.Next())
     {
-      bool is = !had_f.Contains(x.Current());
+      bool is = !had(had_f, x.Current());
       for (TopExp_Explorer e(x.Current(), TopAbs_EDGE); e.More() && !is; e.Next())
-        is = !had_e.Contains(e.Current());
+        is = !had(had_e, e.Current());
       if (is)
         changed.push_back(x.Current());
     }
