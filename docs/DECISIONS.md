@@ -401,3 +401,6 @@ vibe2's gate lock is queued for many hours. Only kernel/C++/brep changes need bo
 
 ## 2026-12-15 11:0x UTC: SHELL-STACK-SUPPRESS keeps the Ok and gets faster
 cli-suppress-segv's Shell 2 is Ok only through the restored piece fix; failing it when it removes almost nothing (live's likely answer, with no live record) would trade a working result for speed. We don't copy live's failures: keep the Ok and make the 16-tool slab fuse and the sliver check faster. This is a P0 against the v0.4.89 baseline, so it doesn't block a cut by itself (a9bf7cccce); it lands when it's ready, through the gate after hat2+fillet1b.
+
+## 2026-12-15 11:2x UTC: F29 topology parked; F29 speed next (amends a1fea508b1)
+Every Boolean route to live's 39-face corner failed or ran 16-28 s, and building the corner's faces directly is multi-day work for one feature of one document. Park the topology as P2 (F29-CORNER-FACES, WIP on core-f29-s2). core's next item is the speed P0 (9eb5e47488): Fillet 29 839 ms after the V-corner skip, against live's 57.5 ms. Then the next SCORE cause by document count.
