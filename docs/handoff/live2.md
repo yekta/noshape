@@ -4,23 +4,19 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (03:19 UTC 12-15) lists/gens in /root/live2-scratch/l24 (c141 = c141-c143 gens/js/live*.json)
-- NOW 12-15 03:19, lead queue (ss)(tt)(uu)(vv). (pp)(rr) DONE (no drift in c217; psui export-rule zip answered in REQUESTS).
-  (ss) batch 1 QUEUED (land.sh): 4 sketch seeds + 3 ss-asm-* (two-blocks IS an assembly start: c220's "ps" takes ran in the asm tab).
-  Left: c221 (unit l24-c221-l4, list c221/all.txt; seeds start overlap = PS, default view target 0, 0.275365 mm/px): ss-ps-multi-select-
-  faces-two-bodies, ss-ps-box-lr-window-part2 (23 faces+edges), -rl-crossing (31), -lr-window-both (36), -lr-after-face-click (24 = adds);
-  t1+t2 agree, t3 pending. ss-asm-drag-empty-after-face-pick: sc/out built (c220/keep, asm.json/asm.put), its --t3 first-ish on L2.
-  Equal: ss-sketch-equal-two-circles: live ACCEPTS Equal on 2 circles by click+e, e-first and box (t2; box fixed in c221/gen.py after
-  t1's thin box; t1 retake on L2 c222 list). The mid-sketch refusal = the pick landed inside circle 2 near its centre. TELL skasm
-  (ad626e1e...) after 3 takes. Landing: c220/mk.py spec -> .put, cu/put.py, commit, LAND_BIG_DELETE=1 NOSHAPE_LAND_QUEUE_HOST=vibe2 land.sh.
-  Analysis: c221/sel.py (selection per shot), c221/eq.py, c221/vv.py, c220/geo.py, c220/ck.py.
-- (vv) for psui (0f783f02..., lead-given id; not in roster): Move face Offset, boss-block, the boss top picked, reclick. t1: 0 mm centre
-  click keeps; 0 mm off-centre (12.5,1.5,20) keeps; +5 old place (10,0,20) REMOVES (field empty, error); +5 moved centre (10,0,25) keeps;
-  -15 old place REMOVES (differs from ev1214 s76 which kept). t2/t3 + offcentre +5 moved / -15 pending (c221 on L4, offcentre on L2 c222).
-- (tt) c222/gen.py: 21 seeds x3 (tt-bool-{union,subtract,intersect}-{click,box,row}, 3 keep variants, tt-ext-* merge scope add/remove/
-  intersect with all/part pick/none, tt-rev-*), unit l24-c222-l2 (after l24-c220-l2). Check t1s first (tab/checkbox names may miss).
-- (uu) drift 4: c223/all.txt = next 40 oldest (11-03 23:00 .. 11-04 00:11; sc copied from main), unit l24-c223-l4 after c221;
-  compare with c205/dr.py + c217/flt.py, re-record real drifts, tell owners.
+## NOW (04:30 UTC 12-15) lists/gens in /root/live2-scratch/l24 (c141 = c141-c143 gens/js/live*.json)
+- NOW 12-15 04:30. (ss)(vv)(ww)(xx) DONE + queued/landed; skasm told (Equal on 2 circles accepted 3 ways; mid-sketch refusal = centre pick).
+  psui (vv)(ww)(xx) answers sent VIA LEAD (psui >200k). ww: Extrude's tick under the Create variable popup does nothing; the next outside
+  click commits both; stored Depth = constant 22.7 mm (not the expression). xx: collapsed folder row takes no drop (red ghost bar).
+- RUNNING on L4: unit l24-c224-l4 list c224/l4all.txt = ww t1-t3 (done) + c222/tt.txt (63 tt takes) + c223/sticky.txt (3 drift seeds);
+  then l24-c224b-l4 (c224/ww2.txt): ww v2 --t4/--t5 + draft-on-side-face--r2/--r3. STICKY tools (ev/sticky.py) run on L4 ONLY;
+  my c222 list went to L2 first and was all REFUSED (lesson: run sticky.py over a list before choosing the lane). L2 idle.
+- (tt) seeds c222/gen.py; check t1s for wrong tab/checkbox names, compare 3 takes, land (mk.py/put.py).
+- (uu) drift 4: 37 plain done (c223/flt.py -> c223/flt.out): 25 clean; recorder-only: empty required field ok->error, sketch read in
+  edit; rollback-* 'Paste into sketch' absent = clipboard-dependent; hide-other-parts re-recorded (account menu: Where used/Create
+  task, no Release) queued; draft-on-side-face Draft 1 now ERRORS with the same picks: retakes --r2/--r3 on L4, then tell psui/core.
+  3 sticky drift seeds (c223/sticky.txt) run on L4 after tt: compare with c223/flt.py (swap the list).
+- ww seed: rt/sc/ww-variables-depth-expr-under-popup-ok--t3/t4/t5 = v2 (dblclick #w row commits); t1/t2 = v1 (cancels Extrude). Land v2.
 - DONE 23:58 (gg)(hh)(ii-mm), queue empty. (hh) c212: 40/40 ok; 2 re-recorded, queued 1028eae4 (roll-to-here: no 'Paste into sketch' when the clipboard is empty;
   show-dependencies-click-away: the panel stays open); rest recorder-only / sticky Fillet radius; qa told. (gg) c211/tm.txt: medians 0.84-1.32 s,
   nothing under ~0.76 s (ev1214-timing-*). Skasm (ii-mm) c213 probes, queued 2529220e (live.json has the answers; c213/js/sel.js CLEARS the selection,
