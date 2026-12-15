@@ -12,14 +12,12 @@ QUEUE:
    run (every corpus + parity model, 0 differences outside the targeted feature) + the crate tests. kernel/brep still
    gate. Both gates cancelled 07:39 (units core-gate-vskip, core-gate-f29b stopped).
    (a) V-CORNER SKIP: worktree core-vskip, commit 611b5eb15a on main 73f57afcac: blend_section.rs `v_corner_ahead` ->
-   detail.rs fillet_in tries rolling balls (plain, then with_concave_balls) before OCCT. BUG: the full parity run
-   (190 docs) had 0 predicate hits, F29 included: the 570 ms came from an unconditional switch (core-imp TMPF), the
-   predicate itself never fired. Debug run RUNNING (task, core-vskip/.vpar.sh c2-impeller-loft, out
-   /root/tmp/core/vpar1.out, Mac log ~/noshape-host/tmp/core-vskip/on.log grep TMPVA): uncommitted TMPVA prints in
-   v_corner_ahead (chain, each pair's ball_edge convex/straight/faces, walls, edge_wall) + fillet_in. Suspects: an
-   edge `straight` (mitre_at needs both curved, but F29's short edge may be a line), chain/ends, or fillet_in leaving
-   before the check. Fix, drop the prints, re-run the full parity (on.log with skip, then TMPVOFF for hit docs), land.
-   NOTE: core-vskip's on.log (the 190-doc baseline = main, since nothing fired) is overwritten by the debug run.
+   detail.rs fillet_in tries rolling balls (plain, then with_concave_balls) before OCCT. FIXED 07:5x -> 242eaa5f8b: the
+   predicate's ball_edge needs with_concave_balls (concave edges error without it: 0 hits before). FULL PARITY RUNNING:
+   unit core-vpar-2 (core-vskip/.vpar.sh: all docs with the skip + TMPVA hit log, then hit docs with TMPVOFF; out
+   /root/tmp/core/vpar.out, Mac ~/noshape-host/tmp/core-vskip/{on,off}.log). Uncommitted TMPVA/TMPVOFF lines in
+   detail.rs: `git checkout` them before land. Only c2-impeller-loft F29 may change (time 1.06 -> ~0.57 s expected:
+   check its slowest-feature line). Then crate tests (model-core --lib, model --test all) via rb.sh, touch -c, land.sh.
    (b) STAGE 1 rebased: core-imp ae74cd3dae on main d02341525b (was 01da16c7d5). FULL MAC PARITY RUNNING: unit
    core-par-s1 (core-imp/.par.sh, out /root/tmp/core/par-s1.out, Mac ~/noshape-host/tmp/core-imp/on.log with
    NOSHAPE_PARITY_DIFFERING). Compare per doc against a main baseline (re-run main: e.g. core-vskip with TMPVOFF=1
