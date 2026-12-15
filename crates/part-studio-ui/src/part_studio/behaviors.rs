@@ -571,6 +571,9 @@ pub struct UiState {
     pub material_checked: Vec<BodyId>,
     /// The Mass properties tab not shown's picks (Part, Face), back when it is (live2 ev1214-session-mass-properties-tool).
     pub mass_tab_picks: [Vec<Reference>; 2],
+    /// The picks a Mass properties tab click left: ✓ reads enabled till they change (live2
+    /// ev1214-session-mass-properties-tool s22, s34: enabled after each tab click, disabled after the next pick).
+    pub mass_tab_switched: Option<Vec<Reference>>,
     /// The bottom-right Measure readout as live's recorder reads it (`measure.readout`: name, value, units).
     pub measure_readout: Vec<serde_json::Value>,
     /// The summary's last answered line, shown while a changed selection is measured (live measure-mass-1118).
@@ -1143,6 +1146,7 @@ impl UiState {
             measure_panel_state: None,
             material_checked: Vec::new(),
             mass_tab_picks: Default::default(),
+            mass_tab_switched: None,
             measure_last_line: None,
             sketch_mixed_measure: None,
             sketch_panel_measure: None,

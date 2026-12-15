@@ -1125,3 +1125,33 @@ fn a_feature_dialog_closes_measure(cx: &mut TestAppContext) {
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
+
+/// Live2 ev1214-session-mass-properties-tool s22-37: each tab click leaves Mass properties' ✓ enabled, the next pick
+/// disabled again (Face tab, a face picked, back on Part with Part 1 again).
+#[gpui::test]
+fn a_mass_tab_click_enables_ok_till_the_next_pick(cx: &mut TestAppContext) {
+    // Live ev1214-session-mass-properties-tool: opened with nothing selected.
+    let b = Bench::open(cx, "mass-tab-ok", 1.0);
+    cx.update(|cx| b.view.update(cx, |v, cx| v.open_mass(cx)));
+    draw(cx, b.window);
+    let ok = |cx: &mut TestAppContext| {
+        draw(cx, b.window);
+        cx.update_window(b.window, |_, w, cx| b.view.read(cx).ui_state(w, cx)).unwrap()["dialog"]["ok"].as_str().unwrap_or_default().to_string()
+    };
+    let tab = |cx: &mut TestAppContext, label: &str| {
+        let at = gpui_kit::VisualTestContext::from_window(b.window, cx).debug_bounds(Box::leak(format!("tab:{label}").into_boxed_str())).expect("the tab").center();
+        gpui_kit::VisualTestContext::from_window(b.window, cx).simulate_click(at, Modifiers::default());
+    };
+    let mut got = vec![ok(cx)];
+    tab(cx, "Face");
+    got.push(ok(cx));
+    let face = cx.update(|cx| b.view.read(cx).display.bodies[0].face_refs[0].clone());
+    cx.update(|cx| b.view.update(cx, |v, cx| {
+        v.selection = vec![face.clone()];
+        cx.notify();
+    }));
+    got.push(ok(cx));
+    tab(cx, "Part");
+    got.push(ok(cx));
+    assert_eq!(got, ["disabled", "enabled", "disabled", "enabled"].map(String::from).to_vec(), "✓ (opened, Face tab, a face picked, Part tab)");
+}

@@ -2240,6 +2240,7 @@ impl PartStudioView {
                     .when(!on, |d| d.text_color(pal.text).border_b_1().border_color(pal.border))
                     .child(label)
                     .map(|d| crate::ui_script::mark(d, || format!("tab:{label}")))
+                    .debug_selector(move || format!("tab:{label}"))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         // Live: the other tab starts empty, then keeps its picks (live2 ev1214-session-mass-properties-tool
                         // s34: back on Part, Part 2 again, with the notice again).
@@ -2247,6 +2248,7 @@ impl PartStudioView {
                             let kept = std::mem::take(&mut this.ui.mass_tab_picks[usize::from(faces)]);
                             this.ui.mass_tab_picks[usize::from(!faces)] = std::mem::replace(&mut this.selection, kept);
                             this.ui.material_checked.clear();
+                            this.ui.mass_tab_switched = Some(this.selection.clone());
                             this.refresh_scene(false, cx);
                         }
                         this.ui.mass_faces = faces;
@@ -3226,6 +3228,7 @@ impl PartStudioView {
         self.ui.mass_ref_active = false;
         self.ui.mass_keyboard_left = false;
         self.ui.mass_tab_picks = Default::default();
+        self.ui.mass_tab_switched = None;
         self.ui.mass_reference = None;
         self.ui.mass_override_edit = None;
         self.ui.mass_override_input = None;

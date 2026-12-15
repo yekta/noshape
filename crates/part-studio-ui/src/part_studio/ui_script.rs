@@ -14,6 +14,15 @@ impl PartStudioView {
         self.context_menu.as_ref().and_then(|(_, m, _)| crate::os_menu::return_focus_of(m, cx))
     }
 
+    /// Mass properties' state, its ✓ enabled while a tab click's picks stand (`mass_tab_switched`).
+    fn mass_state_now(&self) -> Option<Value> {
+        let mut s = self.ui.mass_state.clone()?;
+        if self.ui.mass_tab_switched.as_ref() == Some(&self.selection) {
+            s["ok"] = "enabled".into();
+        }
+        Some(s)
+    }
+
     /// `state` after a step.
     pub fn ui_state(&self, window: &Window, cx: &App) -> Value {
         let dialog = self.edit.as_ref().map(|e| e.dialog.read(cx));
@@ -203,9 +212,11 @@ impl PartStudioView {
         // doesn't, "Missing Edge point", as a POINT, live tr96-line s15.)
         let resolved_in = dialog.filter(|_| in_sketch.is_none() && cs_seeds.is_none()).map(|d| d.missing.clone());
         // A sketch picked from its row whose regions are all gone is the sketch in live's selection (live2
-        // ev1214-probe-missing-sketch-chips s82: "Missing Faces" selects FEATURE "Sketch 2" once).
+        // ev1214-probe-missing-sketch-chips s82: "Missing Faces" selects FEATURE "Sketch 2" once), as is any region of a
+        // deleted sketch (s118: Extrude 1's "Missing Face" after Sketch 1's Delete selects FEATURE "Sketch 1").
+        let deleted = |sketch: &FeatureId| self.studio(cx).is_some_and(|s| s.feature(*sketch).is_none());
         let gone_sketch = |r: Reference| match &r {
-            Reference::SketchRegion { sketch, .. } if dialog.is_some_and(|d| d.whole_sketches.contains(sketch) && (d.sketch_row_regions)(*sketch).is_empty()) => Reference::Sketch(*sketch),
+            Reference::SketchRegion { sketch, .. } if dialog.is_some_and(|d| (d.whole_sketches.contains(sketch) && (d.sketch_row_regions)(*sketch).is_empty()) || deleted(sketch)) => Reference::Sketch(*sketch),
             _ => r,
         };
         let picked = in_sketch.or(cs_seeds).or_else(|| {
@@ -365,7 +376,7 @@ impl PartStudioView {
         // The sketch Text dialog over the Sketch dialog reads as itself (live's recorder since 2026-11-14.11).
         // Derived's Select Part Studio panel reads as the dialog while open (live der46-derived-edit-source s10: untitled, its tabs).
         let ref_panel = || dialog.filter(|d| d.ref_picker.is_some()).and_then(|_| crate::ui_script::open_dialog()).filter(|o| o["tabs"].as_array().is_some_and(|t| !t.is_empty()));
-        let under = self.sketch_text_ui_state(cx).or_else(|| self.insert_picker_open().then(crate::ui_script::open_dialog).flatten()).or_else(ref_panel).or_else(|| dialog.map(|d| d.ui_state(window, cx))).or_else(|| self.section_dialog_state()).or_else(|| self.appearance_dialog_state(cx)).or_else(|| self.isolate_panel_state()).or_else(|| self.datum_panel_state(cx)).or_else(|| self.insert_go_state(cx)).or_else(|| self.show_mass.then(|| self.ui.mass_state.clone()).flatten()).or_else(|| self.ui.measure_panel_state.as_ref().map(|s| s.0.clone())).or_else(|| self.panel_ui_state(cx)).or_else(crate::ui_script::open_dialog);
+        let under = self.sketch_text_ui_state(cx).or_else(|| self.insert_picker_open().then(crate::ui_script::open_dialog).flatten()).or_else(ref_panel).or_else(|| dialog.map(|d| d.ui_state(window, cx))).or_else(|| self.section_dialog_state()).or_else(|| self.appearance_dialog_state(cx)).or_else(|| self.isolate_panel_state()).or_else(|| self.datum_panel_state(cx)).or_else(|| self.insert_go_state(cx)).or_else(|| self.show_mass.then(|| self.mass_state_now()).flatten()).or_else(|| self.ui.measure_panel_state.as_ref().map(|s| s.0.clone())).or_else(|| self.panel_ui_state(cx)).or_else(crate::ui_script::open_dialog);
         // A Section view (or Isolate / Make transparent) opened in a sketch reads as the dialog, over the sketch's (live2
         // sketch-line-menu-planes-section s41, sketch-face-edge-menu-rows s34).
         let over = self.sketch.as_ref().and_then(|_| self.section_dialog_state().or_else(|| self.isolate_panel_state()));

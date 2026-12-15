@@ -2937,6 +2937,14 @@ fn a_deleted_row_picked_sketch_reads_as_one_missing_faces_chip(cx: &mut TestAppC
     wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_some());
     let s = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
     assert_eq!(s["selection"]["items"], serde_json::json!([{ "kind": "FEATURE", "owner": "Sketch B" }]));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.cancel_edit(w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_none());
+    // A region picked on its own of a deleted sketch selects the sketch too (live s118: FEATURE "Sketch 1").
+    let id = feature(cx, "Extrude 1");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_some());
+    let s = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+    assert_eq!(s["selection"]["items"], serde_json::json!([{ "kind": "FEATURE", "owner": "Sketch A" }]));
 }
 
 /// Live fo77r (face-of-chips-1130): every region of a sketch clicked one by one stays a "Face of Sketch N" chip each, made
