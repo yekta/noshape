@@ -4,25 +4,26 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (01:13 UTC 12-15) lists/gens in /root/live2-scratch/l24 (c141 = c141-c143 gens/js/live*.json)
-- NOW 12-15 01:13 (lead queue (oo)(pp)(qq)): (qq) DONE: runner 2026-12-15.1 resets account settings before EVERY take (Show constraints OFF,
-  previousSketchFont OpenSans-Regular.ttf, expressions off / errors on / auto-normal off; a seed's config_files sketch-options.json or
-  "show_constraints"/"sketch_font" overrides; out.account logs it; bak ~/tmp/live/run.mjs.bak-1215-1). Feature remembered values are server-side
-  (no API reset): c216/aud2.py audits first-open values; 86 seeds got "remembered" blocks; 25 sketch seeds recorded while the account was ON
-  (set:true takes left it on 12-09 18:08-12-11 12:15, 12-12 09:54-12-14) got sketch-options show_constraints true. Queued 58580ca6 (folds d5a5e45f).
-  (oo) REQUESTS done through 12-08 except bool 12-08 17:30 (seed 18: Extrude Intersect Up to next on the 186.25 mm² region; build in FS like
-  c218/*.js via live-pw kern/nrunpg.mjs CDP=9344) and psui 11-28 05:3x (export rules zip names, needs a user export rule + download).
-  (pp) drift check 3 RUNNING: c217/all.txt (40 oldest after c205+c212), units l24-c217-l4 (done) / l24-c217-l2b (38 plain); then
-  python3 c205/dr.py <names> as (hh), re-record only real drifts, tell owners. bool is ~197k: route bool notes via the lead.
+## NOW (02:18 UTC 12-15) lists/gens in /root/live2-scratch/l24 (c141 = c141-c143 gens/js/live*.json)
+- NOW 12-15 02:2x (lead queue (pp)(rr)(ss)): (pp) DONE c217 40/40 run: NO real drift (c217/flt.py filters recorder-only null sketch lists /
+  step-1 field state ok->error; 2 dimension prefills differ ~1 px = pointer precision); nothing re-recorded. (rr) bool 12-08 17:30 was already
+  answered 12-08 18:19; psui 11-28 05:3x ANSWERED in REQUESTS (live/psui/export-rule-zip-1215; rule via POST /api/exportrules
+  {userId,companyId:"",fileType,objectType:2=Part,category:"",nameConventionInternal "${0.<propId>}"}, removed; boxes back off/off).
+  (ss) RUNNING c220/gen.py: 8 seeds x 3 takes (names <seed>--t1..t3, compare then land ONE as <seed>): ss-sketch-mid-constraint-dim-edits,
+  ss-sketch-mid-drag-under-defined, ss-sketch-drag-fully-defined, ss-sketch-drag-under-defined (empty; end = sketch OK + c220/js/skgeo.js
+  geometry read), ss-ps-multi-select-faces-two-bodies, ss-ps-box-lr-window-both-bodies, ss-ps-box-rl-crossing-both-bodies,
+  ss-ps-box-lr-after-face-click (two-blocks default view = target (36.83,25.49,6.34), 0.064755 mm/px, centre px (1082.5,519): both parts
+  can't fit one window, so the box encloses Part 1 and crosses Part 2). Units l24-c220-l2 (sketch t1-t3) / l24-c220b-l4 (ps + 2 sketch t1).
+  Takes WITHOUT the final skgeo step (started before 02:05) must be re-run. c220/ck.py <names> summarises. Live facts: in the 21-entity
+  sketch, Equal on circles 2+3 is refused ("An equal constraint can only be added between two lines or two curves.") in every take, and the
+  next click (the slanted line) selects nothing; circle 3's centre snaps to rectangle 2's centre (MIDPOINT + a Point); the drawn rectangles
+  land ~10% smaller than the clicks (skgeo t2); the fully-defined sketch reports no change on drags (state has counts only; skgeo tells).
 - DONE 23:58 (gg)(hh)(ii-mm), queue empty. (hh) c212: 40/40 ok; 2 re-recorded, queued 1028eae4 (roll-to-here: no 'Paste into sketch' when the clipboard is empty;
   show-dependencies-click-away: the panel stays open); rest recorder-only / sticky Fillet radius; qa told. (gg) c211/tm.txt: medians 0.84-1.32 s,
   nothing under ~0.76 s (ev1214-timing-*). Skasm (ii-mm) c213 probes, queued 2529220e (live.json has the answers; c213/js/sel.js CLEARS the selection,
   don't reuse). Runner 2026-12-14.7: drag end_ms (pause before release/hold), click hold_ms. Oddity: normal-view placement 29 px = no-dim zone.
-- DONE 21:08: (bb)(cc)(dd) + core chip probes landed 1db4f5dc (c204/live.json); ue470 bottom-view probe sent to psui+core.
-- DONE 18:3x: (v)(w)(x) 1575788a; (s)(t)(u) 3cc0a9cd, (t2) 7ecbff3c; psui re-records ef92a386.
-- DONE 12-14 15:4x: (p)(q)(r) 8abd6fb0. DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
-- DONE 12-14 14:3x 1af38a2f (c175-c180) + psui cd32d505; c166-c174 917bbff2; c160-c165 9a589f3e. put.py refuses when main's seed differs
-  (PUT_OVERWRITE=1). Chains: wait on count > base (base = count BEFORE the predecessor). Recorder 12-14.1 list.submenu (DECISIONS e67545864e).
+- DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
+- put.py refuses when main's seed differs (PUT_OVERWRITE=1). Chains: wait on count > base (base = count BEFORE the predecessor). Recorder 12-14.1 list.submenu (DECISIONS e67545864e).
   Facts: shift-click on a dim drops geometry selection; wheel = page.mouse.wheel(0,dy); camera ease ~0.6-0.7 s; Sketch Offset = pick + Enter;
   constraints MOVE geometry; view_cube pts need Shift+7; Escape never clears a selection; c153 sessions gen.py = DIM helper.
 - Parity captures: bin/featexp.mjs <lane> <did> <wid> <eid> <feature> <part> <outPrefix> <sketch>... (rollback after a feature, STEP + mass props + sketches, restores). core IS in roster.md: message it directly.
