@@ -3151,3 +3151,70 @@ vibex8; vibeN names are the user's own servers. qa's scripts, units and this han
 vibex7 ~/lead-private has all four user documents (hat8, hat15, hat15b, the dock). One-off vibe5 scripts in bin/retired; the
 local lock is still named vibe5.lock. Older host notes: archive. Heavy runs through `~/bin/slot` (DECISIONS 11-15).
 
+
+## Earlier (12-10 02:52 UTC)
+- v0.4.92 re-cut on green a0a4a6f71 (v3 5d273877fc + Draft opt-out ffb982a761): NO-GO (lead agreed; 05:00 cut skipped). Speed GO (5 docs
+  0.93-1.04x of CI v0.4.91, features same; recut.txt), vibex9 compat a0a4a6f71-x9.txt: authored ALL-SAME, NETSTORE 7/7. BLOCKER:
+  cli-shell-gpf Shell 3 Error 'Could not shell part with selections.' (Ok in v0.4.91, 0.4.89, cand cc4074a1; Error in bool-v3 and its
+  base 45539ae423). cli-suppress-stall / cli-delete-crash diffs = part order only (bool 4c4e18c4bd, intended).
+- Unit qa-shellgpf (bin/shellgpf.sh): checks current green, then bisects cc4074a17f..45539ae423 (first-parent, unslotted rb.sh release
+  CLI builds on vibex9 via worktree qa-bisect) -> /root/qa-scratch/speed/bis0492/shellgpf.txt, "FIRST BAD ...", SHELLGPF-DONE.
+  NEXT: file a P0 TICKETS row to the culprit's owner, message owner + lead (cc), <= 5 lines. Geometry suspects: core a12d52ca9e,
+  521abfd0e3, cf15b7d841, f7234b658e; bool 20f13cf5e1; skasm cb9129712b. A fix green by ~16:00 makes the 17:00 cut: then re-check only
+  the blocker (userdocs r0491 vs green CLI on cli-shell-gpf) + compat-x9.
+- Rule (lead 12-10): a blocked release check (slot order etc.) -> message the lead at once. Slot tickets <= 90 min; uip-verify batches
+  <= 7 takes per unit.
+- ue470: ue470d 0/14 stopped at s102 (live HORIZONTAL / ours PERPENDICULAR = skasm's c0c58b5bbe). All 28 takes requeued as qa-v-ue470f1..f4
+  (7 each), waiting for "a level met on a used edge stays horizontal" in a green.
+- Armed rescores: qa-v-l2fix (live2 retakes 4d4626f264: asm-replicate-match-order, import-two-steps-toast-queue, dr454-hole-table,
+  dxf485-insert-fix), qa-v-dxfrow (sketch-insert-dxf-select-row, 6b73f9643a), qa-v-b472c, qa-v-bk471, qa-v-bk471dv. Score each on finish.
+- 12-10 00:40: killed my overrunning uishards part on vibex9 (exact pids) for the compat; qa-suites continues with later parts.
+- Hosts: vibex9; vibe2 via ~/bin/slot (free -g >= 15). Private user docs only on vibe2 ~/lead-private (mode-700 copies in ~/tmp/qa,
+  deleted after). compat-check.sh user docs + nightly.sh on vibe2 (backups *.bak-vibex8). Running: qa-depq run-1750, qa-compat-loop,
+  qa-suites, qa-nightly, qa-redo-bo463. live REQUESTS: qa 12-10 asks only ps-box-drag-ends-on-plane (FEEL-PS-BOX-DRAG-HOVER).
+- Helpers on vibex9 ~/agents/qa-keep/bis (tools/userdocs.py; r0491-cli, recut-cli, bool-v3, qa-4a6b: delete bool-v3/qa-4a6b once the
+  blocker is filed). Waiter: bash /root/qa-scratch/bin/wait4.sh (re-arm on every fire). Notes: /root/qa-scratch/resume.md.
+
+## Earlier (12-09 00:4x)
+
+- Cut 12-08 17:00: GO 16:11 on b1134a7e; its full vibex8 check (16:51) matched 9cee5626's triage, no timing gap (TRIAGE 16:51).
+  7eda2b2e compat 19:27: TRIAGE EXPECTED 19:28 (rows as b1134a7e, corpus as 9cee5626). Write a TRIAGE line for every new ALERT
+  batch; only changed counts or Ok->Error need an owner. Timers qa-cut-0345/0450/1545/1650 (never stop transient timers).
+- Hosts: qa UI runs on vibex8 through qaslot (one qa job at a time); suite 1208-0625-4c486a54 on vibex9.
+- Waiter: bash /root/qa-scratch/bin/wait4.sh (run_in_background, timeout 7200000; re-arm after every fire; after adding a unit to
+  its list, TaskStop the running waiter and re-arm). Armed units (uip-verify-d.sh <agent> <subject> <since> <label> <takes>):
+  - qa-v-ue470c: the 9 part-a ue470 takes retaken by live2 (d8815952 + point-on-front 9681249266, seeds restored there), waits for
+    my queued seed "qa: ui-parity: the ue470 takes' Hole seed starts in Metric" (land #2 at 21:20). Send skasm the first divergence
+    left (row UE470-SKETCH-CLICK-PICKS-RIGHT-PLANE is TO RESCORE: ue470a scored the old takes on 9f9f8efd).
+  - qa-v-ch472: mistake-chamfer-too-big-some-edges with my seed (5526f561d4, remembered chamfer width 1 mm) -> MISTAKES-ROWS.
+  - qa-v-b472c: core 6e409ca5 (landed f08cf4d22f, B472 rim blend): fillet + chamfer too-big-some-edges.
+  - qa-v-sk1a51: skasm 1a514020 (416cd82bdf) + e59a692a (ffde2a0ef4): of468-offset-face/-drag/-typed/-preselect (OFFSET-FACE-PICK
+    Measure readout + preselect o) and asm453-hud-commit-then-drag (ASM-453).
+  - qa-v-cd458: live2 9e4ce6cb "live-only reader steps (js) dropped" -> cd458-arc-end-hover.
+  - qa-v-bk471: live2's B500 retake of bk471 (grep "bk471"; re-arm if the subject lacks it): 4 bk471 takes (second Dimension
+    without hovers in the old takes). 23 takes with page-acting js steps get retaken by live2 (bu486/488/489, sp490, dr454/481/483/
+    487, dxf485, gt477, gt479-click).
+  - qa-redo-bo463 (psui keepTools seed), qa-depq (depth loop; run-2257 1/6 sent to live), qa-suites.
+- Filed 12-08 evening (owners told): 3cc3ad6ee1 (batch 472 3/6: VB-PLACE-LENGTH verified, new SKT-CPARC-END-VERTICAL, Fillet
+  too-big tooltip stays after OK), ffca3a8dde (skasm 13 takes 7/13: MIRROR-ABOUT-POINT, ARC-CENTRE s38 verified; OFFSET-FACE
+  Measure missing), 3176e7fe6c (core 3d9f817a2d 2/6; core was over cap, lead told), 76ea82730d + 71e30e83c5 (ue470 rows),
+  0524de302f (ue470 part b on ff830064: s81 passes, new P1 UE470-LINE-PERPENDICULAR s95).
+- Waiting on live: dr454-hole-table retake commit (DEPTH-2021-SKETCH-DRAWING), asm-replicate-match-order retake.
+- skasm still open: cp465 s60, ta466 s25, sf468 (focus after fillet), sketch-hover-over-a s54.
+- Disk 12-08 23:0x: qa-scratch 14 -> 5.8 GB (lead's ask); kept the active and latest suite runs and every cited folder.
+- Notes: /root/qa-scratch/resume.md (running log).
+
+## Done 12-03 (reported)
+- 11:3x UI-DUMP-SKETCH-MEASURE-PANEL to psui (3dabb3f07b); full suites dead since 12-02 15:12 found and fixed (lead told).
+- 10:1x tc66 verify: core 499a87d55a fixes TRIM-CURVE-EXTEND-EMPTY-RED ([x] 9338f706a8); next diffs to psui CHIP-NAMES-CURVE-VERTEX, PRESELECT-TRIM-CURVE, core TRIM-CURVE-FAIL-FIELD.
+- 09:3x depth 107-115 first run 72/108 (2680/3042): TICKETS 1bed3bfd17 (psui 20 takes, core 16); psui, core, lead told.
+- 04:50 cut verdict GO e46739b2 vs 0.4.82 (user/ticket/authored SAME, SPEED OK). 03:45 check c814637e: corpus britatap
+  12/21/11 -> 14/25/13 = core's intended 0dbd7a4e26.
+- Add-button rerun (24 takes, app 601dbed6c, suites/uipaddbtn-1202): psui 1bac57294f verified, 2/24, 388/740 states; TICKETS
+  0d15289dd2 (psui ADDED-ARRAY-ITEM-SUMMARY-AND-FIELDS, ADDED-ARRAY-ITEM-FOCUS; core ADDED-ARRAY-ITEM-EMPTY-QUERY-ERRORS).
+- Re-times on 601dbed6c's release CLI vs 0.4.82 (qatime 5x A/B vibex8; bin/retime601.sh, ch3time601.sh, cptime601.sh,
+  cpretime601.sh; compat/ch3time.txt, cptime.txt; TICKETS c749ac96a4): crash957 Chamfer 4 110 vs 203 ms (live 7); c2-curve-
+  pattern-composite Curve pattern 1 852 vs 4418 ms (live 318), Replace face 1 18.5 vs 223 ms. The cp document is kept in
+  vibex8 ~/agents/qa-keep/cp/src.noshape (~/tmp is pruned after 12 h: keep re-used inputs in ~/agents/qa-keep).
+- 01:0x depth 96-106 + reseeded takes: 143/240, TICKETS ebf7f92de5. Disk: qa-scratch 15 -> 5.8 GB by exact name.
+
