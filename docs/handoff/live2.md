@@ -4,22 +4,18 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (09:33 UTC 12-15) lists/gens in /root/live2-scratch/l24; skasm >200k: route its reports via the lead
-- L2: idle. L4: l24-c233 (uf, c233/uf.txt 2 takes: used22-upstream-follow reopened Sketch 3, skall at 5 s, clicks at y25.15/y20.18/
-  x24.89/x20.09: which picks a SKETCH_ENTITY = where live's used square really is; then a line drawn + end dragged, read + clicks again)
-  -> l24-c235 (aa4, c235/aa4.txt 4 takes: aa3's Top-plane control viewed n only (no f, iso zoom 0.29 mm/px) and us189-dim-used with f
-  after n; reader c232/an.py (step indexes shift: check). Report both to skasm via the lead.
-- TO LAND (next batch): 59f619b665 chamfer-type-list remembered Chamfer width 5 mm (lead asked, commit in worktree, land with next seeds).
-- QUEUED today (lead reports lands): draft c7a784f4, measure b21a7d48, tt 21 seeds 24020710, fillet s74 5a456782, feat19 44fa061b,
-  feat20-add-merge + feat20-mirror-plane-picks + ll (ev1213-face-sketch-dimension-line-to-model-edge) 02c061b3. psui + lead told.
-  Not re-recorded (lead told): mc232-hover-points s7 (intended edge hover), ev1212-revolve-remove-groove s25 (2 mm region on the edge).
-- DONE, reported via lead: (jj3) handle tip reach 10 px (6-10 px KFkC, 11/13 px spline KFZB), arm 3 px = KFVB (likely the arm line), 3/3.
-  (aa3) 8/8: Top-plane edge in plane AND top-face edge off face, view f, place out/in: LENGTH dim, value box "40.00948 mm" all selected,
-  stays after Esc x2 -> us189's no-dim is the n view/zoom (see Oddity below) or the symmetric block: aa4 decides.
-  (yy) c234/js/cref.js reads constraint refs from sf.getFeatureMsg() (localFirst/localSecond): Trim adds trimCoi line+start, startSnap
-  0.internal+start, endSnap 1.internal+end (duplicates the kept endSnap); old startSnap gone (3/3). (uu) drift 4 sticky: only chamfer
-  Distance 5->1 mm (account memory). (zz)(zz2)(jj)(ll)(tt) earlier, see archive. sel-ro.js (c229/js) keeps the selection.
-- shift+7 = standard iso (-0.577..), 0.290 mm/px. Queue otherwise empty.
+## NOW (11:05 UTC 12-15) lists/gens in /root/live2-scratch/l24; skasm direct when <200k (agent_status first), else via lead
+- NEXT after compaction: lead relay file, items "added 12:2x 12-15": us189 re-record + 2 skasm REQUESTS.
+- L2: l24-c239 (ss2 t2: 6px left) -> l24-c239b (ss2b c239/ss2b.txt: gaps 8/10/13/20 px x2). Reader c239/an.py rt/out/ss2-*.json.
+  ss2 so far 7/7: 0/2/4/6 px all TANGENT (circle radius grows to touch the arc's full circle: 4.96/5.54/6.13/6.52 mm). Report to skasm.
+- L4: l24-c238b (aa3b c238/aa3b.txt 8 takes, reader c235/an.py): 1 symmetric+f LENGTH, 2a plain+us189 views LENGTH so far; 2b (shift+7),
+  3 (top edge (0,-5,20)) and t2s pending. Report to skasm (expect all LENGTH).
+- Reported to skasm: (aa) us189 as-is TODAY gives LENGTH 40.00948 (2/2, far 2/2, +f 2/2): 12-05 recording stale; us201 as-is no dim 2/2
+  (q = construction line stops it). (jj4) KFZB curve, KFsC end point, KFkC end-handle arm incl. tip (lit), KFcC start handle, KFVB
+  unnamed construction 3 px beside the arm; handles not in sf entities. (jj3)(yy)(uf)(uu) earlier: see archive / git log of this file.
+- TO LAND (next batch): 59f619b665 chamfer-type-list remembered Chamfer width 5 mm (commit in worktree 776dfea9).
+- QUEUED (lead reports lands): 02c061b3 (feat20 x2, ll ev1213), earlier c7a784f4 b21a7d48 24020710 5a456782 44fa061b.
+- Escape doesn't clear a sketch selection (clicks add/toggle): click empty space between probe targets. shift+7 = iso 0.290 mm/px.
 - DONE 23:58 (gg)(hh)(ii-mm), queue empty. (hh) c212: 40/40 ok; 2 re-recorded, queued 1028eae4 (roll-to-here: no 'Paste into sketch' when the clipboard is empty;
   show-dependencies-click-away: the panel stays open); rest recorder-only / sticky Fillet radius; qa told. (gg) c211/tm.txt: medians 0.84-1.32 s,
   nothing under ~0.76 s (ev1214-timing-*). Skasm (ii-mm) c213 probes, queued 2529220e (live.json has the answers; c213/js/sel.js CLEARS the selection,
