@@ -8128,7 +8128,10 @@ impl PartStudioView {
                     cx.notify();
                     return;
                 }
-                let transient = this.shortcut_sheet.is_some() || this.context_menu.is_some() || this.ui.mini_toolbar.is_some() || this.ui.select_other.is_some() || this.ui.dependencies.is_some() || this.viewport.read(cx).zoom_window;
+                // (Zoom to window goes first only with no tool on: a tool drops, the prompt staying, also with the focus in the
+                // Sketch dialog, qa EV1212-SKETCH-ESCAPE-AFTER-KEYS-CANCELS-SKETCH.)
+                let zoom_first = this.viewport.read(cx).zoom_window && this.sketch.as_ref().is_none_or(|ed| ed.tool == crate::sketch_mode::Tool::Select);
+                let transient = this.shortcut_sheet.is_some() || this.context_menu.is_some() || this.ui.mini_toolbar.is_some() || this.ui.select_other.is_some() || this.ui.dependencies.is_some() || zoom_first;
                 if !transient && this.sketch.is_some() {
                     if let Some(ui) = this.ui_mut() {
                         ui.degree_edit = None;

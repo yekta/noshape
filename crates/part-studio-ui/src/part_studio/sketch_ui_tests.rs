@@ -17057,7 +17057,15 @@ fn escape_after_the_tool_keys_keeps_the_sketch(cx: &mut TestAppContext) {
     let prompt = Some(super::super::behaviors::ZOOM_WINDOW_PROMPT.to_string());
     assert_eq!(state(cx), (Some(Tool::Use), true, prompt.clone()), "Use on, Zoom to window armed");
     keys(cx, window, &["escape"]);
-    assert_eq!(state(cx), (Some(Tool::Select), true, prompt), "the tool dropped, the sketch and the zoom prompt kept");
+    assert_eq!(state(cx), (Some(Tool::Select), true, prompt.clone()), "the tool dropped, the sketch and the zoom prompt kept");
+    // The same with the keyboard in the Sketch dialog (the app's replay): its Cancel doesn't end the sketch.
+    keys(cx, window, &["u"]);
+    cx.update_window(window, |_, w, cx| {
+        let h = view.read(cx).edit.as_ref().expect("the Sketch dialog").dialog.read(cx).focus_handle(cx);
+        w.focus(&h, cx);
+    }).unwrap();
+    keys(cx, window, &["escape"]);
+    assert_eq!(state(cx), (Some(Tool::Select), true, prompt), "focus in the dialog: the tool dropped, the sketch kept");
 }
 
 /// qa EV1212-DIMENSION-SECOND-CLICK-PICKS-PLANE (ev1212-sketch-line-dimension-then-escape s17): Sketch 1 on Top seen
