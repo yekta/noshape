@@ -398,3 +398,6 @@ A document's total isn't the measure when features that failed in v0.4.89 now wo
 
 ## 2026-12-15 07:4x UTC: model-core-only fillet stages skip bool's gate (amends a1fea508b1)
 vibe2's gate lock is queued for many hours. Only kernel/C++/brep changes need bool's gate. core's F29 stages and the V-corner skip touch only crates/model-core, so they land on a full Mac parity run (every corpus and parity model, 0 differences outside the targeted feature) plus the crate tests. That covers 611b5eb15a and 01da16c7d5. A stage that touches crates/kernel or crates/brep still goes through the gate.
+
+## 2026-12-15 11:0x UTC: SHELL-STACK-SUPPRESS keeps the Ok and gets faster
+cli-suppress-segv's Shell 2 is Ok only through the restored piece fix; failing it when it removes almost nothing (live's likely answer, with no live record) would trade a working result for speed. We don't copy live's failures: keep the Ok and make the 16-tool slab fuse and the sliver check faster. This is a P0 against the v0.4.89 baseline, so it doesn't block a cut by itself (a9bf7cccce); it lands when it's ready, through the gate after hat2+fillet1b.
