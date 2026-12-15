@@ -32,22 +32,27 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-15 19:36 UTC
-- In the land queue: psui-ah d69f527a (6 commits: box into Tools, caret under popup, box keeps a parts field's keyboard,
-  part names before the feature, + fix: a parts box skips the edited feature's preview, cp227 test); psui-al 28d5a477
-  (test: a tool search that finds no tool keeps its text + keyboard); psui-aj df1c6f5b (a hover/click the field refuses
-  gives way to the nearest face it takes; preview picks left to their own handling). If one fails: fix forward, re-land.
-- psui-ai (worktree, 3 commits, builds): replay zl running (zrep3.sh, ue470 probes, enclosure chip names, fillet
-  full round, delete-move-offset); if they match, land.
-- psui-ak (worktree, 1 commit 4995a20e91, test + clippy green): a Revolve in error has no flip arrow (manipulators.rs
-  revolve_handles, title_red). Replay zn (feat19-revolve-up-to-face) running; if s19 matches, land.
-- hm1215 replays on psui-aj: extrude-a/b t1 + fillet-b t1 match. fillet-a s144: ours blames the lone tangent edge JIB
-  (R5 fails) with a red entry/field; live field ok. live2 is reading the title tooltip: if not "Failed to fillet
-  selections.", match the message and drop the blame (model-core detail.rs fillet/blamed_at_regen).
-- Replay all hm1215 seeds (none/extrude/fillet/measure, t1+t2; live2: t2 = t1 everywhere) on main + table.py.
-- pp467-where-shows / -material-where re-recorded (on main 4b1ff63567, 193a108adb): replay. (The old takes went
-  through Search tools: live's 12-07 recorder didn't find the corner Mass properties button.)
-- Part-menu seeds 137e80ef: ours already right; replay the 5.
-- Crate tests on ymini; replays via /root/psui-scratch/zrep3.sh <wt> <display> <out> <seeds…> (release build outside
-  the slot, one vibex9 slot ticket for the replay only; zrep2 built inside the ticket and timed out).
-- Next after these: r3a/r3b, flange s126. Scratch state: /root/psui-scratch/pending-1214.md.
+## STATE 2026-12-15 23:24 UTC
+- Landed: psui-ah, psui-al (worktrees removed). In the land queue (fix forward on a failure, re-land):
+  - psui-aj 41f42c5d: refused hover/click gives way to the nearest face the field takes + fix for its Linux land failure
+    (viewport hover_buf: the fallback reads the rectangle the hover came from when the cache doesn't cover the pointer).
+  - psui-am 377a2564: a Fillet failing with a smooth edge among its picks reads "Could not fillet smooth edges.", no
+    blame (live2 hm1215-fillet-a s146; tip seeds hm1215-fillet-a-fillet2-error-tip--t1/t2 on main 7cab68c1).
+  - psui-ai dba5ee78: remembered seeds (ue470 Hole now with live's tap drill 4.2 / depth 12 / tapped 7 / clearance 6.25),
+    merged edge lights both features, fillet-full-round remembered. Replay zl: enclosure-chip-names match.
+  - psui-ak 005eb194: a Revolve in error has no flip arrow (feat19-revolve-up-to-face MATCH 29/29).
+  - psui-an 879e7e50: a Full round whose round runs past its side faces fails, 3 fields at fault (live ev1212 s84:
+    R15 on a 10 mm block); touches core's detail.rs full_round.
+- Known, no change: ev1214-session-delete-move-offset s76 (live2's vv probes remove the face at -15 mm 3/3 = ours).
+- Replay zo running on psui-ao (origin/main): pp467-where-shows, pp467-material-where, parts-row-rclick,
+  part-row-delete-menu, parts-row-edit-appearance, parts-row-hide, parts-row-rename (log /root/psui-scratch/zo.log).
+- After aj + am land: replay all hm1215 seeds (none/extrude/fillet/measure t1+t2, + the fillet-a tip seeds) on main,
+  then tools/ui-parity/hover_matrix/table.py. Re-replay the ue470 probes + fillet-full-round once ai + an land.
+- NEXT: live2's sketch hover-matrix look rows (relay /root/lead-scratch/relay/live2-c153-0750.md "22:xx"; seeds
+  b5db7a15; table live/skasm/sketch-hover-matrix-1215): under Line a hovered line/arc #e1b696 with an #f7cb9a glow 11 px
+  across (no tool 5 px); a hovered line end #0000d0 -> #ae879d with an #eab79a halo 17 px, a sketch point #e3e3fa ->
+  #f6cfaa; selected + hovered keeps #e19f36 (no tool); a woken point keeps its hover look and draws a dashed alignment
+  line #f7efd5 to a level pointer (a model vertex draws none). Check ours against each row.
+- Crate tests on ymini (GPU feel tests may skip there: check GPU tests on vibex9 Linux); replays via
+  /root/psui-scratch/zrep3.sh <wt> <display> <out> <seeds…>.
+- Then r3a/r3b, flange s126. Scratch state: /root/psui-scratch/pending-1214.md.

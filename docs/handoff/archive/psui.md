@@ -5604,3 +5604,23 @@ tm446 (live start artefact, sent to live), TOOLTIP-444-HOVER-BACK (stale: live r
 - Closed: phone-stand s15 (fixed on main by 7f3e08b2ac; qa's base was older).
 - Crate tests on ymini (NOSHAPE_RB_HOST=ymini); replays on vibex9 via ~/bin/slot (zrep2.sh).
 - Next after these: r3a/r3b, flange s126. Scratch state: /root/psui-scratch/pending-1214.md.
+
+## STATE 2026-12-15 19:36 UTC
+- In the land queue: psui-ah d69f527a (6 commits: box into Tools, caret under popup, box keeps a parts field's keyboard,
+  part names before the feature, + fix: a parts box skips the edited feature's preview, cp227 test); psui-al 28d5a477
+  (test: a tool search that finds no tool keeps its text + keyboard); psui-aj df1c6f5b (a hover/click the field refuses
+  gives way to the nearest face it takes; preview picks left to their own handling). If one fails: fix forward, re-land.
+- psui-ai (worktree, 3 commits, builds): replay zl running (zrep3.sh, ue470 probes, enclosure chip names, fillet
+  full round, delete-move-offset); if they match, land.
+- psui-ak (worktree, 1 commit 4995a20e91, test + clippy green): a Revolve in error has no flip arrow (manipulators.rs
+  revolve_handles, title_red). Replay zn (feat19-revolve-up-to-face) running; if s19 matches, land.
+- hm1215 replays on psui-aj: extrude-a/b t1 + fillet-b t1 match. fillet-a s144: ours blames the lone tangent edge JIB
+  (R5 fails) with a red entry/field; live field ok. live2 is reading the title tooltip: if not "Failed to fillet
+  selections.", match the message and drop the blame (model-core detail.rs fillet/blamed_at_regen).
+- Replay all hm1215 seeds (none/extrude/fillet/measure, t1+t2; live2: t2 = t1 everywhere) on main + table.py.
+- pp467-where-shows / -material-where re-recorded (on main 4b1ff63567, 193a108adb): replay. (The old takes went
+  through Search tools: live's 12-07 recorder didn't find the corner Mass properties button.)
+- Part-menu seeds 137e80ef: ours already right; replay the 5.
+- Crate tests on ymini; replays via /root/psui-scratch/zrep3.sh <wt> <display> <out> <seeds…> (release build outside
+  the slot, one vibex9 slot ticket for the replay only; zrep2 built inside the ticket and timed out).
+- Next after these: r3a/r3b, flange s126. Scratch state: /root/psui-scratch/pending-1214.md.
