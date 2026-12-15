@@ -84,6 +84,14 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   - ev1214-sketch-fillet-glyph-tile-r1 s27: selection.count live 0 / ours 1.
   - ev1214-session-sketch-2 s97: sketch.tool live "Construction" / ours null.
   Log: qa-scratch/suites/uipv-l2ee/run.log.
+- [ ] P0 **SPEED-CHAMFER4-RETRY (core)** (qa 12-15 13:2x; rulings a9bf7cccce + dc32afc83f: a feature Ok in both and >= 20 % and >= 0.1 s
+  slower than v0.4.89; not cut-blocking). cli-delete-crash.noshape (a CLI fuzz document, not in live) Part Studio 1 › Chamfer 4 is Ok in both
+  but 731 -> 1032 ms (1.41x) on v0.4.89 vs main (vibex9, feature_list median of 5); v0.4.97 911 -> v0.4.98 1204. Cause:
+  74de5e5d90 "a checked chamfer OCCT fails from its first edge is tried from other edges, curved ones first" (Linux bisect of v0.4.97..v0.4.98: 7b8d936ead
+  733 ms, 74de5e5d90 2354). Confirmed on ymini, all built and timed there: 7b8d936ead 157, 74de5e5d90 550, a5c39e7d6d 551,
+  ad3c15314f 238 ("tries each once, without the retries at slightly smaller sizes": took back most of it), c434d1ac66 (v0.4.98) 241 ms.
+  The rest of 74de5e5d90's retry is still there: Chamfer 4 now takes the retry path where v0.4.97 built it on the first try.
+  Repro: `noshape-cli feature_list cli-delete-crash.noshape` (qa-scratch/compat/bismac-ch4*.txt, bisfeat-ch4.txt).
 - [ ] P2 **WORKSHOP-PIPE-BSURF-RELAXED (core)**: on main 9b96809ee1 the first difference is feature 17 "Boundary surface - Top"
   (and 18 "- Bottom"): live INFO "Boundary condition tolerances had to be relaxed to construct a surface.", ours OK; faces /
   edges / vertices match (5/17/13, 6/18/13), areas within the band at 17, 18's 4317.12 mm² vs live 4303.46. Only these two of
