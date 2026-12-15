@@ -1154,6 +1154,16 @@ fn fillet_in(ev: &mut EvalCtx) -> FResult<()> {
         // Straight edges with overflow on have sections to fall back on: OCCT tried once without its slower retries
         // first (c2-hunting-knife's Fillet 2: the scaled retry 105 of OCCT's 118 ms, building a bad solid again).
         let lines_overflow = !width && ev.bool("allowEdgeOverflow") && all_lines(&shapes);
+        // A V corner OCCT never rounds: rolling balls first, as after its failed try (c2-impeller-loft's Fillet 29: that
+        // try 0.5 of its 1.06 s).
+        if !width && super::blend_section::v_corner_ahead(&body.shape, &edges) {
+            if super::blend_section::rolling_ball_blend(ev, bi, &edges, radius, None).is_ok() {
+                continue;
+            }
+            if super::blend_section::with_concave_balls(|| super::blend_section::rolling_ball_blend(ev, bi, &edges, radius, None)).is_ok() {
+                continue;
+            }
+        }
         // (A round OCCT leaves in several faces is built as rolling balls below: OCCT's as built, not finished.)
         // (On the supports carried on past the chain's free ends where they are B-splines, OCCT's on the body as it is
         // where that fails.)

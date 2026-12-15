@@ -1261,6 +1261,47 @@ pub fn cliff_ahead(shape: &Shape, edges: &[usize], r: f64) -> bool {
     .unwrap_or(false)
 }
 
+/// Whether `edges` meet at a V corner: two concave edges whose other faces are a plane and a curved face leaving that
+/// plane along an edge from their vertex (c2-impeller-loft's Fillet 29 at x = 5), which OCCT never rounds.
+pub fn v_corner_ahead(shape: &Shape, edges: &[usize]) -> bool {
+    (|| -> FResult<bool> {
+        let (ef, faces) = (shape.edge_faces()?, shape.faces());
+        let scale = shape.bounding_box(false).map(|b| b.diagonal()).unwrap_or(1.0).max(1e-9);
+        let near = |a: DVec3, b: DVec3| (a - b).length() < scale * 1e-9;
+        let chain = chain_from(shape, edges, false, None)?;
+        let ends: Vec<DVec3> = chain.iter().flat_map(|c| [c.start, c.end]).collect();
+        let concave = |i: usize| -> Option<BallEdge> {
+            let [f0, f1] = ef.get(chain[i].index)?[..] else { return None };
+            let fs = [f0 as usize, f1 as usize];
+            with_concave_balls(|| ball_edge(&chain[i], fs, [&faces[fs[0]], &faces[fs[1]]], scale)).ok().filter(|b| !b.convex && !b.straight)
+        };
+        let plane = |f: usize| matches!(faces[f].face_surface(), Ok(k::Surface::Plane(_)));
+        for i in 0..chain.len() {
+            for j in i + 1..chain.len() {
+                for q in [chain[i].start, chain[i].end] {
+                    if !near(chain[j].start, q) && !near(chain[j].end, q) {
+                        continue;
+                    }
+                    let (Some(ei), Some(ej)) = (concave(i), concave(j)) else { continue };
+                    let other = |e: &BallEdge, o: &BallEdge| e.faces.iter().copied().find(|f| !o.faces.contains(f));
+                    let (Some(fa), Some(fb)) = (other(&ei, &ej), other(&ej, &ei)) else { continue };
+                    // (Each round's wall is the other edge's face: the one walled by the plane, the other by the curved face.)
+                    for (wall, u, u_wall) in [(fb, j, fa), (fa, i, fb)] {
+                        let c = &chain[u];
+                        let far = if near(c.start, q) { c.end } else { c.start };
+                        let own = q + (far - q) * 0.1;
+                        if plane(wall) && !plane(u_wall) && edge_wall(&faces, u_wall, &ef[c.index], q, own, &ends, scale).is_some() {
+                            return Ok(true);
+                        }
+                    }
+                }
+            }
+        }
+        Ok(false)
+    })()
+    .unwrap_or(false)
+}
+
 /// Blend `edges` of body `bi` with `spec` (see the module docs).
 pub fn section_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec) -> FResult<()> {
     let conic = matches!(spec.section, Section::Conic(_)) && spec.r1 == spec.r2 && spec.width.is_none() && spec.partial.is_none() && spec.sides.is_none() && spec.reference.is_none();
