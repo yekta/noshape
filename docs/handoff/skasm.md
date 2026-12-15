@@ -20,9 +20,11 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
     what that point is. Don't change before the answer.
   - rp23 (b44): 6/19; phone-stand matches 147/147 (told psui: s15 not reproduced). sc194-cpat s39: our hover/click at
     the seed's rim after the pattern finds nothing: the final pointer move (927,443) never reaches the sketch handler
-    (no snap-trace; the earlier moves of the same walk do). rp25 (vibe2 slot, queued) replays it alone with
-    NOSHAPE_NAV_TRACE=~/tmp/skasm/rp25-nav.jsonl: does the viewport get mouse_move at (927,443)? If not, an overlay
-    element covers it after the pattern dialog closes (`has_active_drag`? viewport.rs ~3019).
+    (no snap-trace; the earlier moves of the same walk do). rp25 (NOSHAPE_NAV_TRACE, vibe2 ~/tmp/skasm/rp25-nav.jsonl) answered: the viewport
+    gets NO mouse_move at (927,443) after the pattern (nor the click's down/up), while it got them there before (s21-22,
+    entity 2 hovered and picked). So a GPUI element covers that spot once the pattern dialog's empty click commits it
+    (an overlay left by the pattern tool: count box, hint, glyph popup?). Next: find what renders over the viewport
+    after the Circular pattern commit (a gpui test with simulate_mouse_move through the window, or a hitbox dump).
   - Row 48 hover family (10 ev1213-sketch-hover-* misses in rp23) has two parts:
     (1) first-line-start takes: live's new Line start aligns HORIZONTAL with the last line's (line 2's) end from 45-65 mm
     away at 1.5-1.78 mm off level; ours wakes `last_line_end` only within LAST_LINE_END_PX 15 px. Evidence against any
