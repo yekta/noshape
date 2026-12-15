@@ -179,9 +179,6 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
        sweep to -y; same rules + ids as 1210). Studios deleted. Server restart 09:2x signed lanes 2+4 out: re-login with
        `bash /root/live2-scratch/bin/relogin2.sh <2|4>` (REST answers 401 otherwise).
    (8) DONE 09:55 + told: PG164 rule (live/skasm/pg164-centre-drag-1211: R_new = |C_new - old V2|; moves irrelevant).
-   (9) DONE 10:46 + told: core axis revolve dirs (live/core/revolve-copy-dirs-axis-1211; copies keep drawn direction; ids
-       shift JGF/JGJ; 8 studios deleted). P0 DONE 10:32 + told lead+bool: shell-sliver-1211 live = ERROR x3 (LIVE.md;
-       scratch doc 3a58fb2b35f4c995874021ac kept, kit ~/tmp/live/ss1211/).
    (10) DONE 10:52 + told lead (skasm): TX161 live/skasm/tx161-construction-1211 (a) box select (JFN+JFJ) LIT 6/6,
        (b) +shift line LIT 6/6, (c) click picks glyph/edge, +line unlit 3/3, (d) no clean construction line (q/toolbar left
        it solid; mode lights the button itself). Hypothesis: lit when >half the selection is construction.
