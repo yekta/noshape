@@ -4,17 +4,17 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (12:17 UTC 12-15) lists/gens in /root/live2-scratch/l24; skasm direct when <200k (agent_status first), else via lead
-- (aaa) lead: Part Studio hover x state x context matrix (user P0). Kit c242: gen.py (plain steps; js = c242/js/hlog.js READ-only
-  observer: pointermove times + mt/h$/b7 changes per rAF), seeds rt/sc/hm1215-<ctx>--t<1|2> (ctx none/extrude/fillet/measure; 6 ents
-  face/fillet/edge/rim/vertex/region x 5 states; start block-fillet + hole + Sketch 3 rect; shift+7, f). STICKY -> L4 only.
-  RUNNING: l24-c242a-l4 (hm1215-none--t1 = trial: CHECK its output first: shots ev/shots/hm1215-none--t1-*.png, hover ids, hlog) ->
-  l24-c242b-l4 (other 7). TODO: analysis script (crop at target px from hover steps' 'at'/camera, colour at target, outline colour +
-  width by a scan T->B (gen.py ENT), delay = first mt change after last pointermove); table in live/psui/hover-matrix-1215/index.md;
-  tell psui (0f783f02...) per context row as it finishes.
-- (bbb) drift 5: next 40 oldest live records after c223's last (method = c223: seeds from main -> rt/sc, sticky.py split L2/L4,
-  compare c205/dr.py + c223/flt.py with the list swapped). The list is being built into /tmp/nxt40.txt (slow git-show scan; redo by
-  reading the worktree files if missing). L2 idle for it.
+## NOW (13:23 UTC 12-15) lists/gens in /root/live2-scratch/l24; skasm direct when <200k (agent_status first), else via lead
+- (aaa) lead: Part Studio hover x state x context matrix (user P0). Kit c242: gen.py (plain steps; c242/js/hlog.js READ-only observer),
+  16 seeds rt/sc/hm1215-<none|extrude|fillet|measure>-<a|b>--t<1|2> (a = face/fillet/edge, b = rim/vertex/region; ~200 steps, ~15 min).
+  STICKY -> L4 only. RUNNING l24-c242c-l4 (c242/l4.txt, TAKE_TIMEOUT=2400) -> l24-c242d-l4 (c242/l4d.txt: redo none-a/none-b t1).
+  Analysis: python3 c242/table.py (runs c242/an.py over rt/out/hm1215-*; writes live/psui/hover-matrix-1215/index.md + crops;
+  BAD = superseded first takes by 'recorded'). Row 'none' sent to psui 13:2x; send each further context row as both parts finish.
+  Fixes made: fillet target x=8 (x=20 hit the edge midpoint POINT); selected-hovered keeps the 'selected' cell's selection;
+  vertex toggled off before hovered-other-selected (live: Escape never clears a Part Studio selection; an empty click does, except a
+  selected vertex / edge-midpoint point).
+- (bbb) drift 5 DONE: c243 (all/plain/sticky.txt, flt.py). 35/40 clean; 5 psui part-menu seeds re-recorded (Where used…, Create task…
+  replace Release…), QUEUED 137e80ef; psui + lead told. qa's ev1214 4 steps checked: faithful, nothing to do.
 - Done today: (aaa-old) reports sent; QUEUED 61ac5593 (us189 re-record + chamfer remembered). Readers c241/an.py, px.py, entflags.js.
 - Escape doesn't clear a sketch selection (clicks add/toggle): click empty space between probe targets. shift+7 = iso 0.290 mm/px.
 - DONE 23:58 (gg)(hh)(ii-mm), queue empty. (hh) c212: 40/40 ok; 2 re-recorded, queued 1028eae4 (roll-to-here: no 'Paste into sketch' when the clipboard is empty;
