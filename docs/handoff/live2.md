@@ -17,11 +17,6 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   show-dependencies-click-away: the panel stays open); rest recorder-only / sticky Fillet radius; qa told. (gg) c211/tm.txt: medians 0.84-1.32 s,
   nothing under ~0.76 s (ev1214-timing-*). Skasm (ii-mm) c213 probes, queued 2529220e (live.json has the answers; c213/js/sel.js CLEARS the selection,
   don't reuse). Runner 2026-12-14.7: drag end_ms (pause before release/hold), click hold_ms. Oddity: normal-view placement 29 px = no-dim zone.
-- DONE 22:19 (ee)(ff)+skasm retakes queued 8c42968d (15 seeds; c205 drift: all.txt, dr.py = per-step state diff recorded vs rt/out, live.json;
-  c206 flange; c207 skasm fix.py; c208/c209 probes). Oldest replayed seeds are 11-03 (dates: ~/tmp/live/rec-dates.tsv). Drift: Dimension tool
-  in the default oblique view no longer takes a clicked line (no value box) -> 5 qa seeds; empty start ~5% closer -> 4 value seeds (2 qa,
-  2 skasm: delete-dimension, arc-radius). 31 others: recorder-only (Sketch plane field 'ok' at step 1 was backfilled; live red).
-  Flange: Extrude face pick switches New->Add (pick the sketch row, then New); pattern 6->8 leaves 2 new instances as parts. Told qa + lead.
 - DONE 21:08: (bb)(cc)(dd) + core chip probes landed 1db4f5dc (c204/live.json); ue470 bottom-view probe sent to psui+core.
 - DONE 18:3x: (v)(w)(x) 1575788a; (s)(t)(u) 3cc0a9cd, (t2) 7ecbff3c; psui re-records ef92a386.
 - DONE 12-14 15:4x: (p)(q)(r) 8abd6fb0. DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
