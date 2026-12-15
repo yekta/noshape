@@ -8397,10 +8397,11 @@ impl SketchEditor {
     }
 
     /// The replays' NOSHAPE_UIP_DUMP record of the inference under the pointer and the points woken for it.
-    pub fn inference_dump(&self) -> serde_json::Value {
+    pub fn inference_dump(&self, sk: Option<&Sketch>) -> serde_json::Value {
         serde_json::json!({
             "inference": self.inference.as_ref().map(|i| format!("{:?} {:?} at {:?}", i.kind, i.constraints, i.position)),
             "woken": self.woken.iter().map(|e| e.0).collect::<Vec<_>>(),
+            "wokenKinds": sk.map(|sk| self.woken.iter().map(|e| format!("{}:{:?}", e.0, sk.kind(*e))).collect::<Vec<_>>()),
             "wokenMids": self.woken_mids.iter().map(|e| e.0).collect::<Vec<_>>(),
             "wokenEdgeMid": self.woken_edge_mid.as_ref().map(|w| format!("{:?} {:?}", w.1, w.2)),
             "wokenEdgeMm": self.woken_edge.as_ref().map(|w| [w.1.x * 1e3, w.1.y * 1e3, w.2.x * 1e3, w.2.y * 1e3]),
