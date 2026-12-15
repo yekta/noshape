@@ -1,6 +1,6 @@
 {
  "name": "feat20-mirror-add-merge",
- "about": "block: Mirror of Part 1 about its left face (touching copy), the Add tab (one part?), Merge with all, back to New, Add again, \u2713 (one part 80 long), the parts list. Live: Add merges (one part) at once; Merge with all ticks; New gives two parts.",
+ "about": "block: Mirror of Part 1 about its left face (touching copy), the Add tab (one part?), Merge with all, back to New, Add again, \u2713 (one part 80 long), the parts list. Live: Add merges (one part) at once; Merge with all ticks; New gives two parts. (live2 12-15: the face [0, 15, 5] is picked in the Left view (shift+3), where it is visible, then back to Isometric (shift+7).)",
  "area": "part-studio",
  "source": "live batch 20 (lead 11-29: the next feature dialogs makers use)",
  "start": "block",
@@ -41,6 +41,15 @@
    }
   },
   {
+   "do": "key",
+   "key": "shift+3"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
    "do": "click",
    "on": {
     "face": [
@@ -58,6 +67,15 @@
    "do": "wait",
    "until": "ms",
    "ms": 800
+  },
+  {
+   "do": "key",
+   "key": "shift+7"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
   },
   {
    "do": "shot",
