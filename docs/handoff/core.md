@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-15 07:36 UTC; rulings a1fea508b1, aebefa2d6a, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
+RESUME HERE (12-15 07:39 UTC; rulings a1fea508b1, aebefa2d6a, 9eb5e47488, f1bedcbd58). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
 ymini2, one slot, long waits: timeout >= 5000 s) or vibex9 (default); gates + land queue vibe2. Kernel/brep/C++: bool's
 gate + g++-13 vibex9. F29 corners: each stage behind bool's gate (lead). Fillet SPEED is bool's (2d0091671f).
 LANDED 12-15: Fill/boss 7525043671, flange T1 432ee6c9f3, loft 8a491ba99b (core-s6 / core-loft-tn removed).
@@ -8,19 +8,26 @@ QUEUE:
 1. F29 (c2-impeller-loft "Fillet Stevenrohr zum Halter"), RULING 9eb5e47488: core owns its whole time (bool advises
    on blend_direct / run-on trims); a stage lands only if no slower than the old path's 1.06 s; the gap to live's 57.5 ms
    (behaviours.md row 30) is a P0 after stage 2's topology. Live topology /root/tmp/core/live29.txt (39 faces).
-   (a) V-CORNER SKIP (lead 12-15: land first, own change, parity run + gate): worktree core-vskip, commit 611b5eb15a
-   on main 73f57afcac: blend_section.rs `v_corner_ahead` (two concave edges, one's other face a plane, the other's a
-   curved face leaving it along an edge from the vertex) -> detail.rs fillet_in tries rolling balls (plain, then
-   with_concave_balls) before OCCT's try. F29 1060 -> 570 ms on the Mac, same 45 faces / dv 2.2928. GATE queued: unit
-   core-gate-vskip (/root/tmp/core/gate-vskip.out). PARITY: unit core-vpar-0726 (Mac, core-vskip/.vpar.sh, built with
-   temp env TMPVA (log hits) / TMPVOFF (skip off), NOT in the commit): full parity_models with hits logged, then the
-   hit docs again with the skip off, per-doc lines + DIFF lines compared; out /root/tmp/core/vpar.out, logs Mac
-   ~/noshape-host/tmp/core-vskip/{on,off}.log. Land when both pass (touch -c + land.sh from core-vskip).
-   (b) STAGE 1 core-imp 01da16c7d5 (crease: `rounds_crease`, pub `v_corner_crease`, Support::Nurbs `natural`; T1
-   the_v_corner_rounds_of_impeller_fillet_29_cross_along_lives_crease, fixture data/impeller-fillet29-input.bin 1 MB,
-   reason in the commit body). GATE unit core-gate-f29b waiting since 04:48 (bool's shell4 gate e130602f1 holds vibe2's
-   lock). On PASS: set core-imp's uncommitted scratch aside (it is saved: branch core-f29-s2-wip 02327f969f, newer
-   TMPT/TMPW/TMPE/TMPX/TMPP/TMPF switches only in the tree: re-save first), tree clean at 01da16c7d5, touch -c, land.sh.
+   RULING f1bedcbd58: model-core-only changes (F29 stages, the skip) need NO bool gate: land on the FULL Mac parity
+   run (every corpus + parity model, 0 differences outside the targeted feature) + the crate tests. kernel/brep still
+   gate. Both gates cancelled 07:39 (units core-gate-vskip, core-gate-f29b stopped).
+   (a) V-CORNER SKIP: worktree core-vskip, commit 611b5eb15a on main 73f57afcac: blend_section.rs `v_corner_ahead` ->
+   detail.rs fillet_in tries rolling balls (plain, then with_concave_balls) before OCCT. BUG: the full parity run
+   (190 docs) had 0 predicate hits, F29 included: the 570 ms came from an unconditional switch (core-imp TMPF), the
+   predicate itself never fired. Debug run RUNNING (task, core-vskip/.vpar.sh c2-impeller-loft, out
+   /root/tmp/core/vpar1.out, Mac log ~/noshape-host/tmp/core-vskip/on.log grep TMPVA): uncommitted TMPVA prints in
+   v_corner_ahead (chain, each pair's ball_edge convex/straight/faces, walls, edge_wall) + fillet_in. Suspects: an
+   edge `straight` (mitre_at needs both curved, but F29's short edge may be a line), chain/ends, or fillet_in leaving
+   before the check. Fix, drop the prints, re-run the full parity (on.log with skip, then TMPVOFF for hit docs), land.
+   NOTE: core-vskip's on.log (the 190-doc baseline = main, since nothing fired) is overwritten by the debug run.
+   (b) STAGE 1 rebased: core-imp ae74cd3dae on main d02341525b (was 01da16c7d5). FULL MAC PARITY RUNNING: unit
+   core-par-s1 (core-imp/.par.sh, out /root/tmp/core/par-s1.out, Mac ~/noshape-host/tmp/core-imp/on.log with
+   NOSHAPE_PARITY_DIFFERING). Compare per doc against a main baseline (re-run main: e.g. core-vskip with TMPVOFF=1
+   for all docs, or a clean main build); only Fillet 29 of c2-impeller-loft may differ. Its crate-test step uses a
+   wrong target (model-core has no tests/all.rs, fixed in .par.sh after the sync): run crate tests separately
+   (`cargo test -p noshape-model-core --lib` + `-p noshape-model --test all` via rb.sh). "Every corpus": also bool's
+   gate corpora models (tools/bool/gate.sh NOSHAPE_GATE_MODELS) if the lead means those: ask. Then touch -c + land.sh.
+   core-imp's scratch saved on branch core-f29-s2-wip (WIP commit incl. TMPT/TMPW/TMPE/TMPX/TMPP/TMPF switches).
    (c) PROFILE (Mac `sample` + TMPT timers, core-imp/.smp29.sh, /root/tmp/core/sample-new.txt): old path 1060 ms = OCCT's
    failed try + side work ~0.5 s (fixed by (a)), ball_tools 278, body fuse 218. New corner (TMPC) 1858: two corner
    commons 2x250 + two joined fuses 2x180; corners in parallel (TMPP) 1528; + skip 821.
