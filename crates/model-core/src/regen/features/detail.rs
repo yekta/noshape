@@ -2463,9 +2463,12 @@ pub fn shell_part(part: &k::Shape, removed: &[k::Shape], t: f64, side: k::ShellS
 /// Whether what an inward shell took away holds a cavity: a piece as far as the wall from every face the shell keeps,
 /// as a cavity bounded by the walls' offsets is (live cli-fillet2-segv's Shell 2: a 19.9 mm wall in a 20 mm plate
 /// fails; ours shaved 0.1 mm slivers touching the kept faces off it). Only checked where little went (under 1% of the
-/// part): one Boolean.
+/// part): one Boolean, at the working scale (qa's cli-suppress-segv Shell 2: in metres OCCT's builder failed after
+/// 0.5 s and the Shell passed on that alone; scaled, 0.3 s, its 0.0016 mm³ slivers).
 fn removes_a_cavity(part: &k::Shape, removed: &[k::Shape], result: &k::Shape, t: f64) -> bool {
-    let Ok(gone) = k::cut(part, result) else { return true };
+    let scaled = k::BooleanOptions { scaled: true, ..Default::default() };
+    let gone = k::boolean(k::BooleanOp::Cut, std::slice::from_ref(part), std::slice::from_ref(result), &scaled);
+    let Ok(gone) = gone.or_else(|_| k::cut(part, result)) else { return true };
     let kept: Vec<k::Shape> = part.faces().into_iter().filter(|f| !removed.iter().any(|r| r.is_same(f))).collect();
     let kept = k::Shape::compound(&kept);
     gone.shape.solids().iter().any(|s| k::distance(s, &kept).map_or(true, |d| d.distance > t * 0.99))

@@ -8857,10 +8857,17 @@ void rust_boolean_keep(const OcShape& out)
 
 namespace noshape {
 
+namespace {
+thread_local bool t_quick_ours = false;
+}
+
+bool quick_boolean_ours() { return t_quick_ours; }
+
 bool quick_boolean(uint8_t op, const ShapeList& args, const ShapeList& tools, bool parallel, TopoDS_Shape& out,
                    occ::handle<BRepTools_History>& hist, bool slab_union, QuickWhich which)
 {
   const auto                t0 = std::chrono::steady_clock::now();
+  t_quick_ours = false;
   std::vector<TopoDS_Shape> all;
   for (const TopoDS_Shape& x : args)
     all.push_back(x);
@@ -8885,6 +8892,7 @@ bool quick_boolean(uint8_t op, const ShapeList& args, const ShapeList& tools, bo
       throw;
     }
     t_slab = false;
+    t_quick_ours = done;
     if (done)
       path = "direct_rust";
     else if (std::getenv("NOSHAPE_SHELL_DEBUG"))

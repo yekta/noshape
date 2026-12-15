@@ -309,6 +309,8 @@ enum class QuickWhich : uint8_t
 };
 bool quick_boolean(uint8_t op, const ShapeList& args, const ShapeList& tools, bool parallel, TopoDS_Shape& out,
                    occ::handle<BRepTools_History>& hist, bool slab_union = false, QuickWhich which = QuickWhich::Either);
+// Whether this thread's last quick_boolean was ours (noshape's Boolean), not OCCT's.
+bool quick_boolean_ours();
 // The union of `all` two at a time, a balanced tree of OCCT fuses at the working scale (boolean.cpp fuse_tree).
 bool fuse_tree_scaled(const std::vector<TopoDS_Shape>& all, bool parallel, TopoDS_Shape& out, occ::handle<BRepTools_History>& hist);
 // The kernel's unify of a whole shape (op_unify's; boolean.cpp).

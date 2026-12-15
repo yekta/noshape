@@ -12618,19 +12618,36 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
           break;
         return false;
       }
-      // (OCCT's one fuse of them all can come back empty or turned inside out, smaller than its biggest slab (sweep
-      // seed 1223's second Shell, 64 slabs); two at a time, as op_boolean's tree, gave the union.)
-      double biggest = 0;
-      for (const TopoDS_Shape& x : tools)
-        biggest = std::max(biggest, volume_of(x));
+      // OCCT's fuse checked (ours is exact, bool's gate judging it against OCCT's; the checks ask every slab, 0.1 s of
+      // Shell 7's 30 slabs, qa's cli-suppress-stall): each slab's volume, centre, box and classifier once, when asked.
+      std::vector<GProp_GProps>                                 tool_props;
+      std::vector<Bnd_Box>                                      tool_boxes;
+      std::vector<std::unique_ptr<BRepClass3d_SolidClassifier>> tool_in;
+      double                                                    biggest = 0;
+      const auto                                                slab_props = [&] {
+        if (!tool_props.empty())
+          return;
+        for (const TopoDS_Shape& x : tools)
+        {
+          tool_props.push_back(volume_props(x));
+          biggest = std::max(biggest, tool_props.back().Mass());
+          tool_boxes.emplace_back();
+          BRepBndLib::Add(x, tool_boxes.back());
+          tool_in.push_back(std::make_unique<BRepClass3d_SolidClassifier>(x));
+        }
+      };
+      const auto in_tool = [&](size_t k, const gp_Pnt& p) {
+        tool_in[k]->Perform(p, 1e-7);
+        return tool_in[k]->State() == TopAbs_IN;
+      };
       // (Or without a slab: on OCCT's copy of sweep seed 2115's part the fuse dropped a concave filler, a hole in
       // the wall. A slab's centre, inside it, must be inside the union.)
       const auto drops_a_slab = [&](const TopoDS_Shape& u) {
         BRepClass3d_SolidClassifier in_union(u);
-        for (const TopoDS_Shape& x : tools)
+        for (size_t k = 0; k < tool_props.size(); ++k)
         {
-          const gp_Pnt c = volume_props(x).CentreOfMass();
-          if (BRepClass3d_SolidClassifier(x, c, 1e-7).State() != TopAbs_IN)
+          const gp_Pnt c = tool_props[k].CentreOfMass();
+          if (!in_tool(k, c))
             continue;
           in_union.Perform(c, 1e-7);
           if (in_union.State() == TopAbs_OUT)
@@ -12641,13 +12658,8 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       // (Or without a piece of one: on Linux's fuse of sweep seed 1663's 34 slabs, a sliver of a slab by the input's
       // tiny steps, its cavity 0.04 mm from the part where the macOS build's fuse, its slabs differing in the last
       // bits, kept it. Just past a face of the union, out of it, must be out of every slab.)
-      std::vector<Bnd_Box> tool_boxes;
-      for (const TopoDS_Shape& x : tools)
-      {
-        tool_boxes.emplace_back();
-        BRepBndLib::Add(x, tool_boxes.back());
-      }
       const auto uncovers_a_slab = [&](const TopoDS_Shape& u) {
+        slab_props();
         BRepClass3d_SolidClassifier in_union(u);
         for (TopExp_Explorer e(u, TopAbs_FACE); e.More(); e.Next())
         {
@@ -12655,17 +12667,10 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
           gp_Dir n;
           if (!inner_point(TopoDS::Face(e.Current()), p, n))
             continue;
-          const gp_Pnt q = p.Translated(gp_Vec(n) * 1e-2 * t);
-          bool in_slab = false;
-          size_t k = 0;
-          for (const TopoDS_Shape& x : tools)
-          {
-            if (!tool_boxes[k++].IsOut(q) && BRepClass3d_SolidClassifier(x, q, 1e-7).State() == TopAbs_IN)
-            {
-              in_slab = true;
-              break;
-            }
-          }
+          const gp_Pnt q       = p.Translated(gp_Vec(n) * 1e-2 * t);
+          bool         in_slab = false;
+          for (size_t k = 0; k < tool_boxes.size() && !in_slab; ++k)
+            in_slab = !tool_boxes[k].IsOut(q) && in_tool(k, q);
           if (!in_slab)
             continue;
           in_union.Perform(q, 1e-7);
@@ -12674,9 +12679,15 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
         }
         return false;
       };
-      const auto broken = [&](const TopoDS_Shape& u) { return solid_count(u) == 0 || volume_of(u) < biggest * (1 - 1e-6) || drops_a_slab(u); };
-      const bool one_broken = broken(fu_out);
-      if (one_broken || uncovers_a_slab(fu_out))
+      // (Empty or turned inside out, smaller than its biggest slab (sweep seed 1223's second Shell, 64 slabs); two at
+      // a time, as op_boolean's tree, gave the union.)
+      const auto broken = [&](const TopoDS_Shape& u) {
+        slab_props();
+        return solid_count(u) == 0 || volume_of(u) < biggest * (1 - 1e-6) || drops_a_slab(u);
+      };
+      const bool ours       = quick_boolean_ours();
+      const bool one_broken = !ours && broken(fu_out);
+      if (one_broken || (!ours && uncovers_a_slab(fu_out)))
       {
         std::vector<TopoDS_Shape> all;
         for (const TopoDS_Shape& x : tools)
