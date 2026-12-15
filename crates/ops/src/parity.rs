@@ -9028,6 +9028,18 @@ pub fn live_parts(line: &Value) -> Vec<PartState> {
         }
         Some(m)
     };
+    // Live's two measures of a part's area (evArea or massproperties, and the sum of its faces' own areas) can disagree
+    // (c2-surf-intro-offset Surface 2: 21432.05 against 21417.71 mm²): the band spans both, each with the same
+    // tolerance (ruling 500011330e; the UI fetch's face areas are its display mesh's). Only when live lists every face
+    // of the part with its area.
+    let faces_area = |p: &Value| {
+        let body = line["bodies"].as_array()?.iter().find(|b| b["id"] == p["partId"])?;
+        let faces = body["faces"].as_array()?;
+        if faces.is_empty() || faces.len() as u64 != p["faces"].as_u64()? {
+            return None;
+        }
+        faces.iter().map(|f| f["area"].as_f64()).sum::<Option<f64>>()
+    };
     line["parts"]
         .as_array()
         .into_iter()
@@ -9047,10 +9059,20 @@ pub fn live_parts(line: &Value) -> Vec<PartState> {
             // A sheet's area from FeatureScript's evArea is approximate, either way of the exact one (c2-surf-workshop-knifehandle:
             // Surface 2 reads 0.074 mm² above its exact 3648.374 mm² in Sweep 1 and 0.34 mm² above its exact trimmed 1485.338 in
             // Mutual trim 1, the Handle 27 mm² (1.2e-3) below ours there): a band of 3e-4 each way (lead's ruling).
-            area_band: band(&p["area_band"]).or_else(|| {
-                let a = p["area"].as_f64().filter(|_| p["bodyType"].as_str() == Some("sheet") && p["areaFrom"].as_str() == Some("FS evArea"))?;
-                Some([a * (1.0 - LIVE_EVAREA_SHEET_BAND), a * (1.0 + LIVE_EVAREA_SHEET_BAND)])
-            }),
+            area_band: {
+                let base = band(&p["area_band"]).or_else(|| {
+                    let a = p["area"].as_f64().filter(|_| p["bodyType"].as_str() == Some("sheet") && p["areaFrom"].as_str() == Some("FS evArea"))?;
+                    Some([a * (1.0 - LIVE_EVAREA_SHEET_BAND), a * (1.0 + LIVE_EVAREA_SHEET_BAND)])
+                });
+                match (p["area"].as_f64(), faces_area(p)) {
+                    (Some(a), Some(s)) if (s - a).abs() > 1e-6 * a.abs() => {
+                        let [lo, hi] = base.unwrap_or([a, a]);
+                        let t = ((hi - lo) / (2.0 * a.abs().max(1e-30))).max(1e-6);
+                        Some([lo.min(s * (1.0 - t)), hi.max(s * (1.0 + t))])
+                    }
+                    _ => base,
+                }
+            },
             bbox: f3(&p["bbox"]["min"]).zip(f3(&p["bbox"]["max"])).map(|(a, b)| [a, b]),
             // The UI fetch: its parts' centroids are massproperties' exact
             // [0, 0, 0] (no material), a sheet's none (its box the control

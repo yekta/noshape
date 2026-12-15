@@ -3833,6 +3833,20 @@ fn a_sheets_ev_area_is_held_both_ways() {
     assert_eq!(differences(&live_parts(&line("solid")), &ours("solid", 1485.338121)).len(), 1);
 }
 
+/// Live's two areas of one part can disagree: c2-surf-intro-offset's Offset surface 2 Surface 2 reads 21432.051 mm² by
+/// evArea and 21417.709 by its one face's area; ours (21421.880) lies between them, so it matches. Past both, it still
+/// differs; with the face's area unknown, only the evArea band holds.
+#[test]
+fn live_areas_that_disagree_band_both() {
+    let line = |face: Option<f64>| json!({ "index": 7, "settle_ms": 800, "parts": [{ "partId": "JxD", "name": "Surface 2", "bodyType": "sheet", "faces": 1, "edges": 4, "vertices": 4, "area": 0.021432050947241304, "areaFrom": "FS evArea" }],
+        "bodies": [{ "id": "JxD", "type": "SHEET", "faces": [{ "id": "JxC", "area": face }], "edges": [] }] });
+    let ours = |mm2: f64| vec![PartState { name: "Surface 2".into(), body_type: "sheet".into(), faces: 1, edges: 4, vertices: 4, area: Some(mm2 * 1e-6), ..Default::default() }];
+    assert_eq!(differences(&live_parts(&line(Some(0.021417709))), &ours(21421.879915)), Vec::<String>::new());
+    assert_eq!(differences(&live_parts(&line(Some(0.021417709))), &ours(21408.0)).len(), 1);
+    assert_eq!(differences(&live_parts(&line(Some(0.021417709))), &ours(21442.0)).len(), 1);
+    assert_eq!(differences(&live_parts(&line(None)), &ours(21421.879915)).len(), 1);
+}
+
 /// massproperties' [0, 0, 0] centroid of a part without a material isn't
 /// live's centroid, even when the part's box is about the origin
 /// (exercise-chino's Extrude 1, fetched through live's UI).
