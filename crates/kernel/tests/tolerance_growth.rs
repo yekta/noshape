@@ -1,5 +1,5 @@
-//! A Boolean or split without a fuzzy tolerance whose result grows a vertex's tolerance past 100x its own in the
-//! inputs is done once more at a fuzzy 0.5 um (boolean.rs `keep_tolerances`).
+//! A split without a fuzzy tolerance whose result grows a vertex's tolerance past 100x its own in the inputs is done
+//! once more at a fuzzy 0.5 um (boolean.rs `keep_tolerances`).
 
 use noshape_kernel::*;
 use std::path::Path;

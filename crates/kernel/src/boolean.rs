@@ -290,9 +290,6 @@ fn boolean_once(op: BooleanOp, objects: &[Shape], tools: &[Shape], opts: &Boolea
         Some(dir) => crate::bool_corpus::record(&dir, op, objects, tools, opts, run),
         None => run(),
     }?;
-    // (OCCT's result only: ours is judged against OCCT's by the gate, and a retry of ours that declines would replace
-    // it with OCCT's fuzzy one.)
-    let res = if crate::last_boolean_path() == "rust" { res } else { keep_tolerances(res, objects, tools, opts, |o| ck(ffi::op_boolean(code, &a, &t, &o.ffi())).map(OpResult::from_ffi)) };
     // A cut OCCT got wrong, leaving a solid of no volume or a copy of a tool (c2-impeller-loft's Fillet 47: its cutters'
     // torus grazing the floor of a 2 mm wide boss, the part left with tool-shaped voids and the tools beside it):
     // again with a fuzzy tolerance, up to 50 um and only here, the first right result kept.
@@ -329,11 +326,12 @@ fn boolean_once(op: BooleanOp, objects: &[Shape], tools: &[Shape], opts: &Boolea
     Ok(res)
 }
 
-/// A Boolean or split without a fuzzy tolerance whose result grew a vertex's tolerance past 100x its own in the inputs:
-/// once more at a fuzzy 0.5 um, kept when valid and grown no more. (c2-impeller-loft's split-54 on the Mac: a sheet
-/// grazing an edge, 1.93e-7 off it for 0.21 mm against 2e-7 of tolerance; the crossing at the far end merged into the
-/// vertex at the near one, 1e-7 to 2.1e-4, where Linux's order of the same input kept it apart.) Each retry is a line
-/// on stderr with NOSHAPE_TOLERANCE_RETRY_LOG set (the gate counts them).
+/// A split without a fuzzy tolerance whose result grew a vertex's tolerance past 100x its own in the inputs: once more
+/// at a fuzzy 0.5 um, kept when valid and grown no more. (c2-impeller-loft's split-54 on the Mac: a sheet grazing an
+/// edge, 1.93e-7 off it for 0.21 mm against 2e-7 of tolerance; the crossing at the far end merged into the vertex at the
+/// near one, 1e-7 to 2.1e-4, where Linux's order of the same input kept it apart.) Not Booleans: the gate's corpora kept
+/// none of their ~58 retries, and each cost a fuzzy Boolean (qa's cli-fillet-segv Fillet 4: 2.3 s more to fail). Each
+/// retry is a line on stderr with NOSHAPE_TOLERANCE_RETRY_LOG set (the gate counts them).
 fn keep_tolerances(res: OpResult, objects: &[Shape], tools: &[Shape], opts: &BooleanOptions, again: impl FnOnce(&BooleanOptions) -> Result<OpResult>) -> OpResult {
     if opts.fuzzy != 0.0 {
         return res;
