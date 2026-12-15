@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-15 00:5x UTC. Read docs/DECISIONS.md
+Updated 2026-12-15 03:05 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -9,7 +9,24 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
 - 12-13 14:59 RESUME HERE (newest; the blocks below hold where this doesn't say).
-  - 12-15 00:5x (NEWEST): the 12-15 00:12 block's uncommitted work is COMMITTED + QUEUED (one commit d370962eb4-ish
+  - 12-15 03:05 (NEWEST): skasm-mac = 871312cd2d (KEYS, queued earlier, not yet landed) + 5f7a498868 (local, NOT
+    queued): Dimension placement with picks and Show constraints ON is a tile press on the tile itself (scene tool_down
+    + psui glyph mouse_down: placing_dimension() ignores the margin), cutoff withdrawn (no code cutoff existed);
+    solver Analysis.over: a solve reusing the drag-kept analysis keeps a redundant dimension Overconstrained
+    (over-constrained s84 MATCHES in rp9); inference in_mid: a midpoint reaches 7.2 px on screen (hover seeds
+    s24 walk 7.5 px off, sk28 5.9 woken); ui_script walk moves floored to whole pixels; r1 seed pins
+    show_constraints true (live2 d5a5e45ffb didn't pin r1). Mac t30 GREEN (clippy; model-core 158, scene 485,
+    sketch 58/242, psui 1242). NEXT: read rp11 (vibe2 ~/tmp/skasm/rp11, log ~/tmp/skasm/rp11.log: r1, showcons
+    t1-t3, over-constrained, 10 hover seeds, sk28, sketch-dimension-edit); if green-ish run land.sh from skasm-mac
+    (folds the KEYS job). Then rp10 (~/tmp/skasm/rp10.sh: live2 probes (ii)-(mm) + hover-state-matrix (m)).
+    Open: (jj) spline click lights Construction (KFkC: check ours' selection at session-sketch-2 s97 in rp10);
+    (kk) trim-spline live adds trimCoi+startSnap+endSnap but the probe has no point refs: ask live2 for refs;
+    (ll) model edge (28,0) no pick in live; (mm) end onto middle: MIDPOINT only (check rp10);
+    cn180/cn195/sk35/sk28 step 1 'Sketch plane' field ok vs ours error = recording era (pre 12-11 takes), not
+    behaviour. Lead 12-15 03:0x adds: (a) bracket-variables s195 '#hole' = already handled by the seed's ours
+    override (type "hole": Playwright sends '#' unshifted, ours reads it as the Left view key), in 871312cd2d;
+    (b) phone-stand s15-17: live PERPENDICULAR, ours VERTICAL (not started).
+  - 12-15 00:5x: the 12-15 00:12 block's uncommitted work is COMMITTED + QUEUED (one commit d370962eb4-ish
     on origin/main, KEYS TICKETS row deduped into qa's row [x]); t26 green: clippy, scene 484, sketch 57+241, psui 1241;
     the hover hypothesis assert PASSED in scene (the replay's walk differs from the test's), kept. The 10-stack had
     landed already. rp8 done (vibe2 ~/tmp/skasm/rp8, log ~/tmp/skasm/rp8.log): read it first.
