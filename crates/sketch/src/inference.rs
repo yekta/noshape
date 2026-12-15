@@ -709,6 +709,22 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                         let u = DVec2::new(t.cos(), t.sin());
                         if d.dot(u) > 0.0 && (near(ang, t) || near(ang, base - off)) {
                             push(&mut out, InferenceKind::Tangent, a + u * d.dot(u), Some(w), Some(a), vec![AutoConstraint::TangentTo(w)], 2);
+                            // Ending level with a woken point takes both, as a chain's tangent does (live
+                            // ev1214-session-sketch-heavy s47: TANGENT to the woken arc + HORIZONTAL with a midpoint,
+                            // over VERTICAL + HORIZONTAL 0.1 mm further from the pointer).
+                            let ahead = |q: DVec2| seen(q - cursor) <= r && (q - a).dot(d) > 0.0;
+                            if let Some((_, hp, hpos)) = best_h.filter(|_| u.y.abs() > 1e-6)
+                                && let q = a + u * ((hpos.y - a.y) / u.y)
+                                && ahead(q)
+                            {
+                                push(&mut out, InferenceKind::AlignHorizontal, q, Some(hp), Some(hpos), vec![AutoConstraint::TangentTo(w), AutoConstraint::HorizontalWith(hp)], 1);
+                            }
+                            if let Some((_, vp, vpos)) = best_v.filter(|_| u.x.abs() > 1e-6)
+                                && let q = a + u * ((vpos.x - a.x) / u.x)
+                                && ahead(q)
+                            {
+                                push(&mut out, InferenceKind::AlignVertical, q, Some(vp), Some(vpos), vec![AutoConstraint::TangentTo(w), AutoConstraint::VerticalWith(vp)], 1);
+                            }
                         }
                     }
                     continue;
@@ -1333,6 +1349,22 @@ mod tests {
                 assert!((deg - want).abs() < 0.5, "click y {y} flip {flip}: {deg:.1}°");
             }
         }
+    }
+
+    /// Live ev1214-session-sketch-heavy s47: a near-vertical line from below a woken arc's tangent, ending level with a
+    /// woken midpoint, takes TANGENT + HORIZONTAL with it (end x 19.9917), not VERTICAL + HORIZONTAL (x 20.1017).
+    #[test]
+    fn a_line_along_a_woken_arcs_tangent_level_with_a_woken_point_takes_both() {
+        let mut sk = Sketch::new();
+        let c = v(30.0148, 10.1197);
+        let arc = sk.add_arc_angles(c, 10.1197, -90f64.to_radians(), 90f64.to_radians());
+        let bottom = sk.add_line(v(0.0, 0.0), v(30.0148, 0.0));
+        let mid = EntityId(u32::MAX - 5);
+        let a = v(20.1017, -4.8189);
+        let ctx = InferenceContext { tool: SketchTool::Line, anchor: Some(a), snap_radius: 7.5 / 3.632, angle_tolerance: 12f64.to_radians(), woken: vec![arc, bottom], woken_at: vec![(mid, v(47.6382, 3.0979))], ..Default::default() };
+        let r = infer(&sk, v(20.0, 5.0), &ctx);
+        assert_eq!(r[0].constraints, vec![AutoConstraint::TangentTo(arc), AutoConstraint::HorizontalWith(mid)], "{r:?}");
+        assert!((r[0].position - v(19.9917, 3.0979)).length() < 1e-3, "{r:?}");
     }
 
     /// Live sketch-used-select-equal-circle s27: a line leaving an arc's end along its tangent, ending in line with the
