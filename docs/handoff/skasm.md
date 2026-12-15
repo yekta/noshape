@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-14 22:20 UTC. Read docs/DECISIONS.md
+Updated 2026-12-15 00:12 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -9,7 +9,33 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
 - 12-13 14:59 RESUME HERE (newest; the blocks below hold where this doesn't say).
-  - 12-14 22:20 (NEWEST, context cap): skasm-mac stack of 10 QUEUED with land.sh (fold of the WIPs; js_scans_as_live
+  - 12-15 00:12 (NEWEST, context cap): skasm-mac has UNCOMMITTED on top of the queued 10 (rebased on 97581a69e4):
+    KEYS-WITH-SELECTION (1)-(3) coded + tests (equal_mover circle rule; Offset preselection one_chain toast; tool_down
+    clears line_ends; Escape out of Offset clears the selection like Mirror; equal_changes_the_bigger test: circles
+    small-first only); circle rim takes an edge-MIDPOINT snap as TANGENT (apply_external_snap; rim-1-off-model-edge);
+    Fillet: a point clicked with a curve picked joins the selection, no preview (corner_click; fillet-glyph-tile-r1
+    s24); bracket seed '#hole' steps get "ours" type "hole" (live's runner sends '#' unshifted; ours binds '#' = Left
+    view); TICKETS KEYS row [x] + CIRCLE-SNAP note. ALSO a hypothesis assert in a_line_left_from_its_end_doesnt_wake
+    (constraints count 1: no MIDPOINT with line 2's middle): EXPECTED TO FAIL -> drop it before committing unless fixed.
+    t25 (Mac) green before the rim/fillet/assert edits: clippy, scene 483, sketch 57+241, psui 1241. t26 (Mac,
+    ~/tmp/skasm/t26.log) runs with them. NEXT: if t26 green (minus the assert) commit (yekta), rebase non-interactively
+    on origin/main, DEDUPE TICKETS (main has 2 rows each of HOVER-WOKEN-START-INFERENCE and DRAG-END-AND-MODEL-EDGE-DIM:
+    merge into one), read diff --stat, requeue land.sh from skasm-mac. rp8 (vibe2 ~/tmp/skasm/rp8, 36 seeds incl. the 10
+    hover seeds, key seeds, bracket, rim-1-off; NOSHAPE_SNAP_TRACE=1) running at handoff.
+    Replays read: rp5 bracket: ours shows "A constraint must involve..." (answer to the lead: yes); diff was the '#'
+    view (fixed by override). rp6 3/4: over-constrained s84: dragging the right line clears ours' "Sketch could not be
+    solved." + titleState ok (update_conflicts sees report solved after the drag), live keeps error; geometry same:
+    needs a model-level test of the drag's re-solve with a redundant 40. rp7: both rclick seeds MATCH; fillet-glyph s24
+    fixed above; below-profile-hover s25: ours' circle rim TANGENT to the arc's missing span 3.3 px off (live none; but
+    tc586 live tangent on a missing span at 0 px: reach on missing span smaller? no guess); session-sketch-2 s97.
+    live2 probes (seeds queued 2529220e, not on main at 00:10): (ii) circle-centre-2p1: live no circle, ours right.
+    (jj) s97: a spline selected with no tool lights Construction (recorder tool='Construction'); a line doesn't
+    (ev1214-probe-construction-after-spline-click); s125 Offset at (-20,-20) picks the hexagon's right line, no offset
+    (-offset-pick-hexagon). (kk) trim-spline: live drops startSnap, adds trimCoi + startSnap + endSnap (2->4); ours
+    2->3: find which ours lacks (tools.rs trim_near/apply_interval). (ll) model edge click at (28,0) picks nothing.
+    (mm) a line end DROPPED on line 2's middle: MIDPOINT only (not our walk-wake case; the hover-start seeds still need
+    a probe of the walk past a short line's middle at ~7 px).
+  - 12-14 22:20: skasm-mac stack of 10 QUEUED with land.sh (fold of the WIPs; js_scans_as_live
     dropped per DECISIONS 42ca3ca1fe; rmenu.js -> rclick (10,13) overrides in the two rclick seeds). Green at the rebased
     stack: clippy, scene 481, sketch 57+241, psui 1241 (Mac t23). Replays rp3b (vibe2 ~/tmp/skasm/rp3): drag 1p5/2p5,
     circle-centre-to-model-edge, arc-dimension-type-enter, hover-state-matrix 367/367 match. Open: trim-spline s47
