@@ -374,3 +374,6 @@ each: date, ruling, reason. Newest at the bottom of its section. A ruling here w
 
 ## 2026-12-14 22:51 UTC: F29 (impeller "Fillet Stevenrohr zum Halter") order
 core does the flange Boolean check first (a Boolean keeps its 6 tool instances when the pattern goes 6 -> 8: a wrong result users see, hours of work). Then it builds native blend corners (round faces trimmed by each other and sewn in) as staged lands, each behind bool's gate, because tool Booleans can't make live's crease and F29 blocks bool's Fillet Flansch and Delete face 2. A SCORE cause goes ahead of the corners only if it covers 3 or more docs.
+
+## 2026-12-15 00:3x UTC: Dimension placement cutoff withdrawn (reverses 2425ed3499)
+The 29-44 px "no dimension" zone was a hit on the line's constraint tile: the main account had Show constraints ON. With Show constraints OFF (a fresh user's default, 76ad9cf2ae), live places a dimension at 10/18/25/29/35/44 px from the line, 3 of 3 takes (seeds ev1214-probe-dim-cutoff-showcons-t1..t3). skasm removes the cutoff. A placement over a constraint tile while Show constraints is on hits the tile, as live does. Seeds that depend on placement must set Show constraints themselves, like the other remembered account settings.
