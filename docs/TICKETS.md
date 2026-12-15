@@ -77,6 +77,13 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   0.5 um when a vertex's tolerance grew past 100x its own" (Fillet 4 920 -> 3447 ms vs 7202353f27; its parent b3562394cf flat;
   2bb02699f0 3063, 8064006bc7 3249, ddd719298b 3435 ms). Likely the extra fuzzy split runs on every failing attempt. Repro:
   `noshape-cli feature_list cli-fillet-segv.noshape` (qa-scratch/compat/bis-f4b.txt).
+- [ ] P2 **EV1214-SKETCH-DRIFT-L2EE (skasm)** (qa 12-15 13:1x, live2 (ee) 97581a69e4, green 296ec557a, uipv-l2ee on vibe2: 6/10,
+  478/672 states). 4 sketch scenarios differ from live:
+  - ev1214-probe-below-profile-hover s25: sketch.geometry[1].points[0][0] live 15.1451 / ours 35.3842.
+  - ev1214-probe-dim-line-midpoint s11: selection.count live 0 / ours 1.
+  - ev1214-sketch-fillet-glyph-tile-r1 s27: selection.count live 0 / ours 1.
+  - ev1214-session-sketch-2 s97: sketch.tool live "Construction" / ours null.
+  Log: qa-scratch/suites/uipv-l2ee/run.log.
 - [ ] P2 **WORKSHOP-PIPE-BSURF-RELAXED (core)**: on main 9b96809ee1 the first difference is feature 17 "Boundary surface - Top"
   (and 18 "- Bottom"): live INFO "Boundary condition tolerances had to be relaxed to construct a surface.", ours OK; faces /
   edges / vertices match (5/17/13, 6/18/13), areas within the band at 17, 18's 4317.12 mm² vs live 4303.46. Only these two of
