@@ -2533,9 +2533,10 @@ impl FeatureDialog {
         };
         let fallback = noshape_model::params::default_expr(&noshape_model::params::NumSpec::length(25.0, 1.0), &self.units).text;
         // The field's previous value, or its last valid one when that doesn't evaluate as the field's type (live
-        // vf465-bad-expr: "#nope" + Tab after "5 kg" in a Depth of 10 mm opens with Value "10 mm").
+        // vf465-bad-expr: "#nope" + Tab after "5 kg" in a Depth of 10 mm opens with Value "10 mm"); an expression of
+        // variables is kept as typed (live2 ev1214-session-variables s148: "#t * 4").
         let dim = match kind { Some(NumKind::Integer) => noshape_units::Dim::UNITLESS, Some(k) => k.dim(), None => noshape_units::Dim::LENGTH };
-        let evaluates = |t: &&String| !t.trim().starts_with('#') && noshape_units::evaluate_as(t, dim, &self.units, &self.variables).is_ok();
+        let evaluates = |t: &&String| noshape_units::evaluate_as(t, dim, &self.units, &self.variables).is_ok();
         let value_text = self.baselines.get(&path).filter(evaluates).or_else(|| self.valid_texts.get(&path).filter(evaluates)).cloned().unwrap_or(fallback);
         let bound = |n: &str| unit.map(|u| format!("{n} {u}")).unwrap_or_else(|| n.to_string());
         let (lo, hi) = (bound("0"), bound("100000"));

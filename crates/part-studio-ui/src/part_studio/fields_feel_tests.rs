@@ -407,6 +407,32 @@ fn create_variable_after_a_bad_value_takes_the_last_valid_one(cx: &mut TestAppCo
     assert_eq!(title, serde_json::json!("Create variable"), "the popup stays");
 }
 
+/// Live2 ev1214-session-variables s148: "#nosuch" + Tab in a Depth of "#wall_thickness * 4" opens Create variable with
+/// Value "#wall_thickness * 4", the expression as typed (not its value).
+#[gpui::test]
+fn create_variable_keeps_a_variable_expression_as_typed(cx: &mut TestAppContext) {
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "fl-cv-expr", Some(starts["vars"].clone()));
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+    let id = cx.update(|cx| view.read(cx).studio(cx).unwrap().features.iter().find(|f| f.name == "Extrude 1").unwrap().id);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
+    draw(cx, window);
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the Extrude dialog").dialog.clone());
+    type_in(cx, window, &dialog, "depth", "#wall_thickness * 4", &["tab"]);
+    draw(cx, window);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    type_in(cx, window, &dialog, "depth", "#nosuch", &["tab"]);
+    draw(cx, window);
+    let state = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+    assert_eq!(
+        (state["dialog"]["title"].as_str(), state["focus"]["label"].as_str(), state["focus"]["text"].as_str()),
+        (Some("Create variable"), Some("Value"), Some("#wall_thickness * 4")),
+        "{}",
+        state["focus"]
+    );
+}
+
 /// Live2 ev1213-material-variable-tab-type-length-variable (vars): Material › Variable, "#" lists the variables with
 /// their values (no "New variable…"), "wid" leaves "#width", Tab closes the list keeping the text; ✓ does nothing
 /// (a length variable is no material), Esc closes the panel, nothing assigned.

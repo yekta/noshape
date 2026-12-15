@@ -459,8 +459,9 @@ impl FeatureDialog {
                     }
                     let picked = s.hints.has(Hints::DRIVEN_QUERY) || s.hints.has(Hints::ALLOW_ARRAY_FOCUS);
                     let mut text = vec![crate::i18n::spec(s.label).to_string()];
-                    // A box of folded items: CLEAR, then each item's title and × (live ec67-override s10).
-                    if !picked && !values.array(s.id).is_empty() {
+                    // A box of folded items: CLEAR, then each item's title and × (live ec67-override s10); Instances to skip
+                    // too (live2 ev1214-session-pattern-skip-dots s38).
+                    if (!picked || s.hints.has(Hints::ALLOW_ARRAY_FOCUS)) && !values.array(s.id).is_empty() {
                         text.push("CLEAR".into());
                     }
                     for (k, it) in values.array(s.id).iter().enumerate() {

@@ -777,6 +777,8 @@ impl Regenerator {
                                 state.touched_behind = std::mem::take(&mut ev.touched_behind);
                                 // A failed custom feature's debug() still shows (live).
                                 state.debug = std::mem::take(&mut ev.debug);
+                                // A failed pattern's instance rings stay to click (live2 ev1214-session-pattern-skip-dots s46).
+                                state.toggle_points = std::mem::take(&mut ev.toggle_points);
                                 if !ev.error_shapes.is_empty() {
                                     state.error_mesh = Some(display::tessellate_error(&noshape_kernel::Shape::compound(&ev.error_shapes), opts));
                                 }

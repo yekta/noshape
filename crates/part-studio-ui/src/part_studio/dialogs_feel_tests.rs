@@ -2579,6 +2579,52 @@ fn a_skip_ring_lights_and_a_click_skips_its_instance_then_keeps_it(cx: &mut Test
     assert_eq!(skipped(cx), vec![], "a click on the seed's dot skips nothing");
 }
 
+/// Live2 ev1214-session-pattern-skip-dots s38-s46: a Feature pattern of the boss along the block's edge, 13 mm x 3, its
+/// (1, 0) skipped, fails, yet its instances' rings stay to click ((2, 0) skipped next makes it regenerate); the field
+/// reads "Instances to skip CLEAR (1, 0) ×".
+#[gpui::test]
+fn a_failed_pattern_keeps_its_skip_rings(cx: &mut TestAppContext) {
+    use noshape_model::params::ParamValue;
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let mut start = starts["boss-block"].clone();
+    start["features"].as_array_mut().unwrap().push(serde_json::json!({ "type": "linearPattern", "name": "Linear pattern 1", "params": {
+        "patternType": "FEATURE", "directionOne": ["edge through [0, -15, 0]"], "distance": "13 mm", "instanceCount": "3", "skipInstances": true } }));
+    let (window, view) = part_studio_from(cx, "skip-rings-failed", Some(start));
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let (id, boss) = cx.update(|cx| {
+        let s = view.read(cx).studio(cx).unwrap();
+        let id = |n: &str| s.features.iter().find(|f| f.name == n).unwrap().id;
+        (id("Linear pattern 1"), id("Extrude 2"))
+    });
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
+    draw(cx, window);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the pattern's dialog").dialog.clone());
+    cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| {
+        d.set_value("instanceFunction", ParamValue::Query(vec![noshape_model::Reference::Feature(boss)]), cx);
+        d.user_focus_query("skippedInstances");
+        w.focus(&gpui::Focusable::focus_handle(d, cx), cx);
+        cx.notify();
+    }))
+    .unwrap();
+    draw(cx, window);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).toggle_points(cx).is_some_and(|p| p.len() == 3));
+    cx.update(|cx| dialog.update(cx, |d, cx| d.toggle_instance((1, 0), cx)));
+    draw(cx, window);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    draw(cx, window);
+    let got = cx.update(|cx| {
+        let s = view.read(cx).display.feature_state(id);
+        (s.map(|s| s.status), s.map(|s| s.toggle_points.len()))
+    });
+    assert_eq!(got, (Some(noshape_model::display::FeatureStatus::Error), Some(3)), "(the pattern's state, its rings) with (1, 0) skipped");
+    let state = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+    let fields = state["dialog"]["fields"].as_array().cloned().unwrap_or_default();
+    let text = fields.iter().find(|f| f["label"] == "Instances to skip").map(|f| f["text"].clone());
+    assert_eq!(text, Some(serde_json::json!("Instances to skip CLEAR (1, 0) ×")), "the field's text");
+}
+
 /// Live mistake-sweep-add-no-change: the part's front face swept along its edge at x = 40 mm runs through the part, so
 /// std's editing logic turns New to Add with the part as the merge scope.
 #[gpui::test]
