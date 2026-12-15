@@ -4,7 +4,7 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (16:48 UTC 12-15) lists/gens in /root/live2-scratch/l24; check agent_status: >200k -> notes via the lead
+## NOW (17:16 UTC 12-15) lists/gens in /root/live2-scratch/l24; check agent_status: >200k -> notes via the lead
 - (aaa) HOVER MATRIX (user P0). Kit: repo tools/ui-parity/hover_matrix (gen/an/table/hlog.js) = scratch c242 (gen.py -> rt/sc).
   16 seeds hm1215-<none|extrude|fillet|measure>-<a|b>--t<1|2> (a face/fillet/edge, b rim/vertex/region), STICKY L4.
   RUNNING l24-c247-l4 (c247/l4all.txt): extrude-b t2, fillet-a/b t2, measure-a/b t2, then none-a/b t1 redo (optional now:
@@ -16,8 +16,11 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   Findings: faces/regions hover as outline only (#ffc685); selected+hovered = selected; fillet face never preselects (tangent
   edge JIB wins); Extrude snaps hover to an accepted planar face; Fillet: vertex -> edge, region no hover; Measure = no tool
   (cells close [, clear, reopen [ since Measure keeps clicks).
-- skasm 13:44 spline/Construction ANSWERED (via lead): KFkC = spline END HANDLE; Construction lights only on the FIRST pick
-  after the spline is drawn when that pick is the handle (c246, ev1215-probe-spline-cons-*).
+- sel.js ARTEFACT (behaviours 12-15 17:15): c213/js/sel.js called every no-arg export -> cleared the selection. Fixed (only
+  h$/mt). WITHDRAWN till re-taken: 13:44 "Construction only on the FIRST pick" (KFkC = end handle stands); 12-14 (jj) line
+  unlit + Offset "no offset"; (ll) (28,0) as SECOND pick. RUNNING l24-c246e-l2 (spot-repeat-selfix t1/t2, pp467-material-
+  where), then l24-c246f-l2 (c246/l2f.txt: 3 ev1214 probes -selfix t1/t2); l24-c246w-l4 pp467-where-shows after L4's DONE.
+  pp467 (psui via lead): re-record with today's recorder (Mass properties corner button), land over the 12-07 takes.
 - skasm row 48: 14:49 a/b/c, 15:28 d/e, 15:4x f/g/h all 2/2, sent. Part 1: start levels with line 2's end only with the
   pointer on line 2's end at l AND a rest on the first line (start or inside). Part 2: control (original take) still gives
   PARALLEL; any extra pointer stop after the end rest (d, e) drops it.
@@ -35,10 +38,8 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   ellipse far part trims to the near arc (+2 COINCIDENT); near ellipse part, spline right part: hover dead -> dropped.
   Offset: typed distance ignored; circle copy always 5 mm OUTSIDE, also at real 120 ms walk/jump timing (js steps:
   hover [] right after the rim pick). r = ALWAYS Center point rectangle, g = Corner (toolbar title follows the last).
-  Mates: edit with both connectors -> a face click replaces the FIRST; after removing one (chip x) the pick fills the
-  gap (both on Part 1 -> error, Enter keeps the error row). Revolute w/o flip only translates (Part 2 buried, drag moves
-  nothing); flipped (c141/flip.js) Part 2 stands on Part 1 and a 240 px drag rotates it -14.25 deg about the mate axis,
-  one undo step. Transforms via c141/revtf.js (REST occurrences); c141/rev1.js presses a part's up face from them.
+  Mates: edit with both connectors -> a face click replaces the FIRST; removed chip -> the pick fills the gap. Revolute
+  w/o flip only translates; flipped (c141/flip.js) a 240 px drag rotates -14.25 deg, one undo (c141/revtf.js, rev1.js).
 - Workflow: L2 gen = head of c38/genl2eu.py (to the first sc[) + seeds; L4 gen = exec first 51 lines of
   c100/gen100.py (+ H, HE, PART, B/BA, TOP, CS); menus {"do":"js","file":".../b60/js/menu2.js"} -> step['js']['items'];
   analysis ~/tmp/live/an2s.py / an4c.py, px ex21/px.py <n> a b; put cu/put.py (asserts every step ok); units
