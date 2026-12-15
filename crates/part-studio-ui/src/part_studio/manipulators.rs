@@ -978,7 +978,10 @@ impl PartStudioView {
                     return self.end_manip_drag(a.param, window, cx);
                 }
                 self.manip_drag = None;
+                // A length arrow's click negates its value, so at 0 nothing flips (live2 (vv) Move face Offset 0 mm:
+                // the face clicked under the arrow stays picked, unflipped).
                 if clicked
+                    && (a.param.is_empty() || a.length != 0.0)
                     && let (Some(f), Some(e)) = (a.flip, &self.edit)
                 {
                     e.dialog.update(cx, |dlg, cx| {
