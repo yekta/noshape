@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-15 15:21 UTC; rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
+RESUME HERE (12-15 17:14 UTC; rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
 ymini2, or ymini when ymini2 is busy (lead 12-15 12:1x); timeout >= 5000 s) or vibex9 (default); land queue vibe2.
 Kernel/brep/C++: bool's gate + g++-13 vibex9. RULING f1bedcbd58: model-core-only changes need NO bool gate: full Mac
 parity (190 docs) with 0 differences outside the target + model-core --lib + model --test all.
@@ -15,22 +15,26 @@ DONE 12-15: user-docs TMPTAG3 count, all 7 (hat8, hat15, hat15b, dock, AppleWatc
 PARKED: core-se ba397f6128 WIP split-edge sense (ruling aebefa2d6a; TICKETS SURFACE-SENSE-PARASOLID P3).
 RULING 096f115deb: kernel changes confined to the chamfer/fillet builders land on full parity + kernel/model tests + g++-13
 (no bool gate); boolean.cpp, shell code, brep still gate.
-STAGE A DONE 15:13 (core-cf WIP commit 23d403d93d, not landed): blend_section/corner.rs v_corner_round_faces(shape, [t, u], r,
-[FarEnd::Wall, FarEnd::Mitre(Y)]) builds both rounds; probe: t 8.9325 (live JhC 8.9186, +0.16%, box min x 0.694 vs 0.704:
-contact 0 only grazes the wall face 23 (max g -6 um), taken at the touch = max g; live's JhI is probably where it leaves face
-22: classify against face 22 to close it), u 2.7101 (live JhG 2.7077, box and 5 edges match). Mitre = the y=0 mirror plane as a
-wall (both contacts' crossings + arc roots); u's crease runs from c3's contact 0 (live Ih) along u almost to the seam; the u
-face is the region under it, cut by face 33's extension from the crease end (JhE) to JhY. Debug ~1.7 s per side (crease 0.8 s).
-15:21: WIP fdb32b3d79: t's contact 0 now ends exactly on the tube edge (face 22|wall 23, golden search on its distance) at
-x 0.6941; live's JhI 0.7036 is the same crossing (shallow angle: um in the ball path), areas unchanged; accepted.
-STAGE B TOPOLOGY (live29.txt, per side; F29 = 4 edges r 2: t (tube 22|face 33) + u (tube|plane 32) each side, u's meet at y=0):
-tube trimmed by JhN (t c0, JhI->Ih) + JhZ (u c0, Ih->JhQ (7,0,-43.902)); the y=0 tube seam KhJB starts at JhQ (was x 5);
-face 33 (Jha) trimmed by t's c1 (KhVB JhM->Jh0 x3.07, KhZB Jh0->Jhw x5, KhRB Jhw->JhE) AND carried past x=5 as a sliver to
-Jhd (u's cut, JhE->JhY), so the 32|33 edge (now JhB) starts at JhY (5,1.3703,-42.4278); plane 32 (Jhi) trimmed by u's c1 Jhh
-(JhY->JhU (5,0,-41.68)); wall 23 grows by the region under JhR (t's wall cut JhI->JhM); KhFB (33|23) starts at JhM.
-Faces 35 -> 39 (+4 rounds). Plan: split tube/33/plane by make_edge_on contact curves, drop the strip pieces, add the 4 rounds
-+ the 33 sliver and wall region as faces on the extended surfaces, sew, unify same-surface faces (Jha one face).
-NEXT: stage B as above, C (name/route/time vs 57.5 ms), then speed. Strip TMPD notes before landing.
+F29 STAGE B+C (12-15 17:14, core-cf WIP 196a89d873, NOT landed; stage A 23d403d93d/fdb32b3d79 below it):
+corner.rs v_corners_body(shape, corners, r) -> (Shape, Vec<FaceFrom>): per corner v_corner (crease, t/u RoundSurface rows,
+contact/cut point runs); face 33 extend_face_over + reface_on (use the LAST copy's faces: reface copies all geometry);
+split_on by 4 make_edge_on cuts/corner (t c0, u c0 on tube; t c1 Jhw->JhM on ext 33; u c1 on plane 32); drop faces along
+the rounded edges; every boundary edge built ONCE (make_edge_on) and given to both faces via edge_on_face + make_face_on
+(+ .fixed() when invalid): rounds on their whole sheets, 33 sliver (Jhw->JhE, Jhd, Jhw..JhY piece), wall piece under JhR;
+sew_closing at 4.4e-7 (closes first try), merge_faces_on ext33 + wall; names by split + sew history, merged faces by box.
+v_corner_pairs pairs edges (a: other face curved, b: plane; far ends Wall / Mitre(bisector) / Section); v_corners_blend
+names Old faces / Role::Blend rounds; detail.rs tries it before rolling_ball_blend (TMPOLD env = old path, temp).
+Probe result: 39 faces valid (live 39), dv +2.35 mm3; t 8.9309 (live 8.9186), u 2.7079 (2.7077), tube 171.6427 (171.6372),
+plane 88.2655 (88.2560), 33 7.9773 (live 8.0037/7.9946: -0.2..-0.3%), crease 2.9964 (live JhJ 2.9963).
+Lessons: make_bspline_surface's BuildCurves3d is 1e-5 (sew gaps um): never sew its boundary edges; uneven crease steps
+(adaptive) made pcurves wiggle; Gauss-Jordan interpolate was O(n^3) (now banded). Crease: bracket + regula falsi, 7x.
+SPEED (the blocker): release tmp_f29_fillet on vibex9 (load 41!) new 11.2 s vs OLD 3.6 s (before naming fix: names took
+~6.8 s debug, now 3 ms). Debug body now 5.07 s: corners 2.15, split 0.9, faces+sew 1.7, merges 0.3 (4 merge_faces_on each
+BRepCheck the solid). NEXT: profile release phases (NOSHAPE_BLEND_DEBUG + .f29.sh on an idle host / Mac), cut OCCT calls
+(one merge, fewer is_valid, no reface copy), then Mac release A/B vs old 839 ms (ruling 9eb5e47488: land only if no
+slower), then full Mac parity + model-core lib + model all; strip TMPD notes, tmp_f29_probe/tmp_f29_fillet, TMPOLD.
+Scripts in core-cf: .pr.sh (debug probe, vibex9 -> /root/tmp/core/pr-cf.out), .f29.sh <variants> (release whole fillet,
+e.g. `bash .f29.sh new OLD new OLD`; logs ~/tmp/core/cf on the host).
 NOW (RULING e418f1f950): build F29-CORNER-FACES directly (closes the speed P0 and the 45 vs 39 faces together), staged
 model-core-only lands (full parity, no gate); leave the fuse's 235 ms to bool. Worktree core-cf (probe tmp_f29_probe in
 features_c.rs, .pr.sh on vibex9). Plan: A) t and u rounds as trimmed faces on the ball-loft surfaces (contact curves by
