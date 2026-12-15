@@ -26,7 +26,8 @@ QUEUE:
    for all docs, or a clean main build); only Fillet 29 of c2-impeller-loft may differ. Its crate-test step uses a
    wrong target (model-core has no tests/all.rs, fixed in .par.sh after the sync): run crate tests separately
    (`cargo test -p noshape-model-core --lib` + `-p noshape-model --test all` via rb.sh). "Every corpus": also bool's
-   gate corpora models (tools/bool/gate.sh NOSHAPE_GATE_MODELS) if the lead means those: ask. Then touch -c + land.sh.
+   LEAD 07:4x: "every corpus" = parity models + qa's compat set (the 190 docs parity_models runs) + the model crate
+   tests; bool's corpora not needed. Then touch -c + land.sh.
    core-imp's scratch saved on branch core-f29-s2-wip (WIP commit incl. TMPT/TMPW/TMPE/TMPX/TMPP/TMPF switches).
    (c) PROFILE (Mac `sample` + TMPT timers, core-imp/.smp29.sh, /root/tmp/core/sample-new.txt): old path 1060 ms = OCCT's
    failed try + side work ~0.5 s (fixed by (a)), ball_tools 278, body fuse 218. New corner (TMPC) 1858: two corner
