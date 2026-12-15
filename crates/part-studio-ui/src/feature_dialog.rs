@@ -177,6 +177,8 @@ pub struct FeatureDialog {
     pub ty: &'static FeatureType,
     units: UnitPrefs,
     inputs: HashMap<String, Entity<InputState>>,
+    /// The field [`Self::focus_field_selected`] focused, its focus event not yet handled.
+    focused_selected: Option<String>,
     pub active_query: Option<String>,
     /// The query field the Create variable popup left inactive: its picks stay the selection (live
     /// var45-create-from-field s9: the face still selected, no field active).
@@ -520,6 +522,7 @@ impl FeatureDialog {
             ty,
             units,
             inputs: HashMap::new(),
+            focused_selected: None,
             selects: HashMap::new(),
             select_actions: HashMap::new(),
             computed: HashMap::new(),
@@ -1046,6 +1049,7 @@ impl FeatureDialog {
     /// Onshape does).
     pub fn focus_field_selected(&mut self, path: &str, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(st) = self.inputs.get(path).cloned() {
+            self.focused_selected = Some(path.to_string());
             st.update(cx, |s, cx| {
                 s.focus(window, cx);
                 s.select_all(window, cx);
@@ -2133,6 +2137,12 @@ impl FeatureDialog {
             InputEvent::Focus => {
                 this.keyboard_left = false;
                 this.escape_reverted = None;
+                // Clicked while its Create variable popup is open, the field takes the keyboard with the caret at the
+                // start, nothing selected (live2 ww-variables-depth-expr-under-popup-ok s154, vf465-bad-expr s36).
+                let selected = this.focused_selected.take().is_some_and(|p| p == path_s);
+                if !selected && this.create_var.as_ref().is_some_and(|c| c.path == path_s) {
+                    state.update(cx, |s, cx| s.set_selected_range(0..0, cx));
+                }
                 // A rounded real shows every digit focused (live hole-tapped-blind-ok s12: "1.89", clicked
                 // "1.8897637795275588").
                 if let Some(ParamValue::Expr(e)) = this.get_value(&path_s)

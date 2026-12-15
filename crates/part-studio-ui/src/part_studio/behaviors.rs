@@ -2227,7 +2227,7 @@ impl PartStudioView {
 
     /// Box selection result: into the active dialog field (filtered) or
     /// the selection; Ctrl+drag deselects (Onshape).
-    pub(super) fn box_select(&mut self, ids: &[u32], deselect: bool, cx: &mut Context<Self>) {
+    pub(super) fn box_select(&mut self, ids: &[u32], crossing: bool, deselect: bool, cx: &mut Context<Self>) {
         let Some(built) = &self.built else { return };
         let targets: Vec<PickTarget> = ids.iter().filter_map(|id| built.picks.get(*id).cloned()).filter(|t| box_takes(t.kind)).collect();
         if let Some(e) = &self.edit {
@@ -2243,7 +2243,18 @@ impl PartStudioView {
                 let own = dialog.read(cx).feature.id;
                 let fitting: Vec<PickTarget> = targets.iter().filter(|t| self.face_fits(&t.reference, filter) && !made_by(&t.reference, own)).cloned().collect();
                 // One edit: the field fills (its limit's newest picks), then the focus moves on once.
-                let picks: Vec<Reference> = box_field_picks(&fitting, filter).into_iter().filter(|r| current.contains(r) == deselect).cloned().collect();
+                let mut picks: Vec<Reference> = box_field_picks(&fitting, filter).into_iter().cloned().collect();
+                // A parts field takes the parts the box takes, newest first (live2 tt-bool-union-box s8: a window round
+                // both parts gives "Part 2", "Part 1"; tt-bool-subtract-box: Part 1 across its border isn't taken).
+                if filter.intersects(QueryFilter::BODY) && !filter.intersects(QueryFilter::ANY_FACE) {
+                    let in_box: HashSet<&Reference> = targets.iter().map(|t| &t.reference).collect();
+                    let parts = self.display.bodies.iter().rev().filter(|b| !b.hidden && self.takes_body(&b.id, filter)).filter(|b| match crossing {
+                        true => b.face_refs.iter().chain(&b.edge_refs).any(|r| in_box.contains(r)),
+                        false => !b.face_refs.is_empty() && b.face_refs.iter().all(|r| in_box.contains(r)),
+                    });
+                    picks.extend(parts.map(|b| Reference::Body(b.id.clone())));
+                }
+                picks.retain(|r| current.contains(r) == deselect);
                 // An empty box edits nothing: ✓ stays as it was (live gd457-extrude-drag s11).
                 if !picks.is_empty() {
                     dialog.update(cx, |d, cx| {

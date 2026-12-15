@@ -4294,6 +4294,51 @@ fn a_click_on_a_merged_preview_face_toggles_its_own_part(cx: &mut TestAppContext
     assert_eq!(got, vec![vec![Some(0)], vec![Some(0), Some(1)]], "Tools (as Part 1 = 0, Part 2 = 1) after each Shift-click on the cylinder's top");
 }
 
+/// Live2 tt-bool-union-box s8, tt-bool-subtract-box s8: a window box into Boolean's Tools takes the parts wholly inside it,
+/// the newest first ("Part 2", "Part 1"); one round Part 2 alone leaves Part 1, which crosses its border. A crossing box
+/// takes a part it touches.
+#[gpui::test]
+fn a_box_fills_booleans_tools_with_its_parts(cx: &mut TestAppContext) {
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "dlg-box-bool-tools", Some(starts["overlap"].clone()));
+    wait_until(cx, window, |cx| view.read(cx).display.bodies.len() == 2 && !view.read(cx).ui_busy());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("booleanBodies", w, cx))).unwrap();
+    wait_until(cx, window, |cx| view.read(cx).edit.is_some() && !view.read(cx).ui_busy());
+    draw(cx, window);
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().unwrap().dialog.clone());
+    // Each part's face and edge pick ids, faces first.
+    let (parts, ids) = cx.update(|cx| {
+        let v = view.read(cx);
+        let built = v.built.as_ref().expect("a built scene");
+        let parts: Vec<Reference> = v.display.bodies.iter().map(|b| Reference::Body(b.id.clone())).collect();
+        let ids: Vec<Vec<u32>> = v.display.bodies.iter().map(|b| b.face_refs.iter().chain(&b.edge_refs).flat_map(|r| built.picks.ids_for(r).iter().copied()).collect()).collect();
+        (parts, ids)
+    });
+    let tools = |cx: &mut TestAppContext| cx.update(|cx| dialog.read(cx).feature.params.query("tools").to_vec());
+    let settle = |cx: &mut TestAppContext| {
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        draw(cx, window);
+    };
+    // Part 2, and of Part 1 only an edge.
+    let part2: Vec<u32> = ids[1].iter().copied().chain(ids[0].last().copied()).collect();
+    view.update(cx, |v, cx| v.box_select(&part2, false, false, cx));
+    settle(cx);
+    assert_eq!(tools(cx), vec![parts[1].clone()], "a window round Part 2 alone");
+    view.update(cx, |v, cx| v.box_select(&part2, false, true, cx));
+    settle(cx);
+    assert_eq!(tools(cx), Vec::<Reference>::new(), "a Ctrl box takes it out");
+    view.update(cx, |v, cx| v.box_select(&ids[0][..1], true, false, cx));
+    settle(cx);
+    assert_eq!(tools(cx), vec![parts[0].clone()], "a crossing box over one of Part 1's faces");
+    view.update(cx, |v, cx| v.box_select(&ids[0][..1], true, true, cx));
+    settle(cx);
+    assert_eq!(tools(cx), Vec::<Reference>::new());
+    // (Last: Union's preview of both makes one body.)
+    view.update(cx, |v, cx| v.box_select(&ids.concat(), false, false, cx));
+    settle(cx);
+    assert_eq!(tools(cx), vec![parts[1].clone(), parts[0].clone()], "a window round both: the newest first");
+}
+
 /// Live ev1213-extrude-region-picked-mod-click-it s31: in Extrude, the picked region on a part's top right-clicked (or
 /// Ctrl-clicked) under the preview opens the region's menu (Hide other sketches…), as a click there takes the region,
 /// not the part face's under it (Isolate…, Make transparent…).

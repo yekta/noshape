@@ -3445,7 +3445,7 @@ impl PartStudioView {
                 // Ctrl+drag deselects (Onshape). The box reaches behind what
                 // is in front (box_select.rs).
                 let ids = self.box_ids(*rect, *crossing, cx);
-                self.box_select(&ids, modifiers.control || modifiers.platform, cx);
+                self.box_select(&ids, *crossing, modifiers.control || modifiers.platform, cx);
             }
             ViewportEvent::ContextMenu { pick, position } => {
                 // A datum symbol under the pointer has its own menu.

@@ -4415,8 +4415,8 @@ fn box_select_with_a_dialog_open(cx: &mut TestAppContext) {
     cx.update_window(window, |_, _, cx| {
         view.update(cx, |v, cx| {
             assert!(v.edit.is_some(), "the Fillet dialog is open");
-            v.box_select(&ids, false, cx);
-            v.box_select(&ids, true, cx);
+            v.box_select(&ids, false, false, cx);
+            v.box_select(&ids, false, true, cx);
         })
     })
     .unwrap();
@@ -4431,7 +4431,7 @@ fn an_empty_box_leaves_the_check_disabled(cx: &mut TestAppContext) {
     draw(cx, window);
     let dialog = view.update(cx, |v, _| v.edit.as_ref().expect("the Extrude dialog").dialog.clone());
     assert!(!cx.update(|cx| dialog.read(cx).can_submit()), "a new Extrude opens with ✓ disabled");
-    view.update(cx, |v, cx| v.box_select(&[], false, cx));
+    view.update(cx, |v, cx| v.box_select(&[], false, false, cx));
     draw(cx, window);
     assert!(!cx.update(|cx| dialog.read(cx).can_submit()), "the empty box edits nothing");
 }
@@ -4457,7 +4457,7 @@ fn a_box_leaves_a_one_pick_fields_pick(cx: &mut TestAppContext) {
         d.active_query = Some("axis".into());
     }));
     let ids: Vec<u32> = edges.iter().map(|e| e.0).collect();
-    view.update(cx, |v, cx| v.box_select(&ids, false, cx));
+    view.update(cx, |v, cx| v.box_select(&ids, false, false, cx));
     draw(cx, window);
     assert_eq!(cx.update(|cx| dialog.read(cx).selected_refs()), vec![edges[0].1.clone()], "Axis of pattern keeps its edge");
 }

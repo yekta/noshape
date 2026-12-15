@@ -510,6 +510,29 @@ fn ok_under_create_variable_waits_for_the_next_click_outside(cx: &mut TestAppCon
     assert_eq!(depth.as_deref(), Some("#width/4 + 1 mm"));
 }
 
+/// Live2 ww-variables-depth-expr-under-popup-ok s154 (ev1214-session-variables s154, vf465-bad-expr s36 alike): Depth clicked
+/// while its Create variable popup is open takes the keyboard with the caret at the start, nothing selected, the popup
+/// still open.
+#[gpui::test]
+fn a_field_clicked_under_its_create_variable_popup_has_the_caret_at_the_start(cx: &mut TestAppContext) {
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "fl-cv-caret", Some(starts["vars"].clone()));
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+    let extrude = cx.update(|cx| view.read(cx).studio(cx).unwrap().features.iter().find(|f| f.name == "Extrude 1").unwrap().id);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(extrude, w, cx))).unwrap();
+    draw(cx, window);
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the Extrude dialog").dialog.clone());
+    type_in(cx, window, &dialog, "depth", "#nosuch", &["tab"]);
+    draw(cx, window);
+    let st = cx.update(|cx| dialog.read(cx).field_state("depth").expect("Depth"));
+    cx.update_window(window, |_, w, cx| w.focus(&st.read(cx).focus_handle(cx), cx)).unwrap();
+    draw(cx, window);
+    assert_eq!(cx.update(|cx| (st.read(cx).value().to_string(), st.read(cx).selected_range())), ("#nosuch".to_string(), 0..0));
+    let state = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+    assert_eq!(state["dialog"]["title"].as_str(), Some("Create variable"), "the popup stays open");
+}
+
 /// Live2 ev1214-session-variables s166, s177: with #a's dialog open, the Variables below it read as typed ("#t = 0.25 in",
 /// "#h = #a * 2"), the ones above and every row once it closes read their values.
 #[gpui::test]
