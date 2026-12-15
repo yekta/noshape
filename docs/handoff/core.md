@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-15 06:24 UTC; rulings a1fea508b1, aebefa2d6a). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
+RESUME HERE (12-15 07:40 UTC; rulings a1fea508b1, aebefa2d6a). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
 ymini2, one slot, long waits: timeout >= 5000 s) or vibex9 (default); gates + land queue vibe2. Kernel/brep/C++: bool's
 gate + g++-13 vibex9. F29 corners: each stage behind bool's gate (lead). Fillet SPEED is bool's (2d0091671f).
 LANDED 12-15: Fill/boss 7525043671, flange T1 432ee6c9f3, loft 8a491ba99b (core-s6 / core-loft-tn removed).
@@ -35,6 +35,10 @@ QUEUE:
    the old free-end sliver 0.0208. NEXT: grow the corner to t_run less u's ball zone (not u_run), then the face-30
    extension past x 5 (live to 5.026 = the crease end), naming of the corner piece (now all u's), T1 on face
    areas/count, remove the old whole/wedge/LEAN V path, rewrite clean, gate.
+   SPEED (lead 12-15: >= 100 ms and >= 2x live -> the speed fix is part of the stage): Mac release A/B alternating x3
+   (core-imp/.ab29.sh, fillet time_ms): old path 1059-1065 ms, new (TMPC) 1864-1868 ms, live 57.5 ms (behaviours.md
+   row 30). The 2.3 s before included the 1 MB import. Profile both (Mac `sample`) next; asked lead who owns the old
+   1.06 s base (bool owns fillet speed, 2d0091671f).
    LIVE TOPOLOGY: core-scratch/c2-impeller-loft-live.jsonl.bak-core-0650 (features 28 -> 29), /root/tmp/core/live29.txt.
    A SCORE cause covering >= 3 docs goes ahead of the corners.
 2. User-docs TMPTAG3 count RUNNING: unit core-udocs-0358 (core-f15 rebased on 7f25c80efe, .udocs.sh, slot timeout now
