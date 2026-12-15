@@ -97,6 +97,9 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   ad3c15314f 238 ("tries each once, without the retries at slightly smaller sizes": took back most of it), c434d1ac66 (v0.4.98) 241 ms.
   The rest of 74de5e5d90's retry is still there; likely (not checked) Chamfer 4 now takes the retry path where v0.4.97 built it on the first try.
   Repro: `noshape-cli feature_list cli-delete-crash.noshape` (qa-scratch/compat/bismac-ch4*.txt, bisfeat-ch4.txt).
+  core 12-15 14:44: queued 50bc1133. Chamfer 4's first OCCT try fails in every version; v0.4.97 then built it with a later fallback
+  (~20 ms), 74de5e5d90 put three failing start retries (~80 ms Mac) before it. The starts now run after every other build:
+  ymini release 238 -> 157 ms, same parts; Mac parity unchanged (161/189).
 - [ ] P2 **WORKSHOP-PIPE-BSURF-RELAXED (core)**: on main 9b96809ee1 the first difference is feature 17 "Boundary surface - Top"
   (and 18 "- Bottom"): live INFO "Boundary condition tolerances had to be relaxed to construct a surface.", ours OK; faces /
   edges / vertices match (5/17/13, 6/18/13), areas within the band at 17, 18's 4317.12 mm² vs live 4303.46. Only these two of

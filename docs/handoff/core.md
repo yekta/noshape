@@ -1,14 +1,16 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-15 12:54 UTC; rulings f1bedcbd58, 500011330e, e418f1f950). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
+RESUME HERE (12-15 14:44 UTC; rulings f1bedcbd58, 500011330e, e418f1f950). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
 ymini2, or ymini when ymini2 is busy (lead 12-15 12:1x); timeout >= 5000 s) or vibex9 (default); land queue vibe2.
 Kernel/brep/C++: bool's gate + g++-13 vibex9. RULING f1bedcbd58: model-core-only changes need NO bool gate: full Mac
 parity (190 docs) with 0 differences outside the target + model-core --lib + model --test all.
 LANDED 12-15: V-corner skip 2c4b6efd, stage 1 crease 0c4bc34e26, TICKETS 0483abad04 (+ Fill/boss, flange T1, loft).
-QUEUED 12-15 12:5x: 0bae6b93 (core-spd): F29 volume trims (result-neutral; ~6% of F29's samples) + parity_models area
-band spanning live's evArea and its face-area sum when they disagree (RULING 500011330e; ops test
-live_areas_that_disagree_band_both). Mac re-score 161/189 (was 158): surf-intro-offset, surf-intro-fill,
-surf-workshop-bridging now match, nothing else changed. After it lands: remove worktree core-spd (untracked .ct/.kp/.psc/
-.smp.sh only), Mac ~/noshape-host/tmp/core-spd.
+LANDED 12-15: 0bae6b93 (F29 volume trims + parity area band, RULING 500011330e; Mac 161/189).
+QUEUED 12-15 14:44: 50bc1133 (core-chf) P0 SPEED-CHAMFER4-RETRY: an equal chamfer's OCCT start-edge retries (74de5e5d90)
+run only after every other build (kernel set_chamfer_starts 0/1/2: chamfer_checked_first_start, chamfer_from_other_starts;
+detail.rs chamfer_in calls the starts last). cli-delete-crash Chamfer 4: Mac release 238 -> 157 ms (v0.4.97's), same 6
+parts; Mac parity 161/189 identical diffs; kernel blend 75, model chamfer 34 + features_b 111, model-core lib ok; g++-13 ok.
+After it lands: remove worktree core-chf (untracked .ch*/.ct/.g13/.psc.sh) and core-spd, Mac ~/noshape-host/tmp/core-chf,
+core-spd, core-imp; vibex9 ~/tmp/core/chf, ~/tmp/core/spd.
 DONE 12-15: user-docs TMPTAG3 count, all 7 (hat8, hat15, hat15b, dock, AppleWatchDock, macmini-m6, rack) 0 tags 0 errors.
 PARKED: core-se ba397f6128 WIP split-edge sense (ruling aebefa2d6a; TICKETS SURFACE-SENSE-PARASOLID P3).
 NOW (RULING e418f1f950): build F29-CORNER-FACES directly (closes the speed P0 and the 45 vs 39 faces together), staged
