@@ -5834,7 +5834,8 @@ impl SketchEditor {
             [a, b] => {
                 // Live psui/sketch-readouts (11-17): the labels' order follows the kinds, never the pick order; arcs
                 // count as their arc for Min and Max.
-                let kind = |e: EntityId| match (sk.point(e), sk.curve(e)) {
+                // (A spline's handle is its tip: live2 spot-repeat-selfix s133, the spline and its handle "Min dist".)
+                let kind = |e: EntityId| match (sk.point(e).or_else(|| sk.spline_arm_tip(e)), sk.curve(e)) {
                     (Some(p), _) => Some(Pick::Point(p)),
                     (_, Some(Curve2::Line { a, b })) => Some(Pick::Segment(a, b)),
                     (_, Some(Curve2::Circle { center, radius })) => Some(Pick::Round(Round { center, radius, start: 0.0, sweep: TAU })),
@@ -5843,6 +5844,13 @@ impl SketchEditor {
                     }
                     _ => None,
                 };
+                // (A spline's handle and a spline: the distance from its tip, live2 spot-repeat-selfix s133 "Min dist 0.178".)
+                let point_and_curve = |p: EntityId, c: EntityId| Some((sk.spline_arm_tip(p)?, kind(c).is_none().then_some(c)?));
+                if let Some((p, c)) = point_and_curve(*a, *b).or_else(|| point_and_curve(*b, *a))
+                    && let Some(d) = sk.distance_to(c, p)
+                {
+                    return one("Min dist", len(d));
+                }
                 let (Some(ka), Some(kb)) = (kind(*a), kind(*b)) else { return line_meets_curve(sk, *a, *b, units).or_else(|| line_meets_curve(sk, *b, *a, units)).unwrap_or_default() };
                 let min_max_center = |(min, max): (f64, f64), center: f64| vec![("Min dist".into(), len(min)), ("Max dist".into(), len(max)), ("Center dist".into(), len(center))];
                 match (ka, kb) {
@@ -21614,6 +21622,14 @@ mod tests {
             assert_eq!(nums.len(), 3, "{}", r[0].1);
             assert!((nums[0] - tip.x * 1000.0).abs() < 1e-3 && (nums[1] - tip.y * 1000.0).abs() < 1e-3, "{} vs the tip {tip}", r[0].1);
             assert!(ed.construction_shown(&d), "Construction lit");
+            // With the spline: the distance from the tip to it (live2 spot-repeat-selfix s133 "Min dist"), Construction off.
+            ed.selection = vec![s, arm];
+            let tip = d.sketch.spline_arm_tip(arm).unwrap();
+            let want = d.sketch.distance_to(s, tip).unwrap();
+            let r = ed.selection_readout(&d, &UnitPrefs::default());
+            assert_eq!((r.len(), r[0].0.as_str()), (1, "Min dist"), "{r:?}");
+            assert!((r[0].1.split_whitespace().next().unwrap().parse::<f64>().unwrap() - want * 1000.0).abs() < 1e-3, "{r:?}");
+            assert!(!ed.construction_shown(&d), "Construction off with the spline");
         }
     }
 
