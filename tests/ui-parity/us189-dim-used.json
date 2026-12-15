@@ -1,6 +1,6 @@
 {
  "name": "us189-dim-used",
- "about": "A box: Top sketch rectangle (-10, -5)-(30, 15) extruded Symmetric 20 (z -10..10). Sketch on Top (z 0, through the box's middle), iso (shift+7). Use (u) the top front edge (0, -5, 10) (a used line at y -4.82, x -10..30.07), Escape twice, n (top view); Dimension (d) on the used line (10, -4.82), placed at (10, -15): a LENGTH 40.07 (driving or driven?), or nothing?. Live: d on the used line and a click at (10, -15) places no dimension (dimensions empty after the click and after Enter).",
+ "about": "A box: Top sketch rectangle (-10, -5)-(30, 15) extruded Symmetric 20 (z -10..10). Sketch on Top (z 0, through the box's middle), iso (shift+7). Use (u) the top front edge (0, -5, 10) (a used line at y -4.82, x -10..30.07), Escape twice, n (top view); Dimension (d) on the used line (10, -4.82), placed at (10, -15): a LENGTH 40.07 (driving or driven?), or nothing?. Live (re-recorded 12-15, 3 of 3 takes; also 6 of 6 in the aa3/aa5 controls: the 12-05 'no dimension' didn't reproduce): d picks the used line (JIB) at (10, -4.82); the click at (10, -15) places a LINEAR dimension with the value box open on '40.00948 mm' (all selected); Enter keeps it, and it is still there after Escape twice.",
  "area": "sketch",
  "source": "live: depth batch 189 (sketch Use, 3), 2026-12-05",
  "start": "empty",
@@ -366,6 +366,14 @@
    "ms": 1200
   },
   {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b61/js/errdump.js"
+  },
+  {
    "do": "shot",
    "name": "placed"
   },
@@ -400,6 +408,14 @@
    "do": "wait",
    "until": "ms",
    "ms": 1200
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b61/js/errdump.js"
   },
   {
    "do": "shot",
