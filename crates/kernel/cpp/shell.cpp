@@ -12700,11 +12700,60 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       };
       const bool ours       = quick_boolean_ours();
       const bool one_broken = !ours && broken(fu_out);
-      if (one_broken || (!ours && uncovers_a_slab(fu_out)))
+      std::vector<TopoDS_Shape> all;
+      for (const TopoDS_Shape& x : tools)
+        all.push_back(x);
+      // Inward, the part less a fuse short of pieces of slabs, each piece wholly inside a slab, fused back (none: the
+      // part already inside). The redo can only grow the union, so it covers the part as well and the common is the
+      // same part (cli-fillet2-segv's Shell 2, walls filling the part: 1.4 s of redo on vibe2; SLAB-PAIRS).
+      const auto patched = [&] {
+        ShapeList    a1, a2, pieces;
+        TopoDS_Shape gone, pu;
+        HHist        gh, ph;
+        a1.Append(solid);
+        a2.Append(fu_out);
+        if (!quick_boolean(1, a1, a2, bop_parallel(), gone, gh, false, which))
+          return false;
+        for (TopExp_Explorer e(gone, TopAbs_SOLID); e.More(); e.Next())
+        {
+          const double vp = volume_of(e.Current());
+          Bnd_Box      pb;
+          BRepBndLib::Add(e.Current(), pb);
+          bool inside = false;
+          for (size_t k = 0; k < all.size() && !inside; ++k)
+          {
+            if (tool_boxes[k].IsOut(pb))
+              continue;
+            ShapeList    p1, p2;
+            TopoDS_Shape left;
+            HHist        lh;
+            p1.Append(e.Current());
+            p2.Append(all[k]);
+            inside = quick_boolean(1, p1, p2, false, left, lh, false, which) && volume_of(left) <= vp * 1e-6;
+          }
+          if (!inside)
+            return false;
+          pieces.Append(e.Current());
+        }
+        if (pieces.IsEmpty())
+          return true;
+        a2.Clear();
+        a2.Append(fu_out);
+        if (!quick_boolean(0, a2, pieces, bop_parallel(), pu, ph, false, which) || broken(pu))
+          return false;
+        if (!fu_hist.IsNull() && !ph.IsNull())
+          fu_hist->Merge(ph);
+        fu_out = pu;
+        return true;
+      };
+      const bool short_of_some = !one_broken && !ours && uncovers_a_slab(fu_out);
+      if (short_of_some && sign < 0 && patched())
       {
-        std::vector<TopoDS_Shape> all;
-        for (const TopoDS_Shape& x : tools)
-          all.push_back(x);
+        if (dbg)
+          std::fprintf(stderr, "slabs: the fuse came back without pieces of slabs, each inside one: fused back\n");
+      }
+      else if (one_broken || short_of_some)
+      {
         TopoDS_Shape tr_out;
         HHist        tr_hist;
         const bool   tree = fuse_tree_scaled(all, bop_parallel(), tr_out, tr_hist);
