@@ -1,27 +1,41 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-15 20:49 UTC; rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
+RESUME HERE (12-16 00:1x UTC; rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
 ymini2, or ymini when ymini2 is busy; timeout >= 5000 s) or vibex9 (default); land queue vibe2. ymini and ymini2 are
 different Macs: compare times only within one host.
 Kernel/brep/C++: bool's gate + g++-13 vibex9. RULING f1bedcbd58: model-core-only changes need NO bool gate: full Mac
 parity (190 docs) with 0 differences outside the target + model-core --lib + model --test all.
-LANDED 12-15: V-corner skip 2c4b6efd, crease 0c4bc34e26, 0bae6b93 (F29 trims + area band), 4d39996937 SPEED-CHAMFER4-RETRY.
-QUEUED 12-15 20:4x: b3405494 (core-cf, 1 commit 082b842bf0) F29-CORNER-FACES: impeller Fillet 29's V corners built face by
-face (corner.rs v_corners_body / v_corner_pairs / v_corners_blend; detail.rs tries it before rolling balls), live's 39
-faces. Mac release alternating (ymini2, 7 pairs): new 773 ms median vs old path 846 (6 of 7 faster; live 54 ms). Full
-Mac parity 161/189 both, ONLY F29 differs: 39/105/67 faces/edges/vertices (live 39/107/69; main 45/123/79). model-core lib
-158 ok, model all 827 ok, clippy clean. T1 features_c impeller_fillet_29_builds_lives_v_corner_faces (areas 0.5 %).
-If it fails: fix forward in core-cf. After it lands: remove worktrees core-cf (untracked .cl .cmp .ct .f29 .f29mac .pr
-.prof .prof2 .psc .t .sh by exact name) and core-pbase (.psc.sh); Mac ~/noshape-host/tmp/core-cf, core-pbase and
-~/noshape-host/agents/core-pbase (ymini), agents/core-cf (ymini2); vibex9 ~/tmp/core/cf.
-F29 SPEED LEFT (P0 gap: 773 vs live 54 ms). vibex9 release body phases (load ~35, total 1.67 s): corners 0.21, refaces
-0.12 (two reface_on copies), split_on 0.60 (boolean.cpp host(): BRepExtrema per piece + GeomProjLib::Curve2d; gated),
-faces 0.27 (make_face_on + fixed for 6 of 8 invalid), sew 0.03, 4 merges 0.25 + is_valid 0.06 (each merge =
-UnifySameDomain + BRepCheck of the whole body). The Mac gain is only 9 % vs 2x on vibex9: profile on the Mac first
-(sample, mac-sample-profiling). Ideas: faces built from their boundaries instead of split_on (sewing joins T-junctions),
-merged faces built directly (skip merge_faces_on), one reface. Fixed so far: seeded wall projections (unseeded
-project_point builds OCCT's grid each call), no edge_on_face (its 17 unseeded projections a face).
-Also open: edges 105 vs live 107 (likely an extra vertex on face 33's pieces); v_corner's faces_too / v_corner_round_faces
-stage-A path is unused (its loops feed only RoundSurface::face): remove in a later cleanup.
+LANDED 12-15: bbf7ad549c F29-CORNER-FACES (39 faces, was queued b3405494). core-pbase removed and recreated (below).
+F29 SPEED STAGE (worktree core-cf, WIP commit eba4264897 on origin/main 0bd77d98ef + uncommitted edits; NOT LANDED):
+ kernel, fillet-only fns in features.cpp (+ noshape_occt.hpp, ffi.rs, construct.rs): op_split_faces_along (each cut's
+ face given, its own pcurve; no host search: split_on's BRepExtrema host() was 2/3 of the body), merge_faces_on_all (one
+ unify, unchecked), make_edge_on_uv, edge_with_curve_on_uv (edge copy + pcurve from known (u,v), params by foot on the
+ curve), make_face_on_own_curves (edges EmptyCopied: BRepBuilderAPI_Copy of a lone wire DROPS pcurves, so make_face_on
+ re-projected every edge), reface_on_unchecked. LEAD 12-16: reface_on_unchecked must live in features.cpp, build.cpp
+ untouched (096f115deb covers only fillet builders). DONE in the uncommitted edits (copied body; build.cpp restored to
+ main) but NOT YET BUILT: rebuild + clippy + g++-13 first.
+ corner.rs: v_corner has no faces_too; VCorner carries sheets + sides (expanded (u,v) loops, RoundSurface::sides);
+ v_corner_round_faces / face() removed; rounds' edges = the cut edges with curves on the round from (u,v), crease and
+ mitre make_edge_on_uv; split via split_faces_along (split_on fallback); one merge_faces_on_all; reface unchecked.
+ NUMBERS: Mac loop (tmp_f29_loop, import + fillet regen) 450 -> 205 ms on ymini2, fillet ~140 ms (68 %). Parity harness
+ ymini alternating 7 pairs: F29 new 572 vs main 1021 ms median (7/7 faster; live 54). Harness time >> loop time: profile
+ the parity doc's F29 (what besides v_corners_blend). Left in the fillet: rounds_crease ~38 ms (off_b fixed-point +
+ rolling_ball; end bisection 60 iters), final body.is_valid ~19 ms, split ~11, sew ~8.
+ CHECKS (before the features.cpp move): vibex9 kernel all 709 ok, kernel lib 12, model-core lib 158, model all 828,
+ clippy clean, g++-13 build ok. Full Mac parity (ymini) 161/189 new and main, ONLY F29 differs: edges/vertices 103/65
+ vs main 105/67 (live 107/69) -> HOLD: find the 2 lost edges before landing (lead). Not the merge (all vs each: same
+ counts) nor the split (split_on toggle TMPS: same) in the loop's Shape counts (106/70 both); so likely the rounds'
+ edges/sewing. Running at compaction: .dmp.sh on ymini dumps sorted edges (length, ends, mm) to ymini
+ ~/noshape-host/tmp/core-cf/edges-new.txt (core-cf) and edges-main.txt (core-pbase, loop test appended uncommitted):
+ diff them, fix, re-run full Mac parity (.psc.sh: full parity + 7 alternating pairs vs ~/noshape-host/tmp/core-cf/ops-main,
+ main's binary built by core-pbase/.pb.sh) and .ct.sh on vibex9 (clippy, kernel/model tests, g++-13).
+ BEFORE LANDING remove from core-cf: features_c.rs tmp_f29_loop test (copy in /root/tmp/core/scripts/tmp_f29_loop.rs),
+ the TMPM and TMPS env toggles in corner.rs (keep one merge_faces_on_all and split_faces_along with split_on fallback).
+ Squash into one commit "core: impeller Fillet 29 ... faster" after a clean rebase; land.sh (kernel C++: g++-13 done).
+ Cleanup after: core-pbase worktree (untracked .pb.sh .pbp.sh .dmp.sh, features_c.rs edit: git checkout), ymini
+ ~/noshape-host/{tmp,agents}/core-pbase, ymini/ymini2 tmp/core-cf + agents/core-cf, vibex9 ~/tmp/core/cf ~/agents/core-cf;
+ core-cf untracked .chk .cl .cmp .ct .dmp .f29 .f29mac .pr .prof .prof2 .psc .smp .smp1 .smpm .t .t1 .sh.
+ Profiles: /root/tmp/core/smp/sample{,2,3}.txt; tools /root/skasm-scratch/bin/sample_children.py / sample_parents.py.
+Also open: v_corner faces_too path removed (done in this stage).
 PARKED: core-se ba397f6128 WIP split-edge sense (ruling aebefa2d6a; TICKETS SURFACE-SENSE-PARASOLID P3).
 RULING 096f115deb: kernel changes confined to the chamfer/fillet builders land on full parity + kernel/model tests + g++-13
 (no bool gate); boolean.cpp, shell code, brep still gate.
