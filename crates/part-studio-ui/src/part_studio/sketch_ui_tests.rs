@@ -15571,6 +15571,42 @@ fn a_spline_handle_tip_takes_its_arm_within_10_px(cx: &mut TestAppContext) {
     }
 }
 
+/// Live2 sc194-cpat-delete-seed: after a circular pattern of a circle, a click on the seed's rim takes all 3 circles,
+/// and Delete drops only the pattern: the circles and the pattern's centre point stay.
+#[gpui::test]
+fn a_click_on_a_patterned_circle_takes_the_pattern_and_delete_drops_only_it(cx: &mut TestAppContext) {
+    let mm = |x: f64, y: f64| DVec2::new(x, y) * 1e-3;
+    let (window, view) = sketch_with(cx, "cpat-delete-seed", Tool::Circle);
+    for q in [mm(20.1017, 0.0), mm(25.06, 0.0)] {
+        let p = on_screen(cx, &view, q);
+        click(cx, window, &view, (p.x, p.y));
+    }
+    keys(cx, window, &["escape", "escape"]);
+    sketch_in_tool(cx, window, view.clone(), Tool::CircularPattern);
+    let rim = on_screen(cx, &view, mm(25.0, 0.0));
+    click(cx, window, &view, (rim.x, rim.y));
+    let empty = on_screen(cx, &view, mm(60.0, 40.0));
+    click(cx, window, &view, (empty.x, empty.y));
+    keys(cx, window, &["escape", "escape"]);
+    draw(cx, window);
+    let circles = |cx: &mut TestAppContext| cx.update(|cx| {
+        let d = view.read(cx).sketch_data(cx).unwrap();
+        let mut c: Vec<_> = d.sketch.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Circle).map(|e| e.id).collect();
+        c.sort();
+        (c, d.patterns.len(), d.sketch.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Point && e.construction).count())
+    });
+    let (all, patterns, points) = circles(cx);
+    assert_eq!((all.len(), patterns), (3, 1), "the seed and 2 copies, one pattern");
+    click(cx, window, &view, (rim.x, rim.y));
+    let mut selected = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().selection.clone());
+    selected.sort();
+    assert_eq!(selected, all, "the rim click takes all 3 circles");
+    keys(cx, window, &["delete"]);
+    draw(cx, window);
+    let linked = cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.constraints().any(|c| matches!(c.kind, noshape_sketch::ConstraintKind::CircularPatternLink { .. })));
+    assert_eq!((circles(cx), linked), ((all, 0, points), false), "the circles and the centre point stay, the pattern goes");
+}
+
 /// qa FLOW-HOLE-ON-FACE-SKETCH-NO-SCOPE (live hole-1125): a Hole at a point sketched on the part's top face fills
 /// Merge scope with the part at the first pick, as one on the Top plane does.
 #[gpui::test]

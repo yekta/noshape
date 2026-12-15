@@ -191,7 +191,8 @@ impl PartStudioView {
             let whole = data.as_ref().filter(|_| !ed.selection_is_pasted()).map(|d| d.whole_texts(&ed.selection)).unwrap_or_default();
             let mut texts = std::collections::HashSet::new();
             let first_of_text = |e: &&noshape_sketch::EntityId| data.as_ref().and_then(|d| d.text_of_entity(**e)).filter(|t| whole.contains(t)).is_none_or(|t| texts.insert(t));
-            let boxed = self.pattern_box_open();
+            // A pattern a click took is in another of live's selections: its reader counts none (live2 sc194-cpat-delete-seed).
+            let boxed = self.pattern_box_open() || data.as_ref().is_some_and(|d| ed.pattern_selected(d).is_some());
             // A face's loop being offset reads as the face (live of468-offset-face s14).
             if let Some(face) = self.offset_face_pick() {
                 return vec![face];

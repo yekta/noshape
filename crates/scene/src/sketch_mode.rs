@@ -794,6 +794,8 @@ pub struct SketchEditor {
     /// The model's vertices in the sketch's plane (the view fills it once a sketch is open; one behind a part snaps too).
     pub model_vertices: std::sync::OnceLock<Vec<(noshape_model::reference::Reference, DVec2)>>,
     pub selection: Vec<EntityId>,
+    /// The circular pattern a click on its seed took (the selection is its circles while it holds).
+    pub selected_pattern: Option<u32>,
     pub selected_constraints: Vec<ConstraintId>,
     /// The pointer is over a constraint glyph (the host's hit test, set before each pointer move).
     pub on_glyph: bool,
@@ -1862,6 +1864,7 @@ impl SketchEditor {
             model_lines: std::sync::OnceLock::new(),
             model_vertices: std::sync::OnceLock::new(),
             selection: Vec::new(),
+            selected_pattern: None,
             selected_constraints: Vec::new(),
             on_glyph: false,
             was_on_glyph: false,
@@ -6903,6 +6906,13 @@ impl SketchEditor {
             Some(DragState::Pending { entity, .. }) => {
                 // A curve or point clicked drops a selected constraint glyph (live2 glyph-select (b)).
                 self.selected_constraints.retain(|c| data.sketch.constraint(*c).is_some_and(|k| k.kind.is_dimension()));
+                // A circular pattern's seed takes the whole pattern, its circles lit (live2 sc194-cpat-delete-seed).
+                if let Some(p) = data.patterns.iter().find(|p| p.circular && !p.polygon && p.seeds.contains(&entity.0)) {
+                    let pattern = p.id;
+                    self.selection = pattern_members(data, pattern);
+                    self.selected_pattern = Some(pattern);
+                    return EditOutcome::redraw();
+                }
                 if let Some(pos) = self.selection.iter().position(|e| *e == entity) {
                     self.selection.remove(pos);
                 } else {
@@ -8444,7 +8454,31 @@ impl SketchEditor {
         !self.selection.is_empty() && self.selection == self.pasted
     }
 
+    /// The circular pattern whose circles are the selection, as a click on its seed took them.
+    pub fn pattern_selected(&self, data: &SketchData) -> Option<u32> {
+        let id = self.selected_pattern?;
+        let mut members = pattern_members(data, id);
+        let mut selection = self.selection.clone();
+        members.sort();
+        selection.sort();
+        (!members.is_empty() && members == selection).then_some(id)
+    }
+
     pub fn delete_selection(&mut self, data: &mut SketchData) -> bool {
+        // A selected pattern goes alone: its circles and centre point stay (live2 sc194-cpat-delete-seed).
+        if let Some(id) = self.pattern_selected(data) {
+            let instances: Vec<u32> = data.patterns.iter().filter(|p| p.id == id).flat_map(|p| p.instances.iter().flatten().copied()).collect();
+            let links: Vec<ConstraintId> = data.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::CircularPatternLink { inst, .. } if instances.contains(&inst.0))).map(|c| c.id).collect();
+            for c in links {
+                let _ = data.sketch.remove_constraint(c);
+            }
+            data.patterns.retain(|p| p.id != id);
+            self.selection.clear();
+            self.selected_pattern = None;
+            prune_exprs(data);
+            data.sketch.solve();
+            return true;
+        }
         let mut changed = false;
         for c in self.selected_constraints.drain(..) {
             if let Some(e) = use_glyph_entity(c) {
@@ -10921,6 +10955,12 @@ pub fn centre_pasted_sketch(data: &mut SketchData) {
     }
     prune_exprs(data);
     data.sketch.solve();
+}
+
+/// A pattern's seed and instance curves still in the sketch (their centre points aren't selected with them).
+fn pattern_members(data: &SketchData, id: u32) -> Vec<EntityId> {
+    let ids = data.patterns.iter().filter(|p| p.id == id).flat_map(|p| p.seeds.iter().chain(p.instances.iter().flatten()));
+    ids.map(|e| EntityId(*e)).filter(|e| data.sketch.entity(*e).is_some() && !is_point(&data.sketch, *e)).collect()
 }
 
 fn prune_exprs(data: &mut SketchData) {
