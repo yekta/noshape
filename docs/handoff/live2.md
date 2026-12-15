@@ -4,20 +4,23 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (06:13 UTC 12-15) lists/gens in /root/live2-scratch/l24 (c141 = c141-c143 gens/js/live*.json)
-- NOW 12-15 06:13. (ss)(vv)(ww)(xx) DONE + landed/queued; skasm told (Equal on 2 circles accepted 3 ways). psui answers sent VIA LEAD
-  (psui >200k). ww: Extrude's tick under the Create variable popup does nothing; the next outside click commits both; stored Depth =
-  constant 22.7 mm. xx: collapsed folder row takes no drop (red ghost bar, no outline); seeds landed with the hide-other-parts re-record.
-- L4 was LOGGED OUT (401) ~05:30-06:10: 31 takes ran 1-2 s. relogin2.sh 4 done; unit l24-c226-l4 re-runs c224/redo-ord.txt (ww t4/t5 v2,
-  draft-on-side-face--r2/r3, tt-rev t2s, all tt t3s, sticky drift boolean-tabs/boolean-union-two-parts/chamfer-type-list). A take <=5 s = logout.
-- (tt) t1=t2 for 17 of 18 bool/ext seeds (c222/cmp.py hashes; V=1 prints a summary); ext-intersect t2: the geom read after undo came back
-  empty (read glitch, state parts fine). When c226 ends: cmp.py, land 21 seeds (c220/mk.py spec from --t2 -> name, cu/put.py, land.sh),
-  report the bool/ext/rev results to the lead (e.g. subtract: Part 1 11000 mm3, 10 faces).
-- (uu) drift 4: 37 plain done (c223/flt.out): 25 clean; recorder-only (empty required field ok->error; sketch read in edit);
-  rollback-* 'Paste into sketch' = clipboard-dependent; hide-other-parts re-recorded + landed. draft-on-side-face: Draft 1 now ERRORS
-  with the same picks/values: confirm with --r2/--r3, then tell psui/core via lead. Sticky 3: compare with c223/flt.py (swap the list).
-- QUEUE NEXT (yy) for skasm (lead 06:13): trim-spline s47's 3 COINCIDENTs: which points/curves each references (ids or positions), 3 takes.
-- ww seed: rt/sc/ww-variables-depth-expr-under-popup-ok--t3/t4/t5 = v2 (dblclick #w row commits); t1/t2 = v1 (cancels Extrude). Land v2.
+## NOW (07:16 UTC 12-15) lists/gens in /root/live2-scratch/l24
+- L2 queue (units l24-c227z2 -> c229d -> c229n -> c227e4): (zz2) 15 takes c227/zz2.txt (an2.py; t1 3/5 px PASS woke the midpoint:
+  HORIZONTAL+MIDPOINT) -> draft v2 + measure-two-faces v2 (c229/draft.txt) -> skasm notes c229/notes.txt (ll2 x2, jj2) -> zz edge c227/edge.txt (an.py).
+- L4: l24-c226 redo (c224/redo-ord.txt; tt t2/t3, sticky drift 3) -> l24-c229f fix-l4 (fillet-full-round s74, feat19 s16, feat20 x2 v2, 3 takes each).
+- (zz) DONE, skasm told: PERPENDICULAR 18/18 at 3/4.6/6 px off square on 200 px, jumped or walked = wider reach, not a hold.
+- (zz2) design: VERTICAL 150 px line (on a horizontal one 'level with the middle' lies on the line), crossing 3/5/6/7 px from the
+  middle in 10 px steps, + rest 300 ms at 5; end 80 px left level with the middle. Report to skasm (say why vertical, 6.5 -> 6/7 int px).
+- Hidden-face picks (lead 07:2x): picks are plain projections; block recs 11-03..11-08 sit (-4.6,+1.9) px off. c229/scan.py -> flag.txt (8).
+  Re-record via view key (shift+6/2/3), pick, shift+7: draft-on-side-face, measure-two-faces (L2), 4 sticky (L4); 3 takes each, land
+  as the seed names (c220/mk.py, cu/put.py PUT_OVERWRITE=1), tell owners (draft/measure/fillet: psui; feat19/20: area part-studio -> qa?).
+  NOT re-recorded (say so): mc232-hover-points s7 (intended edge hover), ev1212-revolve-remove-groove s25 (2 mm region on the edge).
+  Check shift+7 restores the default camera (state.camera) in draft v2.
+- skasm notes (12-15): (1) c213/js/sel.js CLEARS selection -> c229/js/sel-ro.js (plain getters only; verify in ll2 that selection
+  stays). (2) jj2: is KFkC the spline or its end handle (click 2.6 mm from it, mid-spline, on the handle). (3) ll2: circle centre then
+  (28,0) edge click. Report all three to skasm.
+- ww seed queued e2815bd8, psui told. (tt) when c226 ends: c222/cmp.py, land 21 seeds, report. (yy) for skasm: trim-spline s47's 3 COINCIDENTs refs, 3 takes.
+- (uu) drift 4: 25/37 clean; recorder-only/clipboard notes in c223/flt.out; sticky 3 compare with c223/flt.py (swap list).
 - DONE 23:58 (gg)(hh)(ii-mm), queue empty. (hh) c212: 40/40 ok; 2 re-recorded, queued 1028eae4 (roll-to-here: no 'Paste into sketch' when the clipboard is empty;
   show-dependencies-click-away: the panel stays open); rest recorder-only / sticky Fillet radius; qa told. (gg) c211/tm.txt: medians 0.84-1.32 s,
   nothing under ~0.76 s (ev1214-timing-*). Skasm (ii-mm) c213 probes, queued 2529220e (live.json has the answers; c213/js/sel.js CLEARS the selection,
