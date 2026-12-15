@@ -413,3 +413,6 @@ core's profile: tool Booleans (~270 ms) and the body fuse (~235 ms) make Fillet 
 
 ## 2026-12-15 12:5x UTC: SHELL-STACK Shell 2 goes to Error (reverses f2e22400a4)
 The Ok was an accident: removes_a_cavity's cut(part, result) fails, and the check then assumes a cavity. A working cut finds 0.0016 mm³ removed, which is ea9cc87a73's "inward Shell that only shaves slivers" case, where live fails (cli-fillet2-segv). So Shell 2 becomes Error by our own rule, not by keeping a failing Boolean. The 16th slab's +1.3 s is sped up separately.
+
+## 2026-12-15 15:0x UTC: kernel chamfer/fillet-only changes land on a full parity run (amends f1bedcbd58)
+bool's gate guards Boolean, Shell and brep results. A kernel change confined to the chamfer/fillet builders (crates/kernel/cpp/features.cpp and its FFI), with a full parity run at 0 new differences, the kernel and model crate tests, and a g++-13 build, lands without the gate. core's 50bc11333a (SPEED-CHAMFER4-RETRY) is the first. Anything touching boolean.cpp, shell code or crates/brep still gates.
