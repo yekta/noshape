@@ -1,0 +1,60 @@
+{
+ "name": "ss-asm-box-lr-window-part1",
+ "start": "two-blocks",
+ "about": "two-blocks (assembly), default view (Part 1 <1> at px 393..1237 x 97..786, Part 2 <1> at 1196..1617 x 596..941): box-select left to right from px (370,88) (empty) to (1255,805) (world points), enclosing Part 1 and crossing Part 2's left end; held, released; then Escape Live (3 of 3 takes): the box shows while held (blue fill) with nothing selected yet; on release the selection is Part 1 <1> alone (1 INSTANCE): the crossed Part 2 is not taken by a left-to-right box.",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "drag",
+   "from": {
+    "world": [
+     -10.1,
+     14.51,
+     30.51
+    ]
+   },
+   "to": {
+    "world": [
+     51.13,
+     23.06,
+     -9.7
+    ]
+   },
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "box-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "box"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  }
+ ]
+}

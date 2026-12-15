@@ -1,0 +1,301 @@
+{
+ "name": "ss-sketch-drag-under-defined",
+ "start": "empty",
+ "about": "empty: corner rectangle (0,0)-(40,30) from the origin and a line (40,30)-(60,30) from its corner (horizontal inferred), no dimensions; drags, each held then released: corner (40,30) to (50,40), the top side (20,30) to (20,42), the line's end (60,30) to (66,40), the left side (0,15) to (-8,15); then the sketch \u2713 and a read of its entities' geometry Live (3 of 3 takes): the corner drag (40,30) to (50,40) moves the corner, ending at about (49.75, 40.49): the rectangle becomes 49.75 x 40.49 from the origin and the line follows (now (49.75,40.49)-(59.98,40.49), horizontal). The next two presses, at the old top side (20,30) and the old line end (60,30), hit nothing and move nothing. The left-side drag doesn't move the side (it stays on x 0 through the origin corner) and leaves it selected (1 SKETCH_ENTITY). Constraints unchanged throughout (COINCIDENT 6, PARALLEL 2, HORIZONTAL 2, PERPENDICULAR 1).",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "g"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     40,
+     30
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     40,
+     30
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     60,
+     30
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "drawn"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "sketch_point": [
+     40,
+     30
+    ]
+   },
+   "to": {
+    "sketch_point": [
+     50,
+     40
+    ]
+   },
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "corner-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "corner"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "sketch_point": [
+     20,
+     30
+    ]
+   },
+   "to": {
+    "sketch_point": [
+     20,
+     42
+    ]
+   },
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "top-body-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "top-body"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "sketch_point": [
+     60,
+     30
+    ]
+   },
+   "to": {
+    "sketch_point": [
+     66,
+     40
+    ]
+   },
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "line-end-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "line-end"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "sketch_point": [
+     0,
+     15
+    ]
+   },
+   "to": {
+    "sketch_point": [
+     -8,
+     15
+    ]
+   },
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "left-body-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "left-body"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c220/js/skgeo.js"
+  }
+ ]
+}

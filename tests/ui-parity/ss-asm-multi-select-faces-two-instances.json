@@ -1,0 +1,121 @@
+{
+ "name": "ss-asm-multi-select-faces-two-instances",
+ "start": "two-blocks",
+ "about": "two-blocks (assembly: Part 1 <1> fixed 0..40 x 0..40 x 0..20, Part 2 <1> 60..80 x 0..20 x 0..10), default view: click Part 1's top face (20,20,20), Part 2's top face (70,10,10), Part 1's edge (40,20,20), Part 2's front face (70,0,5), the Part 1 row in the instance list, Part 1's top face again, then empty space Live (3 of 3 takes): the four picks add up (FACE, FACE, an edge, FACE); the Part 1 <1> row adds the instance (5 items) and the second click on Part 1's top face takes that face out (4: Part 2's two faces, the edge, the instance); the empty click clears all.",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     20,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     40,
+     20,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     70,
+     0,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "four"
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     20,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "toggled"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "cleared"
+  }
+ ]
+}
