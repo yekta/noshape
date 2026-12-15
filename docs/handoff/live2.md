@@ -5,6 +5,14 @@ Markers go to rt/run.log; wait on them with until-loops. Background chains die a
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
 ## NOW (23:58 UTC 12-14) lists/gens in /root/live2-scratch/l24 (c141 = c141-c143 gens/js/live*.json)
+- NOW 12-15 00:40 (lead queue (nn)(oo)(pp)): (nn) DONE, queued d7d68a33: Show constraints OFF -> dimension at 10-44 px, ON -> none
+  at 10-29 px (tile hit; port 2425ed3499 must go; lead relays to skasm). The account was ON again: run ~/tmp/live/scon.js (live-pw, KS=.. CDP=9342
+  node kern/nrunpg.mjs) after sketch batches. (oo) REQUESTS (/root/onshape-research/live/REQUESTS.md, backup ~/tmp/live/REQUESTS.md.bak-1214):
+  11 stale ones marked "→ live2 12-14". Open, oldest first: FEEL-DRW-CENTERLINE-GRIPS (c215: grips found, tip-out lengthens the
+  overrun only (square 722->751 px, disc stays), tip-in moves the end inside the pick (->691), disc re-attaches to the corner (x 788); middle
+  drag = unit l24-c215c-l4 (TAKE_TIMEOUT 3000, drawing starts ~15 min); then write the answer + land c215 probes; grip-drags take timed out, no out),
+  then HOLE-TABLE-TEXT M6 tap drill text, psui 11-28 01:5x item 3 (Undo after a config switch), 05:3x/06:0x export, 18:1x folder drop,
+  bool 11-28 13:20 onward (list: python filter in this turn's notes = sections with no DONE/→ live marker). (pp) next 40 oldest seeds after c212.
 - DONE 23:58 (gg)(hh)(ii-mm), queue empty. (hh) c212: 40/40 ok; 2 re-recorded, queued 1028eae4 (roll-to-here: no 'Paste into sketch' when the clipboard is empty;
   show-dependencies-click-away: the panel stays open); rest recorder-only / sticky Fillet radius; qa told. (gg) c211/tm.txt: medians 0.84-1.32 s,
   nothing under ~0.76 s (ev1214-timing-*). Skasm (ii-mm) c213 probes, queued 2529220e (live.json has the answers; c213/js/sel.js CLEARS the selection,
