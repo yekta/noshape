@@ -1,6 +1,6 @@
 {
  "name": "draft-on-side-face",
- "about": "Draft tool: neutral plane the bottom face, the front face to draft, 5 deg, ✓",
+ "about": "Draft tool: neutral plane the bottom face (picked in the Bottom view, shift+6, where it is visible), back to Isometric (shift+7), the front face to draft, 5 deg, \u2713 Live (3 of 3 takes, 12-15): the bottom face picked in the Bottom view is the neutral plane, the front face picked after shift+7 is drafted, Draft 1 regenerates OK. shift+7 gives the standard isometric (direction (-0.577, 0.577, -0.577), 0.290 mm/px), not the start camera.",
  "area": "psui",
  "source": "everyday",
  "start": "block",
@@ -12,6 +12,15 @@
    }
   },
   {
+   "do": "key",
+   "key": "shift+6"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
    "do": "click",
    "on": {
     "face": [
@@ -20,6 +29,15 @@
      0
     ]
    }
+  },
+  {
+   "do": "key",
+   "key": "shift+7"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
   },
   {
    "do": "click",
