@@ -184,11 +184,8 @@ pub fn prism_rim_chamfer(shape: &Shape, edges: &[usize], d: f64, e: f64) -> Resu
         on_chamfer.push(pb + (pt - pb) * f);
     }
     let opts = BooleanOptions::default();
+    // (Past the plane and d down the wedges are out of the part: they cut nothing there.)
     let mut tool = boolean::boolean(BooleanOp::Fuse, &wedges[..1], &wedges[1..], &opts)?.shape;
-    // Between the plane and d down only (the sections' margins keep the wedges' faces apart, they cut nothing).
-    let x = n.any_orthonormal_vector();
-    let slab = crate::construct::make_box(&Plane::new(plane_point - n * d - x * scale - n.cross(x) * scale, n, x), 2.0 * scale, 2.0 * scale, d)?;
-    tool = boolean::boolean(BooleanOp::Common, &[tool], &[slab], &opts)?.shape;
     // At the stop: only what's on the side of that face's surface its material isn't.
     if let Some(stop) = stop {
         tool = boolean::boolean(BooleanOp::Common, &[tool], &[stop], &opts)?.shape;

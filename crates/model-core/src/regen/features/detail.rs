@@ -2038,6 +2038,12 @@ fn chamfer_in(ev: &mut EvalCtx) -> FResult<()> {
                 if quick && std::env::var_os("NOSHAPE_BLEND_VERIFY").is_some() && k::chamfer_checked(&body.shape, &shapes, spec, &reference).is_ok() {
                     eprintln!("blend verify: {}: OCCT's retries build the chamfer", ev.name);
                 }
+                // A plane face's rim whose sides run along its normal (c2-impeller-loft's Chamfer Stevenrohr Halterung:
+                // a tube's end, two of its edges 0.31 mm splines OCCT's chamfer fails on): as a cut, before the section
+                // blend and OCCT's retries, which fail there (37 of its 170 ms).
+                if quick && matches!(super::blend_section::rim_chamfer_cut(ev, bi, &edges, spec, &reference), Ok(true)) {
+                    continue;
+                }
                 if super::blend_section::section_blend(ev, bi, &edges, &sections).is_ok() {
                     continue;
                 }
@@ -2049,9 +2055,8 @@ fn chamfer_in(ev: &mut EvalCtx) -> FResult<()> {
                 }
                 match quick.then(|| k::chamfer_checked(&body.shape, &shapes, spec, &reference)) {
                     Some(Ok(r)) => r,
-                    // A plane face's rim whose sides run along its normal (c2-impeller-loft's Chamfer Stevenrohr
-                    // Halterung: a tube's end, two of its edges 0.31 mm splines OCCT's chamfer fails on): as a cut.
-                    _ if matches!(super::blend_section::rim_chamfer_cut(ev, bi, &edges, spec, &reference), Ok(true)) => continue,
+                    // (An equal-distance one, the same.)
+                    _ if !quick && matches!(super::blend_section::rim_chamfer_cut(ev, bi, &edges, spec, &reference), Ok(true)) => continue,
                     // An arch's rim arc (asm-isaac-ball's e54410 Chamfer 1): the section revolved, run on round the axis.
                     _ if matches!(super::blend_section::arc_chamfer_run_on(ev, bi, &edges, spec, &reference, false), Ok(true)) => continue,
                     _ => match (!quick).then(|| k::chamfer_from_other_starts(&body.shape, &shapes, spec, &reference).ok()).flatten() {
