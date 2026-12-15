@@ -4,29 +4,21 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (17:16 UTC 12-15) lists/gens in /root/live2-scratch/l24; check agent_status: >200k -> notes via the lead
+## NOW (18:24 UTC 12-15) lists/gens in /root/live2-scratch/l24; check agent_status: >200k -> notes via the lead
 - (aaa) HOVER MATRIX (user P0). Kit: repo tools/ui-parity/hover_matrix (gen/an/table/hlog.js) = scratch c242 (gen.py -> rt/sc).
   16 seeds hm1215-<none|extrude|fillet|measure>-<a|b>--t<1|2> (a face/fillet/edge, b rim/vertex/region), STICKY L4.
-  RUNNING l24-c247-l4 (c247/l4all.txt): extrude-b t2, fillet-a/b t2, measure-a/b t2, then none-a/b t1 redo (optional now:
-  none t2 already covers fillet+vertex). Table: bash c242/tab.sh -> live/psui/hover-matrix-1215/index.md; t1 vs t2: python3
-  c242/cmp.py <ctx>. Landing = seed steps FROM the recording (x['do']) + about + Live text (see 4c7c7cbb11).
-  LANDED/QUEUED: extrude t1 c8e1e38a, fillet t1 b68df638, measure t1 b53be300e6 (+ gen.py Measure fix), none t2 4c7c7cbb11, extrude t2 cfa5726719 (= t1 every cell; t2 seeds have 231 steps, t1 261).
-  psui told rows 1-4 (none complete via t2). LEFT: land fillet/measure t2, send
-  psui only differences; none t1 redo last.
+  Table: bash c242/tab.sh -> live/psui/hover-matrix-1215/index.md; t1 vs t2: python3 c242/cmp.py <ctx>. Landing = seed
+  steps FROM the recording (x['do']) + about + Live text (see 4c7c7cbb11). MATRIX DONE: all 16 seeds queued/landed
+  (t1: c8e1e38a b68df638 b53be300e6 2e687181c3; t2: 4c7c7cbb11 cfa5726719 6bffeeefdb f9b845f7b5); t2 = t1 every cell.
   Findings: faces/regions hover as outline only (#ffc685); selected+hovered = selected; fillet face never preselects (tangent
   edge JIB wins); Extrude snaps hover to an accepted planar face; Fillet: vertex -> edge, region no hover; Measure = no tool
   (cells close [, clear, reopen [ since Measure keeps clicks).
-- sel.js ARTEFACT (behaviours 12-15 17:15): c213/js/sel.js called every no-arg export -> cleared the selection. Fixed (only
-  h$/mt). WITHDRAWN till re-taken: 13:44 "Construction only on the FIRST pick" (KFkC = end handle stands); 12-14 (jj) line
-  unlit + Offset "no offset"; (ll) (28,0) as SECOND pick. RUNNING l24-c246e-l2 (spot-repeat-selfix t1/t2, pp467-material-
-  where), then l24-c246f-l2 (c246/l2f.txt: 3 ev1214 probes -selfix t1/t2); l24-c246w-l4 pp467-where-shows after L4's DONE.
-  pp467 (psui via lead): re-record with today's recorder (Mass properties corner button), land over the 12-07 takes.
-- skasm row 48: 14:49 a/b/c, 15:28 d/e, 15:4x f/g/h all 2/2, sent. Part 1: start levels with line 2's end only with the
-  pointer on line 2's end at l AND a rest on the first line (start or inside). Part 2: control (original take) still gives
-  PARALLEL; any extra pointer stop after the end rest (d, e) drops it.
-  Caveat DONE + sent: hand-paced start move (…-hand-move--t1/t2: 30 moves 16 ms apart) gives NO PARALLEL 2/2 (end
-  (0,40.07), 62.78°, HORIZONTAL+VERTICAL) -> the control's PARALLEL is the fast move; re-record with stepped moves. run.mjs
-  takes click/hover path_steps + step_ms (backup c246/run.mjs.bak-1215; default 3+ moves 4 ms apart, >=1 per 10 px).
+- sel.js ARTEFACT fixed (only h$/mt; behaviours 12-15 17:15 + re-take notes). Re-takes 2/2 SENT: spline: Construction lit
+  while the end handle KFkC is the whole selection (2nd click toggles it off); (jj) handle + hexagon line stays lit, Offset
+  at (-20,-20) picks the construction circle JF1, no offset; (ll) REVERSED: Dimension picks the part edge JHV at (28,0)
+  (1st and 2nd pick, LINEAR 15.301). RUNNING l24-c246g-l2: skasm 12-15 16:57 hover-line-middle a/b/c (c246/l2g.txt;
+  runner hover options bare / jump / step_ms, backup c246/run.mjs.bak-1215b): end y 24.23 (woken) or ~22.17? -> lead.
+  pp467-material-where (f9b845f7b5) + pp467-where-shows (ab3cba9278) queued; bg check tells psui when both on main.
 - (bbb) drift 5 DONE: c243; 35/40 clean, 5 psui part-menu seeds re-recorded (137e80ef). qa's ev1214 4 steps: faithful.
 - Escape doesn't clear a sketch selection (clicks add/toggle): click empty space between probe targets. shift+7 = iso 0.290 mm/px.
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
