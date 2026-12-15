@@ -1130,6 +1130,22 @@ fn curves_touch(sk: &Sketch, a: EntityId, b: EntityId) -> bool {
     [a0, a1].iter().any(|&p| at(p, b0) || at(p, b1))
 }
 
+/// Whether curves are one chain, each reached from the first through curves sharing an end.
+fn one_chain(sk: &Sketch, ids: &[EntityId]) -> bool {
+    let Some(&first) = ids.first() else { return true };
+    let mut reached = vec![first];
+    let mut i = 0;
+    while let Some(&at) = reached.get(i) {
+        for &e in ids {
+            if !reached.contains(&e) && curves_touch(sk, at, e) {
+                reached.push(e);
+            }
+        }
+        i += 1;
+    }
+    ids.iter().all(|e| reached.contains(e))
+}
+
 /// Whether a positive offset of the chain `ids` goes, at its first curve, to the left of its direction: live's default
 /// side is to its right, whatever region it bounds (live workflows-1122 22 s16: a line drawn left to right, its copy
 /// below; ev1211-offset-side-dim-edit s13: a corner rectangle's top, into the rectangle; a circle, outward).
@@ -2114,7 +2130,14 @@ impl SketchEditor {
                 self.make_slots(data, &ids)
             }
             Tool::Offset => {
-                let ids: Vec<EntityId> = std::mem::take(&mut self.selection).into_iter().filter(|e| !is_point(&data.sketch, *e)).collect();
+                let ids: Vec<EntityId> = self.selection.iter().copied().filter(|e| !is_point(&data.sketch, *e)).collect();
+                // Curves that aren't one chain: the selection stays, no offset starts, and live says so (live
+                // ev1212-sketch-two-lines-select-then-key-o s27: two separate lines, then o).
+                if !one_chain(&data.sketch, &ids) {
+                    self.toast = Some("Can only offset a single chain at once.".into());
+                    return EditOutcome::redraw();
+                }
+                self.selection.clear();
                 if !ids.is_empty() {
                     self.start_offset(&data.sketch, ids);
                     self.selection = self.offset_pending.clone().unwrap_or_default();
@@ -2225,8 +2248,9 @@ impl SketchEditor {
             self.set_tool(Tool::Select);
             return true;
         }
-        // Live2 (feel/mirror-preselected): Escape out of Mirror still asking for its line clears the selection.
-        if self.tool == Tool::Mirror {
+        // Live2 (feel/mirror-preselected): Escape out of Mirror still asking for its line clears the selection; so does
+        // Escape out of Offset kept on a refused preselection (live ev1212-sketch-two-lines-select-then-key-o s30).
+        if matches!(self.tool, Tool::Mirror | Tool::Offset) {
             self.selection.clear();
         }
         if self.tool != Tool::Select {
@@ -3165,9 +3189,11 @@ impl SketchEditor {
             return;
         }
         // A circle's radius point takes a model edge only at its tangent point: the foot of the centre's perpendicular
-        // within 6 px, as on a sketch line (live sk553-extend-toward-circle-gap s36: TANGENT to the face's edge).
+        // within 6 px, as on a sketch line (live sk553-extend-toward-circle-gap s36: TANGENT to the face's edge); near
+        // the edge's midpoint too (live ev1213-face-sketch-circle-rim-1-off-model-edge: the rim click 1 mm off the
+        // front edge beside its midpoint, TANGENT, r 6.3968).
         let snap = match snap {
-            ExternalSnap::Edge { position, tangent, reference, midpoint: false } if self.radius_point() => {
+            ExternalSnap::Edge { position, tangent, reference, .. } if self.radius_point() => {
                 let centre = self.clicks[0].pos;
                 let foot = position + tangent * (centre - position).dot(tangent);
                 let near = self.cursor.is_some_and(|c| (c - foot).length() <= self.world_per_px * 6.0);
@@ -3178,7 +3204,6 @@ impl SketchEditor {
                 self.external_snap = Some(ExternalSnap::Edge { position: foot, tangent, reference, midpoint: false });
                 return;
             }
-            ExternalSnap::Edge { .. } if self.radius_point() => return,
             // Nor the centre it is drawn from (live ev1212-bool-union-then-pocket-across-seam s101: an r2 circle from
             // the r5 rim's centre at 0.275 mm/px, the radius click 7 px off it).
             ExternalSnap::Centre { position, .. } | ExternalSnap::Vertex { position, .. } if self.radius_point() && position.distance(self.clicks[0].pos) <= self.world_per_px * 2.0 => return,
@@ -3545,6 +3570,11 @@ impl SketchEditor {
     pub fn tool_down(&mut self, data: &mut SketchData, p: DVec2, hovered: Option<EntityId>, shift: bool, double_click: bool) -> EditOutcome {
         if self.text_dialog_open() {
             return EditOutcome::none();
+        }
+        // A press outside Line forgets the last line's ends: the next line takes no VERTICAL from them (live
+        // ev1212-sketch-line-selected-q-then-new-line: the line clicked, q, a new line under it: none).
+        if self.tool != Tool::Line {
+            self.line_ends = None;
         }
         self.cursor = Some(p);
         self.pointer_rests = false;
@@ -4144,6 +4174,14 @@ impl SketchEditor {
             self.invalid_corner = Some(pid);
             self.selection = vec![pid];
             self.message = None;
+            return EditOutcome::redraw();
+        }
+        // A point clicked with a curve picked joins the selection and nothing previews (live ev1214-sketch-fillet-glyph-
+        // tile-r1 s24: the top side picked, its right end clicked 5 px off: top side + corner point selected, no fillet).
+        if let Some(pid) = hovered.filter(|e| !chamfer && !self.picks.is_empty() && is_point(&data.sketch, *e)) {
+            if !self.selection.contains(&pid) {
+                self.selection.push(pid);
+            }
             return EditOutcome::redraw();
         }
         // The corner point, or the two curves.
@@ -12170,10 +12208,18 @@ fn carry_free_line(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
 }
 
 /// Which of two picks Equal changes: the bigger, in either pick order (live sk35-equal-lines-ab/-ba: the 40 mm line
-/// shrinks to 20; sk35-equal-circles-ab: r10 to r5; live2 11-17 part 2b), never one that can't move (live used22-equal-to-used
-/// s21: the own line grows to the used one's length).
+/// shrinks to 20; live2 11-17 part 2b), never one that can't move (live used22-equal-to-used s21: the own line grows to
+/// the used one's length). Two circles: the second takes the first's radius (live sk35-equal-circles-ab r10 to r5,
+/// ev1212-sketch-two-circles-select-then-key-e s27 r3.03 to r4.96, ev1211-equal-two-circles-undo-redo, cn180), unless
+/// only the first's centre is held (cn195-equal-circles-big-first: the first on the Origin shrinks to the second's r4.13).
 fn equal_mover(sk: &Sketch, first: EntityId, second: EntityId) -> EntityId {
     let pinned = |x: EntityId| sk.entity(x).is_some_and(|e| e.external) || sk.constraints().any(|k| k.kind == ConstraintKind::Fix { entity: x });
+    let circle = |x: EntityId| sk.kind(x) == Some(EntityKind::Circle);
+    if circle(first) && circle(second) && !pinned(first) && !pinned(second) {
+        let held = |q: EntityId| pinned(q) || sk.constraints().any(|k| matches!(k.kind, ConstraintKind::Coincident { a, b } if (a == q && pinned(b)) || (b == q && pinned(a))));
+        let centre_held = |x: EntityId| sk.entity(x).and_then(|e| e.point_refs().first().copied()).is_some_and(held);
+        return if centre_held(first) && !centre_held(second) { first } else { second };
+    }
     let size = |x: EntityId| match sk.curve(x) {
         Some(Curve2::Line { a, b }) => (b - a).length(),
         Some(Curve2::Circle { radius, .. } | Curve2::Arc { radius, .. }) => radius,
@@ -14108,8 +14154,9 @@ mod tests {
 
     /// Live2 2c8f8ecd87, 1ccf3e4d40 (Top, 3.6 px/mm): a line (10.19, 5.09)-(30.01, 5.09), then Escape once or twice
     /// and l, or the next stroke dragged with the tool on: a line drawn the same way with both points at the first's
-    /// pixel x takes one point VERTICAL. None after the Line button, drawn the other way, 1 px off, only the start or
-    /// only the end there, slanted, or with a stroke between; vertical lines (5,5)-(5,25), (15,5)-(15,25) get no
+    /// pixel x takes one point VERTICAL. None after the Line button, after a click in Select (live
+    /// ev1212-sketch-line-selected-q-then-new-line: Escape, the line clicked, q), drawn the other way, 1 px off, only the
+    /// start or only the end there, slanted, or with a stroke between; vertical lines (5,5)-(5,25), (15,5)-(15,25) get no
     /// HORIZONTAL.
     #[test]
     fn a_line_drawn_the_same_way_over_the_last_ones_points_takes_one_vertical() {
@@ -14136,8 +14183,9 @@ mod tests {
         type Seg = ((f64, f64), (f64, f64));
         let (first, level): (Seg, Seg) = (((10.1885, 5.0943), (30.0148, 5.0943)), ((10.1885, 15.0074), (30.0148, 15.0074)));
         let px = 1.0 / 3.6;
-        let cases: [(&str, Seg, Seg, Option<Seg>, usize); 11] = [
+        let cases: [(&str, Seg, Seg, Option<Seg>, usize); 12] = [
             ("once", first, level, None, 1),
+            ("clicked", first, level, None, 0),
             ("twice", first, level, None, 1),
             ("dragged", first, level, None, 1),
             ("button", first, level, None, 0),
@@ -14163,6 +14211,11 @@ mod tests {
                     ed.cancel();
                 }
                 "button" => ed.set_tool(Tool::Line),
+                "clicked" => {
+                    ed.cancel();
+                    ed.tool_down(&mut d, at((20.0, 5.0943)), None, false, false);
+                    ed.tool_up(&mut d, at((20.0, 5.0943)));
+                }
                 _ => {}
             }
             if !dragged {
@@ -15083,6 +15136,8 @@ mod tests {
         click(&mut ed, &mut d, mm(11.95, 22.0));
         let square = d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Perpendicular { .. } | ConstraintKind::Parallel { .. }));
         assert!(!square, "no PERPENDICULAR: {:?}", d.sketch.constraints().map(|c| c.kind.clone()).collect::<Vec<_>>());
+        // (Live: nothing on the third line at all, its end where clicked: no MIDPOINT with the last line's middle.)
+        assert_eq!(d.sketch.constraints().count(), 1, "{:?} woken mids {:?}", d.sketch.constraints().map(|c| c.kind.clone()).collect::<Vec<_>>(), ed.woken_mids);
     }
 
     /// Live2 ev1212-sketch-two-crossing-lines s9 (Top): a Line's end clicked plumb below its start, a whole 7.5 px
@@ -17043,6 +17098,60 @@ mod tests {
         }
     }
 
+    /// Live ev1212-sketch-two-circles-select-then-key-e s27: Equal on two circles keeps the first's radius (r4.957; the
+    /// second's r3.029 grows to it), whichever is bigger (cn180: the big second shrinks); cn195-equal-circles-big-first:
+    /// a first circle centred on the Origin takes the second's (r10.189 to r4.13).
+    #[test]
+    fn equal_on_two_circles_keeps_the_first_unless_only_its_centre_is_held() {
+        let radius = |sk: &Sketch, c: EntityId| match sk.curve(c) {
+            Some(Curve2::Circle { radius, .. }) => radius * 1e3,
+            _ => f64::NAN,
+        };
+        for (first, second, on_origin, kept) in [(4.957, 3.029, false, 4.957), (4.13, 10.189, false, 4.13), (10.189, 4.13, true, 4.13)] {
+            let mut sk = Sketch::new();
+            let a = sk.add_circle(if on_origin { v(0.0, 0.0) } else { v(0.01, 0.01) }, first * 1e-3);
+            let b = sk.add_circle(v(0.04, 0.01), second * 1e-3);
+            if on_origin {
+                let o = origin_point(&mut sk);
+                let centre = sk.entity(a).unwrap().point_refs()[0];
+                sk.add_constraint(ConstraintKind::Coincident { a: centre, b: o }).unwrap();
+            }
+            assert_eq!(apply_constraint(&mut sk, ConstraintTool::Equal, &[a, b]), Ok(1));
+            assert!(solve_after_constraint(&mut sk, ConstraintTool::Equal, &[a, b]));
+            let (ra, rb) = (radius(&sk, a), radius(&sk, b));
+            assert!((ra - kept).abs() < 1e-9 && (rb - kept).abs() < 1e-9, "r{first} then r{second}, on the Origin {on_origin}: {ra} {rb}");
+        }
+    }
+
+    /// Live ev1212-sketch-two-lines-select-then-key-o s27-30: two separate lines selected, then o: the tool is Offset,
+    /// both stay selected, no offset starts and live says "Can only offset a single chain at once."; two lines sharing an
+    /// end offset as one chain.
+    #[test]
+    fn offset_with_two_separate_lines_preselected_warns_and_keeps_them() {
+        let (mut ed, mut d) = editor(Tool::Select);
+        let a = d.sketch.add_line(v(0.01, 0.005), v(0.03, 0.005));
+        let b = d.sketch.add_line(v(0.01, 0.018), v(0.025, 0.019));
+        ed.selection = vec![a, b];
+        ed.set_tool(Tool::Offset);
+        ed.apply_preselection(&mut d);
+        assert_eq!(ed.toast.take().as_deref(), Some("Can only offset a single chain at once."));
+        assert_eq!((ed.tool, ed.selection.clone(), ed.offset_pending.is_none()), (Tool::Offset, vec![a, b], true));
+        ed.cancel();
+        assert_eq!((ed.tool, ed.selection.len()), (Tool::Select, 0), "Escape: the tool off, nothing selected (s30)");
+
+        let (mut ed, mut d) = editor(Tool::Select);
+        let a = d.sketch.add_line(v(0.01, 0.005), v(0.03, 0.005));
+        let end = d.sketch.endpoints(a).unwrap().1;
+        let c = d.sketch.add_line(v(0.03, 0.005), v(0.03, 0.02));
+        let start = d.sketch.endpoints(c).unwrap().0;
+        d.sketch.add_constraint(ConstraintKind::Coincident { a: end, b: start }).unwrap();
+        ed.selection = vec![c, a];
+        ed.set_tool(Tool::Offset);
+        ed.apply_preselection(&mut d);
+        assert!(ed.toast.is_none());
+        assert_eq!(ed.offset_pending.as_ref().map(Vec::len), Some(2), "one chain");
+    }
+
     /// Live ui-parity used22-equal-to-used s21: Equal on an own line then a used one leaves the used line and grows the
     /// own line to its length from its start (10.04 to 50.04).
     #[test]
@@ -18477,6 +18586,23 @@ mod tests {
         assert!(ed.fillet_preview(&d.sketch).is_some() && ed.fillet_arrow(&d.sketch).is_some(), "the click: arc and arrow");
         assert!(ed.commit_corner(&mut d).changed && ed.dim_edit.is_some());
         assert!(ed.fillet_arrow(&d.sketch).is_none() && ed.fillet_value_label(&d.sketch).is_none(), "Enter: the value box only");
+    }
+
+    /// Live ev1214-sketch-fillet-glyph-tile-r1 s19-s24: Sketch fillet, the rectangle's top side clicked (picked), then
+    /// its right end point clicked: both selected, no fillet previews.
+    #[test]
+    fn a_point_clicked_after_a_picked_line_joins_the_selection_without_a_fillet() {
+        let (mut ed, mut d) = editor(Tool::Fillet);
+        let r = d.sketch.corner_rectangle(v(0.005, 0.005), v(0.025, 0.015));
+        let top = d.sketch.entities().filter(|e| e.kind() == EntityKind::Line).find(|e| matches!(d.sketch.curve(e.id), Some(Curve2::Line { a, b }) if (a.y - 0.015).abs() < 1e-9 && (b.y - 0.015).abs() < 1e-9)).expect("the top side").id;
+        let corner = r.points.iter().copied().find(|q| d.sketch.point(*q).is_some_and(|c| (c - v(0.025, 0.015)).length() < 1e-9)).expect("the corner");
+        ed.tool_down(&mut d, v(0.015, 0.015), Some(top), false, false);
+        ed.tool_up(&mut d, v(0.015, 0.015));
+        assert_eq!(ed.selection, vec![top]);
+        let at = v(0.025, 0.015) - v(5.0 * PX, 0.0);
+        ed.tool_down(&mut d, at, Some(corner), false, false);
+        ed.tool_up(&mut d, at);
+        assert_eq!((ed.selection.clone(), ed.fillet_preview(&d.sketch).is_none()), (vec![top, corner], true));
     }
 
     /// The arc's middle at `r` for the corner `pid` (where the arrow drags it).
@@ -20631,8 +20757,8 @@ mod tests {
         assert!((lo - 34.13).abs() < 0.5 && (hi - 55.92).abs() < 0.5, "the other's ends {lo}..{hi}, live 34.13..55.92");
     }
 
-    /// Live sk35-equal-lines-ab/-ba and sk35-equal-circles-ab: Equal changes the bigger of two free lines or circles in
-    /// either pick order, a level line from its start ((5.23,20.24)-(45.16,20.24) to (5.23,20.24)-(25.06,20.24)), a
+    /// Live sk35-equal-lines-ab/-ba and sk35-equal-circles-ab: Equal changes the bigger of two free lines in either pick
+    /// order, of two circles picked small first, a level line from its start ((5.23,20.24)-(45.16,20.24) to (5.23,20.24)-(25.06,20.24)), a
     /// circle about its centre (r9.91 to r4.96); the smaller stays.
     #[test]
     fn equal_changes_the_bigger_pick_in_either_order() {
@@ -20652,11 +20778,13 @@ mod tests {
                 assert!((a - mm(want[0], want[1])).length() < 1e-6 && (b - mm(want[2], want[3])).length() < 1e-6, "ab {ab}: {a} {b}, live {want:?}");
             }
         }
-        for ab in [true, false] {
+        // Circles: only the small-first order is recorded here; big first keeps the big one
+        // (equal_on_two_circles_keeps_the_first_unless_only_its_centre_is_held).
+        {
             let mut sk = Sketch::new();
             let small = sk.add_circle(mm(15.15, 15.01), 4.96e-3);
             let big = sk.add_circle(mm(45.16, 15.01), 9.91e-3);
-            let ids = if ab { [small, big] } else { [big, small] };
+            let (ab, ids) = (true, [small, big]);
             assert_eq!(apply_constraint(&mut sk, ConstraintTool::Equal, &ids), Ok(1));
             assert!(solve_after_constraint(&mut sk, ConstraintTool::Equal, &ids));
             for (c, want) in [(small, mm(15.15, 15.01)), (big, mm(45.16, 15.01))] {
@@ -23872,6 +24000,24 @@ mod tests {
         assert!(kinds.iter().any(|k| matches!(k, ConstraintKind::Tangent { a, b } if (*a, *b) == (circle, used))), "{kinds:?}");
         let Some(Curve2::Circle { radius, .. }) = d.sketch.curve(circle) else { panic!("a circle") };
         assert!((radius - 0.004).abs() < 1e-9, "the rim on the edge: r {radius}");
+
+        // Live ev1213-face-sketch-circle-rim-1-off-model-edge: the rim clicked just above the front edge (y 0) beside its
+        // midpoint, where the edge snaps to the midpoint: TANGENT all the same, r the centre's height.
+        let (mut ed, mut d) = editor(Tool::Circle);
+        click(&mut ed, &mut d, mm(19.8362, 6.3968));
+        let at = mm(19.8362, 0.0) + v(0.0, 3.0 * PX);
+        ed.pointer_move(&mut d, at, false, false);
+        ed.apply_external_snap(ExternalSnap::Edge { position: mm(20.0, 0.0), tangent: v(1.0, 0.0), reference: edge.clone(), midpoint: true });
+        let used = d.sketch.add_line(mm(0.0, 0.0), mm(40.0, 0.0));
+        d.sketch.entity_mut(used).unwrap().external = true;
+        ed.link_edge_snap(used);
+        ed.tool_down(&mut d, at, None, false, false);
+        ed.tool_up(&mut d, at);
+        let circle = d.sketch.entities().find(|e| e.kind() == EntityKind::Circle).expect("the circle").id;
+        let kinds: Vec<ConstraintKind> = d.sketch.constraints().map(|c| c.kind.clone()).collect();
+        assert!(kinds.iter().any(|k| matches!(k, ConstraintKind::Tangent { a, b } if (*a, *b) == (circle, used))), "{kinds:?}");
+        let Some(Curve2::Circle { radius, .. }) = d.sketch.curve(circle) else { panic!("a circle") };
+        assert!((radius - 6.3968e-3).abs() < 1e-9, "the rim on the edge: r {radius}");
     }
 
     /// Live sketch-hover-face s6: with the block's plumb edge woken, a line started 3.65 mm beside it and drawn square to
