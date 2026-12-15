@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-15 00:12 UTC. Read docs/DECISIONS.md
+Updated 2026-12-15 00:5x UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -9,7 +9,17 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
 - 12-13 14:59 RESUME HERE (newest; the blocks below hold where this doesn't say).
-  - 12-15 00:12 (NEWEST, context cap): skasm-mac has UNCOMMITTED on top of the queued 10 (rebased on 97581a69e4):
+  - 12-15 00:5x (NEWEST): the 12-15 00:12 block's uncommitted work is COMMITTED + QUEUED (one commit d370962eb4-ish
+    on origin/main, KEYS TICKETS row deduped into qa's row [x]); t26 green: clippy, scene 484, sketch 57+241, psui 1241;
+    the hover hypothesis assert PASSED in scene (the replay's walk differs from the test's), kept. The 10-stack had
+    landed already. rp8 done (vibe2 ~/tmp/skasm/rp8, log ~/tmp/skasm/rp8.log): read it first.
+    NEW TOP OF QUEUE (lead, DECISIONS d31007f52e reverses 2425ed3499): REMOVE the Dimension "no dimension within 29 px"
+    cutoff: it was a hit on the line's constraint tile (Show constraints ON on the main account). With it OFF (default)
+    live places at 10-44 px, 3/3 takes (ev1214-probe-dim-cutoff-showcons-t1..t3, queued d7d68a33); with Show
+    constraints on, a placement over a tile hits the tile as live. The r1 seed (08:27) was recorded with it ON.
+    Then: rp6 over-constrained s84, (jj) Construction lit on a spline selection, (kk) trim-spline 3rd COINCIDENT,
+    below-profile s25 missing-span tangent, still-duplicate TICKETS rows HOVER-WOKEN + DRAG-END (2 each on main).
+  - 12-15 00:12: skasm-mac has UNCOMMITTED on top of the queued 10 (rebased on 97581a69e4):
     KEYS-WITH-SELECTION (1)-(3) coded + tests (equal_mover circle rule; Offset preselection one_chain toast; tool_down
     clears line_ends; Escape out of Offset clears the selection like Mirror; equal_changes_the_bigger test: circles
     small-first only); circle rim takes an edge-MIDPOINT snap as TANGENT (apply_external_snap; rim-1-off-model-edge);
