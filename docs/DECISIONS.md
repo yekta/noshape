@@ -383,3 +383,6 @@ live's split edge sense is the tool normal × the face's own Parasolid surface n
 
 ## 2026-12-15 04:3x UTC: release speed check covers every compat document
 cut-verdict held speed only on the private docs, so cli-fillet-segv's Fillet 4 at 1.5x (1750 -> 3350 ms, since ddd71929 12-14) shipped in v0.4.99 and v0.4.100. From now on, any compat document 20% or more and 0.1 s or more slower than the last release, confirmed by an alternating median of 5, is a NO-GO for the cut and a P0 for the culprit's owner. A cut that already has the slowdown publishes as it is; the fix goes into the next cut.
+
+## 2026-12-15 05:1x UTC: Create variable popup committed by a feature-row double-click keeps the expression
+In live (seed ww-variables-depth-expr-under-popup-ok), when a row double-click commits both the popup and the Extrude, Depth is stored as its value (22.7 mm) and the typed expression is lost. That loses the user's input, a live defect: ours keeps the expression. The rest of the sequence matches live (✓ inert while the popup is open; the variable row lands above the feature).
