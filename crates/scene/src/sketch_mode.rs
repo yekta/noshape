@@ -477,6 +477,10 @@ const HANDLE_TIP_SQUARE_PX: f64 = 10.5;
 /// missing span 0 to 10 px off tangent (12/12), 13 and 20 px not (4/4).
 const RIM_TANGENT_CIRCLE_PX: f64 = 11.5;
 const EDGE_WAKE_REST: std::time::Duration = std::time::Duration::from_millis(60);
+/// How long the pointer rests on sketch geometry to wake the point it was on as the tool started (live2 ev1215 (f)-(h)
+/// and ev1213-sketch-hover-first-line-start-*: 0.8 s rests on the first line's start or inside did; a pass over line 2
+/// or a rest on an empty spot didn't). Above the replay's 20 ms move steps, below the seeds' rests.
+const POINT_AT_START_REST: std::time::Duration = std::time::Duration::from_millis(250);
 /// Stands for the woken model edge in an inference's constraints until the click uses the edge
 /// ([`SketchEditor::link_woken_edge`]).
 pub const WOKEN_EDGE: EntityId = EntityId(u32::MAX - 1);
@@ -781,6 +785,11 @@ pub struct SketchEditor {
     pub cursor: Option<DVec2>,
     /// A draw tool started while the pointer rests: nothing is drawn at it until it moves (live shortcuts-sk-1118).
     pointer_rests: bool,
+    /// Where the pointer was as a drawing tool started: the point there wakes once the pointer rests on sketch
+    /// geometry before the first click ([`POINT_AT_START_REST`]).
+    start_point_pending: Option<DVec2>,
+    /// The last move's time and the sketch geometry under the pointer then.
+    last_move: Option<(std::time::Instant, bool)>,
     pub inference: Option<Inference>,
     /// The entity the last freshly chosen snap was on: kept while it is still under the pointer (live's getInference
     /// lastInferenceTarget; not cleared when nothing is under the pointer).
@@ -1848,6 +1857,8 @@ impl SketchEditor {
             frame,
             hidden_here: false,
             pointer_rests: false,
+            start_point_pending: None,
+            last_move: None,
             scene_arms: None,
             tool: Tool::Select,
             last_tool: None,
@@ -2053,6 +2064,8 @@ impl SketchEditor {
         if self.tool != previous {
             self.pattern_label_wpp = self.world_per_px;
             self.pointer_rests = self.tool.draws();
+            self.start_point_pending = self.cursor.filter(|_| self.tool.draws());
+            self.last_move = None;
         }
         // Choosing a drawing tool or Dimension clears the selection (live: L with a line selected deselects it;
         // skasm/hm-sk-1122 c5a: D too, no dimension started).
@@ -2948,6 +2961,22 @@ impl SketchEditor {
             // within 9 px of it (the GPU hover arrives a move late), else the hover. A point wakes when a snap lands
             // on it (below).
             let now = std::time::Instant::now();
+            // The point the pointer was on as the tool started wakes once the pointer rests on sketch geometry (live2
+            // ev1215 (f)-(h): line 2's end, under the pointer at l, levels the Line's start after a rest on the first
+            // line's start or inside; not with the pointer elsewhere at l, nor after a rest on an empty spot).
+            if !self.clicks.is_empty() {
+                self.start_point_pending = None;
+            }
+            if let Some(at) = self.start_point_pending
+                && self.last_move.is_some_and(|(t, on)| on && now.duration_since(t) >= POINT_AT_START_REST)
+            {
+                self.start_point_pending = None;
+                if let Some(pt) = nearest_point(&data.sketch, at, self.world_per_px * INFERENCE_PX) {
+                    self.wake(pt);
+                }
+            }
+            let on = data.sketch.pick_on_screen(p, self.world_per_px * 9.0, self.screen_metric().as_ref()).is_some();
+            self.last_move = Some((now, on));
             // A model edge wakes once rested on (live sketch-gaps 1c), the pointer on it until this move.
             let seen = self.edge_seen.take();
             match self.edge_acquiring.take() {
@@ -15159,6 +15188,36 @@ mod tests {
                 assert_eq!((line.1.x - 10.19e-3).abs() < 1e-9, hover, "{name}");
                 assert_eq!((line.0.y - 28e-3).abs() < 1e-9, hover, "{name}");
             }
+        }
+    }
+
+    /// Live2 ev1215 (f)-(h), ev1213-sketch-hover-first-line-start-then-end-above-it (Top, 3.6 px/mm): with the pointer
+    /// on line 2's end as `l` starts Line, a rest on the first line's start or inside levels the start clicked 1.8 below
+    /// that end with it; a rest on an empty spot, or the pointer elsewhere at `l`, doesn't.
+    #[test]
+    fn the_point_under_the_pointer_at_l_wakes_after_a_rest_on_geometry_as_live2_ev1215() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let wpp = 1e-3 / 3.6;
+        for (at_l, rest, level) in [((45.0, 28.0), (10.19, 5.09), true), ((45.0, 28.0), (15.0, 5.09), true), ((45.0, 28.0), (60.0, 40.0), false), ((60.0, 60.0), (10.19, 5.09), false)] {
+            let (mut ed, mut d) = editor(Tool::Line);
+            ed.world_per_px = wpp;
+            ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+            click(&mut ed, &mut d, mm(10.19, 5.09));
+            click(&mut ed, &mut d, mm(30.01, 5.09));
+            ed.cancel();
+            ed.set_tool(Tool::Line);
+            click(&mut ed, &mut d, mm(40.0, 20.0));
+            click(&mut ed, &mut d, mm(45.0, 28.0));
+            ed.cancel();
+            ed.pointer_move(&mut d, mm(at_l.0, at_l.1), false, false);
+            ed.set_tool(Tool::Line);
+            ed.pointer_move(&mut d, mm(rest.0, rest.1), false, false);
+            ed.last_move = ed.last_move.map(|(t, on)| (t - POINT_AT_START_REST, on));
+            click(&mut ed, &mut d, mm(-5.0, 30.0));
+            click(&mut ed, &mut d, mm(0.0, 40.0));
+            ed.cancel();
+            let line = d.sketch.entities().filter_map(|e| d.sketch.curve(e.id)).filter_map(|c| if let Curve2::Line { a, b } = c { Some((a, b)) } else { None }).last().expect("the new line");
+            assert_eq!((line.0.y - 28e-3).abs() < 1e-9, level, "at l {at_l:?}, rest {rest:?}: {line:?}");
         }
     }
 
