@@ -4,24 +4,22 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (08:36 UTC 12-15) lists/gens in /root/live2-scratch/l24; skasm >200k: route its reports via the lead
-- L2: l24-c231 (jj3, c231/jj3.txt, 3 takes: clicks 6/8/9/10/11/13 px left of the end-handle tip px (1228,612) + 3 px off the arm middle
-  px (1240,603); per click shot name = target, picked id in state.selection (KFkC handle / KFZB spline / none)). Report to skasm via lead.
-- L4: l24-c229f (feat20-mirror-plane-picks v2 t2,t3) -> l24-c232 (aa3, c232/aa3.txt 8 takes: Top-plane sketch vs top-face sketch,
-  bottom edge (0,-5,0) used, d on (10,-4.82), place out (10,-15) / over (10,5), skall after place + after Esc x2: dim? value box? value)
-  -> l24-c233 (uf, c233/uf.txt 2 takes: used22-upstream-follow reopened Sketch 3, skall at 5 s, clicks at y25.15/y20.18/x24.89/x20.09:
-  which picks a SKETCH_ENTITY = where live's used square really is; then a line drawn + end dragged, read + clicks again).
-- TO LAND (next batch): ll re-record (lead asked): python3 c220/mk.py c230/ll.json; PUT_OVERWRITE=1 cu/put.py c230/ll.json.put
-  (replaces ev1213-face-sketch-dimension-line-to-model-edge). feat20-mirror-plane-picks v2 when t2/t3 match t1 (hover JHW for [0,15,5];
-  old JHK): spec like c230/feat20a.json; tell psui (part-studio area seeds, written by old 'live') for feat19 + feat20 x2.
-- QUEUED today (lead reports lands): draft c7a784f4, measure b21a7d48 (psui told), tt 21 seeds 24020710 (lead told), fillet s74
-  5a456782 (psui told), feat19 44fa061b, feat20-add-merge 57043418. Not re-recorded (lead to be told): mc232-hover-points s7
-  (intended edge hover), ev1212-revolve-remove-groove s25 (2 mm region on the edge). shift+7 = standard iso (-0.577..), 0.290 mm/px.
-- DONE, reported via lead: (zz) PERPENDICULAR reach ~8-10 px at the end regardless of length (200: 8 yes, 10 no; 100: 8 yes).
-  (zz2) pass within 3-7 px wakes the midpoint (15/15), 15/30/60 px never (6/6), no rest needed. (jj) KFkC = end handle, KFZB = spline;
-  spline alone no Construction. (ll) 5/5 today the (28,0) click picks edge JHV after the line (DISTANCE 15.30), 12-13 take a one-off.
-  sel-ro.js (c229/js) keeps the selection. (tt) Extrude Remove/Intersect open flipped (below Top) in live.
-- Open: (yy) for skasm: trim-spline s47's 3 COINCIDENTs refs, 3 takes. (uu) sticky drift 3 compare (c223/flt.py, swap list).
+## NOW (09:33 UTC 12-15) lists/gens in /root/live2-scratch/l24; skasm >200k: route its reports via the lead
+- L2: idle. L4: l24-c233 (uf, c233/uf.txt 2 takes: used22-upstream-follow reopened Sketch 3, skall at 5 s, clicks at y25.15/y20.18/
+  x24.89/x20.09: which picks a SKETCH_ENTITY = where live's used square really is; then a line drawn + end dragged, read + clicks again)
+  -> l24-c235 (aa4, c235/aa4.txt 4 takes: aa3's Top-plane control viewed n only (no f, iso zoom 0.29 mm/px) and us189-dim-used with f
+  after n; reader c232/an.py (step indexes shift: check). Report both to skasm via the lead.
+- TO LAND (next batch): 59f619b665 chamfer-type-list remembered Chamfer width 5 mm (lead asked, commit in worktree, land with next seeds).
+- QUEUED today (lead reports lands): draft c7a784f4, measure b21a7d48, tt 21 seeds 24020710, fillet s74 5a456782, feat19 44fa061b,
+  feat20-add-merge + feat20-mirror-plane-picks + ll (ev1213-face-sketch-dimension-line-to-model-edge) 02c061b3. psui + lead told.
+  Not re-recorded (lead told): mc232-hover-points s7 (intended edge hover), ev1212-revolve-remove-groove s25 (2 mm region on the edge).
+- DONE, reported via lead: (jj3) handle tip reach 10 px (6-10 px KFkC, 11/13 px spline KFZB), arm 3 px = KFVB (likely the arm line), 3/3.
+  (aa3) 8/8: Top-plane edge in plane AND top-face edge off face, view f, place out/in: LENGTH dim, value box "40.00948 mm" all selected,
+  stays after Esc x2 -> us189's no-dim is the n view/zoom (see Oddity below) or the symmetric block: aa4 decides.
+  (yy) c234/js/cref.js reads constraint refs from sf.getFeatureMsg() (localFirst/localSecond): Trim adds trimCoi line+start, startSnap
+  0.internal+start, endSnap 1.internal+end (duplicates the kept endSnap); old startSnap gone (3/3). (uu) drift 4 sticky: only chamfer
+  Distance 5->1 mm (account memory). (zz)(zz2)(jj)(ll)(tt) earlier, see archive. sel-ro.js (c229/js) keeps the selection.
+- shift+7 = standard iso (-0.577..), 0.290 mm/px. Queue otherwise empty.
 - DONE 23:58 (gg)(hh)(ii-mm), queue empty. (hh) c212: 40/40 ok; 2 re-recorded, queued 1028eae4 (roll-to-here: no 'Paste into sketch' when the clipboard is empty;
   show-dependencies-click-away: the panel stays open); rest recorder-only / sticky Fillet radius; qa told. (gg) c211/tm.txt: medians 0.84-1.32 s,
   nothing under ~0.76 s (ev1214-timing-*). Skasm (ii-mm) c213 probes, queued 2529220e (live.json has the answers; c213/js/sel.js CLEARS the selection,
