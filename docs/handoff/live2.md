@@ -4,14 +4,14 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (16:42 UTC 12-15) lists/gens in /root/live2-scratch/l24; check agent_status: >200k -> notes via the lead
+## NOW (16:48 UTC 12-15) lists/gens in /root/live2-scratch/l24; check agent_status: >200k -> notes via the lead
 - (aaa) HOVER MATRIX (user P0). Kit: repo tools/ui-parity/hover_matrix (gen/an/table/hlog.js) = scratch c242 (gen.py -> rt/sc).
   16 seeds hm1215-<none|extrude|fillet|measure>-<a|b>--t<1|2> (a face/fillet/edge, b rim/vertex/region), STICKY L4.
   RUNNING l24-c247-l4 (c247/l4all.txt): extrude-b t2, fillet-a/b t2, measure-a/b t2, then none-a/b t1 redo (optional now:
   none t2 already covers fillet+vertex). Table: bash c242/tab.sh -> live/psui/hover-matrix-1215/index.md; t1 vs t2: python3
   c242/cmp.py <ctx>. Landing = seed steps FROM the recording (x['do']) + about + Live text (see 4c7c7cbb11).
-  LANDED/QUEUED: extrude t1 c8e1e38a, fillet t1 b68df638, measure t1 b53be300e6 (+ gen.py Measure fix), none t2 4c7c7cbb11.
-  psui told rows 1-4 (none complete via t2). LEFT: land extrude/fillet/measure t2 (extrude-a t2 = t1 in every cell), send
+  LANDED/QUEUED: extrude t1 c8e1e38a, fillet t1 b68df638, measure t1 b53be300e6 (+ gen.py Measure fix), none t2 4c7c7cbb11, extrude t2 cfa5726719 (= t1 every cell; t2 seeds have 231 steps, t1 261).
+  psui told rows 1-4 (none complete via t2). LEFT: land fillet/measure t2, send
   psui only differences; none t1 redo last.
   Findings: faces/regions hover as outline only (#ffc685); selected+hovered = selected; fillet face never preselects (tangent
   edge JIB wins); Extrude snaps hover to an accepted planar face; Fillet: vertex -> edge, region no hover; Measure = no tool
@@ -21,10 +21,9 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
 - skasm row 48: 14:49 a/b/c, 15:28 d/e, 15:4x f/g/h all 2/2, sent. Part 1: start levels with line 2's end only with the
   pointer on line 2's end at l AND a rest on the first line (start or inside). Part 2: control (original take) still gives
   PARALLEL; any extra pointer stop after the end rest (d, e) drops it.
-  RUNNING l24-c246d-l2: caveat check ev1215-sketch-line2-end-then-start-2-above-hand-move--t1/t2 = control with the start
-  click's move as 30 moves 16 ms apart (runner run.mjs now takes click/hover path_steps + step_ms; backup
-  c246/run.mjs.bak-1215; default = 3+ moves 4 ms apart, >=1 per 10 px, so the control was ~19 moves, not a jump).
-  PARALLEL survives -> real behaviour; dies -> the control seed needs re-recording with stepped moves. Report to the lead.
+  Caveat DONE + sent: hand-paced start move (…-hand-move--t1/t2: 30 moves 16 ms apart) gives NO PARALLEL 2/2 (end
+  (0,40.07), 62.78°, HORIZONTAL+VERTICAL) -> the control's PARALLEL is the fast move; re-record with stepped moves. run.mjs
+  takes click/hover path_steps + step_ms (backup c246/run.mjs.bak-1215; default 3+ moves 4 ms apart, >=1 per 10 px).
 - (bbb) drift 5 DONE: c243; 35/40 clean, 5 psui part-menu seeds re-recorded (137e80ef). qa's ev1214 4 steps: faithful.
 - Escape doesn't clear a sketch selection (clicks add/toggle): click empty space between probe targets. shift+7 = iso 0.290 mm/px.
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
