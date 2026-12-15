@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-15 18:55 UTC. Read docs/DECISIONS.md
+Updated 2026-12-15 19:1x UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -9,6 +9,11 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
 - 2026-12-15 18:55 RESUME HERE (older blocks: archive, "Moved from the handoff 2026-12-15 10:04").
+  - NEXT (lead 19:1x; live2 answers in /root/lead-scratch/relay/live2-c153-0750.md section "19:0x", read with grep/sed):
+    (1) s47 IS a rule: live ranks a TANGENT crossing over a PERPENDICULAR one even 0.11 mm farther: fix in sketch_mode
+    infer's crossing min (tangent before perpendicular), fix the wrong inference.rs comment, rp33/rp34 + rp30. (2) Midpoint
+    grid: a woken line offers its ENDPOINTS too and the nearer wins (live levels with line 2's start at y 20.24, ours with
+    its midpoint 24.23): read the grid rows, refit the uncommitted rest rule below to them, then commit + land both.
   - QUEUED 5ea25aa9 (4 commits: row-48 part 1 POINT_AT_START_REST; spline handle reads "Point" at its tip; spline +
     handle "Min dist"; dump "wokenKinds"). Tell the lead if it fails; fix forward in skasm-mac.
   - UNCOMMITTED in skasm-mac (crates/scene/src/sketch_mode.rs), tests t77 + replays rp36-38 (vibe2, b50) running:
