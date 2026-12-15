@@ -410,3 +410,6 @@ intro-offset Offset 2: live's evArea (21432.05) and its face area (21417.71) dif
 
 ## 2026-12-15 13:0x UTC: F29 corner faces unparked, as the fix for both the speed P0 and the topology (amends 7106ddebc4)
 core's profile: tool Booleans (~270 ms) and the body fuse (~235 ms) make Fillet 29's 600-750 ms; trims on our side give 20-30%. Live's 57 ms needs the corner faces built directly, which also gives live's 39 faces. Order: land the result-neutral trims, then build F29-CORNER-FACES in staged lands (model-core only: full parity run, no gate). Loft 1 and Boundary 1 follow it.
+
+## 2026-12-15 12:5x UTC: SHELL-STACK Shell 2 goes to Error (reverses f2e22400a4)
+The Ok was an accident: removes_a_cavity's cut(part, result) fails, and the check then assumes a cavity. A working cut finds 0.0016 mm³ removed, which is ea9cc87a73's "inward Shell that only shaves slivers" case, where live fails (cli-fillet2-segv). So Shell 2 becomes Error by our own rule, not by keeping a failing Boolean. The 16th slab's +1.3 s is sped up separately.
