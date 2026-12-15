@@ -4,17 +4,23 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (13:23 UTC 12-15) lists/gens in /root/live2-scratch/l24; skasm direct when <200k (agent_status first), else via lead
-- (aaa) lead: Part Studio hover x state x context matrix (user P0). Kit c242: gen.py (plain steps; c242/js/hlog.js READ-only observer),
-  16 seeds rt/sc/hm1215-<none|extrude|fillet|measure>-<a|b>--t<1|2> (a = face/fillet/edge, b = rim/vertex/region; ~200 steps, ~15 min).
-  STICKY -> L4 only. RUNNING l24-c242c-l4 (c242/l4.txt, TAKE_TIMEOUT=2400) -> l24-c242d-l4 (c242/l4d.txt: redo none-a/none-b t1).
-  Analysis: python3 c242/table.py (runs c242/an.py over rt/out/hm1215-*; writes live/psui/hover-matrix-1215/index.md + crops;
-  BAD = superseded first takes by 'recorded'). Row 'none' sent to psui 13:2x; send each further context row as both parts finish.
-  Fixes made: fillet target x=8 (x=20 hit the edge midpoint POINT); selected-hovered keeps the 'selected' cell's selection;
-  vertex toggled off before hovered-other-selected (live: Escape never clears a Part Studio selection; an empty click does, except a
-  selected vertex / edge-midpoint point).
-- (bbb) drift 5 DONE: c243 (all/plain/sticky.txt, flt.py). 35/40 clean; 5 psui part-menu seeds re-recorded (Where used…, Create task…
-  replace Release…), QUEUED 137e80ef; psui + lead told. qa's ev1214 4 steps checked: faithful, nothing to do.
+## NOW (14:51 UTC 12-15) lists/gens in /root/live2-scratch/l24; psui >200k -> notes via the lead; skasm direct when <200k
+- (aaa) HOVER MATRIX (user P0). Kit: repo tools/ui-parity/hover_matrix (gen/an/table/hlog.js; landed c8e1e38a) = scratch c242 (gen.py
+  writes rt/sc). 16 seeds hm1215-<none|extrude|fillet|measure>-<a|b>--t<1|2> (a face/fillet/edge, b rim/vertex/region), STICKY L4.
+  RUNNING l24-c242f-l4 (c242/l4f.txt, TAKE_TIMEOUT=2400): measure-a t1 (rerun), measure-b t1, all 8 t2, then none-a/none-b t1 redo.
+  Table: bash c242/tab.sh -> live/psui/hover-matrix-1215/index.md (+crops); c242/skip.json = superseded cells by 'recorded'
+  (add measure-a t1 old 'recorded' if the rerun fails). Landing = seed steps FROM the recording (x['do']) + about + Live text
+  (see b68df638); repo gen.py has an uncommitted Measure fix: land it with the next batch.
+  ROWS SENT to psui: 1 none (t1: face/edge/rim/region), 2 extrude (landed c8e1e38a), 3 fillet (landed b68df638). LEFT: row 4 measure
+  (land measure-a/b t1 + send), none-a/b t1 redo (fillet + vertex cells; land + send), all t2 (land; send only differences).
+  Findings so far: hover = outline only on faces/regions (#ffc685), edges #d8b786; selected+hovered = selected pixel for pixel;
+  Escape never clears a PS selection, an empty click does (not a selected vertex/edge-midpoint point); fillet R2 (8 px) never
+  preselects as a face (its tangent edges win); Extrude snaps a hover to an accepted planar face; Fillet: vertex -> edge, region no
+  hover; Measure keeps clicks (empty click doesn't clear, a click on a selected entity drops it) -> cells close [, clear, reopen [.
+- psui Revolve arrow probe DONE (rv-flip-arrow-locate t1/t2): no arrow drawn while Revolve 1 is in error; sent via the lead.
+- NEXT (skasm REQUESTS.md): 12-15 13:44 spline click lights Construction (a/b/c + addendum: what point KFkC is) and 14:49 rest
+  on a line's END wakes PARALLEL? (a/b/c). Sketch-only -> L2 (sticky.py check), 2 takes each. Reply to skasm (agent_status first).
+- (bbb) drift 5 DONE: c243; 35/40 clean, 5 psui part-menu seeds re-recorded (137e80ef). qa's ev1214 4 steps: faithful.
 - Done today: (aaa-old) reports sent; QUEUED 61ac5593 (us189 re-record + chamfer remembered). Readers c241/an.py, px.py, entflags.js.
 - Escape doesn't clear a sketch selection (clicks add/toggle): click empty space between probe targets. shift+7 = iso 0.290 mm/px.
 - DONE 23:58 (gg)(hh)(ii-mm), queue empty. (hh) c212: 40/40 ok; 2 re-recorded, queued 1028eae4 (roll-to-here: no 'Paste into sketch' when the clipboard is empty;
