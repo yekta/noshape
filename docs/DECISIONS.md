@@ -389,3 +389,6 @@ In live (seed ww-variables-depth-expr-under-popup-ok), when a row double-click c
 
 ## 2026-12-15 05:5x UTC: release speed check also against the 0.4.89 baseline (amends 511a4fd09f)
 Comparing only with the last release lets a shipped slowdown become the new normal. The verdict also lists every compat document 20% or more and 0.1 s or more slower than v0.4.89, confirmed by an alternating median of 5. Each needs an open P0 in TICKETS with an owner and a bisected commit. These don't block a cut on their own; a new slowdown against the last release does.
+
+## 2026-12-15 06:4x UTC: impeller Fillet 29's speed is core's (amends 2d0091671f for this feature)
+core is rewriting Fillet 29's corner path, so it owns the feature's whole time: live 57.5 ms, our old path 1.06 s, stage 2 1.87 s (Mac release, alternating). bool keeps fillet speed elsewhere and advises on shared code (blend_direct, run-on trims). Stage 2 lands only when it is no slower than the old path; the gap to live is a P0 that core works on after stage 2's topology.
