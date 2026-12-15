@@ -2923,9 +2923,13 @@ const char* build(const BrepResult& r, const std::vector<const OcShape*>& srcs, 
     fs[i] = rev ? TopoDS::Face(f.Reversed()) : f;
   }
   // A new edge on a made plane whose ends lie off it by more than its tolerance (a tolerant vertex the section runs
-  // through, off a slightly tilted plane): declined. OCCT runs its section on the planes' exact intersection and
-  // its result there differs (fuzz seed 1144's Shell common b997c4c3: ours, its edge's tolerance raised to cover it,
-  // was valid but 0.036 % in volume off, and a later sheet metal extrude crashed on it; on OCCT's result it doesn't).
+  // through, off a slightly tilted plane): past 10x its tolerance declined. OCCT runs its section on the planes' exact
+  // intersection and its result there differs (fuzz seed 1144's Shell common b997c4c3, 22x: ours, its edge's tolerance
+  // raised to cover it, was valid but 0.036 % in volume off, and a later sheet metal extrude crashed on it; on OCCT's
+  // result it doesn't). Within 10x, each end off it within its own vertex's tolerance, the edge and its vertices take
+  // the distance as tolerance (qa's cli-suppress-segv Shell 2: a piece-fixed slab's 5e-6 vertex 2.4x off, OCCT's fuse
+  // of its 16 slabs 1.9 s, ours 0.24 s). An end off past its vertex's tolerance declines (bool-corpus 234646df: two
+  // faces at an angle overlapping by 1.1e-6, OCCT merges the sliver, ours split it).
   {
     ShapeIMap made;
     for (size_t k = 0; k < ne; ++k)
@@ -2947,9 +2951,24 @@ const char* build(const BrepResult& r, const std::vector<const OcShape*>& srcs, 
           continue;
         TopoDS_Vertex a, z;
         TopExp::Vertices(e, a, z);
+        double dev = 0;
+        bool   own = true;
         for (const TopoDS_Vertex& v : {a, z})
-          if (!v.IsNull() && p.Distance(BRep_Tool::Pnt(v)) > BRep_Tool::Tolerance(e))
-            return "an edge off a plane past its tolerance";
+          if (!v.IsNull())
+          {
+            const double d = p.Distance(BRep_Tool::Pnt(v));
+            dev = std::max(dev, d);
+            own = own && (d <= BRep_Tool::Tolerance(e) || d <= BRep_Tool::Tolerance(v));
+          }
+        if (dev <= BRep_Tool::Tolerance(e))
+          continue;
+        if (!own || dev > 10 * BRep_Tool::Tolerance(e))
+          return "an edge off a plane past its tolerance";
+        const double need = dev * (1 + 1e-6) + 1e-12;
+        for (const TopoDS_Vertex& v : {a, z})
+          if (!v.IsNull() && BRep_Tool::Tolerance(v) < need)
+            bb.UpdateVertex(v, need);
+        bb.UpdateEdge(e, need);
       }
     }
   }
