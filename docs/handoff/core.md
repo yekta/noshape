@@ -1,50 +1,42 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-15 06:28 UTC; rulings a1fea508b1, aebefa2d6a, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
+RESUME HERE (12-15 07:36 UTC; rulings a1fea508b1, aebefa2d6a, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
 ymini2, one slot, long waits: timeout >= 5000 s) or vibex9 (default); gates + land queue vibe2. Kernel/brep/C++: bool's
 gate + g++-13 vibex9. F29 corners: each stage behind bool's gate (lead). Fillet SPEED is bool's (2d0091671f).
 LANDED 12-15: Fill/boss 7525043671, flange T1 432ee6c9f3, loft 8a491ba99b (core-s6 / core-loft-tn removed).
 PARKED: core-se ba397f6128 WIP split-edge sense (ruling aebefa2d6a; TICKETS SURFACE-SENSE-PARASOLID P3).
 QUEUE:
-1. F29 NATIVE BLEND CORNERS (c2-impeller-loft "Fillet Stevenrohr zum Halter"), staged lands each behind bool's gate.
-   STAGE 1 COMMITTED core-imp 01da16c7d5 (rebased on fdce033ad7), GATE RUNNING: unit core-gate-f29b on 01da16c7d5 (from core-imp tools/bool/.gate-core.sh: a copy outside the checkout FAILS; same
-   tree, message amended after), output /root/tmp/core/gate-f29.out; vibe2 gate order shell4c, fillet1b, f29, fillet2.
-   On PASS: `git diff --name-only origin/main | xargs touch -c` + land.sh from core-imp. Content: blend_section.rs
-   `rounds_crease` (stage 1 returns points; the WIP returns (point, ball centre) pairs) + pub
-   `v_corner_crease`; Support::Nurbs `natural` flag + `natural_foot` (B-spline feet carried past the surface's edge,
-   crease only: globally it breaks the fillet). Cause of the old 0.07 mm end gap: face 30's surface ends at x 5 (v = v0)
-   and refine() clamps, so feet past x 5 sat on the edge (a G1 plane extension); live carries the polynomial on. T1
-   the_v_corner_rounds_of_impeller_fillet_29_cross_along_lives_crease (fixture data/impeller-fillet29-input.bin, 1 MB;
-   lead asked to drop it if a script/parity model can build the input: it can't, reason in the commit body). Crease
-   now: start exact, end (5.0257, 1.1414, -42.6547) vs live (5.0258, 1.1412, -42.6547), length 2.9957 vs 2.9963.
-   STAGE 2 WIP: saved as branch core-f29-s2-wip (6de9dd56e4, scratch, NOT for landing) and still uncommitted in
-   core-imp on top of 01da16c7d5 (set it aside before landing stage 1: `git stash push -u -m core-f29-s2` or reset
-   to the branch later). Runner core-imp/.v29.sh (Mac, env TMPC=1 TMPV=1, ignored test tmp_f29_fillet, log
-   ~/noshape-host/tmp/core-imp/v29.log). LABELS: t = the round walled by the plane x 5 = the LONG edge's (chain 0/3,
-   final tools 0/3); u = the SHORT edge's (chain 1/2), its other end the ridge mitre (1 2) at y 0. Done in the WIP:
-   (a) BallSet gets a 4th field `joined` (tool pairs); sections() fuses each pair's adds with bool_named_with before
-   the Boolean (each face keeps its round's name): apart the union lost the body, fused (0+1, 2+3) it holds.
-   (b) the +y split was u's run-on past the ridge (ran[u] instead of tools[u]). (c) mystery solved by the labels.
-   (d) t exempt from ledge_walls at its V plane (`past`): the ledge trim cut the long round flat at x 5.
-   TWO CORNER BUILDS: sheet split (TMPV only): 57 faces, exposed 0.54 sheet strip (pieces don't overlap: the sheet is
-   not where the lofts cross). COMMON (TMPC): t_main/u_main = full tool trimmed at the section plane at the V vertex
-   (edge tangent), corner = common(t_run, u_run), tools[u] = u_main + corner: Ok, valid, 2.35 s, 35 -> 47 faces (live
-   39), dv 2.4776. Per side vs live: long 8.4327 x 0.651..7 y max -0.490 (live 8.9186, 0.704..7, -0.49), short 3.2226
-   y min -1.633 (live 2.7077, -1.372), face 30 8.0409 y max -0.536 (live 7.9946 to x 5.026, y max -1.141). EXTRAS per
-   side: plane 0.3784 (t's section plane exposed where t_run is outside u_run: by the balls' argument t_run outside
-   u's ball zone is material; corner too small there), plane 0.0367, BSpline 0.3963 at x 4.95..5 (face 30's end), +
-   the old free-end sliver 0.0208. NEXT: grow the corner to t_run less u's ball zone (not u_run), then the face-30
-   extension past x 5 (live to 5.026 = the crease end), naming of the corner piece (now all u's), T1 on face
-   areas/count, remove the old whole/wedge/LEAN V path, rewrite clean, gate.
-   SPEED (lead 12-15: >= 100 ms and >= 2x live -> the speed fix is part of the stage): Mac release A/B alternating x3
-   (core-imp/.ab29.sh, fillet time_ms): old path 1059-1065 ms, new (TMPC) 1864-1868 ms, live 57.5 ms (behaviours.md
-   row 30). The 2.3 s before included the 1 MB import. Profile both (Mac `sample`) next. RULING 9eb5e47488: core owns
-   Fillet 29's whole time, base included (bool advises on shared code: blend_direct, run-on trims). Stage 2 lands only
-   when it's no slower than the old path's 1.06 s; the gap to live's 57.5 ms is a P0, worked on after stage 2's topology.
-   LIVE TOPOLOGY: core-scratch/c2-impeller-loft-live.jsonl.bak-core-0650 (features 28 -> 29), /root/tmp/core/live29.txt.
+1. F29 (c2-impeller-loft "Fillet Stevenrohr zum Halter"), RULING 9eb5e47488: core owns its whole time (bool advises
+   on blend_direct / run-on trims); a stage lands only if no slower than the old path's 1.06 s; the gap to live's 57.5 ms
+   (behaviours.md row 30) is a P0 after stage 2's topology. Live topology /root/tmp/core/live29.txt (39 faces).
+   (a) V-CORNER SKIP (lead 12-15: land first, own change, parity run + gate): worktree core-vskip, commit 611b5eb15a
+   on main 73f57afcac: blend_section.rs `v_corner_ahead` (two concave edges, one's other face a plane, the other's a
+   curved face leaving it along an edge from the vertex) -> detail.rs fillet_in tries rolling balls (plain, then
+   with_concave_balls) before OCCT's try. F29 1060 -> 570 ms on the Mac, same 45 faces / dv 2.2928. GATE queued: unit
+   core-gate-vskip (/root/tmp/core/gate-vskip.out). PARITY: unit core-vpar-0726 (Mac, core-vskip/.vpar.sh, built with
+   temp env TMPVA (log hits) / TMPVOFF (skip off), NOT in the commit): full parity_models with hits logged, then the
+   hit docs again with the skip off, per-doc lines + DIFF lines compared; out /root/tmp/core/vpar.out, logs Mac
+   ~/noshape-host/tmp/core-vskip/{on,off}.log. Land when both pass (touch -c + land.sh from core-vskip).
+   (b) STAGE 1 core-imp 01da16c7d5 (crease: `rounds_crease`, pub `v_corner_crease`, Support::Nurbs `natural`; T1
+   the_v_corner_rounds_of_impeller_fillet_29_cross_along_lives_crease, fixture data/impeller-fillet29-input.bin 1 MB,
+   reason in the commit body). GATE unit core-gate-f29b waiting since 04:48 (bool's shell4 gate e130602f1 holds vibe2's
+   lock). On PASS: set core-imp's uncommitted scratch aside (it is saved: branch core-f29-s2-wip 02327f969f, newer
+   TMPT/TMPW/TMPE/TMPX/TMPP/TMPF switches only in the tree: re-save first), tree clean at 01da16c7d5, touch -c, land.sh.
+   (c) PROFILE (Mac `sample` + TMPT timers, core-imp/.smp29.sh, /root/tmp/core/sample-new.txt): old path 1060 ms = OCCT's
+   failed try + side work ~0.5 s (fixed by (a)), ball_tools 278, body fuse 218. New corner (TMPC) 1858: two corner
+   commons 2x250 + two joined fuses 2x180; corners in parallel (TMPP) 1528; + skip 821.
+   (d) TOPOLOGY (lead: build on whichever path gets closer to 39). OLD path (main): 45 faces, valid; per side vs live:
+   face 30 7.9709 y -1.143 (live 7.9946, -1.141: matches), long 8.5762 x to 6.724 (live 8.9186 to 7), short 2.3133 y to
+   1.19 (live 2.7077, 1.372), extras: plane 0.2027 (t's wedge cut 0.1r short of the three-face ball's section, centre
+   x 7), plane 0.3864 (u's LEAN cut), free-end sliver 0.0208 (x 0.085..0.446; live's long starts at 0.704). NEW (TMPC):
+   47 faces, face 30 wrong (y -0.536). Variants on the old path (core-imp/.var29.sh, env TMPx): wedge to the exact
+   section (TMPE=0): long to x 7 (9.1396) but 53 faces, body fuse 2.8 s (tangent rounds); TMPE=0.02 53 faces; u
+   uncut (TMPX/TMPU) or rounds joined (TMPJ, 3.0 s) or full wedge (TMPW, x to 7.9) all worse or fail. So Booleans of
+   overlapping tools can't reach 39: NEXT build the two rounds meeting on the stage-1 crease directly (t's wedge to the
+   exact section and u split along the crease surface, not unioned), then the free-end sliver. T1 on faces/areas.
    A SCORE cause covering >= 3 docs goes ahead of the corners.
 2. User-docs TMPTAG3 count RUNNING: unit core-udocs-0358 (core-f15 rebased on 7f25c80efe, .udocs.sh, slot timeout now
    inside the slot: the first run timed out hat8 waiting in a 5-deep vibe2 slot queue), output /root/tmp/core/udocs.out.
-   Any hit -> T-junction work (DECISIONS 9eac39bfd8). So far hat8 0 tags, hat15 0 tags (06:22).
+   Any hit -> T-junction work (DECISIONS 9eac39bfd8). So far hat8, hat15, hat15b 0 tags (07:36).
 0. (lead 12-15) If qa files a P0 naming 7202353f27 (Shell's spline quarter circles built on exact ones; cli-fillet-segv
    Fillet 4 1750 -> 3350 ms in v0.4.99/100): first, fix for the 17:00 cut with an alternating A/B on a release build.
 DONE 12-14: TICKETS 988bed7bca (FILL-PLATE-EDGE-KINDS, FILL-SHAPE-AREA; recount 5 < 10, Fill (a) shelved). EDGE
