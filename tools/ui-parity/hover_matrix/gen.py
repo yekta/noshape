@@ -43,7 +43,7 @@ def clear():
 def cell(ctx, en, stt):
     k, T, B = ENT[en]; n = f'{ctx}-{en}-{stt}'
     st = clear() + copy.deepcopy(CTX[ctx][0])
-    if ctx == 'measure': st = [{"do": "click", "on": {"empty": True}}, W(600)]
+    if ctx == 'measure': st = [{"do": "key", "key": "["}, W(800)] + clear() + [{"do": "key", "key": "["}, W(1500)]  # Measure keeps clicks: close it, clear, reopen
     if stt == 'selected-hovered': st = []  # keeps the 'selected' cell's selection (a click would toggle it; a vertex survives the clearing click)
     if stt == 'selected': st += [{"do": "click", "on": on(k, T)}, {"do": "wait", "until": "regenerated"}, W(900)]
     if stt == 'hovered-other-selected':
