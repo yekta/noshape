@@ -393,6 +393,8 @@ pub struct Viewport {
     /// Newest pick-buffer rectangle read back (around the cursor or a box),
     /// valid while `pick_epoch` is unchanged.
     pick_cache: Option<Arc<PickBuffer>>,
+    /// The pick rectangle the hover was last read from (a hover answered by a pick the cache doesn't keep).
+    hover_buf: Option<Arc<PickBuffer>>,
     /// Incremented whenever a frame that invalidates the pick buffer is submitted.
     pick_epoch: u64,
     /// Incremented when what is where in the pick buffer changes (the camera, the size, the geometry, what is
@@ -851,6 +853,7 @@ impl Viewport {
             camera_geometry: Vec::new(),
             ui_follows_camera: true,
             pick_cache: None,
+            hover_buf: None,
             pick_epoch: 0,
             pick_layout_epoch: 0,
             next_pick_token: 1,
@@ -1673,11 +1676,10 @@ impl Viewport {
     /// The pick at the pointer from the last pick rectangle with the ids `skip` holds never picked (what lies under a
     /// sketch line out of its reach); None when no rectangle covers the pointer.
     pub fn pick_at_pointer_without(&self, skip: &dyn Fn(u32) -> bool) -> Option<Option<u32>> {
-        let pick = self.pick_cache.as_ref()?;
         let (x, y) = self.device_px(self.last_pos);
-        if !pick.covers(x, y, pick_read_px(self.scale)) {
-            return None;
-        }
+        // Else the rectangle the hover came from: answered by a pick the cache doesn't keep (a scene rebuilt since it
+        // was asked), the same pick again later says nothing new.
+        let pick = [self.pick_cache.as_ref(), self.hover_buf.as_ref()].into_iter().flatten().find(|b| b.covers(x, y, pick_read_px(self.scale)))?;
         Some(self.pick_rules().pick(pick, self.last_pos, skip))
     }
 
@@ -1832,6 +1834,7 @@ impl Viewport {
                         && layout_epoch == self.pick_layout_epoch
                         && let Some(b) = buf.as_ref().filter(|b| b.covers(x, y, r))
                     {
+                        self.hover_buf = Some(b.clone());
                         self.set_hover(rules.pick(b, self.last_pos, |_| false), cx);
                     }
                     return;
@@ -1842,6 +1845,7 @@ impl Viewport {
                     let (x, y) = self.device_px(self.last_pos);
                     if let Some(b) = buf.as_ref().filter(|b| b.covers(x, y, r)) {
                         self.box_pick_pending = false;
+                        self.hover_buf = Some(b.clone());
                         match rules.pick(b, self.last_pos, |_| false) {
                             Some(id) => self.set_hover(Some(id), cx),
                             None => {
@@ -1863,7 +1867,10 @@ impl Viewport {
                     // asked moves nothing), else at once a pick where the pointer is.
                     let (x, y) = self.device_px(self.last_pos);
                     match buf.as_ref().filter(|b| b.covers(x, y, r)) {
-                        Some(b) => self.set_hover(rules.pick(b, self.last_pos, |_| false), cx),
+                        Some(b) => {
+                            self.hover_buf = Some(b.clone());
+                            self.set_hover(rules.pick(b, self.last_pos, |_| false), cx);
+                        }
                         None => self.hover_query_again = true,
                     }
                 } else {
