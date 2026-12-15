@@ -565,6 +565,9 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   mt-probe-s18fillet.diff). The arc's two faces come in the other order on ours (cap, cylinder vs cylinder, cap). Live's
   capture picks the order-independent corner, so per DECISIONS 12-08 a corner rule changes: the corner must not depend
   on the input's edge order or on the order of an edge's two faces.
+  - 12-15 20:28 (bool): live2's FILLET-CORNER-ORDER capture, two takes (seeds 6b265c24): from live's 2625.40 mm3
+    extrude (the request's rounded sketch; seed 18's own is 2625.598) Fillet 1 R3.175 gives 2529.21 mm3, 6 faces (3
+    planes, 2 cylinders, 1 torus), 12 edges: 96.19 off, as ours' 2529.417 corner (96.18 off; the other 101.40).
 ## lead 12-08 22:0x: user P0 batch 2, agent API of v0.4.91 (MCP surface); owner skasm
 - [x] P0 **MCP-TOOLS-DESCRIBED-NOT-LISTED (skasm)** (fixed, queued): the instructions described sketch_fillet,
   sketch_text and part_set_appearance as tools, reachable only through ops_call. They are in the default tool list; the
