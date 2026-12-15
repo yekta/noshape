@@ -1,0 +1,79 @@
+{
+ "name": "ss-asm-drag-empty-after-face-pick",
+ "start": "two-blocks",
+ "about": "two-blocks (assembly), default view: click Part 2's top face (70,10,10), then a left-to-right drag from empty space px (370,88) to (1255,805), held, released (a box attempt); then Escape Live (3 of 3 takes): no box: with Part 2's face selected, the drag from empty space moves Part 2 <1> by the drag's world delta (translation (61.18, 8.52, -40.21) mm); the selection stays the one face; undo becomes available.",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "face"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "world": [
+     -10.1,
+     14.51,
+     30.51
+    ]
+   },
+   "to": {
+    "world": [
+     51.13,
+     23.06,
+     -9.7
+    ]
+   },
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "box-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "box"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  }
+ ]
+}

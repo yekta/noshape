@@ -1,0 +1,60 @@
+{
+ "name": "ss-ps-box-rl-crossing",
+ "start": "overlap",
+ "about": "overlap (Part 1 0..40 x 0..30 x 0..10, Part 2 30..50 x 10..20 x 0..15, two bodies), default view (Part 1 at px 1082..1263 x 440..555, Part 2 at 1195..1276 x 468..549): the same rectangle right to left, from px (1285,560) to (1188,460) (start off the parts): crosses Part 1, encloses Part 2; then Escape Live (3 of 3 takes): nothing while held; on release 31 items: all of Part 2 (6 faces, 12 edges) plus every Part 1 face and edge the box touches (5 faces, 8 edges); faces and edges only, no BODY.",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "drag",
+   "from": {
+    "world": [
+     51.113,
+     22.992,
+     -9.777
+    ]
+   },
+   "to": {
+    "world": [
+     21.097,
+     21.56,
+     14.07
+    ]
+   },
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "box-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "box"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  }
+ ]
+}

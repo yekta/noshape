@@ -1,0 +1,121 @@
+{
+ "name": "ss-ps-multi-select-faces-two-bodies",
+ "start": "overlap",
+ "about": "overlap (Part 1 0..40 x 0..30 x 0..10, Part 2 30..50 x 10..20 x 0..15, two bodies), default view (Part 1 at px 1082..1263 x 440..555, Part 2 at 1195..1276 x 468..549): click Part 1's top face (10,15,10), Part 2's top face (40,15,15), Part 1's left top edge (0,15,10), Part 2's front face above Part 1 (45,10,12.5), the Part 1 row in the parts list, Part 1's top face again, then empty space Live (3 of 3 takes): the four clicks add up: Part 1's top face, Part 2's top face, a POINT of Part 1 (the click on the edge at its midpoint picks the midpoint), Part 2's front face (4); the Part 1 row adds the part (BODY) and the second click on Part 1's top face takes that face out (4: Part 2's two faces, the point, the part); the empty click clears all.",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     10,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     40,
+     15,
+     15
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     0,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     45,
+     10,
+     12.5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "four"
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     10,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "toggled"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "cleared"
+  }
+ ]
+}

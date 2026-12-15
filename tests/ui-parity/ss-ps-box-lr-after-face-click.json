@@ -1,0 +1,79 @@
+{
+ "name": "ss-ps-box-lr-after-face-click",
+ "start": "overlap",
+ "about": "overlap (Part 1 0..40 x 0..30 x 0..10, Part 2 30..50 x 10..20 x 0..15, two bodies), default view (Part 1 at px 1082..1263 x 440..555, Part 2 at 1195..1276 x 468..549): click Part 1's top face (10,15,10), then box-select left to right px (1188,560) to (1285,460) (Part 2 whole): does the box add to the picked face or replace it; then Escape Live (3 of 3 takes): the picked face stays through the drag and while the box is held; on release the box adds to it: 24 items (Part 1's top face plus the 23 the same box takes alone).",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     10,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "face"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "world": [
+     27.981,
+     9.637,
+     -9.777
+    ]
+   },
+   "to": {
+    "world": [
+     44.229,
+     34.916,
+     14.07
+    ]
+   },
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "box-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "box"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  }
+ ]
+}

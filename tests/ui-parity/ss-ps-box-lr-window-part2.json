@@ -1,0 +1,60 @@
+{
+ "name": "ss-ps-box-lr-window-part2",
+ "start": "overlap",
+ "about": "overlap (Part 1 0..40 x 0..30 x 0..10, Part 2 30..50 x 10..20 x 0..15, two bodies), default view (Part 1 at px 1082..1263 x 440..555, Part 2 at 1195..1276 x 468..549): box-select left to right from px (1188,560) up to (1285,460) (world points, both corners off the parts): encloses Part 2 whole and crosses Part 1; then Escape Live (3 of 3 takes): nothing is selected while the box is held; on release 23 items: all of Part 2 (6 faces, 12 edges) plus the Part 1 face and its 4 edges that lie wholly inside the box; no part (BODY) is selected, only faces and edges.",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "drag",
+   "from": {
+    "world": [
+     27.981,
+     9.637,
+     -9.777
+    ]
+   },
+   "to": {
+    "world": [
+     44.229,
+     34.916,
+     14.07
+    ]
+   },
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "box-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "shot",
+   "name": "box"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  }
+ ]
+}
