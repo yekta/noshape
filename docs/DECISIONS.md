@@ -392,3 +392,6 @@ Comparing only with the last release lets a shipped slowdown become the new norm
 
 ## 2026-12-15 06:4x UTC: impeller Fillet 29's speed is core's (amends 2d0091671f for this feature)
 core is rewriting Fillet 29's corner path, so it owns the feature's whole time: live 57.5 ms, our old path 1.06 s, stage 2 1.87 s (Mac release, alternating). bool keeps fillet speed elsewhere and advises on shared code (blend_direct, run-on trims). Stage 2 lands only when it is no slower than the old path; the gap to live is a P0 that core works on after stage 2's topology.
+
+## 2026-12-15 07:0x UTC: speed vs v0.4.89 is counted per feature, on features Ok in both (amends a9bf7cccce)
+A document's total isn't the measure when features that failed in v0.4.89 now work: that time is new work. The vs-v0.4.89 list compares feature by feature (feature_list times, alternating median of 5) and counts only features Ok in both versions. A P0 is a feature 20% or more and 0.1 s or more slower. Newly working features are measured against live instead: ≥100 ms and ≥2x slower than live is a P0, like any user action.
