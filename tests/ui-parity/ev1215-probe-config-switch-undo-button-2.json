@@ -1,0 +1,122 @@
+{
+ "name": "ev1215-probe-config-switch-undo-button-2",
+ "start": "config-blocks",
+ "about": "Request psui 11-28 01:5x item 3, part 3: config-blocks (the lane copy reopens on its last-viewed Large), Part Studio 1, Size \u203a Small, \u203a Large, then the toolbar Undo twice and Redo; a read-only js step reads the Size box after each. Live (L4 copy on Small): Small leaves Undo off; Large turns it on (tooltip 'Undo (cmd+z/ctrl+z)'); the toolbar Undo puts the box back to Small (Undo off, Redo on), a second Undo does nothing; Redo returns to Large.",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "doc_tab": "Part Studio 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c216/cfg.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "config_param": "Size",
+    "pick": "Small"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c216/cfg.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "config_param": "Size",
+    "pick": "Large"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c216/cfg.js"
+  },
+  {
+   "do": "shot",
+   "name": "large"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "tool": "Undo"
+   },
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Undo"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c216/cfg.js"
+  },
+  {
+   "do": "shot",
+   "name": "undone1"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Undo"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c216/cfg.js"
+  },
+  {
+   "do": "shot",
+   "name": "undone2"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Redo"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c216/cfg.js"
+  },
+  {
+   "do": "shot",
+   "name": "redone"
+  }
+ ]
+}

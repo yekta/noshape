@@ -1,0 +1,104 @@
+{
+ "name": "ev1215-probe-config-switch-undo",
+ "start": "config-blocks",
+ "about": "Request psui 11-28 01:5x item 3: config-blocks, Part Studio 1, Size \u203a Large (Undo turns on), hover Undo (its tooltip), mod+z (does the box go back to Small?), hover Redo, mod+shift+z. Live: Size \u203a Large turns Undo on; the Undo tooltip reads 'Undo (cmd+z/ctrl+z)'; mod+z straight after the pick does nothing (focus stays in the box's input), Redo stays off.",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "doc_tab": "Part Studio 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "start"
+  },
+  {
+   "do": "click",
+   "on": {
+    "config_param": "Size",
+    "pick": "Large"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "shot",
+   "name": "large"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "tool": "Undo"
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "undo-tip"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "shot",
+   "name": "undone"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "tool": "Redo"
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "redo-tip"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "mod+shift+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "shot",
+   "name": "redone"
+  }
+ ]
+}

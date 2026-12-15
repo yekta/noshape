@@ -1,0 +1,89 @@
+{
+ "name": "ev1215-probe-folder-drag-feature-in-slow",
+ "start": "spline-parts",
+ "about": "Request psui 11-28 18:1x: fl-folder-drag-feature-in with a slow drag (20 moves, 50 ms) and an 800 ms dwell on the collapsed folder row 'Block' before release: shot during (drop marker?) and after (does Sketch 3 go in, count (3)?). Live: the slow drag with an 800 ms dwell on the collapsed folder row draws the drag ghost; after release the list is pixel-identical to before: Sketch 3 stays outside, the folder stays 'Block (2)'.",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "feature": "Sketch 2"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Extrude 2"
+   },
+   "mods": "shift"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "New folder"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "Block"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "folder"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "feature": "Sketch 3"
+   },
+   "to": {
+    "feature": "Block"
+   },
+   "moves": 20,
+   "interval_ms": 50,
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "during"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "after"
+  }
+ ]
+}
