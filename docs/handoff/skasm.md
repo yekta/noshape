@@ -12,11 +12,11 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   - LANDED ddce8d6f (Escape/Zoom window). QUEUED 0fefca05 (chain corner square within 9 px of the end at any
     length; midpoint box 7.5 px along / 7.75 across; a square corner crossing a line holds only within a point's
     reach along it (sketch_mode direction_onto_curve Line arm); CONSTRAINT_NEEDS_SKETCH bubble kept to sketch close).
-  - skasm-mac LOCAL on 0fefca05, uncommitted, t50 (Mac) running: (1) yy: Hints.trim_snap marks Trim's Coincident at a
+  - QUEUED 868c891d on 0fefca05 (t50 Mac green): (1) yy: Hints.trim_snap marks Trim's Coincident at a
     fit spline's new end (tools.rs mark_trim_snap); ui_script dump adds a COINCIDENT per marked one (live 2 -> 4);
     test trim_takes_a_splines_part_cut_by_a_line_as_live2_ev1214. (2) second-line VERTICAL (sketch_mode ~5050) needs
     no model edges in the plane (live sk547-two-selected-esc-tool, ev1214-session-hover-on-selected: none; every
-    no-part seed: one); test case "model". Land after t50 green.
+    no-part seed: one); test case "model".
   - Asked live2 via lead 09:5x: (aa3b) us189 none vs aa3 LENGTH: symmetric block / shift+7 / edge above the plane,
     one at a time (ours: a lone used curve takes no dimension, sketch_mode ~7935); (jj4) which of KFkC/KFZB/KFVB is
     spline/arm/tip (s96 at (37.5,-25) picks KFkC 15 px from live2's "tip"; jj3 6-10 px KFkC, 11-13 KFZB); (ss) arc
