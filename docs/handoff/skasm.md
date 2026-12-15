@@ -8,7 +8,7 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
-- 2026-12-15 14:56 RESUME HERE (older blocks: archive, "Moved from the handoff 2026-12-15 10:04").
+- 2026-12-15 15:16 RESUME HERE (older blocks: archive, "Moved from the handoff 2026-12-15 10:04").
   - LANDED 02a7d2f4 (pattern seed click), 430af98e/4358d27a/0166d1a5 (= 4223f8f7: tangent onto an arc's span,
     Escape out of Sketch fillet, probe-dim-line-midpoint live_defects). qa told (14:2x): L2EE drops dim-line-midpoint.
   - QUEUED 306d1b6b: a finished pattern's "3x" label lets the pointer and a single click through (its box covered the
@@ -25,9 +25,11 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
     part 2: live PARALLEL in line2-end takes; ours woken [4] = the end point only; but the 40px-ref end-rested-moved-
     straight-off take gives none at 5.9 deg). Our replay pointer leaves line 2's end 9 px off it at the first sample,
     so no on-line wake by our rule (ends_or_middle box 7.5 px). Takes (a) sideways off, (b) along off, (c) no rest.
-  - b45 (vibe2, HEAD c4eb5fc7 = with 306d1b6b) building; Monitor runs rp26 after it (vibe2 ~/tmp/skasm/rp26.sh:
-    sc194-cpat-delete-seed, session-sketch-heavy, probe-below-profile-hover, fillet-glyph-tile-r1, sc194-cpat-count,
-    sc194-lpat-delete-copy). If the monitor is gone: `ssh vibe2 'cd ~/tmp/skasm && ~/bin/slot bash rp26.sh > rp26.log 2>&1'`.
+  - b45 built (vibe2 ~/agents/skasm-mac/target/debug/noshape 15:03, with 306d1b6b). rp26 queued in vibe2's slot behind
+    bool's gate (15:14): ~/tmp/skasm/rp26.log, results `grep -a -E "^[a-z0-9].*: |^score" rp26.log` (sc194-cpat-delete-
+    seed, session-sketch-heavy, probe-below-profile-hover, fillet-glyph-tile-r1, sc194-cpat-count, sc194-lpat-delete-copy).
+    Report its score to the lead. 306d1b6b still queued at 15:1x; tell the lead if it fails (fix forward in skasm-mac).
+  - Next (lead 15:1x): TICKETS sketch rows, top P0/P1 first (only P1 SUITE-REGRESSIONS-1107/1108 skasm lines open).
   - rp23 (b44): 6/19; phone-stand matches 147/147 (told psui: s15 not reproduced).
   - Row 48 hover family (10 ev1213-sketch-hover-* misses in rp23) has two parts:
     (1) first-line-start takes: live's new Line start aligns HORIZONTAL with the last line's (line 2's) end from 45-65 mm
