@@ -4,28 +4,29 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (14:51 UTC 12-15) lists/gens in /root/live2-scratch/l24; psui >200k -> notes via the lead; skasm direct when <200k
-- (aaa) HOVER MATRIX (user P0). Kit: repo tools/ui-parity/hover_matrix (gen/an/table/hlog.js; landed c8e1e38a) = scratch c242 (gen.py
-  writes rt/sc). 16 seeds hm1215-<none|extrude|fillet|measure>-<a|b>--t<1|2> (a face/fillet/edge, b rim/vertex/region), STICKY L4.
-  RUNNING l24-c242f-l4 (c242/l4f.txt, TAKE_TIMEOUT=2400): measure-a t1 (rerun), measure-b t1, all 8 t2, then none-a/none-b t1 redo.
-  Table: bash c242/tab.sh -> live/psui/hover-matrix-1215/index.md (+crops); c242/skip.json = superseded cells by 'recorded'
-  (add measure-a t1 old 'recorded' if the rerun fails). Landing = seed steps FROM the recording (x['do']) + about + Live text
-  (see b68df638); repo gen.py has an uncommitted Measure fix: land it with the next batch.
-  ROWS SENT to psui: 1 none (t1: face/edge/rim/region), 2 extrude (landed c8e1e38a), 3 fillet (landed b68df638). LEFT: row 4 measure
-  (land measure-a/b t1 + send), none-a/b t1 redo (fillet + vertex cells; land + send), all t2 (land; send only differences).
-  Findings so far: hover = outline only on faces/regions (#ffc685), edges #d8b786; selected+hovered = selected pixel for pixel;
-  Escape never clears a PS selection, an empty click does (not a selected vertex/edge-midpoint point); fillet R2 (8 px) never
-  preselects as a face (its tangent edges win); Extrude snaps a hover to an accepted planar face; Fillet: vertex -> edge, region no
-  hover; Measure keeps clicks (empty click doesn't clear, a click on a selected entity drops it) -> cells close [, clear, reopen [.
-- psui Revolve arrow probe DONE (rv-flip-arrow-locate t1/t2): no arrow drawn while Revolve 1 is in error; sent via the lead.
-- NEXT (skasm REQUESTS.md): 12-15 13:44 spline click lights Construction (a/b/c + addendum: what point KFkC is) and 14:49 rest
-  on a line's END wakes PARALLEL? (a/b/c). Sketch-only -> L2 (sticky.py check), 2 takes each. Reply to skasm (agent_status first).
+## NOW (16:42 UTC 12-15) lists/gens in /root/live2-scratch/l24; check agent_status: >200k -> notes via the lead
+- (aaa) HOVER MATRIX (user P0). Kit: repo tools/ui-parity/hover_matrix (gen/an/table/hlog.js) = scratch c242 (gen.py -> rt/sc).
+  16 seeds hm1215-<none|extrude|fillet|measure>-<a|b>--t<1|2> (a face/fillet/edge, b rim/vertex/region), STICKY L4.
+  RUNNING l24-c247-l4 (c247/l4all.txt): extrude-b t2, fillet-a/b t2, measure-a/b t2, then none-a/b t1 redo (optional now:
+  none t2 already covers fillet+vertex). Table: bash c242/tab.sh -> live/psui/hover-matrix-1215/index.md; t1 vs t2: python3
+  c242/cmp.py <ctx>. Landing = seed steps FROM the recording (x['do']) + about + Live text (see 4c7c7cbb11).
+  LANDED/QUEUED: extrude t1 c8e1e38a, fillet t1 b68df638, measure t1 b53be300e6 (+ gen.py Measure fix), none t2 4c7c7cbb11.
+  psui told rows 1-4 (none complete via t2). LEFT: land extrude/fillet/measure t2 (extrude-a t2 = t1 in every cell), send
+  psui only differences; none t1 redo last.
+  Findings: faces/regions hover as outline only (#ffc685); selected+hovered = selected; fillet face never preselects (tangent
+  edge JIB wins); Extrude snaps hover to an accepted planar face; Fillet: vertex -> edge, region no hover; Measure = no tool
+  (cells close [, clear, reopen [ since Measure keeps clicks).
+- skasm 13:44 spline/Construction ANSWERED (via lead): KFkC = spline END HANDLE; Construction lights only on the FIRST pick
+  after the spline is drawn when that pick is the handle (c246, ev1215-probe-spline-cons-*).
+- skasm row 48: 14:49 a/b/c, 15:28 d/e, 15:4x f/g/h all 2/2, sent. Part 1: start levels with line 2's end only with the
+  pointer on line 2's end at l AND a rest on the first line (start or inside). Part 2: control (original take) still gives
+  PARALLEL; any extra pointer stop after the end rest (d, e) drops it.
+  RUNNING l24-c246d-l2: caveat check ev1215-sketch-line2-end-then-start-2-above-hand-move--t1/t2 = control with the start
+  click's move as 30 moves 16 ms apart (runner run.mjs now takes click/hover path_steps + step_ms; backup
+  c246/run.mjs.bak-1215; default = 3+ moves 4 ms apart, >=1 per 10 px, so the control was ~19 moves, not a jump).
+  PARALLEL survives -> real behaviour; dies -> the control seed needs re-recording with stepped moves. Report to the lead.
 - (bbb) drift 5 DONE: c243; 35/40 clean, 5 psui part-menu seeds re-recorded (137e80ef). qa's ev1214 4 steps: faithful.
 - Escape doesn't clear a sketch selection (clicks add/toggle): click empty space between probe targets. shift+7 = iso 0.290 mm/px.
-- DONE 23:58 (gg)(hh)(ii-mm), queue empty. (hh) c212: 40/40 ok; 2 re-recorded, queued 1028eae4 (roll-to-here: no 'Paste into sketch' when the clipboard is empty;
-  show-dependencies-click-away: the panel stays open); rest recorder-only / sticky Fillet radius; qa told. (gg) c211/tm.txt: medians 0.84-1.32 s,
-  nothing under ~0.76 s (ev1214-timing-*). Skasm (ii-mm) c213 probes, queued 2529220e (live.json has the answers; c213/js/sel.js CLEARS the selection,
-  don't reuse). Runner 2026-12-14.7: drag end_ms (pause before release/hold), click hold_ms. Oddity: normal-view placement 29 px = no-dim zone.
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
 - put.py refuses when main's seed differs (PUT_OVERWRITE=1). Chains: wait on count > base (base = count BEFORE the predecessor). Recorder 12-14.1 list.submenu (DECISIONS e67545864e).
   Facts: shift-click on a dim drops geometry selection; wheel = page.mouse.wheel(0,dy); camera ease ~0.6-0.7 s; Sketch Offset = pick + Enter;
@@ -39,7 +40,6 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   gap (both on Part 1 -> error, Enter keeps the error row). Revolute w/o flip only translates (Part 2 buried, drag moves
   nothing); flipped (c141/flip.js) Part 2 stands on Part 1 and a 240 px drag rotates it -14.25 deg about the mate axis,
   one undo step. Transforms via c141/revtf.js (REST occurrences); c141/rev1.js presses a part's up face from them.
-- Lead lists DONE c150-c153 (rclick menus, view anim, field keys, 4 sessions). state.camera has mmPerPixel. Lane 4 401 -> bash /root/live2-scratch/bin/relogin2.sh 4.
 - Workflow: L2 gen = head of c38/genl2eu.py (to the first sc[) + seeds; L4 gen = exec first 51 lines of
   c100/gen100.py (+ H, HE, PART, B/BA, TOP, CS); menus {"do":"js","file":".../b60/js/menu2.js"} -> step['js']['items'];
   analysis ~/tmp/live/an2s.py / an4c.py, px ex21/px.py <n> a b; put cu/put.py (asserts every step ok); units
