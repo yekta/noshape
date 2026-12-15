@@ -500,15 +500,24 @@ def is_popover_panel(d):
     return isinstance(d, dict) and d.get("kind") == "panel" and d.get("title") in ("Select other", "Folder name")
 
 
+# Live's runtime of 12-11 19:2x reads an empty selection field the feature asks for as an error, Sketch plane
+# included (live empty-query-1211, psui e0f0ac6e01); before, "ok".
+EMPTY_QUERY_ERROR_SINCE = "2026-12-11T19:20"
+
+
 def forget_old_query_states(live):
-    """Drop the selection fields' `state` from a recording made before live's recorder could read it."""
-    if str(live.get("recorded", "")) >= QUERY_STATE_SINCE:
+    """Drop the selection fields' `state` from a recording made before live's recorder could read it, and an empty
+    one's from a recording made before live read it as an error."""
+    recorded = str(live.get("recorded", ""))
+    if recorded >= EMPTY_QUERY_ERROR_SINCE:
         return live
     for step in [{"state": live.get("start")}] + live.get("steps", []):
         for d in [(step.get("state") or {}).get("dialog")] + list((step.get("state") or {}).get("dialogs") or []):
             for f in (d or {}).get("fields", []) if isinstance(d, dict) else []:
                 # (An array's box too: live ui-parity loft-dialog's Profiles read "ok" then.)
-                if isinstance(f, dict) and f.get("kind") in ("query", "other"):
+                old = recorded < QUERY_STATE_SINCE and f.get("kind") in ("query", "other") if isinstance(f, dict) else False
+                empty = isinstance(f, dict) and f.get("kind") == "query" and not f.get("items")
+                if old or empty:
                     f.pop("state", None)
     return live
 
