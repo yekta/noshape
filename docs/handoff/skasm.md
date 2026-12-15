@@ -9,7 +9,24 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
 - 12-13 14:59 RESUME HERE (newest; the blocks below hold where this doesn't say).
-  - 12-15 07:0x (NEWEST): 069d2329 WITHDRAWN: its chain_on_origin + closing H/V rules misread phone-stand s16 (live
+  - 12-15 07:3x (NEWEST): b8091984 (circle-centre 4.6 px + phone test) CHECKING in the land queue (069d2329 failed
+    ops e2e a_closed_polylines_last_side_* on the withdrawn closing rule). skasm-mac has LOCAL commit 6138499822 (NOT
+    queued): Escape with Zoom to window armed drops the sketch tool first, also with the Sketch dialog focused (sketch.rs
+    capture Cancel: zoom_first only with Tool::Select; test escape_after_the_tool_keys_keeps_the_sketch +dialog case;
+    Mac psui escape 18 green, clippy clean) + TICKETS (ESCAPE-AFTER-KEYS and CIRCLE-AFTER-SECOND-CLICK fixed, to
+    verify). Queue it (land.sh from skasm-mac) once b8091984 has landed. Replays on vibe2 binary 07:23 (= 6138499822,
+    midpoint 7.2): rp16 = keys-sequence-2 + 11 sketch sessions (~/tmp/skasm/rp16, log rp16.log; local watcher task
+    waits for RP16-DONE), rp17 = 31 seeds rescoring SKETCH-CONSTRAINT-PICKS-163-200 + SKETCH-USE-PROJECT-162-197
+    (rp17.log); both via slot, detached. rp13 (6.5 midpoint binary): 11/15 hover seeds match, ss-equal-two-circles
+    MATCH, rp14 near-centre circle MATCH; (m) hover-state-matrix MATCH (rp10). live2 answers: (zz) perpendicular
+    reach is wider, not a hold (>= 6 px at 200 px; edge takes 8/10/13/16 px at 200, 3/5/8 at 100 pending; ours
+    DIRECTION_REACH_PX2 360/len, inference.rs ~527 shared with H/V: fix only chain-perpendicular when data lands).
+    (zz2) a pass 3-7 px off a middle wakes it (HORIZONTAL + MIDPOINT), BUT control takes (15/30/60 px) pending:
+    wait before any rule. Asked live2: (jj) is KFkC the spline or a handle (spline has end derivatives; plain spline
+    clicks in cq173-spline-q/sketch-hover-spline-states stay off); (ll) why (28,0) edge isn't picked but x=40 is;
+    live2's sel.js CLEARS the selection (probe s20/s101 diffs are artefacts). Next: queue 6138499822, read rp16/rp17,
+    fold live2 answers (zz edge, zz2 control, jj, ll, yy trim-spline refs), close CIRCLE-SNAP-REACH after b8091984.
+  - 12-15 07:0x: 069d2329 WITHDRAWN: its chain_on_origin + closing H/V rules misread phone-stand s16 (live
     DOES take VERTICAL with the Origin there: (0, 9.68)). Requeued from skasm-mac as b8091984 = circle-centre 4.6 px
     rule + phone test with live's counts (s14-17 (H,V,P) = (2,1,1) (2,1,2) (3,2,2) (3,2,2)); Mac scene 487 green.
     Midpoint reach stays 7.2 (box): hover seeds refuse a WALK pass at (-7,-4.5) px (pixel centre) but live takes a
