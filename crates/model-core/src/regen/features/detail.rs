@@ -2598,6 +2598,12 @@ fn full_round(ev: &mut EvalCtx) -> FResult<()> {
                     hi = hi.max(d);
                 }
             }
+            // The round touches each side on that face, not past its far edge (live ev1212-fillet-full-round s84: a
+            // 30 mm wide block 10 mm tall fails, its fields red).
+            let mid = e * (0.5 * (lo + hi));
+            if !(face(f1)?.contains_point(t1 + mid, 1e-6)? && face(f2)?.contains_point(t2 + mid, 1e-6)?) {
+                return err(UNSUPPORTED);
+            }
             let margin = r * 1e-3;
             let start = |p: DVec3| p + e * (lo - margin);
             let wire = k::make_wire(&[

@@ -2059,7 +2059,8 @@ fn a_full_round_on_a_ridge_whose_slopes_meet_just_over_its_top_keeps_one_part() 
 fn a_full_round_names_its_first_empty_selection() {
     let mut s = Studio::new();
     let mut sk = noshape_sketch::Sketch::new();
-    polyline(&mut sk, &[(-10.0, 0.0), (10.0, 0.0), (10.0, 8.0), (-10.0, 8.0)], true);
+    // (12 mm tall: the R10 round stays on its sides, live ev1212-fillet-full-round s84.)
+    polyline(&mut sk, &[(-10.0, 0.0), (10.0, 0.0), (10.0, 12.0), (-10.0, 12.0)], true);
     let sid = s.sketch(Reference::Plane(DatumPlane::Front), sk);
     let region = s.region(sid);
     s.add("extrude", move |p| {
@@ -2117,6 +2118,39 @@ fn a_full_round_that_fails_blames_its_three_fields() {
     let st = s.regen().display.features.last().unwrap().clone();
     assert_eq!(st.status, FeatureStatus::Error, "{:?}", st.message);
     assert_eq!(st.faulty, vec!["side1Face", "side2Face", "centerFaces"], "{:?}", st.message);
+}
+
+/// Live ev1212-fillet-full-round-undo-redo s84: the top of a 30 mm wide block rounded between its front and back (R15)
+/// fails 10 mm tall, the round past the sides' bottom edges, its three fields at fault; 20 mm tall it builds.
+#[test]
+fn a_full_round_taller_than_its_sides_fails() {
+    for (depth, fails) in [("10 mm", true), ("20 mm", false)] {
+        let mut s = Studio::new();
+        let mut sk = noshape_sketch::Sketch::new();
+        polyline(&mut sk, &[(0.0, 0.0), (40.0, 0.0), (40.0, 30.0), (0.0, 30.0)], true);
+        let sid = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+        let region = s.region(sid);
+        s.add("extrude", move |p| {
+            p.set("entities", q(region));
+            p.set("depth", expr(depth));
+        });
+        let r = s.ok();
+        let b = &r.context.bodies[0];
+        let pick = |want: DVec3| -> Reference {
+            let i = b.shape.faces().iter().position(|f| f.face_plane().ok().flatten().is_some_and(|p| p.normal.normalize().dot(want) > 0.999)).unwrap();
+            Reference::Face((*b.faces[i]).clone())
+        };
+        let (front, back, top) = (pick(DVec3::NEG_Y), pick(DVec3::Y), pick(DVec3::Z));
+        s.add("fillet", move |f| {
+            f.set("filletType", en("FULL_ROUND"));
+            f.set("side1Face", ParamValue::Query(vec![front]));
+            f.set("side2Face", ParamValue::Query(vec![back]));
+            f.set("centerFaces", ParamValue::Query(vec![top]));
+        });
+        let st = s.regen().display.features.last().unwrap().clone();
+        let faulty: Vec<&str> = if fails { vec!["side1Face", "side2Face", "centerFaces"] } else { Vec::new() };
+        assert_eq!((st.status == FeatureStatus::Error, st.faulty), (fails, faulty.iter().map(|f| f.to_string()).collect::<Vec<_>>()), "{depth}: {:?}", st.message);
+    }
 }
 
 /// Live 2306 E: a full round on a rib tapering along its length (Top (0,−5) (40,−3) (40,3) (0,5), 20 up; sides the two
