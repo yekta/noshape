@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-15 14:44 UTC; rulings f1bedcbd58, 500011330e, e418f1f950). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
+RESUME HERE (12-15 15:13 UTC; rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
 ymini2, or ymini when ymini2 is busy (lead 12-15 12:1x); timeout >= 5000 s) or vibex9 (default); land queue vibe2.
 Kernel/brep/C++: bool's gate + g++-13 vibex9. RULING f1bedcbd58: model-core-only changes need NO bool gate: full Mac
 parity (190 docs) with 0 differences outside the target + model-core --lib + model --test all.
@@ -13,6 +13,15 @@ After it lands: remove worktree core-chf (untracked .ch*/.ct/.g13/.psc.sh) and c
 core-spd, core-imp; vibex9 ~/tmp/core/chf, ~/tmp/core/spd.
 DONE 12-15: user-docs TMPTAG3 count, all 7 (hat8, hat15, hat15b, dock, AppleWatchDock, macmini-m6, rack) 0 tags 0 errors.
 PARKED: core-se ba397f6128 WIP split-edge sense (ruling aebefa2d6a; TICKETS SURFACE-SENSE-PARASOLID P3).
+RULING 096f115deb: kernel changes confined to the chamfer/fillet builders land on full parity + kernel/model tests + g++-13
+(no bool gate); boolean.cpp, shell code, brep still gate.
+STAGE A DONE 15:13 (core-cf WIP commit 23d403d93d, not landed): blend_section/corner.rs v_corner_round_faces(shape, [t, u], r,
+[FarEnd::Wall, FarEnd::Mitre(Y)]) builds both rounds; probe: t 8.9325 (live JhC 8.9186, +0.16%, box min x 0.694 vs 0.704:
+contact 0 only grazes the wall face 23 (max g -6 um), taken at the touch = max g; live's JhI is probably where it leaves face
+22: classify against face 22 to close it), u 2.7101 (live JhG 2.7077, box and 5 edges match). Mitre = the y=0 mirror plane as a
+wall (both contacts' crossings + arc roots); u's crease runs from c3's contact 0 (live Ih) along u almost to the seam; the u
+face is the region under it, cut by face 33's extension from the crease end (JhE) to JhY. Debug ~1.7 s per side (crease 0.8 s).
+NEXT: stage B (split_on + drop strip), C (sew/name/route, 39 faces, vs 57.5 ms), then speed. Strip TMPD notes before landing.
 NOW (RULING e418f1f950): build F29-CORNER-FACES directly (closes the speed P0 and the 45 vs 39 faces together), staged
 model-core-only lands (full parity, no gate); leave the fuse's 235 ms to bool. Worktree core-cf (probe tmp_f29_probe in
 features_c.rs, .pr.sh on vibex9). Plan: A) t and u rounds as trimmed faces on the ball-loft surfaces (contact curves by
