@@ -13942,7 +13942,15 @@ fn an_offset_of_a_filleted_faces_edges_is_fully_defined() {
         let s2 = call(&mut ctx, "sketch_create", json!({ "plane": plane }))["sketch"].as_str().unwrap().to_string();
         let refs: Vec<Value> = if by_edges {
             let e = call(&mut ctx, "query_entities", json!({ "kind": "edges" }));
-            e["edges"].as_array().unwrap().iter().filter(|e| (num(&e["start"][2]) - 10.0).abs() < 1e-6 && (num(&e["end"][2]) - 10.0).abs() < 1e-6).map(|e| e["id"].clone()).collect()
+            let top: Vec<&Value> = e["edges"].as_array().unwrap().iter().filter(|e| (num(&e["start"][2]) - 10.0).abs() < 1e-6 && (num(&e["end"][2]) - 10.0).abs() < 1e-6).collect();
+            // The outline and the hole's edge are two chains: live refuses them together.
+            if hole {
+                let all: Vec<Value> = top.iter().map(|e| e["id"].clone()).collect();
+                let err = try_call(&mut ctx, "sketch_offset", json!({ "sketch": s2, "entities": all, "distance": "3 mm", "toward": [20, 25] })).unwrap_err();
+                assert!(format!("{err:?}").contains("Can only offset a single chain at once."), "{case}: {err:?}");
+            }
+            let off_hole = |e: &&Value| (num(&e["start"][0]) - 20.0).hypot(num(&e["start"][1]) - 15.0) > 6.0;
+            top.into_iter().filter(off_hole).map(|e| e["id"].clone()).collect()
         } else {
             vec![json!(face)]
         };

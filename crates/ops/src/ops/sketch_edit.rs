@@ -450,6 +450,10 @@ fn offset(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     // Select the curves, then the tool (the preselection becomes the offset).
     ed.selection = curves;
     ed.apply_preselection(&mut t.data);
+    // Curves that aren't one chain: live refuses them ("Can only offset a single chain at once.").
+    if ed.offset_pending.is_none() && let Some(msg) = ed.toast.take() {
+        return Err(OpError::param("entities", &msg));
+    }
     if of_face {
         ed.offset_out_of_face(&t.data.sketch);
     }
