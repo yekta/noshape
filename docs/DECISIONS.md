@@ -407,3 +407,6 @@ Every Boolean route to live's 39-face corner failed or ran 16-28 s, and building
 
 ## 2026-12-15 12:0x UTC: when live reports two values for one quantity, ours may fall anywhere between them
 intro-offset Offset 2: live's evArea (21432.05) and its face area (21417.71) differ; ours is 21421.88. When live's own measures of one quantity disagree, the parity band spans both live numbers plus the usual tolerance on each side. parity_models applies this generally, not per feature. core's next SCORE items after the F29 speed P0: intro-simple Loft 1 (-0.2%, 3 wire sections), then bridging Boundary 1.
+
+## 2026-12-15 13:0x UTC: F29 corner faces unparked, as the fix for both the speed P0 and the topology (amends 7106ddebc4)
+core's profile: tool Booleans (~270 ms) and the body fuse (~235 ms) make Fillet 29's 600-750 ms; trims on our side give 20-30%. Live's 57 ms needs the corner faces built directly, which also gives live's 39 faces. Order: land the result-neutral trims, then build F29-CORNER-FACES in staged lands (model-core only: full parity run, no gate). Loft 1 and Boundary 1 follow it.
