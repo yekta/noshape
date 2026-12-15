@@ -758,12 +758,12 @@ fn trimmed_run_on(shape: &Shape, supports: [usize; 2], (tool, names): (Shape, Ve
     let inside = |q: DVec3| walls.iter().all(|w| w.project_point(q).is_ok_and(|pr| w.normal_at_point(q).is_ok_and(|n| (q - pr.point).dot(n) < 0.0)));
     let faces = tool.faces();
     let on = |f: &Shape| -> Name {
-        let q = super::helpers_a::point_on_face(f);
+        let q = super::helpers_a::point_on_face_estimate(f);
         q.and_then(|q| faces.iter().zip(&names).find(|(t, _)| t.contains_point(q, scale * 1e-6).unwrap_or(false))).map_or_else(|| generated.clone(), |(_, n)| n.clone())
     };
     let mut kept = Vec::new();
     for piece in pieces {
-        if !inside(piece.centroid()?) {
+        if !inside(piece.centroid_estimate()?) {
             continue;
         }
         let piece_names = piece.faces().iter().map(on).collect();
@@ -1142,7 +1142,7 @@ fn closed_run_on((body_faces, tight): (&[Shape], &[std::sync::OnceLock<Option<k:
     for (t, cells) in tools.iter().zip(pieces) {
         let faces = t.tool.faces();
         let on = |f: &Shape| -> Name {
-            let q = super::helpers_a::point_on_face(f);
+            let q = super::helpers_a::point_on_face_estimate(f);
             q.and_then(|q| faces.iter().zip(&t.names).find(|(g, _)| g.contains_point(q, scale * 1e-6).unwrap_or(false))).map_or_else(|| t.generated.clone(), |(_, n)| n.clone())
         };
         for c in cells {
@@ -1673,7 +1673,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                     let supports = [&faces[f0], &faces[f1]];
                     tool.faces()
                         .iter()
-                        .map(|f| match super::helpers_a::point_on_face(f) {
+                        .map(|f| match super::helpers_a::point_on_face_estimate(f) {
                             Some(q) if supports.iter().any(|s| s.contains_point(q, scale * 1e-6).unwrap_or(false)) => true,
                             Some(_) => f.is_planar(),
                             None => false,
@@ -1971,7 +1971,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                         let origin = corner + u * (0.9 * rho);
                         let plane = k::Plane { origin, x_dir: normal.any_orthonormal_vector(), normal };
                         let whole_face = k::make_face_from_wire(&face, true)?;
-                        let kept = k::split_by_plane(&whole_face, &plane)?.shape.faces().into_iter().find(|f| super::helpers_a::point_on_face(f).is_some_and(|q| (q - origin).dot(normal) < 0.0));
+                        let kept = k::split_by_plane(&whole_face, &plane)?.shape.faces().into_iter().find(|f| super::helpers_a::point_on_face_estimate(f).is_some_and(|q| (q - origin).dot(normal) < 0.0));
                         let Some(kept) = kept else { return Err(fail("a folding round's section clipped away")) };
                         kept.wires().into_iter().next().ok_or_else(|| fail("a clipped section with no wire"))?
                     }
@@ -2072,7 +2072,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                     .faces()
                     .iter()
                     .map(|f| {
-                        let Some(q) = super::helpers_a::point_on_face(f) else { return blend.clone() };
+                        let Some(q) = super::helpers_a::point_on_face_estimate(f) else { return blend.clone() };
                         let on = |s: &Shape| s.contains_point(q, scale * 1e-6).unwrap_or(false);
                         if (f.is_planar() && ends.iter().any(on)) || supports.iter().any(|s| on(s)) { generated.clone() } else { blend.clone() }
                     })
@@ -2096,7 +2096,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
             let mut names = name_faces(&shape);
             // (Its faces on the first's run-on named as the first's.)
             for (f, n) in shape.faces().iter().zip(names.iter_mut()) {
-                let Some(q) = super::helpers_a::point_on_face(f) else { continue };
+                let Some(q) = super::helpers_a::point_on_face_estimate(f) else { continue };
                 let on_first = |i: &usize| {
                     let t = &run_past[*i].1;
                     t.shape.faces().iter().zip(&t.names.faces).find(|(g, _)| g.contains_point(q, scale * 1e-6).unwrap_or(false)).map(|(_, m)| m.clone())
@@ -7177,7 +7177,7 @@ fn fill_pinched_corner(shape: &Shape, names: &[Name], corner: &TopoName, [a, b, 
         let origin: Vec<Option<usize>> = sf
             .iter()
             .map(|f| {
-                let p = super::helpers_a::point_on_face(f)?;
+                let p = super::helpers_a::point_on_face_estimate(f)?;
                 mine.iter().zip(&boxes).find(|(i, bx)| (bx.min - pad).cmple(p).all() && p.cmple(bx.max + pad).all() && faces[**i].contains_point(p, tol * 10.0).unwrap_or(false)).map(|(i, _)| *i)
             })
             .collect();
@@ -7254,7 +7254,7 @@ fn fill_pinched_corner(shape: &Shape, names: &[Name], corner: &TopoName, [a, b, 
             .faces()
             .iter()
             .map(|f| {
-                let p = super::helpers_a::point_on_face(f);
+                let p = super::helpers_a::point_on_face_estimate(f);
                 let from = p.and_then(|p| (0..faces.len()).filter(|i| !corner_set.contains(i)).find(|&i| (old_boxes[i].min - pad).cmple(p).all() && p.cmple(old_boxes[i].max + pad).all() && faces[i].contains_point(p, tol * 10.0).unwrap_or(false)));
                 from.map_or_else(|| corner_name.clone(), |i| names[i].clone())
             })

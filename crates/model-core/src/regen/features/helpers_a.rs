@@ -479,6 +479,20 @@ fn centroid_on_face(face: &Shape) -> Option<DVec3> {
     face.project_point(c).ok().map(|p| p.point)
 }
 
+/// [`point_on_face`] with an analytic face's centroid by plain Gauss integration (Shape::centroid_estimate): a
+/// round's faces named by the tool face holding that point (the exact centroids were 46 of c2-genesis-trunk-hanger's
+/// 3.7's 255 ms).
+pub fn point_on_face_estimate(face: &Shape) -> Option<DVec3> {
+    use noshape_kernel::Surface as S;
+    match face.face_surface() {
+        Ok(S::Plane(_) | S::Cylinder { .. } | S::Cone { .. } | S::Sphere { .. } | S::Torus { .. }) => {
+            let c = face.centroid_estimate().ok()?;
+            face.project_point(c).ok().map(|p| p.point)
+        }
+        _ => inner_point(face),
+    }
+}
+
 /// A point inside `face`, cheaply: its parameters' middle or a few others when on it, then a finer grid of them, else
 /// its centroid projected onto it if that is on it (cf-lighten's tool: a cylinder face whose centroid projects onto
 /// the surface outside it). None when none is.

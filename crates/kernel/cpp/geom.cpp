@@ -1751,6 +1751,18 @@ double props_volume_estimate(const OcShape& s)
   return out.Mass();
 }
 
+// Faces' area centre by OCCT's plain Gauss integration (as props_volume_centre_estimate): a point to test (the face a
+// piece's face lies on, a piece's side of a wall), not the centroid shown. The exact integral is adaptive on analytic
+// faces and segmented on B-spline ones: 0.19 ms a call, 46 of c2-genesis-trunk-hanger's 3.7's 255 ms.
+P3 props_area_centre_estimate(const OcShape& s)
+{
+  require_non_null(s.shape, "shape");
+  GProp_GProps out;
+  BRepGProp::SurfaceProperties(s.shape, out);
+  const gp_Pnt c = out.CentreOfMass();
+  return P3{c.X(), c.Y(), c.Z()};
+}
+
 double props_area_estimate(const OcShape& s)
 {
   require_non_null(s.shape, "shape");

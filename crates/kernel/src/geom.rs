@@ -376,6 +376,13 @@ impl Shape {
         Ok(v3(ck(ffi::props_surface(self.raw()))?.center))
     }
 
+    /// [`Shape::centroid`] by plain Gauss integration: a point to test (which face a face lies on, a piece's side of a
+    /// wall), never the centroid shown. The exact one where this comes out not finite (no area).
+    pub fn centroid_estimate(&self) -> Result<DVec3> {
+        let c = v3(ck(ffi::props_area_centre_estimate(self.raw()))?);
+        if c.is_finite() { Ok(c) } else { self.centroid() }
+    }
+
     /// Curve, endpoints, parameter range and length of an edge.
     pub fn edge_info(&self) -> Result<EdgeInfo> {
         let i = ck(ffi::curve_info(self.raw()))?;

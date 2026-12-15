@@ -579,6 +579,7 @@ pub(crate) mod ffi {
         fn props_volume_centre_estimate(s: &OcShape) -> Result<P3>;
         fn props_volume_estimate(s: &OcShape) -> Result<f64>;
         fn props_area_estimate(s: &OcShape) -> Result<f64>;
+        fn props_area_centre_estimate(s: &OcShape) -> Result<P3>;
         fn volume_change(a: &OcShape, b: &OcShape) -> Result<f64>;
         fn volume_change_estimate(a: &OcShape, b: &OcShape) -> Result<f64>;
         fn max_edge_tolerance(s: &OcShape) -> Result<f64>;
