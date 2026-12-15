@@ -17246,3 +17246,21 @@ fn use_on_the_sketchs_own_curves_is_refused(cx: &mut TestAppContext) {
     assert_eq!((tool, selected), (Tool::Select, 0));
     assert_eq!(message.as_deref(), Some(noshape_ops::sketch_use::USE_NOT_PROJECTED));
 }
+
+/// Live pp467-where-shows s32 (its recorder of 12-07 found no "Mass properties" tool and searched for it): Search tools,
+/// "Mass properties", Enter runs nothing (Mass properties is the corner button, not a tool the search lists); the search
+/// keeps the keyboard and its text.
+#[gpui::test]
+fn a_search_that_finds_no_tool_keeps_its_text_and_the_keyboard(cx: &mut TestAppContext) {
+    let (window, view) = part_studio_from(cx, "search-no-tool", None);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.toggle_palette(w, cx))).unwrap();
+    draw(cx, window);
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_input("Mass properties");
+    draw(cx, window);
+    keys(cx, window, &["enter"]);
+    draw(cx, window);
+    let s = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+    assert_eq!((s["focus"]["kind"].as_str(), s["focus"]["text"].as_str()), (Some("search-tools"), Some("Mass properties")), "{}", s["focus"]);
+    assert!(s["dialog"].is_null(), "nothing run: {}", s["dialog"]);
+}
