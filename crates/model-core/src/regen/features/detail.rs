@@ -833,6 +833,17 @@ fn in_onshape_words(r: FResult<()>, message: &str) -> FResult<()> {
 
 pub fn fillet(ev: &mut EvalCtx) -> FResult<()> {
     let mut r = in_onshape_words(fillet_in(ev), "Failed to fillet selections.");
+    // A smooth edge among its picks, whatever else fails: live hm1215-fillet-a s146, a Fillet on Fillet 1's tangent edge
+    // reads "Could not fillet smooth edges." with its field ok.
+    if let Err(e) = &mut r
+        && picks_a_smooth_edge(ev)
+    {
+        e.message = "Could not fillet smooth edges.".into();
+        e.faulty.clear();
+        e.faulty_items.clear();
+        ev.error_refs.clear();
+        return r;
+    }
     if let Err(e) = &mut r
         && e.message == "Failed to fillet selections."
     {
@@ -846,6 +857,15 @@ pub fn fillet(ev: &mut EvalCtx) -> FResult<()> {
         }
     }
     r
+}
+
+fn picks_a_smooth_edge(ev: &EvalCtx) -> bool {
+    let edges: Vec<crate::reference::Reference> = ev.query("entities").iter().filter(|r| matches!(r, crate::reference::Reference::Edge(_))).cloned().collect();
+    ev.resolve_edges(&edges).into_iter().any(|(bi, ei)| {
+        let Some(body) = ev.ctx.bodies.get(bi) else { return false };
+        let ef = body.shape.edge_faces().unwrap_or_default();
+        super::detail_a::edge_normals(&body.shape, &body.shape.faces(), &ef, ei).is_some_and(|(a, b)| a.dot(b) > 1.0 - 1e-9)
+    })
 }
 
 /// The picks a failed blend blames at regeneration: a lone pick (live errors-1123 too big: its entry red), none of

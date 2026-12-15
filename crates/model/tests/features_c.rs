@@ -1708,6 +1708,35 @@ fn a_too_big_fillet_on_one_edge_blames_its_field() {
     }
 }
 
+/// Live hm1215-fillet-a s146: a 5 mm Fillet on the tangent edge between a 3 mm Fillet's face and the block's top fails
+/// with "Could not fillet smooth edges.", its field ok and nothing blamed.
+#[test]
+fn a_fillet_of_a_smooth_edge_fails_without_blame() {
+    let mut s = Studio::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    polyline(&mut sk, &[(0.0, 0.0), (40.0, 0.0), (40.0, 30.0), (0.0, 30.0)], true);
+    let sid = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+    let region = s.region(sid);
+    s.add("extrude", move |p| {
+        p.set("entities", q(region));
+        p.set("depth", expr("10 mm"));
+    });
+    let r = s.ok();
+    let front = edge_near(&r, 0, DVec3::new(mm(20.0), 0.0, mm(10.0)));
+    s.add("fillet", move |p| {
+        p.set("entities", ParamValue::Query(vec![front]));
+        p.set("radius", expr("3 mm"));
+    });
+    let r = s.ok();
+    let tangent = edge_near(&r, 0, DVec3::new(mm(20.0), mm(3.0), mm(10.0)));
+    s.add("fillet", move |p| {
+        p.set("entities", ParamValue::Query(vec![tangent]));
+        p.set("radius", expr("5 mm"));
+    });
+    let st = s.regen().display.features.last().unwrap().clone();
+    assert_eq!((st.status, st.message.as_deref(), st.error_refs.len(), st.faulty.len()), (FeatureStatus::Error, Some("Could not fillet smooth edges."), 0, 0));
+}
+
 /// Replace face rolls the fillets round the replaced face again against the template (live: c2-replace-face-exercise's
 /// pocket floor, its fillets to the walls rolled at the new floor): as the pocket cut to the template.
 #[test]
