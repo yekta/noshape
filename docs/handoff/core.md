@@ -1,48 +1,39 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-15 07:39 UTC; rulings a1fea508b1, aebefa2d6a, 9eb5e47488, f1bedcbd58). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
-ymini2, one slot, long waits: timeout >= 5000 s) or vibex9 (default); gates + land queue vibe2. Kernel/brep/C++: bool's
-gate + g++-13 vibex9. F29 corners: each stage behind bool's gate (lead). Fillet SPEED is bool's (2d0091671f).
-LANDED 12-15: Fill/boss 7525043671, flange T1 432ee6c9f3, loft 8a491ba99b (core-s6 / core-loft-tn removed).
+RESUME HERE (12-15 09:4x UTC; rulings a1fea508b1, aebefa2d6a, 9eb5e47488, f1bedcbd58). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
+ymini2, one slot, long waits: timeout >= 5000 s) or vibex9 (default); land queue vibe2. Kernel/brep/C++: bool's
+gate + g++-13 vibex9. RULING f1bedcbd58: model-core-only changes need NO bool gate: full Mac parity (190 docs:
+parity models + qa compat) with 0 differences outside the target + model-core --lib + model --test all.
+LANDED 12-15: Fill/boss 7525043671, flange T1 432ee6c9f3, loft 8a491ba99b.
+QUEUED 12-15 (09:1x/09:4x): V-CORNER SKIP 2c4b6efd (core-vskip 242eaa5f8b: v_corner_ahead -> rolling balls before OCCT;
+parity: only c2-impeller-loft hits, identical results on/off, F29 1312 -> 839 ms in the run; crate tests 158 + 825 ok).
+STAGE 1 0d75797f (core-imp ae74cd3dae: rounds_crease / v_corner_crease + T1, fixture impeller-fillet29-input.bin;
+parity 190 docs + DIFF lines identical to main; crate tests 158 + 826 ok). After both land: remove worktrees core-vskip,
+core-imp by exact name (untracked .ct.sh/.vpar.sh/.par.sh etc. only).
+CHECKED 12-15 (lead): 7525043671's 3 "Radius of fillet on face too large." (cli-delete-crash F3, cli-suppress-stall F3/F6)
+are real boss rims (full circle, plane area = pi R^2; R 6.877/14.08/4.221 vs 12/25/25). No fix.
 PARKED: core-se ba397f6128 WIP split-edge sense (ruling aebefa2d6a; TICKETS SURFACE-SENSE-PARASOLID P3).
 QUEUE:
-1. F29 (c2-impeller-loft "Fillet Stevenrohr zum Halter"), RULING 9eb5e47488: core owns its whole time (bool advises
-   on blend_direct / run-on trims); a stage lands only if no slower than the old path's 1.06 s; the gap to live's 57.5 ms
-   (behaviours.md row 30) is a P0 after stage 2's topology. Live topology /root/tmp/core/live29.txt (39 faces).
-   RULING f1bedcbd58: model-core-only changes (F29 stages, the skip) need NO bool gate: land on the FULL Mac parity
-   run (every corpus + parity model, 0 differences outside the targeted feature) + the crate tests. kernel/brep still
-   gate. Both gates cancelled 07:39 (units core-gate-vskip, core-gate-f29b stopped).
-   (a) V-CORNER SKIP: worktree core-vskip, commit 611b5eb15a on main 73f57afcac: blend_section.rs `v_corner_ahead` ->
-   detail.rs fillet_in tries rolling balls (plain, then with_concave_balls) before OCCT. FIXED 07:5x -> 242eaa5f8b: the
-   predicate's ball_edge needs with_concave_balls (concave edges error without it: 0 hits before). FULL PARITY RUNNING:
-   unit core-vpar-2 (core-vskip/.vpar.sh: all docs with the skip + TMPVA hit log, then hit docs with TMPVOFF; out
-   /root/tmp/core/vpar.out, Mac ~/noshape-host/tmp/core-vskip/{on,off}.log). Uncommitted TMPVA/TMPVOFF lines in
-   detail.rs: `git checkout` them before land. Only c2-impeller-loft F29 may change (time 1.06 -> ~0.57 s expected:
-   check its slowest-feature line). Then crate tests (model-core --lib, model --test all) via rb.sh, touch -c, land.sh.
-   (b) STAGE 1 rebased: core-imp ae74cd3dae on main d02341525b (was 01da16c7d5). FULL MAC PARITY RUNNING: unit
-   core-par-s1 (core-imp/.par.sh, out /root/tmp/core/par-s1.out, Mac ~/noshape-host/tmp/core-imp/on.log with
-   NOSHAPE_PARITY_DIFFERING). Compare per doc against a main baseline (re-run main: e.g. core-vskip with TMPVOFF=1
-   for all docs, or a clean main build); only Fillet 29 of c2-impeller-loft may differ. Its crate-test step uses a
-   wrong target (model-core has no tests/all.rs, fixed in .par.sh after the sync): run crate tests separately
-   (`cargo test -p noshape-model-core --lib` + `-p noshape-model --test all` via rb.sh). "Every corpus": also bool's
-   LEAD 07:4x: "every corpus" = parity models + qa's compat set (the 190 docs parity_models runs) + the model crate
-   tests; bool's corpora not needed. Then touch -c + land.sh.
-   core-imp's scratch saved on branch core-f29-s2-wip (WIP commit incl. TMPT/TMPW/TMPE/TMPX/TMPP/TMPF switches).
-   (c) PROFILE (Mac `sample` + TMPT timers, core-imp/.smp29.sh, /root/tmp/core/sample-new.txt): old path 1060 ms = OCCT's
-   failed try + side work ~0.5 s (fixed by (a)), ball_tools 278, body fuse 218. New corner (TMPC) 1858: two corner
-   commons 2x250 + two joined fuses 2x180; corners in parallel (TMPP) 1528; + skip 821.
-   (d) TOPOLOGY (lead: build on whichever path gets closer to 39). OLD path (main): 45 faces, valid; per side vs live:
-   face 30 7.9709 y -1.143 (live 7.9946, -1.141: matches), long 8.5762 x to 6.724 (live 8.9186 to 7), short 2.3133 y to
-   1.19 (live 2.7077, 1.372), extras: plane 0.2027 (t's wedge cut 0.1r short of the three-face ball's section, centre
-   x 7), plane 0.3864 (u's LEAN cut), free-end sliver 0.0208 (x 0.085..0.446; live's long starts at 0.704). NEW (TMPC):
-   47 faces, face 30 wrong (y -0.536). Variants on the old path (core-imp/.var29.sh, env TMPx): wedge to the exact
-   section (TMPE=0): long to x 7 (9.1396) but 53 faces, body fuse 2.8 s (tangent rounds); TMPE=0.02 53 faces; u
-   uncut (TMPX/TMPU) or rounds joined (TMPJ, 3.0 s) or full wedge (TMPW, x to 7.9) all worse or fail. So Booleans of
-   overlapping tools can't reach 39: NEXT build the two rounds meeting on the stage-1 crease directly (t's wedge to the
-   exact section and u split along the crease surface, not unioned), then the free-end sliver. T1 on faces/areas.
+1. F29 TOPOLOGY (c2-impeller-loft "Fillet Stevenrohr zum Halter", RULING 9eb5e47488: core owns its whole time; lands only
+   if no slower than the old path; gap to live's 57.5 ms is a P0 after the topology). Live: /root/tmp/core/live29.txt
+   (39 faces). OLD path (main): 45 faces, valid; per side vs live: face 30 7.9709 (live 7.9946, to x 5.026), long 8.5762
+   x to 6.724 (live 8.9186 to 7), short 2.3133 (live 2.7077), extras: plane 0.2027 (t's wedge cut 0.1r short of the
+   three-face ball's section), plane 0.3864 (u's LEAN cut), free-end sliver 0.0208 (x 0.085..0.446; live long from 0.704).
+   Earlier variants (branch core-f29-s2-wip): exact wedge TMPE=0 53 faces + 2.8 s fuse; u uncut / joined / full wedge
+   worse or fail. Live topology: crease JhJ from Ih (7, .634, -44.544) on the x=7 face to JhE (5.026, 1.141, -42.655)
+   on face 30's extension; u round edges JhV (y=0 seam), JhZ (x=7), JhJ, Jhd, Jhh; t round JhR, JhN, JhJ, KhZB+KhVB.
+   CREASE-SURFACE SPLIT tried 12-15 (worktree core-s2, branch core-f29-s2 WIP 12ee9fa24d on stage 1; probe .k29.sh on
+   vibex9, env TMPK [+TMPO=<r>]): rounds_crease now also returns both ball centres per point; crease_face lofts rulings
+   from each crease point away from the two centres' midpoint (radical plane); t (exact wedge) and u split by it with
+   keep_by_face. RESULT: all fail "Failed to fillet selections." (body fuse not valid: "section blend: boolean valid
+   false"). u without its plane cut keeps a 1.53 mm3 run-on (base 0.86); with the plane kept (TMPO 0/0.3/1 r) the
+   far-point side test keeps the wrong u piece at O=0 (0.176 vs 0.407); 16-17 s per run (base 5.9 s, vibex9 debug log).
+   NEXT: pick pieces by a point inside the round's own section, not a far edge point; find why the fuse is invalid
+   (coincident crease faces of t and u: try one k::split of both tools by the face, then fuse the kept pieces before
+   the body); if Booleans keep failing, build the corner's faces directly (sew) instead. T1 on faces/areas.
    A SCORE cause covering >= 3 docs goes ahead of the corners.
-2. User-docs TMPTAG3 count RUNNING: unit core-udocs-0358 (core-f15 rebased on 7f25c80efe, .udocs.sh, slot timeout now
-   inside the slot: the first run timed out hat8 waiting in a 5-deep vibe2 slot queue), output /root/tmp/core/udocs.out.
-   Any hit -> T-junction work (DECISIONS 9eac39bfd8). So far hat8, hat15, hat15b 0 tags (07:36).
+2. User-docs TMPTAG3 count RUNNING: unit core-udocs-0358 (core-f15, .udocs.sh on vibe2, output /root/tmp/core/udocs.out).
+   hat8, hat15, hat15b, dock: 0 tags; AppleWatchDock, macmini-m6, rack pending (09:42). Any hit -> T-junction work
+   (DECISIONS 9eac39bfd8).
 0. (lead 12-15) If qa files a P0 naming 7202353f27 (Shell's spline quarter circles built on exact ones; cli-fillet-segv
    Fillet 4 1750 -> 3350 ms in v0.4.99/100): first, fix for the 17:00 cut with an alternating A/B on a release build.
 DONE 12-14: TICKETS 988bed7bca (FILL-PLATE-EDGE-KINDS, FILL-SHAPE-AREA; recount 5 < 10, Fill (a) shelved). EDGE
