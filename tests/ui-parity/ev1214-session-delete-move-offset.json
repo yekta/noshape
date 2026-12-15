@@ -1,6 +1,13 @@
 {
  "name": "ev1214-session-delete-move-offset",
  "start": "boss-block",
+ "remembered": {
+  "deleteFace": {
+   "": {
+    "healType": "CAP"
+   }
+  }
+ },
  "about": "boss-block (block x -20..20, y -15..15, z 0..10; r4 boss at (10,0) z 10..20): Delete face: open, the boss top (10,0,20) (heal: failure?), + the boss side (10,-4,15), then the heal type changed to Cap, then Void (attempted by option name); Cancel. Move face: open, the boss top clicked inside the tl sampler (preview latency), the arrow dragged 40 px up from the face centre (10,0,20), Distance 5, then -15 (through the block?); Move type Offset, the face toggled off and the boss side picked, Distance 2; Rotate; each read (c194/js/dlg.js + state) and shot; Cancel. (12-14 retake of delete-move-face without the 'Void' pick and the Translate -> Offset pick: Move face opens in Offset, so those steps run in Offset.) Live: Delete face opens with Delete faces red and active, the mode Heal, Delete fillet faces on. The boss top alone: chip ok but the title turns error (OK enabled, no preview change, no message). + the boss side: title ok, the preview changes at the boss (1257 px). Cap from the mode list. Cancel. Move face opens in Offset (not Translate): Faces to move red, End type Blind, Distance 5 mm, a flip icon, Reapply fillet on. The boss top (pointerdown -> first redraw ~112 ms, heavy redraw ~626 ms). A drag from the face centre 40 px up does not change Distance (the press lands on the face, the release on the arrow, which turns blue); the arrow itself drags (delete-move-face-2). Distance 5, then -15 + Tab: Distance red, title error, OK disabled. The side face added; Distance 2 + Tab clears the error. Rotate: Axis red and active, Rotation angle 0 deg, Faces to move inactive. Cancel.",
  "steps": [
   {

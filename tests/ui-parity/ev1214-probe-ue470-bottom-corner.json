@@ -1,6 +1,26 @@
 {
  "name": "ev1214-probe-ue470-bottom-corner",
  "start": "empty",
+ "remembered": {
+  "fillet": {
+   "length:Millimeter": {
+    "radius": "2 mm"
+   }
+  },
+  "hole": {
+   "": {
+    "unitsSystem": "METRIC",
+    "styleV2": "SIMPLE",
+    "isoHoleTableEx": [
+     "Tapped",
+     "Straight tap",
+     "M5",
+     "0.80 mm (Coarse)",
+     "None"
+    ]
+   }
+  }
+ },
  "about": "Core/psui probe (lead 12-14): the ue470-baseline steps up to Extrude 2; live is then in the Bottom ortho view (camera direction 0,0,1, from s146 on). (b1) baseline s151 replayed: Fillet, hover + click the vertical edge (30,20,7.5), which projects onto the corner; the chip text from the state and c194/js/dlg.js; Cancel. (b2) the same click with no dialog: the selection and the measure readout (c194/js/mread.js) give the picked edge's geometry; Escape. Then iso (Shift+7) and the untouched front-left vertical edge (-30,-20,7.5) the same two ways (i1 in Fillet, i2 plain). Live: after Extrude 2 the camera is Bottom ortho (direction 0,0,1). s151 replayed in Fillet: the chip reads 'Edge of Extrude 2' (id JNJ, as in the baseline); the hover and selection light a straight edge along Y at X=30, about 40 mm, from the clicked corner (30,20) towards (30,-20), not the vertical edge (which projects to a point). The same click with no dialog selects a vertex; the measure bar reads Point 30, 20, 5. Iso: the front-left vertical edge (-30,-20,7.5) chips 'Edge of Extrude 1'; a plain click selects that edge (bar: Point -30, -20, 10).",
  "steps": [
   {
@@ -1052,12 +1072,5 @@
    "do": "shot",
    "name": "done"
   }
- ],
- "remembered": {
-  "fillet": {
-   "length:Millimeter": {
-    "radius": "2 mm"
-   }
-  }
- }
+ ]
 }
