@@ -2249,7 +2249,8 @@ impl PartStudioView {
                 let parts_field = filter.intersects(QueryFilter::BODY) && !filter.intersects(QueryFilter::ANY_FACE);
                 if parts_field {
                     let in_box: HashSet<&Reference> = targets.iter().map(|t| &t.reference).collect();
-                    let parts = self.display.bodies.iter().rev().filter(|b| !b.hidden && self.takes_body(&b.id, filter)).filter(|b| match crossing {
+                    // (Not the edited feature's own preview: a box from a Circular pattern's copy takes nothing, live cp227.)
+                    let parts = self.display.bodies.iter().rev().filter(|b| !b.hidden && b.id.feature != own && self.takes_body(&b.id, filter)).filter(|b| match crossing {
                         true => b.face_refs.iter().chain(&b.edge_refs).any(|r| in_box.contains(r)),
                         false => !b.face_refs.is_empty() && b.face_refs.iter().all(|r| in_box.contains(r)),
                     });
