@@ -1,6 +1,6 @@
 {
  "name": "measure-two-faces",
- "about": "click the top face, then the bottom face: the distance",
+ "about": "click the top face, then the bottom face: the distance (live2 12-15: the face [20, 15, 0] is picked in the Bottom view (shift+6), where it is visible, then back to Isometric (shift+7).) Live (3 of 3 takes, 12-15): top face, then the bottom face picked in the Bottom view: readout Parallel dist 10.000 mm.",
  "area": "psui",
  "source": "everyday",
  "start": "block",
@@ -16,6 +16,15 @@
    }
   },
   {
+   "do": "key",
+   "key": "shift+6"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
    "do": "click",
    "on": {
     "face": [
@@ -24,6 +33,15 @@
      0
     ]
    }
+  },
+  {
+   "do": "key",
+   "key": "shift+7"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
   }
  ]
 }
