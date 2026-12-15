@@ -4,15 +4,16 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (23:58 UTC 12-14) lists/gens in /root/live2-scratch/l24 (c141 = c141-c143 gens/js/live*.json)
-- NOW 12-15 00:40 (lead queue (nn)(oo)(pp)): (nn) DONE, queued d7d68a33: Show constraints OFF -> dimension at 10-44 px, ON -> none
-  at 10-29 px (tile hit; port 2425ed3499 must go; lead relays to skasm). The account was ON again: run ~/tmp/live/scon.js (live-pw, KS=.. CDP=9342
-  node kern/nrunpg.mjs) after sketch batches. (oo) REQUESTS (/root/onshape-research/live/REQUESTS.md, backup ~/tmp/live/REQUESTS.md.bak-1214):
-  11 stale ones marked "→ live2 12-14". Open, oldest first: FEEL-DRW-CENTERLINE-GRIPS (c215: grips found, tip-out lengthens the
-  overrun only (square 722->751 px, disc stays), tip-in moves the end inside the pick (->691), disc re-attaches to the corner (x 788); middle
-  drag = unit l24-c215c-l4 (TAKE_TIMEOUT 3000, drawing starts ~15 min); then write the answer + land c215 probes; grip-drags take timed out, no out),
-  then HOLE-TABLE-TEXT M6 tap drill text, psui 11-28 01:5x item 3 (Undo after a config switch), 05:3x/06:0x export, 18:1x folder drop,
-  bool 11-28 13:20 onward (list: python filter in this turn's notes = sections with no DONE/→ live marker). (pp) next 40 oldest seeds after c212.
+## NOW (01:13 UTC 12-15) lists/gens in /root/live2-scratch/l24 (c141 = c141-c143 gens/js/live*.json)
+- NOW 12-15 01:13 (lead queue (oo)(pp)(qq)): (qq) DONE: runner 2026-12-15.1 resets account settings before EVERY take (Show constraints OFF,
+  previousSketchFont OpenSans-Regular.ttf, expressions off / errors on / auto-normal off; a seed's config_files sketch-options.json or
+  "show_constraints"/"sketch_font" overrides; out.account logs it; bak ~/tmp/live/run.mjs.bak-1215-1). Feature remembered values are server-side
+  (no API reset): c216/aud2.py audits first-open values; 86 seeds got "remembered" blocks; 25 sketch seeds recorded while the account was ON
+  (set:true takes left it on 12-09 18:08-12-11 12:15, 12-12 09:54-12-14) got sketch-options show_constraints true. Queued 58580ca6 (folds d5a5e45f).
+  (oo) REQUESTS done through 12-08 except bool 12-08 17:30 (seed 18: Extrude Intersect Up to next on the 186.25 mm² region; build in FS like
+  c218/*.js via live-pw kern/nrunpg.mjs CDP=9344) and psui 11-28 05:3x (export rules zip names, needs a user export rule + download).
+  (pp) drift check 3 RUNNING: c217/all.txt (40 oldest after c205+c212), units l24-c217-l4 (done) / l24-c217-l2b (38 plain); then
+  python3 c205/dr.py <names> as (hh), re-record only real drifts, tell owners. bool is ~197k: route bool notes via the lead.
 - DONE 23:58 (gg)(hh)(ii-mm), queue empty. (hh) c212: 40/40 ok; 2 re-recorded, queued 1028eae4 (roll-to-here: no 'Paste into sketch' when the clipboard is empty;
   show-dependencies-click-away: the panel stays open); rest recorder-only / sticky Fillet radius; qa told. (gg) c211/tm.txt: medians 0.84-1.32 s,
   nothing under ~0.76 s (ev1214-timing-*). Skasm (ii-mm) c213 probes, queued 2529220e (live.json has the answers; c213/js/sel.js CLEARS the selection,
@@ -246,5 +247,4 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
 - Solids: bodydetails + massproperties (seed 30 pattern, live/bool/seed30-chamfer-1209/b30.js).
 
 ## Account settings
-- Ticking Show constraints inside a take persists to the account: it read ON at 21:38 and was reset OFF (~/tmp/live/scon.js
-  via nrunpg.mjs CDP=9342). Run scon.js after every sketch batch (ruling 76ad9cf2ae).
+- Runner 2026-12-15.1 resets Show constraints / font / sketch toggles before each take (see NOW); scon.js no longer needed.
