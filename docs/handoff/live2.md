@@ -4,17 +4,13 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (11:05 UTC 12-15) lists/gens in /root/live2-scratch/l24; skasm direct when <200k (agent_status first), else via lead
-- NEXT after compaction: lead relay file, items "added 12:2x 12-15": us189 re-record + 2 skasm REQUESTS.
-- L2: l24-c239 (ss2 t2: 6px left) -> l24-c239b (ss2b c239/ss2b.txt: gaps 8/10/13/20 px x2). Reader c239/an.py rt/out/ss2-*.json.
-  ss2 so far 7/7: 0/2/4/6 px all TANGENT (circle radius grows to touch the arc's full circle: 4.96/5.54/6.13/6.52 mm). Report to skasm.
-- L4: l24-c238b (aa3b c238/aa3b.txt 8 takes, reader c235/an.py): 1 symmetric+f LENGTH, 2a plain+us189 views LENGTH so far; 2b (shift+7),
-  3 (top edge (0,-5,20)) and t2s pending. Report to skasm (expect all LENGTH).
-- Reported to skasm: (aa) us189 as-is TODAY gives LENGTH 40.00948 (2/2, far 2/2, +f 2/2): 12-05 recording stale; us201 as-is no dim 2/2
-  (q = construction line stops it). (jj4) KFZB curve, KFsC end point, KFkC end-handle arm incl. tip (lit), KFcC start handle, KFVB
-  unnamed construction 3 px beside the arm; handles not in sf entities. (jj3)(yy)(uf)(uu) earlier: see archive / git log of this file.
-- TO LAND (next batch): 59f619b665 chamfer-type-list remembered Chamfer width 5 mm (commit in worktree 776dfea9).
-- QUEUED (lead reports lands): 02c061b3 (feat20 x2, ll ev1213), earlier c7a784f4 b21a7d48 24020710 5a456782 44fa061b.
+## NOW (12:07 UTC 12-15) lists/gens in /root/live2-scratch/l24; skasm direct when <200k (agent_status first), else via lead
+- Lanes idle; queue empty. All "added 12:2x 12-15" relay items done.
+- Reported to skasm: (aa3b) 8/8 LENGTH 40.00948 for every single change (no change stops it). (ss2) TANGENT 0-10 px 12/12 (circle grows
+  to touch), none at 13/20 px 4/4: reach ends 10-13 px. Via lead (skasm >200k): sc149-ellarc-below = LOWER-LEFT quarter (clockwise=true,
+  params pi..3pi/2 evaluated standard; reader flipping on clockwise is wrong); sc194-cpat-delete-seed: rim click selects all 3 pattern
+  circles in selection model b7 (not h$), Delete drops only CIRCULAR_PATTERN. Readers c241/an.py, c241/px.py, c241/js/entflags.js.
+- QUEUED 61ac5593 (us189-dim-used re-record: LINEAR 40.01 3/3 + chamfer-type-list remembered 5 mm). Earlier 02c061b3 etc. (lead reports).
 - Escape doesn't clear a sketch selection (clicks add/toggle): click empty space between probe targets. shift+7 = iso 0.290 mm/px.
 - DONE 23:58 (gg)(hh)(ii-mm), queue empty. (hh) c212: 40/40 ok; 2 re-recorded, queued 1028eae4 (roll-to-here: no 'Paste into sketch' when the clipboard is empty;
   show-dependencies-click-away: the panel stays open); rest recorder-only / sticky Fillet radius; qa told. (gg) c211/tm.txt: medians 0.84-1.32 s,
