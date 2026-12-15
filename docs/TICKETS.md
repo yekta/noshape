@@ -86,10 +86,11 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   `noshape-cli feature_list cli-fillet-segv.noshape` (qa-scratch/compat/bis-f4b.txt).
 - [ ] P2 **EV1214-SKETCH-DRIFT-L2EE (skasm)** (qa 12-15 13:1x, live2 (ee) 97581a69e4, green 296ec557a, uipv-l2ee on vibe2: 6/10,
   478/672 states). 4 sketch scenarios differ from live:
-  - ev1214-probe-below-profile-hover s25: sketch.geometry[1].points[0][0] live 15.1451 / ours 35.3842.
-  - ev1214-probe-dim-line-midpoint s11: selection.count live 0 / ours 1.
-  - ev1214-sketch-fillet-glyph-tile-r1 s27: selection.count live 0 / ours 1.
-  - ev1214-session-sketch-2 s97: sketch.tool live "Construction" / ours null.
+  - [ ] ev1214-probe-below-profile-hover s25: sketch.geometry[1].points[0][0] live 15.1451 / ours 35.3842.
+    - partly fixed (qa 12-15 17:5x, green 7627f6fbf with 0166d1a52d, uipv-skasm4223 on vibex9 2/3, 89/162): s25 matches now; first difference s47 .sketch.constraints[11] live "TANGENT" / ours "PERPENDICULAR" (73 states, 49/122).
+  - [x] ev1214-probe-dim-line-midpoint s11: selection.count live 0 / ours 1. Live defect from s8 (DECISIONS 1461f45de5); matches up to it (qa 12-15 17:5x, green 7627f6fbf with 0166d1a52d, uipv-skasm4223 on vibex9 2/3, 89/162).
+  - [x] ev1214-sketch-fillet-glyph-tile-r1 s27: selection.count live 0 / ours 1. Verified (qa 12-15 17:5x, green 7627f6fbf with 0166d1a52d, uipv-skasm4223 on vibex9 2/3, 89/162): 32/32.
+  - [ ] ev1214-session-sketch-2 s97: sketch.tool live "Construction" / ours null (skasm 14:56 via live2: the click took the spline's end handle).
   Log: qa-scratch/suites/uipv-l2ee/run.log.
 - [x] P0 **SPEED-CHAMFER4-RETRY (core)** (qa 12-15 13:2x; rulings a9bf7cccce + dc32afc83f: a feature Ok in both and >= 20 % and >= 0.1 s
   - [x] verified (qa 12-15 17:4x, green 5d223f909 with 4d39996937, ymini relwalk median of 5, compat/bismac-ch4fix2.txt): cli-delete-crash › Chamfer 4 Ok 158 ms = 7b8d936ead (before 74de5e5d90) 158 ms; 74de5e5d90 546 ms.
