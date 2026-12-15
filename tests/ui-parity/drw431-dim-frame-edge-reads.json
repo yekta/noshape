@@ -1,0 +1,133 @@
+{
+ "area": "drawing",
+ "source": "live2 12-15 (skasm 12-12 17:11)",
+ "start": "block-drawing",
+ "name": "drw431-dim-frame-edge-reads",
+ "about": "skasm 12-12 17:11 drw431 retake: as drw431-dim-frame-edge, with a shot 250 ms after the placing click, dimread.js + frm.js reads right after it and 1.5 s later, a hover at (60,140) (does the dimension follow the pointer?), then Escape and the reads again. Original: block-drawing: Dimension tool, the frame's inner left line (sheet 9.8,120 mm) first, then the Front view's left edge (0,0,5), place at (35,125): a dimension? its value. Live: With the Dimension tool, a click on the frame's inner left line picks it: the whole line lights orange, though no selection row shows. A click on the Front view's left edge does not pair with it. The click at (35,125) places a point-to-point dimension of the frame line's own length, 7.740 in (8.5 in sheet minus two 0.38 in margins), and the frame line turns grey again.",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Dimension"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "sheet_point": [
+     9.8,
+     120
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b31/js/deep.js"
+  },
+  {
+   "do": "shot",
+   "name": "first"
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_edge": {
+     "view": "Front",
+     "at": [
+      0,
+      0,
+      5
+     ]
+    }
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "second"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 250
+  },
+  {
+   "do": "shot",
+   "name": "placing"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b186/js/dimread.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b454/js/frm.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b186/js/dimread.js"
+  },
+  {
+   "do": "shot",
+   "name": "placing-1500"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sheet_point": [
+     60,
+     140
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b186/js/dimread.js"
+  },
+  {
+   "do": "shot",
+   "name": "moved"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b186/js/dimread.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b454/js/frm.js"
+  },
+  {
+   "do": "shot",
+   "name": "placed"
+  }
+ ]
+}
