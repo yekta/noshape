@@ -257,7 +257,10 @@ impl PartStudioView {
             let dir = arc.axis.cross(arc.radial).normalize_or_zero();
             Handle::Arrow(Arrow { base: arc.point(0.0), dir: if opposite { -dir } else { dir }, length: 0.0, param: "", flip: Some(flip), secondary, small: false, tangential: false, scale: 1.0 })
         };
-        let first = if p.is("endBound", "BLIND") { Handle::Arc(arc) } else { flip("oppositeDirection", false, false) };
+        // A Revolve in error has no flip arrow, drawn or hit (live2 rv-flip-arrow-locate, feat19-revolve-up-to-face s18:
+        // flipping changes no canvas pixel and the s19 click goes to the back face).
+        let failing = d.title_red();
+        let first = if p.is("endBound", "BLIND") { Some(Handle::Arc(arc)) } else { (!failing).then(|| flip("oppositeDirection", false, false)) };
         let second = if p.bool("symmetric") || !p.bool("hasStartBound") {
             None
         } else if p.is("startBound", "BLIND") {
@@ -265,9 +268,9 @@ impl PartStudioView {
         } else {
             // std: the start's flip arrow is startOppositeDirection about the axis as picked (the arc's
             // axis is turned by oppositeDirection already).
-            Some(flip("startOppositeDirection", p.bool("startOppositeDirection") != p.bool("oppositeDirection"), true))
+            (!failing).then(|| flip("startOppositeDirection", p.bool("startOppositeDirection") != p.bool("oppositeDirection"), true))
         };
-        Manip::of([first].into_iter().chain(second))
+        Manip::of(first.into_iter().chain(second))
     }
 
     /// Draft's angle (std addNeutralPlaneDraftAngularManipulator, Neutral

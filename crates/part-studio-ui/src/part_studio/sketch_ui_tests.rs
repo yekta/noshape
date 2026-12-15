@@ -5680,6 +5680,34 @@ fn a_revolved_faces_angle_handle_sits_at_the_faces_middle(cx: &mut TestAppContex
     assert!((end.x - 17.32).abs() < 0.1 && (end.y + 10.0).abs() < 0.1 && (end.z - 5.0).abs() < 0.1, "the handle at {end:?} mm, live (17.32, -10, 5)");
 }
 
+/// A Revolve in error has no flip arrow to draw or hit (live2 rv-flip-arrow-locate, feat19-revolve-up-to-face s18: the
+/// block's front face about its corner edge, Up to its right face; flipping changes no canvas pixel, and the s19 click
+/// in Back view goes to the back face).
+#[gpui::test]
+fn a_failing_revolve_has_no_flip_arrow(cx: &mut TestAppContext) {
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "10 mm", "operationType": "NEW" } },
+        { "type": "revolve", "name": "Revolve 1", "params": { "entities": ["face through [20, 0, 5]"], "axis": ["edge through [0, 0, 3]"], "fullRevolve": false, "endBound": "UP_TO_SURFACE", "endBoundEntityFace": ["face through [40, 15, 5]"], "operationType": "ADD" } }
+    ] });
+    let (window, view) = part_studio_from(cx, "revolve-failing-flip", Some(start));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+    let id = cx.update(|cx| view.read(cx).studio(cx).and_then(|st| st.features.iter().find(|f| f.name == "Revolve 1").map(|f| f.id))).expect("Revolve 1");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).ui.before_context.is_some());
+    let d = cx.update(|cx| view.read(cx).edit.as_ref().map(|e| e.dialog.clone())).expect("the Revolve dialog");
+    assert!(cx.update(|cx| d.read(cx).title_red()), "Up to the right face fails");
+    assert!(cx.update(|cx| view.read(cx).current_manip(cx)).is_none(), "no flip arrow on a failing Revolve");
+    // (A Blind end keeps its angle arc.)
+    cx.update(|cx| d.update(cx, |d, cx| d.set_value("endBound", noshape_model::ParamValue::Enum("BLIND".into()), cx)));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let arc = cx.update(|cx| match view.read(cx).current_manip(cx) {
+        Some(crate::part_studio::manipulators::Manip::Handles(hs)) => hs.iter().flatten().any(|h| matches!(h, crate::part_studio::manipulators::Handle::Arc(_))),
+        _ => false,
+    });
+    assert!(arc, "Blind's angle arc");
+}
+
 #[test]
 fn revolve_angles_snap_to_five_degrees_as_live() {
     use super::super::manipulators::snap_degrees;
