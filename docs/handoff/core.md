@@ -1,32 +1,31 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-15 19:2x UTC; rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
-ymini2, or ymini when ymini2 is busy (lead 12-15 12:1x); timeout >= 5000 s) or vibex9 (default); land queue vibe2.
+RESUME HERE (12-15 20:49 UTC; rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
+ymini2, or ymini when ymini2 is busy; timeout >= 5000 s) or vibex9 (default); land queue vibe2. ymini and ymini2 are
+different Macs: compare times only within one host.
 Kernel/brep/C++: bool's gate + g++-13 vibex9. RULING f1bedcbd58: model-core-only changes need NO bool gate: full Mac
 parity (190 docs) with 0 differences outside the target + model-core --lib + model --test all.
-LANDED 12-15: V-corner skip 2c4b6efd, stage 1 crease 0c4bc34e26, TICKETS 0483abad04, 0bae6b93 (F29 trims + area band),
-4d39996937 SPEED-CHAMFER4-RETRY (qa verified 17:4x, 158 ms). core-chf, core-p0 removed (Mac + vibex9 copies too).
-cli-fillet2-segv slowdown (lead 17:2x) was bool's Shell slab commit, not 2c4b6efd/0c4bc34e26: not mine.
+LANDED 12-15: V-corner skip 2c4b6efd, crease 0c4bc34e26, 0bae6b93 (F29 trims + area band), 4d39996937 SPEED-CHAMFER4-RETRY.
+QUEUED 12-15 20:4x: b3405494 (core-cf, 1 commit 082b842bf0) F29-CORNER-FACES: impeller Fillet 29's V corners built face by
+face (corner.rs v_corners_body / v_corner_pairs / v_corners_blend; detail.rs tries it before rolling balls), live's 39
+faces. Mac release alternating (ymini2, 7 pairs): new 773 ms median vs old path 846 (6 of 7 faster; live 54 ms). Full
+Mac parity 161/189 both, ONLY F29 differs: 39/105/67 faces/edges/vertices (live 39/107/69; main 45/123/79). model-core lib
+158 ok, model all 827 ok, clippy clean. T1 features_c impeller_fillet_29_builds_lives_v_corner_faces (areas 0.5 %).
+If it fails: fix forward in core-cf. After it lands: remove worktrees core-cf (untracked .cl .cmp .ct .f29 .f29mac .pr
+.prof .prof2 .psc .t .sh by exact name) and core-pbase (.psc.sh); Mac ~/noshape-host/tmp/core-cf, core-pbase and
+~/noshape-host/agents/core-pbase (ymini), agents/core-cf (ymini2); vibex9 ~/tmp/core/cf.
+F29 SPEED LEFT (P0 gap: 773 vs live 54 ms). vibex9 release body phases (load ~35, total 1.67 s): corners 0.21, refaces
+0.12 (two reface_on copies), split_on 0.60 (boolean.cpp host(): BRepExtrema per piece + GeomProjLib::Curve2d; gated),
+faces 0.27 (make_face_on + fixed for 6 of 8 invalid), sew 0.03, 4 merges 0.25 + is_valid 0.06 (each merge =
+UnifySameDomain + BRepCheck of the whole body). The Mac gain is only 9 % vs 2x on vibex9: profile on the Mac first
+(sample, mac-sample-profiling). Ideas: faces built from their boundaries instead of split_on (sewing joins T-junctions),
+merged faces built directly (skip merge_faces_on), one reface. Fixed so far: seeded wall projections (unseeded
+project_point builds OCCT's grid each call), no edge_on_face (its 17 unseeded projections a face).
+Also open: edges 105 vs live 107 (likely an extra vertex on face 33's pieces); v_corner's faces_too / v_corner_round_faces
+stage-A path is unused (its loops feed only RoundSurface::face): remove in a later cleanup.
 PARKED: core-se ba397f6128 WIP split-edge sense (ruling aebefa2d6a; TICKETS SURFACE-SENSE-PARASOLID P3).
 RULING 096f115deb: kernel changes confined to the chamfer/fillet builders land on full parity + kernel/model tests + g++-13
 (no bool gate); boolean.cpp, shell code, brep still gate.
-F29 CORNER FACES (core-cf, rebased on 90bad00471, WIP stack ends "debug notes stripped; T1 ..."; NOT landed):
-corner.rs v_corners_body: per corner v_corner (crease, round rows, contact/cut runs); face 33 extend_face_over + reface_on
-(LAST copy's faces); split_on by 4 make_edge_on cuts/corner; drop faces along the rounded edges; each boundary edge built
-once, faces by make_face_on (its ShapeFix adds the pcurves; edge_on_face's 17 unseeded projections cost 1 s) + .fixed()
-when invalid; sew_closing 4.4e-7; merge_faces_on ext33 + wall; names by split + sew history. v_corner_pairs /
-v_corners_blend; detail.rs tries it before rolling balls (TMPOLD env = old path: STRIP before landing).
-Result: 39 faces valid (live 39); t 8.9309 (live 8.9186), u 2.7079 (2.7077), tube 171.6427 (171.6372), 33 7.9773
-(8.0037/7.9946). T1 features_c impeller_fillet_29_builds_lives_v_corner_faces (areas 0.5 %, boxes 0.015 mm).
-SPEED (release, vibex9 load ~35, alternating): new 1.67 s vs old 3.0-3.9 s. Fixes: wall projections seeded (unseeded
-project_point built OCCT's grid each call; corners 2.09 -> 0.21 s), no edge_on_face (-1 s). Body now: corners 0.21,
-refaces 0.12, split_on 0.60 (boolean.cpp: host() BRepExtrema per piece + GeomProjLib; gated), faces 0.27, sew 0.03,
-4 merges 0.25 + is_valid 0.06 (each merge = UnifySameDomain + BRepCheck of the whole body).
-IN FLIGHT 19:2x: Mac parity new (ymini2, core-cf/.psc.sh -> ~/noshape-host/tmp/core-cf/psc.log, then F29 5x alternating
-new/old via TMPOLD) and base (ymini, worktree core-pbase at 90bad00471 -> ~/noshape-host/tmp/core-pbase); vibex9 .ct.sh
-(model-core lib + model all). Land if 0 parity differences outside F29 and F29 no slower than old; strip TMPOLD first.
-NEXT after landing: split_on without the generic splitter (faces built from their boundaries, sewing joins T-junctions),
-merges by building the merged faces directly; then Loft 1, Boundary 1. Remove core-pbase + Mac copies after.
-Scripts in core-cf: .t.sh (release phase notes + new/OLD timing, vibex9), .prof.sh (perf flat profile).
+NEXT: F29 speed (Mac profile, then the ideas above), then intro-simple Loft 1, then Boundary 1.
 NOW (RULING e418f1f950): build F29-CORNER-FACES directly (closes the speed P0 and the 45 vs 39 faces together), staged
 model-core-only lands (full parity, no gate); leave the fuse's 235 ms to bool. Worktree core-cf (probe tmp_f29_probe in
 features_c.rs, .pr.sh on vibex9). Plan: A) t and u rounds as trimmed faces on the ball-loft surfaces (contact curves by
