@@ -81,6 +81,12 @@ impl FeatureDialog {
         Some(f)
     }
 
+    /// Whether the keyboard is in a field of this dialog under its open Create variable popup (live: `focus.dialog` is
+    /// the dialog's, ev1214-session-variables s155).
+    pub fn focus_under_create_variable(&self, window: &Window, cx: &App) -> bool {
+        self.create_var.as_ref().is_some_and(|c| !Self::create_var_inputs(c).into_iter().any(|(_, st, _)| st.read(cx).focus_handle(cx).is_focused(window)))
+    }
+
     /// The open Create variable popup's inputs, in order: label, input, whether its value is a quantity.
     pub(super) fn create_var_inputs(c: &CreateVar) -> Vec<(&'static str, &Entity<InputState>, bool)> {
         let text = c.configuration && CREATE_CONFIG_KINDS[c.config_kind].0 == "TEXT";
@@ -208,9 +214,11 @@ impl FeatureDialog {
             .into_iter()
             .enumerate()
             .map(|(i, (label, st, quantity))| {
+                // An unfocused quantity reads its value (live2 ev1214-session-variables s154: "25.4 mm").
+                let text = quantity.then(|| c.converted(st, &self.units, &self.variables, window, cx)).flatten();
                 let st = st.read(cx);
                 let bad = (i == 0 && c.name_error(cx).is_some()) || (i > 0 && quantity && errors.get(i - 1).copied().unwrap_or(false));
-                json!({ "label": label, "kind": if quantity { "number" } else { "text" }, "text": st.value().to_string(), "focused": st.focus_handle(cx).is_focused(window), "state": if bad { "error" } else { "ok" } })
+                json!({ "label": label, "kind": if quantity { "number" } else { "text" }, "text": text.unwrap_or_else(|| st.value().to_string()), "focused": st.focus_handle(cx).is_focused(window), "state": if bad { "error" } else { "ok" } })
             })
             .collect();
         json!({ "title": "Create variable", "kind": "create-variable", "tabs": tabs, "fields": fields, "error": null })

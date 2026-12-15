@@ -5723,7 +5723,7 @@ impl PartStudioView {
         }
         self.update_sketch_mixed_measure(cx);
         // Made before `data` borrows `cx` (one dimension edits at a time).
-        let mut var_popup = self.edit.as_ref().map(|e| e.dialog.clone()).and_then(|d| d.update(cx, |d, cx| d.external_create_variable_popup(DIM_BOX_FIELD, cx)));
+        let mut var_popup = self.edit.as_ref().map(|e| e.dialog.clone()).and_then(|d| d.update(cx, |d, cx| d.external_create_variable_popup(DIM_BOX_FIELD, window, cx)));
         let Some(data) = self.sketch_data(cx) else { return Vec::new() };
         let units = self.doc.read(cx).session.doc.settings.units;
         let mut out = Vec::new();

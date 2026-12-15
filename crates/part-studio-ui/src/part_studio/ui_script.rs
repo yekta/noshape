@@ -392,7 +392,10 @@ impl PartStudioView {
         }
         if in_dialog.is_some() {
             // (The Appearance editor's as its older reading titles it: `feature`.)
-            focus["dialog"] = dialog_state.as_ref().map(|d| d.get("feature").unwrap_or(d)["title"].clone()).unwrap_or(Value::Null);
+            focus["dialog"] = match dialog.filter(|d| d.focus_under_create_variable(window, cx)) {
+                Some(d) => json!(d.title_text()),
+                None => dialog_state.as_ref().map(|d| d.get("feature").unwrap_or(d)["title"].clone()).unwrap_or(Value::Null),
+            };
         }
         json!({
             "focus": focus,

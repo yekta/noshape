@@ -111,15 +111,33 @@ impl CreateVar {
     /// Quantity fields that don't evaluate (Value / Default, Minimum,
     /// Maximum): the bundle's quantity parameter errors, which disable save.
     fn value_errors(&self, units: &noshape_units::UnitPrefs, vars: &dyn noshape_units::VariableScope, cx: &App) -> [bool; 3] {
-        let kind = if self.configuration { CREATE_CONFIG_KINDS[self.config_kind].0 } else { CREATE_VAR_KINDS[self.kind].0 };
-        let dim = match kind {
-            "LENGTH" => noshape_units::Dim::LENGTH,
-            "ANGLE" => noshape_units::Dim::ANGLE,
-            "NUMBER" | "INTEGER" | "REAL" => noshape_units::Dim::UNITLESS,
-            _ => return [false; 3],
-        };
+        let Some(dim) = self.dim() else { return [false; 3] };
         let bad = |st: &Entity<InputState>| noshape_units::evaluate_as(&st.read(cx).value(), dim, units, vars).is_err();
         if self.configuration { [bad(&self.value), bad(&self.min), bad(&self.max)] } else { [bad(&self.value), false, false] }
+    }
+
+    /// The quantity fields' dimension (none for Any and Text).
+    fn dim(&self) -> Option<noshape_units::Dim> {
+        let kind = if self.configuration { CREATE_CONFIG_KINDS[self.config_kind].0 } else { CREATE_VAR_KINDS[self.kind].0 };
+        match kind {
+            "LENGTH" => Some(noshape_units::Dim::LENGTH),
+            "ANGLE" => Some(noshape_units::Dim::ANGLE),
+            "NUMBER" | "INTEGER" | "REAL" => Some(noshape_units::Dim::UNITLESS),
+            _ => None,
+        }
+    }
+
+    /// What a quantity field shows unfocused instead of its text: its value in the document units, when that reads
+    /// otherwise (live2 ev1214-session-variables s154: Value "#t * 4" reads "25.4 mm" once Depth is clicked under it).
+    fn converted(&self, st: &Entity<InputState>, units: &noshape_units::UnitPrefs, vars: &dyn noshape_units::VariableScope, window: &Window, cx: &App) -> Option<String> {
+        let st = st.read(cx);
+        if st.focus_handle(cx).is_focused(window) {
+            return None;
+        }
+        let text = st.value();
+        let q = noshape_units::evaluate_as(&text, self.dim()?, units, vars).ok()?;
+        let c = noshape_units::format_quantity(q, units).replace('°', " deg");
+        (c.replace(' ', "") != text.trim().replace(' ', "")).then_some(c)
     }
 
     /// A configuration variable's range error and the fields it marks
@@ -2596,15 +2614,15 @@ impl FeatureDialog {
     }
 
     /// The open Create variable popup of outside field `path`, if any.
-    pub fn external_create_variable_popup(&mut self, path: &str, cx: &mut Context<Self>) -> Option<AnyElement> {
-        self.create_var.as_ref().is_some_and(|c| c.path == path && self.external_field.as_ref().is_some_and(|f| f.0 == path)).then(|| self.render_create_variable(cx))
+    pub fn external_create_variable_popup(&mut self, path: &str, window: &Window, cx: &mut Context<Self>) -> Option<AnyElement> {
+        self.create_var.as_ref().is_some_and(|c| c.path == path && self.external_field.as_ref().is_some_and(|f| f.0 == path)).then(|| self.render_create_variable(window, cx))
     }
 
     /// The "Create variable" popup (live part-studio/153, dom/dialog-create-
     /// variable-popup.txt): 220 px, right of the field and level with it;
     /// title + ✓ ✕; tabs Feature | Configuration and Length | Angle |
     /// Number | Any; Name, Value, Description.
-    fn render_create_variable(&mut self, cx: &mut Context<Self>) -> AnyElement {
+    fn render_create_variable(&mut self, window: &Window, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
         let Some(c) = &self.create_var else { return div().into_any_element() };
         let blue = gpui_kit::rgb(0x1651b0);
@@ -2659,6 +2677,8 @@ impl FeatureDialog {
         // A field in error is outlined red with the reason as tooltip (the
         // bundle's parameter errors).
         let row = |label: &'static str, st: &Entity<InputState>, err: Option<&'static str>| {
+            let quantity = [&c.value, &c.min, &c.max].contains(&st);
+            let converted = (quantity && err.is_none()).then(|| c.converted(st, &self.units, &self.variables, window, cx)).flatten();
             h_flex()
                 .id(SharedString::from(format!("cv-row-{label}")))
                 .h(px(26.))
@@ -2671,7 +2691,9 @@ impl FeatureDialog {
                         .border_b_1()
                         .border_color(if err.is_some() { pal.error_outline } else { gpui_kit::rgb(0xd7d7d7) })
                         .when(err.is_some(), |d| d.bg(pal.error_fill))
-                        .child(Input::new(st).small().appearance(false).text_size(px(13.33))),
+                        .relative()
+                        .child(div().when(converted.is_some(), |d| d.opacity(0.)).child(Input::new(st).small().appearance(false).text_size(px(13.33))))
+                        .when_some(converted, |d, t| d.child(div().absolute().inset_0().flex().items_center().text_size(px(13.33)).child(t))),
                 ))
                 .when_some(err, |d, e| d.tooltip(crate::ui::tooltip(e)))
         };
@@ -5019,7 +5041,7 @@ impl FeatureDialog {
         let path_s = path.to_string();
         let st2 = state.clone();
         let st3 = state.clone();
-        let create_var_popup = self.create_var.as_ref().is_some_and(|c| c.path == path).then(|| self.render_create_variable(cx));
+        let create_var_popup = self.create_var.as_ref().is_some_and(|c| c.path == path).then(|| self.render_create_variable(window, cx));
         // Live (part-studio/155): a value that doesn't evaluate (bad syntax,
         // an unknown #variable) is pink with a red underline and the hover
         // tooltip "Enter a valid expression.". Live (ui-var/03): Enter
@@ -5496,13 +5518,6 @@ impl Render for FeatureDialog {
             // Tab / Shift+Tab walk the controls in paint (DOM) order; past
             // either end the focus leaves the dialog (live psb 10-19 h).
             .on_action(cx.listener(|this, _: &crate::actions::DialogTab, window, cx| {
-                // Under the Create variable popup, a field of the dialog keeps the keyboard (live vf465-bad-expr s41).
-                if let Some(c) = &this.create_var
-                    && !Self::create_var_inputs(c).into_iter().any(|(_, st, _)| st.read(cx).focus_handle(cx).is_focused(window))
-                    && this.inputs.values().any(|st| st.read(cx).focus_handle(cx).is_focused(window))
-                {
-                    return;
-                }
                 if this.keyboard_left && this.feature.type_id != "sketch" && this.focus.is_focused(window) {
                     cx.emit(DialogEvent::TabFromPage);
                     return;

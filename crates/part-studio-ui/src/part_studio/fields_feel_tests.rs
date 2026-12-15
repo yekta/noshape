@@ -392,7 +392,7 @@ fn create_variable_after_a_bad_value_takes_the_last_valid_one(cx: &mut TestAppCo
     draw(cx, window);
     let state = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
     assert_eq!((state["focus"]["label"].as_str(), state["focus"]["text"].as_str()), (Some("Value"), Some(before.as_str())), "{}", state["focus"]);
-    // Live s36, s41: Depth clicked under the popup reads as itself, and Tab there leaves it the keyboard.
+    // Live s36, s41: Depth clicked under the popup reads as itself, and Tab there moves on to its row's button.
     let focus = |cx: &mut TestAppContext| {
         let f = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap()["focus"].clone();
         (f["kind"].as_str().map(str::to_string), f["label"].as_str().map(str::to_string))
@@ -428,6 +428,44 @@ fn create_variable_keeps_a_variable_expression_as_typed(cx: &mut TestAppContext)
     assert_eq!(
         (state["dialog"]["title"].as_str(), state["focus"]["label"].as_str(), state["focus"]["text"].as_str()),
         (Some("Create variable"), Some("Value"), Some("#wall_thickness * 4")),
+        "{}",
+        state["focus"]
+    );
+}
+
+/// Live2 ev1214-session-variables s154-s157: Depth clicked under the Create variable popup has the keyboard in the
+/// Extrude dialog, the popup's Value then reading its value ("#t * 4": "25.4 mm"); Tab moves on to Depth's button, the
+/// popup open.
+#[gpui::test]
+fn depth_under_create_variable_reads_its_dialog_and_tabs_on(cx: &mut TestAppContext) {
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "fl-cv-under", Some(starts["vars"].clone()));
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+    let id = cx.update(|cx| view.read(cx).studio(cx).unwrap().features.iter().find(|f| f.name == "Extrude 1").unwrap().id);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
+    draw(cx, window);
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the Extrude dialog").dialog.clone());
+    type_in(cx, window, &dialog, "depth", "#wall_thickness * 4", &["tab"]);
+    draw(cx, window);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    type_in(cx, window, &dialog, "depth", "#nosuch", &["tab"]);
+    draw(cx, window);
+    type_in(cx, window, &dialog, "depth", "#width/4 + 1 mm", &[]);
+    draw(cx, window);
+    let state = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+    assert_eq!(
+        (state["focus"]["label"].as_str(), state["focus"]["dialog"].as_str(), state["dialog"]["fields"][1]["text"].as_str()),
+        (Some("Depth"), Some("Extrude 1"), Some("8 mm")),
+        "{}",
+        state["focus"]
+    );
+    keys(cx, window, &["tab"]);
+    draw(cx, window);
+    let state = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+    assert_eq!(
+        (state["focus"]["label"].as_str(), state["focus"]["text"].as_str(), state["dialog"]["title"].as_str()),
+        (Some("Depth"), None, Some("Create variable")),
         "{}",
         state["focus"]
     );
