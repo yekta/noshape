@@ -736,6 +736,37 @@ fn a_dialogs_active_box_filters_what_lights(cx: &mut TestAppContext) {
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
+/// Live2 hover matrix 12-15 row 2: in Extrude's planar "Faces and sketch regions", a face the field refuses gives way to
+/// the nearest it takes: the pointer on a hole's wall 3 px under its rim lights the top face, and a click there takes it.
+#[gpui::test]
+fn a_refused_face_gives_way_to_the_nearest_face_the_field_takes(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let doc = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "10 mm", "operationType": "NEW" } },
+        { "type": "newSketch", "name": "Sketch 2", "plane": "face through [20, 15, 10]", "shapes": [{ "circle": [[20, 15], [25, 15]] }] },
+        { "type": "extrude", "name": "Extrude 2", "params": { "entities": ["Sketch 2 region 0"], "endBound": "THROUGH_ALL", "operationType": "REMOVE" } },
+    ] });
+    let (window, view) = part_studio_from(cx, "refused-face-gives-way", Some(doc));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.bodies.iter().any(|b| b.face_refs.len() == 7));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("extrude", w, cx))).unwrap();
+    wait_until(cx, window, |cx| view.read(cx).edit.is_some() && !view.read(cx).ui_busy());
+    // The rim's far side on screen (its highest point), the wall below it.
+    let rim = cx.update(|cx| {
+        let vp = view.read(cx).viewport.read(cx);
+        (0..360).filter_map(|d| vp.project(glam::DVec3::new(0.020 + 0.005 * (d as f64).to_radians().cos(), 0.015 + 0.005 * (d as f64).to_radians().sin(), 0.010))).min_by(|a, b| a.y.total_cmp(&b.y)).unwrap()
+    });
+    let pointer = Pointer::new(cx, window, &view);
+    pointer.move_to(cx, &view, rim + DVec2::new(0.0, 3.0));
+    let planar = |cx: &mut TestAppContext, r: &Reference| cx.update(|cx| view.read(cx).face_fits(r, noshape_model::params::QueryFilter::PLANAR_FACE) && matches!(r, Reference::Face(_)));
+    let got = cx.update(|cx| view.read(cx).highlighted_hover(cx));
+    assert!(got.len() == 1 && planar(cx, &got[0]), "the top face lit, not nothing: {got:?}");
+    pointer.click(cx, &view, rim + DVec2::new(0.0, 3.0));
+    let picked = cx.update(|cx| view.read(cx).edit.as_ref().unwrap().dialog.read(cx).feature.params.query("entities").to_vec());
+    assert_eq!(picked, got, "the click takes what lit");
+}
+
 /// Live rh439-helix-circle-edge s4: under Helix's "Conical or cylindrical face" a click on the pin's top circle takes the
 /// pin's side face (the pick held faces only there, so the click met the top face, which the field doesn't take).
 #[gpui::test]

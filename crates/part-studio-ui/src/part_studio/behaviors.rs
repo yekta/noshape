@@ -3767,8 +3767,32 @@ impl PartStudioView {
         // hover-matrix-1129 §2).
         let rolled = self.edit.is_none() && self.studio(cx).is_some_and(|s| s.rollback_index() < s.features.len());
         let t = t.filter(|t| !(rolled && t.kind == PickKind::SketchRegion));
+        // What the active field refuses gives way to the nearest it takes within the pick square (live2 hover matrix
+        // 12-15: in Extrude the fillet and the hole's rim preselect the top face, an edge and a corner the side face; in
+        // Fillet a corner gives way to an edge through it).
+        let t = match t {
+            Some(t) if !ball(&t) && self.refuses(&t, cx) => {
+                self.viewport.read(cx).pick_at_pointer_without(&|i| self.field_refuses(i, cx)).flatten().and_then(|i| self.built.as_ref()?.picks.get(i).cloned())
+            }
+            t => t,
+        };
         self.ui.hover_pick = t.filter(|t| ball(t) || self.field_takes(t, cx) != Some(false));
         self.update_hover(cx)
+    }
+
+    /// Whether the active dialog field refuses the model entity a pick id stands for (faces, edges and vertices only;
+    /// false outside a dialog, in a sketch or with no field active).
+    pub(super) fn field_refuses(&self, id: u32, cx: &App) -> bool {
+        self.built.as_ref().and_then(|b| b.picks.get(id)).is_some_and(|t| self.refuses(t, cx))
+    }
+
+    /// Whether the active field refuses a model face, edge or vertex. The edited feature's own preview is left to its
+    /// own handling (a Fillet's band picks the faces it was built on, an end cap the held face past its edge).
+    fn refuses(&self, t: &PickTarget, cx: &App) -> bool {
+        self.sketch.is_none()
+            && matches!(t.kind, PickKind::Face | PickKind::Edge | PickKind::Vertex)
+            && !self.edit.as_ref().is_some_and(|e| made_by(&t.reference, e.dialog.read(cx).feature.id))
+            && self.field_takes(t, cx) == Some(false)
     }
 
     /// A click in a field that takes faces but no edges, on a part's edge: the face of that part at the pointer's exact

@@ -3292,6 +3292,11 @@ impl PartStudioView {
                     Some(i) if gone(i) => self.viewport.read(cx).pick_at_pointer_without(&gone).flatten(),
                     p => p,
                 };
+                // What the active field refuses gives way to the nearest it takes, as the hover shows.
+                let pick = match pick {
+                    Some(i) if self.field_refuses(i, cx) => self.viewport.read(cx).pick_at_pointer_without(&|i| self.field_refuses(i, cx)).flatten(),
+                    p => p,
+                };
                 let target = pick.and_then(|id| self.built.as_ref()?.picks.get(id).cloned());
                 // Alt+click (or isolate without "Select transparent
                 // geometry") picks through transparent parts.
