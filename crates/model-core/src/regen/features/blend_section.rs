@@ -3097,7 +3097,7 @@ fn keep_by_face(tool: &Shape, face: &Shape, toward: Option<DVec3>, same: bool, r
     let behind = |p: DVec3| wall.project_point(p).is_ok_and(|pr| wall.normal_at_point(pr.point).is_ok_and(|n| (p - pr.point).dot(n) < 0.0));
     let want = toward.is_none_or(behind) == same;
     let side = |p: DVec3| behind(p) == want;
-    let kept: Vec<Shape> = pieces.into_iter().filter(|x| x.volume().is_ok_and(|v| v > 1e-6 * r * r * r) && point_inside(x, r).is_some_and(side)).collect();
+    let kept: Vec<Shape> = pieces.into_iter().filter(|x| point_inside(x, r).is_some_and(side) && x.volume().is_ok_and(|v| v > 1e-6 * r * r * r)).collect();
     let Some(first) = kept.first() else { return Ok(None) };
     Ok(Some(kept[1..].iter().try_fold(first.clone(), |a, b| k::fuse(&a, b).map(|o| o.shape))?))
 }
@@ -4268,8 +4268,9 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
             let y = n.cross(x);
             let beyond = k::make_box(&k::Plane::new(o - x * (l / 2.0) - y * (l / 2.0), n, x), l, l, l)?;
             let wedge = k::common(&trim_by_walls(full.clone(), std::iter::once(end), r)?, &beyond)?.shape;
-            let top = wedge.solids().iter().map(|x| x.volume().unwrap_or(0.0)).fold(0.0, f64::max);
-            let Some(wedge) = wedge.solids().into_iter().find(|x| x.volume().unwrap_or(0.0) >= top && top > 1e-5 * r * r * r) else { continue };
+            let sized: Vec<(f64, Shape)> = wedge.solids().into_iter().map(|x| (x.volume().unwrap_or(0.0), x)).collect();
+            let top = sized.iter().map(|x| x.0).fold(0.0, f64::max);
+            let Some((_, wedge)) = sized.into_iter().find(|x| x.0 >= top && top > 1e-5 * r * r * r) else { continue };
             if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() {
                 eprintln!("ball mitre: V wedge of {t}: faces {} valid {} volume {:?}", wedge.count(ShapeType::Face), wedge.is_valid(), wedge.volume().map(|v| v * 1e9));
             }
