@@ -4339,6 +4339,11 @@ fn a_box_fills_booleans_tools_with_its_parts(cx: &mut TestAppContext) {
     view.update(cx, |v, cx| v.box_select(&ids.concat(), false, false, cx));
     settle(cx);
     assert_eq!(tools(cx), vec![parts[1].clone(), parts[0].clone()], "a window round both: the newest first");
+    // The selection names each part as before Union merged them (live2 tt-bool-union-box s8).
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let state = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+    let owners: Vec<&str> = state["selection"]["items"].as_array().unwrap().iter().filter_map(|i| i["owner"].as_str()).collect();
+    assert_eq!(owners, vec!["Part 2", "Part 1"]);
 }
 
 /// Live ev1213-extrude-region-picked-mod-click-it s31: in Extrude, the picked region on a part's top right-clicked (or
