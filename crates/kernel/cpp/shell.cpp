@@ -284,26 +284,39 @@ bool valid_solid(const TopoDS_Shape& s)
   return !s.IsNull() && solid_count(s) > 0 && BRepCheck_Analyzer(s).IsValid();
 }
 
-// Two faces of `s` meeting along an edge on one plane or one cylinder: a unify that left them apart.
-bool unmerged_neighbours(const TopoDS_Shape& s)
+// Two faces of `s` meeting along an edge on one plane or one cylinder: a unify that left them apart. `refused`: set
+// where two such faces lie on the very same surface (unify's own refusal, not their pieces' frames).
+bool unmerged_neighbours(const TopoDS_Shape& s, bool* refused = nullptr)
 {
   ShapeAncMap e2f;
   TopExp::MapShapesAndAncestors(s, TopAbs_EDGE, TopAbs_FACE, e2f);
+  bool found = false;
   for (int i = 1; i <= e2f.Extent(); ++i)
   {
     const TopTools_ListOfShape& fs = e2f(i);
     if (fs.Extent() != 2 || fs.First().IsSame(fs.Last()))
       continue;
-    const BRepAdaptor_Surface a(TopoDS::Face(fs.First()), false), b(TopoDS::Face(fs.Last()), false);
+    const TopoDS_Face&        fa = TopoDS::Face(fs.First());
+    const TopoDS_Face&        fb = TopoDS::Face(fs.Last());
+    const BRepAdaptor_Surface a(fa, false), b(fb, false);
     if (a.GetType() != b.GetType())
       continue;
-    if (a.GetType() == GeomAbs_Plane && a.Plane().Axis().IsParallel(b.Plane().Axis(), 1e-10) && a.Plane().Distance(b.Plane().Location()) < 1e-7)
+    const bool plane = a.GetType() == GeomAbs_Plane && a.Plane().Axis().IsParallel(b.Plane().Axis(), 1e-10) && a.Plane().Distance(b.Plane().Location()) < 1e-7;
+    const bool cylinder = a.GetType() == GeomAbs_Cylinder && std::abs(a.Cylinder().Radius() - b.Cylinder().Radius()) < 1e-7 && a.Cylinder().Axis().IsParallel(b.Cylinder().Axis(), 1e-10) &&
+                          gp_Lin(a.Cylinder().Axis()).Distance(b.Cylinder().Location()) < 1e-7;
+    if (!plane && !cylinder)
+      continue;
+    if (!refused)
       return true;
-    if (a.GetType() == GeomAbs_Cylinder && std::abs(a.Cylinder().Radius() - b.Cylinder().Radius()) < 1e-7 && a.Cylinder().Axis().IsParallel(b.Cylinder().Axis(), 1e-10) &&
-        gp_Lin(a.Cylinder().Axis()).Distance(b.Cylinder().Location()) < 1e-7)
+    found = true;
+    TopLoc_Location la, lb;
+    if (BRep_Tool::Surface(fa, la) == BRep_Tool::Surface(fb, lb) && la.IsEqual(lb))
+    {
+      *refused = true;
       return true;
+    }
   }
-  return false;
+  return found;
 }
 
 // A compound holding one solid -> that solid.
@@ -12862,14 +12875,17 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
     // OCCT's Boolean where unify broke valid pieces, ours on one cylinder on two opposite axes among them (an invalid
     // common stays invalid there and its fuse took ~0.5 s, cli-draft-segv Shell 7, ~2.5 s in cli-fillet-hang), or left
     // pieces of one wall apart: sweep seed 2732's outer cylinder, our Boolean's pieces on three frames of it (the slabs'
-    // and two planar slabs' sides), 15 faces after unify where OCCT's union gave one.
+    // and two planar slabs' sides), 15 faces after unify where OCCT's union gave one. Not where unify left two faces on
+    // one surface apart: it refuses that itself, and OCCT's pieces stay apart too (qa's cli-delete-crash Shell 2: ours
+    // 77 faces in 0.4 s, OCCT's 79 in 3.2 s more).
     const bool valid = valid_solid(r);
     // (Healed first where its pieces are valid: Windows' unify of the disc with a boss and a block on OCCT's pieces
     // broke both framings, and our 43 faces, left apart, came back where the healed one is Linux's and live's 28.)
     heal_before_kept = which == QuickWhich::Occt && !valid && kept && valid_solid(split);
     if (which == QuickWhich::Occt && !valid && !heal_before_kept)
       back_to_kept();
-    if (pocket || which == QuickWhich::Occt || !rust_boolean_on() || (valid ? !unmerged_neighbours(r) : !(valid_solid(split) || opposite)))
+    bool refused = false;
+    if (pocket || which == QuickWhich::Occt || !rust_boolean_on() || (valid ? !unmerged_neighbours(r, &refused) || refused : !(valid_solid(split) || opposite)))
       break;
     if (valid)
       kept = Kept{r, split, union_, hb, hu, hs};
