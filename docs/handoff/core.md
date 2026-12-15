@@ -12,7 +12,11 @@ core-imp by exact name (untracked .ct.sh/.vpar.sh/.par.sh etc. only).
 CHECKED 12-15 (lead): 7525043671's 3 "Radius of fillet on face too large." (cli-delete-crash F3, cli-suppress-stall F3/F6)
 are real boss rims (full circle, plane area = pi R^2; R 6.877/14.08/4.221 vs 12/25/25). No fix.
 PARKED: core-se ba397f6128 WIP split-edge sense (ruling aebefa2d6a; TICKETS SURFACE-SENSE-PARASOLID P3).
-QUEUE:
+QUEUE (lead 10:3x, RULING 7106ddebc4): F29 topology PARKED P2 (F29-CORNER-FACES: add the TICKETS row; WIP on branch
+core-f29-s2). NOW: (A) speed P0 (9eb5e47488): F29 839 ms after the skip vs live 57.5 ms: profile on the Mac release build
+(core-imp/.smp29.sh pattern: TMPS sleep + `sample`; run from a fresh worktree on main once 2c4b6efd + 0d75797f land).
+(B) next SCORE cause by document count. (C) finish the user-docs count (3 docs left; unit core-udocs-0358).
+OLDER QUEUE:
 1. F29 TOPOLOGY (c2-impeller-loft "Fillet Stevenrohr zum Halter", RULING 9eb5e47488: core owns its whole time; lands only
    if no slower than the old path; gap to live's 57.5 ms is a P0 after the topology). Live: /root/tmp/core/live29.txt
    (39 faces). OLD path (main): 45 faces, valid; per side vs live: face 30 7.9709 (live 7.9946, to x 5.026), long 8.5762
