@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-14 04:2x)
+# QA handoff (agent qa; current state only, updated 2026-12-15 06:0x)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,16 +7,39 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-14 22:4x UTC)
+## RESUME HERE (12-15 06:0x UTC)
 FIRST: re-arm the waiter: `bash /root/qa-scratch/bin/wait4.sh` (background, timeout 7200000); re-arm on every fire. Output line N maps to
 unit N-4 of its `for u in` list (line 2 = Mac alerts+fails, 3 = cut-auto compat lines, 4 = "qa cut" alerts, last = GREEN); decode:
 L=$(grep -o 'for u in [^;]*' wait4.sh | head -1 | sed 's/for u in //'); set -- $L; i=$((n-4)); echo ${!i}. Per-step diffs: `cd
 ~/projects/noshape-wt/qa && QA_STEPS=1 python3 /root/qa-scratch/uipcmp/run.py --compare-only --out <suite>/out <scenario> | grep STEPDIFF |
 grep -vE 'fields\[[0-9]+\]\.text|focus\.text'` (remembered dialog values are artefacts). Notes: /root/qa-scratch/scores-1212.txt (tail = state).
-- v0.4.99 GO sent 21:0x (lead accepted, hat15b speed flag waived for this cut): re-tagged at dcc9276415, release run 49391026814. Units:
-  qa-rel0499 (RUN=49391026814; self-check vs the saved dcc92764 CLI vibe2 ~/qa-rel/cand-0.4.99) + qa-mac0499 wait for the publish ->
-  send the lead GO/NO-GO with evidence (compat/rel-0.4.99-install.log, rel-0.4.99-mac.log). Timer qa-quiet0499 (02:00 UTC 12-15, vibe2 slot,
-  compat/quiet0499.txt, QUIET-DONE): hat15b + hat15 ab5 0.4.89/0.4.98/0.4.99; >=20 % and >=0.1 s slower vs 0.4.89 -> file P0 with its RANGE line.
+- P0 speed, cli-fillet-segv Fillet 4 1750 -> 3350 ms (v0.4.98 -> v0.4.99; ab5 vibe2 0.4.98 2.65 -> 0.4.99 4.11 s, 1.55x; in v0.4.100 too).
+  Range f6336bb1 (0.97x) .. ddd71929 (1.53x). Unit qa-bis-f4 (bin/bis-f4.sh -> compat/bis-f4.txt, ends BIS-DONE): CLIs at 70bc1509d5 /
+  b2058f0844 / 6896c79004 / 7202353f27 (vibex9 ~/qa-bis/f4-*), featms.py Fillet 4 per adjacent pair. The jump names the commit: suspects
+  b2058f0844 (fillet chain free ends on a 1 nm grid, blend_section.rs) or core 7202353f27 (features.cpp). NEXT: file P0 in TICKETS for its
+  owner (bool or core), tell the owner + lead; fix goes in the 17:00 cut (lead). bin/featms.py <doc> <tagA> <cliA> <tagB> <cliB> [runs]:
+  per-feature feature_list regen_ms medians, biggest diffs.
+- hat15/15b 1.18x (0.4.97 -> 0.4.98) = "Mac mini body + base union" 1.0 -> 4.1 s: cause core 11e0f5fa0e, mostly fixed in v0.4.100 by bool
+  6da34cf086 (bool: 1058/4572/4362/1498 ms for 0.4.97/98/99/100); bool cuts the remaining +440 ms for 17:00. qa-bis-hat stopped (lead).
+- Ruling 511a4fd09f (lead 12-15): cut-verdict holds speed on EVERY compat doc. Done 04:4x: speedtab.py prints CONFIRM rows (>= 20 % and
+  >= 0.1 s vs the compat release or vs compat/rel-<last>-speed.txt); cut-verdict.sh A/Bs each with ab5.py vs the last release CLI (tickets/
+  authored vibex9, private docs vibe2 via slot), holds only when confirmed; compat-check2.sh writes ~/qa-speed/bin/noshape-compat-cli.sha,
+  cut-verdict rebuilds the candidate CLI if it is not gsh's. Backups *.bak-1215. First live use: the 16:50 verdict: check its A/B lines.
+  (My 05:00 GO "SPEED OK" missed Fillet 4 because ticket docs were advisory; v0.4.100 published as is, lead.)
+- v0.4.100 (05:00 cut, tag ee965eb1a3 = main faab9f3d88 + revert 4fb2f73b5a of e4518bae96): GO sent 03:1x (OKERR 0 vs v0.4.99 on 67 docs,
+  bop-pairs Shell 4 = 0.4.89, CI 49439085960 green). Release run 49453305806 (macOS job slow). Smoke units: qa-rel0100 (bin/rel0100.sh ->
+  compat/rel-0.4.100-install.log, ends RELSMOKE-DONE; + qa's own ee965eb1 CLI build ~/qa-rel/cand-0.4.100 for the self-check and a
+  BUILD-AB release-vs-own on hat15b/hat15) and qa-mac0100 (bin/mac0100.sh -> compat/rel-0.4.100-mac.log: Gatekeeper/open + MACCLI-DONE
+  = released macOS CLI vs released Linux CLI macdiff, compat/mac/rel-0.4.100.txt). Send the lead GO/NO-GO with evidence when both end.
+- v0.4.99 smoke: all 11 jobs of run 49391026814 ok, Restart PREV 0.4.98 -> WANT 0.4.99 on 3 OSes, shots, Gatekeeper ok, OKERR 0; NO-GO only on
+  speed (cli-fillet-segv, the P0 above). Lead told.
+- qa-tm0499 (bin/tm0499.sh -> speed/tm0499/run.log, table.txt, TM-DONE): live2's ev1214-timing-* seeds on the v0.4.99 release app, vibex9
+  (load ~40: a P0 flag needs a quiet recheck, a clear holds). tm-cmp.py flag = lead rule: P0 when ours * 2 > live (ours not twice as fast),
+  noted ">= 100 ms slower". Send the lead one <= 5-line table.
+- psui reruns: qa-v-psuiaa (bin/v-psuiaa.sh 212e4e69f8: psuifix3 seven + LP -25 + extrude tab, add appearance, folder delete -> uipv-psuiaa)
+  and qa-v-psuiab (bin/v-psuiab.sh 24fdc369d6: 7 ev1214 seeds -> uipv-psuiab); both wait for their sha in /root/green/SHA. Score, close rows,
+  tell psui.
+- live2 d5a5e45f: 86 seeds got remembered blocks, 25 sketch seeds show_constraints true: score moves expected (l24/c216/aud2.json).
 - qa-v-l2ee: rescore of live2 (ee) re-recorded 11-03 seeds; the 5 oblique-Dimension seeds count only from live2 15fab1b9 live_defects marks
   (DECISIONS 1461f45de5). PENDING: psui (b40595fdaf), live2 (58be68fc8e); psui 73e7693a27 partly fixed (rows have sub-lines 7e04dfd125).
 - v0.4.99 HELD (lead 18:2x): cut from 81a50ec9 (release/v0.4.99 98f04f21a0); my 16:12 GO used only the 6 listed docs, the full compat
