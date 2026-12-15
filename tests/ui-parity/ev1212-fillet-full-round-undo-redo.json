@@ -1,6 +1,6 @@
 {
  "name": "ev1212-fillet-full-round-undo-redo",
- "about": "Setup (account-sticky Fillet values reset; live remembers a size per mode): Fillet, Edge tab, Measurement Radius, Control Distance (circular), the top front edge (20,0,10), Radius 5; Control Conic, Radius 5; Control Distance; Measurement Width, Width 5; Measurement Radius; \u2713, undo. Then: Fillet, Full round tab, First side face the front face (20,0,5), Second side face the back face (20,30,5), Faces to round the top (20,15,10), \u2713; undo, redo. Live (retake 12-12, setup now resets the Radius, Conic and Width sizes): the Full round tab shows only Tangent propagation until the faces are picked; with First side face, Second side face and Faces to round (1 each) the dialog stays in error and \u2713 commits Fillet 1 as an error row. Undo removes it, redo brings the error row back (pixel-identical). (The recording account remembered Radius 3 mm for Distance: live's step 10.)",
+ "about": "Setup (account-sticky Fillet values reset; live remembers a size per mode): Fillet, Edge tab, Measurement Radius, Control Distance (circular), the top front edge (20,0,10), Radius 5; Control Conic, Radius 5; Control Distance; Measurement Width, Width 5; Measurement Radius; \u2713, undo. Then: Fillet, Full round tab, First side face the front face (20,0,5), Second side face the back face (20,30,5), Faces to round the top (20,15,10), \u2713; undo, redo. Live (retake 12-12, setup now resets the Radius, Conic and Width sizes): the Full round tab shows only Tangent propagation until the faces are picked; with First side face, Second side face and Faces to round (1 each) the dialog stays in error and \u2713 commits Fillet 1 as an error row. Undo removes it, redo brings the error row back (pixel-identical). (The recording account remembered Radius 3 mm for Distance: live's step 10.) (live2 12-15: the face [20, 30, 5] is picked in the Back view (shift+2), where it is visible, then back to Isometric (shift+7).) Live (3 of 3 takes, 12-15): Second side face now the back face (JHS; the old recording's default-view pick hit the top face JHK, the same as Faces to round). With front, back and top, Full round still stays in error and \u2713 commits an error row; undo/redo as before.",
  "area": "psui",
  "start": "block",
  "remembered": {
@@ -386,6 +386,15 @@
    "ms": 300
   },
   {
+   "do": "key",
+   "key": "shift+2"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
    "do": "click",
    "on": {
     "face": [
@@ -403,6 +412,15 @@
    "do": "wait",
    "until": "ms",
    "ms": 800
+  },
+  {
+   "do": "key",
+   "key": "shift+7"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
   },
   {
    "do": "click",
