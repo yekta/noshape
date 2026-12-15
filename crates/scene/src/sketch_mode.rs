@@ -5813,7 +5813,7 @@ impl SketchEditor {
         }
         match sel.as_slice() {
             [e] => {
-                if let Some(p) = sk.point(*e) {
+                if let Some(p) = sk.point(*e).or_else(|| sk.spline_arm_tip(*e)) {
                     let w = self.frame.to_world(p);
                     return one("Point", format!("X {}  Y {}  Z {}", len(w.x), len(w.y), len(w.z)));
                 }
@@ -21596,6 +21596,25 @@ mod tests {
         let grab = a + (b - a) * 0.85;
         drag(&mut ed, &mut d, grab, grab + v(0.005, 0.0));
         assert!((d.sketch.point(start).unwrap() - a).length() < 1e-9, "the spline's end stays");
+    }
+
+    /// Live2 jj4 (endHandle and startHandle picked, Construction lit): a spline's handle reads as a point at its tip,
+    /// not as its arm's length.
+    #[test]
+    fn a_spline_handle_arm_reads_as_its_tip_point() {
+        let (mut ed, mut d) = editor(Tool::Select);
+        let s = d.sketch.add_fit_spline_with_handles(&[v(0.0, 0.0), v(0.03, 0.02), v(0.06, 0.0)]).unwrap();
+        for arm in d.sketch.handle_arms(s).into_iter().flatten() {
+            let tip = ed.frame.to_world(d.sketch.point(d.sketch.endpoints(arm).unwrap().1).unwrap());
+            ed.selection = vec![arm];
+            let r = ed.selection_readout(&d, &UnitPrefs::default());
+            assert_eq!(r.len(), 1);
+            assert_eq!(r[0].0, "Point");
+            let nums: Vec<f64> = r[0].1.split_whitespace().filter_map(|t| t.parse().ok()).collect();
+            assert_eq!(nums.len(), 3, "{}", r[0].1);
+            assert!((nums[0] - tip.x * 1000.0).abs() < 1e-3 && (nums[1] - tip.y * 1000.0).abs() < 1e-3, "{} vs the tip {tip}", r[0].1);
+            assert!(ed.construction_shown(&d), "Construction lit");
+        }
     }
 
     /// Live 2187: a spline's start arm takes Vertical, Parallel, Perpendicular, Tangent, Coincident (a point; a line:

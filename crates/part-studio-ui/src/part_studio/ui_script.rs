@@ -647,7 +647,7 @@ impl PartStudioView {
         let (label, text) = all.into_iter().next()?;
         let readout = match (label.as_str(), ed.readout_entities().as_slice()) {
             ("Point", [e]) => {
-                let w = ed.frame.to_world(data.sketch.point(*e)?);
+                let w = ed.frame.to_world(data.sketch.point(*e).or_else(|| data.sketch.spline_arm_tip(*e))?);
                 let axis = |name: &str, x: f64| {
                     let (value, units) = split(self.measure_fmt(noshape_units::Quantity::new(x, noshape_units::Dim::LENGTH), cx));
                     json!({ "name": name, "value": value, "units": units })

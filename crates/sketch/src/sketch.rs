@@ -352,6 +352,15 @@ impl Sketch {
         self.entity(arm).and_then(|e| e.handle_of).is_some_and(|c| matches!(self.entity(c).map(|e| &e.geometry), Some(Geometry::FitSpline { .. })))
     }
 
+    /// A fit spline's handle arm's tip: live's handle is one entity that reads as a point there (live2 jj4: endHandle
+    /// picked, "Point" at its tip).
+    pub fn spline_arm_tip(&self, arm: EntityId) -> Option<DVec2> {
+        if !self.is_spline_arm(arm) {
+            return None;
+        }
+        self.point(self.endpoints(arm)?.1)
+    }
+
     /// Gives a curve its missing handle lines ([`Self::handle_arms`]: construction lines from a fit spline's end
     /// points to its handle tips, a Bezier's from pole to pole; one saved before they existed gets them too).
     pub fn add_handle_arms(&mut self, curve: EntityId) {
