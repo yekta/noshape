@@ -7659,23 +7659,42 @@ bool fuse_tree(const std::vector<TopoDS_Shape>& all, const BoolOpts& opts, TopoD
 {
   std::vector<TopoDS_Shape>       level = all;
   std::vector<std::vector<Stage>> stages;
+  const std::atomic<bool>*        flag = t_cancel;
   while (level.size() > 1)
   {
-    std::vector<TopoDS_Shape> next;
-    std::vector<Stage>        st;
-    for (size_t i = 0; i + 1 < level.size(); i += 2)
-    {
-      const std::vector<TopoDS_Shape> pair{level[i], level[i + 1]};
-      BRepAlgoAPI_Fuse                f;
-      f.SetArguments(to_list(std::vector<TopoDS_Shape>{level[i]}));
-      f.SetTools(to_list(std::vector<TopoDS_Shape>{level[i + 1]}));
-      apply_opts(f, opts);
-      build_cancellable(f);
-      if (cancelled(t_cancel) || f.HasErrors() || !f.IsDone())
-        return false;
-      st.push_back(stage_of(pair, new BRepTools_History(to_list(pair), f)));
-      next.push_back(f.Shape());
-    }
+    // (A level's pairs at once, each fuse on one thread, as the slab glue's (a third off cli-fillet2-segv's Shell 2
+    // redo of 33 slabs, SPEED-FILLET2-SEGV-SLAB-PAIRS); a level of one pair in parallel within.)
+    const size_t              np = level.size() / 2;
+    std::vector<TopoDS_Shape> next(np);
+    std::vector<Stage>        st(np);
+    std::vector<char>         ok(np, 0);
+    const auto                fuse_pair = [&](int j) {
+      const std::vector<TopoDS_Shape> pair{level[2 * (size_t)j], level[2 * (size_t)j + 1]};
+      try
+      {
+        BRepAlgoAPI_Fuse f;
+        f.SetArguments(to_list(std::vector<TopoDS_Shape>{pair[0]}));
+        f.SetTools(to_list(std::vector<TopoDS_Shape>{pair[1]}));
+        apply_opts(f, opts);
+        if (np > 1)
+          f.SetRunParallel(false);
+        build_with(f, flag);
+        if (cancelled(flag) || f.HasErrors() || !f.IsDone())
+          return;
+        st[(size_t)j]   = stage_of(pair, new BRepTools_History(to_list(pair), f));
+        next[(size_t)j] = f.Shape();
+        ok[(size_t)j]   = 1;
+      }
+      catch (const Standard_Failure&)
+      {
+      }
+    };
+    if (np > 1)
+      OSD_Parallel::For(0, (int)np, fuse_pair);
+    else
+      fuse_pair(0);
+    if (cancelled(flag) || std::find(ok.begin(), ok.end(), 0) != ok.end())
+      return false;
     if (level.size() % 2 == 1)
       next.push_back(level.back());
     stages.push_back(std::move(st));
