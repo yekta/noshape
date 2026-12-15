@@ -5058,6 +5058,9 @@ impl SketchEditor {
                     // start above the first line's start on the Origin; dimension-placement-distance-r1: the end below
                     // the first line's end, woken by the walk off it: one VERTICAL.)
                     && !sk.constraints().any(|c| matches!(c.kind, ConstraintKind::Vertical { a: x, b: Some(y) } if [x, y].iter().any(|z| *z == a || *z == b)))
+                    // (Not among model edges in the plane: live sk547-two-selected-esc-tool on a block's face and
+                    // ev1214-session-hover-on-selected on the Front plane through one give none.)
+                    && self.model_lines.get().is_none_or(|l| l.is_empty())
                 {
                     let _ = sk.add_constraint(ConstraintKind::Vertical { a: q, b: Some(b) });
                 }
@@ -13202,6 +13205,9 @@ mod tests {
         }).collect();
         let want = [v(24.2321, 13.766), v(35.2467, 10.0508)];
         assert!(ends.len() == 2 && want.iter().all(|w| ends.iter().any(|e| (*e - *w).length() < 0.05)), "the right part: {ends:?}");
+        // Live2 yy trim-spline-coincident-refs: the Coincident on the line is Trim's, its kept end's snap held twice.
+        let marked: Vec<_> = d.sketch.constraints().filter(|c| c.hints.trim_snap).map(|c| &c.kind).collect();
+        assert!(matches!(marked[..], [noshape_sketch::ConstraintKind::Coincident { b, .. }] if d.sketch.kind(*b) == Some(EntityKind::Line)), "{marked:?}");
     }
 
     /// Live2 f5e3c128 (ev1214-sketch-trim-circle-top-arc-cut-by-line, -line-inside-circle, -line-outside-circle,
@@ -14226,7 +14232,7 @@ mod tests {
     /// pixel x takes one point VERTICAL. None after the Line button, after a click in Select (live
     /// ev1212-sketch-line-selected-q-then-new-line: Escape, the line clicked, q), drawn the other way, 1 px off, only the
     /// start or only the end there, slanted, or with a stroke between; vertical lines (5,5)-(5,25), (15,5)-(15,25) get no
-    /// HORIZONTAL.
+    /// HORIZONTAL. Nor with model edges in the plane (live sk547-two-selected-esc-tool, ev1214-session-hover-on-selected).
     #[test]
     fn a_line_drawn_the_same_way_over_the_last_ones_points_takes_one_vertical() {
         let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
@@ -14252,8 +14258,9 @@ mod tests {
         type Seg = ((f64, f64), (f64, f64));
         let (first, level): (Seg, Seg) = (((10.1885, 5.0943), (30.0148, 5.0943)), ((10.1885, 15.0074), (30.0148, 15.0074)));
         let px = 1.0 / 3.6;
-        let cases: [(&str, Seg, Seg, Option<Seg>, usize); 12] = [
+        let cases: [(&str, Seg, Seg, Option<Seg>, usize); 13] = [
             ("once", first, level, None, 1),
+            ("model", first, level, None, 0),
             ("clicked", first, level, None, 0),
             ("twice", first, level, None, 1),
             ("dragged", first, level, None, 1),
@@ -14276,6 +14283,12 @@ mod tests {
             match mode {
                 "once" => _ = ed.cancel(),
                 "twice" => {
+                    ed.cancel();
+                    ed.cancel();
+                }
+                "model" => {
+                    let edge = noshape_model::reference::Reference::SketchEntity { sketch: FeatureId(9), entity: 3 };
+                    assert!(ed.model_lines.set(vec![(edge, mm(-40.0, -40.0), mm(-40.0, -10.0))]).is_ok());
                     ed.cancel();
                     ed.cancel();
                 }

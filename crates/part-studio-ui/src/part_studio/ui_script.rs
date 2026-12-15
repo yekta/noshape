@@ -902,6 +902,8 @@ impl PartStudioView {
                 constraints.push("BEZIER_DEGREE".into());
             }
         }
+        // A Trim of a fit spline at one end keeps its other end's snap twice (live2 yy trim-spline-coincident-refs).
+        constraints.extend(sk.constraints().filter(|c| c.hints.trim_snap).map(|_| "COINCIDENT".to_string()));
         let mut dimensions: Vec<(String, f64, Option<String>)> = Vec::new();
         let units = self.doc.read(cx).session.doc.settings.units;
         // A driven (reference) dimension: its kind without a value (live sketch-dim-menu-driven).

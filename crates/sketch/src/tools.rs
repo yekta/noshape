@@ -172,6 +172,17 @@ impl Sketch {
         p
     }
 
+    /// Marks the Coincident [`Self::point_at_cut`] gave a fit spline's new end `p` as [`crate::constraints::Hints::trim_snap`].
+    fn mark_trim_snap(&mut self, id: EntityId, p: EntityId, cut: &Cut, res: &EditResult) {
+        if cut.at_point.is_some() || !matches!(self.entity(id).map(|e| &e.geometry), Some(Geometry::FitSpline { handles: Some(_), .. })) {
+            return;
+        }
+        let made = res.constraints_added.iter().copied().find(|c| self.constraint(*c).is_some_and(|c| c.kind == ConstraintKind::Coincident { a: p, b: cut.other }));
+        if let Some(c) = made.and_then(|c| self.constraint_mut_silent(c)) {
+            c.hints.trim_snap = true;
+        }
+    }
+
     /// Removes constraints that no longer make sense after an entity was
     /// shortened/extended.
     fn drop_shape_constraints(&mut self, id: EntityId, res: &mut EditResult) {
@@ -436,10 +447,12 @@ impl Sketch {
             (None, Some(h)) => {
                 let p = self.point_at_cut(&h, &mut res);
                 self.apply_interval(id, h.t, b, p, e, &mut res)?;
+                self.mark_trim_snap(id, p, &h, &res);
             }
             (Some(l), None) => {
                 let p = self.point_at_cut(&l, &mut res);
                 self.apply_interval(id, a, l.t, s, p, &mut res)?;
+                self.mark_trim_snap(id, p, &l, &res);
             }
             (Some(l), Some(h)) => {
                 let pl = self.point_at_cut(&l, &mut res);

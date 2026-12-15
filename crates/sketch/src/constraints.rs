@@ -420,6 +420,10 @@ pub struct Hints {
     /// Angle: flip_a / flip_b give the sector it was placed in ([`Sketch::orient_angle_sector`]), drawn there.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub sector: bool,
+    /// Trim's Coincident at a fit spline's new end, its other end kept: live's model holds that end's snap twice, the
+    /// old one and the piece's own (live2 yy trim-spline-coincident-refs: 2 COINCIDENT become 4).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub trim_snap: bool,
 }
 
 impl Default for Hints {
@@ -436,6 +440,7 @@ impl Default for Hints {
             anchor: Vec::new(),
             lines_only: false,
             sector: false,
+            trim_snap: false,
         }
     }
 }
