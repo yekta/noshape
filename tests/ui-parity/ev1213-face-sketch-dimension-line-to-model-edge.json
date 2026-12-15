@@ -1,6 +1,6 @@
 {
  "name": "ev1213-face-sketch-dimension-line-to-model-edge",
- "about": "block: Sketch, the top face (sketch plane z 10, sketch x,y = world x,y; block corner (40,30) and edges y=0, x=40 are the face's rim); Line (10,15)-(30,15), Escape; Dimension (d): the line (20,15), the front model edge (28,0), place (34,8), type 12, Enter; Escape; \u2713. Live: Dimension, clicking the line (20,15) and then the front model edge at (28,0), placed at (34,8), with 12 typed, sets the line's LENGTH, not its distance to the edge: (9.93,15.3)-(29.91,15.3) becomes (13.92,15.3)-(25.92,15.3), shortened about its middle and still HORIZONTAL at y 15.3. The edge click did not make a distance dimension.",
+ "about": "block: Sketch, the top face (sketch plane z 10, sketch x,y = world x,y; block corner (40,30) and edges y=0, x=40 are the face's rim); Line (10,15)-(30,15), Escape; Dimension (d): the line (20,15), the front model edge (28,0), place (34,8), type 12, Enter; Escape; \u2713. Live (re-recorded 12-15, 5 of 5 takes; the 12-13 take that picked nothing at (28,0) didn't reproduce): the (28,0) click picks the front model edge (JHV) with the line, placing at (34,8) makes a LINEAR line-to-edge distance 15.30; 12 typed, Enter moves the line to y 12 ((12.08,12)-(27.75,12)), still HORIZONTAL.",
  "area": "psui",
  "start": "block",
  "steps": [

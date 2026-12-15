@@ -1,6 +1,6 @@
 {
  "name": "feat20-mirror-plane-picks",
- "about": "block: Mirror of Part 1; plane from the Right plane, then cleared and the left face (x = 0: touching copy), the right face (x 40..80), the top face (above), the Front plane, a straight edge (refused?), the vertical edge (refused?), each with the preview, Escape. Live: planes and planar faces are taken; an edge click puts the face under the pointer in the box.",
+ "about": "block: Mirror of Part 1; plane from the Right plane, then cleared and the left face (x = 0: touching copy, picked in the Left view, shift+3, then back to shift+7), the right face (x 40..80), the top face (above), the Front plane, a straight edge (refused?), the vertical edge (refused?), each with the preview, Escape. Live (re-recorded 12-15, 3 of 3 takes): planes and planar faces are taken (left face JHW, right face JHO, top face JHK; the old default-view pick of the left face hit the top face); an edge click puts the face under the pointer in the box (JHC for both edges); Mirror 1 stays OK.",
  "area": "part-studio",
  "source": "live batch 20 (lead 11-29: the next feature dialogs makers use)",
  "start": "block",
@@ -82,6 +82,15 @@
    }
   },
   {
+   "do": "key",
+   "key": "shift+3"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
    "do": "click",
    "on": {
     "face": [
@@ -99,6 +108,15 @@
    "do": "wait",
    "until": "ms",
    "ms": 800
+  },
+  {
+   "do": "key",
+   "key": "shift+7"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
   },
   {
    "do": "shot",
