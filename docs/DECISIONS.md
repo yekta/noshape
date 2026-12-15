@@ -386,3 +386,6 @@ cut-verdict held speed only on the private docs, so cli-fillet-segv's Fillet 4 a
 
 ## 2026-12-15 05:1x UTC: Create variable popup committed by a feature-row double-click keeps the expression
 In live (seed ww-variables-depth-expr-under-popup-ok), when a row double-click commits both the popup and the Extrude, Depth is stored as its value (22.7 mm) and the typed expression is lost. That loses the user's input, a live defect: ours keeps the expression. The rest of the sequence matches live (✓ inert while the popup is open; the variable row lands above the feature).
+
+## 2026-12-15 05:5x UTC: release speed check also against the 0.4.89 baseline (amends 511a4fd09f)
+Comparing only with the last release lets a shipped slowdown become the new normal. The verdict also lists every compat document 20% or more and 0.1 s or more slower than v0.4.89, confirmed by an alternating median of 5. Each needs an open P0 in TICKETS with an owner and a bisected commit. These don't block a cut on their own; a new slowdown against the last release does.
