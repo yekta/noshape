@@ -15601,6 +15601,8 @@ fn a_click_on_a_patterned_circle_takes_the_pattern_and_delete_drops_only_it(cx: 
     let mut selected = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().selection.clone());
     selected.sort();
     assert_eq!(selected, all, "the rim click takes all 3 circles");
+    let row = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)["features"]["rows"][0]["related"].clone()).unwrap();
+    assert_eq!(row, serde_json::json!(false), "the sketch's row unlit, as live s35");
     keys(cx, window, &["delete"]);
     draw(cx, window);
     let linked = cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.constraints().any(|c| matches!(c.kind, noshape_sketch::ConstraintKind::CircularPatternLink { .. })));
