@@ -4,6 +4,12 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## psui 12-15 05:39: a drawing centerline attached to geometry has no end grips (lead a5a2b4cc5e: P2, drawing area); no owner
+- [ ] P2 **DRW-CENTERLINE-END-GRIPS (unowned)** (drawing, live2 relay live2-c153-0750 12-15): in live a centerline whose
+  ends are attached to view geometry shows grips at its ends. Ours shows none: `centerline_grip_at` skips attached ends
+  and `attach_points` has no Centerline arm. Its middle moving nothing when attached already matches, as does a free
+  centerline's middle drag (help A51).
+
 ## core 12-14 18:46: plate Fill edges read LINE / CIRCLE in ours, OTHER in live (lead 12-14: P2); owner core
 - [ ] P2 **FILL-PLATE-EDGE-KINDS (core)**: c2-surfaces-lofts-projected "Fill 5" (five lines and a spline, G0, Add):
   live's 6 edges are all OTHER, ours 5 line + 1 other. Live's plate (any boundary but four edges, not planar or analytic:
