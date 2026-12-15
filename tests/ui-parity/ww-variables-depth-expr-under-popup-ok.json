@@ -1086,5 +1086,24 @@
    "do": "shot",
    "name": "done"
   }
+ ],
+ "live_defects": [
+  {
+   "steps": [
+    [
+     181,
+     208
+    ]
+   ],
+   "keys": [
+    "dialog",
+    "focus"
+   ],
+   "why": "Live stores Extrude 1's Depth as its value (22.7 mm), not the typed #w/4 + 0.5 in, once the open Create variable popup and the Extrude commit together on the next click outside (live2 (ww), 3 of 3 takes): reopened, its Depth reads 22.7 mm where ours shows the expression. Ruling a5a2b4cc5e: keep the expression."
+  },
+  {
+   "from_step": 209,
+   "why": "After #w = 60 mm live's Depth stays 22.7 mm (stored constant, live2 (ww)); ours follows #w (27.7 mm). Ruling a5a2b4cc5e: keep the expression."
+  }
  ]
 }
