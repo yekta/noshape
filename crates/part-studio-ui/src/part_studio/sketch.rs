@@ -1149,6 +1149,9 @@ impl PartStudioView {
         if ed.tool == Tool::Trim {
             return self.trim_pick_at(p, cx);
         }
+        if let Some(arm) = self.handle_tip_pick(p, cx) {
+            return Some(arm);
+        }
         let r = ed.world_per_px * 10.0;
         let data = self.sketch_data(cx)?;
         let screen = ed.screen_metric();
@@ -1175,6 +1178,17 @@ impl PartStudioView {
             }
         }
         self.in_sketch_reach(e, p, cx).then_some(e)
+    }
+
+    /// The fit spline handle arm whose tip's pick square holds `p`, with no tool: live has no tip entity, a click at the
+    /// tip or 10 px off it takes the arm over the curve, 11 px the spline (live2 jj3/jj4, ev1214-session-sketch-2 s96).
+    fn handle_tip_pick(&self, p: DVec2, cx: &App) -> Option<noshape_sketch::EntityId> {
+        let ed = self.sketch.as_ref().filter(|ed| ed.tool == Tool::Select)?;
+        ed.screen_metric()?;
+        let sk = &self.sketch_data(cx)?.sketch;
+        let centre = ed.pick_pixel_centre(p, Some(self.viewport.read(cx).pointer_position()));
+        let tips = sk.entities().filter(|e| sk.is_spline_arm(e.id)).filter_map(|e| Some((e.id, sk.point(sk.endpoints(e.id)?.1)?)));
+        tips.filter(|(_, tip)| ed.in_handle_tip_square(*tip, centre)).min_by(|a, b| (a.1 - p).length().total_cmp(&(b.1 - p).length())).map(|x| x.0)
     }
 
     /// The GPU's hover pick in sketch mode, held to live's reach: the open sketch's entity it found beyond it gives way
@@ -1255,6 +1269,9 @@ impl PartStudioView {
         // end in iso, the end piece lit and trimmed); a point only when it stands alone.
         if ed.tool == Tool::Trim {
             return self.trim_pick_at(p, cx).and_then(pick_of).or_else(|| id.filter(|i| own(*i).is_none()));
+        }
+        if let Some(arm) = self.handle_tip_pick(p, cx) {
+            return pick_of(arm);
         }
         // Mirror before its line: a line in reach, else what lies behind the sketch's other entities, its regions and the
         // Origin (live mirror-no-line s11: on the selected circle's rim the Front plane behind it lit, not the circle's

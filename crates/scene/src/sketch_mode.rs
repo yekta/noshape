@@ -469,7 +469,13 @@ const POINT_SQUARE_PX: f64 = 8.0;
 /// The same with another drawing tool: between live 587 / 590's 6.9 px that lit and 7.6 that didn't (a pixel's centre
 /// off a line's end, Line, Circle and Corner rectangle alike).
 const DRAW_POINT_SQUARE_PX: f64 = 7.2;
+/// Half the side of a fit spline handle tip's pick square, which takes its arm (live2 jj3/jj4: 10 px off the tip the
+/// arm, 11 the spline).
+const HANDLE_TIP_SQUARE_PX: f64 = 10.5;
 /// How long the pointer rests on a model edge before it wakes (live sketch-gaps 1c: 60 ms did, 30 didn't).
+/// A circle's rim reaches a circle's or arc's full circle farther than a line: live2 ss2 (0.275 mm/px), on an arc's
+/// missing span 0 to 10 px off tangent (12/12), 13 and 20 px not (4/4).
+const RIM_TANGENT_CIRCLE_PX: f64 = 11.5;
 const EDGE_WAKE_REST: std::time::Duration = std::time::Duration::from_millis(60);
 /// Stands for the woken model edge in an inference's constraints until the click uses the edge
 /// ([`SketchEditor::link_woken_edge`]).
@@ -638,6 +644,16 @@ fn keep_used_ends(data: &mut SketchData, id: EntityId, before: Option<[(EntityId
         }
         let shared = data.sketch.entities().any(|x| x.id != id && x.external && data.external_refs.contains_key(&x.id.0) && x.point_refs().contains(&p));
         if shared {
+            continue;
+        }
+        // An end another used curve's end lies on: that end stays on the trimmed curve instead (live us172-trim-top:
+        // no point is left at the corner, the side's end keeps a Coincident).
+        let used_end_there = data.sketch.entities().filter(|x| x.id != id && x.external && data.external_refs.contains_key(&x.id.0)).find_map(|x| {
+            let (a, b) = x.endpoints()?;
+            [a, b].into_iter().find(|q| data.sketch.point(*q).is_some_and(|pos| (pos - at).length() <= 1e-9))
+        });
+        if trimmed && let Some(q) = used_end_there {
+            let _ = data.sketch.add_constraint(ConstraintKind::Coincident { a: q, b: id });
             continue;
         }
         let kept = match data.sketch.entity(p) {
@@ -1020,6 +1036,8 @@ pub struct SketchEditor {
     /// Ellipses' quadrants (ellipse, which of [`quadrants`]) a snap landed on or the pointer passed while drawing, the
     /// newest first ([`WOKEN_QUADS`]; live pg164-ell-trim: the click aligned with one makes a point there, QUADRANT).
     pub woken_quads: Vec<(EntityId, usize)>,
+    /// Where the pointer was at the tool change: a quadrant snapped there doesn't wake until the pointer leaves it.
+    held_quad_at: Option<DVec2>,
     /// A Line start's woken midpoints and quadrants, linked when the line is made.
     start_mid_links: Vec<MidLink>,
     /// The first entity id made since the sketch was opened ([`InferenceContext::opened_below`]); None in a headless
@@ -1964,6 +1982,7 @@ impl SketchEditor {
             woken_curves: Vec::new(),
             woken_mids: Vec::new(),
             woken_quads: Vec::new(),
+            held_quad_at: None,
             start_mid_links: Vec::new(),
             opened_below: None,
             snapped_point: None,
@@ -2093,6 +2112,9 @@ impl SketchEditor {
         self.woken.retain(|e| curves.contains(e));
         self.woken_mids.clear();
         self.woken_quads.clear();
+        // (Nor the quadrant the last click left under the pointer: live cc192-tangent-ellipse-circle s26, a circle's
+        // centre straight above the ellipse's just-placed top quadrant takes no VERTICAL with it.)
+        self.held_quad_at = self.cursor;
         self.snapped_point = self.hover;
         self.edge_acquiring = None;
         self.woken_edge = None;
@@ -2569,7 +2591,9 @@ impl SketchEditor {
         let mut out = Vec::new();
         for e in sk.entities().filter(|e| !e.external || e.kind() == EntityKind::Line) {
             // (The radius each tangent takes and where it touches.)
-            let touches: Vec<(f64, DVec2)> = match sk.curve(e.id) {
+            let curve = sk.curve(e.id);
+            let reach = if matches!(curve, Some(Curve2::Line { .. })) { INFERENCE_PX } else { RIM_TANGENT_CIRCLE_PX };
+            let touches: Vec<(f64, DVec2)> = match curve {
                 Some(Curve2::Line { a, b }) => (b - a).try_normalize().map(|d| ((c - a).perp_dot(d).abs(), a + d * (c - a).dot(d))).into_iter().collect(),
                 Some(Curve2::Circle { center, radius } | Curve2::Arc { center, radius, .. }) => match (center - c).try_normalize() {
                     Some(w) => {
@@ -2583,7 +2607,7 @@ impl SketchEditor {
             for (t, touch) in touches.into_iter().filter(|(t, _)| *t > 1e-12) {
                 let q = c + u * t;
                 let off = seen(touch - p);
-                if off <= self.world_per_px * INFERENCE_PX {
+                if off <= self.world_per_px * reach {
                     out.push(Inference { kind: InferenceKind::Tangent, position: q, entity: Some(e.id), reference: Some(c), constraints: vec![AutoConstraint::TangentTo(e.id)], distance: off, priority: 1 });
                 }
             }
@@ -3017,7 +3041,7 @@ impl SketchEditor {
                 // line's start VERTICAL with a point there.)
                 let passed: Vec<(EntityId, usize)> = data.sketch.entities()
                     .filter_map(|e| Some((e.id, quadrants(&data.sketch.curve(e.id)?)?)))
-                    .flat_map(|(e, qs)| (0..4).filter(move |i| m.len(qs[*i].0 - m.closest_on_segment(a, p, qs[*i].0)) <= r && m.len(qs[*i].0 - p) > r).map(move |i| (e, i)))
+                    .flat_map(|(e, qs)| (0..4).filter(move |i| m.len(qs[*i].0 - m.closest_on_segment(a, p, qs[*i].0)) <= r && m.len(qs[*i].0 - p) > r && m.len(qs[*i].0 - a) > r).map(move |i| (e, i)))
                     .collect();
                 for q in passed {
                     self.wake_quad(q);
@@ -3039,7 +3063,9 @@ impl SketchEditor {
                 self.woken_mids.insert(0, l);
                 self.woken_mids.truncate(WOKEN_MIDS.len());
             }
-            if let Some(i) = self.inference.as_ref().filter(|i| i.kind == InferenceKind::Quadrant)
+            let quad = self.inference.as_ref().filter(|i| i.kind == InferenceKind::Quadrant);
+            self.held_quad_at = self.held_quad_at.filter(|h| quad.is_some_and(|i| self.screen_len(i.position - *h) <= INFERENCE_PX));
+            if let Some(i) = quad.filter(|_| self.held_quad_at.is_none())
                 && let Some(e) = i.entity
                 && let Some(qs) = data.sketch.curve(e).and_then(|c| quadrants(&c))
                 && let Some(k) = qs.iter().position(|q| q.0.distance(i.position) <= self.world_per_px * 1e-3)
@@ -4345,8 +4371,21 @@ impl SketchEditor {
     /// SKETCH-FILLET-STUCK-RADIUS": R5 then R89.344, no Equal); one at the session's radius is Equal to the session's
     /// fillet instead, whose box opens (live sk28-fillet-four-corners: four R5 corners, one dimension, Equal 3).
     fn after_fillet(&mut self, data: &mut SketchData, r: &noshape_sketch::EditResult) {
-        let Some(arc) = r.created.iter().copied().find(|e| data.sketch.kind(*e) == Some(EntityKind::Arc)) else { return };
-        let rad_dim = r.constraints_added.iter().copied().find(|c| data.sketch.constraint(*c).is_some_and(|c| matches!(c.kind, ConstraintKind::Radius { .. })));
+        let arcs: Vec<EntityId> = r.created.iter().copied().filter(|e| data.sketch.kind(*e) == Some(EntityKind::Arc)).collect();
+        let Some(&arc) = arcs.first() else { return };
+        let radius_of = |sk: &Sketch, e: EntityId| {
+            r.constraints_added.iter().copied().find(|c| sk.constraint(*c).is_some_and(|c| matches!(c.kind, ConstraintKind::Radius { curve, .. } if curve == e)))
+        };
+        // Corners committed together: one dimension, the others Equal to the first (live sc194-fillet-two-corners).
+        for &other in &arcs[1..] {
+            if let Some(own) = radius_of(&data.sketch, other)
+                && data.sketch.remove_constraint(own).is_ok()
+            {
+                data.dimension_labels.remove(&own.0);
+                let _ = data.sketch.add_constraint(ConstraintKind::Equal { a: arc, b: other });
+            }
+        }
+        let rad_dim = radius_of(&data.sketch, arc);
         let radius = |e: EntityId| match data.sketch.curve(e) {
             Some(Curve2::Arc { radius, .. }) => Some(radius),
             _ => None,
@@ -4563,6 +4602,11 @@ impl SketchEditor {
     /// `q` (tarc581): within 8 px of it on both screen axes.
     pub fn in_pixel_square(&self, q: DVec2, centre: DVec2) -> bool {
         (centre - self.plane_to_screen(q)).abs().max_element() <= self.point_square_px()
+    }
+
+    /// [`Self::in_pixel_square`] for a fit spline handle's tip.
+    pub fn in_handle_tip_square(&self, q: DVec2, centre: DVec2) -> bool {
+        (centre - self.plane_to_screen(q)).abs().max_element() <= HANDLE_TIP_SQUARE_PX
     }
 
     /// Half the side of a point's pick square: 8 px with no drawing tool and at Tangent arc's start (tarc581), a
@@ -7935,10 +7979,11 @@ impl SketchEditor {
         // This click places the dimension and opens its value box.
         let ids: Vec<EntityId> = self.picks.iter().map(|x| x.0).collect();
         let picks = std::mem::take(&mut self.picks);
-        // Live us189-dim-used, us201-construction-dim: a lone used curve, solid or construction, takes no dimension.
+        // Live2 aa3-aa5, us201-construction-dim: a lone used curve takes a dimension unless it is construction.
         if let [e] = ids[..]
             && !is_point(&data.sketch, e)
             && data.external_refs.contains_key(&e.0)
+            && data.sketch.entity(e).is_some_and(|x| x.construction)
         {
             return EditOutcome::redraw();
         }
@@ -14055,6 +14100,38 @@ mod tests {
 
     /// Live 2025 (b): an ellipse's boxes after its 3rd click, the major active; Enter dimensions the active box at
     /// its value and moves to the other; once a box is a dimension, Enter on the other, untouched one does nothing.
+    /// Live cc192-tangent-ellipse-circle s26: the ellipse's top quadrant placed by its last click, then Escape twice and
+    /// the circle tool, a walk straight up from there gives the centre no VERTICAL with it; a pass through it later does.
+    #[test]
+    fn a_quadrant_left_under_the_pointer_doesnt_wake() {
+        let (mut ed, mut d) = editor(Tool::Ellipse);
+        for p in [v(0.02, 0.015), v(0.035, 0.015), v(0.02, 0.022)] {
+            click(&mut ed, &mut d, p);
+        }
+        ed.dim_edit = None;
+        ed.otf = None;
+        for _ in 0..2 {
+            ed.cancel();
+        }
+        ed.set_tool(Tool::Circle);
+        let top = v(0.02, 0.022);
+        ed.pointer_move(&mut d, top, false, false);
+        let vertical = |ed: &SketchEditor| ed.inference.as_ref().is_some_and(|i| i.kind == InferenceKind::AlignVertical && i.reference.is_some_and(|r| (r.x - 0.02).abs() < 1e-9));
+        for k in 1..=10 {
+            ed.pointer_move(&mut d, top + v(0.0, 0.0018 * k as f64), false, false);
+        }
+        assert!(!vertical(&ed), "{:?}", ed.inference);
+        // Away and back through it: woken.
+        ed.pointer_move(&mut d, v(0.05, 0.022), false, false);
+        for k in 0..=12 {
+            ed.pointer_move(&mut d, v(0.026 - 0.001 * k as f64, 0.022), false, false);
+        }
+        for k in 1..=10 {
+            ed.pointer_move(&mut d, v(0.014, 0.022) + v(0.0006 * k as f64, 0.0018 * k as f64), false, false);
+        }
+        assert!(vertical(&ed), "{:?}", ed.inference);
+    }
+
     #[test]
     fn ellipse_boxes_major_first_and_one_enter_after_a_typed_box() {
         let ellipse_dims = |d: &SketchData| d.sketch.constraints().filter_map(|c| match c.kind { ConstraintKind::EllipseRadius { major, .. } => Some(major), _ => None }).collect::<Vec<_>>();
@@ -18641,6 +18718,23 @@ mod tests {
         assert_eq!((count(&d, EntityKind::Arc), radius_dims(&d).len(), equals(&d)), (3, 2, 1));
     }
 
+    /// Live sc194-fillet-two-corners: two corners picked and confirmed together take one radius dimension, the second
+    /// arc Equal to the first, whose box opens.
+    #[test]
+    fn two_corners_filleted_together_share_one_dimension() {
+        let (mut ed, mut d) = editor(Tool::Fillet);
+        let r = d.sketch.corner_rectangle(v(0.0, 0.0), v(0.03, 0.02));
+        for i in [2, 3] {
+            let at = d.sketch.point(r.points[i]).unwrap();
+            click(&mut ed, &mut d, at);
+        }
+        assert!(ed.commit_corner(&mut d).changed);
+        let radius_dims: Vec<_> = d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Radius { .. })).map(|c| c.id).collect();
+        let equals = d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Equal { .. })).count();
+        assert_eq!((count(&d, EntityKind::Arc), radius_dims.len(), equals), (2, 1, 1));
+        assert_eq!(ed.dim_edit.as_ref().map(|e| e.constraint), radius_dims.first().copied());
+    }
+
     /// Live sk28-vbox (Top in the default view, corners (0,0), (40,0), (0,30) at px (1083,519), (1208,555), (1137,472)):
     /// the third corner's Equal box has its field at (1179,503), clear of the fourth corner.
     #[test]
@@ -21742,10 +21836,10 @@ mod tests {
         assert_eq!(text.as_deref(), Some("30 mm"), "{picks:?}");
     }
 
-    /// Live us189-dim-used, us201-construction-dim: a used line, solid or construction, picked alone and placed adds no
-    /// dimension and opens no value box.
+    /// Live2 aa3-aa5 (us189-dim-used re-run 12-15): a used line picked alone and placed opens the value box; made
+    /// construction first (us201-construction-dim) it adds no dimension and opens no value box.
     #[test]
-    fn a_lone_used_line_takes_no_dimension() {
+    fn a_lone_used_line_takes_a_dimension_unless_construction() {
         for construction in [false, true] {
             let (mut ed, mut d) = editor(Tool::Dimension);
             let l = d.sketch.add_line(v(0.01, 0.01), v(0.03, 0.01));
@@ -21756,9 +21850,45 @@ mod tests {
             assert_eq!(ed.picks.len(), 1, "construction {construction}: the line is picked");
             ed.pointer_move(&mut d, v(0.02, 0.015), false, false);
             click(&mut ed, &mut d, v(0.02, 0.015));
-            assert!(ed.dim_edit.is_none(), "construction {construction}: no value box");
-            assert_eq!(d.sketch.constraints().count(), 0, "construction {construction}: no dimension");
             assert!(ed.picks.is_empty() && ed.toast.is_none());
+            if !construction {
+                assert!(ed.dim_edit.is_some(), "solid: the value box opens");
+                continue;
+            }
+            assert!(ed.dim_edit.is_none(), "construction: no value box");
+            assert_eq!(d.sketch.constraints().count(), 0, "construction: no dimension");
+        }
+    }
+
+    /// Live us172-trim-top: Trim of a used side past a line leaves no point at the corner it cut off; the next used
+    /// side's end, on that corner, stays on the trimmed side. A lone used line keeps a point there (live's `.orphan`).
+    #[test]
+    fn a_trimmed_used_side_leaves_no_point_at_a_shared_corner() {
+        for with_side in [true, false] {
+            let (mut ed, mut d) = editor(Tool::Trim);
+            let bottom = d.sketch.add_line(v(-0.01, -0.005), v(0.03, -0.005));
+            let mut used = vec![bottom];
+            if with_side {
+                let side = d.sketch.add_line(v(0.03, -0.005), v(0.03, 0.015));
+                let (_, corner) = d.sketch.endpoints(bottom).unwrap();
+                let (start, _) = d.sketch.endpoints(side).unwrap();
+                d.sketch.add_constraint(ConstraintKind::Coincident { a: corner, b: start }).unwrap();
+                used.push(side);
+            }
+            for &l in &used {
+                let _ = d.sketch.set_external(l, true);
+                d.external_refs.insert(l.0, noshape_model::reference::Reference::Plane(noshape_model::reference::DatumPlane::Top));
+            }
+            d.sketch.add_line(v(0.0, -0.015), v(0.0, 0.025));
+            click(&mut ed, &mut d, v(0.02, -0.005));
+            let lone_points = d.sketch.entities().filter(|e| e.kind() == EntityKind::Point && d.sketch.users_of_point(e.id).is_empty()).count();
+            assert_eq!(lone_points, usize::from(!with_side), "with the side {with_side}");
+            let (_, end) = d.sketch.endpoints(bottom).unwrap();
+            assert!(d.sketch.point(end).unwrap().x.abs() < 1e-9, "trimmed at the line");
+            if with_side {
+                let (start, _) = d.sketch.endpoints(used[1]).unwrap();
+                assert!(d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Coincident { a, b } if a == start && b == bottom)));
+            }
         }
     }
 
@@ -24075,6 +24205,11 @@ mod tests {
         assert!(tangent(&circle, mm(40.0, 0.0), mm(-9.7, 0.0)), "the far side, inside");
         let arc = |sk: &mut Sketch| sk.add_arc(mm(0.0, 0.0), mm(10.0, 0.0), mm(0.0, 10.0));
         assert!(tangent(&arc, mm(40.0, -20.0), mm(8.94, -4.47)), "the arc's missing span");
+        // Live2 ss2: across the missing span's rim, 10 px off tangent, 13 px not.
+        let u = (mm(8.94, -4.47) - mm(40.0, -20.0)).normalize();
+        let touch = mm(8.94, -4.47);
+        assert!(tangent(&arc, mm(40.0, -20.0), touch - u * 10.0 * px * 1e-3), "10 px off the arc's circle");
+        assert!(!tangent(&arc, mm(40.0, -20.0), touch - u * 13.0 * px * 1e-3), "13 px off");
     }
 
     /// Live sk553-extend-toward-circle-gap s34-s36: a circle's radius clicked 1 mm inside the face's right edge (x 40)

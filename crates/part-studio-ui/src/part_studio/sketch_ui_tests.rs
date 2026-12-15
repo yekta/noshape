@@ -15541,6 +15541,36 @@ fn a_spline_arm_clicked_reads_its_length_as_live(cx: &mut TestAppContext) {
     assert_eq!(readout, vec![("Length".to_string(), format!("{:.3} mm", arm.2 * 1e3))], "the arm's readout, as live's");
 }
 
+/// Live2 jj3/jj4 (ev1214-session-sketch-2 s96): live has no tip entity: a click at a spline's end handle tip, or up to
+/// 10 px left of it, takes the arm over the curve beside it; 13 px left, the spline.
+#[gpui::test]
+fn a_spline_handle_tip_takes_its_arm_within_10_px(cx: &mut TestAppContext) {
+    let mm = |x: f64, y: f64| DVec2::new(x, y) * 1e-3;
+    let (window, view) = sketch_with(cx, "spline-tip", Tool::Spline);
+    for q in [mm(0.0, -29.8771), mm(15.1451, -19.964), mm(30.0148, -29.8771), mm(45.1599, -19.964)] {
+        let p = on_screen(cx, &view, q);
+        click(cx, window, &view, (p.x, p.y));
+    }
+    keys(cx, window, &["escape", "escape"]);
+    draw(cx, window);
+    let (arm, spline, tip) = cx.update(|cx| {
+        let d = view.read(cx).sketch_data(cx).unwrap();
+        let end = mm(45.1599, -19.964);
+        let from_end = |a: noshape_sketch::EntityId| d.sketch.endpoints(a).and_then(|(s, _)| d.sketch.point(s)).map_or(f64::MAX, |s| (s - end).length());
+        let arm = d.sketch.entities().filter(|e| d.sketch.is_spline_arm(e.id)).map(|e| e.id).min_by(|a, b| from_end(*a).total_cmp(&from_end(*b))).expect("the end arm");
+        let spline = d.sketch.entities().find(|e| e.kind() == noshape_sketch::EntityKind::FitSpline).map(|e| e.id).expect("the spline");
+        (arm, spline, d.sketch.point(d.sketch.endpoints(arm).unwrap().1).unwrap())
+    });
+    let at = on_screen(cx, &view, tip);
+    for (dx, want) in [(0.0, arm), (-6.0, arm), (-10.0, arm), (-13.0, spline)] {
+        click(cx, window, &view, (at.x + dx, at.y));
+        let selected = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().selection.clone());
+        assert_eq!(selected, vec![want], "{dx} px left of the tip");
+        keys(cx, window, &["escape"]);
+        cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().selection.clear()));
+    }
+}
+
 /// qa FLOW-HOLE-ON-FACE-SKETCH-NO-SCOPE (live hole-1125): a Hole at a point sketched on the part's top face fills
 /// Merge scope with the part at the first pick, as one on the Top plane does.
 #[gpui::test]
