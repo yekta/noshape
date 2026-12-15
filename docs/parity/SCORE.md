@@ -318,6 +318,12 @@ Ours opens a document in a new window (Onshape: the same tab). Not timed yet: ta
 window), and the Mac (NOSHAPE_FRAME_LOG through the app's UI-script runner, no
 OS input permission needed; waits for a release with the frame log, v0.4.50 if it lands before the cut).
 
+### Per-edit timing vs live (qa 2026-12-15 05:41; live2 (gg) seeds ev1214-timing-*; v0.4.99's Linux app, vibex9 load ~40)
+
+Ours preview / accept against live's, per edit, on phone-stand (2 runs), flange, enclosure and bracket (1 run): 45 edits, ours
+faster on all 45. Faster, under 2x (not a P0: a speed P0 is ours slower than live by >=100 ms and >=2x): flange fil-1 preview
+592 vs 1092 ms, enclosure ext-1 accept 616 vs 820, enclosure ext-3 preview 424 vs 814, bracket leg-1 accept 504 vs 881.
+
 ## Own Boolean's share (bool, daily; `tools/bool-share.sh`)
 
 Of the recorded Booleans (each distinct call once), the share noshape's own Boolean takes instead of OCCT, by count and
