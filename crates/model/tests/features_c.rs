@@ -8043,3 +8043,29 @@ fn a_round_bigger_than_a_boss_rim_on_its_top_face_is_too_large() {
         }
     }
 }
+
+/// c2-impeller-loft's Fillet Stevenrohr zum Halter (Fillet 29) on its part as feature 28 leaves it (live, features 28
+/// -> 29): r 2 on the tube's two edges with face 30 (Fillet 3's B-spline) and with the plane x 5 at each side, meeting
+/// at V corners. The two concave rounds cross along live's crease JhJ: from the tube at (7, ±0.6343, -44.544) to face 30
+/// at (5.0258, ±1.1412, -42.6547), 0.026 mm past its edge on its surface carried on, 2.9963 mm long, through
+/// (5.752, ±0.519, -43.75).
+#[test]
+fn the_v_corner_rounds_of_impeller_fillet_29_cross_along_lives_crease() {
+    let shape = noshape_kernel::Shape::from_bin_bytes(include_bytes!("data/impeller-fillet29-input.bin")).unwrap();
+    let edge = |y: f64, len: f64| shape.edges().iter().position(|e| e.edge_info().is_ok_and(|i| near(i.length, mm(len), mm(1e-4)) && i.start.distance(DVec3::new(mm(5.000003), mm(y), mm(-44.122231))) < mm(1e-4))).expect("the edge");
+    for sy in [-1.0, 1.0] {
+        let pts = noshape_model::regen::features::blend_section::v_corner_crease(&shape, [edge(0.278921 * sy, 5.748026), edge(0.278921 * sy, 0.355654)], mm(2.0)).unwrap().expect("the crease");
+        let live = |x: f64, y: f64, z: f64| DVec3::new(mm(x), mm(y * sy), mm(z));
+        let (first, last) = (pts[0], pts[pts.len() - 1]);
+        assert!(first.distance(live(7.0, 0.6343, -44.544)) < mm(1e-3), "starts at {:.4?} mm (live (7, {}0.6343, -44.544))", first * 1e3, sy);
+        assert!(last.distance(live(5.0258, 1.1412, -42.6547)) < mm(1e-3), "ends at {:.4?} mm (live (5.0258, {}1.1412, -42.6547))", last * 1e3, sy);
+        let length: f64 = pts.windows(2).map(|w| w[0].distance(w[1])).sum();
+        assert!(near(length, mm(2.9963), mm(3e-3)), "{} mm long (live 2.9963)", length / mm(1.0));
+        let mid = live(5.752, 0.519, -43.75);
+        let off = pts.windows(2).map(|w| {
+            let d = w[1] - w[0];
+            (mid - (w[0] + d * ((mid - w[0]).dot(d) / d.length_squared()).clamp(0.0, 1.0))).length()
+        }).fold(f64::INFINITY, f64::min);
+        assert!(off < mm(5e-3), "passes {} mm from live's (5.752, {}0.519, -43.75)", off / mm(1.0), sy);
+    }
+}

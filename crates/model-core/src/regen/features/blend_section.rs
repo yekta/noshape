@@ -2688,7 +2688,9 @@ enum Support {
     /// A B-spline face by its own surface: each foot by Newton's method from the last one (the ball's centres move
     /// little from section to section; a bridge projection each took ~0.4 ms on c2-hunting-knife's lofted handle, 3772
     /// of them in Fillet 8), the first one the face's projection. `s`: the inward side of the surface's du x dv.
-    Nurbs { face: Shape, n: std::sync::Arc<k::NurbsSurface>, s: f64, last: std::sync::Arc<std::sync::Mutex<Option<glam::DVec2>>> },
+    /// `natural`: past the surface's edge its end spans carried on (live's crease of impeller F29 ends on face 30 there),
+    /// else each foot stops at the edge.
+    Nurbs { face: Shape, n: std::sync::Arc<k::NurbsSurface>, s: f64, natural: bool, last: std::sync::Arc<std::sync::Mutex<Option<glam::DVec2>>> },
     /// A face swept along `d`, the same all along it: each foot that of the point moved along `d` to `at` (a point on the
     /// face), moved back; so past where the face is cut off too (c2-impeller-loft's rib side, cut by the channel's offset
     /// face where Fillet 3's lips end).
@@ -2715,7 +2717,7 @@ impl Support {
                     let pr = face.project_point(p)?;
                     let [_, su, sv] = n.d1(pr.u, pr.v);
                     let s = if su.cross(sv).dot(inward) < 0.0 { -1.0 } else { 1.0 };
-                    Support::Nurbs { face: face.clone(), n: std::sync::Arc::new(n), s, last: std::sync::Arc::new(std::sync::Mutex::new(Some(glam::DVec2::new(pr.u, pr.v)))) }
+                    Support::Nurbs { face: face.clone(), n: std::sync::Arc::new(n), s, natural: false, last: std::sync::Arc::new(std::sync::Mutex::new(Some(glam::DVec2::new(pr.u, pr.v)))) }
                 }
                 None => Support::Face(face.clone(), if face.normal_at_point(p)?.dot(inward) < 0.0 { -1.0 } else { 1.0 }, Default::default()),
             },
@@ -2732,9 +2734,17 @@ impl Support {
         let own = |last: &std::sync::Arc<std::sync::Mutex<Option<glam::DVec2>>>| std::sync::Arc::new(std::sync::Mutex::new(*last.lock().unwrap_or_else(|e| e.into_inner())));
         match self {
             Support::Face(f, s, last) => Support::Face(f.clone(), *s, own(last)),
-            Support::Nurbs { face, n, s, last } => Support::Nurbs { face: face.clone(), n: n.clone(), s: *s, last: own(last) },
+            Support::Nurbs { face, n, s, natural, last } => Support::Nurbs { face: face.clone(), n: n.clone(), s: *s, natural: *natural, last: own(last) },
             Support::Extruded { face, d, at, s, own: by_own, last } => Support::Extruded { face: face.clone(), d: *d, at: *at, s: *s, own: *by_own, last: own(last) },
             other => other.clone(),
+        }
+    }
+
+    /// A copy whose B-spline surface carries on past its edges.
+    fn natural(&self) -> Support {
+        match self.forked() {
+            Support::Nurbs { face, n, s, last, .. } => Support::Nurbs { face, n, s, natural: true, last },
+            other => other,
         }
     }
 
@@ -2789,7 +2799,7 @@ impl Support {
                 *last.lock().unwrap_or_else(|e| e.into_inner()) = Some(glam::DVec2::new(pr.u, pr.v));
                 (pr.point + shift, face.normal_at_uv(pr.u, pr.v)?.normalize() * *s)
             }
-            Support::Nurbs { face, n, s, last } => {
+            Support::Nurbs { face, n, s, natural, last } => {
                 let seed = *last.lock().unwrap_or_else(|e| e.into_inner());
                 let uv = match seed {
                     Some(seed) => n.param_of(q, Some(seed)).0,
@@ -2798,12 +2808,33 @@ impl Support {
                         glam::DVec2::new(pr.u, pr.v)
                     }
                 };
+                let uv = if *natural { natural_foot(n, q, uv) } else { uv };
                 *last.lock().unwrap_or_else(|e| e.into_inner()) = Some(uv);
                 let [p, su, sv] = n.d1(uv.x, uv.y);
                 (p, su.cross(sv).normalize() * *s)
             }
         })
     }
+}
+
+/// The foot of `q` on the surface carried on past its edges (each end span's polynomial), by Newton's method from `uv`.
+fn natural_foot(n: &k::NurbsSurface, q: DVec3, mut uv: glam::DVec2) -> glam::DVec2 {
+    for _ in 0..40 {
+        let [s, su, sv, suu, suv, svv] = n.derivs(uv.x, uv.y);
+        let r = s - q;
+        let (f, g) = (r.dot(su), r.dot(sv));
+        let (a, b, d) = (su.length_squared() + r.dot(suu), su.dot(sv) + r.dot(suv), sv.length_squared() + r.dot(svv));
+        let det = a * d - b * b;
+        if det.abs() < 1e-300 {
+            break;
+        }
+        let step = glam::DVec2::new((d * f - b * g) / det, (a * g - b * f) / det);
+        uv -= step;
+        if step.abs().max_element() <= 1e-15 * (1.0 + uv.abs().max_element()) {
+            break;
+        }
+    }
+    uv
 }
 
 /// The ball of radius `r` inside the material touching both supports, its centre in the plane through `origin` across
@@ -3187,6 +3218,128 @@ fn three_face_ball([a, b]: [&BallEdge; 2], q: DVec3, r: f64, scale: f64) -> Opti
         }
     }
     None
+}
+
+/// The crease where two concave rounds of edges meeting at `q` cross, the third edge there convex (a V corner: live's
+/// JhJ between c2-impeller-loft's Fillet 29 rounds JhC and JhG). It starts at the three-face ball's foot on the common
+/// face, where both rounds touch that face and each other (tangent: no surface intersection finds that end), and runs
+/// back along `a`'s spine toward `own` (a point of `a`'s edge), each section's arc meeting `b`'s round, up to `a`'s
+/// contact with its other face. The points from that foot to that end; None where the three-face ball doesn't settle.
+/// B-spline faces carry on past their edges (live's JhJ ends on face 30 0.026 mm past its edge with Fillet 29's face).
+fn rounds_crease([a, b]: [&BallEdge; 2], q: DVec3, own: DVec3, r: f64, scale: f64) -> FResult<Option<Vec<DVec3>>> {
+    let natural = |e: &BallEdge| BallEdge { faces: e.faces, sup: [e.sup[0].natural(), e.sup[1].natural()], inward: e.inward, straight: e.straight, convex: e.convex };
+    let (a, b) = (&natural(a), &natural(b));
+    let Some(c3) = three_face_ball([a, b], q, r, scale) else { return Ok(None) };
+    let Some(s) = a.faces.iter().position(|f| b.faces.contains(f)) else { return Ok(None) };
+    let spine = |e: &BallEdge, c: DVec3| -> FResult<DVec3> { Ok(e.sup[0].foot(c)?.1.cross(e.sup[1].foot(c)?.1).normalize()) };
+    // (A point's distance from `b`'s spine less the radius: the ball centre in the plane through it square to the spine.)
+    let off_b = |p: DVec3, guess: &mut DVec3| -> FResult<f64> {
+        let mut c = *guess;
+        for _ in 0..40 {
+            let (next, _) = rolling_ball(p, spine(b, c)?, &b.sup, r, c)?;
+            let moved = (next - c).length();
+            c = next;
+            if moved < r * 1e-12 {
+                break;
+            }
+        }
+        *guess = c;
+        Ok((p - c).length() - r)
+    };
+    // `a`'s section arc at centre `c`: from the common face's contact (0) to the other's (1).
+    let arc = |c: DVec3| -> FResult<(DVec3, DVec3, f64)> {
+        let u = (a.sup[s].foot(c)?.0 - c).normalize();
+        let w = a.sup[1 - s].foot(c)?.0 - c;
+        let v = (w - u * w.dot(u)).normalize();
+        Ok((u, v, w.normalize().dot(u).clamp(-1.0, 1.0).acos()))
+    };
+    let at = |c: DVec3, (u, v, _): (DVec3, DVec3, f64), th: f64| c + (u * th.cos() + v * th.sin()) * r;
+    let mut d = spine(a, c3)?;
+    if d.dot(own - q) < 0.0 {
+        d = -d;
+    }
+    let mut out = vec![at(c3, arc(c3)?, 0.0)];
+    let (mut c, mut gb, mut th) = (c3, c3, 0.0);
+    let h = r * 0.02;
+    for _ in 0..400 {
+        let mut t = spine(a, c)?;
+        if t.dot(d) < 0.0 {
+            t = -t;
+        }
+        d = t;
+        let (next, _) = rolling_ball(c + t * h, t, &a.sup, r, c)?;
+        let frame = arc(next)?;
+        // The crease's point on this arc: the sign change nearest the last one's angle.
+        const N: usize = 48;
+        let mut g = Vec::with_capacity(N + 1);
+        for i in 0..=N {
+            let x = frame.2 * i as f64 / N as f64;
+            g.push((x, off_b(at(next, frame, x), &mut gb)?));
+        }
+        let root = g.windows(2).filter(|w| w[0].1.signum() != w[1].1.signum()).map(|w| (w[0], w[1])).min_by(|x, y| (x.0.0 - th).abs().total_cmp(&(y.0.0 - th).abs()));
+        let Some(((mut lo, mut glo), (mut hi, _))) = root else {
+            // Past `a`'s other contact: that end, between this arc and the last at the contact's angle.
+            let (mut c0, mut c1) = (c, next);
+            let g_end = |cc: DVec3, gb: &mut DVec3| -> FResult<f64> {
+                let f = arc(cc)?;
+                off_b(at(cc, f, f.2), gb)
+            };
+            let g0 = g_end(c0, &mut gb)?;
+            for _ in 0..60 {
+                let m = rolling_ball((c0 + c1) * 0.5, d, &a.sup, r, c0)?.0;
+                let gm = g_end(m, &mut gb)?;
+                if gm.signum() == g0.signum() {
+                    c0 = m;
+                } else {
+                    c1 = m;
+                }
+                if (c1 - c0).length() < r * 1e-10 {
+                    break;
+                }
+            }
+            let f = arc(c0)?;
+            out.push(at(c0, f, f.2));
+            return Ok(Some(out));
+        };
+        for _ in 0..60 {
+            let m = 0.5 * (lo + hi);
+            let gm = off_b(at(next, frame, m), &mut gb)?;
+            if gm.signum() == glo.signum() {
+                (lo, glo) = (m, gm);
+            } else {
+                hi = m;
+            }
+            if hi - lo < 1e-12 {
+                break;
+            }
+        }
+        th = 0.5 * (lo + hi);
+        out.push(at(next, frame, th));
+        c = next;
+    }
+    Ok(None)
+}
+
+/// A V corner's crease (see [`rounds_crease`]) for edges `a` and `b` of `shape` meeting at a vertex, rounds of radius
+/// `r`, marched along `a`'s round.
+pub fn v_corner_crease(shape: &Shape, [a, b]: [usize; 2], r: f64) -> FResult<Option<Vec<DVec3>>> {
+    with_concave_balls(|| {
+        let scale = shape.bounding_box(false).map(|x| x.diagonal()).unwrap_or(1.0).max(1e-9);
+        let ef = shape.edge_faces()?;
+        let faces = shape.faces();
+        let edges = shape.edges();
+        let ball = |e: usize| -> FResult<(BallEdge, DVec3, DVec3)> {
+            let info = edges[e].edge_info()?;
+            let c = ChainEdge { index: e, shape: edges[e].clone(), start: info.start, end: info.end, length: info.length, forward: true };
+            let [f0, f1] = ef[e][..] else { return Err(fail("an edge not between two faces")) };
+            Ok((ball_edge(&c, [f0 as usize, f1 as usize], [&faces[f0 as usize], &faces[f1 as usize]], scale)?, info.start, info.end))
+        };
+        let (ea, a0, a1) = ball(a)?;
+        let (eb, b0, b1) = ball(b)?;
+        let close = |x: DVec3, y: DVec3| x.distance(y) < scale * 1e-9;
+        let (q, own) = if close(a0, b0) || close(a0, b1) { (a0, a1) } else if close(a1, b0) || close(a1, b1) { (a1, a0) } else { return Ok(None) };
+        rounds_crease([&ea, &eb], q, own, r, scale)
+    })
 }
 
 /// The ball where two chain edges meet whose faces other than a common one are tangent along an edge there (a line's
