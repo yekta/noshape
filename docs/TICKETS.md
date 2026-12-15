@@ -91,7 +91,8 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   - ev1214-sketch-fillet-glyph-tile-r1 s27: selection.count live 0 / ours 1.
   - ev1214-session-sketch-2 s97: sketch.tool live "Construction" / ours null.
   Log: qa-scratch/suites/uipv-l2ee/run.log.
-- [ ] P0 **SPEED-CHAMFER4-RETRY (core)** (qa 12-15 13:2x; rulings a9bf7cccce + dc32afc83f: a feature Ok in both and >= 20 % and >= 0.1 s
+- [x] P0 **SPEED-CHAMFER4-RETRY (core)** (qa 12-15 13:2x; rulings a9bf7cccce + dc32afc83f: a feature Ok in both and >= 20 % and >= 0.1 s
+  - [x] verified (qa 12-15 17:4x, green 5d223f909 with 4d39996937, ymini relwalk median of 5, compat/bismac-ch4fix2.txt): cli-delete-crash › Chamfer 4 Ok 158 ms = 7b8d936ead (before 74de5e5d90) 158 ms; 74de5e5d90 546 ms.
   slower than v0.4.89; not cut-blocking). cli-delete-crash.noshape (a CLI fuzz document, not in live) Part Studio 1 › Chamfer 4 is Ok in both
   but 731 -> 1032 ms (1.41x) on v0.4.89 vs main (vibex9, feature_list median of 5); v0.4.97 911 -> v0.4.98 1204. Cause:
   74de5e5d90 "a checked chamfer OCCT fails from its first edge is tried from other edges, curved ones first" (Linux bisect of v0.4.97..v0.4.98: 7b8d936ead
