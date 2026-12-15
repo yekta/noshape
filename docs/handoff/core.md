@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-16 00:1x UTC; rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
+RESUME HERE (12-15 23:59 UTC; rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
 ymini2, or ymini when ymini2 is busy; timeout >= 5000 s) or vibex9 (default); land queue vibe2. ymini and ymini2 are
 different Macs: compare times only within one host.
 Kernel/brep/C++: bool's gate + g++-13 vibex9. RULING f1bedcbd58: model-core-only changes need NO bool gate: full Mac
@@ -10,7 +10,7 @@ F29 SPEED STAGE (worktree core-cf, WIP commit eba4264897 on origin/main 0bd77d98
  face given, its own pcurve; no host search: split_on's BRepExtrema host() was 2/3 of the body), merge_faces_on_all (one
  unify, unchecked), make_edge_on_uv, edge_with_curve_on_uv (edge copy + pcurve from known (u,v), params by foot on the
  curve), make_face_on_own_curves (edges EmptyCopied: BRepBuilderAPI_Copy of a lone wire DROPS pcurves, so make_face_on
- re-projected every edge), reface_on_unchecked. LEAD 12-16: reface_on_unchecked must live in features.cpp, build.cpp
+ re-projected every edge), reface_on_unchecked. LEAD 12-15 23:5x: reface_on_unchecked must live in features.cpp, build.cpp
  untouched (096f115deb covers only fillet builders). DONE in the uncommitted edits (copied body; build.cpp restored to
  main) but NOT YET BUILT: rebuild + clippy + g++-13 first.
  corner.rs: v_corner has no faces_too; VCorner carries sheets + sides (expanded (u,v) loops, RoundSurface::sides);
