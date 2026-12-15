@@ -1,0 +1,182 @@
+{
+ "name": "ev1215-sketch-line-tangent-from-outside-circle-lower--t2",
+ "area": "sketch",
+ "start": "empty",
+ "about": "skasm via lead 12-15 19:4x: which tangent does live take on a woken circle? Sketch on Top, n: a circle centre (0,0) r 10; Line, wake it by hovering (-10,0) 800 ms, click (-30,0), then hover/click [-3.433, -9.711], just outside the lower tangent point (-3.333,-9.428). Which TANGENT, and where does the end land? Live: the circle (r 10.19, centre the origin) woken at (-10,0); the Line from (-29.74,0) ends on the tangent point nearer the pointer, (-3.4911, -9.5727): COINCIDENT + TANGENT to the circle (the upper one when the pointer is near it).",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "c"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     10,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -10,
+     0
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     -30,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -3.433,
+     -9.711
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "at-tangent"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     -3.433,
+     -9.711
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "shot",
+   "name": "line"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  }
+ ],
+ "source": "live: depth batch 180 (sketch constraint order, 2), 2026-12-05"
+}
