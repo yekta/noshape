@@ -90,7 +90,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   74de5e5d90 "a checked chamfer OCCT fails from its first edge is tried from other edges, curved ones first" (Linux bisect of v0.4.97..v0.4.98: 7b8d936ead
   733 ms, 74de5e5d90 2354). Confirmed on ymini, all built and timed there: 7b8d936ead 157, 74de5e5d90 550, a5c39e7d6d 551,
   ad3c15314f 238 ("tries each once, without the retries at slightly smaller sizes": took back most of it), c434d1ac66 (v0.4.98) 241 ms.
-  The rest of 74de5e5d90's retry is still there: Chamfer 4 now takes the retry path where v0.4.97 built it on the first try.
+  The rest of 74de5e5d90's retry is still there; likely (not checked) Chamfer 4 now takes the retry path where v0.4.97 built it on the first try.
   Repro: `noshape-cli feature_list cli-delete-crash.noshape` (qa-scratch/compat/bismac-ch4*.txt, bisfeat-ch4.txt).
 - [ ] P2 **WORKSHOP-PIPE-BSURF-RELAXED (core)**: on main 9b96809ee1 the first difference is feature 17 "Boundary surface - Top"
   (and 18 "- Bottom"): live INFO "Boundary condition tolerances had to be relaxed to construct a surface.", ours OK; faces /
