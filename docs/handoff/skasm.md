@@ -8,23 +8,17 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
-- 2026-12-15 13:49 RESUME HERE (older blocks: archive, "Moved from the handoff 2026-12-15 10:04").
-  - LANDED 02a7d2f4 (circular pattern seed click takes the pattern; sc149 live end flipped). QUEUED 4223f8f7 (3
-    commits): `tangent_onto_arc_span` skips a circle touching the arc's circle (L2EE probe-below-profile-hover,
-    sketch-heavy s25); Escape out of Sketch fillet/Chamfer clears the whole selection (L2EE glyph-tile-r1 s27);
-    probe-dim-line-midpoint live_defects from step 8 (lead: DECISIONS 1461f45de5, oblique-view pick = live failure).
-  - TODO tell qa (ce028be9, was at 203k 13:40, skipped): L2EE drops probe-dim-line-midpoint (live defect); fillet and
-    below-profile fixed in 4223f8f7; session-sketch-2 s97 waits on live2.
+- 2026-12-15 14:45 RESUME HERE (older blocks: archive, "Moved from the handoff 2026-12-15 10:04").
+  - LANDED 02a7d2f4 (pattern seed click), 430af98e/4358d27a/0166d1a5 (= 4223f8f7: tangent onto an arc's span,
+    Escape out of Sketch fillet, probe-dim-line-midpoint live_defects). qa told (14:2x): L2EE drops dim-line-midpoint.
+  - QUEUED 306d1b6b: a finished pattern's "3x" label lets the pointer and a single click through (its box covered the
+    seed's rim 3 mm in, sc194-cpat s33-s34; the gpui test with window events showed the cursor stuck from the rim
+    click on). Double-click still opens its box. Part-studio-ui lib 1254 ok on ymini2. Next: b45 replay of sc194-cpat
+    and sketch-heavy to confirm.
   - L2EE session-sketch-2 s97: live's click at (37.5,-25) takes a POINT (measure "Point" at (40.091,-25.483)), not the
     spline, and lights Construction; ours takes the spline (Length). REQUESTS 12-15 13:44 + addendum 13:47 ask live2
     what that point is. Don't change before the answer.
-  - rp23 (b44): 6/19; phone-stand matches 147/147 (told psui: s15 not reproduced). sc194-cpat s39: our hover/click at
-    the seed's rim after the pattern finds nothing: the final pointer move (927,443) never reaches the sketch handler
-    (no snap-trace; the earlier moves of the same walk do). rp25 (NOSHAPE_NAV_TRACE, vibe2 ~/tmp/skasm/rp25-nav.jsonl) answered: the viewport
-    gets NO mouse_move at (927,443) after the pattern (nor the click's down/up), while it got them there before (s21-22,
-    entity 2 hovered and picked). So a GPUI element covers that spot once the pattern dialog's empty click commits it
-    (an overlay left by the pattern tool: count box, hint, glyph popup?). Next: find what renders over the viewport
-    after the Circular pattern commit (a gpui test with simulate_mouse_move through the window, or a hitbox dump).
+  - rp23 (b44): 6/19; phone-stand matches 147/147 (told psui: s15 not reproduced).
   - Row 48 hover family (10 ev1213-sketch-hover-* misses in rp23) has two parts:
     (1) first-line-start takes: live's new Line start aligns HORIZONTAL with the last line's (line 2's) end from 45-65 mm
     away at 1.5-1.78 mm off level; ours wakes `last_line_end` only within LAST_LINE_END_PX 15 px. Evidence against any
