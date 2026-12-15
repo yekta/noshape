@@ -4,7 +4,7 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (21:30 UTC 12-15) lists/gens in /root/live2-scratch/l24; check agent_status: >200k -> notes via the lead
+## NOW (21:55 UTC 12-15) lists/gens in /root/live2-scratch/l24; check agent_status: >200k -> notes via the lead
 - (aaa) HOVER MATRIX (user P0). Kit: repo tools/ui-parity/hover_matrix (gen/an/table/hlog.js) = scratch c242 (gen.py -> rt/sc).
   16 seeds hm1215-<none|extrude|fillet|measure>-<a|b>--t<1|2> (a face/fillet/edge, b rim/vertex/region), STICKY L4.
   Table: bash c242/tab.sh -> live/psui/hover-matrix-1215/index.md; t1 vs t2: python3 c242/cmp.py <ctx>. Landing = seed
@@ -24,10 +24,9 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   made, Trim deletes whole arc); dr454 x2 (OK plain click, PUT_OVERWRITE); tx161 (paste lands at pointer, never follows);
   drw431 x2 (no dimension at all today); zprobe-perp-c (glyph tile (1192..1211,510..529), reach 5 px; click inside selects
   the glyph, (1211,535) starts the line). Queued stack up to f5e6985b. Readers: c251/gc.py, gc2.py (tile pixel diffs).
-  RUNNING: l24-c253b-l2 dt157 x3 (c253/l2a.txt: free aligned rect, corner rect, drag C; skall after drag) and
-  l24-c255b-l4 Offset 19:19 (c255/l2a.txt: a construction circle / b plain / c polygon circle made plain, 2 each;
-  answer: offset made at the (-14,-20) click? preview = pixel diff jj-offset-pick vs jj-offset-hover). Then land, REQUESTS,
-  lead (skasm). Left: loft offset-plane mapping (14:37, recorder change; lead's list skipped it).
+  22:3x DONE+sent: dt157 x3 (angle + opposite corner kept; 91bff1a4), Offset 19:19 a/b/c x2 (lone circle offsets;
+  polygon picks never do; 97932d9f; readers c255/rd.py, rd2.py). All lead-listed rows answered. Asked the lead (decision
+  needed) about the loft offset-plane recorder row (14:37). Lanes idle. Queue landing check: land.sh --status once, not looped.
 - Escape doesn't clear a sketch selection (clicks add/toggle): click empty space between probe targets. shift+7 = iso 0.290 mm/px.
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
 - put.py refuses when main's seed differs (PUT_OVERWRITE=1). Chains: wait on count > base (base = count BEFORE the predecessor). Recorder 12-14.1 list.submenu (DECISIONS e67545864e).
