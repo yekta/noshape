@@ -4,7 +4,7 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (19:58 UTC 12-15) lists/gens in /root/live2-scratch/l24; check agent_status: >200k -> notes via the lead
+## NOW (21:30 UTC 12-15) lists/gens in /root/live2-scratch/l24; check agent_status: >200k -> notes via the lead
 - (aaa) HOVER MATRIX (user P0). Kit: repo tools/ui-parity/hover_matrix (gen/an/table/hlog.js) = scratch c242 (gen.py -> rt/sc).
   16 seeds hm1215-<none|extrude|fillet|measure>-<a|b>--t<1|2> (a face/fillet/edge, b rim/vertex/region), STICKY L4.
   Table: bash c242/tab.sh -> live/psui/hover-matrix-1215/index.md; t1 vs t2: python3 c242/cmp.py <ctx>. Landing = seed
@@ -19,15 +19,15 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   18:32 DONE + sent via lead (queued 05da286a5c): s47 end = TANGENT+HORIZONTAL (19.992,3.098) at 2px L/2px R/4px R.
   Midpoint grid DONE + sent (3041fcd061, fe83b9e405; c246/grid.py): reach = distance to the LINE, 2.8..3.7 px, no stop
   time; woken end levels with line 2's START (y 20.24). pp467 x2 on main, psui told.
-  Fillet 2 tooltip (psui 19:1x) SENT to psui: "Fillet 2 did not regenerate properly: Could not fillet smooth edges."
-  (seeds hm1215-fillet-a-fillet2-error-tip--t1/t2, c247; t2 on l24-c247a-l4) -> put.py + land when t2 is in.
-  RUNNING l24-c248a-l2: skasm (lead 19:4x) tangent from outside a woken circle/arc, upper/lower, 2 each (c248/l2a.txt;
-  seeds ev1215-sketch-line-tangent-from-outside-*): read end + TANGENT via c246/parn.py -> lead (skasm) + land.
-  Then l24-c249a-l2: dr454-hole-table(+types) retake with okif.js -> plain {"click":{"button":"ok"}} (skasm 12-12 13:19;
-  backups c249/*.bak) -> land, answer in REQUESTS.
-  OPEN REQUESTS (lead: oldest first, live2 rows): FILLET-CORNER-ORDER (bool 12-12 04:06, L4: Extrude+Fillet),
-  zprobe-perp-c glyph (13:23), loft offset-plane mapping (14:37, recorder), ea167-trim (15:09), dt157 (17:11),
-  drw431 (17:11), tx161-copy-paste (18:48), 12-15 19:19 Offset polygon. Done already: batch-22, PERP-REACH, sc149, sc194.
+  21:3x DONE+sent+answered in REQUESTS: Fillet 2 tooltip (7cab68c1, psui told); tangent from outside (5c1e4705: nearer
+  tangent point, both sides, circle+arc); FILLET-CORNER-ORDER (bool: 2529.21 mm3, 6 faces = 2529.417 case); ea167 (line IS
+  made, Trim deletes whole arc); dr454 x2 (OK plain click, PUT_OVERWRITE); tx161 (paste lands at pointer, never follows);
+  drw431 x2 (no dimension at all today); zprobe-perp-c (glyph tile (1192..1211,510..529), reach 5 px; click inside selects
+  the glyph, (1211,535) starts the line). Queued stack up to f5e6985b. Readers: c251/gc.py, gc2.py (tile pixel diffs).
+  RUNNING: l24-c253b-l2 dt157 x3 (c253/l2a.txt: free aligned rect, corner rect, drag C; skall after drag) and
+  l24-c255b-l4 Offset 19:19 (c255/l2a.txt: a construction circle / b plain / c polygon circle made plain, 2 each;
+  answer: offset made at the (-14,-20) click? preview = pixel diff jj-offset-pick vs jj-offset-hover). Then land, REQUESTS,
+  lead (skasm). Left: loft offset-plane mapping (14:37, recorder change; lead's list skipped it).
 - Escape doesn't clear a sketch selection (clicks add/toggle): click empty space between probe targets. shift+7 = iso 0.290 mm/px.
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
 - put.py refuses when main's seed differs (PUT_OVERWRITE=1). Chains: wait on count > base (base = count BEFORE the predecessor). Recorder 12-14.1 list.submenu (DECISIONS e67545864e).
