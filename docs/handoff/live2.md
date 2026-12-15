@@ -4,18 +4,19 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (04:30 UTC 12-15) lists/gens in /root/live2-scratch/l24 (c141 = c141-c143 gens/js/live*.json)
-- NOW 12-15 04:30. (ss)(vv)(ww)(xx) DONE + queued/landed; skasm told (Equal on 2 circles accepted 3 ways; mid-sketch refusal = centre pick).
-  psui (vv)(ww)(xx) answers sent VIA LEAD (psui >200k). ww: Extrude's tick under the Create variable popup does nothing; the next outside
-  click commits both; stored Depth = constant 22.7 mm (not the expression). xx: collapsed folder row takes no drop (red ghost bar).
-- RUNNING on L4: unit l24-c224-l4 list c224/l4all.txt = ww t1-t3 (done) + c222/tt.txt (63 tt takes) + c223/sticky.txt (3 drift seeds);
-  then l24-c224b-l4 (c224/ww2.txt): ww v2 --t4/--t5 + draft-on-side-face--r2/--r3. STICKY tools (ev/sticky.py) run on L4 ONLY;
-  my c222 list went to L2 first and was all REFUSED (lesson: run sticky.py over a list before choosing the lane). L2 idle.
-- (tt) seeds c222/gen.py; check t1s for wrong tab/checkbox names, compare 3 takes, land (mk.py/put.py).
-- (uu) drift 4: 37 plain done (c223/flt.py -> c223/flt.out): 25 clean; recorder-only: empty required field ok->error, sketch read in
-  edit; rollback-* 'Paste into sketch' absent = clipboard-dependent; hide-other-parts re-recorded (account menu: Where used/Create
-  task, no Release) queued; draft-on-side-face Draft 1 now ERRORS with the same picks: retakes --r2/--r3 on L4, then tell psui/core.
-  3 sticky drift seeds (c223/sticky.txt) run on L4 after tt: compare with c223/flt.py (swap the list).
+## NOW (06:13 UTC 12-15) lists/gens in /root/live2-scratch/l24 (c141 = c141-c143 gens/js/live*.json)
+- NOW 12-15 06:13. (ss)(vv)(ww)(xx) DONE + landed/queued; skasm told (Equal on 2 circles accepted 3 ways). psui answers sent VIA LEAD
+  (psui >200k). ww: Extrude's tick under the Create variable popup does nothing; the next outside click commits both; stored Depth =
+  constant 22.7 mm. xx: collapsed folder row takes no drop (red ghost bar, no outline); seeds landed with the hide-other-parts re-record.
+- L4 was LOGGED OUT (401) ~05:30-06:10: 31 takes ran 1-2 s. relogin2.sh 4 done; unit l24-c226-l4 re-runs c224/redo-ord.txt (ww t4/t5 v2,
+  draft-on-side-face--r2/r3, tt-rev t2s, all tt t3s, sticky drift boolean-tabs/boolean-union-two-parts/chamfer-type-list). A take <=5 s = logout.
+- (tt) t1=t2 for 17 of 18 bool/ext seeds (c222/cmp.py hashes; V=1 prints a summary); ext-intersect t2: the geom read after undo came back
+  empty (read glitch, state parts fine). When c226 ends: cmp.py, land 21 seeds (c220/mk.py spec from --t2 -> name, cu/put.py, land.sh),
+  report the bool/ext/rev results to the lead (e.g. subtract: Part 1 11000 mm3, 10 faces).
+- (uu) drift 4: 37 plain done (c223/flt.out): 25 clean; recorder-only (empty required field ok->error; sketch read in edit);
+  rollback-* 'Paste into sketch' = clipboard-dependent; hide-other-parts re-recorded + landed. draft-on-side-face: Draft 1 now ERRORS
+  with the same picks/values: confirm with --r2/--r3, then tell psui/core via lead. Sticky 3: compare with c223/flt.py (swap the list).
+- QUEUE NEXT (yy) for skasm (lead 06:13): trim-spline s47's 3 COINCIDENTs: which points/curves each references (ids or positions), 3 takes.
 - ww seed: rt/sc/ww-variables-depth-expr-under-popup-ok--t3/t4/t5 = v2 (dblclick #w row commits); t1/t2 = v1 (cancels Extrude). Land v2.
 - DONE 23:58 (gg)(hh)(ii-mm), queue empty. (hh) c212: 40/40 ok; 2 re-recorded, queued 1028eae4 (roll-to-here: no 'Paste into sketch' when the clipboard is empty;
   show-dependencies-click-away: the panel stays open); rest recorder-only / sticky Fillet radius; qa told. (gg) c211/tm.txt: medians 0.84-1.32 s,
@@ -87,7 +88,7 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
    Also sticky: Plane type (seeds DD("*","Offset")), Extrude Thin tab (seeds click Solid). PARKED for good: feature mirror
    of a top-face boss about an offset plane (x=20, the flip moves it): Mirror 1 errors with no message in 3 takes.
    Batch 19 QUEUED e474e18906: plane-three-point, revolve-sketch-rect, fillet-face, chamfer-face (gen l24/b43/gen43.py).
-   Batch 20 QUEUED 33702724 (ef150e9f54, 06:2x 12-12): bool-subtract-two-targets, bool-union-three-parts (scene: 2 cylinders + a
+   Batch 20 QUEUED 33702724 (ef150e9f54, 06:13 12-12): bool-subtract-two-targets, bool-union-three-parts (scene: 2 cylinders + a
    Front bar, Symmetric = CHECKBOX under Depth, not an end type), extrude-remove-blind-pocket, shell-two-faces, extrude-intersect-
    sketch (Depth 10 without Symmetric left no part twice; recorded at Symmetric 20); gen l24/b44/gen44.py; fillet-face note fix in it.
    Same commit, for qa: ev1211 fillet-edit-from-list / chamfer-two-distances / hole-on-sketch-point retaken with setups
