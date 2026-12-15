@@ -21,7 +21,6 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
 - NEXT (skasm REQUESTS.md): 12-15 13:44 spline click lights Construction (a/b/c + addendum: what point KFkC is) and 14:49 rest
   on a line's END wakes PARALLEL? (a/b/c). Sketch-only -> L2 (sticky.py check), 2 takes each. Reply to skasm (agent_status first).
 - (bbb) drift 5 DONE: c243; 35/40 clean, 5 psui part-menu seeds re-recorded (137e80ef). qa's ev1214 4 steps: faithful.
-- Done today: (aaa-old) reports sent; QUEUED 61ac5593 (us189 re-record + chamfer remembered). Readers c241/an.py, px.py, entflags.js.
 - Escape doesn't clear a sketch selection (clicks add/toggle): click empty space between probe targets. shift+7 = iso 0.290 mm/px.
 - DONE 23:58 (gg)(hh)(ii-mm), queue empty. (hh) c212: 40/40 ok; 2 re-recorded, queued 1028eae4 (roll-to-here: no 'Paste into sketch' when the clipboard is empty;
   show-dependencies-click-away: the panel stays open); rest recorder-only / sticky Fillet radius; qa told. (gg) c211/tm.txt: medians 0.84-1.32 s,
