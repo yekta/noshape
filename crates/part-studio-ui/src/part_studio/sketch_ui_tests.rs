@@ -15607,6 +15607,49 @@ fn a_click_on_a_patterned_circle_takes_the_pattern_and_delete_drops_only_it(cx: 
     assert_eq!((circles(cx), linked), ((all, 0, points), false), "the circles and the centre point stay, the pattern goes");
 }
 
+/// Live2 sc194-cpat-delete-seed s33-s34: the finished pattern's "3x" sits 3 mm past the seed's rim and its box covers
+/// it, yet live's click there takes the pattern: the label lets the pointer and a single click through (window events).
+#[gpui::test]
+fn a_finished_patterns_count_label_lets_the_rim_under_it_take_the_pointer(cx: &mut TestAppContext) {
+    let mm = |x: f64, y: f64| DVec2::new(x, y) * 1e-3;
+    let (window, view) = sketch_with(cx, "cpat-rim-window", Tool::Circle);
+    for q in [mm(20.1017, 0.0), mm(25.06, 0.0)] {
+        let p = on_screen(cx, &view, q);
+        click(cx, window, &view, (p.x, p.y));
+    }
+    keys(cx, window, &["escape", "escape"]);
+    sketch_in_tool(cx, window, view.clone(), Tool::CircularPattern);
+    let rim = on_screen(cx, &view, mm(25.0, 0.0));
+    click(cx, window, &view, (rim.x, rim.y));
+    let empty = on_screen(cx, &view, mm(60.0, 40.0));
+    click(cx, window, &view, (empty.x, empty.y));
+    keys(cx, window, &["escape", "escape"]);
+    draw(cx, window);
+    let label = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("sk-pattern-1-CircularCount").expect("the 3x label with no tool on");
+    let origin = cx.update(|cx| view.read(cx).viewport.read(cx).origin());
+    let position = gpui_kit::point(origin.x + px(rim.x as f32), origin.y + px(rim.y as f32));
+    assert!(label.contains(&position), "the label's box covers the rim ({label:?})");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(position, None, Modifiers::default());
+    draw(cx, window);
+    let cursor = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().cursor).expect("the pointer on the plane");
+    assert!((cursor - mm(25.0, 0.0)).length() < 1e-3, "the pointer reaches the graphics at the rim: {cursor:?}");
+    let (button, modifiers) = (gpui_kit::MouseButton::Left, Modifiers::default());
+    cx.update_window(window, |_, w, cx| {
+        w.dispatch_event(gpui_kit::PlatformInput::MouseDown(gpui_kit::MouseDownEvent { button, position, modifiers, click_count: 1, first_mouse: false }), cx);
+        w.dispatch_event(gpui_kit::PlatformInput::MouseUp(gpui_kit::MouseUpEvent { button, position, modifiers, click_count: 1 }), cx);
+    })
+    .unwrap();
+    draw(cx, window);
+    let all = cx.update(|cx| {
+        let mut c: Vec<_> = view.read(cx).sketch_data(cx).unwrap().sketch.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Circle).map(|e| e.id).collect();
+        c.sort();
+        c
+    });
+    let mut selected = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().selection.clone());
+    selected.sort();
+    assert_eq!((selected, all.len()), (all, 3), "the click takes the pattern's circles");
+}
+
 /// qa FLOW-HOLE-ON-FACE-SKETCH-NO-SCOPE (live hole-1125): a Hole at a point sketched on the part's top face fills
 /// Merge scope with the part at the first pick, as one on the Top plane does.
 #[gpui::test]

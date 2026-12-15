@@ -5917,14 +5917,18 @@ impl PartStudioView {
                 None => (format!("{}x", v as usize), format!("{}", v as usize)),
             };
             let label_w = crate::sketch_mode::label_width_px(&text) as f32;
+            // The pointer and a single click go through to what lies under it (live sc194-cpat-delete-seed s33-s34).
             out.push(
                 pattern_label_box(y, 26., false)
                     .id(SharedString::from(format!("sk-pattern-{id}-{h:?}")))
                     .debug_selector(move || format!("sk-pattern-{id}-{h:?}"))
                     .left(px(x - label_w * 0.5 - PATTERN_LABEL_PAD))
                     .whitespace_nowrap()
-                    .occlude()
-                    .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+                    .on_mouse_down(MouseButton::Left, |ev, _, cx| {
+                        if ev.click_count > 1 {
+                            cx.stop_propagation();
+                        }
+                    })
                     .on_click(cx.listener(move |this, ev: &ClickEvent, window, cx| {
                         if ev.click_count() < 2 {
                             return;
