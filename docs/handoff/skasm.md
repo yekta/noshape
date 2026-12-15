@@ -9,7 +9,17 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
 - 12-13 14:59 RESUME HERE (newest; the blocks below hold where this doesn't say).
-  - 12-15 06:3x (NEWEST): LANDED d6bb838d as a22f2d32 (KEYS + cutoff/tile press + s84 + midpoint 7.2 + ops fix:
+  - 12-15 07:0x (NEWEST): 069d2329 WITHDRAWN: its chain_on_origin + closing H/V rules misread phone-stand s16 (live
+    DOES take VERTICAL with the Origin there: (0, 9.68)). Requeued from skasm-mac as b8091984 = circle-centre 4.6 px
+    rule + phone test with live's counts (s14-17 (H,V,P) = (2,1,1) (2,1,2) (3,2,2) (3,2,2)); Mac scene 487 green.
+    Midpoint reach stays 7.2 (box): hover seeds refuse a WALK pass at (-7,-4.5) px (pixel centre) but live takes a
+    rest at 8.05 box (snaps matrix 9 px along) and dfa656df68 (6.9-7.4): no reach fits -> waking by a pass differs;
+    live2 asked (zz2) for a midpoint-wake probe. Phone s15: live holds PERPENDICULAR 4.6 px off at 200 px (ours
+    DIRECTION_REACH 360/len = 1.8): live2 asked (zz) hold vs reach. rp13 (vibe2 ~/tmp/skasm/rp13, log rp13.log,
+    slot): 15 hover seeds + phone + ss-sketch-equal-two-circles + sk28, binary built 06:35 WITH a 6.5 midpoint
+    reach (experiment, not committed); rp10 (rp1110.log) also runs on that binary. Next: rp13/rp10 results, live2
+    (zz)/(zz2)/(yy) answers, then (m), (s).
+  - 12-15 06:3x: LANDED d6bb838d as a22f2d32 (KEYS + cutoff/tile press + s84 + midpoint 7.2 + ops fix:
     sketch_offset on 2 chains errs "Can only offset a single chain at once.", filleted-face e2e offsets the outline
     alone + TICKETS dups folded). QUEUED 069d2329 (960ec68892): a Line chain started on the Origin aligns with it no
     more (chain_on_origin; phone-stand s16); a line ended on a point plumb/level with its start takes VERTICAL /
