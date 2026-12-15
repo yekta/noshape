@@ -395,3 +395,6 @@ core is rewriting Fillet 29's corner path, so it owns the feature's whole time: 
 
 ## 2026-12-15 07:0x UTC: speed vs v0.4.89 is counted per feature, on features Ok in both (amends a9bf7cccce)
 A document's total isn't the measure when features that failed in v0.4.89 now work: that time is new work. The vs-v0.4.89 list compares feature by feature (feature_list times, alternating median of 5) and counts only features Ok in both versions. A P0 is a feature 20% or more and 0.1 s or more slower. Newly working features are measured against live instead: ≥100 ms and ≥2x slower than live is a P0, like any user action.
+
+## 2026-12-15 07:4x UTC: model-core-only fillet stages skip bool's gate (amends a1fea508b1)
+vibe2's gate lock is queued for many hours. Only kernel/C++/brep changes need bool's gate. core's F29 stages and the V-corner skip touch only crates/model-core, so they land on a full Mac parity run (every corpus and parity model, 0 differences outside the targeted feature) plus the crate tests. That covers 611b5eb15a and 01da16c7d5. A stage that touches crates/kernel or crates/brep still goes through the gate.
