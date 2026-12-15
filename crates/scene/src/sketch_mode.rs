@@ -5243,7 +5243,10 @@ impl SketchEditor {
                 });
                 let rim = tangent_line.map_or(click.pos, |(_, foot)| foot);
                 let r = (rim - c.pos).length();
-                if r < 1e-9 {
+                // A rim clicked within 4.6 px of a centre taken from a point makes none (live2 ev1214-probe-circle-centre-
+                // near-centre: 3.3 px none, 1000 ms later too; circle-centre-2p1-left 4.1 px none, -1p7-left 5.1 px one).
+                let on_point = c.inference.as_ref().is_some_and(|i| matches!(i.constraints.first(), Some(AutoConstraint::CoincidentPoint(_))));
+                if r < 1e-9 || (on_point && r < self.world_per_px * 4.6) {
                     return EditOutcome::none();
                 }
                 let (center, autos) = Self::point_for(sk, &c);
@@ -13587,6 +13590,53 @@ mod tests {
 
     /// Live hist25-chain-in-sketch s6 (0.275 mm/px): inside the held 40 x 30 rectangle, a chain (5, 4.6) -> (15, 4.6)
     /// -> (15, 12) is Horizontal then Vertical: its joint, 17 px off the held bottom edge, takes no Perpendicular to it.
+    /// Live ev1214-probe-circle-centre-near-centre (3.6 px/mm): with an r4.96 circle at (20.10, 15.01), a centre
+    /// clicked 2.1 mm (7.6 px) left of its centre takes that centre; a rim clicked 0.9 mm (3.3 px) from it makes no
+    /// circle, 1000 ms later too; a rim 2.9 mm from it makes an r3.04 circle on the first one's centre, COINCIDENT.
+    #[test]
+    fn a_circle_started_near_a_centre_takes_it_as_live() {
+        let (mut ed, mut d) = editor(Tool::Circle);
+        ed.world_per_px = 1e-3 / 3.6;
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let c0 = d.sketch.add_circle(mm(20.1017, 15.0074), 4.9566e-3);
+        click(&mut ed, &mut d, mm(18.0, 15.01));
+        click(&mut ed, &mut d, mm(21.0, 15.01));
+        let first = (count(&d, EntityKind::Circle), d.sketch.constraints().count());
+        ed.set_tool(Tool::Select);
+        ed.set_tool(Tool::Circle);
+        click(&mut ed, &mut d, mm(18.0, 15.01));
+        click(&mut ed, &mut d, mm(23.0, 15.01));
+        let c1 = d.sketch.entities().filter(|e| e.id != c0 && e.kind() == EntityKind::Circle).map(|e| e.id).last();
+        let geo = c1.and_then(|c| match d.sketch.curve(c) { Some(Curve2::Circle { center, radius }) => Some((center, radius)), _ => None });
+        eprintln!("CIRCLE first {first:?} then {} {geo:?}", count(&d, EntityKind::Circle));
+        assert_eq!(first, (1, 0), "no circle from a rim click on the taken centre");
+        let (cen, r) = geo.expect("a second circle");
+        assert!((cen - mm(20.1017, 15.0074)).length() < 1e-9 && (r - 2.9e-3).abs() < 0.2e-3, "{cen:?} {r}");
+        assert_eq!(d.sketch.constraints().map(|c| c.kind.name()).collect::<Vec<_>>(), ["Coincident"]);
+    }
+
+    /// Live ev1214-session-phone-stand s9-17 (Front, 3.62 px/mm): the profile clicked as a chain from the Origin; the
+    /// sixth line's end goes square to the fifth (PERPENDICULAR, (21.33, 9.68)); the seventh's, clicked at (0, 10), lines
+    /// up with the Origin (HORIZONTAL and VERTICAL, (0, 9.68)); the last, closed on the Origin, adds neither.
+    #[test]
+    fn a_phone_stand_chain_infers_as_live() {
+        let (mut ed, mut d) = editor(Tool::Line);
+        ed.world_per_px = 70.2181e-3 / 254.0;
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let tally = |d: &SketchData| {
+            let n = |k: &str| d.sketch.constraints().filter(|c| c.kind.name() == k).count();
+            (n("Coincident"), n("Horizontal"), n("Vertical"), n("Perpendicular"))
+        };
+        let mut got = Vec::new();
+        for p in [mm(0.0, 0.0), mm(70.0, 0.0), mm(70.0, 10.0), mm(30.0, 10.0), mm(45.0, 60.0), mm(37.0, 62.0), mm(20.0, 10.0), mm(0.0, 10.0), mm(0.0, 0.0)] {
+            click(&mut ed, &mut d, p);
+            got.push(tally(&d));
+        }
+        // (Ours keeps a chain's joints as shared points, live as COINCIDENTs: those aren't compared.)
+        let hvp: Vec<_> = got[5..].iter().map(|t| (t.1, t.2, t.3)).collect();
+        assert_eq!(hvp, [(2, 1, 1), (2, 1, 2), (3, 2, 2), (3, 2, 2)]);
+    }
+
     #[test]
     fn a_chain_square_to_its_level_segment_is_vertical() {
         let (mut ed, mut d) = editor(Tool::Line);
