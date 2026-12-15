@@ -27,7 +27,9 @@ QUEUE:
    keep_by_face. RESULT: all fail "Failed to fillet selections." (body fuse not valid: "section blend: boolean valid
    false"). u without its plane cut keeps a 1.53 mm3 run-on (base 0.86); with the plane kept (TMPO 0/0.3/1 r) the
    far-point side test keeps the wrong u piece at O=0 (0.176 vs 0.407); 16-17 s per run (base 5.9 s, vibex9 debug log).
-   NEXT: pick pieces by a point inside the round's own section, not a far edge point; find why the fuse is invalid
+   10:2x TMPG (largest piece; WIP 2nd commit on core-f29-s2): u keeps 0.407 at O=0 / 0.805 at O=0.3; t+u alone fuse
+   valid (1 solid, 14 faces) at O=0.3, fails at O=0; the body fuse still fails both; 26-28 s per run on vibex9.
+   NEXT (if pursued): pick pieces by a point inside the round's own section, not a far edge point; find why the fuse is invalid
    (coincident crease faces of t and u: try one k::split of both tools by the face, then fuse the kept pieces before
    the body); if Booleans keep failing, build the corner's faces directly (sew) instead. T1 on faces/areas.
    A SCORE cause covering >= 3 docs goes ahead of the corners.
