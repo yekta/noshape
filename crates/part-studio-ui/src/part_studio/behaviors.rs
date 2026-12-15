@@ -2246,7 +2246,8 @@ impl PartStudioView {
                 let mut picks: Vec<Reference> = box_field_picks(&fitting, filter).into_iter().cloned().collect();
                 // A parts field takes the parts the box takes, newest first (live2 tt-bool-union-box s8: a window round
                 // both parts gives "Part 2", "Part 1"; tt-bool-subtract-box: Part 1 across its border isn't taken).
-                if filter.intersects(QueryFilter::BODY) && !filter.intersects(QueryFilter::ANY_FACE) {
+                let parts_field = filter.intersects(QueryFilter::BODY) && !filter.intersects(QueryFilter::ANY_FACE);
+                if parts_field {
                     let in_box: HashSet<&Reference> = targets.iter().map(|t| &t.reference).collect();
                     let parts = self.display.bodies.iter().rev().filter(|b| !b.hidden && self.takes_body(&b.id, filter)).filter(|b| match crossing {
                         true => b.face_refs.iter().chain(&b.edge_refs).any(|r| in_box.contains(r)),
@@ -2256,9 +2257,12 @@ impl PartStudioView {
                 }
                 picks.retain(|r| current.contains(r) == deselect);
                 // An empty box edits nothing: ✓ stays as it was (live gd457-extrude-drag s11).
+                // A parts field it fills keeps the keyboard, as a click doesn't (live2 tt-bool-union-box s8: Tools focused;
+                // tt-bool-union-click s8: nothing); a faces field loses it (live gd457-extrude-drag s11).
                 if !picks.is_empty() {
                     dialog.update(cx, |d, cx| {
                         d.add_picks(picks, cx);
+                        d.keyboard_left &= !parts_field;
                     });
                 }
             }

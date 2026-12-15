@@ -4319,11 +4319,13 @@ fn a_box_fills_booleans_tools_with_its_parts(cx: &mut TestAppContext) {
         wait_until(cx, window, |cx| !view.read(cx).ui_busy());
         draw(cx, window);
     };
+    cx.update(|cx| dialog.update(cx, |d, _| d.keyboard_left = true));
     // Part 2, and of Part 1 only an edge.
     let part2: Vec<u32> = ids[1].iter().copied().chain(ids[0].last().copied()).collect();
     view.update(cx, |v, cx| v.box_select(&part2, false, false, cx));
     settle(cx);
     assert_eq!(tools(cx), vec![parts[1].clone()], "a window round Part 2 alone");
+    assert!(!cx.update(|cx| dialog.read(cx).keyboard_left), "Tools has the keyboard");
     view.update(cx, |v, cx| v.box_select(&part2, false, true, cx));
     settle(cx);
     assert_eq!(tools(cx), Vec::<Reference>::new(), "a Ctrl box takes it out");
