@@ -4018,6 +4018,13 @@ impl PartStudioView {
     /// Accepts the open feature dialog or sketch, if any (a document-level
     /// panel such as Workspace units takes its place).
     pub fn accept_open_dialog(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        // A Create variable popup left open commits first, its variable above the feature (live2 (ww): a feature row
+        // double-clicked after Extrude's ✓ did nothing).
+        if let Some(d) = self.edit.as_ref().map(|e| e.dialog.clone())
+            && let Some(v) = d.update(cx, |d, cx| d.take_create_variable(window, cx))
+        {
+            self.create_variable_from_field(&v, cx);
+        }
         if self.edit.is_some() {
             self.accept_edit(false, window, cx);
         }

@@ -2790,11 +2790,18 @@ impl FeatureDialog {
     }
 
     fn commit_create_variable(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(v) = self.take_create_variable(window, cx) {
+            cx.emit(DialogEvent::CreateVariable(v));
+        }
+    }
+
+    /// Closes the Create variable popup as its ✓ does, returning the variable to create.
+    pub(crate) fn take_create_variable(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Option<NewVariable> {
         // ✓ does nothing while a field is in error (bundle `disableSave`).
         if self.create_var.as_ref().is_some_and(|c| c.name_error(cx).is_some() || c.range_error(&self.units, cx).is_some() || c.value_errors(&self.units, &self.variables, cx).contains(&true)) {
-            return;
+            return None;
         }
-        let Some(c) = self.create_var.take() else { return };
+        let c = self.create_var.take()?;
         self.idle_query = self.active_query.take();
         let name = c.name.read(cx).value().trim().trim_start_matches('#').to_string();
         let value = c.value.read(cx).value().to_string();
@@ -2829,9 +2836,10 @@ impl FeatureDialog {
             });
             self.on_text_changed(&c.path, text, cx);
         }
-        cx.emit(DialogEvent::CreateVariable(NewVariable { name, kind, value, description: c.description.read(cx).value().to_string(), configuration: c.configuration, range }));
+        let v = NewVariable { name, kind, value, description: c.description.read(cx).value().to_string(), configuration: c.configuration, range };
         self.changed(cx);
         cx.notify();
+        Some(v)
     }
 
     fn on_text_changed(&mut self, path: &str, text: String, cx: &mut Context<Self>) {
@@ -5635,7 +5643,8 @@ impl Render for FeatureDialog {
                                     // ✓ is disabled (live mistake-var-unit-sum s11: a Variable's value in error).
                                     window.focus(&this.focus, cx);
                                     this.keyboard_left = true;
-                                    if !blocked {
+                                    // Under a Create variable popup the ✓ does nothing (live2 (ww)).
+                                    if !blocked && this.create_var.is_none() {
                                         cx.emit(DialogEvent::Accept { repeat: false })
                                     }
                                 }

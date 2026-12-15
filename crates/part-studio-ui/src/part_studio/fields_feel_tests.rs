@@ -471,6 +471,45 @@ fn depth_under_create_variable_reads_its_dialog_and_tabs_on(cx: &mut TestAppCont
     );
 }
 
+/// Live2 (ww): Extrude's ✓ under the open Create variable popup does nothing; a feature row double-clicked next commits
+/// both, the variable above the Extrude.
+#[gpui::test]
+fn ok_under_create_variable_waits_for_the_next_click_outside(cx: &mut TestAppContext) {
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "fl-cv-ok", Some(starts["vars"].clone()));
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+    let id = |cx: &mut TestAppContext, name: &str| cx.update(|cx| view.read(cx).studio(cx).unwrap().features.iter().find(|f| f.name == name).unwrap().id);
+    let extrude = id(cx, "Extrude 1");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(extrude, w, cx))).unwrap();
+    draw(cx, window);
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the Extrude dialog").dialog.clone());
+    type_in(cx, window, &dialog, "depth", "#wall_thickness * 4", &["tab"]);
+    draw(cx, window);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    type_in(cx, window, &dialog, "depth", "#nosuch", &["tab"]);
+    draw(cx, window);
+    type_in(cx, window, &dialog, "depth", "#width/4 + 1 mm", &["tab"]);
+    draw(cx, window);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let ok = vcx.debug_bounds("dialog-ok").expect("no ✓").center();
+    vcx.simulate_click(ok, Modifiers::default());
+    draw(cx, window);
+    let names = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).studio(cx).unwrap().features.iter().map(|f| match f.params.text("name") { "" => f.name.clone(), n => n.to_string() }).collect::<Vec<_>>());
+    let state = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+    assert_eq!(state["dialog"]["title"].as_str(), Some("Create variable"), "✓ closed the popup");
+    assert!(cx.update(|cx| view.read(cx).edit.is_some()), "✓ closed the Extrude");
+    assert_eq!(names(cx), ["wall_thickness", "width", "Sketch 1", "Extrude 1"]);
+    let sketch = id(cx, "Sketch 1");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(sketch, w, cx))).unwrap();
+    draw(cx, window);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert_eq!(names(cx), ["wall_thickness", "width", "Sketch 1", "nosuch", "Extrude 1"]);
+    let depth = cx.update(|cx| view.read(cx).studio(cx).unwrap().features.iter().find(|f| f.name == "Extrude 1").unwrap().params.expr("depth").map(|e| e.text.clone()));
+    assert_eq!(depth.as_deref(), Some("#width/4 + 1 mm"));
+}
+
 /// Live2 ev1214-session-variables s166, s177: with #a's dialog open, the Variables below it read as typed ("#t = 0.25 in",
 /// "#h = #a * 2"), the ones above and every row once it closes read their values.
 #[gpui::test]
