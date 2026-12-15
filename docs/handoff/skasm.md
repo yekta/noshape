@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-15 06:3x UTC. Read docs/DECISIONS.md
+Updated 2026-12-15 08:3x UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -9,7 +9,33 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
 - 12-13 14:59 RESUME HERE (newest; the blocks below hold where this doesn't say).
-  - 12-15 07:3x (NEWEST): b8091984 (circle-centre 4.6 px + phone test) CHECKING in the land queue (069d2329 failed
+  - 12-15 08:3x (NEWEST): fb08170e43 LANDED (circle 4.6 px + phone test). ddce8d6f QUEUED (Escape/Zoom-window fix +
+    TICKETS: CIRCLE-AFTER-SECOND-CLICK and CIRCLE-SNAP-REACH fixed, to verify). skasm-mac LOCAL WIP 01703dc08e on top
+    (NOT queued): (1) inference.rs chain-corner PERPENDICULAR (anchor_point Line arm): end within
+    CHAIN_PERPENDICULAR_REACH_PX 9 of square at any length (live2 zz edge: L200 8 px yes, 10/13/16 no; L100 3/5/8 yes);
+    unit test a_chain_corner_is_square_within_9_px_of_the_end_at_any_length. (2) midpoint zone = box in the curve's
+    frame, MIDPOINT_ALONG 8.5 / MIDPOINT_ACROSS 7.5 px (was a 7.2 px screen square): fits snaps matrix 9 yes/10 no along
+    (0.45,0.89), dfa656 7.2 across yes, ev1213 above-it pass 8.3 across no, sk28 5.9 yes, zz2 crossings 7.5 along wake,
+    15/30/60 don't (zz2 controls in; lead: rule must fit both). Test a_lines_middle_reaches_8p5_px_along_it_and_7p5_across;
+    snap_matrix row reach/line-midpoint now snaps 9 / not 10. t44 (Mac): sketch lib 59 ok; snaps matrix 65/67: rows
+    moved "reach/line-midpoint/near-a-crossing" (6 snaps / 7.5 not straight up (0,1) = ALONG a vertical line: 7.5 now
+    takes under 8.5 along; the crossing line at y=10.1 matters: maybe the midpoint loses to the crossing's on-curve point
+    there; check the row's comment, live sketch-gaps 1a) and "combo/perpendicular+line/along" (chain perp along PERP_LINE,
+    snaps 5.5 / not 9: now 9 px still PERPENDICULAR; live said not 9 there, so the band is 8 < r <= 9 or the combo is
+    different (the end also COINCIDENT on the line): fit both, maybe reach 8.5). NEXT: fix those 2 rows, rerun t43-style
+    (sketch, scene, psui `-- sketch snap`), then rp20 (vibe2 slot, queued: phone-stand, hover-state-matrix, 7 zz seeds
+    from ~/tmp/skasm/zz) with a REBUILT binary (b41.sh via NOSHAPE_RB_HOST=vibe2) + ev1213 hover seeds + zz2 seeds
+    (/root/live2-scratch/l24/rt/sc|out/zz2-line-mid-wake-*), then land.
+    Replays: rp16 running (session seeds = (s)), rp17 (31-seed rescore 163-200 / USE-PROJECT), rp18 (11 open-row seeds:
+    used22-*, sc183/sc181, dt157, te455, dm455, drw431, ea167-trim, ev1212-line-dimension-then-escape) queued on vibe2.
+    rp19: used22-equal-to-used now MATCH; used22-upstream-follow s53 live reader lists old 20 mm used lines (asked live2 (uf)).
+    live2 asked: (jj3) spline end-handle tip reach (live picks KFkC 8.3-9.2 px off the tip over a curve 6.8 px away; ours
+    picks the curve, 8 px point square); (aa3) lone used line + Dimension: us189/us201 (edge off the plane) none, used22
+    (in plane) LINEAR 40 box: controls asked; (uf). (ll) SETTLED (lead 08:3x): live picks the y=0 edge 5/5, DISTANCE
+    15.30, as ours: no change, take live2's re-record. (jj) KFkC = handle, lights Construction; spline alone doesn't.
+    DEPTH-2021 dr454-hole-table: seed lacks an OK click (live clicked off-script, 83-89 s step): noted in TICKETS (WIP
+    commit), needs live2 seed+take fix.
+  - 12-15 07:3x: b8091984 (circle-centre 4.6 px + phone test) CHECKING in the land queue (069d2329 failed
     ops e2e a_closed_polylines_last_side_* on the withdrawn closing rule). skasm-mac has LOCAL commit 6138499822 (NOT
     queued): Escape with Zoom to window armed drops the sketch tool first, also with the Sketch dialog focused (sketch.rs
     capture Cancel: zoom_first only with Tool::Select; test escape_after_the_tool_keys_keeps_the_sketch +dialog case;
