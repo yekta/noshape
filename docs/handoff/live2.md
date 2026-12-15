@@ -9,7 +9,6 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   16 seeds hm1215-<none|extrude|fillet|measure>-<a|b>--t<1|2> (a face/fillet/edge, b rim/vertex/region), STICKY L4.
   Table: bash c242/tab.sh -> live/psui/hover-matrix-1215/index.md; t1 vs t2: python3 c242/cmp.py <ctx>. Landing = seed
   steps FROM the recording (x['do']) + about + Live text (see 4c7c7cbb11). MATRIX DONE: all 16 seeds queued/landed
-  (t1: c8e1e38a b68df638 b53be300e6 2e687181c3; t2: 4c7c7cbb11 cfa5726719 6bffeeefdb f9b845f7b5); t2 = t1 every cell.
   Findings: faces/regions hover as outline only (#ffc685); selected+hovered = selected; fillet face never preselects (tangent
   edge JIB wins); Extrude snaps hover to an accepted planar face; Fillet: vertex -> edge, region no hover; Measure = no tool
   (cells close [, clear, reopen [ since Measure keeps clicks).
@@ -29,7 +28,6 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   OPEN REQUESTS (lead: oldest first, live2 rows): FILLET-CORNER-ORDER (bool 12-12 04:06, L4: Extrude+Fillet),
   zprobe-perp-c glyph (13:23), loft offset-plane mapping (14:37, recorder), ea167-trim (15:09), dt157 (17:11),
   drw431 (17:11), tx161-copy-paste (18:48), 12-15 19:19 Offset polygon. Done already: batch-22, PERP-REACH, sc149, sc194.
-- (bbb) drift 5 DONE: c243; 35/40 clean, 5 psui part-menu seeds re-recorded (137e80ef). qa's ev1214 4 steps: faithful.
 - Escape doesn't clear a sketch selection (clicks add/toggle): click empty space between probe targets. shift+7 = iso 0.290 mm/px.
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
 - put.py refuses when main's seed differs (PUT_OVERWRITE=1). Chains: wait on count > base (base = count BEFORE the predecessor). Recorder 12-14.1 list.submenu (DECISIONS e67545864e).
