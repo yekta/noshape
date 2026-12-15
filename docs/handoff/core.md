@@ -31,6 +31,7 @@ QUEUE:
    the walls (blend_section.rs ~4010 V corner / `whole` wedges). Then the free-end slivers.
    A SCORE cause covering >= 3 docs goes ahead of the corners.
 2. User-docs TMPTAG3 count (now due: loft gate done): script core-f15/.udocs.sh (vibe2 only; mode-700 copies in ~/tmp/core/ud;
+   run via NOSHAPE_RB_HOST=vibe2 rb.sh from core-f15). Any hit -> T-junction work (DECISIONS 9eac39bfd8).
 DONE 12-14: TICKETS 988bed7bca (FILL-PLATE-EDGE-KINDS, FILL-SHAPE-AREA; recount 5 < 10, Fill (a) shelved). EDGE
 NAMING closed for core: live2 probes show ours names as live; enclosure s133 / ue470 s151 are end-on edge picks in ortho
 views (psui). trunk-hanger "0.75" message is downstream of "1.5" (P2). Impeller Stevenrohr is item 3.
