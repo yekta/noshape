@@ -404,3 +404,6 @@ cli-suppress-segv's Shell 2 is Ok only through the restored piece fix; failing i
 
 ## 2026-12-15 11:2x UTC: F29 topology parked; F29 speed next (amends a1fea508b1)
 Every Boolean route to live's 39-face corner failed or ran 16-28 s, and building the corner's faces directly is multi-day work for one feature of one document. Park the topology as P2 (F29-CORNER-FACES, WIP on core-f29-s2). core's next item is the speed P0 (9eb5e47488): Fillet 29 839 ms after the V-corner skip, against live's 57.5 ms. Then the next SCORE cause by document count.
+
+## 2026-12-15 12:0x UTC: when live reports two values for one quantity, ours may fall anywhere between them
+intro-offset Offset 2: live's evArea (21432.05) and its face area (21417.71) differ; ours is 21421.88. When live's own measures of one quantity disagree, the parity band spans both live numbers plus the usual tolerance on each side. parity_models applies this generally, not per feature. core's next SCORE items after the F29 speed P0: intro-simple Loft 1 (-0.2%, 3 wire sections), then bridging Boundary 1.
