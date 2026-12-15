@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-15 18:01 UTC. Read docs/DECISIONS.md
+Updated 2026-12-15 18:13 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -8,7 +8,7 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
-- 2026-12-15 18:01 RESUME HERE (older blocks: archive, "Moved from the handoff 2026-12-15 10:04").
+- 2026-12-15 18:13 RESUME HERE (older blocks: archive, "Moved from the handoff 2026-12-15 10:04").
   - LANDED f35fba2c (woken arc tangent + alignment combo; picked pattern lights no row). QUEUED 5ea25aa9 (4 commits,
     folds f73beafd): row-48 part 1 (start_point_pending / POINT_AT_START_REST 250 ms; rp29 on b46: all 4
     first-line-start seeds + 6 controls + sc194 match); a picked spline handle reads "Point" at its tip
@@ -19,11 +19,16 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
     vibe2:tmp/skasm/sc32, --scenarios) matched all of it on b47 except s133's readout (fixed above). Old "first pick
     only" was a sel.js artefact (withdrawn by live2). (jj)/(ll) selfix re-takes pending from live2: nothing of ours
     rests on them.
-  - OPEN s47 (session-sketch-heavy, probe-below-profile-hover): ours still PERPENDICULAR + HORIZONTAL at x 20.1017, live
-    TANGENT (arc) + HORIZONTAL at 19.9917. The unit test passes, so in the app the tangent combo isn't among the
-    candidates; the winner is sketch_mode's direction x alignment crossing (Perpendicular to line 3 x woken mid 17).
-    Likely the arc isn't woken (woken at s46 [2,6,15,17,8,3]; is 6 the arc or its centre?). rp33 (b48, vibe2
-    ~/tmp/skasm/rp33.log) prints wokenKinds at s46/s47: read it, then find where live wakes the arc.
+  - OPEN s47 (session-sketch-heavy, probe-below-profile-hover): ours PERPENDICULAR + HORIZONTAL at x 20.1017, live
+    TANGENT (arc) + HORIZONTAL at 19.9917. rp33 (b48 wokenKinds): the arc IS woken (6:Arc; circle 11 too, 3 = bottom
+    line, mid 17). noshape_sketch::infer with the app's ctx (SI, 3 deg, snap wpp*7.5, cursor (19.964, 4.956) = the
+    pointer's pixel, all 7 woken) puts the tangent combo first (6.749 px vs 6.767): so sketch_mode::infer drops or
+    outranks it. Not yet ruled out: ctx.screen (square_view / Perpendicular to line 3 via square_near), anchor_point,
+    start_aligned, the crossing step (crossing_in_reach / direction_onto). Next: dump the top 5 of `all` (and the
+    crossings) at the click in inference_dump, rebuild, rerun rp33 (vibe2 rp33.sh), then fix. Fit only what s47 shows.
+  - Side bug seen (not fixed): the woken circle/arc tangent block pushes `u` (base + off) even when the pointer is near
+    base - off (inference.rs ~711): circle 11 gives TangentTo at (15.39, 1.64), the wrong side. Harmless here; check
+    LINE-TANGENT-WHICH-SIDE tests before touching.
   - L2EE row: fillet s27 fixed on main (4358d27a); dim-line-midpoint matched (rp24); s97 fixed (queued); probe-below
     s25 to check with rp30 (vibe2 rp30.sh, 4 L2EE seeds) after 5ea25aa9 lands; then close TICKETS row 85.
   - Row 48 left: 5 line2-end-then-start-* (PARALLEL; live2 16:4x control re-take: the original still gives PARALLEL;
