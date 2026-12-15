@@ -18,6 +18,9 @@ use noshape_kernel::{Shape, ShapeType};
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
+mod corner;
+pub use corner::{FarEnd, FaceFrom, v_corner_pairs, v_corner_round_faces, v_corners_blend, v_corners_body};
+
 /// Cross-section curve between the two tangent lines.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Section {
@@ -3224,9 +3227,10 @@ fn three_face_ball([a, b]: [&BallEdge; 2], q: DVec3, r: f64, scale: f64) -> Opti
 /// JhJ between c2-impeller-loft's Fillet 29 rounds JhC and JhG). It starts at the three-face ball's foot on the common
 /// face, where both rounds touch that face and each other (tangent: no surface intersection finds that end), and runs
 /// back along `a`'s spine toward `own` (a point of `a`'s edge), each section's arc meeting `b`'s round, up to `a`'s
-/// contact with its other face. The points from that foot to that end; None where the three-face ball doesn't settle.
-/// B-spline faces carry on past their edges (live's JhJ ends on face 30 0.026 mm past its edge with Fillet 29's face).
-fn rounds_crease([a, b]: [&BallEdge; 2], q: DVec3, own: DVec3, r: f64, scale: f64) -> FResult<Option<Vec<DVec3>>> {
+/// contact with its other face. The points from that foot to that end, each with `a`'s and `b`'s ball centres there;
+/// None where the three-face ball doesn't settle. B-spline faces carry on past their edges (live's JhJ ends on face 30
+/// 0.026 mm past its edge with Fillet 29's face).
+fn rounds_crease([a, b]: [&BallEdge; 2], q: DVec3, own: DVec3, r: f64, scale: f64) -> FResult<Option<Vec<[DVec3; 3]>>> {
     let natural = |e: &BallEdge| BallEdge { faces: e.faces, sup: [e.sup[0].natural(), e.sup[1].natural()], inward: e.inward, straight: e.straight, convex: e.convex };
     let (a, b) = (&natural(a), &natural(b));
     let Some(c3) = three_face_ball([a, b], q, r, scale) else { return Ok(None) };
@@ -3258,27 +3262,45 @@ fn rounds_crease([a, b]: [&BallEdge; 2], q: DVec3, own: DVec3, r: f64, scale: f6
     if d.dot(own - q) < 0.0 {
         d = -d;
     }
-    let mut out = vec![at(c3, arc(c3)?, 0.0)];
-    let (mut c, mut gb, mut th) = (c3, c3, 0.0);
+    let mut out = vec![[at(c3, arc(c3)?, 0.0), c3, c3]];
+    let (mut c, mut gb, mut th) = (c3, c3, 0.0f64);
     let h = r * 0.02;
     for _ in 0..400 {
         let mut t = spine(a, c)?;
         if t.dot(d) < 0.0 {
             t = -t;
         }
-        d = t;
         let (next, _) = rolling_ball(c + t * h, t, &a.sup, r, c)?;
         let frame = arc(next)?;
-        // The crease's point on this arc: the sign change nearest the last one's angle.
+        // The crease's point on this arc: the sign change nearest the last one's angle, bracketed outward from it.
         const N: usize = 48;
-        let mut g = Vec::with_capacity(N + 1);
-        for i in 0..=N {
-            let x = frame.2 * i as f64 / N as f64;
-            g.push((x, off_b(at(next, frame, x), &mut gb)?));
+        let dx = frame.2 / N as f64;
+        let x0 = th.clamp(0.0, frame.2);
+        let g0 = off_b(at(next, frame, x0), &mut gb)?;
+        let (mut up, mut down) = ((x0, g0), (x0, g0));
+        let mut root = None;
+        'outward: for k in 1..=N {
+            for side in [1.0, -1.0] {
+                let prev = if side > 0.0 { up } else { down };
+                let x = (x0 + side * dx * k as f64).clamp(0.0, frame.2);
+                if x == prev.0 {
+                    continue;
+                }
+                let gx = off_b(at(next, frame, x), &mut gb)?;
+                if gx.signum() != prev.1.signum() {
+                    root = Some(if side > 0.0 { (prev, (x, gx)) } else { ((x, gx), prev) });
+                    break 'outward;
+                }
+                if side > 0.0 {
+                    up = (x, gx);
+                } else {
+                    down = (x, gx);
+                }
+            }
         }
-        let root = g.windows(2).filter(|w| w[0].1.signum() != w[1].1.signum()).map(|w| (w[0], w[1])).min_by(|x, y| (x.0.0 - th).abs().total_cmp(&(y.0.0 - th).abs()));
-        let Some(((mut lo, mut glo), (mut hi, _))) = root else {
+        let Some(((mut lo, mut glo), (mut hi, mut ghi))) = root else {
             // Past `a`'s other contact: that end, between this arc and the last at the contact's angle.
+            d = t;
             let (mut c0, mut c1) = (c, next);
             let g_end = |cc: DVec3, gb: &mut DVec3| -> FResult<f64> {
                 let f = arc(cc)?;
@@ -3298,23 +3320,42 @@ fn rounds_crease([a, b]: [&BallEdge; 2], q: DVec3, own: DVec3, r: f64, scale: f6
                 }
             }
             let f = arc(c0)?;
-            out.push(at(c0, f, f.2));
+            let p = at(c0, f, f.2);
+            off_b(p, &mut gb)?;
+            out.push([p, c0, gb]);
             return Ok(Some(out));
         };
+        // (Regula falsi, Illinois: the stale end's value halved.)
+        let mut m = 0.5 * (lo + hi);
+        let mut stale = 0;
         for _ in 0..60 {
-            let m = 0.5 * (lo + hi);
+            m = if ghi != glo { (lo * ghi - hi * glo) / (ghi - glo) } else { 0.5 * (lo + hi) };
             let gm = off_b(at(next, frame, m), &mut gb)?;
+            if gm == 0.0 || (hi - lo).abs() < 1e-12 {
+                break;
+            }
             if gm.signum() == glo.signum() {
                 (lo, glo) = (m, gm);
+                if stale == 1 {
+                    ghi *= 0.5;
+                }
+                stale = 1;
             } else {
-                hi = m;
+                (hi, ghi) = (m, gm);
+                if stale == -1 {
+                    glo *= 0.5;
+                }
+                stale = -1;
             }
-            if hi - lo < 1e-12 {
+            if gm.abs() < r * 1e-13 {
                 break;
             }
         }
-        th = 0.5 * (lo + hi);
-        out.push(at(next, frame, th));
+        let p = at(next, frame, m);
+        d = t;
+        th = m;
+        off_b(p, &mut gb)?;
+        out.push([p, next, gb]);
         c = next;
     }
     Ok(None)
@@ -3338,7 +3379,7 @@ pub fn v_corner_crease(shape: &Shape, [a, b]: [usize; 2], r: f64) -> FResult<Opt
         let (eb, b0, b1) = ball(b)?;
         let close = |x: DVec3, y: DVec3| x.distance(y) < scale * 1e-9;
         let (q, own) = if close(a0, b0) || close(a0, b1) { (a0, a1) } else if close(a1, b0) || close(a1, b1) { (a1, a0) } else { return Ok(None) };
-        rounds_crease([&ea, &eb], q, own, r, scale)
+        Ok(rounds_crease([&ea, &eb], q, own, r, scale)?.map(|c| c.into_iter().map(|x| x[0]).collect()))
     })
 }
 

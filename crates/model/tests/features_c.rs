@@ -8098,3 +8098,51 @@ fn the_v_corner_rounds_of_impeller_fillet_29_cross_along_lives_crease() {
         assert!(off < mm(5e-3), "passes {} mm from live's (5.752, {}0.519, -43.75)", off / mm(1.0), sy);
     }
 }
+
+/// c2-impeller-loft's Fillet 29 (r 2 on the tube's edges with face 30 and with the plane x 5, meeting at two V corners)
+/// builds live's 39 faces (35 before): each corner's two rounds, face 30 carried on up to the plane's round, the far
+/// wall grown under the tube's round. Areas and boxes as live's (features 28 -> 29).
+#[test]
+fn impeller_fillet_29_builds_lives_v_corner_faces() {
+    let input = noshape_kernel::Shape::from_bin_bytes(include_bytes!("data/impeller-fillet29-input.bin")).unwrap();
+    let brep = String::from_utf8(input.to_brep_bytes().unwrap()).unwrap();
+    let mut s = Studio::new();
+    s.add("importForeign", move |p| p.set("blobData", ParamValue::Text(brep)));
+    let r = s.ok();
+    let b = &r.context.bodies[0];
+    assert_eq!(b.shape.faces().len(), 35);
+    let pick = |y: f64, len: f64| {
+        let e = b.shape.edges().iter().position(|e| e.edge_info().is_ok_and(|i| near(i.length, mm(len), mm(1e-4)) && i.start.distance(DVec3::new(mm(5.000003), mm(y), mm(-44.122231))) < mm(1e-4))).expect("the edge");
+        Reference::Edge((*b.edges[e]).clone())
+    };
+    let picked = vec![pick(-0.278921, 0.355654), pick(-0.278921, 5.748026), pick(0.278921, 5.748026), pick(0.278921, 0.355654)];
+    s.add("fillet", move |p| {
+        p.set("entities", ParamValue::Query(picked));
+        p.set("radius", expr("2 mm"));
+    });
+    let r = s.ok();
+    let shape = &r.context.bodies[0].shape;
+    assert_eq!((shape.faces().len(), shape.solids().len(), shape.is_valid()), (39, 1, true));
+    // (Live's new faces: area mm², box min and max in mm; ours within 0.5 % and 0.015 mm.)
+    let live = [
+        (8.9186, [0.704, 0.49, -46.774], [7.0, 1.335, -42.655]),
+        (2.7077, [5.0, 0.0, -44.544], [7.0, 1.372, -41.682]),
+        (8.9186, [0.704, -1.335, -46.774], [7.0, -0.49, -42.655]),
+        (2.7077, [5.0, -1.372, -44.544], [7.0, 0.0, -41.682]),
+        (171.6372, [0.704, 0.0, -46.774], [60.013, 1.019, -43.902]),
+        (171.6027, [0.704, -1.019, -46.774], [60.013, 0.0, -43.902]),
+        (8.0037, [1.252, 1.141, -45.067], [5.026, 2.908, -41.78]),
+        (7.9946, [1.252, -2.908, -45.067], [5.026, -1.141, -41.78]),
+        (88.2560, [5.0, -8.199, -42.426], [5.0, 8.199, -25.801]),
+    ];
+    let faces: Vec<(f64, DVec3, DVec3)> = shape.faces().iter().map(|f| {
+        let bx = f.bounding_box(true).unwrap();
+        (f.area().unwrap() / mm(1.0).powi(2), bx.min / mm(1.0), bx.max / mm(1.0))
+    }).collect();
+    for (area, lo, hi) in live {
+        let (lo, hi) = (DVec3::from(lo), DVec3::from(hi));
+        let got = faces.iter().find(|(_, a, b)| (*a - lo).abs().max_element() < 0.015 && (*b - hi).abs().max_element() < 0.015);
+        let Some(&(a, _, _)) = got else { panic!("no face in live's box {lo:?} {hi:?} (live {area} mm²)") };
+        assert!((a - area).abs() < 0.005 * area, "{a:.4} mm² in box {lo:?} {hi:?} (live {area})");
+    }
+}

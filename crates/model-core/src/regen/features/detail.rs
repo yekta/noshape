@@ -1177,6 +1177,10 @@ fn fillet_in(ev: &mut EvalCtx) -> FResult<()> {
         // A V corner OCCT never rounds: rolling balls first, as after its failed try (c2-impeller-loft's Fillet 29: that
         // try 0.5 of its 1.06 s).
         if !width && super::blend_section::v_corner_ahead(&body.shape, &edges) {
+            // (Its corners' faces built directly where every edge pairs into one: live's 39 faces, no Boolean.)
+            if super::blend_section::v_corners_blend(ev, bi, &edges, radius).is_ok() {
+                continue;
+            }
             if super::blend_section::rolling_ball_blend(ev, bi, &edges, radius, None).is_ok() {
                 continue;
             }
