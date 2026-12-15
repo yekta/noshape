@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-15 03:05 UTC. Read docs/DECISIONS.md
+Updated 2026-12-15 06:3x UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -9,7 +9,26 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
 - 12-13 14:59 RESUME HERE (newest; the blocks below hold where this doesn't say).
-  - 12-15 03:05 (NEWEST): skasm-mac = 871312cd2d (KEYS, queued earlier, not yet landed) + 5f7a498868 (local, NOT
+  - 12-15 06:3x (NEWEST): LANDED d6bb838d as a22f2d32 (KEYS + cutoff/tile press + s84 + midpoint 7.2 + ops fix:
+    sketch_offset on 2 chains errs "Can only offset a single chain at once.", filleted-face e2e offsets the outline
+    alone + TICKETS dups folded). QUEUED 069d2329 (960ec68892): a Line chain started on the Origin aligns with it no
+    more (chain_on_origin; phone-stand s16); a line ended on a point plumb/level with its start takes VERTICAL /
+    HORIZONTAL unless its start already is with a point there (s17; psui bracket test); Circle rim < 4.6 px from a
+    centre taken from a point makes no circle ((ii) probe + 2p1-left; 4.6 = between live 4.1 none / 5.1 one). Mac:
+    scene 487, psui sketch 1184 green. rp11 (vibe2 ~/tmp/skasm/rp11): r1, showcons t1-t3, over-constrained, sketch-
+    dimension-edit, far-line hover MATCH; 9 hover seeds still 4 vs 3 entities at s26: ours snaps line 2's Midpoint at
+    box (-7.5,-4) px on the walk (snap-trace) -> point+MIDPOINT+HORIZONTAL; the 02:28 binary may predate 7.2, or the
+    app's cursor is the pixel centre (7.0 px): rp12 running (vibe2 rebuild + hover 3-right + phone-stand, task log
+    ~/tmp/skasm/b39.log, out vibe2 ~/tmp/skasm/rp12). If rp12 still snaps: midpoint box reach must be < 7.0 and >
+    5.9 (sk28 woken) -> try 6.5/7.5. Detached on vibe2: ~/tmp/skasm/rp1110.sh (log ~/tmp/skasm/rp1110.log; rp11 done,
+    rp10 waits for the slot, uses vibe2's ~/agents/skasm-mac binary = rp12's fresh build): read rp10 for (jj) spline
+    -> Construction lit (ours lights only all-construction selections), (ll) model edge (28,0) no pick in live (but
+    live DOES pick the block's x=40 edge in circle-centre-to-model-edge: don't blanket), offset-pick-hexagon, (mm),
+    phone-stand. CIRCLE-SNAP-REACH: all open cases covered (rim-1-off-edge in apply_external_snap; 2p1 now) -> close
+    the row after rp10. Equal 2 circles: live2's ss-sketch-equal-two-circles (r 5.196 both) not on main yet: replay
+    when it lands (first pick drives, as ev1211). (kk) trim-spline refs: live2 answers as (yy) after its compaction.
+    Then (m) hover-state-matrix, (s).
+  - 12-15 03:05: skasm-mac = 871312cd2d (KEYS, queued earlier, not yet landed) + 5f7a498868 (local, NOT
     queued): Dimension placement with picks and Show constraints ON is a tile press on the tile itself (scene tool_down
     + psui glyph mouse_down: placing_dimension() ignores the margin), cutoff withdrawn (no code cutoff existed);
     solver Analysis.over: a solve reusing the drag-kept analysis keeps a redundant dimension Overconstrained
