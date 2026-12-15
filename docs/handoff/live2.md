@@ -24,10 +24,14 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   made, Trim deletes whole arc); dr454 x2 (OK plain click, PUT_OVERWRITE); tx161 (paste lands at pointer, never follows);
   drw431 x2 (no dimension at all today); zprobe-perp-c (glyph tile (1192..1211,510..529), reach 5 px; click inside selects
   the glyph, (1211,535) starts the line). Queued stack up to f5e6985b. Readers: c251/gc.py, gc2.py (tile pixel diffs).
-  22:3x DONE+sent: dt157 x3 (angle + opposite corner kept; 91bff1a4), Offset 19:19 a/b/c x2 (lone circle offsets;
-  polygon picks never do; 97932d9f; readers c255/rd.py, rd2.py). All lead-listed rows answered. Asked the lead (decision
-  needed) about the loft offset-plane recorder row (14:37). Lanes idle. Queue landing check: land.sh --status once, not looped.
-- Escape doesn't clear a sketch selection (clicks add/toggle): click empty space between probe targets. shift+7 = iso 0.290 mm/px.
+  22:3x DONE+sent: dt157 x3 (91bff1a4), Offset 19:19 x2 (97932d9f; c255/rd.py, rd2.py). All lead-listed rows answered.
+  LEAD 22:4x NEXT: (1) loft offset-plane recorder row (skasm 12-12 14:37): sketch_point on an offset plane must map through
+  the plane's own origin (face sketches already do); resolver in /root/live2-scratch/uip/run.mjs (lane.sh runs it; also
+  /root/live-pw/uip/run.mjs). Fix, then retake ev1212-loft-rect-to-circle-undo-redo (1 take), land, answer in REQUESTS.
+  (2) SKETCH HOVER MATRIX, same kit as hm1215 (c242 gen.py/tab.sh/cmp.py; tools/ui-parity/hover_matrix): entities (line,
+  arc, circle, spline + handles, point, constraint glyph, dimension, model edge/vertex) x state (none, selected, woken,
+  hovered-while-selected, under a drag) x tool (none, Line, Dimension, Trim, Offset); 2 takes each; land in batches; rows
+  to skasm (sketch) and psui (glyph/selection look). START with selected+hovered and woken points under Line.
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
 - put.py refuses when main's seed differs (PUT_OVERWRITE=1). Chains: wait on count > base (base = count BEFORE the predecessor). Recorder 12-14.1 list.submenu (DECISIONS e67545864e).
   Facts: shift-click on a dim drops geometry selection; wheel = page.mouse.wheel(0,dy); camera ease ~0.6-0.7 s; Sketch Offset = pick + Enter;
