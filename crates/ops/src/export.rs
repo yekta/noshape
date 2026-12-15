@@ -147,6 +147,9 @@ pub struct ExportSettings {
     pub face_colors: Vec<Vec<Option<[f32; 3]>>>,
     /// Each part's face names (as `face_colors`): its face appearances'.
     pub face_names: Vec<Vec<Option<String>>>,
+    /// Individual files: each part's file name (without extension) through the user's export rules (index = part);
+    /// empty: "<tab> - <part>".
+    pub entry_names: Vec<String>,
     /// The dialog's values of the formats not shown, given back on
     /// switching to them.
     pub memory: Box<SolidExportPrefs>,
@@ -439,6 +442,7 @@ impl Default for ExportSettings {
             pmi: Vec::new(),
             face_colors: Vec::new(),
             face_names: Vec::new(),
+            entry_names: Vec::new(),
             memory: Box::default(),
             name: String::new(),
             hidden_before_urdf: None,
@@ -505,9 +509,10 @@ fn part_files(s: &ExportSettings, ext: &str, parts: &[(String, k::Shape, [f32; 4
     let mut used = std::collections::HashSet::new();
     let mut out = Vec::new();
     for (i, p) in parts.iter().enumerate() {
-        let mut name = match tab {
-            Some(t) => sanitize(&format!("{t} - {}", p.0)),
-            None => sanitize(&p.0).replace(' ', "_"),
+        let mut name = match (tab, s.entry_names.get(i).filter(|n| !n.is_empty())) {
+            (Some(_), Some(n)) => sanitize(n),
+            (Some(t), None) => sanitize(&format!("{t} - {}", p.0)),
+            (None, _) => sanitize(&p.0).replace(' ', "_"),
         };
         while !used.insert(name.clone()) {
             name.push('_');
@@ -1819,6 +1824,15 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         let has = |name: &str| z.windows(name.len()).any(|w| w == name.as_bytes());
         assert!(has("Part Studio 1 - Part 1.stl") && has("Part Studio 1 - Part 2.stl"), "one entry per part");
+        // Live2 (rr): with the user's export rule applied to contents the entry is the rule's name ("P_Part 1_.stl").
+        let s = super::ExportSettings { entry_names: vec!["P_Part 1_".into()], ..s };
+        let block = k::make_box(&k::Plane::xy(), 0.04, 0.03, 0.01).unwrap();
+        std::fs::create_dir_all(&dir).unwrap();
+        let out = super::write_export(&s, &dir.join("out.zip"), vec![("Part 1".into(), block, [0.5; 4])]).unwrap();
+        let z = std::fs::read(&out).unwrap();
+        let _ = std::fs::remove_dir_all(&dir);
+        let n = usize::from(u16::from_le_bytes([z[26], z[27]]));
+        assert_eq!((String::from_utf8_lossy(&z[30..30 + n]), out.file_name().map(|f| f.to_string_lossy().to_string())), ("P_Part 1_.stl".into(), Some("out.zip".to_string())));
     }
 
     /// qa RHINO-GREEN: RHINO is offered only by a build that can write it;

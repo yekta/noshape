@@ -146,9 +146,22 @@ impl PartStudioView {
     /// Save `parts` as the dialog's Options say: to a file the user picks, or stored in a new tab, written off the UI
     /// thread. The result goes to the Notifications bell, "<name> was exported successfully." without the file's
     /// extension (live2 export-feel-1118: "l2 exp was exported successfully."; a drawing's names its ".pdf").
+    /// Part `part`'s file name in an individual-files zip named `zip`: the user's Part rule for `format`, else
+    /// "<zip> - <part>".
+    fn rule_entry_name(&self, zip: &str, part: &str, format: &str, cx: &App) -> String {
+        let props = self.display.bodies.iter().find(|b| b.name == part).and_then(|b| self.studio(cx).and_then(|s| s.part_properties.get(&b.id)).cloned());
+        let values = crate::export_naming::values(&self.doc.read(cx).name(), &self.studio_name(cx), part, props.as_ref());
+        crate::export_naming::default_name(noshape_model::export_rules::ExportElement::Part, format, &values, format!("{zip} - {part}"))
+    }
+
     fn save_parts_export(&mut self, mut s: ExportSettings, name: String, parts: Vec<(String, k::Shape, [f32; 4])>, window: &mut Window, cx: &mut Context<Self>) {
         let name = if name.is_empty() { self.studio_name(cx) } else { name };
         s.name = name.clone();
+        // Individual files with "Apply export rules to contents": each part's file through the user's Part rule (live2
+        // (rr): "P_Part 1_.stl"; with it off "<tab> - <part>.stl").
+        if s.individual && s.apply_rules {
+            s.entry_names = parts.iter().map(|p| self.rule_entry_name(&name, &p.0, s.format.label(), cx)).collect();
+        }
         // The saved file's own extension (OBJ downloads a .zip, as live).
         let ext = s.file_ext();
         let file = format!("{name}.{ext}");
