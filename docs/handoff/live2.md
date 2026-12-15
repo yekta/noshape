@@ -4,20 +4,23 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (02:18 UTC 12-15) lists/gens in /root/live2-scratch/l24 (c141 = c141-c143 gens/js/live*.json)
-- NOW 12-15 02:2x (lead queue (pp)(rr)(ss)): (pp) DONE c217 40/40 run: NO real drift (c217/flt.py filters recorder-only null sketch lists /
-  step-1 field state ok->error; 2 dimension prefills differ ~1 px = pointer precision); nothing re-recorded. (rr) bool 12-08 17:30 was already
-  answered 12-08 18:19; psui 11-28 05:3x ANSWERED in REQUESTS (live/psui/export-rule-zip-1215; rule via POST /api/exportrules
-  {userId,companyId:"",fileType,objectType:2=Part,category:"",nameConventionInternal "${0.<propId>}"}, removed; boxes back off/off).
-  (ss) RUNNING c220/gen.py: 8 seeds x 3 takes (names <seed>--t1..t3, compare then land ONE as <seed>): ss-sketch-mid-constraint-dim-edits,
-  ss-sketch-mid-drag-under-defined, ss-sketch-drag-fully-defined, ss-sketch-drag-under-defined (empty; end = sketch OK + c220/js/skgeo.js
-  geometry read), ss-ps-multi-select-faces-two-bodies, ss-ps-box-lr-window-both-bodies, ss-ps-box-rl-crossing-both-bodies,
-  ss-ps-box-lr-after-face-click (two-blocks default view = target (36.83,25.49,6.34), 0.064755 mm/px, centre px (1082.5,519): both parts
-  can't fit one window, so the box encloses Part 1 and crosses Part 2). Units l24-c220-l2 (sketch t1-t3) / l24-c220b-l4 (ps + 2 sketch t1).
-  Takes WITHOUT the final skgeo step (started before 02:05) must be re-run. c220/ck.py <names> summarises. Live facts: in the 21-entity
-  sketch, Equal on circles 2+3 is refused ("An equal constraint can only be added between two lines or two curves.") in every take, and the
-  next click (the slanted line) selects nothing; circle 3's centre snaps to rectangle 2's centre (MIDPOINT + a Point); the drawn rectangles
-  land ~10% smaller than the clicks (skgeo t2); the fully-defined sketch reports no change on drags (state has counts only; skgeo tells).
+## NOW (03:19 UTC 12-15) lists/gens in /root/live2-scratch/l24 (c141 = c141-c143 gens/js/live*.json)
+- NOW 12-15 03:19, lead queue (ss)(tt)(uu)(vv). (pp)(rr) DONE (no drift in c217; psui export-rule zip answered in REQUESTS).
+  (ss) batch 1 QUEUED (land.sh): 4 sketch seeds + 3 ss-asm-* (two-blocks IS an assembly start: c220's "ps" takes ran in the asm tab).
+  Left: c221 (unit l24-c221-l4, list c221/all.txt; seeds start overlap = PS, default view target 0, 0.275365 mm/px): ss-ps-multi-select-
+  faces-two-bodies, ss-ps-box-lr-window-part2 (23 faces+edges), -rl-crossing (31), -lr-window-both (36), -lr-after-face-click (24 = adds);
+  t1+t2 agree, t3 pending. ss-asm-drag-empty-after-face-pick: sc/out built (c220/keep, asm.json/asm.put), its --t3 first-ish on L2.
+  Equal: ss-sketch-equal-two-circles: live ACCEPTS Equal on 2 circles by click+e, e-first and box (t2; box fixed in c221/gen.py after
+  t1's thin box; t1 retake on L2 c222 list). The mid-sketch refusal = the pick landed inside circle 2 near its centre. TELL skasm
+  (ad626e1e...) after 3 takes. Landing: c220/mk.py spec -> .put, cu/put.py, commit, LAND_BIG_DELETE=1 NOSHAPE_LAND_QUEUE_HOST=vibe2 land.sh.
+  Analysis: c221/sel.py (selection per shot), c221/eq.py, c221/vv.py, c220/geo.py, c220/ck.py.
+- (vv) for psui (0f783f02..., lead-given id; not in roster): Move face Offset, boss-block, the boss top picked, reclick. t1: 0 mm centre
+  click keeps; 0 mm off-centre (12.5,1.5,20) keeps; +5 old place (10,0,20) REMOVES (field empty, error); +5 moved centre (10,0,25) keeps;
+  -15 old place REMOVES (differs from ev1214 s76 which kept). t2/t3 + offcentre +5 moved / -15 pending (c221 on L4, offcentre on L2 c222).
+- (tt) c222/gen.py: 21 seeds x3 (tt-bool-{union,subtract,intersect}-{click,box,row}, 3 keep variants, tt-ext-* merge scope add/remove/
+  intersect with all/part pick/none, tt-rev-*), unit l24-c222-l2 (after l24-c220-l2). Check t1s first (tab/checkbox names may miss).
+- (uu) drift 4: c223/all.txt = next 40 oldest (11-03 23:00 .. 11-04 00:11; sc copied from main), unit l24-c223-l4 after c221;
+  compare with c205/dr.py + c217/flt.py, re-record real drifts, tell owners.
 - DONE 23:58 (gg)(hh)(ii-mm), queue empty. (hh) c212: 40/40 ok; 2 re-recorded, queued 1028eae4 (roll-to-here: no 'Paste into sketch' when the clipboard is empty;
   show-dependencies-click-away: the panel stays open); rest recorder-only / sticky Fillet radius; qa told. (gg) c211/tm.txt: medians 0.84-1.32 s,
   nothing under ~0.76 s (ev1214-timing-*). Skasm (ii-mm) c213 probes, queued 2529220e (live.json has the answers; c213/js/sel.js CLEARS the selection,
@@ -40,9 +43,6 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   c100/gen100.py (+ H, HE, PART, B/BA, TOP, CS); menus {"do":"js","file":".../b60/js/menu2.js"} -> step['js']['items'];
   analysis ~/tmp/live/an2s.py / an4c.py, px ex21/px.py <n> a b; put cu/put.py (asserts every step ok); units
   systemd-run l24-<x>-<lane> ... ev/lane.sh <2|4> <list> (test -s the list first).
-- uip/run.mjs 12-13: {"chip":i,"field":F} now hovers/clicks chip i's own row (was: the field centre = chip 0 picture,
-  so c86 "chip 1" hovers were chip 0; seeds fixed to say so); {"button":"x","field":F,"index":i} = chip i's x.
-- LESSON (measured c95): picking a region on a part face AFTER New switches Extrude to Add by itself; pick the
   REGION first, then New. A preselected sketch + New + Symmetric overlapping the part also became Add (c93).
 - Live facts 12-13 (landed/queued): line from a circle rim made tangent; rim on a line/end -> TANGENT; rect side middle
   -> MIDPOINT+PERPENDICULAR; near origin/X axis snaps; point H/V alignment only at the SAME pixel; Escape once turns
@@ -61,7 +61,6 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   on enlarges hovers and clears a selection; selected sketch items show no hover change. Dialogs: re-clicking the
   flush pin top unpicks PART 1; one part can sit in Tools and Targets; empty-view click keeps picks; whole parts
   highlight in Boolean (top = side). Coaxial Booleans: closed by bool 12-13 (see git log c79-c81). Not doable in live UI: a04711's tilted axis.
-- Re-login after a server restart: bash /root/live2-scratch/bin/relogin2.sh <2|4>.
 ## NEXT (state 14:2x UTC 12-12; reports <=5 lines; CONTEXT: grep/tail/head|cut only, never dump outs/logs)
 00000. 12-12 00:1x constraints/Booleans/psui retakes DONE + landed (detail in docs/handoff/live2-archive.md).
 000000. lead 01:0x TASK DONE (state 02:0x): CDP-UNDER-LIST audit + 3 Part Studio batches. All reported (lead, psui, skasm, qa).
