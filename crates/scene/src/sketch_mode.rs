@@ -3316,7 +3316,15 @@ impl SketchEditor {
     fn direction_onto_curve(&self, i: &Inference, c: &Curve2, on: DVec2) -> Option<Inference> {
         let (a, dir) = zone_line(i)?;
         match *c {
-            Curve2::Line { a: la, b: lb } => self.direction_onto(i, la, lb - la),
+            // Along a line the crossing holds within a point's reach of it (the snaps matrix
+            // combo/perpendicular+line/along: 6 px along the line holds, 9 only on the line, though 9 px is 7.1 off
+            // the square's direction, within its reach).
+            Curve2::Line { a: la, b: lb } => {
+                let x = self.direction_onto(i, la, lb - la)?;
+                let m = self.screen_metric().unwrap_or(noshape_sketch::ScreenMetric(glam::DMat2::IDENTITY));
+                let t = (m.0 * (lb - la)).normalize_or_zero();
+                ((m.0 * (self.cursor? - x.position)).dot(t).abs() < self.world_per_px * INFERENCE_PX).then_some(x)
+            }
             Curve2::Circle { center, radius } | Curve2::Arc { center, radius, .. } => {
                 // |a + t dir - centre| = radius; a touching line's (near-zero) discriminant is its tangent point.
                 let w = a - center;

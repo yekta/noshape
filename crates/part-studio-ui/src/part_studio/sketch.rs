@@ -541,8 +541,9 @@ impl PartStudioView {
             self.doc.update(cx, |d, _| d.sketch_fillet_radius = Some(ed.fillet_radius));
             self.dim_input = None;
             (self.opts.editing_sketch, self.opts.sketch_plane, self.opts.sketch_dragging) = (None, None, false);
-            // Live: "Sketch could not be solved." goes when the sketch closes.
-            if self.message.as_ref().is_some_and(|(_, m)| m == crate::sketch_mode::SKETCH_NOT_SOLVED) {
+            // Live: "Sketch could not be solved." and "A constraint must involve something from the sketch." go when
+            // the sketch closes.
+            if self.message.as_ref().is_some_and(|(_, m)| m == crate::sketch_mode::SKETCH_NOT_SOLVED || m == crate::sketch_mode::CONSTRAINT_NEEDS_SKETCH) {
                 self.message = None;
             }
             self.ui.not_solved_closed_at = None;
@@ -8088,9 +8089,11 @@ impl PartStudioView {
                         this.refresh_scene(false, cx);
                         cx.notify();
                     }
+                    // A bubble that stays until the sketch closes, through Escape and other tools (live2
+                    // ev1214-session-bracket-variables s197-s215).
                     E::Constraint => {
-                        if let Some(ed) = &mut this.sketch {
-                            ed.message = Some(crate::sketch_mode::CONSTRAINT_NEEDS_SKETCH.into());
+                        if this.sketch.is_some() {
+                            this.message = Some((FeatureStatus::Error, crate::sketch_mode::CONSTRAINT_NEEDS_SKETCH.into()));
                         }
                         cx.notify();
                     }

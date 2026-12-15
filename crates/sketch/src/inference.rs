@@ -274,8 +274,14 @@ fn excluded(sk: &Sketch, ctx: &InferenceContext, id: EntityId) -> bool {
 /// [`InferenceContext::snap_radius`]. On screen a point is live's square instead (see [`infer`]).
 pub const POINT_REACH: f64 = 8.5 / 7.5;
 pub const MIDPOINT_REACH: f64 = 6.0 / 7.5;
-/// On screen, a midpoint's square next to a point's: 7.2 px of 7.5 (as a drawing tool's point pick, live 587 / 590).
-const MIDPOINT_SQUARE: f64 = 7.2 / 7.5;
+/// On screen a midpoint is a box along its curve there, under 7.5 px along it and 7.75 px across (live/feel
+/// sketch-gaps 1a: along a lone line's middle 6 px snaps, 7 doesn't, across 7 does; sketch-snaps reachZoomA "L
+/// midpoint", a steep line, 7.5 px across and 5 along snaps, 8.3 across doesn't; live2 dfa656df68
+/// "midpoint 2 off": 7.2 px across snaps; ev1213-...-then-end-above-it s24: a walk 8.3 px across, beside line 2's
+/// middle, doesn't wake it; zz2-line-mid-wake-pass-*: a pass crossing the line 3 to 7 px from its middle wakes it,
+/// 15, 30 and 60 px don't).
+const MIDPOINT_ALONG: f64 = 1.0;
+const MIDPOINT_ACROSS: f64 = 7.75 / 7.5;
 /// On screen the Origin takes a point within 5 px, not 6 (live te152-origin: a Line start 5 px right of it lands on it,
 /// 6 px off takes Vertical or Horizontal with it), in the default view and normal to the sketch alike.
 pub const ORIGIN_SCREEN_REACH: f64 = 5.5 / 7.5;
@@ -293,6 +299,9 @@ pub const DIRECTION_REACH_PX2: f64 = 360.0;
 /// ev1213-sketch-250px-ref-woken-then-76px-line-4deg-off, 0464861b3e -second-line-{7,8}deg-off-parallel (6.1 / 7.0 deg
 /// as clicked, 71 px), ev1213-sketch-{250,76}px-line-woken-then-*).
 const PARALLEL_REACH_PX: f64 = 8.0;
+/// Square to the chain's last line: the new line's end within this many px of the perpendicular, whatever its length
+/// (live2 zz-line-perp-reach-jump-L200 / -L100: 8 px off snaps at 200 and 100 px, 10, 13 and 16 px off at 200 don't).
+const CHAIN_PERPENDICULAR_REACH_PX: f64 = 9.0;
 /// The most a line can be off a woken line's direction and take PARALLEL (a short line's reach: live2 7048979df9, a 40
 /// px line about 10 deg off a 40 px one takes it, 15.4 deg doesn't).
 const PARALLEL_REACH_DEG: f64 = 15.0;
@@ -358,10 +367,13 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
         Some(m) => m.box_len(v) < r && left_ok(v),
         None => v.length() <= headless,
     };
-    // A curve's middle reaches a little less on screen (live2 ev1213-sketch-hover-first-line-start-then-end-above-it
-    // s24: a walk passing line 2's middle 7.5 px off doesn't wake it; sk28-trim-drag-through-undo s23: 5.9 px off does).
-    let in_mid = |v: DVec2| match ctx.screen {
-        Some(m) => m.box_len(v) < r * MIDPOINT_SQUARE && left_ok(v),
+    // A curve's middle: a box along the curve there (`MIDPOINT_ALONG` by `MIDPOINT_ACROSS`; sk28-trim-drag-through-undo
+    // s23: 5.9 px off wakes it).
+    let in_mid = |v: DVec2, along: DVec2| match ctx.screen {
+        Some(m) => {
+            let (w, t) = (m.0 * v, (m.0 * along).normalize_or_zero());
+            w.dot(t).abs() < r * MIDPOINT_ALONG && w.perp_dot(t).abs() < r * MIDPOINT_ACROSS && left_ok(v)
+        }
         None => v.length() <= r_mid,
     };
     let mut out: Vec<Inference> = Vec::new();
@@ -405,20 +417,21 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
             }
             _ => {
                 let Some(c) = sk.curve(e.id) else { continue };
-                if !c.bbox().expanded(ctx.screen.map_or(r, |m| m.reach(r))).contains(cursor) {
+                if !c.bbox().expanded(ctx.screen.map_or(r, |m| m.reach(r * MIDPOINT_ACROSS))).contains(cursor) {
                     continue;
                 }
                 // midpoints
                 match &c {
                     Curve2::Line { a, b } => {
                         let m = (*a + *b) * 0.5;
-                        if in_mid(m - cursor) {
+                        if in_mid(m - cursor, *b - *a) {
                             push(&mut out, InferenceKind::Midpoint, m, Some(e.id), None, vec![AutoConstraint::MidpointOf(e.id)], 1);
                         }
                     }
                     Curve2::Arc { start_angle, end_angle, .. } => {
-                        let m = c.point(0.5 * (start_angle + end_angle));
-                        if in_mid(m - cursor) {
+                        let mid = 0.5 * (start_angle + end_angle);
+                        let m = c.point(mid);
+                        if in_mid(m - cursor, c.tangent(mid)) {
                             push(&mut out, InferenceKind::Midpoint, m, Some(e.id), None, vec![AutoConstraint::MidpointOf(e.id)], 1);
                         }
                     }
@@ -777,7 +790,11 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                         // chain's corner after a vertical stored HORIZONTAL).
                         EntityKind::Line => {
                             let perp = dir.perp();
-                            if dir.x.abs() > 1e-9 && dir.y.abs() > 1e-9 && near(ang, perp.y.atan2(perp.x)) {
+                            let tol = match ctx.screen {
+                                Some(_) => (CHAIN_PERPENDICULAR_REACH_PX * r / SNAP_RADIUS_PX / seen(d)).min(1.0).asin(),
+                                None => ctx.angle_tolerance,
+                            };
+                            if dir.x.abs() > 1e-9 && dir.y.abs() > 1e-9 && near_within(ang, perp.y.atan2(perp.x), tol) {
                                 push(&mut out, InferenceKind::Perpendicular, proj_on(perp), Some(e.id), Some(a), vec![AutoConstraint::PerpendicularTo(e.id)], 2);
                             }
                         }
@@ -1186,15 +1203,19 @@ mod tests {
         assert_eq!(got(6.0), Some(vec![AutoConstraint::HorizontalWith(ORIGIN)]));
     }
 
-    /// Live2 ev1213-sketch-hover-first-line-start-then-end-above-it s24 (a walk 7.5 px left of line 2's middle: none) and
-    /// sk28-trim-drag-through-undo s23 (5.9 px below it: woken): a line's middle reaches 7.2 px on screen.
+    /// A line's middle is a box along the line, under 7.5 px along by 7.75 across (`MIDPOINT_ALONG`): live/feel
+    /// sketch-gaps 1a, 6.5 px along snaps, 7.5 doesn't; sketch-snaps "L midpoint", 5 along and 7.5 across snaps, 5.5
+    /// and 8.3 doesn't; live2 ev1213-...-then-end-above-it s24, a walk 8.3 px across beside line 2's middle, none;
+    /// sk28-trim-drag-through-undo s23, 5.9 px across, woken; dfa656df68, 7.2 px across, snaps.
     #[test]
-    fn a_lines_middle_reaches_7p2_px_on_screen() {
+    fn a_lines_middle_reaches_7p5_px_along_it_and_7p75_across() {
         let mut sk = Sketch::new();
         let l = sk.add_line(v(-100.0, 50.0), v(100.0, 50.0));
         let ctx = InferenceContext { tool: SketchTool::Line, snap_radius: 7.5, origin: false, screen: Some(crate::geom::ScreenMetric(glam::DMat2::IDENTITY)), ..Default::default() };
-        let mid = |x: f64, y: f64| infer(&sk, v(x, y), &ctx).iter().any(|i| i.kind == InferenceKind::Midpoint && i.entity == Some(l));
-        assert_eq!((mid(-7.5, 54.0), mid(0.0, 44.1), mid(-7.0, 50.0)), (false, true, true));
+        let mid = |along: f64, across: f64| infer(&sk, v(-along, 50.0 + across), &ctx).iter().any(|i| i.kind == InferenceKind::Midpoint && i.entity == Some(l));
+        for (along, across, takes) in [(0.0, 8.3, false), (0.0, -5.9, true), (0.5, 7.2, true), (4.96, 7.5, true), (5.5, 8.3, false), (6.5, 0.0, true), (7.5, 0.0, false), (15.0, 0.0, false)] {
+            assert_eq!(mid(along, across), takes, "{along} px along, {across} across");
+        }
     }
 
     #[test]
@@ -1255,6 +1276,23 @@ mod tests {
         assert!(on(&sk, v(5.75, 0.0)) && !on(&sk, v(6.3, 0.0)), "to the right: 5.75 px, not 6.3");
         let diag = |d: f64| v(-d, d) * std::f64::consts::FRAC_1_SQRT_2;
         assert!(on(&sk, diag(10.0)) && !on(&sk, diag(11.0)), "diagonally: 10 px, not 11");
+    }
+
+    /// Live2 zz-line-perp-reach-jump-L200 / -L100: square to the chain's last line, the new line's end 8 px off the
+    /// perpendicular snaps at 200 and at 100 px long (3 and 5 px too), 10, 13 and 16 px off at 200 px don't; live2
+    /// e6ca3bf75b ev1213-sketch-chain-fourth-point-at-second-y: 5.1 px off at 46 px (6.3 deg) snaps.
+    #[test]
+    fn a_chain_corner_is_square_within_9_px_of_the_end_at_any_length() {
+        let mut sk = Sketch::new();
+        let dir = DVec2::from_angle(30f64.to_radians());
+        let start = sk.add_point(-dir * 150.0);
+        let joint = sk.add_point(v(0.0, 0.0));
+        sk.add_line_between(start, joint).unwrap();
+        let ctx = InferenceContext { tool: SketchTool::Line, anchor: Some(v(0.0, 0.0)), anchor_point: Some(joint), snap_radius: 7.5, origin: false, screen: Some(crate::geom::ScreenMetric(glam::DMat2::IDENTITY)), ..Default::default() };
+        let square = |len: f64, off: f64| infer(&sk, dir.perp() * len + dir * off, &ctx).iter().any(|i| i.kind == InferenceKind::Perpendicular);
+        for (len, off, takes) in [(200.0, 8.0, true), (200.0, 10.0, false), (200.0, 13.0, false), (200.0, 16.0, false), (100.0, 3.0, true), (100.0, 5.0, true), (100.0, 8.0, true), (46.0, 5.1, true)] {
+            assert_eq!(square(len, off), takes, "{len} px long, {off} px off");
+        }
     }
 
     /// Live2's catalogue ("wakeSummary"): a woken sketch line gives PARALLEL and PERPENDICULAR through the start,

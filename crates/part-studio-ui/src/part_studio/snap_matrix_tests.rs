@@ -143,8 +143,8 @@ fn rows() -> Vec<Row> {
         // (With the pointer to its right a point or a circle's rim reaches 6 px: live2 bc5d877260, 2398c1a3, 33962d4c.)
         point_row("reach/line-end/straight", VERTICAL_LINE, S, C(0., 80.), (1., 0.), false, &["COINCIDENT"]),
         point_row("reach/line-end/diagonal", VERTICAL_LINE, S, C(0., 80.), d, true, &["COINCIDENT"]),
-        // (Along (0.45, 0.89): 9 px snaps, 10 doesn't.)
-        Row { snaps: 8.0, not_from: Some(10.5), far: Far::Without, ..point_row("reach/line-midpoint", VERTICAL_LINE, S, C(0., 0.), (0.4472, 0.8944), false, &["MIDPOINT"]) },
+        // (Live's steep L, the pointer along (0.45, 0.89) on screen: 0.83 across it, 0.55 along; 9 px snaps, 10 doesn't.)
+        Row { snaps: 9.0, not_from: Some(10.0), far: Far::Without, ..point_row("reach/line-midpoint", VERTICAL_LINE, S, C(0., 0.), (-0.8341, 0.5516), false, &["MIDPOINT"]) },
         band_row("reach/line/across", VERTICAL_LINE, S, C(0., 30.), (1., 0.), &["COINCIDENT"]),
         // A midpoint near a crossing (live sketch-gaps 1a): no intersection point; the midpoint wins wherever it is in
         // reach (6 px towards the crossing), then the crossing line's on-curve point (7 px on, 3 px from the crossing).
