@@ -151,7 +151,7 @@ pub enum Fail {
     Tangent,
     /// The faces lie on one surface where they meet (the Boolean's same-domain faces: OCCT's).
     Coincident,
-    /// A section runs along an edge of a face (an edge on the other face: OCCT's, whose sections there follow its edges').
+    /// A section lies just past a face's side (along its edge: OCCT's, whose sections there follow its edges').
     OnEdges,
     /// Too many overlapping cells: the surfaces lie close along a stretch (or coincide).
     Crowded,
@@ -361,21 +361,6 @@ impl Marcher<'_> {
     /// How far `p` is from the faces' shared edges.
     fn off(&self, p: DVec3) -> f64 {
         self.shared.iter().map(|&i| &self.edges[0][i]).filter(|e| e.near_box(p, ALONG)).map(|e| e.dist(p)).fold(f64::INFINITY, f64::min)
-    }
-
-    /// Whether `sec` runs along the edges of either face over its length: all of 31 points inside it within [`ALONG`]
-    /// of that face's edges (where OCCT keeps or drops such a section, or splits it between the faces either side of
-    /// that edge, by whether its own marching finds it).
-    fn along_edges(&self, sec: &Section) -> bool {
-        let near = |es: &[Edge3], p: DVec3| es.iter().any(|e| e.near_box(p, ALONG) && e.dist(p) <= ALONG);
-        let inside: Vec<DVec3> = (1..32).map(|k| sec.curve.at(sec.t0 + (sec.t1 - sec.t0) * k as f64 / 32.0)).collect();
-        self.edges.iter().any(|es| inside.iter().all(|&p| near(es, p)))
-    }
-
-    /// Whether any of 33 points of `sec` (its ends too) lies within [`ALONG`] of an edge of each face.
-    fn near_both(&self, sec: &Section) -> bool {
-        let near = |es: &[Edge3], p: DVec3| es.iter().any(|e| e.near_box(p, ALONG) && e.dist(p) <= ALONG);
-        (0..=32).map(|k| sec.curve.at(sec.t0 + (sec.t1 - sec.t0) * k as f64 / 32.0)).any(|p| near(&self.edges[0], p) && near(&self.edges[1], p))
     }
 
     /// The least sine between the two normals at 31 points inside `sec`.
@@ -780,8 +765,8 @@ pub fn sections(a: Domain, b: Domain) -> Result<Vec<Section>, Fail> {
 pub const FAMILIES: [&str; 13] = ["extrusion x extrusion", "extrusion x nurbs", "extrusion x rational nurbs", "extrusion x revolution", "extrusion x sphere", "extrusion x torus", "nurbs x rational nurbs", "nurbs x revolution", "nurbs x torus", "rational nurbs x rational nurbs", "rational nurbs x torus", "revolution x revolution", "sphere x torus"];
 
 /// Each pair's sections (faces of `bodies`, by argument) where they are this marcher's for the Boolean: a pair of
-/// [`FAMILIES`] marched without failing, no section of it coming within [`ALONG`] of an edge of each face anywhere
-/// (OCCT keeps or drops those by its own marching); None where OCCT's.
+/// [`FAMILIES`] marched without failing, sections along the faces' edges too (the corpora's Booleans as OCCT's with
+/// them, 12-15); None where OCCT's.
 pub fn own(bodies: &[&crate::Body], pairs: &[crate::FacePair]) -> Vec<Option<Vec<Section>>> {
     let one = |k: usize| {
         let ((ia, fa), (ib, fb)) = pairs[k];
@@ -791,8 +776,7 @@ pub fn own(bodies: &[&crate::Body], pairs: &[crate::FacePair]) -> Vec<Option<Vec
             return None;
         }
         let m = Marcher::new(a.domain(), b.domain());
-        let secs = sections_of(&m).ok()?;
-        (!secs.iter().any(|s| m.near_both(s))).then_some(secs)
+        sections_of(&m).ok()
     };
     crate::boolean::par_map_each(pairs.len(), &one).unwrap_or_else(|_| vec![None; pairs.len()])
 }
@@ -825,9 +809,6 @@ fn sections_of(m: &Marcher) -> Result<Vec<Section>, Fail> {
             }
         };
         for sec in m.off_shared(sec) {
-            if m.along_edges(&sec) {
-                return Err(Fail::OnEdges);
-            }
             if m.least_sine(&sec) < TOUCH_SIN {
                 return Err(Fail::Tangent);
             }
