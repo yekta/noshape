@@ -1007,8 +1007,8 @@ impl Sketch {
 
     /// A circle made Tangent to an arc touches it on the arc's span (live maker-tangent-to-used-arc s16: a circle off
     /// the arc's quarter moves through its centre to touch the quarter from inside, its radius kept): when the nearer
-    /// contact is off the span, a circle not yet constrained moves along its line through the arc's centre to the
-    /// nearest distance whose contact is on it.
+    /// contact is off the span, a circle not yet constrained and not touching the arc's circle moves along its line
+    /// through the arc's centre to the nearest distance whose contact is on it.
     /// A free point made the midpoint of a free arc: the arc keeps its centre, radius and the end nearer the point, its
     /// other end turning so its middle is the point's direction from the centre, where the point lands (live
     /// cc153-midpoint-arc: the arc shortened from its far end).
@@ -1199,8 +1199,10 @@ impl Sketch {
         // circle touches on the far side).
         let touch = [big + r, -(big + r), (big - r).abs(), -(big - r).abs()].map(|t| (t, if r > big && t.abs() < big + r { -t.signum() } else { t.signum() }));
         let nearest = |ok: &dyn Fn(DVec2) -> bool| touch.iter().filter(|(_, side)| ok(u * *side)).min_by(|x, y| (x.0 - len).abs().total_cmp(&(y.0 - len).abs())).copied();
-        let Some((_, side)) = nearest(&|_| true) else { return };
-        if on_span(u * side) {
+        let Some((at, side)) = nearest(&|_| true) else { return };
+        // Drawn touching the arc's circle (the Circle tool's rim on its missing span) it stays (live
+        // ev1214-probe-below-profile-hover s25).
+        if on_span(u * side) || (at.abs() - len).abs() <= 1e-9 {
             return;
         }
         let Some((t, _)) = nearest(&on_span) else { return };

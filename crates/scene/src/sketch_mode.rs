@@ -24250,6 +24250,16 @@ mod tests {
         let touch = mm(8.94, -4.47);
         assert!(tangent(&arc, mm(40.0, -20.0), touch - u * 10.0 * px * 1e-3), "10 px off the arc's circle");
         assert!(!tangent(&arc, mm(40.0, -20.0), touch - u * 13.0 * px * 1e-3), "13 px off");
+        // Live ev1214-probe-below-profile-hover s25: tangent to the missing span, the circle stays where it was drawn.
+        let (mut ed, mut d) = editor(Tool::Circle);
+        ed.world_per_px = 1e-3 / 3.632;
+        let arc = d.sketch.add_arc(mm(30.0148, 10.1197), mm(30.0148, 0.0), mm(30.0148, 20.2393));
+        click(&mut ed, &mut d, mm(15.1451, 10.0508));
+        click(&mut ed, &mut d, mm(19.0, 10.0508));
+        let circle = d.sketch.entities().find(|e| e.kind() == EntityKind::Circle).map(|e| e.id).unwrap();
+        let centre = d.sketch.entity(circle).and_then(|e| e.center()).and_then(|c| d.sketch.point(c)).unwrap() * 1e3;
+        let tangent = d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Tangent { a, b } if a == arc || b == arc));
+        assert!(tangent && (centre - v(15.1451, 10.0508)).length() < 1e-3, "tangent {tangent}, centre {centre}");
     }
 
     /// Live sk553-extend-toward-circle-gap s34-s36: a circle's radius clicked 1 mm inside the face's right edge (x 40)
