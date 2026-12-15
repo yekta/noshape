@@ -1,0 +1,340 @@
+{
+ "area": "sketch",
+ "source": "live2 12-15 (skasm 12-15 19:19)",
+ "start": "empty",
+ "name": "ev1215-probe-offset-click-space-c-polygon-circle-plain--t1",
+ "about": "skasm 12-15 19:19: what stops Offset's click in space after a polygon's construction circle is picked. Empty, Sketch on Top, n; (c) the seed's inscribed hexagon (s60-s72: centre (-30,-20), (-20,-20), Enter), its construction circle clicked at (-21.155,-15.01) (30 deg, off the edges) and toggled to non-construction with q (zoomed in 20 wheel steps at (-25,-17.5) for the pick, zoomed back out after) and a click in empty space at (40,30) to clear the selection (Escape keeps it); then ev1214-probe-offset-pick-hexagon-selfix's s122-s134: Offset, hover (-20,-20) 600 ms, sel.js, click (-20,-20), sel.js, skall.js, shot jj-offset-pick, hover (-14,-20) 700 ms, shot jj-offset-hover (a preview?), click (-14,-20), skall.js, shot jj-offset-done; Escape Escape, skall.js. Live: the hexagon's construction circle made plain (zoomed in 20 wheel steps, 0.087 mm/px, for the q pick): Offset's pick at (-20,-20) now takes a hexagon edge (JFF), not the circle; a preview shows by the right edge and moves at the hover, but the click at (-14,-20) makes no offset (8 entities before and after) and clears the selection.",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Inscribed polygon"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -30,
+     -20
+    ]
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     -30,
+     -20
+    ]
+   }
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -20,
+     -20
+    ]
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     -20,
+     -20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "world": [
+     -25,
+     -17.5,
+     0
+    ]
+   },
+   "dy": -120,
+   "times": 20
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     -21.155,
+     -15.01
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c213/js/sel.js"
+  },
+  {
+   "do": "key",
+   "key": "q"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "world": [
+     -25,
+     -17.5,
+     0
+    ]
+   },
+   "dy": 120,
+   "times": 20
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     40,
+     30
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c213/js/sel.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "shot",
+   "name": "setup"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Slot",
+    "menu": "Offset"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -20,
+     -20
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c213/js/sel.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     -20,
+     -20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c213/js/sel.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "shot",
+   "name": "jj-offset-pick"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -14,
+     -20
+    ]
+   },
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "jj-offset-hover"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     -14,
+     -20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "shot",
+   "name": "jj-offset-done"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  }
+ ]
+}
