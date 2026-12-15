@@ -433,6 +433,35 @@ fn create_variable_keeps_a_variable_expression_as_typed(cx: &mut TestAppContext)
     );
 }
 
+/// Live2 ev1214-session-variables s166, s177: with #a's dialog open, the Variables below it read as typed ("#t = 0.25 in",
+/// "#h = #a * 2"), the ones above and every row once it closes read their values.
+#[gpui::test]
+fn variables_below_the_edited_one_read_as_typed(cx: &mut TestAppContext) {
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "assignVariable", "params": { "mode": "ASSIGNED", "variableType": "LENGTH", "name": "w", "lengthValue": "40 mm" } },
+        { "type": "assignVariable", "params": { "mode": "ASSIGNED", "variableType": "LENGTH", "name": "a", "lengthValue": "0.25 in" } },
+        { "type": "assignVariable", "params": { "mode": "ASSIGNED", "variableType": "LENGTH", "name": "t", "lengthValue": "0.25 in" } },
+        { "type": "assignVariable", "params": { "mode": "ASSIGNED", "variableType": "LENGTH", "name": "h", "lengthValue": "#a * 2" } }
+    ] });
+    let (window, view) = part_studio_from(cx, "fl-var-typed", Some(start));
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let names = |cx: &mut TestAppContext| cx.update(|cx| {
+        let v = view.read(cx);
+        v.studio(cx).unwrap().features.iter().map(|f| v.shown_feature_name(f, cx)).collect::<Vec<_>>()
+    });
+    let closed = ["#w = 40 mm", "#a = 6.35 mm", "#t = 6.35 mm", "#h = 12.7 mm"].map(String::from).to_vec();
+    assert_eq!(names(cx), closed, "closed");
+    let a = cx.update(|cx| view.read(cx).studio(cx).unwrap().features[1].id);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(a, w, cx))).unwrap();
+    draw(cx, window);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_some());
+    assert_eq!(names(cx), ["#w = 40 mm", "#a = 6.35 mm", "#t = 0.25 in", "#h = #a * 2"].map(String::from).to_vec(), "#a open");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.cancel_edit(w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_none());
+    assert_eq!(names(cx), closed, "closed again");
+}
+
 /// Live2 ev1213-material-variable-tab-type-length-variable (vars): Material › Variable, "#" lists the variables with
 /// their values (no "New variable…"), "wid" leaves "#width", Tab closes the list keeping the text; ✓ does nothing
 /// (a length variable is no material), Esc closes the panel, nothing assigned.

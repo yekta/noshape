@@ -1198,7 +1198,20 @@ impl PartStudioView {
         // before ✓; ui-parity variable-new-edit-reedit).
         let edited = self.edit.as_ref().filter(|e| !f.custom_name && e.dialog.read(cx).feature.id == f.id).map(|e| e.dialog.read(cx).row_feature());
         let f = edited.as_ref().unwrap_or(f);
+        // Below the feature being edited nothing has regenerated: a Variable reads its value as typed (live2
+        // ev1214-session-variables s166: with #w open, "#t = 0.25 in", "#h = #w/2 + 3 mm").
+        if f.type_id == "assignVariable" && self.below_edited(f.id, cx) {
+            return noshape_model::interaction::display_name_computed(f, &|_| None);
+        }
         listed_name(f, &self.computed_values(f.id, cx), &self.doc.read(cx).session.doc.settings.units, &self.display.variables)
+    }
+
+    /// Whether `id` comes after the feature open in its dialog (an existing one).
+    fn below_edited(&self, id: FeatureId, cx: &App) -> bool {
+        let Some(edited) = self.edit.as_ref().map(|e| e.dialog.read(cx).feature.id) else { return false };
+        let Some(studio) = self.studio(cx) else { return false };
+        let at = |f: FeatureId| studio.features.iter().position(|x| x.id == f);
+        matches!((at(edited), at(id)), (Some(e), Some(i)) if i > e)
     }
 
     /// A row's text as the parity suite reads it: a custom feature's initials box first (live 2361: "uF uip Feature 1").
