@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-15 04:37 UTC; rulings a1fea508b1, aebefa2d6a). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
+RESUME HERE (12-15 05:2x UTC; rulings a1fea508b1, aebefa2d6a). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
 ymini2, one slot, long waits: timeout >= 5000 s) or vibex9 (default); gates + land queue vibe2. Kernel/brep/C++: bool's
 gate + g++-13 vibex9. F29 corners: each stage behind bool's gate (lead). Fillet SPEED is bool's (2d0091671f).
 LANDED 12-15: Fill/boss 7525043671, flange T1 432ee6c9f3, loft 8a491ba99b (core-s6 / core-loft-tn removed).
@@ -20,8 +20,14 @@ QUEUE:
    runner core-imp/.v29.sh on the Mac, logs ~/noshape-host/tmp/core-imp/v29.log). Findings: plain union of the two
    run-on rounds fails ("Failed to fillet selections."), as the old comment says. Split of each run-on by ONE ruled
    sheet (k::loft ruled between splines through c + 0.2 (p - c) and c + 3 (p - c) over the crease's (p, c)) WORKS:
-   long 1.922 kept / 0.589 off, short 0.940 kept / 1.464 off (long also cut at the c3 section plane); the fillet then
-   still fails later (finding where: v29c). Targets: live long round 8.9186, short 2.7077, no walls; ours now 8.5762 +
+   long 1.922 kept / 0.589 off, short 0.940 kept / 1.464 off (long also cut at the c3 section plane). Pairwise unions
+   (v29e): side -y long+short 1 solid 2.862 mm3 valid, body+long / body+short / body+both 1 solid valid; side +y the
+   same except body+both = 2 solids INVALID. The fillet then fails in its own union: "boolean failed: the union lost one
+   of its parts" (boolean.cpp union_lost_a_body; fuzzy 1e-7/1e-6 retries fail too). Final tool volumes: 0.8197 (short,
+   after ridge/ledge trims), 1.9223 (long), x2. NEXT: (a) hand the corner as ONE tool (long+short fused; needs dropping
+   the second index from `tools`/`of`), (b) see why +y body+both splits (mirror of -y), (c) the free-end
+   keep_by_face printed 0.908 for the long tool yet the final is 1.922: check the order (my TMPV block sits before
+   the free-end loop). All TMPV code + tmp_f29_fillet + .v29.sh are scratch: rewrite clean once it works. Targets: live long round 8.9186, short 2.7077, no walls; ours now 8.5762 +
    wall 0.2027, 2.3133 + wall 0.3864. Then the free-end slivers (0.0208 x2; live's tube starts x 0.704, ours 0.446).
    LIVE TOPOLOGY: core-scratch/c2-impeller-loft-live.jsonl.bak-core-0650 (features 28 -> 29), /root/tmp/core/live29.txt.
    A SCORE cause covering >= 3 docs goes ahead of the corners.
