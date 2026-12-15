@@ -6,7 +6,7 @@ LANDED 12-15: Fill/boss 7525043671, flange T1 432ee6c9f3, loft 8a491ba99b (core-
 PARKED: core-se ba397f6128 WIP split-edge sense (ruling aebefa2d6a; TICKETS SURFACE-SENSE-PARASOLID P3).
 QUEUE:
 1. F29 NATIVE BLEND CORNERS (c2-impeller-loft "Fillet Stevenrohr zum Halter"), staged lands each behind bool's gate.
-   STAGE 1 COMMITTED core-imp 01da16c7d5 (rebased on fdce033ad7), GATE RUNNING: unit core-gate-f29 on 2319a02e7d (same
+   STAGE 1 COMMITTED core-imp 01da16c7d5 (rebased on fdce033ad7), GATE RUNNING: unit core-gate-f29b on 01da16c7d5 (from core-imp tools/bool/.gate-core.sh: a copy outside the checkout FAILS; same
    tree, message amended after), output /root/tmp/core/gate-f29.out; vibe2 gate order shell4c, fillet1b, f29, fillet2.
    On PASS: `git diff --name-only origin/main | xargs touch -c` + land.sh from core-imp. Content: blend_section.rs
    `rounds_crease` (returns (point, ball centre) pairs since the stage-2 WIP; stage 1 commit returns points) + pub
