@@ -1,31 +1,36 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-14 22:51 UTC; ruling a1fea508b1). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=ymini2, one
-slot, long waits: timeout >= 7000 s); gates + land queue vibe2. model-core-only changes: T1 + land.sh, no gate;
+RESUME HERE (12-15 01:58 UTC; rulings a1fea508b1, aebefa2d6a). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
+ymini2, one slot, long waits: timeout >= 5000 s); gates + land queue vibe2. model-core-only: T1 + land.sh, no gate;
 kernel/brep/C++: bool's gate + g++-13 vibex9. Fillet SPEED is bool's (2d0091671f); core keeps fillet topology.
-QUEUE (lead a1fea508b1), in order:
-1. REQUEUE core-s6 (d5358b4d Fill INFO + 1e-3 Fill band + boss rim "too large") after the Mac run passes. It FAILED
-   land 1214-210731-2371846 (3 T1s: qa_regressions move_face_beside_tangent_fillets..., blend_over_smaller_fillets...,
-   features_c a_plates_outline_round_ending_under_a_tubes_rim...: the rim rule fired on a plate outline's corner arcs).
-   Fix UNCOMMITTED in core-s6 detail.rs round_too_large_on_face: the circle must be the planar face's whole boundary
-   (all the face's edges on that circle). Mac run (full noshape-model --test all + clippy model-core): output
-   /root/tmp/core/s6-fix.out (script core-s6/.fix.sh). On pass: amend/commit (git -c user.name=yekta -c
-   user.email=ngyekta@gmail.com commit --amend), git diff --name-only origin/main | xargs touch -c,
-   NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh from core-s6 (vibe2 target was removed: cold build).
-2. FLANGE BOOLEAN (live2 8c42968d): T1 features_b a_subtract_keeps_its_tools_when_their_pattern_grows in worktree
-   core-imp (uncommitted; 6-pin part pattern subtracted from a plate, pattern -> 8: expect plate + 2 new pins, Boolean
-   ok, 6 holes). Mac run output /root/tmp/core/imp-t1b.out (.t1b.sh). Passes -> commit as a T1 and land; fails -> port.
-3. F29 NATIVE BLEND CORNERS (c2-impeller-loft "Fillet Stevenrohr zum Halter", ours 45/123/79 vs live 39/107/69):
-   staged lands, each behind bool's gate. Ours makes 8 faces (4 bspline rounds 8.58/2.31 mm2 x2 + 4 planes 0.20/0.39
-   mm2 = V-corner wall planes) + 2 free-end slivers; live 4 faces. Listing /root/tmp/core/imp-q29.out (core-imp/.q29.sh,
-   saved doc Mac ~/noshape-host/tmp/core-imp). History + failed tool approaches: TICKETS IMPELLER-HALTER-F29-MITRE.
-   A SCORE cause covering >= 3 docs goes ahead of this.
-4. LOFT core-loft-tn 43b67b91b3: A/B clean (3 rounds, medians main 47.8 / loft 46.1 s, 0 features >= 100 ms and 2x).
-   Gate runs as systemd unit core-loft-gate4 (log /root/bool-scratch/gate-core-loft4.out; queued behind bool-fillet
-   since 22:06). Check with in-turn waits. LAND ON PASS (knurls-only = PASS): cd core-loft-tn; git diff --name-only
-   origin/main | xargs touch -c; NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh. Then remove core-loft-tn-gate /
-   core-loft-tn by exact name; delete Mac ~/noshape-host/tmp/core-ab/{main,loft}.bin.
-5. User-docs TMPTAG3 count after the loft gate: script core-f15/.udocs.sh (vibe2 only; mode-700 copies in ~/tmp/core/ud;
-   run via NOSHAPE_RB_HOST=vibe2 rb.sh from core-f15). Any hit -> T-junction work (DECISIONS 9eac39bfd8).
+QUEUED LANDS (the lead reports results): Fill/boss 2f5bd82035 from core-s6 (job bbc0fcf9; Mac noshape-model 824 pass,
+clippy clean); flange T1 60090ddb3c from core-imp (job 60090ddb: ours already keeps the 6 tools, no port); LOFT
+43b67b91b3 from core-loft-tn (job 6ce4e2e0; gate PASS knurls-only, model suite 157->158 to the end, 2537->2543
+features). After each lands: remove core-s6 / core-loft-tn by exact name (git status clean first; core-loft-tn-gate
+and Mac core-ab bins already removed). A failed land = next task, fix forward from the same worktree.
+PARKED: core-se ba397f6128 WIP split-edge sense (ruling aebefa2d6a: option (a), main keeps d41ea2fa9c; TICKETS
+SURFACE-SENSE-PARASOLID P3, goes ahead only when a parity doc depends on an edge's sense).
+QUEUE:
+1. F29 NATIVE BLEND CORNERS (c2-impeller-loft "Fillet Stevenrohr zum Halter"), staged lands each behind bool's gate.
+   STAGE 1 IN FLIGHT, core-imp UNCOMMITTED (on 60090ddb3c): blend_section.rs `rounds_crease` + pub `v_corner_crease`
+   (the V corner's crease: from the three-face ball's tube foot, marched along the long round's spine, each arc's
+   point on the short round, up to the long round's face-30 contact) + a TMPCREASE trace (remove before landing);
+   detail.rs TMPDUMP_DIR/TMPDUMP_NAME input dump (remove before landing); features_c.rs ignored tmp_f29_probe
+   (TMPF29=<brep>). Input dumped: Mac ~/noshape-host/tmp/core-imp/dump29/input.brep (edges 75/76/78/79: short
+   75/79 0.3557 mm, long 76/78 5.748 mm, R2; convert to .bin for the T1: Shape::from_bin_bytes as
+   impeller-fillet4-input.bin). Runner core-imp/.p29.sh (Mac). RESULT: crease START = live exactly (7, +-0.6343,
+   -44.544); END (5.0096, 1.2132, -42.6152) vs live JhE (5.0258, 1.1412, -42.6547), length 3.0567 vs live JhJ
+   2.9963, mid (5.675, 0.589, -43.725) vs (5.752, 0.519, -43.75). Trace run output /root/tmp/core/p29c.out: find
+   whether the 0.07 mm end gap is the march or face 30's extension (A's face-30 contact should cross x 5 at live's
+   Jhw (5.0, 1.1414, -42.6669)). Stage 1 lands when the crease matches live (T1: ends + length within live's band).
+   LIVE TOPOLOGY (core-scratch/c2-impeller-loft-live.jsonl.bak-core-0650, features 28 -> 29; listing
+   /root/tmp/core/live29.txt): new rounds JhC/JhK 8.9186 (long, x 0.704-7.0), JhG/JhO 2.7077 (short, x 5-7); crease
+   JhJ Ih (7, .634, -44.544) -> JhE; face 30 (Jha 8.0037) runs past x 5 to 5.026 (tiny triangle JhE/Jhw/JhY: KhRB
+   0.0289 = long round's face-30 contact, Jhd 0.3239 = short round x face 30); tube JhS starts x 0.704 (ours 0.446,
+   free-end slivers 0.0208 x2). Ours: rounds 8.5762 + wall 0.2027, 2.3133 + wall 0.3864 (walls = missing crease
+   pieces). STAGE 2: the V-corner tool as one solid bounded by the crease (no Boolean between the rounds), replacing
+   the walls (blend_section.rs ~4010 V corner / `whole` wedges). Then the free-end slivers.
+   A SCORE cause covering >= 3 docs goes ahead of the corners.
+2. User-docs TMPTAG3 count (now due: loft gate done): script core-f15/.udocs.sh (vibe2 only; mode-700 copies in ~/tmp/core/ud;
 DONE 12-14: TICKETS 988bed7bca (FILL-PLATE-EDGE-KINDS, FILL-SHAPE-AREA; recount 5 < 10, Fill (a) shelved). EDGE
 NAMING closed for core: live2 probes show ours names as live; enclosure s133 / ue470 s151 are end-on edge picks in ortho
 views (psui). trunk-hanger "0.75" message is downstream of "1.5" (P2). Impeller Stevenrohr is item 3.
