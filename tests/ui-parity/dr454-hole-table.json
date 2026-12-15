@@ -1,6 +1,6 @@
 {
  "name": "dr454-hole-table",
- "about": "Hole table tool: pick the Top view, its corner (0,0,0) as origin, OK, then click the sheet at (200,190) to place the table: its columns and rows (tags, X/Y, size, count), Escape. Live: Hole table tool: the panel opens with Show location data (on), Location precision 0.123 (Drawing), Views, Sheet, Order Top to bottom, Select fixed corner. A click in the Top view fills Views (Top); the plate's corner vertex fills Origin (Point), with X direction, Y direction and Holes to exclude still empty. The table only comes after OK: the panel closes, the tool stays on Hole table with the table on the cursor, and one sheet click places it and ends the tool (two Escapes leave it in place). The table is drawn as a ruled grid, but live's DRAWING_JSON export has no entry for it (only the title block's lines and notes), so its rows are not read here.",
+ "about": "Hole table tool: pick the Top view, its corner (0,0,0) as origin, OK, then click the sheet at (200,190) to place the table: its columns and rows (tags, X/Y, size, count), Escape. Live: Hole table tool: the panel opens with Show location data (on), Location precision 0.123 (Drawing), Views, Sheet, Order Top to bottom, Select fixed corner. A click in the Top view fills Views (Top); the plate's corner vertex fills Origin (Point), with X direction, Y direction and Holes to exclude still empty. The table only comes after OK: the panel closes, the tool stays on Hole table with the table on the cursor, and one sheet click places it and ends the tool (two Escapes leave it in place). The table is drawn as a ruled grid, but live's DRAWING_JSON export has no entry for it (only the title block's lines and notes), so its rows are not read here. (12-15 retake for skasm 12-12 13:19: the OK is a plain click step, not okif.js.)",
  "area": "drawing",
  "source": "live batch 454 (lead 12-07: drawings part 3)",
  "start": "holes-plate-drawing",
@@ -26,6 +26,10 @@
    "name": "tool"
   },
   {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b454/js/frm.js"
+  },
+  {
    "do": "click",
    "on": {
     "view_point": {
@@ -46,6 +50,10 @@
   {
    "do": "shot",
    "name": "view"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b454/js/frm.js"
   },
   {
    "do": "click",
@@ -70,6 +78,16 @@
    "name": "origin"
   },
   {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b454/js/frm.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
    "do": "wait",
    "until": "ms",
    "ms": 1200
@@ -77,6 +95,10 @@
   {
    "do": "shot",
    "name": "ok"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b454/js/frm.js"
   },
   {
    "do": "hover",
@@ -115,6 +137,18 @@
    "name": "placed"
   },
   {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b454/js/frm.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b454/js/rawann.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b454/js/tabdump.js"
+  },
+  {
    "do": "key",
    "key": "Escape"
   },
@@ -135,6 +169,10 @@
   {
    "do": "shot",
    "name": "end"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b454/js/rawann.js"
   }
  ]
 }

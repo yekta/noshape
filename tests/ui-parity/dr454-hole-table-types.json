@@ -1,6 +1,6 @@
 {
  "name": "dr454-hole-table-types",
- "about": "Hole table on the plate with tapped, counterbore, countersink and simple holes: tool, Top view, corner origin, OK, click the sheet at (200,190): the rows per hole type, Escape",
+ "about": "Hole table on the plate with tapped, counterbore, countersink and simple holes: tool, Top view, corner origin, OK, click the sheet at (200,190): the rows per hole type, Escape. Live: Hole table on the plate with tapped, counterbore, countersink and simple holes: the same flow (Top view, corner origin, OK, then one sheet click places the table). Its grid has more rows and columns than the simple plate's. Its contents are not in live's DRAWING_JSON export. (12-15 retake for skasm 12-12 13:19: the OK is a plain click step, not okif.js.)",
  "area": "drawing",
  "source": "live batch 454 (lead 12-07: drawings part 3)",
  "start": "hole-types-plate-drawing",
@@ -58,9 +58,23 @@
    "ms": 2000
   },
   {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b454/js/frm.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
    "do": "wait",
    "until": "ms",
    "ms": 1200
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b454/js/frm.js"
   },
   {
    "do": "click",
@@ -79,6 +93,18 @@
   {
    "do": "shot",
    "name": "placed"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b454/js/frm.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b454/js/rawann.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b454/js/tabdump.js"
   },
   {
    "do": "key",
@@ -101,6 +127,10 @@
   {
    "do": "shot",
    "name": "end"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b454/js/rawann.js"
   }
  ]
 }
