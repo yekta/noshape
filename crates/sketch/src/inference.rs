@@ -701,8 +701,9 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                 {
                     let to_c = center - a;
                     let dist = to_c.length();
-                    // In reach of either, the one with the circle on the line's right (live2 LINE-TANGENT-WHICH-SIDE:
-                    // from (5,5) at clicks 7°-45° the 43° tangent, mirrored the -11° one).
+                    // The one with the circle on the line's right, whatever the pointer (live2 LINE-TANGENT-WHICH-SIDE: from
+                    // (5,5) at clicks 7°-45° the 43° tangent, mirrored the -11° one). (Ending at the touching point is the
+                    // snap above, on either side.)
                     if dist > radius * (1.0 + 1e-9) {
                         let (base, off) = (to_c.y.atan2(to_c.x), (radius / dist).asin());
                         let t = base + off;
@@ -710,8 +711,8 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                         if d.dot(u) > 0.0 && (near(ang, t) || near(ang, base - off)) {
                             push(&mut out, InferenceKind::Tangent, a + u * d.dot(u), Some(w), Some(a), vec![AutoConstraint::TangentTo(w)], 2);
                             // Ending level with a woken point takes both, as a chain's tangent does (live
-                            // ev1214-session-sketch-heavy s47: TANGENT to the woken arc + HORIZONTAL with a midpoint,
-                            // over VERTICAL + HORIZONTAL 0.1 mm further from the pointer).
+                            // ev1214-session-sketch-heavy s47: TANGENT to the woken arc + HORIZONTAL with a midpoint;
+                            // sketch_mode ranks it over a nearer PERPENDICULAR + HORIZONTAL).
                             let ahead = |q: DVec2| seen(q - cursor) <= r && (q - a).dot(d) > 0.0;
                             if let Some((_, hp, hpos)) = best_h.filter(|_| u.y.abs() > 1e-6)
                                 && let q = a + u * ((hpos.y - a.y) / u.y)
@@ -1365,6 +1366,22 @@ mod tests {
         let r = infer(&sk, v(20.0, 5.0), &ctx);
         assert_eq!(r[0].constraints, vec![AutoConstraint::TangentTo(arc), AutoConstraint::HorizontalWith(mid)], "{r:?}");
         assert!((r[0].position - v(19.9917, 3.0979)).length() < 1e-3, "{r:?}");
+    }
+
+    /// Live2 ev1215-sketch-line-tangent-from-outside-circle-{upper,lower}: from (-29.7394, 0) to a circle at the origin,
+    /// r 10.1894, the end near either touching point lands on it, COINCIDENT + TANGENT (live's ends (-3.4911, ±9.5727)).
+    #[test]
+    fn a_line_from_outside_a_woken_circle_ends_on_the_touching_point_the_pointer_is_near() {
+        let mut sk = Sketch::new();
+        let a = v(-29.7394, 0.0);
+        let circle = sk.add_circle(DVec2::ZERO, 10.1894);
+        let ctx = InferenceContext { tool: SketchTool::Line, anchor: Some(a), snap_radius: 7.5 / 3.632, angle_tolerance: 12f64.to_radians(), woken: vec![circle], ..Default::default() };
+        for side in [1.0, -1.0] {
+            let touch = v(-3.4911, 9.5727 * side);
+            let r = infer(&sk, touch + v(0.4, 0.3 * side), &ctx);
+            assert_eq!(r[0].constraints, vec![AutoConstraint::OnCurve(circle), AutoConstraint::TangentTo(circle)], "side {side}: {r:?}");
+            assert!((r[0].position - touch).length() < 1e-3, "side {side}: {r:?}");
+        }
     }
 
     /// Live sketch-used-select-equal-circle s27: a line leaving an arc's end along its tangent, ending in line with the

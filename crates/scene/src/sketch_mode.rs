@@ -481,6 +481,9 @@ const EDGE_WAKE_REST: std::time::Duration = std::time::Duration::from_millis(60)
 /// and ev1213-sketch-hover-first-line-start-*: 0.8 s rests on the first line's start or inside did; a pass over line 2
 /// or a rest on an empty spot didn't). Above the replay's 20 ms move steps, below the seeds' rests.
 const POINT_AT_START_REST: std::time::Duration = std::time::Duration::from_millis(250);
+/// How near a line the pointer comes to wake its midpoint before the tool's first click, however briefly (live2 ev1215
+/// midpoint grid: stops 2.8 px off it and 4 or 8 px along it on it did; 3.7 px off, even 600 ms, didn't).
+const MID_WAKE_PX: f64 = 3.0;
 /// Stands for the woken model edge in an inference's constraints until the click uses the edge
 /// ([`SketchEditor::link_woken_edge`]).
 pub const WOKEN_EDGE: EntityId = EntityId(u32::MAX - 1);
@@ -790,6 +793,8 @@ pub struct SketchEditor {
     start_point_pending: Option<DVec2>,
     /// The last move's time and the sketch geometry under the pointer then.
     last_move: Option<(std::time::Instant, bool)>,
+    /// Spline handle arms a click took at their tip ([`Self::note_arm_pick`]): they read as the tip point.
+    tip_picked: Vec<EntityId>,
     pub inference: Option<Inference>,
     /// The entity the last freshly chosen snap was on: kept while it is still under the pointer (live's getInference
     /// lastInferenceTarget; not cleared when nothing is under the pointer).
@@ -1859,6 +1864,7 @@ impl SketchEditor {
             pointer_rests: false,
             start_point_pending: None,
             last_move: None,
+            tip_picked: Vec::new(),
             scene_arms: None,
             tool: Tool::Select,
             last_tool: None,
@@ -2367,7 +2373,7 @@ impl SketchEditor {
             align_radius: self.exact_inference.then_some(self.world_per_px * 1e-3),
             exclude: Vec::new(),
             origin: true,
-            woken: self.woken.iter().copied().filter(|w| Some(*w) != own_start).chain(self.near_last_line_end(sk, p)).collect(),
+            woken: self.woken.iter().copied().filter(|w| Some(*w) != own_start).chain(self.near_last_line_end(sk, p)).chain(self.woken_mid_ends(sk, anchor.is_some())).collect(),
             woken_at: self.woken_edge.as_ref().map_or(Vec::new(), |(_, a, z)| vec![(WOKEN_EDGE_ENDS[0], *a), (WOKEN_EDGE_ENDS[1], *z)]).into_iter().chain(self.woken_point.as_ref().map(|(_, q)| (WOKEN_POINT, *q))).chain(self.woken_mid_points(sk)).chain(self.woken_edge_mid.as_ref().filter(|w| self.cursor.is_none_or(|c| (c - w.1).length() > self.world_per_px * INFERENCE_PX)).map(|w| (WOKEN_EDGE_MID, w.1))).chain(self.arc_centre_anchor()).collect(),
             screen: self.screen_metric(),
             opened_below: self.opened_below,
@@ -2540,7 +2546,13 @@ impl SketchEditor {
             // sk31-busy-mid-end-tan; it beats the line level on the circle further off: sn200-tangent-end s24.)
             let tangent = |i: &Inference| i.constraints.iter().any(|c| matches!(c, AutoConstraint::TangentTo(e) if i.constraints.contains(&AutoConstraint::OnCurve(*e))));
             let outranked = crossings.iter().any(aligned);
-            if let Some(mut x) = crossings.into_iter().min_by(|a, b| (outranked && tangent(a)).cmp(&(outranked && tangent(b))).then(a.distance.total_cmp(&b.distance))) {
+            // (A line tangent to a curve ranks over one perpendicular to a line, nearer or not: live2 s47, 0.11 mm
+            // nearer.)
+            let tangent_line = |i: &Inference| i.constraints.iter().any(|c| matches!(c, AutoConstraint::TangentTo(e) if !i.constraints.contains(&AutoConstraint::OnCurve(*e))));
+            let perpendicular = |i: &Inference| i.constraints.iter().any(|c| matches!(c, AutoConstraint::PerpendicularTo(_)));
+            let below_tangent = crossings.iter().any(tangent_line);
+            let rank = |i: &Inference| (outranked && tangent(i), below_tangent && perpendicular(i) && !tangent_line(i));
+            if let Some(mut x) = crossings.into_iter().min_by(|a, b| rank(a).cmp(&rank(b)).then(a.distance.total_cmp(&b.distance))) {
                 if aligned(&x) && x.constraints.len() >= 2 {
                     x.priority = x.priority.min(1);
                 }
@@ -2778,6 +2790,29 @@ impl SketchEditor {
         self.woken_quads.retain(|x| *x != q);
         self.woken_quads.insert(0, q);
         self.woken_quads.truncate(WOKEN_QUADS.len());
+    }
+
+    /// The ends of the lines whose midpoint woke, for a line's end (`anchored`): the nearest of the three levels it (live2
+    /// ev1215 midpoint grid: HORIZONTAL with line 2's start, 1.76 mm off, over its midpoint, 2.23 mm); not for its start
+    /// (live2 06d42861cf: a start 1.75 px off the hovered line's end isn't VERTICAL to it).
+    fn woken_mid_ends(&self, sk: &Sketch, anchored: bool) -> Vec<EntityId> {
+        let lines = self.woken_mids.iter().filter(|_| anchored);
+        lines.filter_map(|l| sk.endpoints(*l)).flat_map(|(s, e)| [s, e]).filter(|e| !self.woken.contains(e)).collect()
+    }
+
+    fn wake_mid(&mut self, l: EntityId) {
+        self.woken_mids.retain(|x| *x != l);
+        self.woken_mids.insert(0, l);
+        self.woken_mids.truncate(WOKEN_MIDS.len());
+    }
+
+    /// A click took `e`: a spline handle arm taken `at_tip` reads as its tip point, one taken along it as its length
+    /// (live2 jj4, live 2187).
+    pub fn note_arm_pick(&mut self, e: EntityId, at_tip: bool) {
+        self.tip_picked.retain(|x| *x != e);
+        if at_tip {
+            self.tip_picked.push(e);
+        }
     }
 
     fn wake(&mut self, e: EntityId) {
@@ -3093,11 +3128,23 @@ impl SketchEditor {
                 self.wake(e);
             }
             self.snapped_point = snapped;
-            // A line's midpoint snapped onto wakes too (live align-mid-1118: MIDPOINT, then HORIZONTAL with it later).
-            if let Some(l) = self.inference.as_ref().filter(|i| i.kind == InferenceKind::Midpoint).and_then(|i| i.entity).filter(|l| data.sketch.kind(*l) == Some(EntityKind::Line)) {
-                self.woken_mids.retain(|x| *x != l);
-                self.woken_mids.insert(0, l);
-                self.woken_mids.truncate(WOKEN_MIDS.len());
+            // A line's midpoint snapped onto wakes too (live align-mid-1118: MIDPOINT, then HORIZONTAL with it later);
+            // before the tool's first click the line the pointer is within [`MID_WAKE_PX`] of (its ends with it,
+            // [`Self::woken_mid_ends`]).
+            let started = !self.clicks.is_empty() || self.chain_end.is_some();
+            let mid = match started {
+                true => self.inference.as_ref().filter(|i| i.kind == InferenceKind::Midpoint).and_then(|i| i.entity),
+                // (Not with the pointer on a point, which takes the hover: live2 06d42861cf, its end hovered, no
+                // PARALLEL to the line.)
+                false if nearest_point(&data.sketch, p, self.world_per_px * self.point_square_px()).is_some() => None,
+                false => {
+                    let seen = |c: Curve2| self.screen_len(c.closest(p).1 - p);
+                    let lines = data.sketch.entities().filter(|e| e.kind() == EntityKind::Line).filter_map(|e| Some((e.id, seen(data.sketch.curve(e.id)?))));
+                    lines.filter(|x| x.1 <= MID_WAKE_PX).min_by(|a, b| a.1.total_cmp(&b.1)).map(|x| x.0)
+                }
+            };
+            if let Some(l) = mid.filter(|l| data.sketch.kind(*l) == Some(EntityKind::Line)) {
+                self.wake_mid(l);
             }
             let quad = self.inference.as_ref().filter(|i| i.kind == InferenceKind::Quadrant);
             self.held_quad_at = self.held_quad_at.filter(|h| quad.is_some_and(|i| self.screen_len(i.position - *h) <= INFERENCE_PX));
@@ -3952,10 +3999,14 @@ impl SketchEditor {
                 }
                 // While previewing, the picked curves stay selected (live: orange) and a click picks under the pointer.
                 // (A click on a curve's point takes the curve: live om190-offset-spline, on a spline's middle fit point.)
+                // (On a point no curve ends at, the curve nearest the pointer: live2 ev1214-probe-offset-pick-hexagon-selfix,
+                // the polygon's construction midpoint on its side, where its circle touches it, picks the circle.)
                 let curve_at = |h: EntityId| match is_point(&data.sketch, h) {
                     true => {
                         let near = |c: EntityId| data.sketch.distance_to(c, p).filter(|d| *d <= self.world_per_px * 6.5).map(|d| (d, c));
-                        data.sketch.users_of_point(h).into_iter().filter_map(near).min_by(|a, b| a.0.total_cmp(&b.0)).map(|x| x.1)
+                        let users = data.sketch.users_of_point(h);
+                        let curves = if users.is_empty() { data.sketch.entities().filter(|e| !is_point(&data.sketch, e.id)).map(|e| e.id).collect() } else { users };
+                        curves.into_iter().filter_map(near).min_by(|a, b| a.0.total_cmp(&b.0)).map(|x| x.1)
                     }
                     false => Some(h),
                 };
@@ -5061,6 +5112,10 @@ impl SketchEditor {
     /// Place a click for the active drawing tool.
     fn place(&mut self, data: &mut SketchData, click: Click, double_click: bool) -> EditOutcome {
         self.last_line_end = None;
+        // (A click on a line's midpoint wakes it, rested on or not: live sketch-line-on-line-mid-i.)
+        if let Some(l) = click.inference.as_ref().filter(|i| i.kind == InferenceKind::Midpoint).and_then(|i| i.entity).filter(|l| data.sketch.kind(*l) == Some(EntityKind::Line)) {
+            self.wake_mid(l);
+        }
         let sk = &mut data.sketch;
         match self.tool {
             Tool::Point => {
@@ -5803,6 +5858,7 @@ impl SketchEditor {
         let len = |v: f64| format!("{} {}", noshape_units::to_fixed(v / units.si_factor(Dim::LENGTH), units.length_precision), units.length.symbol());
         let one = |label: &str, text: String| vec![(label.to_string(), text)];
         let sel: Vec<EntityId> = self.readout_entities().into_iter().filter(|e| sk.entity(*e).is_some()).collect();
+        let tip = |e: EntityId| self.tip_picked.contains(&e).then(|| sk.spline_arm_tip(e)).flatten();
         // Live sk39-paste-free-rect s34: a pasted rectangle reads "Length 100.233", its four sides' total; two pasted lines
         // read as any two (cp415-two-lines-coincident s41: "Perp lines angle").
         // So do more than two construction curves (live cq159-box-rect-q s27: a rectangle made construction with q), but
@@ -5813,7 +5869,7 @@ impl SketchEditor {
         }
         match sel.as_slice() {
             [e] => {
-                if let Some(p) = sk.point(*e).or_else(|| sk.spline_arm_tip(*e)) {
+                if let Some(p) = sk.point(*e).or_else(|| tip(*e)) {
                     let w = self.frame.to_world(p);
                     return one("Point", format!("X {}  Y {}  Z {}", len(w.x), len(w.y), len(w.z)));
                 }
@@ -5835,7 +5891,7 @@ impl SketchEditor {
                 // Live psui/sketch-readouts (11-17): the labels' order follows the kinds, never the pick order; arcs
                 // count as their arc for Min and Max.
                 // (A spline's handle is its tip: live2 spot-repeat-selfix s133, the spline and its handle "Min dist".)
-                let kind = |e: EntityId| match (sk.point(e).or_else(|| sk.spline_arm_tip(e)), sk.curve(e)) {
+                let kind = |e: EntityId| match (sk.point(e).or_else(|| tip(e)), sk.curve(e)) {
                     (Some(p), _) => Some(Pick::Point(p)),
                     (_, Some(Curve2::Line { a, b })) => Some(Pick::Segment(a, b)),
                     (_, Some(Curve2::Circle { center, radius })) => Some(Pick::Round(Round { center, radius, start: 0.0, sweep: TAU })),
@@ -5845,7 +5901,7 @@ impl SketchEditor {
                     _ => None,
                 };
                 // (A spline's handle and a spline: the distance from its tip, live2 spot-repeat-selfix s133 "Min dist 0.178".)
-                let point_and_curve = |p: EntityId, c: EntityId| Some((sk.spline_arm_tip(p)?, kind(c).is_none().then_some(c)?));
+                let point_and_curve = |p: EntityId, c: EntityId| Some((tip(p)?, kind(c).is_none().then_some(c)?));
                 if let Some((p, c)) = point_and_curve(*a, *b).or_else(|| point_and_curve(*b, *a))
                     && let Some(d) = sk.distance_to(c, p)
                 {
@@ -15230,6 +15286,44 @@ mod tests {
         }
     }
 
+    /// Live2 ev1215-sketch-hover-line-middle-*, -line2-midpoint-wake-* (Top, 0.275 mm/px): a stop 4 px off line 2's
+    /// midpoint before the Line's start leaves its end (20.6, 23) off its level, 24.23; after the start it levels it. On
+    /// the line before the start, at its midpoint or 8 px along, it wakes with the line's ends: an end at (20.6, 21)
+    /// levels with line 2's start, the nearer.
+    #[test]
+    fn a_line_midpoint_wakes_only_once_the_line_is_started_as_live2_ev1215() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let wpp = 0.275e-3;
+        let mid = mm(42.68, 24.23);
+        let (off, along) = (v(-8.46, 15.36).normalize() * 4.0 * wpp, v(15.36, 8.46).normalize() * 8.0 * wpp);
+        for (started, at) in [(false, mid + off), (true, mid + off), (false, mid), (false, mid + along)] {
+            let on = at != mid + off;
+            let (mut ed, mut d) = editor(Tool::Line);
+            ed.world_per_px = wpp;
+            ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+            click(&mut ed, &mut d, mm(35.0, 20.0));
+            click(&mut ed, &mut d, mm(50.36, 28.46));
+            ed.cancel();
+            ed.set_tool(Tool::Line);
+            if started {
+                click(&mut ed, &mut d, mm(-5.0, 32.0));
+            }
+            ed.pointer_move(&mut d, at, false, false);
+            if at != mid + along {
+                assert_eq!(ed.inference.as_ref().map(|i| i.kind), Some(InferenceKind::Midpoint), "started {started}");
+            }
+            ed.pointer_move(&mut d, mm(30.0, 30.0), false, false);
+            if !started {
+                click(&mut ed, &mut d, mm(-5.0, 32.0));
+            }
+            click(&mut ed, &mut d, mm(20.6, if on { 21.0 } else { 23.0 }));
+            ed.cancel();
+            let line = d.sketch.entities().filter_map(|e| d.sketch.curve(e.id)).filter_map(|c| if let Curve2::Line { a, b } = c { Some((a, b)) } else { None }).last().expect("the new line");
+            let level = if on { 20e-3 } else { 24.23e-3 };
+            assert_eq!((line.1.y - level).abs() < 1e-9, started || on, "started {started} at {at:?}: {line:?}");
+        }
+    }
+
     /// Live2 614f16bf, 4b35ac50 (ev1213-sketch-drag-sloped-line-end-*-off-line-end, -drag-circle-centre-1p5-off-line-end,
     /// -line-end-1p5-off-rect-corner, -rect-corner-1p5-off-circle-centre; Top, 3.6 px/mm): a line (10, 5)-(30, 5), a
     /// sloped line (12, 15)-(26, 17) whose end is dragged 1, 1.5 or 2 mm diagonally up and right off the first's end
@@ -16432,6 +16526,16 @@ mod tests {
         assert!(inf.constraints.contains(&AutoConstraint::PerpendicularTo(seg1)) && inf.constraints.iter().any(|c| matches!(c, AutoConstraint::OnCurve(_))), "{inf:?}");
         let (inf, seg1, _) = probe_from((s0, s1), &three, on_vertical);
         assert!(inf.constraints.contains(&AutoConstraint::PerpendicularTo(seg1)) && inf.constraints.iter().any(|c| matches!(c, AutoConstraint::VerticalWith(_))), "{inf:?}");
+        // A line tangent to a woken circle ranks over the square, nearer or not (live2 s47): from (25, 15) along 122.5
+        // deg, tangent to a circle centred 20 mm off at 110 deg, level with a woken (5, 24); the square's crossing 1 px
+        // off under the pointer.
+        let (a, dir) = (mm(25.0, 15.0), |deg: f64| v(deg.to_radians().cos(), deg.to_radians().sin()));
+        let tangent_at = a + dir(122.5) * (9e-3 / dir(122.5).y);
+        let woken = |d: &mut SketchData| { let c = d.sketch.add_circle(a + dir(110.0) * 20e-3, 20e-3 * 12.5f64.to_radians().sin()); let l = d.sketch.add_line(mm(2.0, 24.0), mm(5.0, 24.0)); vec![c, d.sketch.endpoints(l).unwrap().1] };
+        let (inf, _, d) = probe(&woken, square_at(24.0));
+        let circle = d.sketch.entities().find(|e| e.kind() == EntityKind::Circle).unwrap().id;
+        assert!(inf.constraints.contains(&AutoConstraint::TangentTo(circle)) && inf.constraints.iter().any(|c| matches!(c, AutoConstraint::HorizontalWith(_))), "{inf:?}");
+        assert!((inf.position - tangent_at).length() < 1e-9, "{:?} vs {tangent_at:?}", inf.position);
     }
 
     /// User P0 11-14: a combined snap shows a glyph for each constraint it creates, the direction's first; a model
@@ -20214,6 +20318,20 @@ mod tests {
         assert_eq!(ed.offset_pending, Some(vec![sp]));
     }
 
+    /// Live2 ev1214-probe-offset-pick-hexagon-selfix: a click on the polygon's construction midpoint on its side, where
+    /// its construction circle touches it, picks the circle, a hair nearer the pointer than the side.
+    #[test]
+    fn a_click_on_a_lone_point_offsets_the_nearest_curve() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::Offset);
+        ed.world_per_px = 0.275365e-3;
+        d.sketch.add_line(mm(-19.8263, -25.6873), mm(-19.8263, -14.2407));
+        let circle = d.sketch.add_circle(mm(-29.7393, -19.964), 9.913e-3);
+        d.sketch.add_point(mm(-19.8263, -19.964));
+        click(&mut ed, &mut d, mm(-20.0, -20.0));
+        assert_eq!(ed.offset_pending, Some(vec![circle]));
+    }
+
     #[test]
     fn a_click_in_space_places_the_offset_as_previewed() {
         let (mut ed, mut d) = editor(Tool::Offset);
@@ -21607,8 +21725,8 @@ mod tests {
         assert!((d.sketch.point(start).unwrap() - a).length() < 1e-9, "the spline's end stays");
     }
 
-    /// Live2 jj4 (endHandle and startHandle picked, Construction lit): a spline's handle reads as a point at its tip,
-    /// not as its arm's length.
+    /// Live2 jj4 (endHandle and startHandle picked, Construction lit): a spline's handle taken at its tip reads as a point
+    /// there; taken along its arm, as the arm's length (live 2187).
     #[test]
     fn a_spline_handle_arm_reads_as_its_tip_point() {
         let (mut ed, mut d) = editor(Tool::Select);
@@ -21616,6 +21734,9 @@ mod tests {
         for arm in d.sketch.handle_arms(s).into_iter().flatten() {
             let tip = ed.frame.to_world(d.sketch.point(d.sketch.endpoints(arm).unwrap().1).unwrap());
             ed.selection = vec![arm];
+            ed.note_arm_pick(arm, false);
+            assert_eq!(ed.selection_readout(&d, &UnitPrefs::default())[0].0, "Length");
+            ed.note_arm_pick(arm, true);
             let r = ed.selection_readout(&d, &UnitPrefs::default());
             assert_eq!(r.len(), 1);
             assert_eq!(r[0].0, "Point");

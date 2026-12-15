@@ -2169,6 +2169,12 @@ impl PartStudioView {
                     (Some(e), Some(q)) if q != e && is_point(&q) && !is_point(&e) => Some(q),
                     (h, q) => h.or(q),
                 };
+                let tip = self.handle_tip_pick(hit, cx);
+                if let Some(h) = hovered
+                    && let Some(ed) = self.sketch.as_mut()
+                {
+                    ed.note_arm_pick(h, tip == Some(h));
+                }
                 // Dimensions and constraints to planes, model edges / vertices and
                 // other sketches: a linked external reference entity stands in.
                 let tool_now = self.sketch.as_ref().map(|s| s.tool);
