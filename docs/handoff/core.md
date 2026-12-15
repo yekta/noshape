@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-15 15:13 UTC; rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
+RESUME HERE (12-15 15:21 UTC; rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
 ymini2, or ymini when ymini2 is busy (lead 12-15 12:1x); timeout >= 5000 s) or vibex9 (default); land queue vibe2.
 Kernel/brep/C++: bool's gate + g++-13 vibex9. RULING f1bedcbd58: model-core-only changes need NO bool gate: full Mac
 parity (190 docs) with 0 differences outside the target + model-core --lib + model --test all.
@@ -21,7 +21,16 @@ contact 0 only grazes the wall face 23 (max g -6 um), taken at the touch = max g
 22: classify against face 22 to close it), u 2.7101 (live JhG 2.7077, box and 5 edges match). Mitre = the y=0 mirror plane as a
 wall (both contacts' crossings + arc roots); u's crease runs from c3's contact 0 (live Ih) along u almost to the seam; the u
 face is the region under it, cut by face 33's extension from the crease end (JhE) to JhY. Debug ~1.7 s per side (crease 0.8 s).
-NEXT: stage B (split_on + drop strip), C (sew/name/route, 39 faces, vs 57.5 ms), then speed. Strip TMPD notes before landing.
+15:21: WIP fdb32b3d79: t's contact 0 now ends exactly on the tube edge (face 22|wall 23, golden search on its distance) at
+x 0.6941; live's JhI 0.7036 is the same crossing (shallow angle: um in the ball path), areas unchanged; accepted.
+STAGE B TOPOLOGY (live29.txt, per side; F29 = 4 edges r 2: t (tube 22|face 33) + u (tube|plane 32) each side, u's meet at y=0):
+tube trimmed by JhN (t c0, JhI->Ih) + JhZ (u c0, Ih->JhQ (7,0,-43.902)); the y=0 tube seam KhJB starts at JhQ (was x 5);
+face 33 (Jha) trimmed by t's c1 (KhVB JhM->Jh0 x3.07, KhZB Jh0->Jhw x5, KhRB Jhw->JhE) AND carried past x=5 as a sliver to
+Jhd (u's cut, JhE->JhY), so the 32|33 edge (now JhB) starts at JhY (5,1.3703,-42.4278); plane 32 (Jhi) trimmed by u's c1 Jhh
+(JhY->JhU (5,0,-41.68)); wall 23 grows by the region under JhR (t's wall cut JhI->JhM); KhFB (33|23) starts at JhM.
+Faces 35 -> 39 (+4 rounds). Plan: split tube/33/plane by make_edge_on contact curves, drop the strip pieces, add the 4 rounds
++ the 33 sliver and wall region as faces on the extended surfaces, sew, unify same-surface faces (Jha one face).
+NEXT: stage B as above, C (name/route/time vs 57.5 ms), then speed. Strip TMPD notes before landing.
 NOW (RULING e418f1f950): build F29-CORNER-FACES directly (closes the speed P0 and the 45 vs 39 faces together), staged
 model-core-only lands (full parity, no gate); leave the fuse's 235 ms to bool. Worktree core-cf (probe tmp_f29_probe in
 features_c.rs, .pr.sh on vibex9). Plan: A) t and u rounds as trimmed faces on the ball-loft surfaces (contact curves by
