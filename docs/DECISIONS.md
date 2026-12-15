@@ -380,3 +380,6 @@ The 29-44 px "no dimension" zone was a hit on the line's constraint tile: the ma
 
 ## 2026-12-15 02:0x UTC: split edge sense stays on d41ea2fa9c
 live's split edge sense is the tool normal × the face's own Parasolid surface normal. Parasolid gives opposite block faces a shared surface sense; OCCT extrudes every side outward. No rule built from tool and face normals alone fits both live's block and the trunk. Ruling: keep d41ea2fa9c (genesis matches; a downward tool on a block is wrong), no tool-sign rule (it flips genesis Split 4). Giving our extrude/mirror surfaces Parasolid's senses is P3 (SURFACE-SENSE-PARASOLID): it goes ahead only when a parity document's result depends on an edge's sense. core's WIP stays parked in core-se.
+
+## 2026-12-15 04:3x UTC: release speed check covers every compat document
+cut-verdict held speed only on the private docs, so cli-fillet-segv's Fillet 4 at 1.5x (1750 -> 3350 ms, since ddd71929 12-14) shipped in v0.4.99 and v0.4.100. From now on, any compat document 20% or more and 0.1 s or more slower than the last release, confirmed by an alternating median of 5, is a NO-GO for the cut and a P0 for the culprit's owner. A cut that already has the slowdown publishes as it is; the fix goes into the next cut.
