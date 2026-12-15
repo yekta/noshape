@@ -377,3 +377,6 @@ core does the flange Boolean check first (a Boolean keeps its 6 tool instances w
 
 ## 2026-12-15 00:3x UTC: Dimension placement cutoff withdrawn (reverses 2425ed3499)
 The 29-44 px "no dimension" zone was a hit on the line's constraint tile: the main account had Show constraints ON. With Show constraints OFF (a fresh user's default, 76ad9cf2ae), live places a dimension at 10/18/25/29/35/44 px from the line, 3 of 3 takes (seeds ev1214-probe-dim-cutoff-showcons-t1..t3). skasm removes the cutoff. A placement over a constraint tile while Show constraints is on hits the tile, as live does. Seeds that depend on placement must set Show constraints themselves, like the other remembered account settings.
+
+## 2026-12-15 02:0x UTC: split edge sense stays on d41ea2fa9c
+live's split edge sense is the tool normal × the face's own Parasolid surface normal. Parasolid gives opposite block faces a shared surface sense; OCCT extrudes every side outward. No rule built from tool and face normals alone fits both live's block and the trunk. Ruling: keep d41ea2fa9c (genesis matches; a downward tool on a block is wrong), no tool-sign rule (it flips genesis Split 4). Giving our extrude/mirror surfaces Parasolid's senses is P3 (SURFACE-SENSE-PARASOLID): it goes ahead only when a parity document's result depends on an edge's sense. core's WIP stays parked in core-se.
