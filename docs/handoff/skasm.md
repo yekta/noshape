@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-15 18:13 UTC. Read docs/DECISIONS.md
+Updated 2026-12-15 18:55 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -8,33 +8,34 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
-- 2026-12-15 18:13 RESUME HERE (older blocks: archive, "Moved from the handoff 2026-12-15 10:04").
-  - LANDED f35fba2c (woken arc tangent + alignment combo; picked pattern lights no row). QUEUED 5ea25aa9 (4 commits,
-    folds f73beafd): row-48 part 1 (start_point_pending / POINT_AT_START_REST 250 ms; rp29 on b46: all 4
-    first-line-start seeds + 6 controls + sc194 match); a picked spline handle reads "Point" at its tip
-    (Sketch::spline_arm_tip; L2EE s97, live2 jj4); spline + handle read "Min dist" from the tip (live2
-    spot-repeat-selfix s133); the replay dump's "wokenKinds". Tell the lead if it fails; fix forward in skasm-mac.
-  - Spline/Construction (live2 13:44 re-take with fixed sel.js, spot-repeat-selfix): lit only while the end handle is the
-    whole selection; Escape x2 keeps it; 2nd click toggles off; add to the spline: unlit. rp32 (take as scenario in
-    vibe2:tmp/skasm/sc32, --scenarios) matched all of it on b47 except s133's readout (fixed above). Old "first pick
-    only" was a sel.js artefact (withdrawn by live2). (jj)/(ll) selfix re-takes pending from live2: nothing of ours
-    rests on them.
-  - OPEN s47 (session-sketch-heavy, probe-below-profile-hover): ours PERPENDICULAR + HORIZONTAL at x 20.1017, live
-    TANGENT (arc) + HORIZONTAL at 19.9917. rp33 (b48 wokenKinds): the arc IS woken (6:Arc; circle 11 too, 3 = bottom
-    line, mid 17). noshape_sketch::infer with the app's ctx (SI, 3 deg, snap wpp*7.5, cursor (19.964, 4.956) = the
-    pointer's pixel, all 7 woken) puts the tangent combo first (6.749 px vs 6.767): so sketch_mode::infer drops or
-    outranks it. Not yet ruled out: ctx.screen (square_view / Perpendicular to line 3 via square_near), anchor_point,
-    start_aligned, the crossing step (crossing_in_reach / direction_onto). Next: dump the top 5 of `all` (and the
-    crossings) at the click in inference_dump, rebuild, rerun rp33 (vibe2 rp33.sh), then fix. Fit only what s47 shows.
+- 2026-12-15 18:55 RESUME HERE (older blocks: archive, "Moved from the handoff 2026-12-15 10:04").
+  - QUEUED 5ea25aa9 (4 commits: row-48 part 1 POINT_AT_START_REST; spline handle reads "Point" at its tip; spline +
+    handle "Min dist"; dump "wokenKinds"). Tell the lead if it fails; fix forward in skasm-mac.
+  - UNCOMMITTED in skasm-mac (crates/scene/src/sketch_mode.rs), tests t77 + replays rp36-38 (vibe2, b50) running:
+    (1) row 48 hover-line-middle: before a tool's first click a line's midpoint wakes only after a rest of
+    POINT_AT_START_REST on its snap (`rested_mid`, from last_move); after a click / in a chain at once as before; a click
+    on a midpoint wakes it (`wake_mid` in `place`). live2 6 takes ev1215-sketch-hover-line-middle-{walk-40ms,
+    stop-40ms-at-nearest-sample,jump-4px-from-midpoint}--t1/t2 (seeds in /root/live2-scratch/l24/rt/sc + out, staged
+    vibe2:tmp/skasm/sc36): no wake. 5 old tests got a rest backdate. live2 measures the grid (0/2/4 px x 150/300/600 ms):
+    fit the threshold when it lands. (2) Offset: a click on a point no curve ends at takes the nearest curve within 6.5
+    px (live2 offset-pick-hexagon-selfix s126: JF1, the construction circle, 1e-4 mm nearer than the side). Tests
+    a_line_midpoint_wakes_only_once_the_line_is_started_as_live2_ev1215, a_click_on_a_lone_point_offsets_the_nearest_curve.
+    rp36 = 6 takes + hexagon; rp37 = 29 midpoint seeds; rp38 = rp29's 13. Hexagon still differs at s101 (spline handle
+    drag: live moves the END point with the handle and re-solves the fit points; ours moves the tip): not fixed, check
+    s126/s133 by hand (python on rp36 json vs out/).
+  - live2 selfix re-takes (rp35 on b49): construction-after-spline-click and dimension-model-edge-pick MATCH.
+  - s47 (session-sketch-heavy, probe-below-profile-hover): ours PERPENDICULAR(line 3)+HORIZONTAL at (20.102, 3.098),
+    1.996 mm from the pointer; live TANGENT(arc 6)+HORIZONTAL at (19.992, 3.098), 1.999 mm: live took the one 0.01 px
+    farther, a tie. Asked live2 REQUESTS 12-15 18:32 (end click 2 px left / 2 / 4 px right). No change until answered.
+    The inference.rs comment "over VERTICAL + HORIZONTAL 0.1 mm further" (f35fba2c) is wrong (the diag cursor was half
+    a pixel off): fix it with the s47 change.
   - Side bug seen (not fixed): the woken circle/arc tangent block pushes `u` (base + off) even when the pointer is near
     base - off (inference.rs ~711): circle 11 gives TangentTo at (15.39, 1.64), the wrong side. Harmless here; check
     LINE-TANGENT-WHICH-SIDE tests before touching.
   - L2EE row: fillet s27 fixed on main (4358d27a); dim-line-midpoint matched (rp24); s97 fixed (queued); probe-below
     s25 to check with rp30 (vibe2 rp30.sh, 4 L2EE seeds) after 5ea25aa9 lands; then close TICKETS row 85.
   - Row 48 left: 5 line2-end-then-start-* (PARALLEL; live2 16:4x control re-take: the original still gives PARALLEL;
-    live2 checks a stepped move, wait); hover-line-middle-then-end-above-it s26: live's 12-08.10 recorder walk passes
-    line 2's midpoint in ONE 4 ms sample 5.65 px off and doesn't wake it, ours does (distance-only wake): asked live2
-    REQUESTS 12-15 16:57 (frame needed vs reach < 5.7 px). Don't change until answered.
+    live2 checks a stepped move, wait); hover-line-middle: see above (uncommitted).
   - P2 skasm rows left: 48, 85 L2EE, 873 DEPTH-2021 (needs an OK step from live2).
 
 ## How to run
