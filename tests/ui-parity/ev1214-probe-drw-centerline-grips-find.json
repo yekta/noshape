@@ -1,0 +1,209 @@
+{
+ "name": "ev1214-probe-drw-centerline-grips-find",
+ "start": "cylinder-drawing",
+ "about": "Request 11-23 FEEL-DRW-CENTERLINE-GRIPS, step 1: drw-centerline-2-point-cylinder-axis (2 point centerline on the cylinder axis in Front), then hover + click its middle (0,0,20) and shoot; hover along the axis below the bottom end at z -2..-8 mm to locate the overrun tip's square grip (shots, cursor) for the drag take. Live: the selected 2 point centerline on the \u00d820 axis (Front, 3.915 px/mm) shows an orange 10 px square at each overrun tip (y 546-555 and 722-730 px, x 745-754) and a light-blue disc at each picked point (y 558-564 and 711-721): overrun ~2.4 mm (9.5 px) past each picked point; nothing at the middle.",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "2 point centerline"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_point": {
+     "view": "Front",
+     "at": [
+      0,
+      0,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_point": {
+     "view": "Front",
+     "at": [
+      0,
+      0,
+      40
+     ]
+    }
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "made"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "view_point": {
+     "view": "Front",
+     "at": [
+      0,
+      0,
+      20
+     ]
+    }
+   },
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "hover"
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_point": {
+     "view": "Front",
+     "at": [
+      0,
+      0,
+      20
+     ]
+    }
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "selected"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "view_point": {
+     "view": "Front",
+     "at": [
+      0,
+      0,
+      -2
+     ]
+    }
+   },
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "tip-2"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "view_point": {
+     "view": "Front",
+     "at": [
+      0,
+      0,
+      -3
+     ]
+    }
+   },
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "tip-3"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "view_point": {
+     "view": "Front",
+     "at": [
+      0,
+      0,
+      -4
+     ]
+    }
+   },
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "tip-4"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "view_point": {
+     "view": "Front",
+     "at": [
+      0,
+      0,
+      -5
+     ]
+    }
+   },
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "tip-5"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "view_point": {
+     "view": "Front",
+     "at": [
+      0,
+      0,
+      -6
+     ]
+    }
+   },
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "tip-6"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "view_point": {
+     "view": "Front",
+     "at": [
+      0,
+      0,
+      -8
+     ]
+    }
+   },
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "tip-8"
+  },
+  {
+   "do": "shot",
+   "name": "done"
+  }
+ ]
+}
