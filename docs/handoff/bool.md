@@ -2,41 +2,32 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-15 14:5x UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-15 19:3x UTC.
 
-## RESUME HERE (12-15 14:5x UTC): gate queue, Shell 2 time-to-fail, Fillet 4 (lead 14:5x)
-- LANDED 12-15: shell4c ce43342567 (gate CHECK knurls-only, replays +0 -0).
+## RESUME HERE (12-15 19:3x UTC): gate queue, SLAB-PAIRS P1, cleanup
+- LANDED 12-15: shell4c ce43342567. QUEUED 18:1x: hat2 stack d0942f3b (gate CHECK knurls-only, replay +0 -0).
 - GATE QUEUE on vibe2 (units chained on "== GATE DONE"; gate-v4.sh <worktree> <full sha> <name> -> /root/bool-scratch/
-  gate-<name>.out): (1) bool-gate-hat2: bool-hat2 ba2e16ec89 = hat2 e99bbeb982 + fillet1b cherry-picks; started 12:40,
-  ETA ~15:55. On PASS / knurls-only CHECK: land.sh from bool-hat2 (whole stack; 16:30 -> the 17:00 cut, else the next).
-  A fillet1b failure: `git reset --hard e99bbeb982` there, land hat2 alone. (2) bool-gate-shellfix: bool-shellfix
-  d5beebbbdc (on origin/main after shell4c: hat2 + fillet1b copies + the SHELL-STACK fix); land on PASS (land.sh drops
-  the copies once hat2 is on main). (3) bool-gate-fillet2: bool-fillet2 71aef98d33 (lies_on, run-ons rayon, Gauss test
-  points, rim chamfer reorder; based on the old hat2 stack). (4) bool-gate-edge1: bool-edge1 c8f191fb69 (marcher keeps
-  its sections along faces' edges; 73 corpus cases same verdicts, 6.8-7.1 -> 5.2-5.8 s). Land each on PASS.
-- SHELL-STACK fix (qa SPEED-SHELL-STACK-SUPPRESS 8227d31c2e, lead ruling da69d11dd5 reverses f2e22400a4): segv Shell 2's
-  Ok came only from removes_a_cavity's cut failing (OCCT BOPAlgo_AlertBuilderFailed in metres); the cut at the working
-  scale works (0.3 s) -> no cavity -> Error (qa told). Fuse lost-slab checks only on OCCT's fuse (quick_boolean_ours()),
-  slab props/classifiers once. stall Shell 7 ~800 -> ~575 ms (0.4.89 ~510). Ticket test shell_tickets::a_shell_taking_
-  only_slivers_fails_through_a_working_cut (fixture cli-suppress-segv.noshape). T1s passed.
-- NEXT 1: Shell 2 time-to-fail (3.6 s vs 0.4.89 1.84 s). Cause: piece fix's slab (cylinder half, 18 B-spline edges) ->
-  OCCT fuse 1.6-1.8 s (ours declines "an edge off a plane past its tolerance": vertex 2.43e-7 off z=0.001, edge tol 1e-7,
-  vertex tol 5e-6; fuzz 1144's T1 case is 2.18e-6 off, edge tol 1e-7) and OCCT common 0.9 s (ours: non-manifold, edges
-  uses [2,1]). EXPERIMENT uncommitted in bool-shellfix rust_boolean.cpp: within 10x the edge's tolerance raise it (as
-  before 2010e15ada), past that decline; CLI vibe2 ~/tmp/bool/shf-q (unit bool-shf-q). Time Shell 2 with prof.py vs
-  ~/tmp/bool/shf-p (committed fix) and ~/qa-rel/0.4.89; if it helps, commit separately (needs its own gate; corpus may
-  change taken cases). Probe code from the investigation: /root/bool-scratch/shellfix-probes.diff.
-- NEXT 2: qa P1 SPEED-FILLET4-TIME-TO-FAIL (f36acae174): cli-fillet-segv Fillet 4 fails both, 920 -> 3447 ms since
-  c2fa9d2431 (keep_tolerances in kernel boolean.rs): one retry "a vertex grown 668x, dropped" = an extra OCCT Boolean.
-  Doc vibe2 ~/tmp/bool/cli-fillet-segv.noshape. Idea: skip/limit futile retries.
-- Then qa P2 SPEED-DELETE-CRASH-SHELL2 (3f82bf6ab8), edge-section stage 1b (seed-rim decline), rim_chamfer_cut's tool
-  built directly (Stevenrohr chamfer).
-- TOOLS: vibe2 ~/tmp/bool/prof.py (PROF_KEEP=<file> NOSHAPE_SHELL_DEBUG=1 python3 prof.py <cli> <doc> "<feature>"),
-  docs cli-suppress-{segv,stall}.noshape there; ~/qa-rel/<ver>/noshape-cli. Release CLI build: bool-shellfix .shf.sh /
-  .shf2.sh via rb.sh (target seeded from bool-hat2's). vibe2 has ONE build slot (gates hold it ~45-80 min).
-- CLEANUP after lands: worktrees bool-hat2, bool-fillet, bool-fillet2, bool-edge1, bool-shellfix (dotfiles .shf*.sh
-  .shp.sh .sht.sh); vibe2 ~/tmp/bool (shf-p, shf-q, rec-s2, segv/stall err files, prof.py, rel100, e1ab/oek logs),
-  ~/agents/bool-shellfix/target; local /root/bool-scratch/rel100; ymini2 bool-ab fil-*. Notes: /root/bool-scratch/fillet-notes.txt.
+  gate-<name>.out). Land each on PASS / knurls-only CHECK (land.sh from its worktree; only the sha it gated):
+  (1) bool-gate-shellfix: bool-shellfix e46719ef8e (restarted 19:1x) = 225aa8bad1 (F4 fix: keep_tolerances' fuzzy
+  retry for splits only; qa SPEED-FILLET4-TIME-TO-FAIL 3.4 -> 0.73 s) + e46719 (fuse_tree's level pairs in parallel,
+  qa P0 SPEED-FILLET2-SEGV-SLAB-PAIRS; lead: x1.16 passes the 05:00 cut, land with shellfix). Below them on the branch:
+  SHELL-STACK fix d5beebbbdc + hat2/fillet1b copies (land.sh drops what main has). (2) bool-gate-fillet2: bool-fillet2
+  71aef98d33. (3) bool-gate-edge1: bool-edge1 c8f191fb69. (4) bool-gate-offplane: bool-offplane bff90952ab = 90e1e216af
+  (our Boolean takes plane edges up to 10x their tolerance off: segv Shell 2 ~4.0 -> 2.4 s) + bff909 (qa P2
+  SPEED-DELETE-CRASH-SHELL2: no OCCT redo where unify refuses two faces on one surface, 4.3 -> 0.64 s; sweep 117 keeps
+  its redo; tickets f3774160bc).
+- qa A/B of e46719 on ymini pending (sha sent 19:2x). SLAB-PAIRS stays open as P1 (~+0.27 s): the 33-slab one fuse
+  really loses 0.008 mm3 of slab 4 inside the part (as 1663's 0.003), re-fusing slab 4 alone stays short; tree levels
+  113/164/300/265/540/45 ms (one big pair at the top). Lead's idea: Shell 2 ends Error by removes_a_cavity (detail.rs,
+  ea9cc87a73: 19.9 mm wall in a 20 mm plate); see if that failure is knowable before the redo; measure first.
+- Then: Shell 7 (stall), edge-section stage 1b, rim_chamfer_cut's tool built directly (Stevenrohr chamfer).
+- TOOLS: vibe2 ~/tmp/bool/prof.py, f2prof.py (<cli> <doc> [ENV=v]: features > 50 ms + slab debug lines), docs
+  cli-{suppress-segv,suppress-stall,fillet-segv,fillet2-segv,delete-crash}.noshape there; ~/qa-rel/<ver>/noshape-cli.
+  Release CLI: bool-shellfix .shf.sh via rb.sh. vibe2 has ONE build slot; load 40+ in the evening: no timings there.
+- CLEANUP after lands: worktrees bool-hat2, bool-fillet, bool-fillet2, bool-edge1, bool-shellfix, bool-offplane
+  (dotfiles .shf*.sh .shp.sh .sht.sh .stg.sh .f2-.f5.sh); origin branch bool-slabpairs; vibe2 ~/tmp/bool (shf-*,
+  rec-*, logs, f2-last.err, rel100), ~/agents/bool-shellfix/target; local /root/bool-scratch/rel100; ymini2 bool-ab
+  fil-*. Notes: /root/bool-scratch/fillet-notes.txt.
 
 ## Earlier (12-13 14:0x UTC): 1663 stack LANDED
 - LANDED: f19e627a (599 + Windows heal) as 6a861201 10:45; volume switch 3a1d4b39 (df314786c2). Worktrees bool-winprobe/
