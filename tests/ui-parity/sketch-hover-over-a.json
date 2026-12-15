@@ -4,7 +4,15 @@
  "area": "part-studio",
  "source": "live depth batch 12 (sketch hover x state matrix, skasm's L cells; lead 11-28 P0)",
  "start": "empty",
- "reader_artefacts": [{"step": 54, "keys": ["sketch.tool"], "why": "live 11-28 read Construction with only the circle selected; live/skasm/construction-btn-1203 repeats the click and the button stays off"}],
+ "reader_artefacts": [
+  {
+   "step": 54,
+   "keys": [
+    "sketch.tool"
+   ],
+   "why": "live 11-28 read Construction with only the circle selected; live/skasm/construction-btn-1203 repeats the click and the button stays off"
+  }
+ ],
  "steps": [
   {
    "do": "click",
@@ -448,5 +456,13 @@
    "do": "shot",
    "name": "over-circle-hover"
   }
- ]
+ ],
+ "config_files": {
+  "sketch-options.json": {
+   "show_constraints": true,
+   "show_expressions": false,
+   "show_errors": true,
+   "auto_normal_view": false
+  }
+ }
 }

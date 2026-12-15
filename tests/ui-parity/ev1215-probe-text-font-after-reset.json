@@ -1,0 +1,80 @@
+{
+ "name": "ev1215-probe-text-font-after-reset",
+ "start": "empty",
+ "about": "Runner 2026-12-15.1 check (lead qq): the account's previousSketchFont was Bebas Neue (BebasNeue-Regular.ttf); the runner resets it to OpenSans-Regular.ttf before the take. Sketch on Top, Text, box (-30,-10)-(10,0): the Font field it opens with. Live: with the account's previousSketchFont reset from Bebas Neue to OpenSans-Regular.ttf by the runner (2026-12-15.1), the new Text dialog opens with Font Open Sans.",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Text"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     -30,
+     -10
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     10,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "font"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  }
+ ]
+}

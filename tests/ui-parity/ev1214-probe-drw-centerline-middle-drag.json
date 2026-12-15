@@ -1,0 +1,135 @@
+{
+ "name": "ev1214-probe-drw-centerline-middle-drag",
+ "start": "cylinder-drawing",
+ "about": "Request 11-23 FEEL-DRW-CENTERLINE-GRIPS part 2: drw-centerline-2-point-cylinder-axis, click the line's middle (0,0,20) to select it, then a held drag from the middle px (749,638) 40 px right (shots before / during / after), Escape, undo. (ev1214-probe-drw-centerline-grip-drags timed out before this drag.) Live (by pixels, 3.915 px/mm): dragging the selected centerline's middle 40 px right moves nothing; during the drag the line draws orange in place, on release it deselects (grips gone) and the drawing view's frame lights (x 701-798, y 541-735), the view's position unchanged. Undo then removes the centerline itself: the drag made no edit.",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "2 point centerline"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_point": {
+     "view": "Front",
+     "at": [
+      0,
+      0,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_point": {
+     "view": "Front",
+     "at": [
+      0,
+      0,
+      40
+     ]
+    }
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_point": {
+     "view": "Front",
+     "at": [
+      0,
+      0,
+      20
+     ]
+    }
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "middle-before"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "px": [
+     749,
+     638
+    ]
+   },
+   "to": {
+    "rel_px": [
+     40,
+     0
+    ]
+   },
+   "moves": 15,
+   "interval_ms": 60,
+   "hold": true
+  },
+  {
+   "do": "shot",
+   "name": "middle-during"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "middle-after"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "middle-undone"
+  },
+  {
+   "do": "shot",
+   "name": "done"
+  }
+ ]
+}
