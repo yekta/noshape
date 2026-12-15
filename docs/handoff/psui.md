@@ -32,17 +32,29 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-15 04:44 UTC
-- Landed 12-15: psui-ab 24fdc369d6 (ev1214 replays: failed pattern skip rings, Create variable keeps #t * 4, seeds).
-- Queued: psui-ac 877586d7 (ev1214-session-variables s166 Variables below the edited one read as typed; s154-s157 the
-  Create variable popup's Value reads its result, Tab under it moves on to Depth's button); psui-ae (individual-files zip
-  entries named by the user's Part export rule when Apply export rules to contents is on, live2 (rr)) as 10032e4a.
-- In flight, worktree psui-af (stacked on psui-ac): live2 (ww): Extrude's ✓ under an open Create variable popup does
-  nothing; a feature row double-clicked next (accept_open_dialog) creates the variable above the feature, then commits it.
-  Live then stores Depth as its value (22.7 mm), not the expression: asked the lead (looks like a live bug); ours keeps it.
-- Open: live2 (xx) a collapsed folder's row refused Fillet 1 / Extrude 3 / Sketch 3 (red ghost) right after New folder;
-  feel/featurelist.json says its middle third drops inside. Likely cause: Block still selected, so the drag carries it
-  ("inside a selected folder" is invalid). Replay the xx-folder-drag-* seeds to see ours.
-- Replay zf (vibex9 ~/tmp/psui/zf, worktree psui-ad): the 7 vv-move-face-offset-* seeds; expect ours = live.
-- Differs, not built: drawing centerline end grips on referenced centerlines (drawing area).
-- Next: r3a/r3b, flange s126. Scratch state: /root/psui-scratch/pending-1214.md.
+## STATE 2026-12-15 14:37 UTC
+- Landed: psui-ab 24fdc369d6, psui-ag (Move face arrow at 0 mm flips nothing).
+- psui-ah (worktree, rebased on main, 5 commits, NOT landed): ww defects + remembered seeds (draft, tt row-keep); a
+  box into Boolean's Tools takes its parts newest first + caret at the start under a Create variable popup; a box
+  filling a parts field keeps the keyboard; picked parts named as before the edited feature (ui_script made() reads
+  before_context first). zj replay 13/16 (fillet seed + revolve s19 handled elsewhere). Replay zk (8 owner-related
+  seeds: tt-bool-union-*, subtract-row, pp467, split-part-front-face-ok, rc56, part-rename-both) on vibex9; if it
+  matches: touch -c, check diff --stat, land.sh.
+- psui-ai (worktree, 3 commits, not replayed): ue470 probes + session-delete-move-offset remembered blocks (M5 tapped
+  Hole, heal Cap); an edge between two merged faces lights both merged features (enclosure s103); fillet-full-round
+  seed remembered = live 12-15 (CIRCULAR/Distance, 2.5 mm). Replay ev1214-probe-ue470-*, ev1214-probe-enclosure-
+  chip-names, ev1212-fillet-full-round-undo-redo, ev1214-session-delete-move-offset; then land.
+- psui-aj (worktree from main, uncommitted, check aj-check1 on ymini): what the active field refuses gives way to the
+  nearest it takes in the pick square, hover (behaviors rehover + field_refuses) and click (mod.rs after `gone`);
+  GPU test a_refused_face_gives_way_to_the_nearest_face_the_field_takes (feel_tests). Then replay live2's hm1215-
+  extrude-a/b (c8e1e38a) and hm1215-fillet-a/b (b68df638) with tools/ui-parity/hover_matrix/table.py --shots.
+- TODO feat19-revolve-up-to-face s19: live draws NO Revolve direction arrow and hit-tests none while the Revolve is in
+  error (relay "added 14:1x 12-15"); ours draws it at the profile and the Back-view click flips it. Fix in
+  manipulators.rs (no flip arrow for a failing Revolve), test, replay.
+- Hover matrix rows 1-3 (live/psui/hover-matrix-1215): colours, Esc keeps selection, vertex survives empty click
+  already match; row 3: fillet face never preselects (tangent edges take it), region no hover in Fillet - verify by replay.
+- Part-menu seeds 137e80ef: ours already right (Where used…, no Release… with managed workflows off, Create task…
+  CLOUD_ONLY); replay the 5 once landed.
+- Closed: phone-stand s15 (fixed on main by 7f3e08b2ac; qa's base was older).
+- Crate tests on ymini (NOSHAPE_RB_HOST=ymini); replays on vibex9 via ~/bin/slot (zrep2.sh).
+- Next after these: r3a/r3b, flange s126. Scratch state: /root/psui-scratch/pending-1214.md.

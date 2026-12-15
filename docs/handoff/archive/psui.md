@@ -5562,3 +5562,18 @@ QUEUED 49a6960a (18:2x): manipulator focus + Origin rule + HUD marks (ac6b9f98dd
 cPlane arrow at the face's uv middle (9a065304e4). Mac lib runs green (part-studio-ui 1028, assembly-ui 279).
 qa tickets answered: RUNNER-MOVE-STEP-442 (on main, 0ee6fb0370), DEPTH-1429 enter-depth (fixed after their green),
 tm446 (live start artefact, sent to live), TOOLTIP-444-HOVER-BACK (stale: live retook tt444 in a482c87606, short tip).
+
+## STATE 2026-12-15 04:44 UTC
+- Landed 12-15: psui-ab 24fdc369d6 (ev1214 replays: failed pattern skip rings, Create variable keeps #t * 4, seeds).
+- Queued: psui-ac 877586d7 (ev1214-session-variables s166 Variables below the edited one read as typed; s154-s157 the
+  Create variable popup's Value reads its result, Tab under it moves on to Depth's button); psui-ae (individual-files zip
+  entries named by the user's Part export rule when Apply export rules to contents is on, live2 (rr)) as 10032e4a.
+- In flight, worktree psui-af (stacked on psui-ac): live2 (ww): Extrude's ✓ under an open Create variable popup does
+  nothing; a feature row double-clicked next (accept_open_dialog) creates the variable above the feature, then commits it.
+  Live then stores Depth as its value (22.7 mm), not the expression: asked the lead (looks like a live bug); ours keeps it.
+- Open: live2 (xx) a collapsed folder's row refused Fillet 1 / Extrude 3 / Sketch 3 (red ghost) right after New folder;
+  feel/featurelist.json says its middle third drops inside. Likely cause: Block still selected, so the drag carries it
+  ("inside a selected folder" is invalid). Replay the xx-folder-drag-* seeds to see ours.
+- Replay zf (vibex9 ~/tmp/psui/zf, worktree psui-ad): the 7 vv-move-face-offset-* seeds; expect ours = live.
+- Differs, not built: drawing centerline end grips on referenced centerlines (drawing area).
+- Next: r3a/r3b, flange s126. Scratch state: /root/psui-scratch/pending-1214.md.
