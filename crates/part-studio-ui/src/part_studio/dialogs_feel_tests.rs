@@ -4394,3 +4394,43 @@ fn a_value_typed_out_of_range_is_no_undo_step(cx: &mut TestAppContext) {
     draw(cx, window);
     assert_eq!(cx.update(|cx| view.read(cx).undo_redo_state(cx)), (true, false), "\"20\" in range, Tab");
 }
+
+/// Live ev1212-linear-pattern-edit-distance-negative-undo-redo s41-48 (qa EV1212-FILLET-DIALOG-UNDO-KEEPS-ERRORED-FIELD,
+/// its second case): Linear pattern 1's Distance set to -25 mm, ✓ refused; mod+z then mod+y leave it as it was.
+#[gpui::test]
+fn undo_leaves_a_refused_negative_pattern_distance(cx: &mut TestAppContext) {
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "depth": "10 mm", "operationType": "NEW" } },
+        { "type": "linearPattern", "name": "Linear pattern 1", "params": { "patternType": "PART", "entities": ["part 0"], "directionOne": ["edge through [20, 0, 0]"],
+            "distance": "60 mm", "instanceCount": "2", "operationType": "NEW" } }
+    ] });
+    let (window, view) = part_studio_from(cx, "pattern-negative-undo", Some(start));
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.bodies.len() == 2);
+    let id = cx.update(|cx| view.read(cx).studio(cx).unwrap().features.iter().find(|f| f.name == "Linear pattern 1").unwrap().id);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
+    draw(cx, window);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the pattern's dialog").dialog.clone());
+    cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| d.focus_field_selected("distance", w, cx))).unwrap();
+    draw(cx, window);
+    keys(cx, window, &["-", "2", "5", "tab"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.accept_edit(false, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert!(cx.update(|cx| view.read(cx).edit.is_some()), "✓ refused");
+    cx.update_window(window, |_, w, cx| {
+        let focus = view.read(cx).focus.clone();
+        w.focus(&focus, cx);
+    })
+    .unwrap();
+    let text = |cx: &mut TestAppContext| cx.update(|cx| dialog.read(cx).input_text("distance", cx).map(|t| t.0));
+    for key in ["secondary-z", "secondary-y"] {
+        keys(cx, window, &[key]);
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        assert!(cx.update(|cx| view.read(cx).edit.is_some()), "{key}: the dialog stays");
+        assert_eq!(text(cx).as_deref(), Some("-25 mm"), "{key}: Distance stays -25 mm");
+        assert_eq!(cx.update(|cx| view.read(cx).draft_history_state()), (false, false), "{key}: nothing to undo or redo");
+    }
+}
