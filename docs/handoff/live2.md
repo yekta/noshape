@@ -25,13 +25,13 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   drw431 x2 (no dimension at all today); zprobe-perp-c (glyph tile (1192..1211,510..529), reach 5 px; click inside selects
   the glyph, (1211,535) starts the line). Queued stack up to f5e6985b. Readers: c251/gc.py, gc2.py (tile pixel diffs).
   22:3x DONE+sent: dt157 x3 (91bff1a4), Offset 19:19 x2 (97932d9f; c255/rd.py, rd2.py). All lead-listed rows answered.
-  LEAD 22:4x NEXT: (1) loft offset-plane recorder row (skasm 12-12 14:37): sketch_point on an offset plane must map through
-  the plane's own origin (face sketches already do); resolver in /root/live2-scratch/uip/run.mjs (lane.sh runs it; also
-  /root/live-pw/uip/run.mjs). Fix, then retake ev1212-loft-rect-to-circle-undo-redo (1 take), land, answer in REQUESTS.
-  (2) SKETCH HOVER MATRIX, same kit as hm1215 (c242 gen.py/tab.sh/cmp.py; tools/ui-parity/hover_matrix): entities (line,
-  arc, circle, spline + handles, point, constraint glyph, dimension, model edge/vertex) x state (none, selected, woken,
-  hovered-while-selected, under a drag) x tool (none, Line, Dimension, Trim, Offset); 2 takes each; land in batches; rows
-  to skasm (sketch) and psui (glyph/selection look). START with selected+hovered and woken points under Line.
+  22:11 DONE+sent: loft offset-plane row (skasm 12-12 14:37): uip/run.mjs SKFEATPL (evPlane frame of a feature plane picked
+  after Sketch; SKPLANE 'FEAT'); re-take queued, REQUESTS answered. live-pw/uip/run.mjs (live's older copy) untouched.
+  NOW: SKETCH HOVER MATRIX batch 1 (c256: gen.py, an.py = sketch analyser, calib from sketch_point 'at'): seeds
+  hms1215-<none|line>-<a|b|c>--t<1|2> (a line/line_end/arc/arc_c, b circle/circle_c/point, c (block, Extrude: L4) edge/
+  vertex/line_end); states rest/hovered/selected/selected-hovered + woken/woken-drawn (Line, points). Lists rt/hms2.list,
+  rt/hms4.list, units l24-hms{2,4}-b-l{2,4}, TAKE_TIMEOUT=2400 (steps cost ~5 s each: keep seeds <= ~250 steps).
+  Next: tools Dimension/Trim/Offset, spline+handles, glyph, dimension, "under a drag"; rows -> skasm, psui (look).
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
 - put.py refuses when main's seed differs (PUT_OVERWRITE=1). Chains: wait on count > base (base = count BEFORE the predecessor). Recorder 12-14.1 list.submenu (DECISIONS e67545864e).
   Facts: shift-click on a dim drops geometry selection; wheel = page.mouse.wheel(0,dy); camera ease ~0.6-0.7 s; Sketch Offset = pick + Enter;
