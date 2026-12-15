@@ -1016,6 +1016,9 @@ OpOut op_loft_tool(const OcShapeList& sections, bool closed, rust::Slice<const d
 void  set_working_scale(double k);
 // This thread's checked blends retry an invalid result with slightly smaller sizes (on by default).
 void  set_blend_retries(bool on);
+// This thread's checked chamfers OCCT fails from their first edge: 0 tried again from other start edges (the default),
+// 1 not, 2 only from those (nothing else tried).
+void  set_chamfer_starts(uint8_t mode);
 void  set_blend_split_raw(bool on);
 // This thread's failed fillets leave their overflow check (the "unfilleted edge overlapped" message) to
 // fillet_deferred_overflows (off by default).

@@ -1999,10 +1999,11 @@ fn chamfer_in(ev: &mut EvalCtx) -> FResult<()> {
         // face): as sections along the edges, each from its reference face. (A distance-and-angle or two-distance
         // chamfer, sections to fall back on: OCCT's invalid result not retried at slightly smaller sizes, 0.2 s there.)
         let quick = !matches!(spec, k::ChamferSpec::Equal(_));
-        let first = if quick { k::without_blend_retries(|| k::chamfer_checked(&body.shape, &shapes, spec, &reference)) } else { k::chamfer_checked(&body.shape, &shapes, spec, &reference) };
-        let first = match (first, spec) {
-            (Err(e), k::ChamferSpec::Equal(d)) => chamfer_by_convex_corners(&body.shape, &edges, d).ok_or(e),
-            (first, _) => first,
+        // (Where OCCT fails from the first edge, its tries from other start edges come after every other build: those
+        // built cli-delete-crash's Chamfer 4 in 20 ms, the three starts all failing 80 ms, qa SPEED-CHAMFER4-RETRY.)
+        let first = match spec {
+            k::ChamferSpec::Equal(d) => k::chamfer_checked_first_start(&body.shape, &shapes, spec, &reference).or_else(|e| chamfer_by_convex_corners(&body.shape, &edges, d).ok_or(e)),
+            _ => k::without_blend_retries(|| k::chamfer_checked(&body.shape, &shapes, spec, &reference)),
         };
         let res = match first {
             Ok(r) => r,
@@ -2026,13 +2027,16 @@ fn chamfer_in(ev: &mut EvalCtx) -> FResult<()> {
                     _ if matches!(super::blend_section::rim_chamfer_cut(ev, bi, &edges, spec, &reference), Ok(true)) => continue,
                     // An arch's rim arc (asm-isaac-ball's e54410 Chamfer 1): the section revolved, run on round the axis.
                     _ if matches!(super::blend_section::arc_chamfer_run_on(ev, bi, &edges, spec, &reference, false), Ok(true)) => continue,
-                    // A body failing for no reason Onshape names waits on the others: one its chamfer is too wide
-                    // for says so (cli-draft-hang's Chamfer 3, live "Distance of chamfer on face too large.").
-                    _ if !e.to_string().contains("chamfer distance too large") => {
-                        failed.get_or_insert(chamfer_failed(e));
-                        continue;
-                    }
-                    _ => return Err(chamfer_failed(e)),
+                    _ => match (!quick).then(|| k::chamfer_from_other_starts(&body.shape, &shapes, spec, &reference).ok()).flatten() {
+                        Some(r) => r,
+                        // A body failing for no reason Onshape names waits on the others: one its chamfer is too wide
+                        // for says so (cli-draft-hang's Chamfer 3, live "Distance of chamfer on face too large.").
+                        None if !e.to_string().contains("chamfer distance too large") => {
+                            failed.get_or_insert(chamfer_failed(e));
+                            continue;
+                        }
+                        None => return Err(chamfer_failed(e)),
+                    },
                 }
             }
         };

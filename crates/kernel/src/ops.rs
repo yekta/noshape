@@ -723,6 +723,24 @@ pub fn chamfer_checked(shape: &Shape, edges: &[Shape], spec: ChamferSpec, refere
     chamfer_impl(shape, edges, spec, reference_faces, true)
 }
 
+/// [`chamfer_checked`] not tried again from other start edges where OCCT fails from the first, for a caller with
+/// cheaper builds of its own to try first; [`chamfer_from_other_starts`] after those.
+pub fn chamfer_checked_first_start(shape: &Shape, edges: &[Shape], spec: ChamferSpec, reference_faces: &[Shape]) -> Result<OpResult> {
+    ffi::set_chamfer_starts(1);
+    let r = chamfer_checked(shape, edges, spec, reference_faces);
+    ffi::set_chamfer_starts(0);
+    r
+}
+
+/// [`chamfer_checked`] only from start edges other than the first (bool's sweep 3473: five edges round a boss OCCT
+/// fails from two of its lines); nothing else tried.
+pub fn chamfer_from_other_starts(shape: &Shape, edges: &[Shape], spec: ChamferSpec, reference_faces: &[Shape]) -> Result<OpResult> {
+    ffi::set_chamfer_starts(2);
+    let r = chamfer_checked(shape, edges, spec, reference_faces);
+    ffi::set_chamfer_starts(0);
+    r
+}
+
 fn chamfer_impl(shape: &Shape, edges: &[Shape], spec: ChamferSpec, reference_faces: &[Shape], checked: bool) -> Result<OpResult> {
     let (mode, d1, d2) = match spec {
         ChamferSpec::Equal(d) => (0, d, 0.0),

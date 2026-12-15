@@ -160,6 +160,7 @@ double working_scale() { return g_working_scale.load(std::memory_order_relaxed);
 
 namespace {
 thread_local bool t_blend_retries = true;
+thread_local uint8_t t_chamfer_starts = 0;
 thread_local bool t_blend_split_raw = false;
 // (Whether a blend since set_blend_split_raw returned its split round as built.)
 thread_local bool t_blend_raw_returned = false;
@@ -168,6 +169,10 @@ thread_local bool t_blend_raw_returned = false;
 bool blend_retries() { return t_blend_retries; }
 
 void set_blend_retries(bool on) { t_blend_retries = on; }
+
+uint8_t chamfer_starts() { return t_chamfer_starts; }
+
+void set_chamfer_starts(uint8_t mode) { t_chamfer_starts = mode; }
 
 bool blend_split_raw() { return t_blend_split_raw; }
 

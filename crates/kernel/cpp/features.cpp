@@ -13599,6 +13599,87 @@ static OpOut op_chamfer_unbudgeted(const OcShape& s, const OcShapeList& edges, c
   for (TopoDS_Face& f : fs)
     if (!f.IsNull())
       f = TopoDS::Face(copy.ModifiedShape(f));
+  // Onshape reports a chamfer wider than a face it runs over (or than the radius of an arc it follows) separately. Also
+  // a chamfer wider than a fillet its edge ends on (live G46: 5 mm on the edge between two R3 fillets).
+  auto too_wide = [&] {
+    ShapeAncMap v2f;
+    TopExp::MapShapesAndAncestors(in, TopAbs_VERTEX, TopAbs_FACE, v2f);
+    for (const TopoDS_Edge& e : es)
+    {
+      BRepAdaptor_Curve c(e);
+      if (c.GetType() == GeomAbs_Circle && c.Circle().Radius() < size * (1 - 1e-9))
+        return true;
+      for (TopExp_Explorer v(e, TopAbs_VERTEX); v.More(); v.Next())
+        if (const ShapeList* at = v2f.Seek(v.Current()))
+          for (ShapeList::Iterator it(*at); it.More(); it.Next())
+          {
+            BRepAdaptor_Surface a(TopoDS::Face(it.Value()), false);
+            if (a.GetType() == GeomAbs_Cylinder && a.Cylinder().Radius() < size * (1 - 1e-9))
+              return true;
+          }
+      const ShapeList* l = anc.Seek(e);
+      if (l == nullptr)
+        continue;
+      gp_Pnt m = c.Value((c.FirstParameter() + c.LastParameter()) / 2);
+      for (ShapeList::Iterator it(*l); it.More(); it.Next())
+      {
+        double width = 0;
+        for (TopExp_Explorer v(it.Value(), TopAbs_VERTEX); v.More(); v.Next())
+          width = std::max(width, BRep_Tool::Pnt(TopoDS::Vertex(v.Current())).Distance(m));
+        if (width < size * (1 - 1e-9))
+          return true;
+      }
+    }
+    return false;
+  };
+  // OCCT's chamfer can fail or not by the edge it starts from (bool's sweep 3473: five edges round a boss, failing
+  // from either of two of its lines, built from its ellipse or the other lines): again from other starts, curved edges
+  // first, up to four. Each start tried once, without the retries at slightly smaller sizes: those cost the most
+  // (features_b's threaded rod end: 1.4 s of its 1.75 s, three sizes for each of three starts).
+  // (Not where it is too wide for its faces anyway: no start makes it fit, and each try costs a full build: qa
+  // SPEED-0498-REGEN, cli-suppress-segv's 20 mm Chamfer 6 1.95 -> 5.37 s with them.)
+  auto from_other_starts = [&]() -> std::optional<OpOut> {
+    struct Retries
+    {
+      const bool was = blend_retries();
+      Retries() { set_blend_retries(false); }
+      ~Retries() { set_blend_retries(was); }
+    } const no_retries;
+    std::vector<size_t> starts;
+    for (int pass = 0; pass < 2; ++pass)
+      for (size_t i = 1; i < es.size(); ++i)
+        if ((BRepAdaptor_Curve(es[i]).GetType() != GeomAbs_Line) == (pass == 0))
+          starts.push_back(i);
+    starts.resize(std::min<size_t>(starts.size(), 4));
+    const std::vector<TopoDS_Edge> es0 = es;
+    const std::vector<TopoDS_Face> fs0 = fs;
+    for (size_t k : starts)
+    {
+      std::rotate_copy(es0.begin(), es0.begin() + (long)k, es0.end(), es.begin());
+      std::rotate_copy(fs0.begin(), fs0.begin() + (long)k, fs0.end(), fs.begin());
+      try
+      {
+        auto o = scaled_blend(in, checked, size, "chamfer", make);
+        es = es0;
+        fs = fs0;
+        return std::optional<OpOut>(std::move(o));
+      }
+      catch (const std::runtime_error&)
+      {
+      }
+    }
+    es = es0;
+    fs = fs0;
+    return std::nullopt;
+  };
+  // Only those starts, where the caller has tried its own builds after the first (set_chamfer_starts).
+  if (chamfer_starts() == 2)
+  {
+    if (checked && es.size() > 1 && !too_wide())
+      if (auto o = from_other_starts())
+        return std::move(*o);
+    fail_op("chamfer failed from every start edge");
+  }
   // A chamfer into the corner where two fillets meet: Parasolid's blend
   // patch (OCCT's retries "succeed" there with a different solid).
   if (checked && mode == 0)
@@ -13643,83 +13724,15 @@ static OpOut op_chamfer_unbudgeted(const OcShape& s, const OcShapeList& edges, c
       return make_result({in}, out, h.get());
     }
   }
-  // Onshape reports a chamfer wider than a face it runs over (or than the radius of an arc it follows) separately. Also
-  // a chamfer wider than a fillet its edge ends on (live G46: 5 mm on the edge between two R3 fillets).
-  auto too_wide = [&] {
-    ShapeAncMap v2f;
-    TopExp::MapShapesAndAncestors(in, TopAbs_VERTEX, TopAbs_FACE, v2f);
-    for (const TopoDS_Edge& e : es)
-    {
-      BRepAdaptor_Curve c(e);
-      if (c.GetType() == GeomAbs_Circle && c.Circle().Radius() < size * (1 - 1e-9))
-        return true;
-      for (TopExp_Explorer v(e, TopAbs_VERTEX); v.More(); v.Next())
-        if (const ShapeList* at = v2f.Seek(v.Current()))
-          for (ShapeList::Iterator it(*at); it.More(); it.Next())
-          {
-            BRepAdaptor_Surface a(TopoDS::Face(it.Value()), false);
-            if (a.GetType() == GeomAbs_Cylinder && a.Cylinder().Radius() < size * (1 - 1e-9))
-              return true;
-          }
-      const ShapeList* l = anc.Seek(e);
-      if (l == nullptr)
-        continue;
-      gp_Pnt m = c.Value((c.FirstParameter() + c.LastParameter()) / 2);
-      for (ShapeList::Iterator it(*l); it.More(); it.Next())
-      {
-        double width = 0;
-        for (TopExp_Explorer v(it.Value(), TopAbs_VERTEX); v.More(); v.Next())
-          width = std::max(width, BRep_Tool::Pnt(TopoDS::Vertex(v.Current())).Distance(m));
-        if (width < size * (1 - 1e-9))
-          return true;
-      }
-    }
-    return false;
-  };
   try
   {
     return scaled_blend(in, checked, size, "chamfer", make);
   }
   catch (const std::runtime_error&)
   {
-    // OCCT's chamfer can fail or not by the edge it starts from (bool's sweep 3473: five edges round a boss, failing
-    // from either of two of its lines, built from its ellipse or the other lines): again from other starts, curved
-    // edges first, up to four. Each start tried once, without the retries at slightly smaller sizes: those cost the
-    // most (features_b's threaded rod end: 1.4 s of its 1.75 s, three sizes for each of three starts).
-    // (Not where it is too wide for its faces anyway: no start makes it fit, and each try costs a full build: qa
-    // SPEED-0498-REGEN, cli-suppress-segv's 20 mm Chamfer 6 1.95 -> 5.37 s with them.)
-    const bool wide = checked && es.size() > 1 && too_wide();
-    if (checked && es.size() > 1 && !wide)
-    {
-      struct Retries
-      {
-        const bool was = blend_retries();
-        Retries() { set_blend_retries(false); }
-        ~Retries() { set_blend_retries(was); }
-      } const no_retries;
-      std::vector<size_t> starts;
-      for (int pass = 0; pass < 2; ++pass)
-        for (size_t i = 1; i < es.size(); ++i)
-          if ((BRepAdaptor_Curve(es[i]).GetType() != GeomAbs_Line) == (pass == 0))
-            starts.push_back(i);
-      starts.resize(std::min<size_t>(starts.size(), 4));
-      const std::vector<TopoDS_Edge> es0 = es;
-      const std::vector<TopoDS_Face> fs0 = fs;
-      for (size_t k : starts)
-      {
-        std::rotate_copy(es0.begin(), es0.begin() + (long)k, es0.end(), es.begin());
-        std::rotate_copy(fs0.begin(), fs0.begin() + (long)k, fs0.end(), fs.begin());
-        try
-        {
-          return scaled_blend(in, checked, size, "chamfer", make);
-        }
-        catch (const std::runtime_error&)
-        {
-        }
-      }
-      es = es0;
-      fs = fs0;
-    }
+    if (chamfer_starts() == 0 && checked && es.size() > 1 && !too_wide())
+      if (auto o = from_other_starts())
+        return std::move(*o);
     // Over the faces of a plain edge: the part cut by the chamfer's plane.
     if (checked)
       if (auto past = chamfer_as_cut(in, es, fs, mode, d1, d2))
