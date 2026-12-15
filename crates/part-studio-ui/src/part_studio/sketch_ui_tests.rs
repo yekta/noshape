@@ -2054,6 +2054,14 @@ fn a_merged_face_lights_the_feature_that_merged_into_it(cx: &mut TestAppContext)
     view.update(cx, |v, _| v.selection = vec![side]);
     let lit = cx.update(|cx| view.read(cx).related_features(cx));
     assert!(lit.contains(&block) && lit.contains(&boss), "{lit:?}");
+    // A corner edge between two merged sides lights both too (live ev1214-probe-enclosure-chip-names s103).
+    let merged_side = |n: &noshape_model::reference::TopoName| merged.iter().any(|(m, f)| *f == boss && n.descends_from(m));
+    let corner = cx.update(|cx| view.read(cx).display.bodies.iter().flat_map(|b| b.edge_refs.clone()).find(|r| {
+        matches!(r, Reference::Edge(noshape_model::reference::TopoName::Edge { faces, .. }) if faces.len() == 2 && faces.iter().all(|f| merged_side(f)))
+    }));
+    view.update(cx, |v, _| v.selection = vec![corner.expect("a corner edge between two merged sides")]);
+    let lit = cx.update(|cx| view.read(cx).related_features(cx));
+    assert!(lit.contains(&block) && lit.contains(&boss), "{lit:?}");
     // The top face, made by the boss alone, lights only it.
     let boss_top = cx.update(|cx| view.read(cx).display.bodies.iter().flat_map(|b| b.face_refs.clone()).find(|r| r.depends_on() == Some(boss) && !merged.iter().any(|(n, _)| matches!(r, Reference::Face(m) if m == n))));
     view.update(cx, |v, _| v.selection = boss_top.into_iter().collect());

@@ -1771,6 +1771,15 @@ impl PartStudioView {
                     if let Some(f) = self.studio(cx).and_then(|s| super::edge_creator(n, s)) {
                         out.insert(f);
                     }
+                    // An edge between two merged faces lights what merged into both (live ev1214-probe-enclosure-chip-names
+                    // s103: the lip's corner edge lights Extrude 1 and Extrude 2).
+                    if let noshape_model::reference::TopoName::Edge { faces, .. } = n
+                        && let Some((first, rest)) = faces.split_first()
+                    {
+                        let merged_into = |face: &noshape_model::reference::TopoName| display.merged_faces.iter().filter(|(m, _)| face.descends_from(m)).map(|(_, f)| *f).collect::<HashSet<FeatureId>>();
+                        let both = rest.iter().fold(merged_into(first), |acc, face| &acc & &merged_into(face));
+                        out.extend(both);
+                    }
                 }
                 r => {
                     if let Some(f) = r.depends_on() {
