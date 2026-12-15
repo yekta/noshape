@@ -4,23 +4,24 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (07:16 UTC 12-15) lists/gens in /root/live2-scratch/l24
-- L2 queue (units l24-c227z2 -> c229d -> c229n -> c227e4): (zz2) 15 takes c227/zz2.txt (an2.py; t1 3/5 px PASS woke the midpoint:
-  HORIZONTAL+MIDPOINT) -> draft v2 + measure-two-faces v2 (c229/draft.txt) -> skasm notes c229/notes.txt (ll2 x2, jj2) -> zz edge c227/edge.txt (an.py).
-- L4: l24-c226 redo (c224/redo-ord.txt; tt t2/t3, sticky drift 3) -> l24-c229f fix-l4 (fillet-full-round s74, feat19 s16, feat20 x2 v2, 3 takes each).
-- (zz) DONE, skasm told: PERPENDICULAR 18/18 at 3/4.6/6 px off square on 200 px, jumped or walked = wider reach, not a hold.
-- (zz2) design: VERTICAL 150 px line (on a horizontal one 'level with the middle' lies on the line), crossing 3/5/6/7 px from the
-  middle in 10 px steps, + rest 300 ms at 5; end 80 px left level with the middle. Report to skasm (say why vertical, 6.5 -> 6/7 int px).
-- Hidden-face picks (lead 07:2x): picks are plain projections; block recs 11-03..11-08 sit (-4.6,+1.9) px off. c229/scan.py -> flag.txt (8).
-  Re-record via view key (shift+6/2/3), pick, shift+7: draft-on-side-face, measure-two-faces (L2), 4 sticky (L4); 3 takes each, land
-  as the seed names (c220/mk.py, cu/put.py PUT_OVERWRITE=1), tell owners (draft/measure/fillet: psui; feat19/20: area part-studio -> qa?).
-  NOT re-recorded (say so): mc232-hover-points s7 (intended edge hover), ev1212-revolve-remove-groove s25 (2 mm region on the edge).
-  Check shift+7 restores the default camera (state.camera) in draft v2.
-- skasm notes (12-15): (1) c213/js/sel.js CLEARS selection -> c229/js/sel-ro.js (plain getters only; verify in ll2 that selection
-  stays). (2) jj2: is KFkC the spline or its end handle (click 2.6 mm from it, mid-spline, on the handle). (3) ll2: circle centre then
-  (28,0) edge click. Report all three to skasm.
-- ww seed queued e2815bd8, psui told. (tt) when c226 ends: c222/cmp.py, land 21 seeds, report. (yy) for skasm: trim-spline s47's 3 COINCIDENTs refs, 3 takes.
-- (uu) drift 4: 25/37 clean; recorder-only/clipboard notes in c223/flt.out; sticky 3 compare with c223/flt.py (swap list).
+## NOW (08:36 UTC 12-15) lists/gens in /root/live2-scratch/l24; skasm >200k: route its reports via the lead
+- L2: l24-c231 (jj3, c231/jj3.txt, 3 takes: clicks 6/8/9/10/11/13 px left of the end-handle tip px (1228,612) + 3 px off the arm middle
+  px (1240,603); per click shot name = target, picked id in state.selection (KFkC handle / KFZB spline / none)). Report to skasm via lead.
+- L4: l24-c229f (feat20-mirror-plane-picks v2 t2,t3) -> l24-c232 (aa3, c232/aa3.txt 8 takes: Top-plane sketch vs top-face sketch,
+  bottom edge (0,-5,0) used, d on (10,-4.82), place out (10,-15) / over (10,5), skall after place + after Esc x2: dim? value box? value)
+  -> l24-c233 (uf, c233/uf.txt 2 takes: used22-upstream-follow reopened Sketch 3, skall at 5 s, clicks at y25.15/y20.18/x24.89/x20.09:
+  which picks a SKETCH_ENTITY = where live's used square really is; then a line drawn + end dragged, read + clicks again).
+- TO LAND (next batch): ll re-record (lead asked): python3 c220/mk.py c230/ll.json; PUT_OVERWRITE=1 cu/put.py c230/ll.json.put
+  (replaces ev1213-face-sketch-dimension-line-to-model-edge). feat20-mirror-plane-picks v2 when t2/t3 match t1 (hover JHW for [0,15,5];
+  old JHK): spec like c230/feat20a.json; tell psui (part-studio area seeds, written by old 'live') for feat19 + feat20 x2.
+- QUEUED today (lead reports lands): draft c7a784f4, measure b21a7d48 (psui told), tt 21 seeds 24020710 (lead told), fillet s74
+  5a456782 (psui told), feat19 44fa061b, feat20-add-merge 57043418. Not re-recorded (lead to be told): mc232-hover-points s7
+  (intended edge hover), ev1212-revolve-remove-groove s25 (2 mm region on the edge). shift+7 = standard iso (-0.577..), 0.290 mm/px.
+- DONE, reported via lead: (zz) PERPENDICULAR reach ~8-10 px at the end regardless of length (200: 8 yes, 10 no; 100: 8 yes).
+  (zz2) pass within 3-7 px wakes the midpoint (15/15), 15/30/60 px never (6/6), no rest needed. (jj) KFkC = end handle, KFZB = spline;
+  spline alone no Construction. (ll) 5/5 today the (28,0) click picks edge JHV after the line (DISTANCE 15.30), 12-13 take a one-off.
+  sel-ro.js (c229/js) keeps the selection. (tt) Extrude Remove/Intersect open flipped (below Top) in live.
+- Open: (yy) for skasm: trim-spline s47's 3 COINCIDENTs refs, 3 takes. (uu) sticky drift 3 compare (c223/flt.py, swap list).
 - DONE 23:58 (gg)(hh)(ii-mm), queue empty. (hh) c212: 40/40 ok; 2 re-recorded, queued 1028eae4 (roll-to-here: no 'Paste into sketch' when the clipboard is empty;
   show-dependencies-click-away: the panel stays open); rest recorder-only / sticky Fillet radius; qa told. (gg) c211/tm.txt: medians 0.84-1.32 s,
   nothing under ~0.76 s (ev1214-timing-*). Skasm (ii-mm) c213 probes, queued 2529220e (live.json has the answers; c213/js/sel.js CLEARS the selection,
