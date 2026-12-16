@@ -1,23 +1,23 @@
 {
  "scenario": "sketch-line-on-line-mid-iv",
- "recorded": "2026-11-27T10:07:30.719Z",
+ "recorded": "2026-12-16T14:55:28.184Z",
  "app": {
   "name": "live",
-  "version": "web runtime 0adacf98979b8345c542",
+  "version": "web runtime 4c2d0459d25659e861f8",
   "platform": "linux (Chrome over CDP, software GL)",
   "viewport": [
    1919,
    992
   ],
-  "recorder": "2026-11-14.2 dd39e3cf + live2 2026-11-18.1"
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
  },
  "live": {
-  "document": "644517511b64134f38edd2ae",
-  "workspace": "b3f761018dee07404eee9fb0",
-  "element": "46b8a808f1bfb1c79101aeec",
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "96663039d748842f7c25efc6",
+  "element": "0b9e463ef072c750f51f63f8",
   "start": "empty",
-  "startElement": "2490137255f656eeab93562a",
-  "runner": "live2 .nstate-uip-2.json"
+  "startElement": "4eec9edd3fdbccf544498d1e",
+  "runner": "live2 .nstate-uip-4.json"
  },
  "start": {
   "focus": {
@@ -83,12 +83,16 @@
     }
    },
    "ok": true,
-   "ti": 28728,
-   "tmove": 28808,
-   "moves": 2,
-   "tdown": 29126,
+   "ti": 33147,
+   "tmove": 33199,
+   "moves": 3,
+   "tdown": 35531,
    "at": [
     155,
+    58
+   ],
+   "atExact": [
+    155.2578125,
     58
    ],
    "state": {
@@ -106,7 +110,7 @@
        "kind": "query",
        "items": [],
        "active": true,
-       "state": "ok"
+       "state": "error"
       },
       {
        "label": "Disable imprinting",
@@ -130,7 +134,7 @@
         "kind": "query",
         "items": [],
         "active": true,
-        "state": "ok"
+        "state": "error"
        },
        {
         "label": "Disable imprinting",
@@ -169,7 +173,7 @@
      "undo": false,
      "redo": false
     },
-    "message": "Select a sketch plane \u00d7 Close",
+    "message": "Select a sketch plane × Close",
     "tooltip": null,
     "sketch": {
      "tool": null,
@@ -207,8 +211,9 @@
     },
     "measure": null
    },
-   "t": 32647,
-   "te": 32647
+   "t": 42134,
+   "te": 42134,
+   "shot": "sketch-line-on-line-mid-iv-s01.png"
   },
   {
    "step": 2,
@@ -219,13 +224,17 @@
     }
    },
    "ok": true,
-   "ti": 32648,
-   "tmove": 32721,
+   "ti": 42422,
+   "tmove": 42462,
    "moves": 3,
-   "tdown": 33707,
+   "tdown": 44590,
    "at": [
     1083,
     568
+   ],
+   "atExact": [
+    1082.5,
+    568.2222222222222
    ],
    "state": {
     "focus": {
@@ -313,10 +322,10 @@
     "tooltip": null,
     "sketch": {
      "tool": null,
-     "entities": null,
-     "constraints": null,
-     "dimensions": null,
-     "error": "sketch model not reached"
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
     },
     "drawing": null,
     "camera": {
@@ -347,8 +356,9 @@
     },
     "measure": null
    },
-   "t": 36224,
-   "te": 36224
+   "t": 46642,
+   "te": 46642,
+   "shot": "sketch-line-on-line-mid-iv-s02.png"
   },
   {
    "step": 3,
@@ -358,9 +368,7 @@
     "ms": 800
    },
    "ok": true,
-   "ti": 36224,
-   "tmove": 38963,
-   "moves": 1,
+   "ti": 46885,
    "state": {
     "focus": {
      "kind": "none"
@@ -447,10 +455,10 @@
     "tooltip": null,
     "sketch": {
      "tool": null,
-     "entities": null,
-     "constraints": null,
-     "dimensions": null,
-     "error": "sketch model not reached"
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
     },
     "drawing": null,
     "camera": {
@@ -481,8 +489,8 @@
     },
     "measure": null
    },
-   "t": 39444,
-   "te": 39444
+   "t": 49557,
+   "te": 49557
   },
   {
    "step": 4,
@@ -491,18 +499,16 @@
     "key": "n"
    },
    "ok": true,
-   "ti": 39444,
+   "ti": 49557,
    "pointer": {
     "at": [
-     1889,
-     932
+     1082,
+     568
     ],
     "hover": [],
-    "element": "button.btn.btn-secondary"
+    "element": "canvas#canvas"
    },
-   "tdown": 39454,
-   "tmove": 41499,
-   "moves": 1,
+   "tdown": 49564,
    "state": {
     "focus": {
      "kind": "none"
@@ -589,10 +595,10 @@
     "tooltip": null,
     "sketch": {
      "tool": null,
-     "entities": null,
-     "constraints": null,
-     "dimensions": null,
-     "error": "sketch model not reached"
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
     },
     "drawing": null,
     "camera": {
@@ -623,8 +629,9 @@
     },
     "measure": null
    },
-   "t": 42042,
-   "te": 42042
+   "t": 51512,
+   "te": 51512,
+   "shot": "sketch-line-on-line-mid-iv-s04.png"
   },
   {
    "step": 5,
@@ -634,9 +641,7 @@
     "ms": 1000
    },
    "ok": true,
-   "ti": 42042,
-   "tmove": 44951,
-   "moves": 1,
+   "ti": 51714,
    "state": {
     "focus": {
      "kind": "none"
@@ -723,10 +728,10 @@
     "tooltip": null,
     "sketch": {
      "tool": null,
-     "entities": null,
-     "constraints": null,
-     "dimensions": null,
-     "error": "sketch model not reached"
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
     },
     "drawing": null,
     "camera": {
@@ -757,8 +762,8 @@
     },
     "measure": null
    },
-   "t": 45450,
-   "te": 45450
+   "t": 54613,
+   "te": 54613
   },
   {
    "step": 6,
@@ -767,18 +772,18 @@
     "key": "l"
    },
    "ok": true,
-   "ti": 45450,
+   "ti": 54613,
    "pointer": {
     "at": [
-     1889,
-     932
+     1082,
+     568
     ],
-    "hover": [],
-    "element": "button.btn.btn-secondary"
+    "hover": [
+     "JEC"
+    ],
+    "element": "canvas#canvas"
    },
-   "tdown": 45456,
-   "tmove": 47482,
-   "moves": 1,
+   "tdown": 54620,
    "state": {
     "focus": {
      "kind": "none"
@@ -865,10 +870,10 @@
     "tooltip": null,
     "sketch": {
      "tool": "Line",
-     "entities": null,
-     "constraints": null,
-     "dimensions": null,
-     "error": "sketch model not reached"
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": []
     },
     "drawing": null,
     "camera": {
@@ -899,8 +904,9 @@
     },
     "measure": null
    },
-   "t": 47986,
-   "te": 47986
+   "t": 56588,
+   "te": 56588,
+   "shot": "sketch-line-on-line-mid-iv-s06.png"
   },
   {
    "step": 7,
@@ -914,13 +920,17 @@
     }
    },
    "ok": true,
-   "ti": 47986,
-   "tmove": 48076,
+   "ti": 56799,
+   "tmove": 56862,
    "moves": 2,
    "hover": [],
-   "tdown": 52798,
-   "tup": 52940,
+   "tdown": 61769,
+   "tup": 61876,
    "at": [
+    1010,
+    483
+   ],
+   "atExact": [
     1010,
     483
    ],
@@ -1044,8 +1054,9 @@
     },
     "measure": null
    },
-   "t": 55359,
-   "te": 55359
+   "t": 63777,
+   "te": 63777,
+   "shot": "sketch-line-on-line-mid-iv-s07.png"
   },
   {
    "step": 8,
@@ -1059,13 +1070,17 @@
     }
    },
    "ok": true,
-   "ti": 55359,
-   "tmove": 55471,
+   "ti": 63971,
+   "tmove": 64018,
    "moves": 2,
    "hover": [],
-   "tdown": 61188,
-   "tup": 61296,
+   "tdown": 69386,
+   "tup": 69485,
    "at": [
+    1155,
+    483
+   ],
+   "atExact": [
     1155,
     483
    ],
@@ -1207,8 +1222,9 @@
     },
     "measure": null
    },
-   "t": 64004,
-   "te": 64004
+   "t": 71466,
+   "te": 71466,
+   "shot": "sketch-line-on-line-mid-iv-s08.png"
   },
   {
    "step": 9,
@@ -1217,7 +1233,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 64004,
+   "ti": 71734,
    "pointer": {
     "at": [
      1155,
@@ -1226,7 +1242,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 64015,
+   "tdown": 71747,
    "state": {
     "focus": {
      "kind": "none"
@@ -1365,8 +1381,9 @@
     },
     "measure": null
    },
-   "t": 67576,
-   "te": 67576
+   "t": 75140,
+   "te": 75140,
+   "shot": "sketch-line-on-line-mid-iv-s09.png"
   },
   {
    "step": 10,
@@ -1375,7 +1392,7 @@
     "key": "l"
    },
    "ok": true,
-   "ti": 67576,
+   "ti": 75374,
    "pointer": {
     "at": [
      1155,
@@ -1384,7 +1401,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 67591,
+   "tdown": 75380,
    "state": {
     "focus": {
      "kind": "none"
@@ -1523,8 +1540,9 @@
     },
     "measure": null
    },
-   "t": 69682,
-   "te": 69683
+   "t": 77303,
+   "te": 77303,
+   "shot": "sketch-line-on-line-mid-iv-s10.png"
   },
   {
    "step": 11,
@@ -1538,15 +1556,20 @@
     }
    },
    "ok": true,
-   "ti": 69683,
-   "tmove": 69753,
+   "ti": 77496,
+   "tmove": 77550,
    "moves": 2,
    "hover": [
-    "JFB"
+    "JFB",
+    "IB"
    ],
-   "tdown": 73838,
-   "tup": 74003,
+   "tdown": 80116,
+   "tup": 80229,
    "at": [
+    1083,
+    483
+   ],
+   "atExact": [
     1083,
     483
    ],
@@ -1688,8 +1711,9 @@
     },
     "measure": null
    },
-   "t": 76272,
-   "te": 76272
+   "t": 82135,
+   "te": 82135,
+   "shot": "sketch-line-on-line-mid-iv-s11.png"
   },
   {
    "step": 12,
@@ -1703,13 +1727,15 @@
     }
    },
    "ok": true,
-   "ti": 76273,
-   "tmove": 76345,
+   "ti": 82325,
+   "tmove": 82358,
    "moves": 1,
-   "hover": [
-    "JFB"
-   ],
+   "hover": [],
    "at": [
+    1083,
+    428
+   ],
+   "atExact": [
     1083,
     428
    ],
@@ -1851,8 +1877,9 @@
     },
     "measure": null
    },
-   "t": 81072,
-   "te": 81072
+   "t": 89092,
+   "te": 89092,
+   "shot": "sketch-line-on-line-mid-iv-s12.png"
   },
   {
    "step": 13,
@@ -1862,7 +1889,7 @@
     "ms": 1000
    },
    "ok": true,
-   "ti": 81072,
+   "ti": 89290,
    "state": {
     "focus": {
      "kind": "none"
@@ -2001,8 +2028,8 @@
     },
     "measure": null
    },
-   "t": 83949,
-   "te": 83949
+   "t": 92168,
+   "te": 92168
   },
   {
    "step": 14,
@@ -2016,15 +2043,17 @@
     }
    },
    "ok": true,
-   "ti": 83949,
-   "tmove": 84010,
+   "ti": 92168,
+   "tmove": 92215,
    "moves": 2,
-   "hover": [
-    "JFB"
-   ],
-   "tdown": 86986,
-   "tup": 87086,
+   "hover": [],
+   "tdown": 96723,
+   "tup": 96820,
    "at": [
+    1083,
+    428
+   ],
+   "atExact": [
     1083,
     428
    ],
@@ -2119,9 +2148,10 @@
       "line"
      ],
      "constraints": [
+      "COINCIDENT",
       "HORIZONTAL",
-      "MIDPOINT",
-      "PERPENDICULAR"
+      "VERTICAL",
+      "VERTICAL"
      ],
      "dimensions": [],
      "geometry": [
@@ -2142,11 +2172,11 @@
        "kind": "line",
        "points": [
         [
-         0.1377,
+         0,
          10.0508
         ],
         [
-         0.1377,
+         0,
          25.1959
         ]
        ]
@@ -2182,8 +2212,9 @@
     },
     "measure": null
    },
-   "t": 89213,
-   "te": 89213
+   "t": 98777,
+   "te": 98777,
+   "shot": "sketch-line-on-line-mid-iv-s14.png"
   },
   {
    "step": 15,
@@ -2192,7 +2223,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 89213,
+   "ti": 99008,
    "pointer": {
     "at": [
      1083,
@@ -2201,7 +2232,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 89218,
+   "tdown": 99014,
    "state": {
     "focus": {
      "kind": "none"
@@ -2293,9 +2324,10 @@
       "line"
      ],
      "constraints": [
+      "COINCIDENT",
       "HORIZONTAL",
-      "MIDPOINT",
-      "PERPENDICULAR"
+      "VERTICAL",
+      "VERTICAL"
      ],
      "dimensions": [],
      "geometry": [
@@ -2316,11 +2348,11 @@
        "kind": "line",
        "points": [
         [
-         0.1377,
+         0,
          10.0508
         ],
         [
-         0.1377,
+         0,
          25.1959
         ]
        ]
@@ -2356,8 +2388,9 @@
     },
     "measure": null
    },
-   "t": 92704,
-   "te": 92704
+   "t": 102405,
+   "te": 102405,
+   "shot": "sketch-line-on-line-mid-iv-s15.png"
   },
   {
    "step": 16,
@@ -2367,7 +2400,7 @@
     "ms": 800
    },
    "ok": true,
-   "ti": 92704,
+   "ti": 102634,
    "state": {
     "focus": {
      "kind": "none"
@@ -2459,9 +2492,10 @@
       "line"
      ],
      "constraints": [
+      "COINCIDENT",
       "HORIZONTAL",
-      "MIDPOINT",
-      "PERPENDICULAR"
+      "VERTICAL",
+      "VERTICAL"
      ],
      "dimensions": [],
      "geometry": [
@@ -2482,11 +2516,11 @@
        "kind": "line",
        "points": [
         [
-         0.1377,
+         0,
          10.0508
         ],
         [
-         0.1377,
+         0,
          25.1959
         ]
        ]
@@ -2522,9 +2556,19 @@
     },
     "measure": null
    },
-   "t": 95342,
-   "te": 95342
+   "t": 105317,
+   "te": 105317
   }
  ],
- "t0_epoch_ms": 1795774028863
+ "t0_epoch_ms": 1797432895130,
+ "account": {
+  "reset": [],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
 }

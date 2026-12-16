@@ -1,23 +1,23 @@
 {
  "scenario": "sk547-line-tool-hover-line",
- "recorded": "2026-12-09T08:23:25.342Z",
+ "recorded": "2026-12-16T15:07:37.603Z",
  "app": {
   "name": "live",
-  "version": "web runtime 0adacf98979b8345c542",
+  "version": "web runtime 4c2d0459d25659e861f8",
   "platform": "linux (Chrome over CDP, software GL)",
   "viewport": [
    1919,
    992
   ],
-  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-08.10"
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
  },
  "live": {
-  "document": "644517511b64134f38edd2ae",
-  "workspace": "b3f761018dee07404eee9fb0",
-  "element": "16f1e16153e41339218989f0",
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "96663039d748842f7c25efc6",
+  "element": "31dd8e92a2f55877b474a346",
   "start": "block",
-  "startElement": "40a0ffc6dd06ae7f02cd1191",
-  "runner": "live2 .nstate-uip-2.json"
+  "startElement": "d0643b8ab31b96fd21acb45e",
+  "runner": "live2 .nstate-uip-4.json"
  },
  "start": {
   "focus": {
@@ -104,10 +104,10 @@
     }
    },
    "ok": true,
-   "ti": 33931,
-   "tmove": 33991,
+   "ti": 32406,
+   "tmove": 32458,
    "moves": 3,
-   "tdown": 36901,
+   "tdown": 34661,
    "at": [
     155,
     58
@@ -131,7 +131,7 @@
        "kind": "query",
        "items": [],
        "active": true,
-       "state": "ok"
+       "state": "error"
       },
       {
        "label": "Disable imprinting",
@@ -155,7 +155,7 @@
         "kind": "query",
         "items": [],
         "active": true,
-        "state": "ok"
+        "state": "error"
        },
        {
         "label": "Disable imprinting",
@@ -214,7 +214,7 @@
      "undo": false,
      "redo": false
     },
-    "message": "Select a sketch plane \u00d7 Close",
+    "message": "Select a sketch plane × Close",
     "tooltip": null,
     "sketch": {
      "tool": null,
@@ -252,8 +252,9 @@
     },
     "measure": null
    },
-   "t": 45450,
-   "te": 45450
+   "t": 41523,
+   "te": 41523,
+   "shot": "sk547-line-tool-hover-line-s01.png"
   },
   {
    "step": 2,
@@ -263,8 +264,8 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 45451,
-   "tmove": 48883,
+   "ti": 41800,
+   "tmove": 45123,
    "moves": 1,
    "state": {
     "focus": {
@@ -281,7 +282,7 @@
        "kind": "query",
        "items": [],
        "active": true,
-       "state": "ok"
+       "state": "error"
       },
       {
        "label": "Disable imprinting",
@@ -305,7 +306,7 @@
         "kind": "query",
         "items": [],
         "active": true,
-        "state": "ok"
+        "state": "error"
        },
        {
         "label": "Disable imprinting",
@@ -364,7 +365,7 @@
      "undo": false,
      "redo": false
     },
-    "message": "Select a sketch plane \u00d7 Close",
+    "message": "Select a sketch plane × Close",
     "tooltip": null,
     "sketch": {
      "tool": null,
@@ -402,8 +403,8 @@
     },
     "measure": null
    },
-   "t": 49429,
-   "te": 49429
+   "t": 45599,
+   "te": 45599
   },
   {
    "step": 3,
@@ -418,13 +419,13 @@
     }
    },
    "ok": true,
-   "ti": 49429,
-   "tmove": 49499,
+   "ti": 45599,
+   "tmove": 45653,
    "moves": 2,
    "hover": [
     "JHK"
    ],
-   "tdown": 53002,
+   "tdown": 48541,
    "at": [
     1173,
     482
@@ -573,8 +574,9 @@
     },
     "measure": null
    },
-   "t": 55450,
-   "te": 55450
+   "t": 50714,
+   "te": 50714,
+   "shot": "sk547-line-tool-hover-line-s03.png"
   },
   {
    "step": 4,
@@ -584,7 +586,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 55450,
+   "ti": 51034,
    "state": {
     "focus": {
      "kind": "none"
@@ -725,8 +727,8 @@
     },
     "measure": null
    },
-   "t": 58871,
-   "te": 58872
+   "t": 54363,
+   "te": 54363
   },
   {
    "step": 5,
@@ -735,7 +737,7 @@
     "key": "n"
    },
    "ok": true,
-   "ti": 58872,
+   "ti": 54363,
    "pointer": {
     "at": [
      1172,
@@ -744,7 +746,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 58880,
+   "tdown": 54369,
    "state": {
     "focus": {
      "kind": "none"
@@ -885,8 +887,9 @@
     },
     "measure": null
    },
-   "t": 61036,
-   "te": 61036
+   "t": 56231,
+   "te": 56231,
+   "shot": "sk547-line-tool-hover-line-s05.png"
   },
   {
    "step": 6,
@@ -896,7 +899,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 61036,
+   "ti": 56454,
    "state": {
     "focus": {
      "kind": "none"
@@ -1037,8 +1040,8 @@
     },
     "measure": null
    },
-   "t": 63651,
-   "te": 63651
+   "t": 59017,
+   "te": 59017
   },
   {
    "step": 7,
@@ -1047,7 +1050,7 @@
     "key": "f"
    },
    "ok": true,
-   "ti": 63651,
+   "ti": 59018,
    "pointer": {
     "at": [
      1172,
@@ -1056,7 +1059,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 63659,
+   "tdown": 59025,
    "state": {
     "focus": {
      "kind": "none"
@@ -1197,8 +1200,9 @@
     },
     "measure": null
    },
-   "t": 65692,
-   "te": 65692
+   "t": 61017,
+   "te": 61017,
+   "shot": "sk547-line-tool-hover-line-s07.png"
   },
   {
    "step": 8,
@@ -1208,7 +1212,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 65692,
+   "ti": 61249,
    "state": {
     "focus": {
      "kind": "none"
@@ -1349,8 +1353,8 @@
     },
     "measure": null
    },
-   "t": 68357,
-   "te": 68357
+   "t": 63762,
+   "te": 63762
   },
   {
    "step": 9,
@@ -1362,9 +1366,19 @@
     }
    },
    "ok": true,
-   "ti": 68357,
-   "checked_before": true,
-   "via": "already ticked: no click",
+   "ti": 63762,
+   "checked_before": false,
+   "tmove": 63813,
+   "moves": 2,
+   "tdown": 65710,
+   "at": [
+    319,
+    201
+   ],
+   "atExact": [
+    318.8515625,
+    201.296875
+   ],
    "state": {
     "focus": {
      "kind": "none"
@@ -1505,7 +1519,9 @@
     },
     "measure": null
    },
-   "te": 68460
+   "t": 67650,
+   "te": 67650,
+   "shot": "sk547-line-tool-hover-line-s09.png"
   },
   {
    "step": 10,
@@ -1515,7 +1531,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 68460,
+   "ti": 67866,
    "state": {
     "focus": {
      "kind": "none"
@@ -1656,8 +1672,8 @@
     },
     "measure": null
    },
-   "t": 71088,
-   "te": 71088
+   "t": 70517,
+   "te": 70517
   },
   {
    "step": 11,
@@ -1666,18 +1682,16 @@
     "key": "l"
    },
    "ok": true,
-   "ti": 71089,
+   "ti": 70517,
    "pointer": {
     "at": [
-     1172,
-     482
+     318,
+     201
     ],
-    "hover": [
-     "JJC"
-    ],
-    "element": "canvas#canvas"
+    "hover": [],
+    "element": "span.os-param-checkbox-label"
    },
-   "tdown": 71095,
+   "tdown": 70532,
    "state": {
     "focus": {
      "kind": "none"
@@ -1818,8 +1832,9 @@
     },
     "measure": null
    },
-   "t": 73281,
-   "te": 73281
+   "t": 72562,
+   "te": 72562,
+   "shot": "sk547-line-tool-hover-line-s11.png"
   },
   {
    "step": 12,
@@ -1829,7 +1844,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 73281,
+   "ti": 72765,
    "state": {
     "focus": {
      "kind": "none"
@@ -1970,8 +1985,8 @@
     },
     "measure": null
    },
-   "t": 75889,
-   "te": 75889
+   "t": 75286,
+   "te": 75286
   },
   {
    "step": 13,
@@ -1985,12 +2000,12 @@
     }
    },
    "ok": true,
-   "ti": 75889,
-   "tmove": 75939,
+   "ti": 75286,
+   "tmove": 75323,
    "moves": 2,
    "hover": [],
-   "tdown": 80291,
-   "tup": 80399,
+   "tdown": 81256,
+   "tup": 81369,
    "at": [
     1111,
     491
@@ -2139,8 +2154,9 @@
     },
     "measure": null
    },
-   "t": 82459,
-   "te": 82459
+   "t": 83379,
+   "te": 83380,
+   "shot": "sk547-line-tool-hover-line-s13.png"
   },
   {
    "step": 14,
@@ -2150,7 +2166,7 @@
     "ms": 600
    },
    "ok": true,
-   "ti": 82459,
+   "ti": 83637,
    "state": {
     "focus": {
      "kind": "none"
@@ -2291,8 +2307,8 @@
     },
     "measure": null
    },
-   "t": 84903,
-   "te": 84903
+   "t": 86145,
+   "te": 86145
   },
   {
    "step": 15,
@@ -2306,12 +2322,14 @@
     }
    },
    "ok": true,
-   "ti": 84903,
-   "tmove": 84949,
+   "ti": 86145,
+   "tmove": 86190,
    "moves": 2,
-   "hover": [],
-   "tdown": 91098,
-   "tup": 91196,
+   "hover": [
+    "JHt"
+   ],
+   "tdown": 89453,
+   "tup": 89549,
    "at": [
     1223,
     491
@@ -2430,7 +2448,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -2478,8 +2496,9 @@
     },
     "measure": null
    },
-   "t": 93248,
-   "te": 93248
+   "t": 91555,
+   "te": 91555,
+   "shot": "sk547-line-tool-hover-line-s15.png"
   },
   {
    "step": 16,
@@ -2489,7 +2508,7 @@
     "ms": 600
    },
    "ok": true,
-   "ti": 93248,
+   "ti": 91769,
    "state": {
     "focus": {
      "kind": "none"
@@ -2600,7 +2619,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -2648,8 +2667,8 @@
     },
     "measure": null
    },
-   "t": 95767,
-   "te": 95767
+   "t": 94203,
+   "te": 94203
   },
   {
    "step": 17,
@@ -2658,7 +2677,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 95767,
+   "ti": 94203,
    "pointer": {
     "at": [
      1223,
@@ -2667,7 +2686,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 95778,
+   "tdown": 94207,
    "state": {
     "focus": {
      "kind": "none"
@@ -2778,7 +2797,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -2826,8 +2845,9 @@
     },
     "measure": null
    },
-   "t": 99256,
-   "te": 99256
+   "t": 97568,
+   "te": 97568,
+   "shot": "sk547-line-tool-hover-line-s17.png"
   },
   {
    "step": 18,
@@ -2837,7 +2857,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 99256,
+   "ti": 97749,
    "state": {
     "focus": {
      "kind": "none"
@@ -2948,7 +2968,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -2996,8 +3016,8 @@
     },
     "measure": null
    },
-   "t": 101862,
-   "te": 101862
+   "t": 100279,
+   "te": 100280
   },
   {
    "step": 19,
@@ -3006,7 +3026,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 101862,
+   "ti": 100280,
    "pointer": {
     "at": [
      1223,
@@ -3015,7 +3035,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 101869,
+   "tdown": 100284,
    "state": {
     "focus": {
      "kind": "none"
@@ -3126,7 +3146,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -3174,8 +3194,9 @@
     },
     "measure": null
    },
-   "t": 105277,
-   "te": 105277
+   "t": 103685,
+   "te": 103685,
+   "shot": "sk547-line-tool-hover-line-s19.png"
   },
   {
    "step": 20,
@@ -3185,7 +3206,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 105277,
+   "ti": 103895,
    "state": {
     "focus": {
      "kind": "none"
@@ -3296,7 +3317,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -3344,8 +3365,8 @@
     },
     "measure": null
    },
-   "t": 107880,
-   "te": 107880
+   "t": 106446,
+   "te": 106446
   },
   {
    "step": 21,
@@ -3354,7 +3375,7 @@
     "key": "l"
    },
    "ok": true,
-   "ti": 107880,
+   "ti": 106446,
    "pointer": {
     "at": [
      1223,
@@ -3363,7 +3384,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 107888,
+   "tdown": 106453,
    "state": {
     "focus": {
      "kind": "none"
@@ -3474,7 +3495,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -3522,8 +3543,9 @@
     },
     "measure": null
    },
-   "t": 109884,
-   "te": 109884
+   "t": 108433,
+   "te": 108433,
+   "shot": "sk547-line-tool-hover-line-s21.png"
   },
   {
    "step": 22,
@@ -3533,7 +3555,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 109884,
+   "ti": 108675,
    "state": {
     "focus": {
      "kind": "none"
@@ -3644,7 +3666,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -3692,8 +3714,8 @@
     },
     "measure": null
    },
-   "t": 112487,
-   "te": 112487
+   "t": 111233,
+   "te": 111233
   },
   {
    "step": 23,
@@ -3708,8 +3730,8 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 112487,
-   "tmove": 112535,
+   "ti": 111233,
+   "tmove": 111273,
    "moves": 1,
    "hover": [
     "JIB"
@@ -3832,7 +3854,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -3880,8 +3902,9 @@
     },
     "measure": null
    },
-   "t": 116760,
-   "te": 116760
+   "t": 115405,
+   "te": 115405,
+   "shot": "sk547-line-tool-hover-line-s23.png"
   },
   {
    "step": 24,
@@ -3891,7 +3914,7 @@
     "ms": 300
    },
    "ok": true,
-   "ti": 116760,
+   "ti": 115641,
    "state": {
     "focus": {
      "kind": "none"
@@ -4002,7 +4025,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -4050,32 +4073,8 @@
     },
     "measure": null
    },
-   "t": 118995,
-   "te": 118995,
-   "liveRead": [
-    {
-     "read": "sel",
-     "result": {
-      "pre": [
-       {
-        "id": "JIB",
-        "ctor": "M",
-        "getType": "0",
-        "getEntityType": "null",
-        "type": 0,
-        "name": ""
-       }
-      ],
-      "sel": [],
-      "inputs": [],
-      "active": [
-       "BODY",
-       "os-hover-enabled",
-       null
-      ]
-     }
-    }
-   ]
+   "t": 117814,
+   "te": 117815
   },
   {
    "step": 25,
@@ -4084,8 +4083,8 @@
     "name": "body"
    },
    "ok": true,
-   "ti": 120906,
-   "shot": "/root/live-scratch/uipshots/sk547-line-tool-hover-line-body.png",
+   "ti": 117815,
+   "shot": "/root/live2-scratch/l24/ev/shots/sk547-line-tool-hover-line-body.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -4196,7 +4195,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -4244,8 +4243,8 @@
     },
     "measure": null
    },
-   "t": 123015,
-   "te": 123015
+   "t": 119895,
+   "te": 119895
   },
   {
    "step": 26,
@@ -4260,8 +4259,8 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 123016,
-   "tmove": 123072,
+   "ti": 119895,
+   "tmove": 119933,
    "moves": 1,
    "hover": [
     "JIE"
@@ -4384,7 +4383,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -4432,8 +4431,9 @@
     },
     "measure": null
    },
-   "t": 127636,
-   "te": 127636
+   "t": 123934,
+   "te": 123934,
+   "shot": "sk547-line-tool-hover-line-s26.png"
   },
   {
    "step": 27,
@@ -4443,7 +4443,7 @@
     "ms": 300
    },
    "ok": true,
-   "ti": 127636,
+   "ti": 124147,
    "state": {
     "focus": {
      "kind": "none"
@@ -4554,7 +4554,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -4602,32 +4602,8 @@
     },
     "measure": null
    },
-   "t": 130058,
-   "te": 130058,
-   "liveRead": [
-    {
-     "read": "sel",
-     "result": {
-      "pre": [
-       {
-        "id": "JIE",
-        "ctor": "M",
-        "getType": "0",
-        "getEntityType": "null",
-        "type": 0,
-        "name": ""
-       }
-      ],
-      "sel": [],
-      "inputs": [],
-      "active": [
-       "BODY",
-       "os-hover-enabled",
-       null
-      ]
-     }
-    }
-   ]
+   "t": 126307,
+   "te": 126307
   },
   {
    "step": 28,
@@ -4636,8 +4612,8 @@
     "name": "end"
    },
    "ok": true,
-   "ti": 132260,
-   "shot": "/root/live-scratch/uipshots/sk547-line-tool-hover-line-end.png",
+   "ti": 126307,
+   "shot": "/root/live2-scratch/l24/ev/shots/sk547-line-tool-hover-line-end.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -4748,7 +4724,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -4796,8 +4772,8 @@
     },
     "measure": null
    },
-   "t": 134678,
-   "te": 134678
+   "t": 128328,
+   "te": 128329
   },
   {
    "step": 29,
@@ -4812,8 +4788,8 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 134678,
-   "tmove": 134780,
+   "ti": 128329,
+   "tmove": 128369,
    "moves": 1,
    "hover": [],
    "at": [
@@ -4934,7 +4910,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -4982,8 +4958,9 @@
     },
     "measure": null
    },
-   "t": 142004,
-   "te": 142004
+   "t": 134607,
+   "te": 134607,
+   "shot": "sk547-line-tool-hover-line-s29.png"
   },
   {
    "step": 30,
@@ -4993,7 +4970,7 @@
     "ms": 300
    },
    "ok": true,
-   "ti": 142004,
+   "ti": 134840,
    "state": {
     "focus": {
      "kind": "none"
@@ -5104,7 +5081,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -5152,23 +5129,8 @@
     },
     "measure": null
    },
-   "t": 144236,
-   "te": 144236,
-   "liveRead": [
-    {
-     "read": "sel",
-     "result": {
-      "pre": [],
-      "sel": [],
-      "inputs": [],
-      "active": [
-       "BODY",
-       "os-hover-enabled",
-       null
-      ]
-     }
-    }
-   ]
+   "t": 136964,
+   "te": 136964
   },
   {
    "step": 31,
@@ -5177,8 +5139,8 @@
     "name": "edge"
    },
    "ok": true,
-   "ti": 146219,
-   "shot": "/root/live-scratch/uipshots/sk547-line-tool-hover-line-edge.png",
+   "ti": 136964,
+   "shot": "/root/live2-scratch/l24/ev/shots/sk547-line-tool-hover-line-edge.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -5289,7 +5251,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -5337,8 +5299,8 @@
     },
     "measure": null
    },
-   "t": 148502,
-   "te": 148502
+   "t": 138997,
+   "te": 138997
   },
   {
    "step": 32,
@@ -5347,7 +5309,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 148502,
+   "ti": 138997,
    "pointer": {
     "at": [
      1167,
@@ -5356,7 +5318,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 148510,
+   "tdown": 139005,
    "state": {
     "focus": {
      "kind": "none"
@@ -5467,7 +5429,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -5515,8 +5477,9 @@
     },
     "measure": null
    },
-   "t": 152018,
-   "te": 152018
+   "t": 142605,
+   "te": 142605,
+   "shot": "sk547-line-tool-hover-line-s32.png"
   },
   {
    "step": 33,
@@ -5526,7 +5489,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 152018,
+   "ti": 142853,
    "state": {
     "focus": {
      "kind": "none"
@@ -5637,7 +5600,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -5685,8 +5648,8 @@
     },
     "measure": null
    },
-   "t": 154764,
-   "te": 154764
+   "t": 145573,
+   "te": 145573
   },
   {
    "step": 34,
@@ -5695,7 +5658,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 154764,
+   "ti": 145573,
    "pointer": {
     "at": [
      1167,
@@ -5704,7 +5667,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 154793,
+   "tdown": 145589,
    "state": {
     "focus": {
      "kind": "none"
@@ -5815,7 +5778,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -5863,8 +5826,9 @@
     },
     "measure": null
    },
-   "t": 158519,
-   "te": 158519
+   "t": 149000,
+   "te": 149000,
+   "shot": "sk547-line-tool-hover-line-s34.png"
   },
   {
    "step": 35,
@@ -5874,7 +5838,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 158519,
+   "ti": 149261,
    "state": {
     "focus": {
      "kind": "none"
@@ -5985,7 +5949,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -6033,87 +5997,19 @@
     },
     "measure": null
    },
-   "t": 161390,
-   "te": 161390,
-   "liveRead": [
-    {
-     "read": "skall",
-     "result": {
-      "sid": "FAjcJwkCABBOMHj_1",
-      "ents": [
-       {
-        "id": "TChXleRnxJP6",
-        "start": "TChXleRnxJP6.start",
-        "end": "TChXleRnxJP6.end",
-        "line": [
-         [
-          5.1552,
-          5.0663
-         ],
-         [
-          25.0649,
-          5.0663
-         ]
-        ],
-        "c_isConstruction": false
-       }
-      ],
-      "cons": [
-       {
-        "name": "HORIZONTAL",
-        "id": "TChXleRnxJP6.endSnap0",
-        "props": {
-         "constraintType": 4,
-         "direction": 0,
-         "id": "TChXleRnxJP6.endSnap0",
-         "entityId": "TChXleRnxJP6.endSnap0",
-         "name": "HORIZONTAL",
-         "value": null
-        }
-       }
-      ]
-     }
-    },
-    {
-     "read": "skall",
-     "result": {
-      "sid": "FAjcJwkCABBOMHj_1",
-      "ents": [
-       {
-        "id": "TChXleRnxJP6",
-        "start": "TChXleRnxJP6.start",
-        "end": "TChXleRnxJP6.end",
-        "line": [
-         [
-          5.1552,
-          5.0663
-         ],
-         [
-          25.0649,
-          5.0663
-         ]
-        ],
-        "c_isConstruction": false
-       }
-      ],
-      "cons": [
-       {
-        "name": "HORIZONTAL",
-        "id": "TChXleRnxJP6.endSnap0",
-        "props": {
-         "constraintType": 4,
-         "direction": 0,
-         "id": "TChXleRnxJP6.endSnap0",
-         "entityId": "TChXleRnxJP6.endSnap0",
-         "name": "HORIZONTAL",
-         "value": null
-        }
-       }
-      ]
-     }
-    }
-   ]
+   "t": 151824,
+   "te": 151824
   }
  ],
- "t0_epoch_ms": 1796804571545
+ "t0_epoch_ms": 1797433625288,
+ "account": {
+  "reset": [],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
 }

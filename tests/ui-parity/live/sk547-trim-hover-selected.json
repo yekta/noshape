@@ -1,23 +1,23 @@
 {
  "scenario": "sk547-trim-hover-selected",
- "recorded": "2026-12-09T08:43:31.383Z",
+ "recorded": "2026-12-16T15:04:05.544Z",
  "app": {
   "name": "live",
-  "version": "web runtime 0adacf98979b8345c542",
+  "version": "web runtime 4c2d0459d25659e861f8",
   "platform": "linux (Chrome over CDP, software GL)",
   "viewport": [
    1919,
    992
   ],
-  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-08.10"
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
  },
  "live": {
-  "document": "644517511b64134f38edd2ae",
-  "workspace": "b3f761018dee07404eee9fb0",
-  "element": "bdf2d1089ba536aebb019893",
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "96663039d748842f7c25efc6",
+  "element": "871fe191fd71be17122ee5ff",
   "start": "block",
-  "startElement": "40a0ffc6dd06ae7f02cd1191",
-  "runner": "live2 .nstate-uip-2.json"
+  "startElement": "d0643b8ab31b96fd21acb45e",
+  "runner": "live2 .nstate-uip-4.json"
  },
  "start": {
   "focus": {
@@ -104,10 +104,10 @@
     }
    },
    "ok": true,
-   "ti": 32574,
-   "tmove": 32631,
+   "ti": 32379,
+   "tmove": 32429,
    "moves": 3,
-   "tdown": 34851,
+   "tdown": 34620,
    "at": [
     155,
     58
@@ -131,7 +131,7 @@
        "kind": "query",
        "items": [],
        "active": true,
-       "state": "ok"
+       "state": "error"
       },
       {
        "label": "Disable imprinting",
@@ -155,7 +155,7 @@
         "kind": "query",
         "items": [],
         "active": true,
-        "state": "ok"
+        "state": "error"
        },
        {
         "label": "Disable imprinting",
@@ -214,7 +214,7 @@
      "undo": false,
      "redo": false
     },
-    "message": "Select a sketch plane \u00d7 Close",
+    "message": "Select a sketch plane × Close",
     "tooltip": null,
     "sketch": {
      "tool": null,
@@ -252,8 +252,9 @@
     },
     "measure": null
    },
-   "t": 42672,
-   "te": 42673
+   "t": 41115,
+   "te": 41115,
+   "shot": "sk547-trim-hover-selected-s01.png"
   },
   {
    "step": 2,
@@ -263,8 +264,8 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 42673,
-   "tmove": 46106,
+   "ti": 41404,
+   "tmove": 44732,
    "moves": 1,
    "state": {
     "focus": {
@@ -281,7 +282,7 @@
        "kind": "query",
        "items": [],
        "active": true,
-       "state": "ok"
+       "state": "error"
       },
       {
        "label": "Disable imprinting",
@@ -305,7 +306,7 @@
         "kind": "query",
         "items": [],
         "active": true,
-        "state": "ok"
+        "state": "error"
        },
        {
         "label": "Disable imprinting",
@@ -364,7 +365,7 @@
      "undo": false,
      "redo": false
     },
-    "message": "Select a sketch plane \u00d7 Close",
+    "message": "Select a sketch plane × Close",
     "tooltip": null,
     "sketch": {
      "tool": null,
@@ -402,8 +403,8 @@
     },
     "measure": null
    },
-   "t": 46662,
-   "te": 46662
+   "t": 45205,
+   "te": 45205
   },
   {
    "step": 3,
@@ -418,13 +419,13 @@
     }
    },
    "ok": true,
-   "ti": 46662,
-   "tmove": 46754,
+   "ti": 45205,
+   "tmove": 45252,
    "moves": 2,
    "hover": [
     "JHK"
    ],
-   "tdown": 49872,
+   "tdown": 48070,
    "at": [
     1173,
     482
@@ -573,8 +574,9 @@
     },
     "measure": null
    },
-   "t": 52189,
-   "te": 52189
+   "t": 50137,
+   "te": 50137,
+   "shot": "sk547-trim-hover-selected-s03.png"
   },
   {
    "step": 4,
@@ -584,7 +586,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 52189,
+   "ti": 50373,
    "state": {
     "focus": {
      "kind": "none"
@@ -725,8 +727,8 @@
     },
     "measure": null
    },
-   "t": 55737,
-   "te": 55737
+   "t": 53693,
+   "te": 53693
   },
   {
    "step": 5,
@@ -735,7 +737,7 @@
     "key": "n"
    },
    "ok": true,
-   "ti": 55737,
+   "ti": 53693,
    "pointer": {
     "at": [
      1172,
@@ -744,7 +746,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 55747,
+   "tdown": 53699,
    "state": {
     "focus": {
      "kind": "none"
@@ -885,8 +887,9 @@
     },
     "measure": null
    },
-   "t": 57935,
-   "te": 57935
+   "t": 55582,
+   "te": 55582,
+   "shot": "sk547-trim-hover-selected-s05.png"
   },
   {
    "step": 6,
@@ -896,7 +899,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 57935,
+   "ti": 55761,
    "state": {
     "focus": {
      "kind": "none"
@@ -1037,8 +1040,8 @@
     },
     "measure": null
    },
-   "t": 60675,
-   "te": 60675
+   "t": 58336,
+   "te": 58336
   },
   {
    "step": 7,
@@ -1047,7 +1050,7 @@
     "key": "f"
    },
    "ok": true,
-   "ti": 60675,
+   "ti": 58336,
    "pointer": {
     "at": [
      1172,
@@ -1056,7 +1059,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 60686,
+   "tdown": 58344,
    "state": {
     "focus": {
      "kind": "none"
@@ -1197,8 +1200,9 @@
     },
     "measure": null
    },
-   "t": 63021,
-   "te": 63021
+   "t": 60203,
+   "te": 60203,
+   "shot": "sk547-trim-hover-selected-s07.png"
   },
   {
    "step": 8,
@@ -1208,7 +1212,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 63022,
+   "ti": 60392,
    "state": {
     "focus": {
      "kind": "none"
@@ -1349,8 +1353,8 @@
     },
     "measure": null
    },
-   "t": 65741,
-   "te": 65741
+   "t": 62951,
+   "te": 62951
   },
   {
    "step": 9,
@@ -1362,9 +1366,19 @@
     }
    },
    "ok": true,
-   "ti": 65741,
-   "checked_before": true,
-   "via": "already ticked: no click",
+   "ti": 62951,
+   "checked_before": false,
+   "tmove": 63002,
+   "moves": 2,
+   "tdown": 64959,
+   "at": [
+    319,
+    201
+   ],
+   "atExact": [
+    318.8515625,
+    201.296875
+   ],
    "state": {
     "focus": {
      "kind": "none"
@@ -1505,7 +1519,9 @@
     },
     "measure": null
    },
-   "te": 65930
+   "t": 66873,
+   "te": 66873,
+   "shot": "sk547-trim-hover-selected-s09.png"
   },
   {
    "step": 10,
@@ -1515,7 +1531,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 65930,
+   "ti": 67091,
    "state": {
     "focus": {
      "kind": "none"
@@ -1656,8 +1672,8 @@
     },
     "measure": null
    },
-   "t": 68849,
-   "te": 68849
+   "t": 69618,
+   "te": 69618
   },
   {
    "step": 11,
@@ -1666,18 +1682,16 @@
     "key": "l"
    },
    "ok": true,
-   "ti": 68849,
+   "ti": 69618,
    "pointer": {
     "at": [
-     1172,
-     482
+     318,
+     201
     ],
-    "hover": [
-     "JJC"
-    ],
-    "element": "canvas#canvas"
+    "hover": [],
+    "element": "span.os-param-checkbox-label"
    },
-   "tdown": 68859,
+   "tdown": 69622,
    "state": {
     "focus": {
      "kind": "none"
@@ -1818,8 +1832,9 @@
     },
     "measure": null
    },
-   "t": 71041,
-   "te": 71041
+   "t": 71560,
+   "te": 71560,
+   "shot": "sk547-trim-hover-selected-s11.png"
   },
   {
    "step": 12,
@@ -1829,7 +1844,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 71041,
+   "ti": 71767,
    "state": {
     "focus": {
      "kind": "none"
@@ -1970,8 +1985,8 @@
     },
     "measure": null
    },
-   "t": 73744,
-   "te": 73744
+   "t": 74332,
+   "te": 74332
   },
   {
    "step": 13,
@@ -1985,12 +2000,12 @@
     }
    },
    "ok": true,
-   "ti": 73745,
-   "tmove": 73839,
+   "ti": 74332,
+   "tmove": 74368,
    "moves": 2,
    "hover": [],
-   "tdown": 78574,
-   "tup": 78715,
+   "tdown": 80348,
+   "tup": 80460,
    "at": [
     1111,
     491
@@ -2139,8 +2154,9 @@
     },
     "measure": null
    },
-   "t": 81123,
-   "te": 81123
+   "t": 82554,
+   "te": 82554,
+   "shot": "sk547-trim-hover-selected-s13.png"
   },
   {
    "step": 14,
@@ -2150,7 +2166,7 @@
     "ms": 600
    },
    "ok": true,
-   "ti": 81124,
+   "ti": 82789,
    "state": {
     "focus": {
      "kind": "none"
@@ -2291,8 +2307,8 @@
     },
     "measure": null
    },
-   "t": 83839,
-   "te": 83839
+   "t": 85262,
+   "te": 85262
   },
   {
    "step": 15,
@@ -2306,12 +2322,14 @@
     }
    },
    "ok": true,
-   "ti": 83840,
-   "tmove": 83924,
+   "ti": 85262,
+   "tmove": 85307,
    "moves": 2,
-   "hover": [],
-   "tdown": 92092,
-   "tup": 92210,
+   "hover": [
+    "JHt"
+   ],
+   "tdown": 89306,
+   "tup": 89403,
    "at": [
     1223,
     491
@@ -2430,7 +2448,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -2478,8 +2496,9 @@
     },
     "measure": null
    },
-   "t": 95391,
-   "te": 95391
+   "t": 91387,
+   "te": 91387,
+   "shot": "sk547-trim-hover-selected-s15.png"
   },
   {
    "step": 16,
@@ -2489,7 +2508,7 @@
     "ms": 600
    },
    "ok": true,
-   "ti": 95391,
+   "ti": 91584,
    "state": {
     "focus": {
      "kind": "none"
@@ -2600,7 +2619,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -2648,8 +2667,8 @@
     },
     "measure": null
    },
-   "t": 98320,
-   "te": 98320
+   "t": 94026,
+   "te": 94026
   },
   {
    "step": 17,
@@ -2658,7 +2677,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 98320,
+   "ti": 94026,
    "pointer": {
     "at": [
      1223,
@@ -2667,7 +2686,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 98358,
+   "tdown": 94032,
    "state": {
     "focus": {
      "kind": "none"
@@ -2778,7 +2797,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -2826,8 +2845,9 @@
     },
     "measure": null
    },
-   "t": 102086,
-   "te": 102086
+   "t": 97447,
+   "te": 97447,
+   "shot": "sk547-trim-hover-selected-s17.png"
   },
   {
    "step": 18,
@@ -2837,7 +2857,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 102086,
+   "ti": 97692,
    "state": {
     "focus": {
      "kind": "none"
@@ -2948,7 +2968,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -2996,8 +3016,8 @@
     },
     "measure": null
    },
-   "t": 104912,
-   "te": 104912
+   "t": 100228,
+   "te": 100228
   },
   {
    "step": 19,
@@ -3006,7 +3026,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 104912,
+   "ti": 100229,
    "pointer": {
     "at": [
      1223,
@@ -3015,7 +3035,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 104923,
+   "tdown": 100234,
    "state": {
     "focus": {
      "kind": "none"
@@ -3126,7 +3146,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -3174,8 +3194,9 @@
     },
     "measure": null
    },
-   "t": 108655,
-   "te": 108655
+   "t": 103606,
+   "te": 103606,
+   "shot": "sk547-trim-hover-selected-s19.png"
   },
   {
    "step": 20,
@@ -3185,7 +3206,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 108655,
+   "ti": 103851,
    "state": {
     "focus": {
      "kind": "none"
@@ -3296,7 +3317,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -3344,8 +3365,8 @@
     },
     "measure": null
    },
-   "t": 111524,
-   "te": 111524
+   "t": 106365,
+   "te": 106365
   },
   {
    "step": 21,
@@ -3354,7 +3375,7 @@
     "key": "l"
    },
    "ok": true,
-   "ti": 111524,
+   "ti": 106365,
    "pointer": {
     "at": [
      1223,
@@ -3363,7 +3384,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 111531,
+   "tdown": 106369,
    "state": {
     "focus": {
      "kind": "none"
@@ -3474,7 +3495,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -3522,8 +3543,9 @@
     },
     "measure": null
    },
-   "t": 113898,
-   "te": 113898
+   "t": 108266,
+   "te": 108266,
+   "shot": "sk547-trim-hover-selected-s21.png"
   },
   {
    "step": 22,
@@ -3533,7 +3555,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 113898,
+   "ti": 108483,
    "state": {
     "focus": {
      "kind": "none"
@@ -3644,7 +3666,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -3692,8 +3714,8 @@
     },
     "measure": null
    },
-   "t": 116647,
-   "te": 116647
+   "t": 111018,
+   "te": 111018
   },
   {
    "step": 23,
@@ -3707,12 +3729,12 @@
     }
    },
    "ok": true,
-   "ti": 116647,
-   "tmove": 116744,
+   "ti": 111018,
+   "tmove": 111057,
    "moves": 2,
    "hover": [],
-   "tdown": 122516,
-   "tup": 122639,
+   "tdown": 115559,
+   "tup": 115656,
    "at": [
     1167,
     502
@@ -3831,7 +3853,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -3879,8 +3901,9 @@
     },
     "measure": null
    },
-   "t": 125489,
-   "te": 125489
+   "t": 117565,
+   "te": 117565,
+   "shot": "sk547-trim-hover-selected-s23.png"
   },
   {
    "step": 24,
@@ -3890,7 +3913,7 @@
     "ms": 600
    },
    "ok": true,
-   "ti": 125489,
+   "ti": 117759,
    "state": {
     "focus": {
      "kind": "none"
@@ -4001,7 +4024,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -4049,8 +4072,8 @@
     },
     "measure": null
    },
-   "t": 128378,
-   "te": 128378
+   "t": 120239,
+   "te": 120239
   },
   {
    "step": 25,
@@ -4064,12 +4087,12 @@
     }
    },
    "ok": true,
-   "ti": 128378,
-   "tmove": 128469,
+   "ti": 120239,
+   "tmove": 120282,
    "moves": 2,
    "hover": [],
-   "tdown": 135995,
-   "tup": 136155,
+   "tdown": 125340,
+   "tup": 125456,
    "at": [
     1167,
     435
@@ -4188,7 +4211,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -4236,8 +4259,9 @@
     },
     "measure": null
    },
-   "t": 138783,
-   "te": 138783
+   "t": 127458,
+   "te": 127458,
+   "shot": "sk547-trim-hover-selected-s25.png"
   },
   {
    "step": 26,
@@ -4247,7 +4271,7 @@
     "ms": 600
    },
    "ok": true,
-   "ti": 138783,
+   "ti": 127655,
    "state": {
     "focus": {
      "kind": "none"
@@ -4358,7 +4382,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -4406,8 +4430,8 @@
     },
     "measure": null
    },
-   "t": 141538,
-   "te": 141538
+   "t": 130072,
+   "te": 130072
   },
   {
    "step": 27,
@@ -4416,7 +4440,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 141538,
+   "ti": 130072,
    "pointer": {
     "at": [
      1167,
@@ -4425,7 +4449,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 141550,
+   "tdown": 130076,
    "state": {
     "focus": {
      "kind": "none"
@@ -4536,7 +4560,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -4584,8 +4608,9 @@
     },
     "measure": null
    },
-   "t": 145252,
-   "te": 145252
+   "t": 133460,
+   "te": 133460,
+   "shot": "sk547-trim-hover-selected-s27.png"
   },
   {
    "step": 28,
@@ -4595,7 +4620,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 145252,
+   "ti": 133664,
    "state": {
     "focus": {
      "kind": "none"
@@ -4706,7 +4731,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -4754,8 +4779,8 @@
     },
     "measure": null
    },
-   "t": 148200,
-   "te": 148200
+   "t": 136199,
+   "te": 136199
   },
   {
    "step": 29,
@@ -4764,7 +4789,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 148200,
+   "ti": 136199,
    "pointer": {
     "at": [
      1167,
@@ -4773,7 +4798,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 148220,
+   "tdown": 136205,
    "state": {
     "focus": {
      "kind": "none"
@@ -4884,7 +4909,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -4932,8 +4957,9 @@
     },
     "measure": null
    },
-   "t": 151945,
-   "te": 151945
+   "t": 139630,
+   "te": 139630,
+   "shot": "sk547-trim-hover-selected-s29.png"
   },
   {
    "step": 30,
@@ -4943,7 +4969,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 151945,
+   "ti": 139868,
    "state": {
     "focus": {
      "kind": "none"
@@ -5054,7 +5080,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -5102,48 +5128,8 @@
     },
     "measure": null
    },
-   "t": 154805,
-   "te": 154805,
-   "liveRead": [
-    {
-     "read": "skall",
-     "result": {
-      "sid": "FgmjEY3kyXBIQQI_1",
-      "ents": [
-       {
-        "id": "FymRLKxK6CAu",
-        "start": "FymRLKxK6CAu.start",
-        "end": "FymRLKxK6CAu.end",
-        "line": [
-         [
-          5.1552,
-          5.0663
-         ],
-         [
-          25.0649,
-          5.0663
-         ]
-        ],
-        "c_isConstruction": false
-       }
-      ],
-      "cons": [
-       {
-        "name": "HORIZONTAL",
-        "id": "FymRLKxK6CAu.endSnap0",
-        "props": {
-         "constraintType": 4,
-         "direction": 0,
-         "id": "FymRLKxK6CAu.endSnap0",
-         "entityId": "FymRLKxK6CAu.endSnap0",
-         "name": "HORIZONTAL",
-         "value": null
-        }
-       }
-      ]
-     }
-    }
-   ]
+   "t": 142426,
+   "te": 142426
   },
   {
    "step": 31,
@@ -5157,14 +5143,14 @@
     }
    },
    "ok": true,
-   "ti": 156855,
-   "tmove": 156969,
+   "ti": 142426,
+   "tmove": 142464,
    "moves": 2,
    "hover": [
     "JIB"
    ],
-   "tdown": 159302,
-   "tup": 159407,
+   "tdown": 144223,
+   "tup": 144320,
    "at": [
     1139,
     491
@@ -5289,7 +5275,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -5346,8 +5332,9 @@
      "panel": null
     }
    },
-   "t": 162240,
-   "te": 162240
+   "t": 146567,
+   "te": 146567,
+   "shot": "sk547-trim-hover-selected-s31.png"
   },
   {
    "step": 32,
@@ -5357,7 +5344,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 162240,
+   "ti": 146742,
    "state": {
     "focus": {
      "kind": "none"
@@ -5474,7 +5461,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -5531,32 +5518,8 @@
      "panel": null
     }
    },
-   "t": 165434,
-   "te": 165434,
-   "liveRead": [
-    {
-     "read": "sel",
-     "result": {
-      "pre": [],
-      "sel": [
-       {
-        "id": "JIB",
-        "ctor": "M",
-        "getType": "0",
-        "getEntityType": "1",
-        "type": 0,
-        "name": "Sketch"
-       }
-      ],
-      "inputs": [],
-      "active": [
-       "BODY",
-       "os-hover-enabled",
-       null
-      ]
-     }
-    }
-   ]
+   "t": 149652,
+   "te": 149652
   },
   {
    "step": 33,
@@ -5565,8 +5528,8 @@
     "name": "sel"
    },
    "ok": true,
-   "ti": 167900,
-   "shot": "/root/live-scratch/uipshots/sk547-trim-hover-selected-sel.png",
+   "ti": 149652,
+   "shot": "/root/live2-scratch/l24/ev/shots/sk547-trim-hover-selected-sel.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -5683,7 +5646,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -5740,8 +5703,8 @@
      "panel": null
     }
    },
-   "t": 170603,
-   "te": 170603
+   "t": 152014,
+   "te": 152014
   },
   {
    "step": 34,
@@ -5750,7 +5713,7 @@
     "key": "m"
    },
    "ok": true,
-   "ti": 170603,
+   "ti": 152014,
    "pointer": {
     "at": [
      1139,
@@ -5759,7 +5722,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 170610,
+   "tdown": 152020,
    "state": {
     "focus": {
      "kind": "none"
@@ -5876,7 +5839,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -5933,8 +5896,9 @@
      "panel": null
     }
    },
-   "t": 173380,
-   "te": 173380
+   "t": 154210,
+   "te": 154210,
+   "shot": "sk547-trim-hover-selected-s34.png"
   },
   {
    "step": 35,
@@ -5944,7 +5908,7 @@
     "ms": 800
    },
    "ok": true,
-   "ti": 173380,
+   "ti": 154412,
    "state": {
     "focus": {
      "kind": "none"
@@ -6061,7 +6025,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -6118,70 +6082,8 @@
      "panel": null
     }
    },
-   "t": 176577,
-   "te": 176577,
-   "liveRead": [
-    {
-     "read": "skall",
-     "result": {
-      "sid": "FgmjEY3kyXBIQQI_1",
-      "ents": [
-       {
-        "id": "FymRLKxK6CAu",
-        "start": "FymRLKxK6CAu.start",
-        "end": "FymRLKxK6CAu.end",
-        "line": [
-         [
-          5.1552,
-          5.0663
-         ],
-         [
-          25.0649,
-          5.0663
-         ]
-        ],
-        "c_isConstruction": false
-       }
-      ],
-      "cons": [
-       {
-        "name": "HORIZONTAL",
-        "id": "FymRLKxK6CAu.endSnap0",
-        "props": {
-         "constraintType": 4,
-         "direction": 0,
-         "id": "FymRLKxK6CAu.endSnap0",
-         "entityId": "FymRLKxK6CAu.endSnap0",
-         "name": "HORIZONTAL",
-         "value": null
-        }
-       }
-      ]
-     }
-    },
-    {
-     "read": "sel",
-     "result": {
-      "pre": [],
-      "sel": [
-       {
-        "id": "JIB",
-        "ctor": "M",
-        "getType": "0",
-        "getEntityType": "1",
-        "type": 0,
-        "name": "Sketch"
-       }
-      ],
-      "inputs": [],
-      "active": [
-       "BODY",
-       "os-hover-enabled",
-       null
-      ]
-     }
-    }
-   ]
+   "t": 157304,
+   "te": 157304
   },
   {
    "step": 36,
@@ -6190,8 +6092,8 @@
     "name": "tool"
    },
    "ok": true,
-   "ti": 181848,
-   "shot": "/root/live-scratch/uipshots/sk547-trim-hover-selected-tool.png",
+   "ti": 157304,
+   "shot": "/root/live2-scratch/l24/ev/shots/sk547-trim-hover-selected-tool.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -6308,7 +6210,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -6365,8 +6267,8 @@
      "panel": null
     }
    },
-   "t": 184531,
-   "te": 184531
+   "t": 159529,
+   "te": 159529
   },
   {
    "step": 37,
@@ -6381,8 +6283,8 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 184531,
-   "tmove": 184629,
+   "ti": 159529,
+   "tmove": 159557,
    "moves": 1,
    "hover": [],
    "at": [
@@ -6509,7 +6411,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -6566,8 +6468,9 @@
      "panel": null
     }
    },
-   "t": 191412,
-   "te": 191412
+   "t": 165680,
+   "te": 165680,
+   "shot": "sk547-trim-hover-selected-s37.png"
   },
   {
    "step": 38,
@@ -6577,7 +6480,7 @@
     "ms": 300
    },
    "ok": true,
-   "ti": 191412,
+   "ti": 165883,
    "state": {
     "focus": {
      "kind": "none"
@@ -6694,7 +6597,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -6751,32 +6654,8 @@
      "panel": null
     }
    },
-   "t": 194095,
-   "te": 194095,
-   "liveRead": [
-    {
-     "read": "sel",
-     "result": {
-      "pre": [],
-      "sel": [
-       {
-        "id": "JIB",
-        "ctor": "M",
-        "getType": "0",
-        "getEntityType": "1",
-        "type": 0,
-        "name": "Sketch"
-       }
-      ],
-      "inputs": [],
-      "active": [
-       "BODY",
-       "os-hover-enabled",
-       null
-      ]
-     }
-    }
-   ]
+   "t": 168275,
+   "te": 168275
   },
   {
    "step": 39,
@@ -6785,8 +6664,8 @@
     "name": "hov-sel"
    },
    "ok": true,
-   "ti": 196432,
-   "shot": "/root/live-scratch/uipshots/sk547-trim-hover-selected-hov-sel.png",
+   "ti": 168275,
+   "shot": "/root/live2-scratch/l24/ev/shots/sk547-trim-hover-selected-hov-sel.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -6903,7 +6782,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -6960,8 +6839,8 @@
      "panel": null
     }
    },
-   "t": 199107,
-   "te": 199107
+   "t": 170779,
+   "te": 170779
   },
   {
    "step": 40,
@@ -6976,8 +6855,8 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 199107,
-   "tmove": 199186,
+   "ti": 170779,
+   "tmove": 170819,
    "moves": 1,
    "hover": [],
    "at": [
@@ -7104,7 +6983,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -7161,8 +7040,9 @@
      "panel": null
     }
    },
-   "t": 205737,
-   "te": 205737
+   "t": 176927,
+   "te": 176927,
+   "shot": "sk547-trim-hover-selected-s40.png"
   },
   {
    "step": 41,
@@ -7172,7 +7052,7 @@
     "ms": 300
    },
    "ok": true,
-   "ti": 205737,
+   "ti": 177126,
    "state": {
     "focus": {
      "kind": "none"
@@ -7289,7 +7169,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -7346,32 +7226,8 @@
      "panel": null
     }
    },
-   "t": 208305,
-   "te": 208305,
-   "liveRead": [
-    {
-     "read": "sel",
-     "result": {
-      "pre": [],
-      "sel": [
-       {
-        "id": "JIB",
-        "ctor": "M",
-        "getType": "0",
-        "getEntityType": "1",
-        "type": 0,
-        "name": "Sketch"
-       }
-      ],
-      "inputs": [],
-      "active": [
-       "BODY",
-       "os-hover-enabled",
-       null
-      ]
-     }
-    }
-   ]
+   "t": 179495,
+   "te": 179495
   },
   {
    "step": 42,
@@ -7380,8 +7236,8 @@
     "name": "hov-b"
    },
    "ok": true,
-   "ti": 210664,
-   "shot": "/root/live-scratch/uipshots/sk547-trim-hover-selected-hov-b.png",
+   "ti": 179495,
+   "shot": "/root/live2-scratch/l24/ev/shots/sk547-trim-hover-selected-hov-b.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -7498,7 +7354,7 @@
       "line"
      ],
      "constraints": [
-      "HORIZONTAL"
+      "PERPENDICULAR"
      ],
      "dimensions": [],
      "geometry": [
@@ -7555,8 +7411,8 @@
      "panel": null
     }
    },
-   "t": 213087,
-   "te": 213087
+   "t": 181739,
+   "te": 181739
   },
   {
    "step": 43,
@@ -7570,12 +7426,12 @@
     }
    },
    "ok": true,
-   "ti": 213087,
-   "tmove": 213154,
+   "ti": 181739,
+   "tmove": 181769,
    "moves": 2,
    "hover": [],
-   "tdown": 219228,
-   "tup": 219353,
+   "tdown": 186387,
+   "tup": 186499,
    "at": [
     1195,
     491
@@ -7724,8 +7580,9 @@
     },
     "measure": null
    },
-   "t": 222566,
-   "te": 222566
+   "t": 188640,
+   "te": 188640,
+   "shot": "sk547-trim-hover-selected-s43.png"
   },
   {
    "step": 44,
@@ -7735,7 +7592,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 222566,
+   "ti": 188888,
    "state": {
     "focus": {
      "kind": "none"
@@ -7876,18 +7733,8 @@
     },
     "measure": null
    },
-   "t": 225644,
-   "te": 225644,
-   "liveRead": [
-    {
-     "read": "skall",
-     "result": {
-      "sid": "FgmjEY3kyXBIQQI_1",
-      "ents": [],
-      "cons": []
-     }
-    }
-   ]
+   "t": 191610,
+   "te": 191610
   },
   {
    "step": 45,
@@ -7896,8 +7743,8 @@
     "name": "trimmed"
    },
    "ok": true,
-   "ti": 227686,
-   "shot": "/root/live-scratch/uipshots/sk547-trim-hover-selected-trimmed.png",
+   "ti": 191610,
+   "shot": "/root/live2-scratch/l24/ev/shots/sk547-trim-hover-selected-trimmed.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -8038,8 +7885,8 @@
     },
     "measure": null
    },
-   "t": 229973,
-   "te": 229973
+   "t": 193580,
+   "te": 193580
   },
   {
    "step": 46,
@@ -8048,7 +7895,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 229973,
+   "ti": 193580,
    "pointer": {
     "at": [
      1195,
@@ -8057,7 +7904,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 229988,
+   "tdown": 193584,
    "state": {
     "focus": {
      "kind": "none"
@@ -8198,8 +8045,9 @@
     },
     "measure": null
    },
-   "t": 233740,
-   "te": 233741
+   "t": 196948,
+   "te": 196948,
+   "shot": "sk547-trim-hover-selected-s46.png"
   },
   {
    "step": 47,
@@ -8209,7 +8057,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 233741,
+   "ti": 197168,
    "state": {
     "focus": {
      "kind": "none"
@@ -8350,8 +8198,8 @@
     },
     "measure": null
    },
-   "t": 236472,
-   "te": 236472
+   "t": 199722,
+   "te": 199722
   },
   {
    "step": 48,
@@ -8360,7 +8208,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 236472,
+   "ti": 199722,
    "pointer": {
     "at": [
      1195,
@@ -8369,7 +8217,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 236490,
+   "tdown": 199733,
    "state": {
     "focus": {
      "kind": "none"
@@ -8510,8 +8358,9 @@
     },
     "measure": null
    },
-   "t": 240138,
-   "te": 240138
+   "t": 203121,
+   "te": 203121,
+   "shot": "sk547-trim-hover-selected-s48.png"
   },
   {
    "step": 49,
@@ -8521,7 +8370,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 240138,
+   "ti": 203356,
    "state": {
     "focus": {
      "kind": "none"
@@ -8662,27 +8511,19 @@
     },
     "measure": null
    },
-   "t": 243061,
-   "te": 243061,
-   "liveRead": [
-    {
-     "read": "skall",
-     "result": {
-      "sid": "FgmjEY3kyXBIQQI_1",
-      "ents": [],
-      "cons": []
-     }
-    },
-    {
-     "read": "skall",
-     "result": {
-      "sid": "FgmjEY3kyXBIQQI_1",
-      "ents": [],
-      "cons": []
-     }
-    }
-   ]
+   "t": 205934,
+   "te": 205934
   }
  ],
- "t0_epoch_ms": 1796805778951
+ "t0_epoch_ms": 1797433413254,
+ "account": {
+  "reset": [],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
 }
