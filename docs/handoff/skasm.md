@@ -9,34 +9,30 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
 - 2026-12-16 00:0x RESUME HERE (older blocks: archive, "Moved from the handoff 2026-12-15 10:04").
-  - 12-16 12:55 STATE (newest). skasm-mac rebased on main (5eb24a081e), stack of 3, NOT queued yet:
-    2d3eab4b27 circle rim TANGENT to ANOTHER SKETCH's line, off the line too (`sketch_line_tangent`, new
-    SketchEditor `sketch_lines` filled by psui `other_sketch_lines`). The seed's extrude never happened in live
-    (Parts (0)), so the "edge" was Sketch 1's line; the model-edge version had no evidence and is gone. The same commit
-    makes ui_script name another sketch's curve picked in a sketch an EDGE with no owner (live s63).
-    a40dafd4aa band edge rule + Dimension/Trim selection drops + a lone curve's end under Trim.
-    91a13fac73 lone circle OR arc lights whole under Trim, reach 8.5 px (DECISIONS 8a6a85536d), feel row moved onto
-    the circle (420, 500), new test trim_lights_a_lone_arc_anywhere_along_it_to_8_px.
-    - t97 (Mac, rebased): clippy clean; sketch 62, scene 462, psui 1263 all ok.
-    - Replays (b61 = this stack, vibe2): rp52p0 12 seeds: dim/line a,b,d,e match; dim-c/line-c x4 step 65:
-      live Measure readout "Point" + click XYZ for Sketch 1's line picked in Sketch 2, ours "Length": new gap, not
-      from this stack -> lead, no guess. Remaining 70 seeds in 3 three-wide parts (vibe2 ~/agents/skasm-keep/rp3.sh,
-      rp54p0/1/2.sh; logs local ~/tmp/skasm/rp54pN.log): p0 running, then p1, p2 (each its own slot ticket).
-    - NEXT: read rp54 parts (behaviour diffs mine, look diffs psui), then land.sh from skasm-mac (diff --stat first;
-      psui's queued 7b1e9657 touches sketch_mode.rs: expect a rebase), report, handoff.
-    - FIX BEFORE LANDING (lead 13:xx, relay live2-c153-0750.md "walk-lag audit results"): under Trim a lone line's
-      middle DOES light (trim-a), a free point DOES light (trim-b), a spline selection survives Trim + a jump to park,
-      its fit point dark (trim-d). So a40dafd4aa's "lone line middle / point never light" (psui trim_pick_at: the
-      lone point `constraints_on` check and `lone_lit` dropping meets_nothing lines) and `trim_started`'s selection drop
-      are wrong: fix, take the corrected trim seeds into the replay, then land.
-      psui (13:xx): trim_started is fine to land (keeps curves, drops only curve-owned points; psui's pointer rule
-      keeps the spline through the park jump); the fit point staying dark under Trim (trim-d) is mine. Re-check the
-      lead's "selection drop wrong" against trim-d before changing trim_started.
-    - rp54p0 (24 seeds): 14 match; none-c x2 Measure "Point" (as dim/line-c); line-g-dimtext/line_end x4 line end x
-      (live -39.9, ours 20.1/12.1), line-g-point x2 COINCIDENT vs live HORIZONTAL s66, line-h-iso x2 selection 1 vs 0:
-      check vs main (pre-existing?) before landing. rp54p1 running (local ~/tmp/skasm/rp54p1.log), then rp54p2.
-    - QUEUE after the land (lead 12:5x): under Trim live lights a spline's fit points and the spline; ours neither.
-    - Open: a-stop-quarter x4 (psui pixel-centre point square vs live at 8 px); Measure "Point" readout above.
+  - 12-16 15:42 STATE (newest). skasm-mac on main 69c6ca8c81, stack of 4, NOT queued yet (replay rp56 pending):
+    b102cdba78 circle rim TANGENT to ANOTHER SKETCH's line (`sketch_line_tangent`, `sketch_lines` filled by psui
+    `other_sketch_lines`; live's extrude never happened, the "edge" was Sketch 1's line); ui_script names another
+    sketch's curve picked in a sketch an EDGE, no owner (live s63). Works in the app (rp51 s36).
+    2c3ce3bdfd band edge rule + Dimension/Trim drop model picks + trim_started (drops curve points, keeps curves and
+    lone points: matches jr1 trim-a/b/d) + a lone curve's end lights itself under Trim.
+    a3c9650364 under Trim every lone curve lights whole (circle/arc reach 8.5 px, others 6.5), a free point lights, a
+    fit point Trim dropped from the selection lights nothing (new `SketchEditor::trim_dropped`), a spline's end lights
+    itself (handle arms aside). Test trim_lights_a_lone_line_a_free_point_and_a_spline_not_a_dropped_fit_point.
+    f54a33c7b6 replay runner (crates/app ui_script.rs): a step with "jump": true is one move, its 0 px repeat too
+    (it walked from the Trim button across the spline and dropped trim-d's selection, as live's walks did).
+    - Tests (Mac t98/t99/t100): clippy clean; sketch 62, scene 462, psui 1263 + the new test ok. t101 = app clippy.
+    - Replays: rp54p0/p1 (b61) + rp55 (b62, 12 of 22 seeds, slot timeout): trim-a/b jr1, none-g-line_end jr1,
+      trim-e, offset-e match; trim-d jr1 s57 selection 1 vs 0 = the runner walk (fixed in f54a33c7b6). rp56 (b63,
+      vibe2 ~/agents/skasm-keep/rp56.sh, local ~/tmp/skasm/rp56.log): trim-a/b/d jr1 + the 10 hms1216 seeds.
+    - Not from this stack (-> lead): Measure readout "Point" + XYZ vs ours "Length" for another sketch's line
+      (dim-c, line-c, none-c, offset-c, trim-c); drag-over lighting (none-f/g, line-g, none-g-point jr1 HORIZONTAL vs
+      COINCIDENT: psui per the relay); offset-a/b s136/78 tool Construction vs Offset; offset-d s138 Offset keeps 2
+      vs live 1 (handle dropped); line-h-iso s161 empty click in iso selects the Right plane in live, ours nothing.
+    - Old walk seeds hms1215-trim-a/b/d--t1/t2 contradict jr1 (lone line, point dark): live2 to drop them.
+    - NEXT: rp56 green -> land.sh from skasm-mac (diff --stat first), report, handoff.
+    - QUEUE after the land (lead 12:5x): under Trim live lights a spline's fit points and the spline (jr1: hovering the
+      fit point or the handle tip lights the same pixels as the spline); ours lights the arm at its tip.
+    - Open: a-stop-quarter x4 (psui pixel-centre point square vs live at 8 px).
   - 12-16 05:2x STATE. 8e4fff57 (fallback: the 3 px pre-click midpoint wake dropped) queued 03:11, not on main at
     04:4x (lead reports lands). b56 (= fallback) rp40: 35/42 (b55 34): 2p5-off fixed; -hover-line-middle-then-end-
     above-it, -midpoint-wake-added-point-undo-steps, -second-line-reuses-point s26 still add a point: line 2's
