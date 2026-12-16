@@ -616,10 +616,15 @@ pub(crate) mod ffi {
         fn extend_face_at(on: &OcShape, edges: &OcShapeList, len: f64) -> Result<UniquePtr<OcShape>>;
         fn extend_face_over(on: &OcShape, pts: &[f64], margin: f64, own_part: bool) -> Result<UniquePtr<OcShape>>;
         fn reface_on(shape: &OcShape, index: u32, on: &OcShape) -> Result<UniquePtr<OcShape>>;
+        fn reface_on_unchecked(shape: &OcShape, index: u32, on: &OcShape) -> Result<UniquePtr<OcShape>>;
         fn drop_open_wires(shape: &OcShape) -> Result<UniquePtr<OcShape>>;
         fn reverse_edge_curves(shape: &OcShape, edges: &OcShapeList) -> Result<UniquePtr<OcShape>>;
         fn face_patches(face: &OcShape, spans: u32) -> Result<UniquePtr<OcShape>>;
         fn merge_faces_on(shape: &OcShape, on: &OcShape) -> Result<UniquePtr<OcShape>>;
+        fn merge_faces_on_all(shape: &OcShape, ons: &OcShapeList) -> Result<UniquePtr<OcShape>>;
+        fn make_edge_on_uv(on: &OcShape, uv: &[f64]) -> Result<UniquePtr<OcShape>>;
+        fn make_face_on_own_curves(on: &OcShape, wire: &OcShape) -> Result<UniquePtr<OcShape>>;
+        fn edge_with_curve_on_uv(edge: &OcShape, on: &OcShape, uv: &[f64]) -> Result<UniquePtr<OcShape>>;
         fn replace_face_mapped(solid: &OcShape, face: &OcShape, tmpl: &OcShape) -> Result<UniquePtr<OcShape>>;
         fn mapped_template_sense(face: &OcShape, tmpl: &OcShape) -> Result<i32>;
         fn stitch_face_copies(solid: &OcShape, faces: &OcShapeList, m: &[f64], codes: &mut Vec<i64>) -> Result<UniquePtr<OcShape>>;
@@ -847,6 +852,7 @@ pub(crate) mod ffi {
         ) -> Result<OpOut>;
         fn op_split(args: &OcShapeList, tools: &OcShapeList, opts: &BoolOpts) -> Result<OpOut>;
         fn op_split_on(shape: &OcShape, edges: &OcShapeList, tol: f64) -> Result<OpOut>;
+        fn op_split_faces_along(shape: &OcShape, hosts: &[u32], edges: &OcShapeList, tol: f64) -> Result<OpOut>;
         /// Cancel flag of this thread's booleans (an `AtomicBool` address, 0 = none).
         fn set_thread_cancel(flag: usize);
         fn op_unify(s: &OcShape) -> Result<OpOut>;

@@ -958,10 +958,15 @@ std::unique_ptr<OcShape> extend_face(const OcShape& on, double len);
 std::unique_ptr<OcShape> extend_face_at(const OcShape& on, const OcShapeList& edges, double len);
 std::unique_ptr<OcShape> extend_face_over(const OcShape& on, rust::Slice<const double> pts, double margin, bool own_part);
 std::unique_ptr<OcShape> reface_on(const OcShape& in, uint32_t index, const OcShape& on);
+std::unique_ptr<OcShape> reface_on_unchecked(const OcShape& in, uint32_t index, const OcShape& on);
 std::unique_ptr<OcShape> drop_open_wires(const OcShape& shape);
 std::unique_ptr<OcShape> reverse_edge_curves(const OcShape& shape, const OcShapeList& edges);
 std::unique_ptr<OcShape> face_patches(const OcShape& face, uint32_t spans);
 std::unique_ptr<OcShape> merge_faces_on(const OcShape& shape, const OcShape& on);
+std::unique_ptr<OcShape> merge_faces_on_all(const OcShape& shape, const OcShapeList& ons);
+std::unique_ptr<OcShape> make_edge_on_uv(const OcShape& on, rust::Slice<const double> uv);
+std::unique_ptr<OcShape> make_face_on_own_curves(const OcShape& on, const OcShape& wire);
+std::unique_ptr<OcShape> edge_with_curve_on_uv(const OcShape& edge, const OcShape& on, rust::Slice<const double> uv);
 std::unique_ptr<OcShape> replace_face_mapped(const OcShape& solid, const OcShape& face, const OcShape& tmpl);
 int mapped_template_sense(const OcShape& face, const OcShape& tmpl);
 std::unique_ptr<OcShape> stitch_face_copies(const OcShape& solid, const OcShapeList& faces, rust::Slice<const double> m,
@@ -1107,6 +1112,7 @@ OpOut op_boolean(uint8_t op, const OcShapeList& args, const OcShapeList& tools,
                  const BoolOpts& opts);
 OpOut op_split(const OcShapeList& args, const OcShapeList& tools, const BoolOpts& opts);
 OpOut op_split_on(const OcShape& shape, const OcShapeList& edges, double tol);
+OpOut op_split_faces_along(const OcShape& shape, rust::Slice<const uint32_t> hosts, const OcShapeList& edges, double tol);
 // Cancel flag of this thread's booleans (address of a Rust AtomicBool, 0 = none).
 void set_thread_cancel(size_t flag);
 OpOut op_unify(const OcShape& s);

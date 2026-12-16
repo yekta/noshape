@@ -19,7 +19,7 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 mod corner;
-pub use corner::{FarEnd, FaceFrom, v_corner_pairs, v_corner_round_faces, v_corners_blend, v_corners_body};
+pub use corner::{FarEnd, FaceFrom, v_corner_pairs, v_corners_blend, v_corners_body};
 
 /// Cross-section curve between the two tangent lines.
 #[derive(Clone, Copy, Debug, PartialEq)]

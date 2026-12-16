@@ -320,14 +320,12 @@ impl RoundSurface {
         k::make_bspline_surface(&surface, &[], false)?.faces().into_iter().next().ok_or_else(|| fail("a round's surface didn't build"))
     }
 
-    /// Its face bounded by `boundary`, one closed loop of curves in its (u, v), each through its points.
-    fn face(&self, boundary: &[Vec<DVec2>]) -> FResult<Shape> {
-        let whole = self.sheet()?;
-        // (Each side an edge through its points on the surface, its curve within a nanometre: the face's own boundary
-        // curves come out microns off, too far to sew to the faces beside.)
-        let mut edges = Vec::new();
-        for c in boundary.iter().filter(|c| c.len() >= 2) {
-            let uv: Vec<DVec2> = match c[..] {
+    /// `boundary`'s sides, each a run of (u, v) on it: a side along a row's direction through each row between its
+    /// ends (its curve on the round then fits its 3D curve), another straight one through 8 steps.
+    fn sides(&self, boundary: &[Vec<DVec2>]) -> Vec<Vec<DVec2>> {
+        boundary
+            .iter()
+            .map(|c| match c[..] {
                 [a, b] if a.y == b.y => {
                     let (lo, hi) = (a.x.min(b.x), a.x.max(b.x));
                     let mut inner: Vec<f64> = self.params.iter().copied().filter(|&u| u > lo + 1e-9 && u < hi - 1e-9).collect();
@@ -338,16 +336,8 @@ impl RoundSurface {
                 }
                 [a, b] => (0..=8).map(|i| a.lerp(b, i as f64 / 8.0)).collect(),
                 _ => c.clone(),
-            };
-            let pts: Vec<DVec3> = uv.iter().map(|p| self.at(p.x, p.y)).collect();
-            let e = k::make_edge_on(&whole, &pts)?;
-            edges.push(e);
-        }
-        let mut f = k::make_face_on(&whole, &k::make_wire(&edges)?)?;
-        if !f.is_valid() {
-            f = f.fixed(0.0)?;
-        }
-        Ok(f)
+            })
+            .collect()
     }
 }
 
@@ -437,22 +427,16 @@ fn run_to_far(e: &BallEdge, s: usize, from: &Ball, far: DVec3, end: FarEnd, wall
     Err(fail("a round's run didn't reach its end"))
 }
 
-/// The two rounds of radius `r` of concave edges `a` and `b` of `shape` meeting at a V corner (see
-/// [`rounds_crease`]), as faces: `a`'s from the crease along its own edge to its far end, `b`'s likewise, cut also by
-/// `a`'s other face. None where the corner isn't one.
-pub fn v_corner_round_faces(shape: &Shape, ab: [usize; 2], r: f64, far: [FarEnd; 2]) -> FResult<Option<[Shape; 2]>> {
-    Ok(v_corner(shape, ab, r, far, true)?.and_then(|v| v.faces))
-}
-
-/// A V corner's two rounds (see [`v_corner_round_faces`]) with the curves bounding them, each a run of points: on the
+/// A V corner's two rounds of radius `r` of concave edges `a` and `b` meeting there (see [`rounds_crease`]): `a`'s from
+/// the crease along its own edge to its far end, `b`'s likewise, cut also by `a`'s other face. Each round's surface
+/// with its face's sides in its (u, v), and the curves bounding them, each a run of points: on the
 /// common face, `a`'s contact 0 from the crease to its far end and `b`'s from the crease to its far end; `a`'s contact 1
 /// on its other face from the crease's end (split where it crosses `b`'s other face), `b`'s contact 1 on its other
 /// face from where it meets `a`'s other face to its far end, `b`'s cut by `a`'s other face from there to the crease's
 /// end, and each far end's cut from contact 0 to contact 1.
 struct VCorner {
-    faces: Option<[Shape; 2]>,
     sheets: [Shape; 2],
-    crease: Vec<DVec3>,
+    sides: [Vec<Vec<DVec2>>; 2],
     common: usize,
     a_other: usize,
     b_other: usize,
@@ -465,10 +449,9 @@ struct VCorner {
     b_c0: Vec<DVec3>,
     b_c1: Vec<DVec3>,
     b_cut: Vec<DVec3>,
-    b_end: Vec<DVec3>,
 }
 
-fn v_corner(shape: &Shape, [a, b]: [usize; 2], r: f64, far: [FarEnd; 2], faces_too: bool) -> FResult<Option<VCorner>> {
+fn v_corner(shape: &Shape, [a, b]: [usize; 2], r: f64, far: [FarEnd; 2]) -> FResult<Option<VCorner>> {
     with_concave_balls(|| {
         let scale = shape.bounding_box(false).map(|x| x.diagonal()).unwrap_or(1.0).max(1e-9);
         let ef = shape.edge_faces()?;
@@ -622,7 +605,6 @@ fn v_corner(shape: &Shape, [a, b]: [usize; 2], r: f64, far: [FarEnd; 2], faces_t
         }
         loop_a.push(crease_uv);
         let surf_a = RoundSurface::new(&ra, &ua, r)?;
-        let face_a = if faces_too { Some(surf_a.face(&loop_a)?) } else { None };
 
         // `b`'s round: from the three-face ball to its far end, under the crease (from contact 0 there to where it
         // meets `a`'s other face), cut by that face from the crease's end to where its contact 1 crosses it.
@@ -718,11 +700,9 @@ fn v_corner(shape: &Shape, [a, b]: [usize; 2], r: f64, far: [FarEnd; 2], faces_t
         b_cut.push(crease[crease.len() - 1][0]);
         crease_uv.reverse();
         let mut loop_b: Vec<Vec<DVec2>> = Vec::new();
-        let mut b_end: Vec<DVec3> = Vec::new();
         match wall_b.as_deref() {
             Some(g) => {
-                let Some((w, pts)) = wall_cut(&rb, &ub, (ends[0], ends[1]), g)? else { return Ok(None) };
-                b_end = pts;
+                let Some((w, _)) = wall_cut(&rb, &ub, (ends[0], ends[1]), g)? else { return Ok(None) };
                 loop_b.push(vec![DVec2::new(0.0, 0.0), DVec2::new(ub[ends[0]], 0.0)]);
                 loop_b.push(w);
                 loop_b.push(vec![DVec2::new(ub[ends[1]], 1.0), DVec2::new(ub[iy], 1.0)]);
@@ -735,12 +715,9 @@ fn v_corner(shape: &Shape, [a, b]: [usize; 2], r: f64, far: [FarEnd; 2], faces_t
         }
         loop_b.push(cut);
         loop_b.push(crease_uv);
-        let face_b = if faces_too { Some(surf_b.face(&loop_b)?) } else { None };
-        let sheets = [surf_a.sheet()?, surf_b.sheet()?];
         Ok(Some(VCorner {
-            faces: face_a.zip(face_b).map(|(a, b)| [a, b]),
-            sheets,
-            crease: crease.iter().map(|x| x[0]).collect(),
+            sheets: [surf_a.sheet()?, surf_b.sheet()?],
+            sides: [surf_a.sides(&loop_a), surf_b.sides(&loop_b)],
             common: ea.faces[sa],
             a_other: ea.faces[1 - sa],
             b_other: eb.faces[1 - sb],
@@ -753,13 +730,12 @@ fn v_corner(shape: &Shape, [a, b]: [usize; 2], r: f64, far: [FarEnd; 2], faces_t
             b_c0: rb[..=ends[0]].iter().map(|b| b.p[0]).collect(),
             b_c1: rb[iy..=ends[1]].iter().map(|b| b.p[1]).collect(),
             b_cut,
-            b_end,
         }))
     })
 }
 
 /// `shape` with V corners' rounds of radius `r` built in face by face (live's 39 faces at c2-impeller-loft's Fillet
-/// 29): each corner's edges `[a, b]` and far ends as [`v_corner_round_faces`] takes. The common face, `a`'s other face
+/// 29): each corner's edges `[a, b]` and far ends as [`v_corner_pairs`] gives. The common face, `a`'s other face
 /// and `b`'s other face split along the rounds' contacts and the strips under the rounds dropped; `a`'s other face
 /// carried on past `b`'s other face up to `b`'s round, `a`'s far wall grown under its round's end; sewn, the pieces of a
 /// face merged, with each face's origin. None where a corner isn't one or the result doesn't come out one valid solid.
@@ -768,8 +744,8 @@ pub fn v_corners_body(shape: &Shape, corners: &[Corner], r: f64) -> FResult<Opti
     let tol = scale * 1e-7;
     let mut vs = Vec::new();
     for &(ab, far) in corners {
-        let Some(v) = v_corner(shape, ab, r, far, false)? else { return Ok(None) };
-        if v.a_c1_split.is_none() || v.wall.is_none() || v.a_end.len() < 2 || v.b_cut.len() < 2 {
+        let Some(v) = v_corner(shape, ab, r, far)? else { return Ok(None) };
+        if v.sides.iter().any(|x| x.len() != 5) || v.a_c1_split.is_none() || v.wall.is_none() || v.a_end.len() < 2 || v.b_cut.len() < 2 {
             return Ok(None);
         }
         vs.push(v);
@@ -782,7 +758,7 @@ pub fn v_corners_body(shape: &Shape, corners: &[Corner], r: f64) -> FResult<Opti
             let w = v.a_c1_split.unwrap_or(0);
             let pts: Vec<DVec3> = v.a_c1[..=w].iter().chain(&v.b_cut).copied().collect();
             let e = k::extend_face_over(&shape.faces()[v.a_other], &pts, 0.05 * r)?;
-            base = k::reface_on(&base, v.a_other, &e)?;
+            base = k::reface_on_unchecked(&base, v.a_other, &e)?;
         }
         // (Each its face's surface in the last copy: a reface copies the whole shape's geometry.)
         let faces = base.faces();
@@ -795,7 +771,13 @@ pub fn v_corners_body(shape: &Shape, corners: &[Corner], r: f64) -> FResult<Opti
             cuts.push(k::make_edge_on(x, &v.a_c1[w..])?);
             cuts.push(k::make_edge_on(&faces[v.b_other], &v.b_c1)?);
         }
-        let split_res = k::split_on(&base, &cuts, tol)?;
+        // (Each cut inside its face: `split_on`'s search for it took 2/3 of the corners' time.)
+        let hosts = vs.iter().flat_map(|v| [v.common, v.common, v.a_other, v.b_other]);
+        let along: Vec<(usize, Shape)> = hosts.zip(cuts.iter().cloned()).collect();
+        let split_res = match k::split_faces_along(&base, &along, tol) {
+            Ok(x) => x,
+            Err(_) => k::split_on(&base, &cuts, tol)?,
+        };
         let split = split_res.shape;
         let sf = split.faces();
         // (Each piece's face before: its history's, or the face itself where it is untouched.)
@@ -853,23 +835,24 @@ pub fn v_corners_body(shape: &Shape, corners: &[Corner], r: f64) -> FResult<Opti
         }
         // A face on `on` bounded by `edges` (each given its curve on `on` where it lies there), checked.
         let face_of = |on: &Shape, edges: &[&Shape]| -> Result<Shape, k::KernelError> {
-            // (The face's fix adds each edge's curve on `on`: edge_on_face's checks took 0.15-0.35 s a face.)
             let es: Vec<Shape> = edges.iter().map(|e| (*e).clone()).collect();
-            let f = k::make_face_on(on, &k::make_wire(&es)?)?;
+            let f = k::make_face_on_own_curves(on, &k::make_wire(&es)?)?;
             if f.is_valid() { Ok(f) } else { f.fixed(tol) }
         };
         for (ci, (v, x)) in vs.iter().zip(&ext).enumerate() {
             let w = v.a_c1_split.unwrap_or(0);
-            // (Each edge built once, on the surface it is made from, and shared by the faces either side.)
-            let [c0a, c0b, c1a, c1b] = [&cuts[4 * ci], &cuts[4 * ci + 1], &cuts[4 * ci + 2], &cuts[4 * ci + 3]];
             let c1a_on = k::make_edge_on(x, &v.a_c1[..=w])?;
             let cut_b = k::make_edge_on(x, &v.b_cut)?;
             let Some(wall) = v.wall else { return Ok(None) };
             let wall_a = k::make_edge_on(&faces[wall], &v.a_end)?;
-            let crease = k::make_edge_on(&v.sheets[0], &v.crease)?;
-            let mitre = k::make_edge_on(&v.sheets[1], &v.b_end)?;
-            let round_a = face_of(&v.sheets[0], &[c0a, &wall_a, c1a, &c1a_on, &crease])?;
-            let round_b = face_of(&v.sheets[1], &[c0b, &mitre, c1b, &cut_b, &crease])?;
+            // The rounds: each edge given its curve on the round from its (u, v) there.
+            let ([sa, sb], [la, lb]) = (&v.sheets, &v.sides);
+            let [c0a, c0b, c1a, c1b] = [&cuts[4 * ci], &cuts[4 * ci + 1], &cuts[4 * ci + 2], &cuts[4 * ci + 3]];
+            let on = k::edge_with_curve_on_uv;
+            let crease = k::make_edge_on_uv(sa, &la[4])?;
+            let mitre = k::make_edge_on_uv(sb, &lb[1])?;
+            let round_a = face_of(sa, &[&on(c0a, sa, &la[0])?, &on(&wall_a, sa, &la[1])?, &on(c1a, sa, &la[2])?, &on(&c1a_on, sa, &la[3])?, &crease])?;
+            let round_b = face_of(sb, &[&on(c0b, sb, &lb[0])?, &mitre, &on(c1b, sb, &lb[2])?, &on(&cut_b, sb, &lb[3])?, &on(&crease, sb, &lb[4])?])?;
             parts.push(round_a);
             parts.push(round_b);
             part_from.push(FaceFrom::Round(corners[ci].0[0]));
@@ -913,13 +896,8 @@ pub fn v_corners_body(shape: &Shape, corners: &[Corner], r: f64) -> FResult<Opti
         let Some(sewn_from) = sewn_from.into_iter().collect::<Option<Vec<FaceFrom>>>() else {
             return Ok(None);
         };
-        let mut body = sewn.clone();
-        for (v, x) in vs.iter().zip(&ext) {
-            body = k::merge_faces_on(&body, x)?;
-            if let Some(w) = v.wall {
-                body = k::merge_faces_on(&body, &faces[w])?;
-            }
-        }
+        let ons: Vec<Shape> = vs.iter().zip(&ext).flat_map(|(v, x)| std::iter::once(x.clone()).chain(v.wall.map(|w| faces[w].clone()))).collect();
+        let body = k::merge_faces_on_all(&sewn, &ons)?;
         if !body.is_valid() {
             return Ok(None);
         }

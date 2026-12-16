@@ -112,6 +112,10 @@
 #include <memory>
 #include <BRepAlgoAPI_Fuse.hxx>
 #include <ShapeUpgrade_UnifySameDomain.hxx>
+#include <BRepFeat_SplitShape.hxx>
+#include <Geom_RectangularTrimmedSurface.hxx>
+#include <ShapeAnalysis_Curve.hxx>
+#include <GeomAdaptor_Curve.hxx>
 #include <BRepPrimAPI_MakeCone.hxx>
 #include <BRepPrimAPI_MakePrism.hxx>
 #include <BRepOffsetAPI_MakeOffset.hxx>
@@ -18024,6 +18028,277 @@ OpOut op_tweak_faces(const OcShape& s, const OcShapeList& faces, rust::Slice<con
   BRepLib::UpdateTolerances(r, false);
   HHist h = modifier_history(s.shape, md);
   return make_result({s.shape}, r, h.get());
+}
+
+// `shape`'s faces split along `edges`, each inside its face `hosts[i]` (an index into the shape's faces) with its own curve
+// there (make_edge_on's), ending on the face's boundary or on another of them: a V corner's contact curves, no host
+// searched and no crossing found (op_split_on's search took 2/3 of c2-impeller-loft's Fillet 29).
+OpOut op_split_faces_along(const OcShape& shape, rust::Slice<const uint32_t> hosts, const OcShapeList& edges, double tol)
+{
+  require_non_null(shape.shape, "shape");
+  if (edges.items.empty() || hosts.size() != edges.items.size())
+    fail_invalid("each edge needs its face");
+  ShapeIMap faces;
+  TopExp::MapShapes(shape.shape, TopAbs_FACE, faces);
+  BRepFeat_SplitShape        sp(shape.shape);
+  BRep_Builder               b;
+  std::vector<TopoDS_Vertex> ends;
+  // A vertex at `p`: the one already there (cuts meeting share it).
+  auto vertex_at = [&](const gp_Pnt& p, double vtol) {
+    for (const TopoDS_Vertex& w : ends)
+      if (BRep_Tool::Pnt(w).Distance(p) <= tol)
+        return w;
+    TopoDS_Vertex v;
+    b.MakeVertex(v, p, std::max(vtol, tol));
+    ends.push_back(v);
+    return v;
+  };
+  for (size_t i = 0; i < hosts.size(); ++i)
+  {
+    if (hosts[i] >= (uint32_t)faces.Extent())
+      fail_invalid("no such face");
+    const TopoDS_Face face = TopoDS::Face(faces((int)hosts[i] + 1));
+    const TopoDS_Edge e    = TopoDS::Edge(edges.items[i]);
+    double            f, l, cf, cl;
+    const occ::handle<Geom_Curve>   c3 = BRep_Tool::Curve(e, f, l);
+    const occ::handle<Geom2d_Curve> c2 = BRep_Tool::CurveOnSurface(e, face, cf, cl);
+    const occ::handle<Geom_Surface> surf = BRep_Tool::Surface(face);
+    if (c3.IsNull() || c2.IsNull() || std::abs(cf - f) > 1e-12 || std::abs(cl - l) > 1e-12 || surf->IsUPeriodic() || surf->IsVPeriodic())
+      fail_op("an edge without its own curve on its face");
+    const double  etol = std::max(BRep_Tool::Tolerance(e), tol * 0.1);
+    TopoDS_Edge   piece;
+    b.MakeEdge(piece, c3, etol);
+    const TopoDS_Vertex a = vertex_at(c3->Value(f), etol), z = vertex_at(c3->Value(l), etol);
+    b.Add(piece, a.Oriented(TopAbs_FORWARD));
+    b.Add(piece, z.Oriented(TopAbs_REVERSED));
+    b.Range(piece, f, l);
+    b.UpdateEdge(piece, c2, face, etol);
+    b.Range(piece, face, f, l);
+    b.UpdateVertex(a, f, piece, etol);
+    b.UpdateVertex(TopoDS::Vertex(z.Oriented(TopAbs_REVERSED)), l, piece, etol);
+    sp.Add(piece, face);
+  }
+  sp.Build();
+  if (!sp.IsDone())
+    fail_op("split along edges failed");
+  HHist hist = new BRepTools_History(to_list({shape.shape}), sp);
+  return make_result({shape.shape}, sp.Shape(), hist.get());
+}
+
+// `shape` with the faces on each of `ons`' surfaces merged where they meet, in one unify and unchecked: the caller checks
+// the result once (a V corner's four merge_faces_on each checked the whole body: 1/6 of c2-impeller-loft's Fillet 29).
+std::unique_ptr<OcShape> merge_faces_on_all(const OcShape& in, const OcShapeList& ons)
+{
+  require_non_null(in.shape, "shape");
+  const TopoDS_Shape& s = in.shape;
+  std::vector<std::pair<occ::handle<Geom_Surface>, TopLoc_Location>> gs;
+  for (const TopoDS_Shape& on : ons.items)
+  {
+    TopLoc_Location l;
+    const occ::handle<Geom_Surface> g = BRep_Tool::Surface(TopoDS::Face(on), l);
+    gs.emplace_back(g, l);
+  }
+  // The faces on them; every other edge kept as it is.
+  int       n = 0;
+  ShapeIMap mine;
+  for (TopExp_Explorer fx(s, TopAbs_FACE); fx.More(); fx.Next())
+  {
+    TopLoc_Location                 l;
+    const occ::handle<Geom_Surface> g = BRep_Tool::Surface(TopoDS::Face(fx.Current()), l);
+    if (std::any_of(gs.begin(), gs.end(), [&](const auto& x) { return x.first == g && x.second.IsEqual(l); }))
+    {
+      ++n;
+      TopExp::MapShapes(fx.Current(), TopAbs_EDGE, mine);
+    }
+  }
+  if (n < 2)
+    return wrap(s);
+  ShapeIMap all;
+  TopExp::MapShapes(s, TopAbs_EDGE, all);
+  ShapeUpgrade_UnifySameDomain u(s, true, true, false);
+  for (int i = 1; i <= all.Extent(); ++i)
+    if (!mine.Contains(all(i)))
+      u.KeepShape(all(i));
+  u.Build();
+  if (u.Shape().IsNull())
+    fail_op("the faces could not be merged");
+  return wrap(u.Shape());
+}
+
+// An edge on `on`'s surface along the curve through `uv` (its parameters, in pairs, in order): make_edge_on where the
+// points' parameters are known, no projection (a round's sides: c2-impeller-loft's Fillet 29's projections onto its
+// rounds took a fifth of it).
+std::unique_ptr<OcShape> make_edge_on_uv(const OcShape& on, rust::Slice<const double> uv)
+{
+  const TopoDS_Face& face = as_face(on.shape, "face");
+  if (uv.size() < 4 || uv.size() % 2 != 0)
+    fail_invalid("an edge on a face needs at least 2 points");
+  const int n = (int)uv.size() / 2;
+  occ::handle<NCollection_HArray1<gp_Pnt2d>> pts = new NCollection_HArray1<gp_Pnt2d>(1, n);
+  for (int i = 0; i < n; ++i)
+    pts->SetValue(i + 1, gp_Pnt2d(uv[2 * i], uv[2 * i + 1]));
+  Geom2dAPI_Interpolate ip(pts, false, 1e-12);
+  ip.Perform();
+  if (!ip.IsDone())
+    fail_op("could not interpolate the points on the face");
+  BRepBuilderAPI_MakeEdge mk(ip.Curve(), BRep_Tool::Surface(face));
+  if (!mk.IsDone())
+    fail_op("could not build an edge on the face");
+  TopoDS_Edge e = mk.Edge();
+  BRepLib::BuildCurves3d(e, 1e-9, GeomAbs_C2, 14, 64);
+  BRepLib::SameParameter(e, 1e-7);
+  return wrap(e);
+}
+
+// A copy of `edge` with its curve on `on`'s surface through `uv` (points of the edge by their parameters there, in order
+// along it, either way): no projection onto the surface (a round's sides at c2-impeller-loft's Fillet 29, which the face
+// fix projected: a fifth of its time).
+std::unique_ptr<OcShape> edge_with_curve_on_uv(const OcShape& edge, const OcShape& on, rust::Slice<const double> uv)
+{
+  const TopoDS_Edge& e = as_edge(edge.shape, "edge");
+  const TopoDS_Face& f = as_face(on.shape, "face");
+  if (uv.size() < 4 || uv.size() % 2 != 0)
+    fail_invalid("a curve on a face needs at least 2 points");
+  double                        a, b;
+  const occ::handle<Geom_Curve> c3 = BRep_Tool::Curve(e, a, b);
+  if (c3.IsNull())
+    fail_invalid("an edge without a curve");
+  TopLoc_Location                 loc;
+  const occ::handle<Geom_Surface> surf = BRep_Tool::Surface(f, loc);
+  const int                       n    = (int)uv.size() / 2;
+  // (Each point's parameter on the edge: its foot on the curve.)
+  GeomAdaptor_Curve     gc(c3, a, b);
+  ShapeAnalysis_Curve   sac;
+  std::vector<gp_Pnt2d> ps;
+  std::vector<double>   ts;
+  for (int i = 0; i < n; ++i)
+  {
+    const gp_Pnt p = surf->Value(uv[2 * i], uv[2 * i + 1]).Transformed(loc.Transformation());
+    gp_Pnt       foot;
+    double       t;
+    if (sac.Project(gc, p, 1e-9, foot, t, false) > 1e-6)
+      fail_op("a point off the edge");
+    ps.emplace_back(uv[2 * i], uv[2 * i + 1]);
+    ts.push_back(t);
+  }
+  if (ts.front() > ts.back())
+  {
+    std::reverse(ps.begin(), ps.end());
+    std::reverse(ts.begin(), ts.end());
+  }
+  ts.front() = a;
+  ts.back()  = b;
+  occ::handle<NCollection_HArray1<gp_Pnt2d>> hp = new NCollection_HArray1<gp_Pnt2d>(1, n);
+  occ::handle<NCollection_HArray1<double>>   ht = new NCollection_HArray1<double>(1, n);
+  for (int i = 0; i < n; ++i)
+  {
+    if (i > 0 && !(ts[i] > ts[i - 1]))
+      fail_op("the points don't run along the edge");
+    hp->SetValue(i + 1, ps[i]);
+    ht->SetValue(i + 1, ts[i]);
+  }
+  Geom2dAPI_Interpolate ip(hp, ht, false, 1e-12);
+  ip.Perform();
+  if (!ip.IsDone())
+    fail_op("could not interpolate the points on the face");
+  const TopoDS_Edge copy = TopoDS::Edge(BRepBuilderAPI_Copy(e, false).Shape());
+  BRep_Builder      B;
+  B.UpdateEdge(copy, ip.Curve(), surf, loc, BRep_Tool::Tolerance(copy));
+  B.Range(copy, surf, loc, a, b);
+  BRepLib::SameParameter(copy, 1e-7);
+  return wrap(copy);
+}
+
+// make_face_on keeping the edges' curves on `on`'s surface (edge_with_curve_on_uv's): none projected again. Each edge copied
+// with all its curves, its vertices shared (a copy of the wire alone drops its edges' curves on surfaces: no face holds them).
+std::unique_ptr<OcShape> make_face_on_own_curves(const OcShape& on, const OcShape& wire)
+{
+  const TopoDS_Face& base = as_face(on.shape, "face");
+  BRep_Builder       B;
+  TopoDS_Wire        w;
+  B.MakeWire(w);
+  for (TopoDS_Iterator it(as_wire(wire.shape, "wire")); it.More(); it.Next())
+  {
+    const TopoDS_Edge e    = TopoDS::Edge(it.Value());
+    TopoDS_Edge       copy = TopoDS::Edge(e.Oriented(TopAbs_FORWARD).EmptyCopied());
+    for (TopoDS_Iterator vx(e.Oriented(TopAbs_FORWARD), false, false); vx.More(); vx.Next())
+      B.Add(copy, vx.Value());
+    B.Add(w, copy.Oriented(e.Orientation()));
+  }
+  w.Closed(BRep_Tool::IsClosed(wire.shape));
+  BRepBuilderAPI_MakeFace mk(BRep_Tool::Surface(base), w, true);
+  if (!mk.IsDone())
+    fail_op("could not build a face on the surface from the wire");
+  ShapeFix_Face fix(mk.Face());
+  fix.FixOrientation();
+  fix.Perform();
+  return wrap(fix.Face());
+}
+
+// reface_on (build.cpp) unchecked, a copy: the caller checks the shape it goes on to make (a V corner's body,
+// c2-impeller-loft's Fillet 29: each check of the whole part took a tenth of it).
+std::unique_ptr<OcShape> reface_on_unchecked(const OcShape& in, uint32_t index, const OcShape& on)
+{
+  BRepBuilderAPI_Copy cp(in.shape, true, false);
+  const TopoDS_Shape  s = cp.Shape();
+  ShapeIMap           faces;
+  TopExp::MapShapes(s, TopAbs_FACE, faces);
+  if (index >= (uint32_t)faces.Extent())
+    fail_invalid("no such face");
+  const TopoDS_Face               f = TopoDS::Face(faces((int)index + 1));
+  TopLoc_Location                 loc;
+  const occ::handle<Geom_Surface> surf = BRep_Tool::Surface(as_face(on.shape, "face"), loc);
+  const double                    tol  = BRep_Tool::Tolerance(f);
+  BRep_Builder                    B;
+  TopoDS_Face                     g;
+  B.MakeFace(g, surf, loc, tol);
+  for (TopoDS_Iterator it(f.Oriented(TopAbs_FORWARD)); it.More(); it.Next())
+    B.Add(g, it.Value());
+  // (The surface's own orientation: the face keeps the side it had when the new surface's normal agrees.)
+  g.Orientation(f.Orientation());
+  // (The face's own surface, only its bounds extended: its edges' curves on it hold as they are. Projected again they
+  // took 0.5 s of c2-impeller-loft's Fillet 3, ComputeBoundIsos approximating an offset surface's isos.)
+  ShapeIMap ofaces;
+  TopExp::MapShapes(in.shape, TopAbs_FACE, ofaces);
+  TopLoc_Location           floc;
+  occ::handle<Geom_Surface> own = BRep_Tool::Surface(TopoDS::Face(ofaces((int)index + 1)), floc);
+  if (const auto t = occ::down_cast<Geom_RectangularTrimmedSurface>(own); !t.IsNull())
+    own = t->BasisSurface();
+  const bool same = own == surf && floc.IsEqual(loc);
+  // (Or its surface extended at its bounds only: an edge's curve on it holds where the new surface passes through the old
+  // one's points along it. Projected again, c2-surf-workshop-knifehandle's Fillet 2 bevel's ridge strayed 8 um and the
+  // face's wire crossed itself.)
+  const auto holds = [&](const TopoDS_Edge& e) {
+    double     a, b;
+    const auto c = BRep_Tool::CurveOnSurface(e, f, a, b);
+    if (c.IsNull())
+      return false;
+    for (int k = 0; k <= 16; ++k)
+    {
+      const gp_Pnt2d uv = c->Value(a + (b - a) * k / 16.0);
+      const gp_Pnt   p  = own->Value(uv.X(), uv.Y()).Transformed(floc.Transformation());
+      if (p.Distance(surf->Value(uv.X(), uv.Y()).Transformed(loc.Transformation())) > 0.1 * tol)
+        return false;
+    }
+    return true;
+  };
+  for (TopExp_Explorer ex(g, TopAbs_EDGE); ex.More(); ex.Next())
+  {
+    const TopoDS_Edge& e = TopoDS::Edge(ex.Current());
+    double             a, b;
+    if ((same || holds(e)) && !BRep_Tool::IsClosed(e, f) && !BRep_Tool::CurveOnSurface(e, f, a, b).IsNull())
+    {
+      B.UpdateEdge(e, BRep_Tool::CurveOnSurface(e, f, a, b), g, BRep_Tool::Tolerance(e));
+      B.Range(e, g, a, b);
+      continue;
+    }
+    ShapeFix_Edge sfe;
+    sfe.FixAddPCurve(e, g, BRep_Tool::IsClosed(e, f), tol);
+  }
+  BRepLib::SameParameter(g, tol, true);
+  occ::handle<BRepTools_ReShape> rs = new BRepTools_ReShape;
+  rs->Replace(f, g);
+  return wrap(rs->Apply(s));
 }
 
 } // namespace noshape

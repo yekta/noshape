@@ -209,6 +209,24 @@ pub fn make_edge_on(on: &Shape, points: &[DVec3]) -> Result<Shape> {
     Shape::from_res(ffi::make_edge_on(on.raw(), &flat(points)))
 }
 
+/// [`make_edge_on`] through points given by their (u, v) on `on`'s surface: no projection.
+pub fn make_edge_on_uv(on: &Shape, uv: &[DVec2]) -> Result<Shape> {
+    let flat: Vec<f64> = uv.iter().flat_map(|p| [p.x, p.y]).collect();
+    Shape::from_res(ffi::make_edge_on_uv(on.raw(), &flat))
+}
+
+/// [`make_face_on`] keeping the wire's geometry: its edges' curves on `on`'s surface are kept, none projected again.
+pub fn make_face_on_own_curves(on: &Shape, wire: &Shape) -> Result<Shape> {
+    Shape::from_res(ffi::make_face_on_own_curves(on.raw(), wire.raw()))
+}
+
+/// A copy of `edge` that also holds its curve on `on`'s surface, through `uv` (points of the edge by their (u, v) there,
+/// in order along it, either way): no projection onto the surface.
+pub fn edge_with_curve_on_uv(edge: &Shape, on: &Shape, uv: &[DVec2]) -> Result<Shape> {
+    let flat: Vec<f64> = uv.iter().flat_map(|p| [p.x, p.y]).collect();
+    Shape::from_res(ffi::edge_with_curve_on_uv(edge.raw(), on.raw(), &flat))
+}
+
 /// `shape` without its faces' open wires (slits: a thickened seam's edge left inside a face after a unify), or as it
 /// is when it has none; each face rebuilt is checked.
 pub fn drop_open_wires(shape: &Shape) -> Result<Shape> {
@@ -248,6 +266,22 @@ pub fn merge_faces_on(shape: &Shape, on: &Shape) -> Result<Shape> {
     Shape::from_res(ffi::merge_faces_on(shape.raw(), on.raw()))
 }
 
+/// [`merge_faces_on`] of each of `ons`' surfaces, in one unify and unchecked: the caller checks the result.
+pub fn merge_faces_on_all(shape: &Shape, ons: &[Shape]) -> Result<Shape> {
+    let l = vec_to_list(ons);
+    Shape::from_res(ffi::merge_faces_on_all(shape.raw(), &l))
+}
+
+/// `shape`'s faces split along `edges` as [`crate::split_on`] does, each `(face index, edge)` inside that face with its
+/// own curve there ([`make_edge_on`]'s on that face) and ending on the face's boundary or another of them: no face
+/// searched, no crossing found. An error where an edge has no curve on its face or the face is periodic.
+pub fn split_faces_along(shape: &Shape, cuts: &[(usize, Shape)], tol: f64) -> Result<crate::OpResult> {
+    let hosts: Vec<u32> = cuts.iter().map(|(f, _)| *f as u32).collect();
+    let edges: Vec<Shape> = cuts.iter().map(|(_, e)| e.clone()).collect();
+    let l = vec_to_list(&edges);
+    Ok(crate::OpResult::from_ffi(ck(ffi::op_split_faces_along(shape.raw(), &hosts, &l, tol))?))
+}
+
 /// A B-spline `face` (bounded by its surface's parameters) as a sheet of faces sewn together on the same surface, each over at
 /// most `spans` x `spans` of its knot spans: a dense surface's patches for a Boolean, whose projections onto a face
 /// search all of it (a displacement map's 512 x 512 template). Other faces as they are.
@@ -285,6 +319,11 @@ pub fn extend_face_part_over(face: &Shape, points: &[DVec3], margin: f64) -> Res
 /// edges, so the faces a Boolean then puts on that surface merge with it.
 pub fn reface_on(shape: &Shape, index: usize, on: &Shape) -> Result<Shape> {
     Shape::from_res(ffi::reface_on(shape.raw(), index as u32, on.raw()))
+}
+
+/// [`reface_on`] unchecked: the caller checks the shape it goes on to make.
+pub fn reface_on_unchecked(shape: &Shape, index: usize, on: &Shape) -> Result<Shape> {
+    Shape::from_res(ffi::reface_on_unchecked(shape.raw(), index as u32, on.raw()))
 }
 
 /// A rectangular planar face on `plane` covering `[umin, umax] x [vmin, vmax]`.
