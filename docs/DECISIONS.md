@@ -428,3 +428,6 @@ Under Trim a lone arc lights whole, like a lone circle: anywhere along it, 8 px 
 
 ## 12-16: live's one-event hover lag (lead)
 Live Trim lights only on the second pointer event at a target (a lone jump stays dark; any second event, even a 0 px repeat, lights it). That is a pick lag, not a rule: Noshape lights on the first event. Live probes of what a position lights use a jump plus one 0 px repeat event (live2 runner 12-16.1); pure single jumps measure only the lag.
+
+## 12-16: gates check saved documents (lead)
+bool's gate (42fb2081) regenerates documents saved by main's build with the branch's build, and FAILs on any feature that was Ok with all its picks on main and loses a pick or stops being Ok. A change that renames results for an unchanged pick is a P0 (12-16: 3f28e0aba6 broke the impeller's saved F29 pick; fixed 804375cab4).
