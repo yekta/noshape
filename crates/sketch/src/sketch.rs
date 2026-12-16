@@ -389,6 +389,26 @@ impl Sketch {
         self.adopt_geometry_where(solved, |_| true)
     }
 
+    /// Takes `solved`'s value for every driving dimension of the same id and kind here (a regeneration's, its
+    /// expression evaluated); whether any changed.
+    pub fn adopt_values(&mut self, solved: &Sketch) -> bool {
+        let mut changed = false;
+        for (id, c) in self.constraints.iter_mut() {
+            if c.driving
+                && let Some(s) = solved.constraints.get(id)
+                && std::mem::discriminant(&s.kind) == std::mem::discriminant(&c.kind)
+                && let Some(v) = s.kind.value()
+                && c.kind.value() != Some(v)
+            {
+                changed |= c.kind.set_value(v);
+            }
+        }
+        if changed {
+            self.touch();
+        }
+        changed
+    }
+
     /// [`Sketch::adopt_geometry`] for the entities `which` picks.
     pub fn adopt_geometry_where(&mut self, solved: &Sketch, which: impl Fn(&Entity) -> bool) -> bool {
         let mut moved = false;

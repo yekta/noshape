@@ -5204,3 +5204,104 @@ fn a_sketch_with_no_tool_lights_a_hover_as_quick_as_the_part_studio(cx: &mut Tes
     let quick = |(t, bound): (Option<u64>, u64)| t.is_some_and(|t| t <= bound);
     assert!(quick(plain) && quick(sketch), "(ms lit after arriving, most a pause takes) in the Part Studio, a sketch with no tool: {:?}", [plain, sketch]);
 }
+
+/// User P0 12-17 (strong-hook, rebuilt by hand): a slot's width dimensioned "#inner_width", the variable changed from 50 to
+/// 48 mm after the sketch was saved. Opened and edited once, the draft keeps the evaluated 48 (it kept the stored 50 and
+/// solved the wall back 2 mm from the one shown): the wall's top corner lights under the pointer where it is drawn, and
+/// the "48" ends at the wall, not 2 mm beside it.
+#[gpui_kit::test]
+fn a_dimension_whose_variable_changed_keeps_the_draft_on_the_shown_geometry(cx: &mut TestAppContext) {
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "assignVariable", "params": { "mode": "ASSIGNED", "variableType": "LENGTH", "name": "inner_width", "lengthValue": "50 mm" } },
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "line": [[4, 40], [4, -10]] }, { "line": [[54, 17], [54, 33]] }] }
+    ] });
+    RENDERING.set(true);
+    let (window, view) = part_studio_with(cx, "var-changed-dim", |path| {
+        let mut ctx = noshape_ops::Ctx::new();
+        noshape_ops::ui_parity::build_start(&mut ctx, path, &start).unwrap();
+        let mut call = |tool: &str, args: serde_json::Value| {
+            let op = noshape_ops::registry::by_tool_name(tool).unwrap();
+            noshape_ops::registry::run(&mut ctx, op, &args).unwrap_or_else(|e| panic!("{tool}: {}", e.to_json())).value
+        };
+        let g = call("sketch_get", serde_json::json!({ "sketch": "Sketch 1" }));
+        let lines: Vec<serde_json::Value> = g["entities"].as_array().unwrap().iter().filter(|e| e["type"] == "line").map(|e| e["id"].clone()).collect();
+        for l in &lines {
+            call("sketch_constrain", serde_json::json!({ "sketch": "Sketch 1", "constraint": "vertical", "entities": [l] }));
+        }
+        call("sketch_constrain", serde_json::json!({ "sketch": "Sketch 1", "constraint": "fix", "entities": [lines[0]] }));
+        call("sketch_dimension", serde_json::json!({ "sketch": "Sketch 1", "entities": lines, "value": "#inner_width", "label": [42.5, 27.4] }));
+        call("feature_edit", serde_json::json!({ "feature": "Variable 1", "params": { "lengthValue": "48 mm" } }));
+        crate::session::Session::open(path).unwrap()
+    });
+    let m = matrix_window_flat(cx, window, view);
+    let id = cx.update(|cx| m.view.read(cx).studio(cx).unwrap().features.iter().find(|f| f.name == "Sketch 1").unwrap().id);
+    cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
+    wait_until(cx, m.window, |cx| !m.view.read(cx).ui_busy() && m.view.read(cx).sketch.as_ref().is_some_and(|ed| ed.draft_solved));
+    cx.update_window(m.window, |_, w, _| w.activate_window()).unwrap();
+    draw(cx, m.window);
+    // The right wall and its top corner, in the draft and as the regeneration solved and shows them.
+    let wall = |cx: &mut TestAppContext| {
+        cx.update(|cx| {
+            let v = m.view.read(cx);
+            let top = |sk: &noshape_sketch::Sketch| {
+                sk.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Point).filter_map(|e| sk.point(e.id).map(|q| (e.id, q))).max_by(|a, b| (a.1.x + a.1.y * 1e-3).total_cmp(&(b.1.x + b.1.y * 1e-3))).unwrap()
+            };
+            let shown = v.context.as_ref().and_then(|c| c.sketches.iter().find(|s| s.feature == id)).map(|s| top(&s.sketch)).unwrap();
+            (top(&v.sketch_data(cx).unwrap().sketch), shown)
+        })
+    };
+    let ((_, draft), (_, shown)) = wall(cx);
+    assert!((shown.x - 0.052).abs() < 1e-9, "the solve puts the wall 48 mm over: {shown:?}");
+    assert!(draft.distance(shown) < 1e-9, "opened, the draft is the solve: {draft:?} vs {shown:?}");
+    let values = cx.update(|cx| m.view.read(cx).sketch_data(cx).unwrap().sketch.constraints().filter_map(|c| c.kind.value()).collect::<Vec<_>>());
+    assert_eq!(values, [0.048], "the draft's dimension is the variable's 48, not the stored 50");
+    // An edit joined to the slot (a line from the left wall's top, as the user's) solves the draft with its own values.
+    sketch_in_tool(cx, m.window, m.view.clone(), Tool::Line);
+    let (from, to) = (m.exact(cx, [4.0, 40.0, 0.0]), m.exact(cx, [30.0, 45.0, 0.0]));
+    m.pointer.move_to(cx, &m.view, from);
+    m.pointer.click(cx, &m.view, from);
+    m.pointer.move_to(cx, &m.view, to);
+    m.pointer.click(cx, &m.view, to);
+    keys(cx, m.window, &["escape", "escape"]);
+    m.pointer.frames(cx, &m.view);
+    let ((corner, draft), (_, shown)) = wall(cx);
+    assert!(draft.distance(shown) < 1e-9, "edited, the draft stays on the shown wall: {draft:?} vs {shown:?}");
+    // The dimension's extension line stands on the wall.
+    let ext = cx.update(|cx| {
+        let v = m.view.read(cx);
+        let (ed, data) = (v.sketch.as_ref().unwrap(), v.sketch_data(cx).unwrap());
+        ed.dimension_graphics(&data).into_iter().flat_map(|g| g.segments).filter(|s| (s[0].x - s[1].x).abs() < 1e-12).map(|s| s[0].x).fold(f64::MIN, f64::max)
+    });
+    assert!((ext - shown.x).abs() < 1e-9, "the 48's extension line at the wall: {ext} vs {}", shown.x);
+    // The corner lights under the pointer resting where it is drawn.
+    let at = m.exact(cx, [shown.x * 1e3, shown.y * 1e3, 0.0]);
+    let mut lit = Vec::new();
+    for k in 0..4 {
+        m.pointer.move_to(cx, &m.view, at + DVec2::new(k as f64 * 0.3, 0.0));
+        m.pointer.frames(cx, &m.view);
+        lit.push(cx.update(|cx| m.view.read(cx).sketch.as_ref().and_then(|ed| ed.hover)));
+    }
+    assert_eq!(lit, vec![Some(corner); 4], "the corner stays lit as the pointer rests on it");
+}
+
+/// A test window seen from straight above Top, 0.11 mm a pixel, its pointer ready.
+fn matrix_window_flat(cx: &mut TestAppContext, window: AnyWindowHandle, view: Entity<PartStudioView>) -> Matrix {
+    cx.update_window(window, |_, w, _| w.set_scale_factor(1.0)).unwrap();
+    draw(cx, window);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    cx.update(|cx| {
+        let vp = view.read(cx).viewport.clone();
+        vp.update(cx, |vp, cx| {
+            let mut cam = noshape_render::Camera::default();
+            cam.rotation = noshape_render::Camera::look_rotation(-DVec3::Z, DVec3::Y);
+            cam.target = DVec3::new(0.030, 0.015, 0.0);
+            cam.projection = noshape_render::Projection::Orthographic;
+            cam.distance = 0.11e-3 * vp.size().y / (2.0 * (cam.fov_y * 0.5).tan());
+            vp.camera = cam;
+            vp.request_frame(cx);
+        });
+    });
+    let pointer = Pointer::new(cx, window, &view);
+    pointer.frames(cx, &view);
+    Matrix { window, view, pointer }
+}
