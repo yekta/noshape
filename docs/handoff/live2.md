@@ -33,8 +33,6 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   NOW 1: CONTEXT-MENU MATRIX (lead 18:35): Part Studio right-click face/edge/vertex/part, empty, feature row, part row, sketch
   line/point/constraint, empty sketch space; each none / selected / mixed 2 kinds; items, order, separators, greyed, submenus,
   menu position vs pointer; 2 takes; land seeds, report <=5 lines.
-  part row, sketch line/point/constraint, empty sketch space; each with nothing selected / that item selected / mixed 2 kinds;
-  items+order+separators+greyed+submenus+menu position vs pointer; 2 takes, runner 12-16.1; land seeds, report <=5 lines.
   Kit l24/c263: menuread.js (js read: menus[].items text/disabled/submenu[]/cls, rect, rel to __uipPtr). Probe cm1216-probe OK
   (face menu 29 items, separators li.context-menu-separator, Select submenu 8). gen.py -> cm1216-<11 targets>--t1 (lane 2) / t2 (lane 4),
   units l24-cm-l2/l4 from 18:44; an.py <names> prints menus. sk-constraint px [1361,543] MISSED (hits Top plane): unit l24-cmglyph3-l2
@@ -212,7 +210,6 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
    live2-cov). Every gapf take now has a fields-* json.
    diffs for psui: live/psui/field-labels-1211/. run.mjs: new ns-dialog field fallback (leaf label -> the one input beside it;
    backup ~/tmp/live/run.mjs.bak-1211). A stopped unit (live2-fr1211 at 03:25) may have left one copied studio in the lane-4 doc.
-   DONE 02:53 skasm EDGE-WHICH (live/skasm/edge-start-reach-1211; lane 2 run.mjs walks moves in 10 px steps: set
    globalThis.__L2PTR=null before each move for a true jump). DONE 02:24 spur re-time (retime-spur-1211), 02:23 scratch cleanup.
    QUEUED (lead reports): de3952eb19 fields part 3 (57/69 promoted; 8 no field click ok, 4 bc82 dropdown picks failed).
    On main: gap10 33/42 + Release… take (asm-menu-release-workflows-on).
