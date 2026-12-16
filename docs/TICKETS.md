@@ -49,7 +49,8 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   branch first). Count (lead rule, 12-14): a debug tag on every such decline (worktree core-f15, never landed) over the 190
   parity models on Mac release hits only this feature, plus "0.75" in the same doc, which live errors on too ("Radius of
   fillet on face too large." vs ours "Failed to fillet selections.") -> 1 feature, under the 3-feature bar. User-document
-  count on vibe2 pending; any hit there starts the work (DECISIONS 9eac39bfd8).
+  count (core 12-15): 0 tags in all 7 user documents (hat8, hat15, hat15b, dock, AppleWatchDock, macmini-m6, rack) -> 1
+  parity feature, 0 user docs: under the bar, stays P2 (lead 12-16, DECISIONS 12-14 T-junction ruling stands).
 
 ## core 12-13 16:45: c2-surf-workshop-pipe's Boundary surfaces Top / Bottom are INFO in live, OK in ours (SCORE #2, 17/33); owner core
 - [x] P1 **CUT1214-SHELL-OK-TO-ERROR (bool)** (qa 12-14 05:57, 05:00 cut NO-GO, compat/cut-1214-0555.txt): on green ddd71929 six Shells that are Ok in v0.4.98 (f6336bb1) fail 'Could not shell part with selections.': cli-chamfer-hang-pre Shell 3 (its Sketch 5/8/10 and Draft 5 then lose their plane), qa-1026-main PS3 Shell 1, qa-1026-ps2-shell PS2+PS3 Shell 1, qa-1026-ps3-shell-hole PS2+PS3 Shell 1. f6336bb1..ddd71929 Shell commits: 06ef6465e5 (thin wall fails, seed 1663), b3562394cf (slab clip at concave edges), 02cb236185 (exact volume check). Fix: these Shells Ok again (or a live capture showing live fails them), cut compat on a green with the fix.
