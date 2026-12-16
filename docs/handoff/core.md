@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-16 15:19 UTC; rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
+RESUME HERE (12-16 15:3x UTC; rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
 ymini2, or ymini when ymini2 is busy; timeout >= 5000 s) or vibex9 (default); land queue vibe2. ymini and ymini2 are
 different Macs: compare times only within one host.
 Kernel/brep/C++: bool's gate + g++-13 vibex9. RULING f1bedcbd58: model-core-only changes need NO bool gate: full Mac
@@ -25,25 +25,16 @@ LANDED 12-16 12:00: c9e33dd2b0 (was a85f9f96) "Fillet 3's partial round folding 
  live's B at ellipse t 0.470, ours at the exact contact 0.496; its A-C/A-B curves aren't straight in params. P3.
 intro-simple Loft 1 stays PARKED (TICKETS LOFT-MID-KNOT 53f4436c11). Boundary 1 already matches.
 genesis "1.5" stays P2 (lead 12-16, DECISIONS 12-14 T-junction ruling). Probe output: /root/tmp/core/t15.out.
-IN FLIGHT 12-16 15:19 (core-cf, commit 7db194ce6e on origin/main 44897c86ff, NOT yet land.sh'd): "Fillet 29's V corners
- keep the edges they leave as they were (the front face's three arcs, as live)". F29 LIST COMPARISON DONE (fresh
- translation; tool /root/tmp/core/cmp29.py live.json ours.txt; probe patch /root/tmp/core/c29probe.patch on
- regen_profile::bodies_after_feature, TMPDUMP; script core-cf .c29d.sh <dir>): F28 = live except LIVE_SLIVER_EDGES 4/4
- + our 3 seams. F29's own 4/4 = crease Jh0/Jh8 2/2 (not copied, P3 F29-BLEND-PATCH-VERTEX) + the x=0 front face's 3
- arcs (live JJV/JJd/JJh, vertices JJM/JJU y +-23.55) joined into one 158 mm edge by v_corners_body's
- merge_faces_on_all (corner.rs). FIX: corner.rs marks kept ends on sewn edges equal to old edges (ends+length within
- tol); features.cpp merge_faces_on_all calls keep_marked_edges(u, s). features_c impeller_fillet_29 asserts 3 arcs.
- CHECKS DONE: vibex9 clippy clean, kernel 709, kernel lib 12, model-core lib 158, model all 829, g++-13 build ok, F29 T1
- ok; full Mac parity base main (ymini2 base5.out) vs change (ymini new5.out): only impeller changes, F29 39/103/65 ->
- 39/105/67 (live 39/107/69), scores equal 162/189 2564/2681; lofts-projected timing only. LEFT: same-host speed A/B
- (core-cf .abt.sh on ymini2, impeller alone, base = core-pbase's Mac binary; result in the rb task / ymini2
- ~/noshape-host/tmp/core-cf/ab-*.log): land only if F29 isn't slower; then land (kernel change in features.cpp under
- ruling 096f115deb: met), then TICKETS: FILLET-OVER-TIGHT-ELLIPSE done (c9e33dd2b0, P3 area-split residual), and
- F29-BLEND-PATCH-VERTEX: "other 2/2 = front arcs, fixed in <sha>; crease 2/2 stays".
+QUEUED 12-16 15:30: 1fb4186d (was 29de2e9b73) "Fillet 29's V corners keep the edges they leave as they were (the front
+ face's three arcs, as live)": corner.rs marks kept ends on sewn edges equal to old edges; features.cpp
+ merge_faces_on_all calls keep_marked_edges. F29 39/103/65 -> 39/105/67 (live 39/107/69; crease 2/2 not copied).
+ Checks: vibex9 clippy, kernel 709, model-core lib 158, model all 829, g++-13; full Mac parity only the target
+ changes (162/189, 2564/2681); ymini2 same-host A/B impeller 6926 -> 6997 ms (+1%). If it fails: fix forward in core-cf.
+ Tools: /root/tmp/core/cmp29.py live.json ours.txt; probe patch /root/tmp/core/c29probe.patch (TMPDUMP); core-cf .c29d.sh.
 NAMING DRIFT (lead P0 -> bool): the 06:11 impeller translation (vibex9 ~/agents/bool-keep/imp28/) no longer resolves F29
  on main 12:00 ("Select edges or faces to fillet."), with or without c9e33dd2b0; a fresh one works. The 06:11 build was
  core-cf 737d363926 + my uncommitted Fillet 3 WIP, so it may be WIP names. bool's unit bool-bis on vibex9 tests it.
-NEXT: land the arcs fix; then SURFACE-PATTERN-LOFT-ACCURACY.
+NEXT: SURFACE-PATTERN-LOFT-ACCURACY; re-check F29 once bool's naming fix lands on main.
 SURFACE-PATTERN-LOFT-ACCURACY (P3): live2's capture in live/core/surface-pattern-1216 + relay file "07:xx": Loft 1's area
  +0.011% vs live, live's knots and poles there for comparison. Not started.
 Scripts: core-cf .psc.sh (full parity + 7 pairs vs ~/noshape-host/tmp/core-cf/ops-main built by core-pbase/.pb.sh),
