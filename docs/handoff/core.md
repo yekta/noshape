@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-16 19:40 UTC; rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
+RESUME HERE (12-16 22:28 UTC; rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
 ymini2, or ymini when ymini2 is busy; timeout >= 5000 s) or vibex9 (default); land queue vibe2. ymini and ymini2 are
 different Macs: compare times only within one host.
 Kernel/brep/C++: bool's gate + g++-13 vibex9. RULING f1bedcbd58: model-core-only changes need NO bool gate: full Mac
@@ -34,33 +34,39 @@ QUEUED 12-16 15:30: 1fb4186d (was 29de2e9b73) "Fillet 29's V corners keep the ed
 NAMING DRIFT (lead P0 -> bool): the 06:11 impeller translation (vibex9 ~/agents/bool-keep/imp28/) no longer resolves F29
  on main 12:00 ("Select edges or faces to fillet."), with or without c9e33dd2b0; a fresh one works. The 06:11 build was
  core-cf 737d363926 + my uncommitted Fillet 3 WIP, so it may be WIP names. bool's unit bool-bis on vibex9 tests it.
-NEXT FIRST (lead 12-16, P0): BSURF-TANGENT-SPEED (TICKETS, b8a1a0e156): my 84cda66bff (12-11 18:19, "a Boundary surface
- stays tangent to its held supports") takes c2-surf-workshop-singularities' Boundary surface from 415 to 1176 ms, same
- result (qa: 5 runs per step, ymini2). Get the time back, keep the tangency; A/B on ymini2 (same host, release).
-LANDED 12-16: 7bd944e3f5 (was 2a25cdc6, F29 front arcs, 39/105/67). Remove worktree core-pbase by exact name.
-QUEUED 12-16 18:3x (core-cf): 588d7e65 "translated features keep Onshape's id order". P2 ORDER cause: not hash/thread
- order. Auto Boolean's qCreatedBy(FeatureList) iterates the map by feature id (live too: Extrude 1's id sorts first);
- the parity translator's feature_add gave random ids, so fresh translations flipped. Fix: FeatureId::from_onshape
- (order-preserving: 7 chars after F in ASCII order + 4 hash bits), partstudio::set_next_feature_id (one-shot hint,
- taken by PartStudio::new_feature), parity.rs call_as around feature_add / sketch_create. T1s: model-data
- onshape_ids_keep_their_order, new_feature_takes_the_hinted_id_once. 3 fresh translations "Part 1; Curve 1"; full
- Mac parity on ymini: per-doc lines identical to the previous run (162/189, 2564/2681). Users never saw it (lead).
-LOFT-MID-KNOT stays PARKED (lead 12-16 18:2x): on live/core/loft-knots-1216 the mean pole chord fits A,B,C,E,I only
- (D,F,G,J,K off); arc length along live's v-curves and centripetal fit fewer (/root/tmp/core/lk/arc.py). J (equal
- circles translated) rules out any corresponding-point chord. Live's sections sit exactly at its knots.
-NOW (lead 12-16 18:2x): P1 KNIFEHANDLE-FILLET1-ERROR (c2-surf-workshop-knifehandle Fillet 1: CONIC rho 0.5, 1 mm,
- tangent propagation, one edge of "Handle" 2/1/1 after Boolean 1; ours ERROR "Failed to fillet selections.", live OK
- 6/10/7). Probe: core-cf .knf.sh on vibex9 (~/tmp/core/knf: saved doc, NOSHAPE_DUMP_OPS dump, opsbin).
- 12-16 19:30 FOUND: the conic's r is 4.5 mm (nonCircularRadius); the closed edge is 140.75 mm, 75 stations. Balls are
- right (centre 6.46 mm off, faces ~90 deg) but at stations 5-7 the centre stalls (steps 0.2, 0.07, 0.05 mm while the edge
- moves 0.7 mm) and turns back: "the rolling balls jump along the edge" (early check, blend_section ~4040). Then the
- 64-section loft fallback builds a valid tool but the Boolean's result is invalid -> "Failed to fillet selections.".
- Probe patch /root/tmp/core/knf-probe2.patch (TMPJ=1: guess + per-station centre/feet). BISECT running: unit
- core-bisect-knf (git bisect run in worktree core-bis, good a4bc92514e 12-02 22:17, bad 4bc3b6997f 12-06 11:56;
- /root/tmp/core/bis-test.sh -> core-bis/.bis.sh on vibex9; per-step lines in /root/tmp/core/bis.log, BISECT-END at the
- end). CHECK the good end really reaches Fillet 1 (older suites stopped at Mutual trim 1): a "GOOD" whose first
- difference is an earlier feature means the bisect found when Fillet 1 became reachable, not a regression. After:
- git -C core-bis bisect reset; remove core-bis by exact name.
+NOW FIRST (lead 12-16 22:2x, USER-REPORTED P0, ahead of knifehandle): VARIABLE-SKETCH-STALE. User: "I set a variable to
+ 80mm, I set the sketch value to that variable, I change the variable to 85mm, yet the sketch value doesn't change, it
+ still shows 80mm." Doc /root/lead-scratch/ubug1217/strong-hook.noshape (mode-700 copy in /root/tmp/core/ub; NOTES.md
+ there is skasm's separate snapping report on the same doc: coordinate with skasm if touching sketch code). Variable
+ features (#height = 80 mm, ...) before Sketch 1, whose dimensions use them. Reproduce end to end in the app AND ops:
+ edit the Variable's value (its dialog; a variable-table edit if we have one), check Sketch 1's dimension label, its
+ geometry and downstream features. Find where the old value sticks (sketch cached solve, dimension stored value vs
+ expression, regen invalidation from a Variable edit, label cache). Fix the cause; add a GPUI test + an ops e2e test
+ (change a variable, the sketch follows). Tell the lead when it lands, with before/after screenshots of the WHOLE window.
+QUEUED 12-16 22:0x (core-cf): 93e76f8bfc "a held Boundary surface asks each support once per parameter" (BSURF, now P1
+ by DECISIONS 6929d6d181; live 1370 ms): HeldSide memoizes across/d1 (by (flip,t)) and UV bounds. singularities
+ Boundary surface 1123 -> 398 ms (ymini2 release A/B, featall median of 5, other features unchanged); clippy + kernel
+ 709 + model-core lib 158 + model 829 green on vibex9, g++-13 OK, full Mac parity identical to main (162/189,
+ 2564/2681). TICKETS row noted (1c48e84d23). If it fails in the queue: fix forward from core-cf.
+QUEUED 12-16 18:3x (core-cf, before 93e76f8b): 588d7e65 order fix (translated features keep Onshape's id order). Not
+ yet seen on main at 22:00: check git log origin/main; if it failed, requeue from core-cf.
+LANDED 12-16: 7bd944e3f5 (F29 front arcs). Remove worktree core-pbase by exact name (its Mac A/B is done).
+LOFT-MID-KNOT stays PARKED (lead 12-16 18:2x; fits in /root/tmp/core/lk/arc.py).
+NEXT (P1, after the P0): KNIFEHANDLE-FILLET1-ERROR in worktree core-knf (uncommitted WIP + TMPJ probe applied:
+ keep the probe until done, then `git apply -R /root/tmp/core/knf-probe2.patch` minus the edited early-check lines).
+ NOT a regression: the corrected bisect (Fillet 1's own status, NOSHAPE_PARITY_DIFFERING=1) found Fillet 1 ERROR already
+ at the 12-02 good end; core-bis removed. Cause (full trace /root/tmp/core/knf5.out): the closed cap edge turns tighter
+ than the balls' 6.46 mm offset at the cap's top bumps (y ~ +-6..10), so stations in planes square to the edge fold
+ back along the centre path (k5-12 and k69-72), and at k13/14 the top contact jumps 5 mm over the bump (where live has
+ its two corner patches JvK/JvO: live 6/10/7 = top round JvW + main round JvS + 2 patches). Stations by edge parameter
+ are 0.4-7 mm apart. WIP in blend_section.rs ball_tools: (1) skip a station on a convex edge whose centre goes back vs
+ the edge point's motion since the last kept one (`folded`, `centres_at`; `own` slice minus folded); (2) late jump
+ check also needs the step large vs the edge's step (ratio vs median ratio); (3) early check also needs centre/edge
+ ratio > 4 x max(prev ratio, 1). With (1)+(2)+(3 without the max) Fillet 2 matches again and the doc is 31/32
+ (Mutual trim 1 now matches on main), Fillet 1 still jumped at k73 (prev ratio 0.04 beside the fold); the max(1.0)
+ rerun was in flight: /root/tmp/core/knf8.out (core-knf .knf3.sh on vibex9: bodies_after_feature + parity line).
+ Then: whether the loft through the jump at k13/14 gives a valid Boolean (topology will differ from live's patches:
+ Ok first, patches later), then full Mac parity (0 other differences) + model-core lib + model all, land.
 Cleanup when F29 work ends: core-hd2 (lead: remove after this handoff lands), core-f15 (uncommitted CORNER3 debug, never land) (untracked .pb.sh .pbp.sh .dmp.sh), ymini ~/noshape-host/tmp/core-cf,
  ymini2 ~/noshape-host/{tmp,agents}/core-{cf,pbase}, vibex9 ~/agents/core-cf; core-cf untracked .*.sh.
 PARKED: core-se ba397f6128 WIP split-edge sense (ruling aebefa2d6a; TICKETS SURFACE-SENSE-PARASOLID P3).
