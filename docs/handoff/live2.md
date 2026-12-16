@@ -9,8 +9,6 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
 - sel.js ARTEFACT fixed (only h$/mt; behaviours 12-15 17:15 + re-take notes). Re-takes 2/2 SENT: spline: Construction lit
   while the end handle KFkC is the whole selection (2nd click toggles it off); (jj) handle + hexagon line stays lit, Offset
   at (-20,-20) picks the construction circle JF1, no offset; (ll) REVERSED: Dimension picks the part edge JHV at (28,0)
-  (1st and 2nd pick, LINEAR 15.301). 16:57 a/b/c DONE (queued 4e5603482d): no wake, end (20.10,22.17).
-  18:32 DONE + sent via lead (queued 05da286a5c): s47 end = TANGENT+HORIZONTAL (19.992,3.098) at 2px L/2px R/4px R.
   Midpoint grid DONE + sent (3041fcd061, fe83b9e405; c246/grid.py): reach = distance to the LINE, 2.8..3.7 px, no stop
   time; woken end levels with line 2's START (y 20.24). pp467 x2 on main, psui told.
   21:3x DONE+sent+answered in REQUESTS: Fillet 2 tooltip (7cab68c1, psui told); tangent from outside (5c1e4705: nearer
