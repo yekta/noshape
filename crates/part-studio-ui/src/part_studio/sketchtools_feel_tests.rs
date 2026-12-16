@@ -179,7 +179,7 @@ fn rows() -> Vec<Row> {
             let open = cx.update(|cx| view.read(cx).context_menu.is_some());
             expect((open, tool(cx, &view)), (true, Some(Tool::Select)), "after one Esc: menu open, tool")
         } },
-        Row { id: "trim / offset: hover over a mid-span point, a lone circle and a label", live: "sketch-hover-state-gaps-1211 cells 3, 4: Trim lights neither the point nor its line, nor a lone arc; Offset lights the line under the point; neither lights a dimension label, Fillet does", gap: false, check: |cx| {
+        Row { id: "trim / offset: hover over a mid-span point, a lone circle and a label", live: "sketch-hover-state-gaps-1211 cell 3: Trim lights neither the point nor its line; a lone circle it lights whole (DECISIONS 12-16, live2 c261 rows-trim-lone, hms1216-trim-*); Offset lights the line under the point; neither lights a dimension label, Fillet does", gap: false, check: |cx| {
             let (window, view) = three_lines(cx, "st-hover-gaps", [(300., 600.), (400., 400.), (500., 500.)]);
             for (t, at) in [(Tool::Point, [(450., 300.)]), (Tool::Circle, [(450., 500.)])] {
                 cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(t, w, cx))).unwrap();
@@ -189,12 +189,13 @@ fn rows() -> Vec<Row> {
                 }
                 keys(cx, window, &["escape"]);
             }
-            let (level, held) = cx.update(|cx| {
+            let (level, circle, held) = cx.update(|cx| {
                 let data = view.read(cx).sketch_data(cx).unwrap();
                 let sk = &data.sketch;
                 let point = sk.entities().find(|e| e.kind() == noshape_sketch::EntityKind::Point && sk.users_of_point(e.id).is_empty()).map(|e| e.id);
                 let level = sk.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Line).max_by(|a, b| sk.curve(a.id).map(|c| c.length()).unwrap_or(0.).total_cmp(&sk.curve(b.id).map(|c| c.length()).unwrap_or(0.))).map(|e| e.id);
-                (level, point.is_some_and(|q| !sk.constraints_on(q).is_empty()))
+                let circle = sk.entities().find(|e| e.kind() == noshape_sketch::EntityKind::Circle).map(|e| e.id);
+                (level, circle, point.is_some_and(|q| !sk.constraints_on(q).is_empty()))
             });
             let lit = |cx: &mut TestAppContext, t: Tool, at: (f64, f64)| {
                 cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(t, w, cx))).unwrap();
@@ -209,13 +210,13 @@ fn rows() -> Vec<Row> {
                 .unwrap();
                 cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().hover)
             };
-            let trim = [lit(cx, Tool::Trim, (450., 300.)), lit(cx, Tool::Trim, (450., 470.)), lit(cx, Tool::Trim, (350., 300.))];
+            let trim = [lit(cx, Tool::Trim, (450., 300.)), lit(cx, Tool::Trim, (420., 500.)), lit(cx, Tool::Trim, (350., 300.))];
             let offset = lit(cx, Tool::Offset, (450., 300.));
             let inert = [Tool::Trim, Tool::Offset, Tool::Fillet].map(|t| {
                 cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(t, w, cx))).unwrap();
                 cx.update(|cx| view.read(cx).labels_inert())
             });
-            expect((held, trim, offset, inert), (true, [None, None, level], level, [true, true, false]), "the point constrained; Trim on the point, the circle, the line; Offset on the point; labels inert in Trim, Offset, Fillet")
+            expect((held, trim, offset, inert), (true, [None, circle, level], level, [true, true, false]), "the point constrained; Trim on the point, the circle (its left end, opposite the rim click), the line; Offset on the point; labels inert in Trim, Offset, Fillet")
         } },
         Row { id: "trim / a click removes the piece between the crossings", live: "H -100..0 crossed at -70 and -40: the middle piece goes", gap: false, check: |cx| {
             let (window, view) = sketch_with(cx, "st-trim", Tool::Line);
@@ -859,4 +860,107 @@ fn esc_ending_a_chain_leaves_its_end_plain_until_the_pointer_moves(cx: &mut Test
     assert_eq!(hovered(cx), None, "plain under the still pointer");
     hover_at(cx, (551., 300.));
     assert!(hovered(cx).is_some(), "lit again once the pointer moves");
+}
+
+/// DECISIONS 12-16 (live2 hms1216-trim-*): under Trim a lone 3 point arc lights whole, 8 px either side of it, as a
+/// lone circle does; a line's piece lights only to 6 px.
+#[gpui::test]
+fn trim_lights_a_lone_arc_anywhere_along_it_to_8_px(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "st-trim-lone-arc", Tool::Arc3);
+    for at in [(300., 420.), (500., 420.), (400., 340.)] {
+        click(cx, window, &view, at);
+    }
+    keys(cx, window, &["escape"]);
+    let arc = cx.update(|cx| {
+        let data = view.read(cx).sketch_data(cx).unwrap();
+        data.sketch.entities().find(|e| matches!(data.sketch.curve(e.id), Some(noshape_sketch::Curve2::Arc { .. }))).map(|e| e.id)
+    });
+    assert!(arc.is_some(), "the arc drawn");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Trim, w, cx))).unwrap();
+    let lit = |cx: &mut TestAppContext, at: (f64, f64)| {
+        pointer(cx, window, &view, (at.0 + 20., at.1 + 20.));
+        pointer(cx, window, &view, at);
+        // (No GPU here: the hover goes by reach.)
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+            let vp = v.viewport.clone();
+            vp.update(cx, |vp, _| vp.place_pointer(glam::DVec2::new(at.0, at.1)));
+            v.on_viewport_event(&vp, &ViewportEvent::Hover(None), w, cx);
+        }))
+        .unwrap();
+        cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().hover)
+    };
+    // The through point, 8 px straight above and below it (at most 8 px off the arc), 13 px above it.
+    let got = [lit(cx, (400., 340.)), lit(cx, (400., 332.)), lit(cx, (400., 348.)), lit(cx, (400., 327.))];
+    assert_eq!(got, [arc, arc, arc, None]);
+}
+
+/// Live2 hms1215-trim-a, -b, -d jr1 (single moves, DECISIONS 12-16): under Trim a lone line lights from its middle, a
+/// free point lights, a lone spline lights through its fit point and its end lights itself; a selected spline stays
+/// selected, until Escape leaves Trim, its handle not; a selected fit point drops, and then lights nothing, nor the spline under it.
+#[gpui::test]
+fn trim_lights_a_lone_line_a_free_point_and_a_spline_not_a_dropped_fit_point(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "st-trim-lone-jr1", Tool::Line);
+    for at in [(300., 300.), (450., 300.)] {
+        click(cx, window, &view, at);
+    }
+    keys(cx, window, &["escape", "escape"]);
+    let tool = |cx: &mut TestAppContext, t: Tool| cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(t, w, cx))).unwrap();
+    tool(cx, Tool::Point);
+    click(cx, window, &view, (400., 450.));
+    keys(cx, window, &["escape", "escape"]);
+    tool(cx, Tool::Spline);
+    for at in [(500., 500.), (560., 460.), (620., 500.)] {
+        click(cx, window, &view, at);
+    }
+    keys(cx, window, &["enter", "escape", "escape"]);
+    let ids = cx.update(|cx| {
+        let data = view.read(cx).sketch_data(cx).unwrap();
+        let sk = &data.sketch;
+        let of = |k: noshape_sketch::EntityKind| sk.entities().find(|e| e.kind() == k).map(|e| e.id);
+        let spline = of(noshape_sketch::EntityKind::FitSpline);
+        let fit = spline.and_then(|s| sk.entities().find(|e| sk.point(e.id).is_some() && sk.users_of_point(e.id).contains(&s) && sk.endpoints(s).is_some_and(|(a, b)| a != e.id && b != e.id))).map(|e| e.id);
+        let end = spline.and_then(|s| sk.endpoints(s)).map(|(_, b)| b);
+        let free = sk.entities().find(|e| sk.point(e.id).is_some() && sk.users_of_point(e.id).is_empty()).map(|e| e.id);
+        [of(noshape_sketch::EntityKind::Line), free, spline, fit, end]
+    });
+    assert!(ids.iter().all(Option::is_some), "line, free point, spline, its fit point and end: {ids:?}");
+    let [line, free, spline, fit, end] = ids;
+    let lit = |cx: &mut TestAppContext, at: (f64, f64)| {
+        pointer(cx, window, &view, (at.0 + 20., at.1 + 20.));
+        pointer(cx, window, &view, at);
+        // (No GPU here: the hover goes by reach.)
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+            let vp = v.viewport.clone();
+            vp.update(cx, |vp, _| vp.place_pointer(glam::DVec2::new(at.0, at.1)));
+            v.on_viewport_event(&vp, &ViewportEvent::Hover(None), w, cx);
+        }))
+        .unwrap();
+        cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().hover)
+    };
+    let trim_with = |cx: &mut TestAppContext, picked: Vec<noshape_sketch::EntityId>| {
+        tool(cx, Tool::Select);
+        cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().selection = picked));
+        tool(cx, Tool::Trim);
+        cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().selection.clone())
+    };
+    assert_eq!(trim_with(cx, vec![]), vec![]);
+    let rest = [lit(cx, (375., 300.)), lit(cx, (400., 450.)), lit(cx, (560., 460.)), lit(cx, (620., 500.))];
+    assert_eq!(rest, [line, free, spline, end], "the line's middle, the free point, the fit point, the spline's end");
+    assert_eq!(trim_with(cx, spline.into_iter().collect()), vec![spline.unwrap()], "a selected spline stays selected");
+    let parked = [(200., 150.), (700., 700.)].map(|at| {
+        pointer(cx, window, &view, at);
+        cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().selection.clone())
+    });
+    assert_eq!(parked, [vec![spline.unwrap()], vec![spline.unwrap()]], "the spline kept through a jump to an empty spot");
+    keys(cx, window, &["escape"]);
+    let after = cx.update(|cx| view.read(cx).sketch.as_ref().map(|ed| (ed.tool, ed.selection.clone())).unwrap());
+    assert_eq!(after, (Tool::Select, vec![]), "Escape leaves Trim and drops the spline (hms1215-trim-d jr1 s146)");
+    let arm = cx.update(|cx| {
+        let data = view.read(cx).sketch_data(cx).unwrap();
+        data.sketch.entities().find(|e| e.handle_of == spline).map(|e| e.id)
+    });
+    assert!(arm.is_some(), "the spline's handle arm");
+    assert_eq!(trim_with(cx, spline.into_iter().chain(arm).collect()), vec![spline.unwrap()], "a selected handle drops, the spline stays (s163)");
+    assert_eq!(trim_with(cx, fit.into_iter().collect()), vec![], "a selected fit point drops");
+    assert_eq!([lit(cx, (560., 460.)), lit(cx, (620., 500.))], [None, end], "the dropped fit point dark, the end lit");
 }

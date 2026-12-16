@@ -1048,6 +1048,9 @@ pub struct SketchEditor {
     /// Lines whose midpoint a snap landed on while drawing, the newest first ([`WOKEN_MIDS`]; live align-mid-1118: it
     /// gives alignment, the click making a point there, MIDPOINT on the line).
     pub woken_mids: Vec<EntityId>,
+    /// The selected curve points Trim dropped when it started; under Trim a fit point among them lights nothing (live2
+    /// hms1215-trim-d jr1).
+    pub trim_dropped: Vec<EntityId>,
     /// Ellipses' quadrants (ellipse, which of [`quadrants`]) a snap landed on or the pointer passed while drawing, the
     /// newest first ([`WOKEN_QUADS`]; live pg164-ell-trim: the click aligned with one makes a point there, QUADRANT).
     pub woken_quads: Vec<(EntityId, usize)>,
@@ -2001,6 +2004,7 @@ impl SketchEditor {
             woken: Vec::new(),
             woken_curves: Vec::new(),
             woken_mids: Vec::new(),
+            trim_dropped: Vec::new(),
             woken_quads: Vec::new(),
             held_quad_at: None,
             start_mid_links: Vec::new(),
@@ -2068,6 +2072,7 @@ impl SketchEditor {
             self.polygon_sides = 6;
         }
         if self.tool != previous {
+            self.trim_dropped.clear();
             self.pattern_label_wpp = self.world_per_px;
             self.pointer_rests = self.tool.draws();
             self.start_point_pending = self.cursor.filter(|_| self.tool.draws());
@@ -2298,8 +2303,9 @@ impl SketchEditor {
             return true;
         }
         // Live2 (feel/mirror-preselected): Escape out of Mirror still asking for its line clears the selection; so does
-        // Escape out of Offset kept on a refused preselection (live ev1212-sketch-two-lines-select-then-key-o s30).
-        if matches!(self.tool, Tool::Mirror | Tool::Offset) {
+        // Escape out of Offset kept on a refused preselection (live ev1212-sketch-two-lines-select-then-key-o s30), and
+        // out of Trim with the selection it started with (live2 hms1215-trim-d jr1 s146: the spline).
+        if matches!(self.tool, Tool::Mirror | Tool::Offset | Tool::Trim) {
             self.selection.clear();
         }
         if self.tool != Tool::Select {
@@ -2814,13 +2820,16 @@ impl SketchEditor {
         self.woken_quads.truncate(WOKEN_QUADS.len());
     }
 
-    /// Trim started: a selected curve's end or centre drops; a curve or a lone point stays selected until the pointer
-    /// comes over the sketch (live2 hms1215-trim-a, -b: the line's end, the arc's and circle's centres cleared).
+    /// Trim started: a selected curve point (an end, a centre, a fit point) or spline handle drops; a curve or a lone point
+    /// stays selected (live2 hms1215-trim-a, -b, -d jr1: the line's and spline's ends, the fit point and the handle
+    /// cleared, the line, the arc, the free point and the spline kept).
     pub fn trim_started(&mut self, sk: &Sketch) {
         if self.tool != Tool::Trim {
             return;
         }
-        self.selection.retain(|e| sk.kind(*e) != Some(EntityKind::Point) || sk.users_of_point(*e).is_empty());
+        let dropped = |e: &EntityId| (sk.kind(*e) == Some(EntityKind::Point) && !sk.users_of_point(*e).is_empty()) || sk.entity(*e).is_some_and(|x| x.handle_of.is_some());
+        self.trim_dropped = self.selection.iter().copied().filter(dropped).collect();
+        self.selection.retain(|e| !dropped(e));
     }
 
     fn wake_mid(&mut self, l: EntityId) {

@@ -1108,6 +1108,8 @@ impl PartStudioView {
         // sktools-1118).
         let curve_r = ed.world_per_px * match ed.tool {
             Tool::Dimension => 8.5,
+            // A lone circle or arc lights whole, 8 px either side (DECISIONS 12-16, live2 hms1216-trim-*).
+            Tool::Trim if matches!(d.sketch.kind(e), Some(noshape_sketch::EntityKind::Circle | noshape_sketch::EntityKind::Arc)) && d.sketch.meets_nothing(e) => 8.5,
             Tool::Trim => 6.5,
             _ => crate::sketch_mode::CURVE_REACH_PX,
         };
@@ -1343,17 +1345,25 @@ impl PartStudioView {
         // The end of a curve that meets nothing lights itself, a centre nothing (live2 hms1215-trim-a, -b: the lone line's
         // end lit, the arc's and circle's centres dark).
         let lone_end = |q: &noshape_sketch::EntityId| {
-            let users = sk.users_of_point(*q);
+            // (A spline's handle arms aside: live2 hms1215-trim-d jr1, the spline's end lit.)
+            let users: Vec<_> = sk.users_of_point(*q).into_iter().filter(|c| sk.entity(*c).is_none_or(|e| e.handle_of.is_none())).collect();
             users.iter().all(|c| sk.meets_nothing(*c)) && users.iter().any(|c| sk.endpoints(*c).is_some_and(|(a, b)| a == *q || b == *q))
         };
         if let Some(q) = points.iter().copied().find(lone_end) {
             return Some(q);
         }
+        // A fit point Trim dropped from the selection lights nothing, nor the spline under it (live2 hms1215-trim-d jr1).
+        let is_end = |q: &noshape_sketch::EntityId| sk.users_of_point(*q).iter().any(|c| sk.endpoints(*c).is_some_and(|(a, b)| a == *q || b == *q));
+        if points.iter().any(|q| ed.trim_dropped.contains(q) && !is_end(q)) {
+            return None;
+        }
         let dist = |e: noshape_sketch::EntityId| match &screen {
             Some(m) => sk.screen_distance_to(e, p, m),
             None => sk.distance_to(e, p),
         };
-        curves.into_iter().filter(|e| !sk.meets_nothing(*e)).filter_map(|e| Some((dist(e)?, e))).min_by(|a, b| a.0.total_cmp(&b.0)).map(|x| x.1)
+        // (A lone curve lights whole too: live2 hms1215-trim-a, -d jr1 the line's middle and the spline, DECISIONS 12-16
+        // hms1216-trim-* the arc.)
+        curves.into_iter().filter_map(|e| Some((dist(e)?, e))).min_by(|a, b| a.0.total_cmp(&b.0)).map(|x| x.1)
     }
 
     /// Sketch Mirror before its line: a sketch entity of its own that is no line is no mirror line, the pick passes over
