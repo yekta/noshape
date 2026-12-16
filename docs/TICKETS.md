@@ -1081,6 +1081,10 @@ Take, first differing step, live / ours. Full list: run-2148/fails.txt.
   4 edges and 4 vertices fewer, further from live. New between 34549565 and 640b74e5; the solid-modelling commits in that range are
   bool's own sections (20f86bbdc5 extrusion x rational nurbs, e751572700 nurbs x sphere, 1edf4f2c16, 23fb55c3d2) and core's
   surface work (43344444fb, e4d9f8263b, 4819617b0d, 033d856cb9). Regen 13.8 s (0.4.87) / 15.5 s, under the 2x rule.
+  - 12-16 04:1x (bool): the step is gone: shellfix's gate model suite (main 2bf4e5a2f and e46719ef8) has Part 1 at
+    129/386/259 again (0.4.87's), first differing at Surface Pattern 3; 6.6 s regen. The 2 faces left are 0.4.87's, with
+    the import's "sketch FMyDyt1N8HZ632u_3 was not built" (Extrude 1, Surface Pattern 2) and custom features 2/5 matching:
+    next, whether they are the Boolean's or the untranslated sketch's.
 
 ## qa 12-06 21:2x: depth run-2027 (qa-depq, 4 takes on green 9446d6e7c: batches 395/397; suites/uipdepq-1204/run-2027): 1/4 scenarios, 114/157 states
 

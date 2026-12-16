@@ -4,13 +4,15 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-15 19:3x UTC.
 
-## RESUME HERE (12-16 03:1x UTC): gate queue, SLAB-PAIRS skip, cleanup
-- LANDED 12-15: shell4c ce43342567. QUEUED 12-15 18:1x: hat2 stack d0942f3b. QUEUED 12-16 03:1x: shellfix 1f62e8ad
-  (gate e46719ef8e CHECK knurls-only, replay +0 -0, suite 159 -> 159; shells' 3rd difference is SHELLS_KNOWN abf39e,
-  timing only): sliver cut scale + F4 fuzzy retry for splits only + fuse_tree's level pairs in parallel (qa ymini x1.125).
+## RESUME HERE (12-16 04:1x UTC): gate queue, open P1s, cleanup
+- LANDED 12-16 04:00: shellfix 8152fa3ad9 (719394e588 sliver cut scale, 3a0c9d743d F4 retry, 8152fa3ad9 parallel tree).
+  hat2 stack d0942f3b queued 12-15 18:1x (lead reports). qa asked 04:0x to verify SPEED-FILLET4 and Shell 7 on a green.
+- SPEED-SHELL-STACK-SUPPRESS Shell 7: main's engine = 106bf80d06^ (785/761 vs 749/759 ms alternating, TICKETS 5a179fa67a).
+  SURFACE-PATTERN-TOPOLOGY-640B: the 640b74e5 step is gone (129/386/259 = 0.4.87); 2 faces left vs live, maybe the
+  untranslated sketch FMyDyt1N8HZ632u_3: look next (parity model vibe2 ~/parity/models/cf-surface-pattern).
 - GATE QUEUE on vibe2 (units chained on "== GATE DONE"; gate-v4.sh <worktree> <full sha> <name> -> /root/bool-scratch/
   gate-<name>.out). Land each on PASS / knurls-only CHECK (land.sh from its worktree; only the sha it gated):
-  (1) bool-gate-fillet2: bool-fillet2 71aef98d33. (2) bool-gate-edge1: bool-edge1 c8f191fb69. (3) bool-gate-offplane:
+  (1) bool-gate-fillet2: bool-fillet2 71aef98d33 (running since 03:06). (2) bool-gate-edge1: bool-edge1 c8f191fb69. (3) bool-gate-offplane:
   bool-offplane 1643526f22 = 90e1e216af (plane edges up to 10x tolerance off) + bff909 (qa P2 SPEED-DELETE-CRASH-SHELL2:
   no OCCT redo where unify refuses two faces on one surface, 4.3 -> 0.64 s; sweep 117 keeps its redo) + 1643526f22
   (SLAB-PAIRS P1: an inward Shell whose OCCT slab fuse is short only of pieces each wholly inside a slab fuses them
@@ -18,12 +20,12 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-15 19:3x UT
   v0.4.100 1.67; 1663 keeps its redo). LEAD'S CONDITION: no Shell Ok -> Error in the gate's Shell corpus or qa's
   compat set, else drop 1643526f22. qa closes SLAB-PAIRS on the green after it lands.
 - Then: Shell 7 (stall), edge-section stage 1b, rim_chamfer_cut's tool built directly (Stevenrohr chamfer).
-- TOOLS: vibe2 ~/tmp/bool/prof.py, f2prof.py / f2keep.py (<cli> <doc> [ENV=v]: features > 50 ms + slab debug lines),
+- TOOLS (vibe2 ~/tmp is pruned after 12 h: keep in ~/agents/bool-keep): f2keep.py, s7cmp.sh, ticket docs there; f2keep.py (<cli> <doc> [ENV=v]: features > 50 ms + slab debug lines),
   docs cli-{suppress-segv,suppress-stall,fillet-segv,fillet2-segv,delete-crash}.noshape there; ~/qa-rel/<ver>/noshape-cli.
   vibe2 has ONE build slot; load 40-60 in the evening: no timings there (qa A/Bs on ymini).
 - CLEANUP after lands: worktrees bool-hat2, bool-fillet, bool-fillet2, bool-edge1, bool-shellfix, bool-offplane
   (dotfiles .shf*.sh .shp.sh .sht.sh .stg.sh .f2-.f5.sh .pr1.sh .pt.sh); origin branches bool-slabpairs, bool-slabskip;
-  vibe2 ~/tmp/bool (shf-*, rec-*, logs, f2-last.err, rel100), ~/agents/bool-shellfix/target; local
+  vibe2 ~/agents/bool-keep/new-cli (760 MB), ~/agents/bool-shellfix/target; local
   /root/bool-scratch/rel100; ymini2 bool-ab fil-*. Notes: /root/bool-scratch/fillet-notes.txt.
 
 ## Earlier (12-13 14:0x UTC): 1663 stack LANDED
