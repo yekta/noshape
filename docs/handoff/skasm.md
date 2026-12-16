@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-16 03:1x UTC. Read docs/DECISIONS.md
+Updated 2026-12-16 05:2x UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -9,21 +9,34 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
 - 2026-12-16 00:0x RESUME HERE (older blocks: archive, "Moved from the handoff 2026-12-15 10:04").
-  - 12-16 03:1x QUEUED 8e4fff57 (lead: fix forward by 04:00, else drop only the 3 px wake): the fallback. Before
-    the first click a line's midpoint wakes only on a Midpoint snap again (as before c8f758308b, the 18:59 build that
-    matched ev1213-sketch-line-start-2p5-off-line-midpoint s17, -hover-line-middle-then-end-above-it, -midpoint-wake-
-    added-point-undo-steps, -second-line-reuses-point s26); MID_WAKE_PX gone; the grid test no longer asserts the
-    pre-click 4 px-off case (live: no wake). Mac: clippy scene clean, scene sketch_mode 460 ok; psui lib was running
-    (~/tmp/skasm/t90.log). b56 (= fallback) building on vibe2, then rp40 + rp45 chained (task log; vibe2 ~/tmp/skasm).
+  - 12-16 05:2x STATE. 8e4fff57 (fallback: the 3 px pre-click midpoint wake dropped) queued 03:11, not on main at
+    04:4x (lead reports lands). b56 (= fallback) rp40: 35/42 (b55 34): 2p5-off fixed; -hover-line-middle-then-end-
+    above-it, -midpoint-wake-added-point-undo-steps, -second-line-reuses-point s26 still add a point: line 2's
+    midpoint (id 5) is woken between steps 17 and 24 (dump wokenMids [2,5] at s24): the jump from line 2's end to line
+    1's midpoint passes ~4.5 px from line 2's midpoint (a Midpoint snap in passing if our replay steps the move; live
+    "moves": 1); then the end 7.5 px off its level levels (see the reach edge below). Check how 18:59 matched (harness
+    moves?) before changing the wake. rp45 on b56 + b57 build + rp46 (22 hms1215 none/line a-f seeds) chained (local
+    task; vibe2 ~/tmp/skasm/rp45.log, rp46.log). Replay scripts now in vibe2 ~/agents/skasm-keep (rp.sh NAME seeds...;
+    rp40.sh, rp41.sh, rp46.sh): ~/tmp/skasm prunes scripts after 12 h (rp40.sh/rp41.sh were lost 04:1x; rp41 never ran).
+  - COMMITTED, not queued: 7a96d1ac89 a circle's rim on a straight model edge's line in the plane (off the edge too,
+    within 6 px of the touch point, as the hovered-edge rule) is TANGENT (psui (g), live hms1215-none-c/-line-c s35);
+    model_line_tangent() after infer in pointer_move and reinfer; unit test a_circle_rim_on_a_model_edges_line_is_
+    tangent_to_it_as_live_hms1215. t91 Mac: clippy clean, scene 461 ok, psui lib 1258/1 (the failing
+    a_part_corner_at_the_origin_clicked_into_merge_scope_is_the_origins fails on main too: lead's mac-watch 01:36,
+    02:43). Land after rp46 shows none-c/line-c s35 TANGENT and none-a/b, line-a/b unchanged.
+  - psui 05:0x: woken point/vertex glow missing under Line = draw (nothing reads `woken` / `woken_point`): told psui.
+  - live2 hms1215 d/e/f landed (index.md rows): spline (37.5,-25) preselects the end handle; tip preselects under Line
+    unselected; Trim lights the whole spline from curve/fit point/tip, the end only itself; Offset: the end lights the
+    end-handle segment; dimension doesn't light under Line; drag targets light like Line hover. Replay (rp46 has
+    none/line d-f; dim/trim/offset d-f next), behaviour diffs mine, look diffs to psui.
+  - Reach edge (rp45 a/b/c/d series, 18 seeds): the end is 7.4998-7.5005 px (4-decimal live data) off the woken
+    midpoint's level; live free, ours levels. The Origin case (ev1214-session-hover-on-selected s29) took HORIZONTAL at
+    7.4997 px above the level. A plain <= 7.5 fits both; ours may measure a hair under 7.5 from our view's mm/px. Check
+    our screen metric's px size vs live 0.275365 before any change; don't fit 0.0005 px.
   - REAL FIX (after): live2 00:47 rule (relay live2-c153-0750.md): a midpoint wakes when the LINE is preselected,
     points only when themselves preselected (our 7.5 px snap box: OK), ends never. Live's line pick doesn't fit one
     distance: 2p5-off rested 4 s 2.5 px off line 1 (slope 20 deg) with hover []; the grid woke at 2.8 px, not 3.7
     (line 2, 58 deg). Don't land a guess.
-  - rp45 on b55 (5c5f4ff8): 16/36. e-midlevel-near-mid-6px t1/t2: live levels (stop 5.8 px from the midpoint, inside
-    our snap: the fallback should match). The other 18 (a-stop-*, b-walk-*, c-near-mid-10px, d-grid-no-line1-hover,
-    d-park-end-rest-then-mid): click at row 439 is 7.5005 px off the woken midpoint's level (row 431.4995, 0.275365
-    mm/px); live leaves it free, ours levels (point + MIDPOINT + HORIZONTAL). The Origin case (ev1212 two-crossing-lines
-    s9) took HORIZONTAL at exactly 7.5: midpoint band narrower, or rounding; open, needs a live probe at 7.0/7.3 px.
   - Older diffs: line-end-on-line-middle s17 and sk547-line-rubber-hover-mid s28 (live MIDPOINT snap, ours aligns
     with line 1's start), below-profile s47 TANGENT vs PERPENDICULAR.
   - LANDING (lead 23:3x): skasm-mac = the 5ea25aa9 stack + 50ad07c114 + a new commit (midpoint-only wake, perp-c,
