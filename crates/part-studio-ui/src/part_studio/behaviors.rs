@@ -255,6 +255,8 @@ pub struct UiState {
     pub glyph_linger: Vec<(noshape_sketch::EntityId, std::time::Instant)>,
     /// Where each line's glyph row was placed: the pointer's spot on the plane when its hover started.
     pub glyph_row_places: std::collections::HashMap<noshape_sketch::EntityId, DVec2>,
+    /// The pointer when each point's glyph row (Show constraints off) appeared, kept while the row shows.
+    pub point_row_pointers: std::collections::HashMap<noshape_sketch::EntityId, Option<DVec2>>,
     /// The constraint glyphs drawn last frame: (constraint, its entity, top-left in viewport px; 20 px boxes).
     pub glyph_boxes: Vec<(noshape_sketch::ConstraintId, noshape_sketch::EntityId, f32, f32)>,
     /// The glyph whose clear margin gave the hover (and the press) to the sketch entity under the pointer.
@@ -993,6 +995,7 @@ impl UiState {
             glyph_linger_task: None,
             glyph_linger: Vec::new(),
             glyph_row_places: std::collections::HashMap::new(),
+            point_row_pointers: std::collections::HashMap::new(),
             glyph_boxes: Vec::new(),
             glyph_yielded: None,
             glyph_tile: None,
