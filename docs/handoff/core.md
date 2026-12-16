@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-16 06:25 UTC; rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
+RESUME HERE (12-16 08:00 UTC; rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
 ymini2, or ymini when ymini2 is busy; timeout >= 5000 s) or vibex9 (default); land queue vibe2. ymini and ymini2 are
 different Macs: compare times only within one host.
 Kernel/brep/C++: bool's gate + g++-13 vibex9. RULING f1bedcbd58: model-core-only changes need NO bool gate: full Mac
@@ -14,24 +14,33 @@ QUEUED 12-16 04:05: 737d3639 "Fillet 29 skips a blend try whose answer can't mat
  of common/a_other/b_other/wall) and their neighbours; on failure rebuilt with the old per-face check+fix). Checks:
  vibex9 clippy, model-core lib 158, model all 829, T1; full Mac parity ymini2 0 differences (161/189, 2563/2681);
  F29 7 pairs median 114 vs main 435 ms (ymini2).
-QUEUED 12-16 05:5x: eab1bf08 P0 macOS fix (worktree core-p0, branch core-p0-origin; 1 file part-studio-ui mod.rs click
- handler): a_part_corner_at_the_origin_clicked_into_merge_scope_is_the_origins failed on macOS (holds the v0.4.102 cut).
- Cause: Merge scope refuses a part's vertex at the origin (part_for_field), the field_refuses re-pick ran before
- origin_under, found nothing, and before_face_under hit Part 1's side face on arm64 (x86 misses it). Fix: a refused pick
- origin_under claims isn't refused. ymini 20/20 + 34 merge_scope/origin tests. Not F29, not psui 030c6cd297 (both
- reverted on ymini: still failed). psui told; rehover has the same refuse-repick (psui's, no live capture). If it fails:
- fix forward from core-p0. Remove worktree core-p0 once landed.
+P0 FIRST (lead 12-16 07:5x, blocks the v0.4.102 re-cut): 290e6a60a7 (= eab1bf08, LANDED) did NOT fix GitHub CI. main
+ CI 49735214800 on 4841635df still fails macOS arm64 / Test 3:
+ part_studio::sketch::ui_tests::a_part_corner_at_the_origin_clicked_into_merge_scope_is_the_origins (sketch_ui_tests.rs
+ :12976 "nothing taken", left ["Part 2","Part 1"] right ["Part 2"]); Linux/Windows pass; our ymini2 watcher PASSES the
+ same commit (1261 ok, /tmp/lead/mac-watch.log 07:51) and ymini passed 20/20. So the runner differs from our Macs
+ (window size, scale factor, pick buffer resolution, pick order at the origin). Do: a workflow_dispatch CI run on a
+ branch with debug prints of the click's picks (the old TMPCLK prints in the Click handler, part_studio/mod.rs ~3275:
+ pick, field_refuses, origin_under, final target), read what the runner resolves, fix the real cause (not the test),
+ land. My fix's logic: a refused pick that origin_under claims isn't refused (origin_corner closure in the Click
+ handler). Old cause on ymini: re-pick found nothing, before_face_under hit Part 1's side face. Remove worktree core-p0
+ (landed) by exact name after a clean status.
 F29 speed P0 CLOSED by the lead (gap 60 ms < 100 ms bar) when 737d3639 lands; TICKETS F29-CORNER-FACES done (6400ed85c4).
 intro-simple Loft 1 stays PARKED (TICKETS LOFT-MID-KNOT 53f4436c11: seam-chord tried, worse). Boundary 1 already matches.
 genesis "1.5" stays P2 (lead 12-16, DECISIONS 12-14 T-junction ruling: 1 parity feature, 0 of 7 user docs; TICKETS
  cbe8d4bcad). Probe output (12 picks, CONIC 1.1 mm rho 0.5): /root/tmp/core/t15.out.
-CURRENT: c2-cov2-face-blend-partial-fillet "Fillet 3" (TICKETS FILLET-OVER-TIGHT-ELLIPSE, P3): Part 4 ours 17/44/29 vs
- live 16/39/25. Live faces (vibex9 parity live.jsonl): CYLINDER 37.1853 + SPLINE 6.2065 + OTHER 31.8667 + CYLINDER
- 131.9469 + 2 PLANE caps 1.9314 (+ the part's own faces). Probe running: core-cf .fb3.sh on vibex9 (translates to
- ~/tmp/core/fb3, lists Part 4's faces after Fillet 3 with NOSHAPE_BLEND_DEBUG via a TMPF face lister added to
- bodies_after_feature in core-cf's regen_profile.rs: UNCOMMITTED TEMPORARY, with tmp15_probe and an edges/vertices
- count; remove before any land). Next: line pieces as cylinders, a fold rule ending the over-ellipse piece where live
- does (blend_section.rs fold_of ~1720, pieces ~1760-1800).
+AFTER THE P0: c2-cov2 "Fillet 3" (TICKETS FILLET-OVER-TIGHT-ELLIPSE, P3), WIP UNCOMMITTED in core-cf blend_section.rs:
+ live/core/cov2-fillet3-1216 (f3.json, live2): live's x 360 contact = y 37 line to z 15.7003 then the ellipse's 3 mm
+ offset (5.2539, checked by hand); SPLINE 6.2065 = 3-sided patch A (360,37,15.7003) / B (357,39.1312,17.8128) /
+ C (357,40,16), edges on the vertical cylinder, the OTHER tube, Fillet 2's face. WIP (3 parts): (1) "crossed": a
+ folding piece after a line's starts where its fold-side contact crosses the line's (bisection), begun 20% back
+ (0/5/10% back: OCCT BOPAlgo_AlertBuilderFailed), fold clip off for it; (2) prism: a line piece between planes is
+ extruded (cylinder) instead of lofted (affects every multi-piece line piece: full Mac parity needed); (3)
+ fill_crossed_corner (after the Booleans, next to pinched): cut A-C / A-B / C-B straight in params, drop the smaller
+ side of the loop, fill_surface, sew. Results (vibex9 .fb3b.sh, out in /root/tmp/core/fb3-fill.out): with (1)+(2)
+ 17/43/28, top cylinder 131.9469 = live, x 360 plane 663.1427 vs live 663.1425; the fill picks the faces (A, C snapped
+ to vertices) but its cuts didn't close a loop (2 cut edges, 1 side); last run snaps B onto the tube/Fillet 2 shared
+ edge and prints edges per cut. Remove TMPC debug + regen_profile.rs TMPF/tmp15 before landing.
 F29 TOPOLOGY (same counting tool, vibex9 bodies_after_feature): ours after F28 35/99/67 vs live 35/100/66; after F29
  39/106/70 vs live 39/111/73 -> F29's own gap 4 edges / 4 vertices (+ 1/1 upstream at F28 or earlier). Live lists:
  live/core/fillet29-1207 (f29-full.json, f28-full.json, index.md). Compare lists when the queue gets back to it.
