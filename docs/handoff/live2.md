@@ -9,8 +9,6 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
 - sel.js ARTEFACT fixed (only h$/mt; behaviours 12-15 17:15 + re-take notes). Re-takes 2/2 SENT: spline: Construction lit
   while the end handle KFkC is the whole selection (2nd click toggles it off); (jj) handle + hexagon line stays lit, Offset
   at (-20,-20) picks the construction circle JF1, no offset; (ll) REVERSED: Dimension picks the part edge JHV at (28,0)
-  Midpoint grid DONE + sent (3041fcd061, fe83b9e405; c246/grid.py): reach = distance to the LINE, 2.8..3.7 px, no stop
-  time; woken end levels with line 2's START (y 20.24). pp467 x2 on main, psui told.
   21:3x DONE+sent+answered in REQUESTS: Fillet 2 tooltip (7cab68c1, psui told); tangent from outside (5c1e4705: nearer
   tangent point, both sides, circle+arc); FILLET-CORNER-ORDER (bool: 2529.21 mm3, 6 faces = 2529.417 case); ea167 (line IS
   made, Trim deletes whole arc); dr454 x2 (OK plain click, PUT_OVERWRITE); tx161 (paste lands at pointer, never follows);
@@ -18,7 +16,6 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   the glyph, (1211,535) starts the line). Queued stack up to f5e6985b. Readers: c251/gc.py, gc2.py (tile pixel diffs).
   SKETCH HOVER MATRIX a-g DONE + rows sent (c261 gen3-7, ang.py (part g), anh.py (psui woken); c261/g/*.txt). Queued to land:
   part e, g (16 + none point/line_end t3), trim/offset-e. g: point/line_end drags preselect arc/arc_c only 1 of 3 takes.
-  F29 full lists DONE (live/core/fillet29-1207 f29-full/f28-full, 39/111/73; REQUESTS answered; lead relays to core).
   core 07:0x Fillet 3 row DONE (live/core/cov2-fillet3-1216; SPLINE Jda 3x3 26x10 poles).
   DRIFT CHECK DONE (17:0x 12-16): 109 pre-12-12 seeds named by psui/skasm replays (c261/drift-all.txt, an18.py, --d16/--d16b);
   97 same, 3 lane-remembered settings, 8 sketch drifted (landed c46f8524), der46 seed fix (3820c2a1).
