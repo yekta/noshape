@@ -431,3 +431,6 @@ Live Trim lights only on the second pointer event at a target (a lone jump stays
 
 ## 12-16: gates check saved documents (lead)
 bool's gate (42fb2081) regenerates documents saved by main's build with the branch's build, and FAILs on any feature that was Ok with all its picks on main and loses a pick or stops being Ok. A change that renames results for an unchanged pick is a P0 (12-16: 3f28e0aba6 broke the impeller's saved F29 pick; fixed 804375cab4).
+
+## 2026-12-16 20:xx UTC: a slowdown vs v0.4.89 on a feature still faster than live is P1 (amends the 12-15 07:0x ruling)
+BSURF-TANGENT-SPEED: singularities' Boundary surface went 415 -> 1176 ms with core's tangency fix 84cda66bff, but live takes 1370 ms (live2, median of 3). A feature 20% and 0.1 s slower than v0.4.89 that is still at or under live's time is a P1, worked after the P0s; one slower than live stays P0. The release hold rule (vs the last release) is unchanged.
