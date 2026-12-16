@@ -26,12 +26,10 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   "name" field (else out/undefined.json).
   NOW 1: DIALOG HOVER PART 2 (lead 17:0x): gen20.py -> hm1216-dlg2-<chamfer|draft|revolve|sweep|loft|mirror|lpattern|extrude-region>
   -<in|pre>--t1/t2 (32; units l24-dlg2-l2 = draft+lpattern, l24-dlg2-l4 = rest, sticky; started 17:08, ~65 min). Check: python3
-  c261/an19.py <base>... (an19b.py tolerates a missing t2). First 9 OK (no failed steps). Then Live notes (put11.json like put10),
+  c261/an19.py <base>... (an19b.py tolerates a missing t2). 16 lane-2/early OK, t1=t2. Then Live notes (put11.json like put10),
   put.py, commit, land, report <=5 lines (refused / pre-selection / selected hover / preview per tool).
-  NOW 2: LOFT-MID-KNOT capture for core (lead): live loft middle v knot 0.496872 vs ours 0.500333 (Loft 1, 6 Thicken faces, Surface
-  Pattern 3). SCRATCH live doc only (never private docs): Feature Studio feature printing evSurfaceDefinition (knots, degree, poles
-  count) of a loft's faces; 6-8 lofts: 3 and 4 profiles even/uneven spacing, different sizes and point counts, with/without guides,
-  closed/open; keep exact profile definitions. Land rows under live/core/loft-knots-1216; tell core and lead.
+  DONE 17:40 LOFT-MID-KNOT: live/core/loft-knots-1216 (8 lofts, knots.json, loftknots.fs, read.fs); core + lead told. Kit
+  l24/c262 (gen.py cases -> body.fs; bin/lkapi.mjs REST via lane page). Scratch doc ed7bc3ac (keep until core is done, then delete).
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
 - put.py refuses when main's seed differs (PUT_OVERWRITE=1). Chains: wait on count > base (base = count BEFORE the predecessor). Recorder 12-14.1 list.submenu (DECISIONS e67545864e).
   Facts: shift-click on a dim drops geometry selection; wheel = page.mouse.wheel(0,dy); camera ease ~0.6-0.7 s; Sketch Offset = pick + Enter;
