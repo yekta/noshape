@@ -1097,6 +1097,13 @@ Take, first differing step, live / ours. Full list: run-2148/fails.txt.
     129/386/259 again (0.4.87's), first differing at Surface Pattern 3; 6.6 s regen. The 2 faces left are 0.4.87's, with
     the import's "sketch FMyDyt1N8HZ632u_3 was not built" (Extrude 1, Surface Pattern 2) and custom features 2/5 matching:
     next, whether they are the Boolean's or the untranslated sketch's.
+  - 12-16 06:1x (bool): neither. Extrude 1 and Surface Pattern 2 are suppressed in live, so the untranslated sketch
+    plays no part. SP3 subtracts 85 sphere instances (69 of its 154 grid points are off the face) with OCCT's Boolean.
+    No grid point lies within 0.15 mm of the face's edges, so the instance set cannot flip. SP3 removes 18683.9 mm³
+    in ours and 18681.6 in live. Part 1 differs before it: Thicken 1 gives 126856.4 ± 1.0 mm³ where live has
+    126831.7 (+0.02%), area +5.5 mm², with bboxes within 0.02 mm. The thicken's faces are an exact offset, so the
+    gap is most likely Loft 1's B-spline (core's loft fit), which live's Loft 1 face area would settle. The 2 faces
+    are islands of about 0.0007 mm² between overlapping dimples, which a 0.02 mm shift makes or removes.
 
 ## qa 12-06 21:2x: depth run-2027 (qa-depq, 4 takes on green 9446d6e7c: batches 395/397; suites/uipdepq-1204/run-2027): 1/4 scenarios, 114/157 states
 
