@@ -3770,6 +3770,7 @@ impl PartStudioView {
         // What the active field refuses gives way to the nearest it takes within the pick square (live2 hover matrix
         // 12-15: in Extrude the fillet and the hole's rim preselect the top face, an edge and a corner the side face; in
         // Fillet a corner gives way to an edge through it).
+        let t = t.map(|t| if ball(&t) { t } else { self.edge_for_refused_corner(&t, cx).unwrap_or(t) });
         let t = match t {
             // (A part's corner at the origin is the shown Origin's, as a click takes it: not re-picked.)
             Some(t) if !ball(&t) && self.refuses(&t, cx) && self.edit.is_some() && self.ui.pointer.is_some_and(|p| self.origin_under(&t, p, cx)) => {
@@ -3782,6 +3783,44 @@ impl PartStudioView {
         };
         self.ui.hover_pick = t.filter(|t| ball(t) || self.field_takes(t, cx) != Some(false));
         self.update_hover(cx)
+    }
+
+    /// With the pointer in the pixel of a corner the active field refuses, the field takes the edge through the corner
+    /// whose far end is nearest the eye (live2 hm1216-vtx/vtx3/vtx4, Fillet in Trimetric and Isometric: 14 corners, the
+    /// front top one its upright, the left top one the x edge; a pixel off, the edge drawn there).
+    fn edge_for_refused_corner(&self, t: &PickTarget, cx: &App) -> Option<PickTarget> {
+        let (_, filter, _) = self.edit.as_ref()?.dialog.read(cx).active_filter()?;
+        let vp = self.viewport.read(cx);
+        let pixel = self.ui.pointer?.floor();
+        let in_pixel = |q: glam::DVec3| vp.project(q).is_some_and(|s| s.floor() == pixel);
+        let p3 = |a: [f32; 3]| glam::DVec3::new(f64::from(a[0]), f64::from(a[1]), f64::from(a[2]));
+        let polyline = |r: &Reference| self.display.bodies.iter().find_map(|b| b.mesh.edges.get(b.edge_refs.iter().position(|x| x == r)?));
+        let corner = match t.kind {
+            PickKind::Vertex => t.anchor.filter(|&q| in_pixel(q))?,
+            PickKind::Edge => {
+                let pl = polyline(&t.reference)?;
+                [pl.first()?, pl.last()?].into_iter().map(|q| p3(*q)).find(|&q| in_pixel(q))?
+            }
+            _ => return None,
+        };
+        let vertex = self.display.bodies.iter().find_map(|b| b.vertex_refs.get(b.mesh.vertices.iter().position(|q| p3(*q).distance(corner) <= 1e-6)?))?;
+        if kind_matches(PickKind::Vertex, vertex, filter) {
+            return None;
+        }
+        let far_end = |r: &Reference| {
+            let pl = polyline(r)?;
+            let (a, b) = (p3(*pl.first()?), p3(*pl.last()?));
+            if a.distance(corner) <= 1e-6 { Some(b) } else if b.distance(corner) <= 1e-6 { Some(a) } else { None }
+        };
+        let toward_eye = -vp.camera.forward();
+        let built = self.built.as_ref()?;
+        vp.ids_near_pointer(3.0)
+            .into_iter()
+            .filter_map(|i| built.picks.get(i))
+            .filter(|e| e.kind == PickKind::Edge && kind_matches(e.kind, &e.reference, filter) && self.field_takes(e, cx) == Some(true))
+            .filter_map(|e| Some((far_end(&e.reference)?.dot(toward_eye), e)))
+            .max_by(|a, b| a.0.total_cmp(&b.0))
+            .map(|(_, e)| e.clone())
     }
 
     /// Whether the active dialog field refuses the model entity a pick id stands for (faces, edges and vertices only;

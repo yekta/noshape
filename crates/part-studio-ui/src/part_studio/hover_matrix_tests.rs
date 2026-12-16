@@ -990,7 +990,8 @@ fn count(crop: &[[u8; 3]], rgb: u32) -> usize {
 
 // Fillet 1's field (live b3/dlg-*): the plain hover look over the dialog's preview (the 5 px #ffc685 band, its middle
 // rows darker where the edge shows through, no midpoint marker; a face's #ffc685 boundary, never the muted #b28a5d);
-// a corner lights the top front edge.
+// a corner lights the edge whose far end is nearest the eye, here the upright (hm1216-vtx3; b3 lit the top front edge,
+// a sub-pixel off).
 #[gpui::test]
 fn b3_field_edge_hovered(cx: &mut TestAppContext) {
     let Some(_gpu) = gpu_pointer() else { return };
@@ -1013,7 +1014,7 @@ fn b3_field_vertex_hovered(cx: &mut TestAppContext) {
     let (m, c) = b3_cell(cx, true, VERTEX, State::Hovered);
     dump("cell-b3_field_vertex_hovered", &c);
     let (x, z) = (screen_dir(cx, &m, VERTEX, [-5., 0., 0.]), screen_dir(cx, &m, VERTEX, [0., 0., -5.]));
-    assert!(runs_along(&c, x, 0xffc685) && !runs_along(&c, z, 0xffc685));
+    assert!(runs_along(&c, z, 0xffc685) && !runs_along(&c, x, 0xffc685));
 }
 
 #[gpui::test]

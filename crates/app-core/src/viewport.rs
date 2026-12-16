@@ -1683,6 +1683,16 @@ impl Viewport {
         Some(self.pick_rules().pick(pick, self.last_pos, skip))
     }
 
+    /// The distinct ids drawn within `css_px` of the pointer, from the last pick rectangle; empty when none covers that.
+    pub fn ids_near_pointer(&self, css_px: f64) -> Vec<u32> {
+        let (x, y) = self.device_px(self.last_pos);
+        let r = (css_px * f64::from(self.scale)).round() as i32;
+        let Some(pick) = [self.pick_cache.as_ref(), self.hover_buf.as_ref()].into_iter().flatten().find(|b| b.covers(x, y, r)) else {
+            return Vec::new();
+        };
+        pick.ids_in(i64::from(x - r), i64::from(y - r), i64::from(x + r + 1), i64::from(y + r + 1))
+    }
+
     /// The pick at the pointer within `css_px` of it (Select other's reach, wider than hover's) with the ids `skip`
     /// holds never picked, from the last pick rectangle; None when none covers that.
     pub fn pick_at_pointer_within(&self, css_px: f64, skip: &dyn Fn(u32) -> bool) -> Option<Option<u32>> {

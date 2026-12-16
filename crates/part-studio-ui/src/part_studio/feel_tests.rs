@@ -2111,6 +2111,39 @@ fn an_edge_seen_end_on_gives_way_at_its_corner(cx: &mut TestAppContext) {
     assert!(along.is_some_and(|d| d.z.abs() < 0.01), "an edge across the screen, not the upright: got {hover:?} along {along:?}");
 }
 
+/// live2 hm1216-vtx3/vtx4 (Fillet open, Trimetric and Isometric): the pointer in a corner's own pixel lights the edge
+/// through it whose far end is nearest the eye: in Trimetric the left top corner its y edge, in Isometric its x edge.
+#[gpui::test]
+fn a_refused_corner_gives_the_edge_whose_far_end_is_nearest(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "corner-far-end", Some(starts["block"].clone()));
+    wait_until(cx, window, |cx| view.read(cx).display.bodies.iter().any(|b| b.kind == noshape_model::display::BodyKind::Solid) && !view.read(cx).ui_busy());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("fillet", w, cx))).unwrap();
+    let pointer = Pointer::new(cx, window, &view);
+    let views = [
+        (noshape_render::StandardView::Trimetric, [([40., 0., 10.], 2), ([0., 0., 10.], 0), ([0., 30., 10.], 1), ([40., 30., 10.], 1), ([0., 0., 0.], 0), ([40., 0., 0.], 2), ([40., 30., 0.], 1)]),
+        (noshape_render::StandardView::Isometric, [([40., 0., 10.], 2), ([0., 0., 10.], 0), ([0., 30., 10.], 0), ([40., 30., 10.], 1), ([0., 0., 0.], 0), ([40., 0., 0.], 2), ([40., 30., 0.], 1)]),
+    ];
+    for (standard, corners) in views {
+        cx.update(|cx| view.read(cx).viewport.clone()).update(cx, |vp, cx| {
+            let size = vp.size();
+            vp.camera.set_view(standard);
+            vp.camera.fit_sphere(glam::DVec3::new(0.020, 0.015, 0.005), 0.040, size.x / size.y);
+            vp.request_frame(cx);
+        });
+        draw(cx, window);
+        for (at, axis) in corners {
+            let corner = cx.update(|cx| view.read(cx).viewport.read(cx).project(glam::DVec3::from_array(at) / 1000.0).unwrap());
+            pointer.move_to(cx, &view, corner);
+            let hover = cx.update(|cx| view.read(cx).hover.clone()).expect("a hover at the corner");
+            let along = cx.update(|cx| view.read(cx).edge_midpoint_along(&hover)).map(|(_, d)| d.to_array()[axis].abs());
+            assert!(along.is_some_and(|d| d > 0.99), "{standard:?} corner {at:?}: the edge along axis {axis}, got {hover:?}");
+        }
+    }
+}
+
 /// Live B357 dov357-origin-first (psui REQUESTS DIM-ORIGIN-VERTEX): in a sketch on the block's top face, the Dimension
 /// tool on the corner that sits on the sketch origin takes the x edge (readout Length 40), not the y edge or the vertex.
 #[gpui::test]
