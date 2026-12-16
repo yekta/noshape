@@ -1,23 +1,23 @@
 {
  "scenario": "chk21-material-assign",
- "recorded": "2026-11-29T12:35:06.129Z",
+ "recorded": "2026-12-16T13:28:15.276Z",
  "app": {
   "name": "live",
-  "version": "web runtime 0adacf98979b8345c542",
+  "version": "web runtime 4c2d0459d25659e861f8",
   "platform": "linux (Chrome over CDP, software GL)",
   "viewport": [
    1919,
    992
   ],
-  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-11-29.1"
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
  },
  "live": {
-  "document": "060c0461ca301a2c112f155e",
-  "workspace": "96663039d748842f7c25efc6",
-  "element": "bbca824888eb6e3b506ff154",
+  "document": "644517511b64134f38edd2ae",
+  "workspace": "b3f761018dee07404eee9fb0",
+  "element": "51ed02caaeee34489e8ae7c1",
   "start": "block",
-  "startElement": "d0643b8ab31b96fd21acb45e",
-  "runner": "live2 .nstate-uip-4.json"
+  "startElement": "40a0ffc6dd06ae7f02cd1191",
+  "runner": "live2 .nstate-uip-2.json"
  },
  "start": {
   "focus": {
@@ -87,7 +87,7 @@
     -116.913,
     77.942
    ],
-   "width_mm": 355.772,
+   "width_mm": 460.686,
    "height_mm": 243.974,
    "mmPerPixel": 0.275365,
    "orthographic": true
@@ -103,7 +103,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 26159,
+   "ti": 35135,
    "state": {
     "focus": {
      "kind": "none"
@@ -172,15 +172,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 460.686,
      "height_mm": 243.974,
      "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 29490,
-   "te": 29490
+   "t": 38518,
+   "te": 38519
   },
   {
    "step": 2,
@@ -191,12 +191,16 @@
     }
    },
    "ok": true,
-   "ti": 29490,
-   "tmove": 29839,
-   "moves": 1,
-   "tdown": 30129,
+   "ti": 38519,
+   "tmove": 38901,
+   "moves": 2,
+   "tdown": 41359,
    "at": [
-    493,
+    112,
+    690
+   ],
+   "atExact": [
+    112,
     690
    ],
    "state": {
@@ -210,21 +214,21 @@
      "kind": "context-menu",
      "rows": [
       "Rename",
-      "Properties\u2026",
-      "Assign material\u2026",
-      "Edit appearance\u2026",
-      "Copy here\u2026",
+      "Properties…",
+      "Assign material…",
+      "Edit appearance…",
+      "Copy here…",
       "Copy Part 1",
-      "Create Drawing of Part 1\u2026",
-      "Export\u2026",
-      "Where used\u2026",
-      "Create task\u2026",
+      "Create Drawing of Part 1…",
+      "Export…",
+      "Where used…",
+      "Create task…",
       "Hide",
-      "Isolate\u2026",
-      "Make transparent\u2026",
+      "Isolate…",
+      "Make transparent…",
       "Add comment",
       "Zoom to selection",
-      "Delete\u2026"
+      "Delete…"
      ],
      "highlighted": null,
      "disabled": []
@@ -289,15 +293,16 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 460.686,
      "height_mm": 243.974,
      "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 32264,
-   "te": 32264
+   "t": 43450,
+   "te": 43450,
+   "shot": "chk21-material-assign-s02.png"
   },
   {
    "step": 3,
@@ -307,7 +312,7 @@
     "ms": 600
    },
    "ok": true,
-   "ti": 32264,
+   "ti": 43799,
    "state": {
     "focus": {
      "kind": "none"
@@ -319,21 +324,21 @@
      "kind": "context-menu",
      "rows": [
       "Rename",
-      "Properties\u2026",
-      "Assign material\u2026",
-      "Edit appearance\u2026",
-      "Copy here\u2026",
+      "Properties…",
+      "Assign material…",
+      "Edit appearance…",
+      "Copy here…",
       "Copy Part 1",
-      "Create Drawing of Part 1\u2026",
-      "Export\u2026",
-      "Where used\u2026",
-      "Create task\u2026",
+      "Create Drawing of Part 1…",
+      "Export…",
+      "Where used…",
+      "Create task…",
       "Hide",
-      "Isolate\u2026",
-      "Make transparent\u2026",
+      "Isolate…",
+      "Make transparent…",
       "Add comment",
       "Zoom to selection",
-      "Delete\u2026"
+      "Delete…"
      ],
      "highlighted": null,
      "disabled": []
@@ -398,31 +403,35 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 460.686,
      "height_mm": 243.974,
      "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 34680,
-   "te": 34680
+   "t": 46332,
+   "te": 46332
   },
   {
    "step": 4,
    "do": {
     "do": "click",
     "on": {
-     "menu": "Assign material\u2026"
+     "menu": "Assign material…"
     }
    },
    "ok": true,
-   "ti": 34681,
-   "tmove": 34731,
-   "moves": 2,
-   "tdown": 35780,
+   "ti": 46332,
+   "tmove": 46421,
+   "moves": 3,
+   "tdown": 48146,
    "at": [
-    595,
+    214,
+    380
+   ],
+   "atExact": [
+    214,
     380
    ],
    "state": {
@@ -506,15 +515,16 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 460.686,
      "height_mm": 243.974,
      "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 37778,
-   "te": 37778
+   "t": 50405,
+   "te": 50405,
+   "shot": "chk21-material-assign-s04.png"
   },
   {
    "step": 5,
@@ -524,7 +534,7 @@
     "ms": 2500
    },
    "ok": true,
-   "ti": 37778,
+   "ti": 50753,
    "state": {
     "focus": {
      "kind": "none"
@@ -539,6 +549,10 @@
       },
       {
        "label": "Custom",
+       "selected": false
+      },
+      {
+       "label": "Variable",
        "selected": false
       }
      ],
@@ -562,7 +576,7 @@
      {
       "id": "material-dialog",
       "title": "Material",
-      "text": "Material / Library / Custom / Onshape Material Library / - None - / No material assigned",
+      "text": "Material / Library / Custom / Variable / Onshape Material Library / - None - / No material assigned",
       "inputs": [
        {
         "placeholder": null,
@@ -632,15 +646,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 460.686,
      "height_mm": 243.974,
      "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 42123,
-   "te": 42123
+   "t": 55163,
+   "te": 55163
   },
   {
    "step": 6,
@@ -651,13 +665,17 @@
     }
    },
    "ok": true,
-   "ti": 42123,
-   "tmove": 42168,
-   "moves": 1,
-   "tdown": 42460,
+   "ti": 55163,
+   "tmove": 55222,
+   "moves": 2,
+   "tdown": 56188,
    "at": [
-    805,
+    424,
     709
+   ],
+   "atExact": [
+    424,
+    708.59375
    ],
    "state": {
     "focus": {
@@ -682,6 +700,10 @@
       {
        "label": "Custom",
        "selected": false
+      },
+      {
+       "label": "Variable",
+       "selected": false
       }
      ],
      "fields": [
@@ -907,7 +929,7 @@
      {
       "id": "material-dialog",
       "title": "Material",
-      "text": "Material / Library / Custom / Onshape Material Library / - None - / Density: 0.000e+0 lb/in3 / 300 Series Stainless Steel / Density: 2.836e-1 lb/in3 / 400 Series Stainless Steel / Density: 2.789e-1 lb/in3 / A2 Stainless Steel / Density: 2.901e-1 lb/in3 / A4 Stainless Steel / Density: 2.887e-1 lb/in3 / ABS / Density: 3.801e-2 lb/in3 / ABS M30 / Density: 3.757e-2 lb/in3 / Acetal (Delrin) / Density: 4.899e-2 lb/in3 / Acrylic / Density: 4.202e-2 lb/in3 / Alnico / Density: 2.670e-1 lb/in3 / Alumina O",
+      "text": "Material / Library / Custom / Variable / Onshape Material Library / - None - / Density: 0.000e+0 lb/in3 / 300 Series Stainless Steel / Density: 2.836e-1 lb/in3 / 400 Series Stainless Steel / Density: 2.789e-1 lb/in3 / A2 Stainless Steel / Density: 2.901e-1 lb/in3 / A4 Stainless Steel / Density: 2.887e-1 lb/in3 / ABS / Density: 3.801e-2 lb/in3 / ABS M30 / Density: 3.757e-2 lb/in3 / Acetal (Delrin) / Density: 4.899e-2 lb/in3 / Acrylic / Density: 4.202e-2 lb/in3 / Alnico / Density: 2.670e-1 lb/in3 ",
       "inputs": [
        {
         "placeholder": "Search by material or category",
@@ -981,15 +1003,16 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 460.686,
      "height_mm": 243.974,
      "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 44886,
-   "te": 44886
+   "t": 58731,
+   "te": 58731,
+   "shot": "chk21-material-assign-s06.png"
   },
   {
    "step": 7,
@@ -999,7 +1022,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 44886,
+   "ti": 59019,
    "state": {
     "focus": {
      "kind": "field",
@@ -1022,6 +1045,10 @@
       },
       {
        "label": "Custom",
+       "selected": false
+      },
+      {
+       "label": "Variable",
        "selected": false
       }
      ],
@@ -1248,7 +1275,7 @@
      {
       "id": "material-dialog",
       "title": "Material",
-      "text": "Material / Library / Custom / Onshape Material Library / - None - / Density: 0.000e+0 lb/in3 / 300 Series Stainless Steel / Density: 2.836e-1 lb/in3 / 400 Series Stainless Steel / Density: 2.789e-1 lb/in3 / A2 Stainless Steel / Density: 2.901e-1 lb/in3 / A4 Stainless Steel / Density: 2.887e-1 lb/in3 / ABS / Density: 3.801e-2 lb/in3 / ABS M30 / Density: 3.757e-2 lb/in3 / Acetal (Delrin) / Density: 4.899e-2 lb/in3 / Acrylic / Density: 4.202e-2 lb/in3 / Alnico / Density: 2.670e-1 lb/in3 / Alumina O",
+      "text": "Material / Library / Custom / Variable / Onshape Material Library / - None - / Density: 0.000e+0 lb/in3 / 300 Series Stainless Steel / Density: 2.836e-1 lb/in3 / 400 Series Stainless Steel / Density: 2.789e-1 lb/in3 / A2 Stainless Steel / Density: 2.901e-1 lb/in3 / A4 Stainless Steel / Density: 2.887e-1 lb/in3 / ABS / Density: 3.801e-2 lb/in3 / ABS M30 / Density: 3.757e-2 lb/in3 / Acetal (Delrin) / Density: 4.899e-2 lb/in3 / Acrylic / Density: 4.202e-2 lb/in3 / Alnico / Density: 2.670e-1 lb/in3 ",
       "inputs": [
        {
         "placeholder": "Search by material or category",
@@ -1322,15 +1349,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 460.686,
      "height_mm": 243.974,
      "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 48352,
-   "te": 48352
+   "t": 62475,
+   "te": 62475
   },
   {
    "step": 8,
@@ -1339,8 +1366,8 @@
     "name": "open"
    },
    "ok": true,
-   "ti": 48352,
-   "shot": "/root/live-scratch/uipshots/chk21-material-assign-open.png",
+   "ti": 62475,
+   "shot": "/root/live2-scratch/l24/ev/shots/chk21-material-assign-open.png",
    "state": {
     "focus": {
      "kind": "field",
@@ -1363,6 +1390,10 @@
       },
       {
        "label": "Custom",
+       "selected": false
+      },
+      {
+       "label": "Variable",
        "selected": false
       }
      ],
@@ -1589,7 +1620,7 @@
      {
       "id": "material-dialog",
       "title": "Material",
-      "text": "Material / Library / Custom / Onshape Material Library / - None - / Density: 0.000e+0 lb/in3 / 300 Series Stainless Steel / Density: 2.836e-1 lb/in3 / 400 Series Stainless Steel / Density: 2.789e-1 lb/in3 / A2 Stainless Steel / Density: 2.901e-1 lb/in3 / A4 Stainless Steel / Density: 2.887e-1 lb/in3 / ABS / Density: 3.801e-2 lb/in3 / ABS M30 / Density: 3.757e-2 lb/in3 / Acetal (Delrin) / Density: 4.899e-2 lb/in3 / Acrylic / Density: 4.202e-2 lb/in3 / Alnico / Density: 2.670e-1 lb/in3 / Alumina O",
+      "text": "Material / Library / Custom / Variable / Onshape Material Library / - None - / Density: 0.000e+0 lb/in3 / 300 Series Stainless Steel / Density: 2.836e-1 lb/in3 / 400 Series Stainless Steel / Density: 2.789e-1 lb/in3 / A2 Stainless Steel / Density: 2.901e-1 lb/in3 / A4 Stainless Steel / Density: 2.887e-1 lb/in3 / ABS / Density: 3.801e-2 lb/in3 / ABS M30 / Density: 3.757e-2 lb/in3 / Acetal (Delrin) / Density: 4.899e-2 lb/in3 / Acrylic / Density: 4.202e-2 lb/in3 / Alnico / Density: 2.670e-1 lb/in3 ",
       "inputs": [
        {
         "placeholder": "Search by material or category",
@@ -1663,76 +1694,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 460.686,
      "height_mm": 243.974,
      "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 50587,
-   "te": 50587,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "material-dialog ns-dialog",
-       "text": "Material | Library | Custom | Onshape Material Library | - None - | Density: 0.000e+0 lb/in3 | 300 Series Stainless Steel | Density: 2.836e-1 lb/in3 | 400 Series Stainless Steel | Density: 2.789e-1 lb/in3 | A2 Stainless Steel | Density: 2.901e-1 lb/in3 | A4 Stainless Steel | Density: 2.887e-1 lb/in3 | ABS | Density: 3.801e-2 lb/in3 | ABS M30 | Density: 3.757e-2 lb/in3 | Acetal (Delrin) | Density: 4.899e-2 lb/in3 | Acrylic | Density: 4.202e-2 lb/in3 | Alnico | Density: 2.670e-1 lb/in3 | Alumina Oxide | Density: 1.390e-1 lb/in3 | Aluminum | Density: 9.754e-2 lb/in3 | Aluminum - 1060 | Density: 9.754e-2 lb/in3 | Aluminum - 1100 | Density: 9.827e-2 lb/in3 | Aluminum - 2024 | Density: 1.004e-1 lb/in3 | Aluminum - 356 | Density: 9.700e-2 lb/in3 | Aluminum - 380 | Density: 1.000e-1 lb/in3 | Aluminum - 5052 | Density: 9.682e-2 lb/in3 | Aluminum - 6061 | Density: 9.827e-2 lb/in3 | Aluminum - 7050 | Density: 1.012e-1 lb/in3 | Aluminum - 7075 | Density: 1.015e-1 lb/in3 | Aluminum - 7178 | Density: 1.022e-1 lb/in3 | Aluminum bronze (3-10% Al) | Density: 2.962e-1 lb/in3 | Aluminum foil | Density: 9.845e-2 lb/in3 | Antimony | Density: 2.417e-1 lb/in3 | Ash, White | Density: 2.384e-2 lb/in3 | Babbitt | Density: 2.627e-1 lb/in3 | Balsa | Density: 5.780e-3 lb/in3 | Basswood | Density: 1.517e-2 lb/in3 | Beech, European | Density: 2.601e-2 lb/in3 | Beryllium | Density: 6.647e-2 lb/in3 | Beryllium copper | Density: 2.953e-1 lb/in3 | Birch | Density: 2.529e-2 lb/in3 | Brass | Density: 3.067e-1 lb/in3 | Brass - casting | Density: 3.089e-1 lb/in3 | Brass - rolled and drawn | Density: 3.100e-1 lb/in3 | Brass 60/40 | Density: 3.078e-1 lb/in3 | Brick | Density: 6.376e-2 lb/in3 | Bronze - lead | Density: 2.962e-1 lb/in3 | Bronze - phosphorous | Density: 3.197e-1 lb/in3 | Bronze (8-14% Sn) | Density: 2.944e-1 lb/in3 | Butyl | Density: 4.877e-2 lb/in3 | Cadmium | Density: 3.121e-1 lb/in3 | Calcium | Density: 5.564e-2 lb/in3 | Carbon fiber epoxy (61%) | Density: 5.780e-2 lb/in3 | Carbon Steel | Density: 2.836e-1 lb/in3 | Cast iron | Density: 2.520e-1 lb/in3 | Cedar, Western Red | Density: 1.337e-2 lb/in3 | Cherry, Black | Density: 2.095e-2 lb/in3 | Chromium | Density: 2.600e-1 lb/in3 | Cobalt | Density: 3.160e-1 lb/in3 | Cocobolo | Density: 3.757e-2 lb/in3 | Concrete | Density: 8.309e-2 lb/in3 | Copper | Density: 3.230e-1 lb/in3 | Cork | Density: 8.671e-3 lb/in3 | Cupronickel | Density: 3.224e-1 lb/in3 | Douglas Fir | Density: 1.879e-2 lb/in3 | Ductile Iron | Density: 2.560e-1 lb/in3 |",
-       "inputs": [
-        {
-         "l": "Onshape Material Library",
-         "t": "select-one",
-         "v": "object:1678",
-         "o": [
-          "Onshape Material Library"
-         ]
-        },
-        {
-         "l": "Select box",
-         "t": "search",
-         "v": ""
-        },
-        {
-         "l": "Select box focus",
-         "t": "text",
-         "v": ""
-        }
-       ],
-       "buttons": [
-        "Select box",
-        "Select box focus"
-       ]
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    }
-   ]
+   "t": 64657,
+   "te": 64657
   },
   {
    "step": 9,
@@ -1741,8 +1711,8 @@
     "text": "Aluminum"
    },
    "ok": true,
-   "ti": 52652,
-   "tdown": 52652,
+   "ti": 64657,
+   "tdown": 64657,
    "state": {
     "focus": {
      "kind": "field",
@@ -1765,6 +1735,10 @@
       },
       {
        "label": "Custom",
+       "selected": false
+      },
+      {
+       "label": "Variable",
        "selected": false
       }
      ],
@@ -1856,7 +1830,7 @@
      {
       "id": "material-dialog",
       "title": "Material",
-      "text": "Material / Library / Custom / Onshape Material Library / Aluminum / Density: 9.754e-2 lb/in3 / Aluminum - 1060 / Density: 9.754e-2 lb/in3 / Aluminum - 1100 / Density: 9.827e-2 lb/in3 / Aluminum - 2024 / Density: 1.004e-1 lb/in3 / Aluminum - 356 / Density: 9.700e-2 lb/in3 / Aluminum - 380 / Density: 1.000e-1 lb/in3 / Aluminum - 5052 / Density: 9.682e-2 lb/in3 / Aluminum - 6061 / Density: 9.827e-2 lb/in3 / Aluminum - 7050 / Density: 1.012e-1 lb/in3 / Aluminum - 7075 / Density: 1.015e-1 lb/in3 / Al",
+      "text": "Material / Library / Custom / Variable / Onshape Material Library / Aluminum / Density: 9.754e-2 lb/in3 / Aluminum - 1060 / Density: 9.754e-2 lb/in3 / Aluminum - 1100 / Density: 9.827e-2 lb/in3 / Aluminum - 2024 / Density: 1.004e-1 lb/in3 / Aluminum - 356 / Density: 9.700e-2 lb/in3 / Aluminum - 380 / Density: 1.000e-1 lb/in3 / Aluminum - 5052 / Density: 9.682e-2 lb/in3 / Aluminum - 6061 / Density: 9.827e-2 lb/in3 / Aluminum - 7050 / Density: 1.012e-1 lb/in3 / Aluminum - 7075 / Density: 1.015e-1 ",
       "inputs": [
        {
         "placeholder": "Search by material or category",
@@ -1930,15 +1904,16 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 460.686,
      "height_mm": 243.974,
      "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 55969,
-   "te": 55969
+   "t": 68211,
+   "te": 68211,
+   "shot": "chk21-material-assign-s09.png"
   },
   {
    "step": 10,
@@ -1948,7 +1923,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 55969,
+   "ti": 68461,
    "state": {
     "focus": {
      "kind": "field",
@@ -1971,6 +1946,10 @@
       },
       {
        "label": "Custom",
+       "selected": false
+      },
+      {
+       "label": "Variable",
        "selected": false
       }
      ],
@@ -2062,7 +2041,7 @@
      {
       "id": "material-dialog",
       "title": "Material",
-      "text": "Material / Library / Custom / Onshape Material Library / Aluminum / Density: 9.754e-2 lb/in3 / Aluminum - 1060 / Density: 9.754e-2 lb/in3 / Aluminum - 1100 / Density: 9.827e-2 lb/in3 / Aluminum - 2024 / Density: 1.004e-1 lb/in3 / Aluminum - 356 / Density: 9.700e-2 lb/in3 / Aluminum - 380 / Density: 1.000e-1 lb/in3 / Aluminum - 5052 / Density: 9.682e-2 lb/in3 / Aluminum - 6061 / Density: 9.827e-2 lb/in3 / Aluminum - 7050 / Density: 1.012e-1 lb/in3 / Aluminum - 7075 / Density: 1.015e-1 lb/in3 / Al",
+      "text": "Material / Library / Custom / Variable / Onshape Material Library / Aluminum / Density: 9.754e-2 lb/in3 / Aluminum - 1060 / Density: 9.754e-2 lb/in3 / Aluminum - 1100 / Density: 9.827e-2 lb/in3 / Aluminum - 2024 / Density: 1.004e-1 lb/in3 / Aluminum - 356 / Density: 9.700e-2 lb/in3 / Aluminum - 380 / Density: 1.000e-1 lb/in3 / Aluminum - 5052 / Density: 9.682e-2 lb/in3 / Aluminum - 6061 / Density: 9.827e-2 lb/in3 / Aluminum - 7050 / Density: 1.012e-1 lb/in3 / Aluminum - 7075 / Density: 1.015e-1 ",
       "inputs": [
        {
         "placeholder": "Search by material or category",
@@ -2136,15 +2115,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 460.686,
      "height_mm": 243.974,
      "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 59320,
-   "te": 59320
+   "t": 71821,
+   "te": 71821
   },
   {
    "step": 11,
@@ -2153,8 +2132,8 @@
     "name": "typed"
    },
    "ok": true,
-   "ti": 59320,
-   "shot": "/root/live-scratch/uipshots/chk21-material-assign-typed.png",
+   "ti": 71821,
+   "shot": "/root/live2-scratch/l24/ev/shots/chk21-material-assign-typed.png",
    "state": {
     "focus": {
      "kind": "field",
@@ -2177,6 +2156,10 @@
       },
       {
        "label": "Custom",
+       "selected": false
+      },
+      {
+       "label": "Variable",
        "selected": false
       }
      ],
@@ -2268,7 +2251,7 @@
      {
       "id": "material-dialog",
       "title": "Material",
-      "text": "Material / Library / Custom / Onshape Material Library / Aluminum / Density: 9.754e-2 lb/in3 / Aluminum - 1060 / Density: 9.754e-2 lb/in3 / Aluminum - 1100 / Density: 9.827e-2 lb/in3 / Aluminum - 2024 / Density: 1.004e-1 lb/in3 / Aluminum - 356 / Density: 9.700e-2 lb/in3 / Aluminum - 380 / Density: 1.000e-1 lb/in3 / Aluminum - 5052 / Density: 9.682e-2 lb/in3 / Aluminum - 6061 / Density: 9.827e-2 lb/in3 / Aluminum - 7050 / Density: 1.012e-1 lb/in3 / Aluminum - 7075 / Density: 1.015e-1 lb/in3 / Al",
+      "text": "Material / Library / Custom / Variable / Onshape Material Library / Aluminum / Density: 9.754e-2 lb/in3 / Aluminum - 1060 / Density: 9.754e-2 lb/in3 / Aluminum - 1100 / Density: 9.827e-2 lb/in3 / Aluminum - 2024 / Density: 1.004e-1 lb/in3 / Aluminum - 356 / Density: 9.700e-2 lb/in3 / Aluminum - 380 / Density: 1.000e-1 lb/in3 / Aluminum - 5052 / Density: 9.682e-2 lb/in3 / Aluminum - 6061 / Density: 9.827e-2 lb/in3 / Aluminum - 7050 / Density: 1.012e-1 lb/in3 / Aluminum - 7075 / Density: 1.015e-1 ",
       "inputs": [
        {
         "placeholder": "Search by material or category",
@@ -2342,76 +2325,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 460.686,
      "height_mm": 243.974,
      "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 61403,
-   "te": 61403,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "material-dialog ns-dialog",
-       "text": "Material | Library | Custom | Onshape Material Library | Aluminum | Density: 9.754e-2 lb/in3 | Aluminum - 1060 | Density: 9.754e-2 lb/in3 | Aluminum - 1100 | Density: 9.827e-2 lb/in3 | Aluminum - 2024 | Density: 1.004e-1 lb/in3 | Aluminum - 356 | Density: 9.700e-2 lb/in3 | Aluminum - 380 | Density: 1.000e-1 lb/in3 | Aluminum - 5052 | Density: 9.682e-2 lb/in3 | Aluminum - 6061 | Density: 9.827e-2 lb/in3 | Aluminum - 7050 | Density: 1.012e-1 lb/in3 | Aluminum - 7075 | Density: 1.015e-1 lb/in3 | Aluminum - 7178 | Density: 1.022e-1 lb/in3 | Aluminum bronze (3-10% Al) | Density: 2.962e-1 lb/in3 | Aluminum foil | Density: 9.845e-2 lb/in3 | No material assigned",
-       "inputs": [
-        {
-         "l": "Onshape Material Library",
-         "t": "select-one",
-         "v": "object:1678",
-         "o": [
-          "Onshape Material Library"
-         ]
-        },
-        {
-         "l": "Select box",
-         "t": "search",
-         "v": "Aluminum"
-        },
-        {
-         "l": "Select box focus",
-         "t": "text",
-         "v": ""
-        }
-       ],
-       "buttons": [
-        "Select box",
-        "Select box focus"
-       ]
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    }
-   ]
+   "t": 73871,
+   "te": 73871
   },
   {
    "step": 12,
@@ -2420,16 +2342,16 @@
     "key": "Enter"
    },
    "ok": true,
-   "ti": 63291,
+   "ti": 73871,
    "pointer": {
     "at": [
-     805,
+     424,
      708
     ],
     "hover": [],
     "element": "input.form-control.ui-select-search"
    },
-   "tdown": 63299,
+   "tdown": 73879,
    "state": {
     "focus": {
      "kind": "field",
@@ -2453,6 +2375,10 @@
       {
        "label": "Custom",
        "selected": false
+      },
+      {
+       "label": "Variable",
+       "selected": false
       }
      ],
      "fields": [
@@ -2474,7 +2400,7 @@
        "readonly": true
       },
       {
-       "label": "Density (lb/in\u00b3)",
+       "label": "Density (lb/in³)",
        "kind": "input",
        "value": "0.098",
        "readonly": true
@@ -2486,31 +2412,31 @@
        "readonly": true
       },
       {
-       "label": "Young's modulus (Pa)",
+       "label": "Young's modulus (psi)",
        "kind": "input",
-       "value": "68900000000",
+       "value": "9993100.13",
        "readonly": true
       },
       {
-       "label": "Tensile yield strength (Pa)",
+       "label": "Tensile yield strength (psi)",
        "kind": "input",
-       "value": "27600000",
+       "value": "4003.042",
        "readonly": true
       },
       {
-       "label": "Ultimate tensile strength (Pa)",
+       "label": "Ultimate tensile strength (psi)",
        "kind": "input",
-       "value": "68900000",
+       "value": "9993.1",
        "readonly": true
       },
       {
-       "label": "Compressive yield strength (Pa)",
+       "label": "Compressive yield strength (psi)",
        "kind": "input",
        "value": "0",
        "readonly": true
       },
       {
-       "label": "Ultimate compressive strength (Pa)",
+       "label": "Ultimate compressive strength (psi)",
        "kind": "input",
        "value": "0",
        "readonly": true
@@ -2523,7 +2449,7 @@
      {
       "id": "material-dialog",
       "title": "Material",
-      "text": "Material / Library / Custom / Onshape Material Library / Aluminum / Name / Density (lb/in\u00b3) / Poisson's ratio / Young's modulus (Pa) / Tensile yield strength (Pa) / Ultimate tensile strength (Pa) / Compressive yield strength (Pa) / Ultimate compressive strength (Pa)",
+      "text": "Material / Library / Custom / Variable / Onshape Material Library / Aluminum / Name / Density (lb/in³) / Poisson's ratio / Young's modulus (psi) / Tensile yield strength (psi) / Ultimate tensile strength (psi) / Compressive yield strength (psi) / Ultimate compressive strength (psi)",
       "inputs": [
        {
         "placeholder": null,
@@ -2543,15 +2469,15 @@
        },
        {
         "placeholder": null,
-        "value": "68900000000"
+        "value": "9993100.13"
        },
        {
         "placeholder": null,
-        "value": "27600000"
+        "value": "4003.042"
        },
        {
         "placeholder": null,
-        "value": "68900000"
+        "value": "9993.1"
        },
        {
         "placeholder": null,
@@ -2625,15 +2551,16 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 460.686,
      "height_mm": 243.974,
      "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 65281,
-   "te": 65281
+   "t": 75935,
+   "te": 75935,
+   "shot": "chk21-material-assign-s12.png"
   },
   {
    "step": 13,
@@ -2643,7 +2570,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 65281,
+   "ti": 76241,
    "state": {
     "focus": {
      "kind": "field",
@@ -2667,6 +2594,10 @@
       {
        "label": "Custom",
        "selected": false
+      },
+      {
+       "label": "Variable",
+       "selected": false
       }
      ],
      "fields": [
@@ -2688,7 +2619,7 @@
        "readonly": true
       },
       {
-       "label": "Density (lb/in\u00b3)",
+       "label": "Density (lb/in³)",
        "kind": "input",
        "value": "0.098",
        "readonly": true
@@ -2700,31 +2631,31 @@
        "readonly": true
       },
       {
-       "label": "Young's modulus (Pa)",
+       "label": "Young's modulus (psi)",
        "kind": "input",
-       "value": "68900000000",
+       "value": "9993100.13",
        "readonly": true
       },
       {
-       "label": "Tensile yield strength (Pa)",
+       "label": "Tensile yield strength (psi)",
        "kind": "input",
-       "value": "27600000",
+       "value": "4003.042",
        "readonly": true
       },
       {
-       "label": "Ultimate tensile strength (Pa)",
+       "label": "Ultimate tensile strength (psi)",
        "kind": "input",
-       "value": "68900000",
+       "value": "9993.1",
        "readonly": true
       },
       {
-       "label": "Compressive yield strength (Pa)",
+       "label": "Compressive yield strength (psi)",
        "kind": "input",
        "value": "0",
        "readonly": true
       },
       {
-       "label": "Ultimate compressive strength (Pa)",
+       "label": "Ultimate compressive strength (psi)",
        "kind": "input",
        "value": "0",
        "readonly": true
@@ -2737,7 +2668,7 @@
      {
       "id": "material-dialog",
       "title": "Material",
-      "text": "Material / Library / Custom / Onshape Material Library / Aluminum / Name / Density (lb/in\u00b3) / Poisson's ratio / Young's modulus (Pa) / Tensile yield strength (Pa) / Ultimate tensile strength (Pa) / Compressive yield strength (Pa) / Ultimate compressive strength (Pa)",
+      "text": "Material / Library / Custom / Variable / Onshape Material Library / Aluminum / Name / Density (lb/in³) / Poisson's ratio / Young's modulus (psi) / Tensile yield strength (psi) / Ultimate tensile strength (psi) / Compressive yield strength (psi) / Ultimate compressive strength (psi)",
       "inputs": [
        {
         "placeholder": null,
@@ -2757,15 +2688,15 @@
        },
        {
         "placeholder": null,
-        "value": "68900000000"
+        "value": "9993100.13"
        },
        {
         "placeholder": null,
-        "value": "27600000"
+        "value": "4003.042"
        },
        {
         "placeholder": null,
-        "value": "68900000"
+        "value": "9993.1"
        },
        {
         "placeholder": null,
@@ -2839,15 +2770,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 460.686,
      "height_mm": 243.974,
      "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 68675,
-   "te": 68675
+   "t": 79609,
+   "te": 79609
   },
   {
    "step": 14,
@@ -2856,8 +2787,8 @@
     "name": "picked"
    },
    "ok": true,
-   "ti": 68675,
-   "shot": "/root/live-scratch/uipshots/chk21-material-assign-picked.png",
+   "ti": 79609,
+   "shot": "/root/live2-scratch/l24/ev/shots/chk21-material-assign-picked.png",
    "state": {
     "focus": {
      "kind": "field",
@@ -2881,6 +2812,10 @@
       {
        "label": "Custom",
        "selected": false
+      },
+      {
+       "label": "Variable",
+       "selected": false
       }
      ],
      "fields": [
@@ -2902,7 +2837,7 @@
        "readonly": true
       },
       {
-       "label": "Density (lb/in\u00b3)",
+       "label": "Density (lb/in³)",
        "kind": "input",
        "value": "0.098",
        "readonly": true
@@ -2914,31 +2849,31 @@
        "readonly": true
       },
       {
-       "label": "Young's modulus (Pa)",
+       "label": "Young's modulus (psi)",
        "kind": "input",
-       "value": "68900000000",
+       "value": "9993100.13",
        "readonly": true
       },
       {
-       "label": "Tensile yield strength (Pa)",
+       "label": "Tensile yield strength (psi)",
        "kind": "input",
-       "value": "27600000",
+       "value": "4003.042",
        "readonly": true
       },
       {
-       "label": "Ultimate tensile strength (Pa)",
+       "label": "Ultimate tensile strength (psi)",
        "kind": "input",
-       "value": "68900000",
+       "value": "9993.1",
        "readonly": true
       },
       {
-       "label": "Compressive yield strength (Pa)",
+       "label": "Compressive yield strength (psi)",
        "kind": "input",
        "value": "0",
        "readonly": true
       },
       {
-       "label": "Ultimate compressive strength (Pa)",
+       "label": "Ultimate compressive strength (psi)",
        "kind": "input",
        "value": "0",
        "readonly": true
@@ -2951,7 +2886,7 @@
      {
       "id": "material-dialog",
       "title": "Material",
-      "text": "Material / Library / Custom / Onshape Material Library / Aluminum / Name / Density (lb/in\u00b3) / Poisson's ratio / Young's modulus (Pa) / Tensile yield strength (Pa) / Ultimate tensile strength (Pa) / Compressive yield strength (Pa) / Ultimate compressive strength (Pa)",
+      "text": "Material / Library / Custom / Variable / Onshape Material Library / Aluminum / Name / Density (lb/in³) / Poisson's ratio / Young's modulus (psi) / Tensile yield strength (psi) / Ultimate tensile strength (psi) / Compressive yield strength (psi) / Ultimate compressive strength (psi)",
       "inputs": [
        {
         "placeholder": null,
@@ -2971,15 +2906,15 @@
        },
        {
         "placeholder": null,
-        "value": "68900000000"
+        "value": "9993100.13"
        },
        {
         "placeholder": null,
-        "value": "27600000"
+        "value": "4003.042"
        },
        {
         "placeholder": null,
-        "value": "68900000"
+        "value": "9993.1"
        },
        {
         "placeholder": null,
@@ -3053,111 +2988,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 460.686,
      "height_mm": 243.974,
      "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 70776,
-   "te": 70776,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "material-dialog ns-dialog",
-       "text": "Material | Library | Custom | Onshape Material Library | Aluminum | Name | Density (lb/in\u00b3) | Poisson's ratio | Young's modulus (Pa) | Tensile yield strength (Pa) | Ultimate tensile strength (Pa) | Compressive yield strength (Pa) | Ultimate compressive strength (Pa)",
-       "inputs": [
-        {
-         "l": "Onshape Material Library",
-         "t": "select-one",
-         "v": "object:1678",
-         "o": [
-          "Onshape Material Library"
-         ]
-        },
-        {
-         "l": "Select box focus",
-         "t": "text",
-         "v": ""
-        },
-        {
-         "l": "Name",
-         "t": "text",
-         "v": "Aluminum"
-        },
-        {
-         "l": "",
-         "t": "text",
-         "v": "0.098"
-        },
-        {
-         "l": "",
-         "t": "text",
-         "v": "0.33"
-        },
-        {
-         "l": "",
-         "t": "text",
-         "v": "68900000000"
-        },
-        {
-         "l": "",
-         "t": "text",
-         "v": "27600000"
-        },
-        {
-         "l": "",
-         "t": "text",
-         "v": "68900000"
-        },
-        {
-         "l": "",
-         "t": "text",
-         "v": "0"
-        },
-        {
-         "l": "",
-         "t": "text",
-         "v": "0"
-        }
-       ],
-       "buttons": [
-        "Select box activate",
-        "Select box focus"
-       ]
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    }
-   ]
+   "t": 81737,
+   "te": 81737
   },
   {
    "step": 15,
@@ -3168,12 +3007,16 @@
     }
    },
    "ok": true,
-   "ti": 72634,
-   "tmove": 72645,
-   "moves": 1,
-   "tdown": 72964,
+   "ti": 81737,
+   "tmove": 81754,
+   "moves": 2,
+   "tdown": 82394,
    "at": [
-    904,
+    523,
+    605
+   ],
+   "atExact": [
+    523,
     605
    ],
    "state": {
@@ -3244,15 +3087,16 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 460.686,
      "height_mm": 243.974,
      "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 74976,
-   "te": 74976
+   "t": 84353,
+   "te": 84353,
+   "shot": "chk21-material-assign-s15.png"
   },
   {
    "step": 16,
@@ -3261,7 +3105,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 74976,
+   "ti": 84611,
    "state": {
     "focus": {
      "kind": "none"
@@ -3330,15 +3174,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 460.686,
      "height_mm": 243.974,
      "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 79338,
-   "te": 79338
+   "t": 88957,
+   "te": 88957
   },
   {
    "step": 17,
@@ -3348,7 +3192,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 79338,
+   "ti": 88957,
    "state": {
     "focus": {
      "kind": "none"
@@ -3417,15 +3261,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 460.686,
      "height_mm": 243.974,
      "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 82676,
-   "te": 82676
+   "t": 92269,
+   "te": 92269
   },
   {
    "step": 18,
@@ -3436,12 +3280,16 @@
     }
    },
    "ok": true,
-   "ti": 82676,
-   "tmove": 83014,
-   "moves": 1,
-   "tdown": 83310,
+   "ti": 92269,
+   "tmove": 92612,
+   "moves": 2,
+   "tdown": 93698,
    "at": [
-    493,
+    112,
+    690
+   ],
+   "atExact": [
+    112,
     690
    ],
    "state": {
@@ -3518,15 +3366,16 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 460.686,
      "height_mm": 243.974,
      "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 85230,
-   "te": 85230
+   "t": 95607,
+   "te": 95607,
+   "shot": "chk21-material-assign-s18.png"
   },
   {
    "step": 19,
@@ -3537,11 +3386,15 @@
     }
    },
    "ok": true,
-   "ti": 85230,
-   "tmove": 85278,
-   "moves": 1,
-   "tdown": 85594,
+   "ti": 95829,
+   "tmove": 95888,
+   "moves": 2,
+   "tdown": 99463,
    "at": [
+    1899,
+    946
+   ],
+   "atExact": [
     1899,
     946
    ],
@@ -3602,14 +3455,14 @@
       {
        "label": "Volume",
        "kind": "number",
-       "text": "12000 mm\u00b3",
+       "text": "12000 mm³",
        "focused": false,
        "state": "ok"
       },
       {
        "label": "Surface area",
        "kind": "number",
-       "text": "3800 mm\u00b2",
+       "text": "3800 mm²",
        "focused": false,
        "state": "ok"
       },
@@ -3641,7 +3494,7 @@
        "state": "ok"
       },
       {
-       "label": "Mass moments of inertia (lb mm\u00b2)",
+       "label": "Mass moments of inertia (lb mm²)",
        "kind": "boolean",
        "checked": false,
        "state": "ok"
@@ -3767,14 +3620,14 @@
        {
         "label": "Volume",
         "kind": "number",
-        "text": "12000 mm\u00b3",
+        "text": "12000 mm³",
         "focused": false,
         "state": "ok"
        },
        {
         "label": "Surface area",
         "kind": "number",
-        "text": "3800 mm\u00b2",
+        "text": "3800 mm²",
         "focused": false,
         "state": "ok"
        },
@@ -3806,7 +3659,7 @@
         "state": "ok"
        },
        {
-        "label": "Mass moments of inertia (lb mm\u00b2)",
+        "label": "Mass moments of inertia (lb mm²)",
         "kind": "boolean",
         "checked": false,
         "state": "ok"
@@ -3947,15 +3800,16 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 460.686,
      "height_mm": 243.974,
      "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 87738,
-   "te": 87738
+   "t": 101522,
+   "te": 101522,
+   "shot": "chk21-material-assign-s19.png"
   },
   {
    "step": 20,
@@ -3964,7 +3818,7 @@
     "until": "dialog"
    },
    "ok": true,
-   "ti": 87738,
+   "ti": 101750,
    "state": {
     "focus": {
      "kind": "none"
@@ -4022,14 +3876,14 @@
       {
        "label": "Volume",
        "kind": "number",
-       "text": "12000 mm\u00b3",
+       "text": "12000 mm³",
        "focused": false,
        "state": "ok"
       },
       {
        "label": "Surface area",
        "kind": "number",
-       "text": "3800 mm\u00b2",
+       "text": "3800 mm²",
        "focused": false,
        "state": "ok"
       },
@@ -4061,7 +3915,7 @@
        "state": "ok"
       },
       {
-       "label": "Mass moments of inertia (lb mm\u00b2)",
+       "label": "Mass moments of inertia (lb mm²)",
        "kind": "boolean",
        "checked": false,
        "state": "ok"
@@ -4187,14 +4041,14 @@
        {
         "label": "Volume",
         "kind": "number",
-        "text": "12000 mm\u00b3",
+        "text": "12000 mm³",
         "focused": false,
         "state": "ok"
        },
        {
         "label": "Surface area",
         "kind": "number",
-        "text": "3800 mm\u00b2",
+        "text": "3800 mm²",
         "focused": false,
         "state": "ok"
        },
@@ -4226,7 +4080,7 @@
         "state": "ok"
        },
        {
-        "label": "Mass moments of inertia (lb mm\u00b2)",
+        "label": "Mass moments of inertia (lb mm²)",
         "kind": "boolean",
         "checked": false,
         "state": "ok"
@@ -4367,15 +4221,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 460.686,
      "height_mm": 243.974,
      "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 92111,
-   "te": 92111
+   "t": 106129,
+   "te": 106129
   },
   {
    "step": 21,
@@ -4385,7 +4239,7 @@
     "ms": 2500
    },
    "ok": true,
-   "ti": 92111,
+   "ti": 106129,
    "state": {
     "focus": {
      "kind": "none"
@@ -4443,14 +4297,14 @@
       {
        "label": "Volume",
        "kind": "number",
-       "text": "12000 mm\u00b3",
+       "text": "12000 mm³",
        "focused": false,
        "state": "ok"
       },
       {
        "label": "Surface area",
        "kind": "number",
-       "text": "3800 mm\u00b2",
+       "text": "3800 mm²",
        "focused": false,
        "state": "ok"
       },
@@ -4482,7 +4336,7 @@
        "state": "ok"
       },
       {
-       "label": "Mass moments of inertia (lb mm\u00b2)",
+       "label": "Mass moments of inertia (lb mm²)",
        "kind": "boolean",
        "checked": false,
        "state": "ok"
@@ -4608,14 +4462,14 @@
        {
         "label": "Volume",
         "kind": "number",
-        "text": "12000 mm\u00b3",
+        "text": "12000 mm³",
         "focused": false,
         "state": "ok"
        },
        {
         "label": "Surface area",
         "kind": "number",
-        "text": "3800 mm\u00b2",
+        "text": "3800 mm²",
         "focused": false,
         "state": "ok"
        },
@@ -4647,7 +4501,7 @@
         "state": "ok"
        },
        {
-        "label": "Mass moments of inertia (lb mm\u00b2)",
+        "label": "Mass moments of inertia (lb mm²)",
         "kind": "boolean",
         "checked": false,
         "state": "ok"
@@ -4788,15 +4642,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 460.686,
      "height_mm": 243.974,
      "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 96481,
-   "te": 96481
+   "t": 110495,
+   "te": 110495
   },
   {
    "step": 22,
@@ -4805,8 +4659,8 @@
     "name": "mass"
    },
    "ok": true,
-   "ti": 96481,
-   "shot": "/root/live-scratch/uipshots/chk21-material-assign-mass.png",
+   "ti": 110495,
+   "shot": "/root/live2-scratch/l24/ev/shots/chk21-material-assign-mass.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -4864,14 +4718,14 @@
       {
        "label": "Volume",
        "kind": "number",
-       "text": "12000 mm\u00b3",
+       "text": "12000 mm³",
        "focused": false,
        "state": "ok"
       },
       {
        "label": "Surface area",
        "kind": "number",
-       "text": "3800 mm\u00b2",
+       "text": "3800 mm²",
        "focused": false,
        "state": "ok"
       },
@@ -4903,7 +4757,7 @@
        "state": "ok"
       },
       {
-       "label": "Mass moments of inertia (lb mm\u00b2)",
+       "label": "Mass moments of inertia (lb mm²)",
        "kind": "boolean",
        "checked": false,
        "state": "ok"
@@ -5029,14 +4883,14 @@
        {
         "label": "Volume",
         "kind": "number",
-        "text": "12000 mm\u00b3",
+        "text": "12000 mm³",
         "focused": false,
         "state": "ok"
        },
        {
         "label": "Surface area",
         "kind": "number",
-        "text": "3800 mm\u00b2",
+        "text": "3800 mm²",
         "focused": false,
         "state": "ok"
        },
@@ -5068,7 +4922,7 @@
         "state": "ok"
        },
        {
-        "label": "Mass moments of inertia (lb mm\u00b2)",
+        "label": "Mass moments of inertia (lb mm²)",
         "kind": "boolean",
         "checked": false,
         "state": "ok"
@@ -5209,150 +5063,15 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 460.686,
      "height_mm": 243.974,
      "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 98519,
-   "te": 98520,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "feature-dialog ns-dialog ns-dialog-default-hidden mass-property-dialog feature-d",
-       "text": "Mass and section properties | Part | Face | Parts to measure | Part 1 | \u00d7 | Mate connector for reference frame | Show calculation variance | Mass | Override | Volume | Surface area | Center of mass | Override | Mass moments of inertia (lb mm\u00b2) | Override | Lxx | Lxy | Lxz | Lyx | Lyy | Lyz | Lzx | Lzy | Lzz",
-       "inputs": [
-        {
-         "l": "Show calculation variance",
-         "t": "checkbox",
-         "v": false
-        },
-        {
-         "l": "Override",
-         "t": "checkbox",
-         "v": false
-        },
-        {
-         "l": "",
-         "t": "text",
-         "v": "0.071 lb"
-        },
-        {
-         "l": "",
-         "t": "text",
-         "v": "12000 mm\u00b3"
-        },
-        {
-         "l": "",
-         "t": "text",
-         "v": "3800 mm\u00b2"
-        },
-        {
-         "l": "Override",
-         "t": "checkbox",
-         "v": false
-        },
-        {
-         "l": "",
-         "t": "text",
-         "v": "20 mm"
-        },
-        {
-         "l": "",
-         "t": "text",
-         "v": "15 mm"
-        },
-        {
-         "l": "",
-         "t": "text",
-         "v": "5 mm"
-        },
-        {
-         "l": "Override",
-         "t": "checkbox",
-         "v": false
-        },
-        {
-         "l": "",
-         "t": "text",
-         "v": "5.952"
-        },
-        {
-         "l": "",
-         "t": "text",
-         "v": "0"
-        },
-        {
-         "l": "",
-         "t": "text",
-         "v": "0"
-        },
-        {
-         "l": "",
-         "t": "text",
-         "v": "0"
-        },
-        {
-         "l": "",
-         "t": "text",
-         "v": "10.119"
-        },
-        {
-         "l": "",
-         "t": "text",
-         "v": "0"
-        },
-        {
-         "l": "",
-         "t": "text",
-         "v": "0"
-        },
-        {
-         "l": "",
-         "t": "text",
-         "v": "0"
-        },
-        {
-         "l": "",
-         "t": "text",
-         "v": "14.881"
-        }
-       ],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    }
-   ]
+   "t": 112557,
+   "te": 112557
   },
   {
    "step": 23,
@@ -5361,7 +5080,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 100381,
+   "ti": 112557,
    "pointer": {
     "at": [
      1899,
@@ -5370,7 +5089,7 @@
     "hover": [],
     "element": "use"
    },
-   "tdown": 100387,
+   "tdown": 112564,
    "state": {
     "focus": {
      "kind": "none"
@@ -5445,15 +5164,16 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 460.686,
      "height_mm": 243.974,
      "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 103837,
-   "te": 103837
+   "t": 115956,
+   "te": 115956,
+   "shot": "chk21-material-assign-s23.png"
   },
   {
    "step": 24,
@@ -5463,7 +5183,7 @@
     "ms": 800
    },
    "ok": true,
-   "ti": 103838,
+   "ti": 116208,
    "state": {
     "focus": {
      "kind": "none"
@@ -5538,16 +5258,26 @@
       -116.913,
       77.942
      ],
-     "width_mm": 355.772,
+     "width_mm": 460.686,
      "height_mm": 243.974,
      "mmPerPixel": 0.275365,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 106458,
-   "te": 106458
+   "t": 118834,
+   "te": 118834
   }
  ],
- "t0_epoch_ms": 1795955685448
+ "t0_epoch_ms": 1797427660256,
+ "account": {
+  "reset": [],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
 }

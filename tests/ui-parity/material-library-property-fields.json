@@ -1,6 +1,6 @@
 {
  "name": "material-library-property-fields",
- "about": "block: right-click Part 1 › Assign material…, pick 6061 from the Material list; click Poisson's ratio, Young's modulus, Tensile yield, Ultimate tensile, Compressive yield, Ultimate compressive (each typed into: read-only or not); Escape",
+ "about": "block: right-click Part 1 \u203a Assign material\u2026, pick 6061 from the Material list; click Poisson's ratio, Young's modulus (psi), Tensile yield, Ultimate tensile, Compressive yield, Ultimate compressive (each typed into: read-only or not); Escape Live (retaken 12-16; the stress labels read psi, the Workspace units' Pressure unit in this start, where the 12-10 take read Pa): the Material dialog has three tabs, Library / Custom / Variable; 6061 reads Density 0.098 lb/in\u00b3, Poisson's ratio 0.35, Young's modulus 9993100.13, tensile yield 34954.095, ultimate tensile 42060.944, compressive 0 / 0 psi; every property field is read-only: select-all and typing 1 change nothing. ",
  "area": "part-studio",
  "source": "live2 12-10 coverage gaps batch 4",
  "start": "block",
@@ -19,7 +19,7 @@
   {
    "do": "click",
    "on": {
-    "menu": "Assign material…"
+    "menu": "Assign material\u2026"
    }
   },
   {
@@ -87,7 +87,7 @@
   {
    "do": "click",
    "on": {
-    "field": "Young's modulus (Pa)"
+    "field": "Young's modulus (psi)"
    }
   },
   {
@@ -111,7 +111,7 @@
   {
    "do": "click",
    "on": {
-    "field": "Tensile yield strength (Pa)"
+    "field": "Tensile yield strength (psi)"
    }
   },
   {
@@ -135,7 +135,7 @@
   {
    "do": "click",
    "on": {
-    "field": "Ultimate tensile strength (Pa)"
+    "field": "Ultimate tensile strength (psi)"
    }
   },
   {
@@ -159,7 +159,7 @@
   {
    "do": "click",
    "on": {
-    "field": "Compressive yield strength (Pa)"
+    "field": "Compressive yield strength (psi)"
    }
   },
   {
@@ -183,7 +183,7 @@
   {
    "do": "click",
    "on": {
-    "field": "Ultimate compressive strength (Pa)"
+    "field": "Ultimate compressive strength (psi)"
    }
   },
   {
