@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-16 01:14 UTC; rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
+RESUME HERE (12-16 02:43 UTC; rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
 ymini2, or ymini when ymini2 is busy; timeout >= 5000 s) or vibex9 (default); land queue vibe2. ymini and ymini2 are
 different Macs: compare times only within one host.
 Kernel/brep/C++: bool's gate + g++-13 vibex9. RULING f1bedcbd58: model-core-only changes need NO bool gate: full Mac
@@ -7,20 +7,16 @@ parity (190 docs) with 0 differences outside the target + model-core --lib + mod
 RULING 096f115deb: kernel changes confined to the chamfer/fillet builders (features.cpp + FFI) land on full parity +
 kernel/model tests + g++-13 (no bool gate); build.cpp, boolean.cpp, shell code, brep still gate.
 LANDED 12-15: bbf7ad549c F29-CORNER-FACES (39 faces).
-QUEUED 12-16 01:10: f3d7c6f6 "core: Fillet 29's V corners regenerate in half the time" (worktree core-cf). Fillet-only
- fns in features.cpp: op_split_faces_along (each cut's face given), merge_faces_on_all (one unify, unchecked),
- make_edge_on_uv, edge_with_curve_on_uv, make_face_on_own_curves (EmptyCopied edges keep pcurves), reface_on_unchecked;
- corner.rs uses them. Checks: clippy, kernel 709, model-core lib 158, model all 829, g++-13, T1. Full Mac parity ymini2:
- 161/189 main and new, ONLY F29 differs: 39/103/65 (main 105/67 had two micro-edges at one corner, 1.6 and 13 um, that
- live lacks). F29 ymini2 alternating 7 pairs: median 432 vs main 712 ms (live 54).
-NEXT (F29, P0 gap 432 vs 54 ms; topology 103/65 vs live 107/69):
- 1. Live (live/core/fillet29-1207/f29.json) splits each side's crease (4.46 mm, between round JhC and Jha) at a
-    2-valent vertex (3.072, +-1.179, -43.889) into 2.2862 + 2.177 (KhZB+KhVB / KhlB+KhhB): +2 edges +2 vertices. Find
-    what point that is (near the middle: 0.512 of the length), then split our crease there.
- 2. Live's x=0 edges JYJ/JYV/JYR/JYd (0.31), JYN 5.29, JYZ/JYh 21.52 at z -43.1: missing in main and new (check if in box).
- 3. Speed: rounds_crease ~38 ms (off_b fixed point + rolling_ball, end bisection 60 iters), final is_valid ~19 ms,
-    split ~11, sew ~8; harness time (432) >> loop fillet (~140 ms): profile the parity doc's F29 (macOS sample,
-    /root/skasm-scratch/bin/sample_*.py; loop test copy /root/tmp/core/scripts/tmp_f29_loop.rs).
+LANDED 12-16: 620fafcacc F29 V corners in half the time (split_faces_along, unchecked merge/reface, round pcurves from
+ (u,v)); F29 39/103/65 (main's 2 micro-edges gone). QUEUED 12-16 02:43: f4cb0329 "Fillet 29 builds its V corners before the
+ cliff check" (detail.rs: v_corners_blend before cliff_ahead, whose ~2960 face_reach probes were 0.6 of F29; the doc has
+ allowEdgeOverflow OFF, the T1 now too). Full Mac parity ymini2: 0 differences; F29 ymini2 7 pairs median 149 vs 493 ms.
+NEXT (F29, P0 gap ~150 vs 54 ms; topology 103/65 vs live 107/69 = TICKETS F29-BLEND-PATCH-VERTEX P3, lead: leave it):
+ 1. Speed (doc kernel profile, NOSHAPE_KERNEL_PROFILE=1 via core-cf .kp.sh): blend.rust 23.5 ms (rust_groups'
+    fillet_rust_accepts runs the whole brep blend on all 4 edges and fails), is_valid x9 18.7 ms, split 9, round
+    pcurves 7.7, sew 6.7, face_surface_foot_near x8564 6.5; rest Rust-side (rounds_crease rolling_ball fixed point).
+ 2. REQUESTS 12-16 01:17 to live2: Part 1's full edge/vertex lists after F29 and F28 (f29-full.json): are the 2+2
+    outside the old box a real gap? (lead 12-16.)
  Then intro-simple Loft 1, then Boundary 1.
 Scripts: core-cf .psc.sh (full parity + 7 pairs vs ~/noshape-host/tmp/core-cf/ops-main built by core-pbase/.pb.sh),
  core-pbase .pbp.sh (main's full parity), core-cf .ctt1.sh (vibex9: clippy, kernel/model tests, g++-13, T1).
