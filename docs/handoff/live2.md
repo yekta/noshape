@@ -18,9 +18,6 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   made, Trim deletes whole arc); dr454 x2 (OK plain click, PUT_OVERWRITE); tx161 (paste lands at pointer, never follows);
   drw431 x2 (no dimension at all today); zprobe-perp-c (glyph tile (1192..1211,510..529), reach 5 px; click inside selects
   the glyph, (1211,535) starts the line). Queued stack up to f5e6985b. Readers: c251/gc.py, gc2.py (tile pixel diffs).
-  22:3x DONE+sent: dt157 x3 (91bff1a4), Offset 19:19 x2 (97932d9f; c255/rd.py, rd2.py). All lead-listed rows answered.
-  22:11 DONE+sent: loft offset-plane row (skasm 12-12 14:37): uip/run.mjs SKFEATPL (evPlane frame of a feature plane picked
-  after Sketch; SKPLANE 'FEAT'); re-take queued, REQUESTS answered. live-pw/uip/run.mjs (live's older copy) untouched.
   SKETCH HOVER MATRIX a-g DONE + rows sent (c261 gen3-7, ang.py (part g), anh.py (psui woken); c261/g/*.txt). Queued to land:
   part e, g (16 + none point/line_end t3), trim/offset-e. g: point/line_end drags preselect arc/arc_c only 1 of 3 takes.
   F29 full lists DONE (live/core/fillet29-1207 f29-full/f28-full, 39/111/73; REQUESTS answered; lead relays to core).
