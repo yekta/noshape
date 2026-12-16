@@ -20,13 +20,6 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   part e, g (16 + none point/line_end t3), trim/offset-e. g: point/line_end drags preselect arc/arc_c only 1 of 3 takes.
   F29 full lists DONE (live/core/fillet29-1207 f29-full/f28-full, 39/111/73; REQUESTS answered; lead relays to core).
   core 07:0x Fillet 3 row DONE (live/core/cov2-fillet3-1216; SPLINE Jda 3x3 26x10 poles).
-  (a) Trim lone arc DONE (DECISIONS 8a6a85536d; 20 hms1215-trim walk seeds dropped+queued; 10 hms1216-trim-* queued).
-  WALK-LAG AUDIT DONE (13:33 12-16; runner 12-16.1: path_steps N = N moves). 49 seeds (c261/j1-all.txt): 37 retaken jump + 0 px
-  repeat (DECISIONS 8bd7d52ec3, gen16.py/an16.py, <base>--jr1), 12 --j1 kept. 5 CHANGED, landed a983d1d6ae as --jr1 seeds: trim-a
-  (lone line middle lights), trim-b (point lights), trim-d (spline selection kept), none-g-line_end/-point (drag-over lights, as none-f).
-  Owners told by lead: skasm f3f237a19a (Trim), psui (drag-over, set_tool/trim_started). Probes hms1216-trim-jump-probe/idle unlanded.
-  MATERIAL retakes DONE: queued 3a7b0b15. Live NOW has 3 tabs (Library/Custom/Variable); stresses follow Workspace units (psi in block
-  start; old takes Pa). material-library-property-fields field clicks renamed (Pa)->(psi).
   DRIFT CHECK DONE (17:0x 12-16): 109 pre-12-12 seeds named by psui/skasm replays (c261/drift-all.txt, an18.py, --d16/--d16b);
   97 same, 3 lane-remembered settings, 8 sketch drifted (landed c46f8524), der46 seed fix (3820c2a1).
   DIALOG HOVER DONE: hm1216-dlg-<extrude|fillet|shell|boolean>-<in|pre>--t1/t2 (gen19.py, an19.py), queued 02bba52d. Seeds NEED a
