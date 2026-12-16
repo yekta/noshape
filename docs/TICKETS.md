@@ -2687,9 +2687,10 @@ and opt-mirror-pattern-ops rerun after a script error (results to follow).
   takes 2.45 s vs live's 1.58, 1.55x).
 
 ## bool, 2026-11-21 (qa's cli-shell-hang-pre after SHELL-AFTER-WELD-FILLET; live 03:3x, behaviours "bool (11-21 03:25)", live/bool/shell5-1121.json)
-- [ ] P1 **SHELL-HANG-SPEED (bool)**: Shell 3 (Parts 2 and 3, 5 mm inward) takes 12.8 s in ours (green 14d18cb74 CLI), 40 ms in live.
+- [x] P1 **SHELL-HANG-SPEED (bool)**: Shell 3 (Parts 2 and 3, 5 mm inward) takes 12.8 s in ours (green 14d18cb74 CLI), 40 ms in live.
   bool 11-29 (Mac release CLI, the ticket document on 0ce6f4b9cf): Shell 3 98 ms for both parts (36 + 41 ms in the kernel), at
   the bar (gap under 100 ms); Shell 2 Error in 316 ms ("Could not shell part with selections.", live not captured).
+  - [x] verified (qa 12-16 12:5x, ymini2 load 2, release CLIs, featall.py 5 runs alternating, compat/shellhang2-1216.txt): Shell 3 0.4.101 71 ms, offplane 3773e4641e (main + shellfix) 56 ms vs live 40 ms: gap 16 ms, under 100 ms. (vibex9 at load 27 gave 391 ms: host load.) Closed.
 - [ ] P2 **TANGENT-SECTION-MARCH (bool)**: c2-impeller-loft Boolean Flansch+Gehäuse 206-244 ms in ours (Mac release), 96 ms
   in live. 133 ms of it is one OCCT section: the offset face (-3 mm of a B-spline) x a surface of extrusion, which touch at
   z ~ 0 (normals' sine ~7e-5; OCCT 4 edges through the point). The marcher leaves tangent pairs to OCCT (lead 11-15);
