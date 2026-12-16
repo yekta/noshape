@@ -22,15 +22,9 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   (b) DONE 06:25: bool's Loft 1 row (live/core/surface-pattern-1216; REQUESTS answered; sent to lead for core).
   psui woken DONE + answered (woken/jump/iso t1=t2, queued; psui reopened its drawing change psui-au).
   core 07:0x Fillet 3 row DONE (live/core/cov2-fillet3-1216; SPLINE Jda 3x3 26x10 poles).
-  (a) Trim lone arc/circle DONE (20 seeds queued; rows c261/rows-trim-lone.txt via the lead, skasm >200k): lone circle lights
-  everywhere; a lone 3 point arc lights only from a band right of its top (1211 arc +30..+40 deg, arcA 0..+40; left half and
-  +50 never; on the arc and 0.5 mm outside alike; c261/answ.py sweep map). Cause unexplained. Lead relayed circle rows; arc part HELD.
-  NEXT (lead 08:3x, start after compaction): is the lone-arc Trim band a RULE or a live DEFECT? 2D screen map per arc (1211
-  arc, arcA; lone, key m): grid every ~3 px over the arc's bbox + 15 px margin, ONE move per cell (path_steps 1, from park),
-  1 take; then 2 takes on the edge cells. Fit whether the lit region = the arc under a fixed transform (DPR scale about the
-  canvas corner, an offset, wrong start angle / wrong direction, about the chord midpoint). Also zoom and pan variants.
-  Lit region = arc moved elsewhere -> DEFECT (we light the whole arc as for the circle). Report <=5 lines with numbers.
-  Kit: c261/gen12.py (sweep, GEO solved centres/radii), ant.py/answ.py; hlog '1,2' = lit. Lane 2 + 4 free (plain seeds).
+  (a) Trim lone arc DONE 09:2x (reported to lead): NO band. The 1215 "band" was our runner walking (path_steps 1 still walks 9 px/17 ms
+  unless "jump": true). One-move maps (c261/gen13-15, an13-15, hlogb.js big-buffer log): whole arc lights, 8 px either side, both arcs,
+  zoom/pan same, edge cells 3 takes equal; 10 seeds hms1216-trim-* queued. decision needed (lead): relabel/drop the 20 hms1215-trim-* walk seeds.
   Done: walk-vs-stop probe (75c50300, skasm told); pp467 (3041f961, a498c538, units sent to psui); template = PASCAL.
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
 - put.py refuses when main's seed differs (PUT_OVERWRITE=1). Chains: wait on count > base (base = count BEFORE the predecessor). Recorder 12-14.1 list.submenu (DECISIONS e67545864e).
