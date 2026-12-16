@@ -1121,7 +1121,7 @@ Take, first differing step, live / ours. Full list: run-2148/fails.txt.
     gap is most likely Loft 1's B-spline (core's loft fit), which live's Loft 1 face area would settle. The 2 faces
     are islands of about 0.0007 mm² between overlapping dimples, which a 0.02 mm shift makes or removes.
   - 12-16 06:1x (lead): closed. The regression step is gone; the rest is SURFACE-PATTERN-LOFT-ACCURACY (core, P3).
-- [ ] P3 **SURFACE-PATTERN-LOFT-ACCURACY (core)** (corpus cf-surface-pattern): Part 1 after Thicken 1 is 126856.4 ± 1.0 mm³,
+- [ ] P3 (core 12-16: the middle v knot alone; with live's 0.496872 Loft 1 is 20480.057 mm2 vs live 20480.052, all Thicken faces within 0.03 mm2, Surface Pattern 3 131 faces; parked under LOFT-MID-KNOT, live/core/loft-knots-1216) **SURFACE-PATTERN-LOFT-ACCURACY (core)** (corpus cf-surface-pattern): Part 1 after Thicken 1 is 126856.4 ± 1.0 mm³,
   live 126831.7 (+0.02%); area 44012.9 mm², live 44007.4. Bboxes agree within 0.02 mm. Thicken's faces are an exact
   offset, so most likely Loft 1's B-spline (our face 20482.36 mm²) is off. Downstream, Surface Pattern 3 leaves Part 1 at
   129/386/259 against live's 131/387/258: the 2 faces are islands of about 0.0007 mm² between overlapping dimples.

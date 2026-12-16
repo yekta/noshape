@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-16 15:3x UTC; rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
+RESUME HERE (12-16 17:47 UTC; rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
 ymini2, or ymini when ymini2 is busy; timeout >= 5000 s) or vibex9 (default); land queue vibe2. ymini and ymini2 are
 different Macs: compare times only within one host.
 Kernel/brep/C++: bool's gate + g++-13 vibex9. RULING f1bedcbd58: model-core-only changes need NO bool gate: full Mac
@@ -34,9 +34,31 @@ QUEUED 12-16 15:30: 1fb4186d (was 29de2e9b73) "Fillet 29's V corners keep the ed
 NAMING DRIFT (lead P0 -> bool): the 06:11 impeller translation (vibex9 ~/agents/bool-keep/imp28/) no longer resolves F29
  on main 12:00 ("Select edges or faces to fillet."), with or without c9e33dd2b0; a fresh one works. The 06:11 build was
  core-cf 737d363926 + my uncommitted Fillet 3 WIP, so it may be WIP names. bool's unit bool-bis on vibex9 tests it.
-NEXT: SURFACE-PATTERN-LOFT-ACCURACY; re-check F29 once bool's naming fix lands on main.
-SURFACE-PATTERN-LOFT-ACCURACY (P3): live2's capture in live/core/surface-pattern-1216 + relay file "07:xx": Loft 1's area
- +0.011% vs live, live's knots and poles there for comparison. Not started.
+NEXT (12-16 17:47, in order):
+1. F29 RE-CHECK (lead): bool's naming fix is on main (804375cab4). Once 1fb4186d is on main (or on core-cf rebased on
+ 804375cab4): fresh translation (core-cf .c29d.sh with /root/tmp/core/c29probe.patch, or parity NOSHAPE_PARITY_ONLY=
+ c2-impeller-loft) AND the saved 06:11 doc (vibex9 ~/agents/bool-keep/imp28/): F29 must be 39/105/67. Tell the lead in
+ one line only if it isn't.
+2. P2 ORDER (lead 12-16): c2-curve-pattern-composite after Auto Boolean 1 (a custom FS feature, std booleanBodies UNION,
+ tools = qCreatedBy(Extrude 1, Extrude 2, Curve pattern 1), targets = Extrude 1's solid) lists "Curve 1; Part 1" (ours,
+ 8/8 runs on ymini2 with 1fb4186d; bool's Mac runs flip 2 of 6), live "Part 1; Curve 1". Earlier features are stable
+ (Part 1 first). FOUND: the custom host's op_boolean UNION (crates/custom/src/custom/host/ops.rs, `all` = targets then
+ tools in query order) gets all = [Part 2 .. Part 19, Part 1]: Part 1 comes LAST (targets resolve empty there or std
+ passes them after the tools), so Part 2 is the kept body (its slot, after Curve 1) and is renamed Part 1 later.
+ Next: read std boolean.fs booleanBodies (how UNION builds the opBoolean tools/targets) and our qUnion / qCreatedBy
+ order (crates/custom host query.rs); find what flips run to run (bool's base got Part 1 first 1 of 3: a hash or
+ thread order in query evaluation); make it Onshape's: the union keeps the first-created body in its place. Then a
+ TICKETS row + a T1 (regenerate several times, assert "Part 1; Curve 1"). Probe patch /root/tmp/core/ord-probe.patch
+ (TMPOB prints in op_boolean, regen_profile::tmp_body_order TMPORD_DOC, TMPLT knot override); scripts
+ /root/tmp/core/.ord{,2,3}.sh (ymini2; saved doc ymini2 ~/noshape-host/tmp/core-cf/ord/doc).
+3. LOFT-MID-KNOT (parked until 2 is done; lead: unpark if a rule fits all 11 lofts): live2's live/core/loft-knots-1216
+ (11 lofts A-K, knots.json with every pole). SURFACE-PATTERN-LOFT-ACCURACY is this knot alone: with live's 0.496872
+ (ours 0.500333) Loft 1 20480.057 (live 20480.052), Thicken faces within 0.03 mm2, Surface Pattern 3 131 faces.
+ Fit so far (/root/tmp/core/lk/poles.py: sections' poles taken from live's own surface at each knot, in its u basis):
+ mean pole chord fits A B C E I, NOT D (0.1989/0.4905 vs 0.1821/0.4482), F (0.3843 vs 0.3693), G (0.146/0.441 vs
+ 0.133/0.390), J (0.1973/0.4698 vs 0.2178/0.4748), K (0.27-0.29 vs 0.2390); rms and centre chords fail too. J (equal
+ circles translated: every chord equal) rules out any chord rule. Next idea: arc length along the fitted cubic
+ v-curves (iterated), or a centripetal/Foley-type rule using angles between successive chords.
 Scripts: core-cf .psc.sh (full parity + 7 pairs vs ~/noshape-host/tmp/core-cf/ops-main built by core-pbase/.pb.sh),
  core-pbase .pbp.sh (main's full parity), core-cf .ctt1.sh (vibex9: clippy, kernel/model tests, g++-13, T1).
  Diff parity runs: /root/tmp/core/macchain2.sh (core-pbase .pbp.sh then core-cf .psf.sh) -> base3.out/new4.out, sort the
