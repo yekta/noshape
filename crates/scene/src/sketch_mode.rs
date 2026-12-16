@@ -810,10 +810,6 @@ pub struct SketchEditor {
     /// The circular pattern a click on its seed took (the selection is its circles while it holds).
     pub selected_pattern: Option<u32>,
     pub selected_constraints: Vec<ConstraintId>,
-    /// The pointer is over a constraint glyph (the host's hit test, set before each pointer move).
-    pub on_glyph: bool,
-    /// [`Self::on_glyph`] at the move before.
-    was_on_glyph: bool,
     /// Hovered sketch entity (from the viewport pick).
     pub hover: Option<EntityId>,
     /// Use tool: projection preview of the hovered model edges.
@@ -1889,8 +1885,6 @@ impl SketchEditor {
             selection: Vec::new(),
             selected_pattern: None,
             selected_constraints: Vec::new(),
-            on_glyph: false,
-            was_on_glyph: false,
             hover: None,
             use_preview: Vec::new(),
             hover_region: None,
@@ -3021,18 +3015,6 @@ impl SketchEditor {
         self.pointer_rests &= self.cursor == Some(p);
         self.dim_pick_rests &= self.cursor == Some(p);
         self.cursor = Some(p);
-        // Trim keeps the selection it started with until the pointer first comes over sketch geometry (live
-        // hs442-presel-trim s38: an empty hover keeps it, the line's piece drops it; a glyph over the line keeps it,
-        // live sk550-trim-hover-selected); already on it, moving along it keeps it too (live sk547-trim-hover-selected
-        // s37: Trim keyed over the selected line).
-        let was_on_glyph = std::mem::replace(&mut self.was_on_glyph, self.on_glyph);
-        if self.tool == Tool::Trim && !self.selection.is_empty() && !self.on_glyph {
-            let metric = self.screen_metric();
-            let over = |q: DVec2| data.sketch.pick_on_screen(q, self.world_per_px * 9.0, metric.as_ref()).is_some();
-            if over(p) && (was_on_glyph || !last.is_some_and(over)) {
-                self.selection.clear();
-            }
-        }
         if self.tool == Tool::Extend && self.extend_end.is_some() {
             self.extend_crossed |= self.extend_preview(&data.sketch, p).is_some_and(|(_, on)| on.is_some());
         }
@@ -22691,37 +22673,6 @@ mod tests {
             ed.trim_started(&d.sketch);
             assert_eq!(ed.selection == vec![picked], kept, "{picked:?}");
         }
-    }
-
-    /// Live hs442-presel-trim: Trim keeps the selected line while the pointer moves over empty space, and drops it once
-    /// the pointer comes over a curve.
-    #[test]
-    fn trim_drops_the_selection_at_the_first_hover_over_a_curve() {
-        let (mut ed, mut d) = editor(Tool::Select);
-        d.sketch.add_line(v(0.02, -0.06), v(0.04, -0.06));
-        click(&mut ed, &mut d, v(0.025, -0.06));
-        ed.set_tool(Tool::Trim);
-        ed.apply_preselection(&mut d);
-        ed.pointer_move(&mut d, v(0.03, -0.02), false, false);
-        let over_empty = ed.selection.len();
-        // (Live sk550-trim-hover-selected: on a glyph over the line it stays.)
-        ed.on_glyph = true;
-        ed.pointer_move(&mut d, v(0.03, -0.06), false, false);
-        let over_glyph = ed.selection.len();
-        ed.on_glyph = false;
-        ed.pointer_move(&mut d, v(0.03 + PX, -0.06), false, false);
-        assert_eq!((over_empty, over_glyph, ed.selection.len()), (1, 1, 0), "(selected over empty space, a glyph, the line)");
-        // (Live sk547-trim-hover-selected s37: Trim keyed with the pointer on the selected line; along it, it stays.)
-        ed.set_tool(Tool::Select);
-        click(&mut ed, &mut d, v(0.025, -0.06));
-        assert_eq!(ed.selection.len(), 1);
-        ed.set_tool(Tool::Trim);
-        ed.apply_preselection(&mut d);
-        ed.pointer_move(&mut d, v(0.035, -0.06), false, false);
-        assert_eq!(ed.selection.len(), 1, "moved along the line it was on");
-        ed.pointer_move(&mut d, v(0.035, -0.02), false, false);
-        ed.pointer_move(&mut d, v(0.035, -0.06), false, false);
-        assert_eq!(ed.selection.len(), 0, "off it and back on");
     }
 
     /// Live hs442-sel-glyph-hover / hs442-sel-dim-hover: a selected glyph leaves its line unlit until the pointer is on

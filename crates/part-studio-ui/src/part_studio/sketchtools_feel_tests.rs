@@ -964,3 +964,32 @@ fn trim_lights_a_lone_line_a_free_point_and_a_spline_not_a_dropped_fit_point(cx:
     assert_eq!(trim_with(cx, fit.into_iter().collect()), vec![], "a selected fit point drops");
     assert_eq!([lit(cx, (560., 460.)), lit(cx, (620., 500.))], [None, end], "the dropped fit point dark, the end lit");
 }
+
+/// Under Trim the selection Trim kept drops once the pointer lights a piece, also on a single move along the selected
+/// line (live sk550-trim-wide-hover-selected s38, hs442-presel-trim s38); a selected lone line lights whole, shows no
+/// hover and stays selected (live sk547-trim-hover-selected s37).
+#[gpui::test]
+fn trim_drops_the_selection_when_a_piece_lights(cx: &mut TestAppContext) {
+    let (window, view) = three_lines(cx, "st-trim-drop-sel", [(300., 500.), (450., 450.), (650., 650.)]);
+    keys(cx, window, &["escape", "escape"]);
+    let lines = cx.update(|cx| {
+        let data = view.read(cx).sketch_data(cx).unwrap();
+        data.sketch.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Line).map(|e| e.id).collect::<Vec<_>>()
+    });
+    assert_eq!(lines.len(), 3, "{lines:?}");
+    let tool = |cx: &mut TestAppContext, t: Tool| cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(t, w, cx))).unwrap();
+    let selected_after = |cx: &mut TestAppContext, picked: noshape_sketch::EntityId, from: (f64, f64), moves: &[(f64, f64)]| {
+        tool(cx, Tool::Select);
+        pointer(cx, window, &view, from);
+        cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().selection = vec![picked]));
+        tool(cx, Tool::Trim);
+        moves.iter().map(|at| {
+            pointer(cx, window, &view, *at);
+            cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().selection.len())
+        }).collect::<Vec<_>>()
+    };
+    assert_eq!(selected_after(cx, lines[0], (320., 300.), &[(480., 300.)]), [0], "one move along the selected line onto its piece");
+    assert_eq!(selected_after(cx, lines[0], (320., 300.), &[(200., 150.), (330., 300.)]), [1, 0], "an empty spot keeps it, the piece drops it");
+    assert_eq!(selected_after(cx, lines[2], (650., 260.), &[(650., 340.), (200., 150.), (650., 330.)]), [1, 1, 1], "the lone selected line keeps it");
+    assert_eq!(selected_after(cx, lines[2], (650., 260.), &[(330., 300.)]), [0], "another line's piece drops it");
+}
