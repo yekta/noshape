@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-16 18:31 UTC; rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
+RESUME HERE (12-16 19:30 UTC; rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
 ymini2, or ymini when ymini2 is busy; timeout >= 5000 s) or vibex9 (default); land queue vibe2. ymini and ymini2 are
 different Macs: compare times only within one host.
 Kernel/brep/C++: bool's gate + g++-13 vibex9. RULING f1bedcbd58: model-core-only changes need NO bool gate: full Mac
@@ -51,6 +51,16 @@ LOFT-MID-KNOT stays PARKED (lead 12-16 18:2x): on live/core/loft-knots-1216 the 
 NOW (lead 12-16 18:2x): P1 KNIFEHANDLE-FILLET1-ERROR (c2-surf-workshop-knifehandle Fillet 1: CONIC rho 0.5, 1 mm,
  tangent propagation, one edge of "Handle" 2/1/1 after Boolean 1; ours ERROR "Failed to fillet selections.", live OK
  6/10/7). Probe: core-cf .knf.sh on vibex9 (~/tmp/core/knf: saved doc, NOSHAPE_DUMP_OPS dump, opsbin).
+ 12-16 19:30 FOUND: the conic's r is 4.5 mm (nonCircularRadius); the closed edge is 140.75 mm, 75 stations. Balls are
+ right (centre 6.46 mm off, faces ~90 deg) but at stations 5-7 the centre stalls (steps 0.2, 0.07, 0.05 mm while the edge
+ moves 0.7 mm) and turns back: "the rolling balls jump along the edge" (early check, blend_section ~4040). Then the
+ 64-section loft fallback builds a valid tool but the Boolean's result is invalid -> "Failed to fillet selections.".
+ Probe patch /root/tmp/core/knf-probe2.patch (TMPJ=1: guess + per-station centre/feet). BISECT running: unit
+ core-bisect-knf (git bisect run in worktree core-bis, good a4bc92514e 12-02 22:17, bad 4bc3b6997f 12-06 11:56;
+ /root/tmp/core/bis-test.sh -> core-bis/.bis.sh on vibex9; per-step lines in /root/tmp/core/bis.log, BISECT-END at the
+ end). CHECK the good end really reaches Fillet 1 (older suites stopped at Mutual trim 1): a "GOOD" whose first
+ difference is an earlier feature means the bisect found when Fillet 1 became reachable, not a regression. After:
+ git -C core-bis bisect reset; remove core-bis by exact name.
 Cleanup when F29 work ends: core-hd2 (lead: remove after this handoff lands), core-f15 (uncommitted CORNER3 debug, never land) (untracked .pb.sh .pbp.sh .dmp.sh), ymini ~/noshape-host/tmp/core-cf,
  ymini2 ~/noshape-host/{tmp,agents}/core-{cf,pbase}, vibex9 ~/agents/core-cf; core-cf untracked .*.sh.
 PARKED: core-se ba397f6128 WIP split-edge sense (ruling aebefa2d6a; TICKETS SURFACE-SENSE-PARASOLID P3).
