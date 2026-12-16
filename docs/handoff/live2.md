@@ -4,7 +4,7 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (20:4x UTC 12-16) lists/gens in /root/live2-scratch/l24; check agent_status: >200k -> notes via the lead
+## NOW (21:5x UTC 12-16) lists/gens in /root/live2-scratch/l24; check agent_status: >200k -> notes via the lead
 - (aaa) HOVER MATRIX (user P0) DONE, 16 hm1215 seeds landed (kit tools/ui-parity/hover_matrix = c242; tab.sh, cmp.py).
 - sel.js ARTEFACT fixed (only h$/mt; behaviours 12-15 17:15 + re-take notes). Re-takes 2/2 SENT: spline: Construction lit
   while the end handle KFkC is the whole selection (2nd click toggles it off); (jj) handle + hexagon line stays lit, Offset
@@ -32,8 +32,8 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   JHt/JHZ = top-left / bottom-right edges by geometry. psui + lead told. hm1216-vtx (e000f363ef): Fillet JHF/JHV/JHd, -0.5px x JHV; Extrude JHO/JHC/JHK.
   DONE 21:2x skasm probes queued 9371e7c5 (c265/gen.py, an.py, js/scon.js; lead relays, skasm >200k): the rectangle decides mid-i (MIDPOINT,
   JFB only) vs mid-iv (JFB,IB = line + Origin -> VERTICAL to Origin); ea167-trim: Show constraints on, live MAKES the line (12-04 take stale).
-  NOW: (2) hm1216-vtx4 real Isometric (c264/gen4.py, Fillet 8 corners + offsets + edge mids (0,15,10),
-  (40,15,0) to confirm JHt/JHZ; Extrude 3), unit l24-vtx4-l4 after k1216-l4; land, tell psui + lead.
+  DONE 21:5x hm1216-vtx4 real Isometric queued c657a923 (c264/gen4.py): (40,30,0) JHZ as Trimetric (Dimetric JHJ outlier); mids: JHt top-left
+  edge, JHZ bottom-right edge. psui + lead told. QUEUE EMPTY (asked lead for next).
   DONE 17:40 LOFT-MID-KNOT: live/core/loft-knots-1216 (11 lofts incl. I/J/K + poles, knots.json, loftknots.fs, read.fs); core + lead told. Kit
   l24/c262 (gen.py cases -> body.fs; bin/lkapi.mjs REST via lane page). Scratch doc ed7bc3ac (keep until core is done, then delete).
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
