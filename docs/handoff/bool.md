@@ -2,50 +2,36 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-15 19:3x UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-16 17:5x UTC.
 
-## RESUME HERE (12-16 15:2x UTC): P0 F29 lost pick (holds the 17:00 v0.4.102 cut), offplane gate
-- P0 (lead): c2-impeller-loft saved before main 09:07 loses "Fillet Stevenrohr zum Halter" (F29)'s pick on main
-  ("Select edges or faces to fillet."): my fillet2 stack 8c60591890..90eb36e2da renames F28 "Fillet Stevenrohr
-  einnschub" (volume 7.1061936e-5 -> 7.1061964e-5 m3). Check (vibex9, worktree bool-bisect, scripts .bis.sh/.bisrun.sh
-  there; local log /root/bool-scratch/bis2.out): file translated at 7af5ec5737 (vibex9 ~/agents/bool-keep/bis/
-  tr-7af5ec5737, copy on vibe2 too; core's 06:11 file ~/agents/bool-keep/imp28) regenerated up to F29: 39 faces = ok,
-  35 = pick lost. 7af5ec5737 / 8c60591890 / 4f6ba87256 = 39; 90eb36e2da = 35. Culprit 2a7ab795ca (Gauss test points
-  naming a round's faces) or 3f28e0aba6 (rim cut first: the impeller's "Chamfer Stevenrohr Halterung"); 2a7a's result
-  due ~15:35 (unit bool-bis).
-- LEAD'S RULE AT 16:00 if no real fix + T1 landed: queue the revert of ONLY the culprit (bool-revert1 = 2a7ab795ca
-  reverted, bool-revert2 = 3f28e0aba6 reverted, both on main, uncommitted to origin). Before queueing: on that revert
-  F29 39 faces and F28's volume as 7af5ec5737 (bool-bisect: checkout the revert sha, rb.sh to vibex9 bash
-  /root/bool-scratch/ver.sh <tag> [kernel] = bis check + model-core + model tests; kernel tests too if 3f28). If the
-  single revert fails any of it: queue bool-revert e87cd7c432 (all 5 reverted). No gate needed (lead). Then remove the
-  unused bool-revert* worktrees by exact name (local disk 84%).
-- Real fix later: keep the speed and the old names, T1 opening a document saved before the change. And close the
-  hole: the parity count ("impeller 29/48 as before") translates fresh with the same build, so name drift between
-  builds never shows: the gate should regenerate docs saved by main's build with the branch's build.
-- GATE: bool-gate-offplane on bool-offplane 3773e4641e (5267 Shell 4 fix; qa ymini 1.008x/1.006x vs v0.4.101): replays and
-  suites done, its shells part waits on vibe2's slot behind skasm rp55 (~15:38). Its limit watchdog is SIGSTOPped
-  (systemctl kill --signal=SIGSTOP --kill-whom=main); background loop resumes it (SIGCONT) when gate-offplane-run.sh is
-  gone, then "== GATE DONE" (a "6 h of running: stopping" line after it is the resumed watchdog, harmless). On PASS /
-  knurls-only CHECK: land at once (land.sh unit from bool-offplane, NOSHAPE_LAND_QUEUE_HOST=vibe2), tell lead + qa the
-  sha. Edge1 gate (bool-edge1 c8f191fb69) unit STOPPED: re-create after the P0 (gate-v4.sh bool-edge1 <sha> edge1).
-- Fillet2 stack LANDED 09:07 (8c60591890..90eb36e2da); worktree bool-fillet2 removed.
-- bool-offplane (rebased on main 12-16 06:0x, parallel levels under it) = 0709613871 (plane edges up to 10x tolerance
-  off) + faef4d1c3c (no OCCT redo where unify refuses two faces on one surface) + 5469fc7006 (inward Shell short only of
-  pieces each inside a slab fuses them back) + 3773e4641e (inward Shell ignores uncovered slab points OUT of the part:
-  qa's bop-pairs-gpf-5267 Shell 4 went 925 -> 1235 ms on main (x1.26, holds v0.4.102) by a 17-slab two-at-a-time redo
-  then discarded; T1 an_inward_shell_ignores_a_slab_left_uncovered_outside_the_part + shell_slab_redos() counter, 1663's
-  T1 asserts its redo). qa A/Bs 3773e4641e on ymini vs v0.4.101 (5267 + fillet2) now; goal Shell 4 ~910 ms, same result.
-- Then: SLAB-REDO-NEAR-EMPTY P2 (why the redo of 5267's 17 slabs came back 3.8e-8 vs 1.33e-5 m3), edge-section stage
-  1b, rim_chamfer_cut's tool built directly (Stevenrohr chamfer). SURFACE-PATTERN-TOPOLOGY-640B CLOSED (070c215faa),
-  rest is core's P3 SURFACE-PATTERN-LOFT-ACCURACY; REQUESTS row for live2 (Loft 1 face areas).
-- TOOLS (vibe2 ~/tmp is pruned after 12 h: keep in ~/agents/bool-keep): f2keep.py (<cli> <doc> [ENV=v]: features > 50
-  ms + slab debug lines), docs cli-{suppress-segv,suppress-stall,fillet-segv,fillet2-segv,delete-crash}.noshape and
-  bop-pairs-gpf-5267.noshape there; new-cli = release CLI of 3773e4641e; ~/qa-rel/<ver>/noshape-cli. vibe2 has ONE
-  build slot, load 40-70: no timings there (qa A/Bs on ymini).
-- CLEANUP after lands: worktrees bool-hat2, bool-fillet, bool-bisect (vibex9 ~/agents/bool-bisect target), bool-edge1, bool-shellfix, bool-offplane
-  (dotfiles .shf*.sh .shp.sh .sht.sh .stg.sh .f2-.f5.sh .pr1.sh); origin branches bool-slabpairs, bool-slabskip;
-  vibe2 ~/agents/bool-keep/new-cli (760 MB), ~/agents/bool-shellfix/target, ~/tmp/bool/sd, ~/tmp/bool/sp*; local
-  /root/bool-scratch/rel100; ymini2 bool-ab fil-*. Notes: /root/bool-scratch/fillet-notes.txt.
+## RESUME HERE (12-16 17:5x UTC): shell-only gate (holds the 05:00 v0.4.102 cut), then the parity hole
+- F29 P0 FIXED: 804375cab4 LANDED 17:45 (rim chamfer's tool keeps its slab common again; T1
+  saved_references::a_saved_impeller_keeps_its_fillet_picks_after_the_rim_chamfer opens fixture
+  c2-impeller-loft-7af5ec5737.noshape). Culprit was 3f28e0aba6 (bisect: 7af5/8c60/4f6b/2a7a = F29 39 faces, 90eb = 35).
+  Mac full parity main vs fix: 2681 per-feature checks equal; Chamfer Stevenrohr Halterung +~7 ms. Revert worktrees
+  removed. c2-curve-pattern-composite part-order flip is main's own (core P2).
+- GATE RUNNING: bool-gate-shellonly on worktree bool-shellonly ccafdb378e (= faef4d1c3c + 5469fc7006 + 3773e4641e on main
+  05c3160503, WITHOUT 0709613871), started 15:47, vibe2 -> /root/bool-scratch/gate-shellonly.out. On PASS / knurls-only
+  CHECK: tell the lead AT ONCE (05:00 re-cut from it) and land (rebase, diff --stat, touch -c, land.sh unit,
+  NOSHAPE_LAND_QUEUE_HOST=vibe2); tell lead + qa the main sha.
+- Offplane gate on 3773e4641e (bool-offplane) FAILED 15:45: 0709613871 (plane edge up to 10x tolerance off) makes
+  bool-corpus case 234646df (gate key; Fuse) taken (main declined "an edge off a plane past its tolerance") with 4
+  faces vs OCCT's 3. Shells fine. Lead: fix 0709613871 and gate it alone later, together with edge1 (bool-edge1
+  c8f191fb69, gate-v4.sh bool-edge1 <sha> edge1).
+- NEXT (lead): close the parity hole: the parity count translates fresh with one build, so names drifting between
+  builds never show (3f28 passed "impeller 29/48 as before"). Gate part: docs saved by main's build (NOSHAPE_PARITY_SAVE)
+  regenerated with the branch's build, each feature's status / missing picks / counts compared with main's own.
+- Then: SHELL-HANG-SHELL5-SPEED P0 (qa: cli-shell-hang-pre Shell 5 1332 ms vs live ~321), SLAB-REDO-NEAR-EMPTY P2
+  (probe /root/bool-scratch/nearempty-probe.diff), edge-section stage 1b, rim_chamfer_cut's tool built directly.
+- Worktrees: bool-bisect = branch bool-f29fix (landed; vibex9 warm target; scripts .bis.sh .bisrun.sh .t1.sh .ver2.sh;
+  bis docs vibex9 ~/agents/bool-keep/bis + imp28). bool-mt now detached at main 05c3160503 + the fix file uncommitted
+  (old probe commit kept as branch bool-mt-probe-0c0f); Mac binaries ymini2 ~/noshape-host/tmp/bool-ab/par-{base,fix}
+  + .parmac.sh (full parity with NOSHAPE_PARITY_VALIDITY), /root/bool-scratch/chk-mac.sh.
+- TOOLS (vibe2 ~/tmp is pruned after 12 h: keep in ~/agents/bool-keep): f2keep.py, cli-*.noshape docs there.
+- CLEANUP after lands: worktrees bool-hat2, bool-fillet, bool-bisect (+ vibex9 target), bool-edge1, bool-shellfix,
+  bool-offplane, bool-shellonly; origin branches bool-slabpairs, bool-slabskip; vibe2 ~/agents/bool-keep/new-cli,
+  ~/agents/bool-shellfix/target, ~/tmp/bool/sd, ~/tmp/bool/sp*; local /root/bool-scratch/rel100; ymini2 bool-ab
+  fil-* par-* chk-*.
 
 ## Earlier (12-13 14:0x UTC): 1663 stack LANDED
 - LANDED: f19e627a (599 + Windows heal) as 6a861201 10:45; volume switch 3a1d4b39 (df314786c2). Worktrees bool-winprobe/
