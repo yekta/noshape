@@ -422,3 +422,6 @@ bool's gate guards Boolean, Shell and brep results. A kernel change confined to 
 - 12-15 18:5x (lead): SPEED-FILLET2-SEGV-SLAB-PAIRS: main keeps e4518bae96 (sweep seed 1663's slab-drop redo is a correctness fix; no revert on main). Running each two-at-a-time level's pairs in parallel (same fuses, same result) brings cli-fillet2-segv to about x1.16 of v0.4.100, under 511a4fd09f's 20 %, so it doesn't hold a cut; the rest stays P1 (bool).
 
 - 12-16 (lead): F29's crease vertex in live (3.072, ±1.179, -43.889), a 2-valent split of the round's contact edge at ~0.51 of its length with no input edge near, is a Parasolid blend-patch artefact: not copied (no checkable rule from one sample). The remaining 2-edge/2-vertex gap is P3 until another live capture shows the same rule.
+
+## 12-16: Trim hover on a lone arc (lead)
+Under Trim a lone arc lights whole, like a lone circle: anywhere along it, 8 px either side, at any zoom (live2 2D map hms1216-trim-*: the lit region is the arc itself, IoU 0.84-0.88). The 1215 "+30..+40 only" / "never lights" results came from the live runner walking 9 px steps where a single move was meant; live lights only when the pointer rests 1-2 steps on the band, a pick lag we don't copy. Those 20 hms1215-trim-* seeds are dropped, not relabelled.
