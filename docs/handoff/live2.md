@@ -4,7 +4,7 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (08:22 UTC 12-16) lists/gens in /root/live2-scratch/l24; check agent_status: >200k -> notes via the lead
+## NOW (20:4x UTC 12-16) lists/gens in /root/live2-scratch/l24; check agent_status: >200k -> notes via the lead
 - (aaa) HOVER MATRIX (user P0) DONE, 16 hm1215 seeds landed (kit tools/ui-parity/hover_matrix = c242; tab.sh, cmp.py).
 - sel.js ARTEFACT fixed (only h$/mt; behaviours 12-15 17:15 + re-take notes). Re-takes 2/2 SENT: spline: Construction lit
   while the end handle KFkC is the whole selection (2nd click toggles it off); (jj) handle + hexagon line stays lit, Offset
@@ -27,18 +27,13 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   DONE 18:29 DIALOG HOVER PART 2: hm1216-dlg2-* (32 seeds, t1=t2) queued 8a95c01678, reported. Notes c261/put11.json.
   DONE 20:15: dc0b4f3b3d hm1216-vtx2 Dimetric corners (c264/gen2.py) psui + lead told; f03ac431a5 cm1216 body targets (14 takes);
   Boundary surface live 1369/1384/1370 ms (median 1370; bin/regen1216.mjs, live/core/boundary-regen-1216) to lead (qa >200k; lead: P1).
-  NOW: cm1216 sk-* x8 retakes (sketch empty = px [1500,300]: (25,-25) is the Top plane JCC, probe cm1216-skempty-probe), units l24-cmsk2-l2/l4;
-  then c263/mktexts.py sk-line sk-point sk-constraint sk-empty, put.py (only sk keys), land, report <=5 lines. Edge fix E2 (10,0,10), CLRP [1500,300].
-  DONE 19:45 VERTEX SUB-PX for psui: e000f363ef hm1216-vtx-fillet/extrude x2 (c264 gen.py, js/evxy.js = last pointermove/mousemove coords);
-  Fillet (40,0,10) JHF, (0,0,10) JHV, (40,30,10) JHd; -0.5px x JHV; Extrude JHO/JHC/JHK; pointermove fractional, mousemove truncated. psui + lead told.
-  NOW 1: CONTEXT-MENU MATRIX (lead 18:35): Part Studio right-click face/edge/vertex/part, empty, feature row, part row, sketch
-  line/point/constraint, empty sketch space; each none / selected / mixed 2 kinds; items, order, separators, greyed, submenus,
-  menu position vs pointer; 2 takes; land seeds, report <=5 lines.
-  Kit l24/c263: menuread.js (js read: menus[].items text/disabled/submenu[]/cls, rect, rel to __uipPtr). Probe cm1216-probe OK
-  (face menu 29 items, separators li.context-menu-separator, Select submenu 8). gen.py -> cm1216-<11 targets>--t1 (lane 2) / t2 (lane 4),
-  units l24-cm-l2/l4 from 18:44; an.py <names> prints menus. 19:35 glyph found by diff at px [1173,547] (gen.py G fixed, bak gen.py.bak1); gen.py sk-* now
-  untick Show constraints at the end. Retakes of all 8 sk-* (list-cmsk-2/4, units l24-cmsk-l2 / l24-cmsk-l4) from ~19:40; other 14 takes good.
-  Then put Live notes, land, report <=5 lines (lead 19:50: land when sk retakes done). DONE 18:55: hms1215-trim dropped 6af8955c6e. Show constraints = ACCOUNT setting kept OFF ("(14)").
+  DONE 20:38: cm1216-sk x8 landed c8cd705c (mktexts.py; sketch empty = px [1500,300], (25,-25) is Top plane JCC); psui owns context menus now.
+  DONE 20:38: hm1216-vtx3 Trimetric 8 corners queued 3128ae87 (c264/gen3.py): the START VIEW IS TRIMETRIC, so hm1216-vtx ("iso") was Trimetric, relabelled;
+  JHt/JHZ = top-left / bottom-right edges by geometry. psui + lead told. hm1216-vtx (e000f363ef): Fillet JHF/JHV/JHd, -0.5px x JHV; Extrude JHO/JHC/JHK.
+  NOW (lead 20:30): (1) skasm probes c265/gen.py (an.py, js/scon.js): sketch-line-on-line-mid-{i,iv}--k1216-t1/t2, mid-iv--k1216rect, mid-i--k1216norect,
+  ea167-trim--k1216 (s1-36, Show constraints state, hlog + shots at s29-31; unticks at end); lists list-k1216-2/4, units l24-k1216-l2/l4.
+  Then Live texts, put, land, tell skasm + lead. (2) hm1216-vtx4 real Isometric (c264/gen4.py, Fillet 8 corners + offsets + edge mids (0,15,10),
+  (40,15,0) to confirm JHt/JHZ; Extrude 3), unit l24-vtx4-l4 after k1216-l4; land, tell psui + lead.
   DONE 17:40 LOFT-MID-KNOT: live/core/loft-knots-1216 (11 lofts incl. I/J/K + poles, knots.json, loftknots.fs, read.fs); core + lead told. Kit
   l24/c262 (gen.py cases -> body.fs; bin/lkapi.mjs REST via lane page). Scratch doc ed7bc3ac (keep until core is done, then delete).
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
