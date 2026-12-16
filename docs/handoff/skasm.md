@@ -24,6 +24,14 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
       rp54p0/1/2.sh; logs local ~/tmp/skasm/rp54pN.log): p0 running, then p1, p2 (each its own slot ticket).
     - NEXT: read rp54 parts (behaviour diffs mine, look diffs psui), then land.sh from skasm-mac (diff --stat first;
       psui's queued 7b1e9657 touches sketch_mode.rs: expect a rebase), report, handoff.
+    - FIX BEFORE LANDING (lead 13:xx, relay live2-c153-0750.md "walk-lag audit results"): under Trim a lone line's
+      middle DOES light (trim-a), a free point DOES light (trim-b), a spline selection survives Trim + a jump to park,
+      its fit point dark (trim-d). So a40dafd4aa's "lone line middle / point never light" (psui trim_pick_at: the
+      lone point `constraints_on` check and `lone_lit` dropping meets_nothing lines) and `trim_started`'s selection drop
+      are wrong: fix, take the corrected trim seeds into the replay, then land.
+    - rp54p0 (24 seeds): 14 match; none-c x2 Measure "Point" (as dim/line-c); line-g-dimtext/line_end x4 line end x
+      (live -39.9, ours 20.1/12.1), line-g-point x2 COINCIDENT vs live HORIZONTAL s66, line-h-iso x2 selection 1 vs 0:
+      check vs main (pre-existing?) before landing. rp54p1 running (local ~/tmp/skasm/rp54p1.log), then rp54p2.
     - QUEUE after the land (lead 12:5x): under Trim live lights a spline's fit points and the spline; ours neither.
     - Open: a-stop-quarter x4 (psui pixel-centre point square vs live at 8 px); Measure "Point" readout above.
   - 12-16 05:2x STATE. 8e4fff57 (fallback: the 3 px pre-click midpoint wake dropped) queued 03:11, not on main at
