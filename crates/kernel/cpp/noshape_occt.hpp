@@ -1031,6 +1031,8 @@ void  set_blend_split_raw(bool on);
 void  set_fillet_overflow_deferred(bool on);
 bool  fillet_deferred_overflows();
 bool  blend_raw_returned();
+// How many times this thread's Shells redid their slab fuse two at a time.
+uint32_t shell_slab_redos();
 double working_scale();
 // Raises a signal inside a bridge call (tests of the crash guard): 0 SIGSEGV, 1 SIGFPE,
 // 2 std::terminate, 3 a loop under a 0.3 s budget (Linux).

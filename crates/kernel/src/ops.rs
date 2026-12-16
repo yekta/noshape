@@ -620,6 +620,11 @@ pub fn blend_raw_returned() -> bool {
     ffi::blend_raw_returned()
 }
 
+/// How many times this thread's Shells redid their slab fuse two at a time (a fuse found short of a slab).
+pub fn shell_slab_redos() -> u32 {
+    ffi::shell_slab_redos()
+}
+
 /// The working scale [`set_working_scale`] set.
 pub fn working_scale() -> f64 {
     ffi::working_scale()

@@ -736,6 +736,7 @@ pub(crate) mod ffi {
         fn set_fillet_overflow_deferred(on: bool);
         fn fillet_deferred_overflows() -> Result<bool>;
         fn blend_raw_returned() -> bool;
+        fn shell_slab_redos() -> u32;
         fn crash_inside_kernel(kind: u8) -> Result<()>;
         fn op_thicken(s: &OcShape, t1: f64, t2: f64) -> Result<OpOut>;
         fn op_thicken_plain(s: &OcShape, t1: f64, t2: f64) -> Result<OpOut>;

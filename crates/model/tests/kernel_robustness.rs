@@ -4355,10 +4355,31 @@ fn a_shell_among_tiny_steps_keeps_every_slab_on_every_os() {
     use noshape_model::regen::features::detail::shell_part;
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data");
     let part = read_brep(&dir.join("shell-sweep-1663-input.brep")).unwrap();
+    let redos = noshape_kernel::shell_slab_redos();
     let r = shell_part(&part, &[], 0.0008466666666666667, ShellSide::Inside).map_err(|e| e.message).unwrap();
     let v = noshape_kernel::volume_properties(&r.shape).unwrap().mass * 1e9;
     eprintln!("1663: {} faces, {v} mm3", r.shape.faces().len());
     assert!(r.shape.is_valid() && (v - 4844.222).abs() < 1e-3, "{} faces, {v} mm3", r.shape.faces().len());
+    assert!(noshape_kernel::shell_slab_redos() > redos, "1663's slabs not redone two at a time");
+}
+
+/// qa's bop-pairs-gpf-5267, its Shell 4 (1 mm inward, one face removed): the one fuse of its 17 slabs leaves a point
+/// of a slab uncovered outside the part, where the part's common with the union can't see it, so the fuse isn't redone
+/// two at a time (that redo, 1.3 s on its own, came back near empty and was dropped).
+#[test]
+fn an_inward_shell_ignores_a_slab_left_uncovered_outside_the_part() {
+    let _ = noshape_kernel::set_working_scale(1000.0);
+    use noshape_kernel::{Shape, ShellSide};
+    use noshape_model::regen::features::detail::shell_part;
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data");
+    let part = Shape::from_bin_bytes(&std::fs::read(dir.join("bop-pairs-gpf-5267-shell4-input.bin")).unwrap()).unwrap();
+    let c = glam::DVec3::new(3.8845769, 4.2797783, 15.884577);
+    let face = part.faces().into_iter().find(|f| f.centroid().is_ok_and(|p| (p * 1e3 - c).length() < 1e-3)).unwrap();
+    let redos = noshape_kernel::shell_slab_redos();
+    let r = shell_part(&part, &[face], 0.001, ShellSide::Inside).map_err(|e| e.message).unwrap();
+    let v = noshape_kernel::volume_properties(&r.shape).unwrap().mass * 1e9;
+    assert!(r.shape.is_valid() && (v - 13198.558).abs() < 1e-3, "{v} mm3");
+    assert_eq!(noshape_kernel::shell_slab_redos(), redos, "5267's slabs redone two at a time");
 }
 
 /// A 40 mm cube shelled with walls near and past half its size (live 1765): inward with the top removed, 20 mm and

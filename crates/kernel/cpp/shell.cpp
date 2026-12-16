@@ -11584,6 +11584,8 @@ void refit_loose_pcurves(const TopoDS_Shape& r, const TopoDS_Shape& solid)
   }
 }
 
+thread_local uint32_t t_slab_redos = 0;
+
 bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t,
               double sign, Built& out)
 {
@@ -12671,6 +12673,7 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       // (Or without a piece of one: on Linux's fuse of sweep seed 1663's 34 slabs, a sliver of a slab by the input's
       // tiny steps, its cavity 0.04 mm from the part where the macOS build's fuse, its slabs differing in the last
       // bits, kept it. Just past a face of the union, out of it, must be out of every slab.)
+      std::optional<BRepClass3d_SolidClassifier> in_part;
       const auto uncovers_a_slab = [&](const TopoDS_Shape& u) {
         slab_props();
         BRepClass3d_SolidClassifier in_union(u);
@@ -12687,8 +12690,19 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
           if (!in_slab)
             continue;
           in_union.Perform(q, 1e-7);
-          if (in_union.State() == TopAbs_OUT)
-            return true;
+          if (in_union.State() != TopAbs_OUT)
+            continue;
+          // Inward, the result is the part's common with the union: a slab left uncovered outside the part can't
+          // change it (bop-pairs-gpf-5267's Shell 4: a slab past the part flagged, its redo of 17 came back broken).
+          if (sign < 0)
+          {
+            if (!in_part)
+              in_part.emplace(solid);
+            in_part->Perform(q, 1e-7);
+            if (in_part->State() == TopAbs_OUT)
+              continue;
+          }
+          return true;
         }
         return false;
       };
@@ -12754,6 +12768,7 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       }
       else if (one_broken || short_of_some)
       {
+        ++t_slab_redos;
         TopoDS_Shape tr_out;
         HHist        tr_hist;
         const bool   tree = fuse_tree_scaled(all, bop_parallel(), tr_out, tr_hist);
@@ -13408,6 +13423,8 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
 }
 
 } // namespace
+
+uint32_t shell_slab_redos() { return t_slab_redos; }
 
 // On the blends' CPU budget (a failing shell spent 2 min in slab booleans on
 // qa's delete-crash document, live fails or builds in milliseconds); booleans
