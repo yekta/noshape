@@ -25,20 +25,16 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   DIALOG HOVER DONE: hm1216-dlg-<extrude|fillet|shell|boolean>-<in|pre>--t1/t2 (gen19.py, an19.py), queued 02bba52d. Seeds NEED a
   "name" field (else out/undefined.json).
   DONE 18:29 DIALOG HOVER PART 2: hm1216-dlg2-* (32 seeds, t1=t2) queued 8a95c01678, reported. Notes c261/put11.json.
-  NOW 0 (lead ~19:05, FIRST after compaction, ahead of the rest of the cm matrix): VERTEX SUB-PX capture for psui. Block
-  start (as hm1216-dlg), Fillet field open, iso. Hover the EXACT projected vertex (sub-px pointer coords from the projection) of
-  (40,0,10), (0,0,10), (40,30,10); then (40,0,10) at +-0.5 px in x and in y. Log preselection id (hlog) + shot each; 2 takes,
-  runner 12-16.1 (jump + 0 px repeat). Repeat the 3 exact corners in Extrude's field. Land rows; tell psui + lead. Check first
-  whether run.mjs face-projection rounds to integer px (need {"face":p,"dpx":[dx,dy]} or float px; patch run.mjs with a backup).
+  DONE 19:45 VERTEX SUB-PX for psui: e000f363ef hm1216-vtx-fillet/extrude x2 (c264 gen.py, js/evxy.js = last pointermove/mousemove coords);
+  Fillet (40,0,10) JHF, (0,0,10) JHV, (40,30,10) JHd; -0.5px x JHV; Extrude JHO/JHC/JHK; pointermove fractional, mousemove truncated. psui + lead told.
   NOW 1: CONTEXT-MENU MATRIX (lead 18:35): Part Studio right-click face/edge/vertex/part, empty, feature row, part row, sketch
   line/point/constraint, empty sketch space; each none / selected / mixed 2 kinds; items, order, separators, greyed, submenus,
   menu position vs pointer; 2 takes; land seeds, report <=5 lines.
   Kit l24/c263: menuread.js (js read: menus[].items text/disabled/submenu[]/cls, rect, rel to __uipPtr). Probe cm1216-probe OK
   (face menu 29 items, separators li.context-menu-separator, Select submenu 8). gen.py -> cm1216-<11 targets>--t1 (lane 2) / t2 (lane 4),
-  units l24-cm-l2/l4 from 18:44; an.py <names> prints menus. sk-constraint px [1361,543] MISSED (hits Top plane): unit l24-cmglyph3-l2
-  (after l24-cm-l2) shoots cm1216-glyph3 on/off Show constraints -> pixel-diff for the glyph px, fix G in gen.py, retake sk-constraint x2.
-  Then put Live notes, land, report <=5 lines. DONE 18:55: hms1215-trim walk seeds dropped 6af8955c6e (jr1 kept). !! Show constraints is an ACCOUNT setting kept OFF (line "(14)"):
-  the cm sk-* seeds tick it and never untick: after the lanes, run a take that sets it False; add the untick to gen.py before retakes.
+  units l24-cm-l2/l4 from 18:44; an.py <names> prints menus. 19:35 glyph found by diff at px [1173,547] (gen.py G fixed, bak gen.py.bak1); gen.py sk-* now
+  untick Show constraints at the end. Retakes of all 8 sk-* (list-cmsk-2/4, units l24-cmsk-l2 / l24-cmsk-l4) from ~19:40; other 14 takes good.
+  Then put Live notes, land, report <=5 lines (lead 19:50: land when sk retakes done). DONE 18:55: hms1215-trim dropped 6af8955c6e. Show constraints = ACCOUNT setting kept OFF ("(14)").
   DONE 17:40 LOFT-MID-KNOT: live/core/loft-knots-1216 (11 lofts incl. I/J/K + poles, knots.json, loftknots.fs, read.fs); core + lead told. Kit
   l24/c262 (gen.py cases -> body.fs; bin/lkapi.mjs REST via lane page). Scratch doc ed7bc3ac (keep until core is done, then delete).
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
