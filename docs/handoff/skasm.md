@@ -9,16 +9,25 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
 - 2026-12-16 00:0x RESUME HERE (older blocks: archive, "Moved from the handoff 2026-12-15 10:04").
-  - 12-16 06:18 STATE (newest). UNCOMMITTED in skasm-mac (on 7a96d1ac89): (1) inference.rs `in_h`: a level's band keeps
-    its top edge, drops its bottom edge (ties only): s26 x3 and rp45 a-d x18 are a whole 7.5 px BELOW a half-pixel
-    midpoint level (live free), Origin ev1212 s9 / ev1214 s29 7.5 px ABOVE (live HORIZONTAL); test
-    a_levels_band_takes_its_top_edge_not_its_bottom_edge. The s26 wake is NOT the cause (live walks too). (2) set_tool:
-    Dimension and Trim clear model_selection (live2 hms1215-dim-c/-trim-c); `trim_started(sk)` (psui set_tool calls it
-    for Trim) drops selected curve ends/centres, keeps curves + lone points (hms1215-trim-a/b); test
-    dimension_and_trim_drop_model_picks_and_trim_drops_curve_owned_points. (3) psui trim_pick_at: a lone curve's end
-    lights itself. t93 (Mac: clippy sketch/scene/psui, sketch lib, scene sketch_mode, psui lib) running; the b57 build
-    in the chained task may include these. Then commit, replay rp40 s26 + rp45 + rp46 on b57, land with 7a96d1ac89.
-    Decision asked of lead: Trim hover on a lone arc/circle (hms1215 lit vs 1211 cell 3 nothing); left as is.
+  - 12-16 08:xx STATE (newest). skasm-mac REBASED on main (fallback landed as 3f2c38428d), stack NOT queued:
+    1dbdd1fb98 circle rim TANGENT to a model edge's line; f3f237a19a band edge rule (`in_h`) + Dimension/Trim
+    selection drops (`trim_started`, psui set_tool calls it) + a lone curve's end lights under Trim; 171615409f a lone
+    circle lights whole under Trim (psui trim_pick_at `lone_lit`, lead 08:xx; UNTESTED: run t9x = clippy
+    sketch/scene/psui + psui lib + scene sketch_mode). t93/t94 (before the circle commit): clippy clean, sketch lib,
+    scene 462 + new test ok, psui 1258/1 (the merge-scope failure is on main too).
+    - rp47 (b57 = tangent + band): 35/39: s26 x3 and rp45 a-d x18 FIXED; left: a-stop-quarter x4 (150/300 ms, t1/t2):
+      the quarter stop is (5, 8) px from line 2's start; psui's in_point_square measures from the pixel centre
+      (floor+0.5, y down) against the point's pixel point, so 7 px <= DRAW_POINT_SQUARE_PX 7.2: ours snaps + wakes the
+      start, then HORIZONTAL with it at s29 (live 1 constraint). Open: the pixel-centre convention vs points; no change yet.
+    - rp46 (b57): none/line a-b match; none-c/line-c s36 still no TANGENT (live HORIZONTAL+TANGENT, r 9.8544) => the
+      tangent commit doesn't act in the app (unit test only hovers). rp48 (vibe2 ~/tmp/skasm/rp48, NOSHAPE_SNAP_TRACE=1,
+      none-c t1) traces it: read `grep -an "UI-SCRIPT step 3[56]\|snap-trace"` in rp48/hms1215-none-c--t1.json.stderr.
+      Suspects: an inference already set (model_line_tangent returns), model_lines' refs not resolvable by
+      external_entity at the click, or the click re-infers. d/e/f seeds were missing on vibe2 (old src); rebased now.
+    - NEXT: fix the tangent, build b58 (NOSHAPE_RB_HOST=vibe2 rb.sh, ~/tmp/skasm/b5N.sh), replay ALL hms1215 seeds
+      (none/line/dim/trim/offset a-h; rp.sh NAME seeds in vibe2 ~/agents/skasm-keep), then land the stack.
+    - HOLD (lead): lone 3 point arc under Trim lights only from a band right of its top (relay 08:xx, rows
+      /root/live2-scratch/l24/c261/rows-trim-lone.txt); unexplained, maybe a live defect: wait for the lead's ruling.
   - 12-16 05:2x STATE. 8e4fff57 (fallback: the 3 px pre-click midpoint wake dropped) queued 03:11, not on main at
     04:4x (lead reports lands). b56 (= fallback) rp40: 35/42 (b55 34): 2p5-off fixed; -hover-line-middle-then-end-
     above-it, -midpoint-wake-added-point-undo-steps, -second-line-reuses-point s26 still add a point: line 2's
