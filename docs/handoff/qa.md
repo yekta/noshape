@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-16 14:5x)
+# QA handoff (agent qa; current state only, updated 2026-12-16 17:5x)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,44 +7,47 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-16 14:5x UTC)
+## RESUME HERE (12-16 17:5x UTC)
 FIRST: re-arm the waiter: `bash /root/qa-scratch/bin/wait4.sh` (background, timeout 7200000; one at a time; after editing its unit list
 TaskStop the old one; add a unit with sed `<last>; do` -> `<last> <new>; do`). Output: line 1 SPD30REL-DONE, 2 Mac alerts+fails, 3 cut-auto
-' compat ' lines, 4 'qa cut' alerts, line N = unit N-4 of its `for u in` list (228 units, last qa-abmactest; decode:
+' compat ' lines, 4 'qa cut' alerts, line N = unit N-4 of its `for u in` list (232 units, last qa-f29chk; decode:
 L=$(grep -o 'for u in [^;]*' bin/wait4.sh | head -1 | sed 's/for u in //'); echo $L | tr ' ' '\n' | sed -n 'Np'), then loop.log,
-uipdepq, NETSTORE count (a new compat run), GREEN. Notes: /root/qa-scratch/scores-1212.txt (tail = state). Last green 44897c86f (14:47).
-- v0.4.102 RE-CUT (next job). Held 06:2x on 3a6b921a26 (bop-pairs-gpf-5267 x1.26). The lead branches from main once bool's offplane
-  (3773e4641e, "an inward Shell ignores a slab left uncovered outside the part") passes its gate and lands, and bool's clean test shows
-  F29's pick still resolves; the lead sends "<sha> <CI run id>". Then: (1) `echo "<sha> <run>" > compat/recut2-sha` (qa-eqresume waits on
-  it); (2) A/B on ymini2 vs v0.4.101: bop-pairs-gpf-5267 + cli-fillet2-segv (bin/abmac.sh <full sha> 0.4.101 ticket <doc>, or a copy of
-  bin/aboff.sh); offplane already gave bop x1.008, fillet2 x1.006 (compat/aboff-1216.txt); (3) `compat-check.sh 0.4.89 <sha8>` on vibex9
-  (results only; its timings advisory); (4) cut-verdict pinned (CUT_G/CUT_P/CUT_CI/CUT_REL_RUN/CUT_ALERTS). Its CONFIRM A/Bs for ticket/
-  corpus/authored docs now run on ymini2 held alone through bin/abmac.sh (lead 14:2x; patch in cut-verdict.sh, bak .bak-1216b; tested OK:
-  compat/abmactest.txt); private docs still vibe2. A pinned verdict rebuilds vibex9's Linux CLI when ~/qa-speed/bin/noshape-compat-cli.sha
-  != sha (for vibe2): write .sha after compat or expect ~40 min. The Fillet 4 message 'Could not fillet smooth edges.' is intended (lead).
-- TIMING RULE (lead 14:0x): no timing on vibex9 (load ~50 from the watcher + builds; 391 ms Shell 3 was that). Time on ymini2 (12 cores,
-  load ~2), inside its build slot (source ~/noshape-host/env.sh), host held alone. ymini is the user's (Xcode load ~27): builds only.
-  ymini2 dirs: ~/noshape-host/agents/qa-cut/{cli,walk} (abmac.sh), qa-shellhang/{cli,walk}. CLIs on ymini2: v0.4.101 77d78b234b, 3773e4641e.
-- emptyq2 rescore STOPPED 14:0x at part 14/30 (lead: vibex9 load). qa-eqresume restarts it (UIP_RESUME=1, uip-emptyq2.sh <dir> 13) after
-  the re-cut's compat is COMPAT-DONE and vibex9 5-min load < 12. On "EMPTYQ-DONE ... m of 4449 match": report to the lead.
-- Closed today: SPEED-SHELL-STACK-SUPPRESS, SPEED-FILLET4-TIME-TO-FAIL, PVZ-RUST-BOOL (4166b7f126), SHELL-HANG-SPEED (6e1e0d4fa1; Shell 3
-  56 ms vs live 40 on ymini2). Filed P0 SHELL-HANG-SHELL5-SPEED (bool, 9e7f9d7078: Shell 5 1.33 s vs live <= 321 ms); bool queued it.
-- Open P0/P1 SPEED-FILLET2-SEGV-SLAB-PAIRS (bool): close when a green carries offplane and an A/B on ymini2 (fillet2 + bop-pairs vs v0.4.101)
-  holds; bool will send the landed sha.
-- CI: a run's real commit is `bin/tested-sha.sh <run>` (scheduled runs check out refs/tags/last-green), never headSha (12-16: I misread
-  run 49735214800 as failing on 4841635df; it tested 3e62ad14). compat-loop3 already uses tested-sha.
-- 06:56 apt-daily-upgrade restarted ~30 transient units (qa ones were waiters; nothing lost). Check unit start times after such events.
-- featall.py fixed 12-16: expands ~ in tag=cli paths (vbool0416 ran empty because of it), cleans with rmtree. sig.py fresh_copy chmods
-  copies + sidecars 600 (bak store/sig.py.bak-1216; the a-w qa-keep docs gave "readonly database", false MACDIFF 102).
-- ymini qa-keep/docs is chmod -R a-w (restore needs `chmod -R u+w`; bin/maccli0101.sh steps, 190 docs with sidecars). maccompat.sh refuses
-  < 190 docs. Mac bisect: bin/bismac.sh; worktree qa-bisect2 (lock qa-scratch/qa-bisect2.lock) builds on ymini; CLIs ymini
-  ~/noshape-host/agents/qa-bisect2/cli/<fullsha> (v0.4.100, v0.4.101, 3a6b921a26, 1643526f22, 3773e4641e, ...); walk/ab5.py, sigab.py.
-- Worktrees: qa (docs), qa-bisect (cut-verdict's vibex9 CLI), qa-bisect2 (ymini builds, abmac.sh), qa-mac (mac compat), qa-suite (emptyq2),
-  qa-uip (depq, redo-bo463) are all in use; qa-speed removed 14:5x (lead: disk 84%).
-- PENDING message: psui uipv-psuiaa 8/11 (e994832052: folder rollback F1 row state + second-folder count open, Add appearance focus).
-- Open: session-sketch-2 s97 waits on live2 (REQUESTS 12-15 13:44). Verify queue (lead 12-13): qa-v-boolapp, qa-v-matvar,
-  qa-v-psuifix2, qa-v-csink; live2 score queue (~52 ev1212 + qa-v-l2c01..14). bin/uip-verify-e.sh unpacks into ~/agents/qa-keep/uipv(2).
-- Accepted (da69d11dd5): cli-suppress-segv Shell 2 Ok->Error. v0.4.101 (77d78b234b) is the last release.
+uipdepq, NETSTORE count (a new compat run), GREEN. Notes: /root/qa-scratch/scores-1212.txt (tail = state). Last green 95328b3ef.
+- 17:00 v0.4.102 cut SKIPPED (lead: bool's offplane gate failed, F29 P0 open). Target the 05:00 cut. The lead asked for a full compat +
+  pinned verdict on main NOW so 05:00 re-checks only a delta (what the F29 fix and the shell-only re-gate change + the 5267 and
+  fillet2-segv A/Bs vs v0.4.101 on ymini2 via bin/abmac.sh). Send the lead each NO-GO item as found, and the verdict.
+- PRE-CUT COMPAT of 69c6ca8c8 (unit qa-y2compat, bin/compat-ymini2.sh 0.4.89 <full sha>, log compat/y2-69c6ca8c.log): 190 shared docs
+  done on ymini2 (released 0.4.89 macOS CLI from the release assets vs 69c6ca8c's macOS release CLI; macOS == Linux, MACDIFF 0): 29 DIFF,
+  all as fe24d1e9's except c2-impeller-loft F29 "Fillet Stevenrohr zum Halter" Ok -> Error 'Select edges or faces to fillet.' (bool's P0,
+  reported). 17:16 it took qa-compat.lock: builds the Linux CLI (vibex9, writes noshape-compat-cli.sha), private docs on vibe2 via slot,
+  netstore, COMPAT-DONE in compat/69c6ca8c.txt, then cut-verdict (CUT_G=69c6ca8c CUT_P=0.4.89 CUT_CI=watcher, alerts in
+  compat/69c6ca8c-verdict-alerts, output compat/y2-verdict-69c6ca8c.out). When done: send the lead the verdict + any private-doc diffs
+  (12 dock/AppleWatchDock Warning->Ok rows are known from fe24d1e9).
+- Speed: 6 docs >= 20 % slower than 0.4.89 A/B'd vs v0.4.101 on ymini2 (compat/y2ab-69c6ca8c.txt): none past the hold rule (worst
+  cli-fillet2-segv 1.70 -> 1.86 s x1.09). Per feature (compat/y2feat-69c6ca8c.txt, featall 0.4.89/0.4.101/69c6ca8c): reported to the lead.
+- F29 FIX 804375cab4 (lead 17:2x): unit qa-f29chk (bin/f29chk.sh) builds its macOS CLI on ymini (after the bisect's build, qa-bisect2.lock)
+  and regenerates c2-impeller-loft (corpus copy) by 0.4.89 vs 804375ca on ymini2 -> compat/f29chk-804375ca.txt "F29 OK" / "STILL DIFFERS".
+  Report to the lead (part of the pre-cut delta).
+- BOUNDARY-SURFACE bisect (unit qa-bsbis, bin/bsbis.sh, compat/bsbis-1216.txt): c2-surf-workshop-singularities "Boundary surface" 233 ms
+  (0.4.89) -> 1072 ms (0.4.101 / 69c6ca8c), same result (a9bf ruling: P0 non-blocking, owner core). Not 0a47f3e0a1 (12-13; its parent is
+  1044 ms). 12-10 ce0b3a6871 237 ms, 12-11 17:17 924a5fa1d5 408 ms (an intermediate step: there may be two); slow = >= 600 ms. On
+  BSBIS-DONE: file a P0 TICKETS row for core with the commit, our ms and live's time; then tell core (212k at last check: PENDING if >200k)
+  and the lead. Live's time: REQUESTS row 12-16 (live/qa/singularities-bsurf-1216); live2 was 239k (PENDING in scores-1212.txt).
+  Target (lead): our result without the extra ~840 ms, whatever live takes. My 06:34 "vibex9 noise" call on it was wrong.
+- 16:50 auto-verdict timer paused for today; qa-cut-1650-rearm recreates qa-cut-1650 (cut-auto.sh, 16:50 daily) at 17:05. Verify
+  `systemctl list-timers 'qa-cut*'` shows qa-cut-1650 again.
+- emptyq2 rescore: qa-eqresume now waits only for vibex9 5-min load < 12 (was ~49), then UIP_RESUME=1 uip-emptyq2.sh <dir> 13 (part 14).
+  On "EMPTYQ-DONE ... m of 4449 match": report to the lead.
+- 12:28 alert c2-surf-workshop-pipe Boundary surface Top/Bottom Ok -> Info CLOSED as parity (live INFO, live/core/pipe-bsurf-1210).
+- abmac.sh 12-16: ab5.py's scratch now under ymini2 ~/noshape-host/agents/qa-cut/home (it had written ~/tmp/qa, outside noshape-host).
+- Open P0 SPEED-FILLET2-SEGV-SLAB-PAIRS (bool): close when a green carries offplane and an A/B on ymini2 (fillet2 + bop vs v0.4.101) holds.
+- TIMING RULE (lead): no timing on vibex9; time on ymini2 inside its slot (env.sh), held alone; ymini builds only. ymini2 dirs
+  ~/noshape-host/agents/qa-cut/{cli,rel/0.4.89,walk,home}. CI: a run's real commit is bin/tested-sha.sh <run>, never headSha.
+- ymini qa-keep/docs chmod -R a-w (190 docs + sidecars); maccompat.sh refuses < 190. Worktrees in use: qa, qa-bisect, qa-bisect2, qa-mac,
+  qa-suite, qa-uip.
+- PENDING messages: psui uipv-psuiaa 8/11 (e994832052); live2 (singularities Boundary surface capture).
+- Open: session-sketch-2 s97 waits on live2. Verify queue: qa-v-boolapp, qa-v-matvar, qa-v-psuifix2, qa-v-csink; live2 score queue.
+- Accepted: cli-suppress-segv Shell 2 Ok->Error (da69d11dd5); Fillet 4 'Could not fillet smooth edges.' (lead). v0.4.101 is the last release.
 
 ## Open rows to verify when their owner names a fix (rerun the takes, mark [x] with the commit)
 - psui: PRESELECT-FILLS-FRAME-GROUPS (regression, ft63-preselect), ADDED-ARRAY-ITEM-SUMMARY-AND-FIELDS, ADDED-ARRAY-ITEM-FOCUS,
