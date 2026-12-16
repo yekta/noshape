@@ -31,7 +31,8 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   (face menu 29 items, separators li.context-menu-separator, Select submenu 8). gen.py -> cm1216-<11 targets>--t1 (lane 2) / t2 (lane 4),
   units l24-cm-l2/l4 from 18:44; an.py <names> prints menus. sk-constraint px [1361,543] MISSED (hits Top plane): unit l24-cmglyph3-l2
   (after l24-cm-l2) shoots cm1216-glyph3 on/off Show constraints -> pixel-diff for the glyph px, fix G in gen.py, retake sk-constraint x2.
-  Then put Live notes, land, report <=5 lines. DONE 18:55: hms1215-trim walk seeds dropped 6af8955c6e (jr1 kept).
+  Then put Live notes, land, report <=5 lines. DONE 18:55: hms1215-trim walk seeds dropped 6af8955c6e (jr1 kept). !! Show constraints is an ACCOUNT setting kept OFF (line "(14)"):
+  the cm sk-* seeds tick it and never untick: after the lanes, run a take that sets it False; add the untick to gen.py before retakes.
   DONE 17:40 LOFT-MID-KNOT: live/core/loft-knots-1216 (11 lofts incl. I/J/K + poles, knots.json, loftknots.fs, read.fs); core + lead told. Kit
   l24/c262 (gen.py cases -> body.fs; bin/lkapi.mjs REST via lane page). Scratch doc ed7bc3ac (keep until core is done, then delete).
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
@@ -199,7 +200,6 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
    (14) DONE 14:0x: Show constraints verified OFF on the main account (wq-showcons-fix: tiles 361 px -> 0). The 13:23
        blind checkbox click (sk1211-showcons-off) had turned it ON; use wq1211/js/showcons-off.js (reads, clicks only if
        ticked). HANDOFF-live "Remembered settings": Show constraints, Construction, Keep tools, dialog memory.
-   (16) DONE: UE470 s121 settled from the 28 live records (Up to next, depth 12 mm greyed, tap 7 mm); relayed to qa/core.
    (15) DONE 13:54: the 20 workflow "?" Live cells filled (db2dd5e454), 9 fresh takes in live/wf/wq-1211/, none differ
        from ours. Left with "? (…)" Live cells: workflow-drawing 2.2 (NEXT), sheet-metal-joints 7-10 (parked), export-roundtrip STL.
    Land queue: 5 earlier live2 commits + 08a8bb6d + 95592dfc65 checking since 05:07 (lead reports).
@@ -209,7 +209,6 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
    DONE 03:4x fields part 4: field clicks rewritten to live's labels (l24/fl1211: dlg2.js dumps = fm1211-*; list3/list4). Label
    diffs for psui: live/psui/field-labels-1211/. run.mjs: new ns-dialog field fallback (leaf label -> the one input beside it;
    backup ~/tmp/live/run.mjs.bak-1211). A stopped unit (live2-fr1211 at 03:25) may have left one copied studio in the lane-4 doc.
-   DONE 03:1x interaction-feel: 16 live rows, live/psui/hover-gaps-1211 (l24/hx1211, cell.tpl + an.py).
    DONE 02:53 skasm EDGE-WHICH (live/skasm/edge-start-reach-1211; lane 2 run.mjs walks moves in 10 px steps: set
    globalThis.__L2PTR=null before each move for a true jump). DONE 02:24 spur re-time (retime-spur-1211), 02:23 scratch cleanup.
    QUEUED (lead reports): de3952eb19 fields part 3 (57/69 promoted; 8 no field click ok, 4 bc82 dropdown picks failed).
@@ -240,7 +239,6 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
      New sketch… + Escape leaves the sketch open.
    - Next gaps: freq-2 rows (cm375-edge-face-sel edge rows, mch-line graphics rows, plane rows, Variable input/Create variable
      fields), PS Merge scope fields. Skipped: toolbar Hide "Search tools" (account setting).
-   - DONE 17:57: bool fillet2-segv Shell 2/3 (live/bool/fillet2-segv-1210/RESULTS.md; bool + lead told; bool's STEP files are in
      km under a METRE unit; scratch doc deleted). Kit ~/tmp/live/f2s/ (body.js, msg2.js reads the error text in the UI).
    - Unit live2-lk4-2: fscap.mjs retries on lane 2; /featurescript still 429.
 ## How to read live geometry while /featurescript answers 429
