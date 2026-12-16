@@ -2185,7 +2185,8 @@ impl SketchEditor {
                 self.make_slots(data, &ids)
             }
             Tool::Offset => {
-                let ids: Vec<EntityId> = self.selection.iter().copied().filter(|e| !is_point(&data.sketch, *e)).collect();
+                // (Nor a spline's handle: live2 hms1215-offset-d s138, the spline and its handle selected, the spline offset.)
+                let ids: Vec<EntityId> = self.selection.iter().copied().filter(|e| !is_point(&data.sketch, *e) && data.sketch.entity(*e).is_some_and(|x| x.handle_of.is_none())).collect();
                 // Curves that aren't one chain: the selection stays, no offset starts, and live says so (live
                 // ev1212-sketch-two-lines-select-then-key-o s27: two separate lines, then o).
                 if !one_chain(&data.sketch, &ids) {
@@ -22636,6 +22637,18 @@ mod tests {
             (Tool::Trim, 1, 0, Tool::Trim, 0),
             (Tool::Mirror, 1, 0, Tool::Mirror, 1),
         ], "(tool, selected when it starts, selected after a click on the line, the tool after it, lines)");
+    }
+
+    /// Live2 hms1215-offset-d s138: Offset started on a spline and its handle offsets the spline alone.
+    #[test]
+    fn offset_on_a_spline_and_its_handle_offsets_the_spline() {
+        let (mut ed, mut d) = editor(Tool::Select);
+        let s = d.sketch.add_fit_spline_with_handles(&[v(0.0, 0.0), v(0.02, 0.01), v(0.04, 0.0)]).unwrap();
+        let arm = d.sketch.entities().find(|e| e.handle_of == Some(s)).map(|e| e.id).expect("a handle arm");
+        ed.selection = vec![s, arm];
+        ed.set_tool(Tool::Offset);
+        ed.apply_preselection(&mut d);
+        assert_eq!(ed.selection, vec![s]);
     }
 
     /// Live2 hms1215-offset-a s136, -b s78: Offset started on a selected arc's or circle's centre drops it, and the
