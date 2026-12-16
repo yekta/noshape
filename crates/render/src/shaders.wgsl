@@ -1358,6 +1358,8 @@ fn vs_point(@builtin(vertex_index) index: u32, p: PointIn) -> PointOut {
     if ((st & (HOVER | SELECTED)) != 0u && (p.style & 128u) != 0u && ((p.style & 256u) != 0u || p.size <= 4.0)) { size = max(size, 11.0); }
     // A lit spline handle tip (style 64): a 14 px disc hovered, 15 px selected (live 2221), whatever its size at rest.
     if ((st & (HOVER | SELECTED)) != 0u && (p.style & 64u) != 0u) { size = select(14.0, 15.0, (st & SELECTED) != 0u); }
+    // A lit standalone sketch point (style 4096): an 11 px disc (live hms1215 none-point).
+    if ((st & (HOVER | SELECTED)) != 0u && (p.style & 4096u) != 0u) { size = 11.0; }
     // The pick pass: a point's disc 1 px smaller, at most 5 px, lit or not (a vertex or a sketch point lights from
     // 7 px off it, 9 diagonally, and stays lit to 7–8: live).
     if (g.viewport.w > 0.0) { size = clamp(size - 1.0, 2.0, 5.0); }
@@ -1439,12 +1441,12 @@ fn fs_point(i: PointOut) -> @location(0) vec4<f32> {
     // Bit 32 makes the ring thicker (live p1audit skip-02: pattern instance
     // points, white inside 0.45 of the radius).
     if ((i.style & 8u) != 0u) {
-        let inner = select(0.55, 0.45, (i.style & 32u) != 0u);
+        let inner = select(select(0.55, 0.45, (i.style & 32u) != 0u), 0.42, (i.style & 4096u) != 0u);
         if ((i.style & 128u) != 0u && (state_of(i.pick) & (HOVER | SELECTED)) != 0u) {
             // A sketch's hollow point lit: the state colour's 11 px disc, the point's ring and white middle at rest
             // showing through it at 30 %, blended in sRGB (live hover-matrix-1121 ps/sketch-point-*, sk/point-*:
             // centre #ffd8ac hovered, #ffc458 selected).
-            let rest = (i.rpx * 2.0 / g.viewport.z - 1.0) / 1.5 * g.viewport.z * 0.5;
+            let rest = select((i.rpx * 2.0 / g.viewport.z - 1.0) / 1.5 * g.viewport.z * 0.5, 4.0 * g.viewport.z, (i.style & 4096u) != 0u);
             let under = mix(i.base, vec3<f32>(1.0), clamp(inner * rest - d + 0.5, 0.0, 1.0));
             rgb = srgb_to_linear(mix(linear_to_srgb(rgb), linear_to_srgb(under), 0.3 * clamp(rest - d + 0.5, 0.0, 1.0)));
         } else {

@@ -1213,7 +1213,7 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
                 let vertex = if p.state == SketchEntityState::Under { 6.7 } else { 6.0 };
                 // (A spline's handle tip: Onshape's 9 px hollow handle in the point's colour, on top; lit, its disc.)
                 let size = if p.standalone {
-                    7.0
+                    8.0
                 } else if !editing && !through {
                     // (And a circle's or an arc's centre: live hover-matrix-1121 ps/sketch-region-none, sketch-arc-none.)
                     if p.center || (!p.handle && !p.tip && curve_end(&p.position)) { 4.0 } else { 0.0 }
@@ -1227,6 +1227,7 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
                 // Standalone points and spline handles are hollow (live sketch/100, Point tool).
                 let style = if p.tip { PointSprite::HANDLE_TIP | LineSegment::ON_TOP } else if p.standalone || p.handle { PointSprite::HOLLOW } else { 0 };
                 let style = style | PointSprite::SKETCH_POINT | if p.center { PointSprite::CENTER } else { 0 };
+                let style = style | if p.standalone { PointSprite::STANDALONE } else { 0 };
                 let style = style | if through { LineSegment::ON_TOP } else { 0 };
                 points.points.push(PointSprite { position: p.position, color, pick_id: id, size, style, _pad: 0 });
             }

@@ -723,8 +723,9 @@ cells! {
     // blue #0000d0, the circle's centre a blue dot over the region's #e0e0e8 fill; hovered once selected stays selected;
     // hovered with the circle selected keeps the hover look, the circle's band #ffa90a with the blue through (#c88030).
     // (The selected disc's rim over the region's fill blends to near #ffc685, live's too: compared by share, not any pixel.)
+    // (Its ring 8 px across, white only inside ~1.7 px: live hms1215 none-point.)
     sk_point_none: SK_POINT, State::Rest => edit |c| {
-        assert!(shows(&c, 0x0000d0, 3.5) && !shows(&c, 0xffc685, 6.0), "{:?}", near_centre(&c, 3.5).collect::<Vec<_>>());
+        assert!(shows(&c, 0x0000d0, 3.5) && !shows(&c, 0xffc685, 6.0) && ring_of(&c, 0xffffff, 1.3, 1.5) < 0.5, "{:?}", near_centre(&c, 3.5).collect::<Vec<_>>());
     }
     sk_point_hovered_other_selected: SK_POINT, State::HoveredOtherSelected => edit |c| {
         assert!(shows(&c, 0xffd8ac, 1.5) && shows(&c, 0xffc685, 5.5) && !shows(&c, 0xffa90a, 6.0));
