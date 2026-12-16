@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-16 19:30 UTC; rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
+RESUME HERE (12-16 19:40 UTC; rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
 ymini2, or ymini when ymini2 is busy; timeout >= 5000 s) or vibex9 (default); land queue vibe2. ymini and ymini2 are
 different Macs: compare times only within one host.
 Kernel/brep/C++: bool's gate + g++-13 vibex9. RULING f1bedcbd58: model-core-only changes need NO bool gate: full Mac
@@ -34,10 +34,10 @@ QUEUED 12-16 15:30: 1fb4186d (was 29de2e9b73) "Fillet 29's V corners keep the ed
 NAMING DRIFT (lead P0 -> bool): the 06:11 impeller translation (vibex9 ~/agents/bool-keep/imp28/) no longer resolves F29
  on main 12:00 ("Select edges or faces to fillet."), with or without c9e33dd2b0; a fresh one works. The 06:11 build was
  core-cf 737d363926 + my uncommitted Fillet 3 WIP, so it may be WIP names. bool's unit bool-bis on vibex9 tests it.
-QUEUED 12-16 18:2x (from core-pbase): 2a25cdc6 = 1fb4186d rebased, F29 front arcs. 1fb4186d FAILED 16:16 on
- part-studio-ui lib shard 2/7 SIGTERM (no log kept); the lib passes on ymini2 (1263 ok, 1203 s): a timeout. F29 on
- main + 804375cab4 + it: 39/105/67 on a fresh translation and on the saved 06:11 doc (same body). If it fails again:
- fix forward from core-pbase (remove core-pbase once it lands).
+NEXT FIRST (lead 12-16, P0): BSURF-TANGENT-SPEED (TICKETS, b8a1a0e156): my 84cda66bff (12-11 18:19, "a Boundary surface
+ stays tangent to its held supports") takes c2-surf-workshop-singularities' Boundary surface from 415 to 1176 ms, same
+ result (qa: 5 runs per step, ymini2). Get the time back, keep the tangency; A/B on ymini2 (same host, release).
+LANDED 12-16: 7bd944e3f5 (was 2a25cdc6, F29 front arcs, 39/105/67). Remove worktree core-pbase by exact name.
 QUEUED 12-16 18:3x (core-cf): 588d7e65 "translated features keep Onshape's id order". P2 ORDER cause: not hash/thread
  order. Auto Boolean's qCreatedBy(FeatureList) iterates the map by feature id (live too: Extrude 1's id sorts first);
  the parity translator's feature_add gave random ids, so fresh translations flipped. Fix: FeatureId::from_onshape
