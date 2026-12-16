@@ -77,6 +77,9 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 - [ ] P3 **SHELL-UNIFY-REFUSES-ONE-SURFACE (bool)** (bool 12-15, from SPEED-DELETE-CRASH-SHELL2): tickets/cli-delete-crash Shell 2: ShapeUpgrade_UnifySameDomain leaves the r 8 mm coaxial cylinder's pieces apart, even two faces on the very same surface (77 faces after our Boolean, 79 after OCCT's). No live record, so no parity cost; merge them if a live capture shows fewer faces.
 - [ ] P0 **SPEED-SHELL-STACK-SUPPRESS (bool)** (qa 12-15 10:04; rulings a9bf7cccce + dc32afc83f: a feature Ok in both, >= 20 % and >= 0.1 s slower than v0.4.89, feature_list regen_ms median of 5 on vibex9; not cut-blocking): tickets/cli-suppress-segv › Shell 2 2332 -> 4986 ms (x2.14) and tickets/cli-suppress-stall › Shell 7 766 -> 1077 ms (x1.41) on green 1b2dddc0. Both slowed between v0.4.94 and v0.4.95 (release walk: Shell 2 2432 -> 5419, Shell 7 678 -> 1057). Source bisect (release CLIs per commit, each with v0.4.94/v0.4.95 in the same run): Shell 2 goes up in two steps, 106bf80d06 'the Shell stack back' (~2.4 -> ~3.6 s; f54f4cfba0 still ~3.8 s) and ea9cc87a73 'an inward Shell that only shaves slivers off the part fails' (-> ~5.1 s); Shell 7 is already at v0.4.95's time at 106bf80d06. Logs: qa-scratch compat/bisfeat-sh2.txt, check1-sh2.txt.
   Ruling da69d11dd5 (bool 12-15 12:5x): Shell 2 goes Ok -> Error under ea9cc87a73's sliver rule, as intended (its Ok came from the sliver check's cut failing; a working cut finds 0.0016 mm3 of slivers and no cavity). qa accepts it in the compat lists. The 16th slab's +1.3 s fuse/common is fixed separately; Shell 7 stays open.
+  - 12-16 04:0x (bool): Shell 7 on main's engine (with 719394e588, only OCCT's slab fuse checked for lost slabs) vs
+    106bf80d06's parent (v0.4.94's engine), alternating on vibe2: 785/761 vs 749/759 ms; same stages (tools, fuse,
+    common, unify), no step left. For qa to re-measure on the next green.
 - [ ] P1 **SPEED-FILLET4-TIME-TO-FAIL (bool)**: cli-fillet-segv.noshape (a CLI fuzz document; not in live, so no live
   time) Part Studio 1 › Fillet 4 fails in both v0.4.89 and now ("Unfilleted edge overlapped by fillet."), but takes about 2.5 s
   longer to fail: document 1.83 -> 3.48 s on v0.4.89 vs main (lead ruling: a time-to-fail is P1). Bisected (qa 12-15, feature_list
@@ -84,6 +87,8 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   0.5 um when a vertex's tolerance grew past 100x its own" (Fillet 4 920 -> 3447 ms vs 7202353f27; its parent b3562394cf flat;
   2bb02699f0 3063, 8064006bc7 3249, ddd719298b 3435 ms). Likely the extra fuzzy split runs on every failing attempt. Repro:
   `noshape-cli feature_list cli-fillet-segv.noshape` (qa-scratch/compat/bis-f4b.txt).
+  - Fix 3a0c9d743d (bool, LANDED 12-16 04:00 with shellfix): the fuzzy 0.5 um retry runs for splits only (3.4 -> 0.73 s on
+    vibe2). For qa to verify on the next green.
 - [ ] P2 **EV1214-SKETCH-DRIFT-L2EE (skasm)** (qa 12-15 13:1x, live2 (ee) 97581a69e4, green 296ec557a, uipv-l2ee on vibe2: 6/10,
   478/672 states). 4 sketch scenarios differ from live:
   - [ ] ev1214-probe-below-profile-hover s25: sketch.geometry[1].points[0][0] live 15.1451 / ours 35.3842.
