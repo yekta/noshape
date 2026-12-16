@@ -4,14 +4,8 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (21:55 UTC 12-15) lists/gens in /root/live2-scratch/l24; check agent_status: >200k -> notes via the lead
-- (aaa) HOVER MATRIX (user P0). Kit: repo tools/ui-parity/hover_matrix (gen/an/table/hlog.js) = scratch c242 (gen.py -> rt/sc).
-  16 seeds hm1215-<none|extrude|fillet|measure>-<a|b>--t<1|2> (a face/fillet/edge, b rim/vertex/region), STICKY L4.
-  Table: bash c242/tab.sh -> live/psui/hover-matrix-1215/index.md; t1 vs t2: python3 c242/cmp.py <ctx>. Landing = seed
-  steps FROM the recording (x['do']) + about + Live text (see 4c7c7cbb11). MATRIX DONE: all 16 seeds queued/landed
-  Findings: faces/regions hover as outline only (#ffc685); selected+hovered = selected; fillet face never preselects (tangent
-  edge JIB wins); Extrude snaps hover to an accepted planar face; Fillet: vertex -> edge, region no hover; Measure = no tool
-  (cells close [, clear, reopen [ since Measure keeps clicks).
+## NOW (01:15 UTC 12-16) lists/gens in /root/live2-scratch/l24; check agent_status: >200k -> notes via the lead
+- (aaa) HOVER MATRIX (user P0) DONE, 16 hm1215 seeds landed (kit tools/ui-parity/hover_matrix = c242; tab.sh, cmp.py).
 - sel.js ARTEFACT fixed (only h$/mt; behaviours 12-15 17:15 + re-take notes). Re-takes 2/2 SENT: spline: Construction lit
   while the end handle KFkC is the whole selection (2nd click toggles it off); (jj) handle + hexagon line stays lit, Offset
   at (-20,-20) picks the construction circle JF1, no offset; (ll) REVERSED: Dimension picks the part edge JHV at (28,0)
@@ -27,11 +21,17 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   22:3x DONE+sent: dt157 x3 (91bff1a4), Offset 19:19 x2 (97932d9f; c255/rd.py, rd2.py). All lead-listed rows answered.
   22:11 DONE+sent: loft offset-plane row (skasm 12-12 14:37): uip/run.mjs SKFEATPL (evPlane frame of a feature plane picked
   after Sketch; SKPLANE 'FEAT'); re-take queued, REQUESTS answered. live-pw/uip/run.mjs (live's older copy) untouched.
-  NOW: SKETCH HOVER MATRIX batch 1 (c256: gen.py, an.py = sketch analyser, calib from sketch_point 'at'): seeds
-  hms1215-<none|line>-<a|b|c>--t<1|2> (a line/line_end/arc/arc_c, b circle/circle_c/point, c (block, Extrude: L4) edge/
-  vertex/line_end); states rest/hovered/selected/selected-hovered + woken/woken-drawn (Line, points). Lists rt/hms2.list,
-  rt/hms4.list, units l24-hms{2,4}-b-l{2,4}, TAKE_TIMEOUT=2400 (steps cost ~5 s each: keep seeds <= ~250 steps).
-  Next: tools Dimension/Trim/Offset, spline+handles, glyph, dimension, "under a drag"; rows -> skasm, psui (look).
+  SKETCH HOVER MATRIX (c256: gen.py, an.py, tab.sh, cmp.py): batch 1 (none/line a/b/c) done; scene c of Dimension/Trim/
+  Offset done t1=t2 (Trim: model edge/vertex unhoverable; Offset edge 5 px #fac68e, vertex -> its edge). Batch 2 a/b
+  (hms1215-<dim|trim|offset>-<a|b>--t<1|2>) running: L2 t1s (unit l24-wake7-l2, stopper l24-l2-stopper), L4 a t2s
+  (l24-mx-l4). Then: tab.sh + cmp.py, land, rows -> skasm (relay file while compacting), psui. Later: spline+handles,
+  glyph, dimension entity, "under a drag". WALK-VS-STOP probe (c258 gen.py/gen_e.py/rd.py, rule in relay 00:47): a
+  point wakes only if itself preselected (a ~5 px pass suffices); line hover never wakes its ends; a preselected line
+  always wakes its MIDPOINT (stop/walk/6 px off). t2s finishing on L2 -> land + one line to skasm.
+  UNITS (psui pp467): Material dialog follows Workspace units Density + Pressure (not Length); <=3 decimals, no trailing
+  zeros. TEMPLATE uip/template.json is now PASCAL (c260/setpa.mjs). material-where re-taken (a498c538). L4 l24-pp-l4:
+  pp467-where-shows (studios.js lab(): property checkbox reads its own label 'Override') + c260 units2 picker probe
+  (uopts.js/pick.js: short names g/cm3 etc., picker 'Density:' rows) -> one message to psui.
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
 - put.py refuses when main's seed differs (PUT_OVERWRITE=1). Chains: wait on count > base (base = count BEFORE the predecessor). Recorder 12-14.1 list.submenu (DECISIONS e67545864e).
   Facts: shift-click on a dim drops geometry selection; wheel = page.mouse.wheel(0,dy); camera ease ~0.6-0.7 s; Sketch Offset = pick + Enter;
