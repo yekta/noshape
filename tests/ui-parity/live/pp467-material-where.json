@@ -1,6 +1,6 @@
 {
  "scenario": "pp467-material-where",
- "recorded": "2026-12-15T17:34:25.466Z",
+ "recorded": "2026-12-16T00:54:09.693Z",
  "app": {
   "name": "live",
   "version": "web runtime 4c2d0459d25659e861f8",
@@ -12,11 +12,11 @@
   "recorder": "2026-11-14.2 d795b07b + live2 2026-12-15.1"
  },
  "live": {
-  "document": "2dc952900fca6481db890e8c",
-  "workspace": "748712b866310bde135c7a03",
-  "element": "39290a54075f31762dc4ce15",
+  "document": "3a8c70c486b8cf097483c7ca",
+  "workspace": "3d5ccb369b99e9ba16a9d2a4",
+  "element": "24814699b3f605d278b7e3fd",
   "start": "doc-pin-block",
-  "startElement": "39290a54075f31762dc4ce15",
+  "startElement": "24814699b3f605d278b7e3fd",
   "runner": "live2 .nstate-uip-2.json"
  },
  "start": {
@@ -172,10 +172,10 @@
     }
    },
    "ok": true,
-   "ti": 30079,
-   "tmove": 30463,
+   "ti": 28472,
+   "tmove": 28851,
    "moves": 2,
-   "tdown": 32966,
+   "tdown": 31265,
    "at": [
     112,
     691
@@ -351,8 +351,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 35670,
-   "te": 35670,
+   "t": 33882,
+   "te": 33883,
    "shot": "pp467-material-where-s01.png"
   },
   {
@@ -364,10 +364,10 @@
     }
    },
    "ok": true,
-   "ti": 36053,
-   "tmove": 36189,
+   "ti": 34225,
+   "tmove": 34321,
    "moves": 3,
-   "tdown": 37908,
+   "tdown": 36197,
    "at": [
     214,
     337
@@ -557,8 +557,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 40825,
-   "te": 40825,
+   "t": 38852,
+   "te": 38852,
    "shot": "pp467-material-where-s02.png"
   },
   {
@@ -569,7 +569,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 41110,
+   "ti": 39084,
    "state": {
     "focus": {
      "kind": "none"
@@ -756,8 +756,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 45158,
-   "te": 45158
+   "t": 43041,
+   "te": 43041
   },
   {
    "step": 4,
@@ -768,10 +768,10 @@
     }
    },
    "ok": true,
-   "ti": 45159,
-   "tmove": 45190,
+   "ti": 43041,
+   "tmove": 43064,
    "moves": 2,
-   "tdown": 46738,
+   "tdown": 44236,
    "at": [
     287,
     726
@@ -1181,8 +1181,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 49902,
-   "te": 49902,
+   "t": 47163,
+   "te": 47163,
    "shot": "pp467-material-where-s04.png"
   },
   {
@@ -1193,7 +1193,7 @@
     "ms": 800
    },
    "ok": true,
-   "ti": 50325,
+   "ti": 47446,
    "state": {
     "focus": {
      "kind": "field",
@@ -1595,8 +1595,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 53672,
-   "te": 53672
+   "t": 50809,
+   "te": 50809
   },
   {
    "step": 6,
@@ -1605,8 +1605,8 @@
     "text": "ABS"
    },
    "ok": true,
-   "ti": 53672,
-   "tdown": 53672,
+   "ti": 50809,
+   "tdown": 50809,
    "state": {
     "focus": {
      "kind": "field",
@@ -1823,8 +1823,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 56745,
-   "te": 56745,
+   "t": 53722,
+   "te": 53722,
    "shot": "pp467-material-where-s06.png"
   },
   {
@@ -1835,7 +1835,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 56995,
+   "ti": 53981,
    "state": {
     "focus": {
      "kind": "field",
@@ -2052,8 +2052,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 60728,
-   "te": 60728
+   "t": 57594,
+   "te": 57594
   },
   {
    "step": 8,
@@ -2062,7 +2062,7 @@
     "key": "Enter"
    },
    "ok": true,
-   "ti": 60728,
+   "ti": 57594,
    "pointer": {
     "at": [
      287,
@@ -2071,7 +2071,7 @@
     "hover": [],
     "element": "div.os-fit.ui-select-container"
    },
-   "tdown": 60735,
+   "tdown": 57599,
    "state": {
     "focus": {
      "kind": "field",
@@ -2132,31 +2132,31 @@
        "readonly": true
       },
       {
-       "label": "Young's modulus (psi)",
+       "label": "Young's modulus (Pa)",
        "kind": "input",
-       "value": "335037.174",
+       "value": "2310000000",
        "readonly": true
       },
       {
-       "label": "Tensile yield strength (psi)",
+       "label": "Tensile yield strength (Pa)",
        "kind": "input",
-       "value": "6497.691",
+       "value": "44800000",
        "readonly": true
       },
       {
-       "label": "Ultimate tensile strength (psi)",
+       "label": "Ultimate tensile strength (Pa)",
        "kind": "input",
-       "value": "5859.525",
+       "value": "40400000",
        "readonly": true
       },
       {
-       "label": "Compressive yield strength (psi)",
+       "label": "Compressive yield strength (Pa)",
        "kind": "input",
        "value": "0",
        "readonly": true
       },
       {
-       "label": "Ultimate compressive strength (psi)",
+       "label": "Ultimate compressive strength (Pa)",
        "kind": "input",
        "value": "0",
        "readonly": true
@@ -2169,7 +2169,7 @@
      {
       "id": "material-dialog",
       "title": "Material",
-      "text": "Material / Library / Custom / Variable / Onshape Material Library / ABS / Name / Density (lb/in³) / Poisson's ratio / Young's modulus (psi) / Tensile yield strength (psi) / Ultimate tensile strength (psi) / Compressive yield strength (psi) / Ultimate compressive strength (psi)",
+      "text": "Material / Library / Custom / Variable / Onshape Material Library / ABS / Name / Density (lb/in³) / Poisson's ratio / Young's modulus (Pa) / Tensile yield strength (Pa) / Ultimate tensile strength (Pa) / Compressive yield strength (Pa) / Ultimate compressive strength (Pa)",
       "inputs": [
        {
         "placeholder": null,
@@ -2189,15 +2189,15 @@
        },
        {
         "placeholder": null,
-        "value": "335037.174"
+        "value": "2310000000"
        },
        {
         "placeholder": null,
-        "value": "6497.691"
+        "value": "44800000"
        },
        {
         "placeholder": null,
-        "value": "5859.525"
+        "value": "40400000"
        },
        {
         "placeholder": null,
@@ -2346,8 +2346,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 63354,
-   "te": 63354,
+   "t": 60222,
+   "te": 60222,
    "shot": "pp467-material-where-s08.png"
   },
   {
@@ -2358,7 +2358,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 63724,
+   "ti": 60509,
    "state": {
     "focus": {
      "kind": "field",
@@ -2419,31 +2419,31 @@
        "readonly": true
       },
       {
-       "label": "Young's modulus (psi)",
+       "label": "Young's modulus (Pa)",
        "kind": "input",
-       "value": "335037.174",
+       "value": "2310000000",
        "readonly": true
       },
       {
-       "label": "Tensile yield strength (psi)",
+       "label": "Tensile yield strength (Pa)",
        "kind": "input",
-       "value": "6497.691",
+       "value": "44800000",
        "readonly": true
       },
       {
-       "label": "Ultimate tensile strength (psi)",
+       "label": "Ultimate tensile strength (Pa)",
        "kind": "input",
-       "value": "5859.525",
+       "value": "40400000",
        "readonly": true
       },
       {
-       "label": "Compressive yield strength (psi)",
+       "label": "Compressive yield strength (Pa)",
        "kind": "input",
        "value": "0",
        "readonly": true
       },
       {
-       "label": "Ultimate compressive strength (psi)",
+       "label": "Ultimate compressive strength (Pa)",
        "kind": "input",
        "value": "0",
        "readonly": true
@@ -2456,7 +2456,7 @@
      {
       "id": "material-dialog",
       "title": "Material",
-      "text": "Material / Library / Custom / Variable / Onshape Material Library / ABS / Name / Density (lb/in³) / Poisson's ratio / Young's modulus (psi) / Tensile yield strength (psi) / Ultimate tensile strength (psi) / Compressive yield strength (psi) / Ultimate compressive strength (psi)",
+      "text": "Material / Library / Custom / Variable / Onshape Material Library / ABS / Name / Density (lb/in³) / Poisson's ratio / Young's modulus (Pa) / Tensile yield strength (Pa) / Ultimate tensile strength (Pa) / Compressive yield strength (Pa) / Ultimate compressive strength (Pa)",
       "inputs": [
        {
         "placeholder": null,
@@ -2476,15 +2476,15 @@
        },
        {
         "placeholder": null,
-        "value": "335037.174"
+        "value": "2310000000"
        },
        {
         "placeholder": null,
-        "value": "6497.691"
+        "value": "44800000"
        },
        {
         "placeholder": null,
-        "value": "5859.525"
+        "value": "40400000"
        },
        {
         "placeholder": null,
@@ -2633,8 +2633,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 68039,
-   "te": 68039
+   "t": 64518,
+   "te": 64518
   },
   {
    "step": 10,
@@ -2645,10 +2645,10 @@
     }
    },
    "ok": true,
-   "ti": 68039,
-   "tmove": 68066,
+   "ti": 64518,
+   "tmove": 64535,
    "moves": 2,
-   "tdown": 69096,
+   "tdown": 65297,
    "at": [
     523,
     606
@@ -2800,8 +2800,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 72361,
-   "te": 72361,
+   "t": 68566,
+   "te": 68566,
    "shot": "pp467-material-where-s10.png"
   },
   {
@@ -2812,7 +2812,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 72673,
+   "ti": 68808,
    "state": {
     "focus": {
      "kind": "none"
@@ -2956,8 +2956,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 77083,
-   "te": 77083
+   "t": 72890,
+   "te": 72890
   },
   {
    "step": 12,
@@ -2966,7 +2966,7 @@
     "name": "abs"
    },
    "ok": true,
-   "ti": 77083,
+   "ti": 72890,
    "shot": "/root/live2-scratch/l24/ev/shots/pp467-material-where-abs.png",
    "state": {
     "focus": {
@@ -3111,8 +3111,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 80456,
-   "te": 80456
+   "t": 75794,
+   "te": 75794
   },
   {
    "step": 13,
@@ -3124,8 +3124,8 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 80456,
-   "tmove": 80935,
+   "ti": 75794,
+   "tmove": 76134,
    "moves": 1,
    "at": [
     112,
@@ -3278,8 +3278,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 86120,
-   "te": 86120,
+   "t": 80816,
+   "te": 80816,
    "shot": "pp467-material-where-s13.png"
   },
   {
@@ -3289,7 +3289,7 @@
     "name": "row-hover"
    },
    "ok": true,
-   "ti": 86427,
+   "ti": 81080,
    "shot": "/root/live2-scratch/l24/ev/shots/pp467-material-where-row-hover.png",
    "state": {
     "focus": {
@@ -3434,8 +3434,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 89334,
-   "te": 89334
+   "t": 83934,
+   "te": 83934
   },
   {
    "step": 15,
@@ -3446,10 +3446,10 @@
     }
    },
    "ok": true,
-   "ti": 89335,
-   "tmove": 89684,
+   "ti": 83934,
+   "tmove": 84296,
    "moves": 2,
-   "tdown": 89972,
+   "tdown": 84580,
    "at": [
     112,
     691
@@ -3626,8 +3626,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 92815,
-   "te": 92815,
+   "t": 87349,
+   "te": 87349,
    "shot": "pp467-material-where-s15.png"
   },
   {
@@ -3638,7 +3638,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 93100,
+   "ti": 87602,
    "state": {
     "focus": {
      "kind": "none"
@@ -3807,8 +3807,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 96697,
-   "te": 96697
+   "t": 91211,
+   "te": 91211
   },
   {
    "step": 17,
@@ -3819,10 +3819,10 @@
     }
    },
    "ok": true,
-   "ti": 96697,
-   "tmove": 96793,
+   "ti": 91211,
+   "tmove": 91311,
    "moves": 3,
-   "tdown": 98688,
+   "tdown": 93111,
    "at": [
     214,
     293
@@ -3921,7 +3921,7 @@
        "value": "Each"
       },
       {
-       "label": "Mass",
+       "label": "Override",
        "kind": "checkbox",
        "value": false
       },
@@ -4079,8 +4079,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 105723,
-   "te": 105723,
+   "t": 99964,
+   "te": 99964,
    "shot": "pp467-material-where-s17.png"
   },
   {
@@ -4091,7 +4091,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 106069,
+   "ti": 100227,
    "state": {
     "focus": {
      "kind": "other",
@@ -4182,7 +4182,7 @@
        "value": "Each"
       },
       {
-       "label": "Mass",
+       "label": "Override",
        "kind": "checkbox",
        "value": false
       },
@@ -4340,8 +4340,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 110208,
-   "te": 110208
+   "t": 104364,
+   "te": 104364
   },
   {
    "step": 19,
@@ -4350,7 +4350,7 @@
     "name": "props"
    },
    "ok": true,
-   "ti": 110208,
+   "ti": 104364,
    "shot": "/root/live2-scratch/l24/ev/shots/pp467-material-where-props.png",
    "state": {
     "focus": {
@@ -4442,7 +4442,7 @@
        "value": "Each"
       },
       {
-       "label": "Mass",
+       "label": "Override",
        "kind": "checkbox",
        "value": false
       },
@@ -4600,8 +4600,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 113063,
-   "te": 113063
+   "t": 107193,
+   "te": 107193
   },
   {
    "step": 20,
@@ -4612,10 +4612,10 @@
     }
    },
    "ok": true,
-   "ti": 113063,
-   "tmove": 113118,
+   "ti": 107193,
+   "tmove": 107236,
    "moves": 2,
-   "tdown": 115653,
+   "tdown": 109788,
    "at": [
     1503,
     670
@@ -4767,8 +4767,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 118493,
-   "te": 118493,
+   "t": 112572,
+   "te": 112572,
    "shot": "pp467-material-where-s20.png"
   },
   {
@@ -4779,7 +4779,7 @@
     "ms": 1000
    },
    "ok": true,
-   "ti": 118748,
+   "ti": 112812,
    "state": {
     "focus": {
      "kind": "none"
@@ -4923,8 +4923,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 122526,
-   "te": 122526
+   "t": 116374,
+   "te": 116374
   },
   {
    "step": 22,
@@ -4935,10 +4935,10 @@
     }
    },
    "ok": true,
-   "ti": 122526,
-   "tmove": 122612,
+   "ti": 116374,
+   "tmove": 116422,
    "moves": 2,
-   "tdown": 123759,
+   "tdown": 117500,
    "at": [
     1899,
     947
@@ -5414,8 +5414,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 126836,
-   "te": 126836,
+   "t": 120273,
+   "te": 120273,
    "shot": "pp467-material-where-s22.png"
   },
   {
@@ -5426,7 +5426,7 @@
     "ms": 2000
    },
    "ok": true,
-   "ti": 127194,
+   "ti": 120539,
    "state": {
     "focus": {
      "kind": "none"
@@ -5894,8 +5894,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 131905,
-   "te": 131905
+   "t": 125119,
+   "te": 125120
   },
   {
    "step": 24,
@@ -5906,10 +5906,10 @@
     }
    },
    "ok": true,
-   "ti": 131905,
-   "tmove": 132248,
+   "ti": 125120,
+   "tmove": 125469,
    "moves": 2,
-   "tdown": 136126,
+   "tdown": 129046,
    "at": [
     112,
     691
@@ -6398,8 +6398,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 138902,
-   "te": 138902,
+   "t": 131766,
+   "te": 131766,
    "shot": "pp467-material-where-s24.png"
   },
   {
@@ -6410,7 +6410,7 @@
     "ms": 2000
    },
    "ok": true,
-   "ti": 139239,
+   "ti": 132041,
    "state": {
     "focus": {
      "kind": "field",
@@ -6891,8 +6891,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 143903,
-   "te": 143903
+   "t": 136629,
+   "te": 136629
   },
   {
    "step": 26,
@@ -6901,7 +6901,7 @@
     "name": "mass"
    },
    "ok": true,
-   "ti": 143903,
+   "ti": 136629,
    "shot": "/root/live2-scratch/l24/ev/shots/pp467-material-where-mass.png",
    "state": {
     "focus": {
@@ -7383,8 +7383,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 146873,
-   "te": 146873
+   "t": 139558,
+   "te": 139558
   },
   {
    "step": 27,
@@ -7393,7 +7393,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 146873,
+   "ti": 139558,
    "pointer": {
     "at": [
      112,
@@ -7404,7 +7404,7 @@
     ],
     "element": "span.os-part-list-name.os-list-item-name"
    },
-   "tdown": 146880,
+   "tdown": 139566,
    "state": {
     "focus": {
      "kind": "none"
@@ -7554,8 +7554,8 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 151039,
-   "te": 151039,
+   "t": 143746,
+   "te": 143746,
    "shot": "pp467-material-where-s27.png"
   },
   {
@@ -7566,7 +7566,7 @@
     "ms": 1000
    },
    "ok": true,
-   "ti": 151321,
+   "ti": 143978,
    "state": {
     "focus": {
      "kind": "none"
@@ -7716,11 +7716,11 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 155040,
-   "te": 155040
+   "t": 147569,
+   "te": 147569
   }
  ],
- "t0_epoch_ms": 1797356036309,
+ "t0_epoch_ms": 1797382422014,
  "account": {
   "reset": [],
   "now": {
