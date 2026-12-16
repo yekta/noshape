@@ -23,7 +23,7 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
       check", rows c46f8524). Recheck the inference against them. With it, sk550-trim-wide-hover-selected s38: live drops
       the selection on a single 118 px move along the selected line, which conflicts with my 12-10 "moving along keeps it"
       rule (be5a53111e, sk547 s37); our runner walks that step (live moves: 1).
-    - Lead's queue (19:1x), status at 19:5x. Two commits on top of the queued stack in skasm-mac, NOT queued; land them
+    - Lead's queue (19:1x), status at 19:15. Two commits on top of the queued stack in skasm-mac, NOT queued; land them
       after e7090863 lands:
       (a) DONE 5eb2cba0af. Offset started on a selected arc or circle centre drops it and keeps the Construction button
           shown while Offset is on (`offset_centre_shown`; offset-a s136, -b s78). Test offset_on_a_selected_centre_*.
