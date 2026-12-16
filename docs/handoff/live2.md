@@ -30,8 +30,7 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   of the probe: place (-40,32) = px (937,402), digits (911..963, 396..408). NEXT: land dim-d/trim-d (texts like
   c261/put1.json), find the glyph tile from probe-e-scene2 shots (diff vs empty minus the line band), write part e
   (glyph + dimension entity cells, tools none/line/dim), then rows d/e/f -> skasm + psui in one message each.
-  d facts: handle tip shows white (#ffffff) unselected and preselects (JFM) even under Line; selected spline #fbac38
-  7 px; Offset on a selected spline starts at once. f: under a drag targets light like Line hover (13-21 px glows).
+  d: handle tip white unselected, preselects (JFM) even under Line; f: drag targets light like Line hover (13-21 px).
   Done: walk-vs-stop probe (75c50300, skasm told); pp467 (3041f961, a498c538, units sent to psui); template = PASCAL.
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
 - put.py refuses when main's seed differs (PUT_OVERWRITE=1). Chains: wait on count > base (base = count BEFORE the predecessor). Recorder 12-14.1 list.submenu (DECISIONS e67545864e).
