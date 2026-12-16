@@ -32,25 +32,33 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-16 19:25 UTC
-- Landed since: e79b3cd7fa drag-over lighting (psui-ay), ef1f0c94d3 ui-parity driver keeps a held drag down through
-  hover steps (psui-az), 82fbd46e07 live2's hm1216-dlg seeds. In queue: 68091dff (psui-ax) a selected spline's band
-  covers its handle tips (shaders.wgsl vs_point: an unlit tip, style 64, unlifted at +10 units, behind the lines' +12).
-  Remove psui-ax by exact name (+ vibex9/ymini copies) once landed; psui-aw/psui-ba are replay-only, remove too.
-- psui-bb (c106cbdf07, NOT landed yet): an empty Part Studio reference field marked "button:Select Part Studio…"
-  (fs_reference.rs; live der46-derived-edit-source s10). Land once der46 replays clean in psui-bc.
-- psui-bc = main + 8a95c01678 (live2 hm1216-dlg2) + bb's fix: REPLAY ONLY. Chain bx9co5thf: zrep4.sh ze (der46 + 16
-  dlg2 t1) then zh2 (hms1215 g x8 + line-h iso/jump/woken). Results on vibex9 ~/tmp/psui/{ze,zh2}/run.log.
-- Dialog-hover part 1 (8 t1): every state matches (Fillet radius 4 vs 5 mm = live's sticky last-used radius; with
-  4 mm both match). Look (zshot zs; /root/psui-scratch/zs/{chg,align,cells,warm}.py; ours = live +242,+90 px):
-  (a) refused vertex at the block's top front right corner, exact pointer (1208.30,523.87): live the upright edge
-  (Fillet/Chamfer) / right face (Extrude/Shell), ours the x edge / top face (renderer.rs pick_reaching_exact "across"
-  rule, from whole-pixel b3 11-21). Lead asked live2 for corners exact + ±0.5 px: keep the rule until then.
-  (b) Boolean-in with both parts in Tools: live keeps P2's edge inside P1 and P1's lower edge lit orange; ours drops
-  them (lit while hovered). Not yet traced.
-- Lead queue after the dialog-hover replays: (1) Measure readout for another sketch's line: live "Point" + XYZ, ours
-  "Length" (hms1215 dim/line/none/offset/trim-c): check the seeds first. (2) line-h-iso: an empty click in iso selects
-  the Right plane in live: real rule or seed artefact? check before matching.
-- zrep4.sh = zrep3.sh with -j4, 3 tries and a BIN-OK binary check (release builds OOM on vibex9 at load ~40).
-- Retakes queued with live2: material seeds (fields-material-properties-shows-13, material-library-property-fields,
-  chk21-material-assign). Then r3a/r3b, flange s126. Scratch state: /root/psui-scratch/pending-1214.md.
+## STATE 2026-12-16 21:48 UTC
+- In queue: 68091dff (psui-ax, spline band over handle tips), f713410d (psui-bb, empty reference field answers as
+  "button:Select Part Studio…"; der46 replays clean). Once landed remove psui-ax, psui-bb (+ vibex9 agents/<name>,
+  ymini noshape-host/agents/<name>); psui-aw/psui-ba/psui-bc are replay-only, remove too (psui-bc after its replays).
+- psui-bd (NOT committed): corner rule on its own commit. In a dialog field that refuses vertices, the pointer in a
+  corner's pixel takes the edge through it whose far end is nearest the eye (behaviors.rs edge_for_refused_corner,
+  run from rehover on the raw pick: our raw pick at a corner is an EDGE, never the vertex; viewport.rs
+  ids_near_pointer). Test feel_tests a_refused_corner_gives_the_edge_whose_far_end_is_nearest (Trimetric +
+  Isometric, 7 corners each). Run /root/psui-scratch/bd3.log; with an_edge_seen_end_on, b3_field_vertex,
+  use_on_a_corner. If green: commit, note in the body the one miss (Dimetric (40,30,0): live upright JHJ, rule the
+  bottom y edge), land. Evidence: live2 e000f363ef (hm1216-vtx, actually Trimetric), dc0b4f3b3d (vtx2 Dimetric),
+  3128ae87 (vtx3 Trimetric), c657a923 (vtx4 Isometric): 20/21 corners. Faces (Extrude) stay as they are (no rule
+  fits; view and pixel dependent). Lead dropped the depth-buffer hypothesis.
+- Part 2 replay ze (psui-bc, vibex9 ~/tmp/psui/ze/run.log): der46, revolve, sweep-in, loft-in, mirror, lpattern
+  match. To fix: chamfer 1 vs 5 mm, draft 5 vs 3 deg (likely live's last-used values: patch and --compare-only as
+  for Fillet); sweep-pre s3 live kind EDGE owner null for Sketch 2's line clicked in 3D (bs146-presel too) while
+  Sketch 3's line stays SKETCH_ENTITY (loft-pre): rule unknown; loft-pre s3 a click at the midpoint of the SELECTED
+  Sketch 3 line (3 moves along it) deselects it in live, ours snaps to its midpoint POINT (behaviors.rs
+  update_hover midpoint arming): rule unknown, may need a live probe. extrude-region pair still running. Then a
+  zshot look replay vs live shots (as part 1).
+- Chain b0mw4b053: after ze ends, zrep4.sh zh2 (hms1215 g x8 + line-h iso/jump/woken) then zm (hms1215 dim-a,
+  line-a, none-a, offset-c, trim-c). Session restarts kill it: check ssh vibex9 pgrep -af run.py.
+- Next (lead order): context menus, all mine: Part Studio f03ac431a5 and sketch fc9d5fb0 (cm1216-sk-*, menu
+  top-left at pointer +(0,2) px): replay against ours, fix every difference. Then Measure readout: live "Point" +
+  XYZ comes from a no-tool click on the edited sketch's line END (dim-a s77, SKETCH_ENTITY); ours "Length": check
+  zm. line-h-iso: the empty click (985,585) selects PLANE Right in every take; the ray meets x=0 at ~(0,-50,5) in
+  front of the sketch: likely a real plane-area hit; check ours in zh2. line-h-woken s36 constraints live 2 / ours 1.
+- Look diff (b) open: Boolean-in with both parts in Tools, live keeps P2's edge inside P1 and P1's lower edge lit
+  orange; ours drops them. Later: material retakes, r3a/r3b, flange s126. Scratch: /root/psui-scratch/pending-1214.md.
+- zrep4.sh = zrep3.sh with -j4, 3 tries and a BIN-OK check (release builds OOM on vibex9 under load).
