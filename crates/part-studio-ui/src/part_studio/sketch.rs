@@ -747,14 +747,28 @@ impl PartStudioView {
 
     /// The opened sketch's draft takes the geometry the regeneration solved and shows (hat15b's Sketch 1, 1.1 mm off
     /// its stored place after an upstream change: its line lit with the pointer 30 px beside it, a click on it took the
-    /// region), once, before any edit.
+    /// region), once, before any edit; and on every regeneration its dimensions' values, their expressions evaluated
+    /// (user 12-17 strong-hook: #inner_width 50 -> 48 mm, the draft kept 50, and its first edit solved the slot's wall
+    /// back 2 mm from the one shown: the "50" drawn off it, its corner dark under the pointer).
     pub(super) fn take_solved_draft(&mut self, cx: &mut Context<Self>) {
-        let Some(ed) = self.sketch.as_mut().filter(|ed| !ed.draft_solved) else { return };
-        let Some(solved) = self.context.as_ref().and_then(|c| c.sketches.iter().find(|s| s.feature == ed.feature)).map(|s| s.sketch.clone()) else { return };
-        ed.draft_solved = true;
+        let Some(ed) = self.sketch.as_mut() else { return };
+        let Some(solved) = self.context.as_ref().and_then(|c| c.sketches.iter().find(|s| s.feature == ed.feature)).cloned() else { return };
+        let first = !std::mem::replace(&mut ed.draft_solved, true);
+        let stale = |sk: &noshape_sketch::Sketch| {
+            sk.constraints().any(|c| c.driving && solved.sketch.constraint(c.id).is_some_and(|s| std::mem::discriminant(&s.kind) == std::mem::discriminant(&c.kind) && s.kind.value() != c.kind.value()))
+        };
+        if !first && !self.sketch_data(cx).is_some_and(|d| stale(&d.sketch)) {
+            return;
+        }
         let Some(dialog) = self.edit.as_ref().map(|e| e.dialog.clone()) else { return };
         // (The draft's starting state, as the handle arms: not an undo step.)
-        if dialog.update(cx, |d, _| d.sketch_data_mut().is_some_and(|data| data.sketch.adopt_geometry(&solved))) {
+        let changed = dialog.update(cx, |d, _| {
+            d.sketch_data_mut().is_some_and(|data| {
+                let values = data.sketch.adopt_values(&solved.sketch);
+                (first && data.sketch.adopt_geometry(&solved.sketch)) || values
+            })
+        });
+        if changed {
             let f = dialog.read(cx).feature.clone();
             if let Some(e) = &mut self.edit {
                 e.history.rebase(&f);
