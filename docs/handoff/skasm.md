@@ -30,6 +30,9 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
       vs live 1 (handle dropped); line-h-iso s161 empty click in iso selects the Right plane in live, ours nothing.
     - Old walk seeds hms1215-trim-a/b/d--t1/t2 contradict jr1 (lone line, point dark): live2 to drop them.
     - NEXT: rp56 green -> land.sh from skasm-mac (diff --stat first), report, handoff.
+    - QUEUE after the land (lead 15:4x): live2's drift check changed 8 sketch seeds my replays use (sk547 x3,
+      sketch-line-on-line-mid i-v; relay live2-c153-0750.md "live drift check", rows queued as c46f8524): recheck the
+      inference against the new rows.
     - QUEUE after the land (lead 12:5x): under Trim live lights a spline's fit points and the spline (jr1: hovering the
       fit point or the handle tip lights the same pixels as the spline); ours lights the arm at its tip.
     - Open: a-stop-quarter x4 (psui pixel-centre point square vs live at 8 px).
