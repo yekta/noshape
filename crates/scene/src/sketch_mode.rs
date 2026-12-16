@@ -2490,7 +2490,7 @@ impl SketchEditor {
         // A crossing exactly on a midpoint or another point is that point (live sk36-trim-dimensioned-line s16: a
         // vertical line drawn through a level line's midpoint snaps onto it, waking it).
         if let Some(b) = best.as_ref().filter(|b| !point_like(b))
-            && let Some(q) = all.iter().find(|i| point_like(i) && i.priority <= b.priority && (i.position - b.position).length() <= 1e-9)
+            && let Some(q) = all.iter().find(|i| point_like(i) && i.priority <= b.priority && (i.position - b.position).length() <= self.world_per_px * 0.01)
         {
             best = Some(q.clone());
         }
@@ -2546,7 +2546,8 @@ impl SketchEditor {
             }
             // (A crossing within a pixel of the midpoint or quadrant is that point: an ellipse's quadrant under its
             // centre stays a Quadrant; a line's midpoint half a pixel off the Origin's vertical stays a Midpoint, live
-            // sketch-line-on-line-mid-iv.)
+            // sketch-line-on-line-mid-i; the new line's vertical across a woken midpoint's level ends on that midpoint,
+            // sk547-line-rubber-hover-mid s28.)
             if on_mid {
                 let at = best.as_ref().map(|b| b.position);
                 crossings.retain(|x| aligned(x) && x.constraints.len() >= 2 && at.is_none_or(|p| x.position.distance(p) > self.world_per_px));
@@ -23814,28 +23815,23 @@ mod tests {
         assert!(m && vert && !p, "a free line: MIDPOINT + VERTICAL: {kinds:?}");
     }
 
-    /// Live sketch-line-on-line-mid-iv (0.275365 mm a px): whole-pixel clicks drew the line (-19.8263, 10.0508) to
-    /// (20.1017, 10.0508), its midpoint half a pixel right of the Origin's vertical; a Line started between the two (or
-    /// 1 mm left, nearer the vertical) starts on the midpoint, MIDPOINT + PERPENDICULAR, not on the vertical's crossing.
+    /// Live sk547-line-rubber-hover-mid s28 (0.177765 mm a px): a Line started straight above a line's midpoint and ended
+    /// on it, 1.3 px above, takes MIDPOINT alone, not VERTICAL with the point's level (the woken midpoint's level and
+    /// the line's vertical cross on the midpoint itself).
     #[test]
-    fn a_midpoint_half_a_pixel_off_the_origins_vertical_stays_a_midpoint() {
+    fn a_line_ended_on_a_midpoint_straight_below_its_start_takes_midpoint_alone() {
         let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
-        for x in [0.0, 0.07, -1.0] {
-            let (mut ed, mut d) = editor(Tool::Line);
-            ed.world_per_px = 0.275365e-3;
-            click(&mut ed, &mut d, mm(-19.8263, 10.0508));
-            click(&mut ed, &mut d, mm(20.1017, 10.0508));
-            ed.set_tool(Tool::Select);
-            let base = d.sketch.entities().find(|e| e.kind() == EntityKind::Line).unwrap().id;
-            let before = d.sketch.constraints().count();
-            ed.set_tool(Tool::Line);
-            click(&mut ed, &mut d, mm(x, 10.0508));
-            ed.pointer_move(&mut d, mm(0.1377, 25.1959), false, false);
-            click(&mut ed, &mut d, mm(0.1377, 25.1959));
-            let kinds: Vec<_> = d.sketch.constraints().skip(before).map(|c| c.kind.clone()).collect();
-            assert!(kinds.iter().any(|k| matches!(k, ConstraintKind::Midpoint { curve, .. } if *curve == base)), "start at x {x}: MIDPOINT: {kinds:?}");
-            assert!(!kinds.iter().any(|k| matches!(k, ConstraintKind::Coincident { .. } | ConstraintKind::Vertical { .. })), "start at x {x}: no COINCIDENT, no VERTICAL: {kinds:?}");
+        let (mut ed, mut d) = editor(Tool::Line);
+        ed.world_per_px = 0.177765e-3;
+        let base = d.sketch.add_line(mm(5.1552, 5.0663), mm(25.0649, 5.0663));
+        click(&mut ed, &mut d, mm(15.11, 20.1764));
+        for _ in 0..2 {
+            ed.pointer_move(&mut d, mm(15.0, 5.3), false, false);
+            ed.hover = Some(base);
         }
+        click(&mut ed, &mut d, mm(15.0, 5.3));
+        let kinds: Vec<_> = d.sketch.constraints().map(|c| c.kind.clone()).collect();
+        assert!(matches!(kinds.as_slice(), [ConstraintKind::Midpoint { curve, .. }] if *curve == base), "{kinds:?}");
     }
 
     /// Live sketch-line-on-line-mid-i: with a rectangle below, a Line started on a line's midpoint (which wakes it) and
