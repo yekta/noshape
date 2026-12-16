@@ -4,7 +4,7 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (21:5x UTC 12-16) lists/gens in /root/live2-scratch/l24; check agent_status: >200k -> notes via the lead
+## NOW (22:3x UTC 12-16) lists/gens in /root/live2-scratch/l24; check agent_status: >200k -> notes via the lead
 - (aaa) HOVER MATRIX (user P0) DONE, 16 hm1215 seeds landed (kit tools/ui-parity/hover_matrix = c242; tab.sh, cmp.py).
 - sel.js ARTEFACT fixed (only h$/mt; behaviours 12-15 17:15 + re-take notes). Re-takes 2/2 SENT: spline: Construction lit
   while the end handle KFkC is the whole selection (2nd click toggles it off); (jj) handle + hexagon line stays lit, Offset
@@ -31,16 +31,13 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   JFB only) vs mid-iv (JFB,IB = line + Origin -> VERTICAL to Origin); ea167-trim: Show constraints on, live MAKES the line (12-04 take stale).
   DONE 21:5x hm1216-vtx4 real Isometric queued c657a923 (c264/gen4.py): (40,30,0) JHZ as Trimetric (Dimetric JHJ outlier); mids: JHt top-left
   edge, JHZ bottom-right edge. psui + lead told.
-  NOW (lead 21:0x): SKETCH INFERENCE PRIORITY matrix for skasm: c266/gen.py -> sk1216-inf-<mid-origin|end-mid|line-point|isect-end|vtx-point|
-  align-point>[-z2]--t1/t2, lists list-inf-2/4, units l24-inf-l2/l4 (from 21:08) + l24-infre-l2 (retake of mid-origin-z2--t1, chained after l24-inf-l2).
-  c266/an.py <name> per probe: lit at rest, start-click ids, constraints added, new line. Targets = face proj + dpx; Onshape uses the TRUNCATED mouse px.
-  ZOOM: wheel dy=+120 zooms OUT; seeds fixed to dy -120 x12 = exactly x2 (0.137683 mm/px). The zoomed-out take is kept as rt sc/out
-  sk1216-inf-mid-origin-zout--t1 (0.4371 mm/px, 1 take). Results so far (t1=t2 where both exist): nearest candidate wins at every probe (mid-origin, end-mid,
-  vtx-point, also at x2 and zoomed out); midpoint lights its LINE (JFB/JFF) + MIDPOINT; Origin IB COINCIDENT; vertex JHM COINCIDENT. align-point: alignment
-  lights nothing and adds no constraint; point P picked at <=8 px, nothing at 10-14 px -> the z2 take tells px vs mm reach. Pending at 21:5x: line-point,
-  isect-end, vtx-point t1, align-point t1, all z2 except mid-origin. Then: check t1=t2, Live texts (put.py), git add sk1216-inf-*, land, report <=5 lines
-  to the lead (skasm owns result; skasm >200k -> lead relays). Note in texts: probes 0..6 px saturate (both candidates in reach), only align-point bounds reach.
-  DONE 17:40 LOFT-MID-KNOT: live/core/loft-knots-1216 (11 lofts incl. I/J/K + poles, knots.json, loftknots.fs, read.fs); core + lead told. Kit
+  NOW (lead 22:2x, for psui; skasm's capture on the user's bug comes first): c267/gen.py -> hm1216-lkind--t1/t2 (L4, unit l24-lk2-l4) and
+  hm1216-lmid--t1/t2 (L2, unit l24-lk-l2). (a) EDGE owner null (sweep-pre, Sketch 2 line JIB) vs SKETCH_ENTITY (loft-pre, Sketch 3 JJB): state.js
+  checks bodydetails kinds BEFORE getSketchEntityId, so it may be our reader: c267/js/selraw.js (read-only) logs sketchEntityId/bodyId/featureIds;
+  varied: each line mid/x5 alone, after face JHO, loft-pre's pixel, in Sweep/Loft/Extrude. (b) Sketch 3 line selected vs not: mid, 3 px along, end
+  (+ loft-pre's own clicks, + Sketch 2 selected-mid). Then texts, put, land, tell psui + lead. Lists take BARE names (paths -> sc//abs.json.json).
+  DONE 22:31 INFERENCE MATRIX queued 9d1e367bf1 (sk1216-inf-*, 19 takes; lead relays to skasm): nearest wins except a sketch Point beats a nearer model
+  vertex (6.4 vs 7.6 px); Point reach 8.4-9.6 px effective, px-based (same at x2); alignment alone: no snap, no constraint.
   l24/c262 (gen.py cases -> body.fs; bin/lkapi.mjs REST via lane page). Scratch doc ed7bc3ac (keep until core is done, then delete).
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
 - put.py refuses when main's seed differs (PUT_OVERWRITE=1). Chains: wait on count > base (base = count BEFORE the predecessor). Recorder 12-14.1 list.submenu (DECISIONS e67545864e).
