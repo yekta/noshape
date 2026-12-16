@@ -1088,7 +1088,7 @@ Take, first differing step, live / ours. Full list: run-2148/fails.txt.
 - [ ] P1 **KNIFEHANDLE-FILLET1-ERROR (core, from bool 12-07)** (corpus c2-surf-workshop-knifehandle, feature 31 "Fillet 1"): ours ERROR "Failed to fillet selections.", live OK ("Handle" 2/1/1 faces/edges/vertices, live 6/10/7). Not the own Boolean: it fails the same with NOSHAPE_BOOL_RUST=0 (OCCT only; Mac release ops build of main 41610b4677, 12-07 09:1x). Regressed between 12-02 (FILLET-CUTTER-RAILS-OFF-BODY: parity matched) and 12-06 12:04 (bool gate suite: 31/32, first difference Fillet 1; earlier suites stopped at Mutual trim 1 first).
 - [x] P2 **THICKEN-CORNERED-SHEET-JOINED (bool, from skasm 12-07)** VERIFIED 12-07 23:54 on green 8d2134dd: all match (sw405-thin-mid; uipv-tv1-1207). (skasm sw405-thin-mid / -flip / -tips, thin sweep of a part face, s17): the FS host thickens a cornered sheet face by face (MakeThickSolidBySimple): 9333 / 9653 mm³, self-intersecting, against live's 12000 / 15000. So std's heuristic can't fail as live's does: live keeps New, ours Add. Needs a joined shell thicken in kernel C++ (the Shell/Thicken builder, bool's). skasm's patches: /root/skasm-scratch/thin-*.patch. Queued after BOOL Fillet 3 tangent section (lead 12-07).
 - [x] fixed, to verify (bool 12-07: both sides built joined and fused, sw405-thin-mid 15000 mm³ as live) P2 **THICKEN-CORNERED-SHEET-JOINED (bool, from skasm 12-07)** (skasm sw405-thin-mid / -flip / -tips, thin sweep of a part face, s17): the FS host thickens a cornered sheet face by face (MakeThickSolidBySimple): 9333 / 9653 mm³, self-intersecting, against live's 12000 / 15000. So std's heuristic can't fail as live's does: live keeps New, ours Add. Needs a joined shell thicken in kernel C++ (the Shell/Thicken builder, bool's). skasm's patches: /root/skasm-scratch/thin-*.patch. Queued after BOOL Fillet 3 tangent section (lead 12-07).
-- [ ] P1 **SURFACE-PATTERN-TOPOLOGY-640B (bool)** (corpus cf-surface-pattern, last feature Surface Pattern 5): Part 1 faces / edges /
+- [x] P1 **SURFACE-PATTERN-TOPOLOGY-640B (bool)** (corpus cf-surface-pattern, last feature Surface Pattern 5): Part 1 faces / edges /
   vertices: live 131 / 387 / 258 (108150.5 mm³); 0.4.87 and 34549565 129 / 386 / 259 (108172.1); 640b74e5 129 / 382 / 255 (108172.0):
   4 edges and 4 vertices fewer, further from live. New between 34549565 and 640b74e5; the solid-modelling commits in that range are
   bool's own sections (20f86bbdc5 extrusion x rational nurbs, e751572700 nurbs x sphere, 1edf4f2c16, 23fb55c3d2) and core's
@@ -1104,6 +1104,13 @@ Take, first differing step, live / ours. Full list: run-2148/fails.txt.
     126831.7 (+0.02%), area +5.5 mm², with bboxes within 0.02 mm. The thicken's faces are an exact offset, so the
     gap is most likely Loft 1's B-spline (core's loft fit), which live's Loft 1 face area would settle. The 2 faces
     are islands of about 0.0007 mm² between overlapping dimples, which a 0.02 mm shift makes or removes.
+  - 12-16 06:1x (lead): closed. The regression step is gone; the rest is SURFACE-PATTERN-LOFT-ACCURACY (core, P3).
+- [ ] P3 **SURFACE-PATTERN-LOFT-ACCURACY (core)** (corpus cf-surface-pattern): Part 1 after Thicken 1 is 126856.4 ± 1.0 mm³,
+  live 126831.7 (+0.02%); area 44012.9 mm², live 44007.4. Bboxes agree within 0.02 mm. Thicken's faces are an exact
+  offset, so most likely Loft 1's B-spline (our face 20482.36 mm²) is off. Downstream, Surface Pattern 3 leaves Part 1 at
+  129/386/259 against live's 131/387/258: the 2 faces are islands of about 0.0007 mm² between overlapping dimples.
+  Live capture asked 12-16 06:1x (REQUESTS, live/core/surface-pattern-1216/loft1.json: Loft 1's area, box and knots;
+  Part 1's face areas after Thicken 1).
 
 ## qa 12-06 21:2x: depth run-2027 (qa-depq, 4 takes on green 9446d6e7c: batches 395/397; suites/uipdepq-1204/run-2027): 1/4 scenarios, 114/157 states
 
