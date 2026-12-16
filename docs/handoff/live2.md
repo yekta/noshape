@@ -25,11 +25,10 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   DIALOG HOVER DONE: hm1216-dlg-<extrude|fillet|shell|boolean>-<in|pre>--t1/t2 (gen19.py, an19.py), queued 02bba52d. Seeds NEED a
   "name" field (else out/undefined.json).
   DONE 18:29 DIALOG HOVER PART 2: hm1216-dlg2-* (32 seeds, t1=t2) queued 8a95c01678, reported. Notes c261/put11.json.
-  QUEUE after cm matrix: (a) hm1216-vtx2 second view (lead 19:43): c264/gen2.py Dimetric, corners (40,0,10) (0,30,10) (40,30,0) (0,0,0) + +-0.5 px
-  on (40,0,10), Fillet + Extrude x2, unit l24-vtx2-l4 (after cmsk/cmev l4); land, tell psui + lead. (b) qa timing (lead 19:38): live regen of
-  "Boundary surface" in c2-surf-workshop-singularities (corpus copy 2fef3a91), 3 fresh runs: node /root/live2-scratch/bin/regen1216.mjs <lane> 3
-  (copies the studio, opens it, reads client regenTimes in s, deletes the copy); 11-17 value 1452 ms (1429/1559/1452). Send to qa + lead.
-  cm fixes 19:37: edge target E2 (10,0,10) (20,0,10 = midpoint POINT); edge/vertex clear on px [1500,300] (XYZ readout covers [1560,960]); retakes l24-cmev-l2/l4.
+  DONE 20:15: dc0b4f3b3d hm1216-vtx2 Dimetric corners (c264/gen2.py) psui + lead told; f03ac431a5 cm1216 body targets (14 takes);
+  Boundary surface live 1369/1384/1370 ms (median 1370; bin/regen1216.mjs, live/core/boundary-regen-1216) to lead (qa >200k; lead: P1).
+  NOW: cm1216 sk-* x8 retakes (sketch empty = px [1500,300]: (25,-25) is the Top plane JCC, probe cm1216-skempty-probe), units l24-cmsk2-l2/l4;
+  then c263/mktexts.py sk-line sk-point sk-constraint sk-empty, put.py (only sk keys), land, report <=5 lines. Edge fix E2 (10,0,10), CLRP [1500,300].
   DONE 19:45 VERTEX SUB-PX for psui: e000f363ef hm1216-vtx-fillet/extrude x2 (c264 gen.py, js/evxy.js = last pointermove/mousemove coords);
   Fillet (40,0,10) JHF, (0,0,10) JHV, (40,30,10) JHd; -0.5px x JHV; Extrude JHO/JHC/JHK; pointermove fractional, mousemove truncated. psui + lead told.
   NOW 1: CONTEXT-MENU MATRIX (lead 18:35): Part Studio right-click face/edge/vertex/part, empty, feature row, part row, sketch
