@@ -883,6 +883,9 @@ pub struct SketchEditor {
     construction_picked: Vec<EntityId>,
     /// A selection `q` was refused on (a text's box): the button stays off for it.
     construction_refused: Vec<EntityId>,
+    /// Offset started on a selected centre alone: it drops the centre and the Construction button stays shown while Offset
+    /// is on (live2 hms1215-offset-a s136, -b s78).
+    offset_centre_shown: bool,
     /// The text whose glyphs were last clicked within reach of its middle line: live picks that construction line, so the
     /// Construction button shows (live construction-btn-1203: HH's crossbar, not a NOSHAPE stroke).
     text_middle_click: Option<u32>,
@@ -1918,6 +1921,7 @@ impl SketchEditor {
             construction_from_selection: false,
             construction_picked: Vec::new(),
             construction_refused: Vec::new(),
+            offset_centre_shown: false,
             text_middle_click: None,
             show_constraints: opened_options.show_constraints,
             show_expressions: opened_options.show_expressions,
@@ -2073,6 +2077,7 @@ impl SketchEditor {
         }
         if self.tool != previous {
             self.trim_dropped.clear();
+            self.offset_centre_shown = false;
             self.pattern_label_wpp = self.world_per_px;
             self.pointer_rests = self.tool.draws();
             self.start_point_pending = self.cursor.filter(|_| self.tool.draws());
@@ -2187,6 +2192,8 @@ impl SketchEditor {
                     self.toast = Some("Can only offset a single chain at once.".into());
                     return EditOutcome::redraw();
                 }
+                let sk = &data.sketch;
+                self.offset_centre_shown = ids.is_empty() && self.selection.iter().all(|q| sk.entities().any(|e| e.center() == Some(*q)));
                 self.selection.clear();
                 if !ids.is_empty() {
                     self.start_offset(&data.sketch, ids);
@@ -8803,6 +8810,9 @@ impl SketchEditor {
         // ev1212-sketch-construction-line-q-again s25, q twice on a line, Escape, undo: the construction line selected, off.)
         if !self.construction && self.construction_from_selection && picked {
             return false;
+        }
+        if self.tool == Tool::Offset && self.offset_centre_shown {
+            return true;
         }
         // (Not with Offset or a Transform / pattern, a construction curve selected: live om204-offset-construction,
         // tf203-construction-direct.)
@@ -22626,6 +22636,22 @@ mod tests {
             (Tool::Trim, 1, 0, Tool::Trim, 0),
             (Tool::Mirror, 1, 0, Tool::Mirror, 1),
         ], "(tool, selected when it starts, selected after a click on the line, the tool after it, lines)");
+    }
+
+    /// Live2 hms1215-offset-a s136, -b s78: Offset started on a selected arc's or circle's centre drops it, and the
+    /// Construction button stays shown while Offset is on; Escape ends both.
+    #[test]
+    fn offset_on_a_selected_centre_drops_it_and_keeps_construction_shown() {
+        let (mut ed, mut d) = editor(Tool::Select);
+        let c = d.sketch.add_circle(v(0.025, 0.015), 5e-3);
+        let centre = d.sketch.entity(c).and_then(|e| e.center()).unwrap();
+        ed.selection.push(centre);
+        let before = ed.construction_shown(&d);
+        ed.set_tool(Tool::Offset);
+        ed.apply_preselection(&mut d);
+        let during = (ed.selection.clone(), ed.construction_shown(&d));
+        ed.cancel();
+        assert_eq!((before, during, ed.tool, ed.construction_shown(&d)), (true, (vec![], true), Tool::Select, false));
     }
 
     /// Live2 hms1215-dim-c, -trim-a/b/c: Dimension and Trim drop a selected model edge when they start; Trim drops a
