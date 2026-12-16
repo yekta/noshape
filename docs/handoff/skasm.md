@@ -23,8 +23,13 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
       check", rows c46f8524). Recheck the inference against them. With it, sk550-trim-wide-hover-selected s38: live drops
       the selection on a single 118 px move along the selected line, which conflicts with my 12-10 "moving along keeps it"
       rule (be5a53111e, sk547 s37); our runner walks that step (live moves: 1).
-    - NEXT 2 (lead 12:5x): under Trim live lights a spline's fit points and the spline. jr1: the fit point and the handle
-      tip light the same pixels as the spline; ours lights the arm at the tip.
+    - THEN, in this order (lead 19:1x): (a) offset-a/b, the tool shows as Construction where live shows Offset; (b) offset-d,
+      Offset keeps the handle; (c) ea167-trim s31, the Line tool; (d) under Trim live lights a spline's fit points and
+      the spline (jr1: the fit point and handle tip light the same pixels as the spline; ours lights the arm at the
+      tip). The Measure "Point" readout and the empty iso click went to psui. live2 is removing the old hms1215-trim
+      walk seeds.
+    - Drift recheck replay: rp59 (vibe2 ~/agents/skasm-keep/rp59.sh, local ~/tmp/skasm/rp59.log, b65): sk547 x3,
+      sketch-line-on-line-mid i-v, sk550-trim-wide-hover-selected.
     - Old walk seeds hms1215-trim-a/b/d--t1/t2 contradict jr1: live2 to drop them.
     - Open: a-stop-quarter x4 (psui's pixel-centre point square vs live at 8 px).
   - 12-16 05:2x STATE. 8e4fff57 (fallback: the 3 px pre-click midpoint wake dropped) queued 03:11, not on main at
