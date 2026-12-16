@@ -33,7 +33,10 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   DONE 21:2x skasm probes queued 9371e7c5 (c265/gen.py, an.py, js/scon.js; lead relays, skasm >200k): the rectangle decides mid-i (MIDPOINT,
   JFB only) vs mid-iv (JFB,IB = line + Origin -> VERTICAL to Origin); ea167-trim: Show constraints on, live MAKES the line (12-04 take stale).
   DONE 21:5x hm1216-vtx4 real Isometric queued c657a923 (c264/gen4.py): (40,30,0) JHZ as Trimetric (Dimetric JHJ outlier); mids: JHt top-left
-  edge, JHZ bottom-right edge. psui + lead told. QUEUE EMPTY (asked lead for next).
+  edge, JHZ bottom-right edge. psui + lead told.
+  NOW (lead 21:0x): SKETCH INFERENCE PRIORITY matrix for skasm: c266/gen.py -> sk1216-inf-<mid-origin|end-mid|line-point|isect-end|vtx-point|
+  align-point>[-z2]--t1/t2 (z2 = 8 wheel ticks ~x2), lists list-inf-2/4, units l24-inf-l2/l4 from 21:08; c266/an.py <name>. Targets = face proj + dpx;
+  Onshape uses the TRUNCATED mouse px (+0.5 x, -0.5 y): report effective distances. Then texts, put, land, report <=5 lines (lead relays to skasm).
   DONE 17:40 LOFT-MID-KNOT: live/core/loft-knots-1216 (11 lofts incl. I/J/K + poles, knots.json, loftknots.fs, read.fs); core + lead told. Kit
   l24/c262 (gen.py cases -> body.fs; bin/lkapi.mjs REST via lane page). Scratch doc ed7bc3ac (keep until core is done, then delete).
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
