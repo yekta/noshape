@@ -1366,7 +1366,10 @@ fn vs_point(@builtin(vertex_index) index: u32, p: PointIn) -> PointOut {
     let half = size * g.viewport.z * 0.5;
     // A sketch point's disc stands off its plane toward the eye by twice its radius: drawn flat at the point's depth,
     // the half of an 11 px hover disc over a tilted plane's far side was hidden by the plane (the user's "offset" disc).
-    if ((p.style & 128u) != 0u && (p.style & 2u) == 0u) {
+    // An unlit spline handle tip (style 64) sits just behind the sketch's lines, unlifted: a lit spline's band covers
+    // it (live hms1215 none-handle).
+    let tip_under = (p.style & 64u) != 0u && (st & (HOVER | SELECTED)) == 0u;
+    if ((p.style & 128u) != 0u && (p.style & 2u) == 0u && !tip_under) {
         let toward = select(-g.camera_fwd.xyz, normalize(g.camera_pos.xyz - w), g.camera_pos.w > 0.5);
         let right = normalize(cross(g.camera_fwd.xyz, g.camera_up.xyz));
         let step = 1e-3;
@@ -1388,7 +1391,7 @@ fn vs_point(@builtin(vertex_index) index: u32, p: PointIn) -> PointOut {
         c.z = c.z + plane_rise(w, inst.normal_m[3].xyz, off) * c.w;
     }
     // Onshape's offsets: points 9 units, faces 27.
-    if ((p.style & 2u) != 0u) { c.z = c.w; } else { c = in_front_of_faces(c, 18.0); }
+    if ((p.style & 2u) != 0u) { c.z = c.w; } else { c = in_front_of_faces(c, select(18.0, 10.0, tip_under)); }
     // params.x bit 2 (Instance::selected_only): only its hovered or selected points.
     // Bit 7 (Instance::unlit_only): only the others (all in the pick pass, which has no lit copy).
     let lit_point = (st & (HOVER | SELECTED)) != 0u;

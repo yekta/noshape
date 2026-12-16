@@ -4507,6 +4507,21 @@ macro_rules! b12_cells {
     )*};
 }
 
+/// Live hms1215 none-handle (spline selected): the spline's band draws over its handle tips (the tip mostly orange, bits
+/// of its ring beside it), not the tip's white middle over the band.
+#[gpui::test]
+fn a_selected_splines_band_covers_its_handle_tips(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let (m, p, q) = b12_splines(cx, "spline-tip-band", false);
+    b12_drive(cx, &m, p, q, B12::Selected);
+    let start = m.screen(cx, [60., 5., 0.]);
+    let c = m.crop(cx, start);
+    let white = near_centre(&c, 25.0).filter(|x| x.iter().all(|&v| v >= 0xfc)).count();
+    let orange = near_centre(&c, 25.0).filter(|x| close(*x, 0xffa90a, 24)).count();
+    println!("spline start, selected: {white} white px, {orange} band px");
+    assert!(orange >= 20 && white <= 4, "{white} white px (the tip's middle over the band), {orange} band px");
+}
+
 /// Live sketch-hover-text-states: "HH" in two boxes 8 mm high.
 fn b12_texts(cx: &mut TestAppContext, name: &str, on_face: bool) -> (Matrix, DVec2, DVec2) {
     let (x, y, z) = if on_face { (5., 4., 20.) } else { (60., 2., 0.) };
