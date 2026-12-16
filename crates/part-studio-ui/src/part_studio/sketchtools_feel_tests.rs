@@ -961,6 +961,15 @@ fn trim_lights_a_lone_line_a_free_point_and_a_spline_not_a_dropped_fit_point(cx:
     });
     assert!(arm.is_some(), "the spline's handle arm");
     assert_eq!(trim_with(cx, spline.into_iter().chain(arm).collect()), vec![spline.unwrap()], "a selected handle drops, the spline stays (s163)");
+    let tip = cx.update(|cx| {
+        let v = view.read(cx);
+        let ed = v.sketch.as_ref()?;
+        let data = v.sketch_data(cx)?;
+        let q = data.sketch.endpoints(arm?).and_then(|(_, b)| data.sketch.point(b))?;
+        v.viewport.read(cx).project(ed.frame.to_world(q)).map(|s| (s.x, s.y))
+    });
+    let tip = tip.expect("the handle's tip on screen");
+    assert_eq!(lit(cx, tip), spline, "the handle's tip lights the spline, not the handle (jr1)");
     assert_eq!(trim_with(cx, fit.into_iter().collect()), vec![], "a selected fit point drops");
     assert_eq!([lit(cx, (560., 460.)), lit(cx, (620., 500.))], [None, end], "the dropped fit point dark, the end lit");
 }

@@ -1357,6 +1357,11 @@ impl PartStudioView {
         if points.iter().any(|q| ed.trim_dropped.contains(q) && !is_end(q)) {
             return None;
         }
+        // A spline's handle tip lights the spline, as its fit point does, not the handle (live2 hms1215-trim-d jr1: the same
+        // pixels lit at the tip, the fit point and on the spline).
+        if let Some(spline) = points.iter().find_map(|q| sk.users_of_point(*q).into_iter().find_map(|c| sk.entity(c).and_then(|e| e.handle_of))) {
+            return Some(spline);
+        }
         let dist = |e: noshape_sketch::EntityId| match &screen {
             Some(m) => sk.screen_distance_to(e, p, m),
             None => sk.distance_to(e, p),
