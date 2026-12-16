@@ -898,6 +898,15 @@ pub fn v_corners_body(shape: &Shape, corners: &[Corner], r: f64) -> FResult<Opti
             return Ok(None);
         };
         let ons: Vec<Shape> = vs.iter().zip(&ext).flat_map(|(v, x)| std::iter::once(x.clone()).chain(v.wall.map(|w| faces[w].clone()))).collect();
+        // (The edges the corners left as they were keep their ends: the merge joined the three arcs round
+        // c2-impeller-loft's front face in its Fillet 29, live's three.)
+        let span = |e: &Shape| e.edge_info().ok().map(|i| (i.start, i.end, i.length));
+        let old: Vec<(DVec3, DVec3, f64)> = old_edges.iter().filter_map(span).collect();
+        let same = |(a, b, l): (DVec3, DVec3, f64)| old.iter().any(|&(x, y, m)| (l - m).abs() < tol && ((a.distance(x) < tol && b.distance(y) < tol) || (a.distance(y) < tol && b.distance(x) < tol)));
+        let whole: Vec<Shape> = sewn.edges().into_iter().filter(|e| span(e).is_some_and(same)).collect();
+        if !whole.is_empty() {
+            k::mark_kept_ends(&sewn, &whole)?;
+        }
         let body = k::merge_faces_on_all(&sewn, &ons)?;
         // (Each face after the merges: the sewn face of the same box, or for a merged one the largest inside its box.)
         let before: Vec<k::BoundingBox> = sewn.faces().iter().map(|f| f.bounding_box(false)).collect::<Result<_, _>>()?;

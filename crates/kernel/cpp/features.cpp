@@ -18098,7 +18098,7 @@ std::unique_ptr<OcShape> merge_faces_on_all(const OcShape& in, const OcShapeList
     const occ::handle<Geom_Surface> g = BRep_Tool::Surface(TopoDS::Face(on), l);
     gs.emplace_back(g, l);
   }
-  // The faces on them; every other edge kept as it is.
+  // The faces on them; every other edge kept as it is, and the marked ones (keep_marked_edges).
   int       n = 0;
   ShapeIMap mine;
   for (TopExp_Explorer fx(s, TopAbs_FACE); fx.More(); fx.Next())
@@ -18119,6 +18119,7 @@ std::unique_ptr<OcShape> merge_faces_on_all(const OcShape& in, const OcShapeList
   for (int i = 1; i <= all.Extent(); ++i)
     if (!mine.Contains(all(i)))
       u.KeepShape(all(i));
+  keep_marked_edges(u, s);
   u.Build();
   if (u.Shape().IsNull())
     fail_op("the faces could not be merged");

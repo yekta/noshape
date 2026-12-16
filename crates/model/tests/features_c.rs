@@ -8159,6 +8159,9 @@ fn impeller_fillet_29_builds_lives_v_corner_faces() {
     let r = s.ok();
     let shape = &r.context.bodies[0].shape;
     assert_eq!((shape.faces().len(), shape.solids().len(), shape.is_valid()), (39, 1, true));
+    // The front face's three arcs (52.683 mm each) stay three, as live's JJV, JJd and JJh.
+    let arcs = shape.edges().iter().filter(|e| e.edge_info().is_ok_and(|i| matches!(i.curve, noshape_kernel::Curve::Circle { .. }) && near(i.length, mm(52.683), mm(1e-3)))).count();
+    assert_eq!(arcs, 3, "the front face's arcs");
     // (Live's new faces: area mm², box min and max in mm; ours within 0.5 % and 0.015 mm.)
     let live = [
         (8.9186, [0.704, 0.49, -46.774], [7.0, 1.335, -42.655]),
