@@ -27,6 +27,10 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   Owners told by lead: skasm f3f237a19a (Trim), psui (drag-over, set_tool/trim_started). Probes hms1216-trim-jump-probe/idle unlanded.
   MATERIAL retakes DONE: queued 3a7b0b15. Live NOW has 3 tabs (Library/Custom/Variable); stresses follow Workspace units (psi in block
   start; old takes Pa). material-library-property-fields field clicks renamed (Pa)->(psi). Queue empty: ask the lead.
+  DRIFT CHECK DONE (17:0x 12-16): 109 pre-12-12 seeds named by psui/skasm replays (c261/drift-all.txt, an18.py, --d16/--d16b);
+  97 same, 3 lane-remembered settings, 8 sketch drifted (landed c46f8524), der46 seed fix (3820c2a1).
+  DIALOG HOVER DONE: hm1216-dlg-<extrude|fillet|shell|boolean>-<in|pre>--t1/t2 (gen19.py, an19.py), queued 02bba52d. Seeds NEED a
+  "name" field (else out/undefined.json). Queue empty: ask the lead.
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
 - put.py refuses when main's seed differs (PUT_OVERWRITE=1). Chains: wait on count > base (base = count BEFORE the predecessor). Recorder 12-14.1 list.submenu (DECISIONS e67545864e).
   Facts: shift-click on a dim drops geometry selection; wheel = page.mouse.wheel(0,dy); camera ease ~0.6-0.7 s; Sketch Offset = pick + Enter;
