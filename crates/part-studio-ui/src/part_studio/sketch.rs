@@ -940,6 +940,7 @@ impl PartStudioView {
     fn model_snap(&self, cursor: DVec2, vp: &Viewport) -> Option<ExternalSnap> {
         if let Some(ed) = &self.sketch {
             ed.model_lines.get_or_init(|| model_straight_edges(&self.display, &ed.frame));
+            ed.sketch_lines.get_or_init(|| other_sketch_lines(&self.display, &ed.frame, ed.feature));
         }
         let own = matches!(&self.hover, Some(Reference::SketchEntity { sketch, .. }) if Some(*sketch) == self.sketch.as_ref().map(|ed| ed.feature));
         let lit = self.unhovered_snap(self.hover.as_ref().and_then(|r| self.model_snap_of(r, cursor, vp)), own, cursor, vp);
@@ -8574,6 +8575,26 @@ fn model_straight_edges(display: &noshape_model::display::StudioDisplay, frame: 
             let Some(dir) = (z - a).try_normalize() else { continue };
             if q.iter().all(|p| (*p - a).perp_dot(dir).abs() <= (z - a).length() * 1e-6) {
                 out.push((r.clone(), a, z));
+            }
+        }
+    }
+    out
+}
+
+/// The other shown sketches' straight lines lying in `frame`'s plane, in the sketch, by reference and ends.
+fn other_sketch_lines(display: &noshape_model::display::StudioDisplay, frame: &PlaneFrame, own: FeatureId) -> Vec<(Reference, DVec2, DVec2)> {
+    let mut out = Vec::new();
+    for s in display.sketches.iter().filter(|s| s.feature != own && !s.hidden) {
+        for c in s.curves.iter().filter(|c| !c.handle && c.points.len() >= 2) {
+            let w: Vec<DVec3> = c.points.iter().map(|v| DVec3::new(v[0] as f64, v[1] as f64, v[2] as f64)).collect();
+            if !w.iter().all(|p| (frame.to_world(frame.to_local(*p)) - *p).length() < 1e-6) {
+                continue;
+            }
+            let q: Vec<DVec2> = w.iter().map(|p| frame.to_local(*p)).collect();
+            let (a, z) = (q[0], q[q.len() - 1]);
+            let Some(dir) = (z - a).try_normalize() else { continue };
+            if q.iter().all(|p| (*p - a).perp_dot(dir).abs() <= (z - a).length() * 1e-6) {
+                out.push((Reference::SketchEntity { sketch: s.feature, entity: c.entity }, a, z));
             }
         }
     }

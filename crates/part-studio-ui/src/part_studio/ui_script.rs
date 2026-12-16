@@ -253,6 +253,8 @@ impl PartStudioView {
                     Reference::Origin if self.sketch.is_none() && self.edit.is_none() => json!({ "kind": "FEATURE", "owner": Value::Null }),
                     // A Plane feature's plane is a face no part owns (live de49-replaceface-follows-plane s34, import24-*-split-plane).
                     Reference::FeaturePlane(_) | Reference::ConstructionPlane { .. } => json!({ "kind": "FACE", "owner": Value::Null }),
+                    // (Another sketch's curve in a sketch: an edge no part owns.)
+                    Reference::SketchEntity { .. } if kind == "EDGE" => json!({ "kind": "EDGE", "owner": Value::Null }),
                     _ => json!({ "kind": kind, "owner": if own { Value::Null } else { owner.into() } }),
                 }
             })
@@ -1023,6 +1025,14 @@ impl PartStudioView {
             Reference::MeshPoint { .. } => ("VERTEX", body(r)),
             Reference::Plane(p) => ("PLANE", format!("{p:?}")),
             Reference::Origin => ("VERTEX", "Origin".to_string()),
+            // Another sketch's curve picked in a sketch is its wire's edge, owned by no part (live hms1215-none-c s63:
+            // Sketch 1's line from Sketch 2, EDGE; its corner point stays SKETCH_ENTITY of Sketch 1, s89).
+            Reference::SketchEntity { sketch, entity }
+                if self.sketch.as_ref().is_some_and(|ed| ed.feature != *sketch)
+                    && self.display.sketches.iter().any(|s| s.feature == *sketch && s.curves.iter().any(|c| c.entity == *entity)) =>
+            {
+                ("EDGE", String::new())
+            }
             Reference::SketchEntity { sketch, .. } => ("SKETCH_ENTITY", feature_name(*sketch)),
             // (A new sketch isn't in the list yet: its dialog's name.)
             Reference::SketchRegion { sketch, key } if self.imprinted_region(*sketch, key) => {

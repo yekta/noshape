@@ -802,6 +802,8 @@ pub struct SketchEditor {
     /// The model's straight edges in the sketch's plane: each one's reference and ends (the view fills it once a
     /// sketch is open; a woken one gives a perpendicular and its ends' alignments).
     pub model_lines: std::sync::OnceLock<Vec<(noshape_model::reference::Reference, DVec2, DVec2)>>,
+    /// The other shown sketches' straight lines in the sketch's plane, as [`Self::model_lines`] (the view fills it).
+    pub sketch_lines: std::sync::OnceLock<Vec<(noshape_model::reference::Reference, DVec2, DVec2)>>,
     /// The model's vertices in the sketch's plane (the view fills it once a sketch is open; one behind a part snaps too).
     pub model_vertices: std::sync::OnceLock<Vec<(noshape_model::reference::Reference, DVec2)>>,
     pub selection: Vec<EntityId>,
@@ -1876,6 +1878,7 @@ impl SketchEditor {
             external_snap: None,
             model_centres: std::sync::OnceLock::new(),
             model_lines: std::sync::OnceLock::new(),
+            sketch_lines: std::sync::OnceLock::new(),
             model_vertices: std::sync::OnceLock::new(),
             selection: Vec::new(),
             selected_pattern: None,
@@ -2644,6 +2647,25 @@ impl SketchEditor {
         out
     }
 
+    /// A circle's radius point tangent to another sketch's line in the plane, as to a hovered one (within 6 px of the
+    /// touch point), off the line too (live hms1215-none-c, -line-c s35: the rim 20 mm below Sketch 1's line x = 30,
+    /// on its line: TANGENT).
+    fn sketch_line_tangent(&mut self, p: DVec2) {
+        if !self.radius_point() || self.inference.is_some() || self.shift_held {
+            return;
+        }
+        let centre = self.clicks[0].pos;
+        let feet = self.sketch_lines.get().into_iter().flatten().filter_map(|(r, a, z)| {
+            let t = (*z - *a).try_normalize()?;
+            let foot = *a + t * (centre - *a).dot(t);
+            Some((r, t, foot, (p - foot).length()))
+        });
+        let near = feet.filter(|x| x.3 <= self.world_per_px * 6.0 && (x.2 - centre).length() > 1e-9);
+        let Some((reference, tangent, foot)) = near.min_by(|a, b| a.3.total_cmp(&b.3)).map(|x| (x.0.clone(), x.1, x.2)) else { return };
+        self.inference = Some(Inference { kind: InferenceKind::Tangent, position: foot, entity: None, reference: None, constraints: Vec::new(), distance: 0.0, priority: 0 });
+        self.external_snap = Some(ExternalSnap::Edge { position: foot, tangent, reference, midpoint: false });
+    }
+
     /// The pointer places a circle's radius point (its centre clicked).
     fn radius_point(&self) -> bool {
         self.tool == Tool::Circle && self.clicks.len() == 1
@@ -2929,6 +2951,7 @@ impl SketchEditor {
         let Some(p) = self.cursor.filter(|_| self.tool.draws()) else { return };
         self.external_snap = None;
         self.inference = self.infer(sk, p, self.shift_held);
+        self.sketch_line_tangent(p);
     }
 
     /// Current anchor of the tool (last click; a chained line starts at the
@@ -3117,6 +3140,7 @@ impl SketchEditor {
                 }
             }
             self.inference = self.infer(&data.sketch, p, shift);
+            self.sketch_line_tangent(p);
             // Live (feel retaken 11-18): a point wakes for alignment as soon as a snap lands on it (its
             // wakeupInferenceSource, no rest time: a 10 ms rest or a slow pass wakes it) and stays woken for the line.
             let snapped = self.inference.as_ref().filter(|i| matches!(i.kind, InferenceKind::Endpoint | InferenceKind::Center)).and_then(|i| i.entity).filter(|e| is_point(&data.sketch, *e));
@@ -15315,6 +15339,26 @@ mod tests {
             if !on {
                 assert_eq!((line.1.y - 24.23e-3).abs() < 1e-9, started, "started {started} at {at:?}: {line:?}");
             }
+        }
+    }
+
+    /// Live hms1215-none-c, -line-c s35 (Top, 0.275 mm/px): a circle centred (20, 25), its rim clicked at (30, 25) on
+    /// the line of Sketch 1's line x = 30 (y 45 to 65), 20 mm below it: TANGENT to it; 7 px off, nothing.
+    #[test]
+    fn a_circle_rim_on_another_sketchs_line_is_tangent_to_it_as_live_hms1215() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let wpp = 0.275e-3;
+        for (off_px, tangent) in [(0.2, true), (7.0, false)] {
+            let (mut ed, mut d) = editor(Tool::Circle);
+            ed.world_per_px = wpp;
+            ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+            let edge = noshape_model::reference::Reference::SketchEntity { sketch: FeatureId(9), entity: 3 };
+            assert!(ed.sketch_lines.set(vec![(edge, mm(30.0, 45.0), mm(30.0, 65.0))]).is_ok());
+            click(&mut ed, &mut d, mm(20.0, 25.0));
+            ed.pointer_move(&mut d, mm(30.0, 25.0) + v(off_px * wpp, 0.0), false, false);
+            let at = ed.inference.as_ref().filter(|i| i.kind == InferenceKind::Tangent).map(|i| i.position);
+            let snap = matches!(ed.external_snap, Some(ExternalSnap::Edge { midpoint: false, .. }));
+            assert_eq!((at.is_some_and(|q| (q - mm(30.0, 25.0)).length() < 1e-9), snap), (tangent, tangent), "{off_px} px off");
         }
     }
 
