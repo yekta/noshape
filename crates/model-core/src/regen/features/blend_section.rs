@@ -1705,6 +1705,8 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
     let mut past_faces = false;
     // (A folding piece between two lines' pieces: its corner, filled after the Booleans.)
     let mut pinched: Option<(usize, [DVec3; 3])> = None;
+    // (A folding piece begun where its contact crosses a line's: its corner, filled after the Booleans.)
+    let mut crossed_corner: Option<(usize, [DVec3; 3])> = None;
     for &(lo, hi, held) in ranges.iter().filter(|_| !ball) {
     if general || held {
         const N: usize = 64;
@@ -1824,6 +1826,82 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
         if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() && folds.iter().any(Option::is_some) {
             eprintln!("section blend: folds {folds:?}");
         }
+        // A folding piece after a line's starts where its contact on the face it folds on crosses the line's, unclipped
+        // (live c2-cov2-face-blend-partial-fillet's Fillet 3: the y 37 line to z 15.70, then the ellipse's offset).
+        let mut crossed: Vec<Option<f64>> = vec![None; pieces.len()];
+        for (pi, &(plo, phi, _)) in pieces.iter().enumerate() {
+            let Some((side, _)) = folds[pi] else { continue };
+            if pi == 0 || !matches!(chain[pieces[pi - 1].2].shape.edge_curve(), Ok(k::Curve::Line { .. })) {
+                continue;
+            }
+            let nudge = 1e-9 * total;
+            // (Not where its contact crosses the next line's too: the lines either side pinch it into a three-sided corner,
+            // filled whole, live c2-body-draft-naming's Fillet 2.)
+            if pi + 1 < pieces.len() && matches!(chain[pieces[pi + 1].2].shape.edge_curve(), Ok(k::Curve::Line { .. })) {
+                let (ap, afr, afirst, _) = station(phi + nudge)?;
+                let own_end = station(phi - nudge)?.1;
+                if let Some(j2) = (0..2).find(|&j| afr.m[j].dot(own_end.m[side]) > 1.0 - 1e-6) {
+                    let s2 = setbacks(&afr, spec, afirst)?;
+                    let (a2, w2) = (ap + afr.u[j2] * [s2.0, s2.1][j2], afr.u[j2]);
+                    let h = |x: f64| -> FResult<f64> {
+                        let (p, fr, first, _) = station(x)?;
+                        let s = setbacks(&fr, spec, first)?;
+                        Ok((p + fr.u[side] * [s.0, s.1][side] - a2).dot(w2))
+                    };
+                    let hs: Vec<f64> = (1..32).map(|k| h(plo + (phi - plo) * k as f64 / 32.0)).collect::<FResult<_>>()?;
+                    let tol = scale * 1e-7;
+                    if hs.iter().any(|&v| v > tol) && hs.iter().any(|&v| v < -tol) {
+                        continue;
+                    }
+                }
+            }
+            let (bp, bfr, bfirst, _) = station(plo - nudge)?;
+            let own = station(plo + nudge)?.1;
+            let Some(j) = (0..2).find(|&j| bfr.m[j].dot(own.m[side]) > 1.0 - 1e-6) else { continue };
+            let bs = setbacks(&bfr, spec, bfirst)?;
+            let (a, w) = (bp + bfr.u[j] * [bs.0, bs.1][j], bfr.u[j]);
+            let g = |x: f64| -> FResult<f64> {
+                let (p, fr, first, _) = station(x)?;
+                let s = setbacks(&fr, spec, first)?;
+                Ok((p + fr.u[side] * [s.0, s.1][side] - a).dot(w))
+            };
+            // From the far end back to the first station across the line's contact, then bisected.
+            let far = g(phi - nudge)?;
+            let tol = scale * 1e-7;
+            if far.abs() <= tol {
+                continue;
+            }
+            let (mut out, mut back) = (phi - nudge, None);
+            for s in 1..64 {
+                let x = phi - (phi - plo) * s as f64 / 64.0;
+                if g(x)? * far.signum() < -tol {
+                    back = Some(x);
+                    break;
+                }
+                out = x;
+            }
+            let Some(mut inn) = back else { continue };
+            if inn <= plo + 1e-3 * (phi - plo) {
+                continue;
+            }
+            for _ in 0..48 {
+                let mid = (inn + out) / 2.0;
+                match g(mid)? * far.signum() <= 0.0 {
+                    true => inn = mid,
+                    false => out = mid,
+                }
+            }
+            // Its corner: A where the contacts cross, B its other contact there, C the line's other contact at the joint.
+            let (p, fr, first, _) = station(out)?;
+            let s = setbacks(&fr, spec, first)?;
+            let s = [s.0, s.1];
+            crossed_corner = Some((pieces[pi].2, [p + fr.u[side] * s[side], p + fr.u[1 - side] * s[1 - side], bp + bfr.u[1 - j] * [bs.0, bs.1][1 - j]]));
+            // (Begun a fifth of the way back: begun on the line's contact, or a tenth back, the Booleans failed.)
+            crossed[pi] = Some(out - 0.2 * (out - plo));
+        }
+        if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() && crossed.iter().any(Option::is_some) {
+            eprintln!("section blend: crossed {crossed:?}");
+        }
         let last_piece = pieces.len() - 1;
         // A round's sections as wires (its bare loft reads only those); a chamfer's as faces (its loft's history).
         let section = if spec.reference.is_some() { section_face } else { section_wire };
@@ -1849,17 +1927,19 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
         };
         let mut jobs = Vec::new();
         for (pi, &(plo, phi, ci)) in pieces.iter().enumerate() {
+            let plo = crossed[pi].unwrap_or(plo);
             // (A chamfer as sections: a ruled face, fewer sections; its cut took most of its time. At 24 a long curved
             // chain's loft strayed: c2-surf-workshop-knifehandle's mirrored chamfer faces 319.00 / 319.48 mm², live 319.35.)
             let total_n = if spec.reference.is_some() { 48 } else { N };
             let total_n = if held && pieces.len() > 1 { total_n.max(24 * pieces.len()) } else { total_n };
             let n = if pieces.len() > 1 { ((total_n as f64 * (phi - plo) / (hi - lo)).ceil() as usize).max(6) } else { total_n };
             // (A folding piece's sections twice as dense: at the usual count its side on a curved face left slivers there.)
-            let n = if folds[pi].is_some() { 2 * n } else { n };
+            let fold = folds[pi].filter(|_| crossed[pi].is_none());
+            let n = if fold.is_some() { 2 * n } else { n };
             // (Stations a hair inside a piece: one at its end vertex belongs to its own edge.)
             let nudge = if pieces.len() > 1 { 1e-9 * total } else { 0.0 };
             let line_at = |q: usize| matches!(chain[pieces[q].2].shape.edge_curve(), Ok(k::Curve::Line { .. }));
-            if let Some((side, _)) = folds[pi]
+            if let Some((side, _)) = fold
                 && pi > 0
                 && pi < last_piece
                 && line_at(pi - 1)
@@ -1963,7 +2043,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                     r => r,
                 };
                 // (A folding piece's sections clipped a tenth short of its least radius on the side it folds on.)
-                let face = match folds[pi] {
+                let face = match fold {
                     Some((side, rho)) => {
                         let (u, v) = (fr.u[side], fr.u[1 - side]);
                         let c = u.dot(v);
@@ -2036,13 +2116,18 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
         use rayon::prelude::*;
         let legacy = k::kernel_legacy();
         let chamfer = spec.reference.is_some();
+        // A round's line between planes: its sections all one, extruded (a cylinder, as live's; lofted, a B-spline).
+        let prism = |ci: usize| {
+            !chamfer && !held && !closed && matches!(chain[ci].shape.edge_curve(), Ok(k::Curve::Line { .. })) && ef.get(chain[ci].index).is_some_and(|fs| fs.iter().all(|&f| faces[f as usize].is_planar()))
+        };
         let lofts = jobs
             .par_iter()
             // Every section starts at its corner: a curvature section's B-spline wires twisted otherwise.
-            .map(|(_, _, secs, starts, _, _)| {
-                k::with_kernel_legacy(legacy.clone(), || match chamfer {
-                    true => k::loft(secs, &k::LoftOptions { solid: true, closed, start_points: Some(starts.clone()), ..Default::default() }),
-                    false => k::loft_tool(secs, closed, starts),
+            .map(|(_, ci, secs, starts, _, _)| {
+                k::with_kernel_legacy(legacy.clone(), || match (chamfer, prism(*ci), secs.first(), starts.first().zip(starts.last())) {
+                    (false, true, Some(first), Some((a, b))) => k::make_face_from_wire(first, true).and_then(|f| k::extrude(&f, *b - *a)),
+                    (true, ..) => k::loft(secs, &k::LoftOptions { solid: true, closed, start_points: Some(starts.clone()), ..Default::default() }),
+                    _ => k::loft_tool(secs, closed, starts),
                 })
             })
             .collect::<Result<Vec<_>, _>>()?;
@@ -2615,6 +2700,17 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
         let filled = fill_pinched_corner(&shape, &names, &corner_name, corner, scale)?;
         if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() {
             eprintln!("section blend: pinched corner filled: {}", filled.is_some());
+        }
+        if let Some((s, n)) = filled {
+            (shape, names) = (s, n);
+        }
+    }
+    if let Some((ci, corner)) = crossed_corner {
+        let ename = body.edges[chain[ci].index].clone();
+        let corner_name = Arc::new(TopoName::face(feature, Role::Blend(Arc::new(TopoName::Split { parent: ename, by: feature, ordinal: 1 }))));
+        let filled = fill_crossed_corner(&shape, &names, &corner_name, corner, scale)?;
+        if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() {
+            eprintln!("section blend: crossed corner {corner:?} filled: {}", filled.is_some());
         }
         if let Some((s, n)) = filled {
             (shape, names) = (s, n);
@@ -7137,6 +7233,159 @@ pub fn chamfer_offsets(shape: &Shape, e: usize, faces: [&Shape; 2], chamfer: Cha
         return Ok(None);
     }
     Ok(Some(Some([curves[0](x[0]).0.length(), curves[1](x[1]).0.length()])))
+}
+
+/// A folding round begun where its contact crosses the line's before it (live c2-cov2-face-blend-partial-fillet's Fillet 3,
+/// its SPLINE face): the line's round cut from A (the contacts' crossing) to C (the line's other contact at the joint),
+/// the folding round from A to B (its other contact there), the face under both from C to B, each straight in its
+/// parameters; the faces within the three points' box (the cuts' corner side, the run-on pieces) replaced by one fill on
+/// their rim. None where it doesn't come out one valid solid.
+fn fill_crossed_corner(shape: &Shape, names: &[Name], corner: &Name, [a, b, c]: [DVec3; 3], scale: f64) -> FResult<Option<(Shape, Vec<Name>)>> {
+    let tol = scale * 1e-7;
+    let faces = shape.faces();
+    let made = (|| -> Result<Option<(Shape, Vec<Name>)>, k::KernelError> {
+        let on = |f: &Shape, p: DVec3| f.contains_point(p, tol * 100.0).unwrap_or(false);
+        let near = |p: DVec3, q: DVec3| p.distance(q) < tol * 100.0;
+        // (The lofted round's contact a few tenths of a micron off: the points snapped to the body's vertices, faces
+        // found a little wider.)
+        let vertices: Vec<DVec3> = shape.vertices().iter().filter_map(|v| v.vertex_point().ok()).collect();
+        let snap = |p: DVec3| vertices.iter().copied().filter(|q| q.distance(p) < tol * 1e3).min_by(|x, y| x.distance(p).total_cmp(&y.distance(p))).unwrap_or(p);
+        let (a, b, c) = (snap(a), snap(b), snap(c));
+        let near_face = |f: &Shape, p: DVec3| f.contains_point(p, tol * 1e3).unwrap_or(false);
+        let pick = |p: DVec3, q: DVec3| {
+            let v: Vec<usize> = (0..faces.len()).filter(|&i| !faces[i].is_planar() && near_face(&faces[i], p) && near_face(&faces[i], q)).collect();
+            (v.len() == 1).then(|| v[0])
+        };
+        let cut = |i: usize, p: DVec3, q: DVec3| -> Result<Shape, k::KernelError> {
+            let f = &faces[i];
+            let (pp, pq) = (f.project_point(p)?, f.project_point(q)?);
+            let mut pts = (0..=16).map(|j| f.point_at_uv(pp.u + (pq.u - pp.u) * j as f64 / 16.0, pp.v + (pq.v - pp.v) * j as f64 / 16.0)).collect::<Result<Vec<_>, _>>()?;
+            (pts[0], pts[16]) = (p, q);
+            k::make_edge_on(f, &pts)
+        };
+        let (Some(fac), Some(fab), Some(fcb)) = (pick(a, c), pick(a, b), pick(c, b)) else { return Ok(None) };
+        // B on the edge the folding round and the face under it share.
+        let (body_ef, body_edges) = (shape.edge_faces()?, shape.edges());
+        let bv = k::make_vertex(b)?;
+        let mut b = b;
+        let mut best = f64::INFINITY;
+        for (e, fs) in body_edges.iter().zip(&body_ef) {
+            if fs.contains(&(fab as u32)) && fs.contains(&(fcb as u32)) {
+                let d = k::distance(&bv, e)?;
+                if d.distance < best {
+                    (best, b) = (d.distance, d.point_b);
+                }
+            }
+        }
+        let cuts = [cut(fac, a, c)?, cut(fab, a, b)?, cut(fcb, c, b)?];
+        let split = k::imprint(shape, &cuts)?.shape;
+        let (sf, ef, edges) = (split.faces(), split.edge_faces()?, split.edges());
+        // The corner: the faces within the box of its three points (the cuts' side, and the run-on pieces inside).
+        let (lo, hi) = (a.min(b).min(c) - DVec3::splat(tol * 1e3), a.max(b).max(c) + DVec3::splat(tol * 1e3));
+        let dropped: Vec<bool> = sf.iter().map(|f| f.bounding_box(true).is_ok_and(|bb| bb.min.cmpge(lo).all() && bb.max.cmple(hi).all())).collect();
+        // Its rim, each edge with the kept face beside it, in order.
+        let mut rim: Vec<(Shape, usize, DVec3, DVec3)> = Vec::new();
+        for (ei, fs) in ef.iter().enumerate() {
+            let [f, g] = fs[..] else { continue };
+            let (f, g) = (f as usize, g as usize);
+            if dropped[f] == dropped[g] {
+                continue;
+            }
+            let i = edges[ei].edge_info()?;
+            rim.push((edges[ei].clone(), if dropped[f] { g } else { f }, i.start, i.end));
+        }
+        if rim.is_empty() {
+            return Ok(None);
+        }
+        let mut ordered = vec![rim.remove(0)];
+        let mut end = ordered[0].3;
+        while !rim.is_empty() {
+            let Some(next) = rim.iter().position(|r| near(r.2, end) || near(r.3, end)) else { return Ok(None) };
+            let r = rim.remove(next);
+            end = if near(r.2, end) { r.3 } else { r.2 };
+            ordered.push(r);
+        }
+        if ordered.len() < 3 || !near(end, ordered[0].2) {
+            return Ok(None);
+        }
+        // (Two rim edges on one kept face, an old vertex between them, as live's one edge: one edge on its surface
+        // through both, the face rebuilt on it.)
+        let mut kept = sf.clone();
+        let mut i = 0;
+        while ordered.len() > 3 && i < ordered.len() {
+            let j = (i + 1) % ordered.len();
+            if ordered[i].1 != ordered[j].1 {
+                i += 1;
+                continue;
+            }
+            let (x, y, f) = (ordered[i].clone(), ordered[j].clone(), ordered[i].1);
+            if kept[f].wires().len() != 1 {
+                return Ok(None);
+            }
+            let mid = if near(x.3, y.2) || near(x.3, y.3) { x.3 } else { x.2 };
+            let from = |e: &Shape, p: DVec3| -> Result<Vec<DVec3>, k::KernelError> {
+                let i = e.edge_info()?;
+                let mut pts = (0..=8).map(|k| e.point_at(i.first_param + (i.last_param - i.first_param) * k as f64 / 8.0)).collect::<Result<Vec<_>, _>>()?;
+                if !near(pts[0], p) {
+                    pts.reverse();
+                }
+                Ok(pts)
+            };
+            let (p0, p1) = (if near(x.2, mid) { x.3 } else { x.2 }, if near(y.2, mid) { y.3 } else { y.2 });
+            let mut pts = from(&x.0, p0)?;
+            pts.extend(from(&y.0, mid)?.into_iter().skip(1));
+            let edge = k::make_edge_on(&kept[f], &pts)?;
+            let same = |e: &Shape, g: &Shape| {
+                let (Ok(a), Ok(b)) = (e.edge_info(), g.edge_info()) else { return false };
+                e.point_at(0.5 * (a.first_param + a.last_param)).is_ok_and(|m| g.point_at(0.5 * (b.first_param + b.last_param)).is_ok_and(|n| near(m, n)))
+            };
+            let mut rest: Vec<Shape> = kept[f].edges().into_iter().filter(|e| !same(e, &x.0) && !same(e, &y.0)).collect();
+            // (The wire's edges in order, end to end.)
+            let ends = |e: &Shape| e.edge_info().map(|i| (i.start, i.end));
+            let mut tip = ends(&edge)?.1;
+            let mut chain = vec![edge.clone()];
+            while !rest.is_empty() {
+                let Some(n) = rest.iter().position(|e| ends(e).is_ok_and(|(a, b)| near(a, tip) || near(b, tip))) else { return Ok(None) };
+                let e = rest.remove(n);
+                let (a, b) = ends(&e)?;
+                tip = if near(a, tip) { b } else { a };
+                chain.push(e);
+            }
+            kept[f] = k::make_face_on_own_curves(&kept[f], &k::make_wire(&chain)?)?;
+            ordered[i] = (edge, f, p0, p1);
+            ordered.remove(j);
+        }
+        let fill = [k::Continuity::Curvature, k::Continuity::Tangent].into_iter().find_map(|continuity| {
+            let boundary: Vec<k::FillEdge> = ordered.iter().map(|(e, f, _, _)| k::FillEdge { edge: e.clone(), support: Some(kept[*f].clone()), continuity }).collect();
+            k::fill_surface(&boundary, &[]).ok().map(|r| r.shape).filter(|r| r.is_valid())
+        });
+        let Some(fill) = fill.and_then(|f| f.faces().into_iter().next()) else { return Ok(None) };
+        let mut parts: Vec<Shape> = kept.into_iter().zip(&dropped).filter(|(_, d)| !**d).map(|(f, _)| f).collect();
+        parts.push(fill.clone());
+        let sewn = k::sew(&parts, tol * 10.0, true)?.shape;
+        if !sewn.is_valid() || sewn.count(ShapeType::Solid) != 1 || sewn.open_edges()? != 0 {
+            return Ok(None);
+        }
+        // Each face named after the old face it lies on; the fill the corner's.
+        let named = sewn
+            .faces()
+            .iter()
+            .map(|f| {
+                let Some(p) = super::helpers_a::point_on_face(f).filter(|p| !on(&fill, *p)) else { return corner.clone() };
+                (0..faces.len()).find(|&i| on(&faces[i], p)).map_or_else(|| corner.clone(), |i| names[i].clone())
+            })
+            .collect();
+        Ok(Some((sewn, named)))
+    })();
+    match made {
+        Ok(r) => Ok(r),
+        Err(e) => {
+            if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() {
+                eprintln!("section blend: crossed corner fill failed: {e}");
+            }
+            Ok(None)
+        }
+    }
 }
 
 /// A folding round's corner as live's (c2-body-draft-naming's Fillet 2 across Fillet 1's end, live's Fill 1 of its three
