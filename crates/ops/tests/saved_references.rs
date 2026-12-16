@@ -42,3 +42,33 @@ fn an_older_documents_references_still_resolve() {
     }
     assert_eq!(r.context.bodies.iter().filter(|b| b.kind == BodyKind::Solid).count(), 1);
 }
+
+/// c2-impeller-loft saved by 7af5ec5737 (12-16, before 3f28e0aba6): its Chamfer Stevenrohr Halterung's rim cut once
+/// skipped the tool's slab common, which renamed the faces Fillet Stevenrohr einnschub leaves, and Fillet Stevenrohr
+/// zum Halter lost its pick (35 faces, not 39). Each feature to that fillet keeps its status, none missing a pick.
+#[test]
+fn a_saved_impeller_keeps_its_fillet_picks_after_the_rim_chamfer() {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/c2-impeller-loft-7af5ec5737.noshape");
+    let tmp = std::env::temp_dir().join(format!("noshape-impeller-7af5-{}", std::process::id()));
+    std::fs::create_dir_all(&tmp).unwrap();
+    let copy = tmp.join("c2-impeller-loft.noshape");
+    std::fs::copy(&path, &copy).unwrap();
+    let s = noshape_ops::session::Session::open(&copy).unwrap();
+    let mut ps = s.doc.tabs.iter().find_map(|t| match &t.content {
+        TabContent::PartStudio(ps) if ps.features.iter().any(|f| f.name == "Fillet Stevenrohr zum Halter") => Some(ps.clone()),
+        _ => None,
+    }).expect("the impeller's Part Studio");
+    let k = ps.features.iter().position(|f| f.name == "Fillet Stevenrohr zum Halter").unwrap();
+    ps.features.truncate(k + 1);
+    let opts = RegenOptions { custom_features: Some(noshape_model::custom::DocumentScripts::from_document(&s.doc)), ..Default::default() };
+    let r = Regenerator::new().regenerate(&ps, &ConfigValues::default(), &s.doc.settings.units, &opts);
+    let _ = std::fs::remove_dir_all(&tmp);
+    let at = |name: &str| ps.features.iter().zip(&r.display.features).find(|(f, _)| f.name == name).map(|(_, st)| (st.status, st.missing)).unwrap();
+    for name in ["Chamfer Stevenrohr Halterung", "Fillet Stevenrohr einnschub", "Fillet Stevenrohr zum Halter"] {
+        assert_eq!(at(name), (FeatureStatus::Ok, 0), "{name}");
+    }
+    let part = r.context.bodies.iter().find(|b| b.kind == BodyKind::Solid && b.name == "Part 1").expect("Part 1");
+    assert_eq!(part.shape.faces().len(), 39);
+    let v = part.shape.volume().unwrap() * 1e9;
+    assert!((v - 71064.288).abs() < 0.01, "{v} mm3");
+}
