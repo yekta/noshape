@@ -23,11 +23,22 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
       check", rows c46f8524). Recheck the inference against them. With it, sk550-trim-wide-hover-selected s38: live drops
       the selection on a single 118 px move along the selected line, which conflicts with my 12-10 "moving along keeps it"
       rule (be5a53111e, sk547 s37); our runner walks that step (live moves: 1).
-    - THEN, in this order (lead 19:1x): (a) offset-a/b, the tool shows as Construction where live shows Offset; (b) offset-d,
-      Offset keeps the handle; (c) ea167-trim s31, the Line tool; (d) under Trim live lights a spline's fit points and
-      the spline (jr1: the fit point and handle tip light the same pixels as the spline; ours lights the arm at the
-      tip). The Measure "Point" readout and the empty iso click went to psui. live2 is removing the old hms1215-trim
-      walk seeds.
+    - Lead's queue (19:1x), status at 19:5x. Two commits on top of the queued stack in skasm-mac, NOT queued; land them
+      after e7090863 lands:
+      (a) DONE 5eb2cba0af. Offset started on a selected arc or circle centre drops it and keeps the Construction button
+          shown while Offset is on (`offset_centre_shown`; offset-a s136, -b s78). Test offset_on_a_selected_centre_*.
+      (b) DONE fe1fddab40. Offset on a spline plus its handle offsets the spline alone (offset-d s138). Test
+          offset_on_a_spline_and_its_handle_*. Scene tests 464 ok, clippy clean. Not replayed yet: rebuild, then replay
+          offset-a/b/d t1+t2.
+      (c) ea167-trim s31, IN PROGRESS. Live never makes the line: its first click at (0,-5), 18 px below the origin and
+          ellipse centre, hovered "IB" and did not start a line ("lands on the origin": live2's seed note); the second
+          click (0,15) and Escape leave nothing. Ours makes the line. Leading guess: the click hits the centre-on-origin
+          COINCIDENT tile (sketch_glyph_feel_tests: a Line click on a lit glyph selects it and starts no line, and the
+          next click clears it). Not verified, there are no live shots: check where ours draws that tile, or ask live2
+          for a hover probe at (0,-5).
+      (d) Under Trim live lights a spline's fit points and the spline (jr1: the fit point and handle tip light the same
+          pixels as the spline; ours lights the arm at the tip).
+      The Measure "Point" readout and the empty iso click went to psui. live2 is removing the old hms1215-trim walk seeds.
     - Drift recheck replay: rp59 (vibe2 ~/agents/skasm-keep/rp59.sh, local ~/tmp/skasm/rp59.log, b65): sk547 x3,
       sketch-line-on-line-mid i-v, sk550-trim-wide-hover-selected.
     - Old walk seeds hms1215-trim-a/b/d--t1/t2 contradict jr1: live2 to drop them.
