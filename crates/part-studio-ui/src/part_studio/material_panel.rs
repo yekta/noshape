@@ -24,9 +24,67 @@ pub(super) const MATERIAL_VAR_KEY: &str = "material-variable";
 
 /// lb/in³ → kg/m³.
 const LB_IN3: f64 = 27_679.904_710_191;
+/// psi → Pa.
+const PSI: f64 = 6_894.757_293_168_361;
 
-/// Property rows under the picker, in Onshape's order.
-const FIELDS: [&str; 8] = ["Name", "Density (lb/in³)", "Poisson's ratio", "Young's modulus (Pa)", "Tensile yield strength (Pa)", "Ultimate tensile strength (Pa)", "Compressive yield strength (Pa)", "Ultimate compressive strength (Pa)"];
+/// Property rows under the picker, in Onshape's order; Density and the strengths name their unit.
+const FIELDS: [&str; 8] = ["Name", "Density", "Poisson's ratio", "Young's modulus", "Tensile yield strength", "Ultimate tensile strength", "Compressive yield strength", "Ultimate compressive strength"];
+
+/// The document's Workspace units › Density and Pressure as the rows show them: (short name, SI per unit). Live2
+/// pp467-probe-material-units, -units2 (12-16): "Density (kg/m³)", "Young's modulus (MPa)"; at most 3 decimals,
+/// trailing zeros dropped, the units' display decimals ignored. The picker's rows too: "Density: 1.052e+3 g/L".
+#[derive(Clone, Copy)]
+struct RowUnits {
+    density: (&'static str, f64),
+    pressure: (&'static str, f64),
+}
+
+impl RowUnits {
+    fn of(u: &noshape_units::UnitPrefs) -> Self {
+        let density = match u.other_unit_name(3) {
+            "Gram per cubic centimeter" => ("g/cm³", 1000.0),
+            "Pound per cubic inch" => ("lb/in³", LB_IN3),
+            "Pound per cubic foot" => ("lb/ft³", 16.018_463_373_960_14),
+            "Gram per liter" => ("g/L", 1.0),
+            "Gram per milliliter" => ("g/ml", 1000.0),
+            _ => ("kg/m³", 1.0),
+        };
+        let pressure = match u.other_unit_name(7) {
+            "Kilopascal" => ("kPa", 1e3),
+            "Megapascal" => ("MPa", 1e6),
+            "Pound per square inch" => ("psi", PSI),
+            "Gigapascal" => ("GPa", 1e9),
+            "Kilopound per square inch" => ("ksi", PSI * 1000.0),
+            _ => ("Pa", 1.0),
+        };
+        RowUnits { density, pressure }
+    }
+
+    fn label(&self, i: usize) -> String {
+        match i {
+            1 => format!("{} ({})", FIELDS[1], self.density.0),
+            3.. => format!("{} ({})", FIELDS[i], self.pressure.0),
+            _ => FIELDS[i].to_string(),
+        }
+    }
+
+    /// A picker row's density (none: "- None -"): 4 significant figures, the unit with a plain 3 ("6.567e+1 lb/ft3").
+    fn density_text(&self, e: Option<&Entry>) -> String {
+        let v = format!("{:.3e}", e.map_or(0.0, |e| e.density / self.density.1));
+        let (m, exp) = v.split_once('e').unwrap_or((&v, "0"));
+        format!("{m}e{:+} {}", exp.parse::<i32>().unwrap_or(0), self.density.0.replace('³', "3"))
+    }
+
+    /// A library material's rows: its name, density, Poisson's ratio and strengths (given in Pa).
+    fn values(&self, e: &Entry) -> Vec<String> {
+        let shown = |v: f64| noshape_units::to_fixed(v, 3).trim_end_matches('0').trim_end_matches('.').to_string();
+        let stress = e.extra.iter().enumerate().map(|(i, v)| match v.parse::<f64>() {
+            Ok(pa) if i > 0 => shown(pa / self.pressure.1),
+            _ => v.clone(),
+        });
+        [e.name.clone(), shown(e.density / self.density.1)].into_iter().chain(stress).collect()
+    }
+}
 
 /// A material of a library: name, category, density (kg/m³), the other
 /// property values as shown.
@@ -35,7 +93,6 @@ struct Entry {
     name: String,
     category: String,
     density: f64,
-    density_text: String,
     extra: [String; 6],
 }
 
@@ -61,6 +118,7 @@ pub struct MaterialPanel {
     pub search: Entity<InputState>,
     /// Custom tab: one input per field.
     custom_fields: Vec<Entity<InputState>>,
+    units: RowUnits,
     _subs: Vec<Subscription>,
 }
 
@@ -71,8 +129,8 @@ impl MaterialPanel {
     }
 
     /// The Custom tab's focused field and its label (live material-custom-name-density: a labelled field).
-    pub(super) fn focused_custom_field<'a>(&self, window: &Window, cx: &'a App) -> Option<(&'static str, &'a InputState)> {
-        FIELDS.iter().zip(&self.custom_fields).map(|(l, e)| (*l, e.read(cx))).find(|(_, st)| st.focus_handle(cx).is_focused(window))
+    pub(super) fn focused_custom_field<'a>(&self, window: &Window, cx: &'a App) -> Option<(String, &'a InputState)> {
+        self.custom_fields.iter().enumerate().find(|(_, e)| e.read(cx).focus_handle(cx).is_focused(window)).map(|(i, e)| (self.units.label(i), e.read(cx)))
     }
 
     /// The picked library material's name.
@@ -121,7 +179,6 @@ impl PartStudioView {
                     name: m.name.clone(),
                     category: m.category.clone(),
                     density: m.density,
-                    density_text: format!("{:.3e} lb/in³", m.density / LB_IN3),
                     extra: cols.map(|c| c.and_then(|i| m.extra.get(i)).cloned().unwrap_or_default()),
                 })
                 .collect()
@@ -136,11 +193,10 @@ impl PartStudioView {
         }
         ONSHAPE_MATERIALS
             .iter()
-            .map(|(n, c, d, kg_m3, extra)| Entry {
+            .map(|(n, c, _, kg_m3, extra)| Entry {
                 name: n.to_string(),
                 category: c.to_string(),
                 density: *kg_m3,
-                density_text: format!("{d} lb/in³"),
                 extra: extra.map(str::to_string),
             })
             .collect()
@@ -221,7 +277,8 @@ impl PartStudioView {
         let shared = materials.first().cloned().flatten().filter(|n| materials.iter().all(|m| m.as_ref() == Some(n)));
         let found = shared.and_then(|n| (0..self.material_sources(cx).len()).find_map(|l| self.material_entries(l, cx).into_iter().find(|e| e.name == n).map(|e| (l, e))));
         let (library, picked) = found.map_or((0, None), |(l, e)| (l, Some(e)));
-        self.ui.material_panel = Some(MaterialPanel { bodies, cp_cell: None, custom: false, variable: false, var_field, library, picked, list_open: false, active: 0, lib_open: false, search, custom_fields, _subs: subs });
+        let units = RowUnits::of(&self.doc.read(cx).session.doc.settings.units);
+        self.ui.material_panel = Some(MaterialPanel { bodies, cp_cell: None, custom: false, variable: false, var_field, library, picked, list_open: false, active: 0, lib_open: false, search, custom_fields, units, _subs: subs });
         cx.notify();
     }
 
@@ -245,7 +302,7 @@ impl PartStudioView {
         let Some(m) = self.ui.material_panel.take() else { return };
         let (name, density) = if m.custom {
             let name = m.custom_fields[0].read(cx).value().trim().to_string();
-            let d = m.custom_fields[1].read(cx).value().trim().parse::<f64>().unwrap_or(0.0) * LB_IN3;
+            let d = m.custom_fields[1].read(cx).value().trim().parse::<f64>().unwrap_or(0.0) * m.units.density.1;
             (name, d)
         } else {
             match &m.picked {
@@ -306,8 +363,8 @@ impl PartStudioView {
         if m.variable {
             fields.push(json!({ "label": "Variable", "kind": "input", "value": m.var_field.read(cx).value().to_string(), "readonly": false }));
         } else if m.custom {
-            for (i, f) in FIELDS.iter().enumerate() {
-                fields.push(json!({ "label": f, "kind": "input", "value": m.custom_fields[i].read(cx).value().to_string(), "readonly": false }));
+            for (i, f) in m.custom_fields.iter().enumerate() {
+                fields.push(json!({ "label": m.units.label(i), "kind": "input", "value": f.read(cx).value().to_string(), "readonly": false }));
             }
         } else {
             let library = self.material_sources(cx).into_iter().nth(m.library).map(|(_, n)| n).unwrap_or_default();
@@ -315,10 +372,8 @@ impl PartStudioView {
             let picked = m.picked_name().unwrap_or_else(|| "- None -".to_string());
             fields.push(json!({ "label": "Material", "kind": "select", "value": picked, "open": m.is_list_open() }));
             if let Some(e) = &m.picked {
-                let density = noshape_units::to_fixed(e.density / LB_IN3, 3).trim_end_matches('0').trim_end_matches('.').to_string();
-                let vals: Vec<String> = std::iter::once(e.name.clone()).chain(std::iter::once(density)).chain(e.extra.iter().cloned()).collect();
-                for (i, f) in FIELDS.iter().enumerate() {
-                    fields.push(json!({ "label": f, "kind": "input", "value": vals.get(i).cloned().unwrap_or_default(), "readonly": true }));
+                for (i, v) in m.units.values(e).into_iter().enumerate() {
+                    fields.push(json!({ "label": m.units.label(i), "kind": "input", "value": v, "readonly": true }));
                 }
             }
         }
@@ -334,7 +389,7 @@ impl PartStudioView {
                 .enumerate()
                 .map(|(i, e)| {
                     let name = e.as_ref().map_or_else(|| "- None -".to_string(), |e| e.name.clone());
-                    let density = e.as_ref().map_or_else(|| "0.000e+0 lb/in³".to_string(), |e| e.density_text.clone()).replace('³', "3");
+                    let density = m.units.density_text(e.as_ref());
                     json!({ "name": name, "density": density, "active": i == m.active })
                 })
                 .collect();
@@ -365,7 +420,7 @@ impl PartStudioView {
         let picked = m.picked.clone();
         let query = m.search.read(cx).value().trim().to_lowercase();
         let search = m.search.clone();
-        let custom_fields = m.custom_fields.clone();
+        let (custom_fields, units) = (m.custom_fields.clone(), m.units);
         let can_apply = if variable { false } else if custom { !custom_fields[0].read(cx).value().trim().is_empty() } else { picked.is_some() };
         let label = |t: &str| div().flex_none().whitespace_nowrap().pl(px(5.)).pt(px(7.)).text_size(px(12.)).line_height(px(16.)).text_color(gpui_kit::rgb(0x666666)).child(t.to_string());
         // Live (assign-material-05): the name left, the numbers right-aligned.
@@ -404,10 +459,12 @@ impl PartStudioView {
             let input = crate::ui_script::mark(div().relative().flex_1().border_1().border_color(pal.error_outline), || "field:Variable".into()).children(var_list);
             body = body.child(h_flex().pr(px(5.)).child(label("Variable")).child(gpui_kit::base::input::input_frame(input.child(Input::new(&var_field).text_size(px(13.33)).appearance(false)))));
         } else if custom {
-            for (i, f) in FIELDS.iter().enumerate() {
+            for (i, st) in custom_fields.iter().enumerate() {
                 // (`{"field": "Name"}`, `{"field": "Density (lb/in³)"}`: live material-custom-name-density.)
+                let f = units.label(i);
+                let row = h_flex().pr(px(5.)).child(label(&f));
                 let input = crate::ui_script::mark(div().flex_1().border_b_1().border_color(gpui_kit::rgb(0xd7d7d7)), move || format!("field:{f}"));
-                body = body.child(h_flex().pr(px(5.)).child(label(f)).child(gpui_kit::base::input::input_frame(input.child(Input::new(&custom_fields[i]).text_size(px(13.33)).appearance(false)))));
+                body = body.child(row.child(gpui_kit::base::input::input_frame(input.child(Input::new(st).text_size(px(13.33)).appearance(false)))));
             }
         } else {
             // Library select and "+" (Add material library…).
@@ -582,7 +639,7 @@ impl PartStudioView {
                     .enumerate()
                     .map(|(i, e)| {
                         let name = e.as_ref().map(|e| e.name.clone()).unwrap_or_else(|| "- None -".into());
-                        let dens = e.as_ref().map(|e| e.density_text.clone()).unwrap_or_else(|| "0.000e+0 lb/in³".into());
+                        let dens = units.density_text(e.as_ref());
                         // ui-select's highlight filter: every match of the search in bold.
                         let mut bold = Vec::new();
                         if !query.is_empty() {
@@ -627,11 +684,12 @@ impl PartStudioView {
                 None if list_open => {}
                 None => body = body.child(div().h(px(22.)).pl(px(2.)).flex().items_center().text_size(px(12.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child("No material assigned")),
                 Some(e) => {
-                    let vals: Vec<String> = std::iter::once(e.name.clone()).chain(std::iter::once(noshape_units::to_fixed(e.density / LB_IN3, 3).trim_end_matches('0').trim_end_matches('.').to_string())).chain(e.extra.iter().cloned()).collect();
-                    for (i, f) in FIELDS.iter().enumerate() {
+                    for (i, v) in units.values(e).into_iter().enumerate() {
                         // (Clicked as fields by live material-library-property-fields.)
-                        let value = crate::ui_script::mark(ro_value(vals.get(i).cloned().unwrap_or_default(), i > 0), move || format!("field:{f}"));
-                        body = body.child(h_flex().pr(px(5.)).child(label(f)).child(value));
+                        let f = units.label(i);
+                        let row = h_flex().pr(px(5.)).child(label(&f));
+                        let value = crate::ui_script::mark(ro_value(v, i > 0), move || format!("field:{f}"));
+                        body = body.child(row.child(value));
                     }
                 }
             }
@@ -719,5 +777,47 @@ impl PartStudioView {
             window,
             cx,
         );
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Entry, ONSHAPE_MATERIALS, RowUnits};
+
+    /// Live2 pp467-probe-material-units (12-16): ABS's rows under four Workspace units.
+    #[test]
+    fn material_rows_follow_the_workspace_density_and_pressure_units() {
+        let (n, c, _, kg_m3, extra) = ONSHAPE_MATERIALS.iter().find(|m| m.0 == "ABS").copied().unwrap();
+        let abs = Entry { name: n.into(), category: c.into(), density: kg_m3, extra: extra.map(str::to_string) };
+        let rows = |density: u8, pressure: u8, decimals: u8| {
+            let mut u = noshape_units::UnitPrefs::default();
+            (u.other[3], u.other[7]) = ((density, 3), (pressure, decimals));
+            let r = RowUnits::of(&u);
+            r.values(&abs).into_iter().enumerate().skip(1).take(4).map(|(i, v)| format!("{} {v}", r.label(i))).collect::<Vec<_>>()
+        };
+        assert_eq!(rows(2, 3, 3), ["Density (lb/in³) 0.038", "Poisson's ratio 0.364", "Young's modulus (psi) 335037.174", "Tensile yield strength (psi) 6497.691"]);
+        assert_eq!(rows(2, 3, 1), rows(2, 3, 3), "the display decimals are ignored");
+        assert_eq!(rows(2, 0, 3), ["Density (lb/in³) 0.038", "Poisson's ratio 0.364", "Young's modulus (Pa) 2310000000", "Tensile yield strength (Pa) 44800000"]);
+        assert_eq!(rows(0, 0, 3)[0], "Density (kg/m³) 1052");
+        assert_eq!(rows(0, 2, 3)[2..], ["Young's modulus (MPa) 2310", "Tensile yield strength (MPa) 44.8"]);
+        // -units2: the other units.
+        assert_eq!(rows(4, 1, 3)[..], ["Density (g/L) 1052", "Poisson's ratio 0.364", "Young's modulus (kPa) 2310000", "Tensile yield strength (kPa) 44800"]);
+        assert_eq!(rows(3, 4, 3)[..], ["Density (lb/ft³) 65.674", "Poisson's ratio 0.364", "Young's modulus (GPa) 2.31", "Tensile yield strength (GPa) 0.045"]);
+        assert_eq!(rows(2, 5, 3)[2..], ["Young's modulus (ksi) 335.037", "Tensile yield strength (ksi) 6.498"]);
+    }
+
+    /// Live2 pp467-probe-material-units2: the picker's rows follow the Density unit, "- None -" reads 0.
+    #[test]
+    fn picker_rows_write_the_density_unit_with_a_plain_3() {
+        let (n, c, _, kg_m3, extra) = ONSHAPE_MATERIALS.iter().find(|m| m.0 == "ABS").copied().unwrap();
+        let abs = Entry { name: n.into(), category: c.into(), density: kg_m3, extra: extra.map(str::to_string) };
+        let text = |density: u8, e: Option<&Entry>| {
+            let mut u = noshape_units::UnitPrefs::default();
+            u.other[3] = (density, 3);
+            RowUnits::of(&u).density_text(e)
+        };
+        let all = [1, 3, 4, 5, 2].map(|d| text(d, Some(&abs)));
+        assert_eq!(all, ["1.052e+0 g/cm3", "6.567e+1 lb/ft3", "1.052e+3 g/L", "1.052e+0 g/ml", "3.801e-2 lb/in3"]);
+        assert_eq!(text(2, None), "0.000e+0 lb/in3");
     }
 }

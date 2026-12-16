@@ -560,6 +560,7 @@ Examples:
 | `angle_unit` | one of `deg`, `rad` |  | Angle unit. |
 | `length_precision` | integer |  | Decimals shown for lengths. |
 | `angle_precision` | integer |  | Decimals shown for angles. |
+| `other_units` | object |  | The dialog's other rows by name and unit: {"Pressure": "Pascal", "Density": "Kilogram per cubic meter"}. |
 
 ### tab
 

@@ -45,7 +45,7 @@ impl PartStudioView {
             }
             f
         } else if let Some((label, st)) = self.ui.material_panel.as_ref().and_then(|m| m.focused_custom_field(window, cx)) {
-            crate::feature_dialog::field_focus(label, st)
+            crate::feature_dialog::field_focus(&label, st)
         } else if let Some(st) = dim_box {
             // Live: an input outside the dialogs.
             let mut f = crate::feature_dialog::field_focus("", st);

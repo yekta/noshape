@@ -1480,6 +1480,21 @@ fn workspace_units_are_not_an_undo_step() {
     assert_eq!(call(&mut ctx, "document_info", json!({}))["units"]["length"], "in", "the units stay");
 }
 
+/// Workspace units' other rows (Mechanical › Pressure, Density): a unit Onshape offers is set; an unknown row or unit
+/// names what it takes.
+#[test]
+fn workspace_units_set_the_other_rows() {
+    let mut ctx = Ctx::new();
+    new_sketch(&mut ctx, "units-other.noshape", "plane:top");
+    assert_eq!(call(&mut ctx, "document_info", json!({}))["units"]["other"]["Pressure"], "Pound per square inch", "the default");
+    call(&mut ctx, "document_set_units", json!({ "other_units": { "Pressure": "Megapascal", "Density": "Kilogram per cubic meter" } }));
+    let other = call(&mut ctx, "document_info", json!({}))["units"]["other"].clone();
+    assert_eq!((&other["Pressure"], &other["Density"], &other["Mass"]), (&json!("Megapascal"), &json!("Kilogram per cubic meter"), &json!("Pound")));
+    let e = try_call(&mut ctx, "document_set_units", json!({ "other_units": { "Pressure": "Bar" } })).unwrap_err();
+    assert!(e.message.contains("Pressure takes one of: Gigapascal, Kilopascal, Kilopound per square inch, Megapascal, Pascal, Pound per square inch"), "{}", e.message);
+    assert!(try_call(&mut ctx, "document_set_units", json!({ "other_units": { "Speed": "Knot" } })).unwrap_err().message.contains("no row \"Speed\""));
+}
+
 /// A part renamed in its Properties isn't an undo step (live properties-name-save-renames: Undo stays off after Save);
 /// the Extrude before it is.
 #[test]

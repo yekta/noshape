@@ -6,7 +6,7 @@ use crate::error::OpError;
 use crate::registry::{Args, Op, OpOutput, opt, req};
 use crate::{Ctx, OpenDoc, doc};
 use noshape_model::Document;
-use noshape_units::{AngleUnit, LengthUnit};
+use noshape_units::{AngleUnit, LengthUnit, OTHER_UNITS, OTHER_UNITS_SHOWN};
 use serde_json::{Value, json};
 use std::path::Path;
 
@@ -108,6 +108,7 @@ pub fn ops() -> Vec<Op> {
                 opt("angle_unit", json!({ "type": "string", "enum": ["deg", "rad"] }), "Angle unit."),
                 opt("length_precision", json!({ "type": "integer", "minimum": 0, "maximum": 8 }), "Decimals shown for lengths."),
                 opt("angle_precision", json!({ "type": "integer", "minimum": 0, "maximum": 8 }), "Decimals shown for angles."),
+                opt("other_units", json!({ "type": "object", "additionalProperties": { "type": "string" } }), "The dialog's other rows by name and unit: {\"Pressure\": \"Pascal\", \"Density\": \"Kilogram per cubic meter\"}."),
             ],
             mutates: true,
             destructive: false,
@@ -365,7 +366,13 @@ pub(crate) fn describe(od: &OpenDoc) -> Value {
         "name": od.session.name(),
         "tabs": tabs,
         "folders": folders,
-        "units": { "length": u.length.to_string(), "angle": u.angle.to_string(), "length_precision": u.length_precision, "angle_precision": u.angle_precision },
+        "units": {
+            "length": u.length.to_string(),
+            "angle": u.angle.to_string(),
+            "length_precision": u.length_precision,
+            "angle_precision": u.angle_precision,
+            "other": OTHER_UNITS.iter().enumerate().map(|(i, o)| (o.0.to_string(), json!(u.other_unit_name(i)))).collect::<serde_json::Map<_, _>>(),
+        },
         "can_undo": od.session.can_undo(),
         "can_redo": od.session.can_redo(),
         "read_only": od.session.read_only(),
@@ -491,6 +498,15 @@ fn set_units(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     }
     if let Some(p) = a.opt_u64("angle_precision")? {
         u.angle_precision = p.min(8) as u8;
+    }
+    for (row, unit) in a.object("other_units")?.into_iter().flatten() {
+        let i = OTHER_UNITS.iter().position(|o| o.0 == row).ok_or_else(|| OpError::param("other_units", &format!("Workspace units has no row \"{row}\"")))?;
+        let names = OTHER_UNITS[i].2;
+        let k = OTHER_UNITS_SHOWN[i].iter().find(|&&k| Some(names[k as usize]) == unit.as_str()).ok_or_else(|| {
+            let offered: Vec<&str> = OTHER_UNITS_SHOWN[i].iter().map(|&k| names[k as usize]).collect();
+            OpError::param("other_units", &format!("{row} takes one of: {}", offered.join(", ")))
+        })?;
+        u.other[i].0 = *k;
     }
     od.session.set_units(u, docedit::UNITS_DESCRIPTION)?;
     Ok(describe(od).into())

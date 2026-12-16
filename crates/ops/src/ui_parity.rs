@@ -207,6 +207,8 @@ fn live_start_constraints(ctx: &mut Ctx, sketch: &Value, shapes: &[Value]) -> Re
 pub fn build_start(ctx: &mut Ctx, path: &Path, start: &Value) -> Result<(), String> {
     let _ = std::fs::remove_file(path);
     call(ctx, "document_create", json!({ "path": path.to_str().ok_or("path")?, "length_unit": start["units"].as_str().unwrap_or("mm") }))?;
+    // Live's start documents showed stresses in Pascal (every Material panel take up to 12-11; live2 pp467 probes 12-16).
+    call(ctx, "document_set_units", json!({ "other_units": { "Pressure": start["pressure"].as_str().unwrap_or("Pascal") } }))?;
     add_features(ctx, &start["features"])?;
     // The Part Studio's configuration inputs (README "### start"): a List's rows, the first its default.
     for (k, input) in start["configuration"].as_array().into_iter().flatten().enumerate() {
