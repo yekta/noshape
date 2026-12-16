@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-16 03:0x UTC. Read docs/DECISIONS.md
+Updated 2026-12-16 03:1x UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -9,17 +9,23 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
 - 2026-12-16 00:0x RESUME HERE (older blocks: archive, "Moved from the handoff 2026-12-15 10:04").
-  - 12-16 03:0x NEXT (b55 = 5c5f4ff8 built 00:57 on vibe2): rp40 34/42. REGRESSION vs the 18:59 build: 4 midpoint
-    seeds now add a point (ev1213-sketch-line-start-2p5-off-line-midpoint s17, -hover-line-middle-then-end-above-it,
-    -midpoint-wake-added-point-undo-steps, -second-line-reuses-point s26): the pre-click MID_WAKE_PX 3 px wake
-    (sketch_mode.rs ~3124) wakes midpoints live never preselected (2p5-off: a 4 s rest 2.5 px off the line, live
-    hover [] and the start free; ours VERTICAL to the woken mid + a MIDPOINT point). live2 00:47 rule (relay file,
-    confirmed, seeds 75c50300 in ~/tmp/skasm/sc45, rp45 queued on vibe2): a midpoint wakes when the LINE is
-    preselected; points only when themselves preselected (our snap box 7.5 px: OK); ends never. Fix: make the pre-click
-    wake the line's real preselection, not a 3 px distance; must match grid + s47 + walk-40ms + these 4 + rp45.
-    Asked the lead whether to fix forward or requeue without the 3 px rule. Older diffs: line-end-on-line-middle s17 and
-    sk547-line-rubber-hover-mid s28 (live MIDPOINT snap, ours aligns with line 1's start), below-profile s47 TANGENT.
-    rp41 (grid/s47/walk) and rp45 wait in vibe2's slot queue; read with grep -av ": match" rpNN.log.
+  - 12-16 03:1x QUEUED 8e4fff57 (lead: fix forward by 04:00, else drop only the 3 px wake): the fallback. Before
+    the first click a line's midpoint wakes only on a Midpoint snap again (as before c8f758308b, the 18:59 build that
+    matched ev1213-sketch-line-start-2p5-off-line-midpoint s17, -hover-line-middle-then-end-above-it, -midpoint-wake-
+    added-point-undo-steps, -second-line-reuses-point s26); MID_WAKE_PX gone; the grid test no longer asserts the
+    pre-click 4 px-off case (live: no wake). Mac: clippy scene clean, scene sketch_mode 460 ok; psui lib was running
+    (~/tmp/skasm/t90.log). b56 (= fallback) building on vibe2, then rp40 + rp45 chained (task log; vibe2 ~/tmp/skasm).
+  - REAL FIX (after): live2 00:47 rule (relay live2-c153-0750.md): a midpoint wakes when the LINE is preselected,
+    points only when themselves preselected (our 7.5 px snap box: OK), ends never. Live's line pick doesn't fit one
+    distance: 2p5-off rested 4 s 2.5 px off line 1 (slope 20 deg) with hover []; the grid woke at 2.8 px, not 3.7
+    (line 2, 58 deg). Don't land a guess.
+  - rp45 on b55 (5c5f4ff8): 16/36. e-midlevel-near-mid-6px t1/t2: live levels (stop 5.8 px from the midpoint, inside
+    our snap: the fallback should match). The other 18 (a-stop-*, b-walk-*, c-near-mid-10px, d-grid-no-line1-hover,
+    d-park-end-rest-then-mid): click at row 439 is 7.5005 px off the woken midpoint's level (row 431.4995, 0.275365
+    mm/px); live leaves it free, ours levels (point + MIDPOINT + HORIZONTAL). The Origin case (ev1212 two-crossing-lines
+    s9) took HORIZONTAL at exactly 7.5: midpoint band narrower, or rounding; open, needs a live probe at 7.0/7.3 px.
+  - Older diffs: line-end-on-line-middle s17 and sk547-line-rubber-hover-mid s28 (live MIDPOINT snap, ours aligns
+    with line 1's start), below-profile s47 TANGENT vs PERPENDICULAR.
   - LANDING (lead 23:3x): skasm-mac = the 5ea25aa9 stack + 50ad07c114 + a new commit (midpoint-only wake, perp-c,
     drw431, dr454, tx161) = 9b0b641a0a, land.sh from skasm-mac 12-16 00:0x (folds the failing 5ea25aa9): QUEUED 5c5f4ff8 (6 commits).
     t86-t89 clean (psui full lib, drawing, scene sketch_mode, clippy); a pasted text alone keeps `pasted` (reads its 5
