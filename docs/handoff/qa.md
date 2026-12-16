@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-16 17:5x)
+# QA handoff (agent qa; current state only, updated 2026-12-16 20:1x)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,37 +7,27 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-16 17:5x UTC)
+## RESUME HERE (12-16 20:1x UTC)
 FIRST: re-arm the waiter: `bash /root/qa-scratch/bin/wait4.sh` (background, timeout 7200000; one at a time; after editing its unit list
 TaskStop the old one; add a unit with sed `<last>; do` -> `<last> <new>; do`). Output: line 1 SPD30REL-DONE, 2 Mac alerts+fails, 3 cut-auto
-' compat ' lines, 4 'qa cut' alerts, line N = unit N-4 of its `for u in` list (232 units, last qa-f29chk; decode:
+' compat ' lines, 4 'qa cut' alerts, line N = unit N-4 of its `for u in` list (233 units, last qa-bsbis2; decode:
 L=$(grep -o 'for u in [^;]*' bin/wait4.sh | head -1 | sed 's/for u in //'); echo $L | tr ' ' '\n' | sed -n 'Np'), then loop.log,
-uipdepq, NETSTORE count (a new compat run), GREEN. Notes: /root/qa-scratch/scores-1212.txt (tail = state). Last green 95328b3ef.
-- 17:00 v0.4.102 cut SKIPPED (lead: bool's offplane gate failed, F29 P0 open). Target the 05:00 cut. The lead asked for a full compat +
-  pinned verdict on main NOW so 05:00 re-checks only a delta (what the F29 fix and the shell-only re-gate change + the 5267 and
-  fillet2-segv A/Bs vs v0.4.101 on ymini2 via bin/abmac.sh). Send the lead each NO-GO item as found, and the verdict.
-- PRE-CUT COMPAT of 69c6ca8c8 (unit qa-y2compat, bin/compat-ymini2.sh 0.4.89 <full sha>, log compat/y2-69c6ca8c.log): 190 shared docs
-  done on ymini2 (released 0.4.89 macOS CLI from the release assets vs 69c6ca8c's macOS release CLI; macOS == Linux, MACDIFF 0): 29 DIFF,
-  all as fe24d1e9's except c2-impeller-loft F29 "Fillet Stevenrohr zum Halter" Ok -> Error 'Select edges or faces to fillet.' (bool's P0,
-  reported). 17:16 it took qa-compat.lock: builds the Linux CLI (vibex9, writes noshape-compat-cli.sha), private docs on vibe2 via slot,
-  netstore, COMPAT-DONE in compat/69c6ca8c.txt, then cut-verdict (CUT_G=69c6ca8c CUT_P=0.4.89 CUT_CI=watcher, alerts in
-  compat/69c6ca8c-verdict-alerts, output compat/y2-verdict-69c6ca8c.out). When done: send the lead the verdict + any private-doc diffs
-  (12 dock/AppleWatchDock Warning->Ok rows are known from fe24d1e9).
-- Speed: 6 docs >= 20 % slower than 0.4.89 A/B'd vs v0.4.101 on ymini2 (compat/y2ab-69c6ca8c.txt): none past the hold rule (worst
-  cli-fillet2-segv 1.70 -> 1.86 s x1.09). Per feature (compat/y2feat-69c6ca8c.txt, featall 0.4.89/0.4.101/69c6ca8c): reported to the lead.
-- F29 FIX 804375cab4 (lead 17:2x): unit qa-f29chk (bin/f29chk.sh) builds its macOS CLI on ymini (after the bisect's build, qa-bisect2.lock)
-  and regenerates c2-impeller-loft (corpus copy) by 0.4.89 vs 804375ca on ymini2 -> compat/f29chk-804375ca.txt "F29 OK" / "STILL DIFFERS".
-  Report to the lead (part of the pre-cut delta).
-- BOUNDARY-SURFACE bisect (unit qa-bsbis, bin/bsbis.sh, compat/bsbis-1216.txt): c2-surf-workshop-singularities "Boundary surface" 233 ms
-  (0.4.89) -> 1072 ms (0.4.101 / 69c6ca8c), same result (a9bf ruling: P0 non-blocking, owner core). Not 0a47f3e0a1 (12-13; its parent is
-  1044 ms). 12-10 ce0b3a6871 237 ms, 12-11 17:17 924a5fa1d5 408 ms (an intermediate step: there may be two); slow = >= 600 ms. On
-  BSBIS-DONE: file a P0 TICKETS row for core with the commit, our ms and live's time; then tell core (212k at last check: PENDING if >200k)
-  and the lead. Live's time: REQUESTS row 12-16 (live/qa/singularities-bsurf-1216); live2 was 239k (PENDING in scores-1212.txt).
-  Target (lead): our result without the extra ~840 ms, whatever live takes. My 06:34 "vibex9 noise" call on it was wrong.
+uipdepq, NETSTORE count, GREEN. Notes: /root/qa-scratch/scores-1212.txt (tail = state). Last green d0b75f0b8.
+- NEXT: SEND THE LEAD THE 69c6ca8c FINAL VERDICT when unit qa-y2priv ends (bin/y2priv.sh: Linux CLI built on vibe2, private docs on vibe2,
+  netstore, COMPAT-DONE 19:39, then cut-verdict pinned; log compat/y2-69c6ca8c.log "VERDICT-DONE", verdict line:
+  `grep "qa cut verdict" compat/69c6ca8c-verdict-alerts | tail -1`, compat/69c6ca8c.txt). Pass 1 (no private docs, 18:46): NO-GO only on
+  F29 "Fillet Stevenrohr zum Halter" 0.4.101 Ok -> Error, FIXED by 804375cab4 (checked OK, compat/f29chk-804375ca.txt); SPEED OK; HOLD
+  netstore not run. Expect the same + private docs (12 dock/AppleWatchDock Warning->Ok rows known) + NETSTORE.
+- 05:00 v0.4.102 RE-CUT (lead): a delta on the new head: what the F29 fix (804375cab4) and bool's shell-only re-gate change + A/B on ymini2
+  vs v0.4.101 of bop-pairs-gpf-5267 and cli-fillet2-segv (bin/abmac.sh <full sha> 0.4.101 ticket <doc>) + private docs + netstore. Full
+  compat of 69c6ca8c (190 shared docs on ymini2): bin/compat-ymini2.sh 0.4.89 <full sha> (unit), 29 DIFF = fe24d1e9's + F29.
+- RULE (lead 18:5x): release CLIs build on vibe2, never vibex9 (earlyoom SIGTERMed our thin-LTO rustc link at 17:50, 9.9 % mem free);
+  compat-check.sh BH default and cut-verdict.sh rebuild now vibe2 (backups .bak-1216 / .bak-1216c), copied to vibex9 with .sha.
+- BSURF-TANGENT-SPEED (core) is P1 (562b1ad41e): 84cda66bff 415 -> 1176 ms, live 1370 (live/core/boundary-regen-1216); lead routed it to
+  core. qa-bsbis2 stopped (smaller 237 -> 400 step not pursued, below live).
+- emptyq2 rescore RESUMED 19:53 at part 14 (qa-uip-emptyq2). On "EMPTYQ-DONE ... m of 4449 match": report to the lead.
 - 16:50 auto-verdict timer paused for today; qa-cut-1650-rearm recreates qa-cut-1650 (cut-auto.sh, 16:50 daily) at 17:05. Verify
   `systemctl list-timers 'qa-cut*'` shows qa-cut-1650 again.
-- emptyq2 rescore: qa-eqresume now waits only for vibex9 5-min load < 12 (was ~49), then UIP_RESUME=1 uip-emptyq2.sh <dir> 13 (part 14).
-  On "EMPTYQ-DONE ... m of 4449 match": report to the lead.
 - 12:28 alert c2-surf-workshop-pipe Boundary surface Top/Bottom Ok -> Info CLOSED as parity (live INFO, live/core/pipe-bsurf-1210).
 - abmac.sh 12-16: ab5.py's scratch now under ymini2 ~/noshape-host/agents/qa-cut/home (it had written ~/tmp/qa, outside noshape-host).
 - Open P0 SPEED-FILLET2-SEGV-SLAB-PAIRS (bool): close when a green carries offplane and an A/B on ymini2 (fillet2 + bop vs v0.4.101) holds.
