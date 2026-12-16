@@ -28,6 +28,14 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   82343.63 (38.5 mm² over a 318 mm² Fill face and a 383 mm² Boundary surface face, far past the band's 0.3 mm²);
   c2-surf-workshop-pipe "Fill end" 10 vertices vs live 11 (topology). Fix with Fill (a): live's plate (fill-algo-1210).
 
+## core 12-16 18:3x: c2-curve-pattern-composite's result order flips between parity runs (lead 12-16: P2); owner core
+- [x] fixed, queued 588d7e65 (core 12-16 18:3x) P2 **CURVE-PATTERN-COMPOSITE-ORDER (core)**: after Auto Boolean 1 (a custom
+  feature: std booleanBodies UNION of qCreatedBy(Extrude 1, Extrude 2, Curve pattern 1)) ours listed "Curve 1; Part 1" in
+  some runs, live "Part 1; Curve 1". Not hash or thread order: qCreatedBy(FeatureList) iterates the map by feature id, in
+  live too (Extrude 1's id sorts first, so its part is kept in front); the parity translator gave random ids. Translated
+  features now take ids that sort as Onshape's (FeatureId::from_onshape). T1s: model-data onshape_ids_keep_their_order,
+  new_feature_takes_the_hinted_id_once. Users never saw it (saved documents keep their ids).
+
 ## core 12-16 04:25: a 3-profile loft's middle v knot (parked, lead 12-11 and 12-16); owner core
 - [ ] P3 **LOFT-MID-KNOT (core; PARKED, don't retry the rules below)**: c2-surf-intro-simple "Loft 1" Surface 5 19445.07
   vs live 19485.60 mm2 (-0.21%): live's middle v knot 0.666253, ours 0.6549 (natural_loft, features.cpp: mean row distance
@@ -38,6 +46,10 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   12-16 full Mac parity with the seam-point chord (sides[0] at u0): intro-simple worse (19419.77), wave-washer Loft 1
   starts to differ (3209.51 vs 3215.44), cf-surface-pattern breaks at Thicken 1 (36 -> 6 features). Revisit only with a
   new live capture that separates the rules.
+  12-16 18:2x (core): live2's live/core/loft-knots-1216 (11 lofts A-K) separates them: the mean chord between the
+  profiles' compatible poles fits A, B, C, E, I only (D 0.1989/0.4905 vs live 0.1821/0.4482, F, G, J, K off); arc length
+  along live's v-curves and centripetal fit fewer. J (equal circles translated) rules out any corresponding-point chord.
+  Live's sections sit exactly at its knots. Still parked (lead).
 
 ## core 12-14 12:4x: trunk-hanger "1.5" conic fillet ERROR at T-junctions (lead 12-14: P2 by the count); owner core
 - [ ] P2 **TRUNKHANGER-15-TJUNCTION-CONIC (core)**: c2-genesis-trunk-hanger "1.5" (CONIC fillet, 12 picks, tangent
