@@ -1160,6 +1160,12 @@ fn fillet_in(ev: &mut EvalCtx) -> FResult<()> {
             ev.replace_body(bi, r2.shape, names2);
             continue;
         }
+        // A V corner's faces built directly where every edge pairs into one (live's 39 faces, no Boolean), before the
+        // cliff check (its probes 0.6 of c2-impeller-loft's Fillet 29).
+        let v_corner = !width && super::blend_section::v_corner_ahead(&body.shape, &edges);
+        if v_corner && super::blend_section::v_corners_blend(ev, bi, &edges, radius).is_ok() {
+            continue;
+        }
         // Curved edges whose ball is wider than a face, overflow off: the fallbacks below before OCCT, which never
         // makes that round (c2-impeller-loft's Fillet 4: OCCT's failed try 0.4 of its 1.5 s).
         let cliff_first = !width && !ev.bool("allowEdgeOverflow") && (propagate || edges.len() > 1) && super::blend_section::cliff_ahead(&body.shape, &edges, radius);
@@ -1176,11 +1182,7 @@ fn fillet_in(ev: &mut EvalCtx) -> FResult<()> {
         let lines_overflow = !width && ev.bool("allowEdgeOverflow") && all_lines(&shapes);
         // A V corner OCCT never rounds: rolling balls first, as after its failed try (c2-impeller-loft's Fillet 29: that
         // try 0.5 of its 1.06 s).
-        if !width && super::blend_section::v_corner_ahead(&body.shape, &edges) {
-            // (Its corners' faces built directly where every edge pairs into one: live's 39 faces, no Boolean.)
-            if super::blend_section::v_corners_blend(ev, bi, &edges, radius).is_ok() {
-                continue;
-            }
+        if v_corner {
             if super::blend_section::rolling_ball_blend(ev, bi, &edges, radius, None).is_ok() {
                 continue;
             }

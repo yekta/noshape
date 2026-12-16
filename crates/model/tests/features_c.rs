@@ -8153,6 +8153,8 @@ fn impeller_fillet_29_builds_lives_v_corner_faces() {
     s.add("fillet", move |p| {
         p.set("entities", ParamValue::Query(picked));
         p.set("radius", expr("2 mm"));
+        // (Overflow off, as the document.)
+        p.set("allowEdgeOverflow", ParamValue::Bool(false));
     });
     let r = s.ok();
     let shape = &r.context.bodies[0].shape;
