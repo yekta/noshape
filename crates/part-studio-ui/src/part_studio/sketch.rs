@@ -6533,7 +6533,8 @@ impl PartStudioView {
         let mut glyphs = glyphs;
         glyphs.sort_by_key(|g| if g.on_point { ed.selection.iter().position(|e| *e == g.entity).unwrap_or(usize::MAX) } else { usize::MAX });
         let mut point_rows: Vec<(f32, f32, f32)> = Vec::new();
-        let pointer = ed.cursor.and_then(&project);
+        let mut row_pointers = std::mem::take(&mut self.ui.point_row_pointers);
+        row_pointers.retain(|e, _| glyphs.iter().any(|g| g.on_point && g.entity == *e));
         let mut row_left: HashMap<u32, (f32, f32)> = HashMap::new();
         for g in glyphs {
             // Dragged glyphs sit centered on their stored offset. Live
@@ -6574,6 +6575,9 @@ impl PartStudioView {
                         // of the point, its last glyph centred at (-40, -12) (live glyph-taken-1125: past the first).
                         let (left, top) = *row_left.entry(g.entity.0).or_insert_with(|| {
                             let w = 22.0 * n - 2.0;
+                            // (Turned from the pointer where the row appeared, and put while it shows: user 12-17 Sketch 4,
+                            // the circle centre's Concentric glyph ran round it with the pointer and could not be clicked.)
+                            let pointer = (*row_pointers.entry(g.entity).or_insert(ed.cursor)).and_then(&project);
                             let (cx, cy) = point_glyph_spot(pointer.map(|(px, py)| (px - x, py - y)));
                             let (l, t) = (cx - w / 2.0, cy - 10.0);
                             let taken = point_rows.iter().any(|&(rl, rr, rt)| (y + t - rt).abs() < 20.0 && x + l < rr + 6.0 && x + l + w > rl - 6.0);
@@ -6779,6 +6783,7 @@ impl PartStudioView {
             );
         }
         self.ui.glyph_boxes = boxes;
+        self.ui.point_row_pointers = row_pointers;
 
         // ---- pattern glyphs (right-click: Edit pattern). Live (behaviours
         // "icons2 … sketch Linear pattern", sketch/2222): the glyph left of the

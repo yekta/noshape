@@ -470,6 +470,12 @@ fn a_selected_points_glyph_turns_from_the_pointer(cx: &mut TestAppContext) {
         v.viewport.read(cx).project(ed.frame.to_world(v.sketch_data(cx).unwrap().sketch.point(t).unwrap())).unwrap()
     });
     for (pointer, live) in [(DVec2::new(1096., 376.), 15.0), (DVec2::new(95., 595.), 84.0), (DVec2::new(-105., 376.), -77.0)] {
+        // (Each a fresh selection: the row keeps the turn it took when it appeared.)
+        cx.update(|cx| view.update(cx, |v, cx| {
+            v.sketch.as_mut().expect("sketch mode").selection.clear();
+            cx.notify();
+        }));
+        draw(cx, window);
         cx.update(|cx| view.update(cx, |v, cx| {
             let ed = v.sketch.as_mut().expect("sketch mode");
             ed.set_show_constraints(false);
@@ -850,4 +856,60 @@ fn a_hovered_arcs_row_sits_above_it_clear_of_a_press_on_it(cx: &mut TestAppConte
     assert!((centre.x - mid.x).abs() <= 2.0 && (centre.y - (mid.y - 39.0)).abs() <= 2.0, "the row ~39 px above the arc's middle: {centre:?} from {mid:?}");
     pointer.move_to(cx, &view, mid + DVec2::new(3.0, -4.0));
     assert_eq!(cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().hover_constraint), None, "5 px off the arc's middle is not the tile's");
+}
+
+/// User 12-17 (Sketch 4, a Ø4.5 circle centred on a model hole's edge, Show constraints off): the centre's Concentric
+/// glyph stays put while the pointer moves about the centre and on towards it, so it can be clicked (it ran round the
+/// centre with the pointer, turned from it anew on each frame; Onshape keeps it put).
+#[gpui::test]
+fn a_points_glyph_stays_put_while_the_pointer_moves(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view) = sketch_with(cx, "glyph-point-stays", Tool::Circle);
+    click(cx, window, &view, (450., 300.));
+    click(cx, window, &view, (490., 300.));
+    let (o, dx, dy) = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().screen_map.unwrap());
+    let plane = |q: DVec2| o + glam::DMat2::from_cols(dx, dy) * q;
+    let (centre, concentric) = cx
+        .update(|cx| view.update(cx, |v, cx| v.with_sketch(cx, |_, data| {
+            let sk = &mut data.sketch;
+            let circle = sk.entities().find(|e| e.kind() == noshape_sketch::EntityKind::Circle).unwrap().id;
+            let centre = sk.entity(circle).unwrap().center().unwrap();
+            let c = sk.point(centre).unwrap();
+            let edge_centre = sk.add_point(c);
+            let edge = sk.add_circle_at(edge_centre, (plane(DVec2::new(540., 300.)) - plane(DVec2::new(450., 300.))).length()).unwrap();
+            for e in [edge, edge_centre] {
+                sk.set_external(e, true).unwrap();
+            }
+            (centre, sk.add_constraint(noshape_sketch::ConstraintKind::Concentric { a: centre, b: edge }).unwrap())
+        })))
+        .expect("in a sketch");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        v.activate_tool(Tool::Select, w, cx);
+        v.sketch.as_mut().unwrap().set_show_constraints(false);
+        cx.notify();
+    })).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let at = cx.update(|cx| {
+        let v = view.read(cx);
+        let ed = v.sketch.as_ref().unwrap();
+        v.viewport.read(cx).project(ed.frame.to_world(v.sketch_data(cx).unwrap().sketch.point(centre).unwrap())).unwrap()
+    });
+    let pointer = Pointer::new(cx, window, &view);
+    pointer.move_to(cx, &view, at + DVec2::new(200.0, 160.0));
+    let tile = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui.glyph_boxes.iter().find(|b| b.0 == concentric && b.1 == centre).map(|b| (b.2, b.3)));
+    pointer.move_to(cx, &view, at + DVec2::new(6.0, 0.0));
+    assert_eq!(cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().hover), Some(centre), "the centre lights");
+    let first = tile(cx).expect("the centre's Concentric glyph");
+    for d in [(0.0, 6.0), (-6.0, 0.0), (0.0, -6.0), (4.0, 4.0), (-4.0, 4.0), (0.0, 0.0)] {
+        pointer.move_to(cx, &view, at + DVec2::new(d.0, d.1));
+        assert_eq!(tile(cx), Some(first), "the pointer {d:?} px from the centre: the glyph stays put");
+    }
+    // On to it: still put, and lit under the pointer.
+    let on = DVec2::new(f64::from(first.0) + 10.0, f64::from(first.1) + 10.0);
+    pointer.move_to(cx, &view, (at + on) / 2.0);
+    assert_eq!(tile(cx), Some(first), "half way to it");
+    pointer.move_to(cx, &view, on);
+    assert_eq!(tile(cx), Some(first), "under the pointer");
+    assert_eq!(cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().hover_constraint), Some(concentric), "lit under the pointer");
 }
