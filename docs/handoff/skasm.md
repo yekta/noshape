@@ -39,8 +39,12 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
       (d) Under Trim live lights a spline's fit points and the spline (jr1: the fit point and handle tip light the same
           pixels as the spline; ours lights the arm at the tip).
       The Measure "Point" readout and the empty iso click went to psui. live2 is removing the old hms1215-trim walk seeds.
-    - Drift recheck replay: rp59 (vibe2 ~/agents/skasm-keep/rp59.sh, local ~/tmp/skasm/rp59.log, b65): sk547 x3,
-      sketch-line-on-line-mid i-v, sk550-trim-wide-hover-selected.
+    - Drift recheck rp59 (b65 = the queued stack): 6 of 9 match (sk547-trim-hover-selected, -line-tool-hover-line,
+      line-on-line-mid i/ii/iii/v). Open, my next items:
+      sk547-line-rubber-hover-mid s28: live MIDPOINT, ours HORIZONTAL;
+      sketch-line-on-line-mid-iv s14: live COINCIDENT (+VERTICAL), ours HORIZONTAL;
+      sk550-trim-wide-hover-selected s38: selection live 0, ours 1 (a single 118 px move along the selected line;
+      my be5a53111e rule, the new live take wins).
     - Old walk seeds hms1215-trim-a/b/d--t1/t2 contradict jr1: live2 to drop them.
     - Open: a-stop-quarter x4 (psui's pixel-centre point square vs live at 8 px).
   - 12-16 05:2x STATE. 8e4fff57 (fallback: the 3 px pre-click midpoint wake dropped) queued 03:11, not on main at
