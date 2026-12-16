@@ -6054,6 +6054,11 @@ impl PartStudioView {
             Some(c) => format!("{} ({}) ({} parts)", b.name, if c.closed { "closed" } else { "open" }, c.members.len()),
             None => b.name.clone(),
         };
+        // A part with a material adds it in angle brackets (live2 pp467-material-where s12: "Part 1 <ABS>").
+        let tip = match self.studio(cx).and_then(|s| s.part_properties.get(&b.id)).and_then(|p| p.material.as_deref()) {
+            Some(m) => format!("{tip} <{m}>"),
+            None => tip,
+        };
         // A hidden part's adds "(Hidden)", as a feature row's (live2 ev1214-session-feature-list-parts s24: "Part 2 (Hidden)").
         let tip = if hidden { format!("{tip} (Hidden)") } else { tip };
         crate::ui::with_list_row_tooltip(crate::ui::tree_row(SharedString::from(format!("part-{}", b.id)), selected || renaming), tip)

@@ -5,13 +5,21 @@
  "source": "live: everyday part output, batch 467, 2026-12-07",
  "start": "doc-pin-block",
  "remembered": {
+  "fillet": {
+   "length:Millimeter": {
+    "radius": "3.175 mm"
+   }
+  },
   "export": {
    "Format": "STL",
-   "Export models oriented Y axis up": false,
+   "Export models oriented Y axis up": true,
    "STL Format": "Binary",
    "Units": "Millimeter",
-   "Resolution": "Medium",
-   "Options": "Download"
+   "Resolution": "Custom",
+   "Chordal tolerance (mm)": "0.01",
+   "Angular deviation (deg)": "2",
+   "Minimum facet width (mm)": "0.1",
+   "Options": "Store file in a new tab"
   }
  },
  "studioOnly": true,
