@@ -248,6 +248,9 @@ impl FeatureDialog {
                             .text_color(if error.is_some() { pal.text_invalid } else { pal.text })
                             .when(empty, |d| d.opacity(0.6))
                             .when(open, |d| d.font_weight(FontWeight::MEDIUM))
+                            // Live's runner clicks the empty field by its text (der46-derived-edit-source s10:
+                            // {"button": "Select Part Studio…"}).
+                            .when(empty, |d| crate::ui_script::mark(d, move || format!("button:{placeholder}")))
                             .child(chosen.unwrap_or_else(|| placeholder.to_string())),
                     )
                     .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
