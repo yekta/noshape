@@ -3292,9 +3292,11 @@ impl PartStudioView {
                     Some(i) if gone(i) => self.viewport.read(cx).pick_at_pointer_without(&gone).flatten(),
                     p => p,
                 };
-                // What the active field refuses gives way to the nearest it takes, as the hover shows.
+                // What the active field refuses gives way to the nearest it takes, as the hover shows; not the shown
+                // Origin's corner (Merge scope refuses a part's vertex there: the Origin is clicked, not what lies past it).
+                let origin_corner = |i: u32| self.edit.is_some() && self.built.as_ref().and_then(|b| b.picks.get(i)).is_some_and(|t| self.origin_under(t, *position, cx));
                 let pick = match pick {
-                    Some(i) if self.field_refuses(i, cx) => self.viewport.read(cx).pick_at_pointer_without(&|i| self.field_refuses(i, cx)).flatten(),
+                    Some(i) if self.field_refuses(i, cx) && !origin_corner(i) => self.viewport.read(cx).pick_at_pointer_without(&|i| self.field_refuses(i, cx)).flatten(),
                     p => p,
                 };
                 let target = pick.and_then(|id| self.built.as_ref()?.picks.get(id).cloned());
