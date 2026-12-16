@@ -692,13 +692,14 @@ cells! {
         let orange = ring.iter().filter(|p| p[0] >= 240 && (160..=215).contains(&p[1]) && p[2] <= 170).count();
         assert!(orange * 5 >= ring.len() * 4, "{:?}", near_centre(&c, 5.0).collect::<Vec<_>>());
     }
-    // Sketch edit: the band over the blue line, which shows through its middle (#c89c96 hovered, #c88536 selected); no
-    // midpoint marker; a click on the line's middle takes the line.
+    // Sketch edit: the band over the blue line, which shows through its middle (#c89c96 hovered, #c88536 selected) and
+    // its antialiased sides (live hms1215: #e1b69a, #e19f36); no midpoint marker; a click on the line's middle takes
+    // the line.
     sk_line_hovered: SK_LINE, State::Hovered => edit |c| {
-        assert!(shows(&c, 0xffc685, 3.0) && shows(&c, 0xc89c96, 1.5) && !shows(&c, 0xca9f6d, 1.5), "{:?}", near_centre(&c, 1.5).collect::<Vec<_>>());
+        assert!(shows(&c, 0xffc685, 3.0) && shows(&c, 0xc89c96, 1.5) && shows(&c, 0xe1b69a, 1.5) && !shows(&c, 0xca9f6d, 1.5), "{:?}", near_centre(&c, 1.5).collect::<Vec<_>>());
     }
     sk_line_selected: SK_LINE, State::Selected => edit |c| {
-        assert!(shows(&c, 0xffa90a, 3.0) && shows(&c, 0xc88536, 1.5) && !shows(&c, 0xca890d, 1.5), "{:?}", near_centre(&c, 1.5).collect::<Vec<_>>());
+        assert!(shows(&c, 0xffa90a, 3.0) && shows(&c, 0xc88536, 1.5) && shows(&c, 0xe19f36, 1.5) && !shows(&c, 0xca890d, 1.5), "{:?}", near_centre(&c, 1.5).collect::<Vec<_>>());
     }
     sk_line_selected_hovered: SK_LINE, State::SelectedHovered => edit |c| {
         assert!(shows(&c, 0xffa90a, 3.0) && shows(&c, 0xc88536, 1.5));

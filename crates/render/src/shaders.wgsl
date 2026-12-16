@@ -853,6 +853,9 @@ struct LineOut {
     @location(7) @interpolate(flat) core: f32,
     // The line's own colour (linear) under a lit core: a part edge's near-black, a sketch curve's grey or blue.
     @location(8) @interpolate(flat) under: vec3<f32>,
+    // That line's half width (physical px) under the core: a sketch curve's as drawn at rest, its antialiased sides
+    // too (live hms1215: #e1b69a beside the #c79b96 middle); a part edge's 1 CSS px.
+    @location(9) @interpolate(flat) under_half: f32,
 };
 
 fn clip_near(p: vec4<f32>, q: vec4<f32>) -> vec4<f32> {
@@ -1093,6 +1096,7 @@ fn line_vertex(index: u32, l: LineIn, state_mask: u32, state_add: u32) -> LineOu
         return gone;
     }
     var width = l.width * inst.extra.x + g.viewport.w;
+    let plain_half = max(width * g.viewport.z * 0.5, 0.5);
     // Live (selection/03, 06b, 07b): highlighted edges and face outlines
     // put ~3.5–4.5 px of colour down (4 px here at the default width).
     let lit = (st & (HOVER | SELECTED | ERROR)) != 0u;
@@ -1219,6 +1223,7 @@ fn line_vertex(index: u32, l: LineIn, state_mask: u32, state_add: u32) -> LineOu
     // Negative: a SMOOTH line's half width.
     o.core = select(select(0.0, select(1.0, 2.0, lined), own_edge), 1.0 - half, soft_edge);
     o.under = select(base, select(g.select.rgb, g.hover.rgb, (st & (HOVER | SELECTED)) == (HOVER | SELECTED)), lined);
+    o.under_half = select(plain_half, 0.5 * max(g.viewport.z, 1.0), (inst.params.x & 64u) != 0u);
     if ((st & HIDDEN) != 0u) { o.pos = vec4(0.0, 0.0, -2.0, 1.0); }
     return o;
 }
@@ -1274,7 +1279,7 @@ fn fs_line(i: LineOut) -> @location(0) vec4<f32> {
         // Over a hovered face's boundary line (style 4096, LineSegment::OVER_LIT_FACE): the core at 78 % over that line's
         // #ffc685, uniform #ffaf25 (live b3/dlg-face-otherhover13).
         if ((i.style & 4096u) != 0u) { return vec4(col * 0.78 + linear_to_srgb(g.hover.rgb) * 0.22, i.color.a); }
-        let edge = clamp(0.5 * dpr + 0.5 - a, 0.0, 1.0) * select(0.22, 0.0, (i.style & 1024u) != 0u) * select(1.0, EDGE_INK, (i.style & 1048576u) != 0u);
+        let edge = clamp(i.under_half + 0.5 - a, 0.0, 1.0) * select(0.22, 0.0, (i.style & 1024u) != 0u) * select(1.0, EDGE_INK, (i.style & 1048576u) != 0u);
         let alpha = 0.78 + edge;
         return vec4((col * 0.78 + linear_to_srgb(i.under) * edge) / alpha, alpha * i.color.a);
     }
@@ -1289,7 +1294,7 @@ fn fs_line_plain(i: LineOut) -> @location(0) vec4<f32> {
         let dpr = max(g.viewport.z, 1.0);
         let a = abs(i.across);
         let col = linear_to_srgb(i.color.rgb);
-        let edge = clamp(0.5 * dpr + 0.5 - a, 0.0, 1.0) * select(0.22, 0.0, (i.style & 1024u) != 0u) * select(1.0, EDGE_INK, (i.style & 1048576u) != 0u);
+        let edge = clamp(i.under_half + 0.5 - a, 0.0, 1.0) * select(0.22, 0.0, (i.style & 1024u) != 0u) * select(1.0, EDGE_INK, (i.style & 1048576u) != 0u);
         if (a > 2.5 * dpr - max(1.0, 0.6 * dpr)) { return vec4(col, i.color.a); }
         if (i.core > 1.5) { return vec4(col * 0.78 + linear_to_srgb(i.under) * 0.22, i.color.a); }
         return vec4((col * 0.78 + linear_to_srgb(i.under) * edge) / (0.78 + edge), (0.78 + edge) * i.color.a);
