@@ -1401,7 +1401,7 @@ type EdgeSet = (Vec<k::Shape>, Vec<f64>);
 /// When noshape's blend declines the whole fillet but takes some of its edge groups (edges joined through shared
 /// vertices): those groups, and the rest. None when it takes all or none, or there's one group.
 fn rust_groups(shape: &k::Shape, edges: &[k::Shape], radii: &[f64]) -> Option<(EdgeSet, EdgeSet)> {
-    if edges.len() < 2 || k::fillet_rust_accepts(shape, edges, radii) {
+    if edges.len() < 2 {
         return None;
     }
     let radius = |i: usize| radii.get(i).or(radii.first()).copied().unwrap_or(0.0);
@@ -1426,7 +1426,8 @@ fn rust_groups(shape: &k::Shape, edges: &[k::Shape], radii: &[f64]) -> Option<(E
     let mut ids: Vec<usize> = roots.clone();
     ids.sort_unstable();
     ids.dedup();
-    if ids.len() < 2 {
+    // (One group: nothing to split, whatever the blend makes of it; its try was 0.15 of c2-impeller-loft's Fillet 29.)
+    if ids.len() < 2 || k::fillet_rust_accepts(shape, edges, radii) {
         return None;
     }
     let set = |pick: &dyn Fn(usize) -> bool| -> EdgeSet {

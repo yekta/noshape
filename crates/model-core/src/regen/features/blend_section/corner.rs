@@ -751,7 +751,8 @@ pub fn v_corners_body(shape: &Shape, corners: &[Corner], r: f64) -> FResult<Opti
         vs.push(v);
     }
     let old_edges = shape.edges();
-    let made = (|| -> Result<Option<(Shape, Vec<FaceFrom>)>, k::KernelError> {
+    // (`checked`: each new face checked and fixed where it is invalid, not only the result.)
+    let build = |checked: bool| -> Result<Option<(Shape, Vec<FaceFrom>)>, k::KernelError> {
         // `a`'s other face on its surface carried on past `b`'s other face, over `b`'s cut across its round.
         let mut base = shape.clone();
         for v in &vs {
@@ -837,7 +838,7 @@ pub fn v_corners_body(shape: &Shape, corners: &[Corner], r: f64) -> FResult<Opti
         let face_of = |on: &Shape, edges: &[&Shape]| -> Result<Shape, k::KernelError> {
             let es: Vec<Shape> = edges.iter().map(|e| (*e).clone()).collect();
             let f = k::make_face_on_own_curves(on, &k::make_wire(&es)?)?;
-            if f.is_valid() { Ok(f) } else { f.fixed(tol) }
+            if !checked || f.is_valid() { Ok(f) } else { f.fixed(tol) }
         };
         for (ci, (v, x)) in vs.iter().zip(&ext).enumerate() {
             let w = v.a_c1_split.unwrap_or(0);
@@ -898,9 +899,6 @@ pub fn v_corners_body(shape: &Shape, corners: &[Corner], r: f64) -> FResult<Opti
         };
         let ons: Vec<Shape> = vs.iter().zip(&ext).flat_map(|(v, x)| std::iter::once(x.clone()).chain(v.wall.map(|w| faces[w].clone()))).collect();
         let body = k::merge_faces_on_all(&sewn, &ons)?;
-        if !body.is_valid() {
-            return Ok(None);
-        }
         // (Each face after the merges: the sewn face of the same box, or for a merged one the largest inside its box.)
         let before: Vec<k::BoundingBox> = sewn.faces().iter().map(|f| f.bounding_box(false)).collect::<Result<_, _>>()?;
         let eps = tol * 10.0;
@@ -915,7 +913,18 @@ pub fn v_corners_body(shape: &Shape, corners: &[Corner], r: f64) -> FResult<Opti
             from.push(sewn_from[i]);
         }
         Ok(Some((body, from)))
-    })();
+    };
+    // The result checked where the corners changed it: their faces and those sharing an edge with them (the whole
+    // body's check was 0.13 of c2-impeller-loft's Fillet 29, most of it on faces the corners leave as they were).
+    let changed: Vec<usize> = vs.iter().flat_map(|v| [v.common, v.a_other, v.b_other].into_iter().chain(v.wall)).collect();
+    let valid = |(body, from): &(Shape, Vec<FaceFrom>)| {
+        let near: Vec<u32> = (0..from.len()).filter(|&i| !matches!(from[i], FaceFrom::Old(o) if !changed.contains(&o))).map(|i| i as u32).collect();
+        body.faces_valid(&near)
+    };
+    let made = match build(false) {
+        Ok(Some(x)) if !valid(&x) => build(true).map(|x| x.filter(|x| valid(x))),
+        m => m,
+    };
     // (A kernel step that fails: not these corners.)
     Ok(made.unwrap_or(None))
 }
