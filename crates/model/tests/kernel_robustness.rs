@@ -4347,7 +4347,8 @@ fn shells_that_only_shave_slivers_fail_as_live() {
 /// Shell sweep seed 1663 (live2 shell-sweep-1212), hollowed 0.8467 mm: live fails it, ours keeps a valid shell with
 /// the walls asked (DECISIONS a116ffa4f6, parity not shortcomings). Linux's one fuse of the 34 slabs dropped a sliver
 /// of one by the input's tiny steps near (-10.2, -0.4, 16.4) mm, a cavity corner 0.04 mm from the part, where the
-/// macOS build's, its slabs differing in the last bits, kept it: the fuse is checked for it and redone two at a time.
+/// macOS build's, its slabs differing in the last bits, kept it: the fuse is checked for it and redone two at a time
+/// on Linux, not on macOS (its one fuse whole). The same 37 faces on both.
 #[test]
 fn a_shell_among_tiny_steps_keeps_every_slab_on_every_os() {
     let _ = noshape_kernel::set_working_scale(1000.0);
@@ -4355,12 +4356,11 @@ fn a_shell_among_tiny_steps_keeps_every_slab_on_every_os() {
     use noshape_model::regen::features::detail::shell_part;
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data");
     let part = read_brep(&dir.join("shell-sweep-1663-input.brep")).unwrap();
-    let redos = noshape_kernel::shell_slab_redos();
     let r = shell_part(&part, &[], 0.0008466666666666667, ShellSide::Inside).map_err(|e| e.message).unwrap();
     let v = noshape_kernel::volume_properties(&r.shape).unwrap().mass * 1e9;
-    eprintln!("1663: {} faces, {v} mm3", r.shape.faces().len());
-    assert!(r.shape.is_valid() && (v - 4844.222).abs() < 1e-3, "{} faces, {v} mm3", r.shape.faces().len());
-    assert!(noshape_kernel::shell_slab_redos() > redos, "1663's slabs not redone two at a time");
+    let a: f64 = r.shape.faces().iter().map(|f| noshape_kernel::surface_properties(f).unwrap().mass * 1e6).sum();
+    let n = r.shape.faces().len();
+    assert!(r.shape.is_valid() && n == 37 && (v - 4844.222).abs() < 1e-3 && (a - 11451.342).abs() < 1e-3, "{n} faces, {v} mm3, {a} mm2");
 }
 
 /// qa's bop-pairs-gpf-5267, its Shell 4 (1 mm inward, one face removed): the one fuse of its 17 slabs leaves a point
