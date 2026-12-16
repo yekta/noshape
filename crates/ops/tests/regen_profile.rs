@@ -961,6 +961,46 @@ fn dump_document() {
     let _ = std::fs::remove_file(&tmp);
 }
 
+/// bool's gate, documents saved by main's build (NOSHAPE_SAVED_DIR; NOSHAPE_SAVED_ONLY: a comma list of names) regenerated
+/// as saved, not translated again: a stored pick a build stops resolving shows here, not in the parity count. Prints
+/// "SAVED <doc> <tab> <k> <feature>: <status> missing <n>" for each feature and each tab's parts at the end.
+#[test]
+#[ignore = "T2 tool: NOSHAPE_SAVED_DIR"]
+fn saved_documents() {
+    let Ok(dir) = std::env::var("NOSHAPE_SAVED_DIR") else { return };
+    let only: Option<Vec<String>> = std::env::var("NOSHAPE_SAVED_ONLY").ok().map(|v| v.split(',').map(str::to_string).collect());
+    let mut names: Vec<String> = std::fs::read_dir(&dir).unwrap().flatten().filter_map(|e| e.file_name().to_str()?.strip_suffix(".noshape").map(str::to_string)).collect();
+    names.sort();
+    for name in names.iter().filter(|n| only.as_ref().is_none_or(|o| o.contains(n))) {
+        let tmp = std::env::temp_dir().join(format!("noshape-saved-{}-{name}.noshape", std::process::id()));
+        for ext in ["", "-wal", "-shm"] {
+            let _ = std::fs::copy(format!("{dir}/{name}.noshape{ext}"), format!("{}{ext}", tmp.display()));
+        }
+        let run = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let s = match noshape_ops::session::Session::open(&tmp) {
+                Ok(s) => s,
+                Err(e) => return println!("SAVED {name}: not opened: {e}"),
+            };
+            let opts = RegenOptions { custom_features: Some(noshape_model::custom::DocumentScripts::from_document(&s.doc)), ..Default::default() };
+            for (t, tab) in s.doc.tabs.iter().enumerate() {
+                let TabContent::PartStudio(ps) = &tab.content else { continue };
+                let r = Regenerator::new().regenerate(ps, &ConfigValues::default(), &s.doc.settings.units, &opts);
+                for (k, (f, st)) in ps.features.iter().zip(&r.display.features).enumerate() {
+                    println!("SAVED {name} {t} {k} {}: {:?} missing {}", f.name, st.status, st.missing);
+                }
+                let parts: Vec<String> = r.context.bodies.iter().map(|b| format!("{} {} faces {:.6} mm³", b.name, b.shape.faces().len(), b.shape.volume().unwrap_or(0.0) * 1e9)).collect();
+                println!("SAVED {name} {t} parts: {}", parts.join("; "));
+            }
+        }));
+        if run.is_err() {
+            println!("SAVED {name}: panicked");
+        }
+        for ext in ["", "-wal", "-shm"] {
+            let _ = std::fs::remove_file(format!("{}{ext}", tmp.display()));
+        }
+    }
+}
+
 /// The user's Gyro (NOSHAPE_GYRO_DOC): what Split 1 made, then a Chamfer of the inner ring's top face (its smallest
 /// upward planar face) of NOSHAPE_GYRO_WIDTH (default 0.5 mm) and the parts after it.
 #[test]

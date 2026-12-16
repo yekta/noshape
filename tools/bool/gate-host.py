@@ -6,7 +6,7 @@ knurl / gear timing, each case once, in parallel within the host's cores; result
   gate-host.py cmpfiles BEFORE AFTER                 two replays' results compared (kall-nightly.sh)
   gate-host.py groups                                the replay groups with cases on this host
   gate-host.py run --out DIR --role NAME:RKEY:SKEY:OKEY:KBIN:OBIN ... [--speed BASE_KBIN NEW_KBIN] --cmp BASE_ROLE NEW_ROLE
-      [--part GROUP|suite|shells|verdict]            one slot ticket's share (gate.sh), the same DIR throughout
+      [--part GROUP|suite|saved|shells|verdict]      one slot ticket's share (gate.sh), the same DIR throughout
 
 A role's replay (kernel binary KBIN) and suite (ops binary OBIN, '-' for none) run only when the cache has no result
 for its key: ~/agents/bool-gate/cache/<RKEY>-replay.tsv, <SKEY>-suite.tsv. OCCT's results, which only change with
@@ -20,6 +20,9 @@ CORPORA = f"{HOME}/agents/bool-corpora"
 # (The gate passes its run's snapshot of the models (DECISIONS 11-16): the 10-min sync can rewrite them mid-run.)
 MODELS = os.environ.get("NOSHAPE_GATE_MODELS") or f"{HOME}/parity/models"
 CACHE = f"{HOME}/agents/bool-gate/cache"
+# Main's suite keeps each document it translated in SAVED/<SKEY> (lead 12-16: 3f28e0aba6 renamed a fillet's faces and
+# a saved impeller lost its next fillet's pick, which a fresh translation never shows); both builds regenerate those.
+SAVED = f"{HOME}/agents/bool-gate/saved"
 # Bumped when what a result file holds or how a log is read changes: older cached results are not reused.
 FORMAT = "1"
 # The gate's corpora: bool's whyall set, shfall, the knurls and gears (kg.sh), gamma-b1 (c2-gamma-imported's 87-tool
@@ -238,7 +241,7 @@ def documents():
     return sorted(d for d in os.listdir(MODELS) if os.path.isfile(os.path.join(MODELS, d, "features.json")))
 
 
-def suite_tasks(role, out, obin, jobs):
+def suite_tasks(role, out, obin, jobs, save=None):
     """The suite's documents in shards balanced by their last measured times (NOSHAPE_PARITY_ONLY lists); each
     shard's report.json lands in its own directory (NOSHAPE_PARITY_MODELS a link to the models)."""
     times = {}
@@ -259,7 +262,8 @@ def suite_tasks(role, out, obin, jobs):
         os.makedirs(sd, exist_ok=True)
         os.symlink(MODELS, os.path.join(sd, "models"))
         tasks.append({"role": role, "kind": "suite", "id": f"s{i}", "weight": w,
-                      "env": {"NOSHAPE_PARITY_MODELS": os.path.join(sd, "models"), "NOSHAPE_PARITY_ONLY": ",".join(members), "NOSHAPE_PARITY_VALIDITY": "1"},
+                      "env": {"NOSHAPE_PARITY_MODELS": os.path.join(sd, "models"), "NOSHAPE_PARITY_ONLY": ",".join(members), "NOSHAPE_PARITY_VALIDITY": "1",
+                              **({"NOSHAPE_PARITY_SAVE": save} if save else {})},
                       "cmd": [obin, "parity::parity_models", "--exact", "--ignored", "--nocapture", "--test-threads=1"],
                       "docs": members})
     return tasks
@@ -299,6 +303,66 @@ def parse_suite(log, docs):
             text.append(l)
         got[d] = (" | ".join(text + invalid.get(d, [])), ms)
     return got
+
+
+def saved_tasks(role, out, obin, jobs, saved):
+    """The documents main's build saved (SAVED/<main's SKEY>), regenerated as saved by OBIN, in 2 x jobs shards."""
+    docs = sorted(f[: -len(".noshape")] for f in os.listdir(saved) if f.endswith(".noshape"))
+    k = max(1, min(len(docs), 2 * jobs))
+    return [{"role": role, "kind": "saved", "id": f"v{i}", "weight": 1.0,
+             "env": {"NOSHAPE_SAVED_DIR": saved, "NOSHAPE_SAVED_ONLY": ",".join(docs[i::k])},
+             "cmd": [obin, "regen_profile::saved_documents", "--exact", "--ignored", "--nocapture", "--test-threads=1"],
+             "docs": docs[i::k]} for i in range(k) if docs[i::k]]
+
+
+def collect_saved(tasks):
+    """(document, item, value): each feature's "<tab> <k> <name>" with its status and missing picks, each tab's parts."""
+    rows = []
+    for t in tasks:
+        seen = set()
+        for l in read_lines(t["log"]):
+            l = re.sub(r"^test \S+ \.\.\. ", "", l)
+            m = re.match(r"^SAVED (\S+) (\d+) (\d+) (.*): (\w+) missing (\d+)$", l) or re.match(r"^SAVED (\S+) (\d+) (parts): ()(.*)$", l)
+            if m and m[1] in t["docs"]:
+                seen.add(m[1])
+                rows.append((m[1], f"{m[2]} {m[3]} {m[4]}".strip(), m[5] if m[3] == "parts" else f"{m[5]} missing {m[6]}"))
+                continue
+            m = re.match(r"^SAVED (\S+): (.*)$", l)
+            if m and m[1] in t["docs"]:
+                seen.add(m[1])
+                rows.append((m[1], "-", m[2]))
+        rows += [(d, "-", f"noresult: no line for it (exit {t['rc']}, {t['log']})") for d in t["docs"] if d not in seen]
+    return sorted(rows)
+
+
+def compare_saved(base, new):
+    """Main's documents as saved, main's build against the branch's: a feature Ok with all its picks on main that loses
+    one or stops being Ok fails; another status change is said; parts that change are a hint (the suite judges them)."""
+    b = {(r[0], r[1]): r[2] for r in base}
+    n = {(r[0], r[1]): r[2] for r in new}
+    lost, changed, parts = [], [], []
+    for key in sorted(set(b) | set(n)):
+        vb, vn = b.get(key, "absent"), n.get(key, "absent")
+        if vb == vn or vb.startswith("noresult") and vn.startswith("noresult"):
+            continue
+        line = f"{key[0]} {key[1]}: main '{vb}' -> '{vn}'"
+        if key[1].endswith(" parts"):
+            num = lambda v: [float(x) for x in re.findall(r"(\d+(?:\.\d+)?) mm³", v)]
+            nb, nn = num(vb), num(vn)
+            if re.sub(r"\d+\.\d+ mm³", "", vb) != re.sub(r"\d+\.\d+ mm³", "", vn) or len(nb) != len(nn) or any(abs(x - y) > 1e-6 * max(abs(x), 1.0) for x, y in zip(nb, nn)):
+                parts.append(line)
+            continue
+        st = lambda v: re.match(r"^(\w+) missing (\d+)$", v)
+        sb, sn = st(vb), st(vn)
+        # (A document main's build regenerates that the branch's doesn't open, or panics on: lost too.)
+        if key[1] == "-" and vb == "absent" or sb and (not sn or sb[1] == "Ok" and sn[1] != "Ok" or int(sn[2]) > int(sb[2])):
+            lost.append(line)
+        else:
+            changed.append(line)
+    docs = len({r[0] for r in base})
+    info = [f"saved documents: {docs} saved by main, regenerated as saved; picks lost or features no longer Ok {len(lost)}, other status changes {len(changed)}, parts changed {len(parts)}"]
+    info += ["  lost: " + x for x in lost[:20]] + ["  changed: " + x for x in changed[:20]] + ["  parts: " + x for x in parts[:10]]
+    return lost, changed, info
 
 
 # ---- running -------------------------------------------------------------------------------------------------------
@@ -590,7 +654,7 @@ def main():
     ap.add_argument("--threads", type=int, default=2)
     ap.add_argument("--speed-threads", type=int, default=8)
     ap.add_argument("--corpora", help="these corpora only (comma-separated), not the gate's")
-    ap.add_argument("--part", choices=GROUPS + ["suite", "shells", "verdict"], help="this share of the run alone (one slot ticket)")
+    ap.add_argument("--part", choices=GROUPS + ["suite", "saved", "shells", "verdict"], help="this share of the run alone (one slot ticket)")
     ap.add_argument("files", nargs="*")
     a = ap.parse_args()
     a.out = os.path.abspath(a.out) if a.out else a.out
@@ -637,11 +701,29 @@ def main():
             ts, cases = replay_tasks(role, a.out, kbin, a.jobs, okey, rgroup)
             tasks += ts
             replays[rkey] = (ts, cases)
-        if a.part in (None, "suite") and obin != "-" and skey not in scheduled and not os.path.exists(f"{CACHE}/{skey}-suite.tsv"):
+        save = f"{SAVED}/{skey}" if role == "base" else None
+        if a.part in (None, "suite") and obin != "-" and skey not in scheduled and (not os.path.exists(f"{CACHE}/{skey}-suite.tsv") or save and not os.path.isdir(save)):
             scheduled.add(skey)
-            ts = suite_tasks(role, a.out, obin, a.jobs)
+            # (Older saves go: one per main suite key, ~150 MB each.)
+            if save:
+                os.makedirs(SAVED, exist_ok=True)
+                for d in os.listdir(SAVED):
+                    if time.time() - os.path.getmtime(f"{SAVED}/{d}") > 3 * 86400:
+                        shutil.rmtree(f"{SAVED}/{d}", ignore_errors=True)
+            ts = suite_tasks(role, a.out, obin, a.jobs, save)
             for t in ts:
                 t["key"] = skey
+            tasks += ts
+    base_saved = f"{SAVED}/{roles['base']['suite']}" if "base" in roles else None
+    if a.part in (None, "saved") and base_saved and os.path.isdir(base_saved):
+        for role, r in roles.items():
+            key = f"{r['suite']}-on-{roles['base']['suite']}"
+            if r["obin"] == "-" or key in scheduled or os.path.exists(f"{CACHE}/{key}-saved.tsv"):
+                continue
+            scheduled.add(key)
+            ts = saved_tasks(role, a.out, r["obin"], a.jobs, base_saved)
+            for t in ts:
+                t["key"] = key
             tasks += ts
     print(f"gate-host: {len(tasks)} shards on {a.jobs} jobs x {a.threads} threads", flush=True)
     # (The knurls one at a time, the other heavy shards HEAVY_AT_ONCE at a time, the rest beside them; longest first.)
@@ -665,10 +747,12 @@ def main():
             times = {}
         times.update({r[0]: float(r[2]) for r in rows if r[2]})
         json.dump(times, open(f"{HOME}/agents/bool-gate/suite-times.json", "w"))
+    for key in {t["key"] for t in done if t["kind"] == "saved"}:
+        results.append((key, "saved", collect_saved([t for t in done if t["kind"] == "saved" and t["key"] == key])))
     # (Kept for the next gate only when every case and document has a result: a crash or timeout is run again.)
     for key, kind, rows in results:
         write_tsv(f"{a.out}/{key}-{kind}.tsv", rows)
-        if not any(str(r[3] if kind.startswith("replay") else r[1]).startswith("noresult") for r in rows):
+        if not any(str(r[3] if kind.startswith("replay") else r[2] if kind == "saved" else r[1]).startswith("noresult") for r in rows):
             shutil.copy(f"{a.out}/{key}-{kind}.tsv", f"{CACHE}/{key}-{kind}.tsv")
     if done:
         slow = sorted(done, key=lambda t: -t["secs"])[:3]
@@ -729,6 +813,22 @@ def main():
                 why.append(f"{len(worse)} shells differ from OCCT's alone that didn't on main: {' '.join(worse)}")
             if (worse or count == 0) and verdict != "FAIL":
                 verdict = "FAIL"
+        # (Main's saved documents: none when both sides' suites are one build, which then can't differ.)
+        if "base" in roles and roles[b]["obin"] != "-" and roles[n]["obin"] != "-" and roles[b]["suite"] != roles[n]["suite"]:
+            on = lambda r: f"{roles[r]['suite']}-on-{roles['base']['suite']}"
+            rb_, rn_ = find(on(b), "saved"), find(on(n), "saved")
+            if rb_ is None or rn_ is None:
+                why.append(f"no saved-document results ({SAVED}/{roles['base']['suite']})")
+                verdict = "FAIL"
+            else:
+                lost, changed, sinfo = compare_saved(rb_, rn_)
+                info += sinfo
+                if lost:
+                    why.append(f"{len(lost)} features of main's saved documents lose a pick or stop being Ok")
+                    verdict = "FAIL"
+                elif changed and verdict == "PASS":
+                    why.append(f"{len(changed)} features of main's saved documents change status")
+                    verdict = "CHECK"
         for role in sorted(os.listdir(a.out)) if os.path.isdir(a.out) else []:
             logs = os.path.join(a.out, role, "logs")
             if role == "speed" or not os.path.isdir(logs):

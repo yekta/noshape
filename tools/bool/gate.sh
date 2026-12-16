@@ -106,6 +106,8 @@ bkey_r=$(key "$base_rk" "$rfp"); nkey_r=$(key "$new_rk" "$rfp")
 bkey_s=$(key "$base_sk" "$sfp"); nkey_s=$(key "$new_sk" "$sfp")
 bkey_o=$(key "$base_ok" "$rfp"); nkey_o=$(key "$new_ok" "$rfp")
 cached() { ssh -o BatchMode=yes "$host" "test -s ~/agents/bool-gate/cache/$1-$2.tsv"; }
+# (Main's suite keeps the documents it translates there; each side regenerates them as saved: gate-host.py SAVED.)
+hassaved() { ssh -o BatchMode=yes "$host" "test -d ~/agents/bool-gate/saved/$1"; }
 # The run in parts, each its own slot ticket (lead 12-10: none over 90 min, so others' runs go between): each replay
 # group and the suite a side, the shells and the timing; the verdict from their results, outside the slot.
 # part <worktree> <part> <gate-host.py run's options>
@@ -119,11 +121,11 @@ sides() {
   local wt=$1 o=$2 r g; shift 2
   local groups; groups=$(ssh -o BatchMode=yes "$host" "$models python3 agents/bool-gate/bin/gate-host.py groups")
   for r in "$@"; do
-    IFS=: read -r _ rk sk _ _ ob <<< "$r"
+    IFS=: read -r rn rk sk _ _ ob <<< "$r"
     for g in $groups; do
       cached "$rk" replay || cached "$rk" "replay-$g" || part "$wt" "$g" --out "$o" --jobs "$jobs" --threads "$threads" --role "$r"
     done
-    [ "$ob" = - ] || cached "$sk" suite || part "$wt" suite --out "$o" --jobs "$jobs" --threads "$threads" --role "$r"
+    [ "$ob" = - ] || { cached "$sk" suite && { [ "$rn" != base ] || hassaved "$sk"; }; } || part "$wt" suite --out "$o" --jobs "$jobs" --threads "$threads" --role "$r"
   done
 }
 
@@ -142,17 +144,18 @@ trap 'kill $keeper 2>/dev/null; ssh -o BatchMode=yes "$host" "rm -rf ~/$snap" 2>
 
 # Main alone, cached ahead of gates.
 if [ $mainonly = 1 ]; then
-  if cached "$bkey_r" replay && cached "$bkey_s" suite; then say "main ${base:0:9}: already cached"; exit 0; fi
+  if cached "$bkey_r" replay && cached "$bkey_s" suite && hassaved "$bkey_s" && cached "$bkey_s-on-$bkey_s" saved; then say "main ${base:0:9}: already cached"; exit 0; fi
   wt_base=/root/projects/noshape-wt/bool-gate-base
   [ -d "$wt_base" ] || git -C "$repo" worktree add -q --detach "$wt_base" origin/main >> "$log" 2>&1
   git -C "$wt_base" checkout -q -f --detach "$base" && git -C "$wt_base" clean -fdq
-  ops=0; cached "$bkey_s" suite || ops=1
+  ops=0; cached "$bkey_s" suite && hassaved "$bkey_s" && cached "$bkey_s-on-$bkey_s" saved || ops=1
   cmd="export CARGO_BUILD_JOBS=$cj; cargo test --release -p noshape-kernel --test all --no-run"; [ $ops = 1 ] && cmd="$cmd && cargo test --release -p noshape-ops --test all --no-run"
   (cd "$wt_base" && NOSHAPE_RB_HOST=$host tools/tiers/rb.sh bash -c "$bslot bash -c '$cmd'" > "$scratch/gate-build-base.log" 2>&1) || { say "main doesn't build"; exit 1; }
   bins=$(grep -E 'Executable tests/all.rs' "$scratch/gate-build-base.log" | sed -n 's|.*(\(.*\)).*|\1|p')
   bk=$(echo "$bins" | sed -n 1p); bo=-; [ $ops = 1 ] && bo=$(echo "$bins" | sed -n 2p)
   ssh -o BatchMode=yes "$host" "mkdir -p ~/agents/bool-gate/bin ~/agents/bool-gate/runs" && scp -q "$here/gate-host.py" "$host:agents/bool-gate/bin/gate-host.py"
   sides "$wt_base" "agents/bool-gate/runs/main-${base:0:9}" "base:$bkey_r:$bkey_s:$bkey_o:$bk:$bo" 2> /dev/null
+  [ "$bo" = - ] || part "$wt_base" saved --out "agents/bool-gate/runs/main-${base:0:9}" --jobs "$jobs" --threads "$threads" --role "base:$bkey_r:$bkey_s:$bkey_o:$bk:$bo" 2> /dev/null
   part "$wt_base" verdict --out "agents/bool-gate/runs/main-${base:0:9}" --cmp base base --role "base:$bkey_r:$bkey_s:$bkey_o:$bk:$bo" > /dev/null 2>&1
   say "main ${base:0:9}: replay $(cached "$bkey_r" replay && echo cached || echo 'not cached (a shard without results)'), suite $(cached "$bkey_s" suite && echo cached || echo 'not cached'), $(( ($(date +%s) - t0) / 60 )) min"
   exit 0
@@ -196,8 +199,8 @@ build() { # <worktree> <with ops 0/1> <out file>
 exe() { grep -E 'Executable tests/all.rs' "$1" | sed -n 's|.*(\(.*\)).*|\1|p' | sed -n "$2p"; }
 need_bs=0; need_ns=0
 if [ $suite = 1 ]; then
-  cached "$bkey_s" suite || need_bs=1
-  cached "$nkey_s" suite || need_ns=1
+  cached "$bkey_s" suite && hassaved "$bkey_s" && cached "$bkey_s-on-$bkey_s" saved || need_bs=1
+  cached "$nkey_s" suite && { [ "$nkey_s" = "$bkey_s" ] || cached "$nkey_s-on-$bkey_s" saved; } || need_ns=1
 fi
 say "cache: main replay $(cached "$bkey_r" replay && echo hit || echo miss), suite $([ $suite = 0 ] && echo off || { [ $need_bs = 0 ] && echo hit || echo miss; }); branch replay $(cached "$nkey_r" replay && echo hit || echo miss), suite $([ $suite = 0 ] && echo off || { [ $need_ns = 0 ] && echo hit || echo miss; })"
 build "$wt_base" $need_bs "$scratch/gate-build-base.log" & pb=$!
@@ -227,6 +230,8 @@ sides "$wt_new" "$out" "base:$bkey_r:$bkey_s:$bkey_o:$bk:$bo" "new:$nkey_r:$nkey
 args=(--out "$out" --jobs "$jobs" --threads "$threads" "${roles[@]}" --shells "$bk" "$nk")
 # (A branch that leaves the kernel's crates alone times the same as main.)
 [ $spd = 1 ] && [ "$base_rk" != "$new_rk" ] && args+=(--speed "$bk" "$nk")
+# (Main's saved documents regenerated by each side; only when the two sides' suites are different builds.)
+[ "$nkey_s" = "$bkey_s" ] || [ "$bo$no" = -- ] || part "$wt_new" saved "${args[@]}"
 part "$wt_new" shells "${args[@]}"
 part "$wt_new" verdict "${args[@]}" --cmp base new
 wait $ptests; rt=$?
