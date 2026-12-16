@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-15 20:4x UTC. Read docs/DECISIONS.md
+Updated 2026-12-16 00:0x UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -8,41 +8,42 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
-- 2026-12-15 20:4x RESUME HERE (older blocks: archive, "Moved from the handoff 2026-12-15 10:04").
-  - COMMITTED in skasm-mac, NOT yet queued: 50ad07c114 on top of the 5ea25aa9 stack (5ea25aa9 FAILS: fe551cb28d broke
-    psui a_spline_arm_clicked_reads_its_length_as_live; 50ad07c fixes it). Lead OK'd folding: after the b53 replays are
-    clean, `tools/tiers/land.sh` from skasm-mac (read `git diff --stat origin/main...HEAD` first) so the old job folds.
-    50ad07c: (1) before a tool's first click, a stop within MID_WAKE_PX 3 px of a LINE (distance to the line, not the
-    midpoint; not with the pointer on a point, live2 06d42861 "end" case) wakes its midpoint, no minimum stop (live2
-    19:3x grid: 2.8 px off woke, 3.7 never; 4/8 px along woke); after a click a Midpoint snap wakes as before; a click
-    on a midpoint wakes it. (2) `woken_mid_ends`: the woken line's ends join ctx.woken only when anchored (a line's
-    END levels with the nearest of start/mid/end: grid y 20.24); not for the start (06d42861 "middle": no VERTICAL at
-    the start). (3) sketch_mode crossings: a tangent-line crossing ranks over a perpendicular one (s47 probes);
-    inference.rs comment fixed. (4) Offset lone-point pick (hexagon s126 JF1). (5) spline arm: `tip_picked` /
-    `note_arm_pick` (psui click handler records handle_tip_pick): tip pick reads Point, along the arm Length.
-    Tests t82 (Mac): inference 26/26, scene sketch_mode 460/460; t80: psui spline 31/31, clippy clean.
-  - Tangent "side bug": NOT a bug. live2 8 takes (ev1215-sketch-line-tangent-from-outside-{circle,arc}-{upper,lower}
-    --t1/t2; circle at the ORIGIN r 10.1894, start (-29.7394,0)) end ON the touching point (COINCIDENT+TANGENT), which
-    ours takes on either side already; the far tangent direction stays right-side (LINE-TANGENT-WHICH-SIDE 12-12).
-    Test a_line_from_outside_a_woken_circle_ends_on_the_touching_point_the_pointer_is_near. Told the lead.
-  - RUNNING (local task: b53 build on vibe2, then rp41 + rp40 under slot; logs vibe2 ~/tmp/skasm/rp41.log, rp40.log):
-    rp41 = scenarios dir sc41 (45: s47 seed + 6 s47 probes + hover-line-middle 6 + midpoint grid + 8 tangent takes);
-    rp40 = rp37 (29 midpoint seeds) + rp38 (13). Read with `grep -av ": match"`. On b51 (rp39) the grid + 6 takes all
-    matched; the s47 takes still differed at step 47 (ours never woke the construction line (40,0)-(55,6.2)'s midpoint:
-    the pointer walks off its end near-parallel; the 3 px line rule should fix it). On b50 rp37: ev1212-sketch-line-end-
-    on-line-middle s17 and sk547-line-rubber-hover-mid s28 gave HORIZONTAL where live gives MIDPOINT: check on b53.
-  - THEN (lead 20:4x): replay ea167-trim (seeds 65109a98: tests/ui-parity/ea167-trim-reads.json, ea167-trim-line-first
-    .json; queued, take them from origin/queue/776dfea9-65109a98) and dr454 (d877e92e: dr454-hole-table.json,
-    dr454-hole-table-types.json) on b53. live: the line (0,-4.82)-(0,15.01) is VERTICAL both orders; Trim at (-14.2,5.74)
-    deletes the WHOLE elliptical arc leaving orphan points (-20.10,0) and (0,8.12) (line-first: only (-20.10,0)). dr454:
-    OK (plain click) closes the panel, tool stays Hole table, one sheet click places the table and ends the tool.
-  - Hexagon (offset-pick-hexagon-selfix): s101 spline handle drag (live moves the END point + re-solves fit points;
-    ours the tip) not fixed; s134 click in space: live no offset + clears selection, ours offsets: asked live2
-    REQUESTS 12-15 19:19 (construction? polygon-owned?). Don't guess.
-  - L2EE row: rp30 (vibe2 rp30.sh, 4 L2EE seeds incl. probe-below s25) once the refolded stack lands; then close
-    TICKETS row 85.
-  - Row 48 left: 5 line2-end-then-start-* (PARALLEL; live2 checks a stepped move).
-  - P2 skasm rows left: 48, 85 L2EE, 873 DEPTH-2021 (needs an OK step from live2).
+- 2026-12-16 00:0x RESUME HERE (older blocks: archive, "Moved from the handoff 2026-12-15 10:04").
+  - LANDING (lead 23:3x): skasm-mac = the 5ea25aa9 stack + 50ad07c114 + a new commit (midpoint-only wake, perp-c,
+    drw431, dr454, tx161) = 9b0b641a0a, land.sh from skasm-mac 12-16 00:0x (folds the failing 5ea25aa9): QUEUED 5c5f4ff8 (6 commits).
+    t86-t89 clean (psui full lib, drawing, scene sketch_mode, clippy); a pasted text alone keeps `pasted` (reads its 5
+    lines, live tx161 s36); the glyph test's centre is whole-pixel down now (the unlit wrapper is a pixel short only right).
+    New commit: (1) the woken line's ENDS are out again (woken_mid_ends removed; lead: "midpoint only, as before"):
+    s47 levels with the construction line's MIDPOINT (point + MIDPOINT + HORIZONTAL), walk-40ms with nothing; the
+    grid's "on the line" stop levels with line 2's start: open, the grid test no longer asserts it. Lead asked live2
+    for a walk-vs-stop probe on the ends: implement a split only if ONE rule matches grid, s47 and walk-40ms.
+    (2) glyph reach: GLYPH_HOLD_MARGIN gone; 5 px above/left/below, 4 right fresh, 5 all round once lit (live2
+    ev1215-zprobe-perp-c 4 takes f5e6985b: 534 selects coming from the right or sliding down, 535 never).
+    (3) drw431: the frame line is an invisible first pick that holds the Dimension tool: nothing previews, nothing adds
+    or places after it (12-15 reads/reads2: the edge after it reads nothing; 12-06's 7.740 doesn't repeat).
+    (4) dr454: the hole-table origin isn't read as selected once OK starts placing. (5) tx161: a paste of texts alone
+    keeps the tool (no Transform), pasted pieces stay selected.
+  - b54 replays (vibe2 ~/tmp/skasm/rp4N; sc4N scenario dirs; rp4N.sh): rp43 7/12 (fixed since: perp-c from-right,
+    drw431 x3, tx161), rp42 0/4 (dr454 x2 fixed since; ea167 x2 open), rp41 32/45 (s47 x7, walk-40ms x2 (ends: now out),
+    arc tangent x4 open). rp40 (midpoint 29 + 13) and rp44 (dt157 x4, Offset click-space x6, hexagon t1, loft re-take
+    50f16e96, hms1215-line x6) wait on vibe2's slot (local waiter task; rp44 follows RP40-DONE). After the land: build
+    b55 (bNN.sh = b54.sh relabelled, NOSHAPE_RB_HOST=vibe2) and rerun rp43/rp42/rp41/rp44.
+  - OPEN, next in order: (a) s47 (live: TANGENT to the circle (15.15,10.05) r 4.75 + HORIZONTAL with a point at the
+    construction line's midpoint (47.6382,3.0979); ours aligns elsewhere). (b) arc-tangent takes ev1215-sketch-line-
+    tangent-from-outside-arc-{upper,lower} s26: live 3 entities / ours 2 (live: the start is also HORIZONTAL with the
+    arc's midpoint, y 0.1377: a point entity). (c) ea167 Trim at (-14.2,5.74): live deletes the whole elliptical arc and
+    KEEPS its end points as points (-20.10,0), (0,8.12) (line-first: only (-20.10,0)); ours deletes them too.
+    (d) lead 21:4x (seeds 91bff1a4, 97932d9f): dt157 corner drag keeps the rect's ANGLE and the corner OPPOSITE the
+    dragged one (dt157: B dragged with A pinned adjacent turns about A); Offset 19:19: a lone circle (construction or
+    plain) offsets; the polygon's construction circle pick -> no offset; made plain -> the pick takes a hexagon edge,
+    preview, click still no offset; a circle preselected when Offset starts is toggled OFF by the pick.
+    (e) hms1215-line matrix (b5db7a15, live/skasm/sketch-hover-matrix-1215/index.md): L clears the selection; a woken
+    point keeps its hover colour + preselection off it (JFE,IB); dashed alignment from a woken sketch point 20-30 mm
+    level with the pointer, none from a model vertex; Line hover glow 11 px (5 px with no tool). (f) loft re-take
+    (50f16e96): circle on Plane 1 at its (0,0), COINCIDENT with the projected origin, r 4.957.
+  - Hexagon: s101 spline end-handle drag asked live2 (REQUESTS 12-15 21:08: fit points after the drag); s134 answered
+    in (d). L2EE: rp30 (4 seeds) once the stack lands, then close TICKETS row 85. Row 48 (5 line2-end-then-start-*) and
+    row 873 wait on live2.
 
 ## How to run
 - Crate tests on the Mac: `cd skasm-mac && touch -c $(git diff --name-only) && NOSHAPE_RB_HOST=ymini2 tools/tiers/rb.sh
