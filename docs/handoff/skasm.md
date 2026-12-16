@@ -5,22 +5,21 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 
 ## NOW
 
-### USER P0 12-17 (lead order, ahead of all): strong-hook "snapping glitches; dimension drawn wrong; a point I can't select" (state 12-16 22:32)
-- Files: /root/lead-scratch/ubug1217 (NOTES.md, rec.mov, frames). Private copy ~/tmp/skasm/ubug (700); on ymini2 ~/noshape-host/agents/skasm-mac/ubug, on
-  vibe2 ~/agents/skasm-keep/ubug (scn.json, starts.json, shot.sh, noshape-before = b66 pre-fix binary: DELETE after shots). Never upload to Onshape.
-  The sketch is "Sketch 1" of TAB "Strong Hook" (not Part Studio 1). `sketch get` CLI shows STORED geometry (x=54, 50) - misleading.
-- CAUSE (found, reproduced on the user's file by a scratch test, ~/tmp/skasm/ubug/repro.rs): Variable 4 #inner_width went 50 -> 48 after the sketch was
-  saved. Opening adopts the regen's GEOMETRY (take_solved_draft) but the draft kept the stored dimension VALUE 0.05; the first edit joined to the slot
-  re-solved the draft with 50 -> wall back at x=54 while the regen/display shows x=52. So: "50" label + extension line 2 mm inside the lip (dims from the
-  draft), corner point (52,31.56) dark under the pointer (picks/hover from the draft), X glyph/half dot = draft point beside the shown one.
-- FIX (uncommitted in skasm-mac): crates/sketch/src/sketch.rs Sketch::adopt_values (driving dims' values from the solved sketch);
-  psui sketch.rs take_solved_draft adopts values on EVERY regen (geometry still once), early-returns unless stale (no per-regen CoW clone).
-  TEST hover_matrix_tests.rs a_dimension_whose_variable_changed_keeps_the_draft_on_the_shown_geometry (+ helper matrix_window_flat), hand-built (variable
-  50 -> 48 via feature_edit, line drawn FROM the left wall's top; moves before clicks). Verified: FAILS without the fix (draft 54 vs shown 52), passes with.
-- In flight: t114 (clippy + sketch lib + psui sketch, ~/tmp/skasm/t114.log); b67 build vibe2 (fixed app); before-shot on vibe2 (shot.sh noshape-before before).
-- NEXT: t114 green -> commit "skasm: an opened sketch keeps its dimensions' values as their variables give them (user strong-hook: #inner_width 50 -> 48)";
-  after b67: `bash ~/agents/skasm-keep/ubug/shot.sh ~/agents/skasm-mac/target/debug/noshape after`; check shots by script (ascii.py in ~/tmp/skasm/bin),
-  scp shot-before/after.png, land.sh, report lead with both whole-window shots. Then check the X glyph is gone too (else: live2 matrix below).
+### USER P0s 12-17 (lead order, ahead of all) (state 12-16 23:35)
+- P0 1 strong-hook dimension/point (/root/lead-scratch/ubug1217): FIXED, QUEUED b7157a20 (= c9a8de9aa0 unamended, rebased; core stacks on it).
+  Cause: the draft kept stored dim values while the regen evaluated #inner_width 50->48; take_solved_draft now adopts values on every regen
+  (Sketch::adopt_values). Test hover_matrix_tests a_dimension_whose_variable_changed_keeps_the_draft_on_the_shown_geometry. Shots sent to lead
+  (/root/lead-scratch/ubug1217/skasm-dim-before/after.png).
+- P0 2 Concentric glyph runs with the pointer (/root/lead-scratch/ubug1217b; Sketch 4 is NOT in the saved file): FIXED, QUEUED c04a53e0 (stack on P0 1).
+  Cause: a point's glyph row (Show constraints off) turned from the LIVE pointer each frame (point_glyph_spot); Concentric{centre point, edge}
+  puts the glyph on the circle centre. Fix: ui.point_row_pointers keeps the pointer from when the row appeared while it shows. Test
+  sketch_glyph_feel_tests a_points_glyph_stays_put_while_the_pointer_moves (fails without: (437,251)->(478,286)); gl5 test now reselects per place.
+  Lead 23:3x: live2 captures glyph rows at rest + 10 pointer moves (constraints on/off); if the row ignores the pointer entirely, place it from
+  geometry instead (the gl5 angle rule's "pointer" may really be screen position).
+- In flight: glyph before/after shots on vibe2 (~/agents/skasm-keep/g2: own doc conc.noshape, scn-a/b.json, shot.sh BIN TAG SCN; shots2.sh =
+  before ticket via ~/bin/slot); b68 = glyph-fixed build (vibe2). After shots: same with ~/agents/skasm-mac/target/debug/noshape after-a/after-b.
+  Then DELETE vibe2 ~/agents/skasm-keep/ubug/noshape-before and the private copies when done.
+- Next: rp61 on vibe2 (sk1216-inf-* matrix replay, ~/agents/skasm-keep/rp61.sh) for the snapping glitch.
 - After the P0: live2's "sketch inference priority matrix for skasm" in the relay file (9d1e367bf1): nearest wins, a sketch Point beats a nearer model
   vertex, reach px-based - may explain the user's snapping glitch.
 - Also open: rp60 (b66): sk547-line-rubber-hover-mid s15 PERPENDICULAR/ours HORIZONTAL (new? check vs dd75a9f000), iv s14 (known, probe in
