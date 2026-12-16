@@ -1,0 +1,191 @@
+{
+ "name": "sketch-line-on-line-mid-iv--k1216rect-t1",
+ "start": "empty",
+ "area": "sketch",
+ "source": "lead 12-16 for skasm: mid-i vs mid-iv (the 0.5 px off-midpoint click)",
+ "about": "Line (-20,10)-(20,10), Esc; rectangle (-20,-30)-(20,-10), Esc; Line start (0,10), end (0,25), hovering each point 1 s before its click. sketch-line-on-line-mid-iv with mid-i's rectangle (-20,-30)-(20,-10) added before the second Line. Logged (live2 12-16, runner 12-16.1): hlog (preselection|selection) before and after each Line click, and before the start click a hover on the same pixel with a shot (the inference glyph shown before the press); shots after each click. Live: the start pixel [1083,483] is 0.5 px right of the line's midpoint (x 1082.5). The hover onto it passes JFU, IB, then rests on JFB alone (IB is the Origin (hovering (0,0) in ea167-trim--k1216 preselects IB)); the click keeps JFB; the end click gives MIDPOINT: the new line at x 0.1377, 12 constraints (4 COINCIDENT, 2 HORIZONTAL, MIDPOINT, 2 PARALLEL, PERPENDICULAR, 2 VERTICAL). Adding mid-i's rectangle turns mid-iv into mid-i's result: the rectangle decides it (both takes). Shots (start-hover, start-click, end-hover, end-click, after) in live2's scratch ev/shots/<name>-<shot>.png. Take 2 identical.",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     -20,
+     10
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     20,
+     10
+    ]
+   }
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "key",
+   "key": "g"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     -20,
+     -30
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     20,
+     -10
+    ]
+   }
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "shot",
+   "name": "start-hover"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "shot",
+   "name": "start-click"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     0,
+     25
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "shot",
+   "name": "end-hover"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     0,
+     25
+    ]
+   }
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "shot",
+   "name": "end-click"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "after"
+  }
+ ]
+}
