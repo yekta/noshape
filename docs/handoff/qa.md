@@ -7,20 +7,20 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-16 20:1x UTC)
+## RESUME HERE (12-16 23:0x UTC)
 FIRST: re-arm the waiter: `bash /root/qa-scratch/bin/wait4.sh` (background, timeout 7200000; one at a time; after editing its unit list
 TaskStop the old one; add a unit with sed `<last>; do` -> `<last> <new>; do`). Output: line 1 SPD30REL-DONE, 2 Mac alerts+fails, 3 cut-auto
-' compat ' lines, 4 'qa cut' alerts, line N = unit N-4 of its `for u in` list (233 units, last qa-bsbis2; decode:
+' compat ' lines, 4 'qa cut' alerts, line N = unit N-4 of its `for u in` list (234 units, last qa-delta102; decode:
 L=$(grep -o 'for u in [^;]*' bin/wait4.sh | head -1 | sed 's/for u in //'); echo $L | tr ' ' '\n' | sed -n 'Np'), then loop.log,
-uipdepq, NETSTORE count, GREEN. Notes: /root/qa-scratch/scores-1212.txt (tail = state). Last green d0b75f0b8.
-- NEXT: SEND THE LEAD THE 69c6ca8c FINAL VERDICT when unit qa-y2priv ends (bin/y2priv.sh: Linux CLI built on vibe2, private docs on vibe2,
-  netstore, COMPAT-DONE 19:39, then cut-verdict pinned; log compat/y2-69c6ca8c.log "VERDICT-DONE", verdict line:
-  `grep "qa cut verdict" compat/69c6ca8c-verdict-alerts | tail -1`, compat/69c6ca8c.txt). Pass 1 (no private docs, 18:46): NO-GO only on
-  F29 "Fillet Stevenrohr zum Halter" 0.4.101 Ok -> Error, FIXED by 804375cab4 (checked OK, compat/f29chk-804375ca.txt); SPEED OK; HOLD
-  netstore not run. Expect the same + private docs (12 dock/AppleWatchDock Warning->Ok rows known) + NETSTORE.
-- 05:00 v0.4.102 RE-CUT (lead): a delta on the new head: what the F29 fix (804375cab4) and bool's shell-only re-gate change + A/B on ymini2
-  vs v0.4.101 of bop-pairs-gpf-5267 and cli-fillet2-segv (bin/abmac.sh <full sha> 0.4.101 ticket <doc>) + private docs + netstore. Full
-  compat of 69c6ca8c (190 shared docs on ymini2): bin/compat-ymini2.sh 0.4.89 <full sha> (unit), 29 DIFF = fe24d1e9's + F29.
+uipdepq, NETSTORE count, GREEN. Notes: /root/qa-scratch/scores-1212.txt (tail = state). Last green 3a8a86f7f.
+- v0.4.102 RE-CUT 2e9ab73274 (release/v0.4.102 from main 99691e406f; CI 49906888530): GO SENT to the lead 23:03 (unit qa-delta102,
+  bin/delta102.sh; compat/delta-2e9ab732.txt, compat/2e9ab732.txt, compat/2e9ab732-verdict-alerts). A/Bs vs v0.4.101 on ymini2: 5267 1.21->1.21,
+  fillet2-segv 1.66->1.66, delete-crash 1.47->0.87 s. Same 29 DIFF docs as 69c6ca8c; F29 gone; delete-crash Part 5 72/159/92 (bool 2ca95d1513,
+  same vol). Private docs as before; NETSTORE 7/7. CI failed on macOS only in kernel_robustness::a_shell_among_tiny_steps... (bool checking):
+  a test-only cherry-pick keeps the GO; a new sha = rerun delta102.sh with G changed (compare vs compat/2e9ab732.txt).
+- 69c6ca8c final verdict SENT 21:16 (NO-GO only F29, fixed). qa-y2priv stopped before its per-feature pass (superseded).
+- SPEED-FILLET2-SEGV-SLAB-PAIRS: ymini2 A/B holds on 2e9ab732; close once a main green carries c7460c7ba9 (3a8a86f7f does not).
+- cut timers qa-cut-0345/0450 still run cut-auto on the latest main green.
 - RULE (lead 18:5x): release CLIs build on vibe2, never vibex9 (earlyoom SIGTERMed our thin-LTO rustc link at 17:50, 9.9 % mem free);
   compat-check.sh BH default and cut-verdict.sh rebuild now vibe2 (backups .bak-1216 / .bak-1216c), copied to vibex9 with .sha.
 - BSURF-TANGENT-SPEED (core) is P1 (562b1ad41e): 84cda66bff 415 -> 1176 ms, live 1370 (live/core/boundary-regen-1216); lead routed it to
