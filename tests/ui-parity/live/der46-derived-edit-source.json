@@ -1,23 +1,23 @@
 {
  "scenario": "der46-derived-edit-source",
- "recorded": "2026-11-30T23:34:48.653Z",
+ "recorded": "2026-12-16T16:19:50.924Z",
  "app": {
   "name": "live",
-  "version": "web runtime 0adacf98979b8345c542",
+  "version": "web runtime 4c2d0459d25659e861f8",
   "platform": "linux (Chrome over CDP, software GL)",
   "viewport": [
    1919,
    992
   ],
-  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-11-29.1"
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
  },
  "live": {
-  "document": "a7137becb5f9b8173ce901fb",
-  "workspace": "2737ccc3ac7039be8ea36d9f",
-  "element": "00f15d7469580e4d69288e53",
+  "document": "8c973ecad7e3801cc8cccf5b",
+  "workspace": "7aa61223973409209b46cf20",
+  "element": "b245a5596168af54a3cd1a7a",
   "start": "doc-pin-block",
-  "startElement": "00f15d7469580e4d69288e53",
-  "runner": "live2 .nstate-uip-4.json"
+  "startElement": "b245a5596168af54a3cd1a7a",
+  "runner": "live2 .nstate-uip-2.json"
  },
  "start": {
   "focus": {
@@ -153,11 +153,15 @@
     }
    },
    "ok": true,
-   "ti": 19543,
-   "tmove": 19603,
-   "moves": 1,
-   "tdown": 19885,
+   "ti": 27927,
+   "tmove": 28007,
+   "moves": 2,
+   "tdown": 30671,
    "at": [
+    57,
+    977
+   ],
+   "atExact": [
     57,
     977
    ],
@@ -303,8 +307,9 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 21765,
-   "te": 21765
+   "t": 32542,
+   "te": 32542,
+   "shot": "der46-derived-edit-source--d16c-s01.png"
   },
   {
    "step": 2,
@@ -314,7 +319,7 @@
     "ms": 1000
    },
    "ok": true,
-   "ti": 21765,
+   "ti": 32868,
    "state": {
     "focus": {
      "kind": "none"
@@ -457,14 +462,8 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 24600,
-   "te": 24600,
-   "liveRead": [
-    {
-     "read": "menu2",
-     "result": null
-    }
-   ]
+   "t": 35734,
+   "te": 35734
   },
   {
    "step": 3,
@@ -475,13 +474,17 @@
     }
    },
    "ok": true,
-   "ti": 26474,
-   "tmove": 26525,
-   "moves": 2,
-   "tdown": 27577,
+   "ti": 35735,
+   "tmove": 35789,
+   "moves": 3,
+   "tdown": 37132,
    "at": [
     121,
     806
+   ],
+   "atExact": [
+    121,
+    805.8203125
    ],
    "state": {
     "focus": {
@@ -572,8 +575,9 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 42318,
-   "te": 42318
+   "t": 52048,
+   "te": 52048,
+   "shot": "der46-derived-edit-source--d16c-s03.png"
   },
   {
    "step": 4,
@@ -583,7 +587,7 @@
     "ms": 4000
    },
    "ok": true,
-   "ti": 42318,
+   "ti": 52289,
    "state": {
     "focus": {
      "kind": "none"
@@ -673,8 +677,8 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 58512,
-   "te": 58512
+   "t": 68492,
+   "te": 68492
   },
   {
    "step": 5,
@@ -684,7 +688,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 58512,
+   "ti": 68492,
    "state": {
     "focus": {
      "kind": "none"
@@ -774,103 +778,8 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 72240,
-   "te": 72240,
-   "liveRead": [
-    {
-     "read": "ws",
-     "result": {
-      "url": {
-       "wvm": "w",
-       "id": "2737ccc3ac7039be8ea36d9f",
-       "e": "99c6ac3aa3efe523603b6314"
-      },
-      "configuration": null,
-      "ui": {
-       "tabs": [
-        [
-         "Part Studio 1",
-         ""
-        ],
-        [
-         "Part Studio 2",
-         "active"
-        ],
-        [
-         "Assembly 1",
-         ""
-        ]
-       ],
-       "nav": [
-        "live2 uip doc-pin-block 2026-11-30T23:34:18 Main 0 0 0",
-        "Main"
-       ],
-       "viewOnly": []
-      },
-      "elements": [
-       [
-        "Part Studio 1",
-        "PARTSTUDIO"
-       ],
-       [
-        "Part Studio 2",
-        "PARTSTUDIO"
-       ],
-       [
-        "Assembly 1",
-        "ASSEMBLY"
-       ],
-       [
-        "BOM : Assembly 1",
-        "BILLOFMATERIALS"
-       ]
-      ],
-      "studios": {
-       "Part Studio 1": {
-        "volumes": [
-         2356.194,
-         32000
-        ],
-        "features": [
-         [
-          "Sketch 1",
-          "newSketch",
-          "",
-          ""
-         ],
-         [
-          "Extrude 1",
-          "extrude",
-          "",
-          ""
-         ],
-         [
-          "Sketch 2",
-          "newSketch",
-          "",
-          ""
-         ],
-         [
-          "Extrude 2",
-          "extrude",
-          "",
-          ""
-         ]
-        ],
-        "parts": [
-         "Part 1",
-         "Part 2"
-        ]
-       },
-       "Part Studio 2": {
-        "volumes": [],
-        "features": [],
-        "parts": []
-       }
-      }
-     }
-    }
-   ]
+   "t": 82170,
+   "te": 82170
   },
   {
    "step": 6,
@@ -879,8 +788,8 @@
     "name": "ps2"
    },
    "ok": true,
-   "ti": 86100,
-   "shot": "/root/live-scratch/uipshots/der46-derived-edit-source-ps2.png",
+   "ti": 82170,
+   "shot": "/root/live2-scratch/l24/ev/shots/der46-derived-edit-source--d16c-ps2.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -970,35 +879,8 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 98514,
-   "te": 98514,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    }
-   ]
+   "t": 94588,
+   "te": 94588
   },
   {
    "step": 7,
@@ -1009,12 +891,16 @@
     }
    },
    "ok": true,
-   "ti": 110747,
-   "tmove": 110796,
-   "moves": 1,
-   "tdown": 111103,
+   "ti": 94588,
+   "tmove": 94647,
+   "moves": 2,
+   "tdown": 97157,
    "at": [
     1249,
+    58
+   ],
+   "atExact": [
+    1248.515625,
     58
    ],
    "state": {
@@ -1213,8 +1099,9 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 113110,
-   "te": 113110
+   "t": 99321,
+   "te": 99322,
+   "shot": "der46-derived-edit-source--d16c-s07.png"
   },
   {
    "step": 8,
@@ -1224,7 +1111,7 @@
     "ms": 3500
    },
    "ok": true,
-   "ti": 113110,
+   "ti": 99629,
    "state": {
     "focus": {
      "kind": "field",
@@ -1421,34 +1308,8 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 118459,
-   "te": 118459,
-   "liveRead": [
-    {
-     "read": "panel",
-     "result": {
-      "selects": [],
-      "panels": [
-       {
-        "cls": "left-content-pane-folder content-pane-folder panel-content-p",
-        "text": "Features (5) Default geometry Origin Top Front Right Derived 1 Parts (0)"
-       },
-       {
-        "cls": "panel-content-pane os-row-splitter-container",
-        "text": "Features (5) Default geometry Origin Top Front Right Derived 1 Parts (0)"
-       },
-       {
-        "cls": "left-panel-header",
-        "text": "Features (5)"
-       },
-       {
-        "cls": "ns-dialog-panel feature-dialog feature-dialog-resize",
-        "text": "Derived 1 Part Studio Select Part Studio\u2026 Preserve active sheet metal models Locations Placement Base origin Include mate connectors Include properties"
-       }
-      ]
-     }
-    }
-   ]
+   "t": 105014,
+   "te": 105014
   },
   {
    "step": 9,
@@ -1457,8 +1318,8 @@
     "name": "chooser"
    },
    "ok": true,
-   "ti": 120316,
-   "shot": "/root/live-scratch/uipshots/der46-derived-edit-source-chooser.png",
+   "ti": 105014,
+   "shot": "/root/live2-scratch/l24/ev/shots/der46-derived-edit-source--d16c-chooser.png",
    "state": {
     "focus": {
      "kind": "field",
@@ -1655,76 +1516,30 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 122349,
-   "te": 122349,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "feature-dialog-main ns-dialog-frame",
-       "text": "Derived 1 | Part Studio | Select Part Studio\u2026 | Preserve active sheet metal models | Locations | Placement | Base origin | Include mate connectors | Include properties",
-       "inputs": [
-        {
-         "l": "Preserve active sheet metal models",
-         "t": "checkbox",
-         "v": false
-        },
-        {
-         "l": "Select box focus",
-         "t": "text",
-         "v": ""
-        },
-        {
-         "l": "Include mate connectors",
-         "t": "checkbox",
-         "v": true
-        },
-        {
-         "l": "Include properties",
-         "t": "checkbox",
-         "v": true
-        }
-       ],
-       "buttons": [
-        "Select box focus"
-       ]
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    }
-   ]
+   "t": 107196,
+   "te": 107196
   },
   {
    "step": 10,
    "do": {
     "do": "click",
     "on": {
-     "field": "Part Studio"
+     "button": "Select Part Studio\u2026"
     }
    },
    "ok": true,
-   "ti": 124194,
-   "tdown": 124221,
+   "ti": 107197,
+   "tmove": 107312,
+   "moves": 2,
+   "tdown": 115180,
+   "at": [
+    356,
+    148
+   ],
+   "atExact": [
+    356,
+    148.09375
+   ],
    "state": {
     "focus": {
      "kind": "none"
@@ -1836,7 +1651,7 @@
      {
       "id": "select-reference-dialog",
       "title": "Select Part Studio",
-      "text": "Select Part Studio / Current document / Other documents / live2 uip doc-pin-block 2026-11-30T23:34:18 / Main / Part Studio 1 / Part 1 / Part 2 / Sketch 1 / Sketch 2",
+      "text": "Select Part Studio / Current document / Other documents / live2 uip doc-pin-block 2026-12-16T16:19:11 / Main / Part Studio 1 / Part 1 / Part 2 / Sketch 1 / Sketch 2",
       "inputs": [
        {
         "placeholder": "Search entities or features",
@@ -1937,35 +1752,9 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 129682,
-   "te": 129682,
-   "liveAction": {
-    "js": "derpick1",
-    "result": {
-     "sel": [
-      {
-       "cls": "os-param-query-list-entry-text",
-       "tag": "SPAN",
-       "at": [
-        368,
-        148
-       ],
-       "area": 3860,
-       "anc": "ns-dialog-fixed-content"
-      },
-      {
-       "cls": "os-param-reference-content os-grow os-row btn os-param-refer",
-       "tag": "DIV",
-       "at": [
-        356,
-        148
-       ],
-       "area": 5778,
-       "anc": "ns-dialog-fixed-content"
-      }
-     ]
-    }
-   }
+   "t": 117184,
+   "te": 117184,
+   "shot": "der46-derived-edit-source--d16c-s10.png"
   },
   {
    "step": 11,
@@ -1976,8 +1765,18 @@
     }
    },
    "ok": true,
-   "ti": 129682,
-   "tdown": 129732,
+   "ti": 117468,
+   "tmove": 117581,
+   "moves": 2,
+   "tdown": 118478,
+   "at": [
+    626,
+    243
+   ],
+   "atExact": [
+    626,
+    242.59375
+   ],
    "state": {
     "focus": {
      "kind": "none"
@@ -2089,7 +1888,7 @@
      {
       "id": "select-reference-dialog",
       "title": "Select Part Studio",
-      "text": "Select Part Studio / Current document / Other documents / live2 uip doc-pin-block 2026-11-30T23:34:18 / Main / Part Studio 1 / Part 1 / Part 2 / Sketch 1 / Sketch 2",
+      "text": "Select Part Studio / Current document / Other documents / live2 uip doc-pin-block 2026-12-16T16:19:11 / Main / Part Studio 1 / Part 1 / Part 2 / Sketch 1 / Sketch 2",
       "inputs": [
        {
         "placeholder": "Search entities or features",
@@ -2193,177 +1992,9 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 136708,
-   "te": 136708,
-   "liveAction": {
-    "js": "derpick2",
-    "result": {
-     "cands": [
-      {
-       "cls": "os-select-item-insertable-name",
-       "tag": "SPAN",
-       "at": [
-        600,
-        243
-       ],
-       "area": 1576,
-       "anc": "select-item-dialog-item-name os-row"
-      },
-      {
-       "cls": "select-item-dialog-item-name os-row",
-       "tag": "DIV",
-       "at": [
-        661,
-        243
-       ],
-       "area": 4405,
-       "anc": "select-item-dialog-item-name os-row"
-      },
-      {
-       "cls": "select-item-dialog-item parent-item os-selectable-item",
-       "tag": "DIV",
-       "at": [
-        626,
-        243
-       ],
-       "area": 11280,
-       "anc": "select-item-dialog-item parent-item os-selectable-item"
-      },
-      {
-       "cls": "select-item-dialog-item-row parent-item-expander-row",
-       "tag": "DIV",
-       "at": [
-        617,
-        243
-       ],
-       "area": 12000,
-       "anc": "select-item-dialog-item-row parent-item-expander-row"
-      }
-     ],
-     "text": [
-      [
-       "flyout-toggle-button",
-       ""
-      ],
-      [
-       "osx-flyout-toggle-button",
-       "9+"
-      ],
-      [
-       "select-item-wrapper",
-       "Current document Other documents live2 uip doc-pin-block 2026-11-30T23:34:18 Main Part Studio 1 Part 1 Part 2 Sketch 1 Sketch 2"
-      ],
-      [
-       "select-item-dialog-main-body os-col show-other-doc",
-       "Current document Other documents live2 uip doc-pin-block 2026-11-30T23:34:18 Main Part Studio 1 Part 1 Part 2 Sketch 1 Sketch 2"
-      ],
-      [
-       "select-item-dialog-document-name-box os-col os-gro",
-       "live2 uip doc-pin-block 2026-11-30T23:34:18 Main"
-      ],
-      [
-       "select-item-dialog-document-name document-version-",
-       "live2 uip doc-pin-block 2026-11-30T23:34:18"
-      ]
-     ],
-     "clicked": {
-      "cls": "os-select-item-insertable-name",
-      "tag": "SPAN",
-      "at": [
-       600,
-       243
-      ],
-      "area": 1576,
-      "anc": "select-item-dialog-item-name os-row"
-     },
-     "after": [
-      "Derived 1 Part Studio Part Studio 1 Preserve active sheet metal models Locations Placement Base origin Include mate connectors Include properties"
-     ],
-     "cands2": [
-      {
-       "cls": "os-part-list-name os-list-item-name",
-       "tag": "SPAN",
-       "at": [
-        105,
-        690
-       ],
-       "area": 788
-      },
-      {
-       "cls": "os-col ellipseOverflowText",
-       "tag": "DIV",
-       "at": [
-        103,
-        691
-       ],
-       "area": 891
-      },
-      {
-       "cls": "select-item-dialog-item-name",
-       "tag": "DIV",
-       "at": [
-        672,
-        284
-       ],
-       "area": 3930,
-       "anc": "select-item-dialog-item-name"
-      },
-      {
-       "cls": "os-list-item-label",
-       "tag": "DIV",
-       "at": [
-        161,
-        691
-       ],
-       "area": 4108
-      },
-      {
-       "cls": "os-list-item edited",
-       "tag": "DIV",
-       "at": [
-        140,
-        691
-       ],
-       "area": 5200
-      },
-      {
-       "cls": "os-list-item-inner",
-       "tag": "DIV",
-       "at": [
-        140,
-        691
-       ],
-       "area": 5200
-      }
-     ]
-    }
-   },
-   "liveRead": [
-    {
-     "read": "panel",
-     "result": {
-      "selects": [],
-      "panels": [
-       {
-        "cls": "left-content-pane-folder content-pane-folder panel-content-p",
-        "text": "Features (5) Default geometry Origin Top Front Right Derived 1 Parts (2) Part 1 Part 2"
-       },
-       {
-        "cls": "panel-content-pane os-row-splitter-container",
-        "text": "Features (5) Default geometry Origin Top Front Right Derived 1 Parts (2) Part 1 Part 2"
-       },
-       {
-        "cls": "left-panel-header",
-        "text": "Features (5)"
-       },
-       {
-        "cls": "ns-dialog-panel feature-dialog feature-dialog-resize",
-        "text": "Derived 1 Part Studio Part Studio 1 Preserve active sheet metal models Locations Placement Base origin Include mate connectors Include properties"
-       }
-      ]
-     }
-    }
-   ]
+   "t": 120874,
+   "te": 120874,
+   "shot": "der46-derived-edit-source--d16c-s11.png"
   },
   {
    "step": 12,
@@ -2372,8 +2003,8 @@
     "name": "picked"
    },
    "ok": true,
-   "ti": 138572,
-   "shot": "/root/live-scratch/uipshots/der46-derived-edit-source-picked.png",
+   "ti": 121161,
+   "shot": "/root/live2-scratch/l24/ev/shots/der46-derived-edit-source--d16c-picked.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -2485,7 +2116,7 @@
      {
       "id": "select-reference-dialog",
       "title": "Select Part Studio",
-      "text": "Select Part Studio / Current document / Other documents / live2 uip doc-pin-block 2026-11-30T23:34:18 / Main / Part Studio 1 / Part 1 / Part 2 / Sketch 1 / Sketch 2",
+      "text": "Select Part Studio / Current document / Other documents / live2 uip doc-pin-block 2026-12-16T16:19:11 / Main / Part Studio 1 / Part 1 / Part 2 / Sketch 1 / Sketch 2",
       "inputs": [
        {
         "placeholder": "Search entities or features",
@@ -2589,76 +2220,8 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 140626,
-   "te": 140626,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "feature-dialog-main ns-dialog-frame",
-       "text": "Derived 1 | Part Studio | Part Studio 1 | Preserve active sheet metal models | Locations | Placement | Base origin | Include mate connectors | Include properties",
-       "inputs": [
-        {
-         "l": "Preserve active sheet metal models",
-         "t": "checkbox",
-         "v": false
-        },
-        {
-         "l": "Select box focus",
-         "t": "text",
-         "v": ""
-        },
-        {
-         "l": "Include mate connectors",
-         "t": "checkbox",
-         "v": true
-        },
-        {
-         "l": "Include properties",
-         "t": "checkbox",
-         "v": true
-        }
-       ],
-       "buttons": [
-        "Select box focus"
-       ]
-      },
-      {
-       "cls": "ns-dialog feature-dialog-resize",
-       "text": "Select Part Studio | Current document | Other documents | live2 uip doc-pin-block 2026-11-30T23:34:18 |  Main | Part Studio 1 | Part 1 | Part 2 | Sketch 1 | Sketch 2",
-       "inputs": [
-        {
-         "l": "Search entities or features",
-         "t": "text",
-         "v": ""
-        }
-       ],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    }
-   ]
+   "t": 123401,
+   "te": 123401
   },
   {
    "step": 13,
@@ -2669,11 +2232,15 @@
     }
    },
    "ok": true,
-   "ti": 142495,
-   "tmove": 142542,
-   "moves": 1,
-   "tdown": 142830,
+   "ti": 123401,
+   "tmove": 123501,
+   "moves": 2,
+   "tdown": 124444,
    "at": [
+    424,
+    93
+   ],
+   "atExact": [
     424,
     93
    ],
@@ -2779,8 +2346,9 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 145048,
-   "te": 145048
+   "t": 126748,
+   "te": 126748,
+   "shot": "der46-derived-edit-source--d16c-s13.png"
   },
   {
    "step": 14,
@@ -2789,7 +2357,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 145049,
+   "ti": 127021,
    "state": {
     "focus": {
      "kind": "none"
@@ -2892,8 +2460,8 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 149361,
-   "te": 149361
+   "t": 131423,
+   "te": 131423
   },
   {
    "step": 15,
@@ -2903,7 +2471,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 149361,
+   "ti": 131423,
    "state": {
     "focus": {
      "kind": "none"
@@ -3006,8 +2574,8 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 152763,
-   "te": 152763
+   "t": 134756,
+   "te": 134756
   },
   {
    "step": 16,
@@ -3017,7 +2585,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 152763,
+   "ti": 134756,
    "state": {
     "focus": {
      "kind": "none"
@@ -3120,116 +2688,8 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 156126,
-   "te": 156126,
-   "liveRead": [
-    {
-     "read": "ws",
-     "result": {
-      "url": {
-       "wvm": "w",
-       "id": "2737ccc3ac7039be8ea36d9f",
-       "e": "99c6ac3aa3efe523603b6314"
-      },
-      "configuration": null,
-      "ui": {
-       "tabs": [
-        [
-         "Part Studio 1",
-         ""
-        ],
-        [
-         "Part Studio 2",
-         "active"
-        ],
-        [
-         "Assembly 1",
-         ""
-        ]
-       ],
-       "nav": [
-        "live2 uip doc-pin-block 2026-11-30T23:34:18 Main 0 0 0",
-        "Main"
-       ],
-       "viewOnly": []
-      },
-      "elements": [
-       [
-        "Part Studio 1",
-        "PARTSTUDIO"
-       ],
-       [
-        "Part Studio 2",
-        "PARTSTUDIO"
-       ],
-       [
-        "Assembly 1",
-        "ASSEMBLY"
-       ],
-       [
-        "BOM : Assembly 1",
-        "BILLOFMATERIALS"
-       ]
-      ],
-      "studios": {
-       "Part Studio 1": {
-        "volumes": [
-         2356.194,
-         32000
-        ],
-        "features": [
-         [
-          "Sketch 1",
-          "newSketch",
-          "",
-          ""
-         ],
-         [
-          "Extrude 1",
-          "extrude",
-          "",
-          ""
-         ],
-         [
-          "Sketch 2",
-          "newSketch",
-          "",
-          ""
-         ],
-         [
-          "Extrude 2",
-          "extrude",
-          "",
-          ""
-         ]
-        ],
-        "parts": [
-         "Part 1",
-         "Part 2"
-        ]
-       },
-       "Part Studio 2": {
-        "volumes": [
-         32000,
-         2356.194
-        ],
-        "features": [
-         [
-          "Derived 1",
-          "importDerived",
-          "",
-          ""
-         ]
-        ],
-        "parts": [
-         "Part 1",
-         "Part 2"
-        ]
-       }
-      }
-     }
-    }
-   ]
+   "t": 138172,
+   "te": 138172
   },
   {
    "step": 17,
@@ -3238,8 +2698,8 @@
     "name": "derived"
    },
    "ok": true,
-   "ti": 159927,
-   "shot": "/root/live-scratch/uipshots/der46-derived-edit-source-derived.png",
+   "ti": 138172,
+   "shot": "/root/live2-scratch/l24/ev/shots/der46-derived-edit-source--d16c-derived.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -3342,35 +2802,8 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 161989,
-   "te": 161989,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    }
-   ]
+   "t": 140316,
+   "te": 140316
   },
   {
    "step": 18,
@@ -3381,13 +2814,17 @@
     }
    },
    "ok": true,
-   "ti": 163840,
-   "tmove": 163871,
-   "moves": 1,
-   "tdown": 164163,
+   "ti": 140316,
+   "tmove": 140355,
+   "moves": 2,
+   "tdown": 142177,
    "at": [
     179,
     976
+   ],
+   "atExact": [
+    179,
+    975.5
    ],
    "state": {
     "focus": {
@@ -3518,8 +2955,9 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 166711,
-   "te": 166711
+   "t": 146166,
+   "te": 146166,
+   "shot": "der46-derived-edit-source--d16c-s18.png"
   },
   {
    "step": 19,
@@ -3529,7 +2967,7 @@
     "ms": 3000
    },
    "ok": true,
-   "ti": 166711,
+   "ti": 146461,
    "state": {
     "focus": {
      "kind": "none"
@@ -3659,8 +3097,8 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 171569,
-   "te": 171569
+   "t": 151544,
+   "te": 151544
   },
   {
    "step": 20,
@@ -3671,11 +3109,15 @@
     }
    },
    "ok": true,
-   "ti": 171569,
-   "tmove": 171910,
-   "moves": 1,
-   "tdown": 172195,
+   "ti": 151544,
+   "tmove": 151927,
+   "moves": 3,
+   "tdown": 153731,
    "at": [
+    70,
+    365
+   ],
+   "atExact": [
     70,
     365
    ],
@@ -4011,8 +3453,9 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 174670,
-   "te": 174670
+   "t": 156764,
+   "te": 156764,
+   "shot": "der46-derived-edit-source--d16c-s20.png"
   },
   {
    "step": 21,
@@ -4021,7 +3464,7 @@
     "until": "dialog"
    },
    "ok": true,
-   "ti": 174670,
+   "ti": 157072,
    "state": {
     "focus": {
      "kind": "field",
@@ -4354,8 +3797,8 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 179057,
-   "te": 179057
+   "t": 161687,
+   "te": 161687
   },
   {
    "step": 22,
@@ -4365,7 +3808,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 179057,
+   "ti": 161687,
    "state": {
     "focus": {
      "kind": "field",
@@ -4698,8 +4141,8 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 181850,
-   "te": 181850
+   "t": 164506,
+   "te": 164506
   },
   {
    "step": 23,
@@ -4710,13 +4153,17 @@
     }
    },
    "ok": true,
-   "ti": 181850,
-   "tmove": 181891,
-   "moves": 1,
-   "tdown": 182261,
+   "ti": 164506,
+   "tmove": 164562,
+   "moves": 2,
+   "tdown": 165996,
    "at": [
     359,
     257
+   ],
+   "atExact": [
+    358.8046875,
+    257.328125
    ],
    "state": {
     "focus": {
@@ -5056,8 +4503,9 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 184167,
-   "te": 184167
+   "t": 168038,
+   "te": 168038,
+   "shot": "der46-derived-edit-source--d16c-s23.png"
   },
   {
    "step": 24,
@@ -5066,15 +4514,13 @@
     "key": "mod+a"
    },
    "ok": true,
-   "ti": 184167,
+   "ti": 168423,
    "pointer": {
     "at": [
      358,
      257
     ],
-    "hover": [
-     "FroiA5gpv6Pggwc_1"
-    ],
+    "hover": [],
     "element": "input.os-param-number.dropdown-source"
    },
    "state": {
@@ -5415,8 +4861,9 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 186130,
-   "te": 186130
+   "t": 170482,
+   "te": 170482,
+   "shot": "der46-derived-edit-source--d16c-s24.png"
   },
   {
    "step": 25,
@@ -5425,8 +4872,8 @@
     "text": "40"
    },
    "ok": true,
-   "ti": 186130,
-   "tdown": 186130,
+   "ti": 170768,
+   "tdown": 170768,
    "state": {
     "focus": {
      "kind": "field",
@@ -5765,8 +5212,9 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 188225,
-   "te": 188225
+   "t": 172987,
+   "te": 172987,
+   "shot": "der46-derived-edit-source--d16c-s25.png"
   },
   {
    "step": 26,
@@ -5775,18 +5223,16 @@
     "key": "Enter"
    },
    "ok": true,
-   "ti": 188225,
+   "ti": 173392,
    "pointer": {
     "at": [
      358,
      257
     ],
-    "hover": [
-     "FroiA5gpv6Pggwc_1"
-    ],
+    "hover": [],
     "element": "input.os-param-number.dropdown-source"
    },
-   "tdown": 188230,
+   "tdown": 173408,
    "state": {
     "focus": {
      "kind": "field",
@@ -6125,8 +5571,9 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 190141,
-   "te": 190141
+   "t": 175739,
+   "te": 175739,
+   "shot": "der46-derived-edit-source--d16c-s26.png"
   },
   {
    "step": 27,
@@ -6136,7 +5583,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 190141,
+   "ti": 176092,
    "state": {
     "focus": {
      "kind": "field",
@@ -6475,8 +5922,8 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 193247,
-   "te": 193247
+   "t": 179299,
+   "te": 179299
   },
   {
    "step": 28,
@@ -6487,11 +5934,15 @@
     }
    },
    "ok": true,
-   "ti": 193247,
-   "tmove": 193301,
-   "moves": 1,
-   "tdown": 193657,
+   "ti": 179299,
+   "tmove": 179386,
+   "moves": 2,
+   "tdown": 180365,
    "at": [
+    424,
+    93
+   ],
+   "atExact": [
     424,
     93
    ],
@@ -6624,8 +6075,9 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 195645,
-   "te": 195645
+   "t": 182426,
+   "te": 182426,
+   "shot": "der46-derived-edit-source--d16c-s28.png"
   },
   {
    "step": 29,
@@ -6634,7 +6086,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 195645,
+   "ti": 182667,
    "state": {
     "focus": {
      "kind": "none"
@@ -6764,8 +6216,8 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 199983,
-   "te": 199983
+   "t": 187112,
+   "te": 187112
   },
   {
    "step": 30,
@@ -6775,7 +6227,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 199983,
+   "ti": 187112,
    "state": {
     "focus": {
      "kind": "none"
@@ -6905,8 +6357,8 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 203329,
-   "te": 203329
+   "t": 190520,
+   "te": 190520
   },
   {
    "step": 31,
@@ -6917,13 +6369,17 @@
     }
    },
    "ok": true,
-   "ti": 203329,
-   "tmove": 203359,
-   "moves": 1,
-   "tdown": 203696,
+   "ti": 190520,
+   "tmove": 190558,
+   "moves": 2,
+   "tdown": 192350,
    "at": [
     381,
     976
+   ],
+   "atExact": [
+    381,
+    975.5
    ],
    "state": {
     "focus": {
@@ -7027,8 +6483,9 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 206260,
-   "te": 206260
+   "t": 195372,
+   "te": 195372,
+   "shot": "der46-derived-edit-source--d16c-s31.png"
   },
   {
    "step": 32,
@@ -7038,7 +6495,7 @@
     "ms": 4000
    },
    "ok": true,
-   "ti": 206261,
+   "ti": 195600,
    "state": {
     "focus": {
      "kind": "none"
@@ -7141,8 +6598,8 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 212110,
-   "te": 212110
+   "t": 201490,
+   "te": 201490
   },
   {
    "step": 33,
@@ -7152,7 +6609,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 212110,
+   "ti": 201491,
    "state": {
     "focus": {
      "kind": "none"
@@ -7255,116 +6712,8 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 215470,
-   "te": 215470,
-   "liveRead": [
-    {
-     "read": "ws",
-     "result": {
-      "url": {
-       "wvm": "w",
-       "id": "2737ccc3ac7039be8ea36d9f",
-       "e": "99c6ac3aa3efe523603b6314"
-      },
-      "configuration": null,
-      "ui": {
-       "tabs": [
-        [
-         "Part Studio 1",
-         ""
-        ],
-        [
-         "Part Studio 2",
-         "active"
-        ],
-        [
-         "Assembly 1",
-         ""
-        ]
-       ],
-       "nav": [
-        "live2 uip doc-pin-block 2026-11-30T23:34:18 Main 0 0 0",
-        "Main"
-       ],
-       "viewOnly": []
-      },
-      "elements": [
-       [
-        "Part Studio 1",
-        "PARTSTUDIO"
-       ],
-       [
-        "Part Studio 2",
-        "PARTSTUDIO"
-       ],
-       [
-        "Assembly 1",
-        "ASSEMBLY"
-       ],
-       [
-        "BOM : Assembly 1",
-        "BILLOFMATERIALS"
-       ]
-      ],
-      "studios": {
-       "Part Studio 1": {
-        "volumes": [
-         3141.593,
-         32000
-        ],
-        "features": [
-         [
-          "Sketch 1",
-          "newSketch",
-          "",
-          ""
-         ],
-         [
-          "Extrude 1",
-          "extrude",
-          "",
-          ""
-         ],
-         [
-          "Sketch 2",
-          "newSketch",
-          "",
-          ""
-         ],
-         [
-          "Extrude 2",
-          "extrude",
-          "",
-          ""
-         ]
-        ],
-        "parts": [
-         "Part 1",
-         "Part 2"
-        ]
-       },
-       "Part Studio 2": {
-        "volumes": [
-         32000,
-         3141.593
-        ],
-        "features": [
-         [
-          "Derived 1",
-          "importDerived",
-          "",
-          ""
-         ]
-        ],
-        "parts": [
-         "Part 1",
-         "Part 2"
-        ]
-       }
-      }
-     }
-    }
-   ]
+   "t": 204852,
+   "te": 204852
   },
   {
    "step": 34,
@@ -7373,8 +6722,8 @@
     "name": "after-edit"
    },
    "ok": true,
-   "ti": 218942,
-   "shot": "/root/live-scratch/uipshots/der46-derived-edit-source-after-edit.png",
+   "ti": 204852,
+   "shot": "/root/live2-scratch/l24/ev/shots/der46-derived-edit-source--d16c-after-edit.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -7477,35 +6826,8 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 220982,
-   "te": 220982,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    }
-   ]
+   "t": 206909,
+   "te": 206909
   },
   {
    "step": 35,
@@ -7516,13 +6838,17 @@
     }
    },
    "ok": true,
-   "ti": 222887,
-   "tmove": 222925,
-   "moves": 1,
-   "tdown": 223211,
+   "ti": 206909,
+   "tmove": 206945,
+   "moves": 2,
+   "tdown": 207526,
    "at": [
     179,
     976
+   ],
+   "atExact": [
+    179,
+    975.5
    ],
    "state": {
     "focus": {
@@ -7653,8 +6979,9 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 225778,
-   "te": 225778
+   "t": 210413,
+   "te": 210413,
+   "shot": "der46-derived-edit-source--d16c-s35.png"
   },
   {
    "step": 36,
@@ -7664,7 +6991,7 @@
     "ms": 3000
    },
    "ok": true,
-   "ti": 225778,
+   "ti": 210654,
    "state": {
     "focus": {
      "kind": "none"
@@ -7794,8 +7121,8 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 230617,
-   "te": 230617
+   "t": 215504,
+   "te": 215504
   },
   {
    "step": 37,
@@ -7806,11 +7133,15 @@
     }
    },
    "ok": true,
-   "ti": 230617,
-   "tmove": 230957,
-   "moves": 1,
-   "tdown": 231244,
+   "ti": 215504,
+   "tmove": 215854,
+   "moves": 2,
+   "tdown": 217511,
    "at": [
+    70,
+    365
+   ],
+   "atExact": [
     70,
     365
    ],
@@ -7961,8 +7292,9 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 233265,
-   "te": 233265
+   "t": 219669,
+   "te": 219669,
+   "shot": "der46-derived-edit-source--d16c-s37.png"
   },
   {
    "step": 38,
@@ -7972,7 +7304,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 233265,
+   "ti": 219953,
    "state": {
     "focus": {
      "kind": "none"
@@ -8120,8 +7452,8 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 236046,
-   "te": 236047
+   "t": 222753,
+   "te": 222753
   },
   {
    "step": 39,
@@ -8132,12 +7464,16 @@
     }
    },
    "ok": true,
-   "ti": 236047,
-   "tmove": 236106,
-   "moves": 2,
-   "tdown": 237152,
+   "ti": 222753,
+   "tmove": 222842,
+   "moves": 3,
+   "tdown": 224275,
    "at": [
     178,
+    502
+   ],
+   "atExact": [
+    177.5,
     502
    ],
    "state": {
@@ -8268,8 +7604,9 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 240848,
-   "te": 240848
+   "t": 228059,
+   "te": 228059,
+   "shot": "der46-derived-edit-source--d16c-s39.png"
   },
   {
    "step": 40,
@@ -8278,7 +7615,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 240848,
+   "ti": 228310,
    "state": {
     "focus": {
      "kind": "none"
@@ -8407,8 +7744,8 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 245185,
-   "te": 245185
+   "t": 232657,
+   "te": 232657
   },
   {
    "step": 41,
@@ -8418,7 +7755,7 @@
     "ms": 2000
    },
    "ok": true,
-   "ti": 245185,
+   "ti": 232657,
    "state": {
     "focus": {
      "kind": "none"
@@ -8547,8 +7884,8 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 249034,
-   "te": 249034
+   "t": 236512,
+   "te": 236512
   },
   {
    "step": 42,
@@ -8559,13 +7896,17 @@
     }
    },
    "ok": true,
-   "ti": 249034,
-   "tmove": 249061,
-   "moves": 1,
-   "tdown": 249426,
+   "ti": 236512,
+   "tmove": 236542,
+   "moves": 2,
+   "tdown": 237723,
    "at": [
     381,
     976
+   ],
+   "atExact": [
+    381,
+    975.5
    ],
    "state": {
     "focus": {
@@ -8668,8 +8009,9 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 252181,
-   "te": 252181
+   "t": 240493,
+   "te": 240493,
+   "shot": "der46-derived-edit-source--d16c-s42.png"
   },
   {
    "step": 43,
@@ -8679,7 +8021,7 @@
     "ms": 4000
    },
    "ok": true,
-   "ti": 252181,
+   "ti": 240738,
    "state": {
     "focus": {
      "kind": "none"
@@ -8781,8 +8123,8 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 258032,
-   "te": 258032
+   "t": 246602,
+   "te": 246603
   },
   {
    "step": 44,
@@ -8792,7 +8134,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 258032,
+   "ti": 246603,
    "state": {
     "focus": {
      "kind": "none"
@@ -8894,112 +8236,8 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 261373,
-   "te": 261373,
-   "liveRead": [
-    {
-     "read": "ws",
-     "result": {
-      "url": {
-       "wvm": "w",
-       "id": "2737ccc3ac7039be8ea36d9f",
-       "e": "99c6ac3aa3efe523603b6314"
-      },
-      "configuration": null,
-      "ui": {
-       "tabs": [
-        [
-         "Part Studio 1",
-         ""
-        ],
-        [
-         "Part Studio 2",
-         "active"
-        ],
-        [
-         "Assembly 1",
-         ""
-        ]
-       ],
-       "nav": [
-        "live2 uip doc-pin-block 2026-11-30T23:34:18 Main 0 0 0",
-        "Main"
-       ],
-       "viewOnly": []
-      },
-      "elements": [
-       [
-        "Part Studio 1",
-        "PARTSTUDIO"
-       ],
-       [
-        "Part Studio 2",
-        "PARTSTUDIO"
-       ],
-       [
-        "Assembly 1",
-        "ASSEMBLY"
-       ],
-       [
-        "BOM : Assembly 1",
-        "BILLOFMATERIALS"
-       ]
-      ],
-      "studios": {
-       "Part Studio 1": {
-        "volumes": [
-         32000
-        ],
-        "features": [
-         [
-          "Sketch 1",
-          "newSketch",
-          "",
-          ""
-         ],
-         [
-          "Extrude 1",
-          "extrude",
-          "",
-          ""
-         ],
-         [
-          "Sketch 2",
-          "newSketch",
-          "",
-          ""
-         ],
-         [
-          "Extrude 2",
-          "extrude",
-          "",
-          "suppressed"
-         ]
-        ],
-        "parts": [
-         "Part 1"
-        ]
-       },
-       "Part Studio 2": {
-        "volumes": [
-         32000
-        ],
-        "features": [
-         [
-          "Derived 1",
-          "importDerived",
-          "",
-          ""
-         ]
-        ],
-        "parts": [
-         "Part 1"
-        ]
-       }
-      }
-     }
-    }
-   ]
+   "t": 249956,
+   "te": 249956
   },
   {
    "step": 45,
@@ -9008,8 +8246,8 @@
     "name": "after-suppress"
    },
    "ok": true,
-   "ti": 264789,
-   "shot": "/root/live-scratch/uipshots/der46-derived-edit-source-after-suppress.png",
+   "ti": 249956,
+   "shot": "/root/live2-scratch/l24/ev/shots/der46-derived-edit-source--d16c-after-suppress.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -9111,35 +8349,8 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 266809,
-   "te": 266809,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    }
-   ]
+   "t": 251971,
+   "te": 251971
   },
   {
    "step": 46,
@@ -9150,11 +8361,15 @@
     }
    },
    "ok": true,
-   "ti": 268646,
-   "tmove": 268993,
-   "moves": 1,
-   "tdown": 269343,
+   "ti": 251971,
+   "tmove": 252321,
+   "moves": 3,
+   "tdown": 253907,
    "at": [
+    90,
+    287
+   ],
+   "atExact": [
     90,
     287
    ],
@@ -9356,8 +8571,9 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 271452,
-   "te": 271452
+   "t": 256090,
+   "te": 256090,
+   "shot": "der46-derived-edit-source--d16c-s46.png"
   },
   {
    "step": 47,
@@ -9367,7 +8583,7 @@
     "ms": 2500
    },
    "ok": true,
-   "ti": 271452,
+   "ti": 256349,
    "state": {
     "focus": {
      "kind": "field",
@@ -9566,34 +8782,8 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 275813,
-   "te": 275813,
-   "liveRead": [
-    {
-     "read": "panel",
-     "result": {
-      "selects": [],
-      "panels": [
-       {
-        "cls": "left-content-pane-folder content-pane-folder panel-content-p",
-        "text": "Features (5) Default geometry Origin Top Front Right Derived 1 Parts (1) Part 1"
-       },
-       {
-        "cls": "panel-content-pane os-row-splitter-container",
-        "text": "Features (5) Default geometry Origin Top Front Right Derived 1 Parts (1) Part 1"
-       },
-       {
-        "cls": "left-panel-header",
-        "text": "Features (5)"
-       },
-       {
-        "cls": "ns-dialog-panel feature-dialog feature-dialog-resize",
-        "text": "Derived 1 Part Studio Part Studio 1 Preserve active sheet metal models Locations Placement Base origin Include mate connectors Include properties"
-       }
-      ]
-     }
-    }
-   ]
+   "t": 260680,
+   "te": 260681
   },
   {
    "step": 48,
@@ -9602,8 +8792,8 @@
     "name": "derived-reopened"
    },
    "ok": true,
-   "ti": 277666,
-   "shot": "/root/live-scratch/uipshots/der46-derived-edit-source-derived-reopened.png",
+   "ti": 260681,
+   "shot": "/root/live2-scratch/l24/ev/shots/der46-derived-edit-source--d16c-derived-reopened.png",
    "state": {
     "focus": {
      "kind": "field",
@@ -9802,64 +8992,8 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 279724,
-   "te": 279724,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "feature-dialog-main ns-dialog-frame",
-       "text": "Derived 1 | Part Studio | Part Studio 1 | Preserve active sheet metal models | Locations | Placement | Base origin | Include mate connectors | Include properties",
-       "inputs": [
-        {
-         "l": "Preserve active sheet metal models",
-         "t": "checkbox",
-         "v": false
-        },
-        {
-         "l": "Select box focus",
-         "t": "text",
-         "v": ""
-        },
-        {
-         "l": "Include mate connectors",
-         "t": "checkbox",
-         "v": true
-        },
-        {
-         "l": "Include properties",
-         "t": "checkbox",
-         "v": true
-        }
-       ],
-       "buttons": [
-        "Select box focus"
-       ]
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    }
-   ]
+   "t": 262747,
+   "te": 262747
   },
   {
    "step": 49,
@@ -9868,7 +9002,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 281576,
+   "ti": 262747,
    "pointer": {
     "at": [
      90,
@@ -9877,7 +9011,7 @@
     "hover": [],
     "element": "span.os-list-item-name"
    },
-   "tdown": 281580,
+   "tdown": 262751,
    "state": {
     "focus": {
      "kind": "none"
@@ -9979,8 +9113,9 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 285005,
-   "te": 285006
+   "t": 266224,
+   "te": 266224,
+   "shot": "der46-derived-edit-source--d16c-s49.png"
   },
   {
    "step": 50,
@@ -9990,7 +9125,7 @@
     "ms": 800
    },
    "ok": true,
-   "ti": 285006,
+   "ti": 266469,
    "state": {
     "focus": {
      "kind": "none"
@@ -10092,9 +9227,19 @@
     "featurestudio": null,
     "configurations": null
    },
-   "t": 287651,
-   "te": 287651
+   "t": 269135,
+   "te": 269135
   }
  ],
- "t0_epoch_ms": 1796081669278
+ "t0_epoch_ms": 1797437963207,
+ "account": {
+  "reset": [],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
 }
