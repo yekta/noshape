@@ -331,9 +331,9 @@ const NEAR_TANGENT_PX: f64 = 2.5;
 pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inference> {
     let r = ctx.snap_radius.max(1e-15);
     let (r_point, r_mid) = (r * POINT_REACH, r * MIDPOINT_REACH);
-    // (Exactly at the band's edge counts: live2 ev1212-sketch-two-crossing-lines s9 and ev1214-session-hover-on-selected
-    // s29 click a whole pixel row 7.5 px off the Origin's half-pixel level and take HORIZONTAL; ours measured 7.5 plus
-    // rounding.)
+    // (Exactly at the band's top edge counts: live2 ev1212-sketch-two-crossing-lines s9 and ev1214-session-hover-on-selected
+    // s29 click a whole pixel row 7.5 px above the Origin's half-pixel level and take HORIZONTAL; ours measured 7.5 plus
+    // rounding. The bottom edge: `in_h`.)
     let (ra_h, ra_v) = match ctx.align_radius {
         Some(a) => (a, a),
         None => (r * HORIZONTAL_REACH, r * VERTICAL_REACH),
@@ -357,6 +357,17 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
         _ => ra_v,
     };
     let off_y = |v: DVec2| off(v, DVec2::X);
+    // A level's band (15 px tall) has its top edge in and its bottom edge out, as the pick pass fills a pixel whose
+    // centre is on an edge (live2 ev1215-probe-wake-stop-vs-walk a-d, ev1213-sketch-hover-line-middle-then-end-above-it
+    // s26: an end 7.5 px below a woken midpoint's level stays free; ev1212-sketch-two-crossing-lines s9,
+    // ev1214-session-hover-on-selected s29: 7.5 px above the Origin's, HORIZONTAL).
+    let in_h = |v: DVec2, reach: f64| {
+        let bottom = ctx.screen.is_some_and(|m| {
+            let (w, t) = (m.0 * v, m.0 * DVec2::X);
+            t.y.abs() <= 1e-9 * t.length() && w.y > 0.0 && off_y(v) >= reach * (1.0 - 2e-9)
+        });
+        off_y(v) <= reach && !bottom
+    };
     // A point (an end, a centre, a midpoint, the origin) is a 15 px square on screen round it, the pointer's pixel in
     // it (live/feel/sketch-snaps.json: INFERENCE_POINT_SIZE_PX 15; 7 px straight out, 9–10 diagonally, not 8 / 11).
     // (Less with the pointer to its right: a target reaches 6 px to the pointer's left, live2 bc5d877260, 33962d4c,
@@ -411,7 +422,7 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                 if dx <= reach_v_of(*pos) && !on_point && best_v.is_none_or(|b| dx < b.0) {
                     best_v = Some((dx, e.id, *pos));
                 }
-                if dy <= ra_h && !on_point && best_h.is_none_or(|b| dy < b.0) {
+                if in_h(cursor - *pos, ra_h) && !on_point && best_h.is_none_or(|b| dy < b.0) {
                     best_h = Some((dy, e.id, *pos));
                 }
             }
@@ -485,7 +496,7 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
         if dx <= reach_v_of(pos) && best_v.is_none_or(|b| dx < b.0 - tie(&b, ra_v)) {
             best_v = Some((dx, id, pos));
         }
-        if dy <= ra_h && best_h.is_none_or(|b| dy < b.0 - tie(&b, ra_h)) {
+        if in_h(cursor - pos, ra_h) && best_h.is_none_or(|b| dy < b.0 - tie(&b, ra_h)) {
             best_h = Some((dy, id, pos));
         }
     }
@@ -502,7 +513,7 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
             if dx <= ra_v && best_v.is_none_or(|b| dx < b.0) {
                 best_v = Some((dx, ORIGIN, DVec2::ZERO));
             }
-            if dy <= ra_h && best_h.is_none_or(|b| dy < b.0) {
+            if in_h(cursor, ra_h) && best_h.is_none_or(|b| dy < b.0) {
                 best_h = Some((dy, ORIGIN, DVec2::ZERO));
             }
         }
@@ -651,7 +662,7 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
             // distance on screen, not an angle.
             let (reach_h, reach_v) = (ra_h, ra_v);
             let (to_h, to_v) = (off_y(d), off_x(d));
-            let near_axis = |horizontal: bool| if horizontal { to_h <= reach_h && to_h < to_v } else { to_v <= reach_v && to_v <= to_h };
+            let near_axis = |horizontal: bool| if horizontal { in_h(d, reach_h) && to_h < to_v } else { to_v <= reach_v && to_v <= to_h };
             // A horizontal / vertical line ending on another curve takes both (live feel/sketch.json, interaction-feel.md
             // "Two at once"): where the line through the start meets a curve within a point's reach of the pointer.
             let axis_hits = |horizontal: bool| -> Vec<(EntityId, DVec2)> {
@@ -1268,6 +1279,25 @@ mod tests {
         let first = r.first().expect("an inference");
         assert!((first.position - v(73.0, 0.0)).length() < 1e-9, "{r:?}");
         assert!(first.constraints.contains(&AutoConstraint::HorizontalWith(ORIGIN)), "{:?}", first.constraints);
+    }
+
+    /// Live2 ev1215-probe-wake-stop-vs-walk a-d, ev1213-sketch-hover-line-middle-then-end-above-it s26 (Top): a Line's end
+    /// a whole 7.5 px below a woken midpoint's half-pixel level stays free; 7.5 px above it, as above the Origin's
+    /// (ev1212 s9), it levels. 1 px = 1 unit, the screen's y down.
+    #[test]
+    fn a_levels_band_takes_its_top_edge_not_its_bottom_edge() {
+        let sk = Sketch::new();
+        let mid = EntityId(u32::MAX - 6);
+        let screen = Some(crate::geom::ScreenMetric(glam::DMat2::from_diagonal(v(1.0, -1.0))));
+        let ctx = InferenceContext { tool: SketchTool::Line, anchor: Some(v(-60.0, 40.0)), snap_radius: 7.5, screen, woken_at: vec![(mid, v(80.0, 24.5))], ..Default::default() };
+        let level = |y: f64| infer(&sk, v(20.0, y), &ctx).iter().any(|i| i.constraints.contains(&AutoConstraint::HorizontalWith(mid)));
+        assert!(!level(24.5 - 7.5), "below");
+        assert!(level(24.5 - 7.0), "7 px below");
+        assert!(level(24.5 + 7.5), "above");
+        assert!(!level(24.5 + 8.0), "8 px above");
+        let ctx = InferenceContext { origin: true, woken_at: Vec::new(), ..ctx };
+        let origin = |y: f64| infer(&sk, v(20.0, y), &ctx).iter().any(|i| i.constraints.contains(&AutoConstraint::HorizontalWith(ORIGIN)));
+        assert!(origin(7.5) && !origin(-7.5));
     }
 
     /// Live's inference zones (live/feel/sketch-snaps.json, measured 7–8 px each way): the horizontal / vertical

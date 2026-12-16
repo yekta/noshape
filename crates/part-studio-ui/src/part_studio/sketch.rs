@@ -1337,8 +1337,17 @@ impl PartStudioView {
         let (points, curves): (Vec<_>, Vec<_>) = in_reach.map(|e| e.id).partition(|e| sk.point(*e).is_some());
         // (A constrained one, on a line's mid-span, lights nothing, nor the line under it: live2 sketch-hover-state-gaps-1211
         // cell 3.)
-        if let Some(q) = points.into_iter().find(|q| sk.users_of_point(*q).is_empty()) {
+        if let Some(q) = points.iter().copied().find(|q| sk.users_of_point(*q).is_empty()) {
             return sk.constraints_on(q).is_empty().then_some(q);
+        }
+        // The end of a curve that meets nothing lights itself, a centre nothing (live2 hms1215-trim-a, -b: the lone line's
+        // end lit, the arc's and circle's centres dark).
+        let lone_end = |q: &noshape_sketch::EntityId| {
+            let users = sk.users_of_point(*q);
+            users.iter().all(|c| sk.meets_nothing(*c)) && users.iter().any(|c| sk.endpoints(*c).is_some_and(|(a, b)| a == *q || b == *q))
+        };
+        if let Some(q) = points.iter().copied().find(lone_end) {
+            return Some(q);
         }
         let dist = |e: noshape_sketch::EntityId| match &screen {
             Some(m) => sk.screen_distance_to(e, p, m),
@@ -2983,6 +2992,9 @@ impl PartStudioView {
         }
         if let Some(ed) = &mut self.sketch {
             ed.set_tool(tool);
+        }
+        if tool == Tool::Trim {
+            self.with_sketch(cx, |ed, data| ed.trim_started(&data.sketch));
         }
         self.push_tool_cursor(cx);
         if let Some(ui) = self.ui_mut() {

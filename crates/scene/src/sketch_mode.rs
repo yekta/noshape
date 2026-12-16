@@ -2091,8 +2091,9 @@ impl SketchEditor {
             self.selection.clear();
             self.selected_constraints.clear();
         }
-        // A drawing tool drops a selected model edge as well (live hover-tool-state-1203 §4: `l`).
-        if self.tool.draws() {
+        // A drawing tool drops a selected model edge as well (live hover-tool-state-1203 §4: `l`); Dimension and Trim a
+        // selected model edge or vertex too (live2 hms1215-dim-c, -trim-c).
+        if self.tool.draws() || matches!(self.tool, Tool::Dimension | Tool::Trim) {
             self.model_selection.clear();
         }
         if self.tool != Tool::InsertImage {
@@ -2811,6 +2812,15 @@ impl SketchEditor {
         self.woken_quads.retain(|x| *x != q);
         self.woken_quads.insert(0, q);
         self.woken_quads.truncate(WOKEN_QUADS.len());
+    }
+
+    /// Trim started: a selected curve's end or centre drops; a curve or a lone point stays selected until the pointer
+    /// comes over the sketch (live2 hms1215-trim-a, -b: the line's end, the arc's and circle's centres cleared).
+    pub fn trim_started(&mut self, sk: &Sketch) {
+        if self.tool != Tool::Trim {
+            return;
+        }
+        self.selection.retain(|e| sk.kind(*e) != Some(EntityKind::Point) || sk.users_of_point(*e).is_empty());
     }
 
     fn wake_mid(&mut self, l: EntityId) {
@@ -22607,6 +22617,32 @@ mod tests {
             (Tool::Trim, 1, 0, Tool::Trim, 0),
             (Tool::Mirror, 1, 0, Tool::Mirror, 1),
         ], "(tool, selected when it starts, selected after a click on the line, the tool after it, lines)");
+    }
+
+    /// Live2 hms1215-dim-c, -trim-a/b/c: Dimension and Trim drop a selected model edge when they start; Trim drops a
+    /// selected line's end or a circle's centre, and keeps the line, the circle or a lone point.
+    #[test]
+    fn dimension_and_trim_drop_model_picks_and_trim_drops_curve_owned_points() {
+        let edge = || vec![noshape_model::reference::Reference::Origin];
+        for tool in [Tool::Dimension, Tool::Trim] {
+            let (mut ed, _) = editor(Tool::Select);
+            ed.model_selection = edge();
+            ed.set_tool(tool);
+            assert!(ed.model_selection.is_empty(), "{tool:?}");
+        }
+        let (mut ed, mut d) = editor(Tool::Select);
+        let l = d.sketch.add_line(v(0.0, 0.01), v(0.02, 0.01));
+        let c = d.sketch.add_circle(v(0.05, 0.0), 0.01);
+        let p = d.sketch.add_point(v(0.0, -0.02));
+        let end = d.sketch.endpoints(l).unwrap().1;
+        let centre = d.sketch.entity(c).and_then(|e| e.center()).unwrap();
+        for (picked, kept) in [(l, true), (end, false), (c, true), (centre, false), (p, true)] {
+            ed.set_tool(Tool::Select);
+            ed.selection = vec![picked];
+            ed.set_tool(Tool::Trim);
+            ed.trim_started(&d.sketch);
+            assert_eq!(ed.selection == vec![picked], kept, "{picked:?}");
+        }
     }
 
     /// Live hs442-presel-trim: Trim keeps the selected line while the pointer moves over empty space, and drops it once
