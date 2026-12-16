@@ -19,8 +19,6 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   SKETCH HOVER MATRIX a-g DONE + rows sent (c261 gen3-7, ang.py (part g), anh.py (psui woken); c261/g/*.txt). Queued to land:
   part e, g (16 + none point/line_end t3), trim/offset-e. g: point/line_end drags preselect arc/arc_c only 1 of 3 takes.
   F29 full lists DONE (live/core/fillet29-1207 f29-full/f28-full, 39/111/73; REQUESTS answered; lead relays to core).
-  (b) DONE 06:25: bool's Loft 1 row (live/core/surface-pattern-1216; REQUESTS answered; sent to lead for core).
-  psui woken DONE + answered (woken/jump/iso t1=t2, queued; psui reopened its drawing change psui-au).
   core 07:0x Fillet 3 row DONE (live/core/cov2-fillet3-1216; SPLINE Jda 3x3 26x10 poles).
   (a) Trim lone arc DONE (DECISIONS 8a6a85536d; 20 hms1215-trim walk seeds dropped+queued; 10 hms1216-trim-* queued).
   NOW (lead 12-16 ~11:xx) WALK-LAG AUDIT: runner 12-16.1 FIXED (explicit path_steps N = N moves; uip/RECORDER-live2.md). 49 seeds
@@ -34,7 +32,6 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   `trim_started`, psui set_tool). Report <=5 lines to lead: changed ids + what lights now + these fixes. Then land the jr1 seeds?
   NEXT (lead): psui material retakes (recorded 12-11 before live 12-12 Material Variable tab; live 2 tabs, ours 3):
   fields-material-properties-shows-13, material-library-property-fields, chk21-material-assign.
-  Done: walk-vs-stop probe (75c50300, skasm told); pp467 (3041f961, a498c538, units sent to psui); template = PASCAL.
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
 - put.py refuses when main's seed differs (PUT_OVERWRITE=1). Chains: wait on count > base (base = count BEFORE the predecessor). Recorder 12-14.1 list.submenu (DECISIONS e67545864e).
   Facts: shift-click on a dim drops geometry selection; wheel = page.mouse.wheel(0,dy); camera ease ~0.6-0.7 s; Sketch Offset = pick + Enter;
