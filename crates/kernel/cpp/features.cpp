@@ -16748,7 +16748,19 @@ struct HeldSide
   bool                           flip = false;
   bool                           held = false;
   bool                           g2   = false;  // held in curvature
+  // across and d1 by (flip, t): the patch asks for the same parameters many times, each a projection onto the support.
+  mutable std::map<std::pair<bool, double>, gp_Vec> across_memo, d1_memo;
+  mutable std::vector<std::array<double, 4>>       uv_memo;
 
+  void uv_bounds(size_t i, double& u0, double& u1, double& v0, double& v1) const
+  {
+    if (uv_memo.size() != sup.size())
+      uv_memo.assign(sup.size(), {1, 0, 0, 0});
+    std::array<double, 4>& b = uv_memo[i];
+    if (b[0] > b[1])
+      BRepTools::UVBounds(sup[i], b[0], b[1], b[2], b[3]);
+    u0 = b[0], u1 = b[1], v0 = b[2], v1 = b[3];
+  }
   size_t locate(double t, double& w) const
   {
     t        = flip ? 1 - t : t;
@@ -16772,13 +16784,16 @@ struct HeldSide
   }
   gp_Vec d1(double t) const
   {
+    const auto key = std::make_pair(flip, t);
+    if (const auto it = d1_memo.find(key); it != d1_memo.end())
+      return it->second;
     double       w;
     const size_t i = locate(t, w);
     gp_Pnt       p;
     gp_Vec       v;
     cs[i].D1(w, p, v);
     const double span = (g2 ? len[i] / std::max(1e-12, v.Magnitude()) : cs[i].LastParameter() - cs[i].FirstParameter()) / (t0[i + 1] - t0[i]);
-    return v * ((rev[i] != flip) ? -span : span);
+    return d1_memo[key] = v * ((rev[i] != flip) ? -span : span);
   }
   // keep with its part along the support's normal at t replaced by the normal acceleration of a curve on the support
   // leaving with velocity d (its normal curvature that way times |d|^2); keep as it is where the normal isn't defined
@@ -16790,7 +16805,7 @@ struct HeldSide
     const double mid = 0.5 * (cs[i].FirstParameter() + cs[i].LastParameter());
     const occ::handle<Geom_Surface> s = BRep_Tool::Surface(sup[i]);
     double                          u0, u1, v0, v1;
-    BRepTools::UVBounds(sup[i], u0, u1, v0, v1);
+    uv_bounds(i, u0, u1, v0, v1);
     for (const double f : {0.0, 1e-6, 1e-5, 1e-4, 1e-3})
     {
       const gp_Pnt               p = cs[i].Value(w0 + (mid - w0) * f);
@@ -16825,7 +16840,7 @@ struct HeldSide
       tg.Reverse();
     const occ::handle<Geom_Surface> s = BRep_Tool::Surface(sup[i]);
     double                          u0, u1, v0, v1;
-    BRepTools::UVBounds(sup[i], u0, u1, v0, v1);
+    uv_bounds(i, u0, u1, v0, v1);
     GeomAPI_ProjectPointOnSurf proj(p, s, u0, u1, v0, v1);
     if (proj.NbPoints() == 0)
       proj.Init(p, s);
@@ -16886,10 +16901,13 @@ struct HeldSide
   // The unit direction continuing the support beyond the side at t, square to it in the support's tangent plane.
   gp_Vec across(double t) const
   {
+    const auto key = std::make_pair(flip, t);
+    if (const auto it = across_memo.find(key); it != across_memo.end())
+      return it->second;
     double       w;
     const size_t i = locate(t, w);
     gp_Pnt       p;
-    return raw_across(i, w, p) * sign[i];
+    return across_memo[key] = raw_across(i, w, p) * sign[i];
   }
 };
 
