@@ -966,7 +966,8 @@ fn closed_run_on((body_faces, tight): (&[Shape], &[std::sync::OnceLock<Option<k:
     // its faces) and the faces refaced. (The tools side by side: c2-impeller-loft's Fillet 3's two, 170 and 115 ms one
     // after another.)
     type Corner = (usize, Shape, DVec3, DVec3, Vec<usize>);
-    let one = |ti: usize, t: &RunOnTool| -> FResult<(Shape, Vec<Corner>, Vec<(usize, Shape)>)> {
+    type CutBack = (Shape, Vec<Corner>, Vec<(usize, Shape)>);
+    let one = |ti: usize, t: &RunOnTool| -> FResult<CutBack> {
         let mut refaced = Vec::new();
         let mut corners: Vec<Corner> = Vec::new();
             let seed = middle(t)?;
@@ -1079,7 +1080,7 @@ fn closed_run_on((body_faces, tight): (&[Shape], &[std::sync::OnceLock<Option<k:
     let legacy = k::kernel_legacy();
     // (Rayon's, not threads joined here: this may run on a rayon worker and the Booleans use rayon.)
     use rayon::prelude::*;
-    let each: Vec<FResult<(Shape, Vec<Corner>, Vec<(usize, Shape)>)>> = tools.par_iter().enumerate().map(|(ti, t)| k::with_kernel_legacy(legacy.clone(), || one(ti, t))).collect();
+    let each: Vec<FResult<CutBack>> = tools.par_iter().enumerate().map(|(ti, t)| k::with_kernel_legacy(legacy.clone(), || one(ti, t))).collect();
     // (In the tools' order: the first tool's failure as one after another.)
     let mut refaced = Vec::new();
     let mut pieces = Vec::new();
