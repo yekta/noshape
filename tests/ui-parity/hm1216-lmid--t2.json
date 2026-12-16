@@ -1,0 +1,430 @@
+{
+ "name": "hm1216-lmid--t2",
+ "start": "curves",
+ "about": "Clicks on a selected vs unselected sketch line in 3D (lead 12-16 for psui; loft-pre s3: live deselects a selected line on a click at its midpoint, ours adds the midpoint). Sketch 3's line (z 20): b0 loft-pre's own clicks ((20,15,10), then the midpoint (20,0,20)); b1 select it at x 5, click the midpoint; b2 select, click 3 px along the line from the midpoint ((20.917,0,20): 0.917 mm x 0.901 px/(0.2754 mm) = 3.0 px); b3 select, click its end (50,0,20); b4/b5/b6 the midpoint / 3 px off / the end with nothing selected; b7 Sketch 2's line: select at x 5, click its midpoint. Start curves: the block (40 x 30 x 10) and two sketch lines, Sketch 2 on Top y -20 (x -10..50), Sketch 3 on Front z 20 (x -10..50), both shown. After each click: state selection (kind/owner), hlog (preselection|selection), selraw.js (read-only: each selected/preselected model's getSketchEntityId, getType, bodyId, featureIds, the reader's bodydetails kind) and a shot; Escape between variants clears the selection. Live (2 takes alike): a click on an already-selected line toggles it off, at the midpoint (b0 loft-pre's own clicks, b1) and 3 px along from it (b2) alike: the hover shows nothing over the selected line and the selection empties. b3: a click at the selected line's end adds the end point JJE (SKETCH_ENTITY ln0.end) and keeps the line. NOTE Escape does not clear a 3D selection in live, so b4-b7 started with the line (+ end) still selected: b4 the midpoint (line + end selected) preselected JJB and ADDED the midpoint point (getType 9, reader EDGE owner null); b5 3 px off removed that point again; b6 the end toggled JJE off; b7 Sketch 2's line selected at x 5 then its midpoint: Sketch 2's line toggled off, Sketch 3's stayed. The clean unselected cases are hm1216-lmid2 (selection cleared by a click on empty space). Same as take 1. Shots per click in live2's scratch ev/shots/<name>-<shot>.png.",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "b0-select-loftpre"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     0,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "b0-mid-loftpre"
+  },
+  {
+   "key": "Escape",
+   "do": "key"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     5,
+     0,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "b1-select"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     0,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "b1-sel-mid"
+  },
+  {
+   "key": "Escape",
+   "do": "key"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     5,
+     0,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "b2-select"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20.917,
+     0,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "b2-sel-off3"
+  },
+  {
+   "key": "Escape",
+   "do": "key"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     5,
+     0,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "b3-select"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     50,
+     0,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "b3-sel-end"
+  },
+  {
+   "key": "Escape",
+   "do": "key"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     0,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "b4-unsel-mid"
+  },
+  {
+   "key": "Escape",
+   "do": "key"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20.917,
+     0,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "b5-unsel-off3"
+  },
+  {
+   "key": "Escape",
+   "do": "key"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     50,
+     0,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "b6-unsel-end"
+  },
+  {
+   "key": "Escape",
+   "do": "key"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     5,
+     -20,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "b7-s2-select"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     -20,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "b7-s2-sel-mid"
+  },
+  {
+   "key": "Escape",
+   "do": "key"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  }
+ ]
+}
