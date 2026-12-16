@@ -30,9 +30,9 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   DONE 20:38: cm1216-sk x8 landed c8cd705c (mktexts.py; sketch empty = px [1500,300], (25,-25) is Top plane JCC); psui owns context menus now.
   DONE 20:38: hm1216-vtx3 Trimetric 8 corners queued 3128ae87 (c264/gen3.py): the START VIEW IS TRIMETRIC, so hm1216-vtx ("iso") was Trimetric, relabelled;
   JHt/JHZ = top-left / bottom-right edges by geometry. psui + lead told. hm1216-vtx (e000f363ef): Fillet JHF/JHV/JHd, -0.5px x JHV; Extrude JHO/JHC/JHK.
-  NOW (lead 20:30): (1) skasm probes c265/gen.py (an.py, js/scon.js): sketch-line-on-line-mid-{i,iv}--k1216-t1/t2, mid-iv--k1216rect, mid-i--k1216norect,
-  ea167-trim--k1216 (s1-36, Show constraints state, hlog + shots at s29-31; unticks at end); lists list-k1216-2/4, units l24-k1216-l2/l4.
-  Then Live texts, put, land, tell skasm + lead. (2) hm1216-vtx4 real Isometric (c264/gen4.py, Fillet 8 corners + offsets + edge mids (0,15,10),
+  DONE 21:2x skasm probes queued 9371e7c5 (c265/gen.py, an.py, js/scon.js; lead relays, skasm >200k): the rectangle decides mid-i (MIDPOINT,
+  JFB only) vs mid-iv (JFB,IB = line + Origin -> VERTICAL to Origin); ea167-trim: Show constraints on, live MAKES the line (12-04 take stale).
+  NOW: (2) hm1216-vtx4 real Isometric (c264/gen4.py, Fillet 8 corners + offsets + edge mids (0,15,10),
   (40,15,0) to confirm JHt/JHZ; Extrude 3), unit l24-vtx4-l4 after k1216-l4; land, tell psui + lead.
   DONE 17:40 LOFT-MID-KNOT: live/core/loft-knots-1216 (11 lofts incl. I/J/K + poles, knots.json, loftknots.fs, read.fs); core + lead told. Kit
   l24/c262 (gen.py cases -> body.fs; bin/lkapi.mjs REST via lane page). Scratch doc ed7bc3ac (keep until core is done, then delete).
