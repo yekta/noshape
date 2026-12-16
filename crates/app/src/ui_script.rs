@@ -1061,8 +1061,11 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                         // its snap square, and wakes it for the restarted tool (sketch-parallel s9).
                         let rests = |s: Point<Pixels>| pointer.is_some_and(|p| (f32::from(p.x) - f32::from(s.x)).abs() <= 3. && (f32::from(p.y) - f32::from(s.y)).abs() <= 3.);
                         let start = live_from().filter(|s| target.get("menu").is_none() && !rests(*s));
+                        // A "hold" drag's button stays down through the moves, as live's runner's (hms1215-line-g: the
+                        // pressed Line goes on over the targets to where it is let go).
+                        let pressed_button = held.as_ref().map(|h| h.0);
                         if let Some(s) = start.filter(|s| *s != at) {
-                            let mv = PlatformInput::MouseMove(MouseMoveEvent { position: s, pressed_button: None, modifiers: Modifiers::default() });
+                            let mv = PlatformInput::MouseMove(MouseMoveEvent { position: s, pressed_button, modifiers: Modifiers::default() });
                             let _ = cx.update(|window, cx| window.dispatch_event(mv, cx));
                             sleep(cx, 20).await;
                         }
@@ -1082,7 +1085,7 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                             // `drag_move`): ev1213-sketch-hover-first-line-start-then-end-above-it s24 passes line 2's
                             // middle 7.25 px off at the fraction, 7.5 at the pixel, and live doesn't wake it.
                             let p = if k < moves { drag_move(from, at, k, moves) } else { at };
-                            let mv = PlatformInput::MouseMove(MouseMoveEvent { position: p, pressed_button: None, modifiers: Modifiers::default() });
+                            let mv = PlatformInput::MouseMove(MouseMoveEvent { position: p, pressed_button, modifiers: Modifiers::default() });
                             let _ = cx.update(|window, cx| {
                                 if k == moves && what == "hover" {
                                     timed(window, cx, |window, cx| {
@@ -1097,6 +1100,9 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                             }
                         }
                         pointer = Some(at);
+                        if let Some(h) = held.as_mut() {
+                            h.1 = at;
+                        }
                         // The graphics area picks what is under the pointer before the press.
                         sleep(cx, if what == "hover" { step["ms"].as_u64().unwrap_or(1500) } else { 500 }).await;
                         // Then until the hover under the resting pointer has settled (a loaded machine answers the
