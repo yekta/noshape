@@ -1,0 +1,411 @@
+{
+ "name": "hm1216-dlg2-extrude-region-pre--t2",
+ "about": "block plus Sketch 2 on Top drawn in the seed: rectangle (-30,-30)-(-10,-10) and an open line (-40,-40)-(0,-40); iso (shift+7), f. 3D hover in feature dialog fields, part 2 (lead 12-16 P0 matrix), selection BEFORE the tool: with no tool click [[-20, -20, 0], [-30, -20, 0], [-20, -40, 0]] (clicks add); Extrude: which fields take them; hover each and the preview; empty; Escape. Hovers jump + 0 px repeat (DECISIONS 8bd7d52ec3); hlog (preselection|selection) + shot after each. Live (2 takes alike): region + rectangle edge + open line selected before the tool: on open only the region stays (Face of Sketch 2, |JJC, selection 1). Hovers: the region preselects while selected (JJC|JJC), the rectangle edge gives the region, the open line lights nothing, over the preview the region preselects; empty keeps the region.",
+ "start": "block",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "g"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     -30,
+     -30
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     -10,
+     -10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     -40,
+     -40
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     0,
+     -40
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "key",
+   "key": "shift+7"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     -20,
+     -20,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     -30,
+     -20,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     -20,
+     -40,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "shot",
+   "name": "pre-selected"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Extrude"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     -20,
+     -20,
+     0
+    ]
+   },
+   "ms": 40,
+   "jump": true,
+   "bare": true,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     -20,
+     -20,
+     0
+    ]
+   },
+   "ms": 1200,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "shot",
+   "name": "pre-region-hover"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     -30,
+     -20,
+     0
+    ]
+   },
+   "ms": 40,
+   "jump": true,
+   "bare": true,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     -30,
+     -20,
+     0
+    ]
+   },
+   "ms": 1200,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "shot",
+   "name": "pre-rect-edge-hover"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     -20,
+     -40,
+     0
+    ]
+   },
+   "ms": 40,
+   "jump": true,
+   "bare": true,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     -20,
+     -40,
+     0
+    ]
+   },
+   "ms": 1200,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "shot",
+   "name": "pre-line-hover"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     -20,
+     -30,
+     12
+    ]
+   },
+   "ms": 40,
+   "jump": true,
+   "bare": true,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     -20,
+     -30,
+     12
+    ]
+   },
+   "ms": 1200,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "shot",
+   "name": "preview-hover"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 40,
+   "jump": true,
+   "bare": true,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 1000,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "shot",
+   "name": "empty"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  }
+ ]
+}
