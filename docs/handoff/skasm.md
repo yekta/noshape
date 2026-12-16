@@ -4,6 +4,29 @@ Updated 2026-12-16 20:45 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
+
+### USER P0 12-17 (lead order, ahead of all): strong-hook "snapping glitches; dimension drawn wrong; a point I can't select" (state 12-16 22:32)
+- Files: /root/lead-scratch/ubug1217 (NOTES.md, rec.mov, frames). Private copy ~/tmp/skasm/ubug (700); on ymini2 ~/noshape-host/agents/skasm-mac/ubug, on
+  vibe2 ~/agents/skasm-keep/ubug (scn.json, starts.json, shot.sh, noshape-before = b66 pre-fix binary: DELETE after shots). Never upload to Onshape.
+  The sketch is "Sketch 1" of TAB "Strong Hook" (not Part Studio 1). `sketch get` CLI shows STORED geometry (x=54, 50) - misleading.
+- CAUSE (found, reproduced on the user's file by a scratch test, ~/tmp/skasm/ubug/repro.rs): Variable 4 #inner_width went 50 -> 48 after the sketch was
+  saved. Opening adopts the regen's GEOMETRY (take_solved_draft) but the draft kept the stored dimension VALUE 0.05; the first edit joined to the slot
+  re-solved the draft with 50 -> wall back at x=54 while the regen/display shows x=52. So: "50" label + extension line 2 mm inside the lip (dims from the
+  draft), corner point (52,31.56) dark under the pointer (picks/hover from the draft), X glyph/half dot = draft point beside the shown one.
+- FIX (uncommitted in skasm-mac): crates/sketch/src/sketch.rs Sketch::adopt_values (driving dims' values from the solved sketch);
+  psui sketch.rs take_solved_draft adopts values on EVERY regen (geometry still once), early-returns unless stale (no per-regen CoW clone).
+  TEST hover_matrix_tests.rs a_dimension_whose_variable_changed_keeps_the_draft_on_the_shown_geometry (+ helper matrix_window_flat), hand-built (variable
+  50 -> 48 via feature_edit, line drawn FROM the left wall's top; moves before clicks). Verified: FAILS without the fix (draft 54 vs shown 52), passes with.
+- In flight: t114 (clippy + sketch lib + psui sketch, ~/tmp/skasm/t114.log); b67 build vibe2 (fixed app); before-shot on vibe2 (shot.sh noshape-before before).
+- NEXT: t114 green -> commit "skasm: an opened sketch keeps its dimensions' values as their variables give them (user strong-hook: #inner_width 50 -> 48)";
+  after b67: `bash ~/agents/skasm-keep/ubug/shot.sh ~/agents/skasm-mac/target/debug/noshape after`; check shots by script (ascii.py in ~/tmp/skasm/bin),
+  scp shot-before/after.png, land.sh, report lead with both whole-window shots. Then check the X glyph is gone too (else: live2 matrix below).
+- After the P0: live2's "sketch inference priority matrix for skasm" in the relay file (9d1e367bf1): nearest wins, a sketch Point beats a nearer model
+  vertex, reach px-based - may explain the user's snapping glitch.
+- Also open: rp60 (b66): sk547-line-rubber-hover-mid s15 PERPENDICULAR/ours HORIZONTAL (new? check vs dd75a9f000), iv s14 (known, probe in
+  ~/tmp/skasm/probe-iv.txt not sent yet), hms1215-trim-d jr1 s64 sel 0/1, offset-a t1/t2, b t2, d t1/t2 "not run" (runner?), ea167-trim old take stale;
+  k1216 t1/t2 match. Stack (5 commits, rebased 21:4x) NOT landed yet.
+
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
