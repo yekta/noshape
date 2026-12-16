@@ -22,9 +22,18 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   (b) DONE 06:25: bool's Loft 1 row (live/core/surface-pattern-1216; REQUESTS answered; sent to lead for core).
   psui woken DONE + answered (woken/jump/iso t1=t2, queued; psui reopened its drawing change psui-au).
   core 07:0x Fillet 3 row DONE (live/core/cov2-fillet3-1216; SPLINE Jda 3x3 26x10 poles).
-  (a) Trim lone arc DONE 09:2x (reported to lead): NO band. The 1215 "band" was our runner walking (path_steps 1 still walks 9 px/17 ms
-  unless "jump": true). One-move maps (c261/gen13-15, an13-15, hlogb.js big-buffer log): whole arc lights, 8 px either side, both arcs,
-  zoom/pan same, edge cells 3 takes equal; 10 seeds hms1216-trim-* queued. decision needed (lead): relabel/drop the 20 hms1215-trim-* walk seeds.
+  (a) Trim lone arc DONE (DECISIONS 8a6a85536d; 20 hms1215-trim walk seeds dropped+queued; 10 hms1216-trim-* queued).
+  NOW (lead 12-16 ~11:xx) WALK-LAG AUDIT: runner 12-16.1 FIXED (explicit path_steps N = N moves; uip/RECORDER-live2.md). 49 seeds
+  claimed stop/jump/N-step but walked (c261/j1-all.txt: hm1215 x9, hms1215 a-g x35, line-h-jump, cp465p x3, 2 ev1214 js-move).
+  Probes hms1216-trim-jump-probe/idle (unlanded, 2 takes equal): live Trim lights on the 2ND event at a target (pick lag) ->
+  DECISIONS 8bd7d52ec3: retakes = jump + one 0 px repeat (gen16.py, names <base>--jr1). 12 pure --j1 unchanged KEPT (c261/j1-keep.txt).
+  37 --jr1 running: units l24-jr2-l2 / l24-jr2-l4 (lists rt/list-jr2/jr4.txt). Compare: python3 c261/an16.py <names> (raw ids).
+  At 12:35: 17 done, CHANGED: trim-a (lone line middle lights 1,2; walks nothing), trim-b (point (12,-8) lights; walks nothing),
+  trim-d (spline selection KEPT after Trim+jump to park; walks dropped it, their path crossed the sketch; fit pt then dark).
+  Fixes resting on them: skasm stack f3f237a19a (unlanded: "lone line middle/point never light under Trim", Trim selection drops
+  `trim_started`, psui set_tool). Report <=5 lines to lead: changed ids + what lights now + these fixes. Then land the jr1 seeds?
+  NEXT (lead): psui material retakes (recorded 12-11 before live 12-12 Material Variable tab; live 2 tabs, ours 3):
+  fields-material-properties-shows-13, material-library-property-fields, chk21-material-assign.
   Done: walk-vs-stop probe (75c50300, skasm told); pp467 (3041f961, a498c538, units sent to psui); template = PASCAL.
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
 - put.py refuses when main's seed differs (PUT_OVERWRITE=1). Chains: wait on count > base (base = count BEFORE the predecessor). Recorder 12-14.1 list.submenu (DECISIONS e67545864e).
