@@ -28,6 +28,17 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   82343.63 (38.5 mm² over a 318 mm² Fill face and a 383 mm² Boundary surface face, far past the band's 0.3 mm²);
   c2-surf-workshop-pipe "Fill end" 10 vertices vs live 11 (topology). Fix with Fill (a): live's plate (fill-algo-1210).
 
+## core 12-16 04:25: a 3-profile loft's middle v knot (parked, lead 12-11 and 12-16); owner core
+- [ ] P3 **LOFT-MID-KNOT (core; PARKED, don't retry the rules below)**: c2-surf-intro-simple "Loft 1" Surface 5 19445.07
+  vs live 19485.60 mm2 (-0.21%): live's middle v knot 0.666253, ours 0.6549 (natural_loft, features.cpp: mean row distance
+  between sections); with live's knot our faces match to 0.02 mm2. Captures live/core/loft-mid-knot-1210 (A/B 0.630833 =
+  the seam points' chord; C 0.642508, D 0.622682, D15 0.623301 fit no rule). Failed (core-scratch/loftknot/k*.py): chord
+  sums by angle or along live's u, control-polygon sums/means/RMS/max, power means, centres, nearest gaps, means at live's
+  u knots, poles, sums of squares, ruled-band area, mean perimeter, seam/mean/centre blends, symmetric nearest, Hausdorff.
+  12-16 full Mac parity with the seam-point chord (sides[0] at u0): intro-simple worse (19419.77), wave-washer Loft 1
+  starts to differ (3209.51 vs 3215.44), cf-surface-pattern breaks at Thicken 1 (36 -> 6 features). Revisit only with a
+  new live capture that separates the rules.
+
 ## core 12-14 12:4x: trunk-hanger "1.5" conic fillet ERROR at T-junctions (lead 12-14: P2 by the count); owner core
 - [ ] P2 **TRUNKHANGER-15-TJUNCTION-CONIC (core)**: c2-genesis-trunk-hanger "1.5" (CONIC fillet, 12 picks, tangent
   propagation) is ERROR "Failed to fillet selections." in ours (main too), OK in live (+57 faces, 69 -> 126/300/176). All 12
