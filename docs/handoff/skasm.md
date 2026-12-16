@@ -9,6 +9,16 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
 - 2026-12-16 00:0x RESUME HERE (older blocks: archive, "Moved from the handoff 2026-12-15 10:04").
+  - 12-16 06:18 STATE (newest). UNCOMMITTED in skasm-mac (on 7a96d1ac89): (1) inference.rs `in_h`: a level's band keeps
+    its top edge, drops its bottom edge (ties only): s26 x3 and rp45 a-d x18 are a whole 7.5 px BELOW a half-pixel
+    midpoint level (live free), Origin ev1212 s9 / ev1214 s29 7.5 px ABOVE (live HORIZONTAL); test
+    a_levels_band_takes_its_top_edge_not_its_bottom_edge. The s26 wake is NOT the cause (live walks too). (2) set_tool:
+    Dimension and Trim clear model_selection (live2 hms1215-dim-c/-trim-c); `trim_started(sk)` (psui set_tool calls it
+    for Trim) drops selected curve ends/centres, keeps curves + lone points (hms1215-trim-a/b); test
+    dimension_and_trim_drop_model_picks_and_trim_drops_curve_owned_points. (3) psui trim_pick_at: a lone curve's end
+    lights itself. t93 (Mac: clippy sketch/scene/psui, sketch lib, scene sketch_mode, psui lib) running; the b57 build
+    in the chained task may include these. Then commit, replay rp40 s26 + rp45 + rp46 on b57, land with 7a96d1ac89.
+    Decision asked of lead: Trim hover on a lone arc/circle (hms1215 lit vs 1211 cell 3 nothing); left as is.
   - 12-16 05:2x STATE. 8e4fff57 (fallback: the 3 px pre-click midpoint wake dropped) queued 03:11, not on main at
     04:4x (lead reports lands). b56 (= fallback) rp40: 35/42 (b55 34): 2p5-off fixed; -hover-line-middle-then-end-
     above-it, -midpoint-wake-added-point-undo-steps, -second-line-reuses-point s26 still add a point: line 2's
