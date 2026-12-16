@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-16 08:00 UTC; rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
+RESUME HERE (12-16 11:52 UTC; rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
 ymini2, or ymini when ymini2 is busy; timeout >= 5000 s) or vibex9 (default); land queue vibe2. ymini and ymini2 are
 different Macs: compare times only within one host.
 Kernel/brep/C++: bool's gate + g++-13 vibex9. RULING f1bedcbd58: model-core-only changes need NO bool gate: full Mac
@@ -7,40 +7,25 @@ parity (190 docs) with 0 differences outside the target + model-core --lib + mod
 RULING 096f115deb: kernel changes confined to the chamfer/fillet builders (features.cpp + FFI) land on full parity +
 kernel/model tests + g++-13 (no bool gate); build.cpp, boolean.cpp, shell code, brep still gate.
 LANDED 12-15: bbf7ad549c F29-CORNER-FACES (39 faces).
-LANDED 12-16: 620fafcacc F29 V corners in half the time; 8fc12e8036 V corners before the cliff check (149 ms).
-QUEUED 12-16 04:05: 737d3639 "Fillet 29 skips a blend try whose answer can't matter and checks only the faces its
- corners change" (detail.rs rust_groups: edge groups first, no fillet_rust_accepts when one group = 23.5 ms gone;
- corner.rs v_corners_body: faces built unchecked, result checked by faces_valid of the corners' faces (rounds + pieces
- of common/a_other/b_other/wall) and their neighbours; on failure rebuilt with the old per-face check+fix). Checks:
- vibex9 clippy, model-core lib 158, model all 829, T1; full Mac parity ymini2 0 differences (161/189, 2563/2681);
- F29 7 pairs median 114 vs main 435 ms (ymini2).
-P0 FIRST (lead 12-16 07:5x, blocks the v0.4.102 re-cut): 290e6a60a7 (= eab1bf08, LANDED) did NOT fix GitHub CI. main
- CI 49735214800 on 4841635df still fails macOS arm64 / Test 3:
- part_studio::sketch::ui_tests::a_part_corner_at_the_origin_clicked_into_merge_scope_is_the_origins (sketch_ui_tests.rs
- :12976 "nothing taken", left ["Part 2","Part 1"] right ["Part 2"]); Linux/Windows pass; our ymini2 watcher PASSES the
- same commit (1261 ok, /tmp/lead/mac-watch.log 07:51) and ymini passed 20/20. So the runner differs from our Macs
- (window size, scale factor, pick buffer resolution, pick order at the origin). Do: a workflow_dispatch CI run on a
- branch with debug prints of the click's picks (the old TMPCLK prints in the Click handler, part_studio/mod.rs ~3275:
- pick, field_refuses, origin_under, final target), read what the runner resolves, fix the real cause (not the test),
- land. My fix's logic: a refused pick that origin_under claims isn't refused (origin_corner closure in the Click
- handler). Old cause on ymini: re-pick found nothing, before_face_under hit Part 1's side face. Remove worktree core-p0
- (landed) by exact name after a clean status.
-F29 speed P0 CLOSED by the lead (gap 60 ms < 100 ms bar) when 737d3639 lands; TICKETS F29-CORNER-FACES done (6400ed85c4).
-intro-simple Loft 1 stays PARKED (TICKETS LOFT-MID-KNOT 53f4436c11: seam-chord tried, worse). Boundary 1 already matches.
-genesis "1.5" stays P2 (lead 12-16, DECISIONS 12-14 T-junction ruling: 1 parity feature, 0 of 7 user docs; TICKETS
- cbe8d4bcad). Probe output (12 picks, CONIC 1.1 mm rho 0.5): /root/tmp/core/t15.out.
-AFTER THE P0: c2-cov2 "Fillet 3" (TICKETS FILLET-OVER-TIGHT-ELLIPSE, P3), WIP UNCOMMITTED in core-cf blend_section.rs:
- live/core/cov2-fillet3-1216 (f3.json, live2): live's x 360 contact = y 37 line to z 15.7003 then the ellipse's 3 mm
- offset (5.2539, checked by hand); SPLINE 6.2065 = 3-sided patch A (360,37,15.7003) / B (357,39.1312,17.8128) /
- C (357,40,16), edges on the vertical cylinder, the OTHER tube, Fillet 2's face. WIP (3 parts): (1) "crossed": a
- folding piece after a line's starts where its fold-side contact crosses the line's (bisection), begun 20% back
- (0/5/10% back: OCCT BOPAlgo_AlertBuilderFailed), fold clip off for it; (2) prism: a line piece between planes is
- extruded (cylinder) instead of lofted (affects every multi-piece line piece: full Mac parity needed); (3)
- fill_crossed_corner (after the Booleans, next to pinched): cut A-C / A-B / C-B straight in params, drop the smaller
- side of the loop, fill_surface, sew. Results (vibex9 .fb3b.sh, out in /root/tmp/core/fb3-fill.out): with (1)+(2)
- 17/43/28, top cylinder 131.9469 = live, x 360 plane 663.1427 vs live 663.1425; the fill picks the faces (A, C snapped
- to vertices) but its cuts didn't close a loop (2 cut edges, 1 side); last run snaps B onto the tube/Fillet 2 shared
- edge and prints edges per cut. Remove TMPC debug + regen_profile.rs TMPF/tmp15 before landing.
+LANDED 12-16: 620fafcacc, 8fc12e8036, f02326c3f0 (F29 speed; P0 closed by the lead).
+P0 macOS merge-scope CI DONE 12-16: not a runner difference. Scheduled CI checks out refs/tags/last-green; run
+ 49735214800 tested 3e62ad14 (03:51), older than the fix 290e6a60a7 (05:57). workflow_dispatch 49749430058 (main +
+ click logging, macOS T1 share 3/3) passes. No code change; core-p0 removed. Lead: qa reads the tag's commit from now on.
+QUEUED 12-16 11:4x: a85f9f96 (c7ca71986a) "Fillet 3's partial round folding past a line fills the crossed corner as
+ live (16 faces), its line rounds between planes extruded" (TICKETS FILLET-OVER-TIGHT-ELLIPSE). c2-cov2 Fillet 3:
+ 16/39/25 = live (main 17/44/29), doc 16/16. blend_section.rs: (1) "crossed": a folding piece after a line starts where
+ its fold-side contact crosses the line's (bisected, begun 20% back: closer, OCCT's Booleans fail), not when its
+ contact also crosses the next line's (a pinch: c2-body-draft-naming Fillet 2 keeps pinch_corner); (2) prism: a round's
+ line between planes extruded, not lofted; (3) fill_crossed_corner: cuts A-C / A-B / C-B straight in params, imprint
+ (split_on dropped the tube's cut), drop the split faces inside the A/B/C box, two rim edges on one kept face joined
+ into one edge and that face rebuilt (make_face_on_own_curves), fill_surface, sew. Checks: clippy, model-core lib 158,
+ model all 829, full Mac parity ymini2 vs main 5eb24a081e: only the target changes (161 -> 162/189, 2563 -> 2564);
+ c2-body-draft-naming F2 volume +0.0015 mm3 (same first difference). Dev time Fillet 3 ~500 ms vs main ~580-765.
+ Residual vs live: fill 6.81 vs SPLINE 6.21, tube 31.47 vs 31.87, vertical cylinder 36.99 vs 37.19 (sum equal):
+ live's B at ellipse t 0.470, ours at the exact contact 0.496; its A-C/A-B curves aren't straight in params. P3.
+intro-simple Loft 1 stays PARKED (TICKETS LOFT-MID-KNOT 53f4436c11). Boundary 1 already matches.
+genesis "1.5" stays P2 (lead 12-16, DECISIONS 12-14 T-junction ruling). Probe output: /root/tmp/core/t15.out.
+NEXT: F29 list comparison (F29 TOPOLOGY below), then SURFACE-PATTERN-LOFT-ACCURACY.
 F29 TOPOLOGY (same counting tool, vibex9 bodies_after_feature): ours after F28 35/99/67 vs live 35/100/66; after F29
  39/106/70 vs live 39/111/73 -> F29's own gap 4 edges / 4 vertices (+ 1/1 upstream at F28 or earlier). Live lists:
  live/core/fillet29-1207 (f29-full.json, f28-full.json, index.md). Compare lists when the queue gets back to it.
@@ -48,7 +33,8 @@ SURFACE-PATTERN-LOFT-ACCURACY (P3): live2's capture in live/core/surface-pattern
  +0.011% vs live, live's knots and poles there for comparison. Not started.
 Scripts: core-cf .psc.sh (full parity + 7 pairs vs ~/noshape-host/tmp/core-cf/ops-main built by core-pbase/.pb.sh),
  core-pbase .pbp.sh (main's full parity), core-cf .ctt1.sh (vibex9: clippy, kernel/model tests, g++-13, T1).
- Diff parity runs: /root/tmp/core/macchain.sh + base.txt/new.txt extraction (features-match lines).
+ Diff parity runs: /root/tmp/core/macchain2.sh (core-pbase .pbp.sh then core-cf .psf.sh) -> base3.out/new4.out, sort the
+ "features match" lines and diff. Fillet 3 probe: core-cf .fb3t.sh (vibex9, 3 timed parity runs of the doc).
 Cleanup when F29 work ends: core-pbase worktree, core-f15 (uncommitted CORNER3 debug, never land) (untracked .pb.sh .pbp.sh .dmp.sh), ymini ~/noshape-host/tmp/core-cf,
  ymini2 ~/noshape-host/{tmp,agents}/core-{cf,pbase}, vibex9 ~/agents/core-cf; core-cf untracked .*.sh.
 PARKED: core-se ba397f6128 WIP split-edge sense (ruling aebefa2d6a; TICKETS SURFACE-SENSE-PARASOLID P3).
