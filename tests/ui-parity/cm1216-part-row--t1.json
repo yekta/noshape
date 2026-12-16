@@ -1,0 +1,279 @@
+{
+ "name": "cm1216-part-row--t1",
+ "about": "context menu matrix (live2 12-16, take 1): block: 40 x 30 x 10 box on Top at the origin (iso view). Right-click part-row three times: nothing selected; after selecting {\"part\": \"Part 1\"}; after selecting that plus {\"face\": [20, 15, 10]}. Each right-click: jump hover + 0 px repeat, then rclick; js reads the menu (items, separators, greyed, submenus, rect vs pointer) and the selection; Escape closes it. Live: none (preselection|selection ||): 16 items, top-left at pointer (10, -366) px: Rename | Properties\u2026 | Assign material\u2026 | Edit appearance\u2026 | --- | Copy here\u2026 | Copy Part 1 | --- | Create Drawing of Part 1\u2026 | Export\u2026 | Where used\u2026 | Create task\u2026 | --- | Hide | Isolate\u2026 | Make transparent\u2026 | --- | Add comment | --- | Zoom to selection | --- | Delete\u2026. selected (preselection|selection |JHD|): 16 items, top-left at pointer (10, -366) px: Rename | Properties\u2026 | Assign material\u2026 | Edit appearance\u2026 | --- | Copy here\u2026 | Copy Part 1 | --- | Create Drawing of Part 1\u2026 | Export\u2026 | Where used\u2026 | Create task\u2026 | --- | Hide | Isolate\u2026 | Make transparent\u2026 | --- | Add comment | --- | Zoom to selection | --- | Delete\u2026. mixed (preselection|selection |JHD,JHK|): 15 items, top-left at pointer (10, -344) px: Rename | Properties\u2026 | Assign material\u2026 | Edit appearance\u2026 | --- | Copy here\u2026 | --- | Create Drawing of Part 1\u2026 | Export\u2026 | Where used\u2026 | Create task\u2026 | --- | Hide | Isolate\u2026 | Make transparent\u2026 | --- | Add comment | --- | Zoom to selection | --- | Delete\u2026. Take 2 identical.",
+ "start": "block",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "hover",
+   "on": {
+    "part": "Part 1"
+   },
+   "ms": 40,
+   "jump": true,
+   "bare": true,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "part": "Part 1"
+   },
+   "ms": 600,
+   "jump": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c263/menuread.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "shot",
+   "name": "none"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "part": "Part 1"
+   },
+   "ms": 40,
+   "jump": true,
+   "bare": true,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "part": "Part 1"
+   },
+   "ms": 600,
+   "jump": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c263/menuread.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "shot",
+   "name": "selected"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "part": "Part 1"
+   },
+   "ms": 40,
+   "jump": true,
+   "bare": true,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "part": "Part 1"
+   },
+   "ms": 600,
+   "jump": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c263/menuread.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "shot",
+   "name": "mixed"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  }
+ ]
+}

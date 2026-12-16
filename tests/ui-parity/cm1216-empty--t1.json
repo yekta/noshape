@@ -1,0 +1,287 @@
+{
+ "name": "cm1216-empty--t1",
+ "about": "context menu matrix (live2 12-16, take 1): block: 40 x 30 x 10 box on Top at the origin (iso view). Right-click empty three times: nothing selected; after selecting {\"face\": [20, 15, 10]}; after selecting that plus {\"face\": [20, 0, 10]}. Each right-click: jump hover + 0 px repeat, then rclick; js reads the menu (items, separators, greyed, submenus, rect vs pointer) and the selection; Escape closes it. Live: none (preselection|selection ||): 4 items, top-left at pointer (0, -88) px: Show all | --- | Select > [Create selection\u2026] | --- | Zoom to fit | Isometric | ---. selected (preselection|selection |JHK|): 29 items, top-left at pointer (0, -645) px: Edit Extrude 1\u2026 | Edit Sketch 1\u2026 | Show dimensions | Show dependencies of Extrude 1\u2026 | --- | New sketch\u2026 | Offset plane\u2026 | Extrude\u2026 | Revolve\u2026 | --- | Hide Part 1 | Curve/surface analysis\u2026 | Isolate\u2026 | Make transparent\u2026 | Section view\u2026 | --- | Copy Part 1 | --- | Create Drawing of Part 1\u2026 | Export as DXF/DWG\u2026 | Export\u2026 | --- | Where used for Part 1\u2026 | --- | Clear selection | Select > [Create selection\u2026] | Select other\u2026 | --- | Zoom to fit | Zoom to selection | View normal to | --- | Delete Part 1\u2026 | Delete Extrude 1 | --- | Assign material for Part 1\u2026 | Edit appearance for Part 1\u2026 | Add appearance to face\u2026. mixed (preselection|selection |JHK,JHV|): 23 items, top-left at pointer (0, -512) px: Edit Extrude 1\u2026 | Edit Sketch 1\u2026 | Show dimensions | Show dependencies of Extrude 1\u2026 | --- | Hide Part 1 | Curve/surface analysis\u2026 | Isolate\u2026 | Make transparent\u2026 | Section view\u2026 | --- | Copy Part 1 | --- | Create Drawing of Part 1\u2026 | Export\u2026 | --- | Where used for Part 1\u2026 | --- | Clear selection | Select > [Create selection\u2026] | Select other\u2026 | --- | Zoom to fit | Zoom to selection | --- | Delete Part 1\u2026 | Delete Extrude 1 | --- | Assign material for Part 1\u2026 | Edit appearance for Part 1\u2026 | Add appearance to face\u2026. Take 2 identical. Note: the second pick (20,0,10) is the top-front edge's exact midpoint, so the \"mixed\" selection holds the midpoint POINT of edge JHV (kind POINT of EDGE), not the edge.",
+ "start": "block",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 40,
+   "jump": true,
+   "bare": true,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 600,
+   "jump": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c263/menuread.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "shot",
+   "name": "none"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 40,
+   "jump": true,
+   "bare": true,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 600,
+   "jump": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c263/menuread.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "shot",
+   "name": "selected"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 40,
+   "jump": true,
+   "bare": true,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 600,
+   "jump": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c263/menuread.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "shot",
+   "name": "mixed"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  }
+ ]
+}

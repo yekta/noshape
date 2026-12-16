@@ -1,0 +1,332 @@
+{
+ "name": "cm1216-edge--t1",
+ "about": "context menu matrix (live2 12-16, take 1): block: 40 x 30 x 10 box on Top at the origin (iso view). Right-click edge three times: nothing selected; after selecting {\"face\": [10, 0, 10]}; after selecting that plus {\"face\": [40, 0, 10]}. Each right-click: jump hover + 0 px repeat, then rclick; js reads the menu (items, separators, greyed, submenus, rect vs pointer) and the selection; Escape closes it. Live: none (preselection|selection JHD||): 24 items, top-left at pointer (0, -494) px: Edit Extrude 1\u2026 | Edit Sketch 1\u2026 | Show dimensions | Show dependencies of Extrude 1\u2026 | --- | Fillet\u2026 | Chamfer\u2026 | --- | Hide Part 1 | Curve/surface analysis\u2026 | Isolate\u2026 | Make transparent\u2026 | --- | Copy Part 1 | --- | Create Drawing of Part 1\u2026 | Export\u2026 | --- | Where used for Part 1\u2026 | --- | Select > [Tangent connected edges, Equal length/radius edges, Parallel edges, Create selection\u2026] | Select other\u2026 | --- | Add comment | --- | Zoom to fit | Zoom to selection | Align view with vertical axis | --- | Delete Part 1\u2026 | Delete Extrude 1 | --- | Assign material for Part 1\u2026 | Edit appearance for Part 1\u2026. selected (preselection|selection FOH5BjIXS9aThFr_0|JHV|): 25 items, top-left at pointer (0, -494) px: Edit Extrude 1\u2026 | Edit Sketch 1\u2026 | Show dimensions | Show dependencies of Extrude 1\u2026 | --- | Fillet\u2026 | Chamfer\u2026 | --- | Hide Part 1 | Curve/surface analysis\u2026 | Isolate\u2026 | Make transparent\u2026 | --- | Copy Part 1 | --- | Create Drawing of Part 1\u2026 | Export\u2026 | --- | Where used for Part 1\u2026 | --- | Clear selection | Select > [Tangent connected edges, Equal length/radius edges, Parallel edges, Create selection\u2026] | Select other\u2026 | --- | Add comment | --- | Zoom to fit | Zoom to selection | Align view with vertical axis | --- | Delete Part 1\u2026 | Delete Extrude 1 | --- | Assign material for Part 1\u2026 | Edit appearance for Part 1\u2026. mixed (preselection|selection JHV|JHV,JHM|): 22 items, top-left at pointer (0, 2) px: Edit Extrude 1\u2026 | Edit Sketch 1\u2026 | Show dimensions | Show dependencies of Extrude 1\u2026 | --- | Hide Part 1 | Curve/surface analysis\u2026 | Isolate\u2026 | Make transparent\u2026 | --- | Copy Part 1 | --- | Create Drawing of Part 1\u2026 | Export\u2026 | --- | Where used for Part 1\u2026 | --- | Clear selection | Select > [Tangent connected edges, Equal length/radius edges, Parallel edges, Create selection\u2026] | Select other\u2026 | --- | Add comment | --- | Zoom to fit | Zoom to selection | --- | Delete Part 1\u2026 | Delete Extrude 1 | --- | Assign material for Part 1\u2026 | Edit appearance for Part 1\u2026. Take 2 identical.",
+ "start": "block",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     10,
+     0,
+     10
+    ]
+   },
+   "ms": 40,
+   "jump": true,
+   "bare": true,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     10,
+     0,
+     10
+    ]
+   },
+   "ms": 600,
+   "jump": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "face": [
+     10,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c263/menuread.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "shot",
+   "name": "none"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1500,
+     300
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     10,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     10,
+     0,
+     10
+    ]
+   },
+   "ms": 40,
+   "jump": true,
+   "bare": true,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     10,
+     0,
+     10
+    ]
+   },
+   "ms": 600,
+   "jump": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "face": [
+     10,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c263/menuread.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "shot",
+   "name": "selected"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1500,
+     300
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     10,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     40,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     10,
+     0,
+     10
+    ]
+   },
+   "ms": 40,
+   "jump": true,
+   "bare": true,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     10,
+     0,
+     10
+    ]
+   },
+   "ms": 600,
+   "jump": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "face": [
+     10,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c263/menuread.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "shot",
+   "name": "mixed"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1500,
+     300
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  }
+ ]
+}
