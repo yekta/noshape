@@ -782,7 +782,8 @@ impl PartStudio {
         }
     }
 
-    /// Create a feature with default parameters (not inserted).
+    /// Create a feature with default parameters (not inserted). Its id is the one [`set_next_feature_id`] gave, once,
+    /// when no feature here has it; else random.
     pub fn new_feature(&self, type_id: &str, units: &UnitPrefs) -> Option<Feature> {
         let ty = features::get(type_id)?;
         let mut params = ParamValues::default();
@@ -790,8 +791,9 @@ impl PartStudio {
         if type_id == "hole" {
             features::hole_tables::init_new_hole(&mut params);
         }
+        let id = NEXT_FEATURE_ID.take().filter(|id| !self.features.iter().any(|f| f.id == *id));
         Some(Feature {
-            id: FeatureId::new_random(),
+            id: id.unwrap_or_else(FeatureId::new_random),
             type_id: type_id.to_string(),
             name: self.next_name(ty),
             suppressed: false,
@@ -1080,9 +1082,34 @@ mod body_map {
     }
 }
 
+thread_local! {
+    static NEXT_FEATURE_ID: std::cell::Cell<Option<FeatureId>> = const { std::cell::Cell::new(None) };
+}
+
+/// The id the next [`PartStudio::new_feature`] on this thread gives (an Onshape document's translation keeps its ids'
+/// order, [`FeatureId::from_onshape`]).
+pub fn set_next_feature_id(id: Option<FeatureId>) {
+    NEXT_FEATURE_ID.set(id);
+}
+
 #[cfg(test)]
 mod folder_tests {
     use super::*;
+
+    /// The translation's id hint names the next new feature only, and never twice in one studio.
+    #[test]
+    fn new_feature_takes_the_hinted_id_once() {
+        let units = UnitPrefs::default();
+        let mut ps = PartStudio::default();
+        let id = FeatureId::from_onshape("FHP0Uq1hK6P9xVf_0");
+        set_next_feature_id(Some(id));
+        let f = ps.new_feature("assignVariable", &units).expect("a feature");
+        assert_eq!(f.id, id);
+        ps.insert_at_rollback(f);
+        assert_ne!(ps.new_feature("assignVariable", &units).expect("a feature").id, id);
+        set_next_feature_id(Some(id));
+        assert_ne!(ps.new_feature("assignVariable", &units).expect("a feature").id, id);
+    }
 
     /// Live2 ev1212-fl-folder-suppress-then-unpack-undo-redo s25: a suppressed folder unpacked leaves its features
     /// unsuppressed; a folder with one feature still on keeps the suppressed one as it is.

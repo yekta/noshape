@@ -926,6 +926,15 @@ impl<'a> Translator<'a> {
         Ok(())
     }
 
+    /// [`Self::call`] making Onshape's feature `oid`: ours gets an id that sorts as `oid` does (a FeatureList
+    /// iterates by id: live c2-curve-pattern-composite's Auto Boolean keeps Extrude 1's part, first by id, in front).
+    fn call_as(&mut self, oid: Option<&str>, tool: &str, args: Value) -> Result<Value, String> {
+        noshape_model::partstudio::set_next_feature_id(oid.map(noshape_model::reference::FeatureId::from_onshape));
+        let r = self.call(tool, args);
+        noshape_model::partstudio::set_next_feature_id(None);
+        r
+    }
+
     pub fn call(&mut self, tool: &str, mut args: Value) -> Result<Value, String> {
         let op = registry::by_tool_name(tool).ok_or_else(|| format!("no tool {tool}"))?;
         if let (Some(tab), Some(a)) = (&self.tab, args.as_object_mut())
@@ -1568,7 +1577,7 @@ impl<'a> Translator<'a> {
                 eprintln!("TRACE feature_add {args}");
             }
             self.ctx.saved_features = true;
-            let r = self.call("feature_add", args.clone());
+            let r = self.call_as(f["featureId"].as_str(), "feature_add", args.clone());
             self.ctx.saved_features = false;
             match r {
                 Ok(r) => break r,
@@ -5934,7 +5943,7 @@ impl<'a> Translator<'a> {
         if let Some(n) = f["name"].as_str().filter(|n| !n.starts_with('#')) {
             args["name"] = json!(n);
         }
-        let made = self.call("sketch_create", args)?;
+        let made = self.call_as(f["featureId"].as_str(), "sketch_create", args)?;
         let id = made["sketch"].as_str().ok_or("sketch_create gave no id")?.to_string();
         let frame = self.frames.get(&oid).copied();
         if let (Some(o), Some(x), Some(y)) = (f3(&made["frame"]["origin"]), f3(&made["frame"]["x"]), f3(&made["frame"]["y"])) {

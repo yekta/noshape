@@ -28,6 +28,19 @@ impl FeatureId {
         // 48 random bits are plenty within one document and keep names short.
         FeatureId(rand_u64() & 0xFFFF_FFFF_FFFF)
     }
+
+    /// An id whose text (`F` and 12 hex digits) sorts as Onshape's feature id `id` sorts among others: a
+    /// FeatureList map iterates by its ids, so std's `qCreatedBy(features)` lists bodies in that order. Its first
+    /// seven characters after the `F` in ASCII order, then four bits of a hash of the whole id.
+    pub fn from_onshape(id: &str) -> Self {
+        const ALPHABET: &[u8] = b"-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz";
+        let chars = id.strip_prefix('F').unwrap_or(id).as_bytes();
+        // 0 past the end (a shorter id sorts first), else 1 + the alphabet's characters below it.
+        let rank = |k: usize| chars.get(k).map_or(0, |&c| 1 + ALPHABET.iter().filter(|&&a| a < c).count().min(63) as u64);
+        let prefix = (0..7).fold(0u64, |n, k| n * 65 + rank(k));
+        let hash = id.bytes().fold(0xcbf2_9ce4_8422_2325u64, |h, b| (h ^ b as u64).wrapping_mul(0x100_0000_01b3));
+        FeatureId(0x8000_0000_0000 | (prefix << 4) | (hash & 15))
+    }
 }
 
 impl fmt::Display for FeatureId {
@@ -314,6 +327,23 @@ impl Reference {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// c2-curve-pattern-composite's Auto Boolean unions `qCreatedBy(features)`, a FeatureList map iterated by
+    /// feature id: live keeps Extrude 1's part first because its id sorts first. Translated ids sort the same, every
+    /// time.
+    #[test]
+    fn onshape_ids_keep_their_order() {
+        let live = ["FeeR7HPGFb8Bwke_0", "FHP0Uq1hK6P9xVf_0", "FlsuTzfYbpQDc6j_1", "FTmooF7Av85igRm_1", "FbOtrevp7dOSPPs_1", "FGNq8WYRQGZzVhc_1", "FyQSoHlXdtqXLUo_1", "FU2lgxCgksIHkH4_2", "Fj2C81gtGAqFeCt_2", "FsQfFrbfqvXOI5u_2", "FNOoM9mmuH3ZS8R_3", "FHP0", "FHP0U", "F-x", "F0"];
+        for _ in 0..3 {
+            let mut by_live = live.to_vec();
+            by_live.sort();
+            let mut by_ours = live.to_vec();
+            by_ours.sort_by_key(|id| FeatureId::from_onshape(id).to_string());
+            assert_eq!(by_ours, by_live);
+            assert!(live.iter().all(|id| FeatureId::from_onshape(id).to_string().len() == 13));
+        }
+        assert_eq!(FeatureId::from_onshape("FHP0Uq1hK6P9xVf_0"), FeatureId::from_onshape("FHP0Uq1hK6P9xVf_0"));
+    }
 
     #[test]
     fn edge_names_are_order_independent() {
