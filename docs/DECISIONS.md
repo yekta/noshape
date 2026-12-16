@@ -425,3 +425,6 @@ bool's gate guards Boolean, Shell and brep results. A kernel change confined to 
 
 ## 12-16: Trim hover on a lone arc (lead)
 Under Trim a lone arc lights whole, like a lone circle: anywhere along it, 8 px either side, at any zoom (live2 2D map hms1216-trim-*: the lit region is the arc itself, IoU 0.84-0.88). The 1215 "+30..+40 only" / "never lights" results came from the live runner walking 9 px steps where a single move was meant; live lights only when the pointer rests 1-2 steps on the band, a pick lag we don't copy. Those 20 hms1215-trim-* seeds are dropped, not relabelled.
+
+## 12-16: live's one-event hover lag (lead)
+Live Trim lights only on the second pointer event at a target (a lone jump stays dark; any second event, even a 0 px repeat, lights it). That is a pick lag, not a rule: Noshape lights on the first event. Live probes of what a position lights use a jump plus one 0 px repeat event (live2 runner 12-16.1); pure single jumps measure only the lag.
