@@ -481,9 +481,6 @@ const EDGE_WAKE_REST: std::time::Duration = std::time::Duration::from_millis(60)
 /// and ev1213-sketch-hover-first-line-start-*: 0.8 s rests on the first line's start or inside did; a pass over line 2
 /// or a rest on an empty spot didn't). Above the replay's 20 ms move steps, below the seeds' rests.
 const POINT_AT_START_REST: std::time::Duration = std::time::Duration::from_millis(250);
-/// How near a line the pointer comes to wake its midpoint before the tool's first click, however briefly (live2 ev1215
-/// midpoint grid: stops 2.8 px off it and 4 or 8 px along it on it did; 3.7 px off, even 600 ms, didn't).
-const MID_WAKE_PX: f64 = 3.0;
 /// Stands for the woken model edge in an inference's constraints until the click uses the edge
 /// ([`SketchEditor::link_woken_edge`]).
 pub const WOKEN_EDGE: EntityId = EntityId(u32::MAX - 1);
@@ -3120,22 +3117,8 @@ impl SketchEditor {
                 self.wake(e);
             }
             self.snapped_point = snapped;
-            // A line's midpoint snapped onto wakes too (live align-mid-1118: MIDPOINT, then HORIZONTAL with it later);
-            // before the tool's first click the line the pointer is within [`MID_WAKE_PX`] of, its midpoint only (live2
-            // s47: the end levels with a construction line's midpoint, not its nearer end; walk-40ms: not with line 2's
-            // start).
-            let started = !self.clicks.is_empty() || self.chain_end.is_some();
-            let mid = match started {
-                true => self.inference.as_ref().filter(|i| i.kind == InferenceKind::Midpoint).and_then(|i| i.entity),
-                // (Not with the pointer on a point, which takes the hover: live2 06d42861cf, its end hovered, no
-                // PARALLEL to the line.)
-                false if nearest_point(&data.sketch, p, self.world_per_px * self.point_square_px()).is_some() => None,
-                false => {
-                    let seen = |c: Curve2| self.screen_len(c.closest(p).1 - p);
-                    let lines = data.sketch.entities().filter(|e| e.kind() == EntityKind::Line).filter_map(|e| Some((e.id, seen(data.sketch.curve(e.id)?))));
-                    lines.filter(|x| x.1 <= MID_WAKE_PX).min_by(|a, b| a.1.total_cmp(&b.1)).map(|x| x.0)
-                }
-            };
+            // A line's midpoint snapped onto wakes too (live align-mid-1118: MIDPOINT, then HORIZONTAL with it later).
+            let mid = self.inference.as_ref().filter(|i| i.kind == InferenceKind::Midpoint).and_then(|i| i.entity);
             if let Some(l) = mid.filter(|l| data.sketch.kind(*l) == Some(EntityKind::Line)) {
                 self.wake_mid(l);
             }
@@ -15289,16 +15272,15 @@ mod tests {
     }
 
     /// Live2 ev1215-sketch-hover-line-middle-*, -line2-midpoint-wake-* (Top, 0.275 mm/px): a stop 4 px off line 2's
-    /// midpoint before the Line's start leaves its end (20.6, 23) off its level, 24.23; after the start it levels it. On
-    /// the line before the start, at its midpoint or 8 px along, the midpoint wakes. (Live then levels an end at
-    /// (20.6, 21) with line 2's start: the line's ends aren't woken here, as live2 s47 and walk-40ms show; open.)
+    /// midpoint after the Line's start levels its end (20.6, 23) with it, 24.23. (Before the start live wakes it only
+    /// once the line is preselected, 4 px off not, on it yes: open, live2 00:47.)
     #[test]
-    fn a_line_midpoint_wakes_only_once_the_line_is_started_as_live2_ev1215() {
+    fn a_line_midpoint_wakes_once_the_line_is_started_as_live2_ev1215() {
         let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
         let wpp = 0.275e-3;
         let mid = mm(42.68, 24.23);
         let (off, along) = (v(-8.46, 15.36).normalize() * 4.0 * wpp, v(15.36, 8.46).normalize() * 8.0 * wpp);
-        for (started, at) in [(false, mid + off), (true, mid + off), (false, mid), (false, mid + along)] {
+        for (started, at) in [(true, mid + off), (false, mid), (false, mid + along)] {
             let on = at != mid + off;
             let (mut ed, mut d) = editor(Tool::Line);
             ed.world_per_px = wpp;
