@@ -9,33 +9,24 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   docs-only commit (land.sh from that worktree). The code worktree's copy of this file is stale: never commit it there.
 - RULE (lead 12-09 12:3x): hand off at 180k context (update this file, end the turn).
 - 2026-12-16 00:0x RESUME HERE (older blocks: archive, "Moved from the handoff 2026-12-15 10:04").
-  - 12-16 15:42 STATE (newest). skasm-mac on main 69c6ca8c81, stack of 4, NOT queued yet (replay rp56 pending):
-    b102cdba78 circle rim TANGENT to ANOTHER SKETCH's line (`sketch_line_tangent`, `sketch_lines` filled by psui
-    `other_sketch_lines`; live's extrude never happened, the "edge" was Sketch 1's line); ui_script names another
-    sketch's curve picked in a sketch an EDGE, no owner (live s63). Works in the app (rp51 s36).
-    2c3ce3bdfd band edge rule + Dimension/Trim drop model picks + trim_started (drops curve points, keeps curves and
-    lone points: matches jr1 trim-a/b/d) + a lone curve's end lights itself under Trim.
-    a3c9650364 under Trim every lone curve lights whole (circle/arc reach 8.5 px, others 6.5), a free point lights, a
-    fit point Trim dropped from the selection lights nothing (new `SketchEditor::trim_dropped`), a spline's end lights
-    itself (handle arms aside). Test trim_lights_a_lone_line_a_free_point_and_a_spline_not_a_dropped_fit_point.
-    f54a33c7b6 replay runner (crates/app ui_script.rs): a step with "jump": true is one move, its 0 px repeat too
-    (it walked from the Trim button across the spline and dropped trim-d's selection, as live's walks did).
-    - Tests (Mac t98/t99/t100): clippy clean; sketch 62, scene 462, psui 1263 + the new test ok. t101 = app clippy.
-    - Replays: rp54p0/p1 (b61) + rp55 (b62, 12 of 22 seeds, slot timeout): trim-a/b jr1, none-g-line_end jr1,
-      trim-e, offset-e match; trim-d jr1 s57 selection 1 vs 0 = the runner walk (fixed in f54a33c7b6). rp56 (b63,
-      vibe2 ~/agents/skasm-keep/rp56.sh, local ~/tmp/skasm/rp56.log): trim-a/b/d jr1 + the 10 hms1216 seeds.
-    - Not from this stack (-> lead): Measure readout "Point" + XYZ vs ours "Length" for another sketch's line
-      (dim-c, line-c, none-c, offset-c, trim-c); drag-over lighting (none-f/g, line-g, none-g-point jr1 HORIZONTAL vs
-      COINCIDENT: psui per the relay); offset-a/b s136/78 tool Construction vs Offset; offset-d s138 Offset keeps 2
-      vs live 1 (handle dropped); line-h-iso s161 empty click in iso selects the Right plane in live, ours nothing.
-    - Old walk seeds hms1215-trim-a/b/d--t1/t2 contradict jr1 (lone line, point dark): live2 to drop them.
-    - NEXT: rp56 green -> land.sh from skasm-mac (diff --stat first), report, handoff.
-    - QUEUE after the land (lead 15:4x): live2's drift check changed 8 sketch seeds my replays use (sk547 x3,
-      sketch-line-on-line-mid i-v; relay live2-c153-0750.md "live drift check", rows queued as c46f8524): recheck the
-      inference against the new rows.
-    - QUEUE after the land (lead 12:5x): under Trim live lights a spline's fit points and the spline (jr1: hovering the
-      fit point or the handle tip lights the same pixels as the spline); ours lights the arm at its tip.
-    - Open: a-stop-quarter x4 (psui pixel-centre point square vs live at 8 px).
+  - 12-16 19:08 STATE (newest). QUEUED e7090863 (4 commits from skasm-mac, on main 03b492153d+): tangent to another
+    sketch's line + EDGE kind; band rule + Dimension/Trim drops; Trim jr1 (lone curves light, free point lights, a
+    selected fit point / spline handle drops and the fit point stays dark, Escape clears Trim's kept selection,
+    `SketchEditor::trim_dropped`); runner: a "jump" step is one move (crates/app ui_script.rs). The lead reports the land.
+    - Checks: Mac clippy clean (scene, psui all targets, app); scene 462, psui 1264. Replays: rp58 trim-a/b/d jr1 3/3;
+      rp56 the 10 hms1216 seeds all match; rp57 21/24 (the other 3 below or fixed).
+    - Not from this stack (reported to the lead): Measure "Point"+XYZ vs "Length" (dim/line/none/offset/trim-c);
+      offset-a/b tool Construction vs Offset; offset-d Offset keeps the handle; line-h-iso: an empty iso click selects the
+      Right plane; ea167-trim s31 Line tool; drag-over lighting (none-f/g, line-g) belongs to psui.
+    - If the land fails: fix forward in skasm-mac, then land.sh again.
+    - NEXT 1 (lead 15:4x): live2's drift check changed sk547 x3 and sketch-line-on-line-mid i-v (relay "live drift
+      check", rows c46f8524). Recheck the inference against them. With it, sk550-trim-wide-hover-selected s38: live drops
+      the selection on a single 118 px move along the selected line, which conflicts with my 12-10 "moving along keeps it"
+      rule (be5a53111e, sk547 s37); our runner walks that step (live moves: 1).
+    - NEXT 2 (lead 12:5x): under Trim live lights a spline's fit points and the spline. jr1: the fit point and the handle
+      tip light the same pixels as the spline; ours lights the arm at the tip.
+    - Old walk seeds hms1215-trim-a/b/d--t1/t2 contradict jr1: live2 to drop them.
+    - Open: a-stop-quarter x4 (psui's pixel-centre point square vs live at 8 px).
   - 12-16 05:2x STATE. 8e4fff57 (fallback: the 3 px pre-click midpoint wake dropped) queued 03:11, not on main at
     04:4x (lead reports lands). b56 (= fallback) rp40: 35/42 (b55 34): 2p5-off fixed; -hover-line-middle-then-end-
     above-it, -midpoint-wake-added-point-undo-steps, -second-line-reuses-point s26 still add a point: line 2's
