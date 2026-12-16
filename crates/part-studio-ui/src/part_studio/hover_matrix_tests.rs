@@ -3295,6 +3295,43 @@ fn sk_the_line_tool_keeps_an_acquired_point_lit_along_its_levels(cx: &mut TestAp
     assert!(got.iter().all(|g| !g.ends_with('✗')), "{got:#?}");
 }
 
+/// Live hms1215-none-g / none-f dragged-over: with no tool, a point held in a drag over a curve lights the curve as
+/// hovered (the circle's rim lit away from the pointer); held off it, nothing lights.
+#[gpui::test]
+fn sk_a_point_dragged_over_a_circle_lights_it(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let m = matrix_studio(cx, "drag-over");
+    m.edit_sketch(cx);
+    let (from, c, rim) = (m.screen(cx, sk_1124("P")), m.screen(cx, sk_1124("CC")), m.screen(cx, sk_1124("CI")));
+    let side = m.screen(cx, [106., 20., 0.]);
+    let off = rim + (rim - c).normalize() * 30.0;
+    // (The hover band's warm colour: the drag itself changes the region's fill round the rim.)
+    let lit = |crop: &[[u8; 3]]| near_centre(crop, 5.0).filter(|p| p[0] > 180 && p[0] as i32 - p[2] as i32 > 50).count();
+    m.pointer.move_to(cx, &m.view, from);
+    let rest = lit(&m.crop(cx, side));
+    let mut vcx = gpui_kit::VisualTestContext::from_window(m.window, cx);
+    vcx.simulate_mouse_down(m.pointer.window_point(cx, from), gpui_kit::MouseButton::Left, gpui_kit::Modifiers::default());
+    draw(cx, m.window);
+    let mut at = from;
+    let mut got = Vec::new();
+    for to in [off, rim] {
+        for i in 1..=12 {
+            let q = at + (to - at) * (i as f64 / 12.0);
+            let mut vcx = gpui_kit::VisualTestContext::from_window(m.window, cx);
+            vcx.simulate_mouse_move(m.pointer.window_point(cx, q), Some(gpui_kit::MouseButton::Left), gpui_kit::Modifiers::default());
+            m.pointer.frames(cx, &m.view);
+        }
+        at = to;
+        m.pointer.settle(cx, &m.view);
+        got.push(lit(&m.crop(cx, side)));
+    }
+    let mut vcx = gpui_kit::VisualTestContext::from_window(m.window, cx);
+    vcx.simulate_mouse_up(m.pointer.window_point(cx, at), gpui_kit::MouseButton::Left, gpui_kit::Modifiers::default());
+    draw(cx, m.window);
+    println!("warm rim px: at rest {rest}, the point held off it {}, on it {}", got[0], got[1]);
+    assert!(rest <= 2 && got[0] <= 2 && got[1] >= 8, "warm rim px: at rest {rest}, the point held off it {}, held on it {} (live: lit on it)", got[0], got[1]);
+}
+
 // A vertex hovered with its edge selected: the 11 px hover disc, the selected band orange (#F8A818) over a quarter of
 // it (28 px), from the centre towards the edge; ours drew the disc over every line.
 #[gpui::test]

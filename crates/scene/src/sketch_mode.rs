@@ -2890,6 +2890,13 @@ impl SketchEditor {
         }
     }
 
+    /// The point or curve a dragged point would land on, lit as hovered (live hms1215-none-g: an end held over a
+    /// circle's top lights the circle, over its centre the centre).
+    pub fn drop_lit(&self) -> Option<EntityId> {
+        self.dragged_point()?;
+        self.drag_snap.filter(|(_, _, d)| !matches!(d, Drop::Level(_))).map(|(t, _, _)| t)
+    }
+
     /// A model edge `snap` for the dragged point, when no sketch target is in reach and the edge is within a line's
     /// reach on screen (live2 "feel (sketch)" (2): a dragged end lands on a line from 7 px); `None` clears it.
     pub fn set_drag_external(&mut self, snap: Option<ExternalSnap>) {
