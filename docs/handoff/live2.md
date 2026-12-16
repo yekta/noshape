@@ -4,7 +4,7 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (01:15 UTC 12-16) lists/gens in /root/live2-scratch/l24; check agent_status: >200k -> notes via the lead
+## NOW (04:05 UTC 12-16) lists/gens in /root/live2-scratch/l24; check agent_status: >200k -> notes via the lead
 - (aaa) HOVER MATRIX (user P0) DONE, 16 hm1215 seeds landed (kit tools/ui-parity/hover_matrix = c242; tab.sh, cmp.py).
 - sel.js ARTEFACT fixed (only h$/mt; behaviours 12-15 17:15 + re-take notes). Re-takes 2/2 SENT: spline: Construction lit
   while the end handle KFkC is the whole selection (2nd click toggles it off); (jj) handle + hexagon line stays lit, Offset
@@ -21,17 +21,18 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   22:3x DONE+sent: dt157 x3 (91bff1a4), Offset 19:19 x2 (97932d9f; c255/rd.py, rd2.py). All lead-listed rows answered.
   22:11 DONE+sent: loft offset-plane row (skasm 12-12 14:37): uip/run.mjs SKFEATPL (evPlane frame of a feature plane picked
   after Sketch; SKPLANE 'FEAT'); re-take queued, REQUESTS answered. live-pw/uip/run.mjs (live's older copy) untouched.
-  SKETCH HOVER MATRIX (c256: gen.py, an.py, tab.sh, cmp.py): batch 1 (none/line a/b/c) done; scene c of Dimension/Trim/
-  Offset done t1=t2 (Trim: model edge/vertex unhoverable; Offset edge 5 px #fac68e, vertex -> its edge). Batch 2 a/b
-  (hms1215-<dim|trim|offset>-<a|b>--t<1|2>) running: L2 t1s (unit l24-wake7-l2, stopper l24-l2-stopper), L4 a t2s
-  (l24-mx-l4). Then: tab.sh + cmp.py, land, rows -> skasm (relay file while compacting), psui. Later: spline+handles,
-  glyph, dimension entity, "under a drag". WALK-VS-STOP probe (c258 gen.py/gen_e.py/rd.py, rule in relay 00:47): a
-  point wakes only if itself preselected (a ~5 px pass suffices); line hover never wakes its ends; a preselected line
-  always wakes its MIDPOINT (stop/walk/6 px off). t2s finishing on L2 -> land + one line to skasm.
-  UNITS (psui pp467): Material dialog follows Workspace units Density + Pressure (not Length); <=3 decimals, no trailing
-  zeros. TEMPLATE uip/template.json is now PASCAL (c260/setpa.mjs). material-where re-taken (a498c538). L4 l24-pp-l4:
-  pp467-where-shows (studios.js lab(): property checkbox reads its own label 'Override') + c260 units2 picker probe
-  (uopts.js/pick.js: short names g/cm3 etc., picker 'Density:' rows) -> one message to psui.
+  SKETCH HOVER MATRIX (c256 gen/an/table/tab.sh/cmp.py; batch 3 c261 gen3.py (spline d), gen4.py (drag f)). Table
+  live/skasm/sketch-hover-matrix-1215 (tab.sh in background: >120 s). LANDED/queued: dim/trim/offset a,b,c (9e3942a2,
+  e64743a0); none/line/offset-d + none-f (a00188928c). Rows SENT to skasm+psui for dim/trim/offset (not yet d/f/glyph).
+  RUNNING: dim-d, trim-d re-takes (spline target now (22.5,-24.7) on the curve; (15,-20) is a fit point, (37.5,-25)
+  preselects the end handle) on L4 (rt/pe.list) and L2 (rt/hmsd2b.list); then L4 l24-pe2-l4 runs hms1215-probe-e-scene2
+  (Show constraints ON: the sketch dialog checkbox; glyphs are hidden by default, probe 1 showed none). Dimension text
+  of the probe: place (-40,32) = px (937,402), digits (911..963, 396..408). NEXT: land dim-d/trim-d (texts like
+  c261/put1.json), find the glyph tile from probe-e-scene2 shots (diff vs empty minus the line band), write part e
+  (glyph + dimension entity cells, tools none/line/dim), then rows d/e/f -> skasm + psui in one message each.
+  d facts: handle tip shows white (#ffffff) unselected and preselects (JFM) even under Line; selected spline #fbac38
+  7 px; Offset on a selected spline starts at once. f: under a drag targets light like Line hover (13-21 px glows).
+  Done: walk-vs-stop probe (75c50300, skasm told); pp467 (3041f961, a498c538, units sent to psui); template = PASCAL.
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
 - put.py refuses when main's seed differs (PUT_OVERWRITE=1). Chains: wait on count > base (base = count BEFORE the predecessor). Recorder 12-14.1 list.submenu (DECISIONS e67545864e).
   Facts: shift-click on a dim drops geometry selection; wheel = page.mouse.wheel(0,dy); camera ease ~0.6-0.7 s; Sketch Offset = pick + Enter;
