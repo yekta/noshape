@@ -25,6 +25,14 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   DIALOG HOVER DONE: hm1216-dlg-<extrude|fillet|shell|boolean>-<in|pre>--t1/t2 (gen19.py, an19.py), queued 02bba52d. Seeds NEED a
   "name" field (else out/undefined.json).
   DONE 18:29 DIALOG HOVER PART 2: hm1216-dlg2-* (32 seeds, t1=t2) queued 8a95c01678, reported. Notes c261/put11.json.
+  NOW 0 (lead ~19:05, FIRST after compaction, ahead of the rest of the cm matrix): VERTEX SUB-PX capture for psui. Block
+  start (as hm1216-dlg), Fillet field open, iso. Hover the EXACT projected vertex (sub-px pointer coords from the projection) of
+  (40,0,10), (0,0,10), (40,30,10); then (40,0,10) at +-0.5 px in x and in y. Log preselection id (hlog) + shot each; 2 takes,
+  runner 12-16.1 (jump + 0 px repeat). Repeat the 3 exact corners in Extrude's field. Land rows; tell psui + lead. Check first
+  whether run.mjs face-projection rounds to integer px (need {"face":p,"dpx":[dx,dy]} or float px; patch run.mjs with a backup).
+  NOW 1: CONTEXT-MENU MATRIX (lead 18:35): Part Studio right-click face/edge/vertex/part, empty, feature row, part row, sketch
+  line/point/constraint, empty sketch space; each none / selected / mixed 2 kinds; items, order, separators, greyed, submenus,
+  menu position vs pointer; 2 takes; land seeds, report <=5 lines.
   part row, sketch line/point/constraint, empty sketch space; each with nothing selected / that item selected / mixed 2 kinds;
   items+order+separators+greyed+submenus+menu position vs pointer; 2 takes, runner 12-16.1; land seeds, report <=5 lines.
   Kit l24/c263: menuread.js (js read: menus[].items text/disabled/submenu[]/cls, rect, rel to __uipPtr). Probe cm1216-probe OK
@@ -187,9 +195,7 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
        it solid; mode lights the button itself). Hypothesis: lit when >half the selection is construction.
        selected entity is construction; points count; text frame edges are construction (TX161 (b)'s JFB = frame bottom
        edge). Kit l24/tm1211 (an.py; retakes rt/sc/tm1211-r4..6). Construction toggle (q, nothing selected) = next tool run.
-   (12) DONE + landed eaa02af682: interaction-feel "Extrude field, any hover" page clock 48-111 ms warm, 157-223 first
        (live/psui/extrude-field-timing-1211, kit l24/xf1211). No other feel row lacks a live capture.
-   (13) DONE 13:21 + told lead (skasm >200k, relayed): OM204 (live/skasm/om204-mirror-glyph-1211: tile = ours, click
        selects the glyph; runner's selection list omits glyphs) and LABEL (live/skasm/label-over-curve-1211: label wins in
        its box, 0/12 curve picks; click selects label 6/12, nothing 6/12). Kit l24/sk1211 (clicktile.js, anv.py).
        Gotchas: Show constraints is now ON for the main account (om204 base sets it), so Dimension placements within
@@ -199,20 +205,17 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
    (14) DONE 14:0x: Show constraints verified OFF on the main account (wq-showcons-fix: tiles 361 px -> 0). The 13:23
        blind checkbox click (sk1211-showcons-off) had turned it ON; use wq1211/js/showcons-off.js (reads, clicks only if
        ticked). HANDOFF-live "Remembered settings": Show constraints, Construction, Keep tools, dialog memory.
-   (15) DONE 13:54: the 20 workflow "?" Live cells filled (db2dd5e454), 9 fresh takes in live/wf/wq-1211/, none differ
        from ours. Left with "? (…)" Live cells: workflow-drawing 2.2 (NEXT), sheet-metal-joints 7-10 (parked), export-roundtrip STL.
    Land queue: 5 earlier live2 commits + 08a8bb6d + 95592dfc65 checking since 05:07 (lead reports).
    Also landed/queued: fields part 4 (20 dialogs) + feel rows; run.mjs ns-dialog fallback (backup ~/tmp/live/run.mjs.bak-1211).
    QUEUED (lead reports): fields part 3 (00def6b096), interaction-feel rows (0adf18c01b), fields part 4 (20 dialogs, last commit on
    live2-cov). Every gapf take now has a fields-* json.
-   DONE 03:4x fields part 4: field clicks rewritten to live's labels (l24/fl1211: dlg2.js dumps = fm1211-*; list3/list4). Label
    diffs for psui: live/psui/field-labels-1211/. run.mjs: new ns-dialog field fallback (leaf label -> the one input beside it;
    backup ~/tmp/live/run.mjs.bak-1211). A stopped unit (live2-fr1211 at 03:25) may have left one copied studio in the lane-4 doc.
    DONE 02:53 skasm EDGE-WHICH (live/skasm/edge-start-reach-1211; lane 2 run.mjs walks moves in 10 px steps: set
    globalThis.__L2PTR=null before each move for a true jump). DONE 02:24 spur re-time (retime-spur-1211), 02:23 scratch cleanup.
    QUEUED (lead reports): de3952eb19 fields part 3 (57/69 promoted; 8 no field click ok, 4 bc82 dropdown picks failed).
    On main: gap10 33/42 + Release… take (asm-menu-release-workflows-on).
-   DONE 12-11, all told (psui via lead): skasm GLYPH-MARGIN live/skasm/glyph-margin-1210 (iso: tile wins at 2.5 px, a tile click
        replaces the selection; normal view: tile 8 px off line 1 -> line 1; corrects glyph-iso-1210); EDGE-START-REACH
        live/skasm/edge-start-reach-1211 (PERPENDICULAR to x=0 edge 0.JHt to 11.8 mm and mid-face; straight up = PARALLEL);
        psui dblclick-toggle-1211, edge-dbl-1211 (edge dblclick at an edge MIDPOINT lights nothing, off-mid lights both),
