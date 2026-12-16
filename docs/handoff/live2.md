@@ -25,11 +25,13 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   DIALOG HOVER DONE: hm1216-dlg-<extrude|fillet|shell|boolean>-<in|pre>--t1/t2 (gen19.py, an19.py), queued 02bba52d. Seeds NEED a
   "name" field (else out/undefined.json).
   DONE 18:29 DIALOG HOVER PART 2: hm1216-dlg2-* (32 seeds, t1=t2) queued 8a95c01678, reported. Notes c261/put11.json.
-  NOW: CONTEXT-MENU MATRIX (lead 18:35): Part Studio right-click on face/edge/vertex/part, empty background, feature row,
   part row, sketch line/point/constraint, empty sketch space; each with nothing selected / that item selected / mixed 2 kinds;
   items+order+separators+greyed+submenus+menu position vs pointer; 2 takes, runner 12-16.1; land seeds, report <=5 lines.
   Kit l24/c263: menuread.js (js read: menus[].items text/disabled/submenu[]/cls, rect, rel to __uipPtr). Probe cm1216-probe OK
-  (face menu 29 items, separators = li.context-menu-separator, "Select" submenu 8). Next: probe the H constraint glyph px.
+  (face menu 29 items, separators li.context-menu-separator, Select submenu 8). gen.py -> cm1216-<11 targets>--t1 (lane 2) / t2 (lane 4),
+  units l24-cm-l2/l4 from 18:44; an.py <names> prints menus. sk-constraint px [1361,543] MISSED (hits Top plane): unit l24-cmglyph3-l2
+  (after l24-cm-l2) shoots cm1216-glyph3 on/off Show constraints -> pixel-diff for the glyph px, fix G in gen.py, retake sk-constraint x2.
+  Then put Live notes, land, report <=5 lines. DONE 18:55: hms1215-trim walk seeds dropped 6af8955c6e (jr1 kept).
   DONE 17:40 LOFT-MID-KNOT: live/core/loft-knots-1216 (11 lofts incl. I/J/K + poles, knots.json, loftknots.fs, read.fs); core + lead told. Kit
   l24/c262 (gen.py cases -> body.fs; bin/lkapi.mjs REST via lane page). Scratch doc ed7bc3ac (keep until core is done, then delete).
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
