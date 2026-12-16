@@ -5649,3 +5649,33 @@ tm446 (live start artefact, sent to live), TOOLTIP-444-HOVER-BACK (stale: live r
 - Crate tests on ymini (GPU feel tests may skip there: check GPU tests on vibex9 Linux); replays via
   /root/psui-scratch/zrep3.sh <wt> <display> <out> <seeds…>.
 - Then r3a/r3b, flange s126. Scratch state: /root/psui-scratch/pending-1214.md.
+
+## STATE 2026-12-16 03:51 UTC
+- Landed (worktrees + host copies removed): ag, ah, ai, aj, ak, al, am, an.
+- In the land queue: psui-ap 906c693b (/root/projects/noshape-wt/psui-ap): the Material panel's density, strength and
+  picker rows follow Workspace units › Density and Pressure (live2 pp467-probe-material-units/-units2: "(psi)", "(MPa)",
+  "(kg/m³)", at most 3 decimals, display decimals ignored; picker "1.052e+3 g/L", plain 3, "g/ml" lowercase).
+  ops: document_set_units other_units {"Pressure": "Pascal"}, document_info units.other; ui_parity build_start sets
+  Pressure Pascal (live's start template is Pascal again; every take up to 12-11 read Pa). Fix forward on a failure.
+- After ap lands: replay fields-material-properties-shows-13, material-library-property-fields, chk21-material-assign,
+  pp467-material-where (re-recorded on Pa, a498c538), pp467-where-shows (Override, 3041f961). zo on old main: 5/7, the
+  2 diffs were those two live re-records.
+- Sketch hover matrix (seeds hms1215-<none|line|dim|trim|offset>-<a|b|c>--t1/t2 on main; live rows in
+  /root/onshape-research/live/skasm/sketch-hover-matrix-1215/index.md; live2 kit /root/live2-scratch/l24/c256):
+  - State replay zp (main 4b19ee61f9): none-a, none-b, line-a match; none-c s36 live infers TANGENT for a circle whose
+    rim click is on a model edge's extension (sent to skasm, theirs); line-b/line-c infra failures (rerun).
+  - Look: zs1 (b6ajat73o, /root/psui-scratch/zshot.sh = zrep3 with NOSHAPE_UI_SHOTS per seed via uipshot.sh) of
+    none+line a-c t1 on psui-ao (main e64743a054) waits on vibex9's slot (load 42, qa suite). Then zs2 dim/trim/offset.
+    Compare: `hybrid.py <live json> <out>/shots/<seed> <h.json>` (live take with our shots), then
+    `python3 /root/live2-scratch/l24/c256/table.py <dir> <h.json…>`, then `rowcmp.py <live index.md> <dir>/index.md`.
+  - Rows to check (live2): Line: hovered line/arc #e1b696 glow #f7cb9a 11 px (no tool 5 px); line end #ae879d halo
+    #eab79a 17 px; point #f6cfaa; woken point keeps hover look + dashed alignment line #f7efd5 (model vertex none).
+    No tool: selected #e19f36, selected+hovered = selected; selected+hovered model edge #f3c086. Dimension: curves
+    #e1b696 5 px; line end #ae879d halo #daae9a 11; arc centre #e5b28c/#f6c18b 12; circle centre #e7b38c/#fbc489 11;
+    point #f6cfaa/#f3c095 11; model edge #fdc685 9, vertex #fdcd96 9; a prior selection is cleared. Trim: arc #dcbd95
+    5; circle #fec685 glow 11; line end glow #f7c489 11 around the end only; lone line middle, centres, points, model
+    edges/vertices no change; selected stays #e19f36 until hovered. Offset: curves #e1b696 5; line end lights the whole
+    line #e1b69a 11; model edge #fac68e 5; model vertex lights its edge; a curve selected before Offset starts the
+    preview at once (source line #d99727, arc #d3900f, hovered #ce9947).
+- psui-ao (origin/main) is the replay worktree; remove it by exact name when done.
+- Then r3a/r3b, flange s126. Scratch state: /root/psui-scratch/pending-1214.md.

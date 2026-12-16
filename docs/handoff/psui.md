@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-15 04:44 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-16 06:03 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -32,32 +32,34 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-16 03:51 UTC
-- Landed (worktrees + host copies removed): ag, ah, ai, aj, ak, al, am, an.
-- In the land queue: psui-ap 906c693b (/root/projects/noshape-wt/psui-ap): the Material panel's density, strength and
-  picker rows follow Workspace units › Density and Pressure (live2 pp467-probe-material-units/-units2: "(psi)", "(MPa)",
-  "(kg/m³)", at most 3 decimals, display decimals ignored; picker "1.052e+3 g/L", plain 3, "g/ml" lowercase).
-  ops: document_set_units other_units {"Pressure": "Pascal"}, document_info units.other; ui_parity build_start sets
-  Pressure Pascal (live's start template is Pascal again; every take up to 12-11 read Pa). Fix forward on a failure.
+## STATE 2026-12-16 06:03 UTC
+- In the land queue: psui-ap 906c693b (Material panel rows follow Workspace units › Density/Pressure; ops other_units;
+  ui_parity start Pressure Pascal); psui-ar 732cedab (rehover: a refused part corner at the origin in a dialog is the
+  Origin's, as core's click fix eab1bf08; Merge scope lights nothing); psui-aq (land precheck running at handoff): a
+  hovered/selected sketch curve's band shows the line's antialiased sides (shader `under_half`; live #e1b69a beside
+  #c79b96). Fix forward on a failure; then remove ap/aq/ar by exact name (+ vibex9/ymini copies).
 - After ap lands: replay fields-material-properties-shows-13, material-library-property-fields, chk21-material-assign,
-  pp467-material-where (re-recorded on Pa, a498c538), pp467-where-shows (Override, 3041f961). zo on old main: 5/7, the
-  2 diffs were those two live re-records.
-- Sketch hover matrix (seeds hms1215-<none|line|dim|trim|offset>-<a|b|c>--t1/t2 on main; live rows in
-  /root/onshape-research/live/skasm/sketch-hover-matrix-1215/index.md; live2 kit /root/live2-scratch/l24/c256):
-  - State replay zp (main 4b19ee61f9): none-a, none-b, line-a match; none-c s36 live infers TANGENT for a circle whose
-    rim click is on a model edge's extension (sent to skasm, theirs); line-b/line-c infra failures (rerun).
-  - Look: zs1 (b6ajat73o, /root/psui-scratch/zshot.sh = zrep3 with NOSHAPE_UI_SHOTS per seed via uipshot.sh) of
-    none+line a-c t1 on psui-ao (main e64743a054) waits on vibex9's slot (load 42, qa suite). Then zs2 dim/trim/offset.
-    Compare: `hybrid.py <live json> <out>/shots/<seed> <h.json>` (live take with our shots), then
-    `python3 /root/live2-scratch/l24/c256/table.py <dir> <h.json…>`, then `rowcmp.py <live index.md> <dir>/index.md`.
-  - Rows to check (live2): Line: hovered line/arc #e1b696 glow #f7cb9a 11 px (no tool 5 px); line end #ae879d halo
-    #eab79a 17 px; point #f6cfaa; woken point keeps hover look + dashed alignment line #f7efd5 (model vertex none).
-    No tool: selected #e19f36, selected+hovered = selected; selected+hovered model edge #f3c086. Dimension: curves
-    #e1b696 5 px; line end #ae879d halo #daae9a 11; arc centre #e5b28c/#f6c18b 12; circle centre #e7b38c/#fbc489 11;
-    point #f6cfaa/#f3c095 11; model edge #fdc685 9, vertex #fdcd96 9; a prior selection is cleared. Trim: arc #dcbd95
-    5; circle #fec685 glow 11; line end glow #f7c489 11 around the end only; lone line middle, centres, points, model
-    edges/vertices no change; selected stays #e19f36 until hovered. Offset: curves #e1b696 5; line end lights the whole
-    line #e1b69a 11; model edge #fac68e 5; model vertex lights its edge; a curve selected before Offset starts the
-    preview at once (source line #d99727, arc #d3900f, hovered #ce9947).
-- psui-ao (origin/main) is the replay worktree; remove it by exact name when done.
+  pp467-material-where, pp467-where-shows.
+- Sketch hover matrix look (seeds hms1215-<tool>-<a..f>--t1; live rows /root/onshape-research/live/skasm/
+  sketch-hover-matrix-1215/index.md; live shots /root/live2-scratch/l24/ev/shots, they include the cursor).
+  Tools in /root/psui-scratch: zshot.sh <wt> <display> <out> <seeds…> (replay with a shot per step);
+  `hybrid.py <live json> <out>/shots/<seed> <h.json> 242.2 88.8` (our window centres the view +242.2,+88.8 px from
+  live's); `rowcmp2.py <live index.md> <h.json…>` (phase-proof: live's colour within 2 px of ours, outline on our scan,
+  width ±2; skips cells without our shot); `prof.py <seed> 242.2 88.8 <cell…>` (both profiles across a target).
+  - zs1 (none, line a-c): matches but for (a) the band (psui-aq), (b) woken points under Line, (c) point ring.
+  - (b) Woken point/vertex glow: skasm says nothing draws `woken`/`woken_point` (draw issue, psui's). Lighting them
+    (patch /root/psui-scratch/woken-lit.patch + woken-lit-test.rs) breaks sk_the_line_tool_keeps_an_acquired_point_lit_
+    along_its_levels (live line-linger-1124: a free point never stays). Asked live2 for one capture of both (free point,
+    line end, vertex; hovered 0.6 s or passed; then 8 mm down / 20-25 mm level / 6 mm diagonal). Apply per its answer.
+  - (c) Standalone sketch point at rest (dpr 1): live ring outer radius ~3.85 px, white inside ~1.0; ours size 7
+    (3.5) white inside 0.55 (1.93). Older calibrations (sketch/100) disagree: check before changing (hovered 11 px ok).
+  - zs2 (dim/trim/offset; vibex9 load 43, recordings timed out, shots partial, offset b/c never ran). Real:
+    Dimension keeps a selected model edge (live clears every prior selection). Trim start keeps selected line ends,
+    circle centres, model edges, vertices (live drops them; curves stay till hovered). Trim hover: line end glow 11
+    (#ecc28c/#f7c489), lone arc #dcbd95 5 px, circle glow 11 (#fec685): ours lights none (circle 3 px). Selection on
+    tool start and Trim's hover target live in sketch_mode (check with skasm who takes them). Rerun offset a-c alone.
+  - New live parts (live2): d spline (5 seeds), f drag over targets (none-f); e (glyph + dimension) seeds not on main
+    yet. Replay from a fresh worktree off main (fixes included).
+  - State diffs: none-c/line-c s36 TANGENT to a model edge's extension (skasm's, on their list).
+- psui-ao (main e64743a054) was the replay worktree: remove it by exact name (+ vibex9/ymini copies).
 - Then r3a/r3b, flange s126. Scratch state: /root/psui-scratch/pending-1214.md.
