@@ -4,7 +4,7 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-16 17:5x UTC.
 
-## RESUME HERE (12-16 17:5x UTC): shell-only gate (holds the 05:00 v0.4.102 cut), then the parity hole
+## RESUME HERE (12-16 20:xx UTC): shell-only gate (holds the 05:00 v0.4.102 cut)
 - F29 P0 FIXED: 804375cab4 LANDED 17:45 (rim chamfer's tool keeps its slab common again; T1
   saved_references::a_saved_impeller_keeps_its_fillet_picks_after_the_rim_chamfer opens fixture
   c2-impeller-loft-7af5ec5737.noshape). Culprit was 3f28e0aba6 (bisect: 7af5/8c60/4f6b/2a7a = F29 39 faces, 90eb = 35).
@@ -18,9 +18,13 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-16 17:5x UT
   bool-corpus case 234646df (gate key; Fuse) taken (main declined "an edge off a plane past its tolerance") with 4
   faces vs OCCT's 3. Shells fine. Lead: fix 0709613871 and gate it alone later, together with edge1 (bool-edge1
   c8f191fb69, gate-v4.sh bool-edge1 <sha> edge1).
-- NEXT (lead): close the parity hole: the parity count translates fresh with one build, so names drifting between
-  builds never show (3f28 passed "impeller 29/48 as before"). Gate part: docs saved by main's build (NOSHAPE_PARITY_SAVE)
-  regenerated with the branch's build, each feature's status / missing picks / counts compared with main's own.
+- Shell-only gate state (20:xx): main side done, branch side running (wait loop: grep "GATE DONE"
+  /root/bool-scratch/gate-shellonly.out). Verdict to the lead AT ONCE; PASS / knurls-only CHECK = land bool-shellonly
+  at once (main must have it well before 05:00). vibe2 copy bool-shellonly-gate kept (lead).
+- Parity hole CLOSED: ef14bd66cb LANDED (gate part "saved": main's suite keeps its translated docs in vibe2
+  ~/agents/bool-gate/saved/<SKEY>, both builds run regen_profile::saved_documents on them; FAIL when a feature Ok with
+  all picks on main loses one or stops being Ok). DECISIONS addb534cc2. First gate after it re-runs main's suite once.
+  Worktree bool-savedgate removable (landed). Test dir vibex9 ~/agents/bool-keep/bis/saved-test.
 - Then: SHELL-HANG-SHELL5-SPEED P0 (qa: cli-shell-hang-pre Shell 5 1332 ms vs live ~321), SLAB-REDO-NEAR-EMPTY P2
   (probe /root/bool-scratch/nearempty-probe.diff), edge-section stage 1b, rim_chamfer_cut's tool built directly.
 - Worktrees: bool-bisect = branch bool-f29fix (landed; vibex9 warm target; scripts .bis.sh .bisrun.sh .t1.sh .ver2.sh;
@@ -29,7 +33,7 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-16 17:5x UT
   + .parmac.sh (full parity with NOSHAPE_PARITY_VALIDITY), /root/bool-scratch/chk-mac.sh.
 - TOOLS (vibe2 ~/tmp is pruned after 12 h: keep in ~/agents/bool-keep): f2keep.py, cli-*.noshape docs there.
 - CLEANUP after lands: worktrees bool-hat2, bool-fillet, bool-bisect (+ vibex9 target), bool-edge1, bool-shellfix,
-  bool-offplane, bool-shellonly; origin branches bool-slabpairs, bool-slabskip; vibe2 ~/agents/bool-keep/new-cli,
+  bool-offplane, bool-shellonly, bool-savedgate; origin branches bool-slabpairs, bool-slabskip; vibe2 ~/agents/bool-keep/new-cli,
   ~/agents/bool-shellfix/target, ~/tmp/bool/sd, ~/tmp/bool/sp*; local /root/bool-scratch/rel100; ymini2 bool-ab
   fil-* par-* chk-*.
 
