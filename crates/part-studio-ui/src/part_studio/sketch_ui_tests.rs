@@ -12988,6 +12988,28 @@ fn a_part_corner_at_the_origin_clicked_into_merge_scope_is_the_origins(cx: &mut 
     assert_eq!(merge_scope(cx, &view, &dialog).len(), 2, "the edge away from the Origin takes its part");
 }
 
+/// Hovered, that corner shows what a click takes: the Origin, which Merge scope refuses, so nothing lights; not a face or
+/// edge of Part 1 the refused pick's re-pick finds in the app's pick buffer (none here).
+#[gpui::test]
+fn a_part_corner_at_the_origin_hovered_in_merge_scope_lights_nothing(cx: &mut TestAppContext) {
+    let (window, view, _dialog) = remove_scoped_to_part_2(cx, "scope-origin-corner-hover");
+    let (corner, at) = cx.update(|cx| {
+        let v = view.read(cx);
+        let picks = &v.built.as_ref().unwrap().picks;
+        let corner = (0..picks.len() as u32).find(|&i| picks.get(i).is_some_and(|t| t.kind == crate::scene_builder::PickKind::Vertex && t.anchor.is_some_and(|a| a.length() < 1e-9))).expect("Part 1's corner at the origin");
+        (corner, v.viewport.read(cx).project(glam::DVec3::ZERO).expect("on screen"))
+    });
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        let vp = v.viewport.clone();
+        v.on_viewport_event(&vp, &ViewportEvent::PointerMove { position: at, modifiers: Modifiers::default() }, w, cx);
+        v.on_viewport_event(&vp, &ViewportEvent::Hover(Some(corner)), w, cx);
+    }))
+    .unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let hovered = cx.update(|cx| view.read(cx).ui.hover_pick.as_ref().map(|t| (t.kind, t.reference.clone())));
+    assert!(hovered.is_none(), "{hovered:?}");
+}
+
 /// Live mf109-sp-spline-r1 (qa MODIFY-FILLET-SPLINE-RADIUS): Fillet 2's R2 rolling-ball face along the spline picked in
 /// Modify fillet fills Fillet radius with 2 mm, as through the agent API.
 #[gpui::test]

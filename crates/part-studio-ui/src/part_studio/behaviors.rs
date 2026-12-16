@@ -3771,6 +3771,10 @@ impl PartStudioView {
         // 12-15: in Extrude the fillet and the hole's rim preselect the top face, an edge and a corner the side face; in
         // Fillet a corner gives way to an edge through it).
         let t = match t {
+            // (A part's corner at the origin is the shown Origin's, as a click takes it: not re-picked.)
+            Some(t) if !ball(&t) && self.refuses(&t, cx) && self.edit.is_some() && self.ui.pointer.is_some_and(|p| self.origin_under(&t, p, cx)) => {
+                Some(PickTarget { reference: Reference::Origin, kind: PickKind::Origin, anchor: Some(glam::DVec3::ZERO) })
+            }
             Some(t) if !ball(&t) && self.refuses(&t, cx) => {
                 self.viewport.read(cx).pick_at_pointer_without(&|i| self.field_refuses(i, cx)).flatten().and_then(|i| self.built.as_ref()?.picks.get(i).cloned())
             }
