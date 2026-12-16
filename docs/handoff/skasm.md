@@ -29,6 +29,9 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
       its fit point dark (trim-d). So a40dafd4aa's "lone line middle / point never light" (psui trim_pick_at: the
       lone point `constraints_on` check and `lone_lit` dropping meets_nothing lines) and `trim_started`'s selection drop
       are wrong: fix, take the corrected trim seeds into the replay, then land.
+      psui (13:xx): trim_started is fine to land (keeps curves, drops only curve-owned points; psui's pointer rule
+      keeps the spline through the park jump); the fit point staying dark under Trim (trim-d) is mine. Re-check the
+      lead's "selection drop wrong" against trim-d before changing trim_started.
     - rp54p0 (24 seeds): 14 match; none-c x2 Measure "Point" (as dim/line-c); line-g-dimtext/line_end x4 line end x
       (live -39.9, ours 20.1/12.1), line-g-point x2 COINCIDENT vs live HORIZONTAL s66, line-h-iso x2 selection 1 vs 0:
       check vs main (pre-existing?) before landing. rp54p1 running (local ~/tmp/skasm/rp54p1.log), then rp54p2.
