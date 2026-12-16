@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-16 01:1x)
+# QA handoff (agent qa; current state only, updated 2026-12-16 06:3x)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,45 +7,47 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-16 01:1x UTC)
+## RESUME HERE (12-16 06:3x UTC)
 FIRST: re-arm the waiter: `bash /root/qa-scratch/bin/wait4.sh` (background, timeout 7200000; one at a time; after editing its unit list
 TaskStop the old one; add a unit with sed `<last>; do` -> `<last> <new>; do`). Output: line 1 SPD30REL-DONE, 2 Mac alerts+fails, 3 cut-auto
-' compat ' lines, 4 'qa cut' alerts, line N = unit N-4 of its `for u in` list (216 units now, last qa-maccli0101; decode:
+' compat ' lines, 4 'qa cut' alerts, line N = unit N-4 of its `for u in` list (220 units now, last qa-abbop2; decode:
 L=$(grep -o 'for u in [^;]*' bin/wait4.sh | head -1 | sed 's/for u in //'); echo $L | tr ' ' '\n' | sed -n 'Np'), then loop.log,
 uipdepq, NETSTORE count (a new compat run), GREEN. Notes: /root/qa-scratch/scores-1212.txt (tail = state).
-- 05:00 CUT (12-16): cut-verdict timers run alone; first use of the patched cut-verdict.sh (corpus ~/qa/corpus; no A/B result = HOLD).
-  At ~04:50 read compat/cut-<date>-0450*.txt + /tmp/lead/qa-alerts and send the lead GO/NO-GO. It should carry shell4c (ce43342567) +
-  core 4d39996937 (Chamfer 4). cli-fillet2-segv is x1.12-1.24 slower than v0.4.100 on main (SLAB-PAIRS): lead's ruling (DECISIONS
-  d8e5c7e6ba) keeps the redo on main with parallel levels, x1.16 inside 20 % = P1; the verdict's own A/B decides.
-- P0/P1 SPEED-FILLET2-SEGV-SLAB-PAIRS (bool): fix candidates timed on ymini (compat/abf2c-1215.txt, abf2d-1215.txt):
-  e46719ef8 (parallel levels) 1.76 -> 1.98 s x1.125 vs v0.4.100, sigab SAME; slabskip 1643526f22 (branch bool-slabskip, quiet load 4)
-  1.67 -> 1.68 x1.006 vs v0.4.100 and x0.903 vs e46719ef8, sigab SAME (Shell 1 Ok / 2 Error / 3 Ok). When a green carries slabskip
-  (match the subject: "fuses those pieces back instead of redoing the fuse two at a time"), rerun a copy of bin/abf2d.sh on the green's
-  CLI vs v0.4.100, then close the row in TICKETS and tell bool + lead. Not on main at green 4b19ee61f (01:07).
-- v0.4.101 SMOKE GO sent 01:00 (77d78b234b, release run 49614432981 12/12): restart 0.4.100 -> 0.4.101 on Linux/Windows/macOS with
-  shots (compat/rel-0.4.101-evidence), Linux OKERR 0/194, self-check 0/49 vs own 77d78b23 CLI, speed 0/63 slower, macOS notarized/opens,
-  MACDIFF 0/190 (compat/mac/rel-0.4.101.txt). Logs compat/rel-0.4.101-{install,mac}.log.
-- ymini qa-keep/docs LOSS (12-15 21:16-21:36, culprit unknown: not mac-prune, not my scripts, no typed rm in transcripts): mac compat
-  of 928e25f8a ran on 0 docs and passed silently. Restore = bin/maccli0101.sh steps (scp 'vibex9:qa/tickets/*.noshape*' etc. WITH
-  -wal/-shm sidecars, folders tickets/corpus/compat-v0443; 190 docs). Guards: ymini ~/noshape-host/qa-keep/docs is chmod -R a-w (a
-  restore must `chmod -R u+w` first; maccli0101.sh's `rm -rf docs` now fails), bin/maccompat.sh refuses < 190 docs with an alert and
-  alerts unless "MACDIFF 0 (known N, 190 docs; linux-only 0, macos-only 0)" (bak maccompat.sh.bak-1216, unit qa-mac-compat), bin/mac0101.sh
-  template refuses < 190 docs (copy it for the next release's mac smoke). Greens 40f713460, cdeab3ebb: MACDIFF 0 on 190.
-- Interaction rescore qa-uip-emptyq2 (bin/uip-emptyq2.sh, suites/1215-1233-296ec557-emptyq; part 7/30 at 00:27): yields the vibex9 slot
-  to one other ticket between parts (lead 16:5x: one qa ticket, one psui ticket, never back to back). On "EMPTYQ-DONE ... m of 4449
-  match": report to the lead, route big failure clusters to owners.
-- Depth queue (uipdepq): run-2308 (40f713460) 0/3 -> skasm told (ea167-trim x2 entities.length live 2/3 vs ours 1; tx161 paste tool
-  Construction vs Transform). run-0024 3/5: dt157-aligned-rect-drag-c/-free differ at s28 (points), live2's new seeds for skasm.
+- v0.4.102 HELD (lead, 12-16 ~06:2x). 98ef9fa2 (auto 04:50 verdict) HOLD: fillet2 x1.24, bop-pairs-gpf-5267 x1.41 on vibex9. The lead's
+  candidate release/v0.4.102 head 3a6b921a26 (016154a505 + skasm 3f2c38428d + bool shellfix 719394e588/3a0c9d743d/8152fa3ad9, CI
+  49714707413): ymini A/B vs v0.4.101 cli-fillet2-segv 1.68 -> 1.86 x1.107 sigab SAME; bop-pairs-gpf-5267 1.19 -> 1.50 x1.261 +0.31 s
+  (Shell 4 910 -> 1235 ms, sigab DIFF only Fillet 4's error text) = HOLD under 511a4fd09f (d8e5c7e6ba accepted the redo only < 20 %).
+  bool's slabskip 1643526f22 on bop-pairs: 1.20 -> 2.98 x2.48 (Shell 4 925 -> 2728 ms), sigab SAME: does NOT clear. Logs compat/
+  relcut-0516.txt, abbop-1216.txt, abbop2-1216.txt. RE-CUT (lead): from main once offplane (1643526f22) and core's merge-scope eab1bf08
+  land; the lead sends the release-branch head. Then: copy bin/abbop.sh with R=<new full sha> (ymini A/B vs v0.4.101 on bop-pairs-gpf-5267
+  + cli-fillet2-segv: ab5 + sigab + featall), `compat-check.sh 0.4.89 <sha8>` on vibex9, then cut-verdict (CUT_G/CUT_P/CUT_CI/CUT_REL_RUN/
+  CUT_ALERTS). A pinned verdict rebuilds the CLI when vibex9 ~/qa-speed/bin/noshape-compat-cli.sha != the sha (compat-check doesn't
+  write .sha): write it or expect ~40 min. cut-check.sh ignores CUT_G when no COMPAT-DONE exists (reads /root/green/SHA): compat first.
+- qa-vbool0416 (bin/vbool0416.sh, -> compat/vbool0416.txt, ends VBOOL-DONE): waits for a green with subject "the slabs' fuse two at a
+  time runs each level's pairs at once" whose compat is COMPAT-DONE, then featall on vibex9 (holds qa-compat.lock): cli-fillet-segv
+  0.4.89/0.4.101/G, cli-suppress-stall 0.4.89/0.4.94/0.4.101/G, cli-shell-hang-pre 0.4.101/G. On VBOOL-DONE close if they hold:
+  SPEED-FILLET4-TIME-TO-FAIL (Fillet 4; bool 3.4 -> 0.73 s), SPEED-SHELL-STACK-SUPPRESS (Shell 7 vs v0.4.94/0.4.89; was 766 -> 1077),
+  SHELL-HANG-SPEED (Shell 3 vs live 40 ms: closes if < 100 ms gap or < 2x). PVZ-RUST-BOOL: close now-ready (T2 ~/lead/t2-2026-12-15/16.log
+  on vibex9: export::pvz_import + pvz_structure ok; bool_corpus_replay "no cases" is a host artefact). Land TICKETS, tell lead + bool.
+  Green 53f4436c1 (06:30) is the first carrying shellfix.
+- P0/P1 SPEED-FILLET2-SEGV-SLAB-PAIRS (bool): close only when a green carries a fix that clears both fillet2 and bop-pairs (A/B recheck).
+- Mac compat: sig.py fresh_copy now chmods copies + -wal/-shm 600 (bak store/sig.py.bak-1216): the a-w qa-keep docs had made the
+  sidecars read-only -> "readonly database", MACDIFF 102 on 4b19ee61f (false; a498c538d MACDIFF 0/190). maccompat.sh scp's sig.py each run.
+- ymini qa-keep/docs is chmod -R a-w (lead, after the 12-15 21:16 loss); a restore must `chmod -R u+w` first (bin/maccli0101.sh steps,
+  190 docs with sidecars). maccompat.sh refuses < 190 docs and alerts unless "MACDIFF 0 (known N, 190 docs; ...)".
+- bin/featall.py <doc> <runs> tag=cli...: per-feature regen ms for N CLIs alternating (median, failed features too) -> FEATALL /
+  FEATSUM lines; QA_WORK sets the work dir (ymini: QA_WORK=$HOME/<M>/walk, never ~/tmp on the Mac).
+- Interaction rescore qa-uip-emptyq2 (bin/uip-emptyq2.sh, suites/1215-1233-296ec557-emptyq): yields the vibex9 slot to one other ticket
+  between parts (lead 16:5x: alternate with psui). On "EMPTYQ-DONE ... m of 4449 match": report to the lead, route failure clusters.
 - Mac bisect tool: bin/bismac.sh <tag> <doc in walk/> '<feature>' <sha>... (worktree qa-bisect2 locked by qa-scratch/qa-bisect2.lock,
   ymini ~/noshape-host/agents/qa-bisect2/{cli/<fullsha>,walk}; keep walk/cli-delete-crash.noshape). Built CLIs: v0.4.100 ee965eb1a3,
-  296ec557, f6ea6f5180, 7627f6fbf, 5d223f909, 225aa8bad1, e46719ef8e, 1643526f22. walk/ab5.py (5 alternating runs, median), walk/sigab.py
-  (-> SAME/DIFF). Time when ymini 5-min load < 6 (abf2d.sh quiet()).
-- PENDING message (psui > 200k): uipv-psuiaa 8/11 (e994832052: folder rollback F1 row state + second-folder count still open, Add
-  appearance focus unchanged).
+  v0.4.101 77d78b234b, 3a6b921a26, slabskip 1643526f22, e46719ef8e, 225aa8bad1, 296ec557, f6ea6f5180, 7627f6fbf, 5d223f909. walk/ab5.py
+  (5 alternating runs, median), walk/sigab.py (SAME/DIFF). Time when ymini 5-min load < 6.
+- PENDING messages: bool (> 200k): slabskip x2.48 on bop-pairs Shell 4 + ack of the 5a179fa67a verify request; psui: uipv-psuiaa 8/11
+  (e994832052: folder rollback F1 row state + second-folder count open, Add appearance focus unchanged).
 - Open: session-sketch-2 s97 waits on live2 (REQUESTS 12-15 13:44). Verify queue (lead 12-13): qa-v-boolapp, qa-v-matvar,
   qa-v-psuifix2, qa-v-csink; live2 score queue (~52 ev1212 + qa-v-l2c01..14). bin/uip-verify-e.sh unpacks into ~/agents/qa-keep/uipv(2).
-- Accepted (da69d11dd5): cli-suppress-segv Shell 2 Ok->Error under the sliver rule. Compat greens 5d223f90..4b19ee61f: NETSTORE 7/7,
-  alerts all known (fillet wording, Mirror 10, workshop-pipe).
+- Accepted (da69d11dd5): cli-suppress-segv Shell 2 Ok->Error under the sliver rule. v0.4.101 (77d78b234b) is the last release.
 
 ## Open rows to verify when their owner names a fix (rerun the takes, mark [x] with the commit)
 - psui: PRESELECT-FILLS-FRAME-GROUPS (regression, ft63-preselect), ADDED-ARRAY-ITEM-SUMMARY-AND-FIELDS, ADDED-ARRAY-ITEM-FOCUS,
