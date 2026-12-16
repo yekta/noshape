@@ -26,11 +26,19 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   (lone line middle lights), trim-b (point lights), trim-d (spline selection kept), none-g-line_end/-point (drag-over lights, as none-f).
   Owners told by lead: skasm f3f237a19a (Trim), psui (drag-over, set_tool/trim_started). Probes hms1216-trim-jump-probe/idle unlanded.
   MATERIAL retakes DONE: queued 3a7b0b15. Live NOW has 3 tabs (Library/Custom/Variable); stresses follow Workspace units (psi in block
-  start; old takes Pa). material-library-property-fields field clicks renamed (Pa)->(psi). Queue empty: ask the lead.
+  start; old takes Pa). material-library-property-fields field clicks renamed (Pa)->(psi).
   DRIFT CHECK DONE (17:0x 12-16): 109 pre-12-12 seeds named by psui/skasm replays (c261/drift-all.txt, an18.py, --d16/--d16b);
   97 same, 3 lane-remembered settings, 8 sketch drifted (landed c46f8524), der46 seed fix (3820c2a1).
   DIALOG HOVER DONE: hm1216-dlg-<extrude|fillet|shell|boolean>-<in|pre>--t1/t2 (gen19.py, an19.py), queued 02bba52d. Seeds NEED a
-  "name" field (else out/undefined.json). Queue empty: ask the lead.
+  "name" field (else out/undefined.json).
+  NOW 1: DIALOG HOVER PART 2 (lead 17:0x): gen20.py -> hm1216-dlg2-<chamfer|draft|revolve|sweep|loft|mirror|lpattern|extrude-region>
+  -<in|pre>--t1/t2 (32; units l24-dlg2-l2 = draft+lpattern, l24-dlg2-l4 = rest, sticky; started 17:08, ~65 min). Check: python3
+  c261/an19.py <base>... (an19b.py tolerates a missing t2). First 9 OK (no failed steps). Then Live notes (put11.json like put10),
+  put.py, commit, land, report <=5 lines (refused / pre-selection / selected hover / preview per tool).
+  NOW 2: LOFT-MID-KNOT capture for core (lead): live loft middle v knot 0.496872 vs ours 0.500333 (Loft 1, 6 Thicken faces, Surface
+  Pattern 3). SCRATCH live doc only (never private docs): Feature Studio feature printing evSurfaceDefinition (knots, degree, poles
+  count) of a loft's faces; 6-8 lofts: 3 and 4 profiles even/uneven spacing, different sizes and point counts, with/without guides,
+  closed/open; keep exact profile definitions. Land rows under live/core/loft-knots-1216; tell core and lead.
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
 - put.py refuses when main's seed differs (PUT_OVERWRITE=1). Chains: wait on count > base (base = count BEFORE the predecessor). Recorder 12-14.1 list.submenu (DECISIONS e67545864e).
   Facts: shift-click on a dim drops geometry selection; wheel = page.mouse.wheel(0,dy); camera ease ~0.6-0.7 s; Sketch Offset = pick + Enter;
