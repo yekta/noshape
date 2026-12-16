@@ -4,7 +4,7 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (06:18 UTC 12-16) lists/gens in /root/live2-scratch/l24; check agent_status: >200k -> notes via the lead
+## NOW (06:58 UTC 12-16) lists/gens in /root/live2-scratch/l24; check agent_status: >200k -> notes via the lead
 - (aaa) HOVER MATRIX (user P0) DONE, 16 hm1215 seeds landed (kit tools/ui-parity/hover_matrix = c242; tab.sh, cmp.py).
 - sel.js ARTEFACT fixed (only h$/mt; behaviours 12-15 17:15 + re-take notes). Re-takes 2/2 SENT: spline: Construction lit
   while the end handle KFkC is the whole selection (2nd click toggles it off); (jj) handle + hexagon line stays lit, Offset
@@ -21,16 +21,14 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   SKETCH HOVER MATRIX a-g DONE + rows sent (c261 gen3-7, ang.py (part g), anh.py (psui woken); c261/g/*.txt). Queued to land:
   part e, g (16 + none point/line_end t3), trim/offset-e. g: point/line_end drags preselect arc/arc_c only 1 of 3 takes.
   F29 full lists DONE (live/core/fillet29-1207 f29-full/f28-full, 39/111/73; REQUESTS answered; lead relays to core).
-  IN FLIGHT (06:18): psui woken-point capture hms1215-line-h-woken (gen7.py; sticky Extrude -> L4 only). t1 DONE: free point,
-  line end AND model vertex keep the disc + preselection id at down8 and right22 (stop and pass alike), drop at diag6; dashed
-  line under it except the vertex right22 (row 0 px). Contradicts line-linger-1124 (free point never kept; default view, maybe
-  jumps). t2 failed 401 (lane signed out): relogin2.sh 4 done; relogin2.sh 2 + unit l24-hh2-l4 (woken t2, jump t1/t2 =
-  3-event jumps) were started from a background shell: check rt/run.log; if not running, start hh2 (rt/hh2.list) on L4.
-  Then answer psui (one message; c261/anh.py rt/out/hms1215-line-h-{woken,jump}--t*.json), land the 4 seeds.
-  NEXT (lead, ahead of the matrix): (a) skasm: Trim hover on a LONE arc and a LONE circle (no other curve): hms1215-trim-a lit
-  the arc (877 px) but sketch-hover-state-gaps-1211 cell 3 lit nothing: repeat 1211 cell 3 with a 3-step move + 1.2 s rest,
-  same for a lone circle, 2 takes each, rows to skasm. (b) bool's REQUESTS row '12-16 06:1x' (cf-surface-pattern Loft 1
-  area/box/knots + Part 1 face areas after Thicken 1, for core): fscap.mjs like f29-full.cfg.json.
+  (b) DONE 06:25: bool's Loft 1 row (live/core/surface-pattern-1216; REQUESTS answered; sent to lead for core).
+  psui woken: woken t1=t2 (18 cells), jump t1=t2 = stop (jumps don't explain 1124). IN FLIGHT L2: hms1215-line-h-iso t1/t2
+  (gen9.py: default view, no n, no block; tests 1124's view). Then answer psui (one msg; anh.py), land woken/jump/iso.
+  (a) IN FLIGHT (ant.py <outs>): lone circle lights '1,2' whole (#f0c088), all 4 cells t1=t2; lone 1211 arc NEVER lights
+  (t1=t2); lone arcA (trim-a's arc) lights after the 3-step jump only, not the walk; inA (part-a scene + 1211 arc): only
+  trimtool-arcA-step3 lit. hlog: lit = highlight came ~18 ms after a move ~5 px inside the arc, before the exact top (= the
+  3rd click). Testing: hms1215-trim-dir-* (gen10, L4: walk above/below, jumps BR/TL) and trim-pts-* (gen11, L4: top, r30,
+  l45, 0.5 mm in, click3; jump vs one-move 3 s). Then rows to skasm + land all hms1215-trim-{lone,inA,dir,pts}.
   Done: walk-vs-stop probe (75c50300, skasm told); pp467 (3041f961, a498c538, units sent to psui); template = PASCAL.
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
 - put.py refuses when main's seed differs (PUT_OVERWRITE=1). Chains: wait on count > base (base = count BEFORE the predecessor). Recorder 12-14.1 list.submenu (DECISIONS e67545864e).
