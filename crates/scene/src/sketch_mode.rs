@@ -2744,31 +2744,33 @@ impl SketchEditor {
         inf
     }
 
-    /// Live line-linger-1124: a line end or a circle's centre hovered with a drawing tool stays lit after the
-    /// pointer leaves while it keeps to the point's horizontal or vertical (within [`ACQUIRED_KEEP_PX`], up to
-    /// [`ACQUIRED_REACH_PX`] away); off them, or on another point, it goes. A free point isn't acquired.
+    /// Live line-linger-1124, hms1215-line-h: a sketch point (a line end, a circle's centre, a free point) hovered
+    /// with a drawing tool stays lit after the pointer leaves while it keeps to the point's horizontal or vertical
+    /// ([`Self::keeps_level_of`]); off them, or on another point, it goes.
     pub fn track_acquired(&mut self, sk: &Sketch) {
         if !self.tool.draws() {
             self.acquired = None;
             return;
         }
         if let Some(h) = self.hover.filter(|h| sk.point(*h).is_some()) {
-            self.acquired = (!sk.users_of_point(h).is_empty()).then_some(h);
+            self.acquired = Some(h);
             return;
         }
-        let (Some(a), Some(c)) = (self.acquired, self.cursor) else { return };
-        let Some(q) = sk.point(a) else {
+        let Some(a) = self.acquired else { return };
+        if !sk.point(a).is_some_and(|q| self.keeps_level_of(q)) {
             self.acquired = None;
-            return;
-        };
+        }
+    }
+
+    /// Whether the pointer keeps to `q`'s horizontal or vertical (within [`ACQUIRED_KEEP_PX`], up to
+    /// [`ACQUIRED_REACH_PX`] away).
+    pub fn keeps_level_of(&self, q: DVec2) -> bool {
+        let Some(c) = self.cursor else { return false };
         let metric = self.screen_metric().unwrap_or(noshape_sketch::ScreenMetric(glam::DMat2::IDENTITY));
         let px = |v: DVec2| metric.len(v) / self.world_per_px;
         let far = self.world_per_px * ACQUIRED_REACH_PX * 4.0;
         let off = [DVec2::X, DVec2::Y].map(|d| px(c - metric.closest_on_segment(q - d * far, q + d * far, c)));
-        let keep = px(c - q) <= ACQUIRED_REACH_PX && off.iter().any(|o| *o <= ACQUIRED_KEEP_PX);
-        if !keep {
-            self.acquired = None;
-        }
+        px(c - q) <= ACQUIRED_REACH_PX && off.iter().any(|o| *o <= ACQUIRED_KEEP_PX)
     }
 
     /// The snap onto the nearest sketch point whose pick square holds the pointer's pixel, out of the snap's circle
