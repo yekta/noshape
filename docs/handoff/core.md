@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-16 02:43 UTC; rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
+RESUME HERE (12-16 04:10 UTC; rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
 ymini2, or ymini when ymini2 is busy; timeout >= 5000 s) or vibex9 (default); land queue vibe2. ymini and ymini2 are
 different Macs: compare times only within one host.
 Kernel/brep/C++: bool's gate + g++-13 vibex9. RULING f1bedcbd58: model-core-only changes need NO bool gate: full Mac
@@ -7,14 +7,16 @@ parity (190 docs) with 0 differences outside the target + model-core --lib + mod
 RULING 096f115deb: kernel changes confined to the chamfer/fillet builders (features.cpp + FFI) land on full parity +
 kernel/model tests + g++-13 (no bool gate); build.cpp, boolean.cpp, shell code, brep still gate.
 LANDED 12-15: bbf7ad549c F29-CORNER-FACES (39 faces).
-LANDED 12-16: 620fafcacc F29 V corners in half the time (split_faces_along, unchecked merge/reface, round pcurves from
- (u,v)); F29 39/103/65 (main's 2 micro-edges gone). QUEUED 12-16 02:43: f4cb0329 "Fillet 29 builds its V corners before the
- cliff check" (detail.rs: v_corners_blend before cliff_ahead, whose ~2960 face_reach probes were 0.6 of F29; the doc has
- allowEdgeOverflow OFF, the T1 now too). Full Mac parity ymini2: 0 differences; F29 ymini2 7 pairs median 149 vs 493 ms.
-NEXT (F29, P0 gap ~150 vs 54 ms; topology 103/65 vs live 107/69 = TICKETS F29-BLEND-PATCH-VERTEX P3, lead: leave it):
- 1. Speed (doc kernel profile, NOSHAPE_KERNEL_PROFILE=1 via core-cf .kp.sh): blend.rust 23.5 ms (rust_groups'
-    fillet_rust_accepts runs the whole brep blend on all 4 edges and fails), is_valid x9 18.7 ms, split 9, round
-    pcurves 7.7, sew 6.7, face_surface_foot_near x8564 6.5; rest Rust-side (rounds_crease rolling_ball fixed point).
+LANDED 12-16: 620fafcacc F29 V corners in half the time; 8fc12e8036 V corners before the cliff check (149 ms).
+QUEUED 12-16 04:05: 737d3639 "Fillet 29 skips a blend try whose answer can't matter and checks only the faces its
+ corners change" (detail.rs rust_groups: edge groups first, no fillet_rust_accepts when one group = 23.5 ms gone;
+ corner.rs v_corners_body: faces built unchecked, result checked by faces_valid of the corners' faces (rounds + pieces
+ of common/a_other/b_other/wall) and their neighbours; on failure rebuilt with the old per-face check+fix). Checks:
+ vibex9 clippy, model-core lib 158, model all 829, T1; full Mac parity ymini2 0 differences (161/189, 2563/2681);
+ F29 7 pairs median 114 vs main 435 ms (ymini2).
+NEXT (F29 now 114 vs live 54: gap 60 ms, under the 100 ms human-scale bar; topology = TICKETS F29-BLEND-PATCH-VERTEX P3):
+ 1. Remaining F29 kernel profile (116 ms): faces_valid 9.8, split 9.2, round pcurves 7.7, face_project_point x60 6.7,
+    sew 6.6, face_surface_foot_near x8564 6.4, curve_info x751 3.8; ~55 ms Rust-side (rounds_crease fixed point).
  2. REQUESTS 12-16 01:17 to live2: Part 1's full edge/vertex lists after F29 and F28 (f29-full.json): are the 2+2
     outside the old box a real gap? (lead 12-16.)
  Then intro-simple Loft 1, then Boundary 1.
