@@ -24,11 +24,9 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   97 same, 3 lane-remembered settings, 8 sketch drifted (landed c46f8524), der46 seed fix (3820c2a1).
   DIALOG HOVER DONE: hm1216-dlg-<extrude|fillet|shell|boolean>-<in|pre>--t1/t2 (gen19.py, an19.py), queued 02bba52d. Seeds NEED a
   "name" field (else out/undefined.json).
-  NOW 1: DIALOG HOVER PART 2 (lead 17:0x): gen20.py -> hm1216-dlg2-<chamfer|draft|revolve|sweep|loft|mirror|lpattern|extrude-region>
-  -<in|pre>--t1/t2 (32; units l24-dlg2-l2 = draft+lpattern, l24-dlg2-l4 = rest, sticky; started 17:08, ~65 min). Check: python3
-  c261/an19.py <base>... (an19b.py tolerates a missing t2). 16 lane-2/early OK, t1=t2. Then Live notes (put11.json like put10),
-  put.py, commit, land, report <=5 lines (refused / pre-selection / selected hover / preview per tool).
-  DONE 17:40 LOFT-MID-KNOT: live/core/loft-knots-1216 (8 lofts, knots.json, loftknots.fs, read.fs); core + lead told. Kit
+  DONE 18:29 DIALOG HOVER PART 2: hm1216-dlg2-* (32 seeds, t1=t2) queued 8a95c01678, reported. Notes c261/put11.json.
+  Queue empty; waiting for the lead.
+  DONE 17:40 LOFT-MID-KNOT: live/core/loft-knots-1216 (11 lofts incl. I/J/K + poles, knots.json, loftknots.fs, read.fs); core + lead told. Kit
   l24/c262 (gen.py cases -> body.fs; bin/lkapi.mjs REST via lane page). Scratch doc ed7bc3ac (keep until core is done, then delete).
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
 - put.py refuses when main's seed differs (PUT_OVERWRITE=1). Chains: wait on count > base (base = count BEFORE the predecessor). Recorder 12-14.1 list.submenu (DECISIONS e67545864e).
