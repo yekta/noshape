@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-16 04:10 UTC; rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
+RESUME HERE (12-16 05:25 UTC; rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
 ymini2, or ymini when ymini2 is busy; timeout >= 5000 s) or vibex9 (default); land queue vibe2. ymini and ymini2 are
 different Macs: compare times only within one host.
 Kernel/brep/C++: bool's gate + g++-13 vibex9. RULING f1bedcbd58: model-core-only changes need NO bool gate: full Mac
@@ -14,12 +14,19 @@ QUEUED 12-16 04:05: 737d3639 "Fillet 29 skips a blend try whose answer can't mat
  of common/a_other/b_other/wall) and their neighbours; on failure rebuilt with the old per-face check+fix). Checks:
  vibex9 clippy, model-core lib 158, model all 829, T1; full Mac parity ymini2 0 differences (161/189, 2563/2681);
  F29 7 pairs median 114 vs main 435 ms (ymini2).
-NEXT (F29 now 114 vs live 54: gap 60 ms, under the 100 ms human-scale bar; topology = TICKETS F29-BLEND-PATCH-VERTEX P3):
- 1. Remaining F29 kernel profile (116 ms): faces_valid 9.8, split 9.2, round pcurves 7.7, face_project_point x60 6.7,
-    sew 6.6, face_surface_foot_near x8564 6.4, curve_info x751 3.8; ~55 ms Rust-side (rounds_crease fixed point).
- 2. REQUESTS 12-16 01:17 to live2: Part 1's full edge/vertex lists after F29 and F28 (f29-full.json): are the 2+2
-    outside the old box a real gap? (lead 12-16.)
- Then intro-simple Loft 1, then Boundary 1.
+F29 speed P0 CLOSED by the lead (gap 60 ms < 100 ms bar) when 737d3639 lands; TICKETS F29-CORNER-FACES done (6400ed85c4).
+intro-simple Loft 1 stays PARKED (TICKETS LOFT-MID-KNOT 53f4436c11: seam-chord tried, worse). Boundary 1 already matches.
+CURRENT: genesis-trunk-hanger "1.5" (TICKETS TRUNKHANGER-15-TJUNCTION-CONIC; lead 12-16: Error-vs-Ok first, then c2-cov2
+ face-blend-partial Fillet 3 = TICKETS FILLET-OVER-TIGHT-ELLIPSE). Input: vibex9 ~/tmp/core/th/c2-genesis-trunk-hanger.noshape
+ (translated doc) and .3.7.9.brep = body 9 "Part 10" after "3.7", 69 faces (= live). core-cf .th.sh (doc + dump_document +
+ bodies_after_feature), .t15.sh runs a TEMPORARY probe test regen_profile::tmp15_probe (appended to crates/ops/tests/
+ regen_profile.rs in core-cf, uncommitted: remove before any land) printing 1.5's params and each pick's edge/faces.
+ Live (parity models live.jsonl rows 62/63, body 9): 69 -> 126/300/176, 102 new faces (79 SPLINE, 23 PLANE pieces), 45
+ gone; largest new SPLINE 238.74 / 220.15 mm2. Next: read the probe's picks (the T-junctions: collinear groove lines
+ meet a branching spline at (-22.04, +-10.25, 24.58)), then stage the conic T-junction corner (two collinear + a branch).
+F29 TOPOLOGY (lead 12-16 05:xx): live2's full lists live/core/fillet29-1207 (f29-full.json, f28-full.json, index.md):
+ live whole body after F29 39/111/73 (not 107/69), after F28 35/100/66; all 16 new vertices inside the old box, no tiny
+ or seam edges -> F29's real gap 8 edges / 8 vertices. FIRST check our F28 count, then compare the lists (after genesis).
 Scripts: core-cf .psc.sh (full parity + 7 pairs vs ~/noshape-host/tmp/core-cf/ops-main built by core-pbase/.pb.sh),
  core-pbase .pbp.sh (main's full parity), core-cf .ctt1.sh (vibex9: clippy, kernel/model tests, g++-13, T1).
  Diff parity runs: /root/tmp/core/macchain.sh + base.txt/new.txt extraction (features-match lines).
