@@ -4886,31 +4886,50 @@ fn line_tool_drops_a_selected_model_edge_and_hovers_it_as_live(cx: &mut TestAppC
     assert!(got.0 >= 20 && got.1 <= 3 && got.2 >= 15, "(select px selected, select px after l, hover px on it) {got:?}: live (72, 0, 38)");
 }
 
-/// Live bs146-presel s3, s5: a jump onto a shown sketch line's middle (one pointer event, then 1.4 s still) keeps the
-/// line lit and a click selects the line; the next move there takes the midpoint (every continuous path lights only
-/// the point, hover-matrix-1121 mid-paths). A part edge's middle takes its point either way (mea44-faces-edges s37).
+/// Live2 hm1216-lkind/lmid/lmid2 (and bs146-presel s3, s5): a click at a shown sketch line's middle picks its midpoint,
+/// jumped onto or not, and reads as an edge no part owns. On a selected line, the middle reached along the line keeps
+/// the line (the click removes it); reached from elsewhere it takes the midpoint.
 #[gpui::test]
-fn a_jump_onto_a_sketch_lines_middle_keeps_the_line(cx: &mut TestAppContext) {
+fn a_sketch_lines_middle_picks_its_midpoint_unless_reached_along_it_selected(cx: &mut TestAppContext) {
     let Some(_gpu) = gpu_pointer() else { return };
     let m = matrix_studio(cx, "sketch-linemid-jump");
+    let is_mid = |r: &Reference| matches!(r, Reference::Implicit { inference: noshape_model::reference::Inference::Midpoint, .. });
     let p = m.screen(cx, SK_LINEMID);
     m.park(cx);
     m.pointer.move_to(cx, &m.view, p);
     let hover = cx.update(|cx| m.view.read(cx).hover.clone());
-    assert!(matches!(hover, Some(Reference::SketchEntity { .. })), "the line lit after the jump, got {hover:?}");
+    assert!(hover.as_ref().is_some_and(is_mid), "a jump onto the middle takes the midpoint, got {hover:?}");
     m.pointer.click(cx, &m.view, p);
     let selection = cx.update(|cx| m.view.read(cx).selection.clone());
-    assert!(matches!(selection.as_slice(), [Reference::SketchEntity { .. }]), "the line selected, got {selection:?}");
-    m.pointer.move_to(cx, &m.view, p + DVec2::new(1.0, 0.0));
-    let hover = cx.update(|cx| m.view.read(cx).hover.clone());
-    assert!(matches!(hover, Some(Reference::Implicit { inference: noshape_model::reference::Inference::Midpoint, .. })), "a move there takes the midpoint, got {hover:?}");
-    // A part edge's middle jumped onto: its point.
+    assert!(matches!(selection.as_slice(), [r] if is_mid(r)), "the midpoint selected, got {selection:?}");
+    let item = cx.update_window(m.window, |_, w, cx| m.view.read(cx).ui_state(w, cx)).unwrap()["selection"]["items"][0].clone();
+    assert_eq!((item["kind"].as_str(), item["owner"].is_null()), (Some("EDGE"), true), "read as live's getType 9: {item}");
+
+    // The line selected, then the middle reached along it: the line stays lit and the click there removes it.
     m.reset(cx);
-    let q = m.screen(cx, [20., 0., 20.]);
-    m.park(cx);
+    let q = m.screen(cx, SK_LINE);
     m.pointer.move_to(cx, &m.view, q);
+    m.pointer.click(cx, &m.view, q);
+    let line = cx.update(|cx| m.view.read(cx).selection.clone());
+    assert!(matches!(line.as_slice(), [Reference::SketchEntity { .. }]), "the line selected, got {line:?}");
+    for k in 1..=12 {
+        m.pointer.move_to(cx, &m.view, (q + (p - q) * (k as f64 / 12.0)).round());
+    }
     let hover = cx.update(|cx| m.view.read(cx).hover.clone());
-    assert!(matches!(hover, Some(Reference::Implicit { inference: noshape_model::reference::Inference::Midpoint, .. })), "a part edge's midpoint, got {hover:?}");
+    assert_eq!(hover.as_ref(), line.first(), "along the selected line its middle keeps the line");
+    m.pointer.click(cx, &m.view, p);
+    let selection = cx.update(|cx| m.view.read(cx).selection.clone());
+    assert!(selection.is_empty(), "the click removes the line, got {selection:?}");
+
+    // Reached from elsewhere (live2 hm1216-lmid s49: from another line 100 px off), the selected line's middle takes the
+    // midpoint.
+    m.pointer.click(cx, &m.view, q);
+    m.park(cx);
+    m.pointer.move_to(cx, &m.view, p);
+    let hover = cx.update(|cx| m.view.read(cx).hover.clone());
+    assert!(hover.as_ref().is_some_and(is_mid), "from elsewhere the midpoint, got {hover:?}");
+    m.pointer.click(cx, &m.view, p);
+    assert_eq!(cx.update(|cx| m.view.read(cx).selection.len()), 2, "the line and its midpoint");
 }
 
 /// Live2 hover-gaps-1211 (Measure open with `[`): an edge's midpoint hovers as a point (its look: the

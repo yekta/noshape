@@ -1451,7 +1451,9 @@ impl PartStudioView {
             return id;
         }
         let target = id.and_then(|i| built.picks.get(i)).map(|t| t.reference.clone());
-        let open = matches!(&target, None | Some(Reference::SketchEntity { .. } | Reference::SketchRegion { .. } | Reference::Plane(_) | Reference::FeaturePlane(_) | Reference::ConstructionPlane { .. }));
+        let selected = self.hover.as_ref().is_some_and(|h| matches!(h, Reference::SketchEntity { .. }) && self.selection.contains(h));
+        let open = matches!(&target, None | Some(Reference::SketchEntity { .. } | Reference::SketchRegion { .. } | Reference::Plane(_) | Reference::FeaturePlane(_) | Reference::ConstructionPlane { .. }))
+            || selected && matches!(&target, Some(Reference::Face(_)));
         if !open {
             return id;
         }
@@ -1486,8 +1488,14 @@ impl PartStudioView {
             Some(i) if out_of_reach(i) => vp.pick_at_pointer_without(&out_of_reach).flatten(),
             _ => id,
         };
-        // The lit curve holds unless the pick found another sketch curve, a face or an edge.
-        let open = |i: Option<u32>| i.and_then(|i| built.picks.get(i)).is_none_or(|t| !matches!(t.reference, Reference::SketchEntity { .. } | Reference::Face(_) | Reference::Edge(_) | Reference::Vertex(_)));
+        // The lit curve holds unless the pick found another sketch curve, a face or an edge; a selected one holds over a
+        // face too, the pointer going along it (live2 dc574-dblmid-sel s23: jumped to its middle through the top face,
+        // nothing else lights; hm1216-lmid: the click there removes it).
+        let open = |i: Option<u32>| i.and_then(|i| built.picks.get(i)).is_none_or(|t| match t.reference {
+            Reference::Face(_) => selected,
+            Reference::SketchEntity { .. } | Reference::Edge(_) | Reference::Vertex(_) => false,
+            _ => true,
+        });
         match self.hover.as_ref().filter(|h| open(picked) && curve_distance(h).is_some_and(|d| d <= CURVE_HOLD)) {
             Some(h) => built.picks.ids_for(h).first().copied().or(picked),
             None => picked,

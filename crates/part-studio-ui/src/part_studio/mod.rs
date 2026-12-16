@@ -3363,6 +3363,19 @@ impl PartStudioView {
                     Some(t) if !own.is_some_and(|f| behaviors::made_by(&t.reference, f)) && !hidden => Some(t),
                     t => hidden.then(|| self.before_held_face_under(*position, cx)).flatten().or_else(|| self.held_face_under(*position, cx)).or_else(|| self.before_vertex_under(*position, cx)).or_else(|| self.before_edge_under(*position, cx)).or_else(|| self.before_sketch_curve_under(*position, cx)).or_else(|| own_pick.then(|| self.before_held_face_near(*position, cx)).flatten()).or_else(|| self.before_plane_under(*position, cx)).or_else(|| self.before_face_under(*position, false, cx)).or(t),
                 };
+                // A double click's second press after its first took a selected sketch line out at its middle takes nothing,
+                // neither the line again nor the face under it (live2 dc574-dblmid-sel s27).
+                let line_out = |prev: &Reference| {
+                    matches!(prev, Reference::SketchEntity { .. })
+                        && !self.selection.contains(prev)
+                        && self.edge_midpoint(prev).and_then(|m| self.viewport.read(cx).project(m)).is_some_and(|m| behaviors::in_midpoint_window(m, *position, behaviors::MIDPOINT_WINDOW_PX))
+                };
+                if self.sketch.is_none() && self.ui.click_count >= 2 && self.ui.last_click.as_ref().is_some_and(|(prev, _)| line_out(prev)) {
+                    self.ui.click_count = 0;
+                    self.ui.last_click = None;
+                    cx.notify();
+                    return;
+                }
                 let (now, os_double) = (self.viewport.read(cx).now(), std::mem::take(&mut self.ui.click_count) >= 2);
                 let dbl = target.as_ref().is_some_and(|t| self.edit.is_none() && self.is_double_click(&t.reference, now, os_double));
                 // A face double-clicked keeps its feature and sketch lit until an empty click (live2 11-17 sel-feel 2);
