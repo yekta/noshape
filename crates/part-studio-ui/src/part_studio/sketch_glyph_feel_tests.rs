@@ -90,8 +90,8 @@ fn a_hovered_lines_glyphs_wait_by_the_pointer(cx: &mut TestAppContext) {
     // The row's first glyph as drawn (window px): by the pointer's spot on the line, not the line's middle.
     let spot = pointer.window_point(cx, on);
     let selector: &'static str = Box::leak(format!("glyph-{}-{}", first.0, line.0).into_boxed_str());
-    // (Its margin's centre, half a pixel short of the tile's while unlit: a fresh margin is a pixel less below and right.)
-    let glyph = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(selector).expect("the line's first glyph shown").center() + gpui_kit::point(px(0.5), px(0.5));
+    // (Its margin's centre, half a pixel short of the tile's across while unlit: a fresh margin is a pixel less right.)
+    let glyph = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(selector).expect("the line's first glyph shown").center() + gpui_kit::point(px(0.5), px(0.));
     let (dx, dy) = (f32::from(glyph.x - spot.x), f32::from(glyph.y - spot.y));
     assert!(dx.abs() <= 11.0 * count as f32 + 1.0 && (30.0..50.0).contains(&dy.abs()), "the row by the pointer: first glyph {dx:.0}, {dy:.0} px from the pointer's spot");
     // Placed once where the hover starts: sliding 60 px along the line leaves it there (live2 feel-1417 follow-up).
@@ -107,7 +107,7 @@ fn a_hovered_lines_glyphs_wait_by_the_pointer(cx: &mut TestAppContext) {
     for i in 1..=6 {
         pointer.move_to(cx, &view, on + along * (10.0 * i as f64));
     }
-    let moved = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(selector).expect("the row still shown").center() + gpui_kit::point(px(0.5), px(0.5));
+    let moved = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(selector).expect("the row still shown").center() + gpui_kit::point(px(0.5), px(0.));
     assert!(f32::from(moved.x - glyph.x).abs() < 0.5 && f32::from(moved.y - glyph.y).abs() < 0.5, "the row stays put while the pointer slides along the line: {glyph:?} -> {moved:?}");
     pointer.move_to(cx, &view, on);
     for i in 1..=8 {
@@ -127,8 +127,9 @@ fn a_hovered_lines_glyphs_wait_by_the_pointer(cx: &mut TestAppContext) {
     assert_eq!(hovered, Some(first), "the pointer reached the row's first glyph, by its spot on the line");
     assert!(lit, "the line stays lit as the hovered glyph's partner");
     // Live2 sktools-1118: lit to 14 px from the tile's centre (4 px past its 20 px edge), off at 15–16 when jumped to; a
-    // slide holds it to 16. Straight out from the line, away from the row's other glyphs, at these distances past the
-    // tile's centre along the tile's axes: a slide 13, 15, 15.75, 17, then away and a jump back to 15.
+    // slide holds it 5 px past the edge, not 6 (ev1215-zprobe-perp-c). Straight out from the line, away from the row's
+    // other glyphs, at these distances past the tile's centre along the tile's axes: a slide 13, 15, 15.75, 17, then
+    // away and a jump back to 15.
     let (ox, oy) = (f32::from(glyph.x - spot.x), f32::from(glyph.y - spot.y));
     let n = ox.abs().max(oy.abs());
     let reach: Vec<(f32, Option<noshape_sketch::ConstraintId>)> = [13.0f32, 15.0, 15.75, 17.0, 60.0, 15.5]
@@ -141,7 +142,7 @@ fn a_hovered_lines_glyphs_wait_by_the_pointer(cx: &mut TestAppContext) {
             (d, cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().hover_constraint))
         })
         .collect();
-    assert_eq!(reach, vec![(13.0, Some(first)), (15.0, Some(first)), (15.75, Some(first)), (17.0, None), (60.0, None), (15.5, None)], "lit at 13 px, held by the slide to 16, not jumped to at 15.5 (te150e-t7: lit 15 px above the centre)");
+    assert_eq!(reach, vec![(13.0, Some(first)), (15.0, Some(first)), (15.75, None), (17.0, None), (60.0, None), (15.5, None)], "lit at 13 px, held by the slide to 15, not jumped to at 15.5 (te150e-t7: lit 15 px above the centre)");
 }
 
 /// Feel row "Constraint glyphs" (live sketch/28): with Show constraints on, a line's glyphs are 20 px boxes on a 22 px
@@ -204,8 +205,8 @@ fn a_lines_glyph_row_is_20_px_boxes_22_px_apart_10_px_clear_of_the_line(cx: &mut
             .map(|b| DVec2::new(f64::from(f32::from(b.center().x - pointer_origin.x)), f64::from(f32::from(b.center().y - pointer_origin.y))))
             .collect();
         for b in &boxes {
-            // The bounds hold the tile and its clear hover margin.
-            let (w, h) = (f32::from(b.size.width) - 2.0 * super::super::GLYPH_MARGIN + 1.0, f32::from(b.size.height) - 2.0 * super::super::GLYPH_MARGIN + 1.0);
+            // The bounds hold the tile and its clear hover margin (a pixel less on the right).
+            let (w, h) = (f32::from(b.size.width) - 2.0 * super::super::GLYPH_MARGIN + 1.0, f32::from(b.size.height) - 2.0 * super::super::GLYPH_MARGIN);
             if (w - 20.0).abs() > 0.5 || (h - 20.0).abs() > 0.5 {
                 wrong.push(format!("line {line:?}: a {w} × {h} box, want 20 × 20"));
             }

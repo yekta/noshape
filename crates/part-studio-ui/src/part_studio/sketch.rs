@@ -293,11 +293,10 @@ fn constraint_glyph_colors(conflict: bool, external: bool, selected: bool, hover
 }
 
 /// The clear margin round a constraint glyph's 20 px tile that still hovers it, to the pointer's pixel centre: 5 px
-/// above or left of the tile's pixels, 4 below or right; once lit 6 all round (live2 sktools-1118: lit to 14 px from its centre, off at
-/// 15–16; te150e-t7: lit 5 px above the tile; te150-trim-middle: off 5 px right of it).
+/// above, left of and below the tile's pixels, 4 right; once lit 5 all round, no more (live2 sktools-1118: lit to 14 px
+/// from its centre; te150e-t7: lit 5 px above the tile; te150-trim-middle: off 5 px right of it; ev1215-zprobe-perp-c:
+/// lit 5 px under it coming from the right, a slide holds it there, not 6).
 const GLYPH_MARGIN: f32 = 5.0;
-/// The margin while it is hovered: a slide holds it to 16 px (a jump there lights nothing).
-const GLYPH_HOLD_MARGIN: f32 = 6.0;
 
 /// How long a left entity's glyphs stay shown after its orange goes, so the pointer can reach them (live2 feel-1417:
 /// 0.4–0.7 s).
@@ -838,14 +837,14 @@ impl PartStudioView {
 
     /// The constraint glyph drawn under a viewport point, and whether the point is on a glyph row at all (its glyphs'
     /// span, the 2 px gaps between them included).
-    /// The glyph whose clear margin (not its tile) the pointer is on: [`GLYPH_MARGIN`] round the tile, once lit
-    /// [`GLYPH_HOLD_MARGIN`], its edges half-open as the wrapper's.
+    /// The glyph whose clear margin (not its tile) the pointer is on: [`GLYPH_MARGIN`] round the tile, its edges
+    /// half-open as the wrapper's.
     fn glyph_margin_under(&self, at: DVec2, lit: Option<noshape_sketch::ConstraintId>) -> Option<noshape_sketch::ConstraintId> {
         let (x, y) = (at.x as f32, at.y as f32);
-        // Below and right of the tile a fresh margin is a pixel less (the pointer's pixel centre); a held one is not.
-        let within = |b: f32, v: f32, (m, far): (f32, f32)| b - m <= v && v < b + 20.0 + far;
-        let margin = |c| if Some(c) == lit { (GLYPH_HOLD_MARGIN, GLYPH_HOLD_MARGIN) } else { (GLYPH_MARGIN, GLYPH_MARGIN - 1.0) };
-        let hits: Vec<_> = self.ui.glyph_boxes.iter().filter(|(c, _, bx, by)| within(*bx, x, margin(*c)) && within(*by, y, margin(*c))).collect();
+        // Right of the tile a fresh margin is a pixel less (the pointer's pixel centre); a held one is not.
+        let within = |b: f32, v: f32, far: f32| b - GLYPH_MARGIN <= v && v < b + 20.0 + far;
+        let right = |c| if Some(c) == lit { GLYPH_MARGIN } else { GLYPH_MARGIN - 1.0 };
+        let hits: Vec<_> = self.ui.glyph_boxes.iter().filter(|(c, _, bx, by)| within(*bx, x, right(*c)) && within(*by, y, GLYPH_MARGIN)).collect();
         // Overlapping squares: the tile drawn on top inside its own box, else the nearest centre (live
         // constraint-glyphs-1209).
         let on_tile = |bx: f32, by: f32| (bx..bx + 20.0).contains(&x) && (by..by + 20.0).contains(&y);
@@ -6629,7 +6628,6 @@ impl PartStudioView {
             boxes.push((cid, gent, bx, by));
             let selected = ed.selected_constraints.contains(&cid);
             let hovered = ed.hover_constraint == Some(cid);
-            let margin = if hovered { GLYPH_HOLD_MARGIN } else { GLYPH_MARGIN };
             // (Red whether or not Show errors is ticked: live errors-1118's Sketch HV, unticked.)
             let conflict = ed.conflicting.contains(&cid);
             let (bg, fg) = constraint_glyph_colors(conflict, g.external, selected, hovered);
@@ -6639,14 +6637,15 @@ impl PartStudioView {
                 crate::ui_script::mark(div(), || format!("glyph:{}:{}", g.icon, cid.0))
                     .id(SharedString::from(format!("glyph-{}-{}", cid.0, g.entity.0)))
                     .debug_selector(move || format!("glyph-{}-{}", cid.0, gent.0))
-                    // Lit to 14.5 px from the tile's centre, 4.5 px past its edge, and once lit held to 16 (live2 sktools-1118):
-                    // a clear margin round the tile takes the hover and the clicks.
+                    // Lit to 14.5 px from the tile's centre, 4.5 px past its edge, and once lit held to 15.5 (live2
+                    // sktools-1118, ev1215-zprobe-perp-c): a clear margin round the tile takes the hover and the clicks.
                     .absolute()
-                    .left(px(bx - margin))
-                    .top(px(by - margin))
-                    .size(px(20. + 2. * margin - if hovered { 0. } else { 1. }))
-                    .pl(px(margin))
-                    .pt(px(margin))
+                    .left(px(bx - GLYPH_MARGIN))
+                    .top(px(by - GLYPH_MARGIN))
+                    .w(px(20. + 2. * GLYPH_MARGIN - if hovered { 0. } else { 1. }))
+                    .h(px(20. + 2. * GLYPH_MARGIN))
+                    .pl(px(GLYPH_MARGIN))
+                    .pt(px(GLYPH_MARGIN))
                     .cursor_pointer()
                     // Live sketch/28: plain 20 px boxes, 18 px icons. A used curve's own glyph on its middle: a 9 px black
                     // ring round white, hovered a 12 px #ffc685 disc (live sketch-tools-1123 use-1-edge-done,

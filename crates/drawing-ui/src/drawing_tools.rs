@@ -27,6 +27,11 @@ fn palette_gap(at: [f32; 2], p: [f64; 2]) -> f64 {
     dx.hypot(dy)
 }
 
+/// A Dimension pick of the sheet frame's line (the only line picked on the sheet itself).
+fn frame_pick(p: &Pick) -> bool {
+    matches!(p, Pick::Line { a, .. } if a.view == SHEET_VIEW)
+}
+
 impl DrawingEditor {
     // ------------------------------------------------------------ tools
 
@@ -663,6 +668,9 @@ impl DrawingEditor {
 
     /// The annotation the active dimension tool would create at the cursor.
     pub fn pending_annotation(&self) -> Option<Annotation> {
+        if matches!(&self.tool, Tool::Dimension { picks, .. } if picks.iter().any(frame_pick)) {
+            return None;
+        }
         self.pk().pending_annotation(&self.tool_values())
     }
 
@@ -1306,8 +1314,12 @@ impl DrawingEditor {
                 self.tool = Tool::Dimension { kind: DimTool::Linear, picks: vec![] };
                 self.sketch_dim_click(c, window, cx);
             }
-            // The sheet frame's line: a first pick, its own length to place (live drw431-dim-frame-edge: 7.740 in); with
-            // a pick made, a click on it does nothing (drw431-dim-edge-frame: no edge-to-frame distance, nothing placed).
+            // The sheet frame's line: a first pick that reads nothing and holds the tool: no later click adds or places
+            // (live drw431-dim-frame-edge-reads, -reads2 12-15: the edge after it reads nothing, no dimension; 12-06's
+            // 7.740 in doesn't repeat); with a pick made, a click on it does nothing (drw431-dim-edge-frame).
+            Tool::Dimension { kind: DimTool::Linear, picks } if picks.iter().any(frame_pick) => {
+                self.tool = Tool::Dimension { kind: DimTool::Linear, picks };
+            }
             Tool::Dimension { kind: DimTool::Linear, mut picks } if self.frame_line_at(c).is_some() => {
                 if picks.is_empty()
                     && let (Some((a, b)), Some(pl)) = (self.frame_line_at(c), self.placement(SHEET_VIEW))

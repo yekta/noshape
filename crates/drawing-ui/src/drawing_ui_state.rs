@@ -565,8 +565,9 @@ impl DrawingEditor {
                 }
             }
             Tool::BrokenOut { parent: Some(v), done: true, .. } => selection.push(("EDGE".into(), self.ui_view_name(*v))),
-            // A hole table's origin while its panel is open (live dr454-hole-table s9, -types s6).
-            Tool::Table { kind: TableTool::Hole, origin: Some(PickedPoint { view, .. }), .. } if self.hole_dlg.is_some() && *view != noshape_model::drawing::SHEET_VIEW => {
+            // A hole table's origin while its panel is open, not once ✓ closes it for placing (live dr454-hole-table s9,
+            // s14, -types s6, s9).
+            Tool::Table { kind: TableTool::Hole, origin: Some(PickedPoint { view, .. }), .. } if self.hole_dlg.as_ref().is_some_and(|d| !d.placing) && *view != noshape_model::drawing::SHEET_VIEW => {
                 selection.push(("EDGE".into(), self.ui_view_name(*view)));
             }
             // The hole a Hole/thread callout is being placed for (live drw-hole-callout-palette).

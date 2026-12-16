@@ -680,10 +680,11 @@ fn click_sheet(cx: &mut TestAppContext, window: AnyWindowHandle, editor: &Entity
     draw(cx, window);
 }
 
-/// Live drw431-dim-frame-edge, -edge-frame: with the Dimension tool the sheet frame's line is a first pick (nothing read
-/// selected) placed as its own length; once something is picked, a click on it neither adds nor places.
+/// Live drw431-dim-frame-edge-reads, -reads2 (12-15), -edge-frame: with the Dimension tool the sheet frame's line is a
+/// first pick that reads nothing and makes no dimension, whatever is clicked after it (12-06's 7.740 in doesn't
+/// repeat); once something is picked, a click on it neither adds nor places.
 #[gpui::test]
-fn the_dimension_tool_dimensions_the_frame_line_alone(cx: &mut TestAppContext) {
+fn the_dimension_tool_makes_nothing_from_the_frame_line(cx: &mut TestAppContext) {
     use noshape_model::drawing::SheetLayer;
     use noshape_scene::drawing_tools::{DimTool, Pick, Tool};
     SUGGESTED.set(true);
@@ -709,13 +710,9 @@ fn the_dimension_tool_dimensions_the_frame_line_alone(cx: &mut TestAppContext) {
     assert!(cx.update(|cx| matches!(&editor.read(cx).tool, Tool::Dimension { picks, .. } if matches!(picks[0], Pick::Line { .. }))));
     click_sheet(cx, window, &editor, [mid[0], mid[1] + 5.0]);
     assert_eq!(state(cx), (1, 0, json!([])), "a second click on it neither adds nor places");
+    assert!(cx.update(|cx| editor.read(cx).pending_annotation().is_none()), "no dimension follows the pointer");
     click_sheet(cx, window, &editor, [mid[0] + 25.0, mid[1]]);
-    assert_eq!(state(cx).1, 1, "placed");
-    let dims = cx.update(|cx| editor.read(cx).ui_drawing_state(cx)["annotations"].clone());
-    let len = (b[1] - a[1]).abs();
-    let of_len = |v: f64| (v - len / 25.4).abs() < 1e-3 || (v - len).abs() < 1e-3;
-    let found = dims.as_array().into_iter().flatten().filter(|d| d["kind"] == "dimension").filter_map(|d| d["text"].as_str()?.parse::<f64>().ok()).any(of_len);
-    assert!(found, "the frame line's {len} mm: {dims}");
+    assert_eq!(state(cx), (1, 0, json!([])), "nothing placed: {}", cx.update(|cx| editor.read(cx).ui_drawing_state(cx)["annotations"].clone()));
 }
 
 /// Live2 drw-feel-q (a): a press on the empty sheet shows its box only past 7 px from the press: none at 7 px along
