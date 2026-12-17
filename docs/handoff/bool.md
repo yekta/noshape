@@ -5,6 +5,7 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-17 17:18 UTC.
 
 ## RESUME HERE (12-17 22:10 UTC): stack 158529542e + 1b9b82705f + 524432cb4c (SHELLS_KNOWN 1b21/e114, lead (a)) QUEUED (unit bool-land-fam, /root/bool-scratch/land-fam.out); gate fam FAIL only on those 2 shells
+- 22:12: speed diff committed on top as fb0d94a883 (bool-batch), gate-v4 "speed" running (unit bool-gate-speed, /root/bool-scratch/gate-speed.out); land it after the stack lands and the gate passes.
 - bool-batch HEAD 1b9b82705f on 158529542e (origin/main f1970b6a93). 158529542e: plane_normal, thin ring as a disc,
   slab fuse >= 64 slabs ours else fuse_tree, by_slabs_retried plain first + overshoot retry only when the plain fuse was
   done, a free-form face had a simple slab and a later step failed; work bound SLAB_WORK 4.5 M steps (WorkBudget
