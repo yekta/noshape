@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-17 01:50 UTC; NOW: knifehandle Fillet 1; rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
+RESUME HERE (12-17 02:40 UTC; NOW: knifehandle Fillet 1; rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
 ymini2, or ymini when ymini2 is busy; timeout >= 5000 s) or vibex9 (default); land queue vibe2. ymini and ymini2 are
 different Macs: compare times only within one host.
 Kernel/brep/C++: bool's gate + g++-13 vibex9. RULING f1bedcbd58: model-core-only changes need NO bool gate: full Mac
@@ -58,16 +58,21 @@ NOW (P1; lead 12-17 01:3x: build on vibe2 or the Mac, NOT vibex9): KNIFEHANDLE-F
  walks the projection from this station's ball), then 7 sections at that ball, its other contact held, the jumping one
  walked A -> B on its face (`bridged` added to the `own` slice). y- side WORKS: centre (3.63,-6.36,6.89), A (3.89,
  -6.41,11.38), B (3.90,-9.73,9.85), F (-0.47,-8.22,6.77) = live. y+ side (jump k68 -> k69, k69 already in the fold
- zone) finds no far foot (both projections hop to the near side, d ~ 0, skipped).
- Result still: loft valid (74 sections), direct build declines "a tool with no blend face or none on the part"
- (before the bridge: "a tool's side off a face of its edge"), Boolean fallback "boolean valid false". Edge-coverage
- probe (600 samples classified vs the tool) is noise: the edge lies on the tool's boundary (alternating stripes).
- NEXT: (a) y+ bridge: search from the B side too (roll back from this station with its own forks) or bridge
- symmetric; (b) find why the Boolean is invalid: load tool.brep + the Handle before Fillet 1 and check the tool
- (BOPAlgo_ArgumentAnalyzer / self-intersection) near the fold zones k5-k12, k69-k72 and the loop start k74->k0;
- (c) then split the round into live's 4 faces (runs: top, patch, main, patch). Then full Mac parity, model-core lib,
- model all, land; remove the probe (`git apply -R /root/tmp/core/knf-probe2.patch` minus edited lines, + TMPJ edge/sec/
- bridge prints).
+ zone): FIXED 02:3x by `find(back)`: when the forward search finds no far foot, search back from this station (its
+ forks `kept_sup`) -> centre (3.61,6.32,6.89), mirror of y-. Both bridges in, loft 81 sections valid, 3 faces, NOT
+ self-intersecting (ArgumentAnalyzer), volume 168.8 mm3. Fillet 1 status now OK but WRONG: OCCT's Cut (probe "TMPJ bool"
+ after bool_named_with, part BREP vibe2 ~/tmp/core/knf/part.brep, tool ~/tmp/core/knf/tool.brep) takes the Handle
+ 205688 -> 1358 mm3 (2 faces); parity 31/32 "Handle 2/2/2, volume 1358 vs live 205166". Direct build still declines
+ "a tool with no blend face or none on the part". TMPD=1 probe (deep 0.05r sections for all tools; breaks Fillet 2,
+ test only): Handle 205688 -> 206029 (worse). Sections' edge points (TMPJ sec vs TMPJ st) run monotonically along the
+ edge through both fold zones (up to 3 mm from the nearest kept station there, i.e. covering the folded stretch).
+ NEXT: (b) why the Cut fails: load part.brep + tool.brep in a small kernel test (k::boolean Cut alone, fuzzy 1e-6..1e-4;
+ check the tool's faces with BRepCheck per face, a lofted face folding over itself is not caught by ArgumentAnalyzer;
+ try the cut with the tool split into its top/patch/main runs); why blend_direct finds "no blend face or none on the
+ part" (its lies-on test 1e-4*size: print per tool face which part faces it lies on, blend_direct.cpp ~1150);
+ (c) then the round as live's 4 faces (runs: top, patch, main, patch). Then full Mac parity, model-core lib, model all,
+ land; remove the probes (`git apply -R /root/tmp/core/knf-probe2.patch` minus edited lines; TMPJ edge/sec/bridge/bool
+ prints; TMPD in `let deep`).
 Cleanup when F29 work ends: core-hd2 (lead: remove after this handoff lands), core-f15 (uncommitted CORNER3 debug, never land) (untracked .pb.sh .pbp.sh .dmp.sh), ymini ~/noshape-host/tmp/core-cf,
  ymini2 ~/noshape-host/{tmp,agents}/core-{cf,pbase}, vibex9 ~/agents/core-cf; core-cf untracked .*.sh.
 PARKED: core-se ba397f6128 WIP split-edge sense (ruling aebefa2d6a; TICKETS SURFACE-SENSE-PARASOLID P3).
