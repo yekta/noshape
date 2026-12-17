@@ -11656,9 +11656,17 @@ fn glyph_entities(sk: &Sketch, k: &ConstraintKind) -> Vec<EntityId> {
         Parallel { a, .. } | Perpendicular { a, .. } => vec![a],
         // Live 1716: one glyph, on the curve.
         Flow { a, .. } => vec![a],
-        Concentric { a, b } | Equal { a, b } | Collinear { a, b } | Curvature { a, b } => vec![a, b],
+        // A circle's or arc's centre made concentric (its tool's snap to an edge's centre) shows on the curve, in its
+        // row left of it (live2 hm1216-gconc: none by the centre point).
+        Concentric { a, b } => vec![centre_owner(sk, a).unwrap_or(a), centre_owner(sk, b).unwrap_or(b)],
+        Equal { a, b } | Collinear { a, b } | Curvature { a, b } => vec![a, b],
         _ => Vec::new(),
     }
+}
+
+/// The circle or arc whose centre `p` is.
+fn centre_owner(sk: &Sketch, p: EntityId) -> Option<EntityId> {
+    sk.entities().filter(|e| matches!(e.geometry, noshape_sketch::Geometry::Circle { center, .. } | noshape_sketch::Geometry::Arc { center, .. } if center == p)).map(|e| e.id).min()
 }
 
 /// Live 1716: a Flow's glyph sits two-thirds along its curve from the joint

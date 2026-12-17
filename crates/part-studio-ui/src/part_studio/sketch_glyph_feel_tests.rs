@@ -858,9 +858,9 @@ fn a_hovered_arcs_row_sits_above_it_clear_of_a_press_on_it(cx: &mut TestAppConte
     assert_eq!(cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().hover_constraint), None, "5 px off the arc's middle is not the tile's");
 }
 
-/// User 12-17 (Sketch 4, a Ø4.5 circle centred on a model hole's edge, Show constraints off): the centre's Concentric
-/// glyph stays put while the pointer moves about the centre and on towards it, so it can be clicked (it ran round the
-/// centre with the pointer, turned from it anew on each frame; Onshape keeps it put).
+/// A point's glyph row (Show constraints off) stays put while the pointer moves about the point and on towards it, so
+/// it can be clicked (user 12-17 Sketch 4: a circle centre's glyph ran round it with the pointer, turned from it anew on
+/// each frame; Onshape keeps it put).
 #[gpui::test]
 fn a_points_glyph_stays_put_while_the_pointer_moves(cx: &mut TestAppContext) {
     let Some(_gpu) = gpu_pointer() else { return };
@@ -868,20 +868,12 @@ fn a_points_glyph_stays_put_while_the_pointer_moves(cx: &mut TestAppContext) {
     let (window, view) = sketch_with(cx, "glyph-point-stays", Tool::Circle);
     click(cx, window, &view, (450., 300.));
     click(cx, window, &view, (490., 300.));
-    let (o, dx, dy) = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().screen_map.unwrap());
-    let plane = |q: DVec2| o + glam::DMat2::from_cols(dx, dy) * q;
-    let (centre, concentric) = cx
+    let (centre, fix) = cx
         .update(|cx| view.update(cx, |v, cx| v.with_sketch(cx, |_, data| {
             let sk = &mut data.sketch;
             let circle = sk.entities().find(|e| e.kind() == noshape_sketch::EntityKind::Circle).unwrap().id;
             let centre = sk.entity(circle).unwrap().center().unwrap();
-            let c = sk.point(centre).unwrap();
-            let edge_centre = sk.add_point(c);
-            let edge = sk.add_circle_at(edge_centre, (plane(DVec2::new(540., 300.)) - plane(DVec2::new(450., 300.))).length()).unwrap();
-            for e in [edge, edge_centre] {
-                sk.set_external(e, true).unwrap();
-            }
-            (centre, sk.add_constraint(noshape_sketch::ConstraintKind::Concentric { a: centre, b: edge }).unwrap())
+            (centre, sk.add_constraint(noshape_sketch::ConstraintKind::Fix { entity: centre }).unwrap())
         })))
         .expect("in a sketch");
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
@@ -897,10 +889,10 @@ fn a_points_glyph_stays_put_while_the_pointer_moves(cx: &mut TestAppContext) {
     });
     let pointer = Pointer::new(cx, window, &view);
     pointer.move_to(cx, &view, at + DVec2::new(200.0, 160.0));
-    let tile = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui.glyph_boxes.iter().find(|b| b.0 == concentric && b.1 == centre).map(|b| (b.2, b.3)));
+    let tile = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui.glyph_boxes.iter().find(|b| b.0 == fix && b.1 == centre).map(|b| (b.2, b.3)));
     pointer.move_to(cx, &view, at + DVec2::new(6.0, 0.0));
     assert_eq!(cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().hover), Some(centre), "the centre lights");
-    let first = tile(cx).expect("the centre's Concentric glyph");
+    let first = tile(cx).expect("the centre's Fix glyph");
     for d in [(0.0, 6.0), (-6.0, 0.0), (0.0, -6.0), (4.0, 4.0), (-4.0, 4.0), (0.0, 0.0)] {
         pointer.move_to(cx, &view, at + DVec2::new(d.0, d.1));
         assert_eq!(tile(cx), Some(first), "the pointer {d:?} px from the centre: the glyph stays put");
@@ -911,5 +903,77 @@ fn a_points_glyph_stays_put_while_the_pointer_moves(cx: &mut TestAppContext) {
     assert_eq!(tile(cx), Some(first), "half way to it");
     pointer.move_to(cx, &view, on);
     assert_eq!(tile(cx), Some(first), "under the pointer");
-    assert_eq!(cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().hover_constraint), Some(concentric), "lit under the pointer");
+    assert_eq!(cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().hover_constraint), Some(fix), "lit under the pointer");
+}
+
+/// A circle made concentric to a model edge (its centre snapped there) shows the Concentric glyph in its own row, Equal
+/// after it, none at its centre nor by the Equal partner, and the row never moves with the pointer (live2 hm1216-gconc,
+/// -gconc-glyph; user 12-17 Sketch 4). Show constraints on: left of the circle at its centre's height, centred 42 and
+/// 20 px out from the rim. Off: none at rest nor over the centre.
+#[gpui::test]
+fn a_circles_concentric_glyph_sits_in_its_row_left_of_it(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view) = sketch_with(cx, "glyph-circle-row", Tool::Circle);
+    click(cx, window, &view, (450., 300.));
+    click(cx, window, &view, (490., 300.));
+    let (o, dx, dy) = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().screen_map.unwrap());
+    let plane = |q: DVec2| o + glam::DMat2::from_cols(dx, dy) * q;
+    let (circle, centre, partner, concentric, equal) = cx
+        .update(|cx| view.update(cx, |v, cx| v.with_sketch(cx, |_, data| {
+            let sk = &mut data.sketch;
+            let circle = sk.entities().find(|e| e.kind() == noshape_sketch::EntityKind::Circle).unwrap().id;
+            let centre = sk.entity(circle).unwrap().center().unwrap();
+            let c = sk.point(centre).unwrap();
+            let px = |n: f64| (plane(DVec2::new(450. + n, 300.)) - plane(DVec2::new(450., 300.))).length();
+            let edge_centre = sk.add_point(c);
+            let edge = sk.add_circle_at(edge_centre, px(90.)).unwrap();
+            for e in [edge, edge_centre] {
+                sk.set_external(e, true).unwrap();
+            }
+            let concentric = sk.add_constraint(noshape_sketch::ConstraintKind::Concentric { a: centre, b: edge }).unwrap();
+            let partner_centre = sk.add_point(plane(DVec2::new(700., 300.)));
+            let partner = sk.add_circle_at(partner_centre, px(40.)).unwrap();
+            let equal = sk.add_constraint(noshape_sketch::ConstraintKind::Equal { a: circle, b: partner }).unwrap();
+            (circle, centre, partner, concentric, equal)
+        })))
+        .expect("in a sketch");
+    let show = |cx: &mut TestAppContext, on: bool| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+            v.activate_tool(Tool::Select, w, cx);
+            v.sketch.as_mut().unwrap().set_show_constraints(on);
+            cx.notify();
+        })).unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    };
+    show(cx, true);
+    let at = cx.update(|cx| {
+        let v = view.read(cx);
+        let ed = v.sketch.as_ref().unwrap();
+        v.viewport.read(cx).project(ed.frame.to_world(v.sketch_data(cx).unwrap().sketch.point(centre).unwrap())).unwrap()
+    });
+    let rim = cx.update(|cx| {
+        let v = view.read(cx);
+        let ed = v.sketch.as_ref().unwrap();
+        let Some(noshape_sketch::Curve2::Circle { center, radius }) = v.sketch_data(cx).unwrap().sketch.curve(circle) else { panic!("the circle") };
+        v.viewport.read(cx).project(ed.frame.to_world(center - DVec2::X * radius)).unwrap()
+    });
+    let boxes = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui.glyph_boxes.iter().map(|b| (b.0, b.1, b.2, b.3)).collect::<Vec<_>>());
+    let tile = |bs: &[(noshape_sketch::ConstraintId, noshape_sketch::EntityId, f32, f32)], c| bs.iter().find(|b| b.0 == c && b.1 == circle).map(|b| DVec2::new(f64::from(b.2) + 10.0, f64::from(b.3) + 10.0));
+    let near = |p: DVec2, q: DVec2, what: &str| assert!((p - q).abs().max_element() <= 1.5, "{what}: centred {p:?}, live {q:?}");
+    let pointer = Pointer::new(cx, window, &view);
+    pointer.move_to(cx, &view, at + DVec2::new(200.0, 160.0));
+    let rest = boxes(cx);
+    near(tile(&rest, concentric).expect("Concentric in the circle's row"), rim + DVec2::new(-42.0, 0.0), "Concentric, outer");
+    near(tile(&rest, equal).expect("Equal in the circle's row"), rim + DVec2::new(-20.0, 0.0), "Equal, inner");
+    assert!(!rest.iter().any(|b| b.1 == centre || b.1 == partner), "none at the centre nor by the Equal partner: {rest:?}");
+    for x in [-60.0, -45.0, -40.0, -30.0, -15.0, 0.0, 15.0, 30.0, 40.0, 60.0] {
+        pointer.move_to(cx, &view, at + DVec2::new(x, 0.0));
+        assert_eq!(boxes(cx), rest, "the pointer {x} px across the centre: the row stays put");
+    }
+    show(cx, false);
+    pointer.move_to(cx, &view, at + DVec2::new(200.0, 160.0));
+    wait_until(cx, window, |cx| view.read(cx).ui.glyph_boxes.is_empty());
+    pointer.move_to(cx, &view, at);
+    assert!(boxes(cx).is_empty(), "none over the centre");
 }
