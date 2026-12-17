@@ -5858,3 +5858,26 @@ Next, in order
 Done / routed
 - Part 2 replay (ze) 9/17; hms1215 g/h (zh2) 7/11, s65 + s36 with skasm.
 - Worktrees psui-av, psui-q, psui-r12: check landed before removing. psui-bc, psui-bd: remove once f1bfddf9 lands.
+
+## STATE 2026-12-17 07:18 UTC
+
+Landed since 03:47: psui-cm (cm1216 menus, 219a557a11), psui-be (midpoint click + dc574-dblmid double-click, 9682eb21e1),
+psui-ve (empty click clears a vertex/midpoint too, cm1216-vertex s30, 914a2a5acd). Queued: psui-om 5c40e79f (in a sketch
+with Select, another sketch's line clicked at its middle takes its midpoint: hms1215-offset-c s64). Removed worktrees
+psui-cm/-be/-ve/-zm (+ host copies). Remove psui-om once it lands.
+
+In flight: psui-pl (worktree, uncommitted) = hms1215-line-h-iso s109. Cause found: with the Line tool the pointer
+stopped over the Right plane (unlit: drawing tools light no plane); after Esc Esc the pointer moves onto the plane
+with the SAME GPU pick id (3), the viewport says Hover only on an id change, so the plane never lights and the click
+takes nothing. Fix to make: when the sketch tool changes (activate_tool, sketch.rs:3029, or Esc to Select) call
+`vp.update(cx, |v, _| v.say_hover_again())` (as sketch.rs:1993). Test in feel_tests.rs
+`after_the_line_tool_stops_under_a_line_end_a_click_takes_the_right_plane` has a debug `lit` format and 5 cases;
+case 2 (repeat click, no tool) is wrong (the plane is still selected, the click toggles it): drop it, keep (tool,0),
+(tool,1), (tool,3); drop the debug fields. Mac: pl3 shows case (tool,3) hover None, gpu Some((Some(3), Some(3))).
+
+Replays: zm (vibe2, zrep5.sh = 3 wide via ~/bin/slot): dim-a/line-a/none-a match; offset-c s64 fixed (psui-om);
+trim-c has no take (ask live2 only if needed). zcm: 4/13 then 8 fixed in psui-cm/psui-be. skasm queued sk-point as
+b1e232d0 (Esc + move in place relights). Next after psui-pl: re-replay zcm + zm (+ line-h-iso) on vibe2 once
+psui-om and b1e232d0 land: `zrep5.sh vibe2 <wt> 395 <out> <seeds…>`.
+
+Later: Boolean-in look diff, material retakes, r3a/r3b, flange s126.

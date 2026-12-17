@@ -32,25 +32,25 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-17 07:18 UTC
+## STATE 2026-12-17 10:48 UTC
 
-Landed since 03:47: psui-cm (cm1216 menus, 219a557a11), psui-be (midpoint click + dc574-dblmid double-click, 9682eb21e1),
-psui-ve (empty click clears a vertex/midpoint too, cm1216-vertex s30, 914a2a5acd). Queued: psui-om 5c40e79f (in a sketch
-with Select, another sketch's line clicked at its middle takes its midpoint: hms1215-offset-c s64). Removed worktrees
-psui-cm/-be/-ve/-zm (+ host copies). Remove psui-om once it lands.
+Landed since 07:18: psui-om (c4a3a90a55), psui-pl (0becfead51: hover re-asked when the sketch tool switches between a
+drawing tool and another, set_tool + sketch_cancel_leaving; line-h-iso s109), psui-dm (a5f0394f: out of a sketch a
+shown sketch's curves pick through parts, `pick_over` in builder.rs unless the sketch is only shown for now (new
+SceneOptions::shown_for_now); a curve's midpoint behind a part isn't taken (behaviors.rs sketch_midpoint_hidden, CPU
+ray via face_depths, cached in ui.midpoint_hidden); ui_script: another sketch's line midpoint in a sketch = EDGE owner
+null). Queued: psui-d2 fffbe4b9 (dblmid-sel s28: the 2nd press at a selected line's middle sets dblclick_related to
+its sketch, row related + line blue through; Offset drops Implicit/Vertex from model_selection, offset-c s66).
+Worktrees: psui-d2 (remove once it lands), psui-rr (replay tree, checked out at fffbe4b9c4; reuse it).
 
-In flight: psui-pl (worktree, uncommitted) = hms1215-line-h-iso s109. Cause found: with the Line tool the pointer
-stopped over the Right plane (unlit: drawing tools light no plane); after Esc Esc the pointer moves onto the plane
-with the SAME GPU pick id (3), the viewport says Hover only on an id change, so the plane never lights and the click
-takes nothing. Fix to make: when the sketch tool changes (activate_tool, sketch.rs:3029, or Esc to Select) call
-`vp.update(cx, |v, _| v.say_hover_again())` (as sketch.rs:1993). Test in feel_tests.rs
-`after_the_line_tool_stops_under_a_line_end_a_click_takes_the_right_plane` has a debug `lit` format and 5 cases;
-case 2 (repeat click, no tool) is wrong (the plane is still selected, the click toggles it): drop it, keep (tool,0),
-(tool,1), (tool,3); drop the debug fields. Mac: pl3 shows case (tool,3) hover None, gpu Some((Some(3), Some(3))).
+Replay rr1 (18 scenarios, vibe2): 15/18 matched (all cm1216, line-h-iso, none-a/line-a/dim-a). rr3 (dblmid-sel,
+dblmid-unsel, offset-c at fffbe4b9c4) was running at handoff: results in /root/psui-scratch/rr3.out (vibe2
+~/tmp/psui/rr3-*). rr2 had dblmid-unsel match.
 
-Replays: zm (vibe2, zrep5.sh = 3 wide via ~/bin/slot): dim-a/line-a/none-a match; offset-c s64 fixed (psui-om);
-trim-c has no take (ask live2 only if needed). zcm: 4/13 then 8 fixed in psui-cm/psui-be. skasm queued sk-point as
-b1e232d0 (Esc + move in place relights). Next after psui-pl: re-replay zcm + zm (+ line-h-iso) on vibe2 once
-psui-om and b1e232d0 land: `zrep5.sh vibe2 <wt> 395 <out> <seeds…>`.
+Open: live draws a hovered/selected shown-sketch line through the face (s15 orange, s19 selected); ours doesn't (the
+lines `on_top` instance mode draws only SELECTED, so making the lit copy on_top hid hovered lines: 4 hover-matrix
+failures). Needs a renderer flag (lit = hover too) if wanted. Main CI Windows red in
+audit::preselected_faces_fill_drafts_neutral_plane_and_shells_faces_to_remove: skasm has it; 0becfead51 touched sketch
+tool switching (say_hover_again in set_tool / Esc), told the lead (skasm was over 200k).
 
 Later: Boolean-in look diff, material retakes, r3a/r3b, flange s126.
