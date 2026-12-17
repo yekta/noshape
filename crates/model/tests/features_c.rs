@@ -1785,6 +1785,108 @@ fn a_smooth_edge_among_fillet_picks_is_dropped() {
     }
 }
 
+/// A groove's floor edges picked with its rim round's tangent edges: rounded as the floor edges alone, the smooth picks
+/// dropped (live smooth-mix-1217b A and B: 14 faces, 44922.743339 mm³); the tangent edges alone fail (C).
+#[test]
+fn a_grooves_floor_round_drops_its_rim_rounds_tangent_picks() {
+    let run = |picks: &[(f64, f64)]| {
+        let mut s = Studio::new();
+        let mut sk = noshape_sketch::Sketch::new();
+        polyline(&mut sk, &[(0.0, 0.0), (60.0, 0.0), (60.0, 40.0), (0.0, 40.0)], true);
+        let sid = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+        let region = s.region(sid);
+        s.add("extrude", move |p| {
+            p.set("entities", q(region));
+            p.set("depth", expr("20 mm"));
+        });
+        let mut sk = noshape_sketch::Sketch::new();
+        polyline(&mut sk, &[(-5.0, 15.0), (65.0, 15.0), (65.0, 25.0), (-5.0, 25.0)], true);
+        let pl = top_plane_at(&mut s, 20.0);
+        let gs = s.sketch(Reference::FeaturePlane(pl), sk);
+        let groove = s.region(gs);
+        s.add("extrude", move |p| {
+            p.set("entities", q(groove));
+            p.set("operationType", en("REMOVE"));
+            p.set("defaultScope", ParamValue::Bool(true));
+            p.set("depth", expr("5 mm"));
+            p.set("oppositeDirection", ParamValue::Bool(true));
+        });
+        let r = s.ok();
+        let rims: Vec<Reference> = [15.0, 25.0].iter().map(|&y| edge_near(&r, 0, DVec3::new(mm(30.0), mm(y), mm(20.0)))).collect();
+        s.add("fillet", move |p| {
+            p.set("entities", ParamValue::Query(rims));
+            p.set("radius", expr("2 mm"));
+        });
+        let r = s.ok();
+        let picks: Vec<Reference> = picks.iter().map(|&(y, z)| edge_near(&r, 0, DVec3::new(mm(30.0), mm(y), mm(z)))).collect();
+        s.add("fillet", move |p| {
+            p.set("entities", ParamValue::Query(picks));
+            p.set("radius", expr("1 mm"));
+        });
+        let r = s.regen();
+        let st = r.display.features.last().unwrap().clone();
+        (st.status, st.message, volume(&r, 0) * 1e9, r.context.bodies[0].shape.faces().len())
+    };
+    let (floor, tangent) = ([(15.0, 15.0), (25.0, 15.0)], [(15.0, 18.0), (25.0, 18.0)]);
+    let both = run(&[floor[0], floor[1], tangent[0], tangent[1]]);
+    let alone = run(&floor);
+    for (take, got) in [("A", &both), ("B", &alone)] {
+        assert_eq!((got.0, got.1.as_deref(), got.3), (FeatureStatus::Ok, None, 14), "{take}: {got:?}");
+        assert!(near(got.2, 44922.743339, 0.01), "{take}: {} mm³", got.2);
+    }
+    let smooth = run(&tangent);
+    assert_eq!((smooth.0, smooth.1.as_deref()), (FeatureStatus::Error, Some("Could not fillet smooth edges.")));
+}
+
+/// An edge whose faces are tangent at its middle only isn't a smooth edge: a loft through three profiles whose corner
+/// at x 10 mm is straight in the middle one and bent 17° in the end ones.
+#[test]
+fn an_edge_tangent_only_at_its_middle_is_not_smooth() {
+    let mut s = Studio::new();
+    let mut profiles = Vec::new();
+    for (z, h) in [(0.0, 3.0), (10.0, 0.0), (20.0, 3.0)] {
+        let plane = if z > 0.0 {
+            Reference::FeaturePlane(s.add("cPlane", move |p| {
+                p.set("entities", q(Reference::Plane(DatumPlane::Top)));
+                p.set("offset", expr(&format!("{z} mm")));
+            }))
+        } else {
+            Reference::Plane(DatumPlane::Top)
+        };
+        let mut sk = noshape_sketch::Sketch::new();
+        polyline(&mut sk, &[(0.0, 0.0), (10.0, 0.0), (20.0, h), (20.0, 10.0), (0.0, 10.0)], true);
+        let sid = s.sketch(plane, sk);
+        profiles.push(s.region(sid));
+    }
+    s.add("loft", move |p| {
+        p.set("sheetProfilesArray", ParamValue::Array(profiles.iter().map(|r| {
+            let mut v = ParamValues::default();
+            v.set("sheetProfileEntities", q(r.clone()));
+            v
+        }).collect()));
+    });
+    let r = s.ok();
+    let corner = edge_near(&r, 0, DVec3::new(mm(10.0), 0.0, mm(10.0)));
+    // (Its faces' normals at its middle and near its end.)
+    let shape = &r.context.bodies[0].shape;
+    let ei = r.context.bodies[0].edges.iter().position(|e| Reference::Edge((**e).clone()) == corner).unwrap();
+    let (faces, ef) = (shape.faces(), shape.edge_faces().unwrap());
+    let dot = |z: f64| {
+        let n: Vec<DVec3> = ef[ei].iter().map(|&f| {
+            let pr = faces[f as usize].project_point(DVec3::new(mm(10.0), 0.0, mm(z))).unwrap();
+            faces[f as usize].normal_at_uv(pr.u, pr.v).unwrap().normalize()
+        }).collect();
+        n[0].dot(n[1])
+    };
+    assert!(dot(10.0) > 1.0 - 1e-9 && dot(2.0) < 0.999, "normals' dot {} at its middle, {} near its end", dot(10.0), dot(2.0));
+    s.add("fillet", move |p| {
+        p.set("entities", ParamValue::Query(vec![corner]));
+        p.set("radius", expr("1 mm"));
+    });
+    let st = s.regen().display.features.last().unwrap().clone();
+    assert_ne!(st.message.as_deref(), Some("Could not fillet smooth edges."), "{:?}", st.status);
+}
+
 /// Replace face rolls the fillets round the replaced face again against the template (live: c2-replace-face-exercise's
 /// pocket floor, its fillets to the walls rolled at the new floor): as the pocket cut to the template.
 #[test]

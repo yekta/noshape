@@ -29,6 +29,21 @@ pub(super) fn edge_normals(shape: &Shape, faces: &[Shape], edge_faces: &[Vec<u32
     Some((a.normalize(), b.normalize()))
 }
 
+/// Whether edge `ei`'s two faces meet tangentially all along it, not only at its middle: their normals at its middle
+/// and at 8 more points along it.
+pub(super) fn smooth_all_along(shape: &Shape, faces: &[Shape], edge_faces: &[Vec<u32>], ei: usize) -> bool {
+    if !edge_normals(shape, faces, edge_faces, ei).is_some_and(|(a, b)| a.dot(b) > 1.0 - 1e-9) {
+        return false;
+    }
+    let (Ok(e), Some([fa, fb])) = (shape.sub_shape(ShapeType::Edge, ei), edge_faces.get(ei).map(|fs| fs.as_slice())) else { return false };
+    let (Ok(i), Some(fa), Some(fb)) = (e.edge_info(), faces.get(*fa as usize), faces.get(*fb as usize)) else { return false };
+    [1, 2, 3, 4, 6, 7, 8, 9].iter().all(|&k| {
+        let Ok(p) = e.point_at(i.first_param + (i.last_param - i.first_param) * k as f64 / 10.0) else { return false };
+        let (Some((_, a)), Some((_, b))) = (face_normal_near(fa, p), face_normal_near(fb, p)) else { return false };
+        a.normalize().dot(b.normalize()) > 1.0 - 1e-6
+    })
+}
+
 // ------------------------------------------------------------------ draft
 
 /// Onshape's DRAFT_FAILED (draft.fs).
