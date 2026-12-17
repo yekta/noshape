@@ -17,6 +17,10 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
      SECOND walk (after park + wait for boxes empty; tried straight down onto the top rim, then down-left onto the upper-right rim)
      never hovers (ed.hover None every step, glyph_boxes []). Find out why the circle won't hover again after its first hover/park
      (a stale hover hold? sketch_hover_held_at? the GPU pick not redrawn?). Could be a real bug: check it in the app.
+  LEAD 03:0x: FIRST check whether a stale hover/park state blocks a fresh hover (the OFF test's second walk); if so it is a P0 fix
+     on its own, ahead of the placement rule. Then finish 2 and 3, land the WIP, then mid-origin-zout, then live2's dimension rows.
+  live2 fit (c268/fit.py): the nearer glyph is 35-42 px (mean 40) up-perpendicular, -20..+9 (mean -6) along the move: change
+     circle_row_spot's 3 px back to 6 and the test's -3/-30.4 numbers to match. A lone jump: glyph 1 centre (+34,-27) (one show).
   2. sketch inference.rs: lone sketch Point square half 9 px (LONE_POINT_SQUARE; ends keep 7.5): rp63 vtx-point s86 / line-point s114 /
      align-point s91. The old test lines_are_15_px_bands... now uses a line's end (its live data was "L end point").
   3. sketch inference.rs: two curves crossing within a point's square: candidate [OnCurve a, OnCurve b] priority 1 (rp63 isect-end s37).
