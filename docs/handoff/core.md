@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-17 07:16 UTC; NOW trunk-hanger "1.5": land stage 1, then stage 2; rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
+RESUME HERE (12-17 07:26 UTC; NOW trunk-hanger "1.5" stage 2 (stage 1 queued d9c17446); rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
 ymini2, or ymini when ymini2 is busy; timeout >= 5000 s) or vibex9 (default); land queue vibe2. ymini and ymini2 are
 different Macs: compare times only within one host.
 Kernel/brep/C++: bool's gate + g++-13 vibex9. RULING f1bedcbd58: model-core-only changes need NO bool gate: full Mac
@@ -61,10 +61,10 @@ NEXT (lead 12-17 04:4x, in order):
     Trunk-hanger: all 4 corners build (T balls 2.745 mm along, corner b ball 1.235 mm; tools ~3.0 mm3). Land if parity
     shows 0 other differences + clippy + model-core lib + model all (ruling f1bedcbd58); sphere corner is NOT right for
     conic sections (1.5 is CONIC rho 0.5): change to live's patch when f15.json is in.
-    STAGE 1 STATUS: lead OK to land on 0 other differences. vibe2 checks -> /root/tmp/core/thchk.out (bg). Branch parity
-    DONE (ymini2): 163/189, 2565/2681 (= main's count). Base (core-pbase d179e6d7da, ymini) -> /root/tmp/core/
-    th-pf-base.out: diff the "features match" lines of both; if only timing differs and thchk is clean: from core-knf
-    `git diff --name-only origin/main | xargs touch -c` + NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh.
+    STAGE 1 STATUS: QUEUED d9c17446 at 07:24 from core-knf (0 parity differences vs main, 163/189 2565/2681; clippy clean;
+    model-core lib 158/158, model all 830/830). If it fails in the queue, fix forward from core-knf first.
+    Stage 2: edge 89 ends at a junction with straight edge 36 at (-27.5,-3.75,9.58) (junction(): rolling_ball on the
+    straight edge's supports); its stations run to 1.073 of edge 89.
     STAGE 2 (worktree core-th2 = stage 1 + WIP with TMPT probes; also /root/tmp/core/th-wip-0700.{patch,rs}):
     `fades(end)`: a convex free end whose faces turn tangent vanishes like a concave one (no run-on, size check off);
     then every edge builds but three LOFTS fail (/root/tmp/core/th10.out; sections dumped on ymini2
