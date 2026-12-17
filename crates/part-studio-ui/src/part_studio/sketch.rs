@@ -7580,18 +7580,23 @@ impl PartStudioView {
     /// sketch-face-edge-menu-rows: the edge's point stays where it was on screen).
     fn view_sketch_normal_from_menu(&mut self, pivot: Option<DVec3>, cx: &mut Context<Self>) {
         let Some(frame) = self.sketch.as_ref().map(|ed| ed.frame) else { return };
-        // (A text's letters are derived from its box: the box counts, live2 sketch-text-bold-italic-flip-menu x 34.648.)
-        let outline = self.sketch_data(cx).map(|d| {
-            let shown = d.sketch.entities().filter(|e| noshape_sketch::text::glyph_text_id(e.id).is_none());
-            shown.filter_map(|e| d.sketch.entity_bbox(e.id)).fold(noshape_sketch::BBox::EMPTY, |b, e| b.union(&e))
-        });
-        let outline = outline.filter(|b| b.min.x <= b.max.x).map(|b| frame.to_world((b.min + b.max) * 0.5));
+        let outline = self.sketch_outline_centre(cx);
         self.push_camera_history(cx);
         let fwd = noshape_scene::camera_ops::normal_forward(self.viewport.read(cx).camera.forward(), frame.normal);
         self.viewport.update(cx, |vp, cx| match (outline, pivot) {
             (None, Some(p)) => vp.animate_to_direction_keeping(fwd, frame.y, p, cx),
             (centre, _) => vp.animate_to_direction_centred(fwd, frame.y, centre, cx),
         });
+    }
+
+    /// The middle of the open sketch's outline in the model, `None` while it has no geometry.
+    pub(super) fn sketch_outline_centre(&self, cx: &App) -> Option<DVec3> {
+        let frame = self.sketch.as_ref()?.frame;
+        // (A text's letters are derived from its box: the box counts, live2 sketch-text-bold-italic-flip-menu x 34.648.)
+        let d = self.sketch_data(cx)?;
+        let shown = d.sketch.entities().filter(|e| noshape_sketch::text::glyph_text_id(e.id).is_none());
+        let b = shown.filter_map(|e| d.sketch.entity_bbox(e.id)).fold(noshape_sketch::BBox::EMPTY, |b, e| b.union(&e));
+        (b.min.x <= b.max.x).then(|| frame.to_world((b.min + b.max) * 0.5))
     }
 
     fn open_sketch_context_menu(&mut self, position: Point<Pixels>, dim: Option<noshape_sketch::ConstraintId>, window: &mut Window, cx: &mut Context<Self>) {

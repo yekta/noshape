@@ -4503,7 +4503,10 @@ impl PartStudioView {
                     }),
                     _ => None,
                 };
-                self.sketch.as_ref().map(|s| (s.frame, centre.map(|b| b.center())))
+                // On a plane, centred on the sketch's own outline, parts aside (live pi176-int-* s52: a line from x -9.95
+                // to 30.06 at z 10 -> target (10.053, 0, 10); qa NORMAL-TO-RECENTRE, 129 takes).
+                let centre = centre.map(|b| b.center()).or_else(|| self.sketch_outline_centre(cx));
+                self.sketch.as_ref().map(|s| (s.frame, centre))
             })
             .or_else(|| self.hover.as_ref().and_then(|r| frame_of(self, r)));
         if let Some((f, centre)) = frame {

@@ -9961,6 +9961,40 @@ fn view_normal_from_the_menu_keeps_the_right_clicked_point_or_centres_the_outlin
     assert!((to.target - middle).truncate().length() < 1e-9, "{:?} vs {middle:?}", to.target);
 }
 
+/// qa NORMAL-TO-RECENTRE (live, 129 takes; pi176-int-* s52: target (10.053, 0, 10) for a line from x -9.95 to 30.06 at
+/// z 10): N in a sketch on a plane centres on the sketch's outline; with nothing drawn it keeps the target (569 takes).
+#[gpui::test]
+fn n_in_a_sketch_centres_on_its_outline_and_keeps_the_target_when_empty(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "sketch-key-normal", Tool::Select);
+    let iso = |cx: &mut TestAppContext| {
+        cx.update(|cx| view.read(cx).viewport.clone()).update(cx, |vp, _| {
+            vp.camera.rotation = noshape_render::Camera::look_rotation(glam::DVec3::new(-0.433013, 0.75, -0.5), glam::DVec3::new(-0.25, 0.433013, 0.866025));
+        })
+    };
+    let key_n = |cx: &mut TestAppContext| {
+        cx.update(|cx| view.update(cx, |v, cx| v.view_normal(cx)));
+        cx.update(|cx| view.read(cx).viewport.read(cx).animation().map(|a| a.0)).expect("the turn")
+    };
+    iso(cx);
+    let before = cx.update(|cx| view.read(cx).viewport.read(cx).camera.target);
+    assert!((key_n(cx).target - before).length() < 1e-9, "empty: the target stays");
+    frames_for(cx, window, 1000);
+    cx.update(|cx| view.update(cx, |v, cx| v.set_tool(Tool::Line, cx)));
+    click(cx, window, &view, (500., 400.));
+    click(cx, window, &view, (640., 360.));
+    cx.update(|cx| view.update(cx, |v, cx| v.set_tool(Tool::Select, cx)));
+    iso(cx);
+    draw(cx, window);
+    let middle = cx.update(|cx| {
+        let v = view.read(cx);
+        let b = v.sketch_data(cx).unwrap().sketch.bbox();
+        v.sketch.as_ref().unwrap().frame.to_world((b.min + b.max) * 0.5)
+    });
+    assert!(middle.length() > 1e-3, "the line's middle is off the origin: {middle:?}");
+    let to = key_n(cx);
+    assert!((to.target - middle).length() < 1e-9, "{:?} vs {middle:?}", to.target);
+}
+
 /// Live2 sketch-used-edge-menu-hide-revolve s12: Hide all sketches hides the edited sketch too, and its row reads hidden;
 /// s19: closed, it stays hidden.
 #[gpui::test]
