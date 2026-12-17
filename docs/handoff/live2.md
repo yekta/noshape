@@ -4,22 +4,22 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (17:5x UTC 12-17) lists/gens in /root/live2-scratch/l24 (c285-c289); check agent_status: >200k -> notes via the lead
-- QUEUED: f7152297, 110f6c77, e150ddca, d192848c3d (13:13 A, 12 tdel). REQUESTS 13:13 answered. Glyph OFF re-records: all 8 IDENTICAL, no re-land.
-- psui hm1217-dimreach v2 (c286/gen2.py exact page px; reader c286/dr.py <names>; probes 0-5 out/above 5..10, 6-11 in/below):
-  live Dimension reach = 6 px above/outside, 5 below/inside for circle+line, 1st and 2nd pick. DONE+sent: a t1/t2, b t1/t2,
-  c1 t1/t2, c2 t1. RUNNING: d t1 (L4 l24-dr4), c2 t2 then d t2 (L2 l24-dr2). Send d + t2s to psui (fix in psui-dr: 6 above/5 below).
-  Old 8.5 px = 11-13 slanted-line-from-below hover capture; lead mentions a psui retake of it: ask psui/lead for its spec.
-  TODO: land the 10 dimreach takes (put.py, notes per case) + answer psui's REQUESTS row if one exists.
-- NEXT L2 (unit l24-bt2, c289/q2.sh, after l24-dr2): bool 16:49 1b21da33 Shell timing, c289/timing.mjs -> c289/out.json
-  (regenTime x3 unchanged re-POST, Import re-POST x3 = full regen, 0.5/0.1 mm state/faces/vol, restore 1 mm), log "bool-shell-timing"
-  in run.log; write live/bool/shell-fuzz-1217/index.md "timing" section, send bool numbers directly. Then c288 nout face/front t1/t2.
-- NEXT L4: l24-tcnt4 (c287: 'ABC' + 'i' from below: Delete N = letters or outlines? summary c285/td.py), then l24-nout4 (c288 none).
-  nout = psui REQUESTS 16:15 row: camera from state.camera before/after n (shots panzoom/n1/n2); answer row + land + tell psui.
-  JFB only) vs mid-iv (JFB,IB = line + Origin -> VERTICAL to Origin); ea167-trim: Show constraints on, live MAKES the line (12-04 take stale).
-  NOW (01:3x 12-17, at compaction). LANDED/QUEUED: s36 db303a3347, gsel 5b21f4a56d, gsel-off 91d646ee16, gon-zd d7cdddcb18 (told skasm),
-  psui dc574-dblmid 1c3356fb2e + be81b0fa67 (told psui + lead). s36-ext QUEUED 12-17 (2 takes alike, c269/put-ext.json; told skasm + lead):
-  only the Circle tool preselects a line's extension (tangent snap); no tool and the Line tool see only the segment. NOW 05:18 12-17 DIMENSION MATRIX (lead; user: dimension tool not drawn properly): l24/c271 gen.py, genflip.py (seeds hm1217-dim-*,
+## NOW (19:0x UTC 12-17) lists/gens in /root/live2-scratch/l24 (c286-c295); agent_status first: >200k -> notes via the lead
+- ON MAIN/QUEUED: dimreach 10 takes (2fc55a14; psui fix 72faa58976 = 6 above/5 below), tcnt 4 takes 5ecc6541 (rule: from below, whole text
+  lit = 1, + 1 if the rclick preselects a curve; skasm has it + per-spot table c293/table.txt; reach 0-5 px yes, 8+ no). bool 16:49 timing
+  written (shell-fuzz-1217/index.md "timing", REQUESTS answered, bool told). nout face/front t1=t2 (n recentres on face centre / origin,
+  keeps zoom; 2nd n turns to the back): TODO land + answer psui 16:15 row after nout-none t2 (t1: n with nothing selected = no change,
+  but f also left the camera unchanged: check t2). Lanes: L2 l24-do2, L4 l24-bt4 (lists c292/l2.txt, c292/l4.txt).
+- bool 18:25 "bf37 / 34128" (2 Shells on the 1b21 import): c294/two.mjs (re-POSTs Shell 1 with picks + thickness, restores). Run 1 skipped:
+  4 faces of 222.268 (n 0,+-0.5,+-0.866); pick fixed to full normal = KFaB (+ KFWB 4781.651 at z 20). Rerun unit l24-bt5 (first free
+  lane) -> c294/out2.json, run2.log, "bool-two-shells-2" in run.log; write index.md "bf37 / 34128", answer REQUESTS 18:25, tell bool (P1 tickets).
+- psui 16:54 dimreach-old (c292/gen.py from recon hm1217-dimold-recon: L px (1555,374)->(719,301), zoom B = 3 wheel notches in at (700,400)
+  = 0.231554; dpr 1, page zoom 1). a t1 sent: click picks above 4-7, below 4-5; 600 ms hover lights 4 px only. b t1 on L4, a/b t2 on L2;
+  summary c292/sum.py <name>; send psui, land 4 takes, answer REQUESTS 16:54.
+- skasm recttile (c291): t1=t2 identical (c295/rt.py <name>, tables c295/t1.txt): rows are a HOVER effect placed by pointer + selection
+  state; tiles give no hlog/selraw preselection. Follow-ups recttile2-{b,r,t0,t1,t2,q3}--t1 (c295/gen.py: rclick+menuread, click+selraw per
+  tile; q3 = re-hover with a row showing) units l24-rq2/rq4 after bt5. Send skasm names per tile + q3; land recttile (+2) after.
+- core's synthetic smooth-pick analogue: only if core/lead asks (no spec yet).
   offset +30,+30 off the axes; place points <14 px from geometry/axes skipped: a no-dim click + Ctrl+Z undoes GEOMETRY). Readers c271/sweep.py <name|path>,
   geom.py/look2.py (preview px), zlook.py (placed look at a zoom k=1.0595^ticks). Ours: vibe2 ~/agents/live2-keep/rp.sh NAME seeds (slot; green be9353bf),
   outs ~/tmp/live2/<NAME> -> ~/tmp/live/ours/dim1..3. QUEUED (2 takes each, put-*.json): linea, lineb, look, circ, ang, pl, flip. SENT skasm 5 rows
