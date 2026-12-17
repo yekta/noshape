@@ -5913,7 +5913,8 @@ fn block_part(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<P
         v.finish_sketch(w, cx);
     }))
     .unwrap();
-    draw(cx, window);
+    // The commit's regeneration and its region (Windows CI 12-17: a loaded runner's came after the next frame).
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.sketches.first().is_some_and(|s| !s.regions.is_empty()));
     cx.update_window(window, |_, w, cx| {
         view.update(cx, |v, cx| {
             let sk = v.display.sketches.first().expect("the sketch");
