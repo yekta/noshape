@@ -19,22 +19,14 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-17 17:18 UT
   x86 (vibex9) shell:: T1s all pass with the three. On pass (knurl-only CHECK = pass): land after the stack lands
   (rebase, stat, `git diff --name-only origin/main HEAD | xargs touch -c`, land.sh unit, NOSHAPE_LAND_QUEUE_HOST=vibe2).
   gate-v4.sh takes the WORKTREE NAME (bool-batch) + full sha.
-- NEXT (B), the last 1b21 face-12 blocker at 0.1/0.4 mm (after A fixed, bool-mt .ce3 -> ce3.out): hole (20,-20,top):
-  the step there = plane face 3, a SLIVER 0.001-0.08 mm wide between the r6 bore's ellipse arcs (edges 9/10) and a
-  closed B-spline (edge 4), + B-spline ring face 1 (ruled, seam edge 3 1.43 mm) from edge 4 up to the r7 cylinder
-  (closed B-spline edge 1). Offset by t > sliver width, face 3's offset loop inverts WHOLE (no crossing: repair finds
-  none; earlier "face 7 negative area"). Needed: drop a kept face whose offset vanishes entirely and intersect its two
-  neighbours' offsets (face 1' x cylinder r6+t) directly. Then the "two removed faces meet" refusal (X_RR) and the
-  0.5/1 mm "offset edge vanishes" (edge 52 / 15).
-  PLAN APPROVED (lead 12-17 23:12), conditions: (1) a cheap prefilter (smallest dimension < 2t) before the 64x64 uv
-  width sampling, so other faces pay nothing; (2) BUILD ONLY AFTER live2's capture: asked live2 (23:12) for 1b21
-  Shell 1 at 0.1 mm, result faces within 8 mm of hole axis (20,-20) top. Sliver's offset gone -> build that; live keeps
-  a face there -> stop, tell the lead. Detection = all of: width < t - tol everywhere (uv samples + 32/edge), every
-  offset edge reversed vs its source (16 tangent samples), loop uv area flipped with no crossing. Two neighbours only
-  (face 3 = ring: B-spline edge 4 to face 1, ellipse arcs 9/10 to the r6 bore): drop its offset, face 1' x cylinder
-  r6+t (GeomAPI_IntSS, one closed curve) becomes their shared edge, one ReShape + history (face 3's offset deleted).
-  Partial vanish / 3+ neighbours keep refusing. T1: block, Ø12 bore, 30 deg tilted step ring 0.05 mm wide, cone to
-  r7, 0.1 mm; vs slabs/Offset where they build.
+- (B) PARKED (lead 12-17 23:17): live keeps a partial sliver at 1b21's hole (20,-20) top: TICKETS
+  SHELL-PARTIAL-VANISH-SLIVER (P2) has live's faces and the build outline.
+- NOW (lead 12-17 23:17), in order: (1) P1 check: is our face 3 one face where live's import has two (KFmC + JFO)
+  an import bug? io.cpp has no unify; the STEP sent to live has 41 ADVANCED_FACEs (ours 41, live 42), so live splits
+  it. FOUND (pinch_probe, pn1.out): face 3's loops come within 0.11 um at (14.0, -20.2, 7.55) and ~2 um at
+  (26.0, -20.2, 7.57), exactly where live's KFmC (z <= 7.456) and JFO (z >= 7.451) meet: live's import (Parasolid)
+  splits a face pinched within tolerance. 0f8/ca43/86905: face counts = live (40/40/13); edges 106/114 vs live 98/106,
+  8 cylinders each (consistent with Parasolid's no-seam count). Reported to the lead: P2/P3, not P1 (fuzz-made pinch). (2) SPEED-SHELL-96-SLABS.
 - Slab-route side finding ticketed: SHELL-SLABS-TILTED-STEP (P2).
 - PLAN 0.1 mm (12-17 21:20 UTC, sent to the lead, not started): build the inner wall directly instead of fusing slabs.
   0. First: why BRepOffset_MakeOffset (route "offset") refuses 1b21 0.1 mm in 1 ms (NOSHAPE_SHELL_DEBUG reason). If a

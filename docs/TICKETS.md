@@ -5,6 +5,16 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 (docs/TESTS.md).
 
 ## bool 12-17 22:4x: the slab route's tilted counterbore Shell 0.025 % small; owner bool
+- [ ] P2 **SHELL-PARTIAL-VANISH-SLIVER (bool)** (lead 12-17 23:17, parked; live onshape-research/live/bool/shell-fuzz-1217
+  "c1 sliver", raw/c1-sliver-*.json): 1b21da33's picks at 0.1 mm (live OK, 84 faces, 3170.947 mm³); ours by_quadrics
+  "the wall is invalid", then slabs. At hole (20, -20) top, a tilted plane ring (n (0, -0.5, -0.866), 0.001-0.08 mm wide)
+  lies between the r6 bore and a ruled B-spline (the tube top's chamfer up to r7). Live: two faces, KFmC (+y) and JFO (-y)
+  (ours one, face 3). At 0.1 mm JFO's offset is gone: the B-spline's offset (JGG) meets the r6.1 bore (JGe) directly.
+  KFmC keeps an arc sliver KGeC, 0.142 mm², x 17.32-22.68, 5.13-6.48 mm from the axis, z 3.68-4.75. That is a PARTIAL
+  vanish: the bore/plane dihedral runs 60-120 deg round the tilted ring, so the offset's shrink varies (about 0.6t-1.7t).
+  Build: trim the plane's offset along B-spline' x cylinder' between the two triple points (the three offsets meet), and
+  keep the offset face where its width stays positive (detection per arc: width against the local shrink at uv/edge
+  samples, prefiltered to faces whose smallest dimension is < 2t). Synthetic T1 first (a chamfered tilted tube top).
 - [ ] P2 **SHELL-SLABS-TILTED-STEP (bool)** (synthetic, no live capture needed: two exact constructions agree). kernel tests
   tilted_counterbore(false) (60 x 60 x 20 mm block, Ø12 hole, Ø14 counterbore down to a step tilted 30°), top removed, 0.4 mm in:
   ShellMethod::Slabs 3608.470 mm³ (48 faces), Quadrics and OCCT's Offset both 3609.361 (18 faces); at 1 mm 8850.322 vs 8851.556. The
