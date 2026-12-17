@@ -27,8 +27,11 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-17 09:5x UT
   Shell 5 needs 347k cells / 3.6 s uncapped (exact per-plane bound included; capped at 0.15 s it prunes nothing) and the
   proven region is one box around nearly the whole part: cuts 683 ms vs ~700 unpruned; slab tools alone 0.4 s. Shell 5
   stays on batched slabs. bool-quad: probes only (reset it to origin/main when next used; keep shell_one_case idea).
-- NEXT (told the lead 09:56): rescan the shell corpus (bool-quad .scan.sh, 0-based faces) once vibe2 is free, resend the
-  size; then SLAB-REDO-NEAR-EMPTY P2.
+- NEXT (lead 10:0x): RESCAN queued as unit bool-rescan (/root/bool-scratch/rescan.sh: waits for the batched gate's
+  "GATE DONE", then bool-quad .scan.sh on vibe2 -> /root/bool-scratch/rescan.out, log vibe2 ~/agents/bool-keep/scan.log;
+  bool-quad = cdd880c294 + probes, 0-based faces). Then FIRST the shells failing every route (a Shell erroring where live
+  succeeds beats any speed item): per case check live's result in the corpus's live captures where they exist; send the
+  lead the count and the top few by how likely users hit them. Then SLAB-REDO-NEAR-EMPTY P2.
 - CHAIN ON HOLD: /root/bool-scratch/shell5-chain3.diff (1208 lines; bool-mt base d38c162528). Superseded for Shell 5.
 - Worktrees: bool-batch (gating), bool-bench (queued), bool-quad (scan + probes, base c909bca41: shell.rs 0-based fixes,
   QUAD_ALL counter, QUAD_CONSUMED probe, shell_one_case test with NOSHAPE_SHELL_CASE=<dir>/shell-4), bool-mt (Mac tree =
