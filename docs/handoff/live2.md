@@ -4,16 +4,16 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (00:5x UTC 12-17) lists/gens in /root/live2-scratch/l24; check agent_status: >200k -> notes via the lead
-- (aaa) HOVER MATRIX (user P0) DONE, 16 hm1215 seeds landed (kit tools/ui-parity/hover_matrix = c242; tab.sh, cmp.py).
-- sel.js ARTEFACT fixed (only h$/mt; behaviours 12-15 17:15 + re-take notes). Re-takes 2/2 SENT: spline: Construction lit
-  while the end handle KFkC is the whole selection (2nd click toggles it off); (jj) handle + hexagon line stays lit, Offset
-  at (-20,-20) picks the construction circle JF1, no offset; (ll) REVERSED: Dimension picks the part edge JHV at (28,0)
-  21:3x DONE+sent+answered in REQUESTS: Fillet 2 tooltip (7cab68c1, psui told); tangent from outside (5c1e4705: nearer
-  tangent point, both sides, circle+arc); FILLET-CORNER-ORDER (bool: 2529.21 mm3, 6 faces = 2529.417 case); ea167 (line IS
-  made, Trim deletes whole arc); dr454 x2 (OK plain click, PUT_OVERWRITE); tx161 (paste lands at pointer, never follows);
-  drw431 x2 (no dimension at all today); zprobe-perp-c (glyph tile (1192..1211,510..529), reach 5 px; click inside selects
-  the glyph, (1211,535) starts the line). Queued stack up to f5e6985b. Readers: c251/gc.py, gc2.py (tile pixel diffs).
+## NOW (15:33 UTC 12-17) lists/gens in /root/live2-scratch/l24 (c285 = this batch); check agent_status: >200k -> notes via the lead
+- QUEUED 12-17: f7152297 (psui sweep-pre x2), 110f6c77 (toolsel 6 tools x2; ev1212 plate retake has its hole, groove flat
+  = live: clicks hover top edge JHV, MIDPOINT (20,10); REQUESTS 12-12 12:18 answered), e150ddca (skasm 13:13 B/C 13 takes +
+  ev1212-revolve-remove-groove-n: with n still flat, lead/skasm told). B: PERP for s 6..12 and with constraints off; a 400 ms
+  hover at (10,-25) first gives VERTICAL (line 1 woken on the way). C: 2nd HORIZONTAL = end aligned with woken line 2 end; start aligns only after a hover on line 2's start (d). TODO: answer REQUESTS 13:13 row (B/C + A) and tell the lead.
+- RUNNING A (L4 unit l24-q4td, list c285/l4tdel.txt, summary c285/td.py <names>): 9 of 12 done. Result so far (t1=t2): N1 every
+  spot lights one curve -> 'Delete sketch entity'; N2 AB b/c/d + I a/b: nothing under the pointer, WHOLE TEXT lights -> AB
+  'Delete 2 sketch entities', I 'Delete sketch entity' (count follows the text); dt N2 hits curves. Land 12 takes (put.py) after.
+- RUNNING glyph OFF re-records (L2 unit l24-q2g, c285/l2goff.txt; old outs in c285/old, cmp c285/cmpold.py): place t1, del t1
+  IDENTICAL to the landed takes; jump t1 done (compare: c268/jump.py t1 vs put-gjump.json); then gsel-off, t2s. Re-land only if they differ.
   SKETCH HOVER MATRIX a-g DONE + rows sent (c261 gen3-7, ang.py (part g), anh.py (psui woken); c261/g/*.txt). Queued to land:
   part e, g (16 + none point/line_end t3), trim/offset-e. g: point/line_end drags preselect arc/arc_c only 1 of 3 takes.
   DONE 20:38: hm1216-vtx3 Trimetric 8 corners queued 3128ae87 (c264/gen3.py): the START VIEW IS TRIMETRIC, so hm1216-vtx ("iso") was Trimetric, relabelled;
