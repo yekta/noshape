@@ -4,6 +4,16 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## qa 12-17 14:5x: free sketch clicks land one pixel apart in a few empty-start takes (lead 12-17: scattered -> widen run.py's tolerance by one pixel); owner psui
+- [ ] P1 **UIP-CLICK-PIXEL-TOL (psui)** tools/ui-parity/run.py compares sketch geometry at GEOMETRY_TOL_MM 0.01, but a free click
+  (sketch_point, no inference) can round to the neighbouring pixel in ours vs live. Measured over emptyq2's recordings (green 296ec557,
+  1111 takes, 3076 free clicks): ours == live to 0.0001 mm on 3003+ clicks, no bias (mean ours-live x +0.0003, y -0.0001 mm); ~20 clicks
+  in 17 takes differ by 0.005-0.19 mm, both signs, all "empty" starts, 16 of 17 after `n` (view normal to). hm1217-flow (live2's
+  12-17 retake) fails 0/2 on it: corner (40,30) x live 40.2033 / ours 39.9279, circle centre y 15.0074 / 15.2828 (1 px = 0.2754 mm),
+  then outer radius 17.1458 / 16.9075 at step 78; its variable follow after the reopen matches. Fix: tolerance of one pixel at the
+  take's zoom for positions from free clicks and for values derived from them (radii), documented in run.py. Rows:
+  vibex9 ~/tmp/qa/clickoff-rows.jsonl (qa-scratch/bin/clickoff.py).
+
 ## qa 12-17 10:5x: a rectangle's height changes with a typed width dimension (lead 12-17: file for skasm after live's answer); owner skasm
 - [x] closed 12-17 10:58, not a bug: live does the same (live/qa/dim-reshape-1217, 2 takes per case; seeds hm1217-dr-a/-b/-d queued by live2; qa reruns -d on ours once they land). **SKETCH-DIM-RESHAPE (skasm)** (qa, v0.4.102 release smoke; live capture requested: live/REQUESTS.md "qa 2026-12-17 10:43",
   live/qa/dim-reshape-1217; priority after live's answer) ui-parity "vars" start (Sketch 1 on Top: 40 x 30 corner rectangle (0,0)-(40,30),
