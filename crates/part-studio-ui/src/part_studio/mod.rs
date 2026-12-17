@@ -912,8 +912,10 @@ impl PartStudioView {
         // Coalesce bursts of edits (typing in a field): wait a little only when another request came just now. A
         // lone one (a commit, undo, redo) starts at once: the timer fired ~180 ms late on a busy machine, and macOS
         // coalesces a background window's timers, which made undo 200–360 ms on the perf runners (COMMIT-LATENCY).
-        let burst = self.last_regen_request.is_some_and(|t| t.elapsed() < Duration::from_millis(100));
-        self.last_regen_request = Some(std::time::Instant::now());
+        // On the executor's clock (a test's own, which only its waits move).
+        let now = cx.background_executor().now();
+        let burst = self.last_regen_request.is_some_and(|t| now.saturating_duration_since(t) < Duration::from_millis(100));
+        self.last_regen_request = Some(now);
         let asked = std::time::Instant::now();
         // macOS App Nap throttles an app that isn't in front: a long regeneration keeps its pace when the user
         // switches away (the activity lasts until it's shown). It wasn't COMMIT-LATENCY's late first poll.
