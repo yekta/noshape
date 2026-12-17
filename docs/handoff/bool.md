@@ -2,40 +2,38 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-17 12:42 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-17 17:18 UTC.
 
-## RESUME HERE (12-17 15:53 UTC): 40-face family (1b21da33): cause found, fix works on the Mac, fails on x86
-- SHIPPED: 0e346e3a batched pocket (landed as 52fc9ac4c2, 17:00 cut). 38b2b59ee0 corpus face numbering (0-based) landed
-  08:41. Gate "shells N vs main M", TICKETS ~2734/~6688/~8566/~8574/~8589/~8597/~8605/~8612, archive ~5343/~416 rested on
-  the old 1-based readers (lead has the list).
-- 17488d26 -> TICKET P2 (lead, not filed yet): ours splits 2 hyperbola edges at a vertex nothing else uses; merge
-  2-valent vertices between edges of one curve when the shell is built. Do after the family.
-- RESCAN DONE (0-based): 130 ok, 81 err = 65 deliberate Parasolid refusals + 16 failing every route. live2 (live/bool/
-  shell-fuzz-1217): 1b21da33 OK in live (49 faces, 18598.695 mm3: THE TARGET; live imports 42 faces, the sliver as 2);
-  86905a5b fails in live too; ea880614 live imports no body.
-- 40-FACE FAMILY: 1b21da33 / 2286404a (1 mm), bf37be35 (0.5), 0f8ff1a9 / 34128ac8 / ca43c447 (0.1). Lead: don't force
-  thin ones; refuse fast where ours can tell; commit plane_normal with the family fix (not alone).
-- CAUSE (fail_pair_probe, Mac): tools 2/3 = slab halves of face 1, a B-spline chamfer cap (~1.1 mm wide) at the bottom
-  of a 1 mm tube wall (r 6..7 around (20,-20)), next to the 0.07 mm sliver plane. The slab's base face lies exactly on
-  the part's cap: OCCT gets every Boolean of that slab with the part wrong (part & t2 = 46 mm3 > t2's 23.7; t2 - part =
-  all of t2 as 2 invalid solids). Shifted 1 um inward: sane (18.05 + 5.65 = 23.69). 10 um outward: wrong again; 0.1 mm
-  outward: the full fuse + common OK. (Classifier at centroid projections misleads; slab_consistent at inner points = ok.)
-- WIP (uncommitted bool-batch, saved /root/bool-scratch/family-wip-1557.diff; X_* experiments and rust_boolean debug
-  removed): plane_normal (sliver slab), thin ring inward as a disc, fuse_tree_scaled fallback when the slab fuse fails,
-  by_slabs_retried: on failure (inward, any simple-offset slab) rerun with those slabs from 0.25 t outside their face
-  (offset_out + MakeThickSolidBySimple 1.25 d; t_slab_overshoot). Mac: 1b21da33 OK 18615.428 mm3, 48 faces (= live's 49
-  with the sliver as 1), 12.2 s (first try ~6 s fails). Gap 16.7 mm3 = live also removes the triangular lip behind the
-  removed faces 11/12 (0.577 x 1.0 mm x 59 mm = 17 mm3: live trims 34.064 -> 0.577, 222.268 -> 155.296, floor 2088 ->
-  2146 at y +20 z -19); our union of slabs keeps it (within t of kept faces): semantics, separate item. Also ours has a
-  2.29 mm2 B-spline face where live has the sliver's second half (cap 60.439 vs 61.629).
-- vibe2 (x86, /root/bool-scratch/fam1.out): 1b21da33 FAILS (retry's fuse: two at a time failed; 33 s); 2286404a OK
-  17426.693 mm3 47 faces 22.7 s (no retry; no live number); bf37be35 fails 34 s; 0.1 mm ones fail 7-29 s.
-- NEXT: make the retry's fuse hold on x86 (fuse the overshoot slabs; which pair fails: slab_fuse_bisect on a dump of the
-  retry's tools), or overshoot from the start for B-spline faces (gate risk). Then the fast refusal: the failing routes
-  take 7-34 s; e.g. skip the retry when the first fuse already failed two at a time. Then gate (corpus + parity56).
-  Repro: Mac bool-mt .fp.sh..fp5.sh (fail_pair_probe: NOSHAPE_FAIL_SET / _ONE / _SHIFT), .vs6.sh (debug) .vs7.sh (faces,
-  NOSHAPE_SHELL_FACES); vibe2 bool-batch .fam.sh. Live faces /root/bool-scratch/live-1b21-faces.txt, ours ours-1b21-faces.txt.
-- Hosts: vibe2 slot is slow (land queue); lead: use the Mac slot or vibex9 (check uptime) whichever starts sooner.
+## RESUME HERE (12-17 17:18 UTC): 40-face family (1b21da33): x86 cause = the 30 s budget; speed WIP, then gate
+- WIP uncommitted in bool-batch (base 0e346e3abd), saved /root/bool-scratch/family-wip-1725.diff (shell.cpp + probes in
+  tests/shell.rs: probes and .x86*.sh/.perf.sh/dot-scripts are NOT for commit). bool-mt has the same shell.cpp.
+  shell.cpp: plane_normal (sliver slab) + thin ring inward as a disc; offset_out + t_slab_overshoot (every simple-offset
+  slab from 0.25 t outside its face, depth 1.25 t); slab fuse: >= 64 slabs -> ours, else OCCT two at a time
+  (fuse_tree_scaled, pairs parallel), skipping OCCT's serial one fuse (failed after 10-19 s on x86); < 64: fuse_tree
+  fallback when the one fuse fails; by_slabs_retried: inward with a free-form kept face -> overshoot attempt FIRST,
+  plain slabs second (else plain first, overshoot second). lap("ours declined"/"one fuse failed") debug lines.
+- X86 CAUSE (lead-acked): not geometry. op_shell_solid's run_budgeted(30 s, blend_budget_seconds) cancelled the retry's
+  tree pairs after the failed first attempt (XTREE debug: all 48 pairs "failed" = cancelled). NOSHAPE_BLEND_BUDGET=300
+  on vibex9 = Mac's exact result 18615.428025 mm3, 48 faces. Dead ends: free-form-only overshoot (common empty on both),
+  cutting overshoot slabs back to the part one by one (fuse failed on both), fuzzy common (no change).
+- TIMES: Mac 1b21da33: 12.2 s -> 6.4 s (tree for >=64) -> 2.9 s (overshoot first): ours declines 974 ms ("a
+  non-manifold result"), tree 1.65 s, common 0.1 s. vibex9 (load 44) before overshoot-first: 1b21 29.9 s wall (cpu 47),
+  2286404a 18 s OK (17426.693, 47 faces), bf37be35 fails 40 s, 0.1 mm ones fail 3.5-10 s. Ours takes 6.2 s to decline
+  on x86 (96 slabs): next speed target (crates/brep arrange.rs declines late; no timing env there; perf/sample it).
+  vibe2 run of the overshoot-first family: /root/bool-scratch/x86j.out (unit bool-x86j, was running at handoff).
+- LEAD RULE (17:0x): success must never depend on host speed/load. (1) 1b21da33 well inside the budget on a LOADED x86
+  host, gap measured, time vs live's (live2 is capturing live's Shell 1 regen time + 0.5 / 0.1 mm outcomes into
+  live/bool/shell-fuzz-1217, REQUESTS "bool 2026-12-17 16:49"). (2) cases near the budget refused quickly and the same
+  way on every machine: idea = a deterministic bound (ScopedWork / WorkBudget work_step counts in noshape_occt.hpp;
+  tree pairs run on OSD threads with t_work null, would need a shared atomic budget), and/or no retry when the first
+  fuse already failed two at a time. Then the gate (gate-v4.sh, corpus + parity56 at 0 OCCT differences), then land
+  (plane_normal goes with it).
+- Tickets filed (810e703e6c): SHELL-LIP-BEHIND-REMOVED-FACES (P2, the 17 mm3 lip), SHELL-TWO-VALENT-VERTEX (P2,
+  17488d26: do after the family). Then SLAB-REDO-NEAR-EMPTY.
+- Repro: Mac bool-mt .vs6.sh (1b21 debug + laps, ~80 s incl build); x86 bool-batch .x86c.sh (6 family cases with cpu
+  times) on vibe2 or vibex9 (both slot-congested 17:00: check queue); .x86d.sh = shell_case_slab_pairs with
+  NOSHAPE_PAIRS_OCCT (probe; its "BAD" pairs were 1e-6 volume noise). Family members other than 1b21/ea88/8690 only on
+  vibe2/vibex9.
 - Worktrees: bool-batch (0e346e3a landed + uncommitted: family WIP, probes shell_case_vs_occt / slab_pairs /
   small_faces / slab_fuse_bisect, scripts .cmp/.pairs/.small/.dbg/.bis/.exp/.shp.sh), bool-bench (landed: remove),
   bool-quad (scan + probes), bool-mt (Mac), bool-bisect, bool-boolfail, bool-gate-base, bool-boolfail-gate.
