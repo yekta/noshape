@@ -1,0 +1,421 @@
+{
+ "name": "hm1217-dim-look--t1",
+ "start": "empty",
+ "about": "Dimension tool matrix (lead 12-17, user: the dimension tool isn't drawn properly). Empty start, Sketch on Top, n. Line (10,5)-(50,25) and a 12 mm line (10,-15)-(22,-15). Dimension: click the long line at (20,10); hover 0.8 s (shot) 5, 10, 20 mm off its midpoint along its normal, above it at (30,40), right of it at (65,15); place at the 10 mm point: value box (vbox.js + shot), Enter (vbox + shot), Escape. Then the short line: click (13,-15), hover (16,-10) (shot), place, value box, Escape (vbox + shot: kept or dropped?). Then 3 wheel notches in and 6 out at the long line's midpoint, shot each. Live: both takes alike. Preview while placing (line L, 3.625 px/mm): the text sits centred on the pointer, 13 px tall, grey #858788 (44.703, 55 px wide); the dimension line about 1 px past the pointer; extension lines start 1.3 px off the line and overshoot the dimension line by 4.4 px; arrowheads about 16 px long, at most 6.7 to 7.6 px wide. Place click: the value box (100 x 26 input, focused, text all selected, 44.70254 mm) opens 83 px left of and 18 px above the click; Enter keeps the dimension. The 12 mm line (43.5 px): its dimension (11.841) keeps its arrows inside; Escape on its value box keeps the dimension (as Enter).",
+ "area": "sketch",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     10,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     50,
+     25
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     10,
+     -15
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     22,
+     -15
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "drawn"
+  },
+  {
+   "do": "key",
+   "key": "d"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     20,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     27.764,
+     19.472
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "al5"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     25.528,
+     23.944
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "al10"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     21.056,
+     32.888
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "al20"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     30,
+     40
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "hz"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     65,
+     15
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "vt"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     25.528,
+     23.944
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     25.528,
+     23.944
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c271/js/vbox.js"
+  },
+  {
+   "do": "shot",
+   "name": "box"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c271/js/vbox.js"
+  },
+  {
+   "do": "shot",
+   "name": "enter"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "d"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     13,
+     -15
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     16,
+     -10
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "short"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     16,
+     -10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c271/js/vbox.js"
+  },
+  {
+   "do": "shot",
+   "name": "sbox"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c271/js/vbox.js"
+  },
+  {
+   "do": "shot",
+   "name": "sesc"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "sketch_point": [
+     30,
+     15
+    ]
+   },
+   "dy": -120,
+   "times": 3,
+   "after_ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "zin"
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "sketch_point": [
+     30,
+     15
+    ]
+   },
+   "dy": 120,
+   "times": 6,
+   "after_ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "zout"
+  }
+ ]
+}
