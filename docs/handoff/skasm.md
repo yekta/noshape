@@ -1,34 +1,33 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-16 20:45 UTC. Read docs/DECISIONS.md
+Updated 2026-12-17 00:55 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### USER P0s 12-17 (lead order, ahead of all) (state 12-16 23:35)
-- P0 1 strong-hook dimension/point (/root/lead-scratch/ubug1217): FIXED, QUEUED b7157a20 (= c9a8de9aa0 unamended, rebased; core stacks on it).
-  Cause: the draft kept stored dim values while the regen evaluated #inner_width 50->48; take_solved_draft now adopts values on every regen
-  (Sketch::adopt_values). Test hover_matrix_tests a_dimension_whose_variable_changed_keeps_the_draft_on_the_shown_geometry. Shots sent to lead
-  (/root/lead-scratch/ubug1217/skasm-dim-before/after.png).
-- P0 2 Concentric glyph runs with the pointer (/root/lead-scratch/ubug1217b; Sketch 4 is NOT in the saved file): FIXED, QUEUED c04a53e0 (stack on P0 1).
-  Cause: a point's glyph row (Show constraints off) turned from the LIVE pointer each frame (point_glyph_spot); Concentric{centre point, edge}
-  puts the glyph on the circle centre. Fix: ui.point_row_pointers keeps the pointer from when the row appeared while it shows. Test
-  sketch_glyph_feel_tests a_points_glyph_stays_put_while_the_pointer_moves (fails without: (437,251)->(478,286)); gl5 test now reselects per place.
-  Lead 23:3x: live2 captures glyph rows at rest + 10 pointer moves (constraints on/off); if the row ignores the pointer entirely, place it from
-  geometry instead (the gl5 angle rule's "pointer" may really be screen position).
-- LEAD 12-17 00:0x (live2 relay section "glyph placement for skasm's user glyph P0", 8ea52df016): Show constraints OFF = row ~39 px ABOVE the
-  pointer where hover starts, then put (c04a53e0 matches; CHECK the 39 px: ours point_glyph_spot = 38.5 px at right angles to the pointer line,
-  upper side -> live says straight above the pointer? read the section). Show constraints ON: glyphs fixed LEFT of the circle at its centre's
-  height (Concentric outer, Equal inner, 22 px apart, ~20 px outside the circle), none by the Equal partner, never move with the pointer ->
-  FOLLOW-UP commit (c04a53e0 already queued): ours draws point glyphs (on_point, show_all) as an up-left strip at the point (sketch.rs ~6590
-  "Show constraints on: one strip") - a circle centre's Concentric must go in the circle's left row instead; check glyph_entities/Concentric.
-- Glyph shots: own doc via a NON-page start (page starts can't "wheel"): ~/agents/skasm-keep/g2 starts.json "g3" (big circle r6 at (10,5)),
-  scn-a/b.json: zoom 40 notches (0.026 mm/px), Circle tool small circle at (11,5.5), FIX tool on its centre (Concentric centres coincide with
-  the big centre, whose hover wins -> no glyph shown), hover (11.12,5.5) [b: then (11,5.38)]. shot.sh BIN TAG SCN (outside slot, ~50 s each).
-  Last run (b29xplklm, 4 shots before-a/b after-a/b) was in flight at compaction: scp vibe2:agents/skasm-keep/g2/shot-*-[ab].png to
-  ~/tmp/skasm/g2/s, diff by PIL (before-a != before-b expected, after-a == after-b near the glyph), copy to /root/lead-scratch/ubug1217b/
-  skasm-glyph-*.png, send lead. Binary vibe2 ~/agents/skasm-mac/target/debug/noshape = b68 (both fixes, 23:34).
-  Then DELETE vibe2 ~/agents/skasm-keep/ubug/noshape-before and private copies (~/tmp/skasm/ubug, ymini2 ubug, vibe2 skasm-keep/ubug) when done.
+### STATE 12-17 00:55 UTC (after the user P0s)
+- LANDED on main: dd950bcf64 (P0 1 dimension, adopt_values) and 08df5ff273 (P0 2 point glyph row stays put); both cherry-picked to release/v0.4.102.
+  Glyph before/after shots are in /root/lead-scratch/ubug1217b/skasm-glyph-*.png and were sent. The private ubug copies are deleted (local, vibe2, ymini2).
+- QUEUED 3dbc29ec (00:47): qa's dd950bcf64 risk. With regeneration paused, an edit doesn't bump regen_seq, so a late run's adopt_values reset a typed value.
+  take_solved_draft(input studio) now adopts only where the run had the draft's expression text and value.
+  Test: hover_matrix a_late_regeneration_from_before_a_typed_dimension_keeps_the_typed_value (fails without the guard). The lead cherry-picks it to v0.4.102 once it lands.
+- IN THE WORKTREE (skasm-mac, branch agent/skasm-mac; copy at branch skasm-glyph2-wip), on top of 3dbc29ec:
+  00e094de79 glyph follow-up: glyph_entities maps Concentric's circle-centre point to its circle (scene centre_owner).
+    The circle row is now right-aligned to the rim, first glyph outermost, (x, y, -30 - 22(n-1-kf), -9) (live2 hm1216-gconc: Concentric then Equal, 42 / 20 px out).
+  1b8d4639c9: a dragged point dropped by an arc's midpoint takes MIDPOINT (point_drop_target `mid` takes arcs; relay "two sketch-inference diffs" s65).
+    Scene test a_point_dropped_by_an_arcs_midpoint_takes_it passes.
+  Plus WIP commits 7590155997 and dcfb6416af (test edits, plus dropping the held Show-constraints-OFF circle hover row). SQUASH both into 00e094de79 before land:
+  `GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash`, or reset --soft and recommit. Read diff --stat first.
+  Then run psui `--lib sketch_glyph` (the new test is a_circles_concentric_glyph_sits_in_its_row_left_of_it, ON case + none over the centre with OFF), psui `--lib sketch`, scene `--lib glyph` and clippy, then land.
+  Note: the test view is slanted (sketch X is not screen X): it takes the rim from the projected curve.
+- HELD (lead 00:5x): the 39 px check for Show constraints OFF. live2 is working out the rule and sends it to me directly. Don't change the circle hover row until then.
+  (Debug note: the circle hover row's glyph_row_places got the park cursor, not the rim, in a test. Likely the GPU hover path at sketch.rs ~1811 records ed.cursor late.)
+- NEXT (lead order):
+  1. Glyph selection (live2 5b21f4a56d, hm1216-gsel): a clicked glyph enters the selection model; shift-clicking a second REPLACES it; Delete removes the constraint;
+     the right-click menu ends in "Delete sketch entity". psui owns menus: send psui the rows if the menu needs changes.
+  2. Show constraints ON fixed row (above, 00e094de79); then live2's zoom/drag takes hm1216-gon-zd.
+  3. s36 (live2 db303a3347): a circle on a block top. The TANGENT partner is Sketch 1's left line at x 29.956, preselected from 7 px away (live r 9.854 with TANGENT, ours 9.913 without).
+  4. rp61 inference-matrix replay (~/agents/skasm-keep/rp61.sh on vibe2); rp60 regressions (below).
 - Next: rp61 on vibe2 (sk1216-inf-* matrix replay, ~/agents/skasm-keep/rp61.sh) for the snapping glitch.
 - After the P0: live2's "sketch inference priority matrix for skasm" in the relay file (9d1e367bf1): nearest wins, a sketch Point beats a nearer model
   vertex, reach px-based - may explain the user's snapping glitch.
