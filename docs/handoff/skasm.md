@@ -1,11 +1,11 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-17 21:50 UTC. Read docs/DECISIONS.md
+Updated 2026-12-17 21:20 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 12-17 21:50 UTC (NEXT: t175 clippy result -> commit preach (uncommitted in skasm-mac) + land; then hexdrag s101 pick debug once rp86 is done)
+### STATE 12-17 21:20 UTC (NEXT: t175 clippy result -> commit preach (uncommitted in skasm-mac) + land; then hexdrag s101 pick debug once rp86 is done)
 - LANDED earlier: hexdrag arm (419fe6afcc), text count (9a240e7bee), ibjoin-1 s155 square (cbf0947570).
 - QUEUED 6f48eb6f from skasm-mac (2 commits): walk test + walkmidsq b/f/a/d/e (c = known gap, comment); rect tiles
   (Show off: selected line's row only on hover; plain click hides it while on it; Shift click keeps it at rest until
