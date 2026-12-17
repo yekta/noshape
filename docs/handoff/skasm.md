@@ -5,21 +5,24 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 
 ## NOW
 
-### STATE 12-17 02:5x UTC
+### STATE 12-17 03:1x UTC
 - QUEUED 02:15: d753ad18 (glyph stack: circle Concentric glyph in its row; s65 arc-midpoint drop MIDPOINT; row anchored -51+22k px from
   the rim, Delete slides Equal, glyph click/Shift/Delete/menu test). psui 1272 pass. The Escape "bug" was the test (no pointer move
   after the menu closed); the mod.rs Cancel guard stays (harmless). Lead reports the land; fix forward if it fails.
-- IN WORK (skasm-mac, uncommitted on top of d753ad18), t129 on the Mac (~/tmp/skasm/t129.log; t130 after with the later edits):
-  1. OFF circle row (lead order 1; live2 goff-place rule in relay "12-17 02:0x"): psui sketch.rs circle_row_spot + a branch before the circle
-     row: a hovered circle (Show constraints off) puts its nearest glyph 40 px along the pointer's last move's screen-up perpendicular,
-     3 px back along it; a step > 50 px (jump) or none: straight above. ui.pointer_last / ui.glyph_row_moves (behaviors.rs) recorded on
-     PointerMove + at hover begin (both sites). Test a_hovered_circles_row_sits_off_the_pointers_last_move (sketch_glyph_feel_tests):
-     left walk, down walk, jump, stays put, right-click menu, click selects alone, Delete. First run failed "Concentric shown" (debug
-     panic message added: prints glyph_boxes + hover).
-  2. sketch inference.rs: lone sketch Point square half 9 px (LONE_POINT_SQUARE; ends keep 7.5) for rp63 vtx-point s86 / line-point
-     s114 / align-point s91; old test lines_are_15_px_bands... now uses a line's end (its live data was "L end point").
+- IN WORK: skasm-mac commit 746ac4f261 (WIP, on d753ad18; land only once green, reword the subject first):
+  1. OFF circle row (lead order 1; relay "12-17 02:0x"): psui sketch.rs circle_row_spot + a branch before the circle row: hovered
+     circle, Show constraints off: nearest glyph 40 px along the last move's screen-up perpendicular, 3 px back; step > 50 px or none:
+     straight above. ui.pointer_last / ui.glyph_row_moves (behaviors.rs), recorded on PointerMove + both hover-begin sites.
+     Test a_hovered_circles_row_sits_off_the_pointers_last_move: the FIRST walk (from the left) hovers at 5 px and shows the row; the
+     SECOND walk (after park + wait for boxes empty; tried straight down onto the top rim, then down-left onto the upper-right rim)
+     never hovers (ed.hover None every step, glyph_boxes []). Find out why the circle won't hover again after its first hover/park
+     (a stale hover hold? sketch_hover_held_at? the GPU pick not redrawn?). Could be a real bug: check it in the app.
+  2. sketch inference.rs: lone sketch Point square half 9 px (LONE_POINT_SQUARE; ends keep 7.5): rp63 vtx-point s86 / line-point s114 /
+     align-point s91. The old test lines_are_15_px_bands... now uses a line's end (its live data was "L end point").
   3. sketch inference.rs: two curves crossing within a point's square: candidate [OnCurve a, OnCurve b] priority 1 (rp63 isect-end s37).
-  Tests a_lone_point_reaches_9_px_a_lines_end_7p5, a_start_on_two_lines_crossing_is_on_both.
+     Its test a_start_on_two_lines_crossing_is_on_both was fixed after t131 (the line's midpoint sat on the crossing): rerun.
+  t131 (~/tmp/skasm/t131.log): clippy sketch+psui clean; sketch 63/64 (crossing test, since fixed); glyph 19/20 (the OFF test).
+  Scene lib 498 ok and psui sketch 1208/1209 in t129 (with 2 but not 3). Before land.sh: sketch lib, scene lib, full psui lib.
 - rp63 (= fixed rp61, vibe2 ~/tmp/skasm/rp63, 4/10): diffs in ~/tmp/skasm/notes-rp63.txt. Left after 2/3: mid-origin-zout s111 (live
   MIDPOINT at 1.3 px; ours OnCurve + HORIZONTAL with the origin, zoomed out: find where OnCurve+HorizontalWith is combined and let
   a Midpoint in its box win). Re-run rp63 after a new vibe2 app build (scenario names need --t1). qa held vibe2's slot 02:15-~03:20.
