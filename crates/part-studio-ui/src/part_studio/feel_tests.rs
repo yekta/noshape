@@ -2722,10 +2722,21 @@ fn another_sketchs_line_clicked_at_its_middle_takes_its_midpoint(cx: &mut TestAp
     // Both read as edges no part owns (live's getType 9 for the midpoint, s65).
     let items = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)["selection"]["items"].clone()).unwrap();
     assert_eq!(items, serde_json::json!([{ "kind": "EDGE", "owner": null }, { "kind": "EDGE", "owner": null }]));
-    // Offset can't take the midpoint: it goes, the line stays (s66: the midpoint alone, nothing left).
+    // Its end too (s94: JFE, Sketch 1's vertex).
+    let end = on(cx, 0.020);
+    pointer.move_to(cx, &view, end + DVec2::new(30.0, 30.0));
+    pointer.settle(cx, &view);
+    pointer.move_to(cx, &view, end);
+    pointer.settle(cx, &view);
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(pointer.window_point(cx, end), Modifiers::default());
+    pointer.settle(cx, &view);
+    let picked = cx.update(|cx| view.read(cx).sketch.as_ref().map(|ed| ed.model_selection.clone()).unwrap_or_default());
+    assert!(matches!(picked.get(2), Some(Reference::SketchEntity { entity, .. }) if !matches!(&line, Reference::SketchEntity { entity: l, .. } if l == entity)), "the end taken: {picked:?}");
+    // Offset can't take the midpoint or the end: they go, the line stays (s66: the midpoint alone, nothing left; s95: the
+    // vertex alone, nothing left).
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Offset, w, cx))).unwrap();
     let left = cx.update(|cx| view.read(cx).sketch.as_ref().map(|ed| ed.model_selection.clone()).unwrap_or_default());
-    assert_eq!(left, vec![line], "left by Offset (the midpoint was {midpoint:?})");
+    assert_eq!(left, vec![line], "left by Offset (the midpoint was {midpoint:?}, the end {:?})", picked[2]);
 }
 
 pub(super) fn double_click(cx: &mut TestAppContext, window: AnyWindowHandle, at: Point<gpui_kit::Pixels>) {

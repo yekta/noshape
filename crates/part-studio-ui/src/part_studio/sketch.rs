@@ -3050,6 +3050,10 @@ impl PartStudioView {
             Tool::Constraint(c) => self.constraint(c, window, cx),
             t => {
                 self.set_tool(t, cx);
+                // Offset drops another sketch's picked point (live2 hms1215-offset-c s95: Sketch 1's vertex, then Offset, nothing selected).
+                if t == Tool::Offset && self.drop_other_sketch_points() {
+                    self.refresh_scene(false, cx);
+                }
                 if let Some(out) = self.with_sketch(cx, |ed, data| ed.apply_preselection(data)) {
                     self.apply_outcome(out, window, cx);
                     self.sync_dim_edit(window, cx);
@@ -3057,6 +3061,14 @@ impl PartStudioView {
                 }
             }
         }
+    }
+
+    fn drop_other_sketch_points(&mut self) -> bool {
+        let Some(ed) = self.sketch.as_mut() else { return false };
+        let sketches = &self.display.sketches;
+        let before = ed.model_selection.len();
+        ed.model_selection.retain(|r| !matches!(r, Reference::SketchEntity { sketch, entity } if sketches.iter().any(|s| s.feature == *sketch && s.points.iter().any(|p| p.entity == *entity))));
+        ed.model_selection.len() != before
     }
 
     fn set_tool(&mut self, tool: Tool, cx: &mut Context<Self>) {
