@@ -377,9 +377,11 @@ pub(super) fn target(od: &mut OpenDoc, tab: TabId, a: &Args) -> Result<SketchTar
         o.upto = Some(index + 1);
         o.editing_sketch = Some(id);
     })?;
-    // Its Uses where the model has them now, as the opened sketch in the app (`take_solved_draft`).
+    // As the opened sketch in the app (`take_solved_draft`): its Uses where the model has them now, its dimensions as
+    // their variables give them (user strong-hook: #height 80 -> 85 mm; the next solve moves the geometry to them).
     if let Some(s) = regen.context.sketch(id) {
         data.sketch.adopt_geometry_where(&s.sketch, |e| e.external);
+        data.sketch.adopt_values(&s.sketch);
     }
     let frame = regen.context.sketch(id).map(|s| s.frame).unwrap_or(PlaneFrame::TOP);
     let units = od.doc().settings.units;
@@ -592,9 +594,9 @@ pub(super) fn sketch_state(od: &mut OpenDoc, tab: TabId, id: FeatureId, before: 
     };
     let features: Vec<(FeatureId, String)> = ps.features.iter().map(|f| (f.id, f.name.clone())).collect();
     let r = od.regenerate(tab, None)?;
-    // Its Uses where the model has them now, as the app shows them.
+    // As the app shows it: its Uses where the model has them now, its dimensions as their variables give them.
     if let Some(s) = r.context.sketch(id) {
-        data.sketch.adopt_geometry_where(&s.sketch, |e| e.external);
+        data.sketch.adopt_solved(&s.sketch);
     }
     // Features the edit broke downstream (or that were already failing), as feature replies report them.
     let failed: Vec<Value> = features
