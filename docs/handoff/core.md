@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-17 20:45 UTC; P0 for the cut QUEUED: 807ba225 Fillet 4 fold fix, then 93ece4df smooth picks (qa checks both on landing: qa-fix4, qa-landdock); next the c2-impeller-loft P1 ticket, then trunk-hanger "1.5" stage 2 PARKED (/root/tmp/core/th-wip-1640.patch); rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488, 4d76a295e1). Routing: builds/T1/clippy on the Mac (NOS
+RESUME HERE (12-17 21:05 UTC; Fillet 4 fix LANDED 83cdb39ecc. P0 NOW: smooth picks, see "SMOOTH 21:05": 93ece4df (WITH the slow retry) in the land queue slot 1 since 20:59; lead option 2 = land WITHOUT the retry. Then the c2-impeller-loft ticket, then trunk-hanger "1.5" stage 2 PARKED (/root/tmp/core/th-wip-1640.patch); rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488, 4d76a295e1). Routing: builds/T1/clippy on the Mac (NOS
 ymini2, or ymini when ymini2 is busy; timeout >= 5000 s) or vibex9 (default); land queue vibe2. ymini and ymini2 are
 different Macs: compare times only within one host.
 Kernel/brep/C++: bool's gate + g++-13 vibex9. RULING f1bedcbd58: model-core-only changes need NO bool gate: full Mac
@@ -83,18 +83,25 @@ NEXT (lead 12-17 04:4x, in order):
     (2) edge 23 + twin: the junction section's side on an Extruded support was a Line (straight-shortcut) among the
     stations' cubic splines -> ThruSections failed; ball_section_deep's `side` now builds Extruded sides as the
     interpolated spline even when straight (check parity: changes every swept-support side that was a line).
-QUEUED 12-17 20:4x for the cut (lead may cut tonight once qa's OKERR + speed check on that sha and Windows CI are green):
- 807ba225 (was 8b12869062, worktree core-knf) Fillet 4 fold fix: an edge whose rolling balls mostly fold back (folded*2 > n)
-  is built again without the fold skip (218a79814b dropped 39 of 40 stations). cli-draft-hang Fillet 4 1.15 s (main 3.1),
-  doc 9.9 s = 218a79814b reverted. Mac parity ymini2 = base (main 6dccbeaa4c, 163/189, 2565/2681), 0 differences.
- 93ece4df (was 6acccfb12e, worktree core-smooth) smooth picks (ruling 4d76a295e1 + lead option A 20:2x): a mixed pick keeps
-  its smooth edges; where that round fails, retried without them (live fillet-smooth-mix-1217 25 mm Ok 7537.54); smooth
-  alone -> "Could not fillet smooth edges."; smooth = tangent at the middle and 8 more points (smooth_all_along). T1s:
-  groove 14 faces 44922.74 (live smooth-mix-1217b), loft edge tangent only at its middle, 1217 mix. Dock = v0.4.102
-  (statuses + final parts; vibe2 ~/tmp/core/dock). cli-delete-gpf: Fillet 3 now Ok (v0.4.102 Error) and Chamfer 4 /
-  Shell 3 / Shell 5 / Fillet 4 after it differ: lead accepted (fuzz doc, no live). Without the retry it would match
-  v0.4.102 but 1217's 25 mm case fails. Mac parity ymini = base, 0 differences. qa told.
- If either fails in the queue: fix forward from its worktree and land.sh again.
+SMOOTH 21:05 (lead option 2; holds tonight's cut): worktree core-smooth, branch core-split-names, HEAD 80cea11358 = the
+ no-retry version (kept-first smooth picks, smooth_all_along 9 points, groove T1; 25 mm T1 split out as
+ a_smooth_edge_with_a_25_mm_back_round_is_dropped #[ignore = "T1 held: TICKETS FILLET-SMOOTH-MIX-RETRY (P1)"]; P1 ticket
+ FILLET-SMOOTH-MIX-RETRY in docs/TICKETS.md, same commit). Queued as a7805ba2: FAILED 21:03 (rebase conflict in detail.rs:
+ 93ece4df, the retry version, sits in the queue unfolded). Lead: (i) if 93ece4df LANDS: fix forward at once, ONE commit on
+ main removing the retry (fillet_in = old fillet_with body with keep_smooth gone; sharp_of_picked_faces(ev, refs) always
+ keeps picked edges) + the T1 split/ignore + the ticket; queue from core-smooth (git reset to origin/main, re-apply the
+ diff 80cea11358 vs 6acccfb12e). (ii) if 93ece4df FAILS: rebase 80cea11358 on main, land.sh from core-smooth. Check
+ origin/main for "smooth picks". Why no retry: it doubled failing fillets (impeller Mac Stroemungskanal 2025 -> 3753 ms,
+ Ansaugflansch 1625 -> 2425, doc 8.0 -> 10.3 s, ymini psc.log core-pbase-pf vs core-smooth-pf).
+ RUNNING on the no-retry tree (valid for either path): systemd core-req-vibe2 (vibe2: .t2.sh -> /root/tmp/core/t4.out
+ clippy + T1s + model-core lib + model all; .dk.sh -> dk2.out, dock vs v0.4.102: "difflines 9" = only the parts-after
+ lines missing (v0.4.102 dump had parts-after on) = clean; .gpf.sh -> gpf3.out, compare with /root/tmp/core/gpf-102.txt,
+ expected: only Fillet 3 message differs), core-pf-smooth4 (ymini .pfull.sh -> /root/tmp/core/pf-smooth4.out; compare per
+ doc with pf-base.cmp after stripping timings: sed -E 's/; (reopened and )?regenerated in.*//; s/ \(its features.*//').
+ Tell lead the results; after it lands tell qa (cli-delete-gpf = v0.4.102 but Fillet 3's message; dock = v0.4.102).
+Impeller ticket (IMPELLER-FILLET-ANSAUG-ERROR, P2 exists): with kept-first still Error "Unfilleted edge overlapped by
+ fillet." (vibe2 run /root/tmp/core/imp2.out; live Ok 76 faces). Picks: 1 smooth (edge 1 Extrusion/Offset) + 8 sharp at
+ z -4 (/root/tmp/core/imp1.out). Next: which pick overflows (kernel fillet_overflows, features.cpp ~10553).
  (3) after: P1 ticket for c2-impeller-loft "Fillet Ansaugflansch zum Gehaeuse" (live OK, ours Error before/after;
   lead: file it with the edges involved, take it after trunk-hanger stage 2). Probe output /root/tmp/core/imp1.out
   (several fillets print; pick the one that errors). Not yet verified that a smooth edge is in its pick.
