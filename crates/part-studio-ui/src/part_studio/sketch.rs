@@ -1835,6 +1835,7 @@ impl PartStudioView {
                 if let (Some(e), Some(c)) = (ent, ed.cursor) {
                     ed.glyph_row_at = Some((e, c));
                     self.ui.glyph_row_places.insert(e, c);
+                    self.ui.glyph_row_moves.insert(e, self.ui.pointer_last.map_or(DVec2::ZERO, |l| l.1));
                 }
                 if let Some(old) = old {
                     self.linger_glyphs(old, cx);
@@ -1982,6 +1983,8 @@ impl PartStudioView {
             ViewportEvent::Hover(_) | ViewportEvent::PointerMove { .. } if self.context_menu.is_some() => false,
             ViewportEvent::Hover(gpu_id) => self.sketch_hover(*gpu_id, vp, window, cx),
             ViewportEvent::PointerMove { position, modifiers } => {
+                let step = self.ui.pointer_last.map_or(DVec2::ZERO, |(last, step)| if position.distance(last) > 0.0 { *position - last } else { step });
+                self.ui.pointer_last = Some((*position, step));
                 let released = self.ui.sketch_hover_held_at.is_some_and(|h| h.distance(*position) > 0.5);
                 if released {
                     self.ui.sketch_hover_held_at = None;
@@ -2079,6 +2082,7 @@ impl PartStudioView {
                         if let Some(e) = hov.filter(|_| ed.hover != hov) {
                             ed.glyph_row_at = Some((e, p));
                             self.ui.glyph_row_places.insert(e, p);
+                            self.ui.glyph_row_moves.insert(e, self.ui.pointer_last.map_or(DVec2::ZERO, |l| l.1));
                         }
                         // A line left: its glyphs linger (onto one of them, too).
                         left = ed.hover.filter(|_| ed.hover != hov);
@@ -6635,6 +6639,14 @@ impl PartStudioView {
                         // Live 1716: below the curve on a short grey leader.
                         hang = true;
                         (x, y, -10.0 + 22.0 * kf, 14.0)
+                    } else if let (true, Some(noshape_sketch::Curve2::Circle { .. }), Some(&p)) = (hover_row, data.sketch.curve(g.entity), self.ui.glyph_row_places.get(&g.entity)) {
+                        // A hovered circle's row (Show constraints off): its glyph nearest the pointer ~40 px off the
+                        // pointer's last move on its screen-up side, 3 px back along it; after a jump, straight above
+                        // (live2 hm1216-goff-place: 11 walked shows, 35-42 px across, -20..+9 along).
+                        let Some((px, py)) = project(p) else { continue };
+                        let (tx, ty) = circle_row_spot(self.ui.glyph_row_moves.get(&g.entity).copied().unwrap_or_default());
+                        let first = if tx < -11.0 { tx - 22.0 * (n - 1.0) } else { tx };
+                        (px, py, first - 10.0 + 22.0 * kf, ty - 10.0)
                     } else if matches!(data.sketch.curve(g.entity), Some(noshape_sketch::Curve2::Circle { .. })) {
                         // A circle's row: left of it at its centre's height, its first glyph centred 41 px out from the
                         // rim on a grey leader, the next 22 px on, at any zoom (live2 hm1216-gconc, -gon-zd, Show
@@ -8701,6 +8713,20 @@ fn point_glyph_spot(pointer: Option<(f32, f32)>) -> (f32, f32) {
     let len = (dx * dx + dy * dy).sqrt();
     let (ux, uy) = if dx > 0.0 { (dy / len, -dx / len) } else { (-dy / len, dx / len) };
     (R * ux, R * uy)
+}
+
+/// A hovered circle's nearest glyph centre (Show constraints off) from the pointer, given its last move (viewport px, y
+/// down): 40 px along the move's perpendicular on the screen-up side (moving down: left; up: right), 3 px back along it;
+/// straight above after a jump or no move.
+fn circle_row_spot(step: DVec2) -> (f32, f32) {
+    let len = step.length();
+    if !(0.5..=50.0).contains(&len) {
+        return (0.0, -40.0);
+    }
+    let d = step / len;
+    let n = if d.x > 0.0 { DVec2::new(d.y, -d.x) } else { DVec2::new(-d.y, d.x) };
+    let at = n * 40.0 - d * 6.0;
+    (at.x as f32, at.y as f32)
 }
 
 /// The centre of the circle through three points (none when they are in a line).

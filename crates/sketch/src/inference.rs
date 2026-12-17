@@ -274,6 +274,9 @@ fn excluded(sk: &Sketch, ctx: &InferenceContext, id: EntityId) -> bool {
 /// [`InferenceContext::snap_radius`]. On screen a point is live's square instead (see [`infer`]).
 pub const POINT_REACH: f64 = 8.5 / 7.5;
 pub const MIDPOINT_REACH: f64 = 6.0 / 7.5;
+/// A lone sketch Point's square on screen next to a curve's point's, half 9 px (live2 sk1216-inf-vtx-point, -line-point:
+/// 8.4 px off snaps, 9.6 doesn't; a Point 8.4 px off beats a model vertex 6 px off).
+const LONE_POINT_SQUARE: f64 = 9.0 / 7.5;
 /// On screen a midpoint is a box along its curve there, under 7.5 px along it and 7.75 px across (live/feel
 /// sketch-gaps 1a: along a lone line's middle 6 px snaps, 7 doesn't, across 7 does; sketch-snaps reachZoomA "L
 /// midpoint", a steep line, 7.5 px across and 5 along snaps, 8.3 across doesn't; live2 dfa656df68
@@ -378,6 +381,10 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
         Some(m) => m.box_len(v) < r && left_ok(v),
         None => v.length() <= headless,
     };
+    let lone_in_point = |v: DVec2| match ctx.screen {
+        Some(m) => m.box_len(v) < r * LONE_POINT_SQUARE && left_ok(v),
+        None => v.length() <= r_point,
+    };
     // A curve's middle: a box along the curve there (`MIDPOINT_ALONG` by `MIDPOINT_ACROSS`; sk28-trim-drag-through-undo
     // s23: 5.9 px off wakes it).
     let in_mid = |v: DVec2, along: DVec2| match ctx.screen {
@@ -393,10 +400,12 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
     };
     // role of points (center vs endpoint)
     let mut centers: Vec<EntityId> = Vec::new();
+    let mut owned: Vec<EntityId> = Vec::new();
     for e in sk.entities() {
         if let Some(c) = e.center() {
             centers.push(c);
         }
+        owned.extend(e.point_refs());
     }
     let mut best_h: Option<(f64, EntityId, DVec2)> = None;
     let mut best_v: Option<(f64, EntityId, DVec2)> = None;
@@ -408,7 +417,7 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
         }
         match &e.geometry {
             Geometry::Point { pos } => {
-                let on_point = in_point(*pos - cursor, r_point);
+                let on_point = if owned.contains(&e.id) { in_point(*pos - cursor, r_point) } else { lone_in_point(*pos - cursor) };
                 if on_point {
                     let kind = if centers.contains(&e.id) { InferenceKind::Center } else { InferenceKind::Endpoint };
                     push(&mut out, kind, *pos, Some(e.id), None, vec![AutoConstraint::CoincidentPoint(e.id)], 0);
@@ -484,6 +493,18 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                 };
                 if seen(q - cursor) <= r && (!matches!(c, Curve2::Circle { .. } | Curve2::Arc { .. }) || left_ok(q - cursor)) {
                     push(&mut out, InferenceKind::OnCurve, q, Some(e.id), None, vec![AutoConstraint::OnCurve(e.id)], 3);
+                }
+            }
+        }
+    }
+    // Where two curves cross within a point's square of the pointer: on both (live2 sk1216-inf-isect-end: a Line started
+    // on two lines' crossing lights both and takes COINCIDENT twice), below a midpoint in reach (live sketch-gaps 1a).
+    let near: Vec<(EntityId, Curve2)> = out.iter().filter(|i| i.kind == InferenceKind::OnCurve).filter_map(|i| Some((i.entity?, sk.curve(i.entity?)?))).collect();
+    for (k, (ea, ca)) in near.iter().enumerate() {
+        for (eb, cb) in &near[k + 1..] {
+            for x in crate::intersect::intersect(ca, cb, 1e-12) {
+                if in_point(x.point - cursor, r_point) {
+                    push(&mut out, InferenceKind::OnCurve, x.point, Some(*ea), None, vec![AutoConstraint::OnCurve(*ea), AutoConstraint::OnCurve(*eb)], 2);
                 }
             }
         }
@@ -1231,6 +1252,34 @@ mod tests {
         assert_eq!(got(6.0), Some(vec![AutoConstraint::HorizontalWith(ORIGIN)]));
     }
 
+    /// Live2 sk1216-inf-isect-end: a Line started on two lines' crossing is on both.
+    #[test]
+    fn a_start_on_two_lines_crossing_is_on_both() {
+        let mut sk = Sketch::new();
+        let h = sk.add_line(v(-60.0, 0.0), v(100.0, 0.0));
+        let u = sk.add_line(v(0.0, -40.0), v(0.0, 100.0));
+        let ctx = InferenceContext { tool: SketchTool::Line, snap_radius: 7.5, screen: Some(crate::geom::ScreenMetric(glam::DMat2::IDENTITY)), ..Default::default() };
+        let first = infer(&sk, v(2.0, -1.0), &ctx).into_iter().next().expect("a snap");
+        assert_eq!(first.position, v(0.0, 0.0), "{first:?}");
+        assert!(first.constraints.contains(&AutoConstraint::OnCurve(h)) && first.constraints.contains(&AutoConstraint::OnCurve(u)), "{first:?}");
+    }
+
+    /// Live2 sk1216-inf-vtx-point / -line-point: a lone sketch Point snaps 8.4 px off (to the pointer's right), 9.6 doesn't; a
+    /// line's end keeps its 7.5 px square.
+    #[test]
+    fn a_lone_point_reaches_9_px_a_lines_end_7p5() {
+        let mut sk = Sketch::new();
+        let p = sk.add_point(v(100.0, 0.0));
+        let l = sk.add_line(v(200.0, 0.0), v(300.0, 50.0));
+        let ctx = InferenceContext { tool: SketchTool::Line, snap_radius: 7.5, screen: Some(crate::geom::ScreenMetric(glam::DMat2::IDENTITY)), ..Default::default() };
+        let got = |at: DVec2| infer(&sk, at, &ctx).first().map(|i| i.constraints.clone());
+        assert_eq!(got(v(91.6, 0.0)), Some(vec![AutoConstraint::CoincidentPoint(p)]), "8.4 px left of the Point");
+        assert_eq!(got(v(100.0, 8.4)), Some(vec![AutoConstraint::CoincidentPoint(p)]), "8.4 px below it");
+        assert_ne!(got(v(90.4, 0.0)), Some(vec![AutoConstraint::CoincidentPoint(p)]), "9.6 px off");
+        let (s, _) = sk.entity(l).and_then(|e| e.endpoints()).unwrap();
+        assert_ne!(got(v(200.0, 8.4)), Some(vec![AutoConstraint::CoincidentPoint(s)]), "a line's end 8.4 px off");
+    }
+
     /// A line's middle is a box along the line, under 7.5 px along by 7.75 across (`MIDPOINT_ALONG`): live/feel
     /// sketch-gaps 1a, 6.5 px along snaps, 7.5 doesn't; sketch-snaps "L midpoint", 5 along and 7.5 across snaps, 5.5
     /// and 8.3 doesn't; live2 ev1213-...-then-end-above-it s24, a walk 8.3 px across beside line 2's middle, none;
@@ -1315,7 +1364,9 @@ mod tests {
             assert_eq!(kind(&sk, v(7.0, len)), Some(InferenceKind::Vertical), "{len}: 7 px off plumb");
             assert_eq!(kind(&sk, v(8.0, len)), None, "{len}: 8 px off plumb");
         }
-        let p = sk.add_point(v(100.0, 60.0));
+        // (A line's end, as measured; a lone Point reaches further: `a_lone_point_reaches_9_px_a_lines_end_7p5`.)
+        let l = sk.add_line(v(100.0, 60.0), v(160.0, -80.0));
+        let (p, _) = sk.entity(l).and_then(|e| e.endpoints()).unwrap();
         let on = |sk: &Sketch, d: DVec2| infer(sk, v(100.0, 60.0) + d, &ctx).first().is_some_and(|i| i.entity == Some(p));
         assert!(on(&sk, v(-7.0, 0.0)) && !on(&sk, v(-8.0, 0.0)), "straight out: 7 px, not 8");
         assert!(on(&sk, v(0.0, 7.0)) && on(&sk, v(0.0, -7.0)) && !on(&sk, v(0.0, 8.0)), "up and down: 7 px, not 8");
