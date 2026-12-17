@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-17 06:57 UTC; NOW trunk-hanger "1.5" stage 1 in checks; rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
+RESUME HERE (12-17 07:16 UTC; NOW trunk-hanger "1.5": land stage 1, then stage 2; rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
 ymini2, or ymini when ymini2 is busy; timeout >= 5000 s) or vibex9 (default); land queue vibe2. ymini and ymini2 are
 different Macs: compare times only within one host.
 Kernel/brep/C++: bool's gate + g++-13 vibex9. RULING f1bedcbd58: model-core-only changes need NO bool gate: full Mac
@@ -61,12 +61,19 @@ NEXT (lead 12-17 04:4x, in order):
     Trunk-hanger: all 4 corners build (T balls 2.745 mm along, corner b ball 1.235 mm; tools ~3.0 mm3). Land if parity
     shows 0 other differences + clippy + model-core lib + model all (ruling f1bedcbd58); sphere corner is NOT right for
     conic sections (1.5 is CONIC rho 0.5): change to live's patch when f15.json is in.
-    NEXT (stage 2, WIP in /root/tmp/core/th-wip-0700.{patch,rs}, with TMPT probes): edges 89/78 (z 2.5) and 147/164
-    end free where their faces turn TANGENT: `fades(end)` makes such convex ends vanish like concave ones (no run-on,
-    size check off). Ball path then gets through build, but the lofts ending in the vertex fail ("incompatible
-    sections"/StdFail_NotDone) and one corner-b-side loft (-18.37,-18.23,14.50) is inside out. NOTE fades also hits the
-    earlier R3.5 fillet's edges 7/9/13/108/111 (parity risk). Probe: core-knf .th1m.sh on ymini2 (doc kept in
-    ~/noshape-host/tmp/core-knf-th/doc; log dbg.log there); .th1.sh = vibe2 version.
+    STAGE 1 STATUS: lead OK to land on 0 other differences. vibe2 checks -> /root/tmp/core/thchk.out (bg). Branch parity
+    DONE (ymini2): 163/189, 2565/2681 (= main's count). Base (core-pbase d179e6d7da, ymini) -> /root/tmp/core/
+    th-pf-base.out: diff the "features match" lines of both; if only timing differs and thchk is clean: from core-knf
+    `git diff --name-only origin/main | xargs touch -c` + NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh.
+    STAGE 2 (worktree core-th2 = stage 1 + WIP with TMPT probes; also /root/tmp/core/th-wip-0700.{patch,rs}):
+    `fades(end)`: a convex free end whose faces turn tangent vanishes like a concave one (no run-on, size check off);
+    then every edge builds but three LOFTS fail (/root/tmp/core/th10.out; sections dumped on ymini2
+    ~/noshape-host/tmp/core-th2-th/secs_*.brep + starts_*.txt via TMPD): (1) edge 89 (fades at z 2.5 -> junction at
+    (-27.5,-3.75,9.58)): sections grow evenly from the vertex but the last (junction ball) jumps 0.71 -> 1.13 mm in
+    0.5 mm: StdFail_NotDone (look at that junction ball first); (2) edge 23 (6/61, from (-20.54,-14.61,28.70) to
+    (-20.22,-12.30,29.58)) 10 plain sections: "incompatible sections" (wire orientation?); (3) edge 12 side (near
+    (-18.5,-18.45,14.9)) loft inside out. fades also touches the earlier R3.5 fillet (edges 7/9/13/108/111): parity
+    risk. Probe: core-th2 .th1m.sh on ymini2. Lead: if f15.json isn't in when stage 2 builds, ask live2 directly.
  2. BSURF 233 -> ~400 ms step (P1, ours 398 vs live 1370): bisect first-parent main between ce0b3a6871 [245] 237 ms and
     924a5fa1d5 [368] 408 ms (qa's /root/qa-scratch/bin/bsbis2.sh LO HI THR; its bsbis2-245-368 run stopped at start).
  3. Fillet smooth-edge wording (qa compat 03:54; psui d9e30f4b30 renames any failing Fillet with a smooth pick): match
