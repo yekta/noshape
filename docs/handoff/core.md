@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-17 03:55 UTC; NOW: knifehandle Fillet 1; rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
+RESUME HERE (12-17 04:32 UTC; knifehandle Fillet 1 QUEUED fcc0a2ed; rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
 ymini2, or ymini when ymini2 is busy; timeout >= 5000 s) or vibex9 (default); land queue vibe2. ymini and ymini2 are
 different Macs: compare times only within one host.
 Kernel/brep/C++: bool's gate + g++-13 vibex9. RULING f1bedcbd58: model-core-only changes need NO bool gate: full Mac
@@ -44,32 +44,20 @@ QUEUED 12-17 01:1x (core-var): 57a640f1 VARIABLE-SKETCH-STALE (user P0) "a sketc
  If it fails in the queue: fix forward in core-var. When landed: remove core-var + vibex9 ~/agents/core-var/target.
 LANDED 12-16/17: 93e76f8bfc (BSURF 1123 -> 398 ms) and 3ea2439f61 (translated features keep Onshape's id order).
 LOFT-MID-KNOT stays PARKED (lead 12-16 18:2x; fits in /root/tmp/core/lk/arc.py).
-NOW (P1; build on vibe2 or the Mac, NOT vibex9): KNIFEHANDLE-FILLET1-ERROR, worktree core-knf, all UNCOMMITTED
- (backup /root/tmp/core/knf-wip-1217.patch). Still 31/32 (Fillet 1 ERROR now). Live Handle: JvC side, JvG cap, JvS main
- round, JvW top round, JvK/JvO corner patches (triangle F on JvG (-0.47,-8.22,6.78), A/B on JvC). Live's fillet takes
- the Handle 205333 -> 205166 (167 mm3); ours before it 205688 (in band).
- WIP blend_section.rs ball_tools: fold skip; jump checks by ratio; BRIDGE at each bump (centre where the ball touches
- A, B, F; 7 sections, F held, A->B walked; `find(back)` for y+): both corners = live. NEW 12-17: `breaks.push` at each
- bridge's first and last section -> the closed loop becomes 4 open support-run pieces (corner, run, corner, run;
- volumes 6.5/80.1/6.9/60.3 mm3), same path as runs whose contact crosses faces.
- FOUND 12-17 (kernel probe bool_replay::tmpk_knf_* in core-knf, data vibe2 ~/tmp/core/knf/{part,tool,secs,pieces}.brep
- + starts.txt; scripts .knf5.sh (cut probe), .knf9.sh (loft variants, TMPV=subset:mode, TMPP hook in features.cpp
- loft_impl for bare lofts), .knf10.sh (regen + parity), .knf11.sh (direct build of the pieces, NOSHAPE_BLEND_DIRECT_DEBUG)):
- the one closed loft's 3 faces all self-intersect (pinched at F, overshoot where sections go 0.25 -> 3 mm apart near
- y=0); its cut gives 1358 at any fuzzy <= 1e-7 (Common = 0); NO loft setting (centripetal/iso/smooth/degree 3/ruled/
- evened) cuts right: the sides lie on the B-spline part faces, so the direct build is the way. Old decline "no blend
- face" = side 0 off part face 1 by 0.0002 mm + a reversed-normal point on side 2. With the 4 pieces every side lies on
- the part; the direct build now declines "a part face that wouldn't split": part face 1 (Handle's periodic B-spline
- side, seam + degenerate edge) gets 4 cuts forming the closed contact loop A->B, B->B', B'->A', A'->A; split_face
- reaches BOPAlgo_BuilderFace, which makes NO areas (no early return). Prints added (TMPJ piece cut uv/inside, domain
- u0/period, bound uv/splits) - run .knf11.sh, out /root/tmp/core/knf16.out (a run was going at 03:5x).
- NEXT (lead 12-17 03:5x): move the periodic face's seam away from the loop before splitting (re-parametrise so the seam
- sits at a u the loop never reaches, split, map back); a general seam-crossing split only if a loop can wrap all
- round. Then: corner pieces' arc/F-side faces self-intersect (pinch at F) - check the direct build keeps them;
- Fillet 1 to live's 6/10/7; full Mac parity (0 other diffs; kernel change = ruling 096f115deb: + kernel/model tests +
- g++-13), model-core lib, model all, land. Remove probes: TMPJ prints (blend_section.rs, blend_direct.cpp lies_on/
- split_face/piece/domain/bound, the #include <cstdlib> lines added), TMPP hook + includes in features.cpp, tmpk_* tests
- in bool_replay.rs, TMPD in `let deep`, knf-probe2.patch lines (`git apply -R` minus edited lines).
+QUEUED 12-17 04:30: fcc0a2ed "knifehandle's Fillet 1 built directly round its handle" (KNIFEHANDLE-FILLET1-ERROR,
+ ruling 096f115deb, lead OK 04:1x). blend_section.rs ball_tools: fold skip, jump checks by ratio, BRIDGE at each cap
+ bump (7 sections, F held) with `breaks` so the closed loop becomes 4 support-run pieces (corner, run, corner, run).
+ blend_direct.cpp: curve_by_feet keeps u/v continuous across a periodic seam (the contact loop WRAPS the handle,
+ u -1 round; the feet flipped 0<->1 at the seam, curve 51 mm off; split_face's seam-crossing path then works, no
+ re-seam needed); a blend-blend section line whose ends both sit at a vertex both blends share (within 1e-3 size)
+ is skipped (the two runs touch at the corner's held F, 0.08 mm crossing). Result 32/32, Handle 6 faces 205532.83.
+ Checks: vibe2 clippy, kernel 709, model-core lib 158, model all 830, g++-13; full Mac release parity ymini2 (branch)
+ vs ymini (main 440a36ae5b): only the target (162 -> 163/189, 2564 -> 2565); saved docs (bool gate's 189, main key
+ 11455a43) regenerated by the branch: 0 picks lost, only Fillet 1 Error -> Ok. Release ymini2: Fillet 1 624 ms, doc
+ 1498 vs live 983 (x1.5, under 2x: no speed ticket). If it fails: fix forward in core-knf (backup patches
+ /root/tmp/core/knf-wip-1217{,b}.patch hold the probes). After landing: remove core-knf, vibe2 ~/agents/core-knf,
+ ~/tmp/core/{knf,ksaved}; core-pbase is detached at 440a36ae5b (base for Mac A/Bs: .pfull.sh).
+NEXT: ask the lead (next SCORE cause by document count).
 Cleanup when F29 work ends: core-hd2 (lead: remove after this handoff lands), core-f15 (uncommitted CORNER3 debug, never land) (untracked .pb.sh .pbp.sh .dmp.sh), ymini ~/noshape-host/tmp/core-cf,
  ymini2 ~/noshape-host/{tmp,agents}/core-{cf,pbase}, vibex9 ~/agents/core-cf; core-cf untracked .*.sh.
 PARKED: core-se ba397f6128 WIP split-edge sense (ruling aebefa2d6a; TICKETS SURFACE-SENSE-PARASOLID P3).
