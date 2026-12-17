@@ -7,20 +7,23 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-17 04:0x UTC)
+## RESUME HERE (12-17 10:5x UTC)
 FIRST: re-arm the waiter: `bash /root/qa-scratch/bin/wait4.sh` (background, timeout 7200000; one at a time; after editing its unit list
 TaskStop the old one; add a unit with sed `<last>; do` -> `<last> <new>; do`). Output: line 1 SPD30REL-DONE, 2 Mac alerts+fails, 3 cut-auto
-' compat ' lines, 4 'qa cut' alerts, line N = unit N-4 of its `for u in` list (235 units, last qa-rc102; decode:
+' compat ' lines, 4 'qa cut' alerts, line N = unit N-4 of its `for u in` list (239 units, last qa-vfui102; decode:
 L=$(grep -o 'for u in [^;]*' bin/wait4.sh | head -1 | sed 's/for u in //'); echo $L | tr ' ' '\n' | sed -n 'Np'), then loop.log,
-uipdepq, NETSTORE count, GREEN. Notes: /root/qa-scratch/scores-1212.txt (tail = state). Last green be9353bf5.
-- v0.4.102 eef2f8b13c: FINAL GO SENT 04:02. Lead tags at 05:00 on 3-OS green. NEXT AFTER THE TAG (lead): release smoke on the
-  published builds: install, open strong-hook-like docs, variable-follow check (bin/varfollow.py with the release CLI; + in the app: a
-  #width-driven sketch dimension shows the new value), point-glyph clicks (Show constraints off). Until the tag: resume emptyq2.
-  Evidence: compat/rc102-uip.txt: 77/87 match, 0 regressions vs green be9353bf5 (10 differ the same on both; skasm has the paths),
-  RACE3 2: typed 25 + #width 48 hold after 3 s and after reopen. ops sketch_get PASS (v0.4.101 FAIL). Race takes archived in
-  suites/rc102/takes/ (removed from qa-bisect). bin/rc102r.sh = 2-take rerun on vibe2 via a nohup'd slot ticket.
-- bool asked: live's counts for cli-delete-crash Part 5 (ours 72/159/92): request in live/REQUESTS.md (live/qa/delete-crash-topo-1217);
-  send bool closer/further when it lands.
+uipdepq, NETSTORE count, GREEN. Notes: /root/qa-scratch/scores-1212.txt (tail = state).
+- v0.4.102 (eef2f8b13c, published 08:13): release smoke GO sent 10:5x; lead closed it. Logs compat/rel-0.4.102-{install,mac,speed}.txt/.log,
+  Windows evidence compat/win102/summary.txt. Smoke scripts: bin/rel0102.sh, mac0102.sh, rel102spd.sh (speed vs the last release on
+  ymini2 with both released macOS CLIs, flags A/B'd by abmac.sh: no timing on vibex9), vfui102.sh (app variable follow: vf102 takes in
+  suites/vf102/takes; Show dimensions has no recorded state, so a frame compare; + glyph baselines on the last release and green).
+  For the next release copy these four with V/P bumped; rel0102 deletes its local download, so later steps re-download.
+- NEXT (lead 10:5x): SKETCH-DIM-RESHAPE (TICKETS, skasm, P? until live): live request "qa 2026-12-17 10:43" -> live/qa/dim-reshape-1217
+  (typed vs variable reshape of the vars rectangle). When it lands: set the priority from live's corners and tell skasm (before/after
+  sizes in the row). Then emptyq2 (qa-uip-emptyq2, on "EMPTYQ-DONE ... m of 4449": report to the lead) and the 17:00 pre-cut checks.
+- Glyph takes hm1216-goff-del / -gconc-glyph differ on v0.4.101 and v0.4.102 alike; green 30e6c2004 matches gconc, goff-del at s106
+  (skasm's OFF-row work).
+- bool's Part 5 live compare: CLOSED (lead skipped delete-crash-topo-1217; bool cuts a minimal repro if ever needed).
 - Tonight's nightly timing skipped (its vibe2 slot hold cancelled for rc102; lead OK). SLAB-PAIRS closed (301e8e9396).
 - v0.4.102 RE-CUT 2e9ab73274 (release/v0.4.102 from main 99691e406f; CI 49906888530): GO SENT to the lead 23:03 (unit qa-delta102,
   bin/delta102.sh; compat/delta-2e9ab732.txt, compat/2e9ab732.txt, compat/2e9ab732-verdict-alerts). A/Bs vs v0.4.101 on ymini2: 5267 1.21->1.21,
