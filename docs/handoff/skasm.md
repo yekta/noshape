@@ -1,32 +1,37 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-17 05:40 UTC. Read docs/DECISIONS.md
+Updated 2026-12-17 06:55 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 12-17 05:40 UTC
-- QUEUED 05:2x bd39f08b (2 commits from skasm-mac on main 2c2a068134): 1c5fc7cd89 the main-red fix (a point's glyph-row test
-  walks to the row with no time passing: on loaded Linux the GPU-pick waits ran the 550 ms GLYPH_LINGER out; main RED at
-  1f36aff43 04:38) + bd39f08be1 = the failed 013084a1 (same cause in its OFF test's last approach) with the same fix. vibex9
-  t145 sketch_glyph 20/20. Lead: send the sha when it lands. Lead rule: T1 tests never depend on wall-clock pick time.
-- UNCOMMITTED in skasm-mac (patch ~/tmp/skasm/rest-0505.patch + later edits): skdim18 (2nd length dim made once the 1st has a
-  value), sk38 (second_size refuses the same kind only), hover hold (Point tool + Esc: a move in place relights, cm1216-sk-point;
-  an Esc mid-shape keeps holding: ui.sketch_hover_held_by_esc), hm1217-dim-circ (an arc + its own end placed: "A dimension
-  cannot be added between a curve and one of its points.", CURVE_AND_OWN_POINT). Mac t141: clippy clean, scene 499, ops ok, psui
-  1277/1278 (esc_ending_a_chain... failed -> the held_by_esc fix); t146 re-checks. If green: commit, land.sh, tell psui the sha.
-- qa rc102 takes: skdim18 + sk38 fixed (above); line-on-line-mid x4 + mid-origin-zout wait for live2 hm1217-ibjoin; sk37 s28:
-  a selected line's badge row sits 20 px across it, inside a small rectangle, over the next edge's midpoint (live2 probe
-  hm1217-rectsel queued); sk36 s59 (VERTICAL vs PERPENDICULAR) not started.
-- live2 hm1217-dim rows: (1) ANGLE opposite quadrant of crossing lines = reflex 315: angle_sector's reflex needs both line
-  bodies from the vertex; use the picked side of a line the vertex is inside (smart_dimension + preview 11594 +
-  sketch orient_angle_sector need the pick points). (2) done (uncommitted). (3) point-line across the line: contradicts
-  dm455 (placed_across_the_line); live2 probe hm1217-plx queued. (4) look while placing / placed: ext gap 1.3 px placing,
-  8-9 px placed; overshoot 4.4 placing, 3.2-4 placed; arrows 16-17 long, max width 6.7-7.6; dim line ~1-1.4 px past the
-  pointer; text 12-13 px mid-grey (#858788 placing, #5f5f60 placed), centred on the dim line (ours 4 px left, 6 px narrower).
-- isect-end s97 (endpoint vs crossing): conflicts with the sketch-gaps 1a matrix row; left.
-- NEXT: land the uncommitted batch; dim rows 1 and 4; then live2's probes as they come; rp60 leftovers.
-- Hosts: Mac slot for crate tests; vibex9 for Linux checks/replays (~/bin/slot inside, never timeout around slot).
+### STATE 12-17 06:55 UTC
+- LANDED: bd39f08b as eb77a15f (main-red fix + 013084a1; lead 06:0x, main green). QUEUED 06:0x b1e232d0 (skdim18, sk38,
+  cm1216-sk-point hover hold, hm1217-dim-circ; psui told). Lead will report its land.
+- P0 (lead 06:0x, user "the dimension tool isn't drawn properly"; relay lead-scratch/relay/live2-c153-0750.md "hm1217-dim row
+  5" + live2 rows 1-4 + look addendum). UNCOMMITTED in skasm-mac on b1e232d0, Mac t149 running (scene/app-core/psui):
+  - row 5 / lead 1: a short dimension (text doesn't fit between the arrowheads) keeps its line + arrows under the text, the
+    line run on to the text box's side past q1 (`around_text`, `DimLine` returned by dim_segments/linear_dim; DimGraphic.line).
+    Live p6: line from place-31 px to the far ext line. Test a_short_dimension_keeps_its_line_and_arrows_under_its_text (ok).
+  - row 1 / lead 3: angle between crossing lines: a line the vertex is inside takes its picked side as body
+    (angle_sector(.., picked)); smart_dimension_picked (picks' points); preview hints preview_angle_hints. Test
+    an_angle_between_crossing_lines_placed_behind_both_picked_sides_is_the_reflex (45/135/315/135; t149 re-runs it).
+  - look / lead 5: ext gap 9 px, overshoot 3 px (linear_dim); arrow geometry 15.25 x 5.5 (1.5 px strokes ink 16 x 7);
+    labels centred on their laid-out text (app-core RowBox offset is from the top centre now; preview + GPUI paths
+    justify_center). Live's text is black too (darkest px 7,7,7); its 1 px taller / 6 px wider text is the capture host's
+    fallback font (serifed '1'), not a size: left alone. Live2's preview gap 1.3 px vs placed 8-9 not split (same values).
+  - row 2 / lead 2 (point-line placed across): NOT done. dm455-pt-line-below (live: both picks selected, horizontal line on
+    the x axis from the origin, placed below: nothing) contradicts hm1217-dim-pl (sloped line: made). Waits for live2
+    hm1217-plx (queued; not run at 06:50).
+  - Shots for the lead (before/after, rows 1 + 5): before = ~/tmp/live/ours/dim3/shots-hm1217-dim-flip--t1/29.png (p6) and
+    ~/tmp/live/ours/look1/shots-hm1217-dim-look--t1/50.png; after = vibex9 rp65 (~/tmp/skasm/rp65.sh: app build +
+    NOSHAPE_UI_SHOTS=<dir> run.py for flip/look/ang; built before the centring edit: rerun for row 5's text).
+  - When t149 is green: commit, land.sh from skasm-mac (folds b1e232d0 if still queued), shots to the lead.
+- qa rc102 takes: line-on-line-mid x4 + mid-origin-zout: live2 hm1217-ibjoin-1/-2 takes are in l24/rt/out (not read yet);
+  sk37: hm1217-rectsel t1/t2 in l24/rt/out (not read yet); sk36 s59 not started.
+- New live2 takes on main (not checked against ours): hm1217-dim-ppa / -ppb (point-to-point orientation), -linea/-lineb.
+- isect-end s97 left (conflicts with sketch-gaps 1a). rp60 leftovers after.
+- Hosts: Mac slot for crate tests; vibex9 for app builds/replays (~/bin/slot inside).
 
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
