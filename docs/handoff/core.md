@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-17 07:26 UTC; NOW trunk-hanger "1.5" stage 2 (stage 1 queued d9c17446); rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
+RESUME HERE (12-17 07:54 UTC; NOW trunk-hanger "1.5" stage 2 (stage 1 queued d9c17446); rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
 ymini2, or ymini when ymini2 is busy; timeout >= 5000 s) or vibex9 (default); land queue vibe2. ymini and ymini2 are
 different Macs: compare times only within one host.
 Kernel/brep/C++: bool's gate + g++-13 vibex9. RULING f1bedcbd58: model-core-only changes need NO bool gate: full Mac
@@ -65,19 +65,27 @@ NEXT (lead 12-17 04:4x, in order):
     model-core lib 158/158, model all 830/830). If it fails in the queue, fix forward from core-knf first.
     Stage 2: edge 89 ends at a junction with straight edge 36 at (-27.5,-3.75,9.58) (junction(): rolling_ball on the
     straight edge's supports); its stations run to 1.073 of edge 89.
-    STAGE 2 (worktree core-th2 = stage 1 + WIP with TMPT probes; also /root/tmp/core/th-wip-0700.{patch,rs}):
-    `fades(end)`: a convex free end whose faces turn tangent vanishes like a concave one (no run-on, size check off);
-    then every edge builds but three LOFTS fail (/root/tmp/core/th10.out; sections dumped on ymini2
-    ~/noshape-host/tmp/core-th2-th/secs_*.brep + starts_*.txt via TMPD): (1) edge 89 (fades at z 2.5 -> junction at
-    (-27.5,-3.75,9.58)): sections grow evenly from the vertex but the last (junction ball) jumps 0.71 -> 1.13 mm in
-    0.5 mm: StdFail_NotDone (look at that junction ball first); (2) edge 23 (6/61, from (-20.54,-14.61,28.70) to
-    (-20.22,-12.30,29.58)) 10 plain sections: "incompatible sections" (wire orientation?); (3) edge 12 side (near
-    (-18.5,-18.45,14.9)) loft inside out. fades also touches the earlier R3.5 fillet (edges 7/9/13/108/111): parity
-    risk. Probe: core-th2 .th1m.sh on ymini2. Lead: if f15.json isn't in when stage 2 builds, ask live2 directly.
+    STAGE 2 (worktree core-th2 = stage 1 + WIP with TMPT probes; patch /root/tmp/core/th-wip-0820.patch; probe .th1m.sh
+    on ymini2, logs /root/tmp/core/th1N.out, full log ymini2 ~/noshape-host/tmp/core-th2-th/dbg.log). LIVE DATA IN:
+    /root/onshape-research/live/core/trunk-15-1217 (index.md, f15.json): 57 faces all SPLINE 2x3 rational, NO corner
+    patch anywhere (rounds trimmed against each other) -> stage 1's cone-less-ball corner tools must go eventually;
+    T: groove round ends on a cross-section at y=10.25 exactly, branch round SaCOG runs on to y~12.3-12.7; kinks
+    (-27.5,+-3.75,9.584): stepped ends (0.1-0.2 mm edges); 9 three-edged fade faces (apexes listed in f15.json `fades`).
+    WIP pieces: (a) `fades(end)` (convex free end with tangent faces vanishes); (b) `kink_at`: two convex chain edges at
+    a vertex with no shared face, not tangent (edges 89/36, 78/34): no junction ball; both run on (stride r/4) until
+    the section is past the other edge's square end plane (`done`); (c) after the station loop: drop interior stations
+    whose centre/contact is past a junction section's plane (fixed the inside-out loft of edges 12/114; first version
+    testing all wire corners dropped 6 stations on some edges and broke R3.5 edges 4/67: narrowed, result pending th16).
+    REMAINING: (1) lofts from a fade APEX vertex fail (edges 89, 7/9-like at (-7.5,-17.25)/(-11,15.25), (-17.77,2.725)):
+    retries show dropping the vertex works, drop sec 1..3 doesn't (near-apex sections are slivers, legs sum = chord);
+    idea: loft from sec 1 + separate ruled [vertex, sec1] piece, or kernel-side fix. (2) edge 23 (-20.54,-14.61,28.70)
+    ->(-20.22,-12.30,29.58): fails only with its LAST (junction) section + intermediates ("no last"/"ends only" OK);
+    th16 dumps section edges/normals to check a reversed wire. Then parity (R3.5 fillet is a risk), remove TMPT probes.
  2. BSURF 233 -> ~400 ms step (P1, ours 398 vs live 1370): bisect first-parent main between ce0b3a6871 [245] 237 ms and
     924a5fa1d5 [368] 408 ms (qa's /root/qa-scratch/bin/bsbis2.sh LO HI THR; its bsbis2-245-368 run stopped at start).
- 3. Fillet smooth-edge wording (qa compat 03:54; psui d9e30f4b30 renames any failing Fillet with a smooth pick): match
-    live once REQUESTS 12-17 04:34 (live/core/fillet-smooth-mix-1217) is answered.
+ 3. Fillet smooth picks (live/core/fillet-smooth-mix-1217 answered 12-17): a smooth edge among other picks is DROPPED
+    silently (OK, no warning, same result as the others alone); only smooth edges alone fail "Could not fillet smooth
+    edges." (dialog title red, no pick red). Fix = drop smooth picks, not the message.
  Settled 12-17: pipe Boundary Top/Bottom INFO = live (no fix); singularities Boundary 398 ms < live 1370 (P1, item 2).
 Cleanup when F29 work ends: core-hd2 (lead: remove after this handoff lands), core-f15 (uncommitted CORNER3 debug, never land) (untracked .pb.sh .pbp.sh .dmp.sh), ymini ~/noshape-host/tmp/core-cf,
  ymini2 ~/noshape-host/{tmp,agents}/core-{cf,pbase}, vibex9 ~/agents/core-cf; core-cf untracked .*.sh.
