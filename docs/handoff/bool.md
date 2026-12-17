@@ -2,31 +2,38 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-16 22:3x UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-17 00:5x UTC.
 
-## RESUME HERE (12-16 22:3x UTC): offplane fix + edge1 gate running
-- Shell-only LANDED 21:14: 2ca95d1513, c7460c7ba9, 0e4e5fa151 (gate CHECK knurls-only: replay 4900 = 4900, models 163 =
-  163, shells 2 = 2). In v0.4.102 (release/v0.4.102 2e9ab73274). F29 fix 804375cab4 and savedgate ef14bd66cb landed
-  earlier (DECISIONS addb534cc2: a saved doc losing a pick fails the gate).
-- GATE RUNNING: bool-gate-offedge (started 22:26, vibe2) on bool-offplane 1642bfdf76 = main 93e76f8bfc + 2ad4236864
-  (0709613871 fixed: an off-plane edge end must also lie within its own vertex's tolerance; bool-corpus 234646df (1e-7
-  vertex 1.59e-7 off) declines again -> OCCT's 3 faces, now a small case in crates/kernel/tests/data/bool;
-  cli-suppress-segv Shell 2's vertex is 5e-6 so still ours) + 1642bfdf76 (edge1 c8f191fb69, march.rs). Kernel 709
-  pass, g++-13 syntax-check clean. Output /root/bool-scratch/gate-offedge.out ("== GATE DONE"). Lead: report the
-  verdict; on PASS / knurls-only CHECK land it (rebase, diff --stat, touch -c, land.sh unit, QUEUE_HOST=vibe2).
-  (gate-v4.sh isn't executable: run `systemd-run ... bash /root/bool-scratch/gate-v4.sh <wt> <sha> <name>`.)
-- Next: SHELL-HANG-SHELL5-SPEED P0 (qa: cli-shell-hang-pre Shell 5 1332 ms vs live ~321), SLAB-REDO-NEAR-EMPTY P2
-  (probe /root/bool-scratch/nearempty-probe.diff), edge-section stage 1b, rim_chamfer_cut's tool built directly.
-- Worktrees: bool-offplane (gating), bool-edge1 (folded into the gate: remove after the land), bool-bisect (landed;
-  vibex9 target; .bis.sh .bisrun.sh .t1.sh .ver2.sh), bool-mt (Mac; detached + uncommitted rim_chamfer fix, .parmac.sh;
-  probe branch bool-mt-probe-0c0f), bool-savedgate (landed).
-- TOOLS (vibe2 ~/tmp is pruned after 12 h: keep in ~/agents/bool-keep): f2keep.py, cli-*.noshape docs there. One corpus
-  case: NOSHAPE_BOOL_CORPUS=<dir> brep_replay::brep_corpus_replay; a doc's features: NOSHAPE_SAVED_DIR=<dir>
-  regen_profile::saved_documents (ops). Gate "new:" lines name the case FILE (bool-corpora/<corpus>/<name>.brep).
-- CLEANUP: worktrees bool-hat2, bool-fillet, bool-bisect (+ vibex9 target), bool-edge1, bool-shellfix, bool-savedgate,
-  bool-offplane after its land; origin branches bool-slabpairs, bool-slabskip; vibe2 ~/agents/bool-keep/new-cli,
-  ~/tmp/bool/sd, ~/tmp/bool/sp*; vibex9 ~/agents/bool-keep/bis/saved-test, ~/tmp/bool/{c2346,sup}; local
-  /root/bool-scratch/rel100, svt, c2346; ymini2 bool-ab par-* chk-* fil-*.
+## RESUME HERE (12-17 00:5x UTC): offplane fix + edge1 gate running; Shell 5 profile
+- LANDED today: shell-only 2ca95d1513/c7460c7ba9/0e4e5fa151 (21:14); 5a9f18d45b (00:23, 1663 test asserts the shell on
+  every OS: 37 faces, 4844.222 mm3, 11451.342 mm2, valid; macOS's one fuse is whole, Linux's redoes; face-by-face same).
+  v0.4.102 re-cut at 2949bbc2ed (lead tags 05:00 on green CI + qa GO).
+- GATE RUNNING: bool-gate-offedge (vibe2, started 22:26, built 23:04) on bool-offplane 1642bfdf76 = main 93e76f8bfc +
+  2ad4236864 (0709613871 fixed: an off-plane edge end must also lie within its own vertex's tolerance; bool-corpus
+  234646df declines again -> OCCT's 3 faces, now a small case in crates/kernel/tests/data/bool; cli-suppress-segv
+  Shell 2's vertex is 5e-6, still ours) + 1642bfdf76 (edge1 c8f191fb69, march.rs). Kernel 709 pass, g++-13 clean.
+  Output /root/bool-scratch/gate-offedge.out ("== GATE DONE"; re-arm the wait: until grep -q "GATE DONE" ...).
+  WHEN IT ENDS: verdict to the lead at once; PASS / knurls-only CHECK -> land bool-offplane (fetch, rebase origin/main,
+  diff --stat (4 files: march.rs, rust_boolean.cpp, 234646df1ada46a2.{brep,txt}), touch -c, land.sh unit with
+  NOSHAPE_LAND_QUEUE_HOST=vibe2), tell lead the main shas. Lead OK'd landing on pass (misses v0.4.102). Then remove
+  worktrees bool-offplane + bool-edge1 and vibe2 copies of bool-offplane(-gate).
+  (gate-v4.sh isn't executable: `systemd-run ... bash /root/bool-scratch/gate-v4.sh <wt> <sha> <name>`.)
+- SHELL-HANG-SHELL5-SPEED P0 in progress (worktree bool-bisect, branch bool-shell5 = main, script .s5.sh): unit
+  bool-s5c on vibex9 = release saved_documents on vibex9 ~/tmp/bool/sh5/cli-shell-hang-pre.noshape with
+  NOSHAPE_SHELL_DEBUG -> /root/bool-scratch/s5.out (stage times per Shell). The old T2 probe shell::shellhang_shell5_probe
+  (STEP input) is stale: 28.8 s, 21.9 s in "slabs: pocket one by one", 173 mm3 off live: measure the doc instead.
+- Then: SLAB-REDO-NEAR-EMPTY P2 (probe /root/bool-scratch/nearempty-probe.diff), edge-section stage 1b,
+  rim_chamfer_cut's tool built directly.
+- Worktrees: bool-offplane (gating), bool-edge1 (folded in), bool-bisect (Shell 5; vibex9 warm target), bool-mt (Mac,
+  clean at main + .parmac.sh; branch bool-mt-probe-0c0f), bool-savedgate (landed).
+- TOOLS: one corpus case: NOSHAPE_BOOL_CORPUS=<dir> brep_replay::brep_corpus_replay; a doc's features:
+  NOSHAPE_SAVED_DIR=<dir> regen_profile::saved_documents (ops). Gate "new:" lines name the case FILE
+  (bool-corpora/<corpus>/<name>.brep). Mac: NOSHAPE_RB_HOST=ymini2 /root/bool-scratch/rb-ymini.sh bash <script> from
+  bool-mt (write only under ~/noshape-host: log to ../x.log).
+- CLEANUP: worktrees bool-hat2, bool-fillet, bool-shellfix, bool-savedgate, bool-edge1/bool-offplane after the land;
+  origin branches bool-slabpairs, bool-slabskip; vibe2 ~/agents/bool-keep/new-cli, ~/tmp/bool/sd, ~/tmp/bool/sp*;
+  vibex9 ~/agents/bool-keep/bis/saved-test, ~/tmp/bool/{c2346,sup,sh5}; local /root/bool-scratch/rel100, svt, c2346;
+  ymini2 bool-ab par-* chk-* fil-*, ~/noshape-host/agents/1663-run.log.
 
 ## Earlier (12-13 14:0x UTC): 1663 stack LANDED
 - LANDED: f19e627a (599 + Windows heal) as 6a861201 10:45; volume switch 3a1d4b39 (df314786c2). Worktrees bool-winprobe/
