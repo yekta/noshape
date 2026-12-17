@@ -7732,6 +7732,17 @@ impl PartStudioView {
         let is_text = text_menu.is_some();
         let text_face = text_menu.is_some_and(|t| !self.text_outline_near(t));
         let text_line = text_menu.filter(|_| !text_face).and_then(|t| self.text_outline_line_near(t));
+        // The whole text lit (a letter's region under the pointer): the right-click also preselects the text's curve there, a
+        // letter's outline or a box line in reach, and Delete counts it (live2 c293: 0 to 5 px "Delete 2 sketch entities",
+        // 8 px "Delete sketch entity").
+        let whole_text = matches!(&self.hover, Some(Reference::SketchRegion { key, .. }) if text_letter_glyph(key).is_some());
+        let box_line_near = |t: u32| {
+            let (Some(ed), Some(d)) = (self.sketch.as_ref(), self.sketch_data(cx)) else { return false };
+            let (Some(p), Some(m)) = (ed.cursor, ed.screen_metric()) else { return false };
+            let mut lines = d.texts.iter().filter(|x| x.id == t).flat_map(|x| x.box_lines.iter().copied());
+            lines.any(|l| d.sketch.screen_distance_to(noshape_sketch::EntityId(l), p, &m).is_some_and(|x| x <= ed.world_per_px * 6.0))
+        };
+        let preselected = text_menu.filter(|_| whole_text).is_some_and(|t| self.text_outline_near(t) || box_line_near(t));
         let text_plane = self.edit.as_ref().filter(|_| text_face).and_then(|e| e.dialog.read(cx).feature.params.query("sketchPlane").first().cloned());
         let view = cx.entity();
         let menu = crate::os_menu::OsMenu::build(window, cx, move |mut m, window, cx| {
@@ -8127,6 +8138,7 @@ impl PartStudioView {
                 let label = if dim_is_dimension { "Delete dimension" } else { "Delete sketch entity" };
                 m = m.separator().item(item(label, Box::new(move |this, w, cx| this.dim_menu_action(cid, "delete", w, cx))).icon_name("menu-delete"));
             } else if n > 0 && !tool_active {
+                let n = n + usize::from(preselected);
                 let label = if n == 1 { "Delete sketch entity".to_string() } else { format!("Delete {n} sketch entities") };
                 m = m.separator().item(item(&label, Box::new(|this, w, cx| this.sketch_delete(w, cx))).icon_name("menu-delete"));
             }

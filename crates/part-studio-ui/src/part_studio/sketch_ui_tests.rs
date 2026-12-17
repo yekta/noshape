@@ -16871,6 +16871,50 @@ fn a_text_right_clicked_inside_a_letter_has_edit_text(cx: &mut TestAppContext) {
     }));
 }
 
+/// Live2 c293 (hm1217-tdel-*, -tcnt-*, take 1 and 2 alike): with the whole text lit, a right-click also preselects the
+/// text's curve under the pointer (a letter's outline or a box line, 0 to 5 px off) and Delete counts it; 8 px off a
+/// curve, the text alone.
+#[gpui::test]
+fn a_text_lit_whole_counts_the_curve_its_right_click_preselects(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "sketch-text-rclick-count", Tool::Select);
+    let (feature, key, bottom) = cx
+        .update_window(window, |_, _, cx| {
+            view.update(cx, |v, cx| {
+                let id = v.with_sketch(cx, |_, data| { let id = data.add_text("NOSHAPE", "Open Sans", false, false, DVec2::new(0.005, 0.01), 0.01).unwrap(); data.sketch.solve(); id }).unwrap();
+                let d = v.sketch_data(cx).unwrap();
+                let lines = d.texts.iter().find(|t| t.id == id).unwrap().box_lines.clone();
+                let ends = |l: u32| { let (a, b) = d.sketch.endpoints(noshape_sketch::EntityId(l)).unwrap(); (d.sketch.point(a).unwrap(), d.sketch.point(b).unwrap()) };
+                let bottom = lines.iter().map(|l| ends(*l)).filter(|(a, b)| (a.y - b.y).abs() < 1e-9).min_by(|x, y| x.0.y.total_cmp(&y.0.y)).unwrap();
+                (v.sketch.as_ref().unwrap().feature, vec![0, ((noshape_sketch::text::glyph_id_base(id)) << 1) | 1], bottom)
+            })
+        })
+        .unwrap();
+    let wpp = 0.000275;
+    let delete_row = |cx: &mut TestAppContext, at: DVec2| {
+        cx.update_window(window, |_, w, cx| {
+            view.update(cx, |v, cx| {
+                v.context_menu = None;
+                if let Some(ed) = &mut v.sketch {
+                    ed.selection.clear();
+                    ed.cursor = Some(at);
+                    ed.world_per_px = wpp;
+                }
+                v.hover = Some(Reference::SketchRegion { sketch: feature, key: key.clone() });
+                v.open_sketch_context_menu(gpui_kit::point(px(600.), px(400.)), None, w, cx);
+            })
+        })
+        .unwrap();
+        draw(cx, window);
+        let got: Vec<String> = cx.update(|cx| view.read(cx).context_menu.as_ref().map(|(_, m, _)| m.read(cx).labels()).unwrap_or_default());
+        got.last().cloned().unwrap_or_default()
+    };
+    // (In the O's hole, 8.9 px from its outline and 18 px over the box's bottom: the text alone.)
+    assert_eq!(delete_row(cx, DVec2::new(0.02, 0.015)), "Delete sketch entity");
+    // 3 px over the box's bottom line, between letters: the text and the line.
+    let mid = (bottom.0 + bottom.1) * 0.5;
+    assert_eq!(delete_row(cx, mid + DVec2::new(0.0, 3.0 * wpp)), "Delete 2 sketch entities");
+}
+
 /// Live tx186-edit-bold s45, tx186-new-italic s31: a text right-clicked within reach of a letter's outline (the O's
 /// hole 2.5 px off it) has the curve's Curve/surface analysis… instead of Section view… and View normal to through its
 /// plane; 8.9 px off (regular), the hole's region gives those (text23-edit-rclick s22).
