@@ -16883,12 +16883,14 @@ fn a_text_right_clicked_inside_a_letter_has_edit_text(cx: &mut TestAppContext) {
     let got: Vec<String> = cx.update(|cx| view.read(cx).context_menu.as_ref().map(|(_, m, _)| m.read(cx).labels()).unwrap_or_default()).into_iter().filter(|l| l != "———").collect();
     assert_eq!(got[..4], ["Confirm Sketch 1", "Edit text", "Extrude…", "Revolve…"], "{got:?}");
     assert_eq!(got.last().map(String::as_str), Some("Delete sketch entity"), "{got:?}");
-    // (Live s22: no Copy / Transform, Construction or analysis; Section view… and View normal to through its plane.)
-    for gone in ["Copy sketch entities", "Transform sketch entities", "Construction", "Curve/surface analysis…", "Align view with vertical axis"] {
+    // (Live s22: no Copy / Transform or Construction; Section view… and View normal to through its plane, after the
+    // face's Curve/surface analysis… (hm1217-tdel-dt-n1 s40, a DOM read).)
+    for gone in ["Copy sketch entities", "Transform sketch entities", "Construction", "Align view with vertical axis"] {
         assert!(!got.iter().any(|l| l == gone), "{gone}: {got:?}");
     }
     let at = |l: &str| got.iter().position(|g| g == l);
     assert!(at("Section view…").is_some_and(|s| at("Clear selection").is_some_and(|c| s < c)), "{got:?}");
+    assert_eq!(at("Curve/surface analysis…").map(|i| i + 1), at("Section view…"), "{got:?}");
     assert_eq!(at("View normal to").map(|i| i + 1), at("View normal to sketch plane"), "{got:?}");
     // The text reads as one selected entity (live text23-delete s22).
     cx.update(|cx| view.update(cx, |v, cx| {
@@ -17046,7 +17048,7 @@ fn a_text_right_clicked_on_a_letters_outline_has_curve_analysis(cx: &mut TestApp
     assert_eq!(got.iter().rev().nth(1).map(String::as_str), Some("Align view with vertical axis"), "{got:?}");
     // Far from every outline (below the text, inside its box's reach of nothing): its plane's items.
     let far = menu(cx, DVec2::new(0.02, 0.003), glyph);
-    assert!(far.iter().any(|l| l == "Section view…") && far.iter().any(|l| l == "View normal to") && !far.iter().any(|l| l == "Curve/surface analysis…"), "{far:?}");
+    assert!(far.iter().any(|l| l == "Section view…") && far.iter().any(|l| l == "View normal to"), "{far:?}");
 }
 
 /// Live text23-move-drag s22: a drag from inside the O (20, 15) of NOSHAPE's box at (5.155, 10.044) holds the text still

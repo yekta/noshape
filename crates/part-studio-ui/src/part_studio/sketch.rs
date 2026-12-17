@@ -7755,8 +7755,8 @@ impl PartStudioView {
                 ed.selection.push(h);
             }
         };
-        // A selected sketch text's menu (live text23-edit-rclick s22): Edit text, Extrude…, Revolve…, the sketches'
-        // Hide, Section view… and View normal to through its plane; no Copy / Transform, Construction or analysis.
+        // A sketch text's menu (live hm1217-tdel-dt-n1 s40): Edit text, Extrude…, Revolve…, the sketches' Hide,
+        // Curve/surface analysis…, Section view… and View normal to through its plane; no Copy / Transform or Construction.
         // Right-clicked on a letter's outline (live tx186-edit-bold s45): Curve/surface analysis… in their place.
         let is_text = text_menu.is_some();
         let text_face = text_menu.is_some_and(|t| !self.text_outline_near(t));
@@ -8063,7 +8063,9 @@ impl PartStudioView {
             if n > 0 && !tool_active && other_sketches {
                 m = m.item(item("Hide other sketches", Box::new(move |this, _, cx| this.hide_sketches(this_sketch, cx)))).item(item("Hide all sketches", Box::new(|this, _, cx| this.hide_sketches(None, cx))));
             }
+            // (Live hm1217-tdel-dt-n1 s40, a DOM read: the face's Curve/surface analysis… before Section view….)
             if let Some(r) = text_plane.clone().filter(|_| !tool_active) {
+                m = m.item(item("Curve/surface analysis…", Box::new(|this, w, cx| this.curve_analysis_from_menu(w, cx))));
                 m = m.item(item("Section view…", Box::new(move |this, w, cx| this.section_through(r.clone(), w, cx))).icon_name("menu-section-view"));
             }
             if !tool_active && !text_face && (n == 0 || curves_selected) {
