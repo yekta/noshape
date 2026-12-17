@@ -2549,6 +2549,39 @@ fn line_then_dimension_tool(cx: &mut TestAppContext, name: &str) -> (AnyWindowHa
     (window, view)
 }
 
+/// Live2 hm1217-dimreach (a, b, c1): the Dimension tool picks a circle's rim and a line to 6 px above them, not 7, and to
+/// 5 px below, not 6 (hm1217-flow s123: 7.77 px inside the rim places the other circle's diameter).
+#[gpui::test]
+fn the_dimension_tool_picks_a_rim_or_a_line_to_6_px_above_and_5_below(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "dim-reach", Tool::Circle);
+    click(cx, window, &view, (500., 400.));
+    click(cx, window, &view, (580., 400.));
+    keys(cx, window, &["escape", "escape"]);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Line, w, cx))).unwrap();
+    click(cx, window, &view, (300., 600.));
+    click(cx, window, &view, (450., 600.));
+    keys(cx, window, &["escape", "escape"]);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Dimension, w, cx))).unwrap();
+    draw(cx, window);
+    let reach = |cx: &mut TestAppContext, kind: noshape_sketch::EntityKind, px: f64| cx.update(|cx| {
+        let v = view.read(cx);
+        let (d, ed) = (v.sketch_data(cx).unwrap(), v.sketch.as_ref().unwrap());
+        let e = d.sketch.entities().find(|e| e.kind() == kind).unwrap().id;
+        // The rim's top and the line's middle, `px` screen pixels up.
+        let on = match d.sketch.curve(e) {
+            Some(noshape_sketch::Curve2::Circle { center, radius }) => (0..3600).map(|i| center + DVec2::from_angle(i as f64 * std::f64::consts::TAU / 3600.0) * radius).min_by(|a, b| { let y = |q: DVec2| on_screen_in(v, q, cx).unwrap().y; y(*a).total_cmp(&y(*b)) }).unwrap(),
+            Some(noshape_sketch::Curve2::Line { a, b }) => (a + b) * 0.5,
+            _ => unreachable!(),
+        };
+        let down = ed.screen_map.unwrap().2;
+        v.in_sketch_reach(e, on - down * px, cx)
+    });
+    for kind in [noshape_sketch::EntityKind::Circle, noshape_sketch::EntityKind::Line] {
+        let picked = [6.0, 7.0, -5.0, -6.0].map(|px| reach(cx, kind, px));
+        assert_eq!(picked, [true, false, true, false], "{kind:?} picked at 6 and 7 px above, 5 and 6 px below");
+    }
+}
+
 /// Live session-1118 2d (retaken 3 of 3): in the iso view a rectangle's bottom line picked with the Dimension tool and a
 /// placement click 8 mm under it places the dimension and opens its box.
 #[gpui::test]

@@ -1126,18 +1126,20 @@ impl PartStudioView {
 
     /// Whether sketch entity `e` is within live's pick reach of plane point `p`, on screen
     /// (SKETCH-SCREEN-SPACE-REACH): a point in its 16 px pick square (live tarc581); a curve outside the sketch's regions within the 5 px square round
-    /// the pointer (woolsthorpe MOUSE_PICK_RADIUS_PX), inside one 7 px straight out. The Dimension tool's preselection
-    /// reaches a line from 8 px, not 9 (live/feel/sketch-snaps.json "toolNotes").
+    /// the pointer (woolsthorpe MOUSE_PICK_RADIUS_PX), inside one 7 px straight out. The Dimension tool reaches a line
+    /// or a rim 6 px above it and 5 below (live2 hm1217-dimreach).
     pub(super) fn in_sketch_reach(&self, e: noshape_sketch::EntityId, p: DVec2, cx: &App) -> bool {
         let Some(ed) = self.sketch.as_ref() else { return false };
         let Some(d) = self.sketch_data(cx) else { return false };
         let r = ed.world_per_px * 10.0;
         // Live (live2 11-17 hover-p0): a line lights to 7 px in sketch mode (8 gives the region or plane), a point to 10.
-        // (Between the last offset that lights and the first that doesn't: 7 / 8 px, the Dimension tool's 8 / 9; live fc11d's
-        // iso walk lit a 16° line 8 px below it, 7.69 across, and not 9, 8.65.) Trim's piece lights to 6 px, not 7 (live2
-        // sktools-1118).
+        // (Between the last offset that lights and the first that doesn't: 7 / 8 px; live fc11d's iso walk lit a 16° line
+        // 8 px below it, 7.69 across, and not 9, 8.65.) Trim's piece lights to 6 px, not 7 (live2 sktools-1118).
+        // The Dimension tool lights and picks a line or a circle's rim to 6 px above it and 5 below, not 7 / 6: 6 px from
+        // the pointer's spot half a pixel lower (live2 hm1217-dimreach a, b, c1; sketch-snaps 11-13's 8 px is outvoted).
+        let dim_at = |p: DVec2| ed.screen_map.map_or(p, |(_, _, down)| p + down * 0.5);
         let curve_r = ed.world_per_px * match ed.tool {
-            Tool::Dimension => 8.5,
+            Tool::Dimension => 6.0,
             // A lone circle or arc lights whole, 8 px either side (DECISIONS 12-16, live2 hms1216-trim-*).
             Tool::Trim if matches!(d.sketch.kind(e), Some(noshape_sketch::EntityKind::Circle | noshape_sketch::EntityKind::Arc)) && d.sketch.meets_nothing(e) => 8.5,
             Tool::Trim => 6.5,
@@ -1156,7 +1158,8 @@ impl PartStudioView {
             // lines light to 7 px across them, 8 gives the region (a square's reach is ~9.6 px across a 30° line).
             (None, Some(_)) if d.text_of_entity(e).is_some() => true,
             (None, Some(m)) if ed.tool != Tool::Select || self.sketch_region_pick_at(p).is_some() => {
-                d.sketch.screen_distance_to(e, p, &m).is_some_and(|x| x <= curve_r)
+                let at = if ed.tool == Tool::Dimension { dim_at(p) } else { p };
+                d.sketch.screen_distance_to(e, at, &m).is_some_and(|x| x <= curve_r)
             }
             (None, Some(m)) => d.sketch.screen_box_distance_to(e, p, &m).is_some_and(|x| x <= ed.world_per_px * OUTSIDE_SQUARE),
             (None, None) => d.text_of_entity(e).is_some() || d.sketch.curve(e).is_some_and(|c| c.closest(p).2 <= r),
