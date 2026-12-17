@@ -1330,7 +1330,7 @@ fn shellhang_shell5_strip_probe() {
     }
 }
 
-/// The fuzz Shell corpus (SHELL_CORPUS=<dir> of <case>.brep + <case>.txt: "face <n>" lines, 1-based, then "shell
+/// The fuzz Shell corpus (SHELL_CORPUS=<dir> of <case>.brep + <case>.txt: "face <n>" lines from 0, then "shell
 /// thickness <t> outward <0|1> method <m>"): each case's volume, faces, time, path, edges, vertices and history digest,
 /// one line per case, on 4 threads (tools/bool/gate-host.py's Shell check: ours against NOSHAPE_BOOL_RUST=0).
 #[test]
@@ -1348,7 +1348,7 @@ fn shell_corpus_probe() {
                 let spec = std::fs::read_to_string(txt).unwrap();
                 let Ok(solid) = read_brep(&txt.with_extension("brep")) else { continue };
                 let faces = solid.faces();
-                let rm: Vec<Shape> = spec.lines().filter_map(|l| l.strip_prefix("face ")).filter_map(|n| n.trim().parse::<usize>().ok()).filter_map(|n| faces.get(n - 1).cloned()).collect();
+                let rm: Vec<Shape> = spec.lines().filter_map(|l| l.strip_prefix("face ")).filter_map(|n| n.trim().parse::<usize>().ok()).filter_map(|n| faces.get(n).cloned()).collect();
                 let Some(head) = spec.lines().find(|l| l.starts_with("shell ")) else { continue };
                 let w: Vec<&str> = head.split_whitespace().collect();
                 let (t, out) = (w[2].parse::<f64>().unwrap(), w[4] == "1");
@@ -1389,7 +1389,7 @@ fn shell_corpus_case_probe() {
     let spec = std::fs::read_to_string(case.with_extension("txt")).unwrap();
     let solid = read_brep(&case.with_extension("brep")).unwrap();
     let faces = solid.faces();
-    let rm: Vec<Shape> = spec.lines().filter_map(|l| l.strip_prefix("face ")).filter_map(|n| n.trim().parse::<usize>().ok()).filter_map(|n| faces.get(n - 1).cloned()).collect();
+    let rm: Vec<Shape> = spec.lines().filter_map(|l| l.strip_prefix("face ")).filter_map(|n| n.trim().parse::<usize>().ok()).filter_map(|n| faces.get(n).cloned()).collect();
     let head = spec.lines().find(|l| l.starts_with("shell ")).unwrap();
     let t: f64 = head.split_whitespace().nth(2).unwrap().parse().unwrap();
     println!("solid {:.6} mm3, {} faces, thickness {} mm", vol(&solid) * 1e9, faces.len(), t * 1e3);
