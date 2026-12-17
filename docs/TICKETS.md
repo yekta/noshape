@@ -4,6 +4,16 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## qa 12-17 16:52: 17:00 cut held (lead: NO-GO stands; fresh GO after these land and the speed A/B is clean, cut off-train); owner core
+- [ ] P0 **DOCK-SMOOTH-FILLET-FAILS (core)** the user's dock (and its AppleWatchDock copy), compat on green 800b8f77 vs v0.4.102:
+  B - Cakil Tasi › Halka Round Ok -> Error 'Could not fillet smooth edges.', then B - Cakil Tasi › USB Pencere R Ok -> Error 'Select
+  edges or faces to fillet.' The user built it in Onshape, so live fillets those edges: the smooth-edge rule (live/core/
+  fillet-smooth-mix-1217: only a pick set of smooth edges alone fails) misfires here. Private doc: the mode-700 copies only, never live.
+  compat/cut-1217-1650.txt "Ok -> Error against v0.4.102".
+- [ ] P0 **DELETE-GPF-CHAMFER-SHELL-OKERR (core; to bool if it is the batched Shell)** ticket doc cli-delete-gpf, same run: Part
+  Studio 1 › Chamfer 4 Ok -> Error 'Distance of chamfer on face too large.', Shell 5 Ok -> Error 'Select faces to remove.' (v0.4.102
+  Ok both). core is finding the commit.
+
 ## qa 12-17 16:19: impeller Fillet Ansaugflansch fails where live builds it (lead 12-17: parity gap, gets a ticket; not a cut regression); owner core
 - [ ] P2 **IMPELLER-FILLET-ANSAUG-ERROR (core)** corpus c2-impeller-loft, Part Studio 1 › Fillet Ansaugflansch zum Gehaeuse: Error in
   0.4.89 ('Unfilleted edge overlapped by fillet.') and on main (800b8f77 'Failed to fillet selections.'; 4af9af4c 'Could not fillet smooth
