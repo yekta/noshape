@@ -1,42 +1,43 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-17 21:20 UTC. Read docs/DECISIONS.md
+Updated 2026-12-17 22:16 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 12-17 21:20 UTC (NEXT: t175 clippy result -> commit preach (uncommitted in skasm-mac) + land; then hexdrag s101 pick debug once rp86 is done)
-- LANDED earlier: hexdrag arm (419fe6afcc), text count (9a240e7bee), ibjoin-1 s155 square (cbf0947570).
-- QUEUED 6f48eb6f from skasm-mac (2 commits): walk test + walkmidsq b/f/a/d/e (c = known gap, comment); rect tiles
-  (Show off: selected line's row only on hover; plain click hides it while on it; Shift click keeps it at rest until
-  something else hovers; ui.tile_row_click; test a_selected_lines_tile_row_shows_on_hover_and_a_shift_click_keeps_it).
-  Row placement history (recttile2-q3 +24/+10 px) not fitted.
-- UNCOMMITTED in skasm-mac: PREACH fix: InferenceContext.came_from (lines within INFERENCE_PX of the pointer before its
-  move to a Line's start; scene click_from set in tool_down when clicks empty, line_came_from) -> Perpendicular at any
-  distance (inference.rs square_near). Test a_line_started_straight_from_a_line_is_perpendicular_to_it_however_far_off.
-  Mac: sketch 64+242, scene 513 ok; clippy hit an incremental-dir error, rerun t175.sh (log ~/tmp/skasm/t175.log).
-  If clean: commit "skasm: a Line started straight from a line is PERPENDICULAR to it however far off (live2
-  hm1217-preach s6-s12; s10-hov: after a rest elsewhere, the reach)" and land.sh.
-- WALK-MID-SQUARE (lead: keep square): IB lit at click only in b/f = the outcome itself; at rest lit in a,b,c,d,f; a/c/d
-  lose IB on the replay's first 0 px repeat before the click. c stays a gap.
-- rp85 (binary 20:58): ibjoin-1 t1/t2 match, groove-n match (P1 clear), preach s6 + s10-hov match, s7-s12 differ
-  (PERPENDICULAR vs VERTICAL: the fix above), salign a/b/d match, salign-c differs s36 (live PERPENDICULAR / ours
-  HORIZONTAL: ours keeps a 2nd HORIZONTAL with line 2's end after the (30,30) 400 ms hover; suspect near_last_line_end
-  in the ctx woken chain or woken points not dropped by a rest; not started).
-- rp86 (tdel x12) waiting in vibex9's slot (unit skasm-rp88c, log ~/tmp/skasm/rp86.log). Don't build on vibex9 until it
-  is done (rb.sh would replace its binary).
-- HEXDRAG s101 still differs (rp88): both move the spline end +11.01 mm; live re-solves fit points (arm grabbed), ours
-  grabbed the spline body (hover 64 = spline at viewport (990,516) = plane (42.27,-20.10); UI-DUMP step 100 hover 64).
-  Live's recording has no hover at s99/s100. Lead: pick first. At our press arm 7.40 px / spline 7.38 px, end point
-  10.5 px (outside the 8 px square): handle_tip_pick's beside should take the arm. The UI test (GPU, RENDERING on) DOES
-  light the arm at both (42.18,-20.04) and (42.27,-20.10), so the replay's sketch differs (selfix derivatives
-  (45.52,49.57) both ends; hexagon). Next: eprintln in handle_tip_pick (arms found, px(arm), px(spline), on_point) and
-  replay rp88 alone (~/tmp/skasm/rp88.sh) after rp86; fix the pick, then re-check s101.
-- Run units with systemd-run (local background tasks died at a session restart): e.g. systemd-run -q --unit=skasm-tNNN
+### STATE 12-17 22:16 UTC (NEXT: rp89 hexdrag debug replay result -> fix the arm pick; then P0 SKETCH-DRAG-CARRY-SEL)
+- QUEUED c92eda16 from skasm-mac (4 commits, Mac: sketch 306, scene 516 ok, clippy clean): 2619faa7bb preach (a Line
+  started straight off a line: Perpendicular up to PERPENDICULAR_CAME_FROM_REACH_PX 44, s12 = 43.6 px is the farthest
+  live take; InferenceContext.came_from, scene click_from/line_came_from); ee2761b025 salign-c (a rest >= 250 ms on an
+  empty spot drops start_point_pending: the point under the pointer at l no longer wakes after it); 9568a6e08f qa
+  SKETCH-DIM-CONCENTRIC (constructive scale_for_circle only when something other than Concentric holds the circle's rim:
+  a circle on its centre keeps its size); c92eda16 text box corners (no shared-end Coincident tiles on text box lines;
+  live dt-n1 base-a shot: no corner tiles, its Horizontal tile drawn). Tell qa (ce028be9 via roster) when 9568a6e08f
+  lands; it reruns hm1217-flow by the subject.
+- Earlier stack 6f48eb6f LANDED (6f4da47bdb rect tiles, e55274ccc1 walk test).
+- P0 NEXT after hexdrag (qa, lead 12-17 22:1x): SKETCH-DRAG-CARRY-SEL (TICKETS a9258a3667, live2 drag cells, cell sk,
+  takes t1/t2, step i): line 1 selected, a drag of line 2's free end carries line 1 by the whole drag in live
+  (1.07, -15.11) mm, ours only (0, -15.11).
+- HEXDRAG s101: pointer agrees (replay (42.27,-20.10) at 0.2761 mm/px vs the old UI test's px offset from live's at
+  0.2754). The GPU test at the replay zoom (camera.distance set as dialogs_feel_tests 3801) still lights the arm, but its
+  clicks snap differently (start (0,-29.569), end (45.14,-19.656)), so arm 3.3 / spline 3.6 px: not the replay's
+  geometry (live points (0,-29.8771) (15.1451,-19.964) (30.0148,-29.8771) (45.1599,-19.964), derivatives (45.52,49.57)
+  both ends; replay has the spline SELECTED at s100). rp89 = rp88 with a DBG-ARM eprintln in handle_tip_pick (p,
+  centre, arms with px(arm)/px(spline)/ends, on_point, beside; gated on NOSHAPE_UIP_DUMP): unit skasm-rp89 on vibex9,
+  log ~/tmp/skasm/rp89.log, outputs vibex9 ~/tmp/skasm/rp89/*.stderr (grep DBG-ARM near step 100/101). If the replay's
+  arm px > spline px + 0.5, fix the beside rule from the numbers (lead: the arm's reach in px), then re-check s101.
+- UNCOMMITTED DEBUG in skasm-mac (never commit): sketch.rs DBG-ARM block in handle_tip_pick (~/tmp/skasm/dbg-arm.py
+  added it), sketch_ui_tests.rs dbg_hexdrag_replay_zoom. Remove with `git checkout crates/part-studio-ui` when done.
+- rp86 (tdel x12): every take differs at the right-click (ours took a text box corner's Coincident tile: Copy sketch /
+  Delete dimension rows): the c92eda16 corner fix; rerun rp86 after it lands. tdel-dt-n1 (live "Curve/surface
+  analysis…" row vs ours "Section view…") went to psui (lead).
+- Mac clippy: incremental dirs break ("failed to move dependency graph"): run clippy with CARGO_INCREMENTAL=0
+  (t179/t180.sh). Mac slot is shared with psui: runs may wait 20+ min.
+- Scripts ~/tmp/skasm: t180.sh (scene lib + clippy), t181.sh (dbg GPU test), rp85-89.sh, pick-hunks.py (split one
+  file's diff into commits by keyword). WALK-MID c stays a gap (comment in the test).
+- Run units with systemd-run (local background tasks die at a session restart): systemd-run -q --unit=skasm-tNNN
   -E HOME=/root -E PATH=$PATH -p WorkingDirectory=/root/projects/noshape-wt/skasm-mac bash -c 'NOSHAPE_RB_HOST=ymini2
   timeout 3600 tools/tiers/rb.sh bash -c "$(cat /root/tmp/skasm/tNNN.sh)" > /root/tmp/skasm/tNNN.log 2>&1'.
-- Scripts ~/tmp/skasm: rp85-88.sh, t169.sh (scene walk + psui lib + clippy), t174.sh (sketch + scene + clippy),
-  t175.sh (clippy only). Filter vendor warnings (cocoa|objc2|gpui-pre|kernel).
 - Not yet replayed (script ~/tmp/skasm/rp69.sh): rp63 set, dim-ppa/ppb/linea/lineb.
 
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
