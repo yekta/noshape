@@ -18,6 +18,16 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   concentric, r 17.0591, no dimension. Step 124 types `#d` (10 mm) into circle 1's dimension, Enter (s128). Live: circle 1 r 5, circle 2
   stays r 17.0591. Ours: circle 1 r 5, circle 2 r 17.296 (= 17.0591 x 5 / 4.9315: scaled with circle 1). Takes tests/ui-parity/hm1217-flow--t1/-t2;
   our states /root/qa-scratch/suites/flow1217/out/ (green ccbaf4427a); rerun: systemd unit qa-flow1217b (bin/flow-after.sh <commit>).
+## core 12-17 21:0x: a mixed fillet pick's retry without its smooth edges (lead 12-17 21:0x: P1, held from the cut); owner core
+- [ ] P1 **FILLET-SMOOTH-MIX-RETRY (core)** A fillet picking smooth edges with sharp ones rounds them all (as v0.4.102, the user's
+  dock). Live fillet-smooth-mix-1217: the smooth edge with the block's back edge at 25 mm (tangent propagation on) builds as the back
+  edge alone (7537.54 mm³), and with the front edge at 4.5 mm (propagation off) as the front edge alone (11782.73 mm³); ours fails
+  both (T1 a_smooth_edge_with_a_25_mm_back_round_is_dropped, held), as v0.4.102 does ("Could not fillet smooth edges."). A retry
+  without the smooth picks after a failure fixed both (d1fd39aa81, taken out again) but doubled failing fillets' time (c2-impeller-loft
+  Mac: Fillet Flansch zum Stroemungskanal 2025 -> 3753 ms, Fillet Ansaugflansch 1625 -> 2425 ms, doc 8.0 -> 10.3 s), and built
+  cli-delete-gpf's Fillet 3 where v0.4.102 fails. Bring the retry back only where it costs nothing on a failing fillet: predict when
+  it helps, or retry only after a failure the smooth edge could cause (e.g. the kernel's overflow check naming the edge that
+  overflows: a smooth pick, not a sharp one). Both live cases (1217 25 mm, the groove smooth-mix-1217b 14 faces) as T1s.
 
 ## qa 12-17 16:52: 17:00 cut held (lead: NO-GO stands; fresh GO after these land and the speed A/B is clean, cut off-train); owner core
 - [ ] P0 **DOCK-SMOOTH-FILLET-FAILS (core; fix = core-split-names, lead 12-17 17:16)** the user's dock (and its AppleWatchDock copy), compat on green 800b8f77 vs v0.4.102:
