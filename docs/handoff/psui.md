@@ -32,25 +32,24 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-17 10:48 UTC
+## STATE 2026-12-17 13:45 UTC
 
-Landed since 07:18: psui-om (c4a3a90a55), psui-pl (0becfead51: hover re-asked when the sketch tool switches between a
-drawing tool and another, set_tool + sketch_cancel_leaving; line-h-iso s109), psui-dm (a5f0394f: out of a sketch a
-shown sketch's curves pick through parts, `pick_over` in builder.rs unless the sketch is only shown for now (new
-SceneOptions::shown_for_now); a curve's midpoint behind a part isn't taken (behaviors.rs sketch_midpoint_hidden, CPU
-ray via face_depths, cached in ui.midpoint_hidden); ui_script: another sketch's line midpoint in a sketch = EDGE owner
-null). Queued: psui-d2 fffbe4b9 (dblmid-sel s28: the 2nd press at a selected line's middle sets dblclick_related to
-its sketch, row related + line blue through; Offset drops Implicit/Vertex from model_selection, offset-c s66).
-Worktrees: psui-d2 (remove once it lands), psui-rr (replay tree, checked out at fffbe4b9c4; reuse it).
+Landed today: psui-pl 0becfead51, psui-dm 37d38559d5, psui-d2 24f5ec2b81, psui-oc 79d0f134d1 (Offset drops another
+sketch's picked point, hms1215-offset-c s95), 5e0d4811c0 + b22e353878 (Trim / tool keys l c g r a t m d / any
+constraint drop a selected sketch region; q and Escape keep it; live2 hm1217-flow, -keysel, -toolsel, -toolsel-ch:
+all 8 toolbar tools tried clear it in live).
+Queued: psui-lm c4939cb3 (a selected sketch line keeps its middle only when the pointer stayed on it since its click,
+`ui.clicked_still_hovered`; from elsewhere the midpoint; hm1216-lmid s49, lmid2 s52, lkind s34). Remove worktree
+psui-lm (+ host copies) once it lands. psui-rr = replay tree (detached at 7ac695e3a2; reuse it).
 
-Replay rr1 (18 scenarios, vibe2): 15/18 matched (all cm1216, line-h-iso, none-a/line-a/dim-a). rr3 (dblmid-sel,
-dblmid-unsel, offset-c at fffbe4b9c4) was running at handoff: results in /root/psui-scratch/rr3.out (vibe2
-~/tmp/psui/rr3-*). rr2 had dblmid-unsel match.
+Replays (vibe2, display 395, zrep5.sh): offset-c t1/t2, offset-d t1, lmid, lmid2, dblmid-sel/-unsel,
+dbl-selected-unselected, cm1216 edge/feature-row/sk-constraint/sk-point, line-b all MATCH.
+Open: hm1216-lkind s60: Sweep opened with 2 sketch lines + a midpoint preselected: live both fields empty (red), ours
+fills Sweep path (mod.rs `preselect`: first field that takes it). live2 probe hm1217-sweep-pre (a line alone, a part
+edge alone, region + line) queued; decide from it.
+Open (look): live draws a hovered/selected shown-sketch line through the face; ours doesn't (needs a renderer flag;
+lines' on_top draws only SELECTED).
+Not mine: Windows CI region (skasm: regen debounce wall clock; block_part waits, e1571b0162).
 
-Open: live draws a hovered/selected shown-sketch line through the face (s15 orange, s19 selected); ours doesn't (the
-lines `on_top` instance mode draws only SELECTED, so making the lit copy on_top hid hovered lines: 4 hover-matrix
-failures). Needs a renderer flag (lit = hover too) if wanted. Main CI Windows red in
-audit::preselected_faces_fill_drafts_neutral_plane_and_shells_faces_to_remove: skasm has it; 0becfead51 touched sketch
-tool switching (say_hover_again in set_tool / Esc), told the lead (skasm was over 200k).
-
-Later: Boolean-in look diff, material retakes, r3a/r3b, flange s126.
+Next: unreplayed psui seeds (hms1215-line-c/d/e/g-*/h-jump/h-woken, none-b..g, cm1216 *--t2 takes), then Boolean-in
+look diff, material retakes, r3a/r3b, flange s126.

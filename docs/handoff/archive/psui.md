@@ -5881,3 +5881,26 @@ b1e232d0 (Esc + move in place relights). Next after psui-pl: re-replay zcm + zm 
 psui-om and b1e232d0 land: `zrep5.sh vibe2 <wt> 395 <out> <seeds…>`.
 
 Later: Boolean-in look diff, material retakes, r3a/r3b, flange s126.
+
+## STATE 2026-12-17 10:48 UTC
+
+Landed since 07:18: psui-om (c4a3a90a55), psui-pl (0becfead51: hover re-asked when the sketch tool switches between a
+drawing tool and another, set_tool + sketch_cancel_leaving; line-h-iso s109), psui-dm (a5f0394f: out of a sketch a
+shown sketch's curves pick through parts, `pick_over` in builder.rs unless the sketch is only shown for now (new
+SceneOptions::shown_for_now); a curve's midpoint behind a part isn't taken (behaviors.rs sketch_midpoint_hidden, CPU
+ray via face_depths, cached in ui.midpoint_hidden); ui_script: another sketch's line midpoint in a sketch = EDGE owner
+null). Queued: psui-d2 fffbe4b9 (dblmid-sel s28: the 2nd press at a selected line's middle sets dblclick_related to
+its sketch, row related + line blue through; Offset drops Implicit/Vertex from model_selection, offset-c s66).
+Worktrees: psui-d2 (remove once it lands), psui-rr (replay tree, checked out at fffbe4b9c4; reuse it).
+
+Replay rr1 (18 scenarios, vibe2): 15/18 matched (all cm1216, line-h-iso, none-a/line-a/dim-a). rr3 (dblmid-sel,
+dblmid-unsel, offset-c at fffbe4b9c4) was running at handoff: results in /root/psui-scratch/rr3.out (vibe2
+~/tmp/psui/rr3-*). rr2 had dblmid-unsel match.
+
+Open: live draws a hovered/selected shown-sketch line through the face (s15 orange, s19 selected); ours doesn't (the
+lines `on_top` instance mode draws only SELECTED, so making the lit copy on_top hid hovered lines: 4 hover-matrix
+failures). Needs a renderer flag (lit = hover too) if wanted. Main CI Windows red in
+audit::preselected_faces_fill_drafts_neutral_plane_and_shells_faces_to_remove: skasm has it; 0becfead51 touched sketch
+tool switching (say_hover_again in set_tool / Esc), told the lead (skasm was over 200k).
+
+Later: Boolean-in look diff, material retakes, r3a/r3b, flange s126.
