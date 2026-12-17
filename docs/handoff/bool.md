@@ -42,6 +42,13 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-17 17:18 UT
      close with side walls as by_quadrics does now; the wall is result = outer cut inner (or sewn directly).
   2. Order: after quadrics, before slabs; slabs stay the fallback. Targets: 1b21 picks 0.1 mm 84 f 3170.947, 0.5 mm
      73 f 15544.014; 0f8/ca43 80 f; 1 mm unchanged (49 f 18598.695). Also expected faster than slabs (no 92-slab fuse).
+  FOUND (0), 12-17 21:54 UTC, Mac bool-mt .vs19-21 (vs19-21.out): route "offset" = BRepOffset THROWS (a real failure,
+  1-4 ms). by_quadrics already offsets 1b21's B-spline faces; it refuses the picks only on "two removed faces meet"
+  (faces 11+12 adjacent, shell.cpp ~5811). With face 12 alone at 0.1 mm it builds the whole wall (offsets, corners,
+  edges, faces) and fails only "the wall is invalid": BRepCheck face status 27/22/32 at x=20 mm, y=+-20, z=+-9.8/
+  +-11.5 mm (8 corners), edges InvalidCurveOnSurface/SameParameter (8/11); "repair: no crossing found". At 1 mm face
+  12 alone it refuses "an offset edge vanishes" (edge 15, planes 5/13). So (1) becomes: by_quadrics with removed
+  faces meeting + those corners, not a new free-form builder.
   Not chosen: our brep Boolean for the thin pairs (both failing pairs hold a B-spline slab; brep is planes/cylinders/
   cones only, free-form Booleans are a far bigger build); per-neighbourhood fuse (still OCCT on the same tangent pairs).
 - LIVE numbers (shell-fuzz-1217): 1b21 1 mm 49 f 18598.695; its picks 0.5 mm 73 f 15544.014, 0.1 mm 84 f 3170.947
