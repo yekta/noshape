@@ -26,7 +26,7 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-17 17:18 UT
   it. FOUND (pinch_probe, pn1.out): face 3's loops come within 0.11 um at (14.0, -20.2, 7.55) and ~2 um at
   (26.0, -20.2, 7.57), exactly where live's KFmC (z <= 7.456) and JFO (z >= 7.451) meet: live's import (Parasolid)
   splits a face pinched within tolerance. 0f8/ca43/86905: face counts = live (40/40/13); edges 106/114 vs live 98/106,
-  8 cylinders each (consistent with Parasolid's no-seam count). Reported to the lead: P2/P3, not P1 (fuzz-made pinch). (2) SPEED-SHELL-96-SLABS.
+  8 cylinders each (consistent with Parasolid's no-seam count). Ticketed P3 IMPORT-SPLIT-PINCHED-FACE (lead); seams internal only (checked). (2) SPEED-SHELL-96-SLABS.
 - Slab-route side finding ticketed: SHELL-SLABS-TILTED-STEP (P2).
 - PLAN 0.1 mm (12-17 21:20 UTC, sent to the lead, not started): build the inner wall directly instead of fusing slabs.
   0. First: why BRepOffset_MakeOffset (route "offset") refuses 1b21 0.1 mm in 1 ms (NOSHAPE_SHELL_DEBUG reason). If a

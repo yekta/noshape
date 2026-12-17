@@ -5,6 +5,13 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 (docs/TESTS.md).
 
 ## bool 12-17 22:4x: the slab route's tilted counterbore Shell 0.025 % small; owner bool
+- [ ] P3 **IMPORT-SPLIT-PINCHED-FACE (bool)** (lead 12-17 23:2x): live's STEP import splits a face whose two loops come
+  within tolerance; ours keeps it whole. 1b21da33.step (41 ADVANCED_FACEs; ours 41, live 42): the tilted plane ring at
+  hole (20, -20) top pinches to 0.11 um at (14.0, -20.2, 7.55) mm and ~2 um at (26.0, -20.2, 7.57); live gives two faces
+  meeting there, KFmC (z <= 7.456) and JFO (z >= 7.451) (shell-fuzz-1217 "c1 sliver"; kernel probe shell::pinch_probe
+  in bool-mt). The pinch is fuzz-made; other imports' face counts = live (0f8 40, ca43 40, 86905 13). Their edge counts
+  differ by the seams only (106/114 vs live 98/106, 8 cylinders each): seams internal only (no display polyline, so no
+  hover or pick; ops/FeatureScript counts use shown_topology, without seams).
 - [ ] P2 **SHELL-PARTIAL-VANISH-SLIVER (bool)** (lead 12-17 23:17, parked; live onshape-research/live/bool/shell-fuzz-1217
   "c1 sliver", raw/c1-sliver-*.json): 1b21da33's picks at 0.1 mm (live OK, 84 faces, 3170.947 mm³); ours by_quadrics
   "the wall is invalid", then slabs. At hole (20, -20) top, a tilted plane ring (n (0, -0.5, -0.866), 0.001-0.08 mm wide)
