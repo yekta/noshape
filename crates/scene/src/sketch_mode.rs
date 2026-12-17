@@ -6811,11 +6811,15 @@ impl SketchEditor {
         // (Nor a curve through a point plumb or level with it: the same drop, 4 px above that line's end, takes no
         // COINCIDENT on the line.)
         let curves = || sk.entities().filter(|e| e.kind() != EntityKind::Point && !users.contains(&e.id) && !e.handle_of.is_some_and(|c| users.contains(&c)) && !e.point_refs().contains(&id) && !self.drag_held.contains(&e.id) && !e.point_refs().iter().any(|p| plumb(*p)));
-        // Live (audit 1969): by a line's midpoint the drop takes it (MIDPOINT).
+        // Live (audit 1969): by a line's midpoint the drop takes it (MIDPOINT); an arc's too (live2 hms1215-none-g-point
+        // s65: dropped 0.2 mm from it, MIDPOINT, not COINCIDENT on the arc).
         let mid = curves()
             .filter_map(|e| {
-                let Some(Curve2::Line { a, b }) = sk.curve(e.id) else { return None };
-                let q = (a + b) * 0.5;
+                let q = match sk.curve(e.id)? {
+                    Curve2::Line { a, b } => (a + b) * 0.5,
+                    c @ Curve2::Arc { start_angle, end_angle, .. } => c.point(0.5 * (start_angle + end_angle)),
+                    _ => return None,
+                };
                 Some((e.id, q, in_point(q - pos, r_mid)?))
             })
             .min_by(|a, b| a.2.total_cmp(&b.2));
@@ -17718,6 +17722,22 @@ mod tests {
         let q = data.sketch.add_point(v(0.03, 0.01));
         drag(&mut ed, &mut data, v(0.03, 0.01), v(0.032, PX));
         assert!(data.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Coincident { a, b } if a == q && b == l)));
+    }
+
+    /// Live2 (hms1215-none-g-point s65): a point dropped by an arc's midpoint takes MIDPOINT, not COINCIDENT on the arc;
+    /// elsewhere on the arc, a coincident.
+    #[test]
+    fn a_point_dropped_by_an_arcs_midpoint_takes_it() {
+        let (mut ed, mut data) = editor(Tool::Select);
+        let arc = data.sketch.add_arc(v(0.02, 0.0), v(0.035, 0.0), v(0.005, 0.0));
+        let p = data.sketch.add_point(v(0.0, 0.03));
+        drag(&mut ed, &mut data, v(0.0, 0.03), v(0.02 + PX, 0.015));
+        assert!(data.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Midpoint { point, curve } if point == p && curve == arc)), "MIDPOINT");
+        assert!((data.sketch.point(p).unwrap() - v(0.02, 0.015)).length() < 1e-9, "on the midpoint: {:?}", data.sketch.point(p));
+        let q = data.sketch.add_point(v(0.04, 0.03));
+        let on = v(0.02, 0.0) + DVec2::from_angle(0.5) * 0.015;
+        drag(&mut ed, &mut data, v(0.04, 0.03), on);
+        assert!(data.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Coincident { a, b } if a == q && b == arc)), "COINCIDENT away from the midpoint");
     }
 
     /// Live (user P1 snapping, 11-12): a point dragged onto a line lands on it with a COINCIDENT at 7 px off, not at 9 px.
