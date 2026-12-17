@@ -4,37 +4,40 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-17 12:42 UTC.
 
-## RESUME HERE (12-17 12:42 UTC): 40-face family (1b21da33) slab-fuse bisect running on the Mac
+## RESUME HERE (12-17 14:15 UTC): 40-face family (1b21da33): the part ∩ slab union fails in OCCT's builder
 - SHIPPED: 0e346e3a batched pocket (landed as 52fc9ac4c2, 17:00 cut). 38b2b59ee0 corpus face numbering (0-based) landed
   08:41. Gate "shells N vs main M", TICKETS ~2734/~6688/~8566/~8574/~8589/~8597/~8605/~8612, archive ~5343/~416 rested on
   the old 1-based readers (lead has the list).
-- 3 SHELLS vs OCCT DONE (reported): no correctness bug, all pre-existing (main = batch). 8b2df1c3 / b5fdaf97: volume noise
-  (<= 0.004 mm3). 17488d26: same faces + volume; ours splits 2 hyperbola edges at a vertex nothing else uses (0.64 + 2.87
-  = OCCT's 3.50 mm) -> TICKET P2 (lead): a Fillet/Chamfer pick gets half the edge; merge 2-valent vertices between edges
-  of one curve when the shell is built. Do after the family. Probe: bool-batch test shell::shell_case_vs_occt
-  (NOSHAPE_SHELL_CASE=<case path without ext>), .cmp.sh.
-- RESCAN DONE (0-based): 130 ok (slabs 61, regions 52, quadrics 13, offset 4), 81 err = 65 deliberate Parasolid refusals
-  (no cavity 42, void 22, blind hole 1; users see live's "Could not shell part with selections.", detail.rs) + 16 failing
-  every route (OCCT's Booleans too). The corpus is core's fuzz set: no live captures. live2 answered 3 (REQUESTS line
-  10916, live/bool/shell-fuzz-1217): 1b21da33 OK in live (49 faces, 18598.695 mm3: THE TARGET); 86905a5b fails in live too
-  (ours matches); ea880614 live imports no body (not actionable). Likely live failures too (t 12-25 mm on 20-40 mm parts):
-  8ec111cc, e7f11ef5, df69bc43, c82c0044.
-- NOW: 40-FACE FAMILY (one 60x83.5x40 part, picks differ): 1b21da33 / 2286404a (1 mm), bf37be35 (0.5), 0f8ff1a9 /
-  34128ac8 / ca43c447 (0.1). Lead: target live's 49 faces / 18598.695 on 1b21da33; then check the other five (thin ones
-  may fail in live too: don't force); and refuse fast where ours can tell the fuse will fail (OCCT now takes 14-17 s to
-  fail). Found: face 3 is a 0.07 mm planar ring (closed B-spline outside an ellipse, 2.855 mm2; live splits it in two
-  1.428 faces) that got NO SLAB (inner_point's 7x7 samples miss it). FIX in bool-batch shell.cpp (uncommitted):
-  plane_normal() before slab(), a plane's normal without an inner point. Corpus probe with it (vibe2
-  ~/agents/bool-keep/shp-sliver-*.txt vs shp-batch-*; /root/bool-scratch/shpdiff.py): no change on 211 (ae90ae72 "took
-  too long" -> "failed": load). 1b21da33 still fails: 96 slabs, ours declines "two edges leave a vertex in one direction",
-  OCCT's fuse fails after 16 s (slabs return false silently after quick_boolean).
-- RUNNING: unit bool-bis1 (Mac, bool-mt = bool-batch's shell.cpp/shell.rs on base afdae60c87; bool-mt's old diff saved
-  /root/bool-scratch/bool-mt-prev.diff): test shell::slab_fuse_bisect halves the 96 dumped tools with fuse_all ->
-  /root/bool-scratch/bisect.out (Mac ~/noshape-host/bool-keep/bisect.log). Tools: local /root/bool-scratch/tools-1b21,
-  vibe2 ~/agents/bool-keep/tools-1b21da33027c1317 (dump: bool-batch .dbg.sh, NOSHAPE_SHELL_DUMP_TOOLS + DEBUG,
-  test shell::shell_case_slab_pairs with NOSHAPE_NO_PAIRS=1). Then: why the smallest failing set fails; fix; fast refusal.
+- 3 SHELLS vs OCCT DONE (reported): no correctness bug, all pre-existing. 17488d26 -> TICKET P2 (lead): ours splits 2
+  hyperbola edges at a vertex nothing else uses; a Fillet/Chamfer pick gets half the edge; merge 2-valent vertices
+  between edges of one curve when the shell is built. Do after the family. Probe shell::shell_case_vs_occt, .cmp.sh.
+- RESCAN DONE (0-based): 130 ok, 81 err = 65 deliberate Parasolid refusals (live's wording) + 16 failing every route.
+  live2 answered 3 (REQUESTS line 10916, live/bool/shell-fuzz-1217): 1b21da33 OK in live (49 faces, 18598.695 mm3: THE
+  TARGET); 86905a5b fails in live too; ea880614 live imports no body. Likely live failures too: 8ec111cc, e7f11ef5,
+  df69bc43, c82c0044.
+- 40-FACE FAMILY (one 60x83.5x40 part): 1b21da33 / 2286404a (1 mm), bf37be35 (0.5), 0f8ff1a9 / 34128ac8 / ca43c447
+  (0.1). Lead: live's 49 faces / 18598.695 on 1b21da33; then the other five (don't force thin ones); refuse fast where
+  ours can tell the fuse will fail; commit plane_normal with the family fix (not alone).
+- FOUND so far (all uncommitted in bool-batch, saved /root/bool-scratch/family-wip-1217.diff; X_* envs are experiments):
+  1. face 3 = 0.07 mm planar ring (B-spline outside, ellipse = plane x hole cylinder r 6 on z) had no slab: plane_normal().
+  2. Its ring slab touches the hole's slab (tool 11) at 2 points (the ellipse's extrusion along the plane normal is
+     tangent to the cylinder at the minor axis): both Booleans fail on {5, 11} (bisect). Without it the 95 fuse OK. Tried:
+     inward, a thin ring's slab as a disc (holes filled; the common cuts them back) -> fuse_all OK, but the shell's one
+     OCCT fuse still fails (BOPAlgo_AlertBuilderFailed); fuse_tree_scaled fallback on that failure -> union 19202 mm3.
+  3. THE BLOCKER: the common part ∩ union fails (BuilderFailed) for every variant (disc, ring, no slab), with fuzzy
+     1e-8..1e-5 m, swapped, and as part - (part - union). Each slab alone commons fine. Minimal: union of tools {0, 2,
+     10} with the part (tools2 dump numbering). 0/1 and 10/11 are coaxial cylinder half-slabs (r 6..7, two cylinder
+     faces at r 6 and r 7 around (20,-20), a 1 mm wall = t); 2/3 the B-spline face's slab halves. Next: what faces 0
+     and 10 come from (dump the part's faces: shell::shell_case_small_faces / tool boxes), why 0+2+10 vs the part breaks
+     OCCT's builder (likely the r 6/7 cylinders coincident with the part's own faces and the sliver between); then fix
+     the slab construction (drop a slab inside others, or trim), then fast refusal.
+  Repro (Mac, fast 0.2 s): bool-mt .fp.sh / .fp2.sh (test shell::fail_pair_probe: NOSHAPE_FAIL_DIR=.../fail-1b21.../disc
+  holds fail-a (part) fail-b (union); NOSHAPE_FAIL_TOOLS=~/noshape-host/bool-keep/tools2-1b21da33027c1317 (96 slabs, disc
+  variant); NOSHAPE_FAIL_SKIP=ids). Shell runs: .vs3.sh (shell_case_vs_occt, case on Mac ~/noshape-host/bool-keep/cases,
+  only 1b21da33 copied: lead confirmed it synthetic). Outputs /root/bool-scratch/{bisect,bisect2,vs1..vs5,fp1..fp8}.out.
+  The slabs route now fails in 4-7 s (was 17 s).
 - Hosts: vibe2 slot is slow (land queue); lead: use the Mac slot or vibex9 (check uptime) whichever starts sooner.
-- Worktrees: bool-batch (0e346e3a landed + uncommitted: plane_normal fix, probes shell_case_vs_occt / slab_pairs /
+- Worktrees: bool-batch (0e346e3a landed + uncommitted: family WIP, probes shell_case_vs_occt / slab_pairs /
   small_faces / slab_fuse_bisect, scripts .cmp/.pairs/.small/.dbg/.bis/.exp/.shp.sh), bool-bench (landed: remove),
   bool-quad (scan + probes), bool-mt (Mac), bool-bisect, bool-boolfail, bool-gate-base, bool-boolfail-gate.
 - qa: delete-crash-topo-1217 SKIPPED in live (no live counts for Part 5); for live's answer on one feature cut a minimal
