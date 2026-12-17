@@ -5,7 +5,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 (docs/TESTS.md).
 
 ## qa 12-17 10:5x: a rectangle's height changes with a typed width dimension (lead 12-17: file for skasm after live's answer); owner skasm
-- [ ] P? **SKETCH-DIM-RESHAPE (skasm)** (qa, v0.4.102 release smoke; live capture requested: live/REQUESTS.md "qa 2026-12-17 10:43",
+- [x] closed 12-17 10:58, not a bug: live does the same (live/qa/dim-reshape-1217, 2 takes per case; seeds hm1217-dr-a/-b/-d queued by live2; qa reruns -d on ours once they land). **SKETCH-DIM-RESHAPE (skasm)** (qa, v0.4.102 release smoke; live capture requested: live/REQUESTS.md "qa 2026-12-17 10:43",
   live/qa/dim-reshape-1217; priority after live's answer) ui-parity "vars" start (Sketch 1 on Top: 40 x 30 corner rectangle (0,0)-(40,30),
   no dimensions; #width 30 mm): (a) dimension the bottom line, type `#width`: the rectangle scales about its centre to x 5..35,
   y 3.75..26.25 (40 x 30 -> 30 x 22.5, the height changes too); (b) then, sketch closed, the Variable #width 48: the left edge stays,
