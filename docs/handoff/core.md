@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-16 22:28 UTC; rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
+RESUME HERE (12-17 01:13 UTC; NOW: knifehandle Fillet 1; rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
 ymini2, or ymini when ymini2 is busy; timeout >= 5000 s) or vibex9 (default); land queue vibe2. ymini and ymini2 are
 different Macs: compare times only within one host.
 Kernel/brep/C++: bool's gate + g++-13 vibex9. RULING f1bedcbd58: model-core-only changes need NO bool gate: full Mac
@@ -34,25 +34,20 @@ QUEUED 12-16 15:30: 1fb4186d (was 29de2e9b73) "Fillet 29's V corners keep the ed
 NAMING DRIFT (lead P0 -> bool): the 06:11 impeller translation (vibex9 ~/agents/bool-keep/imp28/) no longer resolves F29
  on main 12:00 ("Select edges or faces to fillet."), with or without c9e33dd2b0; a fresh one works. The 06:11 build was
  core-cf 737d363926 + my uncommitted Fillet 3 WIP, so it may be WIP names. bool's unit bool-bis on vibex9 tests it.
-NOW FIRST (lead 12-16 22:2x, USER-REPORTED P0, ahead of knifehandle): VARIABLE-SKETCH-STALE. User: "I set a variable to
- 80mm, I set the sketch value to that variable, I change the variable to 85mm, yet the sketch value doesn't change, it
- still shows 80mm." Doc /root/lead-scratch/ubug1217/strong-hook.noshape (mode-700 copy in /root/tmp/core/ub; NOTES.md
- there is skasm's separate snapping report on the same doc: coordinate with skasm if touching sketch code). Variable
- features (#height = 80 mm, ...) before Sketch 1, whose dimensions use them. Reproduce end to end in the app AND ops:
- edit the Variable's value (its dialog; a variable-table edit if we have one), check Sketch 1's dimension label, its
- geometry and downstream features. Find where the old value sticks (sketch cached solve, dimension stored value vs
- expression, regen invalidation from a Variable edit, label cache). Fix the cause; add a GPUI test + an ops e2e test
- (change a variable, the sketch follows). Tell the lead when it lands, with before/after screenshots of the WHOLE window.
-QUEUED 12-16 22:0x (core-cf): 93e76f8bfc "a held Boundary surface asks each support once per parameter" (BSURF, now P1
- by DECISIONS 6929d6d181; live 1370 ms): HeldSide memoizes across/d1 (by (flip,t)) and UV bounds. singularities
- Boundary surface 1123 -> 398 ms (ymini2 release A/B, featall median of 5, other features unchanged); clippy + kernel
- 709 + model-core lib 158 + model 829 green on vibex9, g++-13 OK, full Mac parity identical to main (162/189,
- 2564/2681). TICKETS row noted (1c48e84d23). If it fails in the queue: fix forward from core-cf.
-QUEUED 12-16 18:3x (core-cf, before 93e76f8b): 588d7e65 order fix (translated features keep Onshape's id order). Not
- yet seen on main at 22:00: check git log origin/main; if it failed, requeue from core-cf.
-LANDED 12-16: 7bd944e3f5 (F29 front arcs). Remove worktree core-pbase by exact name (its Mac A/B is done).
+QUEUED 12-17 01:1x (core-var): 57a640f1 VARIABLE-SKETCH-STALE (user P0) "a sketch dimension set to a variable shows its
+ new value in Show dimensions and in sketch_get". On skasm's dd950bcf64 (draft adopts values on every regen; landed).
+ Sketch::adopt_solved (geometry + values + driven) in shown_dims.rs and ops sketch_state; ops target() (edits) takes
+ externals' geometry + adopt_values only (full geometry there broke parity::a_text_expression_is_translated_as_one).
+ Tests: GPUI a_dimension_label_follows_its_variable, ops e2e sketch_dimension_follows_its_variable; all ops 600 green,
+ sketch, clippy. App check on the user doc (scenario /root/tmp/core/shots/var.json + run.sh, TMPDIR in a 700 dir):
+ green 80 vs fix 85, shots /root/core-scratch/var-p0/{before,after}.png sent to the lead; it goes into the 05:00 release.
+ If it fails in the queue: fix forward in core-var. When landed: remove core-var + vibex9 ~/agents/core-var/target.
+LANDED 12-16/17: 93e76f8bfc (BSURF 1123 -> 398 ms) and 3ea2439f61 (translated features keep Onshape's id order).
 LOFT-MID-KNOT stays PARKED (lead 12-16 18:2x; fits in /root/tmp/core/lk/arc.py).
-NEXT (P1, after the P0): KNIFEHANDLE-FILLET1-ERROR in worktree core-knf (uncommitted WIP + TMPJ probe applied:
+NOW (P1; lead 12-17 01:1x "go on with knifehandle Fillet 1"): KNIFEHANDLE-FILLET1-ERROR. Last run knf8 (early check
+ with the previous ratio floored at 1.0, /root/tmp/core/knf8.out): still 31/32, Fillet 1 ERROR "Failed to fillet
+ selections.", Handle 2/1/1 (live 6/10/7): read its TMPJ trace for where the balls stop now.
+ KNIFEHANDLE-FILLET1-ERROR in worktree core-knf (uncommitted WIP + TMPJ probe applied:
  keep the probe until done, then `git apply -R /root/tmp/core/knf-probe2.patch` minus the edited early-check lines).
  NOT a regression: the corrected bisect (Fillet 1's own status, NOSHAPE_PARITY_DIFFERING=1) found Fillet 1 ERROR already
  at the 12-02 good end; core-bis removed. Cause (full trace /root/tmp/core/knf5.out): the closed cap edge turns tighter
