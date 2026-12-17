@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-17 19:48 UTC; NOW P0 for the 05:00 cut, see "P0 12-17 19:48": (b) land Fillet 4 fix 8b12869062 once Mac parity + model tests clean, (a) kept-first smooth picks + groove T1 (ruling 4d76a295e1); trunk-hanger "1.5" stage 2 PARKED (/root/tmp/core/th-wip-1640.patch); rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOS
+RESUME HERE (12-17 20:45 UTC; P0 for the cut QUEUED: 807ba225 Fillet 4 fold fix, then 93ece4df smooth picks (qa checks both on landing: qa-fix4, qa-landdock); next the c2-impeller-loft P1 ticket, then trunk-hanger "1.5" stage 2 PARKED (/root/tmp/core/th-wip-1640.patch); rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488, 4d76a295e1). Routing: builds/T1/clippy on the Mac (NOS
 ymini2, or ymini when ymini2 is busy; timeout >= 5000 s) or vibex9 (default); land queue vibe2. ymini and ymini2 are
 different Macs: compare times only within one host.
 Kernel/brep/C++: bool's gate + g++-13 vibex9. RULING f1bedcbd58: model-core-only changes need NO bool gate: full Mac
@@ -83,32 +83,18 @@ NEXT (lead 12-17 04:4x, in order):
     (2) edge 23 + twin: the junction section's side on an Extruded support was a Line (straight-shortcut) among the
     stations' cubic splines -> ThruSections failed; ball_section_deep's `side` now builds Extruded sides as the
     interpolated spline even when straight (check parity: changes every swept-support side that was a line).
-P0 12-17 19:48 UTC (lead; holds the 05:00 cut; tell the lead by ~03:00 if not ready: he cuts with the commit reverted).
- DONE: Split fix LANDED 5d449aec01.
- (b) Fillet 4 FIX 8b12869062 (worktree core-knf, branch core-fold, on main 6dccbeaa4c). LEAD: "land as soon as the Mac
-  parity and model tests are clean; it clears the speed hold". Cause: 218a79814b's fold skip in ball_tools dropped 39 of
-  edge 20's 40 stations (12 sections vs 51) -> round went on through +10 op_split, +3 op_boolean, failing anyway (kernel
-  profile ymini2 ~/noshape-host/core-keep/ab/kprof-*.txt; `sample` missed it). Fix: build(.., folds) -> Option; an edge
-  with folded*2 > n is built again without skipping (build_edge). cli-draft-hang on ymini2 (.all.sh <tag>: all
-  features, 2 runs): fix Fillet 4 1146 ms, doc 9.9 s = reverted 9.9 (main 13.6-14.0), every feature/status as reverted.
-  RUNNING: full Mac parity ymini2 (core-knf .pfull.sh -> /root/tmp/core/pf-fold.out) vs BASE DONE (main 6dccbeaa4c, ymini,
-  /root/tmp/core/pf-base.out: 163/189, 2565/2681); compare per-doc "features match" lines, 0 differences incl.
-  c2-surf-workshop-knifehandle. vibe2 core-knf .fchk.sh (clippy model-core+model, model-core --lib, model --test all)
-  -> /root/tmp/core/fchk.out. Both clean -> touch -c + land.sh from core-knf; tell lead + qa (qa: Chamfer 3/Fillet 8
-  slower too: in .all.sh they match reverted).
- (a) worktree core-smooth (branch core-split-names: rebase onto origin/main; the Split commit drops as landed), UNCOMMITTED:
-  detail_a.rs smooth_all_along (midpoint at 1-1e-9 + 8 more points at 1-1e-6); detail.rs: fillet_in = fillet_with(ev,
-  true) [mixed picks KEEP smooth edges], on Err restore ev.ctx and if smooth_picks(ev).0 > 0 retry fillet_with(ev, false)
-  [smooth dropped]; smooth alone -> "Could not fillet smooth edges." up front; sharp_of_picked_faces(ev, refs,
-  keep_smooth) tests only resolved edges (speedup of held 1a84c27b31). T1s in features_c.rs: an_edge_tangent_only_at_its_
-  middle_is_not_smooth (3-profile loft), a_grooves_floor_round_drops_its_rim_rounds_tangent_picks (live2
-  live/core/smooth-mix-1217b: A floor+tangent = B floor = OK 14 faces 44922.743339 mm3; C tangent alone FAIL_SMOOTH),
-  a_smooth_edge_among_fillet_picks_is_dropped (old). RUNNING vibe2 .t1.sh (first 2 tests; -> /root/tmp/core/t1s.out);
-  then rerun with the groove test added (edit .t1.sh filter). LEAD: kept-first must reproduce live's 14 faces on the
-  groove; if not, report BOTH face counts to the lead before landing. Then .dk.sh (whole dock vs dump-102.log, vibe2
-  ~/tmp/core/dock/dump-fix.log), cli-delete-gpf vs v0.4.102, full Mac parity (vs pf-base.out), model tests, land.
- (c) USB Pencere R: fixed by (a) (v0.4.102 Ok, Part 1 19945.54 mm3 / 79 faces = the target).
- cli-delete-gpf: lead accepted its errors; recheck = v0.4.102 after (a).
+QUEUED 12-17 20:4x for the cut (lead may cut tonight once qa's OKERR + speed check on that sha and Windows CI are green):
+ 807ba225 (was 8b12869062, worktree core-knf) Fillet 4 fold fix: an edge whose rolling balls mostly fold back (folded*2 > n)
+  is built again without the fold skip (218a79814b dropped 39 of 40 stations). cli-draft-hang Fillet 4 1.15 s (main 3.1),
+  doc 9.9 s = 218a79814b reverted. Mac parity ymini2 = base (main 6dccbeaa4c, 163/189, 2565/2681), 0 differences.
+ 93ece4df (was 6acccfb12e, worktree core-smooth) smooth picks (ruling 4d76a295e1 + lead option A 20:2x): a mixed pick keeps
+  its smooth edges; where that round fails, retried without them (live fillet-smooth-mix-1217 25 mm Ok 7537.54); smooth
+  alone -> "Could not fillet smooth edges."; smooth = tangent at the middle and 8 more points (smooth_all_along). T1s:
+  groove 14 faces 44922.74 (live smooth-mix-1217b), loft edge tangent only at its middle, 1217 mix. Dock = v0.4.102
+  (statuses + final parts; vibe2 ~/tmp/core/dock). cli-delete-gpf: Fillet 3 now Ok (v0.4.102 Error) and Chamfer 4 /
+  Shell 3 / Shell 5 / Fillet 4 after it differ: lead accepted (fuzz doc, no live). Without the retry it would match
+  v0.4.102 but 1217's 25 mm case fails. Mac parity ymini = base, 0 differences. qa told.
+ If either fails in the queue: fix forward from its worktree and land.sh again.
  (3) after: P1 ticket for c2-impeller-loft "Fillet Ansaugflansch zum Gehaeuse" (live OK, ours Error before/after;
   lead: file it with the edges involved, take it after trunk-hanger stage 2). Probe output /root/tmp/core/imp1.out
   (several fillets print; pick the one that errors). Not yet verified that a smooth edge is in its pick.
