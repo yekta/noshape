@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-17 01:13 UTC; NOW: knifehandle Fillet 1; rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
+RESUME HERE (12-17 01:50 UTC; NOW: knifehandle Fillet 1; rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
 ymini2, or ymini when ymini2 is busy; timeout >= 5000 s) or vibex9 (default); land queue vibe2. ymini and ymini2 are
 different Macs: compare times only within one host.
 Kernel/brep/C++: bool's gate + g++-13 vibex9. RULING f1bedcbd58: model-core-only changes need NO bool gate: full Mac
@@ -44,24 +44,30 @@ QUEUED 12-17 01:1x (core-var): 57a640f1 VARIABLE-SKETCH-STALE (user P0) "a sketc
  If it fails in the queue: fix forward in core-var. When landed: remove core-var + vibex9 ~/agents/core-var/target.
 LANDED 12-16/17: 93e76f8bfc (BSURF 1123 -> 398 ms) and 3ea2439f61 (translated features keep Onshape's id order).
 LOFT-MID-KNOT stays PARKED (lead 12-16 18:2x; fits in /root/tmp/core/lk/arc.py).
-NOW (P1; lead 12-17 01:1x "go on with knifehandle Fillet 1"): KNIFEHANDLE-FILLET1-ERROR. Last run knf8 (early check
- with the previous ratio floored at 1.0, /root/tmp/core/knf8.out): still 31/32, Fillet 1 ERROR "Failed to fillet
- selections.", Handle 2/1/1 (live 6/10/7): read its TMPJ trace for where the balls stop now.
- KNIFEHANDLE-FILLET1-ERROR in worktree core-knf (uncommitted WIP + TMPJ probe applied:
- keep the probe until done, then `git apply -R /root/tmp/core/knf-probe2.patch` minus the edited early-check lines).
- NOT a regression: the corrected bisect (Fillet 1's own status, NOSHAPE_PARITY_DIFFERING=1) found Fillet 1 ERROR already
- at the 12-02 good end; core-bis removed. Cause (full trace /root/tmp/core/knf5.out): the closed cap edge turns tighter
- than the balls' 6.46 mm offset at the cap's top bumps (y ~ +-6..10), so stations in planes square to the edge fold
- back along the centre path (k5-12 and k69-72), and at k13/14 the top contact jumps 5 mm over the bump (where live has
- its two corner patches JvK/JvO: live 6/10/7 = top round JvW + main round JvS + 2 patches). Stations by edge parameter
- are 0.4-7 mm apart. WIP in blend_section.rs ball_tools: (1) skip a station on a convex edge whose centre goes back vs
- the edge point's motion since the last kept one (`folded`, `centres_at`; `own` slice minus folded); (2) late jump
- check also needs the step large vs the edge's step (ratio vs median ratio); (3) early check also needs centre/edge
- ratio > 4 x max(prev ratio, 1). With (1)+(2)+(3 without the max) Fillet 2 matches again and the doc is 31/32
- (Mutual trim 1 now matches on main), Fillet 1 still jumped at k73 (prev ratio 0.04 beside the fold); the max(1.0)
- rerun was in flight: /root/tmp/core/knf8.out (core-knf .knf3.sh on vibex9: bodies_after_feature + parity line).
- Then: whether the loft through the jump at k13/14 gives a valid Boolean (topology will differ from live's patches:
- Ok first, patches later), then full Mac parity (0 other differences) + model-core lib + model all, land.
+NOW (P1; lead 12-17 01:3x: build on vibe2 or the Mac, NOT vibex9): KNIFEHANDLE-FILLET1-ERROR, worktree core-knf
+ (uncommitted WIP + TMPJ probe; script .knf4.sh = TMPJ bodies_after_feature + parity line; run
+ `NOSHAPE_RB_HOST=vibe2 tools/tiers/rb.sh bash .knf4.sh`, doc copied to vibe2 ~/tmp/core/knf/doc; out /root/tmp/core/knf9.out,
+ full log vibe2 ~/tmp/core/knf/dbg4.log, tool BREP vibe2 ~/tmp/core/knf/tool.brep). Still 31/32, Fillet 1 ERROR.
+ Live Handle (parity live.jsonl): JvC side face, JvG cap face, JvS main round, JvW top round, JvK/JvO corner patches =
+ triangles: one vertex F on JvG (-0.47,-8.22,6.78), two on JvC A (y -6.26, z 11.40) and B (y -9.99), edges JvV (F-A,
+ 7.75 mm), JvR (F-B, 6.06), JvB (A-B on JvC, 4.0). Cause: between stations k13/k14 the ball's contact on the side face
+ jumps over the cap's bump (a ball touching A, B and F).
+ WIP in ball_tools: (1) fold skip (`folded`, `centres_at`); (2) late/early jump checks by ratio vs the edge's step;
+ (3) NEW bridge: when a contact moves > r and > 1.5x the centre, bisect between the last kept station (`last_kept` =
+ f, centre, touch, forked supports `kept_sup`) and this one for the ball clear of the far side (`clear`, `far_foot`
+ walks the projection from this station's ball), then 7 sections at that ball, its other contact held, the jumping one
+ walked A -> B on its face (`bridged` added to the `own` slice). y- side WORKS: centre (3.63,-6.36,6.89), A (3.89,
+ -6.41,11.38), B (3.90,-9.73,9.85), F (-0.47,-8.22,6.77) = live. y+ side (jump k68 -> k69, k69 already in the fold
+ zone) finds no far foot (both projections hop to the near side, d ~ 0, skipped).
+ Result still: loft valid (74 sections), direct build declines "a tool with no blend face or none on the part"
+ (before the bridge: "a tool's side off a face of its edge"), Boolean fallback "boolean valid false". Edge-coverage
+ probe (600 samples classified vs the tool) is noise: the edge lies on the tool's boundary (alternating stripes).
+ NEXT: (a) y+ bridge: search from the B side too (roll back from this station with its own forks) or bridge
+ symmetric; (b) find why the Boolean is invalid: load tool.brep + the Handle before Fillet 1 and check the tool
+ (BOPAlgo_ArgumentAnalyzer / self-intersection) near the fold zones k5-k12, k69-k72 and the loop start k74->k0;
+ (c) then split the round into live's 4 faces (runs: top, patch, main, patch). Then full Mac parity, model-core lib,
+ model all, land; remove the probe (`git apply -R /root/tmp/core/knf-probe2.patch` minus edited lines, + TMPJ edge/sec/
+ bridge prints).
 Cleanup when F29 work ends: core-hd2 (lead: remove after this handoff lands), core-f15 (uncommitted CORNER3 debug, never land) (untracked .pb.sh .pbp.sh .dmp.sh), ymini ~/noshape-host/tmp/core-cf,
  ymini2 ~/noshape-host/{tmp,agents}/core-{cf,pbase}, vibex9 ~/agents/core-cf; core-cf untracked .*.sh.
 PARKED: core-se ba397f6128 WIP split-edge sense (ruling aebefa2d6a; TICKETS SURFACE-SENSE-PARASOLID P3).
