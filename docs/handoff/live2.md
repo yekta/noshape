@@ -4,22 +4,24 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (18:48 UTC 12-17) lists/gens in /root/live2-scratch/l24 (c286-c295); agent_status first: >200k -> notes via the lead
-- ON MAIN/QUEUED: dimreach 10 takes (2fc55a14; psui fix 72faa58976 = 6 above/5 below), tcnt 4 takes 5ecc6541 (rule: from below, whole text
-  lit = 1, + 1 if the rclick preselects a curve; skasm has it + per-spot table c293/table.txt; reach 0-5 px yes, 8+ no). bool 16:49 timing
-  written (shell-fuzz-1217/index.md "timing", REQUESTS answered, bool told). nout face/front t1=t2 (n recentres on face centre / origin,
-  keeps zoom; 2nd n turns to the back): TODO land + answer psui 16:15 row after nout-none t2 (t1: n with nothing selected = no change,
-  but f also left the camera unchanged: check t2). Lanes: L2 l24-do2, L4 l24-bt4 (lists c292/l2.txt, c292/l4.txt).
-- bool 18:25 "bf37 / 34128" (2 Shells on the 1b21 import): c294/two.mjs (re-POSTs Shell 1 with picks + thickness, restores). Run 1 skipped:
-  4 faces of 222.268 (n 0,+-0.5,+-0.866); pick fixed to full normal = KFaB (+ KFWB 4781.651 at z 20). Rerun unit l24-bt5 (first free
-  lane) -> c294/out2.json, run2.log, "bool-two-shells-2" in run.log; write index.md "bf37 / 34128", answer REQUESTS 18:25, tell bool (P1 tickets).
-- psui 16:54 dimreach-old (c292/gen.py from recon hm1217-dimold-recon: L px (1555,374)->(719,301), zoom B = 3 wheel notches in at (700,400)
-  = 0.231554; dpr 1, page zoom 1). a t1 sent: click picks above 4-7, below 4-5; 600 ms hover lights 4 px only. b t1 on L4, a/b t2 on L2;
-  summary c292/sum.py <name>; send psui, land 4 takes, answer REQUESTS 16:54.
-- skasm recttile (c291): t1=t2 identical (c295/rt.py <name>, tables c295/t1.txt): rows are a HOVER effect placed by pointer + selection
-  state; tiles give no hlog/selraw preselection. Follow-ups recttile2-{b,r,t0,t1,t2,q3}--t1 (c295/gen.py: rclick+menuread, click+selraw per
-  tile; q3 = re-hover with a row showing) units l24-rq2/rq4 after bt5. Send skasm names per tile + q3; land recttile (+2) after.
-- core's synthetic smooth-pick analogue: only if core/lead asks (no spec yet).
+## NOW (19:10 UTC 12-17) lists/gens in /root/live2-scratch/l24 (c286-c296); agent_status first: >200k -> notes via the lead
+- ON MAIN/QUEUED: dimreach 10 takes (2fc55a14; psui fix 72faa58976 = 6 above/5 below), tcnt 4 takes 5ecc6541 (rule: from below, whole
+  text lit = 1, + 1 if the rclick preselects a curve; skasm has c293/table.txt). bool timing + bf37/34128 DONE (shell-fuzz-1217/index.md,
+  REQUESTS 16:49 + 18:25 answered, bool told). TODO land nout face/front/none t1+t2 (all t1=t2; n with nothing selected = no change, f too)
+  + answer REQUESTS psui 16:15 + tell psui.
+- psui 16:54 dimreach-old (c292/gen.py; recon hm1217-dimold-recon): a t1=t2, b t1=t2 (click above 4-7, below 4-5; 600 ms hover lights
+  4 px only); psui told, skip the 3-8 px hover take (psui). FROM-ABOVE take hm1217-dimreach-old-up--t1 (c292/gen_up.py: same L from above,
+  one n, zoom A, 1 px probes above/below + 600 ms hover) runs first in c295/l2.txt (unit l24-rq2). Summarise with c292/sum.py; send psui
+  (6/5 + hover=click -> view from below explains it; 7/5 + hover 4 -> the slant). Then land old a/b t1/t2 + up (+recon?), answer REQUESTS 16:54.
+- skasm recttile (c291) t1=t2 (c295/rt.py). Follow-ups recttile2-{b,r,t0} on L2 after old-up, t1/t2 DONE, q3 on L4 (l24-rq4). Found:
+  tile rclick = the plain selection menu ("Delete 4 sketch entities" = 3 lines + the tile's constraint), a tile click selects the
+  constraint alone (tile solid orange 240,176,0; lines dropped; selraw empty; row stays). Glyphs (ASCII from a3-rest): t0 perpendicular,
+  t1 parallel hatch, t2 a horizontal bar. Send skasm per-tile + q3 + entry points; land recttile (+2).
+- bool 18:55 "0f8 / ca43" (synthetic, lead-cleared): c296/fz.mjs imports both STEPs into the scratch doc + Shell 0.1 mm (the 222.268 plane
+  n (0,0.5,-0.866)) -> c296/out.json; unit l24-wm4 runs it on L4 after rq4, then walkmidsq t1. Write index.md "0f8 / ca43", answer REQUESTS, tell bool.
+- skasm 18:58 WALK-MID-SQUARE: c296/gen.py -> hm1217-walkmidsq--t1 (L4, l24-wm4) / --t2 (L2, l24-wm2). Per case one wheel notch about an
+  anchor puts the midpoint sub-pixel (plan in the seed's about); compute the actual offsets from camera + geometry; answer constraints per case.
+- core REQUESTS 18:51 (for live2, 2 takes): smooth-pick Fillet mix -> live/core/smooth-mix-1217b/index.md: NEXT after the above.
   offset +30,+30 off the axes; place points <14 px from geometry/axes skipped: a no-dim click + Ctrl+Z undoes GEOMETRY). Readers c271/sweep.py <name|path>,
   geom.py/look2.py (preview px), zlook.py (placed look at a zoom k=1.0595^ticks). Ours: vibe2 ~/agents/live2-keep/rp.sh NAME seeds (slot; green be9353bf),
   outs ~/tmp/live2/<NAME> -> ~/tmp/live/ours/dim1..3. QUEUED (2 takes each, put-*.json): linea, lineb, look, circ, ang, pl, flip. SENT skasm 5 rows
