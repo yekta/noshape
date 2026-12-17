@@ -22,13 +22,8 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
 - RECORDER (lead 12-17): uip/run.mjs appends each step to <out>/<name>.jsonl (flushed), SIGTERM writes <name>.partial.json,
   RESUME_FROM=k reruns the seed's setup_steps then steps >= k (same .jsonl); c302/merge.py <out>/<name> joins them. Backup
   /root/live2-scratch/tmp/run.bak-1217.mjs. Verified live (jsonl == json 166/166; SIGTERM partial written).
-- RUNNING: psui 19:18 slope sweep, clean rerun hm1217-dimslope2-s{00,05,15,30,45}--t1 (L2, unit l24-s22, c305/l2.txt) / --t2 (L4,
-  l24-s24), ~21 min each, ends ~23:50. c305/gen.py: lines centred y 50 mm (the first sweep c301 had all lines on y 0 = the Front
-  plane edge-on from above: 15 deg probes picked the plane; those parts in rt/out NOT to land). Summary: python3 c305/sum.py t1|t2
-  (counts only the line id; flags other entities). TODO: t1 vs t2, land 10 takes (put.json per part), answer REQUESTS psui 19:18,
-  tell psui. Landed dimreach a-d/old checked: no plane picks/hovers, values stand (lead told).
 - Scratch doc: delete leftover Part Studio tabs of killed takes (2 dimslope timeouts, s00 t2, s05/s30 t1, s15 t2) via REST, lane idle.
-- NEXT after: more hover x state cells without live capture (matrix l.854+). c303/focus.js reads focus + sel/pre.
+- NEXT after: more uncaptured hover x state cells (matrix l.854+). Old sweep c301 parts (lines on the Front plane) NOT to land.
   offset +30,+30 off the axes; place points <14 px from geometry/axes skipped: a no-dim click + Ctrl+Z undoes GEOMETRY). Readers c271/sweep.py <name|path>,
   geom.py/look2.py (preview px), zlook.py (placed look at a zoom k=1.0595^ticks). Ours: vibe2 ~/agents/live2-keep/rp.sh NAME seeds (slot; green be9353bf),
   outs ~/tmp/live2/<NAME> -> ~/tmp/live/ours/dim1..3. QUEUED (2 takes each, put-*.json): linea, lineb, look, circ, ang, pl, flip. SENT skasm 5 rows
