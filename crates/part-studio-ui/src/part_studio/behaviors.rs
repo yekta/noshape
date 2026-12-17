@@ -4881,9 +4881,15 @@ impl PartStudioView {
     pub(super) fn update_hover(&mut self, cx: &App) -> bool {
         let raw = self.ui.hover_pick.as_ref().map(|t| t.reference.clone());
         // A shown sketch's line or arc takes its midpoint as a part edge does (live hover-matrix-1121 ps/sketch-linemid-*,
-        // sketch-arc-*: a click there selects the midpoint).
+        // sketch-arc-*: a click there selects the midpoint); another sketch's too with Select in a sketch (live2
+        // hms1215-offset-c s64: Sketch 1's edge clicked at its middle in Sketch 2, a Point readout).
         let sketch_tool = self.sketch.as_ref().map(|s| s.tool);
-        let raw_edge = self.ui.hover_pick.as_ref().filter(|t| matches!(t.kind, PickKind::Edge) || (t.kind == PickKind::SketchCurve && sketch_tool.is_none())).map(|t| t.reference.clone());
+        let own = self.sketch.as_ref().map(|s| s.feature);
+        let other_sketch_curve = |t: &PickTarget| {
+            t.kind == PickKind::SketchCurve
+                && (sketch_tool.is_none() || (sketch_tool == Some(crate::sketch_mode::Tool::Select) && matches!(t.reference, Reference::SketchEntity { sketch, .. } if Some(sketch) != own)))
+        };
+        let raw_edge = self.ui.hover_pick.as_ref().filter(|t| matches!(t.kind, PickKind::Edge) || other_sketch_curve(t)).map(|t| t.reference.clone());
         let points_ok = sketch_tool.is_none_or(|t| t == crate::sketch_mode::Tool::Select) && self.active_field_filter(cx).is_none_or(field_takes_points) && !self.inference_applies(cx);
         let raw_edge = raw_edge.or_else(|| if points_ok && self.sketch.is_none() { self.midpoint_over_vertex(cx) } else { None });
         // Out of the graphics nothing snaps (HOVER-VERTEX-STAYS: the pointer's last place inside kept an armed edge's

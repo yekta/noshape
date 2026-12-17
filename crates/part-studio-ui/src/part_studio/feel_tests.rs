@@ -2633,6 +2633,51 @@ fn a_selected_face_double_clicked_ends_deselected(cx: &mut TestAppContext) {
 }
 
 /// Both presses of a double click sent at once, as the OS does (a press held long selects nothing).
+/// Live2 hms1215-offset-c s64: in a sketch with Select, another sketch's line clicked at its middle takes its midpoint (a
+/// Point readout), 10 mm off it the line.
+#[gpui::test]
+fn another_sketchs_line_clicked_at_its_middle_takes_its_midpoint(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "line": [[-10, -20], [-10, 20]] }] },
+    ] });
+    let (window, view) = part_studio_from(cx, "other-sketch-linemid", Some(start));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.sketches.is_empty());
+    let line = cx.update(|cx| {
+        let s = &view.read(cx).display.sketches[0];
+        Reference::SketchEntity { sketch: s.feature, entity: s.curves[0].entity }
+    });
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.selection = vec![Reference::Plane(DatumPlane::Right)];
+            v.start_feature("sketch", w, cx);
+        });
+    })
+    .unwrap();
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    draw(cx, window);
+    wait_until(cx, window, |cx| view.read(cx).sketch.is_some() && !view.read(cx).ui_busy());
+    let (window, view) = sketch_in_tool(cx, window, view, Tool::Select);
+    draw(cx, window);
+    let pointer = Pointer::new(cx, window, &view);
+    let on = |cx: &mut TestAppContext, y: f64| cx.update(|cx| view.read(cx).viewport.read(cx).project(glam::DVec3::new(-0.010, y, 0.0))).expect("on screen");
+    let mut lit = Vec::new();
+    for y in [0.0, 0.010] {
+        let at = on(cx, y);
+        pointer.move_to(cx, &view, at + DVec2::new(30.0, 30.0));
+        pointer.settle(cx, &view);
+        pointer.move_to(cx, &view, at);
+        pointer.settle(cx, &view);
+        lit.push(cx.update(|cx| view.read(cx).hover.clone()));
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(pointer.window_point(cx, at), Modifiers::default());
+        pointer.settle(cx, &view);
+    }
+    let picked = cx.update(|cx| view.read(cx).sketch.as_ref().map(|ed| ed.model_selection.clone()).unwrap_or_default());
+    let midpoint = Reference::Implicit { on: Box::new(line.clone()), inference: noshape_model::reference::Inference::Midpoint };
+    assert_eq!(picked, vec![midpoint, line], "the middle, then 10 mm off it (lit: {lit:?})");
+}
+
 pub(super) fn double_click(cx: &mut TestAppContext, window: AnyWindowHandle, at: Point<gpui_kit::Pixels>) {
     let (button, modifiers) = (gpui_kit::MouseButton::Left, Modifiers::default());
     cx.update_window(window, |_, w, cx| {
