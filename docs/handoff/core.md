@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-17 14:18 UTC; NOW trunk-hanger "1.5" stage 2 (b) final Boolean (stage 1 LANDED 5f6ad0e52e; smooth picks LANDED 6cf9876cf3); rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
+RESUME HERE (12-17 17:04 UTC; NOW P0 cut-holders from smooth picks 6cf9876cf3: DOCK-SMOOTH-FILLET-FAILS first, then DELETE-GPF-CHAMFER-SHELL-OKERR; trunk-hanger "1.5" stage 2 PARKED (/root/tmp/core/th-wip-1640.patch); rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOS
 ymini2, or ymini when ymini2 is busy; timeout >= 5000 s) or vibex9 (default); land queue vibe2. ymini and ymini2 are
 different Macs: compare times only within one host.
 Kernel/brep/C++: bool's gate + g++-13 vibex9. RULING f1bedcbd58: model-core-only changes need NO bool gate: full Mac
@@ -83,6 +83,26 @@ NEXT (lead 12-17 04:4x, in order):
     (2) edge 23 + twin: the junction section's side on an Extruded support was a Line (straight-shortcut) among the
     stations' cubic splines -> ThruSections failed; ball_section_deep's `side` now builds Extruded sides as the
     interpolated spline even when straight (check parity: changes every swept-support side that was a line).
+P0 12-17 17:04 (lead; holds the 17:00 cut; qa OKERR vs v0.4.102 on 800b8f77, /root/qa-scratch/compat/cut-1217-1650.txt):
+ (1) DOCK-SMOOTH-FILLET-FAILS: dock + AppleWatchDock "B - Cakil Tasi > Halka Round" Ok -> Error 'Could not fillet smooth
+  edges.' (all its picks classed smooth), then "USB Pencere R" Error after it. Live builds it (doc made in Onshape).
+  Smooth test: detail.rs sharp_of_picked_faces / picks_smooth_edges_only -> detail_a::edge_normals: normals at the edge
+  MIDPOINT only, dot > 1-1e-9. Suspect: tangent at the middle only, a seam (both faces the same), or an orientation
+  issue. Probe (uncommitted, never land) in core-smooth (detached origin/main 493ed93b5c) and core-cf: TMPT lines per
+  picked edge (smooth, mid angle, 9 angles along, faces same, orientations). Run: core-smooth/.dock.sh via
+  NOSHAPE_RB_HOST=vibe2 rb.sh; dock copy ~/tmp/core/dock/dock.noshape (mode 700 dir, vibe2 only; TMPDIR=$D); output
+  /root/tmp/core/dock1.out. Then: fix the classification to live's, a T1 on a synthetic shape with that edge kind.
+ (2) DELETE-GPF-CHAMFER-SHELL-OKERR: cause = mine (6cf9876cf3; bool's 0e346e3a not in 4af9af4c..800b8f77). Fillet 3
+  Error -> Ok (smooth edge dropped; correct per lead), so Chamfer 4 ('Distance of chamfer on face too large.') and
+  Shell 5 ('Select faces to remove.') run on a new body. Lead: picks consumed by Fillet 3's geometry -> say so, qa
+  accepts; lost by naming -> bug, fix in the same land as (1). Probe: core-cf/.gpf.sh (dump_document, doc copy
+  vibe2 ~/tmp/core/gpf), output /root/tmp/core/gpf1.out.
+ (3) after: P1 ticket for c2-impeller-loft "Fillet Ansaugflansch zum Gehaeuse" (live OK, ours Error before/after;
+  lead: file it with the edges involved, take it after trunk-hanger stage 2). Probe output /root/tmp/core/imp1.out
+  (several fillets print; pick the one that errors). Not yet verified that a smooth edge is in its pick.
+ trunk-hanger stage 2 PARKED 16:40: th-wip-1640.patch adds (on top of the 14:18 state) loft_to_points dropping balls
+  bunched < 0.5x median gap (fixed all fade-to-point self-intersections), the same drop next to junction sections,
+  deep 0.05r for any Extruded support. Offline per-tool probes: tf9.out; last run th34.out (not yet read).
     STATE 12-17 14:18 (WIP patch /root/tmp/core/th-wip-1400.patch supersedes 1000; core-th2 uncommitted, base 93e76f8bfc,
     stage 1 inside the diff: rebase onto main (has 5f6ad0e52e) before landing).
     (a) FIXED: the inside-out tool's 4.47 mm side was an Extruded side whose 7 feet all piled at the face's end (edge point
