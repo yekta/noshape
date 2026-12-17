@@ -33,11 +33,11 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   ALL 9 dim pairs + rectsel, plx, ibjoin-1/-2/-3, midorg-a/-b QUEUED (put-*.json in c271/c272). IB answer sent (lead relays; ruling: majority
   behaviour on rest, no delay): jump -> MIDPOINT; walk along the line 0.4-1 px off -> Origin usually (3/4); exact hit -> MIDPOINT; rested point beats it.
   rectsel: live tiles always OUTSIDE a small rect, Shift+click top midpoint ADDS the edge (sent skasm). plx: off-axis point->line always made.
-  NOW 12:1x 12-17: DONE bool shell-fuzz-1217 (live/bool/shell-fuzz-1217, c276; bool + lead told): 1b21 OK 49 faces 18598.695; ea88 imports no
-  body; 8690 ERROR 'Could not shell part with selections.'. REST tip: POST /features only takes legacy JSON (type/typeName/message, geometryIds).
-  RUNNING (units l24-ks-l2/-l4 then l24-r17-l2/-l4 chained): lead probe hm1217-keysel (c277: region selected, keys l c g r a t q d m) and the
-  12-15 skasm rows (c278: hm1217-ellarc-below, -cpat-base/a/b/c/d, -jj-a/b/c/e, -hexdrag; reader c278/js/skedges.js = sketch entities,
-  constraints, edge points). t1 on L2, t2 on L4. Then: analyse, answer REQUESTS rows 10729/10736/10742/10749/10826, land, tell skasm via lead. Pending: hm1217-flow replay after psui's Trim fix queues.
+  NOW 12:4x 12-17: keysel QUEUED 95ecb979 (live: l c g r a t m d clear a selected region, q keeps, Escape alone doesn't; ours keeps on l g a m d,
+  lead routed to psui). dim-reshape (b): live SHOWS 48 (template match); our recorder's sketchState read a stale model (5..35, 30). TODO: probe
+  hm1217-dr-b-probe (c279, skcand.js) on L4 (unit l24-sw4, then rest of L4 list) -> fix uip/run.mjs sketchState model pick (.bak first),
+  retake dr-b x2, re-land, tell qa. RUNNING l24-r17b-l2 (t1s). 12-15 skasm rows: cpat-base/-a analysed (c278/notes.md); rest pending.
+  Then answer REQUESTS 10737/10743/10750/10827, land seeds, tell skasm via lead. Pending: hm1217-flow replay after psui's Trim fix queues.
   goff-place/-del/-jump QUEUED 12-17 (c268 gen6/7/8, place2/fit/del/jump.py, put-gpl/-gdel/-gjump.json;
   skasm + lead told). OFF row: after a WALK the nearer glyph centre sits ~40 px (35-42) on the perpendicular to the last move, screen-up side (vertical:
   down->left, up->right), -20..+9 along; after a JUMP mostly ~40 px straight above (3 outliers, history-dependent). Glyph click leaves the selection empty; Delete removes
