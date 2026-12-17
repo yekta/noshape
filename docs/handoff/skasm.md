@@ -5,27 +5,29 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 
 ## NOW
 
-### STATE 12-17 10:5x UTC
-- FIRST (lead, P0, before 15:30): main CI red on Windows only (run 50019728448 at 38b2b59ee0, Windows Test 3):
-  part_studio::sketch::ui_tests::audit::preselected_faces_fill_drafts_neutral_plane_and_shells_faces_to_remove panics
-  at sketch_ui_tests.rs:5920 "a region": block_part's clicked rectangle makes no region on Windows. Green at 05ce4591e
-  (06:29). Suspects: my 1455dba86a (Origin alignment on a walk = a6d4a5b3ce landed) and c8cbc8c5bc; psui 0becfead51.
-  Likely the walk rule (prev_cursor) moving a rectangle corner onto the Origin's alignment at Windows' window size.
-- COMMITTED in skasm-mac, NOT queued: 4270678a13 (on the landed walk rule): on a midpoint, Origin-aligned crossings
-  never win (jumps: live2 hm1217-midorg-a, zout s111); other crossings win from 0.1 px off (midorg-b); walk window
-  0.1-1.0 px. Scene lib 505 ok, clippy ok. Rebase onto main (land.sh does) once the Windows fix is in; consider folding.
-- OPEN: in the app replay the walk rule never fires: ibjoin-3 vt-walk-down s129 and ibjoin-1 y10z16 s155 still give
-  MIDPOINT on 4270678a13 (rp72, vibex9 ~/tmp/skasm/rp72, dumps *.stderr). The UI-DUMP shows our pointer at the
-  Origin's level (0.5 px off the midpoint, in the window) after a 10 px-step walk (ui_script dispatches each step,
-  20 ms apart). Headless with a screen map the same walk gives the Origin's alignment. Cause unknown: find which call
-  overwrites inference/prev_cursor in the app (psui pointer_move at sketch.rs:2013, reinfer, apply_external_snap).
-- rp72 also has zout/midorg-a/-b t1 results (log ~/tmp/skasm/rp72.log); check them before landing 4270678a13.
-- Not yet replayed (rp70 part b never ran; script ~/tmp/skasm/rp69.sh): rp63 set (align-point/line-point/vtx-point
-  should match since eb77a15f), dim-ppa/ppb/linea/lineb, rectsel, sk36-trim-rect-top-dims (rc102 s59 live VERTICAL,
-  ours PERPENDICULAR; headless gives Vertical, so read the dump), sk37-linear-pattern-rect-then-dim (rc102 s28
-  selection live 3 / ours 0; ours already deselects on a plain click of a selected edge, live rectsel s43).
+### STATE 12-17 11:42 UTC
+- QUEUED 89cd9aff (worktree skasm-win): block_part waits (wait_until !ui_busy and a region) after finish_sketch. Windows
+  CI red was a wall-clock race: regen `burst` (part_studio/mod.rs:915) is wall-clock; a burst regen waits on a 12 ms
+  executor timer that run_until_parked never fires. Failed job rerun on 38b2b59ee0 was in progress (flake check).
+- QUEUED 55fdedb7 (skasm-mac, = 4270678a13 rebased): midpoint jump stays MIDPOINT; rp72 zout + midorg-a now match.
+- IN FLIGHT (lead follow-up, psui OK'd, mod.rs not theirs in flight): skasm-mac UNCOMMITTED mod.rs:915 burst on
+  cx.background_executor().now() (test clock). Full part-studio-ui lib run on the Mac -> ~/tmp/skasm/t3.log (task was
+  bmv0071cr). psui's warning: with the test clock every request after the first in a test is a burst; tests that only
+  draw after a 2nd commit may hang. If many fail: drop it (keep wall clock + block_part wait) and tell the lead.
+- FOUND (ibjoin-3 s129, debug build rp73 on vibex9, prints in ~/tmp/skasm/dbg.diff, SKDBG lines in
+  ~/tmp/skasm/rp73/*.stderr): the walk rule doesn't fire in the app because our pointer rests EXACTLY on the midpoint
+  (d=1e-15 px) 0.5 px off the Origin's level (line ends 30.5/-29.5 px, rest 0.5 px: every take point has the same
+  +0.5 px offset). Live's line ends are the same (8.3986/-8.1233 mm = 30.5/-29.5 px), so live ALSO rested on the
+  midpoint, 0.5 px off the level, and gave the Origin's alignment. So the rule should key on the POINTER (or midpoint)
+  being 0.1-1 px off the Origin's axis after a walk, not pointer-to-midpoint. The headless test
+  a_walk_along_a_line_resting_off_its_midpoint_* uses midpoint ON the axis + pointer off it: both pass with
+  "pointer 0.1-1 px off the Origin's axis". CHECK ibjoin-2 first (live: midpoint level with the Origin always MIDPOINT,
+  14-60 px; its geometry may have the same +0.5 offset: see how it differs, jump vs walk) and ibjoin-1 y10z16 s155,
+  midorg-b s38 (rp73 2nd take; was waiting on vibex9 slot behind qa uishards).
+- Not yet replayed (script ~/tmp/skasm/rp69.sh): rp63 set, dim-ppa/ppb/linea/lineb, rectsel, sk36-trim-rect-top-dims
+  (rc102 s59), sk37-linear-pattern-rect-then-dim (rc102 s28).
 - hm1217-flow rows from live2 come first when they arrive.
-- Hosts: vibex9 slot is shared with qa (free at 10:2x); vibe2 build slot isn't FIFO; local rb.sh tasks die at 2 h.
+- Hosts: vibex9 slot shared with qa; Mac default for crate tests; local rb.sh tasks die at 2 h.
 
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
