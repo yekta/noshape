@@ -9,11 +9,8 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - QUEUED 89cd9aff (worktree skasm-win): block_part waits (wait_until !ui_busy and a region) after finish_sketch. Windows
   CI red was a wall-clock race: regen `burst` (part_studio/mod.rs:915) is wall-clock; a burst regen waits on a 12 ms
   executor timer that run_until_parked never fires. Failed job rerun on 38b2b59ee0 was in progress (flake check).
-- QUEUED 55fdedb7 (skasm-mac, = 4270678a13 rebased): midpoint jump stays MIDPOINT; rp72 zout + midorg-a now match.
-- IN FLIGHT (lead follow-up, psui OK'd, mod.rs not theirs in flight): skasm-mac UNCOMMITTED mod.rs:915 burst on
-  cx.background_executor().now() (test clock). Full part-studio-ui lib run on the Mac -> ~/tmp/skasm/t3.log (task was
-  bmv0071cr). psui's warning: with the test clock every request after the first in a test is a burst; tests that only
-  draw after a 2nd commit may hang. If many fail: drop it (keep wall clock + block_part wait) and tell the lead.
+- QUEUED adcd2620 (skasm-mac, folds 55fdedb7): midpoint jump stays MIDPOINT (rp72 zout + midorg-a match) + regen
+  debounce on cx.background_executor().now() (lead follow-up; part-studio-ui lib 1281 ok on the Mac).
 - FOUND (ibjoin-3 s129, debug build rp73 on vibex9, prints in ~/tmp/skasm/dbg.diff, SKDBG lines in
   ~/tmp/skasm/rp73/*.stderr): the walk rule doesn't fire in the app because our pointer rests EXACTLY on the midpoint
   (d=1e-15 px) 0.5 px off the Origin's level (line ends 30.5/-29.5 px, rest 0.5 px: every take point has the same
