@@ -5634,7 +5634,6 @@ impl PartStudioView {
             if editing == Some(cid) {
                 continue;
             }
-            let est_w = crate::sketch_mode::label_width_px(&text) as f32 + 8.0;
             let (bg, fg) = dimension_label_colors(ed, cid, driving);
             let (marker, rest) = dim_label_marker(&text);
             let mut leaves = Vec::new();
@@ -5653,7 +5652,8 @@ impl PartStudioView {
                 radius: 4.0,
                 background: bg.map(Into::into),
                 border: configured.then(|| rgb(0xffc20e).into()),
-                offset: [-est_w * 0.5, if in_plane { -9.5 } else { -13.5 }],
+                // Centred on the value as laid out (live hm1217-dim-look: on the dimension line's middle).
+                offset: [0.0, if in_plane { -9.5 } else { -13.5 }],
             };
             if let Some(mut l) = crate::overlay_labels::row_box(window, cx, &b, anchor, dim_label_hit(cid)) {
                 // With a drawing tool on, a dimension doesn't hover or take a press: what is behind it does (live
@@ -6353,15 +6353,12 @@ impl PartStudioView {
             if !gpui_labels {
                 continue;
             }
-            let est_w = crate::sketch_mode::label_width_px(&text) as f32 + 8.0;
             let (bg, fg) = dimension_label_colors(ed, cid, driving);
-            out.push(
+            // Centred on the value as laid out (live hm1217-dim-look).
+            out.push(div().absolute().left(px(x - 150.0)).w(px(300.)).top(px(y - 13.5)).flex().justify_center().child(
                 div()
                     .id(SharedString::from(format!("dim-{}", cid.0)))
-                    .absolute()
-                    .left(px(x - est_w * 0.5))
                     // Live sketch/24: 27 px high, centred on the value.
-                    .top(px(y - 13.5))
                     .h(px(27.))
                     .px(px(4.))
                     .flex()
@@ -6414,7 +6411,8 @@ impl PartStudioView {
                             ed.pressed_label = Some((cid, additive, true));
                         }
                     }))
-                    .into_any_element(),
+                )
+                .into_any_element(),
             );
         }
 
@@ -7048,11 +7046,9 @@ impl PartStudioView {
         if let Some((kind, pos, v)) = ed.dimension_preview(&data)
             && let Some((x, y)) = project(pos)
         {
-            // Live (sketch/12): like a placed value, 16 px black in the
-            // dimension line's gap at the cursor, no box.
+            // Live (sketch/12, hm1217-dim-look): like a placed value, 16 px black centred on the cursor, no box.
             let text = crate::sketch_mode::dim_value_text(&kind, v / crate::sketch_mode::dim_display_scale(&kind), &units);
-            let est_w = crate::sketch_mode::label_width_px(&text) as f32 + 8.0;
-            out.push(div().absolute().left(px(x - est_w * 0.5)).top(px(y - 11.0)).h(px(22.)).px(px(4.)).flex().items_center().text_size(px(16.)).text_color(rgb(0x000000)).whitespace_nowrap().child(text).into_any_element());
+            out.push(div().absolute().left(px(x - 150.0)).w(px(300.)).top(px(y - 11.0)).h(px(22.)).flex().items_center().justify_center().text_size(px(16.)).text_color(rgb(0x000000)).whitespace_nowrap().child(text).into_any_element());
         }
 
         // ---- pending fillet's radius label ("R5" up-left of its leader; live sketch/1934)

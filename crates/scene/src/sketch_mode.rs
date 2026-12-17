@@ -433,6 +433,8 @@ pub struct DimGraphic {
     pub constraint: ConstraintId,
     pub driving: bool,
     pub segments: Vec<[DVec2; 2]>,
+    /// A linear dimension's dimension line among `segments`.
+    pub line: Option<DimLine>,
 }
 
 /// A constraint glyph anchored next to one of the constrained entities.
@@ -8128,7 +8130,8 @@ impl SketchEditor {
         }
         // Live (behaviours "qa (2026-10-28) sketch.md 7.22", SKETCH-DIM-CURVE-PAIR):
         // the yellow warning bubble; the picks clear, the tool stays on.
-        // Live dm455-pt-line-below: a point-to-line dimension placed across the line from the point gives none.
+        // Live dm455-pt-line-below: a point-to-line dimension placed across a line on the x axis from the point gives
+        // none; across an off-axis line it is made (hm1217-plx).
         if placed_across_the_line(&data.sketch, &ids, p) {
             return EditOutcome::redraw();
         }
@@ -8142,7 +8145,8 @@ impl SketchEditor {
         {
             return EditOutcome::redraw();
         }
-        let Some(kind) = smart_dimension(&data.sketch, &ids, p).map(|k| circle_mode(&data.sketch, k, &picks, self.world_per_px)) else {
+        let at: Vec<DVec2> = picks.iter().map(|x| x.1).collect();
+        let Some(kind) = smart_dimension_picked(&data.sketch, &ids, &at, p).map(|k| circle_mode(&data.sketch, k, &picks, self.world_per_px)) else {
             self.toast = Some(DIMENSION_FAILED.into());
             return EditOutcome::redraw();
         };
@@ -8170,6 +8174,18 @@ impl SketchEditor {
         EditOutcome::changed()
     }
 
+    /// An angle being placed: its sector as the picks and `pos` choose it ([`angle_sector`]), as a placed one's hints.
+    fn preview_angle_hints(&self, sk: &Sketch, kind: &ConstraintKind, pos: DVec2) -> Option<noshape_sketch::Hints> {
+        let ConstraintKind::Angle { a, b, .. } = *kind else { return None };
+        let (la, lb) = (line_of(sk, a)?, line_of(sk, b)?);
+        let at = |e: EntityId| self.picks.iter().find(|x| x.0 == e).map_or(pos, |x| x.1);
+        let (x, y) = angle_sector(la, lb, pos, Some((at(a), at(b))))?;
+        let (da, db) = ((la.1 - la.0).try_normalize()?, (lb.1 - lb.0).try_normalize()?);
+        let reverse = x.dot(da).abs() < 1.0 - 1e-9;
+        let (u, v) = if reverse { (y, x) } else { (x, y) };
+        Some(noshape_sketch::Hints { flip_a: u.dot(da) < 0.0, flip_b: v.dot(db) < 0.0, reverse, sector: true, ..Default::default() })
+    }
+
     /// Live preview of the dimension being placed: kind, label position and
     /// displayed value.
     pub fn dimension_preview(&self, data: &SketchData) -> Option<(ConstraintKind, DVec2, f64)> {
@@ -8191,13 +8207,14 @@ impl SketchEditor {
             && h != *first
             && !data.sketch.endpoints(*first).is_some_and(|(s, e)| h == s || h == e)
             && !ellipse_and_plane(data, *first, h)
-            && let Some(kind) = smart_dimension(&data.sketch, &[*first, h], c)
+            && let Some(kind) = smart_dimension_picked(&data.sketch, &[*first, h], &[self.picks[0].1, c], c)
             && let Some(v) = data.sketch.measure_new(&kind)
         {
             let v = v * dim_display_scale(&kind);
             return Some((kind, c, v));
         }
-        let kind = circle_mode(&data.sketch, smart_dimension(&data.sketch, &ids, c)?, &self.picks, self.world_per_px);
+        let at: Vec<DVec2> = self.picks.iter().map(|x| x.1).collect();
+        let kind = circle_mode(&data.sketch, smart_dimension_picked(&data.sketch, &ids, &at, c)?, &self.picks, self.world_per_px);
         let v = data.sketch.measure_new(&kind)? * dim_display_scale(&kind);
         Some((kind, c, v))
     }
@@ -8378,8 +8395,8 @@ impl SketchEditor {
             }
             let Some(pos) = self.label_pos(data, c.id, &c.kind) else { continue };
             let mut segs = Vec::new();
-            dim_segments(sk, &c.kind, Some(&c.hints), pos, s, &mut segs);
-            out.push(DimGraphic { constraint: c.id, driving: c.driving, segments: segs });
+            let line = dim_segments(sk, &c.kind, Some(&c.hints), pos, s, &mut segs);
+            out.push(DimGraphic { constraint: c.id, driving: c.driving, segments: segs, line });
         }
         out
     }
@@ -9511,10 +9528,10 @@ impl SketchEditor {
             for (cid, at) in chamfer_dim_labels(&pd.sketch, &dims, self.world_per_px) {
                 let Some(c) = pd.sketch.constraint(cid) else { continue };
                 let mut segs = Vec::new();
-                dim_segments(&pd.sketch, &c.kind, Some(&c.hints), at, self.world_per_px, &mut segs);
+                let line = dim_segments(&pd.sketch, &c.kind, Some(&c.hints), at, self.world_per_px, &mut segs);
                 let text = dim_value_text(&c.kind, c.kind.value().unwrap_or(0.0) / dim_display_scale(&c.kind), units);
                 let half = DVec2::new(label_width_px(&text) * 0.5 + 3.0, 10.0) * self.world_per_px;
-                dim_preview.extend(segs.iter().flat_map(|sg| clip_outside_box(*sg, at, half)));
+                dim_preview.extend(around_text(&segs, line, at, half, self.world_per_px));
             }
             if let Some((start, apex)) = self.chamfer_arrow() {
                 let d = (apex - start).try_normalize().unwrap_or(DVec2::X);
@@ -9543,10 +9560,10 @@ impl SketchEditor {
                 && let Some(c) = pd.sketch.constraint(cid)
             {
                 let mut segs = Vec::new();
-                dim_segments(&pd.sketch, &c.kind, Some(&c.hints), at, self.world_per_px, &mut segs);
+                let line = dim_segments(&pd.sketch, &c.kind, Some(&c.hints), at, self.world_per_px, &mut segs);
                 let text = dim_value_text(&c.kind, c.kind.value().unwrap_or(0.0) / dim_display_scale(&c.kind), units);
                 let half = DVec2::new(label_width_px(&text) * 0.5 + 3.0, 10.0) * self.world_per_px;
-                dim_preview.extend(segs.iter().flat_map(|sg| clip_outside_box(*sg, at, half)));
+                dim_preview.extend(around_text(&segs, line, at, half, self.world_per_px));
             }
         }
         // Trim drag path.
@@ -9559,10 +9576,11 @@ impl SketchEditor {
         // black, the line broken around the 16 px value at the cursor).
         if let Some((kind, pos, v)) = self.dimension_preview(data) {
             let mut segs = Vec::new();
-            dim_segments(&data.sketch, &kind, None, pos, self.world_per_px, &mut segs);
+            let hints = self.preview_angle_hints(&data.sketch, &kind, pos);
+            let line = dim_segments(&data.sketch, &kind, hints.as_ref(), pos, self.world_per_px, &mut segs);
             let text = dim_value_text(&kind, v / dim_display_scale(&kind), units);
             let half = DVec2::new(label_width_px(&text) * 0.5 + 3.0, 10.0) * self.world_per_px;
-            dim_preview.extend(segs.iter().flat_map(|sg| clip_outside_box(*sg, pos, half)));
+            dim_preview.extend(around_text(&segs, line, pos, half, self.world_per_px));
         }
         // Trim: the hovered curve's piece between its intersections, lit with its end dots (live, qa5 sketch tools).
         if self.tool == Tool::Trim
@@ -9959,7 +9977,7 @@ impl SketchEditor {
         // line, steep ones too (a "2.5" beside its line had been dragged there).
         for mut g in self.dimension_graphics(data) {
             if let Some((c, half)) = gaps.get(&g.constraint) {
-                g.segments = g.segments.iter().flat_map(|sg| clip_outside_box(*sg, *c, *half)).collect();
+                g.segments = around_text(&g.segments, g.line, *c, *half, self.world_per_px);
             }
             let selected = self.selected_constraints.contains(&g.constraint);
             let hovered = self.hover_constraint == Some(g.constraint);
@@ -11292,13 +11310,15 @@ fn default_label_pos(sk: &Sketch, k: &ConstraintKind, wpp: f64) -> Option<DVec2>
 
 // ---------------------------------------------------------------- dimension graphics
 
+const DIM_ARROW_LEN_PX: f64 = 15.25;
+
 fn arrow(out: &mut Vec<[DVec2; 2]>, tip: DVec2, dir: DVec2, s: f64) {
     // `dir` is the direction the arrow travels (pointing at `tip`). Onshape's
-    // arrowheads are filled, narrow triangles (live sketch/12: 16 x 7 px):
-    // hatched with 1 px lines from the tip to the base so they read as solid.
+    // arrowheads are filled, narrow triangles (live sketch/12, hm1217-dim-look: 16-17 x 7-7.6 px):
+    // hatched with lines from the tip to the base so they read as solid, their 1.5 px width making it that ink.
     let d = dir.try_normalize().unwrap_or(DVec2::X);
     let n = d.perp();
-    let (len, half) = (s * 16.0, s * 3.5);
+    let (len, half) = (s * DIM_ARROW_LEN_PX, s * 2.75);
     let base = tip - d * len;
     let steps = 12;
     for i in 0..=steps {
@@ -11374,13 +11394,40 @@ fn arc_points(c: DVec2, r: f64, a0: f64, sweep: f64) -> Vec<DVec2> {
     (0..=n).map(|i| c + DVec2::from_angle(a0 + sweep * i as f64 / n as f64) * r).collect()
 }
 
+/// A linear dimension's dimension line: `out[index]`, from `q1` along `dir` for `len` (its arrow tips), the text `t` along.
+#[derive(Clone, Copy, Debug)]
+pub struct DimLine {
+    index: usize,
+    q1: DVec2,
+    dir: DVec2,
+    len: f64,
+    t: f64,
+}
+
+/// What a dimension's text (its box: centre `c`, half size `half`) leaves of its segments (live hm1217-dim-flip): broken
+/// around the text where the text fits between the arrowheads; a shorter one keeps its line and arrows under the text,
+/// the line run on past its first extension line to the box's side.
+fn around_text(segs: &[[DVec2; 2]], line: Option<DimLine>, c: DVec2, half: DVec2, px: f64) -> Vec<[DVec2; 2]> {
+    if let Some(l) = line {
+        let e = l.dir.x.abs() * half.x + l.dir.y.abs() * half.y;
+        if l.len < 2.0 * (e + DIM_ARROW_LEN_PX * px) {
+            let mut out = segs.to_vec();
+            out[l.index] = [l.q1 + l.dir * (l.t - e).min(0.0), l.q1 + l.dir * l.t.max(l.len)];
+            return out;
+        }
+    }
+    segs.iter().flat_map(|sg| clip_outside_box(*sg, c, half)).collect()
+}
+
 /// Linear dimension between `p1` and `p2` measured along `u` (None = aligned).
-fn linear_dim(out: &mut Vec<[DVec2; 2]>, p1: DVec2, p2: DVec2, u: Option<DVec2>, pos: DVec2, s: f64) {
+fn linear_dim(out: &mut Vec<[DVec2; 2]>, p1: DVec2, p2: DVec2, u: Option<DVec2>, pos: DVec2, s: f64) -> DimLine {
     let u = u.unwrap_or_else(|| (p2 - p1).try_normalize().unwrap_or(DVec2::X));
     let n = u.perp();
     let q1 = p1 + n * (pos - p1).dot(n);
     let q2 = p2 + n * (pos - p2).dot(n);
-    let (gap, ext) = (s * 5.0, s * 5.0);
+    // Live hm1217-dim-look: the extension lines start 8-9 px off the points and run 3.2-4 px past the dimension line
+    // (as drawn, 1.5 px wide).
+    let (gap, ext) = (s * 9.0, s * 3.0);
     for (p, q) in [(p1, q1), (p2, q2)] {
         let d = q - p;
         let l = d.length();
@@ -11395,9 +11442,11 @@ fn linear_dim(out: &mut Vec<[DVec2; 2]>, p1: DVec2, p2: DVec2, u: Option<DVec2>,
     // Live (behaviours "skasm (2026-10-28) rectangle glyphs and vertical
     // dimension text"): the arrows stay inside however short the dimension;
     // below ~50 px they overlap the text.
+    let index = out.len();
     out.push([q1 + dir * t.min(0.0), q1 + dir * t.max(len)]);
     arrow(out, q1, -dir, s);
     arrow(out, q2, dir, s);
+    DimLine { index, q1, dir, len, t }
 }
 
 /// A radius or diameter dimension as its text sits (live sketch-edit-feel-1122 S2): outside the curve a leader from
@@ -11498,14 +11547,15 @@ fn chamfer_dim_labels(sk: &Sketch, dims: &[ConstraintId], px: f64) -> Vec<(Const
 }
 
 /// `hints`: the placed constraint's (an angle's sector); a dimension being placed has none and follows the pointer.
-fn dim_segments(sk: &Sketch, k: &ConstraintKind, hints: Option<&noshape_sketch::Hints>, pos: DVec2, s: f64, out: &mut Vec<[DVec2; 2]>) {
+fn dim_segments(sk: &Sketch, k: &ConstraintKind, hints: Option<&noshape_sketch::Hints>, pos: DVec2, s: f64, out: &mut Vec<[DVec2; 2]>) -> Option<DimLine> {
+    let mut line = None;
     match k {
         // Centerline: from the entity to its mirror image across the axis.
         ConstraintKind::Distance { a, b, mode: DistanceMode::Centerline, .. } => {
             let (other, axis) = if sk.kind(*b) == Some(EntityKind::Line) && sk.entity(*b).is_some_and(|e| e.construction) { (*a, *b) } else { (*b, *a) };
             if let (Some(q), Some((l0, l1))) = (rep_point(sk, other), line_of(sk, axis)) {
                 let m = noshape_sketch::reflect(q, l0, l1);
-                linear_dim(out, q, m, None, pos, s);
+                line = Some(linear_dim(out, q, m, None, pos, s));
             }
         }
         ConstraintKind::Distance { a, b, mode, .. } => {
@@ -11536,21 +11586,21 @@ fn dim_segments(sk: &Sketch, k: &ConstraintKind, hints: Option<&noshape_sketch::
                     _ => None,
                 };
                 let u = u.filter(|_| (q - p).length() > 1e-12).map(|u| if u.dot(q - p) < 0.0 { -u } else { u });
-                linear_dim(out, p, q, u, pos, s);
+                line = Some(linear_dim(out, p, q, u, pos, s));
             }
         }
         ConstraintKind::HorizontalDistance { a, b, .. } => {
             if let Some((p, q)) = linear_pair(sk, *a, *b) {
-                linear_dim(out, p, q, Some(DVec2::X), pos, s);
+                line = Some(linear_dim(out, p, q, Some(DVec2::X), pos, s));
             }
         }
         ConstraintKind::VerticalDistance { a, b, .. } => {
             if let Some((p, q)) = linear_pair(sk, *a, *b) {
-                linear_dim(out, p, q, Some(DVec2::Y), pos, s);
+                line = Some(linear_dim(out, p, q, Some(DVec2::Y), pos, s));
             }
         }
         ConstraintKind::Length { curve, .. } => match sk.curve(*curve) {
-            Some(Curve2::Line { a, b }) => linear_dim(out, a, b, None, pos, s),
+            Some(Curve2::Line { a, b }) => line = Some(linear_dim(out, a, b, None, pos, s)),
             Some(Curve2::Arc { center, radius, start_angle, end_angle }) => arc_angle_dim(out, center, radius, start_angle, end_angle, pos, s),
             Some(c) => {
                 let (t0, t1) = c.domain();
@@ -11572,13 +11622,13 @@ fn dim_segments(sk: &Sketch, k: &ConstraintKind, hints: Option<&noshape_sketch::
             }
         }
         ConstraintKind::Angle { a, b, .. } => {
-            let (Some(la), Some(lb)) = (line_of(sk, *a), line_of(sk, *b)) else { return };
+            let (Some(la), Some(lb)) = (line_of(sk, *a), line_of(sk, *b)) else { return None };
             let da = (la.1 - la.0).try_normalize().unwrap_or(DVec2::X);
             let db = (lb.1 - lb.0).try_normalize().unwrap_or(DVec2::Y);
             let den = da.perp_dot(db);
             if den.abs() < 1e-9 {
                 out.push([(la.0 + la.1) * 0.5, pos]);
-                return;
+                return None;
             }
             let t = (lb.0 - la.0).perp_dot(db) / den;
             let c = la.0 + da * t;
@@ -11591,7 +11641,7 @@ fn dim_segments(sk: &Sketch, k: &ConstraintKind, hints: Option<&noshape_sketch::
                 let v = if h.flip_b { -db } else { db };
                 if h.reverse { (v, u) } else { (u, v) }
             });
-            let chosen = placed.or_else(|| angle_sector(la, lb, pos)).unwrap_or((da, db));
+            let chosen = placed.or_else(|| angle_sector(la, lb, pos, None)).unwrap_or((da, db));
             angle_arc(out, c, chosen.0, chosen.1, r, s);
             // The text outside its sector: the arc runs on past the nearer line to it.
             let (a0, sweep) = (chosen.0.to_angle(), noshape_sketch::geom::ccw_sweep(chosen.0.to_angle(), chosen.1.to_angle()));
@@ -11616,7 +11666,7 @@ fn dim_segments(sk: &Sketch, k: &ConstraintKind, hints: Option<&noshape_sketch::
         ConstraintKind::EllipseRadius { ellipse, major, .. } => {
             let (center, major_v, minor) = match sk.curve(*ellipse) {
                 Some(Curve2::Ellipse { center, major, minor }) | Some(Curve2::EllipticalArc { center, major, minor, .. }) => (center, major, minor),
-                _ => return,
+                _ => return None,
             };
             let axis = if *major { major_v } else { major_v.try_normalize().unwrap_or(DVec2::X).perp() * minor };
             let v = if (pos - center).dot(axis) < 0.0 { -axis } else { axis };
@@ -11627,6 +11677,7 @@ fn dim_segments(sk: &Sketch, k: &ConstraintKind, hints: Option<&noshape_sketch::
         }
         _ => {}
     }
+    line
 }
 
 fn arc_angle_dim(out: &mut Vec<[DVec2; 2]>, c: DVec2, r0: f64, a0: f64, a1: f64, pos: DVec2, s: f64) {
@@ -11712,6 +11763,12 @@ fn glyph_anchor(sk: &Sketch, id: EntityId) -> Option<DVec2> {
 
 /// Onshape-style smart dimension from picked entities and cursor position.
 pub fn smart_dimension(sk: &Sketch, ids: &[EntityId], cursor: DVec2) -> Option<ConstraintKind> {
+    smart_dimension_picked(sk, ids, &[], cursor)
+}
+
+/// [`smart_dimension`] with where each entity was picked (`at`, in `ids`' order; an angle between crossing lines
+/// measures from the picked sides).
+pub fn smart_dimension_picked(sk: &Sketch, ids: &[EntityId], at: &[DVec2], cursor: DVec2) -> Option<ConstraintKind> {
     let kind = |id: EntityId| sk.kind(id);
     let dist = |a: EntityId, b: EntityId| ConstraintKind::Distance { a, b, value: 0.0, mode: DistanceMode::Center };
     // A spline's end-tangent handle alone: its length (Onshape dimensions
@@ -11766,7 +11823,7 @@ pub fn smart_dimension(sk: &Sketch, ids: &[EntityId], cursor: DVec2) -> Option<C
                         Some(centerline_or(sk, *a, *b, cursor).unwrap_or(dist(*a, *b)))
                     } else {
                         // The angle of the quadrant the cursor is in.
-                        Some(ConstraintKind::Angle { a: *a, b: *b, value: sector_angle(la, lb, cursor) })
+                        Some(ConstraintKind::Angle { a: *a, b: *b, value: sector_angle(la, lb, cursor, at.first().copied().zip(at.get(1).copied())) })
                     }
                 }
                 _ => Some(centerline_or(sk, *a, *b, cursor).unwrap_or(dist(*a, *b))),
@@ -11776,7 +11833,7 @@ pub fn smart_dimension(sk: &Sketch, ids: &[EntityId], cursor: DVec2) -> Option<C
     }
 }
 
-/// A point and a line picked, the placement on the other side of the line from the point.
+/// A point and a line lying on a sketch axis picked, the placement on the other side of the line from the point.
 fn placed_across_the_line(sk: &Sketch, ids: &[EntityId], p: DVec2) -> bool {
     let (pt, line) = match ids {
         [a, b] if sk.kind(*a) == Some(EntityKind::Point) && sk.kind(*b) == Some(EntityKind::Line) => (*a, *b),
@@ -11786,8 +11843,9 @@ fn placed_across_the_line(sk: &Sketch, ids: &[EntityId], p: DVec2) -> bool {
     let (Some(q), Some((l0, l1))) = (sk.point(pt), line_of(sk, line)) else {
         return false;
     };
+    let on_axis = (l0.y.abs() < 1e-12 && l1.y.abs() < 1e-12) || (l0.x.abs() < 1e-12 && l1.x.abs() < 1e-12);
     let side = |x: DVec2| (l1 - l0).perp_dot(x - l0);
-    side(q) * side(p) < 0.0
+    on_axis && side(q) * side(p) < 0.0
 }
 
 /// Two conics, Beziers or splines that don't share an end point: Onshape
@@ -11867,8 +11925,8 @@ fn centerline_or(sk: &Sketch, a: EntityId, b: EntityId, cursor: DVec2) -> Option
 }
 
 /// Angle of the sector between two lines that an angle placed at `cursor` measures.
-fn sector_angle(la: (DVec2, DVec2), lb: (DVec2, DVec2), cursor: DVec2) -> f64 {
-    match angle_sector(la, lb, cursor) {
+fn sector_angle(la: (DVec2, DVec2), lb: (DVec2, DVec2), cursor: DVec2, picked: Option<(DVec2, DVec2)>) -> f64 {
+    match angle_sector(la, lb, cursor, picked) {
         Some((x, y)) => noshape_sketch::geom::ccw_sweep(x.to_angle(), y.to_angle()),
         None => 0.0,
     }
@@ -11876,8 +11934,9 @@ fn sector_angle(la: (DVec2, DVec2), lb: (DVec2, DVec2), cursor: DVec2) -> f64 {
 
 /// The rays (ccw) of the sector an angle between two lines placed at `cursor` measures: the one holding it, but between
 /// both lines' extensions behind their common end, the reflex of the lines' own sector (live skdim18-matrix-angle: 45
-/// inside, 135 beside, 315 behind).
-fn angle_sector(la: (DVec2, DVec2), lb: (DVec2, DVec2), cursor: DVec2) -> Option<(DVec2, DVec2)> {
+/// inside, 135 beside, 315 behind). A line crossing the vertex runs from it to where it was picked (`picked`, a's and
+/// b's; live hm1217-dim-ang: 315 placed behind both picked sides of two crossing lines).
+fn angle_sector(la: (DVec2, DVec2), lb: (DVec2, DVec2), cursor: DVec2, picked: Option<(DVec2, DVec2)>) -> Option<(DVec2, DVec2)> {
     let da = (la.1 - la.0).try_normalize()?;
     let db = (lb.1 - lb.0).try_normalize()?;
     let den = da.perp_dot(db);
@@ -11892,14 +11951,17 @@ fn angle_sector(la: (DVec2, DVec2), lb: (DVec2, DVec2), cursor: DVec2) -> Option
         .map(|i| (rays[i], rays[(i + 1) % 4]))
         .find(|(s1, s2)| noshape_sketch::geom::angle_in_range(th, s1.to_angle(), noshape_sketch::geom::ccw_sweep(s1.to_angle(), s2.to_angle()), 1e-12).is_some())
         .unwrap_or((rays[0], rays[1]));
-    // A line's body: the ray from the vertex its far end is on (none when the vertex is inside the line).
-    let body = |l: (DVec2, DVec2), d: DVec2| {
+    // A line's body: the ray from the vertex its far end is on; the vertex inside the line, its picked side (none
+    // unpicked).
+    let body = |l: (DVec2, DVec2), d: DVec2, at: Option<DVec2>| {
         let (t0, t1) = ((l.0 - c).dot(d), (l.1 - c).dot(d));
         let tol = (t1 - t0).abs() * 1e-3;
-        (t0.min(t1) >= -tol || t0.max(t1) <= tol).then_some(if t0 + t1 >= 0.0 { d } else { -d })
+        let side = |t: f64| if t >= 0.0 { d } else { -d };
+        if t0.min(t1) >= -tol || t0.max(t1) <= tol { Some(side(t0 + t1)) } else { at.map(|q| side((q - c).dot(d))) }
     };
-    let back = |r: DVec2| [body(la, da), body(lb, db)].into_iter().flatten().any(|b| r.dot(b) < -1.0 + 1e-9);
-    if body(la, da).is_some() && body(lb, db).is_some() && back(s1) && back(s2) {
+    let bodies = [body(la, da, picked.map(|p| p.0)), body(lb, db, picked.map(|p| p.1))];
+    let back = |r: DVec2| bodies.into_iter().flatten().any(|b| r.dot(b) < -1.0 + 1e-9);
+    if bodies.iter().all(Option::is_some) && back(s1) && back(s2) {
         return Some((-s2, -s1));
     }
     Some((s1, s2))
@@ -19921,8 +19983,9 @@ mod tests {
         }
     }
 
-    /// Feel row "Dimension arrows" (live sketch/12: 16 × 7 px): a dimension's arrowhead is filled from its tip back
-    /// 16 px, 7 px across its base, at any zoom (`s` world per px).
+    /// Feel row "Dimension arrows" (live sketch/12, hm1217-dim-look: 16-17 × 7-7.6 px of ink): a dimension's arrowhead is
+    /// filled from its tip back 15.25 px, 5.5 px across its base, at any zoom (`s` world per px), its 1.5 px strokes
+    /// inking 16 × 7.
     #[test]
     fn a_dimension_arrowhead_is_16_by_7_px() {
         for s in [1.0, 2.5e-4] {
@@ -19931,9 +19994,42 @@ mod tests {
             assert!(out.iter().all(|[a, _]| (*a - DVec2::new(3.0, 4.0) * s).length() < 1e-12), "every stroke from the tip");
             let along: Vec<f64> = out.iter().map(|[_, b]| (b.y / s - 4.0).abs()).collect();
             let across: Vec<f64> = out.iter().map(|[_, b]| b.x / s - 3.0).collect();
-            assert!(along.iter().all(|l| (l - 16.0).abs() < 1e-6), "16 px long: {along:?}");
+            assert!(along.iter().all(|l| (l - 15.25).abs() < 1e-6), "15.25 px long: {along:?}");
             let w = across.iter().cloned().fold(f64::MIN, f64::max) - across.iter().cloned().fold(f64::MAX, f64::min);
-            assert!((w - 7.0).abs() < 1e-6, "7 px across: {w}");
+            assert!((w - 5.5).abs() < 1e-6, "5.5 px across: {w}");
+        }
+    }
+
+    /// Live hm1217-dim-flip (a 12.116 mm line's length placed 40 px off it, at 31 px on screen and zoomed in): too short
+    /// for its text between the arrowheads, the dimension keeps its line and both arrows under the text, the line run on
+    /// past the first extension line to the text box's side (~31 px before the text's centre); long enough, the line
+    /// breaks around the text.
+    #[test]
+    fn a_short_dimension_keeps_its_line_and_arrows_under_its_text() {
+        let len = 0.012116;
+        for (px_len, short) in [(31.0, true), (200.0, false)] {
+            let (mut ed, mut d) = editor(Tool::Select);
+            ed.world_per_px = len / px_len;
+            let px = ed.world_per_px;
+            let line = d.sketch.add_line(v(0.0, 0.0), v(len, 0.0));
+            let cid = d.sketch.add_constraint(ConstraintKind::Length { curve: line, value: len }).unwrap();
+            let at = v(len * 0.5, -40.0 * px);
+            d.dimension_labels.insert(cid.0, [at.x, at.y]);
+            let segs = ed.overlay(&d, &UnitPrefs::default()).0.segments;
+            let on_line = |p: [f32; 3]| (f64::from(p[1]) - at.y).abs() < 0.2 * px;
+            let along: Vec<(f64, f64)> = segs.iter().filter(|s| on_line(s.a) && on_line(s.b)).map(|s| {
+                let (a, b) = ((f64::from(s.a[0]) - at.x) / px, (f64::from(s.b[0]) - at.x) / px);
+                (a.min(b), a.max(b))
+            }).collect();
+            let tip = |x: f64| segs.iter().filter(|s| ((f64::from(s.a[0]) - x).abs() < 0.2 * px && on_line(s.a)) && !on_line(s.b)).count();
+            let (t1, t2) = (tip(0.0), tip(len));
+            if short {
+                assert!(along.iter().any(|(a, b)| (a + 31.1).abs() < 1.0 && (b - 15.5).abs() < 0.5), "under the text, from 31 px before its centre to the far tip: {along:?}");
+                assert!(t1 > 0 && t2 > 0, "both arrowheads: {t1} {t2}");
+            } else {
+                assert!(along.iter().all(|(a, b)| *b < -20.0 || *a > 20.0), "broken around the text: {along:?}");
+                assert!(t1 > 0 && t2 > 0, "both arrowheads: {t1} {t2}");
+            }
         }
     }
 
@@ -22108,6 +22204,37 @@ mod tests {
         assert!((between - 60.0).abs() < 1e-6 && (sk.measure(d).unwrap().to_degrees() - 300.0).abs() < 1e-6, "{between} {:?}", sk.measure(d));
     }
 
+    /// Live hm1217-dim-ang: two crossing lines (one along x, one at 45 deg) picked right of and above their crossing;
+    /// the angle placed between the picked sides is 45, beside either 135, behind both picked sides 315 (the reflex),
+    /// drawn there while placing and once placed.
+    #[test]
+    fn an_angle_between_crossing_lines_placed_behind_both_picked_sides_is_the_reflex() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let cases = [(mm(63.352, 44.21), 45.0, (0.0, 45.0)), (mm(45.79, 53.352), 135.0, (45.0, 180.0)), (mm(36.648, 35.79), 315.0, (45.0, 360.0)), (mm(54.21, 26.648), 135.0, (225.0, 360.0))];
+        for (at, deg, (lo, hi)) in cases {
+            let (mut ed, mut d) = editor(Tool::Dimension);
+            d.sketch.add_line(mm(30.0, 40.0), mm(70.0, 40.0));
+            d.sketch.add_line(mm(35.0, 25.0), mm(65.0, 55.0));
+            click(&mut ed, &mut d, mm(63.0, 40.0));
+            click(&mut ed, &mut d, mm(60.0, 50.0));
+            assert_eq!(ed.picks.len(), 2, "both lines picked");
+            let _ = ed.pointer_move(&mut d, at, false, false);
+            let (kind, pos, shown) = ed.dimension_preview(&d).expect("an angle follows the pointer");
+            assert!(matches!(kind, ConstraintKind::Angle { .. }) && (shown.to_degrees() - deg).abs() < 1e-6, "placing at {at:?}: {}", shown.to_degrees());
+            // Its arc is in that sector.
+            let r = (pos - mm(50.0, 40.0)).length();
+            let arc: Vec<f64> = ed.overlay(&d, &UnitPrefs::default()).0.segments.iter().flat_map(|s| [s.a, s.b]).filter_map(|p| {
+                let q = v(f64::from(p[0]), f64::from(p[1])) - mm(50.0, 40.0);
+                ((q.length() - r).abs() < 1e-6).then(|| q.to_angle().to_degrees().rem_euclid(360.0))
+            }).collect();
+            let inside = |a: f64| (lo - 0.5..=hi + 0.5).contains(&a) || (hi >= 359.5 && a < 0.5) || (lo <= 0.5 && a > 359.5);
+            assert!(arc.len() > 10 && arc.iter().all(|a| inside(*a)), "placing at {at:?} ({pos:?}), drawn in {lo}..{hi}: {arc:?}");
+            click(&mut ed, &mut d, at);
+            let c = d.sketch.constraints().find(|c| matches!(c.kind, ConstraintKind::Angle { .. })).expect("made");
+            assert!((d.sketch.measure(c.id).unwrap().to_degrees() - deg).abs() < 1e-6, "placed at {at:?}: {:?}", d.sketch.measure(c.id));
+        }
+    }
+
     #[test]
     fn dimension_tool_infers_type_from_picks_and_cursor() {
         let mut sk = Sketch::new();
@@ -22373,6 +22500,29 @@ mod tests {
         }
     }
 
+
+    /// Live hm1217-plx (2 takes): across an off-axis line, horizontal or sloped, the point-to-line dimension is made at
+    /// every distance (2 to 16 mm), the perpendicular distance.
+    #[test]
+    fn a_point_to_line_dimension_placed_across_an_off_axis_line_is_made() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let horizontal = [2.0, 4.0, 6.0, 8.0, 12.0].map(|d| ((mm(0.0, 0.0), mm(30.0, 0.0)), mm(15.0, 10.0), mm(12.0, 0.0), mm(18.0, -d), 10.0));
+        let foot = mm(22.0, 11.0);
+        let away = v(1.0, -2.0).normalize();
+        let sloped = [6.0, 8.0, 10.0, 12.0, 16.0].map(|d| ((mm(10.0, 5.0), mm(50.0, 25.0)), mm(15.0, 25.0), mm(40.0, 20.0), foot + away * d * 1e-3, 15.652_475_842_498_529));
+        for ((l0, l1), pt, on, at, want) in horizontal.into_iter().chain(sloped) {
+            let off = mm(-125.0, 40.0);
+            let (mut ed, mut d) = editor(Tool::Dimension);
+            d.sketch.add_line(l0 + off, l1 + off);
+            d.sketch.add_point(pt + off);
+            click(&mut ed, &mut d, pt + off);
+            click(&mut ed, &mut d, on + off);
+            assert_eq!(ed.picks.len(), 2, "point and line picked");
+            click(&mut ed, &mut d, at + off);
+            let c = d.sketch.constraints().find(|c| c.kind.value().is_some()).unwrap_or_else(|| panic!("made placed at {at:?}"));
+            assert!((d.sketch.measure(c.id).unwrap() * 1e3 - want).abs() < 1e-6, "placed at {at:?}: {:?}", d.sketch.measure(c.id));
+        }
+    }
     /// Live2 dim-arc-1210 (bk471-hole-fillet): two upright lines of an L profile picked, the distance is made placed
     /// above the profile or left of both lines, none placed inside the L between them (the picks clear, the tool stays).
     #[test]

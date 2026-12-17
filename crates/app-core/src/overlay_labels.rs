@@ -171,8 +171,8 @@ pub struct Leaf<'a> {
 /// A fixed-height row of text leaves, as the sketch's dimension labels are
 /// made: `div().h(height).px(pad_x).flex().items_center().rounded(radius)
 /// [.bg(background)][.border_1().border_color(border)].text_size(size)
-/// .whitespace_nowrap().children(leaves)`, its corner at the anchor's
-/// projection plus `offset`.
+/// .whitespace_nowrap().children(leaves)`, its top centre at the anchor's
+/// projection plus `offset` (centred on its text as laid out, whatever an estimate of its width).
 pub struct RowBox<'a> {
     pub leaves: Vec<Leaf<'a>>,
     pub text_size: f32,
@@ -223,5 +223,5 @@ pub fn row_box(window: &Window, cx: &App, b: &RowBox, anchor: glam::DVec3, hit: 
         border_width: edge,
         border_color: b.border.map(rgba).unwrap_or([0.0; 4]),
     };
-    Some(Label { anchor, offset: b.offset, quads: vec![quad], masks, hit: Some(hit), ..Default::default() })
+    Some(Label { anchor, offset: [b.offset[0] - w / scale * 0.5, b.offset[1]], quads: vec![quad], masks, hit: Some(hit), ..Default::default() })
 }
