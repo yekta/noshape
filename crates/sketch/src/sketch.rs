@@ -415,6 +415,16 @@ impl Sketch {
         changed
     }
 
+    /// The regeneration's solve as it shows it: its geometry, its dimensions' values and the driven dimensions measured
+    /// on it; whether anything changed.
+    pub fn adopt_solved(&mut self, solved: &Sketch) -> bool {
+        let changed = self.adopt_geometry(solved) | self.adopt_values(solved);
+        if changed {
+            self.update_driven_dimensions();
+        }
+        changed
+    }
+
     /// [`Sketch::adopt_geometry`] for the entities `which` picks.
     pub fn adopt_geometry_where(&mut self, solved: &Sketch, which: impl Fn(&Entity) -> bool) -> bool {
         let mut moved = false;

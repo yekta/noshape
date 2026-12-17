@@ -5097,6 +5097,69 @@ fn shown_dimensions_draw_their_values(cx: &mut TestAppContext) {
     assert!(!shown(cx), "hidden after an empty click");
 }
 
+/// User P0 12-17 (strong-hook): a line dimensioned "#height", the variable changed from 80 to 85 mm after the sketch was
+/// saved. Its label reads 85 in the Part Studio's Show dimensions and in the opened sketch, Show expressions off and on,
+/// not the 80 it was saved with; the shown dimension's extension line stands at the line's 85 mm end.
+#[gpui::test]
+fn a_dimension_label_follows_its_variable(cx: &mut TestAppContext) {
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "assignVariable", "params": { "mode": "ASSIGNED", "variableType": "LENGTH", "name": "height", "lengthValue": "80 mm" } },
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "line": [[0, 0], [50, 0]] }] }
+    ] });
+    let (window, view) = part_studio_with(cx, "var-label", |path| {
+        let mut ctx = noshape_ops::Ctx::new();
+        noshape_ops::ui_parity::build_start(&mut ctx, path, &start).unwrap();
+        let mut call = |tool: &str, args: serde_json::Value| {
+            let op = noshape_ops::registry::by_tool_name(tool).unwrap();
+            noshape_ops::registry::run(&mut ctx, op, &args).unwrap_or_else(|e| panic!("{tool}: {}", e.to_json())).value
+        };
+        let g = call("sketch_get", serde_json::json!({ "sketch": "Sketch 1" }));
+        let line = g["entities"].as_array().unwrap().iter().find(|e| e["type"] == "line").unwrap()["id"].clone();
+        call("sketch_constrain", serde_json::json!({ "sketch": "Sketch 1", "constraint": "horizontal", "entities": [line] }));
+        call("sketch_dimension", serde_json::json!({ "sketch": "Sketch 1", "entities": [line], "value": "#height", "label": [40, 10] }));
+        call("feature_edit", serde_json::json!({ "feature": "Variable 1", "params": { "lengthValue": "85 mm" } }));
+        crate::session::Session::open(path).unwrap()
+    });
+    draw(cx, window);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let id = cx.update(|cx| view.read(cx).studio(cx).unwrap().features.iter().find(|f| f.name == "Sketch 1").unwrap().id);
+    let (x0, x1) = cx.update(|cx| {
+        let v = view.read(cx);
+        let sk = &v.context.as_ref().and_then(|c| c.sketch(id)).unwrap().sketch;
+        let xs: Vec<f64> = sk.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Point).filter_map(|e| sk.point(e.id)).map(|p| p.x).collect();
+        (xs.iter().copied().fold(f64::MAX, f64::min), xs.iter().copied().fold(f64::MIN, f64::max))
+    });
+    assert!((x1 - x0 - 0.085).abs() < 1e-9, "the line follows the variable: {x0} to {x1}");
+
+    // Out of the sketch: Show dimensions.
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.show_dimensions(id, None, w, cx))).unwrap();
+    draw(cx, window);
+    let (labels, ends) = cx.update(|cx| {
+        let v = view.read(cx);
+        let (labels, segments) = v.shown_dims_geometry(cx).unwrap();
+        (labels.into_iter().map(|l| l.text).collect::<Vec<_>>(), segments.iter().flat_map(|(_, s)| [s[0].x, s[1].x]).fold(f64::MIN, f64::max))
+    });
+    assert_eq!(labels.len(), 1, "{labels:?}");
+    assert!(labels[0].ends_with("85") && !labels[0].contains("80"), "the shown dimension's label: {labels:?}");
+    assert!((ends - x1).abs() < 1e-6, "its lines reach the line's end at {x1}, 85 mm on, not 80: {ends}");
+
+    // In the sketch, Show expressions off and on.
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).sketch.as_ref().is_some_and(|ed| ed.draft_solved));
+    draw(cx, window);
+    let label = |cx: &mut TestAppContext| {
+        cx.update(|cx| {
+            let v = view.read(cx);
+            let data = v.sketch_data(cx).unwrap();
+            v.placed_dimension_labels(&data, cx).into_iter().map(|d| d.text).collect::<Vec<_>>()
+        })
+    };
+    let off = label(cx);
+    assert!(off.len() == 1 && off[0].ends_with("85") && !off[0].contains("80"), "the opened sketch's label: {off:?}");
+    cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().show_expressions = true));
+    assert_eq!(label(cx), ["#height = 85"], "with Show expressions");
+}
+
 /// core-workflow 8.4.1: Top › Rename, Esc, then the focus elsewhere (a context menu taking it) records nothing: the
 /// field's late blur used to rename the plane to its own name (an undo step and a regeneration under the open menu,
 /// whose click it ate).

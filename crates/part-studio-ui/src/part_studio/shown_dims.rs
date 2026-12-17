@@ -81,7 +81,13 @@ impl PartStudioView {
     pub(super) fn shown_dims_geometry(&self, cx: &App) -> Option<DimsGeometry> {
         let shown = self.ui.shown_dims?;
         let f = self.studio(cx)?.feature(shown.sketch)?;
-        let Some(noshape_model::ParamValue::Sketch(data)) = f.params.get("sketch") else { return None };
+        let Some(noshape_model::ParamValue::Sketch(stored)) = f.params.get("sketch") else { return None };
+        // As the regeneration solved it (user strong-hook: #height 80 -> 85 mm, the shape at 85 and its label at 80).
+        let mut data = (**stored).clone();
+        if let Some(s) = self.context.as_ref().and_then(|c| c.sketch(shown.sketch)) {
+            data.sketch.adopt_solved(&s.sketch);
+        }
+        let data = &data;
         let frame: PlaneFrame = self.display.sketches.iter().find(|s| s.feature == shown.sketch)?.frame;
         let vp = self.viewport.read(cx);
         let mut ed = SketchEditor::new(shown.sketch, frame);

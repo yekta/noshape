@@ -910,6 +910,43 @@ fn duplicate_feature_names_are_never_guessed() {
     assert!(g.get("error").is_none(), "{g}");
 }
 
+/// A sketch dimension set to a variable follows the variable's new value, from the variable table and from the Variable
+/// feature's dialog: its value, its line, the part, and the next edit in the sketch (user strong-hook: #height 80 -> 85
+/// mm, the shape at 85 and the dimension still 80).
+#[test]
+fn sketch_dimension_follows_its_variable() {
+    let mut ctx = Ctx::new();
+    call(&mut ctx, "document_create", json!({ "path": scratch("var-follow.noshape").to_str().unwrap() }));
+    call(&mut ctx, "variable_create", json!({ "name": "height", "value": "80 mm" }));
+    let s = call(&mut ctx, "sketch_create", json!({ "plane": "Front" }));
+    let sk = s["sketch"].clone();
+    let rect = call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[0, 0], [30, 50]] }));
+    let line = |vertical: bool| rect["created"].as_array().unwrap().iter().find(|e| e["type"] == "line" && (num(&e["start"][0]) == num(&e["end"][0])) == vertical).unwrap()["id"].clone();
+    let (side, base) = (line(true), line(false));
+    let width = call(&mut ctx, "sketch_dimension", json!({ "sketch": sk, "entities": [base], "value": "30 mm" }))["dimension"].clone();
+    let dim = call(&mut ctx, "sketch_dimension", json!({ "sketch": sk, "entities": [side], "value": "#height" }))["dimension"].clone();
+    let regions = call(&mut ctx, "sketch_get", json!({ "sketch": sk }))["regions"].clone();
+    call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [regions[0]["id"]], "depth": "10 mm" } }));
+    let check = |ctx: &mut Ctx, w: f64, h: f64| {
+        let g = call(ctx, "sketch_get", json!({ "sketch": sk }));
+        let d = g["constraints"].as_array().unwrap().iter().find(|c| c["id"] == dim).unwrap().clone();
+        assert_eq!((d["value"].as_str(), d["expression"].as_str()), (Some(format!("{h}").as_str()), Some("#height")), "{d}");
+        let l = g["entities"].as_array().unwrap().iter().find(|e| e["id"] == side).unwrap().clone();
+        assert!(((num(&l["end"][1]) - num(&l["start"][1])).abs() - h).abs() < 1e-6, "{l}");
+        let vol = num(&call(ctx, "query_parts", json!({}))["parts"][0]["volume"]);
+        assert!((vol - w * h * 10.0).abs() < 1e-3, "{vol}");
+    };
+    check(&mut ctx, 30.0, 80.0);
+    call(&mut ctx, "variable_set", json!({ "variable": "height", "value": "85 mm" }));
+    check(&mut ctx, 30.0, 85.0);
+    // The Variable feature's dialog.
+    call(&mut ctx, "feature_edit", json!({ "feature": "Variable 1", "params": { "lengthValue": "90 mm" } }));
+    check(&mut ctx, 30.0, 90.0);
+    // The next edit in the sketch keeps the variable's value (it doesn't solve back to the stored one).
+    call(&mut ctx, "sketch_set_dimension", json!({ "sketch": sk, "dimension": width, "value": "40 mm" }));
+    check(&mut ctx, 40.0, 90.0);
+}
+
 /// The names agents reach for: variable_create / variable_set reply with the one variable (and the table's count), a
 /// sketch plane by a default plane's or a Plane feature's name (never a guess between two), query_entities' `feature`
 /// for `created_by` and its `direction` on faces, render_image's `output` for `file`; an unknown argument lists the
