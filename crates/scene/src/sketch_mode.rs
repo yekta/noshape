@@ -2493,10 +2493,19 @@ impl SketchEditor {
             all.sort_by(|x, y| x.priority.cmp(&y.priority).then(x.distance.total_cmp(&y.distance)));
         }
         let mut best = all.first().cloned();
+        // Two curves crossing nearer than a lit end are where the point goes (live2 sk1216-inf-isect-end s97: 6 px from
+        // the crossing, 8 from the end, on both lines; s177, 8 and 6, the end).
+        let crossing = |i: &Inference| i.constraints.iter().filter(|c| matches!(c, AutoConstraint::OnCurve(_))).count() == 2;
+        if let Some(b) = best.as_ref().filter(|b| b.kind == InferenceKind::Endpoint && !on_origin(b))
+            && let Some(x) = all.iter().filter(|i| crossing(i) && p.distance(i.position) < p.distance(b.position)).min_by(|x, y| p.distance(x.position).total_cmp(&p.distance(y.position)))
+        {
+            best = Some(x.clone());
+        }
         // A point lit in its pick square is taken where the snap's circle misses it (live 587: a click 7 px above a
-        // line's end, its pixel point 7.6 px off, lands on the end).
+        // line's end, its pixel point 7.6 px off, lands on the end), unless two curves cross nearer (as above).
+        let crossing_nearer = |i: &Inference| best.as_ref().is_some_and(|b| crossing(b) && p.distance(b.position) < p.distance(i.position));
         if best.as_ref().is_none_or(|b| !matches!(b.kind, InferenceKind::Endpoint | InferenceKind::Center))
-            && let Some(i) = self.square_point_snap(sk, p, &ctx).filter(not_own_centre)
+            && let Some(i) = self.square_point_snap(sk, p, &ctx).filter(not_own_centre).filter(|i| !crossing_nearer(i))
         {
             best = Some(i);
         }
@@ -24221,6 +24230,27 @@ mod tests {
             let mid = kinds.iter().any(|k| matches!(k, ConstraintKind::Midpoint { .. }));
             let level_with_origin = kinds.iter().any(|k| matches!(k, ConstraintKind::Horizontal { b: Some(_), .. }));
             assert_eq!((level_with_origin, !mid), (origin, origin), "walk {walk}, low {low}, at {rest}: {kinds:?}");
+        }
+    }
+
+    /// Live2 sk1216-inf-isect-end s97: a Line started on a vertical line 6 px below its crossing with a level one (and 8
+    /// px above its end) is on both; 8 px below, 6 above the end, it is the end.
+    #[test]
+    fn a_line_start_6_px_from_a_crossing_is_on_both_lines() {
+        let px = 0.275365e-3;
+        let at = |x: f64, y: f64| v(0.05 + x * px, 0.035 + y * px);
+        for (below, both) in [(4.0, true), (6.0, true), (8.0, false)] {
+            let (mut ed, mut d) = editor(Tool::Line);
+            ed.world_per_px = px;
+            let h = d.sketch.add_line(at(-80.0, 0.0), at(40.0, 0.0));
+            let u = d.sketch.add_line(at(0.0, 60.0), at(0.0, -14.0));
+            ed.pointer_move(&mut d, at(-120.0, -110.0), false, false);
+            let start = at(0.0, -below);
+            ed.pointer_move(&mut d, start, false, false);
+            let inf = ed.inference.clone();
+            let on = |e: EntityId| inf.as_ref().is_some_and(|i| i.constraints.contains(&AutoConstraint::OnCurve(e)));
+            let end = inf.as_ref().is_some_and(|i| i.kind == InferenceKind::Endpoint);
+            assert_eq!((on(h), on(u), end), (both, both, !both), "{below} px below: {inf:?}");
         }
     }
 
