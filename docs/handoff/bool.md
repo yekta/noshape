@@ -4,7 +4,7 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-17 17:18 UTC.
 
-## RESUME HERE (12-17 21:2x UTC): stack 158529542e + 1b9b82705f GATING (gate-v4 "fam", vibe2, since 18:44)
+## RESUME HERE (12-17 21:13 UTC): stack 158529542e + 1b9b82705f GATING (gate-v4 "fam", vibe2, since 18:44)
 - bool-batch HEAD 1b9b82705f on 158529542e (origin/main f1970b6a93). 158529542e: plane_normal, thin ring as a disc,
   slab fuse >= 64 slabs ours else fuse_tree, by_slabs_retried plain first + overshoot retry only when the plain fuse was
   done, a free-form face had a simple slab and a later step failed; work bound SLAB_WORK 4.5 M steps (WorkBudget
@@ -27,6 +27,11 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-17 17:18 UT
   passes that pair, a later pair fails (460 k steps); at 1 mm same result as now, 126 edges vs 131. Next failing pair:
   bool-mt .vs18.sh -> /root/bool-scratch/vs18.out (X_TREE_DUMP in boolean.cpp fuse_pair + probe shell::tree_pair_probe,
   both Mac-tree-only experiments; dumps in Mac ~/noshape-host/bool-keep/tree01).
+  vs18 (X_NO_SPLIT_FREE): next failure level 2 (46), pair 0: a cylinder band's revolved slab (8 faces) against a
+  B-spline slab + floor plate (2 solids); OCCT BuilderFailed at fuzzy 0 / 1e-7, glue Shift fails; fuzzy 1e-6 "ok" but
+  the union (2.09e-7 m3) is SMALLER than one input (2.15e-7): wrong, not a fix; ours declines (free-form edge). So
+  0.1 mm walls hit a chain of OCCT failures on thin tangent slabs: the slab route may not be the way for them (look at
+  how a direct offset / by_quadrics-like route could build 0.1 mm, or fuse the slabs per face neighbourhood).
 - LIVE numbers (shell-fuzz-1217): 1b21 1 mm 49 f 18598.695; its picks 0.5 mm 73 f 15544.014, 0.1 mm 84 f 3170.947
   (all 22-27 ms); bf37 52 f 118 e 40309.664 (only 4.9 under the body's 40314.591: asked live2 whether it hollowed);
   34128 83 f 3174.773; 0f8 80 f 3178.177; ca43 80 f 3178.213 (9-36 ms). 0f8/ca43 are synthetic (core's fuzz seeds
