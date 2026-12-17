@@ -428,10 +428,13 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                 }
                 let dx = off_x(cursor - *pos);
                 let dy = off_y(cursor - *pos);
-                if dx <= reach_v_of(*pos) && !on_point && best_v.is_none_or(|b| dx < b.0) {
+                // A woken point on the Origin is aligned with rather than the Origin (live2 hm1217-midorg-b s38: its level
+                // beats a line's midpoint walked onto, the Origin's doesn't).
+                let beats = |d: f64, b: (f64, EntityId, DVec2)| d < b.0 || (d == b.0 && ctx.woken.contains(&e.id) && !ctx.woken.contains(&b.1));
+                if dx <= reach_v_of(*pos) && !on_point && best_v.is_none_or(|b| beats(dx, b)) {
                     best_v = Some((dx, e.id, *pos));
                 }
-                if in_h(cursor - *pos, ra_h) && !on_point && best_h.is_none_or(|b| dy < b.0) {
+                if in_h(cursor - *pos, ra_h) && !on_point && best_h.is_none_or(|b| beats(dy, b)) {
                     best_h = Some((dy, e.id, *pos));
                 }
             }
