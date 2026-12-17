@@ -2719,6 +2719,9 @@ fn another_sketchs_line_clicked_at_its_middle_takes_its_midpoint(cx: &mut TestAp
     let picked = cx.update(|cx| view.read(cx).sketch.as_ref().map(|ed| ed.model_selection.clone()).unwrap_or_default());
     let midpoint = Reference::Implicit { on: Box::new(line.clone()), inference: noshape_model::reference::Inference::Midpoint };
     assert_eq!(picked, vec![midpoint, line], "the middle, then 10 mm off it (lit: {lit:?})");
+    // Both read as edges no part owns (live's getType 9 for the midpoint, s65).
+    let items = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)["selection"]["items"].clone()).unwrap();
+    assert_eq!(items, serde_json::json!([{ "kind": "EDGE", "owner": null }, { "kind": "EDGE", "owner": null }]));
 }
 
 pub(super) fn double_click(cx: &mut TestAppContext, window: AnyWindowHandle, at: Point<gpui_kit::Pixels>) {
@@ -2812,9 +2815,9 @@ fn a_face_double_clicked_over_its_selected_sketch_line_clears_both(cx: &mut Test
     assert_eq!(sel(cx), Vec::<Reference>::new(), "s15: the face double-clicked, nothing selected");
 }
 
-/// Live2 dc574-dblmid-sel/unsel: a double-click at the exact middle of Sketch 1's line where it shows through the top
-/// face leaves nothing selected and doesn't open the sketch, the line selected first (the pointer then jumping along it)
-/// or not.
+/// Live2 dc574-dblmid-sel/unsel: Sketch 1's line behind the top face lights through it, its middle too (the midpoint is
+/// hidden); a double-click there leaves nothing selected and doesn't open the sketch, the line selected first (the
+/// pointer then jumping along it) or not.
 #[gpui::test]
 fn a_double_click_at_a_sketch_lines_middle_through_a_face_selects_nothing(cx: &mut TestAppContext) {
     let Some(_gpu) = gpu_pointer() else { return };
@@ -2892,7 +2895,9 @@ fn a_double_click_at_a_sketch_lines_middle_through_a_face_selects_nothing(cx: &m
         pointer.settle(cx, &view);
         // The take's waits (1.2 s after the click, 0.6 s on the middle): the double-click isn't the selecting click's.
         clock.set(clock.get() + std::time::Duration::from_millis(1800));
+        // The line lights through the face at its middle, not its midpoint (hidden: live's pre r0_l2).
         let lit = cx.update(|cx| view.read(cx).hover.clone());
+        assert!(matches!(lit, Some(Reference::SketchEntity { .. })), "lit at the middle, line selected first: {selected}: {lit:?}");
         let at = pointer.window_point(cx, mid);
         double_click(cx, window, at);
         pointer.settle(cx, &view);

@@ -1551,6 +1551,7 @@ impl PartStudioView {
         }
         o.display_only = self.ui.transform_ghost.clone();
         o.through_sketches = self.dblclick_through_sketches();
+        o.shown_for_now = self.sketches_shown_for_now();
         o.lit_through = self.ui.list_hover.filter(|f| self.sketch.is_none() && self.display.sketches.iter().any(|s| s.hidden && s.feature == *f));
         // Isolate (live ui/iso-901): the planes fade to faint outlines; Make transparent below 10 %: solid
         // washed-out ghosts.

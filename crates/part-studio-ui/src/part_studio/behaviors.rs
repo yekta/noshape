@@ -244,6 +244,8 @@ pub struct UiState {
     /// The hovered edge whose midpoint marker shows: its midpoint can
     /// become the hover target ([`PartStudioView::update_hover`]).
     pub midpoint_armed: Option<Reference>,
+    /// The last [`PartStudioView::sketch_midpoint_hidden`] answer: the curve, its midpoint on screen, hidden.
+    pub midpoint_hidden: Option<(Reference, DVec2, bool)>,
     /// Measure open, the hovered midpoint drawn as its edge hovered (band and dark marker), not the disc: the hover
     /// reached it from nothing or a face, not from its edge or a vertex of it ([`PartStudioView::update_hover`]).
     pub midpoint_band: bool,
@@ -992,6 +994,7 @@ impl UiState {
             alt_held: false,
             hover_pick: None,
             midpoint_armed: None,
+            midpoint_hidden: None,
             midpoint_band: false,
             hover_left: None,
             hover_set_at: None,
@@ -4656,6 +4659,23 @@ impl PartStudioView {
         self.open_section_dialog(window, cx);
     }
 
+    /// Whether shown sketch curve `e`'s midpoint `m` (on screen at `s`) lies behind a part: the curve picks through the
+    /// parts, its midpoint doesn't (live2 dc574-dblmid-unsel: under the block's top face the line's middle takes the line).
+    fn sketch_midpoint_hidden(&mut self, e: &Reference, m: glam::DVec3, s: DVec2, cx: &App) -> bool {
+        if let Some((r, at, hidden)) = &self.ui.midpoint_hidden
+            && r == e
+            && *at == s
+        {
+            return *hidden;
+        }
+        let (o, d) = self.viewport.read(cx).ray(s);
+        let d = d.normalize_or_zero();
+        let t = (m - o).dot(d);
+        let hidden = super::face_depths(&self.display, None, o, d).into_iter().any(|f| f < t * (1.0 - 1e-4) - 1e-7);
+        self.ui.midpoint_hidden = Some((e.clone(), s, hidden));
+        hidden
+    }
+
     pub(super) fn edge_midpoint(&self, r: &Reference) -> Option<glam::DVec3> {
         self.edge_midpoint_along(r).map(|(m, _)| m)
     }
@@ -4902,8 +4922,10 @@ impl PartStudioView {
             && match (&edge, self.ui.pointer) {
                 // A shown sketch spline has none (live pk-ps-spline-z20: the spline taken 2.7 px from its middle).
                 (Some(e), Some(p)) if !self.is_sketch_spline(e, cx) => {
-                    let half = if matches!(e, Reference::SketchEntity { .. }) { SKETCH_MIDPOINT_WINDOW_PX } else { MIDPOINT_WINDOW_PX };
-                    self.edge_midpoint(e).and_then(|m| self.viewport.read(cx).project(m)).is_some_and(|s| in_midpoint_window(s, p, half))
+                    let curve = matches!(e, Reference::SketchEntity { .. });
+                    let half = if curve { SKETCH_MIDPOINT_WINDOW_PX } else { MIDPOINT_WINDOW_PX };
+                    let mid = self.edge_midpoint(e).and_then(|m| self.viewport.read(cx).project(m).map(|s| (m, s)));
+                    mid.is_some_and(|(m, s)| in_midpoint_window(s, p, half) && !(curve && self.sketch.is_none() && self.sketch_midpoint_hidden(e, m, s, cx)))
                 }
                 _ => false,
             };

@@ -582,6 +582,9 @@ pub struct SceneOptions {
     pub through_sketches: Vec<FeatureId>,
     /// A hidden sketch whose row is hovered: its curves over the parts in its own colour (live hover-list-1122 p02).
     pub lit_through: Option<FeatureId>,
+    /// Hidden sketches drawn for now (a double-clicked face's, a hovered row's): their curves behind a part don't pick
+    /// through it as a shown sketch's do (live dc574 s13: the top face lights over the picked line).
+    pub shown_for_now: Vec<FeatureId>,
     /// Bodies rendered dimmed (e.g. features below the rolled-back bar preview).
     pub transparent_bodies: bool,
     /// Solid bodies drawn light gray instead of their colour (Interference
@@ -1260,6 +1263,9 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
             }
             let plane = sk.frame.normal.as_vec3();
             let curves = Instance::new(Drawable::Lines(up.upload_lines(&lines))).per_primitive_color().ignore_clip().pick_plane(plane).layer(10);
+            // Out of a sketch a shown sketch's curves pick through the parts (live2 dc574-dblmid: Sketch 1's back line
+            // under the block's top face lights, and a click there selects it).
+            let curves = if opts.editing_sketch.is_none() && !opts.shown_for_now.contains(&sk.feature) { curves.pick_over() } else { curves };
             let dots = Instance::new(Drawable::Points(up.upload_points(&points))).per_primitive_color().ignore_clip().pick_plane(plane).layer(11);
             // A lit curve's band over its unlit end points, a lit point over the band (live hover-matrix-1121 sk/line-*,
             // ps/sketch-line-*: the band covers the end dot; skasm/hm-sk-1122 c1a: a hovered end on a selected line).
