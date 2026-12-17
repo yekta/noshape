@@ -3124,15 +3124,16 @@ impl SketchEditor {
             let now = std::time::Instant::now();
             // The point the pointer was on as the tool started wakes once the pointer rests on sketch geometry (live2
             // ev1215 (f)-(h): line 2's end, under the pointer at l, levels the Line's start after a rest on the first
-            // line's start or inside; not with the pointer elsewhere at l, nor after a rest on an empty spot).
+            // line's start or inside; not with the pointer elsewhere at l, nor after a rest on an empty spot: live2
+            // hm1217-salign-c, a 400 ms rest at an empty spot first, then line 3's end isn't level with it).
             if !self.clicks.is_empty() {
                 self.start_point_pending = None;
             }
             if let Some(at) = self.start_point_pending
-                && self.last_move.is_some_and(|(t, on)| on && now.duration_since(t) >= POINT_AT_START_REST)
+                && let Some((_, on)) = self.last_move.filter(|(t, _)| now.duration_since(*t) >= POINT_AT_START_REST)
             {
                 self.start_point_pending = None;
-                if let Some(pt) = nearest_point(&data.sketch, at, self.world_per_px * INFERENCE_PX) {
+                if let Some(pt) = nearest_point(&data.sketch, at, self.world_per_px * INFERENCE_PX).filter(|_| on) {
                     self.wake(pt);
                 }
             }
@@ -15512,6 +15513,40 @@ mod tests {
             ed.cancel();
             let line = d.sketch.entities().filter_map(|e| d.sketch.curve(e.id)).filter_map(|c| if let Curve2::Line { a, b } = c { Some((a, b)) } else { None }).last().expect("the new line");
             assert_eq!((line.0.y - 28e-3).abs() < 1e-9, level, "at l {at_l:?}, rest {rest:?}: {line:?}");
+        }
+    }
+
+    /// Live2 hm1217-salign a, c (Top, 3.6 px/mm): with the pointer on line 2's end (10, 20) as `l` starts Line, line 3
+    /// (30, -5)-(30, 20) ends level with it; after a 400 ms rest at an empty spot (30, 30) first, its end isn't, though
+    /// the pointer rests on line 1 on its way.
+    #[test]
+    fn a_rest_on_an_empty_spot_drops_the_point_under_the_pointer_at_l_as_live2_salign() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let wpp = 1e-3 / 3.6;
+        for empty_rest in [false, true] {
+            let (mut ed, mut d) = editor(Tool::Line);
+            ed.world_per_px = wpp;
+            ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+            click(&mut ed, &mut d, mm(0.0, 0.0));
+            click(&mut ed, &mut d, mm(40.0, 0.0));
+            ed.cancel();
+            ed.set_tool(Tool::Line);
+            click(&mut ed, &mut d, mm(10.0, -5.0));
+            click(&mut ed, &mut d, mm(10.0, 20.0));
+            ed.cancel();
+            ed.set_tool(Tool::Line);
+            if empty_rest {
+                ed.pointer_move(&mut d, mm(30.0, 30.0), false, false);
+                ed.last_move = ed.last_move.map(|(t, on)| (t - POINT_AT_START_REST, on));
+            }
+            ed.pointer_move(&mut d, mm(30.0, 0.4), false, false);
+            ed.last_move = ed.last_move.map(|(t, on)| (t - POINT_AT_START_REST, on));
+            let before = d.sketch.constraints().count();
+            click(&mut ed, &mut d, mm(30.0, -5.0));
+            click(&mut ed, &mut d, mm(30.0, 20.0));
+            let kinds: Vec<_> = d.sketch.constraints().skip(before).map(|c| c.kind.clone()).collect();
+            let level = kinds.iter().any(|k| matches!(k, ConstraintKind::Horizontal { b: Some(_), .. }));
+            assert_eq!(level, !empty_rest, "empty rest {empty_rest}: {kinds:?}");
         }
     }
 
