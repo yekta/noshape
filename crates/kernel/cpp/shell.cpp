@@ -2244,8 +2244,6 @@ thread_local int  t_simple_slabs   = 0;
 // by_slabs_retried's plain attempt: whether a free-form face had a simple slab, and the slabs' fuse was done.
 thread_local bool t_slab_free_form = false;
 thread_local bool t_slab_fused     = false;
-// Its retry: our Boolean not tried on the slabs' fuse (it declined it in the plain attempt).
-thread_local bool t_slab_skip_ours = false;
 
 bool free_form(const TopoDS_Face& f)
 {
@@ -12748,14 +12746,15 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       TopoDS_Shape fu_out;
       HHist        fu_hist;
       // Very many slabs: ours, else OCCT's two at a time, pairs in parallel (1b21da33's 96: OCCT's one fuse serial,
-      // failing after 12-19 s on x86, two at a time 4.5-7 s).
+      // failing after 12-19 s on x86, two at a time 4.5-7 s). Not ours where free-form faces have simple slabs: it
+      // marches their offset surfaces for 1.3 s (6-11 s on a busy x86 host) before declining 1b21da33's.
       const bool many = tools.Extent() >= 64;
-      const bool one  = many ? which != QuickWhich::Occt && !t_slab_skip_ours && rust_boolean_on() && quick_boolean(0, first, rest, bop_parallel(), fu_out, fu_hist, true, QuickWhich::Ours)
+      const bool one  = many ? which != QuickWhich::Occt && !t_slab_free_form && rust_boolean_on() && quick_boolean(0, first, rest, bop_parallel(), fu_out, fu_hist, true, QuickWhich::Ours)
                              : quick_boolean(0, first, rest, bop_parallel(), fu_out, fu_hist, true, which);
       if (!one)
       {
         // OCCT's one fuse failing where two at a time works (1b21da33's 96 slabs, a sliver's disc on a hole's).
-        lap(many ? "ours declined" : "one fuse failed");
+        lap(many ? "not ours" : "one fuse failed");
         std::vector<TopoDS_Shape> all;
         for (const TopoDS_Shape& x : tools)
           all.push_back(x);
@@ -13223,7 +13222,6 @@ bool by_slabs_retried(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     t_slab_free_form = false;
     t_slab_fused     = false;
     t_slab_overshoot = overshoot;
-    t_slab_skip_ours = overshoot;
     bool ok          = false;
     try
     {
@@ -13231,10 +13229,10 @@ bool by_slabs_retried(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     }
     catch (...)
     {
-      t_slab_overshoot = t_slab_skip_ours = false;
+      t_slab_overshoot = false;
       throw;
     }
-    t_slab_overshoot = t_slab_skip_ours = false;
+    t_slab_overshoot = false;
     return ok;
   };
   bool       ok  = attempt(false);
