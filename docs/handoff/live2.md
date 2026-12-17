@@ -33,10 +33,11 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   ALL 9 dim pairs + rectsel, plx, ibjoin-1/-2/-3, midorg-a/-b QUEUED (put-*.json in c271/c272). IB answer sent (lead relays; ruling: majority
   behaviour on rest, no delay): jump -> MIDPOINT; walk along the line 0.4-1 px off -> Origin usually (3/4); exact hit -> MIDPOINT; rested point beats it.
   rectsel: live tiles always OUTSIDE a small rect, Shift+click top midpoint ADDS the edge (sent skasm). plx: off-axis point->line always made.
-  NOW 11:58 12-17: lead queue DONE. dim-reshape-1217 (live = ours; seeds hm1217-dr-a/b/d QUEUED; qa closed ticket). fillet-smix t2 QUEUED e3443867.
-  hm1217-flow (c275/gen.py v2, 2 takes alike) QUEUED eee577cd; ours replay (vibe2 rp.sh flow, green 5ed6e90e1; c275/cmp.py) matches except: m (Trim) with a
-  region selected clears the selection in live, ours keeps it. SENT psui + lead (relay to skasm, >200k). Glyph clicks in flow used guessed px (hit circle/region
-  in both): no glyph rows there. QUEUE EMPTY (told lead 11:58). Lanes idle; vibe2 ~/tmp/live2/noshape (1.1 GB) can go when unused.
+  NOW 12:0x 12-17: NEXT (lead) bool shell-fuzz-1217 (REQUESTS l.10916, 'bool 2026-12-17 11:50'): import the 3 STEPs in /root/bool-scratch/live-steps/
+  (lead-approved synthetic) into a NEW scratch doc, Shell Inward with the listed faces (find by qContainsPoint(centre) + normal), thickness 1/1/3 mm. Plan: FS
+  replay like c273/fs/s2.fs (startFeature/abortFeature, std shell()) for volume/faces/error enum + one UI take for the tooltip text. Answer in
+  live/bool/shell-fuzz-1217 (index.md), tell bool directly. Then open REQUESTS rows, sketch/UI first. Done today: dim-reshape, fillet-smix t2, hm1217-flow
+  QUEUED (dr seeds, e3443867, eee577cd); flow diff (Trim clears selection in live) sent psui + lead->skasm.
   goff-place/-del/-jump QUEUED 12-17 (c268 gen6/7/8, place2/fit/del/jump.py, put-gpl/-gdel/-gjump.json;
   skasm + lead told). OFF row: after a WALK the nearer glyph centre sits ~40 px (35-42) on the perpendicular to the last move, screen-up side (vertical:
   down->left, up->right), -20..+9 along; after a JUMP mostly ~40 px straight above (3 outliers, history-dependent). Glyph click leaves the selection empty; Delete removes
