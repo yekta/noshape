@@ -32,35 +32,38 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-17 01:47 UTC
+## STATE 2026-12-17 03:47 UTC
 
 In flight
 - psui-be (uncommitted on top of the failed land 3bef3521 "a click at a sketch line's middle picks its midpoint"):
-  - The land failed on a_face_double_clicked_over_its_selected_sketch_line_clears_both. Its pointer was at the line's
-    middle; live dc574's pointer shows the back line 28% along it. The test moved to 28% (code unchanged); it passes.
-  - New test a_double_click_at_a_sketch_lines_middle_through_a_face_selects_nothing (feel_tests.rs, after the dc574 one),
-    from live2 dc574-dblmid 1c3356fb2e (+ text fix be81b0fa67): a double-click at the exact middle of Sketch 1's line
-    through the top face selects nothing and opens nothing, line selected first (along it) or not. Selected: the midpoint
-    hover preselects NOTHING. Unselected: the line in take 1, its midpoint (type 9) in take 2.
-  - The new test FAILS in its 2nd half (s2796): after the first exact-middle double-click, the click at 28% takes the top
-    face, not the line (Sketch 1 probably hidden again by that double-click). Fix the test's flow (show Sketch 1 again, or
-    run the selected case first), then: amend, touch -c, land.sh from psui-be. GPU tests: vibex9 or the Mac slot
-    (the Mac run took 10 s; check it didn't skip GPU with --nocapture | grep skipped).
-- Queued: f1bfddf9 corner rule (far-end, own commit; b3_field_vertex_hovered flipped to the upright).
-- psui-cm (main 93e76f8): replay of extrude-region-in/pre + the 11 cm1216 seeds (t1), output zcm, task restarted 01:2x
-  (zrep4.sh psui-cm :395 zcm ...). Results: vibex9 ~/tmp/psui/zcm/run.log. If it timed out in the slot queue again
-  (qa's uishards holds it), rerun. Then fix every context-menu difference (Part Studio f03ac431a5, sketch fc9d5fb0).
+  - a_face_double_clicked_over_its_selected_sketch_line_clears_both moved to the 28% point (passes).
+  - New test a_double_click_at_a_sketch_lines_middle_through_a_face_selects_nothing (live2 dc574-dblmid-sel/unsel):
+    each case now shows Sketch 1 with show_all_sketches (the take's list Show; a face double-click set dblclick_related
+    and changed the double-click), the selected case jumps once from 28% to the middle (the take's 1 move).
+    Unselected case passes. Selected case failed: the hover at the middle was the top FACE (live: nothing new lit).
+  - Fix under test (sketch.rs shown_sketch_hover_id): a lit SELECTED sketch curve holds over a face pick
+    (`open` treats Face as open when the hover is selected). Run be8 (task bg6zjgrem, Mac slot, log
+    /root/psui-scratch/be8.log; filters a_double_click_at_a_sketch_lines_middle a_face_double_clicked a_sketch_line
+    shown_sketch sketch_curve). If green: amend 3bef3521, rebase, touch -c, land.sh from psui-be.
+- psui-cm: committed "psui: multi-selection context menus as live's cm1216 takes..." and land.sh started 03:4x
+  (log /root/psui-scratch/land-cm.log). Menu tests green on the Mac (52+2).
+- Queued: f1bfddf9 corner rule.
+
+zcm replay results (extrude-region + cm1216, 4/13 match)
+- Fixed in psui-cm: edge+vertex (no Fillet/Chamfer, no Align), face+midpoint (face rclick keeps View normal to, empty
+  rclick takes the face's rows), part row+face (no Copy Part 1), glyph over a selected line ("Delete 2 sketch entities").
+- extrude-region-pre s30 EDGE vs POINT: fixed by 3bef3521 (ui_script Implicit-on-sketch-entity = EDGE).
+- To route to skasm (not yet sent): cm1216-sk-point s22, the Point tool's new point under an unmoved pointer after Esc:
+  live re-hovers on a 0-delta move (JFI), ours holds until >0.5 px (28fa120802, sketch.rs PointerMove release).
+- Open (Measure task): cm1216-vertex s30, an empty click at (1500,300) clears a selected vertex in live; ours keeps it
+  (mod.rs empty-click arm keeps lone vertices/midpoints from ev1213-selected-vertex-empty-click-twice, which clicked at
+  (1560,960): probably live's Point readout box there). Check the readout's bounds before changing the rule.
 
 Next, in order
-1. psui-be land (above). 2. extrude-region + context menus (zcm). 3. Measure readout: zrep4 psui-cm :395 zm
-   hms1215-dim-a/line-a/none-a/offset-c/trim-c--t1 (never ran: slot timeouts). 4. hms1215 line-h-iso s109: live
-   selection 1 / ours 0 (empty click at (985,585), Right plane).
+1. psui-be land. 2. Report the zcm results + sk-point routing to the lead. 3. Measure readout replay: zrep4 psui-cm
+   :395 zm hms1215-dim-a/line-a/none-a/offset-c/trim-c--t1, plus the vertex empty-click question. 4. hms1215
+   line-h-iso s109: live selection 1 / ours 0 (empty click at (985,585), Right plane).
 
 Done / routed
-- Part 2 replay (ze): 9/17 match. Chamfer "1 mm" / Draft "5 deg" are live's last-used values (not bugs). sweep-pre and
-  loft-pre kinds: answered by live2 lkind/lmid, fixed in 3bef3521.
-- hms1215 g/h (zh2) 7/11 match. Routed to skasm by the lead: none-g-point s65 (dragged point 0.2 mm from an arc's
-  midpoint: live MIDPOINT, ours COINCIDENT) and c/jump/woken s36 (circle on the block's top face: live TANGENT, r 9.854
-  vs ours 9.913; live2 retakes s36 for the partner).
-- Removed landed worktrees psui-ax/bb/aw/ba (+ vibex9/ymini copies). psui-av, psui-q, psui-r12 still exist: check
-  whether they landed before removing. psui-bc, psui-bd: remove once f1bfddf9 lands.
+- Part 2 replay (ze) 9/17; hms1215 g/h (zh2) 7/11, s65 + s36 with skasm.
+- Worktrees psui-av, psui-q, psui-r12: check landed before removing. psui-bc, psui-bd: remove once f1bfddf9 lands.
