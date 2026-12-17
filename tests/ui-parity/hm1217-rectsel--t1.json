@@ -1,0 +1,361 @@
+{
+ "name": "hm1217-rectsel--t1",
+ "start": "empty",
+ "area": "sketch",
+ "source": "skasm 12-17 selected edges' glyph rows on a small rectangle (qa rc102 sk37-linear-pattern-rect-then-dim s28)",
+ "about": "skasm 12-17 for qa's rc102 diff sk37-linear-pattern-rect-then-dim s28. Sketch on Top, n, Show constraints off (account setting), a corner rectangle (5,5)-(15,10) (10 x 5 mm, about 36 x 18 px), Esc Esc, no tool. A: click the bottom edge's midpoint (10,5); rest the pointer about 100 px away at (29.5,-14.5) (jump) 1.2 s (shot a1-rest: the selected edge's glyph row); Shift+click the right edge's midpoint (15,7.5); rest (shot a2-rest: both rows, inside or outside the rectangle); jump onto the top edge's midpoint (10,10) 1 s (hlog: the top edge or a glyph tile lit; shot a3-hover); Shift+click it (selection: 3 edges, or a glyph / emptied); rest (a3-rest). Escape. B: sk37's order without rests: click (10,5), Shift+click (15,7.5), jump onto (10,10) 0.6 s (hlog, b3-hover), Shift+click (10,10) (b3-click: the selection), rest (b3-rest). hlog after every click and rest; the state lists the selection. Live: both takes alike, the same selections and tiles. Bottom edge clicked, pointer resting ~100 px away: the edge highlighted, no glyph tile. Right edge Shift+clicked: both highlighted, one tile (about 14 px, centre (1172,469) px) at (+35,-23) px from the right edge's midpoint (1137,492), OUTSIDE the rectangle (above-right). Jump onto the top edge's midpoint: hlog lights the top edge JFF (not a tile); a tile row appears ~40 px above the pointer (centres (1139,443), (1161,443), a dash at (1183,443)), outside; Shift+click there ADDS the top edge (3 selected). B: Escape does not clear the selection, so B starts with all three selected: a plain click on a selected edge deselects it, Shift+clicks toggle the others off (B is no test of sk37's order).",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "g"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     5,
+     5
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     29.5,
+     -14.5
+    ]
+   },
+   "ms": 800,
+   "jump": true
+  },
+  {
+   "do": "shot",
+   "name": "drawn"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     10,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "shot",
+   "name": "a1-click"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     29.5,
+     -14.5
+    ]
+   },
+   "ms": 1200,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "shot",
+   "name": "a1-rest"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     15,
+     7.5
+    ]
+   },
+   "mods": "shift"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "shot",
+   "name": "a2-click"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     29.5,
+     -14.5
+    ]
+   },
+   "ms": 1200,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "shot",
+   "name": "a2-rest"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     10,
+     10
+    ]
+   },
+   "ms": 1000,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "shot",
+   "name": "a3-hover"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     10,
+     10
+    ]
+   },
+   "mods": "shift"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "shot",
+   "name": "a3-click"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     29.5,
+     -14.5
+    ]
+   },
+   "ms": 1200,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "shot",
+   "name": "a3-rest"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     29.5,
+     -14.5
+    ]
+   },
+   "ms": 800,
+   "jump": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     10,
+     5
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     15,
+     7.5
+    ]
+   },
+   "mods": "shift"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "shot",
+   "name": "b2-click"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     10,
+     10
+    ]
+   },
+   "ms": 600,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "shot",
+   "name": "b3-hover"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     10,
+     10
+    ]
+   },
+   "mods": "shift"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "shot",
+   "name": "b3-click"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     29.5,
+     -14.5
+    ]
+   },
+   "ms": 1200,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "shot",
+   "name": "b3-rest"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  }
+ ]
+}
