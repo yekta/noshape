@@ -25,7 +25,16 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-17 17:18 UT
   (closed B-spline edge 1). Offset by t > sliver width, face 3's offset loop inverts WHOLE (no crossing: repair finds
   none; earlier "face 7 negative area"). Needed: drop a kept face whose offset vanishes entirely and intersect its two
   neighbours' offsets (face 1' x cylinder r6+t) directly. Then the "two removed faces meet" refusal (X_RR) and the
-  0.5/1 mm "offset edge vanishes" (edge 52 / 15). Plan it to the lead before building (bigger change).
+  0.5/1 mm "offset edge vanishes" (edge 52 / 15).
+  PLAN APPROVED (lead 12-17 23:12), conditions: (1) a cheap prefilter (smallest dimension < 2t) before the 64x64 uv
+  width sampling, so other faces pay nothing; (2) BUILD ONLY AFTER live2's capture: asked live2 (23:12) for 1b21
+  Shell 1 at 0.1 mm, result faces within 8 mm of hole axis (20,-20) top. Sliver's offset gone -> build that; live keeps
+  a face there -> stop, tell the lead. Detection = all of: width < t - tol everywhere (uv samples + 32/edge), every
+  offset edge reversed vs its source (16 tangent samples), loop uv area flipped with no crossing. Two neighbours only
+  (face 3 = ring: B-spline edge 4 to face 1, ellipse arcs 9/10 to the r6 bore): drop its offset, face 1' x cylinder
+  r6+t (GeomAPI_IntSS, one closed curve) becomes their shared edge, one ReShape + history (face 3's offset deleted).
+  Partial vanish / 3+ neighbours keep refusing. T1: block, Ø12 bore, 30 deg tilted step ring 0.05 mm wide, cone to
+  r7, 0.1 mm; vs slabs/Offset where they build.
 - Slab-route side finding ticketed: SHELL-SLABS-TILTED-STEP (P2).
 - PLAN 0.1 mm (12-17 21:20 UTC, sent to the lead, not started): build the inner wall directly instead of fusing slabs.
   0. First: why BRepOffset_MakeOffset (route "offset") refuses 1b21 0.1 mm in 1 ms (NOSHAPE_SHELL_DEBUG reason). If a
