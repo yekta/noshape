@@ -33,7 +33,12 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-17 09:4x UT
   no removed-face piece dropped (they can't hold an open pocket); the batch loop's touches() then skips far slabs.
   Safety: a final piece face on a region box plane -> ok = false (the old fallback). NOSHAPE_SHELL_NO_PRUNE=1 turns it off.
   Mac A/B unit bool-p1 (bool-mt .p1.sh: shell_one_case on s5dump/shell-4, pruned vs NO_PRUNE, volume + time) ->
-  /root/bool-scratch/p1.out. NEXT: fix the build, A/B, then the gate probe check (shell_corpus_probe: run each case also
+  /root/bool-scratch/p1.out. FIRST A/B (10:2x): volumes equal (173081.355 both) but pruned 5.0 s vs 1.16 s: cavity_boxes hit
+  its 400000-test budget (3.5 s): Shell 5's 5 mm walls are 0.5 mm under 2t, the Lipschitz bound needs cells r < 0.5 mm.
+  NEXT: per-plane exact bound (foot of c IN the face and >= h sqrt3 from every edge sample less half the sample step ->
+  max distance over the cube <= |n.c - d| + h |n|_1), ~12x fewer cells; cap the octree at ~0.2 s, else report option 2
+  not worth it on Shell 5 (told the lead). (-Dnear= is defined by the kernel build: no identifier named near/far.) Then
+  A/B, then the gate probe check (shell_corpus_probe: run each case also
   with NOSHAPE_SHELL_NO_PRUNE and fail on a volume difference; or gate-host.py shells() a third run), then gate.
 - CHAIN ON HOLD: /root/bool-scratch/shell5-chain3.diff (1208 lines; bool-mt base d38c162528). Superseded for Shell 5.
 - Worktrees: bool-batch (gating), bool-bench (queued), bool-quad (scan + probes, base c909bca41: shell.rs 0-based fixes,
