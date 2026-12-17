@@ -2749,6 +2749,11 @@ impl SketchEditor {
         self.tool == Tool::Circle && self.clicks.len() == 1
     }
 
+    /// The centre of the circle whose radius is being picked.
+    pub fn radius_centre(&self) -> Option<DVec2> {
+        self.radius_point().then(|| self.clicks[0].pos)
+    }
+
     /// A drawing tool has placed its first click (or chains on): live recolours nothing under the pointer then, the
     /// snap shows by its square and glyph.
     pub fn mid_draw(&self) -> bool {

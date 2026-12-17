@@ -1012,6 +1012,11 @@ impl PartStudioView {
                 return None;
             }
             let pts: Vec<DVec2> = pl.iter().map(|v| frame.to_local(world(v))).collect();
+            // A circle's radius takes nothing from a curve round its own centre (live tc586 s37: no TANGENT to Sketch 1's
+            // circle, the radius where the pointer is).
+            if ed.radius_centre().is_some_and(|c| round(&pts, c)) {
+                return None;
+            }
             edge_snap(r, &pts, cursor, &|q| to_screen(frame.to_world(q)))
         };
         match r {
@@ -8723,6 +8728,13 @@ fn edge_snap(r: &Reference, pts: &[DVec2], cursor: DVec2, screen: &dyn Fn(DVec2)
     // (The edge's direction there: a direction inference meets the edge along it.)
     let tangent = d.try_normalize().unwrap_or(DVec2::X);
     (across < half_px).then_some(ExternalSnap::Edge { position: q, tangent, reference: r.clone(), midpoint: false })
+}
+
+/// Whether the polyline `pts` runs round `c` at one distance (an arc or a circle centred there).
+fn round(pts: &[DVec2], c: DVec2) -> bool {
+    let r = pts.iter().map(|p| (*p - c).length());
+    let (lo, hi) = r.fold((f64::MAX, 0.0_f64), |(lo, hi), x| (lo.min(x), hi.max(x)));
+    pts.len() >= 3 && hi - lo <= 1e-5 * hi
 }
 
 /// How far the polyline `pts` (plane points) is drawn from `cursor_s` on screen, px.

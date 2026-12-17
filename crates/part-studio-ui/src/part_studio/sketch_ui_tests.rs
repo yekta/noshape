@@ -3261,6 +3261,37 @@ fn another_sketchs_point_snaps_from_its_square(cx: &mut TestAppContext) {
     assert_eq!((coincident, used, uses), (1, 0, 0), "(a Coincident to the point, used points, use glyphs)");
 }
 
+/// Live tc586-rim-tangent-circle-arc s37: a circle drawn from another sketch's circle's centre takes no snap on that
+/// circle for its radius (no TANGENT; the radius where the pointer is); before its centre is placed the circle snaps.
+#[gpui::test]
+fn a_circles_radius_takes_no_snap_on_a_circle_round_its_centre(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "rim-concentric", Tool::Circle);
+    click(cx, window, &view, (500., 300.));
+    click(cx, window, &view, (580., 300.));
+    keys(cx, window, &["escape"]);
+    let (rim, c, r) = cx.update(|cx| {
+        let v = view.read(cx);
+        let d = v.sketch_data(cx).unwrap();
+        let e = d.sketch.entities().find(|e| e.kind() == noshape_sketch::EntityKind::Circle).expect("a circle");
+        let Some(noshape_sketch::Curve2::Circle { center, radius }) = d.sketch.curve(e.id) else { panic!("a circle") };
+        (Reference::SketchEntity { sketch: v.sketch.as_ref().unwrap().feature, entity: e.id.0 }, center, radius)
+    });
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.finish_sketch(w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).sketch.is_none());
+    sketch_in(cx, window, view.clone(), Tool::Circle);
+    let snap = |cx: &mut TestAppContext| {
+        cx.update(|cx| {
+            let v = view.read(cx);
+            let wpp = v.sketch.as_ref().unwrap().world_per_px;
+            v.model_snap_of(&rim, c + DVec2::new(0.0, r + 0.5 * wpp), v.viewport.read(cx)).is_some()
+        })
+    };
+    assert!(snap(cx), "before the centre: on the circle");
+    let p = on_screen(cx, &view, c);
+    click(cx, window, &view, (p.x, p.y));
+    assert!(!snap(cx), "the radius: nothing on the circle round its centre");
+}
+
 /// lead 11-18 (the user's hat15b, Sketch 1: its used point stored 1.07 mm off the vertex it names): a model vertex on the
 /// sketch plane snaps to the vertex's own point, not the display mesh's f32 copy of it (34.749999642 for 34.75 mm), and
 /// the point the click stores is that point.
