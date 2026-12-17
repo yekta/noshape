@@ -1014,7 +1014,9 @@ impl PartStudioView {
             let pts: Vec<DVec2> = pl.iter().map(|v| frame.to_local(world(v))).collect();
             // A circle's radius takes nothing from a curve round its own centre (live tc586 s37: no TANGENT to Sketch 1's
             // circle, the radius where the pointer is).
-            if ed.radius_centre().is_some_and(|c| round(&pts, c)) {
+            if let (Some(c), Some((u, radius))) = (ed.radius_centre(), circle_through(&pts))
+                && (u - c).length() <= 1e-5 * radius
+            {
                 return None;
             }
             edge_snap(r, &pts, cursor, &|q| to_screen(frame.to_world(q)))
@@ -8712,8 +8714,10 @@ fn edge_snap(r: &Reference, pts: &[DVec2], cursor: DVec2, screen: &dyn Fn(DVec2)
         }
     }
     let (_, q, d) = best?;
+    // (A closed curve's ends meet: it is no straight edge, its start no midpoint: live tc583 s36.)
     if let (Some(&a), Some(&z)) = (pts.first(), pts.last())
-        && pts.iter().all(|p| (z - a).perp_dot(*p - a).abs() <= 1e-9 * (z - a).length_squared().max(1e-30))
+        && (z - a).length_squared() > 1e-24
+        && pts.iter().all(|p| (z - a).perp_dot(*p - a).abs() <= 1e-9 * (z - a).length_squared())
     {
         let m = (a + z) * 0.5;
         let off = (screen(m)? - cursor_s).abs();
@@ -8725,16 +8729,35 @@ fn edge_snap(r: &Reference, pts: &[DVec2], cursor: DVec2, screen: &dyn Fn(DVec2)
     // ev1212-extrude-remove-slot-along-x s6, iso: the block's edge on Right 6.8 px across the screen from the pointer,
     // 9 px above it, takes the end 2.9 mm straight down the plane).
     let across = drawn_distance(pts, cursor_s, screen)?;
+    // A circle's or an arc's point is on the curve itself, not on its polyline's chords (live tc583 s36: 6.5 px beside
+    // a corner of it, on the circle where the pointer is nearest).
+    let (q, d) = match circle_through(pts) {
+        Some((u, radius)) => {
+            let on = u + (cursor - u).try_normalize().unwrap_or(DVec2::X) * radius;
+            let chord = pts.windows(2).map(|w| (w[1] - w[0]).length()).fold(0.0, f64::max);
+            if (on - q).length() <= chord { (on, (on - u).perp()) } else { (q, d) }
+        }
+        None => (q, d),
+    };
     // (The edge's direction there: a direction inference meets the edge along it.)
     let tangent = d.try_normalize().unwrap_or(DVec2::X);
     (across < half_px).then_some(ExternalSnap::Edge { position: q, tangent, reference: r.clone(), midpoint: false })
 }
 
-/// Whether the polyline `pts` runs round `c` at one distance (an arc or a circle centred there).
-fn round(pts: &[DVec2], c: DVec2) -> bool {
-    let r = pts.iter().map(|p| (*p - c).length());
-    let (lo, hi) = r.fold((f64::MAX, 0.0_f64), |(lo, hi), x| (lo.min(x), hi.max(x)));
-    pts.len() >= 3 && hi - lo <= 1e-5 * hi
+/// The centre and radius of the circle all of the polyline `pts` lies on (an arc's or a circle's), if there is one.
+fn circle_through(pts: &[DVec2]) -> Option<(DVec2, f64)> {
+    let n = pts.len();
+    if n < 3 {
+        return None;
+    }
+    let (a, b, c) = (pts[0], pts[n / 3] - pts[0], pts[2 * n / 3] - pts[0]);
+    let cross = b.perp_dot(c);
+    if cross.abs() <= 1e-9 * b.length() * c.length() {
+        return None;
+    }
+    let u = a + DVec2::new(c.y * b.length_squared() - b.y * c.length_squared(), b.x * c.length_squared() - c.x * b.length_squared()) / (2.0 * cross);
+    let radius = (pts[0] - u).length();
+    pts.iter().all(|p| ((*p - u).length() - radius).abs() <= 1e-5 * radius).then_some((u, radius))
 }
 
 /// How far the polyline `pts` (plane points) is drawn from `cursor_s` on screen, px.

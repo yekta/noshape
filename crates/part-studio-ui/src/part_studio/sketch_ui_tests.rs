@@ -3292,6 +3292,45 @@ fn a_circles_radius_takes_no_snap_on_a_circle_round_its_centre(cx: &mut TestAppC
     assert!(!snap(cx), "the radius: nothing on the circle round its centre");
 }
 
+/// Live tc583-circle-rim-past-line-end s36: a circle's centre 6.5 px right of another sketch's circle's quadrant and 0.7 px
+/// under it goes on that circle where the pointer is nearest (COINCIDENT on it), not on the quadrant.
+#[gpui::test]
+fn a_centre_beside_another_sketchs_circle_quadrant_goes_on_the_circle(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "centre-by-quadrant", Tool::Circle);
+    for at in [DVec2::new(0.03, 0.02), DVec2::new(0.04, 0.02)] {
+        let p = on_screen(cx, &view, at);
+        click(cx, window, &view, (p.x, p.y));
+    }
+    keys(cx, window, &["escape"]);
+    let (rim, c, r) = cx.update(|cx| {
+        let v = view.read(cx);
+        let d = v.sketch_data(cx).unwrap();
+        let e = d.sketch.entities().find(|e| e.kind() == noshape_sketch::EntityKind::Circle).expect("a circle");
+        let Some(noshape_sketch::Curve2::Circle { center, radius }) = d.sketch.curve(e.id) else { panic!("a circle") };
+        (Reference::SketchEntity { sketch: v.sketch.as_ref().unwrap().feature, entity: e.id.0 }, center, radius)
+    });
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.finish_sketch(w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).sketch.is_none());
+    sketch_in(cx, window, view.clone(), Tool::Circle);
+    let wpp = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().world_per_px);
+    let q = c + DVec2::new(r, 0.0);
+    let p = on_screen(cx, &view, q + DVec2::new(6.5 * wpp, -0.67 * wpp));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        let vp = v.viewport.clone();
+        v.on_viewport_event(&vp, &ViewportEvent::PointerMove { position: p, modifiers: Modifiers::default() }, w, cx);
+        // (The GPU's hover pick lights the circle in the app: live hover JFF.)
+        v.snap_to_hover(Some(&rim), cx);
+    }))
+    .unwrap();
+    draw(cx, window);
+    let (inf, snap) = cx.update(|cx| {
+        let ed = view.read(cx).sketch.as_ref().unwrap();
+        (ed.inference.clone(), ed.external_snap.clone())
+    });
+    let at = inf.as_ref().map(|i| i.position).expect("a snap");
+    assert!(((at - c).length() - r).abs() < 1e-7 && (at - q).length() > 0.3 * wpp, "on the circle, off its quadrant: {inf:?} {snap:?}");
+}
+
 /// lead 11-18 (the user's hat15b, Sketch 1: its used point stored 1.07 mm off the vertex it names): a model vertex on the
 /// sketch plane snaps to the vertex's own point, not the display mesh's f32 copy of it (34.749999642 for 34.75 mm), and
 /// the point the click stores is that point.
