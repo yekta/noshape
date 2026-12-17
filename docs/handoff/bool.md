@@ -2,42 +2,49 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-17 07:2x UTC (2).
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-17 07:5x UTC.
 
-## RESUME HERE (12-17 07:2x UTC): batched pocket gating; Shell 5 direct walls (quadrics: consumed lobes) next
-- GATING: cdd880c294 "Shell's pocket cuts consecutive slabs that are apart in one Boolean" (worktree bool-batch, clean,
-  no env/instrumentation; mode 1: consecutive box-disjoint, <= 32, a declined batch -> single). Unit bool-gate-batch,
-  /root/bool-scratch/gate-batch.out. PASS -> land (lead 07:0x: land it for the 17:00 cut). Mac A/B: Shell 5 1417 ms vs
-  one by one 1332->? (batched pocket 877-889 ms vs 1.33 s before); parts identical.
-- CHAIN ON HOLD (lead 06:2x: keep as a separate commit on top). Diff /root/bool-scratch/shell5-chain2.diff (bool-mt,
-  base d38c162528, incl. PK/CH* debug prints). Fixed: ellipses allowed (input ellipse pieces take the chain's
-  ellipse_faces), section callbacks use the root face (FreeSections.own_faces / free_face). Result: 34 chained, parts
-  identical, but Shell 5 1464-1495 vs 1417: 8 two-solid results end chains, 3 final builds "an invalid result"
-  (replays). Best case ~200-300 ms; superseded by the direct walls.
-- NEXT, P0 (lead 07:1x approved, 2-3 days): Shell 5 by quadrics. by_quadrics fails Shell 5 in 1 ms: 8 corners (4 mirror
-  pairs; plane + 45 deg plane + r=11 cylinder) "a corner's offsets don't meet" + one "corner of more faces". Live
-  (live/bool/shell5-1129: Part 2 STEP/x_t/faces; server time 20 ms) has NO inner faces there: the four r=11 bosses
-  around r=6 holes (5 mm) are filled by the 3 mm walls: the cavity loses those lobes. Design: detect kept faces whose
-  offset is wholly consumed (inside the wall region), drop them, let the existing repair join the neighbours' offsets.
-  Decline to slabs from the geometry itself (lead): every consumed face wholly inside the wall region and the cavity one
-  connected piece; partial (pinch, face cut back) -> slabs. Gate's volume vs slabs verifies the check. Land in stages:
-  (1) detection + decline, (2) the build; each gated.
-  Worktree bool-quad (origin/main 07:0x + NOSHAPE_QUAD_ALL corner counter in by_quadrics + test shell::shell_corpus_routes
-  (scan, not for landing) + .scan.sh). Scan (vibe2 ~/agents/bool-keep/scan.log): 211 shell-corpus cases: quadrics 12
-  (8 ok), slabs 100, regions 69, offset 10, 20 fail all; corner-don't-meet 9 cases (incl. 2ae9/2e9c 28-30 s errors);
-  "the wall is invalid" 33 (check how many are consumed regions). Shell 5's input (NOSHAPE_DUMP_OPS): shell-4 (faces 18,
-  31; 3 mm inward) in /root/bool-scratch/s5dump/ and ymini2 ~/noshape-host/bool-keep/s5dump/ (not private). NEXT STEP:
-  reset bool-mt (the one Mac tree; chain saved as /root/bool-scratch/shell5-chain3.diff, 1208 lines, latest) to
-  origin/main + bool-quad's changes, add a kernel test running by_quadrics on shell-4 with NOSHAPE_SHELL_DEBUG, then
-  write the consumed-face detection (stage 1: detect + decline; stage 2: build).
-- Then: SLAB-REDO-NEAR-EMPTY P2 (probe /root/bool-scratch/nearempty-probe.diff), edge-section stage 1b,
-  rim_chamfer_cut's tool built directly. qa: cli-delete-crash Part 5 vs live (2ca95d1513) if ours is further.
-- Worktrees: bool-batch (gating), bool-quad (quadrics), bool-mt (Mac; chain), bool-bisect (vibex9), bool-boolfail,
-  bool-gate-base, bool-boolfail-gate. Left on ymini2: bool-ab par-* chk-* fil-*, ~/noshape-host/agents/1663-run.log.
+## RESUME HERE (12-17 07:5x UTC): batched pocket gating; Shell 5 pocket pruned to the cavity's region next
+- GATING: cdd880c294 "Shell's pocket cuts consecutive slabs that are apart in one Boolean" (worktree bool-batch, clean;
+  consecutive box-disjoint slabs, <= 32 per Boolean, a declined batch -> single). Unit bool-gate-batch,
+  /root/bool-scratch/gate-batch.out (started 06:12). PASS -> land at once (lead: for the 17:00 cut). Mac: Shell 5 1417 ms,
+  pocket 877-889 ms vs 1.33 s one by one; parts identical.
+- QUEUED b6ce61c8 (worktree bool-bench, tests only): shell_corpus_time (wrong since 6b767a4218, 11-20) and
+  shell_corpus_probe / shell_corpus_case_probe (wrong since 11-02) read the shellcorpus' 0-based "face n" (NOSHAPE_DUMP_OPS;
+  31 of 211 cases have face 0, none >= its face count) as 1-based: they shelled the wrong faces. After it lands: remove
+  worktree bool-bench. NUMBERS THAT REST ON THEM (lead asked, to check release notes / rulings): every gate's Shell check
+  ("shells N vs main M", gate-host.py shells() -> shell_corpus_probe) since 11-02 (A/B consistent, but on the wrong faces);
+  TICKETS lines citing the 211-case Shell corpus: ~2734 (25 slab ... main c2fa9d2431), ~6688 (84 failing, 98.6 s), ~8566,
+  ~8574 (240 -> 250 s), ~8589, ~8597, ~8605, ~8612 ("shell corpus unchanged"); archive bool.md ~5343 (shc-ab.sh: shell_corpus_probe,
+  13 results changed) and ~416 (shrec-loose 159 Booleans); my 12-17 07:1x scan sizing (sent to the lead, withdrawn 07:46).
+- RESCAN after the gate (lead): bool-quad's .scan.sh (test shell::shell_corpus_routes, fixed to 0-based) on vibe2 -> resend size.
+- SHELL 5 FINDING (07:5x, Mac probe NOSHAPE_QUAD_CONSUMED in bool-quad/bool-mt shell.cpp after lap("offsets")): Shell 5 is a
+  3 mm shell of a part Shell 3 left with 5 mm walls: every kept face's offset (all 47) lies within t of another face; live's
+  cavity is 2890 of 175798 mm3, one thin channel under the ridge + slivers, ~12 new faces 6-380 mm2. The direct walls (B) would
+  be a general offset with global trimming: dropped. NOT a consumed-lobe rule.
+- NEXT, P0 (lead 07:5x approved option 2): the pocket pruned to the cavity's region. Conservative or nothing: a wrongly
+  skipped slab = wrong solid without error. DESIGN: cavity C = {p in solid: dist(p, kept faces) >= t} (as the slabs' union
+  makes it). An octree over the solid's box; a cell is excluded when Dup(c) + r < t (r = half its diagonal, Dup an UPPER
+  bound of the distance to the kept faces: an analytic foot point classified IN its face (BRepTopAdaptor_FClass2d) or a
+  sampled edge point; any boundary point bounds it, so exclusion is proven by Lipschitz-1). Undecided cells split down to
+  a minimum size, then kept. Kept cells -> clusters (26-connected) -> boxes enlarged by h/2, merged while they touch; every
+  box face then lies in excluded cells, so C stays strictly inside. Pocket starts from solid common each box (pieces, the
+  existing Piece vector; follow the removed faces' history through the common for open_faces) and cuts only slabs whose
+  box meets a piece (the batch code's touches already does that). Result = (solid less all slabs) inside the boxes = C.
+  Decline to the unpruned pocket when the octree is undecided over too much volume. Gate: corpus, parity56, saved docs,
+  plus a new check in the gate's Shell probe: pruned volume = unpruned slab volume on every corpus case (lead). Shell 5
+  estimate 0.3-0.5 s vs 1.4 s.
+- CHAIN ON HOLD: /root/bool-scratch/shell5-chain3.diff (1208 lines; bool-mt base d38c162528). Superseded for Shell 5.
+- Worktrees: bool-batch (gating), bool-bench (queued), bool-quad (scan + probes, base c909bca41: shell.rs 0-based fixes,
+  QUAD_ALL counter, QUAD_CONSUMED probe, shell_one_case test with NOSHAPE_SHELL_CASE=<dir>/shell-4), bool-mt (Mac tree =
+  origin/main afdae60c87 + bool-quad's diff; .q1.sh runs shell_one_case on ymini2 ~/noshape-host/bool-keep/s5dump/shell-4),
+  bool-bisect, bool-boolfail, bool-gate-base, bool-boolfail-gate.
+- Then: SLAB-REDO-NEAR-EMPTY P2 (probe /root/bool-scratch/nearempty-probe.diff), edge-section stage 1b, rim_chamfer_cut's
+  tool built directly. qa: cli-delete-crash Part 5 vs live (2ca95d1513) if ours is further.
 - TOOLS: one corpus case: NOSHAPE_BOOL_CORPUS=<dir> brep_replay::brep_corpus_replay; a doc's features:
-  NOSHAPE_SAVED_DIR=<dir> regen_profile::saved_documents (ops; "SAVED <doc> <tab> parts:" lines compare results).
-  Mac: NOSHAPE_RB_HOST=ymini2 /root/bool-scratch/rb-ymini.sh bash <script> from bool-mt (write only under ~/noshape-host).
-  Live STEP faces near a point: python3 /root/bool-scratch/stepfaces.py <step> x,y,z <radius mm>.
+  NOSHAPE_SAVED_DIR=<dir> regen_profile::saved_documents. Mac: NOSHAPE_RB_HOST=ymini2 /root/bool-scratch/rb-ymini.sh bash
+  <script> from bool-mt (write only under ~/noshape-host). Live STEP faces near a point: /root/bool-scratch/stepfaces.py.
+  Shell 5 input: /root/bool-scratch/s5dump/shell-4 (faces 18, 31 from 0; 3 mm inward).
 
 ## Earlier (12-13 14:0x UTC): 1663 stack LANDED
 - LANDED: f19e627a (599 + Windows heal) as 6a861201 10:45; volume switch 3a1d4b39 (df314786c2). Worktrees bool-winprobe/
