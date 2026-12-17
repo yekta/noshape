@@ -4,7 +4,7 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (23:0x UTC 12-16) lists/gens in /root/live2-scratch/l24; check agent_status: >200k -> notes via the lead; queue empty
+## NOW (00:1x UTC 12-17) lists/gens in /root/live2-scratch/l24; check agent_status: >200k -> notes via the lead; queue empty
 - (aaa) HOVER MATRIX (user P0) DONE, 16 hm1215 seeds landed (kit tools/ui-parity/hover_matrix = c242; tab.sh, cmp.py).
 - sel.js ARTEFACT fixed (only h$/mt; behaviours 12-15 17:15 + re-take notes). Re-takes 2/2 SENT: spline: Construction lit
   while the end handle KFkC is the whole selection (2nd click toggles it off); (jj) handle + hexagon line stays lit, Offset
@@ -31,6 +31,9 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   JFB only) vs mid-iv (JFB,IB = line + Origin -> VERTICAL to Origin); ea167-trim: Show constraints on, live MAKES the line (12-04 take stale).
   DONE 21:5x hm1216-vtx4 real Isometric queued c657a923 (c264/gen4.py): (40,30,0) JHZ as Trimetric (Dimetric JHJ outlier); mids: JHt top-left
   edge, JHZ bottom-right edge. psui + lead told.
+  DONE 00:1x 12-17 USER GLYPH BUG capture queued 8ea52df016 (hm1216-gconc + -gconc-glyph, c268 gen/gen2/an/tab.py; lead relays to skasm): ON glyphs
+  fixed left of the circle (outer Concentric, inner Equal), never move with the pointer; OFF hover shows the glyph ~39 px above the pointer. Seed
+  lessons: block-boss boss top needs shift+5 first (Front plane covers it) and NO n (n looks from below); draw the Equal partner AFTER the dimension, smaller.
   DONE 23:0x psui probes queued fe4b7d7b2b (hm1216-lkind/-lmid/-lmid2, c267; psui + lead told): a 3D click at a sketch line's midpoint picks its
   midpoint POINT (getType 9; state.js reports EDGE owner null: reader mislabel), elsewhere the line; on a selected line a midpoint click removes the line
   when the pointer comes along it, adds the point when it comes from elsewhere. Live: Escape does not clear a 3D selection; an empty click cleared 1 of 5.
