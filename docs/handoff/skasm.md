@@ -1,36 +1,41 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-17 06:55 UTC. Read docs/DECISIONS.md
+Updated 2026-12-17 06:56 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 12-17 06:55 UTC
-- LANDED: bd39f08b as eb77a15f (main-red fix + 013084a1; lead 06:0x, main green). QUEUED 06:0x b1e232d0 (skdim18, sk38,
-  cm1216-sk-point hover hold, hm1217-dim-circ; psui told). Lead will report its land.
-- P0 (lead 06:0x, user "the dimension tool isn't drawn properly"; relay lead-scratch/relay/live2-c153-0750.md "hm1217-dim row
-  5" + live2 rows 1-4 + look addendum). UNCOMMITTED in skasm-mac on b1e232d0, Mac t149 running (scene/app-core/psui):
-  - row 5 / lead 1: a short dimension (text doesn't fit between the arrowheads) keeps its line + arrows under the text, the
-    line run on to the text box's side past q1 (`around_text`, `DimLine` returned by dim_segments/linear_dim; DimGraphic.line).
-    Live p6: line from place-31 px to the far ext line. Test a_short_dimension_keeps_its_line_and_arrows_under_its_text (ok).
-  - row 1 / lead 3: angle between crossing lines: a line the vertex is inside takes its picked side as body
-    (angle_sector(.., picked)); smart_dimension_picked (picks' points); preview hints preview_angle_hints. Test
-    an_angle_between_crossing_lines_placed_behind_both_picked_sides_is_the_reflex (45/135/315/135; t149 re-runs it).
-  - look / lead 5: ext gap 9 px, overshoot 3 px (linear_dim); arrow geometry 15.25 x 5.5 (1.5 px strokes ink 16 x 7);
-    labels centred on their laid-out text (app-core RowBox offset is from the top centre now; preview + GPUI paths
-    justify_center). Live's text is black too (darkest px 7,7,7); its 1 px taller / 6 px wider text is the capture host's
-    fallback font (serifed '1'), not a size: left alone. Live2's preview gap 1.3 px vs placed 8-9 not split (same values).
-  - row 2 / lead 2 (point-line placed across): NOT done. dm455-pt-line-below (live: both picks selected, horizontal line on
-    the x axis from the origin, placed below: nothing) contradicts hm1217-dim-pl (sloped line: made). Waits for live2
-    hm1217-plx (queued; not run at 06:50).
-  - Shots for the lead (before/after, rows 1 + 5): before = ~/tmp/live/ours/dim3/shots-hm1217-dim-flip--t1/29.png (p6) and
-    ~/tmp/live/ours/look1/shots-hm1217-dim-look--t1/50.png; after = vibex9 rp65 (~/tmp/skasm/rp65.sh: app build +
-    NOSHAPE_UI_SHOTS=<dir> run.py for flip/look/ang; built before the centring edit: rerun for row 5's text).
-  - When t149 is green: commit, land.sh from skasm-mac (folds b1e232d0 if still queued), shots to the lead.
-- qa rc102 takes: line-on-line-mid x4 + mid-origin-zout: live2 hm1217-ibjoin-1/-2 takes are in l24/rt/out (not read yet);
-  sk37: hm1217-rectsel t1/t2 in l24/rt/out (not read yet); sk36 s59 not started.
-- New live2 takes on main (not checked against ours): hm1217-dim-ppa / -ppb (point-to-point orientation), -linea/-lineb.
-- isect-end s97 left (conflicts with sketch-gaps 1a). rp60 leftovers after.
+### STATE 12-17 06:56 UTC
+- LANDED: bd39f08b as eb77a15f (main-red fix + 013084a1). QUEUED 06:0x b1e232d0 (skdim18, sk38, cm1216-sk-point hold,
+  hm1217-dim-circ; psui told). Lead reports its land.
+- P0 dimension set (lead 06:0x; relay lead-scratch/relay/live2-c153-0750.md "hm1217-dim row 5" + rows 1-4 + look addendum).
+  UNCOMMITTED in skasm-mac on b1e232d0 (scene sketch_mode.rs, app-core overlay_labels.rs, psui sketch.rs):
+  - lead 1 (row 5, short dim): `around_text` + `DimLine` (dim_segments/linear_dim return it; DimGraphic.line): text not
+    fitting between the arrowheads keeps line + arrows under it, line run on to the text box side past q1 (live p6:
+    place-31 px to the far ext line). Test a_short_dimension_keeps_its_line_and_arrows_under_its_text: ok.
+  - lead 3 (angle, crossing lines): angle_sector(.., picked): a line the vertex is inside takes its picked side as body;
+    smart_dimension_picked; preview_angle_hints for the preview. Test
+    an_angle_between_crossing_lines_placed_behind_both_picked_sides_is_the_reflex: value part ok (preview value is radians);
+    its arc check was fixed to use the preview's pos: rerun b1b1rzkzn (Mac) was running at 06:56; also greps clippy for
+    warnings in crates/ (t149 tail showed only vendored gpui-pre-macos warnings).
+  - lead 5 (look): linear_dim ext gap 9 px, overshoot 3 px; arrow 15.25 x 5.5 geometry (1.5 px strokes ink 16 x 7; test
+    a_dimension_arrowhead_is_16_by_7_px updated); labels centred on laid-out text (RowBox offset from top centre; preview +
+    GPUI labels justify_center). Text size/colour unchanged: live is black too (darkest 7,7,7), its wider/taller digits are
+    the capture host's fallback font (serifed '1').
+  - Mac t149: app-core 129 ok, psui lib 1279 ok (with all edits but the angle-test fix); scene sketch_mode 467 + row-5 test ok.
+  - NEXT: if the rerun is green and clippy shows nothing in crates/: commit (subject "skasm: ..." rows 1/3/5 per above),
+    land.sh from skasm-mac (diff --stat first). Shots for the lead (before/after, items 1 + 5): before =
+    ~/tmp/live/ours/dim3/shots-hm1217-dim-flip--t1/29.png and ~/tmp/live/ours/look1/shots-hm1217-dim-look--t1/50.png;
+    after = vibex9 rp65 (~/tmp/skasm/rp65.sh, log ~/tmp/skasm/rp65.log, out vibex9:~/tmp/skasm/rp65/shots-<take>/<step>.png;
+    synced before the centring edit: rerun it for item 5; check the binary is the fresh build). Pixel-compare by script.
+  - lead 2 (point-line placed across): NOT done: dm455-pt-line-below (horizontal line on the x axis, both picked, placed
+    below: nothing) vs hm1217-dim-pl (sloped: made). Waits for live2 hm1217-plx (asked to run it first, 06:4x).
+- After the set: mid-origin-zout (live2 answer: relay "12-17 06:3x"); live2 ibjoin interim (walk onto a midpoint on the
+  Origin's vertical -> IB joins 60-83 ms later -> COINCIDENT+VERTICAL; jump -> MIDPOINT; ibjoin-3 pending); sk37 rectsel:
+  live never puts a selected edge's tile row inside a small rect (bottom clicked: no tile; right Shift+clicked: one tile
+  (+35,-23) px from its midpoint, outside; top midpoint hover: row ~40 px above the pointer, Shift+click adds: 3 selected).
+  sk36 s59 not started. New takes not checked: hm1217-dim-ppa/-ppb/-linea/-lineb. (Previous block was stamped 06:55 by
+  mistake: it was written 06:27.)
 - Hosts: Mac slot for crate tests; vibex9 for app builds/replays (~/bin/slot inside).
 
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
