@@ -194,6 +194,9 @@ namespace noshape {
 // The way this thread's last shell was built ("regions", "offset", "slabs").
 thread_local const char* t_shell_path = "";
 rust::String             last_shell_path() { return rust::String(t_shell_path); }
+// The steps of work this thread's last slab route took (by_slabs_retried).
+thread_local uint64_t t_last_slab_work = 0;
+uint64_t              last_slab_work() { return t_last_slab_work; }
 
 namespace {
 
@@ -13242,6 +13245,7 @@ bool by_slabs_retried(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       std::fprintf(stderr, "slabs: again, %d slabs from outside their faces\n", t_simple_slabs);
     ok = attempt(true);
   }
+  t_last_slab_work = work.w.used;
   if (dbg)
   {
     const Deadline* const dl = t_deadline;
