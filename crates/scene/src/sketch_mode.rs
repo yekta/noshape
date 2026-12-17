@@ -787,6 +787,8 @@ pub struct SketchEditor {
     pub cursor: Option<DVec2>,
     /// The pointer's place before its last move elsewhere.
     prev_cursor: Option<DVec2>,
+    /// Where the pointer was before its move to the first click of the tool's shape.
+    click_from: Option<DVec2>,
     /// A draw tool started while the pointer rests: nothing is drawn at it until it moves (live shortcuts-sk-1118).
     pointer_rests: bool,
     /// Where the pointer was as a drawing tool started: the point there wakes once the pointer rests on sketch
@@ -1881,6 +1883,7 @@ impl SketchEditor {
             last_line_end: None,
             cursor: None,
             prev_cursor: None,
+            click_from: None,
             inference: None,
             snap_target: std::cell::Cell::new(None),
             draft_solved: false,
@@ -2353,6 +2356,21 @@ impl SketchEditor {
         }
     }
 
+    /// The lines within reach of the pointer before its move to a Line's start click ([`InferenceContext::came_from`]).
+    fn line_came_from(&self, sk: &Sketch) -> Vec<EntityId> {
+        let Some(q) = self.click_from.filter(|_| self.tool == Tool::Line && self.clicks.len() == 1 && self.chain_end.is_none()) else { return Vec::new() };
+        let m = self.screen_metric();
+        sk.entities()
+            .filter_map(|e| match sk.curve(e.id) {
+                Some(c @ Curve2::Line { .. }) => {
+                    let off = q - c.closest(q).1;
+                    (m.as_ref().map_or(off.length(), |m| m.len(off)) <= self.world_per_px * INFERENCE_PX).then_some(e.id)
+                }
+                _ => None,
+            })
+            .collect()
+    }
+
     fn line_start_aligned(&self) -> bool {
         self.clicks.first().and_then(|c| c.inference.as_ref()).is_some_and(|i| i.constraints.iter().any(|c| matches!(c, AutoConstraint::HorizontalWith(_) | AutoConstraint::VerticalWith(_))))
     }
@@ -2401,6 +2419,7 @@ impl SketchEditor {
             screen: self.screen_metric(),
             opened_below: self.opened_below,
             start_aligned: self.tool == Tool::Line && self.chain_end.is_none() && self.line_start_aligned(),
+            came_from: self.line_came_from(sk),
         };
         let mut all = noshape_sketch::infer(sk, p, &ctx);
         // (A woken quadrant wins over its ellipse's centre on the same row or column: live pg164-ell-trim, the start
@@ -3780,6 +3799,9 @@ impl SketchEditor {
     }
 
     pub fn tool_down(&mut self, data: &mut SketchData, p: DVec2, hovered: Option<EntityId>, shift: bool, double_click: bool) -> EditOutcome {
+        if self.clicks.is_empty() {
+            self.click_from = self.prev_cursor;
+        }
         if self.text_dialog_open() {
             return EditOutcome::none();
         }
@@ -24336,6 +24358,33 @@ mod tests {
             let mid = kinds.iter().any(|k| matches!(k, ConstraintKind::Midpoint { .. }));
             let level_with_origin = kinds.iter().any(|k| matches!(k, ConstraintKind::Horizontal { b: Some(_), .. }));
             assert_eq!((level_with_origin, !mid), (origin, origin), "walk {walk}, low {low}, at {rest}: {kinds:?}");
+        }
+    }
+
+    /// Live2 hm1217-preach s6-s12 (Show constraints on, n): after a line (0, 0)-(40, 0) ends at (40, 0), a Line started
+    /// straight from there 6 to 12 mm below it, at x 10, and ended above it is PERPENDICULAR to it; with a rest at (10, -25)
+    /// first (s10-hov), 10 mm below is VERTICAL.
+    #[test]
+    fn a_line_started_straight_from_a_line_is_perpendicular_to_it_up_to_12_mm_off() {
+        let px = 0.275365e-3;
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        for (s, rest, perpendicular) in [(6.0, false, true), (7.0, false, true), (12.0, false, true), (10.0, true, false)] {
+            let (mut ed, mut d) = editor(Tool::Line);
+            ed.world_per_px = px;
+            click(&mut ed, &mut d, mm(0.0, 0.0));
+            click(&mut ed, &mut d, mm(40.0, 0.0));
+            ed.set_tool(Tool::Select);
+            ed.set_tool(Tool::Line);
+            if rest {
+                ed.pointer_move(&mut d, mm(10.0, -25.0), false, false);
+            }
+            let before = d.sketch.constraints().count();
+            click(&mut ed, &mut d, mm(10.19, -s));
+            click(&mut ed, &mut d, mm(10.0, 10.0));
+            let kinds: Vec<_> = d.sketch.constraints().skip(before).map(|c| c.kind.clone()).collect();
+            let perp = kinds.iter().any(|k| matches!(k, ConstraintKind::Perpendicular { .. }));
+            let vertical = kinds.iter().any(|k| matches!(k, ConstraintKind::Vertical { .. }));
+            assert_eq!((perp, vertical), (perpendicular, !perpendicular), "s {s}, rest {rest}: {kinds:?}");
         }
     }
 

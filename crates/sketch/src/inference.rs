@@ -78,6 +78,11 @@ pub struct InferenceContext {
     /// (live ev1211-trim-held-drag-undo-redo s17: from (15.1, 0) level with the origin, 5.1 mm under a line).
     #[serde(default)]
     pub start_aligned: bool,
+    /// Lines the pointer was on just before its move to the line's start: square to one, the line is Perpendicular to
+    /// it farther off than the usual reach (live2 hm1217-preach s7-s12: 7 to 12 mm, 26 to 44 px; s10-hov: after a rest
+    /// elsewhere, Vertical).
+    #[serde(default)]
+    pub came_from: Vec<EntityId>,
 }
 
 /// Placeholder id for the sketch origin in inference constraints.
@@ -99,6 +104,7 @@ impl Default for InferenceContext {
             screen: None,
             opened_below: None,
             start_aligned: false,
+            came_from: Vec::new(),
         }
     }
 }
@@ -325,6 +331,9 @@ const SNAP_RADIUS_PX: f64 = 7.5;
 const PERPENDICULAR_LINE_REACH_PX: f64 = 20.2;
 const PERPENDICULAR_BESIDE_REACH_PX: f64 = 24.1;
 const PERPENDICULAR_MID_REACH_PX: f64 = 30.0;
+/// The reach of a line the pointer came straight from ([`InferenceContext::came_from`]): live2 hm1217-preach s12 is
+/// Perpendicular 43.6 px off; nothing farther is recorded.
+const PERPENDICULAR_CAME_FROM_REACH_PX: f64 = 44.0;
 /// How far outside a circle's rim a line may pass to take TANGENT to it unwoken, on screen (live2
 /// ev1213-sketch-near-tangent-line-without-hover: 0.3 mm, 1 px, out takes it; -line-45deg-{1,2}mm-outside-tangency-no-hover:
 /// 3.6 px doesn't).
@@ -678,7 +687,7 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                     if squared && !starts_on(w) && !(square_view && seen(to_segment) / px <= reach) {
                         return false;
                     }
-                    seen(to_segment) / px <= reach || seen(mid) / px <= PERPENDICULAR_MID_REACH_PX
+                    seen(to_segment) / px <= reach || seen(mid) / px <= PERPENDICULAR_MID_REACH_PX || (ctx.came_from.contains(&w) && seen(to_segment) / px <= PERPENDICULAR_CAME_FROM_REACH_PX)
                 })
             };
             let line_kind = |horizontal: bool| match square_near(horizontal) {
