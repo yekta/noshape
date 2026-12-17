@@ -3099,6 +3099,10 @@ impl PartStudioView {
     }
 
     fn constraint(&mut self, c: ConstraintTool, window: &mut Window, cx: &mut Context<Self>) {
+        // A selected region can't take a constraint: it goes (live2 hm1217-keysel: t).
+        if let Some(ed) = self.sketch.as_mut() {
+            ed.selected_regions.clear();
+        }
         // Selected model edges / vertices take part as linked external entities.
         let mut model = self.sketch.as_mut().map(|ed| std::mem::take(&mut ed.model_selection)).unwrap_or_default();
         // Pierce takes a model edge where it crosses the sketch plane, an edge's midpoint picked as the edge; a face, or

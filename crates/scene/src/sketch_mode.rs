@@ -2107,8 +2107,9 @@ impl SketchEditor {
         if self.tool.draws() || matches!(self.tool, Tool::Dimension | Tool::Trim) {
             self.model_selection.clear();
         }
-        // Trim drops a selected region (live2 hm1217-flow: m with a region selected, nothing left).
-        if self.tool == Tool::Trim {
+        // A selected region goes with them and with Trim (live2 hm1217-flow; hm1217-keysel: l c g r a t m d clear it, q and
+        // Escape keep it).
+        if clears || self.tool == Tool::Trim {
             self.selected_regions.clear();
         }
         if self.tool != Tool::InsertImage {

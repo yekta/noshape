@@ -15965,6 +15965,37 @@ fn a_dimension_on_an_edge_the_sketch_already_fixes_as_live(cx: &mut TestAppConte
     }
 }
 
+/// Live2 hm1217-keysel, -keysel-d: with a sketch region selected, l c g r a t m d clear it at once; q keeps it, and so
+/// does Escape with no tool.
+#[gpui::test]
+fn a_tool_key_drops_a_selected_region_but_q_and_escape_keep_it(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "keysel-region", Tool::CornerRect);
+    click(cx, window, &view, (450., 300.));
+    click(cx, window, &view, (650., 420.));
+    keys(cx, window, &["escape"]);
+    draw(cx, window);
+    let mut kept = Vec::new();
+    for key in ["l", "c", "g", "r", "a", "t", "m", "d", "q", "escape"] {
+        view.update(cx, |v, cx| {
+            let f = v.sketch.as_ref().unwrap().feature;
+            let region = noshape_model::regen::eval::encode_region_key(&v.context.as_ref().unwrap().sketch(f).unwrap().regions[0].id);
+            let ed = v.sketch.as_mut().unwrap();
+            ed.set_tool(Tool::Select);
+            ed.selection.clear();
+            ed.construction = false;
+            ed.selected_regions = vec![region];
+            v.refresh_scene(false, cx);
+            cx.notify();
+        });
+        draw(cx, window);
+        keys(cx, window, &[key]);
+        draw(cx, window);
+        kept.push((key, cx.update(|cx| view.read(cx).sketch.as_ref().is_some_and(|e| !e.selected_regions.is_empty()))));
+    }
+    let want: Vec<(&str, bool)> = ["l", "c", "g", "r", "a", "t", "m", "d", "q", "escape"].into_iter().map(|k| (k, matches!(k, "q" | "escape"))).collect();
+    assert_eq!(kept, want, "the region kept after each key");
+}
+
 /// qa UI-DUMP-SKETCH-MEASURE-PANEL: a sketch keeps the Measure panel, its picks' rows read with the sketch's readout.
 #[gpui::test]
 fn a_sketchs_measure_panel_reads_its_rows(cx: &mut TestAppContext) {
