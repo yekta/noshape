@@ -17,8 +17,7 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   plane edge-on from above: 15 deg probes picked the plane; those parts in rt/out NOT to land). Summary: python3 c305/sum.py t1|t2
   (counts only the line id; flags other entities). TODO: t1 vs t2, land 10 takes (put.json per part), answer REQUESTS psui 19:18,
   tell psui. Landed dimreach a-d/old checked: no plane picks/hovers, values stand (lead told).
-- Scratch doc: killed/stopped takes (2 dimslope timeouts, s00 t2, s05/s30 t1, s15 t2) skipped cleanup: delete their leftover
-  Part Studio tabs via REST when a lane is idle.
+- Scratch doc: delete leftover Part Studio tabs of killed takes (2 dimslope timeouts, s00 t2, s05/s30 t1, s15 t2) via REST, lane idle.
 - QUEUED TAKES (units l24-h2/l24-h4 wait for l24-s22/s24, then c306/l2.txt t1 / l4.txt t2): c306/gen.py, lead 12-17 next cells:
   hm1217-selhov-ps (top front edge selected; its owner faces, end vertex, other edge, other face, itself hovered; then Fillet open
   with it picked, same hovers) + hm1217-sktface-sk (sketch on top in iso: top/front/right face hovered with no tool / l / g / c;
