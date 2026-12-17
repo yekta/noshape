@@ -5,7 +5,7 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 
 ## NOW
 
-### STATE 12-17 03:1x UTC
+### STATE 12-17 02:57 UTC
 - QUEUED 02:15: d753ad18 (glyph stack: circle Concentric glyph in its row; s65 arc-midpoint drop MIDPOINT; row anchored -51+22k px from
   the rim, Delete slides Equal, glyph click/Shift/Delete/menu test). psui 1272 pass. The Escape "bug" was the test (no pointer move
   after the menu closed); the mod.rs Cancel guard stays (harmless). Lead reports the land; fix forward if it fails.
