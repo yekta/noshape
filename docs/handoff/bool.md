@@ -2,7 +2,7 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-17 10:1x UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-17 09:4x UTC.
 
 ## RESUME HERE (12-17 07:5x UTC): batched pocket gating; Shell 5 pocket pruned to the cavity's region next
 - GATING: cdd880c294 "Shell's pocket cuts consecutive slabs that are apart in one Boolean" (worktree bool-batch, clean;
@@ -22,7 +22,7 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-17 10:1x UT
   3 mm shell of a part Shell 3 left with 5 mm walls: every kept face's offset (all 47) lies within t of another face; live's
   cavity is 2890 of 175798 mm3, one thin channel under the ridge + slivers, ~12 new faces 6-380 mm2. The direct walls (B) would
   be a general offset with global trimming: dropped. NOT a consumed-lobe rule.
-- IN PROGRESS, P0 (lead 07:5x + 10:0x: option 2, conservative or nothing; gate probe must compare pruned vs unpruned
+- IN PROGRESS, P0 (lead 07:5x + 09:4x: option 2, conservative or nothing; gate probe must compare pruned vs unpruned
   volume on every corpus case). Code in bool-quad (now detached on cdd880c294 + probes; diff /root/bool-scratch/prune1.diff,
   the function alone /root/bool-scratch/cavity-boxes.cpp): static cavity_boxes() before by_slabs: octree over the
   solid's box, a cell dropped when a kept face's point (edge samples t/8 apart in a t-bucket grid, a curved non-cylinder
