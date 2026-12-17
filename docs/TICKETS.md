@@ -4,6 +4,12 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## qa 12-17 16:19: impeller Fillet Ansaugflansch fails where live builds it (lead 12-17: parity gap, gets a ticket; not a cut regression); owner core
+- [ ] P2 **IMPELLER-FILLET-ANSAUG-ERROR (core)** corpus c2-impeller-loft, Part Studio 1 › Fillet Ansaugflansch zum Gehaeuse: Error in
+  0.4.89 ('Unfilleted edge overlapped by fillet.') and on main (800b8f77 'Failed to fillet selections.'; 4af9af4c 'Could not fillet smooth
+  edges.'); live builds it Ok (the speed table row "Error both; live Ok" in this file). The message changes between greens with the
+  fillet retries; the gap is the Error itself. compat/800b8f77.txt, alerts 12:47 / 15:05.
+
 ## qa 12-17 14:39: view scale differs from live at two starts (psui 12-17: separate from NORMAL-TO-RECENTRE); owner psui
 - [ ] P? **START-VIEW-SCALE (psui)** Camera right after `n`, emptyq2's recordings (green 296ec557): the target and direction match, but
   ours zooms differently. "dxf-fix-file" start (dxf485-insert-fix steps 4 and 18, sketch-insert-dxf-select-row step 4): mmPerPixel live 0.279771 /
