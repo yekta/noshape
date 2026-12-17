@@ -31,6 +31,12 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-17 00:5x UT
   Batching code: shell.cpp pocket loop (batch of consecutive pending slabs, boxes pairwise apart, cap 32, not curved;
   a failed batch marks its slabs single and retries). The landing version drops PK*/BT instrumentation and the env var.
   bool-bisect holds the same diff (vibex9 warm target; branch bool-shell5).
+  MAC PROFILE (02:5x, ymini2): slabs 1691 -> 1465 ms batched; pocket 1197 -> 935. Broad phase already filters (173 faces
+  a cut, 1261 face pairs tested, 75 boxes meet); ours 2.8 ms a cut (boxes 96, places 91, sections 54, split edges 41 of
+  374 ms) + C++ convert/build/check ~410 + low/open 132: the whole ~165-face cavity redone each cut.
+  NEXT (lead OK 03:0x): keep the cavity as our own body across cuts on top of the batches: face boxes and checks only
+  for faces a cut touches, convert back to OCCT once at the end. Measure Shell 5 + whole doc on ymini2 vs batched-only;
+  gate (corpus, parity56, saved docs) before landing.
 - Then: SLAB-REDO-NEAR-EMPTY P2 (probe /root/bool-scratch/nearempty-probe.diff), edge-section stage 1b,
   rim_chamfer_cut's tool built directly.
 - Worktrees: bool-offplane (queued), bool-edge1 (folded in), bool-bisect (Shell 5 diff; vibex9 warm target), bool-mt (Mac,
