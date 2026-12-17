@@ -618,6 +618,11 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                     if horizontal {
                         return ctx.tool == SketchTool::Line && on_inside(w, la, lb);
                     }
+                    // Started on it plumb over or level with a point (the Origin), Vertical (live sketch-line-on-line-mid-iv s14,
+                    // pi193-int-line-coincident s61: an Intersection line).
+                    if ctx.start_aligned {
+                        return false;
+                    }
                     // A used (projected) line: Vertical when started on its midpoint or off it within its span (live
                     // us172-line-snap, us172-trim-top), Perpendicular from past its end, however far (live
                     // us201-mirror-the-used: 10 mm past it, 15 mm below).
@@ -642,7 +647,7 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                         return false;
                     }
                     // From a point off it (a chain's end 15 px over a held edge): Vertical (live hist25-chain-in-sketch).
-                    if (ctx.anchor_point.is_some() || ctx.start_aligned) && !starts_on(w) {
+                    if ctx.anchor_point.is_some() && !starts_on(w) {
                         return false;
                     }
                     // To the segment: started 5 mm past its end, square to it, a line is Vertical (live

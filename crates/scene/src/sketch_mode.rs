@@ -8975,6 +8975,12 @@ impl SketchEditor {
             self.refuse(why);
             return false;
         }
+        // An Intersection curve is the sketch's own, not an external edge (live pi193-pierce-int-line).
+        let intersection = |e: &EntityId| data.intersections.iter().any(|l| l.entities.contains(&e.0));
+        if c == ConstraintTool::Pierce && self.selection.len() == 2 && self.selection.iter().any(intersection) {
+            self.refuse(ADD_CONSTRAINT_FAILED);
+            return false;
+        }
         if constraint_applicable(&data.sketch, c, &self.selection) {
             return match apply_constraint(&mut data.sketch, c, &self.selection) {
                 Ok(n) if n > 0 => {
@@ -15998,6 +16004,28 @@ mod tests {
         assert!(!kinds.iter().any(|k| matches!(k, ConstraintKind::Perpendicular { .. })), "{kinds:?}");
     }
 
+    /// Live sketch-line-on-line-mid-iv s14 and pi193-int-line-coincident s61: a line started on a level line plumb over
+    /// the Origin and drawn up is Vertical (and its start Vertical with the Origin), not Perpendicular to the line, an
+    /// Intersection line too.
+    #[test]
+    fn a_line_started_on_a_line_plumb_over_the_origin_is_vertical() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        for used in [false, true] {
+            let (mut ed, mut d) = editor(Tool::Line);
+            ed.world_per_px = 2.76e-4;
+            let l = d.sketch.add_line(mm(-19.8263, 10.0508), mm(40.2033, 10.0508));
+            if used {
+                d.sketch.set_external(l, true).unwrap();
+                d.intersections.push(noshape_model::sketch_feature::IntersectionLink { face: noshape_model::reference::Reference::Origin, entities: vec![l.0] });
+            }
+            click(&mut ed, &mut d, mm(0.0, 10.0508));
+            click(&mut ed, &mut d, mm(0.0, 25.1959));
+            let kinds: Vec<_> = d.sketch.constraints().map(|c| c.kind.clone()).collect();
+            assert_eq!(kinds.iter().filter(|k| matches!(k, ConstraintKind::Vertical { .. })).count(), 2, "used {used}: {kinds:?}");
+            assert!(!kinds.iter().any(|k| matches!(k, ConstraintKind::Perpendicular { .. })), "used {used}: {kinds:?}");
+        }
+    }
+
     /// Live ev1211-use-face-locate-hole s28-s32: a used face's left side, then a circle's rim, then a click above:
     /// a 7.88 mm distance from the side to the circle's near side, its value box open.
     #[test]
@@ -22120,6 +22148,28 @@ mod tests {
             assert!(sk.solve().is_solved(), "{tool:?} {picks}");
             assert!(holds(&sk, arm, line, circle), "{tool:?} {picks}: {:?} {:?}", ends(&sk, arm), ends(&sk, line));
         }
+    }
+
+    /// Live pi193-pierce-int-line: a point and an Intersection curve take no Pierce ("Could not add constraint."); a
+    /// used edge does.
+    #[test]
+    fn pierce_onto_an_intersection_curve_refuses() {
+        let (mut ed, mut d) = editor(Tool::Select);
+        let crossing = d.sketch.add_line(v(-0.01, 0.01), v(0.03, 0.01));
+        d.sketch.set_external(crossing, true).unwrap();
+        d.intersections.push(noshape_model::sketch_feature::IntersectionLink { face: noshape_model::reference::Reference::Origin, entities: vec![crossing.0] });
+        let used = d.sketch.add_line(v(-0.01, -0.01), v(0.03, -0.01));
+        d.sketch.set_external(used, true).unwrap();
+        let p = d.sketch.add_point(v(0.0, 0.02));
+        let n = d.sketch.constraints().count();
+        ed.selection = vec![p, crossing];
+        assert!(!ed.constraint_command(&mut d, ConstraintTool::Pierce));
+        assert_eq!(ed.refusal.take().as_deref(), Some(ADD_CONSTRAINT_FAILED));
+        assert!(ed.selection.is_empty() && ed.tool == Tool::Select);
+        assert_eq!(d.sketch.constraints().count(), n, "nothing added");
+        ed.selection = vec![p, used];
+        assert!(ed.constraint_command(&mut d, ConstraintTool::Pierce));
+        assert_eq!(d.sketch.constraints().count(), n + 1, "a used edge takes it");
     }
 
     /// Live 2270: a constraint pressed with a selection it can't take refuses with std's words, clears the selection
