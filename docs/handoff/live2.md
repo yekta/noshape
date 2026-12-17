@@ -4,11 +4,21 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (22:29 UTC 12-17) lists/gens in /root/live2-scratch/l24 (c286-c306); agent_status first: >200k -> notes via the lead
+## NOW (23:17 UTC 12-17) lists/gens in /root/live2-scratch/l24 (c286-c309); agent_status first: >200k -> notes via the lead
 - QUEUED today (lead reports lands): dimreach 2fc55a14 (main), tcnt 5ecc6541, nout 9cf5f38617, dimreach-old ca4117e8ce, recttile
-  c9869624a0, walkmidsq 09854cb20a. ON MAIN: dragst (6 files = 10 cells x 2 valid takes: ps t1 a-f (d invalid), ps t2, psd t1 d;
-  sk t1 g-j (j invalid), sk t2, skj t1 j; checked by shot names, lead + qa told 22:2x; qa 9/10 =, cell i -> skasm
-  SKETCH-DRAG-CARRY-SEL) + escsel (Escape keeps any selection with no tool; psui replays; not a new P0).
+  c9869624a0, walkmidsq 09854cb20a. ON MAIN: dragst (6 files = 10 cells x 2 valid takes; lead + qa told; qa 9/10 =, cell i -> skasm
+  SKETCH-DRAG-CARRY-SEL) + escsel. Answered today: core Move face (c307, own doc live2 core movface scratch; case 2 live FULL slab 56408.605,
+  ours notch 55544.765), bool shell 0.1 mm sliver (c309; index.md shell-fuzz-1217; KGeC kept on KFmC side only). FS evaluate 429 since 22:40: use
+  bodydetails/massproperties/tessellatedfaces (bin/c307mp, c309geo).
+- RUNNING: dimslope2 (c305) s30/s45 t1 (L2 l24-s22) / t2 (L4 l24-s24), end ~23:50. Done t1 = t2: picked above/below px 0deg 6/5, 5deg 7/5,
+  15deg 8(30%) 7(60%)/6; LIT only at 2 px everywhere. TODO: s30/s45 sum (python3 c305/sum.py t1|t2), put.json, land 10 takes, REQUESTS psui 19:18.
+- RECONCILE (lead 23:0x): dimreach hlog lit at 5-6 px (= picked) vs dimslope2 lit only 2 px. Same tool (d), dwell (40 + 600 ms jump), first pick.
+  Differences: dimreach arrives from an empty spot 50-290 px away (lit ~26 ms after the jump); dimslope2 moves 1 px from the previous probe,
+  where a click had PICKED the line, then Escape x2 + d (no relight at 3-6 px). Probe hm1217-hovreach-t1/t2 (c308/gen.py, 4 px above the 0 deg
+  line, cells a0 select-far, a dim-far, b walk 1 px/30 ms from 12 px, f from 3 px no click, e pick+Esc then far, c pick+Esc then 1 px)
+  queued FIRST in c306/l2.txt / l4.txt (units l24-h2/l24-h4 start when s22/s24 end). Read: per cell hlog cur after the last hover
+  (rt/out/hm1217-hovreach-tN.json); then tell lead + psui which rule holds (hover reach change or not), and qualify dimslope2's "lit 2 px".
+- THEN (same units): hm1217-selhov-ps + hm1217-sktface-sk t1/t2 (c306/gen.py; lead's next hover x state cells): read c300/sum.py, land, psui/qa.
 - RECORDER (lead 12-17): uip/run.mjs appends each step to <out>/<name>.jsonl (flushed), SIGTERM writes <name>.partial.json,
   RESUME_FROM=k reruns the seed's setup_steps then steps >= k (same .jsonl); c302/merge.py <out>/<name> joins them. Backup
   /root/live2-scratch/tmp/run.bak-1217.mjs. Verified live (jsonl == json 166/166; SIGTERM partial written).
@@ -18,10 +28,6 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   (counts only the line id; flags other entities). TODO: t1 vs t2, land 10 takes (put.json per part), answer REQUESTS psui 19:18,
   tell psui. Landed dimreach a-d/old checked: no plane picks/hovers, values stand (lead told).
 - Scratch doc: delete leftover Part Studio tabs of killed takes (2 dimslope timeouts, s00 t2, s05/s30 t1, s15 t2) via REST, lane idle.
-- QUEUED TAKES (units l24-h2/l24-h4 wait for l24-s22/s24, then c306/l2.txt t1 / l4.txt t2): c306/gen.py, lead 12-17 next cells:
-  hm1217-selhov-ps (top front edge selected; its owner faces, end vertex, other edge, other face, itself hovered; then Fillet open
-  with it picked, same hovers) + hm1217-sktface-sk (sketch on top in iso: top/front/right face hovered with no tool / l / g / c;
-  a face preselected then l pressed + 0 px repeat; Line mid-draw over faces). Read: python3 c300/sum.py rt/out/<name>.json; land, tell psui/qa.
 - NEXT after: more hover x state cells without live capture (matrix l.854+). c303/focus.js reads focus + sel/pre.
   offset +30,+30 off the axes; place points <14 px from geometry/axes skipped: a no-dim click + Ctrl+Z undoes GEOMETRY). Readers c271/sweep.py <name|path>,
   geom.py/look2.py (preview px), zlook.py (placed look at a zoom k=1.0595^ticks). Ours: vibe2 ~/agents/live2-keep/rp.sh NAME seeds (slot; green be9353bf),
