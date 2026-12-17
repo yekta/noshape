@@ -5904,3 +5904,31 @@ audit::preselected_faces_fill_drafts_neutral_plane_and_shells_faces_to_remove: s
 tool switching (say_hover_again in set_tool / Esc), told the lead (skasm was over 200k).
 
 Later: Boolean-in look diff, material retakes, r3a/r3b, flange s126.
+
+## STATE 2026-12-17 13:45 UTC
+
+FIRST after compaction (lead 12-17 ~14:10): live2's hm1217-sweep-pre answer (relay
+/root/lead-scratch/relay/live2-c153-0750.md, "12-17 14:0x for psui"): Sweep opened with a preselection fills only
+"Faces and sketch regions to sweep" and drops what that field doesn't take; Sweep path never fills from a
+preselection. Fix lkind s60 that way (mod.rs `preselect`, for sweep), one test; ask live2 for a second take so it
+lands as a scenario. rr9 (line-c/d/e/h-jump/h-woken, none-b..e at c4939cb3c4) was running: /root/psui-scratch/rr9.out.
+
+Landed today: psui-pl 0becfead51, psui-dm 37d38559d5, psui-d2 24f5ec2b81, psui-oc 79d0f134d1 (Offset drops another
+sketch's picked point, hms1215-offset-c s95), 5e0d4811c0 + b22e353878 (Trim / tool keys l c g r a t m d / any
+constraint drop a selected sketch region; q and Escape keep it; live2 hm1217-flow, -keysel, -toolsel, -toolsel-ch:
+all 8 toolbar tools tried clear it in live).
+Queued: psui-lm c4939cb3 (a selected sketch line keeps its middle only when the pointer stayed on it since its click,
+`ui.clicked_still_hovered`; from elsewhere the midpoint; hm1216-lmid s49, lmid2 s52, lkind s34). Remove worktree
+psui-lm (+ host copies) once it lands. psui-rr = replay tree (detached at 7ac695e3a2; reuse it).
+
+Replays (vibe2, display 395, zrep5.sh): offset-c t1/t2, offset-d t1, lmid, lmid2, dblmid-sel/-unsel,
+dbl-selected-unselected, cm1216 edge/feature-row/sk-constraint/sk-point, line-b all MATCH.
+Open: hm1216-lkind s60: Sweep opened with 2 sketch lines + a midpoint preselected: live both fields empty (red), ours
+fills Sweep path (mod.rs `preselect`: first field that takes it). live2 probe hm1217-sweep-pre (a line alone, a part
+edge alone, region + line) queued; decide from it.
+Open (look): live draws a hovered/selected shown-sketch line through the face; ours doesn't (needs a renderer flag;
+lines' on_top draws only SELECTED).
+Not mine: Windows CI region (skasm: regen debounce wall clock; block_part waits, e1571b0162).
+
+Next: unreplayed psui seeds (hms1215-line-c/d/e/g-*/h-jump/h-woken, none-b..g, cm1216 *--t2 takes), then Boolean-in
+look diff, material retakes, r3a/r3b, flange s126.
