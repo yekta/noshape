@@ -37,7 +37,7 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   (lead-approved synthetic) into a NEW scratch doc, Shell Inward with the listed faces (find by qContainsPoint(centre) + normal), thickness 1/1/3 mm. Plan: FS
   replay like c273/fs/s2.fs (startFeature/abortFeature, std shell()) for volume/faces/error enum + one UI take for the tooltip text. Answer in
   live/bool/shell-fuzz-1217 (index.md), tell bool directly. Then open REQUESTS rows, sketch/UI first. Done today: dim-reshape, fillet-smix t2, hm1217-flow
-  QUEUED (dr seeds, e3443867, eee577cd); flow diff (Trim clears selection in live) sent psui + lead->skasm.
+  QUEUED (dr seeds, e3443867, eee577cd); Trim-clears-selection row: psui fixing (worktree psui-tr); replay hm1217-flow when psui says queued.
   goff-place/-del/-jump QUEUED 12-17 (c268 gen6/7/8, place2/fit/del/jump.py, put-gpl/-gdel/-gjump.json;
   skasm + lead told). OFF row: after a WALK the nearer glyph centre sits ~40 px (35-42) on the perpendicular to the last move, screen-up side (vertical:
   down->left, up->right), -20..+9 along; after a JUMP mostly ~40 px straight above (3 outliers, history-dependent). Glyph click leaves the selection empty; Delete removes
