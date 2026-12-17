@@ -16,25 +16,25 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   the glyph, (1211,535) starts the line). Queued stack up to f5e6985b. Readers: c251/gc.py, gc2.py (tile pixel diffs).
   SKETCH HOVER MATRIX a-g DONE + rows sent (c261 gen3-7, ang.py (part g), anh.py (psui woken); c261/g/*.txt). Queued to land:
   part e, g (16 + none point/line_end t3), trim/offset-e. g: point/line_end drags preselect arc/arc_c only 1 of 3 takes.
-  core 07:0x Fillet 3 row DONE (live/core/cov2-fillet3-1216; SPLINE Jda 3x3 26x10 poles).
   DONE 20:38: hm1216-vtx3 Trimetric 8 corners queued 3128ae87 (c264/gen3.py): the START VIEW IS TRIMETRIC, so hm1216-vtx ("iso") was Trimetric, relabelled;
   JHt/JHZ = top-left / bottom-right edges by geometry. psui + lead told. hm1216-vtx (e000f363ef): Fillet JHF/JHV/JHd, -0.5px x JHV; Extrude JHO/JHC/JHK.
   DONE 21:2x skasm probes queued 9371e7c5 (c265/gen.py, an.py, js/scon.js; lead relays, skasm >200k): the rectangle decides mid-i (MIDPOINT,
   JFB only) vs mid-iv (JFB,IB = line + Origin -> VERTICAL to Origin); ea167-trim: Show constraints on, live MAKES the line (12-04 take stale).
   NOW (01:3x 12-17, at compaction). LANDED/QUEUED: s36 db303a3347, gsel 5b21f4a56d, gsel-off 91d646ee16, gon-zd d7cdddcb18 (told skasm),
   psui dc574-dblmid 1c3356fb2e + be81b0fa67 (told psui + lead). s36-ext QUEUED 12-17 (2 takes alike, c269/put-ext.json; told skasm + lead):
-  only the Circle tool preselects a line's extension (tangent snap); no tool and the Line tool see only the segment. NOW 03:1x 12-17 DIMENSION MATRIX (lead; user: dimension tool not drawn properly): l24/c271 gen.py (seeds hm1217-dim-<linea|lineb|pl|ppa|ppb|circ|ang|look>,
-  sweeps offset +30,+30 off the axes; place points <14 px from geometry/axes skipped: a no-dim click + Ctrl+Z undoes GEOMETRY). Units l24-dim3-l2/-l4 (lists c271/list2,
-  list4). Read: c271/sweep.py <name> (kind by value per placement), look2.py/geom.py (preview px in the line frame). Ours: vibe2 ~/agents/live2-keep/rp.sh
-  NAME seeds (slot; app ~/tmp/live2/noshape = green be9353bf; seeds rsynced to ~/agents/live2/src/tests/ui-parity), outs ~/tmp/live2/<NAME>; copy to ~/tmp/live/ours.
-  RESULTS t1 (live vs ours, vibe2 dim1 replay copied to ~/tmp/live/ours/dim1): single line ALIGNED at r12+r25 both (ours too);
-  circle DIAMETER everywhere, arc RADIUS everywhere, arc+2 ends = no dim (ours circ pending); point-line live always perpendicular
-  15.726 incl. (52.5,35) BELOW the line; OURS clears the selection there, no dim (ROW for skasm). ours pp r10: horizontal 60-120/240-300 deg,
-  else aligned (live ppa pending). look: ours ext overshoot 5.3 vs live 4.4 px, ext start -2.7 vs -1.3, arrow width 8.5 vs 7.6, text 12 vs 13 px
-  + darker; value box same (-83,-18 from ptr, 100x26, all selected); Escape on value box: live pending (look t1/t2 at the end of L2 list).
-  pl about text wrong: perpendicular is 15.652 (not 13.416): fix before landing. Ours linea replay used the OLD seed: rerun.
-  Then: land takes, send skasm rows with px. NEXT (skasm, low): mid vs Origin-level crossing: (a) Origin level crossing a vertical line 3/6 px from its
-  midpoint, pointer on the midpoint; (b) same with a sketch point at the Origin rested on first, line midpoint level with it 1.3 px off.
+  only the Circle tool preselects a line's extension (tangent snap); no tool and the Line tool see only the segment. NOW 05:18 12-17 DIMENSION MATRIX (lead; user: dimension tool not drawn properly): l24/c271 gen.py, genflip.py (seeds hm1217-dim-*,
+  offset +30,+30 off the axes; place points <14 px from geometry/axes skipped: a no-dim click + Ctrl+Z undoes GEOMETRY). Readers c271/sweep.py <name|path>,
+  geom.py/look2.py (preview px), zlook.py (placed look at a zoom k=1.0595^ticks). Ours: vibe2 ~/agents/live2-keep/rp.sh NAME seeds (slot; green be9353bf),
+  outs ~/tmp/live2/<NAME> -> ~/tmp/live/ours/dim1..3. QUEUED (2 takes each, put-*.json): linea, lineb, look, circ, ang, pl, flip. SENT skasm 5 rows
+  (+ placed-look addendum; flip via lead, skasm >200k): ang opposite quadrant live 315 reflex vs ours 45; arc+own ends live refuses with message, ours
+  valueless LINEAR; point->line past the line live perpendicular, ours nothing; look px (placed: ext gap live 8-9 vs ours 4.5, overshoot 3.6 vs 5.5,
+  arrows 7.6 vs 8.5 wide, text 4 px left + darker); flip: live always draws dim line+arrows (never flipped, line runs under the whole text -31..+22 px),
+  ours no dim line/arrows at 15-31 px. Matching: line always ALIGNED; pp H above/below x-span, V beside y-span, aligned inside box/corners (ours same).
+  TO LAND: ppa, ppb when their t2 finish (L4 unit l24-dim3-l4; text: the box rule).
+  RUNNING for skasm: lane 2 unit l24-dim3-l2c (c271/list2c): hm1217-ibjoin-1/-2 (c272/gen2.py: IB join vs Origin distance 36/30/14 px, walk vs
+  jump, zoom 16 out; mid-origin line at 14/30/60 px) then hm1217-midorg-a/-b (c272/gen.py), t1s then t2s. Lane 4 unit l24-dim3-l4b (c272/list4b):
+  hm1217-rectsel (c272/gen3.py: selected rect edges' glyph rows, Shift+click the top midpoint; qa rc102 sk37 s28) then hm1217-plx (c272/gen4.py:
+  point->line across a horizontal line 2-12 mm vs sloped 6-16 mm; dm455 had none at 8 mm). Reply to skasm (via lead while >200k) with px, land each pair.
   goff-place/-del/-jump QUEUED 12-17 (c268 gen6/7/8, place2/fit/del/jump.py, put-gpl/-gdel/-gjump.json;
   skasm + lead told). OFF row: after a WALK the nearer glyph centre sits ~40 px (35-42) on the perpendicular to the last move, screen-up side (vertical:
   down->left, up->right), -20..+9 along; after a JUMP mostly ~40 px straight above (3 outliers, history-dependent). Glyph click leaves the selection empty; Delete removes
