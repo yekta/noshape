@@ -4,6 +4,12 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## qa 12-17 14:39: view scale differs from live at two starts (psui 12-17: separate from NORMAL-TO-RECENTRE); owner psui
+- [ ] P? **START-VIEW-SCALE (psui)** Camera right after `n`, emptyq2's recordings (green 296ec557): the target and direction match, but
+  ours zooms differently. "dxf-fix-file" start (dxf485-insert-fix steps 4 and 18, sketch-insert-dxf-select-row step 4): mmPerPixel live 0.279771 /
+  ours 0.275365 (ours 1.6 % closer). "measure-matrix" start (fields-bo128-pin-sub-offset-61 step 5): live 0.338893 / ours 0.261872
+  (ours 23 % closer). Rows: vibex9 ~/tmp/qa/ncam-rows.jsonl, cls "zoom" (pruned after 12 h). Priority: lead.
+
 ## qa 12-17 14:34: `n` (Normal to) doesn't re-centre the view on the sketch's geometry (lead 12-17: camera after `n`, file for psui); owner psui
 - [ ] P1 **NORMAL-TO-RECENTRE (psui)** (lead 12-17 14:4x: P1, visible pan; psui after the s60 Sweep fix, before UIP-CLICK-PIXEL-TOL, which may not be needed after it) Camera right after `n`, live vs ours, over emptyq2's recordings (green 296ec557, 980 `n`
   presses): the scale (mmPerPixel) is identical in every case. In empty-start takes with no geometry yet, the camera is the same
