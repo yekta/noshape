@@ -5,30 +5,40 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 
 ## NOW
 
-### STATE 12-17 17:2x UTC (NEXT, lead: rp83 on c3bc8336 = ibjoin-1 t1/t2 s155 + isect-end t1 s97 (vibex9 ~/tmp/skasm/rp83, rp83.sh); fix any diff first; then rp82, hexdrag, live2 13:13 batch, groove-n. 59a87ab1 landed 15:22 as 8d9f528f; c3bc8336 = 2 commits on it)
-- FYI lead 17:3x: psui is on 3 Windows CI failures in part-studio-ui sketch tests (CI 50087496456); may ask about
-  shown_dimensions_draw_their_values or the rectangle-on-a-face test. rp82 still running on vibex9.
-- QUEUED c3bc8336 (skasm-mac; folds 59a87ab1): walk rule (1.001 px bound; any-length move along the line, ibjoin-1
-  s155 zoomed out 29 px) + midorg-b s38 + sc194 second seed click deselects + Line start nearer a crossing than a lit
-  end goes on both lines (sk1216-inf-isect-end s97). scene 508, part-studio-ui 1283, clippy clean (Mac).
-- rp80 (16:42 binary, before the s155/crossing fixes): MATCH midorg-b t1, ibjoin-3 t1, jj probe
-  (ev1214-probe-construction-after-spline-click-selfix t1), cq173-spline-q. ibjoin-1 t1/t2 differ only at s155 (fixed
-  since, unreplayed). rp81: ev1212-revolve-remove-groove-undo-redo (retaken plate) MATCH. rp75 (rp69 set): sk1216-inf-*
-  match except isect-end s97 (fixed since), dim-ppa/ppb/linea/lineb match.
-- HEXDRAG (next fix): ev1214-probe-offset-pick-hexagon-selfix t1 s101 differs. Live: the press hovers the end-handle
-  LINE (<spline>.endHandle) and the drag moves the end fit point AND the tip together (+11.015 mm y; end derivative
-  (43.70,47.59), was ~(45.5,49.6)). Ours keeps the end point (45.16,-19.964) and swings the tip: end derivative
-  (24.73,-98.92). Fix: a drag that grabs a handle arm by its line moves the arm rigidly (end fit point + tip). Live also
-  drifts the other 3 fit points (start y -0.911, (15.145,-19.964)->(15.095,-18.254), (30.015,-29.877)->(33.161,-28.597))
-  with no constraints: one seed, don't copy unless more takes show a rule. Check the tip square (10.5 px, jj3/jj4) vs the
-  line pick at the press px (1236,592) first.
-- rp82 (vibex9, queued/running ~17:1x): hm1217-rectsel t1, sk36-trim-rect-top-dims (s59), sk37-linear-pattern-rect-then-dim
-  (s28 shift-click count live 3 / ours 0), sk1216-inf-isect-end t2.
-- live2 12-12 13:13 batch (REQUESTS row 10648): A text Delete (hm1217-tdel-*, d192848c3d): from above one curve lit,
-  "Delete sketch entity"; from below a spot off the curves lights the whole text, count follows the text ("AB" 2, "I"
-  1), right-click never selects. B preach-* / C salign-* (e150ddca): B all PERPENDICULAR s 6-12 (line 1 woken on the
-  way; after a hover at (10,-25) first: VERTICAL); C (30,-5)/(30,-4): HORIZONTAL x2 + PERPENDICULAR x2, after the
-  (30,30) hover one HORIZONTAL. Replay each when landed; order: hexdrag, rp82, A/B/C, then groove-n.
+### STATE 12-17 18:03 UTC (NEXT: finish hexdrag (WIP below), then ibjoin-1 s146 debug replay, then rp85/rp86 results, text count)
+- QUEUED c3bc8336 (2 commits: Line start nearer a crossing; walk rule any-length move). skasm-mac was rebased on origin/main
+  locally (same 2 commits, 1fbae7c951 + 855cba1470; 8d9f528f skipped as landed). Don't re-land unless c3bc8336 fails.
+- REPLAYS on c3bc8336's binary: rp83 isect-end t1 MATCH; rp84 sk36 MATCH (psui 96db3131 N re-centre), isect-end t2
+  MATCH. ibjoin-1 t1/t2 STILL differ at s155 (live COINCIDENT+VERTICAL, ours MIDPOINT): the start clicked at s151 after
+  s146's walk (zoomed out 0.6939 mm/px, line -19.83..20.10 at y 10.05, midpoint +0.2 px off the Origin's vertical).
+  A scene probe of that exact walk (3 moves of 9-10 px from the end, every sub-pixel offset) gives AlignVertical, so the
+  app path differs: next is a debug replay (eprintln p, prev_cursor, off, off_mid, wpp, origin zones in walked_to_origin;
+  replay ibjoin-1 t1 only; remove the prints after). Suspects: a rest re-infer with prev_cursor == p, a stale world_per_px.
+- RECTSEL s43 / SK37 s28 (glyph tiles): our selected lines' tiles go 20 px to the screen-down/right side (sketch.rs
+  line_side, off 10+10*...), i.e. inside a 10x5 mm rectangle, so the next line click lands on a tile (litConstraint).
+  Live shows none for the bottom line alone, a tile ~35 px right of the right line, a row 40 px above the top line, and
+  they stay after deselect. live2 is capturing hm1217-recttile (2 takes, ~19:30-20:00 UTC) with a tile table: fit it then.
+- HEXDRAG WIP (UNCOMMITTED in skasm-mac): live s101 press is 7.8 px off both the end arm and the spline (ours: spline 7.771,
+  arm 7.784 px), 20 px from the tip; live takes the arm and moves it rigidly (end fit point + tip +11.015 mm).
+  (1) part-studio-ui sketch.rs handle_tip_pick: an arm within 10 px and within 0.5 px of its spline's distance wins
+  (not inside any point's pick square); jj test got a case at the s101 press. (2) scene drag_step: an arm pressed
+  outside its tip square drags as DragHandle::Entity (was: tip point to the pointer, which jumped it 20 px); the old
+  test's drag assertion changed to "start and tip move with it". t160 (Mac): scene 508 ok, 2 FAIL:
+  a_spline_handle_arm_picks_and_takes_horizontal (21982) and a_spline_end_arm_pressed_beside_the_spline_drags_whole
+  (22014): the Entity drag of an arm doesn't translate both ends; look at the solver's Entity drag for a line whose start
+  is a fit point (loose_spline_ends, drag_with of the selected spline). UI tests not yet run (t160.sh filter: spline
+  handle arm; fixed to drop vendor warnings).
+- RUNNING: rp85 (groove-n + preach x9 + salign x4) then rp86 (tdel x12) on vibex9 (task output ~/tmp/skasm/rp85.log,
+  rp86.log; results vibex9 ~/tmp/skasm/rp8N/run-*.log). Read them; groove-n differs = P1.
+- TEXT COUNT (live2 correction to d192848c3d, queue after hexdrag, act once their take 2s agree): "Delete N" counts
+  neither letters nor outlines. From below, off a curve, the whole text lights: N = 1 for the text + 1 if the
+  right-click preselected a stroke under the pointer. ABC: 2 at 4 spots, 1 at 2 (no stroke preselected, plain sketch
+  menu). Lowercase i: 2 at all 9 spots. The old 'I' takes gave 1 only because nothing was preselected. Nothing of ours
+  was built on the old "count follows the text" rule.
+- FYI: psui is on 3 Windows CI failures in part-studio-ui sketch tests (CI 50087496456); may ask about
+  shown_dimensions_draw_their_values or the rectangle-on-a-face test.
+- Scripts ~/tmp/skasm: rp76.sh template (sed rpNN, D=59xx, take list), rp83-86.sh, t160.sh (scene lib + psui filter +
+  clippy, Mac).
 - GROOVE-N (P1 if ours differs): ev1212-revolve-remove-groove-n (lands with live2's batch): corner 1 at page 7 px below
   edge JHV, 2.8 mm from its midpoint, snaps MIDPOINT (20,10) over the edge; corner 2 on the edge (22.03,10).
 - Scripts: rp76/rp80.sh (replays, via NOSHAPE_RB_HOST=vibex9 tools/tiers/rb.sh bash -c "$(cat script)"; rb.sh
