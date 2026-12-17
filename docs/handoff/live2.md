@@ -4,14 +4,18 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (16:4x UTC 12-17) lists/gens in /root/live2-scratch/l24 (c285-c288); check agent_status: >200k -> notes via the lead
-- QUEUED: f7152297, 110f6c77, e150ddca (13:13 B/C + groove-n), d192848c3d (13:13 A: 12 tdel takes). REQUESTS 13:13 answered, lead told.
-  Glyph OFF re-records: all 8 (place/del/jump/gsel-off t1+t2) IDENTICAL to landed (c285/cmpold.py) -> nothing to re-land, lead told.
-- RUNNING psui hm1217-dimreach v2 (c286/gen2.py, exact page px: circles r36 px, lines on one px row; reader c286/dr.py <names>):
-  t1 on L4 (unit l24-dr4, c286/l4.txt), t2 on L2 (l24-dr2, c286/l2.txt). a t1: circle 1st pick out 5,6 px picked / 7+ not;
-  in 5 picked / 6+ not (rim renders ~1.1 px above nominal; psui compares nominal). SEND each case to psui directly (lead).
-- QUEUED after: L4 l24-tcnt4 (c287: text 'ABC' + 'i' from below, Delete N = letters or outlines?), then l24-nout4 (c288 none);
-  L2 l24-nout2 (c288 face, front). psui REQUESTS 16:15 row (n outside a sketch): answer + land when done. No other open live2 rows.
+## NOW (17:5x UTC 12-17) lists/gens in /root/live2-scratch/l24 (c285-c289); check agent_status: >200k -> notes via the lead
+- QUEUED: f7152297, 110f6c77, e150ddca, d192848c3d (13:13 A, 12 tdel). REQUESTS 13:13 answered. Glyph OFF re-records: all 8 IDENTICAL, no re-land.
+- psui hm1217-dimreach v2 (c286/gen2.py exact page px; reader c286/dr.py <names>; probes 0-5 out/above 5..10, 6-11 in/below):
+  live Dimension reach = 6 px above/outside, 5 below/inside for circle+line, 1st and 2nd pick. DONE+sent: a t1/t2, b t1/t2,
+  c1 t1/t2, c2 t1. RUNNING: d t1 (L4 l24-dr4), c2 t2 then d t2 (L2 l24-dr2). Send d + t2s to psui (fix in psui-dr: 6 above/5 below).
+  Old 8.5 px = 11-13 slanted-line-from-below hover capture; lead mentions a psui retake of it: ask psui/lead for its spec.
+  TODO: land the 10 dimreach takes (put.py, notes per case) + answer psui's REQUESTS row if one exists.
+- NEXT L2 (unit l24-bt2, c289/q2.sh, after l24-dr2): bool 16:49 1b21da33 Shell timing, c289/timing.mjs -> c289/out.json
+  (regenTime x3 unchanged re-POST, Import re-POST x3 = full regen, 0.5/0.1 mm state/faces/vol, restore 1 mm), log "bool-shell-timing"
+  in run.log; write live/bool/shell-fuzz-1217/index.md "timing" section, send bool numbers directly. Then c288 nout face/front t1/t2.
+- NEXT L4: l24-tcnt4 (c287: 'ABC' + 'i' from below: Delete N = letters or outlines? summary c285/td.py), then l24-nout4 (c288 none).
+  nout = psui REQUESTS 16:15 row: camera from state.camera before/after n (shots panzoom/n1/n2); answer row + land + tell psui.
   SKETCH HOVER MATRIX a-g DONE + rows sent (c261 gen3-7, ang.py (part g), anh.py (psui woken); c261/g/*.txt). Queued to land:
   part e, g (16 + none point/line_end t3), trim/offset-e. g: point/line_end drags preselect arc/arc_c only 1 of 3 takes.
   DONE 20:38: hm1216-vtx3 Trimetric 8 corners queued 3128ae87 (c264/gen3.py): the START VIEW IS TRIMETRIC, so hm1216-vtx ("iso") was Trimetric, relabelled;
