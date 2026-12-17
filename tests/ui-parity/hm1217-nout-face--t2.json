@@ -1,0 +1,143 @@
+{
+ "name": "hm1217-nout-face--t2",
+ "about": "psui 12-17 16:15 (NORMAL-TO-RECENTRE follow-up): `n` outside a sketch after a pan and zoom. f, then a middle-drag pan (-200,60) px from (1500,300) and 3 wheel notches (dy 120) at (1300,360); every step's state.camera holds target_mm, eye_mm, direction, up, mmPerPixel. (1) block 40x30x10: the right side face (40,15,5) clicked (selected) after f, then pan/zoom, n (shot n1), n again (shot n2: does it turn to the back, where the target goes). psui 12-17 16:15 NORMAL-TO-RECENTRE follow-up: `n` outside a sketch after f, a middle-drag pan (-200,60) px and 3 wheel notches out (dy 120): camera target (35.8,25.41,7.11), 0.2754 -> 0.3275 mm/px, iso direction. (1) block 40x30x10, right side face (x 40, centre (40,15,5)) selected: n turns to dir (-1,0,0) up (0,0,1), target (0,15,5) (the face centre moved along the view axis to the origin's depth), mm/px kept 0.3275; a 2nd n turns to the back, dir (1,0,0), same target and scale. Take 2 matches take 1 exactly.",
+ "area": "psui",
+ "start": "block",
+ "steps": [
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "fit"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     40,
+     15,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "sel"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "px": [
+     1500,
+     300
+    ]
+   },
+   "to": {
+    "rel_px": [
+     -200,
+     60
+    ]
+   },
+   "button": "middle",
+   "moves": 20,
+   "interval_ms": 60
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "px": [
+     1300,
+     360
+    ]
+   },
+   "dy": 120,
+   "times": 3
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "panzoom"
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "n1"
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "n2"
+  }
+ ]
+}
