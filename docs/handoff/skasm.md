@@ -5,24 +5,30 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 
 ## NOW
 
-### STATE 12-17 12-17 14:42 UTC (NEXT: read rp80; jj/hexdrag from it; then rp69 set; ev1212 groove-n when it lands)
-- QUEUED 59a87ab1 (skasm-mac, 2 commits): walk rule (bound 1.001 px: ibjoin-1 s25 rests 1.0 px off the vertical,
-  back from the screen a hair over; rp77 SKDBG: p=(1.0,36.5) prev=(10,36.5), midpoint 0.5 px off) + midorg-b s38 fix;
-  sc194 (hm1217-cpat-d): a second click on a circular pattern's seed lets the pattern go. UI test covers cpat-a (copy
-  alone, Delete only it), -b (shift+click on seed replaces the line), -c (linear seed rim takes direction1), all already
-  as live. scene 507, part-studio-ui 1282 ok, clippy clean (Mac). adcd2620 had landed before (rebase dropped it).
-- rp80 (vibex9, ~/tmp/skasm/rp80, behind qa uishards in the slot): ibjoin-1 t1/t2, midorg-b t1, ibjoin-3 t1, plus
-  ev1214-probe-construction-after-spline-click-selfix--t1 (jj: live's click at (37.5,-25) takes <spline>.endHandle.end
-  = the tip (40.09,-25.48), Construction lit; cq173-spline-q's (15,15) takes the curve, unlit; ours has the 10.5 px tip
-  square, jj3/jj4) and ev1214-probe-offset-pick-hexagon-selfix--t1 (hexdrag: press on the handle LINE, drag moves the
-  end fit point + tip +11.015 y rigidly; live's solver also shifts the 3 other fit points (start y -0.911) with no
-  constraints: fit only the rigid move, don't copy the drift unless the seeds show a rule). ibjoin-3 t2 s163: live's
-  two takes disagree (t1 Origin, t2 MIDPOINT): left.
-- live2 12-17 (REQUESTS 12-12 12:18): ev1212 plate retaken with its hole (110f6c77); groove flat in live too. Variant
-  ev1212-revolve-remove-groove-n (lands with live2's 13:13 batch): corner 1 at page 7 px below edge JHV, 2.8 mm from
-  its midpoint, snaps MIDPOINT (20,10) over the edge; corner 2 on the edge (22.03,10). When it lands replay it; ours
-  must take the midpoint at that distance over the edge, else fix as P1 (snapping complaint). live2 also running
-  12-12 13:13 B/C (13 takes) + text recon for A.
+### STATE 12-17 12-17 17:16 UTC (NEXT: hexdrag fix; rp82 results; live2 13:13 batch; groove-n)
+- QUEUED c3bc8336 (skasm-mac; folds 59a87ab1): walk rule (1.001 px bound; any-length move along the line, ibjoin-1
+  s155 zoomed out 29 px) + midorg-b s38 + sc194 second seed click deselects + Line start nearer a crossing than a lit
+  end goes on both lines (sk1216-inf-isect-end s97). scene 508, part-studio-ui 1283, clippy clean (Mac).
+- rp80 (16:42 binary, before the s155/crossing fixes): MATCH midorg-b t1, ibjoin-3 t1, jj probe
+  (ev1214-probe-construction-after-spline-click-selfix t1), cq173-spline-q. ibjoin-1 t1/t2 differ only at s155 (fixed
+  since, unreplayed). rp81: ev1212-revolve-remove-groove-undo-redo (retaken plate) MATCH. rp75 (rp69 set): sk1216-inf-*
+  match except isect-end s97 (fixed since), dim-ppa/ppb/linea/lineb match.
+- HEXDRAG (next fix): ev1214-probe-offset-pick-hexagon-selfix t1 s101 differs. Live: the press hovers the end-handle
+  LINE (<spline>.endHandle) and the drag moves the end fit point AND the tip together (+11.015 mm y; end derivative
+  (43.70,47.59), was ~(45.5,49.6)). Ours keeps the end point (45.16,-19.964) and swings the tip: end derivative
+  (24.73,-98.92). Fix: a drag that grabs a handle arm by its line moves the arm rigidly (end fit point + tip). Live also
+  drifts the other 3 fit points (start y -0.911, (15.145,-19.964)->(15.095,-18.254), (30.015,-29.877)->(33.161,-28.597))
+  with no constraints: one seed, don't copy unless more takes show a rule. Check the tip square (10.5 px, jj3/jj4) vs the
+  line pick at the press px (1236,592) first.
+- rp82 (vibex9, queued/running ~17:1x): hm1217-rectsel t1, sk36-trim-rect-top-dims (s59), sk37-linear-pattern-rect-then-dim
+  (s28 shift-click count live 3 / ours 0), sk1216-inf-isect-end t2.
+- live2 12-12 13:13 batch (REQUESTS row 10648): A text Delete (hm1217-tdel-*, d192848c3d): from above one curve lit,
+  "Delete sketch entity"; from below a spot off the curves lights the whole text, count follows the text ("AB" 2, "I"
+  1), right-click never selects. B preach-* / C salign-* (e150ddca): B all PERPENDICULAR s 6-12 (line 1 woken on the
+  way; after a hover at (10,-25) first: VERTICAL); C (30,-5)/(30,-4): HORIZONTAL x2 + PERPENDICULAR x2, after the
+  (30,30) hover one HORIZONTAL. Replay each when landed; order: hexdrag, rp82, A/B/C, then groove-n.
+- GROOVE-N (P1 if ours differs): ev1212-revolve-remove-groove-n (lands with live2's batch): corner 1 at page 7 px below
+  edge JHV, 2.8 mm from its midpoint, snaps MIDPOINT (20,10) over the edge; corner 2 on the edge (22.03,10).
 - Scripts: rp76/rp80.sh (replays, via NOSHAPE_RB_HOST=vibex9 tools/tiers/rb.sh bash -c "$(cat script)"; rb.sh
   can't see ~/tmp paths, pass the script inline), t151/t153.sh (scene/sketch tests + clippy, Mac default host).
 - Trim-clears-region (hm1217-flow): psui's (worktree psui-tr). Live takes survey: only Trim with a region differs.
