@@ -1425,10 +1425,10 @@ fn a_plane_row_in_section_view_takes_the_keyboard_off_its_field(cx: &mut TestApp
     assert_eq!((f["kind"].as_str(), planes), (Some("none"), 1), "{f}");
 }
 
-/// Live2 ev1213-selected-vertex-empty-click-twice (c119 for a midpoint) and ev1213-selected-face-empty-click: an empty
-/// click clears a selected face or edge, but a part's vertex or an edge's midpoint stays selected, through two clicks.
+/// Live2 cm1216-vertex s30 and ev1213-selected-face-empty-click: an empty click clears whatever is selected, a part's
+/// vertex and an edge's midpoint too (ev1213-selected-vertex-empty-click-twice's clicks were on the Point readout).
 #[gpui::test]
-fn an_empty_click_keeps_a_vertex_or_a_midpoint(cx: &mut TestAppContext) {
+fn an_empty_click_clears_a_vertex_or_a_midpoint_too(cx: &mut TestAppContext) {
     let block = serde_json::json!({ "units": "mm", "features": [
         { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
         { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "depth": "10 mm" } }
@@ -1441,7 +1441,7 @@ fn an_empty_click_keeps_a_vertex_or_a_midpoint(cx: &mut TestAppContext) {
     });
     let midpoint = Reference::Implicit { on: Box::new(edge.clone()), inference: noshape_model::reference::Inference::Midpoint };
     let mut got = Vec::new();
-    for picked in [vec![vertex.clone()], vec![midpoint.clone()], vec![face.clone()], vec![edge.clone()], vec![face, vertex.clone(), edge]] {
+    for picked in [vec![vertex.clone()], vec![midpoint], vec![face.clone()], vec![edge.clone()], vec![face, vertex, edge]] {
         let mut after = Vec::new();
         cx.update(|cx| view.update(cx, |v, _| v.selection = picked));
         for _ in 0..2 {
@@ -1454,7 +1454,7 @@ fn an_empty_click_keeps_a_vertex_or_a_midpoint(cx: &mut TestAppContext) {
         }
         got.push(after);
     }
-    let want = [vec![vec![vertex]; 2], vec![vec![midpoint]; 2], vec![vec![]; 2], vec![vec![]; 2], vec![vec![]; 2]];
+    let want: [Vec<Vec<Reference>>; 5] = std::array::from_fn(|_| vec![vec![]; 2]);
     assert_eq!(got, want, "the selection after each of two empty clicks");
 }
 
