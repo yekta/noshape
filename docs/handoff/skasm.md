@@ -5,25 +5,25 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 
 ## NOW
 
-### STATE 12-17 14:2x UTC (NEXT: finish ibjoin-1 s25, land e375113da8; then live2 relay /root/lead-scratch/relay/live2-c153-0750.md "12-17 14:1x for skasm": sc194 pattern-group selection, hexdrag, jj)
-- LANDED 89cd9aff as e1571b0162 (block_part wait); the Windows rerun of 50019728448 passed (flake). skasm-win removed.
-- QUEUED adcd2620 (skasm-mac): midpoint jump + regen debounce on the executor clock.
-- skasm-mac e375113da8 on top, NOT LANDED (committed, clean tree): walk rule = after a walk along the line, rest within
-  1 px of both the midpoint and the Origin's axis, >= 0.1 px off either -> Origin's alignment. inference.rs: a woken
-  point on the Origin wins an equal-offset alignment over the external Origin point. scene: a crossing with a line
-  end's vertical/level along its own line is dropped for the on-line one. Tests: sketch ok, scene 507 ok, clippy
-  clean, part-studio-ui lib 1281 ok (Mac).
-- rp76 (e375113da8, vibex9 ~/tmp/skasm/rp76): MATCH midorg-b t1 (s38 fixed), midorg-a t2; rp74: ibjoin-2/-3 t1,
-  midorg-a t1 match. ibjoin-3 t2 s163: live MIDPOINT, ours Origin, but live t1 s163 (identical script) gives the Origin:
-  live's two takes disagree, so leave it. STILL DIFFERS: ibjoin-1 t1+t2 s25 (MIDPOINT, live Origin; rp72's binary matched
-  s25, so this is a regression from the new rule). Line ends -72/+73 px, midpoint 0.5 px right of the Origin's vertical;
-  suspect the pointer rests ~1.0 px off the axis (just past `off <= 1.0`, float) and 0.5 px off the midpoint. Debug
-  replay rp77 (prints from ~/tmp/skasm/dbg.diff, binary built 13:16 on vibex9, waiting on the slot behind qa uishards)
-  writes vibex9 ~/tmp/skasm/rp77/hm1217-ibjoin-1--t1.json.stderr: grep "SKDBG infer" near p=(...,36.5)px to get p.
-  Likely fix: allow off_axis up to 1 px plus a tiny epsilon (or bound only off_mid <= 1 and off_axis <= ~1.5). Add the
-  ibjoin-1 case to a_midpoint_walked_onto_half_a_pixel_off_the_origins_level_aligns_with_the_origin, rerun, replay
-  rp76.sh (ibjoin-1 t1/t2 + midorg-b), then land from skasm-mac (git diff --stat origin/main...HEAD first).
-- Scripts: rp74/rp76/rp77.sh (replays, via NOSHAPE_RB_HOST=vibex9 tools/tiers/rb.sh bash -c "$(cat script)"; rb.sh
+### STATE 12-17 12-17 14:42 UTC (NEXT: read rp80; jj/hexdrag from it; then rp69 set; ev1212 groove-n when it lands)
+- QUEUED 59a87ab1 (skasm-mac, 2 commits): walk rule (bound 1.001 px: ibjoin-1 s25 rests 1.0 px off the vertical,
+  back from the screen a hair over; rp77 SKDBG: p=(1.0,36.5) prev=(10,36.5), midpoint 0.5 px off) + midorg-b s38 fix;
+  sc194 (hm1217-cpat-d): a second click on a circular pattern's seed lets the pattern go. UI test covers cpat-a (copy
+  alone, Delete only it), -b (shift+click on seed replaces the line), -c (linear seed rim takes direction1), all already
+  as live. scene 507, part-studio-ui 1282 ok, clippy clean (Mac). adcd2620 had landed before (rebase dropped it).
+- rp80 (vibex9, ~/tmp/skasm/rp80, behind qa uishards in the slot): ibjoin-1 t1/t2, midorg-b t1, ibjoin-3 t1, plus
+  ev1214-probe-construction-after-spline-click-selfix--t1 (jj: live's click at (37.5,-25) takes <spline>.endHandle.end
+  = the tip (40.09,-25.48), Construction lit; cq173-spline-q's (15,15) takes the curve, unlit; ours has the 10.5 px tip
+  square, jj3/jj4) and ev1214-probe-offset-pick-hexagon-selfix--t1 (hexdrag: press on the handle LINE, drag moves the
+  end fit point + tip +11.015 y rigidly; live's solver also shifts the 3 other fit points (start y -0.911) with no
+  constraints: fit only the rigid move, don't copy the drift unless the seeds show a rule). ibjoin-3 t2 s163: live's
+  two takes disagree (t1 Origin, t2 MIDPOINT): left.
+- live2 12-17 (REQUESTS 12-12 12:18): ev1212 plate retaken with its hole (110f6c77); groove flat in live too. Variant
+  ev1212-revolve-remove-groove-n (lands with live2's 13:13 batch): corner 1 at page 7 px below edge JHV, 2.8 mm from
+  its midpoint, snaps MIDPOINT (20,10) over the edge; corner 2 on the edge (22.03,10). When it lands replay it; ours
+  must take the midpoint at that distance over the edge, else fix as P1 (snapping complaint). live2 also running
+  12-12 13:13 B/C (13 takes) + text recon for A.
+- Scripts: rp76/rp80.sh (replays, via NOSHAPE_RB_HOST=vibex9 tools/tiers/rb.sh bash -c "$(cat script)"; rb.sh
   can't see ~/tmp paths, pass the script inline), t151/t153.sh (scene/sketch tests + clippy, Mac default host).
 - Trim-clears-region (hm1217-flow): psui's (worktree psui-tr). Live takes survey: only Trim with a region differs.
 - Not yet replayed (script ~/tmp/skasm/rp69.sh): rp63 set, dim-ppa/ppb/linea/lineb, rectsel, sk36-trim-rect-top-dims
