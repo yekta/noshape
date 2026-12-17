@@ -33,9 +33,9 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   ALL 9 dim pairs + rectsel, plx, ibjoin-1/-2/-3, midorg-a/-b QUEUED (put-*.json in c271/c272). IB answer sent (lead relays; ruling: majority
   behaviour on rest, no delay): jump -> MIDPOINT; walk along the line 0.4-1 px off -> Origin usually (3/4); exact hit -> MIDPOINT; rested point beats it.
   rectsel: live tiles always OUTSIDE a small rect, Shift+click top midpoint ADDS the edge (sent skasm). plx: off-axis point->line always made.
-  NOW 07:5x: lane 4 unit l24-dim3-l4d hm1217-plx2 t2 (gen6.py; t1: made in all 6 incl. dm455 EXACT on the x axis), then l24-dim3-l4e
-  hm1217-dm455re t1/t2 (dm455's own steps; 12-07 take said no dim). NEXT: if dm455re makes it, dm455 is stale: land plx2 + dm455re, tell lead
-  (for skasm): point->line is made wherever placed; maybe PUT_OVERWRITE dm455's live file. Lane 4 was SIGNED OUT once (relogin2.sh 4). Lane 2 idle.
+  NOW 07:30 12-17: DONE plx2 (6 cases x 2: all made 10.051) + dm455re (dm455's own steps: value box 10.05083 both takes) both QUEUED;
+  told lead (for skasm): point->line made wherever placed, dm455's 12-07 'no dim' stale. decision asked: PUT_OVERWRITE dm455 live file or keep
+  dm455re alongside. Lanes 2+4 idle, queue empty. Lane 4 was SIGNED OUT once (relogin2.sh 4).
   goff-place/-del/-jump QUEUED 12-17 (c268 gen6/7/8, place2/fit/del/jump.py, put-gpl/-gdel/-gjump.json;
   skasm + lead told). OFF row: after a WALK the nearer glyph centre sits ~40 px (35-42) on the perpendicular to the last move, screen-up side (vertical:
   down->left, up->right), -20..+9 along; after a JUMP mostly ~40 px straight above (3 outliers, history-dependent). Glyph click leaves the selection empty; Delete removes
