@@ -32,6 +32,18 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-17 17:18 UT
   the union (2.09e-7 m3) is SMALLER than one input (2.15e-7): wrong, not a fix; ours declines (free-form edge). So
   0.1 mm walls hit a chain of OCCT failures on thin tangent slabs: the slab route may not be the way for them (look at
   how a direct offset / by_quadrics-like route could build 0.1 mm, or fuse the slabs per face neighbourhood).
+- PLAN 0.1 mm (12-17 21:20 UTC, sent to the lead, not started): build the inner wall directly instead of fusing slabs.
+  0. First: why BRepOffset_MakeOffset (route "offset") refuses 1b21 0.1 mm in 1 ms (NOSHAPE_SHELL_DEBUG reason). If a
+     precondition, not a real failure, the offset route may already build it: cheapest.
+  1. Else extend by_quadrics (our direct builder) to free-form faces: each kept face's inner face is its offset
+     (analytic for quadrics, Geom_OffsetSurface for B-splines). An edge between TANGENT faces needs no intersection:
+     the inner edge is the edge moved along the shared normal, exact at any thickness (this is the case that breaks
+     OCCT's slab fuse). Only non-tangent edges intersect neighbouring offset surfaces (GeomAPI_IntSS). Removed faces
+     close with side walls as by_quadrics does now; the wall is result = outer cut inner (or sewn directly).
+  2. Order: after quadrics, before slabs; slabs stay the fallback. Targets: 1b21 picks 0.1 mm 84 f 3170.947, 0.5 mm
+     73 f 15544.014; 0f8/ca43 80 f; 1 mm unchanged (49 f 18598.695). Also expected faster than slabs (no 92-slab fuse).
+  Not chosen: our brep Boolean for the thin pairs (both failing pairs hold a B-spline slab; brep is planes/cylinders/
+  cones only, free-form Booleans are a far bigger build); per-neighbourhood fuse (still OCCT on the same tangent pairs).
 - LIVE numbers (shell-fuzz-1217): 1b21 1 mm 49 f 18598.695; its picks 0.5 mm 73 f 15544.014, 0.1 mm 84 f 3170.947
   (all 22-27 ms); bf37 52 f 118 e 40309.664 (only 4.9 under the body's 40314.591: asked live2 whether it hollowed);
   34128 83 f 3174.773; 0f8 80 f 3178.177; ca43 80 f 3178.213 (9-36 ms). 0f8/ca43 are synthetic (core's fuzz seeds
