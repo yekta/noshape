@@ -4,22 +4,21 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (19:48 UTC 12-17) lists/gens in /root/live2-scratch/l24 (c286-c299); agent_status first: >200k -> notes via the lead
-- QUEUED today (lead reports lands): dimreach 2fc55a14 (main), tcnt 5ecc6541, nout 9cf5f38617, dimreach-old a/b t1+t2 + up
-  ca4117e8ce (slant: click 7 above/5 below, hover 4 only, view irrelevant), recttile + recttile2 c9869624a0, walkmidsq 09854cb20a.
-  REQUESTS answered: psui 16:15 + 16:54, bool 16:49/18:25/18:55 (0f8/ca43 index section), core 18:51 (core/smooth-mix-1217b, FS
-  replay: A = B, smooth picks dropped), skasm WALK-MID-SQUARE (Origin taken f 0.95 2/2, b 0.90 2/3; MIDPOINT a/c/d/e: neither
-  square nor circle, needs IB lit at the click). skasm tile notes c295/skasm-notes.md (lead relayed). All told.
-- RUNNING: psui 19:18 slope sweep hm1217-dimslope--t1 (L2, unit l24-ds2) / --t2 (L4, l24-ds4), c299/gen.py: 5 lines 0/5/15/30/45 deg
-  (centres x -160..160 mm, y 0, Top from above, zoom A), probes 30 %/60 %, 2..9 px both sides, hover 600 ms + click; probe px + true
-  perp in the seed's about. TODO: per slope/side the max picked and max lit px (sum like c292/sum.py: hover cur at S[i-?], click cur,
-  sel), t1 vs t2; land 2 takes; answer REQUESTS psui 19:18; tell psui (it asked lead; lead approved).
-- NEXT (lead 19:4x): oldest open REQUESTS rows in sketch/UI feel (none open at 19:40), else the hover x state matrix in
-  docs/parity/interaction-feel.md ("Hover x selection state", l.853+): cells with no live capture, 2 takes each, P0. Candidates found
-  (all else has 3 takes): hover look DURING drags: right-drag orbit / middle-drag pan started on a preselected face and on a selected
-  edge (mid-drag shot, after release without a move, after a 1 px move); sketch edit, Select tool, a line end dragged over another
-  line's midpoint / body / a model edge (what lights mid-drag, the dragged line's look, a selected line hovered mid-drag). Held drags:
-  {"do":"drag","from":..,"to":{"rel_px":[dx,dy]},"button":"right","hold":true,"moves":N}, then shot/js/{"do":"move","rel_px":..}, {"do":"release"}.
+## NOW (21:08 UTC 12-17) lists/gens in /root/live2-scratch/l24 (c286-c302); agent_status first: >200k -> notes via the lead
+- QUEUED today (lead reports lands): dimreach 2fc55a14 (main), tcnt 5ecc6541, nout 9cf5f38617, dimreach-old ca4117e8ce, recttile
+  c9869624a0, walkmidsq 09854cb20a, dragst ec87788f (hover x state during drags, 10 cells x 2 takes: ps t1/t2 + psd t1 retake, sk
+  t1/t2 + skj t1 retake; Escape x2 left a selection after an orbit / a sketch drag twice: seeds now click empty; psui + qa told).
+- RECORDER (lead 12-17): uip/run.mjs appends each step to <out>/<name>.jsonl (flushed), SIGTERM writes <name>.partial.json,
+  RESUME_FROM=k reruns the seed's setup_steps then steps >= k (same .jsonl); c302/merge.py <out>/<name> joins them. Backup
+  /root/live2-scratch/tmp/run.bak-1217.mjs. Verified: dragst-ps t1 jsonl == json (166/166).
+- RUNNING: psui 19:18 slope sweep, split per slope (the single 2144-step take hit the 60 min limit twice, lost):
+  hm1217-dimslope-s{00,05,15,30,45}--t1 (L2, unit l24-sp2, c301/l2.txt) / --t2 (L4, l24-sp4), ~21 min each, setup_steps 60;
+  c301/gen.py (= c299 split): 5 lines 0/5/15/30/45 deg, probes 30/60 %, 2..9 px both sides, 600 ms hover + click; probe px + perp
+  in about. TODO: per slope/side max picked + max lit px (hlog cur after the 600 ms hover, click hlog + selraw), t1 vs t2; land 10
+  takes; answer REQUESTS psui 19:18; tell psui.
+- NEXT: more hover x state cells without live capture (matrix l.853+, P0, 2 takes each); Escape-after-drag selection check if
+  psui/lead want it. Held drags: {"do":"drag",..,"button":"right","hold":true,"moves":N}, shot/js, {"do":"release"}; c300/sum.py
+  <out.json> prints hlog/selraw per following shot.
   offset +30,+30 off the axes; place points <14 px from geometry/axes skipped: a no-dim click + Ctrl+Z undoes GEOMETRY). Readers c271/sweep.py <name|path>,
   geom.py/look2.py (preview px), zlook.py (placed look at a zoom k=1.0595^ticks). Ours: vibe2 ~/agents/live2-keep/rp.sh NAME seeds (slot; green be9353bf),
   outs ~/tmp/live2/<NAME> -> ~/tmp/live/ours/dim1..3. QUEUED (2 takes each, put-*.json): linea, lineb, look, circ, ang, pl, flip. SENT skasm 5 rows
