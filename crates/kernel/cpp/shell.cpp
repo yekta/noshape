@@ -5160,6 +5160,262 @@ static occ::handle<ShapeAnalysis_Surface> surface_analysis(const occ::handle<Geo
   return a;
 }
 
+// `R` (a rim on a plane: the removed face's own loop, of `edges`, and the offset loop) split where its loops cross, in
+// `shell`: the crossed edges in pieces (in every face of `shell`), `R` into the pieces of its face outside the offset
+// loop (as `R`) and of the offset loop outside its face (facing the other way). False where it can't (`shell` as it
+// was); true also where they don't cross.
+bool split_crossed_rim(TopoDS_Shell& shell, const TopoDS_Face& R, const ShapeIMap& edges, const HHist& h, double tol)
+{
+  auto fail = [](const char* why) {
+    if (std::getenv("NOSHAPE_SHELL_DEBUG"))
+      std::fprintf(stderr, "quadrics: a rim's crossing loops not split: %s\n", why);
+    return false;
+  };
+  const TopoDS_Face Rf = TopoDS::Face(R.Oriented(TopAbs_FORWARD));
+  TopoDS_Wire       wo, wi;
+  for (TopoDS_Iterator w(Rf); w.More(); w.Next())
+  {
+    TopoDS_Iterator x(w.Value());
+    if (!x.More())
+      return fail("an empty loop");
+    (edges.Contains(x.Value()) ? wo : wi) = TopoDS::Wire(w.Value());
+  }
+  if (wo.IsNull() || wi.IsNull())
+    return true;
+  std::vector<TopoDS_Edge> eo, ei;
+  for (TopExp_Explorer x(wo, TopAbs_EDGE); x.More(); x.Next())
+    eo.push_back(TopoDS::Edge(x.Current()));
+  for (TopExp_Explorer x(wi, TopAbs_EDGE); x.More(); x.Next())
+    ei.push_back(TopoDS::Edge(x.Current()));
+  // The crossings: each edge's cuts (parameter, vertex), one vertex shared by both edges through it. (Only edges whose
+  // boxes meet: a rim of many edges.)
+  NCollection_DataMap<TopoDS_Shape, std::vector<std::pair<double, TopoDS_Vertex>>, TopTools_ShapeMapHasher> cuts;
+  BRep_Builder bld;
+  auto boxes = [&](const std::vector<TopoDS_Edge>& es) {
+    std::vector<Bnd_Box> bs(es.size());
+    for (size_t k = 0; k < es.size(); ++k)
+    {
+      BRepBndLib::Add(es[k], bs[k]);
+      bs[k].Enlarge(10 * tol);
+    }
+    return bs;
+  };
+  const std::vector<Bnd_Box> bo = boxes(eo), bi = boxes(ei);
+  for (size_t ka = 0; ka < eo.size(); ++ka)
+    for (size_t kb = 0; kb < ei.size(); ++kb)
+    {
+      if (bo[ka].IsOut(bi[kb]))
+        continue;
+      const TopoDS_Edge &a = eo[ka], &b = ei[kb];
+      double             a0, a1, b0, b1;
+      const occ::handle<Geom2d_Curve> ca = BRep_Tool::CurveOnSurface(a, Rf, a0, a1), cb = BRep_Tool::CurveOnSurface(b, Rf, b0, b1);
+      if (ca.IsNull() || cb.IsNull())
+        return fail("an edge without its curve on the rim");
+      Geom2dAPI_InterCurveCurve ic(new Geom2d_TrimmedCurve(ca, a0, a1), new Geom2d_TrimmedCurve(cb, b0, b1), tol);
+      if (ic.NbSegments() > 0)
+        return fail("loops overlapping");
+      for (int k = 1; k <= ic.NbPoints(); ++k)
+      {
+        const IntRes2d_IntersectionPoint& ip = ic.Intersector().Point(k);
+        const double                      pa = ip.ParamOnFirst(), pb = ip.ParamOnSecond();
+        double                            f3, l3;
+        const occ::handle<Geom_Curve>     c3a = BRep_Tool::Curve(a, f3, l3), c3b = BRep_Tool::Curve(b, f3, l3);
+        if (c3a.IsNull() || c3b.IsNull())
+          return fail("an edge without its curve");
+        const gp_Pnt P = c3a->Value(pa);
+        // (Through an end of either: a corner the loops share or touch at, not a crossing.)
+        bool at_end = false;
+        for (const TopoDS_Edge& e : {a, b})
+          for (TopExp_Explorer v(e, TopAbs_VERTEX); v.More(); v.Next())
+            at_end = at_end || BRep_Tool::Pnt(TopoDS::Vertex(v.Current())).Distance(P) <= 10 * tol;
+        if (at_end)
+          continue;
+        TopoDS_Vertex vx;
+        bld.MakeVertex(vx, gp_Pnt((P.XYZ() + c3b->Value(pb).XYZ()) / 2), std::max({tol, BRep_Tool::Tolerance(a), BRep_Tool::Tolerance(b)}));
+        for (const auto& [e, p] : {std::pair{a, pa}, std::pair{b, pb}})
+        {
+          if (!cuts.IsBound(e))
+            cuts.Bind(e, {});
+          cuts.ChangeFind(e).push_back({p, vx});
+        }
+      }
+    }
+  if (cuts.IsEmpty())
+    return true;
+  // Each crossed edge in pieces along its own direction.
+  NCollection_DataMap<TopoDS_Shape, std::vector<TopoDS_Edge>, TopTools_ShapeMapHasher> pieces;
+  for (NCollection_DataMap<TopoDS_Shape, std::vector<std::pair<double, TopoDS_Vertex>>, TopTools_ShapeMapHasher>::Iterator it(cuts); it.More(); it.Next())
+  {
+    const TopoDS_Edge ef = TopoDS::Edge(it.Key().Oriented(TopAbs_FORWARD));
+    auto              cs = it.Value();
+    std::sort(cs.begin(), cs.end(), [](const auto& x, const auto& y) { return x.first < y.first; });
+    double        f, l;
+    TopoDS_Vertex v0, v1;
+    BRep_Tool::Range(ef, f, l);
+    TopExp::Vertices(ef, v0, v1);
+    std::vector<TopoDS_Edge> out;
+    double                   p  = f;
+    TopoDS_Vertex            vp = v0;
+    for (size_t k = 0; k <= cs.size(); ++k)
+    {
+      const double        q  = k < cs.size() ? cs[k].first : l;
+      const TopoDS_Vertex vq = k < cs.size() ? cs[k].second : v1;
+      if (!(q > p))
+        return fail("two crossings at one point");
+      TopoDS_Edge piece = TopoDS::Edge(ef.EmptyCopied());
+      bld.Add(piece, vp.Oriented(TopAbs_FORWARD));
+      bld.Add(piece, vq.Oriented(TopAbs_REVERSED));
+      bld.Range(piece, p, q);
+      bld.UpdateVertex(vp, p, piece, BRep_Tool::Tolerance(vp));
+      bld.UpdateVertex(vq, q, piece, BRep_Tool::Tolerance(vq));
+      out.push_back(piece);
+      p  = q;
+      vp = vq;
+    }
+    pieces.Bind(ef, out);
+  }
+  // Each loop's region, to sort the pieces by.
+  TopLoc_Location                 loc;
+  const occ::handle<Geom_Surface> surf = BRep_Tool::Surface(Rf, loc);
+  auto                            region = [&](const TopoDS_Wire& w) {
+    TopoDS_Face f;
+    bld.MakeFace(f, surf, loc, BRep_Tool::Tolerance(Rf));
+    bld.Add(f, w);
+    return f;
+  };
+  const TopoDS_Face in_o = region(wo), in_i = region(TopoDS::Wire(wi.Reversed()));
+  auto inside = [&](const TopoDS_Edge& e, const TopoDS_Face& f) {
+    double                          c0, c1;
+    const occ::handle<Geom2d_Curve> c = BRep_Tool::CurveOnSurface(e, Rf, c0, c1);
+    BRepClass_FaceClassifier        fc(f, c->Value(0.5 * (c0 + c1)), tol);
+    return fc.State() == TopAbs_IN;
+  };
+  // The face's side (as in R): its own loop outside the offset loop, the offset loop inside its own; the other side:
+  // the offset loop outside it, its own loop inside the offset loop. Each piece as it runs in R.
+  std::vector<TopoDS_Edge> side[2];
+  auto add = [&](const TopoDS_Edge& e, bool own) {
+    const TopoDS_Face& other = own ? in_i : in_o;
+    std::vector<TopoDS_Edge> ps = {e};
+    if (const std::vector<TopoDS_Edge>* pp = pieces.Seek(e.Oriented(TopAbs_FORWARD)))
+    {
+      ps.clear();
+      for (const TopoDS_Edge& q : *pp)
+        ps.push_back(TopoDS::Edge(q.Oriented(e.Orientation())));
+    }
+    for (const TopoDS_Edge& q : ps)
+      side[inside(q, other) == own ? 0 : 1].push_back(q);
+  };
+  for (const TopoDS_Edge& e : eo)
+    add(e, true);
+  for (const TopoDS_Edge& e : ei)
+    add(e, false);
+  // The loops of each side, chained end to start; their signed areas (in R's parameters) tell outer from hole: the
+  // face's side's outers turn as R's own loop, the other side's the other way.
+  TopoDS_Compound fc;
+  bld.MakeCompound(fc);
+  for (int sd = 0; sd < 2; ++sd)
+  {
+    std::vector<TopoDS_Edge>& es = side[sd];
+    std::vector<bool>         used(es.size(), false);
+    std::vector<std::pair<TopoDS_Wire, double>> loops;
+    for (size_t s0 = 0; s0 < es.size(); ++s0)
+    {
+      if (used[s0])
+        continue;
+      TopoDS_Wire w;
+      bld.MakeWire(w);
+      double  area = 0;
+      size_t  cur  = s0;
+      const TopoDS_Vertex start = TopExp::FirstVertex(es[s0], true);
+      for (size_t guard = 0; guard <= es.size(); ++guard)
+      {
+        used[cur] = true;
+        bld.Add(w, es[cur]);
+        double                          c0, c1;
+        const occ::handle<Geom2d_Curve> c = BRep_Tool::CurveOnSurface(es[cur], Rf, c0, c1);
+        for (int k = 0; k < 16; ++k)
+        {
+          const double   u0 = c0 + (c1 - c0) * k / 16, u1 = c0 + (c1 - c0) * (k + 1) / 16;
+          const gp_Pnt2d p0 = c->Value(u0), p1 = c->Value(u1);
+          area += (es[cur].Orientation() == TopAbs_REVERSED ? -1 : 1) * (p0.X() * p1.Y() - p1.X() * p0.Y()) / 2;
+        }
+        const TopoDS_Vertex last = TopExp::LastVertex(es[cur], true);
+        if (last.IsSame(start))
+          break;
+        size_t next = es.size();
+        for (size_t k = 0; k < es.size(); ++k)
+          if (!used[k] && TopExp::FirstVertex(es[k], true).IsSame(last))
+          {
+            next = k;
+            break;
+          }
+        if (next == es.size())
+          return fail("a loop not closing");
+        cur = next;
+      }
+      w.Closed(true);
+      loops.push_back({w, area});
+    }
+    // (sd 1, the face's side: outers turn positively; sd 0 negatively.)
+    const double             sign = sd == 1 ? 1.0 : -1.0;
+    std::vector<TopoDS_Face> outs;
+    for (const auto& [w, a] : loops)
+      if (a * sign > 0)
+      {
+        TopoDS_Face f;
+        bld.MakeFace(f, surf, loc, BRep_Tool::Tolerance(Rf));
+        bld.Add(f, w);
+        outs.push_back(f);
+      }
+    for (const auto& [w, a] : loops)
+      if (a * sign <= 0)
+      {
+        // A hole: in the outer holding a point of it.
+        TopoDS_Iterator x(w);
+        double          c0, c1;
+        const occ::handle<Geom2d_Curve> c = BRep_Tool::CurveOnSurface(TopoDS::Edge(x.Value()), Rf, c0, c1);
+        bool placed = false;
+        for (TopoDS_Face& f : outs)
+          if (!placed && BRepClass_FaceClassifier(f, c->Value(0.5 * (c0 + c1)), tol).State() == TopAbs_IN)
+          {
+            bld.Add(f, w);
+            placed = true;
+          }
+        if (!placed)
+          return fail("a hole in no outer loop");
+      }
+    for (TopoDS_Face& f : outs)
+    {
+      // The other side: its loops reversed, the face too (each edge running as in R, the face facing the other way).
+      if (sd == 0)
+      {
+        TopoDS_Face g;
+        bld.MakeFace(g, surf, loc, BRep_Tool::Tolerance(Rf));
+        for (TopoDS_Iterator x(f); x.More(); x.Next())
+          bld.Add(g, x.Value().Reversed());
+        f = g;
+      }
+      bld.Add(fc, f.Oriented(sd == 1 ? R.Orientation() : TopAbs::Reverse(R.Orientation())));
+    }
+  }
+  const occ::handle<BRepTools_ReShape> rs = new BRepTools_ReShape();
+  for (NCollection_DataMap<TopoDS_Shape, std::vector<TopoDS_Edge>, TopTools_ShapeMapHasher>::Iterator it(pieces); it.More(); it.Next())
+  {
+    TopoDS_Compound c;
+    bld.MakeCompound(c);
+    for (const TopoDS_Edge& q : it.Value())
+      bld.Add(c, q);
+    rs->Replace(it.Key(), c);
+  }
+  rs->Replace(R, fc);
+  const TopoDS_Shape ns = rs->Apply(shell);
+  if (ns.IsNull() || ns.ShapeType() != TopAbs_SHELL)
+    return fail("the rim's shell not a shell");
+  shell = TopoDS::Shell(ns);
+  h->Merge(rs->History());
+  return true;
+}
+
 // `c3` from `a` to `b` on the elementary surface `s`: the curve through its points' parameters at its own (64 spans), u
 // and v kept within half a period of the last point's. Null on another surface.
 occ::handle<Geom2d_Curve> interpolated_pcurve(const occ::handle<Geom_Curve>& c3, double a, double b, const occ::handle<Geom_Surface>& s)
@@ -7739,6 +7995,7 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
   };
   SourceMap    sources;
   HHist        h = new BRepTools_History();
+  std::vector<TopoDS_Face> plane_rims; // removed planes' rims, inward: their loops may cross (split_crossed_rim)
   for (const auto& [line, pe] : h_rim_edges)
     h->AddModified(line, pe);
   // A piece's curve on face `face` (built on `ff`'s surface): the line's on `ff`.
@@ -8288,6 +8545,8 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         const TopoDS_Face r = TopoDS::Face(rim.Oriented(f.Orientation()));
         bld.Add(shell, r);
         h->AddModified(f, r);
+        if (!outward && sf[(size_t)i].kind == GeomAbs_Plane)
+          plane_rims.push_back(r);
       }
     }
   }
@@ -10205,6 +10464,11 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     fixed.Closed(true);
     return true;
   };
+  // A removed plane's rim whose offset loop crosses its own: a kept face meets it concavely, its offset landing past the
+  // removed face's end (1b21da33's strip, a step's lower top). Split where the loops cross: the rim is the face less the
+  // offset loop; the offset loop less the face a face of its own, facing the cavity (the kept face's wall's end).
+  for (const TopoDS_Face& R : plane_rims)
+    quad::split_crossed_rim(shell, R, edges, h, 10 * tol);
   shell.Closed(true);
   TopoDS_Solid outer_wall;
   bld.MakeSolid(outer_wall);

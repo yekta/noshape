@@ -629,7 +629,10 @@ fn planes_and_slabs_agree() {
     // Both tops of the step removed: the step's riser hangs over the cavity, its foot past the removed step face.
     let rm = faces_where(&stepped, |c| ((c.z - 10.0).abs() < 1e-9 && c.x > 30.0) || (c.z - 20.0).abs() < 1e-9);
     assert!(shell_solid(&stepped, &rm, 1.5, ShellSide::Inside, ShellMethod::Planes).is_err(), "a rim past its removed face");
-    assert!(shell_solid(&stepped, &rm, 1.5, ShellSide::Inside, ShellMethod::Quadrics).is_err(), "a rim past its removed face (quadrics)");
+    // (Quadrics: the riser's wall's foot a face of its own, facing the cavity, as OCCT's offset.)
+    let q = shell_solid(&stepped, &rm, 1.5, ShellSide::Inside, ShellMethod::Quadrics).expect("a rim past its removed face (quadrics)").shape;
+    let o = shell_solid(&stepped, &rm, 1.5, ShellSide::Inside, ShellMethod::Offset).unwrap().shape;
+    assert!(q.is_valid() && close(vol(&q), vol(&o)) && q.count(ShapeType::Face) == o.count(ShapeType::Face), "{} vs {} mm³", vol(&q), vol(&o));
     let rm = top(&pockets, 20.0);
     assert!(shell_solid(&pockets, &rm, 2.0, ShellSide::Inside, ShellMethod::Quadrics).is_err(), "offsets meeting across the 3 mm wall (quadrics)");
 }
@@ -2150,5 +2153,20 @@ fn a_tilted_counterbore_step_shells_directly() {
         let other = if tube { ShellMethod::Slabs } else { ShellMethod::Offset };
         let (_, w) = shelled(&s, &rm, 0.0004, ShellSide::Inside, other).unwrap();
         assert!((v - w).abs() < 1e-6 * w, "tube {tube}: {} mm³, {other:?} {} mm³", v * 1e9, w * 1e9);
+    }
+}
+
+/// A step's lower top removed, its riser kept: the edge between them concave, the riser's offset lands past the removed
+/// face's end and its rim's loops crossed (the wall invalid; 1b21da33's strip). Built directly: the rim less the offset
+/// loop, and the riser's wall's end facing the cavity, as OCCT's offset.
+#[test]
+fn a_removed_face_meeting_a_kept_one_concavely_shells_directly() {
+    let s = unify_same_domain(&fuse(&bx([0.0; 3], [0.04, 0.02, 0.01]), &bx([0.0; 3], [0.02, 0.02, 0.02])).unwrap().shape).unwrap().shape;
+    let rm = faces_where(&s, |c| (c.z - 0.01).abs() < 1e-9);
+    for t in [0.0004, 0.001] {
+        let (q, v) = shelled(&s, &rm, t, ShellSide::Inside, ShellMethod::Quadrics).expect("built directly");
+        let (o, w) = shelled(&s, &rm, t, ShellSide::Inside, ShellMethod::Offset).unwrap();
+        assert!((v - w).abs() < 1e-6 * w, "t {t}: {} mm³, OCCT's offset {} mm³", v * 1e9, w * 1e9);
+        assert_eq!(q.count(ShapeType::Face), o.count(ShapeType::Face));
     }
 }
