@@ -4,7 +4,7 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
-## qa 12-17 15:1x: `n` (Normal to) doesn't re-centre the view on the sketch's geometry (lead 12-17: camera after `n`, file for psui); owner psui
+## qa 12-17 14:34: `n` (Normal to) doesn't re-centre the view on the sketch's geometry (lead 12-17: camera after `n`, file for psui); owner psui
 - [ ] P2 **NORMAL-TO-RECENTRE (psui)** Camera right after `n`, live vs ours, over emptyq2's recordings (green 296ec557, 980 `n`
   presses): the scale (mmPerPixel) is identical in every case. In empty-start takes with no geometry yet, the camera is the same
   (569/569). When geometry exists, live pans its target to the centre of the geometry's bounding box (129 cases: e.g. pi176-int-*
@@ -14,7 +14,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   lead's note; it's a visible pan, so the lead may raise it. Script: qa-scratch/bin/clickoff.py + the camera pass in scores-1212.txt.
 
 ## qa 12-17 14:30: free sketch clicks land one pixel apart in a few empty-start takes (lead 12-17: scattered -> widen run.py's tolerance by one pixel); owner psui
-- [ ] P1 **UIP-CLICK-PIXEL-TOL (psui)** (psui 12-17 15:0x: run.py's click_placed_points already allows 2 px and the step-78 differences are within it; psui finds what still fails from the rr10 replay of hm1217-flow; the cause of the one-pixel flips is NORMAL-TO-RECENTRE below) tools/ui-parity/run.py compares sketch geometry at GEOMETRY_TOL_MM 0.01, but a free click
+- [ ] P1 **UIP-CLICK-PIXEL-TOL (psui)** (psui 12-17 14:3x: run.py's click_placed_points already allows 2 px and the step-78 differences are within it; psui finds what still fails from the rr10 replay of hm1217-flow; the cause of the one-pixel flips is NORMAL-TO-RECENTRE below) tools/ui-parity/run.py compares sketch geometry at GEOMETRY_TOL_MM 0.01, but a free click
   (sketch_point, no inference) can round to the neighbouring pixel in ours vs live. Measured over emptyq2's recordings (green 296ec557,
   1111 takes, 3076 free clicks): ours == live to 0.0001 mm on 3003+ clicks, no bias (mean ours-live x +0.0003, y -0.0001 mm); ~20 clicks
   in 17 takes differ by 0.005-0.19 mm, both signs, all "empty" starts, 16 of 17 after `n` (view normal to). hm1217-flow (live2's
