@@ -4,7 +4,7 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (00:1x UTC 12-17) lists/gens in /root/live2-scratch/l24; check agent_status: >200k -> notes via the lead; queue empty
+## NOW (00:4x UTC 12-17) lists/gens in /root/live2-scratch/l24; check agent_status: >200k -> notes via the lead
 - (aaa) HOVER MATRIX (user P0) DONE, 16 hm1215 seeds landed (kit tools/ui-parity/hover_matrix = c242; tab.sh, cmp.py).
 - sel.js ARTEFACT fixed (only h$/mt; behaviours 12-15 17:15 + re-take notes). Re-takes 2/2 SENT: spline: Construction lit
   while the end handle KFkC is the whole selection (2nd click toggles it off); (jj) handle + hexagon line stays lit, Offset
@@ -31,6 +31,13 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   JFB only) vs mid-iv (JFB,IB = line + Origin -> VERTICAL to Origin); ea167-trim: Show constraints on, live MAKES the line (12-04 take stale).
   DONE 21:5x hm1216-vtx4 real Isometric queued c657a923 (c264/gen4.py): (40,30,0) JHZ as Trimetric (Dimetric JHJ outlier); mids: JHt top-left
   edge, JHZ bottom-right edge. psui + lead told.
+  NOW (lead 00:3x 12-17), in this order: (1) s36 PROBE: hms1215 c/jump/woken s36 (a circle on the block top: live TANGENT + r 9.854, ours 9.913;
+  the tangent partner is not in the recorded geometry). Find the seed (grep tests/ui-parity for hms1215*woken*), retake 2x logging every constraint's
+  partner (id + kind: c267/js/selraw.js style read of the constraint entities, or state.sketch + a click on the glyph), what lights during the drag
+  (hlog per drag step), the final radius; tell skasm (>200k: via lead) + lead. (2) GLYPH SELECTION hm1216-gsel--t1/t2 (c268/gen3.py, running from
+  00:2x on L2/L4, units l24-gs-l2/l4): ON + OFF: selected glyph next to a hovered one, shift two, Delete (+undo), right-click (menuread.js). Read with
+  c268/an.py comps diffs (glyph px: ON Concentric (1076,409), Equal (1098,409); OFF float (1103,370)/(1125,370)); state.sketch.constraints after Delete;
+  menu rows in the rclick js. Then texts, put.py, land, tell skasm (via lead) + lead. Escape does not clear a glyph selection; CLEAR = click empty.
   DONE 00:1x 12-17 USER GLYPH BUG capture queued 8ea52df016 (hm1216-gconc + -gconc-glyph, c268 gen/gen2/an/tab.py; lead relays to skasm): ON glyphs
   fixed left of the circle (outer Concentric, inner Equal), never move with the pointer; OFF hover shows the glyph ~39 px above the pointer. Seed
   lessons: block-boss boss top needs shift+5 first (Front plane covers it) and NO n (n looks from below); draw the Equal partner AFTER the dimension, smaller.
@@ -170,12 +177,6 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
    After each run: an.py, px.py done vs *-redone1, notes, put, land LAND_BIG_DELETE=1, report lead.
 000000. QUEUE (lead 03:5x), state 04:42:
    (0) BK471-DIM-PLACE WITHDRAWN by skasm (fixed on main); units stopped; partial table live/skasm/dim-place-region-1211 + REQUESTS Done.
-   (1) psui answers DONE + reported (live/psui/psui-q-1211). Seeds DONE: 41 fields-* remembered seeds committed 08a8bb6d7b, queued.
-       Not seedable (told lead): analysis-curve-surface checkboxes, import24 Allow faulty parts.
-   (2) modes DONE + reported 05:05: live/psui/field-labels-1211 (section "Every mode", modes-1211.txt). modes.js fixed: raw CDP
-       clicks, options from .cdk-overlay-container [role=option], close by clicking the current option.
-   (3) GLYPH-ISO (lead for skasm) DONE + reported 05:05: live/skasm/glyph-iso-1211 (3/3 reruns take the tile; the 12-10 take drew
-       no tiles by the lines). Scenarios rt/sc/gi1211-cons-s27-r1..3, analysis l24/gi1211/an.py. Queue EMPTY (told lead).
    (4) lead 05:1x: badge DONE + reported (psui-q-1211 (2b), REQUESTS Done, feel row 95592dfc65 queued on live2-cov stack).
    (5) DONE 05:33 + reported: sketch hover x selection rows queued 0ca0a15813 (live/psui/sketch-feel-1211; take
        sf1211-sketch-feel needs `n` + sketch_point clicks; a dimension placed on a tile picks the tile). Space clears a selection.
