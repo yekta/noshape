@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-17 07:54 UTC; NOW trunk-hanger "1.5" stage 2 (stage 1 queued d9c17446); rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
+RESUME HERE (12-17 09:31 UTC; NOW trunk-hanger "1.5" stage 2 (stage 1 queued d9c17446; smooth picks queued 838904e1); rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
 ymini2, or ymini when ymini2 is busy; timeout >= 5000 s) or vibex9 (default); land queue vibe2. ymini and ymini2 are
 different Macs: compare times only within one host.
 Kernel/brep/C++: bool's gate + g++-13 vibex9. RULING f1bedcbd58: model-core-only changes need NO bool gate: full Mac
@@ -76,19 +76,26 @@ NEXT (lead 12-17 04:4x, in order):
     the section is past the other edge's square end plane (`done`); (c) after the station loop: drop interior stations
     whose centre/contact is past a junction section's plane (fixed the inside-out loft of edges 12/114; first version
     testing all wire corners dropped 6 stations on some edges and broke R3.5 edges 4/67: narrowed, result pending th16).
-    REMAINING: (1) lofts from a fade APEX vertex fail (edges 89, 7/9-like at (-7.5,-17.25)/(-11,15.25), (-17.77,2.725)):
-    retries show dropping the vertex works, drop sec 1..3 doesn't (near-apex sections are slivers, legs sum = chord);
-    idea: loft from sec 1 + separate ruled [vertex, sec1] piece, or kernel-side fix. (2) edge 23 (-20.54,-14.61,28.70)
-    ->(-20.22,-12.30,29.58): fails only with its LAST (junction) section + intermediates ("no last"/"ends only" OK);
-    th16: wires all oriented alike (normals turn smoothly to (0,-1,0)), not crossing: check the last section's curve
-    type/degree (junction via tangency_ball + ball_section_as) against the stations'. th16 filter (centres/contacts)
-    no longer breaks R3.5 edges 4/67 but still drops 6 stations on edges 20/121/133/176: check those lofts' shape.
-    Then parity (R3.5 fillet is a risk), remove TMPT probes.
+    PROBE NOW ON VIBE2: core-th2 .th1v.sh (doc from /home/ngyekta/parity/models, dir vibe2 ~/tmp/core/th2v, dbg.log
+    there), logs /root/tmp/core/th17-th20.out; WIP patch /root/tmp/core/th-wip-1000.patch (supersedes 0820).
+    FIXED 12-17 09:2x: (1) fade-apex lofts: new `loft_to_points` (loft without the end vertex + [vertex, next] piece,
+    fused) as the fallback when the loft fails (also the run-on `all` loft); the apex pieces build (valid, ~0 mm3).
+    (2) edge 23 + twin: the junction section's side on an Extruded support was a Line (straight-shortcut) among the
+    stations' cubic splines -> ThruSections failed; ball_section_deep's `side` now builds Extruded sides as the
+    interpolated spline even when straight (check parity: changes every swept-support side that was a line).
+    REMAINING (th20): (a) "a rolling balls' tool inside out": 3-section loft from (-21.612,17.573,25.761) to
+    (-21.750,17.914,25.381); its first (junction) section's plane-side is 4.465 mm (others 0.86): p ends far from t0,
+    NOT in Newton (no "section far edge point" log) -> must be the plane-support projection after Newton
+    (`p -= m*(p-o).m`) or the shared ball's contacts not on this edge's supports (ball_section_as with own sup);
+    mirror section on -y is fine (edge 23's sec 0, same normal mirrored, lens .84/.86/1.48). (b) after it a final
+    "boolean failed: BOPAlgo_AlertBuilderFailed" in the rolling-balls Boolean. (c) station drops 6 on edges 20/176
+    still unchecked. Then parity (R3.5 fillet: edges 3/22/4/67 fail to build, it falls back as on main), remove all
+    TMPT probes (incl. "section far edge point", sec-n curve dump, apex retries).
  2. BSURF 233 -> ~400 ms step (P1, ours 398 vs live 1370): bisect first-parent main between ce0b3a6871 [245] 237 ms and
     924a5fa1d5 [368] 408 ms (qa's /root/qa-scratch/bin/bsbis2.sh LO HI THR; its bsbis2-245-368 run stopped at start).
- 3. Fillet smooth picks (live/core/fillet-smooth-mix-1217 answered 12-17): a smooth edge among other picks is DROPPED
-    silently (OK, no warning, same result as the others alone); only smooth edges alone fail "Could not fillet smooth
-    edges." (dialog title red, no pick red). Fix = drop smooth picks, not the message.
+ 3. DONE: Fillet smooth picks QUEUED 838904e1 (core-smooth; drop smooth picks among others, only all-smooth fails;
+    test a_smooth_edge_among_fillet_picks_is_dropped; parity 0 diffs; compat: gpf-5267 F4 Ok, segv-152 F2/F3 their
+    other picks' messages). If it fails in the queue: fix forward in core-smooth. Cleanup after: core-smooth.
  Settled 12-17: pipe Boundary Top/Bottom INFO = live (no fix); singularities Boundary 398 ms < live 1370 (P1, item 2).
 Cleanup when F29 work ends: core-hd2 (lead: remove after this handoff lands), core-f15 (uncommitted CORNER3 debug, never land) (untracked .pb.sh .pbp.sh .dmp.sh), ymini ~/noshape-host/tmp/core-cf,
  ymini2 ~/noshape-host/{tmp,agents}/core-{cf,pbase}, vibex9 ~/agents/core-cf; core-cf untracked .*.sh.
