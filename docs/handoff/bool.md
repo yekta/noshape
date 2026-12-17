@@ -4,7 +4,7 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-17 17:18 UTC.
 
-## RESUME HERE (12-17 21:13 UTC): stack 158529542e + 1b9b82705f GATING (gate-v4 "fam", vibe2, since 18:44)
+## RESUME HERE (12-17 22:10 UTC): stack 158529542e + 1b9b82705f + 524432cb4c (SHELLS_KNOWN 1b21/e114, lead (a)) QUEUED (unit bool-land-fam, /root/bool-scratch/land-fam.out); gate fam FAIL only on those 2 shells
 - bool-batch HEAD 1b9b82705f on 158529542e (origin/main f1970b6a93). 158529542e: plane_normal, thin ring as a disc,
   slab fuse >= 64 slabs ours else fuse_tree, by_slabs_retried plain first + overshoot retry only when the plain fuse was
   done, a free-form face had a simple slab and a later step failed; work bound SLAB_WORK 4.5 M steps (WorkBudget
@@ -49,6 +49,24 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-17 17:18 UT
   +-11.5 mm (8 corners), edges InvalidCurveOnSurface/SameParameter (8/11); "repair: no crossing found". At 1 mm face
   12 alone it refuses "an offset edge vanishes" (edge 15, planes 5/13). So (1) becomes: by_quadrics with removed
   faces meeting + those corners, not a new free-form builder.
+  STATE 12-17 22:10 UTC (lead: removed-faces first, then the corners; each through the bool gate):
+  - X_RR (bool-mt: skip the "two removed faces meet" refusal; the edge between two removed faces = the original
+    edge, both at offset 0): 1b21 picks 0.1 mm then reach the same invalid wall as face 12 alone. 0.5/1 mm stop
+    earlier, "an offset edge vanishes or turns round" (edge 52 faces 13/28; at 1 mm face 12 alone edge 15 faces
+    5/13): a short opening edge whose offset shrinks to a point. Not testable alone till the corners build.
+  - The corners: body = 4 counterbored holes along z at (20, +-20) mm, top and bottom: r=6 and r=7 cylinders joined
+    by a plane tilted 30 deg (normal (0,+-0.5,+-0.866)); at hole (20,-20,top) the step is a tiny plane (face 3,
+    2.85 mm2) + a degree 1x8 B-spline (face 1). Wall (NOSHAPE_SHELL_DUMP quadrics-invalid.brep, probe
+    shell::body_faces_probe in bool-mt, X_NEAR=1): invalid faces = the r=6.1 offset cylinders (all 4 holes), the r=6.9
+    ones (3 holes), and face 7 (tilted plane's offset at the B-spline hole, NEGATIVE area). Bad edges = ellipses
+    (GeomAbs 2) tilted plane x offset cylinder, curve-on-surface 3-8 um off (tol 0.11 um). Invalid at 0.1-0.4 mm
+    alike (general, not thin). ShapeFix FixSameParameter (X_FIX_SP) and refit_loose_pcurves (X_REFIT) on the wall
+    don't make it valid: the wires there are wrong, not only tolerances. Next: read how by_quadrics builds the
+    ellipse edges / their pcurves on the offset cylinders and face 7's wire (GeomAPI_IntSS at shell.cpp ~6841/7067).
+  - Mac scripts .vs19-27 (bool-mt), outputs /root/bool-scratch/vs19-27.out. bool-mt experiments (env-gated): X_RR,
+    X_FIX_SP, X_REFIT, X_EDGE_DEV, X_NO_SPLIT_FREE, X_TREE_DUMP, offset error print.
+  - Slab route at 0.15/0.4 mm returns a too-small plain result (60.8 / 2527 mm3) but by_slabs' check catches it
+    (the overshoot retry runs, then fails): no wrong result reaches the user.
   Not chosen: our brep Boolean for the thin pairs (both failing pairs hold a B-spline slab; brep is planes/cylinders/
   cones only, free-form Booleans are a far bigger build); per-neighbourhood fuse (still OCCT on the same tangent pairs).
 - LIVE numbers (shell-fuzz-1217): 1b21 1 mm 49 f 18598.695; its picks 0.5 mm 73 f 15544.014, 0.1 mm 84 f 3170.947
