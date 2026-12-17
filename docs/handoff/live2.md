@@ -4,7 +4,7 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (22:12 UTC 12-17) lists/gens in /root/live2-scratch/l24 (c286-c305); agent_status first: >200k -> notes via the lead
+## NOW (22:16 UTC 12-17) lists/gens in /root/live2-scratch/l24 (c286-c305); agent_status first: >200k -> notes via the lead
 - QUEUED today (lead reports lands): dimreach 2fc55a14 (main), tcnt 5ecc6541, nout 9cf5f38617, dimreach-old ca4117e8ce, recttile
   c9869624a0, walkmidsq 09854cb20a, dragst ec87788f + escsel a30dc2ef (one stack). dragst = 10 cells x 2 takes in SIX files (not 20):
   ps t1 (cells a-f, d invalid) + ps t2 (a-f) + psd t1 (d retake); sk t1 (g-j, j invalid) + sk t2 (g-j) + skj t1 (j retake). qa saw
