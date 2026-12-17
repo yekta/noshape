@@ -2107,6 +2107,10 @@ impl SketchEditor {
         if self.tool.draws() || matches!(self.tool, Tool::Dimension | Tool::Trim) {
             self.model_selection.clear();
         }
+        // Trim drops a selected region (live2 hm1217-flow: m with a region selected, nothing left).
+        if self.tool == Tool::Trim {
+            self.selected_regions.clear();
+        }
         if self.tool != Tool::InsertImage {
             self.editing_image = None;
         }
@@ -22894,15 +22898,18 @@ mod tests {
     }
 
     /// Live2 hms1215-dim-c, -trim-a/b/c: Dimension and Trim drop a selected model edge when they start; Trim drops a
-    /// selected line's end or a circle's centre, and keeps the line, the circle or a lone point.
+    /// selected line's end or a circle's centre, and keeps the line, the circle or a lone point. Trim drops a selected
+    /// region too (live2 hm1217-flow).
     #[test]
     fn dimension_and_trim_drop_model_picks_and_trim_drops_curve_owned_points() {
         let edge = || vec![noshape_model::reference::Reference::Origin];
         for tool in [Tool::Dimension, Tool::Trim] {
             let (mut ed, _) = editor(Tool::Select);
             ed.model_selection = edge();
+            ed.selected_regions = vec![vec![1, 2]];
             ed.set_tool(tool);
             assert!(ed.model_selection.is_empty(), "{tool:?}");
+            assert!(tool != Tool::Trim || ed.selected_regions.is_empty());
         }
         let (mut ed, mut d) = editor(Tool::Select);
         let l = d.sketch.add_line(v(0.0, 0.01), v(0.02, 0.01));
