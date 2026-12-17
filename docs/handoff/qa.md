@@ -18,6 +18,8 @@ uipdepq, NETSTORE count, GREEN. Notes: /root/qa-scratch/scores-1212.txt (tail = 
   ymini2 with both released macOS CLIs, flags A/B'd by abmac.sh: no timing on vibex9), vfui102.sh (app variable follow: vf102 takes in
   suites/vf102/takes; Show dimensions has no recorded state, so a frame compare; + glyph baselines on the last release and green).
   For the next release copy these four with V/P bumped; rel0102 deletes its local download, so later steps re-download.
+- Waiter task bpza0mzcl armed ~11:0x (re-arm on any session restart). Lead put dim-reshape-1217 FIRST in live2's queue (also: does Onshape
+  scale an undimensioned sketch on its first dimension).
 - NEXT (lead 10:5x): SKETCH-DIM-RESHAPE (TICKETS, skasm, P? until live): live request "qa 2026-12-17 10:43" -> live/qa/dim-reshape-1217
   (typed vs variable reshape of the vars rectangle). When it lands: set the priority from live's corners and tell skasm (before/after
   sizes in the row). Then emptyq2 (qa-uip-emptyq2, on "EMPTYQ-DONE ... m of 4449": report to the lead) and the 17:00 pre-cut checks.
