@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-17 18:09 UTC; NOW P0 cut-holders, lead order: (a) land the Halka Split fix (core-smooth branch core-split-names) once its T1 is right, (b) cli-draft-hang Fillet 4 slowdown, (c) USB Pencere R; trunk-hanger "1.5" stage 2 PARKED (/root/tmp/core/th-wip-1640.patch); rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOS
+RESUME HERE (12-17 18:39 UTC; NOW P0 for the 05:00 cut, see "P0 12-17 18:39": (a) keep smooth picks in mixed Fillets + all-along smoothness test (ruling 4d76a295e1), (b) cli-draft-hang Fillet 4 = 218a79814b; trunk-hanger "1.5" stage 2 PARKED (/root/tmp/core/th-wip-1640.patch); rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOS
 ymini2, or ymini when ymini2 is busy; timeout >= 5000 s) or vibex9 (default); land queue vibe2. ymini and ymini2 are
 different Macs: compare times only within one host.
 Kernel/brep/C++: bool's gate + g++-13 vibex9. RULING f1bedcbd58: model-core-only changes need NO bool gate: full Mac
@@ -83,61 +83,46 @@ NEXT (lead 12-17 04:4x, in order):
     (2) edge 23 + twin: the junction section's side on an Extruded support was a Line (straight-shortcut) among the
     stations' cubic splines -> ThruSections failed; ball_section_deep's `side` now builds Extruded sides as the
     interpolated spline even when straight (check parity: changes every swept-support side that was a line).
-P0 12-17 18:09 (lead; holds the cut; qa OKERR vs v0.4.102 on 800b8f77). ORDER: (a) Split fix land, (b) draft-hang, (c) USB.
- (a) DOCK Halka Round: CAUSE = naming, not the smooth test (its 4 smooth picks really are 0 deg all along). Its 6 picks =
-  4 tangent edges of Halka Dip R's round + 2 sharp ring-cap x wall edges named Split{wall Side, by Rib Halka, ord 0/1};
-  ours names that wall Split{Split{wall, by Rib Dip R Dizi, 2}, by Rib Halka, k}, so the 2 sharp picks were lost (v0.4.102
-  filleted the 4 smooth ones instead). FIX (uncommitted, core-smooth branch core-split-names off 2bf39c97ea):
-  model-core regen/context.rs split_again(): last fallback in find_faces/find_edges, refd's splits an ordered subset of
-  cand's on the same root. Verified: dock copy Halka Round Ok, only status change in any tab (fix1.out); full Mac
-  parity base(ymini, core-cf) vs branch(ymini2): 0 differences (pf-base.out/pf-fix.out, 191 lines); model-core --lib ok;
-  model --test all ok but the new T1. T1 split_names::a_pick_on_a_wall_split_by_a_rib_finds_it_after_an_earlier_cut_split
-  _the_wall (block, slot REMOVE through front wall, rib ADD z8-10 along front, fillet rib-bottom x wall pieces by their
-  pre-slot names): finds 2 edges but the fillet adds HALF the expected (1-pi/4)r^2*56mm (one 28 mm edge?). Instrumented
-  run (edges + status in the message): core-smooth/.t1.sh, output /root/tmp/core/t2.out. Fix the test or the cause,
-  remove the debug strings, then land (ruling f1bedcbd58: done parity + tests), tell lead + qa (OKERR dock).
- (b) cli-draft-hang Fillet 4: 1.14 s (v0.4.102) -> 3.1 s (800b8f77), both Macs; qa bisecting on ymini (qa-bisdh).
-  Mine in range: 218a79814b, 5f6ad0e52e, 6cf9876cf3. Lead's guess: 6cf9876cf3's smooth test (edge_normals per picked
-  edge / sharp_of_picked_faces is_smooth per face); cache it or test once per edge pair.
- (c) USB Pencere R (tab B) Error "Select edges or faces": picks Edge(USB-C Yatagi side 4/6/CapEnd, Split{wall, by Rib
-  Halka, 0}); ours splits the wall below the ring into bands at Rib Dip R Dizi (F..3835) that carry no Rib Halka layer.
-  NOT 218a79814b/5f6ad0e52e (reverting both: no change, rv1.out). v0.4.102 dump running in core-cf (detached v0.4.102;
-  .rv.sh: dump with AFTER Halka Dip R, Halka Round, Puck Agiz R -> vibe2 ~/tmp/core/dock/dump-102.log; diff in
-  /root/tmp/core/rv2.out). Compare its wall face names to main's (dump4.log / tabB.log on vibe2).
- cli-delete-gpf: DONE, lead accepted (Chamfer 4 picks resolve, fails beside Fillet 3's new rounds; Shell 5 picks
-  Chamfer 4's face). Probe TMPT patches removed from core-cf/core-smooth.
+P0 12-17 18:39 (lead; holds the 05:00 cut; tell the lead by ~03:00 if not ready: he cuts with the commit reverted).
+ DONE: Split fix QUEUED c4c1b302 (c6692a5d01, core-smooth branch core-split-names): context.rs split_again + T1
+  split_names::a_pick_on_a_wall_split_by_a_rib... (green; 0/2 edges without the fix). Lead + qa told; qa unit qa-landdock
+  runs OKERR dock + AppleWatchDock once it lands. (The T1's half volume was my rib bridging the slot.)
+ (a) NOW, RULING DECISIONS 4d76a295e1 (dock outranks live fillet-smooth-mix-1217): ROOT CAUSE of the dock P0 is 6cf9876cf3:
+  tab B Rib Round Dizi's 12 picks resolve to 8 sharp + 8 smooth edges (smooth = tangent all along, torus x plane/cylinder,
+  not in the sharp chain, no shared vertex); dropping them reshapes the round (Generated end faces, wall split at x 38.76;
+  79637.68 mm3/46 faces vs v0.4.102 79639.55/38), so Halka Round + USB Pencere R lose their picks. With 6cf9876cf3's
+  detail.rs reverted tab B = v0.4.102 at every feature and both Ok (vibe2 ~/tmp/core/dock/dumpB-rev.log). DO (detail.rs):
+  - mixed picks KEEP their smooth edges in the operation (sharp_of_picked_faces: picked edges kept as before 6cf9876cf3;
+    picked faces' smooth edges still dropped); only smooth edges alone fail "Could not fillet smooth edges.";
+  - smoothness = tangent ALL ALONG the edge (sample ~9 points, not edge_normals' midpoint), T1 with an edge tangent only
+    at its middle; update test a_smooth_edge_among_fillet_picks_is_dropped (features_c.rs) to the ruling.
+  - then confirm dock (all tabs) and cli-delete-gpf statuses = v0.4.102 (dump: core-smooth/.db.sh pattern; v0.4.102
+    dumps vibe2 ~/tmp/core/dock/dump-102.log, dumpB-core-cf.log), parity, land; tell lead + qa.
+  - ask live2 (roster) for the synthetic analogue: a groove's round's tangent edges picked with the rim's sharp edges,
+    2 takes; compare GEOMETRY (volume, faces) with/without the smooth picks, not only status.
+  core-smooth now has TMPT/TMPR probes in detail.rs (sharp_of_picked_faces) + .db.sh writing dumpT.log: git checkout
+  detail.rs before the fix (the Split commit is already in its branch).
+ (b) cli-draft-hang Fillet 4 (1.14 -> 3.1 s, Error both): qa bisect = 218a79814b (parent 361e900ae6 1152 ms, 218a.. 3153).
+  NOT 6cf9876cf3: ymini2 A/B main 3163 vs only-picked-edges 3178 (commit 1a84c27b31 on core-cf branch core-fillet-speed,
+  HELD, harmless speedup). ball_tools itself is cheap (TMPB probe: all calls <= 12 ms, bridge search 0 ms), so the cost
+  is after it: likely the relaxed jump check (now needs step AND step/edge-step ratio > 4x median) lets balls through
+  that used to fail fast, and lofts/Booleans run then fail. Running: core-knf (detached origin/main 613bb09d6d) .smp.sh:
+  macOS `sample` of main vs main with 218a79814b reverted (git apply -R left in core-knf) on cli-draft-hang ->
+  ymini2 ~/noshape-host/core-keep/ab/sample-{main,rev}.txt (+ sample_incl.py there); out /root/tmp/core/smp-*.out.
+  Diff inclusive counts under the fillet to find the new work; fix (fail fast as before where knifehandle isn't hurt),
+  A/B with relwalk (ab/relwalk.py, dh.noshape = cli-draft-hang), knifehandle parity, land.
+ (c) USB Pencere R: fixed by (a) (v0.4.102 Ok, Part 1 19945.54 mm3 / 79 faces = the target).
+ cli-delete-gpf: lead accepted its errors; recheck = v0.4.102 after (a).
  (3) after: P1 ticket for c2-impeller-loft "Fillet Ansaugflansch zum Gehaeuse" (live OK, ours Error before/after;
   lead: file it with the edges involved, take it after trunk-hanger stage 2). Probe output /root/tmp/core/imp1.out
   (several fillets print; pick the one that errors). Not yet verified that a smooth edge is in its pick.
  trunk-hanger stage 2 PARKED 16:40: th-wip-1640.patch adds (on top of the 14:18 state) loft_to_points dropping balls
   bunched < 0.5x median gap (fixed all fade-to-point self-intersections), the same drop next to junction sections,
   deep 0.05r for any Extruded support. Offline per-tool probes: tf9.out; last run th34.out (not yet read).
-    STATE 12-17 14:18 (WIP patch /root/tmp/core/th-wip-1400.patch supersedes 1000; core-th2 uncommitted, base 93e76f8bfc,
-    stage 1 inside the diff: rebase onto main (has 5f6ad0e52e) before landing).
-    (a) FIXED: the inside-out tool's 4.47 mm side was an Extruded side whose 7 feet all piled at the face's end (edge point
-    past the swept face's profile at junction balls). `side` in ball_section_deep: Extruded OR deep>0 sides go through
-    their feet unless a foot strays from its chord point (|along-w|>0.25 or off > chord/2) -> straight spline through the
-    chord points (+ lift). No long sides / inside-out left.
-    (b) OPEN: final Cut of the body (69 faces) by 58 tools fails BOPAlgo_AlertBuilderFailed (fuzzy 1e-3r too). Offline
-    test `tmpt_final_cut` (TMP, in blend_section tests; .tf.sh on vibe2 reads ~/tmp/core/th2v/final_{body,tools}.brep,
-    dumped by the TMPT branch of the final Cut): 15-20 tools fail ALONE, always tool BSpline/Plane faces vs body
-    Extrusion faces (5, 59, 65, 57, 34, 50, 56...). Tried: deep 0.05r at junction/corner ends too (now in WIP:
-    `deep` if mitres OR ends; ball_section_as takes deep): 20 -> 15 failing. scaled:true (working scale 1000, regen sets
-    it): EVERY failing tool cuts alone (1 valid solid, except tool 28 invalid, 10/21 several solids); but the whole
-    scaled Cut fails, fuse_all(tools)+cut = 11 solids invalid 12410 mm3, sequential scaled cut removed only 0.32 mm3
-    (suspect; tf6 run traces plain-then-scaled per tool, removed vs tool volume: /root/tmp/core/tf6.out). Body 12571.42,
-    live 12530.93 / 126 faces. Next: read tf6; if sequential plain->scaled per tool works, consider a fallback (cut
-    whole; on failure per tool plain->scaled), else find why tools fail with Extrusion faces (NURBS-convert body faces?).
-    (c) edge 20 (1.27 mm, junctions both ends) drops 6 stations: plausible; confirm by final volume vs live.
-    Then full parity (always-spline Extruded sides + deep at junction ends change other rounds), remove ALL TMPT probes
-    (section far edge point, long side, sec-n dump, apex retries, final-cut dump, tmpt_final_cut test), .th1v.sh/.tf.sh/
-    .thtf.sh untracked. Probe: `NOSHAPE_RB_HOST=vibe2 tools/tiers/rb.sh bash .th1v.sh` (~80 s run + build; dbg.log vibe2
-    ~/tmp/core/th2v/dbg.log); logs /root/tmp/core/th22-th28.out, tf1-tf6.out.
+    STATE 12-17 14:18: details in git history of this file (4a8250f844) + patches th-wip-1400/1640.patch; open: final
+    Cut by 58 tools fails (BOPAlgo_AlertBuilderFailed), tf6.out per-tool plain->scaled trace unread; remove all TMPT after.
  2. BSURF 233 -> ~400 ms step (P1, ours 398 vs live 1370): bisect first-parent main between ce0b3a6871 [245] 237 ms and
     924a5fa1d5 [368] 408 ms (qa's /root/qa-scratch/bin/bsbis2.sh LO HI THR; its bsbis2-245-368 run stopped at start).
- 3. DONE: Fillet smooth picks LANDED 6cf9876cf3 (was 838904e1 (core-smooth; drop smooth picks among others, only all-smooth fails;
-    test a_smooth_edge_among_fillet_picks_is_dropped; parity 0 diffs; compat: gpf-5267 F4 Ok, segv-152 F2/F3 their
-    other picks' messages). If it fails in the queue: fix forward in core-smooth. Cleanup after: core-smooth.
  Settled 12-17: pipe Boundary Top/Bottom INFO = live (no fix); singularities Boundary 398 ms < live 1370 (P1, item 2).
 Cleanup when F29 work ends: core-hd2 (lead: remove after this handoff lands), core-f15 (uncommitted CORNER3 debug, never land) (untracked .pb.sh .pbp.sh .dmp.sh), ymini ~/noshape-host/tmp/core-cf,
  ymini2 ~/noshape-host/{tmp,agents}/core-{cf,pbase}, vibex9 ~/agents/core-cf; core-cf untracked .*.sh.
@@ -172,22 +157,6 @@ SCORE note: lofts-projected after Fill 5 differs at Loft 2/3 ("Surface 4/5" 1/4/
 1 (569.81 vs 590.55, edges 4 other vs 2 line 2 other): separate causes.
 TODO: TICKETS note WORKSHOP-PIPE-BSURF-RELAXED (lean landed; rest PARKED: shared edge 18 deg off, Bottom u1 29 deg).
 Cleanup later: vibex9 ~/tmp/core cli-*/pm-*, ~/agents/core-pipe/target; Mac ~/noshape-host/tmp/core-pm37{,m}, core-c3.
-DONE 12-13: (1) IMPELLER #31 CLOSED, v3 DROPPED (lead). The corpus doc was stale: its #31 names the pre-imprint own region
-and Move face 1 names the inner cylinder + a dead face. A fresh translation (core-imp31/.pm.sh <tag> <model>: parity_models
-NOSHAPE_PARITY_ONLY, doc kept in vibex9 ~/tmp/core/pm-<tag>, then rbprobe) gives base == v3 and Move face 1 11762.12 (live
-11762.30). core-keep's impeller re-translated (old .old1205); qa re-baselines its corpus copy. Note in MAC-IMPELLER-LOFT-
-TOPOLOGY (3200025064). v3 stays unlanded on branch core-imp31 e87330ac83 (worktree removable).
-(2) Remove-direction check: NO BUG. Live frontcut-1208 G: std flips every new Remove (canSetBooleanFlip), "do not intersect";
-CLI dialog_logic runs the same staged edit logic + fix_hint names oppositeDirection; e2e covers it. Lead noted.
-NOW: impeller's first difference is #29 = parked IMPELLER-HALTER-F29-MITRE (unchanged: 45 vs 39 faces; extras = V-corner
-cut planes 0.20 + 0.39 mm2 per side from blend_section.rs V wedge/LEAN cut, and Fillet 3's face sliver 0.02 mm2 per side at
-the free end; needs native blend faces). Asked lead: un-park F29 or next task. Probes vibex9 ~/tmp/core/g190bin
-{fdiff,edg,rb1,f29,mf1,mf2,mf3}.py (fdiff <cli> <doc> <i>: Part 1 faces gone/new across feature i; rb1 + NSCLI_ERR +
-NOSHAPE_BLEND_DEBUG=1 for blend logs).
-(3) bool P3 (lead routes): split 14-vs-15 edges for inputs 0.014 nm apart: dumps vibex9 ~/agents/core-keep/imp-bool/split-5{3,4}
-(Linux) + ~/agents/core-keep/macfil/split-5{3,4} (Mac); hook /root/core-scratch/boolean-dump-hook-v2.patch.
-(4) core-pat (vibex9) is scratch (now imp31-v2 + debug prints; old debug saved /root/core-scratch/core-pat-debug-1113.patch);
-probes ~/tmp/core/g190bin {gdbg,jdc,skr,f5probe,rbprobe,rbprobe1}.py.
 
 ## Waiting on others
 - c2-config-parts-standoffs Revolve 1 (13/32): Sketch 3 solved 4 x 22 mm, chamfers on the axis side; live 3 x 24 (Length),
