@@ -16,9 +16,19 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   sketch_glyph_feel_tests a_points_glyph_stays_put_while_the_pointer_moves (fails without: (437,251)->(478,286)); gl5 test now reselects per place.
   Lead 23:3x: live2 captures glyph rows at rest + 10 pointer moves (constraints on/off); if the row ignores the pointer entirely, place it from
   geometry instead (the gl5 angle rule's "pointer" may really be screen position).
-- In flight: glyph before/after shots on vibe2 (~/agents/skasm-keep/g2: own doc conc.noshape, scn-a/b.json, shot.sh BIN TAG SCN; shots2.sh =
-  before ticket via ~/bin/slot); b68 = glyph-fixed build (vibe2). After shots: same with ~/agents/skasm-mac/target/debug/noshape after-a/after-b.
-  Then DELETE vibe2 ~/agents/skasm-keep/ubug/noshape-before and the private copies when done.
+- LEAD 12-17 00:0x (live2 relay section "glyph placement for skasm's user glyph P0", 8ea52df016): Show constraints OFF = row ~39 px ABOVE the
+  pointer where hover starts, then put (c04a53e0 matches; CHECK the 39 px: ours point_glyph_spot = 38.5 px at right angles to the pointer line,
+  upper side -> live says straight above the pointer? read the section). Show constraints ON: glyphs fixed LEFT of the circle at its centre's
+  height (Concentric outer, Equal inner, 22 px apart, ~20 px outside the circle), none by the Equal partner, never move with the pointer ->
+  FOLLOW-UP commit (c04a53e0 already queued): ours draws point glyphs (on_point, show_all) as an up-left strip at the point (sketch.rs ~6590
+  "Show constraints on: one strip") - a circle centre's Concentric must go in the circle's left row instead; check glyph_entities/Concentric.
+- Glyph shots: own doc via a NON-page start (page starts can't "wheel"): ~/agents/skasm-keep/g2 starts.json "g3" (big circle r6 at (10,5)),
+  scn-a/b.json: zoom 40 notches (0.026 mm/px), Circle tool small circle at (11,5.5), FIX tool on its centre (Concentric centres coincide with
+  the big centre, whose hover wins -> no glyph shown), hover (11.12,5.5) [b: then (11,5.38)]. shot.sh BIN TAG SCN (outside slot, ~50 s each).
+  Last run (b29xplklm, 4 shots before-a/b after-a/b) was in flight at compaction: scp vibe2:agents/skasm-keep/g2/shot-*-[ab].png to
+  ~/tmp/skasm/g2/s, diff by PIL (before-a != before-b expected, after-a == after-b near the glyph), copy to /root/lead-scratch/ubug1217b/
+  skasm-glyph-*.png, send lead. Binary vibe2 ~/agents/skasm-mac/target/debug/noshape = b68 (both fixes, 23:34).
+  Then DELETE vibe2 ~/agents/skasm-keep/ubug/noshape-before and private copies (~/tmp/skasm/ubug, ymini2 ubug, vibe2 skasm-keep/ubug) when done.
 - Next: rp61 on vibe2 (sk1216-inf-* matrix replay, ~/agents/skasm-keep/rp61.sh) for the snapping glitch.
 - After the P0: live2's "sketch inference priority matrix for skasm" in the relay file (9d1e367bf1): nearest wins, a sketch Point beats a nearer model
   vertex, reach px-based - may explain the user's snapping glitch.
