@@ -779,7 +779,7 @@ fn shell_corpus_time() {
             let body = read_brep(&dir.join(format!("cases/{n}.brep"))).unwrap();
             let txt = std::fs::read_to_string(dir.join(format!("cases/{n}.txt"))).unwrap();
             let faces = body.faces();
-            let picked: Vec<Shape> = txt.lines().filter_map(|l| l.strip_prefix("face ")).filter_map(|i| faces.get(i.trim().parse::<usize>().ok()? - 1).cloned()).collect();
+            let picked: Vec<Shape> = txt.lines().filter_map(|l| l.strip_prefix("face ")).filter_map(|i| faces.get(i.trim().parse::<usize>().ok()?).cloned()).collect();
             let w: Vec<&str> = txt.lines().last().unwrap().split_whitespace().collect();
             let t: f64 = w[2].parse().unwrap();
             let side = if w[4] == "1" { ShellSide::Outside } else { ShellSide::Inside };
