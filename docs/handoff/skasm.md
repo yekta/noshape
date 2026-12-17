@@ -5,37 +5,23 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 
 ## NOW
 
-### STATE 12-17 06:56 UTC
-- LANDED: bd39f08b as eb77a15f (main-red fix + 013084a1). QUEUED 06:0x b1e232d0 (skdim18, sk38, cm1216-sk-point hold,
-  hm1217-dim-circ; psui told). Lead reports its land.
-- P0 dimension set (lead 06:0x; relay lead-scratch/relay/live2-c153-0750.md "hm1217-dim row 5" + rows 1-4 + look addendum).
-  UNCOMMITTED in skasm-mac on b1e232d0 (scene sketch_mode.rs, app-core overlay_labels.rs, psui sketch.rs):
-  - lead 1 (row 5, short dim): `around_text` + `DimLine` (dim_segments/linear_dim return it; DimGraphic.line): text not
-    fitting between the arrowheads keeps line + arrows under it, line run on to the text box side past q1 (live p6:
-    place-31 px to the far ext line). Test a_short_dimension_keeps_its_line_and_arrows_under_its_text: ok.
-  - lead 3 (angle, crossing lines): angle_sector(.., picked): a line the vertex is inside takes its picked side as body;
-    smart_dimension_picked; preview_angle_hints for the preview. Test
-    an_angle_between_crossing_lines_placed_behind_both_picked_sides_is_the_reflex: value part ok (preview value is radians);
-    its arc check was fixed to use the preview's pos: rerun b1b1rzkzn (Mac) was running at 06:56; also greps clippy for
-    warnings in crates/ (t149 tail showed only vendored gpui-pre-macos warnings).
-  - lead 5 (look): linear_dim ext gap 9 px, overshoot 3 px; arrow 15.25 x 5.5 geometry (1.5 px strokes ink 16 x 7; test
-    a_dimension_arrowhead_is_16_by_7_px updated); labels centred on laid-out text (RowBox offset from top centre; preview +
-    GPUI labels justify_center). Text size/colour unchanged: live is black too (darkest 7,7,7), its wider/taller digits are
-    the capture host's fallback font (serifed '1').
-  - Mac t149: app-core 129 ok, psui lib 1279 ok (with all edits but the angle-test fix); scene sketch_mode 467 + row-5 test ok.
-  - NEXT: if the rerun is green and clippy shows nothing in crates/: commit (subject "skasm: ..." rows 1/3/5 per above),
-    land.sh from skasm-mac (diff --stat first). Shots for the lead (before/after, items 1 + 5): before =
-    ~/tmp/live/ours/dim3/shots-hm1217-dim-flip--t1/29.png and ~/tmp/live/ours/look1/shots-hm1217-dim-look--t1/50.png;
-    after = vibex9 rp65 (~/tmp/skasm/rp65.sh, log ~/tmp/skasm/rp65.log, out vibex9:~/tmp/skasm/rp65/shots-<take>/<step>.png;
-    synced before the centring edit: rerun it for item 5; check the binary is the fresh build). Pixel-compare by script.
-  - lead 2 (point-line placed across): NOT done: dm455-pt-line-below (horizontal line on the x axis, both picked, placed
-    below: nothing) vs hm1217-dim-pl (sloped: made). Waits for live2 hm1217-plx (asked to run it first, 06:4x).
-- After the set: mid-origin-zout (live2 answer: relay "12-17 06:3x"); live2 ibjoin interim (walk onto a midpoint on the
-  Origin's vertical -> IB joins 60-83 ms later -> COINCIDENT+VERTICAL; jump -> MIDPOINT; ibjoin-3 pending); sk37 rectsel:
-  live never puts a selected edge's tile row inside a small rect (bottom clicked: no tile; right Shift+clicked: one tile
-  (+35,-23) px from its midpoint, outside; top midpoint hover: row ~40 px above the pointer, Shift+click adds: 3 selected).
-  sk36 s59 not started. New takes not checked: hm1217-dim-ppa/-ppb/-linea/-lineb. (Previous block was stamped 06:55 by
-  mistake: it was written 06:27.)
+### STATE 12-17 07:53 UTC
+- 12-17 07:53 STATE. LANDED: b1e232d0 as 2fe33bb5ef (skdim18, sk38, cm1216-sk-point, arc + own end refused with
+  live's message = lead item 4); 1fe3f2bd as 60f829a9c8 (dimension P0: short dim keeps line+arrows under its text
+  (item 1), crossing lines' reflex angle (item 3), look: ext gap 9 px, overshoot 3, arrows 16x7 ink, labels centred
+  (item 5)). Before/after shots sent to the lead (~/tmp/skasm/ba/{flip,look}-{before,after}.png).
+- QUEUED a6d4a5b3 (stack of 2): 468020ad41 = item 2 fix-forward (no point-to-line refusal at all; test from
+  hm1217-dm455re, live makes it anywhere incl. the x axis, value 10.05083; plx test) + arc test with live's third
+  click on the other end; a6d4a5b3ce = mid-origin-zout per lead ruling (relay "12-17 06:3x"): a Line start walked
+  along a line (prev pointer place on the line, <=15 px away) resting 0.25-1 px off its midpoint takes the Origin's
+  alignment crossing (on line + V/H to Origin); jump or exact hit stays MIDPOINT. New field prev_cursor (kept across
+  0 px repeats). Test a_walk_along_a_line_resting_off_its_midpoint_on_the_origins_vertical_aligns_with_the_origin.
+- NEXT: replay on vibex9 (fresh build) sk1216-inf-mid-origin-zout--t1 + hm1217-ibjoin-1/-2/-3 + midorg-a/-b (t1,t2)
+  with ~/tmp/skasm/rp67.sh (one Xvfb :5931; kill only its own $X); the first try timed out waiting behind qa's slot.
+  Then: sk37 rectsel badge-row placement (live2: never a selected edge's tile row inside a small rect; bottom clicked:
+  no tile; right Shift+clicked: one tile (+35,-23) px from its midpoint; top midpoint hover: row ~40 px above the
+  pointer, Shift+click adds: 3 selected; Escape keeps the selection, a plain click on a selected edge deselects);
+  sk36 s59; check new takes hm1217-dim-ppa/-ppb/-linea/-lineb.
 - Hosts: Mac slot for crate tests; vibex9 for app builds/replays (~/bin/slot inside).
 
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
