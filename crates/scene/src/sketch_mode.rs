@@ -2585,7 +2585,8 @@ impl SketchEditor {
                 if !walked {
                     return None;
                 }
-                let off_mid = p.distance(b.position) / self.world_per_px;
+                // (The larger screen coordinate, as live's pick squares: ibjoin-1 s155, 0.8 px across and 0.71 px along.)
+                let off_mid = ((p - b.position) / self.world_per_px).abs().max_element();
                 let off_axis = |z: &Inference| zone_line(z).is_some_and(|(a, dir)| {
                     let off = (p - a).perp_dot(dir).abs() / self.world_per_px;
                     // (A pixel's rest comes back from the screen a hair over: ibjoin-1 s25, 1.0 px off the vertical.)
@@ -24248,19 +24249,19 @@ mod tests {
     /// Live2 hm1217-ibjoin-3 s119, -1 s25 and -2 s85 (2 takes each): a vertical line's midpoint half a pixel off the
     /// Origin's level, walked onto exactly or to the level beside it, takes the level (on the line, HORIZONTAL to the
     /// Origin, no MIDPOINT), as does a rest a pixel off the level (ibjoin-1 s25, a hair over from the screen) or one move
-    /// along it of 30 px (s155, zoomed out); jumped
+    /// along it of 30 px (s155, zoomed out, 0.71 px beside the line); jumped
     /// onto, or walked onto on the level itself, it is the MIDPOINT.
     #[test]
     fn a_midpoint_walked_onto_half_a_pixel_off_the_origins_level_aligns_with_the_origin() {
         let px = 0.275365e-3;
         let at = |x: f64, y: f64| v(x * px, y * px);
-        for (walk, low, rest, origin, steps) in [(true, -29.5, 0.5, true, 3), (true, -29.5, 0.0, true, 3), (true, -29.5, 1.0004, true, 3), (true, -29.5, 0.2, true, 1), (false, -29.5, 0.5, false, 3), (true, -30.0, 0.0, false, 3)] {
+        for (walk, low, rest, origin, steps, beside) in [(true, -29.5, 0.5, true, 3, 0.0), (true, -29.5, 0.0, true, 3, 0.0), (true, -29.5, 1.0004, true, 3, 0.0), (true, -29.5, 0.2, true, 1, 0.0), (true, -29.802, 1.0, true, 1, 0.713), (false, -29.5, 0.5, false, 3, 0.0), (true, -30.0, 0.0, false, 3, 0.0)] {
             let (mut ed, mut d) = editor(Tool::Line);
             ed.world_per_px = px;
             d.sketch.add_line(at(30.0, low), at(30.0, low + 60.0));
-            let rest = at(30.0, rest);
+            let rest = at(30.0 + beside, rest);
             if walk {
-                let from = at(30.0, -30.0);
+                let from = at(30.0 + beside, -30.0);
                 ed.pointer_move(&mut d, from, false, false);
                 for k in 1..=steps {
                     ed.pointer_move(&mut d, from.lerp(rest, k as f64 / steps as f64), false, false);
