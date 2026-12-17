@@ -7086,11 +7086,13 @@ impl SketchEditor {
             Some(DragState::Pending { entity, .. }) => {
                 // A curve or point clicked drops a selected constraint glyph (live2 glyph-select (b)).
                 self.selected_constraints.retain(|c| data.sketch.constraint(*c).is_some_and(|k| k.kind.is_dimension()));
-                // A circular pattern's seed takes the whole pattern, its circles lit (live2 sc194-cpat-delete-seed).
+                // A circular pattern's seed takes the whole pattern, its circles lit, in place of the selection even
+                // with shift; clicked again it lets go (live2 sc194-cpat-delete-seed, hm1217-cpat-b/-d).
                 if let Some(p) = data.patterns.iter().find(|p| p.circular && !p.polygon && p.seeds.contains(&entity.0)) {
                     let pattern = p.id;
-                    self.selection = pattern_members(data, pattern);
-                    self.selected_pattern = Some(pattern);
+                    let again = self.pattern_selected(data) == Some(pattern);
+                    self.selection = if again { Vec::new() } else { pattern_members(data, pattern) };
+                    self.selected_pattern = (!again).then_some(pattern);
                     return EditOutcome::redraw();
                 }
                 if let Some(pos) = self.selection.iter().position(|e| *e == entity) {

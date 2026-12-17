@@ -15811,6 +15811,98 @@ fn a_click_on_a_patterned_circle_takes_the_pattern_and_delete_drops_only_it(cx: 
     assert_eq!((circles(cx), linked), ((all, 0, points), false), "the circles and the centre point stay, the pattern goes");
 }
 
+/// Live2 hm1217-cpat-a/-b/-d (2 takes each): a click on a copy's rim takes that copy alone; a shift+click on the seed
+/// takes the pattern in place of a selected line; a second click on the seed lets the pattern go. hm1217-cpat-c: a
+/// linear pattern's seed rim, where its direction line runs, takes the direction line.
+#[gpui::test]
+fn a_patterns_copy_takes_itself_its_seed_replaces_the_selection_and_a_second_click_lets_go(cx: &mut TestAppContext) {
+    let mm = |x: f64, y: f64| DVec2::new(x, y) * 1e-3;
+    for circular in [true, false] {
+        let (window, view) = sketch_with(cx, "cpat-copy-shift-again", Tool::Circle);
+        for q in [mm(20.1017, 0.0), mm(25.06, 0.0)] {
+            let p = on_screen(cx, &view, q);
+            click(cx, window, &view, (p.x, p.y));
+        }
+        keys(cx, window, &["escape", "escape"]);
+        let rim = on_screen(cx, &view, mm(25.0, 0.0));
+        let selection = |cx: &mut TestAppContext| {
+            let mut s = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().selection.clone());
+            s.sort();
+            s
+        };
+        let entities = |cx: &mut TestAppContext, f: fn(&noshape_sketch::Entity) -> bool| {
+            let mut c: Vec<_> = cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.entities().filter(|e| f(e)).map(|e| e.id).collect());
+            c.sort();
+            c
+        };
+        if circular {
+            sketch_in_tool(cx, window, view.clone(), Tool::CircularPattern);
+            click(cx, window, &view, (rim.x, rim.y));
+            let empty = on_screen(cx, &view, mm(60.0, 40.0));
+            click(cx, window, &view, (empty.x, empty.y));
+            keys(cx, window, &["escape", "escape"]);
+        } else {
+            let circle = entities(cx, |e| e.kind() == noshape_sketch::EntityKind::Circle)[0];
+            cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().selection = vec![circle]));
+            sketch_in_tool(cx, window, view.clone(), Tool::LinearPattern);
+            cx.update_window(window, |_, w, cx| {
+                view.update(cx, |v, cx| {
+                    let out = v.with_sketch(cx, |ed, d| ed.apply_pattern(d)).expect("the editor");
+                    v.apply_outcome(out, w, cx);
+                    let ed = v.sketch.as_mut().unwrap();
+                    ed.selection.clear();
+                    ed.set_tool(Tool::Select);
+                })
+            })
+            .unwrap();
+            wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        }
+        draw(cx, window);
+        let circles = entities(cx, |e| e.kind() == noshape_sketch::EntityKind::Circle);
+        assert_eq!(circles.len(), 3, "the seed and 2 copies");
+        if !circular {
+            let direction = entities(cx, |e| e.kind() == noshape_sketch::EntityKind::Line && e.construction);
+            click(cx, window, &view, (rim.x, rim.y));
+            assert_eq!(selection(cx), direction, "the seed's rim takes the linear pattern's direction line");
+            continue;
+        }
+        click(cx, window, &view, (rim.x, rim.y));
+        assert_eq!(selection(cx), circles, "the seed takes the pattern");
+        click(cx, window, &view, (rim.x, rim.y));
+        assert_eq!(selection(cx), vec![], "clicked again the pattern lets go");
+        cx.update(|cx| view.update(cx, |v, cx| v.with_sketch(cx, |_, d| d.sketch.add_line(mm(40.0, -20.0), mm(60.0, -20.0)))));
+        draw(cx, window);
+        let line = entities(cx, |e| e.kind() == noshape_sketch::EntityKind::Line && !e.construction);
+        let on_line = on_screen(cx, &view, mm(50.0, -20.0));
+        click(cx, window, &view, (on_line.x, on_line.y));
+        assert_eq!(selection(cx), line, "the free line");
+        let origin = cx.update(|cx| view.read(cx).viewport.read(cx).origin());
+        let position = gpui_kit::point(origin.x + px(rim.x as f32), origin.y + px(rim.y as f32));
+        let modifiers = Modifiers { shift: true, ..Default::default() };
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(position, None, modifiers);
+        draw(cx, window);
+        let button = gpui_kit::MouseButton::Left;
+        cx.update_window(window, |_, w, cx| {
+            w.dispatch_event(gpui_kit::PlatformInput::MouseDown(gpui_kit::MouseDownEvent { button, position, modifiers, click_count: 1, first_mouse: false }), cx);
+            w.dispatch_event(gpui_kit::PlatformInput::MouseUp(gpui_kit::MouseUpEvent { button, position, modifiers, click_count: 1 }), cx);
+        })
+        .unwrap();
+        draw(cx, window);
+        assert_eq!(selection(cx), circles, "the shift+click on the seed takes the pattern in place of the line");
+        let empty = on_screen(cx, &view, mm(60.0, 40.0));
+        click(cx, window, &view, (empty.x, empty.y));
+        assert_eq!(selection(cx), vec![], "a click in space drops the pattern");
+        let copy = on_screen(cx, &view, mm(-5.09, 17.41));
+        click(cx, window, &view, (copy.x, copy.y));
+        let taken = selection(cx);
+        assert!(taken.len() == 1 && circles[1..].contains(&taken[0]), "a copy's rim takes that copy alone: {taken:?}");
+        keys(cx, window, &["delete"]);
+        draw(cx, window);
+        let left = entities(cx, |e| e.kind() == noshape_sketch::EntityKind::Circle);
+        assert_eq!(left, circles.iter().copied().filter(|c| *c != taken[0]).collect::<Vec<_>>(), "Delete removes only that copy");
+    }
+}
+
 /// Live2 sc194-cpat-delete-seed s33-s34: the finished pattern's "3x" sits 3 mm past the seed's rim and its box covers
 /// it, yet live's click there takes the pattern: the label lets the pointer and a single click through (window events).
 #[gpui::test]
