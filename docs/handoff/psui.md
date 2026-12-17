@@ -34,6 +34,12 @@ docs/DECISIONS.md (read first; it wins over anything here).
 
 ## STATE 2026-12-17 13:45 UTC
 
+FIRST after compaction (lead 12-17 ~14:10): live2's hm1217-sweep-pre answer (relay
+/root/lead-scratch/relay/live2-c153-0750.md, "12-17 14:0x for psui"): Sweep opened with a preselection fills only
+"Faces and sketch regions to sweep" and drops what that field doesn't take; Sweep path never fills from a
+preselection. Fix lkind s60 that way (mod.rs `preselect`, for sweep), one test; ask live2 for a second take so it
+lands as a scenario. rr9 (line-c/d/e/h-jump/h-woken, none-b..e at c4939cb3c4) was running: /root/psui-scratch/rr9.out.
+
 Landed today: psui-pl 0becfead51, psui-dm 37d38559d5, psui-d2 24f5ec2b81, psui-oc 79d0f134d1 (Offset drops another
 sketch's picked point, hms1215-offset-c s95), 5e0d4811c0 + b22e353878 (Trim / tool keys l c g r a t m d / any
 constraint drop a selected sketch region; q and Escape keep it; live2 hm1217-flow, -keysel, -toolsel, -toolsel-ch:
