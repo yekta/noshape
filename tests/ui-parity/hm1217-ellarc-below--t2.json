@@ -1,0 +1,171 @@
+{
+ "name": "hm1217-ellarc-below--t2",
+ "about": "skasm 12-15 10:55: sc149-ellarc-below with a sketch-edge reader (skedges.js: the sketch's entities and each edge's points at parameter 0, .25, .5, .75, 1 in world mm) after the 3rd click, the 4th click and Escape. Which way does the elliptical arc run? Live: as t1.",
+ "area": "sketch",
+ "source": "live: depth batch 149 (sketch tools), 2026-12-04",
+ "start": "empty",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "3 point arc",
+    "menu": "Elliptical arc"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     20,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     0,
+     -8
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b201/js/skall.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b61/js/errdump.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c278/js/skedges.js"
+  },
+  {
+   "do": "shot",
+   "name": "three"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     -20,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b201/js/skall.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b61/js/errdump.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c278/js/skedges.js"
+  },
+  {
+   "do": "shot",
+   "name": "four"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b201/js/skall.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b61/js/errdump.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c278/js/skedges.js"
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  }
+ ]
+}
