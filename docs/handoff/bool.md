@@ -2,7 +2,7 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-17 07:2x UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-17 07:2x UTC (2).
 
 ## RESUME HERE (12-17 07:2x UTC): batched pocket gating; Shell 5 direct walls (quadrics: consumed lobes) next
 - GATING: cdd880c294 "Shell's pocket cuts consecutive slabs that are apart in one Boolean" (worktree bool-batch, clean,
@@ -25,8 +25,11 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-17 07:2x UT
   Worktree bool-quad (origin/main 07:0x + NOSHAPE_QUAD_ALL corner counter in by_quadrics + test shell::shell_corpus_routes
   (scan, not for landing) + .scan.sh). Scan (vibe2 ~/agents/bool-keep/scan.log): 211 shell-corpus cases: quadrics 12
   (8 ok), slabs 100, regions 69, offset 10, 20 fail all; corner-don't-meet 9 cases (incl. 2ae9/2e9c 28-30 s errors);
-  "the wall is invalid" 33 (check how many are consumed regions). Shell 5 input dump: unit bool-s5dump (ymini2) ->
-  ~/noshape-host/bool-keep/s5dump/shell-N.{brep,txt}; copy to /root/bool-scratch/s5dump (not private).
+  "the wall is invalid" 33 (check how many are consumed regions). Shell 5's input (NOSHAPE_DUMP_OPS): shell-4 (faces 18,
+  31; 3 mm inward) in /root/bool-scratch/s5dump/ and ymini2 ~/noshape-host/bool-keep/s5dump/ (not private). NEXT STEP:
+  reset bool-mt (the one Mac tree; chain saved as /root/bool-scratch/shell5-chain3.diff, 1208 lines, latest) to
+  origin/main + bool-quad's changes, add a kernel test running by_quadrics on shell-4 with NOSHAPE_SHELL_DEBUG, then
+  write the consumed-face detection (stage 1: detect + decline; stage 2: build).
 - Then: SLAB-REDO-NEAR-EMPTY P2 (probe /root/bool-scratch/nearempty-probe.diff), edge-section stage 1b,
   rim_chamfer_cut's tool built directly. qa: cli-delete-crash Part 5 vs live (2ca95d1513) if ours is further.
 - Worktrees: bool-batch (gating), bool-quad (quadrics), bool-mt (Mac; chain), bool-bisect (vibex9), bool-boolfail,
