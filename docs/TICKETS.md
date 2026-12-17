@@ -160,7 +160,8 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 - [ ] P1 **SHELL-FAMILY-THIN (bool)** (lead 12-17; live/bool/shell-fuzz-1217 "timing"): 1b21da33's two picks
   (faces 11 and 12) shelled thinner. Live builds both in 27 ms: 0.5 mm OK, 73 faces, 15544.014 mm³; 0.1 mm OK, 84
   faces, 3170.947 mm³. Ours on 158529542e: 0.5 mm refused at the slab work bound (4.5 M steps, 23.8 s on a loaded
-  vibe2); 0.1 mm fails every route in 1.5 s. Build both as live does.
+  vibe2); 0.1 mm fails every route in 1.5 s. Build both as live does. At 1 mm (lead 12-17, gate SHELLS_KNOWN): live
+  49 faces, 115 edges, 18598.695 mm³; ours 48 faces, 131 edges (4 more than OCCT's alone, 127), 18615.428 mm³.
 - [ ] P1 **SHELL-FAMILY-REFUSED (bool)** (lead 12-17): four more shell corpus cases near 1b21da33 that ours refuses
   on 158529542e (vibe2 under load): bf37be35 (1b21's body, faces 21+22, 0.5 mm) refused at the work bound in 28.3 s;
   34128ac8 (1b21's body, face 22, 0.1 mm) fails in 1.9 s; 0f8ff1a9 and ca43c447 (40-face variants, face 33, 0.1 mm)
