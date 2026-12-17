@@ -4,24 +4,22 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (19:10 UTC 12-17) lists/gens in /root/live2-scratch/l24 (c286-c296); agent_status first: >200k -> notes via the lead
-- ON MAIN/QUEUED: dimreach 10 takes (2fc55a14; psui fix 72faa58976 = 6 above/5 below), tcnt 4 takes 5ecc6541 (rule: from below, whole
-  text lit = 1, + 1 if the rclick preselects a curve; skasm has c293/table.txt). bool timing + bf37/34128 DONE (shell-fuzz-1217/index.md,
-  REQUESTS 16:49 + 18:25 answered, bool told). TODO land nout face/front/none t1+t2 (all t1=t2; n with nothing selected = no change, f too)
-  + answer REQUESTS psui 16:15 + tell psui.
-- psui 16:54 dimreach-old (c292/gen.py; recon hm1217-dimold-recon): a t1=t2, b t1=t2 (click above 4-7, below 4-5; 600 ms hover lights
-  4 px only); psui told, skip the 3-8 px hover take (psui). FROM-ABOVE take hm1217-dimreach-old-up--t1 (c292/gen_up.py: same L from above,
-  one n, zoom A, 1 px probes above/below + 600 ms hover) runs first in c295/l2.txt (unit l24-rq2). Summarise with c292/sum.py; send psui
-  (6/5 + hover=click -> view from below explains it; 7/5 + hover 4 -> the slant). Then land old a/b t1/t2 + up (+recon?), answer REQUESTS 16:54.
-- skasm recttile (c291) t1=t2 (c295/rt.py). Follow-ups recttile2-{b,r,t0} on L2 after old-up, t1/t2 DONE, q3 on L4 (l24-rq4). Found:
-  tile rclick = the plain selection menu ("Delete 4 sketch entities" = 3 lines + the tile's constraint), a tile click selects the
-  constraint alone (tile solid orange 240,176,0; lines dropped; selraw empty; row stays). Glyphs (ASCII from a3-rest): t0 perpendicular,
-  t1 parallel hatch, t2 a horizontal bar. Send skasm per-tile + q3 + entry points; land recttile (+2).
-- bool 18:55 "0f8 / ca43" (synthetic, lead-cleared): c296/fz.mjs imports both STEPs into the scratch doc + Shell 0.1 mm (the 222.268 plane
-  n (0,0.5,-0.866)) -> c296/out.json; unit l24-wm4 runs it on L4 after rq4, then walkmidsq t1. Write index.md "0f8 / ca43", answer REQUESTS, tell bool.
-- skasm 18:58 WALK-MID-SQUARE: c296/gen.py -> hm1217-walkmidsq--t1 (L4, l24-wm4) / --t2 (L2, l24-wm2). Per case one wheel notch about an
-  anchor puts the midpoint sub-pixel (plan in the seed's about); compute the actual offsets from camera + geometry; answer constraints per case.
-- core REQUESTS 18:51 (for live2, 2 takes): smooth-pick Fillet mix -> live/core/smooth-mix-1217b/index.md: NEXT after the above.
+## NOW (19:48 UTC 12-17) lists/gens in /root/live2-scratch/l24 (c286-c299); agent_status first: >200k -> notes via the lead
+- QUEUED today (lead reports lands): dimreach 2fc55a14 (main), tcnt 5ecc6541, nout 9cf5f38617, dimreach-old a/b t1+t2 + up
+  ca4117e8ce (slant: click 7 above/5 below, hover 4 only, view irrelevant), recttile + recttile2 c9869624a0, walkmidsq 09854cb20a.
+  REQUESTS answered: psui 16:15 + 16:54, bool 16:49/18:25/18:55 (0f8/ca43 index section), core 18:51 (core/smooth-mix-1217b, FS
+  replay: A = B, smooth picks dropped), skasm WALK-MID-SQUARE (Origin taken f 0.95 2/2, b 0.90 2/3; MIDPOINT a/c/d/e: neither
+  square nor circle, needs IB lit at the click). skasm tile notes c295/skasm-notes.md (lead relayed). All told.
+- RUNNING: psui 19:18 slope sweep hm1217-dimslope--t1 (L2, unit l24-ds2) / --t2 (L4, l24-ds4), c299/gen.py: 5 lines 0/5/15/30/45 deg
+  (centres x -160..160 mm, y 0, Top from above, zoom A), probes 30 %/60 %, 2..9 px both sides, hover 600 ms + click; probe px + true
+  perp in the seed's about. TODO: per slope/side the max picked and max lit px (sum like c292/sum.py: hover cur at S[i-?], click cur,
+  sel), t1 vs t2; land 2 takes; answer REQUESTS psui 19:18; tell psui (it asked lead; lead approved).
+- NEXT (lead 19:4x): oldest open REQUESTS rows in sketch/UI feel (none open at 19:40), else the hover x state matrix in
+  docs/parity/interaction-feel.md ("Hover x selection state", l.853+): cells with no live capture, 2 takes each, P0. Candidates found
+  (all else has 3 takes): hover look DURING drags: right-drag orbit / middle-drag pan started on a preselected face and on a selected
+  edge (mid-drag shot, after release without a move, after a 1 px move); sketch edit, Select tool, a line end dragged over another
+  line's midpoint / body / a model edge (what lights mid-drag, the dragged line's look, a selected line hovered mid-drag). Held drags:
+  {"do":"drag","from":..,"to":{"rel_px":[dx,dy]},"button":"right","hold":true,"moves":N}, then shot/js/{"do":"move","rel_px":..}, {"do":"release"}.
   offset +30,+30 off the axes; place points <14 px from geometry/axes skipped: a no-dim click + Ctrl+Z undoes GEOMETRY). Readers c271/sweep.py <name|path>,
   geom.py/look2.py (preview px), zlook.py (placed look at a zoom k=1.0595^ticks). Ours: vibe2 ~/agents/live2-keep/rp.sh NAME seeds (slot; green be9353bf),
   outs ~/tmp/live2/<NAME> -> ~/tmp/live/ours/dim1..3. QUEUED (2 takes each, put-*.json): linea, lineb, look, circ, ang, pl, flip. SENT skasm 5 rows
