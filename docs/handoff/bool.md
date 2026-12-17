@@ -2,55 +2,50 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-17 09:5x UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-17 12:42 UTC.
 
-## RESUME HERE (12-17 07:5x UTC): batched pocket gating; Shell 5 pocket pruned to the cavity's region next
-- GATING: cdd880c294 "Shell's pocket cuts consecutive slabs that are apart in one Boolean" (worktree bool-batch, clean;
-  consecutive box-disjoint slabs, <= 32 per Boolean, a declined batch -> single). Unit bool-gate-batch,
-  /root/bool-scratch/gate-batch.out (started 06:12). PASS -> land at once (lead: for the 17:00 cut). Mac: Shell 5 1417 ms,
-  pocket 877-889 ms vs 1.33 s one by one; parts identical.
-- QUEUED b6ce61c8 (worktree bool-bench, tests only): shell_corpus_time (wrong since 6b767a4218, 11-20) and
-  shell_corpus_probe / shell_corpus_case_probe (wrong since 11-02) read the shellcorpus' 0-based "face n" (NOSHAPE_DUMP_OPS;
-  31 of 211 cases have face 0, none >= its face count) as 1-based: they shelled the wrong faces. After it lands: remove
-  worktree bool-bench. NUMBERS THAT REST ON THEM (lead asked, to check release notes / rulings): every gate's Shell check
-  ("shells N vs main M", gate-host.py shells() -> shell_corpus_probe) since 11-02 (A/B consistent, but on the wrong faces);
-  TICKETS lines citing the 211-case Shell corpus: ~2734 (25 slab ... main c2fa9d2431), ~6688 (84 failing, 98.6 s), ~8566,
-  ~8574 (240 -> 250 s), ~8589, ~8597, ~8605, ~8612 ("shell corpus unchanged"); archive bool.md ~5343 (shc-ab.sh: shell_corpus_probe,
-  13 results changed) and ~416 (shrec-loose 159 Booleans); my 12-17 07:1x scan sizing (sent to the lead, withdrawn 07:46).
-- RESCAN after the gate (lead): bool-quad's .scan.sh (test shell::shell_corpus_routes, fixed to 0-based) on vibe2 -> resend size.
-- SHELL 5 FINDING (07:5x, Mac probe NOSHAPE_QUAD_CONSUMED in bool-quad/bool-mt shell.cpp after lap("offsets")): Shell 5 is a
-  3 mm shell of a part Shell 3 left with 5 mm walls: every kept face's offset (all 47) lies within t of another face; live's
-  cavity is 2890 of 175798 mm3, one thin channel under the ridge + slivers, ~12 new faces 6-380 mm2. The direct walls (B) would
-  be a general offset with global trimming: dropped. NOT a consumed-lobe rule.
-- OPTION 2 DROPPED (09:56, lead's bar: region test < 0.2 s and Shell < 0.6 s on Shell 5). Octree cavity_boxes in the pocket
-  (diff /root/bool-scratch/prune3.diff; NOSHAPE_SHELL_NO_PRUNE / NOSHAPE_PRUNE_CAP): volumes always equal (173081.355), but
-  Shell 5 needs 347k cells / 3.6 s uncapped (exact per-plane bound included; capped at 0.15 s it prunes nothing) and the
-  proven region is one box around nearly the whole part: cuts 683 ms vs ~700 unpruned; slab tools alone 0.4 s. Shell 5
-  stays on batched slabs. bool-quad: probes only (reset it to origin/main when next used; keep shell_one_case idea).
-- LANDING: 0e346e3a (batched pocket; gate PASS rc 3 knurls only; Shell probe rerun with fixed numbering 11:19: ours identical
-  to main on all 211; lead: ships at 17:00). 38b2b59ee0 (corpus face numbering) landed 08:41.
-- NOW FIRST (lead 11:2x): the 3 shells where ours differs from OCCT alone (vibe2 ~/agents/bool-keep/shp-batch-{ours,occt}.txt,
-  /root/bool-scratch/shp.sh + shp-cmp.py; cases in ~/agents/bool-corpora/shellcorpus/cases): which is right (live capture if
-  the corpus has one, else volume / faces / wall thickness). If ours is wrong: a correctness bug in what ships, before the
-  rescan items. Seen: 17488d26389dbcfc same volume 8.626012570 cm3 and 30 faces, ours 73 E / 48 V vs OCCT 72 / 47 (an
-  extra edge + vertex: a split edge?); 8b2df1c30cfd75db volume 26.98774879 vs 26.98774895 cm3 (1.6e-4 mm3, history same:
-  likely noise); b5fdaf97d2a64ae4 39.39762995 vs 39.39763396 cm3 (0.004 mm3, topology + history same). All path slabs.
-- RESCAN running: unit bool-rescan2 (restarted 11:20 after the probe rerun) -> /root/bool-scratch/rescan.out.
-- NEXT (lead 10:0x): RESCAN (/root/bool-scratch/rescan.sh: bool-quad .scan.sh on vibe2 -> /root/bool-scratch/rescan.out, log vibe2 ~/agents/bool-keep/scan.log;
-  bool-quad = cdd880c294 + probes, 0-based faces). Then FIRST the shells failing every route (a Shell erroring where live
-  succeeds beats any speed item): per case check live's result in the corpus's live captures where they exist; send the
-  lead the count and the top few by how likely users hit them. Then SLAB-REDO-NEAR-EMPTY P2.
-- CHAIN ON HOLD: /root/bool-scratch/shell5-chain3.diff (1208 lines; bool-mt base d38c162528). Superseded for Shell 5.
-- Worktrees: bool-batch (gating), bool-bench (queued), bool-quad (scan + probes, base c909bca41: shell.rs 0-based fixes,
-  QUAD_ALL counter, QUAD_CONSUMED probe, shell_one_case test with NOSHAPE_SHELL_CASE=<dir>/shell-4), bool-mt (Mac tree =
-  origin/main afdae60c87 + bool-quad's diff; .q1.sh runs shell_one_case on ymini2 ~/noshape-host/bool-keep/s5dump/shell-4),
-  bool-bisect, bool-boolfail, bool-gate-base, bool-boolfail-gate.
+## RESUME HERE (12-17 12:42 UTC): 40-face family (1b21da33) slab-fuse bisect running on the Mac
+- SHIPPED: 0e346e3a batched pocket (landed as 52fc9ac4c2, 17:00 cut). 38b2b59ee0 corpus face numbering (0-based) landed
+  08:41. Gate "shells N vs main M", TICKETS ~2734/~6688/~8566/~8574/~8589/~8597/~8605/~8612, archive ~5343/~416 rested on
+  the old 1-based readers (lead has the list).
+- 3 SHELLS vs OCCT DONE (reported): no correctness bug, all pre-existing (main = batch). 8b2df1c3 / b5fdaf97: volume noise
+  (<= 0.004 mm3). 17488d26: same faces + volume; ours splits 2 hyperbola edges at a vertex nothing else uses (0.64 + 2.87
+  = OCCT's 3.50 mm) -> TICKET P2 (lead): a Fillet/Chamfer pick gets half the edge; merge 2-valent vertices between edges
+  of one curve when the shell is built. Do after the family. Probe: bool-batch test shell::shell_case_vs_occt
+  (NOSHAPE_SHELL_CASE=<case path without ext>), .cmp.sh.
+- RESCAN DONE (0-based): 130 ok (slabs 61, regions 52, quadrics 13, offset 4), 81 err = 65 deliberate Parasolid refusals
+  (no cavity 42, void 22, blind hole 1; users see live's "Could not shell part with selections.", detail.rs) + 16 failing
+  every route (OCCT's Booleans too). The corpus is core's fuzz set: no live captures. live2 answered 3 (REQUESTS line
+  10916, live/bool/shell-fuzz-1217): 1b21da33 OK in live (49 faces, 18598.695 mm3: THE TARGET); 86905a5b fails in live too
+  (ours matches); ea880614 live imports no body (not actionable). Likely live failures too (t 12-25 mm on 20-40 mm parts):
+  8ec111cc, e7f11ef5, df69bc43, c82c0044.
+- NOW: 40-FACE FAMILY (one 60x83.5x40 part, picks differ): 1b21da33 / 2286404a (1 mm), bf37be35 (0.5), 0f8ff1a9 /
+  34128ac8 / ca43c447 (0.1). Lead: target live's 49 faces / 18598.695 on 1b21da33; then check the other five (thin ones
+  may fail in live too: don't force); and refuse fast where ours can tell the fuse will fail (OCCT now takes 14-17 s to
+  fail). Found: face 3 is a 0.07 mm planar ring (closed B-spline outside an ellipse, 2.855 mm2; live splits it in two
+  1.428 faces) that got NO SLAB (inner_point's 7x7 samples miss it). FIX in bool-batch shell.cpp (uncommitted):
+  plane_normal() before slab(), a plane's normal without an inner point. Corpus probe with it (vibe2
+  ~/agents/bool-keep/shp-sliver-*.txt vs shp-batch-*; /root/bool-scratch/shpdiff.py): no change on 211 (ae90ae72 "took
+  too long" -> "failed": load). 1b21da33 still fails: 96 slabs, ours declines "two edges leave a vertex in one direction",
+  OCCT's fuse fails after 16 s (slabs return false silently after quick_boolean).
+- RUNNING: unit bool-bis1 (Mac, bool-mt = bool-batch's shell.cpp/shell.rs on base afdae60c87; bool-mt's old diff saved
+  /root/bool-scratch/bool-mt-prev.diff): test shell::slab_fuse_bisect halves the 96 dumped tools with fuse_all ->
+  /root/bool-scratch/bisect.out (Mac ~/noshape-host/bool-keep/bisect.log). Tools: local /root/bool-scratch/tools-1b21,
+  vibe2 ~/agents/bool-keep/tools-1b21da33027c1317 (dump: bool-batch .dbg.sh, NOSHAPE_SHELL_DUMP_TOOLS + DEBUG,
+  test shell::shell_case_slab_pairs with NOSHAPE_NO_PAIRS=1). Then: why the smallest failing set fails; fix; fast refusal.
+- Hosts: vibe2 slot is slow (land queue); lead: use the Mac slot or vibex9 (check uptime) whichever starts sooner.
+- Worktrees: bool-batch (0e346e3a landed + uncommitted: plane_normal fix, probes shell_case_vs_occt / slab_pairs /
+  small_faces / slab_fuse_bisect, scripts .cmp/.pairs/.small/.dbg/.bis/.exp/.shp.sh), bool-bench (landed: remove),
+  bool-quad (scan + probes), bool-mt (Mac), bool-bisect, bool-boolfail, bool-gate-base, bool-boolfail-gate.
+- qa: delete-crash-topo-1217 SKIPPED in live (no live counts for Part 5); for live's answer on one feature cut a minimal
+  repro with picks as geometry.
 - Then: SLAB-REDO-NEAR-EMPTY P2 (probe /root/bool-scratch/nearempty-probe.diff), edge-section stage 1b, rim_chamfer_cut's
-  tool built directly. qa: cli-delete-crash Part 5 vs live (2ca95d1513) if ours is further.
+  tool built directly. OPTION 2 (octree pocket pruning) DROPPED 09:56 (diff /root/bool-scratch/prune3.diff). Shell 5
+  direct walls dropped (a general offset). Chain on hold: /root/bool-scratch/shell5-chain3.diff.
 - TOOLS: one corpus case: NOSHAPE_BOOL_CORPUS=<dir> brep_replay::brep_corpus_replay; a doc's features:
   NOSHAPE_SAVED_DIR=<dir> regen_profile::saved_documents. Mac: NOSHAPE_RB_HOST=ymini2 /root/bool-scratch/rb-ymini.sh bash
-  <script> from bool-mt (write only under ~/noshape-host). Live STEP faces near a point: /root/bool-scratch/stepfaces.py.
-  Shell 5 input: /root/bool-scratch/s5dump/shell-4 (faces 18, 31 from 0; 3 mm inward).
+  <script> from bool-mt (write only under ~/noshape-host). Shell corpus: vibe2 ~/agents/bool-corpora/shellcorpus/cases
+  (face numbers from 0). Live STEPs of 3 fuzz cases: /root/bool-scratch/live-steps.
 
 ## Earlier (12-13 14:0x UTC): 1663 stack LANDED
 - LANDED: f19e627a (599 + Windows heal) as 6a861201 10:45; volume switch 3a1d4b39 (df314786c2). Worktrees bool-winprobe/
