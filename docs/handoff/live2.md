@@ -4,7 +4,7 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (19:0x UTC 12-17) lists/gens in /root/live2-scratch/l24 (c286-c295); agent_status first: >200k -> notes via the lead
+## NOW (18:48 UTC 12-17) lists/gens in /root/live2-scratch/l24 (c286-c295); agent_status first: >200k -> notes via the lead
 - ON MAIN/QUEUED: dimreach 10 takes (2fc55a14; psui fix 72faa58976 = 6 above/5 below), tcnt 4 takes 5ecc6541 (rule: from below, whole text
   lit = 1, + 1 if the rclick preselects a curve; skasm has it + per-spot table c293/table.txt; reach 0-5 px yes, 8+ no). bool 16:49 timing
   written (shell-fuzz-1217/index.md "timing", REQUESTS answered, bool told). nout face/front t1=t2 (n recentres on face centre / origin,
