@@ -15833,6 +15833,14 @@ fn a_spline_handle_tip_takes_its_arm_within_10_px(cx: &mut TestAppContext) {
         keys(cx, window, &["escape"]);
         cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().selection.clear()));
     }
+    // Along the arm, 7.8 px off it with the spline beside it as near, 20 px from the tip: the arm (live2
+    // ev1214-probe-offset-pick-hexagon-selfix s101, page (1236, 592)).
+    let wpp = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().world_per_px);
+    let end = mm(45.1599, -19.964);
+    let press = on_screen(cx, &view, end + (mm(42.18, -20.04) - end) * (wpp / 0.275365e-3));
+    click(cx, window, &view, (press.x, press.y));
+    let selected = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().selection.clone());
+    assert_eq!(selected, vec![arm], "beside the spline along the arm");
 }
 
 /// Live2 sc194-cpat-delete-seed: after a circular pattern of a circle, a click on the seed's rim takes all 3 circles,

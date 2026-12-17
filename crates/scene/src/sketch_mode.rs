@@ -4785,6 +4785,14 @@ impl SketchEditor {
         (centre - self.plane_to_screen(q)).abs().max_element() <= HANDLE_TIP_SQUARE_PX
     }
 
+    /// [`Self::in_handle_tip_square`] for a press at plane point `p`; headless, per axis in `world_per_px`.
+    fn press_in_handle_tip_square(&self, q: DVec2, p: DVec2) -> bool {
+        if self.screen_metric().is_none() {
+            return ((p - q) / self.world_per_px.max(1e-30)).abs().max_element() <= HANDLE_TIP_SQUARE_PX;
+        }
+        self.in_handle_tip_square(q, self.pick_pixel_centre(p, None))
+    }
+
     /// Half the side of a point's pick square: 8 px with no drawing tool and at Tangent arc's start (tarc581), a
     /// smaller one with another drawing tool (live 587 Line tool: a jump 7 px off a line's end lights it, 8 px off nothing).
     fn point_square_px(&self) -> f64 {
@@ -6479,8 +6487,10 @@ impl SketchEditor {
                     self.box_remove = false;
                     return None;
                 }
-                // (A spline's handle arm drags its handle: the tip follows, the spline's end stays.)
-                let tip = sk.entity(entity).filter(|e| sk.is_spline_arm(e.id)).and_then(|e| e.endpoints()).map(|(_, tip)| tip);
+                // (A spline's handle arm pressed at its tip drags the tip, the spline's end staying; along its line it moves
+                // whole, the spline's end with it, live2 ev1214-probe-offset-pick-hexagon-selfix s101.)
+                let at_tip = |t: &EntityId| sk.point(*t).is_some_and(|q| self.press_in_handle_tip_square(q, start));
+                let tip = sk.entity(entity).filter(|e| sk.is_spline_arm(e.id)).and_then(|e| e.endpoints()).map(|(_, tip)| tip).filter(at_tip);
                 let handle = match tip {
                     Some(t) => DragHandle::Point(t),
                     None if is_point(sk, entity) => DragHandle::Point(entity),
@@ -21974,10 +21984,44 @@ mod tests {
         assert!(d.sketch.solve().is_solved());
         let (a, b) = (d.sketch.point(start).unwrap(), d.sketch.point(tip).unwrap());
         assert!((a.y - b.y).abs() < 1e-9);
-        // Dragging the arm: the tip follows, the spline's start stays.
-        let grab = a + (b - a) * 0.85;
+        // Dragging the arm along its line moves it whole, the spline's start with it (live2 hexagon-selfix s101).
+        let grab = a + (b - a) * 0.5;
+        assert!((b - grab).length() / PX > HANDLE_TIP_SQUARE_PX * 1.5, "pressed off the tip, {} px", (b - grab).length() / PX);
         drag(&mut ed, &mut d, grab, grab + v(0.005, 0.0));
-        assert!((d.sketch.point(start).unwrap() - a).length() < 1e-9, "the spline's end stays");
+        assert!((d.sketch.point(start).unwrap() - a - v(0.005, 0.0)).length() < 1e-9, "the spline's end moves with it");
+        assert!((d.sketch.point(tip).unwrap() - b - v(0.005, 0.0)).length() < 1e-9, "and its tip");
+    }
+
+    /// Live2 ev1214-probe-offset-pick-hexagon-selfix s101: the selected spline's end-handle arm pressed 8 px off, the
+    /// spline running beside it, takes the arm; dragged 40 px up, the arm moves whole: the spline's end and the handle's
+    /// tip 11 mm up, the end's direction kept.
+    #[test]
+    fn a_spline_end_arm_pressed_beside_the_spline_drags_whole() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        for selected in [true, false] {
+            let (mut ed, mut d) = editor(Tool::Select);
+            ed.world_per_px = 0.275365e-3;
+            let s = d.sketch.add_fit_spline_with_handles(&[mm(0.0, -29.8771), mm(15.1451, -19.964), mm(30.0148, -29.8771), mm(45.1599, -19.964)]).unwrap();
+            d.sketch.add_handle_arms(s);
+            d.sketch.set_fit_spline_end_derivatives(s, v(0.0455189, 0.0495661), v(0.0455189, 0.0495661)).unwrap();
+            let Some(arm) = d.sketch.handle_arms(s)[1] else { panic!("arms") };
+            let (end, tip) = d.sketch.endpoints(arm).unwrap();
+            let (e0, t0) = (d.sketch.point(end).unwrap(), d.sketch.point(tip).unwrap());
+            assert!(t0.distance(mm(40.0915, -25.483)) < ed.world_per_px * 0.01, "live's tip");
+            ed.selection = if selected { vec![s] } else { Vec::new() };
+            // (Page (1236, 592): 7.8 px off the arm and the spline both, 20 px from the tip.)
+            let press = mm(42.18, -20.04);
+            ed.pointer_move(&mut d, press, false, false);
+            ed.hover = Some(arm);
+            ed.tool_down(&mut d, press, Some(arm), false, false);
+            let up = v(0.0, 40.0 * ed.world_per_px);
+            for k in 1..=20 {
+                ed.tool_drag(&mut d, press + up * (k as f64 / 20.0));
+            }
+            ed.tool_up(&mut d, press + up);
+            let moved = |id: EntityId, from: DVec2| (d.sketch.point(id).unwrap() - from - up).length() / ed.world_per_px;
+            assert!(moved(end, e0) < 0.05 && moved(tip, t0) < 0.05, "selected {selected}: the end and the tip 40 px up, {} {}", moved(end, e0), moved(tip, t0));
+        }
     }
 
     /// Live2 jj4 (endHandle and startHandle picked, Construction lit): a spline's handle taken at its tip reads as a point

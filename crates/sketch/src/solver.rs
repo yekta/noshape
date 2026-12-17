@@ -2734,6 +2734,10 @@ impl Sketch {
     /// whole) otherwise.
     fn lives_line_body_drag(&self, id: EntityId, grab: DVec2, t: DVec2) -> Option<Vec<(DragHandle, DVec2)>> {
         let Geometry::Line { start, end } = self.entity(id)?.geometry else { return None };
+        // A spline's handle arm moves whole with the pointer (live2 ev1214-probe-offset-pick-hexagon-selfix s101).
+        if self.is_spline_arm(id) {
+            return None;
+        }
         let (a, b) = (self.point(start)?, self.point(end)?);
         let n = (b - a).try_normalize()?.perp();
         let shift = n * (t - grab).dot(n);

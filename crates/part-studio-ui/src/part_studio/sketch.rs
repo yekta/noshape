@@ -1181,7 +1181,7 @@ impl PartStudioView {
         if ed.tool == Tool::Trim {
             return self.trim_pick_at(p, cx);
         }
-        if let Some(arm) = self.handle_tip_pick(p, cx) {
+        if let Some((arm, _)) = self.handle_tip_pick(p, cx) {
             return Some(arm);
         }
         let r = ed.world_per_px * 10.0;
@@ -1213,14 +1213,25 @@ impl PartStudioView {
     }
 
     /// The fit spline handle arm whose tip's pick square holds `p`, with no tool: live has no tip entity, a click at the
-    /// tip or 10 px off it takes the arm over the curve, 11 px the spline (live2 jj3/jj4, ev1214-session-sketch-2 s96).
-    fn handle_tip_pick(&self, p: DVec2, cx: &App) -> Option<noshape_sketch::EntityId> {
+    /// tip or 10 px off it takes the arm over the curve, 11 px the spline (live2 jj3/jj4, ev1214-session-sketch-2 s96);
+    /// or along the arm, its spline no nearer (below). `true` with it: taken at its tip.
+    fn handle_tip_pick(&self, p: DVec2, cx: &App) -> Option<(noshape_sketch::EntityId, bool)> {
         let ed = self.sketch.as_ref().filter(|ed| ed.tool == Tool::Select)?;
         ed.screen_metric()?;
         let sk = &self.sketch_data(cx)?.sketch;
         let centre = ed.pick_pixel_centre(p, Some(self.viewport.read(cx).pointer_position()));
         let tips = sk.entities().filter(|e| sk.is_spline_arm(e.id)).filter_map(|e| Some((e.id, sk.point(sk.endpoints(e.id)?.1)?)));
-        tips.filter(|(_, tip)| ed.in_handle_tip_square(*tip, centre)).min_by(|a, b| (a.1 - p).length().total_cmp(&(b.1 - p).length())).map(|x| x.0)
+        let tip = tips.filter(|(_, tip)| ed.in_handle_tip_square(*tip, centre)).min_by(|a, b| (a.1 - p).length().total_cmp(&(b.1 - p).length())).map(|x| x.0);
+        // Along its arm too, where its spline runs beside it as near (within half a pixel): the arm, drawn over the spline
+        // (live2 ev1214-probe-offset-pick-hexagon-selfix s101: 7.8 px off both, 2 mm from the end, the endHandle).
+        let m = ed.screen_metric()?;
+        let px = |e: noshape_sketch::EntityId| sk.screen_distance_to(e, p, &m).map(|x| x / ed.world_per_px);
+        let beside = || {
+            let arms = sk.entities().filter(|e| sk.is_spline_arm(e.id)).filter_map(|e| Some((e.id, px(e.id)?, px(e.handle_of?)?)));
+            let on_point = sk.entities().any(|e| sk.point(e.id).is_some_and(|q| ed.in_pixel_square(q, centre)));
+            arms.filter(|&(_, arm, spline)| !on_point && arm <= 10.0 && arm <= spline + 0.5).min_by(|a, b| a.1.total_cmp(&b.1)).map(|x| x.0)
+        };
+        tip.map(|t| (t, true)).or_else(|| beside().map(|a| (a, false)))
     }
 
     /// The GPU's hover pick in sketch mode, held to live's reach: the open sketch's entity it found beyond it gives way
@@ -1302,7 +1313,7 @@ impl PartStudioView {
         if ed.tool == Tool::Trim {
             return self.trim_pick_at(p, cx).and_then(pick_of).or_else(|| id.filter(|i| own(*i).is_none()));
         }
-        if let Some(arm) = self.handle_tip_pick(p, cx) {
+        if let Some((arm, _)) = self.handle_tip_pick(p, cx) {
             return pick_of(arm);
         }
         // Mirror before its line: a line in reach, else what lies behind the sketch's other entities, its regions and the
@@ -2246,7 +2257,7 @@ impl PartStudioView {
                     (Some(e), Some(q)) if q != e && is_point(&q) && !is_point(&e) => Some(q),
                     (h, q) => h.or(q),
                 };
-                let tip = self.handle_tip_pick(hit, cx);
+                let tip = self.handle_tip_pick(hit, cx).filter(|x| x.1).map(|x| x.0);
                 if let Some(h) = hovered
                     && let Some(ed) = self.sketch.as_mut()
                 {
