@@ -87,7 +87,9 @@ NEXT (lead 12-17 04:4x, in order):
     (-21.750,17.914,25.381); its first (junction) section's plane-side is 4.465 mm (others 0.86): p ends far from t0,
     NOT in Newton (no "section far edge point" log) -> must be the plane-support projection after Newton
     (`p -= m*(p-o).m`) or the shared ball's contacts not on this edge's supports (ball_section_as with own sup);
-    mirror section on -y is fine (edge 23's sec 0, same normal mirrored, lens .84/.86/1.48). (b) after it a final
+    mirror section on -y is fine (edge 23's sec 0, same normal mirrored, lens .84/.86/1.48). th21 (10:0x): p is NOT
+    far from t0/t1 (< 3r, r 1.1) and the plane projection doesn't move it -> the 4.465 line is likely a DEEP section's
+    lifted side (ball_section_deep `lift`, run-on/T/corner builders): find which builder makes that first section. (b) after it a final
     "boolean failed: BOPAlgo_AlertBuilderFailed" in the rolling-balls Boolean. (c) station drops 6 on edges 20/176
     still unchecked. Then parity (R3.5 fillet: edges 3/22/4/67 fail to build, it falls back as on main), remove all
     TMPT probes (incl. "section far edge point", sec-n curve dump, apex retries).
