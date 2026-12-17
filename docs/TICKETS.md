@@ -160,7 +160,8 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   fail in 4.3 s and 2.4 s. All synthetic (core's fuzz seeds 3000-3029). Live (shell-fuzz-1217 "bf37 / 34128", live2
   12-17): bf37 OK, 52 faces, 118 edges, 40309.664 mm³ (massproperties), 23 ms; 34128 OK, 83 faces, 200 edges, 3174.773
   mm³, 36 ms. bf37's volume is only 4.9 mm³ under the body's 40314.591: check what live built before matching it.
-  0f8 / ca43: asked in REQUESTS 18:55. Build each as live does.
+  0f8 OK, 80 faces, 196 edges, 3178.177 mm³, 9 ms; ca43 OK, 80 faces, 204 edges, 3178.213 mm³, 13 ms (live's imports
+  0.07 mm³ under ours). Build each as live does.
 - [ ] P1 **SPEED-SHELL-96-SLABS (bool)** (lead 12-17 18:4x; does not hold the 158529542e land): 1b21da33's Shell takes
   5.7 s on the Mac (release; 3.43 M work steps, 96 slabs built twice) against live's 23 ms (regenTime, 22-24 ms x3). Of
   it, ours declines the 96-slab fuse only after 1.3 s (crates/brep arrange.rs "a non-manifold result"), and OCCT's
