@@ -1,0 +1,1360 @@
+{
+ "name": "hm1216-gon-zd--t2",
+ "start": "block-boss",
+ "about": "Show constraints ON glyph row under zoom and drag (lead 12-17 for skasm, after hm1216-gsel). Same setup as hm1216-gconc (circle 1 \u00d84.5 Concentric to the boss edge, circle 2 Equal; 0.044441 mm/px; row at Concentric (1076,409), Equal (1098,409)). Zoom: hover Concentric, one wheel tick in on it; park; hover it; click it; one tick out on it (back), one more out; park; hover it; one tick in (back); click empty. Drag (15 moves 60 ms, shot while held, then released): circle 2's centre (24,20)->(27,23); circle 1's rim (17.25,20)->(18.5,20) while fully defined; click the \u00d84.5 dimension text (11.5,24.5), Delete; circle 1's rim (17.25,20)->(18.5,20), then (18.5,20)->(16.5,20). hlog + selraw.js + shot after each step. Live: both takes alike (template match of the rest glyphs, centres in px; circle 1 centre (15,20) is px (1168,409.5)). The row stays at the circle centre's height (y 410) at a fixed SCREEN gap from circle 1's left side: Equal's centre 18-19 px outside the rim, Concentric's 22 px further left. Zoom (one wheel tick on the hovered Concentric glyph, 0.044441 -> 0.041947 mm/px; back; one tick out to 0.047084): the row is at (1079,410)/(1101,410) zoomed in, (1077,410)/(1099,410) back, (1075,410)/(1097,410) zoomed out. That is the same 18 px gap from the rim each time; the glyphs keep their 20 px size, and the row doesn't move between hovered, selected and parked. Hovered Concentric is tinted (match error 500); selected Concentric is blue (error 1560). The selection survives both zoom ticks. Drags (15 moves, held): during every drag both glyphs are gone (no match anywhere), even for circle 2's centre drag (24,20)->(27,23), which leaves the row unmoved at (1077,410)/(1099,410) after release. Circle 1's rim drag while fully defined (Concentric + \u00d84.5) changes nothing. After its \u00d84.5 dimension is clicked and deleted, the rim drag to (18.5,20) makes r 3.4942 (circle 2 follows by Equal) and the row moves to (1049,410)/(1071,410). Dragging back to (16.5,20) makes r 1.4948 and the row sits at (1094,410)/(1116,410): it re-anchors to the new rim with the same 18 px gap. Constraints stay CONCENTRIC, EQUAL throughout.",
+ "area": "sketch",
+ "steps": [
+  {
+   "do": "key",
+   "key": "shift+5"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     15,
+     20,
+     30
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Show constraints",
+    "set": false
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "face": [
+     15,
+     20,
+     30
+    ]
+   },
+   "dy": -120,
+   "times": 24,
+   "after_ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "view"
+  },
+  {
+   "do": "key",
+   "key": "c"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     16,
+     21,
+     30
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     18,
+     21,
+     30
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     18,
+     21,
+     30
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     18,
+     21,
+     30
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     15,
+     25,
+     30
+    ],
+    "dpx": [
+     0,
+     -3
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     15,
+     25,
+     30
+    ],
+    "dpx": [
+     0,
+     -3
+    ]
+   },
+   "mods": "shift"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Concentric"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Dimension"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     15,
+     22,
+     30
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     15,
+     22,
+     30
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     11.5,
+     24.5,
+     30
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "type",
+   "text": "4.5"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "c"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     24,
+     20,
+     30
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     25.5,
+     20,
+     30
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     15,
+     17.75,
+     30
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     15,
+     17.75,
+     30
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     25.5,
+     20,
+     30
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     25.5,
+     20,
+     30
+    ]
+   },
+   "mods": "shift"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Equal"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "setup"
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Show constraints",
+    "set": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     30,
+     8,
+     30
+    ]
+   },
+   "ms": 40,
+   "jump": true,
+   "bare": true,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     30,
+     8,
+     30
+    ]
+   },
+   "ms": 1000,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "rest"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1076,
+     409
+    ]
+   },
+   "ms": 40,
+   "jump": true,
+   "bare": true,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1076,
+     409
+    ]
+   },
+   "ms": 1000,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "hovC"
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "px": [
+     1076,
+     409
+    ]
+   },
+   "dy": -120,
+   "times": 1,
+   "after_ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "hovC-zin"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     30,
+     8,
+     30
+    ]
+   },
+   "ms": 40,
+   "jump": true,
+   "bare": true,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     30,
+     8,
+     30
+    ]
+   },
+   "ms": 1000,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "zin-park"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1076,
+     409
+    ]
+   },
+   "ms": 40,
+   "jump": true,
+   "bare": true,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1076,
+     409
+    ]
+   },
+   "ms": 1000,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "zin-hovC"
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1076,
+     409
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "zin-selC"
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "px": [
+     1076,
+     409
+    ]
+   },
+   "dy": 120,
+   "times": 1,
+   "after_ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "selC-zback"
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "px": [
+     1076,
+     409
+    ]
+   },
+   "dy": 120,
+   "times": 1,
+   "after_ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "selC-zout"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     30,
+     8,
+     30
+    ]
+   },
+   "ms": 40,
+   "jump": true,
+   "bare": true,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     30,
+     8,
+     30
+    ]
+   },
+   "ms": 1000,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "zout-park"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1076,
+     409
+    ]
+   },
+   "ms": 40,
+   "jump": true,
+   "bare": true,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1076,
+     409
+    ]
+   },
+   "ms": 1000,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "zout-hovC"
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "px": [
+     1076,
+     409
+    ]
+   },
+   "dy": -120,
+   "times": 1,
+   "after_ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "zback"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "clear1"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     30,
+     8,
+     30
+    ]
+   },
+   "ms": 40,
+   "jump": true,
+   "bare": true,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     30,
+     8,
+     30
+    ]
+   },
+   "ms": 1000,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "rest2"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "face": [
+     24,
+     20,
+     30
+    ]
+   },
+   "to": {
+    "face": [
+     27,
+     23,
+     30
+    ]
+   },
+   "moves": 15,
+   "interval_ms": 60,
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "shot",
+   "name": "c2-during"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "c2-done"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     30,
+     8,
+     30
+    ]
+   },
+   "ms": 40,
+   "jump": true,
+   "bare": true,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     30,
+     8,
+     30
+    ]
+   },
+   "ms": 1000,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "c2-park"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "face": [
+     17.25,
+     20,
+     30
+    ]
+   },
+   "to": {
+    "face": [
+     18.5,
+     20,
+     30
+    ]
+   },
+   "moves": 15,
+   "interval_ms": 60,
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "shot",
+   "name": "c1-fixed-during"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "c1-fixed-done"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     30,
+     8,
+     30
+    ]
+   },
+   "ms": 40,
+   "jump": true,
+   "bare": true,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     30,
+     8,
+     30
+    ]
+   },
+   "ms": 1000,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "c1-fixed-park"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     11.5,
+     24.5,
+     30
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "dim-sel"
+  },
+  {
+   "do": "key",
+   "key": "Delete"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     30,
+     8,
+     30
+    ]
+   },
+   "ms": 40,
+   "jump": true,
+   "bare": true,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     30,
+     8,
+     30
+    ]
+   },
+   "ms": 1000,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "dim-del"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "face": [
+     17.25,
+     20,
+     30
+    ]
+   },
+   "to": {
+    "face": [
+     18.5,
+     20,
+     30
+    ]
+   },
+   "moves": 15,
+   "interval_ms": 60,
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "shot",
+   "name": "c1-grow-during"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "c1-grow-done"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     30,
+     8,
+     30
+    ]
+   },
+   "ms": 40,
+   "jump": true,
+   "bare": true,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     30,
+     8,
+     30
+    ]
+   },
+   "ms": 1000,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "c1-grow-park"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "face": [
+     18.5,
+     20,
+     30
+    ]
+   },
+   "to": {
+    "face": [
+     16.5,
+     20,
+     30
+    ]
+   },
+   "moves": 15,
+   "interval_ms": 60,
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "shot",
+   "name": "c1-shrink-during"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "c1-shrink-done"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     30,
+     8,
+     30
+    ]
+   },
+   "ms": 40,
+   "jump": true,
+   "bare": true,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     30,
+     8,
+     30
+    ]
+   },
+   "ms": 1000,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "c1-shrink-park"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Show constraints",
+    "set": false
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  }
+ ]
+}
