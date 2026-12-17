@@ -24300,12 +24300,16 @@ mod tests {
     /// Origin's level, walked onto exactly or to the level beside it, takes the level (on the line, HORIZONTAL to the
     /// Origin, no MIDPOINT), as does a rest a pixel off the level (ibjoin-1 s25, a hair over from the screen) or one move
     /// along it of 30 px (s155, zoomed out, 0.71 px beside the line); jumped
-    /// onto, or walked onto on the level itself, it is the MIDPOINT.
+    /// onto, or walked onto on the level itself, it is the MIDPOINT. The pixel round the midpoint is a square: rests
+    /// 0.90 and 0.95 px off it both across and along take the level, 1.01 px or 1.2 px on one axis the MIDPOINT (live2
+    /// hm1217-walkmidsq b, f, a, d, e; 2-3 takes). Not fitted: walkmidsq c, 0.69 px off it both ways and 0.16 px past
+    /// the level, is the MIDPOINT in live (the Origin lit at rest, unlit by the replay's 0 px repeat before the click,
+    /// as in a and d).
     #[test]
     fn a_midpoint_walked_onto_half_a_pixel_off_the_origins_level_aligns_with_the_origin() {
         let px = 0.275365e-3;
         let at = |x: f64, y: f64| v(x * px, y * px);
-        for (walk, low, rest, origin, steps, beside) in [(true, -29.5, 0.5, true, 3, 0.0), (true, -29.5, 0.0, true, 3, 0.0), (true, -29.5, 1.0004, true, 3, 0.0), (true, -29.5, 0.2, true, 1, 0.0), (true, -29.802, 1.0, true, 1, 0.713), (false, -29.5, 0.5, false, 3, 0.0), (true, -30.0, 0.0, false, 3, 0.0)] {
+        for (walk, low, rest, origin, steps, beside) in [(true, -29.5, 0.5, true, 3, 0.0), (true, -29.5, 0.0, true, 3, 0.0), (true, -29.5, 1.0004, true, 3, 0.0), (true, -29.5, 0.2, true, 1, 0.0), (true, -29.802, 1.0, true, 1, 0.713), (true, -29.471, -0.374, true, 3, 0.902), (true, -29.471, -0.424, true, 3, 0.952), (true, -29.471, -0.482, false, 3, 1.009), (true, -29.471, 0.518, false, 3, 1.198), (true, -29.471, -0.671, false, 3, 0.009), (false, -29.5, 0.5, false, 3, 0.0), (true, -30.0, 0.0, false, 3, 0.0)] {
             let (mut ed, mut d) = editor(Tool::Line);
             ed.world_per_px = px;
             d.sketch.add_line(at(30.0, low), at(30.0, low + 60.0));
