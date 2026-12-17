@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-17 09:31 UTC; NOW trunk-hanger "1.5" stage 2 (stage 1 queued d9c17446; smooth picks queued 838904e1); rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
+RESUME HERE (12-17 14:18 UTC; NOW trunk-hanger "1.5" stage 2 (b) final Boolean (stage 1 LANDED 5f6ad0e52e; smooth picks LANDED 6cf9876cf3); rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
 ymini2, or ymini when ymini2 is busy; timeout >= 5000 s) or vibex9 (default); land queue vibe2. ymini and ymini2 are
 different Macs: compare times only within one host.
 Kernel/brep/C++: bool's gate + g++-13 vibex9. RULING f1bedcbd58: model-core-only changes need NO bool gate: full Mac
@@ -76,26 +76,37 @@ NEXT (lead 12-17 04:4x, in order):
     the section is past the other edge's square end plane (`done`); (c) after the station loop: drop interior stations
     whose centre/contact is past a junction section's plane (fixed the inside-out loft of edges 12/114; first version
     testing all wire corners dropped 6 stations on some edges and broke R3.5 edges 4/67: narrowed, result pending th16).
-    PROBE NOW ON VIBE2: core-th2 .th1v.sh (doc from /home/ngyekta/parity/models, dir vibe2 ~/tmp/core/th2v, dbg.log
-    there), logs /root/tmp/core/th17-th20.out; WIP patch /root/tmp/core/th-wip-1000.patch (supersedes 0820).
+    PROBE ON VIBE2: core-th2 .th1v.sh (doc from /home/ngyekta/parity/models, dir vibe2 ~/tmp/core/th2v, dbg.log
+    there), logs /root/tmp/core/th17-th28.out.
     FIXED 12-17 09:2x: (1) fade-apex lofts: new `loft_to_points` (loft without the end vertex + [vertex, next] piece,
     fused) as the fallback when the loft fails (also the run-on `all` loft); the apex pieces build (valid, ~0 mm3).
     (2) edge 23 + twin: the junction section's side on an Extruded support was a Line (straight-shortcut) among the
     stations' cubic splines -> ThruSections failed; ball_section_deep's `side` now builds Extruded sides as the
     interpolated spline even when straight (check parity: changes every swept-support side that was a line).
-    REMAINING (th20): (a) "a rolling balls' tool inside out": 3-section loft from (-21.612,17.573,25.761) to
-    (-21.750,17.914,25.381); its first (junction) section's plane-side is 4.465 mm (others 0.86): p ends far from t0,
-    NOT in Newton (no "section far edge point" log) -> must be the plane-support projection after Newton
-    (`p -= m*(p-o).m`) or the shared ball's contacts not on this edge's supports (ball_section_as with own sup);
-    mirror section on -y is fine (edge 23's sec 0, same normal mirrored, lens .84/.86/1.48). th21 (10:0x): p is NOT
-    far from t0/t1 (< 3r, r 1.1) and the plane projection doesn't move it -> the 4.465 line is likely a DEEP section's
-    lifted side (ball_section_deep `lift`, run-on/T/corner builders): find which builder makes that first section. (b) after it a final
-    "boolean failed: BOPAlgo_AlertBuilderFailed" in the rolling-balls Boolean. (c) station drops 6 on edges 20/176
-    still unchecked. Then parity (R3.5 fillet: edges 3/22/4/67 fail to build, it falls back as on main), remove all
-    TMPT probes (incl. "section far edge point", sec-n curve dump, apex retries).
+    STATE 12-17 14:18 (WIP patch /root/tmp/core/th-wip-1400.patch supersedes 1000; core-th2 uncommitted, base 93e76f8bfc,
+    stage 1 inside the diff: rebase onto main (has 5f6ad0e52e) before landing).
+    (a) FIXED: the inside-out tool's 4.47 mm side was an Extruded side whose 7 feet all piled at the face's end (edge point
+    past the swept face's profile at junction balls). `side` in ball_section_deep: Extruded OR deep>0 sides go through
+    their feet unless a foot strays from its chord point (|along-w|>0.25 or off > chord/2) -> straight spline through the
+    chord points (+ lift). No long sides / inside-out left.
+    (b) OPEN: final Cut of the body (69 faces) by 58 tools fails BOPAlgo_AlertBuilderFailed (fuzzy 1e-3r too). Offline
+    test `tmpt_final_cut` (TMP, in blend_section tests; .tf.sh on vibe2 reads ~/tmp/core/th2v/final_{body,tools}.brep,
+    dumped by the TMPT branch of the final Cut): 15-20 tools fail ALONE, always tool BSpline/Plane faces vs body
+    Extrusion faces (5, 59, 65, 57, 34, 50, 56...). Tried: deep 0.05r at junction/corner ends too (now in WIP:
+    `deep` if mitres OR ends; ball_section_as takes deep): 20 -> 15 failing. scaled:true (working scale 1000, regen sets
+    it): EVERY failing tool cuts alone (1 valid solid, except tool 28 invalid, 10/21 several solids); but the whole
+    scaled Cut fails, fuse_all(tools)+cut = 11 solids invalid 12410 mm3, sequential scaled cut removed only 0.32 mm3
+    (suspect; tf6 run traces plain-then-scaled per tool, removed vs tool volume: /root/tmp/core/tf6.out). Body 12571.42,
+    live 12530.93 / 126 faces. Next: read tf6; if sequential plain->scaled per tool works, consider a fallback (cut
+    whole; on failure per tool plain->scaled), else find why tools fail with Extrusion faces (NURBS-convert body faces?).
+    (c) edge 20 (1.27 mm, junctions both ends) drops 6 stations: plausible; confirm by final volume vs live.
+    Then full parity (always-spline Extruded sides + deep at junction ends change other rounds), remove ALL TMPT probes
+    (section far edge point, long side, sec-n dump, apex retries, final-cut dump, tmpt_final_cut test), .th1v.sh/.tf.sh/
+    .thtf.sh untracked. Probe: `NOSHAPE_RB_HOST=vibe2 tools/tiers/rb.sh bash .th1v.sh` (~80 s run + build; dbg.log vibe2
+    ~/tmp/core/th2v/dbg.log); logs /root/tmp/core/th22-th28.out, tf1-tf6.out.
  2. BSURF 233 -> ~400 ms step (P1, ours 398 vs live 1370): bisect first-parent main between ce0b3a6871 [245] 237 ms and
     924a5fa1d5 [368] 408 ms (qa's /root/qa-scratch/bin/bsbis2.sh LO HI THR; its bsbis2-245-368 run stopped at start).
- 3. DONE: Fillet smooth picks QUEUED 838904e1 (core-smooth; drop smooth picks among others, only all-smooth fails;
+ 3. DONE: Fillet smooth picks LANDED 6cf9876cf3 (was 838904e1 (core-smooth; drop smooth picks among others, only all-smooth fails;
     test a_smooth_edge_among_fillet_picks_is_dropped; parity 0 diffs; compat: gpf-5267 F4 Ok, segv-152 F2/F3 their
     other picks' messages). If it fails in the queue: fix forward in core-smooth. Cleanup after: core-smooth.
  Settled 12-17: pipe Boundary Top/Bottom INFO = live (no fix); singularities Boundary 398 ms < live 1370 (P1, item 2).
