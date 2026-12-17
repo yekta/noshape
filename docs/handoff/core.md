@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-17 05:05 UTC; knifehandle Fillet 1 QUEUED fcc0a2ed; rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
+RESUME HERE (12-17 04:44 UTC; knifehandle Fillet 1 QUEUED fcc0a2ed; rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
 ymini2, or ymini when ymini2 is busy; timeout >= 5000 s) or vibex9 (default); land queue vibe2. ymini and ymini2 are
 different Macs: compare times only within one host.
 Kernel/brep/C++: bool's gate + g++-13 vibex9. RULING f1bedcbd58: model-core-only changes need NO bool gate: full Mac
@@ -60,7 +60,7 @@ QUEUED 12-17 04:30: fcc0a2ed "knifehandle's Fillet 1 built directly round its ha
 NEXT (lead 12-17 04:4x, in order):
  1. TRUNKHANGER-15-TJUNCTION-CONIC (now first; 2-day time box, staged lands per DECISIONS 12-14). Live face data
     requested (REQUESTS 12-17 04:35, live/core/trunk-15-1217/f15.json); our picks/probe in /root/tmp/core/t15.out.
-    FOUND 12-17 05:0x (probe patch /root/tmp/core/th-probe-1217.patch, TMPT prints in blend_section corners; script
+    FOUND 12-17 04:4x (probe patch /root/tmp/core/th-probe-1217.patch, TMPT prints in blend_section corners; script
     core-knf/.th1.sh = save doc + bodies_after_feature UPTO "1.5"; outs /root/tmp/core/th{1,2}.out): the 1.5 chain is
     58 edges, r 1.1. Declined "rounds meeting three at a corner" (only 3 straight convex edges between 3 PLANES pass).
     Per side (mirror in y) two 3-edge corners: (a) T at (-22.04,-10.25,24.58): edges 38 (faces 6/7) and 39 (6/66)
