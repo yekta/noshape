@@ -27,8 +27,16 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-17 09:5x UT
   Shell 5 needs 347k cells / 3.6 s uncapped (exact per-plane bound included; capped at 0.15 s it prunes nothing) and the
   proven region is one box around nearly the whole part: cuts 683 ms vs ~700 unpruned; slab tools alone 0.4 s. Shell 5
   stays on batched slabs. bool-quad: probes only (reset it to origin/main when next used; keep shell_one_case idea).
-- NEXT (lead 10:0x): RESCAN queued as unit bool-rescan (/root/bool-scratch/rescan.sh: waits for the batched gate's
-  "GATE DONE", then bool-quad .scan.sh on vibe2 -> /root/bool-scratch/rescan.out, log vibe2 ~/agents/bool-keep/scan.log;
+- LANDING: 0e346e3a (batched pocket; gate PASS rc 3 knurls only; Shell probe rerun with fixed numbering 11:19: ours identical
+  to main on all 211; lead: ships at 17:00). 38b2b59ee0 (corpus face numbering) landed 08:41.
+- NOW FIRST (lead 11:2x): the 3 shells where ours differs from OCCT alone (vibe2 ~/agents/bool-keep/shp-batch-{ours,occt}.txt,
+  /root/bool-scratch/shp.sh + shp-cmp.py; cases in ~/agents/bool-corpora/shellcorpus/cases): which is right (live capture if
+  the corpus has one, else volume / faces / wall thickness). If ours is wrong: a correctness bug in what ships, before the
+  rescan items. Seen: 17488d26389dbcfc same volume 8.626012570 cm3 and 30 faces, ours 73 E / 48 V vs OCCT 72 / 47 (an
+  extra edge + vertex: a split edge?); 8b2df1c30cfd75db volume 26.98774879 vs 26.98774895 cm3 (1.6e-4 mm3, history same:
+  likely noise); b5fdaf97d2a64ae4 39.39762995 vs 39.39763396 cm3 (0.004 mm3, topology + history same). All path slabs.
+- RESCAN running: unit bool-rescan2 (restarted 11:20 after the probe rerun) -> /root/bool-scratch/rescan.out.
+- NEXT (lead 10:0x): RESCAN (/root/bool-scratch/rescan.sh: bool-quad .scan.sh on vibe2 -> /root/bool-scratch/rescan.out, log vibe2 ~/agents/bool-keep/scan.log;
   bool-quad = cdd880c294 + probes, 0-based faces). Then FIRST the shells failing every route (a Shell erroring where live
   succeeds beats any speed item): per case check live's result in the corpus's live captures where they exist; send the
   lead the count and the top few by how likely users hit them. Then SLAB-REDO-NEAR-EMPTY P2.
