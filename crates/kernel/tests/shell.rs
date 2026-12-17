@@ -2116,3 +2116,39 @@ fn a_hollow_shell_joins_a_holes_wall_left_in_two() {
     let t = r.shown_topology().unwrap();
     assert_eq!((t.face_count(), t.edge_count(), t.vertex_count()), (34, 85, 53));
 }
+
+/// The half-space on the side of `n` of the plane through `p` (a 0.2 box).
+fn half_space(p: DVec3, n: DVec3) -> Shape {
+    let n = n.normalize();
+    let x = (DVec3::X - n * n.x).normalize();
+    make_box(&Plane::new(p - 0.1 * x - 0.1 * n.cross(x), n, x), 0.2, 0.2, 0.2).unwrap()
+}
+
+/// A 60 × 60 × 20 block with a Ø12 hole: `tube` in a Ø14 tube standing in a Ø24 pocket, the tube's top tilted 30°
+/// (1b21da33's holes); otherwise with a Ø14 counterbore down to a step tilted 30°.
+fn tilted_counterbore(tube: bool) -> Shape {
+    let (c, n) = (DVec3::new(0.03, 0.03, 0.012), DVec3::new(0.0, 0.5, 0.75f64.sqrt()));
+    let p = bx([0.0; 3], [0.06, 0.06, 0.02]);
+    let p = if tube {
+        let p = cut(&p, &cyl_z(0.03, 0.03, 0.005, 0.012, 0.02)).unwrap().shape;
+        fuse(&p, &common(&cyl_z(0.03, 0.03, 0.005, 0.007, 0.02), &half_space(c, -n)).unwrap().shape).unwrap().shape
+    } else {
+        cut(&p, &common(&cyl_z(0.03, 0.03, 0.005, 0.007, 0.02), &half_space(c, n)).unwrap().shape).unwrap().shape
+    };
+    unify_same_domain(&cut(&p, &cyl_z(0.03, 0.03, -0.001, 0.006, 0.022)).unwrap().shape).unwrap().shape
+}
+
+/// A step tilted 30° meets the hole's cylinders in ellipses, whose curves on the offset cylinders GeomProjLib's
+/// approximation put 3 µm off (past the wall's tolerance: the wall invalid at every thickness). Shelled 0.4 mm in, the
+/// top removed: built directly, as OCCT's offset (the counterbore) or the slabs (the tube, which OCCT's offset fails).
+#[test]
+fn a_tilted_counterbore_step_shells_directly() {
+    for tube in [false, true] {
+        let s = tilted_counterbore(tube);
+        let rm = top(&s, 0.02);
+        let (_, v) = shelled(&s, &rm, 0.0004, ShellSide::Inside, ShellMethod::Quadrics).expect("built directly");
+        let other = if tube { ShellMethod::Slabs } else { ShellMethod::Offset };
+        let (_, w) = shelled(&s, &rm, 0.0004, ShellSide::Inside, other).unwrap();
+        assert!((v - w).abs() < 1e-6 * w, "tube {tube}: {} mm³, {other:?} {} mm³", v * 1e9, w * 1e9);
+    }
+}

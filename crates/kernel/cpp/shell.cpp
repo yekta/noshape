@@ -5160,6 +5160,45 @@ static occ::handle<ShapeAnalysis_Surface> surface_analysis(const occ::handle<Geo
   return a;
 }
 
+// `c3` from `a` to `b` on the elementary surface `s`: the curve through its points' parameters at its own (64 spans), u
+// and v kept within half a period of the last point's. Null on another surface.
+occ::handle<Geom2d_Curve> interpolated_pcurve(const occ::handle<Geom_Curve>& c3, double a, double b, const occ::handle<Geom_Surface>& s)
+{
+  const GeomAdaptor_Surface gs(s);
+  const int                 n   = 64;
+  occ::handle<TColgp_HArray1OfPnt2d> uv  = new TColgp_HArray1OfPnt2d(1, n + 1);
+  occ::handle<TColStd_HArray1OfReal> par = new TColStd_HArray1OfReal(1, n + 1);
+  for (int k = 0; k <= n; ++k)
+  {
+    const double w = a + (b - a) * k / n;
+    const gp_Pnt P = c3->Value(w);
+    double       u = 0, v = 0;
+    switch (gs.GetType())
+    {
+      case GeomAbs_Cylinder: ElSLib::Parameters(gs.Cylinder(), P, u, v); break;
+      case GeomAbs_Cone: ElSLib::Parameters(gs.Cone(), P, u, v); break;
+      case GeomAbs_Sphere: ElSLib::Parameters(gs.Sphere(), P, u, v); break;
+      case GeomAbs_Torus: ElSLib::Parameters(gs.Torus(), P, u, v); break;
+      default: return nullptr;
+    }
+    if (k > 0)
+    {
+      const gp_Pnt2d q = uv->Value(k);
+      if (gs.IsUPeriodic())
+        u += std::round((q.X() - u) / gs.UPeriod()) * gs.UPeriod();
+      if (gs.IsVPeriodic())
+        v += std::round((q.Y() - v) / gs.VPeriod()) * gs.VPeriod();
+    }
+    uv->SetValue(k + 1, gp_Pnt2d(u, v));
+    par->SetValue(k + 1, w);
+  }
+  Geom2dAPI_Interpolate ip(uv, par, false, 1e-12);
+  ip.Perform();
+  if (!ip.IsDone())
+    return nullptr;
+  return ip.Curve();
+}
+
 // Edge `ne`'s curve on face `nf` (an offset of `of`, its surface the offset of `of`'s in the same frame): projected,
 // then moved by whole turns in u to start where `oe`'s curve on `of` starts (a seam: both of its curves, in `oe`'s
 // order).
@@ -5231,7 +5270,14 @@ bool add_pcurve(const TopoDS_Edge& ne, const TopoDS_Face& nf, const TopoDS_Edge&
       }
     }
     else
+    {
       cn = GeomProjLib::Curve2d(c3, a, b, sn);
+      // (An ellipse on a cylinder: GeomProjLib's approximation ran 3 µm off a tilted counterbore step's offset, past
+      // the wall's tolerance; its points' parameters interpolated then.)
+      if (kind != GeomAbs_Plane && (cn.IsNull() || worst(cn) > tol))
+        if (const occ::handle<Geom2d_Curve> ci = interpolated_pcurve(c3, a, b, sn); !ci.IsNull() && (cn.IsNull() || worst(ci) < worst(cn)))
+          cn = ci;
+    }
     if (co.IsNull() || cn.IsNull())
       return nullptr;
     // (On a closed surface an end on its seam can come out on the other side, from the projection or the original
