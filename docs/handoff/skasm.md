@@ -1,39 +1,26 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-17 00:55 UTC. Read docs/DECISIONS.md
+Updated 2026-12-17 03:44 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 12-17 02:57 UTC
-- QUEUED 02:15: d753ad18 (glyph stack: circle Concentric glyph in its row; s65 arc-midpoint drop MIDPOINT; row anchored -51+22k px from
-  the rim, Delete slides Equal, glyph click/Shift/Delete/menu test). psui 1272 pass. The Escape "bug" was the test (no pointer move
-  after the menu closed); the mod.rs Cancel guard stays (harmless). Lead reports the land; fix forward if it fails.
-- IN WORK: skasm-mac commit 746ac4f261 (WIP, on d753ad18; land only once green, reword the subject first):
-  1. OFF circle row (lead order 1; relay "12-17 02:0x"): psui sketch.rs circle_row_spot + a branch before the circle row: hovered
-     circle, Show constraints off: nearest glyph 40 px along the last move's screen-up perpendicular, 3 px back; step > 50 px or none:
-     straight above. ui.pointer_last / ui.glyph_row_moves (behaviors.rs), recorded on PointerMove + both hover-begin sites.
-     Test a_hovered_circles_row_sits_off_the_pointers_last_move: the FIRST walk (from the left) hovers at 5 px and shows the row; the
-     SECOND walk (after park + wait for boxes empty; tried straight down onto the top rim, then down-left onto the upper-right rim)
-     never hovers (ed.hover None every step, glyph_boxes []). Find out why the circle won't hover again after its first hover/park
-     (a stale hover hold? sketch_hover_held_at? the GPU pick not redrawn?). Could be a real bug: check it in the app.
-  LEAD 03:0x: FIRST check whether a stale hover/park state blocks a fresh hover (the OFF test's second walk); if so it is a P0 fix
-     on its own, ahead of the placement rule. Then finish 2 and 3, land the WIP, then mid-origin-zout, then live2's dimension rows.
-  live2 fit (c268/fit.py): the nearer glyph is 35-42 px (mean 40) up-perpendicular, -20..+9 (mean -6) along the move: change
-     circle_row_spot's 3 px back to 6 and the test's -3/-30.4 numbers to match. A lone jump: glyph 1 centre (+34,-27) (one show).
-  live2 goff-del (queued): glyph walked onto drops the rim preselection, 20x20 light box; click = selection empty, Delete removes
-     CONCENTRIC, Ctrl+Z restores; menu rows as ON; leaving the row hides it, a click there takes the circle. Bare-jump probe coming.
-  2. sketch inference.rs: lone sketch Point square half 9 px (LONE_POINT_SQUARE; ends keep 7.5): rp63 vtx-point s86 / line-point s114 /
-     align-point s91. The old test lines_are_15_px_bands... now uses a line's end (its live data was "L end point").
-  3. sketch inference.rs: two curves crossing within a point's square: candidate [OnCurve a, OnCurve b] priority 1 (rp63 isect-end s37).
-     Its test a_start_on_two_lines_crossing_is_on_both was fixed after t131 (the line's midpoint sat on the crossing): rerun.
-  t131 (~/tmp/skasm/t131.log): clippy sketch+psui clean; sketch 63/64 (crossing test, since fixed); glyph 19/20 (the OFF test).
-  Scene lib 498 ok and psui sketch 1208/1209 in t129 (with 2 but not 3). Before land.sh: sketch lib, scene lib, full psui lib.
-- rp63 (= fixed rp61, vibe2 ~/tmp/skasm/rp63, 4/10): diffs in ~/tmp/skasm/notes-rp63.txt. Left after 2/3: mid-origin-zout s111 (live
-  MIDPOINT at 1.3 px; ours OnCurve + HORIZONTAL with the origin, zoomed out: find where OnCurve+HorizontalWith is combined and let
-  a Midpoint in its box win). Re-run rp63 after a new vibe2 app build (scenario names need --t1). qa held vibe2's slot 02:15-~03:20.
-- NEXT (lead 02:2x): OFF row, then the 6 matrix diffs; then live2's dimension-tool rows (user: "the dimension tool isn't drawn
-  properly") - top priority after these. rp60 leftovers after that (sk547-line-rubber-hover-mid s15, iv probe, trim-d jr1 s64).
+### STATE 12-17 03:44 UTC
+- LANDED: the glyph stack (d753ad18 -> main 1f36aff43c).
+- QUEUED 03:43: 013084a1 (one commit on main): OFF circle glyph row (psui circle_row_spot: nearest glyph 40 px along the last
+  move's screen-up perpendicular, 6 px back; a step > 50 px or none: straight above; ui.pointer_last / ui.glyph_row_moves); a lone
+  sketch Point reaches 9 px (inference LONE_POINT_SQUARE; ends keep 7.5); a start on two curves' crossing in a point's square is
+  [OnCurve a, OnCurve b] at priority 2 (below a midpoint in reach: snap matrix reach/line-midpoint/near-a-crossing, sketch-gaps 1a).
+  Mac t136/t137: clippy sketch+scene+psui clean, sketch 64, scene 498, psui 1275 (the matrix row fixed in t137).
+- P0 check (lead 03:0x): no stale hover/park state. The OFF test's second walk missed because the test sketched in the isometric
+  view (the circle an ellipse, its top rim nearer than r); the test now views normal first. Nothing to fix in the app.
+- mid-origin-zout s111: scene sketch_mode.rs ~2551 `on_mid` keeps an alignment crossing over a Midpoint when it is > 1 px off; live
+  keeps the MIDPOINT at 1.3 px (Origin level x the line). Asked live2 (03:1x) for (a) Origin level at 3 / 6 px from a midpoint and
+  (b) a rested sketch point's level at 1.3 px, to tell "Origin vs acquired point" from "distance". Don't change it before.
+- rp63 others (vtx-point, line-point, align-point, isect-end) should match after 013084a1: rebuild the vibe2 app
+  (~/agents/skasm-mac/target) and re-run rp63 (scenario names need --t1) to confirm.
+- NEXT: live2's dimension-tool rows (user: "the dimension tool isn't drawn properly"), top priority once they arrive; then the rp63
+  re-run; rp60 leftovers (sk547-line-rubber-hover-mid s15, iv probe, trim-d jr1 s64).
 - Hosts: avoid vibex9 (lead 01:0x); Mac slot for crate tests; vibe2 replays via ~/bin/slot rp3.sh (binary ~/agents/skasm-mac/target).
 
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
