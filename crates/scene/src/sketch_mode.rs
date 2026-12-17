@@ -7115,7 +7115,8 @@ impl SketchEditor {
                 {
                     let target = if target == noshape_sketch::ORIGIN { origin_point(&mut data.sketch) } else { target };
                     // The hidden Origin stand-in is constrained to, not merged into.
-                    let is_pt = drop == Drop::Merge && !data.sketch.entity(target).is_some_and(|e| e.reference_only);
+                    // A lone sketch point stays one, coincident (live2 hms1215-none-f s64: dropped on a line's end).
+                    let is_pt = drop == Drop::Merge && !data.sketch.entity(target).is_some_and(|e| e.reference_only) && !data.sketch.users_of_point(id).is_empty();
                     // Already coincident with it (a point held on the origin,
                     // dragged and released where it stays): nothing to add
                     // (DUP-COINCIDENT: every release added another one).
@@ -13255,6 +13256,21 @@ mod tests {
             let (a2, b2) = d.sketch.endpoints(l2).unwrap();
             assert!(near(d.sketch.point(b2).unwrap(), mm(to.0, to.1)) && (d.sketch.point(a2).unwrap().y - 5.09e-3).abs() < 1e-7, "{what}: the second line taken along");
         }
+    }
+
+    /// Live2 hms1215-none-f s64: a lone sketch point dropped on a line's end stays a point of its own there, COINCIDENT
+    /// with the end; the line keeps its end.
+    #[test]
+    fn a_lone_point_dropped_on_a_lines_end_stays_a_coincident_point() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::Select);
+        let l = d.sketch.add_line(mm(-59.75, 20.24), mm(-19.83, 20.24));
+        let p = d.sketch.add_point(mm(12.12, -7.85));
+        drag(&mut ed, &mut d, mm(12.12, -7.85), mm(-20.0, 20.0));
+        let end = d.sketch.endpoints(l).unwrap().1;
+        assert!(d.sketch.entity(p).is_some() && p != end, "the point stays its own");
+        assert!(d.sketch.point(p).unwrap().distance(d.sketch.point(end).unwrap()) < 1e-9, "on the end");
+        assert!(d.sketch.constraints().any(|k| matches!(k.kind, ConstraintKind::Coincident { a, b } if (a, b) == (p, end) || (a, b) == (end, p))), "COINCIDENT");
     }
 
     /// Live (skasm spline-image-1125 (3)-(5)): a spline's handle swung near plumb snaps exactly vertical with a
