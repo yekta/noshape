@@ -32,11 +32,8 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   DONE 21:5x hm1216-vtx4 real Isometric queued c657a923 (c264/gen4.py): (40,30,0) JHZ as Trimetric (Dimetric JHJ outlier); mids: JHt top-left
   edge, JHZ bottom-right edge. psui + lead told.
   NOW (01:3x 12-17, at compaction). LANDED/QUEUED: s36 db303a3347, gsel 5b21f4a56d, gsel-off 91d646ee16, gon-zd d7cdddcb18 (told skasm),
-  psui dc574-dblmid 1c3356fb2e + be81b0fa67 (told psui + lead). RUNNING: (1) L4 hms1215-c-s36-ext t1 DONE, t2 running (c269/gen2.py, read with
-  c269/ext.py t1|t2). t1: no tool JFJ (Sketch 1 left line) only on the segment (y55), nothing at y25/35, corner = IF; Circle tool (centre 20,25)
-  preselects JFJ at y25 only (where the rim would be TANGENT to the infinite line), not y35/55; Line tool: nothing on the extension, end coming
-  from the corner gets VERTICAL to corner IF at x 29.956. If t2 agrees: texts (like c269/put.py), put.py, land, tell skasm (holds s36 for it) + lead.
-  (2) L2 hm1216-goff-place t1/t2 (c268/gen6.py, unit l24-gpl-l2): Show constraints OFF row placement, 12 shows. Read: python3 c268/place.py t1
+  psui dc574-dblmid 1c3356fb2e + be81b0fa67 (told psui + lead). s36-ext QUEUED 12-17 (2 takes alike, c269/put-ext.json; told skasm + lead):
+  only the Circle tool preselects a line's extension (tangent snap); no tool and the Line tool see only the segment. RUNNING: (2) L2 hm1216-goff-place t1/t2 (c268/gen6.py, unit l24-gpl-l2): Show constraints OFF row placement, 12 shows. Read: python3 c268/place.py t1
   (template match + hlog moves). Find the rule (offset from pointer at show / hover start / approach side), land, send skasm the rule; then a
   Delete + right-click seed clicking the matched spot (lead wants OFF mode kept). Monitor: re-arm on run.log 'hm1216-g|hms1215-c|DONE L|rc=[^0]'.
   DONE 00:1x 12-17 USER GLYPH BUG capture queued 8ea52df016 (hm1216-gconc + -gconc-glyph, c268 gen/gen2/an/tab.py; lead relays to skasm): ON glyphs
