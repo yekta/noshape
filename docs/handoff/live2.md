@@ -33,9 +33,11 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   ALL 9 dim pairs + rectsel, plx, ibjoin-1/-2/-3, midorg-a/-b QUEUED (put-*.json in c271/c272). IB answer sent (lead relays; ruling: majority
   behaviour on rest, no delay): jump -> MIDPOINT; walk along the line 0.4-1 px off -> Origin usually (3/4); exact hit -> MIDPOINT; rested point beats it.
   rectsel: live tiles always OUTSIDE a small rect, Shift+click top midpoint ADDS the edge (sent skasm). plx: off-axis point->line always made.
-  NOW 07:30 12-17: DONE plx2 (6 cases x 2: all made 10.051) + dm455re (dm455's own steps: value box 10.05083 both takes) both QUEUED;
-  told lead (for skasm): point->line made wherever placed, dm455's 12-07 'no dim' stale. decision asked: PUT_OVERWRITE dm455 live file or keep
-  dm455re alongside. Lanes 2+4 idle, queue empty. Lane 4 was SIGNED OUT once (relogin2.sh 4).
+  NOW 07:5x 12-17: plx2, dm455re, dm455 OVERWRITE (lead) all QUEUED. trunk-15-1217 DONE+sent core; singularities-bsurf-1216 DONE+sent qa;
+  delete-crash-topo SKIPPED (lead (c); qa told). RUNNING lane 4 unit l24-smix-l4: hm1217-fillet-smix (c273/gen.py, js/chips.js; 8 cases, ok+
+  tooltip+undo each) for core fillet-smooth-mix-1217. NEXT: per case read state.tooltip at each hover step, dialog fields + js chips at
+  '-open' shots -> live/core/fillet-smooth-mix-1217/live.jsonl + index.md, REQUESTS answer, message core. Sketch/UI REQUESTS rows: all
+  answered (pointers added 07:50). Then queue empty.
   goff-place/-del/-jump QUEUED 12-17 (c268 gen6/7/8, place2/fit/del/jump.py, put-gpl/-gdel/-gjump.json;
   skasm + lead told). OFF row: after a WALK the nearer glyph centre sits ~40 px (35-42) on the perpendicular to the last move, screen-up side (vertical:
   down->left, up->right), -20..+9 along; after a JUMP mostly ~40 px straight above (3 outliers, history-dependent). Glyph click leaves the selection empty; Delete removes
