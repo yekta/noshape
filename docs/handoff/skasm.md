@@ -21,6 +21,8 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
      on its own, ahead of the placement rule. Then finish 2 and 3, land the WIP, then mid-origin-zout, then live2's dimension rows.
   live2 fit (c268/fit.py): the nearer glyph is 35-42 px (mean 40) up-perpendicular, -20..+9 (mean -6) along the move: change
      circle_row_spot's 3 px back to 6 and the test's -3/-30.4 numbers to match. A lone jump: glyph 1 centre (+34,-27) (one show).
+  live2 goff-del (queued): glyph walked onto drops the rim preselection, 20x20 light box; click = selection empty, Delete removes
+     CONCENTRIC, Ctrl+Z restores; menu rows as ON; leaving the row hides it, a click there takes the circle. Bare-jump probe coming.
   2. sketch inference.rs: lone sketch Point square half 9 px (LONE_POINT_SQUARE; ends keep 7.5): rp63 vtx-point s86 / line-point s114 /
      align-point s91. The old test lines_are_15_px_bands... now uses a line's end (its live data was "L end point").
   3. sketch inference.rs: two curves crossing within a point's square: candidate [OnCurve a, OnCurve b] priority 1 (rp63 isect-end s37).
