@@ -30,11 +30,12 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   valueless LINEAR; point->line past the line live perpendicular, ours nothing; look px (placed: ext gap live 8-9 vs ours 4.5, overshoot 3.6 vs 5.5,
   arrows 7.6 vs 8.5 wide, text 4 px left + darker); flip: live always draws dim line+arrows (never flipped, line runs under the whole text -31..+22 px),
   ours no dim line/arrows at 15-31 px. Matching: line always ALIGNED; pp H above/below x-span, V beside y-span, aligned inside box/corners (ours same).
-  TO LAND: ppa, ppb when their t2 finish (L4 unit l24-dim3-l4; text: the box rule).
-  RUNNING for skasm: lane 2 unit l24-dim3-l2c (c271/list2c): hm1217-ibjoin-1/-2 (c272/gen2.py: IB join vs Origin distance 36/30/14 px, walk vs
-  jump, zoom 16 out; mid-origin line at 14/30/60 px) then hm1217-midorg-a/-b (c272/gen.py), t1s then t2s. Lane 4 unit l24-dim3-l4b (c272/list4b):
-  hm1217-rectsel (c272/gen3.py: selected rect edges' glyph rows, Shift+click the top midpoint; qa rc102 sk37 s28) then hm1217-plx (c272/gen4.py:
-  point->line across a horizontal line 2-12 mm vs sloped 6-16 mm; dm455 had none at 8 mm). Reply to skasm (via lead while >200k) with px, land each pair.
+  ALL 9 dim pairs + rectsel, plx, ibjoin-1/-2/-3, midorg-a/-b QUEUED (put-*.json in c271/c272). IB answer sent (lead relays; ruling: majority
+  behaviour on rest, no delay): jump -> MIDPOINT; walk along the line 0.4-1 px off -> Origin usually (3/4); exact hit -> MIDPOINT; rested point beats it.
+  rectsel: live tiles always OUTSIDE a small rect, Shift+click top midpoint ADDS the edge (sent skasm). plx: off-axis point->line always made.
+  NOW 07:5x: lane 4 unit l24-dim3-l4d hm1217-plx2 t2 (gen6.py; t1: made in all 6 incl. dm455 EXACT on the x axis), then l24-dim3-l4e
+  hm1217-dm455re t1/t2 (dm455's own steps; 12-07 take said no dim). NEXT: if dm455re makes it, dm455 is stale: land plx2 + dm455re, tell lead
+  (for skasm): point->line is made wherever placed; maybe PUT_OVERWRITE dm455's live file. Lane 4 was SIGNED OUT once (relogin2.sh 4). Lane 2 idle.
   goff-place/-del/-jump QUEUED 12-17 (c268 gen6/7/8, place2/fit/del/jump.py, put-gpl/-gdel/-gjump.json;
   skasm + lead told). OFF row: after a WALK the nearer glyph centre sits ~40 px (35-42) on the perpendicular to the last move, screen-up side (vertical:
   down->left, up->right), -20..+9 along; after a JUMP mostly ~40 px straight above (3 outliers, history-dependent). Glyph click leaves the selection empty; Delete removes
@@ -45,8 +46,6 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   DONE 23:0x psui probes queued fe4b7d7b2b (hm1216-lkind/-lmid/-lmid2, c267; psui + lead told): a 3D click at a sketch line's midpoint picks its
   midpoint POINT (getType 9; state.js reports EDGE owner null: reader mislabel), elsewhere the line; on a selected line a midpoint click removes the line
   when the pointer comes along it, adds the point when it comes from elsewhere. Live: Escape does not clear a 3D selection; an empty click cleared 1 of 5.
-  DONE 22:31 INFERENCE MATRIX queued 9d1e367bf1 (sk1216-inf-*, 19 takes; lead relays to skasm): nearest wins except a sketch Point beats a nearer model
-  vertex (6.4 vs 7.6 px); Point reach 8.4-9.6 px effective, px-based (same at x2); alignment alone: no snap, no constraint.
   l24/c262 (gen.py cases -> body.fs; bin/lkapi.mjs REST via lane page). Scratch doc ed7bc3ac (keep until core is done, then delete).
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
 - put.py refuses when main's seed differs (PUT_OVERWRITE=1). Chains: wait on count > base (base = count BEFORE the predecessor). Recorder 12-14.1 list.submenu (DECISIONS e67545864e).
