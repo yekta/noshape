@@ -5,13 +5,12 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 (docs/TESTS.md).
 
 ## qa 12-17 14:34: `n` (Normal to) doesn't re-centre the view on the sketch's geometry (lead 12-17: camera after `n`, file for psui); owner psui
-- [ ] P2 **NORMAL-TO-RECENTRE (psui)** Camera right after `n`, live vs ours, over emptyq2's recordings (green 296ec557, 980 `n`
+- [ ] P1 **NORMAL-TO-RECENTRE (psui)** (lead 12-17 14:4x: P1, visible pan; psui after the s60 Sweep fix, before UIP-CLICK-PIXEL-TOL, which may not be needed after it) Camera right after `n`, live vs ours, over emptyq2's recordings (green 296ec557, 980 `n`
   presses): the scale (mmPerPixel) is identical in every case. In empty-start takes with no geometry yet, the camera is the same
   (569/569). When geometry exists, live pans its target to the centre of the geometry's bounding box (129 cases: e.g. pi176-int-*
   step 51, bbox x -9.95..30.06, z 10 -> live target (10.053, 0, 10)), while ours keeps the old target (0,0,0). That pans the view by
   35-73 px, and the fractional part of that pan is why free clicks in 17 takes round to the neighbouring pixel (UIP-CLICK-PIXEL-TOL).
-  Also 22 cases where live kept its target and ours differs, and dxf-fix-file starts (3) where ours zooms 0.984x live's. P2 per the
-  lead's note; it's a visible pan, so the lead may raise it. Script: qa-scratch/bin/clickoff.py + the camera pass in scores-1212.txt.
+  Also 22 cases where live kept its target and ours differs, and dxf-fix-file starts (3) where ours zooms 0.984x live's.  Script: qa-scratch/bin/clickoff.py + the camera pass in scores-1212.txt.
 
 ## qa 12-17 14:30: free sketch clicks land one pixel apart in a few empty-start takes (lead 12-17: scattered -> widen run.py's tolerance by one pixel); owner psui
 - [ ] P1 **UIP-CLICK-PIXEL-TOL (psui)** (psui 12-17 14:3x: run.py's click_placed_points already allows 2 px and the step-78 differences are within it; psui finds what still fails from the rr10 replay of hm1217-flow; the cause of the one-pixel flips is NORMAL-TO-RECENTRE below) tools/ui-parity/run.py compares sketch geometry at GEOMETRY_TOL_MM 0.01, but a free click
