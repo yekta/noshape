@@ -5,22 +5,16 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 
 ## NOW
 
-### STATE 12-17 11:42 UTC
-- QUEUED 89cd9aff (worktree skasm-win): block_part waits (wait_until !ui_busy and a region) after finish_sketch. Windows
-  CI red was a wall-clock race: regen `burst` (part_studio/mod.rs:915) is wall-clock; a burst regen waits on a 12 ms
-  executor timer that run_until_parked never fires. Failed job rerun on 38b2b59ee0 was in progress (flake check).
-- QUEUED adcd2620 (skasm-mac, folds 55fdedb7): midpoint jump stays MIDPOINT (rp72 zout + midorg-a match) + regen
-  debounce on cx.background_executor().now() (lead follow-up; part-studio-ui lib 1281 ok on the Mac).
-- FOUND (ibjoin-3 s129, debug build rp73 on vibex9, prints in ~/tmp/skasm/dbg.diff, SKDBG lines in
-  ~/tmp/skasm/rp73/*.stderr): the walk rule doesn't fire in the app because our pointer rests EXACTLY on the midpoint
-  (d=1e-15 px) 0.5 px off the Origin's level (line ends 30.5/-29.5 px, rest 0.5 px: every take point has the same
-  +0.5 px offset). Live's line ends are the same (8.3986/-8.1233 mm = 30.5/-29.5 px), so live ALSO rested on the
-  midpoint, 0.5 px off the level, and gave the Origin's alignment. So the rule should key on the POINTER (or midpoint)
-  being 0.1-1 px off the Origin's axis after a walk, not pointer-to-midpoint. The headless test
-  a_walk_along_a_line_resting_off_its_midpoint_* uses midpoint ON the axis + pointer off it: both pass with
-  "pointer 0.1-1 px off the Origin's axis". CHECK ibjoin-2 first (live: midpoint level with the Origin always MIDPOINT,
-  14-60 px; its geometry may have the same +0.5 offset: see how it differs, jump vs walk) and ibjoin-1 y10z16 s155,
-  midorg-b s38 (rp73 2nd take; was waiting on vibex9 slot behind qa uishards).
+### STATE 12-17 12:49 UTC
+- LANDED 89cd9aff as e1571b0162 (block_part wait); the Windows rerun of 50019728448 passed (flake). skasm-win removed.
+- QUEUED adcd2620 (skasm-mac): midpoint jump + regen debounce on the executor clock.
+- skasm-mac e375113da8 on top (to land after its checks): walk rule = after a walk along the line, rest within 1 px of
+  both the midpoint and the Origin's axis, >= 0.1 px off either -> Origin's alignment (ibjoin-1 s25: on the axis 0.5
+  px off the midpoint; ibjoin-3: on the midpoint 0.5 px off the axis). inference.rs: a woken point on the Origin
+  wins an equal-offset alignment over the external Origin point (midorg-b s38). scene: a crossing with a line end's
+  vertical/level along its own line is dropped for the on-line one (midorg-b s38 constraints). rp74 (first version):
+  ibjoin-2/-3, midorg-a match; ibjoin-1 s25 + midorg-b s38 differed -> fixed above, rp76 replay checking.
+- Trim-clears-region (hm1217-flow): psui's (worktree psui-tr). Live takes survey: only Trim with a region differs.
 - Not yet replayed (script ~/tmp/skasm/rp69.sh): rp63 set, dim-ppa/ppb/linea/lineb, rectsel, sk36-trim-rect-top-dims
   (rc102 s59), sk37-linear-pattern-rect-then-dim (rc102 s28).
 - hm1217-flow rows from live2 come first when they arrive.
