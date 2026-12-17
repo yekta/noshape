@@ -150,6 +150,21 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 - [ ] P2 **SHELL-TWO-VALENT-VERTEX (bool)** (lead 12-17): on shell corpus case 17488d26 ours splits 2 hyperbola edges at
   a vertex nothing else uses, where live has one edge each. Merge 2-valent vertices between edges of one curve when the
   shell is built.
+- [ ] P1 **SHELL-FAMILY-THIN (bool)** (lead 12-17; live/bool/shell-fuzz-1217 "timing"): 1b21da33's two picks
+  (faces 11 and 12) shelled thinner. Live builds both in 27 ms: 0.5 mm OK, 73 faces, 15544.014 mm³; 0.1 mm OK, 84
+  faces, 3170.947 mm³. Ours on 158529542e: 0.5 mm refused at the slab work bound (4.5 M steps, 23.8 s on a loaded
+  vibe2); 0.1 mm fails every route in 1.5 s. Build both as live does.
+- [ ] P1 **SHELL-FAMILY-REFUSED (bool)** (lead 12-17): four more shell corpus cases near 1b21da33 that ours refuses
+  on 158529542e (vibe2 under load): bf37be35 (1b21's body, faces 21+22, 0.5 mm) refused at the work bound in 28.3 s;
+  34128ac8 (1b21's body, face 22, 0.1 mm) fails in 1.9 s; 0f8ff1a9 and ca43c447 (40-face variants, face 33, 0.1 mm)
+  fail in 4.3 s and 2.4 s. All synthetic (core's fuzz seeds 3000-3029). Live's volume and face count asked: REQUESTS
+  18:25 (bf37 / 34128) and 18:55 (0f8 / ca43); fill them in here, then build each as live does.
+- [ ] P1 **SPEED-SHELL-96-SLABS (bool)** (lead 12-17 18:4x; does not hold the 158529542e land): 1b21da33's Shell takes
+  5.7 s on the Mac (release; 3.43 M work steps, 96 slabs built twice) against live's 23 ms (regenTime, 22-24 ms x3). Of
+  it, ours declines the 96-slab fuse only after 1.3 s (crates/brep arrange.rs "a non-manifold result"), and OCCT's
+  tree fuse runs twice (1.6 + 1.7 s). Decline early (or skip ours past 64 slabs), then cut the second build. The wait
+  is not silent: a regeneration past 900 ms shows the working overlay (part_studio/pending.rs OVERLAY_DELAY) until its
+  result or error, also during a 28 s refusal.
 - [ ] P1 **CUT1214-SHELL4-BOP-GPF (bool)** (qa 12-14 18:2x, compat/cut-1214-1815.txt + re-run on vibe2): ticket doc bop-pairs-gpf-5267, Part Studio 1 › Shell 4 Ok in v0.4.98 and on green fa58afcf, Error 'Could not shell part with selections.' on 81a50ec9 (= v0.4.99); Part 6 volume 13198.56 -> 67628.74, Part 4 5241.398 -> 5207.741. fa58afcf..81a50ec9 modelling commits: e4518bae96 (bool: a Shell's slab fuse that drops a piece is redone two at a time; likeliest), 99297415dd (core: two lines' rounds at a sharp corner), a3993857c5 (evCollision de-dup, psui). Fix: Shell 4 Ok again, compat on a green with the fix.
 - [x] P3 **EV1213-HOLE-OK-ENABLED-WITHOUT-POINTS (psui)** (qa 12-14 19:1x, live2 30bf53901a, green 0be9241f9, uipv-l2c09 on vibex9 15/16, 555/582): Hole opened with a vertex preselected; the vertex is dropped and "Sketch points to place holes" is empty and in error in both, but live's OK is disabled and ours is enabled (ev1213-vertex-preselected-open-hole-hover-set s4-s30 .dialog.ok live "disabled" / ours "enabled"; every other field matches).
   - [x] verified (qa 12-14 22:05, green 4fb960b45, fix 51d24418a9, suite uipv-psuifix4 on vibex9: 4/4, 179/179: ev1213-vertex-preselected-open-hole-hover-set, ev1214-point-preselected-open-hole-hover-set, ev1214-hole-open-sketch-points-hover-set, ev1214-hole-point-picked-hover-set match)
