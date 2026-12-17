@@ -434,3 +434,7 @@ bool's gate (42fb2081) regenerates documents saved by main's build with the bran
 
 ## 2026-12-16 20:xx UTC: a slowdown vs v0.4.89 on a feature still faster than live is P1 (amends the 12-15 07:0x ruling)
 BSURF-TANGENT-SPEED: singularities' Boundary surface went 415 -> 1176 ms with core's tangency fix 84cda66bff, but live takes 1370 ms (live2, median of 3). A feature 20% and 0.1 s slower than v0.4.89 that is still at or under live's time is a P1, worked after the P0s; one slower than live stays P0. The release hold rule (vs the last release) is unchanged.
+
+## 2026-12-17 18:5x: Fillet with smooth edges among the picks (dock, core)
+- The user's dock (built and saved in live) shows live keeps a smooth picked edge in a mixed pick: its saved names match the result that keeps them (v0.4.102). Until a live capture shows otherwise, a mixed pick keeps its smooth edges in the operation as v0.4.102 did; only a pick of smooth edges alone fails with "Could not fillet smooth edges." (fillet-smooth-mix-1217's "dropped" is re-checked on a synthetic analogue: a groove round's tangent edges picked with the rim's sharp edges).
+- The smoothness test samples along the whole edge, not one point.
