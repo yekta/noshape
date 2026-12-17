@@ -131,6 +131,15 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   pair in the tree loses the volume and why its fuse doesn't fail. The fix for SPEED-SLAB-PAIRS no longer runs the redo
   there (the uncovered point lay outside the part), so reproduce it with ShellMethod::Slabs on the T1's input,
   forcing the redo.
+- [ ] P2 **SHELL-LIP-BEHIND-REMOVED-FACES (bool)** (lead 12-17 16:0x; live capture onshape-research/live/bool/shell-fuzz-1217):
+  shell corpus case 1b21da33 (40-face part, inward 1 mm, removed faces 11 and 12). Live: 49 faces, 18598.695 mm³; ours
+  (family WIP): 48 faces, 18615.428 mm³. Live also takes away the triangular lip behind the removed faces (0.577 x 1.0
+  mm across, 59 mm long, about 17 mm³): it trims the 34.064 mm² face to 0.577 and the 222.268 mm² face to 155.296, and
+  the floor at y +20, z -19 grows from 2088 to 2146 mm² (merged). Ours keeps the lip because it lies within t of kept
+  faces. Find live's rule and match it.
+- [ ] P2 **SHELL-TWO-VALENT-VERTEX (bool)** (lead 12-17): on shell corpus case 17488d26 ours splits 2 hyperbola edges at
+  a vertex nothing else uses, where live has one edge each. Merge 2-valent vertices between edges of one curve when the
+  shell is built.
 - [ ] P1 **CUT1214-SHELL4-BOP-GPF (bool)** (qa 12-14 18:2x, compat/cut-1214-1815.txt + re-run on vibe2): ticket doc bop-pairs-gpf-5267, Part Studio 1 › Shell 4 Ok in v0.4.98 and on green fa58afcf, Error 'Could not shell part with selections.' on 81a50ec9 (= v0.4.99); Part 6 volume 13198.56 -> 67628.74, Part 4 5241.398 -> 5207.741. fa58afcf..81a50ec9 modelling commits: e4518bae96 (bool: a Shell's slab fuse that drops a piece is redone two at a time; likeliest), 99297415dd (core: two lines' rounds at a sharp corner), a3993857c5 (evCollision de-dup, psui). Fix: Shell 4 Ok again, compat on a green with the fix.
 - [x] P3 **EV1213-HOLE-OK-ENABLED-WITHOUT-POINTS (psui)** (qa 12-14 19:1x, live2 30bf53901a, green 0be9241f9, uipv-l2c09 on vibex9 15/16, 555/582): Hole opened with a vertex preselected; the vertex is dropped and "Sketch points to place holes" is empty and in error in both, but live's OK is disabled and ours is enabled (ev1213-vertex-preselected-open-hole-hover-set s4-s30 .dialog.ok live "disabled" / ours "enabled"; every other field matches).
   - [x] verified (qa 12-14 22:05, green 4fb960b45, fix 51d24418a9, suite uipv-psuifix4 on vibex9: 4/4, 179/179: ev1213-vertex-preselected-open-hole-hover-set, ev1214-point-preselected-open-hole-hover-set, ev1214-hole-open-sketch-points-hover-set, ev1214-hole-point-picked-hover-set match)
