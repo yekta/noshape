@@ -786,6 +786,17 @@ fn rows() -> Vec<Row> {
             let rows = l.menu(cx);
             expect((rows.iter().any(|r| r == "Copy Part 1"), rows.iter().any(|r| r == "Where used…")), (true, true), "(Copy Part 1, Where used…)")
         } },
+        Row { id: "menu / the row and a face selected", live: "cm1216-part-row s40 (Part 1's row, then a face of it): no Copy Part 1, Where used… stays", gap: false, check: |l, cx| {
+            cx.update(|cx| {
+                l.view.update(cx, |v, _| {
+                    let b = v.display.bodies.iter().find(|b| b.name == "Part 1");
+                    v.selection = b.map(|b| Reference::Body(b.id.clone())).into_iter().chain(b.and_then(|b| b.face_refs.first().cloned())).collect();
+                })
+            });
+            l.right_click(cx, "part:Part 1");
+            let rows = l.menu(cx);
+            expect((rows.iter().any(|r| r == "Copy Part 1"), rows.iter().any(|r| r == "Where used…")), (false, true), "(Copy Part 1, Where used…)")
+        } },
         Row { id: "menu / two parts", live: "Properties… | Assign material for 2 parts… | Edit appearance for 2 parts… | Check interference for 2 parts… | Boolean | Copy 2 items | Hide | Hide other parts | Hide all parts | Isolate… | Make transparent… | Export… | Delete", gap: false, check: |l, cx| {
             l.click(cx, "part:Part 1", NONE);
             l.click(cx, "part:Part 2", NONE);

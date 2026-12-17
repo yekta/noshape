@@ -148,10 +148,15 @@ impl PartStudioView {
         // vertex-menu, -front-top-edge-section-view-name, qa EV1213-VERTEX-MENU-WITH-FACE-SELECTED).
         // The subject is the selection plus the right-clicked entity, selected or not (live cm375-edge-face-sel).
         let subject = || self.selection.iter().chain(target_ref.as_ref().filter(|_| !target_selected));
-        // (An edge's midpoint counts as a vertex: live's take right-clicked the edge there.)
+        // (An edge's midpoint counts as a vertex when it's right-clicked, live's take right-clicked the edge there, or the
+        // menu is the selection's, from empty space; a face right-clicked with a midpoint selected keeps View normal to:
+        // live cm1216-face, -part, -empty s40.)
+        let on_empty = self.hover.is_none();
         let mixed = matches!(target_ref, Some(Reference::Face(_) | Reference::Edge(_) | Reference::Vertex(_) | Reference::Implicit { .. }))
             && subject().any(|r| matches!(r, Reference::Face(_)))
-            && subject().any(|r| matches!(r, Reference::Edge(_) | Reference::Vertex(_) | Reference::Implicit { .. }));
+            && subject().any(|r| matches!(r, Reference::Edge(_) | Reference::Vertex(_)) || (matches!(r, Reference::Implicit { .. }) && (on_empty || Some(r) == target_ref.as_ref())));
+        // An edge with a vertex or point: no Fillet… or Chamfer… (live cm1216-edge s40; two edges keep them).
+        let points_in_subject = subject().any(|r| matches!(r, Reference::Vertex(_) | Reference::Implicit { .. }));
         let kind = if mixed && matches!(kind, Some(PickKind::Edge | PickKind::Vertex)) { Some(PickKind::Face) } else { kind };
         let planar_target = planar;
         let cylinder = !mixed && target_ref.as_ref().is_some_and(|r| self.cylinder_face(r));
@@ -706,7 +711,7 @@ impl PartStudioView {
                             m = m.item(item("Paste sketch", Box::new(move |this, _, cx| this.paste_sketch_onto(rp.clone(), cx))));
                         }
                         m = m.separator();
-                    } else if k == PickKind::Edge {
+                    } else if k == PickKind::Edge && !points_in_subject {
                         // Live (menus/rmb-ps-edge): no icons on these two.
                         m = m.item(plain_tool("Fillet…", "fillet", &r)).item(plain_tool("Chamfer…", "chamfer", &r)).separator();
                     }
@@ -842,7 +847,8 @@ impl PartStudioView {
                         if section && in_section_plane && k == PickKind::Face {
                             m = m.item(item("View normal to section plane", Box::new(|this, _, cx| this.view_normal_to_section(cx))));
                         }
-                    } else if linear_edge {
+                    } else if linear_edge && target_alone {
+                        // (Only the edge alone: live cm1216-edge s40 with a vertex, ev1212-view-menu-two-edges-selected-items.)
                         let ra = r.clone();
                         m = m.item(item("Align view with vertical axis", Box::new(move |this, _, cx| this.align_view_vertical(&ra, cx))));
                     }

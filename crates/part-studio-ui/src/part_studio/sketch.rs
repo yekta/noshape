@@ -8044,7 +8044,19 @@ impl PartStudioView {
                     this.viewport.update(cx, |vp, cx| vp.animate_to_direction(fwd, up, cx));
                 })));
             }
-            if let Some(cid) = dim {
+            if let Some(cid) = dim.filter(|_| !dim_is_dimension && n > 0 && !tool_active) {
+                // A glyph right-clicked with entities selected: the glyph's constraint joins them (live cm1216-sk-constraint
+                // s58, a line selected: "Delete 2 sketch entities").
+                let label = format!("Delete {} sketch entities", n + 1);
+                m = m.separator().item(item(&label, Box::new(move |this, w, cx| {
+                    if let Some(ed) = &mut this.sketch
+                        && !ed.selected_constraints.contains(&cid)
+                    {
+                        ed.selected_constraints.push(cid);
+                    }
+                    this.sketch_delete(w, cx)
+                })).icon_name("menu-delete"));
+            } else if let Some(cid) = dim {
                 let label = if dim_is_dimension { "Delete dimension" } else { "Delete sketch entity" };
                 m = m.separator().item(item(label, Box::new(move |this, w, cx| this.dim_menu_action(cid, "delete", w, cx))).icon_name("menu-delete"));
             } else if n > 0 && !tool_active {

@@ -3492,7 +3492,8 @@ impl PartStudioView {
                     if self.edit.is_some() || self.sketch.is_some() {
                         return None;
                     }
-                    let r = self.selection.last()?;
+                    // (A face, edge or vertex before a point: live cm1216-empty s40, a face and a midpoint give the face's rows.)
+                    let r = self.selection.iter().rev().find(|r| matches!(r, Reference::Face(_) | Reference::Edge(_) | Reference::Vertex(_))).or(self.selection.last())?;
                     let kind = match r {
                         Reference::Face(_) => PickKind::Face,
                         Reference::Edge(_) => PickKind::Edge,
@@ -6222,13 +6223,15 @@ impl PartStudioView {
                     let this = view.read(cx);
                     (this.studio(cx).and_then(|s| s.part_properties.get(&b)).is_some_and(|p| p.material.is_some()), this.ui.com.as_ref().is_some_and(|(c, _)| *c == b))
                 };
-                let (parts, others) = {
+                let (parts, others, row_with_more) = {
                     let this = view.read(cx);
                     let mut parts: Vec<BodyId> = this.selection.iter().filter_map(|r| if let Reference::Body(x) = r { Some(x.clone()) } else { None }).collect();
                     if !parts.contains(&b) {
                         parts.push(b.clone());
                     }
-                    (parts, !this.selected_features.is_empty() || this.selection.iter().any(|r| !matches!(r, Reference::Body(_) | Reference::Face(_) | Reference::Edge(_) | Reference::Vertex(_))))
+                    // The row selected with a face of it: no Copy Part 1 (live cm1216-part-row s40; a face alone keeps it).
+                    let row_with_more = this.selection.contains(&Reference::Body(b.clone())) && this.selection.len() > 1;
+                    (parts, !this.selected_features.is_empty() || this.selection.iter().any(|r| !matches!(r, Reference::Body(_) | Reference::Face(_) | Reference::Edge(_) | Reference::Vertex(_))), row_with_more)
                 };
                 if parts.len() > 1 {
                     let left_out = view.read(cx).display.bodies.len() > parts.len();
@@ -6270,7 +6273,7 @@ impl PartStudioView {
                         }
                     })))
                     // Copy Part N (live: right after Copy here…).
-                    .when(solid_part && !others, |m| m.item(item(&format!("Copy {part_name}"), Box::new({
+                    .when(solid_part && !others && !row_with_more, |m| m.item(item(&format!("Copy {part_name}"), Box::new({
                         let b = b.clone();
                         move |this, _, cx| this.copy_part(b.clone(), cx)
                     })).icon_name("menu-copy")))

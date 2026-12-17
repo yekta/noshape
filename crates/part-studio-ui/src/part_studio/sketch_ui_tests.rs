@@ -7549,7 +7549,7 @@ fn graphics_menus_over_a_selection_as_live(cx: &mut TestAppContext) {
     assert_eq!(mixed, live(&format!("Edit Extrude 1… · Edit Sketch 1… · Show dimensions · Show dependencies of Extrude 1… · Hide Part 1 · Curve/surface analysis… · Isolate… · Make transparent… · Section view… · {tail} · Delete Part 1… · Delete Extrude 1 · Assign material for Part 1… · Edit appearance for Part 1… · Add appearance to face…")), "a face and an edge");
     // An edge right-clicked with the face selected: the same (live2 cm375-edge-face-sel, retaken 12-13).
     let edge2 = cx.update(|cx| view.read(cx).display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).and_then(|b| b.edge_refs.first().cloned())).expect("an edge");
-    assert_eq!(menu(cx, vec![top.clone()], edge2, noshape_scene::builder::PickKind::Edge), mixed, "an edge with the face selected");
+    assert_eq!(menu(cx, vec![top.clone()], edge2.clone(), noshape_scene::builder::PickKind::Edge), mixed, "an edge with the face selected");
     // A corner vertex right-clicked with the top face selected: the same rows (live2
     // ev1213-top-face-selected-rclick-corner-vertex-menu s4-7, qa EV1213-VERTEX-MENU-WITH-FACE-SELECTED).
     let vertex2 = cx.update(|cx| view.read(cx).display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).and_then(|b| b.vertex_refs.first().cloned())).expect("a vertex");
@@ -7560,8 +7560,20 @@ fn graphics_menus_over_a_selection_as_live(cx: &mut TestAppContext) {
     assert_eq!(part, live(&format!("Edit Extrude 1… · Edit Sketch 1… · Show dimensions · Show dependencies of Extrude 1… · Hide Part 1 · Curve/surface analysis… · Isolate… · Make transparent… · Section view… · {tail} · View normal to · Delete Part 1… · Delete Extrude 1 · Assign material for Part 1… · Edit appearance for Part 1… · Add appearance to face…")), "a face with the part selected");
     // vertex: nothing selected.
     let vertex = cx.update(|cx| view.read(cx).display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).and_then(|b| b.vertex_refs.first().cloned())).expect("a vertex");
-    let corner = menu(cx, vec![], vertex, noshape_scene::builder::PickKind::Vertex);
+    let corner = menu(cx, vec![], vertex.clone(), noshape_scene::builder::PickKind::Vertex);
     assert_eq!(corner, live("Edit Extrude 1… · Edit Sketch 1… · Show dimensions · Show dependencies of Extrude 1… · Hide Part 1 · Isolate… · Make transparent… · Copy Part 1 · Create Drawing of Part 1… · Export… · Where used for Part 1… · Select · Select other… · Zoom to fit · Delete Part 1… · Delete Extrude 1 · Assign material for Part 1… · Edit appearance for Part 1…"), "a vertex");
+    // Live cm1216 s40 (both takes): an edge and a vertex, the edge right-clicked: no Fillet…, Chamfer… or Align view.
+    let lit = |cx: &mut TestAppContext, r: Option<Reference>| view.update(cx, |v, _| v.hover = r);
+    lit(cx, Some(edge2.clone()));
+    let edge_vertex = menu(cx, vec![edge2.clone(), vertex.clone()], edge2.clone(), noshape_scene::builder::PickKind::Edge);
+    assert_eq!(edge_vertex, live(&format!("Edit Extrude 1… · Edit Sketch 1… · Show dimensions · Show dependencies of Extrude 1… · Hide Part 1 · Curve/surface analysis… · Isolate… · Make transparent… · {tail} · Delete Part 1… · Delete Extrude 1 · Assign material for Part 1… · Edit appearance for Part 1…")), "an edge and a vertex");
+    // The top face and an edge's midpoint: the face right-clicked keeps View normal to, as with the part's row selected;
+    // from empty space the menu is the face's without it.
+    let mid = Reference::Implicit { on: Box::new(edge2.clone()), inference: noshape_model::reference::Inference::Midpoint };
+    lit(cx, Some(top.clone()));
+    assert_eq!(menu(cx, vec![top.clone(), mid.clone()], top.clone(), noshape_scene::builder::PickKind::Face), part, "the face, a midpoint selected");
+    lit(cx, None);
+    assert_eq!(menu(cx, vec![top.clone(), mid], top.clone(), noshape_scene::builder::PickKind::Face), mixed, "empty space, a face and a midpoint selected");
 }
 
 /// Live tg216-form-mc s16: a field taking only mate connectors (Tag's Form origin mate connector) makes one inside the
@@ -10148,6 +10160,36 @@ fn a_dimensions_menu_as_lives(cx: &mut TestAppContext) {
     let got: Vec<String> = labels.into_iter().filter(|l| l != "———").collect();
     let want = ["Change to driven dimension", "Confirm Sketch 1", "Copy sketch", "Show all", "Curve/surface analysis…", "Select", "Select other…", "Zoom to fit", "View normal to sketch plane", "Delete dimension"];
     assert_eq!(got, want.map(String::from).to_vec());
+}
+
+/// Live cm1216-sk-constraint s58 (both takes): a constraint glyph right-clicked with a line selected offers "Delete 2
+/// sketch entities" (the line and the constraint).
+#[gpui::test]
+fn a_glyphs_menu_over_a_selected_line_counts_both(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "sketch-glyph-menu", Tool::Line);
+    click(cx, window, &view, (500., 400.));
+    click(cx, window, &view, (640., 400.));
+    keys(cx, window, &["escape"]);
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.activate_tool(Tool::Select, w, cx);
+            let (line, cid) = v
+                .with_sketch(cx, |_, data| {
+                    let l = data.sketch.entities().find(|e| e.kind() == noshape_sketch::EntityKind::Line).unwrap().id;
+                    let c = data.sketch.constraints().find(|c| matches!(c.kind, noshape_sketch::ConstraintKind::Horizontal { .. })).map(|c| c.id);
+                    (l, c.or_else(|| data.sketch.add_constraint(noshape_sketch::ConstraintKind::Horizontal { a: l, b: None }).ok()))
+                })
+                .unwrap();
+            let cid = cid.expect("the line's Horizontal");
+            v.sketch.as_mut().unwrap().selection = vec![line];
+            v.hover = None;
+            v.open_sketch_context_menu(gpui_kit::point(px(600.), px(400.)), Some(cid), w, cx);
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    let labels = cx.update(|cx| view.read(cx).context_menu.as_ref().map(|(_, m, _)| m.read(cx).labels()).unwrap_or_default());
+    assert_eq!(labels.last().map(String::as_str), Some("Delete 2 sketch entities"), "{labels:?}");
 }
 
 /// Lead 11-06, the display cache: a regenerated display comes back from the cache as it was; shown in its place the
