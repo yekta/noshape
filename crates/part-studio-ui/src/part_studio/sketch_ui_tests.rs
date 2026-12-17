@@ -1929,6 +1929,34 @@ fn a_new_sweep_reads_both_empty_fields_red(cx: &mut TestAppContext) {
     assert!(cx.update(|cx| dialog.read(cx).field_error("profiles").is_some()), "profiles red too");
 }
 
+/// Live2 hm1217-sweep-pre: Sweep opened on a preselection fills only its profiles; a sketch line, alone or beside a
+/// region, never goes to Sweep path and drops.
+#[gpui::test]
+fn a_preselection_fills_only_sweeps_profiles_never_its_path(cx: &mut TestAppContext) {
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [20, 10]] }] },
+        { "type": "newSketch", "name": "Sketch 2", "plane": "Front", "shapes": [{ "line": [[10, 0], [10, 40]] }] },
+    ] });
+    let (window, view) = part_studio_from(cx, "sweep-pre", Some(start));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.sketches.len() == 2);
+    let (region, line) = cx.update(|cx| {
+        let v = view.read(cx);
+        let (s1, s2) = (&v.display.sketches[0], &v.display.sketches[1]);
+        (Reference::SketchRegion { sketch: s1.feature, key: s1.regions.first().expect("a region").key.clone() }, Reference::SketchEntity { sketch: s2.feature, entity: s2.curves[0].entity })
+    });
+    let mut got = Vec::new();
+    for sel in [vec![line.clone()], vec![region.clone(), line.clone()]] {
+        view.update(cx, |v, _| v.selection = sel);
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("sweep", w, cx))).unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        let d = cx.update(|cx| view.read(cx).edit.as_ref().expect("the Sweep dialog").dialog.clone());
+        got.push((picks(cx, &d, "profiles"), picks(cx, &d, "path")));
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.cancel_edit(w, cx))).unwrap();
+        wait_until(cx, window, |cx| view.read(cx).edit.is_none());
+    }
+    assert_eq!(got, [(vec![], vec![]), (vec![region], vec![])], "(profiles, path): the line alone, the region and the line");
+}
+
 /// Live2 feature-dialogs-1119 (rv.png): Revolve with its face picked and no axis yet fails asking for the axis, and the
 /// face stays drawn as picked, not in the failing red.
 /// qa ERR-SM-BAD-SELECTION-RED (live errors-1123 sheet-metal fl-joint2): a Flange on a joint edge of Flange 1's bend

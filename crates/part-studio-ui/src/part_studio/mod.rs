@@ -8888,6 +8888,10 @@ fn preselect(ty: &FeatureType, feature: &mut Feature, selection: &[Reference], p
                 q.extend(fits.into_iter().take(max_picks.unwrap_or(usize::MAX)));
                 return;
             }
+            // Sweep's path never fills from a preselection: what its profiles don't take drops (live2 hm1217-sweep-pre).
+            if ty.id == "sweep" {
+                return;
+            }
         }
     }
 }
