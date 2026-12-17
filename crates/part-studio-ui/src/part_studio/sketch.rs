@@ -6628,11 +6628,12 @@ impl PartStudioView {
                         hang = true;
                         (x, y, -10.0 + 22.0 * kf, 14.0)
                     } else if matches!(data.sketch.curve(g.entity), Some(noshape_sketch::Curve2::Circle { .. })) {
-                        // A circle's row: left of it at its centre's height, its last glyph 10 px off the rim on a grey
-                        // leader, the first outermost (live cc206-concentric-fixed-second sel and con, of156-fix-dim fix;
-                        // live2 hm1216-gconc, Show constraints on: Concentric then Equal centred 42 and 20 px out).
+                        // A circle's row: left of it at its centre's height, its first glyph centred 41 px out from the
+                        // rim on a grey leader, the next 22 px on, at any zoom (live2 hm1216-gconc, -gon-zd, Show
+                        // constraints on: Concentric then Equal centred 41-42 and 18-20 px out; hm1216-gsel: Concentric
+                        // deleted, Equal moves into its slot).
                         side_leader = kf == 0.0;
-                        (x, y, -30.0 - 22.0 * (n - 1.0 - kf), -9.0)
+                        (x, y, -51.0 + 22.0 * kf, -9.0)
                     } else if let (true, Some(noshape_sketch::Curve2::Arc { center, .. })) = (show_all, data.sketch.curve(g.entity)) {
                         // Show constraints on, an arc's row is centred 20 px out from its middle along the radius
                         // (live constraint-glyphs-1209).

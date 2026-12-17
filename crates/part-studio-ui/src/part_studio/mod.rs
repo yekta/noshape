@@ -9400,6 +9400,15 @@ impl Render for PartStudioView {
                     this.toggle_shortcut_sheet(window, cx);
                     return;
                 }
+                // An open context menu goes alone: a glyph's stays selected, hovered or not (live2 hm1216-gsel).
+                if this.context_menu.is_some() {
+                    this.close_context_menu_in(window, cx);
+                    // (It ends an isolate or make transparent too, live 10-27.)
+                    if this.ui.isolate.is_some() {
+                        this.exit_isolate(window, cx);
+                    }
+                    return;
+                }
                 // A feature dialog's Create variable popup, before the dialog itself.
                 if let Some(d) = this.edit.as_ref().map(|e| e.dialog.clone())
                     && d.update(cx, |d, cx| d.escape_create_variable(window, cx))
