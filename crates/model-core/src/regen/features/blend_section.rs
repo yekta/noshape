@@ -3850,7 +3850,9 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
     type Ends = [Option<(Vec<Shape>, Vec<DVec3>)>; 2];
     // (A ball rolled onto a face beside the edge: its supports, the face, its centre, its touch points.)
     type Onto = ([Support; 2], usize, DVec3, [DVec3; 2]);
-    let build = |c: &ChainEdge, e: &BallEdge, own: &[(usize, BallEdge)]| -> FResult<Ball> {
+    // (`folds`: a ball behind the last one is skipped as over a bump; none where most of the edge's balls are, the edge
+    // then built again without (cli-draft-hang's Fillet 4: 39 of 40 skipped, its round tried on to 3.1 s from 1.1).)
+    let build = |c: &ChainEdge, e: &BallEdge, own: &[(usize, BallEdge)], folds: bool| -> FResult<Option<Ball>> {
         halt()?;
         let corner_end = |q: DVec3| corner_ends.iter().find(|(i, v, _)| *i == c.index && near(*v, q)).map(|(.., e)| *e);
         let ends = [
@@ -3928,7 +3930,7 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
                 None => section(c.start + d * s0)?,
             };
             let tool = k::extrude(&k::make_face_from_wire(&first, true)?, d * (s1 - s0))?.shape;
-            return Ok(Ball::Tool(trim_by_walls(tool, walls.iter().flatten(), r)?));
+            return Ok(Some(Ball::Tool(trim_by_walls(tool, walls.iter().flatten(), r)?)));
         }
         let info = c.shape.edge_info()?;
         // An arc between a plane square to its axis and a cylinder about it: the balls' centres run round that axis, the
@@ -3997,7 +3999,7 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
             if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() {
                 eprintln!("ball torus: {:.4} rad from {:.4}: valid {} volume {:?}", phi1 - phi0, phi0, tool.is_valid(), tool.volume());
             }
-            return Ok(Ball::Tool(tool));
+            return Ok(Some(Ball::Tool(tool)));
         }
         let at = |f: f64| -> FResult<(DVec3, DVec3)> {
             let t = info.first_param + (info.last_param - info.first_param) * if c.forward { f } else { 1.0 - f };
@@ -4177,7 +4179,8 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
             // (A ball behind the last one along the edge: where the edge turns tighter than its balls' offset, the planes
             // square to it fold their path back over itself, c2-surf-workshop-knifehandle's Fillet 1 over its cap's top
             // bumps; the path goes on from where it passes the last ball.)
-            if e.convex
+            if folds
+                && e.convex
                 && (closed || k < n)
                 && plane.is_none()
                 && let (Some(&b), Some(&pb)) = (centres.last(), centres_at.last())
@@ -4444,6 +4447,9 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
             }
             runs[end] = Some((more, more_starts));
         }
+        if folded * 2 > n {
+            return Ok(None);
+        }
         // Balls that jump from one station to the next, or a section far off the others' size (a junction's ball
         // taken on another branch): a loft through them comes out inside out or vast (c2-hunting-knife's Fillet 8 on
         // its lean handle: two such lofts, 440 ms, then declined anyway). Declined before lofting.
@@ -4472,7 +4478,13 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
             true => (breaks, sec_on),
             false => Default::default(),
         };
-        Ok(Ball::Loft(secs, closed, starts, n, turn, Box::new(runs), switched))
+        Ok(Some(Ball::Loft(secs, closed, starts, n, turn, Box::new(runs), switched)))
+    };
+    let build_edge = |c: &ChainEdge, e: &BallEdge, own: &[(usize, BallEdge)]| -> FResult<Ball> {
+        match build(c, e, own, true)? {
+            Some(ball) => Ok(ball),
+            None => build(c, e, own, false)?.ok_or_else(|| fail("the rolling balls fold back")),
+        }
     };
     use rayon::prelude::*;
     let legacy = k::kernel_legacy();
@@ -4480,7 +4492,7 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
         .iter()
         .map(|c| chain.iter().enumerate().filter(|(_, d)| [d.start, d.end].iter().any(|&x| near(x, c.start) || near(x, c.end))).map(|(i, _)| (i, edges[i].forked())).collect())
         .collect();
-    let built = chain.par_iter().zip(edges.par_iter()).zip(forks.par_iter()).map(|((c, e), own)| k::with_kernel_legacy(legacy.clone(), || build(c, e, own))).collect::<FResult<Vec<_>>>()?;
+    let built = chain.par_iter().zip(edges.par_iter()).zip(forks.par_iter()).map(|((c, e), own)| k::with_kernel_legacy(legacy.clone(), || build_edge(c, e, own))).collect::<FResult<Vec<_>>>()?;
     // Each support run's sections, starts and faces, from the section a contact crosses at to the next.
     type Run = (Vec<Shape>, Vec<DVec3>, [usize; 2]);
     let mut support_runs: Vec<Vec<Run>> = built
