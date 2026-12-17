@@ -4,6 +4,14 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## qa 12-17 22:1x: a selected horizontal line carried by an end drag moves only vertically (hm1217-dragst-sk cell i); owner skasm
+- [ ] **SKETCH-DRAG-CARRY-SEL (skasm)** (qa, live2's hover x state cells, lead P0; green ccbaf4427a, live's click pixels; 4/6 dragst takes match,
+  686/728 states). Sketch on the block's top face: line 1 (5.16, 10.04)-(25.06, 10.04) HORIZONTAL, line 2 (5.16, 20.18)-(20.09, 25.15). Line 1
+  selected (click at (9,10)), then line 2's free end dragged from (20,25) to (21,10) and released. Live: nothing lights, no constraint, line 1
+  moves with the drag by the full delta (1.07, -15.11) mm to (6.22, -5.07)-(26.13, -5.07); line 2's end at (21.15, 10.04). Ours: line 2's end
+  the same, line 1 moves by (0, -15.11) only, to (5.16, -5.07)-(25.06, -5.07). Takes tests/ui-parity/hm1217-dragst-sk--t1 (s90) / --t2 (s94);
+  our states /root/qa-scratch/suites/dragst/out/; rerun: bin/uiscore.sh dragst '<take ERE>'.
+
 ## qa 12-17 21:4x: setting a circle's diameter also resizes a concentric circle with no dimension (hm1217-flow s129); owner skasm
 - [ ] **SKETCH-DIM-CONCENTRIC (skasm)** (qa, hm1217-flow rescore on green ccbaf4427a with live's click pixels; both takes, 564/598 states, step 123 now
   matches after psui's dc497d348d). Sketch 1: circle 1 at (20, 14.9315) r 4.9315 carries a DIAMETER dimension 9.863011; circle 2 is
