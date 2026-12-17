@@ -3471,10 +3471,11 @@ impl PartStudioView {
     /// The open sketch is slow to solve (its last regeneration took 50 ms or more): its dimension edits solve and its
     /// edits regenerate off the UI thread.
     fn sketch_solves_slowly(&self, _cx: &App) -> bool {
+        // Tests choose (`ui.slow_sketch`), never a loaded runner's regeneration time (Windows CI 12-17: a typed value
+        // still solving off the UI thread when the sketch closed).
         #[cfg(test)]
-        if self.ui.slow_sketch {
-            return self.sketch.is_some();
-        }
+        return self.ui.slow_sketch && self.sketch.is_some();
+        #[cfg(not(test))]
         self.sketch.as_ref().is_some_and(|ed| self.display.feature_state(ed.feature).is_some_and(|s| s.time_ms >= 50.0))
     }
 
