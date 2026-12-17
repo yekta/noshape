@@ -1,32 +1,31 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-17 10:12 UTC. Read docs/DECISIONS.md
+Updated 2026-12-17 10:50 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 12-17 10:12 UTC
-- a6d4a5b3 (item 2 fix-forward + mid-origin walk rule) queued 07:5x; the lead reports its land.
-- COMMITTED in skasm-mac, NOT queued: efc1f688b7 (on a6d4a5b3). (1) A Line start JUMPED onto a midpoint 1-6 px off the
-  Origin's level/vertical stays MIDPOINT: Origin-aligned crossings dropped when on a midpoint (live2 hm1217-midorg-a;
-  sk1216-inf-mid-origin-zout s111, the line's midpoint 1.3 px off the level); a rested sketch point's level still wins
-  after a walk (midorg-b). (2) Walk rule window 0.1-1.0 px (was 0.25; ibjoin-1 y10z16 at 0.69 mm/px rests 0.2 px off).
-  Test a_midpoint_jumped_onto_beats_the_origins_level_but_not_a_rested_points + y10z16 case. Scene lib 505 ok, clippy ok.
-- OPEN before landing efc1f688b7: ibjoin-3 vt-walk-down s129 (t1+t2): live COINCIDENT+HORIZONTAL to the Origin, ours
-  MIDPOINT (old binary). Headless the same walk gives the Origin (offsets -1..0.9 px), so the replay differs: rp71 on
-  vibe2 (~/tmp/skasm/rp71.sh: build + NOSHAPE_UIP_DUMP replays of ibjoin-3/-1 t1, zout, midorg-a/-b t1) to read our
-  offset/held target in the UI-DUMP lines (vibe2 ~/tmp/skasm/rp71/*.stderr). Suspect our Origin sits at a different
-  sub-pixel than live's (live's at y 519.00003), putting our rest >1 px off: widen to ~1.5 px only if the dump says so.
-- rp70 (vibex9, binary a6d4a5b3): part a (zout, ibjoin, midorg) + part b with dumps (rp63 set, dim-ppa/ppb/linea/
-  lineb, rectsel, sk36-trim-rect-top-dims, sk37-linear-pattern-rect-then-dim) in vibex9 ~/tmp/skasm/rp70{a,b}; log
-  ~/tmp/skasm/rp70.log. ibjoin-2 t1/t2 match.
-- rp63 diffs align-point/line-point/vtx-point = lone Point reach 9 px, already landed in eb77a15f (05:50); recheck in rp70b.
-- sk36 s59 = sk36-trim-rect-top-dims (rc102: live VERTICAL, ours PERPENDICULAR). Headless (re-entered, opened_below
-  set) ours gives Vertical; read rp70b's dump for what wakes the bottom edge in the app.
-- sk37-linear-pattern s28 (rc102: selection live 3 / ours 0, Shift+click on the left edge): likely a glyph tile hit;
-  read rp70b's dump. Ours already deselects on a plain click of a selected edge (live rectsel s43).
+### STATE 12-17 10:5x UTC
+- FIRST (lead, P0, before 15:30): main CI red on Windows only (run 50019728448 at 38b2b59ee0, Windows Test 3):
+  part_studio::sketch::ui_tests::audit::preselected_faces_fill_drafts_neutral_plane_and_shells_faces_to_remove panics
+  at sketch_ui_tests.rs:5920 "a region": block_part's clicked rectangle makes no region on Windows. Green at 05ce4591e
+  (06:29). Suspects: my 1455dba86a (Origin alignment on a walk = a6d4a5b3ce landed) and c8cbc8c5bc; psui 0becfead51.
+  Likely the walk rule (prev_cursor) moving a rectangle corner onto the Origin's alignment at Windows' window size.
+- COMMITTED in skasm-mac, NOT queued: 4270678a13 (on the landed walk rule): on a midpoint, Origin-aligned crossings
+  never win (jumps: live2 hm1217-midorg-a, zout s111); other crossings win from 0.1 px off (midorg-b); walk window
+  0.1-1.0 px. Scene lib 505 ok, clippy ok. Rebase onto main (land.sh does) once the Windows fix is in; consider folding.
+- OPEN: in the app replay the walk rule never fires: ibjoin-3 vt-walk-down s129 and ibjoin-1 y10z16 s155 still give
+  MIDPOINT on 4270678a13 (rp72, vibex9 ~/tmp/skasm/rp72, dumps *.stderr). The UI-DUMP shows our pointer at the
+  Origin's level (0.5 px off the midpoint, in the window) after a 10 px-step walk (ui_script dispatches each step,
+  20 ms apart). Headless with a screen map the same walk gives the Origin's alignment. Cause unknown: find which call
+  overwrites inference/prev_cursor in the app (psui pointer_move at sketch.rs:2013, reinfer, apply_external_snap).
+- rp72 also has zout/midorg-a/-b t1 results (log ~/tmp/skasm/rp72.log); check them before landing 4270678a13.
+- Not yet replayed (rp70 part b never ran; script ~/tmp/skasm/rp69.sh): rp63 set (align-point/line-point/vtx-point
+  should match since eb77a15f), dim-ppa/ppb/linea/lineb, rectsel, sk36-trim-rect-top-dims (rc102 s59 live VERTICAL,
+  ours PERPENDICULAR; headless gives Vertical, so read the dump), sk37-linear-pattern-rect-then-dim (rc102 s28
+  selection live 3 / ours 0; ours already deselects on a plain click of a selected edge, live rectsel s43).
 - hm1217-flow rows from live2 come first when they arrive.
-- Hosts: vibex9 slot is shared with qa suites (waited 08:21-09:39); vibe2 build slot is not FIFO.
+- Hosts: vibex9 slot is shared with qa (free at 10:2x); vibe2 build slot isn't FIFO; local rb.sh tasks die at 2 h.
 
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
