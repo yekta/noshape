@@ -4027,6 +4027,44 @@ fn a_redundant_third_length_can_not_be_solved_and_undo_clears_it(cx: &mut TestAp
     assert_eq!(dims(cx).len(), 3);
 }
 
+/// Live skdim18-timings: a line (0,0)-(30,0) with its length 30 typed; a second length on it opens its box with "30 mm",
+/// the dimension without a value (driven), on each click of the line and a placement.
+#[gpui::test]
+fn a_second_length_on_a_dimensioned_line_opens_its_box(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "dim-second-length", Tool::Line);
+    let at = |cx: &mut TestAppContext, x: f64, y: f64| { let p = on_screen(cx, &view, DVec2::new(x * 1e-3, y * 1e-3)); (p.x, p.y) };
+    let (o, e) = (at(cx, 0.0, 0.0), at(cx, 30.0, 0.0));
+    click(cx, window, &view, o);
+    click(cx, window, &view, e);
+    keys(cx, window, &["escape", "escape", "d"]);
+    draw(cx, window);
+    let input = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).dim_input.as_ref().map(|(_, st, _)| st.read(cx).value().to_string()));
+    let dims = |cx: &mut TestAppContext| cx.update(|cx| {
+        let d = view.read(cx).sketch_data(cx).unwrap();
+        let mut v: Vec<(bool, i64)> = d.sketch.constraints().filter(|c| c.kind.is_dimension()).map(|c| (c.driving, (c.kind.value().unwrap_or(0.0) * 1e6).round() as i64)).collect();
+        v.sort();
+        v
+    });
+    let settle = |cx: &mut TestAppContext| { draw(cx, window); wait_until(cx, window, |cx| !view.read(cx).ui_busy()); };
+    let place = |cx: &mut TestAppContext, pick: (f64, f64), spot: (f64, f64)| {
+        let (p, q) = (at(cx, pick.0, pick.1), at(cx, spot.0, spot.1));
+        click(cx, window, &view, p);
+        click(cx, window, &view, q);
+    };
+    place(cx, (15.0, 0.0), (15.0, -8.0));
+    keys(cx, window, &["3", "0", "enter"]);
+    settle(cx);
+    keys(cx, window, &["escape"]);
+    settle(cx);
+    assert_eq!(dims(cx), [(true, 30_000)], "the length");
+    keys(cx, window, &["d"]);
+    draw(cx, window);
+    let tool = cx.update(|cx| view.read(cx).sketch.as_ref().map(|ed| ed.tool));
+    place(cx, (15.0, 0.0), (15.0, -12.0));
+    assert_eq!(input(cx).as_deref(), Some("30 mm"), "the second length's box (tool {tool:?}, dims {:?})", dims(cx));
+    assert_eq!(dims(cx).iter().filter(|d| !d.0).count(), 1, "the second without a value: {:?}", dims(cx));
+}
+
 /// Parity sketch.md 7.3: the Dimension tool's pick and placement clicks open
 /// the value box, which takes the typed value from the first key; Enter
 /// applies it.

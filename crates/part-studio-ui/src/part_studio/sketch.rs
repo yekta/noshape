@@ -536,7 +536,7 @@ impl PartStudioView {
             // remembered place, a region's outline after ✓); the viewport's next pick lights what is under the pointer.
             self.hover = None;
             (self.ui.hover_pick, self.ui.hover_raw, self.ui.sketch_gpu_hover) = (None, None, None);
-            self.ui.sketch_hover_held_at = None;
+            (self.ui.sketch_hover_held_at, self.ui.sketch_hover_held_by_esc) = (None, false);
             self.doc.update(cx, |d, _| d.sketch_fillet_radius = Some(ed.fillet_radius));
             self.dim_input = None;
             (self.opts.editing_sketch, self.opts.sketch_plane, self.opts.sketch_dragging) = (None, None, false);
@@ -1985,9 +1985,12 @@ impl PartStudioView {
             ViewportEvent::PointerMove { position, modifiers } => {
                 let step = self.ui.pointer_last.map_or(DVec2::ZERO, |(last, step)| if position.distance(last) > 0.0 { *position - last } else { step });
                 self.ui.pointer_last = Some((*position, step));
-                let released = self.ui.sketch_hover_held_at.is_some_and(|h| h.distance(*position) > 0.5);
+                // With no drawing tool or Mirror left (Esc ended it) a move in place lights it again too (live2 cm1216-sk-point
+                // s20: after the Point tool and Esc a 0 px move hovers the new point).
+                let tool_left = self.sketch.as_ref().is_some_and(|ed| !ed.tool.draws() && ed.tool != Tool::Mirror);
+                let released = self.ui.sketch_hover_held_at.is_some_and(|h| h.distance(*position) > 0.5 || (tool_left && !self.ui.sketch_hover_held_by_esc));
                 if released {
-                    self.ui.sketch_hover_held_at = None;
+                    (self.ui.sketch_hover_held_at, self.ui.sketch_hover_held_by_esc) = (None, false);
                     // The pick at the new place lights it, also when it is the id the hold came with (CI's software
                     // GPU: the hold's own pick may not have come back before the move).
                     vp.update(cx, |v, _| v.say_hover_again());
@@ -2361,6 +2364,7 @@ impl PartStudioView {
                     let committed = draws && out.changed && self.sketch.as_ref().is_some_and(|ed| !ed.mid_draw());
                     if (mirrors || committed) && out.changed {
                         self.hold_sketch_hover(*position);
+                        self.ui.sketch_hover_held_by_esc = false;
                     }
                     self.apply_outcome(out, window, cx);
                 }
@@ -3003,6 +3007,7 @@ impl PartStudioView {
         let cancelled = self.sketch.as_mut().map(|s| s.cancel() && (!leave_dimension || s.cancel())).unwrap_or(false);
         if cancelled && mid_shape {
             self.hold_sketch_hover(self.viewport.read(cx).pointer_position());
+            self.ui.sketch_hover_held_by_esc = true;
         }
         if self.sketch.as_ref().is_some_and(|s| s.offset_pending.is_none())
             && let Some(ui) = self.ui_mut()

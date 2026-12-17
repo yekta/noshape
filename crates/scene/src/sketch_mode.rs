@@ -1645,6 +1645,8 @@ pub const CIRCLE_REFUSED: &str = "The circle could not be created with selected 
 pub const DIM_NOT_NEGATIVE: &str = "This dimension can't be negative";
 /// Live's warning when the picked items can't be dimensioned.
 pub const DIMENSION_FAILED: &str = "A dimension cannot be created between these items.";
+/// Live's warning when a curve and one of its own points are dimensioned.
+pub const CURVE_AND_OWN_POINT: &str = "A dimension cannot be added between a curve and one of its points.";
 
 /// What Enter does in sketch mode ([`SketchEditor::enter_target`]).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -8117,6 +8119,13 @@ impl SketchEditor {
         {
             return EditOutcome::redraw();
         }
+        // Live2 hm1217-dim-circ: an arc and one of its own end points, placed: the warning, the picks clear, nothing made.
+        if let [a, b] = ids[..]
+            && [(a, b), (b, a)].into_iter().any(|(c, q)| data.sketch.kind(c) == Some(EntityKind::Arc) && data.sketch.endpoints(c).is_some_and(|(s, e)| q == s || q == e))
+        {
+            self.toast = Some(CURVE_AND_OWN_POINT.into());
+            return EditOutcome::redraw();
+        }
         // Live (behaviours "qa (2026-10-28) sketch.md 7.22", SKETCH-DIM-CURVE-PAIR):
         // the yellow warning bubble; the picks clear, the tool stays on.
         // Live dm455-pt-line-below: a point-to-line dimension placed across the line from the point gives none.
@@ -8137,9 +8146,11 @@ impl SketchEditor {
             self.toast = Some(DIMENSION_FAILED.into());
             return EditOutcome::redraw();
         };
-        // Live dd458-redundant-dup: a second length dimension on a line isn't made (no value box, no message).
+        // Live dd458-redundant-dup: a second length dimension on a line whose length was placed and left without a value
+        // (Escape on its box) isn't made (no value box, no message); after a value was entered it is, driven (live
+        // skdim18-timings: its box opens with "30 mm").
         if let ConstraintKind::Length { curve, .. } = kind
-            && data.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Length { curve: x, .. } if x == curve))
+            && data.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Length { curve: x, .. } if x == curve) && !data.dimension_exprs.contains_key(&c.id.0))
         {
             return EditOutcome::redraw();
         }
@@ -10085,11 +10096,16 @@ impl SketchEditor {
     }
 }
 
-/// The radius or diameter an arc or circle already has, which a second one would repeat (live sf468-second-radius-3, a
-/// sketch fillet's arc: refused with [`DIMENSION_FAILED`]).
+/// The radius (or diameter) an arc or circle already has, which a second of its kind would repeat (live
+/// sf468-second-radius-3, a sketch fillet's arc: refused with [`DIMENSION_FAILED`]). The other kind is made, driven
+/// (live sk38-slot-line-then-width-dim s47: a radius on the slot's end cap with its diameter, its box "10 mm").
 pub fn second_size(sk: &Sketch, kind: &ConstraintKind) -> Option<ConstraintId> {
-    let (ConstraintKind::Radius { curve, .. } | ConstraintKind::Diameter { curve, .. }) = kind else { return None };
-    sk.constraints().find(|c| matches!(c.kind, ConstraintKind::Radius { curve: x, .. } | ConstraintKind::Diameter { curve: x, .. } if x == *curve)).map(|c| c.id)
+    match *kind {
+        ConstraintKind::Radius { curve, .. } => sk.constraints().find(|c| matches!(c.kind, ConstraintKind::Radius { curve: x, .. } if x == curve)),
+        ConstraintKind::Diameter { curve, .. } => sk.constraints().find(|c| matches!(c.kind, ConstraintKind::Diameter { curve: x, .. } if x == curve)),
+        _ => None,
+    }
+    .map(|c| c.id)
 }
 
 /// Add a dimension: driving if possible, driven when it would over-constrain.
@@ -22286,6 +22302,24 @@ mod tests {
         assert_eq!(d.sketch.constraint(cid).and_then(|c| c.kind.value()), Some(0.03));
     }
 
+    /// Live2 hm1217-dim-circ: an arc, then one of its end points, then a click to place: the warning, nothing made, the
+    /// picks cleared.
+    #[test]
+    fn an_arc_and_its_own_end_point_take_no_dimension() {
+        let (mut ed, mut d) = editor(Tool::Dimension);
+        let c = v(0.03, 0.02);
+        let arc = d.sketch.add_arc(c, c + v(0.01, 0.0), c - v(0.01, 0.0));
+        let (s, _) = d.sketch.endpoints(arc).unwrap();
+        let start = d.sketch.point(s).unwrap();
+        click(&mut ed, &mut d, c + v(0.0, 0.01));
+        click(&mut ed, &mut d, start);
+        assert_eq!(ed.picks.len(), 2, "the arc and its end picked");
+        click(&mut ed, &mut d, c + v(0.0, 0.025));
+        assert_eq!(d.sketch.constraints().filter(|x| x.kind.value().is_some()).count(), 0, "no dimension");
+        assert!(ed.dim_edit.is_none() && ed.picks.is_empty(), "no value box, the picks cleared");
+        assert_eq!(ed.toast.as_deref(), Some(CURVE_AND_OWN_POINT));
+    }
+
     /// Live dd458-redundant-dup: a line with a length dimension, dimensioned again: no second one, no value box.
     #[test]
     fn a_second_length_dimension_on_a_line_is_not_made() {
@@ -22299,6 +22333,25 @@ mod tests {
         assert_eq!(d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Length { .. })).count(), 1);
         assert!(ed.dim_edit.is_none() && ed.picks.is_empty() && ed.toast.is_none());
         assert_eq!(ed.tool, Tool::Dimension);
+        // Live skdim18-timings: once its value was entered, a second one is made, driven, its box open.
+        let first = d.sketch.constraints().find(|c| matches!(c.kind, ConstraintKind::Length { .. })).unwrap().id;
+        d.dimension_exprs.insert(first.0, ExprValue::new("30 mm"));
+        click(&mut ed, &mut d, v(0.015, 0.0));
+        click(&mut ed, &mut d, v(0.015, -0.012));
+        let lengths: Vec<bool> = d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Length { .. })).map(|c| c.driving).collect();
+        assert_eq!((lengths, ed.dim_edit.is_some()), (vec![true, false], true), "a second, driven, its box open");
+    }
+
+    /// Live sf468-second-radius-3: a second radius on an arc is refused; sk38-slot-line-then-width-dim s47: a radius on a
+    /// slot's end cap that has its diameter is made.
+    #[test]
+    fn a_second_size_of_the_same_kind_is_refused_the_other_kind_made() {
+        let mut d = SketchData::default();
+        let c = d.sketch.add_point(v(0.0, 0.0));
+        let arc = d.sketch.add_circle_at(c, 0.01).unwrap();
+        let dia = d.sketch.add_constraint(ConstraintKind::Diameter { curve: arc, value: 0.02 }).unwrap();
+        assert_eq!(second_size(&d.sketch, &ConstraintKind::Diameter { curve: arc, value: 0.02 }), Some(dia));
+        assert_eq!(second_size(&d.sketch, &ConstraintKind::Radius { curve: arc, value: 0.01 }), None);
     }
 
     /// Live dm455-pt-line-*: a point-to-line dimension placed on the point's side of the line (above it, between, past

@@ -862,6 +862,34 @@ fn esc_ending_a_chain_leaves_its_end_plain_until_the_pointer_moves(cx: &mut Test
     assert!(hovered(cx).is_some(), "lit again once the pointer moves");
 }
 
+/// Live2 cm1216-sk-point s20: a point placed with the Point tool stays plain under the still pointer while the tool is
+/// on; after Esc ends the tool a move in place (0 px) lights it.
+#[gpui::test]
+fn a_placed_point_lights_on_a_move_in_place_once_esc_ends_the_tool(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "st-point-esc-hover", Tool::Point);
+    click(cx, window, &view, (500., 300.));
+    let hover_at = |cx: &mut TestAppContext, at: (f64, f64)| {
+        let at = DVec2::new(at.0, at.1);
+        cx.update_window(window, |_, w, cx| {
+            view.update(cx, |v, cx| {
+                let vp = v.viewport.clone();
+                vp.update(cx, |vp, _| vp.place_pointer(at));
+                for ev in [ViewportEvent::PointerMove { position: at, modifiers: Modifiers::default() }, ViewportEvent::Hover(None)] {
+                    v.on_viewport_event(&vp, &ev, w, cx);
+                }
+            })
+        })
+        .unwrap();
+        cx.run_until_parked();
+    };
+    let hovered = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).sketch.as_ref().and_then(|ed| ed.hover));
+    hover_at(cx, (500., 300.));
+    assert_eq!(hovered(cx), None, "plain under the still pointer, the tool on");
+    keys(cx, window, &["escape"]);
+    hover_at(cx, (500., 300.));
+    assert!(hovered(cx).is_some(), "lit by a move in place once Esc ended the tool");
+}
+
 /// DECISIONS 12-16 (live2 hms1216-trim-*): under Trim a lone 3 point arc lights whole, 8 px either side of it, as a
 /// lone circle does; a line's piece lights only to 6 px.
 #[gpui::test]

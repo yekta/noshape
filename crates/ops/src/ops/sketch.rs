@@ -1311,7 +1311,7 @@ fn dimension_one(t: &mut SketchTarget, a: &Args, units: &UnitPrefs, vars: &std::
         None => None,
     };
     let kind = dimension_kind(a.opt_str("kind")?.unwrap_or("auto"), &ids, mode, &t.data, label)?;
-    // Live sf468-second-radius-3: a second radius or diameter on an arc (a sketch fillet's has one) is refused.
+    // Live sf468-second-radius-3: a second radius on an arc (a sketch fillet's has one), or a second diameter, is refused.
     if let Some(has) = sm::second_size(&t.data.sketch, &kind) {
         let what = if matches!(t.data.sketch.constraint(has).map(|c| &c.kind), Some(ConstraintKind::Diameter { .. })) { "diameter" } else { "radius" };
         return Err(OpError::invalid(format!(
