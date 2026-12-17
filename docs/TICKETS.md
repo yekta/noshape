@@ -4,6 +4,12 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## bool 12-17 22:5x: the slab route's tilted counterbore Shell 0.025 % small; owner bool
+- [ ] P2 **SHELL-SLABS-TILTED-STEP (bool)** (synthetic, no live capture needed: two exact constructions agree). kernel tests
+  tilted_counterbore(false) (60 x 60 x 20 mm block, Ø12 hole, Ø14 counterbore down to a step tilted 30°), top removed, 0.4 mm in:
+  ShellMethod::Slabs 3608.470 mm³ (48 faces), Quadrics and OCCT's Offset both 3609.361 (18 faces); at 1 mm 8850.322 vs 8851.556. The
+  tube variant agrees. Production takes the quadrics route first (after ce135aaf44), so only a fallback to the slabs shows it.
+
 ## qa 12-17 22:1x: a selected horizontal line carried by an end drag moves only vertically (hm1217-dragst-sk cell i); owner skasm
 - [ ] **SKETCH-DRAG-CARRY-SEL (skasm)** (qa, live2's hover x state cells, lead P0; green ccbaf4427a, live's click pixels; 4/6 dragst takes match,
   686/728 states). Sketch on the block's top face: line 1 (5.16, 10.04)-(25.06, 10.04) HORIZONTAL, line 2 (5.16, 20.18)-(20.09, 25.15). Line 1
