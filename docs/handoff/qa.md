@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-17 16:52)
+# QA handoff (agent qa; current state only, updated 2026-12-17 20:0x)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,58 +7,44 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-17 16:52 UTC)
+## RESUME HERE (12-17 20:0x UTC)
 FIRST: re-arm the waiter: `bash /root/qa-scratch/bin/wait4.sh` (background, timeout 7200000; one at a time; after editing its unit list
 TaskStop the old one; add a unit with sed `<last>; do` -> `<last> <new>; do`). Output: line 1 SPD30REL-DONE, 2 Mac alerts+fails, 3 cut-auto
-' compat ' lines, 4 'qa cut' alerts, line N = unit N-4 of its `for u in` list (242 units, last qa-flow1217; decode:
-L=$(grep -o 'for u in [^;]*' bin/wait4.sh | head -1 | sed 's/for u in //'); echo $L | tr ' ' '\n' | sed -n 'Np'), then loop.log,
-uipdepq, NETSTORE count, GREEN. Notes: /root/qa-scratch/scores-1212.txt (tail = state).
-- v0.4.102 (eef2f8b13c, published 08:13): release smoke GO sent 10:5x; lead closed it. Logs compat/rel-0.4.102-{install,mac,speed}.txt/.log,
-  Windows evidence compat/win102/summary.txt. Smoke scripts: bin/rel0102.sh, mac0102.sh, rel102spd.sh (speed vs the last release on
-  ymini2 with both released macOS CLIs, flags A/B'd by abmac.sh: no timing on vibex9), vfui102.sh (app variable follow: vf102 takes in
-  suites/vf102/takes; Show dimensions has no recorded state, so a frame compare; + glyph baselines on the last release and green).
-  For the next release copy these four with V/P bumped; rel0102 deletes its local download, so later steps re-download.
-- 17:00 CUT HELD (lead 16:5x, NO-GO on 800b8f77). Fresh GO -> the lead cuts OFF-TRAIN. Needs: (1) core's fixes for P0
-  DOCK-SMOOTH-FILLET-FAILS (dock/AppleWatchDock B - Cakil Tasi › Halka Round + USB Pencere R Ok -> Error vs v0.4.102) and
-  DELETE-GPF-CHAMFER-SHELL-OKERR (cli-delete-gpf Chamfer 4, Shell 5; to bool if the batched Shell) landed and green; (2) a clean speed
-  A/B (lead: no waiver; quiet host or same-run relative). The 16:50 cut-verdict.sh (pids under qa-cut-1650) runs the A/B itself once
-  vibe2's build slot frees (compat/build-ab-800b8f77.log, cut file compat/cut-1217-1650.txt; one-pass 187/196 flagged under vibex9 load
-  38). On a new green with the fixes: run `bash bin/cut-auto.sh check` then `bash bin/cut-auto.sh` (verdict) by hand, send GO/NO-GO.
-- dim-reshape DONE: SKETCH-DIM-RESHAPE closed (live does the same); hm1217-dr-a/b/d 6/6 on green e2f6f7404c after live2's dr-b retake.
-  hm1217-flow (retake 520bfd5c) 0/2 on green 603c0000c1, variable follow matches; psui chasing the rest (rr10 replay).
-- psui P1 NORMAL-TO-RECENTRE (`n` re-centres on the sketch box; psui's fix in test), UIP-CLICK-PIXEL-TOL on hold behind it,
-  START-VIEW-SCALE P? (4 zoom rows). Rows: vibex9 ~/tmp/qa/clickoff-rows.jsonl, ncam-rows.jsonl (bin/clickoff.py). core P2
-  IMPELLER-FILLET-ANSAUG-ERROR (PENDING: tell core after its compaction).
-- emptyq2 (qa-uip-emptyq2, vibex9, part 13+, no part 15:50-17:30): on "EMPTYQ-DONE ... m of 4449" report to the lead.
-- Glyph takes hm1216-goff-del / -gconc-glyph differ on v0.4.101 and v0.4.102 alike; green 30e6c2004 matches gconc, goff-del at s106
-  (skasm's OFF-row work).
-- bool's Part 5 live compare: CLOSED (lead skipped delete-crash-topo-1217; bool cuts a minimal repro if ever needed).
-- Tonight's nightly timing skipped (its vibe2 slot hold cancelled for rc102; lead OK). SLAB-PAIRS closed (301e8e9396).
-- v0.4.102 RE-CUT 2e9ab73274 (release/v0.4.102 from main 99691e406f; CI 49906888530): GO SENT to the lead 23:03 (unit qa-delta102,
-  bin/delta102.sh; compat/delta-2e9ab732.txt, compat/2e9ab732.txt, compat/2e9ab732-verdict-alerts). A/Bs vs v0.4.101 on ymini2: 5267 1.21->1.21,
-  fillet2-segv 1.66->1.66, delete-crash 1.47->0.87 s. Same 29 DIFF docs as 69c6ca8c; F29 gone; delete-crash Part 5 72/159/92 (bool 2ca95d1513,
-  same vol). Private docs as before; NETSTORE 7/7. CI failed on macOS only in kernel_robustness::a_shell_among_tiny_steps... (bool checking):
-  a test-only cherry-pick keeps the GO; a new sha = rerun delta102.sh with G changed (compare vs compat/2e9ab732.txt).
-- 69c6ca8c final verdict SENT 21:16 (NO-GO only F29, fixed). qa-y2priv stopped before its per-feature pass (superseded).
-- SPEED-FILLET2-SEGV-SLAB-PAIRS: ymini2 A/B holds on 2e9ab732; close once a main green carries c7460c7ba9 (3a8a86f7f does not).
-- cut timers qa-cut-0345/0450 still run cut-auto on the latest main green.
-- RULE (lead 18:5x): release CLIs build on vibe2, never vibex9 (earlyoom SIGTERMed our thin-LTO rustc link at 17:50, 9.9 % mem free);
-  compat-check.sh BH default and cut-verdict.sh rebuild now vibe2 (backups .bak-1216 / .bak-1216c), copied to vibex9 with .sha.
-- BSURF-TANGENT-SPEED (core) is P1 (562b1ad41e): 84cda66bff 415 -> 1176 ms, live 1370 (live/core/boundary-regen-1216); lead routed it to
-  core. qa-bsbis2 stopped (smaller 237 -> 400 step not pursued, below live).
-- emptyq2 rescore RESUMED 19:53 at part 14 (qa-uip-emptyq2). On "EMPTYQ-DONE ... m of 4449 match": report to the lead.
-- 16:50 auto-verdict timer paused for today; qa-cut-1650-rearm recreates qa-cut-1650 (cut-auto.sh, 16:50 daily) at 17:05. Verify
-  `systemctl list-timers 'qa-cut*'` shows qa-cut-1650 again.
-- 12:28 alert c2-surf-workshop-pipe Boundary surface Top/Bottom Ok -> Info CLOSED as parity (live INFO, live/core/pipe-bsurf-1210).
-- abmac.sh 12-16: ab5.py's scratch now under ymini2 ~/noshape-host/agents/qa-cut/home (it had written ~/tmp/qa, outside noshape-host).
-- Open P0 SPEED-FILLET2-SEGV-SLAB-PAIRS (bool): close when a green carries offplane and an A/B on ymini2 (fillet2 + bop vs v0.4.101) holds.
-- TIMING RULE (lead): no timing on vibex9; time on ymini2 inside its slot (env.sh), held alone; ymini builds only. ymini2 dirs
-  ~/noshape-host/agents/qa-cut/{cli,rel/0.4.89,walk,home}. CI: a run's real commit is bin/tested-sha.sh <run>, never headSha.
-- ymini qa-keep/docs chmod -R a-w (190 docs + sidecars); maccompat.sh refuses < 190. Worktrees in use: qa, qa-bisect, qa-bisect2, qa-mac,
-  qa-suite, qa-uip.
-- PENDING messages: psui uipv-psuiaa 8/11 (e994832052); live2 (singularities Boundary surface capture).
-- Open: session-sketch-2 s97 waits on live2. Verify queue: qa-v-boolapp, qa-v-matvar, qa-v-psuifix2, qa-v-csink; live2 score queue.
-- Accepted: cli-suppress-segv Shell 2 Ok->Error (da69d11dd5); Fillet 4 'Could not fillet smooth edges.' (lead). v0.4.101 is the last release.
+' compat ' lines, 4 'qa cut' alerts, line N = unit N-4 of its `for u in` list (last units: ... qa-flow1217 qa-featmac qa-abmac-rest qa-ab101
+qa-featymini qa-bisdh qa-landdock qa-ciwin qa-flow1217b; decode: L=$(grep -o 'for u in [^;]*' bin/wait4.sh | head -1 | sed 's/for u in //');
+echo $L | tr ' ' '\n' | sed -n 'Np'), then loop.log, uipdepq, NETSTORE count, GREEN, abmac-holds.txt lines. Notes: scores-1212.txt (tail = state).
+- CUT HELD since 17:00 (NO-GO on 800b8f77). Lead cuts OFF-TRAIN on a fresh GO, which needs all three:
+  (1) core's smooth-pick fix (a) (ruling 4d76a295e1, Option A: kept-first, retry without the smooth picks): dock + AppleWatchDock tab B
+      must match v0.4.102 after every feature (Halka Round and USB Pencere R Ok); cli-delete-gpf's changes vs v0.4.102 are expected.
+      Unit qa-landdock (bin/landdock-fixa.sh -> landdock.sh "re:smooth" fixa) waits for the first `core:` commit (no handoff) after
+      4d76a295e1 whose subject matches "smooth", builds it on vibe2 (~/qa-speed/bin/noshape-dock-cli), runs userdocs.py + okerr.py vs
+      0.4.102 on dock, AWD, cli-delete-gpf -> compat/landdock-fixa.txt. If (a)'s subject lacks "smooth", restart it with its subject.
+      Send the result to the lead and core. (Halka-only Split fix landed 5d449aec01; superseded as the target.)
+  (2) core's Fillet 4 speed fix 8b12869062 (queued; cli-draft-hang Fillet 4 3.1 s -> 1.1 s). The hold: cli-draft-hang 9.90 -> 12.15 s on
+      ymini2 (x1.23) vs v0.4.102, bisected to 218a79814b (bin/bis-dh.sh, compat/bis-dh.log; Fillet 4 1146 -> 3153 ms, parent 361e 1152).
+      Per-feature: bin/featmac.sh (ymini2) / featymini.sh (ymini). After it lands: run the cut (`bash bin/cut-auto.sh check`, then
+      `bash bin/cut-auto.sh`) on the green carrying (1)+(2), or featymini + abmac on the landed sha for a quick read.
+  (3) Windows CI green with psui's 7f3f0f9630. The 18:22 run (50125223049) does not contain it. Unit qa-ciwin (bin/ciwatch.sh 7f3f0f9630
+      win7f3f) waits for the first main ci.yml run containing it -> compat/ci-win7f3f.txt (per-job conclusions). Report to lead + psui.
+- All 186 other CONFIRM docs on 800b8f77 A/B'd vs v0.4.102 on ymini2 + ymini (bin/abmac-rest.sh, shared queue; abymini.sh = ymini's
+  A/B in its slot1.d): 0 holds (compat/abmac-rest-800b8f77.txt). The 05:56 v0.4.102 GO had skipped 2 (fillet2-segv, crash957): both
+  equal on v0.4.101 (compat/ab101-skipped.txt), settled.
+- cut-verdict.sh FIXED 12-17: abmac.sh gets </dev/null (rb.sh ate the CONFIRM list: only the first doc was A/B'd), and a count check:
+  A/B lines != CONFIRM rows -> "SPEED NOT CHECKED: A/B'd N of M" (a HOLD). Backup cut-verdict.sh.bak-1217.
+- hm1217-flow: my vibe2 replays (flow1217.sh, dr1217.sh) lacked live/<take>.json, so run.py clicked its own projection (1 px off).
+  flow1217b.sh copies live/ too: on green 18aeda7d56 both takes match through s122; first diff s123 .focus.kind (Dimension reach,
+  psui 766793be queued, subject "the sketch Dimension tool lights and picks..."; psui tells qa). Rescore with qa-flow1217b on that green.
+  psui's request "record our `at` in run.py output" is repo code: theirs/lead's.
+- psui P1 NORMAL-TO-RECENTRE landed 96db3131b3 (in green). UIP-CLICK-PIXEL-TOL / START-VIEW-SCALE P? stay with psui.
+  core P2 IMPELLER-FILLET-ANSAUG-ERROR: core informed via the lead.
+- emptyq2 (qa-uip-emptyq2, vibex9): on "EMPTYQ-DONE ... m of 4449 match" report to the lead.
+- cut timers qa-cut-0345/0450/1545/1650 run cut-auto on the latest main green.
+- v0.4.102 (eef2f8b13c) is the last release (smoke GO closed). Smoke scripts bin/rel0102.sh, mac0102.sh, rel102spd.sh, vfui102.sh:
+  copy with V/P bumped for the next release.
+- TIMING RULE (lead): no timing on vibex9; A/B on ymini2 inside its slot (env.sh), held alone; ymini too when the lead splits a list.
+  ymini2 dirs ~/noshape-host/agents/qa-cut/{cli,walk,home}; ymini CLIs ~/noshape-host/agents/qa-bisect2/cli/<full sha>.
+  Release CLIs build on vibe2, never vibex9. CI: a run's real commit is bin/tested-sha.sh <run>, never headSha.
+- Accepted: cli-suppress-segv Shell 2 Ok->Error (da69d11dd5); cli-delete-gpf Chamfer 4 / Shell 5 (lead 17:1x).
 
 ## Open rows to verify when their owner names a fix (rerun the takes, mark [x] with the commit)
 - psui: PRESELECT-FILLS-FRAME-GROUPS (regression, ft63-preselect), ADDED-ARRAY-ITEM-SUMMARY-AND-FIELDS, ADDED-ARRAY-ITEM-FOCUS,
