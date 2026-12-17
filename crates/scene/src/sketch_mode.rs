@@ -6851,12 +6851,16 @@ impl SketchEditor {
         let mut points: Vec<(EntityId, DVec2, Option<usize>)> = Vec::new();
         for e in self.selection.iter().filter(|e| **e != entity) {
             let refs: Vec<EntityId> = if is_point(sk, *e) { vec![*e] } else { sk.entity(*e).map(|x| x.point_refs().to_vec()).unwrap_or_default() };
-            // A selected level or plumb side follows only across itself, its length free (live psui
-            // ev1213-sketch-rect-side-selected-drag-corner: a rectangle's selected bottom moves up with its dragged top
-            // corner, the left side stays).
+            // A selected level or plumb side joined to other curves follows only across itself, its length free (live
+            // psui ev1213-sketch-rect-side-selected-drag-corner: a rectangle's selected bottom moves up with its dragged
+            // top corner, the left side stays); a lone line moves by the whole drag (live2 hm1217-dragst-sk s90).
+            let joined = sk.entity(*e).is_some_and(|x| x.point_refs().iter().any(|q| {
+                sk.users_of_point(*q).iter().any(|u| u != e)
+                    || sk.constraints().any(|c| matches!(c.kind, ConstraintKind::Coincident { a, b } if a == *q || b == *q))
+            }));
             let free = match sk.curve(*e) {
-                Some(Curve2::Line { a, b }) if (b - a).y.abs() <= 1e-9 * (b - a).length() => Some(0),
-                Some(Curve2::Line { a, b }) if (b - a).x.abs() <= 1e-9 * (b - a).length() => Some(1),
+                Some(Curve2::Line { a, b }) if joined && (b - a).y.abs() <= 1e-9 * (b - a).length() => Some(0),
+                Some(Curve2::Line { a, b }) if joined && (b - a).x.abs() <= 1e-9 * (b - a).length() => Some(1),
                 _ => None,
             };
             for q in refs {
@@ -15356,6 +15360,32 @@ mod tests {
         let near = |v: &[f64], w: f64| v.iter().any(|x| (x - w).abs() < 1e-7);
         assert!(near(&xs, 10.19e-3) && near(&xs, 35.21e-3) && near(&ys, 10.09e-3) && near(&ys, 25.24e-3), "{lines:?}");
         assert!(!near(&xs, 30.01e-3) && !near(&ys, 5.09e-3), "{lines:?}");
+    }
+
+    /// Live2 hm1217-dragst-sk s90: a lone HORIZONTAL line (5.16, 10.04)-(25.06, 10.04) selected while another line's
+    /// free end is dragged from (20.09, 25.15) by (1.06, -15.11) moves by the whole drag, to (6.22, -5.07)-(26.12, -5.07).
+    #[test]
+    fn a_selected_lone_level_line_follows_another_lines_end_drag_whole() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::Line);
+        click(&mut ed, &mut d, mm(5.16, 10.04));
+        click(&mut ed, &mut d, mm(25.06, 10.04));
+        ed.cancel();
+        ed.set_tool(Tool::Line);
+        // (Line 2's start off line 1's x: live's take has no VERTICAL between them.)
+        click(&mut ed, &mut d, mm(1.0, 20.18));
+        click(&mut ed, &mut d, mm(20.09, 25.15));
+        ed.cancel();
+        ed.set_tool(Tool::Select);
+        assert_eq!(d.sketch.constraints().count(), 1, "only line 1's HORIZONTAL");
+        let line = |d: &SketchData, y: f64| d.sketch.entities().find_map(|e| match d.sketch.curve(e.id)? { Curve2::Line { a, b } if (a.y - y).abs() < 1e-7 && (b.y - y).abs() < 1e-7 => Some((e.id, a, b)), _ => None });
+        let first = line(&d, 10.04e-3).expect("line 1").0;
+        assert!(d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Horizontal { a, b: None } if a == first)), "line 1 level");
+        ed.selection = vec![first];
+        drag(&mut ed, &mut d, mm(20.09, 25.15), mm(21.15, 10.04));
+        let all: Vec<Curve2> = d.sketch.entities().filter_map(|e| d.sketch.curve(e.id)).collect();
+        let (_, a, b) = line(&d, -5.07e-3).unwrap_or_else(|| panic!("line 1 carried down: {all:?}"));
+        assert!((a - mm(6.22, -5.07)).length() < 1e-7 && (b - mm(26.12, -5.07)).length() < 1e-7, "carried whole: {a:?} {b:?}");
     }
 
     /// Live2 a3528b86c8, ebc93c7a0f (ev1213-sketch-hover-first-line-start-then-end-{1p75,2,2p5}-right-of-it,
