@@ -1,41 +1,42 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-17 19:31 UTC. Read docs/DECISIONS.md
+Updated 2026-12-17 21:50 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 12-17 19:31 UTC (NEXT: read /root/lead-scratch/relay/live2-c153-0750.md latest skasm section: WALK-MID-SQUARE t1 fits neither square nor circle; then rp88/rp85/rp86 results)
-- QUEUED from skasm-mac (stack of 3, one result; de3e3a1d requeued after a body amend; cdbae858/b666e5e7 folded in):
-  (1) hexdrag: a spline's handle arm pressed beside its spline (within 10 px, within 0.5 px of the
-  spline's distance) takes the arm (part-studio-ui handle_tip_pick, now returns (arm, at_tip)); pressed off its tip
-  square it drags whole (scene drag_step; solver lives_line_body_drag returns None for is_spline_arm; headless tip check
-  press_in_handle_tip_square). Tests: a_spline_end_arm_pressed_beside_the_spline_drags_whole + the old arm test.
-  (2) text count: open_sketch_context_menu: whole text lit (hover = SketchRegion of a text letter) + a letter outline
-  (text_outline_near, 6 px) or a box line within 6 px -> Delete row counts +1 (live2 c293 table
-  /root/live2-scratch/l24/c293/table.txt: 0-5 px preselected, 8 px not; take1 = take2). UI test
-  a_text_lit_whole_counts_the_curve_its_right_click_preselects. Known gap: ABC's B spots live hovers nothing (whole text),
-  ours may light the curve -> rp86 shows.
-  (3) ibjoin-1 s155: walk rule off_mid = larger screen coordinate (rp87 debug: start 1.0 px off the vertical, 0.71 px
-  beside the line, 1.07 px as a circle). The body says the square is inferred from s155 alone. WALK-MID-SQUARE probe
-  filed in live/REQUESTS.md (12-17 18:58); lead relayed. IF t1 fits neither, re-fit or revert (3) per the data before
-  the stack lands, or fix forward (requeue from skasm-mac with the stack).
-- REPLAYS (vibex9, chained local tasks, die at 2 h): rp88 hexagon-selfix t1 (hexdrag) running/next; then rp85
-  (ibjoin-1 t1/t2 first, groove-n, preach-s6..s12, salign-a..d) then rp86 (tdel x12). Results vibex9
-  ~/tmp/skasm/rpNN/run-*.log (grep ": (match|step [0-9]+ differs)"). If the chain died, rerun: for r in rp88 rp85 rp86;
-  NOSHAPE_RB_HOST=vibex9 tools/tiers/rb.sh bash -c "$(cat ~/tmp/skasm/$r.sh)". groove-n differs = P1.
-  13:13 B expected: all PERPENDICULAR s6-12; s10 after hover (10,-25): VERTICAL. C: (30,-5)/(30,-4) HORIZONTAL x2 +
-  PERPENDICULAR x2; after (30,30) hover one HORIZONTAL.
-- RECT TILES (rectsel s43 / sk37 s28): live2 recttile t1 /root/live2-scratch/l24/c295/t1.txt: with Show constraints off
-  the tile row is a HOVER effect: shown for the hovered line, ~30-45 px up-right of the pointer, anchored by approach
-  (same pointer (1119,501): rows at (+22,-39), (+12,-45), (-10,-48) offsets); after a click it stays at rest until
-  something else is hovered; ours shows every selected line's row at rest beside the line. Asked live2 for: entry point
-  (first hovered frame + 3 prior moves), per-tile constraint names + rects, re-hover behaviour. Build only after t2.
-- psui/qa: nothing pending for skasm.
-- GROOVE-N (P1 if ours differs): ev1212-revolve-remove-groove-n: corner 1 at page 7 px below edge JHV, 2.8 mm from its
-  midpoint, snaps MIDPOINT (20,10) over the edge; corner 2 on the edge (22.03,10).
-- Scripts ~/tmp/skasm: rp76.sh template (sed rpNN, D=59xx, take list), rp85-88.sh; t160.sh (sketch + scene + psui arm
-  filter + clippy, Mac: NOSHAPE_RB_HOST=ymini2), t166/t167.sh. Filter vendor warnings (cocoa|objc2|gpui-pre|kernel).
+### STATE 12-17 21:50 UTC (NEXT: t175 clippy result -> commit preach (uncommitted in skasm-mac) + land; then hexdrag s101 pick debug once rp86 is done)
+- LANDED earlier: hexdrag arm (419fe6afcc), text count (9a240e7bee), ibjoin-1 s155 square (cbf0947570).
+- QUEUED 6f48eb6f from skasm-mac (2 commits): walk test + walkmidsq b/f/a/d/e (c = known gap, comment); rect tiles
+  (Show off: selected line's row only on hover; plain click hides it while on it; Shift click keeps it at rest until
+  something else hovers; ui.tile_row_click; test a_selected_lines_tile_row_shows_on_hover_and_a_shift_click_keeps_it).
+  Row placement history (recttile2-q3 +24/+10 px) not fitted.
+- UNCOMMITTED in skasm-mac: PREACH fix: InferenceContext.came_from (lines within INFERENCE_PX of the pointer before its
+  move to a Line's start; scene click_from set in tool_down when clicks empty, line_came_from) -> Perpendicular at any
+  distance (inference.rs square_near). Test a_line_started_straight_from_a_line_is_perpendicular_to_it_however_far_off.
+  Mac: sketch 64+242, scene 513 ok; clippy hit an incremental-dir error, rerun t175.sh (log ~/tmp/skasm/t175.log).
+  If clean: commit "skasm: a Line started straight from a line is PERPENDICULAR to it however far off (live2
+  hm1217-preach s6-s12; s10-hov: after a rest elsewhere, the reach)" and land.sh.
+- WALK-MID-SQUARE (lead: keep square): IB lit at click only in b/f = the outcome itself; at rest lit in a,b,c,d,f; a/c/d
+  lose IB on the replay's first 0 px repeat before the click. c stays a gap.
+- rp85 (binary 20:58): ibjoin-1 t1/t2 match, groove-n match (P1 clear), preach s6 + s10-hov match, s7-s12 differ
+  (PERPENDICULAR vs VERTICAL: the fix above), salign a/b/d match, salign-c differs s36 (live PERPENDICULAR / ours
+  HORIZONTAL: ours keeps a 2nd HORIZONTAL with line 2's end after the (30,30) 400 ms hover; suspect near_last_line_end
+  in the ctx woken chain or woken points not dropped by a rest; not started).
+- rp86 (tdel x12) waiting in vibex9's slot (unit skasm-rp88c, log ~/tmp/skasm/rp86.log). Don't build on vibex9 until it
+  is done (rb.sh would replace its binary).
+- HEXDRAG s101 still differs (rp88): both move the spline end +11.01 mm; live re-solves fit points (arm grabbed), ours
+  grabbed the spline body (hover 64 = spline at viewport (990,516) = plane (42.27,-20.10); UI-DUMP step 100 hover 64).
+  Live's recording has no hover at s99/s100. Lead: pick first. At our press arm 7.40 px / spline 7.38 px, end point
+  10.5 px (outside the 8 px square): handle_tip_pick's beside should take the arm. The UI test (GPU, RENDERING on) DOES
+  light the arm at both (42.18,-20.04) and (42.27,-20.10), so the replay's sketch differs (selfix derivatives
+  (45.52,49.57) both ends; hexagon). Next: eprintln in handle_tip_pick (arms found, px(arm), px(spline), on_point) and
+  replay rp88 alone (~/tmp/skasm/rp88.sh) after rp86; fix the pick, then re-check s101.
+- Run units with systemd-run (local background tasks died at a session restart): e.g. systemd-run -q --unit=skasm-tNNN
+  -E HOME=/root -E PATH=$PATH -p WorkingDirectory=/root/projects/noshape-wt/skasm-mac bash -c 'NOSHAPE_RB_HOST=ymini2
+  timeout 3600 tools/tiers/rb.sh bash -c "$(cat /root/tmp/skasm/tNNN.sh)" > /root/tmp/skasm/tNNN.log 2>&1'.
+- Scripts ~/tmp/skasm: rp85-88.sh, t169.sh (scene walk + psui lib + clippy), t174.sh (sketch + scene + clippy),
+  t175.sh (clippy only). Filter vendor warnings (cocoa|objc2|gpui-pre|kernel).
 - Not yet replayed (script ~/tmp/skasm/rp69.sh): rp63 set, dim-ppa/ppb/linea/lineb.
 
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
