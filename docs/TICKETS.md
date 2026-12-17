@@ -5,12 +5,12 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 (docs/TESTS.md).
 
 ## qa 12-17 16:52: 17:00 cut held (lead: NO-GO stands; fresh GO after these land and the speed A/B is clean, cut off-train); owner core
-- [ ] P0 **DOCK-SMOOTH-FILLET-FAILS (core)** the user's dock (and its AppleWatchDock copy), compat on green 800b8f77 vs v0.4.102:
+- [ ] P0 **DOCK-SMOOTH-FILLET-FAILS (core; fix = core-split-names, lead 12-17 17:16)** the user's dock (and its AppleWatchDock copy), compat on green 800b8f77 vs v0.4.102:
   B - Cakil Tasi › Halka Round Ok -> Error 'Could not fillet smooth edges.', then B - Cakil Tasi › USB Pencere R Ok -> Error 'Select
   edges or faces to fillet.' The user built it in Onshape, so live fillets those edges: the smooth-edge rule (live/core/
   fillet-smooth-mix-1217: only a pick set of smooth edges alone fails) misfires here. Private doc: the mode-700 copies only, never live.
   compat/cut-1217-1650.txt "Ok -> Error against v0.4.102".
-- [ ] P0 **DELETE-GPF-CHAMFER-SHELL-OKERR (core; to bool if it is the batched Shell)** ticket doc cli-delete-gpf, same run: Part
+- [x] accepted (lead 12-17 17:16: Fillet 3 now builds dropping the smooth edge as live does in a mixed pick; Chamfer 4's picks resolve and it fails beside the new rounds; Shell 5 fails only on Chamfer 4's face; fuzz doc, no live capture, no naming loss) P0 **DELETE-GPF-CHAMFER-SHELL-OKERR (core)** ticket doc cli-delete-gpf, same run: Part
   Studio 1 › Chamfer 4 Ok -> Error 'Distance of chamfer on face too large.', Shell 5 Ok -> Error 'Select faces to remove.' (v0.4.102
   Ok both). core is finding the commit.
 
