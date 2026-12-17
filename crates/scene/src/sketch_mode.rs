@@ -785,6 +785,8 @@ pub struct SketchEditor {
     /// line's; -circle-centre-level-with-line-endpoint: not 10 mm away).
     last_line_end: Option<EntityId>,
     pub cursor: Option<DVec2>,
+    /// The pointer's place before its last move elsewhere.
+    prev_cursor: Option<DVec2>,
     /// A draw tool started while the pointer rests: nothing is drawn at it until it moves (live shortcuts-sk-1118).
     pointer_rests: bool,
     /// Where the pointer was as a drawing tool started: the point there wakes once the pointer rests on sketch
@@ -1878,6 +1880,7 @@ impl SketchEditor {
             line_ends: None,
             last_line_end: None,
             cursor: None,
+            prev_cursor: None,
             inference: None,
             snap_target: std::cell::Cell::new(None),
             draft_solved: false,
@@ -2552,6 +2555,26 @@ impl SketchEditor {
             // centre stays a Quadrant; a line's midpoint half a pixel off the Origin's vertical stays a Midpoint, live
             // sketch-line-on-line-mid-i; the new line's vertical across a woken midpoint's level ends on that midpoint,
             // sk547-line-rubber-hover-mid s28.)
+            // (Unless the pointer walked along the line and rests 0.4 to 1 px off its midpoint on the Origin's vertical or
+            // level: the Origin's alignment wins, on the line + VERTICAL/HORIZONTAL to it, live2 hm1217-ibjoin-1/-3; a
+            // jump or an exact hit stays the Midpoint.)
+            let to_origin = |x: &Inference| x.constraints.iter().any(|c| matches!(c, AutoConstraint::HorizontalWith(_) | AutoConstraint::VerticalWith(_)) && auto_target(c).is_some_and(|e| e == noshape_sketch::ORIGIN || is_origin(sk, e)));
+            let walked_to_origin = best.as_ref().filter(|b| b.kind == InferenceKind::Midpoint).and_then(|b| {
+                let e = b.entity?;
+                let (la, lb) = line_of(sk, e)?;
+                let walked = self.prev_cursor.is_some_and(|l| l != p && l.distance(p) <= self.world_per_px * 2.0 * INFERENCE_PX && dist_to_segment(l, la, lb) <= self.world_per_px * INFERENCE_PX);
+                if !walked || !(0.25..=1.0).contains(&(p.distance(b.position) / self.world_per_px)) {
+                    return None;
+                }
+                zones.iter().filter(|z| is_alignment(z) && to_origin(z)).find_map(|z| self.direction_onto_curve(z, &Curve2::Line { a: la, b: lb }, b.position)).map(|mut both| {
+                    both.constraints.push(AutoConstraint::OnCurve(e));
+                    both.priority = both.priority.min(1);
+                    both
+                })
+            });
+            if walked_to_origin.is_some() {
+                best = walked_to_origin;
+            }
             if on_mid {
                 let at = best.as_ref().map(|b| b.position);
                 crossings.retain(|x| aligned(x) && x.constraints.len() >= 2 && at.is_none_or(|p| x.position.distance(p) > self.world_per_px));
@@ -3017,6 +3040,9 @@ impl SketchEditor {
             self.center_arc_sweep = 0.0;
         }
         let last = self.cursor;
+        if last != Some(p) {
+            self.prev_cursor = last;
+        }
         self.pointer_rests &= self.cursor == Some(p);
         self.dim_pick_rests &= self.cursor == Some(p);
         self.cursor = Some(p);
@@ -24046,6 +24072,43 @@ mod tests {
         click(&mut ed, &mut d, mm(15.0, 5.3));
         let kinds: Vec<_> = d.sketch.constraints().map(|c| c.kind.clone()).collect();
         assert!(matches!(kinds.as_slice(), [ConstraintKind::Midpoint { curve, .. }] if *curve == base), "{kinds:?}");
+    }
+
+    /// Live2 hm1217-ibjoin-1/-3 (2 takes each): a Line's start walked along a line (10 px steps) to rest 0.4 to 1 px off
+    /// its midpoint on the Origin's vertical takes the Origin's alignment: on the line, VERTICAL to the Origin, no
+    /// MIDPOINT. Jumping there, or walking onto the exact midpoint, gives the MIDPOINT.
+    #[test]
+    fn a_walk_along_a_line_resting_off_its_midpoint_on_the_origins_vertical_aligns_with_the_origin() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let px = 1e-3 / 3.625;
+        for y in [10.0, 8.3, 3.9] {
+            for (walk, off, origin) in [(true, 0.6, true), (true, -0.45, true), (false, 0.6, false), (true, 0.0, false)] {
+                let (mut ed, mut d) = editor(Tool::Line);
+                ed.world_per_px = px;
+                d.sketch.add_line(mm(-20.0, y), mm(20.0, y));
+                let rest = mm(0.0, y) + v(off * px, 0.0);
+                if walk {
+                    let from = mm(20.0, y);
+                    ed.pointer_move(&mut d, from, false, false);
+                    let steps = ((from - rest).length() / (10.0 * px)).ceil() as usize;
+                    for k in 1..=steps {
+                        ed.pointer_move(&mut d, from.lerp(rest, k as f64 / steps as f64), false, false);
+                    }
+                } else {
+                    ed.pointer_move(&mut d, mm(-30.0, -2.0), false, false);
+                    ed.pointer_move(&mut d, rest, false, false);
+                }
+                let lit = ed.inference.as_ref().is_some_and(|i| i.constraints.iter().any(|c| matches!(c, AutoConstraint::VerticalWith(_))));
+                assert_eq!(lit, origin, "y {y}, walk {walk}, {off} px off: {:?}", ed.inference);
+                let before = d.sketch.constraints().count();
+                click(&mut ed, &mut d, rest);
+                click(&mut ed, &mut d, mm(8.0, y + 15.0));
+                let kinds: Vec<_> = d.sketch.constraints().skip(before).map(|c| c.kind.clone()).collect();
+                let mid = kinds.iter().any(|k| matches!(k, ConstraintKind::Midpoint { .. }));
+                let vertical_to_origin = kinds.iter().any(|k| matches!(k, ConstraintKind::Vertical { b: Some(_), .. }));
+                assert_eq!((vertical_to_origin, !mid), (origin, origin), "y {y}, walk {walk}, {off} px off: {kinds:?}");
+            }
+        }
     }
 
     /// Live sketch-line-on-line-mid-i: with a rectangle below, a Line started on a line's midpoint (which wakes it) and
