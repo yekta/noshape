@@ -515,7 +515,7 @@ impl PartStudioView {
             }
         }
         // (The entering regeneration may have come in before the editor existed: its solve is in the context.)
-        self.take_solved_draft(cx);
+        self.take_solved_draft(None, cx);
         self.place_sketch_frame(plane.as_ref(), cx);
         self.update_conflicts();
         (self.opts.editing_sketch, self.opts.sketch_plane) = (Some(id), plane);
@@ -738,7 +738,7 @@ impl PartStudioView {
         self.pending = None;
         self.pending_timer = None;
         self.context = Some(result.context.clone());
-        self.take_solved_draft(cx);
+        self.take_solved_draft(Some(&studio), cx);
         self.update_conflicts();
         self.apply_display(Arc::new(result.display), window, cx);
         // The profile inspector follows every edit (resolved issues disappear).
@@ -750,10 +750,26 @@ impl PartStudioView {
     /// region), once, before any edit; and on every regeneration its dimensions' values, their expressions evaluated
     /// (user 12-17 strong-hook: #inner_width 50 -> 48 mm, the draft kept 50, and its first edit solved the slot's wall
     /// back 2 mm from the one shown: the "50" drawn off it, its corner dark under the pointer).
-    pub(super) fn take_solved_draft(&mut self, cx: &mut Context<Self>) {
+    /// `input` is the studio the regeneration ran on (none: the one the draft was opened from, before any edit).
+    pub(super) fn take_solved_draft(&mut self, input: Option<&noshape_model::partstudio::PartStudio>, cx: &mut Context<Self>) {
         let Some(ed) = self.sketch.as_mut() else { return };
         let Some(solved) = self.context.as_ref().and_then(|c| c.sketches.iter().find(|s| s.feature == ed.feature)).cloned() else { return };
+        let input = input.and_then(|s| s.features.iter().find(|f| f.id == ed.feature)).and_then(|f| match f.params.get("sketch") {
+            Some(noshape_model::ParamValue::Sketch(d)) => Some(d.clone()),
+            _ => None,
+        });
         let first = !std::mem::replace(&mut ed.draft_solved, true);
+        // A value only where the run had the expression and value the draft has now: a run from before a typed edit
+        // (still in flight, or with regeneration paused) never takes the typed value back.
+        let draft = self.sketch_data(cx);
+        let same = |id: noshape_sketch::ConstraintId| match (&input, &draft) {
+            (Some(i), Some(d)) => {
+                let text = |x: &SketchData| x.dimension_exprs.get(&id.0).map(|e| e.text.clone());
+                let value = |x: &SketchData| x.sketch.constraint(id).and_then(|c| c.kind.value());
+                text(i).is_some() && text(i) == text(d) && value(i) == value(d)
+            }
+            _ => input.is_none() && first,
+        };
         let stale = |sk: &noshape_sketch::Sketch| {
             sk.constraints().any(|c| c.driving && solved.sketch.constraint(c.id).is_some_and(|s| std::mem::discriminant(&s.kind) == std::mem::discriminant(&c.kind) && s.kind.value() != c.kind.value()))
         };
@@ -764,7 +780,7 @@ impl PartStudioView {
         // (The draft's starting state, as the handle arms: not an undo step.)
         let changed = dialog.update(cx, |d, _| {
             d.sketch_data_mut().is_some_and(|data| {
-                let values = data.sketch.adopt_values(&solved.sketch);
+                let values = data.sketch.adopt_values_where(&solved.sketch, same);
                 (first && data.sketch.adopt_geometry(&solved.sketch)) || values
             })
         });

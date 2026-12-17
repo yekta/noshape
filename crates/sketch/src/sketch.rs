@@ -392,9 +392,15 @@ impl Sketch {
     /// Takes `solved`'s value for every driving dimension of the same id and kind here (a regeneration's, its
     /// expression evaluated); whether any changed.
     pub fn adopt_values(&mut self, solved: &Sketch) -> bool {
+        self.adopt_values_where(solved, |_| true)
+    }
+
+    /// [`Sketch::adopt_values`] for the dimensions `which` picks.
+    pub fn adopt_values_where(&mut self, solved: &Sketch, which: impl Fn(ConstraintId) -> bool) -> bool {
         let mut changed = false;
         for (id, c) in self.constraints.iter_mut() {
             if c.driving
+                && which(*id)
                 && let Some(s) = solved.constraints.get(id)
                 && std::mem::discriminant(&s.kind) == std::mem::discriminant(&c.kind)
                 && let Some(v) = s.kind.value()

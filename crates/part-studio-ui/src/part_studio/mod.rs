@@ -991,7 +991,7 @@ impl PartStudioView {
                 }
                 this.perf_script_note(if refine { "preview result in" } else { "result in" });
                 this.context = Some(result.context.clone());
-                this.take_solved_draft(cx);
+                this.take_solved_draft(Some(&studio), cx);
                 this.update_conflicts();
                 // The profile inspector follows a slow sketch's edits too (`regen_sync`).
                 this.update_profile_issues(cx);

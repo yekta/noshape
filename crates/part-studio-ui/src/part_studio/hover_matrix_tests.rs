@@ -5284,6 +5284,53 @@ fn a_dimension_whose_variable_changed_keeps_the_draft_on_the_shown_geometry(cx: 
     assert_eq!(lit, vec![Some(corner); 4], "the corner stays lit as the pointer rests on it");
 }
 
+/// A regeneration started before a typed dimension edit, its result in after it (in flight, or with regeneration
+/// paused), doesn't take the typed value back: the draft keeps 30 (qa on dd950bcf64, which adopts the solved values).
+#[gpui_kit::test]
+fn a_late_regeneration_from_before_a_typed_dimension_keeps_the_typed_value(cx: &mut TestAppContext) {
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "line": [[4, 40], [4, -10]] }, { "line": [[24, 17], [24, 33]] }] }
+    ] });
+    RENDERING.set(true);
+    let (window, view) = part_studio_with(cx, "late-regen-typed-dim", |path| {
+        let mut ctx = noshape_ops::Ctx::new();
+        noshape_ops::ui_parity::build_start(&mut ctx, path, &start).unwrap();
+        let mut call = |tool: &str, args: serde_json::Value| {
+            let op = noshape_ops::registry::by_tool_name(tool).unwrap();
+            noshape_ops::registry::run(&mut ctx, op, &args).unwrap_or_else(|e| panic!("{tool}: {}", e.to_json())).value
+        };
+        let g = call("sketch_get", serde_json::json!({ "sketch": "Sketch 1" }));
+        let lines: Vec<serde_json::Value> = g["entities"].as_array().unwrap().iter().filter(|e| e["type"] == "line").map(|e| e["id"].clone()).collect();
+        for l in &lines {
+            call("sketch_constrain", serde_json::json!({ "sketch": "Sketch 1", "constraint": "vertical", "entities": [l] }));
+        }
+        call("sketch_constrain", serde_json::json!({ "sketch": "Sketch 1", "constraint": "fix", "entities": [lines[0]] }));
+        call("sketch_dimension", serde_json::json!({ "sketch": "Sketch 1", "entities": lines, "value": "20 mm", "label": [14, 27.4] }));
+        crate::session::Session::open(path).unwrap()
+    });
+    let m = matrix_window_flat(cx, window, view);
+    let id = cx.update(|cx| m.view.read(cx).studio(cx).unwrap().features.iter().find(|f| f.name == "Sketch 1").unwrap().id);
+    cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
+    wait_until(cx, m.window, |cx| !m.view.read(cx).ui_busy() && m.view.read(cx).sketch.as_ref().is_some_and(|ed| ed.draft_solved));
+    // The run from before the edit: the studio it took and its solve (20 mm).
+    let (old_studio, old_context) = cx.update(|cx| {
+        let v = m.view.read(cx);
+        (v.studio(cx).unwrap().clone(), v.context.clone().unwrap())
+    });
+    let value = |cx: &mut TestAppContext| cx.update(|cx| m.view.read(cx).sketch_data(cx).unwrap().sketch.constraints().find_map(|c| c.kind.value().map(|v| (c.id, v))).unwrap());
+    let (cid, before) = value(cx);
+    assert!((before - 0.020).abs() < 1e-12, "opened at 20 mm: {before}");
+    cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.commit_dimension(cid, "30 mm", w, cx))).unwrap();
+    wait_until(cx, m.window, |cx| !m.view.read(cx).ui_busy());
+    assert!((value(cx).1 - 0.030).abs() < 1e-12, "typed 30 mm: {:?}", value(cx));
+    // Its result comes in late.
+    cx.update(|cx| m.view.update(cx, |v, cx| {
+        v.context = Some(old_context.clone());
+        v.take_solved_draft(Some(&old_studio), cx);
+    }));
+    assert!((value(cx).1 - 0.030).abs() < 1e-12, "the late run doesn't take the typed 30 back: {:?}", value(cx));
+}
+
 /// A test window seen from straight above Top, 0.11 mm a pixel, its pointer ready.
 fn matrix_window_flat(cx: &mut TestAppContext, window: AnyWindowHandle, view: Entity<PartStudioView>) -> Matrix {
     cx.update_window(window, |_, w, _| w.set_scale_factor(1.0)).unwrap();
