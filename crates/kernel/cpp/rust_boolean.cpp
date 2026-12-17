@@ -8900,7 +8900,10 @@ bool quick_boolean(uint8_t op, const ShapeList& args, const ShapeList& tools, bo
     std::vector<const OcShape*>           srcs;
     std::vector<std::unique_ptr<OcShape>> own;
     const KernelTimer                     timer("boolean.rust.direct");
-    t_slab = true;
+    // (Outside a work bound: its checks on this thread depend on which of its parallel tasks ran here.)
+    WorkBudget* const work = t_work;
+    t_slab                 = true;
+    t_work                 = nullptr;
     try
     {
       done = rust_boolean(op, all, srcs, own, out, hist);
@@ -8908,9 +8911,11 @@ bool quick_boolean(uint8_t op, const ShapeList& args, const ShapeList& tools, bo
     catch (...)
     {
       t_slab = false;
+      t_work = work;
       throw;
     }
     t_slab = false;
+    t_work = work;
     t_quick_ours = done;
     if (done)
       path = "direct_rust";
