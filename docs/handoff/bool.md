@@ -4,30 +4,43 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-17 17:18 UTC.
 
-## RESUME HERE (12-17 17:18 UTC): 40-face family (1b21da33): x86 cause = the 30 s budget; speed WIP, then gate
-- WIP uncommitted in bool-batch (base 0e346e3abd), saved /root/bool-scratch/family-wip-1725.diff (shell.cpp + probes in
-  tests/shell.rs: probes and .x86*.sh/.perf.sh/dot-scripts are NOT for commit). bool-mt has the same shell.cpp.
-  shell.cpp: plane_normal (sliver slab) + thin ring inward as a disc; offset_out + t_slab_overshoot (every simple-offset
-  slab from 0.25 t outside its face, depth 1.25 t); slab fuse: >= 64 slabs -> ours, else OCCT two at a time
-  (fuse_tree_scaled, pairs parallel), skipping OCCT's serial one fuse (failed after 10-19 s on x86); < 64: fuse_tree
-  fallback when the one fuse fails; by_slabs_retried: inward with a free-form kept face -> overshoot attempt FIRST,
-  plain slabs second (else plain first, overshoot second). lap("ours declined"/"one fuse failed") debug lines.
-- X86 CAUSE (lead-acked): not geometry. op_shell_solid's run_budgeted(30 s, blend_budget_seconds) cancelled the retry's
-  tree pairs after the failed first attempt (XTREE debug: all 48 pairs "failed" = cancelled). NOSHAPE_BLEND_BUDGET=300
-  on vibex9 = Mac's exact result 18615.428025 mm3, 48 faces. Dead ends: free-form-only overshoot (common empty on both),
-  cutting overshoot slabs back to the part one by one (fuse failed on both), fuzzy common (no change).
-- TIMES: Mac 1b21da33: 12.2 s -> 6.4 s (tree for >=64) -> 2.9 s (overshoot first): ours declines 974 ms ("a
-  non-manifold result"), tree 1.65 s, common 0.1 s. vibex9 (load 44) before overshoot-first: 1b21 29.9 s wall (cpu 47),
-  2286404a 18 s OK (17426.693, 47 faces), bf37be35 fails 40 s, 0.1 mm ones fail 3.5-10 s. Ours takes 6.2 s to decline
-  on x86 (96 slabs): next speed target (crates/brep arrange.rs declines late; no timing env there; perf/sample it).
-  vibe2 run of the overshoot-first family: /root/bool-scratch/x86j.out (unit bool-x86j, was running at handoff).
-- LEAD RULE (17:0x): success must never depend on host speed/load. (1) 1b21da33 well inside the budget on a LOADED x86
-  host, gap measured, time vs live's (live2 is capturing live's Shell 1 regen time + 0.5 / 0.1 mm outcomes into
-  live/bool/shell-fuzz-1217, REQUESTS "bool 2026-12-17 16:49"). (2) cases near the budget refused quickly and the same
-  way on every machine: idea = a deterministic bound (ScopedWork / WorkBudget work_step counts in noshape_occt.hpp;
-  tree pairs run on OSD threads with t_work null, would need a shared atomic budget), and/or no retry when the first
-  fuse already failed two at a time. Then the gate (gate-v4.sh, corpus + parity56 at 0 OCCT differences), then land
-  (plane_normal goes with it).
+## RESUME HERE (12-17 18:47 UTC): family commit 158529542e GATING (gate-v4 "fam", vibe2, started 18:44)
+- Commit 158529542e (bool-batch, on origin/main f1970b6a93; 4 cpp files): plane_normal + thin ring as a disc; slab fuse
+  >= 64 slabs: ours (only when rust_boolean_on) else fuse_tree two at a time (never OCCT's serial one fuse); < 64: tree
+  fallback; by_slabs_retried: PLAIN FIRST, overshoot (every simple slab from 0.25 t outside, depth 1.25 t) only when the
+  plain fuse was done, a free-form face had a simple slab, and a later step failed (1b21da33's common); retry skips ours.
+  Work bound SLAB_WORK 4.5 M steps (ScopedWork round both attempts; fuse_tree shares it with its OSD workers through
+  WorkBudget::shared/stop, first failing pair stops the level; quick_boolean runs ours outside the bound: rayon makes
+  its per-thread count vary). Probes (tests/shell.rs) uncommitted: /root/bool-scratch/probes-1850.diff; whole WIP
+  before commit family-wip-1850.diff. Gate out: /root/bool-scratch/gate-fam.out (ends "== GATE DONE rc N").
+- Overshoot-first was dropped: it changes the wall where a kept face meets the free-form one at a concave edge
+  (2286404a 48 faces 17426.664 vs plain 47 / 17426.693; 1b21da33 likewise has B-spline 60.439 + 2.29 where live has
+  61.629 + plane 1.428). Pre-checking each free-form slab's own common doesn't separate them (0 in both). Fuzzy common
+  (1e-5..1e-3 mm) fails too.
+- x86j (vibe2, overshoot-first, CPU budget only): 1b21 OK 10.8 s; 2286404a 10.5 s (changed, see above); bf37be35
+  fails 37 s (past the budget); 0f8ff1a9 5.1 s, 34128ac8 7.3 s, ca43c447 2.8 s fail.
+- x86m5 (vibe2 load 40-60, the commit): 1b21 OK 21 s wall, 3.49 M steps, 16.7 s of the 30 s thread-CPU budget left;
+  2286404a OK 47 faces 14 s 1.88 M; bf37 REFUSED at the bound 28 s (was 5.63 M, 5.4 s budget left, unbounded);
+  0f8 fails 4.3 s, 34128 1.9 s, ca43 2.4 s; 1b21's picks at 0.5 mm refused at the bound 24 s, at 0.1 mm fail 1.5 s.
+  Mac vs13: 1b21 5.7 s, 3.43 M steps (OCCT-only mode 6.2 M before the rust_boolean_on guard).
+- LIVE (live/bool/shell-fuzz-1217 timing): Shell 1 on 1b21da33 regenerates in 22-24 ms server time (27 ms at 0.5 and
+  0.1 mm); 1b21's picks at 0.5 mm OK 73 faces 15544.014 mm3, at 0.1 mm OK 84 faces 3170.947 mm3. Lead 18:2x: fast
+  refusal is a stopgap; P1 ticket per refused member with live's numbers. live2 capturing bf37 (faces 21+22, 0.5 mm)
+  and 34128 (face 22, 0.1 mm) on the 1b21 import (REQUESTS "bool 2026-12-17 18:25"), section "bf37 / 34128".
+  0f8ff1a9 / ca43c447 are other bodies, not cleared for live (decision for the lead).
+- LEAD 18:4x (answers): 0f8ff1a9 / ca43c447 by SOURCE: from a synthetic set we generated (shell-fuzz etc.) -> cleared,
+  send to live2; from a private doc (hat8/hat15/hat15b/dock) or a user file -> never live, P1 with our numbers marked
+  "no live capture: private source". Corpus has no manifest (vibe2 ~/agents/bool-corpora/shellcorpus/cases, 12-06
+  06:5x, same bodies' family): trace where the shellcorpus was dumped from (handoff archive / git log of the dump
+  tool) before deciding. Also ticket: P1 SPEED 1b21 5.7 s Mac vs live 23 ms (doesn't hold the land); check the Shell's
+  progress row shows during a 28 s refusal. ADD A T1 pinning 1b21's slab work steps within +-10% of 3.46 M (bound
+  4.5 M, 22% headroom): expose the count like last_section_work (boolean.rs:405 / ffi.rs:817: a last_slab_work()
+  set at the end of by_slabs_retried), case brep needs a home in the repo (1b21 is synthetic: allowed; 70 KB); measure
+  its debug-build time (T2 if slow). Land it with or right after 158529542e.
+- NEXT: gate (background wait was on gate-fam.out) -> land 158529542e (touch -c diff files, land.sh unit, probes out);
+  T1 above; tickets: P1 per refused member (bf37, 34128 with live2's "bf37 / 34128" numbers when they come; 0f8, ca43
+  per source rule), P1 1b21's picks at 0.5 mm (live 73 f, 15544.014) and 0.1 mm (live 84 f, 3170.947), P1 speed;
+  then speed: ours declines the 96-slab fuse late (1.3 s Mac / 4.3 s x86; brep arrange.rs "a non-manifold result").
 - Tickets filed (810e703e6c): SHELL-LIP-BEHIND-REMOVED-FACES (P2, the 17 mm3 lip), SHELL-TWO-VALENT-VERTEX (P2,
   17488d26: do after the family). Then SLAB-REDO-NEAR-EMPTY.
 - Repro: Mac bool-mt .vs6.sh (1b21 debug + laps, ~80 s incl build); x86 bool-batch .x86c.sh (6 family cases with cpu
