@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-17 17:04 UTC; NOW P0 cut-holders from smooth picks 6cf9876cf3: DOCK-SMOOTH-FILLET-FAILS first, then DELETE-GPF-CHAMFER-SHELL-OKERR; trunk-hanger "1.5" stage 2 PARKED (/root/tmp/core/th-wip-1640.patch); rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOS
+RESUME HERE (12-17 18:09 UTC; NOW P0 cut-holders, lead order: (a) land the Halka Split fix (core-smooth branch core-split-names) once its T1 is right, (b) cli-draft-hang Fillet 4 slowdown, (c) USB Pencere R; trunk-hanger "1.5" stage 2 PARKED (/root/tmp/core/th-wip-1640.patch); rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOS
 ymini2, or ymini when ymini2 is busy; timeout >= 5000 s) or vibex9 (default); land queue vibe2. ymini and ymini2 are
 different Macs: compare times only within one host.
 Kernel/brep/C++: bool's gate + g++-13 vibex9. RULING f1bedcbd58: model-core-only changes need NO bool gate: full Mac
@@ -83,20 +83,29 @@ NEXT (lead 12-17 04:4x, in order):
     (2) edge 23 + twin: the junction section's side on an Extruded support was a Line (straight-shortcut) among the
     stations' cubic splines -> ThruSections failed; ball_section_deep's `side` now builds Extruded sides as the
     interpolated spline even when straight (check parity: changes every swept-support side that was a line).
-P0 12-17 17:04 (lead; holds the 17:00 cut; qa OKERR vs v0.4.102 on 800b8f77, /root/qa-scratch/compat/cut-1217-1650.txt):
- (1) DOCK-SMOOTH-FILLET-FAILS: dock + AppleWatchDock "B - Cakil Tasi > Halka Round" Ok -> Error 'Could not fillet smooth
-  edges.' (all its picks classed smooth), then "USB Pencere R" Error after it. Live builds it (doc made in Onshape).
-  Smooth test: detail.rs sharp_of_picked_faces / picks_smooth_edges_only -> detail_a::edge_normals: normals at the edge
-  MIDPOINT only, dot > 1-1e-9. Suspect: tangent at the middle only, a seam (both faces the same), or an orientation
-  issue. Probe (uncommitted, never land) in core-smooth (detached origin/main 493ed93b5c) and core-cf: TMPT lines per
-  picked edge (smooth, mid angle, 9 angles along, faces same, orientations). Run: core-smooth/.dock.sh via
-  NOSHAPE_RB_HOST=vibe2 rb.sh; dock copy ~/tmp/core/dock/dock.noshape (mode 700 dir, vibe2 only; TMPDIR=$D); output
-  /root/tmp/core/dock1.out. Then: fix the classification to live's, a T1 on a synthetic shape with that edge kind.
- (2) DELETE-GPF-CHAMFER-SHELL-OKERR: cause = mine (6cf9876cf3; bool's 0e346e3a not in 4af9af4c..800b8f77). Fillet 3
-  Error -> Ok (smooth edge dropped; correct per lead), so Chamfer 4 ('Distance of chamfer on face too large.') and
-  Shell 5 ('Select faces to remove.') run on a new body. Lead: picks consumed by Fillet 3's geometry -> say so, qa
-  accepts; lost by naming -> bug, fix in the same land as (1). Probe: core-cf/.gpf.sh (dump_document, doc copy
-  vibe2 ~/tmp/core/gpf), output /root/tmp/core/gpf1.out.
+P0 12-17 18:09 (lead; holds the cut; qa OKERR vs v0.4.102 on 800b8f77). ORDER: (a) Split fix land, (b) draft-hang, (c) USB.
+ (a) DOCK Halka Round: CAUSE = naming, not the smooth test (its 4 smooth picks really are 0 deg all along). Its 6 picks =
+  4 tangent edges of Halka Dip R's round + 2 sharp ring-cap x wall edges named Split{wall Side, by Rib Halka, ord 0/1};
+  ours names that wall Split{Split{wall, by Rib Dip R Dizi, 2}, by Rib Halka, k}, so the 2 sharp picks were lost (v0.4.102
+  filleted the 4 smooth ones instead). FIX (uncommitted, core-smooth branch core-split-names off 2bf39c97ea):
+  model-core regen/context.rs split_again(): last fallback in find_faces/find_edges, refd's splits an ordered subset of
+  cand's on the same root. Verified: dock copy Halka Round Ok, only status change in any tab (fix1.out); full Mac
+  parity base(ymini, core-cf) vs branch(ymini2): 0 differences (pf-base.out/pf-fix.out, 191 lines); model-core --lib ok;
+  model --test all ok but the new T1. T1 split_names::a_pick_on_a_wall_split_by_a_rib_finds_it_after_an_earlier_cut_split
+  _the_wall (block, slot REMOVE through front wall, rib ADD z8-10 along front, fillet rib-bottom x wall pieces by their
+  pre-slot names): finds 2 edges but the fillet adds HALF the expected (1-pi/4)r^2*56mm (one 28 mm edge?). Instrumented
+  run (edges + status in the message): core-smooth/.t1.sh, output /root/tmp/core/t2.out. Fix the test or the cause,
+  remove the debug strings, then land (ruling f1bedcbd58: done parity + tests), tell lead + qa (OKERR dock).
+ (b) cli-draft-hang Fillet 4: 1.14 s (v0.4.102) -> 3.1 s (800b8f77), both Macs; qa bisecting on ymini (qa-bisdh).
+  Mine in range: 218a79814b, 5f6ad0e52e, 6cf9876cf3. Lead's guess: 6cf9876cf3's smooth test (edge_normals per picked
+  edge / sharp_of_picked_faces is_smooth per face); cache it or test once per edge pair.
+ (c) USB Pencere R (tab B) Error "Select edges or faces": picks Edge(USB-C Yatagi side 4/6/CapEnd, Split{wall, by Rib
+  Halka, 0}); ours splits the wall below the ring into bands at Rib Dip R Dizi (F..3835) that carry no Rib Halka layer.
+  NOT 218a79814b/5f6ad0e52e (reverting both: no change, rv1.out). v0.4.102 dump running in core-cf (detached v0.4.102;
+  .rv.sh: dump with AFTER Halka Dip R, Halka Round, Puck Agiz R -> vibe2 ~/tmp/core/dock/dump-102.log; diff in
+  /root/tmp/core/rv2.out). Compare its wall face names to main's (dump4.log / tabB.log on vibe2).
+ cli-delete-gpf: DONE, lead accepted (Chamfer 4 picks resolve, fails beside Fillet 3's new rounds; Shell 5 picks
+  Chamfer 4's face). Probe TMPT patches removed from core-cf/core-smooth.
  (3) after: P1 ticket for c2-impeller-loft "Fillet Ansaugflansch zum Gehaeuse" (live OK, ours Error before/after;
   lead: file it with the edges involved, take it after trunk-hanger stage 2). Probe output /root/tmp/core/imp1.out
   (several fillets print; pick the one that errors). Not yet verified that a smooth edge is in its pick.
