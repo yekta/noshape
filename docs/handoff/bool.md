@@ -4,17 +4,29 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-17 17:18 UTC.
 
-## RESUME HERE (12-17 22:45 UTC)
+## RESUME HERE (12-17 23:10 UTC)
 - LANDING: stack e032f8953d + 5ea7d413ba + 524432cb4c (family fix, T2 + work bound, SHELLS_KNOWN 1b21/e114 per lead
   (a)) QUEUED (unit bool-land-fam, /root/bool-scratch/land-fam.out); the lead reports the land.
-- bool-batch on top: fb0d94a883 (speed: no ours on many-slab fuses with free-form simple slabs, 1b21 5.7 -> 4.4 s Mac)
-  + ce135aaf44 (by_quadrics: ellipse pcurves on offset cylinders interpolated, interpolated_pcurve() in add_pcurve;
-  T1 shell::a_tilted_counterbore_step_shells_directly; x86 shell:: T1s 50 pass). ONE gate for both: gate-v4 "ell"
-  (unit bool-gate-ell, /root/bool-scratch/gate-ell.out, started 22:40, ~3 h; the "speed" gate was stopped for it).
-  On pass (knurl-only CHECK = pass): land fb0d94a883 + ce135aaf44 after the stack lands (rebase, stat, touch -c,
-  land.sh unit, NOSHAPE_LAND_QUEUE_HOST=vibe2). gate-v4.sh takes the WORKTREE NAME (bool-batch), not a path.
-- Slab-route side finding: the synthetic tilted counterbore (cb, top removed) slabs give 3.608470e-6 m3 vs quadrics =
-  OCCT offset 3.609361e-6 (0.025 % low; tube variant agrees). To ticket/look at after the corners.
+- bool-batch on top, ONE gate for all three: gate-v4 "ce" on 7d152a3160 (unit bool-gate-ce, /root/bool-scratch/
+  gate-ce.out, started 23:08, ~3 h; first line checked: sha 7d152a3160). Earlier gates "speed"/"ell" were stopped for it.
+  - fb0d94a883 speed: no ours on many-slab fuses with free-form simple slabs (1b21 5.7 -> 4.4 s Mac).
+  - ce135aaf44 by_quadrics: ellipse pcurves on offset cylinders interpolated (interpolated_pcurve() in add_pcurve);
+    T1 shell::a_tilted_counterbore_step_shells_directly.
+  - 7d152a3160 by_quadrics: quad::split_crossed_rim (removed plane's rim whose offset loop crosses its own: a kept
+    face meeting it concavely; rim = face less offset loop + the offset loop less the face, reversed, via one ReShape,
+    history merged); T1 shell::a_removed_face_meeting_a_kept_one_concavely_shells_directly; planes_and_slabs_agree's
+    "a rim past its removed face (quadrics)" now builds = OCCT's offset (volume + face count), test updated.
+  x86 (vibex9) shell:: T1s all pass with the three. On pass (knurl-only CHECK = pass): land after the stack lands
+  (rebase, stat, `git diff --name-only origin/main HEAD | xargs touch -c`, land.sh unit, NOSHAPE_LAND_QUEUE_HOST=vibe2).
+  gate-v4.sh takes the WORKTREE NAME (bool-batch) + full sha.
+- NEXT (B), the last 1b21 face-12 blocker at 0.1/0.4 mm (after A fixed, bool-mt .ce3 -> ce3.out): hole (20,-20,top):
+  the step there = plane face 3, a SLIVER 0.001-0.08 mm wide between the r6 bore's ellipse arcs (edges 9/10) and a
+  closed B-spline (edge 4), + B-spline ring face 1 (ruled, seam edge 3 1.43 mm) from edge 4 up to the r7 cylinder
+  (closed B-spline edge 1). Offset by t > sliver width, face 3's offset loop inverts WHOLE (no crossing: repair finds
+  none; earlier "face 7 negative area"). Needed: drop a kept face whose offset vanishes entirely and intersect its two
+  neighbours' offsets (face 1' x cylinder r6+t) directly. Then the "two removed faces meet" refusal (X_RR) and the
+  0.5/1 mm "offset edge vanishes" (edge 52 / 15). Plan it to the lead before building (bigger change).
+- Slab-route side finding ticketed: SHELL-SLABS-TILTED-STEP (P2).
 - PLAN 0.1 mm (12-17 21:20 UTC, sent to the lead, not started): build the inner wall directly instead of fusing slabs.
   0. First: why BRepOffset_MakeOffset (route "offset") refuses 1b21 0.1 mm in 1 ms (NOSHAPE_SHELL_DEBUG reason). If a
      precondition, not a real failure, the offset route may already build it: cheapest.

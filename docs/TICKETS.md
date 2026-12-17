@@ -4,7 +4,7 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
-## bool 12-17 22:5x: the slab route's tilted counterbore Shell 0.025 % small; owner bool
+## bool 12-17 22:4x: the slab route's tilted counterbore Shell 0.025 % small; owner bool
 - [ ] P2 **SHELL-SLABS-TILTED-STEP (bool)** (synthetic, no live capture needed: two exact constructions agree). kernel tests
   tilted_counterbore(false) (60 x 60 x 20 mm block, Ø12 hole, Ø14 counterbore down to a step tilted 30°), top removed, 0.4 mm in:
   ShellMethod::Slabs 3608.470 mm³ (48 faces), Quadrics and OCCT's Offset both 3609.361 (18 faces); at 1 mm 8850.322 vs 8851.556. The
