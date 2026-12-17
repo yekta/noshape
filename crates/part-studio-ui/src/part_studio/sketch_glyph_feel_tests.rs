@@ -897,11 +897,17 @@ fn a_points_glyph_stays_put_while_the_pointer_moves(cx: &mut TestAppContext) {
         pointer.move_to(cx, &view, at + DVec2::new(d.0, d.1));
         assert_eq!(tile(cx), Some(first), "the pointer {d:?} px from the centre: the glyph stays put");
     }
-    // On to it: still put, and lit under the pointer.
+    // On to it: still put, and lit under the pointer. (Drawn, no time passing: off the point the row lingers on the
+    // test clock, which a loaded machine's waits for the GPU's pick would run out.)
     let on = DVec2::new(f64::from(first.0) + 10.0, f64::from(first.1) + 10.0);
-    pointer.move_to(cx, &view, (at + on) / 2.0);
-    assert_eq!(tile(cx), Some(first), "half way to it");
-    pointer.move_to(cx, &view, on);
+    for i in 1..=8 {
+        let to = pointer.window_point(cx, at + (on - at) * (f64::from(i) / 8.0));
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(to, None, Modifiers::default());
+        draw(cx, window);
+        if i == 4 {
+            assert_eq!(tile(cx), Some(first), "half way to it");
+        }
+    }
     assert_eq!(tile(cx), Some(first), "under the pointer");
     assert_eq!(cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().hover_constraint), Some(fix), "lit under the pointer");
 }
