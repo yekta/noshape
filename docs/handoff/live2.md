@@ -33,10 +33,10 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   edge, JHZ bottom-right edge. psui + lead told.
   NOW (01:3x 12-17, at compaction). LANDED/QUEUED: s36 db303a3347, gsel 5b21f4a56d, gsel-off 91d646ee16, gon-zd d7cdddcb18 (told skasm),
   psui dc574-dblmid 1c3356fb2e + be81b0fa67 (told psui + lead). s36-ext QUEUED 12-17 (2 takes alike, c269/put-ext.json; told skasm + lead):
-  only the Circle tool preselects a line's extension (tangent snap); no tool and the Line tool see only the segment. RUNNING: goff-place QUEUED 12-17 (c268/place.py + place2.py, put-gpl.json; told skasm + lead): OFF row spot depends
-  on the pointer's path, not a fixed offset; the same path repeats it (2 takes agree on 11 of 12 shows). RUNNING L2 unit l24-gdel-l2: hm1216-goff-del t1/t2 (c268/gen7.py): path
-  (8,20)->rim 180 puts glyph 1 at px (1105,370), glyph 2 at (1127,370); a/b click+Delete+undo, c/d right-click menus. Read: place2.py-style
-  comps vs off-rest per shot, cpart.js constraints before/after Delete, menuread rows. Then land, tell skasm + lead.
+  only the Circle tool preselects a line's extension (tangent snap); no tool and the Line tool see only the segment. goff-place/-del/-jump QUEUED 12-17 (c268 gen6/7/8, place2/fit/del/jump.py, put-gpl/-gdel/-gjump.json;
+  skasm + lead told). OFF row: after a WALK the nearer glyph centre sits ~40 px (35-42) on the perpendicular to the last move, screen-up side (vertical:
+  down->left, up->right), -20..+9 along; after a JUMP mostly ~40 px straight above (3 outliers, history-dependent). Glyph click leaves the selection empty; Delete removes
+  that constraint; right-click = glyph menu (Show all … Delete sketch entity); off the row the click takes the circle. QUEUE EMPTY (asked lead 02:3x).
   DONE 00:1x 12-17 USER GLYPH BUG capture queued 8ea52df016 (hm1216-gconc + -gconc-glyph, c268 gen/gen2/an/tab.py; lead relays to skasm): ON glyphs
   fixed left of the circle (outer Concentric, inner Equal), never move with the pointer; OFF hover shows the glyph ~39 px above the pointer. Seed
   lessons: block-boss boss top needs shift+5 first (Front plane covers it) and NO n (n looks from below); draw the Equal partner AFTER the dimension, smaller.
