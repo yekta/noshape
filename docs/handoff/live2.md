@@ -33,10 +33,10 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   ALL 9 dim pairs + rectsel, plx, ibjoin-1/-2/-3, midorg-a/-b QUEUED (put-*.json in c271/c272). IB answer sent (lead relays; ruling: majority
   behaviour on rest, no delay): jump -> MIDPOINT; walk along the line 0.4-1 px off -> Origin usually (3/4); exact hit -> MIDPOINT; rested point beats it.
   rectsel: live tiles always OUTSIDE a small rect, Shift+click top midpoint ADDS the edge (sent skasm). plx: off-axis point->line always made.
-  NOW 07:51 12-17: plx2, dm455re, dm455 OVERWRITE (lead) all QUEUED. trunk-15-1217 DONE+sent core; singularities-bsurf-1216 DONE+sent qa;
-  delete-crash-topo SKIPPED (lead (c); qa told). fillet-smooth-mix-1217 DONE+sent core (core acked: drop smooth picks silently, error only when alone; after stage 2):
-  live/core/fillet-smooth-mix-1217 (UI take + FS replay c273/fs/s2.fs via fscap on lane-4 tab). Sketch/UI REQUESTS rows all answered. QUEUE EMPTY (told lead 07:5x).
-  Not landed: hm1217-fillet-smix seed (1 take only; needs a 2nd take to land).
+  NOW 11:3x 12-17 (lead queue): 1 dim-reshape-1217 DONE (live = ours; first dim scales about centre, later keep left edge), seeds hm1217-dr-a/b/d QUEUED,
+  qa closed ticket, skasm told. 2 fillet-smix 2nd take QUEUED e3443867. 3 hm1217-flow RUNNING: l24/c275/gen.py (304 steps, start empty; v2 picks off the
+  lines: v1 circle 2 snapped TANGENT to the right line, #h went on the circle), live L4 unit l24-flow-l4 (t1,t2), ours vibe2 rp.sh flow -> scp
+  ~/tmp/live2/flow/hm1217-flow.json to c275/ours-flow.json; diff: python3 c275/cmp.py rt/out/hm1217-flow--t1.json c275/ours-flow.json (bare hovers have no live state).
   goff-place/-del/-jump QUEUED 12-17 (c268 gen6/7/8, place2/fit/del/jump.py, put-gpl/-gdel/-gjump.json;
   skasm + lead told). OFF row: after a WALK the nearer glyph centre sits ~40 px (35-42) on the perpendicular to the last move, screen-up side (vertical:
   down->left, up->right), -20..+9 along; after a JUMP mostly ~40 px straight above (3 outliers, history-dependent). Glyph click leaves the selection empty; Delete removes
