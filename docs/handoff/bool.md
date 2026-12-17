@@ -4,28 +4,37 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-17 00:5x UTC.
 
-## RESUME HERE (12-17 00:5x UTC): offplane fix + edge1 gate running; Shell 5 profile
+## RESUME HERE (12-17 02:2x UTC): offplane+edge1 queued; Shell 5 per-slab Boolean profile on the Mac
 - LANDED today: shell-only 2ca95d1513/c7460c7ba9/0e4e5fa151 (21:14); 5a9f18d45b (00:23, 1663 test asserts the shell on
-  every OS: 37 faces, 4844.222 mm3, 11451.342 mm2, valid; macOS's one fuse is whole, Linux's redoes; face-by-face same).
-  v0.4.102 re-cut at 2949bbc2ed (lead tags 05:00 on green CI + qa GO).
-- GATE RUNNING: bool-gate-offedge (vibe2, started 22:26, built 23:04) on bool-offplane 1642bfdf76 = main 93e76f8bfc +
-  2ad4236864 (0709613871 fixed: an off-plane edge end must also lie within its own vertex's tolerance; bool-corpus
-  234646df declines again -> OCCT's 3 faces, now a small case in crates/kernel/tests/data/bool; cli-suppress-segv
-  Shell 2's vertex is 5e-6, still ours) + 1642bfdf76 (edge1 c8f191fb69, march.rs). Kernel 709 pass, g++-13 clean.
-  Output /root/bool-scratch/gate-offedge.out ("== GATE DONE"; re-arm the wait: until grep -q "GATE DONE" ...).
-  WHEN IT ENDS: verdict to the lead at once; PASS / knurls-only CHECK -> land bool-offplane (fetch, rebase origin/main,
-  diff --stat (4 files: march.rs, rust_boolean.cpp, 234646df1ada46a2.{brep,txt}), touch -c, land.sh unit with
-  NOSHAPE_LAND_QUEUE_HOST=vibe2), tell lead the main shas. Lead OK'd landing on pass (misses v0.4.102). Then remove
-  worktrees bool-offplane + bool-edge1 and vibe2 copies of bool-offplane(-gate).
-  (gate-v4.sh isn't executable: `systemd-run ... bash /root/bool-scratch/gate-v4.sh <wt> <sha> <name>`.)
-- SHELL-HANG-SHELL5-SPEED P0 in progress (worktree bool-bisect, branch bool-shell5 = main, script .s5.sh): unit
-  bool-s5c on vibex9 = release saved_documents on vibex9 ~/tmp/bool/sh5/cli-shell-hang-pre.noshape with
-  NOSHAPE_SHELL_DEBUG -> /root/bool-scratch/s5.out (stage times per Shell). The old T2 probe shell::shellhang_shell5_probe
-  (STEP input) is stale: 28.8 s, 21.9 s in "slabs: pocket one by one", 173 mm3 off live: measure the doc instead.
+  every OS). v0.4.102 re-cut at 2949bbc2ed (tag 05:00). qa: cli-delete-crash Part 5 now 72/159/92 (-2 each, same volume,
+  2ca95d1513); no live counts yet, qa asked live (live/qa/delete-crash-topo-1217) and will say if ours is further.
+- QUEUED 2cf8cb63 (02:0x, from worktree bool-offplane; 17:00 cut, not v0.4.102): 21b4e77550 off-plane edge end within its
+  own vertex's tolerance (0709613871 fix, case 234646df1ada46a2 in crates/kernel/tests/data/bool) + 2cf8cb634a edge1
+  (march.rs). Gate bool-gate-offedge: CHECK knurls only (replay taken 4900->4905, differing 72->72; models 163/163;
+  shells 2 = main; crate tests pass). abf39e203b00b604 shows "now as OCCT's" but stays in SHELLS_KNOWN (timing only).
+  WHEN ON MAIN (watch: git log origin/main | grep "marcher keeps its sections along the faces' edges"): send the lead
+  both main shas, put them here; remove worktrees bool-offplane + bool-edge1 and vibe2 ~/agents/bool-offplane(-gate).
+- SHELL-HANG-SHELL5-SPEED P0 (lead: real doc, ours 1332 ms vs live <321 ms). Found (vibex9 load 50, CPU ms): Shell 5 =
+  slabs path, pocket mode (151 tools); op_shell 6281 CPU: pocket one-by-one ~60% (140 cuts of the whole cavity by one
+  slab each, ours: rust brep 1328, result check 864, convert 263), edge fillers ~15%, face slabs ~5%, tools ~5%.
+  Batching consecutive box-disjoint slabs into one cut (NOSHAPE_POCKET_BATCH=1; =2 greedy is worse): 6281 -> 5251 CPU
+  (-16%), cuts 141 -> 69, check 864 -> 368, same Part 2 (71 faces, 173081.354674 mm3, parts md5 identical); whole doc
+  13.52 -> 12.37 s. Lead: keep consecutive batches and land them through the gate, but first MEASURE per-slab
+  intersection: faces tested vs face-box overlaps per cut; if most faces are tested, a face-box broad phase built once
+  per Shell is the step; if it filters already, find the surface pairs that cost. Send numbers, then pick the step.
+  RUNNING: unit bool-s5m on ymini2 (lead: Shell 5 runs on the Mac, vibex9 is loaded) from worktree bool-mt (detached
+  origin/main + /root/bool-scratch/shell5-batch-bt.diff = PK* pocket timings + batching + BT stage timers in
+  boolean_in: NOSHAPE_BT prints "BT faces F solids S pairs meet/tested sects 0 <stage ms>..." per Boolean) running
+  .s5.sh (modes 0 and 1) -> /root/bool-scratch/s5m.out (summary per mode: calls, faces avg, pairs meet/tested, stage
+  totals); Mac logs ~/noshape-host/bool-keep/s5bt-{0,1}.{log,bt}, doc ~/noshape-host/bool-keep/sh5. Note to lead: 5.2 s
+  is CPU on a load-50 host; qa's quiet number is 1332 ms (4x live, not 16x).
+  Batching code: shell.cpp pocket loop (batch of consecutive pending slabs, boxes pairwise apart, cap 32, not curved;
+  a failed batch marks its slabs single and retries). The landing version drops PK*/BT instrumentation and the env var.
+  bool-bisect holds the same diff (vibex9 warm target; branch bool-shell5).
 - Then: SLAB-REDO-NEAR-EMPTY P2 (probe /root/bool-scratch/nearempty-probe.diff), edge-section stage 1b,
   rim_chamfer_cut's tool built directly.
-- Worktrees: bool-offplane (gating), bool-edge1 (folded in), bool-bisect (Shell 5; vibex9 warm target), bool-mt (Mac,
-  clean at main + .parmac.sh; branch bool-mt-probe-0c0f), bool-savedgate (landed).
+- Worktrees: bool-offplane (queued), bool-edge1 (folded in), bool-bisect (Shell 5 diff; vibex9 warm target), bool-mt (Mac,
+  detached main + Shell 5 diff), bool-savedgate (landed).
 - TOOLS: one corpus case: NOSHAPE_BOOL_CORPUS=<dir> brep_replay::brep_corpus_replay; a doc's features:
   NOSHAPE_SAVED_DIR=<dir> regen_profile::saved_documents (ops). Gate "new:" lines name the case FILE
   (bool-corpora/<corpus>/<name>.brep). Mac: NOSHAPE_RB_HOST=ymini2 /root/bool-scratch/rb-ymini.sh bash <script> from
