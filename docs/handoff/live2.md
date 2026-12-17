@@ -17,14 +17,8 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   SKETCH HOVER MATRIX a-g DONE + rows sent (c261 gen3-7, ang.py (part g), anh.py (psui woken); c261/g/*.txt). Queued to land:
   part e, g (16 + none point/line_end t3), trim/offset-e. g: point/line_end drags preselect arc/arc_c only 1 of 3 takes.
   core 07:0x Fillet 3 row DONE (live/core/cov2-fillet3-1216; SPLINE Jda 3x3 26x10 poles).
-  DRIFT CHECK DONE (17:0x 12-16): 109 pre-12-12 seeds named by psui/skasm replays (c261/drift-all.txt, an18.py, --d16/--d16b);
-  97 same, 3 lane-remembered settings, 8 sketch drifted (landed c46f8524), der46 seed fix (3820c2a1).
-  DIALOG HOVER DONE: hm1216-dlg-<extrude|fillet|shell|boolean>-<in|pre>--t1/t2 (gen19.py, an19.py), queued 02bba52d. Seeds NEED a
-  "name" field (else out/undefined.json).
-  DONE 18:29 DIALOG HOVER PART 2: hm1216-dlg2-* (32 seeds, t1=t2) queued 8a95c01678, reported. Notes c261/put11.json.
   DONE 20:15: dc0b4f3b3d hm1216-vtx2 Dimetric corners (c264/gen2.py) psui + lead told; f03ac431a5 cm1216 body targets (14 takes);
   Boundary surface live 1369/1384/1370 ms (median 1370; bin/regen1216.mjs, live/core/boundary-regen-1216) to lead (qa >200k; lead: P1).
-  DONE 20:38: cm1216-sk x8 landed c8cd705c (mktexts.py; sketch empty = px [1500,300], (25,-25) is Top plane JCC); psui owns context menus now.
   DONE 20:38: hm1216-vtx3 Trimetric 8 corners queued 3128ae87 (c264/gen3.py): the START VIEW IS TRIMETRIC, so hm1216-vtx ("iso") was Trimetric, relabelled;
   JHt/JHZ = top-left / bottom-right edges by geometry. psui + lead told. hm1216-vtx (e000f363ef): Fillet JHF/JHV/JHd, -0.5px x JHV; Extrude JHO/JHC/JHK.
   DONE 21:2x skasm probes queued 9371e7c5 (c265/gen.py, an.py, js/scon.js; lead relays, skasm >200k): the rectangle decides mid-i (MIDPOINT,
@@ -33,10 +27,18 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   edge, JHZ bottom-right edge. psui + lead told.
   NOW (01:3x 12-17, at compaction). LANDED/QUEUED: s36 db303a3347, gsel 5b21f4a56d, gsel-off 91d646ee16, gon-zd d7cdddcb18 (told skasm),
   psui dc574-dblmid 1c3356fb2e + be81b0fa67 (told psui + lead). s36-ext QUEUED 12-17 (2 takes alike, c269/put-ext.json; told skasm + lead):
-  only the Circle tool preselects a line's extension (tangent snap); no tool and the Line tool see only the segment. goff-place/-del/-jump QUEUED 12-17 (c268 gen6/7/8, place2/fit/del/jump.py, put-gpl/-gdel/-gjump.json;
+  only the Circle tool preselects a line's extension (tangent snap); no tool and the Line tool see only the segment. NOW 03:1x 12-17 DIMENSION MATRIX (lead; user: dimension tool not drawn properly): l24/c271 gen.py (seeds hm1217-dim-<linea|lineb|pl|ppa|ppb|circ|ang|look>,
+  sweeps offset +30,+30 off the axes; place points <14 px from geometry/axes skipped: a no-dim click + Ctrl+Z undoes GEOMETRY). Units l24-dim3-l2/-l4 (lists c271/list2,
+  list4). Read: c271/sweep.py <name> (kind by value per placement), look2.py/geom.py (preview px in the line frame). Ours: vibe2 ~/agents/live2-keep/rp.sh
+  NAME seeds (slot; app ~/tmp/live2/noshape = green be9353bf; seeds rsynced to ~/agents/live2/src/tests/ui-parity), outs ~/tmp/live2/<NAME>; copy to ~/tmp/live/ours.
+  So far: single line = ALIGNED at r12 everywhere; circle = DIAMETER everywhere; look: ours ext overshoot 5.3 vs live 4.4 px, ext start -2.7 vs -1.3,
+  arrow width 8.5 vs 7.6, text 12 vs 13 px tall + darker; value box same spot (-83,-18 from pointer, 100x26, all selected). Rerun ours linea (old seed).
+  Then: land takes, send skasm rows with px. NEXT (skasm, low): mid vs Origin-level crossing: (a) Origin level crossing a vertical line 3/6 px from its
+  midpoint, pointer on the midpoint; (b) same with a sketch point at the Origin rested on first, line midpoint level with it 1.3 px off.
+  goff-place/-del/-jump QUEUED 12-17 (c268 gen6/7/8, place2/fit/del/jump.py, put-gpl/-gdel/-gjump.json;
   skasm + lead told). OFF row: after a WALK the nearer glyph centre sits ~40 px (35-42) on the perpendicular to the last move, screen-up side (vertical:
   down->left, up->right), -20..+9 along; after a JUMP mostly ~40 px straight above (3 outliers, history-dependent). Glyph click leaves the selection empty; Delete removes
-  that constraint; right-click = glyph menu (Show all … Delete sketch entity); off the row the click takes the circle. QUEUE EMPTY (asked lead 02:3x).
+  that constraint; right-click = glyph menu (Show all … Delete sketch entity); off the row the click takes the circle. QUEUE EMPTY (asked lead 02:1x).
   DONE 00:1x 12-17 USER GLYPH BUG capture queued 8ea52df016 (hm1216-gconc + -gconc-glyph, c268 gen/gen2/an/tab.py; lead relays to skasm): ON glyphs
   fixed left of the circle (outer Concentric, inner Equal), never move with the pointer; OFF hover shows the glyph ~39 px above the pointer. Seed
   lessons: block-boss boss top needs shift+5 first (Front plane covers it) and NO n (n looks from below); draw the Equal partner AFTER the dimension, smaller.
