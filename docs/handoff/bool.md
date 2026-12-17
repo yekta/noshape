@@ -4,35 +4,17 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-17 17:18 UTC.
 
-## RESUME HERE (12-17 22:10 UTC): stack 158529542e + 1b9b82705f + 524432cb4c (SHELLS_KNOWN 1b21/e114, lead (a)) QUEUED (unit bool-land-fam, /root/bool-scratch/land-fam.out); gate fam FAIL only on those 2 shells
-- 22:12: speed diff committed on top as fb0d94a883 (bool-batch), gate-v4 "speed" running (unit bool-gate-speed, /root/bool-scratch/gate-speed.out); land it after the stack lands and the gate passes.
-- bool-batch HEAD 1b9b82705f on 158529542e (origin/main f1970b6a93). 158529542e: plane_normal, thin ring as a disc,
-  slab fuse >= 64 slabs ours else fuse_tree, by_slabs_retried plain first + overshoot retry only when the plain fuse was
-  done, a free-form face had a simple slab and a later step failed; work bound SLAB_WORK 4.5 M steps (WorkBudget
-  shared/stop across fuse_tree's OSD workers; ours outside the bound). 1b9b82705f: kernel::last_slab_work(), test data
-  tests/data/shell/fuzz-1b21da33-input.brep, T2 shell::a_96_slab_fuzz_shell_stays_well_inside_the_slab_work_bound
-  (steps 3.114-3.806 M, volume within 0.1 % of live's 18598.695; lead: T2 not T1, debug 7.6 s Mac / 32 s vibex9) and
-  tools/bool/gate.sh runs it. Gate covers 158529542e only (1b9b82705f = accessor + test). Gate out
-  /root/bool-scratch/gate-fam.out ("== GATE DONE rc N"); replays + suites done 21:10, last part running.
-- WHEN THE GATE PASSES: land from bool-batch (no uncommitted kernel files there now; probes in
-  /root/bool-scratch/probes-1850.diff): git fetch, rebase, diff --stat, `git diff --name-only origin/main HEAD | xargs
-  touch -c`, land.sh unit with NOSHAPE_LAND_QUEUE_HOST=vibe2.
-- THEN SPEED (SPEED-SHELL-96-SLABS): /root/bool-scratch/skip-ours-only.diff (applies on 1b9b82705f): no ours on the
-  many-slab fuse when a free-form face had a simple slab (t_slab_free_form; drops t_slab_skip_ours, lap "not ours").
-  Mac 1b21 5.7 -> 4.4 s, steps unchanged 3.43 M; x86n (vibex9, load 25-50): family results identical (1b21 48 f
-  18615.428, 2286 47 f 17426.693, bf37 refused at the bound, 0f8/34128/ca43 fail). Needs its own gate.
-- SHELL-FAMILY-THIN / -REFUSED (P1) finding: at 0.1 mm the slab tree fuse fails at level 1 (92 slabs), pair 1: the two
-  simple slabs of the two halves of the closed B-spline face (ShapeUpgrade_ShapeDivideClosed in by_slabs), coincident
-  split walls; OCCT BuilderFailed at fuzzy 0..1e-5 m, glue Shift fails, Full "lost a part", ours declines "an edge on
-  another argument's free-form face". Experiment (bool-mt, env X_NO_SPLIT_FREE: closed free-form faces thickened whole):
-  passes that pair, a later pair fails (460 k steps); at 1 mm same result as now, 126 edges vs 131. Next failing pair:
-  bool-mt .vs18.sh -> /root/bool-scratch/vs18.out (X_TREE_DUMP in boolean.cpp fuse_pair + probe shell::tree_pair_probe,
-  both Mac-tree-only experiments; dumps in Mac ~/noshape-host/bool-keep/tree01).
-  vs18 (X_NO_SPLIT_FREE): next failure level 2 (46), pair 0: a cylinder band's revolved slab (8 faces) against a
-  B-spline slab + floor plate (2 solids); OCCT BuilderFailed at fuzzy 0 / 1e-7, glue Shift fails; fuzzy 1e-6 "ok" but
-  the union (2.09e-7 m3) is SMALLER than one input (2.15e-7): wrong, not a fix; ours declines (free-form edge). So
-  0.1 mm walls hit a chain of OCCT failures on thin tangent slabs: the slab route may not be the way for them (look at
-  how a direct offset / by_quadrics-like route could build 0.1 mm, or fuse the slabs per face neighbourhood).
+## RESUME HERE (12-17 22:45 UTC)
+- LANDING: stack e032f8953d + 5ea7d413ba + 524432cb4c (family fix, T2 + work bound, SHELLS_KNOWN 1b21/e114 per lead
+  (a)) QUEUED (unit bool-land-fam, /root/bool-scratch/land-fam.out); the lead reports the land.
+- bool-batch on top: fb0d94a883 (speed: no ours on many-slab fuses with free-form simple slabs, 1b21 5.7 -> 4.4 s Mac)
+  + ce135aaf44 (by_quadrics: ellipse pcurves on offset cylinders interpolated, interpolated_pcurve() in add_pcurve;
+  T1 shell::a_tilted_counterbore_step_shells_directly; x86 shell:: T1s 50 pass). ONE gate for both: gate-v4 "ell"
+  (unit bool-gate-ell, /root/bool-scratch/gate-ell.out, started 22:40, ~3 h; the "speed" gate was stopped for it).
+  On pass (knurl-only CHECK = pass): land fb0d94a883 + ce135aaf44 after the stack lands (rebase, stat, touch -c,
+  land.sh unit, NOSHAPE_LAND_QUEUE_HOST=vibe2). gate-v4.sh takes the WORKTREE NAME (bool-batch), not a path.
+- Slab-route side finding: the synthetic tilted counterbore (cb, top removed) slabs give 3.608470e-6 m3 vs quadrics =
+  OCCT offset 3.609361e-6 (0.025 % low; tube variant agrees). To ticket/look at after the corners.
 - PLAN 0.1 mm (12-17 21:20 UTC, sent to the lead, not started): build the inner wall directly instead of fusing slabs.
   0. First: why BRepOffset_MakeOffset (route "offset") refuses 1b21 0.1 mm in 1 ms (NOSHAPE_SHELL_DEBUG reason). If a
      precondition, not a real failure, the offset route may already build it: cheapest.
@@ -64,6 +46,17 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-17 17:18 UT
     alike (general, not thin). ShapeFix FixSameParameter (X_FIX_SP) and refit_loose_pcurves (X_REFIT) on the wall
     don't make it valid: the wires there are wrong, not only tolerances. Next: read how by_quadrics builds the
     ellipse edges / their pcurves on the offset cylinders and face 7's wire (GeomAPI_IntSS at shell.cpp ~6841/7067).
+  - 12-17 22:45 CAUSE + FIX (synthetic tilted_counterbore(), bool-mt .cb1-7): GeomProjLib::Curve2d of the closed
+    ellipse on the offset cylinder ran 3 um off (tol 0.1 um); status 27 on those faces is only BRepCheck_Analyzer's
+    follow-on of the edge failures. Fix ce135aaf44 (above). 1b21 face 12 at 0.4 mm still invalid, 2 other causes
+    (bool-mt X_FACE_DEV prints faces' wires, .cb8 -> cb8.out):
+    (A) removed face 12 is a thin L strip (1 x 33 mm along the slope at x 59-60 + 3.15 x 60 mm); its end edge at
+        (60, 10.43, -1.93) mm (1 mm, uv u=0.13102) meets kept face 27 (perpendicular) CONCAVELY: 27's offset lands
+        0.4 mm past face 12's end, the band's inner loop crosses its outer (IntersectingWires 22). Probe
+        shell::concave_removed_end_probe (a step block, lower top removed) checks whether quadrics does this case.
+    (B) hole (20,-20,top): the step ring there is a B-spline (face 1, ruled, seam 1.2 mm) + tiny plane face 3; the
+        offset B-spline face's wire is one rim + the seam edge both ways (the other rim missing: NotClosed 28), and
+        face 3's offset has 2 wires (closed B-spline + 2 ellipse arcs) BadOrientationOfSubshape 32.
   - Mac scripts .vs19-27 (bool-mt), outputs /root/bool-scratch/vs19-27.out. bool-mt experiments (env-gated): X_RR,
     X_FIX_SP, X_REFIT, X_EDGE_DEV, X_NO_SPLIT_FREE, X_TREE_DUMP, offset error print.
   - Slab route at 0.15/0.4 mm returns a too-small plain result (60.8 / 2527 mm3) but by_slabs' check catches it
