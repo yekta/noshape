@@ -32,29 +32,27 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-17 21:24 UTC
+## STATE 2026-12-17 23:21 UTC
 
-FIRST after compaction:
-1. QUEUED 562ce29b (worktree psui-tc; tc586 + tc583, full part-studio-ui 1289 + scene 512 green on ymini2). Check
-   main by subject "psui: another sketch's circle snaps a point onto the circle itself..."; then remove psui-tc (+ host
-   copies). Failed -> fix forward from psui-tc.
-2. Worktree psui-it, 94ceda10e8 (rebased on e377cf381e): "psui: Trim of an Intersection line keeps the end it cut off
-   as a point on the line (rr12 pi176-int-trim s72)". scene keep_used_ends/used_ends_before also take Intersection
-   curves (the kept point is external, Coincident on the line, pushed into its IntersectionLink); ui_script reports
-   an Intersection point as nothing (its PIERCE counts with the curve's 2). Scene 513 + filtered UI tests green.
-   Full part-studio-ui lib running on ymini2: /root/psui-scratch/it-full.log (X-DONE). Green -> fetch, rebase,
-   touch -c, land.sh.
-3. rim592: no code change. The s44/s67/s90/s113/s136 "diffs" are capture artefacts: live recorded the two clicks as
-   one action (same ti/t), so its s44 state is the post-s45 one, and ours matches at s45. Two real questions went
-   to live2 in REQUESTS "psui 2026-12-17 21:10 UTC": ext6 (live TANGENT, but r 4.2111 is not the 3.6995 tangency
-   radius; ours gives 3.6995, retake) and b590n8 s153 (a new sketch's Line took PARALLEL to Sketch 1's 45.3949 deg
-   line, not to the 45.0 deg lines of Sketches 2-6; probe whether a wake or the first sketch decides it).
-4. live2 hm1217-dragst (ec87788f, 10 cells x 2 takes): replay when it is on main. The sketch rule: a drag that starts
-   on any sketch point translates the selected line rigidly by the drag's delta. Two cases: its own free end
-   dragged, or another line's end dragged onto it. sk--t1 j is invalid (2 lines selected). View drags: orbit/pan
-   clears the hover while held and the hover comes back at release; a box keeps it.
-   live2 hm1217-escsel-{ps,sk} (Escape x2 after an orbit or sketch drag; does Ctrl+Z reselect?): ~21:50, compare.
-5. Dimension reach landed as dc497d348d; qa's hm1217-flow rescore waits on a green with it. The slope sweep (REQUESTS
+FIRST after compaction (lead order ~23:15):
+1. rr13 (escsel only matters; qa scored the dragst cells 9/10, cell i fixed by skasm fc4b3acf): replay tree psui-rr =
+   origin/main afd3f420b4 + cherry-picked a30dc2ef (live2 escsel takes; never push psui-rr). App built on vibex9
+   22:43; the slot ticket waits behind qa's emptyq3 shards. Results ~/tmp/psui/rr13-{0,1,2} on vibex9, log
+   /root/psui-scratch/rr13.log. Check: Escape x2 with no tool keeps the selection and preselection after an orbit,
+   pan, box or sketch drag, and Ctrl+Z keeps the selection (live: always kept). Ours has tests for a plain selection
+   (feel_tests.rs:1939, sketch_box_feel_tests.rs:118). Send the lead the matching count.
+2. tdel-dt-n1 menu (skasm rp86): worktree psui-tm, UNCOMMITTED. In sketch.rs, a text face's menu (text_plane) now
+   has "Curve/surface analysis…" right before "Section view…" (live hm1217-tdel-dt-n1 s40, a DOM read today; the
+   right-click is in the D's counter, >5 px from any outline). The text23-edit-rclick s22 "no analysis" came from a
+   screenshot and is superseded. Tests: a_text_right_clicked_inside_a_letter_has_edit_text and
+   a_text_right_clicked_on_a_letters_outline_has_curve_analysis updated. Filtered run (text menu) on ymini2:
+   /root/psui-scratch/tm-t1.log. Green -> commit "psui: a sketch text's menu has Curve/surface analysis… before
+   Section view… (live2 hm1217-tdel-dt-n1 s40)", full part-studio-ui lib, land. Live menus b/c/d of that take (an
+   outline: analysis, Align view with vertical axis; d: Copy/Transform) are not checked against ours yet.
+3. Then the oldest psui items in qa's emptyq3 results.
+4. rim592 is with live2 (REQUESTS "psui 2026-12-17 21:10 UTC": ext6 retake; s153 cross-sketch PARALLEL probe).
+   Landed 23:0x: 562ce29b (tc586+tc583), 5b1b9453 (pi176 trim); worktrees removed.
+5. Dimension reach: qa confirmed hm1217-flow s123 matches (246 -> 564 of 598; next diff s129 is skasm SKETCH-DIM-CONCENTRIC). qa confirmed the Windows CI fix (run 50160580698 all green). The slope sweep (REQUESTS
    "psui 2026-12-17 19:18 UTC") is rerunning in 5 parts (~1 h 45 min a lane); fit a model when it arrives.
    OPEN NOTE: Dimension tool on a slanted line: live click +1 px above (7.06 picks, ours stops ~6.5), hover only 4 px.
 6. live2 nout takes (on main 3349fbeab1): replay (n with a side face -> dir (-1,0,0), target face centre slid along
