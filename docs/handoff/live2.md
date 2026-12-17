@@ -4,21 +4,24 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (21:08 UTC 12-17) lists/gens in /root/live2-scratch/l24 (c286-c302); agent_status first: >200k -> notes via the lead
+## NOW (22:12 UTC 12-17) lists/gens in /root/live2-scratch/l24 (c286-c305); agent_status first: >200k -> notes via the lead
 - QUEUED today (lead reports lands): dimreach 2fc55a14 (main), tcnt 5ecc6541, nout 9cf5f38617, dimreach-old ca4117e8ce, recttile
-  c9869624a0, walkmidsq 09854cb20a, dragst ec87788f (hover x state during drags, 10 cells x 2 takes: ps t1/t2 + psd t1 retake, sk
-  t1/t2 + skj t1 retake; Escape x2 left a selection after an orbit / a sketch drag twice: seeds now click empty; psui + qa told).
+  c9869624a0, walkmidsq 09854cb20a, dragst ec87788f + escsel a30dc2ef (one stack). dragst = 10 cells x 2 takes in SIX files (not 20):
+  ps t1 (cells a-f, d invalid) + ps t2 (a-f) + psd t1 (d retake); sk t1 (g-j, j invalid) + sk t2 (g-j) + skj t1 (j retake). qa saw
+  6 on main = all of them: verify nothing is missing (cells per file in each about) and tell lead/qa. escsel (Escape keeps any
+  selection with no tool, drag or not; Ctrl+Z geometry only; = behaviours psui 10-27): psui replays both; lead: not a new P0.
 - RECORDER (lead 12-17): uip/run.mjs appends each step to <out>/<name>.jsonl (flushed), SIGTERM writes <name>.partial.json,
   RESUME_FROM=k reruns the seed's setup_steps then steps >= k (same .jsonl); c302/merge.py <out>/<name> joins them. Backup
-  /root/live2-scratch/tmp/run.bak-1217.mjs. Verified: dragst-ps t1 jsonl == json (166/166).
-- RUNNING: psui 19:18 slope sweep, split per slope (the single 2144-step take hit the 60 min limit twice, lost):
-  hm1217-dimslope-s{00,05,15,30,45}--t1 (L2, unit l24-sp2, c301/l2.txt) / --t2 (L4, l24-sp4), ~21 min each, setup_steps 60;
-  c301/gen.py (= c299 split): 5 lines 0/5/15/30/45 deg, probes 30/60 %, 2..9 px both sides, 600 ms hover + click; probe px + perp
-  in about. TODO: per slope/side max picked + max lit px (hlog cur after the 600 ms hover, click hlog + selraw), t1 vs t2; land 10
-  takes; answer REQUESTS psui 19:18; tell psui.
-- NEXT: more hover x state cells without live capture (matrix l.853+, P0, 2 takes each); Escape-after-drag selection check if
-  psui/lead want it. Held drags: {"do":"drag",..,"button":"right","hold":true,"moves":N}, shot/js, {"do":"release"}; c300/sum.py
-  <out.json> prints hlog/selraw per following shot.
+  /root/live2-scratch/tmp/run.bak-1217.mjs. Verified live (jsonl == json 166/166; SIGTERM partial written).
+- RUNNING: psui 19:18 slope sweep, clean rerun hm1217-dimslope2-s{00,05,15,30,45}--t1 (L2, unit l24-s22, c305/l2.txt) / --t2 (L4,
+  l24-s24), ~21 min each, ends ~23:50. c305/gen.py: lines centred y 50 mm (the first sweep c301 had all lines on y 0 = the Front
+  plane edge-on from above: 15 deg probes picked the plane; those parts in rt/out NOT to land). Summary: python3 c305/sum.py t1|t2
+  (counts only the line id; flags other entities). TODO: t1 vs t2, land 10 takes (put.json per part), answer REQUESTS psui 19:18,
+  tell psui. Landed dimreach a-d/old checked: no plane picks/hovers, values stand (lead told).
+- Scratch doc: killed/stopped takes (2 dimslope timeouts, s00 t2, s05/s30 t1, s15 t2) skipped cleanup: delete their leftover
+  Part Studio tabs via REST when a lane is idle.
+- NEXT: more hover x state cells without live capture (matrix l.853+, P0, 2 takes each). c300/sum.py <out.json> prints
+  hlog/selraw per following shot; c303/focus.js reads focus + sel/pre.
   offset +30,+30 off the axes; place points <14 px from geometry/axes skipped: a no-dim click + Ctrl+Z undoes GEOMETRY). Readers c271/sweep.py <name|path>,
   geom.py/look2.py (preview px), zlook.py (placed look at a zoom k=1.0595^ticks). Ours: vibe2 ~/agents/live2-keep/rp.sh NAME seeds (slot; green be9353bf),
   outs ~/tmp/live2/<NAME> -> ~/tmp/live/ours/dim1..3. QUEUED (2 takes each, put-*.json): linea, lineb, look, circ, ang, pl, flip. SENT skasm 5 rows
