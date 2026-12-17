@@ -3852,6 +3852,8 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
         // (A section per 0.1 rad of turn: the knife's R3.5 tip within 1e-6 mm of its balls.)
         let n = ((turn / 0.1).ceil() as usize).clamp(8, 240);
         let (mut secs, mut starts, mut centres): (Vec<Shape>, Vec<DVec3>, Vec<DVec3>) = (Vec::new(), Vec::new(), Vec::new());
+        let (mut centres_at, mut folded, mut bridged): (Vec<DVec3>, usize, usize) = (Vec::new(), 0, 0);
+        let mut last_kept: Option<(f64, DVec3, [DVec3; 2], [Support; 2])> = None;
         // (A closed edge's first station is a quarter round from its start: the ball guessed there from the supports'
         // normals, not the edge's middle's (c2-rings-loft's Fillet 1 at 9.6 mm: a bore's ellipse, the guess on its axis).)
         let mut guess = match closed {
@@ -4010,6 +4012,20 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
                     sup_k = Some(sup);
                 }
             }
+            // (A ball behind the last one along the edge: where the edge turns tighter than its balls' offset, the planes
+            // square to it fold their path back over itself, c2-surf-workshop-knifehandle's Fillet 1 over its cap's top
+            // bumps; the path goes on from where it passes the last ball.)
+            if e.convex
+                && (closed || k < n)
+                && plane.is_none()
+                && let (Some(&b), Some(&pb)) = (centres.last(), centres_at.last())
+                && (centre - b).dot((p - pb).normalize_or_zero()) < -r * 1e-6
+            {
+                guess = centre;
+                folded += 1;
+                continue;
+            }
+            let kept_sup = [e.sup[0].forked(), e.sup[1].forked()];
             if let Some(&(was, from)) = station_on.last()
                 && was != on
             {
@@ -4036,13 +4052,105 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
                 }
             }
             // (A jump, found as it happens: the rest of the balls not rolled for nothing.)
-            if let [.., a, b] = centres.as_slice()
+            let along = |c: DVec3, q: DVec3| c.length() / q.length().max(scale * 1e-9);
+            if let ([.., a, b], [.., pa, pb]) = (centres.as_slice(), centres_at.as_slice())
                 && (centre - *b).length() > 4.0 * (*b - *a).length() + scale * 1e-9
+                && along(centre - *b, p - *pb) > 4.0 * along(*b - *a, *pb - *pa).max(1.0)
             {
                 return Err(fail("the rolling balls jump along the edge"));
             }
-            centres.push(centre);
             let shared = if closed { None } else if k == 0 { ends[0].as_ref() } else if k == n { ends[1].as_ref() } else { None };
+            // (A contact jumping over a bump of its face between two stations: the ball touching both sides of the bump
+            // found between them, and the gap bridged by sections from it, its other contact held: live's corner patches,
+            // c2-surf-workshop-knifehandle's Fillet 1 over its cap's top bumps.)
+            if e.convex
+                && plane.is_none()
+                && sup_k.is_none()
+                && shared.is_none()
+                && let Some((fb, cb, tb, sb)) = &last_kept
+                && let Some(j) = (0..2).find(|&j| {
+                    let d = (touch[j] - tb[j]).length();
+                    d > r && d > 1.5 * (centre - *cb).length()
+                })
+            {
+                let span = if closed { (f - fb).rem_euclid(1.0) } else { f - fb };
+                // (The ball rolled from one side's station toward the other's (`back`: from this one), its contact still
+                // on its own side of the bump, how far clear of the other; none where it rolls no more or has gone over.
+                // The other side's foot walked there from its station's ball, the projection kept on that side.)
+                // (The bridging ball's centre, its contacts, the other side's foot.)
+                type Bridge = (DVec3, [DVec3; 2], DVec3);
+                let find = |back: bool| -> FResult<Option<Bridge>> {
+                    let (nc, nt, ns, fc, ft, fs) = if back { (centre, touch, &kept_sup, *cb, *tb, sb) } else { (*cb, *tb, sb, centre, touch, &kept_sup) };
+                    let far_foot = |x: DVec3| -> FResult<DVec3> {
+                        let s = fs[j].forked();
+                        let mut q = ft[j];
+                        for i in 1..=10 {
+                            q = s.foot(fc + (x - fc) * (i as f64 / 10.0))?.0;
+                        }
+                        Ok(q)
+                    };
+                    let clear = |w: f64| -> FResult<Option<(f64, DVec3, [DVec3; 2])>> {
+                        let w = if back { 1.0 - w } else { w };
+                        let (q, tq) = at(if closed { (fb + span * w).rem_euclid(1.0) } else { fb + span * w })?;
+                        let s = [ns[0].forked(), ns[1].forked()];
+                        let Ok((ca, ta)) = rolling_ball(q, tq, &s, r, nc) else { return Ok(None) };
+                        if (ta[j] - nt[j]).length() > (ta[j] - ft[j]).length() {
+                            return Ok(None);
+                        }
+                        Ok(Some(((ca - far_foot(ca)?).length() - r, ca, ta)))
+                    };
+                    let (mut lo, mut hi) = (0.0, 1.0);
+                    for _ in 0..30 {
+                        let mid = 0.5 * (lo + hi);
+                        if clear(mid)?.is_some() { lo = mid } else { hi = mid }
+                    }
+                    if clear(lo)?.is_some_and(|(d, ..)| d < 0.0) {
+                        hi = lo;
+                        lo = 0.0;
+                        for _ in 0..30 {
+                            let mid = 0.5 * (lo + hi);
+                            match clear(mid)? {
+                                Some((d, ..)) if d > 0.0 => lo = mid,
+                                _ => hi = mid,
+                            }
+                        }
+                    }
+                    let Some((_, cx, tx)) = clear(lo)? else { return Ok(None) };
+                    let far = far_foot(cx)?;
+                    if (far - tx[j]).length() <= 0.1 * r {
+                        return Ok(None);
+                    }
+                    Ok(Some((cx, tx, far)))
+                };
+                let found = match find(false)? {
+                    Some(x) => Some((x, false)),
+                    None => find(true)?.map(|x| (x, true)),
+                };
+                if let Some(((cx, tx, far), back)) = found {
+                    // (Its sections from the last station's side of the bump to this one's.)
+                    let (from, to) = if back { (far, tx[j]) } else { (tx[j], far) };
+                    let walk = sb[j].forked();
+                    const M: usize = 6;
+                    // (Its own piece, as live's corner face: one loft through it pinches at the contact held.)
+                    breaks.push(secs.len());
+                    for i in 0..=M {
+                        let mut tw = tx;
+                        tw[j] = match i {
+                            0 => from,
+                            M => to,
+                            _ => walk.foot(from + (to - from) * (i as f64 / M as f64))?.0,
+                        };
+                        let (face, start) = ball_section_deep(cx, tw, &e.sup, r, kind, deep)?;
+                        sec_on.push(on);
+                        secs.push(face);
+                        starts.push(start);
+                        bridged += 1;
+                    }
+                    breaks.push(secs.len() - 1);
+                }
+            }
+            centres.push(centre);
+            centres_at.push(p);
             let (face, start) = match shared {
                 Some(j) => ball_section_as(j, touch, &e.sup, r, kind)?,
                 None => ball_section_deep(centre, touch, sup_k.as_ref().unwrap_or(&e.sup), r, kind, deep)?,
@@ -4050,6 +4158,7 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
             sec_on.push(on);
             secs.push(face);
             starts.push(start);
+            last_kept = Some((f, centre, touch, kept_sup));
         }
         if closed
             && let (Some(&(first, _)), Some(&(last, from))) = (station_on.first(), station_on.last())
@@ -4180,13 +4289,16 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
             v.sort_by(|a, b| a.total_cmp(b));
             v.get(v.len() / 2).copied().unwrap_or(0.0)
         };
+        // (A step long against the others and against the edge's own step there: stations by the edge's parameter lie
+        // 0.4 to 7 mm apart round the knifehandle's cap.)
         let steps: Vec<f64> = centres.windows(2).map(|w| (w[1] - w[0]).length()).collect();
-        let step = median(steps.clone());
-        if steps.iter().any(|&d| d > 4.0 * step + scale * 1e-9) {
+        let ratios: Vec<f64> = steps.iter().zip(centres_at.windows(2)).map(|(d, q)| d / (q[1] - q[0]).length().max(scale * 1e-9)).collect();
+        let (step, ratio) = (median(steps.clone()), median(ratios.clone()));
+        if steps.iter().zip(&ratios).any(|(&d, &w)| d > 4.0 * step + scale * 1e-9 && w > 4.0 * ratio) {
             return Err(fail("the rolling balls jump along the edge"));
         }
         // (The edge's own sections: a run-on's shrink to nothing where its ball leaves the faces.)
-        let own = if e.convex { &secs[lead..lead + if closed { n } else { n + 1 }] } else { &secs[..] };
+        let own = if e.convex { &secs[lead..lead + if closed { n } else { n + 1 } - folded + bridged] } else { &secs[..] };
         let areas: Vec<f64> = own.iter().filter(|f| f.shape_type() != ShapeType::Vertex).map(|f| f.area().unwrap_or(0.0)).collect();
         let size = median(areas.clone());
         // (A concave edge's sections shrink toward an end where its faces turn tangent.)

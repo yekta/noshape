@@ -842,7 +842,14 @@ occ::handle<Geom2d_Curve> curve_by_feet(const occ::handle<Geom_Curve>& c3, doubl
   for (int k = 0; k <= N; ++k)
   {
     const double t = f + (l - f) * k / N;
-    last           = k == 0 ? sas.ValueOfUV(c3->Value(t), 1e-9) : sas.NextValueOfUV(last, c3->Value(t), 1e-9);
+    const gp_Pnt2d was = last;
+    last               = k == 0 ? sas.ValueOfUV(c3->Value(t), 1e-9) : sas.NextValueOfUV(last, c3->Value(t), 1e-9);
+    // (Round a periodic surface the same way as the last foot: one on the far side of the seam swung the curve through
+    // them back across the face, 51 mm off, the contact loop round c2-surf-workshop-knifehandle's handle in Fillet 1.)
+    if (k > 0 && surf->IsUPeriodic())
+      last.SetX(last.X() - surf->UPeriod() * std::round((last.X() - was.X()) / surf->UPeriod()));
+    if (k > 0 && surf->IsVPeriodic())
+      last.SetY(last.Y() - surf->VPeriod() * std::round((last.Y() - was.Y()) / surf->VPeriod()));
     if (sas.Gap() > gap)
     {
       if (debug())
@@ -1494,6 +1501,30 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
         if (dbg)
           std::fprintf(stderr, "  line %d with no curve on a face\n", n);
         return false;
+      }
+      // (Two blends' pieces that only touch at a corner both run into, the held contact of the corner piece between them:
+      // a crossing just past that point (0.08 mm, c2-surf-workshop-knifehandle's Fillet 1 at its cap's bumps) is no
+      // section.)
+      if (run_to != nullptr)
+      {
+        auto at_shared_corner = [&](const gp_Pnt& p) {
+          for (TopExp_Explorer x(a, TopAbs_VERTEX); x.More(); x.Next())
+          {
+            const gp_Pnt q = BRep_Tool::Pnt(TopoDS::Vertex(x.Current()));
+            if (q.Distance(p) > 1e-3 * size)
+              continue;
+            for (TopExp_Explorer y(bface, TopAbs_VERTEX); y.More(); y.Next())
+              if (BRep_Tool::Pnt(TopoDS::Vertex(y.Current())).Distance(q) < snap)
+                return true;
+          }
+          return false;
+        };
+        if (at_shared_corner(c3->Value(c3->FirstParameter())) && at_shared_corner(c3->Value(c3->LastParameter())))
+        {
+          if (dbg)
+            std::fprintf(stderr, "  line %d: a touch at a corner both blends run into\n", n);
+          continue;
+        }
       }
       occ::handle<Geom2d_Curve> la = ss.LineOnS1(n), lb = ss.LineOnS2(n);
       // Two blends tangent to each other where they meet a face they both touch: their section stops short of the
