@@ -4,61 +4,45 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-17 17:18 UTC.
 
-## RESUME HERE (12-17 18:47 UTC): family commit 158529542e GATING (gate-v4 "fam", vibe2, started 18:44)
-- Commit 158529542e (bool-batch, on origin/main f1970b6a93; 4 cpp files): plane_normal + thin ring as a disc; slab fuse
-  >= 64 slabs: ours (only when rust_boolean_on) else fuse_tree two at a time (never OCCT's serial one fuse); < 64: tree
-  fallback; by_slabs_retried: PLAIN FIRST, overshoot (every simple slab from 0.25 t outside, depth 1.25 t) only when the
-  plain fuse was done, a free-form face had a simple slab, and a later step failed (1b21da33's common); retry skips ours.
-  Work bound SLAB_WORK 4.5 M steps (ScopedWork round both attempts; fuse_tree shares it with its OSD workers through
-  WorkBudget::shared/stop, first failing pair stops the level; quick_boolean runs ours outside the bound: rayon makes
-  its per-thread count vary). Probes (tests/shell.rs) uncommitted: /root/bool-scratch/probes-1850.diff; whole WIP
-  before commit family-wip-1850.diff. Gate out: /root/bool-scratch/gate-fam.out (ends "== GATE DONE rc N").
-- Overshoot-first was dropped: it changes the wall where a kept face meets the free-form one at a concave edge
-  (2286404a 48 faces 17426.664 vs plain 47 / 17426.693; 1b21da33 likewise has B-spline 60.439 + 2.29 where live has
-  61.629 + plane 1.428). Pre-checking each free-form slab's own common doesn't separate them (0 in both). Fuzzy common
-  (1e-5..1e-3 mm) fails too.
-- x86j (vibe2, overshoot-first, CPU budget only): 1b21 OK 10.8 s; 2286404a 10.5 s (changed, see above); bf37be35
-  fails 37 s (past the budget); 0f8ff1a9 5.1 s, 34128ac8 7.3 s, ca43c447 2.8 s fail.
-- x86m5 (vibe2 load 40-60, the commit): 1b21 OK 21 s wall, 3.49 M steps, 16.7 s of the 30 s thread-CPU budget left;
-  2286404a OK 47 faces 14 s 1.88 M; bf37 REFUSED at the bound 28 s (was 5.63 M, 5.4 s budget left, unbounded);
-  0f8 fails 4.3 s, 34128 1.9 s, ca43 2.4 s; 1b21's picks at 0.5 mm refused at the bound 24 s, at 0.1 mm fail 1.5 s.
-  Mac vs13: 1b21 5.7 s, 3.43 M steps (OCCT-only mode 6.2 M before the rust_boolean_on guard).
-- LIVE (live/bool/shell-fuzz-1217 timing): Shell 1 on 1b21da33 regenerates in 22-24 ms server time (27 ms at 0.5 and
-  0.1 mm); 1b21's picks at 0.5 mm OK 73 faces 15544.014 mm3, at 0.1 mm OK 84 faces 3170.947 mm3. Lead 18:2x: fast
-  refusal is a stopgap; P1 ticket per refused member with live's numbers. live2 capturing bf37 (faces 21+22, 0.5 mm)
-  and 34128 (face 22, 0.1 mm) on the 1b21 import (REQUESTS "bool 2026-12-17 18:25"), section "bf37 / 34128".
-  0f8ff1a9 / ca43c447 are other bodies, not cleared for live (decision for the lead).
-- LEAD 18:4x (answers): 0f8ff1a9 / ca43c447 by SOURCE: from a synthetic set we generated (shell-fuzz etc.) -> cleared,
-  send to live2; from a private doc (hat8/hat15/hat15b/dock) or a user file -> never live, P1 with our numbers marked
-  "no live capture: private source". Corpus has no manifest (vibe2 ~/agents/bool-corpora/shellcorpus/cases, 12-06
-  06:5x, same bodies' family): trace where the shellcorpus was dumped from (handoff archive / git log of the dump
-  tool) before deciding. Also ticket: P1 SPEED 1b21 5.7 s Mac vs live 23 ms (doesn't hold the land); check the Shell's
-  progress row shows during a 28 s refusal. ADD A T1 pinning 1b21's slab work steps within +-10% of 3.46 M (bound
-  4.5 M, 22% headroom): expose the count like last_section_work (boolean.rs:405 / ffi.rs:817: a last_slab_work()
-  set at the end of by_slabs_retried), case brep needs a home in the repo (1b21 is synthetic: allowed; 70 KB); measure
-  its debug-build time (T2 if slow). Land it with or right after 158529542e.
-- NEXT: gate (background wait was on gate-fam.out) -> land 158529542e (touch -c diff files, land.sh unit, probes out);
-  T1 above; tickets: P1 per refused member (bf37, 34128 with live2's "bf37 / 34128" numbers when they come; 0f8, ca43
-  per source rule), P1 1b21's picks at 0.5 mm (live 73 f, 15544.014) and 0.1 mm (live 84 f, 3170.947), P1 speed;
-  then speed: ours declines the 96-slab fuse late (1.3 s Mac / 4.3 s x86; brep arrange.rs "a non-manifold result").
-- Tickets filed (810e703e6c): SHELL-LIP-BEHIND-REMOVED-FACES (P2, the 17 mm3 lip), SHELL-TWO-VALENT-VERTEX (P2,
-  17488d26: do after the family). Then SLAB-REDO-NEAR-EMPTY.
-- Repro: Mac bool-mt .vs6.sh (1b21 debug + laps, ~80 s incl build); x86 bool-batch .x86c.sh (6 family cases with cpu
-  times) on vibe2 or vibex9 (both slot-congested 17:00: check queue); .x86d.sh = shell_case_slab_pairs with
-  NOSHAPE_PAIRS_OCCT (probe; its "BAD" pairs were 1e-6 volume noise). Family members other than 1b21/ea88/8690 only on
-  vibe2/vibex9.
-- Worktrees: bool-batch (0e346e3a landed + uncommitted: family WIP, probes shell_case_vs_occt / slab_pairs /
-  small_faces / slab_fuse_bisect, scripts .cmp/.pairs/.small/.dbg/.bis/.exp/.shp.sh), bool-bench (landed: remove),
-  bool-quad (scan + probes), bool-mt (Mac), bool-bisect, bool-boolfail, bool-gate-base, bool-boolfail-gate.
-- qa: delete-crash-topo-1217 SKIPPED in live (no live counts for Part 5); for live's answer on one feature cut a minimal
-  repro with picks as geometry.
-- Then: SLAB-REDO-NEAR-EMPTY P2 (probe /root/bool-scratch/nearempty-probe.diff), edge-section stage 1b, rim_chamfer_cut's
-  tool built directly. OPTION 2 (octree pocket pruning) DROPPED 09:56 (diff /root/bool-scratch/prune3.diff). Shell 5
-  direct walls dropped (a general offset). Chain on hold: /root/bool-scratch/shell5-chain3.diff.
-- TOOLS: one corpus case: NOSHAPE_BOOL_CORPUS=<dir> brep_replay::brep_corpus_replay; a doc's features:
-  NOSHAPE_SAVED_DIR=<dir> regen_profile::saved_documents. Mac: NOSHAPE_RB_HOST=ymini2 /root/bool-scratch/rb-ymini.sh bash
-  <script> from bool-mt (write only under ~/noshape-host). Shell corpus: vibe2 ~/agents/bool-corpora/shellcorpus/cases
-  (face numbers from 0). Live STEPs of 3 fuzz cases: /root/bool-scratch/live-steps.
+## RESUME HERE (12-17 21:2x UTC): stack 158529542e + 1b9b82705f GATING (gate-v4 "fam", vibe2, since 18:44)
+- bool-batch HEAD 1b9b82705f on 158529542e (origin/main f1970b6a93). 158529542e: plane_normal, thin ring as a disc,
+  slab fuse >= 64 slabs ours else fuse_tree, by_slabs_retried plain first + overshoot retry only when the plain fuse was
+  done, a free-form face had a simple slab and a later step failed; work bound SLAB_WORK 4.5 M steps (WorkBudget
+  shared/stop across fuse_tree's OSD workers; ours outside the bound). 1b9b82705f: kernel::last_slab_work(), test data
+  tests/data/shell/fuzz-1b21da33-input.brep, T2 shell::a_96_slab_fuzz_shell_stays_well_inside_the_slab_work_bound
+  (steps 3.114-3.806 M, volume within 0.1 % of live's 18598.695; lead: T2 not T1, debug 7.6 s Mac / 32 s vibex9) and
+  tools/bool/gate.sh runs it. Gate covers 158529542e only (1b9b82705f = accessor + test). Gate out
+  /root/bool-scratch/gate-fam.out ("== GATE DONE rc N"); replays + suites done 21:10, last part running.
+- WHEN THE GATE PASSES: land from bool-batch (no uncommitted kernel files there now; probes in
+  /root/bool-scratch/probes-1850.diff): git fetch, rebase, diff --stat, `git diff --name-only origin/main HEAD | xargs
+  touch -c`, land.sh unit with NOSHAPE_LAND_QUEUE_HOST=vibe2.
+- THEN SPEED (SPEED-SHELL-96-SLABS): /root/bool-scratch/skip-ours-only.diff (applies on 1b9b82705f): no ours on the
+  many-slab fuse when a free-form face had a simple slab (t_slab_free_form; drops t_slab_skip_ours, lap "not ours").
+  Mac 1b21 5.7 -> 4.4 s, steps unchanged 3.43 M; x86n (vibex9, load 25-50): family results identical (1b21 48 f
+  18615.428, 2286 47 f 17426.693, bf37 refused at the bound, 0f8/34128/ca43 fail). Needs its own gate.
+- SHELL-FAMILY-THIN / -REFUSED (P1) finding: at 0.1 mm the slab tree fuse fails at level 1 (92 slabs), pair 1: the two
+  simple slabs of the two halves of the closed B-spline face (ShapeUpgrade_ShapeDivideClosed in by_slabs), coincident
+  split walls; OCCT BuilderFailed at fuzzy 0..1e-5 m, glue Shift fails, Full "lost a part", ours declines "an edge on
+  another argument's free-form face". Experiment (bool-mt, env X_NO_SPLIT_FREE: closed free-form faces thickened whole):
+  passes that pair, a later pair fails (460 k steps); at 1 mm same result as now, 126 edges vs 131. Next failing pair:
+  bool-mt .vs18.sh -> /root/bool-scratch/vs18.out (X_TREE_DUMP in boolean.cpp fuse_pair + probe shell::tree_pair_probe,
+  both Mac-tree-only experiments; dumps in Mac ~/noshape-host/bool-keep/tree01).
+- LIVE numbers (shell-fuzz-1217): 1b21 1 mm 49 f 18598.695; its picks 0.5 mm 73 f 15544.014, 0.1 mm 84 f 3170.947
+  (all 22-27 ms); bf37 52 f 118 e 40309.664 (only 4.9 under the body's 40314.591: asked live2 whether it hollowed);
+  34128 83 f 3174.773; 0f8 80 f 3178.177; ca43 80 f 3178.213 (9-36 ms). 0f8/ca43 are synthetic (core's fuzz seeds
+  3000-3029, 11-01, byte-identical in /root/core-scratch/shellcorpus), STEPs in /root/bool-scratch/live-steps.
+- Tickets landed: cb24e762db, 5f5c0fe5d2, c0479f3057 (SHELL-FAMILY-THIN, SHELL-FAMILY-REFUSED, SPEED-SHELL-96-SLABS);
+  earlier SHELL-LIP-BEHIND-REMOVED-FACES, SHELL-TWO-VALENT-VERTEX (P2). Progress during a long Shell: pending.rs overlay
+  after 900 ms (code read, not watched in the app).
+- Overshoot-first dropped (changes 2286404a's wall); x86m5 numbers: 1b21 21 s wall loaded, 2286 14 s, bf37 refused 28 s.
+- Mac tree bool-mt: detached 158529542e + accessor/T1 copies + probes + skip + X_NO_SPLIT_FREE + X_TREE_DUMP (old WIP
+  saved /root/bool-scratch/bool-mt-old-1900.diff). Scripts .vs14 (1b21 laps), .vs15-18 (0.1 mm dumps / pair probe).
+- Repro: Mac bool-mt scripts above; x86 bool-batch .x86m.sh (family + 1b21 picks at 0.5/0.1; needs the probes diff
+  applied: apply, start rb.sh, revert after the sync). Family members other than 1b21/ea88/8690 only on vibe2/vibex9.
+- Later: SHELL-TWO-VALENT-VERTEX, SHELL-LIP-BEHIND-REMOVED-FACES, SLAB-REDO-NEAR-EMPTY; cleanup worktrees bool-bench,
+  Mac bool-keep dirs, vibex9 ~/tmp/bool (perf1.data), /root/bool-scratch/t31, vibe2 ~/tmp/bool c1-05/c1-01.
+- TOOLS: Mac NOSHAPE_RB_HOST=ymini2 /root/bool-scratch/rb-ymini.sh bash <script> from bool-mt (write only under
+  ~/noshape-host). Shell corpus: vibe2 ~/agents/bool-corpora/shellcorpus/cases (face numbers from 0).
 
 ## Earlier (12-13 14:0x UTC): 1663 stack LANDED
 - LANDED: f19e627a (599 + Windows heal) as 6a861201 10:45; volume switch 3a1d4b39 (df314786c2). Worktrees bool-winprobe/
