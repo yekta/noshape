@@ -1,0 +1,496 @@
+{
+ "name": "hms1215-c-s36-partner--t3",
+ "area": "feel",
+ "source": "live2 12-17 (lead: s36 tangent partner probe)",
+ "start": "empty",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Corner rectangle"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     30,
+     45
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     70,
+     65
+    ]
+   }
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Extrude"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     50,
+     55,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     -60,
+     20
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     -20,
+     20
+    ]
+   }
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "3 point arc"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     -58,
+     -22
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     -22,
+     -22
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     -40,
+     -12
+    ]
+   }
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "key",
+   "key": "c"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     20,
+     25
+    ]
+   }
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c269/js/cpart.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     22,
+     25
+    ]
+   },
+   "ms": 500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "w22"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     24,
+     25
+    ]
+   },
+   "ms": 500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "w24"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     26,
+     25
+    ]
+   },
+   "ms": 500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "w26"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     27,
+     25
+    ]
+   },
+   "ms": 500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "w27"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     28,
+     25
+    ]
+   },
+   "ms": 500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "w28"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     28.5,
+     25
+    ]
+   },
+   "ms": 500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "w28_5"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     29,
+     25
+    ]
+   },
+   "ms": 500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "w29"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     29.5,
+     25
+    ]
+   },
+   "ms": 500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "w29_5"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     29.8,
+     25
+    ]
+   },
+   "ms": 500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "w29_8"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     30,
+     25
+    ]
+   },
+   "ms": 500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "w30"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     30,
+     25
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c269/js/cpart.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "placed"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c269/js/cfeat.js"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c269/js/cpart.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c269/js/cfeat.js"
+  }
+ ],
+ "about": "lead 12-17 probe of hms1215 line-h-woken s36 (circle centre (20,25), rim click (30,25)): the scene of that seed up to the circle, then the rim walked from (22,25) to (30,25) (hover 0.5 s each, hlog + raw preselection + shot), clicked, constraints read with their partners (cpart.js), Escape x2, read again. Take 3 adds cfeat.js (read-only GET of the part studio's features) after placing and at the end, for the stored constraint partners. Live: all takes alike. The scene has no block: the Extrude makes no part and is gone from the feature list (features: Sketch 1, Sketch 2; Parts (0)), so the circle is drawn on the Top plane with Sketch 1's rectangle (30,45)-(70,65) showing. Rim walk at y 25 (0.275365 mm/px, centre px (1155,428)): x 22-27 nothing preselected; from x 28 (px 1184, 7 px left of the rectangle's left edge at px 1191) to 30 the preselection is JFJ, a selection with no sketch entity id, body or feature (Sketch 1's left edge, another sketch's curve). The click at (30,25) adds TANGENT (stored on the new circle as <circle>.perimeterSnap0) and the circle is centre (20.1017,25.1959) r 9.8544, so its right side is x 29.9561: tangent to Sketch 1's left line bgjVWVMM85M5.left at x 29.956013 (that sketch's stored geometry, take 3's feature read). No other constraint on the circle (the centre click takes none). Sketch 2 itself is not in the feature API while it is edited, so the partner id stored in the TANGENT isn't readable there."
+}
