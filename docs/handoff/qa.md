@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-16 20:1x)
+# QA handoff (agent qa; current state only, updated 2026-12-17 16:52)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,10 +7,10 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-17 10:5x UTC)
+## RESUME HERE (12-17 16:52 UTC)
 FIRST: re-arm the waiter: `bash /root/qa-scratch/bin/wait4.sh` (background, timeout 7200000; one at a time; after editing its unit list
 TaskStop the old one; add a unit with sed `<last>; do` -> `<last> <new>; do`). Output: line 1 SPD30REL-DONE, 2 Mac alerts+fails, 3 cut-auto
-' compat ' lines, 4 'qa cut' alerts, line N = unit N-4 of its `for u in` list (239 units, last qa-vfui102; decode:
+' compat ' lines, 4 'qa cut' alerts, line N = unit N-4 of its `for u in` list (242 units, last qa-flow1217; decode:
 L=$(grep -o 'for u in [^;]*' bin/wait4.sh | head -1 | sed 's/for u in //'); echo $L | tr ' ' '\n' | sed -n 'Np'), then loop.log,
 uipdepq, NETSTORE count, GREEN. Notes: /root/qa-scratch/scores-1212.txt (tail = state).
 - v0.4.102 (eef2f8b13c, published 08:13): release smoke GO sent 10:5x; lead closed it. Logs compat/rel-0.4.102-{install,mac,speed}.txt/.log,
@@ -18,11 +18,18 @@ uipdepq, NETSTORE count, GREEN. Notes: /root/qa-scratch/scores-1212.txt (tail = 
   ymini2 with both released macOS CLIs, flags A/B'd by abmac.sh: no timing on vibex9), vfui102.sh (app variable follow: vf102 takes in
   suites/vf102/takes; Show dimensions has no recorded state, so a frame compare; + glyph baselines on the last release and green).
   For the next release copy these four with V/P bumped; rel0102 deletes its local download, so later steps re-download.
-- Waiter task bpw08ksw5 armed ~11:0x (re-arm on any session restart). Lead put dim-reshape-1217 FIRST in live2's queue (also: does Onshape
-  scale an undimensioned sketch on its first dimension).
-- NEXT (lead 10:5x): SKETCH-DIM-RESHAPE (TICKETS, skasm, P? until live): live request "qa 2026-12-17 10:43" -> live/qa/dim-reshape-1217
-  (typed vs variable reshape of the vars rectangle). When it lands: set the priority from live's corners and tell skasm (before/after
-  sizes in the row). Then emptyq2 (qa-uip-emptyq2, on "EMPTYQ-DONE ... m of 4449": report to the lead) and the 17:00 pre-cut checks.
+- 17:00 CUT HELD (lead 16:5x, NO-GO on 800b8f77). Fresh GO -> the lead cuts OFF-TRAIN. Needs: (1) core's fixes for P0
+  DOCK-SMOOTH-FILLET-FAILS (dock/AppleWatchDock B - Cakil Tasi › Halka Round + USB Pencere R Ok -> Error vs v0.4.102) and
+  DELETE-GPF-CHAMFER-SHELL-OKERR (cli-delete-gpf Chamfer 4, Shell 5; to bool if the batched Shell) landed and green; (2) a clean speed
+  A/B (lead: no waiver; quiet host or same-run relative). The 16:50 cut-verdict.sh (pids under qa-cut-1650) runs the A/B itself once
+  vibe2's build slot frees (compat/build-ab-800b8f77.log, cut file compat/cut-1217-1650.txt; one-pass 187/196 flagged under vibex9 load
+  38). On a new green with the fixes: run `bash bin/cut-auto.sh check` then `bash bin/cut-auto.sh` (verdict) by hand, send GO/NO-GO.
+- dim-reshape DONE: SKETCH-DIM-RESHAPE closed (live does the same); hm1217-dr-a/b/d 6/6 on green e2f6f7404c after live2's dr-b retake.
+  hm1217-flow (retake 520bfd5c) 0/2 on green 603c0000c1, variable follow matches; psui chasing the rest (rr10 replay).
+- psui P1 NORMAL-TO-RECENTRE (`n` re-centres on the sketch box; psui's fix in test), UIP-CLICK-PIXEL-TOL on hold behind it,
+  START-VIEW-SCALE P? (4 zoom rows). Rows: vibex9 ~/tmp/qa/clickoff-rows.jsonl, ncam-rows.jsonl (bin/clickoff.py). core P2
+  IMPELLER-FILLET-ANSAUG-ERROR (PENDING: tell core after its compaction).
+- emptyq2 (qa-uip-emptyq2, vibex9, part 13+, no part 15:50-17:30): on "EMPTYQ-DONE ... m of 4449" report to the lead.
 - Glyph takes hm1216-goff-del / -gconc-glyph differ on v0.4.101 and v0.4.102 alike; green 30e6c2004 matches gconc, goff-del at s106
   (skasm's OFF-row work).
 - bool's Part 5 live compare: CLOSED (lead skipped delete-crash-topo-1217; bool cuts a minimal repro if ever needed).
