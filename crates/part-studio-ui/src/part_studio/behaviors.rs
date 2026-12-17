@@ -267,6 +267,9 @@ pub struct UiState {
     pub pointer_last: Option<(DVec2, DVec2)>,
     /// The pointer when each point's glyph row (Show constraints off) appeared, kept while the row shows.
     pub point_row_pointers: std::collections::HashMap<noshape_sketch::EntityId, Option<DVec2>>,
+    /// The entity a Select click landed on (Show constraints off) and whether Shift was held: a line's tile row then
+    /// stays at rest (Shift) or hides while the pointer stays on it.
+    pub tile_row_click: Option<(noshape_sketch::EntityId, bool)>,
     /// The constraint glyphs drawn last frame: (constraint, its entity, top-left in viewport px; 20 px boxes).
     pub glyph_boxes: Vec<(noshape_sketch::ConstraintId, noshape_sketch::EntityId, f32, f32)>,
     /// The glyph whose clear margin gave the hover (and the press) to the sketch entity under the pointer.
@@ -1011,6 +1014,7 @@ impl UiState {
             glyph_row_moves: std::collections::HashMap::new(),
             pointer_last: None,
             point_row_pointers: std::collections::HashMap::new(),
+            tile_row_click: None,
             glyph_boxes: Vec::new(),
             glyph_yielded: None,
             glyph_tile: None,

@@ -1149,3 +1149,62 @@ fn concentric_circle(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, E
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
     (window, view, Concentric { circle, centre, partner, concentric, equal })
 }
+
+/// Live2 hm1217-recttile a1-a3 and d, recttile2-q3 (Show constraints off): a selected line's tile row shows only while
+/// the line is hovered; a plain click on a line hides its row while the pointer stays on it, a Shift click keeps the row
+/// at rest until something else is hovered.
+#[gpui::test]
+fn a_selected_lines_tile_row_shows_on_hover_and_a_shift_click_keeps_it(cx: &mut TestAppContext) {
+    RENDERING.set(true);
+    let (window, view) = sketch_with(cx, "tile-row-selected", Tool::CornerRect);
+    click(cx, window, &view, (450., 300.));
+    click(cx, window, &view, (750., 420.));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Select, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    // The bottom, right and top lines' middles on screen.
+    let mids: Vec<(noshape_sketch::EntityId, DVec2)> = cx.update(|cx| {
+        let v = view.read(cx);
+        let ed = v.sketch.as_ref().expect("sketch mode");
+        let data = v.sketch_data(cx).expect("sketch data");
+        let vp = v.viewport.read(cx);
+        data.sketch
+            .entities()
+            .filter_map(|e| match data.sketch.curve(e.id) {
+                Some(noshape_sketch::Curve2::Line { a, b }) => Some((e.id, vp.project(ed.frame.to_world((a + b) * 0.5))?)),
+                _ => None,
+            })
+            .collect()
+    });
+    let pick = |f: &dyn Fn(DVec2, DVec2) -> bool| *mids.iter().find(|m| mids.iter().all(|n| n.0 == m.0 || f(m.1, n.1))).expect("a line");
+    let (bottom, right, top) = (pick(&|a, b| a.y > b.y), pick(&|a, b| a.x > b.x), pick(&|a, b| a.y < b.y));
+    let pointer = Pointer::new(cx, window, &view);
+    let park = top.1 + DVec2::new(400.0, -150.0);
+    let rows = |cx: &mut TestAppContext| -> Vec<noshape_sketch::EntityId> {
+        draw(cx, window);
+        let mut e: Vec<_> = cx.update(|cx| view.read(cx).ui.glyph_boxes.iter().map(|b| b.1).collect());
+        e.dedup();
+        e
+    };
+    let rest = |cx: &mut TestAppContext| {
+        pointer.move_to(cx, &view, park);
+        cx.executor().advance_clock(GLYPH_LINGER + std::time::Duration::from_millis(100));
+        cx.run_until_parked();
+    };
+    pointer.move_to(cx, &view, bottom.1);
+    pointer.click(cx, &view, bottom.1);
+    assert_eq!(rows(cx), vec![], "a1-click: the clicked line's row hidden under the pointer");
+    rest(cx);
+    assert_eq!(rows(cx), vec![], "a1-rest: no row for the selected line at rest");
+    pointer.move_to(cx, &view, bottom.1);
+    assert_eq!(rows(cx), vec![bottom.0], "a1-hov: the hovered selected line's row");
+    rest(cx);
+    assert_eq!(rows(cx), vec![], "a1-hov-rest");
+    pointer.move_to(cx, &view, right.1);
+    pointer.click_with(cx, &view, right.1, Modifiers::shift());
+    rest(cx);
+    assert_eq!(rows(cx), vec![right.0], "a2-rest: the Shift-clicked line's row stays at rest");
+    pointer.move_to(cx, &view, top.1);
+    assert_eq!(rows(cx), vec![top.0], "a3-hover: another line hovered, its row alone");
+    rest(cx);
+    assert_eq!(rows(cx), vec![], "the held row gone once something else was hovered");
+}

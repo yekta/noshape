@@ -2369,6 +2369,9 @@ impl PartStudioView {
                     self.close_otf_input();
                 }
                 let (shift, dbl) = (modifiers.shift || modifiers.control, *click_count >= 2);
+                if let Some(ed) = self.sketch.as_ref().filter(|ed| ed.tool == Tool::Select && !ed.show_constraints) {
+                    self.ui.tile_row_click = ed.hover.map(|e| (e, modifiers.shift));
+                }
                 let mirrors = self.sketch.as_ref().is_some_and(|ed| ed.tool == Tool::Mirror && ed.has_mirror_axis());
                 let draws = self.sketch.as_ref().is_some_and(|ed| ed.tool.draws());
                 if let Some(out) = self.with_sketch(cx, |ed, data| ed.tool_down(data, p, hovered, shift, dbl)) {
@@ -6548,10 +6551,29 @@ impl PartStudioView {
             .collect();
         // Hover badges with no tool only; a tool active leaves the band alone (live sketch/11, behaviours "qa walk 3" 9).
         let recent = if ed.tool == Tool::Select { recent } else { Vec::new() };
-        let hovered = ed.hover.filter(|_| ed.tool == Tool::Select);
+        // Show constraints off, a selected line's tile row shows only while the line is hovered; a Shift click on a line
+        // keeps its row at rest until something else is hovered, a plain click hides it while the pointer stays on it
+        // (live2 hm1217-recttile a1-a3, d, recttile2-q3).
+        let is_line = |e: noshape_sketch::EntityId| !show_all && matches!(data.sketch.curve(e), Some(noshape_sketch::Curve2::Line { .. }));
+        if let Some((e, shift)) = self.ui.tile_row_click
+            && (ed.tool != Tool::Select || ed.hover_constraint.is_some() || ed.hover.is_some_and(|h| h != e) || (!shift && ed.hover != Some(e)))
+        {
+            self.ui.tile_row_click = None;
+            if !shift {
+                self.ui.glyph_linger.retain(|(x, _)| *x != e);
+            }
+        }
+        let held_row = self.ui.tile_row_click.filter(|(e, shift)| *shift && is_line(*e)).map(|(e, _)| e);
+        let hidden_row = self.ui.tile_row_click.filter(|(e, shift)| !*shift && is_line(*e)).map(|(e, _)| e);
+        let recent: Vec<_> = recent.into_iter().filter(|e| Some(*e) != hidden_row).collect();
+        let hovered = ed.hover.filter(|h| ed.tool == Tool::Select && Some(*h) != hidden_row);
         // (Offset's picked curves stay selected but show no badges: live none under the picked line, qa
         // FEEL-OFFSET-PREVIEW-LOOK.)
-        let badged: &[noshape_sketch::EntityId] = if ed.offset_pending.is_some() { &[] } else { &ed.selection };
+        let badged: Vec<noshape_sketch::EntityId> = if ed.offset_pending.is_some() {
+            Vec::new()
+        } else {
+            ed.selection.iter().copied().filter(|e| !is_line(*e)).chain(held_row).collect()
+        };
         let all = if show_all {
             // Each constraint once, on its first entity (live constraint-glyphs-1209).
             all.into_iter().filter(|g| !g.copy).collect()
@@ -6627,7 +6649,7 @@ impl PartStudioView {
                 }
                 None => {
                     // A hovered line's row (Show constraints off) at the pointer's spot on it.
-                    let hover_row = !show_all && !g.on_point && !ed.selection.contains(&g.entity) && (hovered == Some(g.entity) || recent.contains(&g.entity) || !ed.selected_constraints.contains(&g.constraint));
+                    let hover_row = !show_all && !g.on_point && (!ed.selection.contains(&g.entity) || is_line(g.entity)) && (hovered == Some(g.entity) || recent.contains(&g.entity) || held_row == Some(g.entity) || !ed.selected_constraints.contains(&g.constraint));
                     let at = match (self.ui.glyph_row_places.get(&g.entity), data.sketch.curve(g.entity)) {
                         (Some(&p), Some(noshape_sketch::Curve2::Line { a, b })) if hover_row && (b - a).length_squared() > 0.0 => a + (b - a) * ((p - a).dot(b - a) / (b - a).length_squared()).clamp(0.0, 1.0),
                         (Some(&p), Some(c @ noshape_sketch::Curve2::Arc { .. })) if hover_row => c.closest(p).1,
@@ -6670,7 +6692,7 @@ impl PartStudioView {
                         // hovered (Show constraints off): the row sits ~40 px
                         // on the other side, above a horizontal line (live 1938).
                         // (A row shown for its hovered line keeps its place when one of its glyphs is selected.)
-                        let hover_only = !show_all && !ed.selection.contains(&g.entity) && (ed.hover == Some(g.entity) || recent.contains(&g.entity) || !ed.selected_constraints.contains(&g.constraint));
+                        let hover_only = !show_all && (!ed.selection.contains(&g.entity) || is_line(g.entity)) && (ed.hover == Some(g.entity) || recent.contains(&g.entity) || held_row == Some(g.entity) || !ed.selected_constraints.contains(&g.constraint));
                         // A 10 px gap from the line to the tile's nearest corner: 20 px across a level or upright line,
                         // 24 off a slanted one (live te150h-c7-glyphs still, te151-trim-end-hover trim).
                         let off = if hover_only { -39.0 } else { 10.0 + 10.0 * (nx.abs() + ny.abs()) };
