@@ -64,6 +64,26 @@ pub fn vertex_key(shape: &Shape, i: usize) -> GeoKey {
     shape.sub_shape(ShapeType::Vertex, i).ok().and_then(|v| v.vertex_point().ok()).map(|p| [p.x, p.y, p.z, 0.0]).unwrap_or([0.0; 4])
 }
 
+/// Whether face `cand` is the piece `refd` names, split again by a feature the name doesn't know of (the dock's
+/// Halka Round: its picks name the wall's piece split by Rib Halka, which an earlier cut had split before): the
+/// same face, and `refd`'s splits among `cand`'s in their order.
+fn split_again(cand: &TopoName, refd: &TopoName) -> bool {
+    fn splits(n: &TopoName) -> (&TopoName, Vec<(FeatureId, u16)>) {
+        let (mut cur, mut v) = (n, Vec::new());
+        while let TopoName::Split { parent, by, ordinal } = cur {
+            v.push((*by, *ordinal));
+            cur = parent;
+        }
+        (cur, v)
+    }
+    let ((a, cs), (b, rs)) = (splits(cand), splits(refd));
+    if a != b || rs.is_empty() || cs.len() <= rs.len() {
+        return false;
+    }
+    let mut it = cs.iter();
+    rs.iter().all(|r| it.any(|c| c == r))
+}
+
 impl Body {
     /// Build a body from its shape and face names; edge and vertex names are
     /// derived from face adjacency.
@@ -178,7 +198,11 @@ impl Body {
         }
         // A piece of a face that is whole again (the feature that split it
         // was suppressed or changed): the whole face, like Onshape.
-        self.faces.iter().enumerate().filter(|(_, f)| n.descends_from(f)).map(|(i, _)| i).collect()
+        let whole: Vec<usize> = self.faces.iter().enumerate().filter(|(_, f)| n.descends_from(f)).map(|(i, _)| i).collect();
+        if !whole.is_empty() {
+            return whole;
+        }
+        self.faces.iter().enumerate().filter(|(_, f)| split_again(f, n)).map(|(i, _)| i).collect()
     }
 
     pub fn find_edges(&self, n: &TopoName) -> Vec<usize> {
@@ -197,7 +221,11 @@ impl Body {
         if !pieces.is_empty() {
             return pieces;
         }
-        self.edges_related(n, |cand, refd| refd.descends_from(cand))
+        let whole = self.edges_related(n, |cand, refd| refd.descends_from(cand));
+        if !whole.is_empty() {
+            return whole;
+        }
+        self.edges_related(n, |cand, refd| cand.descends_from(refd) || split_again(cand, refd))
     }
 
     /// Edges whose adjacent faces relate (`rel(candidate face, referenced face)`)

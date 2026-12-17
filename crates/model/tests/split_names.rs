@@ -424,3 +424,57 @@ fn a_shared_edge_of_split_pieces_keeps_its_name_through_a_boolean() {
     assert!((lost - (1.0 - std::f64::consts::FRAC_PI_4) * 1e-6 * 0.04).abs() < 1e-12, "{lost:e} m³");
     assert!(near(&b.shape, top).is_none(), "the edge still sharp");
 }
+
+/// A pick naming a wall's piece split by a rib, saved before an earlier cut split that wall too (the user's dock: Halka
+/// Round's ring-to-wall edges, lost, left only its smooth picks: "Could not fillet smooth edges."): it finds the pieces of
+/// the cut's pieces, and the Fillet rounds the rib's edges with the wall on both sides of the cut.
+#[test]
+fn a_pick_on_a_wall_split_by_a_rib_finds_it_after_an_earlier_cut_split_the_wall() {
+    use noshape_model::reference::TopoName;
+    let mut t = T::new();
+    t.block();
+    let rects = |t: &mut T, plane: Reference, rs: &[(f64, f64, f64, f64)]| {
+        let mut sk = noshape_sketch::Sketch::new();
+        for &(x0, y0, x1, y1) in rs {
+            let p: Vec<_> = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)].iter().map(|&(x, y)| sk.add_point(DVec2::new(x, y))).collect();
+            for i in 0..4 {
+                sk.add_line_between(p[i], p[(i + 1) % 4]).unwrap();
+            }
+        }
+        let s = t.add("sketch", &[("sketchPlane", q(vec![plane])), ("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: sk, ..Default::default() })))]);
+        t.regen().display.sketches.iter().find(|x| x.feature == s).unwrap().regions.iter().map(|r| Reference::SketchRegion { sketch: s, key: r.key.clone() }).collect::<Vec<_>>()
+    };
+    let body = Reference::Body(t.regen().context.bodies[0].id.clone());
+    // A slot through the front wall (y = 0), all the way up: its two pieces.
+    let slot = rects(&mut t, Reference::Plane(DatumPlane::Top), &[(0.028, -0.01, 0.032, 0.005)]);
+    t.add("extrude", &[("entities", q(slot)), ("depth", e("20 mm")), ("operationType", en("REMOVE")), ("booleanScope", q(vec![body.clone()]))]);
+    // A rib along each piece at z 8-10, up to the slot: each piece split again, below and above it.
+    let at8 = t.plane(DatumPlane::Top, "8 mm");
+    let ribs = rects(&mut t, at8, &[(0.0, -0.003, 0.028, 0.0), (0.032, -0.003, 0.06, 0.0)]);
+    let rib = t.add("extrude", &[("entities", q(ribs)), ("depth", e("2 mm")), ("operationType", en("ADD")), ("booleanScope", q(vec![body]))]);
+    let r = t.ok();
+    let b = &r.context.bodies[0];
+    let faces = b.shape.faces();
+    let at = |i: usize| faces[i].centroid().unwrap();
+    // Each wall piece below a rib, picked with the rib's bottom over it as named before the slot: the rib's split of the
+    // whole wall.
+    let mut picks: Vec<Reference> = Vec::new();
+    for i in (0..faces.len()).filter(|&i| at(i).y.abs() < 1e-9 && at(i).z < 0.008) {
+        let TopoName::Split { parent, by, ordinal } = &*b.faces[i] else { panic!("the wall below the rib not split: {:?}", b.faces[i]) };
+        assert_eq!(*by, rib, "{:?}", b.faces[i]);
+        let TopoName::Split { parent: wall, .. } = &**parent else { panic!("the slot didn't split the wall first: {:?}", b.faces[i]) };
+        let left = at(i).x < 0.03;
+        let bottom = (0..faces.len()).find(|&j| (at(j).z - 0.008).abs() < 1e-9 && at(j).y < 0.0 && (at(j).x < 0.03) == left).map(|j| b.faces[j].clone()).expect("the rib's bottom");
+        let before_slot = std::sync::Arc::new(TopoName::Split { parent: wall.clone(), by: rib, ordinal: *ordinal });
+        picks.push(Reference::Edge(TopoName::edge(bottom, before_slot, 0)));
+    }
+    let found: usize = picks.iter().map(|p| match p { Reference::Edge(n) => b.find_edges(n).len(), _ => 0 }).sum();
+    assert_eq!((picks.len(), found), (2, 2), "the rib's edges with the wall below it, on both sides of the slot");
+    let before = b.shape.volume().unwrap();
+    t.add("fillet", &[("entities", q(picks)), ("radius", e("1 mm"))]);
+    let r = t.ok();
+    // (1 - π/4) r² along both 28 mm edges: a concave round adds it.
+    let added = r.context.bodies[0].shape.volume().unwrap() - before;
+    let want = (1.0 - std::f64::consts::FRAC_PI_4) * 1e-6 * 0.056;
+    assert!((added - want).abs() < want * 0.01, "{added:e} m³, want {want:e}");
+}
