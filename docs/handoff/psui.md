@@ -32,31 +32,27 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-17 20:18 UTC
+## STATE 2026-12-17 20:22 UTC
 
 FIRST after compaction:
-1. 8137203b (worktree psui-pi; in a land batch since 19:49): "psui: Pierce onto an Intersection curve says 'Could not
-   add constraint.', and a line started on a line plumb over the Origin is Vertical..." (rr12 pi193-pierce-int-line
-   s73, pi193-int-line-coincident s61, sketch-line-on-line-mid-iv s14). Check main by that subject; then remove worktree
-   psui-pi (+ host copies). Failed -> fix forward from psui-pi.
-2. Worktree psui-tc: commit 463cd7f06b (tc586: a circle's radius takes no snap on another sketch's circle round its own
-   centre) + UNCOMMITTED tc583 fix in part-studio-ui sketch.rs edge_snap: a closed polyline (first == last) is no
-   straight edge (its start was offered as a "midpoint" snap = tc583's quadrant), and a circle / arc polyline snaps to
-   the true curve (circle_through(), radial projection of the cursor); the tc586 check uses circle_through too. Test
-   a_centre_beside_another_sketchs_circle_quadrant_goes_on_the_circle (sketch_ui_tests.rs, after the tc586 test).
-   Run going on vibex9: /root/psui-scratch/tc-t5.log (filters rim radius snap tangent circle centre arc; X-DONE).
-   Green -> commit tc583 ("psui: another sketch's circle snaps a point onto the circle itself, not its start offered as
-   a midpoint (rr12 tc583 s36)"), full part-studio-ui lib (Mac if its slot is free, else vibex9 ~52 min), fetch,
-   rebase, touch -c, land.sh both commits.
-3. Dimension reach landed as dc497d348d. Tell qa (was >200k): hm1217-flow s123 is covered, rescore on a green with it.
-   live2 dimreach-old (a/b t1/t2 + up, being landed): old 8 px retired; on a 5 deg slanted line click picks 7 above /
-   5 below and the 600 ms hover lights only at 4 px (level lines: 6 / 5, hover = click). Lead: keep the rule, open note
-   (below), slope sweep requested: REQUESTS "psui 2026-12-17 19:18 UTC" (0/5/15/30/45 deg, both sides, click + hover,
-   2 takes; hypothesis: GPU pick buffer with thick lines -> staircase with slope; hover a thinner buffer). Fit a model
-   when it arrives.
+1. Pierce/Vertical landed as dc6bbc7ad6; psui-pi removed (+ host copies).
+2. Worktree psui-tc, rebased on c492af6bf4: 6139bff69d (tc586: a circle's radius takes no snap on another sketch's
+   circle round its own centre) + 22d4ca659f (tc583: "psui: another sketch's circle snaps a point onto the circle
+   itself, not its start offered as a midpoint (rr12 tc583 s36)": edge_snap: a closed polyline is no straight edge;
+   circle/arc polylines snap to the true curve via circle_through()). Targeted tests green (106, vibex9).
+   Full part-studio-ui + scene lib running on ymini2: /root/psui-scratch/tc-full.log (X-DONE at the end).
+   Green -> fetch, rebase, touch -c, land.sh both commits (lead: land these first, then rim592, then pi176).
+3. Dimension reach landed as dc497d348d; qa told (20:2x): its hm1217-flow rescore is re-armed for the first green
+   build with dc497d348d, and qa reports the score. live2 dimreach-old (on main 91a3e6b8f7): old 8 px retired; on a 5 deg
+   slanted line click picks 7 above / 5 below and the 600 ms hover lights only at 4 px (level lines: 6 / 5, hover =
+   click). Lead: keep the rule, open note (below), slope sweep requested: REQUESTS "psui 2026-12-17 19:18 UTC"
+   (0/5/15/30/45 deg, both sides, click + hover, 2 takes; hypothesis: GPU pick buffer with thick lines -> staircase
+   with slope; hover a thinner buffer). Fit a model when it arrives.
    OPEN NOTE: Dimension tool on a slanted line: live click +1 px above (7.06 picks, ours stops ~6.5), hover only 4 px.
-4. rr12 still open: rim592 s44 (entity circle vs line), pi176-int-trim s72 (entities 3 vs 2); rev591-spline-* s77 low.
-5. live2 nout takes (9cf5f38617, 6 takes: n with a side face -> dir (-1,0,0), target face centre slid along the view
+4. rr12 still open, in this order: rim592 s44 (Center point circle, clicks px 1446,664 then 1434,670 near a line:
+   live after s44 already has a circle c(-100.2329,-39.7903) r 3.6995 TANGENT to the line; ours has no circle; look
+   at s42-s46 in /root/psui-scratch/rr12/rim592-mirror-vs-b590.json vs tests/ui-parity/live/), pi176-int-trim s72 (entities 3 vs 2); rev591-spline-* s77 low.
+5. live2 nout takes (on main 3349fbeab1, 6 takes: n with a side face -> dir (-1,0,0), target face centre slid along the view
    axis, zoom kept; 2nd n -> back; Front plane -> target 0; nothing selected -> nothing): replay when on main.
 qa: its harness clicked nominal points (1 px off live's 'at'); told to use atExact. Not an app bug.
 
