@@ -2,7 +2,7 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-17 07:5x UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-17 10:1x UTC.
 
 ## RESUME HERE (12-17 07:5x UTC): batched pocket gating; Shell 5 pocket pruned to the cavity's region next
 - GATING: cdd880c294 "Shell's pocket cuts consecutive slabs that are apart in one Boolean" (worktree bool-batch, clean;
@@ -22,18 +22,19 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-17 07:5x UT
   3 mm shell of a part Shell 3 left with 5 mm walls: every kept face's offset (all 47) lies within t of another face; live's
   cavity is 2890 of 175798 mm3, one thin channel under the ridge + slivers, ~12 new faces 6-380 mm2. The direct walls (B) would
   be a general offset with global trimming: dropped. NOT a consumed-lobe rule.
-- NEXT, P0 (lead 07:5x approved option 2): the pocket pruned to the cavity's region. Conservative or nothing: a wrongly
-  skipped slab = wrong solid without error. DESIGN: cavity C = {p in solid: dist(p, kept faces) >= t} (as the slabs' union
-  makes it). An octree over the solid's box; a cell is excluded when Dup(c) + r < t (r = half its diagonal, Dup an UPPER
-  bound of the distance to the kept faces: an analytic foot point classified IN its face (BRepTopAdaptor_FClass2d) or a
-  sampled edge point; any boundary point bounds it, so exclusion is proven by Lipschitz-1). Undecided cells split down to
-  a minimum size, then kept. Kept cells -> clusters (26-connected) -> boxes enlarged by h/2, merged while they touch; every
-  box face then lies in excluded cells, so C stays strictly inside. Pocket starts from solid common each box (pieces, the
-  existing Piece vector; follow the removed faces' history through the common for open_faces) and cuts only slabs whose
-  box meets a piece (the batch code's touches already does that). Result = (solid less all slabs) inside the boxes = C.
-  Decline to the unpruned pocket when the octree is undecided over too much volume. Gate: corpus, parity56, saved docs,
-  plus a new check in the gate's Shell probe: pruned volume = unpruned slab volume on every corpus case (lead). Shell 5
-  estimate 0.3-0.5 s vs 1.4 s.
+- IN PROGRESS, P0 (lead 07:5x + 10:0x: option 2, conservative or nothing; gate probe must compare pruned vs unpruned
+  volume on every corpus case). Code in bool-quad (now detached on cdd880c294 + probes; diff /root/bool-scratch/prune1.diff,
+  the function alone /root/bool-scratch/cavity-boxes.cpp): static cavity_boxes() before by_slabs: octree over the
+  solid's box, a cell dropped when a kept face's point (edge samples t/8 apart in a t-bucket grid, a curved non-cylinder
+  face's uv samples, a plane's or cylinder's foot classified IN by BRepTopAdaptor_FClass2d) lies nearer its centre than
+  t - r - 1e-3 t, or when a lower bound (face box / plane / cylinder distance) > r and its centre is OUT; leaves at
+  amin = t/(8 sqrt 3); kept leaves boxed +amin, merged while touching; > 400000 tests or nothing kept -> false. In the
+  pocket: cavity begins as solid common each box (quick_boolean op 2), open faces followed through it, pieces holding
+  no removed-face piece dropped (they can't hold an open pocket); the batch loop's touches() then skips far slabs.
+  Safety: a final piece face on a region box plane -> ok = false (the old fallback). NOSHAPE_SHELL_NO_PRUNE=1 turns it off.
+  Mac A/B unit bool-p1 (bool-mt .p1.sh: shell_one_case on s5dump/shell-4, pruned vs NO_PRUNE, volume + time) ->
+  /root/bool-scratch/p1.out. NEXT: fix the build, A/B, then the gate probe check (shell_corpus_probe: run each case also
+  with NOSHAPE_SHELL_NO_PRUNE and fail on a volume difference; or gate-host.py shells() a third run), then gate.
 - CHAIN ON HOLD: /root/bool-scratch/shell5-chain3.diff (1208 lines; bool-mt base d38c162528). Superseded for Shell 5.
 - Worktrees: bool-batch (gating), bool-bench (queued), bool-quad (scan + probes, base c909bca41: shell.rs 0-based fixes,
   QUAD_ALL counter, QUAD_CONSUMED probe, shell_one_case test with NOSHAPE_SHELL_CASE=<dir>/shell-4), bool-mt (Mac tree =
