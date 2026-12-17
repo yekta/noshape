@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-17 21:05 UTC; Fillet 4 fix LANDED 83cdb39ecc. P0 NOW: smooth picks, see "SMOOTH 21:05": 93ece4df (WITH the slow retry) in the land queue slot 1 since 20:59; lead option 2 = land WITHOUT the retry. Then the c2-impeller-loft ticket, then trunk-hanger "1.5" stage 2 PARKED (/root/tmp/core/th-wip-1640.patch); rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488, 4d76a295e1). Routing: builds/T1/clippy on the Mac (NOS
+RESUME HERE (12-17 22:10 UTC; Fillet 4 fix LANDED 83cdb39ecc; smooth picks: retry version landed d1fd39aa81, fix forward 8aadd4bc QUEUED, see "SMOOTH". NOW: the impeller Move face 2 cause, see "IMPELLER". Then trunk-hanger "1.5" stage 2 PARKED (/root/tmp/core/th-wip-1640.patch); rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488, 4d76a295e1). Routing: builds/T1/clippy on the Mac (NOS
 ymini2, or ymini when ymini2 is busy; timeout >= 5000 s) or vibex9 (default); land queue vibe2. ymini and ymini2 are
 different Macs: compare times only within one host.
 Kernel/brep/C++: bool's gate + g++-13 vibex9. RULING f1bedcbd58: model-core-only changes need NO bool gate: full Mac
@@ -83,28 +83,27 @@ NEXT (lead 12-17 04:4x, in order):
     (2) edge 23 + twin: the junction section's side on an Extruded support was a Line (straight-shortcut) among the
     stations' cubic splines -> ThruSections failed; ball_section_deep's `side` now builds Extruded sides as the
     interpolated spline even when straight (check parity: changes every swept-support side that was a line).
-SMOOTH 21:05 (lead option 2; holds tonight's cut): worktree core-smooth, branch core-split-names, HEAD 80cea11358 = the
- no-retry version (kept-first smooth picks, smooth_all_along 9 points, groove T1; 25 mm T1 split out as
- a_smooth_edge_with_a_25_mm_back_round_is_dropped #[ignore = "T1 held: TICKETS FILLET-SMOOTH-MIX-RETRY (P1)"]; P1 ticket
- FILLET-SMOOTH-MIX-RETRY in docs/TICKETS.md, same commit). Queued as a7805ba2: FAILED 21:03 (rebase conflict in detail.rs:
- 93ece4df, the retry version, sits in the queue unfolded). Lead: (i) if 93ece4df LANDS: fix forward at once, ONE commit on
- main removing the retry (fillet_in = old fillet_with body with keep_smooth gone; sharp_of_picked_faces(ev, refs) always
- keeps picked edges) + the T1 split/ignore + the ticket; queue from core-smooth (git reset to origin/main, re-apply the
- diff 80cea11358 vs 6acccfb12e). (ii) if 93ece4df FAILS: rebase 80cea11358 on main, land.sh from core-smooth. Check
- origin/main for "smooth picks". Why no retry: it doubled failing fillets (impeller Mac Stroemungskanal 2025 -> 3753 ms,
- Ansaugflansch 1625 -> 2425, doc 8.0 -> 10.3 s, ymini psc.log core-pbase-pf vs core-smooth-pf).
- RUNNING on the no-retry tree (valid for either path): systemd core-req-vibe2 (vibe2: .t2.sh -> /root/tmp/core/t4.out
- clippy + T1s + model-core lib + model all; .dk.sh -> dk2.out, dock vs v0.4.102: "difflines 9" = only the parts-after
- lines missing (v0.4.102 dump had parts-after on) = clean; .gpf.sh -> gpf3.out, compare with /root/tmp/core/gpf-102.txt,
- expected: only Fillet 3 message differs), core-pf-smooth4 (ymini .pfull.sh -> /root/tmp/core/pf-smooth4.out; compare per
- doc with pf-base.cmp after stripping timings: sed -E 's/; (reopened and )?regenerated in.*//; s/ \(its features.*//').
- Tell lead the results; after it lands tell qa (cli-delete-gpf = v0.4.102 but Fillet 3's message; dock = v0.4.102).
-Impeller ticket (IMPELLER-FILLET-ANSAUG-ERROR, P2 exists): with kept-first still Error "Unfilleted edge overlapped by
- fillet." (vibe2 run /root/tmp/core/imp2.out; live Ok 76 faces). Picks: 1 smooth (edge 1 Extrusion/Offset) + 8 sharp at
- z -4 (/root/tmp/core/imp1.out). Next: which pick overflows (kernel fillet_overflows, features.cpp ~10553).
- (3) after: P1 ticket for c2-impeller-loft "Fillet Ansaugflansch zum Gehaeuse" (live OK, ours Error before/after;
-  lead: file it with the edges involved, take it after trunk-hanger stage 2). Probe output /root/tmp/core/imp1.out
-  (several fillets print; pick the one that errors). Not yet verified that a smooth edge is in its pick.
+SMOOTH (12-17 22:10): 93ece4df (WITH the retry) LANDED as d1fd39aa81 21:32. Fix forward QUEUED 8aadd4bc from core-smooth
+ (on dba73505ac): retry out (code = the tested no-retry tree), TWO cases held in a_smooth_edge_with_a_25_mm_back_round_is_dropped
+ (25 mm back, and front 4.5 mm propagation off: no-retry fails both; v0.4.102 fails both too, "Could not fillet smooth
+ edges." -> P1 gaps, not regressions, lead OK), P1 FILLET-SMOOTH-MIX-RETRY filed. Checks on that tree: dock = v0.4.102,
+ cli-delete-gpf 69/69 = v0.4.102 but Fillet 3's message, full Mac parity = main (163/189, 2565/2681), model-core lib 158,
+ model all clean bar the held T1. qa's units qa-landdock + qa-nore fire on its subject when it lands (OKERR + speed A/B).
+ If 8aadd4bc FAILS: fix at once (last code item before the cut; lead). Pre-squash no-retry sha: /root/tmp/core/smooth-noretry.sha.
+IMPELLER (IMPELLER-FILLET-ANSAUG-ERROR; lead 22:0x: fix the cause = Move face, P1 in itself): the fillet's Error is
+ downstream. Fillet 4 (#35) = live 105931 mm3; #36 Move face 2 (TRANSLATE 50 mm along -x, Reapply fillet on, the plate's
+ end face at x=6: our 2 split faces = live's one JOy 226.37 + JOu 0.47) gives 116731, live 119012. Live (live.jsonl
+ faces, index 35 vs 36): the extended plate (z -4..0, x -44..6) FILLS the flow channel's arched roof above z=-4: channel
+ face JkW (extruded x -40..0, |y|<21.19, z -9.35..-1.5) splits at z=-4 into Jqi/Jqm (|y| 12.5..21.2), bottom plane JqK
+ 5860.5 runs x -44..140. Ours keeps the channel face whole (face 0, 1843 mm2) and z=-4 plane 4962.8: the roof stays
+ hollow (~2281 mm3). Our path: direct.rs move_face translate_dir Some, along_normals true, blends 0 (no re-fillet),
+ then k::offset_faces_each (OCCT). Box probes do NOT reproduce (fills both): core-cf features_c::probe_tube_plate_move
+ (plate through a box tube, void fully crossed 13440 = full; void roof inside the plate 11520 = full). Next: an ARCHED
+ (cylinder/extruded-arc) tunnel roof cut by the plate's bottom plane; if ours leaves it hollow, that's the T1 (ask live2
+ for its volume; lead wants a live2 capture), then fix (likely offset_faces_each vs fuse of the swept slab), then check
+ #37-#47 fall into place. Probes in core-cf (uncommitted, not to land): regen_profile::fillet_pick_subsets (on our body
+ pick 4 alone fails, without it Ok 84 faces), features_c::probe_tube_plate_move; scripts .sub.sh .mf.sh .mf2.sh .tp.sh;
+ vibe2 ~/tmp/core/imp/{doc,dump.log,mf2.log,sub.log}. Lead: tell it if trunk-hanger restarts before this lands.
  trunk-hanger stage 2 PARKED 16:40: th-wip-1640.patch adds (on top of the 14:18 state) loft_to_points dropping balls
   bunched < 0.5x median gap (fixed all fade-to-point self-intersections), the same drop next to junction sections,
   deep 0.05r for any Extruded support. Offline per-tool probes: tf9.out; last run th34.out (not yet read).
