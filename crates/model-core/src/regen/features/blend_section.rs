@@ -3315,8 +3315,13 @@ fn into_face(f: &Shape, p: DVec3, tangent: DVec3, step: f64) -> FResult<Option<(
 fn three_face_ball([a, b]: [&BallEdge; 2], q: DVec3, r: f64, scale: f64) -> Option<DVec3> {
     let s = a.faces.iter().position(|f| b.faces.contains(f))?;
     let t = b.faces.iter().position(|f| *f == a.faces[s])?;
-    let sups = [&a.sup[s], &a.sup[1 - s], &b.sup[1 - t]];
-    let mut c = q + (a.inward + b.inward).normalize_or(a.inward) * r;
+    let c = ball_touching([&a.sup[s], &a.sup[1 - s], &b.sup[1 - t]], q + (a.inward + b.inward).normalize_or(a.inward) * r, r, (q, 10.0 * r + scale))?;
+    ((c - q).length() < 4.0 * r).then_some(c)
+}
+
+/// The ball of radius `r` inside the material touching three supports, by Newton's method from `c`; None where it
+/// doesn't settle within `reach` of `around`.
+fn ball_touching(sups: [&Support; 3], mut c: DVec3, r: f64, (around, reach): (DVec3, f64)) -> Option<DVec3> {
     for _ in 0..50 {
         let mut f = [0.0; 3];
         let mut n = [DVec3::ZERO; 3];
@@ -3325,14 +3330,14 @@ fn three_face_ball([a, b]: [&BallEdge; 2], q: DVec3, r: f64, scale: f64) -> Opti
             (f[k], n[k]) = ((c - foot).dot(inward) - r, inward);
         }
         if f.iter().all(|x| x.abs() < r * 1e-10) {
-            return ((c - q).length() < 4.0 * r).then_some(c);
+            return Some(c);
         }
         let m = glam::DMat3::from_cols(n[0], n[1], n[2]).transpose();
         if m.determinant().abs() < 1e-9 {
             return None;
         }
         c -= m.inverse() * DVec3::from_array(f);
-        if !c.is_finite() || (c - q).length() > 10.0 * r + scale {
+        if !c.is_finite() || (c - around).length() > reach {
             return None;
         }
     }
@@ -3571,12 +3576,146 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
     // Corners three of the chain's edges meet at, each straight and convex between planes, three faces in all: the ball
     // touching the three (live's sphere there, c2-curve-pattern-composite's Fillet 2 at its box's corners), each edge's
     // round ending on the plane through it square to the edge, and the corner's tool (from the vertex to the ball, less
-    // the ball) fused into its first edge's. Any other corner of three or more edges: declined.
+    // the ball) fused into its first edge's. Any other corner of three convex edges: `curved_corner`'s; of more: declined.
     let mut corners: Vec<(DVec3, DVec3, usize)> = Vec::new();
     let mut corner_tools: Vec<Shape> = Vec::new();
     // (How far along each edge the corners' balls reach: two on one edge may meet but not pass, live's all 12 edges of a
     // 10-tall box R6 failing.)
     let mut taken = vec![0.0; chain.len()];
+    // (Each edge's ball where it ends at such a corner: its centre and contacts, by the edge's index and the vertex.)
+    let mut corner_ends: Vec<(usize, DVec3, (DVec3, [DVec3; 2]))> = Vec::new();
+    // A corner of three convex edges among curved faces or edges: the ball touching its three faces, each edge's round
+    // ending in its section through the ball, the corner's tool the cone from the ball's centre through its contacts,
+    // out past the vertex, less the ball. Where two of the edges run on in one line and the third leaves along one of
+    // them (a T, the face between the two a sliver at the vertex: c2-genesis-trunk-hanger's "1.5" at its grooves) no
+    // ball touches the three faces there: the round of the line's other edge rolls on between its face along the line
+    // and the face tangent to its other one at the vertex until it touches the sliver's face, that run part of the
+    // corner's tool. The corner's ball, the edge its tool is fused into, each edge's ball there, the tool.
+    type CornerEnd = (usize, (DVec3, [DVec3; 2]));
+    let out_of = |i: usize, q: DVec3| -> FResult<DVec3> { if near(chain[i].start, q) { tangent_dir(&chain[i], true) } else { Ok(-tangent_dir(&chain[i], false)?) } };
+    let cone_less_ball = |centre: DVec3, feet: [DVec3; 3], past: Option<DVec3>| -> FResult<Shape> {
+        let no = || fail("rounds meeting three at a corner");
+        let u = feet.map(|f| (f - centre) / r);
+        let m = glam::DMat3::from_cols(u[0], u[1], u[2]);
+        // (Out past the vertex where the cone holds it.)
+        let a = past.filter(|_| m.determinant().abs() > 1e-6).map(|p| m.inverse() * (p - centre));
+        let l = a.filter(|a| a.min_element() > 0.0).map_or(3.0 * r, |a| (1.5 * a.element_sum()).max(3.0 * r));
+        let tips = u.map(|v| centre + v * l);
+        let tri = |p: [DVec3; 3]| -> FResult<Shape> {
+            let sides = (0..3).map(|k| k::make_line(p[k], p[(k + 1) % 3])).collect::<Result<Vec<_>, _>>()?;
+            Ok(k::make_face_from_wire(&k::make_wire(&sides)?, true)?)
+        };
+        let cell = k::sew(&[tri([centre, tips[0], tips[1]])?, tri([centre, tips[1], tips[2]])?, tri([centre, tips[2], tips[0]])?, tri(tips)?], scale * 1e-9, true)?.shape;
+        if !cell.volume().is_ok_and(|v| v > 0.0) {
+            return Err(no());
+        }
+        // (Its poles and seam a quarter turn and more from the cone's middle: no edge of theirs across the patch.)
+        let toward = u.iter().sum::<DVec3>().normalize();
+        let ball = k::make_sphere(&k::Plane::new(centre, toward.any_orthonormal_vector(), -toward), r, std::f64::consts::TAU)?;
+        Ok(k::cut(&cell, &ball)?.shape)
+    };
+    let curved_corner = |q: DVec3, at: &[usize]| -> FResult<(DVec3, usize, Vec<CornerEnd>, Shape)> {
+        let no = || fail("rounds meeting three at a corner");
+        if at.len() != 3 || at.iter().any(|&i| !edges[i].convex) {
+            return Err(no());
+        }
+        let outs = at.iter().map(|&i| out_of(i, q)).collect::<FResult<Vec<_>>>()?;
+        let sup_on = |f: usize| at.iter().find_map(|&i| edges[i].faces.iter().position(|&g| g == f).map(|k| edges[i].sup[k].natural())).ok_or_else(no);
+        let inside = |c: DVec3| shape.classify_point(c, scale * 1e-9).is_ok_and(|k| k == k::PointClass::Inside);
+        let mut fs: Vec<usize> = at.iter().flat_map(|&i| edges[i].faces).collect();
+        fs.sort_unstable();
+        fs.dedup();
+        let normals = fs.iter().map(|&f| Ok(faces[f].normal_at_point(q)?.normalize())).collect::<FResult<Vec<_>>>()?;
+        if let [n0, n1, n2] = normals[..]
+            && glam::DMat3::from_cols(n0, n1, n2).determinant().abs() > 1e-3
+        {
+            let sups = fs.iter().map(|&f| sup_on(f)).collect::<FResult<Vec<_>>>()?;
+            let guess = q + glam::DMat3::from_cols(n0, n1, n2).transpose().inverse() * DVec3::splat(-r);
+            let centre = ball_touching([&sups[0], &sups[1], &sups[2]], guess, r, (q, 10.0 * r + scale)).ok_or_else(no)?;
+            // (Past the vertex along each edge; a curved one's turning there may leave it a little behind, its round
+            // starting a hair past the edge's end, out of the part: the trunk-hanger's at the grooves' ends.)
+            let behind = |k: usize| (centre - q).dot(outs[k]) <= if edges[at[k]].straight { 0.0 } else { -0.25 * r };
+            if (centre - q).length() > 4.0 * r || !inside(centre) || (0..3).any(behind) {
+                return Err(no());
+            }
+            let feet = sups.iter().map(|s| Ok(s.foot(centre)?.0)).collect::<FResult<Vec<_>>>()?;
+            let foot = |f: usize| feet[fs.iter().position(|&g| g == f).unwrap_or(0)];
+            let ends = at.iter().map(|&i| (i, (centre, edges[i].faces.map(foot)))).collect();
+            return Ok((centre, at[0], ends, cone_less_ball(centre, [feet[0], feet[1], feet[2]], Some(q))?));
+        }
+        // The T: edges a and b in one line sharing face x, c leaving along b sharing b's other face z, c's other face w
+        // tangent at the vertex to a's other face y.
+        let t = (0..3).flat_map(|ka| (0..3).map(move |kb| (ka, kb))).find_map(|(ka, kb)| {
+            let kc = 3usize.checked_sub(ka + kb).filter(|&kc| ka != kb && kc != ka && kc != kb)?;
+            let (ea, eb, ec) = (&edges[at[ka]], &edges[at[kb]], &edges[at[kc]]);
+            if outs[ka].dot(outs[kb]) > -1.0 + 1e-6 || outs[kc].dot(outs[kb]) < 1.0 - 1e-4 {
+                return None;
+            }
+            let x = *ea.faces.iter().find(|f| eb.faces.contains(f))?;
+            let y = *ea.faces.iter().find(|&&f| f != x)?;
+            let z = *eb.faces.iter().find(|&&f| f != x)?;
+            let w = *ec.faces.iter().find(|&&f| f != z)?;
+            let (ny, nw) = (faces[y].normal_at_point(q).ok()?, faces[w].normal_at_point(q).ok()?);
+            (ec.faces.contains(&z) && w != x && ny.normalize().dot(nw.normalize()) > 1.0 - 1e-6).then_some((ka, kb, kc, x, z, w))
+        });
+        let Some((ka, kb, kc, x, z, w)) = t else { return Err(no()) };
+        let d = outs[kb];
+        let pair = [sup_on(x)?, sup_on(w)?];
+        let third = sup_on(z)?;
+        let gap = |c: DVec3| -> FResult<f64> {
+            let (f, n) = third.foot(c)?;
+            Ok((c - f).dot(n) - r)
+        };
+        let start = rolling_ball(q, d, &pair, r, q + edges[at[ka]].inward * r)?;
+        if gap(start.0)? <= 0.0 {
+            return Err(no());
+        }
+        // Out along b in quarter radii to the first ball past the sliver's face, then bisected.
+        let reach = chain[at[kb]].length.min(chain[at[kc]].length);
+        let (mut lo, mut lo_ball, mut hi) = (0.0, start, None);
+        while hi.is_none() && lo < reach {
+            let s = (lo + 0.25 * r).min(reach);
+            let b = rolling_ball(q + d * s, d, &pair, r, lo_ball.0)?;
+            match gap(b.0)? > 0.0 {
+                true => (lo, lo_ball) = (s, b),
+                false => hi = Some(s),
+            }
+        }
+        let mut hi = hi.ok_or_else(no)?;
+        while hi - lo > r * 1e-12 {
+            let mid = 0.5 * (lo + hi);
+            let b = rolling_ball(q + d * mid, d, &pair, r, lo_ball.0)?;
+            match gap(b.0)? > 0.0 {
+                true => (lo, lo_ball) = (mid, b),
+                false => hi = mid,
+            }
+        }
+        let (centre, touch) = rolling_ball(q + d * hi, d, &pair, r, lo_ball.0)?;
+        if !inside(centre) {
+            return Err(no());
+        }
+        let fz = third.foot(centre)?.0;
+        // (The run: a section every eighth of the way, from the one the line's other edge ends in.)
+        const N: usize = 8;
+        let (mut secs, mut starts, mut guess) = (Vec::new(), Vec::new(), start.0);
+        for i in 0..=N {
+            let (c, t) = rolling_ball(q + d * (hi * i as f64 / N as f64), d, &pair, r, guess)?;
+            guess = c;
+            let (sec, first) = ball_section(c, t, &pair, r, kind)?;
+            secs.push(sec);
+            starts.push(first);
+        }
+        let run = k::loft(&secs, &k::LoftOptions { solid: true, closed: false, start_points: Some(starts), ..Default::default() })?.shape;
+        let tool = k::fuse(&run, &cone_less_ball(centre, [touch[0], touch[1], fz], None)?)?.shape;
+        let on = |i: usize, c: DVec3, feet: [(usize, DVec3); 3]| (i, (c, edges[i].faces.map(|f| feet.iter().find(|(g, _)| *g == f).map_or(c, |x| x.1))));
+        let y = edges[at[ka]].faces.iter().copied().find(|&f| f != x).unwrap_or(x);
+        let ends = vec![
+            on(at[ka], start.0, [(x, start.1[0]), (y, start.1[1]), (w, start.1[1])]),
+            on(at[kb], centre, [(x, touch[0]), (z, fz), (w, touch[1])]),
+            on(at[kc], centre, [(x, touch[0]), (z, fz), (w, touch[1])]),
+        ];
+        Ok((centre, at[ka], ends, tool))
+    };
     for q in chain.iter().flat_map(|c| [c.start, c.end]) {
         if corners.iter().any(|(v, ..)| near(*v, q)) {
             continue;
@@ -3589,7 +3728,20 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
         fs.sort_unstable();
         fs.dedup();
         if at.len() != 3 || fs.len() != 3 || at.iter().any(|&i| !edges[i].straight || !edges[i].convex) || fs.iter().any(|&f| !faces[f].is_planar()) {
-            return Err(fail("rounds meeting three at a corner"));
+            let (centre, first, ends, tool) = curved_corner(q, &at)?;
+            for (i, end) in ends {
+                taken[i] += (end.0 - q).dot(out_of(i, q)?).max(0.0);
+                if taken[i] > chain[i].length * (1.0 + 1e-9) {
+                    return Err(fail("rounds meeting three at a corner"));
+                }
+                corner_ends.push((chain[i].index, q, end));
+            }
+            if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() {
+                eprintln!("ball corner at {:?}: ball {:?}, tool volume {:?}", q * 1e3, centre * 1e3, tool.volume().map(|v| v * 1e9));
+            }
+            corner_tools.push(tool);
+            corners.push((q, centre, first));
+            continue;
         }
         let normals = fs.iter().map(|&f| faces[f].normal_at_point(q)).collect::<Result<Vec<_>, _>>()?;
         let m = glam::DMat3::from_cols(normals[0], normals[1], normals[2]).transpose();
@@ -3700,7 +3852,17 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
     type Onto = ([Support; 2], usize, DVec3, [DVec3; 2]);
     let build = |c: &ChainEdge, e: &BallEdge, own: &[(usize, BallEdge)]| -> FResult<Ball> {
         halt()?;
-        let ends = [junction(own, c.start)?, junction(own, c.end)?];
+        let corner_end = |q: DVec3| corner_ends.iter().find(|(i, v, _)| *i == c.index && near(*v, q)).map(|(.., e)| *e);
+        let ends = [
+            match corner_end(c.start) {
+                Some(j) => Some(j),
+                None => junction(own, c.start)?,
+            },
+            match corner_end(c.end) {
+                Some(j) => Some(j),
+                None => junction(own, c.end)?,
+            },
+        ];
         let mitres = [mitre_at(own, c.start)?.map(|m| m.0), mitre_at(own, c.end)?.map(|m| m.0)];
         // (A mitred round's sections a little into its faces: its tool and the corner's cross the part's faces rather
         // than lying along free-form ones to some um, which no Boolean fuses.)
