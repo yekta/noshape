@@ -1,0 +1,580 @@
+{
+ "name": "hm1217-dim-flip--t1",
+ "start": "empty",
+ "area": "sketch",
+ "source": "lead 12-17 dimension tool matrix (hm1217-dim)",
+ "about": "Sketch on Top, n. A 12 mm line (40,-45)-(52,-45) (far from the planes' edges and the axes) (43.5 px at 3.625 px/mm). For N = 6, 10, 14, 18 wheel ticks out (+120 each, about x1.06 per tick, so the line is about 31, 24, 19, 15 px): Dimension tool (d), click the line at (43,-45) at normal zoom, zoom out N ticks about (46,-45) (shot bN, the selected line only), hover a place point 40 px below the line (shot fN: the preview, do the arrows flip outside when the line is short?), click there, Escape on the value box (shot pN: the placed dimension), Escape, Ctrl+Z, zoom back in N ticks. Live: both takes alike, pixel for pixel. LINEAR 11.841 placed at all four zooms (line 31, 24, 19, 15 px long). The arrowheads never flip outside the extension lines; the text (centred on the place point, about 50 px wide) sits on the dimension line, and the dimension line runs from 31 px left to 22 px right of the place point at every zoom, past both extension lines, under the whole text. The preview while hovering looks the same as the placed dimension.",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     40,
+     -45
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     52,
+     -45
+    ]
+   }
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "drawn"
+  },
+  {
+   "do": "key",
+   "key": "d"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     43,
+     -45
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "sketch_point": [
+     46,
+     -45
+    ]
+   },
+   "dy": 120,
+   "times": 6,
+   "after_ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "b6"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     46,
+     -60.60837701335519
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "f6"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     46,
+     -60.60837701335519
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "p6"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "sketch_point": [
+     46,
+     -45
+    ]
+   },
+   "dy": -120,
+   "times": 6,
+   "after_ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "d"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     43,
+     -45
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "sketch_point": [
+     46,
+     -45
+    ]
+   },
+   "dy": 120,
+   "times": 10,
+   "after_ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "b10"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     46,
+     -64.66806300692782
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "f10"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     46,
+     -64.66806300692782
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "p10"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "sketch_point": [
+     46,
+     -45
+    ]
+   },
+   "dy": -120,
+   "times": 10,
+   "after_ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "d"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     43,
+     -45
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "sketch_point": [
+     46,
+     -45
+    ]
+   },
+   "dy": 120,
+   "times": 14,
+   "after_ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "b14"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     46,
+     -69.78365957674474
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "f14"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     46,
+     -69.78365957674474
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "p14"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "sketch_point": [
+     46,
+     -45
+    ]
+   },
+   "dy": -120,
+   "times": 14,
+   "after_ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "d"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     43,
+     -45
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "sketch_point": [
+     46,
+     -45
+    ]
+   },
+   "dy": 120,
+   "times": 18,
+   "after_ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "b18"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     46,
+     -76.22980548718076
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "f18"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     46,
+     -76.22980548718076
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "p18"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "sketch_point": [
+     46,
+     -45
+    ]
+   },
+   "dy": -120,
+   "times": 18,
+   "after_ms": 1500
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  }
+ ]
+}
