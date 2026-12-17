@@ -4,6 +4,13 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## qa 12-17 21:4x: setting a circle's diameter also resizes a concentric circle with no dimension (hm1217-flow s129); owner skasm
+- [ ] **SKETCH-DIM-CONCENTRIC (skasm)** (qa, hm1217-flow rescore on green ccbaf4427a with live's click pixels; both takes, 564/598 states, step 123 now
+  matches after psui's dc497d348d). Sketch 1: circle 1 at (20, 14.9315) r 4.9315 carries a DIAMETER dimension 9.863011; circle 2 is
+  concentric, r 17.0591, no dimension. Step 124 types `#d` (10 mm) into circle 1's dimension, Enter (s128). Live: circle 1 r 5, circle 2
+  stays r 17.0591. Ours: circle 1 r 5, circle 2 r 17.296 (= 17.0591 x 5 / 4.9315: scaled with circle 1). Takes tests/ui-parity/hm1217-flow--t1/-t2;
+  our states /root/qa-scratch/suites/flow1217/out/ (green ccbaf4427a); rerun: systemd unit qa-flow1217b (bin/flow-after.sh <commit>).
+
 ## qa 12-17 16:52: 17:00 cut held (lead: NO-GO stands; fresh GO after these land and the speed A/B is clean, cut off-train); owner core
 - [ ] P0 **DOCK-SMOOTH-FILLET-FAILS (core; fix = core-split-names, lead 12-17 17:16)** the user's dock (and its AppleWatchDock copy), compat on green 800b8f77 vs v0.4.102:
   B - Cakil Tasi › Halka Round Ok -> Error 'Could not fillet smooth edges.', then B - Cakil Tasi › USB Pencere R Ok -> Error 'Select
