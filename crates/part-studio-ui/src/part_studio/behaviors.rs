@@ -244,6 +244,8 @@ pub struct UiState {
     /// The hovered edge whose midpoint marker shows: its midpoint can
     /// become the hover target ([`PartStudioView::update_hover`]).
     pub midpoint_armed: Option<Reference>,
+    /// What the last click took, until the pointer hovers something else.
+    pub clicked_still_hovered: Option<Reference>,
     /// The last [`PartStudioView::sketch_midpoint_hidden`] answer: the curve, its midpoint on screen, hidden.
     pub midpoint_hidden: Option<(Reference, DVec2, bool)>,
     /// Measure open, the hovered midpoint drawn as its edge hovered (band and dark marker), not the disc: the hover
@@ -994,6 +996,7 @@ impl UiState {
             alt_held: false,
             hover_pick: None,
             midpoint_armed: None,
+            clicked_still_hovered: None,
             midpoint_hidden: None,
             midpoint_band: false,
             hover_left: None,
@@ -4929,16 +4932,20 @@ impl PartStudioView {
                 }
                 _ => false,
             };
-        // A selected sketch line reached along itself keeps the line at its middle; from elsewhere the midpoint takes it
-        // (live2 hm1216-lmid/lmid2: the click there removes the line, or adds the midpoint).
+        // A selected sketch line clicked and followed to its middle keeps the line there; reached from elsewhere (its end,
+        // a face), even lit on the way, the midpoint takes it (live2 hm1216-lmid/lmid2: the click there removes the line,
+        // or adds the midpoint; lkind s34: the selected midpoint goes).
         let along_selected = self.ui.hover_pick.as_ref().is_some_and(|t| t.kind == PickKind::SketchCurve)
-            && raw_edge.as_ref().is_some_and(|e| self.hover.as_ref() == Some(e) && self.selection.contains(e));
+            && raw_edge.as_ref().is_some_and(|e| self.hover.as_ref() == Some(e) && self.ui.clicked_still_hovered.as_ref() == Some(e) && self.selection.contains(e));
         let (snap, armed) = midpoint_hover_step(self.ui.midpoint_armed.is_some(), points_ok && raw_edge.is_some(), in_window && !along_selected);
         let target = match edge.clone().filter(|_| snap) {
             Some(e) => Some(Reference::Implicit { on: Box::new(e), inference: noshape_model::reference::Inference::Midpoint }),
             None => raw,
         };
         self.ui.midpoint_armed = if snap { edge } else if armed { raw_edge } else { None };
+        if target != self.hover && target != self.ui.clicked_still_hovered {
+            self.ui.clicked_still_hovered = None;
+        }
         if target != self.hover {
             let at = self.viewport.read(cx).pointer_position();
             if self.ui.hover_set_at.is_none_or(|p| p.distance(at) > 1.0) {

@@ -4887,8 +4887,8 @@ fn line_tool_drops_a_selected_model_edge_and_hovers_it_as_live(cx: &mut TestAppC
 }
 
 /// Live2 hm1216-lkind/lmid/lmid2 (and bs146-presel s3, s5): a click at a shown sketch line's middle picks its midpoint,
-/// jumped onto or not, and reads as an edge no part owns. On a selected line, the middle reached along the line keeps
-/// the line (the click removes it); reached from elsewhere it takes the midpoint.
+/// jumped onto or not, and reads as an edge no part owns. On a selected line, the middle reached along the line from its
+/// click keeps the line (the click removes it); reached from elsewhere it takes the midpoint.
 #[gpui::test]
 fn a_sketch_lines_middle_picks_its_midpoint_unless_reached_along_it_selected(cx: &mut TestAppContext) {
     let Some(_gpu) = gpu_pointer() else { return };
@@ -4930,6 +4930,20 @@ fn a_sketch_lines_middle_picks_its_midpoint_unless_reached_along_it_selected(cx:
     assert!(hover.as_ref().is_some_and(is_mid), "from elsewhere the midpoint, got {hover:?}");
     m.pointer.click(cx, &m.view, p);
     assert_eq!(cx.update(|cx| m.view.read(cx).selection.len()), 2, "the line and its midpoint");
+
+    // Lit again away from its click and walked to its middle (live2 hm1216-lmid s49, lmid2 s52: from the line's end,
+    // the line lit on the way), the selected line's middle still takes the midpoint.
+    m.reset(cx);
+    m.pointer.move_to(cx, &m.view, q);
+    m.pointer.click(cx, &m.view, q);
+    m.park(cx);
+    m.pointer.move_to(cx, &m.view, q);
+    let lit = cx.update(|cx| m.view.read(cx).hover.clone());
+    for k in 1..=12 {
+        m.pointer.move_to(cx, &m.view, (q + (p - q) * (k as f64 / 12.0)).round());
+    }
+    let hover = cx.update(|cx| m.view.read(cx).hover.clone());
+    assert!(hover.as_ref().is_some_and(is_mid), "the midpoint after the line was lit again ({lit:?}), got {hover:?}");
 }
 
 /// Live2 hover-gaps-1211 (Measure open with `[`): an edge's midpoint hovers as a point (its look: the

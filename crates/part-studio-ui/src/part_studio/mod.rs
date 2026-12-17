@@ -3384,6 +3384,7 @@ impl PartStudioView {
                     return;
                 }
                 let (now, os_double) = (self.viewport.read(cx).now(), std::mem::take(&mut self.ui.click_count) >= 2);
+                self.ui.clicked_still_hovered = target.as_ref().map(|t| t.reference.clone());
                 let dbl = target.as_ref().is_some_and(|t| self.edit.is_none() && self.is_double_click(&t.reference, now, os_double));
                 // A face double-clicked keeps its feature and sketch lit until an empty click (live2 11-17 sel-feel 2);
                 // an edge double-clicked after it (select, deselect) leaves them lit (live ed465-dblclick-graphics s12).
