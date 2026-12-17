@@ -878,10 +878,14 @@ impl PartStudioView {
                 constraints.push("SILHOUETTED".into());
                 continue;
             }
-            if intersected.contains(&e.id.0) {
+            // (A point a Trim kept at an end it cut off holds that end's PIERCE, counted with its curve: pi176-int-trim.)
+            if intersected.contains(&e.id.0) && e.kind() != EntityKind::Point {
                 constraints.push("INTERSECTED".into());
                 let ends = e.endpoints().filter(|(a, b)| a != b).map_or(0, |_| 2);
                 constraints.extend(std::iter::repeat_n("PIERCE".to_string(), ends));
+                continue;
+            }
+            if intersected.contains(&e.id.0) {
                 continue;
             }
             constraints.push("PROJECTED".into());

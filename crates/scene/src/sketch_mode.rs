@@ -627,9 +627,11 @@ fn split_shared(data: &mut SketchData, p: EntityId) -> bool {
     changed
 }
 
-/// A used line's or arc's ends before a Trim or Split (`used_ends_before`), for [`keep_used_ends`].
+/// A used or Intersection line's or arc's ends before a Trim or Split (`used_ends_before`), for [`keep_used_ends`].
 fn used_ends_before(data: &SketchData, id: EntityId) -> Option<[(EntityId, DVec2); 2]> {
-    data.external_refs.get(&id.0)?;
+    if !data.external_refs.contains_key(&id.0) && intersection_of(data, id).is_none() {
+        return None;
+    }
     if !matches!(data.sketch.kind(id), Some(EntityKind::Line | EntityKind::Arc)) {
         return None;
     }
@@ -639,10 +641,15 @@ fn used_ends_before(data: &SketchData, id: EntityId) -> Option<[(EntityId, DVec2
 
 /// Live (skasm 11-19 split / trim of a used line): an end a Trim or Split cut off a used curve still follows the edge's
 /// end. Split: the far piece's end (its USE_END). Trim: a point kept there (live's `.orphan`), on the trimmed curve so it
-/// stays on the edge's line. An end another used curve shares follows that one already.
+/// stays on the edge's line. An end another used curve shares follows that one already. An Intersection curve's end a
+/// Trim cut off stays as a point of the Intersection (live pi176-int-trim s72).
 fn keep_used_ends(data: &mut SketchData, id: EntityId, before: Option<[(EntityId, DVec2); 2]>, trimmed: bool) {
     let Some(ends) = before else { return };
-    let Some(r) = data.external_refs.get(&id.0).cloned() else { return };
+    let r = data.external_refs.get(&id.0).cloned();
+    let link = intersection_of(data, id);
+    if r.is_none() && !(trimmed && link.is_some()) {
+        return;
+    }
     let Some((s, e)) = data.sketch.endpoints(id) else { return };
     for (i, (p, at)) in ends.into_iter().enumerate() {
         if p == s || p == e {
@@ -671,9 +678,20 @@ fn keep_used_ends(data: &mut SketchData, id: EntityId, before: Option<[(EntityId
             }
         };
         let _ = data.sketch.set_external(kept, true);
-        data.external_refs.insert(kept.0, r.clone());
-        data.use_ends.insert(kept.0, i == 1);
+        match (&r, link) {
+            (Some(r), _) => {
+                data.external_refs.insert(kept.0, r.clone());
+                data.use_ends.insert(kept.0, i == 1);
+            }
+            (None, Some(l)) => data.intersections[l].entities.push(kept.0),
+            (None, None) => {}
+        }
     }
+}
+
+/// The Intersection `id` is a curve of, by its index in [`SketchData::intersections`].
+fn intersection_of(data: &SketchData, id: EntityId) -> Option<usize> {
+    data.intersections.iter().position(|l| l.entities.contains(&id.0))
 }
 
 /// Deleting a Use glyph unlinks the geometry: it stays as regular, free
@@ -22647,6 +22665,28 @@ mod tests {
                 assert!(d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Coincident { a, b } if a == start && b == bottom)));
             }
         }
+    }
+
+    /// Live pi176-int-trim s72: Trim of an Intersection line past a line keeps the end it cut off as a point on the
+    /// line, part of the Intersection.
+    #[test]
+    fn a_trimmed_intersection_line_keeps_its_cut_off_end_as_a_point() {
+        let (mut ed, mut d) = editor(Tool::Trim);
+        let crossing = d.sketch.add_line(v(0.03, 0.01), v(-0.01, 0.01));
+        let _ = d.sketch.set_external(crossing, true);
+        d.intersections.push(noshape_model::sketch_feature::IntersectionLink { face: noshape_model::reference::Reference::Origin, entities: vec![crossing.0] });
+        d.sketch.add_line(v(0.01, 0.0), v(0.01, 0.02));
+        click(&mut ed, &mut d, v(0.02, 0.01));
+        let (a, b) = d.sketch.endpoints(crossing).unwrap();
+        let xs = [d.sketch.point(a).unwrap().x, d.sketch.point(b).unwrap().x];
+        assert!(xs.iter().any(|x| (x - 0.01).abs() < 1e-9) && xs.iter().any(|x| (x + 0.01).abs() < 1e-9), "trimmed at the line: {xs:?}");
+        let kept: Vec<_> = d.sketch.entities().filter(|e| e.kind() == EntityKind::Point && d.sketch.users_of_point(e.id).is_empty()).map(|e| e.id).collect();
+        assert_eq!(kept.len(), 1);
+        let q = kept[0];
+        assert!((d.sketch.point(q).unwrap() - v(0.03, 0.01)).length() < 1e-9);
+        assert!(d.sketch.entity(q).unwrap().external);
+        assert!(d.intersections[0].entities.contains(&q.0));
+        assert!(d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Coincident { a, b } if a == q && b == crossing)));
     }
 
     /// Live2 ev1212-sketch-dimensioned-line-drag-endpoint s27: with Dimension on, a line pressed and dragged picks
