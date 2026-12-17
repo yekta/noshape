@@ -8,7 +8,7 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-17 00:5x UT
 - LANDED today: shell-only 2ca95d1513/c7460c7ba9/0e4e5fa151 (21:14); 5a9f18d45b (00:23, 1663 test asserts the shell on
   every OS). v0.4.102 re-cut at 2949bbc2ed (tag 05:00). qa: cli-delete-crash Part 5 now 72/159/92 (-2 each, same volume,
   2ca95d1513); no live counts yet, qa asked live (live/qa/delete-crash-topo-1217) and will say if ours is further.
-- QUEUED 2cf8cb63 (02:0x, from worktree bool-offplane; 17:00 cut, not v0.4.102): 21b4e77550 off-plane edge end within its
+- LANDED 02:4x as 6e5f0c6785 + 361e900ae6 (queued 2cf8cb63 from worktree bool-offplane; 17:00 cut, not v0.4.102): 21b4e77550 off-plane edge end within its
   own vertex's tolerance (0709613871 fix, case 234646df1ada46a2 in crates/kernel/tests/data/bool) + 2cf8cb634a edge1
   (march.rs). Gate bool-gate-offedge: CHECK knurls only (replay taken 4900->4905, differing 72->72; models 163/163;
   shells 2 = main; crate tests pass). abf39e203b00b604 shows "now as OCCT's" but stays in SHELLS_KNOWN (timing only).
