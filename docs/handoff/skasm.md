@@ -1,27 +1,32 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-17 03:44 UTC. Read docs/DECISIONS.md
+Updated 2026-12-17 05:40 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 12-17 03:44 UTC
-- LANDED: the glyph stack (d753ad18 -> main 1f36aff43c).
-- QUEUED 03:43: 013084a1 (one commit on main): OFF circle glyph row (psui circle_row_spot: nearest glyph 40 px along the last
-  move's screen-up perpendicular, 6 px back; a step > 50 px or none: straight above; ui.pointer_last / ui.glyph_row_moves); a lone
-  sketch Point reaches 9 px (inference LONE_POINT_SQUARE; ends keep 7.5); a start on two curves' crossing in a point's square is
-  [OnCurve a, OnCurve b] at priority 2 (below a midpoint in reach: snap matrix reach/line-midpoint/near-a-crossing, sketch-gaps 1a).
-  Mac t136/t137: clippy sketch+scene+psui clean, sketch 64, scene 498, psui 1275 (the matrix row fixed in t137).
-- P0 check (lead 03:0x): no stale hover/park state. The OFF test's second walk missed because the test sketched in the isometric
-  view (the circle an ellipse, its top rim nearer than r); the test now views normal first. Nothing to fix in the app.
-- mid-origin-zout s111: scene sketch_mode.rs ~2551 `on_mid` keeps an alignment crossing over a Midpoint when it is > 1 px off; live
-  keeps the MIDPOINT at 1.3 px (Origin level x the line). Asked live2 (03:1x) for (a) Origin level at 3 / 6 px from a midpoint and
-  (b) a rested sketch point's level at 1.3 px, to tell "Origin vs acquired point" from "distance". Don't change it before.
-- rp63 others (vtx-point, line-point, align-point, isect-end) should match after 013084a1: rebuild the vibe2 app
-  (~/agents/skasm-mac/target) and re-run rp63 (scenario names need --t1) to confirm.
-- NEXT: live2's dimension-tool rows (user: "the dimension tool isn't drawn properly"), top priority once they arrive; then the rp63
-  re-run; rp60 leftovers (sk547-line-rubber-hover-mid s15, iv probe, trim-d jr1 s64).
-- Hosts: avoid vibex9 (lead 01:0x); Mac slot for crate tests; vibe2 replays via ~/bin/slot rp3.sh (binary ~/agents/skasm-mac/target).
+### STATE 12-17 05:40 UTC
+- QUEUED 05:2x bd39f08b (2 commits from skasm-mac on main 2c2a068134): 1c5fc7cd89 the main-red fix (a point's glyph-row test
+  walks to the row with no time passing: on loaded Linux the GPU-pick waits ran the 550 ms GLYPH_LINGER out; main RED at
+  1f36aff43 04:38) + bd39f08be1 = the failed 013084a1 (same cause in its OFF test's last approach) with the same fix. vibex9
+  t145 sketch_glyph 20/20. Lead: send the sha when it lands. Lead rule: T1 tests never depend on wall-clock pick time.
+- UNCOMMITTED in skasm-mac (patch ~/tmp/skasm/rest-0505.patch + later edits): skdim18 (2nd length dim made once the 1st has a
+  value), sk38 (second_size refuses the same kind only), hover hold (Point tool + Esc: a move in place relights, cm1216-sk-point;
+  an Esc mid-shape keeps holding: ui.sketch_hover_held_by_esc), hm1217-dim-circ (an arc + its own end placed: "A dimension
+  cannot be added between a curve and one of its points.", CURVE_AND_OWN_POINT). Mac t141: clippy clean, scene 499, ops ok, psui
+  1277/1278 (esc_ending_a_chain... failed -> the held_by_esc fix); t146 re-checks. If green: commit, land.sh, tell psui the sha.
+- qa rc102 takes: skdim18 + sk38 fixed (above); line-on-line-mid x4 + mid-origin-zout wait for live2 hm1217-ibjoin; sk37 s28:
+  a selected line's badge row sits 20 px across it, inside a small rectangle, over the next edge's midpoint (live2 probe
+  hm1217-rectsel queued); sk36 s59 (VERTICAL vs PERPENDICULAR) not started.
+- live2 hm1217-dim rows: (1) ANGLE opposite quadrant of crossing lines = reflex 315: angle_sector's reflex needs both line
+  bodies from the vertex; use the picked side of a line the vertex is inside (smart_dimension + preview 11594 +
+  sketch orient_angle_sector need the pick points). (2) done (uncommitted). (3) point-line across the line: contradicts
+  dm455 (placed_across_the_line); live2 probe hm1217-plx queued. (4) look while placing / placed: ext gap 1.3 px placing,
+  8-9 px placed; overshoot 4.4 placing, 3.2-4 placed; arrows 16-17 long, max width 6.7-7.6; dim line ~1-1.4 px past the
+  pointer; text 12-13 px mid-grey (#858788 placing, #5f5f60 placed), centred on the dim line (ours 4 px left, 6 px narrower).
+- isect-end s97 (endpoint vs crossing): conflicts with the sketch-gaps 1a matrix row; left.
+- NEXT: land the uncommitted batch; dim rows 1 and 4; then live2's probes as they come; rp60 leftovers.
+- Hosts: Mac slot for crate tests; vibex9 for Linux checks/replays (~/bin/slot inside, never timeout around slot).
 
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
