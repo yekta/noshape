@@ -8130,11 +8130,6 @@ impl SketchEditor {
         }
         // Live (behaviours "qa (2026-10-28) sketch.md 7.22", SKETCH-DIM-CURVE-PAIR):
         // the yellow warning bubble; the picks clear, the tool stays on.
-        // Live dm455-pt-line-below: a point-to-line dimension placed across a line on the x axis from the point gives
-        // none; across an off-axis line it is made (hm1217-plx).
-        if placed_across_the_line(&data.sketch, &ids, p) {
-            return EditOutcome::redraw();
-        }
         // Live2 dim-arc-1210 (bk471): two curves' dimension placed inside a closed region they both bound gives none. (A
         // hole's curve doesn't count: live ev1211-use-face-locate-hole, a used side to a circle inside the face, 7.88.)
         let on_outer = |r: &noshape_sketch::Region, e: EntityId| r.outer.sources.iter().any(|s| s.entity == e);
@@ -11831,21 +11826,6 @@ pub fn smart_dimension_picked(sk: &Sketch, ids: &[EntityId], at: &[DVec2], curso
         }
         _ => None,
     }
-}
-
-/// A point and a line lying on a sketch axis picked, the placement on the other side of the line from the point.
-fn placed_across_the_line(sk: &Sketch, ids: &[EntityId], p: DVec2) -> bool {
-    let (pt, line) = match ids {
-        [a, b] if sk.kind(*a) == Some(EntityKind::Point) && sk.kind(*b) == Some(EntityKind::Line) => (*a, *b),
-        [a, b] if sk.kind(*b) == Some(EntityKind::Point) && sk.kind(*a) == Some(EntityKind::Line) => (*b, *a),
-        _ => return false,
-    };
-    let (Some(q), Some((l0, l1))) = (sk.point(pt), line_of(sk, line)) else {
-        return false;
-    };
-    let on_axis = (l0.y.abs() < 1e-12 && l1.y.abs() < 1e-12) || (l0.x.abs() < 1e-12 && l1.x.abs() < 1e-12);
-    let side = |x: DVec2| (l1 - l0).perp_dot(x - l0);
-    on_axis && side(q) * side(p) < 0.0
 }
 
 /// Two conics, Beziers or splines that don't share an end point: Onshape
@@ -22433,18 +22413,21 @@ mod tests {
     /// picks cleared.
     #[test]
     fn an_arc_and_its_own_end_point_take_no_dimension() {
-        let (mut ed, mut d) = editor(Tool::Dimension);
         let c = v(0.03, 0.02);
-        let arc = d.sketch.add_arc(c, c + v(0.01, 0.0), c - v(0.01, 0.0));
-        let (s, _) = d.sketch.endpoints(arc).unwrap();
-        let start = d.sketch.point(s).unwrap();
-        click(&mut ed, &mut d, c + v(0.0, 0.01));
-        click(&mut ed, &mut d, start);
-        assert_eq!(ed.picks.len(), 2, "the arc and its end picked");
-        click(&mut ed, &mut d, c + v(0.0, 0.025));
-        assert_eq!(d.sketch.constraints().filter(|x| x.kind.value().is_some()).count(), 0, "no dimension");
-        assert!(ed.dim_edit.is_none() && ed.picks.is_empty(), "no value box, the picks cleared");
-        assert_eq!(ed.toast.as_deref(), Some(CURVE_AND_OWN_POINT));
+        for on_end in [false, true] {
+            let (mut ed, mut d) = editor(Tool::Dimension);
+            let arc = d.sketch.add_arc(c, c + v(0.01, 0.0), c - v(0.01, 0.0));
+            let (s, e) = d.sketch.endpoints(arc).unwrap();
+            let (start, end) = (d.sketch.point(s).unwrap(), d.sketch.point(e).unwrap());
+            click(&mut ed, &mut d, c + v(0.0, 0.01));
+            click(&mut ed, &mut d, start);
+            assert_eq!(ed.picks.len(), 2, "the arc and its end picked");
+            // Placed, or (live's take) a click on its other end.
+            click(&mut ed, &mut d, if on_end { end } else { c + v(0.0, 0.025) });
+            assert_eq!(d.sketch.constraints().filter(|x| x.kind.value().is_some()).count(), 0, "no dimension");
+            assert!(ed.dim_edit.is_none() && ed.picks.is_empty(), "no value box, the picks cleared");
+            assert_eq!(ed.toast.as_deref(), Some(CURVE_AND_OWN_POINT));
+        }
     }
 
     /// Live dd458-redundant-dup: a line with a length dimension, dimensioned again: no second one, no value box.
@@ -22481,11 +22464,11 @@ mod tests {
         assert_eq!(second_size(&d.sketch, &ConstraintKind::Radius { curve: arc, value: 0.01 }), None);
     }
 
-    /// Live dm455-pt-line-*: a point-to-line dimension placed on the point's side of the line (above it, between, past
-    /// its end) is made; placed across the line from the point, none is, the picks clear and the tool stays.
+    /// Live2 hm1217-dm455re (dm455-pt-line-below's own steps, 2 takes): a point 10 mm above a line on the x axis, then
+    /// the line, placed above, between or below it: the point-to-line distance is made each time, its value box open.
     #[test]
-    fn a_point_to_line_dimension_placed_across_the_line_gives_none() {
-        for (at, made) in [(v(0.018, 0.018), true), (v(0.018, 0.005), true), (v(0.042, 0.005), true), (v(0.018, -0.008), false)] {
+    fn a_point_to_line_dimension_is_made_wherever_placed() {
+        for at in [v(0.018, 0.018), v(0.018, 0.005), v(0.042, 0.005), v(0.018, -0.008)] {
             let (mut ed, mut d) = editor(Tool::Dimension);
             d.sketch.add_line(v(0.0, 0.0), v(0.03, 0.0));
             d.sketch.add_point(v(0.015, 0.01));
@@ -22493,18 +22476,18 @@ mod tests {
             click(&mut ed, &mut d, v(0.012, 0.0));
             assert_eq!(ed.picks.len(), 2, "point and line picked");
             click(&mut ed, &mut d, at);
-            assert_eq!(d.sketch.constraints().any(|c| c.kind.value().is_some()), made, "placed at {at:?}");
-            assert_eq!(ed.dim_edit.is_some(), made);
-            assert!(ed.picks.is_empty());
+            let c = d.sketch.constraints().find(|c| c.kind.value().is_some()).unwrap_or_else(|| panic!("made placed at {at:?}"));
+            assert!((d.sketch.measure(c.id).unwrap() - 0.01).abs() < 1e-9, "placed at {at:?}: {:?}", d.sketch.measure(c.id));
+            assert!(ed.dim_edit.is_some() && ed.picks.is_empty());
             assert_eq!(ed.tool, Tool::Dimension);
         }
     }
 
 
-    /// Live hm1217-plx (2 takes): across an off-axis line, horizontal or sloped, the point-to-line dimension is made at
+    /// Live hm1217-plx (2 takes): across a line, horizontal or sloped, the point-to-line dimension is made at
     /// every distance (2 to 16 mm), the perpendicular distance.
     #[test]
-    fn a_point_to_line_dimension_placed_across_an_off_axis_line_is_made() {
+    fn a_point_to_line_dimension_placed_across_a_line_is_made() {
         let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
         let horizontal = [2.0, 4.0, 6.0, 8.0, 12.0].map(|d| ((mm(0.0, 0.0), mm(30.0, 0.0)), mm(15.0, 10.0), mm(12.0, 0.0), mm(18.0, -d), 10.0));
         let foot = mm(22.0, 11.0);
