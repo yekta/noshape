@@ -80,7 +80,10 @@ NEXT (lead 12-17 04:4x, in order):
     retries show dropping the vertex works, drop sec 1..3 doesn't (near-apex sections are slivers, legs sum = chord);
     idea: loft from sec 1 + separate ruled [vertex, sec1] piece, or kernel-side fix. (2) edge 23 (-20.54,-14.61,28.70)
     ->(-20.22,-12.30,29.58): fails only with its LAST (junction) section + intermediates ("no last"/"ends only" OK);
-    th16 dumps section edges/normals to check a reversed wire. Then parity (R3.5 fillet is a risk), remove TMPT probes.
+    th16: wires all oriented alike (normals turn smoothly to (0,-1,0)), not crossing: check the last section's curve
+    type/degree (junction via tangency_ball + ball_section_as) against the stations'. th16 filter (centres/contacts)
+    no longer breaks R3.5 edges 4/67 but still drops 6 stations on edges 20/121/133/176: check those lofts' shape.
+    Then parity (R3.5 fillet is a risk), remove TMPT probes.
  2. BSURF 233 -> ~400 ms step (P1, ours 398 vs live 1370): bisect first-parent main between ce0b3a6871 [245] 237 ms and
     924a5fa1d5 [368] 408 ms (qa's /root/qa-scratch/bin/bsbis2.sh LO HI THR; its bsbis2-245-368 run stopped at start).
  3. Fillet smooth picks (live/core/fillet-smooth-mix-1217 answered 12-17): a smooth edge among other picks is DROPPED
