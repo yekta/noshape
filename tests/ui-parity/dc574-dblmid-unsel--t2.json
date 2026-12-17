@@ -1,0 +1,149 @@
+{
+ "name": "dc574-dblmid-unsel--t2",
+ "start": "block",
+ "about": "psui 12-17 (via lead): dc574-dbl-selected-unselected on Sketch 1's line, double-click at the line's EXACT MIDDLE. Block 40x30x10 (start block), Sketch 1 shown (row menu Show), Trimetric, f (fit), Escape, park on the top face (30,8,10); no selection first: hover the back sketch line's midpoint (20,30,0) through the top face 600 ms, double-click there; hlog (hover/preselection ids) + selraw.js (selection, read-only) + shot after each step; the state's dialog / feature rows show whether Sketch 1 opens for editing; a second read 1.5 s later. Live: both takes alike. Sketch 1 is hidden in the block start and is shown first. In Trimetric the back line y=30 shows through the top face: with nothing selected, hovering the exact midpoint (20,30,0) preselects the line's MIDPOINT POINT (type 9, a point at (20,30,0), sketchEntityId r0_l2 in its metadata), not the line or the top face. A double-click there leaves the selection EMPTY, and Sketch 1 does not open: no sketch dialog, no row editing, still the same 1.5 s later.",
+ "area": "feel",
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Sketch 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Show"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Trimetric"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     30,
+     8,
+     10
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "rest"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     20,
+     30,
+     0
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "mid-hover"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "face": [
+     20,
+     30,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "dbl"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "dbl-late"
+  }
+ ]
+}
