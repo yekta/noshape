@@ -3004,7 +3004,13 @@ impl PartStudioView {
         // Live sketch-dim-typed-text: past the Esc that emptied the Dimension tool's box ("0 mm", unfocused), the next
         // one is the tool's: the box goes with the tool.
         let leave_dimension = self.dim_input.is_some() && (leave || self.ui.dim_box_typed) && self.sketch.as_ref().is_some_and(|s| s.tool == Tool::Dimension && s.dim_edit.is_some());
+        let drew = self.sketch.as_ref().is_some_and(|s| s.tool.draws());
         let cancelled = self.sketch.as_mut().map(|s| s.cancel() && (!leave_dimension || s.cancel())).unwrap_or(false);
+        // The plane a drawing tool left unlit lights at the next pick, also when it is the id under the pointer
+        // (live2 hms1215-line-h-iso s109).
+        if drew && self.sketch.as_ref().is_some_and(|s| !s.tool.draws()) {
+            self.viewport.update(cx, |v, _| v.say_hover_again());
+        }
         if cancelled && mid_shape {
             self.hold_sketch_hover(self.viewport.read(cx).pointer_position());
             self.ui.sketch_hover_held_by_esc = true;
@@ -3060,8 +3066,12 @@ impl PartStudioView {
             self.draft_checkpoint(cx);
             self.needs_regen = true;
         }
+        let drew = self.sketch.as_ref().is_some_and(|s| s.tool.draws());
         if let Some(ed) = &mut self.sketch {
             ed.set_tool(tool);
+        }
+        if drew != tool.draws() {
+            self.viewport.update(cx, |v, _| v.say_hover_again());
         }
         if tool == Tool::Trim {
             self.with_sketch(cx, |ed, data| ed.trim_started(&data.sketch));

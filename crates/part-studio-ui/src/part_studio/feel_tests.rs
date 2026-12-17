@@ -2632,6 +2632,49 @@ fn a_selected_face_double_clicked_ends_deselected(cx: &mut TestAppContext) {
     assert_eq!(cx.update(|cx| view.read(cx).selection.clone()), Vec::<Reference>::new(), "double-clicked: nothing selected");
 }
 
+/// Live2 hms1215-line-h-iso s97 / s108 / s109: in the iso view of a sketch on Top, a click where the Right plane shows
+/// takes it, also after the Line tool stopped on it (unlit: a drawing tool lights no plane) and two Escapes.
+#[gpui::test]
+fn after_the_line_tool_stops_over_the_right_plane_a_click_takes_it(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view) = sketch_with(cx, "line-stop-plane", Tool::Line);
+    let pointer = Pointer::new(cx, window, &view);
+    let at = |cx: &mut TestAppContext, x: f64, y: f64| on_screen(cx, &view, DVec2::new(x * 1e-3, y * 1e-3));
+    let click_at = |cx: &mut TestAppContext, q: DVec2| {
+        pointer.move_to(cx, &view, q);
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(pointer.window_point(cx, q), Modifiers::default());
+        pointer.settle(cx, &view);
+    };
+    for (x, y) in [(-60., 20.), (-20., 20.)] {
+        let q = at(cx, x, y);
+        click_at(cx, q);
+    }
+    keys(cx, window, &["escape", "escape"]);
+    let plane = at(cx, -5., -45.);
+    let selected = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)["selection"]["count"].clone()).unwrap();
+    let mut got = Vec::new();
+    for hovers in [None, Some(0), Some(1), Some(3)] {
+        if let Some(n) = hovers {
+            keys(cx, window, &["l"]);
+            for (x, y) in [(-27., 27.), (-20., 20.), (-20., 12.)].into_iter().take(n) {
+                let q = at(cx, x, y);
+                pointer.move_to(cx, &view, q);
+                pointer.settle(cx, &view);
+            }
+            for _ in 0..12 {
+                pointer.frames(cx, &view);
+            }
+            keys(cx, window, &["escape", "escape"]);
+            pointer.settle(cx, &view);
+        }
+        click_at(cx, plane);
+        got.push((hovers, selected(cx)));
+        keys(cx, window, &["escape"]);
+    }
+    assert!(got.iter().all(|(_, n)| *n == serde_json::json!(1)), "Right plane taken: {got:?}");
+}
+
 /// Both presses of a double click sent at once, as the OS does (a press held long selects nothing).
 /// Live2 hms1215-offset-c s64: in a sketch with Select, another sketch's line clicked at its middle takes its midpoint (a
 /// Point readout), 10 mm off it the line.
