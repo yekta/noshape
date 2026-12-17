@@ -3365,7 +3365,8 @@ impl PartStudioView {
                     t => hidden.then(|| self.before_held_face_under(*position, cx)).flatten().or_else(|| self.held_face_under(*position, cx)).or_else(|| self.before_vertex_under(*position, cx)).or_else(|| self.before_edge_under(*position, cx)).or_else(|| self.before_sketch_curve_under(*position, cx)).or_else(|| own_pick.then(|| self.before_held_face_near(*position, cx)).flatten()).or_else(|| self.before_plane_under(*position, cx)).or_else(|| self.before_face_under(*position, false, cx)).or(t),
                 };
                 // A double click's second press after its first took a selected sketch line out at its middle takes nothing,
-                // neither the line again nor the face under it (live2 dc574-dblmid-sel s27).
+                // neither the line again nor the face under it, and the line's sketch lights as a face's double click lights
+                // it, drawn through the part (live2 dc574-dblmid-sel s28-s33: the row related, the line blue).
                 let line_out = |prev: &Reference| {
                     matches!(prev, Reference::SketchEntity { .. })
                         && !self.selection.contains(prev)
@@ -3373,7 +3374,10 @@ impl PartStudioView {
                 };
                 if self.sketch.is_none() && self.ui.click_count >= 2 && self.ui.last_click.as_ref().is_some_and(|(prev, _)| line_out(prev)) {
                     self.ui.click_count = 0;
-                    self.ui.last_click = None;
+                    if let Some((Reference::SketchEntity { sketch, .. }, _)) = self.ui.last_click.take() {
+                        self.ui.dblclick_related = Some((std::collections::HashSet::from([sketch]), self.selection.clone()));
+                    }
+                    self.refresh_scene(false, cx);
                     cx.notify();
                     return;
                 }

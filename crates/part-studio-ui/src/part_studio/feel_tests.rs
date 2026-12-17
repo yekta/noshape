@@ -2718,10 +2718,14 @@ fn another_sketchs_line_clicked_at_its_middle_takes_its_midpoint(cx: &mut TestAp
     }
     let picked = cx.update(|cx| view.read(cx).sketch.as_ref().map(|ed| ed.model_selection.clone()).unwrap_or_default());
     let midpoint = Reference::Implicit { on: Box::new(line.clone()), inference: noshape_model::reference::Inference::Midpoint };
-    assert_eq!(picked, vec![midpoint, line], "the middle, then 10 mm off it (lit: {lit:?})");
+    assert_eq!(picked, vec![midpoint.clone(), line.clone()], "the middle, then 10 mm off it (lit: {lit:?})");
     // Both read as edges no part owns (live's getType 9 for the midpoint, s65).
     let items = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)["selection"]["items"].clone()).unwrap();
     assert_eq!(items, serde_json::json!([{ "kind": "EDGE", "owner": null }, { "kind": "EDGE", "owner": null }]));
+    // Offset can't take the midpoint: it goes, the line stays (s66: the midpoint alone, nothing left).
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Offset, w, cx))).unwrap();
+    let left = cx.update(|cx| view.read(cx).sketch.as_ref().map(|ed| ed.model_selection.clone()).unwrap_or_default());
+    assert_eq!(left, vec![line], "left by Offset (the midpoint was {midpoint:?})");
 }
 
 pub(super) fn double_click(cx: &mut TestAppContext, window: AnyWindowHandle, at: Point<gpui_kit::Pixels>) {
@@ -2903,6 +2907,10 @@ fn a_double_click_at_a_sketch_lines_middle_through_a_face_selects_nothing(cx: &m
         pointer.settle(cx, &view);
         let (after, opened) = (sel(cx), editing(cx));
         assert_eq!((after, opened), (Vec::<Reference>::new(), false), "(selected, sketch opened) after the double-click, line selected first: {selected}, lit before it: {lit:?}");
+        // Its row stays related when the line was selected first (s28-s33), not otherwise.
+        let Some(Reference::SketchEntity { sketch, .. }) = lit else { unreachable!() };
+        let related = cx.update(|cx| view.read(cx).related_features(cx).contains(&sketch));
+        assert_eq!(related, selected, "Sketch 1's row related after the double-click, line selected first: {selected}");
     }
 }
 

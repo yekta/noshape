@@ -2174,8 +2174,10 @@ impl SketchEditor {
     pub fn apply_preselection(&mut self, data: &mut SketchData) -> EditOutcome {
         self.follow_transform_selection(&data.sketch);
         // A preselected region is dropped by Offset, not offset (live of468-preselect-face-offset s15).
+        // So are picked model points, which it can't offset (live2 hms1215-offset-c s66: another sketch's line midpoint).
         if self.tool == Tool::Offset {
             self.selected_regions.clear();
+            self.model_selection.retain(|r| !matches!(r, noshape_model::reference::Reference::Implicit { .. } | noshape_model::reference::Reference::Vertex(_)));
         }
         if self.selection.is_empty() {
             return EditOutcome::none();
