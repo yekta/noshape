@@ -157,8 +157,10 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 - [ ] P1 **SHELL-FAMILY-REFUSED (bool)** (lead 12-17): four more shell corpus cases near 1b21da33 that ours refuses
   on 158529542e (vibe2 under load): bf37be35 (1b21's body, faces 21+22, 0.5 mm) refused at the work bound in 28.3 s;
   34128ac8 (1b21's body, face 22, 0.1 mm) fails in 1.9 s; 0f8ff1a9 and ca43c447 (40-face variants, face 33, 0.1 mm)
-  fail in 4.3 s and 2.4 s. All synthetic (core's fuzz seeds 3000-3029). Live's volume and face count asked: REQUESTS
-  18:25 (bf37 / 34128) and 18:55 (0f8 / ca43); fill them in here, then build each as live does.
+  fail in 4.3 s and 2.4 s. All synthetic (core's fuzz seeds 3000-3029). Live (shell-fuzz-1217 "bf37 / 34128", live2
+  12-17): bf37 OK, 52 faces, 118 edges, 40309.664 mm³ (massproperties), 23 ms; 34128 OK, 83 faces, 200 edges, 3174.773
+  mm³, 36 ms. bf37's volume is only 4.9 mm³ under the body's 40314.591: check what live built before matching it.
+  0f8 / ca43: asked in REQUESTS 18:55. Build each as live does.
 - [ ] P1 **SPEED-SHELL-96-SLABS (bool)** (lead 12-17 18:4x; does not hold the 158529542e land): 1b21da33's Shell takes
   5.7 s on the Mac (release; 3.43 M work steps, 96 slabs built twice) against live's 23 ms (regenTime, 22-24 ms x3). Of
   it, ours declines the 96-slab fuse only after 1.3 s (crates/brep arrange.rs "a non-manifold result"), and OCCT's
