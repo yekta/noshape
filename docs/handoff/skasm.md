@@ -5,28 +5,27 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 
 ## NOW
 
-### STATE 12-17 02:0x UTC
-- LANDED: 3dbc29ec as 38c66c4b7a (late regen keeps a typed dimension); the lead cherry-picks it to v0.4.102. dd950bcf64, 08df5ff273 earlier.
-- LANDING (background task, auto land.sh when ~/tmp/skasm/t124.log is green: clippy psui, a_circles_, full psui --lib on the Mac):
-  skasm-mac stack on top of 3dbc29ecfd (dropped by land.sh's rebase, already on main); old WIP copy at branch skasm-glyph2-wip.
-  39d84a17a6 circle Concentric glyph in its row left of the circle (scene glyph_entities centre_owner).
-  3a1a5b4062 arc-midpoint drop takes MIDPOINT (relay s65, done).
-  d6949933f9 circle row anchored at its first slot: tile left = -51 + 22k px from the rim (Concentric 41, Equal 19 px out, gon-zd); Delete
-    slides Equal into the freed slot; Escape on a context menu only closes it (studio Cancel handler, mod.rs, + isolate exit) so a selected
-    glyph stays (live2 hm1216-gsel). Test a_circles_glyph_selects_alone_and_delete_removes_its_constraint (sketch_glyph_feel_tests).
-  If t124 was RED: fix, rerun, land.sh. Check the task output / land.sh --status once (no polling).
-- DONE, no change: s36. rp62 hms1215-line-h-woken--t1 208/208, TANGENT r 9.8544 like live (ours makes no block either). Glyph selection
-  already matched live in the scene (shift replaces, glyph never in the selection, menu ends Delete sketch entity); nothing for psui.
-- Known gap (not asserted): a glyph click then a click on a default plane keeps the glyph selected and adds the plane; live unrecorded.
-- NEXT:
-  1. Show constraints OFF circle row: live2 hm1216-goff-place (on main?) - path-dependent; fits point_glyph_spot roughly (row ~40 px
-     perpendicular to the approach, upper side) except approaches from the right (+29 x) / below (+52 x). Fit to the seed's "live" table;
-     live2 sends the rule; hm1216-goff-del (OFF Delete/right-click) coming.
-  2. rp61 running on vibe2 (bg; ~/tmp/skasm/rp61 on vibe2): sk1216-inf-* inference priority matrix (relay live2-c153-0750.md "22:31 12-16":
-     a sketch Point beats a nearer model vertex unless <=4.4 px; point reach 8.4-9.6 px, px-based). Fix the diffs.
-  3. rp60 leftovers: sk547-line-rubber-hover-mid s15 PERPENDICULAR vs ours HORIZONTAL; iv probe (~/tmp/skasm/probe-iv.txt) to the lead;
-     hms1215-trim-d jr1 s64; offset runner "not run".
-- Hosts: avoid vibex9 (lead 01:0x); Mac slot for crate tests; vibe2 replays via ~/bin/slot rp3.sh.
+### STATE 12-17 02:5x UTC
+- QUEUED 02:15: d753ad18 (glyph stack: circle Concentric glyph in its row; s65 arc-midpoint drop MIDPOINT; row anchored -51+22k px from
+  the rim, Delete slides Equal, glyph click/Shift/Delete/menu test). psui 1272 pass. The Escape "bug" was the test (no pointer move
+  after the menu closed); the mod.rs Cancel guard stays (harmless). Lead reports the land; fix forward if it fails.
+- IN WORK (skasm-mac, uncommitted on top of d753ad18), t129 on the Mac (~/tmp/skasm/t129.log; t130 after with the later edits):
+  1. OFF circle row (lead order 1; live2 goff-place rule in relay "12-17 02:0x"): psui sketch.rs circle_row_spot + a branch before the circle
+     row: a hovered circle (Show constraints off) puts its nearest glyph 40 px along the pointer's last move's screen-up perpendicular,
+     3 px back along it; a step > 50 px (jump) or none: straight above. ui.pointer_last / ui.glyph_row_moves (behaviors.rs) recorded on
+     PointerMove + at hover begin (both sites). Test a_hovered_circles_row_sits_off_the_pointers_last_move (sketch_glyph_feel_tests):
+     left walk, down walk, jump, stays put, right-click menu, click selects alone, Delete. First run failed "Concentric shown" (debug
+     panic message added: prints glyph_boxes + hover).
+  2. sketch inference.rs: lone sketch Point square half 9 px (LONE_POINT_SQUARE; ends keep 7.5) for rp63 vtx-point s86 / line-point
+     s114 / align-point s91; old test lines_are_15_px_bands... now uses a line's end (its live data was "L end point").
+  3. sketch inference.rs: two curves crossing within a point's square: candidate [OnCurve a, OnCurve b] priority 1 (rp63 isect-end s37).
+  Tests a_lone_point_reaches_9_px_a_lines_end_7p5, a_start_on_two_lines_crossing_is_on_both.
+- rp63 (= fixed rp61, vibe2 ~/tmp/skasm/rp63, 4/10): diffs in ~/tmp/skasm/notes-rp63.txt. Left after 2/3: mid-origin-zout s111 (live
+  MIDPOINT at 1.3 px; ours OnCurve + HORIZONTAL with the origin, zoomed out: find where OnCurve+HorizontalWith is combined and let
+  a Midpoint in its box win). Re-run rp63 after a new vibe2 app build (scenario names need --t1). qa held vibe2's slot 02:15-~03:20.
+- NEXT (lead 02:2x): OFF row, then the 6 matrix diffs; then live2's dimension-tool rows (user: "the dimension tool isn't drawn
+  properly") - top priority after these. rp60 leftovers after that (sk547-line-rubber-hover-mid s15, iv probe, trim-d jr1 s64).
+- Hosts: avoid vibex9 (lead 01:0x); Mac slot for crate tests; vibe2 replays via ~/bin/slot rp3.sh (binary ~/agents/skasm-mac/target).
 
 - RULE (lead 12-01): handoff edits never ride in a code stack. Edit the handoff only in /root/projects/noshape-wt/skasm-handoff
   (branch agent/skasm-handoff, `git checkout -B agent/skasm-handoff origin/main` first) and land it alone as a
