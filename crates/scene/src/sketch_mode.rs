@@ -22398,6 +22398,38 @@ mod tests {
         }
     }
 
+    /// Live hm1217-flow s129 (qa SKETCH-DIM-CONCENTRIC): with the rectangle's width dimensioned, circle 1's diameter
+    /// 9.863 -> 10 mm resizes it alone; circle 2, drawn on its centre, keeps r 17.0591.
+    #[test]
+    fn a_circles_new_diameter_leaves_the_circle_on_its_centre_as_it_is() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::Line);
+        click(&mut ed, &mut d, mm(0.0, -10.0));
+        click(&mut ed, &mut d, mm(40.0, -10.0));
+        ed.set_tool(Tool::Circle);
+        click(&mut ed, &mut d, mm(20.0, 14.9315));
+        click(&mut ed, &mut d, mm(24.9315, 14.9315));
+        click(&mut ed, &mut d, mm(20.0, 14.9315));
+        click(&mut ed, &mut d, mm(37.0591, 14.9315));
+        let sk = &mut d.sketch;
+        let circles: Vec<EntityId> = sk.entities().filter(|e| matches!(e.geometry, noshape_sketch::Geometry::Circle { .. })).map(|e| e.id).collect();
+        let line = sk.entities().find(|e| matches!(e.geometry, noshape_sketch::Geometry::Line { .. })).map(|e| e.id).unwrap();
+        assert_eq!(circles.len(), 2);
+        let centre = |sk: &Sketch, c: EntityId| match sk.entity(c).map(|e| e.geometry.clone()) {
+            Some(noshape_sketch::Geometry::Circle { center, radius }) => (sk.point(center).unwrap(), radius),
+            _ => panic!(),
+        };
+        assert!((centre(sk, circles[0]).0 - centre(sk, circles[1]).0).length() < 1e-12, "drawn on its centre");
+        let w = sk.add_constraint(ConstraintKind::Length { curve: line, value: 0.040 }).unwrap();
+        assert!(sk.solve_with(&sk.dimension_edit_options(w)).is_solved());
+        let dia = sk.add_constraint(ConstraintKind::Diameter { curve: circles[0], value: 9.8630e-3 }).unwrap();
+        sk.set_dimension_value(dia, 0.010).unwrap();
+        let scaled = sk.scale_for_edit(dia);
+        assert!(!scaled && sk.solve_with(&sk.dimension_edit_options(dia)).is_solved());
+        let ((a, ra), (b, rb)) = (centre(sk, circles[0]), centre(sk, circles[1]));
+        assert!((ra - 5e-3).abs() < 1e-9 && (rb - 17.0591e-3).abs() < 1e-9 && (a - mm(20.0, 14.9315)).length() < 1e-9 && (b - a).length() < 1e-9, "r {ra} {rb} at {a:?} {b:?}");
+    }
+
     /// Live skdim18-matrix-angle: two lines from the origin, along x and at 45 deg; the angle placed inside them is 45,
     /// beside one (below the x line) 135, behind the vertex 315 (the reflex), which holds the lines and edits as one.
     #[test]

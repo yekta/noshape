@@ -1492,6 +1492,12 @@ impl Sketch {
         if fixed_or_sized || comp.iter().any(|v| self.entity(*v).is_some_and(|e| e.external)) {
             return false;
         }
+        // Only what is held to its rim scales with it: a circle joined by its centre alone keeps its size (live
+        // hm1217-flow s129: circle 1's diameter 9.863 -> 10 mm, the circle drawn on its centre stays r 17.0591).
+        let on_rim = self.constraints().any(|k| k.driving && k.id != *cid && !matches!(k.kind, ConstraintKind::Concentric { .. }) && k.kind.entities().contains(u));
+        if !on_rim {
+            return false;
+        }
         let k = target / radius;
         let mut pts: BTreeSet<EntityId> = BTreeSet::new();
         for v in comp {
