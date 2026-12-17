@@ -8571,7 +8571,12 @@ impl SketchEditor {
         }
         // Shared ends: a Coincident glyph at each (live: one per corner of a
         // rectangle, up-left of the point), first in its point's row (live glyph-flat-1122: Coincident, then Fix).
+        // (Not a text box's corners: live2 hm1217-tdel-ab-n2 s40, a right-click on the text where ours drew a corner's
+        // tile is on the text, Edit text.)
         for (p, curves) in shared_ends(sk) {
+            if curves.iter().all(|c| text_lines.contains(&c.0)) {
+                continue;
+            }
             let Some(anchor) = glyph_anchor(sk, p) else { continue };
             let cid = shared_glyph_id(p);
             let offset = data.glyph_offsets.get(&glyph_key(cid, p)).map(|o| DVec2::new(o[0], o[1]));
@@ -19055,6 +19060,20 @@ mod tests {
         ed.tool_drag(&mut d, off + v(0.003, 0.003));
         ed.tool_drag(&mut d, off + v(0.01, 0.01));
         assert_eq!(ed.flash.as_deref(), Some(TEXT_DRAG_HINT), "drag {:?}", ed.drag);
+    }
+
+    /// Live2 hm1217-tdel-ab-n2 (Show constraints on): a text box shows its Horizontal glyph alone, no Coincident at its
+    /// corners (a right-click there is on the text); a rectangle's corners still show theirs.
+    #[test]
+    fn a_text_box_shows_no_coincident_glyphs_at_its_corners() {
+        let (mut ed, mut d) = editor(Tool::Select);
+        d.add_text("AB", noshape_sketch::text::SKETCH_DEFAULT_FONT, false, false, v(0.005, 0.005), 0.010).unwrap();
+        let icons: Vec<&str> = ed.constraint_glyphs(&d).iter().map(|g| g.icon).collect();
+        assert!(!icons.contains(&"coincident") && icons.contains(&"horizontal"), "{icons:?}");
+        ed.set_tool(Tool::CornerRect);
+        click(&mut ed, &mut d, v(0.050, 0.0));
+        click(&mut ed, &mut d, v(0.070, 0.010));
+        assert_eq!(ed.constraint_glyphs(&d).iter().filter(|g| g.icon == "coincident").count(), 4);
     }
 
     /// Live construction-btn-1203: a click on a text's glyphs selects the text; the Construction button shows when the
