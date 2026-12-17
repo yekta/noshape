@@ -16,11 +16,6 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   in run.log; write live/bool/shell-fuzz-1217/index.md "timing" section, send bool numbers directly. Then c288 nout face/front t1/t2.
 - NEXT L4: l24-tcnt4 (c287: 'ABC' + 'i' from below: Delete N = letters or outlines? summary c285/td.py), then l24-nout4 (c288 none).
   nout = psui REQUESTS 16:15 row: camera from state.camera before/after n (shots panzoom/n1/n2); answer row + land + tell psui.
-  SKETCH HOVER MATRIX a-g DONE + rows sent (c261 gen3-7, ang.py (part g), anh.py (psui woken); c261/g/*.txt). Queued to land:
-  part e, g (16 + none point/line_end t3), trim/offset-e. g: point/line_end drags preselect arc/arc_c only 1 of 3 takes.
-  DONE 20:38: hm1216-vtx3 Trimetric 8 corners queued 3128ae87 (c264/gen3.py): the START VIEW IS TRIMETRIC, so hm1216-vtx ("iso") was Trimetric, relabelled;
-  JHt/JHZ = top-left / bottom-right edges by geometry. psui + lead told. hm1216-vtx (e000f363ef): Fillet JHF/JHV/JHd, -0.5px x JHV; Extrude JHO/JHC/JHK.
-  DONE 21:2x skasm probes queued 9371e7c5 (c265/gen.py, an.py, js/scon.js; lead relays, skasm >200k): the rectangle decides mid-i (MIDPOINT,
   JFB only) vs mid-iv (JFB,IB = line + Origin -> VERTICAL to Origin); ea167-trim: Show constraints on, live MAKES the line (12-04 take stale).
   NOW (01:3x 12-17, at compaction). LANDED/QUEUED: s36 db303a3347, gsel 5b21f4a56d, gsel-off 91d646ee16, gon-zd d7cdddcb18 (told skasm),
   psui dc574-dblmid 1c3356fb2e + be81b0fa67 (told psui + lead). s36-ext QUEUED 12-17 (2 takes alike, c269/put-ext.json; told skasm + lead):
