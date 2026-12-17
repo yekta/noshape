@@ -833,10 +833,10 @@ fn in_onshape_words(r: FResult<()>, message: &str) -> FResult<()> {
 
 pub fn fillet(ev: &mut EvalCtx) -> FResult<()> {
     let mut r = in_onshape_words(fillet_in(ev), "Failed to fillet selections.");
-    // A smooth edge among its picks, whatever else fails: live hm1215-fillet-a s146, a Fillet on Fillet 1's tangent edge
-    // reads "Could not fillet smooth edges." with its field ok.
+    // Smooth edges alone, whatever else fails: live hm1215-fillet-a s146, a Fillet on Fillet 1's tangent edge reads
+    // "Could not fillet smooth edges." with its field ok.
     if let Err(e) = &mut r
-        && picks_a_smooth_edge(ev)
+        && picks_smooth_edges_only(ev)
     {
         e.message = "Could not fillet smooth edges.".into();
         e.faulty.clear();
@@ -859,9 +859,13 @@ pub fn fillet(ev: &mut EvalCtx) -> FResult<()> {
     r
 }
 
-fn picks_a_smooth_edge(ev: &EvalCtx) -> bool {
-    let edges: Vec<crate::reference::Reference> = ev.query("entities").iter().filter(|r| matches!(r, crate::reference::Reference::Edge(_))).cloned().collect();
-    ev.resolve_edges(&edges).into_iter().any(|(bi, ei)| {
+fn picks_smooth_edges_only(ev: &EvalCtx) -> bool {
+    let refs = ev.query("entities");
+    if refs.iter().any(|r| matches!(r, crate::reference::Reference::Face(_))) {
+        return false;
+    }
+    let picked = ev.resolve_edges(refs);
+    !picked.is_empty() && picked.into_iter().all(|(bi, ei)| {
         let Some(body) = ev.ctx.bodies.get(bi) else { return false };
         let ef = body.shape.edge_faces().unwrap_or_default();
         super::detail_a::edge_normals(&body.shape, &body.shape.faces(), &ef, ei).is_some_and(|(a, b)| a.dot(b) > 1.0 - 1e-9)
@@ -1008,6 +1012,9 @@ fn fillet_in(ev: &mut EvalCtx) -> FResult<()> {
     };
     let faces_only = refs.iter().all(|r| matches!(r, crate::reference::Reference::Face(_)));
     let groups = by_body(sharp_of_picked_faces(ev, refs));
+    if groups.is_empty() && picks_smooth_edges_only(ev) {
+        return Err(crate::regen::eval::FeatureError::new("Could not fillet smooth edges."));
+    }
     // Live (qa5 DER13): edges that are all gone read like an empty field.
     if groups.is_empty() {
         return crate::regen::eval::err_at(&["entities"], "Select edges or faces to fillet.");
@@ -1576,12 +1583,10 @@ fn param_on_edge(edge: &k::Shape, info: &k::EdgeInfo, p: glam::DVec3) -> Option<
 /// Variable fillet: Onshape's `vertexSettings` (vertex + radius) and
 /// `pointOnEdgeSettings` (edge, position, radius); a plain `vertices` query
 /// takes the main radius. Edges are filleted one at a time, found again by name.
-/// The edges a fillet's picks stand for: the edges picked, and a picked face's edges but those where it meets its
-/// neighbour tangentially (live 2202: cf-surface-pattern's Fillet 1 leaves the picked top's 0° edge to Extrude 6's cut
-/// face as it is and blends its sharp ones).
+/// The edges a fillet's picks stand for, but those where two faces meet tangentially: a picked face's (live 2202:
+/// cf-surface-pattern's Fillet 1 leaves the picked top's 0° edge to Extrude 6's cut face as it is and blends its sharp
+/// ones) and a picked edge among other picks (live fillet-smooth-mix-1217: dropped without a warning).
 fn sharp_of_picked_faces(ev: &EvalCtx, refs: &[crate::reference::Reference]) -> Vec<(usize, usize)> {
-    let edges: Vec<crate::reference::Reference> = refs.iter().filter(|r| !matches!(r, crate::reference::Reference::Face(_))).cloned().collect();
-    let picked = ev.resolve_edges(&edges);
     let mut smooth: BTreeMap<usize, Vec<usize>> = BTreeMap::new();
     let mut is_smooth = |bi: usize, ei: usize| -> bool {
         let body = &ev.ctx.bodies[bi];
@@ -1592,7 +1597,7 @@ fn sharp_of_picked_faces(ev: &EvalCtx, refs: &[crate::reference::Reference]) -> 
         }
         smooth[&bi].contains(&ei)
     };
-    ev.resolve_edges(refs).into_iter().filter(|&(bi, ei)| picked.contains(&(bi, ei)) || !is_smooth(bi, ei)).collect()
+    ev.resolve_edges(refs).into_iter().filter(|&(bi, ei)| !is_smooth(bi, ei)).collect()
 }
 
 /// An edge (by name, and its ends: two edges can share a name) and its variable law.

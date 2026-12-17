@@ -1737,6 +1737,54 @@ fn a_fillet_of_a_smooth_edge_fails_without_blame() {
     assert_eq!((st.status, st.message.as_deref(), st.error_refs.len(), st.faulty.len()), (FeatureStatus::Error, Some("Could not fillet smooth edges."), 0, 0));
 }
 
+/// Live fillet-smooth-mix-1217: on a 40 x 30 x 10 mm block with Fillet 1 R5 on its front right vertical edge, Fillet 1's
+/// smooth edge to the front face picked with other edges is dropped without a warning (the result is the other picks'
+/// alone), and picked alone fails with "Could not fillet smooth edges.".
+#[test]
+fn a_smooth_edge_among_fillet_picks_is_dropped() {
+    let smooth = DVec3::new(mm(35.0), 0.0, mm(5.0));
+    let back = DVec3::new(mm(20.0), mm(30.0), mm(10.0));
+    let front = DVec3::new(mm(20.0), 0.0, mm(10.0));
+    let run = |picks: &[DVec3], radius: &str, propagate: bool| {
+        let mut s = Studio::new();
+        let mut sk = noshape_sketch::Sketch::new();
+        polyline(&mut sk, &[(0.0, 0.0), (40.0, 0.0), (40.0, 30.0), (0.0, 30.0)], true);
+        let sid = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+        let region = s.region(sid);
+        s.add("extrude", move |p| {
+            p.set("entities", q(region));
+            p.set("depth", expr("10 mm"));
+        });
+        let r = s.ok();
+        let corner = edge_near(&r, 0, DVec3::new(mm(40.0), 0.0, mm(5.0)));
+        s.add("fillet", move |p| {
+            p.set("entities", ParamValue::Query(vec![corner]));
+            p.set("radius", expr("5 mm"));
+        });
+        let r = s.ok();
+        let picks: Vec<Reference> = picks.iter().map(|&at| edge_near(&r, 0, at)).collect();
+        let radius = radius.to_string();
+        s.add("fillet", move |p| {
+            p.set("entities", ParamValue::Query(picks));
+            p.set("radius", expr(&radius));
+            p.set("tangentPropagation", ParamValue::Bool(propagate));
+        });
+        let r = s.regen();
+        let st = r.display.features.last().unwrap().clone();
+        (st.status, st.message, volume(&r, 0) * 1e9, r.context.bodies[0].shape.faces().len())
+    };
+    let (status, message, v, _) = run(&[smooth], "2 mm", true);
+    assert_eq!((status, message.as_deref()), (FeatureStatus::Error, Some("Could not fillet smooth edges.")));
+    assert!(near(v, 11946.35, 0.01), "smooth alone leaves Fillet 1's {v} mm³");
+    for (other, radius, propagate, live) in [(back, "2 mm", true, 11912.01), (back, "25 mm", true, 7537.54), (front, "4.5 mm", true, 11658.34), (front, "4.5 mm", false, 11782.73)] {
+        let alone = run(&[other], radius, propagate);
+        let mixed = run(&[smooth, other], radius, propagate);
+        assert_eq!((mixed.0, mixed.1.as_deref()), (FeatureStatus::Ok, None), "{radius} propagate {propagate}");
+        assert!(near(mixed.2, alone.2, 1e-6) && mixed.3 == alone.3, "{radius} propagate {propagate}: {mixed:?} vs alone {alone:?}");
+        assert!(near(mixed.2, live, 0.01), "{radius} propagate {propagate}: {} mm³ vs live {live}", mixed.2);
+    }
+}
+
 /// Replace face rolls the fillets round the replaced face again against the template (live: c2-replace-face-exercise's
 /// pocket floor, its fillets to the walls rolled at the new floor): as the pocket cut to the template.
 #[test]
