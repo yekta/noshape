@@ -7,22 +7,18 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-17 02:2x UTC)
+## RESUME HERE (12-17 04:0x UTC)
 FIRST: re-arm the waiter: `bash /root/qa-scratch/bin/wait4.sh` (background, timeout 7200000; one at a time; after editing its unit list
 TaskStop the old one; add a unit with sed `<last>; do` -> `<last> <new>; do`). Output: line 1 SPD30REL-DONE, 2 Mac alerts+fails, 3 cut-auto
 ' compat ' lines, 4 'qa cut' alerts, line N = unit N-4 of its `for u in` list (235 units, last qa-rc102; decode:
 L=$(grep -o 'for u in [^;]*' bin/wait4.sh | head -1 | sed 's/for u in //'); echo $L | tr ' ' '\n' | sed -n 'Np'), then loop.log,
 uipdepq, NETSTORE count, GREEN. Notes: /root/qa-scratch/scores-1212.txt (tail = state). Last green be9353bf5.
-- NEXT, DUE 04:00: SEND THE LEAD GO/NO-GO WITH THE SHA for release/v0.4.102 eef2f8b13c (CI 49954750434) = 2e9ab73274's GO base + sketch-UI
-  picks (dims from variables, point glyph row, skasm 5af5221e21 late regen keeps a typed dim, core 7cf6d8a01b Show dimensions / sketch_get).
-  Engine GO stands (2e9ab73274 compat + A/Bs; crates/sketch only gained methods the UI calls). ops spot-check PASS (bin/varfollow.py on vibe2:
-  sketch_get 64/70 after variable_set / Variable 1 edit; v0.4.101 FAILS: stays 60) -> already sent.
-  UI replay: unit qa-rc102 (bin/rc102.sh), on vibe2 via ~/bin/slot (lead-allowed once), started 02:13: 87 takes (suites/rc102-list.txt:
-  sketch typed-dims, sketch variables, point glyphs, qa's rc102-var-race-1/2 = typed 25 during the #width 48 regen, untracked files in
-  noshape-wt/qa-bisect/tests/ui-parity: delete by exact name after), 60-min cap, then the green build on non-matches. Output:
-  compat/rc102-uip.txt ("RESULT ..." line, REG = green matches but eef2f8b1 differs = NO-GO, RACE lines = race takes' dim values: want 25
-  and 48), recordings suites/rc102/{cand,base}/. If the race takes went unrun (cap), run them alone on the candidate before answering.
-  Partial result by 04:00 is OK (lead decides). Background waiter bm7829dmv fires at 03:35 / unit end.
+- v0.4.102 eef2f8b13c: FINAL GO SENT 04:02. Lead tags at 05:00 on 3-OS green. NEXT AFTER THE TAG (lead): release smoke on the
+  published builds: install, open strong-hook-like docs, variable-follow check (bin/varfollow.py with the release CLI; + in the app: a
+  #width-driven sketch dimension shows the new value), point-glyph clicks (Show constraints off). Until the tag: resume emptyq2.
+  Evidence: compat/rc102-uip.txt: 77/87 match, 0 regressions vs green be9353bf5 (10 differ the same on both; skasm has the paths),
+  RACE3 2: typed 25 + #width 48 hold after 3 s and after reopen. ops sketch_get PASS (v0.4.101 FAIL). Race takes archived in
+  suites/rc102/takes/ (removed from qa-bisect). bin/rc102r.sh = 2-take rerun on vibe2 via a nohup'd slot ticket.
 - bool asked: live's counts for cli-delete-crash Part 5 (ours 72/159/92): request in live/REQUESTS.md (live/qa/delete-crash-topo-1217);
   send bool closer/further when it lands.
 - Tonight's nightly timing skipped (its vibe2 slot hold cancelled for rc102; lead OK). SLAB-PAIRS closed (301e8e9396).
