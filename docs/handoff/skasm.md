@@ -6,6 +6,8 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 ## NOW
 
 ### STATE 12-17 17:2x UTC (NEXT, lead: rp83 on c3bc8336 = ibjoin-1 t1/t2 s155 + isect-end t1 s97 (vibex9 ~/tmp/skasm/rp83, rp83.sh); fix any diff first; then rp82, hexdrag, live2 13:13 batch, groove-n. 59a87ab1 landed 15:22 as 8d9f528f; c3bc8336 = 2 commits on it)
+- FYI lead 17:3x: psui is on 3 Windows CI failures in part-studio-ui sketch tests (CI 50087496456); may ask about
+  shown_dimensions_draw_their_values or the rectangle-on-a-face test. rp82 still running on vibex9.
 - QUEUED c3bc8336 (skasm-mac; folds 59a87ab1): walk rule (1.001 px bound; any-length move along the line, ibjoin-1
   s155 zoomed out 29 px) + midorg-b s38 + sc194 second seed click deselects + Line start nearer a crossing than a lit
   end goes on both lines (sk1216-inf-isect-end s97). scene 508, part-studio-ui 1283, clippy clean (Mac).
