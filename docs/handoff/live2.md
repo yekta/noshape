@@ -31,11 +31,14 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   JFB only) vs mid-iv (JFB,IB = line + Origin -> VERTICAL to Origin); ea167-trim: Show constraints on, live MAKES the line (12-04 take stale).
   DONE 21:5x hm1216-vtx4 real Isometric queued c657a923 (c264/gen4.py): (40,30,0) JHZ as Trimetric (Dimetric JHJ outlier); mids: JHt top-left
   edge, JHZ bottom-right edge. psui + lead told.
-  NOW (lead 00:5x 12-17): DONE s36 probe db303a3347 (hms1215-c-s36-partner t1-t3, c269; told skasm + lead) and GLYPH SELECTION 5b21f4a56d
-  (hm1216-gsel, c268/gen3 + gsel_tab.py/gsel_px.py; told both). RUNNING: (1) hm1216-gsel-off t1/t2 on L2 (c268/gen4.py; OFF row lands at a different px
-  every show, the clicks hit sketch region JNK; land as that record with texts like put-gsel.py, no further chase unless the lead asks). (2) THEN on L2
-  (unit l24-gzd-l2, chained) hm1216-gon-zd t1/t2 (c268/gen5.py, lead's next): Show constraints ON row under one wheel tick in/out while hovered/selected,
-  and while circle 2 / circle 1 (after deleting Ø4.5) are dragged (shots -during/-done/-park). Read with gsel_px.py-style comps vs 'rest'; land; tell skasm + lead.
+  NOW (01:3x 12-17, at compaction). LANDED/QUEUED: s36 db303a3347, gsel 5b21f4a56d, gsel-off 91d646ee16, gon-zd d7cdddcb18 (told skasm),
+  psui dc574-dblmid 1c3356fb2e + be81b0fa67 (told psui + lead). RUNNING: (1) L4 hms1215-c-s36-ext t1 DONE, t2 running (c269/gen2.py, read with
+  c269/ext.py t1|t2). t1: no tool JFJ (Sketch 1 left line) only on the segment (y55), nothing at y25/35, corner = IF; Circle tool (centre 20,25)
+  preselects JFJ at y25 only (where the rim would be TANGENT to the infinite line), not y35/55; Line tool: nothing on the extension, end coming
+  from the corner gets VERTICAL to corner IF at x 29.956. If t2 agrees: texts (like c269/put.py), put.py, land, tell skasm (holds s36 for it) + lead.
+  (2) L2 hm1216-goff-place t1/t2 (c268/gen6.py, unit l24-gpl-l2): Show constraints OFF row placement, 12 shows. Read: python3 c268/place.py t1
+  (template match + hlog moves). Find the rule (offset from pointer at show / hover start / approach side), land, send skasm the rule; then a
+  Delete + right-click seed clicking the matched spot (lead wants OFF mode kept). Monitor: re-arm on run.log 'hm1216-g|hms1215-c|DONE L|rc=[^0]'.
   DONE 00:1x 12-17 USER GLYPH BUG capture queued 8ea52df016 (hm1216-gconc + -gconc-glyph, c268 gen/gen2/an/tab.py; lead relays to skasm): ON glyphs
   fixed left of the circle (outer Concentric, inner Equal), never move with the pointer; OFF hover shows the glyph ~39 px above the pointer. Seed
   lessons: block-boss boss top needs shift+5 first (Front plane covers it) and NO n (n looks from below); draw the Equal partner AFTER the dimension, smaller.
