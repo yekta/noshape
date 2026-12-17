@@ -57,7 +57,14 @@ QUEUED 12-17 04:30: fcc0a2ed "knifehandle's Fillet 1 built directly round its ha
  1498 vs live 983 (x1.5, under 2x: no speed ticket). If it fails: fix forward in core-knf (backup patches
  /root/tmp/core/knf-wip-1217{,b}.patch hold the probes). After landing: remove core-knf, vibe2 ~/agents/core-knf,
  ~/tmp/core/{knf,ksaved}; core-pbase is detached at 440a36ae5b (base for Mac A/Bs: .pfull.sh).
-NEXT: ask the lead (next SCORE cause by document count).
+NEXT (lead 12-17 04:4x, in order):
+ 1. TRUNKHANGER-15-TJUNCTION-CONIC (now first; 2-day time box, staged lands per DECISIONS 12-14). Live face data
+    requested (REQUESTS 12-17 04:35, live/core/trunk-15-1217/f15.json); our picks/probe in /root/tmp/core/t15.out.
+ 2. BSURF 233 -> ~400 ms step (P1, ours 398 vs live 1370): bisect first-parent main between ce0b3a6871 [245] 237 ms and
+    924a5fa1d5 [368] 408 ms (qa's /root/qa-scratch/bin/bsbis2.sh LO HI THR; its bsbis2-245-368 run stopped at start).
+ 3. Fillet smooth-edge wording (qa compat 03:54; psui d9e30f4b30 renames any failing Fillet with a smooth pick): match
+    live once REQUESTS 12-17 04:34 (live/core/fillet-smooth-mix-1217) is answered.
+ Settled 12-17: pipe Boundary Top/Bottom INFO = live (no fix); singularities Boundary 398 ms < live 1370 (P1, item 2).
 Cleanup when F29 work ends: core-hd2 (lead: remove after this handoff lands), core-f15 (uncommitted CORNER3 debug, never land) (untracked .pb.sh .pbp.sh .dmp.sh), ymini ~/noshape-host/tmp/core-cf,
  ymini2 ~/noshape-host/{tmp,agents}/core-{cf,pbase}, vibex9 ~/agents/core-cf; core-cf untracked .*.sh.
 PARKED: core-se ba397f6128 WIP split-edge sense (ruling aebefa2d6a; TICKETS SURFACE-SENSE-PARASOLID P3).
