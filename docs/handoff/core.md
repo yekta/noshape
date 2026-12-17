@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-17 04:32 UTC; knifehandle Fillet 1 QUEUED fcc0a2ed; rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
+RESUME HERE (12-17 05:05 UTC; knifehandle Fillet 1 QUEUED fcc0a2ed; rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488). Routing: builds/T1/clippy on the Mac (NOSHAPE_RB_HOST=
 ymini2, or ymini when ymini2 is busy; timeout >= 5000 s) or vibex9 (default); land queue vibe2. ymini and ymini2 are
 different Macs: compare times only within one host.
 Kernel/brep/C++: bool's gate + g++-13 vibex9. RULING f1bedcbd58: model-core-only changes need NO bool gate: full Mac
@@ -60,6 +60,15 @@ QUEUED 12-17 04:30: fcc0a2ed "knifehandle's Fillet 1 built directly round its ha
 NEXT (lead 12-17 04:4x, in order):
  1. TRUNKHANGER-15-TJUNCTION-CONIC (now first; 2-day time box, staged lands per DECISIONS 12-14). Live face data
     requested (REQUESTS 12-17 04:35, live/core/trunk-15-1217/f15.json); our picks/probe in /root/tmp/core/t15.out.
+    FOUND 12-17 05:0x (probe patch /root/tmp/core/th-probe-1217.patch, TMPT prints in blend_section corners; script
+    core-knf/.th1.sh = save doc + bodies_after_feature UPTO "1.5"; outs /root/tmp/core/th{1,2}.out): the 1.5 chain is
+    58 edges, r 1.1. Declined "rounds meeting three at a corner" (only 3 straight convex edges between 3 PLANES pass).
+    Per side (mirror in y) two 3-edge corners: (a) T at (-22.04,-10.25,24.58): edges 38 (faces 6/7) and 39 (6/66)
+    collinear along y, 176 (65/66, curved); face 65 (curved) tangent to plane 7 at q (both -z) -> effectively 3 faces
+    6, 7+65, 66 (6 n(-.94,0,.34), 7 n(0,0,-1), 66 n(-.94,0,-.34)). (b) (-22.04,-18.36,24.58): edges 39 (6/66), 20 (5/6,
+    curved), 21 (5/66, curved): 3 faces 5/6/66, curved. Plan stage 1: generalise the corner (3 convex edges, faces
+    tangent at q merged to 3, curved edges/faces allowed; ball from the 3 tangent planes; cell from the actual faces
+    or sections, not planar quads); then the other declines ("faces at the edge are tangent" x6 on the third try).
  2. BSURF 233 -> ~400 ms step (P1, ours 398 vs live 1370): bisect first-parent main between ce0b3a6871 [245] 237 ms and
     924a5fa1d5 [368] 408 ms (qa's /root/qa-scratch/bin/bsbis2.sh LO HI THR; its bsbis2-245-368 run stopped at start).
  3. Fillet smooth-edge wording (qa compat 03:54; psui d9e30f4b30 renames any failing Fillet with a smooth pick): match
