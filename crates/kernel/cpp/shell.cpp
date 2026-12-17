@@ -12331,32 +12331,69 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       HHist        oh;
       bool         done = false;
     };
+    // Consecutive slabs whose boxes are apart are cut in one Boolean (up to 32; 0.45 s of shell-hang Shell 5's
+    // pocket); a batch ours declines is cut a slab at a time.
+    std::vector<bool> curved(by_volume.size()), single(by_volume.size(), false);
+    for (size_t k = 0; k < order.size(); ++k)
+      curved[k] = free_form[order[k]];
     for (int round = 0; ok && !pending.empty(); ++round)
     {
       const bool          last = round >= 3;
       std::vector<size_t> waiting;
-      for (size_t k : pending)
+      std::vector<bool>   taken(by_volume.size(), false);
+      for (size_t at = 0; ok && at < pending.size();)
       {
-        if (!ok)
-          break;
+        const size_t k = pending[at];
+        if (taken[k])
+        {
+          ++at;
+          continue;
+        }
+        std::vector<size_t> batch{k};
+        for (size_t j = at + 1; !last && !single[k] && !curved[k] && j < pending.size() && batch.size() < 32; ++j)
+        {
+          const size_t kj = pending[j];
+          if (taken[kj])
+            continue;
+          if (single[kj] || curved[kj] || !std::all_of(batch.begin(), batch.end(), [&](size_t b) { return boxes[b].IsOut(boxes[kj]); }))
+            break;
+          batch.push_back(kj);
+        }
+        double gone = 0;
+        for (size_t b : batch)
+          gone += by_volume[b].first;
+        const auto touches = [&](const Bnd_Box& box) {
+          return std::any_of(batch.begin(), batch.end(), [&](size_t b) { return !boxes[b].IsOut(box); });
+        };
         const auto cut_args = [&](const Piece& pc, ShapeList& a1, ShapeList& a2) {
           a1.Append(pc.shape);
-          a2.Append(by_volume[k].second);
+          for (size_t b : batch)
+            if (batch.size() == 1 || !boxes[b].IsOut(pc.box))
+              a2.Append(by_volume[b].second);
         };
         std::vector<Cut> cuts(cavity.size());
-        bool             wait = false;
-        for (size_t q = 0; !last && !wait && q < cavity.size(); ++q)
+        bool             wait = false, split = false;
+        for (size_t q = 0; !last && !wait && !split && q < cavity.size(); ++q)
         {
-          if (boxes[k].IsOut(cavity[q].box))
+          if (!touches(cavity[q].box))
             continue;
           ShapeList a1, a2;
           cut_args(cavity[q], a1, a2);
           cuts[q].done = quick_boolean(1, a1, a2, false, cuts[q].out, cuts[q].oh, false, QuickWhich::Ours);
-          wait         = !cuts[q].done && rust_last_decline() == "a non-manifold result";
+          split        = !cuts[q].done && batch.size() > 1;
+          wait         = !cuts[q].done && !split && rust_last_decline() == "a non-manifold result";
           // (So does one OCCT's fails to cut: cli-shell-gpf's Shell 3 on the merged cylinder, cut after the rest.)
-          if (!cuts[q].done && !wait)
+          if (!cuts[q].done && !wait && !split)
             wait = !(cuts[q].done = quick_boolean(1, a1, a2, false, cuts[q].out, cuts[q].oh, false, QuickWhich::Occt));
         }
+        if (split)
+        {
+          for (size_t b : batch)
+            single[b] = true;
+          continue;
+        }
+        for (size_t b : batch)
+          taken[b] = true;
         if (wait)
         {
           waiting.push_back(k);
@@ -12366,7 +12403,7 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
         for (size_t q = 0; q < cavity.size(); ++q)
         {
           Piece& pc = cavity[q];
-          if (!ok || boxes[k].IsOut(pc.box))
+          if (!ok || !touches(pc.box))
           {
             next.push_back(std::move(pc));
             continue;
@@ -12407,8 +12444,8 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
           // (One piece left holds at least its volume less the slab's: integrated only when that may be a sliver,
           // 0.7 s of shell-hang Shell 5's pocket.)
           const auto low_of = [&](const TopoDS_Shape& piece) {
-            if (pieces == 1 && pc.low - by_volume[k].first >= sliver)
-              return pc.low - by_volume[k].first;
+            if (pieces == 1 && pc.low - gone >= sliver)
+              return pc.low - gone;
             // (OCCT's adaptive integral gave 0 for 12540 mm³ of cli-shell-gpf's Shell 3 cavity: a sliver only by the
             // exact volume.)
             if (const double rough = rough_volume_of(piece) * (1 - 1e-2); rough >= sliver)
