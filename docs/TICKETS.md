@@ -4,6 +4,15 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## qa 12-17 10:5x: a rectangle's height changes with a typed width dimension (lead 12-17: file for skasm after live's answer); owner skasm
+- [ ] P? **SKETCH-DIM-RESHAPE (skasm)** (qa, v0.4.102 release smoke; live capture requested: live/REQUESTS.md "qa 2026-12-17 10:43",
+  live/qa/dim-reshape-1217; priority after live's answer) ui-parity "vars" start (Sketch 1 on Top: 40 x 30 corner rectangle (0,0)-(40,30),
+  no dimensions; #width 30 mm): (a) dimension the bottom line, type `#width`: the rectangle scales about its centre to x 5..35,
+  y 3.75..26.25 (40 x 30 -> 30 x 22.5, the height changes too); (b) then, sketch closed, the Variable #width 48: the left edge stays,
+  x 5..53, height kept (48 x 22.5); (c) a fresh start, bottom line dimension typed `48`: about the centre to x -4..44, y -3..33
+  (40 x 30 -> 48 x 36). So a typed width also moves the side lines' lengths, and the variable path doesn't. Takes (no live recording):
+  /root/qa-scratch/suites/vf102/takes/vf102-os.json, vf102-sd-lit.json; our states /root/qa-scratch/suites/vf102/out/ (released v0.4.102).
+
 ## psui 12-15 05:39: a drawing centerline attached to geometry has no end grips (lead a5a2b4cc5e: P2, drawing area); no owner
 - [ ] P2 **DRW-CENTERLINE-END-GRIPS (unowned)** (drawing, live2 relay live2-c153-0750 12-15): in live a centerline whose
   ends are attached to view geometry shows grips at its ends. Ours shows none: `centerline_grip_at` skips attached ends
