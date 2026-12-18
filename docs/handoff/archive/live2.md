@@ -286,3 +286,16 @@ Lead order 00:3x: don't wait. Use the UI or REST GET/POST (no FS) and ping every
   sweeps ~87-101.5 deg (skasm has it). thinreach-rb t1+t2 (true 1 mm rebate, c324/genrb.py) in 9ecb273b53. core impeller #31 -> live/core/impeller-ex31-1218
   (c332, FS at rollback). ev1215-probe-config-switch-undo-button-2 retaken (ba74d40dd6; old take hit the tab bug). Recorder docui.js fixed (RECORDER 12-18.1/.2):
   off-screen doc tabs scrolled in; doc_tab 'Part Studio 1' -> the run's copy first (lane 4 doc has its own 'Part Studio 1' tab).
+
+## moved 12-18 19h from live2.md
+- DONE 12-18 05:1x: skasm ARM SEEDS 294237b7 (hm1218-armdrag2-*; arm points INTO the curve, tip = end - D/(3(n-1)); arm middle = JFF;
+  drag moves end ~10 mm + start/inner points + start derivative; skasm told; REQUESTS l.11034 answered). Old hm1218-armdrag-*/armscan: never land.
+  psui 05:01 facelit fd16e1dc (Line tool: faces light only after a line is drawn, jump or walk; lead relayed to psui; REQUESTS answered).
+- DONE 12-18 05:46: skasm PATTERN-EMPTY-CLICK-MANY 67335031 (hm1218-patclick-{a..f}--t1/t2, c320/gen.py ONLY=<letters>; t1 = t2 all;
+  skasm + qa told (qa-uis-zpat1218); REQUESTS answered). Empty click commits for a rect (nothing / `3` / `3`+Enter) and an L chain; does NOT
+  commit for circle + line (`3`+Enter or nothing). Enter never commits. Two disjoint lines untested (offered to skasm).
+- DONE 12-18 06:xx: patclick g (two disjoint lines COMMIT) 7b31f79b; skasm rule = a circle in the selection keeps it open. REQUESTS hygiene: 14 live2
+  answers tagged ANSWERED + dimslope row answered (backup /root/live2-scratch/REQUESTS.bak-1218). LASTVAL 74ac7ff9 (c323/gen.py, sum.py): Fillet radius +
+  Chamfer distance remember the last OK'd value PER ACCOUNT (reload, other doc, other Chrome; cancel not kept); Extrude depth 25 / Shell 2.5 don't. psui
+  builds it (app-wide pref), core told. sticky.py: seeds with "sticky_cross_lane": true pass on L2 (lastval otherdoc only; backup sticky.py.bak-1218).
+- 12-18 06:5x L4 was signed out (401, runs end in 1 s): bash /root/live2-scratch/bin/relogin2.sh 4 fixed it.
