@@ -9254,14 +9254,18 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         NCollection_Array1<gp_Pnt2d>              uv(1, (int)pts.size());
         for (int k = 1; k <= (int)pts.size(); ++k)
         {
-          gp_Pnt2d w = k == 1 ? sas->ValueOfUV(pts[0], 1e3 * tol) : sas->NextValueOfUV(uv(k - 1), pts[(size_t)k - 1], 1e3 * tol);
-          // (A free-form face's offset keeps its parameters: the nearest foot on the face's own patch.)
+          // (A free-form face's offset keeps its parameters: the nearest foot on the face's own patch; else the point's
+          // projection, from the last one's.)
+          gp_Pnt2d w;
+          bool     foot = false;
           if (const quad::Surf& q = sf[(size_t)o]; q.general && kept[(size_t)o])
           {
             gp_XYZ g;
-            if (std::abs(quad::eval_grad_near(q, pts[(size_t)k - 1].XYZ(), g, size)) < 1e299)
+            if ((foot = std::abs(quad::eval_grad_near(q, pts[(size_t)k - 1].XYZ(), g, size)) < 1e299))
               w = q.hint;
           }
+          if (!foot)
+            w = k == 1 ? sas->ValueOfUV(pts[0], 1e3 * tol) : sas->NextValueOfUV(uv(k - 1), pts[(size_t)k - 1], 1e3 * tol);
           const double off_by = std::max({1e3 * tol, 1e-5 * size, 1e-2 * thickness});
           if (S->Value(w.X(), w.Y()).Distance(pts[(size_t)k - 1]) > off_by)
           {
