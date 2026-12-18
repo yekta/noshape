@@ -979,7 +979,7 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
         // sketch inference).
         let mut pointer: Option<Point<Pixels>> = None;
         // A button a "hold" drag left down, and where (the "release" step lets it go).
-        let mut held: Option<(MouseButton, Point<Pixels>)> = None;
+        let mut held: Option<(MouseButton, Point<Pixels>, Point<Pixels>)> = None;
         for (i, step) in scenario["steps"].as_array().cloned().unwrap_or_default().into_iter().enumerate() {
             STEP.store(i, std::sync::atomic::Ordering::Relaxed);
             let step = ours_step(step);
@@ -999,7 +999,8 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                 _ => false,
             };
             // A `move` by `"rel_px": [dx, dy]` goes that far from where the pointer is, a held drag's button still down
-            // (live2 ev1214-session-extrude-manipulators s14: the Depth arrow walked in steps while held).
+            // (live2 ev1214-session-extrude-manipulators s14: the Depth arrow walked in steps while held), or from where
+            // the held drag started when live's pointer went there ([`rel_target`]).
             let rel_move = if what == "move" { rel_px(&step) } else { None };
             // Live's `move` is a timed pointer move: a hover here (hs442-dim-tool-glyph s51).
             let what = if what == "move" { "hover" } else { what };
@@ -1041,7 +1042,7 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                 _ if already => Ok(()),
                 _ if rel_move.is_some() => match (pointer, rel_move) {
                     (Some(from), Some(d)) => {
-                        let to = from + d;
+                        let to = rel_target(from, held.as_ref().map(|h| h.2), d, live_at());
                         let pressed_button = held.as_ref().map(|h| h.0);
                         let _ = cx.update(|window, cx| window.dispatch_event(PlatformInput::MouseMove(MouseMoveEvent { position: to, pressed_button, modifiers: mods }), cx));
                         pointer = Some(to);
@@ -1312,7 +1313,7 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                                 }
                             }
                             if plan.hold {
-                                held = Some((plan.button, b));
+                                held = Some((plan.button, b, a));
                             } else {
                                 // (A drag's time is its release's.)
                                 let up = PlatformInput::MouseUp(MouseUpEvent { button: plan.button, position: b, modifiers: mods, click_count: 1 });
@@ -1382,7 +1383,7 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                 },
                 // The modifiers a held "key" step left down (Ctrl+Space's switcher) let go.
                 "release" => {
-                    if let Some((button, at)) = held.take() {
+                    if let Some((button, at, _)) = held.take() {
                         let _ = cx.update(|window, cx| window.dispatch_event(PlatformInput::MouseUp(MouseUpEvent { button, position: at, modifiers: Modifiers::default(), click_count: 1 }), cx));
                     }
                     let ev = PlatformInput::ModifiersChanged(ModifiersChangedEvent { modifiers: Modifiers::default(), capslock: Default::default() });
@@ -2077,6 +2078,17 @@ impl CurrentWorkspace {
 }
 
 
+/// Where a `move` by `d` goes: from the pointer, or from the held drag's start when live's pointer went there (live2
+/// hm1218-hovcomb-sk S4: the held corner walked over L1, the arc's end and the arc, then back by [0, 0] to its start and
+/// let go unmoved; from the pointer ours let it go 200 px away).
+fn rel_target(from: Point<Pixels>, start: Option<Point<Pixels>>, d: Point<Pixels>, live: Option<Point<Pixels>>) -> Point<Pixels> {
+    let far = |p: Point<Pixels>, l: Point<Pixels>| f32::from(p.x - l.x).abs() + f32::from(p.y - l.y).abs();
+    match (start, live) {
+        (Some(s), Some(l)) if far(s + d, l) < far(from + d, l) => s + d,
+        _ => from + d,
+    }
+}
+
 /// A drag's `"to": {"rel_px": [dx, dy]}`: an offset in window pixels from where the drag starts.
 fn rel_px(to: &Value) -> Option<Point<Pixels>> {
     let d = to.get("rel_px")?;
@@ -2168,6 +2180,18 @@ mod tests {
         let m = super::menu_row_matches;
         assert!(m("switch to", "switch to \"large\"") && m("coincident", "coincident (i)") && m("company settings", "loopelf company settings"));
         assert!(!m("open", "open in new browser tab") && !m("delete", "rename"));
+    }
+
+    /// A held drag's `move`s go from its start where live's pointer did (hm1218-hovcomb-sk S4), else from the pointer.
+    #[test]
+    fn a_held_move_goes_where_lives_pointer_went() {
+        use gpui_kit::{point, px};
+        let p = |x: f32, y: f32| point(px(x), px(y));
+        let (start, from) = (p(1228., 416.), p(1301., 461.));
+        assert_eq!(super::rel_target(from, Some(start), p(0., 0.), Some(p(1228., 410.))), start, "back to the start");
+        assert_eq!(super::rel_target(from, Some(start), p(0., 20.), Some(p(1301., 481.))), p(1301., 481.), "from the pointer");
+        assert_eq!(super::rel_target(from, None, p(0., 20.), Some(p(1228., 436.))), p(1301., 481.), "not held");
+        assert_eq!(super::rel_target(from, Some(start), p(0., 20.), None), p(1301., 481.), "no take");
     }
 
     /// Live section-view-drag-offset drags a section plane's arrow 20 px down: `"to": {"rel_px": [0, 20]}`.
