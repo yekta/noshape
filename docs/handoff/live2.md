@@ -40,7 +40,11 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   wake: 1 move + 400 ms rest doesn't wake A (no PARALLEL); passing over A (f) does. patdir: direction from leftmost point, tie lowest, 25 mm +x.
 - DONE 12-18 22h: hm1218-wake2 + hm1218-wake3 QUEUED 16dbf038 (t1=t2; c338 put2.json, c340 gen/put; 9694252e on main; qa + lead told, skasm >200k via lead).
   A line wakes for PARALLEL only when the pointer moves ALONG it while over it (walk off end/mid at 21 deg, 3.5 mm along then jump); rests, 4-move
-  approach + rest, end rest + jump, crossing or leaving at right angles: no PARALLEL. Next: lead decides (ask skasm/psui what live blocks them).
+  approach + rest, end rest + jump, crossing or leaving at right angles: no PARALLEL. 
+- IN FLIGHT 12-18 22h (lead): ask skasm, psui, core what live capture blocks them; order: user areas (snapping, Dimension tool, glyphs,
+  variables), then interaction feel, then rest. psui ASKED (reply pending). core + skasm were compacting: ask after their resume (agent_status).
+  Open REQUESTS.md (unanswered): psui 11139 moved face's menu, psui 11145 Make transparent dialog closes?, core 11127 impeller #31 faces,
+  skasm 12-12/12-15 rows 10706-10823 (dt157, drw431, tx161, row-48 wake rows: wake3 answers most, Offset construction circle).
 
 - RECORDER: run.mjs writes <out>/<name>.jsonl per step; SIGTERM -> .partial.json; RESUME_FROM=k reruns setup_steps then >=k; c302/merge.py joins.
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
