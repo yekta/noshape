@@ -4,6 +4,15 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## qa 12-18 07:0x: a face's right-click menu names the feature that created it, live the last feature that changed it (hm1218-edit s157); owner psui
+- [ ] **P1 FACE-MENU-LAST-FEATURE (psui; core if the face's last-changing feature isn't in the model's naming)** (qa; hm1218-edit t1+t2 on
+  green c485e03ce6 with live's Fillet/Chamfer opening values seeded: 0/2, 538/562 states, the only difference). Box (0,0)-(50,30) h15 with a
+  r6 hole at (25,15); Fillet 1 r4; Chamfer 1 1 mm on the hole's top rim. Right-click on the top face (25,5,15). Live: "Edit Chamfer 1…",
+  "Show dependencies of Chamfer 1…", "Fillet…", "Chamfer…", "Hide Part 1", …, "Delete Chamfer 1" (no New sketch… / Offset plane… / Extrude… /
+  Revolve… / Section view… / View normal to / Export as DXF/DWG… / Add appearance to face…). Ours: "Edit Extrude 1…", "Edit Sketch 1…",
+  "Show dimensions", "Show dependencies of Extrude 1…", "New sketch…", "Offset plane…", "Extrude…", "Revolve…", …, "Delete Extrude 1".
+  Live2's take notes "Chamfer 1 owns it now". The vertex menu (s171, after the same features) matches.
+
 ## qa 12-18 05:2x: Dimension tool's placement click picks a second curve instead of placing the dimension (hm1217-flow s123, since 976f87fe92); owner psui
 - [ ] **P0 DIM-PLACE-PICKS-CURVE (psui)** (qa; hm1217-flow was 2/2, 598/598 on green 2f8e1b83; on green 3ddbbc049b, with psui's 976f87fe92 screen-square
   pick, 0/2 at step 123, 123/299 states). Sketch 1, Dimension tool: s121 click at sketch (23.54, 18.54) selects line JFR (live and ours: count 1).
