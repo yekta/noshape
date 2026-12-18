@@ -38,7 +38,16 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   Chamfer distance remember the last OK'd value PER ACCOUNT (reload, other doc, other Chrome; cancel not kept); Extrude depth 25 / Shell 2.5 don't. psui
   builds it (app-wide pref), core told. sticky.py: seeds with "sticky_cross_lane": true pass on L2 (lastval otherdoc only; backup sticky.py.bak-1218).
 - 12-18 06:5x L4 was signed out (401, runs end in 1 s): bash /root/live2-scratch/bin/relogin2.sh 4 fixed it.
-- DONE hm1218-glyphs t1/t2 queued 60f4f5cc90 (qa scoring; lead told for psui). c322/sum.py <take> = per-step hover/sel/GLY/SK diff.
+- DONE (09:1x 12-18) hm1218-glyphs t1/t2 60f4f5cc90 (qa scoring; skasm replays). hm1218-thinreach t1=t2 8949eff5ad + text fix cc64dca6e2
+  (psui: hovered JIB = the outer rim EDGE, not the cone; 'rebate' collapsed: (50,1) snapped to (50,0), Extrude 2 lowered the whole top 1 mm). psui + qa told.
+- IN FLIGHT hm1218-hovcomb-sk/ps (psui 07:24, c325/gen.py, c325/sum.py <take>): sk t2=t3, ps t3 good (P4 on the front face: 'Make transparent'
+  panel applies at once, no OK button; the failed ok step is harmless). L2 unit l24-s2s re-takes sk t1, ps t1, ps t2 (t1 sk S5 / ps P4, t2 ps P4 broken).
+  When DONE L2: check S5 + P4 in those three (sum.py), put.json (Live: S1 region lit 50-200 ms; S2 label selects, readers blind to dims;
+  S3 all preselect; S4 held: L1 nothing, arc end/arc lit, geometry unchanged; S5 Sketch 2 line never lit, Front plane wins (n + iso);
+  S7 third line unlit; P1 ok; P2 box selects 3 ~0.6 s after release, no face relight; P3 relight ~100 ms after release; P5 edit: hovers light
+  the selected region; S6 model face unlit, edge lit), land 6 takes, tell psui direct + qa.
+- QUEUE NEXT: (a) bool 07:35 REQUESTS '34128 case B' (line ~11115): evVolume + result faces by type with area + STEP to
+  /root/bool-scratch/live-steps/34128-result.step (case 1 import 1b21da33 cleared for live). (b) lead's 'first-studio layout row' (find in REQUESTS).
 - IN FLIGHT (08:1x 12-18) hm1218-thinreach (psui 06:57 P1, c324/gen.py; L4 unit l24-s4q: t2 after it): t1 done, c324/sum.py <take>
   (hover id + px distance from each step's camera); lit bbox by pixel diff vs <stage>-base. JIB = chamfer/fillet face (face menu), top face from 8 px;
   ch3 >8 px confounded by the box top edges; rebate edge only at 2 px. When t2 is in: put.json, land, tell psui (via lead if >200k) + qa.
