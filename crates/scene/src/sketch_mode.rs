@@ -3082,6 +3082,25 @@ impl SketchEditor {
     }
 
     /// The snap again once the GPU hover the last move asked for arrives (a model edge or vertex it lit snaps too).
+    /// How long until the edge the hover lit wakes with the pointer still on it ([`EDGE_WAKE_REST`]), when it isn't
+    /// woken yet.
+    pub fn edge_wake_due(&self) -> Option<std::time::Duration> {
+        let (r, since) = self.edge_acquiring.as_ref().filter(|(r, _)| self.edge_seen.as_ref() == Some(r))?;
+        (self.woken_edge.as_ref().is_none_or(|w| w.0 != *r)).then(|| EDGE_WAKE_REST.saturating_sub(since.elapsed()))
+    }
+
+    /// The edge the pointer has rested on for [`EDGE_WAKE_REST`] with no move since the hover lit it wakes, as a move
+    /// there would (the hover arrived after the last move: live2 hm1218-parx s161 on a loaded machine). Whether it woke.
+    pub fn wake_rested_edge(&mut self) -> bool {
+        if self.edge_wake_due().is_none_or(|d| !d.is_zero()) {
+            return false;
+        }
+        let Some((r, _)) = &self.edge_acquiring else { return false };
+        let Some(line) = self.model_lines.get().into_iter().chain(self.sketch_lines.get()).flatten().find(|l| l.0 == *r).cloned() else { return false };
+        self.woken_edge = Some(line);
+        true
+    }
+
     pub fn reinfer(&mut self, sk: &Sketch) {
         let Some(p) = self.cursor.filter(|_| self.tool.draws()) else { return };
         self.external_snap = None;
@@ -25657,6 +25676,29 @@ mod tests {
             assert!((i.position - mm(-29.9134, 85.3971)).length() < 0.5 * ed.world_per_px, "live's end: {what}");
             assert_eq!(ed.needs_woken_edge(), Some(&line), "the click uses it");
         }
+    }
+
+    /// A line the hover lights only after the pointer's last move (a loaded machine) wakes once the pointer has rested
+    /// on it for [`EDGE_WAKE_REST`], with no further move (live sketch-gaps 1c: rested on, it wakes).
+    #[test]
+    fn a_line_lit_after_the_last_move_wakes_at_rest() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let line = noshape_model::reference::Reference::SketchEntity { sketch: FeatureId(9), entity: 3 };
+        let (s, e) = (mm(5.2319, 0.0), mm(15.1451, 10.0508));
+        let (mut ed, mut d) = editor(Tool::Line);
+        ed.world_per_px = 0.275365e-3;
+        assert!(ed.sketch_lines.set(vec![(line.clone(), s, e)]).is_ok());
+        let on = (s + e) * 0.5;
+        ed.pointer_move(&mut d, on, false, false);
+        ed.apply_external_snap(ExternalSnap::Edge { position: on, tangent: (e - s).normalize(), reference: line.clone(), midpoint: false });
+        assert!(ed.edge_wake_due().is_some_and(|w| w > std::time::Duration::ZERO) && !ed.wake_rested_edge(), "not before the rest");
+        std::thread::sleep(EDGE_WAKE_REST + std::time::Duration::from_millis(10));
+        assert!(ed.wake_rested_edge(), "woken at rest");
+        assert_eq!(ed.woken_edge.as_ref().map(|w| &w.0), Some(&line));
+        assert_eq!(ed.edge_wake_due(), None, "once");
+        click(&mut ed, &mut d, mm(-54.7977, 60.1673));
+        ed.pointer_move(&mut d, mm(-29.74, 85.23), false, false);
+        assert_eq!(ed.inference.as_ref().map(|i| i.kind), Some(InferenceKind::Parallel));
     }
 
     /// Live ev1212-chamfer-pocket-in-boss-rim s99-s101: `c`, the centre on a model arc's centre (CONCENTRIC), the rim

@@ -260,6 +260,8 @@ pub struct UiState {
     pub hover_set_at: Option<DVec2>,
     /// Redraws when a left entity's lingering glyphs are due to go (nothing else may draw then).
     pub glyph_linger_task: Option<Task<()>>,
+    /// Wakes the line the hover lit after the pointer's last move once it has rested there.
+    pub edge_wake_task: Option<Task<()>>,
     /// Entities left whose glyph rows linger, each from when it was left (the app's clock).
     pub glyph_linger: Vec<(noshape_sketch::EntityId, std::time::Instant)>,
     /// Where each line's glyph row was placed: the pointer's spot on the plane when its hover started.
@@ -1013,6 +1015,7 @@ impl UiState {
             dblclick_drawn: Vec::new(),
             dblclick_through_drawn: Vec::new(),
             glyph_linger_task: None,
+            edge_wake_task: None,
             glyph_linger: Vec::new(),
             glyph_row_places: std::collections::HashMap::new(),
             glyph_row_moves: std::collections::HashMap::new(),

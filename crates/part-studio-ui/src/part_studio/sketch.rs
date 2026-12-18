@@ -1634,6 +1634,18 @@ impl PartStudioView {
         {
             ed.apply_external_snap(snap);
         }
+        // A line lit after the last move wakes once rested on, with no move to wake it (a loaded machine's late hover).
+        if let Some(wait) = self.sketch.as_ref().and_then(|ed| ed.edge_wake_due()) {
+            self.ui.edge_wake_task = Some(cx.spawn(async move |this, cx| {
+                cx.background_executor().timer(wait + std::time::Duration::from_millis(1)).await;
+                let _ = this.update(cx, |this, cx| {
+                    if this.sketch.as_mut().is_some_and(|ed| ed.wake_rested_edge()) {
+                        let hover = this.hover.clone();
+                        this.snap_to_hover(hover.as_ref(), cx);
+                    }
+                });
+            }));
+        }
         if self.sketch.as_ref().and_then(|ed| ed.inference.as_ref()) != before.as_ref() {
             self.refresh_scene(false, cx);
             cx.notify();
