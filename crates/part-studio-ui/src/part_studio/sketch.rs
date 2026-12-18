@@ -1145,7 +1145,7 @@ impl PartStudioView {
         // The Dimension tool lights and picks a curve in a square of half side 5.76 px round the point 1 px right of
         // the pointer's pixel and a quarter pixel below it, by what a click there draws (its pixel point, half a pixel
         // right and up): a level line or a rim to 6 px above and 5 below, a 45° line to 8 and 7 (live2 hm1217-dimreach
-        // a, b, c1; hm1217-dimslope2 at 0-45°, 159 of 160 probes; a distance missed 22).
+        // a, b, c1; a distance missed 22). A line in a 10.5 x 12.2 px box (hm1217-dimslope2: all 160 probes at 0-45°).
         let dim_at = |p: DVec2| match ed.screen_map {
             Some((o, ex, ey)) => {
                 let c = ed.pick_pixel_centre(p, Some(self.viewport.read(cx).pointer_position())) + DVec2::new(0.5, -0.25);
@@ -1176,6 +1176,9 @@ impl PartStudioView {
             // placed #d at 8.1 px inside a rim at 48°, which the square's corner reaches.
             (None, Some(m)) if ed.tool == Tool::Dimension && matches!(d.sketch.kind(e), Some(noshape_sketch::EntityKind::Circle | noshape_sketch::EntityKind::Arc)) => {
                 d.sketch.screen_distance_to(e, dim_at(p), &m).is_some_and(|x| x <= curve_r)
+            }
+            (None, Some(_)) if ed.tool == Tool::Dimension && let Some(noshape_sketch::Curve2::Line { a, b }) = d.sketch.curve(e) => {
+                ed.dim_box_meets_segment(a, b, p, Some(self.viewport.read(cx).pointer_position()))
             }
             (None, Some(m)) if ed.tool == Tool::Dimension => d.sketch.screen_box_distance_to(e, dim_at(p), &m).is_some_and(|x| x <= curve_r),
             (None, Some(m)) if ed.tool != Tool::Select || self.sketch_region_pick_at(p).is_some() => {

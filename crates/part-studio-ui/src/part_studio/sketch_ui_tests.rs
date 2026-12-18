@@ -2695,17 +2695,17 @@ fn after_a_dimension_pick_and_esc_the_line_stays_unlit_until_the_pointer_leaves_
     assert_eq!(lit(cx), Some(line), "e: away and back, lit again");
 }
 
-/// Live2 hm1217-dimslope2 (2 takes alike): the Dimension tool's reach of a line grows with its slope, a square round the
-/// pointer's pixel, not a distance: 6 px above a level line and 5 below, 8 and 7 at 45°. Each line is drawn by live's
-/// page-pixel clicks; each probe is the farthest pixel live picked and the next one out, at 30 % and 60 % along it, above
-/// and below (5° at 30 % above: live also picked 7 px out, the square's one miss of 160).
+/// Live2 hm1217-dimslope2 (2 takes alike): the Dimension tool's reach of a line grows with its slope, a box round the
+/// pointer's pixel, not a distance: 6 px above a level line and 5 below, 8 and 7 at 45°, 7 below a 5° line (qa
+/// DIM-PICK-SLOPE5). Each line is drawn by live's page-pixel clicks; each probe is the farthest pixel live picked and the
+/// next one out, at 30 % and 60 % along it, above and below.
 #[gpui::test]
 fn the_dimension_tool_reaches_a_sloped_line_through_a_screen_square(cx: &mut TestAppContext) {
     // The line's run in live's page px, then (picked, not picked) probes from its start.
     type Px = (f64, f64);
     let slopes: [(Px, [(Px, Px); 4]); 5] = [
         ((146., 0.), [((44., -6.), (44., -7.)), ((44., 5.), (44., 6.)), ((88., -6.), (88., -7.)), ((88., 5.), (88., 6.))]),
-        ((145., -12.), [((44., -10.), (44., -12.)), ((45., 1.), (45., 2.)), ((85., -14.), (85., -15.)), ((86., -2.), (86., -1.))]),
+        ((145., -12.), [((44., -11.), (44., -12.)), ((45., 1.), (45., 2.)), ((85., -14.), (85., -15.)), ((86., -2.), (86., -1.))]),
         ((140., -38.), [((40., -19.), (39., -20.)), ((45., -6.), (45., -5.)), ((83., -30.), (83., -31.)), ((86., -17.), (86., -16.))]),
         ((125., -72.), [((34., -29.), (34., -30.)), ((40., -16.), (40., -15.)), ((71., -50.), (72., -52.)), ((78., -37.), (80., -37.))]),
         ((102., -102.), [((25., -36.), (24., -37.)), ((36., -26.), (36., -25.)), ((56., -67.), (55., -68.)), ((66., -56.), (67., -56.))]),

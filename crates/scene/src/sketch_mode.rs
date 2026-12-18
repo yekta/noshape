@@ -4884,6 +4884,29 @@ impl SketchEditor {
         (at + 1e-6).floor() + 0.5
     }
 
+    /// Whether the Dimension tool's pick box round the pointer's pixel meets the segment `a`-`b` (sketch plane): 10.5 px
+    /// wide and 12.2 tall, its centre half a pixel right of the pixel's and a fifth above it (live2 hm1217-dimslope2: all
+    /// 320 probe clicks at 0-45°; a 5° line taken 7.3 px below the pointer, 5.7 above it not).
+    pub fn dim_box_meets_segment(&self, a: DVec2, b: DVec2, p: DVec2, pointer: Option<DVec2>) -> bool {
+        const HALF: DVec2 = DVec2::new(5.24, 6.09);
+        let c = self.pick_pixel_centre(p, pointer) + DVec2::new(0.5, -0.19);
+        let (a, b) = (self.plane_to_screen(a) - c, self.plane_to_screen(b) - c);
+        let d = b - a;
+        let (mut t0, mut t1) = (0.0f64, 1.0f64);
+        for (q, r) in [(-d.x, a.x + HALF.x), (d.x, HALF.x - a.x), (-d.y, a.y + HALF.y), (d.y, HALF.y - a.y)] {
+            if q == 0.0 {
+                if r < 0.0 {
+                    return false;
+                }
+            } else if q < 0.0 {
+                t0 = t0.max(r / q);
+            } else {
+                t1 = t1.min(r / q);
+            }
+        }
+        t0 <= t1
+    }
+
     /// Whether the pointer on the pixel centred at `centre` (screen px) is in live's pick square of the sketch point at
     /// `q` (tarc581): within 8 px of it on both screen axes.
     pub fn in_pixel_square(&self, q: DVec2, centre: DVec2) -> bool {

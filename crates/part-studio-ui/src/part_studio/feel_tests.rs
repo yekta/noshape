@@ -251,14 +251,14 @@ fn a_click_beside_an_edge_selects_what_is_lit(cx: &mut TestAppContext) {
 
 /// User P0 11-12 (hat15b, 7th report): the Dimension tool's hover lit a line but the click started nothing. With the
 /// GPU's own hover pick, what lights is what the click takes, within live's Dimension reach (live2 hm1217-dimreach: 6 px
-/// above a line, 5 below): on the line's drawn centre and 4 px below it the line is lit and a click starts its
-/// dimension; 7.5 and 10 px below it nothing is lit or taken.
+/// above a line, 5 below; hm1217-dimslope2 at 15°: 6 px below, not 7): on the line's drawn centre and 4 px below it the
+/// line is lit and a click starts its dimension; 8.5 and 10 px below it nothing is lit or taken.
 #[gpui::test]
 fn the_dimension_tool_takes_the_hovered_line(cx: &mut TestAppContext) {
     let Some(_gpu) = gpu_pointer() else { return };
     RENDERING.set(true);
     for scale in [1.0, 2.0] {
-        for (off, lit) in [(0.0, true), (4.0, true), (7.5, false), (10.0, false)] {
+        for (off, lit) in [(0.0, true), (4.0, true), (8.5, false), (10.0, false)] {
             let (window, view) = line_then_dimension_tool(cx, &format!("dim-hover-{scale}-{off}"));
             at_scale(cx, window, scale);
             let pointer = Pointer::new(cx, window, &view);
