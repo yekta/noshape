@@ -4,7 +4,7 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (23:17 UTC 12-17) lists/gens in /root/live2-scratch/l24 (c286-c309); agent_status first: >200k -> notes via the lead
+## NOW (01:1x UTC 12-18) lists/gens in /root/live2-scratch/l24 (c286-c313); agent_status first: >200k -> notes via the lead
 - QUEUED today (lead reports lands): dimreach 2fc55a14 (main), tcnt 5ecc6541, nout 9cf5f38617, dimreach-old ca4117e8ce, recttile
   c9869624a0, walkmidsq 09854cb20a. ON MAIN: dragst (6 files = 10 cells x 2 valid takes; lead + qa told; qa 9/10 =, cell i -> skasm
   SKETCH-DRAG-CARRY-SEL) + escsel. Answered today: core Move face (c307, own doc live2 core movface scratch; case 2 live FULL slab 56408.605,
@@ -19,11 +19,9 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   from the click to OK, both takes; rim592's r 4.2111 TANGENT does not reproduce (it held from click to OK there too, not a settle issue).
   hm1218-parx t1/t2 DONE: PARALLEL again; JFF = Sketch 1's line (hover (8,3) -> JFF); on the way from the Top click px (1222,568) to (-55,60)
   the pointer lights IB, JFF, JFB; JFF lit ~4 s at the 2nd click (inference reference). hm1218-parx-hid1--t1 (Sketch 1 hidden) RUNNING on L2.
-  TODO: read hid1; put.json + land 5 takes; tell psui; propose a cell routing the pointer around Sketch 1 (visible) to test 'woken by hover'.
-- NEXT: remaining hover x state cells (interaction-feel l.854+), oldest first; arm-drag seeds if lead asks.
+  TODO: read hid1; put.json + land 5 takes; tell psui; propose a cell routing the pointer around Sketch 1 (visible) to test 'woken by hover'. NEXT: hover x state cells l.854+ oldest first; c301 parts NOT to land.
 - RECORDER (lead 12-17): uip/run.mjs appends each step to <out>/<name>.jsonl (flushed), SIGTERM writes <name>.partial.json,
   RESUME_FROM=k reruns the seed's setup_steps then steps >= k (same .jsonl); c302/merge.py <out>/<name> joins them. Backup /root/live2-scratch/tmp/run.bak-1217.mjs. Verified live (jsonl == json 166/166; SIGTERM partial written).
-- NEXT after: more uncaptured hover x state cells (matrix l.854+). Old sweep c301 parts (lines on the Front plane) NOT to land. Scratch doc: REST-delete leftover tabs of killed takes (dimslope timeouts, s00 t2, s05/s30 t1, s15 t2) when idle.
   offset +30,+30 off the axes; place points <14 px from geometry/axes skipped: a no-dim click + Ctrl+Z undoes GEOMETRY). Readers c271/sweep.py <name|path>,
   geom.py/look2.py (preview px), zlook.py (placed look at a zoom k=1.0595^ticks). Ours: vibe2 ~/agents/live2-keep/rp.sh NAME seeds (slot; green be9353bf),
   outs ~/tmp/live2/<NAME> -> ~/tmp/live/ours/dim1..3. QUEUED (2 takes each, put-*.json): linea, lineb, look, circ, ang, pl, flip. SENT skasm 5 rows
