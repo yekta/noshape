@@ -63,6 +63,9 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   **psui 07:2x: a pick difference, not a naming one.** Live picked Chamfer 1's cone face (hover JJF, highlight at r 6.2-7.7 mm) from a pointer
   7.62 px off the cone's outer rim, over the top face; the same pixel after roll-back (s182) gives the top face. Ours has no rule letting a thin
   face reach that far. psui asked live2 for the reach curve (REQUESTS) and will add the rule + a test from s157. Nothing for core.
+  qa 13:2x (green 459a4bb6d7, remembered-value seed, psui 3e386d81c4): s157 now matches; edit t1+t2 now stop at s243 (273/281): after
+  Move face 1, right-click on the vertex (65,0,15): live's menu "Edit Extrude 1…, Edit Sketch 1…, Show dimensions, Show dependencies of
+  Extrude 1…"; ours "Edit Move face 1…, Show dependencies of Move face 1…". Live names the vertex's creating feature, not Move face.
 
 ## qa 12-18 05:2x: Dimension tool's placement click picks a second curve instead of placing the dimension (hm1217-flow s123, since 976f87fe92); owner psui
 - [x] fixed (qa 09:3x, green 35c4e48722 with psui a4011b6f03: hm1217-flow 2/2 match again; dimslope2-s05 still its older s135 selection difference, not this ticket) **P0 DIM-PLACE-PICKS-CURVE (psui)** (qa; hm1217-flow was 2/2, 598/598 on green 2f8e1b83; on green 3ddbbc049b, with psui's 976f87fe92 screen-square
