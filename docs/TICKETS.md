@@ -51,6 +51,12 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   differs, both takes at s39). Two lines (0,0)-(10,0) then (0,-10)-(10,-10), click the first, shift-click the second, Linear pattern, empty
   click commits (as live). Same 3 instances 25 mm apart, but live's construction direction line runs (0,-9.78)-(25,-9.78), from the
   shift-clicked (last) line's start; ours (0,0)-(25,0), from the first. Live also marks the 4 instance lines "used"; ours doesn't.
+- [ ] **P1 SKETCH-SNAP-PRIORITY-CROWDED (skasm)** (qa; lead's "snapping glitches"; hm1218-snapprio, 3893 steps/take, scored in chunks of
+  one cluster pair (qa-scratch/suites/snapprio/chunks, .map = original step; live's undo key dropped: a chunk skips earlier undos). Fit zoom
+  on green 536c5a158f, 707/763 states; first difference per chunk (orig step): s302 c1 slow click k=0 (shot fit-c1-...-c+0): live starts the
+  line on the arc centre (15.08,21.21), ours on the line end (14.04,20.18); s1008 c3 slow click k=-1: live on the model vertex (40,0), ours
+  still the line start; s1822 c5 click k=+4: live TANGENT / ours PARALLEL; t2 s1914 fast drag of (28,-18) onto c1: live arc centre, ours
+  line end. Live's switch points per cluster are in the take's about. Close zoom follows (qa-uis-zzzsnapB).
 
 ## qa 12-18 07:0x: a face's right-click menu names the feature that created it, live the last feature that changed it (hm1218-edit s157); owner psui
 - [ ] **P1 FACE-MENU-LAST-FEATURE (psui; core if the face's last-changing feature isn't in the model's naming)** (qa; hm1218-edit t1+t2 on
