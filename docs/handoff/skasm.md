@@ -1,44 +1,39 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-18 12:50 UTC. Read docs/DECISIONS.md
+Updated 2026-12-18 14:05 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 12-18 12:50 UTC (NEXT: GLYPHS P0 to a full match (finish WIP a5ed4bcac3, test, rp97), land, tell qa; then
-    hm1218-snapprio replay (live2 9f153b1817, lead: likely the core of the user's "snapping glitches"); then
-    SKETCH-TANGENT-ARC-END-VERTICAL with live2's ta1218-vert-* seeds (1c2174ca52); emptyq3 when qa files it)
-- skasm-mac stack on green 40a38bc83 (not landed): 89a04bffee GLYPHS fixes (snap-concentric tile, centre point click, Origin over a corner, tangent copy; tested, see its body);
-  7350038c7d us162-trim live_defects s60-76 (lead ruling: live artefact, no retake; compare-only 73/73) + TICKETS:
-  SKETCH-CONSTRAINT-PICKS-163-200 and SKETCH-USE-PROJECT-162-197 closed (rp94: all listed takes match);
-  a5ed4bcac3 WIP (below).
-- rp96 (89a04bffee): t1/t2 367/393, first diff s177 (was s135): click (916,330) on the line-mid tile's left icon
-  (HORIZONTAL); live selects the glyph, ours the FACE. UI-DUMP (vibex9 ~/tmp/skasm/rp96/*.stderr, pruned ~12 h):
-  ours' line tile had ONE icon, 30 px BELOW the line. Causes, fixed in WIP a5ed4bcac3:
-  1) the Tangent arc tool stores Tangent{a: arc, b: line}; glyph_entities only matched tangent_arc_of(a,b) ->
-     added the (b,a) arm. Scene test extended (tool-drawn arc; copy inert; Show constraints on: click on the copy
-     selects nothing, on the arc's selects the Tangent).
-  2) psui line tile side (Show constraints on): live = right of the line as drawn (gly.js lo (0,-1) for a +x line;
-     hm1218's view runs x leftward -> above; te150h -> below / right of an upward line). New line_right closure,
-     hover-only rows keep line_side. 37/37 other psui glyph tests pass with it (t195).
-  3) psui drew no copies with Show constraints on (`!g.copy`, constraint-glyphs-1209: Equal once). Live hm1218
-     draws the tangent-arc Tangent copy and a 2-point Vertical's copy (joint tile right icon); their clicks select
-     nothing (seed about: "tangent 936, vertical 884 select nothing"), a drag from 926 moves the tile.
-     New GlyphInfo.inert (copy of Tangent / 2-point H/V); show_all keeps inert; tool_up: inert + show_constraints
-     -> EditOutcome::none().
-  TODO: the WIP's psui test a_lines_tile_sits_right_of_the_line_as_drawn_and_its_copy_selects_nothing is untested
-  and its old form failed at "the line's Horizontal" (two clicks made no Horizontal): add the Horizontal explicitly
-  (with_sketch add_constraint) or click with exact y. Then run t195.sh (scene glyph + psui sketch_glyph:: glyph),
-  then the full psui part_studio::sketch::ui_tests (~50 min vibex9), rp97 = rp96.sh renamed (vibex9 slot; queue
-  behind qa's emptyq4 took ~1 h). Later steps to watch: s187/s191 (936,330 copy), s~300+ drags from 926,330.
-- SKETCH-TANGENT-ARC-END-VERTICAL (P2, qa 44d23cca5f): live2's splits (ta1218-vert-*, 14 variants x 2 queued as
-  1c2174ca52): arc identical everywhere; any approach to the end THROUGH (38,10) (straight or swept) drops VERTICAL and
-  the click hovers nothing; from (38,8) -> (30,20) keeps it with any 0-1000 ms rest (JFE lit at the click). Sketch
-  content (Origin start, construction line, q, Show constraints off) doesn't matter. Not fitted yet: find what
-  (38,10) does in ours' inference (start point JFE woken/unwoken? the arc's sweep > 90 deg there?) once the seeds land.
-- hm1218-snapprio (live2 9f153b1817): live lights a snap candidate from ~8-10 px; the first reached stays lit past the
-  pair's midpoint (hysteresis ~6-7 px at fit); a model vertex beats a nearby sketch midpoint; clicks and drops take
-  the lit candidate. Replay right after the glyph land.
+### STATE 12-18 14:05 UTC (NEXT: rp97 result -> land the glyph stack, tell qa; then P1 SKETCH-SNAP-PRIORITY-CROWDED (lead 14:1x,
+    TICKETS 1ce3a755da: before tangent-arc VERTICAL); then SKETCH-TANGENT-ARC-END-VERTICAL; then P2 SKETCH-PATTERN-DIRECTION-ANCHOR)
+- skasm-mac stack on green 40a38bc83 (not landed): 89a04bffee GLYPHS fixes; 7350038c7d us162-trim live_defects + TICKETS
+  closes; a5ed4bcac3 WIP glyphs s177 (tangent-arc Tangent{a: arc, b: line} arm in glyph_entities; psui line_right: a line's
+  tile right of the line as drawn with Show constraints on; GlyphInfo.inert copies drawn and selecting nothing) PLUS
+  uncommitted: the psui test a_lines_tile_sits_right_of_the_line_as_drawn_and_its_copy_selects_nothing fixed (Horizontal
+  added explicitly before the arc; clicks via feel::Pointer, the click() helper misses tiles). t199: scene glyph 23/23,
+  psui sketch_glyph::/glyph/line_tile 38/38. BEFORE LAND: commit the test fix into the WIP (amend, drop "WIP"/"(untested)").
+- rp97 (~/tmp/skasm/rp97.sh, unit skasm-t199 chained after t199; binary 702924051618): hm1218-glyphs t1/t2, waited on
+  vibex9's slot behind qa emptyq4 at 13:54. Result in ~/tmp/skasm/rp97.log + vibex9 ~/tmp/skasm/rp97/run-*.log. Full match
+  -> git diff --stat origin/main...HEAD, land.sh, tell qa. rp98 (snapprio t1/t2 on the same build, unit skasm-rp98) queued
+  after it: ours' per-step output for the snapprio fit.
+- P1 SKETCH-SNAP-PRIORITY-CROWDED: analysis so far in ~/tmp/skasm/snapprio-notes.md (copy below in short) with
+  ~/tmp/skasm/snapsim.py (rule simulator over live t1) and snaptab.py (per-click approach table). Live: light radius ~10.4
+  px; a held point goes at ~8.6 px vs an equal-rank point (c1 le vs arc centre, c3 line start vs model vertex), but holds
+  to ~10.4 vs the Origin / an edge midpoint; a model vertex takes a held sketch midpoint as soon as in reach; after a
+  1-move jump, first pick = first along the jump path (sweep; c1 arc centre, c3 vertex) except a sketch point beats the
+  Origin (c5); fast 8-move paths light the near-side candidate and hold it (c5 Origin). snapsim sweep + path-start
+  exclusion + R 8-8.7 fits all c1; c2-c5 need ranks. Ours: sketch_mode.rs ~2687 held_target (snap_target), INFERENCE_PX
+  7.5, inference.rs SNAP_RADIUS_PX 7.5. Fit, a test per cluster, replay (rp98 base), qa runs close zoom after.
+- SKETCH-TANGENT-ARC-END-VERTICAL (P2): live2's ta1218-vert a-h, f1-f23 (f9-f23 queued 9ecb273b53/56250e969a; f7/f8
+  b7c866ef42). Rule so far (fits all + ev1214, sk35-drag-end, hm1218-glyphs s98, hm1218-arcs s70): the FIRST move after
+  the start click keeps the start's H/V with the end iff it is within ~19 px (18 keeps, 21 drops) OR its tangent arc
+  sweeps from 90 deg up to an edge between 93.5 and 102.7 (f22 86.3 drops; px rounding: (38,8)=(29,29) px exactly 90).
+  Asked live2 for (38,7.8) ~88.6, (38,9.2) ~97.9, (38,9.6) ~100.4 to pin the edges. Draft code (OUTDATED rule: angle>45
+  OR >43 px) in ~/tmp/skasm/sm_vert.rs (a full copy of sketch_mode.rs: field tangent_start_aside set on the first
+  pointer_move after the start click, own_start = chain_end when aside; tangent_start_left_aside(); test
+  a_tangent_arcs_start_aligns_with_its_end_only_after_...; arcs_take_no_alignment_with_their_own_start gains a near
+  first move). Rework the rule there, then port as a diff onto the landed main (never cp the whole file).
 - Moved to psui by qa: SKETCH-PARALLEL-OTHER-SKETCH-WAKE.
 - LANDED earlier: preach, salign-c, SKETCH-DIM-CONCENTRIC (qa closed, flow 598/598), text box corners,
   SKETCH-DRAG-CARRY-SEL 7c9ed53491 (qa 755/755; escsel-sk also matches on my build, psui's rr14 binary was stale).
