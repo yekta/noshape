@@ -47,6 +47,10 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   s79). Sketch 1 on Top: line (10,0)-(30,0), construction line x=0, Tangent arc from (30,0): hover (38,10) 300 ms, hover (30,20) 700 ms,
   click (30,20). Same arc (centre (30,10.12), r 10.12) in both; live adds TANGENT only, ours also VERTICAL (6 constraints live / 7 ours):
   a tangent arc's end straight above its start takes no vertical inference in live.
+- [ ] **P2 SKETCH-PATTERN-DIRECTION-ANCHOR (skasm)** (qa; hm1218-patclick a-g t1+t2 on green 008910b4ea: 12/14, 666/694; only g
+  differs, both takes at s39). Two lines (0,0)-(10,0) then (0,-10)-(10,-10), click the first, shift-click the second, Linear pattern, empty
+  click commits (as live). Same 3 instances 25 mm apart, but live's construction direction line runs (0,-9.78)-(25,-9.78), from the
+  shift-clicked (last) line's start; ours (0,0)-(25,0), from the first. Live also marks the 4 instance lines "used"; ours doesn't.
 
 ## qa 12-18 07:0x: a face's right-click menu names the feature that created it, live the last feature that changed it (hm1218-edit s157); owner psui
 - [ ] **P1 FACE-MENU-LAST-FEATURE (psui; core if the face's last-changing feature isn't in the model's naming)** (qa; hm1218-edit t1+t2 on
