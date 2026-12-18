@@ -649,6 +649,7 @@ pub fn move_face(ev: &mut EvalCtx) -> FResult<()> {
             offset_by_booleans(ev, bi, &faces, dist).map_err(|_| fe(failed_msg))?;
             continue;
         }
+        let mut fills = Vec::new();
         let res = match translate_dir {
             None => match k::offset_faces(&body.shape, &shapes, dist) {
                 Ok(r) if r.shape.is_valid() && r.shape.count(ShapeType::Solid) > 0 => r,
@@ -691,12 +692,16 @@ pub fn move_face(ev: &mut EvalCtx) -> FResult<()> {
                     }
                     continue;
                 }
+                fills = notch_fills(&body.shape, &shapes, &each);
                 match k::offset_faces_each(&body.shape, &shapes, &each) {
                     Ok(r) if r.shape.is_valid() && r.shape.count(ShapeType::Solid) > 0 => r,
                     // As Offset: booleans when every face moves the same way
                     // (else a face moved through the far side came out invalid).
                     _ if each.iter().all(|e| (e - each[0]).abs() < 1e-12) => {
                         offset_by_booleans(ev, bi, &faces, each[0]).map_err(|_| fe(failed_msg))?;
+                        if !fills.is_empty() {
+                            fuse_fills(ev, bi, &body.faces[faces[0]], fills).map_err(|_| fe(failed_msg))?;
+                        }
                         continue;
                     }
                     _ => return err(failed_msg),
@@ -706,6 +711,9 @@ pub fn move_face(ev: &mut EvalCtx) -> FResult<()> {
         let offset_role = |n: &Name| Role::Offset(n.clone());
         let names = ev.name_result(&[&body.shape_names()], &res.history, &res.shape, &BTreeMap::new(), Some(&offset_role));
         ev.replace_body(bi, res.shape, names);
+        if !fills.is_empty() {
+            fuse_fills(ev, bi, &body.faces[faces[0]], fills).map_err(|_| fe(failed_msg))?;
+        }
     }
     // A part moved to nothing (live mf-side-through: a side offset the part's length in) fails. (Its volume by the
     // plain estimate first: the exact one took 135 ms of a threaded screw's Move face.)
@@ -847,6 +855,86 @@ fn face_slab(f: &Shape, d: f64) -> FResult<Shape> {
         }
     }
     err("Could not offset selected faces as requested.")
+}
+
+/// Planes moved out of the part where its own material passes through them (c2-impeller-loft's Move face 2: the loft
+/// rises into a plate's end face, lower further out): live's extension is the part's whole section just behind the
+/// planes within their extent, where OCCT's offset carries the notched outline along. The prisms to add, if any.
+fn notch_fills(body: &Shape, shapes: &[Shape], each: &[f64]) -> Vec<Shape> {
+    const EPS: f64 = 1e-6;
+    let mut fills = Vec::new();
+    let mut done = vec![false; shapes.len()];
+    for i in 0..shapes.len() {
+        if done[i] || each[i].abs() < 1e-12 {
+            continue;
+        }
+        let Some(pl) = shapes[i].face_plane().ok().flatten() else { continue };
+        let n = pl.unit_normal();
+        let v = n * each[i];
+        let u = v.normalize();
+        let coplanar = |s: &Shape| s.face_plane().ok().flatten().is_some_and(|q| q.unit_normal().dot(n).abs() > 1.0 - 1e-9 && (q.origin - pl.origin).dot(n).abs() < 1e-9);
+        let group: Vec<usize> = (i..shapes.len()).filter(|&j| !done[j] && (each[j] * shapes[j].face_plane().ok().flatten().map_or(0.0, |q| q.unit_normal().dot(n)) - each[i]).abs() < 1e-12 && coplanar(&shapes[j])).collect();
+        // The planes' extent in the frame of the box clipping the fill (Y = u × X).
+        let (x, y) = (pl.unit_x(), u.cross(pl.unit_x()));
+        let (mut lo, mut hi) = (DVec2::splat(f64::MAX), DVec2::splat(f64::MIN));
+        let mut area = 0.0;
+        let mut corners = Vec::new();
+        for &j in &group {
+            done[j] = true;
+            let Ok(bb) = shapes[j].bounding_box(true) else { return Vec::new() };
+            for c in 0..8 {
+                let p = DVec3::new([bb.min.x, bb.max.x][c & 1], [bb.min.y, bb.max.y][(c >> 1) & 1], [bb.min.z, bb.max.z][c >> 2]) - pl.origin;
+                let q = DVec2::new(p.dot(x), p.dot(y));
+                (lo, hi) = (lo.min(q), hi.max(q));
+            }
+            for c in shapes[j].vertices().iter().filter_map(|v| v.vertex_point().ok()) {
+                corners.push(DVec2::new((c - pl.origin).dot(x), (c - pl.origin).dot(y)));
+            }
+            area += shapes[j].area().unwrap_or(0.0);
+        }
+        // (Each side on the planes' corner within 1 µm of it, not on the box's margin: c2-impeller-loft's fill floor 5 µm
+        // under the plate's underside stayed a strip of its own, live's underside is one face.)
+        let snap = |b: f64, k: usize| corners.iter().map(|c| c[k]).filter(|c| (c - b).abs() < 1e-6).min_by(|c, d| (c - b).abs().total_cmp(&(d - b).abs())).unwrap_or(b);
+        let (lo, hi) = (DVec2::new(snap(lo.x, 0), snap(lo.y, 1)), DVec2::new(snap(hi.x, 0), snap(hi.y, 1)));
+        // Moved out of the part only.
+        let Some(p) = inner_point(&shapes[i]) else { continue };
+        if !matches!(body.classify_point(p + u * EPS, EPS * 1e-3), Ok(k::PointClass::Outside)) {
+            continue;
+        }
+        let origin = pl.origin - u * EPS;
+        // (The section comes as the faces of each region the part's faces bound: each one's prism clipped alone.)
+        let fill = || -> k::Result<Vec<Shape>> {
+            let caps = k::section_caps(body, &k::Plane::new(origin, u, x))?;
+            // (Past the prisms' ends: OCCT's common of a prism inside the box with both ends on its faces was empty.)
+            let bx = k::make_box(&k::Plane::new(origin - u * 1e-3 + x * lo.x + y * lo.y, u, x), hi.x - lo.x, hi.y - lo.y, v.length() + 2e-3)?;
+            let mut pieces = Vec::new();
+            let mut vol = 0.0;
+            for prism in k::extrude(&caps, v + u * EPS)?.shape.solids() {
+                let r = k::common(&prism, &bx)?.shape;
+                let m = k::volume_properties(&r)?.mass;
+                if m > 0.0 {
+                    vol += m;
+                    pieces.push(r);
+                }
+            }
+            Ok(if vol > area * (v.length() + EPS) * (1.0 + 1e-4) { pieces } else { Vec::new() })
+        };
+        fills.extend(fill().unwrap_or_default());
+    }
+    fills
+}
+
+/// The prisms of [`notch_fills`] added to the moved part.
+fn fuse_fills(ev: &mut EvalCtx, bi: usize, parent: &Name, fills: Vec<Shape>) -> FResult<()> {
+    use super::sheetmetal_util::{bool_named, body_named, tool_named};
+    let feature = ev.feature;
+    let body = ev.ctx.bodies[bi].clone();
+    let tools: Vec<_> = fills.into_iter().map(|f| tool_named(f, |_| Arc::new(TopoName::face(feature, Role::Offset(parent.clone()))))).collect();
+    let (shape, names) = bool_named(ev, k::BooleanOp::Fuse, &body_named(&body), &tools)?;
+    let un = k::unify_same_domain(&shape)?;
+    let names = ev.name_result(&[&crate::regen::eval::names_for(&shape, names)], &un.history, &un.shape, &BTreeMap::new(), None);
+    ev.replace_body(bi, un.shape, names);
+    Ok(())
 }
 
 /// Move face (offset) by booleans, where OCCT's offset fails: each face's slab

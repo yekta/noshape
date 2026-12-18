@@ -8351,3 +8351,70 @@ fn impeller_fillet_29_builds_lives_v_corner_faces() {
         assert!((a - area).abs() < 0.005 * area, "{a:.4} mm² in box {lo:?} {hi:?} (live {area})");
     }
 }
+
+/// Probe: a plate's end face moved 50 mm through a hollow tube.
+/// A plate x 60..160, y ±40, z 20..24, then `blocks` (x, y) z 10..34 added, then `rods` (x from, length, radius,
+/// operation) along x round y 0, z 15.
+type Span = (f64, f64);
+
+fn plate_with(blocks: &[(Span, Span)], rods: &[(f64, f64, f64, &'static str)]) -> Studio {
+    let mut s = Studio::new();
+    let rect = |x: (f64, f64), y: (f64, f64)| [(x.0, y.0), (x.1, y.0), (x.1, y.1), (x.0, y.1)];
+    for (i, &(x, y)) in std::iter::once(&((60.0, 160.0), (-40.0, 40.0))).chain(blocks).enumerate() {
+        let mut sk = noshape_sketch::Sketch::new();
+        polyline(&mut sk, &rect(x, y), true);
+        let plane = Reference::FeaturePlane(top_plane_at(&mut s, if i == 0 { 20.0 } else { 10.0 }));
+        let sid = s.sketch(plane, sk);
+        let region = s.region(sid);
+        s.add("extrude", move |p| {
+            p.set("entities", q(region));
+            p.set("depth", expr(if i == 0 { "4 mm" } else { "24 mm" }));
+            p.set("operationType", en(if i == 0 { "NEW" } else { "ADD" }));
+            p.set("defaultScope", ParamValue::Bool(true));
+        });
+    }
+    for &(x0, len, r, op) in rods {
+        let pl = s.add("cPlane", move |p| {
+            p.set("entities", q(Reference::Plane(DatumPlane::Right)));
+            p.set("offset", expr(&format!("{x0} mm")));
+        });
+        let mut sk = noshape_sketch::Sketch::new();
+        sk.add_circle(DVec2::new(0.0, mm(15.0)), mm(r));
+        let sid = s.sketch(Reference::FeaturePlane(pl), sk);
+        let region = s.region(sid);
+        s.add("extrude", move |p| {
+            p.set("entities", q(region));
+            p.set("depth", expr(&format!("{len} mm")));
+            p.set("operationType", en(op));
+            p.set("defaultScope", ParamValue::Bool(true));
+        });
+    }
+    s
+}
+
+/// Move face of a plate's end face 50 mm out (live 12-17 c307; c2-impeller-loft's Move face 2, the loft rising into a
+/// plate's end face).
+#[test]
+fn a_face_moved_out_over_the_parts_own_material_fills_it() {
+    // A rod r 8 rising into the end face (to z 23), r 6 further out (to z 21): live's extension is a full slab over
+    // both, not the end face's notch carried along. A channel cut through the end face stays (live too).
+    let rods = plate_with(&[], &[(50.0, 20.0, 8.0, "ADD"), (5.0, 45.0, 6.0, "ADD")]);
+    let channel = plate_with(&[((5.0, 160.0), (40.0, 50.0)), ((5.0, 55.0), (-30.0, 40.0))], &[(5.0, 65.0, 8.0, "REMOVE")]);
+    for (name, mut s, before, after, faces) in [("rods", rods, 40849.643, 56408.605, 11), ("channel", channel, 144190.806, 147460.318, 18)] {
+        let r = s.ok();
+        assert!(near(volume(&r, 0) * 1e9, before, 1e-2), "{name} before: {}", volume(&r, 0) * 1e9);
+        let b = &r.context.bodies[0];
+        let at_60 = |f: &noshape_kernel::Shape| f.bounding_box(true).is_ok_and(|bb| (bb.min.x - mm(60.0)).abs() < 1e-9 && (bb.max.x - mm(60.0)).abs() < 1e-9 && bb.min.y < mm(-39.0));
+        let end = Reference::Face((*b.faces[b.shape.faces().iter().position(at_60).unwrap()]).clone());
+        s.add("moveFace", move |p| {
+            p.set("moveFaces", q(end));
+            p.set("moveFaceType", en("TRANSLATE"));
+            p.set("direction", q(Reference::Plane(DatumPlane::Right)));
+            p.set("translationDistance", expr("50 mm"));
+            p.set("oppositeDirection", ParamValue::Bool(true));
+        });
+        let r = s.ok();
+        assert!(near(volume(&r, 0) * 1e9, after, 1e-2), "{name} after: {} vs live {after}", volume(&r, 0) * 1e9);
+        assert_eq!(r.context.bodies[0].shape.faces().len(), faces, "{name}");
+    }
+}
