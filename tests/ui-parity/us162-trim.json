@@ -4,6 +4,7 @@
  "area": "sketch",
  "source": "live: depth batch 162 (sketch Use on a box), 2026-12-04",
  "start": "empty",
+ "live_defects": [{"steps": [[60, 76]], "keys": ["sketch.entities", "sketch.constraints", "sketch.geometry"], "why": "Live drew no line from the clicks at steps 58 and 60, though both land on (0, -15) and (0, 25) by the view's projection; ours draws it, so the sketch has one more line from here on. A live artefact (lead 12-18): not compared, no retake"}],
  "steps": [
   {
    "do": "click",
