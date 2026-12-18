@@ -2573,13 +2573,117 @@ fn the_dimension_tool_picks_a_rim_or_a_line_to_6_px_above_and_5_below(cx: &mut T
             Some(noshape_sketch::Curve2::Line { a, b }) => (a + b) * 0.5,
             _ => unreachable!(),
         };
-        let down = ed.screen_map.unwrap().2;
-        v.in_sketch_reach(e, on - down * px, cx)
+        // The pointer on the pixel `px` up from the one that drew it, by its pixel point (half a pixel right and up).
+        let (o, ex, ey) = ed.screen_map.unwrap();
+        let at = on_screen_in(v, on, cx).unwrap();
+        let pixel = at - DVec2::new(0.5, -0.5);
+        assert!((pixel - pixel.round()).length() < 0.01, "{kind:?} drawn by a whole pixel's click: {at}");
+        let s = at - DVec2::new(0.0, px);
+        v.in_sketch_reach(e, o + ex * s.x + ey * s.y, cx)
     });
     for kind in [noshape_sketch::EntityKind::Circle, noshape_sketch::EntityKind::Line] {
         let picked = [6.0, 7.0, -5.0, -6.0].map(|px| reach(cx, kind, px));
         assert_eq!(picked, [true, false, true, false], "{kind:?} picked at 6 and 7 px above, 5 and 6 px below");
     }
+}
+
+/// Live2 hm1217-hovreach (2 takes alike): with the Dimension tool a line lights 4 px off it after a hover (f: arriving
+/// at 3 px, then 1 px on), but after a pick at 3 px, Esc x2 and d, the 1 px step on lights nothing (c); away to an empty
+/// spot and back it lights again (e).
+#[gpui::test]
+fn after_a_dimension_pick_and_esc_the_line_stays_unlit_until_the_pointer_leaves_it(cx: &mut TestAppContext) {
+    let (window, view) = line_then_dimension_tool(cx, "dim-pick-esc-hover");
+    let (line, line_pick, mid, n) = cx.update(|cx| {
+        let v = view.read(cx);
+        let (d, ed) = (v.sketch_data(cx).unwrap(), v.sketch.as_ref().unwrap());
+        let line = d.sketch.entities().find(|e| e.kind() == noshape_sketch::EntityKind::Line).unwrap().id;
+        let Some(noshape_sketch::Curve2::Line { a, b }) = d.sketch.curve(line) else { panic!("a line") };
+        let (sa, sb) = (on_screen_in(v, a, cx).unwrap(), on_screen_in(v, b, cx).unwrap());
+        let pick = v.built.as_ref().unwrap().picks.ids_for(&Reference::SketchEntity { sketch: ed.feature, entity: line.0 }).first().copied().unwrap();
+        (line, pick, (sa + sb) * 0.5, (sb - sa).perp().normalize())
+    });
+    let move_to = |cx: &mut TestAppContext, at: DVec2, gpu: Option<u32>| {
+        cx.update_window(window, |_, w, cx| {
+            view.update(cx, |v, cx| {
+                let vp = v.viewport.clone();
+                vp.update(cx, |vp, _| vp.place_pointer(at));
+                v.on_viewport_event(&vp, &ViewportEvent::PointerMove { position: at, modifiers: Modifiers::default() }, w, cx);
+                v.on_viewport_event(&vp, &ViewportEvent::Hover(gpu), w, cx);
+            });
+        })
+        .unwrap();
+        draw(cx, window);
+    };
+    let lit = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().hover);
+    let (at3, at4, away) = (mid + n * 3.0, mid + n * 4.0, mid + n * 100.0);
+    move_to(cx, at3, Some(line_pick));
+    move_to(cx, at4, Some(line_pick));
+    assert_eq!(lit(cx), Some(line), "f: lit at 4 px after 3");
+    move_to(cx, away, None);
+    move_to(cx, at3, Some(line_pick));
+    click(cx, window, &view, (at3.x, at3.y));
+    assert_eq!(cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().tool_picks()), vec![line], "the click at 3 px picks the line");
+    keys(cx, window, &["escape", "escape", "d"]);
+    assert_eq!(cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().tool), Tool::Dimension);
+    move_to(cx, at4, Some(line_pick));
+    assert_eq!(lit(cx), None, "c: after the pick and Esc, a 1 px step lights nothing");
+    move_to(cx, at3, Some(line_pick));
+    assert_eq!(lit(cx), None, "c: nor a step back");
+    move_to(cx, away, None);
+    move_to(cx, at4, Some(line_pick));
+    assert_eq!(lit(cx), Some(line), "e: away and back, lit again");
+}
+
+/// Live2 hm1217-dimslope2 (2 takes alike): the Dimension tool's reach of a line grows with its slope, a square round the
+/// pointer's pixel, not a distance: 6 px above a level line and 5 below, 8 and 7 at 45°. Each line is drawn by live's
+/// page-pixel clicks; each probe is the farthest pixel live picked and the next one out, at 30 % and 60 % along it, above
+/// and below (5° at 30 % above: live also picked 7 px out, the square's one miss of 160).
+#[gpui::test]
+fn the_dimension_tool_reaches_a_sloped_line_through_a_screen_square(cx: &mut TestAppContext) {
+    // The line's run in live's page px, then (picked, not picked) probes from its start.
+    type Px = (f64, f64);
+    let slopes: [(Px, [(Px, Px); 4]); 5] = [
+        ((146., 0.), [((44., -6.), (44., -7.)), ((44., 5.), (44., 6.)), ((88., -6.), (88., -7.)), ((88., 5.), (88., 6.))]),
+        ((145., -12.), [((44., -10.), (44., -12.)), ((45., 1.), (45., 2.)), ((85., -14.), (85., -15.)), ((86., -2.), (86., -1.))]),
+        ((140., -38.), [((40., -19.), (39., -20.)), ((45., -6.), (45., -5.)), ((83., -30.), (83., -31.)), ((86., -17.), (86., -16.))]),
+        ((125., -72.), [((34., -29.), (34., -30.)), ((40., -16.), (40., -15.)), ((71., -50.), (72., -52.)), ((78., -37.), (80., -37.))]),
+        ((102., -102.), [((25., -36.), (24., -37.)), ((36., -26.), (36., -25.)), ((56., -67.), (55., -68.)), ((66., -56.), (67., -56.))]),
+    ];
+    let starts = [(150., 300.), (450., 300.), (750., 300.), (150., 600.), (450., 600.)];
+    let (window, view) = sketch_with(cx, "dim-slope", Tool::Line);
+    // Each line where live's clicks drew it, through their pixel points (no inference moving an end).
+    for ((x, y), ((dx, dy), _)) in starts.iter().zip(&slopes) {
+        cx.update(|cx| view.update(cx, |v, cx| {
+            let (o, ex, ey) = v.sketch.as_ref().unwrap().screen_map.unwrap();
+            let at = |s: DVec2| o + ex * (s.x + 0.5) + ey * (s.y - 0.5);
+            let (a, b) = (at(DVec2::new(*x, *y)), at(DVec2::new(x + dx, y + dy)));
+            v.with_sketch(cx, |_, d| d.sketch.add_line(a, b));
+        }));
+    }
+    keys(cx, window, &["escape", "escape"]);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Dimension, w, cx))).unwrap();
+    draw(cx, window);
+    cx.update(|cx| {
+        let v = view.read(cx);
+        let (d, ed) = (v.sketch_data(cx).unwrap(), v.sketch.as_ref().unwrap());
+        let (o, ex, ey) = ed.screen_map.unwrap();
+        let lines: Vec<_> = d.sketch.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Line).map(|e| e.id).collect();
+        assert_eq!(lines.len(), 5);
+        for (i, (e, ((dx, dy), probes))) in lines.iter().zip(&slopes).enumerate() {
+            let Some(noshape_sketch::Curve2::Line { a, b }) = d.sketch.curve(*e) else { panic!("a line") };
+            let (sa, sb) = (on_screen_in(v, a, cx).unwrap(), on_screen_in(v, b, cx).unwrap());
+            let pixel = sa - DVec2::new(0.5, -0.5);
+            assert!((pixel - pixel.round()).length() < 0.01 && (sb - sa - DVec2::new(*dx, *dy)).length() < 0.01, "line {i} drawn by live's pixel clicks: {sa} {sb}");
+            // A probe's plane point is its pixel point, as a click's: the line's start moved by live's step.
+            let reach = |(px, py): (f64, f64)| {
+                let s = sa + DVec2::new(px, py);
+                v.in_sketch_reach(*e, o + ex * s.x + ey * s.y, cx)
+            };
+            for (j, (near, far)) in probes.iter().enumerate() {
+                assert_eq!((reach(*near), reach(*far)), (true, false), "line {i} probe {j}: picked at {near:?}, not at {far:?}");
+            }
+        }
+    });
 }
 
 /// Live session-1118 2d (retaken 3 of 3): in the iso view a rectangle's bottom line picked with the Dimension tool and a

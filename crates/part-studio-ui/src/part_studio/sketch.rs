@@ -536,7 +536,7 @@ impl PartStudioView {
             // remembered place, a region's outline after ✓); the viewport's next pick lights what is under the pointer.
             self.hover = None;
             (self.ui.hover_pick, self.ui.hover_raw, self.ui.sketch_gpu_hover) = (None, None, None);
-            (self.ui.sketch_hover_held_at, self.ui.sketch_hover_held_by_esc) = (None, false);
+            (self.ui.sketch_hover_held_at, self.ui.sketch_hover_held_by_esc, self.ui.sketch_hover_spent) = (None, false, None);
             self.doc.update(cx, |d, _| d.sketch_fillet_radius = Some(ed.fillet_radius));
             self.dim_input = None;
             (self.opts.editing_sketch, self.opts.sketch_plane, self.opts.sketch_dragging) = (None, None, false);
@@ -1133,8 +1133,8 @@ impl PartStudioView {
 
     /// Whether sketch entity `e` is within live's pick reach of plane point `p`, on screen
     /// (SKETCH-SCREEN-SPACE-REACH): a point in its 16 px pick square (live tarc581); a curve outside the sketch's regions within the 5 px square round
-    /// the pointer (woolsthorpe MOUSE_PICK_RADIUS_PX), inside one 7 px straight out. The Dimension tool reaches a line
-    /// or a rim 6 px above it and 5 below (live2 hm1217-dimreach).
+    /// the pointer (woolsthorpe MOUSE_PICK_RADIUS_PX), inside one 7 px straight out. The Dimension tool reaches a curve
+    /// in a square round the pointer's pixel (live2 hm1217-dimreach, hm1217-dimslope2).
     pub(super) fn in_sketch_reach(&self, e: noshape_sketch::EntityId, p: DVec2, cx: &App) -> bool {
         let Some(ed) = self.sketch.as_ref() else { return false };
         let Some(d) = self.sketch_data(cx) else { return false };
@@ -1142,11 +1142,19 @@ impl PartStudioView {
         // Live (live2 11-17 hover-p0): a line lights to 7 px in sketch mode (8 gives the region or plane), a point to 10.
         // (Between the last offset that lights and the first that doesn't: 7 / 8 px; live fc11d's iso walk lit a 16° line
         // 8 px below it, 7.69 across, and not 9, 8.65.) Trim's piece lights to 6 px, not 7 (live2 sktools-1118).
-        // The Dimension tool lights and picks a line or a circle's rim to 6 px above it and 5 below, not 7 / 6: 6 px from
-        // the pointer's spot half a pixel lower (live2 hm1217-dimreach a, b, c1; sketch-snaps 11-13's 8 px is outvoted).
-        let dim_at = |p: DVec2| ed.screen_map.map_or(p, |(_, _, down)| p + down * 0.5);
+        // The Dimension tool lights and picks a curve in a square of half side 5.76 px round the point 1 px right of
+        // the pointer's pixel and a quarter pixel below it, by what a click there draws (its pixel point, half a pixel
+        // right and up): a level line or a rim to 6 px above and 5 below, a 45° line to 8 and 7 (live2 hm1217-dimreach
+        // a, b, c1; hm1217-dimslope2 at 0-45°, 159 of 160 probes; a distance missed 22).
+        let dim_at = |p: DVec2| match ed.screen_map {
+            Some((o, ex, ey)) => {
+                let c = ed.pick_pixel_centre(p, Some(self.viewport.read(cx).pointer_position())) + DVec2::new(0.5, -0.25);
+                o + ex * c.x + ey * c.y
+            }
+            None => p,
+        };
         let curve_r = ed.world_per_px * match ed.tool {
-            Tool::Dimension => 6.0,
+            Tool::Dimension => 5.76,
             // A lone circle or arc lights whole, 8 px either side (DECISIONS 12-16, live2 hms1216-trim-*).
             Tool::Trim if matches!(d.sketch.kind(e), Some(noshape_sketch::EntityKind::Circle | noshape_sketch::EntityKind::Arc)) && d.sketch.meets_nothing(e) => 8.5,
             Tool::Trim => 6.5,
@@ -1164,9 +1172,9 @@ impl PartStudioView {
             // Inside a region straight out from the curve, not a square round the pointer: live2 11-17's slanted iso
             // lines light to 7 px across them, 8 gives the region (a square's reach is ~9.6 px across a 30° line).
             (None, Some(_)) if d.text_of_entity(e).is_some() => true,
+            (None, Some(m)) if ed.tool == Tool::Dimension => d.sketch.screen_box_distance_to(e, dim_at(p), &m).is_some_and(|x| x <= curve_r),
             (None, Some(m)) if ed.tool != Tool::Select || self.sketch_region_pick_at(p).is_some() => {
-                let at = if ed.tool == Tool::Dimension { dim_at(p) } else { p };
-                d.sketch.screen_distance_to(e, at, &m).is_some_and(|x| x <= curve_r)
+                d.sketch.screen_distance_to(e, p, &m).is_some_and(|x| x <= curve_r)
             }
             (None, Some(m)) => d.sketch.screen_box_distance_to(e, p, &m).is_some_and(|x| x <= ed.world_per_px * OUTSIDE_SQUARE),
             (None, None) => d.text_of_entity(e).is_some() || d.sketch.curve(e).is_some_and(|c| c.closest(p).2 <= r),
@@ -1721,6 +1729,15 @@ impl PartStudioView {
         self.sketch.as_ref().is_some_and(|ed| ed.tool.draws() || matches!(ed.tool, Tool::Trim | Tool::Offset))
     }
 
+    /// The open sketch's entity scene pick `id` stands for.
+    fn sketch_entity_of_pick(&self, id: u32) -> Option<noshape_sketch::EntityId> {
+        let feature = self.sketch.as_ref()?.feature;
+        match self.built.as_ref()?.picks.get(id).map(|t| &t.reference)? {
+            Reference::SketchEntity { sketch, entity } if *sketch == feature => Some(noshape_sketch::EntityId(*entity)),
+            _ => None,
+        }
+    }
+
     /// Nothing under the pointer hovers until it moves (an entity just mirrored, a chain ended by Esc).
     fn hold_sketch_hover(&mut self, at: DVec2) {
         self.ui.sketch_hover_held_at = Some(at);
@@ -1742,6 +1759,14 @@ impl PartStudioView {
             return true;
         }
         let id = &self.sketch_hover_id(gpu_id, cx);
+        let id = &match self.ui.sketch_hover_spent {
+            Some(spent) if id.is_some_and(|i| self.sketch_entity_of_pick(i) == Some(spent)) => None,
+            Some(_) => {
+                self.ui.sketch_hover_spent = None;
+                *id
+            }
+            None => *id,
+        };
         self.ui.sketch_gpu_hover = Some((gpu_id, *id));
         // A glyph's clear margin (not its tile) gives way to the open sketch's entity under the pointer (live sk2-1121
         // dim-circle-rims: a 5 mm circle's rim 1 px below its glyph's tile lights the circle).
@@ -3029,6 +3054,8 @@ impl PartStudioView {
         // one is the tool's: the box goes with the tool.
         let leave_dimension = self.dim_input.is_some() && (leave || self.ui.dim_box_typed) && self.sketch.as_ref().is_some_and(|s| s.tool == Tool::Dimension && s.dim_edit.is_some());
         let drew = self.sketch.as_ref().is_some_and(|s| s.tool.draws());
+        let dim_picks = self.sketch.as_ref().filter(|s| s.tool == Tool::Dimension).map(|s| s.tool_picks()).unwrap_or_default();
+        let under = self.ui.sketch_gpu_hover.and_then(|(_, id)| self.sketch_entity_of_pick(id?)).filter(|e| dim_picks.contains(e));
         let cancelled = self.sketch.as_mut().map(|s| s.cancel() && (!leave_dimension || s.cancel())).unwrap_or(false);
         // The plane a drawing tool left unlit lights at the next pick, also when it is the id under the pointer
         // (live2 hms1215-line-h-iso s109).
@@ -3038,6 +3065,14 @@ impl PartStudioView {
         if cancelled && mid_shape {
             self.hold_sketch_hover(self.viewport.read(cx).pointer_position());
             self.ui.sketch_hover_held_by_esc = true;
+        }
+        if cancelled && under.is_some() {
+            self.ui.sketch_hover_spent = under;
+            self.hover = None;
+            if let Some(ed) = &mut self.sketch {
+                ed.hover = None;
+            }
+            self.refresh_scene(false, cx);
         }
         if self.sketch.as_ref().is_some_and(|s| s.offset_pending.is_none())
             && let Some(ui) = self.ui_mut()
