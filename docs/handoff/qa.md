@@ -19,7 +19,7 @@ Linux ...101, Windows ...087 (logs /root/qa-scratch/relchk-I9DK/). **Open:** qa-
 two-section ball loft lofts copies of its sections" -> compat/f4green.log (Fillet 4 vs 0.4.102 1140; branch measured 1143). Send lead + core,
 then mark TICKETS FILLET4-LOFTCOPY-SPEED fixed. (3) psui DIM-PLACE-PICKS-CURVE (TICKETS 7889b2cd15): when psui's fix lands, rescore
 `uis-q.sh <tag> 'hm1217-flow--t[0-9]+|hm1217-dimslope2-s05--t[0-9]+' 4` on the first green with it (flow 598/598 on 2f8e1b83 = bar).
-FILLET8-KNIFE-SPEED (core 967f9e9030, Fillet 8 141 -> 145 ms) also queued; mark fixed when on main. Main red 06:05-~06:50 (GCC 13, lead's 74bd71c195).
+FILLET4 + FILLET8 fixed on green 74bd71c195 (TICKETS e2f5ab3fe9, 285a8bb703). 17:00 now waits only on DIM-PLACE (psui d11d4ba7). Main red 06:05-~06:50 (GCC 13, lead's 74bd71c195).
 
 **Scoring queue** (uis-q.sh units, run in name order after the previous is idle, each on the newest green; logs suites/<tag>.log
 UIS-RESULT): qa-uis-edit1218 (hm1218-edit t1+t2), qa-uis-escsk1218 (escsel-sk on a green with 7c9ed53491), qa-uis-kbracket1218
@@ -43,8 +43,9 @@ checks that our dialog really opens with it. Then rescore edit1218.
 e4f478610d). c2-fan-blade-sweep Extrude 8: flat vs v0.4.102 on ymini; lead: check vs v0.4.89 after the smoke (needs a 0.4.89 CLI built on
 ymini, ab2sha.sh build fn); if flat, drop as vibex9 one-pass noise.
 
-**emptyq3** (qa-uip-emptyq3, suites/1217-2129-ccbaf442-emptyq3): on EMPTYQ3-DONE file still-differing rows in TICKETS by owner (sketch
-rows -> skasm first), report to lead.
+**emptyq3 -> emptyq4** (lead 08:0x): emptyq3 finished on old green ccbaf442 (196/711 match; 71 unrun). Before filing, the 515
+non-matching (incl. the 71) rerun on green 71d4ef71: unit qa-uip-emptyq4 (bin/uip-emptyq3.sh with LIST=suites/1218-0808-71d4ef71-emptyq4/list.txt,
+4 parts <= 85 min, summary.txt "EMPTYQ3-DONE ..."). Then file only what still differs, by owner, sketch rows -> skasm first; report to lead.
 
 **bool's main fix**: superseded by the revert e96019439e (A/B'd). **Disk**: remove worktrees qa-bisect + qa-bisect2 by exact name once
 qa-rel0103 and the ymini A/Bs are done (lead OK'd keeping them until then).
