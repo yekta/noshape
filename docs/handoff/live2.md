@@ -41,10 +41,13 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   sweeps ~87-101.5 deg (skasm has it). thinreach-rb t1+t2 (true 1 mm rebate, c324/genrb.py) in 9ecb273b53. core impeller #31 -> live/core/impeller-ex31-1218
   (c332, FS at rollback). ev1215-probe-config-switch-undo-button-2 retaken (ba74d40dd6; old take hit the tab bug). Recorder docui.js fixed (RECORDER 12-18.1/.2):
   off-screen doc tabs scrolled in; doc_tab 'Part Studio 1' -> the run's copy first (lane 4 doc has its own 'Part Studio 1' tab).
-- IN FLIGHT hm1218-vars (lead 12:5x, user's variable reports; 2 takes -> qa + psui/skasm): c331/gen.py -> seeds hm1218-vars-{a..e}--t1/t2 (a VS #w, b
-  PS Variable feature + undo/redo, c #w*2, d two sketches, e rollback above #w); readers c331/js/st.js (REST, PS from URL) + dimtxt.js. Probe a--t1 on
-  L4: runs 1-3 bad (c331/bad: off-screen tab, wrong tab, zoom: empty copy after the VS trip drew at ~3.3 mm/px -> 'f' added after 'n'). Run 4
-  (unit l24-vars-p4d) was queued; check its out: PS reads eid==runEid, box 80x30x10, LENGTH #w 80 -> 85. Then all 10 takes on L4 (Extrude sticky).
+- DONE 12-18 15h: thinreach-rb t1 retaken with hlogs before the right-clicks (qa; wall+step preselect edge JHV); hm1218-mface-menu t1/t2 (psui,
+  c334, 94c56a72c4: moved face/edge/top menus all 'Edit Extrude 1…'). Recorder: docui clears __nav2vc on doc_tab (12-18.3, stale camera after a tab trip);
+  run.mjs logs per-move times in step.mt (12-18.4, psui).
+- IN FLIGHT hm1218-vars (lead 12:5x; 2 takes -> qa + psui/skasm): c331/gen.py seeds a..e t1/t2 queued on L4 (unit l24-vars-all, list c331/pall.txt).
+  a--t1 good: box follows #w (80x60x10 -> 85 -> undo 80 -> redo 85 -> 90; first dim scales the rectangle to 80x60). skall/dimtxt read the STORED
+  params (always 80): use pixels: sketch shots' right edge column (x px = 1083 + mm/0.275365 at that camera) and the label glyph (ASCII dump showed 80/85/90).
+  dimtxt.js now also scans viewer uiElements for label strings (from b--t1 on). Summarize with c331/sum.py <name>, then put + report.
 
 - RECORDER: run.mjs writes <out>/<name>.jsonl per step; SIGTERM -> .partial.json; RESUME_FROM=k reruns setup_steps then >=k; c302/merge.py joins.
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
