@@ -32,29 +32,31 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-17 23:21 UTC
+## STATE 2026-12-18 00:00 UTC
 
-FIRST after compaction (lead order ~23:15):
-1. rr13 (escsel only matters; qa scored the dragst cells 9/10, cell i fixed by skasm fc4b3acf): replay tree psui-rr =
-   origin/main afd3f420b4 + cherry-picked a30dc2ef (live2 escsel takes; never push psui-rr). App built on vibex9
-   22:43; the slot ticket waits behind qa's emptyq3 shards. Results ~/tmp/psui/rr13-{0,1,2} on vibex9, log
-   /root/psui-scratch/rr13.log. Check: Escape x2 with no tool keeps the selection and preselection after an orbit,
-   pan, box or sketch drag, and Ctrl+Z keeps the selection (live: always kept). Ours has tests for a plain selection
-   (feel_tests.rs:1939, sketch_box_feel_tests.rs:118). Send the lead the matching count.
-2. tdel-dt-n1 menu (skasm rp86): worktree psui-tm, UNCOMMITTED. In sketch.rs, a text face's menu (text_plane) now
-   has "Curve/surface analysis…" right before "Section view…" (live hm1217-tdel-dt-n1 s40, a DOM read today; the
-   right-click is in the D's counter, >5 px from any outline). The text23-edit-rclick s22 "no analysis" came from a
-   screenshot and is superseded. Tests: a_text_right_clicked_inside_a_letter_has_edit_text and
-   a_text_right_clicked_on_a_letters_outline_has_curve_analysis updated. Filtered run (text menu) on ymini2:
-   /root/psui-scratch/tm-t1.log. Green -> commit "psui: a sketch text's menu has Curve/surface analysis… before
-   Section view… (live2 hm1217-tdel-dt-n1 s40)", full part-studio-ui lib, land. Live menus b/c/d of that take (an
-   outline: analysis, Align view with vertical axis; d: Copy/Transform) are not checked against ours yet.
-3. Then the oldest psui items in qa's emptyq3 results.
-4. rim592 is with live2 (REQUESTS "psui 2026-12-17 21:10 UTC": ext6 retake; s153 cross-sketch PARALLEL probe).
-   Landed 23:0x: 562ce29b (tc586+tc583), 5b1b9453 (pi176 trim); worktrees removed.
-5. Dimension reach: qa confirmed hm1217-flow s123 matches (246 -> 564 of 598; next diff s129 is skasm SKETCH-DIM-CONCENTRIC). qa confirmed the Windows CI fix (run 50160580698 all green). The slope sweep (REQUESTS
-   "psui 2026-12-17 19:18 UTC") is rerunning in 5 parts (~1 h 45 min a lane); fit a model when it arrives.
-   OPEN NOTE: Dimension tool on a slanted line: live click +1 px above (7.06 picks, ours stops ~6.5), hover only 4 px.
+FIRST after compaction:
+1. b6e90de77e (worktree psui-tm; full UI 1290 green): "psui: a sketch text's menu has Curve/surface analysis…
+   before Section view… (live2 hm1217-tdel-dt-n1 s40)". land.sh precheck was running at 00:00
+   (/root/psui-scratch/tm-land.log). Check main by subject; then remove psui-tm (+ host copies). Failed -> fix forward.
+   Live menus b/c/d of that take (an outline: analysis + Align view with vertical axis; d: Copy/Transform) are not
+   compared with ours yet.
+2. rr14 (vibex9, replay tree psui-rr = origin/main 813de53e83, a30dc2ef escsel on main; never push psui-rr):
+   hm1217-escsel-sk--t1/t2. Results ~/tmp/psui/rr14-{0,1} on vibex9; score with
+   `python3 /root/psui-scratch/alldiff2.py /root/projects/noshape-wt/psui-rr <seed> <ours.json>`.
+   rr13 (older build): Escape keeps the selection as live in all 4 takes; ps t1/t2 154/154. sk s56 = carry drag
+   (fixed by skasm 7c9ed53491). sk--t2 s34: a plain click at (9,10) on the level line (px 1133,463) didn't select
+   in ours (t1's same click did). LEAD: if it repeats on main it is a REAL bug (the user's complaint): find it, fix
+   it with a test. Both pass -> note it, move on. Report the count to the lead.
+3. DIMENSION SLOPE (live2 dimslope2, queued ef7b0b18, t1 = t2): Dimension click reach above/below the line:
+   0 deg 6/5, 5 deg 7/5, 15 deg 7-8/6, 30-45 deg 8/6-7. Lead: check whether one screen-aligned SQUARE pick window
+   (half-size ~6 px, pointer spot moved half a pixel down as in dc497d348d) explains all five; if so, make the
+   Dimension pick a square instead of a distance (with a test per slope). Hover reach = pick reach (live2
+   hm1217-hovreach, queued e6ed6281): the 6/5 rule holds for hover too; dimslope2's "2 px" hover was an artefact.
+   This replaces the OPEN NOTE about slanted lines.
+4. New cell (live2): after a pick + Escape, the hover stays off until the pointer leaves: a 1 px step doesn't
+   relight it, re-arriving from far does. Check ours (test), fix if different.
+5. Then the oldest psui items in qa's emptyq3 results.
+   rim592 is with live2 (REQUESTS "psui 2026-12-17 21:10 UTC": ext6 retake; s153 cross-sketch PARALLEL probe).
 6. live2 nout takes (on main 3349fbeab1): replay (n with a side face -> dir (-1,0,0), target face centre slid along
    the view axis, zoom kept; 2nd n -> back; Front plane -> target 0; nothing selected -> nothing).
 7. rr12 rev591-spline-* s77 (low).
