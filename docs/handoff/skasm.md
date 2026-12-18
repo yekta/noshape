@@ -25,8 +25,8 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (live doesn't clear the hover as the pointer moves 37 px off: vperp's L1), (2) the end within 9.9 px of the edge's
   projection; 18 px+ clears. Length, in/out, camera, which edge don't matter. Ends < 7 px from the start: no line.
   Ours: woken_edge_perpendicular / square_to_woken_level_edge (sketch_mode.rs ~3850/3913) use woken_edge whatever lit.
-- wake (live2): one move onto A + 400 ms rest does NOT wake it (a-e); passing over A while leaving its end (f) does.
-  wake2 (A woken by 4 small moves) in flight: k5 waits for it.
+- wake (live2 wake/wake2/wake3): resting on A never wakes it, however the pointer arrives (a-e, wake2); motion ALONG
+  the line wakes it (f). The full rule is in the relay file, newest skasm section: fix k5 s559's woken-line rule from it.
 - qa vperp (0/2 330/842 on f007f5c176): s343/s372 tangent-arc extra HORIZONTAL = 3a82d63253; s160/s177/s211/s245/
   s387/s228 PERP vs H/V = SKETCH-LINE-FROM-EDGE-VERTICAL. My earlier qa reply was cut off: resend with the shas.
 - rp103 (hm1218-vars d/e on skasm-mac): d t1/t2 step 4 .features live {"rows":[],...} / ours null; e t1/t2 step 82
