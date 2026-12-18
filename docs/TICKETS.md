@@ -91,6 +91,8 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   wall (25,1,14.5), which Extrude 2 (Remove) made: live "Edit Extrude 1…, Edit Sketch 1…, …, Delete Extrude 1"; ours names Extrude 2 /
   Sketch 2. The take doesn't record the hover. Either live's pick reaches an Extrude 1 face from the wall, or a cut's wall is named by
   the body's feature. (In s175-179 live shows 2 parts while the Remove preview recomputes; that is live's latency, not filed.)
+  qa 18:2x (green ea7295ab92, psui 9ca7324ef6 + 9652e1f24e): edit s243 and thinreach-rb s277 match now (1132/1150). Open: edit s275,
+  right-click on the moved face (65,15,7.5): live "Edit Extrude 1…", ours "Edit Move face 1…" (psui's queued moved-face menu item).
 
 ## qa 12-18 05:2x: Dimension tool's placement click picks a second curve instead of placing the dimension (hm1217-flow s123, since 976f87fe92); owner psui
 - [x] fixed (qa 09:3x, green 35c4e48722 with psui a4011b6f03: hm1217-flow 2/2 match again; dimslope2-s05 still its older s135 selection difference, not this ticket) **P0 DIM-PLACE-PICKS-CURVE (psui)** (qa; hm1217-flow was 2/2, 598/598 on green 2f8e1b83; on green 3ddbbc049b, with psui's 976f87fe92 screen-square
