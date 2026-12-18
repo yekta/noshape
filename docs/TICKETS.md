@@ -36,7 +36,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   our states /root/qa-scratch/suites/dragst/out/; rerun: bin/uiscore.sh dragst '<take ERE>'.
 
 ## qa 12-17 21:4x: setting a circle's diameter also resizes a concentric circle with no dimension (hm1217-flow s129); owner skasm
-- [ ] **SKETCH-DIM-CONCENTRIC (skasm)** (qa, hm1217-flow rescore on green ccbaf4427a with live's click pixels; both takes, 564/598 states, step 123 now
+- [x] closed 12-18 00:48: fixed by 9ecafb2966 (green 2f8e1b83: hm1217-flow 2/2, 598/598 states). **SKETCH-DIM-CONCENTRIC (skasm)** (qa, hm1217-flow rescore on green ccbaf4427a with live's click pixels; both takes, 564/598 states, step 123 now
   matches after psui's dc497d348d). Sketch 1: circle 1 at (20, 14.9315) r 4.9315 carries a DIAMETER dimension 9.863011; circle 2 is
   concentric, r 17.0591, no dimension. Step 124 types `#d` (10 mm) into circle 1's dimension, Enter (s128). Live: circle 1 r 5, circle 2
   stays r 17.0591. Ours: circle 1 r 5, circle 2 r 17.296 (= 17.0591 x 5 / 4.9315: scaled with circle 1). Takes tests/ui-parity/hm1217-flow--t1/-t2;
