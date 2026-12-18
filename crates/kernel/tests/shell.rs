@@ -2170,3 +2170,51 @@ fn a_removed_face_meeting_a_kept_one_concavely_shells_directly() {
         assert_eq!(q.count(ShapeType::Face), o.count(ShapeType::Face));
     }
 }
+
+/// A 60 × 60 × 20 block with a Ø12 hole whose upper part is a near-cylindrical cone: the step between them a tilted
+/// plane ring `a` wide at +y, `a + 6.93 k` at -y. `t` > 0: the cavity of its shell `t` in with the top removed, from the
+/// offset primitives (the bore, the cone and the plane each moved `t` in).
+fn thin_tilted_ring(a: f64, k: f64, t: f64) -> Shape {
+    let (c, n) = (DVec3::new(0.03, 0.03, 0.012), DVec3::new(0.0, 0.5, 0.75f64.sqrt()));
+    let zl = 0.012 - 0.006 / 3f64.sqrt();
+    let d = t * (1.0 + k * k).sqrt();
+    let r = |z: f64| 0.006 + a + k * (z - zl) + d;
+    let cone = make_cone(&Plane::from_normal(DVec3::new(0.03, 0.03, 0.004), DVec3::Z), r(0.004), r(0.021), 0.017, std::f64::consts::TAU).unwrap();
+    let b = bx([t, t, t], [0.06 - t, 0.06 - t, if t > 0.0 { 0.021 } else { 0.02 }]);
+    let p = cut(&b, &common(&cone, &half_space(c - t * n, n)).unwrap().shape).unwrap().shape;
+    unify_same_domain(&cut(&p, &cyl_z(0.03, 0.03, -0.001, 0.006 + t, 0.022)).unwrap().shape).unwrap().shape
+}
+
+/// A tilted step ring a micrometre wide at +y between a bore and a near-coaxial cone (1b21da33's hole (20, -20)): shelled
+/// 0.1 mm in, the ring's offset vanishes round +y, where the cone's and the bore's offsets meet at a grazing angle.
+/// Built directly: the ring's offset kept where it stays, the solid of the offset primitives.
+#[test]
+fn a_partly_vanishing_tilted_ring_shells_directly() {
+    let s = thin_tilted_ring(1e-6, 0.0114, 0.0);
+    let rm = top(&s, 0.02);
+    for t in [0.0001, 0.0004] {
+        let e = cut(&s, &thin_tilted_ring(1e-6, 0.0114, t)).unwrap().shape;
+        let (q, v) = shelled(&s, &rm, t, ShellSide::Inside, ShellMethod::Quadrics).expect("built directly");
+        let w = vol(&e);
+        assert!((v - w).abs() < 1e-4 * w, "t {t}: {} mm³, the offset primitives' {} mm³", v * 1e9, w * 1e9);
+        for d in [cut(&q, &e).unwrap().shape, cut(&e, &q).unwrap().shape] {
+            assert!(vol(&d) < 1e-6 * w, "t {t}: {} mm³ apart", vol(&d) * 1e9);
+        }
+        assert_eq!(q.count(ShapeType::Face), 18, "t {t}");
+    }
+}
+
+/// Fuzz shell 1b21da33 with only its 222 mm² tilted step removed, 0.1 mm in (live 12-17 case B, 34128: 83 faces,
+/// 3174.773 mm³ by massproperties): the step ring at the hole (20, -20) vanishes but for a 5 mm arc, the cone's and the
+/// bore's offsets meeting past it, their seams run on to that edge. Built directly.
+#[test]
+fn a_fuzz_shell_with_a_partly_vanishing_step_ring_builds_directly() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/brep");
+    let s = read_brep(&dir.join("touching-loops-1b21da33.brep")).unwrap();
+    let rm = vec![s.faces()[22].clone()];
+    assert!((surface_properties(&rm[0]).unwrap().mass * 1e6 - 222.2683).abs() < 1e-3);
+    let r = shell_solid(&s, &rm, 1e-4, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
+    assert_eq!(last_shell_path(), "quadrics");
+    assert!(r.is_valid());
+    assert!((vol(&r) * 1e9 - 3174.773).abs() < 2e-4 * 3174.773, "{} mm³", vol(&r) * 1e9);
+}

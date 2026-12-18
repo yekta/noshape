@@ -5812,6 +5812,7 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
   const bool   outward = sign > 0;
   const double t       = outward ? -thickness : thickness;
   auto         t_lap   = std::chrono::steady_clock::now();
+  const auto   stop    = t_quad_stop; // (for the traces' workers too)
   auto         lap     = [&](const char* what) {
     if (t_quad_stop != nullptr && t_quad_stop->load(std::memory_order_relaxed))
       throw QuadStopped{};
@@ -8127,6 +8128,23 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
             // point.)
             const occ::handle<ShapeAnalysis_Surface> sas = new ShapeAnalysis_Surface(g);
             occ::handle<ShapeAnalysis_Surface>       base_sas;
+            // (A foot on the last one's side of the face's seam: 34128's chamfer, periodic in v, its offset extended
+            // past the seam and not, the feet of its seam's and its closed rim's points on both sides; the face's own
+            // surface's span then.)
+            const occ::handle<Geom_Surface> s0 = BRep_Tool::Surface(ff);
+            double                          fu0, fu1, fv0, fv1;
+            s0->Bounds(fu0, fu1, fv0, fv1);
+            const double su = s0->IsUPeriodic() ? s0->UPeriod() : s0->IsUClosed() ? fu1 - fu0 : 0;
+            const double sv = s0->IsVPeriodic() ? s0->VPeriod() : s0->IsVClosed() ? fv1 - fv0 : 0;
+            auto beside = [&](const gp_Pnt2d& from, gp_Pnt2d w) {
+              if (g->IsUPeriodic())
+                w.SetX(w.X() + std::round((from.X() - w.X()) / g->UPeriod()) * g->UPeriod());
+              else if (su > 0 && std::abs(from.X() - w.X()) > 0.5 * su)
+                w.SetX(w.X() + std::round((from.X() - w.X()) / su) * su);
+              if (!g->IsVPeriodic() && sv > 0 && std::abs(from.Y() - w.Y()) > 0.5 * sv)
+                w.SetY(w.Y() + std::round((from.Y() - w.Y()) / sv) * sv);
+              return w;
+            };
             for (size_t p = 0; p < pts3.size() && on; ++p)
             {
               gp_Pnt2d w2 = p == 0 ? sas->ValueOfUV(pts3[p], 1e3 * tol) : sas->NextValueOfUV(uv((int)p), pts3[p], 1e3 * tol);
@@ -8160,14 +8178,35 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
                   std::fprintf(stderr, "quadrics: edge %d's marched point %zu of %zu %g off face %d (size %g, tol %g)\n", k, p, pts3.size(), g->Value(w2.X(), w2.Y()).Distance(pts3[p]), i, size, tol);
                 break;
               }
-              double u = w2.X(), v = w2.Y();
-              if (p > 0 && g->IsUPeriodic())
-                u += std::round((uv((int)p).X() - u) / g->UPeriod()) * g->UPeriod();
-              uv((int)p + 1) = gp_Pnt2d(u, v);
+              uv((int)p + 1) = p > 1 ? beside(uv((int)p), w2) : w2;
               pp((int)p + 1) = pr[p];
             }
             if (!on)
               return no("a marched edge's curve on its face failed");
+            // (The first one by the second, then all by whole spans into the face's own bounds: a closed rim starting on
+            // the seam's far side, run on past it.)
+            if (uv.Length() > 1)
+              uv(1) = beside(uv(2), uv(1));
+            for (const auto [span, lo, hi, in_u] : {std::tuple{g->IsUPeriodic() ? 0.0 : su, fu0, fu1, true}, std::tuple{g->IsVPeriodic() ? 0.0 : sv, fv0, fv1, false}})
+            {
+              if (span <= 0)
+                continue;
+              double best = 0, least = 1e300;
+              for (const double m : {0.0, -1.0, 1.0})
+              {
+                double out = 0;
+                for (const gp_Pnt2d& q : uv)
+                {
+                  const double x = (in_u ? q.X() : q.Y()) + m * span;
+                  out += std::max({0.0, lo - x, x - hi});
+                }
+                if (out < least - 1e-12)
+                  least = out, best = m;
+              }
+              if (best != 0)
+                for (gp_Pnt2d& q : uv)
+                  q.Translate(gp_Vec2d(in_u ? best * span : 0, in_u ? 0 : best * span));
+            }
             // (Interpolated: PointsToBSpline's 2D fit at given parameters ran 2 radians off its own points.) In pieces
             // meeting at the 3D curve's corners: the parameters turn one there too (GeomLib's tangent extension runs at
             // its own speed: c2-impeller-loft's inlet seams, v past 1 thirty times slower), which one smooth curve
@@ -8195,9 +8234,7 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
                       w = wb;
                   }
                 }
-                if (g->IsUPeriodic())
-                  w.SetX(w.X() + std::round((from.X() - w.X()) / g->UPeriod()) * g->UPeriod());
-                return w;
+                return beside(from, w);
               };
               std::vector<gp_Pnt2d> nu = {uvs.front()};
               std::vector<double>   np = {pps.front()};
@@ -8278,7 +8315,29 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
               if (du != 0)
                 c2->Translate(gp_Vec2d(du, 0));
             }
-            bld.UpdateEdge(ex[(size_t)k], c2, of, 1e3 * tol);
+            // (A curved seam: its two curves on the face, the original's two sides apart; 34128's chamfer, its offset's
+            // seam on one side only before, its tolerance 1e11.)
+            double r0, r1;
+            occ::handle<Geom2d_Curve> cf, cr;
+            if (seam[(size_t)k])
+            {
+              cf = BRep_Tool::CurveOnSurface(TopoDS::Edge(edges(k).Oriented(TopAbs_FORWARD)), ff, o0, o1);
+              cr = BRep_Tool::CurveOnSurface(TopoDS::Edge(edges(k).Oriented(TopAbs_REVERSED)), ff, r0, r1);
+            }
+            if (!cf.IsNull() && !cr.IsNull())
+            {
+              const gp_Vec2d side(cf->Value(o0), cr->Value(o0));
+              if (side.Magnitude() <= 1e-9)
+                return no("a seam's two curves on its face at one place");
+              // (The fitted curve to the FORWARD one's side, by whole sides.)
+              const double turns = std::round(gp_Vec2d(c2->Value(c2->FirstParameter()), cf->Value(o0)).Dot(side) / side.SquareMagnitude());
+              if (turns != 0)
+                c2->Translate(side * turns);
+              const occ::handle<Geom2d_Curve> c2r = occ::down_cast<Geom2d_Curve>(c2->Translated(side));
+              bld.UpdateEdge(ex[(size_t)k], c2, c2r, of, 1e3 * tol);
+            }
+            else
+              bld.UpdateEdge(ex[(size_t)k], c2, of, 1e3 * tol);
             bld.Range(ex[(size_t)k], of, pr.front(), pr.back());
             // Its tolerance what the curves are apart between the points (an intersection's approximation).
             {
@@ -8870,6 +8929,40 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     std::vector<Made> made;
     auto end_key = [](int b, int c, const TopoDS_Shape& v) { return std::tuple<int, int, const void*>{std::min(b, c), std::max(b, c), v.TShape().get()}; };
     std::map<std::tuple<const void*, double, double>, bool> wall_cache; // an edge's piece (by its range): on the wall
+    // The way x's and y's offsets' intersection leaves the wall at a crossing: the side off it a fifth of a wall out, or
+    // further where both are on it (offsets meeting at a grazing angle); false where neither or both stay.
+    auto off_way_in = [&](const std::vector<quad::Surf>& S, BRepClass3d_SolidClassifier& in, const gp_XYZ& at, int x, int y, gp_XYZ& way) {
+      const quad::Surf* p2[2] = {&S[(size_t)x], &S[(size_t)y]};
+      gp_XYZ            gx, gy;
+      if (std::abs(quad::eval_grad_near(*p2[0], at, gx, size)) > 1e299 || std::abs(quad::eval_grad_near(*p2[1], at, gy, size)) > 1e299)
+        return false;
+      gp_XYZ d = gx.Crossed(gy);
+      if (d.Modulus() < 1e-9)
+        return false;
+      d.Normalize();
+      for (double h = 0.2 * thickness; h <= 4 * thickness; h *= 2)
+      {
+        bool   on[2];
+        gp_XYZ y2[2];
+        for (int sd = 0; sd < 2; ++sd)
+        {
+          const gp_XYZ dd = sd ? d.Reversed() : d;
+          quad::Surf   pl;
+          pl.kind                 = GeomAbs_Plane;
+          pl.n                    = dd;
+          y2[sd]                  = at + dd * h;
+          pl.c                    = dd.Dot(y2[sd]);
+          const quad::Surf* s3[3] = {p2[0], p2[1], &pl};
+          on[sd] = quad::solve3_damped(s3, y2[sd], size) && (y2[sd] - at).Modulus() < 2 * h && on_wall_in(S, in, gp_Pnt(y2[sd]), 1e-3 * thickness);
+        }
+        if (on[0] == on[1])
+          continue;
+        way = (on[0] ? y2[1] : y2[0]) - at;
+        return way.Modulus() > 0;
+      }
+      return false;
+    };
+    auto off_way = [&](const gp_XYZ& at, int x, int y, gp_XYZ& way) { return off_way_in(sf, inside, at, x, y, way); };
     auto split_all = [&]() -> bool {
       pieces_of.Clear();
       touched.Clear();
@@ -8934,6 +9027,58 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
               hit = wall_cache.emplace(key, on_wall(c3->Value(0.5 * (at[p].first + at[p + 1].first)), eps)).first;
             if (!hit->second)
               continue;
+          }
+          // (On the wall but between two crossings with one third face, leaving both the way its curve leaves the wall
+          // there: that face's strip gone between them, the piece on the face beyond, its offset meeting the other there.)
+          {
+            const Triple* t0 = nullptr;
+            const Triple* t1 = nullptr;
+            for (const Triple& t : tps)
+            {
+              if (at[p].second.IsSame(t.v))
+                t0 = &t;
+              if (at[p + 1].second.IsSame(t.v))
+                t1 = &t;
+            }
+            auto third = [&](const Triple& t) {
+              for (const int f : t.f)
+                if (f != o1 && f != o2)
+                  return f;
+              return -1;
+            };
+            if (t0 != nullptr && t1 != nullptr && t0 != t1 && third(*t0) == third(*t1))
+            {
+              gp_Pnt  q0, q1;
+              gp_Vec  d0, d1;
+              gp_XYZ  w0, w1;
+              c3->D1(at[p].first, q0, d0);
+              c3->D1(at[p + 1].first, q1, d1);
+              // (The way off the wall by the crossing's other curves: this one's own both ways on it there.)
+              auto vanish = [&](const Triple& t, gp_XYZ& v) {
+                v = gp_XYZ(0, 0, 0);
+                for (const auto [x, y] : {std::pair{0, 1}, std::pair{0, 2}, std::pair{1, 2}})
+                {
+                  gp_XYZ w;
+                  if (std::min(t.f[x], t.f[y]) == std::min(o1, o2) && std::max(t.f[x], t.f[y]) == std::max(o1, o2))
+                    continue;
+                  if (off_way(t.p, t.f[x], t.f[y], w))
+                    v += w.Normalized();
+                }
+                return v.Modulus() > 1e-9;
+              };
+              // (Not where its own curve leaves the wall the other way: the crossing's curves all but parallel there,
+              // their ways summing to nothing (34128's chamfer's offset grazing the bore's at 1.2 degrees).)
+              auto own_stays = [&](const Triple& t, const gp_Vec& d, double sgn) {
+                gp_XYZ w;
+                return off_way(t.p, o1, o2, w) && sgn * w.Dot(d.XYZ()) < 0;
+              };
+              if (vanish(*t0, w0) && vanish(*t1, w1) && w0.Dot(d0.XYZ()) > 0 && w1.Dot(d1.XYZ()) < 0 && !own_stays(*t0, d0, 1) && !own_stays(*t1, d1, -1))
+              {
+                if (dbg)
+                  std::fprintf(stderr, "quadrics: repair: %d-%d between two crossings off the wall\n", o1, o2);
+                continue;
+              }
+            }
           }
           for (const size_t q2 : {p, p + 1})
           {
@@ -9061,6 +9206,30 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
           return fail("a new edge on a located face");
         // Its points' places on the face (each from the last's), interpolated at the curve's parameters.
         const occ::handle<ShapeAnalysis_Surface> sas = new ShapeAnalysis_Surface(S);
+        // (A face closed by a seam on a surface that isn't periodic: its two curves apart as its period, the run
+        // across it split there later, 34128's chamfer.)
+        gp_Vec2d side(0, 0);
+        gp_Pnt2d s0;
+        if (!S->IsUPeriodic() && !S->IsVPeriodic())
+          for (TopExp_Explorer x(Ff, TopAbs_EDGE); x.More(); x.Next())
+          {
+            const TopoDS_Edge& e = TopoDS::Edge(x.Current());
+            if (!BRep_Tool::IsClosed(e, Ff))
+              continue;
+            double                          e0, e1, r0, r1;
+            const occ::handle<Geom2d_Curve> cf = BRep_Tool::CurveOnSurface(TopoDS::Edge(e.Oriented(TopAbs_FORWARD)), Ff, e0, e1);
+            const occ::handle<Geom2d_Curve> cr = BRep_Tool::CurveOnSurface(TopoDS::Edge(e.Oriented(TopAbs_REVERSED)), Ff, r0, r1);
+            if (!cf.IsNull() && !cr.IsNull())
+              s0 = cf->Value(e0), side = gp_Vec2d(s0, cr->Value(e0));
+            break;
+          }
+        const double sd2 = side.SquareMagnitude();
+        // (A point past either seam line back between them, for the surface's value.)
+        auto in_span = [&](gp_Pnt2d p) {
+          if (sd2 > 0)
+            p.Translate(-std::floor(gp_Vec2d(s0, p).Dot(side) / sd2) * side);
+          return p;
+        };
         NCollection_Array1<gp_Pnt2d>              uv(1, (int)pts.size());
         for (int k = 1; k <= (int)pts.size(); ++k)
         {
@@ -9084,6 +9253,8 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
             w.SetX(w.X() + std::round((uv(k - 1).X() - w.X()) / S->UPeriod()) * S->UPeriod());
           if (k > 1 && S->IsVPeriodic())
             w.SetY(w.Y() + std::round((uv(k - 1).Y() - w.Y()) / S->VPeriod()) * S->VPeriod());
+          if (k > 1 && sd2 > 0)
+            w.Translate(std::round(gp_Vec2d(w, uv(k - 1)).Dot(side) / sd2) * side);
           uv(k) = w;
         }
         occ::handle<TColgp_HArray1OfPnt2d> huv = new TColgp_HArray1OfPnt2d(uv);
@@ -9118,7 +9289,7 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         for (int k = 0; k <= 64; ++k)
         {
           const double   sp = n0 + (n1 - n0) * k / 64;
-          const gp_Pnt2d q2 = pc->Value(sp);
+          const gp_Pnt2d q2 = in_span(pc->Value(sp));
           w                 = std::max(w, S->Value(q2.X(), q2.Y()).Distance(nc->Value(sp)));
         }
         if (1.5 * w > BRep_Tool::Tolerance(ne))
@@ -9251,6 +9422,24 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
           wa = pa < pb, wb = !wa;
         }
       }
+      // (Both ways on the wall: the third face's strip vanishing at a grazing angle, its offset's edges with b's and
+      // c's crossing there (1b21da33's hole (20, -20), a tilted ring a micrometre wide between the bore and a near
+      // coaxial cone, the cone's offset meeting the bore's on either side). The way their pieces off the wall go.)
+      if (wa && wb)
+      {
+        const int a = tps[ti].f[0] != b && tps[ti].f[0] != c ? tps[ti].f[0] : tps[ti].f[1] != b && tps[ti].f[1] != c ? tps[ti].f[1] : tps[ti].f[2];
+        gp_XYZ    gone(0, 0, 0);
+        int       sides = 0;
+        for (const int o : {b, c})
+          if (gp_XYZ w; off_way_in(S, env.in, start, a, o, w))
+            gone += w, ++sides;
+        if (sides > 0 && std::abs(gone.Dot(tg)) > 1e-3 * gone.Modulus())
+        {
+          wa = gone.Dot(tg) > 0, wb = !wa;
+          if (dbg)
+            std::fprintf(stderr, "quadrics: repair: a new edge's way by %d's offset's edges off the wall at %.4f %.4f %.4f mm\n", a, start.X() * 1e3, start.Y() * 1e3, start.Z() * 1e3);
+        }
+      }
       if (wa == wb)
       {
         return fail("a new edge's way not found");
@@ -9311,10 +9500,37 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       };
       for (size_t q2 = 0; q2 < nbs.size(); ++q2)
         hist[q2][1] = std::abs(val(nbs[q2], x));
+      // How near the march comes to an edge of b's or c's to cross it (an edge to a tangent neighbour lies where two
+      // nearly tangent offsets meet: a little apart across it); those through its start.
+      auto reach_of = [&](const TopoDS_Edge& E, int o, int oj) {
+        const bool tangent_to = smooth.count({std::min(o, oj), std::max(o, oj)}) > 0;
+        return std::max(10 * BRep_Tool::Tolerance(E), (tangent_to ? 1e-2 : 1e-3) * thickness);
+      };
+      std::set<const void*> leaving;
+      for (const int o : {b, c})
+        for (const TopoDS_Face& Fo : of_owner[(size_t)o])
+          for (TopExp_Explorer ex2(Fo, TopAbs_EDGE); ex2.More(); ex2.Next())
+          {
+            const TopoDS_Edge& E  = TopoDS::Edge(ex2.Current());
+            const TopoDS_Shape G  = other_face(E, Fo);
+            const int          oj = G.IsNull() ? 0 : owner.Find(G);
+            double             c0, c1;
+            if (oj == 0 || oj == b || oj == c)
+              continue;
+            const occ::handle<Geom_Curve> c3 = BRep_Tool::Curve(E, c0, c1);
+            if (c3.IsNull())
+              continue;
+            if (GeomAPI_ProjectPointOnCurve pr(gp_Pnt(start), c3, c0, c1); pr.NbPoints() > 0 && pr.LowerDistance() <= reach_of(E, o, oj))
+              leaving.insert(E.TShape().get());
+          }
       int  unchecked = 0;     // steps taken since the last on the wall
       bool dense     = false; // every step tested from here
-      for (int it = 0; it < 400; ++it)
+      // (At least 400 steps, or twice round the part: a thin wall's new edge along a whole face, 34128's at 0.1 mm.)
+      const int steps = std::max(400, (int)(2 * size / step));
+      for (int it = 0; it < steps; ++it)
       {
+        if ((it & 31) == 0 && stop != nullptr && stop->load(std::memory_order_relaxed))
+          return false;
         gp_XYZ t2;
         if (!tangent(x, t2))
           return fail("a new edge along tangent offsets");
@@ -9405,9 +9621,14 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
                     P.sag = std::max(P.sag, (c3->Value(c0 + (c1 - c0) * (k + 0.5) / 64).XYZ() - 0.5 * (P.pts[(size_t)k] + P.pts[(size_t)k + 1])).Modulus());
                   pl = env.lines.emplace(E.TShape().get(), std::move(P)).first;
                 }
-                // (An edge to a tangent neighbour lies where two nearly tangent offsets meet: a little apart across it.)
-                const bool   tangent_to = smooth.count({std::min(o, oj), std::max(o, oj)}) > 0;
-                const double reach      = std::max(10 * BRep_Tool::Tolerance(E), (tangent_to ? 1e-2 : 1e-3) * thickness);
+                const double reach = reach_of(E, o, oj);
+                // (Not while it runs on within reach of an edge through its start: crossing it there at a grazing angle.)
+                if (const auto lv = leaving.find(E.TShape().get()); lv != leaving.end())
+                {
+                  if (GeomAPI_ProjectPointOnCurve pr(gp_Pnt(y), c3, c0, c1); pr.NbPoints() > 0 && pr.LowerDistance() > reach)
+                    leaving.erase(lv);
+                  continue;
+                }
                 double       dmin  = 1e300;
                 size_t       kmin  = 0;
                 for (size_t k = 0; k + 1 < pl->second.pts.size(); ++k)
@@ -9440,6 +9661,11 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
               }
           if (ej != 0)
           {
+            // (Near a point already there of b's, c's and that edge's face, ahead: it ends there (the edge within reach a
+            // little before it at a grazing angle, 34128's new edge coming to the other crossing).)
+            for (size_t k = 0; k < tps.size(); ++k)
+              if (k != ti && has(tps[k], b) && has(tps[k], c) && has(tps[k], ej) && (tps[k].p - ep.XYZ()).Modulus() <= 2 * step && (tps[k].p - x).Dot(tg) > 0)
+                return end_at(k);
             // (At the edge's end, a corner of the wall on both offsets: the edge ends there (c2 shell-hang Shell 3's Part
             // 2: the round's and the step's offsets meet where the step's touches the slope's, inside the wall's cavity
             // past the groove's floor; its edges there go as off the wall).)
@@ -9724,6 +9950,160 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
 
       rlap("traces");
     }
+    // A seam whose one end no edge of its face's comes to any more (that corner off the wall): run along its line to
+    // where it meets a new edge of the face, split there (34128's chamfer and bore, their seams' corners on the plane's
+    // offset's edges, gone where the plane's offset strip is).
+    for (int o = 1; o <= nf; ++o)
+    {
+      if (!kept[(size_t)o] || of_owner[(size_t)o].size() != 1)
+        continue;
+      const TopoDS_Face Ff = TopoDS::Face(of_owner[(size_t)o][0].Oriented(TopAbs_FORWARD));
+      std::set<const void*> at; // (the face's edges' ends but its seams')
+      std::vector<TopoDS_Edge> seams;
+      for (TopExp_Explorer x(Ff, TopAbs_EDGE); x.More(); x.Next())
+      {
+        const TopoDS_Edge& e = TopoDS::Edge(x.Current());
+        if (BRep_Tool::IsClosed(e, Ff))
+        {
+          if (std::none_of(seams.begin(), seams.end(), [&](const TopoDS_Edge& s2) { return s2.IsSame(e); }))
+            seams.push_back(TopoDS::Edge(e.Oriented(TopAbs_FORWARD)));
+          continue;
+        }
+        const std::vector<TopoDS_Edge>* ps = pieces_of.Seek(e);
+        for (const TopoDS_Edge& pe : ps != nullptr ? *ps : std::vector<TopoDS_Edge>{e})
+          for (TopExp_Explorer vx(pe, TopAbs_VERTEX); vx.More(); vx.Next())
+            at.insert(vx.Current().TShape().get());
+      }
+      for (const Made& m : made)
+        if (m.b == o || m.c == o)
+          for (TopExp_Explorer vx(m.e, TopAbs_VERTEX); vx.More(); vx.Next())
+            at.insert(vx.Current().TShape().get());
+      for (const TopoDS_Edge& E : seams)
+      {
+        TopoDS_Vertex v0, v1;
+        TopExp::Vertices(E, v0, v1);
+        const bool g0 = !at.count(v0.TShape().get()), g1 = !at.count(v1.TShape().get());
+        if (g0 == g1)
+          continue;
+        double                          e0, e1, r0, r1;
+        const occ::handle<Geom2d_Curve> cf = BRep_Tool::CurveOnSurface(E, Ff, e0, e1);
+        const occ::handle<Geom2d_Curve> cr = BRep_Tool::CurveOnSurface(TopoDS::Edge(E.Reversed()), Ff, r0, r1);
+        if (cf.IsNull() || cr.IsNull())
+          return fail("a seam without its two curves on its face");
+        // (Its two lines, from the end still met towards the other.)
+        const gp_Pnt2d pa = cf->Value(g0 ? e1 : e0), pd = cf->Value(g0 ? e0 : e1);
+        if (pa.Distance(pd) < 1e-12)
+          return fail("a seam of no length");
+        const gp_Vec2d side(cf->Value(e0), cr->Value(e0));
+        // (Along one of the face's parameters, within a thousandth of its length: a marched seam's curve fitted.)
+        const bool in_u = std::abs(pd.X() - pa.X()) < std::abs(pd.Y() - pa.Y());
+        if (dbg)
+          std::fprintf(stderr, "quadrics: repair: %d's seam from %g %g to %g %g\n", o, pa.X(), pa.Y(), pd.X(), pd.Y());
+        if ((in_u ? std::abs(pd.X() - pa.X()) : std::abs(pd.Y() - pa.Y())) > 1e-3 * pa.Distance(pd))
+          return fail("a seam off its face's parameter lines");
+        // The nearest crossing of a new edge's curve on the face with either line, past the end still met.
+        size_t mi = 0;
+        double best = 1e300, tm = 0;
+        gp_Pnt2d q;
+        for (size_t k = 0; k < made.size(); ++k)
+        {
+          if (made[k].b != o && made[k].c != o)
+            continue;
+          double                          n0, n1;
+          const occ::handle<Geom2d_Curve> pc = BRep_Tool::CurveOnSurface(made[k].e, Ff, n0, n1);
+          if (pc.IsNull())
+            return fail("a new edge without its curve on its face");
+          for (const gp_Vec2d& by : {gp_Vec2d(0, 0), side})
+          {
+            const occ::handle<Geom2d_Curve> ln(new Geom2d_Line(pa.Translated(by), in_u ? gp_Dir2d(0, 1) : gp_Dir2d(1, 0)));
+            Geom2dAPI_InterCurveCurve ic(new Geom2d_TrimmedCurve(pc, n0, n1), new Geom2d_TrimmedCurve(ln, -1e6, 1e6), 1e-9);
+            for (int j = 1; j <= ic.NbPoints(); ++j)
+            {
+              const gp_Pnt2d w = ic.Point(j).Translated(by.Reversed());
+              const double   d = gp_Vec2d(pa, w).Dot(gp_Vec2d(pa, pd).Normalized());
+              if (d > 0 && d < best)
+                best = d, mi = k, tm = ic.Intersector().Point(j).ParamOnFirst(), q = w;
+            }
+          }
+        }
+        if (best == 1e300)
+          return fail("a seam meeting no new edge");
+        // The new edge split there: its two pieces with its curves on both faces.
+        const Made                     m = made[mi];
+        double                         n0, n1;
+        const occ::handle<Geom_Curve>  c3 = BRep_Tool::Curve(m.e, n0, n1);
+        const TopoDS_Vertex            vs = BRepBuilderAPI_MakeVertex(c3->Value(tm));
+        const double                   et = BRep_Tool::Tolerance(m.e);
+        bld.UpdateVertex(vs, et);
+        std::vector<Made> halves;
+        for (const auto [a0, a1] : {std::pair{n0, tm}, std::pair{tm, n1}})
+        {
+          BRepBuilderAPI_MakeEdge mk(c3, a0 == n0 ? TopExp::FirstVertex(m.e) : vs, a0 == n0 ? vs : TopExp::LastVertex(m.e), a0, a1);
+          if (!mk.IsDone())
+            return fail("a new edge's piece at a seam failed");
+          TopoDS_Edge pe = mk.Edge();
+          double      pt = et;
+          for (const int f : {m.b, m.c})
+          {
+            const TopoDS_Face         Fg = TopoDS::Face(of_owner[(size_t)f][0].Oriented(TopAbs_FORWARD));
+            double                    h0, h1;
+            occ::handle<Geom2d_Curve> pg = BRep_Tool::CurveOnSurface(m.e, Fg, h0, h1);
+            // (The piece past either seam line, its curve having run across it: brought back between the two.)
+            if (f == o)
+            {
+              const gp_Pnt2d w  = pg->Value(0.5 * (a0 + a1));
+              const double   at = in_u ? (w.X() - pa.X()) / side.X() : (w.Y() - pa.Y()) / side.Y();
+              if (at < 0 || at > 1)
+                pg = occ::down_cast<Geom2d_Curve>(pg->Translated(at < 0 ? side : side.Reversed()));
+              if (dbg)
+                std::fprintf(stderr, "quadrics: repair: %d's seam splits %d-%d at %g, a piece at %g of its side\n", o, m.b, m.c, tm, at);
+            }
+            bld.UpdateEdge(pe, pg, Fg, et);
+            bld.Range(pe, Fg, a0, a1);
+            // (Its tolerance what the curves are apart over the piece.)
+            const occ::handle<Geom_Surface> Sg = BRep_Tool::Surface(Fg);
+            for (int j = 0; j <= 16; ++j)
+            {
+              const double   t  = a0 + (a1 - a0) * j / 16;
+              const gp_Pnt2d w2 = pg->Value(t);
+              pt                = std::max(pt, 1.5 * c3->Value(t).Distance(Sg->Value(w2.X(), w2.Y())));
+            }
+          }
+          bld.UpdateEdge(pe, pt);
+          for (TopExp_Explorer vx(pe, TopAbs_VERTEX); vx.More(); vx.Next())
+            if (BRep_Tool::Tolerance(TopoDS::Vertex(vx.Current())) < pt)
+              bld.UpdateVertex(TopoDS::Vertex(vx.Current()), pt);
+          bld.SameParameter(pe, true);
+          bld.SameRange(pe, true);
+          halves.push_back({m.b, m.c, pe});
+        }
+        made.erase(made.begin() + (long)mi);
+        made.insert(made.end(), halves.begin(), halves.end());
+        // The seam from its end still met to there, along the face's parameter line.
+        const occ::handle<Geom_Surface> S0 = BRep_Tool::Surface(Ff);
+        const double                    s0 = in_u ? pa.Y() : pa.X(), s1 = in_u ? q.Y() : q.X();
+        const occ::handle<Geom_Curve>   iso = in_u ? S0->UIso(pa.X()) : S0->VIso(pa.Y());
+        const TopoDS_Vertex             va = g0 ? v1 : v0;
+        BRepBuilderAPI_MakeEdge mk(iso, s0 < s1 ? va : vs, s0 < s1 ? vs : va, std::min(s0, s1), std::max(s0, s1));
+        if (!mk.IsDone())
+          return fail("a seam run on to a new edge failed");
+        TopoDS_Edge ns = mk.Edge();
+        const occ::handle<Geom2d_Curve> lf(new Geom2d_Line(in_u ? gp_Pnt2d(pa.X(), 0) : gp_Pnt2d(0, pa.Y()), in_u ? gp_Dir2d(0, 1) : gp_Dir2d(1, 0)));
+        const occ::handle<Geom2d_Curve> lr = occ::down_cast<Geom2d_Curve>(lf->Translated(side));
+        // (Its curve on the side it ran up before first, for its two ways round its loops as before.)
+        if ((s1 > s0) == g1)
+          bld.UpdateEdge(ns, lf, lr, Ff, BRep_Tool::Tolerance(E));
+        else
+          bld.UpdateEdge(ns, lr, lf, Ff, BRep_Tool::Tolerance(E));
+        bld.Range(ns, Ff, std::min(s0, s1), std::max(s0, s1));
+        bld.SameParameter(ns, true);
+        bld.SameRange(ns, true);
+        pieces_of.Bind(E, {ns});
+        touched.Add(of_owner[(size_t)o][0]);
+        if (dbg)
+          std::fprintf(stderr, "quadrics: repair: %d's seam run on to a new edge at %.4f %.4f %.4f\n", o, c3->Value(tm).X() * 1e3, c3->Value(tm).Y() * 1e3, c3->Value(tm).Z() * 1e3);
+      }
+    }
     // The touched faces made again: their edges (pieces in place of split ones, new ones), in loops.
     BRepTools_ReShape        re;
     std::vector<TopoDS_Edge> dropped;
@@ -9903,6 +10283,18 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       }
       // Loops: each edge on to one starting where it ends.
       const occ::handle<Geom_Surface>       Sf0 = BRep_Tool::Surface(Ff);
+      // (On a face closed round a seam but not periodic (an extended offset), back at the start a seam's two curves
+      // apart: not round yet (34128's chamfer, its seam run on to a new edge, its rim still to come).)
+      double seam_side = 0;
+      for (const TopoDS_Edge& e : use)
+        if (BRep_Tool::IsClosed(e, Ff))
+        {
+          double                          e0, e1;
+          const occ::handle<Geom2d_Curve> c1 = BRep_Tool::CurveOnSurface(TopoDS::Edge(e.Oriented(TopAbs_FORWARD)), Ff, e0, e1);
+          const occ::handle<Geom2d_Curve> c2 = BRep_Tool::CurveOnSurface(TopoDS::Edge(e.Oriented(TopAbs_REVERSED)), Ff, e0, e1);
+          if (!c1.IsNull() && !c2.IsNull())
+            seam_side = std::max(seam_side, c1->Value(e0).Distance(c2->Value(e0)));
+        }
       std::vector<char>                     used(use.size());
       std::vector<std::vector<TopoDS_Edge>> loops;
       for (size_t s0 = 0; s0 < use.size(); ++s0)
@@ -9927,7 +10319,8 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
           if (v.IsSame(start(lp.front())))
           {
             const gp_Pnt2d a = uv_at(use[cur], false), z = uv_at(lp.front(), true);
-            const bool     off = (Sf0->IsUPeriodic() && std::abs(a.X() - z.X()) > 0.5 * Sf0->UPeriod()) || (Sf0->IsVPeriodic() && std::abs(a.Y() - z.Y()) > 0.5 * Sf0->VPeriod());
+            const bool     off = (Sf0->IsUPeriodic() && std::abs(a.X() - z.X()) > 0.5 * Sf0->UPeriod()) || (Sf0->IsVPeriodic() && std::abs(a.Y() - z.Y()) > 0.5 * Sf0->VPeriod()) ||
+                             (seam_side > 0 && a.Distance(z) > 0.5 * seam_side);
             if (!off || std::none_of(use.begin(), use.end(), [&](const TopoDS_Edge& e) { const size_t k = (size_t)(&e - use.data()); return !used[k] && start(e).IsSame(v); }))
               break;
           }
