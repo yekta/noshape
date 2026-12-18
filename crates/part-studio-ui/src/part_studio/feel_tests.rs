@@ -668,6 +668,35 @@ fn a_part_row_clicked_after_passing_another_leaves_no_stale_hover(cx: &mut TestA
     assert_ne!(hover(cx), Some(p1), "Part 1's outline doesn't stay");
 }
 
+/// live hm1218-hovcomb-ps P3: a right drag from a lit face orbits and the face goes dark at its first move; nothing
+/// lights while the button is held, even with the pointer resting over the part.
+#[gpui::test]
+fn an_orbit_lights_nothing_while_held(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view, _top, _) = block_part(cx, "orbit-hover");
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let at = cx.update(|cx| {
+        let v = view.read(cx);
+        let b = v.display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).unwrap();
+        let c = b.mesh.positions.iter().fold(glam::DVec3::ZERO, |c, p| c + glam::DVec3::new(p[0] as f64, p[1] as f64, p[2] as f64)) / b.mesh.positions.len() as f64;
+        v.viewport.read(cx).project(c).unwrap()
+    });
+    let pointer = Pointer::new(cx, window, &view);
+    let lit = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).hover.clone());
+    pointer.move_to(cx, &view, at);
+    assert!(lit(cx).is_some(), "the part's middle lights before the orbit");
+    let path: Vec<_> = (0..=8).map(|k| pointer.window_point(cx, at + DVec2::new(5.0 * f64::from(k), 0.0))).collect();
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    vcx.simulate_mouse_down(path[0], gpui_kit::MouseButton::Right, Modifiers::default());
+    for &to in &path[1..] {
+        vcx.simulate_mouse_move(to, gpui_kit::MouseButton::Right, Modifiers::default());
+    }
+    pointer.settle(cx, &view);
+    assert_eq!(lit(cx), None, "lit while the orbit is held");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_up(path[8], gpui_kit::MouseButton::Right, Modifiers::default());
+}
+
 /// live psui/feature-dialogs-1117 (lead 11-17 ~22:40, P0): while a dialog's first box is active, hover is filtered by
 /// what the box takes, under the real pointer in iso with the planes shown. Extrude: an edge lights the face beside it
 /// (never the edge); Fillet / Chamfer: a vertex lights an edge at it; Boolean: a face lights the whole part; a plane's

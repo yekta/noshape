@@ -248,6 +248,19 @@ def live_move_times(live):
     return out
 
 
+def live_press_rests(live):
+    """Each drag step's rest at its start before the press (ms, live's `tdown` less its `tmove`; steps numbered from 1),
+    None elsewhere (hm1218-hovcomb-ps P2: the press came 1.8 s after the pointer, the Front plane lit by then)."""
+    d = json.loads(Path(live).read_text())
+    out = []
+    for s in d.get("steps") or []:
+        n, down, move = s.get("step"), s.get("tdown"), s.get("tmove")
+        if isinstance(n, int) and n >= 1 and (s.get("do") or {}).get("do") == "drag" and isinstance(down, (int, float)) and isinstance(move, (int, float)):
+            out += [None] * (n - len(out))
+            out[n - 1] = max(0, down - move)
+    return out
+
+
 def live_pointer_from(live):
     """Where live's pointer rested before each scenario step (steps numbered from 1): the last place the take records it,
     a key step's `pointer.at` (where the recorder left it, e.g. parked at the canvas corner) or a click's `at`. Each
@@ -433,6 +446,9 @@ def run_one(app, scenario, out, display, timeout, height=None, live=None):
     move_ms = live_move_times(live) if live else []
     if any(move_ms):
         env["NOSHAPE_UI_LIVE_MOVE_MS"] = json.dumps(move_ms)
+    rests = live_press_rests(live) if live else []
+    if any(r is not None for r in rests):
+        env["NOSHAPE_UI_LIVE_PRESS_MS"] = json.dumps(rests)
     config = tempfile.mkdtemp(prefix="noshape-uip-config-")
     seed = dict(json.loads(Path(scenario).read_text()).get("remembered") or {})
     export = remembered_export(seed.pop("export", None) or {})

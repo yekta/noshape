@@ -79,6 +79,14 @@ fn live_move_gaps() -> Vec<u64> {
     times.windows(2).map(|w| (w[1] - w[0]).max(0.0).round() as u64).collect()
 }
 
+/// How long live's pointer rested at a drag's start before the press (NOSHAPE_UI_LIVE_PRESS_MS, the take's `tdown` less
+/// its `tmove`), at most 2 s: a rest lights what is there first (hm1218-hovcomb-ps P2: a box from the lit Front plane).
+fn live_press_rest() -> Option<u64> {
+    static REST: std::sync::OnceLock<Vec<Value>> = std::sync::OnceLock::new();
+    let rest = REST.get_or_init(|| std::env::var("NOSHAPE_UI_LIVE_PRESS_MS").ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default());
+    rest.get(STEP.load(std::sync::atomic::Ordering::Relaxed)).and_then(Value::as_f64).map(|ms| ms.clamp(0.0, 2000.0).round() as u64)
+}
+
 /// Where live's recorder clicked at this step (the take's `at`).
 fn live_at() -> Option<Point<Pixels>> {
     static AT: std::sync::OnceLock<Vec<Value>> = std::sync::OnceLock::new();
@@ -1266,6 +1274,11 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                                 let p = start + (a - start) * (k as f32 / 3.0);
                                 let _ = cx.update(|window, cx| window.dispatch_event(PlatformInput::MouseMove(MouseMoveEvent { position: p, pressed_button: None, modifiers: mods }), cx));
                                 sleep(cx, 20).await;
+                            }
+                            if asm.is_none()
+                                && let Some(ms) = live_press_rest()
+                            {
+                                sleep(cx, ms.saturating_sub(60)).await;
                             }
                             // An assembly's press waits for the pick under the pointer, the triad's arrow lit (live's runner
                             // pressed ~360 ms after arriving: ex135-rotation s9).

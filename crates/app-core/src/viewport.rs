@@ -3072,6 +3072,8 @@ impl Viewport {
             let mode = if self.ctrl_click_press { Mode::None } else { resolver.resolve(self.buttons, keys, Mode::None) };
             if mode != Mode::None {
                 self.drag = Drag::Nav;
+                // Live (hm1218-hovcomb-ps P3): the hover goes at the orbit's first move and nothing lights till release.
+                self.set_hover(None, cx);
                 self.anim = None;
                 self.inertia = None;
                 self.nav_resolver = Some(resolver);
