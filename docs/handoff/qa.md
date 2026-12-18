@@ -7,7 +7,26 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-18 10:0x UTC)
+## RESUME HERE (12-18 18:23 UTC)
+
+**17:00 cut: v0.4.104 branch fc682e60b5 from 008910b4** (same code as 459a4bb6d / b7c866ef42; lead GO 16:3x). Release CI 50345764082
+running; the lead tags when green. NEXT: the 3-OS install + in-app update smoke after the tag (as rel0103). qa-cutab (compat/cutab.log)
+was clean; its 10-26% Shell drift was Mac load (SHELL-DRIFT-SINCE-103 closed fdfb6513f0). Mac timing now holds ~/noshape-host/timing.lock
+(DECISIONS 19df281646 / 4af7d71211): featymini.sh uses /usr/bin/lockf with the real $HOME (tlock.py would follow featms's HOME override).
+**05:00 cut**: qa-rvab (bin/rvab-gate.sh -> rvab.sh, log compat/rvab.log) waits for a green with bool's revert 2f643c17c0, then A/Bs
+cli-draft-hang/draft-segv/delete-crash/fillet2-segv/shell-hang-pre vs v0.4.103 (alternating, 5 runs) -> lead; candidate, or bool's
+re-apply (>64 slabs) if it lands first (A/B it the same way). cut-auto.sh skips greens held by compat/cut-holds (bin/held.sh: revert or
+clearing fix-forward lifts a hold; core 2969ace3 cleared by cfb784d3af's fix-forward).
+**Rescores queued** (waiter bin/wait4.sh; units sort last):
+- qa-uis-zzzzzzzparx: hm1218-parx t1/t2 on ea7295ab92 (psui walk 64a7f0ed10 + c7a3e3db52) -> psui; close P2 if it matches.
+- qa-uis-zzzzzzzzvarsA (a-c) / varsB (d-e): hm1218-vars, wait for the takes on main (ab5b3dba). d/e need psui 8f5656d7 on a green.
+- vt469-delete-used-13: psui's VT469 fix 3a07e9ecf9 landed: rescore on a green with it.
+- psui e1972df7 (moved face menu; edit s275 + hm1218-mface-menu), a3a360a3 (hm1218-hovcomb-sk s105), 954a0ece (hm1217-dimslope2-s05
+  s135): rescore each when on a green.
+- Done 12-18: menu fixes (edit s243, rb s277 match, 61170f02bf); glyphs 762/786 on 41b99988b7 (s325/s339 skasm fix-forward pending;
+  PENDING to skasm in scores-1212.txt); snapprio close zoom in SKETCH-SNAP-PRIORITY-CROWDED (skasm fix pending, then rescore chunks).
+
+## Earlier (12-18 10:0x UTC)
 
 **v0.4.103 shipped** (952cf3e56d). qa-rel0103 ended "RELSMOKE-DONE NO-GO hook doc did not open; glyph 10/12": both rechecked, GO stands
 (lead 08:4x): the release app opens cf-snap-hook locally and on vibe2 with the same harness; glyph 10/12 > 0.4.102's 8/12 (goff-del = old
