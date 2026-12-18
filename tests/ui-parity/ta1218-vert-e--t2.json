@@ -1,0 +1,178 @@
+{
+ "name": "ta1218-vert-e--t2",
+ "about": "skasm 12-18 SKETCH-TANGENT-ARC-END-VERTICAL (qa 44d23cca5f): ev1214's short flow: Sketch, Top, n, l (0,0)-(30,0), Esc Esc, Tangent arc, hover (30,0) 450 ms, click, hover (38,8) 500 ms, click (30,20). Variant e: as is with Show constraints off (after n). Read-only additions: skall + shot before the arc; the getInference hook armed under Tangent arc (breakpoint during the (30,0) hover, then wrapped); infread before the end click; right after it hlog (hover changes), infread (inferences during the move to the end), selraw, skall (constraints after the arc), shot; Esc Esc, skall, shot end. Live: (t1 = t2) after the arc: COINCIDENT + TANGENT + VERTICAL; the end click's hover is JFE. Arc geometry is the same in every ta1218-vert variant: centre (30.0148,10.1197), r 10.1197.",
+ "area": "sketch",
+ "source": "live2 for skasm",
+ "start": "empty",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Show constraints",
+    "set": false
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     30,
+     0
+    ]
+   }
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "shot",
+   "name": "before-arc"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Tangent arc"
+   }
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c329/js/infarm.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     30,
+     0
+    ]
+   },
+   "ms": 450
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c329/js/infwrap.js",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     30,
+     0
+    ]
+   }
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     38,
+     8
+    ]
+   },
+   "ms": 500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b45/js/infread.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     30,
+     20
+    ]
+   }
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b45/js/infread.js",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "after-arc",
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  }
+ ]
+}
