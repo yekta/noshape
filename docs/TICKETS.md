@@ -4,6 +4,16 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## qa 12-18 19:3x: each tab keeps its own undo/redo in live; ours loses the Variable Studio's redo after a Part Studio edit (hm1218-vars-a); owner psui
+- [ ] P2 **UNDO-PER-TAB-VARS (psui)** (qa; live2 takes d55dc3554a, green f1e5316ee5, unit qa-uis-zzzzzzzzvarsA, vars a-c 2/6, 600/770;
+  b matches; t1 = t2). hm1218-vars-a: #w 85 -> 80 by mod+z in Variable Studio 1 (s100 undo/redo true/true), to Part Studio 1 (s103
+  redo false: its own history), Sketch 1 edited and OK (s115), back to Variable Studio 1 (s118): live redo true again, ours false,
+  so ours' mod+y (s120) does nothing and #w stays 80: Sketch 1 reopened (s130) live 85 / ours 80 (.sketch.geometry points, 18
+  states). s154: #w -> 90 in the Variable Studio, then to Part Studio 1 with Sketch 1 open: live undo false (the sketch's history),
+  ours true. Also hm1218-vars-a/-c from s4: in a Variable Studio live's state has .features {"rows": [], "rollbackAfter": null},
+  ours null (44 and 23 states; the only difference in vars-c): the state dump or the scorer, psui's call. Ours:
+  /root/qa-scratch/suites/zzzzzzzzvarsA/out/hm1218-vars-{a,c}--t{1,2}.json.
+
 ## qa 12-18 17:07: every Shell 10-26% slower than v0.4.103 on 008910b4 (v0.4.104); owner bool
 - [x] closed: load, not code (bool 17:4x, same ymini CLIs, 3 alternating rounds: draft-hang Shell 2/4/5 within 1% of v0.4.103; lead) **P1 SHELL-DRIFT-SINCE-103 (bool)** (qa, lead 17:1x; macOS release CLIs on ymini, median of 5, featymini.sh <sha> 0.4.103 ticket <doc> 5,
   log /root/qa-scratch/compat/cutab.log). 008910b4 vs v0.4.103: cli-draft-hang Shell 2 1368 -> 1725 ms (+26%, crosses 20% + 0.1 s),
