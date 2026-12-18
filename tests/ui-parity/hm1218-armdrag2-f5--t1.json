@@ -1,0 +1,325 @@
+{
+ "name": "hm1218-armdrag2-f5--t1",
+ "about": "skasm 12-18 03:0x ARM SEEDS (f5): a fresh sketch on Top (n, Show constraints off), Spline tool, a free 5-point spline through [(10, 20), (20, 30), (30, 20), (40, 30), (50, 20)] (Enter, Escape x2); the spline selected by a click on its body at [15.0, 27.679]; the END tangent arm (it points into the curve: tip at end - derivative/12, behaviours 48949) from live's drawn end [50.117, 20.239] and end derivative [39.444, -67.939]: the tip [46.83, 25.901] hovered (0.8 s, hlog + selraw), then the arm's middle [48.473, 23.07] hovered (which entity the press picks) and dragged (20 moves of 50 ms) 10 mm across the end tangent (across = derivative turned +90 deg) to [57.121, 28.091]. skall.js (fit points, both end derivatives) before and after. Live: all 51 steps ok, t1 = t2. With the spline (JFE) selected, the arm tip hover preselects JFM and the arm's middle preselects JFF (the arm, not the spline or tip); the drag from the arm's middle keeps JFE selected and moves the whole spline: before points [[10.1885, 20.2393], [20.1017, 30.1525], [30.0148, 20.2393], [40.2033, 30.1525], [50.1165, 20.2393]], derivatives [[39.7948, 68.0472], [39.4438, -67.9392]]; after points [[18.2338, 27.3445], [23.1234, 34.0098], [29.9093, 19.5751], [44.7016, 28.465], [58.6528, 25.1959]], derivatives [[58.7388, 54.2689], [38.5094, -66.3298]]. The end moves the full drag (about 10 mm); the end derivative keeps its direction and scales 0.9763; the start point, inner points and start derivative (length and direction) change too. Not a similarity transform of the fit points. Constraints COINCIDENT x2 before and after (none added).",
+ "area": "sketch",
+ "source": "live2 for skasm (lead)",
+ "start": "empty",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Show constraints",
+    "set": false
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Spline"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     10,
+     20
+    ]
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     10,
+     20
+    ]
+   }
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     20,
+     30
+    ]
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     20,
+     30
+    ]
+   }
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     30,
+     20
+    ]
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     30,
+     20
+    ]
+   }
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     40,
+     30
+    ]
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     40,
+     30
+    ]
+   }
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     50,
+     20
+    ]
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     50,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "shot",
+   "name": "drawn"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     15.0,
+     27.679
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     15.0,
+     27.679
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "shot",
+   "name": "before"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     46.83,
+     25.901
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "tip-hover"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     48.473,
+     23.07
+    ]
+   },
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "shot",
+   "name": "arm-hover"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "sketch_point": [
+     48.473,
+     23.07
+    ]
+   },
+   "to": {
+    "sketch_point": [
+     57.121,
+     28.091
+    ]
+   },
+   "moves": 20,
+   "interval_ms": 50
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c267/js/selraw.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "shot",
+   "name": "after"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  }
+ ]
+}
