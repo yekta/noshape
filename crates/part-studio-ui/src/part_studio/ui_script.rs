@@ -238,11 +238,10 @@ impl PartStudioView {
             .map(|r| {
                 let (kind, owner) = self.selection_kind_owner(r, cx);
                 // Live gives a new sketch's own entities no owner; a sketch edited again owns them (live
-                // var-sketch-dimension-expression s4: "Sketch 1").
+                // var-sketch-dimension-expression s4: "Sketch 1"). Its regions are a FACE of "Sketch" either way (live2
+                // hm1218-hovcomb-sk s105, of468-use-face).
                 let new_sketch = self.edit.as_ref().is_some_and(|e| e.is_new);
-                // (Not the face a sketch on it imprints: live of468-use-face, FACE of "Sketch".)
-                let imprinted = matches!(r, Reference::SketchRegion { sketch, key } if self.imprinted_region(*sketch, key));
-                let own = new_sketch && !imprinted && matches!(r, Reference::SketchEntity { sketch, .. } | Reference::SketchRegion { sketch, .. } if self.sketch.as_ref().is_some_and(|ed| ed.feature == *sketch));
+                let own = new_sketch && matches!(r, Reference::SketchEntity { sketch, .. } if self.sketch.as_ref().is_some_and(|ed| ed.feature == *sketch));
                 // An inferred point (an edge's midpoint) reads as a POINT of its entity (live's reader since 11-04 00:34).
                 match r {
                     Reference::Implicit { .. } if resolved_in.as_ref().is_some_and(|missing| !missing(r)) => json!({ "kind": "VERTEX", "owner": Value::Null }),
@@ -1041,14 +1040,14 @@ impl PartStudioView {
                 ("EDGE", String::new())
             }
             Reference::SketchEntity { sketch, .. } => ("SKETCH_ENTITY", feature_name(*sketch)),
+            // A letter of a text is the text's entity in live's selection (text23-emboss: 8 SKETCH_ENTITY); the face a
+            // sketch imprints is not a letter.
+            Reference::SketchRegion { sketch, key } if !self.imprinted_region(*sketch, key) && super::sketch::text_letter_glyph(key).is_some() => ("SKETCH_ENTITY", feature_name(*sketch)),
             // (A new sketch isn't in the list yet: its dialog's name.)
-            Reference::SketchRegion { sketch, key } if self.imprinted_region(*sketch, key) => {
+            Reference::SketchRegion { sketch, .. } => {
                 let edited = self.edit.as_ref().filter(|_| self.sketch.as_ref().is_some_and(|ed| ed.feature == *sketch)).map(|e| e.dialog.read(cx).feature.name.clone());
                 ("FACE", Some(feature_name(*sketch)).filter(|n| !n.is_empty()).or(edited).unwrap_or_default())
             }
-            // A letter of a text is the text's entity in live's selection (text23-emboss: 8 SKETCH_ENTITY).
-            Reference::SketchRegion { sketch, key } if super::sketch::text_letter_glyph(key).is_some() => ("SKETCH_ENTITY", feature_name(*sketch)),
-            Reference::SketchRegion { sketch, .. } => ("FACE", feature_name(*sketch)),
             Reference::SketchRegionEdge { sketch, end: None, .. } => ("EDGE", feature_name(*sketch)),
             Reference::SketchRegionEdge { sketch, .. } | Reference::SketchCurveEnd { sketch, .. } => ("VERTEX", feature_name(*sketch)),
             Reference::Sketch(f) | Reference::SketchBody { sketch: f, .. } | Reference::Feature(f) => ("FEATURE", feature_name(*f)),

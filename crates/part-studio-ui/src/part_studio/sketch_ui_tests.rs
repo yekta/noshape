@@ -16495,6 +16495,39 @@ fn a_dimension_on_an_edge_the_sketch_already_fixes_as_live(cx: &mut TestAppConte
     }
 }
 
+/// Live2 hm1218-hovcomb-sk s105: a region of a new sketch, selected, reads as a FACE of the sketch (live "Sketch"), while
+/// the new sketch's lines have no owner.
+#[gpui::test]
+fn a_new_sketchs_region_reads_as_a_face_of_the_sketch(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "new-region-owner", Tool::CornerRect);
+    click(cx, window, &view, (450., 300.));
+    click(cx, window, &view, (650., 420.));
+    keys(cx, window, &["escape"]);
+    draw(cx, window);
+    view.update(cx, |v, cx| {
+        let f = v.sketch.as_ref().unwrap().feature;
+        let region = noshape_model::regen::eval::encode_region_key(&v.context.as_ref().unwrap().sketch(f).unwrap().regions[0].id);
+        let ed = v.sketch.as_mut().unwrap();
+        ed.set_tool(Tool::Select);
+        ed.selection.clear();
+        ed.selected_regions = vec![region];
+        cx.notify();
+    });
+    draw(cx, window);
+    let items = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)["selection"]["items"].clone()).unwrap();
+    assert_eq!((items[0]["kind"].as_str(), items[0]["owner"].as_str().map(|o| o.starts_with("Sketch"))), (Some("FACE"), Some(true)), "{items}");
+    view.update(cx, |v, cx| {
+        let line = v.sketch_data(cx).unwrap().sketch.entities().find(|e| e.kind() == noshape_sketch::EntityKind::Line).unwrap().id;
+        let ed = v.sketch.as_mut().unwrap();
+        ed.selected_regions.clear();
+        ed.selection = vec![line];
+        cx.notify();
+    });
+    draw(cx, window);
+    let items = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)["selection"]["items"].clone()).unwrap();
+    assert_eq!((items[0]["kind"].as_str(), items[0]["owner"].is_null()), (Some("SKETCH_ENTITY"), true), "{items}");
+}
+
 /// Live2 hm1217-keysel, -keysel-d: with a sketch region selected, l c g r a t m d clear it at once; q keeps it, and so
 /// does Escape with no tool.
 #[gpui::test]
