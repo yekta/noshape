@@ -16,7 +16,15 @@ baseline). rel0103.sh now keeps the hook app.log (~/tmp/qa/hook-app.log on vibe2
 **17:00 cut: all three items clean** (lead 10:0x). Bool slab revert e96019439e A/B'd; FILLET4 fixed (green 74bd71c195, 1150 vs 1149 ms,
 e2f5ab3fe9); FILLET8 fixed (same green, 141 vs 139 ms, 285a8bb703); DIM-PLACE fixed (green 35c4e48722, hm1217-flow 2/2, 23715a1744).
 NEXT for 17:00: the usual pre-cut verdict + A/B on the newest green that afternoon (cut-auto timers 15:45/16:50; no emptyq4 part starts
-15:50-17:30).
+15:50-17:30). Lead 13:1x: bool d4c2bd6a (Shell slab bound back + the 8dc6 fix, ~14:00 on main) touches the Shells that held
+the earlier cut: unit qa-shd4 (bin/shd4-gate.sh -> shd4.sh, log compat/shd4.log) A/Bs cli-draft-segv Shell 7, cli-delete-crash Shell 1,
+cli-fillet2-segv Shell 2/3, cli-draft-hang vs v0.4.103 on ymini (featms, 5 runs) once it is on a green. Not done by the pre-cut: the
+candidate is a green from before d4c2bd6a.
+Scoring today (scores-1212.txt): parx 3/5 (SKETCH-PARALLEL-OTHER-SKETCH-WAKE psui; rescore queued qa-uis-zzzparx2), selhov-ps 2/2,
+arcs/arcs-sk 0/2 s79 (SKETCH-TANGENT-ARC-END-VERTICAL skasm), glyphs 0/2 s135 (skasm GLYPHS P0, rescore when it lands), patclick 12/14
+(SKETCH-PATTERN-DIRECTION-ANCHOR skasm), thinreach 0/2 (all reach stages match; rb stage degenerate in live, retake
+hm1218-thinreach-rb queued qa-uis-zzzzthinrb). snapprio (3893 steps/take) chunked by bin/chunktake.py into suites/snapprio/chunks
+(TL= local-takes mode of uiscore.sh), units qa-uis-zzzsnapA/B. Edit+bracket rescore with the remembered seed: qa-uis-zzrem1218.
 
 **New tickets today:** P1 FACE-MENU-LAST-FEATURE (psui; really thin-face pick reach, psui's finding; live2 thinreach takes queued),
 P2 SKETCH-LINE-FROM-EDGE-VERTICAL (skasm, bracket s211; skasm PENDING 262k), P1 DIM-PICK-SLOPE5 (psui, dimslope2-s05 s134, d84d25ea4f; tell
