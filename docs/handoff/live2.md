@@ -15,11 +15,10 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
 - DONE 12-18: escdist b431e426 (after Dimension pick+Esc the line stays unlit until the pointer has LEFT its reach; along it never; psui told, =
   its psui-dsq rule). spldrag a-d f744efb4 (end-point drag moves only that point; other fit points + both stored derivatives kept; knots centripetal,
   handles = P0+D0*h1/3, Pn-Dn*hn/3 to 0.001 mm; skasm told; skasm may ask lead for ARM-drag seeds (s101 moved inner points)).
-- IN FLIGHT psui 12-17 21:10 row (c313/gen.py, sum.py <out> 140; units l24-r2/r4): hm1218-ext6 t1/t2 DONE: TANGENT r 3.6995 (true tangent)
-  from the click to OK, both takes; rim592's r 4.2111 TANGENT does not reproduce (it held from click to OK there too, not a settle issue).
-  hm1218-parx t1/t2 DONE: PARALLEL again; JFF = Sketch 1's line (hover (8,3) -> JFF); on the way from the Top click px (1222,568) to (-55,60)
-  the pointer lights IB, JFF, JFB; JFF lit ~4 s at the 2nd click (inference reference). hm1218-parx-hid1--t1 (Sketch 1 hidden) RUNNING on L2.
-  TODO: read hid1; put.json + land 5 takes; tell psui; propose a cell routing the pointer around Sketch 1 (visible) to test 'woken by hover'. NEXT: hover x state cells l.854+ oldest first; c301 parts NOT to land.
+- DONE 12-18 psui 12-17 21:10 row (c313/gen.py, gen2.py, sum.py <out> 140): 2c9c47be95 ext6 t1/t2 (true TANGENT r 3.6995; rim592's 4.2111
+  doesn't reproduce), parx t1/t2 (PARALLEL to Sketch 1's JFF, crossed on the way), parx-hid1 (hidden: none); 2ff71d6197 parxr t1/t2 (visible,
+  routed round: none). Rule: another sketch's line is a reference only once hovered. psui told; REQUESTS answered. NEXT: queue empty
+  (hover x state matrix l.854+ and REQUESTS have no uncaptured cells; asked the lead for the next cells); c301 parts NOT to land.
 - RECORDER (lead 12-17): uip/run.mjs appends each step to <out>/<name>.jsonl (flushed), SIGTERM writes <name>.partial.json,
   RESUME_FROM=k reruns the seed's setup_steps then steps >= k (same .jsonl); c302/merge.py <out>/<name> joins them. Backup /root/live2-scratch/tmp/run.bak-1217.mjs. Verified live (jsonl == json 166/166; SIGTERM partial written).
   offset +30,+30 off the axes; place points <14 px from geometry/axes skipped: a no-dim click + Ctrl+Z undoes GEOMETRY). Readers c271/sweep.py <name|path>,
