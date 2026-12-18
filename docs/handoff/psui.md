@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-18 13:3x UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-18 14:4x UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -32,30 +32,39 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-18 13:3x UTC
-Landed today: DIM-PLACE a4011b6f, psui-fl aadb2f4d, psui-svs 309d6b4d (START-VIEW-SCALE (a)), psui-anim f540e58941 (its test on a
-test clock), psui-thin 3e386d81c4 (edge over its face to the 11x11 pick square + 0.6 device px; interaction-feel row =),
-psui-linelit cb88c3cd1a (a drawing tool lights no model face, lines drawn or not; live2 hm1218-linelit). All worktrees removed.
-Rescored on green 40a38bc83 and closed in TICKETS (498929d841): VARIABLE-DIALOG-OK, VARIABLE-TABLE-CELLS, DRAG-FOCUS-224-232,
-NORMAL-TO-RECENTRE (camera after n = live, pi176-int). New P2 VT469-FILTER-ESCAPE-LIT (vt469-delete-used-13 s20: after the row
-menu's Filter feature list, Escape drops ours' lit rows, live keeps them; ours lit them via config_panel.rs var_hover on_hover).
+## STATE 2026-12-18 14:4x UTC
+Landed earlier today: DIM-PLACE a4011b6f, psui-fl, psui-svs 309d6b4d, psui-anim f540e58941, psui-thin 3e386d81c4, psui-linelit
+cb88c3cd1a; TICKETS 498929d841 closed VARIABLE-DIALOG-OK, VARIABLE-TABLE-CELLS, DRAG-FOCUS-224-232, NORMAL-TO-RECENTRE.
+
+Queued to land (land.sh in clippy precheck at 14:35; check landing by subject in origin/main's log, then remove the worktrees
+by exact name + their vibex9/vibe2/ymini copies):
+- psui-vmenu (2 commits): "psui: a moved corner's menu names the feature that made it (Move face keeps its faces)":
+  menus.rs creating_feature looks through Move face's Face{moveFace, Offset(was)} names for edges/vertices (fn unmoved); test
+  sketch_ui_tests a_moved_corner_names_the_feature_that_made_it (FACE-MENU-LAST-FEATURE s243). A moved face's own menu is unchanged
+  (Move face 1): REQUESTS 14:29 asks live2 for it (and the moved edge, top face). And "psui: a line the hover lights after the
+  pointer's last move wakes once rested on": sketch_mode edge_wake_due / wake_rested_edge + ui.edge_wake_task timer in
+  snap_to_hover; scene test a_line_lit_after_the_last_move_wakes_at_rest. Log /root/psui-scratch/land-vmenu.log.
+- psui-walk: "psui: ui-parity walks a click's approach at live's pace (each move's recorded time, else 34 ms a move)": ui_script.rs
+  LIVE_MOVE_MS 34 / live_move_gaps (NOSHAPE_UI_LIVE_MOVE_MS), run.py live_move_times (a step's `mt`). Lead 14:4x approved (live's
+  recorder: median 33.7 ms a move over 2027 moves; our 20 ms walk crossed hm1218-parx's Sketch 1 line, near 90 deg, too fast for a
+  loaded host's hover: SKETCH-PARALLEL-OTHER-SKETCH-WAKE). live2 asked 14:4x to log every move's time as `mt` in run.mjs.
+  Log /root/psui-scratch/land-walk.log. After it lands: ask qa to rerun parx (t1/t2) on the green with it.
 
 In flight:
-- Replay unit psui-rr42 (tree psui-rr at green 459a4bb6d, out g45hc): hovcomb-sk t1-3, -ps t1-3, hm1217-dimslope2-s05 t1/t2.
-  Results: grep -E ": (match|step)|^score" /root/psui-scratch/g45hc.log; ours on vibex9 tmp/psui/g45hc-{0,1,2}/.
-  Score them, fix diffs, update interaction-feel.md. dimslope2-s05 = qa P1 DIM-PICK-SLOPE5 (d84d25ea4f: after d, a click at px
-  (763,333) near the 5 deg line selects it in live (s135 count 1), nothing in ours).
-- SKETCH-PARALLEL-OTHER-SKETCH-WAKE (P2, owner psui): parx t1 s161 matches 180/180 on my vibex9 replay, fails on qa's vibe2 (2 apps,
-  loaded). Cause: the wake needs model_snap (sketch.rs ~970) to see Sketch 1's line via self.hover (async GPU) on two moves >= 60 ms
-  apart (sketch_mode.rs EDGE_WAKE_REST, edge_acquiring ~3163/3456); the runner walks in 20 ms moves. qa rerun queued
-  (qa-uis-zzzparx2). If it fails again: make the wake independent of hover latency (geometric proximity to ed.sketch_lines) but
-  not through the part (occlusion).
+- Replay unit psui-rr42 (tree psui-rr at green 459a4bb6d, out g45hc), waiting in vibex9's slot queue at 14:35 behind qa's
+  emptyq4: hovcomb-sk t1-3, -ps t1-3, hm1217-dimslope2-s05 t1/t2. Watcher task bs5n9voj5 (dies with the session; re-arm:
+  until grep -q ZREP-END /root/psui-scratch/g45hc.out; do sleep 30; done; grep -E ": (match|step)|^score" /root/psui-scratch/g45hc.log).
+  Ours on vibex9 tmp/psui/g45hc-{0,1,2}/. Score, fix diffs, update interaction-feel.md. dimslope2-s05 = qa P1 DIM-PICK-SLOPE5
+  (after d, a click at px (763,333) near the 5 deg line selects it in live (s135 count 1), nothing in ours).
 
-Next (lead 13:3x, first after compaction): FACE-MENU-LAST-FEATURE remainder (qa 65991c845c): hm1218-edit t1+t2 now stop at s243:
-a moved vertex's right-click menu says "Edit Extrude 1..." in live, "Edit Move face 1..." in ours. Find live's rule (the feature
-that created the vertex vs the last one to touch it), match it, with a test.
-Then: hovcomb diffs, DIM-PICK-SLOPE5, VT469-FILTER-ESCAPE-LIT, START-VIEW-SCALE (b) P3 (live2: a real new document opens at
-243.974 mm like an inserted tab; doc-new/dxf-fix-file/imp377 takes start from a template that fits at 247.877, so replays of those
-should start from the take's camera: harness).
+Next:
+1. hovcomb diffs, DIM-PICK-SLOPE5 (from g45hc).
+2. VT469-FILTER-ESCAPE-LIT (P2): vt469-delete-used-13 s17-23. Live: after the name cell's row menu "Filter feature list", the list
+   filters (rows "..." + #width, Extrude 1) and #width + Extrude 1 stay related-highlight through two Escapes. Ours lights both at
+   s17 then drops them at the first Escape (filter kept). Ours' lighting is behaviors.rs variable_users: ui.var_hover (row on_hover,
+   config_panel.rs ~998) or ui.pvar_cell (left press only; rclick doesn't select the cell). Not yet found what Escape clears:
+   reproduce with a rib_variables test (sketch_ui_tests ~6680), right-click the name cell, set_filter(":variable width"), Escape.
+   Live may light filter matches themselves (cls related-highlight): check filter_features lighting vs hover.
+3. START-VIEW-SCALE (b) P3 (harness: doc-new/dxf-fix-file/imp377 replays start from the take's camera).
 - Later: emptyq3/4 psui rows, escdist-t2 s23, hm1218-qprobe replay, tdel-dt-n1 menus, nout replay, rr12 rev591 s77,
   shown-sketch line through-face look.
