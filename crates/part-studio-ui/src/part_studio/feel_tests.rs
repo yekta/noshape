@@ -3151,9 +3151,10 @@ fn a_selected_edge_keeps_its_selection_while_its_neighbours_preselect(cx: &mut T
 
 /// live2 hm1217-sktface-sk, hm1218-facelit (t1 = t2 each): in a sketch on the block's top face, with no tool the front
 /// and right faces preselect; with Line, Corner rectangle or Center point circle (and in the middle of the first line)
-/// no face does. A line drawn, Escape ends the tool and the top, front and right faces light.
+/// no face does. A line drawn, Escape ends the tool and the top, front and right faces light; live2 hm1218-linelit: mid-chain
+/// and with `l` pressed again they don't.
 #[gpui::test]
-fn a_drawing_tool_on_an_empty_sketch_preselects_no_face(cx: &mut TestAppContext) {
+fn a_drawing_tool_preselects_no_face(cx: &mut TestAppContext) {
     let Some(_gpu) = gpu_pointer() else { return };
     RENDERING.set(true);
     let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
@@ -3215,6 +3216,13 @@ fn a_drawing_tool_on_an_empty_sketch_preselects_no_face(cx: &mut TestAppContext)
     pointer.click(cx, &view, p);
     let lines = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).sketch_data(cx).map(|d| d.sketch.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Line).count()));
     let drawn = lines(cx);
+    // Live2 hm1218-linelit: mid-chain, a line drawn, still no face.
+    for f in [[20., 0., 5.], [40., 15., 5.], [10., 20., 10.]] {
+        let h = hovered(cx, f);
+        if matches!(h, Some(Reference::Face(_))) {
+            wrong.push(format!("mid-chain {f:?}: no face, got {h:?}"));
+        }
+    }
     keys(cx, window, &["escape"]);
     assert_eq!((drawn, cx.update(|cx| view.read(cx).sketch.as_ref().map(|s| s.tool))), (Some(1), Some(Tool::Select)), "a line, and Escape ends the tool");
     for f in [[20., 0., 5.], [40., 15., 5.], [10., 20., 10.]] {
@@ -3222,6 +3230,15 @@ fn a_drawing_tool_on_an_empty_sketch_preselects_no_face(cx: &mut TestAppContext)
         // The top face lights as the sketch's piece of it (live of468-use-face).
         if !matches!(h, Some(Reference::Face(_) | Reference::SketchRegion { .. })) {
             wrong.push(format!("after a line {f:?}: want the face, got {h:?}"));
+        }
+    }
+    // Live2 hm1218-linelit: `l` again with the line drawn: the tool lights no face.
+    keys(cx, window, &["l"]);
+    assert_eq!(cx.update(|cx| view.read(cx).sketch.as_ref().map(|s| s.tool)), Some(Tool::Line), "l starts the Line tool");
+    for f in [[20., 0., 5.], [40., 15., 5.], [10., 20., 10.]] {
+        let h = hovered(cx, f);
+        if matches!(h, Some(Reference::Face(_) | Reference::SketchRegion { .. })) {
+            wrong.push(format!("Line again {f:?}: no face, got {h:?}"));
         }
     }
     assert!(wrong.is_empty(), "{wrong:#?}");

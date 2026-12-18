@@ -1845,23 +1845,12 @@ impl PartStudioView {
         // Live Onshape: the sketch's own plane (or face) is never
         // pre-highlighted while sketching on it, except a face for
         // Use, which projects its edges (qa5 CTX-USE).
-        // With a drawing tool the sketch's imprinted piece of its own face lights as that face (live2 hover-gaps-1211:
-        // the face sketched on lights with the Line tool, its boundary #FFC685).
-        let drawing_tool = self.sketch.as_ref().is_some_and(|s| s.tool.draws());
-        let own_face = if drawing_tool { r.as_ref().and_then(|q| self.imprinted_face(q, cx)) } else { None };
-        if let Some(face) = own_face.clone() {
-            pick = self.built.as_ref().and_then(|b| b.picks.ids_for(&face).first().copied());
-            r = Some(face);
-        }
-        let use_face = (self.sketch.as_ref().is_some_and(|s| s.tool == Tool::Use) && matches!(r, Some(Reference::Face(_)))) || own_face.is_some();
-        // Live (live2 11-17 tools-planes): while a drawing tool is active no plane or region pre-highlights, before the
-        // first click and mid-shape alike; sketch entities, the origin, model edges / vertices and faces do (live2
-        // hover-gaps-1211: the face sketched on lights with the Line tool).
-        // A model face lights only once the sketch has something drawn in it (live2 hm1218-facelit: none before the first
-        // line, all after it, jump and walk alike; hm1217-sktface-sk, hover-gaps-1211).
-        let unlit_face = matches!(r, Some(Reference::Face(_))) && self.sketch_data(cx).is_some_and(|d| d.sketch.entities().next().is_none());
+        let use_face = self.sketch.as_ref().is_some_and(|s| s.tool == Tool::Use) && matches!(r, Some(Reference::Face(_)));
+        // Live (live2 11-17 tools-planes, hm1218-facelit, hm1218-linelit): while a drawing tool is active no plane,
+        // region or model face pre-highlights, before the first click, mid-shape and with lines drawn alike; sketch
+        // entities, the origin and model edges / vertices do. Faces light once Escape ends the tool.
         let drawing = self.sketch.as_ref().is_some_and(|s| s.tool.draws())
-            && (unlit_face || matches!(r, Some(Reference::Plane(_) | Reference::FeaturePlane(_) | Reference::ConstructionPlane { .. } | Reference::SketchRegion { .. })));
+            && matches!(r, Some(Reference::Face(_) | Reference::Plane(_) | Reference::FeaturePlane(_) | Reference::ConstructionPlane { .. } | Reference::SketchRegion { .. }));
         if drawing || (!use_face && r.as_ref().is_some_and(|r| self.is_own_sketch_plane(r, cx))) {
             if self.hover.take().is_some() {
                 self.refresh_scene(false, cx);
