@@ -42,6 +42,8 @@ thread_local! {
             .map(|m| m.into_iter().filter_map(|(k, w)| Some((k.parse().ok()?, w))).filter(|(_, w): &(u64, f32)| w.is_finite()).collect())
             .unwrap_or_default(),
     );
+    /// The width a tab not resized has: the default, or the one a replayed take's lane had (`set_default_left_panel_w`).
+    static DEFAULT_LEFT_W: std::cell::Cell<f32> = const { std::cell::Cell::new(LEFT_PANEL_W) };
 }
 
 fn left_widths_path() -> std::path::PathBuf {
@@ -51,7 +53,13 @@ fn left_widths_path() -> std::path::PathBuf {
 /// Tab `tab`'s Features / instance list width. Onshape's splitter between it and the graphics (`div.os-splitter`, live
 /// dom/cursor-rows.json) widens it from the default; it never gets narrower, and each tab keeps its own.
 pub fn left_panel_w(tab: noshape_model::document::TabId) -> f32 {
-    LEFT_W.with(|m| m.borrow().get(&tab.0).copied()).unwrap_or(LEFT_PANEL_W).max(LEFT_PANEL_W)
+    LEFT_W.with(|m| m.borrow().get(&tab.0).copied()).unwrap_or_else(|| DEFAULT_LEFT_W.with(|w| w.get())).max(LEFT_PANEL_W)
+}
+
+/// Every tab not resized is `w` px wide (a UI-script replay of a take recorded with a wider list: its graphics area as
+/// live's, qa START-VIEW-SCALE).
+pub fn set_default_left_panel_w(w: f32) {
+    DEFAULT_LEFT_W.with(|d| d.set(w.max(LEFT_PANEL_W)));
 }
 
 /// Tab `tab`'s list is `w` px wide from now on (not saved: [`drag_left_panel`] saves).
@@ -1812,6 +1820,20 @@ mod tests {
     // `super::*` brings gpui's `test` attribute (via gpui_kit), which would
     // shadow the built-in one and expand forever.
     use super::*;
+
+    /// qa START-VIEW-SCALE (fields-bo128-pin-sub-offset-61): a take recorded with a 587 px list replays with its tabs'
+    /// lists as wide (the same graphics area, so the same scale after a fit); a tab resized keeps its own, none narrower
+    /// than the default.
+    #[::core::prelude::v1::test]
+    fn a_replays_list_width_is_the_default_of_tabs_not_resized() {
+        let (tab, resized) = (noshape_model::document::TabId(7), noshape_model::document::TabId(8));
+        remember_left_panel_w(resized, 300.);
+        assert_eq!(left_panel_w(tab), LEFT_PANEL_W);
+        set_default_left_panel_w(587.);
+        assert_eq!((left_panel_w(tab), left_panel_w(resized)), (587., 300.));
+        set_default_left_panel_w(100.);
+        assert_eq!(left_panel_w(tab), LEFT_PANEL_W);
+    }
 
     /// Live's toolbar tooltips write the key in lower case (live2 p2b2 toolbar0: "Coincident (i)", "Concentric
     /// (shift+o)"; behaviours: "Extrude (shift+e)") with live's names; the labels keep their own case elsewhere.

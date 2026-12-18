@@ -155,7 +155,9 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   fillet retries; the gap is the Error itself. compat/800b8f77.txt, alerts 12:47 / 15:05.
 
 ## qa 12-17 14:39: view scale differs from live at two starts (psui 12-17: separate from NORMAL-TO-RECENTRE); owner psui
-- [ ] P? **START-VIEW-SCALE (psui)** Camera right after `n`, emptyq2's recordings (green 296ec557): the target and direction match, but
+- [ ] P3 **START-VIEW-SCALE (psui)** (lead 12-18 07:4x: (a) is a harness fix, psui-svs: run.py gives a take's list width to the
+  app, so fields-bo128's 1292 px area (live's 587 px list) replays at live's scale; (b) P3, waiting on live2's new-document layout
+  capture, no scale factor) Camera right after `n`, emptyq2's recordings (green 296ec557): the target and direction match, but
   ours zooms differently. "dxf-fix-file" start (dxf485-insert-fix steps 4 and 18, sketch-insert-dxf-select-row step 4): mmPerPixel live 0.279771 /
   ours 0.275365 (ours 1.6 % closer). "measure-matrix" start (fields-bo128-pin-sub-offset-61 step 5): live 0.338893 / ours 0.261872
   (ours 23 % closer). Rows: vibex9 ~/tmp/qa/ncam-rows.jsonl, cls "zoom" (pruned after 12 h). Priority: lead.

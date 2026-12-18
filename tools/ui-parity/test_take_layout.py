@@ -1,0 +1,38 @@
+"""A take's graphics area sets the app's layout: `python3 -I tools/ui-parity/test_take_layout.py` (no output when it holds)."""
+import importlib.util
+import json
+import tempfile
+from pathlib import Path
+
+spec = importlib.util.spec_from_file_location("run", Path(__file__).with_name("run.py"))
+run = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(run)
+
+
+def take(*states):
+    f = tempfile.NamedTemporaryFile("w", suffix=".json", delete=False)
+    json.dump({"start": {"camera": None}, "steps": [{"state": s} for s in states]}, f)
+    f.close()
+    return f.name
+
+
+def camera(width_px):
+    return {"camera": {"width_mm": width_px * 0.25, "mmPerPixel": 0.25}}
+
+
+cases = [
+    # Live's lane with a 587 px list (qa START-VIEW-SCALE, fields-bo128-pin-sub-offset-61): the app's list as wide.
+    (take(camera(1292)), {"NOSHAPE_UI_LEFT_PANEL_W": "587"}),
+    (take(camera(1673)), {}),
+    # A wider area of the other parity: one pixel narrower.
+    (take(camera(1674)), {"NOSHAPE_UI_WINDOW_WIDTH": "1918"}),
+    # A drawing's camera (a view's preview) is not the graphics area.
+    (take(dict(camera(955), drawing={"sheet": "Sheet1"})), {}),
+    (take(dict(camera(955), drawing={"sheet": "Sheet1"}), camera(1292)), {"NOSHAPE_UI_LEFT_PANEL_W": "587"}),
+    (take({"camera": None}), {}),
+]
+for path, want in cases:
+    got = run.take_layout(run.recorded_canvas_width(path))
+    if got != want:
+        print(f"{json.loads(Path(path).read_text())['steps']}: {got}, want {want}")
+    Path(path).unlink()

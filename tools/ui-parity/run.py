@@ -330,13 +330,14 @@ def popup_buttons_as_live(steps, live):
 
 
 def recorded_canvas_width(live):
-    """The width of live's graphics area in a take (px; its cameras' width_mm / mmPerPixel), None without one."""
+    """The width of live's graphics area in a take (px; its cameras' width_mm / mmPerPixel, a drawing's left out), None
+    without one."""
     try:
         d = json.loads(Path(live).read_text())
     except (OSError, ValueError, TypeError):
         return None
     for o in [d.get("start")] + [s.get("state") for s in d.get("steps") or []]:
-        cam = (o or {}).get("camera") if isinstance(o, dict) else None
+        cam = (o or {}).get("camera") if isinstance(o, dict) and not o.get("drawing") else None
         if isinstance(cam, dict) and isinstance(cam.get("width_mm"), (int, float)) and cam.get("mmPerPixel"):
             return round(cam["width_mm"] / cam["mmPerPixel"])
     return None
@@ -344,8 +345,23 @@ def recorded_canvas_width(live):
 
 # The app's graphics area in a 1919 px window (live's usual one too). The view's centre sits on a pixel's edge when its
 # width is even and on a pixel's middle when odd, so a sketch point clicked at a whole pixel lands half a pixel apart
-# between the two: a take recorded with an even area (1292 px, a lane with a 381 px panel) replays one pixel narrower.
+# between the two (`take_layout`).
 APP_CANVAS_WIDTH = 1673
+# The app's feature list's default width (app-core LEFT_PANEL_W).
+APP_LIST_WIDTH = 206
+
+
+def take_layout(canvas):
+    """The app's env for a take whose graphics area was `canvas` px wide: a narrower one had a wider feature list (a lane
+    with a 587 px list: 1292 px, qa START-VIEW-SCALE), which the app's list takes on, the same area then; a wider one of
+    the other parity replays one pixel narrower."""
+    if not canvas:
+        return {}
+    if canvas < APP_CANVAS_WIDTH:
+        return {"NOSHAPE_UI_LEFT_PANEL_W": str(APP_LIST_WIDTH + APP_CANVAS_WIDTH - canvas)}
+    if (canvas - APP_CANVAS_WIDTH) % 2:
+        return {"NOSHAPE_UI_WINDOW_WIDTH": "1918"}
+    return {}
 
 
 
@@ -384,9 +400,7 @@ def run_one(app, scenario, out, display, timeout, height=None, live=None):
     env = dict(os.environ)
     if height:
         env["NOSHAPE_UI_WINDOW_HEIGHT"] = str(height)
-    canvas = recorded_canvas_width(live) if live else None
-    if canvas and (canvas - APP_CANVAS_WIDTH) % 2:
-        env["NOSHAPE_UI_WINDOW_WIDTH"] = "1918"
+    env.update(take_layout(recorded_canvas_width(live) if live else None))
     at, exact, rounded = live_clicks(live) if live else (None, None, False)
     if rounded:
         env["NOSHAPE_UI_SKETCH_POINTS_ROUND"] = "1"

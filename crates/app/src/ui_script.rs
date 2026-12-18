@@ -1502,10 +1502,14 @@ fn view_height(scenario: &Value) -> f32 {
     take.or(scenario["window"]["height"].as_f64().map(|h| h as f32)).unwrap_or(992.0)
 }
 
-/// The scenario's theme (`"theme": "dark"`, live 2466: Preferences › dark set for the take).
+/// The scenario's theme (`"theme": "dark"`, live 2466: Preferences › dark set for the take); the take's list width
+/// (NOSHAPE_UI_LEFT_PANEL_W, the runner's for a take with a wider list: the same graphics area).
 fn apply_view(scenario: &Value) {
     if scenario["theme"] == "dark" {
         noshape_app_core::theme::set_dark(true);
+    }
+    if let Some(w) = std::env::var("NOSHAPE_UI_LEFT_PANEL_W").ok().and_then(|w| w.parse::<f32>().ok()) {
+        noshape_app_core::ui::set_default_left_panel_w(w);
     }
 }
 
