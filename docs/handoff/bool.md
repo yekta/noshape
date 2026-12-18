@@ -4,50 +4,42 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-18 03:48 UTC.
 
-## RESUME HERE (12-18 03:48 UTC)
-- ORDER (lead 12-18 03:xx): 1. PARTIAL VANISH (34128 = P1 gap; ticket SHELL-PARTIAL-VANISH-SLIVER, now P1), gate it
-  like the rest. 2. TICKETS CUT-FADING-TOOL-ADDS (P2, from core; case vibe2 ~/agents/core-keep/th-tool0). 3. Then
-  the next corpus gap from live2's 8-case results (REQUESTS "bool 2026-12-18 02:58 UTC", answers into
-  shell-fuzz-1217/index.md) and bf37 case A's hollow check. 4. Grouped slab fuses, one day at most. Rings Shell 1
-  CLOSED: live 211 ms vs ours 318 (1.5x), Shell 2 live 6 vs 24: under the bar (lead agreed).
-- GATE "ce" (7d152a3160, worktree bool-batch detached there, unit bool-gate-ce): waited for vibe2's slot behind qa's
-  nightly-slot 02:41-03:45, now running its "saved" part; read /root/bool-scratch/gate-ce.out for "== GATE DONE".
-  On pass (knurl-only CHECK = pass): land from bool-batch (fetch, rebase origin/main, stat: family commits drop,
-  touch -c, land.sh unit NOSHAPE_LAND_QUEUE_HOST=vibe2). THEN gate the fix: `bash /root/bool-scratch/gate-v4.sh
-  bool-slabfix <full sha of 8dc6d3331d> fix` (unit bool-gate-fix); on pass land it, then the main sha to qa (via
-  the lead) for the A/B of draft-segv 7, delete-crash 1, fillet2-segv 3.
-- CORPUS TRIAGE (77 fail; sv-err.txt): 42 "no cavity" + 22 "can't shell/offset" = refusals in live's words; ea88 live
-  makes no part; 8690 live fails too; 34128 = P1 (live 83 f 3174.773, 36 ms); bf37 live 40309.664 = 4.9 under the
-  body (hollow? asked); 8 no live numbers (08f5 0b0f 26e0 2ada 8ec1 ae90 c82c e7f1; synthetic: the shellcorpus is
-  NOSHAPE_DUMP_OPS dumps of core's CLI fuzz seeds 3000-3029; STEPs in /root/bool-scratch/live-steps).
-- PARTIAL VANISH WIP (bool-mt, detached 8dc6d3331d, uncommitted; saved /root/bool-scratch/partial-vanish-wip.diff):
-  - Synthetic thin_tilted_ring(a, k, t) (tests/shell.rs): tilted plane ring between an r6 bore and a near-coaxial
-    cone, a 1 um at +y; t > 0 = the exact cavity from offset primitives. T1
-    a_partly_vanishing_tilted_ring_shells_directly (t 0.1 and 0.4: volume 1e-4, Boolean differences both ways ~0,
-    18 faces). Before the fix: quadrics "the wall is invalid" (IntersectingWires on the ring's offset), offset and
-    slabs fail. After: 0.1 mm built 901.6872 (exact 901.6961; the Booleans show the solids coincide: integration
-    noise on the fitted edge; the exact's extra 0.155 mm2 cone strip is the reference Boolean's choice where cone'
-    and bore' are < 1 um apart). 0.4 mm and all shell:: T1s: run bool-mac-t1 -> /root/bool-scratch/t1pv.out.
-  - Fix (shell.cpp repair): (1) trace(): both ways on the wall at a crossing -> the way the third face's offset's
-    edges with b/c leave the wall (inline step loop; TODO fold into off_way taking (S, in): trace runs on threads
-    with its own surface copies, off_way uses sf). (2) off_way() + split_all: a piece on the wall between two
-    crossings that leaves both the way the crossings' other curves leave the wall is dropped (the ring's inner
-    ellipse piece over the vanish). Gate before landing (each by_quadrics change through the bool gate).
-  - 34128 itself (1b21 face 22, 0.1 mm) still fails: "repair: no crossing found". The hole (20, -20) there is a TUBE
-    top: r6 bore (face 8) + tilted plane ring face 3 (2.85 mm2, outer wire = closed B-spline = chamfer face 1, inner =
-    2 ellipse halves) + B-spline chamfer face 1 (periodic, seam) down to the r7 wall (face 0). In the invalid wall
-    (Mac s35, probe wall_faces_probe in the WIP; dump via NOSHAPE_SHELL_DUMP): the B-spline's offset face (Offset
-    surface) is status 32 BadOrientationOfSubshape (area garbage 5.97e9: its loop inverted, pcurves/seam on the offset
-    B-spline?) and the plane's offset (3.26 mm2) status 22, its B-spline' wire and ellipse wire crossing unseen by the
-    crossing finder (Geom2dAPI on pcurves; free-form third surface: check solve3_grad / "not on all three"). Next:
-    the B-spline' face's orientation first, then why the crossings aren't found.
-  - 1b21 picks (faces 11 12) at 0.1/0.5 mm still refused earlier ("two removed faces meet"); 1 mm unchanged (48 f).
-  - Mac scripts in bool-mt: .tr3.sh (synthetic, THIN_ONLY), .s34.sh (34128 + picks), .s35.sh (dump + faces), .t1.sh.
-- P0 DONE for the release: a03a1d1d29's work bound ran the whole slab route serially (ScopedWork turns OCCT's parallel
-  pairs off). v0.4.103 = 2f8e1b83 + reverts cd8b004b57 c175317844 1c80bbe0c7 (branch bool-rel-revert, worktree
-  bool-rel: remove after the release). FIX 8dc6d3331d (worktree bool-slabfix; f6a58c1d39 = same on old main):
-  plain attempt unbounded, only the from-outside retry under ScopedWork; T2 range 1.355-1.656 M (Mac 1.508 M); Mac:
-  the 3 Shells' dumps (ymini bool-keep/p0set) at the revert build's times, same volumes; shell:: T1s 51 pass.
+## RESUME HERE (12-18 04:54 UTC)
+- ORDER (lead 12-18 03:5x): 1. revert lands -> main sha to qa (via the lead) to re-time cli-draft-hang + the Shell
+  docs on ymini; then re-gate 8dc6d3331d (needs a03a1d1d29 re-applied first: the revert takes it off main).
+  2. PARTIAL VANISH (34128 P1, ticket SHELL-PARTIAL-VANISH-SLIVER), gate before landing. 3. CUT-FADING-TOOL-ADDS
+  (P2; vibe2 ~/agents/core-keep/th-tool0). 4. live2's 8 cases: live builds 08f5 26e0 2ada ae90 (match its results),
+  fails 0b0f 8ec1 c82c e7f1 "Could not shell part with selections" (refuse in those words); bf37 case A NOT hollow in
+  live (evVolume 40310). Details shell-fuzz-1217/index.md. 5. Grouped slab fuses (1 day). qa may send a fan-blade
+  Extrude 8 slowdown (44 -> 258 ms since v0.4.89) once bisected.
+- LANDS IN FLIGHT: ce stack QUEUED 6865d01c (gate passed: knurl-only CHECK, replay 4905->4905, suite 164->164,
+  cf-spur-gear 1.02x; shells differ 5 vs main 3 = 1b21/e114, both SHELLS_KNOWN). REVERT of a03a1d1d29 (P0 on main,
+  cli-draft-hang 9.83 -> 22.14 s): worktree bool-revert, one commit on top of ce (cd8b004b57 + c175317844 +
+  1c80bbe0c7 + revert of fb0d's many-slab skip, built on the bound), unit bool-land-revert, out
+  /root/bool-scratch/land-revert.out. Gate "fix" (8dc6d3331d vs f9be53330, unit bool-gate-fix, out gate-fix.out)
+  started 04:48: evidence only; after the revert the fix lands as a03a + fix, re-gated.
+- LESSON: a gate's run worktree is <worktree>-gate (bool-batch-gate etc.): never remove it while a gate runs (ce's
+  shells/verdict parts lost it 03:52; redone by /root/bool-scratch/gate-resume-ce.sh reusing the run dir's keys).
+- Worktrees removed 12-18 (disk 82 -> 77 %): bool-batch-gate bench bisect boolfail gate-base quad rel (WIP diffs
+  saved /root/bool-scratch/{bisect,quad}-wip.diff). Left: bool-batch (ce; remove once landed), bool-revert,
+  bool-slabfix (+ -gate while its gate runs), bool-mt, bool-handoff.
+- PARTIAL VANISH WIP (bool-mt, detached 8dc6d3331d, uncommitted, X_CROSS debug prints still in: strip before
+  commit; saved /root/bool-scratch/partial-vanish-wip.diff, 395 lines):
+  - Synthetic T1 a_partly_vanishing_tilted_ring_shells_directly (thin_tilted_ring) passes at 0.1/0.4; all shell:: T1s
+    pass (52) since split_all's rule needs both crossings with one third face (it had dropped c2-rings-loft's bore
+    pieces 6-13/11-13 between strips 2 and 7).
+  - Fix parts: trace() way by the third face's offset edges off the wall; split_all drops a piece between two
+    crossings of one third face leaving the wall both ways (off_way). TODO fold trace's loop into off_way(S, in).
+  - 34128 (1b21 face 22, 0.1 mm): FIXED its chamfer offset face (was status 32, tol 1e11): the marched path's curved
+    seam now gets two pcurves (cf/cr side apart); feet unwrapped by the face's own surface's span (beside(): the
+    offset is an extended, non-periodic surface; ValueOfUV put seam points on both sides); first point by the second;
+    whole run shifted by spans into the face's own bounds (closed rim starting on the seam's far side). Crossings now
+    found: faces 2 4 9 (chamfer', plane', bore') at (22.6797, -14.5201, 4.4047) and mirrored x 17.32. REMAINING: the
+    plane' strip vanishes over only ~0.043 mm: real roots at x 22.658 / 22.701 (traced); the finder's point lies
+    between them (one point for two close roots); next round "way not found" at the traced ends (XW: wa 0 wb 0 for
+    2-9, 2-4). Idea: a trace ending on the same triple within reach -> the two traced roots are the crossings, drop
+    the middle one; new edge 2-9 between them, the 2-4/4-9 pieces between dropped.
+  - Scripts in bool-mt: .s36.sh (34128 face 22, X_CROSS debug), .t1.sh (new T1 + shell::), .rg1.sh (rings debug).
 - SURVEY SENT (12-18 02:45, stack 7d152a3160). PARITY (9 models with a Shell, 12 Shells, Mac): 0 slab; quadrics 7
   (rings Shell 1 318 ms live -, impeller Gehaeuse 109 vs 29, parting-line 41 vs 13, snap-hook 21 vs 6, rest <= 5),
   regions 4 (<= 24 ms), offset 1. CORPUS (211, vibe2 x86 at load ~47, each case alone; 1b21 16.0 s there vs 4.4 Mac):
