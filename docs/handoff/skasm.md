@@ -1,36 +1,24 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-17 22:16 UTC. Read docs/DECISIONS.md
+Updated 2026-12-18 00:41 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 12-17 22:16 UTC (NEXT: rp89 hexdrag debug replay result -> fix the arm pick; then P0 SKETCH-DRAG-CARRY-SEL)
-- QUEUED c92eda16 from skasm-mac (4 commits, Mac: sketch 306, scene 516 ok, clippy clean): 2619faa7bb preach (a Line
-  started straight off a line: Perpendicular up to PERPENDICULAR_CAME_FROM_REACH_PX 44, s12 = 43.6 px is the farthest
-  live take; InferenceContext.came_from, scene click_from/line_came_from); ee2761b025 salign-c (a rest >= 250 ms on an
-  empty spot drops start_point_pending: the point under the pointer at l no longer wakes after it); 9568a6e08f qa
-  SKETCH-DIM-CONCENTRIC (constructive scale_for_circle only when something other than Concentric holds the circle's rim:
-  a circle on its centre keeps its size); c92eda16 text box corners (no shared-end Coincident tiles on text box lines;
-  live dt-n1 base-a shot: no corner tiles, its Horizontal tile drawn). Tell qa (ce028be9 via roster) when 9568a6e08f
-  lands; it reruns hm1217-flow by the subject.
-- Earlier stack 6f48eb6f LANDED (6f4da47bdb rect tiles, e55274ccc1 walk test).
-- P0 NEXT after hexdrag (qa, lead 12-17 22:1x): SKETCH-DRAG-CARRY-SEL (TICKETS a9258a3667, live2 drag cells, cell sk,
-  takes t1/t2, step i): line 1 selected, a drag of line 2's free end carries line 1 by the whole drag in live
-  (1.07, -15.11) mm, ours only (0, -15.11).
-- HEXDRAG s101: pointer agrees (replay (42.27,-20.10) at 0.2761 mm/px vs the old UI test's px offset from live's at
-  0.2754). The GPU test at the replay zoom (camera.distance set as dialogs_feel_tests 3801) still lights the arm, but its
-  clicks snap differently (start (0,-29.569), end (45.14,-19.656)), so arm 3.3 / spline 3.6 px: not the replay's
-  geometry (live points (0,-29.8771) (15.1451,-19.964) (30.0148,-29.8771) (45.1599,-19.964), derivatives (45.52,49.57)
-  both ends; replay has the spline SELECTED at s100). rp89 = rp88 with a DBG-ARM eprintln in handle_tip_pick (p,
-  centre, arms with px(arm)/px(spline)/ends, on_point, beside; gated on NOSHAPE_UIP_DUMP): unit skasm-rp89 on vibex9,
-  log ~/tmp/skasm/rp89.log, outputs vibex9 ~/tmp/skasm/rp89/*.stderr (grep DBG-ARM near step 100/101). If the replay's
-  arm px > spline px + 0.5, fix the beside rule from the numbers (lead: the arm's reach in px), then re-check s101.
-- UNCOMMITTED DEBUG in skasm-mac (never commit): sketch.rs DBG-ARM block in handle_tip_pick (~/tmp/skasm/dbg-arm.py
-  added it), sketch_ui_tests.rs dbg_hexdrag_replay_zoom. Remove with `git checkout crates/part-studio-ui` when done.
-- rp86 (tdel x12): every take differs at the right-click (ours took a text box corner's Coincident tile: Copy sketch /
-  Delete dimension rows): the c92eda16 corner fix; rerun rp86 after it lands. tdel-dt-n1 (live "Curve/surface
-  analysis…" row vs ours "Section view…") went to psui (lead).
+### STATE 12-18 00:41 UTC (NEXT: rp91 results (rp69 set); then qa emptyq3 sketch takes (95) once qa files them by owner; then rerun rp86 tdel)
+- LANDED: ae75289503 preach, 6851627133 salign-c, 9ecafb2966 SKETCH-DIM-CONCENTRIC, a260a1a940 text box corners,
+  7c9ed53491 SKETCH-DRAG-CARRY-SEL (the across-only carry stays for a selected level/plumb line joined to other curves;
+  a lone line follows the whole drag). qa confirmed DRAG-CARRY-SEL 755/755 on green 2f8e1b83 (6 dragst + psui
+  rect-side); hm1217-flow rerun pending on qa's side (9ecafb2966 is in 2f8e1b83).
+- HEXDRAG PARKED (lead 12-17 23:5x): rp90 DBG-ARM shows the pick matches live (s100 arm 64 "beside", 7.40 vs 7.38 px;
+  s101 end to (45.16,-8.95) as live). The diff is the reshape: live moves the inner fit points and the start (y -29.88
+  -> -30.79), keeps the start derivative, scales the end one 0.96; ours keeps fit points, scales both 1.09. Waits for
+  live2 REQUESTS "skasm 12-17 23:56 SPLINE-END-DRAG" (4 seeds x 2 takes). Debug patch ~/tmp/skasm/dbg-arm.patch
+  (git apply in skasm-mac; never commit).
+- rp91 (unit skasm-rp91, log ~/tmp/skasm/rp91.log): build HEAD on vibex9, replay the rp69 set in two slot parts
+  (rp91a/rp91b outputs on vibex9 ~/tmp/skasm/).
+- rp86 tdel x12 rerun due (corner fix landed); tdel-dt-n1 is psui's (context menu row).
+- Lead: qa's emptyq3 sketch takes (95) come before older replay sets once qa files them by owner.
 - Mac clippy: incremental dirs break ("failed to move dependency graph"): run clippy with CARGO_INCREMENTAL=0
   (t179/t180.sh). Mac slot is shared with psui: runs may wait 20+ min.
 - Scripts ~/tmp/skasm: t180.sh (scene lib + clippy), t181.sh (dbg GPU test), rp85-89.sh, pick-hunks.py (split one
