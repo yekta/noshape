@@ -26,7 +26,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   /root/qa-scratch/suites/dsq1218/out/; rerun: bin/uiscore.sh <tag> 'hm1217-flow--t[0-9]+' 2.
 
 ## qa 12-18 05:03: cli-draft-hang Fillet 4 1142 -> 2509 ms since d0be36772b (main, not in v0.4.103); owner core
-- [ ] **P0 FILLET4-LOFTCOPY-SPEED (core)** (qa, lead 12-18 05:0x). Ticket doc cli-draft-hang, Fillet 4 alone, macOS release CLIs on ymini
+- [x] fixed (qa 07:1x, green 74bd71c195 with core d93387bb6c: Fillet 4 1150 ms vs v0.4.102 1149, median of 5 on ymini) **P0 FILLET4-LOFTCOPY-SPEED (core)** (qa, lead 12-18 05:0x). Ticket doc cli-draft-hang, Fillet 4 alone, macOS release CLIs on ymini
   (featms, median of 3): v0.4.102 1142 ms, 2f8e1b83 1152, psui b2ec2a78ca 1163 (good), 2ad9c64b89 2509 ms (+1.37 s, x2.2). The only engine
   commit after b2ec2a78ca up to 2ad9c64b89 is d0be36772b ("each ball loft lofts its own copies of its sections"). Not core's 967f9e9030
   (FILLET8 fix: Fillet 4 2507 there too). Rerun: /root/qa-scratch/bin/featymini.sh <full sha> 0.4.102 ticket cli-draft-hang 3; log
