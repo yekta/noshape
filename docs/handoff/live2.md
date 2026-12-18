@@ -33,7 +33,17 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
 - DONE 12-18 05:46: skasm PATTERN-EMPTY-CLICK-MANY 67335031 (hm1218-patclick-{a..f}--t1/t2, c320/gen.py ONLY=<letters>; t1 = t2 all;
   skasm + qa told (qa-uis-zpat1218); REQUESTS answered). Empty click commits for a rect (nothing / `3` / `3`+Enter) and an L chain; does NOT
   commit for circle + line (`3`+Enter or nothing). Enter never commits. Two disjoint lines untested (offered to skasm).
-- 12-18 05:5x: queue empty (relay + REQUESTS checked; core 6c/6d done earlier).
+- DONE 12-18 06:xx: patclick g (two disjoint lines COMMIT) 7b31f79b; skasm rule = a circle in the selection keeps it open. REQUESTS hygiene: 14 live2
+  answers tagged ANSWERED + dimslope row answered (backup /root/live2-scratch/REQUESTS.bak-1218). LASTVAL 74ac7ff9 (c323/gen.py, sum.py): Fillet radius +
+  Chamfer distance remember the last OK'd value PER ACCOUNT (reload, other doc, other Chrome; cancel not kept); Extrude depth 25 / Shell 2.5 don't. psui
+  builds it (app-wide pref), core told. sticky.py: seeds with "sticky_cross_lane": true pass on L2 (lastval otherdoc only; backup sticky.py.bak-1218).
+- 12-18 06:5x L4 was signed out (401, runs end in 1 s): bash /root/live2-scratch/bin/relogin2.sh 4 fixed it.
+- IN FLIGHT hm1218-glyphs (lead 06:0x, user's glyph reports; 2 takes then tell qa + psui): c322/setup.py (plate 60x40x10 holes r5 (15,20), r3 (45,20);
+  Sketch 2 on top face, n, f, Show constraints ON; circle A conc hole 1, circle B on vertex (60,40), line (22,30)-(34,30) + tangent arc to (34,20),
+  circle D conc hole 2 r~4 so its glyph sits over both rims = lead's 'glyph over other geometry' case). probe.py -> hm1218-glyphs-probeN (gly.js tiles).
+  probe4 running on L4 (l24-s4p). Then: python3 c322/gen.py hm1218-glyphs-probe4 (prints glyph px; check horizontal + vertical present) ->
+  hm1218-glyphs--t1/t2 (355 steps: glyph hover+click, plain + Dimension picks, rclick Delete on conc D, drags) -> run on L4 (sticky) via a q-script.
+  probe3 note: line (28,34)-(40,34) lost HORIZONTAL (end snapped to y 34.84), hence the move to y 30. ~5.6 px/mm; screen x mirrored vs world x.
 - RECORDER: run.mjs writes <out>/<name>.jsonl per step; SIGTERM -> .partial.json; RESUME_FROM=k reruns setup_steps then >=k; c302/merge.py joins.
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
 - put.py refuses when main's seed differs (PUT_OVERWRITE=1). Chains: wait on count > base (base = count BEFORE the predecessor). Recorder 12-14.1 list.submenu (DECISIONS e67545864e).
