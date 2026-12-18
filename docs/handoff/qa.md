@@ -7,24 +7,29 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-18 18:23 UTC)
-
-**17:00 cut: v0.4.104 branch fc682e60b5 from 008910b4** (same code as 459a4bb6d / b7c866ef42; lead GO 16:3x). Release CI 50345764082
-running; the lead tags when green. NEXT: the 3-OS install + in-app update smoke after the tag (as rel0103). qa-cutab (compat/cutab.log)
-was clean; its 10-26% Shell drift was Mac load (SHELL-DRIFT-SINCE-103 closed fdfb6513f0). Mac timing now holds ~/noshape-host/timing.lock
-(DECISIONS 19df281646 / 4af7d71211): featymini.sh uses /usr/bin/lockf with the real $HOME (tlock.py would follow featms's HOME override).
-**05:00 cut**: qa-rvab (bin/rvab-gate.sh -> rvab.sh, log compat/rvab.log) waits for a green with bool's revert 2f643c17c0, then A/Bs
-cli-draft-hang/draft-segv/delete-crash/fillet2-segv/shell-hang-pre vs v0.4.103 (alternating, 5 runs) -> lead; candidate, or bool's
-re-apply (>64 slabs) if it lands first (A/B it the same way). cut-auto.sh skips greens held by compat/cut-holds (bin/held.sh: revert or
-clearing fix-forward lifts a hold; core 2969ace3 cleared by cfb784d3af's fix-forward).
-**Rescores queued** (waiter bin/wait4.sh; units sort last):
-- qa-uis-zzzzzzzparx: hm1218-parx t1/t2 on ea7295ab92 (psui walk 64a7f0ed10 + c7a3e3db52) -> psui; close P2 if it matches.
-- qa-uis-zzzzzzzzvarsA (a-c) / varsB (d-e): hm1218-vars, wait for the takes on main (ab5b3dba). d/e need psui 8f5656d7 on a green.
-- vt469-delete-used-13: psui's VT469 fix 3a07e9ecf9 landed: rescore on a green with it.
-- psui e1972df7 (moved face menu; edit s275 + hm1218-mface-menu), a3a360a3 (hm1218-hovcomb-sk s105), 954a0ece (hm1217-dimslope2-s05
-  s135): rescore each when on a green.
-- Done 12-18: menu fixes (edit s243, rb s277 match, 61170f02bf); glyphs 762/786 on 41b99988b7 (s325/s339 skasm fix-forward pending;
-  PENDING to skasm in scores-1212.txt); snapprio close zoom in SKETCH-SNAP-PRIORITY-CROWDED (skasm fix pending, then rescore chunks).
+## RESUME HERE (12-18 21:3x UTC)
+Waiter: `bash /root/qa-scratch/bin/wait4.sh` (run_in_background, decode per Tools; re-arm after each fire; TaskStop before re-arming
+after a unit-list edit). Log of every result: /root/qa-scratch/scores-1212.txt.
+- **05:00 cut**: green f007f5c176 (bool revert 2f643c17c0) A/B vs v0.4.103 CLEAN (draft-hang +2%, fillet2-segv Shell 2 +3%),
+  sent to lead + bool; lead: the cut takes whichever green the 03:45 compat + A/B clear. **qa-sb2ab** (rvab.sh, full output now)
+  runs on the first green with bool a7434becbe (covers sb2 3a37c41e99 + pv 5965053eaf/a7434becbe): send lead + bool, name Shell + doc
+  for any slower Shell. Timers qa-cut-0345/0450 do compat + verdict.
+- **v0.4.104**: after the lead tags (release CI 50345764082), 3-OS install + in-app update smoke (as rel0103).
+- **Gated rescores (units qa-uis-*, start on their own; uis-q.sh now skips units still waiting at their gate)**:
+  zzzzzzzzzmface (edit+mface-menu, psui d2d6b1d10e), zzzzzzzzzhovc (hovcomb-sk), zzzzzzzzzdslope (dimslope2-s05),
+  zzzzzzzzzzvarsde (vars d/e, 0a97b38807): all on green 8f275a8754, running in turn. zzzzzzzzzzzzhovps (hovcomb-ps t1/t2 P2/P3,
+  psui 9b70ded501), zzzzzzzzzzzzzparx3 (parx, psui CPU fallback bcb8c1218a), zzzzzzzzzzzzzzarcs (arcs, arcs-sk, vperp; skasm
+  3a82d63253): wait for a green. Report to the owner; close/verify rows in TICKETS.
+- **Next from psui** (rescore when on main + green): 477c712b (box window + run.py counts live's empty Variable Studio .features as
+  null: vars-c/d, hovcomb-ps s57), 6e980ae4 (hovcomb-sk S1c), UNDO-PER-TAB-VARS (vars-a s118/s120/s130/s154; TICKETS 8f275a8754).
+- **qa-uip-emptyq5**: the 159 emptyq4 scenarios that never ran (part-1 list upload bug, fixed in uip-emptyq3.sh) on 8f275a8754.
+  emptyq4: 51/515 (with emptyq3: 247/711). When done: group first diffs by owner, file/route.
+- Results today (evening): vt469-delete-used-13 24/24 (VT469-FILTER-ESCAPE-LIT closed 6a1545ffc5); parx still s161 on cfb784d3af
+  (psui: load-related, hence bcb8c1218a); vars a-c 2/6, d/e 0/4 (known items above); hm1218-vperp 0/2 330/842 -> skasm tickets
+  da69bec314 (PERP vs V/H at s160/177/211/245/387, PARALLEL s228, extra HORIZONTAL on tangent arc ends s343/s372).
+- Tools changed today: uiscore.sh syncs main's tools/ui-parity to vibe2 before each replay (vibe2's run.py was 12-15);
+  bin/alldiffs.py <live> <ours> [max] lists every scored difference (slow on 400+ step takes: count per click instead);
+  featymini tail -40, rvab.sh keeps every line.
 
 ## Earlier (12-18 10:0x UTC)
 
