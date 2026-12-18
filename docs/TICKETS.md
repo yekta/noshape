@@ -5,7 +5,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 (docs/TESTS.md).
 
 ## qa 12-18 17:07: every Shell 10-26% slower than v0.4.103 on 008910b4 (v0.4.104); owner bool
-- [ ] **P1 SHELL-DRIFT-SINCE-103 (bool)** (qa, lead 17:1x; macOS release CLIs on ymini, median of 5, featymini.sh <sha> 0.4.103 ticket <doc> 5,
+- [x] closed: load, not code (bool 17:4x, same ymini CLIs, 3 alternating rounds: draft-hang Shell 2/4/5 within 1% of v0.4.103; lead) **P1 SHELL-DRIFT-SINCE-103 (bool)** (qa, lead 17:1x; macOS release CLIs on ymini, median of 5, featymini.sh <sha> 0.4.103 ticket <doc> 5,
   log /root/qa-scratch/compat/cutab.log). 008910b4 vs v0.4.103: cli-draft-hang Shell 2 1368 -> 1725 ms (+26%, crosses 20% + 0.1 s),
   Shell 4 2000 -> 2302, Shell 5 2630 -> 2865 (total 10304 -> 11960); cli-shell-hang-pre Shell 5 2321 -> 2627, Shell 2 728 -> 857
   (total 3624 -> 4042); cli-shell-gpf Shell 3 1279 -> 1348; cli-draft-hang2 Draft 7 2899 -> 3217. Suspects (lead): the direct Shell
