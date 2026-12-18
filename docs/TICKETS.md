@@ -19,6 +19,12 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   weight ~44 mm^2/rad^2) 0.12-0.54 mm: the right shape, not exact, and it leaves s101's start still where live moves it.
   Next if raised: live takes with nothing selected, and one sketch read per mouse move, to pin the solver's path.
 
+## qa 12-18 09:2x: a line drawn straight down from a model edge's midpoint takes PERPENDICULAR, live VERTICAL (hm1218-bracket s211); owner skasm
+- [ ] **P2 SKETCH-LINE-FROM-EDGE-VERTICAL (skasm)** (qa; hm1218-bracket t1+t2 on green 71d4ef7158, Fillet opening value seeded: 0/2,
+  624/678 states, both stop here). Extrude of a 60x40 plate; Sketch 2 on its top face; `l`, click the back edge's midpoint (30,40), click
+  (30,30). Live adds MIDPOINT + VERTICAL; ours MIDPOINT + PERPENDICULAR (to the back edge). The opposite case is in ev1211 (row "PERPENDICULAR /
+  ours VERTICAL"): together they pin which one live prefers when a line is both vertical and perpendicular to the edge it starts on.
+
 ## qa 12-18 07:0x: a face's right-click menu names the feature that created it, live the last feature that changed it (hm1218-edit s157); owner psui
 - [ ] **P1 FACE-MENU-LAST-FEATURE (psui; core if the face's last-changing feature isn't in the model's naming)** (qa; hm1218-edit t1+t2 on
   green c485e03ce6 with live's Fillet/Chamfer opening values seeded: 0/2, 538/562 states, the only difference). Box (0,0)-(50,30) h15 with a
