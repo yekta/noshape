@@ -34,10 +34,12 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
 - DONE 12-18 19h: hm1218-boxwin t1/t2 QUEUED 34eb2b88 + boxwin-corner t1/t2 QUEUED ae7f9dea (psui told; c335 gen.py/gencorner.py/sum.py/js/topo.js).
   Rule: a L->R window takes edges+faces wholly inside, hidden or not; s50's JHh = box corner on its projection. Live Escape keeps the selection: clear with Space.
   First boxwin takes (Escape-only clear) kept in c335/bad/.
-- DONE 12-18 20h: hm1218-vperp t1/t2 QUEUED 10a21501 (t1=t2 constraints + hover ids; c336 gen/sum/put.json; skasm + qa told). Line from edge mid that is
-  both V/H and perp: PERPENDICULAR iff the start edge is still highlighted at the end (back edge L1/L2, turned R1/R3, sketch lines S1/S2);
-  else VERTICAL/HORIZONTAL (front L5, side L4, R2/R4). Tangent semicircle: HORIZONTAL only when walked (A3); jump 73 px / click 72 px: none.
-  skasm's failing check is Rust test a_bracket_drawn_step_by_step_as_live (no tangent arc in the hm1218-bracket take).
+- DONE 12-18 21h: hm1218-vperp2 + hm1218-wake + hm1218-patdir-1..6 QUEUED 9694252e (t1=t2; c337/c338/c339 gen+sum+put.json; skasm, qa, lead told).
+  vperp2: PERP iff start edge lit at the end: first line after opening a sketch (live doesn't clear the hover) or end <=9.9 px from the edge;
+  else V/H (camera, length, in/out don't matter). Lines <7 px make none; mod+z with nothing to undo drops the sketch plane (c337/bad v1).
+  wake: 1 move + 400 ms rest doesn't wake A (no PARALLEL); passing over A (f) does. patdir: direction from leftmost point, tie lowest, 25 mm +x.
+- IN FLIGHT hm1218-wake2 (unit l24-wake2, L2, c338/p2.txt): cases with A woken by 4 small moves + a1 one-move control. Then
+  python3 c338/sum.py hm1218-wake2--t1/t2, put (c338 put2), commit, land; tell skasm + qa + lead.
 
 - RECORDER: run.mjs writes <out>/<name>.jsonl per step; SIGTERM -> .partial.json; RESUME_FROM=k reruns setup_steps then >=k; c302/merge.py joins.
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
