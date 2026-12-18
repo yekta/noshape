@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-18 02:15 UTC; MOVEFILL landed as a1d37f88 (QUEUED 02:10, parity = base). #38 NAMED, synthetic reproduces, spec sent to live2 02:13: see "FIL38"; when live2's capture lands, the #38 fix + T1 go FIRST (lead 02:14). Meanwhile trunk-hanger "1.5" stage 2 (/root/tmp/core/th-wip-1640.patch); rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488, 4d76a295e1). Routing: builds/T1/clippy on the Mac (NOS
+RESUME HERE (12-18 02:50 UTC; MOVEFILL LANDED 9ac8d3f982. #38: synthetic does NOT reproduce live's success (live fails it too), see "FIL38": read /root/tmp/core/loft6.out (Move-face tube variant) first. trunk-hanger "1.5" stage 2: read /root/tmp/core/th35.out (vibe2 per-tool probe), see item 1; rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488, 4d76a295e1). Routing: builds/T1/clippy on the Mac (NOS
 ymini2, or ymini when ymini2 is busy; timeout >= 5000 s) or vibex9 (default); land queue vibe2. ymini and ymini2 are
 different Macs: compare times only within one host.
 Kernel/brep/C++: bool's gate + g++-13 vibex9. RULING f1bedcbd58: model-core-only changes need NO bool gate: full Mac
@@ -85,9 +85,10 @@ NEXT (lead 12-17 04:4x, in order):
     interpolated spline even when straight (check parity: changes every swept-support side that was a line).
 SMOOTH DONE: 8aadd4bc LANDED 22:24 as 9c52b92be6 (retry out). qa on it vs v0.4.102: OKERR clean (dock, AppleWatchDock SAME;
  cli-delete-gpf only Fillet 3's message), speed under the bar, A/B 187 CONFIRM docs ok. Held T1 + P1 FILLET-SMOOTH-MIX-RETRY open.
-MOVEFILL LANDED-QUEUED 02:10 as a1d37f88 (= 79e783f6ae + clippy type alias Span in its T1): Move face out over the
- part's own material fills it (notch_fills, box sides snapped to the planes' corners within 1 um). Full Mac parity
- /root/tmp/core/mf2-pf.out identical to base mf-pbase.out (163/189, 2565/2681); mf2-ck.out clean. If it fails: fix forward.
+MOVEFILL LANDED 9ac8d3f982 (a1d37f88). Cleanup: core-cf untracked .*.sh; Mac ~/noshape-host/core-imp.
+qa FYI 12-18 (not a hold): tickets/cli-shell-gpf Part 2: v0.4.102 88 faces/235 edges/143 vertices 53629.13 mm3, since
+ 800b8f77 89/238/145 53629.43 (17 features same status); suspect a fillet commit since v0.4.102 (5f6ad0e52e corner
+ balls?): diff faces, find the commit, check which matches live (ask qa for live's count). After #38/trunk-hanger.
 FIL38 (12-18 02:15; P1, NEXT after live2's capture): c2-impeller-loft #38 Fillet Ansaugflansch zum Gehaeuse (r 3,
  tangentPropagation, allowEdgeOverflow false; live 119822.4 mm3, 76 faces) fails. CAUSE (OCCT probe on vibe2
  ~/tmp/core/chfi: chfi.cpp, ball.cpp, dih.cpp, syn.cpp, build with g++-15 against /opt/occt static libs in a
@@ -102,7 +103,19 @@ FIL38 (12-18 02:15; P1, NEXT after live2's capture): c2-impeller-loft #38 Fillet
  (130,0)), Loft start NORMAL_TO_PROFILE 1; plate x -44..140 y+-40 z -4..0 Add; rod circle extruded 40 mm to -x Add.
  Ours: 441256.42 mm3, 13 faces (tube 7141.684 = impeller's), fillet y +-12.5 alone/both: "Unfilleted edge overlapped
  by fillet." live2 has the same spec (02:13): volume/faces after the rod, 6a one edge, 6b both, fillet faces.
- NEXT: with live's result, make the T1 from probe_loft_fillet, then fix the fillet builder (096f115deb gates if C++).
+ LIVE (live2, /root/onshape-research/live/core/impeller-fillet-1218, index.md): synthetic step 5 = 13 faces,
+ 441301.157 mm3 (ours 441256.42, -45; transitions 66.563 vs ours 65.98). Tube edges alone (6a/6b): live FAILS
+ "Adjoining edge not filleted." (ours "Unfilleted edge overlapped by fillet." -> side T1 with the #38 fix, lead OK).
+ 6c all 7 concave z=-4 edges (2 tube lines, 2 transition splines, 2 loft sides, loft tip): live FILLET_FAILED too.
+ So the synthetic does NOT reproduce live's #38 success. KEY DIFFERENCE: live's #37 tube is NOT a cylinder: Move face 2
+ extends each loft face back as its own EXTRUDED piece (3x2107.329, 2x409.863 = 7141.7), seams at y +-21.19 (z -9.35)
+ in line with the transition/loft seam; live's #38 round (cylinder 286.28 x -40..0.01, y -23.05..-20.05) leaves an
+ EXTRUDED 4.501 sliver to that seam and hands over via SPLINE 9.439 + OTHER 9.310 + tiny splines 0.12/0.10 to an OTHER
+ 540.834 round along the loft (x 0.14..125.55). Ours merges into ONE cylinder (F20 7141.684; ours #37 52 faces vs
+ live 63), and live fails on one cylinder too. Probe now: tube made by Move face TRANSLATE 40 mm -X of the loft's x=0
+ cap (core-probe probe_loft_fillet, run -> /root/tmp/core/loft6.out). NEXT: if ours makes a cylinder there, ask
+ live2 (via lead if live2 > 200k) for 6d = that Move face variant + fillet all 7 (faces, status); the fix is likely
+ Move face keeping live's per-face EXTRUDED pieces (then our fillet on them), not the fillet builder alone.
  trunk-hanger stage 2 PARKED 16:40: th-wip-1640.patch adds (on top of the 14:18 state) loft_to_points dropping balls
   bunched < 0.5x median gap (fixed all fade-to-point self-intersections), the same drop next to junction sections,
   deep 0.05r for any Extruded support. Offline per-tool probes: tf9.out; last run th34.out (not yet read).
