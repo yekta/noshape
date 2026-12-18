@@ -1,51 +1,45 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-18 11:07 UTC. Read docs/DECISIONS.md
+Updated 2026-12-18 12:50 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 12-18 11:07 UTC (NEXT: finish GLYPHS P0 (rp96 result, land, tell qa), then P2 SKETCH-TANGENT-ARC-END-VERTICAL (qa
-    44d23cca5f: hm1218-arcs-sk s79 both takes 232/566, ours adds VERTICAL to a tangent arc ending straight above its
-    start, live none; blocks the arcs session), then SKETCH-CONSTRAINT-PICKS-163-200; emptyq3 when qa files it)
-- GLYPHS: committed in skasm-mac as 89a04bffee on green 40a38bc83 (live2's scenarios landed as d8423aeda3, local
-  cherry-pick dropped). Fixes, each with a test: (a) snap-concentric tile by the centre (glyph_entities Concentric
-  point+external -> the point); (b) tangent arc Tangent on arc + copy on line (tangent_arc_of: arc shares an end, no
-  radius/offset); (c) sketch_reach_pick: an own point on a reference-only external point (Origin, snapped hole centre)
-  wins; (d) origin_over_part (Select only; Dimension keeps the x edge, feel test) + click path takes a lit Origin
-  before model_edge_at. Scene T1s a_snapped_centres_concentric_and_a_tangent_arcs_glyphs_are_lives,
-  a_jittery_click_on_a_glyph_moves_no_geometry; psui a_click_on_a_centre_snapped_..., a_click_on_the_origin_under_....
-  Full psui sketch ui_tests ran (only the 2 since-fixed failures); t194 filtered 89/89 ok. rp96 (hm1218-glyphs t1/t2 on
-  89a04bffee) was running at handoff: ~/tmp/skasm/rp96.log, vibex9 ~/tmp/skasm/rp96/ (prints binary sha). Then
-  git diff --stat origin/main...HEAD, land.sh, tell qa.
-- rp94 rescore: 30/31 match; only us162-trim s60 (entities 4/5): live's two Line clicks at correct px (projection
-  checked) drew nothing; looks like a live artefact -> ask lead for a retake decision, don't fit.
+### STATE 12-18 12:50 UTC (NEXT: GLYPHS P0 to a full match (finish WIP a5ed4bcac3, test, rp97), land, tell qa; then
+    hm1218-snapprio replay (live2 9f153b1817, lead: likely the core of the user's "snapping glitches"); then
+    SKETCH-TANGENT-ARC-END-VERTICAL with live2's ta1218-vert-* seeds (1c2174ca52); emptyq3 when qa files it)
+- skasm-mac stack on green 40a38bc83 (not landed): 89a04bffee GLYPHS fixes (snap-concentric tile, centre point click, Origin over a corner, tangent copy; tested, see its body);
+  7350038c7d us162-trim live_defects s60-76 (lead ruling: live artefact, no retake; compare-only 73/73) + TICKETS:
+  SKETCH-CONSTRAINT-PICKS-163-200 and SKETCH-USE-PROJECT-162-197 closed (rp94: all listed takes match);
+  a5ed4bcac3 WIP (below).
+- rp96 (89a04bffee): t1/t2 367/393, first diff s177 (was s135): click (916,330) on the line-mid tile's left icon
+  (HORIZONTAL); live selects the glyph, ours the FACE. UI-DUMP (vibex9 ~/tmp/skasm/rp96/*.stderr, pruned ~12 h):
+  ours' line tile had ONE icon, 30 px BELOW the line. Causes, fixed in WIP a5ed4bcac3:
+  1) the Tangent arc tool stores Tangent{a: arc, b: line}; glyph_entities only matched tangent_arc_of(a,b) ->
+     added the (b,a) arm. Scene test extended (tool-drawn arc; copy inert; Show constraints on: click on the copy
+     selects nothing, on the arc's selects the Tangent).
+  2) psui line tile side (Show constraints on): live = right of the line as drawn (gly.js lo (0,-1) for a +x line;
+     hm1218's view runs x leftward -> above; te150h -> below / right of an upward line). New line_right closure,
+     hover-only rows keep line_side. 37/37 other psui glyph tests pass with it (t195).
+  3) psui drew no copies with Show constraints on (`!g.copy`, constraint-glyphs-1209: Equal once). Live hm1218
+     draws the tangent-arc Tangent copy and a 2-point Vertical's copy (joint tile right icon); their clicks select
+     nothing (seed about: "tangent 936, vertical 884 select nothing"), a drag from 926 moves the tile.
+     New GlyphInfo.inert (copy of Tangent / 2-point H/V); show_all keeps inert; tool_up: inert + show_constraints
+     -> EditOutcome::none().
+  TODO: the WIP's psui test a_lines_tile_sits_right_of_the_line_as_drawn_and_its_copy_selects_nothing is untested
+  and its old form failed at "the line's Horizontal" (two clicks made no Horizontal): add the Horizontal explicitly
+  (with_sketch add_constraint) or click with exact y. Then run t195.sh (scene glyph + psui sketch_glyph:: glyph),
+  then the full psui part_studio::sketch::ui_tests (~50 min vibex9), rp97 = rp96.sh renamed (vibex9 slot; queue
+  behind qa's emptyq4 took ~1 h). Later steps to watch: s187/s191 (936,330 copy), s~300+ drags from 926,330.
+- SKETCH-TANGENT-ARC-END-VERTICAL (P2, qa 44d23cca5f): live2's splits (ta1218-vert-*, 14 variants x 2 queued as
+  1c2174ca52): arc identical everywhere; any approach to the end THROUGH (38,10) (straight or swept) drops VERTICAL and
+  the click hovers nothing; from (38,8) -> (30,20) keeps it with any 0-1000 ms rest (JFE lit at the click). Sketch
+  content (Origin start, construction line, q, Show constraints off) doesn't matter. Not fitted yet: find what
+  (38,10) does in ours' inference (start point JFE woken/unwoken? the arc's sweep > 90 deg there?) once the seeds land.
+- hm1218-snapprio (live2 9f153b1817): live lights a snap candidate from ~8-10 px; the first reached stays lit past the
+  pair's midpoint (hysteresis ~6-7 px at fit); a model vertex beats a nearby sketch midpoint; clicks and drops take
+  the lit candidate. Replay right after the glyph land.
 - Moved to psui by qa: SKETCH-PARALLEL-OTHER-SKETCH-WAKE.
-
-### OLD STATE 12-18 09:15 UTC (NEXT: GLYPHS (lead 08:2x, user report "click that concentric thing and it's moving"), then
-    SKETCH-CONSTRAINT-PICKS-163-200 / SKETCH-USE-PROJECT-162-197 leftovers; emptyq3 sketch takes the moment qa files them)
-- GLYPHS: live2 hm1218-glyphs t1/t2 (60f4f5cc90, queued by live2; cherry-picked locally in skasm-mac as 763b330611:
-  DROP it before land.sh if live2's hasn't landed). rp95 on green 71d4ef715 (binary sha256 2ead46abc475b6d7): both
-  takes 252/393, first diff s135. Live tiles (gly.js, live step 127): 7 tiles, px rect/anchor listed there. Ours:
-  a) concentric tiles of a circle whose centre SNAPPED onto a model circle centre (Concentric{a: centre point, b:
-     external}) sit by the centre, up-left, in live; ours put them left of the circle -> clicks s135/s149 hit the
-     circle / a model edge, rclick Delete s354 deleted the circle (live: only the constraint). WIP 6f179f752c
-     (skasm-mac): glyph_entities puts point+external Concentric at the point; gconc GPU fixture switched to the
-     Concentric tool's form {a: circle, b: edge} (that capture used the tool). Needs a T1 (glyph at centre, Delete
-     removes only the constraint) + rerun.
-  b) s177 click (916,330) = left icon of live tile 3 at the line's middle: [HORIZONTAL, TANGENT(copy of the arc's)],
-     row centred 20 px above the mid; live also shows the arc's tangent at the arc mid (tile 6, 20 px left). Ours: only
-     H there? -> FACE picked. Check ours via ~/tmp/skasm/dbg-glyphs-test.rs (scratch test printing glyphs; paste into
-     sketch_mode tests, run t190.sh on vibex9/Mac). Tangent{a,..} => vec![a] today.
-  c) s241/s297 click on the snapped circle's centre point (15.145,20.239): live selects the point, ours nothing.
-  d) s271/s339 click at the Origin (0,0): live Origin VERTEX, ours a model EDGE.
-  Ours never moved geometry in either take (clicks/drags on tiles). Jitter: scene Glyph drag has below_drag_start;
-  the overlay (psui sketch.rs ~6910) hands the press to geometry only on a tile's clear margin (glyph_yields_to).
-  Add a jitter-click T1 on a glyph by a point (tile next to the centre). Coordinate overlay changes with psui.
-- rp94 (constraint-picks + use-project rescore, 31 seeds): part A 16/16 MATCH (cc192-tangent-ellipse-circle,
-  cn163/cn195 refusals all fixed); part B (sc149..cq197, 15) was still queued on vibex9 slot: read
-  ~/tmp/skasm/rp94.log / vibex9 ~/tmp/skasm/rp94/.
-- 24f9fc3b LANDED (pattern empty click). Arm drag: P2 SPLINE-ARM-DRAG-RESHAPE (4c83acc92f), lead: leave it.
 - LANDED earlier: preach, salign-c, SKETCH-DIM-CONCENTRIC (qa closed, flow 598/598), text box corners,
   SKETCH-DRAG-CARRY-SEL 7c9ed53491 (qa 755/755; escsel-sk also matches on my build, psui's rr14 binary was stale).
 - rp69 set: 15/16 match (sk37 fixed by 24f9fc3b). spldrag a-d (live2: an end-point drag moves only that point): 4/4
