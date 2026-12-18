@@ -10076,6 +10076,42 @@ bool volume_possible(uint8_t op, const std::vector<TopoDS_Shape>& a, const std::
   }
 }
 
+// Whether a face of `r` not among `inputs`' (a split piece, a new face) is inside out: its signed area below zero by
+// more than 1e-5 of its box's diagonal squared (its loops the wrong way round, which BRepCheck lets through; a sliver's
+// integration noise below that: halter's round, -1.6e-4 mm² over 14 mm), where no input face on its surface is (a fuzz
+// part's solid inside out, its pieces alike).
+bool inside_out_faces(const std::vector<TopoDS_Shape>& inputs, const TopoDS_Shape& r)
+{
+  auto area = [](const TopoDS_Shape& f) {
+    GProp_GProps g;
+    BRepGProp::SurfaceProperties(f, g);
+    return g.Mass();
+  };
+  TopTools_IndexedMapOfShape had;
+  for (const TopoDS_Shape& x : inputs)
+    TopExp::MapShapes(x, TopAbs_FACE, had);
+  for (TopExp_Explorer e(r, TopAbs_FACE); e.More(); e.Next())
+  {
+    if (had.Contains(e.Current()))
+      continue;
+    fail_if_cancelled();
+    const double a = area(e.Current());
+    if (a >= 0)
+      continue;
+    Bnd_Box bx;
+    BRepBndLib::Add(e.Current(), bx);
+    if (bx.IsVoid() || a >= -1e-5 * bx.SquareExtent())
+      continue;
+    const Geom_Surface* s = BRep_Tool::Surface(TopoDS::Face(e.Current())).get();
+    bool                inherited = false;
+    for (int i = 1; i <= had.Extent() && !inherited; ++i)
+      inherited = BRep_Tool::Surface(TopoDS::Face(had(i))).get() == s && area(had(i)) < 0;
+    if (!inherited)
+      return true;
+  }
+  return false;
+}
+
 // Whether a union `r` of `inputs` lost the biggest one's body: its box not holding that one's (boxes from the faces'
 // own bounds: a union's pieces of a face may box tighter, so only a sign), and its volume more than 5 % short of it.
 bool union_lost_a_body(const std::vector<TopoDS_Shape>& inputs, const TopoDS_Shape& r)
@@ -12468,6 +12504,37 @@ static OpOut op_boolean_built(uint8_t op, const OcShapeList& args, const OcShape
     }
     if (!mended)
       fail_op("boolean failed: the union lost one of its parts");
+  }
+  // A result with a face inside out (c2-genesis-trunk-hanger "1.5": a round fading to a point, its tip's faces a
+  // micrometre off the part's; OCCT's cut came out valid, 89 mm³ bigger than the part, two of its split faces inside
+  // out): again with a fuzzy value, kept when none is and its volume can be right; else no result rather than a wrong
+  // one (DECISIONS 40a38bc83e).
+  if (!scaled && n_tools <= 8 && facets.source.empty() && all_solids(inputs) && inside_out_faces(inputs, res))
+  {
+    bool mended = false;
+    for (const double fz : {1e-7, 1e-6})
+    {
+      BoolOpts fuzzy = first;
+      fuzzy.glue     = 0;
+      fuzzy.fuzzy    = std::max(first.fuzzy, fz);
+      std::unique_ptr<BRepAlgoAPI_BooleanOperation> b2 = make();
+      b2->SetArguments(to_list(args.items));
+      b2->SetTools(to_list(tools.items));
+      apply_opts(*b2, fuzzy);
+      build_cancellable(*b2);
+      fail_if_cancelled();
+      const std::vector<TopoDS_Shape> ins = concat(args.items, tools.items);
+      if (b2->HasErrors() || !b2->IsDone() || inside_out_faces(ins, b2->Shape()) || !volume_possible(op, args.items, tools.items, b2->Shape()))
+        continue;
+      t_bool_path = "occt_fuzzy";
+      inputs      = ins;
+      hist        = cancellable_history(inputs, *b2);
+      res         = b2->Shape();
+      mended      = true;
+      break;
+    }
+    if (!mended)
+      fail_op("boolean failed: a face of the result came out inside out");
   }
   {
     const KernelTimer timer("boolean.mend");
