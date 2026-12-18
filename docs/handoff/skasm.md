@@ -5,34 +5,29 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 
 ## NOW
 
-### STATE 12-18 20:29 UTC (NEXT: wait for the lead's land results (b39aff32 tangent arc, skasm-mac snapprio+glyph);
-    tell qa when snapprio lands; then qa close-zoom k4 s305 / k5 s559 (below); then P2 SKETCH-LINE-FROM-EDGE-VERTICAL
-    with live2 hm1218-vperp (10a21501); then P2 SKETCH-PATTERN-DIRECTION-ANCHOR; then emptyq3; live2 hm1218-vars d/e
-    (ab5b3dba) to check. Replay snapprio only as qa's chunks.)
-- 20:4x: QUEUED 573cd9e5 (skasm-mac snapprio + glyph, precheck passed); b39aff32 still queued. When they land: tell qa
-  the shas (qa vperp rescore 0/2 330/842: s343/s372 tangent-arc extra HORIZONTAL = b39aff32; s160/s177/s211/s245/s387/
-  s228 PERP vs H/V = SKETCH-LINE-FROM-EDGE-VERTICAL, waits for live2 vperp2 per lead; qa out
-  /root/qa-scratch/suites/zzzzzzzzzzzvperp/out). My last qa reply may have been cut off: resend in full.
-- skasm-mac has UNCOMMITTED work: env-gated DBGSNAP eprintlns in pointer_move/tool_down (never commit; drop before
-  any land) + test a_held_line_end_stays_over_an_alignment_on_the_lines_level (k4 repro; passes in isolation, so
-  the replay's wrong start is history-dependent). rp102 = k4 chunk replay with NOSHAPE_DBG_SNAP (vibex9
-  ~/tmp/skasm/rp102/*.stderr, grep DBGSNAP near steps 297-302); rp103 = vars d/e replay after it (~/tmp/skasm/rp103.log).
-- live2 queued for me: hm1218-wake (k5 woken-line lifetime; cases z,a,a2,b,c,d,e,f), then hm1218-patdir (6 cases for
-  PATTERN-DIRECTION-ANCHOR: live anchors at the lowest-then-leftmost seed point in a/c/d/f/g; not first/last
-  selected). vperp2 (start edge lit) gates SKETCH-LINE-FROM-EDGE-VERTICAL. emptyq3: qa reruns as emptyq4 first.
-- QUEUED b39aff32 (skasm-vert): tangent arc VERTICAL rule (f90979cd) + dc0a92b661 bracket test walks the arc as sk35
-  s23 (first move 4 mm; live2 vperp: a 73 px jump takes no HORIZONTAL). f90979cd alone FAILED 18:25 on that test.
-  Full part-studio-ui lib t206 1300/1300. Remove vibex9 ~/agents/skasm-vert/target once it lands.
-- QUEUING skasm-mac (rebased): 5530863db1 P1 SKETCH-SNAP-PRIORITY-CROWDED + 573cd9e560 glyph fix-forward (Origin at a
-  part corner unless hidden; a lone tool-taken corner/Origin reads where it is). rp101 glyphs t1/t2 393/393 match.
-  rp100 snapprio chunks vs qa green baselines: k1 212->215 (first diff 302->556), k3d 111->112, k4/k5/k6 same
-  (225/223/180), k2 209, k3 174 (qa's stopped at undo.redo). Snap rule: held point stays while in reach; else first
-  into reach along the move, then rank (centre/model vertex, curve end, Origin), then nearer.
-- qa close-zoom, pre-existing (in qa's baseline too): k4 s305 (orig s2199): Line start hover walk at (14.5,20.5):
-  ours starts at (15.08,20.18) VERTICAL under the arc centre + on the line, live takes the line end (14.04,20.18).
-  k5 s559 (orig s3177): end click (-9.4,23.3): ours PARALLEL to line (20.09,-12)-(28.09,-17.87) (1.3 deg off), live
-  none: that line is woken in ours (woken_curves keeps 10 across tool restarts and undo); find what woke it.
-  Chunks /root/qa-scratch/suites/snapprio/chunks (+.map), ours vibex9 ~/tmp/skasm/rp100/*.json (state per step).
+### STATE 12-18 22:01 UTC (NEXT: lead's land result for aec09ebe; tell qa the shas when it lands (with the full
+    vperp answer below); then k4 s305 (rp104 debug replay, below); k5 s559 waits for live2 hm1218-wake; then P2
+    SKETCH-LINE-FROM-EDGE-VERTICAL once live2 vperp2 is on main; then P2 SKETCH-PATTERN-DIRECTION-ANCHOR (hm1218-patdir);
+    then emptyq3/4. Replay snapprio only as qa's chunks.)
+- LANDED b39aff32 tangent arc as 3a82d63253 (21:08). Remove vibex9 ~/agents/skasm-vert/target.
+- 573cd9e5 FAILED (rebase conflict with my own tangent arc fields/fns in sketch_mode.rs). Rebased, both kept;
+  scene lib 528/528, part-studio-ui lib 1308/1308 (Mac t208). QUEUED aec09ebe (4876c6bd97 snapprio + aec09ebebe glyph).
+- qa vperp (0/2 330/842 on f007f5c176): s343/s372 tangent-arc extra HORIZONTAL = 3a82d63253; s160/s177/s211/s245/
+  s387/s228 PERP vs H/V = SKETCH-LINE-FROM-EDGE-VERTICAL (waits for vperp2). My earlier qa reply was cut off: resend.
+- k4 s305 (orig s2199) trace (rp102): s303's Line start = the walk (3,2)..(5,4),(6,4) px from line end 1 (up-right),
+  end 1 held through (5,4); at (6,4) ours gives AlignVertical(arc centre 18) + OnCurve(line 2) at (15.08,20.18), on
+  the line's extension past its end. The 6.0 px left reach is NOT it (5.99999 px, in). The unit test with the same
+  geometry and walk (uncommitted in skasm-mac: a_held_line_end_stays_6_px_to_the_pointers_left, plus DBGPICK
+  eprintlns in infer(): never commit) keeps the end: there all = [Endpoint 24 p0, OnCurve 25 p3, AlignVertical 0 p5],
+  no crossing. rp104 (vibex9 ~/tmp/skasm/rp104/*.stderr, grep DBGPICK) prints the app's candidates at that pointer:
+  find where the crossing with the line's extension comes from (app woken [1,18,21,5,14]; sketch on a face).
+- rp103 (hm1218-vars d/e on skasm-mac): d t1/t2 step 4 .features live {"rows":[],...} / ours null; e t1/t2 step 82
+  selection owner live "###name = #value" / ours "Variable 1". Not sketch: told the lead (psui area).
+- live2 queued for me: hm1218-wake (k5 woken-line lifetime), hm1218-patdir (live anchors at the lowest-then-leftmost
+  seed point), vperp2 (start edge lit) gates SKETCH-LINE-FROM-EDGE-VERTICAL. emptyq3: qa reruns as emptyq4 first.
+- k5 s559 (orig s3177): end click (-9.4,23.3): ours PARALLEL to line (20.09,-12)-(28.09,-17.87) (1.3 deg off), live
+  none: that line is woken in ours (woken_curves keeps 10 across tool restarts and undo).
+  Chunks /root/qa-scratch/suites/snapprio/chunks (+.map; vibex9 ~/tmp/skasm/snapchunks), dump = state per step.
 - Moved to psui by qa: SKETCH-PARALLEL-OTHER-SKETCH-WAKE.
 - LANDED earlier: preach, salign-c, SKETCH-DIM-CONCENTRIC (qa closed, flow 598/598), text box corners,
   SKETCH-DRAG-CARRY-SEL 7c9ed53491 (qa 755/755; escsel-sk also matches on my build, psui's rr14 binary was stale).
