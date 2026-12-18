@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-17 20:0x)
+# QA handoff (agent qa; current state only, updated 2026-12-18 03:0x)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,44 +7,43 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-17 20:0x UTC)
+## RESUME HERE (12-18 03:0x UTC)
 FIRST: re-arm the waiter: `bash /root/qa-scratch/bin/wait4.sh` (background, timeout 7200000; one at a time; after editing its unit list
-TaskStop the old one; add a unit with sed `<last>; do` -> `<last> <new>; do`). Output: line 1 SPD30REL-DONE, 2 Mac alerts+fails, 3 cut-auto
-' compat ' lines, 4 'qa cut' alerts, line N = unit N-4 of its `for u in` list (last units: ... qa-flow1217 qa-featmac qa-abmac-rest qa-ab101
-qa-featymini qa-bisdh qa-landdock qa-ciwin qa-flow1217b; decode: L=$(grep -o 'for u in [^;]*' bin/wait4.sh | head -1 | sed 's/for u in //');
-echo $L | tr ' ' '\n' | sed -n 'Np'), then loop.log, uipdepq, NETSTORE count, GREEN, abmac-holds.txt lines. Notes: scores-1212.txt (tail = state).
-- CUT HELD since 17:00 (NO-GO on 800b8f77). Lead cuts OFF-TRAIN on a fresh GO, which needs all three:
-  (1) core's smooth-pick fix (a) (ruling 4d76a295e1, Option A: kept-first, retry without the smooth picks): dock + AppleWatchDock tab B
-      must match v0.4.102 after every feature (Halka Round and USB Pencere R Ok); cli-delete-gpf's changes vs v0.4.102 are expected.
-      Unit qa-landdock (bin/landdock-fixa.sh -> landdock.sh "re:smooth" fixa) waits for the first `core:` commit (no handoff) after
-      4d76a295e1 whose subject matches "smooth", builds it on vibe2 (~/qa-speed/bin/noshape-dock-cli), runs userdocs.py + okerr.py vs
-      0.4.102 on dock, AWD, cli-delete-gpf -> compat/landdock-fixa.txt. If (a)'s subject lacks "smooth", restart it with its subject.
-      Send the result to the lead and core. (Halka-only Split fix landed 5d449aec01; superseded as the target.)
-  (2) core's Fillet 4 speed fix 8b12869062 (queued; cli-draft-hang Fillet 4 3.1 s -> 1.1 s). The hold: cli-draft-hang 9.90 -> 12.15 s on
-      ymini2 (x1.23) vs v0.4.102, bisected to 218a79814b (bin/bis-dh.sh, compat/bis-dh.log; Fillet 4 1146 -> 3153 ms, parent 361e 1152).
-      Per-feature: bin/featmac.sh (ymini2) / featymini.sh (ymini). After it lands: run the cut (`bash bin/cut-auto.sh check`, then
-      `bash bin/cut-auto.sh`) on the green carrying (1)+(2), or featymini + abmac on the landed sha for a quick read.
-  (3) Windows CI green with psui's 7f3f0f9630. The 18:22 run (50125223049) does not contain it. Unit qa-ciwin (bin/ciwatch.sh 7f3f0f9630
-      win7f3f) waits for the first main ci.yml run containing it -> compat/ci-win7f3f.txt (per-job conclusions). Report to lead + psui.
-- All 186 other CONFIRM docs on 800b8f77 A/B'd vs v0.4.102 on ymini2 + ymini (bin/abmac-rest.sh, shared queue; abymini.sh = ymini's
-  A/B in its slot1.d): 0 holds (compat/abmac-rest-800b8f77.txt). The 05:56 v0.4.102 GO had skipped 2 (fillet2-segv, crash957): both
-  equal on v0.4.101 (compat/ab101-skipped.txt), settled.
-- cut-verdict.sh FIXED 12-17: abmac.sh gets </dev/null (rb.sh ate the CONFIRM list: only the first doc was A/B'd), and a count check:
-  A/B lines != CONFIRM rows -> "SPEED NOT CHECKED: A/B'd N of M" (a HOLD). Backup cut-verdict.sh.bak-1217.
-- hm1217-flow: my vibe2 replays (flow1217.sh, dr1217.sh) lacked live/<take>.json, so run.py clicked its own projection (1 px off).
-  flow1217b.sh copies live/ too: on green 18aeda7d56 both takes match through s122; first diff s123 .focus.kind (Dimension reach,
-  psui 766793be queued, subject "the sketch Dimension tool lights and picks..."; psui tells qa). Rescore with qa-flow1217b on that green.
-  psui's request "record our `at` in run.py output" is repo code: theirs/lead's.
-- psui P1 NORMAL-TO-RECENTRE landed 96db3131b3 (in green). UIP-CLICK-PIXEL-TOL / START-VIEW-SCALE P? stay with psui.
-  core P2 IMPELLER-FILLET-ANSAUG-ERROR: core informed via the lead.
-- emptyq2 (qa-uip-emptyq2, vibex9): on "EMPTYQ-DONE ... m of 4449 match" report to the lead.
-- cut timers qa-cut-0345/0450/1545/1650 run cut-auto on the latest main green.
-- v0.4.102 (eef2f8b13c) is the last release (smoke GO closed). Smoke scripts bin/rel0102.sh, mac0102.sh, rel102spd.sh, vfui102.sh:
-  copy with V/P bumped for the next release.
-- TIMING RULE (lead): no timing on vibex9; A/B on ymini2 inside its slot (env.sh), held alone; ymini too when the lead splits a list.
-  ymini2 dirs ~/noshape-host/agents/qa-cut/{cli,walk,home}; ymini CLIs ~/noshape-host/agents/qa-bisect2/cli/<full sha>.
-  Release CLIs build on vibe2, never vibex9. CI: a run's real commit is bin/tested-sha.sh <run>, never headSha.
-- Accepted: cli-suppress-segv Shell 2 Ok->Error (da69d11dd5); cli-delete-gpf Chamfer 4 / Shell 5 (lead 17:1x).
+TaskStop the old one; add a unit with sed `<last>; do` -> `<last> <new>; do`). Output: line 1 time, then diffs; line N (>4) = unit N-4 of
+its `for u in` list (decode with `grep -oE '^[0-9]+c'`, the c matters); the lines after the units: loop.log, uipdepq, NETSTORE count,
+GREEN <sha>, abmac-holds.txt lines. Last units: ... qa-uis1218a qa-abgreen qa-uisesc qa-fill2chk qa-dsegv qa-bisds qa-feat3 qa-dsq
+qa-rel103ok qa-abshell qa-rel103ok2 qa-rel0103 qa-mac0103 qa-uis-edit1218. Notes: /root/qa-scratch/scores-1212.txt (tail = state).
+- v0.4.103: GO sent 02:3x on release/v0.4.103 952cf3e56d (= 2f8e1b83 + bool's revert of a03a1d1d29's slab work bound; engine code
+  byte-identical to 9c52b92be6 except skasm's two sketch commits). Evidence: Shell A/B 35/35 ok on both Macs (compat/abmac-rest-952cf3e5.txt;
+  fillet2-segv 1.67->1.67, draft-segv 1.14->1.23, delete-crash 0.87->0.88 s); 161 non-Shell rows ok from 2f8e1b83 (abmac-rest-2f8e1b83.txt,
+  its 3 holds were the Shells); OKERR 0: dock/AWD SAME 416 each, 34 Shell docs (compat/rel103ok.txt), 2f8e1b83 compat 0 over 194 (vs v0.4.102),
+  NETSTORE 7/7. Diffs: Error->Error rewording (core's, expected) + cli-shell-gpf Part 2 89/238/145 vs 88/235/143 (+0.3 mm3; on main since
+  800b8f77; sent to core as info, core checks 5f6ad0e52e first; no live count known).
+  NEXT: lead tags when release CI 50202302685 is green and messages qa. Units qa-rel0103 (bin/rel0103.sh: Linux install, app opens, relstatus
+  + OKERR vs v0.4.102, self-check vs a qa build of 952cf3e5, hook doc, varfollow, glyph takes, release.yml run found by tag: verify + restart
+  jobs PREV 0.4.102 -> 0.4.103, screenshots) and qa-mac0103 (bin/mac0103.sh) already wait for the published assets. Log
+  compat/rel-0.4.103-install.log ("RELSMOKE-DONE GO|NO-GO ...") and rel-0.4.103-mac.log. Report both to the lead.
+- bool's real fix for main: 8dc6d3331d (not landed; bool gate ~3 h after its "ce" gate). When bool sends the main sha: featymini.sh on ymini
+  for cli-draft-segv (Shell 7, v0.4.102 1054 ms), cli-delete-crash (Shell 1, 708), cli-fillet2-segv (Shell 3, 380) vs 0.4.102; to bool + lead.
+  Cause (bool): the bound turned off OCCT's parallel pair intersections. bin/bis-ds.sh (stopped) / dsegv.sh / feat3.sh logs in compat/.
+- dimslope2 rescore: unit qa-dsq = green-after.sh "subj:psui: the Dimension tool picks a curve through a screen square round the pointer"
+  -> bin/dsq.sh -> uiscore.sh dsq1218 (hm1217-flow t1/t2, all 10 dimslope2, hovreach, escdist; 16 takes) -> suites/dsq1218.log UIS-RESULT.
+  Before it (68cc7b99d9): dimslope2 0/6 scored, all .selection.count live 1 / ours 0; s30/s45 were capped (uiscore part cap now 4800 s).
+  Send to psui (was at 200k: PENDING line in scores-1212) + lead; flow 598/598 on 2f8e1b83 is the bar.
+- selhov ps retake: live2 retakes hm1217-selhov-ps--t1/t2 with a setup Fillet at 5 mm (old takes: step 50 dialog radius live 4.5 / ours 5 mm =
+  the account's last-used radius, like TICKETS l.4011). live2 sends the queue sha; then `bin/uis-q.sh selhov2 'hm1217-selhov-ps--t[0-9]+' 2`
+  as a unit after that sha is on main (same file names: check the sha is in origin/main first). sktface 2/2, hovreach 2/2 already match.
+- hm1218-edit--t1 (live2, queued 6668a15c86): unit qa-uis-edit1218 (bin/uis-q.sh: waits for other qa uiscore runs, then uiscore).
+  bracket + arcs takes follow from live2: queue each with uis-q.sh <tag> '<ERE>' <n>.
+- qa-uisesc (escdist, uiscore escdist) may still be running: read suites/escdist.log UIS-RESULT, send to psui + live2 + lead.
+- emptyq3 (unit qa-uip-emptyq3, bin/uip-emptyq3.sh): the 711 non-matching scenarios of emptyq2 rerun on green ccbaf442, run dir
+  suites/1217-2129-ccbaf442-emptyq3, 5 parts on vibex9 via qaslot. On EMPTYQ3-DONE: file the still-differing rows in TICKETS by owner,
+  sketch rows to skasm first (skasm waits), report to the lead. emptyq2: 3738/4449 match, 230 not run, 481 differ.
+- cut-verdict.sh 12-18: a HOLD reused from an abmac-rest queue is re-confirmed once on ymini (abymini.sh), that A/B decides (bak .bak-1218).
+  landdock.sh takes `sha:<commit>` (release-branch commits). New scripts: ab2sha.sh (two commits on ymini), ab-shell.sh, rel103ok.sh.
+- Accepted: cli-suppress-segv Shell 2 Ok->Error (da69d11dd5); cli-delete-gpf Chamfer 4 / Shell 5 (lead 12-17 17:1x).
+- TIMING RULE: no timing on vibex9; A/Bs on ymini (abymini.sh, featymini.sh) and ymini2 (abmac.sh); ymini's whole-doc AB5 can scatter
+  too: use featymini per-feature times to decide. ymini CLIs ~/noshape-host/agents/qa-bisect2/cli/<full sha>. Release CLIs build on vibe2.
 
 ## Open rows to verify when their owner names a fix (rerun the takes, mark [x] with the commit)
 - psui: PRESELECT-FILLS-FRAME-GROUPS (regression, ft63-preselect), ADDED-ARRAY-ITEM-SUMMARY-AND-FIELDS, ADDED-ARRAY-ITEM-FOCUS,
