@@ -4,7 +4,7 @@
 use super::helpers_a::*;
 use crate::display::BodyKind;
 use crate::naming::{Name, ShapeNames};
-use crate::reference::{Reference, Role, TopoName};
+use crate::reference::{FeatureId, Reference, Role, TopoName};
 use crate::regen::context::{Body, LookupKind};
 use crate::regen::eval::{EvalCtx, FResult, err};
 use glam::{DMat4, DVec2, DVec3};
@@ -641,12 +641,12 @@ pub fn move_face(ev: &mut EvalCtx) -> FResult<()> {
         // extruded from a loft's): OCCT's offset worked on them for ~0.6 s and left an invalid solid the booleans
         // then made (c2-impeller-loft's Flansch verbreitern): the booleans first, OCCT's offset if they fail.
         let booleans_first = translate_dir.is_none() && (touches_freeform(&body.shape, &faces) || beside_its_own_surface(&body.shape, &faces));
-        if booleans_first && offset_by_booleans(ev, bi, &faces, dist).is_ok() {
+        if booleans_first && offset_by_booleans(ev, bi, &faces, dist, None).is_ok() {
             continue;
         }
         // A cylinder offset to its axis goes whole: OCCT's offset turns it inside out (live mf-cyl-neg: no r 2 boss).
         if translate_dir.is_none() && shapes.iter().any(|f| offset_past_axis(f, dist).unwrap_or(false)) {
-            offset_by_booleans(ev, bi, &faces, dist).map_err(|_| fe(failed_msg))?;
+            offset_by_booleans(ev, bi, &faces, dist, None).map_err(|_| fe(failed_msg))?;
             continue;
         }
         let res = match translate_dir {
@@ -666,7 +666,7 @@ pub fn move_face(ev: &mut EvalCtx) -> FResult<()> {
                     if booleans_first {
                         return err(failed_msg);
                     }
-                    offset_by_booleans(ev, bi, &faces, dist).map_err(|e| {
+                    offset_by_booleans(ev, bi, &faces, dist, None).map_err(|e| {
                         log::debug!("move face: booleans failed ({})", e.message);
                         fe(failed_msg)
                     })?;
@@ -901,7 +901,16 @@ fn notch_fills(body: &Shape, shapes: &[Shape], each: &[f64]) -> Vec<Shape> {
                     pieces.push(r);
                 }
             }
-            Ok(if vol > area * (v.length() + EPS) * (1.0 + 1e-4) { pieces } else { Vec::new() })
+            let slab = area * (v.length() + EPS) * (1.0 + 1e-4);
+            if vol <= slab {
+                return Ok(Vec::new());
+            }
+            // (Not material the part has: live2 6d's plate under a loft's cap moved out along it.)
+            let mut had = 0.0;
+            for p in &pieces {
+                had += k::volume_properties(&k::common(p, body)?.shape)?.mass;
+            }
+            Ok(if vol - had > slab { pieces } else { Vec::new() })
         };
         fills.extend(fill().unwrap_or_default());
     }
@@ -920,13 +929,30 @@ pub fn translate_planes(ev: &mut EvalCtx, bi: usize, faces: &[usize], shapes: &[
             let names = ev.name_result(&[&body.shape_names()], &r.history, &r.shape, &BTreeMap::new(), Some(&offset_role));
             ev.replace_body(bi, r.shape, names);
         }
-        _ if each.iter().all(|e| (e - each[0]).abs() < 1e-12) => offset_by_booleans(ev, bi, faces, each[0]).map_err(|_| fe(failed_msg))?,
+        _ if each.iter().all(|e| (e - each[0]).abs() < 1e-12) => {
+            let normal = |s: &Shape| s.face_plane().ok().flatten().map(|p| p.unit_normal());
+            let mv = normal(&shapes[0]).map(|n| n * each[0]);
+            let mv = mv.filter(|&mv| shapes.iter().all(|s| normal(s).is_some_and(|n| (n * each[0] - mv).length() < 1e-9)));
+            offset_by_booleans(ev, bi, faces, each[0], mv).map_err(|_| fe(failed_msg))?;
+        }
         _ => return err(failed_msg),
     }
     if !fills.is_empty() {
         fuse_fills(ev, bi, &body.faces[faces[0]], fills).map_err(|_| fe(failed_msg))?;
     }
     Ok(())
+}
+
+/// The booleans' result `shape` with the B-spline faces beside its prisms' sides (`names` of the feature's
+/// `Role::Offset`) run on over them along the move `mv`, as live's (live2 6d: a loft's cap moved along its normal, the
+/// loft's faces 12 as before, not 17). None where none runs on.
+fn extend_neighbours(feature: FeatureId, shape: &Shape, names: &[Name], mv: DVec3) -> Option<Shape> {
+    let side = |n: &Name| matches!(n.root(), TopoName::Face { feature: f, role: Role::Offset(_) } if *f == feature);
+    let sides: Vec<Shape> = (names.iter().enumerate()).filter(|(_, n)| side(n)).filter_map(|(i, _)| shape.sub_shape(ShapeType::Face, i).ok()).collect();
+    let ext = k::extend_neighbours_over(shape, &sides, mv).ok()?;
+    let volume = |s: &Shape| k::volume_properties(s).map(|m| m.mass).unwrap_or(f64::NAN);
+    let v = volume(shape);
+    (ext.is_valid() && (volume(&ext) - v).abs() <= v.abs() * 1e-7).then_some(ext)
 }
 
 /// The prisms of [`notch_fills`] added to the moved part.
@@ -946,9 +972,9 @@ fn fuse_fills(ev: &mut EvalCtx, bi: usize, parent: &Name, fills: Vec<Shape>) -> 
 /// is added (outward) or cut (inward), the faces on the far side of the slabs
 /// are the moved faces. A part that falls apart keeps its largest piece
 /// (Onshape keeps one part: a hole grown to touch both sides leaves one half).
-fn offset_by_booleans(ev: &mut EvalCtx, bi: usize, faces: &[usize], dist: f64) -> FResult<()> {
+fn offset_by_booleans(ev: &mut EvalCtx, bi: usize, faces: &[usize], dist: f64, extend: Option<DVec3>) -> FResult<()> {
     let op = if dist > 0.0 { k::BooleanOp::Fuse } else { k::BooleanOp::Cut };
-    slab_booleans(ev, bi, faces, op, |f| face_slab(f, dist))
+    slab_booleans(ev, bi, faces, op, extend, |f| face_slab(f, dist))
 }
 
 /// Move face (translate) of faces their neighbours can't follow (split pieces of one surface: c2-config-parts-screws'
@@ -968,7 +994,7 @@ fn translate_by_booleans(ev: &mut EvalCtx, bi: usize, faces: &[usize], v: DVec3)
         outward = Some(out);
     }
     let op = if outward == Some(true) { k::BooleanOp::Fuse } else { k::BooleanOp::Cut };
-    slab_booleans(ev, bi, faces, op, |f| {
+    slab_booleans(ev, bi, faces, op, None, |f| {
         let r = k::extrude(f, v)?;
         if !r.shape.is_valid() {
             return err("Could not transform selected faces as requested.");
@@ -977,8 +1003,9 @@ fn translate_by_booleans(ev: &mut EvalCtx, bi: usize, faces: &[usize], v: DVec3)
     })
 }
 
-/// Each face's slab added to or cut from the part (see [`offset_by_booleans`]).
-fn slab_booleans(ev: &mut EvalCtx, bi: usize, faces: &[usize], op: k::BooleanOp, slab: impl Fn(&Shape) -> FResult<Shape>) -> FResult<()> {
+/// Each face's slab added to or cut from the part (see [`offset_by_booleans`]); `extend`: the move along which
+/// [`extend_neighbours`] runs.
+fn slab_booleans(ev: &mut EvalCtx, bi: usize, faces: &[usize], op: k::BooleanOp, extend: Option<DVec3>, slab: impl Fn(&Shape) -> FResult<Shape>) -> FResult<()> {
     use super::sheetmetal_util::{bool_named, body_named, tool_named};
     let body = ev.ctx.bodies[bi].clone();
     let feature = ev.feature;
@@ -989,7 +1016,16 @@ fn slab_booleans(ev: &mut EvalCtx, bi: usize, faces: &[usize], op: k::BooleanOp,
         tools.push(tool_named(slab(&f)?, |_| Arc::new(TopoName::face(feature, Role::Offset(parent.clone())))));
     }
     let (shape, names) = bool_named(ev, op, &body_named(&body), &tools)?;
-    let un = k::unify_same_domain(&shape)?;
+    // (Before the sides merge: a side across three loft faces runs on none of them.)
+    let extended = extend.and_then(|mv| extend_neighbours(feature, &shape, &names, mv));
+    let extended = extended.and_then(|e| k::unify_same_domain(&e).ok().filter(|u| u.shape.is_valid()).map(|u| (e, u)));
+    let (shape, un) = match extended {
+        Some(x) => x,
+        None => {
+            let un = k::unify_same_domain(&shape)?;
+            (shape, un)
+        }
+    };
     let names = ev.name_result(&[&crate::regen::eval::names_for(&shape, names)], &un.history, &un.shape, &BTreeMap::new(), None);
     let volume = |s: &Shape| k::volume_properties(s).map(|m| m.mass).unwrap_or(0.0);
     // The face moved through the far side: the cut leaves an empty solid. (One piece: its volume isn't needed, a big

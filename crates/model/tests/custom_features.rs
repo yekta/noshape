@@ -5220,5 +5220,7 @@ fn a_loft_normal_to_its_profile_with_its_cap_moved() {
         let v = b.shape.volume().unwrap() * 1e9;
         // (A fitted surface: within 0.02% of live's.)
         assert!(b.shape.is_valid() && (v - live).abs() < live * 2e-4, "step {step}: {v} mm³");
+        // (Moved: the loft's faces run on over the slab, live's 12 faces as before.)
+        assert!(step == 0 || b.faces.len() == 12, "step {step}: {} faces", b.faces.len());
     }
 }

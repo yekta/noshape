@@ -627,6 +627,7 @@ pub(crate) mod ffi {
         fn make_face_on_own_curves(on: &OcShape, wire: &OcShape) -> Result<UniquePtr<OcShape>>;
         fn edge_with_curve_on_uv(edge: &OcShape, on: &OcShape, uv: &[f64]) -> Result<UniquePtr<OcShape>>;
         fn replace_face_mapped(solid: &OcShape, face: &OcShape, tmpl: &OcShape) -> Result<UniquePtr<OcShape>>;
+        fn extend_neighbours_over(shape: &OcShape, sides: &OcShapeList, mx: f64, my: f64, mz: f64) -> Result<UniquePtr<OcShape>>;
         fn mapped_template_sense(face: &OcShape, tmpl: &OcShape) -> Result<i32>;
         fn stitch_face_copies(solid: &OcShape, faces: &OcShapeList, m: &[f64], codes: &mut Vec<i64>) -> Result<UniquePtr<OcShape>>;
         fn make_plane_face(

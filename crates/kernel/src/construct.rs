@@ -252,6 +252,14 @@ pub fn replace_face_mapped(solid: &Shape, face: &Shape, template: &Shape) -> Res
     Shape::from_res(ffi::replace_face_mapped(solid.raw(), face.raw(), template.raw()))
 }
 
+/// `shape` with each of `sides` (prisms of edges along `move`, as Move face's booleans add them) on the surface of the
+/// B-spline face across its edge, continued as the ruled surface that face's boundary sweeps along `move`: a unify then
+/// makes them one face, the neighbour extended (live's Move face). An error where no side lies on such a continuation.
+pub fn extend_neighbours_over(shape: &Shape, sides: &[Shape], mv: DVec3) -> Result<Shape> {
+    let l = vec_to_list(sides);
+    Shape::from_res(ffi::extend_neighbours_over(shape.raw(), &l, mv.x, mv.y, mv.z))
+}
+
 /// `shape` with `edges` (its own) running the other way: each one's 3D curve and its curves on its faces reversed, its
 /// vertices swapped, the faces as they were (a sketch line's extruded edge running as the line was drawn, where the
 /// profile's loop runs it the other way; its swept faces stay the loop's, which the unify needs). Seams stay.

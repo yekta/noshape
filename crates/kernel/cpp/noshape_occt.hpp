@@ -969,6 +969,7 @@ std::unique_ptr<OcShape> make_edge_on_uv(const OcShape& on, rust::Slice<const do
 std::unique_ptr<OcShape> make_face_on_own_curves(const OcShape& on, const OcShape& wire);
 std::unique_ptr<OcShape> edge_with_curve_on_uv(const OcShape& edge, const OcShape& on, rust::Slice<const double> uv);
 std::unique_ptr<OcShape> replace_face_mapped(const OcShape& solid, const OcShape& face, const OcShape& tmpl);
+std::unique_ptr<OcShape> extend_neighbours_over(const OcShape& shape, const OcShapeList& sides, double mx, double my, double mz);
 int mapped_template_sense(const OcShape& face, const OcShape& tmpl);
 std::unique_ptr<OcShape> stitch_face_copies(const OcShape& solid, const OcShapeList& faces, rust::Slice<const double> m,
                                             rust::Vec<int64_t>& codes);

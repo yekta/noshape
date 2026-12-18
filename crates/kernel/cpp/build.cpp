@@ -1659,6 +1659,230 @@ static occ::handle<Geom_BSplineSurface> extend_straight(const occ::handle<Geom_B
   return out;
 }
 
+// `s` continued past one side (in_u: a u side; after: its end) as the ruled surface its boundary sweeps along `v`, rational
+// too, its own parameters kept (the curves of its faces' edges stay on it). Null where it can't be.
+static occ::handle<Geom_BSplineSurface> extend_ruled(const occ::handle<Geom_BSplineSurface>& s, const gp_Vec& v, bool in_u, bool after)
+{
+  const int na = in_u ? s->NbVPoles() : s->NbUPoles(), nb = in_u ? s->NbUPoles() : s->NbVPoles();
+  const int p = in_u ? s->UDegree() : s->VDegree(), nk = in_u ? s->NbUKnots() : s->NbVKnots();
+  const auto knot = [&](int k) { return in_u ? s->UKnot(k) : s->VKnot(k); };
+  const auto mult = [&](int k) { return in_u ? s->UMultiplicity(k) : s->VMultiplicity(k); };
+  const auto pole = [&](int a, int b) { return in_u ? s->Pole(b, a) : s->Pole(a, b); };
+  const auto weight = [&](int a, int b) { return in_u ? s->Weight(b, a) : s->Weight(a, b); };
+  if ((in_u ? s->IsUPeriodic() : s->IsVPeriodic()) || nb < 2 || nk < 2 || mult(after ? nk : 1) != p + 1)
+    return {};
+  // (The new span about as long as the boundary's derivative makes it.)
+  const int    e = after ? nb : 1, e2 = after ? nb - 1 : 2;
+  const double span = after ? knot(nk) - knot(nk - 1) : knot(2) - knot(1);
+  double       m = 0;
+  for (int a = 1; a <= na; ++a)
+    m += pole(a, e).Distance(pole(a, e2));
+  m *= p / span / na;
+  if (!(m > 0) || !(v.Magnitude() > 0))
+    return {};
+  const double               dt = v.Magnitude() / m;
+  const int                  ni = in_u ? nb + p : na, nj = in_u ? na : nb + p;
+  NCollection_Array2<gp_Pnt> P(1, ni, 1, nj);
+  NCollection_Array2<double> W(1, ni, 1, nj);
+  const auto set = [&](int a, int b, const gp_Pnt& q, double w) {
+    (in_u ? P(b, a) : P(a, b)) = q;
+    (in_u ? W(b, a) : W(a, b)) = w;
+  };
+  const int off = after ? 0 : p;
+  for (int a = 1; a <= na; ++a)
+  {
+    for (int b = 1; b <= nb; ++b)
+      set(a, b + off, pole(a, b), weight(a, b));
+    for (int k = 1; k <= p; ++k)
+      set(a, after ? nb + k : p + 1 - k, pole(a, e).Translated(v * (double(k) / p)), weight(a, e));
+  }
+  NCollection_Array1<double> bk(1, nk + 1);
+  NCollection_Array1<int>    bm(1, nk + 1);
+  for (int k = 1; k <= nk; ++k)
+    bk(k + (after ? 0 : 1)) = knot(k), bm(k + (after ? 0 : 1)) = mult(k);
+  if (after)
+    bm(nk) = p, bk(nk + 1) = knot(nk) + dt, bm(nk + 1) = p + 1;
+  else
+    bk(1) = knot(1) - dt, bm(1) = p + 1, bm(2) = p;
+  const int                  nak = in_u ? s->NbVKnots() : s->NbUKnots();
+  NCollection_Array1<double> ak(1, nak);
+  NCollection_Array1<int>    am(1, nak);
+  if (in_u)
+    s->VKnots(ak), s->VMultiplicities(am);
+  else
+    s->UKnots(ak), s->UMultiplicities(am);
+  const bool aper = in_u ? s->IsVPeriodic() : s->IsUPeriodic();
+  return in_u ? new Geom_BSplineSurface(P, W, bk, ak, bm, am, p, s->VDegree(), false, aper)
+              : new Geom_BSplineSurface(P, W, ak, bk, am, bm, s->UDegree(), p, aper, false);
+}
+
+// `shape` with each of `sides` (prisms of edges along `move`: Move face's booleans add them) put on the surface of the
+// B-spline face across such an edge, that surface continued as the ruled surface its boundary sweeps along `move`: one
+// surface, so the unify makes them one face, the neighbour extended as live's Move face does (live2 6d: a loft's cap
+// moved along its normal, the loft's faces 12 as before). Sides whose neighbour isn't such a face, or that don't lie on
+// its continuation, stay as they are; an error where none does.
+std::unique_ptr<OcShape> extend_neighbours_over(const OcShape& in, const OcShapeList& sides, double mx, double my, double mz)
+{
+  const gp_Vec move(mx, my, mz);
+  if (!(move.Magnitude() > 0))
+    fail_invalid("the move must not be zero");
+  const auto bspline = [](const TopoDS_Face& f) {
+    occ::handle<Geom_Surface> fs = BRep_Tool::Surface(f);
+    if (const auto t = occ::down_cast<Geom_RectangularTrimmedSurface>(fs); !t.IsNull())
+      fs = t->BasisSurface();
+    return occ::down_cast<Geom_BSplineSurface>(fs);
+  };
+  // (No B-spline face beside a side: no copy of the part.)
+  ShapeAncMap ef0;
+  TopExp::MapShapesAndAncestors(in.shape, TopAbs_EDGE, TopAbs_FACE, ef0);
+  bool any = false;
+  for (const TopoDS_Shape& x : sides.items)
+    for (TopExp_Explorer ex(x, TopAbs_EDGE); ex.More() && !any; ex.Next())
+      if (ef0.Contains(ex.Current()))
+        for (ShapeList::Iterator fi(ef0.FindFromKey(ex.Current())); fi.More(); fi.Next())
+          any = any || (!fi.Value().IsSame(x) && !bspline(TopoDS::Face(fi.Value())).IsNull());
+  if (!any)
+    fail_op("no neighbour runs on along the move");
+  BRepBuilderAPI_Copy cp(in.shape, true, false);
+  const TopoDS_Shape  s = cp.Shape();
+  ShapeIMap           side;
+  for (const TopoDS_Shape& x : sides.items)
+    for (ShapeList::Iterator it(cp.Modified(x)); it.More(); it.Next())
+      side.Add(it.Value());
+  ShapeAncMap ef;
+  TopExp::MapShapesAndAncestors(s, TopAbs_EDGE, TopAbs_FACE, ef);
+  ShapeIMap         done;
+  BRep_Builder      B;
+  BRepTools_ReShape turn;
+  int               merged = 0;
+  for (int i = 1; i <= side.Extent(); ++i)
+  {
+    const TopoDS_Face G = TopoDS::Face(side(i));
+    if (!G.Location().IsIdentity())
+      continue;
+    for (TopExp_Explorer ex(G, TopAbs_EDGE); ex.More(); ex.Next())
+    {
+      const TopoDS_Edge e = TopoDS::Edge(ex.Current());
+      if (BRep_Tool::Degenerated(e) || !ef.Contains(e) || BRep_Tool::IsClosed(e, G))
+        continue;
+      TopoDS_Face F;
+      for (ShapeList::Iterator fi(ef.FindFromKey(e)); fi.More(); fi.Next())
+        if (!fi.Value().IsSame(G) && !side.Contains(fi.Value()))
+          F = TopoDS::Face(fi.Value());
+      if (F.IsNull() || !F.Location().IsIdentity() || BRep_Tool::IsClosed(e, F))
+        continue;
+      const occ::handle<Geom_BSplineSurface> bs = bspline(F);
+      double                                 f, l;
+      const occ::handle<Geom2d_Curve>        pc = BRep_Tool::CurveOnSurface(e, F, f, l);
+      if (bs.IsNull() || pc.IsNull())
+        continue;
+      // (Already run on: a second side on it, the top arc of live2 6d's cap cut in two by the plate.)
+      const bool again = done.Contains(F);
+      // The edge on one side of the surface's domain.
+      double u0, u1, v0, v1;
+      bs->Bounds(u0, u1, v0, v1);
+      const double eu = 1e-7 * (u1 - u0), ev = 1e-7 * (v1 - v0);
+      bool         at[4] = {true, true, true, true};
+      for (const double t : {f, 0.5 * (f + l), l})
+      {
+        const gp_Pnt2d q = pc->Value(t);
+        at[0] = at[0] && std::abs(q.X() - u0) < eu, at[1] = at[1] && std::abs(q.X() - u1) < eu;
+        at[2] = at[2] && std::abs(q.Y() - v0) < ev, at[3] = at[3] && std::abs(q.Y() - v1) < ev;
+      }
+      const int k = at[0] ? 0 : at[1] ? 1 : at[2] ? 2 : at[3] ? 3 : -1;
+      if (k < 0 && !again)
+        continue;
+      // Away from the edge the way the side runs.
+      double gu0, gu1, gv0, gv1;
+      BRepTools::UVBounds(G, gu0, gu1, gv0, gv1);
+      const occ::handle<Geom_Surface> gs = BRep_Tool::Surface(G);
+      const gp_Pnt                    gm = gs->Value(0.5 * (gu0 + gu1), 0.5 * (gv0 + gv1));
+      BRepAdaptor_Curve               ec(e);
+      const double                    way = gp_Vec(ec.Value(0.5 * (ec.FirstParameter() + ec.LastParameter())), gm).Dot(move);
+      const occ::handle<Geom_BSplineSurface> ext = again ? bs : extend_ruled(bs, move * (way < 0 ? -1.25 : 1.25), k < 2, k % 2 == 1);
+      if (ext.IsNull())
+        continue;
+      // The side on the continuation: its middle and its vertices.
+      const double tol = std::max(1e-6, 2 * BRep_Tool::Tolerance(e));
+      std::vector<gp_Pnt> probe{gm};
+      for (TopExp_Explorer vx(G, TopAbs_VERTEX); vx.More(); vx.Next())
+        probe.push_back(BRep_Tool::Pnt(TopoDS::Vertex(vx.Current())));
+      bool on = true;
+      for (const gp_Pnt& q : probe)
+      {
+        GeomAPI_ProjectPointOnSurf pr(q, ext);
+        on = on && pr.NbPoints() > 0 && pr.LowerDistance() < tol;
+      }
+      if (!on)
+        continue;
+      // F on it with its edges' curves as they were (the same parameters), then G with its edges' curves projected.
+      struct Pc
+      {
+        TopoDS_Edge               e;
+        occ::handle<Geom2d_Curve> c1, c2;
+        double                    f, l;
+      };
+      std::vector<Pc> pcs;
+      for (TopExp_Explorer fx(F, TopAbs_EDGE); fx.More() && !again; fx.Next())
+      {
+        const TopoDS_Edge fe = TopoDS::Edge(fx.Current());
+        Pc                r{fe, {}, {}, 0, 0};
+        r.c1 = BRep_Tool::CurveOnSurface(TopoDS::Edge(fe.Oriented(TopAbs_FORWARD)), F, r.f, r.l);
+        if (BRep_Tool::IsClosed(fe, F))
+          r.c2 = BRep_Tool::CurveOnSurface(TopoDS::Edge(fe.Oriented(TopAbs_REVERSED)), F, r.f, r.l);
+        if (r.c1.IsNull())
+          break;
+        pcs.push_back(r);
+      }
+      if (!again)
+        B.UpdateFace(F, ext, TopLoc_Location(), BRep_Tool::Tolerance(F));
+      for (const Pc& r : pcs)
+      {
+        const TopoDS_Edge fe = TopoDS::Edge(r.e.Oriented(TopAbs_FORWARD));
+        if (r.c2.IsNull())
+          B.UpdateEdge(fe, r.c1, F, BRep_Tool::Tolerance(fe));
+        else
+          B.UpdateEdge(fe, r.c1, r.c2, F, BRep_Tool::Tolerance(fe));
+        B.Range(fe, F, r.f, r.l);
+      }
+      // (The continuation's normal can face the other way to the side's plane: then the side's wires turn round and
+      // the face is reversed in its shell.)
+      gp_Pnt pg;
+      gp_Vec du, dv, eu2, ev2;
+      gs->D1(0.5 * (gu0 + gu1), 0.5 * (gv0 + gv1), pg, du, dv);
+      GeomAPI_ProjectPointOnSurf onext(gm, ext);
+      double                     pu, pv;
+      onext.LowerDistanceParameters(pu, pv);
+      ext->D1(pu, pv, pg, eu2, ev2);
+      const bool flip = du.Crossed(dv).Dot(eu2.Crossed(ev2)) < 0;
+      B.UpdateFace(G, ext, TopLoc_Location(), BRep_Tool::Tolerance(G));
+      for (TopExp_Explorer gx(G, TopAbs_EDGE); gx.More(); gx.Next())
+      {
+        const TopoDS_Edge ge = TopoDS::Edge(gx.Current());
+        double            a, b;
+        if (!BRep_Tool::CurveOnSurface(ge, G, a, b).IsNull())
+          continue;
+        ShapeFix_Edge sfe;
+        sfe.FixAddPCurve(ge, G, false, tol);
+        sfe.FixSameParameter(ge);
+      }
+      if (flip)
+      {
+        TopoDS_Face gn = TopoDS::Face(G.Oriented(TopAbs_FORWARD).EmptyCopied());
+        for (TopoDS_Iterator w(G.Oriented(TopAbs_FORWARD), false); w.More(); w.Next())
+          B.Add(gn, w.Value().Reversed());
+        turn.Replace(G.Oriented(TopAbs_FORWARD), gn.Reversed());
+      }
+      done.Add(F);
+      ++merged;
+      break;
+    }
+  }
+  if (merged == 0)
+    fail_op("no neighbour runs on along the move");
+  return wrap(turn.Apply(s));
+}
+
 std::unique_ptr<OcShape> extend_face_over(const OcShape& on, rust::Slice<const double> pts, double margin, bool own_part)
 {
   const TopoDS_Face& f = as_face(on.shape, "face");
