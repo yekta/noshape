@@ -52,7 +52,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   Next if raised: live takes with nothing selected, and one sketch read per mouse move, to pin the solver's path.
 
 ## qa 12-18 10:0x: Dimension tool's click near a 5-degree sloped line selects it in live, nothing in ours (hm1217-dimslope2-s05 s134); owner psui
-- [ ] **P1 DIM-PICK-SLOPE5 (psui)** Fix landing 12-18 17:0x (psui-dimslope: a line in a 10.5 x 12.2 px box, all 320 dimslope2 probe clicks). (qa; dimslope2-s05 t1+t2, 445/449 each on green 35c4e48722 with a4011b6f03; the other slopes s00/s15/s30/s45
+- [x] **P1 DIM-PICK-SLOPE5 (psui)** VERIFIED (qa 12-18 21:45, green 8f275a8754 with e666742d57: hm1217-dimslope2-s05 t1+t2 2/2, 898/898). Fix landing 12-18 17:0x (psui-dimslope: a line in a 10.5 x 12.2 px box, all 320 dimslope2 probe clicks). (qa; dimslope2-s05 t1+t2, 445/449 each on green 35c4e48722 with a4011b6f03; the other slopes s00/s15/s30/s45
   match). Sketch with a line at 5 degrees; `d`, hover then click at px (763,333). Live: the line is picked (s135 .selection.count 1); ours
   picks nothing (0). The same takes stopped here before DIM-PLACE too, so this is the screen-square/true-distance pick reach for a shallow slope.
 
