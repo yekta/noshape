@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-18 20:47 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-18 21:48 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -32,47 +32,40 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-18 20:47 UTC
+## STATE 2026-12-18 21:48 UTC
 Landed today: DIM-PLACE, psui-fl, -svs, -anim, -thin, -linelit, -vmenu, -walk 64a7f0ed10, -vt469 3a07e9ecf9, region owner
 ff9fdc196d, DIM-PICK-SLOPE5 e666742d57, moved-face menu d2d6b1d10e, rolled-back Variable 0a97b38807, orbit hover + runner press
-rest 9b70ded501 (worktrees removed; qa rescores hovcomb-ps P2/P3 on a green with 9b70ded501; qa now copies main's tools/ui-parity
-to vibe2 before each replay).
+rest 9b70ded501, parx CPU wake bcb8c1218a (worktrees removed; qa told: rescores parx on a green with it).
 
-Queued / landing (check by subject in origin/main's log; then remove the worktree by exact name + vibex9/vibe2/ymini copies):
-- psui-parxcpu QUEUED 0bccc4ff "another sketch's line crossed before any pick answers wakes" (SKETCH-PARALLEL-OTHER-SKETCH-WAKE,
-  parx s161). Tell qa when it lands (qa rescores parx).
-- psui-regfill: land.sh running (log /root/psui-scratch/land-regfill.log; re-run from the worktree if no QUEUED). S1c: a selected
-  region of the sketch being edited filled palette SKETCH_REGION_SELECTED #f9bd3f at 0.6 (no region tint) -> (246,204,122) over
-  the Top plane as live; was the picked-region tint (235,213,180). Highlighting.editing_sketch. Test
-  a_selected_region_of_the_edited_sketch_is_filled_amber (37 region/plane tests pass).
-- psui-boxcorner (uncommitted; test run /root/psui-scratch/boxcorner-t.log, filter `box`): (1) box_select.rs window: a line
-  whose projection leaves the window only within 1 px of a corner is taken (live2 hm1218-boxwin-corner C1-C6: corner exactly on
-  hidden edge JHh takes it, +-4 px doesn't; = hovcomb-ps s57 3 vs 2). Test a_window_takes_a_line_leaving_through_its_very_corner.
-  (2) run.py empty_feature_list: live's {"rows":[],"rollbackAfter":null} vs ours null counts equal (Variable Studio; qa vars-c/d;
-  older takes have null so the dump stays). When the test passes: commit, land, tell qa (vars-c/d, hovcomb-ps s57, boxwin-corner).
+Queued (check by subject in origin/main's log; then remove the worktree by exact name + vibex9/vibe2/ymini copies; send qa the
+final shas: qa rescores vars c/d, hovcomb-ps s57, hovcomb-sk S1c, vars-a):
+- psui-regfill QUEUED 6e980ae4 "a selected region of the sketch being edited is filled amber as live" (S1c).
+- psui-boxcorner QUEUED 477c712b "a window takes a line leaving through its very corner; scorer: an empty feature list is null"
+  (box window corner rule, live2 boxwin-corner, hovcomb-ps s57; run.py empty_feature_list for vars-c/d).
+- psui-undotab QUEUED 430d651d "each tab keeps its own Redo, and a dialog's Undo doesn't count another tab's edit"
+  (UNDO-PER-TAB-VARS: store UndoStack::push keeps redo entries of other tabs (apart(): tab-only names, disjoint; whole-state
+  undo() drops it); from_history replays the same; Session::can_undo_since + doc_edited_in_dialog for s154).
 
-In flight: vibex9 slot ticket hcg (queued behind qa's uishards since 19:44): hovcomb-sk t1 on green with nav trace + shots ->
-vibex9 tmp/psui/hcg-sk/{nav.jsonl,shots/NN.png}, log /root/psui-scratch/hcg.log.
+In flight: psui-relmove (uncommitted): runner fix, crates/app/src/ui_script.rs. A held drag's `move rel_px` went from the
+current pointer; live2 hm1218 takes give it from the drag's start (live at s244/251/258/264 = start + d). rel_target() picks the
+reading nearer live's `at`; held keeps the start (3rd tuple field). Test a_held_move_goes_where_lives_pointer_went: run log
+/root/psui-scratch/relmove-t.log (app test build, `cargo test -p noshape --bins -- a_held_move rel_px`). When green: commit
+"psui: replays: a held drag's moves go from its start when live's did (hovcomb-sk S4)", land, tell qa.
+hcg replay result (vibex9 tmp/psui/hcg-sk, local copy /root/psui-scratch/hcg): hovcomb-sk t1 278/379. ALL its look/hover
+diffs come from that runner bug: S4 (s237-266) released the held corner ~200 px away, Sketch 1's triangle ended moved
+(+20 mm, corner y -25.7; 83 states .sketch.geometry), so S5n (s322) hovered the moved vertical line (x 60.3) at world (60,0,15)
+instead of the Front trace, and S5b s354's click at (25,10,0) took the Front plane, not line JFB (18 states kind/owner/related/
+measure). Not app bugs. After the fix lands, re-replay hovcomb-sk to confirm; S5n's live pointer was on the Front trace anyway.
 
-S5n finding (sk s320-326): live's pointer (1154,582) sat on the edge-on Front plane's trace (live draws it as a 3 px line
-x 664-1208, y 581-583; lit orange on hover, JCC) and ~70 px right of Sketch 1's vertical line: live's recorder put world
-(60,0,15) elsewhere than the dumped camera says (Sketch 1's blue lines span x 971-1193, y 471-566). Ours maps world through its
-own camera, so our pointer likely lands on Sketch 1's line/region, not on the bare trace. Check with the hcg trace where ours
-went and what lit; a test that ours lights an edge-on plane's trace (Top view, sketch open, Select) is the next step if not.
-
-hovcomb look compare: /root/psui-scratch/hcwhole.py <live json> <ours json> <our shots> <live shots> (whole-viewport colour
-classes; our shot NN.png = 0-based step index). Live shots /root/live2-scratch/l24/ev/shots, live json
-/root/live2-scratch/l24/rt/out/. Open cells: S7-two-selected-third-hovered (live sel 69 / yel 76, ours 174 / 3),
-S6-chain-model-edge (live 54 hover px, ours 0), P4-dialog (140 vs 0), S4 held drags (small live counts, ours 0).
-
-UNDO-PER-TAB-VARS (P2, qa TICKETS 8f275a8754): each tab keeps its own undo/redo (vars-a s118 redo kept in the Variable Studio
-after a Part Studio edit; s154 Part Studio with a sketch open: undo false). Not started.
+hovcomb look compare: /root/psui-scratch/hcwhole.py <live json> <ours json> <our shots> <live shots> (our shot NN.png = step
+index). Live shots /root/live2-scratch/l24/ev/shots, live json /root/live2-scratch/l24/rt/out/. Open cells to recheck after the
+runner fix: S7-two-selected-third-hovered, S6-chain-model-edge, P4-dialog, S4 held drags.
 dimslope2-s05 s23 (3 apps): start_point_pending's 250 ms rest is load-sensitive; recheck in a loaded replay.
-Local disk 81%. Worktrees: psui-parxcpu, psui-regfill, psui-boxcorner, psui-rr (replay-only, old 459a4bb6d), psui-handoff.
+Local disk 82%. Worktrees: psui-regfill, psui-boxcorner, psui-undotab (queued), psui-relmove, psui-rr (replay-only, old
+459a4bb6d), psui-handoff.
 
 Next:
-1. boxcorner test -> land; regfill/parxcpu land checks; tell qa.
-2. hcg trace -> S5n; then S7, S6, P4, S4 cells.
-3. UNDO-PER-TAB-VARS.
-4. START-VIEW-SCALE (b) P3. Later: emptyq3/4 psui rows, escdist-t2 s23, hm1218-qprobe replay, tdel-dt-n1 menus, nout replay,
+1. relmove test -> land; land checks for 6e980ae4 / 477c712b / 430d651d; send qa the shas; remove worktrees.
+2. Re-replay hovcomb-sk (and hovcomb-ps) with the runner fix; then S7, S6, P4 cells.
+3. START-VIEW-SCALE (b) P3. Later: emptyq3/4 psui rows, escdist-t2 s23, hm1218-qprobe replay, tdel-dt-n1 menus, nout replay,
    rr12 rev591 s77.
