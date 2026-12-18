@@ -4,6 +4,15 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## bool 12-18 09:5x: live splits a face whose loops touch at a point on import, ours keeps one face; owner core
+- [ ] P2 **IMPORT-SPLIT-TOUCHING-LOOPS (core)** (lead 12-18 09:5x). Shell corpus 1b21da33 (synthetic): live's import has
+  42 faces, ours 41. Its step ring's inner and outer loops touch at (14,-20) and (26,-20). Live makes that ring two
+  faces (1.4283 mm² each, 2 edges apiece); we keep one face of 2.8549 mm² with both loops. Seed: live's Shell result
+  /root/bool-scratch/live-steps/34128-result.step (onshape-research/live/bool/shell-fuzz-1217 "34128 case B": every
+  other face matches ours). Count (probe /root/bool-scratch/tl/tl.cpp: a vertex of one loop on another loop's edge or
+  vertex): 121 of 6,862 vibe2 bool-corpora breps hold such a face (shellcorpus 17/211, parity56 23/2395, bool-corpus
+  21/2240, corpus2-6 48/1878, shfall 5/98, sh-new2 4/115, doc1204 2/33, gpf 1/7, direct-corpus 0/85).
+
 ## skasm 12-18 07:3x: a spline's end handle arm dragged along its line reshapes the spline unlike live (hexdrag s101); owner skasm
 - [ ] P2 **SPLINE-ARM-DRAG-RESHAPE (skasm)** (lead 12-18 06:0x: 2 h fit box, no fit). Live (live2 294237b77e,
   hm1218-armdrag2-{e3,f3,e5,f5}, t1 and t2 identical; the start handle's tip is selected, then the end arm is dragged from its
