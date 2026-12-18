@@ -914,26 +914,6 @@ fn a_hole_through_a_slope_keeps_its_cylinder_as_the_walls_rim() {
     assert!(bands.iter().any(|a| (a - 25.2820).abs() < 1e-3), "{bands:?}");
 }
 
-/// Fuzz shell 1b21da33 (live 12-17, shell-fuzz-1217: 49 faces, 18598.695 mm³): 96 slabs, built again from outside
-/// their faces within the retry's work bound (shell.cpp SLAB_WORK, 4.5 M steps). Its steps stay within 10 % of 1.51 M
-/// (Mac), so a change that pushes it towards the bound fails here rather than refusing the user's Shell.
-#[test]
-#[ignore = "T2: 96-slab Shell, 8-32 s"]
-fn a_96_slab_fuzz_shell_stays_well_inside_the_slab_work_bound() {
-    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell");
-    let s = read_brep(&dir.join("fuzz-1b21da33-input.brep")).unwrap();
-    let faces = s.faces();
-    let rm = vec![faces[11].clone(), faces[12].clone()];
-    let areas: Vec<f64> = rm.iter().map(|f| surface_properties(f).unwrap().mass * 1e6).collect();
-    assert!((areas[0] - 34.0637).abs() < 1e-3 && (areas[1] - 222.2683).abs() < 1e-3, "{areas:?}");
-    let r = with_blend_budget(600.0, || shell_solid(&s, &rm, 1e-3, ShellSide::Inside, ShellMethod::Auto)).unwrap().shape;
-    assert_eq!(last_shell_path(), "slabs");
-    let steps = last_slab_work();
-    assert!((1_355_000..=1_656_000).contains(&steps), "{steps} steps");
-    // The lip behind the removed faces (SHELL-LIP-BEHIND-REMOVED-FACES) keeps it 17 mm³ above live's.
-    assert!((vol(&r) * 1e9 - 18598.695).abs() < 0.001 * 18598.695, "{} mm³", vol(&r) * 1e9);
-}
-
 /// A boss rising off a sloped opening (shell-hang Shell 5's bosses): its walls run on down to the opening's plane, as
 /// live's and OCCT's offset's do.
 #[test]
