@@ -29,12 +29,17 @@ impl Rect {
 
     /// Whether the segment (a, b) passes through the rectangle (Liang–Barsky).
     fn hits_segment(&self, a: DVec2, b: DVec2) -> bool {
+        self.clip(a, b).is_some()
+    }
+
+    /// The part of the segment (a, b) inside the rectangle, as parameters along it (Liang–Barsky).
+    fn clip(&self, a: DVec2, b: DVec2) -> Option<(f64, f64)> {
         let d = b - a;
         let (mut t0, mut t1) = (0.0f64, 1.0f64);
         for (p, q) in [(-d.x, a.x - self.lo.x), (d.x, self.hi.x - a.x), (-d.y, a.y - self.lo.y), (d.y, self.hi.y - a.y)] {
             if p == 0.0 {
                 if q < 0.0 {
-                    return false;
+                    return None;
                 }
             } else {
                 let t = q / p;
@@ -44,11 +49,20 @@ impl Rect {
                     t1 = t1.min(t);
                 }
                 if t0 > t1 {
-                    return false;
+                    return None;
                 }
             }
         }
-        true
+        Some((t0, t1))
+    }
+
+    /// Whether the segment (a, b) crosses the rectangle's border only at a corner, or not at all: live's window hides
+    /// what its border's pick finds, and a line leaving through the very corner misses the border's rows and columns.
+    fn leaves_at_corners(&self, a: DVec2, b: DVec2) -> bool {
+        let Some((t0, t1)) = self.clip(a, b) else { return true };
+        let corners = [self.lo, self.hi, DVec2::new(self.lo.x, self.hi.y), DVec2::new(self.hi.x, self.lo.y)];
+        let at_corner = |p: DVec2| corners.iter().any(|c| (p - *c).abs().max_element() <= CORNER_PX);
+        (self.contains(a) || at_corner(a + (b - a) * t0)) && (self.contains(b) || at_corner(a + (b - a) * t1))
     }
 
     /// Whether the triangle overlaps the rectangle.
@@ -66,6 +80,9 @@ impl Rect {
 
 /// Half a line's width in the pick buffer, px.
 const LINE_PICK_HALF_PX: f64 = 1.5;
+/// How near a window's corner a line may leave it and still be taken: within the corner's pixel (live2
+/// hm1218-boxwin-corner: the end corner on a hidden edge takes it, 4 px off any way doesn't).
+const CORNER_PX: f64 = 1.0;
 
 /// How an entity covers the box: crossing takes it when any of its pieces
 /// is drawn in the box, window when all of its points are inside.
@@ -81,7 +98,10 @@ impl Shape {
             return false;
         }
         if !crossing {
-            return self.points.iter().all(|p| r.contains(*p));
+            if self.points.iter().all(|p| r.contains(*p)) {
+                return true;
+            }
+            return self.triangles.is_empty() && self.segments.iter().any(|(a, b)| r.hits_segment(*a, *b)) && self.segments.iter().all(|(a, b)| r.leaves_at_corners(*a, *b));
         }
         // A line is picked at its drawn width, so a crossing box reaches it from that close (live fl221-two-edges-drag:
         // a 5 px box dragged from an edge takes that edge, not the face beside it).
@@ -189,6 +209,22 @@ mod tests {
         assert!(inside.taken(&r, false) && inside.taken(&r, true));
         assert!(!across.taken(&r, false) && across.taken(&r, true));
         assert!(!over.taken(&r, false) && over.taken(&r, true));
+    }
+
+    /// Live2 hm1218-boxwin-corner (t1 = t2): a window whose end corner lies on a hidden edge's projection takes the edge;
+    /// with the corner 4 px up, down, left or right it doesn't.
+    #[::core::prelude::v1::test]
+    fn a_window_takes_a_line_leaving_through_its_very_corner() {
+        let v = |x: f64, y: f64| DVec2::new(x, y);
+        let edge = Shape { points: vec![v(50.0, 70.0), v(150.0, 130.0)], segments: vec![(v(50.0, 70.0), v(150.0, 130.0))], triangles: Vec::new() };
+        // (100, 100) lies on the edge.
+        assert!(edge.taken(&rect(0.0, 0.0, 100.0, 100.0), false), "corner on the edge");
+        assert!(edge.taken(&rect(0.0, 0.0, 100.3, 99.9), false), "within the corner's pixel");
+        for (x, y) in [(100.0, 96.0), (100.0, 104.0), (96.0, 100.0), (104.0, 100.0)] {
+            assert!(!edge.taken(&rect(0.0, 0.0, x, y), false), "corner at ({x}, {y})");
+        }
+        let face = Shape { points: vec![v(50.0, 70.0), v(150.0, 130.0), v(50.0, 130.0)], segments: Vec::new(), triangles: vec![[v(50.0, 70.0), v(150.0, 130.0), v(50.0, 130.0)]] };
+        assert!(!face.taken(&rect(0.0, 0.0, 100.0, 100.0), false), "a face is taken only wholly inside");
     }
 
     #[::core::prelude::v1::test]

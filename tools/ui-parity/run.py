@@ -2074,6 +2074,14 @@ def old_reader_variables(a, b):
     return b
 
 
+def empty_feature_list(a, b):
+    """A Variable Studio has no feature list: live's recorder since live2 12-16 reads its tab's empty one (hm1218-vars-c
+    s4: rows [], no rollback bar), older ones and ours null."""
+    if isinstance(a, dict) and isinstance(b, dict) and b.get("features") is None and a.get("features") == {"rows": [], "rollbackAfter": None}:
+        return dict(b, features=a["features"])
+    return b
+
+
 def assembly_read_as_part_studio(a, b):
     """Live's recorder that reads an Assembly with its Part Studio readers (no `assembly` key, tab46-delete-active-reorder
     s7) reads its closed, empty Variable table; ours reads no variables outside Part Studios and Variable Studios."""
@@ -2428,6 +2436,7 @@ def compare(live, ours, whole_document=True):
         b = submenu_as_read(a, b, top_menu)
         b = mass_within_variance(a, b)
         b = old_reader_variables(a, b)
+        b = empty_feature_list(a, b)
         b = assembly_read_as_part_studio(a, b)
         b = old_reader_measure_panel(a, b)
         b = old_reader_insert_view(a, b)
