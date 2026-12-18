@@ -66,6 +66,19 @@ fn live_click(p: Point<Pixels>) -> Option<Point<Pixels>> {
     ((f32::from(at.x) - f32::from(p.x)).abs() <= 1.5 && (f32::from(at.y) - f32::from(p.y)).abs() <= 1.5).then_some(at)
 }
 
+/// Live's recorder moves a walked pointer about every 34 ms: Chrome paces its moves (median 33.7 ms over 2027 moves in
+/// the hover logs of 40 hm1218 takes; a 20 ms walk crossed hm1218-parx's other-sketch line too fast to wake it).
+const LIVE_MOVE_MS: u64 = 34;
+
+/// The ms between live's moves on this step (NOSHAPE_UI_LIVE_MOVE_MS, the take's `mt`: each move's time), when the take
+/// has them.
+fn live_move_gaps() -> Vec<u64> {
+    static MT: std::sync::OnceLock<Vec<Value>> = std::sync::OnceLock::new();
+    let mt = MT.get_or_init(|| std::env::var("NOSHAPE_UI_LIVE_MOVE_MS").ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default());
+    let times: Vec<f64> = mt.get(STEP.load(std::sync::atomic::Ordering::Relaxed)).and_then(Value::as_array).map_or(Vec::new(), |a| a.iter().filter_map(Value::as_f64).collect());
+    times.windows(2).map(|w| (w[1] - w[0]).max(0.0).round() as u64).collect()
+}
+
 /// Where live's recorder clicked at this step (the take's `at`).
 fn live_at() -> Option<Point<Pixels>> {
     static AT: std::sync::OnceLock<Vec<Value>> = std::sync::OnceLock::new();
@@ -1083,6 +1096,7 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                         // (sk28-trim-drag-through-undo s23).
                         let walk = |step: f32| (f32::from(at.x) - f32::from(from.x)).hypot(f32::from(at.y) - f32::from(from.y)) / step;
                         let moves = if jumps || (target.get("menu").is_some() && live_jump()) { 1 } else { path_step_px().map_or(3, |s| (walk(s).ceil() as usize).max(3)) };
+                        let gaps = live_move_gaps();
                         for k in 1..=moves {
                             // The moves on the way at whole pixels, as Chrome truncates the runner's fractional ones (as
                             // `drag_move`): ev1213-sketch-hover-first-line-start-then-end-above-it s24 passes line 2's
@@ -1099,7 +1113,7 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                                 }
                             });
                             if k < moves {
-                                sleep(cx, 20).await;
+                                sleep(cx, gaps.get(k - 1).copied().unwrap_or(LIVE_MOVE_MS)).await;
                             }
                         }
                         pointer = Some(at);

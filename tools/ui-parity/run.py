@@ -234,6 +234,20 @@ def live_clicks(live):
     return (at if rounded else []), exact, rounded
 
 
+def live_move_times(live):
+    """Each step's move times as live's recorder logged them (a step's `mt`, ms; steps numbered from 1), None where the
+    take has none: the replay walks at that pace, else 34 ms a move (lead 12-18, hm1218-parx)."""
+    d = json.loads(Path(live).read_text())
+    out = []
+    for s in d.get("steps") or []:
+        n = s.get("step")
+        mt = s.get("mt")
+        if isinstance(n, int) and n >= 1 and isinstance(mt, list) and len(mt) > 1:
+            out += [None] * (n - len(out))
+            out[n - 1] = mt
+    return out
+
+
 def live_pointer_from(live):
     """Where live's pointer rested before each scenario step (steps numbered from 1): the last place the take records it,
     a key step's `pointer.at` (where the recorder left it, e.g. parked at the canvas corner) or a click's `at`. Each
@@ -416,6 +430,9 @@ def run_one(app, scenario, out, display, timeout, height=None, live=None):
         env["NOSHAPE_UI_LIVE_AT"] = json.dumps(at)
     if exact and any(exact):
         env["NOSHAPE_UI_LIVE_EXACT"] = json.dumps(exact)
+    move_ms = live_move_times(live) if live else []
+    if any(move_ms):
+        env["NOSHAPE_UI_LIVE_MOVE_MS"] = json.dumps(move_ms)
     config = tempfile.mkdtemp(prefix="noshape-uip-config-")
     seed = dict(json.loads(Path(scenario).read_text()).get("remembered") or {})
     export = remembered_export(seed.pop("export", None) or {})
