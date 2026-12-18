@@ -306,7 +306,7 @@ fn merged_faces(mut p: ImportedShape, periodic: bool) -> Result<ImportedShape> {
 /// A part's faces whose loops touch split into the areas they bound, as live's import makes them (its Parasolid face
 /// has no loops touching but at a shared vertex: shell corpus 1b21da33's step ring, 2 faces); face colours follow.
 fn split_touching_loops(mut p: ImportedShape) -> Result<ImportedShape> {
-    let r = split_touching_faces(&p.shape)?;
+    let Ok(r) = split_touching_faces(&p.shape) else { return Ok(p) };
     if r.shape.count(crate::ShapeType::Face) == p.shape.count(crate::ShapeType::Face) {
         return Ok(p);
     }
@@ -317,8 +317,9 @@ fn split_touching_loops(mut p: ImportedShape) -> Result<ImportedShape> {
     Ok(p)
 }
 
-/// `shape`'s faces whose loops touch (one loop's vertex on another loop) split into the areas they bound, the edges
-/// they touch split on their other faces too; `shape` itself when none does, or the split isn't one valid shape.
+/// `shape`'s faces whose loops touch (one loop's vertices inside another's edges, closing a ring) split into the areas
+/// they bound, the edges they touch split on their other faces too; `shape` itself when none does, or the split isn't
+/// one valid shape.
 pub fn split_touching_faces(shape: &Shape) -> Result<crate::OpResult> {
     Ok(crate::OpResult::from_ffi(ck(ffi::op_split_touching_loops(shape.raw()))?))
 }

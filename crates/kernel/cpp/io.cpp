@@ -44,6 +44,7 @@
 #include <ShapeFix_Solid.hxx>
 #include <TopExp_Explorer.hxx>
 #include <algorithm>
+#include <numeric>
 #include <array>
 #include <iterator>
 #include <regex>
@@ -84,7 +85,10 @@
 #include <ctime>
 #include <Quantity_Color.hxx>
 #include <BOPAlgo_Builder.hxx>
-#include <BOPAlgo_BuilderFace.hxx>
+#include <BOPTools_AlgoTools.hxx>
+#include <BOPTools_AlgoTools2D.hxx>
+#include <BRepTools_History.hxx>
+#include <IntTools_Context.hxx>
 #include <BRepBndLib.hxx>
 #include <BRepGProp.hxx>
 #include <GProp_GProps.hxx>
@@ -795,87 +799,98 @@ void fix_pole_pcurves(const std::vector<TopoDS_Shape>& shapes)
   }
 }
 
-// Vertices of a face's loop lying on another of its loops (on an edge or at a vertex there, not shared): where the
-// loops touch, a face Parasolid can't hold.
-std::vector<TopoDS_Vertex> touching_vertices(const TopoDS_Face& f)
+// Where a face's loops touch: the vertices of one loop lying inside an edge of another. Only touches that close a
+// ring (two loops touching twice, or loops touching around a cycle, shared vertices counted) can split the face into
+// more than one area; empty otherwise, or when a loop's vertex lies on another's without being shared (an unsewn
+// face, left as it is).
+std::vector<gp_Pnt> loop_touch_points(const TopoDS_Face& f)
 {
   std::vector<TopoDS_Shape> ws;
   for (TopExp_Explorer w(f, TopAbs_WIRE); w.More(); w.Next())
     ws.push_back(w.Current());
-  std::vector<TopoDS_Vertex> out;
   if (ws.size() < 2)
-    return out;
+    return {};
+  std::vector<ShapeIMap> vs(ws.size());
+  double tv_max = 0;
   for (size_t i = 0; i < ws.size(); ++i)
   {
-    ShapeIMap own;
-    TopExp::MapShapes(ws[i], TopAbs_VERTEX, own);
+    TopExp::MapShapes(ws[i], TopAbs_VERTEX, vs[i]);
+    for (int k = 1; k <= vs[i].Extent(); ++k)
+      tv_max = std::max(tv_max, BRep_Tool::Tolerance(TopoDS::Vertex(vs[i](k))));
+  }
+  struct BoxedEdge
+  {
+    TopoDS_Edge e;
+    Bnd_Box     box;
+  };
+  std::vector<std::vector<BoxedEdge>> edges(ws.size());
+  std::vector<Bnd_Box>                wire_boxes(ws.size());
+  for (size_t i = 0; i < ws.size(); ++i)
+    for (TopExp_Explorer x(ws[i], TopAbs_EDGE); x.More(); x.Next())
+    {
+      const TopoDS_Edge e = TopoDS::Edge(x.Current());
+      if (BRep_Tool::Degenerated(e))
+        continue;
+      Bnd_Box box;
+      BRepBndLib::Add(e, box);
+      box.Enlarge(BRep_Tool::Tolerance(e) + tv_max);
+      wire_boxes[i].Add(box);
+      edges[i].push_back({e, box});
+    }
+  std::vector<size_t> root(ws.size());
+  std::iota(root.begin(), root.end(), 0);
+  const auto find = [&](size_t a) {
+    while (root[a] != a)
+      a = root[a] = root[root[a]];
+    return a;
+  };
+  bool       ring  = false;
+  const auto touch = [&](size_t a, size_t b) {
+    const size_t ra = find(a), rb = find(b);
+    ring            = ring || ra == rb;
+    root[ra]        = rb;
+  };
+  std::vector<gp_Pnt> points;
+  for (size_t i = 0; i < ws.size(); ++i)
     for (size_t j = 0; j < ws.size(); ++j)
     {
-      if (i == j)
+      if (i == j || wire_boxes[i].IsOut(wire_boxes[j]))
         continue;
-      ShapeIMap others;
-      TopExp::MapShapes(ws[j], TopAbs_VERTEX, others);
-      for (int k = 1; k <= others.Extent(); ++k)
+      for (int k = 1; k <= vs[j].Extent(); ++k)
       {
-        const TopoDS_Vertex v = TopoDS::Vertex(others(k));
-        if (own.Contains(v))
-          continue;
-        const gp_Pnt p  = BRep_Tool::Pnt(v);
-        const double tv = BRep_Tool::Tolerance(v);
-        for (TopExp_Explorer x(ws[i], TopAbs_EDGE); x.More(); x.Next())
+        const TopoDS_Vertex v = TopoDS::Vertex(vs[j](k));
+        if (vs[i].Contains(v))
         {
-          const TopoDS_Edge e = TopoDS::Edge(x.Current());
-          if (BRep_Tool::Degenerated(e))
+          if (i < j)
+            touch(i, j);
+          continue;
+        }
+        const gp_Pnt p = BRep_Tool::Pnt(v);
+        if (wire_boxes[i].IsOut(p))
+          continue;
+        for (const BoxedEdge& be : edges[i])
+        {
+          if (be.box.IsOut(p))
             continue;
-          const double tol = tv + BRep_Tool::Tolerance(e);
-          Bnd_Box      b;
-          BRepBndLib::Add(e, b);
-          b.Enlarge(tol);
-          if (b.IsOut(p))
-            continue;
-          double                         c0, c1;
-          const occ::handle<Geom_Curve> c = BRep_Tool::Curve(e, c0, c1);
+          const double                  tol = BRep_Tool::Tolerance(v) + BRep_Tool::Tolerance(be.e);
+          double                        c0, c1;
+          const occ::handle<Geom_Curve> c = BRep_Tool::Curve(be.e, c0, c1);
           if (c.IsNull())
             continue;
           GeomAPI_ProjectPointOnCurve pj(p, c, c0, c1);
-          if (pj.NbPoints() > 0 && pj.LowerDistance() <= tol)
-          {
-            out.push_back(v);
-            break;
-          }
+          if (pj.NbPoints() == 0 || pj.LowerDistance() > tol)
+            continue;
+          if (c->Value(c0).Distance(p) <= tol || c->Value(c1).Distance(p) <= tol)
+            return {};
+          touch(i, j);
+          points.push_back(p);
+          break;
         }
       }
     }
-  }
-  return out;
-}
-
-// Whether the face's loops, split where they touch, bound more than one area.
-bool splits_where_loops_touch(const TopoDS_Face& f)
-{
-  BOPAlgo_Builder gf;
-  for (TopExp_Explorer e(f, TopAbs_EDGE); e.More(); e.Next())
-    gf.AddArgument(e.Current());
-  gf.SetRunParallel(false);
-  gf.Perform();
-  if (gf.HasErrors())
-    return false;
-  TopoDS_Face fw = f;
-  fw.Orientation(TopAbs_FORWARD);
-  NCollection_List<TopoDS_Shape> edges;
-  for (TopExp_Explorer e(fw, TopAbs_EDGE); e.More(); e.Next())
-  {
-    const NCollection_List<TopoDS_Shape>& im = gf.Modified(e.Current());
-    if (im.IsEmpty())
-      edges.Append(e.Current());
-    for (NCollection_List<TopoDS_Shape>::Iterator it(im); it.More(); it.Next())
-      edges.Append(it.Value().Oriented(e.Current().Orientation()));
-  }
-  BOPAlgo_BuilderFace bf;
-  bf.SetFace(fw);
-  bf.SetShapes(edges);
-  bf.Perform();
-  return !bf.HasErrors() && bf.Areas().Extent() > 1;
+  if (!ring)
+    return {};
+  return points;
 }
 
 } // namespace
@@ -2626,47 +2641,128 @@ void write_iges_assembly(const OcShapeList& shapes, rust::Slice<const rust::Stri
 }
 
 // A part's faces whose loops touch split into the areas they bound, as live's import makes them (Parasolid: a loop
-// touches another only at a shared vertex, its face two faces: shell corpus 1b21da33's step ring, 2 faces of 2 edges).
-// The edges they touch split at the touching vertices, on their other faces too (a general fuse of the part with a
-// vertex there). The part as it was when no face splits, or the result isn't one valid part like it.
+// touches another only at a shared vertex; shell corpus 1b21da33's step ring is 2 faces of 2 edges). A general fuse of
+// those faces alone with a vertex at each touch; the edges it splits go to the faces next to them too. The part as it
+// was when no face splits, or the result isn't one valid part like it.
 OpOut op_split_touching_loops(const OcShape& s)
 {
   require_non_null(s.shape, "shape");
-  std::vector<TopoDS_Shape> points;
-  ShapeIMap faces;
-  TopExp::MapShapes(s.shape, TopAbs_FACE, faces);
-  for (int i = 1; i <= faces.Extent(); ++i)
-  {
-    const TopoDS_Face f = TopoDS::Face(faces(i));
-    const std::vector<TopoDS_Vertex> vs = touching_vertices(f);
-    if (vs.empty() || !splits_where_loops_touch(f))
-      continue;
-    for (const TopoDS_Vertex& v : vs)
-      points.push_back(BRepBuilderAPI_MakeVertex(BRep_Tool::Pnt(v)).Vertex());
-  }
-  if (points.empty())
-    return make_result({s.shape}, s.shape, nullptr);
   BOPAlgo_Builder gf;
-  gf.AddArgument(s.shape);
-  for (const TopoDS_Shape& p : points)
-    gf.AddArgument(p);
+  ShapeIMap       touched;
+  for (TopExp_Explorer x(s.shape, TopAbs_FACE); x.More(); x.Next())
+  {
+    const std::vector<gp_Pnt> points = loop_touch_points(TopoDS::Face(x.Current()));
+    if (points.empty() || touched.Contains(x.Current()))
+      continue;
+    touched.Add(x.Current());
+    gf.AddArgument(x.Current());
+    for (const gp_Pnt& p : points)
+      gf.AddArgument(BRepBuilderAPI_MakeVertex(p).Vertex());
+  }
+  const auto unchanged = [&] { return make_result({s.shape}, s.shape, nullptr); };
+  if (touched.IsEmpty())
+    return unchanged();
   gf.SetRunParallel(false);
   gf.SetNonDestructive(true);
   gf.Perform();
   if (gf.HasErrors())
-    return make_result({s.shape}, s.shape, nullptr);
-  const NCollection_List<TopoDS_Shape>& im = gf.Modified(s.shape);
-  if (im.Extent() != 1)
-    return make_result({s.shape}, s.shape, nullptr);
-  const TopoDS_Shape out = im.First();
+    return unchanged();
+
+  occ::handle<BRepTools_ReShape> rs   = new BRepTools_ReShape;
+  occ::handle<BRepTools_History> hist = new BRepTools_History;
+  const auto area = [](const TopoDS_Shape& f) { GProp_GProps g; BRepGProp::SurfaceProperties(f, g); return g.Mass(); };
+  ShapeIMap split;
+  double    area_before = 0, area_after = 0;
+  BRep_Builder b;
+  for (int i = 1; i <= touched.Extent(); ++i)
+  {
+    const NCollection_List<TopoDS_Shape>& im = gf.Modified(touched(i));
+    if (im.Extent() < 2)
+      continue;
+    split.Add(touched(i));
+    area_before += area(touched(i));
+    TopoDS_Compound c;
+    b.MakeCompound(c);
+    for (NCollection_List<TopoDS_Shape>::Iterator it(im); it.More(); it.Next())
+    {
+      b.Add(c, it.Value());
+      hist->AddModified(touched(i), it.Value());
+      area_after += area(it.Value());
+    }
+    rs->Replace(touched(i), c);
+  }
+  if (split.IsEmpty())
+    return unchanged();
+
+  // The edges split, all their pieces (a piece where two loops ran together bounds no area but stays between the
+  // faces next to it), with curves on those faces.
+  NCollection_IndexedDataMap<TopoDS_Shape, NCollection_List<TopoDS_Shape>, TopTools_ShapeMapHasher> edge_faces;
+  TopExp::MapShapesAndAncestors(s.shape, TopAbs_EDGE, TopAbs_FACE, edge_faces);
+  const occ::handle<IntTools_Context>& ctx = gf.Context();
+  for (int i = 1; i <= split.Extent(); ++i)
+  {
+    for (TopExp_Explorer x(split(i), TopAbs_EDGE); x.More(); x.Next())
+    {
+      const TopoDS_Edge e = TopoDS::Edge(x.Current().Oriented(TopAbs_FORWARD));
+      if (rs->IsRecorded(e) || !gf.Images().IsBound(e))
+        continue;
+      const NCollection_List<TopoDS_Shape>& im = gf.Images().Find(e);
+      if (im.Extent() == 1 && im.First().IsSame(e))
+        continue;
+      TopoDS_Compound pieces;
+      b.MakeCompound(pieces);
+      for (NCollection_List<TopoDS_Shape>::Iterator it(im); it.More(); it.Next())
+      {
+        TopoDS_Edge piece = TopoDS::Edge(it.Value());
+        if (BOPTools_AlgoTools::IsSplitToReverse(piece, e, ctx))
+          piece.Reverse();
+        b.Add(pieces, piece);
+        for (NCollection_List<TopoDS_Shape>::Iterator nf(edge_faces.FindFromKey(e)); nf.More(); nf.Next())
+        {
+          const TopoDS_Face n = TopoDS::Face(nf.Value());
+          if (!split.Contains(n) && !BOPTools_AlgoTools2D::HasCurveOnSurface(piece, n))
+            BOPTools_AlgoTools2D::BuildPCurveForEdgeOnFace(piece, n, ctx);
+        }
+      }
+      rs->Replace(e, pieces);
+    }
+    for (TopExp_Explorer x(split(i), TopAbs_VERTEX); x.More(); x.Next())
+    {
+      const TopoDS_Shape                    v  = x.Current().Oriented(TopAbs_FORWARD);
+      const NCollection_List<TopoDS_Shape>& im = gf.Modified(v);
+      if (im.Extent() == 1 && !rs->IsRecorded(v))
+        rs->Replace(v, im.First().Oriented(TopAbs_FORWARD));
+    }
+  }
+  const TopoDS_Shape out = rs->Apply(s.shape);
+
+  TopoDS_Compound changed;
+  b.MakeCompound(changed);
+  for (int i = 1; i <= split.Extent(); ++i)
+    for (NCollection_List<TopoDS_Shape>::Iterator it(hist->Modified(split(i))); it.More(); it.Next())
+      b.Add(changed, it.Value());
+  for (TopExp_Explorer x(s.shape, TopAbs_FACE); x.More(); x.Next())
+  {
+    const TopoDS_Shape n = rs->Value(x.Current());
+    if (split.Contains(x.Current()) || n.IsSame(x.Current()))
+      continue;
+    hist->AddModified(x.Current(), n);
+    b.Add(changed, n);
+  }
   const auto count = [](const TopoDS_Shape& x, TopAbs_ShapeEnum t) { ShapeIMap m; TopExp::MapShapes(x, t, m); return m.Extent(); };
-  const auto volume = [](const TopoDS_Shape& x) { GProp_GProps g; BRepGProp::VolumeProperties(x, g); return g.Mass(); };
+  const auto free_edges = [](const TopoDS_Shape& x) {
+    NCollection_IndexedDataMap<TopoDS_Shape, NCollection_List<TopoDS_Shape>, TopTools_ShapeMapHasher> m;
+    TopExp::MapShapesAndAncestors(x, TopAbs_EDGE, TopAbs_FACE, m);
+    int n = 0;
+    for (int i = 1; i <= m.Extent(); ++i)
+      n += m(i).Extent() == 1 && !BRep_Tool::Degenerated(TopoDS::Edge(m.FindKey(i)));
+    return n;
+  };
   const bool same = out.ShapeType() == s.shape.ShapeType() && count(out, TopAbs_SOLID) == count(s.shape, TopAbs_SOLID)
-                    && count(out, TopAbs_SHELL) == count(s.shape, TopAbs_SHELL) && count(out, TopAbs_FACE) > faces.Extent();
-  const double v0 = volume(s.shape);
-  if (!same || std::abs(volume(out) - v0) > 1e-6 * std::abs(v0) || !BRepCheck_Analyzer(out).IsValid())
-    return make_result({s.shape}, s.shape, nullptr);
-  occ::handle<BRepTools_History> hist = gf.History();
+                    && count(out, TopAbs_SHELL) == count(s.shape, TopAbs_SHELL)
+                    && count(out, TopAbs_FACE) > count(s.shape, TopAbs_FACE) && free_edges(out) == free_edges(s.shape);
+  if (!same || std::abs(area_after - area_before) > 1e-2 * area_before || !BRepCheck_Analyzer(changed).IsValid())
+    return unchanged();
   return make_result({s.shape}, out, hist.get());
 }
 
