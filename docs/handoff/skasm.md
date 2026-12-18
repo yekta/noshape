@@ -5,18 +5,17 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 
 ## NOW
 
-### STATE 12-18 15:55 UTC (NEXT: rp98 (snapprio t1/t2) + rp99 (glyphs t1/t2) results -> land skasm-mac
-    stack (f6cf77eff3 snapprio + a6db37c4f8 glyph fix), tell qa; then qa's close-zoom s2199/s3177; then P2
-    SKETCH-PATTERN-DIRECTION-ANCHOR; then emptyq3)
-- GLYPHS P0 LANDED a99fb8b9 as 9f13c43e (14:59). rp97 left s325/s339, both camera-depth: hm1218's camera looks UP from
-  below the plate (eye z -176, direction +Z). Fix a6db37c4f8 (psui told, agreed): origin_over_part no longer
-  Select-only: the Origin replaces a part edge/corner pick only when origin_under (no face in front) and the picked
-  edge/corner is not nearer the eye (part_pick_depth) -> s339 Origin from below, dov357's x edge from above (also Select:
-  dov357-origin-plain-click). sketch_measure_key: a lone tool-taken model Vertex measures as itself (s325 Z 0.000, not
-  the projection); ui_script reads such a mixed Point from its shown text. Tests:
-  a_click_on_the_origin_at_a_parts_corner_takes_the_origin_unless_the_part_hides_it (glyph feel, below + above),
-  a_lone_model_corner_a_tool_took_reads_where_it_is (sketch_ui). t203 (part-studio-ui filtered, 112) passed.
-  rp99 (~/tmp/skasm/rp99.sh, unit skasm-rp99) replays glyphs t1/t2 on it after rp98.
+### STATE 12-18 17:12 UTC (NEXT: rp100 (qa snapprio chunks k1-k6, k3d on the skasm-mac binary; ~/tmp/skasm/rp100.log,
+    vibex9 ~/tmp/skasm/rp100/run-*.log) then rp101 (glyphs t1/t2 on b80811cea8, chained, ~/tmp/skasm/rp101.log) ->
+    if clean, land skasm-mac (f6cf77eff3 + b80811cea8), tell qa; then qa close-zoom s2199/s3177 (inside snapprio k4..;
+    see rp100); then P2 SKETCH-PATTERN-DIRECTION-ANCHOR; then emptyq3. Lead: replay snapprio only as qa's chunks
+    (the full take times out on the debug build).)
+- GLYPHS P0 LANDED 9f13c43e. Fix-forward b80811cea8 (psui agreed): origin_over_part not Select-only, Origin only when
+  origin_under and the picked edge/corner is not nearer the eye (hm1218 camera looks UP from below: s339 Origin; dov357
+  from above: x edge); sketch_measure_key: a lone tool-taken Vertex or Origin measures as itself (s325/s339 Z 0.000);
+  ui_script reads a mixed Point from its text. rp99 (before the Origin part): 387/393, only s339 readout Z left -> fixed.
+  Tests: a_click_on_the_origin_at_a_parts_corner_takes_the_origin_unless_the_part_hides_it (glyph feel),
+  a_lone_model_corner_or_origin_a_tool_took_reads_where_it_is (sketch_ui, sketch on the far face). t203/t205 passed.
 - P1 SKETCH-SNAP-PRIORITY-CROWDED committed f6cf77eff3 in skasm-mac; t202 (scene lib 526) passed; rp98 replaying
   snapprio t1/t2 (vibex9 ~/tmp/skasm/rp98/run-*.log). Rule: held point stays while in reach; else first to come into
   reach along the move (33 samples), then rank (centre/model vertex 0, curve end 1, Origin 2), then nearer; a tool's
