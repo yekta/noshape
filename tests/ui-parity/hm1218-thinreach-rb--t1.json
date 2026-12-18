@@ -1,6 +1,6 @@
 {
  "name": "hm1218-thinreach-rb--t1",
- "about": "hm1218-thinreach's rb stage retaken (qa 12-18: in hm1218-thinreach the (50,1) click snapped onto y=0 and the rectangle came out zero-height). Model as hm1218-thinreach at its rb stage: box 50x30x15 from Top, hole r6 at (25,15), Fillet 1 r1 on the hole's top rim (the ch1/ch3 chamfer stages left out; the chamfer was deleted before rb there), iso + f. rb = Sketch on the top face, corner rectangle (0,0)-(50,10), its right edge dimensioned 1 (the top edge moves to y=1), Extrude Remove 1 mm: a 1 mm rebate along the front top edge (wall y=1, step z=14). Probes as hm1218-thinreach: pointer parked on empty px (1560,960) 300 ms, then jumped to top-face points 2/4/6/7/8/9/10/12 px (screen, hm1218-edit camera) behind the y=1 edge at x=10 and x=40, hover 700 ms, hlog, shot; a -base shot; right-click menus on the wall and the step. Live (t1 = t2, identical hover ids and menus): the rectangle is (0,0)-(50,1) (the right edge dimensioned 1 mm), Extrude 2 Remove 1 mm makes the 1 mm x 1 mm rebate. Probes behind the y=1 edge, the same at x=10 and x=40: 2 and 4 px hover id JHV, 6 and 7 px JMV, 8/9/10/12 px JMG (the top face, as in hm1218-thinreach). The right-clicks at the wall (25,1,14.5) and step (25,0.5,14) points both open Extrude 1's face menu (Edit Extrude 1\u2026, Edit Sketch 1\u2026, Show dimensions, Show dependencies of Extrude 1\u2026, Hide Part 1, \u2026, Delete Extrude 1), not a rebate face.",
+ "about": "hm1218-thinreach's rb stage retaken (qa 12-18: in hm1218-thinreach the (50,1) click snapped onto y=0 and the rectangle came out zero-height). Model as hm1218-thinreach at its rb stage: box 50x30x15 from Top, hole r6 at (25,15), Fillet 1 r1 on the hole's top rim (the ch1/ch3 chamfer stages left out; the chamfer was deleted before rb there), iso + f. rb = Sketch on the top face, corner rectangle (0,0)-(50,10), its right edge dimensioned 1 (the top edge moves to y=1), Extrude Remove 1 mm: a 1 mm rebate along the front top edge (wall y=1, step z=14). Probes as hm1218-thinreach: pointer parked on empty px (1560,960) 300 ms, then jumped to top-face points 2/4/6/7/8/9/10/12 px (screen, hm1218-edit camera) behind the y=1 edge at x=10 and x=40, hover 700 ms, hlog, shot; a -base shot; right-click menus on the wall and the step. Live (retaken 12-18 15:00 for qa with hlogs at s277/s280 and s286/s289; the reach probes are as the first take): the rectangle is (0,0)-(50,1) (the right edge dimensioned 1 mm), Extrude 2 Remove 1 mm makes the 1 mm x 1 mm rebate. Probes behind the y=1 edge, the same at x=10 and x=40: 2 and 4 px hover id JHV, 6 and 7 px JMV, 8/9/10/12 px JMG (the top face, as in hm1218-thinreach). Hovering the wall point (25,1,14.5) and the step point (25,0.5,14) both preselect JHV (the same entity as the 2 and 4 px probes, not a rebate face); the right-clicks there open Extrude 1's menu (Edit Extrude 1\u2026, Edit Sketch 1\u2026, Show dimensions, Show dependencies of Extrude 1\u2026, Hide Part 1, \u2026), selection stays empty.",
  "area": "part-studio",
  "source": "live2 for psui/qa",
  "start": "empty",
@@ -1623,6 +1623,10 @@
    "ms": 600
   },
   {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
    "do": "rclick",
    "on": {
     "face": [
@@ -1636,6 +1640,10 @@
    "do": "wait",
    "until": "ms",
    "ms": 1200
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
   },
   {
    "do": "wait",
@@ -1667,6 +1675,10 @@
    "ms": 600
   },
   {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
    "do": "rclick",
    "on": {
     "face": [
@@ -1680,6 +1692,10 @@
    "do": "wait",
    "until": "ms",
    "ms": 1200
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
   },
   {
    "do": "wait",
