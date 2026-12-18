@@ -7616,3 +7616,25 @@ STATE 51 (12-01 20:00): 620253d9 FIXED within the time box: commit 23713e1eed (w
   core: tool faces on the part's own surfaces or pushed >=10 um past them; (b) bool: a cut with negative-area split
   faces -> error, not a wrong part.
 - Overshoot-first dropped (changes 2286404a's wall); x86m5 numbers: 1b21 21 s wall loaded, 2286 14 s, bf37 refused 28 s.
+
+## Moved 12-18 21:5x
+- PARTIAL VANISH (34128 = 1b21 face 22 at 0.1 mm, live case B 83 f 3174.773 massprops): ours 82 f 3175.151 (1.2e-4),
+  quadrics, 766 ms Mac. Last fixes: the new edge's pcurve on a face closed by a seam on a NON-periodic surface
+  (chamfer', v 0.57..48) jumped across the domain near the seam (7 um off): make_edge unwraps its points by the seam's
+  two curves (side) like a period; the seam pass (e) moves the half past the seam line back by a side; pieces' tolerance
+  from their own deviation. X_CROSS debug stripped; trace's both-ways block folded into off_way_in; the tangent-ext try
+  stops its traces on the first try's stop. T1 a_fuzz_shell_with_a_partly_vanishing_step_ring_builds_directly added;
+  53 shell T1s pass (Mac). FACE GAP SETTLED (live2 09:22, evVolume 3175.141 vs ours 3175.151): every face matches
+  but one: live's two 1.4283 mm2 halves of the ORIGINAL step ring (outside, split at (14,-20)/(26,-20) where its loops
+  touch) are our one 2.8549 face. The input already differs (live's import 42 faces, ours 41: Parasolid splits a face
+  whose loops touch on import): not a Shell difference (an import-parity item, reported to the lead 09:4x).
+  SPEED (10:2x): FIXED on top, bool-pv 33a5e5229a (gate it WITH pv): the march ran past chamfer''s seam onto the
+  B-spline's run past it (4 um off), its edge kinked there, GeomAPI_PointsToBSpline took 631 ms (1401 poles). Now a
+  Newton foot past a seam line of a non-periodic face is taken round (Surf::seam_at/seam_side). 766 -> 248 ms Mac (live
+  36: still over the bar; left: make_edge's uv loop ~65 ms on chamfer', self-interference 56 ms). 53 shell T1s, g++-13 OK.
+- LEAD 08:3x (DECISIONS 40a38bc83e): (a) core's tool builder (core's ticket); (b) mine: COMMITTED bcfe44830c in
+  worktree bool-io (on main 40a38bc83e): inside_out_faces (new faces' signed area < -1e-5 box diag^2, not inherited
+  from a negative input face on the same surface) -> fuzzy 1e-7/1e-6 retry, else fail_op "a face of the result came out
+  inside out". tool0 now errors, tool11 unchanged; all 711 kernel tests pass (vibex9); g++-13 CLEAN. Gate after pv.
+  SEQUENCE: refix gate -> land slabfix (squash) -> rebase bool-pv, gate pv, land -> rebase bool-io, gate, land ->
+  34128 rest (248 ms vs live 36) (82 vs 83 settled: the import).
