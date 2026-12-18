@@ -38,12 +38,13 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   Chamfer distance remember the last OK'd value PER ACCOUNT (reload, other doc, other Chrome; cancel not kept); Extrude depth 25 / Shell 2.5 don't. psui
   builds it (app-wide pref), core told. sticky.py: seeds with "sticky_cross_lane": true pass on L2 (lastval otherdoc only; backup sticky.py.bak-1218).
 - 12-18 06:5x L4 was signed out (401, runs end in 1 s): bash /root/live2-scratch/bin/relogin2.sh 4 fixed it.
-- IN FLIGHT hm1218-glyphs (lead 06:0x, user's glyph reports; 2 takes then tell qa + psui): c322/setup.py (plate 60x40x10 holes r5 (15,20), r3 (45,20);
-  Sketch 2 on top face, n, f, Show constraints ON; circle A conc hole 1, circle B on vertex (60,40), line (22,30)-(34,30) + tangent arc to (34,20),
-  circle D conc hole 2 r~4 so its glyph sits over both rims = lead's 'glyph over other geometry' case). probe.py -> hm1218-glyphs-probeN (gly.js tiles).
-  probe4 running on L4 (l24-s4p). Then: python3 c322/gen.py hm1218-glyphs-probe4 (prints glyph px; check horizontal + vertical present) ->
-  hm1218-glyphs--t1/t2 (355 steps: glyph hover+click, plain + Dimension picks, rclick Delete on conc D, drags) -> run on L4 (sticky) via a q-script.
-  probe3 note: line (28,34)-(40,34) lost HORIZONTAL (end snapped to y 34.84), hence the move to y 30. ~5.6 px/mm; screen x mirrored vs world x.
+- DONE hm1218-glyphs t1/t2 queued 60f4f5cc90 (qa scoring; lead told for psui). c322/sum.py <take> = per-step hover/sel/GLY/SK diff.
+- IN FLIGHT (08:1x 12-18) hm1218-thinreach (psui 06:57 P1, c324/gen.py; L4 unit l24-s4q: t2 after it): t1 done, c324/sum.py <take>
+  (hover id + px distance from each step's camera); lit bbox by pixel diff vs <stage>-base. JIB = chamfer/fillet face (face menu), top face from 8 px;
+  ch3 >8 px confounded by the box top edges; rebate edge only at 2 px. When t2 is in: put.json, land, tell psui (via lead if >200k) + qa.
+- IN FLIGHT hm1218-hovcomb-sk/ps (psui 07:24 hover-combined-1218, 3 takes, c325/gen.py, c325/sum.py): L2 unit l24-s2r runs t1..t3,
+  then l24-s2s re-takes sk/ps t1 (S5 moved to iso + world targets: in n view Front plane wins; P4 transparent dialog OK'd, P4 moved last).
+  Then put.json, land, tell psui + qa. t1 notes: label selects (pixel only, readers blind to dims), S7 third line unlit, S6 model face unlit, P2 box selects 0.6 s after release, no face relight.
 - RECORDER: run.mjs writes <out>/<name>.jsonl per step; SIGTERM -> .partial.json; RESUME_FROM=k reruns setup_steps then >=k; c302/merge.py joins.
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
 - put.py refuses when main's seed differs (PUT_OVERWRITE=1). Chains: wait on count > base (base = count BEFORE the predecessor). Recorder 12-14.1 list.submenu (DECISIONS e67545864e).
