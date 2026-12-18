@@ -4,6 +4,13 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## qa 12-18 05:03: cli-draft-hang Fillet 4 1142 -> 2509 ms since d0be36772b (main, not in v0.4.103); owner core
+- [ ] **P0 FILLET4-LOFTCOPY-SPEED (core)** (qa, lead 12-18 05:0x). Ticket doc cli-draft-hang, Fillet 4 alone, macOS release CLIs on ymini
+  (featms, median of 3): v0.4.102 1142 ms, 2f8e1b83 1152, psui b2ec2a78ca 1163 (good), 2ad9c64b89 2509 ms (+1.37 s, x2.2). The only engine
+  commit after b2ec2a78ca up to 2ad9c64b89 is d0be36772b ("each ball loft lofts its own copies of its sections"). Not core's 967f9e9030
+  (FILLET8 fix: Fillet 4 2507 there too). Rerun: /root/qa-scratch/bin/featymini.sh <full sha> 0.4.102 ticket cli-draft-hang 3; log
+  /root/qa-scratch/compat/bis-f4.log. (The doc's Shells +2.4-3.0 s each on main are bool's a03a1d1d29, separate.)
+
 ## qa 12-18 04:10: c2-hunting-knife Fillet 8 141 -> 260 ms since 218a79814b (shipped in v0.4.103); owner core
 - [ ] **P0 FILLET8-KNIFE-SPEED (core)** (qa, lead 12-18 03:5x: P0, fix in the next cut). Corpus c2-hunting-knife, Fillet 8 alone, macOS release
   CLIs on ymini (featms, median of 3-5): v0.4.102 141 ms, 952cf3e56d (v0.4.103) 260 ms (+119, x1.84); whole doc 1.15 -> 1.25 s (AB5). Bisect
