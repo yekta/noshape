@@ -442,3 +442,6 @@ BSURF-TANGENT-SPEED: singularities' Boundary surface went 415 -> 1176 ms with co
 ## 2026-12-18 08:2x: Tools whose faces nearly touch the part; wrong parts never pass silently (bool, core; CUT-FADING-TOOL-ADDS)
 - Tools we build ourselves (fillet/round tools, fading tips) put the faces they share with the part exactly on the part's own surfaces, or push them past by at least 10 µm (the usual tool overshoot). No faces 0.1–10 µm off the part: OCCT's cut goes wrong over the whole tool there (trunk-hanger tool 0 adds 178.6 mm³). Owner: core.
 - A Boolean whose result has inside-out split faces (negative area) never returns that part. It retries on the next route, and errors with the feature's message only if every route fails. The check covers split faces only, so it stays cheap. Owner: bool, after partial vanish.
+
+## 2026-12-18 09:3x: a new kernel function used by one feature only lands without bool's gate (amends 096f115deb)
+New C++ functions anywhere in crates/kernel/cpp, called only from one non-Boolean feature's own path (for example Move face's fallback slab extension in build.cpp, core 0c98baa4), land under the same conditions as chamfer/fillet-only changes: a full parity run at 0 new differences, the kernel and model crate tests, and a g++-13 build. Changing existing code that Boolean, Shell or brep results run through still gates.
