@@ -682,9 +682,13 @@ fn rational(a: DVec3, corner: DVec3, b: DVec3, w: f64) -> FResult<Shape> {
     Ok(k::make_bspline(&[a, corner, b], Some(&[1.0, w, 1.0]), &[0.0, 1.0], &[3, 3], 2, false)?)
 }
 
-/// Copies of a loft's sections, each loft through them on its own: a loft leaves its curves on the sections' edges and
-/// raises their tolerance (trunk-hanger "1.5": a junction's section, lofted by both its edges, left at 6.3 um).
+/// A two-section loft's sections copied, the loft through them on its own: it raises their tolerance (trunk-hanger
+/// "1.5": a junction's section, lofted by both its edges, left at 6.3 um). Longer lofts leave theirs as they were; copying
+/// theirs too doubled cli-draft-hang's Fillet 4 (1.16 to 2.5 s).
 fn own_sections(secs: &[Shape]) -> FResult<Vec<Shape>> {
+    if secs.len() > 2 {
+        return Ok(secs.to_vec());
+    }
     secs.iter().map(|s| Ok(s.transformed(&k::Transform::Translate(DVec3::ZERO))?)).collect()
 }
 
