@@ -56,7 +56,9 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   on green 536c5a158f, 707/763 states; first difference per chunk (orig step): s302 c1 slow click k=0 (shot fit-c1-...-c+0): live starts the
   line on the arc centre (15.08,21.21), ours on the line end (14.04,20.18); s1008 c3 slow click k=-1: live on the model vertex (40,0), ours
   still the line start; s1822 c5 click k=+4: live TANGENT / ours PARALLEL; t2 s1914 fast drag of (28,-18) onto c1: live arc centre, ours
-  line end. Live's switch points per cluster are in the take's about. Close zoom follows (qa-uis-zzzsnapB).
+  line end. Live's switch points per cluster are in the take's about. Close zoom (k4-k6, green b7c866ef42): 628/652 states; s2199
+  click (14.5,20.5)->(24.3,27.3): live COINCIDENT,COINCIDENT,TANGENT, ours adds VERTICAL; s3177 click (0.5,15.5)+(6,-6)px->(-9.4,23.3):
+  ours adds PARALLEL beside TANGENT; s3827 drag of (28,-18) onto (39.5,29.5): live COINCIDENT, ours MIDPOINT.
 
 ## qa 12-18 07:0x: a face's right-click menu names the feature that created it, live the last feature that changed it (hm1218-edit s157); owner psui
 - [ ] **P1 FACE-MENU-LAST-FEATURE (psui; core if the face's last-changing feature isn't in the model's naming)** (qa; hm1218-edit t1+t2 on
