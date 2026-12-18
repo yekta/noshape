@@ -34,6 +34,10 @@ opening Fillet/Chamfer value into our recorded field from the dialog's opening s
 538/562 on c485e03ce6 (was 470); the only difference is s157's face menu -> P1 FACE-MENU-LAST-FEATURE (psui, 29a8001717). Bracket and
 selhov-ps get the seeding when their units run. Once psui's app-wide remembered value lands: seed our stored values in setup instead and
 drop seedopen.py (the field then becomes a real check).
+**NEXT (lead 07:1x):** psui's remembered value is already on main, with a replay hook: the scenario JSON key `"remembered"` (e.g.
+`{"fillet": {"length:metric": {"radius": "4.5 mm"}}}`), which tools/ui-parity/run.py writes into the run's feature_settings.json. Switch
+seedopen.py from editing our recorded states to writing that key into the take copy before the replay (live's opening values), so the replay
+checks that our dialog really opens with it. Then rescore edit1218.
 
 **Speed P0s filed today:** FILLET8-KNIFE-SPEED (core 218a79814b, TICKETS 31970fe11e), FILLET4-LOFTCOPY-SPEED (core d0be36772b,
 e4f478610d). c2-fan-blade-sweep Extrude 8: flat vs v0.4.102 on ymini; lead: check vs v0.4.89 after the smoke (needs a 0.4.89 CLI built on
