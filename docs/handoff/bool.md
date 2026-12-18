@@ -26,7 +26,9 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-17 17:18 UT
 - NOW (12-18 00:20): SPEED-SHELL-96-SLABS. Mac (bool-mt, 1b21 faces 11+12, 1 mm, Auto) on the stack 7d152a3160:
   Shell 2.42 s (Mac under the slot; the ticket's 4.4 s was the speed gate's run), result 18615.457 mm³ / 48 faces.
   quadrics fails in 36 ms, slabs 2314 ms: tools 78, not ours 129, fuse_tree 1.17 s (succeeds), fuse lap 1388, then
-  about 700 ms of checks + common + unify. Running: sp2e (X_TREE_T per-level fuse timing + compose) -> /root/bool-scratch/sp2.out.
+  about 700 ms of checks + common + unify. sp2e levels (ms, faces after): 96->48 134 (598), 48->24 240 (590), 24->12
+  147 (585), 12->6 223 (567), 6->3 128 (504), 3->1 196 (290), 2->1 97 (333); compose 4; common 548; unify 66. The time
+  is spread over the levels, so pairing alone can't make it 10x faster. The common (548 ms) is the biggest single step.
   Tried X_FLAT_POINT (bool-mt): merge a plane-plane edge whose offset is a point (edge 15 = kept face 5 x REMOVED
   face 13, offset length 2e-17) into one vertex, as the tangent case at "A tangent edge whose two corners are one".
   It gets past edge 15, then: split_crossed_rim "loops overlapping", repair "a new edge's way not found", the wall
