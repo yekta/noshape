@@ -74,6 +74,10 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   qa 13:2x (green 459a4bb6d7, remembered-value seed, psui 3e386d81c4): s157 now matches; edit t1+t2 now stop at s243 (273/281): after
   Move face 1, right-click on the vertex (65,0,15): live's menu "Edit Extrude 1…, Edit Sketch 1…, Show dimensions, Show dependencies of
   Extrude 1…"; ours "Edit Move face 1…, Show dependencies of Move face 1…". Live names the vertex's creating feature, not Move face.
+  qa 14:3x (green b7c866ef42, hm1218-thinreach-rb t1+t2: 0/2, 558/584; every reach probe matches): s277 right-click on the 1 mm rebate
+  wall (25,1,14.5), which Extrude 2 (Remove) made: live "Edit Extrude 1…, Edit Sketch 1…, …, Delete Extrude 1"; ours names Extrude 2 /
+  Sketch 2. The take doesn't record the hover. Either live's pick reaches an Extrude 1 face from the wall, or a cut's wall is named by
+  the body's feature. (In s175-179 live shows 2 parts while the Remove preview recomputes; that is live's latency, not filed.)
 
 ## qa 12-18 05:2x: Dimension tool's placement click picks a second curve instead of placing the dimension (hm1217-flow s123, since 976f87fe92); owner psui
 - [x] fixed (qa 09:3x, green 35c4e48722 with psui a4011b6f03: hm1217-flow 2/2 match again; dimslope2-s05 still its older s135 selection difference, not this ticket) **P0 DIM-PLACE-PICKS-CURVE (psui)** (qa; hm1217-flow was 2/2, 598/598 on green 2f8e1b83; on green 3ddbbc049b, with psui's 976f87fe92 screen-square
