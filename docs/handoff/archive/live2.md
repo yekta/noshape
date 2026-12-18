@@ -230,3 +230,33 @@ Lead order 00:3x: don't wait. Use the UI or REST GET/POST (no FS) and ping every
   edge-middle click = MIDPOINT (dropped by every dialog); Fillet/Chamfer take edges+faces, Shell/Extrude faces only,
   Hole takes nothing on the block and lights nothing. Hover (c130/c131, ey/ez): Boolean lights whole parts; picked
   parts/sketch items/labels never hover; a feature/part row selection stops face hover; no hover under an open menu.
+
+## moved from handoff 2026-12-18 02:2x (12-17 state)
+- RECORDER (lead 12-17): uip/run.mjs appends each step to <out>/<name>.jsonl (flushed), SIGTERM writes <name>.partial.json,
+  RESUME_FROM=k reruns the seed's setup_steps then steps >= k (same .jsonl); c302/merge.py <out>/<name> joins them. Backup /root/live2-scratch/tmp/run.bak-1217.mjs. Verified live (jsonl == json 166/166; SIGTERM partial written).
+  offset +30,+30 off the axes; place points <14 px from geometry/axes skipped: a no-dim click + Ctrl+Z undoes GEOMETRY). Readers c271/sweep.py <name|path>,
+  geom.py/look2.py (preview px), zlook.py (placed look at a zoom k=1.0595^ticks). Ours: vibe2 ~/agents/live2-keep/rp.sh NAME seeds (slot; green be9353bf),
+  outs ~/tmp/live2/<NAME> -> ~/tmp/live/ours/dim1..3. QUEUED (2 takes each, put-*.json): linea, lineb, look, circ, ang, pl, flip. SENT skasm 5 rows
+  (+ placed-look addendum; flip via lead, skasm >200k): ang opposite quadrant live 315 reflex vs ours 45; arc+own ends live refuses with message, ours
+  valueless LINEAR; point->line past the line live perpendicular, ours nothing; look px (placed: ext gap live 8-9 vs ours 4.5, overshoot 3.6 vs 5.5,
+  arrows 7.6 vs 8.5 wide, text 4 px left + darker); flip: live always draws dim line+arrows (never flipped, line runs under the whole text -31..+22 px),
+  ours no dim line/arrows at 15-31 px. Matching: line always ALIGNED; pp H above/below x-span, V beside y-span, aligned inside box/corners (ours same).
+  ALL 9 dim pairs + rectsel, plx, ibjoin-1/-2/-3, midorg-a/-b QUEUED (put-*.json in c271/c272). IB answer sent (lead relays; ruling: majority
+  behaviour on rest, no delay): jump -> MIDPOINT; walk along the line 0.4-1 px off -> Origin usually (3/4); exact hit -> MIDPOINT; rested point beats it.
+  rectsel: live tiles always OUTSIDE a small rect, Shift+click top midpoint ADDS the edge (sent skasm). plx: off-axis point->line always made.
+  NOW 14:1x 12-17: RECORDER FIX (uip/run.mjs .bak-1217-stale): sketchState reads solved line/point/circle/arc geometry from
+  sf.attributes.dragDisplayDataMessage.entityData and a #variable dimension's shown value from its ui element (stored model is stale after a
+  var change + reopen). Stale scan l24/c282/scan.py: only dr-b (f3752a14) + flow (520bfd5c) were stale, both retaken; qa told. QUEUED too:
+  keysel 95ecb979; skasm 12-15 rows 7cf4cb9c (REQUESTS answered: sc194, follow-ups, jj, hexdrag). TODO: land toolsel (6-tool retake on L2,
+  unit l24-l2ts) + sweep-pre t1/t2 (c283; psui via lead). REQUESTS 10640: plate-hole retake now draws the circle (15.05,10.28 r3.97); groove + --chk takes running (l24-r1212, c284): compare, re-land (PUT_OVERWRITE), answer row.
+  goff-place/-del/-jump QUEUED 12-17 (c268 gen6/7/8, place2/fit/del/jump.py, put-gpl/-gdel/-gjump.json;
+  skasm + lead told). OFF row: after a WALK the nearer glyph centre sits ~40 px (35-42) on the perpendicular to the last move, screen-up side (vertical:
+  down->left, up->right), -20..+9 along; after a JUMP mostly ~40 px straight above (3 outliers, history-dependent). Glyph click leaves the selection empty; Delete removes
+  that constraint; right-click = glyph menu (Show all … Delete sketch entity); off the row the click takes the circle. QUEUE EMPTY (asked lead 02:1x).
+  DONE 00:1x 12-17 USER GLYPH BUG capture queued 8ea52df016 (hm1216-gconc + -gconc-glyph, c268 gen/gen2/an/tab.py; lead relays to skasm): ON glyphs
+  fixed left of the circle (outer Concentric, inner Equal), never move with the pointer; OFF hover shows the glyph ~39 px above the pointer. Seed
+  lessons: block-boss boss top needs shift+5 first (Front plane covers it) and NO n (n looks from below); draw the Equal partner AFTER the dimension, smaller.
+  DONE 23:0x psui probes queued fe4b7d7b2b (hm1216-lkind/-lmid/-lmid2, c267; psui + lead told): a 3D click at a sketch line's midpoint picks its
+  midpoint POINT (getType 9; state.js reports EDGE owner null: reader mislabel), elsewhere the line; on a selected line a midpoint click removes the line
+  when the pointer comes along it, adds the point when it comes from elsewhere. Live: Escape does not clear a 3D selection; an empty click cleared 1 of 5.
+  l24/c262 (gen.py cases -> body.fs; bin/lkapi.mjs REST via lane page). Scratch doc ed7bc3ac (keep until core is done, then delete).
