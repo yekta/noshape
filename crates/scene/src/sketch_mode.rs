@@ -4298,8 +4298,11 @@ impl SketchEditor {
                     }
                     // A pattern of two or more entities keeps the tool, nothing made; one entity commits (live
                     // pattern-click-1128: a line or a circle alone commits; two circles, an arc and a circle, a circle
-                    // and a line stay, Linear and Circular alike).
-                    None if matches!(self.tool, Tool::LinearPattern | Tool::CircularPattern) && self.selection.len() > 1 => {}
+                    // and a line stay, Linear and Circular alike; live2 hm1218-patclick: a rectangle, an L chain or
+                    // two separate lines commit, typed count or not).
+                    None if matches!(self.tool, Tool::LinearPattern | Tool::CircularPattern)
+                        && self.selection.len() > 1
+                        && self.selection.iter().any(|e| matches!(data.sketch.curve(*e), Some(Curve2::Circle { .. }))) => {}
                     // A paste's copy not moved yet: white space ends Transform, the copy staying (live
                     // us201-copy-paste s66, sketch-paste-follows-pointer s12).
                     None if self.tool == Tool::Transform
@@ -16427,6 +16430,46 @@ mod tests {
                 let want = if two { (false, tool, 2) } else { (true, Tool::Select, 0) };
                 assert_eq!((made, ed.tool, ed.selection.len()), want, "{tool:?}, {name}");
             }
+        }
+    }
+
+    /// Live2 hm1218-patclick a, c, d, f, g: a corner rectangle's 4 lines, an L of 2 joined lines or 2 separate lines
+    /// commit on an empty click (13 and 7 entities: 3 copies and a construction line), the tool ending; b, e: a circle
+    /// and a line stay.
+    #[test]
+    fn a_pattern_of_lines_commits_on_an_empty_click() {
+        for (shape, commits) in [("rectangle", true), ("L", true), ("two lines", true), ("circle + line", false)] {
+            let (mut ed, mut d) = editor(Tool::CornerRect);
+            match shape {
+                "rectangle" => {
+                    click(&mut ed, &mut d, v(0.005, 0.005));
+                    click(&mut ed, &mut d, v(0.015, 0.01));
+                }
+                "L" => {
+                    ed.set_tool(Tool::Line);
+                    click(&mut ed, &mut d, v(0.005, 0.005));
+                    click(&mut ed, &mut d, v(0.015, 0.005));
+                    click(&mut ed, &mut d, v(0.015, 0.012));
+                }
+                "two lines" => {
+                    d.sketch.add_line(v(0.0, 0.0), v(0.01, 0.0));
+                    d.sketch.add_line(v(0.0, -0.01), v(0.01, -0.01));
+                }
+                _ => {
+                    d.sketch.add_circle(v(0.0, 0.0), 0.005);
+                    d.sketch.add_line(v(-0.005, -0.01), v(0.005, -0.01));
+                }
+            }
+            ed.cancel();
+            let curves: Vec<EntityId> = d.sketch.entities().filter(|e| d.sketch.curve(e.id).is_some()).map(|e| e.id).collect();
+            assert_eq!(curves.len(), match shape { "rectangle" => 4, _ => 2 }, "{shape}");
+            ed.set_tool(Tool::LinearPattern);
+            ed.selection = curves.clone();
+            let before = d.sketch.entities().filter(|e| d.sketch.curve(e.id).is_some()).count();
+            click(&mut ed, &mut d, v(0.06, -0.04));
+            let after = d.sketch.entities().filter(|e| d.sketch.curve(e.id).is_some()).count();
+            let want = if commits { (before * 3 + 1, Tool::Select, 0) } else { (before, Tool::LinearPattern, 2) };
+            assert_eq!((after, ed.tool, ed.selection.len()), want, "{shape}");
         }
     }
 
