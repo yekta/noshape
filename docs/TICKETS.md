@@ -105,8 +105,19 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   +y -0.0068, -y FAILS, +z -0.1551, -z +0.3149 (right). Its first section is a 3e-5 mm² ball resting on the body's faces;
   live builds such tools as they are (no dropping sections). Blocks the 58-tool Cut of "1.5" (BOPAlgo_AlertBuilderFailed).
 
+## core 12-18 13:13: a sketch circle on near-coincident face edges splits its regions in live, not in ours; owner core
+- [ ] P2 **SKETCH-NEAR-COINCIDENT-SPLITS (core)** (lead 12-18; was EXTRUDE-FACE-PER-CURVE). Full Mac parity survey (every
+  differing feature, 189 docs): only c2-impeller-loft's "Extrude impellerraum" (#31: 45 faces, live 59) and Extrude 6
+  (Part 2 7 faces, live 21) differ this way. live/core/impeller-ex31-1218 (live2): Sketch Stroemungskanal (R32.5 / R29.5
+  on the x 0 face, 796.885 mm², 11 edges) imprints the face's edges, splines lying nearly on the R29.5 circle; live's
+  regions split at every crossing of the two (sliver regions 0.000-0.009 mm²), so the 584.366 mm² ring has 22 boundary
+  edges and #31 makes 19 EXTRUDED sides (none CYLINDER) + a 19-edge cap; ours takes the curves as one (outer cylinder
+  whole, inner side 4 faces). The crossings depend on the splines' fit, so matching live exactly is unlikely. Ours:
+  vibe2 ~/tmp/core/ex31/dump.log. Blocks FIL38-TUBE-LOFT-HANDOVER (#38's tube pieces come from #31).
+
 ## core 12-18 03:4x: c2-impeller-loft's Fillet (#38) fails where live's hands over from the tube to the loft; owner core
-- [ ] P1 **FIL38-TUBE-LOFT-HANDOVER (core)** (lead 12-18, parked after a time-boxed hour + 3 live captures). Feature #38,
+- [ ] P1 **FIL38-TUBE-LOFT-HANDOVER (core)** (lead 12-18, parked after a time-boxed hour + 3 live captures; blocked behind
+  SKETCH-NEAR-COINCIDENT-SPLITS, lead 12-18 13:13). Feature #38,
   r3 round of the underside edges where #37's tube (Move face 2) meets the loft. Ours: "Unfilleted edge overlapped by
   fillet."; live OK. OCCT ChFi walking fails (StripeStatus 2) where the tube's underside line (22.6 deg V) runs tangent
   onto F17, the loft's 63 mm² B-spline transition (19x4 poles, the R32.5 circle's top arc to the line x 10 on Top); the
