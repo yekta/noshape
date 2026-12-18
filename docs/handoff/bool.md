@@ -2,32 +2,44 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-18 18:48 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-18 19:47 UTC.
 
-## RESUME HERE (12-18 18:48 UTC)
-- P0 SHELL-SLAB-BOUND-SPEED: revert LANDED 2f643c17c0 (17:55); qa sent the sha, its A/B `qa-rvab` (ymini) runs on the
-  first green with it. RE-APPLY + GATE STEP QUEUED bb186a92 (bool-sb2: 9f4f5ee467 gate times cli-draft-hang Shells 2-5
-  + draft-segv Shell 7 by release/main/branch CLIs; bb186a926c slab bound back, fuse two at a time ONLY past 64 slabs;
-  T2 reads core's touching-loops-1b21da33.brep). Its timing PASS (vibe2, release/pv/sb2 ms: Sh2 14583/14199/14064, Sh4
-  22257/23046/21492, Sh5 26188/25702/25122, segv Sh7 9632/9596/9325). When it lands: send qa the sha (it A/Bs it too).
-- P1 SHELL-DRIFT-SINCE-103 CLOSED (fdfb6513f0: Mac load; qa's own CLIs on ymini within 1%).
-- MAC TIMING LOCK (DECISIONS 19df281646 / 4af7d71211): every Mac timing run under `python3 ~/noshape-host/tlock.py
-  <cmd>` (no flock(1) on macOS). ymini (qa's CLIs, ssh ymini) and ymini2 (rb-ymini.sh, bool-mt) are DIFFERENT Macs.
-- PV: gate PASSED (knurl-only CHECK; replay 0 new differences, crate tests pass, cf-spur-gear 0.94x). Rebased on main
-  (82108577cd + 1d935e8777, clean), g++-13 rc 0; land.sh IN FLIGHT 18:4x (precheck) (unit bool-land-pv ->
-  /root/bool-scratch/land-pv.out; read its QUEUED line). When it lands: qa the sha; TICKETS SHELL-PARTIAL-VANISH-SLIVER
-  done (docs-only, next handoff unit ho51).
-- NEXT GATE = bool-io + 34128 rest (lead: 0 new differences in every corpus + parity56, Shell timing step, g++-13): stack
-  READY in bool-io on pv's old head 1ed1f62392: ebaae3cb5b (b) inside-out -> fuzzy retry -> fail_op (DECISIONS
-  40a38bc83e), 9f4026faff Newton foot first in the repair's make_edge (same points), 1a3b445186 thin check wall first
-  (same verdict), 434a9d0657 new edges through <= 200 trace points (changes geometry within tol). (Originals in bool-mt:
-  37c61be2cc 4c6313ce41 901f03c113.) 34128 Shell 222 -> ~122 ms Mac (live 36: under the bar); 708 kernel tests pass.
-  After pv and sb2 land: rebase bool-io on origin/main (shell.cpp: check conflicts), gate-v4.sh bool-io <full sha> io.
-- Then live2's 8 cases (match 08f5 26e0 2ada ae90; refuse 0b0f 8ec1 c82c e7f1 "Could not shell part with selections";
-  bf37 case A NOT hollow 40310), grouped slab fuses (<= 1 day), qa's fan-blade Extrude 8 (44 -> 258 ms).
-- Worktrees: bool-sb2 (queued), bool-gt + bool-rv2 (landed via sb2/revert: remove), bool-b491 (detached; remove + its
-  vibex9 target ~/agents/bool-b491), bool-pv, bool-io, bool-mt (detached at 901f03c113; its old diff saved in
-  /root/bool-scratch/bool-mt-old.diff), bool-handoff, bool-batch, bool-slabfix(-gate).
+## RESUME HERE (12-18 19:47 UTC)
+- QUEUED (not landed at 19:47): sb2 bb186a92 (slab bound back, tree only past 64 slabs + the gate's Shell timing step)
+  and pv 1d935e87 (QUEUED 18:50; partial vanish + 34128 seam). When each lands: send qa its sha (qa A/Bs sb2 as
+  `qa-rvab`); for pv also TICKETS SHELL-PARTIAL-VANISH-SLIVER done (docs-only, next handoff unit ho52).
+- BOOL-IO GATE RUNNING (unit bool-gate-io, started 19:01, /root/bool-scratch/gate-io.out, ends "== GATE DONE rc N") on
+  a4adcc8469 = main 3cadc58ed + sb2 (2) + pv (2) + (b) inside-out fuzzy retry + the 3 34128 commits (Newton foot first,
+  thin check wall first, <= 200 trace points), all cherry-picks clean. g++-13 on a4adcc8469 PASSED (8m03s). Needs 0 new
+  differences in every corpus + parity56 and the Shell timing step. Lead: if pv/sb2 land unchanged, the rebase on main
+  is the same code: no new gate. Then land from bool-io (rebase, diff --stat, touch -c, land.sh), qa the sha.
+- LIVE2'S 8 FUZZ SHELLS (lead order 19:2x): ours fails all 8 (live: OK 08f5 26e0 2ada ae90; refuses 0b0f 8ec1 c82c
+  e7f1, same message as ours). Work in worktree bool-ring (detached a4adcc8469, uncommitted):
+  1. c82c FAST REFUSAL (11.4 s -> 67 ms; e7f1 972 -> 12 ms): shell.cpp face_points + walls_fill_part (inward, faces
+     removed: grid t/4 inside the part by z rays + removed faces' points t/16, all within t/2 of the kept faces' points
+     t/8 -> fail_op "the walls fill the part"; skipped past 50000 grid points). The other 6 unchanged. OPEN: the
+     corpus run (unit bool-svall, /root/bool-scratch/svall.out, logs vibex9 ~/tmp/bool/sv8/all) refuses 10 cases the
+     slab route built at 02:45 (sv-corpus.out: 1220f6c5 1814db9f 252ee5cc 28eb46fd 2d15efc8 50484ee4 9ff14f40 b93fc6e9
+     cdbb539a ddb4ba3d e1140496): first check whether those results removed anything (volume vs input; model-core's
+     "nothing removed" check would refuse them anyway) or the test is unsound (fix before it lands).
+  2. 2ada (1 mm free-form round of a hole's rim, in 2 halves, at 5 mm): written, BUILD+RUN IN FLIGHT (unit bool-sv8r ->
+     /root/bool-scratch/sv8r.out, vibex9 ~/tmp/bool/sv8r/2ada6f4312b79476.log): a free-form face whose offset folds at
+     every sample (k*d >= 1) is a collapsing face; strips may end on another collapsing face (ring_ends, same two
+     neighbours); the ring corner = both neighbours' offsets in the plane of the arc between the pieces (solve3). Next:
+     whatever the edge build says (mitre of cylinder r 11 and plane offsets, closed curve split at the 2 corners). Live:
+     21 f / 55 e, 27198.756 mm3.
+  3. 26e0 (plane y=-38 touching a torus's top circle at one point; offsets cross along a new edge) and ae90 (5 planes
+     at a vertex, two coplanar: the corner splits into two with an edge) = vertex splits (~1-2 days).
+  4. 08f5 (0.5 mm-walled tray at 0.5 mm: coincident wall offsets, IntersectingWires at x 59.5) last.
+  Lead: where the slab route fails after > 1 s, look for one early test before the fuse (checked: 08f5/26e0/ae90 fail
+  late on the result's area / common; nothing cheap found yet; the pairwise retry rescued 3 of 9 in the 02:45 corpus).
+  Debug-only prints added (tangent circle corner / many-face corner vertices; diff /root/bool-scratch/dbg-corners.diff).
+  Scripts: bool-ring/.sv8.sh (build kbin + cases as args; `-n` = no build), .sv8r.sh (dir sv8r), .svall.sh (corpus).
+  Faces dump: kbin kernel_core::brep_edges_probe with NOSHAPE_BREP_EDGES=<brep>. All 8 gated together, then land.
+- Then grouped slab fuses (<= 1 day), qa's fan-blade Extrude 8 (44 -> 258 ms).
+- Worktrees: bool-io (+ bool-io-gate: keep while the gate runs), bool-ring, bool-sb2 + bool-pv (remove after they
+  land; vibex9 ~/agents/bool-pv), bool-mt (detached at 901f03c113; old diff /root/bool-scratch/bool-mt-old.diff),
+  bool-handoff, bool-batch, bool-gate-base / bool-pv-gate (gate dirs).
 - G++-13 RULE (lead 06:3x): compile kernel with g++-13 before EVERY land with C++ (vibex9 via rb.sh
   ~/agents/bool-keep/gcc13-sp.sh, own target deleted after). Revert e96019439e landed 05:42; qa's A/B clean.
 - PARTIAL VANISH (34128 = 1b21 face 22 at 0.1 mm, live case B 83 f 3174.773 massprops): ours 82 f 3175.151 (1.2e-4),
