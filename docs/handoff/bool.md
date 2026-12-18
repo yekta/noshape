@@ -2,17 +2,16 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-18 08:03 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-18 13:45 UTC.
 
-## RESUME HERE (12-18 08:03 UTC)
-- ORDER (lead 12-18 07:0x): 1. RE-GATE running: gate "refix" (unit bool-gate-refix, out
-  /root/bool-scratch/gate-refix.out, started 06:49, built 07:43) of bool-slabfix fdbc8d9659 = main 7f4bb3fca7 +
-  5d2cc36d43 (revert of the revert e96019439e: a03a1d1d29 + 1b21 fixes back) + 8dc6d3331d cherry-picked. g++-13 kernel
-  build of it CLEAN (06:5x vibex9). On pass: squash the two into one (only after a clean rebase), diff --stat, touch -c,
-  land.sh unit (NOSHAPE_LAND_QUEUE_HOST=vibe2); send qa the main sha (re-time cli-draft-segv/-hang Shells). Never
-  remove bool-slabfix-gate while it runs. 2. PARTIAL VANISH: committed 4880f427d5 in worktree bool-pv (on top of
-  fdbc8d9659), g++-13 CLEAN; gate it right after refix (rebase onto main once slabfix lands, then gate-v4 bool-pv
-  <sha> pv), then land. 3. CUT-FADING-TOOL-ADDS (P2; vibe2 ~/agents/core-keep/th-tool0). Then live2's 8 cases
+## RESUME HERE (12-18 13:45 UTC)
+- ORDER (lead 12-18 13:4x): REFIX LANDED 13:42 as 93095f96e9 (gate CHECK: cf-spur-gear 395 -> 439 ms, under the bar;
+  knurls not run; replays 72 -> 72; qa's unit qa-shd4 A/Bs the ex-hold Shells by itself, no message). 1. GATE "pv"
+  RUNNING (unit bool-gate-pv, out /root/bool-scratch/gate-pv.out, started 13:43): bool-pv 0af932acd3 = main 5b160b9d8 +
+  65c8487c29 (partial vanish) + 0af932acd3 (34128 speed: seam wrap). g++-13 CLEAN. On pass: rebase, squash only after a
+  clean rebase (or land both commits as they are), diff --stat (shell.cpp, offset_quad.hpp, shell.rs), touch -c,
+  land.sh unit; mark TICKETS SHELL-PARTIAL-VANISH-SLIVER. Never remove bool-pv-gate while it runs. 2. Then rebase and
+  gate bool-io bcfe44830c (negative-area check (b)), land. 3. 34128 rest (248 vs live 36 ms). Then live2's 8 cases
   (match 08f5 26e0 2ada ae90; refuse 0b0f 8ec1 c82c e7f1 "Could not shell part with selections"; bf37 case A NOT
   hollow, evVolume 40310), grouped slab fuses (1 day). qa may send a fan-blade Extrude 8 slowdown (44 -> 258 ms).
 - G++-13 RULE (lead 06:3x): compile kernel with g++-13 before EVERY land with C++ (vibex9 via rb.sh
