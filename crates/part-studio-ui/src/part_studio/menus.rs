@@ -46,13 +46,7 @@ impl PartStudioView {
         match r {
             Reference::SketchEntity { sketch, .. } | Reference::SketchRegion { sketch, .. } => Some(*sketch),
             Reference::Face(n) => n.creator(),
-            // Move face keeps the faces it moves: a moved corner's menu names the feature that made it (live2 hm1218-edit
-            // s243: after Move face 1, Edit Extrude 1…).
-            Reference::Edge(n) | Reference::Vertex(n) => {
-                let ps = self.studio(cx)?;
-                let kept = n.renamed(&|f| unmoved(f, ps));
-                super::edge_creator(kept.as_ref().unwrap_or(n), ps)
-            }
+            Reference::Edge(n) | Reference::Vertex(n) => made_by(n, self.studio(cx)?),
             Reference::Body(b) => Some(b.feature),
             Reference::FeaturePlane(f) => Some(*f),
             Reference::MateConnector { feature, .. } => Some(*feature),
@@ -3568,10 +3562,18 @@ fn focus_ring(d: Stateful<Div>) -> Stateful<Div> {
     d.focus(move |s| s.rounded(px(5.)).shadow(vec![BoxShadow { color: blue, offset: point(px(0.), px(0.)), blur_radius: px(0.), spread_radius: px(1.5), inset: false }]))
 }
 
-/// A face Move face moved, as the face it was.
-fn unmoved(f: &noshape_model::reference::TopoName, ps: &noshape_model::partstudio::PartStudio) -> Option<std::sync::Arc<noshape_model::reference::TopoName>> {
+/// The feature an edge's or vertex's menu names: a fillet's or chamfer's when it is on one of its faces (live ui-parity
+/// measure-fillet-face, hm1218-edit s157's chamfer rim), else the earliest of its faces' (live2 hm1218-edit s243: a corner
+/// Move face 1 moved is Extrude 1's; hm1218-thinreach-rb s277: the edge Extrude 2's rebate cut in the top face is too).
+fn made_by(n: &noshape_model::reference::TopoName, ps: &noshape_model::partstudio::PartStudio) -> Option<FeatureId> {
     use noshape_model::reference::{Role, TopoName};
-    let TopoName::Face { feature, role: Role::Offset(was) } = f else { return None };
-    ps.feature(*feature).filter(|g| g.type_id == "moveFace")?;
-    Some(was.renamed(&|g| unmoved(g, ps)).map(std::sync::Arc::new).unwrap_or_else(|| was.clone()))
+    let faces: &[std::sync::Arc<TopoName>] = match n {
+        TopoName::Edge { faces, .. } => faces,
+        TopoName::Vertex { faces, .. } => faces,
+        _ => return super::edge_creator(n, ps),
+    };
+    let order = |f: &FeatureId| ps.features.iter().position(|x| x.id == *f);
+    let blend = faces.iter().filter(|f| matches!(f.root(), TopoName::Face { role: Role::Blend(_), .. })).filter_map(|f| f.creator()).max_by_key(order);
+    // (Creators the list doesn't hold, a derived or context feature's, come first.)
+    blend.or_else(|| faces.iter().filter_map(|f| f.creator()).min_by_key(order))
 }

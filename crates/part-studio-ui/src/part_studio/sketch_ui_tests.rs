@@ -7391,6 +7391,39 @@ fn a_moved_corner_names_the_feature_that_made_it(cx: &mut TestAppContext) {
     assert_eq!(labels[..4], ["Edit Extrude 1…", "Edit Sketch 1…", "Show dimensions", "Show dependencies of Extrude 1…"], "{labels:?}");
 }
 
+/// Live2 hm1218-thinreach-rb s277 (qa FACE-MENU-LAST-FEATURE): a 1 mm rebate cut along the block's front top edge by
+/// Extrude 2 (Remove); the edge it leaves in the top face is Extrude 1's in its menu, the rebate's own edges Extrude 2's.
+#[gpui::test]
+fn a_cut_edge_in_an_older_face_names_the_older_feature(cx: &mut TestAppContext) {
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [50, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "15 mm", "operationType": "NEW" } },
+        { "type": "newSketch", "name": "Sketch 2", "plane": "face through [25, 15, 15]", "shapes": [{ "corner_rectangle": [[0, 0], [50, 1]] }] },
+        { "type": "extrude", "name": "Extrude 2", "params": { "entities": ["Sketch 2 region 0"], "endBound": "BLIND", "depth": "1 mm", "operationType": "REMOVE", "oppositeDirection": true } }
+    ] });
+    let (window, view) = part_studio_from(cx, "cut-edge-menu", Some(start));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.bodies.iter().any(|b| b.kind == noshape_model::display::BodyKind::Solid));
+    let (mixed, own) = cx.update(|cx| {
+        let v = view.read(cx);
+        let id = |name: &str| v.studio(cx).unwrap().features.iter().find(|f| f.name == name).unwrap().id;
+        let (e1, e2) = (id("Extrude 1"), id("Extrude 2"));
+        let b = v.display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).expect("the part");
+        let made = |r: &Reference| match r {
+            Reference::Edge(noshape_model::reference::TopoName::Edge { faces, .. }) => faces.iter().map(|f| f.creator()).collect::<Vec<_>>(),
+            _ => Vec::new(),
+        };
+        let find = |want: &dyn Fn(&[Option<noshape_model::FeatureId>]) -> bool| b.edge_refs.iter().find(|r| want(&made(r))).cloned().unwrap_or_else(|| panic!("{:?}", b.edge_refs));
+        (find(&|m| m.contains(&Some(e1)) && m.contains(&Some(e2))), find(&|m| !m.is_empty() && m.iter().all(|f| *f == Some(e2))))
+    });
+    for (edge, want) in [(mixed, "Edit Extrude 1…"), (own, "Edit Extrude 2…")] {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_context_menu(Some(noshape_scene::builder::PickTarget { reference: edge.clone(), kind: noshape_scene::builder::PickKind::Edge, anchor: None }), gpui_kit::point(px(600.), px(400.)), w, cx))).unwrap();
+        draw(cx, window);
+        let labels = cx.update(|cx| view.read(cx).context_menu.as_ref().map(|(_, m, _)| m.read(cx).labels()).unwrap_or_default());
+        assert_eq!(labels.first().map(String::as_str), Some(want), "{edge:?}: {labels:?}");
+        view.update(cx, |v, cx| v.close_context_menu(cx));
+    }
+}
+
 /// Live2 ev1212-view-menu-vertex-items s1-4 (qa EV1212-VERTEX-MENU-HIDE-ROWS): with two parts, Part 1's corner
 /// right-clicked in the view has Hide Part 1, Hide other parts, Hide all parts, Isolate… in that order, as a face's.
 #[gpui::test]
