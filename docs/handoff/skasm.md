@@ -5,37 +5,28 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 
 ## NOW
 
-### STATE 12-18 14:44 UTC (NEXT: t200 result -> commit snapprio, rp98 replay, land; then rp97's two Dimension picks;
-    then land tangent-arc VERTICAL (skasm-vert); then qa's close-zoom s2199/s3177; then P2 SKETCH-PATTERN-DIRECTION-ANCHOR)
-- GLYPHS P0 QUEUED a99fb8b9 (89a04bffee, 7350038c7d, 7cf12cb0f0) 14:1x; lead tells qa when it lands. rp97 on its build
-  (hm1218-glyphs t1/t2): 381/393 each, two left, both Dimension tool ('d') clicks on model corners (psui tool path:
-  sketch.rs ~2365 external_entity on the hovered model ref; NOT the Select branch ~2388 fixed for s270):
-  s325 click (60,0): live selects the corner ON the sketch plane (60.03,0,0), ours the one above it at z=10 (readout Z);
-  s339 click (0,0): live selects the Origin (featureIds Origin), ours an edge (40.066). Script: vibex9
-  ~/tmp/skasm/alldiffs.py <run.py> <live> <ours> lists every differing state.
-- P1 SKETCH-SNAP-PRIORITY-CROWDED, uncommitted in skasm-mac (on a99fb8b9), t200 (full scene lib, vibex9) running:
-  sketch_mode.rs fields path_from/moved_in_tool/held_point/held_vertex (pointer_move + tool_drag; moved_in_tool reset in
-  set_tool); infer() post-pass live_point_pick (when best is a point: held point stays while in reach; else first to
-  come into reach along the move (reach_entry, 33 samples, ours' square / left 6 px / Origin 5.5), then point_rank
-  (centre 0, curve end 1, Origin 2), then nearer; a tool's first move has no path -> rank); apply_external_snap:
-  vertex_over_point (same rule, a model vertex ranks 0; a sketch midpoint gives way to a vertex at once: c2, qa s3827).
-  Tests: a_tools_first_move_takes_an_arcs_centre_in_reach_before_a_nearer_line_end (c1),
-  a_point_in_reach_goes_by_rank_on_a_tools_first_move_and_by_the_way_in_after (c5),
-  a_tools_first_move_takes_a_model_vertex_in_reach_before_a_nearer_line_start (c3).
-  Fit: ~/tmp/skasm/snapsim9.py (args live A H box order aout; use `7.5 99 1 hyb2 0`): t1 244/252, t2 244/252; misses are
-  model-edge reads and reach-edge pixels. Findings: live picks the arc centre on a SINGLE jump move (hover seq), so no
-  real sweep; the fixed "hold radius" was the left-side reach (6 px); quick clicks follow the path in (tool already moved).
-  rp98 (unit skasm-rp98, after skasm-t199 which is done) builds whatever skasm-mac holds when it starts.
-  t2 "fast drag onto c1": live's drags draw nothing (8 ents before/after); see rp98 for what differs.
+### STATE 12-18 15:55 UTC (NEXT: rp98 (snapprio t1/t2) + rp99 (glyphs t1/t2) results -> land skasm-mac
+    stack (f6cf77eff3 snapprio + a6db37c4f8 glyph fix), tell qa; then qa's close-zoom s2199/s3177; then P2
+    SKETCH-PATTERN-DIRECTION-ANCHOR; then emptyq3)
+- GLYPHS P0 LANDED a99fb8b9 as 9f13c43e (14:59). rp97 left s325/s339, both camera-depth: hm1218's camera looks UP from
+  below the plate (eye z -176, direction +Z). Fix a6db37c4f8 (psui told, agreed): origin_over_part no longer
+  Select-only: the Origin replaces a part edge/corner pick only when origin_under (no face in front) and the picked
+  edge/corner is not nearer the eye (part_pick_depth) -> s339 Origin from below, dov357's x edge from above (also Select:
+  dov357-origin-plain-click). sketch_measure_key: a lone tool-taken model Vertex measures as itself (s325 Z 0.000, not
+  the projection); ui_script reads such a mixed Point from its shown text. Tests:
+  a_click_on_the_origin_at_a_parts_corner_takes_the_origin_unless_the_part_hides_it (glyph feel, below + above),
+  a_lone_model_corner_a_tool_took_reads_where_it_is (sketch_ui). t203 (part-studio-ui filtered, 112) passed.
+  rp99 (~/tmp/skasm/rp99.sh, unit skasm-rp99) replays glyphs t1/t2 on it after rp98.
+- P1 SKETCH-SNAP-PRIORITY-CROWDED committed f6cf77eff3 in skasm-mac; t202 (scene lib 526) passed; rp98 replaying
+  snapprio t1/t2 (vibex9 ~/tmp/skasm/rp98/run-*.log). Rule: held point stays while in reach; else first to come into
+  reach along the move (33 samples), then rank (centre/model vertex 0, curve end 1, Origin 2), then nearer; a tool's
+  first move ranks; a model vertex beats a sketch midpoint at once (c2, qa s3827). Fit ~/tmp/skasm/snapsim9.py
+  `7.5 99 1 hyb2 0` (t1/t2 244/252).
 - qa close-zoom (86f5a2c9b8): s3827 fixed above; s2199 ours adds VERTICAL at the end click (24.3,27.3), s3177 adds
-  PARALLEL beside TANGENT at (-9.4,23.3): wake issues, after this land. Chunks /root/qa-scratch/suites/snapprio/chunks
-  (k4-k6, .map = original step), ours /root/qa-scratch/suites/zzzsnapB/out.
-- SKETCH-TANGENT-ARC-END-VERTICAL: ported in worktree skasm-vert (branch agent/skasm-vert on 04e91d2304, uncommitted),
-  t201 (full scene lib) running. Rule: the tool's first move from the start leaves its H/V asleep iff farther than
-  TANGENT_START_NEAR_PX 19.5 AND its arc sweeps outside TANGENT_START_SWEEP_DEG 87.5-101.5 (f20 17.9 px keeps, f21 20.9
-  drops; f22 86.3 drops, f24 88.6 keeps, f26 100.4 keeps, f 102.7 drops). Test
-  a_tangent_arcs_start_aligns_with_its_end_only_after_a_first_move_near_or_a_quarter_arc_off; own-start test gains a
-  near first move. Commit body names ta1218-vert a-h, f1-f26. Lands after snapprio.
+  PARALLEL beside TANGENT at (-9.4,23.3): wake issues. Chunks /root/qa-scratch/suites/snapprio/chunks (k4-k6, .map =
+  original step), ours /root/qa-scratch/suites/zzzsnapB/out.
+- SKETCH-TANGENT-ARC-END-VERTICAL QUEUED f90979cd (6349aa0a67, from skasm-vert; t201 scene lib 522 passed). Remove
+  vibex9 ~/agents/skasm-vert/target once it lands.
 - Moved to psui by qa: SKETCH-PARALLEL-OTHER-SKETCH-WAKE.
 - LANDED earlier: preach, salign-c, SKETCH-DIM-CONCENTRIC (qa closed, flow 598/598), text box corners,
   SKETCH-DRAG-CARRY-SEL 7c9ed53491 (qa 755/755; escsel-sk also matches on my build, psui's rr14 binary was stale).
