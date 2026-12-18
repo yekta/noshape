@@ -16080,9 +16080,23 @@ fn a_bracket_drawn_step_by_step_as_live(cx: &mut TestAppContext) {
     let k1 = kinds(cx);
     assert_eq!(added(&none, &k1), BTreeMap::from([("Coincident", 2), ("Horizontal", 1), ("Vertical", 1)]), "line chain");
     // 2. Tangent arc from the chain's end over to (20, 20): COINCIDENT + TANGENT, the end level with its start
-    // (live sk35-tangent-arc-drag-* s23: a semicircle's end VERTICAL with its start).
+    // (live sk35-tangent-arc-drag-* s23: a semicircle's end VERTICAL with its start, after its hovers 17-21 here
+    // turned a quarter: the first 4 mm from the start; live2 hm1218-vperp: a single 73 px jump to the end leaves it out).
     tool(cx, Tool::TangentArc);
-    clicks(cx, &[mm(40., 20.), mm(20., 20.)]);
+    clicks(cx, &[mm(40., 20.)]);
+    for q in [mm(39., 24.), mm(35., 28.), mm(29., 29.), mm(23., 26.)] {
+        let p = at(cx, q);
+        cx.update_window(window, |_, w, cx| {
+            view.update(cx, |v, cx| {
+                let vp = v.viewport.clone();
+                vp.update(cx, |vp, _| vp.place_pointer(DVec2::new(p.0, p.1)));
+                v.on_viewport_event(&vp, &ViewportEvent::PointerMove { position: DVec2::new(p.0, p.1), modifiers: Modifiers::default() }, w, cx);
+            });
+        })
+        .unwrap();
+        draw(cx, window);
+    }
+    clicks(cx, &[mm(20., 20.)]);
     let k2 = kinds(cx);
     assert_eq!(added(&k1, &k2), BTreeMap::from([("Coincident", 1), ("Horizontal", 1), ("Tangent", 1)]), "tangent arc");
     let (arc, top) = cx.update(|cx| {
