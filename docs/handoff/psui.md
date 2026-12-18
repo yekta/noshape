@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-18 14:4x UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-18 15:0x UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -32,22 +32,25 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-18 14:4x UTC
+## STATE 2026-12-18 15:0x UTC
 Landed earlier today: DIM-PLACE a4011b6f, psui-fl, psui-svs 309d6b4d, psui-anim f540e58941, psui-thin 3e386d81c4, psui-linelit
 cb88c3cd1a; TICKETS 498929d841 closed VARIABLE-DIALOG-OK, VARIABLE-TABLE-CELLS, DRAG-FOCUS-224-232, NORMAL-TO-RECENTRE.
 
 Queued to land (land.sh in clippy precheck at 14:35; check landing by subject in origin/main's log, then remove the worktrees
 by exact name + their vibex9/vibe2/ymini copies):
 - psui-vmenu (2 commits): "psui: a moved corner's menu names the feature that made it (Move face keeps its faces)":
-  menus.rs creating_feature looks through Move face's Face{moveFace, Offset(was)} names for edges/vertices (fn unmoved); test
-  sketch_ui_tests a_moved_corner_names_the_feature_that_made_it (FACE-MENU-LAST-FEATURE s243). A moved face's own menu is unchanged
-  (Move face 1): REQUESTS 14:29 asks live2 for it (and the moved edge, top face). And "psui: a line the hover lights after the
+  superseded by a third commit (re-landed 15:0x, log land-vmenu2.log): "psui: an edge's or vertex's menu names the earliest of its
+  faces' features, a fillet's or chamfer's on one": menus.rs fn made_by. Evidence: hm1218-edit s243 (moved corner: Extrude 1),
+  qa 04e91d2304 hm1218-thinreach-rb s277/s284 (the y=1 rebate edge's midpoint, hover JHV, between Extrude 1's top and Extrude 2's
+  wall: Extrude 1), chamfer rim s157 (Chamfer 1), fillet tangent edge (Fillet 1). Tests a_moved_corner_names_the_feature_that_made_it,
+  a_cut_edge_in_an_older_face_names_the_older_feature. Faces keep n.creator() (a moved face says Move face 1): live2's
+  hm1218-mface-menu t1/t2 (queued ~15:05) right-click the moved face, edge (65,15,15), top face: check them, adjust faces if needed. And "psui: a line the hover lights after the
   pointer's last move wakes once rested on": sketch_mode edge_wake_due / wake_rested_edge + ui.edge_wake_task timer in
   snap_to_hover; scene test a_line_lit_after_the_last_move_wakes_at_rest. Log /root/psui-scratch/land-vmenu.log.
 - psui-walk: "psui: ui-parity walks a click's approach at live's pace (each move's recorded time, else 34 ms a move)": ui_script.rs
   LIVE_MOVE_MS 34 / live_move_gaps (NOSHAPE_UI_LIVE_MOVE_MS), run.py live_move_times (a step's `mt`). Lead 14:4x approved (live's
   recorder: median 33.7 ms a move over 2027 moves; our 20 ms walk crossed hm1218-parx's Sketch 1 line, near 90 deg, too fast for a
-  loaded host's hover: SKETCH-PARALLEL-OTHER-SKETCH-WAKE). live2 asked 14:4x to log every move's time as `mt` in run.mjs.
+  loaded host's hover: SKETCH-PARALLEL-OTHER-SKETCH-WAKE). live2's recorder logs `mt` since 2026-12-18.4 (every take from 15:00 on).
   Log /root/psui-scratch/land-walk.log. After it lands: ask qa to rerun parx (t1/t2) on the green with it.
 
 In flight:
