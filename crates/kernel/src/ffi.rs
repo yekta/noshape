@@ -832,8 +832,6 @@ pub(crate) mod ffi {
         fn last_unify_path() -> String;
         /// Which way this thread's last op_shell_solid built its shell: "regions", "offset", "slabs".
         fn last_shell_path() -> String;
-        /// The steps of work this thread's last slab route took (its bound: shell.cpp SLAB_WORK).
-        fn last_slab_work() -> u64;
         fn op_unify_whole(s: &OcShape) -> Result<OpOut>;
         fn op_unify_precise(s: &OcShape) -> Result<OpOut>;
         /// NOSHAPE_KERNEL_PROFILE: prints the calls since the last mark under `label` and starts again (an empty

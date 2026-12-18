@@ -1112,7 +1112,6 @@ void                     set_bop_pairs_parallel(bool on);
 size_t                   set_budget_scope(size_t flag);
 rust::String             last_unify_path();
 rust::String             last_shell_path();
-uint64_t                 last_slab_work();
 OpOut                    op_unify_whole(const OcShape& s);
 OpOut                    op_unify_precise(const OcShape& s);
 rust::String             last_boolean_path();
