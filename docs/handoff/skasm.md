@@ -1,39 +1,41 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-18 14:05 UTC. Read docs/DECISIONS.md
+Updated 2026-12-18 14:44 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 12-18 14:05 UTC (NEXT: rp97 result -> land the glyph stack, tell qa; then P1 SKETCH-SNAP-PRIORITY-CROWDED (lead 14:1x,
-    TICKETS 1ce3a755da: before tangent-arc VERTICAL); then SKETCH-TANGENT-ARC-END-VERTICAL; then P2 SKETCH-PATTERN-DIRECTION-ANCHOR)
-- skasm-mac stack on green 40a38bc83 (not landed): 89a04bffee GLYPHS fixes; 7350038c7d us162-trim live_defects + TICKETS
-  closes; a5ed4bcac3 WIP glyphs s177 (tangent-arc Tangent{a: arc, b: line} arm in glyph_entities; psui line_right: a line's
-  tile right of the line as drawn with Show constraints on; GlyphInfo.inert copies drawn and selecting nothing) PLUS
-  uncommitted: the psui test a_lines_tile_sits_right_of_the_line_as_drawn_and_its_copy_selects_nothing fixed (Horizontal
-  added explicitly before the arc; clicks via feel::Pointer, the click() helper misses tiles). t199: scene glyph 23/23,
-  psui sketch_glyph::/glyph/line_tile 38/38. BEFORE LAND: commit the test fix into the WIP (amend, drop "WIP"/"(untested)").
-- rp97 (~/tmp/skasm/rp97.sh, unit skasm-t199 chained after t199; binary 702924051618): hm1218-glyphs t1/t2, waited on
-  vibex9's slot behind qa emptyq4 at 13:54. Result in ~/tmp/skasm/rp97.log + vibex9 ~/tmp/skasm/rp97/run-*.log. Full match
-  -> git diff --stat origin/main...HEAD, land.sh, tell qa. rp98 (snapprio t1/t2 on the same build, unit skasm-rp98) queued
-  after it: ours' per-step output for the snapprio fit.
-- P1 SKETCH-SNAP-PRIORITY-CROWDED: analysis so far in ~/tmp/skasm/snapprio-notes.md (copy below in short) with
-  ~/tmp/skasm/snapsim.py (rule simulator over live t1) and snaptab.py (per-click approach table). Live: light radius ~10.4
-  px; a held point goes at ~8.6 px vs an equal-rank point (c1 le vs arc centre, c3 line start vs model vertex), but holds
-  to ~10.4 vs the Origin / an edge midpoint; a model vertex takes a held sketch midpoint as soon as in reach; after a
-  1-move jump, first pick = first along the jump path (sweep; c1 arc centre, c3 vertex) except a sketch point beats the
-  Origin (c5); fast 8-move paths light the near-side candidate and hold it (c5 Origin). snapsim sweep + path-start
-  exclusion + R 8-8.7 fits all c1; c2-c5 need ranks. Ours: sketch_mode.rs ~2687 held_target (snap_target), INFERENCE_PX
-  7.5, inference.rs SNAP_RADIUS_PX 7.5. Fit, a test per cluster, replay (rp98 base), qa runs close zoom after.
-- SKETCH-TANGENT-ARC-END-VERTICAL (P2): live2's ta1218-vert a-h, f1-f23 (f9-f23 queued 9ecb273b53/56250e969a; f7/f8
-  b7c866ef42). Rule so far (fits all + ev1214, sk35-drag-end, hm1218-glyphs s98, hm1218-arcs s70): the FIRST move after
-  the start click keeps the start's H/V with the end iff it is within ~19 px (18 keeps, 21 drops) OR its tangent arc
-  sweeps from 90 deg up to an edge between 93.5 and 102.7 (f22 86.3 drops; px rounding: (38,8)=(29,29) px exactly 90).
-  Asked live2 for (38,7.8) ~88.6, (38,9.2) ~97.9, (38,9.6) ~100.4 to pin the edges. Draft code (OUTDATED rule: angle>45
-  OR >43 px) in ~/tmp/skasm/sm_vert.rs (a full copy of sketch_mode.rs: field tangent_start_aside set on the first
-  pointer_move after the start click, own_start = chain_end when aside; tangent_start_left_aside(); test
-  a_tangent_arcs_start_aligns_with_its_end_only_after_...; arcs_take_no_alignment_with_their_own_start gains a near
-  first move). Rework the rule there, then port as a diff onto the landed main (never cp the whole file).
+### STATE 12-18 14:44 UTC (NEXT: t200 result -> commit snapprio, rp98 replay, land; then rp97's two Dimension picks;
+    then land tangent-arc VERTICAL (skasm-vert); then qa's close-zoom s2199/s3177; then P2 SKETCH-PATTERN-DIRECTION-ANCHOR)
+- GLYPHS P0 QUEUED a99fb8b9 (89a04bffee, 7350038c7d, 7cf12cb0f0) 14:1x; lead tells qa when it lands. rp97 on its build
+  (hm1218-glyphs t1/t2): 381/393 each, two left, both Dimension tool ('d') clicks on model corners (psui tool path:
+  sketch.rs ~2365 external_entity on the hovered model ref; NOT the Select branch ~2388 fixed for s270):
+  s325 click (60,0): live selects the corner ON the sketch plane (60.03,0,0), ours the one above it at z=10 (readout Z);
+  s339 click (0,0): live selects the Origin (featureIds Origin), ours an edge (40.066). Script: vibex9
+  ~/tmp/skasm/alldiffs.py <run.py> <live> <ours> lists every differing state.
+- P1 SKETCH-SNAP-PRIORITY-CROWDED, uncommitted in skasm-mac (on a99fb8b9), t200 (full scene lib, vibex9) running:
+  sketch_mode.rs fields path_from/moved_in_tool/held_point/held_vertex (pointer_move + tool_drag; moved_in_tool reset in
+  set_tool); infer() post-pass live_point_pick (when best is a point: held point stays while in reach; else first to
+  come into reach along the move (reach_entry, 33 samples, ours' square / left 6 px / Origin 5.5), then point_rank
+  (centre 0, curve end 1, Origin 2), then nearer; a tool's first move has no path -> rank); apply_external_snap:
+  vertex_over_point (same rule, a model vertex ranks 0; a sketch midpoint gives way to a vertex at once: c2, qa s3827).
+  Tests: a_tools_first_move_takes_an_arcs_centre_in_reach_before_a_nearer_line_end (c1),
+  a_point_in_reach_goes_by_rank_on_a_tools_first_move_and_by_the_way_in_after (c5),
+  a_tools_first_move_takes_a_model_vertex_in_reach_before_a_nearer_line_start (c3).
+  Fit: ~/tmp/skasm/snapsim9.py (args live A H box order aout; use `7.5 99 1 hyb2 0`): t1 244/252, t2 244/252; misses are
+  model-edge reads and reach-edge pixels. Findings: live picks the arc centre on a SINGLE jump move (hover seq), so no
+  real sweep; the fixed "hold radius" was the left-side reach (6 px); quick clicks follow the path in (tool already moved).
+  rp98 (unit skasm-rp98, after skasm-t199 which is done) builds whatever skasm-mac holds when it starts.
+  t2 "fast drag onto c1": live's drags draw nothing (8 ents before/after); see rp98 for what differs.
+- qa close-zoom (86f5a2c9b8): s3827 fixed above; s2199 ours adds VERTICAL at the end click (24.3,27.3), s3177 adds
+  PARALLEL beside TANGENT at (-9.4,23.3): wake issues, after this land. Chunks /root/qa-scratch/suites/snapprio/chunks
+  (k4-k6, .map = original step), ours /root/qa-scratch/suites/zzzsnapB/out.
+- SKETCH-TANGENT-ARC-END-VERTICAL: ported in worktree skasm-vert (branch agent/skasm-vert on 04e91d2304, uncommitted),
+  t201 (full scene lib) running. Rule: the tool's first move from the start leaves its H/V asleep iff farther than
+  TANGENT_START_NEAR_PX 19.5 AND its arc sweeps outside TANGENT_START_SWEEP_DEG 87.5-101.5 (f20 17.9 px keeps, f21 20.9
+  drops; f22 86.3 drops, f24 88.6 keeps, f26 100.4 keeps, f 102.7 drops). Test
+  a_tangent_arcs_start_aligns_with_its_end_only_after_a_first_move_near_or_a_quarter_arc_off; own-start test gains a
+  near first move. Commit body names ta1218-vert a-h, f1-f26. Lands after snapprio.
 - Moved to psui by qa: SKETCH-PARALLEL-OTHER-SKETCH-WAKE.
 - LANDED earlier: preach, salign-c, SKETCH-DIM-CONCENTRIC (qa closed, flow 598/598), text box corners,
   SKETCH-DRAG-CARRY-SEL 7c9ed53491 (qa 755/755; escsel-sk also matches on my build, psui's rr14 binary was stale).
