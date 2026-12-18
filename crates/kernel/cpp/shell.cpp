@@ -136,6 +136,7 @@
 
 #include <cmath>
 #include <map>
+#include <unordered_map>
 #include <GC_MakeCircle.hxx>
 #include <Geom_OffsetSurface.hxx>
 #include <BRepTopAdaptor_FClass2d.hxx>
@@ -764,6 +765,126 @@ std::vector<bool> shallow_openings(const TopoDS_Shape& solid, const std::vector<
   for (const TopoDS_Shape& rf : removed)
     shallow.push_back(!face_has_depth(in, TopoDS::Face(rf), t, tol));
   return shallow;
+}
+
+// Points of face f about `step` apart in space (half again where a uv step runs longer than the derivatives sampled),
+// its edges' too; false where `out` would pass `cap` points.
+bool face_points(const TopoDS_Face& f, double step, size_t cap, std::vector<gp_XYZ>& out)
+{
+  BRepAdaptor_Surface s(f);
+  double              u0, u1, v0, v1;
+  BRepTools::UVBounds(f, u0, u1, v0, v1);
+  double lu = 0, lv = 0;
+  for (int a = 0; a <= 8; ++a)
+    for (int b = 0; b <= 8; ++b)
+    {
+      gp_Pnt P;
+      gp_Vec Du, Dv;
+      s.D1(u0 + (u1 - u0) * a / 8, v0 + (v1 - v0) * b / 8, P, Du, Dv);
+      lu = std::max(lu, Du.Magnitude());
+      lv = std::max(lv, Dv.Magnitude());
+    }
+  const double nu = std::ceil(lu * (u1 - u0) / step), nv = std::ceil(lv * (v1 - v0) / step);
+  if (!(nu >= 0 && nv >= 0) || out.size() + (nu + 1) * (nv + 1) > (double)cap)
+    return false;
+  BRepTopAdaptor_FClass2d cls(f, 1e-9);
+  for (int a = 0; a <= (int)nu; ++a)
+    for (int b = 0; b <= (int)nv; ++b)
+    {
+      const double u = u0 + (u1 - u0) * a / std::max(nu, 1.0), v = v0 + (v1 - v0) * b / std::max(nv, 1.0);
+      if (cls.Perform(gp_Pnt2d(u, v)) != TopAbs_OUT)
+        out.push_back(s.Value(u, v).XYZ());
+    }
+  for (TopExp_Explorer x(f, TopAbs_EDGE); x.More(); x.Next())
+  {
+    const TopoDS_Edge& e = TopoDS::Edge(x.Current());
+    if (BRep_Tool::Degenerated(e))
+      continue;
+    BRepAdaptor_Curve c(e);
+    const double      len = GCPnts_AbscissaPoint::Length(c);
+    const double      n   = std::ceil(len / step);
+    if (!(n >= 0) || out.size() + n > cap)
+      return false;
+    for (int k = 0; k <= (int)n; ++k)
+      out.push_back(c.Value(c.FirstParameter() + (c.LastParameter() - c.FirstParameter()) * k / std::max(n, 1.0)).XYZ());
+  }
+  return true;
+}
+
+// Whether an inward shell's walls fill the part: every point of it within half the wall of a kept face, nothing left
+// to hollow (live c82c: a tray of 0.5 mm walls at 12 mm, "Could not shell part with selections." in 2 ms; the slab
+// route failed after 11 s). Points: a grid inside the part, t/4 apart, and the removed faces' own, about t/16 apart; a
+// cavity's point (deeper than t) has one within 0.35 t, so deeper than t/2. Depths to the kept faces' points, about t/8
+// apart (never under the true depth). False wherever it can't tell, and for a part over about 9 walls across (no
+// sampling: a few ms at most).
+bool walls_fill_part(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t)
+{
+  Bnd_Box box;
+  BRepBndLib::Add(solid, box);
+  double x0, y0, z0, x1, y1, z1;
+  box.Get(x0, y0, z0, x1, y1, z1);
+  const double g = t / 4;
+  const double nx = std::floor((x1 - x0) / g) + 1, ny = std::floor((y1 - y0) / g) + 1, nz = std::floor((z1 - z0) / g) + 1;
+  if (!(nx * ny * nz <= 50000))
+    return false;
+  ShapeIMap rm;
+  for (const TopoDS_Shape& f : removed)
+    rm.Add(f);
+  std::vector<gp_XYZ> kept, probes;
+  for (TopExp_Explorer x(solid, TopAbs_FACE); x.More(); x.Next())
+  {
+    const bool gone = rm.Contains(x.Current());
+    if (!face_points(TopoDS::Face(x.Current()), gone ? t / 16 : t / 8, 100000, gone ? probes : kept))
+      return false;
+  }
+  // (Columns off any round number: a ray along a wall's plane or through an edge can't tell in from out.)
+  IntCurvesFace_ShapeIntersector hits;
+  hits.Load(solid, 1e-9);
+  for (int i = 0; i < (int)nx; ++i)
+    for (int j = 0; j < (int)ny; ++j)
+    {
+      const gp_Pnt p(x0 + (i + 0.3713) * g, y0 + (j + 0.6189) * g, z0 - g);
+      hits.Perform(gp_Lin(p, gp::DZ()), 0, RealLast());
+      std::vector<std::pair<double, int>> ws;
+      for (int k = 1; k <= hits.NbPnt(); ++k)
+        ws.emplace_back(hits.WParameter(k), k);
+      std::sort(ws.begin(), ws.end());
+      if (ws.size() % 2)
+        return false;
+      for (size_t k = 0; k < ws.size(); k += 2)
+      {
+        if (hits.Transition(ws[k].second) != IntCurveSurface_In || hits.Transition(ws[k + 1].second) != IntCurveSurface_Out)
+          return false;
+        for (double w = std::ceil(ws[k].first / g) * g; w < ws[k + 1].first; w += g)
+          probes.push_back(p.XYZ() + gp_XYZ(0, 0, w));
+      }
+    }
+  // Within t/2 of a kept face's point: the 27 cells round a probe's, t/2 wide.
+  const double                                         r = t / 2;
+  auto                                                 key = [&](const gp_XYZ& q, int dx, int dy, int dz) {
+    const auto c = [&](double v, double lo, int d) { return (int64_t)std::floor((v - lo) / r) + d; };
+    return (c(q.X(), x0, dx) * 2097152 + c(q.Y(), y0, dy)) * 2097152 + c(q.Z(), z0, dz);
+  };
+  std::unordered_map<int64_t, std::vector<gp_XYZ>> cells;
+  for (const gp_XYZ& q : kept)
+    cells[key(q, 0, 0, 0)].push_back(q);
+  for (const gp_XYZ& q : probes)
+  {
+    bool within = false;
+    for (int dx = -1; dx <= 1 && !within; ++dx)
+      for (int dy = -1; dy <= 1 && !within; ++dy)
+        for (int dz = -1; dz <= 1 && !within; ++dz)
+          if (const auto it = cells.find(key(q, dx, dy, dz)); it != cells.end())
+            for (const gp_XYZ& k : it->second)
+              if ((k - q).SquareModulus() < r * r)
+              {
+                within = true;
+                break;
+              }
+    if (!within)
+      return false;
+  }
+  return true;
 }
 
 bool blind_hole_floor_too_thin(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t)
@@ -14130,6 +14251,8 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
         open.push_back(removed[i]);
     removed = open;
   }
+  if (!outward && !removed.empty() && walls_fill_part(base, removed, thickness))
+    fail_op("shell failed (the walls fill the part: nothing left to hollow)");
   if (!outward && blind_hole_floor_too_thin(base, removed, thickness))
     fail_op("shell failed (Parasolid can't offset a blind hole's bottom past the cavity floor: live 'core (2026-10-27 b)')");
   const double gap = outward ? std::numeric_limits<double>::infinity() : offsets_touch_gap(base, removed, thickness);

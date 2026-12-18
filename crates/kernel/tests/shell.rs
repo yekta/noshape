@@ -1102,14 +1102,15 @@ fn smooth_vase_loft_probe() {
 }
 
 /// The shell corpus's 1814db9f (a fuzz part, its cylindrical face removed, 25 mm inward): live fails it ("Could not
-/// shell part with selections.", 2 ms; live REQUESTS 12:40), and so does ours.
+/// shell part with selections.", 2 ms; live REQUESTS 12:40), and so does ours, before any route: its walls fill the
+/// part (the slab route took 4 s to shave 296 mm³ off it).
 #[test]
-#[ignore = "T2: 4 s"]
 fn a_fuzz_shell_live_refuses_fails() {
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell");
     let s = read_brep(&dir.join("corpus-1814-input.brep")).unwrap();
     set_working_scale(1000.0).unwrap();
-    assert!(shell_solid(&s, &[s.faces()[5].clone()], 0.025, ShellSide::Inside, ShellMethod::Auto).is_err());
+    let Err(e) = shell_solid(&s, &[s.faces()[5].clone()], 0.025, ShellSide::Inside, ShellMethod::Auto) else { panic!("built") };
+    assert!(e.to_string().contains("the walls fill the part"), "{e}");
 }
 
 /// Bool sweep seed 1420: two fused cylinders, hollowed 2.3622 mm outward. Unify threw on the cylinders put on one
