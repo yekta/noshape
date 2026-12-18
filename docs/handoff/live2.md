@@ -31,14 +31,15 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
 - 12-18 06:5x L4 was signed out (401, runs end in 1 s): bash /root/live2-scratch/bin/relogin2.sh 4 fixed it.
 - DONE (09:1x 12-18) hm1218-glyphs t1/t2 60f4f5cc90 (qa scoring; skasm replays). hm1218-thinreach t1=t2 8949eff5ad + text fix cc64dca6e2
   (psui: hovered JIB = the outer rim EDGE, not the cone; 'rebate' collapsed: (50,1) snapped to (50,0), Extrude 2 lowered the whole top 1 mm). psui + qa told.
-- IN FLIGHT hm1218-hovcomb-sk/ps (psui 07:24, c325/gen.py, c325/sum.py <take>): sk t2=t3, ps t3 good (P4 on the front face: 'Make transparent'
-  panel applies at once, no OK button; the failed ok step is harmless). L2 unit l24-s2s re-takes sk t1, ps t1, ps t2 (t1 sk S5 / ps P4, t2 ps P4 broken).
-  When DONE L2: check S5 + P4 in those three (sum.py), put.json (Live: S1 region lit 50-200 ms; S2 label selects, readers blind to dims;
-  S3 all preselect; S4 held: L1 nothing, arc end/arc lit, geometry unchanged; S5 Sketch 2 line never lit, Front plane wins (n + iso);
-  S7 third line unlit; P1 ok; P2 box selects 3 ~0.6 s after release, no face relight; P3 relight ~100 ms after release; P5 edit: hovers light
-  the selected region; S6 model face unlit, edge lit), land 6 takes, tell psui direct + qa.
-- QUEUE NEXT: (a) bool 07:35 REQUESTS '34128 case B' (line ~11115): evVolume + result faces by type with area + STEP to
-  /root/bool-scratch/live-steps/34128-result.step (case 1 import 1b21da33 cleared for live). (b) lead's 'first-studio layout row' (find in REQUESTS).
+- DONE 12-18 09:2x: bool 34128 case B (c326/b.mjs; live bool/shell-fuzz-1217 "34128 case B"): 83 faces, evVolume 3175.141, spline JFG + offset JGG at
+  the hole (20,-20); STEP /root/bool-scratch/live-steps/34128-result.step; bool told. 09:37: psui first-studio row (live view/first-studio-1218, c327):
+  Create > Document first studio fits 243.974 mm = added tab; 247.877 = the recorder's doc-new TEMPLATE copy (uip/template.json "live2 uip template mm",
+  Top plane +-75 too; cause unknown, psui: not needed); camera hook ruled out (wheel notch undoes exactly). psui fixes replay starts (P3).
+- IN FLIGHT hovcomb (c325): sk t1-t3 + ps t3 queued ee6d068f9f (put.json Live text; ps t3: c325/fixok.py dropped the failed P4 'button ok' step,
+  backups *.withok). L2 unit l24-s2s re-takes ps t1, t2 (~10:05): then fixok.py each, check sum.py P4, put.py on put.json's ps t1/t2 entries, land,
+  tell psui (qa >200k: via lead).
+- IN FLIGHT psui 06:11 Line tool again / mid-chain: hm1218-linelit t1/t2 (c328/gen.py, 123 steps, facelit setup) on L4 unit l24-s4t. Then
+  sum (hov/sel/ch per shot, state tool), put.json, land, answer REQUESTS 06:11 row, tell psui.
 - RECORDER: run.mjs writes <out>/<name>.jsonl per step; SIGTERM -> .partial.json; RESUME_FROM=k reruns setup_steps then >=k; c302/merge.py joins.
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
 - put.py refuses when main's seed differs (PUT_OVERWRITE=1). Chains: wait on count > base (base = count BEFORE the predecessor). Recorder 12-14.1 list.submenu (DECISIONS e67545864e).
