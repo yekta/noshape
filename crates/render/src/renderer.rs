@@ -280,12 +280,42 @@ pub struct Frame {
     pub rendered_at: std::time::Instant,
 }
 
-/// Each edge pick id's distance (logical px) from a viewport-local point and its length on screen, its line projected
-/// with the given projection (live corner-edge-pick-1202: which edge of a corner a pointer 1 px along one takes).
-pub type EdgeDistanceFn = Arc<dyn Fn(u32, glam::DVec2, &dyn Fn(glam::DVec3) -> Option<glam::DVec2>) -> Option<(f64, f64)> + Send + Sync>;
+/// Each edge pick id's distance (logical px) from a viewport-local point, its length on screen and its distance from a
+/// square (centre, half its side), its line projected with the given projection (live corner-edge-pick-1202: which edge
+/// of a corner a pointer 1 px along one takes; the square: live's pick rectangle).
+pub type EdgeDistanceFn = Arc<dyn Fn(u32, glam::DVec2, (glam::DVec2, f64), &dyn Fn(glam::DVec3) -> Option<glam::DVec2>) -> Option<(f64, f64, f64)> + Send + Sync>;
 
-/// An edge's distance from the pointer and its length on screen (px), as [`EdgeDistanceFn`] gives them.
-type Measured = (f64, f64);
+/// An edge's distance from the pointer, its length on screen and its distance from the pick square (px), as
+/// [`EdgeDistanceFn`] gives them.
+type Measured = (f64, f64, f64);
+
+/// The distance from segment `a`–`b` to the square of half side `half` round `centre` (0 where they meet).
+pub fn segment_square_distance(a: glam::DVec2, b: glam::DVec2, centre: glam::DVec2, half: f64) -> f64 {
+    let (lo, hi) = (centre - half, centre + half);
+    // Clipped to the square's slabs, some of the segment left: they meet.
+    let d = b - a;
+    let (mut t0, mut t1) = (0.0f64, 1.0f64);
+    for (p, q, l, h) in [(a.x, d.x, lo.x, hi.x), (a.y, d.y, lo.y, hi.y)] {
+        if q.abs() < 1e-12 {
+            if p < l || p > h {
+                t0 = 2.0;
+            }
+            continue;
+        }
+        let (u, v) = ((l - p) / q, (h - p) / q);
+        t0 = t0.max(u.min(v));
+        t1 = t1.min(u.max(v));
+    }
+    if t0 <= t1 {
+        return 0.0;
+    }
+    let to_square = |p: glam::DVec2| (p - p.clamp(lo, hi)).length();
+    let to_segment = |p: glam::DVec2| {
+        let u = ((p - a).dot(d) / d.length_squared().max(1e-12)).clamp(0.0, 1.0);
+        (a + d * u).distance(p)
+    };
+    [to_square(a), to_square(b), to_segment(lo), to_segment(hi), to_segment(glam::DVec2::new(lo.x, hi.y)), to_segment(glam::DVec2::new(hi.x, lo.y))].into_iter().fold(f64::INFINITY, f64::min)
+}
 
 /// What a pick id is to [`PickBuffer::pick_reaching`]: an edge (reached by its distance, further over a face), a face,
 /// a sketch line (its pick band reached by its distance, at any slant), an assembly's vertex (its pixels within the
@@ -396,23 +426,26 @@ impl PickBuffer {
     /// from the pointer, px) puts clearly nearest: live corner-edge-pick-1202, 1 px along an edge from a corner takes that
     /// edge (gu78-rect s7: the upright, 1.02 px below the frame's corner), where the pixels tie. Lines within 0.15 px tie:
     /// at the corner's own pixel live's two lines are 0.06-0.08 px apart (the top edge lit); clicked at (1061, 523) s7's
-    /// upright is 0.34 px off and the top edge 0.59. Past `radius`, an edge reaches over its face only while `exact` puts
-    /// it within `far_exact` (live pk-occ-ps-ellipse-back: the face, the top ellipse's line 6.31 px off); a line with an
+    /// upright is 0.34 px off and the top edge 0.59. Past `radius`, an edge reaches over its face while `exact` puts its line
+    /// within `far_exact` of the pick square (live draws it 1 px wide into its pick rectangle, the 11 × 11 px square:
+    /// hm1218-thinreach takes a chamfer's rim 7.4 px off along the diagonal, the face from 8; pk-occ-ps-ellipse-back the
+    /// face with the top ellipse's line 6.31 px off straight up); a line with an
     /// `exact` distance reaches as far as `line_exact` (live arc-reach-1203), its pixels looked for `line_scan` device px
     /// round the pointer: that reach is its polyline's, whatever width a GPU draws it (Windows CI 12-04: an arc 5.89 px
     /// off over a plane was missed, its pixels past the 5 px square).
-    pub fn pick_reaching_exact(&self, (x, y): (i32, i32), (radius, far_radius, far_exact, line_exact, line_scan): (i32, f64, f64, f64, i32), class: impl Fn(u32) -> PickClass, body: impl Fn(u32) -> u32, priority: impl Fn(u32) -> i32, exact: impl Fn(u32) -> Option<(f64, f64)>) -> Option<u32> {
+    pub fn pick_reaching_exact(&self, (x, y): (i32, i32), (radius, far_radius, far_exact, line_exact, line_scan): (i32, f64, f64, f64, i32), class: impl Fn(u32) -> PickClass, body: impl Fn(u32) -> u32, priority: impl Fn(u32) -> i32, exact: impl Fn(u32) -> Option<Measured>) -> Option<u32> {
         let far = |id: u32| class(id) == PickClass::Edge;
         let under = self.id_at(x, y).filter(|&c| c != 0 && class(c) == PickClass::Face);
         let edge_reach = if under.is_some() { far_radius.max(f64::from(radius)) } else { f64::from(radius) };
         let under_body = under.map_or(0, &body);
         // Its drawn pixels' centres within r of the pointer (live measures from the drawn edge pixel).
         let edge_reach2 = edge_reach * edge_reach;
-        let reach2 = |id: u32| {
+        let other_body = |id: u32| {
             let b = body(id);
-            if under_body != 0 && b != 0 && b != under_body { f64::from(radius * radius) } else { edge_reach2 }
+            under_body != 0 && b != 0 && b != under_body
         };
-        let reach = (edge_reach.floor() as i32).max(radius).max(if line_exact.is_finite() { line_scan } else { 0 });
+        let reach2 = |id: u32| if other_body(id) { f64::from(radius * radius) } else { edge_reach2 };
+        let reach = (edge_reach.floor() as i32).max(radius).max(if line_exact.is_finite() { line_scan } else { 0 }).max(if far_exact.is_finite() { radius + 1 } else { 0 });
         // Each id's distance from the pointer and length on screen, measured once.
         let exacts: std::cell::RefCell<Vec<(u32, Option<Measured>)>> = Default::default();
         let measured = |id: u32| {
@@ -424,7 +457,8 @@ impl PickBuffer {
             d
         };
         let exact_of = |id: u32| measured(id).map(|m| m.0);
-        let within_exact = |id: u32| far_exact.is_infinite() || exact_of(id).is_none_or(|d| d <= far_exact);
+        // Over its own part's face, an edge whose line is known: its line's distance from the pick square.
+        let square_of = |id: u32| measured(id).map(|m| m.2).filter(|_| far_exact.is_finite() && under.is_some() && !other_body(id));
         // (id, its priority, pixels hit, nearest squared distance); a few ids under the pointer. Each one's pixels' extent
         // across and down (dx, dy min and max).
         let mut hits: Vec<(u32, i32, u32, i32)> = Vec::new();
@@ -440,7 +474,13 @@ impl PickBuffer {
                 // slant (live hover-pick-1120), 7.9 px doesn't. With its polyline known, a line is kept within `line_exact`
                 // of it, measured from the pixel's centre (live arc-reach-1203: an arc's inside reaches further, its chords).
                 let kept = match class(id) {
-                    PickClass::Edge => dx * dx + dy * dy <= radius * radius || (f64::from(dx * dx + dy * dy) <= reach2(id) && within_exact(id)),
+                    PickClass::Edge => {
+                        dx * dx + dy * dy <= radius * radius
+                            || match square_of(id) {
+                                Some(s) => dx.abs().max(dy.abs()) <= radius + 1 && s <= far_exact,
+                                None => f64::from(dx * dx + dy * dy) <= reach2(id),
+                            }
+                    }
                     PickClass::Line => match exact_of(id).filter(|_| line_exact.is_finite()) {
                         Some(d) => d <= line_exact,
                         None => dx * dx + dy * dy <= radius * radius + 4,
@@ -4874,12 +4914,12 @@ mod tests {
         let buf = PickBuffer { x0: 0, y0: 0, width: w, height: h, frame_width: w, frame_height: h, ids, samples: Vec::new(), samples_with_planes: Vec::new(), view_proj: None };
         let class = |id: u32| if id == 3 { PickClass::Face } else { PickClass::Edge };
         let prio = |id: u32| if id == 3 { i32::MIN } else { 1 };
-        let pick = |d154: Option<f64>, d225: Option<f64>| buf.pick_reaching_exact((7, 7), (5, 7.0, f64::INFINITY, f64::INFINITY, 0), class, |_| 1, prio, |id| if id == 154 { d154 } else { d225 }.map(|d| (d, 7.0)));
+        let pick = |d154: Option<f64>, d225: Option<f64>| buf.pick_reaching_exact((7, 7), (5, 7.0, f64::INFINITY, f64::INFINITY, 0), class, |_| 1, prio, |id| if id == 154 { d154 } else { d225 }.map(|d| (d, 7.0, d)));
         assert_eq!(pick(None, None), Some(225), "pixels alone");
         assert_eq!(pick(Some(0.3), Some(1.0)), Some(154), "1 px down the upright");
         assert_eq!(pick(Some(0.1), Some(0.2)), Some(225), "at the corner");
         assert_eq!(pick(Some(0.34), Some(0.59)), Some(154), "s7 clicked a pixel right");
-        let on_upright = buf.pick_reaching_exact((6, 8), (5, 7.0, f64::INFINITY, f64::INFINITY, 0), class, |_| 1, prio, |id| Some((if id == 154 { 0.66 } else { 0.11 }, 7.0)));
+        let on_upright = buf.pick_reaching_exact((6, 8), (5, 7.0, f64::INFINITY, f64::INFINITY, 0), class, |_| 1, prio, |id| Some((if id == 154 { 0.66 } else { 0.11 }, 7.0, 0.0)));
         assert_eq!(on_upright, Some(154), "gu78-rect s7: the upright's pixel under the pointer, the other line nearer");
     }
 
@@ -4901,10 +4941,41 @@ mod tests {
         };
         let class = |id: u32| if id == 3 { PickClass::Face } else { PickClass::Edge };
         let prio = |id: u32| if id == 3 { i32::MIN } else { 1 };
-        let pick = |b: &PickBuffer, d154: f64, len154: f64| b.pick_reaching_exact((7, 7), (5, 7.0, f64::INFINITY, f64::INFINITY, 0), class, |_| 1, prio, |id| Some(if id == 154 { (d154, len154) } else { (0.1, 15.0) }));
+        let pick = |b: &PickBuffer, d154: f64, len154: f64| b.pick_reaching_exact((7, 7), (5, 7.0, f64::INFINITY, f64::INFINITY, 0), class, |_| 1, prio, |id| Some(if id == 154 { (d154, len154, 0.0) } else { (0.1, 15.0, 0.0) }));
         assert_eq!(pick(&with_dot((7, 7)), 0.1, 0.0), Some(225), "the dot under the pointer");
         assert_eq!(pick(&with_dot((7, 8)), 0.9, 0.0), Some(225), "the dot a pixel below the line");
         assert_eq!(pick(&with_dot((7, 8)), 0.9, 12.0), Some(225), "an upright seen at a slant: the line through the pointer");
+    }
+
+    /// Live hm1218-thinreach: over its face an edge with its line known is taken while that line comes within `far_exact`
+    /// of the pick square, whatever its pixels' distance (a rim 7.4 px off along the diagonal, 0.43 px past the square),
+    /// and not from 0.91 px past it; over another part's face only within the radius.
+    #[test]
+    fn an_edge_over_its_face_reaches_past_the_square_by_far_exact() {
+        let (w, h) = (21u32, 21u32);
+        let mut ids = vec![3u32; (w * h) as usize];
+        // A diagonal edge through (16, 16): its nearest pixel 6 px across and down from the pointer at (10, 10).
+        for k in 0..w as i32 {
+            let (x, y) = (k, 32 - k);
+            if (0..w as i32).contains(&y) {
+                ids[(y as u32 * w + x as u32) as usize] = 9;
+            }
+        }
+        let buf = PickBuffer { x0: 0, y0: 0, width: w, height: h, frame_width: w, frame_height: h, ids, samples: Vec::new(), samples_with_planes: Vec::new(), view_proj: None };
+        let class = |id: u32| if id == 3 { PickClass::Face } else { PickClass::Edge };
+        let pick = |square: f64, body9: u32| buf.pick_reaching_exact((10, 10), (5, 6.5, 0.6, 6.75, 7), class, |id| if id == 9 { body9 } else { 1 }, |id| i32::from(id == 9), |_| Some((7.4, 20.0, square)));
+        assert_eq!(pick(0.43, 1), Some(9), "0.43 px past the square");
+        assert_eq!(pick(0.91, 1), Some(3), "0.91 px past it: the face");
+        assert_eq!(pick(0.43, 2), Some(3), "over another part's face");
+    }
+
+    #[test]
+    fn a_segments_distance_from_a_square() {
+        let d = |a: [f64; 2], b: [f64; 2]| segment_square_distance(glam::DVec2::from(a), glam::DVec2::from(b), glam::DVec2::ZERO, 5.0);
+        assert!(d([-9.0, 0.0], [9.0, 0.0]).abs() < 1e-12, "through it");
+        assert!((d([7.0, -9.0], [7.0, 9.0]) - 2.0).abs() < 1e-12, "beside it");
+        assert!((d([0.0, 12.0], [12.0, 0.0]) - (6.0 * 2f64.sqrt() - 5.0 * 2f64.sqrt())).abs() < 1e-9, "past its corner");
+        assert!((d([8.0, 9.0], [8.0, 9.0]) - 5.0).abs() < 1e-12, "a point");
     }
 
     /// Live arc-reach-1203: a shown sketch curve with its polyline's distance known is taken within `line_exact`, whatever
@@ -4917,7 +4988,7 @@ mod tests {
             ids[(15 * w + x) as usize] = 9;
         }
         let buf = PickBuffer { x0: 0, y0: 0, width: w, height: h, frame_width: w, frame_height: h, ids, samples: Vec::new(), samples_with_planes: Vec::new(), view_proj: None };
-        let pick = |d: Option<f64>| buf.pick_reaching_exact((10, 10), (5, 7.0, f64::INFINITY, 6.75, 7), |_| PickClass::Line, |_| 0, |_| 1, |_| d.map(|d| (d, 20.0)));
+        let pick = |d: Option<f64>| buf.pick_reaching_exact((10, 10), (5, 7.0, f64::INFINITY, 6.75, 7), |_| PickClass::Line, |_| 0, |_| 1, |_| d.map(|d| (d, 20.0, d)));
         assert_eq!(pick(Some(6.62)), Some(9), "6.62 px off");
         assert_eq!(pick(Some(6.85)), None, "6.85 px off");
         assert_eq!(pick(None), Some(9), "its band's pixels 5 px off");
@@ -4927,7 +4998,7 @@ mod tests {
             ids[(16 * w + x) as usize] = 9;
         }
         let thin = PickBuffer { x0: 0, y0: 0, width: w, height: h, frame_width: w, frame_height: h, ids, samples: Vec::new(), samples_with_planes: Vec::new(), view_proj: None };
-        assert_eq!(thin.pick_reaching_exact((10, 10), (5, 7.0, f64::INFINITY, 6.75, 7), |_| PickClass::Line, |_| 0, |_| 1, |_| Some((6.1, 20.0))), Some(9), "a 1 px line 6 px off");
+        assert_eq!(thin.pick_reaching_exact((10, 10), (5, 7.0, f64::INFINITY, 6.75, 7), |_| PickClass::Line, |_| 0, |_| 1, |_| Some((6.1, 20.0, 1.1))), Some(9), "a 1 px line 6 px off");
         assert_eq!(thin.pick_reaching_exact((10, 10), (5, 7.0, f64::INFINITY, 6.75, 7), |_| PickClass::Line, |_| 0, |_| 1, |_| None), None, "without its polyline");
     }
 

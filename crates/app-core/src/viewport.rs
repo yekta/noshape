@@ -94,10 +94,13 @@ impl PickRules {
         let prio = |id| if skip(id) || covered(id) { i32::MIN } else { (self.prio)(id) };
         let centre = local.floor() + 0.5;
         let in_square = |q: DVec2| in_vertex_square(local, q, self.scale);
+        // Live's pick rectangle: from 5 px before the pointer to 6 px after it on each axis, its pixels' centres 5 px round
+        // the pointer's place plus half a pixel (device px; not rounded to the pixel grid).
+        let square = (local + 0.5 / self.scale, f64::from(self.reach.0) / self.scale);
         let exact = |id| match (self.class)(id) {
-            noshape_render::PickClass::Point | noshape_render::PickClass::SketchPoint => (self.point)(id).and_then(project).map(|q| (if in_square(q) { 0.0 } else { f64::INFINITY }, 0.0)),
-            noshape_render::PickClass::Line => (self.edge)(id, centre, &project),
-            _ => (self.edge)(id, local, &project),
+            noshape_render::PickClass::Point | noshape_render::PickClass::SketchPoint => (self.point)(id).and_then(project).map(|q| (if in_square(q) { 0.0 } else { f64::INFINITY }, 0.0, f64::INFINITY)),
+            noshape_render::PickClass::Line => (self.edge)(id, centre, square, &project),
+            _ => (self.edge)(id, local, square, &project),
         };
         let id = b.pick_reaching_exact(at, self.reach, |id| (self.class)(id), |id| (self.body)(id), prio, exact)?;
         // An edge drawn over an earlier part's twin gives that part's, when it may be picked.
@@ -230,9 +233,11 @@ pub const MANIP_REACH_ACROSS_PX: f64 = 14.0;
 /// batch 1); from 5 over the background ([`pick_radius_px`]).
 pub const EDGE_OVER_FACE_REACH: f64 = 6.0;
 
-/// How far an edge's projected line reaches over its face past the pick square, CSS px: live pk-occ-ps-ellipse-back
-/// takes the face with the top ellipse's line 6.31 px off.
-const EDGE_OVER_FACE_EXACT: f64 = 6.15;
+/// How far an edge's projected line reaches over its face past the pick square, device px: half the 1 px width live draws
+/// it into its pick rectangle (DEFAULT_LINE_WIDTH). Live hm1218-thinreach takes a chamfer's or a fillet's rim 0.26–0.44 px
+/// past the square (7.3–7.5 px off along the diagonal; hm1218-edit s157's right-click) and the face from 0.91;
+/// pk-occ-ps-ellipse-back the face with the top ellipse's line 0.83 px past it (6.31 px off, straight up).
+const EDGE_OVER_FACE_EXACT: f64 = 0.6;
 
 /// How far a shown sketch curve's drawn polyline reaches, CSS px from the pointer pixel's centre: live arc-reach-1203
 /// takes a line 6.62 px off and misses it 6.85 px off, either side.
@@ -960,7 +965,7 @@ impl Viewport {
             pick_priority: Arc::new(|_| 0),
             pick_class: Arc::new(|_| noshape_render::PickClass::Other),
             pick_body: Arc::new(|_| 0),
-            pick_edge_distance: Arc::new(|_, _, _| None),
+            pick_edge_distance: Arc::new(|_, _, _, _| None),
             pick_same_edge: Arc::new(|id| id),
             pick_cover: None,
             pick_point: Arc::new(|_| None),
@@ -1709,7 +1714,7 @@ impl Viewport {
             size: self.size(),
             radius: self.scene_radius(),
             scale: f64::from(self.scale),
-            reach: (pick_radius_px(self.scale), edge_reach_px(self.scale), EDGE_OVER_FACE_EXACT, LINE_EXACT, (LINE_EXACT * f64::from(self.scale)).ceil() as i32),
+            reach: (pick_radius_px(self.scale), edge_reach_px(self.scale), EDGE_OVER_FACE_EXACT / f64::from(self.scale), LINE_EXACT, (LINE_EXACT * f64::from(self.scale)).ceil() as i32),
         }
     }
 

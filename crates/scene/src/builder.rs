@@ -350,7 +350,7 @@ impl PickMap {
                 Some((i as u32 + 1, c.points.clone()))
             })
             .collect();
-        Arc::new(move |id, at, project| {
+        Arc::new(move |id, at, (centre, half), project| {
             let line = match curves.get(&id) {
                 Some(line) => line,
                 None => {
@@ -364,17 +364,17 @@ impl PickMap {
             };
             let pts: Vec<glam::DVec2> = line.iter().filter_map(|p| project(DVec3::new(f64::from(p[0]), f64::from(p[1]), f64::from(p[2])))).collect();
             if let [p] = pts.as_slice() {
-                return Some((p.distance(at), 0.0));
+                return Some((p.distance(at), 0.0, noshape_render::segment_square_distance(*p, *p, centre, half)));
             }
             let length = pts.windows(2).map(|w| w[0].distance(w[1])).sum();
             pts.windows(2)
                 .map(|w| {
                     let s = w[1] - w[0];
                     let u = ((at - w[0]).dot(s) / s.length_squared().max(1e-12)).clamp(0.0, 1.0);
-                    (w[0] + s * u).distance(at)
+                    ((w[0] + s * u).distance(at), noshape_render::segment_square_distance(w[0], w[1], centre, half))
                 })
-                .reduce(f64::min)
-                .map(|d| (d, length))
+                .reduce(|a, b| (a.0.min(b.0), a.1.min(b.1)))
+                .map(|(d, square)| (d, length, square))
         })
     }
     /// Each edge pick id's twin in an earlier body (the same line, both parts' edges where they meet), else the id

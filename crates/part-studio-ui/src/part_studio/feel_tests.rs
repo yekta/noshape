@@ -2055,6 +2055,60 @@ fn a_click_on_a_boss_tops_middle_picks_the_face(cx: &mut TestAppContext) {
     assert!(matches!(selection.as_slice(), [Reference::Face(_)]), "the boss's top face, got {selection:?}");
 }
 
+/// qa FACE-MENU-LAST-FEATURE, live2 hm1218-edit s157 and hm1218-thinreach (iso at 0.290 mm a px): the block 50 × 30 × 15
+/// with a Ø12 hole, its top rim chamfered 1 mm. Over the top face, 7.42 px from the chamfer's outer rim along the
+/// diagonal, live lights the rim and its right-click menu is the rim's (Edit Chamfer 1…, Fillet…, Chamfer…): an edge
+/// reaches over its face to its line's 0.43 px past the 11 × 11 px pick square. A pixel further left (0.91 px past it)
+/// the top face lights.
+#[gpui::test]
+fn an_edge_reaches_over_its_face_to_the_pick_squares_corner(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let start = serde_json::json!({"units": "mm", "features": [
+        {"type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{"corner_rectangle": [[0, 0], [50, 30]]}]},
+        {"type": "extrude", "name": "Extrude 1", "params": {"entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "15 mm", "operationType": "NEW"}},
+        {"type": "newSketch", "name": "Sketch 2", "plane": "Top", "shapes": [{"circle": [[25, 15], [31, 15]]}]},
+        {"type": "extrude", "name": "Extrude 2", "params": {"entities": ["Sketch 2 region 0"], "endBound": "BLIND", "depth": "15 mm", "operationType": "REMOVE", "oppositeDirection": false}},
+        {"type": "chamfer", "name": "Chamfer 1", "params": {"entities": ["edge through [31, 15, 15]"], "width": "1 mm"}}]});
+    let (window, view) = part_studio_from(cx, "thin-reach", Some(start));
+    wait_until(cx, window, |cx| view.read(cx).display.bodies.iter().any(|b| b.kind == noshape_model::display::BodyKind::Solid) && !view.read(cx).ui_busy());
+    // (Live's take at a device pixel ratio of 1: at 2 its line reaches half as far past the square, in px.)
+    at_scale(cx, window, 1.0);
+    cx.update(|cx| view.read(cx).viewport.clone()).update(cx, |vp, cx| {
+        let h = vp.size().y;
+        vp.camera.set_view(noshape_render::StandardView::Isometric);
+        vp.camera.target = glam::DVec3::new(0.025, 0.015, 0.015);
+        vp.camera.distance = 0.290289e-3 * h * 0.5 / (vp.camera.fov_y * 0.5).tan();
+        vp.request_frame(cx);
+    });
+    view.update(cx, |v, cx| v.hide_planes(None, cx));
+    draw(cx, window);
+    let pointer = Pointer::new(cx, window, &view);
+    // Live's pointer: (25, 5, 15) on the top face, rounded half a pixel right.
+    let s157 = cx.update(|cx| view.read(cx).viewport.read(cx).project(glam::DVec3::new(0.025, 0.005, 0.015)).unwrap()) + DVec2::new(0.5, 0.0);
+    let mut wrong = Vec::new();
+    pointer.move_to(cx, &view, s157);
+    let lit = cx.update(|cx| view.read(cx).hover.clone());
+    if !matches!(lit, Some(Reference::Edge(_))) {
+        wrong.push(format!("s157: the chamfer's rim lights, lit {lit:?}"));
+    }
+    pointer.right_click(cx, &view, s157);
+    let rows = cx.update(|cx| view.read(cx).context_menu.as_ref().map(|(_, m, _)| m.read(cx).labels()).unwrap_or_default());
+    let rows: Vec<String> = rows.into_iter().filter(|l| l != "———").take(4).collect();
+    if rows != ["Edit Chamfer 1…", "Show dependencies of Chamfer 1…", "Fillet…", "Chamfer…"] {
+        wrong.push(format!("s157's menu: the rim's, got {rows:?}"));
+    }
+    view.update(cx, |v, cx| v.close_context_menu(cx));
+    draw(cx, window);
+    let left = s157 - DVec2::new(1.0, 0.0);
+    pointer.move_to(cx, &view, left);
+    let lit = cx.update(|cx| view.read(cx).hover.clone());
+    if !matches!(lit, Some(Reference::Face(_))) {
+        wrong.push(format!("a pixel left (thinreach ch1-front-8px): the top face lights, lit {lit:?}"));
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
 /// Live dov357 (block, Top view): the origin's glyph, drawn over everything, covers the block's corner over it: the
 /// pointer there lights an edge, not the vertex (dov357-origin-plain-click, -near-inside 4.8 px off); the far corner
 /// lights its vertex (dov357-far-first).
