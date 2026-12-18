@@ -522,6 +522,21 @@ fn quadrants(c: &Curve2) -> Option<[(DVec2, bool); 4]> {
     Some([(*center + *major, true), (*center - *major, true), (*center + n, false), (*center - n, false)])
 }
 
+/// A snap onto a point of the sketch (an end, a centre, the Origin).
+fn snap_point(i: &Inference) -> bool {
+    matches!(i.kind, InferenceKind::Endpoint | InferenceKind::Center) && i.priority == 0 && i.entity.is_some()
+}
+
+/// A sketch point's rank among the points in reach (live hm1218-snapprio): a centre (and a model vertex) first, then a
+/// curve's end, then the Origin.
+fn point_rank(i: &Inference) -> u8 {
+    match i.entity {
+        Some(noshape_sketch::ORIGIN) => 2,
+        _ if i.kind == InferenceKind::Center => 0,
+        _ => 1,
+    }
+}
+
 /// Where a released Transform arrow drag's centre lands: within [`INFERENCE_PX`] of a point of the sketch as it stands (a
 /// point, a curve's centre, a circle's quadrant, the origin) it moves onto it along the arrow (live tf399-x-drag-4: 4.157 mm
 /// held, 4.957 after the release, the circle's centre on its old rim point; 10 mm, 17 px from any, kept).
@@ -816,6 +831,12 @@ pub struct SketchEditor {
     /// Whether the Tangent arc tool's first move from its start left the start's H/V with the end asleep
     /// ([`TANGENT_START_NEAR_PX`], [`TANGENT_START_SWEEP_DEG`]).
     tangent_start_aside: Option<bool>,
+    /// Where the pointer's last move started, `None` for the tool's first move (`live_point_pick`).
+    path_from: Option<DVec2>,
+    moved_in_tool: bool,
+    /// The point and the model vertex snapped to before the pointer's last move (`live_point_pick`).
+    held_point: Option<EntityId>,
+    held_vertex: Option<DVec2>,
     /// Where the pointer was before its move to the first click of the tool's shape.
     click_from: Option<DVec2>,
     /// A draw tool started while the pointer rests: nothing is drawn at it until it moves (live shortcuts-sk-1118).
@@ -1913,6 +1934,10 @@ impl SketchEditor {
             cursor: None,
             prev_cursor: None,
             tangent_start_aside: None,
+            path_from: None,
+            moved_in_tool: false,
+            held_point: None,
+            held_vertex: None,
             click_from: None,
             inference: None,
             snap_target: std::cell::Cell::new(None),
@@ -2153,6 +2178,7 @@ impl SketchEditor {
         self.picks.clear();
         self.inference = None;
         self.snap_target.set(None);
+        self.moved_in_tool = false;
         self.external_snap = None;
         self.fillet_session = None;
         self.pending_corner = None;
@@ -2703,6 +2729,12 @@ impl SketchEditor {
         {
             best = Some(on.clone());
         }
+        if !self.exact_inference
+            && best.as_ref().is_some_and(snap_point)
+            && let Some(x) = self.live_point_pick(p, all.iter().filter(|i| snap_point(i)))
+        {
+            best = Some(x.clone());
+        }
         // Elliptical arc: the end snaps to the construction ellipse's axis points.
         if self.tool == Tool::EllipticalArc
             && self.clicks.len() == 3
@@ -2751,6 +2783,37 @@ impl SketchEditor {
         let seen = sk.point(from).map(|s| self.screen_metric().map_or((p - s).length(), |m| m.len(p - s)))?;
         let (lo, hi) = TANGENT_START_SWEEP_DEG;
         Some(seen > self.world_per_px * TANGENT_START_NEAR_PX && !(lo..=hi).contains(&sweep))
+    }
+
+    /// Live's pick among the points in reach (hm1218-snapprio t1, t2: walks in 1 px steps and clicks jumped to): the point
+    /// snapped to before the move stays while in reach, whatever comes nearer; else the first point the move came into
+    /// reach of wins, then the rank, then the nearer. A tool's first move has no path, so the rank picks: a centre before
+    /// a curve's end before the Origin (c1: an arc's centre 7 px off before a line's end 1 px off; c5: a line's start
+    /// before the Origin).
+    fn live_point_pick<'a>(&self, p: DVec2, points: impl Iterator<Item = &'a Inference>) -> Option<&'a Inference> {
+        let points: Vec<&Inference> = points.collect();
+        if points.len() < 2 && self.held_point.is_none() {
+            return None;
+        }
+        if let Some(h) = points.iter().find(|i| self.held_point.is_some_and(|t| i.entity == Some(t))) {
+            return Some(h);
+        }
+        let key = |i: &Inference| (self.reach_entry(i.position, p, i.entity == Some(noshape_sketch::ORIGIN)), point_rank(i));
+        points.into_iter().min_by(|x, y| key(x).0.total_cmp(&key(y).0).then(key(x).1.cmp(&key(y).1)).then(x.distance.total_cmp(&y.distance)))
+    }
+
+    /// How far along the pointer's last move (0 at its start, 1 at the pointer) `q` came into a point's reach: its
+    /// square, shorter to the pointer's left, the Origin's smaller (`noshape_sketch::infer`). 1 for the tool's first move.
+    fn reach_entry(&self, q: DVec2, p: DVec2, origin: bool) -> f64 {
+        let Some(a) = self.path_from else { return 1.0 };
+        let r = self.world_per_px * INFERENCE_PX;
+        let left = r - self.world_per_px * noshape_sketch::inference::POINTER_RIGHT_SHORT_PX;
+        let reach = |at: DVec2| match self.screen_metric() {
+            Some(m) if origin => m.box_len(q - at) < r * noshape_sketch::inference::ORIGIN_SCREEN_REACH,
+            Some(m) => m.box_len(q - at) < r && (m.0 * (q - at)).x > -left,
+            None => (q - at).length() <= r * noshape_sketch::inference::POINT_REACH,
+        };
+        (0..=32).map(|k| f64::from(k) / 32.0).find(|t| reach(a.lerp(p, *t))).unwrap_or(1.0)
     }
 
     /// A circle's radius point tangent to a sketch line (its infinite line) or a circle or arc (its full circle): the
@@ -3180,6 +3243,15 @@ impl SketchEditor {
         {
             self.tangent_start_aside = self.tangent_start_left_aside(&data.sketch, from, p);
         }
+        if last != Some(p) {
+            self.path_from = last.filter(|_| self.moved_in_tool);
+        }
+        self.moved_in_tool = true;
+        self.held_point = self.snap_target.get();
+        self.held_vertex = match &self.external_snap {
+            Some(ExternalSnap::Vertex { position, .. }) => Some(*position),
+            _ => None,
+        };
         self.pointer_rests &= self.cursor == Some(p);
         self.dim_pick_rests &= self.cursor == Some(p);
         self.cursor = Some(p);
@@ -3528,9 +3600,30 @@ impl SketchEditor {
             i.constraints.iter().any(|c| matches!(c, AutoConstraint::OnCurve(_)))
                 && i.constraints.iter().any(|c| matches!(c, AutoConstraint::HorizontalLine | AutoConstraint::VerticalLine))
         };
+        // A model vertex against the sketch point lit: picked as `live_point_pick`, the vertex ranking with a centre (live
+        // hm1218-snapprio c3: a block's corner 7 px off before a line's start 1 px off on the tool's first move; close-zoom
+        // s3827, a drag onto the corner beside a line's midpoint).
+        let vertex_over_point = match (&snap, self.inference.as_ref(), self.cursor) {
+            (ExternalSnap::Vertex { position, .. }, Some(i), Some(c)) if snap_point(i) => {
+                let held_point = self.held_point.is_some_and(|t| i.entity == Some(t));
+                let held_vertex = self.held_vertex.is_some_and(|q| q.distance(*position) <= self.world_per_px * 1e-3);
+                if held_point || held_vertex {
+                    !held_point
+                } else {
+                    let entry = self.reach_entry(*position, c, false).total_cmp(&self.reach_entry(i.position, c, i.entity == Some(noshape_sketch::ORIGIN)));
+                    entry.then(0.cmp(&point_rank(i))).then(position.distance(c).total_cmp(&i.position.distance(c))).is_lt()
+                }
+            }
+            // (A sketch midpoint gives way to the vertex at once: c2 s592, the corner 9.1 px off.)
+            (ExternalSnap::Vertex { .. }, Some(i), _) => i.kind == InferenceKind::Midpoint && i.entity.is_some(),
+            _ => false,
+        };
         let strong = self.inference.as_ref().is_some_and(|i| matches!(i.kind, InferenceKind::Endpoint | InferenceKind::Midpoint | InferenceKind::Center) || level_on_curve(i));
-        if strong {
+        if strong && !vertex_over_point {
             return;
+        }
+        if vertex_over_point {
+            self.snap_target.set(None);
         }
         let distance = |q: DVec2| self.cursor.map(|c| (c - q).length()).unwrap_or(0.0);
         // A level aligned with a point on the snapped edge itself (the alignment runs along the edge): the level and the
@@ -6707,6 +6800,11 @@ impl SketchEditor {
     }
 
     pub fn tool_drag(&mut self, data: &mut SketchData, p: DVec2) -> EditOutcome {
+        if self.cursor != Some(p) {
+            self.path_from = self.cursor.filter(|_| self.moved_in_tool);
+        }
+        self.moved_in_tool = true;
+        self.held_point = self.snap_target.get();
         self.cursor = Some(p);
         if let Some(start) = self.dim_press
             && !self.below_drag_start(p - start)
@@ -22120,6 +22218,90 @@ mod tests {
         assert!(!at(&mut ed, &mut d, v(8.0, 0.0)), "8 px out: let go");
         assert!(at(&mut ed, &mut d, diagonal(8.0)), "8 px diagonally: lit");
         assert!(!at(&mut ed, &mut d, diagonal(11.0)), "11 px diagonally: let go");
+    }
+
+    /// Live hm1218-snapprio c1 (fit zoom; a level line's end and an arc's centre 5.8 px apart each way): the tool's first
+    /// move, jumped from afar, takes the centre in reach before the nearer end (s295: 1.3 px from the end, 9.4 from the
+    /// centre); the centre out of reach, the end (s277). Walked onto in 1 px steps, the end lit first stays till out of
+    /// reach to the pointer's left, then the centre (s156 / s160).
+    #[test]
+    fn a_tools_first_move_takes_an_arcs_centre_in_reach_before_a_nearer_line_end() {
+        let px = |x: f64, y: f64| v(x * PX, y * PX);
+        let setup = || {
+            let (mut ed, mut d) = editor(Tool::Line);
+            ed.screen_map = Some((DVec2::ZERO, v(PX, 0.0), v(0.0, -PX)));
+            let line = d.sketch.add_line(px(-33.0, 0.0), px(0.0, 0.0));
+            let arc = d.sketch.add_arc_angles(px(5.8, 5.8), 22.2 * PX, -0.2, 1.8);
+            let centre = d.sketch.entity(arc).and_then(|e| e.center()).expect("centre");
+            let end = d.sketch.entity(line).map(|e| e.point_refs()[1]).expect("end");
+            (ed, d, centre, end)
+        };
+        let lit = |ed: &mut SketchEditor, d: &mut SketchData, q: DVec2| {
+            ed.pointer_move(d, q, false, false);
+            ed.inference.as_ref().and_then(|i| i.entity)
+        };
+        let (mut ed, mut d, centre, _) = setup();
+        assert_eq!(lit(&mut ed, &mut d, px(-0.4, -1.2)), Some(centre), "first move: the centre in reach");
+        let (mut ed, mut d, _, end) = setup();
+        assert_eq!(lit(&mut ed, &mut d, px(-1.4, -2.2)), Some(end), "first move, the centre out of reach: the end");
+        let (mut ed, mut d, centre, end) = setup();
+        lit(&mut ed, &mut d, px(-30.0, -30.0));
+        for k in 0..=11 {
+            assert_eq!(lit(&mut ed, &mut d, px(-5.4 + f64::from(k), -6.2 + f64::from(k))), Some(end), "walked, the end held at step {k}");
+        }
+        assert_eq!(lit(&mut ed, &mut d, px(6.6, 5.8)), Some(centre), "the end out of reach: the centre");
+    }
+
+    /// Live hm1218-snapprio c5 (the Origin, a line's start 6 / 6.5 px off it): the tool's first move takes the start
+    /// before the Origin (s1768: 1.9 px from the start, 7 from the Origin); a click moved to in the tool from the Origin's
+    /// side takes the Origin, reached first on the way (s1870, the same spot).
+    #[test]
+    fn a_point_in_reach_goes_by_rank_on_a_tools_first_move_and_by_the_way_in_after() {
+        let px = |x: f64, y: f64| v(x * PX, y * PX);
+        let setup = || {
+            let (mut ed, mut d) = editor(Tool::Line);
+            ed.screen_map = Some((DVec2::ZERO, v(PX, 0.0), v(0.0, -PX)));
+            let line = d.sketch.add_line(px(6.0, 6.5), px(46.0, 28.5));
+            let start = d.sketch.entity(line).map(|e| e.point_refs()[0]).expect("start");
+            (ed, d, start)
+        };
+        let lit = |ed: &mut SketchEditor, d: &mut SketchData, q: DVec2| {
+            ed.pointer_move(d, q, false, false);
+            ed.inference.as_ref().and_then(|i| i.entity)
+        };
+        let at = px(4.6, 5.3);
+        let (mut ed, mut d, start) = setup();
+        assert_eq!(lit(&mut ed, &mut d, at), Some(start), "first move: the start");
+        let (mut ed, mut d, _) = setup();
+        let far = px(-48.4, -34.7);
+        for k in 0..3 {
+            lit(&mut ed, &mut d, far + (at - far) * (f64::from(k) / 3.0));
+        }
+        assert_eq!(lit(&mut ed, &mut d, at), Some(noshape_sketch::ORIGIN), "moved in from the Origin's side: the Origin");
+    }
+
+    /// Live hm1218-snapprio c3 (a line's start 5 / 6.5 px from a model vertex): the tool's first move takes the vertex in
+    /// reach before the nearer start (s1001: 1.6 px from the start, 9.7 from the vertex); the vertex out of reach, the
+    /// start (s983).
+    #[test]
+    fn a_tools_first_move_takes_a_model_vertex_in_reach_before_a_nearer_line_start() {
+        let px = |x: f64, y: f64| v(x * PX, y * PX);
+        let vertex = noshape_model::reference::Reference::SketchEntity { sketch: FeatureId(9), entity: 3 };
+        let corner = px(5.0, -6.5);
+        let snapped = |q: DVec2| {
+            let (mut ed, mut d) = editor(Tool::Line);
+            ed.screen_map = Some((DVec2::ZERO, v(PX, 0.0), v(0.0, -PX)));
+            let line = d.sketch.add_line(px(0.0, 0.0), px(-39.0, 28.0));
+            let start = d.sketch.entity(line).map(|e| e.point_refs()[0]).expect("start");
+            ed.pointer_move(&mut d, q, false, false);
+            let (dx, dy) = ((corner - q).x / PX, (corner - q).y / PX);
+            if dx.abs().max(dy.abs()) < 7.5 {
+                ed.apply_external_snap(ExternalSnap::Vertex { position: corner, reference: vertex.clone() });
+            }
+            (ed.external_snap.is_some(), ed.inference.as_ref().and_then(|i| i.entity) == Some(start))
+        };
+        assert_eq!(snapped(px(-1.4, 0.8)), (true, false), "first move: the vertex");
+        assert_eq!(snapped(px(-2.4, 1.8)), (false, true), "the vertex out of reach: the start");
     }
 
     /// A line's own vertical lets go where it lit, 8 px off plumb (live si451-reach-hv: 0-6 px, gone at 8; ui-parity
