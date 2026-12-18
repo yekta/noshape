@@ -35,11 +35,11 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   the hole (20,-20); STEP /root/bool-scratch/live-steps/34128-result.step; bool told. 09:37: psui first-studio row (live view/first-studio-1218, c327):
   Create > Document first studio fits 243.974 mm = added tab; 247.877 = the recorder's doc-new TEMPLATE copy (uip/template.json "live2 uip template mm",
   Top plane +-75 too; cause unknown, psui: not needed); camera hook ruled out (wheel notch undoes exactly). psui fixes replay starts (P3).
-- IN FLIGHT hovcomb (c325): sk t1-t3 + ps t3 queued ee6d068f9f (put.json Live text; ps t3: c325/fixok.py dropped the failed P4 'button ok' step,
-  backups *.withok). L2 unit l24-s2s re-takes ps t1, t2 (~10:05): then fixok.py each, check sum.py P4, put.py on put.json's ps t1/t2 entries, land,
-  tell psui (qa >200k: via lead).
-- IN FLIGHT psui 06:11 Line tool again / mid-chain: hm1218-linelit t1/t2 (c328/gen.py, 123 steps, facelit setup) on L4 unit l24-s4t. Then
-  sum (hov/sel/ch per shot, state tool), put.json, land, answer REQUESTS 06:11 row, tell psui.
+- DONE 12-18 10:0x: hovcomb all 6 takes queued: sk t1-t3 + ps t3 ee6d068f9f, ps t1/t2 d2b4ac1bd9 (c325/fixok.py dropped the failed P4 'button ok'
+  step in each ps take, backups *.withok; P4 transparent face preselects 10-245 ms). psui scores. hm1218-linelit t1=t2 f05db79580 (c328/gen.py,
+  c328/sum.py): under an ACTIVE Line tool no model face lights, mid-chain or after Escape + l (Escape ends the tool); psui changed ours to match.
+  REQUESTS rows 06:11, 06:57, 07:24, 07:30, 07:35 answered. Note: a step's sketch tool is state.sketch.tool (not state.sketchTool).
+- QUEUE: empty (10:02 12-18).
 - RECORDER: run.mjs writes <out>/<name>.jsonl per step; SIGTERM -> .partial.json; RESUME_FROM=k reruns setup_steps then >=k; c302/merge.py joins.
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
 - put.py refuses when main's seed differs (PUT_OVERWRITE=1). Chains: wait on count > base (base = count BEFORE the predecessor). Recorder 12-14.1 list.submenu (DECISIONS e67545864e).
