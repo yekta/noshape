@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-18 21:20 UTC. Read docs/DECISIONS.md
+Updated 2026-12-18 20:47 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -9,7 +9,7 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
     tell qa when snapprio lands; then qa close-zoom k4 s305 / k5 s559 (below); then P2 SKETCH-LINE-FROM-EDGE-VERTICAL
     with live2 hm1218-vperp (10a21501); then P2 SKETCH-PATTERN-DIRECTION-ANCHOR; then emptyq3; live2 hm1218-vars d/e
     (ab5b3dba) to check. Replay snapprio only as qa's chunks.)
-- 21:1x: QUEUED 573cd9e5 (skasm-mac snapprio + glyph, precheck passed); b39aff32 still queued. When they land: tell qa
+- 20:4x: QUEUED 573cd9e5 (skasm-mac snapprio + glyph, precheck passed); b39aff32 still queued. When they land: tell qa
   the shas (qa vperp rescore 0/2 330/842: s343/s372 tangent-arc extra HORIZONTAL = b39aff32; s160/s177/s211/s245/s387/
   s228 PERP vs H/V = SKETCH-LINE-FROM-EDGE-VERTICAL, waits for live2 vperp2 per lead; qa out
   /root/qa-scratch/suites/zzzzzzzzzzzvperp/out). My last qa reply may have been cut off: resend in full.
