@@ -6635,8 +6635,8 @@ impl PartStudioView {
             ed.selection.iter().copied().filter(|e| !is_line(*e)).chain(held_row).collect()
         };
         let all = if show_all {
-            // Each constraint once, on its first entity (live constraint-glyphs-1209).
-            all.into_iter().filter(|g| !g.copy).collect()
+            // Each constraint once, on its first entity (live constraint-glyphs-1209), but for the copies live draws there too.
+            all.into_iter().filter(|g| !g.copy || g.inert).collect()
         } else {
             let focus: Vec<noshape_sketch::EntityId> = hovered.into_iter().chain(recent.iter().copied()).chain(badged.iter().copied()).collect();
             ed.focus_glyphs(&data, all, &focus)
@@ -6680,6 +6680,15 @@ impl PartStudioView {
             }
             let (nx, ny) = (-dy / len, dx / len);
             Some(if ny < -1e-3 || (ny.abs() <= 1e-3 && nx < 0.0) { (-nx, -ny) } else { (nx, ny) })
+        };
+        // Show constraints on, a line's tile is on the right of the line as drawn (live2 hm1218-glyphs: drawn +x in a view
+        // whose x runs leftward, above it; te150h-c7-glyphs: below a line drawn rightward, right of one drawn upward).
+        let line_right = |e: noshape_sketch::EntityId| -> Option<(f32, f32)> {
+            let noshape_sketch::Curve2::Line { a, b } = data.sketch.curve(e)? else { return None };
+            let ((ax, ay), (bx, by)) = (project(a)?, project(b)?);
+            let (dx, dy) = (bx - ax, by - ay);
+            let len = (dx * dx + dy * dy).sqrt();
+            (len >= 1e-3).then(|| (-dy / len, dx / len))
         };
         let mut per_entity: HashMap<u32, usize> = HashMap::new();
         let mut boxes = Vec::new();
@@ -6756,6 +6765,7 @@ impl PartStudioView {
                         // A 10 px gap from the line to the tile's nearest corner: 20 px across a level or upright line,
                         // 24 off a slanted one (live te150h-c7-glyphs still, te151-trim-end-hover trim).
                         let off = if hover_only { -39.0 } else { 10.0 + 10.0 * (nx.abs() + ny.abs()) };
+                        let (nx, ny) = if hover_only { (nx, ny) } else { line_right(g.entity).unwrap_or((nx, ny)) };
                         (x + nx * off, y + ny * off, -10.0 - 11.0 * (n - 1.0) + 22.0 * kf, -9.0)
                     } else if arc_row {
                         // A hovered arc's row (Show constraints off): centred ~39 px straight above the arc's point where

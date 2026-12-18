@@ -1288,3 +1288,68 @@ fn a_click_on_the_origin_under_a_parts_corner_takes_the_origin(cx: &mut TestAppC
     let got = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().model_selection.clone());
     assert_eq!(got, vec![Reference::Origin], "the Origin, not the edge");
 }
+
+/// Live2 hm1218-glyphs s177-191 (te150h-c7-glyphs): Show constraints on, a line's tile sits on the right of the line as
+/// drawn: above one drawn leftward, below one drawn rightward. A tangent arc from its end adds the Tangent's copy after
+/// the Horizontal; a click on the copy selects nothing (not what lies under it), one on the Horizontal selects it.
+#[gpui::test]
+fn a_lines_tile_sits_right_of_the_line_as_drawn_and_its_copy_selects_nothing(cx: &mut TestAppContext) {
+    RENDERING.set(true);
+    for (from, to, above) in [((700., 300.), (500., 300.), true), ((500., 300.), (700., 300.), false)] {
+        let (window, view) = sketch_with(cx, if above { "line-tile-left" } else { "line-tile-right" }, Tool::Line);
+        click(cx, window, &view, from);
+        click(cx, window, &view, to);
+        keys(cx, window, &["escape"]);
+        let line = cx
+            .update(|cx| {
+                view.update(cx, |v, cx| {
+                    v.with_sketch(cx, |_, data| {
+                        let sk = &mut data.sketch;
+                        let line = sk.entities().find(|e| matches!(sk.curve(e.id), Some(noshape_sketch::Curve2::Line { .. }))).map(|e| e.id)?;
+                        if !sk.constraints().any(|c| matches!(c.kind, noshape_sketch::ConstraintKind::Horizontal { b: None, .. })) {
+                            sk.add_constraint(noshape_sketch::ConstraintKind::Horizontal { a: line, b: None }).unwrap();
+                        }
+                        Some(line)
+                    })
+                })
+            })
+            .flatten()
+            .expect("the line");
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::TangentArc, w, cx))).unwrap();
+        click(cx, window, &view, to);
+        click(cx, window, &view, (to.0, 400.));
+        keys(cx, window, &["escape"]);
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Select, w, cx))).unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        let find = |cx: &mut TestAppContext, f: fn(&noshape_sketch::ConstraintKind) -> bool| {
+            cx.update(|cx| view.update(cx, |v, cx| v.with_sketch(cx, |_, data| data.sketch.constraints().find(|c| f(&c.kind)).map(|c| c.id)))).flatten()
+        };
+        let horizontal = find(cx, |k| matches!(k, noshape_sketch::ConstraintKind::Horizontal { b: None, .. })).expect("the line's Horizontal");
+        let tangent = find(cx, |k| matches!(k, noshape_sketch::ConstraintKind::Tangent { .. })).expect("the arc's Tangent");
+        cx.update(|cx| {
+            view.update(cx, |v, cx| {
+                let ed = v.sketch.as_mut().expect("sketch mode");
+                ed.set_show_constraints(true);
+                ed.selection.clear();
+                ed.cursor = None;
+                cx.notify();
+            })
+        });
+        draw(cx, window);
+        let boxes = cx.update(|cx| view.read(cx).ui.glyph_boxes.clone());
+        let row: Vec<_> = boxes.iter().filter(|b| b.1 == line).copied().collect();
+        assert_eq!(row.iter().map(|b| b.0).collect::<Vec<_>>(), vec![horizontal, tangent], "the Horizontal, then the Tangent's copy: {boxes:?}");
+        assert_eq!(row[0].3 + 10.0 < 300.0, above, "above: {above}, tile at {row:?}");
+        let state = |cx: &mut TestAppContext| {
+            cx.update(|cx| view.read(cx).sketch.as_ref().map(|ed| (ed.selection.clone(), ed.selected_constraints.clone(), ed.model_selection.clone())).unwrap())
+        };
+        let pointer = Pointer::new(cx, window, &view);
+        let at = |b: (noshape_sketch::ConstraintId, noshape_sketch::EntityId, f32, f32)| DVec2::new(f64::from(b.2) + 10.0, f64::from(b.3) + 10.0);
+        pointer.move_to(cx, &view, at(row[1]));
+        pointer.click(cx, &view, at(row[1]));
+        assert_eq!(state(cx), (Vec::new(), Vec::new(), Vec::new()), "the copy selects nothing");
+        pointer.move_to(cx, &view, at(row[0]));
+        pointer.click(cx, &view, at(row[0]));
+        assert_eq!(state(cx), (Vec::new(), vec![horizontal], Vec::new()), "the Horizontal selected, nothing else");
+    }
+}

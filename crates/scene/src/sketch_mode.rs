@@ -454,6 +454,9 @@ pub struct GlyphInfo {
     /// A second entity's copy of the glyph: Show constraints on draws a constraint once, on its first entity (live
     /// constraint-glyphs-1209).
     pub copy: bool,
+    /// A copy live draws in the tile with Show constraints on too, and a click on it selects nothing (live2
+    /// hm1218-glyphs: a tangent arc's Tangent after the line's Horizontal, a Vertical's at its other point).
+    pub inert: bool,
 }
 
 /// How far inference reaches on screen, in pixels: snapping to points and curves, a line turning horizontal or
@@ -7352,6 +7355,7 @@ impl SketchEditor {
             // Live2 glyph-select: one glyph at a time, a click (Shift too) on another replaces it and drops the selected
             // curves and points; Shift+click on the selected one deselects it.
             Some(DragState::Glyph { moved: true, .. }) => EditOutcome::changed(),
+            Some(DragState::Glyph { constraint, entity, .. }) if self.show_constraints && self.constraint_glyphs(data).iter().any(|g| g.constraint == constraint && g.entity == entity && g.inert) => EditOutcome::none(),
             Some(DragState::Glyph { constraint, additive, .. }) => {
                 if additive && self.selected_constraints.contains(&constraint) {
                     self.selected_constraints.retain(|c| *c != constraint);
@@ -8611,7 +8615,8 @@ impl SketchEditor {
                 let offset = data.glyph_offsets.get(&glyph_key(c.id, e)).map(|o| DVec2::new(o[0], o[1]));
                 // The Origin's glyphs are the usual grey on white (live).
                 let external = c.kind.entities().iter().any(|x| sk.entity(*x).is_some_and(|x| x.external) && !is_origin(sk, *x));
-                out.push(GlyphInfo { constraint: c.id, icon, entity: e, anchor, on_point: is_point(sk, e), offset, external, copy: i > 0 });
+                let inert = i > 0 && matches!(c.kind, ConstraintKind::Tangent { .. } | ConstraintKind::Horizontal { b: Some(_), .. } | ConstraintKind::Vertical { b: Some(_), .. });
+                out.push(GlyphInfo { constraint: c.id, icon, entity: e, anchor, on_point: is_point(sk, e), offset, external, copy: i > 0, inert });
             }
         }
         // Use links: the use glyph on the projected entity and at its ends
@@ -8629,7 +8634,7 @@ impl SketchEditor {
             for g in at {
                 let Some(anchor) = glyph_anchor(sk, g) else { continue };
                 let offset = data.glyph_offsets.get(&glyph_key(cid, g)).map(|o| DVec2::new(o[0], o[1]));
-                out.push(GlyphInfo { constraint: cid, icon: "use", entity: g, anchor, on_point: is_point(sk, g), offset, external: true, copy: false });
+                out.push(GlyphInfo { constraint: cid, icon: "use", entity: g, anchor, on_point: is_point(sk, g), offset, external: true, copy: false, inert: false });
             }
         }
         // Shared ends: a Coincident glyph at each (live: one per corner of a
@@ -8645,7 +8650,7 @@ impl SketchEditor {
             let offset = data.glyph_offsets.get(&glyph_key(cid, p)).map(|o| DVec2::new(o[0], o[1]));
             let external = curves.iter().all(|c| sk.entity(*c).is_some_and(|x| x.external));
             let at = out.iter().position(|g| g.entity == p).unwrap_or(out.len());
-            out.insert(at, GlyphInfo { constraint: cid, icon: "coincident", entity: p, anchor, on_point: true, offset, external, copy: false });
+            out.insert(at, GlyphInfo { constraint: cid, icon: "coincident", entity: p, anchor, on_point: true, offset, external, copy: false, inert: false });
         }
         out
     }
@@ -11900,6 +11905,7 @@ fn glyph_entities(sk: &Sketch, k: &ConstraintKind) -> Vec<EntityId> {
         // a fillet, the cap of a slot; qa5 sketch tools); a tangent arc's on the arc and, a copy, on what it continues
         // (live2 hm1218-glyphs: the arc's middle, and after the line's Horizontal at its middle).
         Tangent { a, b } if tangent_arc_of(sk, a, b) => vec![b, a],
+        Tangent { a, b } if tangent_arc_of(sk, b, a) => vec![a, b],
         Tangent { a, .. } => vec![a],
         // Live (same behaviours): a Parallel or Perpendicular is drawn once, on
         // its first entity (a rectangle's on its bottom, left and top edges).
@@ -14372,6 +14378,32 @@ mod tests {
         assert!(on(circle).is_empty() && on(hole).is_empty(), "none on the circles: {glyphs:?}");
         assert_eq!(on(arc), vec![(tangent, false)], "the Tangent on the arc");
         assert_eq!(on(line), vec![(horizontal, false), (tangent, true)], "the Tangent's copy after the line's Horizontal");
+        // Drawn with the Tangent arc tool (its Tangent is the arc's, then the line's; live2 hm1218-glyphs s177).
+        let (mut ed, mut d) = editor(Tool::Line);
+        for p in [v(0.022, 0.03), v(0.034, 0.03)] {
+            click(&mut ed, &mut d, p);
+        }
+        ed.set_tool(Tool::TangentArc);
+        for p in [v(0.034, 0.03), v(0.034, 0.02)] {
+            click(&mut ed, &mut d, p);
+        }
+        let [Some(line), Some(arc)] = [EntityKind::Line, EntityKind::Arc].map(|k| d.sketch.entities().find(|e| e.kind() == k).map(|e| e.id)) else { panic!("{:?}", ed.message) };
+        let tangent = d.sketch.constraints().find(|c| matches!(c.kind, ConstraintKind::Tangent { .. })).unwrap().id;
+        let glyphs = ed.constraint_glyphs(&d);
+        let on = |e: EntityId| glyphs.iter().filter(|g| g.entity == e && g.constraint == tangent).map(|g| g.copy).collect::<Vec<_>>();
+        assert_eq!((on(arc), on(line)), (vec![false], vec![true]), "the tool's Tangent on the arc and, a copy, on the line: {glyphs:?}");
+        assert!(glyphs.iter().any(|g| g.constraint == tangent && g.entity == line && g.inert), "the copy is inert");
+        // Show constraints on, a click on the copy selects nothing; one on the arc's selects the Tangent.
+        ed.set_tool(Tool::Select);
+        ed.set_show_constraints(true);
+        for (e, picked) in [(line, Vec::new()), (arc, vec![tangent])] {
+            let at = d.sketch.point(d.sketch.endpoints(line).unwrap().0).unwrap();
+            ed.hover_constraint = Some(tangent);
+            ed.pressed_glyph = Some((tangent, e, false));
+            ed.tool_down(&mut d, at, None, false, false);
+            ed.tool_up(&mut d, at);
+            assert_eq!(ed.selected_constraints, picked, "pressed on the glyph on {e:?}");
+        }
     }
 
     /// The user's report (lead 12-18, live2 hm1218-glyphs): a click on the snapped centre's Concentric tile with the
