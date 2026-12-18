@@ -11897,19 +11897,36 @@ fn glyph_entities(sk: &Sketch, k: &ConstraintKind) -> Vec<EntityId> {
         OffsetPair { copy, .. } => vec![copy],
         Normal { line, curve } => vec![line, curve],
         // Live draws a tangent's glyph once, on its first entity (the line of
-        // a fillet, the cap of a slot; qa5 sketch tools).
+        // a fillet, the cap of a slot; qa5 sketch tools); a tangent arc's on the arc and, a copy, on what it continues
+        // (live2 hm1218-glyphs: the arc's middle, and after the line's Horizontal at its middle).
+        Tangent { a, b } if tangent_arc_of(sk, a, b) => vec![b, a],
         Tangent { a, .. } => vec![a],
         // Live (same behaviours): a Parallel or Perpendicular is drawn once, on
         // its first entity (a rectangle's on its bottom, left and top edges).
         Parallel { a, .. } | Perpendicular { a, .. } => vec![a],
         // Live 1716: one glyph, on the curve.
         Flow { a, .. } => vec![a],
-        // A circle's or arc's centre made concentric (its tool's snap to an edge's centre) shows on the curve, in its
-        // row left of it (live2 hm1216-gconc: none by the centre point).
+        // A centre snapped onto a model edge's centre shows by that point, the edge none (live2 hm1218-glyphs: both such
+        // tiles up-left of the centre); a Concentric between curves shows on each, in its row left of it (hm1216-gconc).
+        Concentric { a, b } if is_point(sk, a) && sk.entity(b).is_some_and(|x| x.external) => vec![a],
+        Concentric { a, b } if is_point(sk, b) && sk.entity(a).is_some_and(|x| x.external) => vec![b],
         Concentric { a, b } => vec![centre_owner(sk, a).unwrap_or(a), centre_owner(sk, b).unwrap_or(b)],
         Equal { a, b } | Collinear { a, b } | Curvature { a, b } => vec![a, b],
         _ => Vec::new(),
     }
+}
+
+/// Whether arc `arc` was drawn by the Tangent arc tool from an end of `from`: it starts or ends there and carries no
+/// radius (a sketch fillet's does) nor offset (a slot's cap).
+fn tangent_arc_of(sk: &Sketch, from: EntityId, arc: EntityId) -> bool {
+    let (Some((s, e)), Some((p, q))) = (sk.endpoints(arc), sk.endpoints(from)) else { return false };
+    sk.kind(arc) == Some(EntityKind::Arc)
+        && [s, e].iter().any(|x| *x == p || *x == q)
+        && !sk.constraints().any(|c| match c.kind {
+            ConstraintKind::Radius { curve, .. } | ConstraintKind::Diameter { curve, .. } => curve == arc,
+            ConstraintKind::Offset { .. } | ConstraintKind::OffsetPair { .. } => c.kind.entities().contains(&arc),
+            _ => false,
+        })
 }
 
 /// The circle or arc whose centre `p` is.
@@ -14319,6 +14336,68 @@ mod tests {
         ed.tool_down(&mut d, v(0.015, 0.005), None, false, false);
         ed.tool_up(&mut d, v(0.015, 0.005));
         assert!(ed.selection.is_empty() && d.sketch.entities().count() == n && ed.tool == Tool::Mirror);
+    }
+
+    /// A circle with its centre snapped onto a model circle's centre (that edge used, reference only), as live2
+    /// hm1218-glyphs draws: the hole's centre and the circle's at (15, 20) mm.
+    fn snapped_circle(d: &mut SketchData) -> (EntityId, EntityId, EntityId, ConstraintId) {
+        let sk = &mut d.sketch;
+        let hole_centre = sk.add_point(v(0.015, 0.02));
+        let hole = sk.add_circle_at(hole_centre, 0.005).unwrap();
+        for e in [hole, hole_centre] {
+            sk.set_external(e, true).unwrap();
+            sk.set_reference_only(e, true).unwrap();
+        }
+        let centre = sk.add_point(v(0.015, 0.02));
+        let circle = sk.add_circle_at(centre, 0.0079).unwrap();
+        let concentric = sk.add_constraint(ConstraintKind::Concentric { a: centre, b: hole }).unwrap();
+        (hole, centre, circle, concentric)
+    }
+
+    /// Live2 hm1218-glyphs (the user's "that concentric thing", lead 12-18): a centre snapped onto a model circle's
+    /// centre shows its Concentric by that centre (the tile up-left of it), none on either circle; a tangent arc's
+    /// Tangent sits on the arc, and its copy after the line's Horizontal in the line's row.
+    #[test]
+    fn a_snapped_centres_concentric_and_a_tangent_arcs_glyphs_are_lives() {
+        let (ed, mut d) = editor(Tool::Select);
+        let (hole, centre, circle, concentric) = snapped_circle(&mut d);
+        let line = d.sketch.add_line(v(0.022, 0.03), v(0.034, 0.03));
+        let horizontal = d.sketch.add_constraint(ConstraintKind::Horizontal { a: line, b: None }).unwrap();
+        let end = d.sketch.endpoints(line).unwrap().1;
+        let arc = d.sketch.tangent_arc(end, v(0.034, 0.02)).unwrap().curves[0];
+        let tangent = d.sketch.constraints().find(|c| matches!(c.kind, ConstraintKind::Tangent { .. })).unwrap().id;
+        let glyphs = ed.constraint_glyphs(&d);
+        let on = |e: EntityId| glyphs.iter().filter(|g| g.entity == e).map(|g| (g.constraint, g.copy)).collect::<Vec<_>>();
+        assert_eq!(on(centre), vec![(concentric, false)], "the Concentric by the snapped centre");
+        assert!(on(circle).is_empty() && on(hole).is_empty(), "none on the circles: {glyphs:?}");
+        assert_eq!(on(arc), vec![(tangent, false)], "the Tangent on the arc");
+        assert_eq!(on(line), vec![(horizontal, false), (tangent, true)], "the Tangent's copy after the line's Horizontal");
+    }
+
+    /// The user's report (lead 12-18, live2 hm1218-glyphs): a click on the snapped centre's Concentric tile with the
+    /// mouse moving a few px selects only the glyph and moves nothing; a drag past the drag start moves the tile alone.
+    #[test]
+    fn a_jittery_click_on_a_glyph_moves_no_geometry() {
+        for (px, drags) in [(2.0, false), (2.9, false), (12.0, true)] {
+            let (mut ed, mut d) = editor(Tool::Select);
+            let (_, centre, _, concentric) = snapped_circle(&mut d);
+            d.sketch.solve();
+            let geometry = |d: &SketchData| d.sketch.entities().map(|e| (e.id, d.sketch.point(e.id), format!("{:?}", d.sketch.curve(e.id)))).collect::<Vec<_>>();
+            let before = geometry(&d);
+            let at = v(0.015, 0.02) + v(-17.0, 17.0) * PX;
+            ed.pointer_move(&mut d, at, false, false);
+            ed.hover_constraint = Some(concentric);
+            ed.pressed_glyph = Some((concentric, centre, false));
+            ed.tool_down(&mut d, at, Some(centre), false, false);
+            for k in 1..=4 {
+                ed.tool_drag(&mut d, at + v(1.0, -1.0).normalize() * PX * px * f64::from(k) / 4.0);
+            }
+            ed.tool_up(&mut d, at + v(1.0, -1.0).normalize() * PX * px);
+            assert_eq!(geometry(&d), before, "{px} px: no geometry moved");
+            assert!(ed.selection.is_empty(), "{px} px: no entity selected");
+            assert!(drags || ed.selected_constraints == vec![concentric], "{px} px: the glyph selected");
+            assert_eq!(!d.glyph_offsets.is_empty(), drags, "{px} px: the tile moved only past the drag start");
+        }
     }
 
     /// Live2 om204-mirror-glyph-1211: Mirror with its line picked, a click on the line's lit Vertical tile selects the

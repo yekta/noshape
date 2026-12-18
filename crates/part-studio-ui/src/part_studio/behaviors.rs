@@ -170,7 +170,7 @@ pub(super) const ZOOM_WINDOW_PROMPT: &str = "Drag to create zoom bounding box.";
 /// 1's edge 11.9 px away (live's camera, 0.275 mm/px).
 const SELECT_OTHER_PICK_PX: f64 = 11.;
 /// The origin glyph's radius (11 px across): a model vertex under it isn't picked (live dov357-near-inside: 4.8 px off).
-const ORIGIN_COVER_PX: f64 = 5.5;
+pub(super) const ORIGIN_COVER_PX: f64 = 5.5;
 const SELECT_OTHER_MAX: usize = 20;
 pub(super) const SELECT_OTHER_SIZE: (f32, f32) = (220., 149.);
 /// Select other's height with nothing found ("(No selections found)", live 83 px).

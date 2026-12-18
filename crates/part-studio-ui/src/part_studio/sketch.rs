@@ -1218,11 +1218,12 @@ impl PartStudioView {
             }
             None => data.sketch.pick_on_screen_in(p, r, report, None, &|q| (q - p).length() <= r),
         }?;
-        // A sketch point on the Origin is taken before the Origin (live sk-1 dim-hv-two-points: the line's start there).
-        let at_origin = |x: &&noshape_sketch::Entity| !x.external && matches!(x.geometry, noshape_sketch::Geometry::Point { pos } if pos.length() < 1e-12);
-        let e = match crate::sketch_mode::is_origin(&data.sketch, e) {
-            true => data.sketch.entities().find(at_origin).map_or(e, |x| x.id),
-            false => e,
+        // A sketch point on the Origin is taken before the Origin (live sk-1 dim-hv-two-points: the line's start there);
+        // so is one on a model circle's centre its snap used (live2 hm1218-glyphs s240: the snapped circle's centre).
+        let on = |q: DVec2| move |x: &&noshape_sketch::Entity| !x.external && matches!(x.geometry, noshape_sketch::Geometry::Point { pos } if (pos - q).length() <= ed.world_per_px * 1e-3);
+        let e = match data.sketch.entity(e).filter(|x| x.external && x.reference_only).and_then(|_| data.sketch.point(e)) {
+            Some(q) => data.sketch.entities().find(on(q)).map_or(e, |x| x.id),
+            None => e,
         };
         // On its own curve, a curve's end takes over 8 px before it and the curve is back at 9 (live hover-pick-1120;
         // cn163-sym-lines s44: 9.4 px from a line's start, on the line, the line); on screen that is the point's square.
@@ -1362,6 +1363,7 @@ impl PartStudioView {
             let face = id.and_then(|i| built.picks.get(i)).is_some_and(|t| matches!(t.reference, Reference::Face(_)));
             let behind = face && vp.camera.forward().dot(ed.frame.normal) > 0.0;
             let own_region = || self.sketch_region_pick_at(p).filter(|i| built.picks.get(*i).is_some_and(|t| !self.is_imprinted_region(&t.reference)));
+            let id = self.origin_over_part(id, cx).or(id);
             return if region { near.or_else(|| self.sketch_region_pick_at(p)) } else if behind { near.or_else(own_region).or(id) } else { near.or(id) };
         };
         // A point in its reach beats the line the GPU picked (live2 11-17 hover-p0: 8 px off a corner, the corner).
@@ -1391,6 +1393,23 @@ impl PartStudioView {
         // plane from 7 px out in iso).
         let sketch_own = |i: u32| own(i).is_some() || built.picks.get(i).is_some_and(|t| matches!(&t.reference, Reference::SketchRegion { sketch, .. } if *sketch == ed.feature));
         near.and_then(pick_of).or_else(|| self.sketch_region_pick_at(p)).or_else(|| vp.pick_at_pointer_without(&sketch_own).flatten())
+    }
+
+    /// With no tool, the shown Origin in place of a part's edge or corner the GPU picked under it (live2 hm1218-glyphs
+    /// s270: in a sketch on the plate's top, a click on the Origin below its corner takes the Origin, not an edge there;
+    /// the Dimension tool takes the edge, feel's the_dimension_tool_on_the_origin_corner_takes_the_x_edge).
+    fn origin_over_part(&self, id: Option<u32>, cx: &App) -> Option<u32> {
+        if self.sketch.as_ref()?.tool != Tool::Select {
+            return None;
+        }
+        let built = self.built.as_ref()?;
+        let t = built.picks.get(id?)?;
+        if !matches!(t.kind, crate::scene_builder::PickKind::Vertex | crate::scene_builder::PickKind::Edge) || !self.opts.show_origin {
+            return None;
+        }
+        let vp = self.viewport.read(cx);
+        let at = vp.project(DVec3::ZERO)?;
+        (at.distance(vp.pointer_position()) <= super::behaviors::ORIGIN_COVER_PX).then(|| built.picks.ids_for(&Reference::Origin).first().copied()).flatten()
     }
 
     /// What Trim takes at plane point `p`: a lone point in reach, else the nearest curve in reach.
@@ -2364,7 +2383,9 @@ impl PartStudioView {
                     let other_sketch = |r: &Reference| matches!(r, Reference::SketchEntity { sketch, .. } if Some(*sketch) != own);
                     // A part edge's lit midpoint too (live pk-occ-sk-hidden-left-edge: POINT Part 1, as in the Part Studio).
                     let midpoint = self.hover.clone().filter(|r| matches!(r, Reference::Implicit { inference: noshape_model::reference::Inference::Midpoint, .. }));
-                    let model = self.other_sketch_point_at(*position, cx).or_else(|| self.lit_vertex_at(*position, cx)).or(midpoint).or_else(|| self.model_edge_at(*position, cx)).or_else(|| self.hover.clone().filter(|r| matches!(r, Reference::Edge(_) | Reference::Vertex(_) | Reference::Origin) || other_sketch(r)));
+                    // The lit Origin over a part's corner too (live2 hm1218-glyphs s270), before the edges there.
+                    let origin = self.hover.clone().filter(|r| *r == Reference::Origin);
+                    let model = self.other_sketch_point_at(*position, cx).or(origin).or_else(|| self.lit_vertex_at(*position, cx)).or(midpoint).or_else(|| self.model_edge_at(*position, cx)).or_else(|| self.hover.clone().filter(|r| matches!(r, Reference::Edge(_) | Reference::Vertex(_) | Reference::Origin) || other_sketch(r)));
                     // A plane or a part's face: selected on release unless the press becomes a box (live2 Part 2; live
                     // pi160-int-preselect, pi175-pierce-face).
                     let plane = self.hover.clone().filter(|r| matches!(r, Reference::Plane(_) | Reference::FeaturePlane(_) | Reference::ConstructionPlane { .. } | Reference::Face(_)) && !self.is_own_sketch_plane(r, cx));
