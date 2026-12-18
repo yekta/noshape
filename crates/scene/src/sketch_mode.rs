@@ -11209,7 +11209,7 @@ fn pattern_dimensions_after(data: &SketchData, last: Option<u32>) -> Vec<Constra
 
 fn link_linear_pattern(data: &mut SketchData, seeds: &[EntityId], groups: &[Vec<EntityId>], step: DVec2, wpp: f64) -> Option<EntityId> {
     let sk = &mut data.sketch;
-    let seed_points: Vec<EntityId> = seeds
+    let mut seed_points: Vec<EntityId> = seeds
         .iter()
         .flat_map(|e| if is_point(sk, *e) { vec![*e] } else { sk.entity(*e).map(|x| x.point_refs().to_vec()).unwrap_or_default() })
         .fold(Vec::new(), |mut acc, p| {
@@ -11220,7 +11220,14 @@ fn link_linear_pattern(data: &mut SketchData, seeds: &[EntityId], groups: &[Vec<
         });
     let tol = step.length().max(1e-9) * 1e-7;
     let find = |sk: &Sketch, g: &[EntityId], at: DVec2| g.iter().copied().find(|e| is_point(sk, *e) && sk.point(*e).is_some_and(|q| (q - at).length() <= tol));
-    let s0 = *seed_points.first()?;
+    // The direction starts at the seeds' leftmost point, the lowest of a tie (live2 hm1218-patdir 1-6, patclick a-g).
+    let at = |e: &EntityId| sk.point(*e).unwrap_or(DVec2::INFINITY);
+    let lead = (0..seed_points.len()).min_by(|i, j| {
+        let (a, b) = (at(&seed_points[*i]), at(&seed_points[*j]));
+        if (a.x - b.x).abs() <= tol { a.y.total_cmp(&b.y) } else { a.x.total_cmp(&b.x) }
+    })?;
+    seed_points.swap(0, lead);
+    let s0 = seed_points[0];
     let p0 = sk.point(s0)?;
     let first0 = groups.first().and_then(|g| find(sk, g, p0 + step))?;
     for (k, g) in groups.iter().enumerate() {
@@ -21482,6 +21489,36 @@ mod tests {
         assert!(d.sketch.solve().is_solved());
         let radii: Vec<f64> = d.sketch.entities().filter_map(|e| match d.sketch.curve(e.id) { Some(Curve2::Circle { radius, .. }) => Some(radius), _ => None }).collect();
         assert!(radii.iter().all(|r| (r - radii[0]).abs() < 1e-9), "{radii:?}");
+    }
+
+    /// Live2 hm1218-patdir 1-6: a linear pattern's direction line starts at the seeds' leftmost point, the lowest of
+    /// a tie, whichever seed was picked first and whichever way a line was drawn.
+    #[test]
+    fn a_linear_patterns_direction_starts_at_the_seeds_leftmost_point() {
+        let mm = |x: f64, y: f64| v(x, y) * 1e-3;
+        type Seg = ((f64, f64), (f64, f64));
+        let cases: [(&[Seg], (f64, f64)); 6] = [
+            (&[((0.0, 0.0), (10.19, 0.0)), ((20.1, -9.78), (30.01, -9.78))], (0.0, 0.0)),
+            (&[((0.0, 0.0), (0.0, 10.05)), ((10.19, 0.0), (10.19, 9.22))], (0.0, 0.0)),
+            (&[((10.19, 0.0), (0.0, 0.0))], (0.0, 0.0)),
+            (&[((0.0, 0.0), (10.19, -9.78))], (0.0, 0.0)),
+            (&[((0.0, -9.78), (10.19, -9.78)), ((0.0, 0.0), (10.19, 0.0))], (0.0, -9.78)),
+            (&[((0.0, 0.0), (10.02, 0.0)), ((-4.99, -0.48), (5.01, -0.48))], (-4.99, -0.48)),
+        ];
+        for (n, (lines, start)) in cases.iter().enumerate() {
+            let (mut ed, mut d) = editor(Tool::Select);
+            ed.selection = lines.iter().map(|(a, b)| d.sketch.add_line(mm(a.0, a.1), mm(b.0, b.1))).collect();
+            ed.set_tool(Tool::LinearPattern);
+            ed.pattern_count = 2;
+            ed.pattern_distance = 0.025;
+            ed.pattern_angle = 0.0;
+            click(&mut ed, &mut d, mm(60.0, 60.0));
+            let line = d.sketch.entities().find(|e| e.kind() == EntityKind::Line && e.construction).map(|e| e.id).expect("direction line");
+            let (a, b) = d.sketch.endpoints(line).expect("ends");
+            let (a, b) = (d.sketch.point(a).expect("start"), d.sketch.point(b).expect("end"));
+            assert!((a - mm(start.0, start.1)).length() < 1e-9, "case {}: from {:?}", n + 1, a * 1e3);
+            assert!((b - a - mm(25.0, 0.0)).length() < 1e-9, "case {}: to {:?}", n + 1, b * 1e3);
+        }
     }
 
     /// Live sketch/2222 (icons2): a hovered linear pattern glyph lights every circle secondary yellow, the seed's
