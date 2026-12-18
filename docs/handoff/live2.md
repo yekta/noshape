@@ -39,7 +39,14 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   step in each ps take, backups *.withok; P4 transparent face preselects 10-245 ms). psui scores. hm1218-linelit t1=t2 f05db79580 (c328/gen.py,
   c328/sum.py): under an ACTIVE Line tool no model face lights, mid-chain or after Escape + l (Escape ends the tool); psui changed ours to match.
   REQUESTS rows 06:11, 06:57, 07:24, 07:30, 07:35 answered. Note: a step's sketch tool is state.sketch.tool (not state.sketchTool).
-- QUEUE: empty (10:02 12-18).
+- NEXT (lead 10:1x, relay live2-c153-0750.md): hm1218-snapprio, the user's "snapping glitches". Synthetic only, 2 takes, then skasm (snap rules) + qa.
+  Sketch on a model face with crowded inference candidates: arc centre ~5 px from a line end; a midpoint near two model edges' intersection;
+  a model vertex near a sketch endpoint; a tangent-arc end near a model edge midpoint; the Origin near a line end. Line tool walks over each
+  cluster in 1-2 px steps (which candidate lights + which constraint the click adds, per step); clicks + drags (endpoint dropped on a crowded
+  spot; fast vs slow mouse); zoom fit + one closer. Plan: new dir c329. Inference reader = l24/b45/js/infhook.js (breakpoint on woolsthorpe
+  getInference, logs window.__ilog) + infread.js. BUT infhook moves the mouse (DECISIONS 42ca3ca1fe: js only reads): make a read-only copy that
+  only sets the breakpoint (the walk's hover steps trigger getInference). Per step also skall.js (constraints after each click), hlog, shot.
+- QUEUE after snapprio: empty.
 - RECORDER: run.mjs writes <out>/<name>.jsonl per step; SIGTERM -> .partial.json; RESUME_FROM=k reruns setup_steps then >=k; c302/merge.py joins.
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
 - put.py refuses when main's seed differs (PUT_OVERWRITE=1). Chains: wait on count > base (base = count BEFORE the predecessor). Recorder 12-14.1 list.submenu (DECISIONS e67545864e).
