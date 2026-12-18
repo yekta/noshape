@@ -1,7 +1,7 @@
 {
  "name": "ev1215-probe-config-switch-undo-button-2",
  "start": "config-blocks",
- "about": "Request psui 11-28 01:5x item 3, part 3: config-blocks (the lane copy reopens on its last-viewed Large), Part Studio 1, Size \u203a Small, \u203a Large, then the toolbar Undo twice and Redo; a read-only js step reads the Size box after each. Live (L4 copy on Small): Small leaves Undo off; Large turns it on (tooltip 'Undo (cmd+z/ctrl+z)'); the toolbar Undo puts the box back to Small (Undo off, Redo on), a second Undo does nothing; Redo returns to Large.",
+ "about": "Request psui 11-28 01:5x item 3, part 3: config-blocks (the lane copy reopens on its last-viewed Large), Part Studio 1, Size \u203a Small, \u203a Large, then the toolbar Undo twice and Redo; a read-only js step reads the Size box after each. Live (retaken 12-18 on L2 after a recorder fix: the 12-15 take clicked the lane doc's own 'Part Studio 1' tab, not the run's copy; this copy opens on Large): Size reads Large, Undo off. Size \u203a Small: Undo on. \u203a Large: Undo on. Toolbar Undo: Size Small, Undo and Redo on. Undo again: Large, Undo off, Redo on. Redo: Small, Undo and Redo on. x",
  "steps": [
   {
    "do": "click",

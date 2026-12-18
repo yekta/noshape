@@ -1,6 +1,6 @@
 {
  "scenario": "ev1215-probe-config-switch-undo-button-2",
- "recorded": "2026-12-15T01:08:11.996Z",
+ "recorded": "2026-12-18T14:11:45.576Z",
  "app": {
   "name": "live",
   "version": "web runtime 4c2d0459d25659e861f8",
@@ -9,15 +9,15 @@
    1919,
    992
   ],
-  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-15.1"
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
  },
  "live": {
-  "document": "060c0461ca301a2c112f155e",
-  "workspace": "96663039d748842f7c25efc6",
-  "element": "d66f1f040ebce9de347e89f2",
+  "document": "644517511b64134f38edd2ae",
+  "workspace": "b3f761018dee07404eee9fb0",
+  "element": "6e5e06838bf4f107c3e32885",
   "start": "config-blocks",
-  "startElement": "1e02ef8ec3c2e3dc2f09fdc9",
-  "runner": "live2 .nstate-uip-4.json"
+  "startElement": "a15dc1f8063c0fe3b7b6d20d",
+  "runner": "live2 .nstate-uip-2.json"
  },
  "start": {
   "focus": {
@@ -177,16 +177,16 @@
     }
    },
    "ok": true,
-   "ti": 38969,
-   "tmove": 40011,
+   "ti": 35472,
+   "tmove": 36423,
    "moves": 2,
-   "tdown": 41886,
+   "tdown": 38316,
    "at": [
     953,
     976
    ],
    "atExact": [
-    953.390625,
+    953.171875,
     975.5
    ],
    "state": {
@@ -287,8 +287,8 @@
     },
     "measure": null
    },
-   "t": 46134,
-   "te": 46135,
+   "t": 41980,
+   "te": 41981,
    "shot": "ev1215-probe-config-switch-undo-button-2-s01.png"
   },
   {
@@ -299,7 +299,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 46504,
+   "ti": 42277,
    "state": {
     "focus": {
      "kind": "none"
@@ -398,8 +398,8 @@
     },
     "measure": null
    },
-   "t": 49975,
-   "te": 49975
+   "t": 45628,
+   "te": 45628
   },
   {
    "step": 3,
@@ -408,9 +408,9 @@
     "file": "/root/live2-scratch/l24/c216/cfg.js"
    },
    "ok": true,
-   "ti": 49975,
+   "ti": 45628,
    "js": [
-    "Small@80,114 "
+    "Large@80,114 "
    ],
    "state": {
     "focus": {
@@ -510,8 +510,8 @@
     },
     "measure": null
    },
-   "t": 52009,
-   "te": 52009,
+   "t": 47484,
+   "te": 47484,
    "shot": "ev1215-probe-config-switch-undo-button-2-s03.png"
   },
   {
@@ -524,10 +524,10 @@
     }
    },
    "ok": true,
-   "ti": 52302,
-   "tmove": 52378,
+   "ti": 47701,
+   "tmove": 47748,
    "moves": 4,
-   "tdown": 54995,
+   "tdown": 50133,
    "at": [
     154,
     125
@@ -602,7 +602,7 @@
     ],
     "partsHeading": "Parts (2)",
     "undo": {
-     "undo": false,
+     "undo": true,
      "redo": false
     },
     "message": null,
@@ -641,8 +641,8 @@
     },
     "measure": null
    },
-   "t": 58558,
-   "te": 58558,
+   "t": 53624,
+   "te": 53624,
    "shot": "ev1215-probe-config-switch-undo-button-2-s04.png"
   },
   {
@@ -653,7 +653,7 @@
     "ms": 3000
    },
    "ok": true,
-   "ti": 58781,
+   "ti": 53843,
    "state": {
     "focus": {
      "kind": "other",
@@ -720,7 +720,7 @@
     ],
     "partsHeading": "Parts (2)",
     "undo": {
-     "undo": false,
+     "undo": true,
      "redo": false
     },
     "message": null,
@@ -759,8 +759,8 @@
     },
     "measure": null
    },
-   "t": 63702,
-   "te": 63702
+   "t": 58701,
+   "te": 58701
   },
   {
    "step": 6,
@@ -769,7 +769,7 @@
     "file": "/root/live2-scratch/l24/c216/cfg.js"
    },
    "ok": true,
-   "ti": 63702,
+   "ti": 58701,
    "js": [
     "Small@80,114 "
    ],
@@ -839,7 +839,7 @@
     ],
     "partsHeading": "Parts (2)",
     "undo": {
-     "undo": false,
+     "undo": true,
      "redo": false
     },
     "message": null,
@@ -878,8 +878,8 @@
     },
     "measure": null
    },
-   "t": 65608,
-   "te": 65608,
+   "t": 60563,
+   "te": 60563,
    "shot": "ev1215-probe-config-switch-undo-button-2-s06.png"
   },
   {
@@ -892,10 +892,10 @@
     }
    },
    "ok": true,
-   "ti": 65854,
-   "tmove": 65903,
+   "ti": 60806,
+   "tmove": 60853,
    "moves": 4,
-   "tdown": 66304,
+   "tdown": 61224,
    "at": [
     154,
     125
@@ -1009,8 +1009,8 @@
     },
     "measure": null
    },
-   "t": 69993,
-   "te": 69993,
+   "t": 64681,
+   "te": 64681,
    "shot": "ev1215-probe-config-switch-undo-button-2-s07.png"
   },
   {
@@ -1021,7 +1021,7 @@
     "ms": 3000
    },
    "ok": true,
-   "ti": 70216,
+   "ti": 64885,
    "state": {
     "focus": {
      "kind": "other",
@@ -1127,8 +1127,8 @@
     },
     "measure": null
    },
-   "t": 75184,
-   "te": 75184
+   "t": 69715,
+   "te": 69715
   },
   {
    "step": 9,
@@ -1137,7 +1137,7 @@
     "file": "/root/live2-scratch/l24/c216/cfg.js"
    },
    "ok": true,
-   "ti": 75184,
+   "ti": 69716,
    "js": [
     "Large@80,114 "
    ],
@@ -1246,8 +1246,8 @@
     },
     "measure": null
    },
-   "t": 77121,
-   "te": 77121,
+   "t": 71564,
+   "te": 71564,
    "shot": "ev1215-probe-config-switch-undo-button-2-s09.png"
   },
   {
@@ -1257,7 +1257,7 @@
     "name": "large"
    },
    "ok": true,
-   "ti": 77371,
+   "ti": 71768,
    "shot": "/root/live2-scratch/l24/ev/shots/ev1215-probe-config-switch-undo-button-2-large.png",
    "state": {
     "focus": {
@@ -1364,8 +1364,8 @@
     },
     "measure": null
    },
-   "t": 79496,
-   "te": 79496
+   "t": 73806,
+   "te": 73806
   },
   {
    "step": 11,
@@ -1377,8 +1377,8 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 79496,
-   "tmove": 79535,
+   "ti": 73806,
+   "tmove": 73838,
    "moves": 1,
    "at": [
     58,
@@ -1493,8 +1493,8 @@
     },
     "measure": null
    },
-   "t": 83278,
-   "te": 83278,
+   "t": 77370,
+   "te": 77370,
    "shot": "ev1215-probe-config-switch-undo-button-2-s11.png"
   },
   {
@@ -1506,10 +1506,10 @@
     }
    },
    "ok": true,
-   "ti": 83520,
-   "tmove": 83567,
+   "ti": 77589,
+   "tmove": 77629,
    "moves": 2,
-   "tdown": 83866,
+   "tdown": 77927,
    "at": [
     58,
     58
@@ -1577,7 +1577,7 @@
     ],
     "partsHeading": "Parts (2)",
     "undo": {
-     "undo": false,
+     "undo": true,
      "redo": true
     },
     "message": null,
@@ -1616,8 +1616,8 @@
     },
     "measure": null
    },
-   "t": 85826,
-   "te": 85826,
+   "t": 79829,
+   "te": 79829,
    "shot": "ev1215-probe-config-switch-undo-button-2-s12.png"
   },
   {
@@ -1628,7 +1628,7 @@
     "ms": 3000
    },
    "ok": true,
-   "ti": 86043,
+   "ti": 80046,
    "state": {
     "focus": {
      "kind": "none"
@@ -1688,7 +1688,7 @@
     ],
     "partsHeading": "Parts (2)",
     "undo": {
-     "undo": false,
+     "undo": true,
      "redo": true
     },
     "message": null,
@@ -1727,8 +1727,8 @@
     },
     "measure": null
    },
-   "t": 90965,
-   "te": 90965
+   "t": 84887,
+   "te": 84887
   },
   {
    "step": 14,
@@ -1737,7 +1737,7 @@
     "file": "/root/live2-scratch/l24/c216/cfg.js"
    },
    "ok": true,
-   "ti": 90965,
+   "ti": 84887,
    "js": [
     "Small@80,114 "
    ],
@@ -1800,7 +1800,7 @@
     ],
     "partsHeading": "Parts (2)",
     "undo": {
-     "undo": false,
+     "undo": true,
      "redo": true
     },
     "message": null,
@@ -1839,8 +1839,8 @@
     },
     "measure": null
    },
-   "t": 92891,
-   "te": 92891,
+   "t": 86729,
+   "te": 86729,
    "shot": "ev1215-probe-config-switch-undo-button-2-s14.png"
   },
   {
@@ -1850,7 +1850,7 @@
     "name": "undone1"
    },
    "ok": true,
-   "ti": 93197,
+   "ti": 86934,
    "shot": "/root/live2-scratch/l24/ev/shots/ev1215-probe-config-switch-undo-button-2-undone1.png",
    "state": {
     "focus": {
@@ -1911,7 +1911,7 @@
     ],
     "partsHeading": "Parts (2)",
     "undo": {
-     "undo": false,
+     "undo": true,
      "redo": true
     },
     "message": null,
@@ -1950,8 +1950,8 @@
     },
     "measure": null
    },
-   "t": 95289,
-   "te": 95289
+   "t": 88929,
+   "te": 88929
   },
   {
    "step": 16,
@@ -1962,10 +1962,10 @@
     }
    },
    "ok": true,
-   "ti": 95289,
-   "tmove": 95334,
+   "ti": 88929,
+   "tmove": 88964,
    "moves": 2,
-   "tdown": 95615,
+   "tdown": 89243,
    "at": [
     58,
     58
@@ -2072,8 +2072,8 @@
     },
     "measure": null
    },
-   "t": 97542,
-   "te": 97542,
+   "t": 91098,
+   "te": 91098,
    "shot": "ev1215-probe-config-switch-undo-button-2-s16.png"
   },
   {
@@ -2084,7 +2084,7 @@
     "ms": 3000
    },
    "ok": true,
-   "ti": 97770,
+   "ti": 91298,
    "state": {
     "focus": {
      "kind": "none"
@@ -2183,8 +2183,8 @@
     },
     "measure": null
    },
-   "t": 102673,
-   "te": 102673
+   "t": 96150,
+   "te": 96150
   },
   {
    "step": 18,
@@ -2193,9 +2193,9 @@
     "file": "/root/live2-scratch/l24/c216/cfg.js"
    },
    "ok": true,
-   "ti": 102673,
+   "ti": 96150,
    "js": [
-    "Small@80,114 "
+    "Large@80,114 "
    ],
    "state": {
     "focus": {
@@ -2295,8 +2295,8 @@
     },
     "measure": null
    },
-   "t": 104601,
-   "te": 104601,
+   "t": 97995,
+   "te": 97995,
    "shot": "ev1215-probe-config-switch-undo-button-2-s18.png"
   },
   {
@@ -2306,7 +2306,7 @@
     "name": "undone2"
    },
    "ok": true,
-   "ti": 104835,
+   "ti": 98194,
    "shot": "/root/live2-scratch/l24/ev/shots/ev1215-probe-config-switch-undo-button-2-undone2.png",
    "state": {
     "focus": {
@@ -2406,8 +2406,8 @@
     },
     "measure": null
    },
-   "t": 106970,
-   "te": 106970
+   "t": 100222,
+   "te": 100222
   },
   {
    "step": 20,
@@ -2418,10 +2418,10 @@
     }
    },
    "ok": true,
-   "ti": 106970,
-   "tmove": 107013,
+   "ti": 100222,
+   "tmove": 100253,
    "moves": 2,
-   "tdown": 107358,
+   "tdown": 100573,
    "at": [
     92,
     58
@@ -2490,7 +2490,7 @@
     "partsHeading": "Parts (2)",
     "undo": {
      "undo": true,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -2528,8 +2528,8 @@
     },
     "measure": null
    },
-   "t": 109340,
-   "te": 109340,
+   "t": 102468,
+   "te": 102468,
    "shot": "ev1215-probe-config-switch-undo-button-2-s20.png"
   },
   {
@@ -2540,7 +2540,7 @@
     "ms": 3000
    },
    "ok": true,
-   "ti": 109578,
+   "ti": 102673,
    "state": {
     "focus": {
      "kind": "none"
@@ -2601,7 +2601,7 @@
     "partsHeading": "Parts (2)",
     "undo": {
      "undo": true,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -2639,8 +2639,8 @@
     },
     "measure": null
    },
-   "t": 114445,
-   "te": 114445
+   "t": 107506,
+   "te": 107506
   },
   {
    "step": 22,
@@ -2649,9 +2649,9 @@
     "file": "/root/live2-scratch/l24/c216/cfg.js"
    },
    "ok": true,
-   "ti": 114445,
+   "ti": 107506,
    "js": [
-    "Large@80,114 "
+    "Small@80,114 "
    ],
    "state": {
     "focus": {
@@ -2713,7 +2713,7 @@
     "partsHeading": "Parts (2)",
     "undo": {
      "undo": true,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -2751,8 +2751,8 @@
     },
     "measure": null
    },
-   "t": 116343,
-   "te": 116343,
+   "t": 109357,
+   "te": 109357,
    "shot": "ev1215-probe-config-switch-undo-button-2-s22.png"
   },
   {
@@ -2762,7 +2762,7 @@
     "name": "redone"
    },
    "ok": true,
-   "ti": 116573,
+   "ti": 109573,
    "shot": "/root/live2-scratch/l24/ev/shots/ev1215-probe-config-switch-undo-button-2-redone.png",
    "state": {
     "focus": {
@@ -2824,7 +2824,7 @@
     "partsHeading": "Parts (2)",
     "undo": {
      "undo": true,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -2862,11 +2862,11 @@
     },
     "measure": null
    },
-   "t": 118686,
-   "te": 118686
+   "t": 111657,
+   "te": 111657
   }
  ],
- "t0_epoch_ms": 1797296853416,
+ "t0_epoch_ms": 1797603070455,
  "account": {
   "reset": [],
   "now": {
