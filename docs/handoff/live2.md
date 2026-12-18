@@ -10,11 +10,12 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   SKETCH-DRAG-CARRY-SEL) + escsel. Answered today: core Move face (c307, own doc live2 core movface scratch; case 2 live FULL slab 56408.605,
   ours notch 55544.765), bool shell 0.1 mm sliver (c309; index.md shell-fuzz-1217; KGeC kept on KFmC side only). FS evaluate 429 since 22:40: use
   bodydetails/massproperties/tessellatedfaces (bin/c307mp, c309geo).
-- DONE 00:0x: dimslope2 10 takes queued ef7b0b18 (t1=t2; picked 0deg 6/5 .. 30-45deg 8/6-7, lit only 2 px = artefact). hovreach t1=t2 queued
-  e6ed6281: hover reach = pick reach (lit at 4 px from far, walk 1 px, select or d); only pick+Esc then a 1 px step stays unlit. Told lead (psui >200k, via lead).
-  REQUESTS psui 19:18 row still to answer (DIMENSION-REACH-SLOPE). Optional cell: how far the pointer must leave after pick+Esc to relight.
-- RUNNING: hm1217-sktface-sk t1 (L2 l24-h2) / selhov-ps t2 + sktface-sk t2 (L4 l24-h4), then selhov-ps t1 on L4 (l24-h4b; Fillet sticky = L4
-  only, L2 refused it). Read with c300/sum.py, land, tell psui/qa.
+- DONE 12-18 00:1x: dimslope2 ef7b0b18, hovreach e6ed6281 (hover reach = pick reach; pick+Esc then 1 px stays unlit), selhov+sktface 6350968d
+  (psui, qa, lead told; qa scores all via unit qa-uis1218a). Lane docs: 123 leftover take copies deleted (bin/delcopies.mjs, start empty/block/... Copy N).
+- RUNNING (lead 12-18 order): 1) hm1218-escdist-t1/t2 (c311/gen.py; units l24-e2/l24-e4): after a Dimension pick + Esc, a01..a16 k px along the line,
+  b01..b16 k px away then back; read hlog cur per cell -> psui. 2) hm1218-spldrag-a..d t1/t2 (c312/gen.py; skasm SPLINE-END-DRAG REQUESTS 12-17 23:56;
+  units l24-p2/l24-p4 after e2/e4): state sketch.geometry spline points + derivatives before/after -> skasm. 3) remaining hover x state cells, oldest first.
+  Open: psui 12-17 21:10 REQUESTS (rim592 ext6 retake + b590n8 PARALLEL) not mine so far: asked lead.
 - RECORDER (lead 12-17): uip/run.mjs appends each step to <out>/<name>.jsonl (flushed), SIGTERM writes <name>.partial.json,
   RESUME_FROM=k reruns the seed's setup_steps then steps >= k (same .jsonl); c302/merge.py <out>/<name> joins them. Backup /root/live2-scratch/tmp/run.bak-1217.mjs. Verified live (jsonl == json 166/166; SIGTERM partial written).
 - NEXT after: more uncaptured hover x state cells (matrix l.854+). Old sweep c301 parts (lines on the Front plane) NOT to land. Scratch doc: REST-delete leftover tabs of killed takes (dimslope timeouts, s00 t2, s05/s30 t1, s15 t2) when idle.
