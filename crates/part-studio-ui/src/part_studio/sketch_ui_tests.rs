@@ -1402,6 +1402,36 @@ fn dimension_box_lists_variables_by_their_word_prefixes(cx: &mut TestAppContext)
     assert!(near(&dimensions(cx, &view), &[0.0024]), "{:?}", dimensions(cx, &view));
 }
 
+/// Live hm1218-vars: a Variable feature below the rollback bar offers no Rename on its row, and a new sketch above the
+/// bar doesn't list it: "#w" in a dimension's box lists only "New variable…".
+#[gpui::test]
+fn a_rolled_back_variable_is_not_renamed_nor_listed_above_the_bar(cx: &mut TestAppContext) {
+    let (window, view) = studio_with_variables(cx, "vars-rb", &[("w", "80 mm")]);
+    view.update(cx, |v, cx| v.set_rollback(Some(0), cx));
+    draw(cx, window);
+    let name = cx.update(|cx| view.read(cx).studio(cx).unwrap().features[0].name.clone());
+    let sel: &'static str = Box::leak(format!("feature:{name}").into_boxed_str());
+    let row = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(sel).expect("the Variable's row");
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    vcx.simulate_event(gpui_kit::MouseDownEvent { button: gpui_kit::MouseButton::Right, position: row.center(), modifiers: Modifiers::default(), click_count: 1, first_mouse: false });
+    vcx.simulate_event(gpui_kit::MouseUpEvent { button: gpui_kit::MouseButton::Right, position: row.center(), modifiers: Modifiers::default(), click_count: 1 });
+    draw(cx, window);
+    let want: Vec<String> = ["Add selection to folder…", "Suppress", "Dynamic suppression", "Roll to here", "Roll to end", "Delete"].map(String::from).to_vec();
+    let rows: Vec<String> = cx.update(|cx| crate::os_menu::open_labels(cx)).into_iter().filter(|r| r != "———").collect();
+    assert_eq!(rows, want, "(Add comment: cloud)");
+    keys(cx, window, &["escape"]);
+    sketch_in(cx, window, view.clone(), Tool::Line);
+    click(cx, window, &view, (500., 400.));
+    click(cx, window, &view, (640., 360.));
+    keys(cx, window, &["5", "0", "enter", "escape", "escape"]);
+    let cid = cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.constraints().find(|c| c.value().is_some()).unwrap().id);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_dim_edit(cid, w, cx))).unwrap();
+    draw(cx, window);
+    keys(cx, window, &["#", "w"]);
+    let rows = cx.update(|cx| view.read(cx).ui_ref().and_then(|u| u.dim_completion.as_ref()).map(|c| c.ui_state(None)["rows"].clone()));
+    assert_eq!(rows, Some(serde_json::json!(["New variable…"])));
+}
+
 /// The same list in a feature dialog's number field: "fcb" in Extrude's Depth, Tab inserts, closes the list and keeps the
 /// keyboard in the field.
 #[gpui::test]

@@ -8213,8 +8213,9 @@ impl PartStudioView {
             // (live rollback-menus 11-21): Section view… or a sketch's Hide
             // other / all sketches after the folder, Configure suppression
             // after Dynamic suppression.
+            // A Variable feature has no Rename (live hm1218-vars: a rolled-back one's menu starts Add selection to folder…).
             if suppressed || rolled_back {
-                let mut m = menu.item(item("Rename", Box::new(move |this, w, cx| this.start_rename(id, w, cx)))).separator().item(folder);
+                let mut m = menu.when(!variable, |m| m.item(item("Rename", Box::new(move |this, w, cx| this.start_rename(id, w, cx)))).separator()).item(folder);
                 if rolled_back {
                     m = section(m);
                     if other_sketches {

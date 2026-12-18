@@ -38,9 +38,10 @@ impl PartStudioView {
     }
 
     /// Variables a dimension of the sketch being edited can use: those
-    /// visible to the sketch feature.
+    /// visible to the sketch feature; a new one's, at its dialog's place (live hm1218-vars: above the rollback bar,
+    /// a Variable feature below it isn't listed).
     pub(super) fn sketch_variables(&self, cx: &App) -> BTreeMap<String, Quantity> {
-        let at = self.sketch.as_ref().and_then(|s| self.studio(cx).and_then(|ps| ps.index_of(s.feature)));
+        let at = self.sketch.as_ref().and_then(|s| self.studio(cx).and_then(|ps| ps.index_of(s.feature))).or_else(|| self.edit.as_ref().map(|e| e.index));
         self.scope_variables(at, cx)
     }
 }
