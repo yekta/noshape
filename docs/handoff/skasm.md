@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-18 20:29 UTC. Read docs/DECISIONS.md
+Updated 2026-12-18 21:20 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -9,6 +9,17 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
     tell qa when snapprio lands; then qa close-zoom k4 s305 / k5 s559 (below); then P2 SKETCH-LINE-FROM-EDGE-VERTICAL
     with live2 hm1218-vperp (10a21501); then P2 SKETCH-PATTERN-DIRECTION-ANCHOR; then emptyq3; live2 hm1218-vars d/e
     (ab5b3dba) to check. Replay snapprio only as qa's chunks.)
+- 21:1x: QUEUED 573cd9e5 (skasm-mac snapprio + glyph, precheck passed); b39aff32 still queued. When they land: tell qa
+  the shas (qa vperp rescore 0/2 330/842: s343/s372 tangent-arc extra HORIZONTAL = b39aff32; s160/s177/s211/s245/s387/
+  s228 PERP vs H/V = SKETCH-LINE-FROM-EDGE-VERTICAL, waits for live2 vperp2 per lead; qa out
+  /root/qa-scratch/suites/zzzzzzzzzzzvperp/out). My last qa reply may have been cut off: resend in full.
+- skasm-mac has UNCOMMITTED work: env-gated DBGSNAP eprintlns in pointer_move/tool_down (never commit; drop before
+  any land) + test a_held_line_end_stays_over_an_alignment_on_the_lines_level (k4 repro; passes in isolation, so
+  the replay's wrong start is history-dependent). rp102 = k4 chunk replay with NOSHAPE_DBG_SNAP (vibex9
+  ~/tmp/skasm/rp102/*.stderr, grep DBGSNAP near steps 297-302); rp103 = vars d/e replay after it (~/tmp/skasm/rp103.log).
+- live2 queued for me: hm1218-wake (k5 woken-line lifetime; cases z,a,a2,b,c,d,e,f), then hm1218-patdir (6 cases for
+  PATTERN-DIRECTION-ANCHOR: live anchors at the lowest-then-leftmost seed point in a/c/d/f/g; not first/last
+  selected). vperp2 (start edge lit) gates SKETCH-LINE-FROM-EDGE-VERTICAL. emptyq3: qa reruns as emptyq4 first.
 - QUEUED b39aff32 (skasm-vert): tangent arc VERTICAL rule (f90979cd) + dc0a92b661 bracket test walks the arc as sk35
   s23 (first move 4 mm; live2 vperp: a 73 px jump takes no HORIZONTAL). f90979cd alone FAILED 18:25 on that test.
   Full part-studio-ui lib t206 1300/1300. Remove vibex9 ~/agents/skasm-vert/target once it lands.
