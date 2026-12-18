@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-18 15:0x UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-18 18:48 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -32,41 +32,48 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-18 17:07 UTC
-Landed today: DIM-PLACE a4011b6f, psui-fl, psui-svs 309d6b4d, psui-anim f540e58941, psui-thin 3e386d81c4, psui-linelit cb88c3cd1a,
-psui-vmenu 9652e1f24e (moved corner names its maker) + c7a3e3db52 (line rest wake) + 9ca7324ef6 (edge/vertex menu: earliest face's
-feature, a fillet's/chamfer's on one), psui-walk 64a7f0ed10 (replays at the take's `mt` move times, else 34 ms). qa is rescoring
-parx t1/t2 and hm1218-edit / thinreach-rb t1/t2 on green ea7295ab92 (qa-uis-zzzzzzzparx, -zzzzzzmenu); scores come to psui.
+## STATE 2026-12-18 18:48 UTC
+Landed today: DIM-PLACE, psui-fl, psui-svs, psui-anim, psui-thin, psui-linelit, psui-vmenu 9652e1f24e + c7a3e3db52 + 9ca7324ef6,
+psui-walk 64a7f0ed10, psui-vt469 3a07e9ecf9 (VT469 closed; worktree removed). qa rescores on its own once each queued item is on a
+green (its list: vt469, edit s275 + mface-menu, hovcomb-sk, dimslope2-s05; vars d/e after 8f5656d7). qa 18:3x: hm1218-edit +
+thinreach-rb 1132/1150, s243 and s277 now =; edit s275 (moved face menu) waits for e1972df7.
 
-Queued / landing (check by subject in origin/main's log; then tell qa to rescore its logged list, remove the worktrees by exact
-name + vibex9/vibe2/ymini copies):
-- psui-vt469 189c96ca "a Variable table row's users stay lit through keys pressed with the pointer still on it": config_panel row
-  .hover_listener_mode(InputModalityIndependent) (gpui drops on_hover on a keystroke otherwise). Test
-  a_filtered_variables_users_stay_lit_through_escape. Closes VT469-FILTER-ESCAPE-LIT.
-- psui-hovcomb a3a360a3 "a new sketch's selected region reads as a FACE of the sketch": ui_script.rs `own` (no owner) only for
-  SketchEntity; every region falls back to the dialog's name (imprinted check stays before the text-letter one). hovcomb-sk s105.
-- psui-dimslope (land.sh running, log land-dslope.log) "the Dimension tool takes a line in a 10.5 x 12.2 px box": sketch_mode
-  dim_box_meets_segment (centre = pick_pixel_centre + (0.5, -0.19), half 5.24 x 6.09), used in sketch.rs in_sketch_reach for
-  Dimension + Line. Fits all 320 dimslope2 probe clicks (/root/psui-scratch/dimfit.py); no square fits. feel test
-  the_dimension_tool_takes_the_hovered_line: outside probe 7.5 -> 8.5 px (7.5 there is 6.3 px in live's probe terms, undecided).
-  Closes DIM-PICK-SLOPE5.
-- psui-vmenu df154afb35 (log land-vmenu3.log) "a moved face's menu names the feature that made the face, not Move face": menus.rs
-  fn unmoved (Move face Offset faces as the face they were) for faces and in made_by. live2 hm1218-mface-menu t1/t2 (94c56a72c4).
+Queued (check by subject in origin/main's log; then remove the worktree by exact name + vibex9/vibe2/ymini copies):
+- psui-hovcomb a3a360a3: a new sketch's region reads as a FACE of the sketch (ui_script.rs `own` only SketchEntity). hovcomb-sk s105.
+- psui-dimslope 954a0ece: Dimension tool takes a line within a 10.5 x 12.2 px box (sketch_mode dim_box_meets_segment). DIM-PICK-SLOPE5.
+- psui-vmenu e1972df7: a moved face's menu names Extrude 1, no Move face row (menus.rs fn unmoved). hm1218-edit s275, mface-menu.
+- psui-vars 8f5656d7: a suppressed / rolled-back Variable row has no Rename (mod.rs suppressed||rolled_back branch, `variable`);
+  a new sketch's # list uses its dialog's index (scope.rs sketch_variables: e.index when the sketch isn't in the list). Test
+  a_rolled_back_variable_is_not_renamed_nor_listed_above_the_bar. live2 hm1218-vars (ab5b3dba): a double-click on a rolled-back
+  row only selects (already =).
 
-Open from the g45hc replay (hovcomb sk/ps t1-3, dimslope2-s05 t1/t2 on 459a4bb6d):
-- hovcomb-ps s57 (t1-3): a left-to-right box (908,338)-(1199,502) over the 40x30x10 block in iso: live 3 edges (selraw first mesh
-  pair: JHN (0,30,10)-(0,30,0), JHh (0,30,0)-(40,30,0), JHt (0,30,10)-(0,0,10)), ours 2. JHh projects 54 px past the box's right
-  side and is hidden; (0,0,0)-(0,30,0), mostly inside, isn't taken. Live picks from its pick buffer (pickManyInRectInternal,
-  back faces on): the rule isn't screen projection. Ticket BOX-WINDOW-HIDDEN-EDGES; needs a live2 capture of which hidden edges a window takes.
-- dimslope2-s05 s23 (3 apps on the host): ours aligned line 2's start with line 1's end (two extra HORIZONTAL); alone on vibex9
-  (g46ds) it matched. Load: start_point_pending's 250 ms rest (sketch_mode ~3150) after `l` with the pointer on line 1's end.
-  Recheck under psui-walk's pacing in the next replay.
+In flight on vibex9 (slot queue, all mine, in this order; background tasks die with the session: check `ssh vibex9 '~/bin/slot --status'`):
+1. hcs: hovcomb-ps/-sk t1 with NOSHAPE_UI_SHOTS (/root/psui-scratch/uiprs.sh) on psui-rr's build (459a4bb6d) -> vibex9
+   tmp/psui/hcs-ps/, hcs-sk/ (shots/NN.png). Compare looks with /root/psui-scratch/hccmp.py <live take json> <ours json>
+   <our shots dir> <live shots dir /root/live2-scratch/l24/ev/shots> (80x80 crop round the pointer, colour classes); scp what's
+   needed. Cells: the "Not measured yet" S1-S7 / P1-P5 list in interaction-feel.md "Hover x selection state". Untested script:
+   check its step-number mapping (our NN.png vs live's 1-based steps) first.
+2. parxl: parx t1,t2,t1 at once on psui-rr's OLD build (lacks c7a3e3db52): a rough baseline only.
+3. parxg: parx t1,t2,t1 at once on green f1e5316ee5 (vibex9 tmp/psui/noshape-green, /root/psui-scratch/uiprg.sh) with
+   NOSHAPE_NAV_TRACE -> tmp/psui/parxg-N/nav.jsonl (mouse_move inputs + highlight changes with t_ms).
 
-Coordinate with skasm on sketch.rs ~2365 (origin_over_part / sketch_measure_key, rp97 s325/s339): no overlap with mine.
-Local disk 83% (17:0x): my old scratch dirs removed; my worktrees go as their lands finish.
+SKETCH-PARALLEL-OTHER-SKETCH-WAKE (qa 18:4x, green cfb784d3af: parx 0/2, both s161 no PARALLEL; mine alone matched 180/180):
+on the walk from the Top click [1222,568] to (-55,60) [883,301] live lights IB, JFF, JFB ~230-360 ms each (step 159 hlog). Ours
+wakes a line when the GPU hover (edge_seen, sketch_mode ~3478) stays on it >= EDGE_WAKE_REST 60 ms across moves (~3185), or
+wake_rested_edge. With the Line tool the viewport picks on every move (pick_on_move); suspicion: under load the picks return late
+or coalesce and skip the line. Read parxg's nav.jsonl: are JFF/IB hovers there, for how long? Fix candidates: a CPU reach test of
+sketch_lines on each move, or keep acquiring time from the pick's request time. qa's runner (vibe2 ~/agents/qa/src run.py, 12-15)
+lacks live_move_times; parx has no mt, so pacing is the app's 34 ms default either way.
+
+BOX-WINDOW-HIDDEN-EDGES (P2): capture asked in /root/lead-scratch/relay/live2-c153-0750.md "17:2x: psui -> live2: hm1218-boxwin"
+(7 windows, 2 takes); live2 started it 18:0x. hovcomb-ps s57: live 3 edges JHN, JHh (hidden, 54 px past the box), JHt; ours 2.
+
+dimslope2-s05 s23 (3 apps): start_point_pending's 250 ms rest is load-sensitive; recheck in the next loaded replay.
+Local disk 83% (18:1x): my remaining worktrees are queued lands (psui-hovcomb, -dimslope, -vmenu, -vars) + psui-rr, psui-handoff.
 
 Next:
-1. hovcomb-ps box rule (above): ask live2 for a capture.
-2. START-VIEW-SCALE (b) P3 (harness: doc-new/dxf-fix-file/imp377 replays start from the take's camera).
-- Later: emptyq3/4 psui rows, escdist-t2 s23, hm1218-qprobe replay, tdel-dt-n1 menus, nout replay, rr12 rev591 s77,
-  shown-sketch line through-face look.
+1. parxg trace -> fix SKETCH-PARALLEL-OTHER-SKETCH-WAKE.
+2. hcs look compare -> fix differing combined-state cells (P0).
+3. hm1218-boxwin when live2 delivers.
+4. START-VIEW-SCALE (b) P3. Later: emptyq3/4 psui rows, escdist-t2 s23, hm1218-qprobe replay, tdel-dt-n1 menus, nout replay,
+   rr12 rev591 s77, shown-sketch line through-face look.
