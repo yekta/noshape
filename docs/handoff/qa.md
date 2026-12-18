@@ -29,6 +29,12 @@ Fillet/Chamfer pre-typed radius = live's per-account remembered value (TICKETS l
 app-wide remembered value (lead 06:2x), then drop the exception. Done: escdist 2/2 630/630; dsq1218 on 3ddbbc049b 12/16 (flow regressed ->
 DIM-PLACE ticket; dimslope2 s05 still step 135; psui PENDING logged, lead passes it on).
 
+**Remembered dialog values (lead 06:4x):** a dialog's opening value (Fillet/Chamfer radius) is an input of the take, not a check. NEXT:
+in the replay/score (my scripts only: uiscore.sh / its scorer step), where live's dialog opens with a value, put live's opening value into
+our field and score on (hm1218-edit step 104: live t1 4.5 mm / t2 1 mm, ours 5 mm; edit 0/2, 470/562 on c485e03ce6 stops there; bracket
+Fillet 1; selhov-ps). Then rescore edit1218 + bracket. Once psui's app-wide remembered value lands: seed our stored values from live's
+opening values in setup, and the field becomes a real check.
+
 **Speed P0s filed today:** FILLET8-KNIFE-SPEED (core 218a79814b, TICKETS 31970fe11e), FILLET4-LOFTCOPY-SPEED (core d0be36772b,
 e4f478610d). c2-fan-blade-sweep Extrude 8: flat vs v0.4.102 on ymini; lead: check vs v0.4.89 after the smoke (needs a 0.4.89 CLI built on
 ymini, ab2sha.sh build fn); if flat, drop as vibex9 one-pass noise.
