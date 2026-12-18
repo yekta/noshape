@@ -1760,7 +1760,7 @@ impl Viewport {
     /// query in flight at a time).
     fn request_hover(&mut self) {
         // Live: nothing pre-highlights while a box is dragged either.
-        if matches!(self.drag, Drag::Nav | Drag::Box) || self.anim.is_some() || !self.pointer_inside || self.hover_waits_at == Some(self.last_pos) {
+        if matches!(self.drag, Drag::Nav | Drag::Box) || !self.pointer_inside || self.hover_waits_at == Some(self.last_pos) {
             return;
         }
         let (x, y) = self.device_px(self.last_pos);
@@ -1866,7 +1866,7 @@ impl Viewport {
                     self.hover_query_again = false;
                 } else if self.paused_hover.is_some() {
                     // A fast move: the pick waits for the pause.
-                } else if current || layout_epoch == self.pick_layout_epoch {
+                } else if current || layout_epoch == self.pick_layout_epoch || self.anim.is_some() {
                     // Latest wins: what the buffer shows where the pointer is now (a hover's own redraw since it was
                     // asked moves nothing), else at once a pick where the pointer is.
                     let (x, y) = self.device_px(self.last_pos);
@@ -2013,7 +2013,11 @@ impl Viewport {
             self.pick_epoch += 1;
             self.pick_cache = None;
         }
-        if rehover {
+        // A view animation lights what passes under the resting pointer as it moves (live2 hm1218-parx: Sketch 1's
+        // lines lit one after another during `n`, ~230 ms each): one hover pick in flight, asked again at its answer.
+        if rehover && self.anim.is_some() {
+            self.request_hover();
+        } else if rehover {
             self.schedule_hover_refresh(cx);
         }
         let key = (self.reuse_frames && self.reads_back && !interactive && !force_next).then(|| self.frame_key(w, h, &style));

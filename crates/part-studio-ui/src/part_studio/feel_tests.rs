@@ -1555,6 +1555,57 @@ fn a_fillet_face_clicked_again_under_its_preview_leaves_the_field(cx: &mut TestA
     assert_eq!(picked, vec![1, 2, 1, 0], "Entities to fillet after the edge, the face, the edge, the face");
 }
 
+/// Live2 hm1218-parx (t1 = t2): with the pointer resting, `n`'s view animation brought Sketch 1's lines under it and they
+/// lit one after another (~230 ms each) while the view still moved. A pan step sliding the part under the resting pointer
+/// lights it (an edge or a face of it) before the step ends.
+#[gpui::test]
+fn a_view_animation_lights_what_passes_under_the_resting_pointer(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view, _, _) = block_part(cx, "anim-hover");
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let pointer = Pointer::new(cx, window, &view);
+    // The part small in the view, its middle on screen; the pointer 150 px right of it, where the step right brings it.
+    let mid = cx.update(|cx| {
+        let v = view.read(cx);
+        let b = v.display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).unwrap();
+        let (lo, hi) = b.bounds.unwrap();
+        let (centre, size) = ((lo + hi) * 0.5, (hi - lo).length());
+        v.viewport.clone().update(cx, |vp, cx| {
+            let s = vp.size();
+            vp.camera.fit_sphere(centre, size * 3.0, s.x / s.y);
+            vp.request_frame(cx);
+            vp.project(centre).unwrap()
+        })
+    });
+    draw(cx, window);
+    let at = mid + DVec2::new(150.0, 0.0);
+    pointer.move_to(cx, &view, at);
+    let before = cx.update(|cx| view.read(cx).hover.clone());
+    assert!(!matches!(before, Some(Reference::Face(_) | Reference::Edge(_))), "off the part before the step: {before:?}");
+    // The animation on a test clock, 10 ms a step with frames for the hover's pick between: a loaded host's slow frames
+    // can't end it before a pick comes back.
+    let clock = std::rc::Rc::new(std::cell::Cell::new(cx.update(|cx| pointer.vp.read(cx).now())));
+    let c = clock.clone();
+    cx.update(|cx| pointer.vp.update(cx, |vp, _| vp.set_clock(move || c.get())));
+    cx.update(|cx| pointer.vp.update(cx, |vp, cx| vp.pan_step(1.0, 0.0, cx)));
+    let t = std::time::Instant::now();
+    let mut lit_moving = None;
+    while waiting(t) {
+        clock.set(clock.get() + std::time::Duration::from_millis(10));
+        pointer.frames(cx, &view);
+        let (moving, lit) = cx.update(|cx| (pointer.vp.read(cx).animating(), view.read(cx).hover.clone()));
+        if moving && matches!(lit, Some(Reference::Face(_) | Reference::Edge(_))) {
+            lit_moving = lit;
+            break;
+        }
+        if !moving {
+            break;
+        }
+    }
+    assert!(lit_moving.is_some(), "the part lit under the resting pointer while the view moved");
+}
+
 /// Live shortcuts-ps-1118: after a view key (Shift+1 Front) whatever comes under the resting pointer lights once the
 /// view has moved; the pointer doesn't need to move.
 #[gpui::test]
