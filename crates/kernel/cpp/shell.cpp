@@ -84,7 +84,6 @@
 #include <BRepOffset_MakeSimpleOffset.hxx>
 #include <BRepTools_Modifier.hxx>
 #include <ShapeCustom_ConvertToBSpline.hxx>
-#include <BRepOffsetAPI_MakeOffsetShape.hxx>
 #include <BRepOffsetAPI_MakeThickSolid.hxx>
 #include <BRepOffsetAPI_ThruSections.hxx>
 #include <BRepOffset_MakeOffset.hxx>
@@ -194,9 +193,6 @@ namespace noshape {
 // The way this thread's last shell was built ("regions", "offset", "slabs").
 thread_local const char* t_shell_path = "";
 rust::String             last_shell_path() { return rust::String(t_shell_path); }
-// The steps of work this thread's last slab route took (by_slabs_retried).
-thread_local uint64_t t_last_slab_work = 0;
-uint64_t              last_slab_work() { return t_last_slab_work; }
 
 namespace {
 
@@ -2219,67 +2215,14 @@ TopoDS_Shape without_internal_faces(const TopoDS_Shape& r)
   return BRepCheck_Analyzer(so).IsValid() ? TopoDS_Shape(so) : r;
 }
 
-// A planar face's outward normal, with no point of it needed (a ring too thin for inner_point's samples: the 0.07 mm
-// sliver of the shell corpus's 40-face part).
-bool plane_normal(const TopoDS_Face& f, gp_Dir& n)
-{
-  BRepAdaptor_Surface s(f, false);
-  if (s.GetType() != GeomAbs_Plane)
-    return false;
-  const gp_Ax3 ax = s.Plane().Position();
-  n               = ax.Direct() ? ax.Direction() : ax.Direction().Reversed();
-  if (f.Orientation() == TopAbs_REVERSED)
-    n.Reverse();
-  return true;
-}
-
-// The slab route's work bound (by_slabs_retried): 1b21da33's 96 slabs, built twice, take 3.4-3.5 M steps (5.7 s on the
-// Mac, 22 s on a busy x86 host); bf37be35's, failing, 5.6 M (38 s there, its CPU budget nearly spent).
-constexpr uint64_t SLAB_WORK = 4500000;
-
-// Inward slabs of faces OCCT's simple offset thickens, built from a quarter of the wall outside the face (the retry of
-// by_slabs_retried), and how many were built.
-thread_local bool t_slab_overshoot = false;
-thread_local int  t_simple_slabs   = 0;
-// by_slabs_retried's plain attempt: whether a free-form face had a simple slab, and the slabs' fuse was done.
-thread_local bool t_slab_free_form = false;
-thread_local bool t_slab_fused     = false;
-
-bool free_form(const TopoDS_Face& f)
-{
-  const GeomAbs_SurfaceType k = BRepAdaptor_Surface(f, false).GetType();
-  return !(k == GeomAbs_Plane || k == GeomAbs_Cylinder || k == GeomAbs_Cone || k == GeomAbs_Sphere || k == GeomAbs_Torus);
-}
-
-// Face `f` offset by `e` along its outward normal `n` at its point `p`.
-TopoDS_Face offset_out(const TopoDS_Face& f, const gp_Pnt& p, const gp_Dir& n, double e)
-{
-  for (double sg : {1.0, -1.0})
-  {
-    BRepOffsetAPI_MakeOffsetShape mo;
-    mo.PerformBySimple(f, sg * e);
-    if (!mo.IsDone())
-      continue;
-    TopExp_Explorer x(mo.Shape(), TopAbs_FACE);
-    if (!x.More())
-      continue;
-    const TopoDS_Face        o = TopoDS::Face(x.Current());
-    GeomAPI_ProjectPointOnSurf pr(p, BRep_Tool::Surface(o));
-    if (pr.NbPoints() > 0 && gp_Vec(p, pr.NearestPoint()).Dot(gp_Vec(n)) > 0)
-      return o;
-  }
-  return TopoDS_Face();
-}
-
 TopoDS_Shape slab(const TopoDS_Face& f, double d, const TopoDS_Shape& src, SourceMap& sources)
 {
   gp_Pnt p;
   gp_Dir n;
-  BRepAdaptor_Surface s(f);
-  const bool          sampled = inner_point(f, p, n);
-  if (!sampled && !plane_normal(f, n))
+  if (!inner_point(f, p, n))
     return TopoDS_Shape();
-  TopoDS_Shape r;
+  BRepAdaptor_Surface s(f);
+  TopoDS_Shape        r;
   if (collapsing_blend(f, d))
   {
     // A convex blend whose inward offset reaches its axis (the wall at
@@ -2295,15 +2238,7 @@ TopoDS_Shape slab(const TopoDS_Face& f, double d, const TopoDS_Shape& src, Sourc
   }
   else if (s.GetType() == GeomAbs_Plane)
   {
-    // Inward, a ring too thin to sample has its holes filled (the common with the part cuts them back): the prism of
-    // an ellipse on a cylinder touches the cylinder's own slab at two points, and both Booleans failed (1b21da33).
-    TopoDS_Face base = f;
-    if (!sampled && d < 0 && f.NbChildren() > 1)
-    {
-      base = TopoDS::Face(f.EmptyCopied());
-      BRep_Builder().Add(base, BRepTools::OuterWire(f));
-    }
-    BRepPrimAPI_MakePrism mk(base, gp_Vec(n) * d);
+    BRepPrimAPI_MakePrism mk(f, gp_Vec(n) * d);
     if (!mk.IsDone())
       return TopoDS_Shape();
     r = without_internal_faces(mk.Shape());
@@ -2323,12 +2258,8 @@ TopoDS_Shape slab(const TopoDS_Face& f, double d, const TopoDS_Shape& src, Sourc
           r.Nullify();
       }
     }
-    // (Every simple slab, not the free-form ones only: those alone gave 1b21da33 an empty common.)
-    const bool overshoot = r.IsNull() && t_slab_overshoot && d < 0;
-    if (r.IsNull())
-      ++t_simple_slabs;
     if (r.IsNull() && std::getenv("NOSHAPE_SHELL_DEBUG"))
-      std::fprintf(stderr, "slabs: simple offset slab for a face of type %d%s\n", (int)s.GetType(), overshoot ? ", from outside it" : "");
+      std::fprintf(stderr, "slabs: simple offset slab for a face of type %d\n", (int)s.GetType());
     // (The simple offset sets the tolerances of the face's edges, which the part shares: where it widens one past
     // 10 cm (1.77 m on one of cli-shell-gpf's Shell 3 on the Mac, every later cut of the part wrong) they are put
     // back and a copy offset instead; else the part's own, widened by up to 2.5 mm as 0.4.83 (a copy's slabs:
@@ -2356,23 +2287,14 @@ TopoDS_Shape slab(const TopoDS_Face& f, double d, const TopoDS_Shape& src, Sourc
     const TopoDS_Shape found = r;
     for (const bool copy : {false, true})
     {
-      const TopoDS_Face own   = copy ? TopoDS::Face(BRepBuilderAPI_Copy(f).Shape()) : f;
-      TopoDS_Face       base  = own;
-      double            depth = d;
-      if (overshoot)
-      {
-        base = offset_out(TopoDS::Face(BRepBuilderAPI_Copy(f).Shape()), p, n, -0.25 * d);
-        if (base.IsNull())
-          return TopoDS_Shape();
-        depth = 1.25 * d;
-      }
+      const TopoDS_Face own = copy ? TopoDS::Face(BRepBuilderAPI_Copy(f).Shape()) : f;
       r = found;
       for (double sg : {1.0, -1.0})
       {
         if (!r.IsNull())
           break;
         BRepOffsetAPI_MakeThickSolid mk;
-        mk.MakeThickSolidBySimple(base, sg * depth);
+        mk.MakeThickSolidBySimple(own, sg * d);
         if (!mk.IsDone())
           continue;
         TopoDS_Shape c = solid_of(mk.Shape());
@@ -12047,7 +11969,6 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       // (Checked before the slab: its simple offset widens the piece's edges' tolerances, and the invalid piece of
       // sweep seed 599's cylinder then passed as valid, left unfixed and its wall out.)
       const bool invalid = closed && !BRepCheck_Analyzer(p).IsValid();
-      const int    simple  = t_simple_slabs;
       TopoDS_Shape s;
       try
       {
@@ -12108,8 +12029,6 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
         {
         }
       }
-      if (!s.IsNull() && t_simple_slabs > simple && free_form(f))
-        t_slab_free_form = true;
       // A slab that can't be built otherwise is a convex blend thinner than the wall: its neighbours' slabs cover it.
       if (!s.IsNull())
         tools.Append(s);
@@ -13055,28 +12974,11 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       rest.RemoveFirst();
       TopoDS_Shape fu_out;
       HHist        fu_hist;
-      // Very many slabs: ours, else OCCT's two at a time, pairs in parallel (1b21da33's 96: OCCT's one fuse serial,
-      // failing after 12-19 s on x86, two at a time 4.5-7 s). Not ours where free-form faces have simple slabs: it
-      // marches their offset surfaces for 1.3 s (6-11 s on a busy x86 host) before declining 1b21da33's.
-      const bool many = tools.Extent() >= 64;
-      const bool one  = many ? which != QuickWhich::Occt && !t_slab_free_form && rust_boolean_on() && quick_boolean(0, first, rest, bop_parallel(), fu_out, fu_hist, true, QuickWhich::Ours)
-                             : quick_boolean(0, first, rest, bop_parallel(), fu_out, fu_hist, true, which);
-      if (!one)
+      if (!quick_boolean(0, first, rest, bop_parallel(), fu_out, fu_hist, true, which))
       {
-        // OCCT's one fuse failing where two at a time works (1b21da33's 96 slabs, a sliver's disc on a hole's).
-        lap(many ? "not ours" : "one fuse failed");
-        std::vector<TopoDS_Shape> all;
-        for (const TopoDS_Shape& x : tools)
-          all.push_back(x);
-        const bool tree = fuse_tree_scaled(all, bop_parallel(), fu_out, fu_hist);
-        if (dbg)
-          std::fprintf(stderr, "slabs: the fuse failed; two at a time: %s\n", tree ? "done" : "failed");
-        if (!tree)
-        {
-          if (back_to_kept())
-            break;
-          return false;
-        }
+        if (back_to_kept())
+          break;
+        return false;
       }
       // OCCT's fuse checked (ours is exact, bool's gate judging it against OCCT's; the checks ask every slab, 0.1 s of
       // Shell 7's 30 slabs, qa's cli-suppress-stall): each slab's volume, centre, box and classifier once, when asked.
@@ -13264,7 +13166,6 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       }
     }
     lap("fuse");
-    t_slab_fused = !pocket;
     if (dbg)
       std::fprintf(stderr, "slabs: %d tools, union volume %.6g\n", tools.Extent(), volume_of(union_));
     if (!pocket && sign < 0)
@@ -13516,50 +13417,6 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
   out.result = r;
   out.history = hc.IsNull() ? shell_history(solid, r, {hb, hs}, {hu, hb, hs}, sources, removed) : shell_history(solid, r, {hb, hs}, {hu, hc, hb, hs}, sources, removed);
   return true;
-}
-
-// OCCT's Booleans mishandle a slab lying on its own free-form face (1b21da33: its B-spline cap's slab, the common of
-// the slabs' union with the part failing): inward, there, the slabs OCCT's simple offset thickens are built again from
-// outside their faces. Only then: where a kept face meets the free-form one at a concave edge, that slab's outer part
-// reaches into the part and changes the wall (2286404a: a B-spline sliver where live has a plane). All of it under a
-// work bound, refused past it the same way on any machine at any load (not by the CPU budget alone: a busy x86 host
-// ran out of it where the Mac did not).
-bool by_slabs_retried(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t, double sign, Built& out)
-{
-  const ScopedWork work(SLAB_WORK);
-  const auto       attempt = [&](bool overshoot) {
-    t_simple_slabs   = 0;
-    t_slab_free_form = false;
-    t_slab_fused     = false;
-    t_slab_overshoot = overshoot;
-    bool ok          = false;
-    try
-    {
-      ok = by_slabs(solid, removed, t, sign, out);
-    }
-    catch (...)
-    {
-      t_slab_overshoot = false;
-      throw;
-    }
-    t_slab_overshoot = false;
-    return ok;
-  };
-  bool       ok  = attempt(false);
-  const bool dbg = std::getenv("NOSHAPE_SHELL_DEBUG") != nullptr;
-  if (!ok && sign < 0 && t_slab_free_form && t_slab_fused && !work.w.hit)
-  {
-    if (dbg)
-      std::fprintf(stderr, "slabs: again, %d slabs from outside their faces\n", t_simple_slabs);
-    ok = attempt(true);
-  }
-  t_last_slab_work = work.w.used;
-  if (dbg)
-  {
-    const Deadline* const dl = t_deadline;
-    std::fprintf(stderr, "slabs: work %llu steps%s, budget left %.1f s\n", (unsigned long long)work.w.used, work.w.hit ? " (spent)" : "", dl == nullptr ? -1.0 : dl->at - deadline_now(*dl));
-  }
-  return ok && !work.w.hit;
 }
 
 void compare_with_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t, double sign, const Built& mine)
@@ -13904,7 +13761,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
                          compare_with_slabs(base, removed, thickness, sign, b);
                        return ok;
                      })) ||
-                    ((method == 0 || method == 2) && timed("slabs", [&] { return by_slabs_retried(base, removed, thickness, sign, b); }));
+                    ((method == 0 || method == 2) && timed("slabs", [&] { return by_slabs(base, removed, thickness, sign, b); }));
   if (!done)
     fail_op("shell failed");
   if (!pre.IsNull() && !b.history.IsNull())
