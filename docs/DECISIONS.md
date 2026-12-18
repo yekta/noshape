@@ -449,3 +449,7 @@ New C++ functions anywhere in crates/kernel/cpp, called only from one non-Boolea
 ## 2026-12-18 17:5x: Mac timing runs hold one lock
 
 Every timing run on a Mac (qa's featms/cut A/B, core's and bool's A/Bs, any agent's) holds `~/noshape-host/timing.lock` on that Mac for its whole duration (macOS has no flock(1): run it as `~/noshape-host/tlock.py <cmd…>`, on both Macs), so no two timings overlap. Builds still go through the slot; a timing run outside the slot still takes the lock. A/Bs alternate A B rounds. (qa 12-18: a core impeller timing outside the slot skewed the v0.4.104 cut A/B.)
+
+## 2026-12-18 21:3x: Shells whose walls are exactly t or 2t thick
+
+Shelling where a wall is exactly t (or 2t) thick, so an offset coincides with the opposite face (fuzz 26e0, 08f5), is parked as P2 SHELL-EXACT-T-WALLS (bool). First the slab route must fail fast there: detect the coincident offset up front and give the error in well under a second instead of 28 s of failing fuses. Then grouped slab fuses.
