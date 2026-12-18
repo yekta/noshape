@@ -448,4 +448,4 @@ New C++ functions anywhere in crates/kernel/cpp, called only from one non-Boolea
 
 ## 2026-12-18 17:5x: Mac timing runs hold one lock
 
-Every timing run on a Mac (qa's featms/cut A/B, core's and bool's A/Bs, any agent's) holds `flock ~/noshape-host/timing.lock` on that Mac for its whole duration, so no two timings overlap. Builds still go through the slot; a timing run outside the slot still takes the lock. A/Bs alternate A B rounds. (qa 12-18: a core impeller timing outside the slot skewed the v0.4.104 cut A/B.)
+Every timing run on a Mac (qa's featms/cut A/B, core's and bool's A/Bs, any agent's) holds `~/noshape-host/timing.lock` on that Mac for its whole duration (macOS has no flock(1): run it as `~/noshape-host/tlock.py <cmd…>`, on both Macs), so no two timings overlap. Builds still go through the slot; a timing run outside the slot still takes the lock. A/Bs alternate A B rounds. (qa 12-18: a core impeller timing outside the slot skewed the v0.4.104 cut A/B.)
