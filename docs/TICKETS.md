@@ -61,6 +61,11 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   624/678 states, both stop here). Extrude of a 60x40 plate; Sketch 2 on its top face; `l`, click the back edge's midpoint (30,40), click
   (30,30). Live adds MIDPOINT + VERTICAL; ours MIDPOINT + PERPENDICULAR (to the back edge). The opposite case is in ev1211 (row "PERPENDICULAR /
   ours VERTICAL"): together they pin which one live prefers when a line is both vertical and perpendicular to the edge it starts on.
+  qa 12-18 20:4x: live2's hm1218-vperp (10a21501) on green f007f5c176: 0/2, 330/842, t1 = t2, first at s160. Per click, live adds / ours adds:
+  s160 HORIZONTAL+MIDPOINT / PERPENDICULAR+MIDPOINT (side edge); s177, s211, s245 VERTICAL+MIDPOINT / PERPENDICULAR+MIDPOINT (front
+  edges); s228 PERPENDICULAR+MIDPOINT / PARALLEL+MIDPOINT (back edge: live keeps it lit to the end); s387 VERTICAL+COINCIDENT /
+  PERPENDICULAR+COINCIDENT. live2's rule: PERPENDICULAR only when the start edge is still highlighted at the end, else VERTICAL/HORIZONTAL.
+  Ours: /root/qa-scratch/suites/zzzzzzzzzzzvperp/out/hm1218-vperp--t{1,2}.json.
 - [ ] **P2 SKETCH-PARALLEL-OTHER-SKETCH-WAKE (psui)** (qa; psui owns it (its b2ec2a78ca, on green 40a38bc83e, was meant to pass s161; parxr passes, parx not); hm1218-parx t1+t2 on green 40a38bc83e: 3/5, 872/910 states, both stop at
   s161; parx-hid1 and parxr t1+t2 match). psui's rim592 question: a new Sketch 7 on Top (Sketches 1-6 shown), `l`, line (-55,60) ->
   (-30,85). On the way from the Top click to the first point the pointer crosses Sketch 1's line (5,0)-(15,10) (live lights IB, JFF, JFB);
@@ -70,6 +75,8 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   s79). Sketch 1 on Top: line (10,0)-(30,0), construction line x=0, Tangent arc from (30,0): hover (38,10) 300 ms, hover (30,20) 700 ms,
   click (30,20). Same arc (centre (30,10.12), r 10.12) in both; live adds TANGENT only, ours also VERTICAL (6 constraints live / 7 ours):
   a tangent arc's end straight above its start takes no vertical inference in live.
+  Also hm1218-vperp s343, s372 (qa 12-18 20:4x): tangent arcs ended by a jump/plain click, live COINCIDENT+TANGENT, ours also HORIZONTAL
+  (live2: HORIZONTAL on the end only when the pointer walks round the arc).
 - [ ] **P2 SKETCH-PATTERN-DIRECTION-ANCHOR (skasm)** (qa; hm1218-patclick a-g t1+t2 on green 008910b4ea: 12/14, 666/694; only g
   differs, both takes at s39). Two lines (0,0)-(10,0) then (0,-10)-(10,-10), click the first, shift-click the second, Linear pattern, empty
   click commits (as live). Same 3 instances 25 mm apart, but live's construction direction line runs (0,-9.78)-(25,-9.78), from the
