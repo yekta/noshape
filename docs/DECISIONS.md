@@ -445,3 +445,7 @@ BSURF-TANGENT-SPEED: singularities' Boundary surface went 415 -> 1176 ms with co
 
 ## 2026-12-18 09:3x: a new kernel function used by one feature only lands without bool's gate (amends 096f115deb)
 New C++ functions anywhere in crates/kernel/cpp, called only from one non-Boolean feature's own path (for example Move face's fallback slab extension in build.cpp, core 0c98baa4), land under the same conditions as chamfer/fillet-only changes: a full parity run at 0 new differences, the kernel and model crate tests, and a g++-13 build. Changing existing code that Boolean, Shell or brep results run through still gates.
+
+## 2026-12-18 17:5x: Mac timing runs hold one lock
+
+Every timing run on a Mac (qa's featms/cut A/B, core's and bool's A/Bs, any agent's) holds `flock ~/noshape-host/timing.lock` on that Mac for its whole duration, so no two timings overlap. Builds still go through the slot; a timing run outside the slot still takes the lock. A/Bs alternate A B rounds. (qa 12-18: a core impeller timing outside the slot skewed the v0.4.104 cut A/B.)
