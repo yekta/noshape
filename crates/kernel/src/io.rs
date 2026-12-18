@@ -300,7 +300,27 @@ fn merged_faces(mut p: ImportedShape, periodic: bool) -> Result<ImportedShape> {
     if std::env::var_os("NOSHAPE_IMPORT_TIMING").is_some() {
         eprintln!("  faces on one surface merged: {:.1} ms", t0.elapsed().as_secs_f64() * 1000.0);
     }
+    split_touching_loops(p)
+}
+
+/// A part's faces whose loops touch split into the areas they bound, as live's import makes them (its Parasolid face
+/// has no loops touching but at a shared vertex: shell corpus 1b21da33's step ring, 2 faces); face colours follow.
+fn split_touching_loops(mut p: ImportedShape) -> Result<ImportedShape> {
+    let r = split_touching_faces(&p.shape)?;
+    if r.shape.count(crate::ShapeType::Face) == p.shape.count(crate::ShapeType::Face) {
+        return Ok(p);
+    }
+    p.face_colors = p.face_colors.iter().flat_map(|&(f, c)| r.history.modified(0, crate::ShapeType::Face, f as u32).into_iter().map(move |k| (k as usize, c))).collect();
+    p.face_colors.sort_by_key(|(f, _)| *f);
+    p.face_colors.dedup_by_key(|(f, _)| *f);
+    p.shape = r.shape;
     Ok(p)
+}
+
+/// `shape`'s faces whose loops touch (one loop's vertex on another loop) split into the areas they bound, the edges
+/// they touch split on their other faces too; `shape` itself when none does, or the split isn't one valid shape.
+pub fn split_touching_faces(shape: &Shape) -> Result<crate::OpResult> {
+    Ok(crate::OpResult::from_ffi(ck(ffi::op_split_touching_loops(shape.raw()))?))
 }
 
 /// An IGES file's subfigure tree (live 2511 (3): Onshape writes a subassembly as a subfigure definition, type 308, of

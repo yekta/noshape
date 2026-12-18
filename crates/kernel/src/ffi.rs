@@ -932,6 +932,8 @@ pub(crate) mod ffi {
         fn bin_to_bytes(s: &OcShape, with_triangles: bool) -> Result<Vec<u8>>;
         fn bin_from_bytes(bytes: &[u8]) -> Result<UniquePtr<OcShape>>;
         fn read_step(path: &str) -> Result<StepImport>;
+        /// A part's faces whose loops touch split into the areas they bound (the part as it was when none does).
+        fn op_split_touching_loops(s: &OcShape) -> Result<OpOut>;
         fn read_step_tree(path: &str) -> Result<StepTree>;
         fn read_iges_tree(path: &str) -> Result<StepTree>;
         fn read_parasolid_tree(path: &str) -> Result<StepTree>;

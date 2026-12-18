@@ -2998,3 +2998,33 @@ fn an_ellipse_cut_at_a_cylinder_seam_writes_as_one_arc() {
     let (v, w) = (back.volume().unwrap(), body.volume().unwrap());
     assert!((v - w).abs() < 1e-6 * w, "{v} vs {w}");
 }
+
+/// A face whose two loops touch at two points (bool's synthetic shell corpus 1b21da33: a step ring's outer and inner
+/// loops meet at (14, -20) and (26, -20)) is two faces of two edges each, as live imports it (live2 shell-fuzz-1217:
+/// 42 faces, the ring 1.4283 mm² twice); the rest and the volume as they were, a box untouched; a STEP of it reads back
+/// the same.
+#[test]
+fn an_imported_face_whose_loops_touch_is_split_into_the_areas_they_bound() {
+    let p = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/brep/touching-loops-1b21da33.brep");
+    let part = read_brep(&p).unwrap();
+    assert_eq!(part.count(ShapeType::Face), 41);
+    let r = split_touching_faces(&part).unwrap();
+    assert_eq!(r.shape.count(ShapeType::Face), 42);
+    assert!(r.shape.is_valid());
+    assert!((r.shape.volume().unwrap() - part.volume().unwrap()).abs() < 1e-12, "{:?}", r.shape.volume());
+    let small: Vec<(f64, usize)> = r.shape.faces().iter().map(|f| (f.area().unwrap() * 1e6, f.edges().len())).filter(|(a, _)| *a < 2.0).collect();
+    assert_eq!(small.len(), 2, "{small:?}");
+    for (a, e) in &small {
+        assert!((1.41..1.44).contains(a) && *e == 2, "{small:?}");
+    }
+    assert!((small.iter().map(|(a, _)| a).sum::<f64>() - 2.8549).abs() < 0.01, "{small:?}");
+    let b = make_box_corners(DVec3::ZERO, DVec3::new(0.03, 0.02, 0.01)).unwrap();
+    assert!(split_touching_faces(&b).unwrap().shape.is_same(&b));
+    let dir = std::env::temp_dir().join(format!("noshape-step-touching-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("ring.step");
+    write_step(&path, &[ExportShape { shape: part, name: Some("Ring".into()), color: None }], LengthUnit::Meter).unwrap();
+    let read = read_step(&path, LengthUnit::Meter).unwrap();
+    let _ = std::fs::remove_dir_all(&dir);
+    assert_eq!(read.iter().map(|p| p.shape.count(ShapeType::Face)).sum::<usize>(), 42);
+}

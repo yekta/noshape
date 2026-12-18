@@ -1130,6 +1130,7 @@ OpOut op_split_faces_along(const OcShape& shape, rust::Slice<const uint32_t> hos
 // Cancel flag of this thread's booleans (address of a Rust AtomicBool, 0 = none).
 void set_thread_cancel(size_t flag);
 OpOut op_unify(const OcShape& s);
+OpOut op_split_touching_loops(const OcShape& s);
 // An imported part's faces on one plane (and with `periodic` one cylinder, cone, sphere or torus) merged, no history; the
 // part as it is when no two neighbours share one.
 MergedFaces merge_same_surface_faces(const OcShape& s, bool periodic, rust::Slice<const uint32_t> styled_faces);
