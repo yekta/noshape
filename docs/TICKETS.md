@@ -38,7 +38,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   face reach that far. psui asked live2 for the reach curve (REQUESTS) and will add the rule + a test from s157. Nothing for core.
 
 ## qa 12-18 05:2x: Dimension tool's placement click picks a second curve instead of placing the dimension (hm1217-flow s123, since 976f87fe92); owner psui
-- [ ] **P0 DIM-PLACE-PICKS-CURVE (psui)** (qa; hm1217-flow was 2/2, 598/598 on green 2f8e1b83; on green 3ddbbc049b, with psui's 976f87fe92 screen-square
+- [x] fixed (qa 09:3x, green 35c4e48722 with psui a4011b6f03: hm1217-flow 2/2 match again; dimslope2-s05 still its older s135 selection difference, not this ticket) **P0 DIM-PLACE-PICKS-CURVE (psui)** (qa; hm1217-flow was 2/2, 598/598 on green 2f8e1b83; on green 3ddbbc049b, with psui's 976f87fe92 screen-square
   pick, 0/2 at step 123, 123/299 states). Sketch 1, Dimension tool: s121 click at sketch (23.54, 18.54) selects line JFR (live and ours: count 1).
   s123 click at (30, 26) to place the dimension. Live: the dimension is placed and its value box opens (selection 0, focus "other"); `#d` then
   types into it. Ours: the click adds a second SKETCH_ENTITY to the selection (count 2), no dimension, focus "none". Probably the wider square
