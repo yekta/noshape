@@ -27,14 +27,16 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-18 08:03 UT
   but one: live's two 1.4283 mm2 halves of the ORIGINAL step ring (outside, split at (14,-20)/(26,-20) where its loops
   touch) are our one 2.8549 face. The input already differs (live's import 42 faces, ours 41: Parasolid splits a face
   whose loops touch on import): not a Shell difference (an import-parity item, reported to the lead 09:4x).
-  SPEED follow-up: the first try's 2-9 trace (1431 steps on the free-form chamfer') is 690 ms of the 766 (live 36 ms);
-  file as a ticket when pv lands.
+  SPEED (10:2x): FIXED on top, bool-pv 33a5e5229a (gate it WITH pv): the march ran past chamfer''s seam onto the
+  B-spline's run past it (4 um off), its edge kinked there, GeomAPI_PointsToBSpline took 631 ms (1401 poles). Now a
+  Newton foot past a seam line of a non-periodic face is taken round (Surf::seam_at/seam_side). 766 -> 248 ms Mac (live
+  36: still over the bar; left: make_edge's uv loop ~65 ms on chamfer', self-interference 56 ms). 53 shell T1s, g++-13 OK.
 - LEAD 08:3x (DECISIONS 40a38bc83e): (a) core's tool builder (core's ticket); (b) mine: COMMITTED bcfe44830c in
   worktree bool-io (on main 40a38bc83e): inside_out_faces (new faces' signed area < -1e-5 box diag^2, not inherited
   from a negative input face on the same surface) -> fuzzy 1e-7/1e-6 retry, else fail_op "a face of the result came out
   inside out". tool0 now errors, tool11 unchanged; all 711 kernel tests pass (vibex9); g++-13 CLEAN. Gate after pv.
   SEQUENCE: refix gate -> land slabfix (squash) -> rebase bool-pv, gate pv, land -> rebase bool-io, gate, land ->
-  SPEED of 34128 (lead: next once pv lands; first try's 2-9 trace 690 of 766 ms) (82 vs 83 settled: the import).
+  34128 rest (248 ms vs live 36) (82 vs 83 settled: the import).
 - CUT-FADING-TOOL-ADDS findings (08:2x; probes /root/bool-scratch/t7-t10.cpp, case on vibex9 ~/tmp/bool/tt, link with
   all /opt/occt/lib/libTK*.a in --start-group): op_boolean takes path "occt", adds 88.9 mm3 (raw OCCT 178.6), valid,
   2 inside-out split faces (body 21 B-spline and plane 44 pieces). Tool0's tip faces nearly coincide with the body's
