@@ -137,6 +137,7 @@
 #include <cmath>
 #include <map>
 #include <unordered_map>
+#include <IntRes2d_IntersectionSegment.hxx>
 #include <GC_MakeCircle.hxx>
 #include <Geom_OffsetSurface.hxx>
 #include <BRepTopAdaptor_FClass2d.hxx>
@@ -5252,6 +5253,12 @@ bool split_crossed_rim(TopoDS_Shell& shell, const TopoDS_Face& R, const ShapeIMa
     return bs;
   };
   const std::vector<Bnd_Box> bo = boxes(eo), bi = boxes(ei);
+  struct Overlap
+  {
+    TopoDS_Edge a, b;   // the own loop's edge, the offset loop's
+    double      ra[2], rb[2];
+  };
+  std::vector<Overlap> overlaps;
   for (size_t ka = 0; ka < eo.size(); ++ka)
     for (size_t kb = 0; kb < ei.size(); ++kb)
     {
@@ -5263,8 +5270,44 @@ bool split_crossed_rim(TopoDS_Shell& shell, const TopoDS_Face& R, const ShapeIMa
       if (ca.IsNull() || cb.IsNull())
         return fail("an edge without its curve on the rim");
       Geom2dAPI_InterCurveCurve ic(new Geom2d_TrimmedCurve(ca, a0, a1), new Geom2d_TrimmedCurve(cb, b0, b1), tol);
-      if (ic.NbSegments() > 0)
-        return fail("loops overlapping");
+      // (Along a stretch: both cut at its ends, at an end's own vertex where it has one; the stretch leaves the rim, the
+      // own loop's piece in the offset loop's place: 2ada's round as deep as the wall under the opening, its offset
+      // vanishing on the wall's.)
+      for (int k = 1; k <= ic.NbSegments(); ++k)
+      {
+        const IntRes2d_IntersectionSegment& sg = ic.Intersector().Segment(k);
+        if (!sg.HasFirstPoint() || !sg.HasLastPoint())
+          return fail("loops overlapping without ends");
+        double                        f3, l3;
+        const occ::handle<Geom_Curve> c3a = BRep_Tool::Curve(a, f3, l3);
+        if (c3a.IsNull())
+          return fail("an edge without its curve");
+        Overlap o{a, b, {sg.FirstPoint().ParamOnFirst(), sg.LastPoint().ParamOnFirst()}, {sg.FirstPoint().ParamOnSecond(), sg.LastPoint().ParamOnSecond()}};
+        for (int j = 0; j < 2; ++j)
+        {
+          const gp_Pnt  P = c3a->Value(o.ra[j]);
+          TopoDS_Vertex vx;
+          bool          own_a = false, own_b = false;
+          for (const auto& [e, own] : {std::pair<const TopoDS_Edge&, bool*>{b, &own_b}, std::pair<const TopoDS_Edge&, bool*>{a, &own_a}})
+            for (TopExp_Explorer v(e, TopAbs_VERTEX); v.More() && vx.IsNull(); v.Next())
+              if (BRep_Tool::Pnt(TopoDS::Vertex(v.Current())).Distance(P) <= 10 * tol)
+              {
+                vx   = TopoDS::Vertex(v.Current());
+                *own = true;
+              }
+          if (vx.IsNull())
+            bld.MakeVertex(vx, P, std::max({tol, BRep_Tool::Tolerance(a), BRep_Tool::Tolerance(b)}));
+          for (const auto& [e, pe, own] : {std::tuple{a, o.ra[j], own_a}, std::tuple{b, o.rb[j], own_b}})
+          {
+            if (own)
+              continue;
+            if (!cuts.IsBound(e))
+              cuts.Bind(e, {});
+            cuts.ChangeFind(e).push_back({pe, vx});
+          }
+        }
+        overlaps.push_back(o);
+      }
       for (int k = 1; k <= ic.NbPoints(); ++k)
       {
         const IntRes2d_IntersectionPoint& ip = ic.Intersector().Point(k);
@@ -5291,7 +5334,7 @@ bool split_crossed_rim(TopoDS_Shell& shell, const TopoDS_Face& R, const ShapeIMa
         }
       }
     }
-  if (cuts.IsEmpty())
+  if (cuts.IsEmpty() && overlaps.empty())
     return true;
   // Each crossed edge in pieces along its own direction.
   NCollection_DataMap<TopoDS_Shape, std::vector<TopoDS_Edge>, TopTools_ShapeMapHasher> pieces;
@@ -5341,6 +5384,52 @@ bool split_crossed_rim(TopoDS_Shell& shell, const TopoDS_Face& R, const ShapeIMa
     BRepClass_FaceClassifier        fc(f, c->Value(0.5 * (c0 + c1)), tol);
     return fc.State() == TopAbs_IN;
   };
+  // An overlap's pieces: the own loop's in the offset loop's place, in every face but R (planes: no curve on them to
+  // make), neither in R.
+  ShapeIMap shared;
+  auto      piece_on = [&](const TopoDS_Edge& e, const double r[2]) {
+    std::vector<TopoDS_Edge> ps = {TopoDS::Edge(e.Oriented(TopAbs_FORWARD))};
+    if (const std::vector<TopoDS_Edge>* pp = pieces.Seek(e.Oriented(TopAbs_FORWARD)))
+      ps = *pp;
+    for (const TopoDS_Edge& q : ps)
+    {
+      double q0, q1;
+      BRep_Tool::Range(q, q0, q1);
+      const double m = 0.5 * (q0 + q1);
+      if (m > std::min(r[0], r[1]) && m < std::max(r[0], r[1]))
+        return q;
+    }
+    return TopoDS_Edge();
+  };
+  for (const Overlap& o : overlaps)
+  {
+    const TopoDS_Edge po = piece_on(o.a, o.ra), pi = piece_on(o.b, o.rb);
+    if (po.IsNull() || pi.IsNull())
+      return fail("an overlap's piece not found");
+    for (TopExp_Explorer x(shell, TopAbs_FACE); x.More(); x.Next())
+      if (!x.Current().IsSame(R))
+        for (TopExp_Explorer y(x.Current(), TopAbs_EDGE); y.More(); y.Next())
+          if (y.Current().IsSame(o.b) && BRepAdaptor_Surface(TopoDS::Face(x.Current())).GetType() != GeomAbs_Plane)
+            return fail("an overlap on a curved face");
+    double  pa0, pa1, pb0, pb1;
+    gp_Pnt  qa, qb;
+    gp_Vec  ta, tb;
+    BRep_Tool::Range(po, pa0, pa1);
+    BRep_Tool::Range(pi, pb0, pb1);
+    BRepAdaptor_Curve(po).D1(0.5 * (pa0 + pa1), qa, ta);
+    BRepAdaptor_Curve(pi).D1(0.5 * (pb0 + pb1), qb, tb);
+    if (qa.Distance(qb) > 10 * tol + BRep_Tool::Tolerance(o.a) + BRep_Tool::Tolerance(o.b))
+      return fail("an overlap's pieces apart");
+    const TopoDS_Edge sub = TopoDS::Edge(ta.Dot(tb) > 0 ? TopoDS_Shape(po) : po.Reversed());
+    const TopoDS_Edge bf  = TopoDS::Edge(o.b.Oriented(TopAbs_FORWARD));
+    if (!pieces.IsBound(bf))
+      pieces.Bind(bf, {bf});
+    for (TopoDS_Edge& q : pieces.ChangeFind(bf))
+      if (q.IsSame(pi))
+        q = sub;
+    shared.Add(po);
+    shared.Add(pi);
+  }
   // The face's side (as in R): its own loop outside the offset loop, the offset loop inside its own; the other side:
   // the offset loop outside it, its own loop inside the offset loop. Each piece as it runs in R.
   std::vector<TopoDS_Edge> side[2];
@@ -5354,7 +5443,8 @@ bool split_crossed_rim(TopoDS_Shell& shell, const TopoDS_Face& R, const ShapeIMa
         ps.push_back(TopoDS::Edge(q.Oriented(e.Orientation())));
     }
     for (const TopoDS_Edge& q : ps)
-      side[inside(q, other) == own ? 0 : 1].push_back(q);
+      if (!shared.Contains(q))
+        side[inside(q, other) == own ? 0 : 1].push_back(q);
   };
   for (const TopoDS_Edge& e : eo)
     add(e, true);
@@ -6060,6 +6150,7 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         }
       }
       const int n = 12;
+      int       folds = 0, past = 0;
       for (int a = 0; a <= n; ++a)
         for (int b = 0; b <= n; ++b)
         {
@@ -6068,13 +6159,21 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
             return no("a free-form face's normal undefined");
           // (It folds only offset towards a centre of curvature, as far as it: d·k ≥ 1 along the surface's normal; a
           // ramp's edge curling away from the wall stays clear, bop-pairs-gpf-5267's Shell 4.)
-          if (lp.IsCurvatureDefined() && std::max(lp.MaxCurvature() * d, lp.MinCurvature() * d) > 0.9)
-          {
-            if (dbg)
-              std::fprintf(stderr, "quadrics: fold at (%d, %d): k %g %g /mm, d %g mm, reversed %d\n", a, b, lp.MaxCurvature() / 1e3, lp.MinCurvature() / 1e3, d * 1e3, (int)(f.Orientation() == TopAbs_REVERSED));
-            return no("a free-form face's offset folds");
-          }
+          const double kd = lp.IsCurvatureDefined() ? std::max(lp.MaxCurvature() * d, lp.MinCurvature() * d) : 0.0;
+          folds += kd > 0.9;
+          past += kd >= 1 - 1e-6;
+          if (kd > 0.9 && dbg && folds == 1)
+            std::fprintf(stderr, "quadrics: fold at (%d, %d): k %g %g /mm, d %g mm, reversed %d\n", a, b, lp.MaxCurvature() / 1e3, lp.MinCurvature() / 1e3, d * 1e3, (int)(f.Orientation() == TopAbs_REVERSED));
         }
+      // (Past its centres of curvature everywhere: a round no thicker than the wall, its offset vanishing as a
+      // cylinder's, below; 2ada's 1 mm round of a hole's rim at 5 mm, live 21 faces.)
+      if (kept[(size_t)i] && past == (n + 1) * (n + 1))
+      {
+        collapse[(size_t)i] = 1;
+        continue;
+      }
+      if (folds)
+        return no("a free-form face's offset folds");
       q.d   = d;
       q.off = new Geom_OffsetSurface(q.base, d);
       continue;
@@ -6142,6 +6241,14 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       // A sphere's pole: a degenerate edge again, at its vertex's offset.
       const ShapeList& fl = ef.FindFromKey(e);
       const int        a  = faces.FindIndex(fl.First());
+      // (A ring's pieces pinched to a point between them: a ring's end, below; 2ada's round where its hole's rim
+      // meets the tilted floor.)
+      if (fl.Extent() == 2 && collapse[(size_t)a] && collapse[(size_t)faces.FindIndex(fl.Last())])
+      {
+        efi[(size_t)i]   = {a, faces.FindIndex(fl.Last())};
+        degen[(size_t)i] = 1;
+        continue;
+      }
       if (fl.Extent() != 1 || !kept[(size_t)a] || sf[(size_t)a].kind != GeomAbs_Sphere)
       {
         if (dbg)
@@ -6212,6 +6319,7 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
   std::vector<std::array<int, 2>> across(nf + 1, {0, 0}); // a collapsing face's two tangent neighbours
   std::vector<int>                group(ne + 1, 0);       // a tangent edge of a collapsing face: that face
   std::vector<char>               gone(ne + 1);           // an end arc of a collapsing face
+  std::vector<int>                ring_ends;              // (those between two collapsing faces)
   std::vector<int>                vrep(nv + 1);
   for (int i = 1; i <= nv; ++i)
     vrep[(size_t)i] = i;
@@ -6228,30 +6336,69 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         seen.Add(x.Current());
         es.push_back(edges.FindIndex(x.Current()));
       }
+    // (Its ends: arcs to caps, or to the next piece of a ring of them, round a hole's rim (2ada's round in two halves).)
+    auto other = [&](int e) { return efi[(size_t)e][0] == c ? efi[(size_t)e][1] : efi[(size_t)e][0]; };
+    // (Tangent to 1e-6 will do: its edges are its neighbours' mitre, not its own offset; 2ada's round meets its hole's
+    // wall at 0.015°.)
+    const auto near_tangent = [&](int e) {
+      if (tangent[(size_t)e])
+        return true;
+      if (degen[(size_t)e] || seam[(size_t)e])
+        return false;
+      const TopoDS_Edge& ed = TopoDS::Edge(edges(e));
+      BRepAdaptor_Curve  ec(ed);
+      for (const double s : {0.1, 0.5, 0.9})
+      {
+        const double w = ec.FirstParameter() + s * (ec.LastParameter() - ec.FirstParameter());
+        if (normal_on_edge(TopoDS::Face(faces(c)), ed, w).Dot(normal_on_edge(TopoDS::Face(faces(other(e))), ed, w)) < 1 - 1e-6)
+          return false;
+      }
+      return true;
+    };
     std::vector<int> tan, ends;
     for (int e : es)
-      (tangent[(size_t)e] ? tan : ends).push_back(e);
+      (near_tangent(e) && !collapse[(size_t)other(e)] ? tan : ends).push_back(e);
     if (es.size() != 4 || tan.size() != 2 || ends.size() != 2)
       return no("a collapsing fillet not a strip");
-    const int a = efi[(size_t)tan[0]][0] == c ? efi[(size_t)tan[0]][1] : efi[(size_t)tan[0]][0];
-    const int b = efi[(size_t)tan[1]][0] == c ? efi[(size_t)tan[1]][1] : efi[(size_t)tan[1]][0];
-    if (a == b || collapse[(size_t)a] || collapse[(size_t)b] || !kept[(size_t)a] || !kept[(size_t)b])
+    const int a = other(tan[0]);
+    const int b = other(tan[1]);
+    // (One may be removed, as 2ada's 5 mm round under the opening at 5 mm: its offset vanishes on the kept one's.)
+    if (a == b || collapse[(size_t)a] || collapse[(size_t)b] || (!kept[(size_t)a] && !kept[(size_t)b]))
       return no("a collapsing fillet's neighbours");
     for (int e : ends)
     {
-      const int cap = efi[(size_t)e][0] == c ? efi[(size_t)e][1] : efi[(size_t)e][0];
-      if (cap == a || cap == b || collapse[(size_t)cap])
+      const int cap = other(e);
+      if (cap == a || cap == b || cap == c)
         return no("a collapsing fillet's caps");
+      if (collapse[(size_t)cap])
+        ring_ends.push_back(e);
+      // (A ring's arc between two pieces: one end of both, its corners made one once.)
+      if (gone[(size_t)e])
+        continue;
       gone[(size_t)e] = 1;
       TopoDS_Vertex v0, v1;
       TopExp::Vertices(TopoDS::Edge(edges(e)), v0, v1);
       const int r0 = find(verts.FindIndex(v0)), r1 = find(verts.FindIndex(v1));
+      if (r0 == r1 && degen[(size_t)e])
+        continue;
       if (r0 == r1)
         return no("a collapsing fillet's end arc closed");
       vrep[(size_t)r1] = r0;
     }
     across[(size_t)c] = {a, b};
     group[(size_t)tan[0]] = group[(size_t)tan[1]] = c;
+  }
+  // (A collapsing face's line of tangency to a removed one: the mitre of the kept one's offset and that face, no rim.)
+  for (int e = 1; e <= ne; ++e)
+    if (group[(size_t)e] != 0)
+      rimt[(size_t)e] = 0;
+  // A ring's pieces between the same two faces.
+  for (const int e : ring_ends)
+  {
+    const auto& p = across[(size_t)efi[(size_t)e][0]];
+    const auto& q = across[(size_t)efi[(size_t)e][1]];
+    if (!((p[0] == q[0] && p[1] == q[1]) || (p[0] == q[1] && p[1] == q[0])))
+      return no("a collapsing fillet's caps");
   }
   // Strips lower than the wall: a planar face square to a planar neighbour b across one sharp base edge, every point
   // of it nearer b than t, its edges across from the base tangent to their faces and its two other edges short ends
@@ -6540,17 +6687,49 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     {
       // A corner of a collapsing fillet: where its neighbours' offsets meet the cap's.
       const int c = *col;
-      if (fs.size() != 3 || std::count_if(fs.begin(), fs.end(), [&](int f) { return collapse[(size_t)f] != 0; }) != 1)
+      const int nc = (int)std::count_if(fs.begin(), fs.end(), [&](int f) { return collapse[(size_t)f] != 0; });
+      // (Between two pieces of a ring: on the neighbours' offsets in the plane of the arc between the pieces.)
+      const auto ring_arc = std::find_if(ring_ends.begin(), ring_ends.end(), [&](int e) {
+        TopoDS_Vertex v0, v1;
+        TopExp::Vertices(TopoDS::Edge(edges(e)), v0, v1);
+        return find(verts.FindIndex(v0)) == find(i);
+      });
+      const bool pinch = ring_arc != ring_ends.end() && degen[(size_t)*ring_arc];
+      if (nc == 2 && ring_arc != ring_ends.end() && fs.size() == (pinch ? 4u : 3u))
+      {
+        const int         a  = across[(size_t)c][0], b = across[(size_t)c][1];
+        BRepAdaptor_Curve rc(TopoDS::Edge(edges(*ring_arc)));
+        const gp_Pnt      r0 = pinch ? V : rc.Value(rc.FirstParameter()), r1 = pinch ? V : rc.Value(rc.LastParameter());
+        const gp_Pnt      rm = pinch ? V : rc.Value(0.5 * (rc.FirstParameter() + rc.LastParameter()));
+        // (A pinched one's plane holds both neighbours' normals, as an arc's does.)
+        const gp_Vec pn = pinch ? gp_Vec(normal_at(TopoDS::Face(faces(a)), V)).Crossed(gp_Vec(normal_at(TopoDS::Face(faces(b)), V)))
+                                : gp_Vec(r0, r1).Crossed(gp_Vec(r0, rm));
+        if (pn.Magnitude() < 1e-9)
+          return no("a ring's arc straight");
+        quad::Surf pl;
+        pl.kind                 = GeomAbs_Plane;
+        pl.n                    = pn.Normalized().XYZ();
+        pl.c                    = pl.n.Dot(r0.XYZ());
+        const quad::Surf* s3[3] = {&sf[(size_t)a], &sf[(size_t)b], &pl};
+        // (From the arc's middle, moved in along both neighbours' normals.)
+        x = rm.XYZ() - (gp_Vec(normal_at(TopoDS::Face(faces(a)), rm)).XYZ() + gp_Vec(normal_at(TopoDS::Face(faces(b)), rm)).XYZ()) * t;
+        if (!quad::solve3(s3, x, size))
+          return no("a ring's corner not found");
+      }
+      else if (fs.size() != 3 || nc != 1)
         return no("a collapsing fillet's corner not of three faces");
+      else
+      {
       int cap = 0;
       for (int f : fs)
         if (f != c && f != across[(size_t)c][0] && f != across[(size_t)c][1])
           cap = f;
       const int         a = across[(size_t)c][0], b = across[(size_t)c][1];
       const quad::Surf* s3[3] = {&sf[(size_t)a], &sf[(size_t)b], &sf[(size_t)cap]};
-      x = V.XYZ() - (n_at(a) + n_at(b)) * t - n_at(cap) * (kept[(size_t)cap] ? t : 0.0);
+      x = V.XYZ() - n_at(a) * (kept[(size_t)a] ? t : 0.0) - n_at(b) * (kept[(size_t)b] ? t : 0.0) - n_at(cap) * (kept[(size_t)cap] ? t : 0.0);
       if (cap == 0 || !quad::solve3(s3, x, size))
         return no("a collapsing fillet's corner not found");
+      }
     }
     else if (fs.size() == 3 && es.size() == 3)
     {

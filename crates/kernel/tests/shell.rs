@@ -1113,6 +1113,21 @@ fn a_fuzz_shell_live_refuses_fails() {
     assert!(e.to_string().contains("the walls fill the part"), "{e}");
 }
 
+/// The shell corpus's 2ada6f43 (live2's fuzz Shells 12-17, its top removed, 5 mm inward): live 27198.756 mm³ in 21 faces
+/// from its import of 42670.893 mm³, ours 42669.852 (1.04 less) with its hole's 1 mm rim round in two halves (live one
+/// face). The round and the part's 5 mm round under the opening vanish in the wall; the slab route failed.
+#[test]
+fn a_hole_rims_round_vanishes_in_a_thicker_wall() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell");
+    let s = read_brep(&dir.join("corpus-2ada-input.brep")).unwrap();
+    set_working_scale(1000.0).unwrap();
+    let r = shell_solid(&s, &[s.faces()[7].clone()], 0.005, ShellSide::Inside, ShellMethod::Auto).expect("the shell").shape;
+    assert!(r.is_valid());
+    let v = vol(&r) * 1e9;
+    assert!((v - (27198.756 - 1.041)).abs() < 0.05, "{v} mm³");
+    assert_eq!(r.count(ShapeType::Face), 22);
+}
+
 /// Bool sweep seed 1420: two fused cylinders, hollowed 2.3622 mm outward. Unify threw on the cylinders put on one
 /// frame; the shell is built from the unframed fuse, as OCCT's offset builds it (21824.262 mm³, 12 faces).
 #[test]
