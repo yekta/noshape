@@ -5,26 +5,32 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 
 ## NOW
 
-### STATE 12-18 22:01 UTC (NEXT: lead's land result for aec09ebe; tell qa the shas when it lands (with the full
-    vperp answer below); then k4 s305 (rp104 debug replay, below); k5 s559 waits for live2 hm1218-wake; then P2
-    SKETCH-LINE-FROM-EDGE-VERTICAL once live2 vperp2 is on main; then P2 SKETCH-PATTERN-DIRECTION-ANCHOR (hm1218-patdir);
-    then emptyq3/4. Replay snapprio only as qa's chunks.)
-- LANDED b39aff32 tangent arc as 3a82d63253 (21:08). Remove vibex9 ~/agents/skasm-vert/target.
-- 573cd9e5 FAILED (rebase conflict with my own tangent arc fields/fns in sketch_mode.rs). Rebased, both kept;
-  scene lib 528/528, part-studio-ui lib 1308/1308 (Mac t208). QUEUED aec09ebe (4876c6bd97 snapprio + aec09ebebe glyph).
+### STATE 12-18 22:36 UTC (NEXT: lead's land result for aec09ebe; tell qa the shas when it lands (with the full
+    vperp answer below); then land.sh skasm-mac again for the 2 commits on top (1a3d8d87c9 k4, 573e57718b patdir); then
+    P2 SKETCH-LINE-FROM-EDGE-VERTICAL once live2 9694252e (vperp2+wake+patdir seeds) is on main; k5 s559 waits for
+    live2 wake2; then emptyq3/4. Replay snapprio only as qa's chunks.)
+- LANDED b39aff32 tangent arc as 3a82d63253 (21:08).
+- QUEUED aec09ebe (4876c6bd97 snapprio + aec09ebebe glyph; rebased over the tangent arc, both kept; scene 528/528,
+  part-studio-ui 1308/1308).
+- COMMITTED on top in skasm-mac, not queued (wait for aec09ebe so its check isn't restarted):
+  - 1a3d8d87c9 k4 s305: a point exactly 6 px to the pointer's left is in reach (inference::left_within, edge in;
+    the app's metric measured 6 px a hair over and dropped the held line end, then the plumb under the arc centre x
+    the line's run past its end won). Test a_held_line_end_stays_6_px_to_the_pointers_left fails strict, passes fixed.
+    sketch 64+242, scene 529, part-studio-ui 1308 all pass (t211). rp105 = k4 chunk replay on that build (vibex9
+    ~/tmp/skasm/rp105, log ~/tmp/skasm/rp105.log; waiting for a slot at 22:5x).
+  - 573e57718b P2 SKETCH-PATTERN-DIRECTION-ANCHOR: direction line from the leftmost seed point, ties lowest (live2
+    hm1218-patdir 1-6; test a_linear_patterns_direction_starts_at_the_seeds_leftmost_point). Pattern tests scene 15,
+    part-studio-ui 11, ops 14 pass. Replay patdir 1-6 once 9694252e is on main; close the ticket then.
+- vperp2 (live2): PERPENDICULAR iff the start edge is still lit at the end: (1) the first line after opening the sketch
+  (live doesn't clear the hover as the pointer moves 37 px off: vperp's L1), (2) the end within 9.9 px of the edge's
+  projection; 18 px+ clears. Length, in/out, camera, which edge don't matter. Ends < 7 px from the start: no line.
+  Ours: woken_edge_perpendicular / square_to_woken_level_edge (sketch_mode.rs ~3850/3913) use woken_edge whatever lit.
+- wake (live2): one move onto A + 400 ms rest does NOT wake it (a-e); passing over A while leaving its end (f) does.
+  wake2 (A woken by 4 small moves) in flight: k5 waits for it.
 - qa vperp (0/2 330/842 on f007f5c176): s343/s372 tangent-arc extra HORIZONTAL = 3a82d63253; s160/s177/s211/s245/
-  s387/s228 PERP vs H/V = SKETCH-LINE-FROM-EDGE-VERTICAL (waits for vperp2). My earlier qa reply was cut off: resend.
-- k4 s305 (orig s2199) trace (rp102): s303's Line start = the walk (3,2)..(5,4),(6,4) px from line end 1 (up-right),
-  end 1 held through (5,4); at (6,4) ours gives AlignVertical(arc centre 18) + OnCurve(line 2) at (15.08,20.18), on
-  the line's extension past its end. The 6.0 px left reach is NOT it (5.99999 px, in). The unit test with the same
-  geometry and walk (uncommitted in skasm-mac: a_held_line_end_stays_6_px_to_the_pointers_left, plus DBGPICK
-  eprintlns in infer(): never commit) keeps the end: there all = [Endpoint 24 p0, OnCurve 25 p3, AlignVertical 0 p5],
-  no crossing. rp104 (vibex9 ~/tmp/skasm/rp104/*.stderr, grep DBGPICK) prints the app's candidates at that pointer:
-  find where the crossing with the line's extension comes from (app woken [1,18,21,5,14]; sketch on a face).
+  s387/s228 PERP vs H/V = SKETCH-LINE-FROM-EDGE-VERTICAL. My earlier qa reply was cut off: resend with the shas.
 - rp103 (hm1218-vars d/e on skasm-mac): d t1/t2 step 4 .features live {"rows":[],...} / ours null; e t1/t2 step 82
   selection owner live "###name = #value" / ours "Variable 1". Not sketch: told the lead (psui area).
-- live2 queued for me: hm1218-wake (k5 woken-line lifetime), hm1218-patdir (live anchors at the lowest-then-leftmost
-  seed point), vperp2 (start edge lit) gates SKETCH-LINE-FROM-EDGE-VERTICAL. emptyq3: qa reruns as emptyq4 first.
 - k5 s559 (orig s3177): end click (-9.4,23.3): ours PARALLEL to line (20.09,-12)-(28.09,-17.87) (1.3 deg off), live
   none: that line is woken in ours (woken_curves keeps 10 across tool restarts and undo).
   Chunks /root/qa-scratch/suites/snapprio/chunks (+.map; vibex9 ~/tmp/skasm/snapchunks), dump = state per step.
