@@ -250,9 +250,6 @@ struct WorkBudget
   uint64_t limit = 0;
   uint64_t used  = 0;
   bool     hit   = false;
-  // A worker's share of its caller's bound (fuse_tree's pairs): the steps of all of them, and a stop once one failed.
-  std::atomic<uint64_t>*   shared = nullptr;
-  const std::atomic<bool>* stop   = nullptr;
 };
 extern thread_local WorkBudget* t_work;
 // One step of work: whether the thread's work budget is spent.
@@ -261,12 +258,6 @@ inline bool work_step()
   WorkBudget* const w = t_work;
   if (w == nullptr)
     return false;
-  if (w->shared != nullptr)
-  {
-    if (w->shared->fetch_add(1, std::memory_order_relaxed) >= w->limit || w->stop->load(std::memory_order_relaxed))
-      w->hit = true;
-    return w->hit;
-  }
   if (++w->used > w->limit)
     w->hit = true;
   return w->hit;
