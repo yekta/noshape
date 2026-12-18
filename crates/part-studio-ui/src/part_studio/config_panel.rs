@@ -994,7 +994,9 @@ impl PartStudioView {
                         this.edit_config("Move variable", cx, |ps| noshape_model::variable_table::move_row_to(ps, feature, before));
                         this.config_dirty(cx);
                     }))
-                    // Onshape: hovering a variable highlights the features that use it.
+                    // Onshape: hovering a variable highlights the features that use it, through keys pressed with the
+                    // pointer still (live vt469-delete-used-13 s20-s23: two Escapes).
+                    .hover_listener_mode(gpui_kit::HoverListenerMode::InputModalityIndependent)
                     .on_hover(cx.listener(move |this, h: &bool, _, cx| {
                         let new = h.then(|| n1.clone());
                         if this.ui.var_hover != new {

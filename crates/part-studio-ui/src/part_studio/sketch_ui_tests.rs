@@ -6844,6 +6844,8 @@ fn a_graphics_press_or_an_edit_leaves_a_variable_cell(cx: &mut TestAppContext) {
     keys(cx, window, &["3"]);
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_input(" mm");
     draw(cx, window);
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(gpui_kit::point(px(300.), px(300.)), None, Modifiers::default());
+    draw(cx, window);
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
         let vp = v.viewport.clone();
         v.on_viewport_event(&vp, &ViewportEvent::Click { pick: None, position: DVec2::new(575., 350.), modifiers: Modifiers::default() }, w, cx);
@@ -6852,6 +6854,35 @@ fn a_graphics_press_or_an_edit_leaves_a_variable_cell(cx: &mut TestAppContext) {
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
     assert_eq!(var_values(cx, &view)[0].1, "3 mm", "the press commits the edit");
     assert!(!lit(cx), "a press in the graphics while editing: nothing lit");
+}
+
+/// Live vt469-delete-used-13 s17-s23: a Variable table row's menu › Filter feature list, the pointer left over the
+/// table's row: that variable's users stay lit through two Escapes.
+#[gpui::test]
+fn a_filtered_variables_users_stay_lit_through_escape(cx: &mut TestAppContext) {
+    let (window, view, ids) = rib_variables(cx, "vt-filter-esc");
+    let lit = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).related_features(cx).contains(&ids[3]));
+    let name = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(format!("pvar-cell:pvar-name-{}", ids[0]).leak()).expect("rib_diameter's name").center();
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(name, None, Modifiers::default());
+    draw(cx, window);
+    assert!(lit(cx), "the hovered row lights depth");
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    vcx.simulate_event(gpui_kit::MouseDownEvent { button: gpui_kit::MouseButton::Right, position: name, modifiers: Modifiers::default(), click_count: 1, first_mouse: false });
+    vcx.simulate_event(gpui_kit::MouseUpEvent { button: gpui_kit::MouseButton::Right, position: name, modifiers: Modifiers::default(), click_count: 1 });
+    draw(cx, window);
+    let item = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("menu:Filter feature list").expect("the row menu").center();
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    vcx.simulate_mouse_move(item, None, Modifiers::default());
+    vcx.simulate_click(item, Modifiers::default());
+    draw(cx, window);
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(item, None, Modifiers::default());
+    draw(cx, window);
+    assert!(lit(cx), "filtered, the pointer over the table: depth lit");
+    for n in 1..=2 {
+        keys(cx, window, &["escape"]);
+        draw(cx, window);
+        assert!(lit(cx), "depth still lit after Escape {n}");
+    }
 }
 
 /// Live vt469-type-select s13: a Variable type cell's open list is Onshape's select, read as a dropdown with the
