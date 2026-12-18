@@ -1,5 +1,5 @@
 # Core modelling (agent "core"): current state
-RESUME HERE (12-18 02:00 UTC; smooth picks DONE (9c52b92be6). NOW: (1) land core-movefill 79e783f6ae when unit core-movefill-checks2 parity = base, see "MOVEFILL"; (2) #38 fillet: ONE time-boxed hour (lead 12-18 ~01:58), see "FIL38"; on timeout park it as a P1 ticket. Then trunk-hanger "1.5" stage 2 PARKED (/root/tmp/core/th-wip-1640.patch); rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488, 4d76a295e1). Routing: builds/T1/clippy on the Mac (NOS
+RESUME HERE (12-18 02:15 UTC; MOVEFILL landed as a1d37f88 (QUEUED 02:10, parity = base). #38 NAMED, synthetic reproduces, spec sent to live2 02:13: see "FIL38"; when live2's capture lands, the #38 fix + T1 go FIRST (lead 02:14). Meanwhile trunk-hanger "1.5" stage 2 (/root/tmp/core/th-wip-1640.patch); rulings f1bedcbd58, 500011330e, e418f1f950, 096f115deb, 9eb5e47488, 4d76a295e1). Routing: builds/T1/clippy on the Mac (NOS
 ymini2, or ymini when ymini2 is busy; timeout >= 5000 s) or vibex9 (default); land queue vibe2. ymini and ymini2 are
 different Macs: compare times only within one host.
 Kernel/brep/C++: bool's gate + g++-13 vibex9. RULING f1bedcbd58: model-core-only changes need NO bool gate: full Mac
@@ -85,31 +85,24 @@ NEXT (lead 12-17 04:4x, in order):
     interpolated spline even when straight (check parity: changes every swept-support side that was a line).
 SMOOTH DONE: 8aadd4bc LANDED 22:24 as 9c52b92be6 (retry out). qa on it vs v0.4.102: OKERR clean (dock, AppleWatchDock SAME;
  cli-delete-gpf only Fillet 3's message), speed under the bar, A/B 187 CONFIRM docs ok. Held T1 + P1 FILLET-SMOOTH-MIX-RETRY open.
-MOVEFILL (12-18 02:00; P1 Move face): branch core-movefill in core-cf, 1 commit 79e783f6ae on 3fa267df3d.
- direct.rs move_face translate: notch_fills() (planes moved OUT of the part: section_caps 1 um behind, each region's
- prism clipped alone by a box of the planes' extent, box sides SNAPPED to the planes' corners within 1 um (a padded
- bbox put the fill floor 5 um under the impeller's underside: 2 extra 448 mm2 strips), box 1 mm past the prism ends),
- fuse_fills() after offset and the offset_by_booleans fallback. T1 features_c::a_face_moved_out_over_the_parts_own_material_fills_it
- (live2 c307) passes. Impeller fresh import: underside one face 5860.44 (live 5860.46), #37 117833.25 (live 117831.10),
- faces 52 vs live 63. Checks: base parity /root/tmp/core/mf-pbase.out (main 3fa267df3d: 163/189, 2565/2681);
- branch: mf2-ck.out CLEAN (model-core lib 158, model all 835); full parity -> /root/tmp/core/mf2-pf.out ("ALL-DONE"),
- unit core-movefill-checks2. Compare sorted "features match" lines with mf-pbase.out; = base (or only c2-impeller-loft,
- ruling f1bedcbd58) -> cd core-cf; git diff --name-only origin/main | xargs touch -c; NOSHAPE_LAND_QUEUE_HOST=vibe2
- tools/tiers/land.sh. Dropped idea: sweeping along the move direction (Move face 2's direction and normal are exact -x).
-FIL38 (12-18 02:00; lead: 1 h box from ~01:58, then park as P1): c2-impeller-loft #38 Fillet Ansaugflansch zum
- Gehaeuse (r 3, tangentPropagation, allowEdgeOverflow false; live 119822.4 mm3, 76 faces) fails. Kernel
- fillet_checked alone on the pre-fillet part: edges 6/7/8 "unfilleted edge overlapped by fillet", 0/1/4/5 "fillet
- failed", 2/3/9/10 ok (feature: 2/9 fail too, tangent propagation). Failing ones: concave V between plate underside
- z=-4 and tube R32.5 (axis x, z -34; meets underside at |y| 12.5, x -40..0) + its continuation (0,12.5)->(6,22.66) on a
- 62 mm2 B-spline transition; V only 22.6 deg wide -> 3 mm ball touches ~15 mm out. Synthetic in core-probe
- features_c::probe_tube_fillet (plate + tube, + R42.5 flange, + 40 deg drafted flare): ALL fillet fine (no repro).
- NEXT (vibe2): pre-fillet BREP /root/tmp/core/imp37b.brep (copy to vibe2 ~/tmp/core/chfi); small C++ with
- /opt/occt + g++-13: BRepFilletAPI_MakeFillet r 3 on edge 7 (y -12.51, x -40..0, z -4): StripeStatus/FaultyContour,
- and the faces at the edge's end vertices (kind, area) = the first face the ball runs into. Name it -> add it to the
- synthetic -> live2 spec. Timeout -> P1 ticket in docs/TICKETS.md with all of the above, then trunk-hanger.
- Probe worktree core-probe (core-movefill + regen-probe patch + KFIL/ZFACE prints + probe_tube_fillet), scripts
- .dump3.sh .kf.sh .tube.sh (NOSHAPE_RB_HOST=ymini); Mac ~/noshape-host/core-imp (pdoc3 = fresh import).
- Lead: tell it if trunk-hanger restarts before this lands.
+MOVEFILL LANDED-QUEUED 02:10 as a1d37f88 (= 79e783f6ae + clippy type alias Span in its T1): Move face out over the
+ part's own material fills it (notch_fills, box sides snapped to the planes' corners within 1 um). Full Mac parity
+ /root/tmp/core/mf2-pf.out identical to base mf-pbase.out (163/189, 2565/2681); mf2-ck.out clean. If it fails: fix forward.
+FIL38 (12-18 02:15; P1, NEXT after live2's capture): c2-impeller-loft #38 Fillet Ansaugflansch zum Gehaeuse (r 3,
+ tangentPropagation, allowEdgeOverflow false; live 119822.4 mm3, 76 faces) fails. CAUSE (OCCT probe on vibe2
+ ~/tmp/core/chfi: chfi.cpp, ball.cpp, dih.cpp, syn.cpp, build with g++-15 against /opt/occt static libs in a
+ --start-group; part imp37b.brep): the tube/underside edge (line, V 22.6 deg) tangent-chains onto the spline edge of
+ F17, the Loft Gehaeuse's 63 mm2 BSpline transition (19x4 poles: top arc of the R32.5 circle at x 0 -> line x 10 on
+ Top); V opens 22.6 -> 55 deg along it. OCCT: StripeStatus 2 (WalkingFailure), the cylinder segment computes, the
+ spline segment fails; r 1 fails, r 0.3 passes. At x=0 the 3 mm ball's tube-side contact (z -9.28, y +-21.1) sits on
+ the F17/F16 seam and lands on F16 (loft side BSpline 111x4, 12293 mm2), not adjacent to the edge. An analytic
+ look-alike (tilted plane instead of the loft) passes in OCCT.
+ SYNTHETIC (core-probe features_c::probe_loft_fillet, script .loft.sh, NOSHAPE_RB_HOST=ymini): circle R32.5 centre
+ (0,-34) on Right split at (+-21.19,-9.355) -> U on Top (line x 10 y+-30, lines to 82.4, arc centre (96.75,0) through
+ (130,0)), Loft start NORMAL_TO_PROFILE 1; plate x -44..140 y+-40 z -4..0 Add; rod circle extruded 40 mm to -x Add.
+ Ours: 441256.42 mm3, 13 faces (tube 7141.684 = impeller's), fillet y +-12.5 alone/both: "Unfilleted edge overlapped
+ by fillet." live2 has the same spec (02:13): volume/faces after the rod, 6a one edge, 6b both, fillet faces.
+ NEXT: with live's result, make the T1 from probe_loft_fillet, then fix the fillet builder (096f115deb gates if C++).
  trunk-hanger stage 2 PARKED 16:40: th-wip-1640.patch adds (on top of the 14:18 state) loft_to_points dropping balls
   bunched < 0.5x median gap (fixed all fade-to-point self-intersections), the same drop next to junction sections,
   deep 0.05r for any Extruded support. Offline per-tool probes: tf9.out; last run th34.out (not yet read).
