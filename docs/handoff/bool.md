@@ -2,43 +2,52 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-18 19:47 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-18 20:4x UTC.
 
-## RESUME HERE (12-18 19:47 UTC)
-- QUEUED (not landed at 19:47): sb2 bb186a92 (slab bound back, tree only past 64 slabs + the gate's Shell timing step)
-  and pv 1d935e87 (QUEUED 18:50; partial vanish + 34128 seam). When each lands: send qa its sha (qa A/Bs sb2 as
-  `qa-rvab`); for pv also TICKETS SHELL-PARTIAL-VANISH-SLIVER done (docs-only, next handoff unit ho52).
-- BOOL-IO GATE RUNNING (unit bool-gate-io, started 19:01, /root/bool-scratch/gate-io.out, ends "== GATE DONE rc N") on
-  a4adcc8469 = main 3cadc58ed + sb2 (2) + pv (2) + (b) inside-out fuzzy retry + the 3 34128 commits (Newton foot first,
-  thin check wall first, <= 200 trace points), all cherry-picks clean. g++-13 on a4adcc8469 PASSED (8m03s). Needs 0 new
-  differences in every corpus + parity56 and the Shell timing step. Lead: if pv/sb2 land unchanged, the rebase on main
-  is the same code: no new gate. Then land from bool-io (rebase, diff --stat, touch -c, land.sh), qa the sha.
-- LIVE2'S 8 FUZZ SHELLS (lead order 19:2x): ours fails all 8 (live: OK 08f5 26e0 2ada ae90; refuses 0b0f 8ec1 c82c
-  e7f1, same message as ours). Work in worktree bool-ring (detached a4adcc8469, uncommitted):
-  1. c82c FAST REFUSAL (11.4 s -> 67 ms; e7f1 972 -> 12 ms): shell.cpp face_points + walls_fill_part (inward, faces
-     removed: grid t/4 inside the part by z rays + removed faces' points t/16, all within t/2 of the kept faces' points
-     t/8 -> fail_op "the walls fill the part"; skipped past 50000 grid points). The other 6 unchanged. OPEN: the
-     corpus run (unit bool-svall, /root/bool-scratch/svall.out, logs vibex9 ~/tmp/bool/sv8/all) refuses 10 cases the
-     slab route built at 02:45 (sv-corpus.out: 1220f6c5 1814db9f 252ee5cc 28eb46fd 2d15efc8 50484ee4 9ff14f40 b93fc6e9
-     cdbb539a ddb4ba3d e1140496): first check whether those results removed anything (volume vs input; model-core's
-     "nothing removed" check would refuse them anyway) or the test is unsound (fix before it lands).
-  2. 2ada (1 mm free-form round of a hole's rim, in 2 halves, at 5 mm): written, BUILD+RUN IN FLIGHT (unit bool-sv8r ->
-     /root/bool-scratch/sv8r.out, vibex9 ~/tmp/bool/sv8r/2ada6f4312b79476.log): a free-form face whose offset folds at
-     every sample (k*d >= 1) is a collapsing face; strips may end on another collapsing face (ring_ends, same two
-     neighbours); the ring corner = both neighbours' offsets in the plane of the arc between the pieces (solve3). Next:
-     whatever the edge build says (mitre of cylinder r 11 and plane offsets, closed curve split at the 2 corners). Live:
-     21 f / 55 e, 27198.756 mm3.
-  3. 26e0 (plane y=-38 touching a torus's top circle at one point; offsets cross along a new edge) and ae90 (5 planes
-     at a vertex, two coplanar: the corner splits into two with an edge) = vertex splits (~1-2 days).
-  4. 08f5 (0.5 mm-walled tray at 0.5 mm: coincident wall offsets, IntersectingWires at x 59.5) last.
-  Lead: where the slab route fails after > 1 s, look for one early test before the fuse (checked: 08f5/26e0/ae90 fail
-  late on the result's area / common; nothing cheap found yet; the pairwise retry rescued 3 of 9 in the 02:45 corpus).
-  Debug-only prints added (tangent circle corner / many-face corner vertices; diff /root/bool-scratch/dbg-corners.diff).
-  Scripts: bool-ring/.sv8.sh (build kbin + cases as args; `-n` = no build), .sv8r.sh (dir sv8r), .svall.sh (corpus).
-  Faces dump: kbin kernel_core::brep_edges_probe with NOSHAPE_BREP_EDGES=<brep>. All 8 gated together, then land.
+## RESUME HERE (12-18 20:4x UTC)
+- LANDED: sb2 = re-apply 3a37c41e99 (+ gate Shell timing step fb0bc780cf), pv = 5965053eaf + a7434becbe; identical in
+  kernel/brep/tools to what bool-io's gate runs. qa told 3a37c41e99 (A/Bs it as qa-rvab). TICKETS SHELL-SLAB-BOUND-SPEED
+  + SHELL-PARTIAL-VANISH-SLIVER marked fixed (2397afe40f, unit ho53; next docs unit ho54).
+- BOOL-IO GATE RUNNING (unit bool-gate-io, /root/bool-scratch/gate-io.out, ends "== GATE DONE rc N") on a4adcc8469 =
+  3cadc58ed + sb2 + pv + (b) inside-out fuzzy retry + 3 34128 speed commits. g++-13 PASSED. Built 20:05, shards ran.
+  Needs 0 new differences (every corpus + parity56) + Shell timing step; a knurl-only CHECK passes. Then land from
+  worktree bool-io (rebase on main: sb2/pv drop out as already there; diff --stat, touch -c, land.sh unit), qa the sha.
+- WALLS GATE QUEUED (lead 20:2x: gate alone right after bool-io, land as soon as clean): unit bool-gate-walls waits for
+  bool-gate-io, then gate-v4.sh bool-walls 8e2706ebd8b5acad9ceda3c9405131fe2b76d2f2 walls (/root/bool-scratch/gate-walls.out).
+  8e2706ebd8 (worktree bool-walls, on a4adcc8469) = c82c fast refusal: walls_fill_part (inward, faces removed: grid t/4
+  in the part + removed faces' points t/16 all within t/2 of kept faces' points -> fail_op "the walls fill the part").
+  c82c 11.4 s -> 67 ms, e7f1 1 s -> 12 ms. 0 CASES LOST (lead's condition): the 11 corpus parts it refuses were 10 slab
+  "results" equal to the input (volume to 10 digits, same faces: model-core refuses as nothing removed) + 1814db9f
+  (slabs shaved 0.45%; live refuses it, REQUESTS 12:40): its T2 a_fuzz_shell_live_refuses_fails is now a T1 on the
+  message (0.02 s). 54 shell T1s pass; g++-13 PASSED (gcc13-walls.out). Land after bool-io lands (rebase onto it).
+- 2ADA BUILDS (worktree bool-ring, WIP commit 21b7822c52 on 8e2706ebd8, diff /root/bool-scratch/ring-2ada.diff; DEBUG
+  PRINTS STILL IN: strip/neighbour edge dumps, tangent-circle + many-face corner prints - strip before landing):
+  quadrics 116 ms (slabs failed before): 27197.729 mm3, 22 faces. Live 27198.756 / 21 f, but live imports the part
+  1.04 mm3 bigger (42670.893 vs 42669.852) and its hole round as 1 face (ours 2 halves): matches within 0.014 mm3.
+  T1 a_hole_rims_round_vanishes_in_a_thicker_wall + data corpus-2ada-input.brep added; 55 shell T1s pass. Changes:
+  free-form face past its centres everywhere = collapsing; ring ends (strip ending on another collapsing piece), ring
+  corner in the arc's plane; a DEGENERATE edge between two collapsing pieces = pinched ring end (corner plane = both
+  neighbours' normals); strip edges tangent to 1e-6 (2ada's round meets its hole at 0.015 deg); a collapsing round may
+  have ONE removed neighbour (its 5 mm round under the opening; no flat rim on group edges); split_crossed_rim handles
+  loops OVERLAPPING along a stretch (both cut at its ends, the own loop's piece replaces the offset loop's in the
+  other faces, planes only, both leave the rim).
+  IN FLIGHT: unit bool-svallr (8 fuzz cases -> /root/bool-scratch/sv8r.out, then whole corpus -> svallr.out, logs
+  vibex9 ~/tmp/bool/sv8r/all). Compare svallr.out with svall-walls.out (the walls-only run): any case changed by the
+  2ada work must be checked (new quadrics results vs their old slab/OCCT volumes). Then strip debug, commit, gate.
+- NEXT (lead order): 26e0 + ae90 vertex splits (~1-2 days), then 08f5.
+  26e0 (1 mm, face 3): torus F4 (centre (20,-20,8), R 18, tube top circle z=18) tangent to plane z=18 along the circle;
+  plane F6 y=-38 touches that circle at V (20,-38,18) (edges E24/E25 arcs, E29/E30 lines at V). Offset: circle at z=17
+  r 18 crosses y=-37 at x = 20 -/+ 5.83: V splits into 2 vertices with a new F4'/F6' edge; the tangent-circle corner's
+  solve3 starts at the tangency (singular) -> "a tangent circle's corner not found". Live 38 f / 86 e 27430.013.
+  ae90 (0.1 mm): corner (8.12,-0.098,20.12), 5 planes, 2 coplanar (faces 2 and 23): "corner of more faces whose offsets
+  don't meet in a point". Live 54 f / 146 e 2502.087. 08f5 (0.5 mm tray, 0.5 walls): IntersectingWires at x 59.5.
+  Live2 table: live/bool/shell-fuzz-1217/index.md 136-159 (import volumes there too).
+  Scripts in bool-ring: .sv8r.sh (build kbin + cases as args, -n no build), .svallr.sh (corpus), .t1.sh (shell T1s),
+  .svin.sh (input volumes, needs the SHELL_CORPUS_IN print re-added). Faces dump: kbin kernel_core::brep_edges_probe
+  NOSHAPE_BREP_EDGES=<brep>. rb.sh keeps mtimes: touch edited files before each run.
 - Then grouped slab fuses (<= 1 day), qa's fan-blade Extrude 8 (44 -> 258 ms).
-- Worktrees: bool-io (+ bool-io-gate: keep while the gate runs), bool-ring, bool-sb2 + bool-pv (remove after they
-  land; vibex9 ~/agents/bool-pv), bool-mt (detached at 901f03c113; old diff /root/bool-scratch/bool-mt-old.diff),
+- Worktrees: bool-io (+ bool-io-gate: keep while the gate runs), bool-walls (+ its gate dir), bool-ring, bool-sb2 +
+  bool-pv (LANDED: remove; vibex9 ~/agents/bool-pv), bool-mt (detached at 901f03c113; old diff /root/bool-scratch/bool-mt-old.diff),
   bool-handoff, bool-batch, bool-gate-base / bool-pv-gate (gate dirs).
 - G++-13 RULE (lead 06:3x): compile kernel with g++-13 before EVERY land with C++ (vibex9 via rb.sh
   ~/agents/bool-keep/gcc13-sp.sh, own target deleted after). Revert e96019439e landed 05:42; qa's A/B clean.
@@ -62,14 +71,6 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-18 19:47 UT
   inside out". tool0 now errors, tool11 unchanged; all 711 kernel tests pass (vibex9); g++-13 CLEAN. Gate after pv.
   SEQUENCE: refix gate -> land slabfix (squash) -> rebase bool-pv, gate pv, land -> rebase bool-io, gate, land ->
   34128 rest (248 ms vs live 36) (82 vs 83 settled: the import).
-- CUT-FADING-TOOL-ADDS findings (08:2x; probes /root/bool-scratch/t7-t10.cpp, case on vibex9 ~/tmp/bool/tt, link with
-  all /opt/occt/lib/libTK*.a in --start-group): op_boolean takes path "occt", adds 88.9 mm3 (raw OCCT 178.6), valid,
-  2 inside-out split faces (body 21 B-spline and plane 44 pieces). Tool0's tip faces nearly coincide with the body's
-  (f4 0.9 um off face 21, 3.4 um off plane 44; f5 3.3 um off 44; tolerance 0.1 um); tool11 likewise (0.8 um) but cuts
-  right. Fails: fuzzy (<=1e-7 same, 3e-7 removes 0, >=1e-6 fails), glue shift/full (~0), scale 1+1e-6..3e-4, cells,
-  common (empty) then cut, tip trimmed (rest still removes 0.02 of 0.318). Sent to lead 08:22 as decision needed: (a)
-  core: tool faces on the part's own surfaces or pushed >=10 um past them; (b) bool: a cut with negative-area split
-  faces -> error, not a wrong part.
 - Worktrees: bool-batch (untracked files, remove by hand later), bool-gate-base (gate main side), bool-slabfix(-gate),
   bool-pv, bool-mt (Mac runs; scripts .s36.sh .t1.sh .ts.sh), bool-handoff. Removed: bool-batch-gate, bool-revert.
 - SURVEY SENT (12-18 02:45, stack 7d152a3160). PARITY (9 models with a Shell, 12 Shells, Mac): 0 slab; quadrics 7
@@ -95,7 +96,6 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-18 19:47 UT
 - Tickets landed: cb24e762db, 5f5c0fe5d2, c0479f3057 (SHELL-FAMILY-THIN, SHELL-FAMILY-REFUSED, SPEED-SHELL-96-SLABS);
   earlier SHELL-LIP-BEHIND-REMOVED-FACES, SHELL-TWO-VALENT-VERTEX (P2). Progress during a long Shell: pending.rs overlay
   after 900 ms (code read, not watched in the app).
-- Overshoot-first dropped (changes 2286404a's wall); x86m5 numbers: 1b21 21 s wall loaded, 2286 14 s, bf37 refused 28 s.
 - Mac tree bool-mt: detached 158529542e + accessor/T1 copies + probes + skip + X_NO_SPLIT_FREE + X_TREE_DUMP (old WIP
   saved /root/bool-scratch/bool-mt-old-1900.diff). Scripts .vs14 (1b21 laps), .vs15-18 (0.1 mm dumps / pair probe).
 - Repro: Mac bool-mt scripts above; x86 bool-batch .x86m.sh (family + 1b21 picks at 0.5/0.1; needs the probes diff

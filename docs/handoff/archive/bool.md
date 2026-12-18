@@ -7605,3 +7605,14 @@ STATE 51 (12-01 20:00): 620253d9 FIXED within the time box: commit 23713e1eed (w
 - 130d695c99 (cf-snap-hook Shell 1, Mac release 205 -> 16 ms, live 6) landed 12-03.
 - knifehandle Chamfer 1: chord feet from the face's edges (e73f27e346) failed the gate (features_c blade conic round and
   offset chamfer); a Gauss-Newton-only foot passes but its A/B gain is noise. Dropped 12-04.
+
+## Moved from the handoff 12-18 20:4x UTC
+- CUT-FADING-TOOL-ADDS findings (08:2x; probes /root/bool-scratch/t7-t10.cpp, case on vibex9 ~/tmp/bool/tt, link with
+  all /opt/occt/lib/libTK*.a in --start-group): op_boolean takes path "occt", adds 88.9 mm3 (raw OCCT 178.6), valid,
+  2 inside-out split faces (body 21 B-spline and plane 44 pieces). Tool0's tip faces nearly coincide with the body's
+  (f4 0.9 um off face 21, 3.4 um off plane 44; f5 3.3 um off 44; tolerance 0.1 um); tool11 likewise (0.8 um) but cuts
+  right. Fails: fuzzy (<=1e-7 same, 3e-7 removes 0, >=1e-6 fails), glue shift/full (~0), scale 1+1e-6..3e-4, cells,
+  common (empty) then cut, tip trimmed (rest still removes 0.02 of 0.318). Sent to lead 08:22 as decision needed: (a)
+  core: tool faces on the part's own surfaces or pushed >=10 um past them; (b) bool: a cut with negative-area split
+  faces -> error, not a wrong part.
+- Overshoot-first dropped (changes 2286404a's wall); x86m5 numbers: 1b21 21 s wall loaded, 2286 14 s, bf37 refused 28 s.
