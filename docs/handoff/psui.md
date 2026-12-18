@@ -32,36 +32,32 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-18 06:23 UTC
+## STATE 2026-12-18 07:2x UTC
 
-In flight (worktrees under /root/projects/noshape-wt):
-- psui-dpc (bc9246fa57): P0 DIM-PLACE-PICKS-CURVE (qa TICKETS 7889b2cd15). Cause: the Dimension square's corner reached
-  circle 2's rim 8.1 px inside it at 48deg (live lights nothing). Fix: in_sketch_reach takes a circle's/arc's rim by true
-  distance from the same point (dim_at, 5.76 px); lines keep the square (dimreach c1/c2/d: a second click still picks at
-  5-6 px, so placement can't skip picking). Test the_dimension_placement_click_inside_a_rim_at_48_degrees_places_the_dimension
-  (sets the camera to Top first; the old square reaches 5.1-5.7 px there). 66 Dimension tests green. land.sh was running
-  (log psui-scratch/dpc-land.log). When LANDED: tell qa (roster) to rescore hm1217-flow and dimslope2 s05; remove psui-dpc.
-- psui-shv QUEUED c1dd1612 (Fillet corner preselects the upright via ui.preview_before; selhov-ps feel test, strict: no-tool
-  edge midpoint = Implicit Midpoint (live draws its ~10 px ringed disc, pixel-checked s58 vs s92), Fillet = plain edge).
-  Remove psui-shv once on main.
-- psui-fl (fe770adfd4, stacked on shv's 92a4749039): a drawing tool lights no model face while the sketch is empty
-  (sketch.rs unlit_face). Feel test a_drawing_tool_on_an_empty_sketch_preselects_no_face + sketch_ui test
-  the_face_being_sketched_on_lights_once_a_line_is_drawn_and_the_tool_ended. Face tests 170/170. Land AFTER shv lands:
-  fetch, rebase (shv's commit drops out), diff --stat, land.sh. NOTE: live2's facelit relay misread its take: the Escape
-  after the line ends the Line tool (tool None from s63), so its lit faces were with no tool; hover-gaps-1211 likely the
-  same. REQUESTS 12-18 ~06:0x asks live2 for Line re-pressed after a line + mid-chain. If faces never light under a
-  drawing tool, simplify to "never under a drawing tool" (lead ruled; drop own_face lighting then).
-- psui-anim (uncommitted, origin/main base): hover during view animations (lead: next item after facelit, its own land,
-  full app-core + part-studio-ui runs). app-core viewport.rs: request_hover no longer gated on anim; draw() asks a hover
-  pick each rehover while anim runs (else schedule_hover_refresh); on_pick Hover accepts while anim.is_some(). Feel test
-  a_view_animation_lights_what_passes_under_the_resting_pointer (pan_step slides the part under the resting pointer).
-  Targeted run log psui-scratch/anim-t1.log (filter a_view_). Then full noshape-app-core lib + part-studio-ui lib, land.
+Queued (land queue; remove each worktree by exact name once its subject is on origin/main):
+- psui-dpc d11d4ba7: P0 DIM-PLACE-PICKS-CURVE (Dimension reaches a circle/arc rim by true distance, lines keep the square).
+  The lead passes qa the hm1217-flow + dimslope2 s05 rescore.
+- psui-fl 4e633c63: a drawing tool lights no model face while the sketch is empty. NOTE: the Escape after the line in
+  live2's facelit take ended the Line tool, so faces lit with no tool. REQUESTS 12-18 ~06:0x asks for Line re-pressed
+  after a line. If faces never light under a drawing tool, simplify to "never under a drawing tool" (lead ruled).
+- psui-anim dd25338a: hover during view animations (viewport request_hover not gated on anim; draw asks a hover pick
+  each rehover while anim runs; on_pick Hover accepts during anim). Feel test a_view_animation_lights_what_passes_under_
+  the_resting_pointer (accepts an edge or a face: an edge sits under the pointer at the end). Full app-core + psui green.
+- psui-shv eac04d97 is on main (worktree removed). The selhov midpoint cell is done there: no tool = ringed midpoint mark
+  (live, pixel-checked s58 vs s92), Fillet = plain edge; strict test.
+
+Done, no code: LASTVAL (Fillet radius / Chamfer distance remembered on OK) already exists: app-core feature_settings.rs,
+REMEMBER_PREVIOUS_VALUE hints, tests in sketch_ui_tests (only_radius_and_measurement_carry_and_a_cancel_remembers_nothing).
+Replay seed: scenario key "remembered" (tools/ui-parity/run.py -> feature_settings.json + NOSHAPE_UI_REMEMBERED).
+
+Waiting: qa P1 FACE-MENU-LAST-FEATURE (TICKETS 29a8001717), hm1218-edit s157. It's a pick difference, not ownership:
+live picked the 1 mm chamfer cone face (JJF; lit band r 6.2-7.7 mm, pixel-checked) 7.62 px from the pointer over the top
+face (computed from the take's camera). Ours takes the top face. Live2 batch hm1218-thinreach (REQUESTS 12-18 06:57):
+reach 2-12 px front/back, 3 mm chamfer, r1 fillet, 1x1 rebate, menus. Score it, then make the rule + a test from s157.
 
 rr17 scored (12/15 match; ext6 TANGENT ok, sktface, parxr, parx-hid1, hovreach, escdist-t1):
-- parx t1/t2 s161 no PARALLEL: live lit Sketch 1's line under the resting pointer during the n animation -> psui-anim.
-- selhov-ps s50 Fillet radius live 4.5 / ours 5: live's Fillet and Chamfer open with the last OK'd value (live2, per
-  account, survives reload/new doc; Cancel not kept; Extrude/Shell don't); take 2 confirming. Mine after psui-anim:
-  an app-wide preference (lead 06:2x).
+- parx t1/t2 s161 no PARALLEL -> psui-anim (queued).
+- selhov-ps s50 Fillet radius 4.5: live's remembered value; qa seeds it ("remembered").
 - escdist-t2 s23 extra HORIZONTALs (start aligned to the first line's end): t1 + qa's run fine; recheck in next replay.
 - dimslope2-s05 s135 (live picks a 5deg line 7.3 px above, right after the previous probe picked it): open, low.
 
