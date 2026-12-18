@@ -271,3 +271,13 @@ Lead order 00:3x: don't wait. Use the UI or REST GET/POST (no FS) and ping every
   sketch's line is a reference only once hovered. psui told; REQUESTS answered. DONE core impeller #38 (FS evaluate still 429 -> custom feature via REST:
   bin/impfs.mjs + l24/c315/imp-feature.fs, results in the part DESCRIPTION; live/core/impeller-fillet-1218/index.md): step5 13 faces 441301.157 evVolume,
   fillets 6a/6b (overflow off AND on) all FILLET_ADJOINING_EDGE_NOT_FILLETED; answered core.
+
+- DONE 12-18 10:0x: hovcomb all 6 takes queued: sk t1-t3 + ps t3 ee6d068f9f, ps t1/t2 d2b4ac1bd9 (c325/fixok.py dropped the failed P4 'button ok'
+  step in each ps take, backups *.withok; P4 transparent face preselects 10-245 ms). psui scores. hm1218-linelit t1=t2 f05db79580 (c328/gen.py,
+  c328/sum.py): under an ACTIVE Line tool no model face lights, mid-chain or after Escape + l (Escape ends the tool); psui changed ours to match.
+  REQUESTS rows 06:11, 06:57, 07:24, 07:30, 07:35 answered. Note: a step's sketch tool is state.sketch.tool (not state.sketchTool).
+- DONE 12-18 12:4x: hm1218-snapprio t1=t2 9f153b1817 (c329/gen.py, sum2.py, tab.py <out name> = per-cluster table; read-only inference hook
+  c329/js/infarm.js + infwrap.js, wraps getInference on the prototype; reads/waits/shots/keys quick (3893 steps ~72 min). Snap reach ~8-10 px; first
+  candidate held past the midpoint (~6-7 px at fit); model vertex beats a sketch MIDPOINT; clicks/drops take the lit one. skasm + qa + lead told.
+  ta1218-vert a-h,f1-f6 x2 1c2174ca52 (c330/gen.py, vs.py; skasm SKETCH-TANGENT-ARC-END-VERTICAL): VERTICAL kept from (38,8) (any rest), dropped
+  via (38,10) (straight or swept); lead relays (skasm >200k). L2 signed out ~10:50 (broke t1 run 1): relogin2.sh 2. closeextra is /root/live2-scratch/bin.

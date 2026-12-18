@@ -35,19 +35,17 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   the hole (20,-20); STEP /root/bool-scratch/live-steps/34128-result.step; bool told. 09:37: psui first-studio row (live view/first-studio-1218, c327):
   Create > Document first studio fits 243.974 mm = added tab; 247.877 = the recorder's doc-new TEMPLATE copy (uip/template.json "live2 uip template mm",
   Top plane +-75 too; cause unknown, psui: not needed); camera hook ruled out (wheel notch undoes exactly). psui fixes replay starts (P3).
-- DONE 12-18 10:0x: hovcomb all 6 takes queued: sk t1-t3 + ps t3 ee6d068f9f, ps t1/t2 d2b4ac1bd9 (c325/fixok.py dropped the failed P4 'button ok'
-  step in each ps take, backups *.withok; P4 transparent face preselects 10-245 ms). psui scores. hm1218-linelit t1=t2 f05db79580 (c328/gen.py,
-  c328/sum.py): under an ACTIVE Line tool no model face lights, mid-chain or after Escape + l (Escape ends the tool); psui changed ours to match.
-  REQUESTS rows 06:11, 06:57, 07:24, 07:30, 07:35 answered. Note: a step's sketch tool is state.sketch.tool (not state.sketchTool).
-- DONE 12-18 12:4x: hm1218-snapprio t1=t2 9f153b1817 (c329/gen.py, sum2.py, tab.py <out name> = per-cluster table; read-only inference hook
-  c329/js/infarm.js + infwrap.js, wraps getInference on the prototype; reads/waits/shots/keys quick (3893 steps ~72 min). Snap reach ~8-10 px; first
-  candidate held past the midpoint (~6-7 px at fit); model vertex beats a sketch MIDPOINT; clicks/drops take the lit one. skasm + qa + lead told.
-  ta1218-vert a-h,f1-f6 x2 1c2174ca52 (c330/gen.py, vs.py; skasm SKETCH-TANGENT-ARC-END-VERTICAL): VERTICAL kept from (38,8) (any rest), dropped
-  via (38,10) (straight or swept); lead relays (skasm >200k). L2 signed out ~10:50 (broke t1 run 1): relogin2.sh 2. closeextra is /root/live2-scratch/bin.
-- NEXT (lead 12:5x): hm1218-vars (user: a sketch dim bound to a variable kept the old value). 1 Variable Studio #w=80 mm; Part Studio sketch dim = #w;
-  extrude. 2 #w -> 85 in the VS, back: dim label (sketch closed + reopened) + part size. 3 repeat with a Part Studio #variable feature before the sketch,
-  #w*2, one variable in two sketches, rollback bar above the variable feature. 4 undo/redo of the change. 2 takes -> qa + psui/skasm. Start from seed
-  tab378-insert-vs-undo.json (+ > Create Variable Studio); plan dir c331.
+- DONE 12-18 10-12h: hovcomb (ee6d068f9f, d2b4ac1bd9), linelit f05db79580, snapprio 9f153b1817 (c329: tab.py, infarm/infwrap read-only
+  getInference hook; quick reads), ta1218-vert a-h,f1-f6 1c2174ca52 (c330/gen.py, vs.py). L2 sign-out: relogin2.sh 2; closeextra in live2-scratch/bin.
+- DONE 12-18 13-14h: ta1218-vert f7-f26 one-take splits (b7c866ef42 9ecb273b53 56250e969a 6d44b125de): VERTICAL kept if 1st move <~19 px or its arc
+  sweeps ~87-101.5 deg (skasm has it). thinreach-rb t1+t2 (true 1 mm rebate, c324/genrb.py) in 9ecb273b53. core impeller #31 -> live/core/impeller-ex31-1218
+  (c332, FS at rollback). ev1215-probe-config-switch-undo-button-2 retaken (ba74d40dd6; old take hit the tab bug). Recorder docui.js fixed (RECORDER 12-18.1/.2):
+  off-screen doc tabs scrolled in; doc_tab 'Part Studio 1' -> the run's copy first (lane 4 doc has its own 'Part Studio 1' tab).
+- IN FLIGHT hm1218-vars (lead 12:5x, user's variable reports; 2 takes -> qa + psui/skasm): c331/gen.py -> seeds hm1218-vars-{a..e}--t1/t2 (a VS #w, b
+  PS Variable feature + undo/redo, c #w*2, d two sketches, e rollback above #w); readers c331/js/st.js (REST, PS from URL) + dimtxt.js. Probe a--t1 on
+  L4: runs 1-3 bad (c331/bad: off-screen tab, wrong tab, zoom: empty copy after the VS trip drew at ~3.3 mm/px -> 'f' added after 'n'). Run 4
+  (unit l24-vars-p4d) was queued; check its out: PS reads eid==runEid, box 80x30x10, LENGTH #w 80 -> 85. Then all 10 takes on L4 (Extrude sticky).
+
 - RECORDER: run.mjs writes <out>/<name>.jsonl per step; SIGTERM -> .partial.json; RESUME_FROM=k reruns setup_steps then >=k; c302/merge.py joins.
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
 - put.py refuses when main's seed differs (PUT_OVERWRITE=1). Chains: wait on count > base (base = count BEFORE the predecessor). Recorder 12-14.1 list.submenu (DECISIONS e67545864e).
