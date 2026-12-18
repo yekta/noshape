@@ -84,7 +84,16 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   c2-hunting-knife; log /root/qa-scratch/compat/bis-f8.log.
 
 ## core 12-18 04:0x: a fading round's tool cut into trunk-hanger's part ADDS volume; owner bool
-- [ ] P2 **CUT-FADING-TOOL-ADDS (bool)** (lead 12-18, from c2-genesis-trunk-hanger "1.5" stage 2 WIP). vibe2
+- [ ] P2 **CUT-FADING-TOOL-ADDS (core)** (lead 12-18; parked 12-18 12:3x after a time-box, DECISIONS 40a38bc83e). WIP
+  core-th2-wip e0aec0abab (stage 2 on main + free-form side lift 0.05 r for Face/Nurbs supports + TMPLIFT/TMPDEEP knobs,
+  TMPT prints; probe test tmpt_final_cut: TMPF/TMPSOL/TMPFACES/TMPMIX/TMPDROP). Probe data vibe2 ~/tmp/core/thA (tip
+  unlifted) and thB (tip lifted): final_body.brep + final_tools.brep (58 tools). Tools whose cut alone is wrong: no side
+  lift 0,10,28,39,51; side lift + tip unlifted 10,28,39,51; tip lift 0.05 r 0,39,51; 0.01 r 0,20,39,51; 0.002 r
+  0,10,28,39,51; side 0.1 r 10,28,32,39,46,51; side 0.025 r 0,10,28,39. Tools 39/51 (extruded supports, mirrors of good
+  32/46) wrong in every variant. Mixed builds (A, 10/28 from B) leave only 39/51 bad, but the 58-tool cut is still 3
+  invalid solids (12258.8 mm3 vs live 12530.9) even with 39/51 dropped, and "OK" tool 0 removes 0 of its 0.49 mm3 (twin
+  11: 0.33); a sequential cut goes invalid at tool 1. Fading-tip arcs run within um of both supports (inherent). Idea
+  (lead): our own Boolean may cut these once bool's route covers B-spline sides. Older notes (bool 12-18): vibe2
   ~/agents/core-keep/th-tool0: body.brep (the part before the final Cut), tool0.brep (a round fading to a point: lofted
   ball sections, 0.3184 mm³, tolerance 1e-7), mirror tool11.brep, README, probes t5.cpp / t6.cpp. OCCT
   BRepAlgoAPI_Cut(body, tool0): valid, removes -178.5923 mm³ (adds), 2 negative-area faces (pieces of the body's B-spline
