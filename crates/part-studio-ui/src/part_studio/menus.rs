@@ -46,7 +46,13 @@ impl PartStudioView {
         match r {
             Reference::SketchEntity { sketch, .. } | Reference::SketchRegion { sketch, .. } => Some(*sketch),
             Reference::Face(n) => n.creator(),
-            Reference::Edge(n) | Reference::Vertex(n) => super::edge_creator(n, self.studio(cx)?),
+            // Move face keeps the faces it moves: a moved corner's menu names the feature that made it (live2 hm1218-edit
+            // s243: after Move face 1, Edit Extrude 1…).
+            Reference::Edge(n) | Reference::Vertex(n) => {
+                let ps = self.studio(cx)?;
+                let kept = n.renamed(&|f| unmoved(f, ps));
+                super::edge_creator(kept.as_ref().unwrap_or(n), ps)
+            }
             Reference::Body(b) => Some(b.feature),
             Reference::FeaturePlane(f) => Some(*f),
             Reference::MateConnector { feature, .. } => Some(*feature),
@@ -3560,4 +3566,12 @@ fn measured_si(m: &Measurement) -> Option<(f64, Dim)> {
 fn focus_ring(d: Stateful<Div>) -> Stateful<Div> {
     let blue: Hsla = gpui_kit::rgb(0x1651b0).into();
     d.focus(move |s| s.rounded(px(5.)).shadow(vec![BoxShadow { color: blue, offset: point(px(0.), px(0.)), blur_radius: px(0.), spread_radius: px(1.5), inset: false }]))
+}
+
+/// A face Move face moved, as the face it was.
+fn unmoved(f: &noshape_model::reference::TopoName, ps: &noshape_model::partstudio::PartStudio) -> Option<std::sync::Arc<noshape_model::reference::TopoName>> {
+    use noshape_model::reference::{Role, TopoName};
+    let TopoName::Face { feature, role: Role::Offset(was) } = f else { return None };
+    ps.feature(*feature).filter(|g| g.type_id == "moveFace")?;
+    Some(was.renamed(&|g| unmoved(g, ps)).map(std::sync::Arc::new).unwrap_or_else(|| was.clone()))
 }

@@ -7364,6 +7364,33 @@ fn an_edge_midpoint_has_the_points_menu(cx: &mut TestAppContext) {
     assert!(of_point.iter().any(|l| l == "Delete Extrude 1") && of_point.iter().any(|l| l == "Edit Extrude 1…"), "{of_point:?}");
 }
 
+/// Live2 hm1218-edit s243 (qa FACE-MENU-LAST-FEATURE): the block's side moved out 5 mm by Move face 1, its corner's
+/// menu is still Extrude 1's (Edit Extrude 1…, Edit Sketch 1…, Show dimensions, Show dependencies of Extrude 1…).
+#[gpui::test]
+fn a_moved_corner_names_the_feature_that_made_it(cx: &mut TestAppContext) {
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [60, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "15 mm", "operationType": "NEW" } },
+        { "type": "moveFace", "name": "Move face 1", "params": { "moveFaces": ["face through [60, 15, 7.5]"], "moveFaceType": "OFFSET", "offsetDistance": "5 mm" } }
+    ] });
+    let (window, view) = part_studio_from(cx, "moved-corner-menu", Some(start));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.bodies.iter().any(|b| b.kind == noshape_model::display::BodyKind::Solid));
+    let corner = cx.update(|cx| {
+        let v = view.read(cx);
+        let moved = v.studio(cx).unwrap().features.iter().find(|f| f.name == "Move face 1").unwrap().id;
+        let b = v.display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).expect("the part");
+        b.vertex_refs
+            .iter()
+            .find(|r| matches!(r, Reference::Vertex(noshape_model::reference::TopoName::Vertex { faces, .. }) if faces.iter().any(|f| f.creator() == Some(moved))))
+            .cloned()
+            .unwrap_or_else(|| panic!("a corner of the moved face: {:?}", b.vertex_refs))
+    });
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_context_menu(Some(noshape_scene::builder::PickTarget { reference: corner, kind: noshape_scene::builder::PickKind::Vertex, anchor: None }), gpui_kit::point(px(600.), px(400.)), w, cx))).unwrap();
+    draw(cx, window);
+    let labels = cx.update(|cx| view.read(cx).context_menu.as_ref().map(|(_, m, _)| m.read(cx).labels()).unwrap_or_default());
+    assert_eq!(labels[..4], ["Edit Extrude 1…", "Edit Sketch 1…", "Show dimensions", "Show dependencies of Extrude 1…"], "{labels:?}");
+}
+
 /// Live2 ev1212-view-menu-vertex-items s1-4 (qa EV1212-VERTEX-MENU-HIDE-ROWS): with two parts, Part 1's corner
 /// right-clicked in the view has Hide Part 1, Hide other parts, Hide all parts, Isolate… in that order, as a face's.
 #[gpui::test]
