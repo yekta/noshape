@@ -697,6 +697,14 @@ impl Session {
             None => self.undo.can_undo(),
         }
     }
+    /// Whether an edit made since the undo top was `mark` can be undone from the active tab.
+    pub fn can_undo_since(&self, mark: Option<MicroversionId>) -> bool {
+        match self.tab_scope() {
+            Some(scope) => self.undo.can_undo_in_since(&self.store, &scope, mark),
+            None => self.undo.can_undo_in_since(&self.store, &|_| true, mark),
+        }
+    }
+
     /// The newest undo / redo entries (the states they produce): see
     /// [`noshape_store::UndoStack::undo_top`].
     pub fn undo_tops(&self) -> (Option<MicroversionId>, Option<MicroversionId>) {

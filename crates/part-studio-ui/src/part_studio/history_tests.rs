@@ -97,6 +97,46 @@ fn an_edit_dialog_with_no_change_turns_undo_and_redo_off(cx: &mut TestAppContext
     assert_eq!(cx.update(|cx| view.read(cx).undo_redo_state(cx)), (true, false), "on again after ✗");
 }
 
+/// live2 hm1218-vars-a s154: with a dialog open in the Part Studio, an edit made in a Variable Studio's own tab doesn't
+/// turn the dialog's Undo on when the Part Studio is back; the Variable Studio's tab can still undo it.
+#[gpui::test]
+fn an_edit_of_another_tab_leaves_a_dialogs_undo_off(cx: &mut TestAppContext) {
+    let (window, view) = block_fillet(cx, "hist-dlg-undo-other-tab");
+    let (ps, vs) = cx.update(|cx| {
+        let doc = view.read(cx).doc.clone();
+        doc.update(cx, |d, cx| {
+            let w = noshape_model::variables::VariableDef { name: "w".into(), expr: noshape_units::ExprValue::new("85 mm"), kind: Some(noshape_model::variables::VarKind::Length), description: String::new(), description_expr: false, import: None, other_values: Default::default() };
+            let vs = noshape_model::variables::VariableStudio { variables: vec![w], ..Default::default() };
+            let ps = d.session.doc.tabs[0].id;
+            let mut vs_tab = None;
+            d.edit_document_not_undoable("Insert tab", cx, |doc| vs_tab = Some(doc.add_tab("Variable Studio 1", noshape_model::document::TabContent::VariableStudio(vs))));
+            (ps, vs_tab.expect("the Variable Studio"))
+        })
+    });
+    commit_depth(cx, window, &view, "20 mm");
+    let ex = feature(cx, &view, "Extrude 1");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(ex, w, cx))).unwrap();
+    draw(cx, window);
+    let doc = cx.update(|cx| view.read(cx).doc.clone());
+    cx.update(|cx| doc.update(cx, |d, _| d.session.active_tab = Some(ps)));
+    assert_eq!(cx.update(|cx| view.read(cx).undo_redo_state(cx)), (false, false), "the dialog opens with both off");
+    cx.update(|cx| {
+        doc.update(cx, |d, cx| {
+            d.session.active_tab = Some(vs);
+            d.edit_tab(vs, "Variable Studio 1 :: Edit #w", cx, |t| {
+                if let noshape_model::document::TabContent::VariableStudio(s) = t {
+                    s.variables[0].expr = noshape_units::ExprValue::new("90 mm");
+                }
+            });
+            d.session.active_tab = Some(ps);
+        })
+    });
+    draw(cx, window);
+    assert_eq!(cx.update(|cx| view.read(cx).undo_redo_state(cx)), (false, false), "the dialog's own history");
+    cx.update(|cx| doc.update(cx, |d, _| d.session.active_tab = Some(vs)));
+    assert!(cx.update(|cx| doc.read(cx).can_undo()), "the Variable Studio undoes it");
+}
+
 /// Live hist25-dlg-undo-field: with Extrude 1's Depth typed 25 mm (Enter, the field keeps the keyboard), mod+z and
 /// mod+y change nothing: the field stays 25 mm, the dialog stays open.
 #[gpui::test]

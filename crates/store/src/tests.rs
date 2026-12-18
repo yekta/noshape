@@ -586,6 +586,31 @@ fn an_edit_made_in_another_tab_is_undone_there() {
     assert!(undo.can_redo_in(&doc, &in_tab("tab/ps")) && !undo.can_redo_in(&doc, &in_tab("tab/vs")));
 }
 
+/// live2 hm1218-vars-a s118: an edit in one tab leaves another tab's Redo, in this session and a reopened one; an edit
+/// of the same tab, or of the document, clears it.
+#[test]
+fn an_edit_of_another_tab_keeps_a_tabs_redo() {
+    let dir = TempDir::new();
+    let (mut doc, main) = new_doc(&dir);
+    let mut undo = UndoStack::new(main);
+    let in_tab = |tab: &'static str| move |names: &[String]| names.iter().any(|n| n == tab);
+    undo.commit(&mut doc, &[set("tab/vs", b"85")], "Variable Studio 1 :: Edit #w").unwrap();
+    undo.commit(&mut doc, &[set("tab/vs", b"80")], "Variable Studio 1 :: Edit #w").unwrap();
+    undo.undo_in(&mut doc, &in_tab("tab/vs")).unwrap().unwrap();
+    undo.commit(&mut doc, &[set("tab/ps", b"sketch")], "Part Studio 1 :: Edit Sketch 1").unwrap();
+    assert!(undo.can_redo_in(&doc, &in_tab("tab/vs")), "the Variable Studio's Redo stays");
+    assert!(UndoStack::from_history(&doc, main, 100).unwrap().can_redo_in(&doc, &in_tab("tab/vs")), "and in a reopened document");
+    let r = undo.redo_in(&mut doc, &in_tab("tab/vs")).unwrap().unwrap();
+    assert_eq!(doc.read(r, "tab/vs").unwrap().as_deref(), Some(&b"80"[..]));
+    assert_eq!(doc.read(r, "tab/ps").unwrap().as_deref(), Some(&b"sketch"[..]), "the other tab's edit stays");
+    undo.undo_in(&mut doc, &in_tab("tab/vs")).unwrap().unwrap();
+    undo.commit(&mut doc, &[set("tab/vs", b"90")], "Variable Studio 1 :: Edit #w").unwrap();
+    assert!(!undo.can_redo(), "an edit of the same tab clears it");
+    undo.undo_in(&mut doc, &in_tab("tab/vs")).unwrap().unwrap();
+    undo.commit(&mut doc, &[set("document/meta", b"units")], "Units").unwrap();
+    assert!(!undo.can_redo(), "a document edit clears it");
+}
+
 /// live2 2241: Hide mates on a mate already hidden is an undo step that undoes to the same look, and the edit before it
 /// stays undoable after it.
 #[test]
@@ -1059,9 +1084,9 @@ fn undo_stack_rebuilt_from_history() {
     let r = re.redo(&mut doc).unwrap().unwrap();
     assert_eq!(*doc.manifest(r).unwrap(), *doc.manifest(s2).unwrap());
 
-    // A new edit after undos clears redo, as in a live session.
+    // A new edit of the tab after undos clears its redo, as in a live session.
     re.undo(&mut doc).unwrap();
-    re.commit(&mut doc, &[set("tab/b", b"x")], "Edit 4").unwrap();
+    re.commit(&mut doc, &[set("tab/a", b"x")], "Edit 4").unwrap();
     let re2 = UndoStack::from_history(&doc, main, 100).unwrap();
     assert_eq!(re2.undo_description(), Some("Edit 4"));
     assert!(!re2.can_redo());

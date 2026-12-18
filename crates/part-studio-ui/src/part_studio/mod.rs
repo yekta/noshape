@@ -2959,7 +2959,7 @@ impl PartStudioView {
     pub(super) fn doc_edited_in_dialog(&self, cx: &App) -> bool {
         let Some(e) = &self.edit else { return false };
         let d = self.doc.read(cx);
-        d.session.undo_tops().0 != e.doc_undo_at_open && d.can_undo()
+        d.session.undo_tops().0 != e.doc_undo_at_open && d.can_undo() && d.session.can_undo_since(e.doc_undo_at_open)
     }
 
     /// (Undo, Redo) as the toolbar shows them: off while the Dynamic suppression panel is open (live

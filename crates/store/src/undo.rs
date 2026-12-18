@@ -75,7 +75,7 @@ struct Entry {
 ///
 /// * Every edit made through [`UndoStack::commit`] (or registered with
 ///   [`UndoStack::record`]) pushes an entry `(before, after, description)`
-///   and clears the redo list.
+///   and clears the redo list of the tabs it changed.
 /// * [`UndoStack::undo`] pops the newest entry and creates a **new**
 ///   microversion on the branch whose content equals `before`, described
 ///   `"Undo <description>"`. The entry moves to the redo list.
@@ -143,15 +143,19 @@ impl UndoStack {
             let undo_at = d.strip_prefix("Undo ").and_then(|rest| stack.undo.iter().rposition(|e| e.description == rest));
             let redo_at = d.strip_prefix("Redo ").and_then(|rest| stack.redo.iter().rposition(|e| e.description == rest));
             if let Some(i) = undo_at.filter(|_| stack.expected_head == Some(parent)) {
-                let e = stack.undo.remove(i);
+                let mut e = stack.undo.remove(i);
+                e.changed = Some(Self::changed_names(doc, &e)?);
                 stack.redo.push(e);
                 stack.expected_head = Some(m.id);
             } else if let Some(i) = redo_at.filter(|_| stack.expected_head == Some(parent)) {
                 let e = stack.redo.remove(i);
                 stack.undo.push(e);
                 stack.expected_head = Some(m.id);
-            } else {
+            } else if stack.redo.is_empty() {
                 stack.record(parent, m.id, d);
+            } else {
+                let changed = doc.diff(parent, m.id)?.into_iter().map(|c| c.name).collect();
+                stack.push(Entry { before: parent, after: m.id, description: d.to_string(), changed: Some(changed), origin: None, merged_since: false });
             }
         }
         stack.expected_head = Some(doc.head(branch)?);
@@ -271,6 +275,12 @@ impl UndoStack {
         self.undo.iter().any(|e| Self::scope_names(doc, e).is_ok_and(|c| in_scope(&c)))
     }
 
+    /// [`Self::can_undo_in`] for the edits after the one that produced `mark` (all of them when it is gone or None).
+    pub fn can_undo_in_since(&self, doc: &Document, in_scope: &dyn Fn(&[String]) -> bool, mark: Option<MicroversionId>) -> bool {
+        let from = self.undo.iter().rposition(|e| Some(e.after) == mark).map_or(0, |i| i + 1);
+        self.undo[from..].iter().any(|e| Self::scope_names(doc, e).is_ok_and(|c| in_scope(&c)))
+    }
+
     pub fn can_redo_in(&self, doc: &Document, in_scope: &dyn Fn(&[String]) -> bool) -> bool {
         self.redo.iter().any(|e| Self::scope_names(doc, e).is_ok_and(|c| in_scope(&c)))
     }
@@ -385,10 +395,8 @@ impl UndoStack {
         if before == after {
             return Ok(after);
         }
-        self.record(before, after, description);
-        if let Some(e) = self.undo.last_mut().filter(|e| e.after == after) {
-            e.changed = Some(doc.diff(before, after)?.into_iter().map(|c| c.name).collect());
-        }
+        let changed = doc.diff(before, after)?.into_iter().map(|c| c.name).collect();
+        self.push(Entry { before, after, description: description.to_string(), changed: Some(changed), origin: None, merged_since: false });
         Ok(after)
     }
 
@@ -426,8 +434,9 @@ impl UndoStack {
     fn push(&mut self, e: Entry) {
         if self.expected_head.is_some_and(|h| h != e.before) {
             self.undo.clear();
+            self.redo.clear();
         }
-        self.redo.clear();
+        self.redo.retain(|r| Self::apart(r, &e));
         let after = e.after;
         self.undo.push(e);
         if self.undo.len() > self.limit {
@@ -435,6 +444,16 @@ impl UndoStack {
             self.undo.drain(..excess);
         }
         self.expected_head = Some(after);
+    }
+
+    /// Whether a redo entry stays after the edit `e`: each tab keeps its own redo list, so an edit only of other tabs
+    /// leaves it (live2 hm1218-vars-a s118: a Variable Studio's Redo stays on after Sketch 1 is edited in a Part Studio).
+    /// (Only an edit undone in its tab: [`Self::undo`] restores whole states.)
+    fn apart(r: &Entry, e: &Entry) -> bool {
+        let names = |x: &Entry| x.changed.as_ref().map(|c| c.iter().chain(&x.origin).cloned().collect::<Vec<String>>());
+        let (Some(a), Some(b)) = (names(r), names(e)) else { return false };
+        let tabs_only = |n: &[String]| !n.is_empty() && n.iter().all(|n| n.starts_with("tab/"));
+        tabs_only(&a) && tabs_only(&b) && !a.iter().any(|n| b.contains(n))
     }
 
     fn check_fresh(&mut self, doc: &Document) -> Result<()> {
@@ -453,7 +472,9 @@ impl UndoStack {
             return Ok(None);
         }
         self.check_fresh(doc)?;
-        let e = self.undo.pop().expect("non-empty");
+        let mut e = self.undo.pop().expect("non-empty");
+        // A whole state undone: its redo goes with the next edit of any tab.
+        e.changed = None;
         let mv = doc.restore_with_description(
             self.branch,
             e.before,
