@@ -5,20 +5,16 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 
 ## NOW
 
-### STATE 12-18 06:15 UTC (NEXT: arm-drag fit, time-boxed 2 h from 12-18 06:15 (lead); then qa emptyq3 sketch takes (95) once filed by owner)
+### STATE 12-18 07:35 UTC (NEXT: qa emptyq3 sketch takes (95) once filed by owner; ahead of older replay sets)
 - QUEUED 24f9fc3b (skasm-mac): a sketch pattern of 2+ entities commits on an empty click unless a circle is among them
   (live2 hm1218-patclick a-g; fixes sk37-linear-pattern-rect-then-dim s37). Mac scene 519 ok, clippy clean.
 - LANDED earlier: preach, salign-c, SKETCH-DIM-CONCENTRIC (qa closed, flow 598/598), text box corners,
   SKETCH-DRAG-CARRY-SEL 7c9ed53491 (qa 755/755; escsel-sk also matches on my build, psui's rr14 binary was stale).
 - rp69 set: 15/16 match (sk37 fixed by 24f9fc3b). spldrag a-d (live2: an end-point drag moves only that point): 4/4
   match on green e9535e74b8.
-- ARM-DRAG FIT (hexdrag s101; lead: 2 h box, then a P2 ticket with seeds + what was ruled out): seeds
-  tests/ui-parity/live/hm1218-armdrag2-{e3,f3,e5,f5}--t1 (on main after 294237b77e; before/after fit points + derivatives
-  extracted in ~/tmp/skasm/arm-*.json). Live2: tip = end - D/(3(n-1)); centripetal knots, derivatives per unit of the
-  normalised parameter; the arm's middle is a third entity; the end moves the full drag, its derivative keeps direction
-  (x0.94-0.98); start, inner points and start derivative move; not a similarity. Ruled out: affine map of the fit points
-  (5-pt residual 3.2 / 5.6 mm). Try: min-change on control points (lead first), least-squares min change of fit points +
-  derivatives with the grabbed arm point following the pointer, the curve parameter held at the grab point.
+- ARM-DRAG FIT: box ran out with no fit -> P2 SPLINE-ARM-DRAG-RESHAPE ticketed (4c83acc92f; seeds, ruled-out list).
+  Scripts ~/tmp/skasm/armx.py (seed loader), armfit*.py (fits). Closest: length+angle derivatives solved per pointer
+  step, 0.12-0.54 mm. The armdrag2 seeds have the start tip selected (carried); hexdrag s101 has nothing selected.
 - Debug patch for the arm pick: ~/tmp/skasm/dbg-arm.patch (never commit).
 - Mac clippy: incremental dirs break ("failed to move dependency graph"): run clippy with CARGO_INCREMENTAL=0
   (t179/t180.sh). Mac slot is shared with psui: runs may wait 20+ min.
