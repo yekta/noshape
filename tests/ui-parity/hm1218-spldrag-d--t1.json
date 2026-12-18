@@ -1,0 +1,218 @@
+{
+ "name": "hm1218-spldrag-d--t1",
+ "about": "skasm 12-17 23:56 SPLINE-END-DRAG (d): a fresh sketch on Top (n, Show constraints off), Spline tool, an unconstrained 4-point spline through [(10, 20), (25, 30), (40, 20), (55, 30)] (Enter, Escape x2), then its end point [55, 30] dragged (Select tool, nothing selected, 20 moves of 50 ms) 10 mm across its end tangent (estimated [0.669, 0.743]) to [np.float64(47.567), np.float64(36.69)]. The sketch state (fit points, both end derivatives) and skall.js before and after the drag. Live: 4-point spline: end (55.07,30.15) -> (47.64,36.76) (across its tangent); fit points 1-3 and derivatives (44.53,49.57) both unchanged. Rule (all 8 takes, to 0.001 mm): the dragged end point moves alone; the other fit points and both end derivatives (stored per unit of the normalised parameter) are kept; the knots are centripetal (sqrt of each chord, normalised), so the handles (skall startHandle/endHandle = P0 + D0*h1/3, Pn - Dn*hn/3) and the curve change with the new spacing.",
+ "area": "sketch",
+ "source": "live2 for skasm (lead)",
+ "start": "empty",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Show constraints",
+    "set": false
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Spline"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     10,
+     20
+    ]
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     10,
+     20
+    ]
+   }
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     25,
+     30
+    ]
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     25,
+     30
+    ]
+   }
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     40,
+     20
+    ]
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     40,
+     20
+    ]
+   }
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     55,
+     30
+    ]
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     55,
+     30
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "shot",
+   "name": "before"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "sketch_point": [
+     55,
+     30
+    ]
+   },
+   "to": {
+    "sketch_point": [
+     47.567,
+     36.69
+    ]
+   },
+   "moves": 20,
+   "interval_ms": 50
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "shot",
+   "name": "after"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  }
+ ]
+}
