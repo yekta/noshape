@@ -20,6 +20,8 @@ NEXT for 17:00: the usual pre-cut verdict + A/B on the newest green that afterno
 the earlier cut: unit qa-shd4 (bin/shd4-gate.sh -> shd4.sh, log compat/shd4.log) A/Bs cli-draft-segv Shell 7, cli-delete-crash Shell 1,
 cli-fillet2-segv Shell 2/3, cli-draft-hang vs v0.4.103 on ymini (featms, 5 runs) once it is on a green. Not done by the pre-cut: the
 candidate is a green from before d4c2bd6a.
+Lead 14:0x: also core 2969ace3 ("core: an imported face whose loops touch is split into the areas they bound", slow: +72 ms import
+check, 75-200 ms per split part) only with core's fix-forward. Candidate = the newest green with neither, or with d4c2bd6a + clean shd4.
 Scoring today (scores-1212.txt): parx 3/5 (SKETCH-PARALLEL-OTHER-SKETCH-WAKE psui; rescore queued qa-uis-zzzparx2), selhov-ps 2/2,
 arcs/arcs-sk 0/2 s79 (SKETCH-TANGENT-ARC-END-VERTICAL skasm), glyphs 0/2 s135 (skasm GLYPHS P0, rescore when it lands), patclick 12/14
 (SKETCH-PATTERN-DIRECTION-ANCHOR skasm), thinreach 0/2 (all reach stages match; rb stage degenerate in live, retake
